@@ -69,6 +69,8 @@ export default {
   label_notebook: 'Notatnik',
   label_video: 'Wideo',
   label_model: 'Model 3D',
+  label_hex: 'Hex',
+  looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: 'Inne przeglądarki',
   description_viewers:
     'E-booki, archiwa, czcionki, poczta, kalendarze, notatniki, wideo i modele 3D',

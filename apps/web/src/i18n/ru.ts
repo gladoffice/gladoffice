@@ -69,6 +69,8 @@ export default {
   label_notebook: 'Блокнот',
   label_video: 'Видео',
   label_model: '3D-модель',
+  label_hex: 'Hex',
+  looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: 'Другие просмотрщики',
   description_viewers:
     'Электронные книги, архивы, шрифты, письма, календари, блокноты, видео и 3D-модели',

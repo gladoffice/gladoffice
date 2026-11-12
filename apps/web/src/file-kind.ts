@@ -24,6 +24,7 @@ export const editorKinds = [
   'notebook',
   'video',
   'model',
+  'hex',
 ] as const
 
 /**
@@ -40,9 +41,10 @@ export const viewerKinds = [
   'video',
   'model',
 ] as const satisfies readonly EditorKind[]
-export type ViewerKind = (typeof viewerKinds)[number]
+// `hex` is a viewer too, though no page or link lists it (docs/spec/conversions.md, Unknown files)
+export type ViewerKind = (typeof viewerKinds)[number] | 'hex'
 export const isViewer = (kind: string): kind is ViewerKind =>
-  (viewerKinds as readonly string[]).includes(kind)
+  kind === 'hex' || (viewerKinds as readonly string[]).includes(kind)
 /** the kinds that make documents of their own: every kind but the viewers */
 export type DocumentKind = Exclude<EditorKind, ViewerKind>
 
@@ -190,6 +192,8 @@ export const editors: Record<
   notebook: { extensions: ['ipynb'], typical: 1, viewer: true },
   video: { extensions: ['mp4', 'webm', 'mov', 'm4v'], typical: 1, viewer: true },
   model: { extensions: ['glb', 'gltf', 'obj', 'stl'], typical: 1, viewer: true },
+  // what nothing else opens (apps/web/src/unknown-file.ts); no extensions of its own
+  hex: { extensions: [], typical: 0, viewer: true },
 }
 
 /**

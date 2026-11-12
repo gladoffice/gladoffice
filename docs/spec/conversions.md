@@ -103,7 +103,11 @@ A file no editor or viewer claims is never just refused.
   `{ id, label, kind? }`: `label` is the format's own name (not translated), `kind` the
   editor or viewer that opens such a file, when one is registered on this build
   (`fileKind` of a canonical name such as `x.zip`; the module has no list of kinds of its
-  own, so viewers that merge later are picked up without a change here).
+  own, so viewers that merge later are picked up without a change here). As built, the
+  byte table itself is `sniffMagic` in `@gladoffice/platform/magic` (no kinds, no
+  decompression), so the hex viewer names the type without importing the shell;
+  `routeFile(file)` in `unknown-file.ts` applies the order below and is what Open, a drop,
+  a recent file, Home's tiles and the agent's `openBytes` call.
 - **Routing**, in this order:
   1. the extension or MIME type names a kind (`kindForFile`, unchanged);
   2. the magic bytes name a format an editor or viewer opens: the file opens there, and
@@ -118,12 +122,17 @@ A file no editor or viewer claims is never just refused.
   The dump is the classic three columns (offset, 16 bytes in hex, the bytes as ASCII with
   `.` for the rest), monospace, **virtualised**: only the visible rows are in the DOM, so
   a 64 MiB file scrolls smoothly. Keyboard: arrow keys, Page Up/Down, Home/End scroll.
-  No Save As formats, no editing (an editable hex editor is Beta), no Home card, not on
+  No Save As formats (the File menu's Save As is disabled and the shell's Save As does
+  nothing), no editing (an editable hex editor is Beta), no Home card, not on
   the Other viewers page, and no New link. It is an `EditorKind` so tabs, recent files and
-  recovery of open tabs work; its tile uses the viewers' colour and the lucide `binary`
-  glyph.
+  recovery of open tabs work; its tile has its own colour (owner-delegated, 2026-11-12):
+  base `#f0b7cf` with the lucide `binary` glyph in `#651537` (the one tile whose glyph is
+  not white), accent light `#c22869` (hover `#a01f56`), accent dark `#f0b7cf` (hover
+  `#f6d3e2`); tokens `--kind-hex*`. The viewer's own chrome stays the viewers' neutral.
 - The old "cannot open this type of file" notice stays only for an empty file and for a
-  file over the size limit.
+  file over the size limit (the shell has no size limit of its own today).
+- An outside agent's `openBytes` (control path) opens what an editor or viewer reads,
+  sniffed or text, and still answers `unsupported` for a file that would only be hex.
 
 Acceptance (`apps/web/tests/unknown-file.test.ts`):
 

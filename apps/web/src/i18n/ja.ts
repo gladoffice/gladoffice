@@ -68,6 +68,8 @@ export default {
   label_notebook: 'ノートブック',
   label_video: 'ビデオ',
   label_model: '3Dモデル',
+  label_hex: 'Hex',
+  looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: 'その他のビューアー',
   description_viewers:
     '電子書籍、アーカイブ、フォント、メール、カレンダー、ノートブック、ビデオ、3Dモデル',

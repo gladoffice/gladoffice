@@ -70,6 +70,8 @@ export default {
   label_notebook: 'Notebook',
   label_video: 'Vidéo',
   label_model: 'Modèle 3D',
+  label_hex: 'Hex',
+  looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: 'Autres visionneuses',
   description_viewers:
     'Livres numériques, archives, polices, e-mails, calendriers, notebooks, vidéos et modèles 3D',

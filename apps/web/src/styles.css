@@ -509,6 +509,11 @@ h2 {
   --file-tile: var(--kind-audio);
   --file-on: var(--kind-audio-on-accent);
 }
+.hex {
+  --file-color: var(--kind-hex-accent);
+  --file-tile: var(--kind-hex);
+  --file-on: var(--kind-hex-on-accent);
+}
 /* the viewers and the Other viewers card have no hue of their own: neutral chrome
    (docs/spec/viewers.md, Kinds) */
 .ebook,
@@ -632,6 +637,10 @@ a.create-card.drop-target {
 .file-tile {
   /* white on every tile, even where it falls below 3:1 (owner decision 2026-10-20) */
   color: var(--gladoffice-tile-glyph);
+}
+/* the hex viewer's pale tile takes its own dark glyph (docs/spec/conversions.md) */
+.file-tile.hex {
+  color: var(--kind-hex-ink);
 }
 .file-tile-bg {
   fill: var(--file-tile);

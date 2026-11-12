@@ -1100,6 +1100,29 @@ test("each viewer's first open stays within its Brotli budget", () => {
     assert.ok(FIRST_OPEN_REQUESTS[kind] <= 12, kind)
 })
 
+test('the hex viewer stays out of the shell and every other first open', () => {
+  const report = viewerReport()
+  report.modules['assets/hex.js'] = ['/r/packages/viewer-hex/src/index.ts']
+  report.sizes.push({ file: 'assets/hex.js', brotli: 4 * 1024 })
+  report.firstOpen.hex = ['assets/kit.js', 'assets/hex.js']
+  const ok = viewerChecks(report)
+  assert.deepEqual(ok.errors, [])
+  assert.equal(ok.sizes.hex, 4 * 1024)
+  assert.ok(FIRST_OPEN_REQUESTS.hex <= 20)
+  for (const [kind, found] of [
+    ['initial', /initial shell: .*viewer-hex/],
+    ['docs', /docs's first open: .*viewer-hex/],
+    ['archive', /archive's first open: .*viewer-hex/],
+  ]) {
+    const broken = structuredClone(report)
+    if (kind === 'initial') broken.initialJavaScript.push({ file: 'assets/hex.js' })
+    else broken.firstOpen[kind].push('assets/hex.js')
+    assert.match(viewerChecks(broken).errors.join('\n'), found, kind)
+  }
+  report.sizes.find((entry) => entry.file === 'assets/hex.js').brotli = 21 * 1024
+  assert.match(viewerChecks(report).errors.join('\n'), /hex's own first-open code is 21\.0 KiB/)
+})
+
 test("the full picture editor's lazy parts stay out of the first open", () => {
   const parts = [
     'layers/composite.ts',

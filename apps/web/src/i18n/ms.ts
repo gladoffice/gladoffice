@@ -69,6 +69,8 @@ export default {
   label_notebook: 'Buku nota',
   label_video: 'Video',
   label_model: 'Model 3D',
+  label_hex: 'Hex',
+  looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: 'Pemapar lain',
   description_viewers: 'E-buku, arkib, fon, email, kalendar, buku nota, video dan model 3D',
   backToHome: 'Kembali ke Laman Utama',

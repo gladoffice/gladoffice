@@ -68,6 +68,8 @@ export default {
   label_notebook: 'מחברת',
   label_video: 'וידאו',
   label_model: 'מודל תלת-ממדי',
+  label_hex: 'Hex',
+  looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: 'מציגים נוספים',
   description_viewers:
     'ספרים אלקטרוניים, ארכיונים, גופנים, אימייל, לוחות שנה, מחברות, וידאו ומודלים תלת-ממדיים',

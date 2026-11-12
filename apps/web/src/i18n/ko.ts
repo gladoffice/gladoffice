@@ -68,6 +68,8 @@ export default {
   label_notebook: '노트북',
   label_video: '동영상',
   label_model: '3D 모델',
+  label_hex: 'Hex',
+  looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: '기타 뷰어',
   description_viewers: '전자책, 압축 파일, 글꼴, 이메일, 캘린더, 노트북, 동영상, 3D 모델',
   backToHome: '홈으로 돌아가기',

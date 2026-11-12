@@ -69,6 +69,8 @@ export default {
   label_notebook: 'دفتر ملاحظات',
   label_video: 'فيديو',
   label_model: 'نموذج ثلاثي الأبعاد',
+  label_hex: 'Hex',
+  looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: 'عارضات أخرى',
   description_viewers:
     'الكتب الإلكترونية والأرشيفات والخطوط والبريد الإلكتروني والتقاويم ودفاتر الملاحظات والفيديو والنماذج ثلاثية الأبعاد',

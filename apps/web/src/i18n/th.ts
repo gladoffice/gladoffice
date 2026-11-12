@@ -68,6 +68,8 @@ export default {
   label_notebook: 'สมุดบันทึก',
   label_video: 'วิดีโอ',
   label_model: 'โมเดล 3D',
+  label_hex: 'Hex',
+  looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: 'ตัวแสดงอื่น ๆ',
   description_viewers: 'อีบุ๊ก ไฟล์เก็บถาวร แบบอักษร อีเมล ปฏิทิน สมุดบันทึก วิดีโอ และโมเดล 3D',
   backToHome: 'กลับไปหน้าแรก',

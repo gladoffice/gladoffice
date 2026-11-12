@@ -67,6 +67,8 @@ export default {
   label_notebook: 'Notebook',
   label_video: '视频',
   label_model: '3D模型',
+  label_hex: 'Hex',
+  looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: '其他查看器',
   description_viewers: '电子书、压缩包、字体、电子邮件、日历、Notebook、视频和3D模型',
   backToHome: '返回主页',

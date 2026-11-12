@@ -68,6 +68,8 @@ export default {
   label_notebook: 'Notebook',
   label_video: 'Video',
   label_model: 'Mô hình 3D',
+  label_hex: 'Hex',
+  looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: 'Trình xem khác',
   description_viewers:
     'Sách điện tử, tệp nén, phông chữ, email, lịch, notebook, video và mô hình 3D',

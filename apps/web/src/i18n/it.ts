@@ -69,6 +69,8 @@ export default {
   label_notebook: 'Notebook',
   label_video: 'Video',
   label_model: 'Modello 3D',
+  label_hex: 'Hex',
+  looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: 'Altri visualizzatori',
   description_viewers: 'E-book, archivi, caratteri, email, calendari, notebook, video e modelli 3D',
   backToHome: 'Torna alla Home',

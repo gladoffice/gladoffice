@@ -69,6 +69,8 @@ export default {
   label_notebook: 'Notebook',
   label_video: 'Video',
   label_model: '3D model',
+  label_hex: 'Hex',
+  looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: 'Další prohlížeče',
   description_viewers: 'E-knihy, archivy, písma, e-maily, kalendáře, notebooky, videa a 3D modely',
   backToHome: 'Zpět domů',

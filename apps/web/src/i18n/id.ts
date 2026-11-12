@@ -69,6 +69,8 @@ export default {
   label_notebook: 'Notebook',
   label_video: 'Video',
   label_model: 'Model 3D',
+  label_hex: 'Hex',
+  looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: 'Penampil lain',
   description_viewers: 'E-book, arsip, font, email, kalender, notebook, video, dan model 3D',
   backToHome: 'Kembali ke Beranda',

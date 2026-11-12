@@ -47,6 +47,8 @@ export const FIRST_OPEN_REQUESTS = {
   notebook: 12,
   video: 12,
   model: 12,
+  // the hex viewer (conversions.md, Budgets)
+  hex: 20,
 }
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
@@ -458,6 +460,8 @@ const viewerCode = {
   video: /packages\/viewer-video\/src\//,
   model: /packages\/viewer-model\/src\/|node_modules\/three\//,
   audio: /apps\/audio\/src\/|packages\/audio-core\/src\//,
+  // the hex viewer (conversions.md, Budgets)
+  hex: /packages\/viewer-hex\/src\//,
 }
 const viewerKit = /packages\/viewer-kit\/src\//
 /** first-open code of each kind, Brotli: its own chunks (viewers.md, Budgets) */
@@ -471,6 +475,7 @@ export const VIEWER_FIRST_OPEN_BROTLI = {
   video: 60 * 1024,
   model: 250 * 1024,
   audio: 150 * 1024,
+  hex: 20 * 1024,
 }
 /**
  * the parts each loads on the action that needs it: the 7z reader, the KF8, EPUB and PDF

@@ -118,8 +118,10 @@ describe('file routing', () => {
       'picture',
       'audio',
       ...viewerKinds,
+      'hex',
     ])
-    for (const kind of editorKinds) expect(editors[kind].extensions.length).toBeGreaterThan(0)
+    // the hex viewer has no extensions of its own (conversions.md, Unknown files)
+    for (const kind of editorKinds.filter((kind) => kind !== 'hex')) expect(editors[kind].extensions.length).toBeGreaterThan(0)
     expect(supportedExtensions).toContain('.docx')
     expect(supportedExtensions).toContain('.pdf')
     expect(supportedExtensions).toContain('.glad')

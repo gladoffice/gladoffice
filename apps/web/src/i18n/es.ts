@@ -69,6 +69,8 @@ export default {
   label_notebook: 'Cuaderno',
   label_video: 'Vídeo',
   label_model: 'Modelo 3D',
+  label_hex: 'Hex',
+  looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: 'Otros visores',
   description_viewers:
     'Libros electrónicos, archivos comprimidos, fuentes, correo electrónico, calendarios, cuadernos, vídeo y modelos 3D',
