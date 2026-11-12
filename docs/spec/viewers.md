@@ -863,12 +863,14 @@ dark ground the viewer opens with (`@gladoffice/viewer-cad/svg`).
   fallback is one picture per page (SVG from the drawing's SVG export) on a design page,
   and the spec says so here. `.pub` is also what SSH public keys are called: a `.pub` file
   goes to Design only when its first bytes are the OLE signature (`D0 CF 11 E0`), else it
-  is text (Code & Text), by the unknown-file rules of conversions.md. Not planned: dwg,
+  is text (Code & Text), by the unknown-file rules of conversions.md. `.pub` stays out of the PWA
+  manifest's file handlers (coordinator decision, 2026-11-12: on Linux and macOS a `.pub` is
+  usually an SSH public key); Publisher files open through Open and a drop. Not planned: dwg,
   rar. `manifest.reads` gains `pages`, `numbers`, `vsdx`, `vsd`, `pub`; `OpenOnlyFormat`
   and `iwork-build.test.ts` follow (`VisioImportFilter`, `MSPUBImportFilter` in `impress`).
   As built (2026-11-12, wiring): `apps/web/src/file-kind.ts` lists `pages` with Docs,
   `numbers` with Sheets and `vsdx`, `vsd`, `pub` with Design, each open-only (so on no Home
-  bubble), in Open's picker and the PWA file handlers; `pages` and `numbers` left
+  bubble), in Open's picker and (all but `pub`) the PWA file handlers; `pages` and `numbers` left
   `binaryExtensions`. Docs and Sheets already opened them through the converter. A `.pub`
   whose first bytes are not `D0 CF 11 E0` gets no kind from `kindForFile` (Code & Text when
   its declared type allows text and its bytes are text), and `routeFile` then routes it by

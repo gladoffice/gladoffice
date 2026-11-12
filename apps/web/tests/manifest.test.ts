@@ -14,11 +14,30 @@ describe('web app manifest', () => {
     const handled = manifest.file_handlers.flatMap((handler) =>
       Object.values(handler.accept).flat(),
     )
+    // except .pub: on Linux and macOS it is usually an SSH public key, so the installed app
+    // never offers to open one; Publisher files open through Open and a drop (viewers.md, More formats)
     for (const kind of ['docs', 'sheets', 'slides', 'pdf', 'design', 'music'] as const)
-      for (const extension of editors[kind].extensions)
+      for (const extension of editors[kind].extensions.filter((ext) => ext !== 'pub'))
         expect(handled, kind).toContain(`.${extension}`)
+    expect(handled).not.toContain('.pub')
     // pictures: only those the system's own viewers often cannot open (picture-editor.md)
-    for (const extension of ['.heic', '.heif', '.tif', '.tiff', '.psd', '.tga', '.jxl', '.dng', '.cr2', '.cr3', '.nef', '.arw', '.orf', '.rw2', '.raf'])
+    for (const extension of [
+      '.heic',
+      '.heif',
+      '.tif',
+      '.tiff',
+      '.psd',
+      '.tga',
+      '.jxl',
+      '.dng',
+      '.cr2',
+      '.cr3',
+      '.nef',
+      '.arw',
+      '.orf',
+      '.rw2',
+      '.raf',
+    ])
       expect(handled, 'picture').toContain(extension)
     expect(handled).not.toContain('.png')
     // the viewers, Audio and Keynote (viewers.md, Shell); archives stay with the
