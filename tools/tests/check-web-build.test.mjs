@@ -1021,6 +1021,7 @@ const viewerReport = () => ({
     ],
     'assets/audio.js': ['/r/apps/audio/src/index.ts', '/r/packages/audio-core/src/wav.ts'],
     'assets/mp3.js': ['/r/packages/audio-core/src/encoders/mp3.ts'],
+    'assets/audio-agent.js': ['/r/apps/audio/src/agent/surface.ts'],
     'assets/pdf-lib.js': ['/r/node_modules/pdf-lib/es/index.js'],
   },
   sizes: [
@@ -1076,6 +1077,7 @@ test("a viewer's lazy parts stay out of its first open", () => {
     ['model', 'assets/stl.js', /exporters\/STLExporter/],
     ['video', 'assets/mux.js', /mediabunny/],
     ['audio', 'assets/mp3.js', /encoders\/mp3\.ts/],
+    ['audio', 'assets/audio-agent.js', /agent\/surface\.ts/],
     ['archive', 'assets/pdf-lib.js', /pdf-lib/],
   ]) {
     const broken = viewerReport()

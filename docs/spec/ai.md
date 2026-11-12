@@ -21,6 +21,7 @@ Both use the same operation catalogs, so anything one can do the other can do.
 | PPTX                          | Slide ops and page specs                                                                        | `packages/pptx-ops`, `packages/pipelines`                                                            |
 | Design, Website & App, Slides | Artboard ops: add/update/remove element, restyle, recolour, fill template fields, set text runs | `packages/artboard/src/agent` ([agent-editors.md](agent-editors.md))                                 |
 | Text                          | Replace a range, insert, apply a unified diff                                                   | `apps/code/src/agent` ([agent-editors.md](agent-editors.md))                                         |
+| Audio                         | Cut, trim, fades, gain, loudness, noise reduction, tempo, pitch, EQ, tracks, ducking (seconds)  | `packages/audio-core/src/ops.ts` ([audio.md](audio.md#ai-owner-delegated-decision-2026-11-12))       |
 
 Every op has a JSON schema and a short description. Tools advertise op names and short
 descriptions; the fields of each op group are read on demand with a `guide` tool, in
@@ -278,13 +279,15 @@ surface does not ask about a rename that rewrites many lines but keeps them`); M
     score before and after the batch: the bars removed, or the most bars one track or the
     chord symbols no longer fill, so bars cleared and written again in the same batch are
     kept (`music does not ask about rewriting bars it fills again, or keeping half of
-them`); the
+them`); Audio `audio_apply` taking more than half of a track's sound away (`delete-content`,
+    tried on a copy: cut, delete, trim, silence, removing silence or the track)
+    (`deleting most of a track asks first`); the
     workspace's `tab_close` with
     `discard` on a tab with unsaved changes (`close-discard`) and `document_save` of a
     tab that has a file (`overwrite-file`). Smaller edits run at once: every AI run is
     undone with Undo run.
   - A `delete-content` notice says what it counts (`unit`: Docs `paragraphs`, Code &
-    Text `lines`, Music `bars`, Slides and Design `elements`), and the dock names it:
+    Text `lines`, Music `bars`, Audio `seconds`, Slides and Design `elements`), and the dock names it:
     "Delete or replace paragraphs: 12", "Delete elements: 11" (`a large deletion names what
 it counts`; "items: 11" read as nothing in particular, 2026-11-05).
   - A call the tool refuses anyway is not asked about: the predicate answers null and
@@ -1308,6 +1311,9 @@ path goes into a deck with addPicture and into a design as an image src`).
     `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,
     `music_harmonize`, `music_library_search`, `music_library_open` and
     `guide("music", <group>)` (music.md › Command line and MCP).
+  - `audio read|apply|check|render` for WAV and FLAC files (Node has no other decoder;
+    other inputs say so); MCP `audio_read`, `audio_apply`, `audio_check`,
+    `audio_render` (WAV, FLAC, MP3) and `guide("audio", <group>)` (audio.md › AI).
   - **Fonts for a script.** When `design apply` refuses ops because a font cannot draw a
     script ("cannot render Han text"), its suggestion names the GladOffice families that
     draw it: the script's fallback first, then by the script's first catalogue tag

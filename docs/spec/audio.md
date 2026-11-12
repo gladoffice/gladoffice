@@ -83,8 +83,16 @@ user's.
   `paste`, `delete`, `trim`, `split`, `join` (a file after the end), `silence`, `gain`,
   `normalize`, `fadeIn`, `fadeOut`, `loudnessMatch`, `noiseReduction`, `removeSilence`,
   `tempo`, `pitch`, `eq`, `reverse`, `addTrack`, `removeTrack`, `setTrack` (volume, mute,
-  solo, ducking), `select`. Ranges are in seconds; each op validates its input and names
-  what was wrong.
+  solo, ducking), `select`. Ranges are in seconds; each op validates its input against
+  its JSON schema and the document and names what was wrong (the field, the track's end).
+  An op without `track`, `from` and `to` acts on the selection, else on the whole selected
+  track. A batch runs on a copy of the track list and commits as one undo step; noise
+  reduction, tempo and pitch load with the batch that needs them. The editor's own edit
+  commands and effects run the same ops (the effect preview runs one on a copy of the
+  part). Track ids are unique within a document (`t1`, `t2`…), so a file reads the same
+  each time. `join` and `addTrack` take a sound file in `file`: a file the user attached
+  to the message (`attachment:<index>`, 0-based) in the app, a WAV or FLAC path in the
+  CLI.
 - **Agent surface** (`apps/audio/src/agent`, domain `audio`, loaded with the first agent
   call): `audio_read` (tracks, clips with their positions and gains, the selection,
   duration, sample rate, channels, loudness in LUFS and peak per track, and the quiet
@@ -92,10 +100,18 @@ user's.
   ops, one undo step per batch, rejected whole with the failing op's index), `audio_check`
   (clipping, DC offset, leading or trailing silence, loudness against a target),
   `exportAs` (the Save As formats). Deleting more than half of a track asks first
-  (`delete-content`, unit `seconds`).
+  (`delete-content`, unit `seconds`, "Delete or cut seconds of sound: {count}"): the
+  batch is tried on a copy with effects that keep the length, and the sound a track
+  loses (cut, delete, trim, silence, removed silence, the track removed) is counted;
+  tempo and pitch are not deletions. The surface is a lazy chunk
+  (`apps/audio/src/agent/lazy.ts`): the editor's first open carries only its loader.
+  The dock offers no OCR in Audio, and Auto does not think there (ai.md, Thinking).
 - **CLI and MCP**: `audio_read`, `audio_apply`, `audio_check` and `audio_render` (WAV,
   FLAC, MP3) on WAV and FLAC files in Node (the browser's decoders are not there: other
-  inputs say so), and `guide("audio", <group>)`.
+  inputs say so), and `guide("audio", <group>)`. `audio apply` writes the mix back in
+  the source's format and bits, or as the `--out` extension says (`.wav`, `.flac`);
+  `audio check` takes a loudness `--target` (default -16 LUFS). FLAC is read with
+  audio-core's own decoder (`src/flac-decode.ts`).
 
 Acceptance: `packages/audio-core/tests/ops.test.ts`: `every op validates its input and
 names the fault`, `a batch applies as one undo step or not at all`;

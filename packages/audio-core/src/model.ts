@@ -47,9 +47,6 @@ export interface Clipboard {
 
 export type TrackPatch = Partial<Pick<Track, 'name' | 'volume' | 'mute' | 'solo' | 'ducking'>>
 
-let nextId = 0
-const newId = () => `t${++nextId}`
-
 const end = (clip: Clip) => clip.at + clip.length
 
 /** the clips split so that none crosses `t` */
@@ -99,8 +96,9 @@ export class AudioDoc {
     return new AudioDoc(sampleRate, channels.length, [AudioDoc.newTrack(name, clips)])
   }
 
-  static newTrack(name: string, clips: readonly Clip[] = []): Track {
-    return { id: newId(), name, clips, volume: 1, mute: false, solo: false }
+  /** a track with its defaults; ids are unique within a document (t1, t2…), so a file reads the same each time */
+  static newTrack(name: string, clips: readonly Clip[] = [], id = 't1'): Track {
+    return { id, name, clips, volume: 1, mute: false, solo: false }
   }
 
   get tracks(): readonly Track[] {
@@ -232,7 +230,9 @@ export class AudioDoc {
   }
 
   addTrack(name: string, clips: readonly Clip[] = []): Track {
-    const track = AudioDoc.newTrack(name, clips)
+    let n = this.#tracks.length + 1
+    while (this.#tracks.some((t) => t.id === `t${n}`)) n++
+    const track = AudioDoc.newTrack(name, clips, `t${n}`)
     this.commit([...this.#tracks, track])
     return track
   }

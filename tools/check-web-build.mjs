@@ -533,7 +533,7 @@ export const VIEWER_FIRST_OPEN_BROTLI = {
 /**
  * the parts each loads on the action that needs it: the 7z reader, the KF8, EPUB and PDF
  * writers and the other converters, the three.js exporters, the video muxers and GIF
- * encoder, the audio encoders, noise reduction and the tempo and pitch code
+ * encoder, the audio encoders, noise reduction and the tempo and pitch code, the Audio agent
  */
 const viewerLazyModule = new RegExp(
   [
@@ -546,6 +546,8 @@ const viewerLazyModule = new RegExp(
     /node_modules\/three\/examples\/jsm\/exporters\//,
     /packages\/viewer-video\/src\/(?:encode|gif|media)\.ts|node_modules\/(?:mediabunny|gifenc)\//,
     /packages\/audio-core\/src\/(?:encoders\/|flac\.ts|noise\.ts|stretch\.ts)|apps\/audio\/src\/encode\//,
+    // the Audio editor's agent, loaded with the first agent call (audio.md, AI)
+    /apps\/audio\/src\/agent\/surface\.ts|packages\/audio-core\/src\/inspect\.ts/,
     /node_modules\/pdf-lib\//,
   ]
     .map((pattern) => pattern.source)
