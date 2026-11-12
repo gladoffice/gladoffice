@@ -20,7 +20,8 @@ import { pictureFonts, mountRenderedPage } from '../rasterize'
 import { decodeDataUrl } from '../html/assets'
 import type { LayerPictures, Picture } from './draw'
 import { IDENTITY, mul, translate, type Mat, type PageMeta } from './scene'
-import { boxOf, splitLayers } from './split'
+import { allSteps, boxOf, splitLayers } from './split'
+import { glyphLayout, scaledGlyphs, type GlyphLayout } from './glyphs'
 import { model3dClip, modelBytes, type Model3dClip } from './model3d'
 import { cropGeometry } from '../../utils/crop'
 import { artworkFontCss, artworkFrameWithFonts } from '../../media/artwork'
@@ -271,10 +272,20 @@ export async function openPage(
     clicks?: number[]
     /** a scene of a video document: its moving 3D models are clips (video.md, 12) */
     video?: boolean
+    /** false: text effects are captured as the player shows them too (tests compare) */
+    glyphs?: boolean
   },
 ): Promise<PageSession> {
   const clicks = opts.clicks ?? []
-  const { meta, units, measured } = splitLayers(page, width, height, timeline, clicks, opts.video)
+  const { meta, units, measured } = splitLayers(
+    page,
+    width,
+    height,
+    timeline,
+    clicks,
+    opts.video,
+    opts.glyphs === false ? false : scaledGlyphs() || 'moves',
+  )
   const counts = countsOf(timeline)
   const shot = await import('modern-screenshot')
   const { node: root, dispose } = await mountRenderedPage(page, width, height, opts.number)
@@ -283,6 +294,7 @@ export async function openPage(
   hiddenCss.textContent = '.artboard-anim-hidden{opacity:0!important}'
   root.parentElement!.appendChild(hiddenCss)
   let context: Awaited<ReturnType<typeof shot.createContext>> | null = null
+  let fineContext: Awaited<ReturnType<typeof shot.createContext>> | null = null
   try {
     const elNodes = new Map<string, HTMLElement>()
     for (const n of root.querySelectorAll<HTMLElement>('[data-el-id]'))
@@ -394,6 +406,12 @@ export async function openPage(
     context = await shot.createContext(root, options)
     const capture = async (whole = false) =>
       crop(await shot.domToCanvas(context!), opts.scale, whole)
+    // text cut into pieces is captured at twice the size: a piece scaled or moved by a
+    // fraction of a pixel then looks as the player's text, drawn at that size and place
+    const fine = async () => {
+      fineContext ??= await shot.createContext(root, { ...options, scale: opts.scale * 2 })
+      return crop(await shot.domToCanvas(fineContext), opts.scale * 2, false)
+    }
 
     const layers: LayerPictures[] = []
     for (let i = 0; i < units.length; i++) {
@@ -487,9 +505,39 @@ export async function openPage(
       // the page's own shake is the compositor's
       for (const a of root.getAnimations()) a.cancel()
     }
+    // text laid out from its glyphs (LayerMeta.glyphs), prepared when first drawn
+    const steps = allSteps(timeline)
+    const layouts = new Map<string, Promise<GlyphLayout | null>>()
+    const glyphs = async (layer: number, local: number) => {
+      const w = meta.layers[layer]!.glyphs?.find((w) => local >= w.from && local < w.to)
+      const step = w ? steps[w.step] : undefined
+      const node = step ? elNodes.get(step.id) : undefined
+      if (!w || !step || !node) return undefined
+      // the page as it is at rest: the player's pieces off it
+      player?.cancel()
+      player = null
+      const key = `${layer}:${w.step}`
+      let layout = layouts.get(key)
+      if (!layout)
+        layouts.set(
+          key,
+          (layout = glyphLayout(
+            { root, width, scale: opts.scale, show: () => show(layer), capture: fine },
+            node,
+            step,
+          )),
+        )
+      const draw = await layout
+      if (draw) return draw(local - w.from)
+      // text that cannot be cut into pieces shows at rest, its element's moves drawn as usual
+      show(layer)
+      return capture()
+    }
     return {
       page: { meta, layers, clips: clipList },
       async sample(layer, local) {
+        const laid = await glyphs(layer, local)
+        if (laid !== undefined) return laid
         seek(local)
         show(layer)
         // the player's generated pieces are drawn by the compositor
@@ -503,12 +551,14 @@ export async function openPage(
       close() {
         player?.cancel()
         if (context) shot.destroyContext(context)
+        if (fineContext) shot.destroyContext(fineContext)
         hiddenCss.remove()
         dispose()
       },
     }
   } catch (err) {
     if (context) shot.destroyContext(context)
+    if (fineContext) shot.destroyContext(fineContext)
     hiddenCss.remove()
     dispose()
     throw err

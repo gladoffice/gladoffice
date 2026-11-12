@@ -525,8 +525,8 @@ the local machine keeps focused runs during development.
   `GLADOFFICE_E2E_SET=full` (all specs but those that need another server) on Chromium,
   Firefox and WebKit on Linux in eight shards each, and on Chromium and WebKit on macOS and
   Chromium on Windows in eight shards each, all against the Linux build; one merged HTML
-  report per OS. Each of the template-site, picture-site and font-site modes and
-  flow-export (with the artboard render harness) has its own job with its own build and
+  report per OS. Each of the template-site, picture-site and font-site modes,
+  flow-export and video-glyphs (with the artboard render harness) has its own job with its own build and
   servers (AGENTS.md, Commands), and the style site its own build and run, each with its
   HTML report.
 - **Reports and retries.** Every browser job keeps its traces of failed tests (`traces-*`).

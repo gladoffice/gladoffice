@@ -72,6 +72,21 @@ declare global {
       t: Template,
       opts?: { responsive?: boolean; scheme?: ColorScheme },
     ) => Promise<{ kind: string; pages: string[]; names: string[] }>
+    /**
+     * the video export's frames of a one-page document at `times` (ms), each the RGBA of
+     * `area` (output px) on a frame of `width` × `height`; `glyphs` false draws text
+     * effects as the player shows them, frame by frame (e2e/web/video-glyphs.spec.ts)
+     */
+    __videoFrames: (
+      doc: ArtboardDocument,
+      opts: {
+        width: number
+        height: number
+        times: number[]
+        area: [number, number, number, number]
+        glyphs: boolean
+      },
+    ) => Promise<{ frames: number[][]; ms: number }>
   }
 }
 
@@ -489,4 +504,62 @@ window.__resolveBoxes = async (t, pageIndex, width, opts = {}) => {
   const out: Record<string, [number, number, number, number]> = {}
   for (const [id, b] of boxes) if (!b.hidden) out[id] = [b.x, b.y, b.width, b.height]
   return out
+}
+
+window.__videoFrames = async (doc, opts) => {
+  const { planVideo, placementIn, pageTexts, frameTime } = await import(
+    '../../src/export/video/plan'
+  )
+  const { openPage } = await import('../../src/export/video/layers')
+  const { runFrames } = await import('../../src/export/video/run')
+  await ensureDocumentFonts(doc as unknown as Template)
+  const plan = planVideo(doc, { pages: [0], perPage: 3000 })
+  const page = doc.pages[0]!
+  const placement = placementIn(opts, doc.width, doc.height)
+  const started = performance.now()
+  const session = await openPage(page, doc.width, doc.height, plan.pages[0]!.timeline, {
+    scale: placement.scale,
+    clicks: plan.pages[0]!.clicks,
+    glyphs: opts.glyphs,
+  })
+  const canvas = document.createElement('canvas')
+  canvas.width = opts.width
+  canvas.height = opts.height
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+  const wanted = new Map(
+    opts.times.map((t) => [Math.round((t * 30) / 1000), t] as const),
+  )
+  const frames: number[][] = opts.times.map(() => [])
+  try {
+    await runFrames(
+      {
+        plan,
+        fps: 30,
+        width: opts.width,
+        height: opts.height,
+        placements: [placement],
+        texts: [[...pageTexts(page)]],
+      },
+      {
+        page: async () => session.page,
+        sample: (_i, layer, local) => session.sample(layer, local),
+        release: () => undefined,
+      },
+      canvas,
+      {
+        add: async (n) => {
+          const t = wanted.get(n)
+          if (t === undefined || frameTime(n, 30) > plan.duration) return
+          const [x, y, w, h] = opts.area
+          frames[opts.times.indexOf(t)] = Array.from(ctx.getImageData(x, y, w, h).data)
+        },
+        finish: async () => ({ blob: new Blob(), ext: 'raw' }),
+        cancel: async () => undefined,
+      },
+      { onProgress: () => undefined },
+    )
+  } finally {
+    session.close()
+  }
+  return { frames, ms: performance.now() - started }
 }
