@@ -10,6 +10,7 @@ import { TRANSITIONS } from '../../animation/effects/transitions'
 import type { VideoPlan } from './plan'
 import { movingModel } from './model3d'
 import { svgArtworkOf } from '../../media/artwork'
+import { imageMask } from '../../utils/mask'
 import {
   IDENTITY,
   mul,
@@ -66,20 +67,41 @@ const NATIVE_PARTS = new Set(['tape', 'follower', 'sheen', 'hover-fill'])
 const fieldsOf = (frames: readonly MotionFrame[] | undefined) =>
   (frames ?? []).flatMap((f) => Object.keys(f).filter((k) => k !== 'o'))
 
+/**
+ * The part a picture moves inside its frame by (Ken Burns, a pan, motion.md 2.4): drawn
+ * from one picture of it, clipped to its frame, when the frame is a plain rectangle
+ * (`plainFrame`); else the player shows it.
+ */
+const PICTURE = 'picture'
+
+/** which elements' pictures sit in a plain frame (`plainFrame`), by id */
+type Framed = (id: string) => boolean
+const noFrames: Framed = () => false
+
+/**
+ * An image whose frame clips its picture to a plain rectangle: no rounding, circle or mask
+ * shape, no shadow (which the frame casts from the picture), and a picture to show.
+ */
+export const plainFrame = (el: CanvasElement): boolean =>
+  el.type === 'image' && !!el.src && el.radius === 0 && !imageMask(el) && !el.shadow
+
 /** a step's parts the compositor draws as layers of their own */
-const nativeParts = (s: Step) =>
+const nativeParts = (s: Step, framed: Framed = noFrames) =>
   (s.parts ?? []).filter(
-    (p) => NATIVE_PARTS.has(p.part) && fieldsOf(p.kf).every((k) => NATIVE_FIELDS.has(k)),
+    (p) =>
+      (NATIVE_PARTS.has(p.part) || (p.part === PICTURE && framed(s.id))) &&
+      fieldsOf(p.kf).every((k) => NATIVE_FIELDS.has(k)),
   )
 
 /**
  * A step canvas 2D cannot draw from its layer's picture: the player shows it, captured
  * frame by frame (text segments, overlays, a computed style, parts drawn along a stroke,
- * an outline, a text mark or a fill).
+ * an outline, a text mark or a fill, a picture moving in a frame that is not plain).
+ * `framed` says which elements' pictures sit in a plain frame (absent: none).
  */
-export const sampledStep = (s: Step): boolean =>
+export const sampledStep = (s: Step, framed: Framed = noFrames): boolean =>
   !!(s.seg || s.ov || s.sty) ||
-  (s.parts ?? []).length > nativeParts(s).length ||
+  (s.parts ?? []).length > nativeParts(s, framed).length ||
   fieldsOf(s.kf).some((k) => !NATIVE_FIELDS.has(k) && k !== 'boil')
 
 /** what a page plays on: animated targets (`id` or `id#paragraph`) and clips that play */
@@ -182,6 +204,15 @@ export function splitLayers(
 } {
   const { targets, clips } = animatedTargets(timeline)
   const steps = allSteps(timeline)
+  // the pictures in a plain frame, which move inside it from one picture of them
+  const plain = new Set<string>()
+  const findPlain = (els: CanvasElement[]) => {
+    for (const el of els)
+      if (el.type === 'group') findPlain(el.children)
+      else if (plainFrame(el)) plain.add(el.id)
+  }
+  findPlain(page.elements)
+  const framed: Framed = (id) => plain.has(id)
   const geoms: Record<string, TargetGeom> = {}
   const measured = new Map<string, { id: string; index?: number; part?: string }>()
   for (const key of targets) {
@@ -191,12 +222,13 @@ export function splitLayers(
   /** the native parts of each target, in step order */
   const partsOf = new Map<string, string[]>()
   for (const s of steps)
-    for (const p of nativeParts(s)) {
+    for (const p of nativeParts(s, framed)) {
       const key = keyOf(s)
       const list = partsOf.get(key) ?? []
       if (!list.includes(p.part)) list.push(p.part)
       partsOf.set(key, list)
-      measured.set(`${key}@${p.part}`, { id: s.id, part: p.part })
+      // a picture's part is its frame's inside, known from the model (set below)
+      if (p.part !== PICTURE) measured.set(`${key}@${p.part}`, { id: s.id, part: p.part })
     }
   const units: Unit[] = []
   const walk = (els: CanvasElement[], chain: string[], parent: Mat, from = 0) => {
@@ -231,6 +263,21 @@ export function splitLayers(
         .filter(([, p]) => p.id === el.id && p.index !== undefined)
         .sort((a, b) => a[1].index! - b[1].index!)
       const parts = partsOf.get(el.id) ?? []
+      if (parts.includes(PICTURE) && el.type === 'image') {
+        // the frame's inside (its border off), which clips the picture as it moves
+        const b = el.borderWidth && el.borderColor ? el.borderWidth : 0
+        geoms[`${el.id}@${PICTURE}`] = {
+          parent: box,
+          cx: el.width / 2,
+          cy: el.height / 2,
+          x: b,
+          y: b,
+          w: el.width - 2 * b,
+          h: el.height - 2 * b,
+          box: mul(box, translate(b, b)),
+          frame: true,
+        }
+      }
       if (paras.length || parts.length) {
         units.push({ chain: own, el, part: 'own' })
         for (const [key, p] of paras) units.push({ chain: [...own, key], el, part: p.index })
@@ -284,7 +331,7 @@ export function splitLayers(
   // when a layer shows as the player plays it, and a boil's frames
   for (const { s, at } of stepTimes(timeline, clicks)) {
     const key = keyOf(s)
-    const sampled = sampledStep(s)
+    const sampled = sampledStep(s, framed)
     const boil = [
       ...new Set(
         (s.kf ?? []).flatMap((f) =>
