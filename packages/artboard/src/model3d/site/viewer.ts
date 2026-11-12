@@ -100,12 +100,16 @@ async function start(box: HTMLElement, src: string, config: ViewConfig) {
 
   // drag turns, two pointers pinch
   const pointers = new Map<number, { x: number; y: number; t: number }>()
+  const pinched = () => {
+    const [a, b] = [...pointers.values()]
+    return a && b ? spread(a, b) : 0
+  }
   let pinch = 0
   canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId)
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp })
     rest(orbit)
-    if (pointers.size === 2) pinch = spread(...([...pointers.values()] as [never, never]))
+    if (pointers.size === 2) pinch = pinched()
   })
   canvas.addEventListener('pointermove', (e) => {
     const p = pointers.get(e.pointerId)
@@ -113,7 +117,7 @@ async function start(box: HTMLElement, src: string, config: ViewConfig) {
     const next = { x: e.clientX, y: e.clientY, t: e.timeStamp }
     pointers.set(e.pointerId, next)
     if (pointers.size === 2) {
-      const now = spread(...([...pointers.values()] as [never, never]))
+      const now = pinched()
       if (pinch > 0 && now > 0) zoom(orbit, pinch / now)
       pinch = now
     } else drag(orbit, next.x - p.x, next.y - p.y, box.clientHeight, (next.t - p.t) / 1000)
