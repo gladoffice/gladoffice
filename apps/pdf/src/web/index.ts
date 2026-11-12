@@ -32,6 +32,7 @@ import { exportPdfAs, PDF_EXPORT_FORMATS } from './control-export';
 import { configureFonts } from './fonts';
 import { fontCache } from './font-cache';
 import { installScreenTips } from '@gladoffice/ui/screentip';
+import { yieldToMain } from '@gladoffice/platform/yield-to-main';
 import '@gladoffice/ui/screentip.css';
 import '@gladoffice/ui/tokens.css';
 import '@/app/styles.css';
@@ -82,7 +83,7 @@ export async function mountEditor(
   documentStore.setState({ loading: true });
   const root = mount(App, { target: container });
   // Give the fixed workspace chrome its own task before document initialization.
-  await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  await yieldToMain();
   let made: { name: string; bytes: Uint8Array } | null = null;
   if (context.file) {
     context.onTitle(context.file.name);

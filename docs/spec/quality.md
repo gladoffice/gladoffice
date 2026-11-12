@@ -864,6 +864,13 @@ target and relative movement` (`apps/docs/tests`).
   `behavior: 'smooth'`; it jumps instead when the reader asks for reduced motion
   (`prefers-reduced-motion: reduce`). Acceptance: `a smooth scroll into view jumps instead when the reader asks for
 reduced motion` (`packages/ui/tests/scroll-into-view.test.ts`).
+- **Long tasks yield** between chunks (a page, a batch of rows, a frame) with `yieldToMain`
+  (`@gladoffice/platform/yield-to-main`): `scheduler.yield()` where the browser has it, else
+  `setTimeout(0)`. Waits that must let a message from a worker or the shell in first (the
+  music render worker, the PDF page tools' checkpoint) and waits for an encoder queue or an
+  asynchronous commit keep their own timer. Acceptance: `yieldToMain uses scheduler.yield
+where the browser has it`, `yieldToMain falls back to a new task without scheduler.yield`
+  (`packages/platform/tests/yield-to-main.test.ts`).
 
 ## Release process
 
