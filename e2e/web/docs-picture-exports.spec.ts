@@ -26,7 +26,8 @@ async function openFixture(page: Page): Promise<FrameLocator> {
 }
 
 const editorPictures = (frame: FrameLocator) =>
-  frame.locator('.editor-scroll .tiptap img:not([data-placeholder])')
+  // pictures with their bytes (ProseMirror's own separator images have no src)
+  frame.locator('.editor-scroll .tiptap img[src^="data:image/"]')
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -77,5 +78,11 @@ for (const format of ['md', 'html'] as const)
     )
     const reopened = await editor(page, 'docs')
     await expect(reopened.locator('.editor-scroll .tiptap')).toContainText('Inline Pictures')
-    await expect(editorPictures(reopened)).toHaveCount(PICTURES)
+    // a Markdown session shows a picture in a table cell as its marked placeholder, which
+    // keeps the picture in the file (docs/spec/docs-markdown-ui.md); the others are shown
+    const cellPictures = reopened.locator('.editor-scroll .tiptap :is(td, th) span', {
+      hasText: /^\[data:image\//,
+    })
+    await expect(cellPictures).toHaveCount(2)
+    await expect(editorPictures(reopened)).toHaveCount(PICTURES - 2)
   })

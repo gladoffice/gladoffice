@@ -207,6 +207,59 @@ test.describe('downloads', () => {
   })
 })
 
+/**
+ * Records, in the editor frame's animation frames, when its status live region showed
+ * `words`: what a painted frame showed, compared with when the file arrived.
+ */
+async function sampleStatus(page: Page, words: string): Promise<() => Promise<number[]>> {
+  const frame = page.frames().find((f) => f.url().includes('editor'))!
+  await frame.evaluate((words) => {
+    const w = window as unknown as { __seen: number[]; __on: boolean }
+    w.__seen = []
+    w.__on = true
+    const tick = () => {
+      if (!w.__on) return
+      const region = document.querySelector('.status-bar [role="status"]')
+      if (region?.textContent?.includes(words)) w.__seen.push(Date.now())
+      requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  }, words)
+  return () =>
+    frame.evaluate(() => {
+      const w = window as unknown as { __seen: number[]; __on: boolean }
+      w.__on = false
+      return w.__seen
+    })
+}
+
+test.describe('slowed File › Export', () => {
+  test.skip(({ browserName }) => browserName !== 'chromium', 'CPU throttling is Chromium’s')
+  test.setTimeout(400_000)
+  test.beforeEach(async ({ page }) => fallbackFileApis(page))
+
+  for (const [format, words, file] of [
+    ['HTML (single file)', 'Exporting HTML', 'Untitled.html'],
+    ['HTML (website folder .zip)', 'Exporting HTML', 'Untitled-html.zip'],
+    ['EPUB (.epub)', 'Exporting EPUB', 'Untitled.epub'],
+  ] as const)
+    test(`Docs Export ${format} paints its progress in the status live region before the file arrives`, async ({
+      page,
+    }) => {
+      const frame = await newDocument(page)
+      await throttle(page)
+      const seen = await sampleStatus(page, words)
+      const next = page.waitForEvent('download', { timeout: 300_000 })
+      const clicked = Date.now()
+      await fileMenu(frame, 'Export', format)
+      const download = await next
+      const arrived = Date.now()
+      expect(download.suggestedFilename()).toBe(file)
+      const frames = (await seen()).filter((t) => t >= clicked && t <= arrived)
+      expect(frames.length, `"${words}" painted before ${file} arrived`).toBeGreaterThan(0)
+    })
+})
+
 test('an export that outlasts the click asks once with Save file and writes the file', async ({
   page,
 }) => {
