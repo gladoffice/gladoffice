@@ -120,10 +120,11 @@ LibreOffice do.
   they are and never run). Each editor's engine reads and writes them directly.
   - Done (2026-10-10): pptm and ppsx open in Slides and save as themselves
     (onto the original package, so `vbaProject.bin` stays); xlsm in Sheets.
-  - Templates (potx, xltx, xltm; dotx and dotm with Docs) open as new documents, as
-    Office does: the shell (`apps/web/src/templates.ts`) rewrites the main part's
-    content type, names the copy `<stem>.pptx` (`.xlsx`, `.xlsm`) under a new id, and
-    the first save asks where. Acceptance: `templates open as new documents`, `a pptm
+  - Templates potx, xltx and xltm open as new documents, as Office does: the shell
+    (`apps/web/src/templates.ts`) rewrites the main part's content type, names the copy
+    `<stem>.pptx` (`.xlsx`, `.xlsm`) under a new id, and the first save asks where. Docs
+    opens dotx and dotm as themselves, as Word's File › Open does: the template keeps its
+    identity and content type and saves back as a template (docs-format-entry.md). Acceptance: `templates open as new documents`, `a pptm
 keeps its macros and its type when edited`, `a ppsx keeps its slideshow type when edited`,
     `a potx opens as a new presentation`.
     The package passes the engines' zip bomb limits (`@gladoffice/zip-gate`) before it
@@ -619,8 +620,13 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
   template site, each picture site and the font site is its own project):
   - at most 20,000 files;
   - at most 25 MiB per file;
-  - `_headers` sets the CSP, COOP/COEP where needed, and long cache lifetimes for hashed
-    assets. The CSP allows no form submissions (`form-action 'none'`) and no code made
+  - `_headers` sets the CSP, COOP/COEP where needed, HSTS, and long cache lifetimes for
+    hashed assets. `Strict-Transport-Security: max-age=86400` (one day) starts short so a
+    hosting mistake cannot lock visitors out for long; raise it to a year
+    (`max-age=31536000`) once the site has run on HTTPS for some weeks after launch (no
+    `includeSubDomains` or `preload` until every subdomain is HTTPS-only). The CSP lets no
+    page set a base address (`base-uri 'none'`; nothing uses `<base href>`, and the embed
+    frames' `<base target>` has no address). The CSP allows no form submissions (`form-action 'none'`) and no code made
     from strings (no `'unsafe-eval'`): zod, which probes for `new Function` before it
     compiles its object parsers, runs `jitless` in the shell and the editor frame, set
     before anything else loads (`apps/web/src/zod-jitless.ts`;

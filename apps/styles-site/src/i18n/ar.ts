@@ -202,6 +202,7 @@ export default {
   navAbout: 'حول',
   navPrivacy: 'الخصوصية',
   navStyles: 'الأنماط',
+  navKnowledge: 'Knowledge',
   language: 'اللغة',
   themeToLight: 'التبديل إلى السمة الفاتحة',
   themeToDark: 'التبديل إلى السمة الداكنة',

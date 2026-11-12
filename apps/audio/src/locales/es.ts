@@ -70,5 +70,8 @@ export default {
   cancel: 'Cancelar',
   working: 'Procesando…',
   cannotDecode: 'Este navegador no puede decodificar {name}.',
+  cannotWrite: '{codec} no se puede escribir; el archivo se guarda como {format}.',
   noMicrophone: 'El micrófono no está disponible.',
+  aiEdited: 'Audio editado (operaciones: {count})',
+  aiEditRejected: 'Edición de audio rechazada',
 } satisfies Record<keyof typeof en, string>

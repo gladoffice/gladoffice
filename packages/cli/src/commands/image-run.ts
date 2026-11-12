@@ -1,0 +1,207 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * `gladoffice image read|apply` (docs/spec/picture-editor.md, AI → CLI and MCP): the picture
+ * editor's own read and ops on a picture file, everything local. Node has no browser picture
+ * codecs, so the formats are those with a decoder in plain JavaScript: PNG (pngjs), PSD with
+ * its layers (ag-psd), TIFF (UTIF.js) and TGA in and out, BMP out. Ops that need the app's
+ * browser or a model are refused, naming the live tab that can run them.
+ */
+import { basename } from 'node:path'
+import { PNG } from 'pngjs'
+import { flagBool, flagString, type ParsedArgs } from '../args'
+import { readInput, resolveInput, resolveOutput, writeChecked, extension } from '../fs'
+import { parseOpsArray, readOpsInput } from '../ops-input'
+import type { CommandContext, CommandDef } from '../registry'
+import { CliError, EXIT, type CommandResult } from '../result'
+import type { OpFailure } from '../../../platform/src/op-catalog'
+import type { LayerData } from '../../../picture-editor/src/codec'
+import type { PictureDoc } from '../../../picture-editor/src/doc'
+import type { Need } from '../../../picture-editor/src/agent'
+import { IMAGE_FORMATS } from './image'
+
+const VERBS = ['read', 'apply']
+
+type Format = 'png' | 'psd' | 'tiff' | 'tga' | 'bmp'
+/** what each format is written as, by extension */
+const BY_EXTENSION: Record<string, Format> = { png: 'png', psd: 'psd', tif: 'tiff', tiff: 'tiff', tga: 'tga', bmp: 'bmp' }
+/** the editor's largest side (src/doc.ts MAX_SIDE) */
+const MAX_SIDE = 4096
+
+export const run: CommandDef['run'] = async (args, ctx) => {
+  const [verb, file] = args.positionals
+  if (verb === 'read') return read(file, args, ctx)
+  if (verb === 'apply') return apply(file, args, ctx)
+  throw new CliError(
+    EXIT.usage,
+    `expected "image ${VERBS.join('|')}"`,
+    { supported: VERBS },
+    {
+      reason: verb === undefined ? 'missing_argument' : 'invalid_argument',
+      suggestion: 'run `gladoffice help image`',
+    },
+  )
+}
+
+const text = (bytes: Uint8Array, from: number, to: number) => String.fromCharCode(...bytes.subarray(from, to))
+
+/** the format of a file's bytes (TGA, which has no signature, by its extension) */
+function formatOf(bytes: Uint8Array, path: string): Format | string {
+  if (bytes[0] === 0x89 && text(bytes, 1, 4) === 'PNG') return 'png'
+  if (text(bytes, 0, 4) === '8BPS') return 'psd'
+  if (text(bytes, 0, 4) === 'II*\0' || text(bytes, 0, 4) === 'MM\0*') return 'tiff'
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) return 'JPEG'
+  if (text(bytes, 0, 4) === 'RIFF' && text(bytes, 8, 12) === 'WEBP') return 'WebP'
+  if (text(bytes, 0, 3) === 'GIF') return 'GIF'
+  if (text(bytes, 0, 2) === 'BM') return 'BMP'
+  if (text(bytes, 4, 8) === 'ftyp') return 'AVIF or HEIC'
+  if (extension(path) === 'tga') return 'tga'
+  return extension(path).toUpperCase() || 'this file'
+}
+
+const refused = (what: string) =>
+  new CliError(EXIT.usage, `cannot read ${what} pictures here: the command line has no browser decoder for them; it reads ${IMAGE_FORMATS}`, undefined, {
+    reason: 'unsupported',
+    suggestion: 'open the picture in the GladOffice app (Picture tab), or convert it to PNG first',
+  })
+
+/** the picture as the editor's document: its layers (PSD) or one layer */
+async function load(file: string | undefined, ctx: CommandContext): Promise<{ path: string; doc: PictureDoc; format: Format }> {
+  const path = resolveInput(file, ctx)
+  const bytes = readInput(path)
+  const format = formatOf(bytes, path)
+  const [{ docFrom }, { blank }] = await Promise.all([
+    import('../../../picture-editor/src/doc'),
+    import('../../../picture-editor/src/pixels'),
+  ])
+  let layers: LayerData[] | undefined
+  let pixels
+  try {
+    if (format === 'png') {
+      const png = PNG.sync.read(Buffer.from(bytes))
+      pixels = { width: png.width, height: png.height, data: new Uint8ClampedArray(png.data.buffer, png.data.byteOffset, png.data.length) }
+    } else if (format === 'tiff') pixels = (await import('../../../picture-editor/src/formats/tiff')).decodeTiff(bytes)
+    else if (format === 'tga') pixels = (await import('../../../picture-editor/src/formats/tga')).decodeTga(bytes)
+    else if (format === 'psd') {
+      const psd = (await import('../../../picture-editor/src/formats/psd')).decodePsd(bytes)
+      layers = psd.layers
+      // PSD's adjustment layers as the editor's
+      if (layers.some((l) => l.psd)) layers = (await import('../../../picture-editor/src/layers/psd')).fromPsd(layers)
+      pixels = blank(psd.width, psd.height)
+    } else throw refused(format)
+  } catch (err) {
+    if (err instanceof CliError) throw err
+    throw new CliError(EXIT.file, `${basename(path)}: not a readable ${format.toUpperCase()} picture (${(err as Error).message})`, undefined, {
+      reason: 'invalid_file',
+    })
+  }
+  const { width, height } = pixels
+  if (width > MAX_SIDE || height > MAX_SIDE)
+    throw new CliError(EXIT.usage, `${basename(path)} is ${width} × ${height} px: the picture editor takes at most ${MAX_SIDE} px a side`, undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'scale the picture down first',
+    })
+  return { path, doc: docFrom({ pixels, type: format, ...(layers ? { layers } : {}) }, 'Background'), format }
+}
+
+/** the picture's bytes in `format` (PSD keeps the layers; the others are flattened) */
+async function encode(doc: PictureDoc, format: Format): Promise<Uint8Array> {
+  const flat = doc.flatten()
+  if (format === 'png') {
+    const png = new PNG({ width: flat.width, height: flat.height })
+    png.data = Buffer.from(flat.data.buffer, flat.data.byteOffset, flat.data.length)
+    return new Uint8Array(PNG.sync.write(png))
+  }
+  if (format === 'tiff') return (await import('../../../picture-editor/src/formats/tiff')).encodeTiff(flat)
+  if (format === 'tga') return (await import('../../../picture-editor/src/formats/tga')).encodeTga(flat)
+  if (format === 'bmp') return (await import('../../../picture-editor/src/formats/bmp')).encodeBmp(flat)
+  const [{ encodePsd }, { forPsd }] = await Promise.all([
+    import('../../../picture-editor/src/formats/psd'),
+    import('../../../picture-editor/src/layers/psd'),
+  ])
+  const layers: LayerData[] = doc.layers.map((l) => ({
+    id: l.id,
+    name: l.name,
+    visible: l.visible,
+    opacity: l.opacity,
+    pixels: l.pixels,
+    ...(l.blend ? { blend: l.blend } : {}),
+    ...(l.kind ? { kind: l.kind } : {}),
+    ...(l.parent !== undefined ? { parent: l.parent } : {}),
+    ...(l.folded ? { folded: l.folded } : {}),
+    ...(l.adjustment ? { adjustment: l.adjustment } : {}),
+    ...(l.mask ? { mask: { visible: l.mask.visible, pixels: l.mask.pixels } } : {}),
+  }))
+  return encodePsd(await forPsd(layers, doc.width, doc.height), doc.width, doc.height, flat)
+}
+
+async function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+  const { path, doc, format } = await load(file, ctx)
+  const { readImage, READ_SECTIONS } = await import('../../../picture-editor/src/agent')
+  const section = flagString(args, 'section')
+  if (section !== undefined && !(READ_SECTIONS as readonly string[]).includes(section))
+    throw new CliError(EXIT.usage, `--section must be one of ${READ_SECTIONS.join(', ')}`, { supported: [...READ_SECTIONS] }, {
+      reason: 'invalid_argument',
+    })
+  const head = `${basename(path)}: ${format.toUpperCase()}, ${doc.width} × ${doc.height} px, ${doc.layers.length} layer(s)`
+  const body = readImage(doc, section as (typeof READ_SECTIONS)[number] | undefined)
+  if (flagBool(args, 'json'))
+    return { summary: head, detail: { format, width: doc.width, height: doc.height, layers: doc.layers.length, text: body } }
+  return { summary: `${head}\n${body}` }
+}
+
+/** where a refused op can run instead */
+const elsewhere = (need: Need, needText: (need: Need) => string) =>
+  `${needText(need)}; with the picture open in a GladOffice Picture tab, connect it with live_connect and run the same ops there with live_tab_execute (tool image_apply)`
+
+function suggestion(f: OpFailure): string {
+  switch (f.reason) {
+    case 'unknown_op':
+      return f.did_you_mean
+        ? `did you mean "${f.did_you_mean}"? (\`gladoffice guide image\` lists every op), then resend the whole batch`
+        : 'run `gladoffice guide image` for the op list, then resend the whole batch'
+    case 'target_not_found':
+      return 'run `gladoffice image read <file>` for the current layers, then resend the whole batch'
+    default:
+      return `fix op ${f.index} to match its usage line (detail.failures[].usage), then resend the whole batch`
+  }
+}
+
+async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+  const { path, doc, format } = await load(file, ctx)
+  const { text: opsText, source } = readOpsInput(args, ctx)
+  const ops = parseOpsArray(opsText, source)
+  const out = flagString(args, 'out')
+  // the output's format, checked before anything runs
+  let target: Format = format
+  if (out !== undefined) {
+    const wanted = BY_EXTENSION[extension(out)]
+    if (!wanted)
+      throw new CliError(EXIT.usage, `--out must end in .png, .psd, .tif, .tiff, .tga or .bmp (${IMAGE_FORMATS})`, undefined, {
+        reason: 'invalid_argument',
+      })
+    target = wanted
+  }
+  const { applyImageOps, needText } = await import('../../../picture-editor/src/agent')
+  const result = await applyImageOps(doc, ops, { unavailable: (need) => elsewhere(need, needText) })
+  if ('failure' in result) {
+    const f = result.failure
+    throw new CliError(
+      EXIT.usage,
+      `op ${f.index} (${f.op}) rejected: ${f.error}`,
+      {
+        failures: [f],
+        batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
+      },
+      { reason: f.reason, suggestion: suggestion(f) },
+    )
+  }
+  const detail = { ops: ops.length, records: result.summary, width: doc.width, height: doc.height, layers: doc.layers.length }
+  if (flagBool(args, 'dry-run')) return { summary: `dry run: ${ops.length} op(s) validated, nothing written`, detail }
+  const output = resolveOutput(out, ctx, { fallback: path, force: flagBool(args, 'force'), fresh: out !== undefined })
+  await writeChecked(output, await encode(doc, target))
+  return {
+    summary: `applied ${ops.length} op(s) to ${basename(output)} (${doc.width} × ${doc.height} px${target === 'psd' ? `, ${doc.layers.length} layer(s)` : ''})`,
+    outputPath: output,
+    detail: { ...detail, next: 'run `gladoffice image read` to confirm' },
+  }
+}

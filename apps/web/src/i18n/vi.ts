@@ -118,6 +118,9 @@ export default {
     'Định dạng này chỉ giữ lại văn bản và cấu trúc cơ bản. Các định dạng khác, bố cục và một số đối tượng sẽ bị mất.',
   saveFormatNoticeConverter:
     'Trình chuyển đổi tài liệu ghi định dạng này. Một số định dạng có thể thay đổi.',
+  saveFormatNoticeLossyPicture: 'Định dạng này làm mất một phần chất lượng hình ảnh.',
+  saveFormatNoticeLossySound: 'Định dạng này làm mất một phần chất lượng âm thanh.',
+  saveFormatNoticeLossyVideo: 'Định dạng này làm mất một phần chất lượng hình ảnh và âm thanh.',
   saveFormat_docx: 'Tài liệu Word (.docx)',
   saveFormat_docm: 'Tài liệu Word có bật macro (.docm)',
   saveFormat_dotx: 'Mẫu Word (.dotx)',
@@ -160,6 +163,7 @@ export default {
   saveFormat_mp3: 'Âm thanh MP3 (.mp3)',
   saveFormat_m4a: 'Âm thanh M4A, AAC (.m4a)',
   saveFormat_flac: 'Âm thanh FLAC không mất dữ liệu (.flac)',
+  saveFormat_flac24: 'Âm thanh FLAC 24 bit (.flac)',
   saveFormat_ogg: 'Âm thanh Ogg Opus (.ogg)',
   aiDialogTitle: 'AI với khóa của riêng bạn',
   closeAiSettings: 'Đóng cài đặt AI',

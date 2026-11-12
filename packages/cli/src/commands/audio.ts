@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { CommandDef } from '../registry'
+
+export const audioCommand: CommandDef = {
+  name: 'audio',
+  summary:
+    "Read, edit, check and render sound files (WAV and FLAC) with the Audio editor's ops: tracks, loudness and quiet stretches, cut, trim, fades, normalize, loudness, noise reduction, tempo, pitch, EQ, tracks and ducking; the mix as WAV, FLAC or MP3.",
+  usage:
+    'audio read <file.wav|flac> | audio apply <file.wav|flac> --ops <file|-> [--dry-run] [--out <path>] [--force] | audio check <file.wav|flac> [--target lufs] | audio render <file.wav|flac> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--force]',
+  options: [
+    { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
+    { name: 'dry-run', description: 'apply: validate and run the ops without writing' },
+    {
+      name: 'out',
+      value: 'path',
+      description:
+        'apply: write here (.wav or .flac) instead of in place; render: the sound file (required)',
+    },
+    { name: 'force', description: 'overwrite an existing output file' },
+    {
+      name: 'target',
+      value: 'lufs',
+      description: 'check: the loudness the mix should have (default -16 LUFS)',
+    },
+    {
+      name: 'format',
+      value: 'format',
+      description: 'render: wav, flac or mp3 (default: the --out extension)',
+    },
+    {
+      name: 'bits',
+      value: '16|24',
+      description: 'apply, render: WAV or FLAC bit depth (default: the source file’s)',
+    },
+  ],
+  run: (args, ctx) => import('./audio-run').then((m) => m.run(args, ctx)),
+}

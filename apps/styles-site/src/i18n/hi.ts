@@ -206,6 +206,7 @@ export default {
   navAbout: 'परिचय',
   navPrivacy: 'गोपनीयता',
   navStyles: 'स्टाइल',
+  navKnowledge: 'Knowledge',
   language: 'भाषा',
   themeToLight: 'हल्की थीम पर जाएँ',
   themeToDark: 'गहरी थीम पर जाएँ',

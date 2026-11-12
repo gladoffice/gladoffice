@@ -71,7 +71,7 @@ const fail = (code: 'stale' | 'disposed', message: string): LaunchReply => ({
 })
 
 /** Editors whose attachments are never pictures to read (no OCR toggle). */
-const NO_OCR = new Set(['music', 'code', 'svg'])
+const NO_OCR = new Set(['music', 'code', 'svg', 'audio'])
 /** The visual editors: Design (with Website & App) and Slides get Style and Review before finishing. */
 export const VISUAL_KINDS: ReadonlySet<string> = new Set(['design', 'slides'])
 
@@ -96,7 +96,7 @@ export function createAgentDockController(deps: AgentDockDependencies) {
       ...(source.fromFile ? { fromFile: source.fromFile } : {}),
       ...(VISUAL_KINDS.has(source.kind) ? { visual: true } : {}),
       ...(source.stopWriter ? { stopWriter: () => source.stopWriter!() } : {}),
-      // text recognition is offered where pictures can matter, never in Music or Code
+      // text recognition is offered where pictures can matter, never in Music, Code or Audio
       ...(registry && source.setOcr && !NO_OCR.has(source.kind)
         ? { ocr: { set: (enabled: boolean) => source.setOcr!(enabled) } }
         : {}),

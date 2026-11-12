@@ -1,6 +1,6 @@
 {
   "title": "Convert PNG to JPG free, in your browser, no upload | GladOffice",
-  "description": "Convert PNG pictures to smaller JPG files on your own device. Transparent areas turn white, quality 92. Free, no upload, no account. Steps and answers.",
+  "description": "Convert PNG pictures to smaller JPG files on your own device. Transparent areas turn white, quality you choose. Free, no upload, no account. Steps and answers.",
   "h1": "Convert PNG to JPG",
   "lead": "Make a smaller JPG from a PNG screenshot, scan or photo. The Image app converts it in your browser, so the picture never leaves your device.",
   "app": "image",
@@ -31,11 +31,16 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As…, pick **JPEG Picture (.jpg)** under **Save as type**, and choose where to save it.",
+      "text": "Choose File › Save As… and pick **JPEG Picture (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel saveFormat_jpeg",
-        "docs/spec/shell.md › Files, Save as type"
+        "docs/spec/shell.md › Files, Save as type",
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
+        "packages/picture-editor/src/locales/en.ts quality fileSize ok"
       ]
     },
     {
@@ -78,9 +83,9 @@
       ]
     },
     {
-      "text": "The JPG is written at quality 92 out of 100. Sharp edges of text and lines may show faint blocks or halos.",
+      "text": "JPEG compression is lossy at any quality. Sharp edges of text and lines may show faint blocks or halos, more at a lower quality.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode quality = 0.92",
+        "packages/picture-editor/src/codec.ts encode",
         "general: JPEG compression artefacts around sharp edges"
       ]
     },
@@ -96,13 +101,6 @@
       "src": [
         "packages/picture-editor/src/codec.ts encode (pixels only)"
       ]
-    },
-    {
-      "text": "A quality slider with the resulting file size is coming. Today the quality is fixed at 92.",
-      "src": [
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
-      ],
-      "coming": true
     }
   ],
   "sections": [
@@ -135,18 +133,23 @@
     },
     {
       "q": "What quality does the JPG have?",
-      "a": "Quality 92 out of 100, the same for every picture. That keeps photos close to the original while making the file much smaller than a PNG. A quality slider is coming.",
+      "a": "You choose it. The Quality dialog starts at 90 and shows the file size as you move the slider. A lower quality makes a smaller file with more visible compression marks.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode quality = 0.92",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
+        "packages/picture-editor/tests/quality.test.ts the quality slider changes the encoded size"
       ]
     },
     {
       "q": "Can I make the picture smaller in pixels too?",
-      "a": "You can crop it today. An Image size dialog with width, height and percent is coming.",
+      "a": "Yes. Choose Image › Image size… before you save and set a new width and height in pixels or as a percent. You can also crop it.",
       "src": [
-        "packages/picture-editor/src/locales/en.ts crop",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Image size…)"
+        "packages/picture-editor/src/packs/size.ts",
+        "packages/picture-editor/src/size/ImageSize.svelte",
+        "packages/picture-editor/src/locales/en.ts imageSize percent keepProportions",
+        "packages/picture-editor/src/locales/en.ts crop"
       ]
     },
     {

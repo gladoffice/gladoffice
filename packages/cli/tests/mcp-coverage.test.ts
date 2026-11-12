@@ -57,6 +57,8 @@ const COVERED: Record<string, string> = {
   text_apply: 'mcp-coverage.test.ts',
   music_read: 'mcp-workflows-music.test.ts',
   music_apply: 'mcp-workflows-music.test.ts',
+  image_read: 'image.test.ts',
+  image_apply: 'image.test.ts',
   music_check: 'mcp-workflows-music.test.ts',
   create_music: 'mcp-workflows-music.test.ts',
   music_render: 'mcp-workflows-music.test.ts',
@@ -71,6 +73,10 @@ const COVERED: Record<string, string> = {
   svg_read: 'svg.test.ts',
   svg_apply: 'svg.test.ts',
   svg_create: 'svg.test.ts',
+  audio_read: 'audio.test.ts',
+  audio_apply: 'audio.test.ts',
+  audio_check: 'audio.test.ts',
+  audio_render: 'audio.test.ts',
   guide: 'mcp-wording.test.ts',
   deck_start: 'mcp-workflows-office.test.ts',
   deck_page: 'mcp-workflows-office.test.ts',
@@ -78,6 +84,12 @@ const COVERED: Record<string, string> = {
   deck_replace: 'mcp.test.ts',
   live_pages: 'live.test.ts',
   live_connect: 'live.test.ts',
+  ebook_read: 'viewers.test.ts',
+  email_read: 'viewers.test.ts',
+  notebook_read: 'viewers.test.ts',
+  calendar_read: 'viewers.test.ts',
+  archive_list: 'viewers.test.ts',
+  font_info: 'viewers.test.ts',
 }
 
 /** The mirrored live tools (one per control tool of the fake app), and where each is called. */

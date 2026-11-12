@@ -12,7 +12,7 @@
   const rows = $derived.by(() => {
     void ctx.version
     const { steps, position } = ctx.doc.history
-    return { labels: steps.map((s) => ctx.t(s.label)), position }
+    return { labels: steps.map((s) => (s.prefix ? `${s.prefix}: ` : '') + ctx.t(s.label)), position }
   })
   let list = $state<HTMLElement>()
   $effect(() => {

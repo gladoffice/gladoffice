@@ -17,12 +17,8 @@ import {
   sniffDelimiter,
   splitSepDeclaration,
 } from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import {
-  decodeText,
-  detectLegacyEncoding,
-  encodeText,
-  LEGACY_ENCODING_BY_LANG,
-} from '@gladoffice/platform/text'
+import { LEGACY_ENCODING_BY_LANG } from '@gladoffice/platform/text'
+import { decodeText, detectLegacyEncoding, encodeText } from '@gladoffice/platform/text-legacy'
 
 /** the worksheet with each shared-string cell's text inlined as `<c r="A1" t="s">text</c>` */
 async function sheetWithTexts(buffer: Buffer): Promise<string> {

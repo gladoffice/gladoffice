@@ -25,7 +25,19 @@ is one package of work with its acceptance criteria as test names.
 
 ## 1. Text encodings and line endings (Code & Text)
 
-`packages/platform/src/text.ts` owns reading and writing plain text for every app.
+`packages/platform/src/text.ts` owns reading and writing plain text for every app. As
+built, it is two modules (Budgets): `@gladoffice/platform/text` holds the names, labels
+and `LEGACY_ENCODING_BY_LANG`, `decodeTextAs`, and a small `decodeText`, `encodeText` and
+`isTextFile` for UTF-8 and UTF-16 with a BOM (binary refused as below); the shell needs
+only that. `@gladoffice/platform/text-legacy` has the full `decodeText`, `encodeText` and
+`isTextFile` described here, and `detectLegacyEncoding`. The code that can meet another
+encoding loads it with a dynamic `import()` only when a file is not UTF-8 or UTF-16 with a
+BOM, or a save is in a legacy encoding: Code & Text's mount and Save, Docs' Markdown, text
+and HTML sessions, and the unknown-file text step. Sheets' CSV import
+(`packages/xlsx-gateway/src/gateway/csv-import.ts`) imports it statically: it is already
+loaded only when a CSV is opened or imported, never in Sheets' first open. Outside the
+unknown-file routing, the shell's own text checks (`kindForFile` for a textual MIME type,
+Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
 
 - `TextEncodingName` is `utf-8`, `utf-16le`, `utf-16be`, `gb18030`, `big5`, `shift_jis`,
   `euc-kr` or `windows-1252`. The UI names them UTF-8, UTF-16 LE, UTF-16 BE, GBK
@@ -43,7 +55,7 @@ is one package of work with its acceptance criteria as test names.
   `packages/xlsx-gateway/src/gateway/csv-import.ts`, an engine file already marked
   `Modified by GladOffice.`; when the gateway cannot import the platform package without
   a cycle, it keeps a thin copy and the reason is recorded here). As built: there is no
-  cycle; the gateway imports `@gladoffice/platform/text` (a subpath with no browser-only
+  cycle; the gateway imports `@gladoffice/platform/text-legacy` (a subpath with no browser-only
   code, so the CLI bundles it too) and `decodeCsvBuffer` is a thin wrapper that still
   decodes bytes the reader calls binary, with the best-scoring encoding.
 - As built, "a few" control bytes is more than 8 and more than 0.1 % of the first MiB;
@@ -116,13 +128,18 @@ A file no editor or viewer claims is never just refused.
   own, so viewers that merge later are picked up without a change here). As built, the
   byte table itself is `sniffMagic` in `@gladoffice/platform/magic` (no kinds, no
   decompression), so the hex viewer names the type without importing the shell;
-  `routeFile(file)` in `unknown-file.ts` applies the order below and is what Open, a drop,
-  a recent file, Home's tiles and the agent's `openBytes` call.
+  `routeFile(file)` applies the order below and is what Open, a drop, a recent file and
+  the agent's `openBytes` and recent list call. As built (Budgets): `routeFile` is a few
+  lines in `apps/web/src/route-file.ts`, async; it answers step 1 itself and loads
+  `unknown-file.ts` (and with it the magic table) with a dynamic `import()` only for a file
+  that step does not place. Home's recent tiles never read bytes beyond `kindForFile`: a
+  file it does not place shows the hex tile.
 - **Routing**, in this order:
   1. the extension or MIME type names a kind (`kindForFile`, unchanged);
   2. the magic bytes name a format an editor or viewer opens: the file opens there, and
      the shell says "{name} looks like a {format} file; opened with {app}";
-  3. the content decodes as text (`decodeText`, section 1): Code & Text, **whatever the
+  3. the content decodes as text (`decodeText`, section 1; the legacy reader loads only
+     when the bytes are not UTF-8 or UTF-16 with a BOM): Code & Text, **whatever the
      extension** (the `binaryExtensions` and MIME guards no longer stop a file whose
      bytes are text);
   4. otherwise the **hex viewer**.
@@ -275,7 +292,8 @@ E2E (`e2e/web/code-convert.spec.ts`): `a JSON file saves as YAML and reopens as 
 - **Save As JSON** (`saveFormat_json`, in every workbook's Save as type list, after its
   package format): the active sheet's used range as an array of objects keyed by the
   first row (a blank heading is named by its column letter, a repeated one numbered:
-  `Name 2`; numbers and booleans typed, other cells as displayed, empty cells left out),
+  `Name 2`; numbers and booleans typed (the text TRUE or FALSE, which is how a boolean arrives through
+  the CSV path, counts as a boolean), other cells as displayed, empty cells left out),
   indented by two spaces, UTF-8 without a byte-order mark. Like CSV it keeps only the
   active sheet's values, so the CSV/TSV loss warning (Save as JSON? / Save as .xlsx)
   asks first. A workbook saved as JSON reopens on the saved file in Sheets (shell.md,
@@ -384,6 +402,10 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   dynamic `import()` only when such a file is added. As built, the package exports no
   `decode`, so the PDF editor imports `codec.ts` by its path; it moves to a public export
   once the picture editor has one. Other pictures keep the browser's own path.
+- **JPEG orientation**: a JPEG keeps its bytes in the PDF, and PDF viewers ignore EXIF, so
+  `imagesToPdf` reads the EXIF Orientation tag (IFD0, 0x0112, either byte order;
+  `apps/pdf/src/engine/convert/orientation.ts`) and turns or mirrors the picture on its
+  page, which takes the picture's seen size (sides swapped for 5 to 8).
 - **`.txt` → Open with Docs**: `.txt` joins the editor choices
   (`apps/web/src/file-kind.ts`, id `text`: Code & Text default, Docs second), since Docs
   already reads plain text (`apps/docs/src/web/text-format-adapter.ts`). Like HTML and
@@ -393,6 +415,7 @@ Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.t
 
 - `AVIF, TIFF, HEIC and PSD pictures are decoded before they become PDF pages`
 - `the picture decoder loads only for those formats`
+- `a JPEG's EXIF orientation is applied when it becomes a PDF page`
 - `a text file offers Docs under Open with`
 
 E2E (`e2e/web/pdf-images.spec.ts`): `a TIFF picture becomes a PDF page`.
@@ -428,4 +451,10 @@ document exports to EPUB`.
 editor's first open: `yaml`, `smol-toml`, `apps/code/src/convert/`, `gifuct-js`, the
 picture batch dialog, `packages/viewer-hex`, the handouts writer, the JSON and HTML
 writers of Sheets, and the picture decoder inside the PDF editor.
+`unknownFileErrors` adds the magic-byte table (`packages/platform/src/magic.ts`), the
+legacy text reader (`packages/platform/src/text-legacy.ts`) and the unknown-file routing
+(`apps/web/src/unknown-file.ts`): none of them is in the initial shell or any editor's or
+viewer's first open, except the magic table in the hex viewer's, which names a file's type
+with it. Code & Text loads the legacy reader only for a file that is not UTF-8 or UTF-16
+with a BOM, Docs only for such a file, Sheets only with its CSV import.
 `FIRST_OPEN_REQUESTS` gets `hex` at its measured count plus one or two.

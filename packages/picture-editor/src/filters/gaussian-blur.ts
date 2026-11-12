@@ -2,7 +2,7 @@
 // Filter › Gaussian blur (docs/spec/picture-editor.md, More adjustments and filters): radius
 // 0.1–250 px.
 import { gaussian, within } from './blur'
-import { defineFilter } from './filter'
+import { defineFilter } from './def'
 
 export default defineFilter({
   name: 'gaussianBlur',

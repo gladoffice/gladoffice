@@ -5,6 +5,7 @@ import { createBlankDocument, A4, LETTER } from '../../pdfium/create';
 import { insertBlankPage } from '../../pdfium/pages';
 import { createImageObject, generateContent, insertObject } from '../../pdfium/objects';
 import { htmlDocument, sanitizeHtml } from './sanitize';
+import { yieldToMain } from '@gladoffice/platform/yield-to-main';
 interface HtmlOptions {
   pageSize: 'a4' | 'letter';
   margin: number;
@@ -156,7 +157,7 @@ export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uin
       doc.releasePage(page);
       canvas.width = canvas.height = 0;
       options.onProgress?.(page + 1, slices.length);
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      await yieldToMain();
     }
     options.signal?.throwIfAborted();
     return doc.save();

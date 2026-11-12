@@ -5,7 +5,7 @@ import {
   textOpCatalogBody,
   type TextFile,
 } from '../../../../apps/code/src/agent/text-ops'
-// the editor's strict decoder (fatal UTF-8, BOM), bundled from source like text-ops
+// the strict UTF-8 and UTF-16 decoder (fatal, BOM), bundled from source like text-ops
 import { decodeText as decodeBytes } from '../../../platform/src/text'
 import { renderGroups, withFingerprint, type OpCatalog } from '../op-catalog'
 import { CliError, EXIT } from '../result'
@@ -35,7 +35,7 @@ export function decodeText(bytes: Uint8Array, file: string): TextFile {
     })
   }
   const decoded = decodeBytes(bytes)
-  // the reader also detects legacy encodings; the CLI writes UTF-8 only, so it edits UTF-8 only
+  // the CLI writes UTF-8 only, so it edits UTF-8 only
   if (!decoded || decoded.encoding !== 'utf-8') {
     throw new CliError(EXIT.file, `${file} is not UTF-8 text`, undefined, {
       reason: 'unsupported',

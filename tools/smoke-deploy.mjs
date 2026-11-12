@@ -181,7 +181,7 @@ const CHECKS = {
     for (const [name, value] of [
       ['form-action', "'none'"],
       ['object-src', "'none'"],
-      ['base-uri', "'self'"],
+      ['base-uri', "'none'"],
       ['frame-ancestors', "'self'"],
     ])
       expect(d.get(name)?.join(' ') === value, `/: CSP ${name} is ${d.get(name)?.join(' ')}`)
@@ -203,6 +203,7 @@ const CHECKS = {
     expectHeader(headers, 'cross-origin-embedder-policy', 'require-corp', '/')
     expectHeader(headers, 'x-content-type-options', 'nosniff', '/')
     expectHeader(headers, 'referrer-policy', 'no-referrer', '/')
+    expectHeader(headers, 'strict-transport-security', /max-age=\d+/, '/')
     expectHeader(headers, 'permissions-policy', /camera=\(\)/, '/')
     expectHeader(headers, 'cache-control', /no-cache/, '/')
     // a hashed build file is cached for a year

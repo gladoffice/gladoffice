@@ -22,4 +22,8 @@ export default {
   editFrame: 'Editar quadro em Imagem',
   cannotPlay: 'Este vídeo não pode ser reproduzido neste navegador',
   saveFailed: 'Não foi possível salvar este vídeo neste formato',
+  noSound:
+    'Este navegador não consegue codificar o áudio para {format}: o vídeo salvo fica sem áudio',
+  scaledDown:
+    'Este navegador não consegue codificar {format} neste tamanho de vídeo: ele foi salvo em {width} × {height}',
 } satisfies Record<keyof typeof en, string>

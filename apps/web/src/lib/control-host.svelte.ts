@@ -14,7 +14,7 @@ import {
   type WorkspaceControlHost,
 } from '../control'
 import { homeCategories } from '../file-kind'
-import { routeFile } from '../unknown-file'
+import { routeFile } from '../route-file'
 import { libraryPieceFile } from './music-library.svelte'
 import { currentLang, t } from '../i18n/runtime.svelte'
 import {
@@ -135,18 +135,20 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
     },
     async recent() {
       await refreshRecent()
-      return recent.files.map((file) => {
-        const tab = workspace.tabs.find((entry) => entry.file?.id === file.id)
-        return {
-          id: file.id,
-          name: file.name,
-          kind: (routeFile(file)?.kind ?? null) as EditorKind | null,
-          modified: file.lastModified,
-          size: file.bytes.byteLength,
-          starred: recent.starred.includes(file.id),
-          ...(tab ? { tabId: tab.id } : {}),
-        }
-      })
+      return Promise.all(
+        recent.files.map(async (file) => {
+          const tab = workspace.tabs.find((entry) => entry.file?.id === file.id)
+          return {
+            id: file.id,
+            name: file.name,
+            kind: ((await routeFile(file))?.kind ?? null) as EditorKind | null,
+            modified: file.lastModified,
+            size: file.bytes.byteLength,
+            starred: recent.starred.includes(file.id),
+            ...(tab ? { tabId: tab.id } : {}),
+          }
+        }),
+      )
     },
     async musicLibrary(request) {
       const [{ queryLibrary }, files] = await Promise.all([
@@ -234,7 +236,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
     async openBytes({ name, bytes, path }, show) {
       const mimeType = mimeTypeForName(name)
       // an outside agent gets no hex dump: only a file an editor or viewer reads
-      const kind = routeFile({ name, mimeType, bytes })?.kind
+      const kind = (await routeFile({ name, mimeType, bytes }))?.kind
       if (!kind || kind === 'hex')
         throw new ControlError('unsupported', 'GladOffice cannot open this type of file.')
       const file = await platform.files.fromFile(new File([bytes], name, { type: mimeType }))

@@ -6,6 +6,9 @@
  * kept only as compressed RTF gives no text: the plain body is what Outlook stores beside
  * it in practice. DOM-free.
  */
+// static: this module loads only with a msg file, and a bundle that splits the CommonJS cfb
+// into a chunk of its own for a dynamic import gives only `default` (the CLI's, 2026-11-12)
+import * as CFB from 'cfb'
 import { decodeCharset, safeName, type Attachment, type Message } from './message'
 import { writeEml } from './eml-write'
 
@@ -18,7 +21,6 @@ const PT_OBJECT = '000D'
 
 /** a msg file as a message */
 export async function parseMsg(bytes: Uint8Array): Promise<Message> {
-  const CFB = await import('cfb')
   let container: ReturnType<typeof CFB.read>
   try {
     container = CFB.read(bytes, { type: 'array' })

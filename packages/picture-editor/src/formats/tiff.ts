@@ -3,8 +3,9 @@
 // (docs/spec/picture-editor.md, Formats).
 import UTIF from 'utif2'
 import type { Pixels } from '../pixels'
+import { orient } from './orient'
 
-/** the largest page of a TIFF as RGBA */
+/** the largest page of a TIFF as RGBA, turned as its Orientation tag says */
 export function decodeTiff(bytes: Uint8Array): Pixels {
   const buffer = new Uint8Array(bytes).buffer
   const pages = UTIF.decode(buffer)
@@ -18,11 +19,13 @@ export function decodeTiff(bytes: Uint8Array): Pixels {
   if (!page) throw new Error('not a TIFF picture')
   UTIF.decodeImage(buffer, page)
   const rgba = UTIF.toRGBA8(page)
-  return {
+  const pixels = {
     width: page.width,
     height: page.height,
     data: new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, page.width * page.height * 4),
   }
+  // UTIF.js leaves the Orientation tag (274) to us
+  return orient(pixels, Number((page.t274 as number[] | undefined)?.[0] ?? 1))
 }
 
 /** an uncompressed RGBA TIFF */

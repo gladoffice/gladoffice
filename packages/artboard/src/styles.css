@@ -882,14 +882,14 @@
 .gladoffice-artboard .max-w-\[360px\] {
     max-width: 360px;
   }
-.gladoffice-artboard .max-w-\[420px\] {
-    max-width: 420px;
-  }
 .gladoffice-artboard .max-w-\[520px\] {
     max-width: 520px;
   }
 .gladoffice-artboard .max-w-\[1120px\] {
     max-width: 1120px;
+  }
+.gladoffice-artboard .max-w-\[calc\(100\%-12px\)\] {
+    max-width: calc(100% - 12px);
   }
 .gladoffice-artboard .max-w-full {
     max-width: 100%;
@@ -1652,6 +1652,9 @@
 .gladoffice-artboard .pr-1 {
     padding-right: var(--spacing);
   }
+.gladoffice-artboard .pr-1\.5 {
+    padding-right: calc(var(--spacing) * 1.5);
+  }
 .gladoffice-artboard .pb-1 {
     padding-bottom: var(--spacing);
   }
@@ -2073,11 +2076,6 @@
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
-.gladoffice-artboard .transition-\[width\] {
-    transition-property: width;
-    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
-    transition-duration: var(--tw-duration, var(--default-transition-duration));
-  }
 .gladoffice-artboard .transition-all {
     transition-property: all;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
@@ -2409,9 +2407,6 @@
   }
 .gladoffice-artboard .disabled\:cursor-not-allowed:disabled {
     cursor: not-allowed;
-  }
-.gladoffice-artboard .disabled\:opacity-50:disabled {
-    opacity: 50%;
   }
 @media (hover: hover) {
     .gladoffice-artboard .disabled\:hover\:bg-transparent:disabled:hover {

@@ -88,8 +88,8 @@ desktop window buttons end the bar in both themes and text directions`.
 Home and the static About, Privacy, Licences and 404 pages use the same
 `TopBar.svelte` component and language-menu markup. Its props supply labels, theme,
 links and live actions; the app header supplies tabs and connection/agent controls.
-Static pages omit AI settings and place their five site links (About, Privacy, Licences,
-Styles, Open GladOffice) before the language
+Static pages omit AI settings and place their six site links (About, Privacy, Licences,
+Styles, Knowledge, Open GladOffice) before the language
 button, folding them into a compact disclosure on phones. The links' `nav` follows the
 disclosure's `summary` as a sibling, not inside the `details`: content of a closed
 `details` stays hidden (and out of the accessibility tree) wherever `::details-content`
@@ -97,7 +97,11 @@ is not supported, such as Safari before 18.4, so desktop shows the `nav` directl
 phones show it while the disclosure is open. The site links have no underline, also in
 the phone disclosure: hover turns them the wordmark blue, and the current page's link
 (`aria-current="page"`) is blue and bold, with the bold label's width reserved by a
-hidden bold copy so the bar never shifts (owner decision 2026-10-31). The static About icon opens the same
+hidden bold copy so the bar never shifts (owner decision 2026-10-31). Where the bar shows
+the links themselves (wider than 1050 px) they have a rounded hover background and the
+current link is in the text colour, and "Open GladOffice" (class `site-nav-open`) is a pill
+in the text colour with the ground's colour as its text (owner, 2026-11-12;
+`apps/web/src/topbar.css`; knowledge-site.md, Header look). The static About icon opens the same
 About dialog in place, without leaving the page (owner decision 2026-10-31): the build
 renders `AboutDialog.svelte` into each static page in the page language, with the
 build's version and links resolved from that page, and the page's own small script
@@ -409,6 +413,11 @@ title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc
 - **Theme toggle.** Two states. It shows a sun in light mode and a moon in dark mode.
   The first visit follows the system. A choice is stored in
   `localStorage['gladoffice-theme']`.
+  - The app page declares `<meta name="color-scheme" content="light dark">`; a chosen
+    theme narrows it to that scheme (`setTheme`, `apps/web/src/protocol.ts`), so the
+    browser's own parts (scroll bars, form controls, the canvas before the CSS) match.
+    Acceptance: `the page declares both color schemes and the theme toggle narrows it to
+the chosen one` (`apps/web/tests/components/color-scheme.test.ts`).
   - Home and static site pages share the circular reveal implementation and CSS:
     520 ms with `cubic-bezier(0.4, 0, 0.2, 1)`. Acceptance (`e2e/web/theme.spec.ts`):
     `static page themes spread from the toggle with Home timing`,
@@ -571,8 +580,9 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
       and Save As (`exports` on `homeCategories`): Document `.pdf .html .png`; Spreadsheet
       `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &
       App `.html .png .pdf`; Video `.mp4 .webm .gif .html` ([video.md](video.md), 2); PDF `.docx .pptx .xlsx .png .txt`; Code & Text `.docx`; Music
-      `.mp3 .wav .flac .m4a .pdf` ([music.md](music.md)). At
-      most five, never one the start bubble names. A category without such formats shows
+      `.mp3 .wav .ogg .m4a .flac .pdf .svg .png`, every format its Export menu writes
+      ([music.md](music.md)). Never one the start bubble names; the bubble shows those that
+      fit and the tooltip all of them. A category without such formats shows
       only the start bubble.
     - **Actions** (owner decision, 2026-10-29: both bubbles create, replacing
       2026-10-27's start bubble that opened the system file picker): clicking, pressing
@@ -1622,10 +1632,11 @@ saves`, `a late mounted report never clears an editor failure message`.
     (`editor-preload.json` → `opening`, each file's size in `sizes`), through the same
     deduplicated fetches as the prefetch, so a file is downloaded once and the editor
     then loads it from the browser's cache or the service worker. Meanwhile the
-    loading screen shows, under "Opening…", a determinate bar (`role="progressbar"`,
-    `aria-valuenow` 0–100, captioned "Downloading the Spreadsheet editor… 45%" in the
-    current language and number format) that grows as the bytes arrive, counted
-    against the sizes the build recorded. The bar appears only once a download has run
+    loading screen shows, under "Opening…", a determinate bar (a native
+    `<progress max="100">` drawn with theme tokens, so its role and value come from the
+    element; captioned "Downloading the Spreadsheet editor… 45%" in the current language
+    and number format) that grows as the bytes arrive, counted against the sizes the
+    build recorded. The bar appears only once a download has run
     for 300 ms and, at its pace since its first bytes, has more than a second to go
     (with no bytes yet, after a second), so an editor read from the browser's caches
     shows nothing extra, even when the service worker takes a few hundred
@@ -1686,8 +1697,11 @@ never shows a download bar`.
   current format (the one the editor's title names, else the tab's file's: an editor
   that opened a file as a new copy in another format, such as Sheets' `.xlsx` copy of
   an `.xlsb`, edits that copy), and the selected type's caution (macros removed, formatting lost,
-  converted). The chosen format travels in the capture request (`serialize.format`,
-  `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
+  converted). A lossy type's caution names what it loses by the type's MIME family: a
+  picture's quality (`image/*`), a sound's (`audio/*`), a video's picture and sound
+  (`video/*`), else a document's formatting. Acceptance: `a lossy type's notice names what
+it loses: text, picture, sound or video`. The chosen format travels in the capture
+  request (`serialize.format`, `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
   that format's extensions, and a picked name with another extension is rejected
   before anything is written (`SaveOptions.extensions`). A save in another format
   than the tab's reopens the tab on the saved file in the same place

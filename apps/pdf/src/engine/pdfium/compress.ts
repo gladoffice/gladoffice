@@ -6,6 +6,7 @@ import { objectBounds } from './objects';
 import { readI32, withAlloc, free } from './memory';
 import { clearMetadata } from './metadata';
 import { copyRgbaToBgraHeap } from '../text/pdfiumBitmapUtils';
+import { yieldToMain } from '@gladoffice/platform/yield-to-main';
 
 interface CompressOptions {
   signal?: AbortSignal;
@@ -213,7 +214,7 @@ export async function compressDocument(
     if (changed) m.FPDFPage_GenerateContent(page);
     if (opts.flattenAnnotations) m.FPDFPage_Flatten(page, 0);
     opts.onProgress?.(p + 1, doc.pageCount);
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await yieldToMain();
   }
   if (opts.removeMetadata) clearMetadata(doc);
   return report;
