@@ -143,7 +143,7 @@ export default {
   'props.type.polygon': 'बहुभुज',
   'props.type.path': 'पाथ',
   'props.type.text': 'टेक्स्ट',
-  'props.type.image': 'छवि',
+  'props.type.image': 'इमेज',
   'props.type.foreign': 'बाहरी एलिमेंट',
   'props.foreign': 'बाहरी',
   'props.foreign.tag': 'टैग',

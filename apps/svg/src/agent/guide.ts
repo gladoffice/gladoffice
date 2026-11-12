@@ -40,7 +40,7 @@ const HOW_TO: Record<string, string[]> = {
     'A walk cycle: duration about 1000 ms; key each foot target’s x and y at 0, 250, 500, 750 and 1000 ms (lift the foot by a negative y while it moves forward, the last key equal to the first), the second foot half a cycle later, and the hip’s y down a little at each step.',
   ],
   document: [
-    'How to: the artboard is the exported picture; its background colour is the page behind it.',
+    'How to: the artboard is the exported image; its background colour is the page behind it.',
   ],
 }
 
