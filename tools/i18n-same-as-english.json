@@ -655,6 +655,7 @@
   "apps/scene3d/src/locales|param_radius": ["de", "id"],
   "apps/scene3d/src/locales|param_segments": ["fr"],
   "apps/scene3d/src/locales|perspective": ["fr"],
+  "apps/scene3d/src/locales|scenesCategory_abstract": ["nl"],
   "apps/scene3d/src/locales|picture": ["fr"],
   "apps/scene3d/src/locales|position": ["fr", "de"],
   "apps/scene3d/src/locales|prop_position": ["fr", "de"],
