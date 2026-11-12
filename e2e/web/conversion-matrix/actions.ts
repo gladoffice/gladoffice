@@ -9,7 +9,7 @@ import { expect, type FrameLocator, type Locator, type Page, type TestInfo } fro
 import { dropFile, repoRoot } from '../helpers'
 
 /** a converter's first run downloads its module (tens of MB) and compiles it */
-export const SLOW = 240_000
+const SLOW = 240_000
 
 export type Kind = 'docs' | 'sheets' | 'slides' | 'design' | 'pdf' | 'code' | 'ebook'
 type Root = FrameLocator | Locator
@@ -69,7 +69,7 @@ export async function editorOf(page: Page, kind: Kind): Promise<Root> {
 }
 
 /** Drop a file on the page, as a user drops one from the desktop. */
-export async function drop(page: Page, path: string, name = basename(path)) {
+async function drop(page: Page, path: string, name = basename(path)) {
   await dropFile(
     page,
     name,
