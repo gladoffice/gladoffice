@@ -261,11 +261,12 @@ export async function combine(
   await dialog.getByTestId('add-files-submit').click()
   await expect(panel(page).locator('.editor-loading')).toHaveCount(0, { timeout: SLOW })
   const made = page.frameLocator('.editor-panel:not([hidden]) iframe').last()
-  await expect(made.getByTestId('page-0').locator('canvas').first().or(failed)).toBeVisible({
+  const madeFailed = made.getByTestId('error-dialog')
+  await expect(made.getByTestId('page-0').locator('canvas').first().or(madeFailed)).toBeVisible({
     timeout: SLOW,
   })
   await expect(made.getByTestId('busy')).toBeHidden({ timeout: SLOW })
-  if (await failed.isVisible()) throw new Error(`error: ${await failed.innerText()}`)
+  if (await madeFailed.isVisible()) throw new Error(`error: ${await madeFailed.innerText()}`)
   // the PDF editor writes only PDF: Save As goes straight to the file
   return downloads(page, info, made, () => fileMenu(made, /^Save As…/))
 }

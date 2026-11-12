@@ -5,7 +5,7 @@
 // and every route (the app's own writers, the office converter, Open with) at least
 // once, a heading, a table cell, a picture and the page/slide/sheet count each where the
 // format holds them. The full phase-1 run is recorded in the conversion-matrix report.
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import {
   createDocument,
   createImage,
@@ -40,12 +40,6 @@ const CHART_DECK = repo('fixtures/generated/chart-deck.pptx')
 const PDF_TEXT = repo('apps/pdf/tests/fixtures/libreoffice-paragraphs.pdf')
 const PDF_PAGES = repo('apps/pdf/tests/fixtures/stirling/rotated-pages.pdf')
 
-/** The Docs fix that turns an expected failure into a pass (the Docs debugger's line). */
-const DOCS_PICTURES =
-  'Docs exports drop pictures; fixed on the Docs debugger branch (fix/docs-export-menu)'
-const EPUB_PICTURES =
-  'html-epub drops data: pictures (the CSP blocks connect-src data:); fixed in packages/ebook/src/html-epub.ts on the Docs debugger branch'
-
 /** A poster with a heading, a picture and a shape, and a second page. */
 function poster(): Buffer {
   const doc = createDocument({ width: 1080, height: 1350, name: 'Poster' })
@@ -73,6 +67,32 @@ const decodesHevc = (page: Page) =>
       ? false
       : Boolean((await VideoDecoder.isConfigSupported({ codec: 'hvc1.3.E.L30' })).supported),
   )
+
+/** The workbook open, its formulas calculated (Q1 Summary's B2 reads another sheet). */
+async function workbook(page: Page) {
+  const sheets = await open(page, WORKBOOK, 'sheets')
+  await expect
+    .poll(
+      () =>
+        sheets.locator('body').evaluate(() => {
+          const api = (
+            window as Window & {
+              __gladofficeDebug?: {
+                univerAPI?: {
+                  getActiveWorkbook(): {
+                    getActiveSheet(): { getRange(a1: string): { getDisplayValue(): string } }
+                  }
+                }
+              }
+            }
+          ).__gladofficeDebug?.univerAPI
+          return api?.getActiveWorkbook().getActiveSheet().getRange('B2').getDisplayValue() ?? ''
+        }),
+      { timeout: 60_000 },
+    )
+    .not.toBe('')
+  return sheets
+}
 
 const saveAsCase = (
   name: string,
@@ -103,14 +123,16 @@ export const office: MatrixCase[] = [
     reopen: { kind: 'docs', text: 'Executive summary' },
   }),
   saveAsCase('Docs: docx → md (headings and a table)', DOCX_TABLES, 'docs', 'md', {
-    expect: { format: 'text', text: ['# Table Layouts', 'Region'], table: true },
+    expect: {
+      format: 'text',
+      text: ['Table Layouts', '# Fixed layout, custom borders, banded rows', 'Region'],
+      table: true,
+    },
   }),
   saveAsCase('Docs: docx → md (pictures)', DOCX_PICTURES, 'docs', 'md', {
-    expectedFailure: DOCS_PICTURES,
     expect: { format: 'text', text: ['Inline Pictures'], pictures: 8 },
   }),
   saveAsCase('Docs: docx → html (Save As Web Page)', DOCX_PICTURES, 'docs', 'html', {
-    expectedFailure: DOCS_PICTURES,
     expect: { format: 'html', text: ['Inline Pictures'], pictures: 8, table: true },
   }),
   saveAsCase('Docs: docx → txt', DOCX_HEADINGS, 'docs', 'txt', {
@@ -139,7 +161,6 @@ export const office: MatrixCase[] = [
   },
   {
     name: 'Docs: docx → EPUB (Export)',
-    expectedFailure: EPUB_PICTURES,
     run: async (page, info) => {
       const docs = await open(page, DOCX_PICTURES, 'docs')
       return downloads(page, info, docs, () => fileMenu(docs, 'Export', 'EPUB (.epub)'))
@@ -173,13 +194,18 @@ export const office: MatrixCase[] = [
   },
 
   // ---------------------------------------------------------------- Sheets
-  ...(['csv', 'tsv'] as const).map((format) =>
-    saveAsCase(`Sheets: xlsx → ${format} (Save As)`, WORKBOOK, 'sheets', format, {
-      expect: { format: 'text', text: ['Category', 'Rent'] },
-      reopen: { kind: 'sheets' },
-    }),
+  ...(['csv', 'tsv'] as const).map(
+    (format) =>
+      ({
+        name: `Sheets: xlsx → ${format} (Save As)`,
+        run: async (page, info) => saveAs(page, info, await workbook(page), format),
+        expect: { format: 'text', text: ['Category', 'Rent', '8,500'] },
+        reopen: { kind: 'sheets' },
+      }) satisfies MatrixCase,
   ),
-  saveAsCase('Sheets: xlsx → json (typed numbers)', WORKBOOK, 'sheets', 'json', {
+  {
+    name: 'Sheets: xlsx → json (typed numbers)',
+    run: async (page, info) => saveAs(page, info, await workbook(page), 'json'),
     expect: {
       format: 'json',
       json: (value) => {
@@ -189,7 +215,7 @@ export const office: MatrixCase[] = [
           throw new Error(`not typed: ${JSON.stringify(first)}`)
       },
     },
-  }),
+  },
   saveAsCase('Sheets: xlsx → ods', WORKBOOK, 'sheets', 'ods', {
     converter: true,
     expect: { format: 'ods', text: ['Category', 'Rent'], count: 8 },
@@ -436,7 +462,6 @@ export const office: MatrixCase[] = [
   },
   {
     name: 'Code & Text: md → EPUB (Export)',
-    expectedFailure: EPUB_PICTURES,
     run: async (page, info) => {
       const code = await open(page, fixture('matrix.md'), 'code')
       return downloads(page, info, code, () => fileMenu(code, /^Export as EPUB/))
