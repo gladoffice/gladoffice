@@ -29,10 +29,29 @@ const XHTML = 'http://www.w3.org/1999/xhtml'
 const DROP =
   'script,noscript,iframe,frame,object,embed,form,input,button,select,textarea,video,audio,style,link,meta,base'
 
+/**
+ * A `data:` URL's bytes, decoded here: the app's CSP leaves `data:` out of `connect-src`,
+ * so `fetch` refuses it in the browser (every picture of a Docs EPUB was lost).
+ */
+function dataUrlBytes(src: string): Uint8Array {
+  const comma = src.indexOf(',')
+  if (comma < 0) throw new TypeError('Malformed data: URL')
+  const head = src.slice(5, comma)
+  const body = src.slice(comma + 1)
+  if (/;base64$/i.test(head)) {
+    const binary = atob(body.replace(/\s+/g, ''))
+    return Uint8Array.from(binary, (ch) => ch.charCodeAt(0))
+  }
+  return new TextEncoder().encode(decodeURIComponent(body))
+}
+
 async function picture(src: string): Promise<{ bytes: Uint8Array; mediaType: string } | null> {
   if (!/^(data|blob):/i.test(src)) return null
   try {
-    const bytes = new Uint8Array(await (await fetch(src)).arrayBuffer())
+    // blob: URLs are read with fetch, which connect-src allows
+    const bytes = /^data:/i.test(src)
+      ? dataUrlBytes(src)
+      : new Uint8Array(await (await fetch(src)).arrayBuffer())
     let mediaType = sniffMediaType(bytes)
     if (mediaType === 'application/octet-stream' && /^data:image\/svg\+xml/i.test(src))
       mediaType = 'image/svg+xml'

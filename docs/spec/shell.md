@@ -1442,7 +1442,7 @@ is fetched once`.
       in `apps/web/vite.config.ts`, written to `editor-preload.json` → `onUse`), are kept
       for offline use like the likely parts, and follow every rule of the idle preload:
       unmetered only, low priority, after 10 s idle, paused by user activity (`the idle
-      preload fetches the on-use parts of open editors first`, `an editor's on-use files
+preload fetches the on-use parts of open editors first`, `an editor's on-use files
 are prefetched for offline use and not part of its opening`).
     - Low priority, a few files at a time. Typing, clicking, scrolling or dragging, in
       the shell or in an editor's frame, restarts the 10 s; while it runs no further
@@ -1898,6 +1898,9 @@ is cancelled. A click never seems to do nothing. In every editor and in the shel
   heavy wait: a status line, a busy control (`aria-busy="true"`), a progress bar or an
   opening overlay. Feedback that appears only after the work, or after loading the code
   that does it, is too late.
+- **A live region.** A status line that carries progress is a live region
+  (`role="status"`) that exists before its first message, so screen readers announce the
+  progress and tests can see it; Docs' status bar message is one.
 - **Where the user looks, never covered.** Feedback shows above whatever covers the
   editor: an overlay that hides the status bar (a page preview, a full-screen view)
   shows the same progress in its own bar.
@@ -1924,6 +1927,10 @@ docs-pdf-export.md, Progress. Tests:
 - `Docs Export Pages as Images says it is exporting images, page by page`
 - `closing the preview during an export keeps it going with visible progress`
 - `an export that outlasts the click asks once with Save file and writes the file`
+- `Docs Export HTML (single file) paints its progress in the status live region before the file arrives`,
+  the same for `HTML (website folder .zip)` and `EPUB (.epub)`
+- `the status message is a live region that is there before any message`
+  (`apps/docs/tests/svelte-status-bar.test.ts`)
 
 ### Saving shows on the tab
 

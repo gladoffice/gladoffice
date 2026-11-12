@@ -81,7 +81,9 @@
         }}>{t(trackChanges ? 'appTrackChangesOn' : 'appTrackChangesOff')}</button
       >
     {:else}{t('appReady')}{/if}
-    {#if status}<span class="status-msg">{` — ${status}`}</span>{/if}
+    <!-- a live region, there before any message: the progress of a long action is announced
+    and reaches every reader of the page (docs/spec/shell.md, Long actions) -->
+    <span class="status-msg" role="status">{status ? ` — ${status}` : ''}</span>
   </div>
   <div class="status-right">
     {#if hasDoc}
