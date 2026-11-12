@@ -54,3 +54,48 @@ function indexOf(b: Uint8Array, s: string, from: number): number {
     if (text(b, i, 4) === s) return i
   return -1
 }
+
+/**
+ * The bit depth the file stores, from its header (FLAC STREAMINFO, the WAV `fmt `
+ * chunk): the browser's decoder gives floats whatever the depth. 24 for more than 16.
+ */
+export function sniffBits(b: Uint8Array): 16 | 24 | undefined {
+  if (b.length < 32) return undefined
+  let bits: number | undefined
+  if (text(b, 0, 4) === 'fLaC') bits = (((b[20]! & 1) << 4) | (b[21]! >> 4)) + 1
+  else if (text(b, 0, 4) === 'RIFF' && text(b, 8, 4) === 'WAVE') {
+    const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
+    for (let at = 12; at + 24 <= b.length; at += 8 + view.getUint32(at + 4, true))
+      if (text(b, at, 4) === 'fmt ') {
+        bits = view.getUint16(at + 22, true)
+        break
+      }
+  }
+  return bits === undefined ? undefined : bits > 16 ? 24 : 16
+}
+
+const OGG_CODECS: [string, string][] = [
+  ['OpusHead', 'Opus'],
+  ['\x01vorbis', 'Vorbis'],
+  ['\x7fFLAC', 'FLAC'],
+  ['Speex   ', 'Speex'],
+]
+const MP4_CODECS: Record<string, string> = { mp4a: 'AAC', alac: 'ALAC', fLaC: 'FLAC', Opus: 'Opus' }
+
+/**
+ * The codec inside an Ogg (its first packet, the identification header) or an MP4 (the
+ * first audio sample entry), or undefined for other files.
+ */
+export function sniffCodec(b: Uint8Array): string | undefined {
+  if (b.length < 28) return undefined
+  if (text(b, 0, 4) === 'OggS') {
+    const at = 27 + b[26]!
+    return OGG_CODECS.find(([magic]) => text(b, at, magic.length) === magic)?.[1]
+  }
+  if (text(b, 4, 4) !== 'ftyp') return undefined
+  for (let at = indexOf(b, 'stsd', 8); at > 0; at = indexOf(b, 'stsd', at + 4)) {
+    const codec = MP4_CODECS[text(b, at + 16, 4)]
+    if (codec) return codec
+  }
+  return undefined
+}

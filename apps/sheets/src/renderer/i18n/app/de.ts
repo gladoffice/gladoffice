@@ -692,8 +692,8 @@ export const de = {
     '{range} nur als Werte kopiert ({cells} Zellen): Formate bleiben nur bis {max} Zellen erhalten.',
   appSheetStillIndexing: 'Das Blatt wird noch indiziert — versuchen Sie es gleich noch einmal.',
   appPrintNothing: 'Das Blatt enthält nichts zu drucken.',
-  appPrintTooLarge:
-    'Der Druckbereich ist zu groß — legen Sie auf der Registerkarte „Seitenlayout“ einen kleineren Druckbereich fest.',
+  appPrintTooManyCells:
+    'Der zu druckende Bereich umfasst {cells} Zellen; Drucken und PDF-Export verarbeiten höchstens {max}. Legen Sie auf der Registerkarte Seitenlayout einen kleineren Druckbereich fest.',
   appPrintBadArea: 'Ungültiger Druckbereich „{area}“.',
   appPrintBadTitles: 'Ungültige Drucktitel „{titles}“.',
   appPrintTitlesLimit: 'Drucktitel wiederholen höchstens 21 Zeilen.',

@@ -1,6 +1,6 @@
 {
   "title": "Convert JPG to AVIF free, in any browser, no upload | GladOffice",
-  "description": "Convert JPG photos to compact AVIF files on your own device, in any browser. Quality 80, 8-bit, metadata left out. Free, no account. Steps and answers.",
+  "description": "Convert JPG photos to compact AVIF files on your own device, in any browser. Quality you choose, 8-bit, metadata left out. Free, no account. Steps and answers.",
   "h1": "Convert JPG to AVIF",
   "lead": "Make AVIF versions of your photos for a fast website. GladOffice brings its own AVIF encoder, so this works in any browser and nothing is uploaded.",
   "app": "image",
@@ -29,11 +29,16 @@
     },
     {
       "title": "Save as AVIF",
-      "text": "Choose File › Save As…, pick **AVIF Picture (.avif)** under **Save as type**, and choose where to save it. The first AVIF save loads the encoder; a large photo takes a few seconds.",
+      "text": "Choose File › Save As… and pick **AVIF Picture (.avif)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 60, with the size of the file it makes. Press **OK**, then choose where to save it. The first AVIF save loads the encoder; a large photo takes a few seconds.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_avif",
-        "packages/picture-editor/src/formats/formats.worker.ts (loaded on first request; a large AVIF takes seconds)"
+        "packages/picture-editor/src/formats/formats.worker.ts (loaded on first request; a large AVIF takes seconds)",
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
+        "packages/picture-editor/src/locales/en.ts quality fileSize ok"
       ]
     }
   ],
@@ -45,10 +50,13 @@
       ]
     },
     {
-      "text": "The look of the photo, at AVIF quality 80 out of 100.",
+      "text": "The look of the photo, at the AVIF quality you choose.",
       "src": [
-        "packages/picture-editor/src/formats/avif-encode.ts avifBytes quality = 80",
-        "docs/spec/picture-editor.md › Formats (AVIF quality 80)"
+        "packages/picture-editor/src/formats/avif-encode.ts avifBytes quality",
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
       ]
     },
     {
@@ -85,11 +93,12 @@
       ]
     },
     {
-      "text": "A quality slider for AVIF (default 60) with the resulting file size is coming. Today the quality is fixed at 80.",
+      "text": "The Quality dialog measures each setting with the real encoder, so the file size can take a moment to appear on a large photo.",
       "src": [
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
-      ],
-      "coming": true
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/shell.svelte.ts askQuality measure",
+        "packages/picture-editor/src/formats/formats.worker.ts encode-avif"
+      ]
     }
   ],
   "sections": [
@@ -108,10 +117,13 @@
   "faq": [
     {
       "q": "What quality does the AVIF have?",
-      "a": "Quality 80 on the encoder's scale of 0 to 100. That keeps photos close to the original. A quality slider is coming.",
+      "a": "The one you choose in the Quality dialog, from 1 to 100. It starts at 60, and the dialog shows the size of the file before you save. A later Save of the AVIF keeps that quality.",
       "src": [
-        "packages/picture-editor/src/formats/avif-encode.ts avifBytes quality = 80",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
+        "packages/picture-editor/src/shell.svelte.ts capture"
       ]
     },
     {

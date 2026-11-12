@@ -29,8 +29,10 @@ export const textDefaults: TextExtra = {
   shadowOpacity: 50,
 }
 
-/** the live text box's style for vertical text: the box's right edge stays at the click */
-export const VERTICAL_CSS = 'writing-mode: vertical-rl; text-orientation: mixed; transform: translateX(-100%); field-sizing: content; min-height: 4em'
+/** the live text box's style for vertical text: the box's right edge stays at the click, and
+ * it is one column wide and grows with its text (as the horizontal box is one line high) */
+export const VERTICAL_CSS =
+  'writing-mode: vertical-rl; text-orientation: mixed; transform: translateX(-100%); field-sizing: content; min-width: 1.4em; min-height: 4em'
 
 const num = (value: unknown, fallback: number, min: number, max: number): number => {
   const n = Number(value)

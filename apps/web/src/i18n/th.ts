@@ -117,6 +117,9 @@ export default {
     'รูปแบบนี้เก็บเฉพาะข้อความและโครงสร้างพื้นฐาน การจัดรูปแบบอื่น เค้าโครง และวัตถุบางอย่างจะสูญหาย',
   saveFormatNoticeConverter:
     'ใช้ตัวแปลงเอกสารเพื่อบันทึกในรูปแบบนี้ การจัดรูปแบบบางอย่างอาจเปลี่ยนไป',
+  saveFormatNoticeLossyPicture: 'รูปแบบนี้ทำให้คุณภาพของภาพสูญเสียไปบางส่วน',
+  saveFormatNoticeLossySound: 'รูปแบบนี้ทำให้คุณภาพเสียงสูญเสียไปบางส่วน',
+  saveFormatNoticeLossyVideo: 'รูปแบบนี้ทำให้คุณภาพของภาพและเสียงสูญเสียไปบางส่วน',
   saveFormat_docx: 'เอกสาร Word (.docx)',
   saveFormat_docm: 'เอกสาร Word ที่เปิดใช้งานแมโคร (.docm)',
   saveFormat_dotx: 'เทมเพลต Word (.dotx)',
@@ -159,6 +162,7 @@ export default {
   saveFormat_mp3: 'เสียง MP3 (.mp3)',
   saveFormat_m4a: 'เสียง M4A, AAC (.m4a)',
   saveFormat_flac: 'เสียง FLAC แบบไม่สูญเสียคุณภาพ (.flac)',
+  saveFormat_flac24: 'เสียง FLAC 24 บิต (.flac)',
   saveFormat_ogg: 'เสียง Ogg Opus (.ogg)',
   aiDialogTitle: 'AI ด้วยคีย์ของคุณเอง',
   closeAiSettings: 'ปิดการตั้งค่า AI',

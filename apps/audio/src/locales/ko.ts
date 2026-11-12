@@ -70,5 +70,8 @@ export default {
   cancel: '취소',
   working: '처리하는 중…',
   cannotDecode: '이 브라우저에서는 {name}을(를) 디코딩할 수 없습니다.',
+  cannotWrite: '{codec}은(는) 쓸 수 없습니다. 파일은 {format}(으)로 저장됩니다.',
   noMicrophone: '마이크를 사용할 수 없습니다.',
+  aiEdited: '오디오를 편집했습니다(작업 {count}개)',
+  aiEditRejected: '오디오 편집이 거부되었습니다',
 } satisfies Record<keyof typeof en, string>

@@ -100,6 +100,7 @@ export default {
   confirmDeleteLines: 'ลบหรือแทนที่บรรทัด: {count}',
   confirmDeleteBars: 'ลบหรือล้างห้องเพลง: {count}',
   confirmDeleteElements: 'ลบองค์ประกอบ: {count}',
+  confirmDeleteSeconds: 'ลบหรือตัดวินาทีของเสียง: {count}',
   confirmReplaceDocument: 'แทนที่เนื้อหาทั้งหมดของเอกสาร',
   confirmRedact: 'ปกปิดข้อมูล ข้อความที่ปกปิดจะกู้คืนจากไฟล์ที่บันทึกไม่ได้',
   confirmDeletePagesNamed: 'ลบหน้า: {name}',

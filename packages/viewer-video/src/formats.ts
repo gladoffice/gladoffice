@@ -7,7 +7,7 @@
  */
 import type { SaveFormat } from '@gladoffice/platform'
 
-export type VideoCodec = 'avc' | 'vp9' | 'av1' | 'vp8'
+export type VideoCodec = 'avc' | 'vp9' | 'vp8'
 export type FormatId = 'webm' | 'mp4' | 'gif'
 
 /** how a format is written */
@@ -38,14 +38,15 @@ export const CONTAINERS: {
   {
     id: 'webm',
     mimeType: 'video/webm',
-    codecs: ['vp9', 'vp8', 'av1'],
+    codecs: ['vp9', 'vp8'],
     recorder: ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'],
   },
   {
     id: 'mp4',
     mimeType: 'video/mp4',
     codecs: ['avc'],
-    recorder: ['video/mp4;codecs=avc1', 'video/mp4'],
+    // H.264 with AAC, what players expect of an MP4 (a bare video/mp4 may record Opus)
+    recorder: ['video/mp4;codecs=avc1,mp4a.40.2'],
   },
 ]
 
@@ -80,10 +81,13 @@ const PROBES: Record<VideoCodec, string> = {
   avc: 'avc1.42002a',
   vp9: 'vp09.00.40.08',
   vp8: 'vp8',
-  av1: 'av01.0.08M.08',
 }
 
-/** what this browser can encode at the video's size (capped at 1080p for the probe) */
+/**
+ * what this browser can encode at the video's size, capped at 1920 × 1080: Save As scales a
+ * larger video down to that when the encoder does not take its own size (plan.ts), so a
+ * format the encoder does not take even there is not listed
+ */
 export function browserEnv(width: number, height: number): EncodeEnv {
   const webcodecs = typeof VideoEncoder !== 'undefined'
   const scale = Math.min(1, 1920 / Math.max(1, width), 1080 / Math.max(1, height))

@@ -113,6 +113,20 @@ function runOn(cell: Element | undefined): { left: number; right: number } | nul
 const pt = (px: number) => Math.round(px * 0.75 * 100) / 100
 
 describe('print cells', () => {
+  it('a print range over 50,000 cells is refused with its cell count', () => {
+    // 1,000 rows × 51 columns: 51,000 cells, one row of text at the end
+    const rows: FakeCell[][] = Array.from({ length: 1000 }, () => [])
+    rows[999] = [{ text: 'last' }]
+    const big = sheet(
+      rows,
+      Array.from({ length: 51 }, () => 64),
+    )
+    expect(() => layout(big)).toThrow(/51,000 cells.*50,000/)
+    // a print area within the limit lays out
+    expect(
+      layout(big, { printAreas: ['AX999:AY1000'] }).querySelectorAll('tbody > tr'),
+    ).toHaveLength(2)
+  })
   it('the print table is exactly as wide as its columns', () => {
     const doc = layout(
       sheet([[{ text: 'a very long label that is wider than its column' }]], [80, 120, 60]),

@@ -7,6 +7,7 @@
   import type { Lang } from '@gladoffice/i18n'
   import { DATE_LOCALES, translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import Icon from './ReviewIcon.svelte'
+  import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   let {
     comments,
     docNode,
@@ -91,7 +92,7 @@
     const spans = anchorSpans().filter((span) =>
       (span.dataset.commentIds ?? '').split(' ').includes(id),
     )
-    spans[0]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    scrollIntoViewGently(spans[0], { block: 'center' })
     for (const span of spans) {
       span.classList.remove('doc-comment-flash')
       void span.offsetWidth

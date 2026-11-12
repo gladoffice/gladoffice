@@ -27,6 +27,10 @@ function formatDate(message: Message, lang: string): string {
   )
 }
 
+// the message's own look: document content, the same in both themes
+const PAGE_CSS =
+  'html{background:#fff;color:#1f1f1f}body{margin:16px;font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}img{max-width:100%;height:auto}'
+
 export async function openEmail(file: OfficeFile, context: EditorContext): Promise<Viewer> {
   let message: Message
   try {
@@ -35,8 +39,11 @@ export async function openEmail(file: OfficeFile, context: EditorContext): Promi
     const code = uiLang(context.lang)
     throw new Error(text(await stringsFor(code), code, 'notMessage'), { cause: error })
   }
+  // the sanitizer loads only for an HTML body (docs/spec/viewers.md, Budgets)
   const html = message.html
-    ? await import('./sanitize').then((m) => m.sanitizeHtml(message.html!, message.inline))
+    ? await import('./sanitize').then(async (m) =>
+        m.bodyDocument(await m.sanitizeHtml(message.html!, message.inline), PAGE_CSS),
+      )
     : undefined
 
   const state = $state({ lang: context.lang, strings: en as Strings })

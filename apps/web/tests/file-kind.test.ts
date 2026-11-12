@@ -204,7 +204,7 @@ describe('Home categories', () => {
       music: '.musicxml .gladmusic .mid .mxl .abc',
       picture: '.png .jpg .webp .gif .avif .tif .psd .bmp .ico .tga',
       svg: '.svg',
-      audio: '.mp3 .wav .m4a .flac .ogg',
+      audio: '.mp3 .wav .m4a .flac .ogg .opus',
       scene3d: '.glb',
     })
     expect(lists.code).toMatch(/^\.md \.txt \.html /)
@@ -231,14 +231,13 @@ describe('Home categories', () => {
       movie: '.mp4 .webm .gif .html',
       pdf: '.docx .pptx .xlsx .png .txt',
       code: '.docx',
-      music: '.mp3 .wav .flac .m4a .pdf',
+      music: '.mp3 .wav .ogg .m4a .flac .pdf .svg .png',
       picture: '',
       svg: '',
       audio: '',
       scene3d: '.obj .stl .png',
     })
     for (const { exports, opensAndSaves } of homeCategories) {
-      expect(exports.length).toBeLessThanOrEqual(5)
       // never one the start bubble already names
       for (const format of exports) expect(opensAndSaves).not.toContain(format)
     }
@@ -452,7 +451,7 @@ it('music kinds route notation files and keep generic XML as text', () => {
 
 describe('viewers (docs/spec/viewers.md, Shell)', () => {
   const table: Record<string, string[]> = {
-    ebook: ['epub', 'mobi', 'azw3', 'azw', 'fb2', 'cbz'],
+    ebook: ['epub', 'mobi', 'azw3', 'azw', 'fb2', 'fbz', 'cbz'],
     archive: ['zip', '7z', 'tar', 'gz', 'tgz'],
     font: ['ttf', 'otf', 'woff', 'woff2'],
     email: ['eml', 'msg'],
@@ -476,6 +475,7 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
     expect(fileKind('backup.tar.gz')).toBe('archive')
     for (const [mime, kind] of [
       ['application/epub+zip', 'ebook'],
+      ['application/x-zip-compressed-fb2', 'ebook'],
       ['application/zip', 'archive'],
       ['application/x-7z-compressed', 'archive'],
       ['font/woff2', 'font'],
@@ -498,6 +498,9 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
       expect(fileKind(`song.${extension}`), extension).toBe('audio')
     expect(editors.audio.viewer).toBeUndefined()
     expect(editors.audio.saves).toBe('wav')
+    // Ogg Opus is written back (the `ogg` Save As type has the .opus extension); AAC is not
+    expect(editors.audio.openOnly).toEqual(['aac'])
+    expect(homeCategories.find((card) => card.id === 'audio')?.opensAndSaves).toContain('.opus')
     // never on a Home card's start bubble (an editor may still export one: Slides' .mp4),
     // but the 3D editor's: it writes GLB (docs/spec/scene3d.md)
     for (const extensions of Object.values(table))
@@ -509,13 +512,14 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
       expect(kindForFile({ name, mimeType: '', bytes: sample }), name).toBeUndefined()
   })
 
-  it('an OOXML, EPUB or CBZ file is never routed to the archive viewer', () => {
+  it('an OOXML, EPUB, FBZ or CBZ file is never routed to the archive viewer', () => {
     const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04])
     for (const [name, kind] of [
       ['report.docx', 'docs'],
       ['budget.xlsx', 'sheets'],
       ['talk.pptx', 'slides'],
       ['book.epub', 'ebook'],
+      ['book.fbz', 'ebook'],
       ['comic.cbz', 'ebook'],
       ['letter.odt', 'docs'],
     ])

@@ -23,4 +23,6 @@ export default {
   method: 'Ten element jest skompresowany w sposób, którego GladOffice nie potrafi rozpakować.',
   tooLargeEntry: 'Ten element jest za duży, aby go rozpakować.',
   tooLargeArchive: 'To archiwum jest za duże, aby je otworzyć.',
+  skipped:
+    '{count, plural, one {Nie udało się wyodrębnić # elementu i został pominięty:} few {Nie udało się wyodrębnić # elementów i zostały pominięte:} many {Nie udało się wyodrębnić # elementów i zostały pominięte:} other {Nie udało się wyodrębnić # elementu i został pominięty:}} {names}',
 } satisfies Record<keyof typeof en, string>

@@ -438,11 +438,12 @@ export function pictureFormatChecks(report) {
  * templates package's picture library module, which only its library browser loads
  */
 const pictureLazyModule =
-  /packages\/picture-editor\/src\/(?:adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
+  /packages\/picture-editor\/src\/(?:agent\/(?!lazy\.ts)|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
 
 /**
  * The adjustments, the magnetic lasso, the Keyboard shortcuts list, the library browser
- * with the picture library module and the full editor's parts (the layer model, filters,
+ * with the picture library module, the AI's agent surface (all of `src/agent/` but its small
+ * lazy loader; picture-editor.md, AI) and the full editor's parts (the layer model, filters,
  * warps, quick selection, the pen and Image size; picture-editor.md, Budgets) load on use: none of
  * their modules is in the picture editor's first open.
  */
@@ -498,7 +499,11 @@ export function pdfPictureDecoderErrors(report) {
   const errors = []
   for (const file of new Set(report.firstOpen?.pdf ?? []))
     for (const id of [...(report.modules[file] ?? []), ...(report.modules[`worker:${file}`] ?? [])])
-      if (pictureModule.test(id.replaceAll('\\', '/')) || pictureFormatModule.test(id))
+      // PDFium is the PDF editor's own renderer (the picture editor borrows it for a PDF page)
+      if (
+        pictureModule.test(id.replaceAll('\\', '/')) ||
+        (pictureFormatModule.test(id) && !/node_modules\/@embedpdf\/pdfium\//.test(id))
+      )
         errors.push(`The picture decoder entered the PDF editor's first open: ${id}`)
   return errors
 }
@@ -546,22 +551,27 @@ export const VIEWER_FIRST_OPEN_BROTLI = {
 /**
  * the parts each loads on the action that needs it: the 7z reader, the KF8, EPUB and PDF
  * writers and the other converters, the three.js exporters, the video muxers and GIF
- * encoder, the audio encoders, noise reduction and the tempo and pitch code, the 3D
- * editor's parts of scene3d-core (the document, recipes, rendering, the gizmo), and the
- * viewers' agent surface and readers (viewers.md, AI)
+ * encoder, the audio encoders, noise reduction and the tempo and pitch code, the Audio agent,
+ * the email sanitizer and the Notebook's highlighter, the 3D editor's parts of scene3d-core
+ * (the document, recipes, rendering, the gizmo), and the viewers' agent surface and readers
+ * (viewers.md, AI)
  */
 const viewerLazyModule = new RegExp(
   [
     /packages\/viewer-archive\/src\/(?:sevenzip|lzma)\.ts/,
     /packages\/ebook\/src\/(?:kf8-write|epub-write|html-epub|convert\/(?:azw3|pdf|docx))\.ts/,
-    /packages\/viewer-email\/src\/(?:text-pdf|email-pdf|eml-write)\.ts/,
+    // the sanitizer loads for an HTML body and with the Notebook's Markdown tools
+    /packages\/viewer-email\/src\/(?:text-pdf|email-pdf|eml-write|sanitize)\.ts/,
     /packages\/viewer-calendar\/src\/xlsx\.ts/,
-    /packages\/viewer-notebook\/src\/(?:pdf|py)\.ts/,
+    // the Notebook's highlighter loads with a parser for the notebook's language
+    /packages\/viewer-notebook\/src\/(?:pdf|py)\.ts|node_modules\/@lezer\/highlight\//,
     /packages\/viewer-font\/src\/woff2-write\.ts/,
     /node_modules\/three\/examples\/jsm\/exporters\//,
     /packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/scene3d-core\/src\/view\/(?:gizmo|edit-overlay)\.ts|node_modules\/three\/examples\/jsm\/controls\/TransformControls/,
     /packages\/viewer-video\/src\/(?:encode|gif|media)\.ts|node_modules\/(?:mediabunny|gifenc)\//,
     /packages\/audio-core\/src\/(?:encoders\/|flac\.ts|noise\.ts|stretch\.ts)|apps\/audio\/src\/encode\//,
+    // the Audio editor's agent, loaded with the first agent call (audio.md, AI)
+    /apps\/audio\/src\/agent\/surface\.ts|packages\/audio-core\/src\/inspect\.ts/,
     /node_modules\/pdf-lib\//,
     /packages\/viewer-kit\/src\/agent\.ts|packages\/(?:ebook|viewer-[a-z]+)\/src\/reader\.ts/,
   ]
@@ -780,6 +790,37 @@ export function codeConvertErrors(report) {
     if (initial.has(file)) errors.push(`A Save As conversion entered the initial shell: ${found}`)
     for (const kind of firstOpen.get(file) ?? [])
       errors.push(`A Save As conversion entered the ${kind} first open: ${found}`)
+  }
+  return errors
+}
+
+/**
+ * What reads a file its name does not place (conversions.md, Budgets): the magic-byte table,
+ * the legacy text reader and the unknown-file routing load only for such a file, so none
+ * is in the initial shell or any editor's or viewer's first open. The hex viewer names a
+ * file's type with the magic table, which is then its own first-open code.
+ */
+const unknownFileModules = [
+  { name: 'The magic-byte table', pattern: /packages\/platform\/src\/magic\.ts$/, owner: 'hex' },
+  { name: 'The legacy text reader', pattern: /packages\/platform\/src\/text-legacy\.ts$/ },
+  { name: 'The unknown-file routing', pattern: /apps\/web\/src\/unknown-file\.ts$/ },
+]
+
+export function unknownFileErrors(report) {
+  const errors = []
+  const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
+  const firstOpen = new Map()
+  for (const [kind, files] of Object.entries(report.firstOpen ?? {}))
+    for (const file of files) firstOpen.set(file, [...(firstOpen.get(file) ?? []), kind])
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const file = chunk.replace(/^worker:/, '')
+    for (const id of modules.map((id) => id.replaceAll('\\', '/')))
+      for (const { name, pattern, owner } of unknownFileModules) {
+        if (!pattern.test(id)) continue
+        if (initial.has(file)) errors.push(`${name} entered the initial shell: ${id}`)
+        for (const kind of firstOpen.get(file) ?? [])
+          if (kind !== owner) errors.push(`${name} entered the ${kind} first open: ${id}`)
+      }
   }
   return errors
 }
@@ -1226,6 +1267,7 @@ async function main() {
   errors.push(...pictureLazyErrors(report))
   errors.push(...slidesConversionErrors(report, previewPreload))
   errors.push(...codeConvertErrors(report))
+  errors.push(...unknownFileErrors(report))
   errors.push(...pdfPictureDecoderErrors(report))
   console.log(
     `Picture formats (loaded on use): ${Object.entries(formats.sizes)

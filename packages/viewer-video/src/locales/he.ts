@@ -22,4 +22,6 @@ export default {
   editFrame: 'עריכת הפריים בעורך התמונות',
   cannotPlay: 'לא ניתן להפעיל את הסרטון הזה בדפדפן זה',
   saveFailed: 'לא ניתן היה לשמור את הסרטון בפורמט זה',
+  noSound: 'דפדפן זה אינו יכול לקודד את האודיו עבור {format}: לסרטון השמור אין אודיו',
+  scaledDown: 'דפדפן זה אינו יכול לקודד {format} בגודל סרטון זה: הוא נשמר בגודל {width} × {height}',
 } satisfies Record<keyof typeof en, string>

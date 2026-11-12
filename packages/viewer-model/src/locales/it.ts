@@ -5,7 +5,7 @@ export default {
   model: 'Modello 3D',
   editIn3d: "Modifica nell'editor 3D",
   resetView: 'Reimposta vista',
-  wireframe: 'Wireframe',
+  wireframe: 'Fil di ferro',
   grid: 'Griglia',
   axes: 'Assi',
   size: 'Dimensioni {x} × {y} × {z}',

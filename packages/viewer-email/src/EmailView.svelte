@@ -2,7 +2,6 @@
 <script lang="ts">
   import { text, uiLang, type Strings } from './i18n'
   import type { Attachment, Message } from './message'
-  import { bodyDocument } from './sanitize'
 
   /**
    * A message (docs/spec/viewers.md, Email): its headers, its attachments and its body. An
@@ -20,7 +19,7 @@
     onSave,
   }: {
     message: Message
-    /** the sanitized HTML body */
+    /** the sanitized HTML body as the frame's page (`bodyDocument`) */
     html: string | undefined
     lang: string
     strings: Strings
@@ -33,10 +32,6 @@
 
   const t = (key: keyof Strings, params?: Record<string, string>) =>
     text(strings, uiLang(lang), key, params)
-
-  // the message's own look: document content, the same in both themes
-  const PAGE_CSS =
-    'html{background:#fff;color:#1f1f1f}body{margin:16px;font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}img{max-width:100%;height:auto}'
 
   const rows = $derived(
     [
@@ -104,7 +99,7 @@
       title={t('body')}
       sandbox="allow-popups allow-popups-to-escape-sandbox"
       referrerpolicy="no-referrer"
-      srcdoc={bodyDocument(html, PAGE_CSS)}
+      srcdoc={html}
       data-email-body
     ></iframe>
   {:else}

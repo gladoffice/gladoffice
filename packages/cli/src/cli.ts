@@ -15,6 +15,8 @@ import { mergeCommand } from './commands/merge'
 import { musicCommand } from './commands/music'
 import { model3dCommand } from './commands/model3d'
 import { svgCommand } from './commands/svg'
+import { audioCommand } from './commands/audio'
+import { imageCommand } from './commands/image'
 import { infoCommand } from './commands/info'
 import { mcpCommand } from './commands/mcp'
 import { liveCommand } from './commands/live'
@@ -26,6 +28,7 @@ import { setupCommand } from './commands/setup'
 import { skillCommand } from './commands/skill'
 import { slidesCommand } from './commands/slides'
 import { textCommand } from './commands/text'
+import { viewerCommands } from './commands/viewers'
 import { CommandRegistry, commandHelp, type CommandContext } from './registry'
 import {
   CliError,
@@ -55,7 +58,7 @@ function devVersion(): string {
 }
 
 export function defaultRegistry(): CommandRegistry {
-  return new CommandRegistry()
+  const registry = new CommandRegistry()
     .register(infoCommand)
     .register(convertCommand)
     .register(createCommand)
@@ -67,6 +70,8 @@ export function defaultRegistry(): CommandRegistry {
     .register(musicCommand)
     .register(model3dCommand)
     .register(svgCommand)
+    .register(audioCommand)
+    .register(imageCommand)
     .register(mergeCommand)
     .register(pdfCommand)
     .register(renderCommand)
@@ -76,6 +81,8 @@ export function defaultRegistry(): CommandRegistry {
     .register(bridgeHostCommand)
     .register(skillCommand)
     .register(setupCommand)
+  for (const command of viewerCommands) registry.register(command)
+  return registry
 }
 
 export interface RunIo {

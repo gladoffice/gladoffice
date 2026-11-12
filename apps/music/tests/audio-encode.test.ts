@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
 import { MP3_EXPORT_ENABLED, audioExportFormats, encodeAudio } from '../src/audio-encode'
-import { encodeOpus } from '@gladoffice/audio-core/encoders/opus'
+import { encodeOpus, supportsOpus } from '@gladoffice/audio-core/encoders/opus'
 
 const pcm = { left: new Float32Array(1000), right: new Float32Array(1000), sampleRate: 44100 }
 afterEach(() => vi.unstubAllGlobals())
@@ -27,6 +27,18 @@ it('music audio exports only supported compressed formats', async () => {
   expect(await audioExportFormats()).toEqual(['flac'])
   vi.stubGlobal('Worker', undefined)
   expect(await audioExportFormats()).toEqual([])
+})
+
+it("music probes Opus with the shared encoder's settings, without loading the encoder", async () => {
+  vi.stubGlobal('Worker', class {})
+  vi.stubGlobal('AudioData', class {})
+  const supported = vi.fn(async () => ({ supported: true }))
+  vi.stubGlobal('AudioEncoder', { isConfigSupported: supported })
+  await audioExportFormats()
+  const probed = supported.mock.calls.find(([config]) => config.codec === 'opus')?.[0]
+  supported.mockClear()
+  await supportsOpus()
+  expect(probed).toEqual(supported.mock.calls[0]![0])
 })
 
 it('music compressed export runs in a worker without detaching playback', async () => {

@@ -70,5 +70,8 @@ export default {
   cancel: 'Abbrechen',
   working: 'Wird bearbeitet…',
   cannotDecode: 'Dieser Browser kann {name} nicht dekodieren.',
+  cannotWrite: '{codec} kann nicht geschrieben werden; die Datei wird als {format} gespeichert.',
   noMicrophone: 'Das Mikrofon ist nicht verfügbar.',
+  aiEdited: 'Audio bearbeitet (Vorgänge: {count})',
+  aiEditRejected: 'Audiobearbeitung abgelehnt',
 } satisfies Record<keyof typeof en, string>

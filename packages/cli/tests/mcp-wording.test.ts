@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { textTools } from '../../../apps/code/src/agent/tools'
 import { musicTools } from '../../../apps/music/src/agent/surface'
+import { audioTools } from '../../../apps/audio/src/agent/surface'
 import { artboardTools } from '../../artboard/src/agent/tools'
 import { defaultRegistry } from '../src/cli'
 import { loadCatalog } from '../src/commands/guide-run'
@@ -47,14 +48,25 @@ const GUIDES: [string, string?][] = [
 const inApp = (text: string) =>
   IN_APP_TOOLS.filter((name) => new RegExp(`\\b${name}\\b`).test(text))
 
-const DOMAINS: GuideDomain[] = ['docs', 'sheets', 'slides', 'design', 'text', 'music', '3d', 'svg']
+const DOMAINS: GuideDomain[] = [
+  'docs',
+  'sheets',
+  'slides',
+  'design',
+  'text',
+  'music',
+  '3d',
+  'svg',
+  'audio',
+  'image',
+]
 
 /** A gladoffice command named in prose (a URI such as gladoffice://guide/… is not one). */
 const COMMAND =
-  /\bgladoffice(?: --?[a-z]+)* (?:docs|sheet|slides|design|text|music|model3d|svg|guide|create|convert|render|merge|info|pdf|live|mcp|skill|setup|help|bridge-host)\b/
+  /\bgladoffice(?: --?[a-z]+)* (?:docs|sheet|slides|design|text|music|model3d|svg|audio|guide|create|convert|render|merge|info|pdf|live|mcp|skill|setup|help|bridge-host)\b/
 /** A word shaped like a tool name: it must be an MCP tool, an op or a mirrored live tool. */
 const TOOLISH =
-  /\b(?:docs|sheets?|slides|design|text|music|model3d|svg|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web)_[a-z_]+\b/g
+  /\b(?:docs|sheets?|slides|design|text|music|model3d|svg|audio|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web)_[a-z_]+\b/g
 
 interface Vocabulary {
   tools: Set<string>
@@ -85,6 +97,7 @@ async function vocabulary(mcpTools: string[]): Promise<Vocabulary> {
     ...sheetsAppTools(),
     ...textTools().map((t) => t.tool.name),
     ...musicTools().map((t) => t.tool.name),
+    ...audioTools().map((t) => t.tool.name),
     ...Object.values(artboardTools())
       .flat()
       .map((t) => t.tool.name),

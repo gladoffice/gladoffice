@@ -44,6 +44,7 @@
     layout,
     lang,
   }: FindPanelProps & { lang: Lang } = $props()
+  const errorId = $props.id()
   const t: TFunc = (key, values) => translate(lang, key, values)
   let tab = $state<FindTab>('find')
   let query = $state('')
@@ -295,6 +296,7 @@
         aria-label={t('appFindPlaceholder')}
         value={query}
         aria-invalid={!!searchState.error}
+        aria-describedby={searchState.error ? `${errorId}-find` : undefined}
         oninput={(e) => {
           query = e.currentTarget.value
           search?.schedule(query)
@@ -364,7 +366,7 @@
           >{t('appFindResults', { count: searchState.matches.length })}</button
         >{/if}
     </div>
-    {#if searchState.error}<div class="find-error" role="alert">
+    {#if searchState.error}<div id={`${errorId}-find`} class="find-error" role="alert">
         {t(ERROR_KEYS[searchState.error] ?? 'appFindErrInvalid')}
       </div>{/if}
     {#if tab === 'replace' && canEdit}
@@ -445,6 +447,7 @@
           aria-label={t('appGoToBookmark')}
           value={gotoInput}
           aria-invalid={gotoMiss}
+          aria-describedby={gotoMiss ? `${errorId}-goto` : undefined}
           onchange={(e) => {
             gotoInput = e.currentTarget.value
             gotoMiss = false
@@ -463,6 +466,7 @@
           aria-label={t('appGoToNumberHint')}
           value={gotoInput}
           aria-invalid={gotoMiss}
+          aria-describedby={gotoMiss ? `${errorId}-goto` : undefined}
           oninput={(e) => {
             gotoInput = e.currentTarget.value
             gotoMiss = false
@@ -472,7 +476,7 @@
       {/if}
     </div>
     <div class="find-row">
-      <span class="find-hint" class:find-hint-miss={gotoMiss}
+      <span id={`${errorId}-goto`} class="find-hint" class:find-hint-miss={gotoMiss}
         >{gotoMiss ? t('appGoToNotFound') : t('appGoToRelativeHint')}</span
       ><span class="find-spacer"></span><button
         type="button"

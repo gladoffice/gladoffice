@@ -4,10 +4,11 @@
  * a normal tab, with the shared File menu and Quick access.
  */
 import { mount, unmount } from 'svelte'
-import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
-import { decode, encode, encodeLayers, QUALITY_START, typeFor, type Decoded, type DecodeOptions, type SaveType } from './codec'
+import { EditorNotReadyError, type EditorContext, type EditorHandle, type OfficeFile, type SaveFormat } from '@gladoffice/platform'
+import { canvasWrites, decode, encode, encodeLayers, QUALITY_START, typeFor, type Decoded, type DecodeOptions, type SaveType } from './codec'
+import { createLazyPictureAgentSurface } from './agent/lazy'
 import { docFrom, PictureDoc } from './doc'
-import { en, stringsFor, text, uiLang } from './i18n'
+import { en, stringsFor, text, uiLang, type Strings } from './i18n'
 import PictureTab from './PictureTab.svelte'
 import type { ToolContext } from './tools/context'
 import type { FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
@@ -24,9 +25,18 @@ const FORMATS: SaveFormat[] = [
   // our own small writers (docs/spec/picture-editor.md, Full picture editor → Formats)
   { id: 'tga', extensions: ['tga'], mimeType: 'image/x-tga' },
   { id: 'bmp', extensions: ['bmp'], mimeType: 'image/bmp' },
-  { id: 'ico', extensions: ['ico'], mimeType: 'image/x-icon', notice: 'lossy' },
+  // an export: an icon holds at most 256 px, so the tab keeps its picture and file
+  // (docs/spec/picture-editor.md, ICO out)
+  { id: 'ico', extensions: ['ico'], mimeType: 'image/x-icon', notice: 'lossy', export: true },
 ]
-const SAVES = /\.(png|jpe?g|webp|avif|tiff?|psd|gif|tga|bmp|ico)$/i
+/**
+ * The formats Save As offers here: WebP only where the browser's canvas writes it (Safari's
+ * writes PNG), so a file is never saved under a name it is not
+ */
+export async function offeredFormats(): Promise<SaveFormat[]> {
+  const webp = await canvasWrites('image/webp')
+  return FORMATS.filter((f) => webp || f.id !== 'webp')
+}
 /** what the file pickers offer: the browser's formats and those loaded on use */
 export const ACCEPT =
   'image/*,.heic,.heif,.tif,.tiff,.psd,.tga,.jxl,.pdf,.dng,.cr2,.cr3,.nef,.arw,.orf,.rw2,.raf'
@@ -90,9 +100,14 @@ export async function mountEditor(
   context: EditorContext,
 ): Promise<EditorHandle> {
   let original = context.file
-  // formats it only opens (SVG, HEIC, JPEG XL, camera RAW, a PDF page) save as PNG beside the original
+  const formats = await offeredFormats()
+  /** whether a file of this name saves in its own format here */
+  const saves = (file: string) =>
+    formats.some((f) => f.extensions.some((ext) => file.toLowerCase().endsWith(`.${ext}`)))
+  // formats it only opens (SVG, HEIC, JPEG XL, camera RAW, a PDF page; WebP where the
+  // browser cannot write it) save as PNG beside the original
   let name = original
-    ? SAVES.test(original.name)
+    ? saves(original.name)
       ? original.name
       : `${original.name.replace(/\.[^.]+$/, '')}.png`
     : 'Untitled.png'
@@ -102,7 +117,7 @@ export async function mountEditor(
     : null
   const doc = decoded ? docFrom(decoded, en.background) : blankDoc()
   // a file that only opens here is unsaved until it is saved as PNG
-  let converted = Boolean(original && !SAVES.test(original.name))
+  let converted = Boolean(original && !saves(original.name))
   const props = $state({
     doc,
     lang: context.lang,
@@ -114,7 +129,9 @@ export async function mountEditor(
           undo(): void
           redo(): void
           finishPending(): void
+          editing(): boolean
           openDialog: ToolContext['dialog']
+          context(): ToolContext
         }
       | undefined,
     onOpen: () => context.request?.('open'),
@@ -164,6 +181,30 @@ export async function mountEditor(
   }
   void fileItems(context.lang)
   const app = mount(PictureTab, { target: container, props })
+
+  // The assistant (docs/spec/picture-editor.md, AI): only for a shell-minted mount session; the
+  // surface itself loads when the assistant first talks to the tab. Not in the Edit picture modal.
+  let readsPictures = true
+  let strings: Strings = en
+  const agent = context.agentSessionId
+    ? createLazyPictureAgentSurface({
+        doc: () => doc,
+        colors: () => {
+          const colors = props.editor?.context().colors
+          return colors ? { foreground: colors.foreground, background: colors.background } : { foreground: '#000000', background: '#ffffff' }
+        },
+        readsPictures: () => readsPictures,
+        selectionChanged: () => props.editor?.context().setSelection(doc.selection),
+        finishPending: () => props.editor?.finishPending(),
+        undo: () => (props.editor ? props.editor.undo() : doc.undo()),
+        name: (key) => text(strings, uiLang(props.lang), key),
+      })
+    : undefined
+  const loadStrings = async (lang: string) => {
+    const next = await stringsFor(uiLang(lang))
+    if (props.lang === lang) strings = next
+  }
+  if (agent) void loadStrings(context.lang)
   context.onTitle(name)
   if (converted) context.onDirty(true)
   // a camera RAW opens as its preview: said once (docs/spec/picture-editor.md)
@@ -202,33 +243,56 @@ export async function mountEditor(
     }
   }
 
-  async function capture(type: SaveType): Promise<OfficeFile> {
+  async function capture(type: SaveType, fileName = name): Promise<OfficeFile> {
     props.editor?.finishPending()
     await new Promise((resolve) => setTimeout(resolve, 0))
     const blob = await encodeLayers(doc.layers, doc.width, doc.height, type, QUALITY_START[type] ? quality : undefined)
     return {
       id: original?.id ?? untitledId,
-      name,
+      name: fileName,
       bytes: new Uint8Array(await blob.arrayBuffer()),
       mimeType: type,
       lastModified: Date.now(),
     }
   }
 
+  // a recovery capture would apply an open warp, Move frame or text box: it waits while one is
+  // open in the focused window, and the end of the edit asks for it again (docs/spec/quality.md,
+  // Deferred captures)
+  let waiting: ReturnType<typeof setInterval> | undefined
+  const busy = () => !!props.editor?.editing() && document.hasFocus()
+  function captureAfterEdit() {
+    waiting ??= setInterval(() => {
+      if (busy()) return
+      clearInterval(waiting)
+      waiting = undefined
+      if (props.unsaved) context.onDirty(true)
+    }, 500)
+  }
+
   return {
     async save(options) {
-      const format = FORMATS.find((f) => f.id === options?.format)
+      if (options?.background && busy()) {
+        captureAfterEdit()
+        throw new EditorNotReadyError()
+      }
+      const format = formats.find((f) => f.id === options?.format)
       if (format && !options?.background && QUALITY_START[format.mimeType as SaveType] !== undefined) {
         const chosen = await askQuality(format.mimeType as SaveType, options?.onProgress)
         if (chosen === null) throw new DOMException('Save canceled', 'AbortError')
         quality = chosen
       }
-      if (format && !format.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`)))
-        name = `${name.replace(/\.[^.]+$/, '')}.${format.extensions[0]}`
+      const named = (file: string) =>
+        format && !format.extensions.some((ext) => file.toLowerCase().endsWith(`.${ext}`))
+          ? `${file.replace(/\.[^.]+$/, '')}.${format.extensions[0]}`
+          : file
+      // an export is written under its own name; the picture's file and name stay
+      if (format?.export) return capture(format.mimeType as SaveType, named(name))
+      name = named(name)
       if (original && !doc.dirty && !converted && !format) return original
       return capture(format ? (format.mimeType as SaveType) : typeFor(name))
     },
-    saveFormats: () => FORMATS,
+    saveFormats: () => formats,
     saved(file) {
       original = file
       name = file.name
@@ -251,7 +315,16 @@ export async function mountEditor(
     setLang(lang) {
       props.lang = lang
       void fileItems(lang)
+      if (agent) void loadStrings(lang)
     },
-    dispose: () => void unmount(app),
+    setAi(_available, pictures) {
+      readsPictures = pictures ?? true
+    },
+    ...(agent ? { agent } : {}),
+    dispose() {
+      agent?.dispose()
+      clearInterval(waiting)
+      void unmount(app)
+    },
   }
 }

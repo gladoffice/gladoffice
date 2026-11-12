@@ -842,6 +842,10 @@ export default {
   'Slides per page': '1ページあたりのスライド数',
   Current: '現在のスライド',
   'Page range': 'ページ範囲',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'スライド番号を1から{count}までの範囲で入力してください（例：1-3, 5）',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'ページ番号を1から{count}までの範囲で入力してください（例：1-3, 5）',
   Paper: '用紙',
   Letter: 'レター',
   'Black and white': '白黒',

@@ -1,0 +1,173 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// An app page, `/apps/<slug>` (docs/spec/knowledge-site.md, Page templates › App).
+import EndCall from '../../../components/EndCall.astro'
+import Faq from '../../../components/Faq.astro'
+import GladLine from '../../../components/GladLine.astro'
+import Related from '../../../components/Related.astro'
+import Sections from '../../../components/Sections.astro'
+import KnowledgePage from '../../../layouts/KnowledgePage.astro'
+import type { AppSlug } from '../../../lib/apps'
+import { LANGS, languagesOf, pageIn, type KnowledgeLang, type PageEntry } from '../../../lib/content'
+import { appTileUse, formatIconUse, glyphUse } from '../../../lib/format-icon'
+import { faqPage, softwareApplication } from '../../../lib/jsonld'
+import { chips, conversionRow, faqItems, glanceValue, relatedCard } from '../../../lib/parts'
+import { APPS, MODEL, absolute, html, langParam, pathOf } from '../../../lib/site'
+import { plainText } from '../../../lib/text'
+import { appTheme } from '../../../lib/theme'
+import { fill, knowledgeStrings } from '../../../i18n/strings'
+
+export function getStaticPaths() {
+  return MODEL.appPages.flatMap((page) =>
+    LANGS.map((lang) => ({ params: { lang: langParam(lang), slug: page.key }, props: { lang, page } })),
+  )
+}
+interface Props {
+  lang: KnowledgeLang
+  page: PageEntry<'apps'>
+}
+const { lang, page } = Astro.props
+const { data } = pageIn(page, lang)
+const s = knowledgeStrings(lang)
+const slug = page.key as AppSlug
+const name = APPS.nameOf(slug)
+const from = page.id
+const url = (id: string) => absolute(pathOf(id, lang))
+const button = { href: APPS.newLink(slug), label: fill(s.openApp, { app: name }) }
+
+// At a glance: the generated Opens and Saves rows, then the page's own
+const opens = APPS.opens(slug)
+const saves = MODEL.savesOf(slug)
+const same = saves.length === opens.length && saves.every((e) => opens.includes(e))
+const glance = [
+  ...(same
+    ? [{ label: s.glanceOpensAndSaves, html: chips(opens, lang) }]
+    : [
+        { label: s.glanceOpens, html: chips(opens, lang) },
+        ...(saves.length ? [{ label: s.glanceSaves, html: chips(saves, lang) }] : []),
+      ]),
+  ...data.glance.map((row) => ({ label: row.label, html: glanceValue(row.text, lang, from) })),
+]
+const mid = (data.fan.length - 1) / 2
+const fan = data.fan
+  // a wider spread for a smaller hand, so three or four cards fill the same arc
+  .map((ext, i) => `<span style="--a:${(i - mid) * ({ 3: 20, 4: 16 }[data.fan.length] ?? 14)}deg;--i:${i}">${formatIconUse({ ext, size: 96 })}</span>`)
+  .join('')
+const conversions = MODEL.conversionsBy(slug)
+const faq = faqItems(data.faq, lang, from)
+const related = data.related.map((id) => relatedCard(id, lang, from))
+const category =
+  slug === 'image' || slug === 'audio' || slug === 'music' || slug === 'video'
+    ? 'MultimediaApplication'
+    : slug === 'design' || slug === 'site' || slug === 'model' || slug === 'font'
+      ? 'DesignApplication'
+      : 'BusinessApplication'
+---
+
+<KnowledgePage
+  lang={lang}
+  id={page.id}
+  title={data.title}
+  description={data.description}
+  languages={languagesOf(page)}
+  crumbs={[
+    { name: s.crumbKnowledge, url: url('knowledge') },
+    { name: s.crumbApps, url: url('apps') },
+    { name, url: url(page.id) },
+  ]}
+  jsonLd={[
+    softwareApplication({
+      name,
+      url: url(page.id),
+      description: data.description,
+      lang,
+      category,
+      features: data.features.map((f) => f.title),
+      appUrl: absolute(button.href),
+    }),
+    faqPage(url(page.id), faq.map((f) => ({ q: f.q, a: plainText(f.plain) }))),
+  ]}
+  bodyClass="t-app"
+  bodyStyle={appTheme(slug)}
+>
+  <div class="hero">
+    <div class="hero-text">
+      <h1>{data.h1}</h1>
+      <p class="lead" set:html={html(data.lead, lang, from)} />
+      <p class="cta"><a class="btn" href={button.href}>{button.label}</a></p>
+    </div>
+    <div class="panel">
+      <div class="art art-app" aria-hidden="true">
+        <div class={`fan fan-${data.fan.length}`} set:html={fan + appTileUse({ kind: slug, size: 112 })} />
+      </div>
+      <aside class="glance" aria-labelledby="glance-h">
+        <h2 id="glance-h">{s.atAGlance}</h2>
+        <dl>
+          {
+            glance.map((row) => (
+              <>
+                <dt>{row.label}</dt>
+                <dd set:html={row.html} />
+              </>
+            ))
+          }
+        </dl>
+      </aside>
+    </div>
+  </div>
+  <GladLine lang={lang} promises />
+
+  <section aria-labelledby="do-h" class="sec">
+    <h2 id="do-h">{s.features}</h2>
+    <div class="grid3">
+      {
+        data.features.map((f) => (
+          <div class="feat">
+            <h3>
+              <Fragment set:html={glyphUse(f.glyph, 22)} />
+              {f.title}
+              {f.coming && <span class="tag">{s.comingTag}</span>}
+            </h3>
+            <p set:html={html(f.text, lang, from)} />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <Sections sections={data.sections ?? []} lang={lang} from={from} />
+
+  {
+    (conversions.length > 0 || (data.comingConversions ?? []).length > 0) && (
+      <section aria-labelledby="conv-h" class="sec">
+        <h2 id="conv-h">{s.conversions}</h2>
+        <p class="intro">{s.conversionsIntro}</p>
+        {conversions.length > 0 && <ul class="conv" set:html={conversions.map((c) => conversionRow(c, lang)).join('')} />}
+        {(data.comingConversions ?? []).length > 0 && (
+          <ul class="coming-list">
+            {(data.comingConversions ?? []).map((c) => (
+              <li set:html={html(c.text, lang, from)} />
+            ))}
+          </ul>
+        )}
+      </section>
+    )
+  }
+
+  <section aria-labelledby="priv-h" class="sec sec-privacy">
+    <div class="privacy">
+      <span class="lock" set:html={glyphUse('lock-keyhole', 30)} />
+      <div>
+        <h2 id="priv-h">{data.privacy.h2}</h2>
+        <p set:html={html(data.privacy.text, lang, from)} />
+      </div>
+    </div>
+  </section>
+
+  <Faq heading={s.questions} items={faq} />
+  <Related
+    heading={data.related.every((id) => id.startsWith('apps/')) ? s.relatedApps : s.related}
+    cards={related}
+  />
+  <EndCall art={appTileUse({ kind: slug, size: 64 })} heading={s.endApp} text={s.endAppText} button={button} />
+</KnowledgePage>

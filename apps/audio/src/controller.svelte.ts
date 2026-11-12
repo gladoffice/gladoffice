@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The Audio editor's state and commands (docs/spec/audio.md, Editor): the document, the
- * selection, the view, the transport and recording. The components only draw it.
+ * selection, the view, the transport and recording. The components only draw it. Every
+ * edit is an op of the shared catalogue (`@gladoffice/audio-core/ops`, docs/spec/audio.md,
+ * AI), as the agent's edits are.
  */
 import {
   AudioDoc,
@@ -12,8 +14,15 @@ import {
   type Clipboard,
   type TrackPatch,
 } from '@gladoffice/audio-core'
+import {
+  applyAudioOps,
+  applyAudioOpsSync,
+  type AudioOpEnv,
+  type AudioOpModules,
+  type AudioOpsResult,
+} from '@gladoffice/audio-core/ops'
 import { decodeAudio } from './decode'
-import type { Effect } from './effects'
+import { effectOp, type Effect } from './effects'
 import { en, text, uiLang, type Key, type Strings } from './i18n'
 import { Player } from './player'
 import type { Recording } from './recorder'
@@ -97,12 +106,60 @@ export class AudioController {
     this.onChange()
   }
 
-  /** run an edit on the selected track */
-  #edit(fn: (id: string) => void): void {
-    if (!this.selection.track) return
+  /** the ops' view of the selection, the clipboard and the noise profile */
+  #env(load?: AudioOpEnv['load']): AudioOpEnv {
+    return {
+      selection: { ...this.selection },
+      ...(this.clipboard ? { clipboard: this.clipboard } : {}),
+      ...(this.noiseProfile ? { noiseProfile: this.noiseProfile } : {}),
+      ...(load ? { load } : {}),
+    }
+  }
+
+  /** a batch's selection, clipboard and changes taken into the editor */
+  #took(result: AudioOpsResult): AudioOpsResult {
+    if ('failure' in result) {
+      this.message = result.failure.error
+      return result
+    }
+    this.clipboard = result.clipboard
+    if (result.changed) this.#changed()
+    this.select(result.selection)
+    return result
+  }
+
+  /** ops that need no code or file loaded (the edit commands) */
+  #run(ops: Record<string, unknown>[], modules?: AudioOpModules): void {
+    if (!this.doc.tracks.length) return
     this.stop()
-    fn(this.selection.track)
-    this.#changed()
+    this.message = ''
+    this.#took(applyAudioOpsSync(this.doc, ops, this.#env(), modules))
+  }
+
+  /**
+   * A batch of ops (docs/spec/audio.md, AI): one undo step, or nothing and the failing
+   * op's index. The agent edits through this, as the effects do.
+   */
+  async apply(ops: readonly unknown[], load?: AudioOpEnv['load']): Promise<AudioOpsResult> {
+    this.stop()
+    this.busy = true
+    this.message = ''
+    try {
+      return this.#took(await applyAudioOps(this.doc, ops, this.#env(load)))
+    } finally {
+      this.busy = false
+    }
+  }
+
+  /** the range the edit commands act on, in seconds */
+  #range(): { track: string; from: number; to: number } {
+    const [a, b] = this.range()
+    const end = this.#trackEnd(this.selection.track)
+    return {
+      track: this.selection.track,
+      from: Math.min(a, end) / this.rate,
+      to: Math.min(b, end) / this.rate,
+    }
   }
 
   /** the selection; the playhead follows its start while stopped */
@@ -120,48 +177,33 @@ export class AudioController {
   }
 
   copy(): void {
-    if (this.hasRange) this.clipboard = this.doc.copy(this.selection.track, ...this.range())
+    if (this.hasRange) this.#run([{ op: 'copy', ...this.#range() }])
   }
 
   cut(): void {
-    if (!this.hasRange) return
-    const [a, b] = this.range()
-    this.#edit((id) => (this.clipboard = this.doc.cut(id, a, b)))
-    this.cursorTo(a)
+    if (this.hasRange) this.#run([{ op: 'cut', ...this.#range() }])
   }
 
   paste(): void {
-    const clip = this.clipboard
-    if (!clip) return
-    const at = this.selection.start
-    this.#edit((id) => {
-      if (this.hasRange) this.doc.remove(id, ...this.range())
-      this.doc.paste(id, at, clip)
-    })
-    this.select({ ...this.selection, start: at, end: at + clip.length })
+    if (this.clipboard) this.#run([{ op: 'paste', track: this.selection.track }])
   }
 
   remove(): void {
-    if (!this.hasRange) return
-    const [a, b] = this.range()
-    this.#edit((id) => this.doc.remove(id, a, b))
-    this.cursorTo(a)
+    if (this.hasRange) this.#run([{ op: 'delete', ...this.#range() }])
   }
 
   trim(): void {
-    if (!this.hasRange) return
-    const [a, b] = this.range()
-    this.#edit((id) => this.doc.trim(id, a, b))
-    this.select({ ...this.selection, start: 0, end: b - a })
+    if (this.hasRange) this.#run([{ op: 'trim', ...this.#range() }])
   }
 
   split(): void {
-    this.#edit((id) => this.doc.split(id, this.selection.start))
+    const at = this.selection.start
+    if (at > 0 && at < this.#trackEnd(this.selection.track))
+      this.#run([{ op: 'split', track: this.selection.track, at: at / this.rate }])
   }
 
   silence(): void {
-    if (!this.hasRange) return
-    this.#edit((id) => this.doc.silence(id, ...this.range()))
+    if (this.hasRange) this.#run([{ op: 'silence', ...this.#range() }])
   }
 
   undo(): void {
@@ -193,22 +235,34 @@ export class AudioController {
   async join(): Promise<void> {
     const file = await this.pickFile()
     const channels = file && (await this.#load(file))
-    if (channels) this.#edit((id) => this.doc.insert(id, this.doc.trackEnd(id), channels))
+    if (channels)
+      this.#run([{ op: 'join', track: this.selection.track, file: file.name }], {
+        files: new Map([[file.name, channels]]),
+      })
   }
 
   #newTrack(name: string, channels: Channels, at: number): void {
-    const length = channels[0]?.length ?? 0
     this.stop()
-    const track = this.doc.addTrack(name, [{ source: channels, offset: 0, length, at }])
-    this.#changed()
-    this.select({ track: track.id, start: at, end: at + length })
+    this.message = ''
+    this.#took(
+      applyAudioOpsSync(
+        this.doc,
+        [{ op: 'addTrack', name, file: name, at: at / this.rate }],
+        this.#env(),
+        { files: new Map([[name, channels]]) },
+      ),
+    )
   }
 
   addTrack(): void {
     this.stop()
-    const track = this.doc.addTrack(this.t('trackName', { n: this.doc.tracks.length + 1 }))
-    this.#changed()
-    this.select({ track: track.id, start: 0, end: 0 })
+    this.#took(
+      applyAudioOpsSync(
+        this.doc,
+        [{ op: 'addTrack', name: this.t('trackName', { n: this.doc.tracks.length + 1 }) }],
+        this.#env(),
+      ),
+    )
   }
 
   async importAudio(): Promise<void> {
@@ -218,36 +272,32 @@ export class AudioController {
   }
 
   removeTrack(id: string): void {
-    this.stop()
-    this.doc.removeTrack(id)
-    this.#changed()
+    this.#run([{ op: 'removeTrack', track: id }])
   }
 
   setTrack(id: string, patch: TrackPatch): void {
-    this.doc.setTrack(id, patch)
-    this.#changed()
-    if (this.playing) this.play()
+    const playing = this.playing
+    this.#took(
+      applyAudioOpsSync(
+        this.doc,
+        [
+          {
+            op: 'setTrack',
+            track: id,
+            ...patch,
+            ...('ducking' in patch ? { ducking: patch.ducking ?? null } : {}),
+          },
+        ],
+        this.#env(),
+      ),
+    )
+    if (playing) this.play()
   }
 
   /** an effect on the selection (or the whole track), one undo step */
   async applyEffect(effect: Effect, values: number[]): Promise<void> {
-    const [a, b] = this.range()
-    if (b <= a) return
-    this.stop()
-    this.busy = true
-    try {
-      const out = await effect.run(
-        this.doc.renderTrack(this.selection.track, a, b),
-        this.rate,
-        values,
-        this.noiseProfile,
-      )
-      this.doc.replace(this.selection.track, a, b, out)
-      this.select({ ...this.selection, start: a, end: a + (out[0]?.length ?? 0) })
-      this.#changed()
-    } finally {
-      this.busy = false
-    }
+    if (this.range()[1] > this.range()[0])
+      await this.apply([{ ...effectOp(effect, values), ...this.#range() }])
   }
 
   /** up to ten seconds of the selection with the effect, played once */
@@ -262,7 +312,11 @@ export class AudioController {
         a,
         Math.min(b, a + PREVIEW * this.rate),
       )
-      this.#play(await effect.run(part, this.rate, values, this.noiseProfile), 0)
+      // the same op on a copy of the part, outside the document and its history
+      const scratch = AudioDoc.fromChannels(part, this.rate, '')
+      const result = await applyAudioOps(scratch, [effectOp(effect, values)], this.#env())
+      if ('failure' in result) this.message = result.failure.error
+      else this.#play(scratch.renderTrack(scratch.tracks[0]!.id, 0, scratch.length), 0)
     } finally {
       this.busy = false
     }

@@ -145,6 +145,8 @@ describe('op catalogs', () => {
       'music',
       '3d',
       'svg',
+      'audio',
+      'image',
     ])
     for (const v of Object.values(fingerprints)) expect(v).toMatch(/^[0-9a-f]{12}$/)
     const typo = await run(['guide', 'sheet', '--fingerprint', '--json'])
@@ -158,8 +160,19 @@ describe('guides on the command line', () => {
     const { defaultRegistry } = await import('../src/cli')
     const registry = defaultRegistry()
     const guides: string[][] = [
-      ['docs'], ['sheets'], ['slides'], ['design'], ['text'], ['music'], ['svg'], ['svg', 'bones'],
-      ['slides', 'design'], ['slides', 'spec'], ['design', 'check'], ['design', 'design'],
+      ['docs'],
+      ['sheets'],
+      ['slides'],
+      ['design'],
+      ['text'],
+      ['music'],
+      ['svg'],
+      ['svg', 'bones'],
+      ['audio'],
+      ['slides', 'design'],
+      ['slides', 'spec'],
+      ['design', 'check'],
+      ['design', 'design'],
     ]
     const missing: string[] = []
     for (const guide of guides) {

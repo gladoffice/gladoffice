@@ -54,13 +54,33 @@ const outDir = resolve(repoRoot, 'dist')
 /** The chunk of a library Rollup would otherwise cut into many tiny shared chunks. */
 function sharedLibraryChunk(id: string): string | undefined {
   const path = id.replaceAll('\\', '/')
-  // client/ only: the feature flags (internal/flags/) switch a mode on when imported,
-  // so they stay with their importers
-  if (path.includes('/node_modules/svelte/src/internal/client/')) return 'svelte'
-  // the quick-access group's icons: every editor's opening loads them with the runtime
-  return quickAccessIcons.test(path) ? 'svelte' : undefined
+  // Svelte's client runtime and what it imports (not the mode flags, internal/flags/ but
+  // its index, which switch a mode on when imported, so they stay with their importers),
+  // with the shell's language helpers, Vite's preload helper and the shared scroll and
+  // yield helpers: the shell and every first open load them all
+  if (
+    svelteRuntime.test(path) ||
+    shellLanguage.test(path) ||
+    sharedHelpers.test(path) ||
+    path === preloadHelper
+  )
+    return 'svelte'
+  // what Docs and Code & Text load for work off the main thread: the Markdown converters
+  // they and the e-book viewer load on use share the diagram languages with it
+  if (offThread.test(path)) return 'off-thread'
+  // the File menu, the quick-access group beside it with its icons and the icon component
+  // they draw with: every editor's opening loads them all, so one request instead of several
+  return fileMenuParts.test(path) ? 'FileMenu' : undefined
 }
-const quickAccessIcons = /\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs$/
+const svelteRuntime =
+  /\/node_modules\/(?:svelte\/src\/(?:internal\/(?:client|shared)\/|internal\/flags\/index\.js|attachments\/|store\/|legacy\/legacy-client\.js|reactivity\/create-subscriber\.js|(?:constants|utils|escaping|index-client)\.js)|esm-env\/|clsx\/)/
+const preloadHelper = '\0vite/preload-helper.js'
+const sharedHelpers = /\/packages\/(?:ui\/src\/scroll-into-view|platform\/src\/yield-to-main)\.ts$/
+const shellLanguage = /\/packages\/i18n\/src\/(?:index|key-names)\.ts$/
+const offThread =
+  /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/timed-worker\.ts$|\/node_modules\/w3c-keyname\//
+const fileMenuParts =
+  /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|svelte\/Icon\.svelte|strings-file-menu\.ts|file-menu\.css)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/
 // The template site, built beside dist (docs/spec/architecture.md, Templates).
 const templateSiteDir = resolve(repoRoot, 'dist-tmpl')
 const templatesUrl = process.env.GLADOFFICE_TEMPLATES_URL
@@ -247,6 +267,38 @@ function workspaceAliases(): Alias[] {
  * own `node.js` (node:fs). The browser build gets an empty module in its place instead of
  * Vite's browser-external stub, which the boundary below forbids.
  */
+/**
+ * Each package draws with its own copy of the lucide icons it imports (docs/spec/quality.md,
+ * Budgets: requests per first open). An icon module is a few dozen bytes; shared between two
+ * packages it becomes a chunk of its own, one more request in every first open that needs
+ * it, each time another editor or viewer starts using the same icon.
+ */
+function ownLucideIcons(): Plugin {
+  const tag = '?lucide-for='
+  return {
+    name: 'gladoffice-own-lucide-icons',
+    apply: 'build',
+    enforce: 'pre',
+    async resolveId(source, importer, options) {
+      if (!importer) return null
+      const from = importer.replaceAll('\\', '/')
+      const owner =
+        source === 'lucide'
+          ? /\/(?:apps|packages)\/([\w-]+)\/src\//.exec(from)?.[1]
+          : source.startsWith('./') && from.includes(tag)
+            ? from.slice(from.indexOf(tag) + tag.length)
+            : undefined
+      if (!owner) return null
+      const file = importer.includes(tag) ? importer.slice(0, importer.indexOf(tag)) : importer
+      const resolved = await this.resolve(source, file, { ...options, skipSelf: true })
+      return resolved && { id: `${resolved.id}${tag}${owner}`, moduleSideEffects: false }
+    },
+    load(id) {
+      return id.includes(tag) ? readFileSync(id.slice(0, id.indexOf(tag)), 'utf8') : null
+    },
+  }
+}
+
 function mediabunnyWithoutNode(): Plugin {
   const empty = '\0mediabunny-node'
   return {
@@ -899,6 +951,7 @@ export default defineConfig(({ command }) => ({
     cutoutDevFiles(),
     mediabunnyWithoutNode(),
     dracoGltfOnly(),
+    ownLucideIcons(),
     webBoundary(),
     precomputedCjkRegex(),
     html2docxExtractor(),
@@ -978,6 +1031,9 @@ export default defineConfig(({ command }) => ({
         // quality.md, Budgets: requests per first open): Svelte's client runtime is one
         // chunk, loaded once by whatever needs it.
         manualChunks: sharedLibraryChunk,
+        // only the modules named there: a named chunk would otherwise take in everything
+        // its modules import (the File menu the shell's i18n and platform code)
+        onlyExplicitManualChunks: true,
       },
     },
   },

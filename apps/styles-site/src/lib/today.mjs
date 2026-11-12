@@ -290,7 +290,11 @@ export function pickToday(T, now, search, stored) {
 
 /**
  * Applies the pick before the first paint: `data-today` on <html> and the theme's
- * stylesheet written into the head, so the page waits for it; stores an address's choice and
+ * stylesheet in the head before the body is parsed, so the first frame waits for it: a
+ * created <link blocking="render"> in Chromium (it has `navigator.userAgentData`), else a
+ * parser-inserted one through `document.write`: Firefox has no `blocking`, and WebKit takes
+ * the attribute but still draws the first frame without the sheet, so the page would flash
+ * the default look; stores an address's choice and
  * leaves the pick in `gladofficeToday` for the islands (lib/occasion.svelte.ts).
  */
 function start(T, w) {
@@ -309,7 +313,20 @@ function start(T, w) {
   w.gladofficeToday = p
   if (!p.key) return
   w.document.documentElement.setAttribute('data-today', p.key)
-  w.document.write('<link rel="stylesheet" id="today-theme" href="' + T.b + p.key + '.css">')
+  var d = w.document
+  var href = T.b + p.key + '.css'
+  var l = d.createElement('link')
+  var holds =
+    w.navigator && w.navigator.userAgentData && l.blocking && l.blocking.supports('render')
+  if (!holds) {
+    d.write('<link rel="stylesheet" id="today-theme" href="' + href + '">')
+    return
+  }
+  l.rel = 'stylesheet'
+  l.id = 'today-theme'
+  l.href = href
+  l.setAttribute('blocking', 'render')
+  d.head.appendChild(l)
 }
 
 /** the inline head script: the table and the functions above */
