@@ -113,7 +113,8 @@ export async function mountViewer(
     onProgress?: (done: number, total: number) => void,
   ): Promise<EditorCapture> {
     const result = await converter.convert(onProgress ? { onProgress } : {})
-    const { bytes, notices } = result instanceof Uint8Array ? { bytes: result } : result
+    // not `instanceof Uint8Array`: bytes made in another realm (Node vs jsdom, an iframe) fail it
+    const { bytes, notices } = ArrayBuffer.isView(result) ? { bytes: result } : result
     return {
       id: original.id,
       name: renameTo(original.name, converter.extensions[0]!),
