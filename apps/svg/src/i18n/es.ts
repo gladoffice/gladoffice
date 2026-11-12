@@ -339,14 +339,15 @@ export default {
     'Este navegador no puede escribir MP4, así que el vídeo se guardó como WebM.',
   'export.video.fallbackMp4':
     'Este navegador no puede escribir WebM, así que el vídeo se guardó como MP4.',
-  'export.text': 'Text',
-  'export.text.embed': 'Embed fonts',
-  'export.text.embedHint': 'Text stays text and looks right everywhere.',
-  'export.text.outline': 'Convert to outlines',
-  'export.text.outlineHint': 'Looks right everywhere, but is no longer editable as text.',
-  'export.text.names': 'Font names only',
-  'export.text.namesHint': 'Smallest file. May look different where the font is missing.',
-  'export.text.notCarried': 'Kept as font names, so other devices may show another font: {fonts}',
+  'export.text': 'Texto',
+  'export.text.embed': 'Incrustar fuentes',
+  'export.text.embedHint': 'El texto sigue siendo texto y se ve bien en todas partes.',
+  'export.text.outline': 'Convertir en contornos',
+  'export.text.outlineHint': 'Se ve bien en todas partes, pero ya no se puede editar como texto.',
+  'export.text.names': 'Solo nombres de fuentes',
+  'export.text.namesHint': 'Archivo más pequeño. Puede verse distinto donde falte la fuente.',
+  'export.text.notCarried':
+    'Se conservaron como nombres de fuentes, por lo que otros dispositivos pueden mostrar otra fuente: {fonts}',
 
   'toast.notifications': 'Notificaciones',
   'toast.dismiss': 'Cerrar notificación',

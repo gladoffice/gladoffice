@@ -339,14 +339,15 @@ export default {
     'Этот браузер не умеет записывать MP4, поэтому видео сохранено как WebM.',
   'export.video.fallbackMp4':
     'Этот браузер не умеет записывать WebM, поэтому видео сохранено как MP4.',
-  'export.text': 'Text',
-  'export.text.embed': 'Embed fonts',
-  'export.text.embedHint': 'Text stays text and looks right everywhere.',
-  'export.text.outline': 'Convert to outlines',
-  'export.text.outlineHint': 'Looks right everywhere, but is no longer editable as text.',
-  'export.text.names': 'Font names only',
-  'export.text.namesHint': 'Smallest file. May look different where the font is missing.',
-  'export.text.notCarried': 'Kept as font names, so other devices may show another font: {fonts}',
+  'export.text': 'Текст',
+  'export.text.embed': 'Встроить шрифты',
+  'export.text.embedHint': 'Текст остаётся текстом и везде выглядит правильно.',
+  'export.text.outline': 'Преобразовать в контуры',
+  'export.text.outlineHint': 'Везде выглядит правильно, но больше не редактируется как текст.',
+  'export.text.names': 'Только названия шрифтов',
+  'export.text.namesHint': 'Самый маленький файл. Там, где шрифта нет, может выглядеть иначе.',
+  'export.text.notCarried':
+    'Сохранено как названия шрифтов, поэтому на других устройствах может отображаться другой шрифт: {fonts}',
 
   'toast.notifications': 'Уведомления',
   'toast.dismiss': 'Закрыть уведомление',

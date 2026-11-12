@@ -337,14 +337,16 @@ export default {
     'Pelayar ini tidak dapat menulis MP4, jadi video disimpan sebagai WebM.',
   'export.video.fallbackMp4':
     'Pelayar ini tidak dapat menulis WebM, jadi video disimpan sebagai MP4.',
-  'export.text': 'Text',
-  'export.text.embed': 'Embed fonts',
-  'export.text.embedHint': 'Text stays text and looks right everywhere.',
-  'export.text.outline': 'Convert to outlines',
-  'export.text.outlineHint': 'Looks right everywhere, but is no longer editable as text.',
-  'export.text.names': 'Font names only',
-  'export.text.namesHint': 'Smallest file. May look different where the font is missing.',
-  'export.text.notCarried': 'Kept as font names, so other devices may show another font: {fonts}',
+  'export.text': 'Teks',
+  'export.text.embed': 'Benamkan fon',
+  'export.text.embedHint': 'Teks kekal sebagai teks dan kelihatan betul di mana-mana.',
+  'export.text.outline': 'Tukar kepada kontur',
+  'export.text.outlineHint':
+    'Kelihatan betul di mana-mana, tetapi tidak lagi boleh disunting sebagai teks.',
+  'export.text.names': 'Nama fon sahaja',
+  'export.text.namesHint': 'Fail terkecil. Mungkin kelihatan berbeza jika fon tiada.',
+  'export.text.notCarried':
+    'Disimpan sebagai nama fon, jadi peranti lain mungkin memaparkan fon yang berbeza: {fonts}',
 
   'toast.notifications': 'Pemberitahuan',
   'toast.dismiss': 'Tutup pemberitahuan',
