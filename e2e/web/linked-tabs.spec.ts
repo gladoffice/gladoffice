@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Linked tabs (docs/spec/shell.md, Linked tabs; docs/spec/picture-editor.md, Linked tab): a
-// picture of a design edited in its own tab, saved back into the design.
+// Linked tabs (docs/spec/shell.md, Linked tabs; docs/spec/picture-editor.md, Linked tab;
+// docs/spec/audio.md, Linked tabs): a picture or a sound of a design edited in its own tab,
+// saved back into the design.
 import { expect, test, type Page } from '@playwright/test'
 import { newScore, serializeText } from '@gladoffice/music-core'
+import { writeWav } from '../../packages/audio-core/src/wav'
 import { createMedia } from '../../packages/artboard/src/media/media'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
 import { dropFile, editor, fallbackFileApis } from './helpers'
@@ -105,6 +107,11 @@ test('background music edited in a linked Music tab plays the new piece on the p
     return m! * 60 + s!
   })
   const shortest = lengths.indexOf(Math.min(...lengths))
+  const name = (await pieces
+    .nth(shortest)
+    .locator('[data-music-choose] span')
+    .first()
+    .textContent())!.trim()
   await pieces.nth(shortest).locator('[data-music-choose]').click()
   await dialog.locator('[data-music-end]').fill('2')
   await dialog.locator('[data-music-end]').press('Tab')
@@ -143,14 +150,24 @@ test('background music edited in a linked Music tab plays the new piece on the p
     timeout: 180_000,
   })
 
-  // back on the page: the clip is the whole piece now, still looping background music
+  // back on the page: the clip is rendered again from the score with the dialog's trim (its
+  // first 2 seconds), still looping background music
   await chip.click()
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
   await expect(media).toHaveCount(1)
   const after = await clip()
-  expect(after.src).not.toBe(before.src)
-  expect(after.seconds).toBeGreaterThan(Math.max(2.5, lengths[shortest]! - 2))
+  expect(after.src).toMatch(/^data:audio\/mpeg;base64,/)
+  expect(after.seconds).toBeLessThan(2.2)
   expect(after.loop).toBe(true)
+
+  // the dialog reopens on the edited music, with its trim (the Elements panel may still be
+  // open from before: its rail button would close it)
+  const openMusic = frame.locator('[data-background-music]').first()
+  if (!(await openMusic.isVisible()))
+    await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await openMusic.click()
+  await expect(dialog.locator('[data-music-chosen]')).toHaveText(`${name} (edited)`)
+  await expect(dialog.locator('[data-music-end]')).toHaveValue('2')
 })
 
 test('reopening the design keeps the edited background-music score', async ({ page }) => {
@@ -197,4 +214,80 @@ test('reopening the design keeps the edited background-music score', async ({ pa
   await expect(page.locator('.editor-panel:not([hidden]) [data-linked-chip]')).toHaveText(
     'Linked to Party',
   )
+})
+
+test('a voice clip edited in a linked Audio tab plays the shorter sound on the page', async ({
+  page,
+}) => {
+  // a design with one voice clip: two seconds of a tone as a WAV
+  await page.goto('/')
+  const rate = 44100
+  const tone = Float32Array.from(
+    { length: rate * 2 },
+    (_, i) => 0.4 * Math.sin((2 * Math.PI * 440 * i) / rate),
+  )
+  const wav = Buffer.from(writeWav([tone], rate)).toString('base64')
+  const doc = createDocument({ width: 800, height: 600 })
+  doc.name = 'Talk'
+  const clip = createMedia({
+    kind: 'audio',
+    src: `data:audio/wav;base64,${wav}`,
+    mimeType: 'audio/wav',
+    name: 'Greeting',
+  })
+  doc.pages[0]!.elements.push(clip)
+  await dropFile(
+    page,
+    'Talk.glad',
+    Buffer.from(JSON.stringify(doc)),
+    'application/vnd.gladoffice+json',
+  )
+  const frame = await editor(page, 'design')
+  const media = frame.locator(`.artboard-page-shell [data-el-id="${clip.id}"]`)
+  await expect(media).toBeVisible()
+  const audio = media.locator('audio')
+  /** the clip's length as it plays */
+  const seconds = async () => {
+    await frame.getByRole('button', { name: 'Play', exact: true }).first().click()
+    await expect(audio).toHaveCount(1)
+    const length = await audio.evaluate(
+      (el: HTMLAudioElement) =>
+        new Promise<number>((done) => {
+          if (el.readyState >= 1) return done(el.duration)
+          el.addEventListener('loadedmetadata', () => done(el.duration), { once: true })
+        }),
+    )
+    await frame.getByRole('button', { name: 'Stop', exact: true }).first().click()
+    return length
+  }
+  expect(await seconds()).toBeCloseTo(2, 1)
+
+  // its sound in a linked Audio tab, named after the design and the clip
+  await media.click({ button: 'right' })
+  await frame.getByRole('menuitem', { name: 'Edit in the Audio editor' }).click()
+  const root = await editor(page, 'audio')
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Talk')
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Greeting')
+  const chip = page.locator('.editor-panel:not([hidden]) [data-linked-chip]')
+  await expect(chip).toHaveText('Linked to Talk')
+
+  // the second half cut, then Save: the tab is clean and the design is told
+  const wave = root.locator('canvas.au-wave').first()
+  const box = (await wave.boundingBox())!
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width - 1, box.y + box.height / 2, { steps: 5 })
+  await page.mouse.up()
+  await root.getByRole('button', { name: 'Cut', exact: true }).click()
+  await page.keyboard.press('Control+s')
+  await expect(page.locator('#notices')).toContainText('Audio updated from its editing tab')
+  await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute('title', /Unsaved/)
+
+  // back on the page: the same clip plays about one second
+  await chip.click()
+  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
+  await expect(media).toBeVisible()
+  const after = await seconds()
+  expect(after).toBeGreaterThan(0.7)
+  expect(after).toBeLessThan(1.3)
 })

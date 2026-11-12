@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import './helpers/lazy-parts'
 import { afterEach, beforeEach, describe, expect, it, vi, beforeAll } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'

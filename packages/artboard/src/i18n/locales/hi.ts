@@ -2659,4 +2659,6 @@ export default {
   Mute: 'म्यूट करें',
   'Split at the playhead': 'प्लेहेड पर विभाजित करें',
   'Split at the playhead (S)': 'प्लेहेड पर विभाजित करें (S)',
+  '{name} (edited)': '{name} (संपादित)',
+  'Edit in the Audio editor': 'ऑडियो संपादक में संपादित करें',
 } satisfies Record<MessageKey, string>

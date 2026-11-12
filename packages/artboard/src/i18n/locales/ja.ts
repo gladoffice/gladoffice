@@ -2653,4 +2653,6 @@ export default {
   Mute: 'ミュート',
   'Split at the playhead': '再生ヘッドの位置で分割',
   'Split at the playhead (S)': '再生ヘッドの位置で分割 (S)',
+  '{name} (edited)': '{name}（編集済み）',
+  'Edit in the Audio editor': 'オーディオエディターで編集',
 } satisfies Record<MessageKey, string>

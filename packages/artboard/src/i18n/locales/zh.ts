@@ -2558,4 +2558,6 @@ export default {
   Mute: '静音',
   'Split at the playhead': '在播放头处分割',
   'Split at the playhead (S)': '在播放头处分割 (S)',
+  '{name} (edited)': '{name}（已编辑）',
+  'Edit in the Audio editor': '在音频编辑器中编辑',
 } satisfies Record<MessageKey, string>

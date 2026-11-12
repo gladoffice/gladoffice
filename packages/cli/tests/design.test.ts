@@ -295,7 +295,16 @@ describe('gladoffice design', () => {
       {
         op: 'addElement',
         page: 0,
-        element: { type: 'text', id: 't', text: '夜市音乐节', x: 80, y: 80, width: 900, fontSize: 64, fontFamily },
+        element: {
+          type: 'text',
+          id: 't',
+          text: '夜市音乐节',
+          x: 80,
+          y: 80,
+          width: 900,
+          fontSize: 64,
+          fontFamily,
+        },
       },
     ]
     const bad = (await apply(file, add('Bree Serif'))).json()
@@ -367,13 +376,14 @@ describe('gladoffice design', () => {
     ).toEqual(['#ff2222', '#ff2222'])
   })
 
-  it('design apply keeps background music with its edited score', async () => {
+  it('design apply keeps background music with its edited score and trim', async () => {
     const file = await blank(tempDir())
     const raw = JSON.parse(readFileSync(file, 'utf8'))
     const music = {
       piece: 'canon',
       name: 'Canon in D',
       score: `data:application/vnd.gladoffice.music+json;base64,${btoa('{"title":"edited"}')}`,
+      trim: { start: 1, end: 3, fadeIn: 0.5, fadeOut: 0, length: 10 },
     }
     raw.pages[0].elements = [
       createShape({ id: 'box' }),
@@ -399,9 +409,29 @@ describe('gladoffice design', () => {
     const dir = tempDir()
     const file = await blank(dir, '1920x1080')
     const added = await apply(file, [
-      { op: 'addElement', page: 0, element: { type: 'shape', id: 'a', x: 100, y: 100, width: 300, height: 100 } },
-      { op: 'addElement', page: 0, element: { type: 'shape', id: 'b', x: 102, y: 260, width: 300, height: 100 } },
-      { op: 'addElement', page: 0, element: { type: 'text', id: 'out', text: 'Quarterly results', x: 1750, y: 600, width: 400, fontSize: 40 } },
+      {
+        op: 'addElement',
+        page: 0,
+        element: { type: 'shape', id: 'a', x: 100, y: 100, width: 300, height: 100 },
+      },
+      {
+        op: 'addElement',
+        page: 0,
+        element: { type: 'shape', id: 'b', x: 102, y: 260, width: 300, height: 100 },
+      },
+      {
+        op: 'addElement',
+        page: 0,
+        element: {
+          type: 'text',
+          id: 'out',
+          text: 'Quarterly results',
+          x: 1750,
+          y: 600,
+          width: 400,
+          fontSize: 40,
+        },
+      },
     ])
     expect(added.code, added.stdout).toBe(0)
     const overlay = join(dir, 'overlay')
@@ -415,7 +445,9 @@ describe('gladoffice design', () => {
     expect(offPage.fix).toBeTruthy()
     expect(detail.issues.some((i: { code: string }) => i.code === 'misaligned')).toBe(true)
     expect(detail.files).toEqual([{ page: 0, path: join(overlay, 'poster-check-p0.png') }])
-    expect(Array.from(readFileSync(detail.files[0].path).slice(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47])
+    expect(Array.from(readFileSync(detail.files[0].path).slice(0, 4))).toEqual([
+      0x89, 0x50, 0x4e, 0x47,
+    ])
     // a page without findings has no overlay
     const one = await run(['design', 'check', file, '--page', '0', '--json'])
     expect(one.json().detail.files).toBeUndefined()
@@ -432,7 +464,9 @@ describe('gladoffice design', () => {
     const all = (await run(['design', 'check', file, '--json'])).json().detail
     expect(all.issues.some((i: { path: string }) => i.path === 'page 0')).toBe(true)
     const overlay = join(dir, 'overlay')
-    const one = (await run(['design', 'check', file, '--page', '1', '--overlay', overlay, '--json'])).json().detail
+    const one = (
+      await run(['design', 'check', file, '--page', '1', '--overlay', overlay, '--json'])
+    ).json().detail
     expect(one.issues.filter((i: { path: string }) => i.path === 'page 0')).toEqual([])
     expect(one.files).toEqual([{ page: 1, path: join(overlay, 'poster-check-p1.png') }])
   })
@@ -443,7 +477,19 @@ describe('gladoffice design', () => {
     writeFileSync(outside, 'keep me')
     const file = await blank(root, '1920x1080')
     const added = await apply(file, [
-      { op: 'addElement', page: 0, element: { type: 'text', id: 'out', text: 'Quarterly results', x: 1750, y: 600, width: 400, fontSize: 40 } },
+      {
+        op: 'addElement',
+        page: 0,
+        element: {
+          type: 'text',
+          id: 'out',
+          text: 'Quarterly results',
+          x: 1750,
+          y: 600,
+          width: 400,
+          fontSize: 40,
+        },
+      },
     ])
     expect(added.code, added.stdout).toBe(0)
     const overlay = join(root, 'overlay')
@@ -522,7 +568,9 @@ describe('gladoffice design', () => {
     expect(text).toContain('data:image/')
     const check = (await run(['design', 'check', out, '--json'])).json().detail
     // the validator passes it; layout findings are the critic's
-    expect(check.issues.filter((i: { code: string; level: string }) => i.code === 'schema')).toEqual([])
+    expect(
+      check.issues.filter((i: { code: string; level: string }) => i.code === 'schema'),
+    ).toEqual([])
 
     const typo = await run([
       'design',
@@ -573,7 +621,11 @@ describe('gladoffice design', () => {
     const text = readFileSync(out, 'utf8')
     expect(text).not.toContain('"asset:')
     const doc = JSON.parse(text)
-    expect(doc.pages.some((p: { backgroundImage?: { src: string } }) => p.backgroundImage?.src.startsWith('data:image/webp;base64,'))).toBe(true)
+    expect(
+      doc.pages.some((p: { backgroundImage?: { src: string } }) =>
+        p.backgroundImage?.src.startsWith('data:image/webp;base64,'),
+      ),
+    ).toBe(true)
   })
 
   it('publishes the op catalog to guide and the MCP tools', async () => {

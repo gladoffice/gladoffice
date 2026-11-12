@@ -2665,4 +2665,6 @@ export default {
   Mute: 'Ztlumit',
   'Split at the playhead': 'Rozdělit u přehrávací hlavy',
   'Split at the playhead (S)': 'Rozdělit u přehrávací hlavy (S)',
+  '{name} (edited)': '{name} (upraveno)',
+  'Edit in the Audio editor': 'Upravit v editoru zvuku',
 } satisfies Record<MessageKey, string>

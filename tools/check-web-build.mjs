@@ -19,8 +19,8 @@ const editorCode =
 
 /** quality.md (Budgets): Sheets first-open JavaScript and CSS, the engine WASM excluded. */
 export const SHEETS_FIRST_OPEN_BROTLI = 1664 * 1024
-/** quality.md (Budgets): Docs first-open JavaScript and CSS. */
-export const DOCS_FIRST_OPEN_BROTLI = 1152 * 1024
+/** quality.md (Budgets): Docs first-open JavaScript and CSS, measured 918 KiB plus 3 %. */
+export const DOCS_FIRST_OPEN_BROTLI = 946 * 1024
 
 /**
  * quality.md (Budgets): the files an editor's first open downloads, one request each
@@ -54,6 +54,14 @@ export const FIRST_OPEN_REQUESTS = {
   // the hex viewer (conversions.md, Budgets)
   hex: 20,
 }
+
+/**
+ * What Docs loads on use, never at its opening (editors.md, Docs, First open; quality.md,
+ * Budgets): the picture decoders, the ribbon tabs but Home, the dialogs, the side panels,
+ * React, the pptx writer and the language detector of the exports.
+ */
+const docsOnUse =
+  /packages\/docx-engine\/src\/(?:metafile|tiff)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\/|apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab|Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel)\.svelte$|node_modules\/react\/|packages\/pptx-engine\/src\/generate\.ts$|packages\/templates\/scripts\/detect-lang\.mjs$/
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
 const docsOtherLanguage =
@@ -1203,6 +1211,8 @@ export function checkModuleGraph(report) {
       const path = id.replaceAll('\\', '/')
       if (docsOtherLanguage.test(path))
         errors.push(`Another language's dictionary entered Docs first open: ${id}`)
+      if (docsOnUse.test(path.split('?')[0]))
+        errors.push(`A part Docs loads on use entered Docs first open: ${id}`)
       if (path.endsWith('packages/pdf-text/src/subset.ts'))
         errors.push(`The font subsetter entered Docs first open: ${id}`)
     }
@@ -1229,9 +1239,9 @@ export function checkModuleGraph(report) {
 /**
  * editor-preload.json (architecture.md, Build and hosting): every file exists, its recorded
  * size is the file's (the shell's download progress counts against it), and an editor's
- * opening files are among its prefetched ones, and so are its likely files (shell.md, No
- * editor before the first open), which its opening does not download. `sizeOf` gives a
- * file's size, or undefined.
+ * opening files are among its prefetched ones, and so are its likely and on-use files
+ * (shell.md, No editor before the first open), which its opening does not download.
+ * `sizeOf` gives a file's size, or undefined.
  */
 export function preloadErrors(preload, sizeOf) {
   const errors = []
@@ -1246,13 +1256,18 @@ export function preloadErrors(preload, sizeOf) {
     for (const file of files)
       if (!preload.editors[kind]?.includes(file))
         errors.push(`The opening of ${kind} names ${file}, which its prefetch does not list`)
-  // what an opened editor fetches while idle: kept for offline use, never part of its opening
-  for (const [kind, files] of Object.entries(preload.likely ?? {}))
-    for (const file of files)
-      if (!preload.editors[kind]?.includes(file))
-        errors.push(`The likely list of ${kind} names ${file}, which its prefetch does not list`)
-      else if (preload.opening?.[kind]?.includes(file))
-        errors.push(`The likely list of ${kind} names ${file}, which its opening downloads`)
+  // what an opened editor fetches while idle, and the on-use parts the idle preload
+  // fetches for it: kept for offline use, never part of its opening
+  for (const [list, name] of [
+    [preload.likely, 'likely'],
+    [preload.onUse, 'on-use'],
+  ])
+    for (const [kind, files] of Object.entries(list ?? {}))
+      for (const file of files)
+        if (!preload.editors[kind]?.includes(file))
+          errors.push(`The ${name} list of ${kind} names ${file}, which its prefetch does not list`)
+        else if (preload.opening?.[kind]?.includes(file))
+          errors.push(`The ${name} list of ${kind} names ${file}, which its opening downloads`)
   return errors
 }
 

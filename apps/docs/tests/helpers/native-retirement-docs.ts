@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import './lazy-parts'
 import { afterEach, beforeEach, expect, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'

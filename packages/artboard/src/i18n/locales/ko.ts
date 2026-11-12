@@ -2651,4 +2651,6 @@ export default {
   Mute: '음소거',
   'Split at the playhead': '재생 헤드 위치에서 분할',
   'Split at the playhead (S)': '재생 헤드 위치에서 분할 (S)',
+  '{name} (edited)': '{name}(편집됨)',
+  'Edit in the Audio editor': '오디오 편집기에서 편집',
 } satisfies Record<MessageKey, string>

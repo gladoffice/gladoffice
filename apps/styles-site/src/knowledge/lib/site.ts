@@ -37,7 +37,7 @@ const FONTS_URL = slash(env('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.co
 export { CONTENT }
 export const APPS = makeApps(cache.app)
 export const MODEL = makeModel(CONTENT, APPS)
-export const LINKS = makeLinks((id) => CONTENT.byId.has(id))
+const LINKS = makeLinks((id) => CONTENT.byId.has(id))
 export const CHROME = cache.chrome
 /** today's head script (the style site's), when this build has the style site's data */
 export const TODAY_HEAD = cache.today

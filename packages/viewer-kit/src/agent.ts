@@ -14,11 +14,11 @@ import {
 import type { Converter, ViewerReader } from './index'
 
 /** the most characters one read gives */
-export const READ_CAP = 20_000
+const READ_CAP = 20_000
 /** characters of the file's description in the opening context */
 const CONTEXT_CHARS = 4_000
 
-export const VIEWER_SYSTEM_PROMPT = [
+const VIEWER_SYSTEM_PROMPT = [
   'You help with one file open in a GladOffice viewer (an e-book, archive, font, email, calendar or contacts, notebook, video, 3D model or a file shown as a hex dump).',
   'A viewer is read-only: you can never change the open file.',
   'Start with viewer_info, then read the parts it names with viewer_read; a long part is cut and says the offset to continue from. Summarise and answer from what you read, and say when you have not read a part.',
@@ -27,7 +27,7 @@ export const VIEWER_SYSTEM_PROMPT = [
 ].join('\n')
 
 /** what the frame gives the agent: a conversion as a file named after the original, and the shell's export */
-export interface ViewerAgentHost {
+interface ViewerAgentHost {
   name: string
   convert(
     converter: Converter,
@@ -42,7 +42,7 @@ const integer = (value: unknown, fallback: number, min: number, max: number) =>
     : fallback
 
 /** one call's page of a part: text cut by characters, a list between its items */
-export function page(
+function page(
   result: { text?: string; data?: unknown },
   offset: number,
   limit: number,

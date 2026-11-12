@@ -638,7 +638,16 @@ test('static site links have no underline, the current page is bold without shif
 }) => {
   await page.setViewportSize({ width: 1280, height: 844 })
   await page.goto('/privacy')
-  const nav = page.locator('header .site-nav a')
+  // Open GladOffice is a button-like pill (class site-nav-open; shell.md, Top bar), not a plain link
+  const nav = page.locator('header .site-nav a:not(.site-nav-open)')
+  const pill = page.locator('header .site-nav a.site-nav-open')
+  await expect(pill).toHaveCount(1)
+  expect(
+    await pill.evaluate((link) => {
+      const style = getComputedStyle(link)
+      return { underline: style.textDecorationLine, weight: Number(style.fontWeight) }
+    }),
+  ).toEqual({ underline: 'none', weight: 650 })
   const look = () =>
     nav.evaluateAll((links) =>
       links.map((link) => {
