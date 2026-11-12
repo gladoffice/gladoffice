@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Linked tab (docs/spec/picture-editor.md, Linked tab): a picture of the design opened in a
- * Picture tab whose Save puts it back, by the element's id, as one undo step. Loaded when
- * Edit picture in a new tab is first chosen.
+ * Picture tab whose Save puts it back, by the element's id, as one undo step; an SVG editor
+ * picture opened in the SVG editor as its own file (docs/spec/svg-editor.md, Artwork in
+ * Design and Video). Loaded when Edit image in a new tab or Edit in SVG editor is first
+ * chosen.
  */
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { t } from '../i18n'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { recordHandEdit } from '../utils/custom'
 import type { CanvasElement } from '../types'
+import { svgArtworkOf } from './artwork'
 
 type OpenLinked = NonNullable<EditorContext['openLinked']>
 
@@ -37,10 +40,12 @@ export async function blobOf(src: string): Promise<Blob> {
   return new Blob([Uint8Array.from(text, (c) => c.charCodeAt(0))], { type: data[1] || 'image/png' })
 }
 
-/** A file name for the picture: its element's name, as JPEG or PNG. */
+const EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/svg+xml': 'svg' }
+
+/** A file name for the picture: its element's name, as JPEG, SVG or PNG. */
 function pictureFileName(name: string | undefined, mimeType: string): string {
   const stem = (name ?? '').replace(/[/\\?%*:|"<>]/g, '').trim() || t('Image')
-  return `${stem}.${mimeType === 'image/jpeg' ? 'jpg' : 'png'}`
+  return `${stem}.${EXTENSIONS[mimeType] ?? 'png'}`
 }
 
 /**
@@ -56,7 +61,32 @@ export async function openLinkedPicture(
   if (element?.type !== 'image' || !element.src) return
   const blob = from?.blob ?? (await blobOf(element.src))
   const mimeType = blob.type === 'image/jpeg' ? 'image/jpeg' : blob.type || 'image/png'
-  const name = pictureFileName(element.name, mimeType)
+  // an SVG goes to the Image editor, which rasterises it: a .png name
+  const name = pictureFileName(element.name, mimeType === 'image/svg+xml' ? '' : mimeType)
+  await openLink(openLinked, id, name, mimeType, blob, from?.unsaved)
+}
+
+/**
+ * Open the SVG editor picture `id` in a linked SVG editor tab: its own bytes as an `.svg`,
+ * metadata (tracks, bones) included; Save writes the editor's file back.
+ */
+export async function openLinkedArtwork(openLinked: OpenLinked, id: string): Promise<void> {
+  const element = elementById(id)
+  if (element?.type !== 'image' || !element.src || !svgArtworkOf(element.src)?.sampled) return
+  const mimeType = 'image/svg+xml'
+  const blob = await blobOf(element.src)
+  await openLink(openLinked, id, pictureFileName(element.name, mimeType), mimeType, blob)
+}
+
+/** the linked tab on `blob`, whose Save replaces the picture `id` as one undo step */
+async function openLink(
+  openLinked: OpenLinked,
+  id: string,
+  name: string,
+  mimeType: string,
+  blob: Blob,
+  unsaved?: boolean,
+): Promise<void> {
   const file: OfficeFile = {
     id: crypto.randomUUID(),
     name,
@@ -66,9 +96,9 @@ export async function openLinkedPicture(
   }
   openLinked(file, {
     label: name,
-    ...(from?.unsaved ? { unsaved: true } : {}),
+    ...(unsaved ? { unsaved: true } : {}),
     async save(saved) {
-      const src = dataUrlOf(saved.bytes, saved.mimeType || 'image/png')
+      const src = dataUrlOf(saved.bytes, saved.mimeType || mimeType)
       if (elementById(id)?.type !== 'image') return 'gone'
       // the replacement Apply makes (updateElements' hand edit), on the page that holds it
       editor.mapDocument((doc) => {

@@ -6,6 +6,9 @@
 // what sounds when; a video element's own sound stays on its clip (write.ts).
 import type { Timeline } from '../../animation/timeline'
 import type { ArtboardDocument, MediaElement } from '../../types'
+import { sfxWav } from '@gladoffice/music-core/sfx'
+import { isSfxId } from '@gladoffice/music-core/sfx-ids'
+import { decodeDataUrl } from '../html/assets'
 import { planAudio } from '../video/audio-plan'
 import type { VideoPlan } from '../video/plan'
 
@@ -92,4 +95,37 @@ export function compositionSounds(doc: ArtboardDocument, plan: VideoPlan): Compo
     })
   }
   return out.sort((a, b) => a.start - b.start)
+}
+
+/**
+ * The file each sound source is stored in (`media/…`), each source once: a built-in sound
+ * as its WAV, a carried file as its path (`fileFor`), audio bytes as `media/sound-n.ext`;
+ * null for a source that is none of these. Adds the files to `media`.
+ */
+export function soundFiles(
+  media: Map<string, Uint8Array>,
+  fileFor: (url: string) => string,
+): (src: string) => string | null {
+  const bySrc = new Map<string, string>()
+  return (src) => {
+    let path = bySrc.get(src)
+    if (path) return path
+    if (isSfxId(src)) {
+      path = `media/${src}.wav`
+      media.set(path, sfxWav(src))
+    } else {
+      const fromAsset = fileFor(src)
+      if (fromAsset !== src) path = fromAsset
+      else {
+        const data = decodeDataUrl(src)
+        if (!data || !data.mime.startsWith('audio/')) return null
+        const ext =
+          /^audio\/(?:x-)?([a-z0-9]+)/i.exec(data.mime)?.[1]?.replace('mpeg', 'mp3') ?? 'bin'
+        path = `media/sound-${bySrc.size + 1}.${ext}`
+        media.set(path, data.bytes)
+      }
+    }
+    bySrc.set(src, path)
+    return path
+  }
 }

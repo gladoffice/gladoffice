@@ -2083,6 +2083,10 @@ export default {
   'A composition to render as video': 'Композиция для рендера в видео',
   'Exported. Some motion stays at its end state: {elements}':
     'Экспортировано. Часть движения остаётся в конечном состоянии: {elements}',
+  'Remotion project (.zip)': 'Проект Remotion (.zip)',
+  'React code to render with Remotion': 'Код React для рендера в Remotion',
+  'Exported. Some motion is left out: {elements}':
+    'Экспортировано. Часть движения пропущена: {elements}',
   Resolution: 'Разрешение',
   'Page size': 'Размер страницы',
   'Frame rate': 'Частота кадров',
@@ -2693,4 +2697,5 @@ export default {
   'From DESIGN.md': 'Из DESIGN.md',
   '{name} (edited)': '{name} (отредактировано)',
   'Edit in the Audio editor': 'Редактировать в редакторе аудио',
+  'Edit in SVG editor': 'Редактировать в редакторе SVG',
 } satisfies Record<MessageKey, string>

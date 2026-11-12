@@ -11,6 +11,7 @@
     FileText,
     FileType,
     Film,
+    FolderCode,
     Image,
     ImagePlay,
     NotebookText,
@@ -49,6 +50,7 @@
     | 'video'
     | 'gif'
     | 'hyperframes'
+    | 'remotion'
     | 'html'
     | 'svg'
     | 'gladoffice'
@@ -67,6 +69,13 @@
       title: 'HyperFrames (HTML)',
       caption: 'A composition to render as video',
       icon: Clapperboard,
+    },
+    // docs/spec/video.md, 13: a Remotion project (video documents only)
+    {
+      id: 'remotion',
+      title: 'Remotion project (.zip)',
+      caption: 'React code to render with Remotion',
+      icon: FolderCode,
     },
     { id: 'html', title: 'HTML', caption: 'Web page', icon: Code2 },
     { id: 'svg', title: 'SVG', caption: 'Editable vector', icon: PenTool },
@@ -130,7 +139,10 @@
   /** decks and designs play as video; websites and apps do not */
   const moving = $derived(resolveKind(doc) === 'deck' || kindFamily(resolveKind(doc)) === 'design')
   const shown = $derived(
-    moving ? FORMATS : FORMATS.filter((f) => !['video', 'gif', 'hyperframes'].includes(f.id)),
+    (moving
+      ? FORMATS
+      : FORMATS.filter((f) => !['video', 'gif', 'hyperframes'].includes(f.id))
+    ).filter((f) => f.id !== 'remotion' || isVideo(doc)),
   )
   const PPTX = {
     id: 'pptx' as const,
@@ -506,6 +518,20 @@
           return
         }
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
+      } else if (format === 'remotion') {
+        const { exportRemotion } = await import('../../export/remotion')
+        const out = await exportRemotion(doc)
+        missingFonts = out.missingFonts
+        saved = await save(out.blob, `${name}-remotion.zip`)
+        const left = [...new Set(out.leftOut.map((l) => l.name))]
+        if (saved && left.length) {
+          toast(t('Exported. Some motion is left out: {elements}', { elements: left.join(', ') }), {
+            duration: 8000,
+          })
+          close()
+          return
+        }
+        notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'gladoffice') {
         saved = await save(
           new Blob([serializeDoc(doc)], { type: 'application/vnd.gladoffice+json' }),
@@ -830,7 +856,7 @@
     </div>
   {/if}
 
-  {#if !['gladoffice', 'html', 'svg', 'handouts', 'docx', 'hyperframes'].includes(format) && !animated}
+  {#if !['gladoffice', 'html', 'svg', 'handouts', 'docx', 'hyperframes', 'remotion'].includes(format) && !animated}
     <div class="mt-4 {ROW}">
       <span class={LABEL}>{t('Quality')}</span>
       <Segmented
@@ -880,7 +906,7 @@
     </label>
   {/if}
 
-  {#if !['gladoffice', 'html', 'handouts', 'hyperframes'].includes(format) && multiPage}
+  {#if !['gladoffice', 'html', 'handouts', 'hyperframes', 'remotion'].includes(format) && multiPage}
     <div class="mt-3 {ROW}">
       <span class={LABEL}>{t('Pages')}</span>
       <Segmented

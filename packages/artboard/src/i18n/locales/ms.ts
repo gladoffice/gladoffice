@@ -2093,6 +2093,10 @@ export default {
   'A composition to render as video': 'Komposisi untuk dirender sebagai video',
   'Exported. Some motion stays at its end state: {elements}':
     'Dieksport. Sesetengah gerakan kekal pada keadaan akhirnya: {elements}',
+  'Remotion project (.zip)': 'Projek Remotion (.zip)',
+  'React code to render with Remotion': 'Kod React untuk dirender dengan Remotion',
+  'Exported. Some motion is left out: {elements}':
+    'Dieksport. Sesetengah gerakan ditinggalkan: {elements}',
   Resolution: 'Resolusi',
   'Page size': 'Saiz halaman',
   'Frame rate': 'Kadar bingkai',
@@ -2707,4 +2711,5 @@ export default {
   'From DESIGN.md': 'Daripada DESIGN.md',
   '{name} (edited)': '{name} (disunting)',
   'Edit in the Audio editor': 'Sunting dalam editor audio',
+  'Edit in SVG editor': 'Sunting dalam editor SVG',
 } satisfies Record<MessageKey, string>

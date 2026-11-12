@@ -232,6 +232,41 @@ describe('the exported deck', () => {
     window.close()
   })
 
+  it("a media clip's volume ramps over its fades", () => {
+    const html = deckHtml({
+      ...HEAD,
+      width: 800,
+      slides: [
+        {
+          markup:
+            '<div data-el-id="e0"><audio src="a.mp3" data-volume="0.8" data-media-start="1" data-playback-rate="2" data-fade-in="0.5" data-fade-out="1" data-media-end="9"></audio></div>',
+          height: 600,
+        },
+      ],
+      timelines: [{ auto: [], clicks: [] }],
+    })
+    const frames: FrameRequestCallback[] = []
+    const { window } = run(html, undefined, (w) => {
+      w.requestAnimationFrame = (f) => frames.push(f)
+    })
+    const audio = window.document.querySelector('audio')!
+    Object.defineProperty(audio, 'paused', { get: () => false })
+    const at = (t: number) => {
+      audio.currentTime = t
+      frames.splice(0).forEach((f) => f(0))
+      return Math.round(audio.volume * 1000) / 1000
+    }
+    audio.currentTime = 1
+    audio.dispatchEvent(new window.Event('play'))
+    // the fade in is 0.5 s of the clip, 1 s of the source at twice the speed
+    expect(at(1.5)).toBe(0.4)
+    expect(at(4)).toBe(0.8)
+    // the fade out ends at the clip's end, 2 s of the source before it
+    expect(at(8)).toBe(0.4)
+    expect(at(9.5)).toBe(0)
+    window.close()
+  })
+
   it('going back does not replay the forward transition', () => {
     const { window } = run(
       deck([

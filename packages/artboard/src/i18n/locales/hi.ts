@@ -2072,6 +2072,9 @@ export default {
   'A composition to render as video': 'वीडियो के रूप में रेंडर होने वाला कंपोज़िशन',
   'Exported. Some motion stays at its end state: {elements}':
     'निर्यात हो गया। कुछ गति अपनी अंतिम स्थिति में रुकी रहती है: {elements}',
+  'Remotion project (.zip)': 'Remotion प्रोजेक्ट (.zip)',
+  'React code to render with Remotion': 'Remotion से रेंडर करने के लिए React कोड',
+  'Exported. Some motion is left out: {elements}': 'निर्यात हो गया। कुछ गति छोड़ दी गई: {elements}',
   Resolution: 'रिज़ॉल्यूशन',
   'Page size': 'पेज का आकार',
   'Frame rate': 'फ़्रेम दर',
@@ -2674,4 +2677,5 @@ export default {
   'From DESIGN.md': 'DESIGN.md से',
   '{name} (edited)': '{name} (संपादित)',
   'Edit in the Audio editor': 'ऑडियो संपादक में संपादित करें',
+  'Edit in SVG editor': 'SVG संपादक में संपादित करें',
 } satisfies Record<MessageKey, string>

@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // A video's 3D clip on an exported page is lit and shown as the video's preview and MP4
 // show it (docs/spec/video.md, 12).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   BoxGeometry,
   DirectionalLight,
@@ -11,6 +11,7 @@ import {
   Mesh,
   MeshStandardMaterial,
   PerspectiveCamera,
+  Scene,
 } from 'three'
 import { neutralRig, sceneSphere } from '@gladoffice/scene3d-core/view/rig'
 import { clipLights, coverPoster } from './clip-lights'
@@ -63,7 +64,12 @@ describe("a 3D clip's look on an exported page", () => {
   it("the clip's lights are core's stage lights for the same frame", () => {
     // no light of its own: core's neutral rig, placed for the frame's camera, every mesh shadowed
     const { root, mesh } = cube()
-    const lights = clipLights(root)
+    const scene = new Scene()
+    scene.add(root)
+    const lights = clipLights(root, scene)
+    // the rig is in the scene it lights
+    expect(lights.rig.every((l) => scene.children.includes(l))).toBe(true)
+    expect(lights.rig).toHaveLength(2)
     const view = camera()
     lights.update(view)
     const core = neutralRig(view, sceneSphere(root))
@@ -82,7 +88,14 @@ describe("a 3D clip's look on an exported page", () => {
     sun.position.set(2, 4, 3)
     sun.userData.gd = { castShadow: true }
     lit.root.add(sun)
-    const own = clipLights(lit.root)
+    // nothing is added for a GLB with its own lights: three refuses an empty add with an error
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const litScene = new Scene()
+    litScene.add(lit.root)
+    const own = clipLights(lit.root, litScene)
+    expect(error).not.toHaveBeenCalled()
+    error.mockRestore()
+    expect(litScene.children).toEqual([lit.root])
     own.update(camera())
     expect(own.rig).toEqual([])
     expect(sun.castShadow).toBe(true)

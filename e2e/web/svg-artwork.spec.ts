@@ -2,7 +2,8 @@
 // SVG artwork in Design (docs/spec/svg-editor.md, Artwork in Design and Video): a drawing
 // saved by the SVG editor is dropped on a design's canvas and plays there, and its video
 // export draws it at its clock for every frame; an .svg and a Lottie .json dropped or
-// pasted on the canvas become pictures; text in a placed SVG exports to PNG in its font.
+// pasted on the canvas become pictures; text in a placed SVG exports to PNG in its font;
+// Edit in SVG editor opens a placed drawing in a linked SVG editor tab whose Save puts it back.
 import { readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -495,4 +496,64 @@ test('a text artwork placed in a design exports to PNG in its own font', async (
   )
   // Anton is a condensed display face: its words cover other pixels than the fallback's
   expect(differing).toBeGreaterThan(0.02)
+})
+
+test('Edit in SVG editor saves the artwork back into the design and undo restores it', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const src = svgDataUrl(metadataOnly)
+  const doc = createDocument({ name: 'Artwork', width: 1920, height: 1080 })
+  doc.pages[0]!.elements = [
+    createImage({
+      id: 'artwork',
+      name: 'Mover',
+      src,
+      naturalAspect: 160 / 90,
+      x: 100,
+      y: 100,
+      width: 800,
+      height: 450,
+    }),
+  ]
+  const { frame } = await openDesign(page, doc, 'Artwork')
+  const element = frame.locator('.artboard-page-shell [data-el-id="artwork"]')
+  await expect(element).toBeVisible()
+  const shown = () => element.locator('img').first().getAttribute('src')
+  expect(await shown()).toBe(src)
+  await element.click()
+  await element.click({ button: 'right' })
+  await frame.getByRole('menuitem', { name: 'Edit in SVG editor' }).click()
+
+  // an SVG editor tab on the picture's own file, linked to the design
+  const svg = await editor(page, 'svg')
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Mover.svg')
+  await expect(page.locator('.editor-panel:not([hidden]) [data-linked-chip]')).toHaveText(
+    'Linked to Artwork',
+  )
+  await expect(svg.getByRole('img', { name: /artboard/ })).toBeVisible()
+
+  // a change, a layer rename, then Save: the design's picture is the editor's file
+  await svg.getByRole('tab', { name: 'Layers' }).click()
+  await svg.locator('.layer-row', { hasText: 'box' }).dblclick()
+  const name = svg.getByRole('textbox', { name: 'Layer name' })
+  await name.fill('moving box')
+  await name.press('Enter')
+  await expect(svg.locator('.layer-row', { hasText: 'moving box' })).toBeVisible()
+  await page.keyboard.press('Control+s')
+  await expect(page.locator('#notices')).toContainText('Image updated from its editing tab')
+  await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute('title', /Unsaved/)
+  await expect.poll(shown).not.toBe(src)
+  const edited = svgOf((await shown())!)
+  // still SVG editor artwork: its animation and its project, with the change
+  expect(edited).toContain('@keyframes')
+  expect(edited).toMatch(/<metadata><gladoffice:svg [^>]*hash="/)
+  expect(edited).toContain('moving box')
+
+  // back in the design, Undo restores the picture
+  await page.locator('.editor-panel:not([hidden]) [data-linked-chip]').click()
+  await expect(page.locator('.tab[aria-selected="true"]')).not.toContainText('Mover')
+  await frame.locator('.artboard-page-shell').click({ position: { x: 5, y: 5 } })
+  await page.keyboard.press('Control+z')
+  await expect.poll(shown).toBe(src)
 })

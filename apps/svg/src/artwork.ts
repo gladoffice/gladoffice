@@ -8,6 +8,7 @@
 import { importLottie } from './io/lottie-import'
 import { exportStaticSvg } from './io/svg-export'
 import { GLADOFFICE_SVG_NAMESPACE, readSvgFile, serializeSvgFile } from './io/svg-file'
+import type { Project } from './model/types'
 
 export interface ArtworkClock {
   /** One pass of the animation, in milliseconds. */
@@ -19,15 +20,23 @@ export interface ArtworkClock {
 }
 
 /**
+ * The project of an SVG editor file, from its metadata. Null for an SVG without the
+ * editor's metadata, or whose drawing was changed outside it.
+ */
+export function artworkProject(svgText: string): Project | null {
+  // A string test first: other apps' SVGs are never parsed.
+  if (!svgText.includes(GLADOFFICE_SVG_NAMESPACE)) return null
+  const opened = readSvgFile(svgText, 'artwork.svg')
+  return opened.fromMetadata ? opened.project : null
+}
+
+/**
  * The clock of an SVG editor file: its project from the metadata, sampled at any moment.
  * Null for an SVG without the editor's metadata, or whose drawing was changed outside it.
  */
 export function artworkClock(svgText: string): ArtworkClock | null {
-  // A string test first: other apps' SVGs are never parsed.
-  if (!svgText.includes(GLADOFFICE_SVG_NAMESPACE)) return null
-  const opened = readSvgFile(svgText, 'artwork.svg')
-  if (!opened.fromMetadata) return null
-  const project = opened.project
+  const project = artworkProject(svgText)
+  if (!project) return null
   const duration = Math.max(0, project.duration)
   return {
     duration,

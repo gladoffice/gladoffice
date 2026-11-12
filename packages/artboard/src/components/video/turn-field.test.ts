@@ -3,7 +3,7 @@
 // A 3D clip's Turn speed (docs/spec/video.md, 12; owner decision 2026-11-12).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { editor } from '../../store/editorStore.svelte'
 import type { ArtboardDocument, Model3dElement } from '../../types'
@@ -36,6 +36,13 @@ function load(kind: ArtboardDocument['kind']) {
 }
 
 const field = (c: HTMLElement) => c.querySelector<HTMLInputElement>('[data-model3d-turn-speed]')
+
+// the field and its op load with import(): loaded once here, so the test's own waits
+// (vi.waitFor, 1 s) time the field, not a cold transform on a loaded machine
+beforeAll(async () => {
+  await import('./TurnField.svelte')
+  await import('../../agent/model3d-ops')
+}, 60_000)
 
 afterEach(() => document.body.replaceChildren())
 

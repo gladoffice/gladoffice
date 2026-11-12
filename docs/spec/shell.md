@@ -635,8 +635,8 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
       `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &
       App `.html .png .pdf`; Video `.mp4 .webm .gif .html` ([video.md](video.md), 2); PDF `.docx .pptx .xlsx .png .txt`; Code & Text `.docx`; Music
       `.mp3 .wav .ogg .m4a .flac .pdf .svg .png`, every format its Export menu writes
-      ([music.md](music.md)); SVG `.png .json .mp4 .webm .gif`, in the order of its
-      File › Export (PNG, Lottie JSON, MP4 or WebM video, animated GIF; the frame
+      ([music.md](music.md)); SVG `.png .json .lottie .mp4 .webm .gif`, in the order of its
+      File › Export (PNG, Lottie JSON, dotLottie, MP4 or WebM video, animated GIF; the frame
       sequence's `.zip` is a viewer's format, which no card shows; [svg-editor.md](svg-editor.md),
       Export; owner decision, 2026-11-12). Never one the start bubble names; the bubble shows those that
       fit and the tooltip all of them. A category without such formats shows
@@ -1914,8 +1914,9 @@ the other editor after Discard opens the saved file, not the discarded edit`.
 ## Linked tabs (owner, 2026-11-11)
 
 A tab may be linked to a part of another tab's document: a picture (picture-editor.md,
-Linked tab), a page's background music in the Music editor, or a sound clip in the Audio
-editor (audio.md, Linked tabs). The editor of the host asks the shell through its context:
+Linked tab), a page's background music in the Music editor, a sound clip in the Audio
+editor (audio.md, Linked tabs), or an SVG editor picture in the SVG editor, as its `.svg`
+file (svg-editor.md, Artwork in Design and Video; a linked `.svg` always opens there). The editor of the host asks the shell through its context:
 
 ```ts
 openLinked?(file: OfficeFile, link: {

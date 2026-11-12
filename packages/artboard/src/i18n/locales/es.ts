@@ -2101,6 +2101,10 @@ export default {
   'A composition to render as video': 'Una composición para renderizar como vídeo',
   'Exported. Some motion stays at its end state: {elements}':
     'Exportado. Algunos movimientos se quedan en su estado final: {elements}',
+  'Remotion project (.zip)': 'Proyecto de Remotion (.zip)',
+  'React code to render with Remotion': 'Código React para renderizar con Remotion',
+  'Exported. Some motion is left out: {elements}':
+    'Exportado. Algunos movimientos se omiten: {elements}',
   Resolution: 'Resolución',
   'Page size': 'Tamaño de página',
   'Frame rate': 'Velocidad de fotogramas',
@@ -2717,4 +2721,5 @@ export default {
   'From DESIGN.md': 'Desde DESIGN.md',
   '{name} (edited)': '{name} (editado)',
   'Edit in the Audio editor': 'Editar en el editor de audio',
+  'Edit in SVG editor': 'Editar en el editor de SVG',
 } satisfies Record<MessageKey, string>

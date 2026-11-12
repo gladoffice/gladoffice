@@ -439,7 +439,7 @@ loads only when a composition is opened`.
     fade 250 ms apart 0.955, a caption wrapped onto two lines 0.969. Whole-frame SSIM
     forgives a small region, so the table also gives the changed pixels: at most 0.6 % for
     the samples that match.
-  - Results (2026-11-12, after the caption fix below):
+  - Results (2026-11-12, after the caption fix and the 3D clip's lighting fix below):
 
     | Sample   | Frames | Min SSIM | Mean SSIM | Max changed | Failures | Video s (ours / HF) | Audio s (ours / HF) |
     | -------- | ------ | -------- | --------- | ----------- | -------- | ------------------- | ------------------- |
@@ -447,7 +447,7 @@ loads only when a composition is opened`.
     | move     | 14     | 0.9922   | 0.9956    | 0.39 %      | none     | 3.50 / 3.50         | –                   |
     | captions | 12     | 0.9887   | 0.9921    | 0.55 %      | none     | 3.00 / 3.00         | –                   |
     | audio    | 12     | 0.9983   | 0.9985    | 0.15 %      | none     | 3.00 / 3.00         | 3.02 / 3.00         |
-    | model3d  | 8      | 0.9876   | 0.9885    | 3.99 %      | none     | 2.00 / 2.00         | –                   |
+    | model3d  | 8      | 0.9988   | 0.9993    | 0.00 %      | none     | 2.00 / 2.00         | –                   |
 
     The tone starts and ends in the same 0.25 s windows in both, within 0.1 dB while it
     plays.
@@ -456,18 +456,21 @@ loads only when a composition is opened`.
     because its renderer sets `text-rendering: geometricPrecision` on every element, which
     widens text past the measured plate; a caption now keeps the measurer's lines
     (section 10, Layout).
-  - Known differences: (1) a 3D clip is lit differently: our MP4 draws it with the 3D core's
-    clip (the GLB's own lights, no ambient light, as the poster), the composition with the
-    exported websites' viewer (`model3d/site/viewer.ts`: a hemisphere and a key light of its
-    own), so the cube is lighter in HyperFrames (3.99 % of pixels; its place and motion
-    match). The viewer is shared with the HTML export and belongs to the 3D line; left to
-    them. (2) Text antialiasing and colour conversion differ slightly (mean absolute
-    difference ≤ 2.1 of 255). (3) The sound's edges: HyperFrames' AAC adds faint
-    encoder tails below −90 dBFS; its sound track is 3.00 s where ours is 3.02 s
-    (encoder padding). (4) The CLI's compiler fetches Google Fonts faces for the families
-    our font stacks name as fallbacks without an `@font-face` (its own behaviour, at render
-    time; the zip names no remote address, and our embedded fonts win for every glyph they
-    hold). (5) The viewer script exists only in a build, so the harness builds its page; a
+  - Fixed: a 3D clip was lit differently (the cube lighter in HyperFrames, 3.99 % of pixels
+    changed, SSIM 0.9876): our MP4 drew it with the 3D core's clip (the GLB's own lights),
+    the composition with the exported websites' viewer and lights of its own. The 3D line
+    lit the viewer as the clip (ad6e041df1); the cube now matches (0.00 %, SSIM 0.9988).
+  - Fixed: HyperFrames' renderer logged `THREE.Object3D.add: object not an instance of
+THREE.Object3D` three times while it rendered a 3D clip: the viewer added an empty
+    light rig to the scene (the cube's GLB brings its own light). The viewer no longer adds
+    it (b4046249f7); no light was dropped, so the frames are unchanged.
+  - Known differences: (1) Text antialiasing and colour conversion differ slightly (mean
+    absolute difference ≤ 2.1 of 255). (2) The sound's edges: HyperFrames' AAC adds faint
+    encoder tails below −90 dBFS; its sound track is 3.00 s where ours is 3.02 s (encoder
+    padding). (3) The CLI's compiler fetches Google Fonts faces for the families our font
+    stacks name as fallbacks without an `@font-face` (its own behaviour, at render time;
+    the zip names no remote address, and our embedded fonts win for every glyph they
+    hold). (4) The viewer script exists only in a build, so the harness builds its page; a
     dev server's viewer imports dev modules and leaves the poster.
 
 Acceptance (`export/hyperframes/write.test.ts`, `read.test.ts`, `animation/effects/
@@ -804,8 +807,14 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
     and `splitElement {id, at, newId?}` (video and audio elements only; `at` at least
     100 ms inside the element's time); `design read` adds `kind`, `source` (the length)
     and `clip` to a media element's entry; `design check` warns `video-clip`.
-  - Not yet: the HTML export plays no fades; the CLI's `render --time` shows a video
-    element's poster (it cannot decode video without new dependencies).
+  - HTML export: a clip's fades ramp its volume in the page's media script (`shells.ts`,
+    outside the player runtime): `data-fade-in`/`-out` in seconds of the clip, and
+    `data-media-end` (seconds into the source) when the element's time has an end. While
+    the clip plays, each frame sets the volume to its own volume times a linear ramp
+    from `data-media-start` over the fade in and down to the clip's end (else the
+    source's end) over the fade out, both scaled by the rate; silent past the end.
+  - Not yet: the CLI's `render --time` shows a video element's poster (it cannot decode
+    video without new dependencies).
 - Not here: transitions between two clips on one scene, time-stretching that keeps the
   pitch, reverse playback, cropping and colour correction of video (the Format panel's
   existing picture tools apply where they already do), proxies for large files.
@@ -892,7 +901,8 @@ its model's animation plays and its camera turns while it is shown.
     (`neutralRig`, `placeKeyLight`, `sceneSphere` of `@gladoffice/scene3d-core/view/rig`,
     the same code, not a copy; `model3d/site/clip-lights.ts`), every mesh casting and
     receiving the soft shadow, PCF shadow maps, Neutral tone mapping, no light of the
-    website viewer's own. The website's interactive mode keeps its own light. While the
+    website viewer's own (the rig joins the scene only when the GLB has no light: an empty
+    `add()` makes three.js log an error). The website's interactive mode keeps its own light. While the
     model is drawn, its poster picture, or the stand-in of a model without one, is hidden.
   - HyperFrames' renderer loads the GLB from the zip's folder (`media/model-n.glb`, checked
     with the folder served locally and its CSS animations seeked as the runtime seeks them);
@@ -921,3 +931,80 @@ model in a video plays its animation and the exported MP4's frames change`;
 (`e2e/web/video-model3d-html.spec.ts`): `a 3D model in a video plays live in the exported HTML
 file`, `the HyperFrames export of a moving 3D model loads its GLB from its folder and draws the
 model after a seek`.
+
+## 13. Remotion project export
+
+Owner request (TODO Beta, 2026-11-12); the decisions below are the implementer's. A video
+document exports as a ready-to-run [Remotion](https://www.remotion.dev) project: a zip the
+user unpacks, installs and runs with Remotion themselves. We never run Remotion, never
+depend on it and copy no Remotion code; the project is written from Remotion's public
+documentation (remotion.dev/docs: `brownfield`, `composition`, `sequence`, `absolute-fill`,
+`use-current-frame`, `interpolate`, `html5-audio`, `html5-video`, `img`, `static-file`,
+`register-root`, `delay-render`, `react-19`, read 2026-11-12). Remotion's licence
+(remotion.dev/license) is free for individuals and companies of up to three people and
+needs a company licence otherwise; the generated README says so first.
+
+- **Where.** Export dialog, video documents only: "Remotion project (.zip)"
+  (`export/remotion/`, loaded with `import()` when chosen, as HyperFrames; nothing of it in
+  any first open). The CLI does not offer it yet: its `glad → zip` route is HyperFrames,
+  and a second `.glad` target needs a target name, an output name and a page-script entry,
+  more than a few lines.
+- **Files.** `package.json` (scripts `studio` and `render`; dependencies of the generated
+  project only, pinned exactly: `remotion` 4.0.543 and `@remotion/cli` 4.0.543 as the
+  docs' brownfield page installs them, `react` and `react-dom` 19.0.0 as its React 19
+  page lists them), `tsconfig.json`, `src/index.ts` (`registerRoot`), `src/Root.tsx` (one
+  `Composition`, id `Video`, the document's size, 30 fps, `durationInFrames` the sum of the
+  scenes' frames), `src/Video.tsx` (the scenes chained as `<Sequence from durationInFrames>`,
+  the sounds, the captions, the fonts' `@font-face` rules), `src/scenes/Scene<n>.tsx` per
+  scene, `public/media/…` (pictures, posters, clips, sounds) and `public/fonts/…` (as the
+  HTML export carries them, with their licences), `README.md` (what it is, `npm i`,
+  `npx remotion studio`, `npx remotion render`, the licence note, what is approximated and
+  what was left out).
+- **Frames.** A time `ms` is frame `round(ms · 30 / 1000)`. A scene starts at the sum of the
+  frames of the scenes before it; its `Sequence` lasts its own frames plus the next scene's
+  transition (it stays under it, as in HyperFrames).
+- **Scenes.** Each scene is the HTML export's page markup (`renderPageMarkup`) turned into
+  real JSX by walking the parsed markup (no `dangerouslySetInnerHTML`; the markup is parsed
+  through the svelte-html Trusted Types policy): `style` strings become style objects,
+  attributes their React names, text a string literal, pictures `<Img src={staticFile(…)}>`,
+  any `url(…)` of a carried file a `staticFile` call. An element with a time is wrapped in
+  `<Sequence from durationInFrames layout="none">`.
+- **Motion.** Each scene's timeline is sampled with the sampler (`sampleTimeline`) at every
+  frame, as the HyperFrames writer samples it. An element whose motion moves only opacity,
+  position (px or %), scale and rotation gets those as `interpolate(frame, [frames…],
+[values…], clamp)` on the scene's `useCurrentFrame()` (points on a straight line between
+  their neighbours dropped), written as the same `opacity`, `translate`, `scale` and
+  `rotate` properties the keyframes write. Anything else (clip paths, filters, turns in
+  perspective, squash, text by segments, pieces, parts, count ups) shows the element
+  statically for its window, as the markup draws it, and is listed as left out. A scene's
+  transition is interpolated on its scene the same way when it maps (fade, dissolve, push,
+  parallax push, cover, zoom, newsflash, shared axis, fade through),
+  else the scene cuts in and the transition is listed.
+- **Sounds.** The HyperFrames writer's list (`compositionSounds`: audio clips, background
+  music, effect and transition sounds, audio elements' plays) as `<Html5Audio>` (the
+  documented name of what was `<Audio>`) in a `<Sequence>` at the sound's start for its
+  length: `trimBefore` the offset in frames (`startFrom`/`endAt` are deprecated since
+  4.0.319; the `Sequence` ends the clip), `playbackRate`, `loop`, `volume` a number, or with
+  fades an `interpolate` of the composition's frame.
+- **Video clips.** A video element is `<Html5Video>` in a `<Sequence>` over the window it
+  plays (from its Play to its Pause or Stop, else its time) with `trimBefore` its offset,
+  `playbackRate` its rate, `muted` when its clip is muted or it never plays, `volume` its
+  volume with its fades interpolated, `loop`.
+- **Captions.** Each cue (`cueClips`) is a `<Sequence>` over its window holding the caption
+  page the HTML export draws (`captionPage`): absolutely positioned text with its plate.
+- **3D clips.** A 3D model shows its poster picture; a moving one is listed as left out.
+- **Fonts.** The `@font-face` rules in a `<style>` of the video, their files in
+  `public/fonts/`; the video holds its first frame (`delayRender`) until
+  `document.fonts.ready`.
+- **Notice.** The dialog's toast names the elements left out ("Exported. Some motion is
+  left out: …"), as the HyperFrames export's does.
+
+Acceptance (`export/remotion/write.test.ts`): `a video exports a Remotion project with its
+files`, `the composition lasts the sum of the scene frames and the scenes chain as
+sequences`, `a fade and a move become interpolate ranges on the scene's frame`, `an
+element's time becomes a sequence`, `audio clips become Html5Audio with trim, volume and
+fades`, `a video clip keeps its offset, rate and mute`, `captions show for their cue
+windows`, `what does not map is left out and listed`, `media and fonts are copied into
+public`, `the generated TSX parses`; E2E (`e2e/web/video-remotion.spec.ts`, Chromium): `the Export dialog downloads a
+Remotion project of a video` (its files, the composition's length, and the page root's size
+and background in the scene, which jsdom does not serialise).

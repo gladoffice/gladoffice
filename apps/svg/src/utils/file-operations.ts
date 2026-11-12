@@ -32,20 +32,27 @@ function ReplaceProjectCommand(project: Project): Command {
   }
 }
 
+/** A ZIP begins with "PK": a dotLottie file rather than Lottie JSON. */
+function isZip(bytes: Uint8Array): boolean {
+  return bytes[0] === 0x50 && bytes[1] === 0x4b
+}
+
 /**
- * File › Import Lottie…: the animation opens as a new SVG document in its own tab;
- * a host that cannot open one gets it in this tab's drawing, undoably.
+ * File › Import Lottie…: the animation (of a `.lottie` file, its first) opens as a new SVG
+ * document in its own tab; a host that cannot open one gets it in this tab's drawing,
+ * undoably.
  */
 export async function importLottieDocument(editor: Editor): Promise<void> {
   try {
-    const picked = await editor.host.pickFile(['.json'])
+    const picked = await editor.host.pickFile(['.json', '.lottie'])
     if (!picked) return
-    // the Lottie importer loads on first use
+    // the Lottie importer (and the dotLottie reader) load on first use
     const { importLottie } = await import('../io/lottie-import')
-    const result = importLottie(
-      JSON.parse(new TextDecoder().decode(picked.bytes)) as Record<string, unknown>,
-    )
-    const stem = picked.name.replace(/\.json$/i, '') || editor.t('io.importedLottieName')
+    const json = isZip(picked.bytes)
+      ? (await import('../dotlottie')).dotLottieAnimation(picked.bytes)
+      : (JSON.parse(new TextDecoder().decode(picked.bytes)) as Record<string, unknown>)
+    const result = importLottie(json)
+    const stem = picked.name.replace(/\.(json|lottie)$/i, '') || editor.t('io.importedLottieName')
     const project =
       result.project.name === 'Imported Lottie' ? { ...result.project, name: stem } : result.project
     if (editor.host.openNew) {
