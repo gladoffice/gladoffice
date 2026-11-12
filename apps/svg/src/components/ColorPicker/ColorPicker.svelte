@@ -13,29 +13,13 @@
     rgbaString,
   } from './color'
   import ColorControls from './ColorControls.svelte'
+  import { popoverPlacement } from '../../utils/popover-placement'
 
   let colorEditSequence = 0
 
   const ALL_KINDS: Paint['kind'][] = ['none', 'solid', 'linear-gradient']
   /** The gradient's angle presets, every 45° (docs/spec/svg-editor.md, Gradient direction). */
   const ANGLE_PRESETS = [0, 45, 90, 135, 180, 225, 270, 315]
-  /** Space kept between the popover and the edge of the window or panel, and to its swatch. */
-  const EDGE_MARGIN = 8
-  const TRIGGER_GAP = 4
-  const MIN_HEIGHT = 120
-
-  /** The window, narrowed by every ancestor that clips or scrolls the popover. */
-  function visibleBounds(element: HTMLElement): { top: number; bottom: number } {
-    let top = 0
-    let bottom = window.innerHeight
-    for (let parent = element.parentElement; parent; parent = parent.parentElement) {
-      if (!/auto|scroll|hidden|clip/.test(getComputedStyle(parent).overflowY)) continue
-      const rect = parent.getBoundingClientRect()
-      top = Math.max(top, rect.top)
-      bottom = Math.min(bottom, rect.bottom)
-    }
-    return { top, bottom }
-  }
 </script>
 
 <script lang="ts">
@@ -101,12 +85,7 @@
       placement = null
       return
     }
-    const anchor = trigger.getBoundingClientRect()
-    const bounds = visibleBounds(popover)
-    const below = bounds.bottom - anchor.bottom - TRIGGER_GAP - EDGE_MARGIN
-    const above = anchor.top - bounds.top - TRIGGER_GAP - EDGE_MARGIN
-    const flip = popover.scrollHeight > below && above > below
-    placement = { above: flip, maxHeight: Math.max(MIN_HEIGHT, flip ? above : below) }
+    placement = popoverPlacement(trigger, popover)
   })
 
   // Escape closes the picker only: the editor's Escape (clear the selection) never sees it.

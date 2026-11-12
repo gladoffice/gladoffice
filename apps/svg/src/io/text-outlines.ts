@@ -17,7 +17,10 @@ interface OutlineFont {
   unitsPerEm: number
   variationAxes?: Record<string, unknown>
   getVariation?(settings: Record<string, number>): OutlineFont
-  layout(text: string): {
+  layout(
+    text: string,
+    features?: Record<string, boolean>,
+  ): {
     glyphs: { path: { commands: { command: string; args: number[] }[] } }[]
     positions: { xAdvance: number; xOffset: number; yOffset: number }[]
   }
@@ -38,6 +41,19 @@ const SVG_COMMANDS: Record<string, string> = {
   quadraticCurveTo: 'Q',
   bezierCurveTo: 'C',
   closePath: 'Z',
+}
+
+/**
+ * A `letter-spacing` value in px: `normal`, a number, `px` or `em` (of `fontSize`); null
+ * for another unit, which keeps the layer as text.
+ */
+export function letterSpacingPx(value: string | undefined, fontSize: number): number | null {
+  const spacing = value?.trim().toLowerCase() ?? 'normal'
+  if (spacing === 'normal') return 0
+  const match = /^([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(px|em)?$/.exec(spacing)
+  if (!match) return null
+  const amount = Number(match[1])
+  return match[2] === 'em' ? amount * fontSize : amount
 }
 
 /** The faces of `family` that draw `weight`: those covering it, else the nearest weight. */
@@ -63,11 +79,13 @@ function faceFor(faces: EmbeddedFont[], codePoint: number): EmbeddedFont | undef
 /**
  * The outline of each text layer whose characters all have a face among `fonts`, by node
  * id; a layer with a character none draws stays text, and its family is in `missing`.
- * Layers with kept child markup (`tspan`s from an imported file) stay text too.
+ * Layers with kept child markup (a `<title>`, an animation) stay text too, and so do those
+ * whose `letter-spacing` (`letterSpacing`, the layer's own by default) has another unit.
  */
 export async function textOutlines(
   nodes: TextNode[],
   fonts: EmbeddedFont[],
+  letterSpacing: (node: TextNode) => string | undefined = (node) => node.attrs?.['letter-spacing'],
 ): Promise<{ outlines: Map<string, string>; missing: string[] }> {
   const fontkit = await loadFontkit()
   const parsed = new Map<EmbeddedFont, Parsed>()
@@ -90,6 +108,8 @@ export async function textOutlines(
   const missing = new Set<string>()
   for (const node of nodes) {
     if (node.preservedChildren || !node.text) continue
+    const spacing = letterSpacingPx(letterSpacing(node), node.fontSize)
+    if (spacing === null) continue
     const family = firstFamily(node.fontFamily)
     // runs of characters drawn in one face, in order
     const runs: { font: EmbeddedFont; text: string }[] = []
@@ -126,9 +146,16 @@ export async function textOutlines(
         break
       }
       const scale = node.fontSize / face.unitsPerEm
-      const { glyphs, positions } = face.layout(run.text)
+      // spaced letters are drawn apart, so browsers form no ligatures then
+      const { glyphs, positions } = face.layout(
+        run.text,
+        spacing ? { liga: false, clig: false } : undefined,
+      )
       glyphs.forEach((glyph, i) => {
         const at = positions[i]!
+        // the space follows each character: before the next advancing glyph (a mark
+        // keeps its place on its base) and after the last one
+        if (spacing && at.xAdvance !== 0 && placed.length > 0) pen += spacing
         placed.push({
           commands: glyph.path.commands,
           x: pen + at.xOffset * scale,
@@ -139,6 +166,7 @@ export async function textOutlines(
       })
     }
     if (!drawable) continue
+    if (placed.length > 0) pen += spacing
     // the anchor: Left starts at the layer's origin, Center and Right end around it
     const shift = node.textAnchor === 'middle' ? -pen / 2 : node.textAnchor === 'end' ? -pen : 0
     let d = ''

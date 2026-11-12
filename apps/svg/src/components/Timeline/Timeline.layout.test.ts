@@ -96,6 +96,24 @@ describe('timeline layout', () => {
     expect(editor.timeline.height).toBe(900 - 240)
   })
 
+  it('the timeline reads its label column width from CSS', () => {
+    const editor = new Editor()
+    editor.document.replaceProject(createDefaultProject(), true)
+    enterMode(editor, 'animate')
+    // the phone layout's width (styles/phone.test.ts); jsdom inherits no custom property
+    const style = document.head.appendChild(document.createElement('style'))
+    style.textContent = '.timeline-scroll { --svg-timeline-label-width: 160px; }'
+    try {
+      const view = render(Timeline, { context: editorContext(editor) })
+      flushSync()
+      // time 0 sits at the 12 px origin after the label column
+      const playhead = view.container.querySelector<HTMLElement>('.timeline-playhead')!
+      expect(playhead.style.left).toBe('172px')
+    } finally {
+      style.remove()
+    }
+  })
+
   it('the tool rail scrolls when the window is short', () => {
     const rail = declarations('.gladoffice-svg .toolbar')
     expect(rail['overflow-y']).toBe('auto')

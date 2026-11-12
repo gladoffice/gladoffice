@@ -8,6 +8,7 @@
 import { OpError } from '@gladoffice/platform/op-catalog'
 import { pathDataToCubicPaths } from '../engine/path'
 import { isConvertibleToPath, shapeToPathData } from '../engine/to-path'
+import { BOOLEAN_MODES, isCombinable, type BooleanMode } from '../model/boolean'
 import { createPath } from '../model/factories'
 import {
   applyMatrix,
@@ -20,8 +21,7 @@ import type { Matrix } from '../model/geometry'
 import type { NodeId, Paint, PathNode, Project, SceneNode, Vec2 } from '../model/types'
 import { RemoveNodesCommand } from '../store/structure-commands'
 
-export type BooleanMode = 'union' | 'subtract' | 'intersect' | 'exclude'
-export const BOOLEAN_MODES: readonly BooleanMode[] = ['union', 'subtract', 'intersect', 'exclude']
+export { BOOLEAN_MODES, type BooleanMode }
 
 type Pair = [number, number]
 type Ring = Pair[]
@@ -53,14 +53,10 @@ export function loadClipper(): Promise<Clipper> {
 /** How far a flattened outline may stray from the curve, in artboard px. */
 export const FLATTEN_TOLERANCE = 0.1
 
-/** Why a node cannot take part in a boolean op, or null when it can. */
-function booleanRefusal(node: SceneNode): string | null {
+/** Why a node cannot take part in a boolean op (`model/boolean.ts`), or null when it can. */
+export function booleanRefusal(node: SceneNode): string | null {
+  if (isCombinable(node)) return null
   switch (node.type) {
-    case 'rect':
-    case 'ellipse':
-    case 'polygon':
-    case 'path':
-      return null
     case 'line':
       return `"${node.id}" is a line, which has no area`
     case 'group':
