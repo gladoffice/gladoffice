@@ -602,3 +602,24 @@ describe('more formats (docs/spec/viewers.md, More formats)', () => {
     expect(fileKind('Makefile.bak')).toBeUndefined()
   })
 })
+
+it('a linked svg opens in the SVG editor whatever editor svg files last used', async () => {
+  const { linkedKindFor, rememberEditor } = await import('../src/file-kind')
+  const markup = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>')
+  const artwork = { name: 'Logo.svg', mimeType: 'image/svg+xml', bytes: markup }
+  const store = new Map<string, string>()
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => store.set(k, v),
+  })
+  try {
+    expect(linkedKindFor(artwork)).toBe('svg')
+    rememberEditor(editorChoiceFor(artwork.name)!, 'code')
+    expect(kindForFile(artwork)).toBe('code')
+    expect(linkedKindFor(artwork)).toBe('svg')
+    // a linked picture keeps the Image editor (Edit image in a new tab)
+    expect(linkedKindFor({ ...artwork, name: 'Logo.png', mimeType: 'image/png' })).toBe('picture')
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

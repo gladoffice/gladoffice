@@ -24,6 +24,7 @@ import { safeFileName } from '../../export/gladoffice-file'
 import { elementAabb, unionRects } from '../../utils/geometry'
 import type { CanvasElement, Page, ShapeDefaults, ShapeElement } from '../../types'
 import { linkHost } from '../../media/link-host'
+import { svgArtworkOf } from '../../media/artwork'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 const MOD = isMac ? '⌘' : 'Ctrl+'
@@ -157,6 +158,16 @@ export function openCanvasMenu(
         onClick: () =>
           void import('../../media/linked').then(({ openLinkedPicture }) =>
             openLinkedPicture(openLinked, single.id),
+          ),
+      })
+    // an SVG editor picture in a linked SVG editor tab (docs/spec/svg-editor.md, Artwork in
+    // Design and Video)
+    if (single.src && openLinked && svgArtworkOf(single.src)?.sampled)
+      items.push({
+        label: t('Edit in SVG editor'),
+        onClick: () =>
+          void import('../../media/linked').then(({ openLinkedArtwork }) =>
+            openLinkedArtwork(openLinked, single.id),
           ),
       })
   }
