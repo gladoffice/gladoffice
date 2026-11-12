@@ -34,7 +34,7 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   Owner to confirm: whether the SVG editor becomes the default for `.svg` once it is stable.
 - **Tabs, icon:** the tile glyph and the tab icon are Lucide's `PenTool` (vendored like the
   shell's other glyphs, white on the tile).
-- **Kind colour: brown** (Beta palette proposal, 2026-11-12; owner to confirm). The first
+- **Kind colour: brown** (owner decision, 2026-11-12, Beta palette). The first
   choice, orange `#EF6C00`, was nearly the 3D editor's `#F57C00`; brown is the one dark,
   warm tile in the suite (shell.md, Kind colours, Beta palette). Tokens `--kind-svg*` in
   `packages/ui/src/tokens.css`:

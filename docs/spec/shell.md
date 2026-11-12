@@ -193,11 +193,11 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   red, green and blue (`--kind-design-tile-*`, `--kind-design-dot-*`; owner decision
   2026-10-20).
   Picture is purple (owner decision 2026-11-11), redder than the AI violet so the two never read as one.
-  SVG is brown (Beta palette proposal, 2026-11-12; owner to confirm;
+  SVG is brown (owner decision, 2026-11-12, Beta palette;
   [svg-editor.md](svg-editor.md)): white text on the light accent `#6D4C41` 7.61:1 and on
   its hover `#5D4037` 9.32:1; the light accent as text on the grey panel 7.10:1; `#18191D`
   text on the dark accent `#BCAAA4` 7.88:1 and on its hover 11.17:1.
-  **Beta palette (proposal for the owner, 2026-11-12):** the three Beta kinds were checked
+  **Beta palette (owner decision, 2026-11-12):** the three Beta kinds were checked
   against every editor and viewer colour (CIELAB distance of tile and accent colours). SVG
   moved from orange (`#EF6C00`, nearly the 3D editor's `#F57C00`) to brown `#795548`: no
   other tile is dark and warm (nearest tile: Code, 32.6; nearest accent: the E-book
@@ -211,13 +211,13 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   hue that passes, `#007E8A` (white text on it 4.83:1; as text on white 4.83:1, on
   `#F8FAFC` 4.61:1, on `#F6F7F9` 4.50:1); its hover `#006064` takes white text at 7.35:1;
   the dark accent `#4DD0E1` takes `#18191D` text at 9.56:1 and its hover at 11.34:1.
-  Video is indigo (proposed 2026-11-12, for the owner to confirm; [video.md](video.md), 2),
+  Video is indigo (owner decision, 2026-11-12, Beta palette; [video.md](video.md), 2),
   the saturated sibling of the viewers' soft indigo video tile (`#BCBDF3`): the light accent
   `#4347D9` takes white text at 6.68:1 and reads 6.24:1 as text on `#F6F7F9`; the dark accent
   `#9FA5FF` takes `#18191D` text at 7.78:1 (tokens `--kind-movie*`, `data-kind="video"` on
   the editor root).
   The 3D editor ([scene3d.md](scene3d.md)) is a saturated orange, the strong sibling of
-  the 3D viewer's soft tile, to be confirmed by the owner. Its values pass as given:
+  the 3D viewer's soft tile (owner decision, 2026-11-12, Beta palette). Its values pass as given:
   white on `#B34A00` 5.39:1 (as text on `#F6F7F9` 5.03:1) and on its hover `#8F3B00`
   7.52:1; `#18191D` on `#FFA94D` 9.23:1 and on `#FFC078` 10.93:1. The
   viewers (owner decision 2026-11-12): each has a soft base tile with a dark glyph instead
@@ -496,8 +496,7 @@ window` (`e2e/web/layout.spec.ts`).
   count as a custom property), so it holds for any number of shown cards.
   Acceptance: `Home create cards wrap into balanced rows (5 + 4 for nine), never a
 lonely card` (`e2e/web/home-layout.spec.ts`).
-- **Compact create cards on short windows** (coordinator decision under the owner's
-  delegation, 2026-11-12; pending owner confirmation). On a desktop-wide window (wider
+- **Compact create cards on short windows** (owner decision, 2026-11-12). On a desktop-wide window (wider
   than 1050 px) that is at most 760 px tall, the create cards are compact: the
   description is visually hidden (it stays in the accessibility tree), the card padding
   is 10 px instead of 14 px and the row gap is 6 px tighter, so that with 14 kinds
