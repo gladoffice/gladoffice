@@ -231,7 +231,7 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   stay with the mount's save path. Its step summary, which the dock shows as given, is
   in the interface language and says what changed where ("Inserted 3 lines at line 12",
   "Deleted …", "Changed …"), as are the read and render summaries (`text step summaries
-  say which lines changed, in the interface language`).
+say which lines changed, in the interface language`).
 - Run undo: CodeMirror joins history events only by time, so each `text_apply` is
   one isolated history event and a run is that run's events. "Undo run" undoes them
   with the editor's own undo while the document and history still end with them;
@@ -244,7 +244,7 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   document context names the selection in a line of its own (page, ids and text) and
   says that "this", "it" or "the selected …" in the request mean those elements, so an
   edit changes only them unless the user asks for more (`the context names the selected
-  elements and scopes "this" to them`; "make this shorter" with the title selected
+elements and scopes "this" to them`; "make this shorter" with the title selected
   rewrote every text of the flyer, t03, 2026-11-05).
   `design_read {page?}` returns `describeDesign` (bounded at 48,000 characters). A
   document too large to read whole, read without a page, gives the page in view in full
@@ -267,7 +267,7 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   describes a one-page site (a landing page with several sections) with `write_design`,
   since `write_content` makes one page per entry (it made a six-page site of section
   bands, 2026-11-05). One template per request was already a rule (`the prompt cites
-  pages by their name, bounds checks and flags invented facts`).
+pages by their name, bounds checks and flags invented facts`).
 - `write_content`, `apply_template` and `design_check` name the template's sample
   content left: `sampleText` (texts), `templateContacts` (its e-mail and web addresses
   and phone numbers in a text or a link) and `templatePictures` (its pictures still in
@@ -275,8 +275,8 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   `design_check` counts a picture the editor placed from the template or picture site as
   present, not as a remote address (every template photo was an error, so the model
   deleted them) (`design_check accepts the template's pictures and lists those still in
-  place`, `write_content and apply_template report the template's contacts and pictures
-  left`).
+place`, `write_content and apply_template report the template's contacts and pictures
+left`).
 - `design_apply {ops}` runs the shared ops atomically on an immer draft of the
   current document and installs the result with one `mapDocument` (one undo step).
   A batch that adds validator errors (a remote picture, a fill that is not a colour)
@@ -289,7 +289,7 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   shade or say why not (`design_apply tells the model which texts it made hard to read`).
   On a website, a fixed page (not laid out automatically) grows to hold what a batch
   places below its end (`design_apply grows a website's page to hold what it places below
-  its end`; a site built element by element on a blank page ran off its 1024 px and the
+its end`; a site built element by element on a blank page ran off its 1024 px and the
   model tried to resize the page as an element, 2026-11-05).
   On a page laid out automatically (every template website page), the elements a batch
   adds at the page's top level become one section in reading order instead of one
@@ -298,13 +298,13 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   group (their union box, the page's width), placed before the first section that
   starts below their top and never after the footer section (`section: 'footer'`);
   the result names it as `sectioned` (`design_apply adds a page's new elements as one
-  section in reading order, before the footer`; "add an FAQ at the bottom" stacked a
+section in reading order, before the footer`; "add an FAQ at the bottom" stacked a
   navy band, a rule and six texts as separate blocks after the footer, t06,
   2026-11-05).
   A batch that hides a text under an element drawn above it (half its glyphs or more, as
   `design_check`'s `overlap`), where it was not hidden before, lists it as `hidden`
   (`page`, `id`, `under`) with a `hiddenHint` to move the cover below it (`design_apply
-  names the texts a new element hides`; "make this deck look more modern" put cards over
+names the texts a new element hides`; "make this deck look more modern" put cards over
   the text of slides 3 and 4, 2026-11-05).
   The op schemas take plain colours only (fills, gradient stops, text and run colours).
   Optional rendering styles, picture fills and nested table/chart styles are checked
@@ -317,7 +317,7 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   checked by the op schema (`design-ops.ts`, `SETTABLE`): position and size,
   rotation, opacity, name, hidden, locked (a new line of height 0, as models write a rule,
   takes its stroke width as height: `a new line of zero height is a rule as thick as its
-  stroke`); text style and list fields; shape, line and
+stroke`); text style and list fields; shape, line and
   picture fields; a table's text style, padding and border; a clip's loop and volume.
   `text` and a shape's `fill` go through the editor's setters (runs cleared, picture
   and pattern fills replaced). Everything else is refused with the op that writes it:
@@ -369,8 +369,8 @@ later ops of the batch use it`).
     sibling had none. Before (live check 2026-11-07, run D) every element of a converted
     website page was refused as "inside a group" and ungrouping broke the layout, so the
     model's fixing turn was lost (`reorderElement orders an element inside an auto layout
-    without moving the layout`; `store/editorStore.test.ts`: `reordering in an auto layout
-    keeps the flow order`).
+without moving the layout`; `store/editorStore.test.ts`: `reordering in an auto layout
+keeps the flow order`).
   - Layout helper: `arrange {ids, layout, box?, gap?, columns?, fit?}` places elements in
     order in equal cells of a box: `row` (one row), `column` (one column) or `grid`
     (`columns` per row, default the square root of the count rounded up). `box` (page
@@ -436,11 +436,11 @@ later ops of the batch use it`).
   does, listed as `fonts`. A website's or app's pages are converted to auto layout
   (auto-layout.md, Converter), as templates are, so the export reflows with CSS instead
   of shrinking the 1440 px page (`write_design keeps the ids the model gave its
-  elements`, `write_design lays a website out as auto layout, as templates are`).
+elements`, `write_design lays a website out as auto layout, as templates are`).
 - `restyle_design {items?, palette?, mode?, font?}` ("Restyle") maps the design onto a
   palette with the Recolor panel's mapping and its contrast repair, in both modes (an
   accent can land on a headline over a dark band: `restyle_design accents mode keeps text
-  readable`), and
+readable`), and
   optionally sets one self-hosted font family. `items` (design item → option id) changes
   those design items as the Design panel does (editors.md, Changing design items), before
   the palette and font; it needs the app's design service. "Fill content" is
@@ -557,7 +557,7 @@ every edit is the same undoable operation the Design panel runs.
   file parameter, with optional `lang` (default `en`). It invokes
   `gladoffice guide style <id> --prompt [--kind <kind>] [--lang <lang>]`, which prints
   the AI prompt as Markdown: the style only, the full design guide being `guide design
-  design` (ai.md, Design rules). Without `--prompt`, the existing command still prints
+design` (ai.md, Design rules). Without `--prompt`, the existing command still prints
   the brief. Missing data names the checkout build or `GLADOFFICE_STYLEPICK_DATA` fix.
   CLI acceptance: `guide style prints an AI prompt from the local data`,
   `MCP style_prompt returns Markdown from the shared local data`.
@@ -745,9 +745,9 @@ with the GladOffice fonts' own advances`, `packages/cli/tests/font-layouter.test
   is now for the run; `restore: true` puts that snapshot back as one step of the run (an
   edit: refused in Slide Master view; `restored: false` when there is none). Acceptance
   (`packages/artboard/src/agent/render.test.ts`): `design_check with a brief lists the facts
-  and draws a contact sheet first`, `design_check views draw pages with findings or lines near
-  text`, `design_check restores the run's snapshot as one undoable
-  step`.
+and draws a contact sheet first`, `design_check views draw pages with findings or lines near
+text`, `design_check restores the run's snapshot as one undoable
+step`.
 - **Result.** `issues`: `{n, check, severity, page, ids, box: [x, y, w, h], message,
 fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at most
   60 listed (`truncated` says how many more); `counts` by severity. The CLI lists them
