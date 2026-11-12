@@ -70,6 +70,7 @@ export default {
   cancel: 'Batal',
   working: 'Sedang memproses…',
   cannotDecode: 'Pelayar ini tidak dapat menyahkod {name}.',
+  cannotWrite: '{codec} cannot be written; the file is saved as {format}.',
   noMicrophone: 'Mikrofon tidak tersedia.',
   aiEdited: 'Audio disunting (operasi: {count})',
   aiEditRejected: 'Suntingan audio ditolak',

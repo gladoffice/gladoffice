@@ -70,6 +70,7 @@ export default {
   cancel: 'ยกเลิก',
   working: 'กำลังประมวลผล…',
   cannotDecode: 'เบราว์เซอร์นี้ไม่สามารถถอดรหัส {name} ได้',
+  cannotWrite: '{codec} cannot be written; the file is saved as {format}.',
   noMicrophone: 'ไม่สามารถใช้ไมโครโฟนได้',
   aiEdited: 'แก้ไขเสียงแล้ว (จำนวนการดำเนินการ: {count})',
   aiEditRejected: 'การแก้ไขเสียงถูกปฏิเสธ',

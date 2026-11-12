@@ -70,6 +70,7 @@ export default {
   cancel: 'Zrušit',
   working: 'Zpracování…',
   cannotDecode: 'Tento prohlížeč nedokáže dekódovat soubor {name}.',
+  cannotWrite: '{codec} cannot be written; the file is saved as {format}.',
   noMicrophone: 'Mikrofon není k dispozici.',
   aiEdited: 'Zvuk byl upraven (operací: {count})',
   aiEditRejected: 'Úprava zvuku byla zamítnuta',
