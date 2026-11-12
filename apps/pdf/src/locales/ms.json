@@ -1008,7 +1008,7 @@
     "error": {
       "file": "Tidak dapat menambahkan {{name}}. {{reason}}",
       "noOffice": "Fail Word, Excel dan PowerPoint tidak boleh ditukar di sini.",
-      "heic": "This browser cannot open HEIC images. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.",
+      "heic": "Pelayar ini tidak dapat membuka imej HEIC. Buka imej itu dalam Safari, atau dalam Chrome atau Edge pada Windows atau macOS.",
       "outside": "Julat halaman melepasi halaman terakhir.",
       "unreadable": "Fail rosak atau bukan PDF.",
       "password": "Fail dilindungi kata laluan: tambahkannya melalui Sisip dan masukkan kata laluan di sana.",

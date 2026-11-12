@@ -1008,7 +1008,7 @@
     "error": {
       "file": "Kan {{name}} niet toevoegen. {{reason}}",
       "noOffice": "Word-, Excel- en PowerPoint-bestanden kunnen hier niet worden geconverteerd.",
-      "heic": "This browser cannot open HEIC images. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.",
+      "heic": "Deze browser kan HEIC-afbeeldingen niet openen. Open de afbeelding in Safari, of in Chrome of Edge op Windows of macOS.",
       "outside": "Het paginabereik gaat voorbij de laatste pagina.",
       "unreadable": "Het bestand is beschadigd of is geen PDF.",
       "password": "Het bestand is met een wachtwoord beveiligd: voeg het toe via Invoegen en voer daar het wachtwoord in.",

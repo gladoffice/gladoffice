@@ -1008,7 +1008,7 @@
     "error": {
       "file": "{{name}} नहीं जोड़ा जा सका। {{reason}}",
       "noOffice": "यहाँ Word, Excel और PowerPoint फ़ाइलों का रूपांतरण नहीं किया जा सकता।",
-      "heic": "This browser cannot open HEIC images. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.",
+      "heic": "यह ब्राउज़र HEIC छवियाँ नहीं खोल सकता। छवि को Safari में खोलें, या Windows या macOS पर Chrome या Edge में खोलें।",
       "outside": "पृष्ठ श्रेणी अंतिम पृष्ठ से आगे जाती है।",
       "unreadable": "फ़ाइल खराब है या PDF नहीं है।",
       "password": "यह पासवर्ड से सुरक्षित है: इसे “सम्मिलित करें” से जोड़ें और वहीं पासवर्ड लिखें।",

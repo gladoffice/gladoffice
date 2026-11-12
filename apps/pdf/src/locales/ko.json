@@ -1008,7 +1008,7 @@
     "error": {
       "file": "{{name}}을(를) 추가하지 못했습니다. {{reason}}",
       "noOffice": "여기서는 Word, Excel 및 PowerPoint 파일을 변환할 수 없습니다.",
-      "heic": "This browser cannot open HEIC images. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.",
+      "heic": "이 브라우저에서는 HEIC 이미지를 열 수 없습니다. Safari에서 이미지를 열거나, Windows 또는 macOS의 Chrome이나 Edge에서 여세요.",
       "outside": "페이지 범위가 마지막 페이지를 초과합니다.",
       "unreadable": "파일이 손상되었거나 PDF가 아닙니다.",
       "password": "암호로 보호되어 있습니다. ‘삽입’으로 추가한 뒤 암호를 입력하세요.",

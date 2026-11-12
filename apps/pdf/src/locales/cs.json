@@ -1008,7 +1008,7 @@
     "error": {
       "file": "Soubor {{name}} se nepodařilo přidat. {{reason}}",
       "noOffice": "Soubory Word, Excel a PowerPoint zde nelze převádět.",
-      "heic": "This browser cannot open HEIC images. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.",
+      "heic": "Tento prohlížeč neumí otevřít obrázky HEIC. Otevřete obrázek v Safari nebo v Chrome či Edge ve Windows nebo macOS.",
       "outside": "Rozsah stránek přesahuje poslední stránku.",
       "unreadable": "Soubor je poškozený nebo není ve formátu PDF.",
       "password": "Soubor je chráněný heslem: přidejte jej pomocí volby Vložit a zadejte tam heslo.",

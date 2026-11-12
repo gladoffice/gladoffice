@@ -1008,7 +1008,7 @@
     "error": {
       "file": "无法添加{{name}}。{{reason}}",
       "noOffice": "此处无法转换Word、Excel和PowerPoint文件。",
-      "heic": "This browser cannot open HEIC images. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.",
+      "heic": "此浏览器无法打开HEIC图片。请在Safari中打开该图片，或在Windows或macOS上的Chrome或Edge中打开。",
       "outside": "页面范围超出了最后一页。",
       "unreadable": "文件已损坏或不是PDF文件。",
       "password": "文件受密码保护：请通过“插入”添加文件，并在那里输入密码。",

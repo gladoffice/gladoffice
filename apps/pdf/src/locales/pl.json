@@ -1008,7 +1008,7 @@
     "error": {
       "file": "Nie udało się dodać {{name}}. {{reason}}",
       "noOffice": "Nie można tutaj konwertować plików Word, Excel i PowerPoint.",
-      "heic": "This browser cannot open HEIC images. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.",
+      "heic": "Ta przeglądarka nie może otworzyć obrazów HEIC. Otwórz obraz w Safari albo w Chrome lub Edge w systemie Windows lub macOS.",
       "outside": "Zakres stron wykracza poza ostatnią stronę.",
       "unreadable": "Plik jest uszkodzony lub nie jest plikiem PDF.",
       "password": "Plik jest chroniony hasłem: dodaj go za pomocą opcji Wstaw i wpisz tam hasło.",

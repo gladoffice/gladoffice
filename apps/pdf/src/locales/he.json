@@ -1008,7 +1008,7 @@
     "error": {
       "file": "לא ניתן להוסיף את {{name}}. {{reason}}",
       "noOffice": "אי אפשר להמיר כאן קובצי Word, Excel ו-PowerPoint.",
-      "heic": "This browser cannot open HEIC images. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.",
+      "heic": "דפדפן זה לא יכול לפתוח תמונות HEIC. פתחו את התמונה ב-Safari, או ב-Chrome או ב-Edge ב-Windows או ב-macOS.",
       "outside": "טווח העמודים חורג מהעמוד האחרון.",
       "unreadable": "הקובץ פגום או שאינו PDF.",
       "password": "הקובץ מוגן בסיסמה: יש להוסיף אותו דרך הוספה ולהזין שם את הסיסמה.",

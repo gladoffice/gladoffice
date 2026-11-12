@@ -1008,7 +1008,7 @@
     "error": {
       "file": "تعذرت إضافة {{name}}. {{reason}}",
       "noOffice": "لا يمكن تحويل ملفات Word وExcel وPowerPoint هنا.",
-      "heic": "This browser cannot open HEIC images. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.",
+      "heic": "لا يستطيع هذا المتصفح فتح صور HEIC. افتح الصورة في Safari، أو في Chrome أو Edge على Windows أو macOS.",
       "outside": "نطاق الصفحات يتجاوز الصفحة الأخيرة.",
       "unreadable": "الملف تالف أو ليس ملف PDF.",
       "password": "الملف محمي بكلمة مرور: أضفه باستخدام إدراج وأدخل كلمة المرور هناك.",

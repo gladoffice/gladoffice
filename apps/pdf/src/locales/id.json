@@ -1008,7 +1008,7 @@
     "error": {
       "file": "Tidak dapat menambahkan {{name}}. {{reason}}",
       "noOffice": "File Word, Excel, dan PowerPoint tidak dapat dikonversi di sini.",
-      "heic": "This browser cannot open HEIC images. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.",
+      "heic": "Browser ini tidak dapat membuka gambar HEIC. Buka gambar tersebut di Safari, atau di Chrome atau Edge pada Windows atau macOS.",
       "outside": "Rentang halaman melewati halaman terakhir.",
       "unreadable": "File rusak atau bukan PDF.",
       "password": "File dilindungi kata sandi: tambahkan melalui Sisipkan dan masukkan kata sandinya di sana.",
