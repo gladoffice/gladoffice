@@ -7,6 +7,7 @@ export default {
   'menu.edit': 'Úpravy',
   'menu.view': 'Zobrazení',
   'menu.help': 'Nápověda',
+  'menu.file.placeImage': 'Place image…',
   'menu.file.importLottie': 'Importovat Lottie…',
   'menu.file.export': 'Exportovat…',
   'menu.edit.undo': 'Zpět',
@@ -328,6 +329,7 @@ export default {
   'toast.dismiss': 'Zavřít oznámení',
   'toast.openFailed': 'Tento soubor se nepodařilo otevřít.',
   'toast.importLottieFailed': 'Tento soubor Lottie se nepodařilo importovat.',
+  'toast.placeImageFailed': 'Unable to place that picture.',
 
   'io.importedLottieName': 'Importované Lottie',
 

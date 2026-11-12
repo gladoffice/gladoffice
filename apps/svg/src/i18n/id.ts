@@ -7,6 +7,7 @@ export default {
   'menu.edit': 'Edit',
   'menu.view': 'Tampilan',
   'menu.help': 'Bantuan',
+  'menu.file.placeImage': 'Place image…',
   'menu.file.importLottie': 'Impor Lottie…',
   'menu.file.export': 'Ekspor…',
   'menu.edit.undo': 'Urungkan',
@@ -326,6 +327,7 @@ export default {
   'toast.dismiss': 'Tutup notifikasi',
   'toast.openFailed': 'Tidak dapat membuka file tersebut.',
   'toast.importLottieFailed': 'Tidak dapat mengimpor file Lottie tersebut.',
+  'toast.placeImageFailed': 'Unable to place that picture.',
 
   'io.importedLottieName': 'Lottie yang diimpor',
 

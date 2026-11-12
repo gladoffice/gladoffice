@@ -30,6 +30,7 @@ import {
 import { SetNodePropsCommand } from '../store/commands'
 import type { NodePropsPatch } from '../store/commands'
 import type { Editor, ToolName } from '../store/editor.svelte'
+import { pictureFileOf, placeDomFile } from '../store/place-image'
 import { AddNodeCommand } from '../store/structure-commands'
 import { isEditableTarget } from '../utils/dom'
 import { NodeEditing } from './NodeEditing.svelte'
@@ -884,6 +885,21 @@ export class CanvasInteraction {
   }
 
   /** Ctrl/Cmd + wheel (and a trackpad pinch) zooms at the pointer; the wheel pans, Shift sideways. */
+  // The canvas is a file drop zone: a picture is placed where it lands; any other file
+  // goes on to the shell, which opens it (docs/spec/svg-editor.md, Place image).
+  onDragOver = (event: DragEvent): void => {
+    if (!event.dataTransfer?.types.includes('Files')) return
+    event.preventDefault()
+    event.dataTransfer.dropEffect = 'copy'
+  }
+
+  onDrop = (event: DragEvent): void => {
+    const file = pictureFileOf(event.dataTransfer?.files)
+    if (!file) return
+    event.preventDefault()
+    void placeDomFile(this.#editor, file, this.toProjectPoint(event.clientX, event.clientY))
+  }
+
   onWheel = (event: WheelEvent & { currentTarget: HTMLDivElement }): void => {
     event.preventDefault()
     const viewport = this.#editor.viewport

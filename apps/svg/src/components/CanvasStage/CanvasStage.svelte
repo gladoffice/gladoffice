@@ -167,6 +167,7 @@
     class="canvas-viewport {cursorClass}"
     aria-label={t('canvas.viewport')}
     tabindex="0"
+    data-file-drop
     onpointerdowncapture={(event) => event.currentTarget.focus({ preventScroll: true })}
     onpointerdown={interaction.onPointerDown}
     onpointermove={interaction.onPointerMove}
@@ -175,6 +176,8 @@
     ondblclick={interaction.onDoubleClick}
     onwheel={interaction.onWheel}
     oncontextmenu={interaction.onContextMenu}
+    ondragover={interaction.onDragOver}
+    ondrop={interaction.onDrop}
   >
     <div
       class="artboard-label"
