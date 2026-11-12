@@ -6,7 +6,8 @@
   "type": "module",
   "description": "GladOffice 3D editor: scenes of models, primitives, parametric objects, materials, lights and cameras (docs/spec/scene3d.md)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./library": "./src/library/pick.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

@@ -95,11 +95,15 @@ fov) / 2) · 1.1`, the field of view 45°. **Reset view** is `threeQuarter`.
   cannot read shows "Could not import {name}".
 - **From the model library** (a second button in that section): the host's
   `pickLibraryModel(): Promise<{ name, bytes } | null>` (`ArtboardEditorContext`, kept in
-  `src/model3d/host.ts` while the editor is mounted) opens the 3D editor's library browser
-  ([scene3d.md](scene3d.md), the library) and resolves with the model the user picked (a
-  GLB, or any file Insert takes, by its name), or null when it was closed; the model is
-  then inserted as a file would be. The host loads the browser on that first click, so
-  nothing of it is in Design's or Slides' first open. Without the hook the button is hidden.
+  `src/model3d/host.ts` while the editor is mounted) resolves with the model the user
+  picked, or null when the browser was closed; the model is then inserted as a file would
+  be. Without the hook the button is hidden. The island (`src/island.ts`) provides it with
+  `pickModel` of `@gladoffice/scene3d/library` (`apps/scene3d/src/library/pick.ts`), imported
+  on the first click: the 3D editor's own library browser (`openLibraryBrowser`) in a
+  window-covering layer inside the editor's root, so it takes the editor's theme, with its
+  strings loaded for the language through the 3D editor's `stringsFor` (no 3D editor needs
+  to be mounted) and `--accent` set to the host's kind accent (`var(--color-brand-600)`):
+  the browser itself names no kind colour. The picked model comes back as `<name>.glb`.
 - **Toolbar** (the 3D model's context toolbar): **Turn** (orbit mode), **View** (Reset view,
   Front, Left, Top, Three-quarter: one undo step each), **Replace model** (a file as Insert
   takes it; the camera is framed again from `threeQuarter`), **Edit in 3D editor**.
@@ -238,7 +242,8 @@ key on `beta`: `3D models`, `3D model`, `Insert 3D model`, `Turn`, `View`, `Rese
 ## Budgets
 
 `tools/check-web-build.mjs` (`model3dLazyErrors`): no module of three.js, of
-`packages/scene3d-core/src/`, of `packages/artboard/src/model3d/{draw,live,insert,linked}.ts`
+`packages/scene3d-core/src/`, of `apps/scene3d/src/` and `packages/model-library/` (the
+library browser and its catalogue), of `packages/artboard/src/model3d/{draw,live,insert,linked}.ts`
 or of `packages/artboard/src/model3d/site/` in the initial shell or in the first open of
 `design` or `slides`. `model3dViewerChecks`: the website viewer is a worker-pipeline chunk
 of its own (never a page chunk), within 200 KiB Brotli.
@@ -269,6 +274,7 @@ Model library (`packages/artboard/src/model3d/library.test.ts`):
 
 - `From the model library shows only with the host picker and inserts the model it picks`
 - `closing the model library inserts nothing`
+- `From the model library opens the shared browser and inserts the picked model`
 
 Shell (`apps/web/tests/linked-tabs.test.ts`):
 

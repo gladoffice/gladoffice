@@ -1434,6 +1434,18 @@ test('the website model viewer is its own chunk within 200 KiB Brotli', () => {
     firstOpen: { design: ['assets/artboard.js'] },
   })
   assert.equal(lazy.length, 1)
+  // so do the 3D editor's model library and its catalogue (From the model library)
+  const library = model3dLazyErrors({
+    modules: {
+      'assets/artboard.js': [
+        '/r/apps/scene3d/src/library/pick.ts',
+        '/r/packages/model-library/catalogue.json',
+      ],
+    },
+    firstOpen: { slides: ['assets/artboard.js'] },
+  })
+  assert.equal(library.length, 2)
+  assert.match(library.join(), /entered slides: .*apps\/scene3d\/src\/library\/pick\.ts/)
 })
 
 test('the video modules load only for a video document', () => {

@@ -492,6 +492,7 @@
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-artboard": "*",
         "@gladoffice/pptx-ops": "*",
+        "@gladoffice/scene3d": "*",
         "@gladoffice/scene3d-core": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/ui": "*",

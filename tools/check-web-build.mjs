@@ -597,12 +597,13 @@ const decoderFile =
   /(?:^|\/)(?:draco_decoder|draco_wasm_wrapper|basis_transcoder)[^/]*\.(?:js|wasm)$/
 
 /**
- * The 3D model element of Design and Slides (scene3d-embed.md, Budgets): three.js, core and
- * the element's drawing, live view, insert and linked-tab modules load on use, so none is in
+ * The 3D model element of Design and Slides (scene3d-embed.md, Budgets): three.js, core,
+ * the 3D editor's model library (apps/scene3d, its catalogue) and the element's drawing,
+ * live view, insert, linked-tab and website modules load on use, so none is in
  * the initial shell or in Design's or Slides' first open.
  */
 const model3dLazyModule =
-  /node_modules\/three\/|packages\/scene3d-core\/src\/|packages\/artboard\/src\/model3d\/(?:(?:draw|live|insert|linked)\.ts$|site\/)/
+  /node_modules\/three\/|packages\/scene3d-core\/src\/|apps\/scene3d\/src\/|packages\/model-library\/|packages\/artboard\/src\/model3d\/(?:(?:draw|live|insert|linked)\.ts$|site\/)/
 
 /** Errors for any lazy part of the 3D model element in the shell or a design kind's first open */
 export function model3dLazyErrors(report) {

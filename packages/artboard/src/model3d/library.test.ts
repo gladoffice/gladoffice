@@ -9,6 +9,8 @@ import { createDocument } from '../utils/factory'
 import { createModel3d } from './camera'
 import { model3dHost } from './host'
 import InsertModel3d from './InsertModel3d.svelte'
+import type { ModelCatalogue } from '@gladoffice/model-library'
+import { pickModel } from '@gladoffice/scene3d/library'
 
 const read = vi.hoisted(() => ({ files: [] as File[] }))
 vi.mock('./insert', () => ({
@@ -66,4 +68,68 @@ it('closing the model library inserts nothing', async () => {
   await new Promise((r) => setTimeout(r, 0))
   expect(editor.page.elements).toHaveLength(0)
   expect(read.files).toHaveLength(0)
+})
+
+it('From the model library opens the shared browser and inserts the picked model', async () => {
+  const catalogue: ModelCatalogue = {
+    version: 1,
+    categories: ['furniture'],
+    packs: [
+      {
+        id: 'kenney-test',
+        name: 'Test Kit',
+        source: 'kenney',
+        url: 'https://kenney.nl/assets/test',
+        licence: 'CC0-1.0',
+        licenceFile: 'licences/kenney-test.txt',
+        downloaded: '2026-11-12',
+      },
+    ],
+    models: [
+      {
+        id: 'kenney-chair',
+        name: 'Chair',
+        tags: [],
+        category: 'furniture',
+        source: 'kenney',
+        pack: 'kenney-test',
+        sourceId: 'chair',
+        sourceUrl: 'https://kenney.nl/assets/test',
+        author: 'Kenney',
+        licence: 'CC0-1.0',
+        file: 'models/kenney-chair.glb',
+        bytes: 3,
+        triangles: 12,
+        size: [0.5, 1, 0.5],
+        thumb: 'thumbs/kenney-chair.webp',
+      },
+    ],
+  } as ModelCatalogue
+  const fetcher = vi.fn(async (_url: string | URL | Request, init?: RequestInit) =>
+    init?.method === 'HEAD'
+      ? new Response(null, { status: 200 })
+      : new Response(new Uint8Array([7, 8, 9]), {
+          status: 200,
+          headers: { 'content-length': '3' },
+        }),
+  )
+  model3dHost.pickLibraryModel = () =>
+    pickModel({ lang: 'en', load: async () => catalogue, fetcher, accent: 'red' })
+  show().querySelector<HTMLButtonElement>('[data-insert-model3d-library]')!.click()
+  // the 3D editor's browser, with its own strings, over the page
+  const item = await vi.waitFor(() => {
+    const found = document.querySelector<HTMLButtonElement>('[data-library-item="kenney-chair"]')
+    expect(found).not.toBeNull()
+    return found!
+  })
+  const host = document.querySelector<HTMLElement>('[data-model-library-host]')!
+  expect(host.style.getPropertyValue('--accent')).toBe('red')
+  expect(document.querySelector('[data-library-search]')!.getAttribute('aria-label')).toBeTruthy()
+  item.click()
+  await vi.waitFor(() => expect(editor.page.elements).toHaveLength(1))
+  expect(read.files[0]!.name).toBe('Chair.glb')
+  expect([...new Uint8Array(await read.files[0]!.arrayBuffer())]).toEqual([7, 8, 9])
+  expect(editor.page.elements[0]).toMatchObject({ type: 'model3d', name: 'Chair' })
+  // the browser is gone with its host
+  await vi.waitFor(() => expect(document.querySelector('[data-model-library-host]')).toBeNull())
 })
