@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { defineConfig, devices } from '@playwright/test'
+import { ignoredSpecs } from './ci-specs'
 
 // Tests own port 4174; 4173 is the developer's own server (AGENTS.md).
 const port = 4174
@@ -7,11 +8,14 @@ const port = 4174
 export default defineConfig({
   testDir: '.',
   testMatch: '**/*.spec.ts',
+  // CI's push and nightly runs leave some specs to other jobs (ci-specs.ts)
+  testIgnore: ignoredSpecs(process.env.GLADOFFICE_E2E_SET),
   outputDir: '../../test-results/web',
   timeout: 180_000,
   expect: { timeout: 30_000 },
   fullyParallel: false,
   workers: 1,
+  // one retry on CI shows which tests are flaky; none locally
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { outputFolder: '../../playwright-report/web', open: 'never' }]],
   use: {

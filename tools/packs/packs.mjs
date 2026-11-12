@@ -4,9 +4,9 @@
  * Template pictures and hosted fonts outside git (docs/spec/architecture.md, Large
  * files outside git). Run from anywhere; paths are relative to the repository root.
  *
- *   node tools/packs/packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>]
+ *   node tools/packs/packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>] [--only img|fonts]
  *       Fetches the files packs.json pins that are not on disk: the template
- *       pictures and the hosted fonts. --replace also replaces files whose bytes differ from their pin (after
+ *       pictures and the hosted fonts (with --only, one of the two). --replace also replaces files whose bytes differ from their pin (after
  *       pulling a regenerated file; local edits are lost). --from (or
  *       GLADOFFICE_ASSET_PACKS) names a mirror: a URL or a directory laid out like
  *       the release downloads, <from>/<tag>/<pack>. The packs stay in the machine's
@@ -34,6 +34,7 @@ import {
   REPO_ROOT,
   defaultSource,
   fetchPacks,
+  groupsOption,
   pack,
   prune,
   readLock,
@@ -67,6 +68,7 @@ if (command === 'fetch') {
   try {
     const { packs, files } = await fetchPacks(root, lock, {
       source,
+      groups: groupsOption(option('--only', '')),
       cacheDir: cache ? resolve(cache) : userCacheDir(),
       keep: true,
       tidy: Boolean(cache),
@@ -169,6 +171,6 @@ if (command === 'fetch') {
   }
 } else {
   fail(
-    'Usage: packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>] | status | hint | pack | prune <path>... | upload [--run]',
+    'Usage: packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>] [--only img|fonts] | status | hint | pack | prune <path>... | upload [--run]',
   )
 }

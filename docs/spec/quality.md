@@ -487,12 +487,61 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
 
 ## CI (`.github/workflows`)
 
-- Linux: unit tests, typecheck, lint, licence and theme checks, the build, and E2E on
-  all three engines.
-- macOS and Windows: the build, unit tests, and E2E on Chromium plus the platform's own
-  engine (WebKit on macOS). The Tauri bundle is built on each OS in phase 10.
-- **Status:** these jobs exist but have never run, because the GitHub remote does not
-  exist yet. Locally only Linux is tested.
+Owner decision, 2026-11-12: E2E runs mainly on GitHub CI, sharded, with a nightly full run;
+the local machine keeps focused runs during development.
+
+- **Every push to `main` and every pull request.**
+  - `ci.yml`: formatting, licences, theme, skill-version, hygiene and binary checks, lint,
+    `typecheck:all`, fixtures, the WASM build, dead code, `test:all` (both also for
+    `cutout`, which only `typecheck` and `test` list) and the sheets compatibility gate.
+    The dead-code check (knip) runs with `NODE_OPTIONS=--max-old-space-size=8192`: on a full
+    checkout it runs out of the default 4 GB heap.
+  - `web.yml`: one build job (`GLADOFFICE_SPARSE_BUILD=1 bun run build:web`, the hosted
+    fonts fetched alone with `packs.mjs fetch --only fonts`, no template pictures;
+    `check-web-build`) uploads `dist/` and the sheets fixtures; eight Chromium shards
+    (`--shard i/8`) serve it with `vite preview` on 4174 and run every spec but those listed
+    in `e2e/web/ci-specs.ts` (`GLADOFFICE_E2E_SET=push`: the specs that need the template
+    pictures, and those that need another server); a report job merges the shards' blob
+    reports into one HTML report (`playwright-report-chromium`); Lighthouse runs on the same
+    build.
+  - `cross-platform.yml`: on macOS and Windows the build and the unit tests, and the desktop
+    bundles on Linux, Windows and macOS.
+- **Nightly (02:00 UTC) and on demand** (`e2e-nightly.yml`): one build with every pack, then
+  `GLADOFFICE_E2E_SET=full` (all specs but those that need another server) on Chromium,
+  Firefox and WebKit on Linux in eight shards each, and on Chromium and WebKit on macOS and
+  Chromium on Windows in eight shards each, all against the Linux build; one merged HTML
+  report per OS. Each of the template-site, picture-site and font-site modes and
+  flow-export (with the artboard render harness) has its own job with its own build and
+  servers (AGENTS.md, Commands), and the style site its own build and run, each with its
+  HTML report.
+- **Reports and retries.** Every browser job keeps its traces of failed tests (`traces-*`).
+  `retries` is 1 on CI (`CI` set) and 0 locally, so a test that passes on its retry shows as
+  flaky in the report.
+- **Timeouts.** Measured locally on 2026-11-12 (a 16-core machine under other load): the
+  sparse web build took 26 min, and Chromium shard 1 of 8 of the push set 38.5 min (163
+  tests). Push: build 45 min, shards 60, report 15, Lighthouse 20. Nightly: build 60, Linux
+  and macOS/Windows shards 90, mode jobs (each with its own build) 90, style site 45. Tune
+  the shard counts after the first runs on GitHub.
+- **Packs cache.** The packs are cached under one key per `packs.json` and shared by every
+  OS (`enableCrossOsArchive`): `build-packs-*` (all packs, 5.8 GB) and `fonts-packs-*` (the
+  fonts, 0.4 GB), about 6.2 GB of the repository's 10 GB, with the Rust caches of `ci.yml`
+  in the rest. When `packs.json` changes the new entry restores from the old one
+  (`restore-keys`) and the old is evicted as the least recently used. If the cache runs
+  short, the trade-off is to cache only the fonts and download the 5.4 GB of pictures from
+  the release in every job that needs them (a few minutes per job), or to let the nightly
+  build alone restore them.
+- Shared setup: `.github/actions/web-setup` (Node, Bun, dependencies, zh-TW, and optionally
+  the WASM build and the packs). Actions are pinned by full commit SHA with a version
+  comment.
+- Acceptance: `a push run leaves out the picture and server specs, the nightly run only the
+server specs`, `the push workflow runs set push in as many shards as its matrix lists`,
+  `the nightly workflow runs set full in its shards and every server spec in its own job`
+  (`tools/tests/e2e-ci-specs.test.mjs`), `only the per-push E2E build builds sparse`
+  (`tools/tests/check-web-build.test.mjs`), `fetches one group alone, and a tidied cache
+keeps only its packs` (`tools/tests/packs.test.mjs`).
+- **Status:** these jobs have never run, because the GitHub remote does not exist yet. The
+  workflows pass `actionlint` 1.7.7, and a push shard was run locally the way the workflow
+  runs it.
 
 ## Budgets
 
@@ -540,8 +589,8 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
     policy (`@gladoffice/platform/trusted-types`; on its own one more request for the shell
     and eight first opens, 2026-11-12; no change to the shell's initial bytes, which already
     loaded it) join it (`apps/web/config/shared-helpers.ts`; acceptance: `the Trusted Types
-    policy joins the svelte chunk with the other shared helpers, and none of them imports
-    anything`), since the
+policy joins the svelte chunk with the other shared helpers, and none of them imports
+anything`), since the
     shell and every first open load them all. Only the modules named
     there go into these chunks (`output.onlyExplicitManualChunks`): a named chunk otherwise
     takes in everything its modules import. The File menu, the quick-access group with its
