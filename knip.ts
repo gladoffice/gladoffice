@@ -58,6 +58,8 @@ const config: KnipConfig = {
         'e2e/styles-site/*.{spec,config}.ts',
         // Loaded by e2e specs as a separate Node process.
         'e2e/web/fixtures/*.mjs',
+        // Run with Bun as a separate process (e2e specs, tools/hyperframes-fidelity/run.mjs).
+        'e2e/web/scripts/*.ts',
         // The HyperFrames fidelity harness's page and its Vite config (run.mjs builds them).
         'tools/hyperframes-fidelity/{page,vite.config}.ts',
       ],
