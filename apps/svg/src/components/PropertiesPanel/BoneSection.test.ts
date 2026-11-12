@@ -38,7 +38,7 @@ describe('bone properties', () => {
     flushSync()
     expect(view.getByRole('textbox', { name: 'Bone name' })).toHaveProperty('value', 'hand')
     expect(number(view, 'X').value).toBe('80')
-    expect(number(view, '∠').value).toBe('10')
+    expect(number(view, 'Rotation').value).toBe('10')
     expect(number(view, 'Length').value).toBe('40')
     // no keyframe buttons in Design mode
     expect(view.queryByRole('button', { name: /keyframe/i })).toBeNull()
@@ -53,6 +53,14 @@ describe('bone properties', () => {
     fireEvent.blur(name)
     flushSync()
     expect(editor.document.project.bones!.hand.name).toBe('wrist')
+  })
+
+  it('the bone properties are labelled Rotation and Length', () => {
+    const { editor, view } = setup(rig())
+    editor.selection.selectBone('hand')
+    flushSync()
+    const labels = [...view.container.querySelectorAll('.property-field > span:first-child')]
+    expect(labels.map((label) => label.textContent)).toEqual(['X', 'Y', 'Rotation', 'Length'])
   })
 
   it('keys X, Y and rotation with the keyframe buttons in Animate mode', () => {

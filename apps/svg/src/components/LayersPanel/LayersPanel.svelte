@@ -166,7 +166,11 @@
               if (event.key === 'Enter') event.currentTarget.blur()
               if (event.key === 'Escape') renaming = null
             }}
-            {@attach (input) => input.focus()}
+            {@attach (input) => {
+              // the old name is selected, so typing replaces it
+              input.focus()
+              input.select()
+            }}
           />
         {:else}
           <!-- Foreign layers show the preserved tag so they stay identifiable. -->

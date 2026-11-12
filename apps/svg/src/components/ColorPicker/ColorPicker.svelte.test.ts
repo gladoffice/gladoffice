@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: Apache-2.0
+// The colour popover (docs/spec/svg-editor.md, Colour picker).
+import { fireEvent, render } from '@testing-library/svelte'
+import { flushSync } from 'svelte'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { Editor, editorContext } from '../../store/editor.svelte'
+import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts.svelte'
+import { makeProject, rect } from '../../bones/testing'
+import ColorPicker from './ColorPicker.svelte'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  document.body.replaceChildren()
+})
+
+function box(top: number, height: number): DOMRect {
+  return {
+    top,
+    bottom: top + height,
+    height,
+    left: 0,
+    right: 100,
+    width: 100,
+    x: 0,
+    y: top,
+  } as DOMRect
+}
+
+function setup() {
+  const container = document.createElement('div')
+  document.body.append(container)
+  const editor = new Editor({ keyTarget: container })
+  editor.document.replaceProject(makeProject({ bones: [], nodes: [rect('card', {})] }), true)
+  editor.selection.select(['card'])
+  const view = render(ColorPicker, {
+    target: container,
+    context: editorContext(editor),
+    props: { label: 'Fill', paint: { kind: 'solid', color: '#4f8cff' }, onChange: () => {} },
+  })
+  const trigger = view.getByRole('button', { name: 'Edit Fill' })
+  return { editor, view, container, trigger }
+}
+
+describe('the colour picker', () => {
+  it('the colour popover flips above its swatch when there is no room below', () => {
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(600)
+    const { view, trigger } = setup()
+    trigger.getBoundingClientRect = () => box(500, 30)
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(320)
+    trigger.click()
+    flushSync()
+    const popover = view.container.querySelector<HTMLElement>('.color-popover')!
+    expect(popover.classList.contains('is-above')).toBe(true)
+    // room above the swatch: 500 px less the margin, more than it needs
+    expect(Number.parseFloat(popover.style.maxHeight)).toBeGreaterThan(320)
+
+    // no room on either side: it scrolls inside itself
+    trigger.click()
+    flushSync()
+    trigger.getBoundingClientRect = () => box(250, 30)
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(560)
+    trigger.click()
+    flushSync()
+    const tall = view.container.querySelector<HTMLElement>('.color-popover')!
+    // more room below (308 px) than above (238 px): it stays below and scrolls
+    expect(tall.classList.contains('is-above')).toBe(false)
+    expect(Number.parseFloat(tall.style.maxHeight)).toBe(308)
+  })
+
+  it('Escape in the colour picker closes it and keeps the selection', () => {
+    const { editor, view, container, trigger } = setup()
+    // the editor's own shortcuts, where Escape clears the selection
+    const stop = $effect.root(() => useKeyboardShortcuts(editor))
+    try {
+      trigger.click()
+      flushSync()
+      const popover = view.container.querySelector<HTMLElement>('.color-popover')!
+      const tab = popover.querySelector('button') as HTMLElement
+      tab.focus()
+      fireEvent.keyDown(tab, { key: 'Escape' })
+      flushSync()
+      expect(view.container.querySelector('.color-popover')).toBeNull()
+      expect(editor.selection.selectedIds).toEqual(['card'])
+      expect(document.activeElement).toBe(trigger)
+      // a second Escape, outside the picker, clears the selection as before
+      fireEvent.keyDown(container, { key: 'Escape' })
+      expect(editor.selection.selectedIds).toEqual([])
+    } finally {
+      stop()
+    }
+  })
+})
