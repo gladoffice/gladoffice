@@ -533,6 +533,8 @@ test('Cancel stops a video export and saves nothing', async ({ page }) => {
   page.on('download', () => downloads++)
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
   await expect(dialog.locator('[data-video-progress]')).toContainText(/Frame \d+ of \d+/)
+  // a native <progress> (docs/spec/quality.md, Web platform)
+  await expect(dialog.locator('[data-video-progress] progress')).toBeVisible()
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(dialog.getByRole('button', { name: 'Export', exact: true })).toBeEnabled()
   await page.waitForTimeout(1500)

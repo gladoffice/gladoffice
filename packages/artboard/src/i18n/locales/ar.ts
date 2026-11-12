@@ -822,6 +822,10 @@ export default {
   'Slides per page': 'شرائح لكل صفحة',
   Current: 'الشريحة الحالية',
   'Page range': 'نطاق الصفحات',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Enter slide numbers from 1 to {count}, such as 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Enter page numbers from 1 to {count}, such as 1-3, 5',
   Paper: 'الورق',
   Letter: 'Letter',
   'Black and white': 'أبيض وأسود',

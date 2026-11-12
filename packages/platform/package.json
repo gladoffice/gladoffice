@@ -16,7 +16,8 @@
     "./zip-parts": "./src/zip-parts.ts",
     "./base64": "./src/base64.ts",
     "./text": "./src/text.ts",
-    "./magic": "./src/magic.ts"
+    "./magic": "./src/magic.ts",
+    "./yield-to-main": "./src/yield-to-main.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

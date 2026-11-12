@@ -387,6 +387,11 @@ title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc
 - **Theme toggle.** Two states. It shows a sun in light mode and a moon in dark mode.
   The first visit follows the system. A choice is stored in
   `localStorage['gladoffice-theme']`.
+  - The app page declares `<meta name="color-scheme" content="light dark">`; a chosen
+    theme narrows it to that scheme (`setTheme`, `apps/web/src/protocol.ts`), so the
+    browser's own parts (scroll bars, form controls, the canvas before the CSS) match.
+    Acceptance: `the page declares both color schemes and the theme toggle narrows it to
+the chosen one` (`apps/web/tests/components/color-scheme.test.ts`).
   - Home and static site pages share the circular reveal implementation and CSS:
     520 ms with `cubic-bezier(0.4, 0, 0.2, 1)`. Acceptance (`e2e/web/theme.spec.ts`):
     `static page themes spread from the toggle with Home timing`,
@@ -1594,10 +1599,11 @@ saves`, `a late mounted report never clears an editor failure message`.
     (`editor-preload.json` → `opening`, each file's size in `sizes`), through the same
     deduplicated fetches as the prefetch, so a file is downloaded once and the editor
     then loads it from the browser's cache or the service worker. Meanwhile the
-    loading screen shows, under "Opening…", a determinate bar (`role="progressbar"`,
-    `aria-valuenow` 0–100, captioned "Downloading the Spreadsheet editor… 45%" in the
-    current language and number format) that grows as the bytes arrive, counted
-    against the sizes the build recorded. The bar appears only once a download has run
+    loading screen shows, under "Opening…", a determinate bar (a native
+    `<progress max="100">` drawn with theme tokens, so its role and value come from the
+    element; captioned "Downloading the Spreadsheet editor… 45%" in the current language
+    and number format) that grows as the bytes arrive, counted against the sizes the
+    build recorded. The bar appears only once a download has run
     for 300 ms and, at its pace since its first bytes, has more than a second to go
     (with no bytes yet, after a second), so an editor read from the browser's caches
     shows nothing extra, even when the service worker takes a few hundred

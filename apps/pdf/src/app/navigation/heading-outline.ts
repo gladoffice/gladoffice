@@ -5,6 +5,7 @@ import {
   type HeadingPage,
 } from '@/engine/pdfium/heading-lines';
 import type { PdfDocument } from '@/engine/pdfium/document';
+import { yieldToMain } from '@gladoffice/platform/yield-to-main';
 
 export interface HeadingNode {
   title: string;
@@ -114,7 +115,7 @@ export async function scanHeadingOutline({
   pageCount,
   readPage,
   isCurrent,
-  yieldPage = () => new Promise<void>((resolve) => setTimeout(resolve, 0)),
+  yieldPage = yieldToMain,
 }: {
   pageCount: number;
   readPage(page: number, characterLimit: number): HeadingPage;

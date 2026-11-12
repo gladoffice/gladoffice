@@ -829,6 +829,10 @@ export default {
   'Slides per page': 'Diapositive per pagina',
   Current: 'Diapositiva corrente',
   'Page range': 'Intervallo di pagine',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Enter slide numbers from 1 to {count}, such as 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Enter page numbers from 1 to {count}, such as 1-3, 5',
   Paper: 'Carta',
   Letter: 'Lettera',
   'Black and white': 'Bianco e nero',

@@ -822,6 +822,10 @@ export default {
   'Slides per page': 'Trang chiếu mỗi trang',
   Current: 'Trang chiếu hiện tại',
   'Page range': 'Phạm vi trang',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Enter slide numbers from 1 to {count}, such as 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Enter page numbers from 1 to {count}, such as 1-3, 5',
   Paper: 'Giấy',
   Letter: 'Letter',
   'Black and white': 'Đen trắng',

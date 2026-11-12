@@ -77,6 +77,7 @@ export const ru = {
   appNumberFormat: 'Формат номера',
   appStartAt: 'Начать с',
   appContinueFromPrev: 'Продолжить с предыдущего раздела',
+  appStartAtError: 'Enter a whole number, or leave it blank to continue',
   appPgNumHintBlank:
     'Оставьте поле «Начать с» пустым, чтобы продолжить нумерацию предыдущего раздела',
   appPgNumAppliesTo: '; применяется к разделу {n}',
@@ -98,6 +99,7 @@ export const ru = {
   appPrintRangeCurrent: 'Текущая страница',
   appPrintRangeCustom: 'Настраиваемый диапазон',
   appPrintRangeHint: 'напр. 1,3,5-8',
+  appPrintRangeError: 'Enter pages from 1 to {n}, e.g. 1,3,5-8',
   appPrintPageCount: 'Страниц: {n}',
   appPrintRendering: 'Создание предварительного просмотра…',
   appPrintFailed: 'Сбой печати: {error}',

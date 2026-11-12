@@ -829,6 +829,10 @@ export default {
   'Slides per page': 'Slajdów na stronę',
   Current: 'Bieżący slajd',
   'Page range': 'Zakres stron',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Enter slide numbers from 1 to {count}, such as 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Enter page numbers from 1 to {count}, such as 1-3, 5',
   Paper: 'Papier',
   Letter: 'Letter',
   'Black and white': 'Czarno-biały',
