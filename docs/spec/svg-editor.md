@@ -193,8 +193,8 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
 
 ## Artwork in Design and Video
 
-Draft, 2026-11-12 (Beta line; the lead agrees the `packages/artboard` parts with the Video
-lead). The SVG editor's artwork is placed in Design and Video documents as an ordinary
+Lead decisions, 2026-11-12 (Beta line; the `packages/artboard` parts are agreed with the
+Video lead). The SVG editor's artwork is placed in Design and Video documents as an ordinary
 picture (`ImageElement`, `src` the file as a `data:image/svg+xml` URL). Nothing new in the
 document model and the `.glad` schema; nothing new in the shell's initial JS or the
 artboard's first chunk; no new dependency.
@@ -244,8 +244,10 @@ artboard's first chunk; no new dependency.
   picture (a closing `<style>*{animation:none!important}</style>` and the SMIL elements
   removed), so every still shows the un-animated drawing, the same in every browser: for
   the editor's files, the Design-mode artwork. It is applied to the page in
-  `mountRenderedPage`, to the document in the SVG export and the PowerPoint export (both
-  the PNG and the `asvg:svgBlip`); it needs no sampler.
+  `mountRenderedPage` and to the document in the SVG export; it needs no sampler. In
+  PowerPoint an animated SVG picture is its still PNG only, with no `asvg:svgBlip` (whether
+  PowerPoint honours the file's `<style>` rules is unknown); a still SVG keeps both. Live
+  thumbnails stay `<img>` as now.
 - **Website export:** unchanged: the file is its own asset in an `<img>` and plays from
   page load, looping as the file says (no script added).
 - **Video export:** an animated, `sampled` picture is a layer of its own, as a playing
@@ -263,8 +265,9 @@ artboard's first chunk; no new dependency.
   null; and `lottieToSvg(json)`: `importLottie`, then `serializeSvgFile`, with the import's
   warnings. It imports no Svelte component, store or `@gladoffice/artboard` module. The
   artboard loads it with `import()` only when an export or a drop needs it.
-  `@gladoffice/artboard` lists `@gladoffice/svg` as a dependency (the two workspaces then
-  name each other; modules do not cycle, as the entry imports nothing of the artboard).
+  `@gladoffice/artboard` lists `@gladoffice/svg` as a dependency, as it already lists
+  `@gladoffice/docs` and `@gladoffice/music` (the two workspaces then name each other;
+  modules do not cycle, as the entry imports nothing of the artboard).
 - **Lottie:** a `.json` dropped or pasted on the canvas or picked in Uploads (its picker
   also accepts `.json`) that is a Lottie animation (`isLottie`: an object with numeric
   `fr`, `ip`, `op`, `w`, `h` and a `layers` array) is converted with `lottieToSvg` and
@@ -272,13 +275,10 @@ artboard's first chunk; no new dependency.
   ("Some parts of {name} could not be imported."). Any other `.json` goes on to the
   window, as now. A Lottie animation in a HyperFrames import (video.md, 5) can take the
   same converter later; until the Video lead takes it, it stays left out with its note.
-- **Edit in the SVG editor (optional; the lead decides):** a context-menu item on an SVG
-  picture, where the host has linked tabs, opening it in a linked tab
-  (picture-editor.md, Linked tab) whose Save puts the drawing (the editor's saved file,
-  with its metadata) back as one undo step. It needs `openLinkedPicture` to keep an SVG's
-  type and `.svg` name (today every picture becomes `.png` or `.jpg`) and the link to name
-  the SVG editor (an `EditorLink.kind`, or `linkedKindFor` preferring `svg` for a linked
-  `.svg`), because a `.svg` otherwise opens in Code & Text. No other UI.
+- **Not in this step:** an "Edit in the SVG editor" command on a placed picture (a linked
+  tab, picture-editor.md, Linked tab) — it would need `openLinkedPicture` to keep an SVG's
+  type and `.svg` name and the link to name the SVG editor; it is new UI, so it waits for
+  the owner. Frame-exact scrubbing of artwork in the editor's timeline.
 - **Acceptance** (`packages/artboard` unit, `apps/svg` unit, `tools/check-web-build.mjs`,
   E2E `e2e/web/svg-artwork.spec.ts`): `an svg file becomes a picture with its own bytes
 and aspect`, `an svg that cannot be read shows the could-not-import toast on drop and
@@ -293,8 +293,7 @@ paste`, `svgArtworkOf tells a still, an animated and an SVG editor file apart`,
   `an animated picture from another app is still in the video export with a notice`,
   `the svg artwork code loads only when a document needs it`,
   `an animated SVG from the SVG editor plays in a design and moves in its video export`
-  (E2E); optional: `Edit in the SVG editor opens a linked tab and Save puts the drawing
-back`.
+  (E2E), `an animated svg picture goes to PowerPoint as its still PNG only`.
 
 ## Acceptance
 
