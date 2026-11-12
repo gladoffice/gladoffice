@@ -3,7 +3,6 @@
 // `w:altChunk` parts (docs/spec/docs-alt-chunks.md) and the AI's create_document
 // (docs/spec/docs-shared-agent.md) share it.
 import { encodeText } from '@gladoffice/platform'
-import { htmlToMarkdown } from '@gladoffice/markdown-docx'
 import { MARKUP_LIMITS, assertHtmlNesting } from '@gladoffice/markdown-docx/off-thread'
 import {
   FILE_TOO_COMPLEX,
@@ -68,6 +67,7 @@ export async function importHtml(
     diagnostics.push(diagnostic('html-active-content-removed', 'warning'))
   if (html.querySelector('img')) diagnostics.push(diagnostic('html-image-reference', 'warning'))
   for (const element of html.querySelectorAll(REMOVED)) element.remove()
+  const { htmlToMarkdown } = await import('@gladoffice/markdown-docx')
   const markdown = await htmlToMarkdown(template.innerHTML)
   const imported = await importMarkdownFile(encodeText(markdown, 'utf-8', false))
   if (!imported.ok) return imported

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { JSONContent } from '@tiptap/core'
 import { decodeText, encodeText } from '@gladoffice/platform'
-import { markdownToHtml } from '@gladoffice/markdown-docx'
 import {
   encodeSource,
   importMarkdownFile,
@@ -43,6 +42,7 @@ export function createTextFormatAdapter(format: 'txt' | 'html'): MarkdownSession
       if (format === 'html') {
         const exported = await exportMarkdownFile(document, source)
         if (!exported.ok) return exported
+        const { markdownToHtml } = await import('@gladoffice/markdown-docx')
         const html = (await markdownToHtml(exported.markdown, ''))
           .replace('charset="utf-8"', `charset="${source.encoding}"`)
           .replace(/\r\n|\r|\n/g, source.newline)

@@ -2,7 +2,6 @@
 import type { JSONContent } from '@tiptap/core'
 import { decodeText, encodeText, type TextEncodingName } from '@gladoffice/platform'
 import { buildBlankDocx, parseDocx, saveDocx, type NewImage } from '@gladoffice/docx-engine'
-import { mapDocToSaveBlocks, serializeMarkdown } from '@gladoffice/markdown-docx'
 import {
   MARKUP_LIMITS,
   isMarkupLimitError,
@@ -371,6 +370,7 @@ export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImp
       diagnostics.push(warning)
       source.warnings.push(warning)
     }
+    const { mapDocToSaveBlocks } = await import('@gladoffice/markdown-docx')
     const mapping = await mapDocToSaveBlocks(document, inlineImage)
     // The shared DOCX exporter starts every ordered list at one. Preserve the authored
     // start in its existing numbering options before writing the temporary document.
@@ -698,6 +698,7 @@ export async function exportMarkdownFile(
     )
   } else if (hasErrors(diagnostics)) return failed(diagnostics)
   try {
+    const { serializeMarkdown } = await import('@gladoffice/markdown-docx')
     const body = await serializeMarkdown(root)
     const markdown =
       source.frontmatter +
