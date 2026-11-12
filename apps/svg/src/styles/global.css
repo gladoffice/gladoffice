@@ -4033,6 +4033,7 @@
    coarse-pointer block, which stays last. */
 @media (max-width: 720px) {
   .gladoffice-svg {
+    --svg-timeline-label-width: 160px;
     grid-template-areas:
       'menu menu'
       'toolbar canvas'
@@ -4307,6 +4308,11 @@
 @media (pointer: coarse) {
   .gladoffice-svg {
     --svg-tool-rail-width: 56px;
+  }
+
+  /* the transport row fits its 44 px buttons */
+  .gladoffice-svg .timeline-dock {
+    grid-template-rows: auto minmax(0, 1fr);
   }
 
   .gladoffice-svg .tool-button,

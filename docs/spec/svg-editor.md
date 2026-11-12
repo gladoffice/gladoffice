@@ -392,8 +392,9 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   sliders a 10 px track in a 24 px input, checkbox rows 28 px high, None / Solid /
   Gradient, the zoom controls, the timing fields and the export Close 28 px high, the
   playhead head 16 px. With a coarse pointer the tool, transport, toggle and menu buttons
-  and the layer, bone and timeline rows are 44 px (one `@media (pointer: coarse)` block at
-  the end of the editor stylesheet). Layer eye and lock show on hover or focus with a
+  and the layer, bone and timeline rows are 44 px, and the timeline's transport row grows
+  to fit its buttons (one `@media (pointer: coarse)` block at the end of the editor
+  stylesheet). Layer eye and lock show on hover or focus with a
   mouse (a hidden or locked layer keeps its mark) and always with a coarse pointer, as the
   shell's hover controls (shell.md, Home choices).
 - **Phone layout** (owner, 2026-11-12): at 720 px and narrower the inspector (Properties,
@@ -402,7 +403,9 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   (`aria-expanded`) at the top of the band opens and closes it; it starts closed, and open
   it is 40 % of the window's height, its panel scrolling. The File row wraps, so the mode
   switch and Export stay in sight; the tool rail scrolls; in Animate the timeline spans the
-  width under the band and scrolls inside itself (its label column stays), its transport
+  width under the band and scrolls inside itself (its label column stays, narrowed from
+  264 to 160 px: the `--svg-timeline-label-width` property, which the timeline's pointer
+  and position maths read too), its transport
   row scrolling sideways and with no shortcut hint. The editor never scrolls sideways, also after a drag (its root
   clips). Wider windows keep the three columns and show no button. One
   `@media (max-width: 720px)` block, before the coarse-pointer block.
@@ -590,8 +593,10 @@ Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
 - `panel and timeline controls are 24 to 28 px`
 - `a coarse pointer raises buttons and rows to 44 px`
 - `a coarse pointer always shows layer eye and lock`
-- Phone layout (Look): `below 720 px the inspector is a band under the canvas`
-  (`styles/phone.test.ts`), `the Inspector button opens and closes the inspector`
+- `a coarse pointer grows the transport row to fit its buttons`
+- Phone layout (Look): `below 720 px the inspector is a band under the canvas`,
+  `below 720 px the timeline label column is 160 px` (`styles/phone.test.ts`), `the
+timeline reads its label column width from CSS` (`Timeline.layout.test.ts`), `the Inspector button opens and closes the inspector`
   (`SidePanel.test.ts`), `on a phone the canvas keeps the width and the inspector opens
 under it` (E2E)
 - `bring forward, send backward, to front and to back reorder within the parent`
