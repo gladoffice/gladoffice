@@ -4,7 +4,15 @@
  * and compressed one at a time, then packed into one ZIP. The codecs are passed in (the
  * editor's own, from `../convert`, in the app), so this runs without a canvas in tests.
  */
-import { decode, encodeAs, PICTURE_FORMATS, QUALITY_START, resizePixels, type PictureFormat, type Pixels } from '../convert'
+import {
+  decode,
+  encodeAs,
+  PICTURE_FORMATS,
+  QUALITY_START,
+  resizePixels,
+  type PictureFormat,
+  type Pixels,
+} from '../convert'
 
 /**
  * what the file picker accepts: what the Picture editor opens (its `ACCEPT` in
@@ -42,7 +50,11 @@ export const hasQuality = (format: PictureFormat | BatchTarget): boolean =>
   format !== 'keep' && QUALITY_START[PICTURE_FORMATS[format]] !== undefined
 
 /** the size a `width` × `height` picture is written at */
-export function plannedSize(width: number, height: number, resize: Resize): { width: number; height: number } {
+export function plannedSize(
+  width: number,
+  height: number,
+  resize: Resize,
+): { width: number; height: number } {
   const k =
     resize.mode === 'percent'
       ? resize.percent / 100
@@ -67,7 +79,9 @@ function ownFormat(name: string, type: string): PictureFormat | null {
 
 /** `name` written as `format`: its own extension when that is one of the format's, else the format's; unique in `taken` */
 export function outputName(name: string, format: PictureFormat, taken: Set<string>): string {
-  const ext = EXTENSIONS[format].includes(extension(name)) ? name.slice(name.lastIndexOf('.') + 1) : EXTENSIONS[format][0]!
+  const ext = EXTENSIONS[format].includes(extension(name))
+    ? name.slice(name.lastIndexOf('.') + 1)
+    : EXTENSIONS[format][0]!
   const stem = base(name)
   let candidate = `${stem}.${ext}`
   for (let n = 2; taken.has(candidate.toLowerCase()); n++) candidate = `${stem}-${n}.${ext}`
@@ -112,7 +126,11 @@ export interface BatchResult {
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
 /** converts `files` one at a time; a file that cannot be read or written is skipped with its reason */
-export async function convertPictures(files: readonly File[], options: BatchOptions, codec: BatchCodec): Promise<BatchResult> {
+export async function convertPictures(
+  files: readonly File[],
+  options: BatchOptions,
+  codec: BatchCodec,
+): Promise<BatchResult> {
   const result: BatchResult = { files: [], skipped: [], canceled: false }
   const taken = new Set<string>()
   const writes = options.writes ?? (() => true)
@@ -128,8 +146,14 @@ export async function convertPictures(files: readonly File[], options: BatchOpti
       const format = options.target !== 'keep' ? options.target : own && writes(own) ? own : 'png'
       const size = plannedSize(pixels.width, pixels.height, options.resize)
       const sized =
-        size.width === pixels.width && size.height === pixels.height ? pixels : codec.resize(pixels, size.width, size.height)
-      const blob = await codec.encode(sized, format, hasQuality(format) ? options.quality : undefined)
+        size.width === pixels.width && size.height === pixels.height
+          ? pixels
+          : codec.resize(pixels, size.width, size.height)
+      const blob = await codec.encode(
+        sized,
+        format,
+        hasQuality(format) ? options.quality : undefined,
+      )
       result.files.push({
         name: outputName(file.name, format, taken),
         bytes: new Uint8Array(await blob.arrayBuffer()),
@@ -149,7 +173,11 @@ export async function batchOutput(files: readonly BatchFile[]): Promise<BatchFil
   const { zipSync } = await import('fflate')
   const entries: Record<string, Uint8Array> = {}
   for (const f of files) entries[f.name] = f.bytes
-  return { name: 'pictures.zip', bytes: zipSync(entries, { level: 0 }), mimeType: 'application/zip' }
+  return {
+    name: 'pictures.zip',
+    bytes: zipSync(entries, { level: 0 }),
+    mimeType: 'application/zip',
+  }
 }
 
 /** the picture editor's own codecs: decode, Image size's resize and the format writers */

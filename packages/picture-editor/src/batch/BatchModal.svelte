@@ -23,7 +23,9 @@
     const wanted = code
     void stringsFor(wanted).then((next) => code === wanted && (strings = next))
   })
-  const ctx = { t: (key: Key, params?: Record<string, string | number>) => text(strings, code, key, params) }
+  const ctx = {
+    t: (key: Key, params?: Record<string, string | number>) => text(strings, code, key, params),
+  }
 
   let dialog: HTMLDialogElement
   $effect(() => dialog.showModal())

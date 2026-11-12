@@ -75,6 +75,7 @@ export default {
   description_viewers:
     'E-books, arquivos compactados, fontes, e-mail, agendas, notebooks, vídeo e modelos 3D',
   backToHome: 'Voltar ao Início',
+  viewersBatchPictures: 'Batch convert pictures',
   musicLibrary: 'Biblioteca musical',
   musicLibraryLoadFailed: 'Não foi possível carregar a biblioteca musical: {error}',
   untitled_docs: 'Documento sem título',

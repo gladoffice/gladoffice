@@ -54,7 +54,8 @@
   const targets = $derived(BATCH_TARGETS.filter((target) => target !== 'webp' || webp))
   let target = $state<BatchTarget>('keep')
   // the start of the chosen format's quality ("keep": JPEG's, for compress only)
-  const startQuality = (t: BatchTarget) => QUALITY_START[PICTURE_FORMATS[t === 'keep' ? 'jpeg' : t]] ?? 90
+  const startQuality = (t: BatchTarget) =>
+    QUALITY_START[PICTURE_FORMATS[t === 'keep' ? 'jpeg' : t]] ?? 90
   let quality = $state(startQuality('keep'))
   let mode = $state<Resize['mode']>('none')
   let percent = $state(50)
@@ -86,7 +87,8 @@
     return ctx.t(key ?? 'batchUnreadable')
   }
 
-  const whole = (n: number, min: number, max: number) => Math.min(max, Math.max(min, Math.round(Number(n) || min)))
+  const whole = (n: number, min: number, max: number) =>
+    Math.min(max, Math.max(min, Math.round(Number(n) || min)))
 
   async function run() {
     const signal = (controller = new AbortController()).signal
@@ -123,7 +125,9 @@
       const saved = await exportFile({ id: crypto.randomUUID(), lastModified: Date.now(), ...out })
       if (saved && !skipped.length) close()
     } catch (error) {
-      status = ctx.t('batchFailed', { error: error instanceof Error ? error.message : String(error) })
+      status = ctx.t('batchFailed', {
+        error: error instanceof Error ? error.message : String(error),
+      })
     } finally {
       running = false
       controller = undefined
@@ -145,9 +149,21 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pe-batch" {onkeydown} data-pe-batch>
   <h3>{ctx.t('batchConvert')}</h3>
-  <input bind:this={input} type="file" multiple accept={BATCH_ACCEPT} hidden onchange={added} data-pe-batch-input />
-  <button type="button" class="pe-text-button" disabled={running} onclick={() => input.click()} data-pe-batch-add
-    >{ctx.t('batchAdd')}…</button
+  <input
+    bind:this={input}
+    type="file"
+    multiple
+    accept={BATCH_ACCEPT}
+    hidden
+    onchange={added}
+    data-pe-batch-input
+  />
+  <button
+    type="button"
+    class="pe-text-button"
+    disabled={running}
+    onclick={() => input.click()}
+    data-pe-batch-add>{ctx.t('batchAdd')}…</button
   >
   {#if files.length}
     <ul class="pe-batch-files" data-pe-batch-files>
@@ -168,7 +184,12 @@
   {/if}
   <label
     ><span>{ctx.t('batchFormat')}</span>
-    <select value={target} disabled={running} onchange={(e) => chooseTarget(e.currentTarget.value as BatchTarget)} data-pe-batch-format>
+    <select
+      value={target}
+      disabled={running}
+      onchange={(e) => chooseTarget(e.currentTarget.value as BatchTarget)}
+      data-pe-batch-format
+    >
       {#each targets as t (t)}
         <option value={t}>{t === 'keep' ? ctx.t('batchKeep') : NAMES[t]}</option>
       {/each}
@@ -177,9 +198,14 @@
   {#if hasQuality(target) || target === 'keep'}
     <label
       ><span>{ctx.t('quality')}</span>
-      <input type="range" min="1" max="100" bind:value={quality} disabled={running} data-pe-batch-quality /><span class="pe-num"
-        >{quality}</span
-      ></label
+      <input
+        type="range"
+        min="1"
+        max="100"
+        bind:value={quality}
+        disabled={running}
+        data-pe-batch-quality
+      /><span class="pe-num">{quality}</span></label
     >
   {/if}
   <label
@@ -192,7 +218,15 @@
   >
   {#if mode === 'percent'}
     <label class="pe-batch-sub"
-      ><input type="number" class="pe-number" min="1" max="400" bind:value={percent} disabled={running} data-pe-batch-percent /> %</label
+      ><input
+        type="number"
+        class="pe-number"
+        min="1"
+        max="400"
+        bind:value={percent}
+        disabled={running}
+        data-pe-batch-percent
+      /> %</label
     >
   {:else if mode === 'fit'}
     <div class="pe-batch-sub pe-batch-fit">
@@ -218,7 +252,9 @@
     </div>
   {/if}
   {#if progress}
-    <p class="pe-batch-status" aria-live="polite" data-pe-batch-progress>{ctx.t('batchProgress', progress)}</p>
+    <p class="pe-batch-status" aria-live="polite" data-pe-batch-progress>
+      {ctx.t('batchProgress', progress)}
+    </p>
   {/if}
   {#if status}
     <p class="pe-batch-status" role="status" data-pe-batch-message>{status}</p>
@@ -228,19 +264,30 @@
       <h4>{ctx.t('batchSkipped')}</h4>
       <ul class="pe-batch-files">
         {#each skipped as entry, i (i)}
-          <li><span class="pe-batch-name">{entry.name}</span> <span class="pe-batch-reason">{entry.reason}</span></li>
+          <li>
+            <span class="pe-batch-name">{entry.name}</span>
+            <span class="pe-batch-reason">{entry.reason}</span>
+          </li>
         {/each}
       </ul>
     </div>
   {/if}
   <div class="pe-batch-buttons">
     {#if running}
-      <button type="button" class="pe-text-button" onclick={cancel} data-pe-batch-cancel>{ctx.t('cancel')}</button>
+      <button type="button" class="pe-text-button" onclick={cancel} data-pe-batch-cancel
+        >{ctx.t('cancel')}</button
+      >
     {:else}
-      <button type="button" class="pe-text-button" onclick={close} data-pe-batch-close>{ctx.t('close')}</button>
+      <button type="button" class="pe-text-button" onclick={close} data-pe-batch-close
+        >{ctx.t('close')}</button
+      >
     {/if}
-    <button type="button" class="pe-text-button pe-primary" disabled={running || !files.length} onclick={() => void run()} data-pe-batch-run
-      >{ctx.t('batchRun')}</button
+    <button
+      type="button"
+      class="pe-text-button pe-primary"
+      disabled={running || !files.length}
+      onclick={() => void run()}
+      data-pe-batch-run>{ctx.t('batchRun')}</button
     >
   </div>
 </div>

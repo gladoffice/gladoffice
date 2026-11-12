@@ -14,9 +14,16 @@ vi.mock('../src/convert', async (original) => ({
     const m = /^(\d+)x(\d+)$/.exec(await file.text())
     if (!m) throw new Error('bad')
     const [width, height] = [Number(m[1]), Number(m[2])]
-    return { pixels: { width, height, data: new Uint8ClampedArray(width * height * 4) }, type: 'image/png' }
+    return {
+      pixels: { width, height, data: new Uint8ClampedArray(width * height * 4) },
+      type: 'image/png',
+    }
   },
-  resizePixels: (_p: unknown, width: number, height: number) => ({ width, height, data: new Uint8ClampedArray(width * height * 4) }),
+  resizePixels: (_p: unknown, width: number, height: number) => ({
+    width,
+    height,
+    data: new Uint8ClampedArray(width * height * 4),
+  }),
   encodeAs: async (p: { width: number; height: number }, format: string, quality?: number) =>
     new Blob([`${format} ${p.width}x${p.height} ${quality ?? '-'}`]),
 }))
@@ -54,16 +61,27 @@ describe('batch dialog', () => {
     expect(input.accept).toBe(ACCEPT)
     expect($<HTMLButtonElement>('[data-pe-batch-run]').disabled).toBe(true)
 
-    await choose(input, [new File(['40x20'], 'a.png'), new File(['10x10'], 'b.png'), new File(['x'], 'c.png')])
+    await choose(input, [
+      new File(['40x20'], 'a.png'),
+      new File(['10x10'], 'b.png'),
+      new File(['x'], 'c.png'),
+    ])
     await choose(input, [new File(['8x8'], 'd.png')])
-    const names = () => [...container.querySelectorAll('[data-pe-batch-files] .pe-batch-name')].map((n) => n.textContent)
+    const names = () =>
+      [...container.querySelectorAll('[data-pe-batch-files] .pe-batch-name')].map(
+        (n) => n.textContent,
+      )
     expect(names()).toEqual(['a.png', 'b.png', 'c.png', 'd.png'])
     await fireEvent.click(container.querySelector('[aria-label="Remove d.png"]')!)
     expect(names()).toEqual(['a.png', 'b.png', 'c.png'])
 
     // the formats; the quality only where the format has one (and for Keep: compress only)
-    await waitFor(() => expect($('[data-pe-batch-format]').querySelectorAll('option')).toHaveLength(8))
-    const options = [...$('[data-pe-batch-format]').querySelectorAll('option')].map((o) => o.textContent)
+    await waitFor(() =>
+      expect($('[data-pe-batch-format]').querySelectorAll('option')).toHaveLength(8),
+    )
+    const options = [...$('[data-pe-batch-format]').querySelectorAll('option')].map(
+      (o) => o.textContent,
+    )
     expect(options).toEqual(['Keep', 'PNG', 'JPEG', 'WebP', 'AVIF', 'TIFF', 'BMP', 'ICO'])
     expect($('[data-pe-batch-quality]')).not.toBeNull()
     await fireEvent.change($('[data-pe-batch-format]'), { target: { value: 'png' } })
@@ -81,7 +99,9 @@ describe('batch dialog', () => {
 
     await fireEvent.click($('[data-pe-batch-run]'))
     await waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1))
-    const [file] = exportFile.mock.calls[0] as unknown as [{ name: string; bytes: Uint8Array; mimeType: string }]
+    const [file] = exportFile.mock.calls[0] as unknown as [
+      { name: string; bytes: Uint8Array; mimeType: string },
+    ]
     expect(file.name).toBe('pictures.zip')
     expect(file.mimeType).toBe('application/zip')
     const entries = unzipSync(file.bytes)
@@ -97,9 +117,13 @@ describe('batch dialog', () => {
 
   it('WebP is not offered where the browser cannot write it', async () => {
     webp.yes = false
-    const { container } = render(BatchDialog, { props: { ctx, close: () => {}, exportFile: async () => true } })
+    const { container } = render(BatchDialog, {
+      props: { ctx, close: () => {}, exportFile: async () => true },
+    })
     await new Promise((resolve) => setTimeout(resolve, 0))
-    const options = [...container.querySelectorAll('[data-pe-batch-format] option')].map((o) => o.textContent)
+    const options = [...container.querySelectorAll('[data-pe-batch-format] option')].map(
+      (o) => o.textContent,
+    )
     expect(options).toEqual(['Keep', 'PNG', 'JPEG', 'AVIF', 'TIFF', 'BMP', 'ICO'])
   })
   it('the batch dialog opens outside the editor in a modal and closes on Escape', async () => {
@@ -108,7 +132,9 @@ describe('batch dialog', () => {
       this.open = true
     }
     openBatch({ lang: () => 'en', exportFile: async () => true })
-    await waitFor(() => expect(document.querySelector('dialog[data-pe-batch-modal]')).not.toBeNull())
+    await waitFor(() =>
+      expect(document.querySelector('dialog[data-pe-batch-modal]')).not.toBeNull(),
+    )
     const dialog = document.querySelector<HTMLDialogElement>('dialog[data-pe-batch-modal]')!
     expect(dialog.open).toBe(true)
     expect(dialog.querySelector('h3')!.textContent).toBe('Batch convert')

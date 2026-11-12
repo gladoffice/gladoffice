@@ -634,6 +634,35 @@ export function codeConvertErrors(report) {
   return errors
 }
 
+/** the picture batch dialog and its logic (conversions.md, 4 and Budgets) */
+const pictureBatchModule = /packages\/picture-editor\/src\/batch\//
+
+/**
+ * Batch convert loads on its menu item or the Other viewers page's tool (conversions.md,
+ * Budgets): none of `packages/picture-editor/src/batch/` is in the initial shell or any
+ * editor's first open (the build's first-open lists and the preload's opening lists).
+ */
+export function pictureBatchErrors(report, preload = {}) {
+  const errors = []
+  const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
+  const firstOpen = new Map()
+  for (const lists of [report.firstOpen ?? {}, preload.opening ?? {}])
+    for (const [kind, files] of Object.entries(lists))
+      for (const file of files)
+        firstOpen.set(file, [...new Set([...(firstOpen.get(file) ?? []), kind])])
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const found = modules
+      .map((id) => id.replaceAll('\\', '/'))
+      .find((id) => pictureBatchModule.test(id))
+    if (!found) continue
+    const file = chunk.replace(/^worker:/, '')
+    if (initial.has(file)) errors.push(`Batch convert entered the initial shell: ${found}`)
+    for (const kind of firstOpen.get(file) ?? [])
+      errors.push(`Batch convert entered the ${kind} first open: ${found}`)
+  }
+  return errors
+}
+
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
 export function hostLimitErrors(site, files) {
   const errors = []
@@ -1076,6 +1105,7 @@ async function main() {
   errors.push(...pictureLazyErrors(report))
   errors.push(...slidesConversionErrors(report, previewPreload))
   errors.push(...codeConvertErrors(report))
+  errors.push(...pictureBatchErrors(report, previewPreload))
   errors.push(...pdfPictureDecoderErrors(report))
   console.log(
     `Picture formats (loaded on use): ${Object.entries(formats.sizes)

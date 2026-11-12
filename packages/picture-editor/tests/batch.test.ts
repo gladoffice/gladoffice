@@ -10,7 +10,13 @@ import type { PictureFormat } from '../src/convert'
 /** a fake picture file: its text is "W×H" (or anything else, which cannot be read) */
 const file = (name: string, text: string, type = '') => new File([text], name, { type })
 
-const TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', gif: 'image/gif', psd: 'image/vnd.adobe.photoshop', svg: 'image/svg+xml' }
+const TYPES: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  gif: 'image/gif',
+  psd: 'image/vnd.adobe.photoshop',
+  svg: 'image/svg+xml',
+}
 
 /** codecs without a canvas: decode reads "W×H", encode writes "format w×h q" */
 function fakeCodec(onDecode?: (name: string) => void) {
@@ -21,9 +27,16 @@ function fakeCodec(onDecode?: (name: string) => void) {
       if (!m) throw new Error('not a picture')
       const width = Number(m[1])
       const height = Number(m[2])
-      return { pixels: { width, height, data: new Uint8ClampedArray(width * height * 4) }, type: TYPES[f.name.split('.').pop()!] ?? '' }
+      return {
+        pixels: { width, height, data: new Uint8ClampedArray(width * height * 4) },
+        type: TYPES[f.name.split('.').pop()!] ?? '',
+      }
     }),
-    resize: vi.fn((_p, width: number, height: number) => ({ width, height, data: new Uint8ClampedArray(width * height * 4) })),
+    resize: vi.fn((_p, width: number, height: number) => ({
+      width,
+      height,
+      data: new Uint8ClampedArray(width * height * 4),
+    })),
     encode: vi.fn(
       async (p, format: PictureFormat, quality?: number) =>
         new Blob([`${format} ${p.width}x${p.height} ${quality ?? '-'}`]),
@@ -41,7 +54,12 @@ describe('batch pictures', () => {
     const progress: string[] = []
     const result = await convertPictures(
       files,
-      { target: 'webp', quality: 75, resize: { mode: 'none' }, progress: (n, total) => progress.push(`${n}/${total}`) },
+      {
+        target: 'webp',
+        quality: 75,
+        resize: { mode: 'none' },
+        progress: (n, total) => progress.push(`${n}/${total}`),
+      },
       codec,
     )
     expect(progress).toEqual(['1/3', '2/3', '3/3'])
@@ -74,7 +92,12 @@ describe('batch pictures', () => {
       codec,
     )
     expect(kept.files.map((f) => f.name)).toEqual(['c.png', 'd.jpeg', 'e.png', 'f.psd'])
-    expect(kept.files.map((f) => text(f.bytes))).toEqual(['png 4x4 -', 'jpeg 4x4 50', 'png 4x4 -', 'psd 4x4 -'])
+    expect(kept.files.map((f) => text(f.bytes))).toEqual([
+      'png 4x4 -',
+      'jpeg 4x4 50',
+      'png 4x4 -',
+      'psd 4x4 -',
+    ])
     // a format this browser cannot write is kept as PNG
     const noWebp = await convertPictures(
       [file('g.webp', '4x4', 'image/webp')],
@@ -85,13 +108,31 @@ describe('batch pictures', () => {
   })
 
   it('fit within never enlarges and keeps proportions', async () => {
-    expect(plannedSize(4000, 2000, { mode: 'fit', width: 1000, height: 1000 })).toEqual({ width: 1000, height: 500 })
-    expect(plannedSize(300, 900, { mode: 'fit', width: 200, height: 200 })).toEqual({ width: 67, height: 200 })
-    expect(plannedSize(400, 200, { mode: 'fit', width: 1000, height: 1000 })).toEqual({ width: 400, height: 200 })
-    expect(plannedSize(400, 200, { mode: 'fit', width: 4000, height: 100 })).toEqual({ width: 200, height: 100 })
-    expect(plannedSize(1000, 1, { mode: 'fit', width: 10, height: 10 })).toEqual({ width: 10, height: 1 })
+    expect(plannedSize(4000, 2000, { mode: 'fit', width: 1000, height: 1000 })).toEqual({
+      width: 1000,
+      height: 500,
+    })
+    expect(plannedSize(300, 900, { mode: 'fit', width: 200, height: 200 })).toEqual({
+      width: 67,
+      height: 200,
+    })
+    expect(plannedSize(400, 200, { mode: 'fit', width: 1000, height: 1000 })).toEqual({
+      width: 400,
+      height: 200,
+    })
+    expect(plannedSize(400, 200, { mode: 'fit', width: 4000, height: 100 })).toEqual({
+      width: 200,
+      height: 100,
+    })
+    expect(plannedSize(1000, 1, { mode: 'fit', width: 10, height: 10 })).toEqual({
+      width: 10,
+      height: 1,
+    })
     expect(plannedSize(41, 21, { mode: 'percent', percent: 50 })).toEqual({ width: 21, height: 11 })
-    expect(plannedSize(41, 21, { mode: 'percent', percent: 200 })).toEqual({ width: 82, height: 42 })
+    expect(plannedSize(41, 21, { mode: 'percent', percent: 200 })).toEqual({
+      width: 82,
+      height: 42,
+    })
     expect(plannedSize(41, 21, { mode: 'none' })).toEqual({ width: 41, height: 21 })
 
     const codec = fakeCodec()
@@ -109,14 +150,24 @@ describe('batch pictures', () => {
     const codec = fakeCodec()
     const result = await convertPictures(
       [file('bad.png', 'garbage'), file('ok.png', '2x2')],
-      { target: 'jpeg', resize: { mode: 'none' }, reason: (error) => `why: ${(error as Error).message}` },
+      {
+        target: 'jpeg',
+        resize: { mode: 'none' },
+        reason: (error) => `why: ${(error as Error).message}`,
+      },
       codec,
     )
     expect(result.skipped).toEqual([{ name: 'bad.png', reason: 'why: not a picture' }])
     expect(result.files.map((f) => f.name)).toEqual(['ok.jpg'])
     // a file that cannot be written is skipped too
-    codec.encode.mockRejectedValueOnce(Object.assign(new Error('no WebP here'), { name: 'WebpUnsupported' }))
-    const failed = await convertPictures([file('x.png', '2x2')], { target: 'webp', resize: { mode: 'none' } }, codec)
+    codec.encode.mockRejectedValueOnce(
+      Object.assign(new Error('no WebP here'), { name: 'WebpUnsupported' }),
+    )
+    const failed = await convertPictures(
+      [file('x.png', '2x2')],
+      { target: 'webp', resize: { mode: 'none' } },
+      codec,
+    )
     expect(failed.files).toEqual([])
     expect(failed.skipped).toEqual([{ name: 'x.png', reason: 'no WebP here' }])
     // the one result is exported as itself
@@ -132,7 +183,12 @@ describe('batch pictures', () => {
     const progress: number[] = []
     const result = await convertPictures(
       files,
-      { target: 'png', resize: { mode: 'none' }, signal: cancel.signal, progress: (n) => progress.push(n) },
+      {
+        target: 'png',
+        resize: { mode: 'none' },
+        signal: cancel.signal,
+        progress: (n) => progress.push(n),
+      },
       codec,
     )
     // the second file still finishes; nothing after it starts

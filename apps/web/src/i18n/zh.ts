@@ -72,6 +72,7 @@ export default {
   label_viewers: '其他查看器',
   description_viewers: '电子书、压缩包、字体、电子邮件、日历、Notebook、视频和3D模型',
   backToHome: '返回主页',
+  viewersBatchPictures: 'Batch convert pictures',
   musicLibrary: '音乐库',
   musicLibraryLoadFailed: '音乐库加载失败：{error}',
   untitled_docs: '未命名文档',

@@ -74,6 +74,7 @@ export default {
   description_viewers:
     'Sách điện tử, tệp nén, phông chữ, email, lịch, notebook, video và mô hình 3D',
   backToHome: 'Quay lại Trang chủ',
+  viewersBatchPictures: 'Batch convert pictures',
   musicLibrary: 'Thư viện nhạc',
   musicLibraryLoadFailed: 'Không tải được thư viện nhạc: {error}',
   untitled_docs: 'Tài liệu chưa đặt tên',

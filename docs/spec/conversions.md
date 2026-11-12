@@ -191,6 +191,31 @@ tool, when that page exists): a dialog over several chosen files.
 - Output: one ZIP (`fflate`) named `pictures.zip`, handed to the shell's export (it picks
   the destination); a single file is exported as itself.
 
+As built (2026-11-12), in `packages/picture-editor/src/batch/`: `batch.ts` (the plan and
+the run, with the codecs passed in: the editor's own from `@gladoffice/picture-editor/codec`
+in the app), `BatchDialog.svelte`, and `open.ts` with `BatchModal.svelte`
+(`@gladoffice/picture-editor/batch`) for use outside the editor.
+
+- The dialog: Add pictures… (several at once; the picker accepts what the Picture editor
+  opens), the chosen files with a Remove button each, Format (Keep, PNG, JPEG, WebP, AVIF,
+  TIFF, BMP, ICO; WebP only where the browser writes it), Quality 1–100 for JPEG, WebP and
+  AVIF (starting at the editor's Save As values) and for Keep, Resize (None; Percent,
+  1–400; Fit within width × height px), the progress line, Close, Convert, and Cancel while
+  it runs. After a run the skipped files are listed with their reasons (the editor's own
+  message for HEIC, JPEG XL and a RAW without preview; else "This file cannot be read as
+  a picture."); with nothing skipped the dialog closes once the file is exported.
+- Keep writes each file in its own format when the editor writes it (by the decoded type,
+  else the extension; its own extension is kept), else PNG; with a quality this is
+  "compress only" (the quality applies to the JPEG, WebP and AVIF files). Output names take
+  the new extension and are made unique (`a.webp`, `a-2.webp`). The ZIP is stored, not
+  deflated. Cancel finishes the current file and exports nothing; closing the dialog
+  cancels too.
+- In the Picture tab the dialog opens beside the canvas like Image size; on the Other
+  viewers page, **Batch convert pictures** after the viewers' grid opens it in a modal
+  over the page, without a Picture tab (viewers.md, Shell). Both hand the result to the
+  shell's export. The dialog, `batch.ts` and `fflate` load on use
+  (`pictureBatchErrors` in `tools/check-web-build.mjs`).
+
 Acceptance (`packages/picture-editor/tests/batch.test.ts`):
 
 - `several pictures convert to the chosen format into one ZIP`
@@ -198,8 +223,14 @@ Acceptance (`packages/picture-editor/tests/batch.test.ts`):
 - `an unreadable file is skipped and reported`
 - `Cancel stops after the current file`
 
-E2E (`e2e/web/picture-convert.spec.ts`): `Batch convert turns two PNG files into a ZIP of
-WebP files`.
+The dialog (`packages/picture-editor/tests/batch-dialog.test.ts`): `the batch dialog lists
+the chosen files and hands one ZIP to the export`, `WebP is not offered where the browser
+cannot write it`, `the batch dialog opens outside the editor in a modal and closes on
+Escape`; the page's tool (`apps/web/tests/components/viewers-page.test.ts`): `Batch convert
+pictures opens the picture batch dialog without a Picture tab`.
+
+E2E (`e2e/web/picture-batch.spec.ts`): `Batch convert turns two PNG files into a ZIP of
+WebP files` (PNG on WebKit, whose canvas does not write WebP).
 
 ## 5. Data and subtitle conversions (Code & Text Save As)
 

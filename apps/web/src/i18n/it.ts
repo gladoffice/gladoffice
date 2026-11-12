@@ -74,6 +74,7 @@ export default {
   label_viewers: 'Altri visualizzatori',
   description_viewers: 'E-book, archivi, caratteri, email, calendari, notebook, video e modelli 3D',
   backToHome: 'Torna alla Home',
+  viewersBatchPictures: 'Batch convert pictures',
   musicLibrary: 'Libreria musicale',
   musicLibraryLoadFailed: 'Impossibile caricare la libreria musicale: {error}',
   untitled_docs: 'Documento senza titolo',
