@@ -78,6 +78,8 @@ export default {
   label_video: 'Видео',
   label_model: '3D-модель',
   label_hex: 'Hex',
+  label_paged: 'DjVu & XPS',
+  label_cad: 'CAD drawing',
   looksLike: '{name} похож на файл {format}; открыт в приложении {app}',
   label_viewers: 'Другие просмотрщики',
   description_viewers:
@@ -160,6 +162,7 @@ export default {
   saveFormat_glb: 'Двоичная 3D-модель glTF (.glb)',
   saveFormat_obj: '3D-модель Wavefront OBJ (.obj)',
   saveFormat_stl: '3D-модель STL (.stl)',
+  saveFormat_svg: 'SVG Image (.svg)',
   saveFormat_wav: 'Аудио WAV, 16 бит (.wav)',
   saveFormat_wav24: 'Аудио WAV, 24 бита (.wav)',
   saveFormat_mp3: 'Аудио MP3 (.mp3)',

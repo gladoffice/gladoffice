@@ -74,7 +74,7 @@ on Home, the viewers page, tabs and recent files, and its accent (`--kind-<kind>
 from the kind each viewer passes it; the values are in shell.md, Kind colours. The Other
 viewers card stays neutral (`--text-secondary`). Audio has its own colour, teal (audio.md). Tile glyphs are lucide icons copied into `apps/web/src/vendor/lucide`:
 `book-open`, `file-archive`, `type`, `mail`, `calendar-days`, `notebook-text`, `film`,
-`box`, and `audio-lines` for Audio.
+`box`, `book-copy` (DjVu & XPS), `drafting-compass` (CAD drawing), and `audio-lines` for Audio.
 
 ## The viewer frame
 
@@ -146,7 +146,7 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
   email, calendars, notebooks, video and 3D models"), a link to `#/viewers`. It has no
   format bubbles, no template count, and Hide and Move like the other cards.
 - **Other viewers page** (`#/viewers`). A shell page like the gallery's route: a heading
-  "Other viewers", a Back to Home link, and a grid of the eight viewers in the table's
+  "Other viewers", a Back to Home link, and a grid of the ten viewers in the table's
   order, each a button with its tile, its name and the extensions it opens (lower case,
   as on the format bubbles). Choosing one asks for a file with that viewer's extensions
   and opens it in that viewer's tab. After the grid one tool button, **Batch convert
@@ -185,7 +185,7 @@ Acceptance:
 - `an OOXML, EPUB, FBZ or CBZ file is never routed to the archive viewer` (same file)
 - `Home shows Audio and one Other viewers card after Picture` (`apps/web/tests/components/home.test.ts`)
 - `the Other viewers card is a link to the viewers page and has no format bubbles` (same file)
-- `the Other viewers page lists the eight viewers with their names and extensions`
+- `the Other viewers page lists the ten viewers with their names and extensions`
   (`apps/web/tests/components/viewers-page.test.ts`)
 - `choosing a viewer asks for a file of its formats and opens it in that viewer` (same file)
 - `a viewer's Save As keeps the tab on the original file` (`apps/web/tests/workspace-viewers.test.ts`)
@@ -200,7 +200,7 @@ Every viewer integrates with AI the way the editors do ([ai.md](ai.md)): an agen
 CLI and MCP server for outside agents. Viewers are read-mostly: the agent reads the open
 file and may run the viewer's Save As conversions; it never changes the file.
 
-- **Domain.** `AgentDomain` gains `viewer` (all eight viewers and the hex viewer) and
+- **Domain.** `AgentDomain` gains `viewer` (all ten viewers and the hex viewer) and
   `audio` (audio.md). The surface is built by `@gladoffice/viewer-kit`
   (`viewerAgent(kind, reader, converters, host)` in `src/agent.ts`, `host` giving the
   file's name, a conversion and the shell's export), loaded with the first agent call,

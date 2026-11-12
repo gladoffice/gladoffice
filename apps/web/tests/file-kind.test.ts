@@ -459,6 +459,8 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
     notebook: ['ipynb'],
     video: ['mp4', 'webm', 'mov', 'm4v'],
     model: ['glb', 'gltf', 'obj', 'stl'],
+    paged: ['djvu', 'djv', 'xps', 'oxps'],
+    cad: ['dxf'],
   }
 
   it("each viewer's extensions route to its kind", () => {
@@ -491,6 +493,10 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
       ['audio/flac', 'audio'],
       ['application/x-ipynb+json', 'notebook'],
       ['text/x-vcard', 'calendar'],
+      ['image/vnd.djvu', 'paged'],
+      ['application/vnd.ms-xpsdocument', 'paged'],
+      ['application/oxps', 'paged'],
+      ['image/vnd.dxf', 'cad'],
     ])
       expect(fileKind('download', mime), mime).toBe(kind)
     // audio is an editor, not a viewer

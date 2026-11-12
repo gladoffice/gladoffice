@@ -25,6 +25,8 @@ export const editorKinds = [
   'notebook',
   'video',
   'model',
+  'paged',
+  'cad',
   // after the viewer, which stays the first to open a model (docs/spec/scene3d.md)
   'scene3d',
   'hex',
@@ -43,6 +45,8 @@ export const viewerKinds = [
   'notebook',
   'video',
   'model',
+  'paged',
+  'cad',
 ] as const satisfies readonly EditorKind[]
 // `hex` is a viewer too, though no page or link lists it (docs/spec/conversions.md, Unknown files)
 export type ViewerKind = (typeof viewerKinds)[number] | 'hex'
@@ -212,6 +216,9 @@ export const editors: Record<
   notebook: { extensions: ['ipynb'], typical: 1, viewer: true },
   video: { extensions: ['mp4', 'webm', 'mov', 'm4v'], typical: 1, viewer: true },
   model: { extensions: ['glb', 'gltf', 'obj', 'stl'], typical: 1, viewer: true },
+  // Beta: DjVu and XPS pages, DXF drawings (docs/spec/viewers.md, Fixed-page documents, CAD drawing)
+  paged: { extensions: ['djvu', 'djv', 'xps', 'oxps'], typical: 1, viewer: true },
+  cad: { extensions: ['dxf'], typical: 1, viewer: true },
   // the 3D editor (docs/spec/scene3d.md): writes GLB, opens the others as new scenes
   scene3d: {
     extensions: ['glb', 'gltf', 'obj', 'stl'],
@@ -436,6 +443,11 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'model/gltf+json': 'model',
     'model/obj': 'model',
     'model/stl': 'model',
+    'image/vnd.djvu': 'paged',
+    'image/x-djvu': 'paged',
+    'application/vnd.ms-xpsdocument': 'paged',
+    'application/oxps': 'paged',
+    'image/vnd.dxf': 'cad',
   }
   const mime = mimeType.toLowerCase()
   return mimeKinds[mime] ?? (mime.startsWith('text/') ? 'code' : undefined)

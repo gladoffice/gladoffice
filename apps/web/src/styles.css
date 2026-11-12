@@ -578,6 +578,18 @@ h2 {
   --file-on: var(--kind-hex-on-accent);
   --gladoffice-tile-glyph: var(--kind-hex-ink);
 }
+.paged {
+  --file-color: var(--kind-paged-accent);
+  --file-tile: var(--kind-paged);
+  --file-on: var(--kind-paged-on-accent);
+  --gladoffice-tile-glyph: var(--kind-paged-ink);
+}
+.cad {
+  --file-color: var(--kind-cad-accent);
+  --file-tile: var(--kind-cad);
+  --file-on: var(--kind-cad-on-accent);
+  --gladoffice-tile-glyph: var(--kind-cad-ink);
+}
 .viewers {
   --file-color: var(--text-secondary);
   --file-tile: var(--text-secondary);

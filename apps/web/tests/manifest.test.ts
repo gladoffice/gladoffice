@@ -31,6 +31,8 @@ describe('web app manifest', () => {
       'notebook',
       'video',
       'model',
+      'paged',
+      'cad',
       'audio',
     ] as const)
       for (const extension of editors[kind].extensions)

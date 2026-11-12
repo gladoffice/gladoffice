@@ -79,6 +79,8 @@ export default {
   label_video: 'Video',
   label_model: '3D-Modell',
   label_hex: 'Hex',
+  label_paged: 'DjVu & XPS',
+  label_cad: 'CAD drawing',
   looksLike: '{name} sieht aus wie eine {format}-Datei; geöffnet mit {app}',
   label_viewers: 'Weitere Viewer',
   description_viewers:
@@ -164,6 +166,7 @@ export default {
   saveFormat_glb: 'glTF-Binär-3D-Modell (.glb)',
   saveFormat_obj: 'Wavefront-OBJ-3D-Modell (.obj)',
   saveFormat_stl: 'STL-3D-Modell (.stl)',
+  saveFormat_svg: 'SVG Image (.svg)',
   saveFormat_wav: 'WAV-Audio, 16 Bit (.wav)',
   saveFormat_wav24: 'WAV-Audio, 24 Bit (.wav)',
   saveFormat_mp3: 'MP3-Audio (.mp3)',

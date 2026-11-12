@@ -77,6 +77,8 @@ export default {
   label_video: 'Video',
   label_model: 'Mô hình 3D',
   label_hex: 'Hex',
+  label_paged: 'DjVu & XPS',
+  label_cad: 'CAD drawing',
   looksLike: '{name} có vẻ là tệp {format}; đã mở bằng {app}',
   label_viewers: 'Trình xem khác',
   description_viewers:
@@ -159,6 +161,7 @@ export default {
   saveFormat_glb: 'Mô hình 3D glTF nhị phân (.glb)',
   saveFormat_obj: 'Mô hình 3D Wavefront OBJ (.obj)',
   saveFormat_stl: 'Mô hình 3D STL (.stl)',
+  saveFormat_svg: 'SVG Image (.svg)',
   saveFormat_wav: 'Âm thanh WAV 16 bit (.wav)',
   saveFormat_wav24: 'Âm thanh WAV 24 bit (.wav)',
   saveFormat_mp3: 'Âm thanh MP3 (.mp3)',

@@ -187,6 +187,8 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | Video viewer  | `#BCBDF3`   | `#5457E0`     | `#3135DA`    | `#BCBDF3`    | `#DFDFF9`   |
   | 3D model      | `#F6BF8C`   | `#9F530C`     | `#793F09`    | `#F6BF8C`    | `#F9D4B2`   |
   | Hex           | `#F0B7CF`   | `#C22869`     | `#A01F56`    | `#F0B7CF`    | `#F6D3E2`   |
+  | DjVu & XPS    | `#E0ACE3`   | `#8F5194`     | `#7A3D7F`    | `#E0ACE3`    | `#EFC7F0`   |
+  | CAD drawing   | `#FEACA1`   | `#A84C43`     | `#913831`    | `#FEACA1`    | `#FFC8BF`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
@@ -227,6 +229,15 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   passes as given (as text on `#F6F7F9` at least 5.1:1, white on it at least 5.5:1); the
   hovers, not given, are the same hue 8 lightness points darker (light) or lighter (dark).
   The hex viewer (conversions.md, Unknown files) has its own hovers, `#A01F56` and `#F6D3E2`.
+  **Beta viewers (lead's choice, 2026-11-12; the owner confirms):** DjVu & XPS is a soft
+  orchid and CAD drawing a soft coral, the two hues the viewers' soft tiles left apart
+  (CIELAB distance of the tile to every other tile: orchid 17.1 to Hex and 18.5 to the Video
+  viewer; coral 20.9 to E-book and 21.9 to 3D model; of the light accent to every other
+  accent: 34.5 to Image, 24.1 to E-book). Glyphs (`--kind-<kind>-ink`): DjVu & XPS
+  `#471D4C` (7.22:1 on its tile), CAD drawing `#5C1D1A` (7.07:1). Light accents: white
+  text on `#8F5194` 5.57:1 and on `#A84C43` 5.56:1, as text on `#F6F7F9` 5.19:1 and
+  5.18:1; the hovers take white at 7.50:1 and 7.46:1. Dark accents (the tiles): `#18191D`
+  text 9.35:1 and 9.73:1, on their hovers 11.79:1 and 11.93:1.
   Docs, Sheets and PDF keep their colours. Text on an accent is white in the light theme
   and `#18191D` in the dark one; the shared File button instead keeps Docs' surface-colour
   text (Shared editor File menu below). The rule: the base colour is for tiles and graphics with
