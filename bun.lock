@@ -569,6 +569,7 @@
         "@gladoffice/docs-core": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/ebook": "*",
+        "@gladoffice/fonts": "*",
         "@gladoffice/markdown-docx": "*",
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pdf2docx": "*",
