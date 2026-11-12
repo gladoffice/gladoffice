@@ -180,7 +180,7 @@ async function exportFile(page: Page, dialog: Dialog, testInfo: TestInfo): Promi
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
   const download = await next
   // the document's name and one extension
-  expect(download.suggestedFilename()).toMatch(/^[^.]+\.(mp4|webm|gif)$/)
+  expect(download.suggestedFilename()).toMatch(/^[^.]+\.(mp4|webm|gif|png|webp)$/)
   const path = testInfo.outputPath(download.suggestedFilename())
   await download.saveAs(path)
   return readFileSync(path)
@@ -493,6 +493,78 @@ test('an animated deck exports to a looping GIF of the planned length', async ({
       total += bytes.readUInt16LE(i + 4)
   expect(total).toBe(Math.round(plan.duration / 10))
   expect(bytes.includes(Buffer.from('NETSCAPE2.0'))).toBe(true)
+})
+
+test('an animated deck exports to APNG and animated WebP of the planned length', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  test.skip(browserName !== 'chromium', 'the readback decodes with WebCodecs ImageDecoder')
+  test.setTimeout(240_000)
+  const doc = animatedDeck()
+  const plan = planVideo(doc, { pages: [0, 1, 2], perPage: 3000 })
+  const frames = frameCount(plan, 10)
+  /** the browser's own frame count of an animated image (ImageDecoder) */
+  const decoded = (bytes: Buffer, type: string) =>
+    page.evaluate(
+      async ([b64, type]) => {
+        const bin = atob(b64!)
+        const data = new Uint8Array(bin.length)
+        for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i)
+        const decoder = new ImageDecoder({ data, type: type! })
+        await decoder.tracks.ready
+        return decoder.tracks.selectedTrack!.frameCount
+      },
+      [bytes.toString('base64'), type],
+    )
+
+  // APNG: a PNG with acTL, fcTL delays (frames over the rate) adding up to the length
+  let dialog = await openExport(page, doc)
+  await dialog.getByTitle('Export as Animated GIF').click()
+  await choose(dialog, ['APNG', '360p', '10 fps', '3 s', 'All (3)'])
+  const apng = await exportFile(page, dialog, testInfo)
+  expect([...apng.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  expect([apng.readUInt32BE(16), apng.readUInt32BE(20)]).toEqual([640, 360])
+  let written = 0
+  let delays = 0
+  for (let at = 8; at < apng.length;) {
+    const n = apng.readUInt32BE(at)
+    const type = apng.toString('latin1', at + 4, at + 8)
+    if (type === 'acTL') {
+      written = apng.readUInt32BE(at + 8)
+      expect(apng.readUInt32BE(at + 12)).toBe(0)
+    }
+    if (type === 'fcTL') delays += apng.readUInt16BE(at + 28) / apng.readUInt16BE(at + 30)
+    at += 12 + n
+  }
+  expect(written).toBeGreaterThan(1)
+  expect(delays * 10).toBeCloseTo(frames, 6)
+  expect(await decoded(apng, 'image/png')).toBe(written)
+
+  // animated WebP: VP8X, ANIM looping forever, ANMF durations adding up to the length in ms
+  await page.goto('about:blank')
+  dialog = await openExport(page, doc)
+  await dialog.getByTitle('Export as Animated GIF').click()
+  await choose(dialog, ['WebP', '360p', '10 fps', '3 s', 'All (3)'])
+  const webp = await exportFile(page, dialog, testInfo)
+  expect(webp.toString('latin1', 0, 4)).toBe('RIFF')
+  expect(webp.toString('latin1', 8, 16)).toBe('WEBPVP8X')
+  expect([webp.readUIntLE(24, 3) + 1, webp.readUIntLE(27, 3) + 1]).toEqual([640, 360])
+  let anmf = 0
+  let ms = 0
+  for (let at = 12; at < webp.length;) {
+    const type = webp.toString('latin1', at, at + 4)
+    const n = webp.readUInt32LE(at + 4)
+    if (type === 'ANIM') expect(webp.readUInt16LE(at + 12)).toBe(0)
+    if (type === 'ANMF') {
+      anmf++
+      ms += webp.readUIntLE(at + 20, 3)
+    }
+    at += 8 + n + (n % 2)
+  }
+  expect(anmf).toBeGreaterThan(1)
+  expect(ms).toBe(frames * 100)
+  expect(await decoded(webp, 'image/webp')).toBe(anmf)
 })
 
 test('a mobile-video template exports to video', async ({ page }, testInfo) => {
