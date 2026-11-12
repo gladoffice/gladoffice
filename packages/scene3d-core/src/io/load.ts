@@ -3,18 +3,40 @@
  * Reading a model (docs/spec/viewers.md, 3D model) with three.js's own loaders, from the
  * file's bytes. Nothing the file names outside itself is fetched: a glTF's outside buffers
  * stop it with their names, its outside pictures are left blank and named, and an OBJ's
- * material library is named and not read.
+ * material library is named and not read. The decoders a glTF lists load on use
+ * (decoders.ts).
  */
-import { DoubleSide, Group, LoadingManager, Mesh, MeshStandardMaterial, type Object3D } from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import {
+  DoubleSide,
+  Group,
+  LoadingManager,
+  Mesh,
+  MeshStandardMaterial,
+  Texture,
+  type AnimationClip,
+  type Object3D,
+  type WebGLRenderer,
+} from 'three'
+import { GLTFLoader, type GLTFParser } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
-import { ModelError, gltfJson, inside, missingDecoders, outsideFiles } from './gltf'
+import {
+  ModelError,
+  type GltfJson,
+  gltfJson,
+  inside,
+  ktx2Pictures,
+  neededDecoders,
+  outsideFiles,
+  requires,
+} from './gltf'
 
 export interface LoadedModel {
   object: Object3D
   /** outside files the model names, not loaded */
   missing: string[]
+  /** the file's animations (glTF; none for OBJ and STL), tracks naming nodes by name */
+  animations: AnimationClip[]
 }
 
 /** a transparent 1 × 1 PNG, in place of a picture the model names outside itself */
@@ -25,7 +47,16 @@ const BLANK =
 const plain = () =>
   new MeshStandardMaterial({ color: 0xb0b0b0, roughness: 0.6, metalness: 0, side: DoubleSide })
 
-export async function loadModel(bytes: Uint8Array, name: string): Promise<LoadedModel> {
+export interface LoadOptions {
+  /** the view's renderer, for KTX2 textures; without it they are left blank and named */
+  renderer?: WebGLRenderer
+}
+
+export async function loadModel(
+  bytes: Uint8Array,
+  name: string,
+  options: LoadOptions = {},
+): Promise<LoadedModel> {
   const ext = /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase()
   const buffer = bytes.slice().buffer
   try {
@@ -33,24 +64,43 @@ export async function loadModel(bytes: Uint8Array, name: string): Promise<Loaded
       const geometry = new STLLoader().parse(buffer)
       const material = plain()
       if (geometry.hasAttribute('color')) material.vertexColors = true
-      return { object: new Group().add(new Mesh(geometry, material)), missing: [] }
+      return {
+        object: new Group().add(new Mesh(geometry, material)),
+        missing: [],
+        animations: [],
+      }
     }
     if (ext === 'obj') {
       const text = new TextDecoder().decode(bytes)
       const object = new OBJLoader().parse(text)
       const missing = [...text.matchAll(/^\s*mtllib\s+(.+?)\s*$/gm)].map((m) => m[1]!)
-      return { object, missing }
+      return { object, missing, animations: [] }
     }
   } catch {
     throw new ModelError('unreadable')
   }
-  return loadGltf(bytes, buffer)
+  return loadGltf(bytes, buffer, options)
 }
 
-async function loadGltf(bytes: Uint8Array, buffer: ArrayBuffer): Promise<LoadedModel> {
+/** in place of three's KTX2 reader where nothing transcodes: each KTX2 texture blank */
+const blankKtx2 = (parser: GLTFParser) => ({
+  name: 'KHR_texture_basisu',
+  loadTexture(index: number) {
+    const json = parser.json as GltfJson
+    if (json.textures?.[index]?.extensions?.KHR_texture_basisu?.source === undefined) return null
+    const texture = new Texture()
+    texture.flipY = false
+    parser.associations.set(texture, { textures: index })
+    return Promise.resolve(texture)
+  },
+})
+
+async function loadGltf(
+  bytes: Uint8Array,
+  buffer: ArrayBuffer,
+  options: LoadOptions,
+): Promise<LoadedModel> {
   const json = gltfJson(bytes)
-  const decoders = missingDecoders(json)
-  if (decoders.length) throw new ModelError('decoder', decoders)
   const outside = outsideFiles(json)
   // without its buffers there is no geometry: say which files the model needs
   if (json.buffers?.some((b) => b.uri && !inside(b.uri))) throw new ModelError('outside', outside)
@@ -62,10 +112,27 @@ async function loadGltf(bytes: Uint8Array, buffer: ArrayBuffer): Promise<LoadedM
     if (!missing.includes(url)) missing.push(url)
     return BLANK
   })
+  const loader = new GLTFLoader(manager)
+  const { renderer } = options
+  // KTX2 is transcoded for a renderer; without one its pictures are left blank and named
+  const names = neededDecoders(json).filter((decoder) => decoder !== 'KTX2' || renderer)
+  if (!renderer && requires(json, 'KTX2')) {
+    loader.register(blankKtx2)
+    missing.push(...ktx2Pictures(json))
+  }
+  const dispose = names.length
+    ? await (await import('./decoders')).useDecoders(loader, names, renderer)
+    : null
   try {
-    const gltf = await new GLTFLoader(manager).parseAsync(buffer, '')
-    return { object: gltf.scene, missing: outside.length ? outside : missing }
+    const gltf = await loader.parseAsync(buffer, '')
+    return {
+      object: gltf.scene,
+      missing: outside.length ? outside : missing,
+      animations: gltf.animations,
+    }
   } catch {
     throw new ModelError('unreadable')
+  } finally {
+    dispose?.()
   }
 }

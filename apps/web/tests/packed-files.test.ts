@@ -27,3 +27,10 @@ it('refuses to build without the packed files fetched', () => {
   put('packages/fonts/hosted/manifest.json', '{}')
   expect(() => assertPackedFiles(root)).not.toThrow()
 })
+
+it('builds without the files of a pack not published yet', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gladoffice-packed-files-'))
+  const files = { 'packages/model-library/files/models/kenney-a.glb': ['0', 3, 'models-1-01.tar'] }
+  writeFileSync(join(root, 'packs.json'), JSON.stringify({ files }))
+  expect(() => assertPackedFiles(root)).not.toThrow()
+})

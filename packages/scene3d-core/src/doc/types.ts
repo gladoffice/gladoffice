@@ -1,28 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The scene document's plain JSON types (docs/spec/scene3d.md, The document). */
 import type { Object3D } from 'three'
+// type-only: `./doc` loads no recipe code until a recipe node is built
+import type { Recipe, RecipeParam } from '../recipe/types'
+import type { AnimOp } from '../anim/types'
 
 export type NodeKind = 'group' | 'model' | 'primitive' | 'recipe' | 'light' | 'camera'
 export type PrimitiveShape = 'box' | 'sphere' | 'cylinder' | 'cone' | 'torus' | 'plane' | 'capsule'
 export type Vec3 = [number, number, number]
 
-/** a recipe parameter (docs/spec/scene3d.md, Parametric objects) */
-export interface RecipeParam {
-  id: string
-  label?: string
-  value: number
-  min: number
-  max: number
-  step?: number
-  integer?: boolean
-}
-
-/** a recipe as the document needs it; `./recipe` owns the full format */
-export interface Recipe {
-  name: string
-  params?: RecipeParam[]
-  [key: string]: unknown
-}
+/** the recipe format (`./recipe`) */
+export type { Recipe, RecipeParam }
 
 /** builds a recipe's object (`./recipe` buildRecipe); may be async */
 export type RecipeBuilder = (
@@ -128,6 +116,7 @@ export type SceneOp =
   | { op: 'set'; id: string; params: Record<string, number | string | boolean> }
   | { op: 'material'; id: string; material: MaterialSpec; slot?: string }
   | ({ op: 'scene' } & Partial<SceneSettings>)
+  | AnimOp
 
 /** one node of `describe()` */
 export interface SceneNode {
@@ -147,6 +136,8 @@ export interface SceneNode {
   material?: MaterialSpec
   /** a model's material names (the `slot`s of `material`) */
   slots?: string[]
+  /** a model's clips (ids of `describeAnimation().clips`), when it has any */
+  clips?: string[]
   light?: LightProps
   camera?: CameraProps
   children: SceneNode[]
@@ -156,4 +147,16 @@ export interface SceneChange {
   ids: string[]
   /** nodes were added, removed or moved */
   structure: boolean
+  /** keys, clips or the scene clip's settings changed (only present when true) */
+  animation?: true
+}
+
+/** `apply`'s options */
+export interface ApplyOptions {
+  /**
+   * Auto key: the playhead's time. A change of a keyable property (transform, visible, a
+   * primitive's material colour, opacity and emissive strength, a light's colour and
+   * intensity, a camera's field of view) also sets a key there, in the same undo step.
+   */
+  autoKey?: number
 }

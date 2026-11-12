@@ -81,6 +81,11 @@ const pictureSiteDirs = (imagesUrls ?? []).map((_, n) =>
 const templatePictures = resolve(repoRoot, 'packages/templates/assets/img')
 // the music library's served files (docs/spec/music-library.md, Served files)
 const musicLibrary = resolve(repoRoot, 'packages/music-library/library')
+// the model library's GLBs and thumbnails, copied the same way into the template files'
+// models/ folder (docs/spec/scene3d.md, Model library); absent until fetched
+const modelLibrary = resolve(repoRoot, 'packages/model-library/files')
+const writeModelLibrary = (outDir: string) =>
+  existsSync(modelLibrary) ? writeMusicLibrary(modelLibrary, outDir) : 0
 // The font site, built beside dist (docs/spec/architecture.md, Fonts site); without it a
 // build serves the font files from dist/fonts/, and dev servers read the package's own.
 const fontSiteDir = resolve(repoRoot, 'dist-font')
@@ -102,7 +107,9 @@ const editorSources: Record<string, string> = {
   code: '/apps/code/src/index.ts',
   music: '/apps/music/src/index.ts',
   picture: '/packages/picture-editor/src/shell.svelte.ts',
+  svg: '/apps/svg/src/index.ts',
   audio: '/apps/audio/src/index.ts',
+  scene3d: '/apps/scene3d/src/index.ts',
   // the viewers (docs/spec/viewers.md, Kinds)
   ebook: '/packages/ebook/src/index.ts',
   archive: '/packages/viewer-archive/src/index.ts',
@@ -251,6 +258,28 @@ function mediabunnyWithoutNode(): Plugin {
     },
     load(id) {
       return id === empty ? 'export {}' : null
+    },
+  }
+}
+
+/**
+ * The glTF decoders (docs/spec/scene3d.md, Saving and opening): three's DRACOLoader also
+ * names its default, non-glTF decoder files, which the 3D model code never uses (it sets
+ * DRACO_GLTF_CONFIG); dropping those three references keeps the files out of the build.
+ * The glTF build's files and KTX2Loader's Basis transcoder stay: Vite emits them into
+ * assets/ from three's own `new URL(…, import.meta.url)`.
+ */
+function dracoGltfOnly(): Plugin {
+  const defaults =
+    /new URL\( '\.\.\/libs\/draco\/draco_\w+\.(?:js|wasm)', import\.meta\.url \)\.toString\(\)/g
+  return {
+    name: 'gladoffice-draco-gltf-only',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!/[\\/]three[\\/]examples[\\/]jsm[\\/]loaders[\\/]DRACOLoader\.js$/.test(id)) return null
+      if (code.match(defaults)?.length !== 3)
+        this.error('DRACOLoader no longer names its three default decoder files as expected')
+      return code.replace(defaults, "''")
     },
   }
 }
@@ -595,8 +624,9 @@ function staticOutput(): Plugin {
         const styles = writeStylepickData(styleData.data(), templateSiteDir)
         // the music library beside the templates (docs/spec/music-library.md, Served files)
         const music = writeMusicLibrary(musicLibrary, resolve(templateSiteDir, 'music'))
+        const models = writeModelLibrary(resolve(templateSiteDir, 'models'))
         console.log(
-          `\nTemplate site for ${templatesUrl}: ${count + styles + music} files in ${templateSiteDir}`,
+          `\nTemplate site for ${templatesUrl}: ${count + styles + music + models} files in ${templateSiteDir}`,
         )
       }
       if (imagesUrls) {
@@ -811,8 +841,9 @@ function staticOutput(): Plugin {
         )
         const styles = writeStylepickData(styleData.data(), resolve(outDir, ownTemplates))
         const music = writeMusicLibrary(musicLibrary, resolve(outDir, ownTemplates, 'music'))
+        const models = writeModelLibrary(resolve(outDir, ownTemplates, 'models'))
         console.log(
-          `Templates: ${count + styles} files and the music library's ${music} in ${resolve(outDir, ownTemplates)}`,
+          `Templates: ${count + styles} files, the music library's ${music} and the model library's ${models} in ${resolve(outDir, ownTemplates)}`,
         )
       }
       // The font files, when there is no font site: written last for the same reasons.
@@ -866,6 +897,7 @@ export default defineConfig(({ command }) => ({
     ...gladofficePdf(),
     cutoutDevFiles(),
     mediabunnyWithoutNode(),
+    dracoGltfOnly(),
     webBoundary(),
     precomputedCjkRegex(),
     html2docxExtractor(),
@@ -913,7 +945,15 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_SITE_LANGS': JSON.stringify(siteLangs()),
   },
   esbuild: { jsx: 'automatic' },
-  optimizeDeps: { include: ['buffer'] },
+  optimizeDeps: {
+    include: ['buffer'],
+    // three's decoder loaders find their files by `new URL(…, import.meta.url)`, which
+    // pre-bundling would point into .vite/deps
+    exclude: [
+      'three/examples/jsm/loaders/DRACOLoader.js',
+      'three/examples/jsm/loaders/KTX2Loader.js',
+    ],
+  },
   worker: {
     format: 'es',
     plugins: () => [pdfResolve(), mediabunnyWithoutNode(), webBoundary(), captureWorkerGraph()],

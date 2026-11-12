@@ -2,7 +2,47 @@
 import { describe, expect, it } from 'vitest'
 import { createDefaultProject, createForeign, createRect } from '../model/factories'
 import type { Project } from '../model/types'
+import { bone, boneTrack, makeProject, rect } from '../bones/testing'
 import { deserializeProject, serializeProject } from './project-file'
+
+/** A project file as this editor wrote it before bones existed. */
+const FILE_WITHOUT_BONES =
+  '{"version":1,"id":"p","name":"Walk","width":320,"height":240,"background":"#ffffff","fps":30,"duration":2000,' +
+  '"nodes":{"g":{"id":"g","name":"Group","visible":true,"locked":false,"opacity":1,' +
+  '"transform":{"x":0,"y":0,"rotation":0,"scaleX":1,"scaleY":1,"anchorX":0,"anchorY":0},' +
+  '"fill":{"kind":"none"},"stroke":null,"type":"group","children":["box"]},' +
+  '"box":{"id":"box","name":"Box","visible":true,"locked":false,"opacity":0.5,' +
+  '"transform":{"x":1,"y":2,"rotation":3,"scaleX":1,"scaleY":1,"anchorX":5,"anchorY":5,"skewX":10},' +
+  '"fill":{"kind":"solid","color":"#123456"},"stroke":null,"type":"rect","width":10,"height":20,"rx":0}},' +
+  '"rootIds":["g"],"tracks":[{"id":"t","nodeId":"box","property":"x","keyframes":[' +
+  '{"id":"k","time":0,"value":1,"easing":{"kind":"linear"}},' +
+  '{"id":"l","time":1000,"value":9,"easing":{"kind":"preset","name":"easeOutQuad"}}]}]}'
+
+function rigged() {
+  return makeProject({
+    bones: [
+      bone('hip', null, 100, 100, 10, 40),
+      bone('knee', 'hip', 40, 0, 20, 30),
+      bone('foot', null, 150, 160),
+    ],
+    nodes: [
+      rect('thigh', { x: 100, y: 90 }, 'hip'),
+      rect('shin', { x: 140, y: 95 }, 'knee'),
+      rect('free', {}),
+    ],
+    tracks: [
+      boneTrack('hip', 'rotation', [
+        [0, 10],
+        [1000, 40],
+      ]),
+      boneTrack('foot', 'x', [
+        [0, 150],
+        [500, 170],
+      ]),
+    ],
+    ik: [{ id: 'leg', name: 'knee IK', boneIds: ['hip', 'knee'], targetId: 'foot', bend: -1 }],
+  })
+}
 
 describe('project files', () => {
   it('serializes and restores a complete versioned project', () => {
@@ -237,6 +277,56 @@ describe('project files', () => {
     expect(
       restored.warningMessages.filter((message) => message.key === 'io.svg.scriptStripped'),
     ).toHaveLength(1)
+  })
+
+  it('bones, attachments, IK and bone tracks survive save and reopen', () => {
+    const project = rigged()
+    const restored = deserializeProject(serializeProject(project))
+    expect(restored.warnings).toEqual([])
+    expect(restored.project).toEqual(project)
+  })
+
+  it('a file without bones saves the same bytes as before', () => {
+    const restored = deserializeProject(FILE_WITHOUT_BONES)
+    expect(restored.warnings).toEqual([])
+    expect('bones' in restored.project || 'ik' in restored.project).toBe(false)
+    expect(serializeProject(restored.project)).toBe(FILE_WITHOUT_BONES)
+  })
+
+  it('drops unknown bone references and breaks parent cycles without throwing', () => {
+    const value = JSON.parse(serializeProject(rigged())) as Record<string, any>
+    value.bones.hip.parentId = 'knee'
+    value.bones.foot.parentId = 'ghost'
+    value.bones.broken = {
+      id: 'broken',
+      name: 'x',
+      parentId: null,
+      x: 'no',
+      y: 0,
+      rotation: 0,
+      length: 0,
+    }
+    value.nodes.free.boneId = 'ghost'
+    value.nodes.thigh.boneId = 7
+    value.tracks.push(boneTrack('ghost', 'x', [[0, 1]]), boneTrack('knee', 'opacity', [[0, 1]]))
+    value.ik.push({ id: 'again', name: 'again', boneIds: ['knee'], targetId: 'foot', bend: 1 })
+    value.ik.push({ id: 'lost', name: 'lost', boneIds: ['ghost'], targetId: 'foot', bend: 1 })
+    value.boneOrder.push('ghost', 'hip')
+
+    const { project } = deserializeProject(JSON.stringify(value))
+    expect(Object.keys(project.bones!).sort()).toEqual(['foot', 'hip', 'knee'])
+    expect(project.bones!.foot.parentId).toBeNull()
+    // hip → knee → hip: one link of the cycle becomes a root.
+    const roots = ['hip', 'knee'].filter((id) => project.bones![id].parentId === null)
+    expect(roots).toHaveLength(1)
+    expect(project.nodes.free.boneId).toBeUndefined()
+    expect(project.nodes.thigh.boneId).toBeUndefined()
+    expect(project.nodes.shin.boneId).toBe('knee')
+    expect(project.tracks.map((track) => track.boneId)).toEqual(['hip', 'foot'])
+    expect(project.ik!.map((constraint) => constraint.id)).toEqual(['leg'])
+    expect(project.boneOrder).toEqual(['hip', 'knee', 'foot'])
+
+    expect(() => deserializeProject(JSON.stringify({ ...value, bones: 5, ik: 'x' }))).not.toThrow()
   })
 
   it('throws friendly errors for corrupt JSON and wrong shapes', () => {

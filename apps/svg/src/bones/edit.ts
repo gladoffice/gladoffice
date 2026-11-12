@@ -37,6 +37,57 @@ function withBones(project: BoneProject, bones: Record<BoneId, Bone>): BoneProje
   return { ...project, bones }
 }
 
+type PlaceDelta = Partial<Record<'x' | 'y' | 'rotation', number>>
+
+function placeDelta(before: BoneLocal, after: BoneLocal): PlaceDelta | null {
+  const delta: PlaceDelta = {}
+  for (const key of ['x', 'y', 'rotation'] as const) {
+    if (after[key] !== before[key]) delta[key] = after[key] - before[key]
+  }
+  return Object.keys(delta).length > 0 ? delta : null
+}
+
+/**
+ * Shifts the `x`, `y` and `rotation` tracks of every bone and node whose setup place changed
+ * from `before` to `after` by the same change, so their animation keeps its shape
+ * (docs/spec/svg-bones.md, Editing).
+ */
+function shiftTracks(before: BoneProject, after: BoneProject): BoneProject {
+  if (after.tracks.length === 0) return after
+  const bones = new Map<BoneId, PlaceDelta>()
+  for (const [id, bone] of Object.entries(after.bones ?? {})) {
+    const old = before.bones?.[id]
+    const delta = old && old !== bone ? placeDelta(old, bone) : null
+    if (delta) bones.set(id, delta)
+  }
+  const nodes = new Map<NodeId, PlaceDelta>()
+  if (after.nodes !== before.nodes) {
+    for (const [id, node] of Object.entries(after.nodes)) {
+      const old = before.nodes[id]
+      const delta =
+        old && old.transform !== node.transform ? placeDelta(old.transform, node.transform) : null
+      if (delta) nodes.set(id, delta)
+    }
+  }
+  if (bones.size === 0 && nodes.size === 0) return after
+  let changed = false
+  const tracks = after.tracks.map((track) => {
+    const delta = track.boneId === undefined ? nodes.get(track.nodeId) : bones.get(track.boneId)
+    const shift = delta?.[track.property as keyof PlaceDelta]
+    if (!shift) return track
+    changed = true
+    return {
+      ...track,
+      keyframes: track.keyframes.map((keyframe) =>
+        typeof keyframe.value === 'number'
+          ? { ...keyframe, value: keyframe.value + shift }
+          : keyframe,
+      ),
+    }
+  })
+  return changed ? { ...after, tracks } : after
+}
+
 /** The tip of a bone in the setup pose, in artboard space (for snapping a new child to it). */
 export function boneTip(project: BoneProject, boneId: BoneId): Vec2 | null {
   const bone = project.bones?.[boneId]
@@ -117,7 +168,7 @@ export function removeBone(project: BoneProject, boneId: BoneId): BoneProject {
       .filter((node) => node.boneId === boneId)
       .map((node) => node.id),
   )
-  return {
+  return shiftTracks(project, {
     ...detachIds(project, parts),
     bones: nextBones,
     boneOrder: (project.boneOrder ?? []).filter((id) => id !== boneId),
@@ -125,7 +176,7 @@ export function removeBone(project: BoneProject, boneId: BoneId): BoneProject {
     ik: (project.ik ?? []).filter(
       (constraint) => constraint.targetId !== boneId && !constraint.boneIds.includes(boneId),
     ),
-  }
+  })
 }
 
 /** Moves a bone under `parentId` (null: a root) keeping its world place; refuses its own descendant. */
@@ -144,10 +195,13 @@ export function reparentBone(
     return project
   const world = setupWorld(project)
   const parentWorld = (parentId && world.get(parentId)) || IDENTITY
-  return withBones(project, {
-    ...bones,
-    [boneId]: { ...bone, parentId, ...localFor(parentWorld, world.get(boneId)!, bone.rotation) },
-  })
+  return shiftTracks(
+    project,
+    withBones(project, {
+      ...bones,
+      [boneId]: { ...bone, parentId, ...localFor(parentWorld, world.get(boneId)!, bone.rotation) },
+    }),
+  )
 }
 
 /** The attached nodes of `boneIds` that are not inside another of them (those move with their group). */
@@ -178,10 +232,13 @@ function carryNode(project: BoneProject, node: BoneNode, delta: Matrix): BoneNod
     matrixForTransform(node.transform),
   )
   const { transform } = decomposeMatrix(matrix)
+  // Whole turns are kept, so the rotation (and its track shift) is the change, not a wrap.
+  const rotation =
+    transform.rotation + 360 * Math.round((node.transform.rotation - transform.rotation) / 360)
   return {
     ...node,
     transform: compensateTransformForAnchor(
-      transform,
+      { ...transform, rotation },
       node.transform.anchorX,
       node.transform.anchorY,
     ),
@@ -215,20 +272,20 @@ export function setBoneSetup(
         nextBones[id] = { ...item, ...localFor(boneAfter, before.get(id)!, item.rotation) }
       }
     }
-    return withBones(next, nextBones)
+    return shiftTracks(project, withBones(next, nextBones))
   }
 
   const delta = multiplyMatrices(after.get(boneId)!, invertMatrix(before.get(boneId)!) ?? IDENTITY)
-  if (isIdentityMatrix(delta, 1e-12)) return next
+  if (isIdentityMatrix(delta, 1e-12)) return shiftTracks(project, next)
   const subtree = new Set([
     boneId,
     ...Object.keys(bones).filter((id) => isBoneDescendant(project, id, boneId)),
   ])
   const parts = outermostParts(project, subtree)
-  if (parts.length === 0) return next
+  if (parts.length === 0) return shiftTracks(project, next)
   const nodes = { ...project.nodes }
   for (const node of parts) nodes[node.id] = carryNode(project, node, delta)
-  return { ...next, nodes }
+  return shiftTracks(project, { ...next, nodes })
 }
 
 /** Puts a bone's pivot at `point` (artboard space) in the setup pose. */

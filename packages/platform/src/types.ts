@@ -17,6 +17,7 @@ export type EditorKind =
   | 'code'
   | 'music'
   | 'picture'
+  | 'svg'
   | 'audio'
   // viewers (docs/spec/viewers.md, Kinds)
   | 'ebook'
@@ -27,6 +28,8 @@ export type EditorKind =
   | 'notebook'
   | 'video'
   | 'model'
+  // the 3D editor (docs/spec/scene3d.md)
+  | 'scene3d'
 
 /** IDs are opaque browser-local references. They are never operating-system paths. */
 export interface OfficeFile {

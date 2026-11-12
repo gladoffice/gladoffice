@@ -1,0 +1,136 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The editor's one door into `@gladoffice/scene3d-core` (docs/spec/scene3d.md): the types the
+ * editor uses and every call into core. The controller and the components are written
+ * against `SceneDocLike` and `SceneViewLike`, which `SceneDoc` and `SceneView` satisfy, so
+ * unit tests run with a small in-memory document and a fake view.
+ */
+import type { Object3D } from 'three'
+import { SceneDoc, primitiveDefaults as defaults } from '@gladoffice/scene3d-core/doc'
+import type {
+  PrimitiveShape,
+  Recipe,
+  SceneChange,
+  SceneNode,
+  SceneOp,
+  SceneSettings,
+} from '@gladoffice/scene3d-core/doc'
+import { saveModel } from '@gladoffice/scene3d-core/io'
+import { SceneView } from '@gladoffice/scene3d-core/view'
+import type { GizmoMode, OnTransform, Shading, ViewDirection } from '@gladoffice/scene3d-core/view'
+
+export type {
+  CameraType,
+  LightType,
+  MaterialSpec,
+  NodeKind,
+  NodeSpec,
+  PrimitiveShape,
+  Recipe,
+  RecipeParam,
+  SceneNode,
+  SceneOp,
+  SceneSettings,
+  Vec3,
+} from '@gladoffice/scene3d-core/doc'
+export type {
+  GizmoMode,
+  OnTransform,
+  Shading,
+  Transform,
+  ViewDirection,
+} from '@gladoffice/scene3d-core/view'
+
+export const PRIMITIVE_SHAPES = Object.keys(defaults) as PrimitiveShape[]
+
+/** what the editor needs of `SceneDoc` */
+export interface SceneDocLike {
+  /** the scene graph the view draws (a three.js `Scene`) */
+  readonly root: unknown
+  readonly scene: Readonly<SceneSettings>
+  describe(): SceneNode[]
+  apply(ops: SceneOp[], label?: string): Promise<void>
+  undo(): boolean
+  redo(): boolean
+  readonly canUndo: boolean
+  readonly canRedo: boolean
+  readonly dirty: boolean
+  markSaved(): void
+  save(): Promise<Uint8Array>
+  /** the three.js object of a node */
+  node(id: string): unknown
+  addAsset(bytes: Uint8Array, name: string): Promise<string>
+  onChange(listener: (change: SceneChange) => void): () => void
+  dispose(): void
+}
+
+/** what the editor needs of `SceneView` */
+export interface SceneViewLike {
+  readonly canvas: HTMLCanvasElement
+  attach(host: HTMLElement): void
+  pick(x: number, y: number): string | null
+  select(ids: readonly string[]): void
+  gizmo(mode: GizmoMode | null): Promise<void> | void
+  setCamera(camera: never): void
+  setLights(mode: 'rig' | 'scene'): void
+  setGrid(on: boolean): void
+  setShading(shading: Shading): void
+  setView(direction: ViewDirection): void
+  frame(ids?: readonly string[]): void
+  snap(move: number | null, rotate: number | null): void
+  /** after every document change */
+  refresh(): void
+  render(): void
+  focus(): void
+  dispose(): void
+}
+
+export interface ViewOptions {
+  /** a gizmo drag: `done` on release, after the view put the node back (scene3d.md, The view) */
+  onTransform: OnTransform
+}
+
+export type { GalleryEntry } from '@gladoffice/scene3d-core/recipe'
+
+/* ---------- the calls into core ---------- */
+
+export const createDoc = (): SceneDocLike => SceneDoc.create()
+export const openDoc = (bytes: Uint8Array, name: string): Promise<SceneDocLike> =>
+  SceneDoc.open(bytes, name)
+
+/** a primitive's default sizes */
+export const primitiveDefaults = (shape: PrimitiveShape): Record<string, number> => ({
+  ...defaults[shape],
+})
+
+/** throws when the browser has no WebGL */
+export const createView = (root: unknown, options: ViewOptions): SceneViewLike =>
+  new SceneView(root as Object3D, {
+    lights: 'rig',
+    helpers: true,
+    ground: true,
+    // the editor's accent, and its own arrow keys (they nudge the selection)
+    accent: '--kind-scene3d-accent',
+    keys: false,
+    onTransform: options.onTransform,
+  }) as SceneViewLike
+
+/** a look through a scene camera: the view takes the node's three.js camera */
+export const lookThrough = (view: SceneViewLike, camera: unknown) =>
+  view.setCamera((camera ?? null) as never)
+
+/** the full recipe of a recipe node (`describe()` gives its name only) */
+export function recipeOf(doc: SceneDocLike, id: string): Recipe | undefined {
+  const object = doc.node(id) as { userData?: { gd?: { recipe?: Recipe } } } | undefined
+  return object?.userData?.gd?.recipe
+}
+
+/* the gallery (`./recipe`), loaded when the Add menu first opens */
+const recipeModule = () => import('@gladoffice/scene3d-core/recipe')
+export const galleryList = async () => (await recipeModule()).galleryList()
+export const loadGalleryRecipe = async (id: string): Promise<Recipe> =>
+  (await recipeModule()).loadGalleryRecipe(id) as unknown as Promise<Recipe>
+
+/** OBJ or STL of the whole scene, through `./io`'s writers (each loaded on use) */
+export const exportModel = (doc: SceneDocLike, format: 'obj' | 'stl'): Promise<Uint8Array> =>
+  saveModel(doc.root as Object3D, format)

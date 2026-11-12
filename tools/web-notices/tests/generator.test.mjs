@@ -387,3 +387,17 @@ test('the copied HarfBuzz subsetter brings in harfbuzzjs and its native notices'
   assert.match(text, /Emscripten authors/)
   assert.match(text, /Unicode Character Database 17.0.0/)
 })
+
+test('three.js brings in the licences of the glTF decoders it ships', (t) => {
+  const root = fixture(t)
+  const module = pkg(root, 'three', '0.187.0')
+  const text = readFileSync(
+    generateWebNotices({ root, graph: { modules: { model: [module] } } }).output,
+    'utf8',
+  )
+  assert.match(text, /npm: three@0\.187\.0/)
+  assert.match(text, /github\.com\/google\/draco\/blob\/1\.5\.7\/LICENSE/)
+  assert.match(text, /github\.com\/BinomialLLC\/basis_universal\/blob\/[0-9a-f]{40}\/LICENSE/)
+  assert.match(text, /Copyright \(c\) 2016-2026 Arseny Kapoulkine/)
+  assert.match(text, /Apache License\s+Version 2\.0, January 2004/)
+})

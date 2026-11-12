@@ -116,6 +116,17 @@ export async function mountEditor(
         editor.document.markSaved(captured.revision)
       captured = null
     },
+    // the tab's own history, as Quick access and the shortcuts step it
+    undo() {
+      if (!editor.document.canUndo()) return false
+      editor.document.undo()
+      return true
+    },
+    redo() {
+      if (!editor.document.canRedo()) return false
+      editor.document.redo()
+      return true
+    },
     focus() {
       container.querySelector<HTMLElement>('.canvas-viewport')?.focus({ preventScroll: true })
     },

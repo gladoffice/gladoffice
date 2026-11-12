@@ -56,6 +56,8 @@ export interface BaseNode {
   attrs?: Record<string, string>
   /** Verbatim markup of non-rendering children (title, desc, metadata, animate…). */
   preservedChildren?: string
+  /** The bone this part is attached to (docs/spec/svg-bones.md, Model). */
+  boneId?: BoneId
 }
 export interface GroupNode extends BaseNode {
   type: 'group'
@@ -165,9 +167,39 @@ export interface Keyframe {
 }
 export interface AnimTrack {
   id: string
+  /** '' (and unused) on a bone track. */
   nodeId: NodeId
+  /** Set on a bone track: it animates this bone's `x`, `y` or `rotation`. */
+  boneId?: BoneId
   property: AnimatableProperty
   keyframes: Keyframe[]
+}
+
+export type BoneId = string
+
+/** A bone of the skeleton; its values are the setup pose (docs/spec/svg-bones.md, Model). */
+export interface Bone {
+  id: BoneId
+  name: string
+  parentId: BoneId | null
+  /** origin (the pivot) in the parent bone's space; a root bone's is in artboard space */
+  x: number
+  y: number
+  /** degrees, clockwise as SVG, relative to the parent bone */
+  rotation: number
+  /** from the pivot along the bone's x axis; 0 for a target or a pure pivot */
+  length: number
+}
+
+export interface IkConstraint {
+  id: string
+  name: string
+  /** the chain, parent first: one bone (aims at the target) or two (a limb) */
+  boneIds: [BoneId] | [BoneId, BoneId]
+  /** a bone whose origin the chain's tip reaches for; never inside the chain */
+  targetId: BoneId
+  /** which way a two-bone chain bends */
+  bend: 1 | -1
 }
 
 export interface Project {
@@ -183,4 +215,8 @@ export interface Project {
   rootIds: NodeId[]
   tracks: AnimTrack[]
   preserved?: PreservedSvg
+  bones?: Record<BoneId, Bone>
+  /** root bones and each bone's children are ordered by this list (display order) */
+  boneOrder?: BoneId[]
+  ik?: IkConstraint[]
 }

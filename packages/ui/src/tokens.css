@@ -213,10 +213,19 @@ html {
   --kind-picture-accent: #7b1fa2;
   --kind-picture-accent-hover: #6a1b9a;
   --kind-picture-on-accent: #ffffff;
+  --kind-svg: #ef6c00;
+  --kind-svg-accent: #b84a00;
+  --kind-svg-accent-hover: #963c00;
+  --kind-svg-on-accent: #ffffff;
   --kind-audio: #0097a7;
   --kind-audio-accent: #007e8a;
   --kind-audio-accent-hover: #006064;
   --kind-audio-on-accent: #ffffff;
+  /* the 3D editor: saturated orange (scene3d.md; to be confirmed by the owner) */
+  --kind-scene3d: #f57c00;
+  --kind-scene3d-accent: #b34a00;
+  --kind-scene3d-accent-hover: #8f3b00;
+  --kind-scene3d-on-accent: #ffffff;
 
   /* Music feedback on its fixed white score paper. */
   --music-select: rgb(25 113 194 / 22%);
@@ -339,9 +348,15 @@ html {
   --kind-picture-accent: #ce93d8;
   --kind-picture-accent-hover: #e1bee7;
   --kind-picture-on-accent: #18191d;
+  --kind-svg-accent: #ff9d45;
+  --kind-svg-accent-hover: #ffb870;
+  --kind-svg-on-accent: #18191d;
   --kind-audio-accent: #4dd0e1;
   --kind-audio-accent-hover: #80deea;
   --kind-audio-on-accent: #18191d;
+  --kind-scene3d-accent: #ffa94d;
+  --kind-scene3d-accent-hover: #ffc078;
+  --kind-scene3d-on-accent: #18191d;
   --music-select: rgb(25 113 194 / 28%);
   --music-select-edge: #1864ab;
   --music-cursor: #c2410c;
@@ -445,9 +460,15 @@ html {
     --kind-picture-accent: #ce93d8;
     --kind-picture-accent-hover: #e1bee7;
     --kind-picture-on-accent: #18191d;
+    --kind-svg-accent: #ff9d45;
+    --kind-svg-accent-hover: #ffb870;
+    --kind-svg-on-accent: #18191d;
     --kind-audio-accent: #4dd0e1;
     --kind-audio-accent-hover: #80deea;
     --kind-audio-on-accent: #18191d;
+    --kind-scene3d-accent: #ffa94d;
+    --kind-scene3d-accent-hover: #ffc078;
+    --kind-scene3d-on-accent: #18191d;
     --music-select: rgb(25 113 194 / 28%);
     --music-select-edge: #1864ab;
     --music-cursor: #c2410c;

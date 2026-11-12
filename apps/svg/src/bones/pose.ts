@@ -6,7 +6,7 @@ import type { Matrix } from '../model/geometry'
 import type { NodeId } from '../model/types'
 import { sampleTrack } from '../engine/sample'
 import { solveOneBone, solveTwoBone } from './ik'
-import type { BoneId, BoneLocal, BoneProject, IkConstraint, Pose } from './types'
+import type { BoneId, BoneLocal, BoneProject, IkConstraint, Pose, PosePatch } from './types'
 
 export const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
 
@@ -148,8 +148,11 @@ function solveIk(project: BoneProject, pose: Pose): Pose {
   return solved
 }
 
-/** The pose at `timeMs`: bone tracks sampled over the setup pose, then the IK constraints in order. */
-export function poseAt(project: BoneProject, timeMs: number): Pose {
+/**
+ * The pose at `timeMs`: bone tracks sampled over the setup pose, then `patch` (a preview),
+ * then the IK constraints in order.
+ */
+export function poseAt(project: BoneProject, timeMs: number, patch?: PosePatch): Pose {
   const bones = project.bones ?? {}
   const driven = ikBoneIds(project)
   const pose = setupPose(project)
@@ -161,6 +164,9 @@ export function poseAt(project: BoneProject, timeMs: number): Pose {
     const value = sampleTrack(track, timeMs)
     if (typeof value !== 'number' || !Number.isFinite(value)) continue
     pose[id] = { ...pose[id], [track.property]: value }
+  }
+  for (const [id, values] of Object.entries(patch ?? {})) {
+    if (pose[id]) pose[id] = { ...pose[id], ...values }
   }
   return solveIk(project, pose)
 }
@@ -198,12 +204,20 @@ export function partMatrix(project: BoneProject, nodeId: NodeId, pose: Pose): Ma
   )
 }
 
-/** `partMatrix` at `timeMs` for every attached node; identities are left out. */
-export function partMatrices(project: BoneProject, timeMs: number): Map<NodeId, Matrix> {
+/**
+ * `partMatrix` at `timeMs` for every attached node; identities are left out. `P` comes from
+ * `project`'s nodes, so pass the sampled project when groups are animated.
+ */
+export function partMatrices(
+  project: BoneProject,
+  timeMs: number,
+  patch?: PosePatch,
+): Map<NodeId, Matrix> {
   const result = new Map<NodeId, Matrix>()
+  if (!project.bones) return result
   const attached = Object.values(project.nodes).filter((node) => node.boneId)
   if (attached.length === 0) return result
-  const now = boneWorldMatrices(project, poseAt(project, timeMs))
+  const now = boneWorldMatrices(project, poseAt(project, timeMs, patch))
   const setup = boneWorldMatrices(project, setupPose(project))
   for (const node of attached) {
     const matrix = partMatrixWith(project, node.id, now, setup)

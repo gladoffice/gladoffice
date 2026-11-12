@@ -1,5 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { SceneNode, Transform } from '../model/types'
+import { partMatrices } from '../bones/pose'
+import type { PosePatch } from '../bones/types'
+import {
+  compensateTransformForAnchor,
+  decomposeMatrix,
+  matrixForTransform,
+  multiplyMatrices,
+} from '../model/geometry'
+import type { Matrix } from '../model/geometry'
+import type { NodeId, Project, SceneNode, Transform } from '../model/types'
+import { sampleProject } from './sample'
 import type { Overrides } from './sample'
 
 const TRANSFORM_PROPERTIES = ['x', 'y', 'rotation', 'scaleX', 'scaleY'] as const
@@ -61,4 +71,49 @@ export function nodeWithOverrides(node: SceneNode, overrides: Overrides | undefi
     stroke,
     ...(pathD === undefined ? {} : { d: pathD }),
   } as SceneNode
+}
+
+/** The node with `matrix` (in its parent's space) folded in front of its own transform; anchor kept. */
+export function nodeWithMatrix(node: SceneNode, matrix: Matrix): SceneNode {
+  const { transform } = decomposeMatrix(
+    multiplyMatrices(matrix, matrixForTransform(node.transform)),
+  )
+  return {
+    ...node,
+    transform: compensateTransformForAnchor(
+      transform,
+      node.transform.anchorX,
+      node.transform.anchorY,
+    ),
+  }
+}
+
+/** Every animated node property sampled at `timeMs`; the same object when nothing is animated. */
+export function sampledProjectAt(project: Project, timeMs: number): Project {
+  const overrides = sampleProject(project, timeMs)
+  if (overrides.size === 0) return project
+  return {
+    ...project,
+    nodes: Object.fromEntries(
+      Object.entries(project.nodes).map(([id, node]) => [
+        id,
+        nodeWithOverrides(node, overrides.get(id)),
+      ]),
+    ),
+  }
+}
+
+/**
+ * The document as it looks at `timeMs`: every animated property sampled, then each attached
+ * part's bone matrix (`P⁻¹ · D · P`, `P` from the sampled groups) folded into its transform.
+ * The canvas and the static SVG and PNG exports all show this. `patch` is a pose preview.
+ * Without tracks and bones the same project object comes back.
+ */
+export function displayProjectAt(project: Project, timeMs: number, patch?: PosePatch): Project {
+  const sampled = sampledProjectAt(project, timeMs)
+  const matrices = partMatrices(sampled, timeMs, patch)
+  if (matrices.size === 0) return sampled
+  const nodes: Record<NodeId, SceneNode> = { ...sampled.nodes }
+  for (const [id, matrix] of matrices) nodes[id] = nodeWithMatrix(nodes[id], matrix)
+  return { ...sampled, nodes }
 }

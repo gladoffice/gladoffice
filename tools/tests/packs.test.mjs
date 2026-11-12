@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import {
+  copyFileSync,
   createReadStream,
   existsSync,
   mkdirSync,
@@ -28,6 +29,7 @@ import {
   readLock,
   rebuildPack,
   status,
+  OPTIONAL_GROUPS,
   userCacheDir,
   writeLock,
 } from '../packs/packs-lib.mjs'
@@ -82,6 +84,8 @@ describe('packing', () => {
     assert.equal(groupOf(`${IMG}logo.svg`), 'img')
     assert.equal(groupOf(`${SRC}marsh.png`), null)
     assert.equal(groupOf('apps/docs/src/renderer/fonts/Mono.ttf'), null)
+    assert.equal(groupOf('packages/model-library/files/models/kenney-a.glb'), 'models')
+    assert.equal(groupOf('packages/model-library/catalogue.json'), null)
     const lock = readLock(root)
     const made = pack(root, lock, { outDir: temp(), tag: 'assets-20261018' })
     assert.deepEqual(made, ['img-20261018-01.tar', 'fonts-20261018-01.tar'])
@@ -134,6 +138,7 @@ describe('packing', () => {
       unpacked: [`${IMG}tide.webp`],
       changed: [`${IMG}kiln.webp`],
       missing: [],
+      optionalMissing: [],
     })
     assert.throws(() => pack(root, lock, { outDir: out, tag: 'assets-1' }), /already/)
     assert.deepEqual(pack(root, lock, { outDir: out, tag: 'assets-2' }), ['img-2-01.tar'])
@@ -218,16 +223,74 @@ describe('fetching', () => {
     assert.deepEqual(await fetchPacks(clone, lock, { source: release, cacheDir }), {
       packs: 2,
       files: 5,
+      unpublished: [],
     })
     assert.equal(readFileSync(join(clone, `${IMG}marsh.webp`), 'utf8'), FILES[`${IMG}marsh.webp`])
     assert.equal(readFileSync(join(clone, `${FONTS}faces.json`), 'utf8'), '[]')
-    assert.deepEqual(status(clone, lock), { unpacked: [], changed: [], missing: [] })
+    assert.deepEqual(status(clone, lock), {
+      unpacked: [],
+      changed: [],
+      missing: [],
+      optionalMissing: [],
+    })
     // nothing left to fetch: no pack is read
     rmSync(release, { recursive: true })
     assert.deepEqual(await fetchPacks(clone, lock, { source: release, cacheDir }), {
       packs: 0,
       files: 0,
+      unpublished: [],
     })
+  })
+
+  test('a pack not published yet is left out in one line, and fetched alone from a local copy', async () => {
+    const MODELS = 'packages/model-library/files/'
+    const root = tree({
+      ...FILES,
+      [`${MODELS}models/a.glb`]: 'glb',
+      [`${MODELS}thumbs/a.webp`]: 'w',
+    })
+    const lock = readLock(root)
+    const release = temp()
+    assert.deepEqual(pack(root, lock, { outDir: release, tag: 'assets-1' }), [
+      'img-1-01.tar',
+      'fonts-1-01.tar',
+      'models-1-01.tar',
+    ])
+    assert.deepEqual(OPTIONAL_GROUPS, ['models'])
+    const clone = tree({})
+    writeLock(clone, lock)
+    // the models pack is missing at the source: pictures and fonts come, models wait
+    const published = temp()
+    mkdirSync(join(published, 'assets-1'), { recursive: true })
+    for (const name of ['img-1-01.tar', 'fonts-1-01.tar'])
+      copyFileSync(join(release, 'assets-1', name), join(published, 'assets-1', name))
+    const lines = []
+    const got = await fetchPacks(clone, lock, {
+      source: published,
+      cacheDir: temp(),
+      log: (line) => lines.push(line),
+    })
+    assert.deepEqual(got, { packs: 2, files: 5, unpublished: ['models-1-01.tar'] })
+    assert.ok(lines.some((line) => /models-1-01\.tar: not published yet.*--from/.test(line)))
+    const left = status(clone, lock, { hash: false })
+    assert.deepEqual(left.missing, [])
+    assert.deepEqual(left.optionalMissing, [`${MODELS}models/a.glb`, `${MODELS}thumbs/a.webp`])
+    // a checkout without the pictures fetches the models alone from a folder that has only them
+    const sparse = tree({})
+    writeLock(sparse, lock)
+    const only = temp()
+    mkdirSync(join(only, 'assets-1'), { recursive: true })
+    copyFileSync(
+      join(release, 'assets-1', 'models-1-01.tar'),
+      join(only, 'assets-1', 'models-1-01.tar'),
+    )
+    const models = await fetchPacks(sparse, lock, {
+      source: only,
+      groups: ['models'],
+      cacheDir: temp(),
+    })
+    assert.deepEqual(models, { packs: 1, files: 2, unpublished: [] })
+    assert.equal(readFileSync(join(sparse, `${MODELS}models/a.glb`), 'utf8'), 'glb')
   })
 
   test('keeps a file edited locally unless asked to replace it', async () => {
