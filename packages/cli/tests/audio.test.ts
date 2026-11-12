@@ -1,0 +1,145 @@
+// SPDX-License-Identifier: Apache-2.0
+// Sound files in the CLI and MCP (docs/spec/audio.md, AI).
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { readWav, writeWav } from '../../audio-core/src/wav'
+import { readFlac } from '../../audio-core/src/flac-decode'
+import { AUDIO_OP_NAMES } from '../../audio-core/src/ops'
+import { defaultRegistry } from '../src/cli'
+import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
+import { createMcpServer } from '../src/mcp/server'
+import { run, tempDir } from './helpers'
+
+const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
+const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
+const RATE = 8000
+
+/** half a second of silence, two seconds of a quiet tone, half a second of silence */
+function voice(dir: string, name = 'voice.wav') {
+  const left = new Float32Array(3 * RATE)
+  for (let i = 0; i < 2 * RATE; i++)
+    left[RATE / 2 + i] = 0.25 * Math.sin((2 * Math.PI * 440 * i) / RATE)
+  const path = join(dir, name)
+  writeFileSync(path, writeWav([left, left.slice()], RATE))
+  return path
+}
+
+const peak = (channels: Float32Array[]) =>
+  Math.max(...channels.map((c) => c.reduce((m, x) => Math.max(m, Math.abs(x)), 0)))
+
+let ctx: McpContext
+let client: Client
+let dir: string
+
+beforeAll(async () => {
+  dir = tempDir()
+  ctx = createContext({ cwd: dir, env, log: () => {} })
+  const server = await createMcpServer(ctx, { registry: defaultRegistry() })
+  const [a, b] = InMemoryTransport.createLinkedPair()
+  await server.connect(a)
+  client = new Client({ name: 'audio', version: '0' })
+  await client.connect(b)
+})
+
+afterAll(async () => {
+  await client.close()
+  disposeContext(ctx)
+})
+
+async function call(name: string, args: Record<string, unknown>) {
+  const r = await client.callTool({ name, arguments: args })
+  const text = (r.content as { type: string; text?: string }[]).find((c) => c.type === 'text')?.text
+  return { isError: r.isError === true, text: text ?? '', json: () => JSON.parse(text ?? '') }
+}
+
+describe('audio command', () => {
+  it('audio_read describes a WAV', async () => {
+    const path = voice(dir)
+    const r = await cli(['audio', 'read', path], dir)
+    expect(r.code, r.stdout).toBe(0)
+    const detail = r.json().detail
+    expect(detail).toMatchObject({ sampleRate: RATE, channels: 2, seconds: 3 })
+    expect(detail.tracks[0]).toMatchObject({ name: 'voice', seconds: 3 })
+    expect(detail.tracks[0].quiet).toEqual([
+      { from: 0, to: 0.5 },
+      { from: 2.5, to: 3 },
+    ])
+    expect(detail.tracks[0].loudness).toBeLessThan(-10)
+    // the same through the MCP server, without the samples
+    const mcp = await call('audio_read', { file: path })
+    expect(mcp.isError, mcp.text).toBe(false)
+    expect(mcp.json().detail.tracks[0].id).toBe(detail.tracks[0].id)
+    expect(mcp.text.length).toBeLessThan(3000)
+    // a format Node cannot decode says so
+    writeFileSync(join(dir, 'song.mp3'), new Uint8Array([0xff, 0xfb, 0x90, 0, 0, 0]))
+    const mp3 = await cli(['audio', 'read', join(dir, 'song.mp3')], dir)
+    expect(mp3.code).not.toBe(0)
+    expect(mp3.json().message).toContain('WAV or FLAC')
+  })
+
+  it('audio_apply trims and normalizes a WAV', async () => {
+    const path = voice(dir, 'trim.wav')
+    const out = join(dir, 'trimmed.wav')
+    const r = await call('audio_apply', {
+      file: path,
+      ops: [
+        { op: 'trim', from: 0.5, to: 2.5 },
+        { op: 'normalize', peakDb: -1 },
+      ],
+      out,
+    })
+    expect(r.isError, r.text).toBe(false)
+    const wav = readWav(readFileSync(out))
+    expect(wav.channels[0]!.length).toBe(2 * RATE)
+    expect(peak(wav.channels)).toBeCloseTo(10 ** (-1 / 20), 2)
+    // a rejected op names its index and changes nothing
+    const bad = await call('audio_apply', {
+      file: path,
+      ops: [
+        { op: 'gain', db: 6 },
+        { op: 'fadeIn', to: 9 },
+      ],
+    })
+    expect(bad.isError).toBe(true)
+    expect(bad.text).toContain('op 1 (fadeIn)')
+    expect(readWav(readFileSync(path)).channels[0]!.length).toBe(3 * RATE)
+    const check = await call('audio_check', { file: out, target: -16 })
+    expect(check.isError, check.text).toBe(false)
+    const codes = check.json().detail.issues.map((i: { code: string }) => i.code)
+    expect(codes).toContain('loudness')
+    expect(codes).not.toContain('leading-silence')
+  })
+
+  it('audio_render writes FLAC and MP3', async () => {
+    const path = voice(dir, 'render.wav')
+    const flac = join(dir, 'render.flac')
+    expect((await call('audio_render', { file: path, out: flac, bits: 24 })).isError).toBe(false)
+    const decoded = readFlac(readFileSync(flac))
+    expect(decoded).toMatchObject({ sampleRate: RATE, bits: 24 })
+    expect(decoded.channels[0]!.length).toBe(3 * RATE)
+    // a FLAC opens as a source too
+    const back = await cli(['audio', 'read', flac], dir)
+    expect(back.json().detail.seconds).toBe(3)
+    const mp3 = join(dir, 'render.mp3')
+    const r = await call('audio_render', { file: path, out: mp3 })
+    expect(r.isError, r.text).toBe(false)
+    const bytes = readFileSync(mp3)
+    // an MPEG audio frame sync, or an ID3 tag before it
+    expect(bytes[0] === 0xff || bytes.subarray(0, 3).toString() === 'ID3').toBe(true)
+    expect(bytes.length).toBeGreaterThan(1000)
+  })
+
+  it('the audio guide lists every op', async () => {
+    const r = await cli(['guide', 'audio'], dir)
+    expect(r.code).toBe(0)
+    const text = r.json().summary as string
+    for (const op of AUDIO_OP_NAMES) expect(text).toContain(`  ${op} {`)
+    const group = await call('guide', { domain: 'audio', topic: 'level' })
+    expect(group.isError).toBe(false)
+    expect(group.text).toContain('normalize')
+    expect(group.text).not.toContain('noiseReduction')
+  })
+})

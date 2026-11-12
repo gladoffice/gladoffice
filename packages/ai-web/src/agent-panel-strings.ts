@@ -100,6 +100,7 @@ export const agentPanelEnglish = {
   confirmDeleteLines: 'Delete or replace lines: {count}',
   confirmDeleteBars: 'Delete or empty bars: {count}',
   confirmDeleteElements: 'Delete elements: {count}',
+  confirmDeleteSeconds: 'Delete or cut seconds of sound: {count}',
   confirmReplaceDocument: 'Replace all of the document’s content',
   confirmRedact: 'Redact content. Redacted text cannot be recovered from the saved file.',
   confirmDeletePagesNamed: 'Delete pages: {name}',

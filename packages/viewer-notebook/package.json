@@ -6,7 +6,10 @@
   "type": "module",
   "description": "The Notebook viewer: Jupyter notebooks with rendered Markdown, highlighted code and their outputs, never running them; Save As HTML, PDF and PY (docs/spec/viewers.md, Notebook)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./nbformat": "./src/nbformat.ts",
+    "./py": "./src/py.ts",
+    "./render": "./src/render.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
@@ -15,7 +18,6 @@
   "dependencies": {
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
-    "@gladoffice/ui": "*",
     "@gladoffice/viewer-email": "*",
     "@gladoffice/viewer-kit": "*",
     "@lezer/common": "^1.5.2",

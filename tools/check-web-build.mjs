@@ -369,17 +369,25 @@ export function pictureEditorChecks(report) {
 /** the picture editor's first open in Brotli bytes, and an error when it is over `cap` */
 export function pictureFirstOpen(preload, report, cap = PICTURE_FIRST_OPEN_BROTLI) {
   const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli ?? 0]))
-  const bytes = [...new Set(preload.opening?.picture ?? [])].reduce((sum, file) => sum + (size.get(file) ?? 0), 0)
+  const bytes = [...new Set(preload.opening?.picture ?? [])].reduce(
+    (sum, file) => sum + (size.get(file) ?? 0),
+    0,
+  )
   const errors =
     bytes > cap
-      ? [`The picture editor's first open is ${(bytes / 1024).toFixed(1)} KiB Brotli, over its cap of ${cap / 1024} KiB.`]
+      ? [
+          `The picture editor's first open is ${(bytes / 1024).toFixed(1)} KiB Brotli, over its cap of ${cap / 1024} KiB.`,
+        ]
       : []
   return { errors, bytes }
 }
 
-/** the picture formats loaded on use (picture-editor.md, Formats) and their libraries */
+/**
+ * the picture formats loaded on use (picture-editor.md, Formats) and their libraries, and
+ * the PDF editor's renderer, which draws a PDF page as a picture
+ */
 const pictureFormatModule =
-  /packages\/picture-editor\/src\/formats\/|node_modules\/(?:ag-psd|utif2|gifenc|@jsquash\/avif)\//
+  /packages\/picture-editor\/src\/formats\/|node_modules\/(?:ag-psd|utif2|gifenc|gifuct-js|js-binary-schema-parser|@jsquash\/avif|@embedpdf\/pdfium)\//
 
 /**
  * The picture formats loaded on use (picture-editor.md, Budgets): none of their code is in
@@ -401,7 +409,7 @@ export function pictureFormatChecks(report) {
       errors.push(`A picture format entered the picture editor's first open: ${found}`)
     if (initial.has(file)) errors.push(`A picture format entered the initial shell: ${found}`)
     const own = ids
-      .map((id) => /packages\/picture-editor\/src\/formats\/(\w+)/.exec(id)?.[1])
+      .map((id) => /packages\/picture-editor\/src\/formats\/([\w-]+)/.exec(id)?.[1])
       .find(Boolean)
     if (!own) continue
     const name = own.startsWith('avif')
@@ -426,12 +434,13 @@ export function pictureFormatChecks(report) {
  * templates package's picture library module, which only its library browser loads
  */
 const pictureLazyModule =
-  /packages\/picture-editor\/src\/(?:adjust\/|library\/|layers\/|filters\/|warp\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
+  /packages\/picture-editor\/src\/(?:agent\/(?!lazy\.ts)|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
 
 /**
  * The adjustments, the magnetic lasso, the Keyboard shortcuts list, the library browser
- * with the picture library module and the full editor's parts (the layer model, filters,
- * warps, quick selection and the pen; picture-editor.md, Budgets) load on use: none of
+ * with the picture library module, the AI's agent surface (all of `src/agent/` but its small
+ * lazy loader; picture-editor.md, AI) and the full editor's parts (the layer model, filters,
+ * warps, quick selection, the pen and Image size; picture-editor.md, Budgets) load on use: none of
  * their modules is in the picture editor's first open.
  */
 export function pictureLazyErrors(report) {
@@ -447,6 +456,37 @@ export function pictureLazyErrors(report) {
 }
 
 /**
+ * Slides and Design conversions (conversions.md, Budgets): the handouts writer and the
+ * Design → Word exporter (with pdf2docx) load on their export, never in the initial
+ * shell or in the Slides or Design first open (the build's first-open list and the
+ * preload's opening list).
+ */
+const slidesConversion =
+  /packages\/artboard\/src\/export\/(?:handouts|docx)\.ts$|packages\/pdf2docx\/src\//
+export function slidesConversionErrors(report, preload = {}) {
+  const errors = []
+  const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
+  const opening = new Set(
+    ['slides', 'design'].flatMap((kind) => [
+      ...(report.firstOpen?.[kind] ?? []),
+      ...(preload.opening?.[kind] ?? []),
+    ]),
+  )
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const file = chunk.replace(/^worker:/, '')
+    if (!initial.has(file) && !opening.has(file)) continue
+    for (const id of modules.map((m) => m.replaceAll('\\', '/')))
+      if (slidesConversion.test(id))
+        errors.push(
+          initial.has(file)
+            ? `A Slides or Design conversion entered the initial shell: ${id}`
+            : `A Slides or Design conversion entered the Slides or Design first open: ${id}`,
+        )
+  }
+  return errors
+}
+
+/**
  * The picture editor's decoder (conversions.md, 8. PDF, and Budgets): the PDF editor loads
  * it only when an AVIF, TIFF, HEIC/HEIF or PSD picture becomes a page, so none of the
  * picture editor's code or format libraries is in the PDF editor's first open.
@@ -455,7 +495,11 @@ export function pdfPictureDecoderErrors(report) {
   const errors = []
   for (const file of new Set(report.firstOpen?.pdf ?? []))
     for (const id of [...(report.modules[file] ?? []), ...(report.modules[`worker:${file}`] ?? [])])
-      if (pictureModule.test(id.replaceAll('\\', '/')) || pictureFormatModule.test(id))
+      // PDFium is the PDF editor's own renderer (the picture editor borrows it for a PDF page)
+      if (
+        pictureModule.test(id.replaceAll('\\', '/')) ||
+        (pictureFormatModule.test(id) && !/node_modules\/@embedpdf\/pdfium\//.test(id))
+      )
         errors.push(`The picture decoder entered the PDF editor's first open: ${id}`)
   return errors
 }
@@ -494,20 +538,27 @@ export const VIEWER_FIRST_OPEN_BROTLI = {
 /**
  * the parts each loads on the action that needs it: the 7z reader, the KF8, EPUB and PDF
  * writers and the other converters, the three.js exporters, the video muxers and GIF
- * encoder, the audio encoders, noise reduction and the tempo and pitch code
+ * encoder, the audio encoders, noise reduction and the tempo and pitch code, the Audio agent,
+ * the email sanitizer and the Notebook's highlighter, and the viewers' agent surface and
+ * readers (viewers.md, AI)
  */
 const viewerLazyModule = new RegExp(
   [
     /packages\/viewer-archive\/src\/(?:sevenzip|lzma)\.ts/,
     /packages\/ebook\/src\/(?:kf8-write|epub-write|html-epub|convert\/(?:azw3|pdf|docx))\.ts/,
-    /packages\/viewer-email\/src\/(?:text-pdf|email-pdf|eml-write)\.ts/,
+    // the sanitizer loads for an HTML body and with the Notebook's Markdown tools
+    /packages\/viewer-email\/src\/(?:text-pdf|email-pdf|eml-write|sanitize)\.ts/,
     /packages\/viewer-calendar\/src\/xlsx\.ts/,
-    /packages\/viewer-notebook\/src\/(?:pdf|py)\.ts/,
+    // the Notebook's highlighter loads with a parser for the notebook's language
+    /packages\/viewer-notebook\/src\/(?:pdf|py)\.ts|node_modules\/@lezer\/highlight\//,
     /packages\/viewer-font\/src\/woff2-write\.ts/,
     /node_modules\/three\/examples\/jsm\/exporters\//,
     /packages\/viewer-video\/src\/(?:encode|gif|media)\.ts|node_modules\/(?:mediabunny|gifenc)\//,
     /packages\/audio-core\/src\/(?:encoders\/|flac\.ts|noise\.ts|stretch\.ts)|apps\/audio\/src\/encode\//,
+    // the Audio editor's agent, loaded with the first agent call (audio.md, AI)
+    /apps\/audio\/src\/agent\/surface\.ts|packages\/audio-core\/src\/inspect\.ts/,
     /node_modules\/pdf-lib\//,
+    /packages\/viewer-kit\/src\/agent\.ts|packages\/(?:ebook|viewer-[a-z]+)\/src\/reader\.ts/,
   ]
     .map((pattern) => pattern.source)
     .join('|'),
@@ -558,6 +609,32 @@ export function viewerChecks(report) {
       )
   }
   return { errors, sizes }
+}
+
+/** Code & Text's Save As conversions and their libraries (conversions.md, Budgets) */
+const codeConvertModule = /apps\/code\/src\/convert\/|node_modules\/(?:yaml|smol-toml)\//
+
+/**
+ * The data and subtitle conversions load on a Save As (conversions.md, Budgets): none of
+ * their modules, `yaml` or `smol-toml` is in the initial shell or any editor's first open.
+ */
+export function codeConvertErrors(report) {
+  const errors = []
+  const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
+  const firstOpen = new Map()
+  for (const [kind, files] of Object.entries(report.firstOpen ?? {}))
+    for (const file of files) firstOpen.set(file, [...(firstOpen.get(file) ?? []), kind])
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const found = modules
+      .map((id) => id.replaceAll('\\', '/'))
+      .find((id) => codeConvertModule.test(id))
+    if (!found) continue
+    const file = chunk.replace(/^worker:/, '')
+    if (initial.has(file)) errors.push(`A Save As conversion entered the initial shell: ${found}`)
+    for (const kind of firstOpen.get(file) ?? [])
+      errors.push(`A Save As conversion entered the ${kind} first open: ${found}`)
+  }
+  return errors
 }
 
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
@@ -1000,6 +1077,8 @@ async function main() {
   const formats = pictureFormatChecks(report)
   errors.push(...formats.errors)
   errors.push(...pictureLazyErrors(report))
+  errors.push(...slidesConversionErrors(report, previewPreload))
+  errors.push(...codeConvertErrors(report))
   errors.push(...pdfPictureDecoderErrors(report))
   console.log(
     `Picture formats (loaded on use): ${Object.entries(formats.sizes)

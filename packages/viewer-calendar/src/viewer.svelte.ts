@@ -79,6 +79,8 @@ export async function openCalendar(file: OfficeFile, context: EditorContext): Pr
       return () => void unmount(app)
     },
     converters,
+    reader: () =>
+      import('./reader').then((m) => m.calendarReader(isCalendar ? { events } : { contacts })),
     setLang: (lang) => void setLang(lang),
   }
 }

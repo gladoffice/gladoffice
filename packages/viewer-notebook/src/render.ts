@@ -7,7 +7,6 @@
  * Markdown, LaTeX as source and plain text. JavaScript and widget outputs are never run:
  * their plain-text form shows, if they have one.
  */
-import { bodyDocument, htmlText, sanitizeHtml } from '@gladoffice/viewer-email/sanitize'
 import { ansiHtml, escapeHtml } from './ansi'
 import { highlighter } from './highlight'
 import type { Cell, MimeBundle, Notebook, Output } from './nbformat'
@@ -16,16 +15,30 @@ export interface Tools {
   markdown(text: string, attachments?: Record<string, MimeBundle>): Promise<string>
   highlight(code: string): string
   sanitize(html: string): Promise<string>
+  /** an HTML output as the page of a frame that runs no script and loads nothing */
+  framed(html: string, css: string): Promise<{ page: string; clean: string }>
+  /** the text of an HTML fragment */
+  htmlText(html: string): string
 }
 
 /** marked, DOMPurify and the highlighter for the notebook's language */
 export async function loadTools(language: string): Promise<Tools> {
-  const [{ Marked }, highlight] = await Promise.all([import('marked'), highlighter(language)])
+  // the email viewer's sanitizer comes with marked (docs/spec/viewers.md, Budgets)
+  const [{ Marked }, highlight, { bodyDocument, htmlText, sanitizeHtml }] = await Promise.all([
+    import('marked'),
+    highlighter(language),
+    import('@gladoffice/viewer-email/sanitize'),
+  ])
   const marked = new Marked({ gfm: true, async: false })
   const sanitize = (html: string) => sanitizeHtml(html, [], { whole: false })
   return {
     highlight,
     sanitize,
+    htmlText,
+    async framed(html, css) {
+      const clean = await sanitizeHtml(html)
+      return { clean, page: bodyDocument(clean, css) }
+    },
     markdown(text, attachments = {}) {
       // pictures the cell carries (`attachment:name`) become data URLs
       const source = text.replace(/\(attachment:([^)\s]+)/g, (match, name: string) => {
@@ -38,7 +51,7 @@ export async function loadTools(language: string): Promise<Tools> {
   }
 }
 
-export type Mode = 'view' | 'export'
+type Mode = 'view' | 'export'
 
 const BASE64 = /^[A-Za-z0-9+/=\s]*$/
 
@@ -76,11 +89,11 @@ async function dataHtml(
   if (data['text/html'] !== undefined) {
     if (mode === 'export')
       return `<div class="nb-html">${await tools.sanitize(data['text/html'])}</div>`
-    const clean = await sanitizeHtml(data['text/html'])
+    const { clean, page } = await tools.framed(data['text/html'], FRAME_CSS)
     return (
       `<iframe class="nb-html" title="${escapeHtml(frameTitle)}" sandbox="allow-popups allow-popups-to-escape-sandbox"` +
       ` referrerpolicy="no-referrer" style="height:${frameHeight(clean)}px"` +
-      ` srcdoc="${escapeHtml(bodyDocument(clean, FRAME_CSS))}"></iframe>`
+      ` srcdoc="${escapeHtml(page)}"></iframe>`
     )
   }
   if (data['text/markdown'] !== undefined)
@@ -141,7 +154,7 @@ export async function cellsHtml(
 
 /** the plain text of rendered Markdown, for the PDF */
 export const markdownText = async (tools: Tools, text: string) =>
-  htmlText(await tools.markdown(text))
+  tools.htmlText(await tools.markdown(text))
 
 /** the exported page's own look: document content, fixed colours */
 const PAGE_CSS = `

@@ -30,6 +30,8 @@ export interface SiteLink {
   href: string
   fileHref: string
   current?: boolean
+  /** `site-nav-open` on "Open GladOffice": its pill look (topbar.css) */
+  className?: string
 }
 export interface TopBarProps {
   labels: TopBarLabels

@@ -556,15 +556,15 @@ export const cs = {
   appTsvExportedActiveOnly:
     'TSV obsahuje jediný list — aktivní list „{name}“ byl exportován do {path}.',
   appTsvExportFailed: 'TSV nelze exportovat.',
-  appJsonNotTable: 'This JSON is not a table.',
+  appJsonNotTable: 'Tento JSON není tabulka.',
   appJsonExportNeedsFullLoad:
-    'JSON export needs the fully loaded workbook — wait for loading to finish.',
-  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+    'Export do JSON vyžaduje plně načtený sešit — počkejte na dokončení načítání.',
+  appJsonExportTooLarge: 'List je příliš velký na uložení jako JSON.',
   appHtmlExportNeedsFullLoad:
-    'HTML export needs the fully loaded workbook — wait for loading to finish.',
-  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
-  appHtmlExportCanceled: 'HTML export canceled.',
-  appHtmlExportFailed: 'Unable to export the HTML.',
+    'Export do HTML vyžaduje plně načtený sešit — počkejte na dokončení načítání.',
+  appHtmlExportTooLarge: 'List je příliš velký na export do HTML.',
+  appHtmlExportCanceled: 'Export do HTML byl zrušen.',
+  appHtmlExportFailed: 'HTML se nepodařilo exportovat.',
   appFilterSnapshotFailed: 'Nelze vytvořit snímek filtrů.',
   appColorFiltersUnsaveable:
     'Filtry podle barvy zatím nelze uložit do XLSX — před uložením je vymažte.',
@@ -650,8 +650,8 @@ export const cs = {
     '{range} zkopírováno pouze jako hodnoty (buněk: {cells}): styly se zachovávají jen do {max} buněk.',
   appSheetStillIndexing: 'List se stále indexuje — zkuste to za chvíli znovu.',
   appPrintNothing: 'Na listu není co tisknout.',
-  appPrintTooLarge:
-    'Oblast tisku je příliš velká — nastavte menší oblast tisku na kartě Rozložení stránky.',
+  appPrintTooManyCells:
+    'Oblast tisku obsahuje {cells} buněk; tisk a export do PDF zvládnou nejvýše {max}. Na kartě Rozložení stránky nastavte menší oblast tisku.',
   appPrintBadArea: 'Neplatná oblast tisku „{area}“.',
   appPrintBadTitles: 'Neplatné tiskové názvy „{titles}“.',
   appPrintTitlesLimit: 'Tiskové názvy mohou opakovat nejvýše 21 řádků.',
@@ -1242,7 +1242,7 @@ export const cs = {
   appMenuExportPdf: 'Exportovat PDF…',
   appMenuExportCsv: 'Exportovat CSV…',
   appMenuExportTsv: 'Exportovat TSV…',
-  appMenuExportHtml: 'Export HTML…',
+  appMenuExportHtml: 'Exportovat do HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

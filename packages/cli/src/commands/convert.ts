@@ -14,9 +14,9 @@ export const ROUTES: Record<string, readonly string[]> = {
   xls: ['xlsx'],
   xlsb: ['xlsx'],
   ods: ['xlsx'],
-  md: ['docx', 'html'],
-  markdown: ['docx', 'html'],
-  docx: ['md', 'html'],
+  md: ['docx', 'html', 'epub'],
+  markdown: ['docx', 'html', 'epub'],
+  docx: ['md', 'html', 'epub'],
   xlsx: ['csv'],
   xlsm: ['csv'],
   // music (docs/spec/music.md, Command line and MCP)
@@ -27,6 +27,16 @@ export const ROUTES: Record<string, readonly string[]> = {
   xml: ['gladmusic'],
   mid: ['gladmusic'],
   midi: ['gladmusic'],
+  // the viewers' Save As (docs/spec/viewers.md, AI › CLI and MCP; formats/viewer-convert.ts)
+  epub: ['azw3'],
+  msg: ['eml'],
+  ics: ['csv'],
+  vcf: ['csv'],
+  ipynb: ['py', 'html'],
+  '7z': ['zip'],
+  tar: ['zip'],
+  tgz: ['zip'],
+  gz: ['zip'],
 }
 
 export function describeRoutes(): string {

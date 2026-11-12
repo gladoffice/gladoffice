@@ -1,15 +1,14 @@
 {
   "title": "Convert MOBI to AZW3 for Kindle free, no upload | GladOffice",
-  "description": "Convert old MOBI e-books to AZW3, the newer Kindle format, in your browser. Listed under Books on the Kindle, cover kept. Free, no upload, no account.",
+  "description": "Convert old MOBI e-books to AZW3, the newer Kindle format, in your browser. Chapters, contents and cover kept. Free, no upload, no account.",
   "h1": "Convert MOBI to AZW3",
   "lead": "Turn an old MOBI book into AZW3, the newer Kindle format, and copy it to your Kindle by cable. The conversion runs in your browser.",
   "app": "ebook",
   "why": {
     "h2": "Why convert MOBI to AZW3",
-    "text": "MOBI is the old Kindle format with simple HTML. AZW3 (KF8) is the format Kindles have used since 2011 and supports more styling. The AZW3 GladOffice writes is also marked as a book, so the Kindle lists it under Books with its cover.",
+    "text": "MOBI is the old Kindle format with simple HTML. AZW3 (KF8) is the format Kindles have used since 2011, and it holds more styling.",
     "src": [
-      "general: Kindle Format 8, Amazon Kindle Publishing Guidelines",
-      "packages/ebook/src/kf8-write.ts exthRecords 501"
+      "general: Kindle Format 8, Amazon Kindle Publishing Guidelines"
     ]
   },
   "steps": [
@@ -38,10 +37,9 @@
     },
     {
       "title": "Copy it to the Kindle",
-      "text": "Connect the Kindle by USB and copy the `.azw3` into its `documents` folder.",
+      "text": "Connect the Kindle to your computer by USB and copy the `.azw3` to it.",
       "src": [
-        "docs/spec/viewers.md › E-book › Save As › AZW3",
-        "general: Kindle USB file transfer, documents folder"
+        "docs/spec/viewers.md › E-book › Save As › AZW3"
       ]
     }
   ],
@@ -82,13 +80,13 @@
       ]
     },
     {
-      "text": "Images in formats a Kindle cannot show, such as BMP, are redrawn as PNG.",
+      "text": "Images other than JPEG, PNG, GIF and SVG, such as BMP, are redrawn as PNG.",
       "src": [
         "packages/ebook/src/convert/azw3.ts KINDLE_PICTURES, asPng"
       ]
     },
     {
-      "text": "The document type is set to `EBOK`, so the Kindle lists the book under Books.",
+      "text": "The headers mark the file as a book, with the document type `EBOK`.",
       "src": [
         "packages/ebook/src/kf8-write.ts exthRecords 501"
       ]
@@ -97,7 +95,7 @@
   "faq": [
     {
       "q": "My Kindle already reads MOBI. Why convert?",
-      "a": "You do not have to. AZW3 is the newer Kindle format with more styling, and the file GladOffice writes is marked as a book (`EBOK`), so the Kindle lists it under Books with its cover.",
+      "a": "You do not have to. AZW3 is the newer Kindle format and holds more styling than MOBI. The file GladOffice writes carries the cover, title, authors and language in its headers.",
       "src": [
         "packages/ebook/src/kf8-write.ts exthRecords",
         "general: Kindle Format 8, Amazon Kindle Publishing Guidelines"
@@ -113,18 +111,17 @@
     },
     {
       "q": "How do I put the AZW3 on my Kindle?",
-      "a": "The file is written as AZW3 (KF8), the format Kindle devices read from their `documents` folder. Copy it there by cable.",
+      "a": "Connect the Kindle to your computer by USB and copy the file to it. Kindle devices read AZW3 copied this way.",
       "src": [
-        "packages/ebook/src/kf8-write.ts writeKf8",
-        "docs/spec/viewers.md › E-book › Save As › AZW3",
-        "general: Kindle USB file transfer, documents folder"
+        "docs/spec/viewers.md › E-book › Save As › AZW3"
       ]
     },
     {
-      "q": "Can I send the AZW3 with Send to Kindle?",
-      "a": "Amazon's Send to Kindle service does not take AZW3 files. Copy the file by cable instead.",
+      "q": "Is my MOBI file changed?",
+      "a": "No. The AZW3 is a new file named after the MOBI, and the tab stays on the MOBI.",
       "src": [
-        "general: Amazon Send to Kindle supported file types"
+        "docs/spec/viewers.md › The viewer frame",
+        "packages/viewer-kit/src/index.ts renameTo"
       ]
     },
     {

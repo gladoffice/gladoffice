@@ -555,15 +555,15 @@ export const ko = {
   appTsvExportedActiveOnly:
     'TSV는 시트 하나만 포함합니다 — 활성 시트 "{name}"을(를) {path}(으)로 내보냈습니다.',
   appTsvExportFailed: 'TSV를 내보낼 수 없습니다.',
-  appJsonNotTable: 'This JSON is not a table.',
+  appJsonNotTable: '이 JSON은 표가 아닙니다.',
   appJsonExportNeedsFullLoad:
-    'JSON export needs the fully loaded workbook — wait for loading to finish.',
-  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+    'JSON 내보내기에는 통합 문서 전체 로드가 필요합니다 — 로드가 완료될 때까지 기다리십시오.',
+  appJsonExportTooLarge: '시트가 너무 커서 JSON으로 저장할 수 없습니다.',
   appHtmlExportNeedsFullLoad:
-    'HTML export needs the fully loaded workbook — wait for loading to finish.',
-  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
-  appHtmlExportCanceled: 'HTML export canceled.',
-  appHtmlExportFailed: 'Unable to export the HTML.',
+    'HTML 내보내기에는 통합 문서 전체 로드가 필요합니다 — 로드가 완료될 때까지 기다리십시오.',
+  appHtmlExportTooLarge: '시트가 너무 커서 HTML로 내보낼 수 없습니다.',
+  appHtmlExportCanceled: 'HTML 내보내기를 취소했습니다.',
+  appHtmlExportFailed: 'HTML을 내보낼 수 없습니다.',
   appFilterSnapshotFailed: '필터 상태의 스냅숏을 만들 수 없습니다.',
   appColorFiltersUnsaveable:
     '색 필터는 아직 XLSX로 저장할 수 없습니다 — 먼저 해제한 후 저장하십시오.',
@@ -652,8 +652,8 @@ export const ko = {
   appSheetStillIndexing: '시트의 인덱스를 만드는 중입니다 — 잠시 후 다시 시도하십시오.',
   // Print (export PDF)
   appPrintNothing: '이 시트에는 인쇄할 내용이 없습니다.',
-  appPrintTooLarge:
-    '인쇄 범위가 너무 큽니다 — 페이지 레이아웃 탭에서 더 작은 인쇄 영역을 설정하십시오.',
+  appPrintTooManyCells:
+    '인쇄 범위에 셀이 {cells}개 있습니다. 인쇄 및 PDF 내보내기는 최대 {max}개까지 배치할 수 있습니다. 페이지 레이아웃 탭에서 더 작은 인쇄 영역을 설정하십시오.',
   appPrintBadArea: '인쇄 영역 "{area}"이(가) 잘못되었습니다.',
   appPrintBadTitles: '인쇄 제목 "{titles}"이(가) 잘못되었습니다.',
   appPrintTitlesLimit: '인쇄 제목은 최대 21행까지 반복할 수 있습니다.',
@@ -1256,7 +1256,7 @@ export const ko = {
   appMenuExportPdf: 'PDF 내보내기…',
   appMenuExportCsv: 'CSV 내보내기…',
   appMenuExportTsv: 'TSV 내보내기…',
-  appMenuExportHtml: 'Export HTML…',
+  appMenuExportHtml: 'HTML 내보내기…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

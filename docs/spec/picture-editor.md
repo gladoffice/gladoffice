@@ -467,7 +467,12 @@ such a file is first opened or saved; the first bytes decide, not the name.
 - **JPEG XL** in, where the browser decodes it (Safari): the browser's own decoder; elsewhere
   the file does not open and the message says to use Safari. No decoder is shipped.
 - **ICO out:** PNG-in-ICO with the sizes 16, 32, 48 and 256 (each a high-quality resize of
-  the flattened picture, fitted into a square). **BMP out:** 32-bit BGRA
+  the flattened picture, fitted into a square). Save As ICO is an **export** (owner-delegated
+  decision, 2026-11-12): the file is written and the tab keeps the original picture, its
+  name and its format; it is not reopened on the icon (which is at most 256 px). The same
+  holds for any Save As target that cannot hold the picture at its size; Export frames is
+  an export already. Acceptance: `Save As ICO writes the icon and leaves the picture and
+  its tab as they were`. **BMP out:** 32-bit BGRA
   (`BITMAPV4HEADER`), uncompressed. Our own code (`formats/ico.ts`, `formats/bmp.ts`); a BMP
   or ICO file now saves in its own format.
 - **GIF in as frames:** an animated GIF opens with each frame as a layer (the frames
@@ -556,6 +561,72 @@ E2E Chromium (one spec a package, `e2e/web/picture-editor-<part>.spec.ts`):
 - `picture-editor-text.spec.ts`: `vertical text with a stroke and a shadow becomes a layer`
 - `picture-editor-filters.spec.ts`: `levels and a Gaussian blur preview, apply and undo`
 
+## AI (owner-delegated decision, 2026-11-12)
+
+The picture editor works with the AI as Docs, Sheets, Slides, PDF and Music do
+(agent-editors.md: shared catalogs, guides, the `*_read` / `*_apply` conventions; ai.md).
+Every AI control is hidden until a provider is configured; AI edits go through the same
+undoable operations as the user's own. Nothing of this is in the editor's first open: the
+agent surface (`src/agent/`) loads when the assistant first talks to an Image tab or the
+CLI/MCP tool is first called.
+
+- **Read** (`image_read {section?}`): the picture as compact text: its size, the layers
+  top first (index, name, kind: pixels, group, adjustment with its values; visibility,
+  opacity, blend mode, mask, the active one), the selection (none, or its box and the share
+  of the picture it covers), the history (step names, the current position), the
+  foreground and background colours. `section: "pixels"` adds a small description made by
+  rules (the main colours of the picture and of the selection, the alpha share): no model is
+  run to describe it. When the provider's model reads pictures, the surface also hands it a
+  preview of the flattened picture (at most 1024 px on the longer side) on request.
+- **Apply** (`image_apply {ops}`): one batch, one undo step named after the batch's first
+  op ("AI: Levels"); a rejected op names its index, reason and usage and nothing of the
+  batch is applied. Ops, by group (the guide lists each group's fields):
+  - **adjust:** every adjustment of the registry (brightness/contrast, hue/saturation,
+    curves, levels, colour balance, black and white, threshold, gradient map, invert,
+    desaturate) with its values, on the active layer or as an adjustment layer;
+  - **filter:** Gaussian blur, unsharp mask, add noise, reduce noise, pixelate;
+  - **size:** crop (a box, with an optional angle), image size (width, height or percent),
+    flip, rotate by 90°;
+  - **select:** all, none, invert, feather, rectangle, ellipse, by colour (a point or a
+    colour, tolerance, contiguous), subject (the cut-out model), and **by description**
+    (only when the provider's model reads pictures: the model answers with a box or points
+    on the preview, which seed Select subject or Quick selection; without such a model the
+    op is rejected with that reason);
+  - **layer:** add, duplicate, delete, rename, reorder, visibility, opacity, blend mode,
+    group, add a mask from the selection, merge down, set the active layer;
+  - **paint:** fill the selection or layer with a colour, gradient, a shape, text (with
+    its options);
+  - **picture:** remove background; insert a library picture as a layer (a name from the
+    existing `picture_search`).
+- **Guide** (`guide("image", <group>)`): the fields of each group, generated from the same
+  op definitions the validator uses (agent-editors.md, Guides and the token budget).
+- **In the app:** the assistant's dock lists the Image tab like the other editors; its
+  tools are `image_read`, `image_apply` and the existing `picture_search`. The Edit image
+  modal has no assistant (it is a quick edit).
+- **CLI and MCP** (`packages/cli`): `gladoffice image read|apply <file>` and the MCP tools
+  `image_read`, `image_apply`, `guide("image", …)` work on a picture file on disk (PNG,
+  JPEG, WebP, TIFF, PSD, TGA, BMP in; the file's own format out, or `--out`), everything
+  local; ops that need a browser or a model (select subject, by description, remove
+  background, text) are rejected there with that reason unless a live tab is connected
+  (`live_connect`), in which case the same ops run in the tab.
+
+Acceptance (`packages/picture-editor/tests/agent.test.ts`, `packages/cli/tests`):
+
+- `image_read lists the size, layers, selection and history`
+- `image_apply runs a batch as one undo step and rejects a bad op without changing the picture`
+- `every adjustment and filter of the registry is an op with a guide entry`
+- `crop, image size, flip and rotate change the picture through the agent`
+- `select by colour and by rectangle set the selection through the agent`
+- `select by description is rejected without a model that reads pictures`
+- `layer ops add, reorder, group and mask layers`
+- `a library picture is inserted as a layer by its name`
+- `the agent surface stays out of the picture editor's first open` (`tools/tests/check-web-build.test.mjs`)
+- `the assistant offers the picture tools only for a Picture tab and only with a provider` (`apps/web/tests`)
+- CLI: `image read prints the layers of a PSD`, `image apply crops and adjusts a PNG on disk`,
+  `image_apply over MCP rejects an op that needs a browser`, `guide image lists the op groups`
+- E2E (`e2e/web/picture-editor-agent.spec.ts`, with the test provider the other agent E2E
+  use): `the assistant applies levels and a crop to a picture as undoable steps`
+
 ## Linked tab (owner, 2026-11-11)
 
 Rule: quick edits happen in the full-screen modal; deep edits in a **linked tab**, whose
@@ -607,10 +678,24 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
   AVIF (quality 80), TIFF (uncompressed RGBA), PSD (below) and GIF (below). Apply in the
   modal hands back PNG, or JPEG when the picture came in as JPEG and has no transparency (so
   a photo does not grow tenfold in the document).
+- **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
+  really be written. Safari's canvas cannot encode WebP (it hands back PNG data), so there
+  WebP is not offered and a .webp file saves as PNG beside it, counted as unsaved, as for
+  the formats that only open; the encoder's real output type is checked, not assumed.
+  Acceptance: `WebP is offered and written only where the browser encodes it`.
+- **Upright** (2026-11-12): a picture opens the way up its file says. Where our own code
+  decodes it, the orientation is applied once: a TIFF's Orientation tag (1–8), a HEIC's
+  `irot` and `imir` in the order the file lists them, a camera RAW preview's EXIF
+  orientation; where the browser decodes (JPEG, Safari's HEIC) it already does.
+  Acceptance: `a TIFF is turned as its Orientation tag says`, `a HEIC is rotated and
+  mirrored as its irot and imir say, once`.
 - **PSD** (ag-psd, MIT) opens as its layers with their names, visibility and opacity, each
   placed at its offset on a layer the size of the picture; a group's layers open in its
-  place (a hidden group hides them, its opacity multiplies theirs). Blend modes, masks,
-  adjustment layers and effects are not kept (the layer's pixels are). It saves every
+  place. Since the full picture editor (2026-11-12; Full picture editor, Layer model)
+  blend modes, layer masks, groups (nested, with their opacity and blend mode) and the
+  adjustment layers PSD has (brightness/contrast, hue/saturation, curves, levels, colour
+  balance, black and white, threshold, gradient map, invert) are kept both ways; layer
+  effects, smart objects and vector masks are not (the layer's pixels are). It saves every
   layer the same way, with the flattened picture for programs that read only that.
 - **GIF out** (gifenc, MIT): one visible layer makes a still picture; more make an
   animation, a frame for each visible layer from the bottom, each drawn over the frames

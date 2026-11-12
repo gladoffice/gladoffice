@@ -227,8 +227,26 @@ export function readHeif(bytes: Uint8Array): HeifImage {
   }
 }
 
-/** a HEIC picture drawn on a canvas, rotated and mirrored as the file says */
-export async function decodeHeic(bytes: Uint8Array): Promise<OffscreenCanvas> {
+/**
+ * The EXIF orientation (1–8, formats/orient.ts) of a HEIF picture's transforms: `turns`
+ * quarter turns counter-clockwise (irot), then the mirror (imir; 0 flips left and right, 1
+ * top and bottom), the order ISO/IEC 23008-12 applies them in, after the clean aperture.
+ */
+export function heifOrientation(turns: number, mirror: 0 | 1 | null): number {
+  const table = [
+    [1, 2, 4],
+    [8, 7, 5],
+    [3, 4, 2],
+    [6, 5, 7],
+  ]
+  return table[turns & 3]![mirror === null ? 0 : mirror + 1]!
+}
+
+/**
+ * A HEIC picture drawn on a canvas, its tiles put together and cropped (clap), with the EXIF
+ * orientation its irot and imir make, for the caller to turn the pixels once
+ */
+export async function decodeHeic(bytes: Uint8Array): Promise<{ canvas: OffscreenCanvas; orientation: number }> {
   const image = readHeif(bytes)
   const config = { codec: image.codec, description: image.description, optimizeForLatency: true }
   if (typeof VideoDecoder === 'undefined' || !(await VideoDecoder.isConfigSupported(config)).supported)
@@ -263,15 +281,5 @@ export async function decodeHeic(bytes: Uint8Array): Promise<OffscreenCanvas> {
     }
     frame.close()
   }
-  if (!image.turns && image.mirror === null) return plain
-  const side = image.turns % 2 === 1
-  const out = new OffscreenCanvas(side ? image.height : image.width, side ? image.width : image.height)
-  const o = out.getContext('2d')!
-  o.translate(out.width / 2, out.height / 2)
-  // the mirror applies after the rotation, so it is the outer transform
-  if (image.mirror === 0) o.scale(-1, 1)
-  else if (image.mirror === 1) o.scale(1, -1)
-  o.rotate((-image.turns * Math.PI) / 2)
-  o.drawImage(plain, -image.width / 2, -image.height / 2)
-  return out
+  return { canvas: plain, orientation: heifOrientation(image.turns, image.mirror) }
 }

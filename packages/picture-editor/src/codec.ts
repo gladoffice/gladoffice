@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Opening and saving pictures (docs/spec/picture-editor.md, Formats): the browser's own
-// codecs; TIFF, PSD, AVIF out and animated GIF out in a worker started the first time such a
-// file opens or saves; HEIC on the page (it needs the browser's video decoder).
+// codecs; TIFF, PSD, animated GIF in and out and AVIF out in a worker started the first time
+// such a file opens or saves; HEIC on the page (it needs the browser's video decoder).
 import { MAX_SIDE } from './doc'
-import { fitInto, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
+import { blank, fitInto, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
 
 export type SaveType =
   | 'image/png'
@@ -13,6 +13,9 @@ export type SaveType =
   | 'image/tiff'
   | 'image/vnd.adobe.photoshop'
   | 'image/gif'
+  | 'image/x-tga'
+  | 'image/bmp'
+  | 'image/x-icon'
 
 /**
  * A layer as a file holds it, the size of the picture, with the layer model's extras (PSD):
@@ -31,13 +34,25 @@ export interface Decoded {
   type: string
   /** a layered file's layers, bottom first */
   layers?: LayerData[]
+  /** a camera RAW opened as its preview picture: the editor says so once */
+  rawPreview?: true
 }
 
-/** the format the first bytes name, for those the browser does not open itself */
-export function sniff(head: Uint8Array): 'tiff' | 'psd' | 'heic' | null {
+export interface DecodeOptions {
+  /** a PDF with more than one page: the page to open (from 0), null to open none */
+  choosePage?: ((pages: import('./formats/pdf-page').PdfPages) => Promise<number | null>) | undefined
+}
+
+/** an error with a name the Picture tab tells apart (its message comes from the dictionary) */
+const named = (name: 'JxlUnsupported' | 'RawNoPreview' | 'WebpUnsupported') => Object.assign(new Error(name), { name })
+
+/** the format the first bytes name, for those the browser does not open (wholly) itself */
+export function sniff(head: Uint8Array): 'tiff' | 'psd' | 'heic' | 'gif' | null {
   const text = (from: number, to: number) => String.fromCharCode(...head.subarray(from, to))
   if (text(0, 4) === 'II*\0' || text(0, 4) === 'MM\0*') return 'tiff'
   if (text(0, 4) === '8BPS') return 'psd'
+  // the browser opens a GIF too, but only its first frame
+  if (text(0, 4) === 'GIF8') return 'gif'
   if (text(4, 8) === 'ftyp') {
     const size = Math.min(head.length, (head[0]! << 24) | (head[1]! << 16) | (head[2]! << 8) | head[3]!)
     const brands = [text(8, 12)]
@@ -75,10 +90,50 @@ export async function readSource(src: string): Promise<Blob> {
   return response.blob()
 }
 
-/** decodes a picture (URL or bytes) to pixels, at most MAX_SIDE on the longer side */
-export async function decode(src: string | Blob): Promise<Decoded> {
-  const blob = typeof src === 'string' ? await readSource(src) : src
-  const kind = sniff(new Uint8Array(await blob.slice(0, 64).arrayBuffer()))
+/** a layered file's layers, scaled down together to at most MAX_SIDE, and their picture */
+async function layered(width: number, height: number, layers: LayerData[], type: string): Promise<Decoded> {
+  const k = Math.min(1, MAX_SIDE / Math.max(width, height, 1))
+  const w = Math.max(1, Math.round(width * k))
+  const h = Math.max(1, Math.round(height * k))
+  const fit = (p: Pixels) => (k < 1 && p.width ? fitInto(p, w, h) : p)
+  let sized = layers.map((l) => ({
+    ...l,
+    pixels: fit(l.pixels),
+    ...(l.mask ? { mask: { ...l.mask, pixels: fit(l.mask.pixels) } } : {}),
+  }))
+  // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
+  if (sized.some((l) => l.psd)) sized = (await import('./layers/psd')).fromPsd(sized)
+  return { pixels: await flatLayers(sized, w, h), type, layers: sized }
+}
+
+/**
+ * decodes a picture (URL or bytes) to pixels, at most MAX_SIDE on the longer side. TGA, a
+ * PDF page, camera RAW and JPEG XL are told by the whole file (formats/sniff.ts) before the
+ * others, as a camera RAW is a TIFF too.
+ */
+export async function decode(src: string | Blob, options: DecodeOptions = {}): Promise<Decoded> {
+  let blob = typeof src === 'string' ? await readSource(src) : src
+  const all = new Uint8Array(await blob.arrayBuffer())
+  const extra = (await import('./formats/sniff')).sniffExtra(all, (blob as Partial<File>).name)
+  if (extra === 'tga') return { pixels: capSize((await import('./formats/tga')).decodeTga(all)), type: 'image/x-tga' }
+  if (extra === 'pdf') {
+    const pages = await (await import('./formats/pdf-page')).openPdf(all)
+    try {
+      const index = pages.count > 1 && options.choosePage ? await options.choosePage(pages) : 0
+      if (index === null) throw new DOMException('No page chosen', 'AbortError')
+      return { pixels: pages.render(index), type: 'application/pdf' }
+    } finally {
+      pages.close()
+    }
+  }
+  let turn = 1
+  if (extra === 'raw') {
+    const preview = (await import('./formats/raw-preview')).rawPreview(all)
+    if (!preview) throw named('RawNoPreview')
+    blob = new Blob([preview.jpeg.slice()], { type: 'image/jpeg' })
+    turn = preview.orientation
+  }
+  const kind = extra === 'raw' ? null : sniff(all.subarray(0, 64))
   if (kind === 'tiff') {
     const { runFormat } = await import('./formats/run')
     const bytes = new Uint8Array(await blob.arrayBuffer())
@@ -91,18 +146,16 @@ export async function decode(src: string | Blob): Promise<Decoded> {
     const { width, height, layers } = await runFormat<{ width: number; height: number; layers: LayerData[] }>(
       { op: 'decode-psd', bytes },
     )
-    const k = Math.min(1, MAX_SIDE / Math.max(width, height, 1))
-    const w = Math.max(1, Math.round(width * k))
-    const h = Math.max(1, Math.round(height * k))
-    const fit = (p: Pixels) => (k < 1 && p.width ? fitInto(p, w, h) : p)
-    let sized = layers.map((l) => ({
-      ...l,
-      pixels: fit(l.pixels),
-      ...(l.mask ? { mask: { ...l.mask, pixels: fit(l.mask.pixels) } } : {}),
-    }))
-    // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
-    if (sized.some((l) => l.psd)) sized = (await import('./layers/psd')).fromPsd(sized)
-    return { pixels: await flatLayers(sized, w, h), type: 'image/vnd.adobe.photoshop', layers: sized }
+    return layered(width, height, layers, 'image/vnd.adobe.photoshop')
+  }
+  // an animated GIF opens with a layer for each frame; a still one as the browser reads it
+  if (kind === 'gif') {
+    const { runFormat } = await import('./formats/run')
+    const frames = await runFormat<{ width: number; height: number; layers: LayerData[] } | { still: true }>({
+      op: 'decode-gif',
+      bytes: new Uint8Array(await blob.arrayBuffer()),
+    })
+    if ('layers' in frames) return layered(frames.width, frames.height, frames.layers, 'image/gif')
   }
   let source: CanvasImageSource & { width: number; height: number }
   try {
@@ -120,9 +173,13 @@ export async function decode(src: string | Blob): Promise<Decoded> {
         URL.revokeObjectURL(url)
       }
     } catch (error) {
+      if (extra === 'jxl') throw named('JxlUnsupported')
       if (kind !== 'heic') throw error
       const { decodeHeic } = await import('./formats/heic')
-      source = await decodeHeic(new Uint8Array(await blob.arrayBuffer()))
+      const heic = await decodeHeic(new Uint8Array(await blob.arrayBuffer()))
+      source = heic.canvas
+      // our reader's irot and imir (the browser's own decoders return the picture upright)
+      turn = heic.orientation
     }
   }
   const k = Math.min(1, MAX_SIDE / Math.max(source.width, source.height, 1))
@@ -132,15 +189,20 @@ export async function decode(src: string | Blob): Promise<Decoded> {
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!
   ctx.drawImage(source, 0, 0, width, height)
   if ('close' in source && typeof source.close === 'function') source.close()
-  return {
-    pixels: { width, height, data: ctx.getImageData(0, 0, width, height).data },
-    type: kind === 'heic' ? 'image/heic' : blob.type,
-  }
+  const pixels = { width, height, data: ctx.getImageData(0, 0, width, height).data }
+  if (extra === 'raw')
+    return { pixels: (await import('./formats/orient')).orient(pixels, turn), type: 'image/x-raw', rawPreview: true }
+  if (turn !== 1) return { pixels: (await import('./formats/orient')).orient(pixels, turn), type: 'image/heic' }
+  return { pixels, type: kind === 'heic' ? 'image/heic' : extra === 'jxl' ? 'image/jxl' : blob.type }
 }
 
 /** layers as the doc holds them (with ids), for the compositing */
 export const asLayers = (layers: readonly LayerData[]): Layer[] =>
-  layers.map((l, i) => ({ ...l, id: l.id ?? -1 - i, mask: l.mask && { ...l.mask, id: 0, name: '', opacity: 1 } }))
+  layers.map(({ mask, ...l }, i) => ({
+    ...l,
+    id: l.id ?? -1 - i,
+    ...(mask ? { mask: { ...mask, id: 0, name: '', opacity: 1 } } : {}),
+  }))
 
 /** the layers flattened: Normal ones here, the layer model's (loaded on use) otherwise */
 async function flatLayers(layers: readonly LayerData[], width: number, height: number): Promise<Pixels> {
@@ -150,10 +212,37 @@ async function flatLayers(layers: readonly LayerData[], width: number, height: n
   return composite(list, width, height)
 }
 
-/** encodes pixels in the browser's own formats; JPEG goes on white, as it has no transparency */
-export async function encode(p: Pixels, type: SaveType = 'image/png', quality = 0.92): Promise<Blob> {
+/** the formats with a quality (docs/spec/picture-editor.md, Full picture editor → Formats) and the Save As dialog's start */
+export const QUALITY_START: Partial<Record<SaveType, number>> = { 'image/jpeg': 90, 'image/webp': 90, 'image/avif': 60 }
+
+// what the browser's canvas really writes, per canvas class (a test stubs its own): Safari's
+// writes a PNG when asked for WebP, and a file is never labelled as what it is not
+const written = new WeakMap<object, Map<string, Promise<boolean>>>()
+
+/** whether this browser's canvas writes `type` (checked once, on a 1 × 1 canvas) */
+export function canvasWrites(type: 'image/png' | 'image/jpeg' | 'image/webp'): Promise<boolean> {
+  if (typeof OffscreenCanvas === 'undefined') return Promise.resolve(false)
+  let known = written.get(OffscreenCanvas)
+  if (!known) written.set(OffscreenCanvas, (known = new Map()))
+  let answer = known.get(type)
+  if (!answer) {
+    answer = new OffscreenCanvas(1, 1).convertToBlob({ type }).then(
+      (blob) => blob.type === type,
+      () => false,
+    )
+    known.set(type, answer)
+  }
+  return answer
+}
+
+/**
+ * encodes pixels; JPEG goes on white, as it has no transparency. `quality` is 1–100 for
+ * JPEG, WebP and AVIF (92, 92 and 80 when not given). Rejects (WebpUnsupported for WebP)
+ * when the browser writes another type than the one asked for.
+ */
+export async function encode(p: Pixels, type: SaveType = 'image/png', quality?: number): Promise<Blob> {
   if (type !== 'image/png' && type !== 'image/jpeg' && type !== 'image/webp')
-    return encodeLayers([{ name: '', visible: true, opacity: 1, pixels: p }], p.width, p.height, type)
+    return encodeLayers([{ name: '', visible: true, opacity: 1, pixels: p }], p.width, p.height, type, quality)
   const canvas = new OffscreenCanvas(p.width, p.height)
   const ctx = canvas.getContext('2d')!
   const image = new ImageData(new Uint8ClampedArray(p.data), p.width, p.height)
@@ -164,37 +253,73 @@ export async function encode(p: Pixels, type: SaveType = 'image/png', quality = 
     ctx.fillRect(0, 0, p.width, p.height)
     ctx.drawImage(layer, 0, 0)
   } else ctx.putImageData(image, 0, 0)
-  return canvas.convertToBlob({ type, quality })
+  const blob = await canvas.convertToBlob({ type, quality: (quality ?? 92) / 100 })
+  if (blob.type !== type) {
+    if (type === 'image/webp') throw named('WebpUnsupported')
+    throw new Error(`the browser wrote ${blob.type || 'no picture'} for ${type}`)
+  }
+  return blob
 }
 
 /**
  * encodes a layered picture: PSD keeps the layers, an animated GIF makes a frame of each
- * visible layer, the others save the layers flattened
+ * visible layer, the others save the layers flattened (`quality` as for `encode`)
  */
 export async function encodeLayers(
   layers: readonly LayerData[],
   width: number,
   height: number,
   type: SaveType,
+  quality?: number,
 ): Promise<Blob> {
   const flat = () => flatLayers(layers, width, height)
-  if (type === 'image/png' || type === 'image/jpeg' || type === 'image/webp') return encode(await flat(), type)
+  if (type === 'image/png' || type === 'image/jpeg' || type === 'image/webp') return encode(await flat(), type, quality)
+  // TGA, BMP and ICO: our own small writers, on the page
+  if (type === 'image/x-tga') return new Blob([(await import('./formats/tga')).encodeTga(await flat()).slice()], { type })
+  if (type === 'image/bmp') return new Blob([(await import('./formats/bmp')).encodeBmp(await flat()).slice()], { type })
+  if (type === 'image/x-icon') return new Blob([(await icoBytes(await flat())).slice()], { type })
   const { runFormat } = await import('./formats/run')
   const plain = (list: readonly LayerData[]) =>
-    list.map(({ id, name, visible, opacity, pixels, blend, kind, parent, folded, mask, psd }) => ({
-      ...{ id, name, visible, opacity, pixels, blend, kind, parent, folded, psd },
-      ...(mask ? { mask: { visible: mask.visible, pixels: mask.pixels } } : {}),
-    }))
+    list.map(({ mask, ...rest }) => {
+      // what the worker needs: no adjustment values, the mask as its pixels and visibility
+      const layer: LayerData = {
+        ...rest,
+        ...(mask ? { mask: { visible: mask.visible, pixels: mask.pixels } } : {}),
+      }
+      delete layer.adjustment
+      return layer
+    })
   const { bytes } = await runFormat<{ bytes: Uint8Array }>(
     type === 'image/tiff'
       ? { op: 'encode-tiff', pixels: await flat() }
       : type === 'image/avif'
-        ? { op: 'encode-avif', pixels: await flat() }
+        ? { op: 'encode-avif', pixels: await flat(), quality: quality ?? 80 }
         : type === 'image/gif'
           ? { op: 'encode-gif', layers: plain(layers.filter((l) => !l.kind)), width, height }
           : { op: 'encode-psd', layers: plain(await (await import('./layers/psd')).forPsd(layers, width, height)), width, height, pixels: await flat() },
   )
   return new Blob([bytes.slice()], { type })
+}
+
+/** the sizes of an ICO's pictures */
+export const ICO_SIZES = [16, 32, 48, 256] as const
+
+/** an ICO of PNGs at 16, 32, 48 and 256 px, each the picture resized to fit its square */
+export async function icoBytes(p: Pixels): Promise<Uint8Array> {
+  const [{ encodeIco }, { resizePixels }] = await Promise.all([import('./formats/ico'), import('./size/resize')])
+  const pngs = []
+  for (const size of ICO_SIZES) {
+    const k = size / Math.max(p.width, p.height)
+    const w = Math.max(1, Math.round(p.width * k))
+    const h = Math.max(1, Math.round(p.height * k))
+    const square = blank(size, size)
+    const fitted = resizePixels(p, w, h)
+    const [ox, oy] = [Math.floor((size - w) / 2), Math.floor((size - h) / 2)]
+    for (let y = 0; y < h; y++)
+      square.data.set(fitted.data.subarray(y * w * 4, (y + 1) * w * 4), ((y + oy) * size + ox) * 4)
+    pngs.push({ size, png: new Uint8Array(await (await encode(square)).arrayBuffer()) })
+  }
+  return encodeIco(pngs)
 }
 
 /** the save type for a file name's extension */
@@ -215,6 +340,12 @@ export function typeFor(name: string): SaveType {
       return 'image/vnd.adobe.photoshop'
     case 'gif':
       return 'image/gif'
+    case 'tga':
+      return 'image/x-tga'
+    case 'bmp':
+      return 'image/bmp'
+    case 'ico':
+      return 'image/x-icon'
     default:
       return 'image/png'
   }

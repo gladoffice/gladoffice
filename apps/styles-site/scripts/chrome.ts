@@ -30,6 +30,7 @@ const chrome = await siteChrome({
       navPrivacy: s.navPrivacy,
       navLicenses: s.licences,
       navStyles: s.navStyles,
+      navKnowledge: s.navKnowledge,
       openApp: s.openGladOffice,
       opensInNewTab: s.newTab,
     }

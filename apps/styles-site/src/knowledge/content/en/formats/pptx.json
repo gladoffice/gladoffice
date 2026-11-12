@@ -111,11 +111,12 @@
   "apps": [
     {
       "app": "slides",
-      "text": "Opens, edits and presents the deck and saves it back as PPTX. Exports PDF, PNG, JPG, video, animated GIF, HTML and SVG, and Save As writes `.ppt` or `.odp`.",
+      "text": "Opens, edits and presents the deck and saves it back as PPTX. Exports PDF, PNG, JPG, video, animated GIF, HTML, SVG and handouts as a Word file, and Save As writes `.ppt` or `.odp`.",
       "src": [
         "docs/spec/editors.md › Presentation",
         "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS",
-        "packages/artboard/src/mount.ts saveFormats"
+        "packages/artboard/src/mount.ts saveFormats",
+        "docs/spec/conversions.md › 7. Slides and Design (Handouts)"
       ]
     }
   ],

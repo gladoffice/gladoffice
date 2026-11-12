@@ -1,0 +1,193 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Audio editor's agent surface (docs/spec/audio.md, AI).
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushSync } from 'svelte'
+import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import { readWav, writeWav } from '@gladoffice/audio-core'
+import { mountEditor } from '../src/index'
+
+// counts the surfaces made, so a test sees when the module is first used
+const made = vi.hoisted(() => ({ count: 0 }))
+vi.mock('../src/agent/surface', async (original) => {
+  const real = await original<typeof import('../src/agent/surface')>()
+  return {
+    ...real,
+    createAudioAgentSurface: (...args: Parameters<typeof real.createAudioAgentSurface>) => {
+      made.count++
+      return real.createAudioAgentSurface(...args)
+    },
+  }
+})
+
+const RATE = 8000
+
+function wavFile(seconds = 2): OfficeFile {
+  const left = Float32Array.from({ length: RATE * seconds }, (_, i) => 0.5 * Math.sin(i / 10))
+  return {
+    id: 'f1',
+    name: 'voice.wav',
+    bytes: writeWav([left, left], RATE),
+    mimeType: 'audio/wav',
+    lastModified: 1,
+  }
+}
+
+function context(file?: OfficeFile): EditorContext {
+  return {
+    file,
+    lang: 'en',
+    platform: {} as EditorContext['platform'],
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    onPlaying: vi.fn(),
+    request: vi.fn(),
+    exportFile: vi.fn(async () => true),
+    agentSessionId: 'session',
+    agentHost: { requestAgent: vi.fn() },
+  }
+}
+
+let handle: EditorHandle | undefined
+
+async function open() {
+  const host = document.body.appendChild(document.createElement('div'))
+  handle = await mountEditor(host, context(wavFile()))
+  flushSync()
+  return handle
+}
+
+beforeEach(() => {
+  vi.stubGlobal('requestAnimationFrame', () => 0)
+  vi.stubGlobal('cancelAnimationFrame', () => {})
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+  HTMLCanvasElement.prototype.getContext = (() =>
+    null) as unknown as HTMLCanvasElement['getContext']
+})
+
+afterEach(() => {
+  handle?.dispose()
+  handle = undefined
+  document.body.innerHTML = ''
+  vi.unstubAllGlobals()
+})
+
+async function call(agent: NonNullable<EditorHandle['agent']>, name: string, input = {}) {
+  const reply = await agent.execute({ runId: 'r1', call: { id: name, name, input } })
+  if (!reply.ok) throw new Error(reply.message)
+  return reply.value
+}
+
+/** the mix the editor saves as WAV, in seconds */
+async function savedSeconds(h: EditorHandle) {
+  const file = await h.save({ format: 'wav' })
+  const wav = readWav(file.bytes)
+  return wav.channels[0]!.length / wav.sampleRate
+}
+
+describe('audio agent', () => {
+  it('the agent loads on the first call', async () => {
+    made.count = 0
+    const h = await open()
+    expect(h.agent).toBeDefined()
+    // nothing of the surface is made until the dock asks
+    expect(made.count).toBe(0)
+    const context = await h.agent!.inspect({})
+    expect(context.ok).toBe(true)
+    if (context.ok) {
+      expect(context.value.manifest.domain).toBe('audio')
+      expect(context.value.manifest.tools.map((t) => t.name)).toEqual(
+        expect.arrayContaining(['audio_read', 'audio_apply', 'audio_check', 'guide']),
+      )
+    }
+    expect(made.count).toBe(1)
+    await h.agent!.inspect({})
+    expect(made.count).toBe(1)
+    // the Save As formats are the export formats
+    expect(h.exportFormats?.().map((f) => f.id)).toContain('flac')
+    const exported = await h.exportAs!('wav')
+    expect(exported.name).toBe('voice.wav')
+    expect(readWav(exported.bytes).sampleRate).toBe(RATE)
+  })
+
+  it('audio_read describes tracks, selection and loudness without samples', async () => {
+    const h = await open()
+    const agent = h.agent!
+    expect((await agent.beginRun({ runId: 'r1', attachmentIds: [] })).ok).toBe(true)
+    const result = await call(agent, 'audio_read')
+    const info = JSON.parse(result.output)
+    expect(info).toMatchObject({ sampleRate: RATE, channels: 2, seconds: 2 })
+    expect(info.tracks).toHaveLength(1)
+    expect(info.tracks[0]).toMatchObject({ name: 'voice', seconds: 2, volume: 1 })
+    expect(info.tracks[0].loudness).toBeLessThan(0)
+    expect(info.tracks[0].peakDb).toBeCloseTo(-6, 0)
+    expect(info.selection).toMatchObject({ from: 0, to: 0 })
+    // a description, never the samples
+    expect(result.output.length).toBeLessThan(2000)
+    const check = JSON.parse((await call(agent, 'audio_check')).output)
+    expect(check.issues.map((i: { code: string }) => i.code)).toContain('loudness')
+    const guide = await call(agent, 'guide', { topic: 'level' })
+    expect(guide.output).toContain('normalize')
+    await agent.endRun({ runId: 'r1' })
+  })
+
+  it("audio_apply cuts and fades through the editor's undo", async () => {
+    const h = await open()
+    const agent = h.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const result = await call(agent, 'audio_apply', {
+      ops: [
+        { op: 'cut', from: 0, to: 0.5 },
+        { op: 'fadeIn', from: 0, to: 0.25 },
+      ],
+    })
+    expect(result.isError).toBeFalsy()
+    expect(result.mutated).toBe(true)
+    expect(await savedSeconds(h)).toBe(1.5)
+    // a rejected batch changes nothing and names the failing op
+    const bad = await call(agent, 'audio_apply', {
+      ops: [{ op: 'delete', from: 0, to: 0.1 }, { op: 'gain' }],
+    })
+    expect(bad.isError).toBe(true)
+    expect(JSON.parse(bad.output).failure).toMatchObject({ index: 1, op: 'gain' })
+    expect(await savedSeconds(h)).toBe(1.5)
+    await agent.endRun({ runId: 'r1' })
+    // the batch is one step of the editor's own history
+    expect(h.undo!()).toBe(true)
+    expect(await savedSeconds(h)).toBe(2)
+    expect(h.redo!()).toBe(true)
+    expect((await agent.undoRun({ runId: 'r1' })).ok).toBe(true)
+    expect(await savedSeconds(h)).toBe(2)
+  })
+
+  it('deleting most of a track asks first', async () => {
+    const h = await open()
+    const agent = h.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const assess = (ops: unknown[]) =>
+      agent.assess!({ runId: 'r1', call: { id: 'a', name: 'audio_apply', input: { ops } } })
+    expect(await assess([{ op: 'delete', from: 0, to: 1.5 }])).toEqual({
+      ok: true,
+      value: { kind: 'delete-content', count: 2, unit: 'seconds' },
+    })
+    expect(await assess([{ op: 'trim', from: 0, to: 0.5 }])).toMatchObject({
+      value: { kind: 'delete-content', unit: 'seconds' },
+    })
+    expect(await assess([{ op: 'removeTrack' }])).toMatchObject({
+      value: { kind: 'delete-content' },
+    })
+    // a small cut, an effect, or a batch the editor refuses anyway is not asked about
+    expect(await assess([{ op: 'delete', from: 0, to: 0.5 }])).toEqual({ ok: true, value: null })
+    expect(await assess([{ op: 'tempo', speed: 200 }])).toEqual({ ok: true, value: null })
+    expect(await assess([{ op: 'delete', from: 0, to: 9 }])).toEqual({ ok: true, value: null })
+    // assessing changes nothing
+    expect(await savedSeconds(h)).toBe(2)
+    await agent.endRun({ runId: 'r1' })
+  })
+})

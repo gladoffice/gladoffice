@@ -29,9 +29,9 @@
     },
     {
       "label": "Also opens",
-      "text": "Markdown and HTML files, through File › Open with › Document",
+      "text": "Markdown, HTML and plain text files, through File › Open with › Document",
       "src": [
-        "apps/web/src/file-kind.ts editorChoices (markdown, html)",
+        "apps/web/src/file-kind.ts editorChoices (markdown, html, text)",
         "packages/ui/src/strings-file-menu.ts openWith"
       ]
     },
@@ -58,11 +58,12 @@
     {
       "glyph": "history",
       "title": "Old Word, OpenDocument and RTF",
-      "text": "DOC, ODT and RTF files open through the document converter and save back in their own format. File › Save As converts between them and DOCX.",
+      "text": "DOC, ODT and RTF files open through the document converter and save back in their own format. File › Save As… converts between them and DOCX; it lists DOC, ODT and RTF only when the converter can run in your browser.",
       "src": [
         "docs/spec/docs-format-entry.md",
         "docs/spec/architecture.md › The converter",
-        "apps/docs/src/web/save-as.ts docsSaveFormats"
+        "apps/docs/src/web/save-as.ts docsSaveFormats",
+        "apps/docs/src/web/docs-converter.ts canExport"
       ]
     },
     {
@@ -141,12 +142,13 @@
     },
     {
       "glyph": "file-code",
-      "title": "Markdown and HTML as documents",
-      "text": "Open a Markdown or HTML file with File › Open with › Document to edit it like a Word document. Markdown saves back as Markdown.",
+      "title": "Markdown, HTML and text as documents",
+      "text": "Open a Markdown, HTML or plain text file with File › Open with › Document to edit it like a Word document. Save writes the file back in its own format; an HTML page comes back as plain, semantic HTML.",
       "src": [
         "apps/web/src/file-kind.ts editorChoices",
         "docs/spec/docs-markdown-ui.md",
-        "docs/spec/docs-format-entry.md"
+        "docs/spec/docs-format-entry.md",
+        "apps/docs/src/web/text-format-adapter.ts createTextFormatAdapter"
       ]
     },
     {

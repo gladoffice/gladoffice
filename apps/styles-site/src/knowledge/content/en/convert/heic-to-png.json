@@ -133,9 +133,12 @@
   "faq": [
     {
       "q": "Is HEIC to PNG better than HEIC to JPG?",
-      "a": "PNG loses nothing more but makes a much larger file. JPG is small and is written at quality 92, which loses a little. For sharing, use [HEIC to JPG](convert/heic-to-jpg); for editing, use PNG.",
+      "a": "PNG loses nothing more but makes a much larger file. JPG is small and lossy at the quality you choose (90 to start). For sharing, use [HEIC to JPG](convert/heic-to-jpg); for editing, use PNG.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode quality = 0.92",
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
         "general: PNG lossless, JPEG lossy"
       ]
     },

@@ -8,6 +8,7 @@ export default {
   navPrivacy: 'פרטיות',
   navLicenses: 'רישיונות',
   navStyles: 'סגנונות',
+  navKnowledge: 'Knowledge',
   opensInNewTab: 'נפתח בכרטיסייה חדשה',
 
   // Not found (404.html)

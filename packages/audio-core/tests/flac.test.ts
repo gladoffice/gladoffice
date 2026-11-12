@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { encodeFlacFile, quantize } from '../src/flac'
-import { decodeFlac, streamInfo } from './flac-decode'
+import { decodeFlac, streamInfo } from '../src/flac-decode'
 import { noise, sine } from './helpers'
 
 const RATE = 44100

@@ -39,7 +39,8 @@ test('a JSON list opens in Sheets through Open with and saves back as JSON', asy
   await expect(page.locator('.tab')).toHaveCount(1)
   await expect.poll(() => cell(sheets, 'A1')).toBe('name')
   await expect.poll(() => cell(sheets, 'B2')).toBe(1815)
-  await expect.poll(() => cell(sheets, 'C3')).toBe(true)
+  // the CSV path holds a boolean as the text TRUE; Save writes it as a boolean again (below)
+  await expect.poll(() => cell(sheets, 'C3')).toBe('TRUE')
 
   await sheets.locator('#univer-container [contenteditable="true"]').first().focus()
   await page.keyboard.type('label')

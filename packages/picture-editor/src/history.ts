@@ -14,6 +14,8 @@ export interface Step {
   bytes: number
   /** its name, a dictionary key (the tool or command: Brush, Crop, Merge down…) */
   label: Key
+  /** shown before the name, as "AI: Levels" (a step the AI made, `PictureDoc.group`) */
+  prefix?: string
 }
 
 export class History {

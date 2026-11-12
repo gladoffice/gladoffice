@@ -114,7 +114,7 @@ export default {
   promptFontsDownload: 'フォントファイルをダウンロード',
   promptNote:
     'プロンプトをコピーしたら、お好みのAIチャット、アプリ、harness（コーディングツール/エージェント）に貼り付けて使えます。',
-  promptSize: '{size} KB · ≈ {tokens} トークン',
+  promptSize: '{size} KB · ≈ {tokens}トークン',
   promptSizeNote: 'トークン数は推定値です。正確な数はAIモデルによって異なります。',
   filtersButton: 'フィルター',
   subcategoriesLabel: 'サブカテゴリー',
@@ -212,6 +212,7 @@ export default {
   navAbout: '概要',
   navPrivacy: 'プライバシー',
   navStyles: 'スタイル',
+  navKnowledge: 'Knowledge',
   language: '言語',
   themeToLight: 'ライトテーマに切り替える',
   themeToDark: 'ダークテーマに切り替える',

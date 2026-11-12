@@ -198,7 +198,7 @@
     },
     {
       "q": "How do I turn HTML into Markdown?",
-      "a": "Open the page with File › Open with › Document, then choose File › Save As and pick Markdown. Styles and scripts are not kept. See [HTML to Markdown](convert/html-to-md).",
+      "a": "Open the page with File › Open with › Document, then choose File › Save As… and pick Markdown. Styles and scripts are not kept. See [HTML to Markdown](convert/html-to-md).",
       "src": [
         "apps/web/src/file-kind.ts editorChoices html",
         "apps/docs/src/web/save-as.ts textFormats",

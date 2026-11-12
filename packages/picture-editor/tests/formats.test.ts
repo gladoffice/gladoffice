@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/picture-editor.md, Formats: the formats loaded on use, round trip
 import { readFileSync } from 'node:fs'
-import { describe, expect, it, vi } from 'vitest'
-import { readSource, sniff, typeFor, type LayerData } from '../src/codec'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { decode, encodeLayers, readSource, sniff, typeFor, type LayerData } from '../src/codec'
+import { en } from '../src/i18n'
 import { blank, type Pixels } from '../src/pixels'
 
 function pattern(w: number, h: number, alpha = 255): Pixels {
@@ -124,7 +125,7 @@ describe('formats', () => {
 })
 
 /** a HEIF file with a 2 × 1 grid of fake tiles (the reader does not decode them) */
-function gridHeif(hvcc: Uint8Array): Uint8Array {
+function gridHeif(hvcc: Uint8Array, turns = 1, mirror: 0 | 1 | null = null): Uint8Array {
   const u8 = (...n: number[]) => n
   const u16 = (n: number) => [n >> 8, n & 255]
   const u32 = (n: number) => [n >>> 24, (n >> 16) & 255, (n >> 8) & 255, n & 255]
@@ -145,8 +146,14 @@ function gridHeif(hvcc: Uint8Array): Uint8Array {
       full('iref', 0, 0, box('dimg', u16(1), u16(2), u16(2), u16(3))),
       box(
         'iprp',
-        box('ipco', box('hvcC', [...hvcc]), full('ispe', 0, 0, u32(100), u32(50)), box('irot', u8(1))),
-        full('ipma', 0, 0, u32(3), u16(1), [2, 2, 3], u16(2), [1, 1], u16(3), [1, 1]),
+        box(
+          'ipco',
+          box('hvcC', [...hvcc]),
+          full('ispe', 0, 0, u32(100), u32(50)),
+          box('irot', u8(turns)),
+          ...(mirror === null ? [] : [box('imir', u8(mirror))]),
+        ),
+        full('ipma', 0, 0, u32(3), u16(1), mirror === null ? [2, 2, 3] : [3, 2, 3, 4], u16(2), [1, 1], u16(3), [1, 1]),
       ),
       full(
         'iloc', 1, 0, u16(0x4400), u16(3),
@@ -175,5 +182,259 @@ describe('picture sources', () => {
     } finally {
       fetchSpy.mockRestore()
     }
+  })
+})
+
+/** what the browser decodes, faked: a `width` × `height` picture whose pixel (x, y) is [x, y, 0, 255] */
+function fakeBrowser(width: number, height: number, seen: Blob[] = []) {
+  vi.stubGlobal('createImageBitmap', async (blob: Blob) => {
+    seen.push(blob)
+    return { width, height, close() {} }
+  })
+  vi.stubGlobal(
+    'OffscreenCanvas',
+    class {
+      getContext() {
+        return {
+          drawImage() {},
+          getImageData: () => {
+            const data = new Uint8ClampedArray(width * height * 4)
+            for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) data.set([x, y, 0, 255], (y * width + x) * 4)
+            return { data }
+          },
+        }
+      }
+    },
+  )
+}
+
+/** a DNG whose IFD0 holds a JPEG preview of `length` bytes and an EXIF orientation */
+function dng(orientation: number, preview: boolean): Uint8Array {
+  const le16 = (v: number) => [v & 255, v >> 8]
+  const le32 = (v: number) => [v & 255, (v >> 8) & 255, (v >> 16) & 255, v >>> 24]
+  // a baseline JPEG header (SOF0, 4 × 2) and its end
+  const jpeg = [0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, 0, 2, 0, 4, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1]
+  jpeg.push(0xff, 0xda, 0, 12, 3, 1, 0, 2, 0x11, 3, 0x11, 0, 63, 0, 0x55, 0x55, 0xff, 0xd9)
+  const entries: [number, number, number, number][] = [
+    [0x112, 3, 1, orientation],
+    ...(preview ? ([[0x201, 4, 1, 200], [0x202, 4, 1, jpeg.length]] as [number, number, number, number][]) : []),
+    [0xc612, 1, 4, 0x00000401],
+  ]
+  const out = new Array(200 + jpeg.length).fill(0)
+  const head = [0x49, 0x49, 42, 0, ...le32(8), ...le16(entries.length)]
+  for (const [tag, type, count, value] of entries)
+    head.push(...le16(tag), ...le16(type), ...le32(count), ...(type === 3 ? [...le16(value), 0, 0] : le32(value)))
+  head.push(...le32(0))
+  out.splice(0, head.length, ...head)
+  out.splice(200, jpeg.length, ...jpeg)
+  return new Uint8Array(out)
+}
+
+describe('formats of the full editor', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('a camera RAW opens as its largest embedded JPEG, turned as the file says', async () => {
+    const seen: Blob[] = []
+    fakeBrowser(4, 2, seen)
+    // orientation 6: the camera was turned a quarter clockwise
+    const decoded = await decode(new File([dng(6, true).slice()], 'IMG_1.DNG'))
+    expect(seen.map((b) => b.type)).toEqual(['image/jpeg'])
+    expect([...new Uint8Array(await seen[0]!.arrayBuffer()).subarray(0, 2)]).toEqual([0xff, 0xd8])
+    expect(decoded.rawPreview).toBe(true)
+    expect([decoded.pixels.width, decoded.pixels.height]).toEqual([2, 4])
+    // the stored top-left pixel is now at the top right
+    expect([...decoded.pixels.data.subarray(4, 8)]).toEqual([0, 0, 0, 255])
+    expect([...decoded.pixels.data.subarray(0, 4)]).toEqual([0, 1, 0, 255])
+    expect(en.rawPreview).toBe("This is the camera's preview image, not the full RAW data.")
+  })
+
+  it('a RAW without a preview says so', async () => {
+    fakeBrowser(4, 2)
+    await expect(decode(new File([dng(1, false).slice()], 'IMG_2.DNG'))).rejects.toMatchObject({ name: 'RawNoPreview' })
+    expect(en.rawNoPreview).toMatch(/no preview/)
+  })
+
+  it('JPEG XL opens where the browser decodes it and says why where it does not', async () => {
+    const jxl = new Uint8Array([0xff, 0x0a, 1, 2, 3, 4, 5, 6])
+    fakeBrowser(3, 2)
+    const decoded = await decode(new Blob([jxl], { type: 'image/jxl' }))
+    expect([decoded.pixels.width, decoded.pixels.height, decoded.type]).toEqual([3, 2, 'image/jxl'])
+    // a browser without a JPEG XL decoder (and no image element to try either)
+    vi.stubGlobal('createImageBitmap', async () => {
+      throw new DOMException('cannot decode', 'InvalidStateError')
+    })
+    await expect(decode(new Blob([jxl]))).rejects.toMatchObject({ name: 'JxlUnsupported' })
+    expect(en.jxlUnsupported).toContain('Safari')
+  })
+
+  it('TGA, BMP and ICO save in their own format', async () => {
+    expect([typeFor('a.TGA'), typeFor('a.bmp'), typeFor('a.ico')]).toEqual(['image/x-tga', 'image/bmp', 'image/x-icon'])
+    const p = pattern(5, 3, 128)
+    const layers: LayerData[] = [{ name: '', visible: true, opacity: 1, pixels: p }]
+    const tga = new Uint8Array(await (await encodeLayers(layers, 5, 3, 'image/x-tga')).arrayBuffer())
+    const { decodeTga } = await import('../src/formats/tga')
+    expect([...decodeTga(tga).data]).toEqual([...p.data])
+    // and a TGA opens as one, by its bytes
+    const back = await decode(new File([tga.slice()], 'a.tga'))
+    expect([back.type, back.pixels.width]).toEqual(['image/x-tga', 5])
+    const bmp = new Uint8Array(await (await encodeLayers(layers, 5, 3, 'image/bmp')).arrayBuffer())
+    expect(String.fromCharCode(bmp[0]!, bmp[1]!)).toBe('BM')
+    // ICO: four squares, each a PNG (the browser's encoder, faked here)
+    vi.stubGlobal(
+      'OffscreenCanvas',
+      class {
+        constructor(public width: number) {}
+        getContext() {
+          return {
+            putImageData() {},
+            fillRect() {},
+            drawImage() {},
+            getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+          }
+        }
+        async convertToBlob() {
+          return new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, this.width])], { type: 'image/png' })
+        }
+      },
+    )
+    vi.stubGlobal('ImageData', class {})
+    const { icoBytes, ICO_SIZES } = await import('../src/codec')
+    const before = [...p.data]
+    const ico = await icoBytes(p)
+    // the picture handed over is not changed: a BMP after the ICO is the whole picture
+    expect([p.width, p.height, [...p.data]]).toEqual([5, 3, before])
+    const after = new DataView((await (await encodeLayers(layers, 5, 3, 'image/bmp')).arrayBuffer()))
+    expect([after.getInt32(18, true), Math.abs(after.getInt32(22, true))]).toEqual([5, 3])
+    expect(ICO_SIZES).toEqual([16, 32, 48, 256])
+    expect([ico[2], ico[4]]).toEqual([1, 4])
+    expect([0, 1, 2, 3].map((i) => ico[6 + i * 16])).toEqual([16, 32, 48, 0])
+  })
+
+  it('a TIFF is turned as its Orientation tag says', async () => {
+    const { decodeTiff } = await import('../src/formats/tiff')
+    const UTIF = (await import('utif2')).default
+    // 3 × 2, every pixel its own: red = x, green = y of the stored picture
+    const stored = blank(3, 2)
+    for (let y = 0; y < 2; y++) for (let x = 0; x < 3; x++) stored.data.set([x * 100 + 1, y * 100 + 1, 0, 255], (y * 3 + x) * 4)
+    // where the stored first row's two ends show (EXIF/TIFF Orientation: 0th row and column)
+    const corner = { tl: [0, 0], tr: [1, 0], br: [1, 1], bl: [0, 1] } as const
+    const ends: Record<number, [keyof typeof corner, keyof typeof corner]> = {
+      1: ['tl', 'tr'], 2: ['tr', 'tl'], 3: ['br', 'bl'], 4: ['bl', 'br'],
+      5: ['tl', 'bl'], 6: ['tr', 'br'], 7: ['br', 'tr'], 8: ['bl', 'tl'],
+    }
+    for (let o = 1; o <= 8; o++) {
+      const tiff = new Uint8Array(
+        UTIF.encodeImage(new Uint8Array(stored.data.buffer), 3, 2, { t274: [o] } as unknown as Parameters<typeof UTIF.encodeImage>[3]),
+      )
+      const p = decodeTiff(tiff)
+      expect([p.width, p.height], `${o}`).toEqual(o >= 5 ? [2, 3] : [3, 2])
+      const pixel = (c: keyof typeof corner) => {
+        const [cx, cy] = corner[c]
+        const i = (cy * (p.height - 1) * p.width + cx * (p.width - 1)) * 4
+        return [p.data[i], p.data[i + 1]]
+      }
+      expect(pixel(ends[o]![0]), `${o}: the first pixel`).toEqual([1, 1])
+      expect(pixel(ends[o]![1]), `${o}: the first row's end`).toEqual([201, 1])
+    }
+  })
+
+  it('a HEIC is rotated and mirrored as its irot and imir say, once', async () => {
+    const { heifOrientation, readHeif } = await import('../src/formats/heic')
+    // irot (quarter turns counter-clockwise), then imir (0: left-right, 1: top-bottom), as EXIF
+    const table = [0, 1, 2, 3].map((t) => [null, 0, 1].map((m) => heifOrientation(t, m as 0 | 1 | null)))
+    expect(table).toEqual([
+      [1, 2, 4],
+      [8, 7, 5],
+      [3, 4, 2],
+      [6, 5, 7],
+    ])
+    // the browser's HEVC decoder, faked: each 50 × 50 tile; the assembled 100 × 50 picture
+    // reads back with red = x, green = y
+    const description = readHeif(fixture('tiny.heic')).description
+    vi.stubGlobal('createImageBitmap', async () => {
+      throw new DOMException('no HEIC here', 'InvalidStateError')
+    })
+    vi.stubGlobal('EncodedVideoChunk', class {
+      constructor(public init: { timestamp: number }) {}
+    })
+    vi.stubGlobal(
+      'VideoDecoder',
+      class {
+        static isConfigSupported = async () => ({ supported: true })
+        constructor(private hooks: { output(frame: unknown): void }) {}
+        configure() {}
+        decode(chunk: { init: { timestamp: number } }) {
+          this.hooks.output({ timestamp: chunk.init.timestamp, displayWidth: 50, displayHeight: 50, close() {} })
+        }
+        async flush() {}
+        close() {}
+      },
+    )
+    let draws = 0
+    vi.stubGlobal(
+      'OffscreenCanvas',
+      class {
+        constructor(public width: number, public height: number) {}
+        getContext() {
+          return {
+            drawImage: () => draws++,
+            getImageData: (_x: number, _y: number, w: number, h: number) => {
+              const data = new Uint8ClampedArray(w * h * 4)
+              for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data.set([x, y, 0, 255], (y * w + x) * 4)
+              return { data }
+            },
+          }
+        }
+      },
+    )
+    const at = (p: Pixels, x: number, y: number) => [...p.data.subarray((y * p.width + x) * 4, (y * p.width + x) * 4 + 2)]
+    // a quarter turn counter-clockwise: the stored top-right corner (99, 0) comes to the top left
+    const turned = await decode(new Blob([gridHeif(description, 1).slice()]))
+    expect(turned.type).toBe('image/heic')
+    expect([turned.pixels.width, turned.pixels.height]).toEqual([50, 100])
+    expect(at(turned.pixels, 0, 0)).toEqual([99, 0])
+    expect(at(turned.pixels, 49, 99)).toEqual([0, 49])
+    // turned, then mirrored left-right: the stored first pixel ends at the bottom right
+    const both = await decode(new Blob([gridHeif(description, 1, 0).slice()]))
+    expect([both.pixels.width, both.pixels.height]).toEqual([50, 100])
+    expect(at(both.pixels, 49, 99)).toEqual([0, 0])
+    expect(at(both.pixels, 0, 0)).toEqual([99, 49])
+    // each picture: its two tiles, then one read; no canvas pass turns it a second time
+    expect(draws).toBe(6)
+  })
+
+  it('a PDF page opens as a picture at the chosen page', async () => {
+    const { openPdf, PAGE_DPI } = await import('../src/formats/pdf-page')
+    const { colourPdf } = await import('./pdf-fixture')
+    const wasm = new Uint8Array(
+      readFileSync(new URL('../../../node_modules/@embedpdf/pdfium/dist/pdfium.wasm', import.meta.url)),
+    )
+    const pdf = colourPdf([
+      { width: 72, height: 36, rgb: [1, 0, 0] },
+      { width: 144, height: 72, rgb: [0, 0, 1] },
+    ])
+    const pages = await openPdf(pdf, wasm)
+    try {
+      expect(pages.count).toBe(2)
+      // 150 dpi: 144 pt is 300 px
+      const second = pages.render(1)
+      expect(PAGE_DPI).toBe(150)
+      expect([second.width, second.height]).toEqual([300, 150])
+      expect([...second.data.subarray((75 * 300 + 150) * 4, (75 * 300 + 150) * 4 + 4)]).toEqual([0, 0, 255, 255])
+      // a thumbnail, and the longer side's cap
+      const thumb = pages.render(0, 50)
+      expect([thumb.width, thumb.height]).toEqual([50, 25])
+      expect([...thumb.data.subarray(0, 4)]).toEqual([255, 0, 0, 255])
+    } finally {
+      pages.close()
+    }
+    // opened as a picture: the editor asks for the page (PDFium is loaded already)
+    const counts: number[] = []
+    const decoded = await decode(new Blob([pdf.slice()]), {
+      choosePage: async (p) => (counts.push(p.count), 1),
+    })
+    expect(counts).toEqual([2])
+    expect([decoded.pixels.width, decoded.pixels.height, decoded.type]).toEqual([300, 150, 'application/pdf'])
+    await expect(decode(new Blob([pdf.slice()]), { choosePage: async () => null })).rejects.toMatchObject({ name: 'AbortError' })
   })
 })

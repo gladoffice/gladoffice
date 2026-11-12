@@ -22,8 +22,8 @@ export default {
   // ── animation
   none: 'ninguna',
   // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
-  'Paste data': 'Paste data',
-  'No table on the clipboard': 'No table on the clipboard',
+  'Paste data': 'Pegar datos',
+  'No table on the clipboard': 'No hay ninguna tabla en el portapapeles',
   // ── canvas
   'Your page is empty': 'Tu página está vacía',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -831,6 +831,10 @@ export default {
   'Slides per page': 'Diapositivas por página',
   Current: 'Diapositiva actual',
   'Page range': 'Intervalo de páginas',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Escribe números de diapositiva del 1 al {count}, por ejemplo 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Escribe números de página del 1 al {count}, por ejemplo 1-3, 5',
   Paper: 'Papel',
   Letter: 'Carta',
   'Black and white': 'Blanco y negro',
@@ -2563,6 +2567,10 @@ export default {
     'La música empieza con la página en «Presentar» y en el sitio exportado.',
   'Rendering…': 'Generando audio…',
   'The music could not be added.': 'No se pudo añadir la música.',
+  'Handouts (Word)': 'Documentos (Word)',
+  'Slides with their notes': 'Diapositivas con sus notas',
+  Word: 'Word',
+  'Editable document (.docx)': 'Documento editable (.docx)',
   'Edit image in a new tab': 'Editar imagen en una pestaña nueva',
   'Edit in the Music editor': 'Editar en el editor de música',
 } satisfies Record<MessageKey, string>

@@ -75,7 +75,7 @@ export function classifyOpError(index: number, op: string, error: string): OpFai
 
 export function opSuggestion(
   f: OpFailure,
-  domain: 'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music',
+  domain: 'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music' | 'audio',
 ): string {
   switch (f.reason) {
     case 'unknown_op':

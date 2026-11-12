@@ -22,8 +22,8 @@ export default {
   // ── animation
   none: 'بلا',
   // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
-  'Paste data': 'Paste data',
-  'No table on the clipboard': 'No table on the clipboard',
+  'Paste data': 'لصق البيانات',
+  'No table on the clipboard': 'لا يوجد جدول في الحافظة',
   // ── canvas
   'Your page is empty': 'صفحتك فارغة',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -822,6 +822,10 @@ export default {
   'Slides per page': 'شرائح لكل صفحة',
   Current: 'الشريحة الحالية',
   'Page range': 'نطاق الصفحات',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'أدخل أرقام الشرائح من 1 إلى {count}، مثل 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'أدخل أرقام الصفحات من 1 إلى {count}، مثل 1-3, 5',
   Paper: 'الورق',
   Letter: 'Letter',
   'Black and white': 'أبيض وأسود',
@@ -2474,6 +2478,10 @@ export default {
     'تبدأ الموسيقى مع الصفحة في «عرض تقديمي» وفي الموقع المُصدَّر.',
   'Rendering…': 'جارٍ توليد الصوت…',
   'The music could not be added.': 'تعذرت إضافة الموسيقى.',
+  'Handouts (Word)': 'نشرات (Word)',
+  'Slides with their notes': 'الشرائح مع ملاحظاتها',
+  Word: 'Word',
+  'Editable document (.docx)': 'مستند قابل للتحرير (.docx)',
   'Edit image in a new tab': 'تحرير الصورة في علامة تبويب جديدة',
   'Edit in the Music editor': 'التحرير في محرر الموسيقى',
 } satisfies Record<MessageKey, string>

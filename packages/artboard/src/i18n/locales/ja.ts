@@ -22,8 +22,8 @@ export default {
   // ── animation
   none: 'なし',
   // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
-  'Paste data': 'Paste data',
-  'No table on the clipboard': 'No table on the clipboard',
+  'Paste data': 'データを貼り付け',
+  'No table on the clipboard': 'クリップボードに表が見つかりません',
   // ── canvas
   'Your page is empty': 'このページは空です',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -825,6 +825,10 @@ export default {
   'Slides per page': '1ページあたりのスライド数',
   Current: '現在のスライド',
   'Page range': 'ページ範囲',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'スライド番号を1から{count}までの範囲で入力してください（例：1-3, 5）',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'ページ番号を1から{count}までの範囲で入力してください（例：1-3, 5）',
   Paper: '用紙',
   Letter: 'レター',
   'Black and white': '白黒',
@@ -2513,6 +2517,10 @@ export default {
     'BGMは、「プレゼン」とエクスポートしたサイトで、ページと同時に再生が始まります。',
   'Rendering…': 'レンダリング中…',
   'The music could not be added.': '音楽を追加できませんでした。',
+  'Handouts (Word)': '配布資料(Word)',
+  'Slides with their notes': 'スライドとそのノート',
+  Word: 'Word',
+  'Editable document (.docx)': '編集可能なドキュメント(.docx)',
   'Edit image in a new tab': '画像を新しいタブで編集',
   'Edit in the Music editor': '音楽エディターで編集',
 } satisfies Record<MessageKey, string>

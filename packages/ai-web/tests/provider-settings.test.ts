@@ -67,7 +67,7 @@ describe('DeepSeek thinking follows the editor unless the configuration says alw
     expect(thinking({ ...deepseek, thinking: true }, false)).toEqual({ type: 'enabled' })
     expect(thinking({ ...deepseek, thinking: false }, true)).toEqual({ type: 'disabled' })
   })
-  it('thinks in Sheets, Docs, PDF and Code & Text, not in Design, Slides, Website or Music', () => {
+  it('thinks in Sheets, Docs, PDF, Code & Text and the viewers, not in Design, Slides, Website, Music or Audio', () => {
     expect(EDITOR_THINKS).toEqual({
       sheets: true,
       docs: true,
@@ -75,6 +75,9 @@ describe('DeepSeek thinking follows the editor unless the configuration says alw
       text: true,
       artboard: false,
       music: false,
+      audio: false,
+      image: false,
+      viewer: true,
     })
   })
   it('sends no thinking field to other endpoints and providers', () => {

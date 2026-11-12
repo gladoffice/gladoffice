@@ -31,11 +31,16 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As…, pick **JPEG Image (.jpg)** under **Save as type**, and choose where to save it. The WebP file is not changed.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. The WebP file is not changed.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
-        "docs/spec/shell.md › Files, Save as type"
+        "docs/spec/shell.md › Files, Save as type",
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
+        "packages/picture-editor/src/locales/en.ts quality fileSize ok"
       ]
     }
   ],
@@ -76,9 +81,12 @@
       ]
     },
     {
-      "text": "The image is compressed a second time, at quality 92 out of 100. A lossy WebP has already lost some detail, and the JPG adds a little more loss.",
+      "text": "The image is compressed a second time, at the quality you choose. A lossy WebP has already lost some detail, and the JPG adds a little more loss.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode quality = 0.92",
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
         "general: generation loss when re-encoding lossy images"
       ]
     },
@@ -117,9 +125,12 @@
     },
     {
       "q": "Is the JPG worse than the WebP?",
-      "a": "Very slightly. The JPG is written at quality 92, so the difference is hard to see, but each lossy save loses a little detail. Use PNG if you need no further loss.",
+      "a": "Very slightly. At the starting quality of 90 the difference is hard to see, but each lossy save loses a little detail. Use PNG if you need no further loss.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode quality = 0.92"
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
       ]
     },
     {

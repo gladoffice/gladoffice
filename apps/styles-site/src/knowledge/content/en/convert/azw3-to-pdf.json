@@ -85,7 +85,7 @@
       ]
     },
     {
-      "text": "The Kindle contents do not become PDF bookmarks, and links are not clickable.",
+      "text": "The book's table of contents does not become PDF bookmarks, and links are not clickable.",
       "src": [
         "packages/ebook/src/convert/pdf.ts toPdf"
       ]

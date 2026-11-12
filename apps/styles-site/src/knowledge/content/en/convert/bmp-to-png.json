@@ -1,6 +1,6 @@
 {
   "title": "Convert BMP to PNG free, lossless, in your browser | GladOffice",
-  "description": "Convert BMP bitmaps to much smaller lossless PNG files on your own device. One click on Save, no upload, no account. What is kept, what changes, answers.",
+  "description": "Convert BMP bitmaps to much smaller lossless PNG files on your own device. Free, no upload, no account. What is kept, what changes, and answers.",
   "h1": "Convert BMP to PNG",
   "lead": "Shrink old Windows bitmaps into PNG without losing a pixel. The Image app opens the BMP in your browser and saves it as PNG.",
   "app": "image",
@@ -22,20 +22,20 @@
     },
     {
       "title": "Open the BMP",
-      "text": "Choose File › Open… and pick the `.bmp` file. The tab's name ends in `.png` at once, because the Image app opens BMP but does not write it.",
+      "text": "Choose File › Open… and pick the `.bmp` file. Your browser's own decoder reads it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts open",
-        "apps/web/src/file-kind.ts picture openOnly (bmp)",
-        "packages/picture-editor/src/shell.svelte.ts mountEditor name"
+        "docs/spec/picture-editor.md › Formats (In: BMP)",
+        "packages/picture-editor/src/codec.ts decode createImageBitmap"
       ]
     },
     {
       "title": "Save it",
-      "text": "Choose File › Save. A BMP opened in the Image app is always saved as PNG. File › Save As… with **PNG Image (.png)** does the same.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**. A plain File › Save would write the BMP again.",
       "src": [
-        "docs/spec/picture-editor.md › Package (a BMP saves as PNG)",
-        "packages/picture-editor/src/shell.svelte.ts typeFor",
-        "apps/web/src/i18n/en.ts saveFormat_png"
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_png",
+        "packages/picture-editor/src/shell.svelte.ts SAVES typeFor"
       ]
     },
     {
@@ -80,14 +80,6 @@
       "src": [
         "docs/spec/picture-editor.md › Document"
       ]
-    },
-    {
-      "text": "Saving back to BMP is not possible today. BMP as a save format is coming.",
-      "src": [
-        "apps/web/src/file-kind.ts picture openOnly",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (BMP out)"
-      ],
-      "coming": true
     }
   ],
   "sections": [
@@ -113,11 +105,12 @@
       ]
     },
     {
-      "q": "Why does Save not offer BMP?",
-      "a": "The Image app opens BMP but writes only PNG, JPEG, WebP, AVIF, TIFF, PSD and GIF today. Saving as BMP is coming.",
+      "q": "Can I save the image back as BMP?",
+      "a": "Yes. File › Save of a BMP writes a BMP, and Save As offers **BMP Image (.bmp)** for any image. The Image app writes 32-bit uncompressed BMP, so the file is as large as before or larger.",
       "src": [
-        "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (BMP out)"
+        "packages/picture-editor/src/shell.svelte.ts FORMATS SAVES",
+        "apps/web/src/i18n/en.ts saveFormat_bmp",
+        "packages/picture-editor/src/formats/bmp.ts encodeBmp"
       ]
     },
     {
@@ -146,6 +139,7 @@
     "convert/ico-to-png",
     "convert/png-to-jpg",
     "formats/bmp",
-    "formats/png"
+    "formats/png",
+    "convert/png-to-bmp"
   ]
 }

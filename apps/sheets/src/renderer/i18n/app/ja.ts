@@ -576,15 +576,15 @@ export const ja = {
   appTsvExportedActiveOnly:
     'TSVファイルには1枚のシートしか含められません — アクティブなシート「{name}」を{path}にエクスポートしました。',
   appTsvExportFailed: 'TSVをエクスポートできません。',
-  appJsonNotTable: 'This JSON is not a table.',
+  appJsonNotTable: 'このJSONは表ではありません。',
   appJsonExportNeedsFullLoad:
-    'JSON export needs the fully loaded workbook — wait for loading to finish.',
-  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+    'JSONエクスポートにはブックの完全読み込みが必要です — 読み込みの完了をお待ちください。',
+  appJsonExportTooLarge: 'シートが大きすぎるため、JSONとして保存できません。',
   appHtmlExportNeedsFullLoad:
-    'HTML export needs the fully loaded workbook — wait for loading to finish.',
-  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
-  appHtmlExportCanceled: 'HTML export canceled.',
-  appHtmlExportFailed: 'Unable to export the HTML.',
+    'HTMLエクスポートにはブックの完全読み込みが必要です — 読み込みの完了をお待ちください。',
+  appHtmlExportTooLarge: 'シートが大きすぎるため、HTMLをエクスポートできません。',
+  appHtmlExportCanceled: 'HTMLエクスポートをキャンセルしました。',
+  appHtmlExportFailed: 'HTMLをエクスポートできません。',
   appFilterSnapshotFailed: 'フィルターの状態をスナップショットできません。',
   appColorFiltersUnsaveable:
     '色フィルターは現時点ではXLSXとして保存できません — 先に解除してから保存してください。',
@@ -674,8 +674,8 @@ export const ja = {
   appSheetStillIndexing: 'シートのインデックスを作成中です — しばらくしてからお試しください。',
   // Print (export PDF)
   appPrintNothing: 'このシートには印刷できる内容がありません。',
-  appPrintTooLarge:
-    '印刷範囲が大きすぎます — 「ページレイアウト」タブでより小さい印刷範囲を設定してください。',
+  appPrintTooManyCells:
+    '印刷範囲に{cells}個のセルがあります。印刷とPDFエクスポートで配置できるのは最大{max}個です。「ページレイアウト」タブで、より小さい印刷範囲を設定してください。',
   appPrintBadArea: '印刷範囲"{area}"が無効です。',
   appPrintBadTitles: '印刷タイトル"{titles}"が無効です。',
   appPrintTitlesLimit: '印刷タイトルで繰り返せるのは最大21行です。',
@@ -1279,7 +1279,7 @@ export const ja = {
   appMenuExportPdf: 'PDFをエクスポート…',
   appMenuExportCsv: 'CSVをエクスポート…',
   appMenuExportTsv: 'TSVをエクスポート…',
-  appMenuExportHtml: 'Export HTML…',
+  appMenuExportHtml: 'HTMLをエクスポート…',
   appPaperLetter: 'レター',
   appPaperLegal: 'リーガル',
   appPaperTabloid: 'タブロイド',

@@ -6,7 +6,13 @@
   "type": "module",
   "description": "The Calendar and contacts viewer: ics events in a list and a month view, vcf contacts with details; Save As CSV and XLSX (docs/spec/viewers.md, Calendar and contacts)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./lines": "./src/lines.ts",
+    "./ics": "./src/ics.ts",
+    "./vcard": "./src/vcard.ts",
+    "./rule-text": "./src/rule-text.ts",
+    "./table": "./src/table.ts",
+    "./locales/en": "./src/locales/en.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
@@ -15,7 +21,6 @@
   "dependencies": {
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
-    "@gladoffice/ui": "*",
     "@gladoffice/viewer-kit": "*",
     "fflate": "^0.8.3",
     "svelte": "^5.57.1"

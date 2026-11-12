@@ -13,10 +13,11 @@
   "glance": [
     {
       "label": "Exports",
-      "text": "PowerPoint (`.pptx`), PDF, PNG, JPG, video (MP4 or WebM), animated GIF, HTML, SVG and `.glad`, from File › Export design",
+      "text": "PowerPoint (`.pptx`), handouts as a Word file, PDF, PNG, JPG, video (MP4 or WebM), animated GIF, HTML, SVG and `.glad`, from File › Export design",
       "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS",
-        "packages/artboard/src/components/toolbar/TopBar.svelte extraItems 'Export design'"
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS formats handouts",
+        "packages/artboard/src/components/toolbar/TopBar.svelte extraItems 'Export design'",
+        "docs/spec/conversions.md › 7. Slides and Design"
       ]
     },
     {
@@ -37,10 +38,11 @@
     },
     {
       "label": "Templates",
-      "text": "About 2,900 presentation templates",
+      "text": "Ready-made presentation templates in the Templates panel; the Presentation card on Home shows how many",
       "src": [
-        "packages/templates/templates presentation-* (2,938 files)",
-        "apps/web/src/template-counts.ts templateCounts"
+        "apps/web/src/template-counts.ts templateCounts",
+        "docs/spec/editors.md › Design › Templates",
+        "apps/web/src/i18n/en.ts"
       ]
     }
   ],
@@ -120,6 +122,16 @@
       ]
     },
     {
+      "glyph": "file-text",
+      "title": "Handouts and slide images",
+      "text": "Export **Handouts (Word)** to get a `.docx` with each slide's image beside its speaker notes. PNG or JPG of all slides comes as one ZIP of numbered images. See [PowerPoint to Word handouts](convert/pptx-to-docx).",
+      "src": [
+        "docs/spec/conversions.md › 7. Slides and Design (As built: handouts, ZIP)",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handouts zipPictures",
+        "packages/artboard/src/export/images.ts"
+      ]
+    },
+    {
       "glyph": "printer",
       "title": "Print handouts and notes pages",
       "text": "Print full slides, notes pages, the outline, or handouts with 1, 2, 3, 4, 6 or 9 slides a sheet.",
@@ -134,7 +146,7 @@
       "src": [
         "docs/spec/editors.md › Comments",
         "docs/spec/editors.md › Find and Replace",
-        "packages/artboard/src/i18n/en.ts 'Find and Replace'"
+        "packages/artboard/src/i18n/en.ts Find Replace"
       ]
     }
   ],
@@ -161,15 +173,6 @@
         "docs/spec/pptx-mapping.md › Lossy on export",
         "packages/artboard/src/i18n/en.ts '{count} elements could not be exported to PowerPoint'"
       ]
-    }
-  ],
-  "comingConversions": [
-    {
-      "text": "Handouts as a Word file (each slide's image beside its notes) and all slides as one ZIP of images are coming.",
-      "src": [
-        "docs/spec/conversions.md §7"
-      ],
-      "coming": true
     }
   ],
   "privacy": {
@@ -220,10 +223,9 @@
     },
     {
       "q": "Can I start from a template?",
-      "a": "Yes. The Templates panel offers about 2,900 presentation templates, and a template applied to a deck keeps your content.",
+      "a": "Yes. The Templates panel offers ready-made presentation templates, and a template applied to a deck keeps your content.",
       "src": [
-        "docs/spec/editors.md › Design › Templates",
-        "packages/templates/templates presentation-*"
+        "docs/spec/editors.md › Design › Templates"
       ]
     },
     {
@@ -238,6 +240,7 @@
     "convert/pptx-to-pdf",
     "apps/design",
     "apps/pdf",
-    "apps/doc"
+    "apps/doc",
+    "convert/pptx-to-docx"
   ]
 }

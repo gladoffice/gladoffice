@@ -84,10 +84,12 @@
           ]
         },
         {
-          "text": "Brightness/Contrast, Hue/Saturation, Curves and Invert adjustment layers, which you can still change.",
+          "text": "Brightness/Contrast, Hue/Saturation, Curves, Levels, Color balance, Black and white, Threshold, Gradient map and Invert adjustment layers, which you can still change.",
           "src": [
             "packages/picture-editor/src/layers/psd.ts fromPsd",
-            "packages/picture-editor/src/adjust/*.adjustment.ts psd"
+            "packages/picture-editor/src/adjust/registry.ts AdjustmentDef psd",
+            "packages/picture-editor/src/adjust/levels.adjustment.ts psd",
+            "packages/picture-editor/src/adjust/color-balance.adjustment.ts psd"
           ]
         },
         {
@@ -115,7 +117,7 @@
           ]
         },
         {
-          "text": "Other adjustment layers, such as Levels or Color balance, are left out when the file opens.",
+          "text": "Other adjustment layers, such as Vibrance or Photo Filter, are left out when the file opens.",
           "src": [
             "packages/picture-editor/src/layers/psd.ts fromPsd"
           ]
@@ -140,7 +142,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Opens a PSD with its layers, groups, masks and blend modes in every browser, and saves PSD with them. Saves a PSD as PNG, JPEG, WebP, AVIF, TIFF or GIF.",
+      "text": "Opens a PSD with its layers, groups, masks and blend modes in every browser, and saves PSD with them. Saves a PSD as PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
         "packages/picture-editor/src/formats/psd.ts",
@@ -220,7 +222,7 @@
     },
     {
       "q": "Can I save my own layered image as PSD?",
-      "a": "Yes. Any image with layers can be saved as **Photoshop Image with Layers**, so it opens in Photoshop with its layers.",
+      "a": "Yes. Any image with layers can be saved as **Photoshop Image with Layers (.psd)**, so it opens in Photoshop with its layers.",
       "src": [
         "packages/picture-editor/src/shell.svelte.ts FORMATS",
         "apps/web/src/i18n/en.ts saveFormat_psd"

@@ -6,7 +6,10 @@
   "type": "module",
   "description": "The Font viewer: TrueType, OpenType, WOFF and WOFF2 with info, a sample, the glyphs by Unicode block, Save As TTF/OTF and WOFF2 (docs/spec/viewers.md, Font)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./sfnt": "./src/sfnt.ts",
+    "./load": "./src/load.ts",
+    "./blocks": "./src/blocks.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

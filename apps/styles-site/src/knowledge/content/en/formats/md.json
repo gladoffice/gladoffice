@@ -116,7 +116,7 @@
       "h2": "Limits",
       "list": [
         {
-          "text": "A file over 16 million characters, or one that nests too deeply, opens and edits but shows no preview.",
+          "text": "A file over about 16.8 million characters, or one that nests too deeply, opens and edits but shows no preview.",
           "src": [
             "packages/markdown-docx/src/off-thread.ts MARKUP_LIMITS",
             "apps/code/src/strings.ts previewTooLarge, previewTooComplex"
@@ -199,7 +199,7 @@
   "faq": [
     {
       "q": "How do I open an MD file?",
-      "a": "Drop it on GladOffice or choose File › Open. It opens in Code & Text with the rendered page beside the source. To see only the formatted text, choose File › Open with › Document.",
+      "a": "Drop it on GladOffice or choose File › Open…. It opens in Code & Text with the rendered page beside the source. To see only the formatted text, choose File › Open with › Document.",
       "src": [
         "apps/web/src/file-kind.ts markdownEditors",
         "docs/spec/shell.md › New and Open with"

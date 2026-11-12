@@ -91,7 +91,7 @@
       ]
     },
     {
-      "text": "In a browser without WebCodecs, the video is recorded while it plays, so saving takes as long as the video.",
+      "text": "In a browser without WebCodecs, the video is recorded while it plays: saving takes as long as the video, and the image is re-encoded.",
       "src": [
         "packages/viewer-video/src/formats.ts Route recorder",
         "packages/viewer-video/src/encode.ts record"

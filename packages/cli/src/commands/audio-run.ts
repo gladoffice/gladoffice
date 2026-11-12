@@ -1,0 +1,186 @@
+// SPDX-License-Identifier: Apache-2.0
+import { basename, extname } from 'node:path'
+import { flagBool, flagString, type ParsedArgs } from '../args'
+import { checkResult } from '../check'
+import { describeAudio } from '../../../audio-core/src/inspect'
+import { applyAudioOps } from '../../../audio-core/src/ops'
+import {
+  AUDIO_CHECKS,
+  audioIssueDrafts,
+  encodeMix,
+  loadForDoc,
+  openAudio,
+  RENDER_FORMATS,
+  type AudioRenderFormat,
+  type OpenedAudio,
+} from '../formats/audio'
+import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { opSuggestion } from '../op-errors'
+import { parseOpsArray, readOpsInput } from '../ops-input'
+import type { CommandContext, CommandDef } from '../registry'
+import { CliError, EXIT, type CommandResult } from '../result'
+
+const VERBS = ['read', 'apply', 'check', 'render']
+
+export const run: CommandDef['run'] = async (args, ctx) => {
+  const [verb, file] = args.positionals
+  switch (verb) {
+    case 'read':
+      return read(file, ctx)
+    case 'apply':
+      return apply(file, args, ctx)
+    case 'check':
+      return check(file, args, ctx)
+    case 'render':
+      return render(file, args, ctx)
+    default:
+      throw new CliError(
+        EXIT.usage,
+        `expected "audio ${VERBS.join('|')}"`,
+        { supported: VERBS },
+        {
+          reason: verb === undefined ? 'missing_argument' : 'invalid_argument',
+          suggestion: 'run `gladoffice help audio`',
+        },
+      )
+  }
+}
+
+function load(file: string | undefined, ctx: CommandContext): { path: string } & OpenedAudio {
+  const path = resolveInput(file, ctx)
+  return { path, ...openAudio(readInput(path), path) }
+}
+
+function bitsFlag(args: ParsedArgs): 16 | 24 | undefined {
+  const raw = flagString(args, 'bits')
+  if (raw === undefined) return undefined
+  if (raw !== '16' && raw !== '24')
+    throw new CliError(EXIT.usage, '--bits must be 16 or 24', undefined, {
+      reason: 'invalid_argument',
+    })
+  return Number(raw) as 16 | 24
+}
+
+function read(file: string | undefined, ctx: CommandContext): CommandResult {
+  const { path, doc } = load(file, ctx)
+  const info = describeAudio(doc)
+  const tracks = info.tracks
+    .map(
+      (t) =>
+        `${t.id} "${t.name}": ${t.seconds} s, ${t.loudness ?? '-'} LUFS, peak ${t.peakDb ?? '-'} dBFS, ${t.quiet.length} quiet stretch(es)`,
+    )
+    .join('\n')
+  return {
+    summary: `${basename(path)}: ${info.seconds} s, ${info.sampleRate} Hz, ${info.channels} channel(s), ${info.tracks.length} track(s)\n${tracks}`,
+    detail: { ...info },
+  }
+}
+
+async function apply(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  const { path, doc, format, bits } = load(file, ctx)
+  const { text, source } = readOpsInput(args, ctx)
+  const ops = parseOpsArray(text, source)
+  const result = await applyAudioOps(doc, ops, {
+    load: async (name) => {
+      const input = resolveInput(name, ctx)
+      return loadForDoc(doc, readInput(input), input)
+    },
+  })
+  if ('failure' in result) {
+    const f = result.failure
+    throw new CliError(
+      EXIT.usage,
+      `op ${f.index} (${f.op}) rejected: ${f.error}`,
+      {
+        failures: [f],
+        batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
+      },
+      { reason: f.reason, suggestion: opSuggestion(f, 'audio') },
+    )
+  }
+  const issues = audioIssueDrafts(doc)
+  const check = {
+    errors: issues.filter((i) => i.level === 'error').length,
+    warnings: issues.filter((i) => i.level === 'warning').length,
+    ...(issues.length ? { first: issues.slice(0, 5).map((i) => `${i.path}: ${i.message}`) } : {}),
+  }
+  const detail = { ops: ops.length, records: result.summary, check }
+  if (flagBool(args, 'dry-run'))
+    return { summary: `dry run: ${ops.length} op(s) applied, nothing written`, detail }
+  const out = flagString(args, 'out')
+  const output = resolveOutput(out, ctx, {
+    fallback: path,
+    force: flagBool(args, 'force'),
+    fresh: out !== undefined,
+  })
+  const ext = extname(output).slice(1).toLowerCase()
+  const target = ext === 'wav' || ext === 'flac' ? ext : out === undefined ? format : undefined
+  if (!target)
+    throw new CliError(
+      EXIT.usage,
+      `cannot write audio as "${ext}"`,
+      { supported: ['wav', 'flac'] },
+      {
+        reason: 'unsupported',
+        suggestion: 'use an --out ending in .wav or .flac, or `gladoffice audio render` for MP3',
+      },
+    )
+  await writeChecked(output, await encodeMix(doc, target, bitsFlag(args) ?? bits))
+  return {
+    summary: `applied ${ops.length} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}`,
+    outputPath: output,
+    detail: { ...detail, next: 'run `gladoffice audio read` to confirm' },
+  }
+}
+
+function check(file: string | undefined, args: ParsedArgs, ctx: CommandContext): CommandResult {
+  const raw = flagString(args, 'target')
+  const target = raw === undefined ? undefined : Number(raw)
+  if (target !== undefined && !(Number.isFinite(target) && target < 0))
+    throw new CliError(EXIT.usage, '--target must be LUFS below 0, such as -16', undefined, {
+      reason: 'invalid_argument',
+    })
+  const { path, doc } = load(file, ctx)
+  return checkResult(path, audioIssueDrafts(doc, target), AUDIO_CHECKS)
+}
+
+async function render(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  const { path, doc, bits } = load(file, ctx)
+  const out = flagString(args, 'out')
+  if (!out)
+    throw new CliError(EXIT.usage, 'missing --out <path>', undefined, {
+      reason: 'missing_argument',
+    })
+  const format = (flagString(args, 'format') ?? extname(out).slice(1)).toLowerCase()
+  if (!(RENDER_FORMATS as readonly string[]).includes(format))
+    throw new CliError(
+      EXIT.usage,
+      `cannot render audio to "${format}"`,
+      { supported: RENDER_FORMATS },
+      {
+        reason: 'unsupported',
+        suggestion: `use --format ${RENDER_FORMATS.join('|')} (or an --out with one of those extensions)`,
+      },
+    )
+  const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
+  const depth = bitsFlag(args) ?? bits
+  await writeChecked(output, await encodeMix(doc, format as AudioRenderFormat, depth))
+  return {
+    summary: `rendered the mix of ${basename(path)} → ${basename(output)}`,
+    outputPath: output,
+    detail: {
+      format,
+      ...(format === 'mp3' ? { bitrate: 192 } : { bits: depth }),
+      seconds: Math.round((doc.length / doc.sampleRate) * 1000) / 1000,
+      sampleRate: doc.sampleRate,
+    },
+  }
+}

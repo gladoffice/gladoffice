@@ -22,8 +22,8 @@ export default {
   // ── animation
   none: 'žádná',
   // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
-  'Paste data': 'Paste data',
-  'No table on the clipboard': 'No table on the clipboard',
+  'Paste data': 'Vložit data',
+  'No table on the clipboard': 'Ve schránce není žádná tabulka',
   // ── canvas
   'Your page is empty': 'Vaše stránka je prázdná',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -825,6 +825,10 @@ export default {
   'Slides per page': 'Snímků na stránku',
   Current: 'Aktuální snímek',
   'Page range': 'Rozsah stránek',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Zadejte čísla snímků od 1 do {count}, například 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Zadejte čísla stránek od 1 do {count}, například 1-3, 5',
   Paper: 'Papír',
   Letter: 'Letter',
   'Black and white': 'Černobíle',
@@ -2527,6 +2531,10 @@ export default {
     'Hudba se spustí společně se stránkou v režimu „Prezentovat“ a na exportovaném webu.',
   'Rendering…': 'Generování zvuku…',
   'The music could not be added.': 'Hudbu se nepodařilo přidat.',
+  'Handouts (Word)': 'Podklady pro posluchače (Word)',
+  'Slides with their notes': 'Snímky včetně poznámek',
+  Word: 'Word',
+  'Editable document (.docx)': 'Upravitelný dokument (.docx)',
   'Edit image in a new tab': 'Upravit obrázek na nové kartě',
   'Edit in the Music editor': 'Upravit v editoru hudby',
 } satisfies Record<MessageKey, string>

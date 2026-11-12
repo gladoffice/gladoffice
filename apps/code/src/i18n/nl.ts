@@ -18,8 +18,7 @@ export default {
   previewOf: 'Voorbeeld van {name}',
   remoteNotLoaded: 'In dit voorbeeld wordt inhoud van andere websites niet geladen.',
   editorLabel: 'Tekst van {name}',
-  notText:
-    '‘{name}’ is geen tekstbestand in UTF-8 of UTF-16, dus het kan hier niet worden bewerkt.',
+  notText: '“{name}” is geen tekstbestand en kan hier niet worden bewerkt.',
   copyErrorDetails: 'Foutdetails kopiëren',
   previewTooLarge: 'Dit bestand is te groot voor een voorbeeld (maximaal {limit} MB).',
   previewTooComplex:
@@ -50,4 +49,14 @@ export default {
   aiReadLines: 'Regels {from}–{to} gelezen',
   aiReadPastEnd: 'Voorbij het einde gelezen',
   aiRenderedPreview: 'Voorbeeld weergegeven',
+  encodingPicker: 'Codering',
+  reopenWithEncoding: 'Opnieuw openen met codering',
+  saveWithEncoding: 'Opslaan met codering',
+  lineEndingPicker: 'Regeleinden',
+  notInEncoding: 'Sommige tekens bestaan niet in {encoding}; opgeslagen als UTF-8',
+  convertFailed: 'Niet opgeslagen als {format}: {reason}',
+  convertCsvRecords:
+    'CSV heeft een lijst met records nodig (een matrix van objecten of van matrices).',
+  convertTomlObject: 'TOML heeft een object op het hoogste niveau nodig.',
+  convertXmlName: '“{name}” kan geen XML-naam zijn.',
 } satisfies CodeStrings

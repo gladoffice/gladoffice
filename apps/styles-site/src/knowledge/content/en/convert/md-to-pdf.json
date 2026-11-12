@@ -21,7 +21,7 @@
     },
     {
       "title": "Open your Markdown file",
-      "text": "Choose File › Open and pick the `.md` file. Markdown opens in the Code & Text app, which shows its source.",
+      "text": "Choose File › Open… and pick the `.md` file. Markdown opens in the Code & Text app, which shows its source.",
       "src": [
         "docs/spec/shell.md › New and Open with (.md: Code & Text, Docs)",
         "apps/web/src/file-kind.ts markdownEditors"

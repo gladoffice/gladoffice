@@ -591,15 +591,15 @@ export const de = {
   appTsvExportedActiveOnly:
     'TSV-Dateien enthalten nur ein Blatt — das aktive Blatt „{name}“ wurde nach {path} exportiert.',
   appTsvExportFailed: 'TSV kann nicht exportiert werden.',
-  appJsonNotTable: 'This JSON is not a table.',
+  appJsonNotTable: 'Dieses JSON ist keine Tabelle.',
   appJsonExportNeedsFullLoad:
-    'JSON export needs the fully loaded workbook — wait for loading to finish.',
-  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+    'Der JSON-Export erfordert die vollständig geladene Arbeitsmappe — warten Sie, bis das Laden abgeschlossen ist.',
+  appJsonExportTooLarge: 'Das Blatt ist zu groß, um es als JSON zu speichern.',
   appHtmlExportNeedsFullLoad:
-    'HTML export needs the fully loaded workbook — wait for loading to finish.',
-  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
-  appHtmlExportCanceled: 'HTML export canceled.',
-  appHtmlExportFailed: 'Unable to export the HTML.',
+    'Der HTML-Export erfordert die vollständig geladene Arbeitsmappe — warten Sie, bis das Laden abgeschlossen ist.',
+  appHtmlExportTooLarge: 'Ein Blatt ist zu groß für den HTML-Export.',
+  appHtmlExportCanceled: 'HTML-Export abgebrochen.',
+  appHtmlExportFailed: 'HTML kann nicht exportiert werden.',
   appFilterSnapshotFailed: 'Momentaufnahme der Filter nicht möglich.',
   appColorFiltersUnsaveable:
     'Farbfilter können noch nicht als XLSX gespeichert werden — löschen Sie sie vor dem Speichern.',
@@ -692,8 +692,8 @@ export const de = {
     '{range} nur als Werte kopiert ({cells} Zellen): Formate bleiben nur bis {max} Zellen erhalten.',
   appSheetStillIndexing: 'Das Blatt wird noch indiziert — versuchen Sie es gleich noch einmal.',
   appPrintNothing: 'Das Blatt enthält nichts zu drucken.',
-  appPrintTooLarge:
-    'Der Druckbereich ist zu groß — legen Sie auf der Registerkarte „Seitenlayout“ einen kleineren Druckbereich fest.',
+  appPrintTooManyCells:
+    'Der zu druckende Bereich umfasst {cells} Zellen; Drucken und PDF-Export verarbeiten höchstens {max}. Legen Sie auf der Registerkarte Seitenlayout einen kleineren Druckbereich fest.',
   appPrintBadArea: 'Ungültiger Druckbereich „{area}“.',
   appPrintBadTitles: 'Ungültige Drucktitel „{titles}“.',
   appPrintTitlesLimit: 'Drucktitel wiederholen höchstens 21 Zeilen.',
@@ -1285,7 +1285,7 @@ export const de = {
   appMenuExportPdf: 'PDF exportieren…',
   appMenuExportCsv: 'CSV exportieren…',
   appMenuExportTsv: 'TSV exportieren…',
-  appMenuExportHtml: 'Export HTML…',
+  appMenuExportHtml: 'HTML exportieren…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

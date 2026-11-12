@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
   checkModuleGraph,
+  codeConvertErrors,
   converterErrors,
   DOCS_FIRST_OPEN_BROTLI,
   fontStylesheetErrors,
@@ -18,6 +19,7 @@ import {
   pictureLibraryErrors,
   pictureFormatChecks,
   pictureLazyErrors,
+  slidesConversionErrors,
   pdfPictureDecoderErrors,
   pictureFirstOpen,
   pictureEditorChecks,
@@ -895,20 +897,32 @@ test("the picture formats stay out of the picture editor's first open", () => {
         '/r/node_modules/utif2/UTIF.js',
       ],
       'worker:assets/avif.worker.js': ['/r/packages/picture-editor/src/formats/avif.worker.ts'],
+      'assets/gif-frames.js': [
+        '/r/packages/picture-editor/src/formats/gif-frames.ts',
+        '/r/node_modules/gifuct-js/lib/index.js',
+      ],
+      'assets/pdfium.js': ['/r/node_modules/@embedpdf/pdfium/dist/index.browser.js'],
     },
     sizes: [
       { file: 'assets/tiff.js', brotli: 9000 },
       { file: 'assets/avif.worker.js', brotli: 4000 },
       { file: 'assets/avif_enc-x.wasm', brotli: 1_000_000 },
+      { file: 'assets/gif-frames.js', brotli: 3000 },
     ],
     initialJavaScript: [],
     firstOpen: { picture: ['assets/picture.js'] },
   }
   const ok = pictureFormatChecks(report)
   assert.deepEqual(ok.errors, [])
-  assert.deepEqual(ok.sizes, { tiff: 9000, avif: 4000, 'avif wasm': 1_000_000 })
+  assert.deepEqual(ok.sizes, { tiff: 9000, avif: 4000, 'avif wasm': 1_000_000, 'gif-frames': 3000 })
   report.firstOpen.picture.push('assets/tiff.js')
   assert.match(pictureFormatChecks(report).errors.join(), /first open: .*formats\/tiff\.ts/)
+  // the GIF frame reader and the PDF renderer are formats too
+  report.firstOpen.picture.push('assets/gif-frames.js')
+  report.initialJavaScript.push({ file: 'assets/pdfium.js' })
+  const errors = pictureFormatChecks(report).errors.join()
+  assert.match(errors, /first open: .*formats\/gif-frames\.ts/)
+  assert.match(errors, /initial shell: .*@embedpdf\/pdfium/)
 })
 
 test("the library browser stays out of the picture editor's first open", () => {
@@ -938,6 +952,28 @@ test("the library browser stays out of the picture editor's first open", () => {
       /first open: .*(library\/LibraryBrowser\.svelte|picture-library\.ts)/,
     )
   }
+})
+
+test("the agent surface stays out of the picture editor's first open", () => {
+  const report = {
+    modules: {
+      // the small loader is in the first open: it makes the surface on the assistant's first call
+      'assets/picture.js': [
+        '/r/packages/picture-editor/src/shell.svelte.ts',
+        '/r/packages/picture-editor/src/agent/lazy.ts',
+      ],
+      'assets/surface.js': [
+        '/r/packages/picture-editor/src/agent/surface.ts',
+        '/r/packages/picture-editor/src/agent/catalog.ts',
+        '/r/packages/picture-editor/src/agent/apply.ts',
+      ],
+    },
+    firstOpen: { picture: ['assets/picture.js'] },
+  }
+  assert.deepEqual(pictureLazyErrors(report), [])
+  const errors = pictureLazyErrors({ ...report, firstOpen: { picture: ['assets/picture.js', 'assets/surface.js'] } })
+  assert.equal(errors.length, 3)
+  assert.match(errors.join(), /first open: .*agent\/surface\.ts/)
 })
 
 test("the adjustments, the magnetic lasso and the shortcuts list stay out of the picture editor's first open", () => {
@@ -1007,7 +1043,16 @@ const viewerReport = () => ({
     ],
     'assets/audio.js': ['/r/apps/audio/src/index.ts', '/r/packages/audio-core/src/wav.ts'],
     'assets/mp3.js': ['/r/packages/audio-core/src/encoders/mp3.ts'],
+    'assets/audio-agent.js': ['/r/apps/audio/src/agent/surface.ts'],
     'assets/pdf-lib.js': ['/r/node_modules/pdf-lib/es/index.js'],
+    'assets/viewer-agent.js': ['/r/packages/viewer-kit/src/agent.ts'],
+    'assets/archive-reader.js': ['/r/packages/viewer-archive/src/reader.ts'],
+    'assets/ebook-reader.js': ['/r/packages/ebook/src/reader.ts'],
+    'assets/sanitize.js': [
+      '/r/packages/viewer-email/src/message.ts',
+      '/r/packages/viewer-email/src/sanitize.ts',
+    ],
+    'assets/lezer.js': ['/r/node_modules/@lezer/highlight/dist/index.js'],
   },
   sizes: [
     { file: 'assets/kit.js', brotli: 8 * 1024 },
@@ -1062,10 +1107,18 @@ test("a viewer's lazy parts stay out of its first open", () => {
     ['model', 'assets/stl.js', /exporters\/STLExporter/],
     ['video', 'assets/mux.js', /mediabunny/],
     ['audio', 'assets/mp3.js', /encoders\/mp3\.ts/],
+    ['audio', 'assets/audio-agent.js', /agent\/surface\.ts/],
     ['archive', 'assets/pdf-lib.js', /pdf-lib/],
+    // the agent surface and the readers load with the first agent call (viewers.md, AI)
+    ['video', 'assets/viewer-agent.js', /viewer-kit\/src\/agent\.ts/],
+    ['archive', 'assets/archive-reader.js', /viewer-archive\/src\/reader\.ts/],
+    ['ebook', 'assets/ebook-reader.js', /ebook\/src\/reader\.ts/],
+    // the sanitizer only for an HTML body, the highlighter only with a parser
+    ['email', 'assets/sanitize.js', /viewer-email\/src\/sanitize\.ts/],
+    ['notebook', 'assets/lezer.js', /@lezer\/highlight/],
   ]) {
     const broken = viewerReport()
-    broken.firstOpen[kind].push(file)
+    ;(broken.firstOpen[kind] ??= ['assets/kit.js']).push(file)
     assert.match(
       viewerChecks(broken).errors.join('\n'),
       new RegExp(`loaded on use entered ${kind}'s first open: .*${found.source}`),
@@ -1133,6 +1186,7 @@ test("the full picture editor's lazy parts stay out of the first open", () => {
     'tools/pen.ts',
     'tools/pen-path.ts',
     'adjust/registry.ts',
+    'size/ImageSize.svelte',
   ]
   for (const part of parts) {
     const report = {
@@ -1183,10 +1237,67 @@ test("the picture editor's first open keeps its cap and the whole editor 260 KiB
   assert.match(big.errors.join(), /over its budget of 260 KiB/)
 })
 
+test('the handouts writer and the Word exporter stay out of the shell and the Slides and Design first open', () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    firstOpen: { slides: ['assets/island.js'] },
+    modules: {
+      'assets/index.js': ['apps/web/src/main.ts'],
+      'assets/island.js': ['packages/artboard/src/island.ts'],
+      'assets/handouts.js': ['packages/artboard/src/export/handouts.ts'],
+      'assets/docx.js': [
+        'packages/artboard/src/export/docx.ts',
+        'packages/pdf2docx/src/convert-pages.ts',
+      ],
+    },
+  }
+  assert.deepEqual(slidesConversionErrors(report, { opening: { design: ['assets/mount.js'] } }), [])
+  assert.match(
+    slidesConversionErrors(report, { opening: { design: ['assets/handouts.js'] } }).join('\n'),
+    /first open: packages\/artboard\/src\/export\/handouts\.ts/,
+  )
+  assert.match(
+    slidesConversionErrors({
+      ...report,
+      initialJavaScript: [{ file: 'assets/docx.js' }],
+    }).join('\n'),
+    /initial shell: packages\/pdf2docx\/src\/convert-pages\.ts/,
+  )
+})
+
+test("Code & Text's conversions and the YAML and TOML libraries load only on a Save As", () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    modules: {
+      'assets/index.js': ['/r/apps/web/src/main.ts'],
+      'assets/code.js': [
+        '/r/apps/code/src/mount.svelte.ts',
+        '/r/node_modules/@lezer/yaml/dist/index.js',
+      ],
+      'assets/data.js': ['/r/apps/code/src/convert/data.ts', '/r/apps/code/src/convert/xml.ts'],
+      'assets/yaml.js': ['/r/node_modules/yaml/browser/dist/index.js'],
+      'assets/toml.js': ['/r/node_modules/smol-toml/dist/index.js'],
+    },
+    firstOpen: { code: ['assets/code.js'], docs: ['assets/docs.js'] },
+  }
+  assert.deepEqual(codeConvertErrors(report), [])
+  report.firstOpen.code.push('assets/yaml.js')
+  report.firstOpen.docs.push('assets/data.js')
+  report.initialJavaScript.push({ file: 'assets/toml.js' })
+  const errors = codeConvertErrors(report).join('\n')
+  assert.match(errors, /code first open: .*node_modules\/yaml\//)
+  assert.match(errors, /docs first open: .*convert\/data\.ts/)
+  assert.match(errors, /initial shell: .*smol-toml/)
+})
+
 test("the picture decoder stays out of the PDF editor's first open", () => {
   const report = {
     modules: {
-      'assets/pdf.js': ['/repo/apps/pdf/src/web/index.ts'],
+      // PDFium is the PDF editor's own engine, although the picture editor also loads it
+      'assets/pdf.js': [
+        '/repo/apps/pdf/src/web/index.ts',
+        '/repo/node_modules/@embedpdf/pdfium/dist/index.browser.js',
+      ],
       'assets/codec.js': ['/repo/packages/picture-editor/src/codec.ts'],
       'worker:assets/formats.worker.js': [
         '/repo/packages/picture-editor/src/formats/formats.worker.ts',

@@ -2,12 +2,32 @@
 /** Compressed audio export, isolated from playback in a short-lived module Worker. */
 import type { StereoBuffer } from '@gladoffice/music-core'
 import { supportsAac } from './aac-encode'
-import { supportsOpus } from '@gladoffice/audio-core/encoders/opus'
 
 export type AudioFormat = 'mp3' | 'ogg' | 'm4a' | 'flac'
 
 /** The pinned WASM wrapper flushes audio and writes exact gapless trimming. */
 export const MP3_EXPORT_ENABLED = true
+
+/**
+ * whether this browser encodes Ogg Opus: the shared encoder's settings, probed here so that
+ * opening the editor never downloads the encoder itself (docs/spec/quality.md, Budgets)
+ */
+async function supportsOpus(): Promise<boolean> {
+  if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') return false
+  try {
+    return !!(
+      await AudioEncoder.isConfigSupported({
+        codec: 'opus',
+        sampleRate: 48000,
+        numberOfChannels: 2,
+        bitrate: 160000,
+        opus: { format: 'ogg', frameDuration: 20000 },
+      })
+    ).supported
+  } catch {
+    return false
+  }
+}
 
 export async function audioExportFormats(): Promise<AudioFormat[]> {
   if (typeof Worker === 'undefined') return []

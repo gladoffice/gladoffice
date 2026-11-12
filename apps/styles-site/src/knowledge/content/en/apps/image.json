@@ -2,7 +2,7 @@
   "title": "Free image editor with layers, in your browser | GladOffice",
   "description": "Edit photos with layers, selections, brushes, retouch tools and curves. Opens PSD, HEIC, TIFF and AVIF. Free, no upload, no account, works offline.",
   "h1": "Edit photos and images in your browser, with layers",
-  "lead": "Open a photo, a screenshot or a Photoshop file, edit it with layers, selections, brushes and retouch tools, and save it as PNG, JPEG, WebP, AVIF, TIFF, PSD or GIF. The image stays on your device.",
+  "lead": "Open a photo, a screenshot or a Photoshop file, edit it with layers, selections, brushes and retouch tools, and save it as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO. The image stays on your device.",
   "fan": [
     "webp",
     "png",
@@ -13,10 +13,21 @@
   "glance": [
     {
       "label": "Saved as PNG",
-      "text": "`bmp`, `ico`, `heic` and `heif` files open, and Save writes a PNG beside the original.",
+      "text": "`svg`, `heic`, `heif`, `jxl` and camera RAW files (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) open, and Save writes a PNG beside the original.",
       "src": [
         "apps/web/src/file-kind.ts picture openOnly",
-        "packages/picture-editor/src/shell.svelte.ts mountEditor name"
+        "packages/picture-editor/src/shell.svelte.ts mountEditor name SAVES",
+        "packages/picture-editor/src/shell.svelte.ts mountEditor (formats it only opens)"
+      ]
+    },
+    {
+      "label": "Quality",
+      "text": "Save As JPEG, WebP or AVIF asks for a quality from 1 to 100 and shows the file size it makes. It starts at 90, or 60 for AVIF.",
+      "src": [
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
       ]
     },
     {
@@ -68,11 +79,14 @@
     {
       "glyph": "lasso",
       "title": "Selections",
-      "text": "Rectangle, ellipse, lasso, polygonal lasso, magnetic lasso and select by colour. Shift adds to a selection, Alt subtracts, and Feather softens its edge.",
+      "text": "Rectangle, ellipse, lasso, polygonal lasso, magnetic lasso, select by colour and quick selection, and Select › Select subject. The Pen tool draws a path that becomes a selection, a fill or a stroke. Shift adds to a selection, Alt subtracts.",
       "src": [
         "docs/spec/picture-editor.md › Tools",
         "docs/spec/picture-editor.md › Selection tools",
-        "packages/picture-editor/src/packs/select.ts"
+        "packages/picture-editor/src/packs/select.ts",
+        "packages/picture-editor/src/packs/select2.ts",
+        "packages/picture-editor/src/packs/pen.ts",
+        "packages/picture-editor/src/locales/en.ts quickSelect selectSubject pen makeSelection fillPath strokePath"
       ]
     },
     {
@@ -98,20 +112,24 @@
     },
     {
       "glyph": "crop",
-      "title": "Crop, straighten and transform",
-      "text": "Crop to a free or fixed aspect ratio and straighten by up to 45°. Flip, rotate by 90°, scale, or drag the four corners to change perspective.",
+      "title": "Crop, transform and warp",
+      "text": "Crop to a free or fixed aspect ratio and straighten by up to 45°. Flip, rotate by 90°, scale, or drag the four corners to change perspective. Mesh warp bends the image with a grid of points, and Filter › Liquify pushes, twirls, puckers and bloats it.",
       "src": [
         "docs/spec/picture-editor.md › Selection tools Crop",
-        "docs/spec/picture-editor.md › Tools Transform"
+        "docs/spec/picture-editor.md › Tools Transform",
+        "packages/picture-editor/src/packs/warp.ts",
+        "packages/picture-editor/src/locales/en.ts meshWarp liquify push twirl pucker bloat"
       ]
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Colour adjustments",
-      "text": "Brightness/Contrast, Hue/Saturation, Curves, Invert colors and Desaturate, with a live preview. They also work as adjustment layers you can change later.",
+      "text": "The Image menu has Brightness/Contrast, Hue/Saturation, Curves, Levels, Color balance, Black and white, Threshold, Gradient map, Invert colors and Desaturate, with a live preview. Most also work as adjustment layers you can change later. The Filter menu adds Gaussian blur, Unsharp mask, Add noise, Reduce noise and Pixelate.",
       "src": [
-        "docs/spec/picture-editor.md › Adjustments",
-        "packages/picture-editor/src/packs/adjust.ts",
+        "packages/picture-editor/src/packs/adjust.ts commands",
+        "packages/picture-editor/src/adjust/registry.ts",
+        "packages/picture-editor/src/packs/filters.ts commands",
+        "packages/picture-editor/src/locales/en.ts",
         "packages/picture-editor/tests/layers.test.ts"
       ]
     },
@@ -127,9 +145,11 @@
     {
       "glyph": "type",
       "title": "Text",
-      "text": "Click to type with any font from the font list, in any size and colour, bold or not. The text becomes a layer of its own.",
+      "text": "Click to type with any font from the font list, in any size and colour, bold or not, across or top to bottom, with a stroke and a shadow. The text becomes a layer of its own.",
       "src": [
-        "docs/spec/picture-editor.md › Tools Text"
+        "docs/spec/picture-editor.md › Tools Text",
+        "packages/picture-editor/src/packs/text2.ts",
+        "packages/picture-editor/src/locales/en.ts textOrientation vertical stroke shadow"
       ]
     },
     {
@@ -144,10 +164,12 @@
     {
       "glyph": "images",
       "title": "Image library",
-      "text": "Search the GladOffice image library by subject, style or colour. Open an image from it, or insert one as a new layer.",
+      "text": "File › Open from image library searches the GladOffice image library by subject, style or colour and opens an image in a new tab. Image › Insert from image library adds one as a new layer.",
       "src": [
         "docs/spec/picture-editor.md › Picture library",
-        "packages/picture-editor/src/packs/library.ts"
+        "packages/picture-editor/src/shell.svelte.ts openFromLibrary",
+        "packages/picture-editor/src/packs/library.ts",
+        "packages/picture-editor/src/locales/en.ts libraryOpen libraryInsert"
       ]
     },
     {
@@ -161,12 +183,14 @@
     {
       "glyph": "maximize-2",
       "title": "Image size and quality",
-      "text": "An Image size dialog and a quality slider for JPEG, WebP and AVIF are coming.",
+      "text": "Image › Image size… sets the width and height in pixels or as a percent, with Keep proportions, and resizes every layer in one step. Save As JPEG, WebP and AVIF has a quality slider that shows the file size.",
       "src": [
-        "docs/spec/picture-editor.md › Full picture editor › Formats",
-        "packages/picture-editor/src/packs/size.ts"
-      ],
-      "coming": true
+        "packages/picture-editor/src/packs/size.ts",
+        "packages/picture-editor/src/size/ImageSize.svelte",
+        "packages/picture-editor/src/locales/en.ts imageSize percent keepProportions quality",
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "e2e/web/picture-convert.spec.ts Image size halves a picture"
+      ]
     }
   ],
   "sections": [
@@ -180,17 +204,20 @@
           ]
         },
         {
-          "text": "[JPEG](formats/jpg) is written at quality 92 on a white background, because JPEG has no transparency.",
+          "text": "[JPEG](formats/jpg) is written on a white background, because JPEG has no transparency, at the quality you choose in Save As (90 to start).",
           "src": [
-            "packages/picture-editor/src/codec.ts encode quality = 0.92",
+            "packages/picture-editor/src/codec.ts encode",
+            "packages/picture-editor/src/codec.ts QUALITY_START",
             "docs/spec/picture-editor.md › Formats"
           ]
         },
         {
-          "text": "[WebP](formats/webp) is written at quality 92 and [AVIF](formats/avif) at quality 80.",
+          "text": "[WebP](formats/webp) is written with the browser's own encoder, which Chrome, Edge and Firefox have. Safari has none, so there the file gets PNG data under the `.webp` name. [AVIF](formats/avif) is written with GladOffice's own encoder in every browser. Both take a quality from the slider: WebP starts at 90, AVIF at 60.",
           "src": [
             "packages/picture-editor/src/codec.ts encode",
-            "packages/picture-editor/src/formats/avif-encode.ts avifBytes quality = 80"
+            "packages/picture-editor/src/formats/avif-encode.ts avifBytes",
+            "packages/picture-editor/src/codec.ts QUALITY_START",
+            "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
           ]
         },
         {
@@ -200,16 +227,28 @@
           ]
         },
         {
-          "text": "[GIF](formats/gif) turns each visible layer into a frame of an animation, 100 ms apart.",
+          "text": "[GIF](formats/gif) turns each visible layer into a frame of an animation, 100 ms apart. An animated GIF you open comes in with one layer per frame, and File › Export frames… saves every layer as a PNG in one ZIP.",
           "src": [
             "packages/picture-editor/src/formats/gif.ts encodeGif",
-            "docs/spec/picture-editor.md › Formats GIF out"
+            "docs/spec/picture-editor.md › Formats GIF out",
+            "packages/picture-editor/src/formats/gif-frames.ts gifFrames",
+            "packages/picture-editor/src/formats/frames.ts framesZip",
+            "packages/picture-editor/src/locales/en.ts exportFrames"
           ]
         },
         {
           "text": "[TIFF](formats/tiff) is written uncompressed, so the files are large.",
           "src": [
             "packages/picture-editor/src/formats/tiff.ts encodeTiff"
+          ]
+        },
+        {
+          "text": "[ICO](formats/ico) holds the image at 16, 32, 48 and 256 px, each fitted into a square. [BMP](formats/bmp) is 32-bit and uncompressed. TGA is 32-bit, or 24-bit without transparency, run-length encoded.",
+          "src": [
+            "packages/picture-editor/src/codec.ts icoBytes ICO_SIZES",
+            "packages/picture-editor/src/formats/bmp.ts encodeBmp",
+            "packages/picture-editor/src/formats/tga.ts",
+            "apps/web/src/i18n/en.ts saveFormat_tga saveFormat_bmp saveFormat_ico"
           ]
         }
       ]
@@ -232,10 +271,10 @@
           ]
         },
         {
-          "text": "An animated GIF, WebP or PNG opens as its first frame.",
+          "text": "An animated WebP, PNG or AVIF opens as its first frame. An animated GIF opens with every frame, but the frame timing is not kept.",
           "src": [
-            "docs/spec/picture-editor.md › Formats In",
-            "packages/picture-editor/src/codec.ts decode createImageBitmap",
+            "packages/picture-editor/src/codec.ts decode createImageBitmap sniff",
+            "packages/picture-editor/src/formats/gif-frames.ts gifFrames",
             "general: createImageBitmap takes the default or first frame of an animated image, HTML Living Standard"
           ]
         },
@@ -245,18 +284,19 @@
             "docs/spec/picture-editor.md › Formats HEIC in",
             "packages/picture-editor/src/locales/en.ts heicUnsupported"
           ]
+        },
+        {
+          "text": "A camera RAW file opens as the preview image the camera stored in it, not the full RAW data, and the editor says so. JPEG XL opens only where the browser decodes it, which today means Safari.",
+          "src": [
+            "docs/spec/picture-editor.md › Full picture editor › Formats",
+            "packages/picture-editor/src/formats/raw-preview.ts",
+            "packages/picture-editor/src/locales/en.ts rawPreview jxlUnsupported"
+          ]
         }
       ]
     }
   ],
   "comingConversions": [
-    {
-      "text": "Saving as ICO (16, 32, 48 and 256 px) and as BMP is coming.",
-      "src": [
-        "docs/spec/picture-editor.md › Full picture editor › Formats"
-      ],
-      "coming": true
-    },
     {
       "text": "Batch convert, which turns many images into another format in one ZIP, is coming.",
       "src": [
@@ -265,7 +305,7 @@
       "coming": true
     },
     {
-      "text": "Opening TGA files, a page of a PDF, the preview image in camera RAW files and JPEG XL (in Safari) is coming.",
+      "text": "Opening OpenEXR and Radiance HDR images is coming.",
       "src": [
         "docs/spec/picture-editor.md › Full picture editor › Formats"
       ],
@@ -316,28 +356,32 @@
     },
     {
       "q": "Can I change the JPEG quality?",
-      "a": "Not yet. JPEG and WebP are written at quality 92 and AVIF at quality 80. A quality slider is coming.",
+      "a": "Yes. When you choose File › Save As and pick JPEG, WebP or AVIF, a **Quality** dialog shows a slider from 1 to 100 and the size of the file it makes. It starts at 90, or 60 for AVIF. A later Save of that file keeps the quality you chose.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode quality = 0.92",
-        "packages/picture-editor/src/formats/avif-encode.ts",
-        "docs/spec/picture-editor.md › Full picture editor › Formats"
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
+        "packages/picture-editor/src/locales/en.ts quality fileSize"
       ]
     },
     {
       "q": "Can I make an animated GIF?",
-      "a": "Yes. Put each frame on its own layer and save as GIF: every visible layer becomes a frame, from the bottom up, 100 ms apart, and the animation loops.",
+      "a": "Yes. Put each frame on its own layer and save as GIF: every visible layer becomes a frame, from the bottom up, 100 ms apart, and the animation loops. An animated GIF you open comes in with one layer per frame.",
       "src": [
         "packages/picture-editor/src/formats/gif.ts encodeGif",
-        "apps/web/src/i18n/en.ts saveFormat_gif"
+        "apps/web/src/i18n/en.ts saveFormat_gif",
+        "packages/picture-editor/src/formats/gif-frames.ts gifFrames"
       ]
     },
     {
       "q": "Can I resize an image?",
-      "a": "An Image size dialog is coming. Today you can crop the image, or scale a layer with the Move tool's frame.",
+      "a": "Yes. Choose Image › Image size… and set the width and height in pixels or as a percent. Keep proportions is on to start. Every layer is resized in one step, and the longer side can be at most 4096 px.",
       "src": [
-        "docs/spec/picture-editor.md › Full picture editor › Formats",
         "packages/picture-editor/src/packs/size.ts",
-        "docs/spec/picture-editor.md › Tools Transform"
+        "packages/picture-editor/src/size/ImageSize.svelte MAX_SIDE",
+        "packages/picture-editor/src/locales/en.ts imageSize keepProportions",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Image size…)"
       ]
     },
     {

@@ -133,7 +133,7 @@
     },
     {
       "q": "Can I convert the EPUB back to AZW3 later?",
-      "a": "Yes. Open the EPUB and choose File › Save As › AZW3; see [EPUB to AZW3](convert/epub-to-azw3).",
+      "a": "Yes. Open the EPUB and choose File › Save As › Kindle E-book (.azw3); see [EPUB to AZW3](convert/epub-to-azw3).",
       "src": [
         "packages/ebook/src/convert/index.ts bookConverters"
       ]

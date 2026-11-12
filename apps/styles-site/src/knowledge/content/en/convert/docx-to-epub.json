@@ -134,7 +134,7 @@
     },
     {
       "q": "Can I make a Kindle book from Word?",
-      "a": "Yes, in two steps: export the EPUB, then open it in the E-book app and choose File › Save As › Kindle E-book (.azw3).",
+      "a": "Yes, in two steps: export the EPUB, then open it in the E-book app and choose File › Save As… › Kindle E-book (.azw3).",
       "src": [
         "docs/spec/viewers.md › E-book › Save As",
         "apps/web/src/i18n/en.ts saveFormat_azw3"

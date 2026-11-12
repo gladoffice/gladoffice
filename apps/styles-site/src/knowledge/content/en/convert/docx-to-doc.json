@@ -22,7 +22,7 @@
     },
     {
       "title": "Save as Word 97-2003 Document",
-      "text": "Choose File › Save As…. Under **Save as type**, pick Word 97-2003 Document (.doc). The dialog notes that the document converter writes this format.",
+      "text": "Choose File › Save As…. Under **Save as type**, pick Word 97–2003 Document (.doc). The dialog notes that the document converter writes this format.",
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_doc, saveFormatNoticeConverter"
       ]
@@ -87,7 +87,7 @@
     {
       "h2": "When the format is not offered",
       "paragraphs": [
-        "Save As lists DOC, ODT and RTF only when the document converter can run on the page. If they are missing, this copy of GladOffice has no converter, and DOCX, the text formats and PDF export still work."
+        "Save As lists DOC, ODT and RTF only when the document converter can run on the page. If they are missing, the converter is not part of this copy of GladOffice or cannot run in this browser, and DOCX, the text formats and PDF export still work."
       ],
       "src": [
         "docs/spec/docs-format-entry.md",

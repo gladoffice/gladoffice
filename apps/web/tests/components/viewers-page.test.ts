@@ -42,7 +42,7 @@ it('the Other viewers page lists the eight viewers with their names and extensio
   expect(back.getAttribute('href')).toBe('#/home')
   const buttons = within(target).getAllByRole('button')
   expect(buttons.map((button) => button.textContent!.replace(/\s+/g, ' ').trim())).toEqual([
-    'E-book .epub .mobi .azw3 .azw .fb2 .cbz',
+    'E-book .epub .mobi .azw3 .azw .fb2 .fbz .cbz',
     'Archive .zip .7z .tar .gz .tgz',
     'Font .ttf .otf .woff .woff2',
     'Email .eml .msg',

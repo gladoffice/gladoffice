@@ -1,6 +1,6 @@
 {
   "title": "TOML file: what it is and how to open or convert it | GladOffice",
-  "description": "TOML is a configuration format of sections and key = value lines. Open, edit and save .toml files in your browser, with conversion to JSON coming. Free.",
+  "description": "TOML is a configuration format of sections and key = value lines. Open .toml files in your browser and convert them to JSON, YAML or XML. Free, no upload.",
   "h1": "TOML",
   "name": "Tom's Obvious, Minimal Language",
   "lead": "TOML is a configuration format that looks like an INI file but has exact types: strings, numbers, dates, lists and tables.",
@@ -55,11 +55,20 @@
           ]
         },
         {
-          "text": "Coming: File › Save As will convert the file to JSON, YAML or XML, and JSON and YAML files to TOML.",
+          "text": "File › Save As… converts it to JSON, YAML or XML. The TOML parser loads only when you convert; a file that does not parse is not written, and the status line shows the message.",
           "src": [
-            "docs/spec/conversions.md §5"
-          ],
-          "coming": true
+            "docs/spec/conversions.md §5",
+            "apps/code/src/save-formats.ts targets toml",
+            "apps/code/src/convert/data.ts read toml"
+          ]
+        },
+        {
+          "text": "JSON and YAML files can be saved as TOML when they hold an object at the top. Null values are left out, because TOML cannot store them.",
+          "src": [
+            "docs/spec/conversions.md §5 Value rules",
+            "apps/code/src/strings.ts convertTomlObject",
+            "apps/code/src/convert/data.ts withoutNull"
+          ]
         },
         {
           "text": "In a Markdown file, TOML front matter between `+++` lines is left out of the preview.",
@@ -73,9 +82,10 @@
   "apps": [
     {
       "app": "text",
-      "text": "Opens and saves it as plain text.",
+      "text": "Opens and saves it as plain text, and converts it to JSON, YAML or XML through File › Save As….",
       "src": [
-        "apps/web/src/file-kind.ts editors code"
+        "apps/web/src/file-kind.ts editors code",
+        "docs/spec/conversions.md §5"
       ]
     }
   ],
@@ -127,29 +137,30 @@
   "faq": [
     {
       "q": "How do I open a TOML file?",
-      "a": "Drop it on GladOffice or choose File › Open. It opens in Code & Text, where you can edit and save it.",
+      "a": "Drop it on GladOffice or choose File › Open…. It opens in Code & Text, where you can edit and save it.",
       "src": [
         "apps/web/src/file-kind.ts editors code"
       ]
     },
     {
       "q": "How do I convert TOML to JSON?",
-      "a": "Not in GladOffice yet. Saving TOML as JSON, YAML or XML from Code & Text is coming.",
+      "a": "Open the file in Code & Text, choose File › Save As… and pick JSON. Dates become text in JSON. See [TOML to JSON](convert/toml-to-json).",
       "src": [
-        "docs/spec/conversions.md §5"
+        "docs/spec/conversions.md §5",
+        "apps/code/src/convert/data.ts write json"
       ]
     },
     {
-      "q": "Can every JSON file become TOML?",
-      "a": "No. TOML needs an object at the top level and has no null value, so a JSON list, string or number cannot become TOML. Saving JSON as TOML in Code & Text is coming.",
+      "q": "Why can my JSON file not be saved as TOML?",
+      "a": "TOML needs an object at the top level. A JSON file that is a list, a string or a number cannot become TOML, and the status line says so.",
       "src": [
-        "general: TOML v1.0.0 specification",
-        "docs/spec/conversions.md §5"
+        "docs/spec/conversions.md §5 Value rules",
+        "apps/code/src/strings.ts convertTomlObject"
       ]
     },
     {
       "q": "Why are TOML files not coloured?",
-      "a": "Code & Text has no TOML highlighter yet, so TOML shows as plain text. Editing and search work as for other files.",
+      "a": "Code & Text has no TOML highlighter yet, so TOML shows as plain text. Editing, search and conversion work as for other files.",
       "src": [
         "apps/code/src/languages.ts byExtension, syntaxNames"
       ]
@@ -163,6 +174,7 @@
     "formats/yaml",
     "formats/ini",
     "formats/py",
-    "apps/text"
+    "apps/text",
+    "convert/toml-to-yaml"
   ]
 }

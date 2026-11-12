@@ -101,7 +101,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Opens a TIFF's largest page in every browser and saves uncompressed TIFF. Saves a TIFF as PNG, JPEG, WebP, AVIF, PSD or GIF.",
+      "text": "Opens a TIFF's largest page in every browser and saves uncompressed TIFF. Saves a TIFF as PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
         "packages/picture-editor/src/formats/tiff.ts",
@@ -150,7 +150,7 @@
   "faq": [
     {
       "q": "Is TIF the same as TIFF?",
-      "a": "Yes. `.tif` and `.tiff` are two spellings of the same format, and the Image app opens both. It saves with `.tif`.",
+      "a": "Yes. `.tif` and `.tiff` are two spellings of the same format, and the Image app opens both. An image saved as TIFF from another format gets `.tif`.",
       "src": [
         "apps/web/src/file-kind.ts picture",
         "apps/web/src/i18n/en.ts saveFormat_tiff",

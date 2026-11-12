@@ -37,9 +37,11 @@
     },
     {
       "title": "Export",
-      "text": "Press **Export** and choose where to save. With Pages set to **All**, each page is saved as its own PNG.",
+      "text": "Press **Export** and choose where to save. With Pages set to **All**, every page goes into one ZIP of numbered PNG files.",
       "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport zipPictures",
+        "packages/artboard/src/export/images.ts (numbers padded to two digits)",
+        "docs/spec/conversions.md › 7. Slides and Design (As built: <name>-png.zip)"
       ]
     }
   ],
@@ -86,17 +88,12 @@
       ]
     },
     {
-      "text": "Several pages come as separate numbered files.",
+      "text": "Several pages come as one ZIP of numbered PNG files, such as `poster-01.png`.",
       "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport zipPictures",
+        "packages/artboard/src/export/images.ts (numbers padded to two digits)",
+        "docs/spec/conversions.md › 7. Slides and Design (As built: <name>-png.zip)"
       ]
-    },
-    {
-      "text": "One ZIP with all the pages' images is coming.",
-      "src": [
-        "docs/spec/conversions.md §7 All pages as one ZIP"
-      ],
-      "coming": true
     }
   ],
   "sections": [

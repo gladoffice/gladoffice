@@ -161,7 +161,11 @@ describe('mcp server without the libraries (the npm package)', () => {
   })
 
   it('the instructions ask for the design review after the design rules', async () => {
-    const ctx = createContext({ cwd: tempDir(), env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }, log: () => {} })
+    const ctx = createContext({
+      cwd: tempDir(),
+      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+      log: () => {},
+    })
     const server = await createMcpServer(ctx, { registry })
     const [a, b] = InMemoryTransport.createLinkedPair()
     await server.connect(a)
@@ -175,7 +179,9 @@ describe('mcp server without the libraries (the npm package)', () => {
         expect(instructions.slice(review)).toContain(part)
       const { tools } = await client.listTools()
       for (const name of ['design_check', 'slides_audit'])
-        expect(Object.keys(tools.find((t) => t.name === name)!.inputSchema.properties ?? {})).toContain('brief')
+        expect(
+          Object.keys(tools.find((t) => t.name === name)!.inputSchema.properties ?? {}),
+        ).toContain('brief')
     } finally {
       await client.close()
       disposeContext(ctx)
@@ -183,7 +189,11 @@ describe('mcp server without the libraries (the npm package)', () => {
   })
 
   it('hides the library tools and says so in the instructions', async () => {
-    const ctx = createContext({ cwd: tempDir(), env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }, log: () => {} })
+    const ctx = createContext({
+      cwd: tempDir(),
+      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+      log: () => {},
+    })
     const server = await createMcpServer(ctx, {
       registry,
       libraries: { templates: false, music: false, pictures: false },
@@ -194,9 +204,16 @@ describe('mcp server without the libraries (the npm package)', () => {
     await client.connect(b)
     try {
       const names = (await client.listTools()).tools.map((t) => t.name)
-      for (const hidden of ['template_search', 'picture_search', 'music_library_search', 'music_library_open'])
+      for (const hidden of [
+        'template_search',
+        'picture_search',
+        'music_library_search',
+        'music_library_open',
+      ])
         expect(names).not.toContain(hidden)
-      expect(names).toEqual(expect.arrayContaining(['apply_template', 'write_content', 'create_music']))
+      expect(names).toEqual(
+        expect.arrayContaining(['apply_template', 'write_content', 'create_music']),
+      )
       const instructions = client.getInstructions() ?? ''
       expect(instructions).toContain('no template library')
       expect(instructions).toContain('no music library')
@@ -210,7 +227,11 @@ describe('mcp server without the libraries (the npm package)', () => {
   })
 
   it('tells the agent to look for a library picture before leaving a frame empty', async () => {
-    const ctx = createContext({ cwd: tempDir(), env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }, log: () => {} })
+    const ctx = createContext({
+      cwd: tempDir(),
+      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+      log: () => {},
+    })
     const server = await createMcpServer(ctx, {
       registry,
       libraries: { templates: true, music: true, pictures: true },
@@ -318,6 +339,8 @@ describe('mcp server', () => {
     slides_apply: 'slides',
     design_apply: 'design',
     music_apply: 'music',
+    audio_apply: 'audio',
+    image_apply: 'image',
   }
   const opsParam = async (tool: string): Promise<Schema> => {
     const { tools } = await client.listTools()
@@ -372,8 +395,11 @@ describe('mcp server', () => {
     // down from 114 KB when every op's schema was advertised (2026-10-17). The eight music
     // tools add 7.6 KB (2026-10-25: 55.0 KB); every schema closed with
     // additionalProperties: false adds 1.4 KB (2026-11-05: 44 tools, 56.6 KB);
-    // picture_search, where there is a picture library, about 1.3 KB (2026-11-09: 58.3 KB).
-    expect(bytes).toBeLessThanOrEqual(59 * 1024)
+    // picture_search, where there is a picture library, about 1.3 KB (2026-11-09: 58.3 KB);
+    // the four audio tools about 3.4 KB (2026-11-12: 61.0 KB); the six viewer read tools about
+    // 5.1 KB (2026-11-12: 66.0 KB without picture_search, about 67.3 KB with it); image_read and
+    // image_apply 2.2 KB (2026-11-12).
+    expect(bytes).toBeLessThanOrEqual(71 * 1024)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })
 
@@ -494,7 +520,10 @@ describe('mcp server', () => {
       html: '<p>b</p>',
       out: join(dir, 'both.docx'),
     })
-    expect(both.json()).toMatchObject({ error: 'invalid_argument', detail: { given: ['markdown', 'html'] } })
+    expect(both.json()).toMatchObject({
+      error: 'invalid_argument',
+      detail: { given: ['markdown', 'html'] },
+    })
     expect(existsSync(join(dir, 'both.docx'))).toBe(false)
     const deck = await call('create_pptx', {
       ops: [{ op: 'addSlide' }],

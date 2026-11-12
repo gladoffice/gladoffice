@@ -142,7 +142,7 @@
     },
     {
       "q": "Can I convert a TAR to ZIP?",
-      "a": "Yes. Open the TAR and choose File › Save As › ZIP. The files, folders and dates are kept; see [TAR to ZIP](convert/tar-to-zip).",
+      "a": "Yes. Open the TAR and choose File › Save As › ZIP Archive (.zip). The files, folders and dates are kept; see [TAR to ZIP](convert/tar-to-zip).",
       "src": [
         "packages/viewer-archive/src/extract.ts saveAsZip, zipOf"
       ]

@@ -87,7 +87,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Save as ZIP",
-      "text": "File › Save As › ZIP writes a 7z, TAR or GZ archive as a ZIP with the same files and folders. A ZIP is saved unchanged.",
+      "text": "File › Save As › ZIP Archive (.zip) writes a 7z, TAR or GZ archive as a ZIP with the same files and folders. A ZIP is saved unchanged.",
       "src": [
         "docs/spec/viewers.md › Archive",
         "packages/viewer-archive/src/extract.ts saveAsZip",

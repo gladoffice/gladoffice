@@ -155,8 +155,9 @@ export function encodePsd(layers: readonly LayerData[], width: number, height: n
       out.blendMode = BLENDS[layer.blend ?? 'passThrough']
     } else {
       out.blendMode = BLENDS[layer.blend && layer.blend !== 'passThrough' ? layer.blend : 'normal']
-      if (layer.kind === 'adjustment') out.adjustment = layer.psd as PsdLayer['adjustment']
-      else Object.assign(out, { top: 0, left: 0, imageData: layer.pixels })
+      if (layer.kind === 'adjustment') {
+        if (layer.psd) out.adjustment = layer.psd as NonNullable<PsdLayer['adjustment']>
+      } else Object.assign(out, { top: 0, left: 0, imageData: layer.pixels })
     }
     if (layer.mask)
       out.mask = {

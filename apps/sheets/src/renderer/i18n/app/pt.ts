@@ -588,15 +588,15 @@ export const pt = {
   appTsvExportedActiveOnly:
     'Arquivos TSV contêm apenas uma planilha — a planilha ativa “{name}” foi exportada para {path}.',
   appTsvExportFailed: 'Não foi possível exportar o TSV.',
-  appJsonNotTable: 'This JSON is not a table.',
+  appJsonNotTable: 'Este JSON não é uma tabela.',
   appJsonExportNeedsFullLoad:
-    'JSON export needs the fully loaded workbook — wait for loading to finish.',
-  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+    'A exportação de JSON requer a pasta de trabalho totalmente carregada — aguarde o carregamento terminar.',
+  appJsonExportTooLarge: 'A planilha é grande demais para salvar como JSON.',
   appHtmlExportNeedsFullLoad:
-    'HTML export needs the fully loaded workbook — wait for loading to finish.',
-  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
-  appHtmlExportCanceled: 'HTML export canceled.',
-  appHtmlExportFailed: 'Unable to export the HTML.',
+    'A exportação de HTML requer a pasta de trabalho totalmente carregada — aguarde o carregamento terminar.',
+  appHtmlExportTooLarge: 'Uma planilha é grande demais para exportar como HTML.',
+  appHtmlExportCanceled: 'Exportação de HTML cancelada.',
+  appHtmlExportFailed: 'Não foi possível exportar o HTML.',
   appFilterSnapshotFailed: 'Não foi possível capturar o estado dos filtros.',
   appColorFiltersUnsaveable:
     'Filtros de cor ainda não podem ser salvos como XLSX — limpe-os antes de salvar.',
@@ -685,8 +685,8 @@ export const pt = {
     '{range} copiado apenas como valores ({cells} células): os estilos só são mantidos até {max} células.',
   appSheetStillIndexing: 'A planilha ainda está sendo indexada — tente novamente em instantes.',
   appPrintNothing: 'A planilha não tem nada para imprimir.',
-  appPrintTooLarge:
-    'O intervalo de impressão é muito grande — defina uma área de impressão menor na guia Layout da Página.',
+  appPrintTooManyCells:
+    'O intervalo de impressão tem {cells} células; a impressão e a exportação de PDF comportam no máximo {max}. Defina uma área de impressão menor na guia Layout da Página.',
   appPrintBadArea: 'Área de impressão inválida "{area}".',
   appPrintBadTitles: 'Títulos de impressão inválidos "{titles}".',
   appPrintTitlesLimit: 'Os títulos de impressão repetem no máximo 21 linhas.',
@@ -1279,7 +1279,7 @@ export const pt = {
   appMenuExportPdf: 'Exportar PDF…',
   appMenuExportCsv: 'Exportar CSV…',
   appMenuExportTsv: 'Exportar TSV…',
-  appMenuExportHtml: 'Export HTML…',
+  appMenuExportHtml: 'Exportar HTML…',
   appPaperLetter: 'Carta',
   appPaperLegal: 'Ofício',
   appPaperTabloid: 'Tabloide',

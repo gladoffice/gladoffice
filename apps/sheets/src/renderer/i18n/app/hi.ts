@@ -553,15 +553,15 @@ export const hi = {
   appTsvExportedActiveOnly:
     'TSV फ़ाइलों में केवल एक शीट होती है — सक्रिय शीट “{name}” को {path} पर निर्यात किया गया।',
   appTsvExportFailed: 'TSV निर्यात नहीं किया जा सका।',
-  appJsonNotTable: 'This JSON is not a table.',
+  appJsonNotTable: 'यह JSON तालिका नहीं है।',
   appJsonExportNeedsFullLoad:
-    'JSON export needs the fully loaded workbook — wait for loading to finish.',
-  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+    'JSON निर्यात के लिए पूरी तरह लोड की गई वर्कबुक चाहिए — लोडिंग पूरी होने तक प्रतीक्षा करें।',
+  appJsonExportTooLarge: 'शीट बहुत बड़ी है, JSON के रूप में सहेजी नहीं जा सकती।',
   appHtmlExportNeedsFullLoad:
-    'HTML export needs the fully loaded workbook — wait for loading to finish.',
-  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
-  appHtmlExportCanceled: 'HTML export canceled.',
-  appHtmlExportFailed: 'Unable to export the HTML.',
+    'HTML निर्यात के लिए पूरी तरह लोड की गई वर्कबुक चाहिए — लोडिंग पूरी होने तक प्रतीक्षा करें।',
+  appHtmlExportTooLarge: 'शीट बहुत बड़ी है, HTML के रूप में निर्यात नहीं की जा सकती।',
+  appHtmlExportCanceled: 'HTML निर्यात रद्द किया गया।',
+  appHtmlExportFailed: 'HTML निर्यात नहीं किया जा सका।',
   appFilterSnapshotFailed: 'फ़िल्टर की स्थिति का स्नैपशॉट नहीं लिया जा सका।',
   appColorFiltersUnsaveable:
     'रंग फ़िल्टर अभी XLSX के रूप में सहेजे नहीं जा सकते — सहेजने से पहले उन्हें साफ़ करें।',
@@ -649,7 +649,8 @@ export const hi = {
     '{range} केवल मानों के रूप में कॉपी किया गया ({cells} सेल): शैलियाँ केवल {max} सेल तक ही रखी जाती हैं।',
   appSheetStillIndexing: 'शीट अभी अनुक्रमित हो रही है — थोड़ी देर बाद फिर प्रयास करें।',
   appPrintNothing: 'शीट में मुद्रित करने के लिए कुछ नहीं है।',
-  appPrintTooLarge: 'मुद्रण रेंज बहुत बड़ी है — पृष्ठ लेआउट टैब पर छोटा मुद्रण क्षेत्र सेट करें।',
+  appPrintTooManyCells:
+    'मुद्रण श्रेणी में {cells} सेल हैं; प्रिंट और PDF निर्यात अधिकतम {max} सेल ही सँभाल सकते हैं। पृष्ठ लेआउट टैब में छोटा मुद्रण क्षेत्र सेट करें।',
   appPrintBadArea: 'अमान्य मुद्रण क्षेत्र "{area}"।',
   appPrintBadTitles: 'अमान्य मुद्रण शीर्षक "{titles}"।',
   appPrintTitlesLimit: 'मुद्रण शीर्षक अधिकतम 21 पंक्तियाँ दोहराते हैं।',
@@ -1239,7 +1240,7 @@ export const hi = {
   appMenuExportPdf: 'PDF निर्यात करें…',
   appMenuExportCsv: 'CSV निर्यात करें…',
   appMenuExportTsv: 'TSV निर्यात करें…',
-  appMenuExportHtml: 'Export HTML…',
+  appMenuExportHtml: 'HTML निर्यात करें…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

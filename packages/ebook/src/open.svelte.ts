@@ -9,6 +9,7 @@ import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { baseName, type Viewer } from '@gladoffice/viewer-kit'
 import type { Book } from './book'
 import { bookConverters, DOCX_MIME } from './convert/index'
+import { innerBook } from './fbz'
 import { refusal } from './drm'
 import EbookViewer from './EbookViewer.svelte'
 import EditAsDocument from './EditAsDocument.svelte'
@@ -17,9 +18,16 @@ import { stringsFor, text, uiLang, type Key } from './i18n'
 import { bookKey } from './reader-state'
 import { text as metaText } from './convert/model'
 
-export async function openEbook(file: OfficeFile, context: EditorContext): Promise<Viewer> {
+export async function openEbook(opened: OfficeFile, context: EditorContext): Promise<Viewer> {
   const strings = await stringsFor(uiLang(context.lang))
   const fail = (key: Key) => new Error(text(strings, uiLang(context.lang), key))
+  // an FBZ is the FB2 inside it, for the reader, Save As and the remembered state alike
+  let file: OfficeFile
+  try {
+    file = innerBook(opened)
+  } catch (error) {
+    throw Object.assign(fail('unreadableBook'), { cause: error })
+  }
   const why = refusal(file.bytes)
   if (why) throw fail(why === 'drm' ? 'protectedBook' : 'kfxBook')
   let book
@@ -88,5 +96,6 @@ export async function openEbook(file: OfficeFile, context: EditorContext): Promi
       })
     },
     focus: () => host?.querySelector<HTMLElement>('.eb')?.focus(),
+    reader: () => import('./reader').then((m) => m.ebookReader(model, key)),
   }
 }

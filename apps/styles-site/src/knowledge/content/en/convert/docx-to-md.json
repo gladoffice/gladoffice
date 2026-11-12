@@ -83,7 +83,7 @@
       ]
     },
     {
-      "text": "Content Markdown cannot hold, such as a table with merged cells, is reduced to its text, never dropped without a note.",
+      "text": "A table with merged cells, or with more than one paragraph in a cell, becomes a simple Markdown table: the cells are no longer merged and only each cell's first paragraph is kept. The notice after saving names the table.",
       "src": [
         "docs/spec/docs-format-entry.md (lossy formats never refuse, nothing dropped silently)",
         "apps/docs/src/renderer/markdown-files.ts exportBlock unsupported-table"

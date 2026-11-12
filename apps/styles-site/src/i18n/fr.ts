@@ -218,6 +218,7 @@ export default {
   navAbout: 'À propos',
   navPrivacy: 'Confidentialité',
   navStyles: 'Styles',
+  navKnowledge: 'Knowledge',
   language: 'Langue',
   themeToLight: 'Passer au thème clair',
   themeToDark: 'Passer au thème sombre',

@@ -110,12 +110,19 @@
       "h2": "Designs that are not presentations",
       "list": [
         {
-          "text": "PowerPoint export is offered for presentations. Exporting any design as PowerPoint, one slide per page at the page's size, is coming.",
+          "text": "A design that is not a presentation also exports as PowerPoint, one slide per page. A presentation has one slide size, so every slide takes the first page's size and pages of another height are fitted to it.",
           "src": [
-            "packages/artboard/src/components/dialogs/ExportDialog.svelte formats (pptx only for a deck)",
-            "docs/spec/conversions.md §7 Design → PowerPoint"
-          ],
-          "coming": true
+            "docs/spec/conversions.md › 7. Slides and Design (As built: Design → PowerPoint, slidesOfOneSize)",
+            "packages/artboard/src/components/dialogs/ExportDialog.svelte formats (design: PPTX)",
+            "packages/artboard/src/export/pptx-pages.ts slidesOfOneSize"
+          ]
+        },
+        {
+          "text": "Websites and app screens do not export as PowerPoint.",
+          "src": [
+            "packages/artboard/src/mount.ts toSlides",
+            "docs/spec/conversions.md › 7. Slides and Design (not websites and apps)"
+          ]
         }
       ]
     }

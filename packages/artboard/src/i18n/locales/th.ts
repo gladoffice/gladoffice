@@ -22,8 +22,8 @@ export default {
   // ── animation
   none: 'ไม่มี',
   // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
-  'Paste data': 'Paste data',
-  'No table on the clipboard': 'No table on the clipboard',
+  'Paste data': 'วางข้อมูล',
+  'No table on the clipboard': 'ไม่มีตารางในคลิปบอร์ด',
   // ── canvas
   'Your page is empty': 'หน้าของคุณยังว่างอยู่',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -820,6 +820,10 @@ export default {
   'Slides per page': 'สไลด์ต่อหน้า',
   Current: 'สไลด์ปัจจุบัน',
   'Page range': 'ช่วงหน้า',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'ป้อนหมายเลขสไลด์ตั้งแต่ 1 ถึง {count} เช่น 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'ป้อนหมายเลขหน้าตั้งแต่ 1 ถึง {count} เช่น 1-3, 5',
   Paper: 'กระดาษ',
   Letter: 'Letter',
   'Black and white': 'ขาวดำ',
@@ -2480,6 +2484,10 @@ export default {
     'เพลงจะเริ่มเล่นพร้อมกับหน้าใน “นำเสนอ” และในเว็บไซต์ที่ส่งออก',
   'Rendering…': 'กำลังเรนเดอร์…',
   'The music could not be added.': 'ไม่สามารถเพิ่มเพลงได้',
+  'Handouts (Word)': 'เอกสารแจก (Word)',
+  'Slides with their notes': 'สไลด์พร้อมบันทึกย่อ',
+  Word: 'Word',
+  'Editable document (.docx)': 'เอกสารที่แก้ไขได้ (.docx)',
   'Edit image in a new tab': 'แก้ไขรูปภาพในแท็บใหม่',
   'Edit in the Music editor': 'แก้ไขในโปรแกรมแก้ไขดนตรี',
 } satisfies Record<MessageKey, string>

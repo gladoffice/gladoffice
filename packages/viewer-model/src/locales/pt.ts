@@ -4,7 +4,7 @@ import type { en } from './en'
 export default {
   model: 'Modelo 3D',
   resetView: 'Redefinir visualização',
-  wireframe: 'Wireframe',
+  wireframe: 'Estrutura de arame',
   grid: 'Grade',
   axes: 'Eixos',
   size: 'Tamanho {x} × {y} × {z}',

@@ -13,10 +13,10 @@
   "glance": [
     {
       "label": "Exports",
-      "text": "PDF, CSV and TSV of the active sheet, from the File menu (Export PDF…, Export CSV…, Export TSV…). Print… prints the sheet's pages.",
+      "text": "PDF, CSV and TSV of the active sheet, and a web page with every sheet, from the File menu (Export PDF…, Export CSV…, Export TSV…, Export HTML…). Print… prints the sheet's pages.",
       "src": [
         "apps/sheets/src/chrome/Chrome.svelte extraItems",
-        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportPdf appMenuExportCsv appMenuExportTsv appMenuPrint"
+        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportPdf appMenuExportCsv appMenuExportTsv appMenuExportHtml appMenuPrint"
       ]
     },
     {
@@ -99,6 +99,19 @@
       "src": [
         "docs/spec/editors.md › Spreadsheet › Large CSVs",
         "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
+      ]
+    },
+    {
+      "glyph": "braces",
+      "title": "JSON and HTML",
+      "text": "A `.json` list of records opens as a sheet with File › Open with, and Save writes it back as JSON. Save As offers JSON for the active sheet, and Export HTML… writes one web page with a table per sheet. See [XLSX to JSON](convert/xlsx-to-json) and [XLSX to HTML](convert/xlsx-to-html).",
+      "src": [
+        "docs/spec/conversions.md › 6. Sheets: JSON and HTML",
+        "apps/web/src/file-kind.ts editorChoices json",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
+        "apps/web/src/i18n/en.ts saveFormat_json",
+        "apps/sheets/src/chrome/Chrome.svelte appMenuExportHtml",
+        "e2e/web/sheets-json-html.spec.ts"
       ]
     },
     {
@@ -191,15 +204,6 @@
           "coming": true
         }
       ]
-    }
-  ],
-  "comingConversions": [
-    {
-      "text": "Opening a JSON list as a sheet, Save As JSON, and saving a workbook as an HTML page are coming.",
-      "src": [
-        "docs/spec/conversions.md §6"
-      ],
-      "coming": true
     }
   ],
   "privacy": {

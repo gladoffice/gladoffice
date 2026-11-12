@@ -22,8 +22,8 @@ export default {
   // ── animation
   none: 'brak',
   // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
-  'Paste data': 'Paste data',
-  'No table on the clipboard': 'No table on the clipboard',
+  'Paste data': 'Wklej dane',
+  'No table on the clipboard': 'Brak tabeli w schowku',
   // ── canvas
   'Your page is empty': 'Twoja strona jest pusta',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -829,6 +829,10 @@ export default {
   'Slides per page': 'Slajdów na stronę',
   Current: 'Bieżący slajd',
   'Page range': 'Zakres stron',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Wpisz numery slajdów od 1 do {count}, na przykład 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Wpisz numery stron od 1 do {count}, na przykład 1-3, 5',
   Paper: 'Papier',
   Letter: 'Letter',
   'Black and white': 'Czarno-biały',
@@ -2551,6 +2555,10 @@ export default {
     'Muzyka zaczyna się razem ze stroną w trybie „Prezentuj” i w wyeksportowanej witrynie.',
   'Rendering…': 'Renderowanie…',
   'The music could not be added.': 'Nie udało się dodać muzyki.',
+  'Handouts (Word)': 'Materiały dla uczestników (Word)',
+  'Slides with their notes': 'Slajdy wraz z notatkami',
+  Word: 'Word',
+  'Editable document (.docx)': 'Edytowalny dokument (.docx)',
   'Edit image in a new tab': 'Edytuj obraz w nowej karcie',
   'Edit in the Music editor': 'Edytuj w edytorze muzyki',
 } satisfies Record<MessageKey, string>

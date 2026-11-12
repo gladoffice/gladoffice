@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Code & Text app",
-      "text": "Press **Open Code & Text** on this page, then open your `.md` file with File › Open, or drop it on the window.",
+      "text": "Press **Open Code & Text** on this page, then open your `.md` file with File › Open…, or drop it on the window.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts code md"
@@ -146,7 +146,7 @@
     },
     {
       "q": "Why is Export as EPUB not in my File menu?",
-      "a": "It appears only for Markdown files (`.md` or `.markdown`). For a `.txt` file written in Markdown, use File › Save As with a `.md` name first. A Word document exports to EPUB from the [Document app](apps/doc) with File › Export.",
+      "a": "It appears only for Markdown files (`.md` or `.markdown`). For a `.txt` file written in Markdown, use File › Save As… with a `.md` name first. A Word document exports to EPUB from the [Document app](apps/doc) with File › Export.",
       "src": [
         "apps/code/src/CodeEditor.svelte previewKind markdown",
         "apps/code/tests/chrome.test.ts plain text has no EPUB export",

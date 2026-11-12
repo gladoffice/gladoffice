@@ -542,15 +542,13 @@ export const vi = {
   appTsvExportedActiveOnly:
     'TSV chỉ chứa một trang tính đơn — đã xuất trang tính hiện hoạt "{name}" ra {path}.',
   appTsvExportFailed: 'Không thể xuất TSV.',
-  appJsonNotTable: 'This JSON is not a table.',
-  appJsonExportNeedsFullLoad:
-    'JSON export needs the fully loaded workbook — wait for loading to finish.',
-  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
-  appHtmlExportNeedsFullLoad:
-    'HTML export needs the fully loaded workbook — wait for loading to finish.',
-  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
-  appHtmlExportCanceled: 'HTML export canceled.',
-  appHtmlExportFailed: 'Unable to export the HTML.',
+  appJsonNotTable: 'JSON này không phải là bảng.',
+  appJsonExportNeedsFullLoad: 'Xuất JSON cần sổ làm việc được tải đầy đủ — vui lòng đợi tải xong.',
+  appJsonExportTooLarge: 'Trang tính quá lớn để lưu dưới dạng JSON.',
+  appHtmlExportNeedsFullLoad: 'Xuất HTML cần sổ làm việc được tải đầy đủ — vui lòng đợi tải xong.',
+  appHtmlExportTooLarge: 'Trang tính quá lớn để xuất dưới dạng HTML.',
+  appHtmlExportCanceled: 'Đã hủy xuất HTML.',
+  appHtmlExportFailed: 'Không thể xuất HTML.',
   appFilterSnapshotFailed: 'Không thể chụp nhanh các bộ lọc.',
   appColorFiltersUnsaveable:
     'Chưa thể lưu bộ lọc màu dưới dạng XLSX — hãy xóa chúng trước khi lưu.',
@@ -639,7 +637,8 @@ export const vi = {
     '{range} được sao chép dưới dạng giá trị thuần túy ({cells} ô): định dạng chỉ được giữ lại tối đa {max} ô.',
   appSheetStillIndexing: 'Trang tính vẫn đang được lập chỉ mục — vui lòng thử lại sau giây lát.',
   appPrintNothing: 'Trang tính không có nội dung để in.',
-  appPrintTooLarge: 'Vùng in quá lớn — hãy đặt vùng in nhỏ hơn trên thẻ Bố cục trang.',
+  appPrintTooManyCells:
+    'Phạm vi in có {cells} ô; In và Xuất PDF chỉ bố trí tối đa {max} ô. Hãy đặt vùng in nhỏ hơn trên tab Bố cục trang.',
   appPrintBadArea: 'Vùng in không hợp lệ "{area}".',
   appPrintBadTitles: 'Tiêu đề in không hợp lệ "{titles}".',
   appPrintTitlesLimit: 'Tiêu đề in lặp lại tối đa 21 hàng.',
@@ -1228,7 +1227,7 @@ export const vi = {
   appMenuExportPdf: 'Xuất PDF…',
   appMenuExportCsv: 'Xuất CSV…',
   appMenuExportTsv: 'Xuất TSV…',
-  appMenuExportHtml: 'Export HTML…',
+  appMenuExportHtml: 'Xuất HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

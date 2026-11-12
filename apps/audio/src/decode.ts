@@ -4,13 +4,25 @@
  * with the browser's decoder, asked for the rate the file's header names so the document
  * keeps it.
  */
-import { isWav, readWav, sniffRate, type Channels } from '@gladoffice/audio-core'
+import {
+  isWav,
+  readWav,
+  sniffBits,
+  sniffCodec,
+  sniffRate,
+  type Channels,
+} from '@gladoffice/audio-core'
 
-export interface Decoded {
+interface Decoded {
   channels: Channels
   sampleRate: number
-  /** 24 for a 24-bit or float WAV, else 16: the bits it saves with */
+  /**
+   * 24 for a file of more than 16 bits (FLAC STREAMINFO, the WAV header; a float WAV),
+   * else 16: the bits it saves with. The browser's decoder gives floats whatever the depth.
+   */
   bits: 16 | 24
+  /** the codec inside an Ogg or MP4 (`sniffCodec`) */
+  codec?: string
 }
 
 export async function decodeAudio(bytes: Uint8Array): Promise<Decoded> {
@@ -28,5 +40,11 @@ export async function decodeAudio(bytes: Uint8Array): Promise<Decoded> {
   const channels = Array.from({ length: buffer.numberOfChannels }, (_, c) =>
     buffer.getChannelData(c),
   )
-  return { channels, sampleRate: buffer.sampleRate, bits: 16 }
+  const codec = sniffCodec(bytes)
+  return {
+    channels,
+    sampleRate: buffer.sampleRate,
+    bits: sniffBits(bytes) ?? 16,
+    ...(codec ? { codec } : {}),
+  }
 }

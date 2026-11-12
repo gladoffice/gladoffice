@@ -13,10 +13,11 @@
   "glance": [
     {
       "label": "Exports",
-      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 or WebM) and animated GIF, from File › Export design or the **Export** button",
+      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 or WebM), animated GIF, PowerPoint (`.pptx`) and Word (`.docx`), from File › Export design or the **Export** button",
       "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS",
-        "apps/web/src/file-kind.ts homeCategories design exports"
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS formats (design: PowerPoint, Word)",
+        "packages/artboard/src/mount.ts exportFormats",
+        "docs/spec/conversions.md › 7. Slides and Design (As built)"
       ]
     },
     {
@@ -28,10 +29,10 @@
     },
     {
       "label": "Templates",
-      "text": "About 5,100 templates for social posts, stories, flyers, posters, resumes, logos, invitations, cards and more",
+      "text": "Ready-made templates for social posts, stories, flyers, posters, resumes, logos, invitations, cards and more; the Design card on Home shows how many",
       "src": [
-        "packages/templates/templates (11,688 files, less presentation, website and mobile)",
         "apps/web/src/template-counts.ts templateCounts",
+        "docs/spec/editors.md › Design › Templates",
         "apps/web/src/i18n/en.ts description_design"
       ]
     }
@@ -66,9 +67,10 @@
     {
       "glyph": "image-minus",
       "title": "Remove an image's background",
-      "text": "Image Tools › Remove Background cuts the subject out of a photo on your device.",
+      "text": "**Remove background** on an image's toolbar, or in its right-click menu, cuts the subject out of a photo on your device.",
       "src": [
-        "docs/spec/editors.md › Remove Background"
+        "docs/spec/editors.md › Remove Background (Opening it)",
+        "packages/artboard/src/components/toolbar/ImageControls.svelte 'Remove background'"
       ]
     },
     {
@@ -151,16 +153,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "Exporting a design as PowerPoint (one slide per page) and as Word is coming. A presentation already exports as PowerPoint.",
-      "src": [
-        "docs/spec/conversions.md §7",
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte formats (pptx only for a deck)"
-      ],
-      "coming": true
-    }
-  ],
   "privacy": {
     "h2": "Your designs stay on your device",
     "text": "Designs are files on your computer, saved as `.glad`. Templates, images and fonts come from GladOffice's own sites, and an image in a design file is never loaded from another site.",
@@ -210,9 +202,10 @@
     },
     {
       "q": "Can I export every page at once?",
-      "a": "Yes. Choose **All** under Pages. A PDF holds every page; PNG and JPG save one file per page, and SVG saves a ZIP of pages.",
+      "a": "Yes. Choose **All** under Pages. A PDF holds every page; PNG and JPG come as one ZIP of numbered images, and SVG as a ZIP of pages.",
       "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport zipPictures",
+        "docs/spec/conversions.md › 7. Slides and Design (All pages as one ZIP)"
       ]
     },
     {

@@ -115,7 +115,7 @@
       "h2": "Text PDFs and scanned PDFs",
       "paragraphs": [
         "A PDF made from a document holds real text: you can search it, copy it and convert it. A scanned PDF holds only images of pages, so there is no text to find or copy. When none of the first pages (up to five) has text and at least one has an image, the PDF app shows a bar that says the PDF looks scanned and offers **Recognize text**.",
-        "Recognize text (Convert › OCR) reads the page images and adds an invisible, searchable text layer over them. English is included; the other languages of the interface download from GladOffice's own site the first time you use them. Convert › To Word and To PowerPoint recognize scanned pages on their own; To Excel does not, so run Recognize text first."
+        "Convert › Recognize text reads the page images and adds an invisible, searchable text layer over them. English is included; the other languages of the interface download from GladOffice's own site the first time you use them. Convert › To Word and To PowerPoint recognize scanned pages on their own; To Excel does not, so run Recognize text first."
       ],
       "src": [
         "docs/spec/editors.md › PDF ribbon (Scanned PDFs)",

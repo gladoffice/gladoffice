@@ -64,7 +64,7 @@
       "h2": "What the Image app does with AVIF",
       "paragraphs": [
         "The Image app opens AVIF with the browser's own decoder, so it opens where your browser can show AVIF. It works at 8 bits a channel: HDR and colour beyond standard sRGB are not kept, and an animated AVIF opens as its first frame.",
-        "Saving as AVIF works in every browser: the encoder is a WebAssembly module from GladOffice's own site, loaded the first time you save and run in the background, at quality 80. Encoding a large image takes a few seconds. A quality slider is coming."
+        "Saving as AVIF works in every browser: the encoder is a WebAssembly module from GladOffice's own site, loaded the first time you save and run in the background. Save As AVIF asks for a quality from 1 to 100, starting at 60, and shows the file size it makes. Encoding a large image takes a few seconds."
       ],
       "src": [
         "packages/picture-editor/src/codec.ts decode createImageBitmap",
@@ -72,18 +72,21 @@
         "packages/picture-editor/src/formats/avif-encode.ts avifBytes",
         "packages/picture-editor/src/formats/formats.worker.ts",
         "docs/spec/picture-editor.md › Formats AVIF out",
-        "docs/spec/picture-editor.md › Full picture editor › Formats Quality"
+        "docs/spec/picture-editor.md › Full picture editor › Formats Quality",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/formats/Quality.svelte"
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Opens AVIF where the browser decodes it and saves AVIF in every browser at quality 80. Saves an AVIF as PNG, JPEG, WebP, TIFF, PSD or GIF.",
+      "text": "Opens AVIF where the browser decodes it and saves AVIF in every browser at the quality you choose. Saves an AVIF as PNG, JPEG, WebP, TIFF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
         "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "packages/picture-editor/src/formats/avif-encode.ts"
+        "packages/picture-editor/src/formats/avif-encode.ts",
+        "packages/picture-editor/src/codec.ts QUALITY_START"
       ]
     }
   ],

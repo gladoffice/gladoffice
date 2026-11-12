@@ -123,7 +123,7 @@
     },
     {
       "q": "Is there a smaller lossless format?",
-      "a": "Yes. File › Export › FLAC (lossless)… writes 24-bit FLAC that decodes to exactly the same samples as the WAV.",
+      "a": "Yes. File › Export › FLAC (lossless)… writes 24-bit FLAC that decodes to exactly the same samples as the 24-bit WAV.",
       "src": [
         "docs/spec/music.md › FLAC",
         "apps/music/src/strings.ts exportFlac"

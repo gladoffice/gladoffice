@@ -102,11 +102,12 @@
     {
       "h2": "What kind of EPUB you get",
       "paragraphs": [
-        "GladOffice writes EPUB 3 with its own writer: the `mimetype` file first and uncompressed, the container, the package with the book's details, a contents page and a file per chapter. It is built to the structural rules that `epubcheck` checks."
+        "GladOffice writes EPUB 3 with its own writer: the `mimetype` file first and uncompressed, the container, the package with the book's details, a contents page and a file per chapter. The package's file list, reading order and contents page agree, and every chapter is listed."
       ],
       "src": [
         "docs/spec/viewers.md › E-book › Save As › EPUB",
-        "packages/ebook/tests/epub-write.test.ts the EPUB has a stored mimetype first, a container and a package"
+        "packages/ebook/tests/epub-write.test.ts the EPUB has a stored mimetype first, a container and a package",
+        "packages/ebook/tests/epub-write.test.ts manifest, spine and nav agree and every chapter is listed"
       ]
     }
   ],
@@ -127,11 +128,12 @@
       ]
     },
     {
-      "q": "Will the EPUB open in Apple Books or on a Kobo?",
-      "a": "It should: the file is a standard EPUB 3 that also carries the EPUB 2 contents for older readers, built to the structural rules that `epubcheck` checks.",
+      "q": "Is the EPUB a standard EPUB file?",
+      "a": "Yes. It is EPUB 3, with the EPUB 2 contents file `toc.ncx` for older readers and the cover declared for both. EPUB is the format most e-readers and reading apps other than Kindle devices open.",
       "src": [
         "docs/spec/viewers.md › E-book › Save As › EPUB",
-        "general: EPUB support in Apple Books and Kobo"
+        "packages/ebook/tests/epub-write.test.ts the cover is declared for EPUB 2 and 3 readers",
+        "general: EPUB support in e-readers, W3C EPUB 3"
       ]
     },
     {

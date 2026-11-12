@@ -95,7 +95,7 @@
     {
       "h2": "When OpenDocument Text is not offered",
       "paragraphs": [
-        "Save As lists ODT, DOC and RTF only when the document converter can run on the page. If the list does not show them, the converter is not available in this copy of GladOffice; DOCX, the text formats and PDF export still work."
+        "Save As lists ODT, DOC and RTF only when the document converter can run on the page. If the list does not show them, the converter is not part of this copy of GladOffice or cannot run in this browser; DOCX, the text formats and PDF export still work."
       ],
       "src": [
         "docs/spec/docs-format-entry.md",

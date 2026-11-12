@@ -65,7 +65,7 @@
       ]
     },
     {
-      "text": "Each `V:` voice as its own MIDI track, with the instrument from `%%MIDI program`; voices on `%%MIDI channel 10` stay drums.",
+      "text": "Each `V:` voice as its own MIDI track, with the instrument from `%%MIDI program`. A voice on `%%MIDI channel 10` becomes a drum track on channel 10.",
       "src": [
         "docs/spec/music.md › ABC",
         "docs/spec/music.md › MIDI"
@@ -108,6 +108,14 @@
       "text": "Rolls (`~`), bowing marks and fingering are dropped and listed in the conversion report.",
       "src": [
         "docs/spec/music.md › ABC"
+      ]
+    },
+    {
+      "text": "A drum voice that mixes several drums takes the instrument of its first drum, and the MIDI file writes all its hits on that drum's key. The conversion report names such voices.",
+      "src": [
+        "docs/spec/music.md › ABC",
+        "packages/music-core/src/interchange/gm.ts drumKeyForPreset",
+        "packages/music-core/src/interchange/midi.ts exportMidi"
       ]
     }
   ],

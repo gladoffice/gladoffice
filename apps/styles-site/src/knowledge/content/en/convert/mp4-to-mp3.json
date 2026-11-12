@@ -77,7 +77,7 @@
       ]
     },
     {
-      "text": "The MP3 is encoded at a constant 192 kbit/s. The video's AAC sound was already compressed, so this second compression loses a little more.",
+      "text": "The MP3 is encoded at a constant 192 kbit/s. The sound in a video is already compressed, so this second compression loses a little more.",
       "src": [
         "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
         "general: lossy-to-lossy transcoding"
@@ -102,7 +102,7 @@
     {
       "h2": "Already watching the video?",
       "paragraphs": [
-        "An `.mp4` you open in GladOffice plays in the [Video app](apps/video). Choose File › Open with › Audio there, and the same file opens in the Audio app with its own sample rate. Save it as MP3 from there. This also works for `.mov` and `.m4v` files, which Import audio does not list."
+        "An `.mp4` you open in GladOffice plays in the [Video app](apps/video). Choose File › Open with › Audio there, and the same file opens in the Audio app with its own sample rate. Save it as MP3 from there; opened this way, the MP3 takes the video's file name. This also works for `.mov` and `.m4v` files, which Import audio does not list."
       ],
       "src": [
         "apps/web/src/file-kind.ts editorChoices video",
@@ -134,7 +134,7 @@
     },
     {
       "q": "Can I save the sound without any loss?",
-      "a": "Yes. Choose WAV or FLAC in Save As instead of MP3. They keep the decoded sound exactly, but the files are much larger.",
+      "a": "Yes. Choose WAV or FLAC in Save As instead of MP3. They add no second compression to the decoded sound, but the files are much larger.",
       "src": [
         "apps/audio/src/formats.ts FORMATS wav, flac",
         "docs/spec/audio.md › Formats"

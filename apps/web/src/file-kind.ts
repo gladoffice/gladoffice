@@ -152,9 +152,9 @@ export const editors: Record<
     // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md)
     aliases: ['midi'],
   },
-  // pictures (docs/spec/picture-editor.md, Formats): the browser's own, and TIFF, PSD and
-  // HEIC through modules loaded on use; .jpeg and .tiff are other names; BMP, ICO and HEIC
-  // open and save as PNG
+  // pictures (docs/spec/picture-editor.md, Formats): the browser's own, and TIFF, PSD, TGA,
+  // HEIC, camera RAW (its preview) and JPEG XL (where the browser decodes it) through modules
+  // loaded on use; .jpeg and .tiff are other names; HEIC, RAW and JPEG XL open and save as PNG
   picture: {
     extensions: [
       'png',
@@ -168,23 +168,37 @@ export const editors: Record<
       'psd',
       'bmp',
       'ico',
+      'tga',
       'heic',
       'heif',
+      'jxl',
+      'dng',
+      'cr2',
+      'cr3',
+      'nef',
+      'arw',
+      'orf',
+      'rw2',
+      'raf',
     ],
     typical: 3,
-    openOnly: ['bmp', 'ico', 'heic', 'heif'],
+    openOnly: ['heic', 'heif', 'jxl', 'dng', 'cr2', 'cr3', 'nef', 'arw', 'orf', 'rw2', 'raf'],
     aliases: ['jpeg', 'tiff'],
   },
-  // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC and Opus are
-  // decoded by the browser but not written back
+  // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC is decoded by
+  // the browser but not written back, Opus is (the Ogg Opus type)
   audio: {
     extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus'],
     typical: 3,
     saves: 'wav',
-    openOnly: ['aac', 'opus'],
+    openOnly: ['aac'],
   },
   // the viewers (docs/spec/viewers.md, Kinds), never on a Home card
-  ebook: { extensions: ['epub', 'mobi', 'azw3', 'azw', 'fb2', 'cbz'], typical: 1, viewer: true },
+  ebook: {
+    extensions: ['epub', 'mobi', 'azw3', 'azw', 'fb2', 'fbz', 'cbz'],
+    typical: 1,
+    viewer: true,
+  },
   archive: { extensions: ['zip', '7z', 'tar', 'gz', 'tgz'], typical: 1, viewer: true },
   font: { extensions: ['ttf', 'otf', 'woff', 'woff2'], typical: 1, viewer: true },
   email: { extensions: ['eml', 'msg'], typical: 1, viewer: true },
@@ -244,11 +258,13 @@ export const homeCategories: {
     exports: ['.docx', '.pptx', '.xlsx', '.png', '.txt'],
   },
   { id: 'code', kind: 'code', opensAndSaves: opensAndSaves('code'), exports: ['.docx'] },
+  // every format Music's Export menu writes: Ogg and M4A where the browser has the encoder
+  // (docs/spec/music.md, Audio); Music opens no audio file, Audio does
   {
     id: 'music',
     kind: 'music',
     opensAndSaves: opensAndSaves('music'),
-    exports: ['.mp3', '.wav', '.flac', '.m4a', '.pdf'],
+    exports: ['.mp3', '.wav', '.ogg', '.m4a', '.flac', '.pdf', '.svg', '.png'],
   },
   { id: 'picture', kind: 'picture', opensAndSaves: opensAndSaves('picture'), exports: [] },
   // every format Audio writes it also opens (docs/spec/audio.md, Formats)
@@ -336,6 +352,10 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'image/vnd.adobe.photoshop': 'picture',
     'image/heic': 'picture',
     'image/heif': 'picture',
+    'image/x-tga': 'picture',
+    'image/x-targa': 'picture',
+    'image/jxl': 'picture',
+    'image/x-adobe-dng': 'picture',
     'application/vnd.apple.keynote': 'slides',
     'audio/mpeg': 'audio',
     'audio/mp3': 'audio',
@@ -352,6 +372,7 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'application/epub+zip': 'ebook',
     'application/x-mobipocket-ebook': 'ebook',
     'application/x-fictionbook+xml': 'ebook',
+    'application/x-zip-compressed-fb2': 'ebook',
     'application/vnd.comicbook+zip': 'ebook',
     'application/zip': 'archive',
     'application/x-zip-compressed': 'archive',

@@ -6,9 +6,9 @@
   "app": "email",
   "why": {
     "h2": "Why convert EML to PDF",
-    "text": "An EML file needs a mail program to open, and its look depends on that program. A PDF opens anywhere and is accepted for records, claims and court files.",
+    "text": "An EML file needs a mail program to open, and its look depends on that program. A PDF opens on any device, prints the same everywhere and can be filed with your other documents.",
     "src": [
-      "general: EML and PDF use in records and archiving"
+      "general: EML needs a mail program; PDF opens in any PDF reader"
     ]
   },
   "steps": [

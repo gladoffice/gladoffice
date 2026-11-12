@@ -581,15 +581,15 @@ export const nl = {
   appTsvExportedActiveOnly:
     'TSV-bestanden bevatten slechts één blad — het actieve blad “{name}” is geëxporteerd naar {path}.',
   appTsvExportFailed: 'Kan de TSV niet exporteren.',
-  appJsonNotTable: 'This JSON is not a table.',
+  appJsonNotTable: 'Deze JSON is geen tabel.',
   appJsonExportNeedsFullLoad:
-    'JSON export needs the fully loaded workbook — wait for loading to finish.',
-  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+    'JSON-export vereist de volledig geladen werkmap: wacht tot het laden klaar is.',
+  appJsonExportTooLarge: 'Het blad is te groot om als JSON op te slaan.',
   appHtmlExportNeedsFullLoad:
-    'HTML export needs the fully loaded workbook — wait for loading to finish.',
-  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
-  appHtmlExportCanceled: 'HTML export canceled.',
-  appHtmlExportFailed: 'Unable to export the HTML.',
+    'HTML-export vereist de volledig geladen werkmap: wacht tot het laden klaar is.',
+  appHtmlExportTooLarge: 'Een blad is te groot om als HTML te exporteren.',
+  appHtmlExportCanceled: 'HTML-export geannuleerd.',
+  appHtmlExportFailed: 'De HTML kan niet worden geëxporteerd.',
   appFilterSnapshotFailed: 'Kan geen momentopname van de filters maken.',
   appColorFiltersUnsaveable:
     'Kleurfilters kunnen nog niet als XLSX worden opgeslagen — wis ze voordat u opslaat.',
@@ -679,8 +679,8 @@ export const nl = {
     '{range} alleen als waarden gekopieerd ({cells} cellen): opmaak blijft alleen tot {max} cellen behouden.',
   appSheetStillIndexing: 'Het werkblad wordt nog geïndexeerd — probeer het zo opnieuw.',
   appPrintNothing: 'Het werkblad bevat niets om af te drukken.',
-  appPrintTooLarge:
-    'Het afdrukbereik is te groot — stel een kleiner afdrukbereik in op het tabblad Pagina-indeling.',
+  appPrintTooManyCells:
+    'Het afdrukbereik bevat {cells} cellen; Afdrukken en PDF-export verwerken maximaal {max}. Stel op het tabblad Pagina-indeling een kleiner afdrukbereik in.',
   appPrintBadArea: 'Ongeldig afdrukbereik "{area}".',
   appPrintBadTitles: 'Ongeldige afdruktitels "{titles}".',
   appPrintTitlesLimit: 'Afdruktitels herhalen maximaal 21 rijen.',
@@ -1272,7 +1272,7 @@ export const nl = {
   appMenuExportPdf: 'PDF exporteren…',
   appMenuExportCsv: 'CSV exporteren…',
   appMenuExportTsv: 'TSV exporteren…',
-  appMenuExportHtml: 'Export HTML…',
+  appMenuExportHtml: 'HTML exporteren…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

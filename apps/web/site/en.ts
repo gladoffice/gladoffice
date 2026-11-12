@@ -9,6 +9,8 @@ export const en = {
   navLicenses: 'Licenses',
   /** the style site (gladoffice.com/styles): a page per visual style */
   navStyles: 'Styles',
+  /** the Knowledge site (gladoffice.com/knowledge): apps, file formats and conversions */
+  navKnowledge: 'Knowledge',
   opensInNewTab: 'opens in a new tab',
 
   // Not found (404.html)

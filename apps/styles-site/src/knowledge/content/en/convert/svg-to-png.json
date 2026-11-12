@@ -89,18 +89,21 @@
       ]
     },
     {
-      "text": "Choosing a larger output size is coming with the Image size dialog. Today the PNG has the SVG's own size.",
+      "text": "The PNG has the SVG's own size. Image › Image size… can make it larger after the SVG opens, but that enlarges pixels, not the drawing, so edges get soft.",
       "src": [
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Image size…)"
-      ],
-      "coming": true
+        "docs/spec/picture-editor.md › Formats (SVG drawn at its size)",
+        "packages/picture-editor/src/packs/size.ts",
+        "packages/picture-editor/src/size/ImageSize.svelte",
+        "packages/picture-editor/src/size/resize.ts",
+        "packages/picture-editor/src/locales/en.ts imageSize"
+      ]
     }
   ],
   "sections": [
     {
       "h2": "Getting a larger PNG",
       "paragraphs": [
-        "The PNG is as large as the width and height written in the SVG. To get a larger image today, change those two values in the Code & Text app first (keep the `viewBox` as it is), save, and then open the SVG with the Image app."
+        "The PNG is as large as the width and height written in the SVG. For a larger image that stays sharp, change those two values in the Code & Text app first (keep the `viewBox` as it is), save, and then open the SVG with the Image app."
       ],
       "src": [
         "docs/spec/picture-editor.md › Formats (SVG drawn at its size)",

@@ -22,8 +22,8 @@ export default {
   // ── animation
   none: 'tiada',
   // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
-  'Paste data': 'Paste data',
-  'No table on the clipboard': 'No table on the clipboard',
+  'Paste data': 'Tampal data',
+  'No table on the clipboard': 'Tiada jadual pada papan keratan',
   // ── canvas
   'Your page is empty': 'Halaman anda kosong',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -826,6 +826,10 @@ export default {
   'Slides per page': 'Slaid setiap halaman',
   Current: 'Slaid semasa',
   'Page range': 'Julat halaman',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Masukkan nombor slaid dari 1 hingga {count}, contohnya 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Masukkan nombor halaman dari 1 hingga {count}, contohnya 1-3, 5',
   Paper: 'Kertas',
   Letter: 'Letter',
   'Black and white': 'Hitam putih',
@@ -2552,6 +2556,10 @@ export default {
     'Muzik bermula bersama halaman dalam “Bentang” dan dalam laman yang dieksport.',
   'Rendering…': 'Merender…',
   'The music could not be added.': 'Muzik tidak dapat ditambah.',
+  'Handouts (Word)': 'Risalah (Word)',
+  'Slides with their notes': 'Slaid beserta nota',
+  Word: 'Word',
+  'Editable document (.docx)': 'Dokumen boleh diedit (.docx)',
   'Edit image in a new tab': 'Sunting imej dalam tab baharu',
   'Edit in the Music editor': 'Sunting dalam editor muzik',
 } satisfies Record<MessageKey, string>

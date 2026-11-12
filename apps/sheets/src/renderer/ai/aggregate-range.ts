@@ -16,6 +16,7 @@ import type { CellScalar } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { isSheetRemoved, journalEntriesInRange } from '../edit-journal'
 import { createRangeAggregator, type RangeAggregate } from './aggregate'
 import type { WorkbookReadContext } from './workbook-readers'
+import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 
 interface ConstantFill {
   readonly startRow: number
@@ -454,7 +455,7 @@ export async function aggregateWorkbookRange(
     for (let startRow = clamped.startRow; startRow <= fileEndRow; startRow += batchRows) {
       // Let the page paint and respond between batches; give up past the limit.
       if (startRow > clamped.startRow) {
-        await new Promise((resolve) => setTimeout(resolve, 0))
+        await yieldToMain()
         if (Date.now() - started >= timeLimit)
           return {
             ok: false,

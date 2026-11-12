@@ -30,6 +30,7 @@
     startFullDownload,
   } from '../lib/offline-mode.svelte'
   import { meteredHere } from '../prefetch'
+  import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
 
   let dialog = $state<HTMLDialogElement>()
   const detected = detectPlatform(navigator)
@@ -102,7 +103,7 @@
       // choice waits for the installed app
       chooseOfflineMode(mode, { start: false })
       showSteps = true
-      queueMicrotask(() => steps?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
+      queueMicrotask(() => scrollIntoViewGently(steps, { block: 'nearest' }))
       return
     }
     if (mode === 'full' && !confirmed && meteredHere()) {

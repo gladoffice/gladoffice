@@ -18,7 +18,7 @@ export default {
   previewOf: 'Pratonton {name}',
   remoteNotLoaded: 'Kandungan daripada laman web lain tidak dimuatkan dalam pratonton ini.',
   editorLabel: 'Teks {name}',
-  notText: '“{name}” bukan fail teks dalam UTF-8 atau UTF-16, jadi tidak boleh disunting di sini.',
+  notText: '“{name}” bukan fail teks, jadi tidak boleh diedit di sini.',
   copyErrorDetails: 'Salin butiran ralat',
   previewTooLarge: 'Fail terlalu besar untuk pratonton (had {limit} MB).',
   previewTooComplex:
@@ -49,4 +49,13 @@ export default {
   aiReadLines: 'Baris {from}–{to} dibaca',
   aiReadPastEnd: 'Bacaan melepasi hujung fail',
   aiRenderedPreview: 'Pratonton dirender',
+  encodingPicker: 'Pengekodan',
+  reopenWithEncoding: 'Buka semula dengan pengekodan',
+  saveWithEncoding: 'Simpan dengan pengekodan',
+  lineEndingPicker: 'Pengakhir baris',
+  notInEncoding: 'Sesetengah aksara tiada dalam {encoding}; disimpan sebagai UTF-8',
+  convertFailed: 'Tidak disimpan sebagai {format}: {reason}',
+  convertCsvRecords: 'CSV memerlukan senarai rekod (tatasusunan objek atau tatasusunan).',
+  convertTomlObject: 'TOML memerlukan objek pada peringkat teratas.',
+  convertXmlName: '“{name}” tidak boleh dijadikan nama XML.',
 } satisfies CodeStrings

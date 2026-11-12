@@ -22,4 +22,6 @@ export default {
   method: 'Questo elemento è compresso in un modo che GladOffice non può estrarre.',
   tooLargeEntry: 'Questo elemento è troppo grande per essere estratto.',
   tooLargeArchive: 'Questo archivio è troppo grande per essere aperto.',
+  skipped:
+    '{count, plural, one {Non è stato possibile estrarre # elemento, che è stato saltato:} other {Non è stato possibile estrarre # elementi, che sono stati saltati:}} {names}',
 } satisfies Record<keyof typeof en, string>

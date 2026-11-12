@@ -14,7 +14,7 @@ function base64(bytes: Uint8Array): string {
 }
 
 /** one HTML body: every chapter under its title, pictures inline as data URLs */
-export function bookHtml(book: Book, pictures = true): string {
+function bookHtml(book: Book, pictures = true): string {
   const files = new Map(book.files.map((f) => [f.href, f]))
   const parts: string[] = []
   for (const chapter of book.chapters) {

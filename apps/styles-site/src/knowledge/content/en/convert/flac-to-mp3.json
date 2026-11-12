@@ -139,7 +139,7 @@
     },
     {
       "q": "Can I convert a whole album at once?",
-      "a": "Not yet. The Audio app converts one file at a time.",
+      "a": "No. The Audio app converts one file at a time.",
       "src": [
         "docs/spec/audio.md › Editor",
         "apps/audio/src/mount.svelte.ts mountEditor"

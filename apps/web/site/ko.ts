@@ -8,6 +8,7 @@ export default {
   navPrivacy: '개인정보 보호',
   navLicenses: '라이선스',
   navStyles: '스타일',
+  navKnowledge: 'Knowledge',
   opensInNewTab: '새 탭에서 열립니다',
 
   // Not found (404.html)

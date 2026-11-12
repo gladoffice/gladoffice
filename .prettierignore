@@ -58,3 +58,7 @@ packages/artboard/src/styles.css
 # DrawingML preset definitions generated from ECMA-376 (packages/artboard/tools/ooxml-presets.mjs).
 packages/artboard/src/data/ooxml-shapes.ts
 packages/artboard/src/data/ooxml-warps.ts
+
+# The Knowledge site: generated icon data (scripts/make-icon-data.mjs) and its output.
+apps/styles-site/src/knowledge/lib/format-icon-data.ts
+dist-knowledge/

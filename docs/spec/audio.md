@@ -29,14 +29,29 @@ hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on
   as the browser decodes them; a file it cannot decode says so.
 - **Save** writes the opened file's own format when the editor encodes it, else the
   document becomes a WAV of the same name, unsaved, as the picture editor does with
-  formats it only opens. **Save As**: WAV (16-bit or 24-bit PCM, own writer; ids `wav`
-  and `wav24`), FLAC (`flac`: the music editor's own encoder,
+  formats it only opens. It keeps the file's bit depth: 16 or 24 bits (more than 16
+  saves as 24), read from the file's own header (FLAC STREAMINFO, the WAV `fmt `
+  chunk), since the browser's decoder gives floats whatever the depth; WAV and FLAC are
+  written at that depth. A `.opus` file saves back in place as `.opus` (Ogg Opus, its
+  name kept), so only AAC is open-only in `apps/web/src/file-kind.ts` and the Audio card's
+  bubble lists `.opus`.
+- A codec the editor cannot write inside a container it does write (Ogg Vorbis, FLAC
+  or Speex in Ogg; ALAC, FLAC or Opus in M4A; told from the Ogg identification header or
+  the MP4 sample entry) is never rewritten in place silently: **Save** on such a file is
+  Save As, the type list preselected on that container's format (Ogg Opus, M4A), and the
+  written file comes with a notice (`EditorCapture.notices`), for example "Ogg Vorbis
+  cannot be written; the file is saved as Ogg Opus". No browser encodes Vorbis and we
+  add no library for it.
+- **Save As**: WAV (16-bit or 24-bit PCM, own writer; ids `wav`
+  and `wav24`), FLAC (16-bit or 24-bit, ids `flac` and `flac24`: the music editor's own encoder,
   `@gladoffice/music-core/flac`, fixed and LPC predictors and Rice coding, verified by
-  decoding in the browser), MP3 (`mp3`: the rusty_mp3 WASM, Apache-2.0, loaded on Save
+  decoding in the browser; each pair lists the opened file's depth first, so Save As
+  preselects it), MP3 (`mp3`: the rusty_mp3 WASM, Apache-2.0, loaded on Save
   As MP3; never an LGPL one), M4A/AAC (`m4a`) and OGG/Opus (`ogg`) where the browser
   encodes them (WebCodecs `AudioEncoder` with our own small MP4 writer and the Ogg
-  muxer; a format the browser cannot encode is not listed). The MP3, Opus and Ogg code is
-  shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
+  muxer; a format the browser cannot encode is not listed). MP3, M4A and OGG are `lossy`:
+  the chooser says some sound quality is lost (shell.md, Save as type). The MP3, Opus and
+  Ogg code is shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
   encode in a Worker.
 - A new document is empty stereo at 48 kHz, named "Untitled audio" (`untitled_audio`),
   and saves as WAV.
@@ -72,6 +87,55 @@ on import.
 - Keys: Space plays and pauses; Home and End; the usual cut, copy, paste, undo and redo.
 - Playing reports `EditorContext.onPlaying` so the tab shows its speaker.
 
+## AI (owner-delegated decision, 2026-11-12)
+
+The Audio editor integrates with AI like the Music editor ([ai.md](ai.md)): hidden until
+a provider is configured; the agent's edits are the same undoable operations as the
+user's.
+
+- **Operation catalogue** (`packages/audio-core/src/ops.ts`, one source of truth for the
+  editor, the in-app agent and the CLI; ai.md, Operation catalogs): `cut`, `copy`,
+  `paste`, `delete`, `trim`, `split`, `join` (a file after the end), `silence`, `gain`,
+  `normalize`, `fadeIn`, `fadeOut`, `loudnessMatch`, `noiseReduction`, `removeSilence`,
+  `tempo`, `pitch`, `eq`, `reverse`, `addTrack`, `removeTrack`, `setTrack` (volume, mute,
+  solo, ducking), `select`. Ranges are in seconds; each op validates its input against
+  its JSON schema and the document and names what was wrong (the field, the track's end).
+  An op without `track`, `from` and `to` acts on the selection, else on the whole selected
+  track. A batch runs on a copy of the track list and commits as one undo step; noise
+  reduction, tempo and pitch load with the batch that needs them. The editor's own edit
+  commands and effects run the same ops (the effect preview runs one on a copy of the
+  part). Track ids are unique within a document (`t1`, `t2`…), so a file reads the same
+  each time. `join` and `addTrack` take a sound file in `file`: a file the user attached
+  to the message (`attachment:<index>`, 0-based) in the app, a WAV or FLAC path in the
+  CLI.
+- **Agent surface** (`apps/audio/src/agent`, domain `audio`, loaded with the first agent
+  call): `audio_read` (tracks, clips with their positions and gains, the selection,
+  duration, sample rate, channels, loudness in LUFS and peak per track, and the quiet
+  stretches `removeSilence` would find; never the samples), `audio_apply` (a batch of
+  ops, one undo step per batch, rejected whole with the failing op's index), `audio_check`
+  (clipping, DC offset, leading or trailing silence, loudness against a target),
+  `exportAs` (the Save As formats). Deleting more than half of a track asks first
+  (`delete-content`, unit `seconds`, "Delete or cut seconds of sound: {count}"): the
+  batch is tried on a copy with effects that keep the length, and the sound a track
+  loses (cut, delete, trim, silence, removed silence, the track removed) is counted;
+  tempo and pitch are not deletions. The surface is a lazy chunk
+  (`apps/audio/src/agent/lazy.ts`): the editor's first open carries only its loader.
+  The dock offers no OCR in Audio, and Auto does not think there (ai.md, Thinking).
+- **CLI and MCP**: `audio_read`, `audio_apply`, `audio_check` and `audio_render` (WAV,
+  FLAC, MP3) on WAV and FLAC files in Node (the browser's decoders are not there: other
+  inputs say so), and `guide("audio", <group>)`. `audio apply` writes the mix back in
+  the source's format and bits, or as the `--out` extension says (`.wav`, `.flac`);
+  `audio check` takes a loudness `--target` (default -16 LUFS). FLAC is read with
+  audio-core's own decoder (`src/flac-decode.ts`).
+
+Acceptance: `packages/audio-core/tests/ops.test.ts`: `every op validates its input and
+names the fault`, `a batch applies as one undo step or not at all`;
+`apps/audio/tests/agent.test.ts`: `audio_read describes tracks, selection and loudness
+without samples`, `audio_apply cuts and fades through the editor's undo`, `deleting most
+of a track asks first`, `the agent loads on the first call`;
+`packages/cli/tests/audio.test.ts`: `audio_read describes a WAV`, `audio_apply trims and
+normalizes a WAV`, `audio_render writes FLAC and MP3`, `the audio guide lists every op`.
+
 ## Linked tabs
 
 "Edit in the Audio editor" on a page's background music or a voice clip in the design
@@ -103,9 +167,13 @@ the noise floor and keeps the tone`, `the EQ boosts its band and leaves the othe
 tracks while the voice sounds`
 - `flac.test.ts`: `the FLAC stream has a valid STREAMINFO and frame CRCs`, `a FLAC
 decodes to the same samples`
+- `misc.test.ts`: `the sniffer reads the bit depth of FLAC and WAV and the codec of Ogg
+and MP4`
 
 `apps/audio/tests/`: `the File row has File and Quick access`, `Save As lists only the
-formats this browser encodes`, `a selection plays as a loop`, `record adds a track`.
+formats this browser encodes`, `a selection plays as a loop`, `record adds a track`,
+`a 24-bit FLAC saves back at 24 bits`, `Save on an Ogg Vorbis file is Save As to Ogg
+Opus with a notice`, `an .opus file saves back as .opus`.
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

@@ -9,8 +9,14 @@ import type { SaveFormat } from '@gladoffice/platform'
 export { mountViewer } from './frame.svelte'
 
 export interface Converter extends SaveFormat {
-  /** the converted file's bytes; loads its own writer on first use */
-  convert(options: { onProgress?(done: number, total: number): void }): Promise<Uint8Array>
+  /**
+   * the converted file's bytes; loads its own writer on first use. With `notices`, what the
+   * conversion changed (no sound, scaled down), in the UI language, for the shell to show
+   * once the file is written.
+   */
+  convert(options: {
+    onProgress?(done: number, total: number): void
+  }): Promise<Uint8Array | { bytes: Uint8Array; notices?: string[] }>
 }
 
 export interface Viewer {
@@ -22,6 +28,26 @@ export interface Viewer {
   mountActions?(target: HTMLElement): () => void
   setLang?(lang: string): void
   focus?(): void
+  /**
+   * what the agent reads (docs/spec/viewers.md, AI): a dynamic import of the viewer's
+   * reader module, loaded with the first agent call, never with the viewer
+   */
+  reader?(): Promise<ViewerReader>
+}
+
+/**
+ * A viewer's file as the agent reads it (docs/spec/viewers.md, AI). A reader returns a
+ * whole part; the agent cuts it to the cap from the caller's offset and says how to go on.
+ */
+export interface ViewerReader {
+  /** a short description of the file: kind, title, counts, the parts `read` accepts */
+  info(): Promise<Record<string, unknown>>
+  /**
+   * a part of the content as text, or as JSON (a list is cut between its items);
+   * `limit` is the cap of one call, for a reader that must not unpack more than it can show.
+   * An unknown part or one that cannot be read throws an Error whose message says why.
+   */
+  read(request: { part?: string; limit: number }): Promise<{ text?: string; data?: unknown }>
 }
 
 /** the name without its last extension */

@@ -13,7 +13,7 @@ import { markdownText, type Tools } from './render'
 const base64Bytes = (text: string) =>
   Uint8Array.from(atob(text.replace(/\s/g, '')), (c) => c.charCodeAt(0))
 
-export async function notebookBlocks(notebook: Notebook, tools: Tools): Promise<PdfBlock[]> {
+async function notebookBlocks(notebook: Notebook, tools: Tools): Promise<PdfBlock[]> {
   const blocks: PdfBlock[] = []
   for (const cell of notebook.cells) {
     if (cell.type === 'markdown') {

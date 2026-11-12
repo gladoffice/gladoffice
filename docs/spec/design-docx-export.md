@@ -2,7 +2,12 @@
 
 # Design → Word export
 
-Status: phase 1 (converter and test harness; no menu entry, no UI strings yet).
+Status: phase 2. A design's Export dialog offers Word (`.docx`), with Pages (current or
+all, all by default) and the export's progress per page; it loads the document's fonts
+(`ensureDocumentFonts`, then the browser's pending fonts) before the converter, which
+loads on the export. The editor control's `exportAs('docx')` does the same for agents.
+The web app's build has `pdfResolve` among its plugins. Acceptance: `Design exports Word
+from the Export dialog after loading its fonts` (`panels.test.ts`).
 
 ## Goal
 
@@ -32,7 +37,7 @@ arrive as subset names; the PDF's 144 px to the inch makes a Letter page 5.67 ×
 
 `withRenderedPage` only waits for fonts already requested, so the caller loads the
 document's fonts first (`ensureDocumentFonts`; the harness renders every page once), or
-characters are measured in fallback faces. The menu entry (phase 2) must do this.
+characters are measured in fallback faces. The Export dialog's Word entry does this.
 
 pdf2docx is loaded only when someone exports. In a browser build its Node-only corners
 (`node:zlib`, `font-metrics`) resolve to the stand-ins in `apps/pdf/vite.gladoffice.ts`

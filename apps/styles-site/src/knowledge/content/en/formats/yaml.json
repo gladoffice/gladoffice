@@ -1,6 +1,6 @@
 {
   "title": "YAML file: what it is and how to open or convert it | GladOffice",
-  "description": "YAML is a configuration format built on indentation. Open .yaml and .yml files with highlighting in your browser, edit them and save them. Free, no upload.",
+  "description": "YAML is a configuration format built on indentation. Open .yaml and .yml files with highlighting and convert them to JSON, TOML, XML or CSV in your browser.",
   "h1": "YAML",
   "name": "YAML Ain't Markup Language",
   "lead": "YAML writes data as indented lines of `key: value` and lists of `- item`. People use it for configuration because it is easy to read and allows comments.",
@@ -62,11 +62,19 @@
           ]
         },
         {
-          "text": "Coming: File › Save As will convert the file to JSON, TOML, XML or CSV.",
+          "text": "File › Save As… converts the file to JSON, TOML, XML or CSV. The YAML parser loads only when you convert, and a file that does not parse is not written; the status line shows the message with its line.",
           "src": [
-            "docs/spec/conversions.md §5"
-          ],
-          "coming": true
+            "docs/spec/conversions.md §5",
+            "apps/code/src/save-formats.ts targets yaml",
+            "apps/code/src/convert/data.ts read"
+          ]
+        },
+        {
+          "text": "A `.yml` file keeps `.yml` when you save it as YAML; converted files are UTF-8 with LF line endings.",
+          "src": [
+            "docs/spec/conversions.md §5 As built",
+            "apps/code/src/save-formats.ts codeSaveFormats"
+          ]
         },
         {
           "text": "In a Markdown file, YAML front matter between `---` lines is left out of the preview.",
@@ -75,15 +83,25 @@
           ]
         }
       ]
+    },
+    {
+      "h2": "What a conversion keeps",
+      "paragraphs": [
+        "The data is kept: keys, lists, strings, numbers, true, false and null. Comments and the original layout are not, because the file is read into data and written out again. CSV needs a list of records, and TOML has no null, so null values are left out there."
+      ],
+      "src": [
+        "docs/spec/conversions.md §5 Value rules",
+        "apps/code/src/convert/data.ts convertText, withoutNull"
+      ]
     }
   ],
   "apps": [
     {
       "app": "text",
-      "text": "Opens and saves it with highlighting.",
+      "text": "Opens and saves it with highlighting, and converts it to JSON, TOML, XML or CSV through File › Save As….",
       "src": [
         "apps/web/src/file-kind.ts editors code",
-        "apps/code/src/languages.ts yaml"
+        "docs/spec/conversions.md §5"
       ]
     }
   ],
@@ -143,24 +161,26 @@
     },
     {
       "q": "How do I convert YAML to JSON?",
-      "a": "Not in GladOffice yet. Saving YAML as JSON, TOML or XML from Code & Text is coming.",
+      "a": "Open the file in Code & Text, choose File › Save As… and pick JSON. The JSON is indented by two spaces. See [YAML to JSON](convert/yaml-to-json).",
       "src": [
-        "docs/spec/conversions.md §5"
+        "docs/spec/conversions.md §5",
+        "apps/code/src/convert/data.ts write json"
       ]
     },
     {
-      "q": "Why does my YAML file not work?",
-      "a": "Usually the indentation is uneven or a tab is used to indent; YAML allows only spaces. Code & Text highlights the syntax but does not check it.",
+      "q": "Why does my YAML file not convert?",
+      "a": "Usually the indentation is uneven or a tab is used to indent. The status line shows the parser's message and the line, and no file is written.",
       "src": [
-        "general: YAML 1.2 specification, indentation",
-        "apps/code/src/languages.ts yaml"
+        "docs/spec/conversions.md §5",
+        "general: YAML 1.2.2 specification, indentation"
       ]
     },
     {
       "q": "Does Code & Text check my YAML while I type?",
-      "a": "No. It highlights the syntax but does not validate it.",
+      "a": "No. It highlights the syntax but does not validate it; the file is only parsed when you save it in another format.",
       "src": [
-        "apps/code/src/languages.ts yaml"
+        "apps/code/src/languages.ts yaml",
+        "apps/code/src/convert/data.ts"
       ]
     },
     {
@@ -172,6 +192,7 @@
     "formats/toml",
     "formats/xml",
     "formats/ini",
-    "apps/text"
+    "apps/text",
+    "convert/toml-to-yaml"
   ]
 }

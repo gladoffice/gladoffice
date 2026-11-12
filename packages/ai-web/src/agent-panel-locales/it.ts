@@ -104,6 +104,7 @@ export default {
   confirmDeleteLines: 'Elimina o sostituisci righe: {count}',
   confirmDeleteBars: 'Elimina o svuota battute: {count}',
   confirmDeleteElements: 'Elimina elementi: {count}',
+  confirmDeleteSeconds: 'Eliminare o tagliare secondi di audio: {count}',
   confirmReplaceDocument: 'Sostituisci tutto il contenuto del documento',
   confirmRedact:
     'Oscura il contenuto. Il testo oscurato non può essere recuperato dal file salvato.',

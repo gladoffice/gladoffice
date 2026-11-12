@@ -72,7 +72,7 @@
           ]
         },
         {
-          "text": "Opens `.fb2` files only. Unzip a `.fb2.zip` first; the [Archive app](apps/archive) can extract it.",
+          "text": "Opens `.fb2` files only. Extract a `.fb2.zip` in the [Archive app](apps/archive) first; rename a `.fbz` to end in `.zip` to open it there.",
           "src": [
             "apps/web/src/file-kind.ts ebook, archive"
           ]
@@ -143,14 +143,14 @@
     },
     {
       "q": "How do I read an FB2 book on a Kindle?",
-      "a": "Convert it: open the FB2 and choose File › Save As › AZW3, then copy the file to the Kindle by cable. See [FB2 to EPUB](convert/fb2-to-epub) for other readers.",
+      "a": "Convert it: open the FB2 and choose File › Save As › Kindle E-book (.azw3), then copy the file to the Kindle by cable. See [FB2 to EPUB](convert/fb2-to-epub) for other readers.",
       "src": [
         "docs/spec/viewers.md › E-book › Save As › AZW3"
       ]
     },
     {
       "q": "My FB2 is inside a ZIP. What do I do?",
-      "a": "GladOffice opens `.fb2` files, not `.fb2.zip` or `.fbz`. Open the ZIP in the [Archive app](apps/archive), double-click the `.fb2` inside, and it opens in the E-book app.",
+      "a": "GladOffice opens `.fb2` files, not `.fb2.zip` or `.fbz`. Open a `.fb2.zip` in the [Archive app](apps/archive) and double-click the `.fb2` inside; it opens in the E-book app. A `.fbz` is a ZIP too: rename a copy to end in `.zip` first.",
       "src": [
         "apps/web/src/file-kind.ts ebook, archive",
         "docs/spec/viewers.md › Archive"

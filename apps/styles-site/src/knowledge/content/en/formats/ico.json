@@ -1,6 +1,6 @@
 {
   "title": "ICO file: what it is and how to open or convert it | GladOffice",
-  "description": "ICO is the Windows icon format, also used for website favicons. Learn how it holds several sizes, and open or convert ICO to PNG free in your browser.",
+  "description": "ICO is the Windows icon format, also used for favicons. Learn how it holds several sizes, make one from any image, or convert ICO to PNG in your browser.",
   "h1": "ICO",
   "name": "Windows icon",
   "lead": "An ICO file holds an icon at one or more sizes. Windows uses it for program and folder icons, and websites use it as the favicon shown in browser tabs.",
@@ -56,26 +56,28 @@
     {
       "h2": "What the Image app does with ICO",
       "paragraphs": [
-        "The Image app opens an ICO with the browser's own decoder. An icon with several sizes opens as one image: the size your browser chooses. You can edit it, and Save writes it as a PNG beside the original, with its transparency.",
-        "The Image app does not write ICO yet. Saving as ICO with the sizes 16, 32, 48 and 256 px is coming."
+        "The Image app opens an ICO with the browser's own decoder. An icon with several sizes opens as one image: the size your browser chooses. You can edit it, and File › Save As with **PNG Image (.png)** gives a PNG with its transparency.",
+        "Save As **Windows Icon (.ico)** writes an ICO from any image: four PNG images at 16, 32, 48 and 256 px, each the image resized to fit its square, with the rest left transparent. File › Save of an opened icon writes it the same way."
       ],
       "src": [
-        "apps/web/src/file-kind.ts picture openOnly",
+        "apps/web/src/file-kind.ts picture",
         "docs/spec/picture-editor.md › Formats In",
-        "packages/picture-editor/src/codec.ts decode createImageBitmap",
-        "packages/picture-editor/src/shell.svelte.ts mountEditor name",
-        "docs/spec/picture-editor.md › Full picture editor › Formats ICO out"
+        "packages/picture-editor/src/codec.ts decode createImageBitmap icoBytes ICO_SIZES",
+        "packages/picture-editor/src/shell.svelte.ts SAVES typeFor",
+        "packages/picture-editor/src/formats/ico.ts encodeIco",
+        "apps/web/src/i18n/en.ts saveFormat_ico saveFormat_png",
+        "packages/picture-editor/tests/formats2.test.ts ICO holds PNG pictures at 16, 32, 48 and 256"
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Opens an ICO as one image and saves it as PNG, or as JPEG, WebP, AVIF, TIFF, PSD or GIF. Saving as ICO is coming.",
+      "text": "Opens an ICO as one image, saves ICO files at 16, 32, 48 and 256 px from any image, and saves an icon as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA or BMP.",
       "src": [
-        "apps/web/src/file-kind.ts picture openOnly",
+        "apps/web/src/file-kind.ts picture",
         "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "docs/spec/picture-editor.md › Full picture editor › Formats"
+        "packages/picture-editor/src/codec.ts icoBytes ICO_SIZES"
       ]
     }
   ],
@@ -119,9 +121,10 @@
   "faq": [
     {
       "q": "How do I convert an ICO to PNG?",
-      "a": "Open the ICO in the Image app and press Save. You get a PNG with the same name, transparency included. See [ICO to PNG](convert/ico-to-png).",
+      "a": "Open the ICO in the Image app, choose File › Save As and pick **PNG Image (.png)**. You get a PNG with its transparency. See [ICO to PNG](convert/ico-to-png).",
       "src": [
-        "packages/picture-editor/src/shell.svelte.ts mountEditor name",
+        "apps/web/src/i18n/en.ts saveFormat_png",
+        "packages/picture-editor/src/shell.svelte.ts SAVES typeFor",
         "packages/picture-editor/src/codec.ts encode"
       ]
     },
@@ -134,10 +137,11 @@
     },
     {
       "q": "Can I make a favicon with the Image app?",
-      "a": "Not as an ICO yet; saving ICO with the sizes 16, 32, 48 and 256 px is coming. Today you can save a square PNG, which current browsers accept as a favicon.",
+      "a": "Yes. Open or draw a square image and choose File › Save As with **Windows Icon (.ico)**. The icon holds the sizes 16, 32, 48 and 256 px. See [PNG to ICO](convert/png-to-ico).",
       "src": [
-        "docs/spec/picture-editor.md › Full picture editor › Formats ICO out",
-        "general: PNG favicons via link rel=icon, MDN"
+        "apps/web/src/i18n/en.ts saveFormat_ico",
+        "packages/picture-editor/src/codec.ts icoBytes ICO_SIZES",
+        "e2e/web/picture-convert.spec.ts a picture saves as ICO and BMP"
       ]
     },
     {
@@ -156,6 +160,7 @@
     "formats/bmp",
     "formats/svg",
     "convert/ico-to-png",
-    "apps/image"
+    "apps/image",
+    "convert/png-to-ico"
   ]
 }

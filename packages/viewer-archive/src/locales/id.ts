@@ -22,4 +22,5 @@ export default {
   method: 'Entri ini dikompresi dengan cara yang tidak dapat diekstrak GladOffice.',
   tooLargeEntry: 'Entri ini terlalu besar untuk diekstrak.',
   tooLargeArchive: 'Arsip ini terlalu besar untuk dibuka.',
+  skipped: '{count, plural, other {# entri tidak dapat diekstrak dan dilewati:}} {names}',
 } satisfies Record<keyof typeof en, string>

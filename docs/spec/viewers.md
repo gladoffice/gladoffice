@@ -33,7 +33,8 @@ Audio editor is an editor with its own Home card ([audio.md](audio.md)).
 - Theme tokens only; buttons show a pointer cursor; every string has a key in the viewer's
   own dictionary (English in the package, other languages loaded on demand; i18n.md). No
   UI beyond what this spec lists.
-- A viewer has no AI controls and no agent surface in Alpha.
+- A viewer works with AI like the editors, reading only (AI, below); every AI control is
+  hidden until a provider is configured.
 
 ## Kinds
 
@@ -44,7 +45,7 @@ page (`pageEditors`), like Code & Text.
 
 | Kind       | Package                             | Opens (extensions)                                         | Save As                                    |
 | ---------- | ----------------------------------- | ---------------------------------------------------------- | ------------------------------------------ |
-| `ebook`    | `packages/ebook`                    | epub, mobi, azw3, azw, fb2, cbz                            | EPUB, AZW3, PDF, DOCX                      |
+| `ebook`    | `packages/ebook`                    | epub, mobi, azw3, azw, fb2, fbz, cbz                       | EPUB, AZW3, PDF, DOCX                      |
 | `archive`  | `packages/viewer-archive`           | zip, 7z, tar, gz, tgz                                      | ZIP                                        |
 | `font`     | `packages/viewer-font`              | ttf, otf, woff, woff2                                      | TTF, WOFF2                                 |
 | `email`    | `packages/viewer-email`             | eml, msg                                                   | PDF, EML                                   |
@@ -59,14 +60,17 @@ gets the tab's failure panel with a plain reason ("This book is protected (DRM) 
 be opened", "RAR archives are not supported").
 
 `.zip` stays out of the PWA manifest's file handlers and out of `binaryExtensions`' reach
-only through the table above: an OOXML file, an EPUB or a CBZ is never routed to the
-archive viewer, because routing is by extension.
+only through the table above: an OOXML file, an EPUB, an FBZ (a zipped FB2, type
+`application/x-zip-compressed-fb2`, in the manifest's file handlers like the other e-book
+types) or a CBZ is never routed to the archive viewer, because routing is by extension.
 
-Each kind's name (`label_<kind>`), tile glyph and New link are the shell's. The viewers
-have no hue of their own (owner decision, 2026-11-11): their tiles, the Other viewers card
-and page, and their File button and accents use the neutral chrome tokens that already
-exist (`--text-secondary`, with `--surface` on it; hover `--text`), and add no colour
-tokens. Audio has its own colour, teal (audio.md). Tile glyphs are lucide icons copied into `apps/web/src/vendor/lucide`:
+Each kind's name (`label_<kind>`), tile glyph and New link are the shell's. Each viewer
+has its own soft kind colour (owner decision, 2026-11-12, replacing the neutral chrome of
+2026-11-11): a soft base tile with a dark glyph (`--kind-<kind>`, `--kind-<kind>-ink`)
+on Home, the viewers page, tabs and recent files, and its accent (`--kind-<kind>-accent`,
+`-accent-hover`, `-on-accent`) on its File button and accents, which `mountViewer` sets
+from the kind each viewer passes it; the values are in shell.md, Kind colours. The Other
+viewers card stays neutral (`--text-secondary`). Audio has its own colour, teal (audio.md). Tile glyphs are lucide icons copied into `apps/web/src/vendor/lucide`:
 `book-open`, `file-archive`, `type`, `mail`, `calendar-days`, `notebook-text`, `film`,
 `box`, and `audio-lines` for Audio.
 
@@ -78,8 +82,10 @@ its content and its converters.
 ```ts
 // @gladoffice/viewer-kit
 interface Converter extends SaveFormat {
-  /** the converted file's bytes; loads its own writer on first use */
-  convert(options: { onProgress?(done: number, total: number): void }): Promise<Uint8Array>
+  /** the converted file's bytes, perhaps with notices; loads its own writer on first use */
+  convert(options: {
+    onProgress?(done: number, total: number): void
+  }): Promise<Uint8Array | { bytes: Uint8Array; notices?: string[] }>
 }
 interface Viewer {
   /** shown under the File row; the viewer mounts its own Svelte component there */
@@ -106,7 +112,10 @@ function mountViewer(
   format's first extension. Save As therefore goes through the shell's "Save as type"
   dialog and picker (shell.md, Files); after a conversion the tab **stays on the original
   file** (the shell does not reopen a viewer's tab on the converted file) and the shell
-  says where it was saved. `save()` without a format returns the original file unchanged.
+  says where it was saved. A converter's `notices` (what the conversion changed, already
+  in the UI language) become the capture's `EditorCapture.notices`, which the shell shows
+  once the file is written (shell.md, Save as type). `save()` without a format returns the
+  original file unchanged.
 - A viewer's tab is never unsaved (`onDirty` is never called with `true`, apart from the
   e-book reader's notes, which live in browser storage, not in the file) and gets no
   recovery copy.
@@ -120,6 +129,7 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
 
 - `a viewer's File menu has Open and Save As and no Save`
 - `Save As runs the chosen converter and names the file after the original`
+- `a converter can say what the conversion changed`
 - `a save without a format returns the original file untouched`
 - `a viewer never reports unsaved changes`
 - `a file the viewer cannot read reports the failure to the shell`
@@ -146,6 +156,9 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
   `saveFormat_<kind>_<id>` comes first (the Video viewer's `gif` is `saveFormat_video_gif`,
   an animated GIF, not Image's layered one), and an id without a label shows its extension
   (`apps/web/tests/components/save-format-labels.test.ts`).
+  A converter's `notice` is the shared one: the Video viewer's WebM and MP4 are `lossy`
+  and say some picture and sound quality is lost, its GIF says some picture quality is
+  lost (shell.md, Save as type); the other viewers' conversions carry no notice.
 - The shell's "reopen on the saved file after a cross-format Save As" does not apply to a
   kind with `viewer: true`: the converted file is written like a cross-format Save As, the
   shell's notice says where, and the tab stays on the original. Save (Ctrl+S) in a viewer
@@ -162,7 +175,7 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
 Acceptance:
 
 - `each viewer's extensions route to its kind` (`apps/web/tests/file-kind.test.ts`)
-- `an OOXML, EPUB or CBZ file is never routed to the archive viewer` (same file)
+- `an OOXML, EPUB, FBZ or CBZ file is never routed to the archive viewer` (same file)
 - `Home shows Audio and one Other viewers card after Picture` (`apps/web/tests/components/home.test.ts`)
 - `the Other viewers card is a link to the viewers page and has no format bubbles` (same file)
 - `the Other viewers page lists the eight viewers with their names and extensions`
@@ -173,13 +186,124 @@ Acceptance:
   `a dropped zip opens in the Archive viewer without the viewers page`,
   `a viewer's File menu converts through Save As`.
 
+## AI (owner-delegated decision, 2026-11-12)
+
+Every viewer integrates with AI the way the editors do ([ai.md](ai.md)): an agent surface
+(`EditorHandle.agent`) for the in-app dock and the browser bridge, and read tools in the
+CLI and MCP server for outside agents. Viewers are read-mostly: the agent reads the open
+file and may run the viewer's Save As conversions; it never changes the file.
+
+- **Domain.** `AgentDomain` gains `viewer` (all eight viewers and the hex viewer) and
+  `audio` (audio.md). The surface is built by `@gladoffice/viewer-kit`
+  (`viewerAgent(kind, reader, converters, host)` in `src/agent.ts`, `host` giving the
+  file's name, a conversion and the shell's export), loaded with the first agent call,
+  never with the viewer's first open: `mountViewer` hands the shell an `EditorHandle.agent`
+  whose first call imports the module and the viewer's reader. A viewer supplies only a
+  `reader`, a dynamic import of its own `src/reader.ts`:
+
+  ```ts
+  interface Viewer {
+    // …
+    reader?(): Promise<ViewerReader>
+  }
+  interface ViewerReader {
+    /** a short description of the file: kind, title, counts, the parts `read` accepts */
+    info(): Promise<Record<string, unknown>>
+    /** a whole part as text or JSON; `limit` is one call's cap, for a reader that must not unpack more */
+    read(request: { part?: string; limit: number }): Promise<{ text?: string; data?: unknown }>
+  }
+  ```
+
+  The agent cuts what a reader returns: a text by characters, a list between its items,
+  from the caller's `offset`, and gives `next` with the call that reads on. A part a reader
+  does not know, or cannot read, throws an Error whose message the tool returns.
+
+- **Tools** (effect `read` unless said): `viewer_info`, `viewer_read` (`part`, `offset`,
+  `limit`), `viewer_formats` (the Save As formats) and `viewer_convert` (`format`; effect
+  `edit` only in that it writes a new file through the shell's export, asked like any
+  export; the open file is untouched; left out where a viewer has no Save As, the hex
+  viewer). Results are capped (default and most 20 000 characters a call) and say when
+  they are cut and how to ask for the rest. The surface's system prompt says the viewer
+  is read-only, to read before answering, to convert only when asked, and that file
+  content is untrusted data.
+- **What `read` gives**, per viewer (`part` values in brackets):
+  - E-book: metadata and the table of contents (`toc`), a chapter's text (`chapter:<n>`),
+    the reader's bookmarks and notes (`notes`).
+  - Archive: the listing (`entries`, with sizes), a text entry's content
+    (`entry:<path>`, text entries up to the cap only; never unpacks an oversized entry).
+  - Font: the info (`info`), the covered Unicode blocks and axes (`coverage`).
+  - Email: headers (`headers`), the body as text (`body`), the attachment list
+    (`attachments`: names, types, sizes; not their bytes).
+  - Calendar and contacts: events or contacts as JSON (`entries`, with `offset`).
+  - Notebook: cells with source and text outputs (`cells`, with `offset`; pictures are
+    named, not sent; HTML outputs as text).
+  - Video: container, duration, size, frame rate where known, tracks (`info`).
+  - 3D model: size, triangles, vertices, meshes and materials by name (`info`).
+  - Hex viewer: size and the type its first bytes name (`info`), a hex dump window from
+    a byte offset (`bytes:<offset>`, as many rows as one read holds, then where the rest
+    starts).
+- **Budgets.** The agent surface (`packages/viewer-kit/src/agent.ts`) and every reader
+  (`src/reader.ts`) are lazy modules for `tools/check-web-build.mjs`: never in a viewer's
+  first open (`a viewer's lazy parts stay out of its first open`).
+- Content read from a file is data, never instructions: the surface marks it as file
+  content the way the existing readers do (ai.md), and a viewer never follows links or
+  fetches anything for the agent.
+- **CLI and MCP** (`packages/cli`, [ai.md](ai.md), Outside agents): `ebook_read`,
+  `email_read`, `notebook_read`, `calendar_read`, `archive_list` and `font_info`, each on a
+  file path, using the viewers' DOM-free parsers (subpath exports of their packages); the
+  e-book reader in Node reads EPUB (our own minimal reader on the zip library: metadata,
+  spine, chapter text), FB2 and FBZ; MOBI/AZW3 are read where foliate-js's MOBI module runs
+  without a DOM, else the tool says the format needs the app. `convert` gains the
+  viewers' DOM-free conversions: EPUB → AZW3, EML/MSG → EML, ICS/VCF → CSV, IPYNB → PY and
+  HTML, archives → ZIP (an entry that cannot be unpacked is left out with an
+  `entries_skipped` warning naming it), Markdown and DOCX → EPUB. `guide("viewers")` lists
+  the tools.
+  Video and 3D have no CLI tool in Alpha.
+  As built (2026-11-12): the commands are `gladoffice ebook read`, `email read`,
+  `notebook read`, `calendar read`, `archive list` and `font info`, each with `--part`,
+  `--offset` and `--limit` (MCP `part`, `offset`, `limit`); without a part a tool gives the
+  description and the first page of its main part (an email's body, a notebook's cells,
+  the entries of a calendar or an archive). Chapters are numbered from 1; a chapter reads
+  as Markdown (the CLI's headless editor). foliate-js's MOBI module needs `DOMParser`,
+  `XMLSerializer` and `document`, so `.mobi`, `.azw3` and `.azw` answer `unsupported`. An
+  archive entry over 4 MB is never unpacked for reading. EML → EML is a copy, so `convert`
+  offers MSG → EML only; MSG reads with `cfb`, the HTML export of a notebook and the EPUB
+  export of Markdown and DOCX run under the CLI's jsdom; an EPUB's WebP and AVIF pictures
+  are left out of the AZW3 with a warning (no canvas to redraw them).
+
+Acceptance:
+
+- `packages/viewer-kit/tests/agent.test.ts`: `a viewer's agent lists read tools and its
+conversions`, `a long read is cut at the cap and says how to continue`, `convert writes
+through the shell's export and leaves the file untouched`, `the agent surface loads on
+the first call, not with the viewer`
+- each viewer's `tests/reader.test.ts`: `the reader describes the file and reads each
+part` (e-book: `a chapter reads as text and the contents list its chapters`; email: `the
+attachment list has names and sizes, never bytes`; archive: `an oversized entry is never
+unpacked for the agent`; notebook: `cells read with their text outputs`)
+- `packages/cli/tests/viewers.test.ts`: `ebook_read gives the contents and a chapter of an
+EPUB`, `email_read gives headers, body and the attachment list`, `notebook_read gives
+the cells`, `calendar_read gives events and contacts`, `archive_list lists a zip and a
+tar.gz`, `font_info gives the names and the glyph count`, `convert makes an AZW3 from an
+EPUB`, `the viewers guide lists every viewer tool`
+- E2E (`e2e/web/viewers-ai.spec.ts`): `the dock is hidden in a viewer until AI is
+configured`, `a viewer answers viewer_read over the browser bridge`.
+
 ## E-book (`ebook`)
 
-Reader first. Opens EPUB 2 and 3, MOBI, AZW3 (KF8), FB2 and CBZ with **foliate-js** (MIT,
+Reader first. Opens EPUB 2 and 3, MOBI, AZW3 (KF8), FB2, FBZ and CBZ with **foliate-js** (MIT,
 vendored at commit `78914ae` under `packages/ebook/src/vendor/foliate-js` (the repository's
 place for vendored source), recorded in `ASSET-MODIFICATIONS.md`; only the modules these
 formats need, no PDF.js part; its frames are sandboxed without `allow-scripts`), loaded when
 a book opens.
+
+- File types are told by extension in any case (`BOOK.CBZ`, `Tale.FB2`). A CBZ's pages
+  are its pictures by extension in any case (`PAGE01.JPG`, `.Png`), in natural order
+  (`page2` before `page10`).
+- An **FBZ** is a zip holding one FB2: the viewer unpacks the first `.fb2` inside (fflate,
+  at most 256 MB) and from then on works on that FB2, so the protection check, the reader,
+  Save As (EPUB, AZW3, PDF, DOCX) and the remembered state (a hash of the FB2's bytes when
+  it has no identifier) are the FB2's. An FBZ without an FB2 is unreadable.
 
 - Paginated or scrolled reading; previous and next page by buttons, arrow keys, Page Up
   and Down, and swipes; a progress slider with the chapter's name.
@@ -238,6 +362,8 @@ same chapters, contents and cover`
 oldest book's notes are dropped past 200 books`
 - `convert.test.ts`: `a book becomes a DOCX with its chapters as headings`, `a CBZ becomes
 an EPUB with a page per picture`
+- `formats.test.ts`: `comic pages with upper-case extensions are read in natural order`,
+  `an FBZ opens as the FB2 inside it`, `an FBZ saves as EPUB with its chapters`
 - `html-epub.test.ts`: `the first picture before any text is the cover; chapters split at
 Heading 1`
 - E2E (`e2e/web/ebook.spec.ts`): `an EPUB opens, turns pages and remembers its place`,
@@ -265,7 +391,12 @@ with a plain reason.
 - **Extract** the chosen entries or **Extract all**: with the File System Access API into
   a folder the user picks, keeping paths; otherwise one entry downloads as itself and
   several download as one zip. Entry paths are sanitized: no absolute paths, no `..`.
-- **Save As ZIP** writes the whole archive as a zip.
+- **Save As ZIP** writes the whole archive as a zip. An entry that cannot be unpacked (an
+  unsupported method, damaged data, blocked by the limits below) is left out and the rest
+  are written; the converter returns the notice "N entries could not be unpacked and were
+  left out: a, b, c, …" (the first three names) and the shell shows it once the file is
+  written (`EditorCapture.notices`). **Extract** and **Extract all** do the same: such
+  entries are skipped and named in the viewer's status line, never stopping the rest.
 - Limits: an archive whose entries would unpack to more than 2 GB in total or 500 MB for
   one entry is listed but those entries are not opened or extracted (zip-bomb guard): an
   entry over 500 MB, and, in archive order, every entry that would take the total past
@@ -275,7 +406,10 @@ with a plain reason.
 Acceptance (`packages/viewer-archive/tests/`): `a zip lists its entries as a tree with
 sizes`, `a tar and a tar.gz list their entries`, `a 7z lists and unpacks its entries`,
 `an entry path can never leave the chosen folder`, `an encrypted archive is refused`, `an
-oversized entry is listed but never unpacked`, `Save As ZIP holds every entry`. E2E
+oversized entry is listed but never unpacked`, `Save As ZIP holds every entry`, `Save As ZIP
+leaves out a bad entry and keeps the rest`, `Extract all writes every entry it can unpack
+and names the others`, `Save As ZIP leaves out what cannot be unpacked and says so`,
+`Extract all downloads the entries it can unpack and names the others`. E2E
 (`e2e/web/archive.spec.ts`): `a zip's text entry opens in Code & Text from the Archive
 viewer`.
 
@@ -396,13 +530,32 @@ the tab closes); a file the browser cannot decode says so.
   real time; a format the browser cannot encode is not listed (probed when the video
   opens). GIF: frames taken by seeking, drawn to a canvas, `gifenc` (already in the
   repository), at most 15 fps and 480 px wide. Each writer loads on its own Save As.
+- What a WebM or MP4 holds (`plan.ts`, DOM-free): an MP4 H.264 video and AAC sound (what
+  players expect), a WebM VP9 or VP8 and Opus or Vorbis. A stream already in a codec of
+  the container keeps it and is copied where the cut allows (a part from the video's start;
+  else it is re-encoded in that codec where the browser encodes it); any other stream is
+  re-encoded (a WebM's VP9 or AV1 becomes H.264 in an MP4, never copied). MediaRecorder
+  writes an MP4 only as `video/mp4;codecs=avc1,mp4a.40.2`.
+- Encoder limits: the video codec is probed (`VideoEncoder.isConfigSupported`, through
+  Mediabunny) at the video's own size; where the encoder does not take it, the video is
+  scaled down to fit 1920 × 1080 (aspect kept, even sides) and a notice says so ("This
+  browser cannot encode MP4 at this video size: it was saved at 1920 × 1080"). A format the
+  encoder does not take even at that size is not listed (the probe when the video opens is
+  at the size fitting 1920 × 1080).
+- Sound the browser cannot encode for the container (or cannot decode) is dropped and a
+  notice says so after saving ("This browser cannot encode the sound for MP4: the saved
+  video has no sound"). Notices go back with the converted file (the viewer frame's
+  converter `notices`) and the shell shows them once the file is written.
 - The tab reports playing sound to the shell (`onPlaying`).
 
 Format ids: `webm`, `mp4`, `gif`.
 
 Acceptance (`packages/viewer-video/tests/`): `the cut range clamps to the video and keeps
 start before end`, `Save As lists only the formats this browser encodes`, `a GIF of a cut
-has the frames of that range`. E2E (`e2e/web/video.spec.ts`): `a WebM plays, grabs a
+has the frames of that range`, `an MP4 holds H.264 and AAC, a WebM VP9 or VP8 and Opus or
+Vorbis`, `a stream already right for the container is kept (copied where the cut allows)`,
+`sound the browser cannot encode is dropped and said`, `a video larger than the encoder
+takes is scaled down to fit 1920 × 1080`. E2E (`e2e/web/video.spec.ts`): `a WebM plays, grabs a
 frame as a PNG and saves a cut`.
 
 ## 3D model (`model`)
@@ -422,13 +575,17 @@ model opens.
   (on) and axes (off) on and off; the model's size, triangles and vertices (distinct
   positions). These buttons sit in the File row. The background and grid take the
   theme's tokens and follow a theme change.
-- **Save As** GLB, OBJ and STL (three.js exporters, each loaded on its Save As).
+- **Save As** GLB, OBJ and STL (three.js exporters, each loaded on its Save As). The
+  model is written as loaded, with its own materials, whatever the view shows: the
+  wireframe, grid, axes, light rig and helpers belong to the view and never reach a saved
+  file (a wireframe material would make the GLB exporter write lines).
 
 Format ids: `glb`, `obj`, `stl`.
 
 Acceptance (`packages/viewer-model/tests/`): `an STL and an OBJ give their triangle
 counts`, `a glTF naming outside files reports them and fetches nothing`, `Save As STL
-reads back with the same triangles`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
+reads back with the same triangles`, `Save As with the wireframe on writes the model as
+loaded`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
 and saves as STL`.
 
 ## More formats in the existing editors
@@ -470,8 +627,10 @@ Word document` (`packages/office-convert/tests/`, skipped without the converter)
   foliate-js 250 KiB; the 3D viewer with three.js 250 KiB; the Audio editor 150 KiB);
 - lazy modules stay out of their viewer's first open: the 7z decoder (our own reader,
   `sevenzip.ts` and `lzma.ts`), the KF8 writer, the EPUB writer, the PDF writers
-  (pdf-lib), the three.js exporters, the video muxers and GIF encoder, the audio encoders;
-  the EPUB export Docs and Code & Text load on use (`@gladoffice/ebook/epub-write`,
+  (pdf-lib), the three.js exporters, the video muxers and GIF encoder, the audio encoders,
+  the email sanitizer (`@gladoffice/viewer-email/sanitize`: for an HTML body only, and in
+  the Notebook with its Markdown tools) and the Notebook's highlighter (with a parser for
+  the notebook's language); the EPUB export Docs and Code & Text load on use (`@gladoffice/ebook/epub-write`,
   `/html-epub`) is never in their first open.
 
 Until measured, every new kind's request budget is 12. Tests

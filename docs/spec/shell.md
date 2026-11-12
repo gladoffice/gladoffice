@@ -88,8 +88,8 @@ desktop window buttons end the bar in both themes and text directions`.
 Home and the static About, Privacy, Licences and 404 pages use the same
 `TopBar.svelte` component and language-menu markup. Its props supply labels, theme,
 links and live actions; the app header supplies tabs and connection/agent controls.
-Static pages omit AI settings and place their five site links (About, Privacy, Licences,
-Styles, Open GladOffice) before the language
+Static pages omit AI settings and place their six site links (About, Privacy, Licences,
+Styles, Knowledge, Open GladOffice) before the language
 button, folding them into a compact disclosure on phones. The links' `nav` follows the
 disclosure's `summary` as a sibling, not inside the `details`: content of a closed
 `details` stays hidden (and out of the accessibility tree) wherever `::details-content`
@@ -97,7 +97,11 @@ is not supported, such as Safari before 18.4, so desktop shows the `nav` directl
 phones show it while the disclosure is open. The site links have no underline, also in
 the phone disclosure: hover turns them the wordmark blue, and the current page's link
 (`aria-current="page"`) is blue and bold, with the bold label's width reserved by a
-hidden bold copy so the bar never shifts (owner decision 2026-10-31). The static About icon opens the same
+hidden bold copy so the bar never shifts (owner decision 2026-10-31). Where the bar shows
+the links themselves (wider than 1050 px) they have a rounded hover background and the
+current link is in the text colour, and "Open GladOffice" (class `site-nav-open`) is a pill
+in the text colour with the ground's colour as its text (owner, 2026-11-12;
+`apps/web/src/topbar.css`; knowledge-site.md, Header look). The static About icon opens the same
 About dialog in place, without leaving the page (owner decision 2026-10-31): the build
 renders `AboutDialog.svelte` into each static page in the page language, with the
 build's version and links resolved from that page, and the page's own small script
@@ -171,6 +175,15 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | Music         | `#C2185B`   | `#AD1457`     | `#880E4F`    | `#F06292`    | `#F48FB1`   |
   | Image         | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
   | Audio         | `#0097A7`   | `#007E8A`     | `#006064`    | `#4DD0E1`    | `#80DEEA`   |
+  | E-book        | `#DBB48F`   | `#8F5D2E`     | `#704924`    | `#DDB997`    | `#E7CEB6`   |
+  | Archive       | `#C2CAD6`   | `#586983`     | `#48556B`    | `#C2CAD6`    | `#DADFE6`   |
+  | Font          | `#9DBFE0`   | `#336BA2`     | `#295783`    | `#A5C4E2`    | `#C4D8EC`   |
+  | Email         | `#A3DEEA`   | `#1D6F80`     | `#15525F`    | `#A3DEEA`    | `#C4EAF2`   |
+  | Calendar      | `#EFDC8C`   | `#7A6611`     | `#56480C`    | `#EFDC8C`    | `#F4E7B0`   |
+  | Notebook      | `#A8DCBF`   | `#2F754E`     | `#23583B`    | `#A8DCBF`    | `#C5E8D4`   |
+  | Video         | `#BCBDF3`   | `#5457E0`     | `#3135DA`    | `#BCBDF3`    | `#DFDFF9`   |
+  | 3D model      | `#F6BF8C`   | `#9F530C`     | `#793F09`    | `#F6BF8C`    | `#F9D4B2`   |
+  | Hex           | `#F0B7CF`   | `#C22869`     | `#A01F56`    | `#F0B7CF`    | `#F6D3E2`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
@@ -182,9 +195,13 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   hue that passes, `#007E8A` (white text on it 4.83:1; as text on white 4.83:1, on
   `#F8FAFC` 4.61:1, on `#F6F7F9` 4.50:1); its hover `#006064` takes white text at 7.35:1;
   the dark accent `#4DD0E1` takes `#18191D` text at 9.56:1 and its hover at 11.34:1. The
-  viewers have no hue of their own: their tiles, the Other viewers card and their File
-  button use the neutral chrome tokens (`--text-secondary` with `--surface` on it;
-  [viewers.md](viewers.md), Kinds).
+  viewers (owner decision 2026-11-12): each has a soft base tile with a dark glyph instead
+  of a white one (`--kind-<kind>-ink`: E-book `#3E2814`, Archive `#2F3846`, Font `#173048`, Email `#12444E`, Calendar `#4E410B`, Notebook `#1C452E`, Video `#1B1D95`, 3D model `#582E07`, Hex `#651537`; every glyph at least 7:1 on its
+  tile), and its accent on its File button and accents ([viewers.md](viewers.md), Kinds);
+  the Other viewers card stays neutral (`--text-secondary`). Every owner-given accent
+  passes as given (as text on `#F6F7F9` at least 5.1:1, white on it at least 5.5:1); the
+  hovers, not given, are the same hue 8 lightness points darker (light) or lighter (dark).
+  The hex viewer (conversions.md, Unknown files) has its own hovers, `#A01F56` and `#F6D3E2`.
   Docs, Sheets and PDF keep their colours. Text on an accent is white in the light theme
   and `#18191D` in the dark one; the shared File button instead keeps Docs' surface-colour
   text (Shared editor File menu below). The rule: the base colour is for tiles and graphics with
@@ -193,7 +210,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   base colour falls below 3:1 on white the indicator takes the accent shade. Slides' light
   accent is a shade darker than its base, because the base (4.80:1 with white text) falls
   just short of 4.5:1 as text on the editor's grey panel (`#F6F7F9`, 4.47:1). Tile glyphs
-  are white on every tile, even where white falls below 3:1 on the base (Design 1.85:1,
+  are white on every editor's tile, even where white falls below 3:1 on the base (Design 1.85:1,
   Code 2.73:1; owner decision 2026-10-20). A Design tab holding a
   website or an app shows Website & App's tile, and one holding a deck Slides' (the
   editor reports its kind, `EditorContext.onDocKind`). Tests
@@ -370,6 +387,11 @@ title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc
 - **Theme toggle.** Two states. It shows a sun in light mode and a moon in dark mode.
   The first visit follows the system. A choice is stored in
   `localStorage['gladoffice-theme']`.
+  - The app page declares `<meta name="color-scheme" content="light dark">`; a chosen
+    theme narrows it to that scheme (`setTheme`, `apps/web/src/protocol.ts`), so the
+    browser's own parts (scroll bars, form controls, the canvas before the CSS) match.
+    Acceptance: `the page declares both color schemes and the theme toggle narrows it to
+the chosen one` (`apps/web/tests/components/color-scheme.test.ts`).
   - Home and static site pages share the circular reveal implementation and CSS:
     520 ms with `cubic-bezier(0.4, 0, 0.2, 1)`. Acceptance (`e2e/web/theme.spec.ts`):
     `static page themes spread from the toggle with Home timing`,
@@ -529,8 +551,9 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
       and Save As (`exports` on `homeCategories`): Document `.pdf .html .png`; Spreadsheet
       `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &
       App `.html .png .pdf`; PDF `.docx .pptx .xlsx .png .txt`; Code & Text `.docx`; Music
-      `.mp3 .wav .flac .m4a .pdf` ([music.md](music.md)). At
-      most five, never one the start bubble names. A category without such formats shows
+      `.mp3 .wav .ogg .m4a .flac .pdf .svg .png`, every format its Export menu writes
+      ([music.md](music.md)). Never one the start bubble names; the bubble shows those that
+      fit and the tooltip all of them. A category without such formats shows
       only the start bubble.
     - **Actions** (owner decision, 2026-10-29: both bubbles create, replacing
       2026-10-27's start bubble that opened the system file picker): clicking, pressing
@@ -1578,10 +1601,11 @@ saves`, `a late mounted report never clears an editor failure message`.
     (`editor-preload.json` → `opening`, each file's size in `sizes`), through the same
     deduplicated fetches as the prefetch, so a file is downloaded once and the editor
     then loads it from the browser's cache or the service worker. Meanwhile the
-    loading screen shows, under "Opening…", a determinate bar (`role="progressbar"`,
-    `aria-valuenow` 0–100, captioned "Downloading the Spreadsheet editor… 45%" in the
-    current language and number format) that grows as the bytes arrive, counted
-    against the sizes the build recorded. The bar appears only once a download has run
+    loading screen shows, under "Opening…", a determinate bar (a native
+    `<progress max="100">` drawn with theme tokens, so its role and value come from the
+    element; captioned "Downloading the Spreadsheet editor… 45%" in the current language
+    and number format) that grows as the bytes arrive, counted against the sizes the
+    build recorded. The bar appears only once a download has run
     for 300 ms and, at its pace since its first bytes, has more than a second to go
     (with no bytes yet, after a second), so an editor read from the browser's caches
     shows nothing extra, even when the service worker takes a few hundred
@@ -1642,8 +1666,11 @@ never shows a download bar`.
   current format (the one the editor's title names, else the tab's file's: an editor
   that opened a file as a new copy in another format, such as Sheets' `.xlsx` copy of
   an `.xlsb`, edits that copy), and the selected type's caution (macros removed, formatting lost,
-  converted). The chosen format travels in the capture request (`serialize.format`,
-  `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
+  converted). A lossy type's caution names what it loses by the type's MIME family: a
+  picture's quality (`image/*`), a sound's (`audio/*`), a video's picture and sound
+  (`video/*`), else a document's formatting. Acceptance: `a lossy type's notice names what
+it loses: text, picture, sound or video`. The chosen format travels in the capture
+  request (`serialize.format`, `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
   that format's extensions, and a picked name with another extension is rejected
   before anything is written (`SaveOptions.extensions`). A save in another format
   than the tab's reopens the tab on the saved file in the same place
@@ -1882,15 +1909,15 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   per feature group; the model (`apps/web/src/install-offer.ts`) also has a **Phone app**
   column, hidden until a phone app ships.
 
-  |                                                                                  | Desktop app                                  | Web app · full         | Web app · light       |
-  | -------------------------------------------------------------------------------- | -------------------------------------------- | ---------------------- | --------------------- |
-  | (action row)                                                                     | Linux, Windows, macOS downloads              | Install (about 190 MB) | Install (about 50 MB) |
-  | All editors (music's instrument sounds included: they are synthesised in code)   | ✓                                            | ✓                      | ✓                     |
-  | Open and save old formats (.doc .ppt .xls .odt …)                                | ✓                                            | ✓                      | ○                     |
-  | Scanned-text recognition (OCR)                                                   | ✓                                            | ✓                      | ○                     |
-  | Remove background                                                                | ✓                                            | ✓                      | ○                     |
-  | Fonts, templates, image library, music library                                   | ○                                            | ○                      | ○                     |
-  | AI                                                                               | needs internet (one cell across the columns) |                        |                       |
+  |                                                                                | Desktop app                                  | Web app · full         | Web app · light       |
+  | ------------------------------------------------------------------------------ | -------------------------------------------- | ---------------------- | --------------------- |
+  | (action row)                                                                   | Linux, Windows, macOS downloads              | Install (about 190 MB) | Install (about 50 MB) |
+  | All editors (music's instrument sounds included: they are synthesised in code) | ✓                                            | ✓                      | ✓                     |
+  | Open and save old formats (.doc .ppt .xls .odt …)                              | ✓                                            | ✓                      | ○                     |
+  | Scanned-text recognition (OCR)                                                 | ✓                                            | ✓                      | ○                     |
+  | Remove background                                                              | ✓                                            | ✓                      | ○                     |
+  | Fonts, templates, image library, music library                                 | ○                                            | ○                      | ○                     |
+  | AI                                                                             | needs internet (one cell across the columns) |                        |                       |
 
   The legend under it: ✓ works offline after install; ○ downloads on first use, then
   works offline. The music library's pieces (about 120 MB in all) load when opened and
@@ -2230,12 +2257,12 @@ Design, Website & App, PDF, Code & Text, Music, Image) starts with:
 The editors per format, the first being the default, are one list,
 `editorChoices` in `apps/web/src/file-kind.ts` (editors.md, Code & Text › Editor choice):
 
-| Format | Editors |
-| --- | --- |
-| `.csv`, `.tsv` | Sheets, Code & Text |
-| `.md`, `.markdown` | Code & Text, Docs |
-| `.html`, `.htm` | Code & Text, Docs (Docs converts the page into a document) |
-| `.svg` | Code & Text, Image (rasterised); the future SVG editor joins this list |
+| Format             | Editors                                                                  |
+| ------------------ | ------------------------------------------------------------------------ |
+| `.csv`, `.tsv`     | Sheets, Code & Text                                                      |
+| `.md`, `.markdown` | Code & Text, Docs                                                        |
+| `.html`, `.htm`    | Code & Text, Docs (Docs converts the page into a document)               |
+| `.svg`             | Code & Text, Image (rasterised); the future SVG editor joins this list   |
 
 Images (`.png`, `.jpg`, `.webp`, `.gif`, `.bmp`, `.avif`…) open in Image only: Code &
 Text is never offered for a binary format. Plain text (`.txt`, `.json`…) opens in Code &

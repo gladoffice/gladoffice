@@ -22,8 +22,8 @@ export default {
   // ── animation
   none: 'geen',
   // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
-  'Paste data': 'Paste data',
-  'No table on the clipboard': 'No table on the clipboard',
+  'Paste data': 'Gegevens plakken',
+  'No table on the clipboard': 'Geen tabel op het klembord',
   // ── canvas
   'Your page is empty': 'Je pagina is leeg',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -829,6 +829,10 @@ export default {
   'Slides per page': 'Dia’s per pagina',
   Current: 'Huidige dia',
   'Page range': 'Paginabereik',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Voer dianummers in van 1 tot {count}, bijvoorbeeld 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Voer paginanummers in van 1 tot {count}, bijvoorbeeld 1-3, 5',
   Paper: 'Papier',
   Letter: 'Letter',
   'Black and white': 'Zwart-wit',
@@ -2548,6 +2552,10 @@ export default {
     'De muziek start met de pagina in ‘Presenteren’ en op de geëxporteerde site.',
   'Rendering…': 'Renderen…',
   'The music could not be added.': 'De muziek kan niet worden toegevoegd.',
+  'Handouts (Word)': 'Handouts (Word)',
+  'Slides with their notes': 'Dia’s met hun notities',
+  Word: 'Word',
+  'Editable document (.docx)': 'Bewerkbaar document (.docx)',
   'Edit image in a new tab': 'Afbeelding in een nieuw tabblad bewerken',
   'Edit in the Music editor': 'Bewerken in de muziekeditor',
 } satisfies Record<MessageKey, string>

@@ -32,6 +32,25 @@ vi.mock('../../export/rasterize', async (original) => {
   }
 })
 
+// Design → Word: the converter is the real one elsewhere; here, what was asked of it and when
+const word = vi.hoisted(() => ({ steps: [] as string[] }))
+vi.mock('../../export/docx', () => ({
+  exportDocx: async () => {
+    word.steps.push('docx')
+    return new Blob(['docx'])
+  },
+}))
+vi.mock('../../fonts/loader', async (original) => {
+  const real = await original<typeof import('../../fonts/loader')>()
+  return {
+    ...real,
+    ensureDocumentFonts: (doc: Parameters<typeof real.ensureDocumentFonts>[0]) => {
+      word.steps.push('fonts')
+      return real.ensureDocumentFonts(doc)
+    },
+  }
+})
+
 beforeAll(() => {
   Object.defineProperty(document, 'fonts', {
     configurable: true,
@@ -221,15 +240,17 @@ describe('design panels', () => {
     opener.click()
     flushSync()
     await tick()
-    const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]')!
+    const dialog = document.body.querySelector<HTMLDialogElement>('dialog')!
+    expect(dialog.open).toBe(true)
     expect(dialog.getAttribute('aria-modal')).toBe('true')
     const name = document.getElementById(dialog.getAttribute('aria-labelledby')!)
     expect(name?.textContent).toBe('Resize design')
     expect(dialog.contains(document.activeElement)).toBe(true)
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    // browsers turn Escape in a modal dialog into its cancel event
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
     flushSync()
     await tick()
-    expect(document.body.querySelector('[role="dialog"]')).toBeNull()
+    expect(document.body.querySelector('dialog')).toBeNull()
     expect(document.activeElement).toBe(opener)
   })
 
@@ -413,7 +434,7 @@ describe('design panels', () => {
     const { button } = await open()
     ui.dialog = 'export'
     flushSync()
-    const dialog = () => document.body.querySelector('[role="dialog"]')
+    const dialog = () => document.body.querySelector('dialog')
     ;[...dialog()!.querySelectorAll<HTMLButtonElement>('button')]
       .find((b) => b.title === 'Export as Project file')!
       .click()
@@ -445,7 +466,7 @@ describe('design panels', () => {
     await open()
     ui.dialog = 'export'
     flushSync()
-    const dialog = () => document.body.querySelector('[role="dialog"]')!
+    const dialog = () => document.body.querySelector('dialog')!
     const pick = (title: string) =>
       [...dialog().querySelectorAll<HTMLButtonElement>('button')]
         .find((b) => b.title === title)!
@@ -475,7 +496,7 @@ describe('design panels', () => {
       editor.addElements([createText({ text: 'A complete exported page', fontFamily: 'Arial' })])
       ui.dialog = 'export'
       flushSync()
-      const dialog = () => document.body.querySelector('[role="dialog"]')!
+      const dialog = () => document.body.querySelector('dialog')!
       const pick = (label: string) =>
         [...dialog().querySelectorAll<HTMLButtonElement>('button')].find(
           (b) => b.title === label || b.textContent?.trim() === label,
@@ -540,7 +561,7 @@ describe('design panels', () => {
     editor.addPage()
     ui.dialog = 'export'
     flushSync()
-    const dialog = () => document.body.querySelector('[role="dialog"]')!
+    const dialog = () => document.body.querySelector('dialog')!
     const buttons = () => [...dialog().querySelectorAll<HTMLButtonElement>('button')]
     buttons()
       .find((b) => b.title === 'Export as PNG')!
@@ -553,9 +574,34 @@ describe('design panels', () => {
     buttons()
       .find((b) => b.textContent?.trim() === 'Export')!
       .click()
-    await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(3), { timeout: 3000 })
+    // every page in one ZIP (docs/spec/conversions.md, All pages as one ZIP)
+    await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1), { timeout: 3000 })
+    expect((exportFile.mock.calls[0]![0] as { name: string }).name).toMatch(/-png\.zip$/)
     expect(rasterized.fonts).toHaveLength(3)
     expect(rasterized.fonts[0]).toBeTypeOf('function')
     expect(new Set(rasterized.fonts).size).toBe(1)
+  })
+
+  it('Design exports Word from the Export dialog after loading its fonts', async () => {
+    exportFile = vi.fn(async () => true)
+    await open()
+    word.steps.length = 0
+    ui.dialog = 'export'
+    flushSync()
+    const buttons = () => [
+      ...document.body
+        .querySelector('[role="dialog"]')!
+        .querySelectorAll<HTMLButtonElement>('button'),
+    ]
+    buttons()
+      .find((b) => b.title === 'Export as Word')!
+      .click()
+    flushSync()
+    buttons()
+      .find((b) => b.textContent?.trim() === 'Export')!
+      .click()
+    await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1), { timeout: 3000 })
+    expect((exportFile.mock.calls[0]![0] as { name: string }).name).toMatch(/\.docx$/)
+    expect(word.steps).toEqual(['fonts', 'docx'])
   })
 })

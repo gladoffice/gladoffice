@@ -102,7 +102,7 @@
           ]
         },
         {
-          "text": "Previous slide: Left arrow, Page Up, Backspace, or a click on the left third.",
+          "text": "Previous slide: Left arrow, Page Up, Backspace, or a click on the left side of the page.",
           "src": [
             "packages/artboard/src/export/html/shells.ts DECK_RUNTIME keydown, click"
           ]

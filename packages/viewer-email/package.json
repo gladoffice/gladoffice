@@ -8,7 +8,11 @@
   "exports": {
     ".": "./src/index.ts",
     "./text-pdf": "./src/text-pdf.ts",
-    "./sanitize": "./src/sanitize.ts"
+    "./sanitize": "./src/sanitize.ts",
+    "./message": "./src/message.ts",
+    "./mime": "./src/mime.ts",
+    "./msg": "./src/msg.ts",
+    "./eml-write": "./src/eml-write.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
@@ -19,9 +23,7 @@
     "@gladoffice/i18n": "*",
     "@gladoffice/pdf-text": "*",
     "@gladoffice/platform": "*",
-    "@gladoffice/ui": "*",
     "@gladoffice/viewer-kit": "*",
-    "@pdf-lib/fontkit": "^1.1.1",
     "cfb": "^1.2.2",
     "dompurify": "^3.4.17",
     "pdf-lib": "^1.17.1",

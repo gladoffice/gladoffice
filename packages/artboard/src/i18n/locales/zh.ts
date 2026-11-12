@@ -22,8 +22,8 @@ export default {
   // ── animation
   none: '无',
   // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
-  'Paste data': 'Paste data',
-  'No table on the clipboard': 'No table on the clipboard',
+  'Paste data': '粘贴数据',
+  'No table on the clipboard': '剪贴板中没有表格',
   // ── canvas
   'Your page is empty': '这一页还是空的',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -817,6 +817,9 @@ export default {
   'Slides per page': '每页幻灯片数',
   Current: '当前幻灯片',
   'Page range': '页面范围',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    '请输入1到{count}之间的幻灯片编号，例如1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5': '请输入1到{count}之间的页码，例如1-3, 5',
   Paper: '纸张',
   Letter: '信纸',
   'Black and white': '黑白',
@@ -2424,6 +2427,10 @@ export default {
     '音乐会在“演示”中和导出的网站里随页面一起开始播放。',
   'Rendering…': '正在渲染…',
   'The music could not be added.': '无法添加音乐。',
+  'Handouts (Word)': '讲义(Word)',
+  'Slides with their notes': '幻灯片及其备注',
+  Word: 'Word',
+  'Editable document (.docx)': '可编辑文档(.docx)',
   'Edit image in a new tab': '在新标签页中编辑图片',
   'Edit in the Music editor': '在音乐编辑器中编辑',
 } satisfies Record<MessageKey, string>

@@ -1,0 +1,164 @@
+{
+  "title": "Free EPUB reader online, also MOBI and AZW3 | GladOffice",
+  "description": "Read EPUB, MOBI, AZW3, FB2 and CBZ books in your browser with bookmarks and notes. Convert EPUB to AZW3 for Kindle, PDF or Word. Offline, no account.",
+  "h1": "Read EPUB, MOBI and Kindle books in your browser",
+  "lead": "**Free e-book reader.** A calm reader with contents, bookmarks, highlights and notes. Change the font size, line spacing and page colour, and convert books to AZW3 for a Kindle, PDF for printing or Word for editing.",
+  "fan": [
+    "mobi",
+    "azw3",
+    "epub",
+    "fb2",
+    "cbz"
+  ],
+  "glance": [
+    {
+      "label": "Does not open",
+      "text": "DRM-protected books, KFX, CBR",
+      "src": [
+        "docs/spec/viewers.md › Kinds, E-book"
+      ]
+    },
+    {
+      "label": "Remembers",
+      "text": "Your place, bookmarks, highlights and notes, per book, on this device",
+      "src": [
+        "docs/spec/viewers.md › E-book"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "book-open",
+      "title": "Turn pages your way",
+      "text": "Pages or one long scroll. Turn with the buttons, arrow keys, Page Up and Page Down, or a swipe on a phone or tablet.",
+      "src": [
+        "docs/spec/viewers.md › E-book",
+        "packages/ebook/src/locales/en.ts"
+      ]
+    },
+    {
+      "glyph": "map-pin",
+      "title": "Know where you are",
+      "text": "A progress slider shows the chapter and how far you are; drag it to jump. The book opens again where you left it.",
+      "src": [
+        "docs/spec/viewers.md › E-book"
+      ]
+    },
+    {
+      "glyph": "list",
+      "title": "Contents",
+      "text": "The book's table of contents in a side panel, with the current chapter marked.",
+      "src": [
+        "docs/spec/viewers.md › E-book"
+      ]
+    },
+    {
+      "glyph": "highlighter",
+      "title": "Bookmarks, highlights, notes",
+      "text": "Bookmark a page. Select text to highlight it or add a note. Every note is listed in the side panel and takes you back to its place.",
+      "src": [
+        "docs/spec/viewers.md › E-book",
+        "packages/ebook/src/locales/en.ts"
+      ]
+    },
+    {
+      "glyph": "a-large-small",
+      "title": "Comfortable pages",
+      "text": "Font size, line spacing, and Light, Sepia or Night pages. Your choice is remembered for every book.",
+      "src": [
+        "docs/spec/viewers.md › E-book",
+        "packages/ebook/src/locales/en.ts"
+      ]
+    },
+    {
+      "glyph": "images",
+      "title": "Comics",
+      "text": "CBZ comic archives open as one image per page, and convert to EPUB, AZW3 or PDF the same way.",
+      "src": [
+        "docs/spec/viewers.md › E-book"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Edit as a document",
+      "paragraphs": [
+        "One button turns the book into a Word document and opens it in the [Document app](apps/doc). Fix typos, rewrite a chapter or add a cover, then export it as EPUB again."
+      ],
+      "src": [
+        "docs/spec/viewers.md › E-book",
+        "packages/ebook/src/locales/en.ts editAsDocument",
+        "apps/docs/src/renderer/file-actions.ts exportEpub"
+      ]
+    }
+  ],
+  "privacy": {
+    "h2": "Private by design",
+    "text": "Your library is your business. Books open from your own files and are read on your device; nothing is uploaded and there is no account to link them to. Your reading position, bookmarks and notes are stored in your browser only. The reader never fetches remote images or trackers that a book may point to.",
+    "src": [
+      "docs/spec/viewers.md › Rules",
+      "docs/spec/viewers.md › E-book"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Which e-book formats does it open?",
+      "a": "EPUB (versions 2 and 3), MOBI, AZW3 (Kindle KF8), FB2 and CBZ comic archives. It does not open KFX (Amazon's newest Kindle format), CBR or any book protected by DRM.",
+      "src": [
+        "docs/spec/viewers.md › Kinds, E-book"
+      ]
+    },
+    {
+      "q": "Why will my store-bought book not open?",
+      "a": "Most books bought from Kindle, Apple Books, Kobo or Google Play are protected by DRM, which locks them to that store's apps. GladOffice does not open or remove DRM. It tells you the book is protected instead of showing a broken page. DRM-free books (many publishers, Project Gutenberg, Standard Ebooks, your own files) open normally.",
+      "src": [
+        "packages/ebook/src/locales/en.ts This book is protected (DRM) and cannot be opened",
+        "general: DRM on store-bought e-books, the stores' own help pages"
+      ]
+    },
+    {
+      "q": "How do I put a book on my Kindle with a USB cable?",
+      "a": "Open the book, choose **File › Save As › AZW3**, connect the Kindle by cable and copy the file into its `documents` folder. Kindle devices do not read EPUB files copied over a cable, which is why AZW3 is offered. (Amazon's Send to Kindle service accepts EPUB, but that uploads the book to Amazon.)",
+      "src": [
+        "docs/spec/viewers.md › E-book",
+        "general: Send to Kindle, Amazon's help pages"
+      ]
+    },
+    {
+      "q": "Where are my bookmarks and notes kept?",
+      "a": "In your browser's storage on this device, for up to 200 books (the oldest are dropped first). They are never sent anywhere, and they do not follow you to another device or browser. Clearing the browser's site data removes them; the book file itself is never changed.",
+      "src": [
+        "docs/spec/viewers.md › E-book"
+      ]
+    },
+    {
+      "q": "Can I edit a book?",
+      "a": "Choose **Edit as a document**. The book is converted to a Word document and opens in the Document app, where you can change anything. From there you can export it as EPUB again.",
+      "src": [
+        "docs/spec/viewers.md › E-book",
+        "packages/ebook/src/locales/en.ts editAsDocument"
+      ]
+    },
+    {
+      "q": "Is it safe to open books from unknown sources?",
+      "a": "Book chapters are shown in a sandbox where scripts cannot run, and the reader never loads images or other content from the internet that a book points to. Links in a book open only when you click them, in a new tab.",
+      "src": [
+        "docs/spec/viewers.md › Rules",
+        "docs/spec/viewers.md › E-book"
+      ]
+    },
+    {
+      "shared": "offline"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "formats/epub",
+    "apps/doc",
+    "apps/pdf",
+    "apps/text",
+    "apps/archive"
+  ]
+}

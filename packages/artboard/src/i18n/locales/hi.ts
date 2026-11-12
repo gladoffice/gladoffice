@@ -22,8 +22,8 @@ export default {
   // ── animation
   none: 'कोई नहीं',
   // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
-  'Paste data': 'Paste data',
-  'No table on the clipboard': 'No table on the clipboard',
+  'Paste data': 'डेटा पेस्ट करें',
+  'No table on the clipboard': 'क्लिपबोर्ड पर कोई तालिका नहीं है',
   // ── canvas
   'Your page is empty': 'आपका पेज खाली है',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -828,6 +828,10 @@ export default {
   'Slides per page': 'प्रति पेज स्लाइड',
   Current: 'वर्तमान स्लाइड',
   'Page range': 'पेज रेंज',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'स्लाइड संख्याएँ 1 से {count} के बीच दर्ज करें, जैसे 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'पेज नंबर 1 से {count} के बीच दर्ज करें, जैसे 1-3, 5',
   Paper: 'कागज़',
   Letter: 'Letter',
   'Black and white': 'काला और सफ़ेद',
@@ -2521,6 +2525,10 @@ export default {
     'संगीत “प्रस्तुत करें” में और एक्सपोर्ट की गई साइट में पेज के साथ शुरू होता है।',
   'Rendering…': 'रेंडर हो रहा है…',
   'The music could not be added.': 'संगीत जोड़ा नहीं जा सका।',
+  'Handouts (Word)': 'हैंडआउट (Word)',
+  'Slides with their notes': 'नोट्स के साथ स्लाइड',
+  Word: 'Word',
+  'Editable document (.docx)': 'संपादन योग्य दस्तावेज़ (.docx)',
   'Edit image in a new tab': 'इमेज को नए टैब में संपादित करें',
   'Edit in the Music editor': 'संगीत संपादक में संपादित करें',
 } satisfies Record<MessageKey, string>
