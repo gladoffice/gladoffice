@@ -32,9 +32,8 @@
    * Add background music (docs/spec/editors.md, Background music): a library piece or an
    * uploaded file, trimmed, faded, at a volume, looping, applied to the page in one step.
    * Loaded on first open (it brings the music library and the synthesizer's Worker).
-   *
-   * Beta extension point: editing the piece in the Music editor in a linked tab starts
-   * from `music.piece` and comes back through `apply` with its own render.
+   * Applying makes a new element, so a score edited in the Music editor (`music.score`,
+   * media/linkedMusic.ts) goes with the clip it replaces.
    */
 
   const files = new LibraryFiles()

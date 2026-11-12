@@ -1826,7 +1826,9 @@ openLinked?(file: OfficeFile, link: {
 The shell opens the file in a new tab of its kind, remembers the host tab, and routes that
 tab's Save to `link.save` (Save As stays a file save). It shows the "Linked to <document>"
 chip, tells the linked tab when the host closes (the link is dropped), asks before closing a
-host whose linked tabs have unsaved changes, and shows the host's notice after a save. Links
+host whose linked tabs have unsaved changes, and shows the host's notice after a save.
+What `save` writes back is part of the host document and is saved with it: the picture,
+or the music's clip with its edited score (editors.md, Background music). Links
 live in memory only: after a reload the restored tab is an ordinary one. Everything stays
 in the page: no storage, no messages between windows.
 

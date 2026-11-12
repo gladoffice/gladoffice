@@ -669,7 +669,9 @@ Save writes back into the host document (shell.md, Linked tabs).
 - **Edit in the Music editor** (Design, Website & App, Slides: on a page's background
   music, editors.md, Background music) opens the piece in a linked Music tab the same way;
   Save renders the piece and replaces the page's clip in one undo step, keeping the
-  element's `music` record.
+  element's `music` record and storing the edited score in it (`music.score`, so the next
+  Edit in the Music editor, also after reopening the file, starts from the edited score:
+  editors.md, Background music).
 
 Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
 `e2e/web/linked-tabs.spec.ts`):
@@ -680,8 +682,11 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
 - `closing a host with an unsaved linked tab asks first`
 - `Docs, Sheets, Slides, Design and PDF replace the linked picture as one undoable change`
 - `Edit in the Music editor replaces the page's clip and keeps its music record`
+- `an edited background-music score is stored in the document and used after reopening`
+- `saving back the score is one undoable change`
 - E2E: `Edit picture opens in a new tab, Save updates the picture in the design, and undo there restores it`
 - E2E: `background music edited in a linked Music tab plays the new piece on the page`
+- E2E: `reopening the design keeps the edited background-music score`
 
 ## Formats
 
