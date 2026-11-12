@@ -1317,6 +1317,7 @@ async function main() {
   errors.push(...viewers.errors)
   errors.push(...decoderErrors(report))
   errors.push(...model3dLazyErrors(report))
+  errors.push(...designMdErrors(report))
   const viewer3d = model3dViewerChecks(report)
   errors.push(...viewer3d.errors)
   console.log(
@@ -1657,4 +1658,28 @@ async function main() {
         .map(([site, count]) => `${site} ${count.toLocaleString('en')}`)
         .join(', ')}.`,
     )
+}
+
+/**
+ * The DESIGN.md parser (stylepick.md 8.1, Importing a DESIGN.md as a theme): stylepick's
+ * `designmd` modules load on the import action only, so none is in the initial shell or in
+ * any editor's first open: errors for each of its modules there.
+ */
+export function designMdErrors(report) {
+  // inside the function: main() runs at load, before a top-level const below it is set
+  const designMdModule = /packages\/stylepick\/src\/designmd\//
+  const errors = []
+  const opens = [
+    ['the initial shell', (report.initialJavaScript ?? []).map(({ file }) => file)],
+    ...Object.entries(report.firstOpen ?? {}).map(([kind, files]) => [
+      `${kind}'s first open`,
+      files,
+    ]),
+  ]
+  for (const [where, files] of opens)
+    for (const file of new Set(files))
+      for (const id of report.modules?.[file] ?? [])
+        if (designMdModule.test(id.replaceAll('\\', '/')))
+          errors.push(`The DESIGN.md parser entered ${where}: ${id}`)
+  return errors
 }

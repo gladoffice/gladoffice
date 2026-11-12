@@ -1355,6 +1355,52 @@ document`, `create --design-md starts in the theme`; build check: `the DESIGN.md
 out of every first open`; E2E (`e2e/web/designmd.spec.ts`): `a design takes the colours of an
 imported DESIGN.md and undo restores it`.
 
+**As built (2026-11-12).**
+
+- **Two entries.** `@gladoffice/stylepick/designmd` is the parser and the mapping
+  (`parse.ts`, `theme.ts`: pure, no engine), what Docs loads. Applying a theme to a design is
+  `@gladoffice/stylepick/designmd/import` (`importDesignMd(doc, markdown, { has, current })`
+  → `{ doc, refit, reicon, report }`), which needs `applyItems`; the web engine adapter
+  (`apps/web/src/stylepick-engine.ts`) loads it on the import and the CLI imports it. Both stay
+  out of the engine entry, the picker and every first open (`designMdErrors` in
+  `tools/check-web-build.mjs`).
+- **Parser.** The theme also carries `weights` (`--weight-heading`, `--weight-body`) for the
+  fonts option. A file with one unmarked set reads it as light; a file whose light set sits in
+  a light block (`prefers-color-scheme: light`, `.light`) leads dark in `:root`, as our own
+  dark-led export does. A file with only a dark side uses it for both sets.
+- **Values.** `fontOption(theme, has, current)`: `has(name)` returns the served family's own
+  spelling (case and spacing ignored); `current` is the recorded fonts option's values, else
+  the document's most used heading and body families; the scripts' faces come from the recorded
+  option, else a fixed Noto/Latin set. With neither family served no fonts option is made.
+  `shapeValues`: `radius = md / 160` (the export's inverse; 9999 is 0.5), the border's width
+  on the current outline (role `line`), `none` shadows drop shadow and glow, shadows without
+  one add a soft `{0, 2, 8, text, 0.15}`. Option ids are `designmd:` and 8 hex digits of FNV-1a
+  of the values.
+- **Record.** `doc.design.imported[item] = { id, values }`. `applyItems` reads a recorded
+  imported option as `previousColour` or `current` when the host gave none, and keeps an
+  imported entry while its item still names that id (a later colour choice drops the imported
+  colour, keeps fonts and shapes). `.glad` load drops a malformed `imported` and keeps the rest.
+- **Editor.** Artboard never imports stylepick, so the import is a `DesignService.importDesignMd`
+  the host provides; `importDesignMdDocument` (`packages/artboard/src/restyle/designmd.ts`)
+  finishes it like any design change (fonts, refit) for one commit. The Design panel's row is
+  shown only when the service has it. Artboard strings are natural keys: `Import DESIGN.md…`,
+  `Applied {name}: {parts}`, `colors|DESIGN.md import`, `fonts|DESIGN.md import`,
+  `corners|DESIGN.md import`, `text color adjusted for contrast|DESIGN.md import`,
+  `{family} not available: kept {current}`, `This DESIGN.md has no color tokens.`,
+  `The DESIGN.md could not be applied.`, `From DESIGN.md`. Its unit test runs on the stand-in
+  engine; the real engine's three cases are `tests/designmd-import.test.ts` in stylepick.
+- **Docs.** `apps/docs/src/renderer/designmd-theme.ts`; the controller sets theme fonts and
+  colours and upserts the document's own Heading 1–4 (`headingStyleId`) and default paragraph
+  style in one `withStoreUndo`. The docx theme writer keeps `dk1`/`lt1` as they are (system
+  colours), like the built-in themes. Keys (ribbon dictionary): `importDesignMd`,
+  `designMdApplied`, `designMdFontMissing`, `designMdNoTokens`; `fromDesignMd` is not needed.
+- **Agents.** In the app `importDesignMd` is alone in its `design_apply` batch (it runs through
+  the design service, one undo step). The CLI applies it in a batch through `OpContext.designMd`
+  without reading recorded options' files (imported ones are known). For a `.pptx` the CLI turns
+  it into `applyTheme` (the docx theme's colours, served heading and body fonts); for a `.docx`
+  it writes the theme part and the heading sizes. The in-app Docs agent has no such op yet (its
+  `set_design` keeps the presets); Docs imports from the Themes menu.
+
 Acceptance (`tests/prompt-strings-parity.test.ts`): `every prompt strings file matches
 English structure, function contracts and tokens`. Every translated text is non-empty;
 Chinese and Japanese retain their intentional empty `punct.space` sentence joiner.

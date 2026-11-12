@@ -1764,3 +1764,36 @@ test("the picture decoder stays out of the PDF editor's first open", () => {
     assert.match(errors.join(), /PDF editor's first open: .*picture-editor\/src\//)
   }
 })
+
+test('the DESIGN.md parser stays out of every first open', async () => {
+  const { designMdErrors } = await import('../check-web-build.mjs')
+  const report = {
+    initialJavaScript: [{ file: 'assets/shell.js' }],
+    modules: {
+      'assets/shell.js': ['/r/apps/web/src/main.ts'],
+      'assets/artboard.js': ['/r/packages/artboard/src/index.ts'],
+      'assets/docs.js': ['/r/apps/docs/src/web/mount.ts'],
+      'assets/designmd.js': [
+        '/r/packages/stylepick/src/designmd/parse.ts',
+        '/r/packages/stylepick/src/designmd/theme.ts',
+      ],
+    },
+    firstOpen: { design: ['assets/artboard.js'], docs: ['assets/docs.js'] },
+  }
+  assert.deepEqual(designMdErrors(report), [])
+  for (const kind of ['design', 'docs']) {
+    const errors = designMdErrors({
+      ...report,
+      firstOpen: { ...report.firstOpen, [kind]: [...report.firstOpen[kind], 'assets/designmd.js'] },
+    })
+    assert.equal(errors.length, 2)
+    assert.match(errors[0], new RegExp(`entered ${kind}'s first open: .*designmd/parse\\.ts`))
+  }
+  assert.match(
+    designMdErrors({
+      ...report,
+      initialJavaScript: [{ file: 'assets/shell.js' }, { file: 'assets/designmd.js' }],
+    }).join(),
+    /entered the initial shell/,
+  )
+})
