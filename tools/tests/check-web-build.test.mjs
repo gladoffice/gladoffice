@@ -45,6 +45,7 @@ import {
   viewerChecks,
   VIEWER_FIRST_OPEN_BROTLI,
   decoderErrors,
+  videoFirstOpenErrors,
 } from '../check-web-build.mjs'
 import { LIBRARY_BUDGETS } from '../../packages/music-library/scripts/budgets.mjs'
 import { CATALOGUE_BUDGETS } from '../../packages/templates/scripts/catalog-files.mjs'
@@ -1256,4 +1257,37 @@ test("the picture editor's first open keeps its cap and the whole editor 260 KiB
     sizes: [...sizes.slice(0, 2), { file: 'assets/layers.js', brotli: 250 * 1024 }],
   })
   assert.match(big.errors.join(), /over its budget of 260 KiB/)
+})
+
+test('the video modules load only for a video document', () => {
+  // video.md, 2 (Budgets): the timeline, the audio mix, HyperFrames and anime.js are
+  // dynamic imports of a video document, never in Design's, Slides' or Website & App's
+  // first open; the document model (video/model.ts) is every design's
+  const report = (extra) => ({
+    modules: {
+      'assets/artboard.js': [
+        '/r/packages/artboard/src/mount.ts',
+        '/r/packages/artboard/src/video/model.ts',
+      ],
+      'assets/timeline.js': ['/r/packages/artboard/src/components/video/Timeline.svelte'],
+      'assets/retime.js': ['C:\\r\\packages\\artboard\\src\\video\\retime.ts'],
+      'assets/mix.js': ['/r/packages/artboard/src/export/video/audio-mix.ts'],
+      'assets/anime.js': ['/r/node_modules/animejs/dist/modules/index.js'],
+      'assets/hyperframes.js': ['/r/node_modules/@hyperframes/core/dist/index.js'],
+    },
+    firstOpen: { design: ['assets/artboard.js'], slides: ['assets/artboard.js', ...extra] },
+  })
+  assert.deepEqual(videoFirstOpenErrors(report([])), [])
+  for (const [file, found] of [
+    ['assets/timeline.js', /components\/video\/Timeline/],
+    ['assets/retime.js', /video\/retime\.ts/],
+    ['assets/mix.js', /audio-mix\.ts/],
+    ['assets/anime.js', /animejs/],
+    ['assets/hyperframes.js', /hyperframes/],
+  ])
+    assert.match(
+      videoFirstOpenErrors(report([file])).join('\n'),
+      new RegExp(`Video code entered slides's first open: .*${found.source}`),
+      file,
+    )
 })

@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The scene's agent part (docs/spec/scene3d.md, AI and outside agents).
+import { readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, test } from 'vitest'
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three'
 import { OP_USAGE, SceneDoc, type Recipe, type RecipeBuilder } from '../src/doc/index'
@@ -9,10 +12,17 @@ import {
   createSceneAgentSurface,
   readScene,
   SCENE_OP_NAMES,
+  defaultRecipes,
+  LIBRARY_NOT_INSTALLED,
+  type ModelLibrary,
+  sceneAnimationGuide,
+  sceneGroupOps,
   sceneGuide,
   sceneGuideIndex,
   sceneOpCatalogBody,
   sceneOpsGuide,
+  librarySearch,
+  renderRequest,
   sceneTools,
   type RecipeLoader,
 } from '../src/agent/index'
@@ -33,8 +43,8 @@ const buildRecipe: RecipeBuilder = (_recipe, values = {}) => {
 const TABLE: Recipe = {
   name: 'Table',
   params: [
-    { id: 'width', value: 1.2, min: 0.4, max: 3 },
-    { id: 'height', value: 0.72, min: 0.3, max: 1.2 },
+    { id: 'width', label: 'Width', value: 1.2, min: 0.4, max: 3 },
+    { id: 'height', label: 'Height', value: 0.72, min: 0.3, max: 1.2 },
   ],
   parts: [],
 }
@@ -50,23 +60,52 @@ const recipes: RecipeLoader = async () => ({
 
 const newDoc = () => SceneDoc.create({ buildRecipe })
 
+/** the tool names a surface offers the model */
+const toolNames = async (agent: { inspect: (r: object) => Promise<unknown> }) =>
+  value(
+    (await agent.inspect({})) as { ok: true; value: { manifest: { tools: { name: string }[] } } },
+  ).manifest.tools.map((t) => t.name)
+
+const value = <T>(reply: { ok: true; value: T } | { ok: false; message: string }): T => {
+  if (!reply.ok) throw new Error(reply.message)
+  return reply.value
+}
+
 describe('scene guide', () => {
   test('the scene guide lists every operation of the catalog', async () => {
     const catalog = sceneOpCatalogBody()
     expect(catalog.ops.map((e) => e.op)).toEqual(SCENE_OP_NAMES)
     expect(SCENE_OP_NAMES).toEqual(Object.keys(OP_USAGE))
-    const ops = sceneOpsGuide()
-    for (const op of SCENE_OP_NAMES) {
-      // the usage line is the one a rejected operation names
-      expect(ops).toContain(`${op} ${OP_USAGE[op]}`)
-      expect(ops).toMatch(new RegExp(`^${op}: `, 'm'))
+    expect(catalog.groups.map((g) => g.name)).toEqual(['ops', 'animation'])
+    expect(sceneGroupOps('animation')).toEqual([
+      'key',
+      'unkey',
+      'retime',
+      'clip',
+      'clipRemove',
+      'duration',
+    ])
+    expect([...sceneGroupOps('ops'), ...sceneGroupOps('animation')].sort()).toEqual(
+      [...SCENE_OP_NAMES].sort(),
+    )
+    const texts = { ops: sceneOpsGuide(), animation: sceneAnimationGuide() }
+    for (const group of ['ops', 'animation'] as const) {
+      for (const op of sceneGroupOps(group)) {
+        // the usage line is the one a rejected operation names
+        expect(texts[group]).toContain(`${op} ${OP_USAGE[op]}`)
+        expect(texts[group]).toMatch(new RegExp(`^${op}: `, 'm'))
+      }
+      expect((await sceneGuide(group)).output).toBe(texts[group])
     }
-    expect((await sceneGuide('ops')).output).toBe(ops)
+    expect(texts.ops).not.toMatch(/^key: /m)
+    expect(texts.animation).toContain('scene clip')
     const index = sceneGuideIndex()
-    for (const topic of ['ops', 'recipe', 'gallery']) expect(index).toContain(topic)
+    for (const topic of ['ops', 'animation', 'recipe', 'gallery']) expect(index).toContain(topic)
     for (const op of SCENE_OP_NAMES) expect(index).toContain(op)
     const guide = sceneTools().find((t) => t.tool.name === 'guide')!.tool
-    expect(JSON.stringify(guide.inputSchema)).toContain('"enum":["ops","recipe","gallery"]')
+    expect(JSON.stringify(guide.inputSchema)).toContain(
+      '"enum":["ops","animation","recipe","gallery"]',
+    )
     const unknown = await sceneGuide('opz')
     expect(unknown.isError).toBe(true)
     expect(unknown.output).toContain('did you mean "ops"')
@@ -87,8 +126,8 @@ describe('scene guide', () => {
   })
 })
 
-describe('scene_read', () => {
-  test('scene_read lists ids, kinds, transforms and parameters compactly', async () => {
+describe('model3d_read', () => {
+  test('model3d_read lists ids, kinds, transforms and parameters compactly', async () => {
     const doc = newDoc()
     await doc.apply([
       {
@@ -147,7 +186,7 @@ describe('scene_read', () => {
     expect(JSON.stringify(read).length).toBeLessThan(750)
   })
 
-  test('scene_read summarises a scene past the node limit with a note', async () => {
+  test('model3d_read summarises a scene past the node limit with a note', async () => {
     const doc = newDoc()
     await doc.apply(
       Array.from({ length: 12 }, (_, i) => ({
@@ -165,10 +204,58 @@ describe('scene_read', () => {
     expect(read.more).toBe(7)
     expect(read.note).toContain('7 more node(s) not listed')
   })
+  test("model3d_read reports the animation compactly and one node's keys in full", async () => {
+    const doc = newDoc()
+    await doc.apply([
+      { op: 'add', id: 'a', node: { kind: 'primitive', shape: 'box' } },
+      { op: 'add', id: 'g', node: { kind: 'group' } },
+      { op: 'add', id: 'b', parent: 'g', node: { kind: 'primitive', shape: 'sphere' } },
+    ])
+    expect(readScene(doc).animation).toBeUndefined()
+    const result = await applyOps(doc, [
+      { op: 'duration', seconds: 2, fps: 24 },
+      { op: 'key', id: 'a', property: 'position', time: 0, value: [0, 0, 0] },
+      { op: 'key', id: 'a', property: 'position', time: 1, value: [1, 0, 0] },
+      { op: 'key', id: 'a', property: 'position', time: 2, value: [2.00001, 0, 0], ease: 'smooth' },
+      { op: 'key', id: 'b', property: 'visible', time: 0.5, value: false },
+    ])
+    expect(result).toMatchObject({ applied: true, ops: 5 })
+    const read = readScene(doc)
+    expect(read.animation).toEqual({
+      duration: 2,
+      fps: 24,
+      tracks: [
+        { id: 'a', property: 'position', keys: 3, from: 0, to: 2 },
+        { id: 'b', property: 'visible', keys: 1, from: 0.5, to: 0.5 },
+      ],
+    })
+    // one node's subtree: only its tracks
+    expect(readScene(doc, { node: 'g' }).animation!.tracks).toEqual([
+      { id: 'b', property: 'visible', keys: 1, from: 0.5, to: 0.5 },
+    ])
+    // one node's keys in full, rounded
+    expect(readScene(doc, { keys: 'a' }).animation!.tracks![0]).toEqual({
+      id: 'a',
+      property: 'position',
+      keys: [
+        { time: 0, value: [0, 0, 0], ease: 'linear' },
+        { time: 1, value: [1, 0, 0], ease: 'linear' },
+        { time: 2, value: [2, 0, 0], ease: 'smooth' },
+      ],
+    })
+    expect(() => readScene(doc, { keys: 'nope' })).toThrow('no node "nope"')
+    // an unknown animation field is named like any other
+    expect(
+      await applyOps(doc, [{ op: 'key', id: 'a', property: 'position', tme: 1 }]),
+    ).toMatchObject({
+      applied: false,
+      failure: { reason: 'op_rejected', did_you_mean: 'time', usage: `Usage: ${OP_USAGE.key}` },
+    })
+  })
 })
 
-describe('scene_apply', () => {
-  test('scene_apply rejects a bad batch naming its index, reason and usage and changes nothing', async () => {
+describe('model3d_apply', () => {
+  test('model3d_apply rejects a bad batch naming its index, reason and usage and changes nothing', async () => {
     const doc = newDoc()
     await doc.apply([{ op: 'add', id: 'a', node: { kind: 'primitive', shape: 'box' } }])
     const before = JSON.stringify(doc.describe())
@@ -199,7 +286,7 @@ describe('scene_apply', () => {
     expect(await applyOps(doc, [])).toMatchObject({ applied: false, failure: { index: 0 } })
   })
 
-  test('scene_apply names an unknown op or field with a did-you-mean', async () => {
+  test('model3d_apply names an unknown op or field with a did-you-mean', async () => {
     const doc = newDoc()
     const op = await applyOps(doc, [{ op: 'transfrom', id: 'x' }])
     expect(op).toMatchObject({
@@ -224,7 +311,7 @@ describe('scene_apply', () => {
     expect(doc.describe()).toEqual([])
   })
 
-  test('scene_apply is one undo step and returns the ids it created', async () => {
+  test('model3d_apply is one undo step and returns the ids it created', async () => {
     const doc = newDoc()
     const result = await applyOps(doc, [
       { op: 'add', id: 'a', node: { kind: 'primitive', shape: 'box' } },
@@ -240,7 +327,7 @@ describe('scene_apply', () => {
     expect(doc.canUndo).toBe(false)
   })
 
-  test('scene_apply adds a gallery recipe by its id', async () => {
+  test('model3d_apply adds a gallery recipe by its id', async () => {
     const doc = newDoc()
     const result = await applyOps(
       doc,
@@ -269,8 +356,8 @@ describe('scene_apply', () => {
   })
 })
 
-describe('scene_check', () => {
-  test('scene_check finds objects below the ground, stacked duplicates, no light, no camera and a heavy scene', async () => {
+describe('model3d_check', () => {
+  test('model3d_check finds objects below the ground, stacked duplicates, no light, no camera and a heavy scene', async () => {
     const doc = newDoc()
     expect(checkScene(doc).map((i) => i.code)).toEqual(['no_light', 'no_camera'])
     await doc.apply([
@@ -319,11 +406,6 @@ describe('scene_check', () => {
 })
 
 describe('scene agent surface', () => {
-  const value = <T>(reply: { ok: true; value: T } | { ok: false; message: string }): T => {
-    if (!reply.ok) throw new Error(reply.message)
-    return reply.value
-  }
-
   test('the scene agent surface reads, applies one undo step per call and undoes a run while it is the latest', async () => {
     const doc = newDoc()
     let selected: string[] = []
@@ -342,15 +424,15 @@ describe('scene agent surface', () => {
     const [guide, first, second, read, check] = await run('r1', [
       { name: 'guide', input: { topic: 'gallery' } },
       {
-        name: 'scene_apply',
+        name: 'model3d_apply',
         input: { ops: [{ op: 'add', id: 't', node: { kind: 'recipe', recipe: 'table' } }] },
       },
       {
-        name: 'scene_apply',
+        name: 'model3d_apply',
         input: { ops: [{ op: 'add', node: { kind: 'light', light: 'spot' } }] },
       },
-      { name: 'scene_read', input: {} },
-      { name: 'scene_check', input: {} },
+      { name: 'model3d_read', input: {} },
+      { name: 'model3d_check', input: {} },
     ])
     expect(guide!.output).toContain('table: "Table"')
     expect(first).toMatchObject({ mutated: true, summary: 'Added 1 object(s)' })
@@ -362,7 +444,7 @@ describe('scene agent surface', () => {
     ])
     // a rejected batch is an error with the failure and changes nothing
     const [bad] = await run('r2', [
-      { name: 'scene_apply', input: { ops: [{ op: 'remove', id: 'x' }] } },
+      { name: 'model3d_apply', input: { ops: [{ op: 'remove', id: 'x' }] } },
     ])
     expect(bad!.isError).toBe(true)
     expect(JSON.parse(bad!.output).failure).toMatchObject({ index: 0, reason: 'target_not_found' })
@@ -373,7 +455,7 @@ describe('scene agent surface', () => {
     // after a later edit of the user's, a run is no longer the latest
     await run('r3', [
       {
-        name: 'scene_apply',
+        name: 'model3d_apply',
         input: { ops: [{ op: 'add', node: { kind: 'primitive', shape: 'box' } }] },
       },
     ])
@@ -386,9 +468,9 @@ describe('scene agent surface', () => {
     const context = value(await agent.inspect({ selectionId: selectionId! }))
     expect(context.manifest.domain).toBe('scene3d')
     expect(context.manifest.tools.map((t) => t.name)).toEqual([
-      'scene_read',
-      'scene_apply',
-      'scene_check',
+      'model3d_read',
+      'model3d_apply',
+      'model3d_check',
       'guide',
     ])
     expect(context.selection?.summary).toBe('n1 "Box"')
@@ -408,11 +490,203 @@ describe('scene agent surface', () => {
     const agent = createSceneAgentSurface(doc)
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const assess = (ops: unknown[]) =>
-      agent.assess!({ runId: 'r', call: { id: 'c', name: 'scene_apply', input: { ops } } })
+      agent.assess!({ runId: 'r', call: { id: 'c', name: 'model3d_apply', input: { ops } } })
     expect(value(await assess([{ op: 'remove', id: 'b0' }]))).toBeNull()
     expect(
       value(await assess(Array.from({ length: 8 }, (_, i) => ({ op: 'remove', id: `b${i}` })))),
     ).toEqual({ kind: 'delete-content', count: 8, unit: 'elements' })
     agent.dispose()
+  })
+})
+
+// the same paths with the real ./recipe (no stand-ins): the guides and a gallery recipe
+describe('with the real ./recipe', () => {
+  test('the recipe and gallery guides come from ./recipe', async () => {
+    const recipe = await sceneGuide('recipe', defaultRecipes)
+    expect(recipe.isError).toBeUndefined()
+    expect(recipe.output).toContain('# Writing a recipe')
+    expect(recipe.output).toContain('"kind":"recipe"')
+    const gallery = await sceneGuide('gallery')
+    expect(gallery.isError).toBeUndefined()
+    expect(gallery.output).toContain('table: "Table"; width 1.2 (0.4 to 3)')
+    expect(gallery.output).toContain('bookcase: ')
+    expect(gallery.output.split('\n').filter((l) => /^ {2}[a-z-]+: "/.test(l))).toHaveLength(30)
+  })
+
+  test('model3d_apply adds a gallery recipe by its id', async () => {
+    const doc = SceneDoc.create()
+    const result = await applyOps(doc, [
+      { op: 'add', id: 't', node: { kind: 'recipe', recipe: 'table', params: { width: 2 } } },
+    ])
+    expect(result).toMatchObject({ applied: true, created: ['t'] })
+    const read = readScene(doc)
+    expect(read.tree[0]).toMatchObject({
+      id: 't',
+      kind: 'recipe',
+      recipe: 'Table',
+      params: { width: 2, depth: 0.7, height: 0.74 },
+    })
+    // the real build: a top and legs, about 2 m wide
+    expect(read.triangles).toBeGreaterThanOrEqual(60)
+    const resized = await applyOps(doc, [{ op: 'set', id: 't', params: { width: 1 } }])
+    expect(resized).toMatchObject({ applied: true })
+    expect(readScene(doc).tree[0]!.params).toMatchObject({ width: 1 })
+    expect(checkScene(doc).map((i) => i.code)).toEqual(['no_light', 'no_camera'])
+    doc.dispose()
+  })
+})
+
+/** a library stand-in: one model, a saved box, whose id is `kenney-test-box` */
+async function fakeLibrary(): Promise<ModelLibrary & { asked: string[] }> {
+  const source = newDoc()
+  await source.apply([{ op: 'add', node: { kind: 'primitive', shape: 'box' } }])
+  const glb = await source.save()
+  const asked: string[] = []
+  const hit = {
+    id: 'kenney-test-box',
+    name: 'Test box',
+    category: 'shapes',
+    size: [1, 1, 1] as [number, number, number],
+    triangles: 12,
+  }
+  return {
+    asked,
+    search: async (query, options) => {
+      asked.push(`${query}|${options?.category ?? ''}|${options?.limit ?? ''}`)
+      return query.includes('box') ? [hit] : []
+    },
+    bytes: async (id) => {
+      if (id !== hit.id) throw new Error(`no library model "${id}"`)
+      return glb
+    },
+  }
+}
+
+describe('the model library and pictures', () => {
+  test('model3d_apply adds a library model by its id', async () => {
+    const doc = newDoc()
+    const library = await fakeLibrary()
+    const result = await applyOps(
+      doc,
+      [
+        {
+          op: 'add',
+          id: 'm',
+          node: { kind: 'model', library: 'kenney-test-box', position: [2, 0, 0] },
+        },
+      ],
+      { library },
+    )
+    expect(result).toMatchObject({ applied: true, created: ['m'] })
+    expect(readScene(doc).tree[0]).toMatchObject({ id: 'm', kind: 'model', position: [2, 0, 0] })
+    expect(readScene(doc).triangles).toBe(12)
+    const unknown = await applyOps(doc, [{ op: 'add', node: { kind: 'model', library: 'nope' } }], {
+      library,
+    })
+    expect(unknown).toMatchObject({
+      applied: false,
+      failure: { index: 0, reason: 'target_not_found', error: 'no library model "nope"' },
+    })
+    const none = await applyOps(doc, [
+      { op: 'add', node: { kind: 'model', library: 'kenney-test-box' } },
+    ])
+    expect(none).toMatchObject({ applied: false, failure: { error: LIBRARY_NOT_INSTALLED } })
+    expect(doc.describe()).toHaveLength(1)
+  })
+
+  test('model3d_library_search lists library models, and says when the library is not installed', async () => {
+    const doc = newDoc()
+    const library = await fakeLibrary()
+    const agent = createSceneAgentSurface(doc, { library })
+    expect(await toolNames(agent)).toContain('model3d_library_search')
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const call = async (input: Record<string, unknown>) =>
+      value(
+        await agent.execute({
+          runId: 'r',
+          call: { id: 'c', name: 'model3d_library_search', input },
+        }),
+      )
+    const found = await call({ query: 'box', category: 'shapes', limit: 5 })
+    expect(JSON.parse(found.output).results).toEqual([
+      expect.objectContaining({ id: 'kenney-test-box', name: 'Test box', size: [1, 1, 1] }),
+    ])
+    expect(library.asked).toEqual(['box|shapes|5'])
+    expect(JSON.parse((await call({ query: 'tree' })).output)).toMatchObject({ results: [] })
+    expect((await call({})).isError).toBe(true)
+    agent.dispose()
+    // without a library the tool is left out, and the shared answer says why
+    const bare = createSceneAgentSurface(doc)
+    expect(await toolNames(bare)).not.toContain('model3d_library_search')
+    expect(await librarySearch(undefined, { query: 'box' })).toEqual({
+      output: LIBRARY_NOT_INSTALLED,
+      isError: true,
+    })
+    bare.dispose()
+  })
+
+  test("model3d_render renders through the editor's hook and is absent without it", async () => {
+    const doc = newDoc()
+    const asked: unknown[] = []
+    const agent = createSceneAgentSurface(doc, {
+      render: async (request) => {
+        asked.push(request)
+        return `Rendered a ${request.width} × ${request.height} ${request.format.toUpperCase()}`
+      },
+    })
+    expect(await toolNames(agent)).toContain('model3d_render')
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const render = async (input: Record<string, unknown>) =>
+      value(await agent.execute({ runId: 'r', call: { id: 'c', name: 'model3d_render', input } }))
+    expect((await render({})).output).toBe('Rendered a 1920 × 1080 PNG')
+    expect(
+      (await render({ width: 800, height: 600, format: 'webp', transparent: true })).output,
+    ).toBe('Rendered a 800 × 600 WEBP')
+    expect(asked).toEqual([
+      { width: 1920, height: 1080, format: 'png', transparent: false },
+      { width: 800, height: 600, format: 'webp', transparent: true },
+    ])
+    const bad = await render({ format: 'jpeg', transparent: true })
+    expect(bad).toMatchObject({ isError: true })
+    expect(bad.output).toContain('JPEG cannot be transparent')
+    expect(renderRequest({ width: 9000 })).toContain('16 to 8192')
+    expect(asked).toHaveLength(2)
+    agent.dispose()
+    const plain = createSceneAgentSurface(doc)
+    expect(await toolNames(plain)).not.toContain('model3d_render')
+    plain.dispose()
+  })
+})
+
+describe('loading', () => {
+  test("the agent stays out of the document, the view and the editor's first open", () => {
+    const here = dirname(fileURLToPath(import.meta.url))
+    const files = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory()
+          ? files(join(dir, e.name))
+          : /\.(ts|svelte)$/.test(e.name)
+            ? [join(dir, e.name)]
+            : [],
+      )
+    // a static import (type-only imports are erased); import('…') on use is fine
+    const staticAgent = (file: string, pattern: RegExp) =>
+      [
+        ...readFileSync(file, 'utf8').matchAll(
+          /^\s*import\s+(?!type\b)[^'"]*?from\s+['"]([^'"]+)['"]/gm,
+        ),
+      ]
+        .map((m) => m[1]!)
+        .filter((source) => pattern.test(source))
+        .map((source) => `${file}: ${source}`)
+    const core = ['doc', 'view', 'io', 'anim', 'render', 'recipe'].flatMap((d) =>
+      files(join(here, '../src', d)),
+    )
+    expect(core.length).toBeGreaterThan(10)
+    expect(core.flatMap((f) => staticAgent(f, /(^|\/)agent(\/|$)/))).toEqual([])
+    const editor = join(here, '../../../apps/scene3d/src')
+    const editorFiles = files(editor)
+    expect(editorFiles.length).toBeGreaterThan(0)
+    expect(editorFiles.flatMap((f) => staticAgent(f, /scene3d-core\/(src\/)?agent/))).toEqual([])
   })
 })

@@ -293,6 +293,20 @@ export default {
   'export.png.backgroundCustom': 'Własny kolor',
   'export.png.backgroundColorAria': 'Własny kolor tła',
   'export.png.output': 'Wynik',
+  'export.video.mp4': 'Wideo (MP4)',
+  'export.video.webm': 'Wideo (WebM)',
+  'export.gif': 'Animowany GIF',
+  'export.frames': 'Sekwencja klatek (ZIP)',
+  'export.fps': 'Klatki na sekundę',
+  'export.progress': 'Klatka {n} z {total}',
+  'export.progressRealtime': 'Nagrywanie w czasie rzeczywistym, klatka {n} z {total}',
+  'export.cancel': 'Anuluj',
+  'export.video.unsupported':
+    'Ta przeglądarka nie może eksportować wideo. Użyj najnowszej wersji Chrome, Edge, Firefox lub Safari.',
+  'export.video.fallbackWebm':
+    'Ta przeglądarka nie może zapisać MP4, więc wideo zapisano jako WebM.',
+  'export.video.fallbackMp4':
+    'Ta przeglądarka nie może zapisać WebM, więc wideo zapisano jako MP4.',
 
   'toast.notifications': 'Powiadomienia',
   'toast.dismiss': 'Zamknij powiadomienie',
@@ -464,6 +478,8 @@ export default {
     'Położenie z rozdzielonymi wymiarami w {path}.p zostało połączone w ścieżki x/y.',
   'io.lottie.animatedAnchor':
     'Animowany punkt zakotwiczenia w {path}.a nie jest obsługiwany; użyto jego pierwszej wartości.',
+  'io.lottie.animatedSkew':
+    'Animowane pochylenie w {path} nie jest obsługiwane; użyto jego pierwszej wartości.',
   'io.lottie.skewIgnored': 'Pochylenie w {path} nie jest obsługiwane i zostało pominięte.',
   'io.lottie.duplicateId': 'Zduplikowany identyfikator węzła Lottie „{id}” został zastąpiony.',
   'io.lottie.animatedFillOpacity':
@@ -502,4 +518,35 @@ export default {
   'io.lottie.unsupportedAsset': 'Nieobsługiwany zasób {type} „{id}” został pominięty.',
   'io.lottie.fontsSkipped':
     'Czcionki i glify tekstu Lottie nie są obsługiwane i zostały pominięte.',
+  // Bones (docs/spec/svg-bones.md)
+  'bones.tool': 'Kość',
+  'bones.toolKey': 'B',
+  'bones.toolShortcut': 'Narzędzie Kość',
+  'bones.toolDesignOnly': '{tool} ({shortcut}): tylko w trybie projektowania',
+  'bones.panel': 'Kości',
+  'bones.treeLabel': 'Drzewo kości',
+  'bones.empty':
+    'Brak kości. W trybie projektowania wybierz narzędzie Kość (B) i przeciągnij od stawu do końca.',
+  'bones.kind': 'Kość',
+  'bones.section': 'Kość',
+  'bones.name': 'Nazwa kości',
+  'bones.nameShort': 'Nazwa',
+  'bones.length': 'Długość',
+  'bones.delete': 'Usuń kość',
+  'bones.ikHeading': 'IK',
+  'bones.ikTarget': 'Cel IK',
+  'bones.addIk': 'Dodaj IK',
+  'bones.oneBone': 'Jedna kość',
+  'bones.flipBend': 'Odwróć zgięcie',
+  'bones.flipBendNamed': 'Odwróć zgięcie: {name}',
+  'bones.removeIk': 'Usuń IK',
+  'bones.removeIkNamed': 'Usuń: {name}',
+  'bones.attachField': 'Kość',
+  'bones.none': 'Brak',
+  'bones.attachTo': 'Dołącz do kości',
+  'bones.detach': 'Odłącz od kości',
+  'bones.attachedTo': 'Dołączono do: {name}',
+  'bones.ikDrivenTrack':
+    'Rozwiązywane przez IK: ta ścieżka obrotu jest ignorowana, dopóki istnieje ograniczenie',
+  'bones.showBones': 'Pokaż kości',
 } satisfies Record<EnglishKey, string>

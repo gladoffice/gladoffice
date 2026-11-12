@@ -14,6 +14,7 @@
     | 'anchorCorner'
     | 'anchorSmooth'
     | 'anchorSymmetric'
+    | 'bone'
     | 'chevronDown'
     | 'chevronRight'
     | 'close'
@@ -105,6 +106,7 @@
     warning: lucide.TriangleAlert,
     error: lucide.CircleX,
     info: lucide.Info,
+    bone: lucide.Bone,
   }
 </script>
 

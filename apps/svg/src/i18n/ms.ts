@@ -291,6 +291,20 @@ export default {
   'export.png.backgroundCustom': 'Warna tersuai',
   'export.png.backgroundColorAria': 'Warna latar belakang tersuai',
   'export.png.output': 'Output',
+  'export.video.mp4': 'Video (MP4)',
+  'export.video.webm': 'Video (WebM)',
+  'export.gif': 'GIF teranimasi',
+  'export.frames': 'Jujukan bingkai (ZIP)',
+  'export.fps': 'Bingkai sesaat',
+  'export.progress': 'Bingkai {n} daripada {total}',
+  'export.progressRealtime': 'Merakam dalam masa nyata, bingkai {n} daripada {total}',
+  'export.cancel': 'Batal',
+  'export.video.unsupported':
+    'Pelayar ini tidak dapat mengeksport video. Gunakan Chrome, Edge, Firefox atau Safari yang terkini.',
+  'export.video.fallbackWebm':
+    'Pelayar ini tidak dapat menulis MP4, jadi video disimpan sebagai WebM.',
+  'export.video.fallbackMp4':
+    'Pelayar ini tidak dapat menulis WebM, jadi video disimpan sebagai MP4.',
 
   'toast.notifications': 'Pemberitahuan',
   'toast.dismiss': 'Tutup pemberitahuan',
@@ -461,6 +475,8 @@ export default {
     'Kedudukan dimensi terpisah pada {path}.p telah digabungkan menjadi trek x/y.',
   'io.lottie.animatedAnchor':
     'Titik sauh teranimasi pada {path}.a tidak disokong; nilai pertamanya digunakan.',
+  'io.lottie.animatedSkew':
+    'Condong teranimasi pada {path} tidak disokong; nilai pertamanya digunakan.',
   'io.lottie.skewIgnored': 'Transformasi condong pada {path} tidak disokong dan telah diabaikan.',
   'io.lottie.duplicateId': 'ID nod Lottie pendua “{id}” telah diganti.',
   'io.lottie.animatedFillOpacity':
@@ -499,4 +515,34 @@ export default {
     'Dokumen Lottie menggunakan lapisan 3D; kandungan bentuk yang disokong telah diimport sebagai 2D.',
   'io.lottie.unsupportedAsset': '{type} “{id}” yang tidak disokong telah dilangkau.',
   'io.lottie.fontsSkipped': 'Fon dan glif teks Lottie tidak disokong dan telah dilangkau.',
+  // Bones (docs/spec/svg-bones.md)
+  'bones.tool': 'Tulang',
+  'bones.toolKey': 'B',
+  'bones.toolShortcut': 'Alat Tulang',
+  'bones.toolDesignOnly': '{tool} ({shortcut}): Mod Reka Bentuk sahaja',
+  'bones.panel': 'Tulang',
+  'bones.treeLabel': 'Pepohon tulang',
+  'bones.empty':
+    'Belum ada tulang. Dalam mod Reka Bentuk, pilih alat Tulang (B) dan seret dari sendi ke hujung.',
+  'bones.kind': 'Tulang',
+  'bones.section': 'Tulang',
+  'bones.name': 'Nama tulang',
+  'bones.nameShort': 'Nama',
+  'bones.length': 'Panjang',
+  'bones.delete': 'Padam tulang',
+  'bones.ikHeading': 'IK',
+  'bones.ikTarget': 'Sasaran IK',
+  'bones.addIk': 'Tambah IK',
+  'bones.oneBone': 'Satu tulang',
+  'bones.flipBend': 'Songsangkan lenturan',
+  'bones.flipBendNamed': 'Songsangkan lenturan {name}',
+  'bones.removeIk': 'Buang IK',
+  'bones.removeIkNamed': 'Buang {name}',
+  'bones.attachField': 'Tulang',
+  'bones.none': 'Tiada',
+  'bones.attachTo': 'Lekatkan pada tulang',
+  'bones.detach': 'Tanggalkan daripada tulang',
+  'bones.attachedTo': 'Dilekatkan pada {name}',
+  'bones.ikDrivenTrack': 'Diselesaikan oleh IK: trek putaran ini diabaikan selagi kekangan wujud',
+  'bones.showBones': 'Tunjukkan tulang',
 } satisfies Record<EnglishKey, string>

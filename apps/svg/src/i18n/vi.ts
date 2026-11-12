@@ -114,7 +114,7 @@ export default {
   'props.polygon': 'Đa giác',
   'props.pointCount': 'Số điểm',
   'props.path': 'Đường dẫn',
-  'props.pathData': 'Path d',
+  'props.pathData': 'Đường dẫn d',
 
   'nodeEdit.hintSelectPath': 'Chọn một đường dẫn để chỉnh sửa các node của nó',
   'nodeEdit.hintUnparsable':
@@ -248,9 +248,9 @@ export default {
   'easing.easeInCubic': 'Ease in bậc ba',
   'easing.easeOutCubic': 'Ease out bậc ba',
   'easing.easeInOutCubic': 'Ease in-out bậc ba',
-  'easing.easeInBack': 'Ease in back',
-  'easing.easeOutBack': 'Ease out back',
-  'easing.easeInOutBack': 'Ease in-out back',
+  'easing.easeInBack': 'Ease in lùi',
+  'easing.easeOutBack': 'Ease out lùi',
+  'easing.easeInOutBack': 'Ease in-out lùi',
   'easing.easeOutBounce': 'Ease out nảy',
   'easing.easeOutElastic': 'Ease out đàn hồi',
 
@@ -292,6 +292,20 @@ export default {
   'export.png.backgroundCustom': 'Màu tùy chỉnh',
   'export.png.backgroundColorAria': 'Màu nền tùy chỉnh',
   'export.png.output': 'Đầu ra',
+  'export.video.mp4': 'Video (MP4)',
+  'export.video.webm': 'Video (WebM)',
+  'export.gif': 'GIF động',
+  'export.frames': 'Chuỗi khung hình (ZIP)',
+  'export.fps': 'Khung hình mỗi giây',
+  'export.progress': 'Khung hình {n} trên {total}',
+  'export.progressRealtime': 'Đang ghi theo thời gian thực, khung hình {n} trên {total}',
+  'export.cancel': 'Hủy',
+  'export.video.unsupported':
+    'Trình duyệt này không thể xuất video. Hãy dùng Chrome, Edge, Firefox hoặc Safari phiên bản mới.',
+  'export.video.fallbackWebm':
+    'Trình duyệt này không thể ghi MP4 nên video đã được lưu dưới dạng WebM.',
+  'export.video.fallbackMp4':
+    'Trình duyệt này không thể ghi WebM nên video đã được lưu dưới dạng MP4.',
 
   'toast.notifications': 'Thông báo',
   'toast.dismiss': 'Đóng thông báo',
@@ -460,6 +474,8 @@ export default {
   'io.lottie.splitPosition': 'Vị trí tách theo chiều tại {path}.p đã được gộp thành các track x/y.',
   'io.lottie.animatedAnchor':
     'Điểm neo hoạt ảnh tại {path}.a không được hỗ trợ; đã dùng giá trị đầu tiên của nó.',
+  'io.lottie.animatedSkew':
+    'Skew hoạt ảnh tại {path} không được hỗ trợ; đã dùng giá trị đầu tiên của nó.',
   'io.lottie.skewIgnored': 'Biến đổi nghiêng (skew) tại {path} không được hỗ trợ và đã bị bỏ qua.',
   'io.lottie.duplicateId': 'ID node Lottie “{id}” bị trùng nên đã được thay thế.',
   'io.lottie.animatedFillOpacity':
@@ -495,4 +511,34 @@ export default {
   'io.lottie.unsupportedAsset': '{type} “{id}” không được hỗ trợ nên đã bị bỏ qua.',
   'io.lottie.fontsSkipped':
     'Phông chữ và glyph văn bản của Lottie không được hỗ trợ nên đã bị bỏ qua.',
+  // Bones (docs/spec/svg-bones.md)
+  'bones.tool': 'Xương',
+  'bones.toolKey': 'B',
+  'bones.toolShortcut': 'Công cụ Xương',
+  'bones.toolDesignOnly': '{tool} ({shortcut}): Chỉ dùng ở chế độ Thiết kế',
+  'bones.panel': 'Xương',
+  'bones.treeLabel': 'Cây xương',
+  'bones.empty':
+    'Chưa có xương nào. Ở chế độ Thiết kế, hãy chọn công cụ Xương (B) rồi kéo từ khớp đến đầu mút.',
+  'bones.kind': 'Xương',
+  'bones.section': 'Xương',
+  'bones.name': 'Tên xương',
+  'bones.nameShort': 'Tên',
+  'bones.length': 'Chiều dài',
+  'bones.delete': 'Xóa xương',
+  'bones.ikHeading': 'IK',
+  'bones.ikTarget': 'Mục tiêu IK',
+  'bones.addIk': 'Thêm IK',
+  'bones.oneBone': 'Một xương',
+  'bones.flipBend': 'Đảo chiều gập',
+  'bones.flipBendNamed': 'Đảo chiều gập của {name}',
+  'bones.removeIk': 'Xóa IK',
+  'bones.removeIkNamed': 'Xóa {name}',
+  'bones.attachField': 'Xương',
+  'bones.none': 'Không có',
+  'bones.attachTo': 'Gắn vào xương',
+  'bones.detach': 'Tách khỏi xương',
+  'bones.attachedTo': 'Đã gắn vào {name}',
+  'bones.ikDrivenTrack': 'Do IK giải: track xoay này bị bỏ qua khi ràng buộc còn tồn tại',
+  'bones.showBones': 'Hiện xương',
 } satisfies Record<EnglishKey, string>
