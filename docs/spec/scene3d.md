@@ -796,7 +796,11 @@ renders a picture. Outside agents get the same through the CLI and MCP tools
 `guide("3d", …)`, following the `*_read` / `*_apply` / `guide` conventions of the other
 kinds. Every AI control is hidden until a provider is configured, and the agent's code
 (catalog, guide, surface) loads only when the agent is first used: it is never in the
-editor's first open.
+editor's first open. The user's standing instructions for the 3D editor
+(AI settings › Instructions, row "3D", kind `scene3d`; [ai.md](ai.md), Instructions) go
+into the system prompt of each Send of its dock, as for every editor (test
+`the 3D editor keeps its own instructions, listed in the settings dialog and sent by its
+dock`).
 
 The animation operations have their own guide group (`guide("3d", "animation")`), and so
 do the modelling operations `mesh` and `boolean` (`guide("3d", "modelling")`); a

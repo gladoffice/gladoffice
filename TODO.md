@@ -555,16 +555,16 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
     - [ ] The 3D editor's first open is 13 files on beta (budget 12) until next's sync 5: the extra file is the shared `trusted-types` chunk of next's Trusted Types rule, which next 8434b7aa9d moves into the shared helpers (`apps/web/config/shared-helpers.ts`); the budget stays 12.
     - [x] 3D clips in the Video editor (beta 4e8166ae07): a 3D model on a video timeline, drawn in the preview and the export.
     - [x] A plain GLB plays only each model's first clip (beta f1a810d7f2).
+    - [x] AI settings › Instructions has a 3D row (kind `scene3d`); its text goes into the 3D dock's system prompt (feat/3d-ai-row).
     - [x] Edit in 3D editor as a linked tab, live 3D in exported websites, the model library in Slides' and Design's Insert, 3D pictures in Docs (Word 365 `am3d`).
     - [ ] Later: a 3D generation provider; physics.
     - [ ] Follow-ups: the HyperFrames and HTML exports show the poster for a 3D clip; the Insert › 3D model button should follow next's lazy ribbon-tab pattern once perf/docs-first-open reaches beta.
   - For the owner:
-    - Kind colour: 3D keeps `#F57C00` (accent `#B34A00`, dark `#FFA94D`), owner decision 2026-11-12 (Beta palette: SVG brown `#795548`, 3D orange `#F57C00`, Video indigo `#4F52E5`); the clash is resolved (the SVG editor moved to brown `#795548`, shell.md).
+    - [x] Decided (owner, 2026-11-12): kind colour: 3D keeps `#F57C00` (accent `#B34A00`, dark `#FFA94D`) (Beta palette: SVG brown `#795548`, 3D orange `#F57C00`, Video indigo `#4F52E5`); the clash is resolved (the SVG editor moved to brown `#795548`, shell.md).
     - Quaternius is left out of the model library: its licence page (Quaternius Asset License 1.0, 2026-08-28) forbids redistribution as an asset pack although pack pages still say CC0.
     - Hosting the library: upload `models-20261112-01.tar` and `models-20261112b-01.tar` (`bun run assets:upload --run`) and deploy the template site; until then the browser says the library is not available.
-    - Video export reuses Mediabunny (MPL-2.0), the muxer the Video viewer, Design and Music already use; without it only GIF remains.
+    - [x] Decided (owner, 2026-11-12): video export reuses Mediabunny under MPL-2.0 (accepted), the muxer the Video viewer, Design and Music already use.
     - PowerPoint 3D was written from Microsoft's documentation and SDK sample; a real PowerPoint 365 deck is needed to confirm the facts marked unverified in pptx-3d.md (an animated .glb rotated and resized, a Morph slide, a Turntable animation, Pan & Zoom, a lighting preset).
-    - Per-editor AI instructions (AI settings) have no 3D row yet.
     - Owner decision (2026-11-12): Add frames what it adds, as Frame selection does, so a small object (the 8 cm Mug) is not tiny; undo leaves the view (scene3d.md, The editor; branch feat/3d-add-frame).
     - [x] Owner decision (2026-11-12) done: after the light-aim fix, Rendered shading with shadows was re-checked in Chromium on the final build (`../tmp/beta-3d/e2e/shots/15c-rendered-shadows-after-fix.png`, `s2-*.png`): the plane is lit and objects cast soft shadows; the contact-edge speckle was fixed at beta 532f08c15f (PCF radius 1.5), and the X/Y/Z fields show whole values.
     - By eye: Rendered shading with shadows after the light fix, the selection outline in both themes, the 390 px drawers (`../tmp/beta-3d/e2e/shots/`).

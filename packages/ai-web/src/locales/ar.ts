@@ -65,6 +65,7 @@ export default {
   editor_code: 'الكود والنص',
   editor_music: 'موسيقى',
   editor_svg: 'SVG',
+  editor_scene3d: 'ثلاثي الأبعاد',
   rememberDesktop: 'تذكّر مفاتيحي في سلسلة مفاتيح النظام',
   rememberNoteDesktop:
     'غير محدد: في الذاكرة فقط، ويُمسح عند إغلاق GladOffice أو إعادة تحميل هذه النافذة. محدد: تُخزَّن في سلسلة مفاتيح النظام لديك (Keychain في macOS، وCredential Manager في Windows، وSecret Service في Linux) حتى تنساها. لا تستخدم مفتاحًا مشتركًا أبدًا.',

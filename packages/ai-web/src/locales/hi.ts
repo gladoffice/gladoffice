@@ -65,6 +65,7 @@ export default {
   editor_code: 'कोड और टेक्स्ट',
   editor_music: 'संगीत',
   editor_svg: 'SVG',
+  editor_scene3d: '3D',
   rememberDesktop: 'अपनी कुंजियाँ सिस्टम कीचेन में याद रखें',
   rememberNoteDesktop:
     'अनचेक: कुंजी केवल मेमोरी में रहती है और GladOffice बंद होने या इस विंडो के रीलोड होने पर मिट जाती है। चेक: कुंजी सिस्टम कीचेन (macOS पर Keychain, Windows पर Credential Manager, Linux पर Secret Service) में तब तक रहती है जब तक आप उसे हटा नहीं देते। कभी भी साझा कुंजी इस्तेमाल न करें।',
