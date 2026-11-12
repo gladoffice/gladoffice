@@ -11,6 +11,7 @@
 import { readFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import { expect, type Locator, type Page, type TestInfo } from '@playwright/test'
+import { decodeTextAs } from '@gladoffice/platform/text'
 import { dropFile, editor, fileMenuItem, repoRoot, saveDownload, type PageKind } from '../helpers'
 import {
   epubInfo,
@@ -464,7 +465,6 @@ function encoding(file: string, sample: string, back?: string): ViewerCase {
       await page.keyboard.press('Control+End')
       await page.keyboard.type('!')
       const { path, bytes } = await saveAs(page, info, file, '', 'txt')
-      const { decodeTextAs } = await import('@gladoffice/platform/text')
       const text = decodeTextAs(bytes, (back ?? 'utf-8') as never).text
       expect(text).toContain(sample)
       expect(text).toContain('!')
