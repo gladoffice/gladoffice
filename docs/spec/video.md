@@ -806,8 +806,14 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
     and `splitElement {id, at, newId?}` (video and audio elements only; `at` at least
     100 ms inside the element's time); `design read` adds `kind`, `source` (the length)
     and `clip` to a media element's entry; `design check` warns `video-clip`.
-  - Not yet: the HTML export plays no fades; the CLI's `render --time` shows a video
-    element's poster (it cannot decode video without new dependencies).
+  - HTML export: a clip's fades ramp its volume in the page's media script (`shells.ts`,
+    outside the player runtime): `data-fade-in`/`-out` in seconds of the clip, and
+    `data-media-end` (seconds into the source) when the element's time has an end. While
+    the clip plays, each frame sets the volume to its own volume times a linear ramp
+    from `data-media-start` over the fade in and down to the clip's end (else the
+    source's end) over the fade out, both scaled by the rate; silent past the end.
+  - Not yet: the CLI's `render --time` shows a video element's poster (it cannot decode
+    video without new dependencies).
 - Not here: transitions between two clips on one scene, time-stretching that keeps the
   pitch, reverse playback, cropping and colour correction of video (the Format panel's
   existing picture tools apply where they already do), proxies for large files.

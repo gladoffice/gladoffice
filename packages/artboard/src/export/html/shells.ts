@@ -301,14 +301,28 @@ var artboardSound = (function () {
 
 /**
  * each exported clip plays at the volume set in the editor; a video's clip at its rate and
- * from its offset when it starts below it (docs/spec/video.md, 11)
+ * from its offset when it starts below it, its volume ramped over its fades while it plays
+ * (docs/spec/video.md, 11)
  */
 const MEDIA_RUNTIME = `
 [].forEach.call(document.querySelectorAll('video,audio'), function (m) {
   var v = m.getAttribute('data-volume'), r = +m.getAttribute('data-playback-rate'), o = +m.getAttribute('data-media-start');
+  var fi = +m.getAttribute('data-fade-in') * (r || 1), fo = +m.getAttribute('data-fade-out') * (r || 1), e = +m.getAttribute('data-media-end');
   if (v) m.volume = +v;
   if (r) m.defaultPlaybackRate = m.playbackRate = r;
   if (o) m.addEventListener('play', function () { if (m.currentTime < o) m.currentTime = o; });
+  if (fi || fo) {
+    var base = m.volume;
+    var ramp = function () {
+      var t = m.currentTime, end = e || m.duration, g = 1;
+      if (fi) g = Math.min(g, (t - o) / fi);
+      if (fo && end) g = Math.min(g, (end - t) / fo);
+      m.volume = base * Math.max(0, Math.min(1, g));
+      if (!m.paused) requestAnimationFrame(ramp);
+    };
+    m.addEventListener('play', function () { requestAnimationFrame(ramp); });
+    m.addEventListener('seeked', ramp);
+  }
 });
 `
 
