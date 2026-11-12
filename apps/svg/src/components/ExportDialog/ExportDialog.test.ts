@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { fireEvent, render } from '@testing-library/svelte'
+import { strFromU8, unzipSync } from 'fflate'
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -143,7 +144,14 @@ describe('ExportDialog', () => {
   it('export tabs run SVG, PNG, then the animated formats, and say why video is off', () => {
     const still = open(createDefaultProject())
     const tabs = [...still.container.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)
-    expect(tabs).toEqual(['Static SVG', 'PNG', 'Animated SVG', 'Lottie', ...MEDIA_TABS])
+    expect(tabs).toEqual([
+      'Static SVG',
+      'PNG',
+      'Animated SVG',
+      'Lottie',
+      'dotLottie',
+      ...MEDIA_TABS,
+    ])
     const reason = 'Add animation to export video or GIF.'
     expect(MEDIA_TABS.map((label) => still.tab(label).title)).toEqual(MEDIA_TABS.map(() => reason))
     expect(still.container.querySelector('.export-dialog-reason')!.textContent).toBe(reason)
@@ -252,6 +260,37 @@ describe('ExportDialog', () => {
       )
       fakes.settle?.('done')
       localStorage.removeItem('gladoffice-svg-export-text')
+    },
+    SLOW,
+  )
+
+  it(
+    'the dotLottie tab saves a .lottie with the Lottie warnings',
+    async () => {
+      const dialog = open(textProject())
+      await fireEvent.click(dialog.tab('Lottie'))
+      const warnings = () =>
+        [...dialog.container.querySelectorAll('.export-warning-list li')].map(
+          (item) => item.textContent,
+        )
+      const lottieWarnings = warnings()
+      expect(lottieWarnings.length).toBeGreaterThan(0)
+      await fireEvent.click(dialog.tab('dotLottie'))
+      expect(dialog.filename()).toBe('Logo.lottie')
+      expect(warnings()).toEqual(lottieWarnings)
+      expect(dialog.button('Copy to clipboard')).toBeUndefined()
+      await fireEvent.click(dialog.button('Download')!)
+      await vi.waitFor(() => expect(dialog.exportFile).toHaveBeenCalledOnce(), WAIT)
+      const [file] = dialog.exportFile.mock.calls[0] as unknown as [
+        { name: string; mimeType: string; bytes: Uint8Array },
+      ]
+      expect(file.name).toBe('Logo.lottie')
+      expect(file.mimeType).toBe('application/zip')
+      const files = unzipSync(file.bytes)
+      expect(JSON.parse(strFromU8(files['manifest.json']!))).toMatchObject({
+        animations: [{ id: 'Logo' }],
+      })
+      expect(JSON.parse(strFromU8(files['animations/Logo.json']!))).toMatchObject({ nm: 'Logo' })
     },
     SLOW,
   )

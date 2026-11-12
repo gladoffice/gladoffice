@@ -290,6 +290,7 @@ export default {
   'export.animatedSvg': 'ऐनिमेटेड SVG',
   'export.staticSvg': 'स्थिर SVG',
   'export.lottie': 'Lottie',
+  'export.dotLottie': 'dotLottie',
   'export.png': 'PNG',
   'export.png.outputSize': '{width}×{height} px',
   'export.filename': 'फ़ाइल का नाम',

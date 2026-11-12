@@ -292,6 +292,7 @@ export default {
   'export.animatedSvg': 'SVG hoạt ảnh',
   'export.staticSvg': 'SVG tĩnh',
   'export.lottie': 'Lottie',
+  'export.dotLottie': 'dotLottie',
   'export.png': 'PNG',
   'export.png.outputSize': '{width}×{height} px',
   'export.filename': 'Tên tệp',
