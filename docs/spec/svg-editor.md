@@ -106,6 +106,30 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
 - **Navigation:** the wheel pans the canvas (Shift + wheel sideways), Ctrl/Cmd + wheel zooms
   at the pointer; Ctrl/Cmd+= and Ctrl/Cmd+- zoom in and out, Ctrl/Cmd+0 fits the artboard,
   Ctrl/Cmd+1 shows it at 100 %.
+- **New documents** are white (`background` `#ffffff`). **Add stroke** gives a dark
+  neutral stroke (`#171a21`, 2 px), never the fill's blue, so the click shows.
+- **Artboard settings** (owner decision, 2026-11-12): with nothing selected, Properties
+  shows an **Artboard** section in place of "No selection": Width, Height and Background
+  (the colour picker with None and Solid only; None is transparent). Each change is one
+  undoable project command; typing in a field merges into one step. The canvas paints the
+  background, a checkerboard for None. Every export and the export preview agree with
+  it: the saved file, static and animated SVG write a background `<rect>` first
+  (`data-artboard-background`, which the importer reads back as the background, not as
+  a layer); PNG, frame sequence and video use it as the "Project color"; Lottie writes a
+  solid layer at the bottom. None writes nothing (transparent; video stays white).
+- **Empty canvas:** the "Empty canvas" card shows only while the document is empty, the
+  Select tool is active and nothing is being drawn; any other tool or a draft hides it.
+- **Properties layout:** the Transform section is two equal columns, X and Y, then W and
+  H, then Rotation on a row of its own; Skew, Scale X, Scale Y and Anchor are in a
+  collapsed **More** group. Labels are full words (Rotation, Skew, Scale X, Scale Y),
+  never symbols or cut words.
+- **Colour picker:** the popover stays inside the window and the panel: it opens below its
+  swatch, above it when there is more room there, and scrolls inside itself when neither
+  side has room. It draws above the later sections of the panel. Escape closes the
+  picker only (the selection stays) and returns focus to its swatch.
+- **Menus:** Edit, View and Help close on Escape (focus back on the menu's button, the
+  selection kept); while one is open, pointing at another opens that one.
+- **Layers:** renaming a layer (double-click) selects the old name, so typing replaces it.
 - **Drawing tools:** while a shape, text, polygon or pen tool is active, one hint line at the
   bottom of the canvas says how to use it. The pen and polygon tools draw a line from the
   last point to the pointer between clicks; while their draft has points, Ctrl/Cmd+Z and
@@ -380,6 +404,16 @@ Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
 - `the pen draws a line to the pointer between clicks`
 - `Ctrl+Z and Backspace remove the last pen or polygon point`
 - `the active drawing tool shows its hint`
+- `a new document is white and Add stroke gives a dark stroke`
+- `with nothing selected Properties edits the artboard size and background in undoable steps`
+- `the artboard background is written to every export and read back on import`
+- `a background of None exports transparent and imports as None`
+- `the empty canvas card hides while a drawing tool is active`
+- `the transform section shows full labels with Skew and Scale under More`
+- `the colour popover flips above its swatch when there is no room below`
+- `Escape in the colour picker closes it and keeps the selection`
+- `Escape closes the Edit menu and hovering another menu opens it`
+- `renaming a layer selects its old name`
 - `an animation exports to MP4, WebM, GIF and a frame sequence with the planned frame
 count`
 - Artwork in Design and Video (that section names the rest): `an svg file becomes a

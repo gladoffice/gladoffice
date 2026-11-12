@@ -318,7 +318,9 @@ describe('static export of a rigged project', () => {
       frames.push(svg)
       return new Uint8Array([1])
     })
-    expect(frames).toEqual([turned])
+    // PNG frames paint their own ground (here none), not the artboard's
+    const frame = (svg: string) => svg.replace(/<rect data-artboard-background[^>]*>/, '')
+    expect(frames).toEqual([frame(turned)])
 
     // Design mode: the setup pose, whatever the bone tracks say at the playhead
     const setup = exportStaticSvg(project, 1000, { setupPose: true })
@@ -332,6 +334,6 @@ describe('static export of a rigged project', () => {
         return new Uint8Array([1])
       },
     )
-    expect(frames).toEqual([turned, setup])
+    expect(frames).toEqual([frame(turned), frame(setup)])
   })
 })
