@@ -615,9 +615,11 @@ The contract below is what the samples line delivers and what the shell reads.
   once); a translations file is a dynamic import per language. Every build copies
   `files/` as it is (`writeMusicLibrary`) into the template files' `svg/` folder:
   `dist-tmpl/svg/` on the template site (`https://tmpl0.gladoffice.com/svg/`) with
-  `GLADOFFICE_TEMPLATES_URL`, else `dist/templates/svg/`. The template site's headers,
-  the CSP's image sources for the template site and the service worker's template cache
-  apply as for templates. Dev servers and unit tests read `apps/svg/samples/files/`
+  `GLADOFFICE_TEMPLATES_URL`, else `dist/templates/svg/` (`writeSvgSamples`,
+  `apps/web/config/music-library.ts`; nothing while there are none). The template site's
+  headers and the service worker's template cache apply as for templates; a build with a
+  template site always allows it as an image source (the samples, their thumbnails and the
+  model library's), also when picture sites serve the template pictures. Dev servers and unit tests read `apps/svg/samples/files/`
   (a `/@fs/` URL). `sampleUrl(id)` and `sampleThumbUrl(id)` (`src/samples.ts`) are the one
   place a build turns a sample into a URL; nothing names a third-party host.
 
@@ -628,17 +630,21 @@ The contract below is what the samples line delivers and what the shell reads.
   - artboard: width and height whole px, each 64–2048, the longer side at most 3 times
     the shorter; it equals the manifest's `width` and `height`;
   - frame rate 24, 30 or 60 fps; an animated sample (one track or more) lasts
-    500–30,000 ms; a static sample (no track) is allowed, at most a few of them;
-  - bones as svg-bones.md makes them; every sample exports to Lottie with **no export
-    warnings** (`exportLottie(project).warnings` empty) and to dotLottie;
-  - text: few words, or none, since the artwork is never translated (words stay as
-    written in every language; numbers, symbols and a monogram are best), in a GladOffice
-    font **by name** (a family of `HOSTED`, `@gladoffice/fonts`, or a CSS generic): the
-    saved file's `font-family`, no `@font-face`, no embedded font, no device font;
-  - pictures only as `data:` URLs (`image/webp`, `image/png` or `image/jpeg`; WebP
-    preferred), counted in the file size; vector first;
-  - self-contained and safe: no `<script>`, no `on*` attribute, no `<foreignObject>`, no
-    `@import`; every `href` and `url()` is a `#id` fragment or such a `data:` URL;
+    500–30,000 ms; static samples (no track) are allowed, as many as wanted (the owner's
+    scope, 2026-11-12: about 25 stills, 10 animations and 5 with bones);
+  - bones as svg-bones.md makes them; every sample exports to dotLottie, and to Lottie
+    with **no export warning** when animated; a still may carry the one warning that a
+    linear gradient is drawn in its first stop (`io.lottie.gradientApproximation`), so
+    stills can use linear gradients, and no other;
+  - **vector only: no text node and no image node.** The Lottie export skips both with a
+    warning (2026-11-12, found while building the check), so the rule above leaves them
+    out: a word, a number or a monogram is drawn as paths (the artwork is never
+    translated anyway), and a picture is drawn, not placed;
+  - self-contained and safe, checked in the file itself (not only through the Lottie
+    warnings): no `<script>`, no `on*` attribute, no `<foreignObject>` or other markup the
+    editor keeps without drawing it (a foreign node), no clip (`<clipPath>`, `clip-path`),
+    mask, filter, `<pattern>` or `<use>`, no `@import`, no `@font-face`; every `href` and
+    `url()` is a `#id` fragment;
   - at most 300 KB (307,200 bytes) per file, all files together at most 6 MB;
   - the artwork is GladOffice's own (Apache-2.0, like the repository): drawn for the library,
     nothing copied from elsewhere.
@@ -661,8 +667,12 @@ The contract below is what the samples line delivers and what the shell reads.
   - `styles` (optional): style picker ids (template-semantics.md, Styles and looks), at
     most 2.
 
-  No other field. The loader turns each into a `TemplateMeta` (`category: 'svg'`,
-  `palette: []`, `i18n` from the translations) plus its thumbnail URL.
+  No other field. The loader (`loadSampleMetas`) turns each into a `TemplateMeta`
+  (`category: 'svg'`, `palette: []`, `i18n` from the reader's translations, `thumb` and
+  `artwork` the thumbnail's and the file's URLs: a card with `thumb` shows that picture, a
+  preview with `artwork` that file). The shell adds the samples to the gallery's library
+  (`withSamples`, `apps/web/src/svg-samples.ts`), only in the gallery, previews, links and
+  Home's counts; agents' template search does not see them.
 
 - **(d) Names and tags in 21 languages**, exactly as the model library's (scene3d.md,
   Model library): the manifest is English; `apps/svg/samples/translations/<lang>.json`
@@ -692,7 +702,8 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
   ```
 
   - `png`, `webp`: one frame at `--time` (default 0) in the animation's pose at that
-    time (`frameSvg`, as the editor's PNG export), its text in its GladOffice fonts;
+    time (`frameSvg`, as the editor's PNG export; drawn as an image, so text, which no
+    sample has, takes the browser's fonts);
     the size is the artboard's times `--scale` (0 < n ≤ 4, default 1), or `--width` or
     `--height` px with the other side in proportion; the background is the project's
     (none: transparent), or `--background`. Drawn in a local Chrome, Chromium or Edge,

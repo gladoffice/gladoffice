@@ -14,12 +14,23 @@ import {
   type SvgProject,
 } from '../formats/svg'
 import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { findBrowser } from '../formats/diagrams'
 import { opSuggestion } from '../op-errors'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
+import {
+  SVG_EXPORT_EXTENSIONS,
+  SVG_EXPORT_FORMATS,
+  animationFile,
+  browserFrameRasterizer,
+  exportSize,
+  frameMarkup,
+  type FrameRasterizer,
+  type SvgExportFormat,
+} from '../formats/svg-export'
 
-const VERBS = ['read', 'apply', 'create']
+const VERBS = ['read', 'apply', 'create', 'export']
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -30,6 +41,8 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       return apply(file, args, ctx)
     case 'create':
       return create(args, ctx)
+    case 'export':
+      return exportFile(file, args, ctx)
     default:
       throw new CliError(
         EXIT.usage,
@@ -206,5 +219,100 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
       background: named.background,
       next: 'read `gladoffice guide svg`, then `gladoffice svg apply`',
     },
+  }
+}
+
+/**
+ * `svg export` (docs/spec/svg-editor.md, Samples, (f)): one frame as PNG or WebP, or the
+ * animation as Lottie JSON or dotLottie. `rasterizer` is the test's seam for the browser.
+ */
+export async function exportFile(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+  rasterizer: () => FrameRasterizer | null = () =>
+    browserFrameRasterizer(() => findBrowser(ctx.env)),
+): Promise<CommandResult> {
+  const format = flagString(args, 'format') as SvgExportFormat | undefined
+  if (!format || !SVG_EXPORT_FORMATS.includes(format))
+    throw new CliError(
+      EXIT.usage,
+      `--format must be ${SVG_EXPORT_FORMATS.join(', ')}`,
+      { supported: [...SVG_EXPORT_FORMATS] },
+      { reason: format ? 'invalid_argument' : 'missing_argument' },
+    )
+  const out = flagString(args, 'out')
+  if (!out)
+    throw new CliError(EXIT.usage, 'missing --out <file>', undefined, {
+      reason: 'missing_argument',
+      suggestion: `name the output, such as --out frame.${SVG_EXPORT_EXTENSIONS[format]}`,
+    })
+  const wanted = SVG_EXPORT_EXTENSIONS[format]
+  if (extension(out) !== wanted)
+    throw new CliError(
+      EXIT.usage,
+      `${basename(out)}: a ${format} export is a .${wanted} file`,
+      undefined,
+      { reason: 'invalid_argument', suggestion: `name the output *.${wanted}` },
+    )
+  const time = numberFlag(args, 'time', 0) ?? 0
+  const width = numberFlag(args, 'width', 1)
+  const height = numberFlag(args, 'height', 1)
+  const scale = numberFlag(args, 'scale', 0)
+  if ([width, height, scale].filter((n) => n !== undefined).length > 1)
+    throw new CliError(EXIT.usage, 'give one of --width, --height and --scale', undefined, {
+      reason: 'invalid_argument',
+    })
+  if (scale !== undefined && !(scale > 0 && scale <= 4))
+    throw new CliError(EXIT.usage, '--scale must be more than 0 and at most 4', undefined, {
+      reason: 'invalid_argument',
+    })
+  const background = flagString(args, 'background')
+  if (background !== undefined && background !== 'none' && !/^#[\da-f]{6}$/i.test(background))
+    throw new CliError(EXIT.usage, '--background must be #rrggbb or none', undefined, {
+      reason: 'invalid_argument',
+    })
+  const { path, drawing } = await load(file, ctx)
+  const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
+  const project = drawing.project
+  if (format === 'lottie' || format === 'dotlottie') {
+    const { bytes, warnings } = await animationFile(project, format)
+    // what the Lottie subset left out, as result warnings; the file is still written
+    for (const message of warnings) ctx.warn({ code: 'lottie_export', message })
+    await writeChecked(output, bytes)
+    return {
+      summary: `exported ${basename(path)} as ${format} to ${basename(output)}${warnings.length ? ` with ${warnings.length} warning(s)` : ''}`,
+      outputPath: output,
+      detail: { format, warnings: warnings.length },
+    }
+  }
+  const draw = rasterizer()
+  if (!draw)
+    throw new CliError(
+      EXIT.usage,
+      `exporting ${format} needs Chrome, Chromium or Edge, and none was found`,
+      undefined,
+      {
+        reason: 'unsupported',
+        suggestion: 'install Chrome or Chromium, or export lottie or dotlottie',
+      },
+    )
+  const size = exportSize(project, { width, height, scale })
+  const svg = await frameMarkup(project, time, background)
+  const bytes = await draw(svg, size.width, size.height, `image/${format}`).catch(
+    (err: unknown) => {
+      throw new CliError(
+        EXIT.conversion,
+        `${basename(path)}: the frame could not be drawn (${err instanceof Error ? err.message : String(err)})`,
+        undefined,
+        { reason: 'conversion_failed' },
+      )
+    },
+  )
+  await writeChecked(output, bytes)
+  return {
+    summary: `exported ${basename(path)} at ${time} ms as a ${size.width}×${size.height} ${format.toUpperCase()} to ${basename(output)}`,
+    outputPath: output,
+    detail: { format, time, width: size.width, height: size.height },
   }
 }
