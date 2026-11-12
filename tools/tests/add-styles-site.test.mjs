@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Splitting the style site beside the main site's build (docs/spec/styles-site.md, Deploying with
+// Adding the style site into the main site's build (docs/spec/styles-site.md, Deploying with
 // the main site).
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'vitest'
@@ -22,7 +22,7 @@ test("the header rules keep the app's policy and give /styles/ its own, once", (
   assert.equal(mergeHeaders(merged, STYLES), merged)
 })
 
-test('the style site is split beside dist with its sitemaps in the index', () => {
+test('the style site is merged into dist, every language, with its sitemaps in the index', () => {
   const root = mkdtempSync(join(tmpdir(), 'add-styles-'))
   try {
     const dist = join(root, 'dist')
@@ -34,11 +34,16 @@ test('the style site is split beside dist with its sitemaps in the index', () =>
     writeFileSync(join(dist, 'sitemap-app.xml'), '<urlset/>')
     mkdirSync(join(styles, 'styles', 'nl'), { recursive: true })
     writeFileSync(join(styles, 'styles', 'nl', 'woodcut.html'), 'page')
+    writeFileSync(join(styles, 'styles', 'woodcut.html'), 'en')
     writeFileSync(join(styles, 'sitemap-styles-en.xml'), '<urlset/>')
     writeFileSync(join(styles, 'sitemap-styles-nl.xml'), '<urlset/>')
     writeFileSync(join(styles, '_headers'), STYLES)
     addStyleSite({ dist, styles, siteUrl: 'https://gladoffice.com/' })
-    assert.equal(readFileSync(join(root, 'dist-styles2', 'styles', 'nl', 'woodcut.html'), 'utf8'), 'page')
+    assert.equal(readFileSync(join(dist, 'styles', 'nl', 'woodcut.html'), 'utf8'), 'page')
+    assert.equal(readFileSync(join(dist, 'styles', 'woodcut.html'), 'utf8'), 'en')
+    assert.equal(readFileSync(join(dist, 'sitemap-styles-nl.xml'), 'utf8'), '<urlset/>')
+    // one project: nothing is written beside dist
+    assert.deepEqual(readdirSync(root).sort(), ['dist', 'dist-styles'])
     assert.equal(existsSync(join(dist, 'styles', 'stale.html')), false)
     assert.equal(existsSync(join(dist, 'styles', '_headers')), false)
     assert.deepEqual(styleSiteHeaderErrors(readFileSync(join(dist, '_headers'), 'utf8'), true), [])
@@ -80,5 +85,26 @@ test('a style site without its thumbnail or preview site is refused', () => {
     } finally {
       rmSync(root, { recursive: true, force: true })
     }
+  }
+})
+
+test('a sparse build is never deployed', () => {
+  const root = mkdtempSync(join(tmpdir(), 'add-styles-'))
+  try {
+    const dist = join(root, 'dist')
+    const styles = join(root, 'dist-styles')
+    mkdirSync(join(styles, 'styles'), { recursive: true })
+    mkdirSync(dist, { recursive: true })
+    writeFileSync(join(dist, 'index.html'), 'app')
+    writeFileSync(join(dist, '_headers'), APP)
+    writeFileSync(join(dist, 'gladoffice-build.json'), JSON.stringify({ sparse: true }))
+    writeFileSync(join(styles, '_headers'), STYLES)
+    assert.throws(
+      () => addStyleSite({ dist, styles, siteUrl: 'https://gladoffice.com/' }),
+      /sparse.*GLADOFFICE_SPARSE_BUILD/,
+    )
+    assert.equal(existsSync(join(dist, 'styles')), false)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
   }
 })

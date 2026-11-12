@@ -370,6 +370,7 @@ export default {
   footerAbout: 'À propos',
   footerLicenses: 'Licences',
   footerStyles: 'Styles',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: 's’ouvre dans un nouvel onglet',
   offlineFiles:
     'Fichiers hors ligne pour les anciens formats, la reconnaissance de texte et la suppression d’arrière-plan : {size}',

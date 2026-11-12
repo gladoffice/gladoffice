@@ -5,6 +5,7 @@ dist-tmpl/
 dist-font/
 dist-img/
 dist-img[0-9]*/
+dist-music/
 release/
 *.log
 .DS_Store
@@ -120,8 +121,6 @@ packages/stylepick/review/
 /apps/styles-site/.cache/
 /apps/styles-site/.astro/
 /dist-styles/
-/dist-styles2/
-/workers/styles-router/wrangler.generated.toml
 /dist-styles-thumb/
 /dist-styles-preview/
 /dist-knowledge/

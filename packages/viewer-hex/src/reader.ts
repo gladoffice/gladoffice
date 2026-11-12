@@ -21,6 +21,8 @@ export function hexReader(bytes: Uint8Array): ViewerReader {
       const offset = /^bytes:(\d+)$/.exec(part)?.[1]
       if (offset === undefined)
         throw new Error(`Unknown part "${part}"; the parts are ${PARTS.join(', ')}.`)
+      if (Number(offset) >= bytes.byteLength)
+        throw new Error(`Offset ${offset} is past the end of the file (${bytes.byteLength} bytes).`)
       const lines: string[] = []
       let used = 0
       let index = Math.floor(Number(offset) / 16)

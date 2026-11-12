@@ -160,9 +160,14 @@ export function openCanvasMenu(
           ),
       })
   }
-  // the page's background music from a library piece: its score in a linked Music tab
-  // (docs/spec/picture-editor.md, Linked tab); an uploaded file has no score
-  if (single?.type === 'media' && single.music?.piece && !locked && openLinked)
+  // the page's background music with a score (stored or a library piece) in a linked Music
+  // tab (docs/spec/picture-editor.md, Linked tab); an uploaded file has no score
+  if (
+    single?.type === 'media' &&
+    (single.music?.score || single.music?.piece) &&
+    !locked &&
+    openLinked
+  )
     items.push({
       label: t('Edit in the Music editor'),
       onClick: () =>

@@ -506,9 +506,10 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   after the shell and the editor bootstrap; `FIRST_OPEN_REQUESTS` in
   `tools/check-web-build.mjs`): Docs 70, Sheets 34, Slides and Design 128, PDF 42,
   Code 21 (the shared quick-access group, 2026-11-10), Music 25, Picture 20; Audio and
-  each viewer 12 until first measured ([viewers.md](viewers.md), Budgets, which also caps
-  their own first-open code and keeps their code out of the shell and every other first
-  open). A new chunk that pushes an editor over is merged or deferred, never
+  each viewer their count measured on 2026-11-12 plus two, at most 12: E-book, Video and
+  3D model 10, Archive, Font and Calendar 11, Audio, Email and Notebook 12
+  ([viewers.md](viewers.md), Budgets, which also caps their own first-open code, keeps
+  their code out of the shell and every other first open, and records the sizes). A new chunk that pushes an editor over is merged or deferred, never
   budgeted in. Measured 2026-11-10 on a blank document from its deep link, Chromium,
   cold profile, local preview, with Save-Data, until two seconds after the editor is
   ready (`requests`: every request of the page and its service worker, HTTP cache and
@@ -556,6 +557,14 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
     library data, Sheets helpers) into the shell's initial JavaScript; one chunk for the
     `lucide` icons is 75 KB Brotli, because one dialog uses hundreds, and would put them
     all into every editor;
+  - A dynamic import's preload list leaves out the chunks its importer already loaded
+    (`build.modulePreload.resolveDependencies`, `apps/web/config/preload-deps.ts`): Vite
+    lists every static dependency of the imported chunk, and in a large editor chunk each
+    `import()` of a part that imports back from it repeated the editor's own dependencies
+    and their file names (Docs' chunk named 97 files, 60 of them already loaded; measured
+    on the 2026-11-12 beta build, about 0.7 KB Brotli of Docs' first open). Stylesheets stay
+    as Vite lists them. Acceptance (`apps/web/tests/preload-deps.test.ts`): `leaves out
+    what the importing chunk already loaded and keeps the imported chunk's own`;
   - Docs bundles English only and loads another language's dictionaries on demand
     (editors.md, Docs, First open);
   - an engine an editor reaches only on a later action stays out of its opening: the font

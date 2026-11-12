@@ -418,12 +418,14 @@ the style site through `siteChrome`, like its top bar).
 - **Content, in this order:** the GladOffice logo with its wordmark, a link to the main
   site's home (`/`; the main site's home has no per-language address), named by the shell's
   `brandHome` ("GladOffice home"); then **Styles** (the style site's home in the page
-  language, `/styles/<lang>/`), **About**, **Privacy**, **Licenses** (the short label of the
+  language, `/styles/<lang>/`), **Knowledge** (the Knowledge site's hub in the page language,
+  `/<lang>/knowledge`; knowledge-site.md, owner decision 2026-11-12), **About**, **Privacy**, **Licenses** (the short label of the
   top bar, the page itself keeps its title Licences & credits) and last **GitHub**
   (`https://github.com/gladoffice/gladoffice`, never translated).
-- **Labels** are the top bar's: the static pages' `navStyles`, `navAbout`, `navPrivacy` and
-  `navLicenses` in the page language; in the app the shell's `footerStyles`, `footerAbout`,
-  `privacyLink` and `footerLicenses`, which equal them in every language.
+- **Labels** are the top bar's: the static pages' `navStyles`, `navKnowledge`, `navAbout`,
+  `navPrivacy` and `navLicenses` in the page language; in the app the shell's `footerStyles`,
+  `footerKnowledge`, `footerAbout`, `privacyLink` and `footerLicenses`, which equal them in
+  every language.
 - **Addresses** follow the top bar's: relative on the static pages (with `data-file-href` for
   `file://` previews), from the site root on 404 and on the style site, and in the app the
   page in the interface language, or the English page when the site has none in it.
@@ -432,7 +434,8 @@ the style site through `siteChrome`, like its top bar).
   pages' label, the shell's key of the same name). In the app every footer link opens in a
   new tab (so open documents stay) and carries the same hint; the logo stays in the app.
 - **Current page.** The link to the page shown has `aria-current="page"`: the logo on Home,
-  About, Privacy or Licenses on their page, Styles on every style-site page; none on
+  About, Privacy or Licenses on their page, Styles on every style-site page, Knowledge on
+  every Knowledge page; none on
   Connector and 404.
 - **Look.** Theme tokens only, in both themes; a centred row that wraps, the logo first
   (mirrored order in right-to-left languages); links in the secondary text colour, the
@@ -441,8 +444,8 @@ the style site through `siteChrome`, like its top bar).
   44 px on touch screens (`pointer: coarse`); no sideways scroll at 320 px (280 px best
   effort). On the style site it reads the page's colours (the style's on a style page, the
   occasion's under Today's style; styles-site.md).
-- Acceptance: `the site footer lists the logo, Styles, About, Privacy, Licenses and GitHub
-in that order` (`apps/web/tests/site-footer.test.ts`),
+- Acceptance: `the site footer lists the logo, Styles, Knowledge, About, Privacy, Licenses
+and GitHub in that order` (`apps/web/tests/site-footer.test.ts`),
   `Home's footer is the site footer with every link in a new tab`
   (`apps/web/tests/components/home.test.ts`), `the static pages and the style site share
 one footer with the same links in every language` (`apps/web/tests/site-pages.test.ts`),
@@ -1289,8 +1292,8 @@ for two seconds`, `Home format bubbles share their hovered card border colour`.
   `Home descriptions use the full card content width below the title row`
   (`e2e/web/home-layout.spec.ts`).
 - **Footer** (owner, 2026-10-31; one footer for every site, 2026-11-02). Home ends with
-  the site footer (Site footer, above): the logo, Styles, About, Privacy, Licenses and
-  GitHub. Each page opens in the interface language, or in English when the site has none
+  the site footer (Site footer, above): the logo, Styles, Knowledge, About, Privacy,
+  Licenses and GitHub. Each page opens in the interface language, or in English when the site has none
   in it, in a new tab so open documents stay. Acceptance:
   `Home's footer is the site footer with every link in a new tab`
   (`apps/web/tests/components/home.test.ts`). Home scrolls once, in its panel: the
@@ -1823,7 +1826,9 @@ openLinked?(file: OfficeFile, link: {
 The shell opens the file in a new tab of its kind, remembers the host tab, and routes that
 tab's Save to `link.save` (Save As stays a file save). It shows the "Linked to <document>"
 chip, tells the linked tab when the host closes (the link is dropped), asks before closing a
-host whose linked tabs have unsaved changes, and shows the host's notice after a save. Links
+host whose linked tabs have unsaved changes, and shows the host's notice after a save.
+What `save` writes back is part of the host document and is saved with it: the picture,
+or the music's clip with its edited score (editors.md, Background music). Links
 live in memory only: after a reload the restored tab is an ordinary one. Everything stays
 in the page: no storage, no messages between windows.
 
@@ -2235,7 +2240,9 @@ viewer never edits its file and has no new document. Save (Ctrl+S) in a viewer i
 ### New and Open with
 
 Owner decision, 2026-11-11. The shared File menu of every editor (Docs, Sheets, Slides,
-Design, Website & App, PDF, Code & Text, Music, Image) starts with:
+Design, Website & App, PDF, Code & Text, Music, Image, Audio) starts with the items below.
+A viewer's File menu (viewers.md, The viewer frame) has no New and no New from template:
+it starts with Open and Open with.
 
 1. **New**: a new, blank document of the tab's own kind in a new tab, made exactly as
    Home's create card of that kind makes it (`createNew`, `apps/web/src/lib/new-link.svelte.ts`).
@@ -2257,17 +2264,20 @@ Design, Website & App, PDF, Code & Text, Music, Image) starts with:
 The editors per format, the first being the default, are one list,
 `editorChoices` in `apps/web/src/file-kind.ts` (editors.md, Code & Text › Editor choice):
 
-| Format             | Editors                                                                  |
-| ------------------ | ------------------------------------------------------------------------ |
-| `.csv`, `.tsv`     | Sheets, Code & Text                                                      |
-| `.md`, `.markdown` | Code & Text, Docs                                                        |
-| `.html`, `.htm`    | Code & Text, Docs (Docs converts the page into a document)               |
-| `.svg`             | Code & Text, Image (rasterised); the future SVG editor joins this list   |
+| Format                          | Editors                                                                |
+| ------------------------------- | ---------------------------------------------------------------------- |
+| `.csv`, `.tsv`                  | Sheets, Code & Text                                                    |
+| `.md`, `.markdown`              | Code & Text, Docs                                                      |
+| `.html`, `.htm`                 | Code & Text, Docs (Docs converts the page into a document)             |
+| `.svg`                          | Code & Text, Image (rasterised); the future SVG editor joins this list |
+| `.txt`                          | Code & Text, Docs (conversions.md, 8. PDF)                             |
+| `.json`                         | Code & Text, Sheets (a JSON table; conversions.md, 6. Sheets)          |
+| `.mp4`, `.webm`, `.mov`, `.m4v` | the Video viewer, Audio (its sound; viewers.md, Video)                 |
 
 Images (`.png`, `.jpg`, `.webp`, `.gif`, `.bmp`, `.avif`…) open in Image only: Code &
-Text is never offered for a binary format. Plain text (`.txt`, `.json`…) opens in Code &
-Text only. PDF opens in PDF only: the app has no path that opens a PDF in Docs (PDF's
-Export as Word writes a file, it opens nothing), so none is offered.
+Text is never offered for a binary format. Other plain text (`.css`, `.yaml`, `.xml`…)
+opens in Code & Text only. PDF opens in PDF only: the app has no path that opens a PDF
+in Docs (PDF's Export as Word writes a file, it opens nothing), so none is offered.
 
 Home's recent files offer the same choice: a right click on a recent file whose format
 more than one editor opens, or the context-menu key or Shift+F10 on it, opens a menu in the

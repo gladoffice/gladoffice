@@ -358,6 +358,7 @@ export default {
   footerAbout: 'परिचय',
   footerLicenses: 'लाइसेंस',
   footerStyles: 'स्टाइल',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: 'नए टैब में खुलता है',
   offlineFiles:
     'पुराने फ़ॉर्मेट, टेक्स्ट की पहचान और बैकग्राउंड हटाने के लिए ऑफ़लाइन फ़ाइलें: {size}',

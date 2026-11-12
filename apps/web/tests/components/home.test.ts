@@ -702,6 +702,7 @@ it("Home's footer is the site footer with every link in a new tab", async () => 
   expect(logo!.hasAttribute('target')).toBe(false)
   expect(links.map((link) => link.textContent)).toEqual([
     'Styles',
+    'Knowledge',
     'About',
     'Privacy',
     'Licenses',
@@ -709,6 +710,7 @@ it("Home's footer is the site footer with every link in a new tab", async () => 
   ])
   expect(links.map((link) => link.getAttribute('href'))).toEqual([
     'styles/',
+    'knowledge',
     'about',
     'privacy',
     'licenses',
@@ -723,7 +725,7 @@ it("Home's footer is the site footer with every link in a new tab", async () => 
   }
   await setLanguage('fr')
   flushSync()
-  expect(footer.querySelectorAll('a')).toHaveLength(6)
+  expect(footer.querySelectorAll('a')).toHaveLength(7)
   expect(footer.querySelector('.site-footer-hint')!.textContent).toBe(
     's’ouvre dans un nouvel onglet',
   )

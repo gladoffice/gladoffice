@@ -293,7 +293,8 @@ writeFileSync(
   ].join('\n'),
 )
 
-// every site within Cloudflare Pages' 20,000 files of a project
+// the thumbnail and preview sites within Cloudflare Pages' 20,000 files of a project; the
+// pages go into the main site, which check-web-build counts (99,000 files)
 const count = (dir) => {
   if (!existsSync(dir)) return 0
   let n = 0
@@ -321,8 +322,8 @@ console.log(
 if (missing.length)
   console.warn(`${missing.length} renders missing, e.g. ${missing.slice(0, 3).join(', ')}`)
 sites.forEach(([dir, fix], i) => {
-  if (counts[i] > 20000)
+  if (counts[i] > (i ? 20000 : 99000))
     console.warn(
-      `${relative(REPO, dir)} has ${counts[i]} files, over Cloudflare Pages' 20,000: ${fix}`,
+      `${relative(REPO, dir)} has ${counts[i]} files, over the host's ${i ? '20,000' : '99,000'}: ${fix}`,
     )
 })

@@ -109,7 +109,8 @@ function mountViewer(
   viewer's content below it, filling the tab.
 - `EditorHandle.saveFormats()` is the converters without `convert`; `save({ format })`
   runs that converter and returns the converted file named after the original with the
-  format's first extension. Save As therefore goes through the shell's "Save as type"
+  format's first extension in place of its last one (a compressed tar's `.tar.gz`, `.tgz`
+  and the like count as one: `notes.tar.gz` saves as `notes.zip`). Save As therefore goes through the shell's "Save as type"
   dialog and picker (shell.md, Files); after a conversion the tab **stays on the original
   file** (the shell does not reopen a viewer's tab on the converted file) and the shell
   says where it was saved. A converter's `notices` (what the conversion changed, already
@@ -235,7 +236,8 @@ file and may run the viewer's Save As conversions; it never changes the file.
   - Archive: the listing (`entries`, with sizes), a text entry's content
     (`entry:<path>`, text entries up to the cap only; never unpacks an oversized entry).
   - Font: the info (`info`), the covered Unicode blocks and axes (`coverage`).
-  - Email: headers (`headers`), the body as text (`body`), the attachment list
+  - Email: headers (`headers`), the body as text (`body`, with `\n` line breaks and no
+    trailing ones), the attachment list
     (`attachments`: names, types, sizes; not their bytes).
   - Calendar and contacts: events or contacts as JSON (`entries`, with `offset`).
   - Notebook: cells with source and text outputs (`cells`, with `offset`; pictures are
@@ -298,7 +300,8 @@ Reader first. Opens EPUB 2 and 3, MOBI, AZW3 (KF8), FB2, FBZ and CBZ with **foli
 vendored at commit `78914ae` under `packages/ebook/src/vendor/foliate-js` (the repository's
 place for vendored source), recorded in `ASSET-MODIFICATIONS.md`; only the modules these
 formats need, no PDF.js part; its frames are sandboxed without `allow-scripts`), loaded when
-a book opens.
+a book opens. foliate-js hands a book's stylesheets to its pages as blob URLs, so the web
+CSP's `style-src` allows `blob:` (only the app's own scripts make one).
 
 - File types are told by extension in any case (`BOOK.CBZ`, `Tale.FB2`). A CBZ's pages
   are its pictures by extension in any case (`PAGE01.JPG`, `.Png`), in natural order
@@ -312,7 +315,9 @@ a book opens.
   and Down, and swipes; a progress slider with the chapter's name.
 - A side panel with **Contents** (the book's table of contents, the current chapter
   marked), **Bookmarks** and **Notes** (highlights, each with an optional note).
-  Selecting text offers Highlight and Add note; a bookmark button marks the current page.
+  Selecting text offers Highlight and Add note (in the footer row, so the page never
+  reflows under a selection; the viewer also reads the selection from outside the page,
+  because WebKit runs no listener inside a frame sandboxed without scripts); a bookmark button marks the current page.
 - **Appearance**: font size, line spacing, Light, Sepia or Night pages (the page
   colours are document content: fixed values, not chrome tokens; the default follows the
   theme), and paginated or scrolled. The appearance is remembered for every book, in the
@@ -636,7 +641,38 @@ Word document` (`packages/office-convert/tests/`, skipped without the converter)
   the notebook's language); the EPUB export Docs and Code & Text load on use (`@gladoffice/ebook/epub-write`,
   `/html-epub`) is never in their first open.
 
-Until measured, every new kind's request budget is 12. Tests
+Measured on 2026-11-12 (Chromium build of `next` with the viewers' kind colours and the
+first-open fixes; a test build without the template pictures, which no viewer loads).
+Requests: the files of the kind's first open after the shell (`editor-preload.json` →
+`opening`); own code: the Brotli of the first-open chunks that hold the kind's own modules;
+all: every first-open file. Each budget is the count plus two, at most 12.
+
+| Kind     | Requests (budget) | Own code | All first-open files |
+| -------- | ----------------- | -------- | -------------------- |
+| E-book   | 8 (10)            | 0.4 KiB  | 34.8 KiB             |
+| Archive  | 9 (11)            | 5.8 KiB  | 41.0 KiB             |
+| Font     | 9 (11)            | 7.6 KiB  | 42.8 KiB             |
+| Email    | 9 (12)            | 4.6 KiB  | 39.4 KiB             |
+| Calendar | 9 (11)            | 9.6 KiB  | 45.0 KiB             |
+| Notebook | 9 (12)            | 5.1 KiB  | 40.2 KiB             |
+| Video    | 8 (10)            | 0.4 KiB  | 34.8 KiB             |
+| 3D model | 8 (10)            | 0.4 KiB  | 34.8 KiB             |
+| Hex      | 10 (20)           | 2.4 KiB  | 39.0 KiB             |
+| Audio    | 9 (12)            | 19.9 KiB | 55.9 KiB             |
+
+The E-book, Video and 3D viewers' first open is their small entry: the reader, the player
+and the scene load from it on open. Loaded on use, Brotli: the 7z reader 4.0 KiB; the KF8
+writer 4.5 KiB; the EPUB writer 1.5 KiB and the HTML-to-EPUB step 1.3 KiB; foliate-js
+about 57 KiB in nine chunks (the opener 16.6 KiB); three.js with its loaders 137.8 KiB,
+its exporters 11.5 KiB (glTF 9.8, OBJ 0.9, STL 0.8); mediabunny about 212 KiB in four
+chunks; the GIF writer 3.1 KiB with gifenc 2.8 KiB and the video worker 16.9 KiB; the MP3
+encoder 0.4 KiB with its WASM 57.8 KiB; FLAC 3.8 KiB; the M4A and Ogg muxers 1.1 and
+1.7 KiB; the WOFF2 writer 2.7 KiB; pdf-lib about 147 KiB; the viewers' agent surface
+1.6 KiB and each viewer's reader 0.3 to 0.8 KiB; the Audio agent surface 3.0 KiB. The
+shell's initial JavaScript is 110.9 KiB Brotli, against 106.9 KiB before the viewers were
+wired in (2026-11-11); none of the viewers' or Audio's code is in it.
+
+Tests
 (`tools/tests/check-web-build.test.mjs`, `viewerChecks`): `the viewers and Audio stay
 out of the shell and every other first open`, `a viewer's lazy parts stay out of its first
 open`, `each viewer's first open stays within its Brotli budget`.

@@ -363,6 +363,7 @@ export default {
   footerAbout: 'O aplikaci',
   footerLicenses: 'Licence',
   footerStyles: 'Styly',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: 'otevře se na nové kartě',
   offlineFiles:
     'Offline soubory pro starší formáty, rozpoznávání textu a odstraňování pozadí: {size}',

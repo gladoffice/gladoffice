@@ -354,6 +354,7 @@ export default {
   footerAbout: 'เกี่ยวกับ',
   footerLicenses: 'สัญญาอนุญาต',
   footerStyles: 'สไตล์',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: 'เปิดในแท็บใหม่',
   offlineFiles: 'ไฟล์ออฟไลน์สำหรับรูปแบบเก่า การรู้จำข้อความ และการเอาพื้นหลังออก: {size}',
   removeOfflineFiles: 'ลบ',

@@ -364,6 +364,7 @@ export default {
   footerAbout: 'O aplikacji',
   footerLicenses: 'Licencje',
   footerStyles: 'Style',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: 'otwiera się w nowej karcie',
   offlineFiles:
     'Pliki offline do obsługi starszych formatów, rozpoznawania tekstu i usuwania tła: {size}',

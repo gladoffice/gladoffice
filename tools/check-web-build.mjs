@@ -37,16 +37,16 @@ export const FIRST_OPEN_REQUESTS = {
   code: 21,
   music: 25,
   picture: 20,
-  // the viewers and Audio (viewers.md, Budgets): at most 12 until first measured
+  // the viewers and Audio (viewers.md, Budgets): measured 2026-11-12 plus two, at most 12
   audio: 12,
-  ebook: 12,
-  archive: 12,
-  font: 12,
+  ebook: 10,
+  archive: 11,
+  font: 11,
   email: 12,
-  calendar: 12,
+  calendar: 11,
   notebook: 12,
-  video: 12,
-  model: 12,
+  video: 10,
+  model: 10,
   // the hex viewer (conversions.md, Budgets)
   hex: 20,
 }
@@ -58,8 +58,14 @@ const docsOtherLanguage =
 const sheetsDeferred =
   /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|op-executor|print-html|print-visuals|table-export|WorkbookVisuals|ai\/(?:app-agent|shared-agent|tools|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
 
-/** Cloudflare Pages, per project (quality.md, Budgets) */
+/**
+ * The main site (`dist`): one Cloudflare static-assets Workers project, 100,000 files a
+ * version, checked against 99,000 (docs/spec/architecture.md, Build and hosting).
+ */
+export const MAIN_SITE_FILES = 99_000
+/** each asset site (templates, pictures, fonts, thumbnails, previews): a free Pages project */
 const HOST_FILES = 20_000
+/** both hosts serve at most 25 MiB a file */
 const HOST_FILE_BYTES = 25 * 1024 * 1024
 // template content: every build serves it as files (docs/spec/architecture.md, Templates)
 const templateContent =
@@ -697,15 +703,36 @@ export function pictureBatchErrors(report, preload = {}) {
   return errors
 }
 
-/** Errors for a deployed site (`files`: every path and size) over the host's limits. */
-export function hostLimitErrors(site, files) {
+/**
+ * Errors for a deployed site (`files`: every path and size) over the host's limits: at most
+ * `limit` files (an asset site's 20,000 unless given) and 25 MiB a file.
+ */
+export function hostLimitErrors(site, files, limit = HOST_FILES) {
   const errors = []
-  if (files.length > HOST_FILES)
+  if (files.length > limit)
     errors.push(
-      `${site} has ${files.length.toLocaleString('en')} files, over ${HOST_FILES.toLocaleString('en')}.`,
+      `${site} has ${files.length.toLocaleString('en')} files, over ${limit.toLocaleString('en')}.`,
     )
   for (const file of files)
     if (file.size > HOST_FILE_BYTES) errors.push(`${site}/${file.path} is over 25 MiB.`)
+  return errors
+}
+
+/**
+ * The host's limits for a `_headers` file (`source`; Cloudflare static assets, as Pages):
+ * at most 100 rules (a line that starts with `/`) and 2,000 characters a line.
+ */
+export function headerFileErrors(source, site = 'dist') {
+  const lines = source.split(/\r?\n/)
+  const errors = []
+  const rules = lines.filter((line) => line.startsWith('/')).length
+  if (rules > 100) errors.push(`${site}/_headers has ${rules} rules, over 100.`)
+  lines.forEach((line, i) => {
+    if (line.length > 2_000)
+      errors.push(
+        `${site}/_headers line ${i + 1} has ${line.length.toLocaleString('en')} characters, over 2,000.`,
+      )
+  })
   return errors
 }
 
@@ -761,98 +788,9 @@ export function siteLimitErrors(files, ownSites) {
     if (!sites.has(site)) sites.set(site, [])
     sites.get(site).push({ ...file, path: file.path.slice(folder.length) })
   }
-  return [...sites].flatMap(([site, list]) => hostLimitErrors(site, list))
-}
-
-/** The split and its checks share the same complete language segment rule. */
-export function projectForPath(pathname, languagesB) {
-  const language = /^\/styles\/([^/]+)(?:\/|$)/.exec(pathname)?.[1]
-  return language !== 'en' && languagesB.includes(language) ? 'B' : 'A'
-}
-
-/** Unrouted /styles/ references in second-project HTML must resolve in the first project. */
-export function styleReferenceErrors(first, second, languagesB, pages) {
-  const firstPaths = new Set(first.map(({ path }) => path))
-  const secondPaths = new Set(second.map(({ path }) => path))
-  const errors = []
-  for (const { path: page, html } of pages) {
-    const references =
-      /\b(?:href|src|srcset|content)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))|url\(\s*["']?([^"')\s]+)["']?\s*\)/gi
-    const paths = new Set()
-    for (const match of html.matchAll(references))
-      for (const value of (match[1] ?? match[2] ?? match[3] ?? match[4]).split(/[\s,]+/)) {
-        if (!value.startsWith('/styles/')) continue
-        const pathname = new URL(value, 'https://gladoffice.com').pathname
-        if (projectForPath(pathname, languagesB) !== 'B') paths.add(pathname.slice(1))
-      }
-    for (const path of paths) {
-      const candidates = [path, `${path}.html`, `${path.replace(/\/$/, '')}/index.html`]
-      if (candidates.some((candidate) => firstPaths.has(candidate))) continue
-      errors.push(
-        `${page}: /${path} is missing from dist/${candidates.some((candidate) => secondPaths.has(candidate)) ? '; it exists only in dist-styles2 and has no Worker route' : '; put shared files in the first project'}`,
-      )
-    }
-  }
-  return errors
-}
-
-/** Both Pages projects and the generated Worker's routes must describe the same split. */
-export function styleProjectErrors(first, second, config, ownSites = [], pages = []) {
-  const errors = [...siteLimitErrors(first, ownSites), ...hostLimitErrors('dist-styles2', second)]
-  const table = /^routes = \[(.*)\]$/m.exec(config)
-  const entry = /\{ pattern = "([^"]+)", zone_name = "([^"]+)" \}/g
-  if (!table || /^\s*\[/m.test(config.slice(0, table.index)))
-    errors.push(
-      'The generated style Worker config needs top-level routes before [vars]: run node tools/add-styles-site.mjs',
-    )
-  if (table && table[1].replace(entry, '').replace(/[,\s]/g, ''))
-    errors.push('The generated style Worker routes are invalid: run node tools/add-styles-site.mjs')
-  const patterns = new Set()
-  const languagesB = []
-  for (const [, pattern, zone] of (table?.[1] ?? '').matchAll(entry)) {
-    const language = /^gladoffice\.com\/styles\/([a-zA-Z-]+)(?:\/\*)?$/.exec(pattern)?.[1]
-    if (!language || zone !== 'gladoffice.com')
-      errors.push(`Invalid style Worker route: ${pattern} in zone ${zone}`)
-    if (patterns.has(pattern)) errors.push(`The style routes repeat ${pattern}`)
-    patterns.add(pattern)
-    if (language && !languagesB.includes(language)) languagesB.push(language)
-  }
-  for (const language of languagesB)
-    for (const path of [language, `${language}/*`])
-      if (!patterns.has(`gladoffice.com/styles/${path}`))
-        errors.push(`The style routes lack gladoffice.com/styles/${path}`)
-  const languages = new Set(
-    first.flatMap(({ path }) => /^sitemap-styles-(.+)\.xml$/.exec(path)?.[1] ?? []),
+  return [...sites].flatMap(([site, list]) =>
+    hostLimitErrors(site, list, site === 'dist' ? MAIN_SITE_FILES : HOST_FILES),
   )
-  for (const language of languagesB)
-    if (language === 'en' || !languages.has(language))
-      errors.push(
-        `The style routes name ${language}, which must stay in the first project or has no sitemap`,
-      )
-  const firstPaths = new Set(first.map(({ path }) => path))
-  const firstLanguages = new Set()
-  const secondLanguages = new Set()
-  for (const [project, files, found] of [
-    ['A', first, firstLanguages],
-    ['B', second, secondLanguages],
-  ])
-    for (const { path } of files) {
-      if (path === '_headers') continue
-      const language = /^styles\/([^/]+)\//.exec(path)?.[1]
-      if (languages.has(language)) found.add(language)
-      if (project === 'B' && firstPaths.has(path)) errors.push(`${path} is in both projects`)
-      if (projectForPath(`/${path}`, languagesB) !== project)
-        errors.push(
-          `${path}: Worker route disagrees with project ${project}${project === 'B' ? '; this path belongs in the first project unless its language is routed here' : ''}`,
-        )
-    }
-  for (const language of firstLanguages)
-    if (secondLanguages.has(language)) errors.push(`Language ${language} is in both projects`)
-  for (const language of languagesB)
-    if (!secondLanguages.has(language))
-      errors.push(`The style routes name ${language} but dist-styles2 has no files for it`)
-  errors.push(...styleReferenceErrors(first, second, languagesB, pages))
-  return errors
 }
 
 /**
@@ -863,7 +801,7 @@ export function styleProjectErrors(first, second, config, ownSites = [], pages =
  */
 export const styleSiteOwnFolders = ['styles/thumb/', 'styles/preview/']
 
-/** Before the split, count the unsplit local style build with the app, without another header file. */
+/** A local build: count the style site still in dist-styles/ with the app, without its header file. */
 export function withStyleSite(files, styles) {
   if (files.some(({ path }) => path.startsWith('styles/'))) return files
   return [...files, ...styles.filter(({ path }) => path !== '_headers')]
@@ -882,23 +820,48 @@ const headerRule = (source, path) => {
  * detaches the app's policy and isolation and sets its own policy, and the app's own rule
  * still `require-corp` (docs/spec/styles-site.md, Header rules).
  */
-export function styleSiteHeaderErrors(source, merged, site = 'dist') {
+export function styleSiteHeaderErrors(source, merged) {
   if (!merged) return []
   const errors = []
   const styles = headerRule(source, '/styles/*')
-  if (!styles) return [`${site}/_headers has no /styles/* rule for the style site`]
+  if (!styles) return ['dist/_headers has no /styles/* rule for the style site']
   for (const line of [
     '! Content-Security-Policy',
     '! Cross-Origin-Embedder-Policy',
     '! Content-Security-Policy-Report-Only',
     'Content-Security-Policy:',
   ])
-    if (!styles.includes(line)) errors.push(`${site}/_headers: /styles/* lacks "${line}"`)
+    if (!styles.includes(line)) errors.push(`dist/_headers: /styles/* lacks "${line}"`)
   if (!headerRule(source, '/*')?.includes('Cross-Origin-Embedder-Policy: require-corp'))
     errors.push(
-      `${site}/_headers: the app's /* rule lost Cross-Origin-Embedder-Policy: require-corp`,
+      "dist/_headers: the app's /* rule lost Cross-Origin-Embedder-Policy: require-corp",
     )
   return errors
+}
+
+/**
+ * The template pictures a build must hold (`report`, its `gladoffice-build.json`;
+ * `exists(site, path)` for `dist` or a site built beside it): in `dist/templates/img/` or
+ * `dist-tmpl/img/`, or the picture sites' folders. A build marked `sparse: true`, made in a
+ * worktree without the pictures (GLADOFFICE_SPARSE_BUILD=1; docs/spec/architecture.md,
+ * Sparse worktrees), skips these checks and names them in `skipped`; it is never deployed.
+ */
+export function templatePictureErrors(report, exists) {
+  const sparse = report.sparse === true
+  const errors = []
+  const skipped = []
+  const pictureSites = (report.pictureSites ?? []).map((_, n) => (n ? `dist-img${n}` : 'dist-img'))
+  if (pictureSites.length) {
+    if (sparse) skipped.push(`the picture sites ${pictureSites.map((name) => `${name}/`).join(', ')}`)
+    else
+      for (const name of pictureSites)
+        if (!exists(name, '_headers')) errors.push(`Missing picture site ${name}/_headers`)
+  } else {
+    const [site, path] = report.templateSite ? ['dist-tmpl', 'img'] : ['dist', 'templates/img']
+    if (sparse) skipped.push(`the template pictures in ${site}/${path}/`)
+    else if (!exists(site, path)) errors.push(`Missing the pictures in ${site}/${path}/`)
+  }
+  return { errors, skipped }
 }
 
 /**
@@ -1228,54 +1191,11 @@ async function main() {
       ? []
       : siteFiles(styleSite),
   )
-  const styles2 = resolve(dist, '..', 'dist-styles2')
-  const routerConfig = resolve(root, 'workers/styles-router/wrangler.generated.toml')
-  if (existsSync(styles2)) {
-    const second = siteFiles(styles2)
-    if (!existsSync(routerConfig)) {
-      errors.push(
-        'Missing workers/styles-router/wrangler.generated.toml: run node tools/add-styles-site.mjs',
-      )
-      errors.push(
-        ...siteLimitErrors(deployed, ownSites),
-        ...hostLimitErrors('dist-styles2', second),
-      )
-    } else {
-      function* pages() {
-        for (const { path } of second)
-          if (path.endsWith('.html'))
-            yield { path, html: readFileSync(resolve(styles2, path), 'utf8') }
-      }
-      errors.push(
-        ...styleProjectErrors(
-          deployed,
-          second,
-          readFileSync(routerConfig, 'utf8'),
-          ownSites,
-          pages(),
-        ),
-      )
-    }
-    if (!existsSync(resolve(styles2, '_headers')))
-      errors.push('Missing style site dist-styles2/_headers')
-    else
-      errors.push(
-        ...styleSiteHeaderErrors(
-          readFileSync(resolve(styles2, '_headers'), 'utf8'),
-          true,
-          'dist-styles2',
-        ),
-      )
-  } else {
-    errors.push(...siteLimitErrors(deployed, ownSites))
-    if (existsSync(resolve(dist, 'styles')))
-      errors.push('Missing style site dist-styles2: run node tools/add-styles-site.mjs')
-  }
+  errors.push(...siteLimitErrors(deployed, ownSites))
+  const headers = readFileSync(resolve(dist, '_headers'), 'utf8')
   errors.push(
-    ...styleSiteHeaderErrors(
-      readFileSync(resolve(dist, '_headers'), 'utf8'),
-      existsSync(resolve(dist, 'styles')),
-    ),
+    ...headerFileErrors(headers),
+    ...styleSiteHeaderErrors(headers, existsSync(resolve(dist, 'styles'))),
   )
   const converterLists = Object.fromEntries(
     distFiles
@@ -1294,7 +1214,7 @@ async function main() {
     const { site } = siteOfFile(file.path, deepestFirst)
     counts[site] = (counts[site] ?? 0) + 1
   }
-  // Only the first project's style pages count with the app after the split.
+  // the style pages served with the app
   counts['dist: of which the style site'] = deployed.filter(
     ({ path }) =>
       (path.startsWith('styles/') &&
@@ -1305,7 +1225,6 @@ async function main() {
     'dist-tmpl',
     'dist-font',
     ...pictureSites.map((_, n) => (n ? `dist-img${n}` : 'dist-img')),
-    'dist-styles2',
     'dist-styles-thumb',
     'dist-styles-preview',
   ]) {
@@ -1335,19 +1254,23 @@ async function main() {
       const files = siteFiles(site)
       errors.push(...hostLimitErrors('dist-tmpl', files))
       if (pictureSites.length) errors.push(...picturesInSiteErrors('dist-tmpl', files, 'img/'))
-      else if (!existsSync(resolve(site, 'img')))
-        errors.push('Missing the pictures in dist-tmpl/img/')
     }
   } else if (!existsSync(resolve(dist, 'templates', 'catalog')))
     errors.push('Missing the template files in dist/templates/')
-  else if (!pictureSites.length && !existsSync(resolve(dist, 'templates', 'img')))
-    errors.push('Missing the pictures in dist/templates/img/')
-  // the picture sites (docs/spec/architecture.md, Pictures site): site N in dist-img<N>/
+  // the template pictures, or the picture sites (docs/spec/architecture.md, Pictures site):
+  // site N in dist-img<N>/; a sparse build has none
+  const pictureChecks = templatePictureErrors(report, (site, path) =>
+    existsSync(resolve(site === 'dist' ? dist : resolve(dist, '..', site), path)),
+  )
+  errors.push(...pictureChecks.errors)
+  if (pictureChecks.skipped.length)
+    console.warn(
+      `A sparse build (GLADOFFICE_SPARSE_BUILD=1, never deployed): skipped ${pictureChecks.skipped.join('; ')}.`,
+    )
   pictureSites.forEach((_, n) => {
     const name = n ? `dist-img${n}` : 'dist-img'
     const site = resolve(dist, '..', name)
-    if (!existsSync(resolve(site, '_headers'))) errors.push(`Missing picture site ${name}/_headers`)
-    else errors.push(...hostLimitErrors(name, siteFiles(site)))
+    if (existsSync(resolve(site, '_headers'))) errors.push(...hostLimitErrors(name, siteFiles(site)))
   })
   if (pictureSites.length) errors.push(...picturesInSiteErrors('dist', distFiles, 'templates/img/'))
   errors.push(
@@ -1432,7 +1355,10 @@ async function main() {
         '\n',
       )}\nTemplate library: catalogue ${kib(sizes.all.catalogue)}, search ${kib(sizes.all.search)}; ${sizes.shards.count} lexicon shards, ${(sizes.shards.brotli / 1024).toFixed(1)} KiB Brotli together, largest ${(sizes.shards.largest / 1024).toFixed(1)}.`,
   )
-  const musicFolder = resolve(templateRoot, 'music')
+  // the music library: on its own origin (dist-music/, an R2 bucket), else with the templates
+  const musicFolder = report.musicSite
+    ? resolve(dist, '..', 'dist-music')
+    : resolve(templateRoot, 'music')
   const musicCatalog = resolve(musicFolder, 'catalog.json')
   const musicPieces = existsSync(musicCatalog)
     ? JSON.parse(readFileSync(musicCatalog, 'utf8')).pieces.map((piece) => piece.id)

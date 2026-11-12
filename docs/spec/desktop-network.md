@@ -24,6 +24,10 @@ https://font0.gladoffice.com`), which also appear in `img-src` (pictures) and `f
 | `ipc:`, `http://ipc.localhost` | Tauri's IPC (Linux and macOS use `ipc:`, Windows `http://ipc.localhost`): every app command, the bridge endpoint's mail, the keychain and `fetch_*`.                                                                   |
 | `blob:`                        | Reading back object URLs the app made itself: pictures and clips not yet saved (artboard export, `inlineBlobImages`; pptx media). The web CSP allows it too; the desktop one lacked it.                                |
 
+`style-src` and `font-src` also allow `blob:`, as the web CSP does: the e-book reader hands a book's own stylesheets and
+fonts to its page as object URLs ([viewers.md](viewers.md)); without it a book shows unstyled
+(test: e-book stylesheets and fonts load from object URLs, as on the web).
+
 Removed: `https:`. It was there for the in-app AI and the PDF timestamp authority,
 which now go through the app. What else was checked (2026-10-17): the service worker is the web build's and does not
 run under the app's own scheme; Docs fetches image URLs only from its own origin

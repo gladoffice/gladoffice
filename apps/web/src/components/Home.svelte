@@ -37,7 +37,7 @@
   import { orderRecent } from '../recent-order'
   import { designThumbnails, hasThumbnail } from '../thumbnails'
   import { currentLang, t } from '../i18n/runtime.svelte'
-  import { sitePagePath, stylesSitePath } from '../site-links'
+  import { knowledgeSitePath, sitePagePath, stylesSitePath } from '../site-links'
   import {
     clearRecent,
     forgetRecent,
@@ -275,13 +275,18 @@
     siteFooterLinks({
       labels: {
         styles: t('footerStyles'),
+        knowledge: t('footerKnowledge'),
         about: t('footerAbout'),
         privacy: t('privacyLink'),
         licenses: t('footerLicenses'),
       },
       link: (target) => ({
         href:
-          target === 'styles' ? stylesSitePath(currentLang()) : sitePagePath(target, currentLang()),
+          target === 'styles'
+            ? stylesSitePath(currentLang())
+            : target === 'knowledge'
+              ? knowledgeSitePath(currentLang())
+              : sitePagePath(target, currentLang()),
       }),
       newTab: true,
     })

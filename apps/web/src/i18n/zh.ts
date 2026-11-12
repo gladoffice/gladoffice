@@ -338,6 +338,7 @@ export default {
   footerAbout: '关于',
   footerLicenses: '许可证',
   footerStyles: '风格',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: '在新标签页中打开',
   offlineFiles: '旧版格式、文字识别和删除背景所需的离线文件：{size}',
   removeOfflineFiles: '删除',
