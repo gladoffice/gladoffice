@@ -212,6 +212,7 @@ export default {
   navAbout: '概要',
   navPrivacy: 'プライバシー',
   navStyles: 'スタイル',
+  navKnowledge: 'Knowledge',
   language: '言語',
   themeToLight: 'ライトテーマに切り替える',
   themeToDark: 'ダークテーマに切り替える',

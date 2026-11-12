@@ -8,6 +8,7 @@ export default {
   navPrivacy: '隐私',
   navLicenses: '许可证',
   navStyles: '风格',
+  navKnowledge: 'Knowledge',
   opensInNewTab: '在新标签页中打开',
 
   // Not found (404.html)

@@ -106,6 +106,7 @@
       <nav class="site-nav" id="site-navigation-list">
         {#each siteLinks as link (link.href)}
           <a
+            class={link.className}
             href={link.href}
             data-file-href={link.fileHref}
             data-label={link.label}

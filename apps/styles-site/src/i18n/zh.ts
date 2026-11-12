@@ -209,6 +209,7 @@ export default {
   navAbout: '关于',
   navPrivacy: '隐私',
   navStyles: '风格',
+  navKnowledge: 'Knowledge',
   language: '语言',
   themeToLight: '切换到浅色主题',
   themeToDark: '切换到深色主题',
