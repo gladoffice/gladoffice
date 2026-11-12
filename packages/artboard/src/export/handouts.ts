@@ -18,9 +18,9 @@ const SHOWN_PX = 288
 const RULE: CellBorder = { style: 'single', szEighths: 4, color: 'BFBFBF' }
 
 /** One page's picture: `scale` device px per page px. */
-export type RenderPage = (page: Page, width: number, height: number, scale: number) => Promise<Blob>
+type RenderPage = (page: Page, width: number, height: number, scale: number) => Promise<Blob>
 
-export interface HandoutsOptions {
+interface HandoutsOptions {
   /** the slide number's label, in the UI language ("Slide 3") */
   label: (n: number) => string
   onProgress?: (done: number, total: number) => void
