@@ -861,7 +861,8 @@ server by a test` (`mcp-coverage.test.ts`)
 - the 3D editor's first open (its own code, core and three.js) is at most 400 KiB Brotli
   and 12 requests until first measured, then the measured size plus a small margin;
 - out of the editor's first open: the CSG modules, the OBJ and STL writers, the decoders,
-  the library browser and catalogue, the render dialog, the gallery recipes.
+  the library browser and catalogue, the render dialog, the gallery recipes, the video
+  dialog, `renderFrames` and the Video viewer's muxers and GIF writer.
 - the decoders (`src/io/decoders.ts`, three's `DRACOLoader`, `KTX2Loader` and their
   helpers, `meshopt_decoder.module.js`, and the emitted `draco_*` and `basis_transcoder*`
   files) are in no first open and not in the initial shell, for the 3D viewer and the 3D
@@ -1011,9 +1012,52 @@ as for a picture, frame rate, range (whole clip or a part), format; progress wit
 the file goes through the shell's export. A browser without WebCodecs gets the formats
 it can write, or a notice that it cannot.
 
-Acceptance: `frames are rendered at exact clip times` (unit, with a fake renderer),
-`export lists only the formats this browser encodes`; E2E `a two-second animation exports
-as a WebM with the asked size and length`.
+- **Frames** (`./render`): a picture and a frame sequence share one stage
+  (`src/render/stage.ts`: the off-screen `WebGLRenderer` set up once, and a draw that sets
+  and restores what the render changes). `renderFrames(source, player, { width, height,
+fps, range?, samples?, ground?, signal?, onProgress? })` is an async iterator of `{ frame,
+index, time, timestamp, duration }` (timestamps and durations in microseconds from the
+  first frame): for each frame `player.seek(time)`, one draw and a `VideoFrame` of the
+  canvas (an `ImageBitmap` where there is no `VideoFrame`) taken in the same task; the
+  caller closes each frame. A scene without a camera is framed once, at the first frame.
+  The renderer closes and the player goes back to its time however the loop ends;
+  `signal` cancels between frames with an `AbortError`. The renderer-free part is pure:
+  `frameSchedule(duration, fps, range?)` (frame `n` at exactly `n / fps`, from the frame
+  nearest the start to the one before the frame nearest the end, at least one; a range
+  past the clip is cut to it; a rate outside 1 to 120, an empty clip or a range that ends
+  before it starts is a `RenderError` `range`) and `playFrames(renderer, player,
+schedule, options)` over a `FrameRenderer` (`frame(timestamp, duration)`, `dispose()`).
+- **Formats** (`apps/scene3d/src/video/plan.ts`): the Video viewer's probe
+  (`@gladoffice/viewer-video/formats`: `browserEnv`, `videoFormats`) at the video's size,
+  keeping only WebCodecs routes (MediaRecorder records in real time and cannot take
+  rendered frames): WebM (VP9, VP8 or AV1), MP4 (H.264), and GIF for parts up to 15 s.
+  Sides are even (an odd side grows by one pixel).
+- **Writing** (`apps/scene3d/src/video/encode.ts`, loaded when Export is pressed): WebM and
+  MP4 through Mediabunny's `VideoSampleSource` with the first codec of the container the
+  browser encodes, about 0.1 bit a pixel (1 to 40 Mbit/s), from
+  `@gladoffice/viewer-video/media`; GIF through the viewer's GIF writer
+  (`@gladoffice/viewer-video/gif`: at most 15 frames a second and 480 px wide).
+- **Dialog** (`apps/scene3d/src/video/`, loaded on use): `openVideoDialog({ target,
+strings, source, player, fps?, onVideo(bytes, mimeType, extension), onClose })`. Size
+  presets and custom size as for a picture (the Render picture dialog's strings), frame
+  rate 24, 25, 30 or 60 (default the document's), part (the whole animation or from–to
+  seconds), format (only what the browser writes, probed again when the size or the length
+  changes; a notice when there is none), shadow on the ground; Export shows a progress bar
+  and "Exporting… n %", Cancel stops it and keeps the dialog open; a failure shows its
+  reason. Its strings are `apps/scene3d/src/video/strings.en.ts` (`videoStrings`, plus the
+  shared keys `VIDEO_SHARED_KEYS`).
+- **Budgets:** the video dialog, `renderFrames` and the muxers and GIF writer are never in
+  the editor's first open (`tools/check-web-build.mjs`, the 3D editor's lazy parts).
+
+Acceptance: `frames are rendered at exact clip times`, `a cancelled export stops between
+frames and closes the renderer`, `a bad frame rate or range is refused`
+(`packages/scene3d-core/tests/render-frames.test.ts`, with a fake renderer); `export lists
+only the formats this browser encodes` (`apps/scene3d/tests/video-formats.test.ts`, with a
+faked `VideoEncoder.isConfigSupported`); `exports the chosen size, rate, part and format and
+hands the bytes over`, `shows progress, and Cancel stops the export and keeps the dialog
+open`, `a browser that writes no format gets a notice and no Export`
+(`apps/scene3d/tests/video-dialog.test.ts`); E2E `a two-second animation exports as a WebM
+with the asked size and length` (`e2e/web/scene3d-video.spec.ts`).
 
 ## Phase 2: modelling (`./mesh`)
 
