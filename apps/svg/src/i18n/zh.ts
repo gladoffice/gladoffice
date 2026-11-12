@@ -200,6 +200,7 @@ export default {
   'layers.lock': '锁定图层',
 
   'timeline.label': '时间轴',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': '图层',
   'timeline.expandTracks': '展开{name}的动画轨道',
   'timeline.collapseTracks': '折叠{name}的动画轨道',
@@ -516,6 +517,7 @@ export default {
   'bones.toolShortcut': '骨骼工具',
   'bones.toolDesignOnly': '{tool}（{shortcut}）：仅限设计模式',
   'bones.panel': '骨骼',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': '骨骼树',
   'bones.empty': '还没有骨骼。在设计模式下，选择骨骼工具（B），从关节拖到末端。',
   'bones.kind': '骨骼',

@@ -86,7 +86,18 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
 ## Editing and animation
 
 - Two modes: **Design** (the static artwork; no timeline) and **Animate** (timeline,
-  playhead, auto-key). A document with animation opens in Animate.
+  playhead, auto-key). A document with animation opens in Animate. Entering Animate turns
+  auto-key on, so Animate records by default (the user may turn it off); Design turns it
+  off. Every mode change fits the artboard into the view again, as the canvas changes size.
+- **Auto-key** writes a keyframe at the playhead for each changed animatable value. When it
+  creates a track at a time after 0, it also writes a key at 0 with the value before the
+  edit, so the change animates from the start (bones the same way, svg-bones.md).
+- **Fits a laptop:** the timeline is as tall as its rows, at least 120 px and at most a
+  third of the editor's height; its top edge drags (or takes the arrow keys) to resize it,
+  between 120 px and the editor's height less 240 px, kept per tab. The tool rail scrolls
+  when the window is short, so no tool is hidden. The Export dialog fits the window: at
+  most `100dvh - 32px` high and centred, its body scrolls and its footer (Download) stays
+  in sight.
 - Shapes: rectangle, ellipse, line, polygon, path (pen and node editing), text, image,
   groups; fill (solid, linear gradient), stroke, opacity, transforms; align; layers with
   lock and hide; undo and redo per tab.
@@ -403,6 +414,13 @@ Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
 - `the pen draws a line to the pointer between clicks`
 - `Ctrl+Z and Backspace remove the last pen or polygon point`
 - `the active drawing tool shows its hint`
+- `entering Animate turns auto-key on and Design turns it off`
+- `auto-key writes a start key at 0 with the old value when it creates a track later`
+- `a mode change fits the artboard into the view`
+- `the timeline is as tall as its rows, between 120 px and a third of the editor`
+- `dragging the timeline edge resizes it`
+- `the tool rail scrolls when the window is short`
+- `the export dialog fits the window with its footer in sight`
 - `an animation exports to MP4, WebM, GIF and a frame sequence with the planned frame
 count`
 - Artwork in Design and Video (that section names the rest): `an svg file becomes a

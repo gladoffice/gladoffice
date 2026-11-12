@@ -135,7 +135,10 @@ interface AnimTrack {
   - in **Animate** mode they write keyframes at the playhead when auto-key is on (bone
     tracks), exactly as shapes do; with auto-key off, a property that already has keys
     still gets a key (as shapes do), and one without a track is a preview that the next
-    seek discards;
+    seek discards; the first such preview after auto-key was turned off shows the toast
+    "Auto-key is off: this pose is not saved." (once until auto-key is switched again).
+    Auto-key creating a bone track after time 0 also writes a key at 0 with the value
+    before the edit, as for shapes;
   - dragging an **IK target** moves it; the chain follows live. Dragging a bone inside an
     IK chain moves the target instead (the tip follows the pointer).
 - **Attaching parts:** with one or more parts selected, the Properties panel shows a
@@ -237,6 +240,8 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `rotating a bone in Design mode carries its parts and children in one undo step`
 - `Alt-dragging a bone in Design mode leaves parts and children in place`
 - `rotating a bone in Animate mode with auto-key writes a rotation keyframe`
+- `a bone pose previewed with auto-key off shows a toast once`
+- `auto-key keys a bone's start value at 0 when it creates the track later`
 - `deleting a bone reparents its children, detaches its parts and removes its tracks and IK`
 - `reparenting a bone keeps its world place and refuses its own descendant`
 - `bones, attachments, IK and bone tracks survive save and reopen`

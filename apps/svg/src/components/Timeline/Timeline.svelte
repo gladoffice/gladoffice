@@ -24,7 +24,13 @@
   import { isEditableTarget } from '../../utils/dom'
   import { boneEntries } from '../BonesPanel/tree'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
-  import { findKeyframe, getTimelineTickSpacing, snapKeyframeDelta } from './helpers'
+  import {
+    findKeyframe,
+    getTimelineTickSpacing,
+    snapKeyframeDelta,
+    TIMELINE_MIN_HEIGHT,
+    timelineHeight,
+  } from './helpers'
   import TimeRuler from './TimeRuler.svelte'
   import TransportBar from './TransportBar.svelte'
 
@@ -34,6 +40,10 @@
   const pointer = coarsePointer()
   const rowHeight = $derived(pointer.current ? 44 : 28)
   const TIME_ORIGIN = 12
+  /** The transport bar (--toolbar-height), the dock's top border and a sideways scrollbar */
+  const DOCK_CHROME_HEIGHT = 40 + 1 + 10
+  /** One arrow-key step on the resize edge */
+  const RESIZE_STEP = 16
   const MIN_PIXELS_PER_SECOND = 40
   const MAX_PIXELS_PER_SECOND = 1200
   const PRESET_NAMES = Object.keys(EASING_PRESETS) as EasingPresetName[]
@@ -236,6 +246,33 @@
       : [],
   )
   const marqueeBox = $derived(marquee ? normalizedBox(marquee) : null)
+
+  // The dock is as tall as its rows, within a third of the editor, or as the user dragged
+  // it (docs/spec/svg-editor.md, Editing and animation: Fits a laptop).
+  let dock = $state<HTMLElement>()
+  let editorHeight = $state(0)
+  const dockHeight = $derived(
+    timelineHeight(DOCK_CHROME_HEIGHT + contentHeight, editorHeight, editor.timeline.height),
+  )
+  const maxDockHeight = $derived(timelineHeight(0, editorHeight, Number.POSITIVE_INFINITY))
+  let resize: { pointerId: number; startY: number; startHeight: number } | null = null
+
+  $effect(() => {
+    const root = dock?.parentElement
+    if (!root) return
+    const update = () => {
+      editorHeight = root.clientHeight
+    }
+    update()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(update)
+    observer.observe(root)
+    return () => observer.disconnect()
+  })
+
+  function resizeTo(height: number): void {
+    editor.timeline.setHeight(timelineHeight(0, editorHeight, height))
+  }
 
   $effect(() => {
     if (!scroll) return
@@ -557,7 +594,9 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <section
+  bind:this={dock}
   class={['timeline-dock', pointerFocused && 'is-pointer-focused']}
+  style:height="{dockHeight}px"
   aria-label={t('timeline.label')}
   tabindex="0"
   onkeydown={(event) => {
@@ -574,6 +613,43 @@
     }
   }}
 >
+  <div
+    class="timeline-resize"
+    role="separator"
+    aria-orientation="horizontal"
+    aria-label={t('timeline.resize')}
+    aria-valuemin={TIMELINE_MIN_HEIGHT}
+    aria-valuemax={maxDockHeight}
+    aria-valuenow={dockHeight}
+    tabindex="0"
+    onpointerdown={(event) => {
+      if (event.button !== 0) return
+      event.preventDefault()
+      resize = { pointerId: event.pointerId, startY: event.clientY, startHeight: dockHeight }
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }}
+    onpointermove={(event) => {
+      if (!resize || resize.pointerId !== event.pointerId) return
+      resizeTo(resize.startHeight + resize.startY - event.clientY)
+    }}
+    onpointerup={(event) => {
+      if (!resize || resize.pointerId !== event.pointerId) return
+      resize = null
+      if (event.currentTarget.hasPointerCapture(event.pointerId))
+        event.currentTarget.releasePointerCapture(event.pointerId)
+    }}
+    onpointercancel={() => {
+      resize = null
+    }}
+    onkeydown={(event) => {
+      const step =
+        event.key === 'ArrowUp' ? RESIZE_STEP : event.key === 'ArrowDown' ? -RESIZE_STEP : 0
+      if (!step) return
+      event.preventDefault()
+      event.stopPropagation()
+      resizeTo(dockHeight + step)
+    }}
+  ></div>
   <TransportBar />
   <div
     class="timeline-scroll"

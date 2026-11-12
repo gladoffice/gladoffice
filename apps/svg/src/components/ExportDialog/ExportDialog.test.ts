@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { fireEvent, render } from '@testing-library/svelte'
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createDefaultProject } from '../../model/factories'
 import type { Project } from '../../model/types'
@@ -245,4 +248,34 @@ describe('ExportDialog', () => {
     },
     SLOW,
   )
+})
+
+/** The declarations a selector ends up with in the editor stylesheet (later blocks win). */
+function declarations(selector: string): Record<string, string> {
+  const file = resolve(dirname(fileURLToPath(import.meta.url)), '../../styles/global.css')
+  const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const result: Record<string, string> = {}
+  for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!selectors!.split(',').some((item) => item.trim() === selector)) continue
+    for (const declaration of body!.split(';')) {
+      const colon = declaration.indexOf(':')
+      if (colon > 0)
+        result[declaration.slice(0, colon).trim()] = declaration.slice(colon + 1).trim()
+    }
+  }
+  return result
+}
+
+describe('ExportDialog layout', () => {
+  it('the export dialog fits the window with its footer in sight', () => {
+    // docs/spec/svg-editor.md, Editing and animation: Fits a laptop
+    const backdrop = declarations('.gladoffice-svg .export-dialog-backdrop')
+    expect(backdrop).toMatchObject({ 'place-items': 'center', padding: 'var(--space-5)' })
+    const dialog = declarations('.gladoffice-svg .export-dialog')
+    expect(dialog['max-height']).toContain('calc(100dvh - 32px)')
+    expect(dialog['min-height']).toBeUndefined()
+    // header, tabs, the body takes what is left and scrolls, the footer keeps its height
+    expect(dialog['grid-template-rows']).toBe('auto 38px minmax(0, 1fr) 54px')
+    expect(declarations('.gladoffice-svg .export-dialog-body').overflow).toBe('auto')
+  })
 })

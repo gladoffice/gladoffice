@@ -79,13 +79,6 @@
   background: var(--border);
 }
 
-.gladoffice-svg .toolbar {
-  grid-area: toolbar;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
 .gladoffice-svg .tool-button {
   display: grid;
   padding: 0;
@@ -883,14 +876,6 @@
   pointer-events: none;
 }
 
-.gladoffice-svg .timeline-dock {
-  grid-area: timeline;
-  display: grid;
-  min-width: 0;
-  min-height: 0;
-  outline: none;
-}
-
 .gladoffice-svg .timeline-transport {
   display: grid;
   min-width: 0;
@@ -1412,14 +1397,9 @@
     'toolbar canvas side'
     'timeline timeline timeline';
   grid-template-columns: var(--svg-tool-rail-width) minmax(0, 1fr) var(--svg-inspector-width);
-  grid-template-rows: var(--toolbar-height) minmax(0, 1fr) var(--svg-timeline-size);
+  grid-template-rows: var(--toolbar-height) minmax(0, 1fr) auto;
   min-height: 360px;
   color: var(--text);
-}
-
-/* Design mode unmounts the timeline dock; its row collapses so the canvas grows. */
-.gladoffice-svg.is-design-mode {
-  grid-template-rows: var(--toolbar-height) minmax(0, 1fr) 0;
 }
 
 .gladoffice-svg .mode-switch {
@@ -1478,10 +1458,6 @@
 }
 
 /* Tool rail */
-.gladoffice-svg .toolbar {
-  border-color: var(--border);
-}
-
 .gladoffice-svg .tool-separator-wrap {
   position: relative;
 }
@@ -2085,10 +2061,6 @@
 }
 
 /* Timeline */
-.gladoffice-svg .timeline-dock {
-  border-top-color: var(--border-strong);
-}
-
 .gladoffice-svg .timeline-dock:focus-visible {
   outline: 2px solid var(--svg-accent);
   outline-offset: 1px;
@@ -2540,22 +2512,24 @@
   color: var(--danger);
 }
 
-/* Export dialog */
+/* Export dialog: centred and never taller than the window (or the editor it covers);
+   the body scrolls and the footer with Download stays in sight. */
 .gladoffice-svg .export-dialog-backdrop {
   position: fixed;
   z-index: 50;
   inset: 0;
   display: grid;
-  padding: var(--space-6);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: var(--space-5);
   background: var(--color-bg-overlay);
   place-items: center;
 }
 
 .gladoffice-svg .export-dialog {
   display: grid;
-  width: min(820px, calc(100vw - 48px));
-  height: min(620px, calc(100dvh - 48px));
-  min-height: 420px;
+  width: min(820px, 100%);
+  height: 620px;
+  max-height: min(100%, calc(100dvh - 32px));
   grid-template-rows: auto 38px minmax(0, 1fr) 54px;
   overflow: hidden;
   border: 1px solid var(--border-strong);
@@ -2639,6 +2613,7 @@
   display: grid;
   min-width: 0;
   min-height: 0;
+  overflow: auto;
   grid-template-columns: 230px minmax(0, 1fr);
 }
 
@@ -3129,7 +3104,6 @@
    -------------------------------------------------------------------------- */
 
 .gladoffice-svg {
-  --svg-timeline-size: min(var(--svg-timeline-height), max(120px, calc(100dvh - 240px)));
   background: var(--surface);
   font: var(--text-sm) / 1.35 var(--font-ui);
   font-variant-numeric: tabular-nums;
@@ -3289,12 +3263,24 @@
   box-shadow: var(--shadow-menu);
 }
 
-/* Tool rail */
+/* Tool rail: scrolls when the window is short, so no tool is hidden */
 .gladoffice-svg .toolbar {
+  grid-area: toolbar;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+  overflow-y: auto;
   gap: var(--space-1);
   padding: var(--space-2) 0;
   border-inline-end: 1px solid var(--border);
   background: var(--surface);
+  scrollbar-width: none;
+}
+
+.gladoffice-svg .toolbar > * {
+  flex: none;
 }
 
 .gladoffice-svg .tool-button {
@@ -3638,11 +3624,42 @@
   opacity: 0;
 }
 
-/* Timeline */
+/* Timeline: its height is set by the component, as tall as its rows or as dragged
+   (docs/spec/svg-editor.md, Editing and animation: Fits a laptop) */
 .gladoffice-svg .timeline-dock {
+  position: relative;
+  grid-area: timeline;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
   grid-template-rows: var(--toolbar-height) minmax(0, 1fr);
   border-top: 1px solid var(--border);
+  outline: none;
   background: var(--surface);
+}
+
+/* The top edge drags to resize the timeline. */
+.gladoffice-svg .timeline-resize {
+  position: absolute;
+  z-index: 6;
+  top: -4px;
+  inset-inline: 0;
+  height: 8px;
+  outline: none;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.gladoffice-svg .timeline-resize::after {
+  position: absolute;
+  top: 3px;
+  inset-inline: 0;
+  height: 2px;
+  content: '';
+}
+
+.gladoffice-svg :is(.timeline-resize:hover, .timeline-resize:focus-visible)::after {
+  background: var(--svg-accent);
 }
 
 .gladoffice-svg .timeline-transport {
