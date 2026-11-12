@@ -906,8 +906,9 @@ export and saves nothing` (`e2e/web/video-export.spec.ts`).
   HTML through, so it is not sanitising: text from documents, the AI or the clipboard is
   escaped or sanitised before it reaches it. A new sink without the helper shows as a
   Report-Only violation in the console and in a collected run
-  (`GLADOFFICE_TT_REPORT`, `tools/tt-report-summary.mjs`). Acceptance: `every HTML sink
-goes through the one svelte-html policy, created once`, `script URLs pass only from the
+  (`GLADOFFICE_TT_REPORT`, `tools/tt-report-summary.mjs`) and fails a source scan.
+  Acceptance: `every HTML sink in our code goes through the svelte-html policy`, `every HTML
+sink goes through the one svelte-html policy, created once`, `script URLs pass only from the
 page origin or blob:`, `reports Trusted Types violations for the named policies without
 enforcing them yet`, `text and colours from the document cannot add markup to the chart
 SVG`.

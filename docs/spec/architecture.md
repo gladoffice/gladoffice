@@ -728,7 +728,15 @@ file, with sources from the manifest` (`tools/tests/tt-report-summary.test.mjs`)
       policy (`TRUSTED_TYPES_POLICY`) so they do not each create a `dompurify` policy.
       `DOMParser.parseFromString` is a sink for every type, XML too. Acceptance: `every HTML
 sink goes through the one svelte-html policy, created once`, `script URLs pass only
-from the page origin or blob:` (`packages/platform/tests/trusted-types.test.ts`).
+from the page origin or blob:` (`packages/platform/tests/trusted-types.test.ts`). A scan
+      of our shipped code (`apps/*/src`, `packages/*/src`; engines, vendored libraries, the
+      style site, the CLI, tests and dev harnesses left out) fails on any `{@html}`,
+      `innerHTML`, `outerHTML`, `srcdoc`, `insertAdjacentHTML`, `document.write`,
+      `parseFromString`, `createContextualFragment` or `setHTMLUnsafe` whose value does not
+      start with `trustedHtml(`, and on a service worker registration without
+      `trustedScriptUrl` (`every HTML sink in our code goes through the svelte-html
+policy`, `packages/platform/tests/trusted-sinks.test.ts`; the one file it skips, the
+      exported site's script text in `export/html/shells.ts`, is named there with its reason).
     - _Document data that reaches HTML._ The chart SVG (`chartSvgNow`, pptx-artboard
       `chart-svg.ts`) escapes all text and font names, takes colours only as colour
       syntax and numbers only through arithmetic (`text and colours from the document
