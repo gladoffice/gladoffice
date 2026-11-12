@@ -86,7 +86,9 @@ function sniffUtf16WithoutBom(bytes: Uint8Array): 'utf-16le' | 'utf-16be' | null
 // turns into hangul (GB2312's first rows sit where EUC-KR keeps it), but spread over all
 // 2 350 syllables and mixed with hanja; real Korean is mostly these.
 const COMMON_HANGUL = new Set(
-  '이다는의에가을를하고지서기사한로어수도인나자리게대해들으은적시그정있요것보일전부상주마비만우무과니면라여내제아오구소장동성신경중위원생방화문학연모때까던습데었았겠할했합입당저말같많알없되된될더또용점번째명년월간안업실결관계회국세거운발물체개공행미본분후각터반식단'.split(''),
+  '이다는의에가을를하고지서기사한로어수도인나자리게대해들으은적시그정있요것보일전부상주마비만우무과니면라여내제아오구소장동성신경중위원생방화문학연모때까던습데었았겠할했합입당저말같많알없되된될더또용점번째명년월간안업실결관계회국세거운발물체개공행미본분후각터반식단'.split(
+    '',
+  ),
 )
 
 /**

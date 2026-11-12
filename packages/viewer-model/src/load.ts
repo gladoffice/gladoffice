@@ -65,7 +65,10 @@ async function loadGltf(bytes: Uint8Array, buffer: ArrayBuffer): Promise<LoadedM
   // the file's own data: parts as one GLB, read without a fetch (gltf.ts, inlineAsGlb)
   const packed = inlineAsGlb(bytes)
   try {
-    const gltf = await new GLTFLoader(manager).parseAsync(packed ? packed.slice().buffer : buffer, '')
+    const gltf = await new GLTFLoader(manager).parseAsync(
+      packed ? packed.slice().buffer : buffer,
+      '',
+    )
     return { object: gltf.scene, missing: outside.length ? outside : missing }
   } catch {
     throw new ModelError('unreadable')

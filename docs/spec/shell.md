@@ -1379,7 +1379,7 @@ in the interface language` (`e2e/web/site-pages.spec.ts`).
   `shell drop overlay lets a drop reach a file drop zone`
   (`apps/web/tests/components/drop-overlay.test.ts`), `the island runtime leaves a drop
 on a file drop zone to the zone, a typed zone only its types` (`apps/web/tests/editor-runtime-drop-zone.test.ts`),
-`a picture dropped on a Docs page is inserted where it lands; a document dropped there opens
+  `a picture dropped on a Docs page is inserted where it lands; a document dropped there opens
 in its own tab` (`e2e/web/docs-picture-drop.spec.ts`).
 
 - The shell fetches an editor's code when a tab of that editor opens (Files, Opening),
