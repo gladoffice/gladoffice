@@ -20,6 +20,8 @@ const fakes = vi.hoisted(() => {
     settle: null as null | ((outcome: 'done' | Error) => void),
     notice: undefined as string | undefined,
     realtime: false,
+    /** no progress until the test settles: the exporter is still preparing */
+    silent: false,
   }
 })
 
@@ -32,7 +34,7 @@ function fakeRun<T>(
   result: T,
 ): Promise<T> {
   fakes.calls.push({ kind, options: options as Record<string, unknown> })
-  options.onProgress?.(1, 3, fakes.realtime)
+  if (!fakes.silent) options.onProgress?.(1, 3, fakes.realtime)
   return new Promise<T>((resolve, reject) => {
     options.signal?.addEventListener('abort', () =>
       reject(new DOMException('Export cancelled', 'AbortError')),
@@ -77,10 +79,15 @@ function animatedProject(): Project {
   }
 }
 
-function open(project: Project) {
+function open(project: Project, documentName: string | null = 'Logo') {
   const exportFile = vi.fn(async () => true)
   const editor = new Editor({
-    host: { request: () => undefined, pickFile: async () => null, exportFile },
+    host: {
+      request: () => undefined,
+      pickFile: async () => null,
+      exportFile,
+      documentName: () => documentName ?? undefined,
+    },
   })
   const view = render(ExportDialog, {
     props: { project, currentTime: 0, onClose: () => undefined },
@@ -95,7 +102,9 @@ function open(project: Project) {
     [...view.container.querySelectorAll<HTMLButtonElement>('footer button')].find(
       (element) => element.textContent === label,
     )
-  return { ...view, editor, exportFile, tab, status, button }
+  const filename = () =>
+    view.container.querySelector<HTMLInputElement>('.export-filename-field input')!.value
+  return { ...view, editor, exportFile, tab, status, button, filename }
 }
 
 /** Loaded machines make the lazily loaded exporters slow to arrive. */
@@ -107,25 +116,92 @@ beforeEach(() => {
   fakes.settle = null
   fakes.notice = undefined
   fakes.realtime = false
+  fakes.silent = false
 })
 
 describe('ExportDialog', () => {
-  it('offers animated SVG, static SVG, PNG and Lottie', () => {
-    const { container } = render(ExportDialog, {
-      props: { project: createDefaultProject(), currentTime: 0, onClose: () => undefined },
-      context: editorContext(new Editor()),
-    })
+  it('export tabs run SVG, PNG, then the animated formats, and say why video is off', () => {
+    const still = open(createDefaultProject())
+    const tabs = [...still.container.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)
+    expect(tabs).toEqual(['Static SVG', 'PNG', 'Animated SVG', 'Lottie', ...MEDIA_TABS])
+    const reason = 'Add animation to export video or GIF.'
+    expect(MEDIA_TABS.map((label) => still.tab(label).title)).toEqual(MEDIA_TABS.map(() => reason))
+    expect(still.container.querySelector('.export-dialog-reason')!.textContent).toBe(reason)
+    still.unmount()
 
-    const tabs = [...container.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)
-    expect(tabs).toEqual(['Animated SVG', 'Static SVG', 'PNG', 'Lottie', ...MEDIA_TABS])
+    const moving = open(animatedProject())
+    expect(moving.tab('Animated GIF').title).toBe('')
+    expect(moving.container.querySelector('.export-dialog-reason')).toBeNull()
   })
+
+  it('export options that do not apply are hidden', async () => {
+    const dialog = open(animatedProject())
+    const loop = () => dialog.container.querySelector('.export-loop-option')
+    await fireEvent.click(dialog.tab('Static SVG'))
+    expect(loop()).toBeNull()
+    expect(dialog.button('Copy to clipboard')).toBeDefined()
+    await fireEvent.click(dialog.tab('Animated SVG'))
+    expect(loop()).not.toBeNull()
+    await fireEvent.click(dialog.tab('Lottie'))
+    expect(loop()).toBeNull()
+    await fireEvent.click(dialog.tab('PNG'))
+    expect(dialog.button('Copy to clipboard')).toBeUndefined()
+    await fireEvent.click(dialog.tab('Animated GIF'))
+    expect(dialog.button('Copy to clipboard')).toBeUndefined()
+  })
+
+  it("the export file name is the tab's name, with -animated for the animated SVG", async () => {
+    const dialog = open(animatedProject())
+    // Animate opens on the animated SVG
+    expect(dialog.filename()).toBe('Logo-animated.svg')
+    await fireEvent.click(dialog.tab('Static SVG'))
+    expect(dialog.filename()).toBe('Logo.svg')
+    await fireEvent.click(dialog.tab('Animated SVG'))
+    expect(dialog.filename()).toBe('Logo-animated.svg')
+    await fireEvent.click(dialog.tab('Lottie'))
+    expect(dialog.filename()).toBe('Logo.json')
+    dialog.unmount()
+
+    // a new drawing is named as its tab
+    const untitled = open(createDefaultProject(), null)
+    await fireEvent.click(untitled.tab('Static SVG'))
+    expect(untitled.filename()).toBe('Untitled SVG.svg')
+  })
+
+  it('the export preview runs no script', () => {
+    const dialog = open(animatedProject())
+    const frame = dialog.container.querySelector('iframe')!
+    expect(frame.getAttribute('sandbox')).toBe('')
+    expect(frame.getAttribute('srcdoc')).not.toMatch(/<script/i)
+  })
+
+  it(
+    'a frame export says Preparing until its first frame',
+    async () => {
+      fakes.silent = true
+      const dialog = open(animatedProject())
+      await fireEvent.click(dialog.tab('Animated GIF'))
+      await fireEvent.click(dialog.button('Download')!)
+      expect(dialog.status()).toBe('Preparing…')
+      await vi.waitFor(() => expect(fakes.settle).not.toBeNull(), WAIT)
+      expect(dialog.status()).toBe('Preparing…')
+      await fireEvent.click(dialog.button('Cancel')!)
+      await vi.waitFor(() => expect(dialog.button('Download')).toBeDefined(), WAIT)
+    },
+    SLOW,
+  )
 
   it('saves an export through the shell', async () => {
     const exportFile = vi.fn(async () => true)
     const editor = new Editor({
-      host: { request: () => undefined, pickFile: async () => null, exportFile },
+      host: {
+        request: () => undefined,
+        pickFile: async () => null,
+        exportFile,
+        documentName: () => 'Logo',
+      },
     })
-    const project = { ...createDefaultProject(), name: 'Logo' }
+    const project = createDefaultProject()
     const { container } = render(ExportDialog, {
       props: { project, currentTime: 0, onClose: () => undefined },
       context: editorContext(editor),
@@ -136,7 +212,7 @@ describe('ExportDialog', () => {
     const [file] = exportFile.mock.calls[0] as unknown as [
       { name: string; mimeType: string; bytes: Uint8Array },
     ]
-    expect(file.name).toBe('Logo.svg')
+    expect(file.name).toBe('Logo-animated.svg')
     expect(file.mimeType).toBe('image/svg+xml')
     expect(new TextDecoder().decode(file.bytes)).toMatch(/^<svg[\s>]/)
     expect(new TextDecoder().decode(file.bytes)).not.toContain('gladoffice')

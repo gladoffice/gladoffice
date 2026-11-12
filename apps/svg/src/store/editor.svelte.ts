@@ -51,6 +51,8 @@ export interface EditorHost {
   pickFile(accept: string[]): Promise<{ name: string; bytes: Uint8Array } | null>
   /** Opens a derived, unsaved document in a new tab; absent when the host cannot. */
   openNew?(file: { name: string; bytes: Uint8Array; mimeType: string }): void
+  /** The document's tab name without the extension; undefined for a new drawing. */
+  documentName?(): string | undefined
 }
 
 const detachedHost: EditorHost = {

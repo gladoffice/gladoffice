@@ -2618,6 +2618,13 @@
   border-inline-end: 1px solid var(--border);
 }
 
+/* Why the video, GIF and frame tabs are off */
+.gladoffice-svg .export-dialog-reason {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+}
+
 .gladoffice-svg .export-filename-field {
   display: grid;
   gap: var(--space-2);

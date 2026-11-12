@@ -196,7 +196,7 @@ test("the exported animated SVG's computed part matrices match the sampler at se
 }, testInfo) => {
   const dialog = await openExport(page)
   const exported = await exportAs(page, dialog, 'Animated SVG', testInfo)
-  expect(exported.name).toBe('rig.svg')
+  expect(exported.name).toBe('rig-animated.svg')
   const markup = exported.bytes.toString('utf8')
   expect(markup).toContain('data-gladoffice-bone')
   expect(markup).not.toContain('<metadata>')
