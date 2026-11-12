@@ -792,4 +792,5 @@ own with its clock`, `a still 3D model and a 3D model in a deck stay in their la
 `a 3D clip's frame is drawn at its seconds on its clock and its poster before`,
 `a 3D clip that cannot open draws its poster with the notice`, `the preview stage draws
 a moving 3D model's frame at the stage's time over its poster`, `three.js and the 3D clip
-stay out of a video's first open`.
+stay out of a video's first open`; in the browser (`e2e/web/video-model3d.spec.ts`): `a 3D
+model in a video plays its animation and the exported MP4's frames change`.
