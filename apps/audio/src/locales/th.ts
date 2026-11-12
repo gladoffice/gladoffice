@@ -71,6 +71,6 @@ export default {
   working: 'กำลังประมวลผล…',
   cannotDecode: 'เบราว์เซอร์นี้ไม่สามารถถอดรหัส {name} ได้',
   noMicrophone: 'ไม่สามารถใช้ไมโครโฟนได้',
-  aiEdited: 'Edited the sound ({count} operations)',
-  aiEditRejected: 'Sound edit rejected',
+  aiEdited: 'แก้ไขเสียงแล้ว (จำนวนการดำเนินการ: {count})',
+  aiEditRejected: 'การแก้ไขเสียงถูกปฏิเสธ',
 } satisfies Record<keyof typeof en, string>

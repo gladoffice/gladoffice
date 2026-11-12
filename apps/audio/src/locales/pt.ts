@@ -71,6 +71,6 @@ export default {
   working: 'Processando…',
   cannotDecode: 'Este navegador não consegue decodificar {name}.',
   noMicrophone: 'O microfone não está disponível.',
-  aiEdited: 'Edited the sound ({count} operations)',
-  aiEditRejected: 'Sound edit rejected',
+  aiEdited: 'Áudio editado (operações: {count})',
+  aiEditRejected: 'Edição de áudio rejeitada',
 } satisfies Record<keyof typeof en, string>
