@@ -119,6 +119,16 @@ export const SETS = [
   { en: 'packages/docs-core/src/i18n/ai/en.ts', dir: 'packages/docs-core/src/i18n/ai' },
   { en: 'packages/docs-core/src/i18n/app/en.ts', dir: 'packages/docs-core/src/i18n/app' },
   { en: 'packages/docs-core/src/i18n/ribbon/en.ts', dir: 'packages/docs-core/src/i18n/ribbon' },
+  { en: 'packages/ebook/src/locales/en.ts', dir: 'packages/ebook/src/locales' },
+  { en: 'packages/viewer-archive/src/locales/en.ts', dir: 'packages/viewer-archive/src/locales' },
+  { en: 'packages/viewer-font/src/locales/en.ts', dir: 'packages/viewer-font/src/locales' },
+  { en: 'packages/viewer-hex/src/locales/en.ts', dir: 'packages/viewer-hex/src/locales' },
+  { en: 'packages/viewer-email/src/locales/en.ts', dir: 'packages/viewer-email/src/locales' },
+  { en: 'packages/viewer-calendar/src/locales/en.ts', dir: 'packages/viewer-calendar/src/locales' },
+  { en: 'packages/viewer-notebook/src/locales/en.ts', dir: 'packages/viewer-notebook/src/locales' },
+  { en: 'packages/viewer-video/src/locales/en.ts', dir: 'packages/viewer-video/src/locales' },
+  { en: 'packages/viewer-model/src/locales/en.ts', dir: 'packages/viewer-model/src/locales' },
+  { en: 'apps/audio/src/locales/en.ts', dir: 'apps/audio/src/locales' },
 ]
 
 /**
@@ -163,9 +173,14 @@ function glossary() {
     )
 }
 
-/** `{name}` and i18next `{{name}}` placeholders, sorted. */
+/** An ICU plural argument (`{n, plural, one {week} other {# weeks}}`, @gladoffice/i18n). */
+const PLURAL = /\{(\w+), plural,(?:[^{}]|\{[^{}]*\})*\}/g
+
+/** `{name}` and i18next `{{name}}` placeholders, sorted; a plural counts as its argument. */
 export function placeholders(text) {
-  return [...text.matchAll(/\{\{?\s*([\w.]+)\s*\}?\}/g)].map((m) => m[1]).sort()
+  return [...text.replace(PLURAL, '{$1}').matchAll(/\{\{?\s*([\w.]+)\s*\}?\}/g)]
+    .map((m) => m[1])
+    .sort()
 }
 
 /** True when the text has letters outside its placeholders. */

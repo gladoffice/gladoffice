@@ -28,10 +28,11 @@
     },
     {
       "title": "Save as Rich Text Format",
-      "text": "Choose File › Save As…. Under **Save as type**, pick Rich Text Format (.rtf), then choose where to save. The first time, the document converter downloads about 35 MB.",
+      "text": "Choose File › Save As…. Under **Save as type**, pick Rich Text Format (.rtf), then choose where to save. The first time, the document converter downloads about 35 MB. RTF is in the list only when the converter can run in your browser.",
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_rtf",
-        "docs/spec/architecture.md › Heavy files on use"
+        "docs/spec/architecture.md › Heavy files on use",
+        "apps/docs/src/web/docs-converter.ts canExport"
       ]
     }
   ],

@@ -552,15 +552,15 @@ export const ms = {
   appTsvExportedActiveOnly:
     'Fail TSV hanya mengandungi satu helaian — helaian aktif “{name}” dieksport ke {path}.',
   appTsvExportFailed: 'Tidak dapat mengeksport TSV.',
-  appJsonNotTable: 'This JSON is not a table.',
+  appJsonNotTable: 'JSON ini bukan jadual.',
   appJsonExportNeedsFullLoad:
-    'JSON export needs the fully loaded workbook — wait for loading to finish.',
-  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+    'Eksport JSON memerlukan buku kerja yang dimuatkan sepenuhnya — tunggu sehingga pemuatan selesai.',
+  appJsonExportTooLarge: 'Helaian terlalu besar untuk disimpan sebagai JSON.',
   appHtmlExportNeedsFullLoad:
-    'HTML export needs the fully loaded workbook — wait for loading to finish.',
-  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
-  appHtmlExportCanceled: 'HTML export canceled.',
-  appHtmlExportFailed: 'Unable to export the HTML.',
+    'Eksport HTML memerlukan buku kerja yang dimuatkan sepenuhnya — tunggu sehingga pemuatan selesai.',
+  appHtmlExportTooLarge: 'Helaian terlalu besar untuk dieksport sebagai HTML.',
+  appHtmlExportCanceled: 'Eksport HTML dibatalkan.',
+  appHtmlExportFailed: 'Tidak dapat mengeksport HTML.',
   appFilterSnapshotFailed: 'Tidak dapat mengambil syot kilat penapis.',
   appColorFiltersUnsaveable:
     'Penapis warna belum boleh disimpan sebagai XLSX — kosongkannya sebelum menyimpan.',
@@ -1240,7 +1240,7 @@ export const ms = {
   appMenuExportPdf: 'Eksport PDF…',
   appMenuExportCsv: 'Eksport CSV…',
   appMenuExportTsv: 'Eksport TSV…',
-  appMenuExportHtml: 'Export HTML…',
+  appMenuExportHtml: 'Eksport HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

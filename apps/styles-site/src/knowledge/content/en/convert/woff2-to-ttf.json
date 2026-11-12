@@ -6,7 +6,7 @@
   "app": "font",
   "why": {
     "h2": "Why convert WOFF2 to TTF",
-    "text": "Operating systems do not install WOFF2 files, and most desktop programs cannot use them. Many open-source fonts are easiest to find as WOFF2. Unpacking gives you the TrueType or OpenType font a computer installs.",
+    "text": "Operating systems do not install WOFF2 files, and most desktop programs cannot use them. Unpacking gives you the TrueType or OpenType font a computer installs.",
     "src": [
       "general: operating system font support; W3C WOFF File Format 2.0"
     ]

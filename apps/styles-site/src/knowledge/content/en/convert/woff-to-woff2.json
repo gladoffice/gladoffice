@@ -100,9 +100,10 @@
     },
     {
       "q": "Can I also get a TTF from the WOFF?",
-      "a": "Yes. Use File › Save As › TrueType Font (.ttf) in the same app. See [WOFF to TTF](convert/woff-to-ttf).",
+      "a": "Yes. Use File › Save As › TrueType Font (.ttf) in the same app, or OpenType Font (.otf) for a font with CFF outlines. See [WOFF to TTF](convert/woff-to-ttf).",
       "src": [
-        "packages/viewer-font/src/viewer.svelte.ts converters"
+        "packages/viewer-font/src/viewer.svelte.ts converters info.cff",
+        "apps/web/src/i18n/en.ts saveFormat_ttf saveFormat_otf"
       ]
     },
     {

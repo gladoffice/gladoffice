@@ -164,10 +164,11 @@
     },
     {
       "q": "What happens to an Apple Lossless M4A when I save it?",
-      "a": "If your browser opens it, Save writes it back as AAC, which is lossy. Choose File › Save As and FLAC or WAV to keep it lossless.",
+      "a": "Where your browser opens it and encodes AAC, Save writes it back as AAC, which is lossy; where it cannot encode AAC, Save makes a WAV of the same name. Choose File › Save As and FLAC or WAV to keep it lossless.",
       "src": [
         "apps/audio/src/formats.ts formatOf, FORMATS m4a",
-        "apps/audio/src/encode/m4a.ts encodeM4a"
+        "apps/audio/src/encode/m4a.ts encodeM4a",
+        "apps/audio/src/mount.svelte.ts converted"
       ]
     },
     {

@@ -21,6 +21,9 @@ export default {
   'Copy prompt': 'प्रॉम्प्ट कॉपी करें',
   // ── animation
   none: 'कोई नहीं',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'डेटा पेस्ट करें',
+  'No table on the clipboard': 'क्लिपबोर्ड पर कोई तालिका नहीं है',
   // ── canvas
   'Your page is empty': 'आपका पेज खाली है',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2519,6 +2522,10 @@ export default {
     'संगीत “प्रस्तुत करें” में और एक्सपोर्ट की गई साइट में पेज के साथ शुरू होता है।',
   'Rendering…': 'रेंडर हो रहा है…',
   'The music could not be added.': 'संगीत जोड़ा नहीं जा सका।',
+  'Handouts (Word)': 'हैंडआउट (Word)',
+  'Slides with their notes': 'नोट्स के साथ स्लाइड',
+  Word: 'Word',
+  'Editable document (.docx)': 'संपादन योग्य दस्तावेज़ (.docx)',
   'Edit picture in a new tab': 'इमेज को नए टैब में संपादित करें',
   'Edit in the Music editor': 'संगीत संपादक में संपादित करें',
 } satisfies Record<MessageKey, string>

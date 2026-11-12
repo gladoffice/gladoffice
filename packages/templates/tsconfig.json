@@ -6,5 +6,5 @@
     "types": ["vite/client", "node"],
     "allowJs": true
   },
-  "include": ["src"]
+  "include": ["src", "../pdf2docx/src/bidi-js.d.ts"]
 }

@@ -121,7 +121,7 @@
   "faq": [
     {
       "q": "Is the OGG file Vorbis or Opus?",
-      "a": "Opus. The Audio app has no Vorbis encoder. Ogg Opus plays in current browsers and in most players that play Ogg.",
+      "a": "Opus. The Audio app has no Vorbis encoder. Ogg Opus plays in most current browsers and in most players that play Ogg.",
       "src": [
         "apps/audio/src/formats.ts FORMATS ogg",
         "general: Opus player support"

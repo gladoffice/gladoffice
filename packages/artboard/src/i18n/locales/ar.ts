@@ -21,6 +21,9 @@ export default {
   'Copy prompt': 'نسخ نص التوجيه',
   // ── animation
   none: 'بلا',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'لصق البيانات',
+  'No table on the clipboard': 'لا يوجد جدول في الحافظة',
   // ── canvas
   'Your page is empty': 'صفحتك فارغة',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2472,6 +2475,10 @@ export default {
     'تبدأ الموسيقى مع الصفحة في «عرض تقديمي» وفي الموقع المُصدَّر.',
   'Rendering…': 'جارٍ توليد الصوت…',
   'The music could not be added.': 'تعذرت إضافة الموسيقى.',
+  'Handouts (Word)': 'نشرات (Word)',
+  'Slides with their notes': 'الشرائح مع ملاحظاتها',
+  Word: 'Word',
+  'Editable document (.docx)': 'مستند قابل للتحرير (.docx)',
   'Edit picture in a new tab': 'تحرير الصورة في علامة تبويب جديدة',
   'Edit in the Music editor': 'التحرير في محرر الموسيقى',
 } satisfies Record<MessageKey, string>

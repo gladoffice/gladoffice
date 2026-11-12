@@ -2,7 +2,7 @@
 /** A font file as an sfnt: TrueType and OpenType as they are, WOFF and WOFF2 unwrapped. */
 import { formatOf, type FontFormat } from './sfnt'
 
-export interface FontFile {
+interface FontFile {
   format: FontFormat
   /** the TrueType or OpenType bytes */
   sfnt: Uint8Array

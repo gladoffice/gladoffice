@@ -110,11 +110,13 @@
     {
       "h2": "Scanned documents with many pages",
       "paragraphs": [
-        "The Image app opens one page of a multi-page TIFF. To keep every page of a scanned document, a PDF is the usual target; converting such a TIFF to PDF in the PDF app is coming."
+        "The Image app opens one page of a multi-page TIFF. The PDF app also takes TIFF files in Home › Combine files and makes a PDF page from each, but it too uses only the largest page of a file."
       ],
       "src": [
         "packages/picture-editor/src/formats/tiff.ts decodeTiff",
-        "docs/spec/conversions.md §8"
+        "docs/spec/conversions.md › 8. PDF",
+        "apps/pdf/src/engine/convert/pictures.ts DECODED_TYPES",
+        "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS"
       ]
     }
   ],

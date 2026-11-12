@@ -550,6 +550,72 @@ E2E Chromium (one spec a package, `e2e/web/picture-editor-<part>.spec.ts`):
 - `picture-editor-text.spec.ts`: `vertical text with a stroke and a shadow becomes a layer`
 - `picture-editor-filters.spec.ts`: `levels and a Gaussian blur preview, apply and undo`
 
+## AI (owner-delegated decision, 2026-11-12)
+
+The picture editor works with the AI as Docs, Sheets, Slides, PDF and Music do
+(agent-editors.md: shared catalogs, guides, the `*_read` / `*_apply` conventions; ai.md).
+Every AI control is hidden until a provider is configured; AI edits go through the same
+undoable operations as the user's own. Nothing of this is in the editor's first open: the
+agent surface (`src/agent/`) loads when the assistant first talks to a Picture tab or the
+CLI/MCP tool is first called.
+
+- **Read** (`image_read {section?}`): the picture as compact text: its size, the layers
+  top first (index, name, kind: pixels, group, adjustment with its values; visibility,
+  opacity, blend mode, mask, the active one), the selection (none, or its box and the share
+  of the picture it covers), the history (step names, the current position), the
+  foreground and background colours. `section: "pixels"` adds a small description made by
+  rules (the main colours of the picture and of the selection, the alpha share): no model is
+  run to describe it. When the provider's model reads pictures, the surface also hands it a
+  preview of the flattened picture (at most 1024 px on the longer side) on request.
+- **Apply** (`image_apply {ops}`): one batch, one undo step named after the batch's first
+  op ("AI: Levels"); a rejected op names its index, reason and usage and nothing of the
+  batch is applied. Ops, by group (the guide lists each group's fields):
+  - **adjust:** every adjustment of the registry (brightness/contrast, hue/saturation,
+    curves, levels, colour balance, black and white, threshold, gradient map, invert,
+    desaturate) with its values, on the active layer or as an adjustment layer;
+  - **filter:** Gaussian blur, unsharp mask, add noise, reduce noise, pixelate;
+  - **size:** crop (a box, with an optional angle), image size (width, height or percent),
+    flip, rotate by 90°;
+  - **select:** all, none, invert, feather, rectangle, ellipse, by colour (a point or a
+    colour, tolerance, contiguous), subject (the cut-out model), and **by description**
+    (only when the provider's model reads pictures: the model answers with a box or points
+    on the preview, which seed Select subject or Quick selection; without such a model the
+    op is rejected with that reason);
+  - **layer:** add, duplicate, delete, rename, reorder, visibility, opacity, blend mode,
+    group, add a mask from the selection, merge down, set the active layer;
+  - **paint:** fill the selection or layer with a colour, gradient, a shape, text (with
+    its options);
+  - **picture:** remove background; insert a library picture as a layer (a name from the
+    existing `picture_search`).
+- **Guide** (`guide("image", <group>)`): the fields of each group, generated from the same
+  op definitions the validator uses (agent-editors.md, Guides and the token budget).
+- **In the app:** the assistant's dock lists the Picture tab like the other editors; its
+  tools are `image_read`, `image_apply` and the existing `picture_search`. The Edit picture
+  modal has no assistant (it is a quick edit).
+- **CLI and MCP** (`packages/cli`): `gladoffice image read|apply <file>` and the MCP tools
+  `image_read`, `image_apply`, `guide("image", …)` work on a picture file on disk (PNG,
+  JPEG, WebP, TIFF, PSD, TGA, BMP in; the file's own format out, or `--out`), everything
+  local; ops that need a browser or a model (select subject, by description, remove
+  background, text) are rejected there with that reason unless a live tab is connected
+  (`live_connect`), in which case the same ops run in the tab.
+
+Acceptance (`packages/picture-editor/tests/agent.test.ts`, `packages/cli/tests`):
+
+- `image_read lists the size, layers, selection and history`
+- `image_apply runs a batch as one undo step and rejects a bad op without changing the picture`
+- `every adjustment and filter of the registry is an op with a guide entry`
+- `crop, image size, flip and rotate change the picture through the agent`
+- `select by colour and by rectangle set the selection through the agent`
+- `select by description is rejected without a model that reads pictures`
+- `layer ops add, reorder, group and mask layers`
+- `a library picture is inserted as a layer by its name`
+- `the agent surface stays out of the picture editor's first open` (`tools/tests/check-web-build.test.mjs`)
+- `the assistant offers the picture tools only for a Picture tab and only with a provider` (`apps/web/tests`)
+- CLI: `image read prints the layers of a PSD`, `image apply crops and adjusts a PNG on disk`,
+  `image_apply over MCP rejects an op that needs a browser`, `guide image lists the op groups`
+- E2E (`e2e/web/picture-editor-agent.spec.ts`, with the test provider the other agent E2E
+  use): `the assistant applies levels and a crop to a picture as undoable steps`
+
 ## Linked tab (owner, 2026-11-11)
 
 Rule: quick edits happen in the full-screen modal; deep edits in a **linked tab**, whose

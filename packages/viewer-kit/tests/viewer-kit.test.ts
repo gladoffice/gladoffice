@@ -89,7 +89,7 @@ test("a viewer's File menu has Open and Save As and no Save", async () => {
   onTestFinished(() => (globalThis.gladofficeFileMenu = undefined))
   const ctx = context()
   const root = host()
-  const handle = await mountViewer(root, ctx, async () =>
+  const handle = await mountViewer(root, ctx, 'archive', async () =>
     viewer({
       mountActions(target) {
         const button = document.createElement('button')
@@ -127,7 +127,7 @@ test("a viewer's File menu has Open and Save As and no Save", async () => {
 })
 
 test('Save As runs the chosen converter and names the file after the original', async () => {
-  const handle = await mountViewer(host(), context(), async () => viewer())
+  const handle = await mountViewer(host(), context(), 'archive', async () => viewer())
   expect(handle.saveFormats!()).toEqual([
     { id: 'epub', extensions: ['epub'], mimeType: 'application/epub+zip' },
     { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf', notice: 'lossy' },
@@ -144,7 +144,7 @@ test('Save As runs the chosen converter and names the file after the original', 
 })
 
 test('a save without a format returns the original file untouched', async () => {
-  const handle = await mountViewer(host(), context(), async () => viewer())
+  const handle = await mountViewer(host(), context(), 'archive', async () => viewer())
   expect(await handle.save()).toBe(original)
   expect(await handle.save({ background: true })).toBe(original)
   expect([...original.bytes]).toEqual([1, 2, 3])
@@ -153,7 +153,7 @@ test('a save without a format returns the original file untouched', async () => 
 
 test('a viewer never reports unsaved changes', async () => {
   const ctx = context()
-  const handle = await mountViewer(host(), ctx, async () => viewer())
+  const handle = await mountViewer(host(), ctx, 'archive', async () => viewer())
   await handle.save({ format: 'pdf' })
   handle.saved?.({ ...original, name: 'Moby Dick.pdf' })
   expect(ctx.onDirty).not.toHaveBeenCalledWith(true)
@@ -164,7 +164,7 @@ test('a file the viewer cannot read reports the failure to the shell', async () 
   const ctx = context()
   const root = host()
   await expect(
-    mountViewer(root, ctx, async () => {
+    mountViewer(root, ctx, 'archive', async () => {
       throw new Error('This book is protected (DRM) and cannot be opened')
     }),
   ).rejects.toThrow('protected (DRM)')

@@ -57,7 +57,7 @@
       "h2": "How GladOffice handles XLSM",
       "paragraphs": [
         "The Spreadsheet app opens an `.xlsm` file and saves it as `.xlsm`. The macro project is kept exactly as it is, so the macros still work when you open the file in Excel again. GladOffice never runs them.",
-        "File › Save As… offers `.xlsm`, and `.xls` or `.ods` through the document converter. Saving an `.xlsm` as `.xlsx` is not offered today."
+        "File › Save As… offers `.xlsm`, JSON for the active sheet, and `.xls` or `.ods` through the document converter. Saving an `.xlsm` as `.xlsx` is not offered today."
       ],
       "src": [
         "docs/spec/editors.md › Spreadsheet › Formats and output",
@@ -79,10 +79,11 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Opens, edits and saves `.xlsm` with its macros kept and never run. Exports the active sheet as PDF, CSV or TSV.",
+      "text": "Opens, edits and saves `.xlsm` with its macros kept and never run. Exports the active sheet as PDF, CSV or TSV and the workbook as a web page.",
       "src": [
         "docs/spec/editors.md › Spreadsheet › Formats and output",
-        "apps/sheets/src/chrome/Chrome.svelte extraItems"
+        "apps/sheets/src/chrome/Chrome.svelte extraItems",
+        "apps/sheets/src/chrome/Chrome.svelte appMenuExportHtml"
       ]
     }
   ],
@@ -152,7 +153,7 @@
     },
     {
       "q": "Can I save an XLSM file as XLSX without the macros?",
-      "a": "Not today. File › Save As… offers `.xlsm`, `.xls` and `.ods`. You can export the values of a sheet with File › Export CSV….",
+      "a": "Not today. File › Save As… offers `.xlsm`, JSON, `.xls` and `.ods`. You can export the values of a sheet with File › Export CSV….",
       "src": [
         "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
         "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportCsv"

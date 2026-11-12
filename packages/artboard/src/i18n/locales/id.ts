@@ -21,6 +21,9 @@ export default {
   'Copy prompt': 'Salin prompt',
   // ── animation
   none: 'tidak ada',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'Tempel data',
+  'No table on the clipboard': 'Tidak ada tabel di papan klip',
   // ── canvas
   'Your page is empty': 'Halaman Anda kosong',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2545,6 +2548,10 @@ export default {
     'Musik mulai diputar bersama halaman di “Presentasikan” dan di situs yang diekspor.',
   'Rendering…': 'Merender…',
   'The music could not be added.': 'Musik tidak dapat ditambahkan.',
+  'Handouts (Word)': 'Handout (Word)',
+  'Slides with their notes': 'Slide beserta catatannya',
+  Word: 'Word',
+  'Editable document (.docx)': 'Dokumen yang dapat diedit (.docx)',
   'Edit picture in a new tab': 'Edit gambar di tab baru',
   'Edit in the Music editor': 'Edit di editor musik',
 } satisfies Record<MessageKey, string>

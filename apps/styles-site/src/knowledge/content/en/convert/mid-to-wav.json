@@ -111,7 +111,7 @@
       "h2": "16-bit or 24-bit",
       "paragraphs": [
         "16-bit WAV is CD quality and opens everywhere. 24-bit keeps more detail in quiet passages and leaves room when you change the level later in an editor. Both are the same length and the same sound; a 24-bit file is half as large again.",
-        "If you want a smaller file without any loss, choose FLAC (lossless)… instead: it decodes to exactly the samples of the WAV."
+        "If you want a smaller file without any loss, choose FLAC (lossless)… instead: it decodes to exactly the samples of the 24-bit WAV."
       ],
       "src": [
         "general: PCM bit depth and dynamic range",

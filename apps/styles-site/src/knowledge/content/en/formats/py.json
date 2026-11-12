@@ -63,14 +63,14 @@
           ]
         },
         {
-          "text": "Keeps the file's encoding and LF or CRLF line endings, and saves an unchanged file byte for byte.",
+          "text": "Keeps the LF or CRLF line endings and the encoding of a UTF-8 or UTF-16 file; a file in an older encoding is saved as UTF-8 unless you pick its encoding under Save with encoding. An unchanged file is saved byte for byte.",
           "src": [
             "docs/spec/conversions.md §1",
             "docs/spec/editors.md › Code & Text › Saving"
           ]
         },
         {
-          "text": "A new file whose first line is a `# comment` is named after it as a Markdown file; choose File › Save As to give it a `.py` name.",
+          "text": "A new file whose first line is a `# comment` is named after it as a Markdown file; choose File › Save As… to give it a `.py` name.",
           "src": [
             "docs/spec/editors.md › Code & Text › Naming a new document"
           ]
@@ -80,7 +80,7 @@
     {
       "h2": "Python from a Jupyter notebook",
       "paragraphs": [
-        "The [Notebook app](apps/notebook) opens `.ipynb` notebooks and saves them as a `.py` file through File › Save As: the code cells are joined, Markdown cells become comments, and `# %%` marks where each cell started."
+        "The [Notebook app](apps/notebook) opens `.ipynb` notebooks and saves them as a `.py` file through File › Save As…: the code cells are joined, Markdown cells become comments, and `# %%` marks where each cell started."
       ],
       "src": [
         "docs/spec/viewers.md › Notebook",
@@ -117,7 +117,7 @@
     },
     {
       "q": "How do I turn a Jupyter notebook into a .py file?",
-      "a": "Open the `.ipynb` file in the Notebook app and choose File › Save As › Python Script (.py). Markdown cells become comments.",
+      "a": "Open the `.ipynb` file in the Notebook app and choose File › Save As… › Python Script (.py). Markdown cells become comments.",
       "src": [
         "docs/spec/viewers.md › Notebook",
         "apps/web/src/i18n/en.ts saveFormat_py"

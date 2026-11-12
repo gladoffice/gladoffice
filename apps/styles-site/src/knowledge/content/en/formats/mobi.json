@@ -82,10 +82,10 @@
     {
       "h2": "MOBI and Kindles today",
       "paragraphs": [
-        "Kindle devices still open MOBI files copied by cable, but Amazon's Send to Kindle service no longer accepts MOBI. For a Kindle, [convert MOBI to AZW3](convert/mobi-to-azw3), which keeps more of the layout; for other readers, [convert MOBI to EPUB](convert/mobi-to-epub)."
+        "Kindle devices still open MOBI files copied by cable. For a Kindle, [convert MOBI to AZW3](convert/mobi-to-azw3), which keeps more of the layout; for other readers, [convert MOBI to EPUB](convert/mobi-to-epub)."
       ],
       "src": [
-        "general: Amazon Send to Kindle supported file types; Kindle sideloading",
+        "general: Kindle sideloading of MOBI files",
         "docs/spec/viewers.md › E-book › Save As"
       ]
     }

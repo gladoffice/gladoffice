@@ -6,7 +6,7 @@
   "app": "ebook",
   "why": {
     "h2": "Why convert CBZ to AZW3",
-    "text": "Kindle devices do not open CBZ comics, and they do not read EPUB copied by cable either. AZW3 is a Kindle format they read from their `documents` folder.",
+    "text": "Kindle devices do not open CBZ comics, and they do not read EPUB copied by cable either. AZW3 is a Kindle format they read from a file copied by cable.",
     "src": [
       "docs/spec/viewers.md › E-book › Save As › AZW3",
       "general: Kindle supported file types"
@@ -37,9 +37,9 @@
     },
     {
       "title": "Copy it to the Kindle",
-      "text": "Connect the Kindle by USB and copy the `.azw3` into its `documents` folder.",
+      "text": "Connect the Kindle to your computer by USB and copy the `.azw3` to it.",
       "src": [
-        "general: Kindle USB file transfer, documents folder"
+        "docs/spec/viewers.md › E-book › Save As › AZW3"
       ]
     }
   ],
@@ -58,7 +58,7 @@
       ]
     },
     {
-      "text": "The first page as the cover, so the Kindle library shows it.",
+      "text": "The first page as the cover, marked as the cover in the headers.",
       "src": [
         "packages/ebook/src/vendor/foliate-js/comic-book.js getCover",
         "packages/ebook/src/kf8-write.ts exthRecords"
@@ -67,13 +67,13 @@
   ],
   "changes": [
     {
-      "text": "WebP, AVIF and BMP pages are redrawn as PNG, because a Kindle cannot show them; PNG files can be larger than the originals.",
+      "text": "WebP, AVIF and BMP pages are redrawn as PNG, which can make them larger than the originals. A page that cannot be redrawn is left out.",
       "src": [
         "packages/ebook/src/convert/azw3.ts asPng"
       ]
     },
     {
-      "text": "The AZW3 is not marked as a fixed-layout comic: the Kindle treats it as a regular book with one picture per page.",
+      "text": "The AZW3 is not marked as a fixed-layout comic: it is written as a regular book with one picture per page.",
       "src": [
         "packages/ebook/src/kf8-write.ts writeKf8"
       ]
@@ -87,8 +87,8 @@
   ],
   "faq": [
     {
-      "q": "Will the comic fill the Kindle screen?",
-      "a": "Each picture is a page of its own, but the file is not marked as fixed layout, so the Kindle lays it out like a book page.",
+      "q": "Is the AZW3 a fixed-layout comic?",
+      "a": "No. Each picture is a page of its own, but GladOffice writes the file as a regular book, without fixed-layout settings.",
       "src": [
         "packages/ebook/src/kf8-write.ts writeKf8"
       ]

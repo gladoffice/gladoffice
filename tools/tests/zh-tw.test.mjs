@@ -7,6 +7,7 @@ import test from 'node:test'
 import ts from 'typescript'
 import {
   OPTIONAL_SOURCES,
+  OPTIONAL_UI_SOURCES,
   OVERRIDES,
   PRESENTATION_KEYS,
   README,
@@ -55,7 +56,7 @@ test('placeholders, markup, URLs and shortcuts survive conversion', () => {
   // the same holds for every string of every generated dictionary
   for (const [target, text] of generated()) {
     if (target.endsWith('.md')) continue
-    const source = [...SOURCES, ...OPTIONAL_SOURCES].find(
+    const source = [...SOURCES, ...OPTIONAL_UI_SOURCES, ...OPTIONAL_SOURCES].find(
       (s) => s.replace(/zh\.(ts|json)$/, 'zh-TW.$1') === target,
     )
     const zh = strings(source, readFileSync(join(ROOT, source), 'utf8'))
@@ -95,7 +96,10 @@ test("overrides replace OpenCC's phrase", () => {
   assert.equal(toTraditional('设计、网站和应用', ui), '設計、網站和應用程式')
   assert.equal(toTraditional('适用于你系统的命令', ui), '適用於你系統的命令')
   assert.equal(toTraditional('更改图表类型', ui), '變更圖表類型')
-  assert.equal(toTraditional('浏览器扩展；自动扩展；扩展名', ui), '瀏覽器擴充功能；自動擴展；副檔名')
+  assert.equal(
+    toTraditional('浏览器扩展；自动扩展；扩展名', ui),
+    '瀏覽器擴充功能；自動擴展；副檔名',
+  )
   assert.equal(toTraditional('循环播放', ui), '循環播放')
   assert.equal(toTraditional('另存为新PDF', ui), '另存為新PDF')
   assert.equal(toTraditional('切换域代码', ui), '切換功能變數代碼')
@@ -288,6 +292,19 @@ test('zh-TW prompt strings are generated and up to date', () => {
   assert.match(entry[1], /deck: '簡報'/)
   assert.doesNotMatch(entry[1], /演示文稿/)
   assert.ok(readFileSync(join(ROOT, '.gitignore'), 'utf8').includes(`/${target}`))
+})
+
+test('the viewers and Audio get zh-TW once their zh dictionary is there, git-ignored', () => {
+  const ignore = readFileSync(join(ROOT, '.gitignore'), 'utf8')
+  const targets = new Set(generated().map(([path]) => path))
+  for (const source of OPTIONAL_UI_SOURCES) {
+    const target = source.replace(/zh\.ts$/, 'zh-TW.ts')
+    assert.ok(existsSync(join(ROOT, source.replace(/zh\.ts$/, 'en.ts'))), source)
+    assert.equal(targets.has(target), existsSync(join(ROOT, source)), target)
+    assert.ok(ignore.includes(`/${target}`), target)
+  }
+  // the interface word fixes apply to them
+  assert.equal(toTraditional('高级', OPTIONAL_UI_SOURCES[0]), '進階')
 })
 
 test('the zh-TW design guide is generated from zh once translated, and git-ignored', () => {

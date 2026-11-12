@@ -7,7 +7,8 @@
   "description": "Remove background for every editor's pictures: the shared dialog, the colour method and the one-click subject cut-out (U²-Net small in onnxruntime-web, loaded on first use)",
   "exports": {
     ".": "./src/index.ts",
-    "./colour": "./src/colour.ts"
+    "./colour": "./src/colour.ts",
+    "./subject": "./src/client.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

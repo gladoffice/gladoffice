@@ -1,0 +1,166 @@
+{
+  "title": "Convert Excel XLSX to JSON free, in your browser | GladOffice",
+  "description": "Save an Excel sheet as a JSON array of records keyed by the first row. Formula results and typed numbers, no upload, no account. Steps, limits and answers.",
+  "h1": "Convert XLSX to JSON",
+  "lead": "Turn a sheet of an Excel workbook into a JSON array with one object per row, ready for a web app or a script. The conversion runs in your browser.",
+  "app": "sheet",
+  "why": {
+    "h2": "Why convert XLSX to JSON",
+    "text": "Lists kept in Excel often end up in code: product lists, translations, test data, settings. Programs read JSON directly, but an `.xlsx` file needs a spreadsheet library to read.",
+    "src": [
+      "general: RFC 8259 (JSON); ISO/IEC 29500 (Office Open XML)"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Spreadsheet app",
+      "text": "Press **Open Spreadsheet** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Open your workbook",
+      "text": "Choose File › Open… or drop the `.xlsx` file on the window, then click the tab of the sheet you want. JSON holds one sheet, the active one.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open",
+        "apps/sheets/src/renderer/table-export.ts activeSheetJsonRequest"
+      ]
+    },
+    {
+      "title": "Save as JSON",
+      "text": "Choose File › Save As… and pick **JSON (.json)** in the **Save as type** list.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
+        "apps/web/src/i18n/en.ts saveFormatLabel saveFormat_json"
+      ]
+    },
+    {
+      "title": "Confirm and save",
+      "text": "If the workbook has formulas, formatting or other sheets, a dialog asks first: press **Save as JSON**. Then pick where to save. The tab shows the JSON file, and your `.xlsx` file is not changed.",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appDelimitedSaveTitle appDelimitedSaveBody appDelimitedSaveKeep",
+        "apps/sheets/src/web/bridge.ts save",
+        "docs/spec/shell.md › Save as type (a save in another format reopens the tab on the saved file)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "One object per row of the used range, keyed by the text of the first row.",
+      "src": [
+        "apps/sheets/src/shared/json-table.ts sheetRecordsJson",
+        "apps/sheets/src/renderer/table-export.ts activeSheetJsonRequest"
+      ]
+    },
+    {
+      "text": "The result of every formula, also when the sheet shows formulas instead of results.",
+      "src": [
+        "apps/sheets/src/renderer/table-export.ts activeSheetJsonRequest withoutFormulaView"
+      ]
+    },
+    {
+      "text": "Numbers as JSON numbers and TRUE and FALSE as `true` and `false`.",
+      "src": [
+        "apps/sheets/src/shared/json-table.ts sheetRecordsJson",
+        "apps/sheets/tests/json-table.test.ts the active sheet saves as an array of typed objects"
+      ]
+    },
+    {
+      "text": "Text in any language, written as UTF-8.",
+      "src": [
+        "apps/sheets/src/web/bridge.ts save (JSON is UTF-8 without a byte-order mark)"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Only the active sheet is saved. Formatting, merged cells, charts, pictures and the formulas themselves are left out.",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appDelimitedSaveBody",
+        "apps/sheets/src/shared/json-table.ts sheetRecordsJson"
+      ]
+    },
+    {
+      "text": "Numbers are saved as their value, not as the cell shows them: `95.5%` becomes `0.955`, and `1,200` becomes `1200`.",
+      "src": [
+        "apps/sheets/tests/json-table.test.ts the active sheet saves as an array of typed objects",
+        "apps/sheets/src/shared/json-table.ts sheetRecordsJson"
+      ]
+    },
+    {
+      "text": "A date is a number in a spreadsheet, so it is saved as that number, the day count Excel uses.",
+      "src": [
+        "apps/sheets/src/shared/json-table.ts sheetRecordsJson",
+        "general: spreadsheet dates are serial numbers, ISO/IEC 29500-1 (SpreadsheetML dates)"
+      ]
+    },
+    {
+      "text": "Empty cells are left out of their object, and a blank row becomes `{}`. A blank heading is named by its column letter, a repeated one is numbered (`Name 2`).",
+      "src": [
+        "apps/sheets/src/shared/json-table.ts sheetRecordsJson",
+        "apps/sheets/tests/json-table.test.ts the active sheet saves as an array of typed objects"
+      ]
+    },
+    {
+      "text": "A sheet whose JSON would pass 64 million characters is not saved, and the app says it is too large.",
+      "src": [
+        "apps/sheets/src/renderer/table-export.ts activeSheetJsonRequest MAX_CSV_EXPORT_CHARS",
+        "apps/sheets/src/renderer/i18n/app/en.ts appJsonExportTooLarge"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I export all sheets to JSON?",
+      "a": "One at a time. Click a sheet tab, save as JSON, then open the workbook again for the next sheet. The JSON file holds the active sheet only.",
+      "src": [
+        "apps/sheets/src/renderer/table-export.ts activeSheetJsonRequest",
+        "docs/spec/shell.md › Save as type (a save in another format reopens the tab on the saved file)"
+      ]
+    },
+    {
+      "q": "Why are my dates numbers in the JSON?",
+      "a": "Spreadsheets store a date as a day count, and Save As JSON writes numbers as their value. If you need the dates as they look on screen, use File › Export CSV…, which writes every value as shown.",
+      "src": [
+        "apps/sheets/src/shared/json-table.ts sheetRecordsJson",
+        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv getDisplayValues",
+        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportCsv"
+      ]
+    },
+    {
+      "q": "Why is Save As JSON not ready on a big workbook?",
+      "a": "A large workbook loads its rows in the background. Saving as JSON waits until the whole workbook is loaded and says so if you try earlier.",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appJsonExportNeedsFullLoad"
+      ]
+    },
+    {
+      "q": "Can I edit the JSON as a table and save it again?",
+      "a": "Yes. After the save the tab shows the `.json` file as a sheet, and Save writes JSON again.",
+      "src": [
+        "docs/spec/shell.md › Save as type (a save in another format reopens the tab on the saved file)",
+        "docs/spec/conversions.md › 6. Sheets: JSON and HTML"
+      ]
+    },
+    {
+      "q": "What does the dialog before saving mean?",
+      "a": "It warns that JSON keeps only the values of the current sheet. **Save as .xlsx** keeps the workbook instead, and **Don't ask again** turns the warning off.",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appDelimitedSaveBody appDelimitedSaveXlsx appDelimitedSaveDontAsk"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/json-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-html",
+    "convert/csv-to-json",
+    "formats/xlsx",
+    "formats/json"
+  ]
+}

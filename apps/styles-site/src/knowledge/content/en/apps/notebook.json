@@ -168,7 +168,7 @@
     {
       "h2": "How to open a notebook",
       "paragraphs": [
-        "Drop the `.ipynb` file on the GladOffice window, or choose File › Open. The file goes straight to the Notebook viewer. You can also choose **Other viewers** on the Home page and then **Notebook**."
+        "Drop the `.ipynb` file on the GladOffice window, or choose File › Open. The file goes straight to the Notebook app. You can also choose **Other viewers** on the Home page and then **Notebook**."
       ],
       "src": [
         "docs/spec/viewers.md › Shell",

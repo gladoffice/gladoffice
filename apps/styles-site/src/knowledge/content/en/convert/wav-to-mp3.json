@@ -145,14 +145,14 @@
     },
     {
       "q": "How much smaller is the MP3?",
-      "a": "A 16-bit stereo WAV at 44.1 kHz needs 1,411 kbit/s, so the MP3 is about a seventh of its size. From a 24-bit WAV it is about a tenth.",
+      "a": "A 16-bit stereo WAV at 44.1 kHz needs 1,411 kbit/s, so the MP3 is about a seventh of its size. From a 24-bit WAV it is about an eleventh.",
       "src": [
         "general: PCM data rate; 1,411 / 192 and 2,117 / 192"
       ]
     },
     {
       "q": "Can I convert several WAV files at once?",
-      "a": "Not yet. The Audio app converts one file at a time: open each file and save it as MP3.",
+      "a": "No. The Audio app converts one file at a time: open each file and save it as MP3.",
       "src": [
         "docs/spec/audio.md › Editor",
         "apps/audio/src/mount.svelte.ts mountEditor"

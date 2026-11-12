@@ -509,16 +509,62 @@ h2 {
   --file-tile: var(--kind-audio);
   --file-on: var(--kind-audio-on-accent);
 }
-/* the viewers and the Other viewers card have no hue of their own: neutral chrome
-   (docs/spec/viewers.md, Kinds) */
-.ebook,
-.archive,
-.font,
-.email,
-.calendar,
-.notebook,
-.video,
-.model,
+/* the viewers: a soft tile with a dark glyph and their own accent (viewers, owner
+   2026-11-12); the Other viewers card stays neutral (docs/spec/viewers.md, Kinds) */
+.ebook {
+  --file-color: var(--kind-ebook-accent);
+  --file-tile: var(--kind-ebook);
+  --file-on: var(--kind-ebook-on-accent);
+  --gladoffice-tile-glyph: var(--kind-ebook-ink);
+}
+.archive {
+  --file-color: var(--kind-archive-accent);
+  --file-tile: var(--kind-archive);
+  --file-on: var(--kind-archive-on-accent);
+  --gladoffice-tile-glyph: var(--kind-archive-ink);
+}
+.font {
+  --file-color: var(--kind-font-accent);
+  --file-tile: var(--kind-font);
+  --file-on: var(--kind-font-on-accent);
+  --gladoffice-tile-glyph: var(--kind-font-ink);
+}
+.email {
+  --file-color: var(--kind-email-accent);
+  --file-tile: var(--kind-email);
+  --file-on: var(--kind-email-on-accent);
+  --gladoffice-tile-glyph: var(--kind-email-ink);
+}
+.calendar {
+  --file-color: var(--kind-calendar-accent);
+  --file-tile: var(--kind-calendar);
+  --file-on: var(--kind-calendar-on-accent);
+  --gladoffice-tile-glyph: var(--kind-calendar-ink);
+}
+.notebook {
+  --file-color: var(--kind-notebook-accent);
+  --file-tile: var(--kind-notebook);
+  --file-on: var(--kind-notebook-on-accent);
+  --gladoffice-tile-glyph: var(--kind-notebook-ink);
+}
+.video {
+  --file-color: var(--kind-video-accent);
+  --file-tile: var(--kind-video);
+  --file-on: var(--kind-video-on-accent);
+  --gladoffice-tile-glyph: var(--kind-video-ink);
+}
+.model {
+  --file-color: var(--kind-model-accent);
+  --file-tile: var(--kind-model);
+  --file-on: var(--kind-model-on-accent);
+  --gladoffice-tile-glyph: var(--kind-model-ink);
+}
+.hex {
+  --file-color: var(--kind-hex-accent);
+  --file-tile: var(--kind-hex);
+  --file-on: var(--kind-hex-on-accent);
+  --gladoffice-tile-glyph: var(--kind-hex-ink);
+}
 .viewers {
   --file-color: var(--text-secondary);
   --file-tile: var(--text-secondary);
@@ -640,7 +686,7 @@ a.create-card.drop-target {
   fill: var(--kind-design-tile-bg);
 }
 .design-tile-line {
-  fill: var(--kind-design-tile-fill);
+  fill: var(--kind-design-ink);
   stroke: none;
 }
 .design-tile-dot-1 {

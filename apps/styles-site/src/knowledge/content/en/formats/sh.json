@@ -56,18 +56,12 @@
           ]
         },
         {
-          "text": "Keeps the line endings the file has, and shows LF or CRLF in the status bar. A script saved with Windows CRLF endings often fails with `bad interpreter` or `\\r: command not found`.",
+          "text": "Keeps LF line endings. A script saved with Windows CRLF endings often fails with `bad interpreter` or `\\r: command not found`; the line-ending picker in the status bar converts it to LF.",
           "src": [
-            "apps/code/src/CodeEditor.svelte lineSeparator, lineEndings",
+            "docs/spec/conversions.md §1",
+            "apps/code/src/strings.ts lineEndingPicker",
             "general: Bash behaviour with CRLF line endings"
           ]
-        },
-        {
-          "text": "A line-ending picker in the status bar that converts CRLF to LF is coming.",
-          "src": [
-            "docs/spec/conversions.md §1"
-          ],
-          "coming": true
         },
         {
           "text": "Find and Replace with regular expressions and Go to line help you check what a long script does.",
@@ -81,10 +75,10 @@
   "apps": [
     {
       "app": "text",
-      "text": "Opens and saves it as plain text, without running it, keeping its line endings.",
+      "text": "Opens and saves it as plain text, without running it, and converts its line endings.",
       "src": [
         "apps/web/src/file-kind.ts editors code",
-        "apps/code/src/CodeEditor.svelte lineSeparator"
+        "docs/spec/conversions.md §1"
       ]
     }
   ],
@@ -99,11 +93,10 @@
     },
     {
       "q": "Why does my script fail with \\r: command not found?",
-      "a": "It has Windows line endings: Code & Text shows CRLF in the status bar. Converting them to LF in Code & Text is coming; until then, a tool such as `dos2unix` converts the file.",
+      "a": "It has Windows line endings. Open it in Code & Text, click CRLF in the status bar, choose LF and save.",
       "src": [
-        "apps/code/src/CodeEditor.svelte lineEndings",
         "docs/spec/conversions.md §1",
-        "general: dos2unix line-ending converter"
+        "general: Bash behaviour with CRLF line endings"
       ]
     },
     {

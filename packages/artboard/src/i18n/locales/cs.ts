@@ -21,6 +21,9 @@ export default {
   'Copy prompt': 'Kopírovat zadání',
   // ── animation
   none: 'žádná',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'Vložit data',
+  'No table on the clipboard': 'Ve schránce není žádná tabulka',
   // ── canvas
   'Your page is empty': 'Vaše stránka je prázdná',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2526,6 +2529,10 @@ export default {
     'Hudba se spustí společně se stránkou v režimu „Prezentovat“ a na exportovaném webu.',
   'Rendering…': 'Generování zvuku…',
   'The music could not be added.': 'Hudbu se nepodařilo přidat.',
+  'Handouts (Word)': 'Podklady pro posluchače (Word)',
+  'Slides with their notes': 'Snímky včetně poznámek',
+  Word: 'Word',
+  'Editable document (.docx)': 'Upravitelný dokument (.docx)',
   'Edit picture in a new tab': 'Upravit obrázek na nové kartě',
   'Edit in the Music editor': 'Upravit v editoru hudby',
 } satisfies Record<MessageKey, string>

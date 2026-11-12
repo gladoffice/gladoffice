@@ -21,6 +21,9 @@ export default {
   'Copy prompt': 'Копировать промпт',
   // ── animation
   none: 'нет',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'Вставить данные',
+  'No table on the clipboard': 'В буфере обмена нет таблицы',
   // ── canvas
   'Your page is empty': 'Ваша страница пуста',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2537,6 +2540,10 @@ export default {
     'Музыка начинает играть вместе со страницей в режиме «Начать показ» и на экспортированном сайте.',
   'Rendering…': 'Рендеринг…',
   'The music could not be added.': 'Не удалось добавить музыку.',
+  'Handouts (Word)': 'Заметки и раздаточные материалы (Word)',
+  'Slides with their notes': 'Слайды вместе с заметками',
+  Word: 'Word',
+  'Editable document (.docx)': 'Редактируемый документ (.docx)',
   'Edit picture in a new tab': 'Редактировать изображение в новой вкладке',
   'Edit in the Music editor': 'Редактировать в редакторе музыки',
 } satisfies Record<MessageKey, string>

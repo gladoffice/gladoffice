@@ -102,7 +102,7 @@ describe('file routing', () => {
     expect(kindForFile({ name: 'blob', mimeType: 'image/png', bytes: sample })).toBe('picture')
     expect(kindForFile({ name: 'photo.JPEG', mimeType: '', bytes: sample })).toBe('picture')
     // and so do the formats loaded on use: an iPhone photo, a scan, a layered picture
-    for (const name of ['IMG_0001.HEIC', 'photo.heif', 'scan.tif', 'scan.tiff', 'art.psd'])
+    for (const name of ['IMG_0001.HEIC', 'photo.heif', 'scan.tif', 'scan.tiff', 'art.psd', 'a.tga', 'a.jxl', 'DSC_1.NEF', 'IMG_1.CR3', 'a.dng'])
       expect(kindForFile({ name, mimeType: '', bytes: sample }), name).toBe('picture')
     expect(kindForFile({ name: 'data', mimeType: 'application/json', bytes: text })).toBe('code')
   })
@@ -118,8 +118,10 @@ describe('file routing', () => {
       'picture',
       'audio',
       ...viewerKinds,
+      'hex',
     ])
-    for (const kind of editorKinds) expect(editors[kind].extensions.length).toBeGreaterThan(0)
+    // the hex viewer has no extensions of its own (conversions.md, Unknown files)
+    for (const kind of editorKinds.filter((kind) => kind !== 'hex')) expect(editors[kind].extensions.length).toBeGreaterThan(0)
     expect(supportedExtensions).toContain('.docx')
     expect(supportedExtensions).toContain('.pdf')
     expect(supportedExtensions).toContain('.glad')
@@ -158,7 +160,7 @@ describe('Home categories', () => {
       design: '.glad',
       web: '.glad',
       music: '.musicxml .gladmusic .mid .mxl .abc',
-      picture: '.png .jpg .webp .gif .avif .tif .psd',
+      picture: '.png .jpg .webp .gif .avif .tif .psd .bmp .ico .tga',
       audio: '.mp3 .wav .m4a .flac .ogg',
     })
     expect(lists.code).toMatch(/^\.md \.txt \.html /)
@@ -266,6 +268,16 @@ describe('Markdown opens in the chosen editor', () => {
 })
 
 describe('Open with', () => {
+  it('a text file offers Docs under Open with', async () => {
+    const { editorChoiceFor } = await import('../src/file-kind')
+    expect(editorChoiceFor('readme.txt')?.editors).toEqual(['code', 'docs'])
+    expect(editorChoiceFor('NOTES.TXT')?.editors).toEqual(['code', 'docs'])
+    // Code & Text stays the default
+    expect(
+      kindForFile({ name: 'readme.txt', mimeType: 'text/plain', bytes: new Uint8Array([65]) }),
+    ).toBe('code')
+  })
+
   it('formats more than one editor opens list their editors, the default first', async () => {
     const { editorChoiceFor, rememberEditor, categoryGalleryRoute } =
       await import('../src/file-kind')
@@ -281,7 +293,7 @@ describe('Open with', () => {
     // one editor: no choice (binary pictures never open as text; no PDF-to-Docs path)
     for (const name of ['photo.png', 'photo.jpg', 'a.webp', 'a.gif', 'a.bmp', 'a.avif', 'a.pdf'])
       expect(editorsOf(name), name).toEqual([])
-    for (const name of ['readme.txt', 'report.docx', 'deck.pptx'])
+    for (const name of ['report.docx', 'deck.pptx'])
       expect(editorsOf(name), name).toEqual([])
     // Audio opens a video's sound (docs/spec/audio.md, Formats)
     for (const name of ['clip.mp4', 'clip.WEBM', 'clip.mov', 'clip.m4v'])
