@@ -18,8 +18,6 @@ import {
   type MeasuredNode,
 } from './read'
 
-export { isHyperFramesComposition } from './read'
-
 /** the frame's policy: inline styles and the file's own pictures, media and fonts only */
 export const IMPORT_CSP =
   "default-src 'none'; style-src 'unsafe-inline'; img-src blob: data:; media-src blob: data:; font-src data:"

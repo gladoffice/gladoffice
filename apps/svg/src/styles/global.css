@@ -3852,10 +3852,36 @@
   stroke: var(--svg-accent);
 }
 
+/* a zero-length bone (a pivot) is a cross; the selected bone's parts get a dashed box */
+.gladoffice-svg .bone-pivot-cross {
+  stroke: var(--svg-select);
+  stroke-width: 1.5;
+}
+
+.gladoffice-svg .bone.is-selected .bone-pivot-cross {
+  stroke: var(--svg-accent);
+}
+
+.gladoffice-svg .bone-part-highlight {
+  stroke: var(--svg-accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
 /* Bones tab: the tree reuses the layer rows */
 .gladoffice-svg .layer-row.bone-row {
   grid-template-columns: 20px minmax(0, 1fr) auto;
   cursor: pointer;
+}
+
+/* a bone's attached parts, listed under it */
+.gladoffice-svg .layer-row.bone-part-row {
+  grid-template-columns: 20px minmax(0, 1fr);
+  cursor: pointer;
+}
+
+.gladoffice-svg .bones-panel .empty-panel span + span {
+  margin-top: var(--space-2);
 }
 
 .gladoffice-svg .layer-row.bone-row:focus-visible {

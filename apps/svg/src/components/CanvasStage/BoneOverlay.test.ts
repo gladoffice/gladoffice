@@ -136,6 +136,50 @@ describe('bones on the canvas', () => {
     expect(editor.tool.active).toBe('bone')
   })
 
+  it('a zero-length bone shows as a cross at once', () => {
+    const { editor, viewport } = setup(makeProject({ bones: [] }))
+    editor.tool.setTool('bone')
+    flushSync()
+    drag(viewport, viewport.querySelector('.artboard-background')!, [300, 200], [])
+    const [id] = Object.keys(editor.document.project.bones!)
+    const joint = part(viewport, id, 'joint')
+    expect(joint.querySelector('path.bone-pivot-cross')?.getAttribute('d')).toMatch(/^M\S+ 200H/)
+  })
+
+  it("a bone's tip wins over the selection handles while bones show", () => {
+    // the sleeve's right edge handles lie on the arm's tip at (200, 100)
+    const project = makeProject({
+      bones: [bone('arm', null, 100, 100, 0, 100)],
+      nodes: [rect('sleeve', { x: 160, y: 90 }, 'arm')],
+    })
+    const { editor, viewport } = setup(project)
+    editor.selection.select(['sleeve'])
+    flushSync()
+    const handles = viewport.querySelector('.selection-overlay')!
+    const bones = viewport.querySelector('.bone-overlay')!
+    // later in the document is painted above and hit first
+    expect(handles.compareDocumentPosition(bones) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    drag(viewport, part(viewport, 'arm', 'tip'), [200, 100], [[100, 200]])
+    const after = editor.document.project
+    expect(after.bones!.arm.rotation).toBeCloseTo(90)
+    expect(after.nodes.sleeve.transform.scaleX).toBe(1)
+    expect(after.nodes.sleeve.transform.scaleY).toBe(1)
+  })
+
+  it('selecting a bone outlines its attached parts', () => {
+    const { editor, viewport } = setup(arm())
+    expect(viewport.querySelector('.bone-part-highlight')).toBeNull()
+    editor.selection.selectBone('arm')
+    flushSync()
+    const boxes = viewport.querySelectorAll('.bone-overlay .bone-part-highlight')
+    expect(boxes).toHaveLength(1)
+    expect(boxes[0].getAttribute('data-part-id')).toBe('sleeve')
+    expect(Number(boxes[0].getAttribute('width'))).toBeCloseTo(40)
+    editor.selection.selectBone('hand')
+    flushSync()
+    expect(viewport.querySelector('.bone-part-highlight')).toBeNull()
+  })
+
   it('rotating a bone in Design mode carries its parts and children in one undo step', () => {
     const { editor, viewport } = setup(arm())
     const before = editor.document.project

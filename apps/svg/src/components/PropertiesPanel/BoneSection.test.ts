@@ -101,6 +101,22 @@ describe('bone properties', () => {
     flushSync()
     expect(view.getByRole('button', { name: 'Add IK' })).toHaveProperty('disabled', true)
   })
+
+  it('the IK controls explain themselves in tooltips', () => {
+    const { editor, view } = setup(rig())
+    editor.selection.selectBone('hand')
+    flushSync()
+    const ik = 'IK: drag the hand and the arm follows'
+    expect(view.getByRole('heading', { name: 'IK' }).getAttribute('title')).toBe(ik)
+    expect(view.getByRole('button', { name: 'Add IK' }).getAttribute('title')).toBe(ik)
+    const oneBone = view.getByRole('checkbox', { name: 'One bone' }).closest('label')!
+    expect(oneBone.getAttribute('title')).toMatch(/^One bone: /)
+    view.getByRole('button', { name: 'Add IK' }).click()
+    flushSync()
+    expect(view.getByRole('button', { name: 'Flip bend' }).getAttribute('title')).toMatch(
+      /^Flip bend: /,
+    )
+  })
 })
 
 describe('the Bone dropdown of parts', () => {

@@ -113,7 +113,8 @@ interface AnimTrack {
   drag from the pivot to the tip to make a bone. With a bone selected the new bone is its
   child, and a drag that starts within 8 px of the selected bone's tip starts exactly at
   the tip (a chain). With nothing selected it is a root bone. A click without a drag makes
-  a zero-length bone (a pivot or an IK target). Escape ends the tool.
+  a zero-length bone (a pivot or an IK target), drawn at once as a clear cross on its
+  pivot, so a stray click is seen (and undone like any edit). Escape ends the tool.
 - **Design mode shows the setup pose:** bone tracks and IK targets' tracks are not
   sampled there, so what a Design-mode drag changes is what the canvas shows; Animate mode
   shows the pose at the playhead. Static SVG and PNG export show the same pose.
@@ -121,8 +122,11 @@ interface AnimTrack {
   or any export: each bone a tapered shape from pivot to tip with a round joint; the
   selected bone and its IK target in the accent colour. **View › Show bones** hides and
   shows the overlay (on by default when the document has bones). With the Select tool a
-  bone is selected by clicking it; bones are above parts for hit-testing only while the
-  overlay shows.
+  bone is selected by clicking it; bones are above parts, and above the selection's
+  handles, for hit-testing only while the overlay shows: dragging a bone's tip where a
+  selected part's handle lies turns the bone and never scales the part. Selecting a bone
+  outlines its attached parts on the canvas (a dashed box in the accent colour per part),
+  so the rig can be checked without moving it.
 - **Posing with the Select tool:**
   - drag a bone's body or tip: rotates it about its pivot;
   - drag a bone's joint (pivot): moves it (`x`, `y`); for a child bone in Animate mode this
@@ -150,14 +154,19 @@ interface AnimTrack {
   double-click, drag to reparent (never under its own descendant; the bone keeps its world
   place), Delete (children move to the deleted bone's parent keeping their world place;
   attached parts are detached and keep the look of the setup pose; its tracks and any IK
-  constraint that uses it are removed; one undo step). Below the tree, **IK**: each
-  constraint with its bend toggle and a remove button.
+  constraint that uses it are removed; one undo step). Under each bone, its attached parts
+  (one level deeper, by name, in the Layers panel's order); clicking a part selects it.
+  Below the tree, **IK**: each constraint with its bend toggle and a remove button. In
+  Animate mode a tab without bones adds the Bone tool's tooltip sentence ("Bone (B):
+  Design mode only"), so the disabled tool is explained where its bones would be.
 - **Add IK:** with a bone selected (Design mode), Properties › **Add IK** makes a
   constraint for that bone and its parent (two bones) or for the bone alone when it has no
   parent or **One bone** is chosen, and creates the target: a zero-length root bone named
   `<bone> target` at the chain's tip. The constraint is named `<bone> IK` and takes the
   bend the limb is drawn with, so adding IK moves nothing. **Flip bend** toggles `bend`.
-  Removing a constraint keeps its target bone.
+  Removing a constraint keeps its target bone. The IK controls explain themselves in
+  tooltips: the IK heading and Add IK "IK: drag the hand and the arm follows", One bone
+  and Flip bend say what they do.
 - **Properties of a bone:** name, X, Y, rotation, length; in Animate mode X, Y and rotation
   have the keyframe button like a shape's properties.
 - **Timeline:** bone tracks are rows like node tracks, labelled with the bone's name and
@@ -237,6 +246,12 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `one-bone IK points at the target`
 - `an IK chain ignores its bones' rotation tracks`
 - `the bone tool makes a root bone, a child at the tip and a zero-length bone`
+- `a zero-length bone shows as a cross at once`
+- `a bone's tip wins over the selection handles while bones show`
+- `selecting a bone outlines its attached parts`
+- `the Bones panel lists each bone's parts and a click selects the part`
+- `the empty Bones tab in Animate says the Bone tool is Design mode only`
+- `the IK controls explain themselves in tooltips`
 - `rotating a bone in Design mode carries its parts and children in one undo step`
 - `Alt-dragging a bone in Design mode leaves parts and children in place`
 - `rotating a bone in Animate mode with auto-key writes a rotation keyframe`

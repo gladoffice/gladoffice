@@ -19,15 +19,19 @@ export function createLazyArtboardAgentSurface(
   let loading: Promise<Surface> | undefined
   const closed = { ok: false, code: 'disposed', message: 'The editor was closed.' } as const
   const store = options.store ?? editor
-  let videoOps: Promise<typeof import('./video-ops')> | undefined
+  type VideoOps = Pick<typeof import('./video-ops'), 'registerVideoOps' | 'dropVideoOps'>
+  let videoOps: Promise<VideoOps> | undefined
   /** the video ops in the catalog while a video is open, out of it for another kind */
   const syncVideoOps = () => {
     const video = store.documentNow.kind === 'video'
     if (!video && !videoOps) return undefined
-    videoOps ??= import('./video-ops').catch((err: unknown) => {
-      videoOps = undefined
-      throw err
-    })
+    videoOps ??= import('./video-ops').then(
+      ({ registerVideoOps, dropVideoOps }) => ({ registerVideoOps, dropVideoOps }),
+      (err: unknown) => {
+        videoOps = undefined
+        throw err
+      },
+    )
     return videoOps.then((m) => (video ? m.registerVideoOps() : m.dropVideoOps()))
   }
   const load = () =>
