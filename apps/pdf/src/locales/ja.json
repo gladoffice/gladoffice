@@ -1008,6 +1008,7 @@
     "error": {
       "file": "{{name}}を追加できませんでした。{{reason}}",
       "noOffice": "ここではWord、Excel、PowerPointファイルを変換できません。",
+      "heic": "This browser cannot open HEIC images. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.",
       "outside": "ページ範囲が最終ページを超えています。",
       "unreadable": "ファイルが破損しているか、PDFではありません。",
       "password": "パスワードで保護されています。「挿入」で追加し、パスワードを入力してください。",

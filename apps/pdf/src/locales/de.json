@@ -1008,6 +1008,7 @@
     "error": {
       "file": "{{name}} konnte nicht hinzugefügt werden. {{reason}}",
       "noOffice": "Word-, Excel- und PowerPoint-Dateien können hier nicht konvertiert werden.",
+      "heic": "This browser cannot open HEIC images. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.",
       "outside": "Der Seitenbereich geht über die letzte Seite hinaus.",
       "unreadable": "Die Datei ist beschädigt oder keine PDF.",
       "password": "Die Datei ist kennwortgeschützt: Fügen Sie sie über Einfügen hinzu und geben Sie dort das Kennwort ein.",

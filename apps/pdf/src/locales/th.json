@@ -1008,6 +1008,7 @@
     "error": {
       "file": "เพิ่ม {{name}} ไม่ได้ {{reason}}",
       "noOffice": "ไม่สามารถแปลงไฟล์ Word, Excel และ PowerPoint ที่นี่ได้",
+      "heic": "This browser cannot open HEIC images. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.",
       "outside": "ช่วงหน้าเกินหน้าสุดท้าย",
       "unreadable": "ไฟล์เสียหายหรือไม่ใช่ PDF",
       "password": "ไฟล์มีรหัสผ่านป้องกัน ให้เพิ่มด้วย แทรก แล้วป้อนรหัสผ่านที่นั่น",

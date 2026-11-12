@@ -461,7 +461,12 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   (`packages/picture-editor/src/codec.ts`: TIFF and PSD in its format worker, HEIC on the
   page, AVIF by the browser) into pixels, which `imagesToPdf` takes as they are
   (`apps/pdf/src/engine/convert/pictures.ts`, `pictureToImage`). The decoder loads with a
-  dynamic `import()` only when such a file is added. As built, the package exports no
+  dynamic `import()` only when such a file is added. HEIC needs the browser's HEVC
+  decoder (picture-editor.md, Formats); where there is none (Chromium and Firefox on Linux,
+  for one), the file is not added and the failure line says so, in the picture editor's
+  words: "Couldn't add photo.heic. This browser cannot open HEIC images. …" (acceptance:
+  `PDF add-files build says a HEIC needs a browser that decodes HEVC`,
+  `apps/pdf/tests/app/add-files-build.test.ts`). As built, the package exports no
   `decode`, so the PDF editor imports `codec.ts` by its path; it moves to a public export
   once the picture editor has one. Other pictures keep the browser's own path.
 - **JPEG orientation**: a JPEG keeps its bytes in the PDF, and PDF viewers ignore EXIF, so
