@@ -886,7 +886,18 @@ server by a test` (`mcp-coverage.test.ts`)
 - the 3D editor's first open (its own code, core and three.js) is at most 400 KiB Brotli
   and 12 requests until first measured, then the measured size plus a small margin;
 - out of the editor's first open: the CSG modules, the OBJ and STL writers, the decoders,
-  the library browser and catalogue, the render dialog, the gallery recipes.
+  the library browser and catalogue, the render dialog, the gallery recipes, and
+  `apps/scene3d/src/{timeline,video,library,editmode,render}` with core's `./anim` entry
+  and `Player`, `./agent`, `./mesh` and `./render` (the document's own animation model
+  loads with it); none of the editor's parts of core (`doc`, `recipe`, `render`, `anim`,
+  `agent`, `mesh`) is in the 3D viewer's first open (`tools/tests/check-web-build.test.mjs`:
+  `the 3D editor's timeline, video, library, edit mode, render, player, agent, mesh and CSG
+stay out of its first open`).
+- The root `test:all` and `typecheck:all` run `@gladoffice/scene3d`, `@gladoffice/scene3d-core`
+  and `@gladoffice/model-library`, and `test:web:unit` the packer's
+  `tools/model-library/tests/glb.test.mjs`. `tools/i18n-untranslated.mjs` lists the editor's
+  dictionary (a language without a file counts every string as untranslated; `--apply`
+  starts the file from English) and the 3D viewer's.
 - the decoders (`src/io/decoders.ts`, three's `DRACOLoader`, `KTX2Loader` and their
   helpers, `meshopt_decoder.module.js`, and the emitted `draco_*` and `basis_transcoder*`
   files) are in no first open and not in the initial shell, for the 3D viewer and the 3D

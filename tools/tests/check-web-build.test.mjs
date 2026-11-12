@@ -1044,6 +1044,16 @@ const viewerReport = () => ({
       '/r/packages/scene3d-core/src/render/index.ts',
     ],
     'assets/gallery.js': ['/r/packages/scene3d-core/src/recipe/gallery/table.json'],
+    'assets/timeline.js': [
+      '/r/apps/scene3d/src/timeline/index.ts',
+      '/r/packages/scene3d-core/src/anim/player.ts',
+    ],
+    'assets/anim.js': ['/r/packages/scene3d-core/src/anim/index.ts'],
+    'assets/video3d.js': ['/r/apps/scene3d/src/video/dialog.ts'],
+    'assets/editmode.js': ['/r/apps/scene3d/src/editmode/index.ts'],
+    'assets/mesh.js': ['/r/packages/scene3d-core/src/mesh/edit.ts'],
+    'assets/agent.js': ['/r/packages/scene3d-core/src/agent/surface.ts'],
+    'assets/anim-model.js': ['/r/packages/scene3d-core/src/anim/model.ts'],
   },
   sizes: [
     { file: 'assets/kit.js', brotli: 8 * 1024 },
@@ -1098,6 +1108,38 @@ test('the viewers and Audio stay out of the shell and every other first open', (
     if (kind === 'initial') broken.initialJavaScript.push({ file })
     else broken.firstOpen[kind].push(file)
     assert.match(viewerChecks(broken).errors.join('\n'), found, `${file} in ${kind}`)
+  }
+})
+
+test("the 3D editor's timeline, video, library, edit mode, render, player, agent, mesh and CSG stay out of its first open", () => {
+  for (const [file, found] of [
+    ['assets/timeline.js', /apps\/scene3d\/src\/timeline\//],
+    ['assets/anim.js', /scene3d-core\/src\/anim\/index\.ts/],
+    ['assets/video3d.js', /apps\/scene3d\/src\/video\//],
+    ['assets/editmode.js', /apps\/scene3d\/src\/editmode\//],
+    ['assets/mesh.js', /scene3d-core\/src\/mesh\//],
+    ['assets/agent.js', /scene3d-core\/src\/agent\//],
+    ['assets/library.js', /apps\/scene3d\/src\/library\//],
+    ['assets/render.js', /scene3d-core\/src\/render\//],
+    ['assets/csg.js', /three-bvh-csg/],
+  ]) {
+    const broken = viewerReport()
+    broken.firstOpen.scene3d.push(file)
+    assert.match(
+      viewerChecks(broken).errors.join('\n'),
+      new RegExp(`loaded on use entered scene3d's first open: .*${found.source}`),
+      file,
+    )
+  }
+  // the document's own animation model loads with it
+  const ok = viewerReport()
+  ok.firstOpen.scene3d.push('assets/anim-model.js')
+  assert.deepEqual(viewerChecks(ok).errors, [])
+  // and none of it in the 3D viewer's first open
+  for (const file of ['assets/timeline.js', 'assets/agent.js', 'assets/mesh.js']) {
+    const broken = viewerReport()
+    broken.firstOpen.model.push(file)
+    assert.match(viewerChecks(broken).errors.join('\n'), /model's first open/, file)
   }
 })
 

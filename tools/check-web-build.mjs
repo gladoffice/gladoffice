@@ -468,7 +468,7 @@ const viewerCode = {
   model: /packages\/viewer-model\/src\//,
   audio: /apps\/audio\/src\/|packages\/audio-core\/src\//,
   scene3d:
-    /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
+    /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
 }
 const viewerKit = /packages\/viewer-kit\/src\//
 /**
@@ -505,7 +505,7 @@ const viewerLazyModule = new RegExp(
     /packages\/viewer-notebook\/src\/(?:pdf|py)\.ts/,
     /packages\/viewer-font\/src\/woff2-write\.ts/,
     /node_modules\/three\/examples\/jsm\/exporters\//,
-    /packages\/scene3d-core\/src\/(?:doc|recipe|render)\/|packages\/scene3d-core\/src\/view\/gizmo\.ts|node_modules\/three\/examples\/jsm\/controls\/TransformControls/,
+    /packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/scene3d-core\/src\/view\/gizmo\.ts|node_modules\/three\/examples\/jsm\/controls\/TransformControls/,
     /packages\/viewer-video\/src\/(?:encode|gif|media)\.ts|node_modules\/(?:mediabunny|gifenc)\//,
     /packages\/audio-core\/src\/(?:encoders\/|flac\.ts|noise\.ts|stretch\.ts)|apps\/audio\/src\/encode\//,
     /node_modules\/pdf-lib\//,
@@ -515,15 +515,16 @@ const viewerLazyModule = new RegExp(
 )
 /**
  * the 3D editor's parts loaded on use (scene3d.md, Budgets): CSG, the OBJ and STL writers,
- * the decoders, the library browser and catalogue, the render dialog and rendering, and the
- * gallery recipes
+ * the decoders, the library browser and catalogue, the render dialog and rendering, the
+ * gallery recipes, the timeline and the player, video export, edit mode and the polygon
+ * tools, and the agent
  */
 const scene3dLazyModule = new RegExp(
   [
     /node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
     /node_modules\/three\/examples\/jsm\/(?:exporters\/(?:OBJ|STL)Exporter|loaders\/(?:DRACO|KTX2)Loader|libs\/(?:draco|basis|meshopt))/,
-    /apps\/scene3d\/src\/(?:library|render)\/|packages\/model-library\//,
-    /packages\/scene3d-core\/src\/(?:render\/|recipe\/gallery\/)/,
+    /apps\/scene3d\/src\/(?:library|render|timeline|video|editmode)\/|packages\/model-library\//,
+    /packages\/scene3d-core\/src\/(?:render\/|recipe\/gallery\/|agent\/|mesh\/|anim\/(?:index|player)\.ts)/,
   ]
     .map((pattern) => pattern.source)
     .join('|'),

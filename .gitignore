@@ -77,6 +77,7 @@ packages/templates/.render/
 /apps/music/src/i18n/zh-TW.ts
 /apps/svg/src/i18n/zh-TW.ts
 /packages/music-library/src/i18n/zh-TW.ts
+/packages/viewer-model/src/locales/zh-TW.ts
 /apps/pdf/src/locales/zh-TW.json
 /apps/sheets/src/chrome/i18n/zh-TW.ts
 /apps/sheets/src/renderer/i18n/ai/zh-TW.ts

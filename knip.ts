@@ -152,6 +152,9 @@ const config: KnipConfig = {
     // Hand-run analysis, data and authoring tools, each documented in its spec or README.
     'packages/music-core': { entry: ['scripts/**/*.ts', 'tools/**/*.ts'] },
     'packages/music-library': { entry: ['scripts/*.ts'] },
+    // the render harness (dev/render.html, docs/spec/scene3d.md, Rendering) and the
+    // compressed fixtures' generator (tests/fixtures/make-compressed.mjs), run by hand
+    'packages/scene3d-core': { entry: ['dev/*.ts', 'tests/fixtures/*.mjs'] },
     // docs/spec/fonts.md, Bundled metric-compatible faces
     'packages/fonts': { entry: ['tools/*.mjs'] },
     'packages/stylepick': { entry: ['tools/**/*.ts'] },
