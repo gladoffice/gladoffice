@@ -559,8 +559,8 @@ export const nl = {
   appDocsPartTooLarge:
     'Dit bestand kan niet worden geopend: een onderdeel is groter dan {limit} MB.',
   appExportEpub: 'EPUB (.epub)',
-  appExportingEpub: 'Exporting EPUB…',
-  appExportedEpub: 'EPUB exported: {path}',
-  appExportEpubCanceled: 'EPUB export canceled',
-  appExportEpubFailed: 'EPUB export failed: {error}',
+  appExportingEpub: 'EPUB exporteren…',
+  appExportedEpub: 'EPUB geëxporteerd: {path}',
+  appExportEpubCanceled: 'EPUB-export geannuleerd',
+  appExportEpubFailed: 'EPUB-export mislukt: {error}',
 } satisfies Record<keyof typeof zh, string>

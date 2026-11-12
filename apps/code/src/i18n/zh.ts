@@ -10,7 +10,7 @@ export default {
   position: '行{line}，列{col}',
   print: '打印…',
   exportWord: '导出为Word…',
-  exportEpub: 'Export as EPUB…',
+  exportEpub: '导出为EPUB…',
   checkSpelling: '检查拼写',
   outline: '大纲',
   noHeadings: '暂无标题',
