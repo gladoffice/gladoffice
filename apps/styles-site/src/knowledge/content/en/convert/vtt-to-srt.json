@@ -1,0 +1,80 @@
+{
+  "title": "Convert VTT to SRT subtitles free, no upload | GladOffice",
+  "description": "Turn WebVTT .vtt subtitles into SubRip .srt for video editors, media players and TVs. Free, in your browser, no upload. What is dropped and why.",
+  "h1": "Convert VTT to SRT",
+  "lead": "Turn WebVTT subtitles, for example from a web video or a recording, into an SRT file that video editors, media players and TVs read. The cues keep their times and text.",
+  "app": "text",
+  "why": {
+    "h2": "Why convert VTT to SRT",
+    "text": "WebVTT is the subtitle format of the web, but many video editors, desktop players, TVs and upload forms expect SubRip `.srt` files. SRT is the simpler of the two and is read almost everywhere.",
+    "src": ["general: SubRip and WebVTT subtitle formats and their support"]
+  },
+  "steps": [
+    {
+      "title": "Open the Code & Text app",
+      "text": "Press **Open Code & Text** on this page.",
+      "src": ["docs/spec/shell.md › New links"]
+    },
+    {
+      "title": "Open your VTT file",
+      "text": "Choose File › Open and pick the `.vtt` file, or drop it on the window.",
+      "src": ["apps/web/src/file-kind.ts code vtt", "docs/spec/viewers.md › More formats in the existing editors"]
+    },
+    {
+      "title": "Save as SRT",
+      "text": "Choose File › Save As, then **SubRip Subtitles (.srt)** in the Save as type list.",
+      "src": ["apps/code/src/save-formats.ts targets vtt", "apps/web/src/i18n/en.ts saveFormat_srt"]
+    },
+    {
+      "title": "Pick where to save",
+      "text": "The tab then shows the new SRT file. Your VTT file is not changed.",
+      "src": ["docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""]
+    }
+  ],
+  "kept": [
+    { "text": "Every cue with its start and end time.", "src": ["apps/code/src/convert/subtitles.ts vttToSrt", "apps/code/tests/convert.test.ts SRT becomes WebVTT and back"] },
+    { "text": "The text, including line breaks inside a cue.", "src": ["apps/code/src/convert/subtitles.ts cues"] },
+    { "text": "Italic, bold and underline: `<i>`, `<b>` and `<u>`.", "src": ["apps/code/src/convert/subtitles.ts basicTags", "apps/code/tests/convert.test.ts SRT becomes WebVTT and back"] },
+    { "text": "`&amp;`, `&lt;`, `&gt;` and `&nbsp;`, written as the characters they stand for.", "src": ["apps/code/src/convert/subtitles.ts entities", "apps/code/tests/convert.test.ts SRT becomes WebVTT and back"] }
+  ],
+  "changes": [
+    { "text": "Cues are numbered 1, 2, 3 in order. Cue identifiers from the VTT file are replaced by these numbers.", "src": ["apps/code/src/convert/subtitles.ts vttToSrt", "docs/spec/conversions.md › 5 Subtitles"] },
+    { "text": "Times always have hours and use a comma before the milliseconds: `01:02.000` becomes `00:01:02,000`.", "src": ["apps/code/src/convert/subtitles.ts time", "apps/code/tests/convert.test.ts SRT becomes WebVTT and back"] },
+    { "text": "Cue settings such as `align:start` and `line:0` are dropped, so every subtitle shows in the player's default place.", "src": ["apps/code/src/convert/subtitles.ts cues TIMING", "apps/code/tests/convert.test.ts SRT becomes WebVTT and back"] },
+    { "text": "Speaker tags such as `<v Ann>` are removed, and the speaker's name with them. Class and karaoke timing tags are removed too.", "src": ["apps/code/src/convert/subtitles.ts basicTags", "apps/code/tests/convert.test.ts SRT becomes WebVTT and back"] },
+    { "text": "The `WEBVTT` header and `NOTE`, `STYLE` and `REGION` blocks are dropped.", "src": ["docs/spec/conversions.md › 5 Subtitles", "apps/code/src/convert/subtitles.ts cues"] }
+  ],
+  "sections": [
+    {
+      "h2": "Styling that SRT cannot hold",
+      "paragraphs": [
+        "WebVTT can position a cue, colour it through CSS and name the speaker. SRT has none of this, so the converted file keeps the words, the times and basic emphasis only. If the speaker matters, add the name to the text, for example `ANN: Hello`, before you convert."
+      ],
+      "src": ["apps/code/src/convert/subtitles.ts", "general: WebVTT cue settings and voice spans, W3C WebVTT specification"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Will the subtitles still be in sync?",
+      "a": "Yes. The start and end times are the same. Only their spelling changes: hours are added where missing, and a comma replaces the dot.",
+      "src": ["apps/code/src/convert/subtitles.ts time"]
+    },
+    {
+      "q": "Why is the speaker's name gone?",
+      "a": "WebVTT writes speakers as `<v Name>` tags. SRT has no speaker tag, so the tag and the name are removed. Add the name to the cue text first if you need it.",
+      "src": ["apps/code/src/convert/subtitles.ts basicTags", "apps/code/tests/convert.test.ts SRT becomes WebVTT and back"]
+    },
+    {
+      "q": "Why do my subtitles show at the bottom now?",
+      "a": "Cue settings that place a subtitle elsewhere on the screen have no SRT equivalent and are dropped. The player then uses its default place.",
+      "src": ["apps/code/src/convert/subtitles.ts cues"]
+    },
+    {
+      "q": "Can I convert the SRT back to VTT?",
+      "a": "Yes, see [SRT to VTT](convert/srt-to-vtt). What was dropped does not come back.",
+      "src": ["apps/code/src/save-formats.ts targets srt"]
+    },
+    { "shared": "uploaded" }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/vtt", "formats/srt", "formats/webm", "apps/video", "apps/text"]
+}
