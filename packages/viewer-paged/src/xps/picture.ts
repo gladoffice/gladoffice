@@ -5,7 +5,7 @@
  * Their size in 1/96 inch comes from the file's own header (pixels and resolution).
  */
 
-export interface PictureInfo {
+interface PictureInfo {
   type: 'png' | 'jpeg' | 'tiff' | 'other'
   width: number
   height: number

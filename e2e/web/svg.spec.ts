@@ -2,6 +2,7 @@
 // The SVG editor in the shell (docs/spec/svg-editor.md, Shell): a new drawing from Home,
 // opening, editing and saving a .svg, live language and theme, and the editor choice
 // (Code & Text by default, then SVG and Picture).
+import { readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { dropFile, editor, fallbackFileApis, openFile, saveDownload } from './helpers'
@@ -175,4 +176,38 @@ test.describe('on a phone', () => {
     expect(timeline.x + timeline.width).toBeLessThanOrEqual(390)
     expect(timeline.y).toBeGreaterThanOrEqual(canvasBox.y)
   })
+})
+
+/** the samples the build serves (docs/spec/svg-editor.md, Samples) */
+const samples = (
+  JSON.parse(
+    readFileSync(new URL('../../apps/svg/samples/samples.json', import.meta.url), 'utf8'),
+  ) as { samples: { id: string; name: string }[] }
+).samples
+
+test('File › New from template in the SVG editor shows the samples and opens one in a new SVG tab', async ({
+  page,
+}) => {
+  test.skip(!samples.length, 'no samples in apps/svg/samples/samples.json yet')
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New SVG', exact: true }).click()
+  const svg = await editor(page, 'svg')
+  await svg.locator('.gladoffice-file-menu-trigger').click()
+  await svg.getByRole('menuitem', { name: /^New from template/ }).click()
+  // the gallery over Home, on the svg category
+  await expect(page).toHaveURL(/#\/templates\?category=svg$/)
+  const gallery = page.locator('#template-gallery')
+  const cards = gallery.getByTestId('template-card')
+  await expect(cards.first()).toBeVisible()
+  await expect(cards).toHaveCount(Math.min(samples.length, 48))
+  // a card shows the sample's thumbnail, never a live render
+  await expect(cards.first().locator('img[data-card-thumb]')).toHaveJSProperty('complete', true)
+  await cards.first().click()
+  const preview = page.getByRole('dialog', { name: samples[0]!.name })
+  await expect(preview.locator('img[data-preview-artwork]')).toBeVisible()
+  await preview.getByRole('button', { name: 'Use this template' }).click()
+  await editor(page, 'svg')
+  await expect(page.locator('.tab .file-tile.svg')).toHaveCount(2)
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText(samples[0]!.name)
+  await expect(page.locator('.tab[aria-selected="true"] .file-tile')).toHaveClass(/\bsvg\b/)
 })

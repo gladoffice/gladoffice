@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { cpSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 /**
@@ -27,4 +27,17 @@ export function writeMusicLibrary(libraryFolder: string, outDir: string): number
   return readdirSync(outDir, { recursive: true, withFileTypes: true }).filter((entry) =>
     entry.isFile(),
   ).length
+}
+
+/**
+ * The SVG editor's sample files (`apps/svg/samples/files`), copied as they are into
+ * `outDir`, the template files' `svg/` folder (docs/spec/svg-editor.md, Samples); nothing
+ * while there are none. Returns the number of files.
+ */
+export function writeSvgSamples(samplesFolder: string, outDir: string): number {
+  if (!existsSync(samplesFolder)) {
+    rmSync(outDir, { recursive: true, force: true })
+    return 0
+  }
+  return writeMusicLibrary(samplesFolder, outDir)
 }

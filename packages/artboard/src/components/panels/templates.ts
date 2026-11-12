@@ -17,6 +17,7 @@ import { copyPages } from '../../utils/resize'
 import { resolveKind } from '../../export/html/kind'
 import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../../utils/take-template'
 import { docKindFor, kindFamily } from '../../utils/pages'
+import { templateMusicFor } from '../../video/template-sound'
 
 // ───────────────────────────── apply template
 
@@ -26,8 +27,12 @@ type KeepMode = 'keep' | 'keep-page'
 
 function applyTemplate(template: Template, mode: ApplyMode) {
   if (mode === 'design') {
+    // a video's library music from the template is rendered after (docs/spec/video.md, 1)
+    const music = templateMusicFor(editor.doc, template)
     // undoable, unlike loading a new document
     editor.mapDocument((d) => takeTemplate(d, template, editor.untitledName))
+    if (music.length)
+      void import('../video/template-music').then((m) => m.addTemplateMusic(music))
     editor.setPageIndex(0)
     editor.fit()
   } else {

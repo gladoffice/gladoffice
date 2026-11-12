@@ -8,6 +8,7 @@ import {
   isViewer,
   messageForError,
   readHashRoute,
+  SCENE_LIST,
   templateRoute,
   tileKind,
 } from '../file-kind'
@@ -39,8 +40,20 @@ export function newLike(tab: Tab): void {
   createNew(categoryOf(tab))
 }
 
-/** File › New from template…: the gallery over Home, as the tab's Home card opens it. */
+/**
+ * A new 3D tab on the sample scene list (docs/spec/scene3d.md, New from template): File ›
+ * New from template… in a 3D tab, Home's 3D card count and its new link.
+ */
+export function openSceneList(): void {
+  createTab('scene3d', undefined, undefined, true, SCENE_LIST)
+}
+
+/**
+ * File › New from template…: the gallery over Home, as the tab's Home card opens it; in a
+ * 3D tab, a new 3D tab on the sample scenes.
+ */
 export function newFromTemplateLike(tab: Tab): void {
+  if (categoryOf(tab).id === 'scene3d') return openSceneList()
   const route = categoryGalleryRoute(categoryOf(tab).id)
   if (!route) return
   activate('home')
@@ -112,6 +125,10 @@ export async function openNewLink(target: NewTarget | undefined): Promise<void> 
   }
   const category = target && homeCategories.find((card) => card.id === target.category)
   if (!category) return activate('home', false)
+  if (target.scenes) {
+    activate('home', false)
+    return openSceneList()
+  }
   if (target.piece) {
     activate('home', false)
     const { openMusicPiece } = await import('./music-library.svelte')

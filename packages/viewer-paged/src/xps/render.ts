@@ -99,7 +99,7 @@ const channel = (c: number) => Math.round(Math.min(1, Math.max(0, c)) * 255)
 const toSrgb = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055)
 
 /** an XPS colour (`#RRGGBB`, `#AARRGGBB`, `sc#a,r,g,b`, `sc#r,g,b`) as an SVG colour and alpha */
-export function colour(value: string): { color: string; alpha: number } {
+function colour(value: string): { color: string; alpha: number } {
   const v = value.trim()
   const hex = /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.exec(v)?.[1]
   if (hex) {
@@ -373,12 +373,7 @@ function renderPath(ctx: Context, el: Element): SVGElement | null {
 }
 
 /** the x of each character from `Indices` advances (1/100 em), as far as they are given */
-export function glyphPositions(
-  originX: number,
-  emSize: number,
-  indices: string,
-  count: number,
-): number[] {
+function glyphPositions(originX: number, emSize: number, indices: string, count: number): number[] {
   const xs = [originX]
   const entries = indices ? indices.split(';') : []
   for (let i = 0; i < count - 1; i++) {

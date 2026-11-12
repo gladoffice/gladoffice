@@ -574,6 +574,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
     - [x] AI settings › Instructions has a 3D row (kind `scene3d`); its text goes into the 3D dock's system prompt (feat/3d-ai-row).
     - [x] Edit in 3D editor as a linked tab, live 3D in exported websites, the model library in Slides' and Design's Insert, 3D pictures in Docs (Word 365 `am3d`).
     - [ ] Later: a 3D generation provider; physics.
+    - [ ] New from template (sample scenes; scene3d.md, New from template): the list `packages/model-library/scenes.json`, File › New from template… in a 3D tab, Home's 3D card count, `import.mjs scene-thumbs` and `scene-sheet` (feat/3d-templates); the samples themselves come from the samples line. Decided 2026-11-12 (coordinator, under the owner's standing instruction): Home's 3D card shows the scene count as Slides, Web and Video do; the samples are released CC0 under the model library's terms, every embedded model (rigged characters included) is CC0 and named in the entry's `sources`.
     - [ ] Follow-ups: the Insert › 3D model button should follow next's lazy ribbon-tab pattern once perf/docs-first-open reaches beta.
   - For the owner:
     - [x] Decided (owner, 2026-11-12): kind colour: 3D keeps `#F57C00` (accent `#B34A00`, dark `#FFA94D`) (Beta palette: SVG brown `#795548`, 3D orange `#F57C00`, Video indigo `#4F52E5`); the clash is resolved (the SVG editor moved to brown `#795548`, shell.md).

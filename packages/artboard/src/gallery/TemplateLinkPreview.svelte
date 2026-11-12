@@ -117,6 +117,8 @@
   const lang = $derived(picked ?? defaultTemplateLanguage(meta, locale.current))
 
   $effect(() => {
+    // an entry another editor opens has no template: the preview shows its file
+    if (meta.artwork) return
     const wanted = templateLang(meta, lang)
     let alive = true
     failed = false

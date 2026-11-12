@@ -30,6 +30,12 @@ vi.mock('@gladoffice/templates', () => ({
   },
 }))
 
+// the 3D card's count: the sample scenes (none unless a test says so)
+const sampleScenes = vi.hoisted(() => ({ scenes: [] as { id: string }[] }))
+vi.mock('@gladoffice/model-library/scenes', () => ({
+  loadScenes: async () => ({ scenes: sampleScenes.scenes }),
+}))
+
 import Home from '../../src/components/Home.svelte'
 import { homeCategories } from '../../src/file-kind'
 import { homeCards, readHomeLayout } from '../../src/home-layout'
@@ -240,6 +246,46 @@ it('Home create cards and template counts are links to their routes', async () =
   cards[3]!.dispatchEvent(plain)
   expect(plain.defaultPrevented).toBe(true)
   expect(createTab).toHaveBeenCalledTimes(1)
+})
+
+it("Home's 3D card counts the sample scenes", async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(catalogue)),
+  )
+  sampleScenes.scenes = [{ id: 'scene-desk-lamp' }, { id: 'scene-picnic' }]
+  try {
+    const target = showHome()
+    runIdle()
+    const link = await vi.waitFor(() => {
+      const found = target.querySelector<HTMLAnchorElement>(
+        '.create-slot:has(.create-card.scene3d) a.card-templates',
+      )
+      expect(found).not.toBeNull()
+      return found!
+    })
+    expect(link.textContent).toBe('2 templates')
+    expect(link.getAttribute('href')).toBe('#/new/3d?scenes')
+    expect(link.closest('.create-card')).toBeNull()
+    // a modified click is the browser's; a plain one opens the scene list in a new 3D tab
+    const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
+    link.dispatchEvent(ctrl)
+    expect(ctrl.defaultPrevented).toBe(false)
+    expect(createTab).not.toHaveBeenCalled()
+    await fireEvent.click(link)
+    expect(createTab).toHaveBeenCalledWith('scene3d', undefined, undefined, true, 'scenes')
+    expect(ui.templateLink).toBeUndefined()
+  } finally {
+    sampleScenes.scenes = []
+  }
+  // without a scene the card has no count
+  if (component) await unmount(component)
+  component = undefined
+  document.body.replaceChildren()
+  const empty = showHome()
+  runIdle()
+  await vi.waitFor(() => expect(empty.querySelectorAll('a.card-templates')).toHaveLength(4))
+  expect(empty.querySelector('.create-slot:has(.create-card.scene3d) a.card-templates')).toBeNull()
 })
 
 it('a failed music count request leaves the library button working without a false count', async () => {

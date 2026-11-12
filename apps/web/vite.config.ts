@@ -20,7 +20,7 @@ import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
 import { precomputedCjkRegex } from './config/cjk-regex'
 import { headersForPath, missingFile, staticHeadersFile } from './config/static-headers'
 import { ttReportCollector } from './config/tt-report'
-import { musicLibraryOut, writeMusicLibrary } from './config/music-library'
+import { musicLibraryOut, writeMusicLibrary, writeSvgSamples } from './config/music-library'
 import {
   allowTemplateImages,
   templateSiteBase,
@@ -133,6 +133,9 @@ const musicUrl = process.env.GLADOFFICE_MUSIC_URL
 const modelLibrary = resolve(repoRoot, 'packages/model-library/files')
 const writeModelLibrary = (outDir: string) =>
   existsSync(modelLibrary) ? writeMusicLibrary(modelLibrary, outDir) : 0
+// the SVG editor's sample files, copied the same way into the template files' svg/ folder
+// (docs/spec/svg-editor.md, Samples)
+const svgSamples = resolve(repoRoot, 'apps/svg/samples/files')
 // The font site, built beside dist (docs/spec/architecture.md, Fonts site); without it a
 // build serves the font files from dist/fonts/, and dev servers read the package's own.
 const fontSiteDir = resolve(repoRoot, 'dist-font')
@@ -736,10 +739,10 @@ function staticOutput(): Plugin {
     async closeBundle() {
       if (!bundleWritten || !initialAssets.length) return
       if (templatesUrl) {
-        // the template site shows pictures only when no picture site serves them
+        // the template site's pictures (when no picture site serves them), the model
+        // library's and the SVG samples' thumbnails, and the samples themselves
         const headers = resolve(outDir, '_headers')
-        if (!imagesUrls)
-          writeFileSync(headers, allowTemplateImages(readFileSync(headers, 'utf8'), templatesUrl))
+        writeFileSync(headers, allowTemplateImages(readFileSync(headers, 'utf8'), templatesUrl))
         const count = writeTemplateSite(resolve(repoRoot, 'packages/templates'), templateSiteDir, {
           pictures: !imagesUrls && !sparse,
         })
@@ -750,8 +753,9 @@ function staticOutput(): Plugin {
           musicLibraryOut(repoRoot, templateSiteDir, musicUrl),
         )
         const models = writeModelLibrary(resolve(templateSiteDir, 'models'))
+        const samples = writeSvgSamples(svgSamples, resolve(templateSiteDir, 'svg'))
         console.log(
-          `\nTemplate site for ${templatesUrl}: ${count + styles + music + models} files in ${templateSiteDir}`,
+          `\nTemplate site for ${templatesUrl}: ${count + styles + music + models + samples} files in ${templateSiteDir}`,
         )
       }
       if (imagesUrls) {
@@ -973,8 +977,9 @@ function staticOutput(): Plugin {
           musicLibraryOut(repoRoot, resolve(outDir, ownTemplates), musicUrl),
         )
         const models = writeModelLibrary(resolve(outDir, ownTemplates, 'models'))
+        const samples = writeSvgSamples(svgSamples, resolve(outDir, ownTemplates, 'svg'))
         console.log(
-          `Templates: ${count + styles} files, the music library's ${music} and the model library's ${models} in ${resolve(outDir, ownTemplates)}`,
+          `Templates: ${count + styles} files, the music library's ${music}, the model library's ${models} and the SVG samples' ${samples} in ${resolve(outDir, ownTemplates)}`,
         )
       }
       // The font files, when there is no font site: written last for the same reasons.

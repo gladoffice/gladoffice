@@ -129,7 +129,8 @@ describe('model library in the editor', () => {
     const statically = (spec: string) =>
       new RegExp(String.raw`(?:^|\n)\s*(?:import|export)\s+(?!type\s)[^;]*?from\s+['"]${spec}['"]`)
     const library = statically(String.raw`[^'"]*\/library\/[^'"]*`)
-    const catalogue = statically('@gladoffice/model-library')
+    // the catalogue and the sample scenes' list (scene3d.md, New from template)
+    const catalogue = statically(String.raw`@gladoffice/model-library(?:\/[^'"]*)?`)
     const offenders = files.filter((file) => {
       const text = readFileSync(file, 'utf8')
       return library.test(text) || catalogue.test(text)

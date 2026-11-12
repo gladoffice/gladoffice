@@ -1804,6 +1804,13 @@ export interface TemplateMeta {
   occasions?: string[]
   /** ids of the use cases it is made for, most fitting first (template-semantics.md, Uses) */
   uses?: string[]
+  /**
+   * a gallery entry another editor opens (an SVG editor sample, svg-editor.md, Samples):
+   * its card shows this picture instead of a live render
+   */
+  thumb?: string
+  /** that entry's file: the preview shows it, Use opens it */
+  artwork?: string
 }
 
 /**
@@ -1828,6 +1835,13 @@ export interface Template extends TemplateMeta {
    * (docs/spec/template-semantics.md, Light and dark)
    */
   colorScheme?: ColorScheme
+  /**
+   * a video template's sound: built-in sounds by id, library music by `piece` with `src`
+   * "" (docs/spec/template-semantics.md, Sound and captions)
+   */
+  audio?: AudioClip[]
+  /** a video template's captions (docs/spec/video.md, 10) */
+  captions?: Captions
 }
 
 export type SizePreset = {

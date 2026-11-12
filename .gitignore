@@ -119,6 +119,7 @@ packages/templates/.render/
 /packages/stylepick/src/prompt/strings-zh-TW.ts
 /apps/styles-site/src/guides/zh-TW.json
 /packages/model-library/translations/zh-TW.json
+/apps/svg/samples/translations/zh-TW.json
 # Template translation shards, zh-TW included (scripts/build-translations.mjs)
 packages/templates/generated/
 
