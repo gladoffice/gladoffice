@@ -1254,7 +1254,7 @@ export const id = {
   appSheetTabs: 'Tab lembar',
   appCopyErrorDetails: 'Salin detail kesalahan',
   appRemotePictureNotLoaded: 'Gambar jarak jauh tidak dimuat',
-  appEditPictureInTab: 'Edit picture in a new tab',
-  appOpenInNewTab: 'Open in a new tab',
-  appPicture: 'Picture',
+  appEditPictureInTab: 'Edit gambar di tab baru',
+  appOpenInNewTab: 'Buka di tab baru',
+  appPicture: 'Gambar',
 } satisfies Record<keyof typeof zh, string>

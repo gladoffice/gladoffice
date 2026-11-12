@@ -1193,7 +1193,7 @@ export const zh = {
   appSheetTabs: '工作表标签',
   appCopyErrorDetails: '复制错误详情',
   appRemotePictureNotLoaded: '远程图片未加载',
-  appEditPictureInTab: 'Edit picture in a new tab',
-  appOpenInNewTab: 'Open in a new tab',
-  appPicture: 'Picture',
+  appEditPictureInTab: '在新标签页中编辑图片',
+  appOpenInNewTab: '在新标签页中打开',
+  appPicture: '图片',
 }

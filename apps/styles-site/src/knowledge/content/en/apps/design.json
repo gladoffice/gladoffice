@@ -1,0 +1,232 @@
+{
+  "title": "Free design app for posters, social posts and flyers | GladOffice",
+  "description": "Design social posts, flyers, posters, resumes and invitations from templates in your browser. Export PNG, JPG, PDF, SVG or video. No upload, no account.",
+  "h1": "Design posts, posters and flyers in your browser",
+  "lead": "Start from a template or a blank page, place text, pictures, shapes and charts, and export a picture, a PDF, an SVG or a video. Everything runs on your device.",
+  "fan": [
+    "svg",
+    "png",
+    "glad",
+    "jpg",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Exports",
+      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 or WebM) and animated GIF, from File › Export design or the **Export** button",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS",
+        "apps/web/src/file-kind.ts homeCategories design exports"
+      ]
+    },
+    {
+      "label": "Picture size",
+      "text": "1x, 2x or 3x the page size; PNG can have a transparent background",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality, Transparent background"
+      ]
+    },
+    {
+      "label": "Templates",
+      "text": "About 5,100 templates for social posts, stories, flyers, posters, resumes, logos, invitations, cards and more",
+      "src": [
+        "packages/templates/templates (11,688 files, less presentation, website and mobile)",
+        "apps/web/src/template-counts.ts templateCounts",
+        "apps/web/src/i18n/en.ts description_design"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Templates in every language",
+      "text": "Search the templates by subject, occasion or style in any of the 21 interface languages. A template applied to a design keeps your own text and pictures.",
+      "src": [
+        "docs/spec/editors.md › Design › Templates (search works in every UI language; keeps the content)"
+      ]
+    },
+    {
+      "glyph": "scaling",
+      "title": "Resize to any size",
+      "text": "File › Resize design turns a page into another size, for example a square post into a story.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Resize by kind",
+        "packages/artboard/src/components/toolbar/TopBar.svelte 'Resize design'"
+      ]
+    },
+    {
+      "glyph": "table",
+      "title": "Bulk create from a spreadsheet",
+      "text": "Type fields such as `{{Name}}` into the page, paste or load a CSV, and get one filled page per row, up to 500 rows. Useful for name badges, certificates and cards.",
+      "src": [
+        "packages/artboard/src/components/dialogs/BulkCreateDialog.svelte MAX_ROWS",
+        "docs/spec/editors.md › Design › Bulk create"
+      ]
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Remove a picture's background",
+      "text": "Picture Tools › Remove Background cuts the subject out of a photo on your device.",
+      "src": [
+        "docs/spec/editors.md › Remove Background"
+      ]
+    },
+    {
+      "glyph": "images",
+      "title": "Picture library, icons and QR codes",
+      "text": "Replace a picture from the built-in picture library, add icons, or add a QR code for a link or text.",
+      "src": [
+        "docs/spec/editors.md › Library pictures",
+        "docs/spec/editors.md › Icons",
+        "packages/artboard/src/i18n/en.ts 'Add a QR code'"
+      ]
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Charts and tables",
+      "text": "Insert charts and tables, and change a chart's numbers with **Edit data**.",
+      "src": [
+        "docs/spec/editors.md › Charts",
+        "docs/spec/editors.md › Tables",
+        "packages/artboard/src/chart/data.ts"
+      ]
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animation and video",
+      "text": "Animate elements, then export the design as an MP4 or WebM video or an animated GIF, at 720p, 1080p or the page's own size.",
+      "src": [
+        "docs/spec/editors.md › Video and animated GIF export",
+        "docs/spec/editors.md › Animate panel"
+      ]
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Draw and edit shapes",
+      "text": "Draw with a pen or highlighter, and change fills, outlines, shadows, gradients and textures.",
+      "src": [
+        "docs/spec/editors.md › Draw tab",
+        "docs/spec/editors.md › Shades and procedural textures",
+        "docs/spec/editors.md › Shape outline"
+      ]
+    },
+    {
+      "glyph": "layers",
+      "title": "Layers and groups",
+      "text": "The Layers panel lists every element. Group, ungroup and select inside groups.",
+      "src": [
+        "docs/spec/editors.md › Layers panel",
+        "docs/spec/editors.md › Group and ungroup"
+      ]
+    },
+    {
+      "glyph": "file-code",
+      "title": "Editable SVG export",
+      "text": "SVG export writes shapes as paths and text as real text, with the fonts it needs embedded.",
+      "src": [
+        "packages/artboard/src/export/svg.ts",
+        "docs/spec/fonts.md › Exports (HTML and SVG)"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Fonts",
+      "paragraphs": [
+        "The font list has the GladOffice fonts, which are served from our own site, and the fonts on your device. Templates use only GladOffice fonts, so a design looks the same on every computer. HTML and SVG exports embed the font files they need."
+      ],
+      "src": [
+        "docs/spec/editors.md › Design › Fonts",
+        "docs/spec/fonts.md › Exports"
+      ]
+    },
+    {
+      "h2": "What a PDF export contains",
+      "paragraphs": [
+        "Each page becomes one PDF page, sized at 144 pixels to the inch. Text is real, selectable text in its own font when the font can be embedded; otherwise it is part of the page picture, and the notice names the font. Links stay clickable."
+      ],
+      "src": [
+        "packages/artboard/src/export/pdf.ts exportPdf, PX_TO_PT",
+        "docs/spec/editors.md › Design › Acceptance (sizes every PDF page at 144 px to the inch)"
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Exporting a design as PowerPoint (one slide per page) and as Word is coming. A presentation already exports as PowerPoint.",
+      "src": [
+        "docs/spec/conversions.md §7",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte formats (pptx only for a deck)"
+      ],
+      "coming": true
+    }
+  ],
+  "privacy": {
+    "h2": "Your designs stay on your device",
+    "text": "Designs are files on your computer, saved as `.glad`. Templates, pictures and fonts come from GladOffice's own sites, and a picture in a design file is never loaded from another site.",
+    "src": [
+      "docs/spec/editors.md › Design › Storage",
+      "AGENTS.md › No third-party requests at runtime"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Can I export with a transparent background?",
+      "a": "Yes. Choose PNG in the Export dialog and tick **Transparent background**. JPG has no transparency, so see-through parts become white.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Transparent background",
+        "packages/artboard/src/export/rasterize.ts encode"
+      ]
+    },
+    {
+      "q": "Can I use the templates for commercial work?",
+      "a": "Yes. Works made from GladOffice templates, pictures and icons need no attribution, including commercial use.",
+      "src": [
+        "README.md › Licensing",
+        "packages/templates/LICENSE"
+      ]
+    },
+    {
+      "q": "How do I make the same card for many people?",
+      "a": "Put fields such as `{{Name}}` in the text and choose File › Bulk create. Paste or load a CSV, and you get one page per row.",
+      "src": [
+        "packages/artboard/src/components/dialogs/BulkCreateDialog.svelte",
+        "docs/spec/editors.md › Design › Bulk create"
+      ]
+    },
+    {
+      "q": "Can I copy a design as a picture?",
+      "a": "Yes. The Export dialog has **Copy this page as an image** for PNG and JPG, so you can paste the page into another app.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte copyToClipboard"
+      ]
+    },
+    {
+      "q": "What is a .glad file?",
+      "a": "It is the GladOffice design format, a JSON file that keeps every page, element and animation. See [GLAD](formats/glad).",
+      "src": [
+        "docs/spec/editors.md › Design › Storage"
+      ]
+    },
+    {
+      "q": "Can I export every page at once?",
+      "a": "Yes. Choose **All** under Pages. A PDF holds every page; PNG and JPG save one file per page, and SVG saves a ZIP of pages.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "apps/site",
+    "apps/slides",
+    "apps/image",
+    "formats/glad",
+    "convert/glad-to-png"
+  ]
+}

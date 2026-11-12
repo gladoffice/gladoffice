@@ -113,7 +113,11 @@ A file no editor or viewer claims is never just refused.
   `{ id, label, kind? }`: `label` is the format's own name (not translated), `kind` the
   editor or viewer that opens such a file, when one is registered on this build
   (`fileKind` of a canonical name such as `x.zip`; the module has no list of kinds of its
-  own, so viewers that merge later are picked up without a change here).
+  own, so viewers that merge later are picked up without a change here). As built, the
+  byte table itself is `sniffMagic` in `@gladoffice/platform/magic` (no kinds, no
+  decompression), so the hex viewer names the type without importing the shell;
+  `routeFile(file)` in `unknown-file.ts` applies the order below and is what Open, a drop,
+  a recent file, Home's tiles and the agent's `openBytes` call.
 - **Routing**, in this order:
   1. the extension or MIME type names a kind (`kindForFile`, unchanged);
   2. the magic bytes name a format an editor or viewer opens: the file opens there, and
@@ -128,12 +132,17 @@ A file no editor or viewer claims is never just refused.
   The dump is the classic three columns (offset, 16 bytes in hex, the bytes as ASCII with
   `.` for the rest), monospace, **virtualised**: only the visible rows are in the DOM, so
   a 64 MiB file scrolls smoothly. Keyboard: arrow keys, Page Up/Down, Home/End scroll.
-  No Save As formats, no editing (an editable hex editor is Beta), no Home card, not on
+  No Save As formats (the File menu's Save As is disabled and the shell's Save As does
+  nothing), no editing (an editable hex editor is Beta), no Home card, not on
   the Other viewers page, and no New link. It is an `EditorKind` so tabs, recent files and
-  recovery of open tabs work; its tile uses the viewers' colour and the lucide `binary`
-  glyph.
+  recovery of open tabs work; its tile has its own colour (owner-delegated, 2026-11-12):
+  base `#f0b7cf` with the lucide `binary` glyph in `#651537` (the one tile whose glyph is
+  not white), accent light `#c22869` (hover `#a01f56`), accent dark `#f0b7cf` (hover
+  `#f6d3e2`); tokens `--kind-hex*`. The viewer's own chrome stays the viewers' neutral.
 - The old "cannot open this type of file" notice stays only for an empty file and for a
-  file over the size limit.
+  file over the size limit (the shell has no size limit of its own today).
+- An outside agent's `openBytes` (control path) opens what an editor or viewer reads,
+  sniffed or text, and still answers `unsupported` for a file that would only be hex.
 
 Acceptance (`apps/web/tests/unknown-file.test.ts`):
 
@@ -329,11 +338,19 @@ from a web page pastes as a table`.
 
 ## 8. PDF
 
-- **Images → PDF** also takes AVIF, TIFF, HEIC/HEIF and PSD: such a picture is decoded by
-  the picture editor's `decode` (its format worker) into PNG before `imagesToPdf`; the
-  decoder loads only when such a file is added.
-- **`.txt` → Open with Docs**: `.txt` joins the editor choices (Code & Text default, Docs
-  second), since Docs already reads plain text.
+- **Images → PDF** also takes AVIF, TIFF, HEIC/HEIF and PSD (Add files, Create PDF
+  and Combine: `apps/pdf/src/app/add-files/model.ts` lists them, so the file picker, drop
+  and the empty state follow). Such a picture is decoded by the picture editor's `decode`
+  (`packages/picture-editor/src/codec.ts`: TIFF and PSD in its format worker, HEIC on the
+  page, AVIF by the browser) into pixels, which `imagesToPdf` takes as they are
+  (`apps/pdf/src/engine/convert/pictures.ts`, `pictureToImage`). The decoder loads with a
+  dynamic `import()` only when such a file is added. As built, the package exports no
+  `decode`, so the PDF editor imports `codec.ts` by its path; it moves to a public export
+  once the picture editor has one. Other pictures keep the browser's own path.
+- **`.txt` → Open with Docs**: `.txt` joins the editor choices
+  (`apps/web/src/file-kind.ts`, id `text`: Code & Text default, Docs second), since Docs
+  already reads plain text (`apps/docs/src/web/text-format-adapter.ts`). Like HTML and
+  SVG, it has File › Open with and Home's menu, not the strip above the editor.
 
 Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.test.ts`):
 
@@ -345,13 +362,28 @@ E2E (`e2e/web/pdf-images.spec.ts`): `a TIFF picture becomes a PDF page`.
 
 ## 9. Docs and Markdown → EPUB
 
-Docs' Save As and Code & Text's Markdown export offer EPUB through
-`@gladoffice/ebook/epub-write` (viewers.md, E-book), loaded on that action: headings
-become the table of contents, pictures are embedded, the title and language come from the
-document. Waits for the e-book package to land on `next`.
+As built (viewers.md, E-book › Docs and Markdown export to EPUB):
+
+- **Docs**: File › Export › EPUB (.epub), after the two HTML formats
+  (`exportEpub` in `apps/docs/src/renderer/file-actions.ts`).
+- **Code & Text**: File › Export as EPUB… for Markdown files only (`onExportEpub` in
+  `apps/code/src/mount.svelte.ts`; the Markdown is made HTML by
+  `@gladoffice/markdown-docx` first).
+
+Both hand the HTML to `@gladoffice/ebook/html-epub` (which writes through
+`@gladoffice/ebook/epub-write`), loaded with a dynamic `import()` on that action. Heading 1
+starts a chapter, and Heading 1 and 2 make the table of contents; pictures from `data:`
+and `blob:` URLs are embedded (a picture before any text is the cover), others are left out
+with their alt text. The title is the file name without its extension. The language is the
+document's (Docs detects it from the text, falling back to the UI language); a Markdown
+file's is the UI language.
 
 Acceptance: `a document with headings saves as an EPUB with a table of contents`
-(`apps/docs/tests/`), `Markdown exports as EPUB` (`apps/code/tests/`).
+(`apps/docs/tests/epub-export.test.ts`), `Markdown exports as EPUB`
+(`apps/code/tests/chrome.test.ts`). The menu entries: `Docs File Export offers EPUB after
+the HTML formats and dispatches it` (`apps/docs/tests/document-commands.test.ts`); the
+module: `packages/ebook/tests/html-epub.test.ts`. E2E (`e2e/web/ebook.spec.ts`): `a Docs
+document exports to EPUB`.
 
 ## Budgets
 

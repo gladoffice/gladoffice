@@ -1076,6 +1076,25 @@
         "woff2-encoder": "2.0.0",
       },
     },
+    "packages/viewer-hex": {
+      "name": "@gladoffice/viewer-hex",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
+        "@gladoffice/viewer-kit": "*",
+        "svelte": "^5.57.1",
+      },
+      "devDependencies": {
+        "@sveltejs/vite-plugin-svelte": "^6.2.4",
+        "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
+        "svelte-check": "^4.7.6",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.7",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/viewer-kit": {
       "name": "@gladoffice/viewer-kit",
       "version": "0.1.0",
@@ -1594,6 +1613,8 @@
     "@gladoffice/viewer-email": ["@gladoffice/viewer-email@workspace:packages/viewer-email"],
 
     "@gladoffice/viewer-font": ["@gladoffice/viewer-font@workspace:packages/viewer-font"],
+
+    "@gladoffice/viewer-hex": ["@gladoffice/viewer-hex@workspace:packages/viewer-hex"],
 
     "@gladoffice/viewer-kit": ["@gladoffice/viewer-kit@workspace:packages/viewer-kit"],
 

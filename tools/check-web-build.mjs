@@ -47,6 +47,8 @@ export const FIRST_OPEN_REQUESTS = {
   notebook: 12,
   video: 12,
   model: 12,
+  // the hex viewer (conversions.md, Budgets)
+  hex: 20,
 }
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
@@ -445,6 +447,20 @@ export function pictureLazyErrors(report) {
 }
 
 /**
+ * The picture editor's decoder (conversions.md, 8. PDF, and Budgets): the PDF editor loads
+ * it only when an AVIF, TIFF, HEIC/HEIF or PSD picture becomes a page, so none of the
+ * picture editor's code or format libraries is in the PDF editor's first open.
+ */
+export function pdfPictureDecoderErrors(report) {
+  const errors = []
+  for (const file of new Set(report.firstOpen?.pdf ?? []))
+    for (const id of [...(report.modules[file] ?? []), ...(report.modules[`worker:${file}`] ?? [])])
+      if (pictureModule.test(id.replaceAll('\\', '/')) || pictureFormatModule.test(id))
+        errors.push(`The picture decoder entered the PDF editor's first open: ${id}`)
+  return errors
+}
+
+/**
  * The viewers and Audio (viewers.md and audio.md, Budgets): each kind's own code, three.js
  * and foliate-js with theirs; the frame every viewer shares.
  */
@@ -458,6 +474,8 @@ const viewerCode = {
   video: /packages\/viewer-video\/src\//,
   model: /packages\/viewer-model\/src\/|node_modules\/three\//,
   audio: /apps\/audio\/src\/|packages\/audio-core\/src\//,
+  // the hex viewer (conversions.md, Budgets)
+  hex: /packages\/viewer-hex\/src\//,
 }
 const viewerKit = /packages\/viewer-kit\/src\//
 /** first-open code of each kind, Brotli: its own chunks (viewers.md, Budgets) */
@@ -471,6 +489,7 @@ export const VIEWER_FIRST_OPEN_BROTLI = {
   video: 60 * 1024,
   model: 250 * 1024,
   audio: 150 * 1024,
+  hex: 20 * 1024,
 }
 /**
  * the parts each loads on the action that needs it: the 7z reader, the KF8, EPUB and PDF
@@ -1006,6 +1025,7 @@ async function main() {
   errors.push(...formats.errors)
   errors.push(...pictureLazyErrors(report))
   errors.push(...codeConvertErrors(report))
+  errors.push(...pdfPictureDecoderErrors(report))
   console.log(
     `Picture formats (loaded on use): ${Object.entries(formats.sizes)
       .map(([name, brotli]) => `${name} ${(brotli / 1024).toFixed(1)} KiB`)

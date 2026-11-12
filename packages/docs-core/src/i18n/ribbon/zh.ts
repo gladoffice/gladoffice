@@ -930,6 +930,6 @@ export const zh = {
   ribbonSelectCell: '选择单元格',
   ribbonRowHeightIs: '行高值是',
   ribbonReadOnlyEdit: '文档为只读，无法修改表格',
-  ribbonEditPictureInTab: 'Edit picture in a new tab',
-  ribbonOpenInNewTab: 'Open in a new tab',
+  ribbonEditPictureInTab: '在新标签中编辑图片',
+  ribbonOpenInNewTab: '在新标签中打开',
 }

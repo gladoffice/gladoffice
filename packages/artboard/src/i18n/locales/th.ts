@@ -2478,6 +2478,6 @@ export default {
     'เพลงจะเริ่มเล่นพร้อมกับหน้าใน “นำเสนอ” และในเว็บไซต์ที่ส่งออก',
   'Rendering…': 'กำลังเรนเดอร์…',
   'The music could not be added.': 'ไม่สามารถเพิ่มเพลงได้',
-  'Edit picture in a new tab': 'Edit picture in a new tab',
-  'Edit in the Music editor': 'Edit in the Music editor',
+  'Edit picture in a new tab': 'แก้ไขรูปภาพในแท็บใหม่',
+  'Edit in the Music editor': 'แก้ไขในโปรแกรมแก้ไขดนตรี',
 } satisfies Record<MessageKey, string>

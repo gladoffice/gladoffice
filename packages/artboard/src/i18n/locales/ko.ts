@@ -2510,6 +2510,6 @@ export default {
     '음악은 “발표”와 내보낸 사이트에서 페이지와 함께 시작됩니다.',
   'Rendering…': '렌더링 중…',
   'The music could not be added.': '음악을 추가할 수 없습니다.',
-  'Edit picture in a new tab': 'Edit picture in a new tab',
-  'Edit in the Music editor': 'Edit in the Music editor',
+  'Edit picture in a new tab': '이미지를 새 탭에서 편집',
+  'Edit in the Music editor': '음악 편집기에서 편집',
 } satisfies Record<MessageKey, string>

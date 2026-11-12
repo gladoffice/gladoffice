@@ -1,0 +1,151 @@
+{
+  "title": "Convert OGG to WAV free, in your browser, no upload | GladOffice",
+  "description": "Convert Ogg Vorbis or Ogg Opus to uncompressed WAV on your own device, 16 or 24-bit. Free, no upload, no account. What changes, and answers.",
+  "h1": "Convert OGG to WAV",
+  "lead": "Unpack an Ogg file into a WAV that every audio and video editor takes. The Audio app decodes it in your browser.",
+  "app": "audio",
+  "why": {
+    "h2": "Why convert OGG to WAV",
+    "text": "Sound effects and music from games, free sound libraries and web projects often come as Ogg. Many editors, samplers and video programs accept WAV but not Ogg.",
+    "src": [
+      "general: Ogg in games and free sound libraries; WAV as the working format of audio software"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Audio app",
+      "text": "Press **Open Audio** on this page. It opens an empty audio document.",
+      "src": [
+        "docs/spec/shell.md › Home, Create (#/new/audio)"
+      ]
+    },
+    {
+      "title": "Open your OGG file",
+      "text": "Choose File › Open… and pick the `.ogg` file. Its waveform appears in a track.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.open",
+        "apps/audio/src/formats.ts ACCEPT",
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode"
+      ]
+    },
+    {
+      "title": "Edit it if you like",
+      "text": "Select a part and press Trim to keep only that part, or use Effects › Normalize or Loudness match. Each change can be undone.",
+      "src": [
+        "docs/spec/audio.md › Editor",
+        "apps/audio/src/locales/en.ts trim, effects"
+      ]
+    },
+    {
+      "title": "Save as WAV",
+      "text": "Choose File › Save As, pick **WAV Audio, 16-bit (.wav)** under Save as type, and save. The new file keeps the name with the new extension.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.saveAs",
+        "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_wav",
+        "apps/audio/src/mount.svelte.ts save name"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The sound as it decodes, with nothing more taken away.",
+      "src": [
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode",
+        "packages/audio-core/src/wav.ts writeWav",
+        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
+      ]
+    },
+    {
+      "text": "The sample rate of an Ogg Vorbis file; Ogg Opus decodes at 48 kHz.",
+      "src": [
+        "packages/audio-core/src/sniff.ts sniffRate vorbis, OpusHead 48000"
+      ]
+    },
+    {
+      "text": "Every channel: mono stays mono, and a surround file keeps all its channels.",
+      "src": [
+        "packages/audio-core/src/wav.ts writeWav channels.length"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The WAV is many times larger, about 10 MB a minute for stereo at 44.1 kHz and 16 bits.",
+      "src": [
+        "general: PCM data rate"
+      ]
+    },
+    {
+      "text": "The Vorbis comments (title, artist) are not copied.",
+      "src": [
+        "packages/audio-core/src/wav.ts writeWav 44-byte header",
+        "apps/audio/src/decode.ts decodeAudio"
+      ]
+    },
+    {
+      "text": "The detail the Ogg encoder left out does not come back.",
+      "src": [
+        "general: lossy compression is not reversible"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vorbis and Opus",
+      "paragraphs": [
+        "The Audio app reads which codec an `.ogg` file holds and opens it at the right rate: a Vorbis file at its own rate, such as 44.1 kHz, an Opus file at 48 kHz. Both open where your browser decodes them; otherwise the tab says \"This browser cannot decode\" with the file name."
+      ],
+      "src": [
+        "packages/audio-core/src/sniff.ts sniffRate",
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does converting OGG to WAV lose quality?",
+      "a": "No more than the OGG already lost. The WAV keeps the decoded sound exactly.",
+      "src": [
+        "general: lossy compression is not reversible",
+        "packages/audio-core/src/wav.ts writeWav",
+        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
+      ]
+    },
+    {
+      "q": "Should I pick 16-bit or 24-bit?",
+      "a": "16-bit is enough for sound decoded from Ogg. Pick 24-bit if your editor asks for it.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
+      ]
+    },
+    {
+      "q": "Why is my WAV at 48 kHz?",
+      "a": "The OGG holds Opus, which always decodes at 48 kHz. Most editors and video programs work at 48 kHz.",
+      "src": [
+        "packages/audio-core/src/sniff.ts sniffRate OpusHead 48000",
+        "general: RFC 7845 output sample rate"
+      ]
+    },
+    {
+      "q": "Can I convert an .opus file the same way?",
+      "a": "Yes. An `.opus` file is an Ogg file with Opus inside and opens in the Audio app the same way.",
+      "src": [
+        "apps/web/src/file-kind.ts editors.audio",
+        "general: RFC 7845"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/wav-to-ogg",
+    "convert/mp3-to-wav",
+    "formats/ogg",
+    "formats/wav"
+  ]
+}

@@ -2422,6 +2422,6 @@ export default {
     '音乐会在“演示”中和导出的网站里随页面一起开始播放。',
   'Rendering…': '正在渲染…',
   'The music could not be added.': '无法添加音乐。',
-  'Edit picture in a new tab': 'Edit picture in a new tab',
-  'Edit in the Music editor': 'Edit in the Music editor',
+  'Edit picture in a new tab': '在新标签页中编辑图片',
+  'Edit in the Music editor': '在音乐编辑器中编辑',
 } satisfies Record<MessageKey, string>

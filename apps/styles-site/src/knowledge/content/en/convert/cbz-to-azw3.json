@@ -1,0 +1,129 @@
+{
+  "title": "Convert CBZ comics to AZW3 for Kindle, no upload | GladOffice",
+  "description": "Convert CBZ comics and manga to AZW3 in your browser and copy them to your Kindle by cable. One page per picture, cover kept. Free, no upload.",
+  "h1": "Convert CBZ to AZW3 for Kindle",
+  "lead": "Turn a CBZ comic into an AZW3 file that a Kindle opens when you copy it over by cable. Each picture becomes one page.",
+  "app": "ebook",
+  "why": {
+    "h2": "Why convert CBZ to AZW3",
+    "text": "Kindle devices do not open CBZ comics, and they do not read EPUB copied by cable either. AZW3 is a Kindle format they read from their `documents` folder.",
+    "src": [
+      "docs/spec/viewers.md › E-book › Save As › AZW3",
+      "general: Kindle supported file types"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the E-book app",
+      "text": "Press **Open E-book** on this page. GladOffice asks for a book.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    },
+    {
+      "title": "Choose your CBZ",
+      "text": "Pick the `.cbz` file, or drop it on the GladOffice window.",
+      "src": [
+        "apps/web/src/file-kind.ts ebook"
+      ]
+    },
+    {
+      "title": "Save as AZW3",
+      "text": "Choose File › Save As and pick **Kindle E-book (.azw3)**.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_azw3"
+      ]
+    },
+    {
+      "title": "Copy it to the Kindle",
+      "text": "Connect the Kindle by USB and copy the `.azw3` into its `documents` folder.",
+      "src": [
+        "general: Kindle USB file transfer, documents folder"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every page picture, in file-name order, one per page.",
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As",
+        "packages/ebook/src/vendor/foliate-js/comic-book.js sort"
+      ]
+    },
+    {
+      "text": "JPEG, PNG and GIF pages as they are.",
+      "src": [
+        "packages/ebook/src/convert/azw3.ts KINDLE_PICTURES"
+      ]
+    },
+    {
+      "text": "The first page as the cover, so the Kindle library shows it.",
+      "src": [
+        "packages/ebook/src/vendor/foliate-js/comic-book.js getCover",
+        "packages/ebook/src/kf8-write.ts exthRecords"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP, AVIF and BMP pages are redrawn as PNG, because a Kindle cannot show them; PNG files can be larger than the originals.",
+      "src": [
+        "packages/ebook/src/convert/azw3.ts asPng"
+      ]
+    },
+    {
+      "text": "The AZW3 is not marked as a fixed-layout comic: the Kindle treats it as a regular book with one picture per page.",
+      "src": [
+        "packages/ebook/src/kf8-write.ts writeKf8"
+      ]
+    },
+    {
+      "text": "The title is the CBZ's file name, and the contents list each page by its file name.",
+      "src": [
+        "packages/ebook/src/vendor/foliate-js/comic-book.js metadata, toc"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Will the comic fill the Kindle screen?",
+      "a": "Each picture is a page of its own, but the file is not marked as fixed layout, so the Kindle lays it out like a book page.",
+      "src": [
+        "packages/ebook/src/kf8-write.ts writeKf8"
+      ]
+    },
+    {
+      "q": "Why are some pages missing?",
+      "a": "Only pictures with a lower-case extension are used. A page named `PAGE01.JPG` is skipped.",
+      "src": [
+        "packages/ebook/src/vendor/foliate-js/comic-book.js exts"
+      ]
+    },
+    {
+      "q": "Can I convert a CBR for my Kindle?",
+      "a": "No. CBR comics are RAR archives, which GladOffice does not read.",
+      "src": [
+        "docs/spec/viewers.md › Kinds"
+      ]
+    },
+    {
+      "q": "Are the pictures recompressed?",
+      "a": "JPEG, PNG and GIF pages go into the AZW3 unchanged, so they keep their quality. Only WebP, AVIF and BMP pages are redrawn, as lossless PNG.",
+      "src": [
+        "packages/ebook/src/convert/azw3.ts toAzw3, asPng"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-epub",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-azw3",
+    "formats/cbz",
+    "formats/azw3"
+  ]
+}

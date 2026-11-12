@@ -1,0 +1,155 @@
+{
+  "title": "Convert YAML to TOML free in your browser, no upload | GladOffice",
+  "description": "Turn a YAML file into TOML tables in your browser. Free, no upload. How anchors, null values, dates, comments and multi-document files are handled.",
+  "h1": "Convert YAML to TOML",
+  "lead": "Move settings from a YAML file into TOML, for example when a tool changes its configuration format. Mappings become TOML tables, and the file stays on your device.",
+  "app": "text",
+  "why": {
+    "h2": "Why convert YAML to TOML",
+    "text": "Some tools accept both formats, and some projects move from YAML to TOML because TOML has fewer surprises: indentation does not change the meaning, and every value has an explicit type.",
+    "src": [
+      "general: TOML design goals, toml.io"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Code & Text app",
+      "text": "Press **Open Code & Text** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Open your YAML file",
+      "text": "Choose File › Open and pick the `.yaml` or `.yml` file, or drop it on the window.",
+      "src": [
+        "apps/web/src/file-kind.ts code yaml yml"
+      ]
+    },
+    {
+      "title": "Save as TOML",
+      "text": "Choose File › Save As, then **TOML (.toml)** in the Save as type list.",
+      "src": [
+        "apps/code/src/save-formats.ts targets yaml",
+        "apps/web/src/i18n/en.ts saveFormat_toml"
+      ]
+    },
+    {
+      "title": "Pick where to save",
+      "text": "The tab then shows the new TOML file. Your YAML file is not changed.",
+      "src": [
+        "docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mappings as `[table]` sections and lists of mappings as `[[array of tables]]`.",
+      "src": [
+        "apps/code/src/convert/data.ts convertText",
+        "apps/code/tests/convert.test.ts JSON, YAML and TOML convert into each other and back"
+      ]
+    },
+    {
+      "text": "Strings, numbers, booleans and lists.",
+      "src": [
+        "apps/code/tests/convert.test.ts JSON, YAML and TOML convert into each other and back"
+      ]
+    },
+    {
+      "text": "Anchors and aliases, resolved: each alias becomes a full copy of the anchored value.",
+      "src": [
+        "apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, checked)"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Comments are lost. Add them again with `#` in the TOML file.",
+      "src": [
+        "apps/code/src/convert/data.ts read yaml",
+        "general: TOML comment syntax, toml.io"
+      ]
+    },
+    {
+      "text": "Keys set to `null` or `~` are left out, because TOML has no null.",
+      "src": [
+        "apps/code/src/convert/data.ts withoutNull"
+      ]
+    },
+    {
+      "text": "Dates in YAML are read as text, so they become quoted strings, not TOML dates.",
+      "src": [
+        "apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, YAML 1.2 core schema, checked)"
+      ]
+    },
+    {
+      "text": "In each table, plain values come first and sub-tables after them, so keys can change places.",
+      "src": [
+        "apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)"
+      ]
+    },
+    {
+      "text": "A file with several documents separated by `---` is not converted.",
+      "src": [
+        "apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse refuses multiple documents, checked)"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "YAML that cannot become TOML",
+      "paragraphs": [
+        "TOML needs a table at the top. A YAML file that is a list at the top, such as `- one` and `- two`, cannot be written as TOML: nothing is saved, and the status line reads `Not saved as TOML: TOML needs an object at the top level.`"
+      ],
+      "src": [
+        "apps/code/src/strings.ts convertTomlObject",
+        "apps/code/src/convert/data.ts write toml"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Are YAML anchors kept in TOML?",
+      "a": "No, TOML has no references. Each alias is written out in full where it was used.",
+      "src": [
+        "apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, checked)",
+        "general: TOML 1.0 has no references, toml.io"
+      ]
+    },
+    {
+      "q": "Why is a key missing from my TOML?",
+      "a": "It was empty or `null` in the YAML. TOML has no null value, so the key is left out.",
+      "src": [
+        "apps/code/src/convert/data.ts withoutNull"
+      ]
+    },
+    {
+      "q": "What happens if my YAML has an error?",
+      "a": "Nothing is written. The status line reads `Not saved as TOML:` with the parser's message and the line.",
+      "src": [
+        "apps/code/src/strings.ts convertFailed",
+        "apps/code/tests/convert.test.ts data that does not fit CSV or TOML is refused with a reason"
+      ]
+    },
+    {
+      "q": "Can I convert TOML back to YAML?",
+      "a": "Yes. Open the `.toml` file and choose File › Save As, then YAML. TOML dates and times are then written as plain YAML values, and times gain milliseconds.",
+      "src": [
+        "apps/code/src/save-formats.ts targets toml",
+        "apps/code/src/convert/data.ts (checked)"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/json-to-toml",
+    "convert/yaml-to-json",
+    "formats/yaml",
+    "formats/toml",
+    "apps/text"
+  ]
+}

@@ -15,7 +15,8 @@
     "./timed-worker": "./src/timed-worker.ts",
     "./zip-parts": "./src/zip-parts.ts",
     "./base64": "./src/base64.ts",
-    "./text": "./src/text.ts"
+    "./text": "./src/text.ts",
+    "./magic": "./src/magic.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -1,0 +1,152 @@
+{
+  "title": "Convert 7z to ZIP free, in your browser, no upload | GladOffice",
+  "description": "Convert 7z archives to ZIP on your own device, without 7-Zip. Files, folders and dates kept. Free, no upload, no account. Steps, limits and answers.",
+  "h1": "Convert 7z to ZIP",
+  "lead": "Turn a 7z archive into a ZIP that opens with the tools built into most computers. The archive is unpacked and repacked in your browser.",
+  "app": "archive",
+  "why": {
+    "h2": "Why convert 7z to ZIP",
+    "text": "ZIP is the archive format almost every system, upload form and email service accepts. 7z packs smaller, but on many computers it still needs an extra program to open.",
+    "src": [
+      "general: ZIP and 7z support in operating systems and web services"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Archive app",
+      "text": "Press **Open Archive** on this page. GladOffice asks for an archive.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    },
+    {
+      "title": "Choose your 7z",
+      "text": "Pick the `.7z` file, or drop it on the GladOffice window. Its files are listed as a tree.",
+      "src": [
+        "apps/web/src/file-kind.ts archive",
+        "docs/spec/viewers.md › Archive"
+      ]
+    },
+    {
+      "title": "Save as ZIP",
+      "text": "Choose File › Save As and pick **ZIP Archive (.zip)**.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_zip"
+      ]
+    },
+    {
+      "title": "Choose where to save",
+      "text": "Save the ZIP. It is named after the 7z, and the 7z stays open and unchanged.",
+      "src": [
+        "packages/viewer-kit/src/index.ts renameTo",
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every file, byte for byte.",
+      "src": [
+        "packages/viewer-archive/src/extract.ts zipOf",
+        "packages/viewer-archive/tests/archive.test.ts Save As ZIP holds every entry"
+      ]
+    },
+    {
+      "text": "The folders, empty ones included, and each file's path.",
+      "src": [
+        "packages/viewer-archive/src/extract.ts zipOf"
+      ]
+    },
+    {
+      "text": "Each file's modified date, from 1980 on.",
+      "src": [
+        "packages/viewer-archive/src/extract.ts zipOf mtime"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Files are packed one by one with Deflate instead of together with LZMA2, so the ZIP is usually larger than the 7z.",
+      "src": [
+        "packages/viewer-archive/src/extract.ts zipOf level 6",
+        "general: solid LZMA2 compression versus per-file Deflate"
+      ]
+    },
+    {
+      "text": "Paths are cleaned: no absolute paths or `..`, and the characters `< > : \" | ? *` become `_`.",
+      "src": [
+        "packages/viewer-archive/src/archive.ts safePath"
+      ]
+    },
+    {
+      "text": "File attributes are not kept. Folders, and files without a date, get the date of the conversion.",
+      "src": [
+        "packages/viewer-archive/src/extract.ts zipOf",
+        "node_modules/fflate/esm/index.mjs zipSync (mtime defaults to now)"
+      ]
+    },
+    {
+      "text": "The conversion stops if any file cannot be unpacked: one packed with PPMd, BZip2 or BCJ2, or one over the size limits.",
+      "src": [
+        "packages/viewer-archive/src/extract.ts zipOf",
+        "packages/viewer-archive/src/sevenzip.ts runCoder"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Limits",
+      "paragraphs": [
+        "The whole archive is unpacked in your browser. One file may unpack to at most 500 MB and all files together to 2 GB. Encrypted 7z archives do not open, so they cannot be converted."
+      ],
+      "src": [
+        "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT",
+        "packages/viewer-archive/src/sevenzip.ts checkMethods"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do I need 7-Zip to convert a 7z?",
+      "a": "No. GladOffice reads 7z with its own code in the browser, so there is nothing to install.",
+      "src": [
+        "docs/spec/viewers.md › Archive"
+      ]
+    },
+    {
+      "q": "Can I convert a password-protected 7z?",
+      "a": "No. Encrypted 7z archives are refused with \"This archive is encrypted and cannot be opened.\"",
+      "src": [
+        "packages/viewer-archive/src/locales/en.ts encrypted",
+        "packages/viewer-archive/tests/archive.test.ts an encrypted archive is refused"
+      ]
+    },
+    {
+      "q": "Why is the ZIP bigger than the 7z?",
+      "a": "7z usually compresses many files together with LZMA2, which finds more repetition. ZIP compresses each file on its own with Deflate. The files inside are the same.",
+      "src": [
+        "general: 7z and ZIP compression methods",
+        "packages/viewer-archive/src/extract.ts zipOf"
+      ]
+    },
+    {
+      "q": "The conversion failed. Why?",
+      "a": "Every file must be unpacked to build the ZIP. A file packed with a method GladOffice does not have (PPMd, BZip2, BCJ2) or marked **Too large to unpack** stops it. You can still extract the other files.",
+      "src": [
+        "packages/viewer-archive/src/extract.ts zipOf, extractable",
+        "packages/viewer-archive/src/locales/en.ts method, tooLarge"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/tar-to-zip",
+    "convert/gz-to-zip",
+    "formats/7z",
+    "formats/zip",
+    "apps/archive"
+  ]
+}

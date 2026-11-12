@@ -944,6 +944,6 @@ export const fr = {
   ribbonRowHeightIs: 'La hauteur est',
   ribbonReadOnlyEdit:
     'Le document est en lecture seule ; les tableaux ne peuvent pas être modifiés',
-  ribbonEditPictureInTab: 'Edit picture in a new tab',
-  ribbonOpenInNewTab: 'Open in a new tab',
+  ribbonEditPictureInTab: 'Modifier l’image dans un nouvel onglet',
+  ribbonOpenInNewTab: 'Ouvrir dans un nouvel onglet',
 } satisfies Record<keyof typeof zh, string>
