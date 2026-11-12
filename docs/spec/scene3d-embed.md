@@ -94,12 +94,25 @@ fov) / 2) · 1.1`, the field of view 45°. **Reset view** is `threeQuarter`.
 - **Toolbar** (the 3D model's context toolbar): **Turn** (orbit mode), **View** (Reset view,
   Front, Left, Top, Three-quarter: one undo step each), **Replace model** (a file as Insert
   takes it; the camera is framed again from `threeQuarter`), **Edit in 3D editor**.
-- **Edit in 3D editor** calls the host's `openLinked` (the same hook as Edit picture in a
-  new tab, `linkHost.openLinked`) with the GLB as `<name>.glb` (`model/gltf-binary`); a Save
-  in that tab puts the new GLB back by the element's id in one undo step, keeping the camera,
-  with new bounds and a stale poster. Which editor the shell opens for a `.glb` is the editor
-  lane's. Without `openLinked` the entry is hidden. The right-click menu has Turn and Edit in 3D
-  editor.
+- **Edit in 3D editor** is Edit picture's linked tab ([picture-editor.md](picture-editor.md),
+  Linked tab; [shell.md](shell.md), Linked tabs) for a 3D model: it calls the host's
+  `openLinked` (`linkHost.openLinked`) with the GLB as `<name>.glb` (`model/gltf-binary`,
+  `src/model3d/linked.ts`, which takes the element lookup and the data URL from the
+  picture's `src/media/linked.ts`). Save (Ctrl/⌘+S) in that tab puts the new GLB back by the
+  element's id as one undo step of the host, keeping the camera, frame and options, with
+  new bounds and no poster (it is drawn again from the kept camera when the element is
+  shown). A file that is not a GLB changes nothing. Everything else is the picture's: the
+  "Linked to <document>" chip, Save As saving a file, the host's notice after a save ("3D
+  model updated from its editing tab", with Undo), "The 3D model is no longer in
+  <document>" with Save As when the element is gone (undoing the deletion makes Save work
+  again), the host closing (the tab becomes an ordinary unsaved 3D tab), and the question
+  before closing a host whose linked tab has unsaved changes. Without `openLinked` the entry
+  is hidden. The right-click menu has Turn and Edit in 3D editor.
+- **The shell** (`apps/web/src/lib/linked-tabs.svelte.ts`) opens a linked file in an
+  editor that saves: `linkedKindFor(file)` (`apps/web/src/file-kind.ts`) is the file's
+  kind, or, when that is a viewer (the 3D model viewer, the first editor of `.glb`), the
+  first editor of its format that is not one, so a linked `.glb` always opens in the 3D
+  editor (`scene3d`). The 3D editor needs nothing of its own: it opens and saves GLB.
 - Picture commands (crop, recolour, effects, mask, flip) do not apply to a 3D model.
 
 ## Files
@@ -179,6 +192,15 @@ Unit (`packages/artboard/src/model3d/*.test.ts`):
 - `Model3dBody shows the poster, and a stand-in without one`
 - `the model3d modules are imported only on use` (no static import of three.js, core,
   `draw.ts`, `live.ts`, `insert.ts` or `linked.ts` from the editor's eager modules)
+
+Linked tab (`packages/artboard/src/model3d/linked.test.ts`):
+
+- `Edit in 3D editor opens the GLB in a linked tab whose Save puts the new GLB back in one undo step`
+- `a linked 3D model that is gone answers gone, and a file that is not a GLB changes nothing`
+
+Shell (`apps/web/tests/linked-tabs.test.ts`):
+
+- `a linked 3D model opens in the 3D editor, not the viewer, and its notices name the 3D model`
 
 Ops (`packages/artboard/src/agent/model3d-ops.test.ts`):
 

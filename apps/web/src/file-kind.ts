@@ -523,6 +523,19 @@ export function kindForFile(
   return isTextFile(file.bytes) ? 'code' : undefined
 }
 
+/**
+ * The editor a linked tab opens its file in (docs/spec/shell.md, Linked tabs;
+ * scene3d-embed.md): the file's kind, or, when that is a viewer, which saves nothing, the
+ * first editor of its format that is not one (a `.glb` opens in the 3D editor).
+ */
+export function linkedKindFor(
+  file: Pick<OfficeFile, 'name' | 'mimeType' | 'bytes'>,
+): EditorKind | undefined {
+  const kind = kindForFile(file)
+  if (!kind || !isViewer(kind)) return kind
+  return choiceForFile(file)?.editors.find((editor) => !isViewer(editor))
+}
+
 /** A file size with the language's own unit names and digits (`lang` is a BCP 47 tag). */
 export function formatBytes(bytes: number, lang: string): string {
   const [value, unit] =

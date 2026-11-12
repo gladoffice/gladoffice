@@ -480,6 +480,8 @@ export default {
   linkedMusicUpdated: 'Music updated from its editing tab',
   linkedPictureGone: 'The picture is no longer in {document}',
   linkedMusicGone: 'The music is no longer in {document}',
+  linkedModelUpdated: '3D model updated from its editing tab',
+  linkedModelGone: 'The 3D model is no longer in {document}',
   linkedHostClosed: '{document} was closed: Save will ask for a file',
   linkedCloseHost: '{name} has changes that are not saved into {document}.',
   linkedCloseAnyway: 'Close anyway',
