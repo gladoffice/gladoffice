@@ -2649,6 +2649,7 @@ export default {
     '{count, plural, other {字幕を#件読み込みました}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': '速度（×）',
+  'Turn speed (°/s)': '回転速度（°/秒）',
   Mute: 'ミュート',
   'Split at the playhead': '再生ヘッドの位置で分割',
   'Split at the playhead (S)': '再生ヘッドの位置で分割 (S)',

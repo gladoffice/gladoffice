@@ -2699,6 +2699,7 @@ export default {
     '{count, plural, one {Se importó # subtítulo} other {Se importaron # subtítulos}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Velocidad (×)',
+  'Turn speed (°/s)': 'Velocidad de giro (°/s)',
   Mute: 'Silenciar',
   'Split at the playhead': 'Dividir en el cabezal de reproducción',
   'Split at the playhead (S)': 'Dividir en el cabezal de reproducción (S)',

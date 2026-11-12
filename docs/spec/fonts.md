@@ -688,7 +688,9 @@ Acceptance:
   rules), past WebKit's limit for a data URL (it refuses the picture; the limit lies
   between 32 and 64 MB). A Blob URL is no way out: a
   foreignObject SVG loaded from one taints the canvas in every engine. Docs builds its
-  own, subset picture fonts ([docs-pdf-export.md](docs-pdf-export.md)). Acceptance:
+  own, subset picture fonts ([docs-pdf-export.md](docs-pdf-export.md)). An SVG picture
+  on the page is an image that sees neither, so its text's fonts go into its own markup
+  ([svg-editor.md](svg-editor.md), Text in placed artwork). Acceptance:
   `a page picture inlines only the font slices its characters use`, `the pages of one
 picture export share their fonts`, `render draws its pages with one set of picture
 fonts`, `text render inlines only the font slices the preview draws`,

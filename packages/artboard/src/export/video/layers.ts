@@ -23,6 +23,7 @@ import { IDENTITY, mul, translate, type Mat, type PageMeta } from './scene'
 import { boxOf, splitLayers } from './split'
 import { model3dClip, modelBytes, type Model3dClip } from './model3d'
 import { cropGeometry } from '../../utils/crop'
+import { artworkFontCss, artworkFrameWithFonts } from '../../media/artwork'
 
 /** a page ready to draw: its layers' pictures and the clips it plays */
 export interface CapturedPage {
@@ -89,6 +90,8 @@ export async function openArtwork(
     sampler ??= await import('@gladoffice/svg/artwork')
     const clock = sampler.artworkClock(text)
     if (!clock) continue
+    // its text's fonts, which an image cannot see on the page, go into every frame
+    const fonts = await artworkFontCss(text)
     const w = Math.max(1, el.width * scale)
     const h = Math.max(1, el.height * scale)
     const down = Math.min(1, 4096 / Math.max(w, h))
@@ -101,7 +104,8 @@ export async function openArtwork(
         artwork: { duration: clock.duration },
       },
       size,
-      draw: (ms) => paintArtwork(clock.frameAt(ms), el, size).catch(() => null),
+      draw: (ms) =>
+        paintArtwork(artworkFrameWithFonts(clock.frameAt(ms), fonts), el, size).catch(() => null),
     })
   }
   return out

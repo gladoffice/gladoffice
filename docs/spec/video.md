@@ -128,9 +128,11 @@ automatic step in a video`.
   dark hover `#B9BDFF`. Tokens `--kind-movie*` (`--kind-video*` is the Video viewer's); `data-kind="video"` on the editor root.
 - **Budgets.** `tools/check-web-build.mjs` stays green: the shell's initial JS grows only
   by the card, its strings and its icon; the Design, Slides and Website & App first-open
-  chunks do not contain the timeline, audio or HyperFrames modules (a test names the
-  chunks: `the video modules load only for a video document`,
-  `tools/tests/check-web-build.test.mjs`).
+  chunks do not contain the timeline, audio, captions or HyperFrames modules (a test names
+  the chunks: `the video modules load only for a video document`,
+  `tools/tests/check-web-build.test.mjs`). A first-open helper that a part loaded from
+  outside the artboard also imports (the SVG editor's exports) becomes a chunk of its own
+  and a request more; such parts import no more than they use.
 
 Acceptance (`apps/web/tests/file-kind.test.ts`, `kind-colours.test.ts`, `new-links.test.ts`,
 E2E `e2e/web/video-kind.spec.ts`): `Home has a Video card that opens a 16:9 video
@@ -252,10 +254,14 @@ and designs.
   sound: its effect sounds are planned only inside it, its media only while it shows.
   The HyperFrames export takes its sounds from this list too (`export/hyperframes/
 sounds.ts`), a video element's own sound staying on its clip.
-- **Mix** (`export/video/audio-mix.ts`): decoded with `decodeAudioData`, built-in sounds
-  rendered by `@gladoffice/music-core/sfx`, mixed at 48 kHz stereo (resampled with
-  `@gladoffice/audio-core`), gains and linear fades applied, the sum soft-limited at
-  0 dBFS, cut at the video's end.
+- **Mix**: each source read once (`export/video/audio-read.ts`): decoded with
+  `decodeAudioData`, built-in sounds rendered by `@gladoffice/music-core/sfx`, at 48 kHz
+  stereo (resampled with `@gladoffice/audio-core`); then mixed (`export/video/audio-mix.ts`):
+  gains and linear fades applied, the sum soft-limited at 0 dBFS, cut at the video's end.
+  The mix is pure maths that imports only types, so the encoder chunk the SVG editor's
+  video export also loads (`@gladoffice/artboard/video-encoder`) carries neither the sound
+  list nor the resampler, and Design's and Slides' first-open helpers stay unsplit (2,
+  Budgets).
 - **Encode:** Mediabunny's audio source with the browser's WebCodecs `AudioEncoder`: AAC
   in MP4 where `AudioEncoder.isConfigSupported` accepts it, else Opus (MP4 or WebM). No
   encoder is bundled (no LGPL AAC or MP3 package). Where no audio codec can be encoded,
@@ -613,6 +619,9 @@ background?, position? }`: the font family (absent: the document's body font), t
     are placed on the scenes the export plays (a page subset: on its own clock). GIF draws
     them too; the dialog shows Captions for Video and GIF when the video has captions, and
     Subtitle file (.srt) for Video only, saved after the video through the same save.
+  - Loading: the captions code (the row, the style popover, subtitle files in and out,
+    the captions' export and AI modules) loads with the timeline or on use, never in
+    Design's or Slides' first open (2, Budgets).
   - Timeline: a new cue is added at the playhead, or right after the cue the playhead is
     in, and opens its text; Enter keeps it (Shift+Enter a new line), Esc leaves it, a cue
     left without text is removed. A move or a trim stops at the neighbouring cues (never
@@ -762,7 +771,17 @@ its model's animation plays and its camera turns while it is shown.
 - **Adding.** Elements › 3D models (Insert 3D model, From the model library), as in Design
   and Slides; no new control. It takes no time of its own: it shows for the whole scene
   until its time bar is trimmed (section 3). Which animation plays is chosen in the 3D
-  editor (Edit in 3D editor); `turn` is set by the AI (`setModel3dCamera`, `turn`).
+  editor (Edit in 3D editor); `turn` is set by the AI (`setModel3dCamera`, `turn`) or in
+  the toolbar.
+- **Turn speed** (owner decision, 2026-11-12): selected in a video document, a 3D model's
+  toolbar (`Model3dControls`) shows a number field "Turn speed (°/s)"
+  (`components/video/TurnField.svelte`, loaded only in a video document): the element's
+  `turn` in degrees a second, −360 to 360 (`clampTurn`; a value beyond is clamped), 0 for
+  no turn (the field then removes `turn`). A change is one undo step, through the AI's own
+  op (`applyModel3dOp`, `setModel3dCamera` with `turn`, loaded when the value changes).
+  Every output follows it: the preview stage, the MP4, WebM and GIF exports and the HTML
+  and HyperFrames exports; a model with turn 0 and no animation stays its poster in all of
+  them.
 - **Clock.** Its motion runs from its `time.start` (else its group's, else the scene's
   start); an entrance still plays over it, as over any element. A 3D model that neither
   animates nor turns (`modelMoves`) is its poster, as in a deck.
@@ -815,6 +834,8 @@ Acceptance (`export/video/model3d.test.ts`, `components/video/stage-model3d.test
 `tools/tests/check-web-build.test.mjs`): `a moving 3D model in a video is a layer of its
 own with its clock`, `a still 3D model and a 3D model in a deck stay in their layer`,
 `a 3D clip's frame is drawn at its seconds on its clock and its poster before`,
+`the Turn speed field sets a 3D clip's turn in one undo step and only in a video`
+(`components/video/turn-field.test.ts`), `every export follows a 3D clip's turn speed`,
 `a 3D clip that cannot open draws its poster with the notice`, `the preview stage draws
 a moving 3D model's frame at the stage's time over its poster`, `three.js and the 3D clip
 stay out of a video's first open`, `the exported viewer plays what the 3D editor plays, with

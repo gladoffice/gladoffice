@@ -2687,6 +2687,7 @@ export default {
     '{count, plural, one {Zaimportowano # napis} few {Zaimportowano # napisy} many {Zaimportowano # napisów} other {Zaimportowano # napisu}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Prędkość (×)',
+  'Turn speed (°/s)': 'Prędkość obrotu (°/s)',
   Mute: 'Wycisz',
   'Split at the playhead': 'Podziel przy głowicy odtwarzania',
   'Split at the playhead (S)': 'Podziel przy głowicy odtwarzania (S)',

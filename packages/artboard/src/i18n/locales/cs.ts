@@ -2661,6 +2661,7 @@ export default {
     '{count, plural, one {Importován # titulek} few {Importovány # titulky} many {Importováno # titulku} other {Importováno # titulků}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Rychlost (×)',
+  'Turn speed (°/s)': 'Rychlost otáčení (°/s)',
   Mute: 'Ztlumit',
   'Split at the playhead': 'Rozdělit u přehrávací hlavy',
   'Split at the playhead (S)': 'Rozdělit u přehrávací hlavy (S)',

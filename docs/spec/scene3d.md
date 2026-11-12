@@ -1487,7 +1487,8 @@ boolean in `tests/mesh-boolean.test.ts`.
     what the 3D editor plays. A file never edited there plays as the 3D editor opens it.
     One field more, read only in a video document: `turn` (degrees a second about the
     camera's target, -360 to 360; absent or 0: the camera stands still), the camera keyed
-    by time in its simplest form.
+    by time in its simplest form. The Video editor edits it in the 3D model's toolbar as
+    "Turn speed (°/s)" (owner decision, 2026-11-12; [video.md](video.md), 12).
   - **Time:** the element's time ([video.md](video.md), 1) places it on the scene; its
     motion runs on the element's own clock, from its `time.start` (else its group's, else
     the scene's start). At `s` seconds on that clock the animation is posed at `s` modulo

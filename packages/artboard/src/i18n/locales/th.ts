@@ -2613,6 +2613,7 @@ export default {
     '{count, plural, other {นำเข้าคำบรรยาย # รายการแล้ว}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'ความเร็ว (×)',
+  'Turn speed (°/s)': 'ความเร็วการหมุน (°/วินาที)',
   Mute: 'ปิดเสียง',
   'Split at the playhead': 'แยกที่หัวเล่น',
   'Split at the playhead (S)': 'แยกที่หัวเล่น (S)',

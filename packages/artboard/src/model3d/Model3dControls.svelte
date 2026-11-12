@@ -13,10 +13,12 @@
   import ToolbarDivider from '../components/ui/ToolbarDivider.svelte'
   import type { Model3dView } from './camera'
   import { model3dUi, startOrbit, stopOrbit } from './ui.svelte'
+  import { isVideo } from '../video/model'
 
   /**
    * The 3D model toolbar (docs/spec/scene3d-embed.md, Insert and properties): Turn, the
-   * views, On the web (Live 3D on exported websites), Replace model and Edit in 3D editor.
+   * views, On the web (Live 3D on exported websites), in a video Turn speed (video.md, 12),
+   * Replace model and Edit in 3D editor.
    */
   let { el }: { el: Model3dElement } = $props()
 
@@ -133,6 +135,13 @@
     </div>
   {/snippet}
 </Popover>
+{#if isVideo(editor.doc)}
+  <!-- a 3D clip's turn speed (docs/spec/video.md, 12), loaded only in a video document -->
+  {#await import('../components/video/TurnField.svelte') then field}
+    <ToolbarDivider />
+    <field.default {el} />
+  {/await}
+{/if}
 <ToolbarDivider />
 <IconBtn label={t('Replace model')} data-model3d-replace onclick={() => input?.click()}>
   <Icon icon={Replace} size={15} />

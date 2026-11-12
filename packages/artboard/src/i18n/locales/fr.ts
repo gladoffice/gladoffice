@@ -2705,6 +2705,7 @@ export default {
     '{count, plural, one {# sous-titre importé} many {# sous-titres importés} other {# sous-titres importés}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Vitesse (×)',
+  'Turn speed (°/s)': 'Vitesse de rotation (°/s)',
   Mute: 'Couper le son',
   'Split at the playhead': 'Fractionner à la tête de lecture',
   'Split at the playhead (S)': 'Fractionner à la tête de lecture (S)',

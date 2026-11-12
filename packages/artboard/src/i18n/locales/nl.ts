@@ -2685,6 +2685,7 @@ export default {
     '{count, plural, one {# ondertitel geïmporteerd} other {# ondertitels geïmporteerd}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Snelheid (×)',
+  'Turn speed (°/s)': 'Draaisnelheid (°/s)',
   Mute: 'Dempen',
   'Split at the playhead': 'Splitsen bij de afspeelkop',
   'Split at the playhead (S)': 'Splitsen bij de afspeelkop (S)',

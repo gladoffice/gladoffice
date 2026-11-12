@@ -2647,6 +2647,7 @@ export default {
     '{count, plural, other {자막 #개를 가져왔습니다}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': '속도(×)',
+  'Turn speed (°/s)': '회전 속도(°/초)',
   Mute: '음소거',
   'Split at the playhead': '재생 헤드 위치에서 분할',
   'Split at the playhead (S)': '재생 헤드 위치에서 분할 (S)',

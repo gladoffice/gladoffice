@@ -2590,6 +2590,7 @@ export default {
     '{count, plural, one {יובאה כתובית אחת} two {יובאו שתי כתוביות} other {יובאו # כתוביות}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'מהירות (×)',
+  'Turn speed (°/s)': 'מהירות סיבוב (°/שנ׳)',
   Mute: 'השתקה',
   'Split at the playhead': 'פיצול בראש ההשמעה',
   'Split at the playhead (S)': 'פיצול בראש ההשמעה (S)',
