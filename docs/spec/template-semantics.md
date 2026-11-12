@@ -766,7 +766,8 @@ top level, after `pages`:
   `none`, `position` `bottom` or `top`).
 - **Validator** (`validate-core.mjs`, `soundProblems`): an error when a template of another
   category has `audio` or `captions`, or when either is malformed as above.
-- **Translations** carry element texts only: caption cues are not translated yet.
+- **Translations** carry the cue texts by cue id (`captions`, Translations, Storage),
+  next to the element texts; a cue without a translation stays in English.
 
 Acceptance (`packages/templates/src/sound-validate.test.ts`): `the validator accepts sound
 and captions on video templates only`, `the validator rejects bytes in a template's audio`,
@@ -1201,6 +1202,24 @@ groups included`). `texts` holds every text a reader reads: every text element
   Acceptance: `a job whose texts all stay is recorded with empty texts and its name`.
   `fonts`, `sizes` and `turns` are optional and follow the
   rules below; they are written by the tool, never by a translator.
+  A video template's caption cues (Sound and captions) are translated too: `captions`
+  (optional, after `texts`) maps a cue's id to its text in that language,
+  `{ "captions": { "<cue id>": "…" } }`, with the same rules as `texts` (only cues with
+  language, a cue kept as it is left out, `\n` line breaks and `{{placeholders}}` kept);
+  their source hashes are under `cue:<cue id>`. Extraction (`translations.mjs extract`,
+  `jobs.mjs prepare tr` and its shards, `--stale` too) gives each cue with language a job
+  item `{ "key": "cue:<cue id>", "role": "caption", "text": "…", "lines": n }` (no box);
+  `apply` (and `jobs.mjs merge tr`, which runs it) writes it into `captions`, merging a
+  stale job's cues into the stored ones; `stale` lists a changed or new cue under its
+  `cue:` key. A cue id the template does not have is
+  an error (`captionProblems`, the shipped-translations test and `apply`). Captions wrap
+  at the frame, so they have no box: no `fonts`, `sizes` or fit check for them (the
+  caption's own font stack draws every script, video.md, 10).
+  Acceptance (`src/translations.test.ts`): `a template opens with its caption cues in the
+  reader's language, a cue without a translation in English`, `the translation jobs carry
+  the caption cues and apply them`, `shipped translations name existing caption cues`
+  (`captionProblems`); (`src/translation-sources.test.ts`) `a changed caption cue is
+  stale`.
   `name` (optional) is the template's name in that language where the template's own
   `i18n` has none (Spanish, Japanese, Korean; templates carry `i18n` names for French
   and Chinese only); opening the template names the document with it. Card titles in
@@ -1219,7 +1238,8 @@ the catalogue's names files` (`packages/templates/src/gallery.integration.test.t
   the translation covers to a short hash of its source: each text key of the job (every
   text with language, the ones kept as they are included) to the template's own text it
   was made from, and `name`, `description` and `tags` (where the file holds them) to the
-  template's English `name`, `description` and `tags` (one per line). The hash is the
+  template's English `name`, `description` and `tags` (one per line), and each caption
+  cue it covers, as `cue:<cue id>`, to the cue's English text. The hash is the
   first 8 hex digits of the SHA-256 of the text (`sourceHash`,
   `scripts/translation-sources.mjs`), like the music library's names. The map lives in
   the translation file, one line per item: a fixed source string changes one line per
@@ -1464,7 +1484,8 @@ its letters`.
   translator; a text that cannot be shortened enough (a name kept in Latin letters) is
   left out of the translation, in every language, so that box shows the original.
 - **Opening a template** in a language with a translation applies it: the texts
-  replace the elements' text (a right-to-left paragraph setting is dropped with the
+  replace the elements' text and the caption cues' (a cue the translation lacks stays
+  in English) (a right-to-left paragraph setting is dropped with the
   text it described; a run's link stays on its words where the translation carries them:
   Contact details are links), then the fonts and sizes; the document is named with the
   template's name in that language. Alignment and layout stay as designed, except for
@@ -1582,7 +1603,8 @@ script fallbacks`.
     `--fix-sizes` never shrinks flow text merely for growing taller. It
     gives overflowing texts `sizes` in the steps above (for zh-TW, its own sizes) and
     reports what still overflows; `--shots <dir>` keeps the renders. It measures every
-    text the translation changes: its text, family or size. It runs one browser for all
+    text the translation changes: its text, family or size (not caption cues: they have
+    no box and wrap at the frame). It runs one browser for all
     the ids it is given.
     Acceptance (`src/translation-fit.test.ts`): `auto-layout translations grow without
 shrinking in website and app exports`, `translation fit checks every export width and
