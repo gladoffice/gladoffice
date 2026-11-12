@@ -30,3 +30,8 @@ export function fitOverlay(node: HTMLElement, anchor: { x: number; y: number; ga
     },
   }
 }
+
+/** Shows an auto popover (Escape and a press outside close it); before `fitOverlay`, which measures it. */
+export function showPopover(node: HTMLElement) {
+  node.showPopover()
+}

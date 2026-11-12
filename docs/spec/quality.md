@@ -872,6 +872,13 @@ not` (`apps/sheets/tests/modal-dialog.test.ts`).
   (they may be clipped by a scrolling parent there, but never land on top of the trigger).
   Acceptance: `anchor-positioned lists are gated by @supports and fall back to a plain
 position` (`packages/ui/tests/dropdown-css.test.ts`).
+- **Music popovers** (Transpose and the chord editor, `apps/music/src/Transpose.svelte`,
+  `ChordEditor.svelte`) are `popover="auto"`, shown with `showPopover()` and placed by
+  `fitOverlay`: Escape and a press outside close them (light dismiss), and closing is
+  heard through the `toggle` event. A press outside that lands on another control keeps
+  the focus there; otherwise the chord editor gives it back to the score. Acceptance:
+  `music popovers are auto popovers that close through their toggle event`
+  (`apps/music/tests/ui2.test.ts`).
 - **Enter during IME composition** belongs to the input method: a key with `isComposing`
   or `keyCode` 229 (Safari, older Chromium) never commits, submits or cancels. Sheets'
   shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/WorkbookVisuals.tsx`) follows
