@@ -25,6 +25,8 @@
   import { keepDocumentFocus } from '../renderer/ribbon-focus'
   import { capturePictureTarget } from './picture-edit-target'
   import { linkHost } from './link-host'
+  import { pickModelFile } from './model3d-pick'
+  import type { Model3dCommand } from '../renderer/picture-tab-actions'
   import { createRibbonLayout } from './ribbon-layout.svelte'
   import DocumentMenu from './DocumentMenu.svelte'
   import Clipboard from './Clipboard.svelte'
@@ -504,6 +506,26 @@
       ...(from ? { from } : {}),
     })
   }
+  /** a 3D picture's command (docs/spec/docs-model3d.md, Editor); the 3D code loads now */
+  function model3dCommand(command: Model3dCommand) {
+    const editor = props.editor
+    const key = props.documentKey
+    const pos = editor.state.selection.from
+    // Replace model's picker opens in the click itself
+    const file = command === 'replace' ? pickModelFile() : undefined
+    void import('./model3d-actions')
+      .then(({ runModel3dCommand }) =>
+        runModel3dCommand(command, {
+          editor,
+          pos,
+          canEdit: () => !disposed && canEdit && props.documentKey === key && !editor.isDestroyed,
+          ...(linkHost.openLinked ? { openLinked: linkHost.openLinked } : {}),
+          ...(file ? { file } : {}),
+          report,
+        }),
+      )
+      .catch(report)
+  }
   function blobToDataUrl(blob: Blob): Promise<string> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader()
@@ -825,6 +847,8 @@
           {sectionContentWidthPx}
           onOpenPictureDialog={openPictureDialog}
           onReplacePicture={() => void replacePicture()}
+          onModel3d={model3dCommand}
+          canEditModel3dInTab={!!linkHost.openLinked}
         />
       {:else if tab === 'shapeFormat' && fs.textboxSelected}
         <ShapeFormatTab {...props} mainEditor={props.editor} {canEdit} />

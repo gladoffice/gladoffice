@@ -213,6 +213,9 @@ UI (`apps/docs/tests/svelte-model3d.test.ts`):
 - `Picture Format shows the 3D model group only for a 3D picture`
 - `Edit in 3D editor opens the GLB in a linked tab and its Save replaces the model`
 
+CLI (`packages/cli/tests/docx-model3d.test.ts`):
+`docs apply inserts a 3D picture and sets its camera; docs read shows the model`
+
 Budgets (`tools/tests/check-web-build.test.mjs`):
 `three.js and the 3D model element's lazy parts stay out of Design's and Slides' first open`
 (now also Docs').

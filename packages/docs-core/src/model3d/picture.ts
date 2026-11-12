@@ -215,15 +215,19 @@ function stalePictures(state: EditorState): { pos: number; node: PmNode; job: st
 /**
  * Stale posters drawn again (docs/spec/docs-model3d.md, The 3D picture): after a resize, a
  * camera set by the AI or the CLI, a new model. The new poster makes no undo step. Without
- * a drawing function (the CLI) nothing is drawn.
+ * a drawing function (the CLI) nothing is drawn. A double click on a 3D picture turns it.
  */
-export const Model3dPictures = Extension.create<{ draw: DrawPoster | null }>({
+export const Model3dPictures = Extension.create<{
+  draw: DrawPoster | null
+  /** a double click on a 3D picture: Turn (the app's) */
+  onTurn: ((pos: number) => void) | null
+}>({
   name: 'model3dPictures',
   addOptions() {
-    return { draw: null }
+    return { draw: null, onTurn: null }
   },
   addProseMirrorPlugins() {
-    const draw = this.options.draw
+    const { draw, onTurn } = this.options
     if (!draw) return []
     const pending = new Set<string>()
     const refresh = (view: EditorView) => {
@@ -254,6 +258,13 @@ export const Model3dPictures = Extension.create<{ draw: DrawPoster | null }>({
     return [
       new Plugin({
         key: refreshKey,
+        props: {
+          handleDoubleClickOn(view, _pos, node, nodePos) {
+            if (!onTurn || !view.editable || !isModel3dPicture(node)) return false
+            onTurn(nodePos)
+            return true
+          },
+        },
         view(view) {
           queueMicrotask(() => {
             if (!view.isDestroyed) refresh(view)

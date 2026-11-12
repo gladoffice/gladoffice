@@ -26,13 +26,21 @@ export interface PictureTabProps {
     | 'imageAlign'
     | 'imageFlipH'
     | 'imageFlipV'
+    | 'imageModel3d'
   >
   canEdit: boolean
   documentKey?: unknown
   sectionContentWidthPx: number
   onOpenPictureDialog(kind: 'crop' | 'cutout'): void
   onReplacePicture(): void | Promise<void>
+  /** a 3D picture's commands (docs/spec/docs-model3d.md, Editor); `edit` only with linked tabs */
+  onModel3d?(command: Model3dCommand): void
+  canEditModel3dInTab?: boolean
 }
+
+/** what the Picture tab's 3D model group asks for */
+export type Model3dCommand =
+  'turn' | 'replace' | 'edit' | 'reset' | 'front' | 'left' | 'top' | 'threeQuarter'
 
 /** A field or menu retains its opening target; each immediate command captures afresh. */
 export function createPictureTabActions(context: () => PictureTabProps) {
