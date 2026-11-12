@@ -8,6 +8,7 @@ import { applyMatrix } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import {
   loadLocale,
+  msg,
   resolveLocale,
   translate,
   type TranslationMessage,
@@ -287,12 +288,22 @@ class PlaybackState {
 }
 
 class TimelineState {
-  autoKey = $state(false)
+  /** Animate records by default (docs/spec/svg-editor.md, Editing and animation). */
+  autoKey = $state(true)
+  /** The "pose is not saved" toast was shown since auto-key last changed. */
+  poseNoticeShown = false
+  /** A height the user dragged the timeline to, in px; null sizes it to its rows. */
+  height = $state<number | null>(null)
   selectedKeyframeIds = $state.raw<string[]>([])
   expandedNodeIds = $state.raw<NodeId[]>([])
 
   setAutoKey(enabled: boolean): void {
     this.autoKey = enabled
+    this.poseNoticeShown = false
+  }
+
+  setHeight(height: number | null): void {
+    this.height = height
   }
 
   selectKeyframes(ids: string[], additive = false): void {
@@ -531,11 +542,18 @@ export class Editor {
     }))
   })
 
-  /** Shows bone values at the playhead without writing them; merged with a live preview. */
+  /**
+   * Shows bone values at the playhead without writing them; merged with a live preview.
+   * The first preview after auto-key changed says the pose is not saved.
+   */
   previewBones(patch: PosePatch): void {
     const merged: PosePatch = { ...this.#posePatch }
     for (const [id, values] of Object.entries(patch)) merged[id] = { ...merged[id], ...values }
     this.bonePreview = { seek: this.playback.seeks, project: this.document.project, patch: merged }
+    if (!this.timeline.poseNoticeShown) {
+      this.timeline.poseNoticeShown = true
+      this.showToast(msg('bones.poseNotSaved'), 'warning')
+    }
   }
 
   /**

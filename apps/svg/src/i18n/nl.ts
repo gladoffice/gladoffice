@@ -202,6 +202,7 @@ export default {
   'layers.lock': 'Laag vergrendelen',
 
   'timeline.label': 'Tijdlijn',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'Lagen',
   'timeline.expandTracks': 'Animatiesporen van {name} uitvouwen',
   'timeline.collapseTracks': 'Animatiesporen van {name} samenvouwen',
@@ -560,6 +561,7 @@ export default {
   'bones.toolShortcut': 'Botgereedschap',
   'bones.toolDesignOnly': '{tool} ({shortcut}): alleen in de ontwerpmodus',
   'bones.panel': 'Botten',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'Botboom',
   'bones.empty':
     'Nog geen botten. Kies in de ontwerpmodus het botgereedschap (B) en sleep van een gewricht naar een uiteinde.',

@@ -201,6 +201,7 @@ export default {
   'layers.lock': 'Zamknout vrstvu',
 
   'timeline.label': 'Časová osa',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'Vrstvy',
   'timeline.expandTracks': 'Rozbalit animační stopy: {name}',
   'timeline.collapseTracks': 'Sbalit animační stopy: {name}',
@@ -556,6 +557,7 @@ export default {
   'bones.toolShortcut': 'Nástroj Kost',
   'bones.toolDesignOnly': '{tool} ({shortcut}): pouze v režimu návrhu',
   'bones.panel': 'Kosti',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'Strom kostí',
   'bones.empty':
     'Zatím žádné kosti. V režimu návrhu vyberte nástroj Kost (B) a táhněte od kloubu ke špičce.',

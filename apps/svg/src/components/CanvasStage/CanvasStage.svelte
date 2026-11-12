@@ -131,6 +131,20 @@
     }
   })
 
+  // A mode change shows or hides the timeline: fit the artboard into the new view, once
+  // the layout has settled.
+  let fittedMode = editor.mode.mode
+  $effect(() => {
+    const mode = editor.mode.mode
+    if (mode === fittedMode) return
+    fittedMode = mode
+    const frame = requestAnimationFrame(() => {
+      const fitted = editor.viewport.fitHandler?.()
+      if (fitted) editor.viewport.setViewport(fitted.zoom, fitted.panX, fitted.panY)
+    })
+    return () => cancelAnimationFrame(frame)
+  })
+
   function zoomFromCenter(factor: number) {
     editor.viewport.zoomTo(zoom * factor)
   }

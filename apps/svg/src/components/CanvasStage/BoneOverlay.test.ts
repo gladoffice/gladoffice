@@ -199,9 +199,11 @@ describe('bones on the canvas', () => {
     expect(project.bones!.arm.rotation).toBe(0)
     const tracks = project.tracks.filter((track) => track.boneId === 'arm')
     expect(tracks.map((track) => track.property)).toEqual(['rotation'])
-    expect(tracks[0].keyframes).toHaveLength(1)
-    expect(tracks[0].keyframes[0].time).toBe(500)
-    expect(tracks[0].keyframes[0].value as number).toBeCloseTo(90)
+    // the track starts with the setup rotation at 0
+    expect(tracks[0].keyframes).toHaveLength(2)
+    expect(tracks[0].keyframes[0]).toMatchObject({ time: 0, value: 0 })
+    expect(tracks[0].keyframes[1].time).toBe(500)
+    expect(tracks[0].keyframes[1].value as number).toBeCloseTo(90)
     // one drag, one undo step
     editor.document.undo()
     expect(editor.document.project.tracks).toEqual([])

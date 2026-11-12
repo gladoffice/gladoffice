@@ -8,18 +8,20 @@ export function defaultModeForProject(project: Project): EditorMode {
 }
 
 /**
- * Switches mode and applies the side effects Design mode implies: the timeline
- * is gone, so playback must not keep running behind it, the playhead rewinds to
- * the base state, and auto-key stays off until it is re-enabled in Animate mode.
+ * Switches mode and applies its side effects. Design: the timeline is gone, so
+ * playback must not keep running behind it, the playhead rewinds to the base
+ * state, and auto-key goes off. Animate records by default: coming from Design
+ * turns auto-key on; already in Animate, the user's choice stays.
  */
 export function enterMode(editor: Editor, mode: EditorMode): void {
   if (mode === 'design') {
     editor.playback.pause()
     editor.playback.seek(0)
     editor.timeline.setAutoKey(false)
-  } else if (editor.tool.active === 'bone') {
+  } else {
+    if (editor.mode.mode !== 'animate') editor.timeline.setAutoKey(true)
     // The Bone tool draws the setup pose only (docs/spec/svg-bones.md, Editing).
-    editor.tool.setTool('select')
+    if (editor.tool.active === 'bone') editor.tool.setTool('select')
   }
   editor.mode.setMode(mode)
 }

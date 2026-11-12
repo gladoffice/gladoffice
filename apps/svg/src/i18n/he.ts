@@ -200,6 +200,7 @@ export default {
   'layers.lock': 'נעל שכבה',
 
   'timeline.label': 'ציר זמן',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'שכבות',
   'timeline.expandTracks': 'הרחב את רצועות האנימציה של {name}',
   'timeline.collapseTracks': 'כווץ את רצועות האנימציה של {name}',
@@ -531,6 +532,7 @@ export default {
   'bones.toolShortcut': 'כלי עצם',
   'bones.toolDesignOnly': '{tool} ({shortcut}): במצב עיצוב בלבד',
   'bones.panel': 'עצמות',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'עץ עצמות',
   'bones.empty': 'עדיין אין עצמות. במצב עיצוב, בחר בכלי עצם (B) וגרור ממפרק אל קצה.',
   'bones.kind': 'עצם',

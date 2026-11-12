@@ -202,6 +202,7 @@ export default {
   'layers.lock': 'Заблокировать слой',
 
   'timeline.label': 'Временная шкала',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'Слои',
   'timeline.expandTracks': 'Развернуть дорожки анимации: {name}',
   'timeline.collapseTracks': 'Свернуть дорожки анимации: {name}',
@@ -554,6 +555,7 @@ export default {
   'bones.toolShortcut': 'Инструмент «Кость»',
   'bones.toolDesignOnly': '{tool} ({shortcut}): только в режиме дизайна',
   'bones.panel': 'Кости',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'Дерево костей',
   'bones.empty':
     'Костей пока нет. В режиме дизайна выберите инструмент «Кость» (B) и протяните от сустава к кончику.',

@@ -72,3 +72,23 @@ export function findKeyframe(
   }
   return null
 }
+
+/** The timeline is never shorter (docs/spec/svg-editor.md, Editing and animation). */
+export const TIMELINE_MIN_HEIGHT = 120
+/** A dragged timeline leaves the editor at least this much for the rest. */
+const TIMELINE_ROOM_LEFT = 240
+
+/**
+ * The timeline dock's height: as tall as its rows (`natural`), at most a third of the
+ * editor; a height the user dragged to wins, up to the editor's height less 240 px.
+ * Never below 120 px.
+ */
+export function timelineHeight(
+  natural: number,
+  editorHeight: number,
+  userHeight: number | null,
+): number {
+  const max = userHeight === null ? editorHeight / 3 : editorHeight - TIMELINE_ROOM_LEFT
+  const wanted = userHeight ?? natural
+  return Math.round(Math.max(TIMELINE_MIN_HEIGHT, Math.min(wanted, max)))
+}

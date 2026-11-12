@@ -200,6 +200,7 @@ export default {
   'layers.lock': 'قفل الطبقة',
 
   'timeline.label': 'الخط الزمني',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'الطبقات',
   'timeline.expandTracks': 'توسيع قنوات حركة {name}',
   'timeline.collapseTracks': 'طي قنوات حركة {name}',
@@ -539,6 +540,7 @@ export default {
   'bones.toolShortcut': 'أداة العظمة',
   'bones.toolDesignOnly': '{tool} ({shortcut}): في وضع التصميم فقط',
   'bones.panel': 'العظام',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'شجرة العظام',
   'bones.empty': 'لا توجد عظام بعد. في وضع التصميم، اختر أداة العظمة (B) واسحب من مفصل إلى طرف.',
   'bones.kind': 'عظمة',
