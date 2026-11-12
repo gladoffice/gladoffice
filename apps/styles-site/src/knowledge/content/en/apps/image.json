@@ -1,0 +1,181 @@
+{
+  "title": "Free image editor with layers, in your browser | GladOffice",
+  "description": "Edit photos with layers, selections, brushes, retouch tools and curves. Opens PSD, HEIC, TIFF and AVIF. Free, no upload, no account, works offline.",
+  "h1": "Edit photos and images in your browser, with layers",
+  "lead": "Open a photo, a screenshot or a Photoshop file, edit it with layers, selections, brushes and retouch tools, and save it as PNG, JPEG, WebP, AVIF, TIFF, PSD or GIF. The picture stays on your device.",
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
+  "glance": [
+    {
+      "label": "Saved as PNG",
+      "text": "`bmp`, `ico`, `heic` and `heif` files open, and Save writes a PNG beside the original.",
+      "src": ["apps/web/src/file-kind.ts picture openOnly", "packages/picture-editor/src/shell.svelte.ts mountEditor name"]
+    },
+    {
+      "label": "Largest picture",
+      "text": "4096 px on the longer side. A larger picture is scaled down when it opens.",
+      "src": ["packages/picture-editor/src/doc.ts MAX_SIDE", "docs/spec/picture-editor.md › Document"]
+    },
+    {
+      "label": "New picture",
+      "text": "White, 1200 × 800 px.",
+      "src": ["packages/picture-editor/src/shell.svelte.ts blankDoc"]
+    },
+    {
+      "label": "Undo",
+      "text": "The last 100 steps, each listed by name in the History panel.",
+      "src": ["packages/picture-editor/src/history.ts maxSteps = 100", "docs/spec/picture-editor.md › History panel"]
+    },
+    {
+      "label": "Also inside other apps",
+      "text": "**Edit image** on a picture in the Document, Spreadsheet, Presentation, Design, Website & App and PDF apps opens the same editor.",
+      "src": ["docs/spec/picture-editor.md › Picture editor (intro)", "apps/sheets/src/renderer/WorkbookVisuals.tsx openPictureEditor", "apps/docs/src/web-svelte/Ribbon.svelte editPicture", "packages/artboard/src/components/dialogs/RemoveBackgroundDialog.svelte openPictureEditor", "apps/pdf/src/app/components/dialogs/ImageToolsHost.svelte"]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layers",
+      "title": "Layers, masks and blend modes",
+      "text": "Add, duplicate, reorder, hide and merge layers, each with its own opacity. Layers can have masks, 16 blend modes, groups and adjustment layers.",
+      "src": ["docs/spec/picture-editor.md › Document", "docs/spec/picture-editor.md › Layer model", "packages/picture-editor/tests/layers.test.ts"]
+    },
+    {
+      "glyph": "lasso",
+      "title": "Selections",
+      "text": "Rectangle, ellipse, lasso, polygonal lasso, magnetic lasso and select by colour. Shift adds to a selection, Alt subtracts, and Feather softens its edge.",
+      "src": ["docs/spec/picture-editor.md › Tools", "docs/spec/picture-editor.md › Selection tools", "packages/picture-editor/src/packs/select.ts"]
+    },
+    {
+      "glyph": "brush",
+      "title": "Brushes and paint tools",
+      "text": "Brush, eraser, smudge, paint bucket, gradient, shapes, blur, sharpen, dodge and burn. A pen's pressure changes the brush size.",
+      "src": ["docs/spec/picture-editor.md › Tools", "docs/spec/picture-editor.md › Paint tools", "packages/picture-editor/src/packs/paint.ts"]
+    },
+    {
+      "glyph": "bandage",
+      "title": "Retouch and remove objects",
+      "text": "Clone stamp, healing brush, spot healing brush, Patch and Content-aware fill. Draw round something and it is filled from the rest of the picture.",
+      "src": ["docs/spec/picture-editor.md › Retouch tools", "docs/spec/picture-editor.md › Tools", "packages/picture-editor/src/packs/retouch.ts", "e2e/web/picture-editor.spec.ts"]
+    },
+    {
+      "glyph": "crop",
+      "title": "Crop, straighten and transform",
+      "text": "Crop to a free or fixed aspect ratio and straighten by up to 45°. Flip, rotate by 90°, scale, or drag the four corners to change perspective.",
+      "src": ["docs/spec/picture-editor.md › Selection tools Crop", "docs/spec/picture-editor.md › Tools Transform"]
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Colour adjustments",
+      "text": "Brightness/Contrast, Hue/Saturation, Curves, Invert colors and Desaturate, with a live preview. They also work as adjustment layers you can change later.",
+      "src": ["docs/spec/picture-editor.md › Adjustments", "packages/picture-editor/src/packs/adjust.ts", "packages/picture-editor/tests/layers.test.ts"]
+    },
+    {
+      "glyph": "scissors",
+      "title": "Remove the background",
+      "text": "Image › Remove background cuts the subject out on your device. The colours keep their full resolution.",
+      "src": ["docs/spec/picture-editor.md › Tools Remove background", "packages/picture-editor/src/locales/en.ts removeBackground"]
+    },
+    {
+      "glyph": "type",
+      "title": "Text",
+      "text": "Click to type with any font from the font list, in any size and colour, bold or not. The text becomes a layer of its own.",
+      "src": ["docs/spec/picture-editor.md › Tools Text"]
+    },
+    {
+      "glyph": "file-image",
+      "title": "Photoshop files with their layers",
+      "text": "A PSD opens with its layers, groups, masks and blend modes, and saves back the same way, with the flattened picture included.",
+      "src": ["packages/picture-editor/src/formats/psd.ts decodePsd encodePsd", "e2e/web/picture-editor-layers.spec.ts"]
+    },
+    {
+      "glyph": "images",
+      "title": "Image library",
+      "text": "Search the GladOffice image library by subject, style or colour. Open a picture from it, or insert one as a new layer.",
+      "src": ["docs/spec/picture-editor.md › Picture library", "packages/picture-editor/src/packs/library.ts"]
+    },
+    {
+      "glyph": "history",
+      "title": "History panel",
+      "text": "Every change is a named step. Click a step to go back to it.",
+      "src": ["docs/spec/picture-editor.md › History panel"]
+    },
+    {
+      "glyph": "maximize-2",
+      "title": "Image size and quality",
+      "text": "An Image size dialog and a quality slider for JPEG, WebP and AVIF are coming.",
+      "src": ["docs/spec/picture-editor.md › Full picture editor › Formats", "packages/picture-editor/src/packs/size.ts"],
+      "coming": true
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What each format keeps",
+      "list": [
+        { "text": "[PNG](formats/png) keeps transparency and loses nothing.", "src": ["packages/picture-editor/src/codec.ts encode"] },
+        { "text": "[JPEG](formats/jpg) is written at quality 92 on a white background, because JPEG has no transparency.", "src": ["packages/picture-editor/src/codec.ts encode quality = 0.92", "docs/spec/picture-editor.md › Formats"] },
+        { "text": "[WebP](formats/webp) is written at quality 92 and [AVIF](formats/avif) at quality 80.", "src": ["packages/picture-editor/src/codec.ts encode", "packages/picture-editor/src/formats/avif-encode.ts avifBytes quality = 80"] },
+        { "text": "[PSD](formats/psd) keeps the layers. Every other format saves the picture as you see it, with the layers flattened.", "src": ["packages/picture-editor/src/codec.ts encodeLayers"] },
+        { "text": "[GIF](formats/gif) turns each visible layer into a frame of an animation, 100 ms apart.", "src": ["packages/picture-editor/src/formats/gif.ts encodeGif", "docs/spec/picture-editor.md › Formats GIF out"] },
+        { "text": "[TIFF](formats/tiff) is written uncompressed, so the files are large.", "src": ["packages/picture-editor/src/formats/tiff.ts encodeTiff"] }
+      ]
+    },
+    {
+      "h2": "Limits",
+      "list": [
+        { "text": "The editor works with 8 bits a colour channel. A 16-bit PNG, TIFF or PSD opens at 8 bits.", "src": ["packages/picture-editor/src/pixels.ts Pixels", "packages/picture-editor/src/formats/psd.ts bytes"] },
+        { "text": "A changed picture is saved with its pixels only. Camera data, location and colour profiles are not written.", "src": ["packages/picture-editor/src/codec.ts encode", "packages/picture-editor/src/codec.ts encodeLayers"] },
+        { "text": "An animated GIF, WebP or PNG opens as its first frame.", "src": ["docs/spec/picture-editor.md › Formats In", "packages/picture-editor/src/codec.ts decode createImageBitmap", "general: createImageBitmap takes the default or first frame of an animated image, HTML Living Standard"] },
+        { "text": "HEIC opens in Safari, and in Chrome or Edge on Windows or macOS. Firefox and most Linux browsers cannot open it.", "src": ["docs/spec/picture-editor.md › Formats HEIC in", "packages/picture-editor/src/locales/en.ts heicUnsupported"] }
+      ]
+    }
+  ],
+  "comingConversions": [
+    { "text": "Saving as ICO (16, 32, 48 and 256 px) and as BMP is coming.", "src": ["docs/spec/picture-editor.md › Full picture editor › Formats"], "coming": true },
+    { "text": "Batch convert, which turns many pictures into another format in one ZIP, is coming.", "src": ["docs/spec/conversions.md › 4. Batch pictures"], "coming": true },
+    { "text": "Opening TGA files, a page of a PDF, the preview picture in camera RAW files and JPEG XL (in Safari) is coming.", "src": ["docs/spec/picture-editor.md › Full picture editor › Formats"], "coming": true }
+  ],
+  "privacy": {
+    "h2": "Your pictures stay on your device",
+    "text": "The Image app opens, edits and saves pictures inside your browser. The code that reads TIFF, PSD and HEIC and writes AVIF comes from GladOffice's own site, and your picture is never sent anywhere. No account is needed.",
+    "src": ["README.md", "AGENTS.md › No third-party requests at runtime", "docs/spec/picture-editor.md › Formats"]
+  },
+  "faq": [
+    {
+      "q": "Can I open and edit Photoshop PSD files?",
+      "a": "Yes. A PSD opens with its layers, groups, masks and blend modes, and saves back as PSD with them. Layer effects are not kept, and text layers open as pixels. See [PSD](formats/psd).",
+      "src": ["packages/picture-editor/src/formats/psd.ts decodePsd", "docs/spec/picture-editor.md › Layer model PSD"]
+    },
+    {
+      "q": "Why does my iPhone HEIC photo not open?",
+      "a": "Your browser has no HEVC decoder. Open the photo in Safari, or in Chrome or Edge on Windows or macOS. Firefox and most Linux browsers cannot open HEIC.",
+      "src": ["docs/spec/picture-editor.md › Formats HEIC in", "packages/picture-editor/src/locales/en.ts heicUnsupported"]
+    },
+    {
+      "q": "Why is my picture smaller after I open it?",
+      "a": "The editor works with pictures up to 4096 px on the longer side. A larger picture is scaled down to that size when it opens, and is saved at that size.",
+      "src": ["packages/picture-editor/src/doc.ts MAX_SIDE", "packages/picture-editor/src/codec.ts capSize"]
+    },
+    {
+      "q": "Does saving keep the date and location of a photo?",
+      "a": "No. When you change a picture, the saved file holds the pixels only, so camera data and location are removed. If you have not changed it, Save keeps the original file as it was.",
+      "src": ["packages/picture-editor/src/codec.ts encode", "packages/picture-editor/src/shell.svelte.ts save"]
+    },
+    {
+      "q": "Can I change the JPEG quality?",
+      "a": "Not yet. JPEG and WebP are written at quality 92 and AVIF at quality 80. A quality slider is coming.",
+      "src": ["packages/picture-editor/src/codec.ts encode quality = 0.92", "packages/picture-editor/src/formats/avif-encode.ts", "docs/spec/picture-editor.md › Full picture editor › Formats"]
+    },
+    {
+      "q": "Can I make an animated GIF?",
+      "a": "Yes. Put each frame on its own layer and save as GIF: every visible layer becomes a frame, from the bottom up, 100 ms apart, and the animation loops.",
+      "src": ["packages/picture-editor/src/formats/gif.ts encodeGif", "apps/web/src/i18n/en.ts saveFormat_gif"]
+    },
+    {
+      "q": "Can I resize a picture?",
+      "a": "An Image size dialog is coming. Today you can crop the picture, or scale a layer with the Move tool's frame.",
+      "src": ["docs/spec/picture-editor.md › Full picture editor › Formats", "packages/picture-editor/src/packs/size.ts", "docs/spec/picture-editor.md › Tools Transform"]
+    },
+    { "shared": "offline" },
+    { "shared": "uploaded" }
+  ],
+  "related": ["apps/design", "apps/pdf", "formats/psd", "formats/heic", "convert/heic-to-jpg"]
+}
