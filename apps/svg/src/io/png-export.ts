@@ -2,7 +2,7 @@
 import type { Project } from '../model/types'
 import { browserRasterizer } from './rasterize'
 import { exportStaticSvg } from './svg-export'
-import { formatSvgNumber } from './svg-serialization'
+import { formatSvgNumber, type SvgText } from './svg-serialization'
 
 /**
  * A PNG of the drawing at one moment. The module takes the rasterizer as an
@@ -41,27 +41,37 @@ export function withBackground(
   return `${svgText.slice(0, openTagEnd + 1)}${rect}${svgText.slice(openTagEnd + 1)}`
 }
 
-/** The SVG document handed to the rasterizer (`setupPose`: Design mode, as `exportStaticSvg`). */
+/**
+ * The SVG document handed to the rasterizer (`setupPose`: Design mode, as `exportStaticSvg`).
+ * `text` carries the embedded fonts: an SVG drawn as an image sees no page fonts.
+ */
 export function frameSvg(
   project: Project,
   timeMs: number,
   background: string | null,
   setupPose = false,
+  text?: SvgText,
 ): string {
   // the frame's own ground: the project colour, another one or none (transparent)
-  const svgText = exportStaticSvg(project, timeMs, { setupPose, background: false })
+  const svgText = exportStaticSvg(project, timeMs, { setupPose, background: false, text })
   return background === null ? svgText : withBackground(svgText, project, background)
 }
 
 /** The PNG of the project at `timeMs`, `scale` times its size, over `background` (null: transparent). */
 export function exportPng(
   project: Project,
-  options: { timeMs: number; scale: number; background: string | null; setupPose?: boolean },
+  options: {
+    timeMs: number
+    scale: number
+    background: string | null
+    setupPose?: boolean
+    text?: SvgText
+  },
   rasterize: Rasterizer = browserRasterizer,
 ): Promise<Uint8Array> {
   const { width, height } = frameSize(project, options.scale)
   return rasterize(
-    frameSvg(project, options.timeMs, options.background, options.setupPose),
+    frameSvg(project, options.timeMs, options.background, options.setupPose, options.text),
     width,
     height,
   )
