@@ -315,7 +315,8 @@ CSP's `style-src` allows `blob:` (only the app's own scripts make one).
   and Down, and swipes; a progress slider with the chapter's name.
 - A side panel with **Contents** (the book's table of contents, the current chapter
   marked), **Bookmarks** and **Notes** (highlights, each with an optional note).
-  Selecting text offers Highlight and Add note; a bookmark button marks the current page.
+  Selecting text offers Highlight and Add note (in the footer row, so the page never
+  reflows under a selection); a bookmark button marks the current page.
 - **Appearance**: font size, line spacing, Light, Sepia or Night pages (the page
   colours are document content: fixed values, not chrome tokens; the default follows the
   theme), and paginated or scrolled. The appearance is remembered for every book, in the

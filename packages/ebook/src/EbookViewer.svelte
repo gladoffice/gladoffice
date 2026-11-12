@@ -458,18 +458,18 @@
     </div>
   </div>
 
-  {#if selection}
-    <div class="eb-selection" role="toolbar">
-      <button type="button" class="eb-choice" onclick={() => addHighlight(false)}
-        >{t('highlight')}</button
-      >
-      <button type="button" class="eb-choice" onclick={() => addHighlight(true)}
-        >{t('addNote')}</button
-      >
-    </div>
-  {/if}
-
   <div class="eb-foot">
+    <!-- in the footer row, so a selection never reflows the page being read -->
+    {#if selection}
+      <div class="eb-selection" role="toolbar">
+        <button type="button" class="eb-choice" onclick={() => addHighlight(false)}
+          >{t('highlight')}</button
+        >
+        <button type="button" class="eb-choice" onclick={() => addHighlight(true)}
+          >{t('addNote')}</button
+        >
+      </div>
+    {/if}
     <input
       type="range"
       min="0"
@@ -511,13 +511,20 @@
     color: var(--text);
   }
   .eb-bar,
-  .eb-foot,
-  .eb-selection {
+  .eb-foot {
     display: flex;
     align-items: center;
     gap: var(--space-2);
     padding: var(--space-1) var(--space-2);
     border-bottom: 1px solid var(--border);
+  }
+  .eb-selection {
+    display: flex;
+    gap: var(--space-2);
+  }
+  /* no taller than the footer's text, so the row keeps its height */
+  .eb-selection .eb-choice {
+    padding-block: 0;
   }
   .eb-foot {
     border-bottom: 0;
