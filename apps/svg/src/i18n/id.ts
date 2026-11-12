@@ -27,6 +27,7 @@ export default {
   'menu.edit.sendToBack': 'Send to Back',
   'menu.view.designMode': 'Mode Desain',
   'menu.view.animateMode': 'Mode Animasi',
+  'menu.view.snap': 'Snap',
   'menu.help.shortcuts': 'Pintasan Keyboard',
 
   'mode.switch': 'Mode editor',

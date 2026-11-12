@@ -199,6 +199,12 @@
             disabled: Object.keys(project.bones ?? {}).length === 0,
             run: () => editor.view.setShowBones(!editor.view.showBones),
           },
+          {
+            label: t('menu.view.snap'),
+            checkbox: true,
+            checked: editor.view.snap,
+            run: () => editor.view.setSnap(!editor.view.snap),
+          },
         ]
       case 'help':
         return [

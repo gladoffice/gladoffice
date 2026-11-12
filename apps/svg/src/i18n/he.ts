@@ -27,6 +27,7 @@ export default {
   'menu.edit.sendToBack': 'Send to Back',
   'menu.view.designMode': 'מצב עיצוב',
   'menu.view.animateMode': 'מצב אנימציה',
+  'menu.view.snap': 'Snap',
   'menu.help.shortcuts': 'קיצורי מקלדת',
 
   'mode.switch': 'מצב עורך',

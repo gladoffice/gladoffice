@@ -16,6 +16,7 @@
   import SceneDefs from './SceneDefs.svelte'
   import { RENDER_ID_PREFIX } from './scene'
   import SelectionOverlay from './SelectionOverlay.svelte'
+  import SnapGuides from './SnapGuides.svelte'
 
   const editor = getEditor()
   const { t } = editor
@@ -300,6 +301,9 @@
       {/if}
       {#if interaction.selectionBBox}
         <SelectionOverlay bbox={interaction.selectionBBox} {zoom} {coarse} />
+      {/if}
+      {#if interaction.snapGuides.length > 0}
+        <SnapGuides guides={interaction.snapGuides} />
       {/if}
       <!-- above the selection handles: a bone's tip wins over a part's handle (svg-bones.md) -->
       {#if shownBones.length > 0}

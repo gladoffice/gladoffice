@@ -27,6 +27,7 @@ export default {
   'menu.edit.sendToBack': 'Send to Back',
   'menu.view.designMode': 'डिज़ाइन मोड',
   'menu.view.animateMode': 'ऐनिमेट मोड',
+  'menu.view.snap': 'Snap',
   'menu.help.shortcuts': 'कीबोर्ड शॉर्टकट',
 
   'mode.switch': 'एडिटर मोड',
