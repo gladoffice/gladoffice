@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import {
+    Film,
     Focus,
     Grid3x3,
     Image,
@@ -203,6 +204,16 @@
     aria-label={c.t('frameSelection')}
     title={tip('frameSelection', 'F')}
     onclick={() => c.frameSelection()}><Icon icon={Focus} size={16} /></button
+  >
+  <!-- the timeline under the viewport, loaded on its first open (scene3d.md, Timeline) -->
+  <button
+    type="button"
+    class="s3-tool"
+    aria-label={c.t('tlTimeline')}
+    title={c.t('tlTimeline')}
+    aria-pressed={c.timelineOpen}
+    data-testid="s3-timeline"
+    onclick={() => c.toggleTimeline()}><Icon icon={Film} size={16} /></button
   >
   <span class="s3-sep"></span>
   <button

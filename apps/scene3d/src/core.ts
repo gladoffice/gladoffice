@@ -8,6 +8,9 @@
 import type { Object3D } from 'three'
 import { SceneDoc, primitiveDefaults as defaults } from '@gladoffice/scene3d-core/doc'
 import type {
+  AnimProperty,
+  AnimationInfo,
+  ApplyOptions,
   PrimitiveShape,
   Recipe,
   SceneChange,
@@ -20,6 +23,7 @@ import { SceneView } from '@gladoffice/scene3d-core/view'
 import type { GizmoMode, OnTransform, Shading, ViewDirection } from '@gladoffice/scene3d-core/view'
 
 export type {
+  ApplyOptions,
   CameraType,
   LightType,
   MaterialSpec,
@@ -49,7 +53,12 @@ export interface SceneDocLike {
   readonly root: unknown
   readonly scene: Readonly<SceneSettings>
   describe(): SceneNode[]
-  apply(ops: SceneOp[], label?: string): Promise<void>
+  /** `options.autoKey`: Auto key's playhead (scene3d.md, Phase 2: animation) */
+  apply(ops: SceneOp[], label?: string, options?: ApplyOptions): Promise<void>
+  /** the clips, tracks and keys (the timeline reads them) */
+  describeAnimation(): AnimationInfo
+  /** the properties of a node that take keys */
+  keyable(id: string): AnimProperty[]
   undo(): boolean
   redo(): boolean
   readonly canUndo: boolean
@@ -95,6 +104,12 @@ export type { GalleryEntry } from '@gladoffice/scene3d-core/recipe'
 /* ---------- the calls into core ---------- */
 
 export const createDoc = (): SceneDocLike => SceneDoc.create()
+/**
+ * The editor's document as core's own `SceneDoc`, for the parts that take one (the
+ * timeline's player, the agent surface). In the app it always is one; the unit tests that
+ * mount those parts give the editor a real `SceneDoc`.
+ */
+export const coreDoc = (doc: SceneDocLike): SceneDoc => doc as unknown as SceneDoc
 export const openDoc = (bytes: Uint8Array, name: string): Promise<SceneDocLike> =>
   SceneDoc.open(bytes, name)
 

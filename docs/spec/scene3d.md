@@ -932,6 +932,21 @@ ease }[] }`, keys in time order). The change event of an edit that touched anima
     Changing the fps changes only the grid: keys keep their times.
   - **Auto key** is the timeline's switch; the editor passes `state.applyOptions()`
     (`{ autoKey: time }` while it is on, else `{}`) to its own `apply` calls.
+  - **In the editor** (`apps/scene3d/src/TimelinePanel.svelte`): the toolbar's Timeline
+    toggle (lucide `film`, `aria-pressed`) shows the panel under the viewport, 220 px high
+    at first; a handle on its top edge (a `separator`, also by Up and Down) resizes it
+    between 120 px and 60 % of the editor, and the height is kept for the session
+    (`sessionStorage`). The first open loads `./timeline` with `import()` and mounts it
+    with `{ target, strings, lang, doc, selection, onPose }`; closing hides it and keeps
+    it; the editor's language switch calls `setStrings` and its `dispose` disposes it.
+    While it is open the editor hands Space, `K`, `,` and `.` to it, and every edit of the
+    editor (property fields, slider and gizmo drags, nudges) passes `applyOptions()`, so
+    with Auto key on a drag stays one undo step with its keys. A pose redraws the view at
+    once and the panels 100 ms later. The timeline's strings live in the editor's
+    dictionary (`locales/en.ts`, one source); `timeline/strings.en.ts` picks its keys.
+    Acceptance (`apps/scene3d/tests/timeline-editor.test.ts`): `the timeline opens from
+the toolbar and stays out of the first open`, `an edit with auto key on sets a key in
+the same undo step`.
 - **Saving.** Clips are written by `GLTFExporter` (`animations`): the models' clips as
   they are (tracks bound to their objects), then the scene clip as a glTF animation with
   the standard channels glTF has: translation, rotation, scale and morph weights. A track
