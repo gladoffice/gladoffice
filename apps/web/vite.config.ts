@@ -42,7 +42,7 @@ import { siteMeta } from './config/site-meta'
 import { assertPackedFiles, sparseBuild } from './config/packed-files'
 import { scene3dChunk } from './config/scene3d-chunks'
 import { trimPreloads } from './config/preload-deps'
-import { sharedHelpers } from './config/shared-helpers'
+import { sharedHelpers, uiShapes } from './config/shared-helpers'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own Tailwind and engine resolution.
@@ -77,6 +77,8 @@ function sharedLibraryChunk(id: string): string | undefined {
   // React's core, which only the editors written in React load: on its own, it stays out
   // of the shared chunks Docs opens with (quality.md, Budgets)
   if (reactCore.test(path)) return 'react'
+  // the shape gallery and its clip paths: one request for Sheets' opening (config/shared-helpers.ts)
+  if (uiShapes.test(path)) return 'shapes'
   // the File menu, the quick-access group beside it with its icons and the icon component
   // they draw with: every editor's opening loads them all, so one request instead of several
   if (fileMenuParts.test(path)) return 'FileMenu'

@@ -10,7 +10,11 @@ const workflow = readFileSync(
   new URL('../../../.github/workflows/cross-platform.yml', import.meta.url),
   'utf8',
 )
-const browser = workflow.split(/^ {2}browser:\s*$/m)[1]?.split(/^ {2}desktop:\s*$/m)[0] ?? ''
+// the platforms' own browser engines run nightly (docs/spec/quality.md, CI)
+const nightly = readFileSync(
+  new URL('../../../.github/workflows/e2e-nightly.yml', import.meta.url),
+  'utf8',
+)
 const desktop = workflow.split(/^ {2}desktop:\s*$/m)[1] ?? ''
 // The workflow's job/step indentation is part of this small source-contract test;
 // YAML syntax is also checked by the repository's formatting gate.
@@ -102,11 +106,9 @@ test('desktop CI preserves Linux Windows and both macOS package targets', () => 
 })
 
 test('desktop CI preserves browser engines and does not add release or signing actions', () => {
-  assert.match(
-    browser,
-    /os: macos-latest\s+engines: chromium webkit\s+projects: --project=chromium --project=webkit/,
-  )
-  assert.match(browser, /os: windows-latest\s+engines: chromium\s+projects: --project=chromium/)
+  assert.match(nightly, /\{ os: macos-latest, name: macos, browser: chromium \}/)
+  assert.match(nightly, /\{ os: macos-latest, name: macos, browser: webkit \}/)
+  assert.match(nightly, /\{ os: windows-latest, name: windows, browser: chromium \}/)
   assert.match(workflow, /permissions:\s+contents: read/)
   assert.doesNotMatch(
     workflow,

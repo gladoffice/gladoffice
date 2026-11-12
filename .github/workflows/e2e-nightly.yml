@@ -1,0 +1,300 @@
+# SPDX-License-Identifier: Apache-2.0
+# The full browser run, nightly and on demand (docs/spec/quality.md, CI): one build with the
+# picture packs, then every e2e/web spec but the ones needing other servers (e2e/web/ci-specs.ts,
+# set `full`) on Chromium, Firefox and WebKit on Linux in eight shards each, on Chromium and
+# WebKit on macOS and Chromium on Windows in eight; the template-site, picture-site and
+# font-site modes and flow-export with the artboard render harness, each with its own build
+# and servers (AGENTS.md, Commands); and the style site. One merged HTML report per OS.
+name: Nightly browser round trips
+on:
+  schedule:
+    # 02:00 UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: e2e-nightly-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  LINUX_SHARDS: 8
+  OS_SHARDS: 8
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with every pack
+        uses: ./.github/actions/web-setup
+        with:
+          build: 'true'
+          packs: all
+      - name: Build static distribution
+        run: bun run build:web
+      - name: Enforce browser-only graph and initial JS budget
+        run: node tools/check-web-build.mjs
+      - name: Keep the build for the shards
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: web-dist-full
+          path: |
+            dist
+            apps/sheets/fixtures/generated
+          include-hidden-files: true
+          # mostly WebP, WOFF2 and minified code
+          compression-level: 1
+          retention-days: 2
+          if-no-files-found: error
+
+  linux:
+    needs: build
+    runs-on: ubuntu-latest
+    # a Chromium shard of 8 took 38.5 min locally; Firefox and WebKit are slower
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup
+        uses: ./.github/actions/web-setup
+      - name: The build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist-full
+      - name: Install ${{ matrix.browser }}
+        run: bunx playwright install --with-deps ${{ matrix.browser }}
+      - name: Round trips, shard ${{ matrix.shard }} of ${{ env.LINUX_SHARDS }}
+        shell: bash
+        env:
+          GLADOFFICE_E2E_SET: full
+          GLADOFFICE_TEST_URL: http://127.0.0.1:4174
+          PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-report
+        run: |
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          for i in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          bunx playwright test -c e2e/web/playwright.config.ts --project=${{ matrix.browser }} \
+            --shard=${{ matrix.shard }}/${{ env.LINUX_SHARDS }} --reporter=list,blob
+      - name: Shard report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: blob-linux-${{ matrix.browser }}-${{ matrix.shard }}
+          path: blob-report
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: traces-linux-${{ matrix.browser }}-${{ matrix.shard }}
+          path: |
+            test-results/web
+            preview.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # the platform's own engines (WebKit on macOS), against the Linux build: the static
+  # output is the same everywhere; cross-platform.yml builds on each system
+  other-os:
+    needs: build
+    runs-on: ${{ matrix.target.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - { os: macos-latest, name: macos, browser: chromium }
+          - { os: macos-latest, name: macos, browser: webkit }
+          - { os: windows-latest, name: windows, browser: chromium }
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup
+        uses: ./.github/actions/web-setup
+      - name: The build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist-full
+      - name: Install ${{ matrix.target.browser }}
+        run: bunx playwright install --with-deps ${{ matrix.target.browser }}
+      - name: Round trips, shard ${{ matrix.shard }} of ${{ env.OS_SHARDS }}
+        shell: bash
+        env:
+          GLADOFFICE_E2E_SET: full
+          GLADOFFICE_TEST_URL: http://127.0.0.1:4174
+          PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-report
+        run: |
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          for i in {1..90}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          bunx playwright test -c e2e/web/playwright.config.ts --project=${{ matrix.target.browser }} \
+            --shard=${{ matrix.shard }}/${{ env.OS_SHARDS }} --reporter=list,blob
+      - name: Shard report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: blob-${{ matrix.target.name }}-${{ matrix.target.browser }}-${{ matrix.shard }}
+          path: blob-report
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: traces-${{ matrix.target.name }}-${{ matrix.target.browser }}-${{ matrix.shard }}
+          path: |
+            test-results/web
+            preview.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  report:
+    needs: [linux, other-os]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [linux, macos, windows]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup
+        uses: ./.github/actions/web-setup
+      - name: Shard reports
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: blob-${{ matrix.group }}-*
+          path: all-blob-reports
+          merge-multiple: true
+      - name: One HTML report
+        run: bunx playwright merge-reports --reporter html all-blob-reports
+      - name: Keep the report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-report-${{ matrix.group }}
+          path: playwright-report
+          retention-days: 14
+
+  # each mode needs its own build and servers (AGENTS.md, Commands)
+  modes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: template-site
+            build-env: GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/
+            servers: node tools/serve-static.mjs dist-tmpl 4175
+            waits: http://127.0.0.1:4175/
+            test-env: GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/
+            specs: e2e/web/template-site.spec.ts
+          - mode: picture-site
+            build-env: GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/
+            servers: node tools/serve-static.mjs dist-tmpl 4175 & node tools/serve-static.mjs dist-img 4177 & node tools/serve-static.mjs dist-img1 4178
+            waits: http://127.0.0.1:4175/ http://127.0.0.1:4177/ http://127.0.0.1:4178/
+            test-env: GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_TEST_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/
+            specs: e2e/web/template-site.spec.ts
+          - mode: font-site
+            build-env: GLADOFFICE_FONTS_URL=http://127.0.0.1:4176/
+            servers: node tools/serve-static.mjs dist-font 4176
+            waits: http://127.0.0.1:4176/
+            test-env: GLADOFFICE_TEST_FONTS_URL=http://127.0.0.1:4176/
+            specs: e2e/web/font-site.spec.ts
+          - mode: flow-export
+            build-env: ''
+            servers: cd packages/artboard && bunx vite --config dev/vite.config.ts --port 4400 --strictPort --host 127.0.0.1
+            waits: http://127.0.0.1:4400/render.html
+            test-env: GLADOFFICE_RENDER_URL=http://127.0.0.1:4400/
+            specs: e2e/web/flow-export.spec.ts
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with every pack
+        uses: ./.github/actions/web-setup
+        with:
+          build: 'true'
+          packs: all
+      - name: Build for ${{ matrix.mode }}
+        shell: bash
+        run: env ${{ matrix.build-env }} bun run build:web
+      - name: Install three browser engines
+        run: bunx playwright install --with-deps chromium firefox webkit
+      - name: ${{ matrix.mode }} round trips
+        shell: bash
+        env:
+          GLADOFFICE_TEST_URL: http://127.0.0.1:4174
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report
+          PLAYWRIGHT_HTML_OPEN: never
+        run: |
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          ( ${{ matrix.servers }} ) > servers.log 2>&1 &
+          for url in http://127.0.0.1:4174/ ${{ matrix.waits }}; do
+            for i in {1..90}; do curl -fsS "$url" > /dev/null && break; sleep 1; done
+          done
+          env ${{ matrix.test-env }} bunx playwright test -c e2e/web/playwright.config.ts \
+            ${{ matrix.specs }} --reporter=list,html
+      - name: Report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-report-${{ matrix.mode }}
+          path: playwright-report
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: traces-${{ matrix.mode }}
+          path: |
+            test-results/web
+            preview.log
+            servers.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  styles-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with the hosted fonts
+        uses: ./.github/actions/web-setup
+        with:
+          packs: fonts
+      - name: Build the style site
+        run: bun run build:styles-site
+      - name: Install three browser engines
+        run: bunx playwright install --with-deps chromium firefox webkit
+      # the config serves dist-styles/ on port 4263 itself
+      - name: Style site round trips
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report
+          PLAYWRIGHT_HTML_OPEN: never
+        run: bunx playwright test -c e2e/styles-site/playwright.config.ts --reporter=list,html
+      - name: Report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-report-styles-site
+          path: playwright-report
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: traces-styles-site
+          path: test-results/styles-site
+          retention-days: 7
+          if-no-files-found: ignore

@@ -86,6 +86,7 @@ export const ja = {
   // Export PDF
   appExport: 'エクスポート',
   appExportingPdf: 'PDFをエクスポートしています…',
+  appExportingPdfPage: 'PDFをエクスポートしています… {n} / {total}ページ',
   appExportingHtml: 'HTMLをエクスポートしています…',
   appExportPdf: 'PDFのエクスポート',
   appExportHtml: 'HTMLのエクスポート…',
@@ -116,6 +117,7 @@ export const ja = {
   appExportPdfFontsSubstituted: '埋め込まれていないため、似たフォントで描画しています: {fonts}',
   appExportHtmlCanceled: 'HTMLのエクスポートをキャンセルしました',
   appExportingImages: '画像をエクスポート中…',
+  appExportingImagesPage: '画像をエクスポート中… {n} / {total}ページ',
   appExportImagesProgress: '{count}枚の画像をエクスポート中…',
   appExportImagesDone: '{count}枚の画像を{dir}にエクスポートしました',
   appExportImagesFailed: '画像のエクスポートに失敗しました：{error}',

@@ -4413,12 +4413,26 @@ th.cell-rev-del {
   color: var(--text-dim);
 }
 
+/* the running export's progress, above the preview (docs-pdf-export.md, Progress) */
+.pv-status {
+  color: var(--text);
+}
+
+/* closed while its export runs: still laid out for the export, no longer shown */
+.pagination-preview.pv-hidden {
+  visibility: hidden;
+}
+
 .pv-close {
   border: 1px solid var(--border);
   background: var(--surface);
   border-radius: 4px;
   padding: 4px 14px;
   cursor: pointer;
+}
+
+.pv-close[aria-busy='true'] {
+  cursor: progress;
 }
 
 .pv-close:hover {

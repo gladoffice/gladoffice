@@ -574,6 +574,7 @@ export const es = {
     'La exportación a CSV requiere el libro completamente cargado — espera a que termine la carga.',
   appCsvExportTooLarge: 'La hoja es demasiado grande para exportarla como CSV.',
   appCsvExportCanceled: 'Exportación a CSV cancelada.',
+  appCsvExporting: 'Exportando a CSV…',
   appCsvExported: 'Se exportó {path}.',
   appCsvExportedActiveOnly:
     'Los archivos CSV solo contienen una hoja — se exportó la hoja activa «{name}» a {path}.',
@@ -582,6 +583,7 @@ export const es = {
     'La exportación a TSV requiere el libro completamente cargado — espera a que termine la carga.',
   appTsvExportTooLarge: 'La hoja es demasiado grande para exportarla como TSV.',
   appTsvExportCanceled: 'Exportación a TSV cancelada.',
+  appTsvExporting: 'Exportando a TSV…',
   appTsvExportedActiveOnly:
     'Los archivos TSV solo contienen una hoja — se exportó la hoja activa «{name}» a {path}.',
   appTsvExportFailed: 'No se puede exportar el TSV.',
@@ -593,6 +595,7 @@ export const es = {
     'La exportación a HTML requiere el libro completamente cargado — espera a que termine la carga.',
   appHtmlExportTooLarge: 'Una hoja es demasiado grande para exportarla como HTML.',
   appHtmlExportCanceled: 'Exportación a HTML cancelada.',
+  appHtmlExporting: 'Exportando a HTML…',
   appHtmlExportFailed: 'No se puede exportar el HTML.',
   appFilterSnapshotFailed: 'No se puede tomar una instantánea de los filtros.',
   appColorFiltersUnsaveable:
@@ -600,6 +603,7 @@ export const es = {
   appSheetOrderReadFailed: 'No se puede leer el orden de las hojas — inténtalo de nuevo.',
   appSavingEdits: 'Guardando {count} edición(es)…',
   appSaved: 'Guardado.',
+  appSavingAs: 'Guardando como {format}…',
   appSaveFailed: 'No se puede guardar el libro.',
   appCfRuleUnsaveable:
     'Esta regla de formato condicional no se puede guardar en xlsx — usa otro tipo de regla.',

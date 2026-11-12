@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The shared font picker (docs/spec/fonts.md, Two groups), from the artboard's former
      FontList (from the design editor, Apache-2.0, same author as GladOffice). A search box over one virtualized
-     listbox: "On this device", "GladOffice fonts", then the document's other fonts. The search
+     listbox: "On this device", "GladOffice fonts" (first the Office families drawn with
+     metric-compatible faces, each noting its face), then the document's other fonts. The search
      box keeps focus; ArrowUp and ArrowDown move through the options, Enter picks one.
      A host with its own combobox (Docs' ribbon font box) hides the search box, passes
      the search text and the highlighted family, and steps through the fonts with
@@ -205,7 +206,7 @@
   function choose(row: PickerRow): void {
     if (row.kind === 'list-all') listAll()
     else if (row.kind === 'font') {
-      if (row.group === 'gladoffice' && loads(row.family)) void ensureFont(row.family)
+      if (row.group === 'gladoffice' && !row.face && loads(row.family)) void ensureFont(row.family)
       onPick(row.family)
     }
   }
@@ -241,10 +242,12 @@
 
   /**
    * The face a row previews: its own, except GladOffice families shipped whole, symbol fonts
-   * (their names would draw as pictures) and unavailable names.
+   * (their names would draw as pictures) and unavailable names. An Office family drawn with
+   * a metric-compatible face previews its Office name: the face where the editor declared
+   * it, the UI font otherwise (the picker never downloads it).
    */
   function preview(row: PickerRow & { kind: 'font' }): string | undefined {
-    if (row.group === 'device')
+    if (row.group === 'device' || row.face)
       return isSymbolFontFamily(row.family)
         ? undefined
         : `${JSON.stringify(row.family)}, var(--font-ui)`
@@ -374,11 +377,15 @@
             class:unavailable={row.group === 'document'}
             data-font-family={row.family}
             data-group={row.group}
+            data-face={row.face}
             style:top="{index * ROW_HEIGHT}px"
             onclick={() => choose(row)}
             onkeydown={keydown}
           >
-            <span class="name" style:font-family={face}>{row.family}</span>
+            <span class="label">
+              <span class="name" style:font-family={face}>{row.family}</span>
+              {#if row.face}<span class="face">{row.face}</span>{/if}
+            </span>
             <span class="end">
               {#if sample}<span class="sample" style:font-family={face}>{sample}</span>{/if}
               {#if row.family === value}
@@ -527,6 +534,17 @@
   }
   .row[aria-selected='true'] {
     background: var(--active-bg);
+  }
+  .label {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+  .face {
+    flex: none;
+    color: var(--text-tertiary);
+    font-size: var(--text-sm);
   }
   .name {
     overflow: hidden;

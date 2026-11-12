@@ -111,8 +111,9 @@ export default {
   discard: 'تجاهل التغييرات',
   save: 'حفظ',
   saveReadyTitle: 'ملفك جاهز',
-  saveReadyMessage: '«{name}» جاهز. تابع ليختار المتصفح موقعًا أو ليؤكد الوصول إلى الملف.',
-  continueSaving: 'متابعة الحفظ',
+  saveReadyPrompt:
+    '«{name}» استغرق إعداده بعض الوقت. يحتاج المتصفح إلى نقرة إضافية واحدة لحفظ الملف.',
+  saveReadyAction: 'حفظ الملف',
   saveFormatTitle: 'حفظ باسم',
   saveFormatLabel: 'حفظ بنوع',
   saveFormatNoticeMacros: 'لا تُحفظ وحدات الماكرو بهذا التنسيق.',

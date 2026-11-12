@@ -8,7 +8,7 @@ import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
 import type { DocsHost } from '../src/web/host'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
-import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
+import { setModuleLang, t } from '@gladoffice/docs-core/i18n/locale'
 import {
   exportHtml,
   loadFile,
@@ -340,7 +340,10 @@ it.each(['closed before request', 'closed while waiting', 'replaced while waitin
     }
     expect(await pending).toBe(false)
     expect(context.host.exportFile).not.toHaveBeenCalled()
-    expect(context.setStatus).not.toHaveBeenCalled()
+    // only the click's own feedback (shell.md, Long actions), nothing after the change
+    expect(context.setStatus.mock.calls).toEqual(
+      change === 'closed before request' ? [] : [[t('appExportingHtml')]],
+    )
   },
 )
 
@@ -390,7 +393,8 @@ it('Docs HTML export cancels when a newer open starts before content capture', a
   })
   expect(await exporting).toBe(false)
   expect(context.host.exportFile).not.toHaveBeenCalled()
-  expect(context.setStatus).not.toHaveBeenCalled()
+  // only the click's own feedback (shell.md, Long actions), nothing after the newer open
+  expect(context.setStatus.mock.calls).toEqual([[t('appExportingHtml')]])
   nextSource.reject(new Error('New source unavailable'))
   parsing.next = null
   expect(await opening).toBe('failed')

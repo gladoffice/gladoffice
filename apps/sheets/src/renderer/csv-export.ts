@@ -5,6 +5,7 @@
 /// quoting, CRLF rows. The main process runs the loss warning + save dialog
 /// and writes UTF-8 with a BOM so Excel reopens it correctly.
 
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { MAX_CSV_EXPORT_CHARS } from '../shared/ipc-channels'
 import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
 import { formulaViewSheets } from './formula-view'
@@ -128,6 +129,7 @@ export function csvSheetById(runtime: UniverRuntime | null, sheetId?: string): C
 /// What each format's export says, in the UI language (TSV: editors.md, Export TSV).
 const MESSAGES = {
   csv: {
+    exporting: 'appCsvExporting',
     needsFullLoad: 'appCsvExportNeedsFullLoad',
     tooLarge: 'appCsvExportTooLarge',
     canceled: 'appCsvExportCanceled',
@@ -135,6 +137,7 @@ const MESSAGES = {
     failed: 'appCsvExportFailed',
   },
   tsv: {
+    exporting: 'appTsvExporting',
     needsFullLoad: 'appTsvExportNeedsFullLoad',
     tooLarge: 'appTsvExportTooLarge',
     canceled: 'appTsvExportCanceled',
@@ -166,14 +169,37 @@ export function activeSheetCsvRequest(
   }
 }
 
+/// Save As CSV, TSV or JSON: the status shows and paints before `work` reads the sheet
+/// (editors.md, Sheets output), and clears once the text is made; the shell then writes it.
+export async function withSaveStatus<T>(
+  ctx: Pick<CsvExportContext, 'setMessage'>,
+  format: DelimitedFormat | 'json',
+  work: () => T | Promise<T>,
+): Promise<T> {
+  ctx.setMessage(t('appSavingAs', { format: format.toUpperCase() }))
+  await nextPaint()
+  try {
+    return await work()
+  } finally {
+    ctx.setMessage('')
+  }
+}
+
 export async function handleExportCsv(
   ctx: CsvExportContext,
   format: DelimitedFormat = 'csv',
 ): Promise<void> {
   const messages = MESSAGES[format]
   try {
+    // the status shows before the sheet is read (shell.md, Long actions give immediate,
+    // visible progress); every outcome below replaces it
+    ctx.setMessage(t(messages.exporting))
+    await nextPaint()
     const request = activeSheetCsvRequest(ctx, format)
-    if (request === null) return
+    if (request === null) {
+      ctx.setMessage('')
+      return
+    }
     if (typeof request === 'string') {
       ctx.setMessage(request)
       return

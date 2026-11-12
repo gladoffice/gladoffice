@@ -25,6 +25,7 @@ export default {
   exportAccompaniment: 'Sertakan trek iringan',
   importFailed: 'Gagal mengimpor “{name}”: {reason}. Coba file MusicXML atau MIDI lain.',
   exportFailed: 'Gagal mengekspor lagu ini: {reason}. Coba format ekspor lain.',
+  exporting: 'Mengekspor {format}…',
   interchangeReport: 'Laporan konversi',
   reportDropped: 'Dihilangkan',
   reportApproximated: 'Diaproksimasi',

@@ -330,6 +330,7 @@ export const en = {
   quality: 'Quality',
   fileSize: 'File size: {size}',
   exportFrames: 'Export frames',
+  exportingFrames: 'Exporting frames…',
   pdfPage: 'Page',
   pageOf: 'of {count}',
   jxlUnsupported: 'This browser cannot open JPEG XL images. Open the image in Safari.',

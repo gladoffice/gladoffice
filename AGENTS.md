@@ -123,7 +123,14 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
 - A sparse worktree (template pictures under `packages/templates/assets/img/` and `src/`
   not checked out) builds with `GLADOFFICE_SPARSE_BUILD=1 bun run build:web`; the build is
   marked sparse, `check-web-build` skips only the template-picture checks, and `build:site`
-  refuses it. Never set it for a deploy or in CI; `bun run deploy` refuses a sparse dist/.
+  refuses it. Never set it for a deploy; `bun run deploy` refuses a sparse dist/. The only CI job
+  that sets it is the per-push E2E build in `.github/workflows/web.yml`
+  (`docs/spec/quality.md` → CI).
+
+- CI runs E2E sharded (`docs/spec/quality.md` → CI): Chromium on every push to `main` and
+  on pull requests (a sparse build, without the specs listed in `e2e/web/ci-specs.ts`),
+  all three browsers and the site modes nightly. To repeat a push shard locally:
+  `GLADOFFICE_E2E_SET=push GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --shard 1/8`.
 
 - `e2e/web/flow-export*` needs the artboard render
   harness (`packages/artboard/dev/render.html`) at `GLADOFFICE_RENDER_URL`:

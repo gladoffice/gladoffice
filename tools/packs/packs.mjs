@@ -4,10 +4,10 @@
  * Template pictures and hosted fonts outside git (docs/spec/architecture.md, Large
  * files outside git). Run from anywhere; paths are relative to the repository root.
  *
- *   node tools/packs/packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>] [--group <g,...>]
+ *   node tools/packs/packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>] [--group <g,...>] [--only <g>]
  *       Fetches the files packs.json pins that are not on disk: the template
  *       pictures, the hosted fonts and the model library's files (only the named
- *       groups with --group: img, fonts, models). A pack of an optional group
+ *       groups with --group: img, fonts, models; --only names one). A pack of an optional group
  *       (optional.mjs) that cannot be obtained is not published yet: one line says
  *       so and the fetch goes on. --replace also replaces files whose bytes differ from their pin (after
  *       pulling a regenerated file; local edits are lost). --from (or
@@ -38,6 +38,7 @@ import {
   REPO_ROOT,
   defaultSource,
   fetchPacks,
+  groupsOption,
   pack,
   prune,
   readLock,
@@ -68,7 +69,9 @@ const lock = command === 'hint' ? null : readLock(root)
 if (command === 'fetch') {
   const source = option('--from', process.env.GLADOFFICE_ASSET_PACKS || defaultSource(lock))
   const cache = option('--cache', '')
-  const groups = option('--group', '') ? option('--group', '').split(',') : GROUP_NAMES
+  const groups = option('--group', '')
+    ? option('--group', '').split(',')
+    : groupsOption(option('--only', ''))
   for (const group of groups)
     if (!GROUP_NAMES.includes(group)) fail(`Unknown group ${group}: ${GROUP_NAMES.join(', ')}`)
   try {
@@ -185,6 +188,6 @@ if (command === 'fetch') {
   }
 } else {
   fail(
-    'Usage: packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>] | status | hint | pack | prune <path>... | upload [--run]',
+    'Usage: packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>] [--group <g,...>] [--only <g>] | status | hint | pack | prune <path>... | upload [--run]',
   )
 }

@@ -111,9 +111,9 @@ export default {
   discard: 'Zahodit změny',
   save: 'Uložit',
   saveReadyTitle: 'Soubor je připraven',
-  saveReadyMessage:
-    '„{name}“ je připraven. Pokračujte k výběru umístění nebo potvrzení přístupu k souboru v prohlížeči.',
-  continueSaving: 'Pokračovat v ukládání',
+  saveReadyPrompt:
+    'Příprava souboru „{name}“ chvíli trvala. K uložení potřebuje prohlížeč ještě jedno kliknutí.',
+  saveReadyAction: 'Uložit soubor',
   saveFormatTitle: 'Uložit jako',
   saveFormatLabel: 'Uložit jako typ',
   saveFormatNoticeMacros: 'Makra se v tomto formátu neukládají.',

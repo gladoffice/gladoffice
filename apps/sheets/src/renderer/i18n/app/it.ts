@@ -573,6 +573,7 @@ export const it = {
     "L'esportazione in CSV richiede la cartella di lavoro completamente caricata — attendi la fine del caricamento.",
   appCsvExportTooLarge: 'Il foglio è troppo grande per essere esportato come CSV.',
   appCsvExportCanceled: 'Esportazione CSV annullata.',
+  appCsvExporting: 'Esportazione CSV in corso…',
   appCsvExported: '{path} esportato.',
   appCsvExportedActiveOnly:
     'I file CSV contengono un solo foglio — il foglio attivo “{name}” è stato esportato in {path}.',
@@ -581,6 +582,7 @@ export const it = {
     "L'esportazione in TSV richiede la cartella di lavoro completamente caricata — attendi la fine del caricamento.",
   appTsvExportTooLarge: 'Il foglio è troppo grande per essere esportato come TSV.',
   appTsvExportCanceled: 'Esportazione TSV annullata.',
+  appTsvExporting: 'Esportazione TSV in corso…',
   appTsvExportedActiveOnly:
     'I file TSV contengono un solo foglio — il foglio attivo “{name}” è stato esportato in {path}.',
   appTsvExportFailed: 'Impossibile esportare il TSV.',
@@ -592,6 +594,7 @@ export const it = {
     "L'esportazione in HTML richiede la cartella di lavoro completamente caricata — attendi la fine del caricamento.",
   appHtmlExportTooLarge: 'Un foglio è troppo grande per essere esportato come HTML.',
   appHtmlExportCanceled: 'Esportazione HTML annullata.',
+  appHtmlExporting: 'Esportazione HTML in corso…',
   appHtmlExportFailed: "Impossibile esportare l'HTML.",
   appFilterSnapshotFailed: 'Impossibile acquisire lo stato dei filtri.',
   appColorFiltersUnsaveable:
@@ -599,6 +602,7 @@ export const it = {
   appSheetOrderReadFailed: "Impossibile leggere l'ordine dei fogli — riprova.",
   appSavingEdits: 'Salvataggio di {count} modifica/e…',
   appSaved: 'Salvato.',
+  appSavingAs: 'Salvataggio in {format}…',
   appSaveFailed: 'Impossibile salvare la cartella di lavoro.',
   appCfRuleUnsaveable:
     'Questa regola di formattazione condizionale non può essere salvata in xlsx — usa un altro tipo di regola.',

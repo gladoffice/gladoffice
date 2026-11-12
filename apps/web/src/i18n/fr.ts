@@ -115,9 +115,9 @@ export default {
   discard: 'Ignorer les modifications',
   save: 'Enregistrer',
   saveReadyTitle: 'Votre fichier est prêt',
-  saveReadyMessage:
-    '« {name} » est prêt. Continuez pour laisser votre navigateur choisir un emplacement ou confirmer l’accès au fichier.',
-  continueSaving: 'Continuer l’enregistrement',
+  saveReadyPrompt:
+    'La préparation de « {name} » a pris un moment. Votre navigateur a besoin d’un clic de plus pour enregistrer le fichier.',
+  saveReadyAction: 'Enregistrer le fichier',
   saveFormatTitle: 'Enregistrer sous',
   saveFormatLabel: 'Type de fichier',
   saveFormatNoticeMacros: 'Les macros ne sont pas enregistrées dans ce format.',
