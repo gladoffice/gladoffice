@@ -1,0 +1,205 @@
+# SPDX-License-Identifier: Apache-2.0
+# Keeps only Visio, Publisher and the other small drawing filters in a stripped WebAssembly
+# build (no CorelDRAW, FreeHand, PageMaker, QuarkXPress, Zoner); upstream file changes
+# remain under MPL-2.0.
+diff --git a/filter/Configuration_filter.mk b/filter/Configuration_filter.mk
+index 78405f6f6..4838c8680 100644
+--- a/filter/Configuration_filter.mk
++++ b/filter/Configuration_filter.mk
+@@ -1,5 +1,6 @@
+ #
+ # This file is part of the LibreOffice project.
++# Modified by GladOffice.
+ #
+ # This Source Code Form is subject to the terms of the Mozilla Public
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+@@ -582,13 +583,13 @@ $(eval $(call filter_Configuration_add_types,fcfg_langpack,fcfg_draw_types.xcu,f
+ 	draw_WordPerfect_Graphics \
+ 	draw_Visio_Document \
+ 	draw_Publisher_Document \
+-	draw_CorelDraw_Document \
+-	draw_Corel_Presentation_Exchange \
+-	draw_Freehand_Document \
++	$(if $(ENABLE_WASM_STRIP_EXTRA),,draw_CorelDraw_Document) \
++	$(if $(ENABLE_WASM_STRIP_EXTRA),,draw_Corel_Presentation_Exchange) \
++	$(if $(ENABLE_WASM_STRIP_EXTRA),,draw_Freehand_Document) \
+ 	draw_ClarisWorks \
+-	draw_PageMaker_Document \
+-	draw_QXP_Document \
+-	draw_ZMF_Document \
++	$(if $(ENABLE_WASM_STRIP_EXTRA),,draw_PageMaker_Document) \
++	$(if $(ENABLE_WASM_STRIP_EXTRA),,draw_QXP_Document) \
++	$(if $(ENABLE_WASM_STRIP_EXTRA),,draw_ZMF_Document) \
+ 	MWAW_Bitmap \
+ 	MWAW_Drawing \
+ 	StarOffice_Drawing \
+@@ -604,13 +605,13 @@ $(eval $(call filter_Configuration_add_filters,fcfg_langpack,fcfg_draw_filters.x
+ 	WordPerfectGraphics \
+ 	VisioDocument \
+ 	PublisherDocument \
+-	CorelDrawDocument \
+-	CorelPresentationExchange \
+-	FreehandDocument \
++	$(if $(ENABLE_WASM_STRIP_EXTRA),,CorelDrawDocument) \
++	$(if $(ENABLE_WASM_STRIP_EXTRA),,CorelPresentationExchange) \
++	$(if $(ENABLE_WASM_STRIP_EXTRA),,FreehandDocument) \
+ 	ClarisWorks_Draw \
+-	PageMakerDocument \
+-	QXPDocument \
+-	ZMFDocument \
++	$(if $(ENABLE_WASM_STRIP_EXTRA),,PageMakerDocument) \
++	$(if $(ENABLE_WASM_STRIP_EXTRA),,QXPDocument) \
++	$(if $(ENABLE_WASM_STRIP_EXTRA),,ZMFDocument) \
+ 	MWAW_Bitmap \
+ 	MWAW_Drawing \
+ 	StarOffice_Drawing \
+diff --git a/writerperfect/Library_wpftdraw.mk b/writerperfect/Library_wpftdraw.mk
+index cd2fc2be9..c01bf240f 100644
+--- a/writerperfect/Library_wpftdraw.mk
++++ b/writerperfect/Library_wpftdraw.mk
+@@ -1,6 +1,7 @@
+ # -*- Mode: makefile-gmake; tab-width: 4; indent-tabs-mode: t -*-
+ #
+ # This file is part of the LibreOffice project.
++# Modified by GladOffice.
+ #
+ # This Source Code Form is subject to the terms of the Mozilla Public
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+@@ -26,6 +27,12 @@ $(eval $(call gb_Library_set_include,wpftdraw,\
+ 
+ $(eval $(call gb_Library_set_componentfile,wpftdraw,writerperfect/source/draw/wpftdraw,services))
+ 
++# GladOffice: a stripped WebAssembly build keeps Visio, Publisher and the other small
++# filters, without CorelDRAW, FreeHand, PageMaker, QuarkXPress and Zoner
++$(eval $(call gb_Library_add_componentimpls,wpftdraw, \
++    $(if $(ENABLE_WASM_STRIP_EXTRA),,extended) \
++))
++
+ $(eval $(call gb_Library_use_sdk_api,wpftdraw))
+ 
+ $(eval $(call gb_Library_use_common_precompiled_header,wpftdraw))
+@@ -44,17 +51,31 @@ $(eval $(call gb_Library_use_libraries,wpftdraw,\
+ 	xo \
+ ))
+ 
++ifneq ($(ENABLE_WASM_STRIP_EXTRA),TRUE)
+ $(eval $(call gb_Library_use_externals,wpftdraw,\
+-	boost_headers \
+ 	cdr \
+ 	freehand \
++	pagemaker \
++	qxp \
++	zmf \
++))
++
++$(eval $(call gb_Library_add_exception_objects,wpftdraw,\
++	writerperfect/source/draw/CDRImportFilter \
++	writerperfect/source/draw/CMXImportFilter \
++	writerperfect/source/draw/FreehandImportFilter \
++	writerperfect/source/draw/PageMakerImportFilter \
++	writerperfect/source/draw/QXPImportFilter \
++	writerperfect/source/draw/ZMFImportFilter \
++))
++endif
++
++$(eval $(call gb_Library_use_externals,wpftdraw,\
++	boost_headers \
+ 	mspub \
+ 	mwaw \
+ 	odfgen \
+-	zmf \
+ 	libpng \
+-	pagemaker \
+-	qxp \
+ 	revenge \
+ 	staroffice \
+ 	visio \
+@@ -69,17 +90,11 @@ $(eval $(call gb_Library_use_externals,wpftdraw,\
+ ))
+ 
+ $(eval $(call gb_Library_add_exception_objects,wpftdraw,\
+-	writerperfect/source/draw/CDRImportFilter \
+-	writerperfect/source/draw/CMXImportFilter \
+-	writerperfect/source/draw/FreehandImportFilter \
+ 	writerperfect/source/draw/MSPUBImportFilter \
+ 	writerperfect/source/draw/MWAWDrawImportFilter \
+-	writerperfect/source/draw/PageMakerImportFilter \
+-	writerperfect/source/draw/QXPImportFilter \
+ 	writerperfect/source/draw/StarOfficeDrawImportFilter \
+ 	writerperfect/source/draw/VisioImportFilter \
+ 	writerperfect/source/draw/WPGImportFilter \
+-	writerperfect/source/draw/ZMFImportFilter \
+ ))
+ 
+ # vim: set noet sw=4 ts=4:
+diff --git a/writerperfect/source/draw/wpftdraw.component b/writerperfect/source/draw/wpftdraw.component
+index 1f9ced75a..9640a3c1e 100644
+--- a/writerperfect/source/draw/wpftdraw.component
++++ b/writerperfect/source/draw/wpftdraw.component
+@@ -1,6 +1,7 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <!--
+  * This file is part of the LibreOffice project.
++ * Modified by GladOffice.
+  *
+  * This Source Code Form is subject to the terms of the Mozilla Public
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+@@ -13,16 +14,19 @@
+       constructor="com_sun_star_comp_Draw_CDRImportFilter_get_implementation">
+     <service name="com.sun.star.document.ImportFilter"/>
+     <service name="com.sun.star.document.ExtendedTypeDetection"/>
++    <optional/>
+   </implementation>
+   <implementation name="com.sun.star.comp.Draw.CMXImportFilter"
+       constructor="com_sun_star_comp_Draw_CMXImportFilter_get_implementation">
+     <service name="com.sun.star.document.ImportFilter"/>
+     <service name="com.sun.star.document.ExtendedTypeDetection"/>
++    <optional/>
+   </implementation>
+   <implementation name="com.sun.star.comp.Draw.FreehandImportFilter"
+       constructor="com_sun_star_comp_Draw_FreehandImportFilter_get_implementation">
+     <service name="com.sun.star.document.ImportFilter"/>
+     <service name="com.sun.star.document.ExtendedTypeDetection"/>
++    <optional/>
+   </implementation>
+   <implementation name="com.sun.star.comp.Draw.MSPUBImportFilter"
+       constructor="com_sun_star_comp_Draw_MSPUBImportFilter_get_implementation">
+@@ -53,15 +57,18 @@
+       constructor="org_libreoffice_comp_Draw_PageMakerImportFilter_get_implementation">
+     <service name="com.sun.star.document.ImportFilter"/>
+     <service name="com.sun.star.document.ExtendedTypeDetection"/>
++    <optional/>
+   </implementation>
+   <implementation name="org.libreoffice.comp.Draw.QXPImportFilter"
+       constructor="org_libreoffice_comp_Draw_QXPImportFilter_get_implementation">
+     <service name="com.sun.star.document.ImportFilter"/>
+     <service name="com.sun.star.document.ExtendedTypeDetection"/>
++    <optional/>
+   </implementation>
+   <implementation name="org.libreoffice.comp.Draw.ZMFImportFilter"
+       constructor="org_libreoffice_comp_Draw_ZMFImportFilter_get_implementation">
+     <service name="com.sun.star.document.ImportFilter"/>
+     <service name="com.sun.star.document.ExtendedTypeDetection"/>
++    <optional/>
+   </implementation>
+ </component>
+diff --git a/writerperfect/source/draw/wpftdraw.component.extended b/writerperfect/source/draw/wpftdraw.component.extended
+new file mode 100644
+index 000000000..63b0a2157
+--- /dev/null
++++ b/writerperfect/source/draw/wpftdraw.component.extended
+@@ -0,0 +1,14 @@
++# This file is part of the LibreOffice project.
++#
++# This Source Code Form is subject to the terms of the Mozilla Public
++# License, v. 2.0. If a copy of the MPL was not distributed with this
++# file, You can obtain one at http://mozilla.org/MPL/2.0/.
++#
++# Added by GladOffice: the drawing filters a stripped WebAssembly build leaves out.
++
++com.sun.star.comp.Draw.CDRImportFilter
++com.sun.star.comp.Draw.CMXImportFilter
++com.sun.star.comp.Draw.FreehandImportFilter
++org.libreoffice.comp.Draw.PageMakerImportFilter
++org.libreoffice.comp.Draw.QXPImportFilter
++org.libreoffice.comp.Draw.ZMFImportFilter

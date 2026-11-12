@@ -28,6 +28,16 @@ import { fileURLToPath } from 'node:url'
 
 const PART = 24 * 1024 * 1024
 const MODULES = ['writer', 'impress', 'calc']
+// the open-only formats (docs/spec/viewers.md, More formats) and the import filter each
+// needs in its module's wasm; manifest.json lists a format in `reads` only when it is there
+const OPEN_ONLY = {
+  pages: ['writer', 'PagesImportFilter'],
+  numbers: ['calc', 'NumbersImportFilter'],
+  key: ['impress', 'KeynoteImportFilter'],
+  vsdx: ['impress', 'VisioImportFilter'],
+  vsd: ['impress', 'VisioImportFilter'],
+  pub: ['impress', 'MSPUBImportFilter'],
+}
 const here = fileURLToPath(new URL('./runtime/', import.meta.url))
 const patches = fileURLToPath(new URL('./patches/', import.meta.url))
 
@@ -58,9 +68,6 @@ const manifest = existsSync(manifestPath)
   ? JSON.parse(readFileSync(manifestPath, 'utf8'))
   : { modules: {} }
 manifest.modules ??= {}
-// the iWork formats this build reads (docs/spec/viewers.md, More formats): only Impress
-// keeps libetonyek's Keynote filter; the WebAssembly build strips Pages and Numbers
-manifest.reads = ['key']
 // every argument is checked before anything in <out> changes
 const modules = specs.map((spec) => {
   const [name, paths = ''] = spec.split('=')
@@ -132,10 +139,27 @@ function packageModule(name, instdir, trimmed, staging) {
   // the manifest names the new folder before the old one goes, so it never points at
   // a missing folder, whichever module fails later
   manifest.modules[name] = `convert/${final}/`
+  manifest.reads = reads()
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
   // an older build of this module is no longer listed: it would only add to the site
   for (const old of readdirSync(out))
     if (old.startsWith(`${name}.`) && old !== final)
       rmSync(join(out, old), { recursive: true, force: true })
   console.log(`${final}: ${parts.length} wasm parts, ${(wasm.length / 1048576).toFixed(1)} MiB`)
+}
+
+/** The open-only formats whose import filter the listed modules' wasm holds. */
+function reads() {
+  const found = {}
+  return Object.entries(OPEN_ONLY)
+    .filter(([, [module, filter]]) => {
+      const listed = manifest.modules[module]
+      if (!listed) return false
+      const folder = join(out, '..', listed)
+      const { wasm } = JSON.parse(readFileSync(join(folder, 'parts.json'), 'utf8'))
+      return (found[`${module} ${filter}`] ??= wasm.some((part) =>
+        readFileSync(join(folder, part)).includes(filter),
+      ))
+    })
+    .map(([format]) => format)
 }
