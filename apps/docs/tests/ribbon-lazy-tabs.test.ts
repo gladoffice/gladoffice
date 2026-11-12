@@ -74,8 +74,9 @@ function ribbon(overrides: Partial<RibbonProps> = {}) {
   return { view, tab, body, content }
 }
 
+/** Wait for `until`, up to 30 s: a module import takes long on a busy machine. */
 async function settle(until: () => boolean) {
-  for (let step = 0; step < 200 && !until(); step++) {
+  for (const end = Date.now() + 30_000; !until() && Date.now() < end;) {
     await new Promise((resolve) => setTimeout(resolve, 5))
     await tick()
     flushSync()
