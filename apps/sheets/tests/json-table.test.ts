@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: Apache-2.0
+// JSON as a table (docs/spec/conversions.md, 6. Sheets: JSON and HTML): a JSON list
+// becomes the CSV the engine's text import opens, and the active sheet becomes records.
+import { describe, expect, it } from 'vitest'
+import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { jsonTableCsv, sheetRecordsJson } from '../src/shared/json-table'
+
+/** The rows the CSV open path reads from the JSON text. */
+const rowsOf = (json: string) => {
+  const csv = jsonTableCsv(json)
+  expect(csv).not.toBeNull()
+  return parseCsv(csv!, ',')
+}
+
+describe('JSON as a table', () => {
+  it('an array of objects opens as a sheet with a header row', () => {
+    const json = JSON.stringify([
+      { name: 'Ada, Countess', born: 1815, active: true },
+      { name: 'Grace "Amazing"', tags: ['navy', 'cobol'], born: 1906 },
+      { name: 'Null', born: null, extra: { a: 1 } },
+    ])
+    expect(rowsOf(json)).toEqual([
+      ['name', 'born', 'active', 'tags', 'extra'],
+      ['Ada, Countess', '1815', 'TRUE', '', ''],
+      ['Grace "Amazing"', '1906', '', '["navy","cobol"]', ''],
+      ['Null', '', '', '', '{"a":1}'],
+    ])
+    // a byte-order mark in front of the text is not part of the JSON
+    expect(rowsOf('\uFEFF[{"a":1}]')).toEqual([['a'], ['1']])
+  })
+
+  it('a rows object and an array of arrays open as a sheet', () => {
+    expect(rowsOf('[["x","y"],[1,2],[3]]')).toEqual([['x', 'y'], ['1', '2'], ['3']])
+    expect(rowsOf('{"title":"T","rows":[{"a":1},{"b":2}],"other":[1]}')).toEqual([
+      ['a', 'b'],
+      ['1', ''],
+      ['', '2'],
+    ])
+    // an object whose only list is one
+    expect(rowsOf('{"meta":{"n":1},"items":[{"id":"x"}]}')).toEqual([['id'], ['x']])
+  })
+
+  it('JSON that is not a table is refused', () => {
+    for (const json of [
+      '{"a":1}',
+      '{"a":[1],"b":[2]}',
+      '"text"',
+      '42',
+      '[]',
+      '[1,2,3]',
+      '[{"a":1},[1]]',
+      '{ not json',
+    ])
+      expect(jsonTableCsv(json), json).toBeNull()
+  })
+
+  it('the active sheet saves as an array of typed objects', () => {
+    const display = [
+      ['Name', 'Score', '', 'Name', 'Ok'],
+      ['Ada', '95.5%', 'x', 'Lovelace', 'TRUE'],
+      ['', '', '', '', ''],
+      ['Bob', '1,200', '', '', 'FALSE'],
+    ]
+    const values = [
+      ['Name', 'Score', null, 'Name', 'Ok'],
+      ['Ada', 0.955, 'x', 'Lovelace', true],
+      [null, null, null, null, null],
+      ['Bob', 1200, null, null, false],
+    ]
+    const json = sheetRecordsJson(display, values)
+    expect(json.startsWith('[\n  {\n    "Name": "Ada"')).toBe(true)
+    expect(JSON.parse(json)).toEqual([
+      { Name: 'Ada', Score: 0.955, C: 'x', 'Name 2': 'Lovelace', Ok: true },
+      {},
+      { Name: 'Bob', Score: 1200, Ok: false },
+    ])
+    // a sheet saved as JSON opens again as the same table
+    expect(rowsOf(json)).toEqual([
+      ['Name', 'Score', 'C', 'Name 2', 'Ok'],
+      ['Ada', '0.955', 'x', 'Lovelace', 'TRUE'],
+      ['', '', '', '', ''],
+      ['Bob', '1200', '', '', 'FALSE'],
+    ])
+  })
+})

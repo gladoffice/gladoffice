@@ -1,0 +1,163 @@
+{
+  "title": "Convert OPUS to MP3 free, in your browser, no upload | GladOffice",
+  "description": "Convert .opus voice messages and recordings to MP3 on your own device. Free, no upload, no account. What happens to the 48 kHz rate, mono and file size.",
+  "h1": "Convert OPUS to MP3",
+  "lead": "Turn an `.opus` voice message or recording into an MP3 you can play on any computer, phone or car stereo. The conversion runs in your browser.",
+  "app": "audio",
+  "why": {
+    "h2": "Why convert OPUS to MP3",
+    "text": "Voice messages from chat apps and some recorders are saved as `.opus`. Many media players, email programs and older devices do not play Opus, while MP3 plays almost everywhere.",
+    "src": [
+      "general: Opus in messaging apps; player support for Opus"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Audio app",
+      "text": "Press **Open Audio** on this page. It opens an empty audio document.",
+      "src": [
+        "docs/spec/shell.md › Home, Create (#/new/audio)"
+      ]
+    },
+    {
+      "title": "Open your OPUS file",
+      "text": "Choose File › Open… and pick the `.opus` file. Its waveform appears in a track. The Audio app decodes it with your browser.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.open",
+        "apps/audio/src/formats.ts ACCEPT",
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode"
+      ]
+    },
+    {
+      "title": "Edit it if you like",
+      "text": "Cut out pauses with Effects › Remove silence, or make speech clearer with Effects › Noise reduction.",
+      "src": [
+        "docs/spec/audio.md › Editor",
+        "apps/audio/src/locales/en.ts trim, effects"
+      ]
+    },
+    {
+      "title": "Save as MP3",
+      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type, and save. The new file keeps the name with the new extension.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.saveAs",
+        "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_mp3",
+        "apps/audio/src/mount.svelte.ts save name"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The full length of the message.",
+      "src": [
+        "apps/audio/src/mount.svelte.ts save mix(doc)",
+        "packages/audio-core/src/mix.ts mix",
+        "tools/mp3-wasm/README.md Info frame, encoder delay 528 and end padding"
+      ]
+    },
+    {
+      "text": "The 48 kHz rate at which Opus is always decoded.",
+      "src": [
+        "packages/audio-core/src/sniff.ts sniffRate OpusHead 48000",
+        "apps/audio/src/encode/pcm.ts mp3 rates [32000, 44100, 48000]",
+        "apps/audio/src/encode/stereo.ts stereo"
+      ]
+    },
+    {
+      "text": "Your edits, such as removed silence.",
+      "src": [
+        "apps/audio/src/mount.svelte.ts save mix(doc)",
+        "packages/audio-core/src/mix.ts mix"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The sound is decoded and encoded again as MP3 at 192 kbit/s: a second lossy step.",
+      "src": [
+        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
+        "apps/audio/src/encode/pcm.ts mp3 rates",
+        "apps/audio/src/encode/stereo.ts stereo",
+        "general: generation loss in lossy codecs"
+      ]
+    },
+    {
+      "text": "A mono voice message becomes a stereo MP3 with the same sound in both channels.",
+      "src": [
+        "apps/audio/src/encode/stereo.ts stereo",
+        "packages/audio-core/src/resample.ts remap"
+      ]
+    },
+    {
+      "text": "Voice messages are often encoded at a low bit rate, so the 192 kbit/s MP3 is usually several times larger than the `.opus` file.",
+      "src": [
+        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
+        "general: typical Opus bit rates for speech, RFC 6716"
+      ]
+    },
+    {
+      "text": "Tags in the `OpusTags` header are not copied.",
+      "src": [
+        "tools/mp3-wasm/README.md rewrites no metadata",
+        "apps/audio/src/decode.ts decodeAudio"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "If the file does not open",
+      "paragraphs": [
+        "The Audio app decodes Opus with your browser. If yours cannot, the tab says \"This browser cannot decode\" with the file name; try another current browser. An `.opus` file is an Ogg file, so the same applies to an `.ogg` file with Opus inside."
+      ],
+      "src": [
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode",
+        "general: RFC 7845"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why is the MP3 bigger than the voice message?",
+      "a": "Opus is very efficient for speech, and voice messages use low bit rates. The Audio app writes MP3 at a fixed 192 kbit/s in stereo.",
+      "src": [
+        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
+        "general: Opus speech bit rates, RFC 6716"
+      ]
+    },
+    {
+      "q": "Does the MP3 sound better than the Opus file?",
+      "a": "No. It sounds the same or very slightly worse, because the sound is encoded a second time.",
+      "src": [
+        "general: generation loss in lossy codecs"
+      ]
+    },
+    {
+      "q": "Can I convert several voice messages into one MP3?",
+      "a": "Yes. Open the first one, press Join to add each next one after the end, then save as MP3.",
+      "src": [
+        "docs/spec/audio.md › Editor",
+        "apps/audio/src/controller.svelte.ts join"
+      ]
+    },
+    {
+      "q": "Is the message sent anywhere?",
+      "a": "No. The Audio app decodes and encodes it in your browser, and the MP3 encoder itself comes from GladOffice's own site.",
+      "src": [
+        "AGENTS.md › No third-party requests at runtime",
+        "packages/audio-core/src/encoders/mp3.ts encodeMp3"
+      ]
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/m4a-to-mp3",
+    "convert/aac-to-mp3",
+    "formats/opus",
+    "formats/mp3"
+  ]
+}

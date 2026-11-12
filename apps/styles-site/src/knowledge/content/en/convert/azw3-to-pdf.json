@@ -1,0 +1,138 @@
+{
+  "title": "Convert AZW3 to PDF free, in your browser, no upload | GladOffice",
+  "description": "Convert Kindle AZW3 and AZW books without DRM to PDF on your own device: A5 pages, real selectable text, chapters on new pages. Free, no account.",
+  "h1": "Convert AZW3 to PDF",
+  "lead": "Turn a Kindle AZW3 or AZW book into a PDF you can read, print or share anywhere. The conversion runs in your browser.",
+  "app": "ebook",
+  "why": {
+    "h2": "Why convert AZW3 to PDF",
+    "text": "Outside Kindle devices and apps, few programs open AZW3. A PDF opens in any browser, on any phone or computer, and keeps the same pages when printed.",
+    "src": [
+      "general: AZW3 and PDF reader support; ISO 32000"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the E-book app",
+      "text": "Press **Open E-book** on this page. GladOffice asks for a book.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    },
+    {
+      "title": "Choose your AZW3",
+      "text": "Pick the `.azw3` or `.azw` file, or drop it on the GladOffice window.",
+      "src": [
+        "docs/spec/viewers.md › Shell",
+        "apps/web/src/file-kind.ts ebook"
+      ]
+    },
+    {
+      "title": "Save as PDF",
+      "text": "Choose File › Save As and pick **PDF Document (.pdf)**.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_pdf"
+      ]
+    },
+    {
+      "title": "Choose where to save",
+      "text": "Save the PDF. The AZW3 stays open and unchanged.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every chapter, each starting on a new page.",
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As › PDF",
+        "packages/ebook/tests/pdf-pages.test.ts chapters start a page and blocks are not split unless taller than a page"
+      ]
+    },
+    {
+      "text": "The words as selectable, searchable text.",
+      "src": [
+        "packages/ebook/src/convert/pdf.ts toPdf"
+      ]
+    },
+    {
+      "text": "Pictures, headings, lists, tables, bold and italic.",
+      "src": [
+        "packages/ebook/src/convert/pdf.ts toPdf, PAGE_CSS"
+      ]
+    },
+    {
+      "text": "Title, authors and language in the PDF's properties.",
+      "src": [
+        "packages/ebook/src/convert/pdf.ts setTitle, setAuthor, setLanguage"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fonts embedded in the AZW3 and its own styles are not used: the PDF is set in Carlito, black on white, on A5 pages.",
+      "src": [
+        "packages/ebook/src/convert/pdf.ts PAGE_CSS, toPdf",
+        "docs/spec/viewers.md › E-book › Save As › PDF"
+      ]
+    },
+    {
+      "text": "Each page is also stored as a picture of about 192 dpi, which makes the file larger.",
+      "src": [
+        "packages/pdf-text/src/picture.ts pagePicture"
+      ]
+    },
+    {
+      "text": "The Kindle contents do not become PDF bookmarks, and links are not clickable.",
+      "src": [
+        "packages/ebook/src/convert/pdf.ts toPdf"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I convert Kindle books I bought?",
+      "a": "Usually not. Kindle store books carry DRM or come as KFX, and GladOffice refuses both: \"This book is protected (DRM) and cannot be opened\" or \"KFX books are not supported\".",
+      "src": [
+        "packages/ebook/src/drm.ts refusal",
+        "packages/ebook/src/locales/en.ts protectedBook, kfxBook"
+      ]
+    },
+    {
+      "q": "Why does the PDF not use the book's fonts?",
+      "a": "The PDF writer lays out every book in one font, Carlito, and embeds that font for the selectable text. The book's own fonts are kept when you save as EPUB instead.",
+      "src": [
+        "packages/ebook/src/convert/pdf.ts",
+        "packages/ebook/src/convert/model.ts cleanCss"
+      ]
+    },
+    {
+      "q": "Can I edit the PDF afterwards?",
+      "a": "Yes, in the [PDF app](apps/pdf). If you want to change the text a lot, convert the book to Word instead with **Edit as a document**.",
+      "src": [
+        "apps/web/src/file-kind.ts pdf",
+        "packages/ebook/src/locales/en.ts editAsDocument"
+      ]
+    },
+    {
+      "q": "How long does the conversion take?",
+      "a": "Each page is laid out and drawn in your browser, so a long book takes a while; the time depends on your device.",
+      "src": [
+        "packages/ebook/src/convert/pdf.ts toPdf onProgress"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/azw3-to-epub",
+    "convert/mobi-to-pdf",
+    "convert/epub-to-pdf",
+    "convert/fb2-to-pdf",
+    "formats/azw3",
+    "formats/pdf"
+  ]
+}

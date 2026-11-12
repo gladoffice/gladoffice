@@ -1,0 +1,141 @@
+{
+  "title": "Convert PPT to PDF free, in your browser, no upload | GladOffice",
+  "description": "Convert old PowerPoint 97-2003 PPT files to PDF in your browser. No upload, no account, no PowerPoint needed. One page per slide with selectable text.",
+  "h1": "Convert PPT to PDF",
+  "lead": "Make a PDF from an old PowerPoint 97-2003 deck. GladOffice reads the PPT with a converter that runs in your browser, so the file never leaves your computer.",
+  "app": "slides",
+  "why": {
+    "h2": "Why convert PPT to PDF",
+    "text": "PPT is the binary format of PowerPoint 97 to 2003. Many newer apps, phones and online viewers no longer open it well, while a PDF opens everywhere and keeps the slides as they look.",
+    "src": [
+      "general: PowerPoint 97-2003 format support, Microsoft documentation"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Presentation app",
+      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.ppt` file on Home.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts editors.slides"
+      ]
+    },
+    {
+      "title": "Open the PPT",
+      "text": "Choose File › Open and pick the `.ppt`. The first time, the office converter downloads (about 35 MB); the progress shows with a Cancel button.",
+      "src": [
+        "docs/spec/editors.md › Presentation › .ppt and .odp",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    },
+    {
+      "title": "Check the slides",
+      "text": "If something looks different after the import, a strip above the slides says so, and **Details** lists what changed.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Opening PowerPoint files"
+      ]
+    },
+    {
+      "title": "Export as PDF",
+      "text": "Choose File › Export design, pick **PDF** and press **Export**. The `.ppt` is not changed.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte pdf",
+        "docs/spec/shell.md › Exports"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Everything the converter reads from the PPT. It is LibreOffice's own PowerPoint import, built for the browser.",
+      "src": [
+        "docs/spec/architecture.md › The converter"
+      ]
+    },
+    {
+      "text": "One PDF page per slide, at the deck's slide size.",
+      "src": [
+        "packages/artboard/src/export/pdf.ts exportPdf, PX_TO_PT"
+      ]
+    },
+    {
+      "text": "Selectable text in fonts the PDF can embed, and clickable links.",
+      "src": [
+        "packages/artboard/src/export/pdf.ts exportPdf",
+        "docs/spec/editors.md › Print (Export as PDF)"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The converter does not yet report what it could not carry over from the PPT, so check the slides before you export.",
+      "src": [
+        "docs/spec/architecture.md › The converter (its result has no warnings)"
+      ]
+    },
+    {
+      "text": "Fonts the app has no face for are drawn in a similar font; the import details name them.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Opening PowerPoint files"
+      ]
+    },
+    {
+      "text": "Animations, transitions and speaker notes are not part of the PDF.",
+      "src": [
+        "packages/artboard/src/export/pdf.ts",
+        "packages/artboard/src/export/rasterize.ts"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "When the converter is not available",
+      "paragraphs": [
+        "Opening a PPT needs the office converter. Where it cannot run, the app says \"Opening .ppt and .odp files needs the office converter, which is not available here.\" Once downloaded, the converter stays in the browser's cache and also works offline."
+      ],
+      "src": [
+        "docs/spec/editors.md › Presentation › .ppt and .odp",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why does the first PPT take longer to open?",
+      "a": "The office converter, about 35 MB, downloads the first time. Later PPT files open without that download.",
+      "src": [
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    },
+    {
+      "q": "Is the PPT uploaded to a server for conversion?",
+      "a": "No. The converter is LibreOffice built for the browser and runs on your computer. It is served from GladOffice's own site.",
+      "src": [
+        "docs/spec/architecture.md › The converter",
+        "AGENTS.md › No third-party requests at runtime"
+      ]
+    },
+    {
+      "q": "Can I also keep a PPTX copy?",
+      "a": "Yes. Choose File › Save As and pick `.pptx`. See [PPT to PPTX](convert/ppt-to-pptx).",
+      "src": [
+        "packages/artboard/src/mount.ts saveFormats"
+      ]
+    },
+    {
+      "q": "Can I convert several PPT files into one PDF?",
+      "a": "Yes. In the [PDF app](apps/pdf), choose Home › Create › Combine files and add the decks; PPT is one of the accepted kinds.",
+      "src": [
+        "docs/spec/editors.md › PDF ribbon and adding pages › Add files dialog"
+      ]
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/ppt-to-pptx",
+    "convert/odp-to-pdf",
+    "formats/ppt"
+  ]
+}

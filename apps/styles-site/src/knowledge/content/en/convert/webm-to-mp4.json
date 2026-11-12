@@ -1,0 +1,161 @@
+{
+  "title": "Convert WebM to MP4 free, in your browser, no upload | GladOffice",
+  "description": "Save WebM screen and browser recordings as MP4 on your device. Cut a part first if you like. Free, no upload, no account. What is kept, what may not play.",
+  "h1": "Convert WebM to MP4",
+  "lead": "Turn a WebM recording into an MP4 file. The conversion runs in your browser, so the recording stays on your device.",
+  "app": "video",
+  "why": {
+    "h2": "Why convert WebM to MP4",
+    "text": "Browsers and many screen recorders save WebM. Phones, video editors and some upload forms ask for MP4 instead.",
+    "src": [
+      "general: MediaStream Recording API, W3C (browser recorders write WebM)",
+      "general: WebM support outside browsers varies by platform"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Video app",
+      "text": "Press **Open Video** on this page. GladOffice asks you for a video file.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/src/new-links.ts viewerKinds"
+      ]
+    },
+    {
+      "title": "Choose your WebM",
+      "text": "Pick the `.webm` file. A recording without a length in its header is measured first, so the timeline works.",
+      "src": [
+        "apps/web/src/file-kind.ts video",
+        "packages/viewer-video/src/viewer.svelte.ts loaded"
+      ]
+    },
+    {
+      "title": "Cut off the ends if you want",
+      "text": "Recordings often start and end with you reaching for the mouse. Press **Set start** and **Set end** to keep only the part between.",
+      "src": [
+        "packages/viewer-video/src/locales/en.ts markStart, markEnd",
+        "packages/viewer-video/src/cut.ts"
+      ]
+    },
+    {
+      "title": "Save as MP4",
+      "text": "Choose File › Save As, pick **MP4 Video (.mp4)** under Save as type, and choose where to save.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_mp4",
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The picture size of the recording.",
+      "src": [
+        "packages/viewer-video/src/encode.ts convert (no size option)",
+        "node_modules/mediabunny/src/conversion.ts needsTranscode width, height"
+      ]
+    },
+    {
+      "text": "When you save the whole video: the VP9, VP8 or AV1 picture, copied without re-encoding.",
+      "src": [
+        "packages/viewer-video/src/encode.ts copy boundaryTolerance 0",
+        "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat VIDEO_CODECS"
+      ]
+    },
+    {
+      "text": "The Opus or Vorbis sound, copied into the MP4.",
+      "src": [
+        "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat NON_PCM_AUDIO_CODECS",
+        "node_modules/mediabunny/src/conversion.ts needsTranscode audio"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Because MP4 can hold VP9, VP8 and AV1, the whole video keeps that codec rather than becoming H.264. Players that expect H.264, such as some older phones, TVs and editors, may not play it. Choosing H.264 is not possible today.",
+      "src": [
+        "node_modules/mediabunny/src/conversion.ts needsTranscode (copy when the container holds the codec)",
+        "packages/viewer-video/src/encode.ts convert (no codec option)"
+      ]
+    },
+    {
+      "text": "A part that does not start exactly on a key frame is re-encoded as H.264.",
+      "src": [
+        "packages/viewer-video/src/encode.ts copy boundaryTolerance 0",
+        "node_modules/mediabunny/src/codec.ts VIDEO_CODECS avc first"
+      ]
+    },
+    {
+      "text": "Transparency in a VP9 or VP8 WebM is dropped.",
+      "src": [
+        "node_modules/mediabunny/src/conversion.ts alpha default discard"
+      ]
+    },
+    {
+      "text": "In a browser without WebCodecs, the video is recorded while it plays, so saving takes as long as the video.",
+      "src": [
+        "packages/viewer-video/src/formats.ts Route recorder",
+        "packages/viewer-video/src/encode.ts record"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "If the MP4 does not play somewhere",
+      "paragraphs": [
+        "The Video app copies the WebM's picture into the MP4 and has no setting to re-encode the whole video as H.264 today. If a program needs H.264, the MP4 may not open there. Most browsers and many media players play the WebM itself."
+      ],
+      "src": [
+        "packages/viewer-video/src/encode.ts convert (no codec option)",
+        "node_modules/mediabunny/src/conversion.ts needsTranscode",
+        "general: WebM playback in browsers"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Will the MP4 play on an iPhone or in Windows?",
+      "a": "It depends on the codec inside. The whole video keeps the WebM's VP9, VP8 or AV1 picture, and not every player plays those in an MP4. A player that needs H.264 may refuse it.",
+      "src": [
+        "node_modules/mediabunny/src/conversion.ts needsTranscode",
+        "general: VP9 and AV1 support varies by device"
+      ]
+    },
+    {
+      "q": "Is the sound kept?",
+      "a": "Yes. When you save the whole video, the Opus or Vorbis sound of the WebM is copied into the MP4. A part is re-encoded where it has to be.",
+      "src": [
+        "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat NON_PCM_AUDIO_CODECS",
+        "node_modules/mediabunny/src/conversion.ts needsTranscode audio",
+        "packages/viewer-video/src/encode.ts copy boundaryTolerance 0"
+      ]
+    },
+    {
+      "q": "Why is MP4 missing from Save As?",
+      "a": "Your browser has no H.264 encoder that GladOffice can use. Save as GIF for a short silent clip, or try another browser.",
+      "src": [
+        "packages/viewer-video/src/formats.ts CONTAINERS mp4 avc, videoFormats"
+      ]
+    },
+    {
+      "q": "My recording shows no length. Can I still convert it?",
+      "a": "Yes. Browser recorders often leave the length out of a WebM. The Video app works it out when it opens the file, and the MP4 it writes has a length.",
+      "src": [
+        "packages/viewer-video/src/viewer.svelte.ts loaded",
+        "general: ISO/IEC 14496-12, mvhd duration"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "convert/mp4-to-webm",
+    "convert/webm-to-gif",
+    "convert/mov-to-mp4",
+    "formats/webm",
+    "formats/mp4"
+  ]
+}

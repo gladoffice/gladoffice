@@ -1,0 +1,141 @@
+{
+  "title": "CSS file: what a stylesheet is and how to edit it | GladOffice",
+  "description": "A .css file is a stylesheet that sets the colours, fonts and layout of web pages. Open and edit it with highlighting in your browser, free and without upload.",
+  "h1": "CSS",
+  "name": "Cascading Style Sheets",
+  "lead": "CSS describes how a web page looks: colours, fonts, spacing and layout. A `.css` file holds rules that one or many HTML pages load.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.css`",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`text/css`",
+      "src": [
+        "general: RFC 2318, The text/css Media Type"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Håkon Wium Lie and Bert Bos; a W3C standard",
+      "src": [
+        "general: CSS history, W3C"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Plain text rules",
+      "src": [
+        "general: CSS specifications, W3C"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "CSS modules of the W3C CSS Working Group",
+      "src": [
+        "general: W3C CSS specifications, w3.org/Style/CSS"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a CSS file is",
+      "paragraphs": [
+        "A stylesheet is a list of rules. Each rule has a selector that picks elements, such as `h1` or `.button`, and declarations in curly braces, such as `color: navy;`. When several rules apply to one element, the cascade decides which wins.",
+        "Websites keep their look in `.css` files so that every page shares it. Themes for blogs and site builders, e-book styles and user styles for browsers are CSS too."
+      ],
+      "src": [
+        "general: CSS specifications, W3C; EPUB 3 style sheets"
+      ]
+    },
+    {
+      "h2": "What Code & Text does with CSS",
+      "list": [
+        {
+          "text": "Highlights selectors, properties, values and comments, and closes brackets and quotes as you type.",
+          "src": [
+            "apps/code/src/languages.ts css",
+            "apps/code/src/CodeEditor.svelte closeBrackets"
+          ]
+        },
+        {
+          "text": "Find and Replace with regular expressions, Go to line, and the line and column of the cursor in the status bar.",
+          "src": [
+            "apps/code/src/strings.ts searchRegexp, goToLine, position"
+          ]
+        },
+        {
+          "text": "A `.css` file has no preview of its own. CSS inside an HTML file is shown in that page's preview, without fonts or pictures from other sites.",
+          "src": [
+            "apps/code/src/preview.ts previewKindFor",
+            "docs/spec/editors.md › Code & Text › Remote content"
+          ]
+        },
+        {
+          "text": "Reads UTF-8 and UTF-16 as well as older encodings, and keeps LF or CRLF line endings as the file has them.",
+          "src": [
+            "docs/spec/conversions.md §1",
+            "apps/code/src/CodeEditor.svelte lineSeparator"
+          ]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Opens and saves it with CSS highlighting, search and replace, and line numbers.",
+      "src": [
+        "apps/web/src/file-kind.ts editors code",
+        "apps/code/src/languages.ts css"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I open a CSS file?",
+      "a": "Drop it on GladOffice or choose File › Open. It opens in Code & Text as highlighted text that you can edit and save.",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    },
+    {
+      "q": "Can I see how the styles look?",
+      "a": "Put the CSS in a `<style>` element of an HTML file, or open the HTML page that uses it: Code & Text shows HTML with its inline styles in the preview. A separate `.css` file named by a `<link>` is not loaded.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Remote content",
+        "apps/code/src/inert-html.ts"
+      ]
+    },
+    {
+      "q": "Why are the fonts and background pictures of my CSS missing in the preview?",
+      "a": "The preview loads nothing from other files or sites, so `url()` values and `@import` rules that name another file are removed. Values stored inline as `data:` addresses still work.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Remote content",
+        "apps/code/tests/inert-html.test.ts keeps inline data and drops every remote reference"
+      ]
+    },
+    {
+      "q": "Does Code & Text check my CSS for errors?",
+      "a": "No. It highlights the syntax and matches brackets, but it has no linter or formatter.",
+      "src": [
+        "apps/code/src/CodeEditor.svelte bracketMatching",
+        "apps/code/src/strings.ts"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "formats/html",
+    "formats/js",
+    "formats/ts",
+    "apps/text",
+    "apps/site"
+  ]
+}

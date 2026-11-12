@@ -1,0 +1,142 @@
+{
+  "title": "Convert CSV to PDF free, as a printable table | GladOffice",
+  "description": "Turn a CSV file into a printable PDF table in your browser. Add gridlines, fit the columns to the page and repeat the header row. Free and no upload.",
+  "h1": "Convert CSV to PDF",
+  "lead": "Make a clean, printable PDF table from a CSV export. A few page settings turn raw rows into pages that read well.",
+  "app": "sheet",
+  "why": {
+    "h2": "Why convert CSV to PDF",
+    "text": "A CSV file is raw data: opened as text it is hard to read, and printed it has no columns or page breaks. A PDF shows the same data as a table on fixed pages that anyone can open, print or attach to a report.",
+    "src": [
+      "general: RFC 4180; PDF as a fixed-layout exchange format, ISO 32000"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the CSV",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.csv` file on the window.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "docs/spec/shell.md › Files › Opening"
+      ]
+    },
+    {
+      "title": "Show the grid",
+      "text": "A CSV has no borders. On the Page Layout tab, under Sheet Options › Gridlines, tick **Print** so the cell lines appear in the PDF.",
+      "src": [
+        "apps/sheets/src/chrome/commands.ts PAGE_LAYOUT appGroupSheetOptions appPrintCheck",
+        "apps/sheets/src/renderer/print-settings.ts printGridlines false"
+      ]
+    },
+    {
+      "title": "Fit the columns",
+      "text": "Set Orientation to Landscape and Scale to Fit › Width to 1 page if the table is wide. To repeat the header row on every page, choose Print Titles › Repeat Row 1.",
+      "src": [
+        "apps/sheets/src/chrome/commands.ts PAGE_LAYOUT fitSelect",
+        "apps/sheets/src/renderer/i18n/app/en.ts appRepeatRow1 appLandscape"
+      ]
+    },
+    {
+      "title": "Export PDF",
+      "text": "Choose File › Export PDF… and pick where to save. The CSV file is not changed.",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportPdf",
+        "docs/spec/shell.md › Exports"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every value as the sheet shows it, with leading zeros and long IDs intact because they were read as text.",
+      "src": [
+        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value",
+        "docs/spec/editors.md › Spreadsheet › File › Export PDF"
+      ]
+    },
+    {
+      "text": "Text in any language, drawn as real, searchable PDF text with the needed fonts embedded, including Chinese, Japanese and Korean.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › File › Export PDF"
+      ]
+    },
+    {
+      "text": "Whole rows: a row is never split between two pages.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › File › Print"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Without page settings the PDF is A4 portrait at 100 %, without gridlines, because a CSV carries no page setup.",
+      "src": [
+        "apps/sheets/src/renderer/print-settings.ts",
+        "apps/sheets/src/renderer/print-html.ts PAPER_SIZES"
+      ]
+    },
+    {
+      "text": "Columns keep the sheet's widths, so text longer than its column is cut at the next filled cell. Widen those columns before you export.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › The print layout keeps Excel's cell geometry"
+      ]
+    },
+    {
+      "text": "Print and Export PDF take at most 50,000 cells at a time. For a larger table, set a Print Area on part of it and export the parts one by one.",
+      "src": [
+        "apps/sheets/src/renderer/print-html.ts MAX_PRINT_CELLS",
+        "apps/sheets/src/renderer/i18n/app/en.ts appPrintTooLarge"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why does the app say the print range is too large?",
+      "a": "Print and Export PDF take at most 50,000 cells, for example 5,000 rows of 10 columns. Select part of the table, choose Page Layout › Print Area › Set Print Area, export, and repeat for the next part.",
+      "src": [
+        "apps/sheets/src/renderer/print-html.ts MAX_PRINT_CELLS",
+        "apps/sheets/src/renderer/i18n/app/en.ts appPrintTooLarge appSetPrintArea"
+      ]
+    },
+    {
+      "q": "Why does my PDF have no lines between the cells?",
+      "a": "Gridlines do not print unless you ask for them, as in Excel. Tick Page Layout › Sheet Options › Gridlines › Print before you export.",
+      "src": [
+        "apps/sheets/src/renderer/print-settings.ts printGridlines false",
+        "apps/sheets/src/chrome/commands.ts appGroupSheetOptions"
+      ]
+    },
+    {
+      "q": "How do I repeat the header row on every page?",
+      "a": "Choose Page Layout › Print Titles › Repeat Row 1. The first row then prints at the top of every page.",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appRepeatRow1 appRow1Repeats",
+        "apps/sheets/tests/print-pages.test.ts print pages repeat the title rows on every page"
+      ]
+    },
+    {
+      "q": "Can I make the PDF from only part of the CSV?",
+      "a": "Yes. Select the cells and choose Page Layout › Print Area › Set Print Area. Only that range goes into the PDF.",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appPrintArea appSetPrintArea",
+        "docs/spec/editors.md › Spreadsheet › File › Print"
+      ]
+    },
+    {
+      "q": "Can I combine several CSV files into one PDF?",
+      "a": "Yes. In the [PDF app](apps/pdf), choose Combine files and add the CSV files; each is converted with the same export.",
+      "src": [
+        "docs/spec/editors.md › PDF ribbon › Add files dialog"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "formats/csv",
+    "formats/pdf"
+  ]
+}

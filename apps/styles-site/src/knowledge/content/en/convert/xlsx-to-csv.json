@@ -1,0 +1,173 @@
+{
+  "title": "Convert XLSX to CSV free, in your browser, no upload | GladOffice",
+  "description": "Export an Excel sheet to CSV on your own device. UTF-8 that Excel reads back, values as shown, no upload and no account. Steps, limits and answers.",
+  "h1": "Convert XLSX to CSV",
+  "lead": "Turn a sheet of an Excel workbook into a CSV file that databases, mailing tools and scripts can import. The export runs in your browser.",
+  "app": "sheet",
+  "why": {
+    "h2": "Why convert XLSX to CSV",
+    "text": "Many systems import data only as CSV: databases, online shops, mailing lists, banking and accounting tools, and most programming languages. CSV is plain text, so any program can read it, but it holds one table of values and nothing else.",
+    "src": [
+      "general: CSV as a data exchange format, RFC 4180"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Spreadsheet app",
+      "text": "Press **Open Spreadsheet** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Open your workbook",
+      "text": "Choose File › Open… or drop the `.xlsx` file on the window.",
+      "src": [
+        "docs/spec/shell.md › Files › Opening",
+        "packages/ui/src/strings-file-menu.ts open"
+      ]
+    },
+    {
+      "title": "Pick the sheet",
+      "text": "Click the tab of the sheet you want. A CSV file holds one sheet, and the export takes the active one.",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest",
+        "apps/sheets/src/renderer/i18n/app/en.ts appCsvExportedActiveOnly"
+      ]
+    },
+    {
+      "title": "Export CSV",
+      "text": "Choose File › Export CSV… and pick where to save `<workbook name>.csv`. The workbook stays open as `.xlsx`.",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportCsv",
+        "docs/spec/editors.md › Spreadsheet › File › Export CSV",
+        "docs/spec/shell.md › Exports"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every value as the sheet shows it, with its number format applied: dates, currencies and percentages read as on screen.",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv getDisplayValues"
+      ]
+    },
+    {
+      "text": "The result of every formula, also when the sheet shows formulas instead of results.",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts withoutFormulaView"
+      ]
+    },
+    {
+      "text": "Text in any language: the file is UTF-8 with a byte-order mark, so Excel reads it correctly.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › File › Export CSV",
+        "apps/sheets/src/renderer/csv-export.ts"
+      ]
+    },
+    {
+      "text": "Commas, quotes and line breaks inside a cell: such a field is quoted the way Excel quotes it.",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts csvField"
+      ]
+    },
+    {
+      "text": "The workbook itself, which is not changed by the export.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › File › Export CSV"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Only the active sheet is exported. With more than one sheet, the status message names the sheet it wrote.",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appCsvExportedActiveOnly",
+        "docs/spec/editors.md › Spreadsheet › File › Export CSV"
+      ]
+    },
+    {
+      "text": "Formulas become their results, and formatting, merged cells, charts and pictures are left out.",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts",
+        "apps/sheets/src/renderer/i18n/app/en.ts appDelimitedSaveBody"
+      ]
+    },
+    {
+      "text": "The delimiter is always a comma, and rows end with Windows line endings (CRLF).",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts DELIMITERS csvFromDisplayRows"
+      ]
+    },
+    {
+      "text": "A sheet whose text passes 64 million characters is too large to export, and the app says so.",
+      "src": [
+        "apps/sheets/src/shared/ipc-channels.ts MAX_CSV_EXPORT_CHARS",
+        "apps/sheets/src/renderer/i18n/app/en.ts appCsvExportTooLarge"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Export CSV or Save As",
+      "paragraphs": [
+        "File › Export CSV… writes a copy and leaves your `.xlsx` open, so you can go on editing the workbook. It does not ask about lost formulas first, because the menu item already says CSV.",
+        "A file you opened as `.csv` is different: its Save writes CSV again, and the app warns when the workbook has grown more than values. See [CSV to XLSX](convert/csv-to-xlsx)."
+      ],
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › File › Export CSV",
+        "docs/spec/editors.md › Spreadsheet › CSV and TSV Save"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I export all sheets of a workbook to CSV?",
+      "a": "One at a time: click a sheet's tab, choose File › Export CSV…, and give each file its own name. A CSV file can hold only one sheet.",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest",
+        "general: RFC 4180"
+      ]
+    },
+    {
+      "q": "Can I get a CSV with semicolons instead of commas?",
+      "a": "Export CSV always uses commas. Programs that expect semicolons can usually be told the delimiter when they import. If tabs are fine, use File › Export TSV… instead.",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts DELIMITERS",
+        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportTsv"
+      ]
+    },
+    {
+      "q": "Why do my dates or numbers look different in the CSV?",
+      "a": "They should look as they do on screen, because the export writes the displayed text. A value shown as `1,234.50` is written as `\"1,234.50\"`. Set a plain number format first if the other program needs raw numbers.",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv csvField"
+      ]
+    },
+    {
+      "q": "Will Excel open the CSV with the right characters?",
+      "a": "Yes. The file starts with a UTF-8 byte-order mark, which tells Excel the character set, so accents and non-Latin scripts show correctly.",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts",
+        "docs/spec/editors.md › Spreadsheet › File › Export CSV"
+      ]
+    },
+    {
+      "q": "Why is Export CSV not ready yet on a big workbook?",
+      "a": "A large workbook loads its rows in the background. The export waits until the whole workbook is loaded and says so if you try earlier.",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appCsvExportNeedsFullLoad"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-pdf",
+    "convert/xls-to-csv",
+    "convert/ods-to-csv",
+    "convert/csv-to-tsv"
+  ]
+}

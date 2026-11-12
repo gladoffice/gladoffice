@@ -1,0 +1,142 @@
+{
+  "title": "Convert ODS to XLSX free, in your browser, no upload | GladOffice",
+  "description": "Convert OpenDocument spreadsheets (.ods) to Excel .xlsx in your browser, with LibreOffice doing the reading. Free, no upload, no install, no account.",
+  "h1": "Convert ODS to XLSX",
+  "lead": "Turn a LibreOffice Calc spreadsheet into an Excel workbook for someone who uses Excel. The file is read by LibreOffice running in your browser.",
+  "app": "sheet",
+  "why": {
+    "h2": "Why convert ODS to XLSX",
+    "text": "ODS is the default of LibreOffice and the format many public bodies publish. Excel opens it, but formatting can shift, and many online forms and business tools accept only `.xlsx`. Converting first lets you check the result before you send it.",
+    "src": [
+      "general: OASIS OpenDocument Format; OpenDocument support in Excel, Microsoft documentation"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Spreadsheet app",
+      "text": "Press **Open Spreadsheet** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Open the ODS file",
+      "text": "Choose File › Open… or drop the `.ods` file on the window. The first time, the spreadsheet converter downloads (about 35 MB).",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    },
+    {
+      "title": "Check the sheets",
+      "text": "Look through the sheets. What you see is what the `.xlsx` will hold.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter"
+      ]
+    },
+    {
+      "title": "Save as XLSX",
+      "text": "Choose File › Save As…, pick Excel Workbook (.xlsx) and choose where to save. The `.ods` is not changed.",
+      "src": [
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
+        "apps/web/src/i18n/en.ts saveFormat_xlsx",
+        "docs/spec/shell.md › Save as type"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every sheet with its values and formulas.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter"
+      ]
+    },
+    {
+      "text": "Styles, merged cells and column widths, read by LibreOffice, the program that makes the format.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "e2e/web/sheets-converter.spec.ts ods opens through the converter with its styles"
+      ]
+    },
+    {
+      "text": "Any edits you make before you save the `.xlsx`.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "LibreOffice Basic macros are not kept, because an `.xlsx` file cannot hold macros.",
+      "src": [
+        "general: OASIS OpenDocument Format; Office Open XML macro-enabled formats, Microsoft documentation"
+      ]
+    },
+    {
+      "text": "The converter does not yet list what it could not carry over, so check charts and special formatting after saving.",
+      "src": [
+        "docs/spec/architecture.md › File formats › The converter"
+      ]
+    },
+    {
+      "text": "Where the converter cannot run, the file opens as a new `.xlsx` with values, formulas and date formats only.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Keeping it as ODS",
+      "paragraphs": [
+        "You can also edit the `.ods` and save it as `.ods`: Save writes the format back through the same converter. After a Save As `.xlsx`, the tab works on the new file and keeps saving `.xlsx`."
+      ],
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "apps/sheets/tests/web-bridge.test.ts an opened ods saved as xlsx keeps saving xlsx"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do I need LibreOffice installed to convert ODS?",
+      "a": "No. GladOffice runs its own copy of the LibreOffice converter in your browser. Nothing is installed on your computer.",
+      "src": [
+        "docs/spec/architecture.md › File formats › The converter"
+      ]
+    },
+    {
+      "q": "Can Excel not open ODS directly?",
+      "a": "Current Excel versions can, but some formatting may change. Converting to `.xlsx` first lets you check the result.",
+      "src": [
+        "general: OpenDocument support in Excel, Microsoft documentation"
+      ]
+    },
+    {
+      "q": "Will my formulas still calculate in Excel?",
+      "a": "The converter writes the formulas into the `.xlsx`, and the Spreadsheet app recalculates them. Formulas that use functions only LibreOffice has may show an error in Excel.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "general: LibreOffice Calc functions without an Excel equivalent"
+      ]
+    },
+    {
+      "q": "Can I go back from XLSX to ODS?",
+      "a": "Yes. Choose File › Save As… and pick OpenDocument Spreadsheet (.ods). See [XLSX to ODS](convert/xlsx-to-ods).",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_ods",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats"
+      ]
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-ods",
+    "convert/ods-to-csv",
+    "convert/xls-to-xlsx",
+    "formats/ods",
+    "formats/xlsx"
+  ]
+}

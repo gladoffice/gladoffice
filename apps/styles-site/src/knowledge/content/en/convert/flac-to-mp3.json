@@ -1,0 +1,168 @@
+{
+  "title": "Convert FLAC to MP3 free, in your browser, no upload | GladOffice",
+  "description": "Convert lossless FLAC to MP3 on your own device at 192 kbit/s stereo. Free, no upload. What happens to hi-res rates, tags and cover art.",
+  "h1": "Convert FLAC to MP3",
+  "lead": "Make a small copy of a lossless FLAC for a phone, a car or a player that does not take FLAC. The Audio app does it in your browser, without uploading anything.",
+  "app": "audio",
+  "why": {
+    "h2": "Why convert FLAC to MP3",
+    "text": "FLAC keeps every sample but needs several times the space of an MP3. Some car stereos, older players and websites do not accept FLAC. An MP3 copy plays everywhere and fills less of a phone, while the FLAC stays as your master.",
+    "src": [
+      "general: FLAC and MP3 device support and file sizes"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Audio app",
+      "text": "Press **Open Audio** on this page. It opens an empty audio document.",
+      "src": [
+        "docs/spec/shell.md › Home, Create (#/new/audio)"
+      ]
+    },
+    {
+      "title": "Open your FLAC file",
+      "text": "Choose File › Open… and pick the `.flac` file. Its waveform appears in a track.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.open",
+        "apps/audio/src/formats.ts ACCEPT",
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode"
+      ]
+    },
+    {
+      "title": "Edit it if you like",
+      "text": "Trim silence at the start or end, or use Effects › Loudness match so several tracks play at the same level.",
+      "src": [
+        "docs/spec/audio.md › Editor",
+        "apps/audio/src/locales/en.ts trim, effects"
+      ]
+    },
+    {
+      "title": "Save as MP3",
+      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type, and save. The new file keeps the name with the new extension.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.saveAs",
+        "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_mp3",
+        "apps/audio/src/mount.svelte.ts save name"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The full length, with the MP3's encoder delay and padding recorded so players trim them.",
+      "src": [
+        "tools/mp3-wasm/README.md Info frame, encoder delay 528 and end padding"
+      ]
+    },
+    {
+      "text": "A sample rate of 44.1 or 48 kHz, the rate of most music FLAC files.",
+      "src": [
+        "apps/audio/src/decode.ts sniffRate",
+        "packages/audio-core/src/sniff.ts sniffRate",
+        "apps/audio/src/encode/pcm.ts mp3 rates [32000, 44100, 48000]",
+        "apps/audio/src/encode/stereo.ts stereo"
+      ]
+    },
+    {
+      "text": "Both stereo channels.",
+      "src": [
+        "apps/audio/src/encode/stereo.ts stereo",
+        "packages/audio-core/src/resample.ts remap"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The MP3 is lossy, at a constant 192 kbit/s. The FLAC stays lossless.",
+      "src": [
+        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
+        "apps/audio/src/encode/pcm.ts mp3 rates",
+        "apps/audio/src/encode/stereo.ts stereo"
+      ]
+    },
+    {
+      "text": "High-resolution FLAC at 88.2, 96 or 192 kHz is resampled to 48 kHz.",
+      "src": [
+        "apps/audio/src/encode/pcm.ts mp3 rates [32000, 44100, 48000]",
+        "apps/audio/src/encode/stereo.ts stereo"
+      ]
+    },
+    {
+      "text": "24-bit sound is encoded like any other: MP3 has no bit depth to keep.",
+      "src": [
+        "general: MP3 stores frequency-domain data, ISO/IEC 11172-3"
+      ]
+    },
+    {
+      "text": "The tags (title, artist, album, track number) and the cover picture are not copied into the MP3.",
+      "src": [
+        "tools/mp3-wasm/README.md rewrites no metadata",
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/decode.ts decodeAudio"
+      ]
+    },
+    {
+      "text": "A surround FLAC keeps only its first two channels.",
+      "src": [
+        "packages/audio-core/src/resample.ts remap"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Your music library",
+      "paragraphs": [
+        "Because the tags and cover are not carried over, a music library app will list the new MP3 by its file name. Add the title, artist and cover again in that app, or keep a file name that says what the track is."
+      ],
+      "src": [
+        "tools/mp3-wasm/README.md rewrites no metadata",
+        "apps/audio/src/decode.ts decodeAudio"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Will I hear a difference between the FLAC and the MP3?",
+      "a": "At 192 kbit/s most people hear little or no difference on most music. The difference is real, though, so keep the FLAC as your master copy.",
+      "src": [
+        "general: listening tests of MP3 at 192 kbit/s",
+        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192"
+      ]
+    },
+    {
+      "q": "Are the album tags and cover kept?",
+      "a": "No. The MP3 the Audio app writes has no ID3 tag, so add them again in your music library app.",
+      "src": [
+        "tools/mp3-wasm/README.md rewrites no metadata",
+        "apps/audio/src/decode.ts decodeAudio"
+      ]
+    },
+    {
+      "q": "Can I convert a whole album at once?",
+      "a": "Not yet. The Audio app converts one file at a time.",
+      "src": [
+        "docs/spec/audio.md › Editor",
+        "apps/audio/src/mount.svelte.ts mountEditor"
+      ]
+    },
+    {
+      "q": "Why is my 96 kHz FLAC now 48 kHz?",
+      "a": "The MP3 encoder takes 32, 44.1 or 48 kHz, so the Audio app resamples other rates to 48 kHz first. That is more than people hear.",
+      "src": [
+        "apps/audio/src/encode/pcm.ts mp3 rates [32000, 44100, 48000]",
+        "apps/audio/src/encode/stereo.ts stereo"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/m4a-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/flac",
+    "formats/mp3"
+  ]
+}

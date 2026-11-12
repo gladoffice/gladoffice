@@ -1,0 +1,149 @@
+{
+  "title": "Convert SVG to JPG free, on a white background | GladOffice",
+  "description": "Convert SVG drawings and logos to JPG on your own device. Transparent areas turn white, quality 92. Free, no upload, no account. Size, fonts and answers.",
+  "h1": "Convert SVG to JPG",
+  "lead": "Turn an SVG into a JPG for forms, print shops and programs that want a plain photo format. The browser renders the drawing on your device.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert SVG to JPG",
+    "text": "Some upload forms, marketplaces and print services accept only JPG. A JPG has no transparency, so the drawing gets a solid background, which is often what such services expect.",
+    "src": [
+      "general: JPEG acceptance in upload services; JPEG has no alpha channel, ITU-T T.81"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the SVG",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.svg` file. It opens in the Code & Text app by default.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts editorChoices (svg: code, picture)",
+        "packages/ui/src/strings-file-menu.ts open"
+      ]
+    },
+    {
+      "title": "Switch to the Image app",
+      "text": "Choose File › Open with › Image. The drawing is rendered as a picture.",
+      "src": [
+        "docs/spec/shell.md › Shared editor File menu › New and Open with",
+        "packages/ui/src/strings-file-menu.ts openWith"
+      ]
+    },
+    {
+      "title": "Save as JPEG",
+      "text": "Choose File › Save As… and pick **JPEG Picture (.jpg)** under **Save as type**. A plain File › Save would write a PNG.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_jpeg",
+        "packages/picture-editor/src/shell.svelte.ts mountEditor name (SVG saves as PNG)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The look of the drawing as your browser renders it.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (image element)"
+      ]
+    },
+    {
+      "text": "The size the SVG states in its width and height, up to 4096 pixels on the longer side.",
+      "src": [
+        "docs/spec/picture-editor.md › Formats (SVG drawn at its size)",
+        "packages/picture-editor/src/doc.ts MAX_SIDE"
+      ]
+    },
+    {
+      "text": "Edits you add in the Image app, such as a coloured background layer.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encodeLayers",
+        "packages/picture-editor/src/locales/en.ts newLayer"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Transparent areas become white.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (JPEG on white)"
+      ]
+    },
+    {
+      "text": "The JPG is lossy at quality 92 out of 100. Sharp edges of shapes and text may show faint marks; PNG keeps them clean.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode quality = 0.92",
+        "general: JPEG artefacts around sharp edges"
+      ]
+    },
+    {
+      "text": "The picture is made of pixels and blurs when enlarged.",
+      "src": [
+        "general: raster versus vector graphics"
+      ]
+    },
+    {
+      "text": "Fonts and pictures linked from outside the SVG are not loaded.",
+      "src": [
+        "general: SVG used as an image does not load external resources, W3C SVG Integration"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Logos and line art",
+      "paragraphs": [
+        "JPEG is made for photos. Flat colours and crisp edges, as in most SVG logos and icons, compress better and stay cleaner as PNG. Use JPG only when the place you send it to asks for JPG; otherwise see [SVG to PNG](convert/svg-to-png)."
+      ],
+      "src": [
+        "general: JPEG and PNG suited to different picture content"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I choose a background colour other than white?",
+      "a": "Yes. Add a **New layer**, move it below the drawing, fill it with your colour, then save as JPEG.",
+      "src": [
+        "packages/picture-editor/src/locales/en.ts newLayer fillBackground",
+        "docs/spec/picture-editor.md › Document (the layer list adds and reorders)"
+      ]
+    },
+    {
+      "q": "What size will the JPG be?",
+      "a": "The width and height the SVG states, up to 4096 pixels on the longer side. Choosing another size in the Image app is coming.",
+      "src": [
+        "docs/spec/picture-editor.md › Formats (SVG drawn at its size)",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Image size…)"
+      ]
+    },
+    {
+      "q": "Why are the edges of my logo fuzzy in the JPG?",
+      "a": "JPEG compression blurs sharp edges slightly, even at quality 92. A PNG of the same SVG keeps them crisp.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode quality = 0.92",
+        "general: JPEG artefacts around sharp edges"
+      ]
+    },
+    {
+      "q": "Why does Save make a PNG?",
+      "a": "The Image app does not write SVG, so a plain Save of an SVG writes a PNG. Use File › Save As… to choose JPEG.",
+      "src": [
+        "packages/picture-editor/src/shell.svelte.ts mountEditor",
+        "docs/spec/picture-editor.md › Package"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "convert/svg-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/svg",
+    "formats/jpg"
+  ]
+}

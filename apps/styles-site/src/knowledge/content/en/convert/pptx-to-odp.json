@@ -1,0 +1,128 @@
+{
+  "title": "Convert PPTX to ODP free, PowerPoint to OpenDocument | GladOffice",
+  "description": "Convert PowerPoint PPTX decks to OpenDocument ODP in your browser for LibreOffice Impress. No install, no upload, no account. Steps and what changes.",
+  "h1": "Convert PPTX to ODP",
+  "lead": "Save a PowerPoint deck in the OpenDocument format that LibreOffice Impress uses. The converter runs in your browser, on your computer.",
+  "app": "slides",
+  "why": {
+    "h2": "Why convert PPTX to ODP",
+    "text": "ODP is an OASIS and ISO standard. Some public bodies and schools require OpenDocument files, and LibreOffice users work in it by default.",
+    "src": [
+      "general: OpenDocument Format, OASIS and ISO/IEC 26300"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Presentation app",
+      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.pptx` on Home.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts editors.slides"
+      ]
+    },
+    {
+      "title": "Open your deck",
+      "text": "Choose File › Open and pick the `.pptx`.",
+      "src": [
+        "packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen"
+      ]
+    },
+    {
+      "title": "Save As ODP",
+      "text": "Choose File › Save As and pick `.odp` in the Save as type list. The list shows a caution that the deck is converted.",
+      "src": [
+        "packages/artboard/src/mount.ts saveFormats (notice converter)",
+        "docs/spec/editors.md › Presentation › Save as type"
+      ]
+    },
+    {
+      "title": "Choose where to save",
+      "text": "Pick a folder and a name. The converter writes the ODP, showing its progress. From then on, Save keeps writing `.odp`.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Save as type (a deck saved as .odp keeps saving in that format)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The deck as GladOffice saves it to PowerPoint XML, then turned into ODP by LibreOffice's own export.",
+      "src": [
+        "packages/artboard/src/mount.ts save (convertDeck)",
+        "docs/spec/architecture.md › The converter"
+      ]
+    },
+    {
+      "text": "Your original `.pptx` file.",
+      "src": [
+        "docs/spec/shell.md › Save as type"
+      ]
+    },
+    {
+      "text": "The file's name, with the `.odp` extension.",
+      "src": [
+        "packages/artboard/src/mount.ts save (stem and format)"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "`.odp` is listed only when the converter can write it in your browser. It asks once, for at most 5 seconds, while the deck opens.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Save as type",
+        "packages/artboard/src/mount.ts PROBE_MS"
+      ]
+    },
+    {
+      "text": "PowerPoint and OpenDocument describe slides differently, and the converter does not yet report what did not carry over.",
+      "src": [
+        "docs/spec/architecture.md › The converter (its result has no warnings)"
+      ]
+    },
+    {
+      "text": "The first time, the converter downloads, about 35 MB.",
+      "src": [
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why is .odp missing from Save As?",
+      "a": "The converter could not be reached or cannot write ODP in this browser. Without it, the deck can still be saved as PowerPoint.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Save as type"
+      ]
+    },
+    {
+      "q": "Can I convert ODP back to PPTX?",
+      "a": "Yes. See [ODP to PPTX](convert/odp-to-pptx).",
+      "src": [
+        "packages/artboard/src/mount.ts saveFormats"
+      ]
+    },
+    {
+      "q": "Can I save as the old PPT format too?",
+      "a": "Yes, in the same way: File › Save As lists `.ppt` when the converter can write it.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Save as type"
+      ]
+    },
+    {
+      "q": "Do I need LibreOffice to make an ODP?",
+      "a": "No. The converter is LibreOffice built for the browser and runs inside GladOffice.",
+      "src": [
+        "docs/spec/architecture.md › The converter"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/odp-to-pdf",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

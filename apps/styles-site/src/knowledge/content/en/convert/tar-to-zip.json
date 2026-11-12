@@ -1,0 +1,138 @@
+{
+  "title": "Convert TAR to ZIP free, no upload, no install | GladOffice",
+  "description": "Convert TAR archives to ZIP in your browser. Files, folders, long names and dates kept; the ZIP is compressed. Free, no upload, no account.",
+  "h1": "Convert TAR to ZIP",
+  "lead": "Turn a TAR archive from Linux or macOS into a compressed ZIP that is easy to open on Windows and to send. The conversion runs in your browser.",
+  "app": "archive",
+  "why": {
+    "h2": "Why convert TAR to ZIP",
+    "text": "TAR comes from Unix and is common on Linux and macOS. ZIP is what most people on Windows, and most upload forms, expect. A TAR is also not compressed, while a ZIP is.",
+    "src": [
+      "general: tar and ZIP usage; POSIX ustar format"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Archive app",
+      "text": "Press **Open Archive** on this page. GladOffice asks for an archive.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    },
+    {
+      "title": "Choose your TAR",
+      "text": "Pick the `.tar` file, or drop it on the GladOffice window.",
+      "src": [
+        "apps/web/src/file-kind.ts archive"
+      ]
+    },
+    {
+      "title": "Save as ZIP",
+      "text": "Choose File › Save As and pick **ZIP Archive (.zip)**.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_zip"
+      ]
+    },
+    {
+      "title": "Choose where to save",
+      "text": "Save the ZIP. The TAR stays open and unchanged.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every file and folder, with its path, byte for byte.",
+      "src": [
+        "packages/viewer-archive/src/extract.ts zipOf",
+        "packages/viewer-archive/tests/archive.test.ts Save As ZIP holds every entry"
+      ]
+    },
+    {
+      "text": "Long paths from GNU and pax headers.",
+      "src": [
+        "packages/viewer-archive/src/tar.ts readTar",
+        "packages/viewer-archive/tests/archive.test.ts a tar and a tar.gz list their entries"
+      ]
+    },
+    {
+      "text": "Each file's modified date, from 1980 on.",
+      "src": [
+        "packages/viewer-archive/src/tar.ts readTar mtime",
+        "packages/viewer-archive/src/extract.ts zipOf"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The files are compressed with Deflate, so the ZIP is usually smaller than the TAR.",
+      "src": [
+        "packages/viewer-archive/src/extract.ts zipOf level 6",
+        "general: tar stores files uncompressed"
+      ]
+    },
+    {
+      "text": "Unix permissions, owners and groups are not kept, so an executable script loses its executable mark.",
+      "src": [
+        "packages/viewer-archive/src/extract.ts zipOf",
+        "packages/viewer-archive/src/tar.ts readTar"
+      ]
+    },
+    {
+      "text": "Symbolic links, hard links and device entries are left out.",
+      "src": [
+        "packages/viewer-archive/src/tar.ts readTar"
+      ]
+    },
+    {
+      "text": "Paths are cleaned: no absolute paths or `..`, and characters Windows does not allow become `_`.",
+      "src": [
+        "packages/viewer-archive/src/archive.ts safePath"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Will my scripts still be executable after unzipping?",
+      "a": "No. The ZIP does not keep Unix permissions, so you need to mark them as executable again, for example with `chmod +x`. Keep the TAR if permissions matter.",
+      "src": [
+        "packages/viewer-archive/src/extract.ts zipOf",
+        "general: Unix file permissions, chmod"
+      ]
+    },
+    {
+      "q": "Can I convert .tar.gz or .tgz to ZIP?",
+      "a": "Yes, the same way. See [GZ to ZIP](convert/gz-to-zip).",
+      "src": [
+        "packages/viewer-archive/src/gzip.ts readGzip"
+      ]
+    },
+    {
+      "q": "What about .tar.bz2 or .tar.xz?",
+      "a": "They do not open in GladOffice, so they cannot be converted here.",
+      "src": [
+        "apps/web/src/file-kind.ts binaryExtensions"
+      ]
+    },
+    {
+      "q": "Is there a size limit?",
+      "a": "Yes. One file may unpack to 500 MB and all files together to 2 GB. A file over the limit is listed but cannot be unpacked, and then the ZIP cannot be written.",
+      "src": [
+        "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT",
+        "packages/viewer-archive/src/extract.ts zipOf"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/gz-to-zip",
+    "convert/7z-to-zip",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ]
+}

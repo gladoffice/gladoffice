@@ -2545,6 +2545,6 @@ export default {
     'Musik mulai diputar bersama halaman di “Presentasikan” dan di situs yang diekspor.',
   'Rendering…': 'Merender…',
   'The music could not be added.': 'Musik tidak dapat ditambahkan.',
-  'Edit picture in a new tab': 'Edit picture in a new tab',
-  'Edit in the Music editor': 'Edit in the Music editor',
+  'Edit picture in a new tab': 'Edit gambar di tab baru',
+  'Edit in the Music editor': 'Edit di editor musik',
 } satisfies Record<MessageKey, string>

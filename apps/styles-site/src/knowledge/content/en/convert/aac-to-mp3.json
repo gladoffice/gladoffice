@@ -1,0 +1,160 @@
+{
+  "title": "Convert AAC to MP3 free, in your browser, no upload | GladOffice",
+  "description": "Convert a raw .aac audio stream to MP3 on your own device, at 192 kbit/s stereo. Free, no upload, no account. What changes, and answers.",
+  "h1": "Convert AAC to MP3",
+  "lead": "Turn a bare `.aac` file from a recorder, a stream or a video tool into an MP3 that plays on any device. The Audio app does it in your browser.",
+  "app": "audio",
+  "why": {
+    "h2": "Why convert AAC to MP3",
+    "text": "A bare `.aac` file is AAC sound without a container. Some players, editors and websites do not accept it, and it has little room for tags. An MP3 copy plays almost everywhere.",
+    "src": [
+      "general: ADTS streams, ISO/IEC 13818-7"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Audio app",
+      "text": "Press **Open Audio** on this page. It opens an empty audio document.",
+      "src": [
+        "docs/spec/shell.md › Home, Create (#/new/audio)"
+      ]
+    },
+    {
+      "title": "Open your AAC file",
+      "text": "Choose File › Open… and pick the `.aac` file. Its waveform appears in a track. The Audio app decodes it with your browser.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.open",
+        "apps/audio/src/formats.ts ACCEPT",
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode"
+      ]
+    },
+    {
+      "title": "Edit it if you like",
+      "text": "Select a part and press Trim to keep only that part, or use Effects › Normalize or Loudness match. Each change can be undone.",
+      "src": [
+        "docs/spec/audio.md › Editor",
+        "apps/audio/src/locales/en.ts trim, effects"
+      ]
+    },
+    {
+      "title": "Save as MP3",
+      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type, and save. The new file keeps the name with the new extension.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.saveAs",
+        "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_mp3",
+        "apps/audio/src/mount.svelte.ts save name"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The full length of the sound.",
+      "src": [
+        "apps/audio/src/mount.svelte.ts save mix(doc)",
+        "packages/audio-core/src/mix.ts mix",
+        "tools/mp3-wasm/README.md Info frame, encoder delay 528 and end padding"
+      ]
+    },
+    {
+      "text": "Stereo channels.",
+      "src": [
+        "apps/audio/src/encode/stereo.ts stereo",
+        "packages/audio-core/src/resample.ts remap"
+      ]
+    },
+    {
+      "text": "Your edits, mixed from all tracks.",
+      "src": [
+        "apps/audio/src/mount.svelte.ts save mix(doc)",
+        "packages/audio-core/src/mix.ts mix"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The AAC is decoded and encoded again as MP3 at 192 kbit/s: a second lossy step.",
+      "src": [
+        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
+        "apps/audio/src/encode/pcm.ts mp3 rates",
+        "apps/audio/src/encode/stereo.ts stereo",
+        "general: generation loss in lossy codecs"
+      ]
+    },
+    {
+      "text": "The MP3 is at 32, 44.1 or 48 kHz; any other rate is resampled to 48 kHz.",
+      "src": [
+        "apps/audio/src/encode/pcm.ts mp3 rates [32000, 44100, 48000]",
+        "apps/audio/src/encode/stereo.ts stereo"
+      ]
+    },
+    {
+      "text": "A mono stream becomes a stereo MP3 with the same sound in both channels.",
+      "src": [
+        "apps/audio/src/encode/stereo.ts stereo",
+        "packages/audio-core/src/resample.ts remap"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Saving an AAC file as it is",
+      "paragraphs": [
+        "The Audio app does not write bare `.aac` files. If you edit an AAC file and press Save, it becomes a WAV of the same name and the original stays as it was. To keep AAC sound, save as **M4A Audio, AAC** in a browser that encodes AAC."
+      ],
+      "src": [
+        "apps/web/src/file-kind.ts editors.audio openOnly aac",
+        "apps/audio/src/mount.svelte.ts converted",
+        "apps/audio/src/formats.ts availableFormats",
+        "docs/spec/music.md › M4A (AAC)",
+        "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is AAC better than MP3?",
+      "a": "At the same bit rate AAC usually sounds better. Convert to MP3 when a device or program needs it, not for quality.",
+      "src": [
+        "general: AAC and MP3 codec comparisons"
+      ]
+    },
+    {
+      "q": "Why does Save turn my AAC file into a WAV?",
+      "a": "The Audio app writes AAC only inside M4A files, so Save writes a WAV of the same name. Use File › Save As to choose MP3 or M4A.",
+      "src": [
+        "apps/audio/src/mount.svelte.ts converted",
+        "apps/audio/src/formats.ts FORMATS"
+      ]
+    },
+    {
+      "q": "Should I convert to M4A instead?",
+      "a": "If the device takes M4A, yes: the sound stays AAC, though it is still encoded again at 192 kbit/s. Firefox cannot write M4A. See [M4A](formats/m4a).",
+      "src": [
+        "apps/audio/src/formats.ts aacConfig, AAC_BITRATE = 192000",
+        "apps/audio/src/encode/m4a.ts encodeM4a",
+        "apps/audio/src/formats.ts availableFormats",
+        "docs/spec/music.md › M4A (AAC)",
+        "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes"
+      ]
+    },
+    {
+      "q": "Are tags kept?",
+      "a": "No. The MP3 the Audio app writes has no tags.",
+      "src": [
+        "tools/mp3-wasm/README.md rewrites no metadata",
+        "apps/audio/src/decode.ts decodeAudio"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/opus-to-mp3",
+    "convert/wav-to-mp3",
+    "formats/aac",
+    "formats/mp3"
+  ]
+}
