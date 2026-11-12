@@ -264,7 +264,14 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
     place, fill, stroke, opacity, id and animation; no longer editable as text). The
     glyphs come from the same font files as Embed fonts, laid out with the suite's
     fontkit (`@gladoffice/pdf-text`, as the PDF writers; kerning included), anchored as
-    the text's Left, Center or Right.
+    the text's Left, Center or Right. An imported `letter-spacing` (the layer's own, else
+    its nearest group's; `normal`, a number, `px` or `em`) adds its space after every
+    character, as browsers do (ligatures off then); another unit keeps the layer as
+    `<text>`. Limits: an imported text's plain `<tspan>`s are joined into its text on
+    import (their own styling is not kept), so the outline draws that text; a text whose
+    `<tspan>`s carry their own positions is kept markup, not a text layer, and stays as
+    written; a text layer with kept child markup (a `<title>`, an animation) stays
+    `<text>`.
   - **Font names only:** today's output, byte for byte: `font-family` names, smallest
     file, may draw in another font where the font is not installed.
   - A family the export cannot carry (a device font without granted access or whose
@@ -647,7 +654,8 @@ Exclude for two shapes`
 - `the export preview runs no script`
 - Text in exported SVGs (`io/svg-text-export.test.ts`): `embedded fonts carry only the
 font slices the text needs`, `every character of the text is in an embedded face`,
-  `outlines leave no text element`, `font names only equals the plain export`, `a family
+  `outlines leave no text element`, `outlines apply letter-spacing and keep other units as
+text`, `font names only equals the plain export`, `a family
 the export cannot carry stays a name and is reported`; (`ExportDialog.test.ts`): `the
 text choice shows only for the SVG tabs and is remembered`, `raster exports carry the
 embedded fonts`; E2E (`e2e/web/svg-export.spec.ts`): `an SVG export embeds fonts,

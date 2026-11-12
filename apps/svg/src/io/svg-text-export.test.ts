@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { HOSTED, inRange } from '@gladoffice/fonts'
 import { fontFileUrl } from '@gladoffice/fonts/urls'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createBlankProject, createText } from '../model/factories'
+import { createBlankProject, createGroup, createText } from '../model/factories'
 import type { Project, TextNode } from '../model/types'
 import { exportAnimatedSvg } from './animated-svg-export'
 import { exportStaticSvg } from './svg-export'
@@ -101,6 +101,57 @@ describe('text in exported SVGs', () => {
       expect(svg).toContain(`<path transform="translate(40 80)"`)
     }
   })
+
+  it('outlines apply letter-spacing and keep other units as text', async () => {
+    const xs = (d: string) => [...d.matchAll(/(-?[\d.]+) -?[\d.]+/g)].map((m) => Number(m[1]))
+    const right = (d: string) => Math.max(...xs(d))
+    const left = (d: string) => Math.min(...xs(d))
+    const spaced = (spacing?: string, textAnchor: TextNode['textAnchor'] = 'start') =>
+      createText({
+        text: 'Hi',
+        fontFamily: INTER,
+        fontSize: 20,
+        textAnchor,
+        ...(spacing ? { attrs: { 'letter-spacing': spacing } } : {}),
+      })
+    const nodes = [
+      spaced(),
+      spaced('10'),
+      spaced('0.5em'),
+      spaced('10px', 'end'),
+      spaced(undefined, 'end'),
+      spaced('5%'),
+    ]
+    const project = textProject()
+    const drawing: Project = {
+      ...project,
+      nodes: { ...project.nodes, ...Object.fromEntries(nodes.map((node) => [node.id, node])) },
+      rootIds: [...project.rootIds, ...nodes.map((node) => node.id)],
+    }
+    const { outlines, missing } = await prepareSvgText(drawing, 'outline')
+    expect(missing).toEqual([])
+    const [plain, px, em, endSpaced, end] = nodes.map((node) => outlines!.get(node.id))
+    // one gap between H and i: the i moves right by the spacing, the H stays
+    expect(left(px!)).toBeCloseTo(left(plain!), 2)
+    expect(right(px!) - right(plain!)).toBeCloseTo(10, 1)
+    // 0.5em of a 20 px font is 10 px
+    expect(em).toBe(px)
+    // Right ends after the trailing space too: everything moves left by two spacings
+    expect(left(end!) - left(endSpaced!)).toBeCloseTo(20, 1)
+    // a unit the outline cannot place stays text
+    expect(outlines!.has(nodes[5]!.id)).toBe(false)
+
+    // a group's letter-spacing reaches the text inside it
+    const inner = spaced()
+    const group = createGroup({ children: [inner.id], attrs: { 'letter-spacing': '10' } })
+    const grouped: Project = {
+      ...project,
+      nodes: { ...project.nodes, [group.id]: group, [inner.id]: inner },
+      rootIds: [...project.rootIds, group.id],
+    }
+    const nested = await prepareSvgText(grouped, 'outline')
+    expect(nested.outlines!.get(inner.id)).toBe(px)
+  }, 60_000)
 
   it('font names only equals the plain export', async () => {
     const project = textProject({ text: 'Hello', fontFamily: INTER })
