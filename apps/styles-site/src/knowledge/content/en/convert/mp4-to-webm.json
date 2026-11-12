@@ -69,7 +69,7 @@
   ],
   "changes": [
     {
-      "text": "WebM cannot hold H.264 or H.265, so the picture is always re-encoded: as VP9 where your browser encodes it, else AV1, else VP8. Some quality is lost.",
+      "text": "WebM cannot hold H.264 or H.265, so such a picture is always re-encoded: as VP9 where your browser encodes it, else AV1, else VP8. Some quality is lost.",
       "src": [
         "node_modules/mediabunny/src/output-format.ts WebMOutputFormat getSupportedCodecs",
         "packages/viewer-video/src/formats.ts CONTAINERS webm codecs",
@@ -94,10 +94,10 @@
     {
       "h2": "Which browsers can write WebM",
       "paragraphs": [
-        "The Video app asks your browser, when the video opens, whether it can encode VP9, VP8 or AV1 at the video's size, first through WebCodecs and then through its recorder. WebM is listed in Save As only when one of them works. Animated GIF is always listed."
+        "The Video app asks your browser, when the video opens, whether it can encode VP9, VP8 or AV1 at the video's size (at most 1080p for this check), first through WebCodecs and then through its recorder. WebM is listed in Save As only when one of them works. Animated GIF is always listed."
       ],
       "src": [
-        "packages/viewer-video/src/formats.ts browserEnv, videoFormats",
+        "packages/viewer-video/src/formats.ts browserEnv, videoFormats (probe capped at 1920 × 1080)",
         "packages/viewer-video/tests/formats.test.ts Save As lists only the formats this browser encodes"
       ]
     }
