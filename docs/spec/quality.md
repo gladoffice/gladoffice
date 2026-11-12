@@ -871,6 +871,11 @@ reduced motion` (`packages/ui/tests/scroll-into-view.test.ts`).
   asynchronous commit keep their own timer. Acceptance: `yieldToMain uses scheduler.yield
 where the browser has it`, `yieldToMain falls back to a new task without scheduler.yield`
   (`packages/platform/tests/yield-to-main.test.ts`).
+- **Progress bars** are `<progress>` elements styled with theme tokens (the editor
+  download bar in the shell's loading screen, the artboard's video export), not `div`s with
+  `role="progressbar"`. Acceptance (E2E): `a slow first open shows a download bar that
+advances and is gone at mount` (`e2e/web/editor-download.spec.ts`), `Cancel stops a video
+export and saves nothing` (`e2e/web/video-export.spec.ts`).
 
 ## Release process
 

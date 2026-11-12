@@ -57,16 +57,12 @@
       {#if tab.download !== undefined}
         <!-- outside the live region, which would announce every step -->
         <div class="editor-download">
-          <div
-            class="download-track"
-            role="progressbar"
+          <progress
+            class="download-bar"
             aria-label={t('downloadingEditor', { name: t(`label_${tab.kind}`) })}
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow={Math.round(tab.download * 100)}
-          >
-            <span class="download-fill" style:inline-size="{tab.download * 100}%"></span>
-          </div>
+            max="100"
+            value={tab.download * 100}
+          ></progress>
           <span>{downloadCaption(tab)}</span>
         </div>
       {/if}
