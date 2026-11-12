@@ -31,8 +31,9 @@ const denseLeft: LayoutFeatures = {
 }
 
 describe('layout library', () => {
-  test('twelve options that pass the checker', () => {
-    expect(options).toHaveLength(12)
+  // twelve, and masonry since 2026-11-12 (stylepick.md §3)
+  test('thirteen options that pass the checker', () => {
+    expect(options).toHaveLength(13)
     const bad: string[] = []
     for (const o of options) checkLayout(o.values, (m) => bad.push(`${o.id}: ${m}`))
     expect(bad).toEqual([])

@@ -1983,7 +1983,8 @@
         "early-raytrace": {},
         "cad-render": {},
         "blobject": {},
-        "hand-painted-3d-game": {}
+        "hand-painted-3d-game": {},
+        "liquid-chrome": {}
       },
       "voice": {
         "picture": ["scale-in", "card-flip", "glass-focus"],

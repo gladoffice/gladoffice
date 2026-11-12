@@ -104,3 +104,24 @@ describe('ground centre', () => {
     expect(groundCenterOf(camera)).toEqual([2, 0, 5])
   })
 })
+
+describe('shadows', () => {
+  test('a shadow meets its object without speckle or a gap: blur radius and biases', async () => {
+    const { DirectionalLight, Sphere, Vector3 } = await import('three')
+    const { RIG, shadowFit } = await import('../src/view/rig')
+    const light = new DirectionalLight()
+    light.position.set(2, 4, 3)
+    light.updateMatrixWorld()
+    const sphere = new Sphere(new Vector3(), 4)
+    const { shadow, camera } = shadowFit(light, sphere)
+    // three's PCF samples five noise-rotated taps: a wide radius speckles the contact edge
+    expect(shadow.radius).toBeGreaterThanOrEqual(1)
+    expect(shadow.radius).toBeLessThanOrEqual(2)
+    // the normal bias is a texel or two of the map, so no acne and no peter-panning
+    const texel = (camera.right - camera.left) / RIG.shadowMap
+    expect(shadow.normalBias).toBeGreaterThanOrEqual(texel)
+    expect(shadow.normalBias).toBeLessThanOrEqual(4 * texel)
+    expect(shadow.bias).toBeLessThan(0)
+    expect(shadow.bias).toBeGreaterThan(-0.002)
+  })
+})

@@ -27,6 +27,7 @@ export default {
   'menu.edit.sendToBack': 'Send to Back',
   'menu.view.designMode': 'وضع التصميم',
   'menu.view.animateMode': 'وضع التحريك',
+  'menu.view.snap': 'Snap',
   'menu.help.shortcuts': 'اختصارات لوحة المفاتيح',
 
   'mode.switch': 'وضع المحرر',

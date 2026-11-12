@@ -25,6 +25,7 @@ export const en = {
   'menu.edit.sendToBack': 'Send to Back',
   'menu.view.designMode': 'Design Mode',
   'menu.view.animateMode': 'Animate Mode',
+  'menu.view.snap': 'Snap',
   'menu.help.shortcuts': 'Keyboard Shortcuts',
 
   'mode.switch': 'Editor mode',

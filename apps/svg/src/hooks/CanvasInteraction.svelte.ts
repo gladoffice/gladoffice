@@ -19,6 +19,8 @@ import {
   unionBBoxes,
 } from '../model/geometry'
 import type { BBox, Matrix } from '../model/geometry'
+import { SNAP_PX, snapBox, snapGuides, snapOffset, snapTargets } from '../model/snap'
+import type { SnapGuide, SnapTargets } from '../model/snap'
 import type { BoneId, NodeId, PathNode, Project, Transform, Vec2 } from '../model/types'
 import { boneTip } from '../bones/edit'
 import {
@@ -29,6 +31,7 @@ import {
 } from '../store/bone-actions'
 import { SetNodePropsCommand } from '../store/commands'
 import type { NodePropsPatch } from '../store/commands'
+import { duplicateSelection } from '../store/editor-actions'
 import type { Editor, ToolName } from '../store/editor.svelte'
 import { isEditableNode } from '../store/node-edit-actions'
 import { pictureFileOf, placeDomFile } from '../store/place-image'
@@ -72,7 +75,19 @@ interface TextDraft {
 type Gesture =
   | { kind: 'pan'; pointerId: number; startClient: Vec2; startPan: Vec2 }
   | { kind: 'marquee'; pointerId: number; start: Vec2; current: Vec2; additive: boolean }
-  | { kind: 'move'; pointerId: number; start: Vec2; nodes: TransformSnapshot[]; mergeKey: string }
+  | {
+      kind: 'move'
+      pointerId: number
+      start: Vec2
+      nodes: TransformSnapshot[]
+      mergeKey: string
+      /** The moving selection's box when the drag started. */
+      box: BBox | null
+      /** Alt was held: the first move duplicates the selection and moves the copies. */
+      duplicate: boolean
+      /** Computed on the first snapping move (after an Alt-drag's copy exists). */
+      targets: SnapTargets | null
+    }
   | {
       kind: 'scale'
       pointerId: number
@@ -80,6 +95,7 @@ type Gesture =
       handle: ScaleHandle
       nodes: TransformSnapshot[]
       mergeKey: string
+      targets: SnapTargets | null
     }
   | {
       kind: 'rotate'
@@ -137,14 +153,19 @@ function constrainedEnd(tool: ShapeDraft['tool'], start: Vec2, end: Vec2, shift:
   }
 }
 
-function visibleUnlockedLeafIds(project: Project): NodeId[] {
+/** Visible leaf shapes; locked ones too with `includeLocked`; never inside `skip`. */
+function visibleLeafIds(
+  project: Project,
+  includeLocked = false,
+  skip: ReadonlySet<NodeId> = new Set(),
+): NodeId[] {
   const result: NodeId[] = []
   const visit = (id: NodeId, hidden: boolean, locked: boolean, ancestors: Set<NodeId>) => {
     const node = project.nodes[id]
-    if (!node || ancestors.has(id)) return
+    if (!node || ancestors.has(id) || skip.has(id)) return
     const nextHidden = hidden || !node.visible
     const nextLocked = locked || node.locked
-    if (nextHidden || nextLocked) return
+    if (nextHidden || (nextLocked && !includeLocked)) return
     if (node.type !== 'group') {
       result.push(id)
       return
@@ -245,6 +266,28 @@ function scaleFixedPoint(handle: ScaleHandle, bbox: BBox): Vec2 {
   }
 }
 
+/** The guides on the dragged edges of a resized box (Shift may move them off the pointer). */
+function scaledEdgeGuides(
+  handle: ScaleHandle,
+  bbox: BBox,
+  fixed: Vec2,
+  factors: Vec2,
+  targets: SnapTargets,
+): SnapGuide[] {
+  const x1 = fixed.x + (bbox.x - fixed.x) * factors.x
+  const x2 = fixed.x + (bbox.x + bbox.width - fixed.x) * factors.x
+  const y1 = fixed.y + (bbox.y - fixed.y) * factors.y
+  const y2 = fixed.y + (bbox.y + bbox.height - fixed.y) * factors.y
+  const box = normalizedBox({ x: x1, y: y1 }, { x: x2, y: y2 })
+  const edgeX = handle.includes('w') ? x1 : handle.includes('e') ? x2 : null
+  const edgeY = handle.includes('n') ? y1 : handle.includes('s') ? y2 : null
+  const on = (edge: number | null, position: number) =>
+    edge !== null && Math.abs(edge - position) < 1e-6
+  return snapGuides(box, targets).filter((guide) =>
+    on(guide.axis === 'x' ? edgeX : edgeY, guide.position),
+  )
+}
+
 function number(value: number): string {
   return String(Number(value.toFixed(3)))
 }
@@ -286,6 +329,8 @@ export class CanvasInteraction {
   spacePressed = $state(false)
   isPanning = $state(false)
   readonly nodeEditing: NodeEditing
+  /** Guide lines of the snap in force while a move or resize drags. */
+  snapGuides = $state.raw<SnapGuide[]>([])
   #marquee = $state.raw<BBox | null>(null)
   #gesture: Gesture | null = null
   readonly #editor: Editor
@@ -378,6 +423,20 @@ export class CanvasInteraction {
     this.#editor.document.execute(AddNodeCommand(node))
     this.#editor.selection.select([node.id])
     this.#editor.tool.setTool('select')
+  }
+
+  /** Snapping is on (View › Snap) and not suspended by Ctrl/Cmd. */
+  #snapping(event: CanvasPointerEvent): boolean {
+    return this.#editor.view.snap && !event.ctrlKey && !event.metaKey
+  }
+
+  /** What the moving shapes snap to: every other visible shape and the artboard. */
+  #snapTargets(moving: NodeId[]): SnapTargets {
+    const project = this.#displayProject()
+    const boxes = visibleLeafIds(project, true, new Set(moving)).map((id) =>
+      getNodeWorldBBox(project, id),
+    )
+    return snapTargets(boxes, project.width, project.height)
   }
 
   #removeDraftPoint = (): boolean => {
@@ -682,6 +741,7 @@ export class CanvasInteraction {
           handle,
           nodes,
           mergeKey: nextMergeKey('scale'),
+          targets: null,
         }
       }
       return
@@ -701,12 +761,16 @@ export class CanvasInteraction {
           : [nodeId]
       this.#editor.selection.select(nextSelection)
       event.currentTarget.setPointerCapture(event.pointerId)
+      const nodes = snapshotsFor(displayProject, nextSelection)
       this.#gesture = {
         kind: 'move',
         pointerId: event.pointerId,
         start,
-        nodes: snapshotsFor(displayProject, nextSelection),
+        nodes,
         mergeKey: nextMergeKey('move'),
+        box: unionBBoxes(nodes.map((snapshot) => getNodeWorldBBox(displayProject, snapshot.id))),
+        duplicate: event.altKey,
+        targets: null,
       }
       return
     }
@@ -784,8 +848,42 @@ export class CanvasInteraction {
     }
 
     const patches: Record<NodeId, NodePropsPatch> = {}
+    const snapping = this.#snapping(event)
+    const threshold = SNAP_PX / (this.#editor.viewport.zoom || 1)
     if (current.kind === 'move') {
       const worldDelta = { x: point.x - current.start.x, y: point.y - current.start.y }
+      // Alt-drag: the copies appear once the pointer really moves, in place, and move;
+      // the copy and the move share the move's undo step.
+      if (current.duplicate) {
+        if (Math.hypot(worldDelta.x, worldDelta.y) < threshold / 3) return
+        current.duplicate = false
+        duplicateSelection(this.#editor, { offset: 0, mergeKey: current.mergeKey })
+        current.nodes = snapshotsFor(this.#displayProject(), this.#editor.selection.selectedIds)
+      }
+      // Shift keeps to the axis moved along most.
+      const axis = !event.shiftKey
+        ? null
+        : Math.abs(worldDelta.x) >= Math.abs(worldDelta.y)
+          ? 'x'
+          : 'y'
+      if (axis === 'x') worldDelta.y = 0
+      if (axis === 'y') worldDelta.x = 0
+      this.snapGuides = []
+      if (snapping && current.box) {
+        current.targets ??= this.#snapTargets(current.nodes.map((snapshot) => snapshot.id))
+        const moved = {
+          ...current.box,
+          x: current.box.x + worldDelta.x,
+          y: current.box.y + worldDelta.y,
+        }
+        const snap = snapBox(moved, current.targets, threshold, {
+          x: axis !== 'y',
+          y: axis !== 'x',
+        })
+        worldDelta.x += snap.dx
+        worldDelta.y += snap.dy
+        this.snapGuides = snap.guides
+      }
       current.nodes.forEach((snapshot) => {
         const delta = parentVector(snapshot.parentInverse, worldDelta)
         patches[snapshot.id] = {
@@ -793,8 +891,22 @@ export class CanvasInteraction {
         }
       })
     } else if (current.kind === 'scale') {
-      const factors = scaleFactors(current.handle, current.bbox, point, event.shiftKey)
-      const fixed = scaleFixedPoint(current.handle, current.bbox)
+      const { handle, bbox } = current
+      const horizontal = handle.includes('w') || handle.includes('e')
+      const vertical = handle.includes('n') || handle.includes('s')
+      // The dragged edge follows the pointer: snap the pointer on the handle's axes.
+      let edge = point
+      if (snapping) {
+        current.targets ??= this.#snapTargets(current.nodes.map((snapshot) => snapshot.id))
+        const dx = horizontal ? snapOffset([point.x], current.targets.x, threshold) : null
+        const dy = vertical ? snapOffset([point.y], current.targets.y, threshold) : null
+        edge = { x: point.x + (dx ?? 0), y: point.y + (dy ?? 0) }
+      }
+      const factors = scaleFactors(handle, bbox, edge, event.shiftKey)
+      const fixed = scaleFixedPoint(handle, bbox)
+      this.snapGuides = snapping
+        ? scaledEdgeGuides(handle, bbox, fixed, factors, current.targets!)
+        : []
       current.nodes.forEach((snapshot) => {
         const anchorWorld = {
           x: fixed.x + (snapshot.anchorWorld.x - fixed.x) * factors.x,
@@ -853,7 +965,7 @@ export class CanvasInteraction {
       const displayProject = this.#displayProject()
       const matches =
         box.width >= threshold || box.height >= threshold
-          ? visibleUnlockedLeafIds(displayProject).filter((id) =>
+          ? visibleLeafIds(displayProject).filter((id) =>
               boxesIntersect(box, getNodeWorldBBox(displayProject, id)),
             )
           : []
@@ -913,6 +1025,7 @@ export class CanvasInteraction {
       this.boneDraft = null
     }
     if (current.kind === 'pan') this.isPanning = false
+    if (this.snapGuides.length > 0) this.snapGuides = []
     this.#gesture = null
     if (event.currentTarget.hasPointerCapture(event.pointerId))
       event.currentTarget.releasePointerCapture(event.pointerId)

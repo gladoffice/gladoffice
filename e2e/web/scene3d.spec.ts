@@ -127,9 +127,9 @@ test('adding the small Mug frames it', async ({ page }) => {
   const share = await page.evaluate(
     async ([a, b]) => {
       const pixels = async (base64: string) => {
-        const bitmap = await createImageBitmap(
-          await (await fetch(`data:image/png;base64,${base64}`)).blob(),
-        )
+        // decoded here: the page's CSP lets no fetch() read a data: URL
+        const bytes = Uint8Array.from(atob(base64), (ch) => ch.charCodeAt(0))
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
         const c = new OffscreenCanvas(bitmap.width, bitmap.height)
         const g = c.getContext('2d')!
         g.drawImage(bitmap, 0, 0)

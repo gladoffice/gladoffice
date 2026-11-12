@@ -27,6 +27,7 @@ export default {
   'menu.edit.sendToBack': 'Send to Back',
   'menu.view.designMode': '디자인 모드',
   'menu.view.animateMode': '애니메이션 모드',
+  'menu.view.snap': 'Snap',
   'menu.help.shortcuts': '키보드 단축키',
 
   'mode.switch': '편집기 모드',

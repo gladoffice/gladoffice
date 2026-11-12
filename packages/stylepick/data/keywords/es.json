@@ -6777,6 +6777,36 @@
       ],
       "extra": []
     },
+    "liquid-chrome": {
+      "tr": [
+        "cromo líquido",
+        "metal fundido",
+        "gotas de mercurio",
+        "metal de acabado espejo",
+        "salpicadura de cromo",
+        "cromo goteante",
+        "metal fluido en 3D",
+        "abultamientos de tensión superficial",
+        "charco de metal reflectante",
+        "render de metal monocromo"
+      ],
+      "extra": []
+    },
+    "liquid-glass": {
+      "tr": [
+        "vidrio líquido",
+        "refracción del vidrio",
+        "distorsión de lente",
+        "cápsulas de vidrio transparente",
+        "brillos especulares en el borde",
+        "bordes de vidrio que magnifican",
+        "lentes en forma de gota de agua",
+        "controles translúcidos y brillantes",
+        "botones de vidrio que se transforman",
+        "diseño de interfaz de 2025"
+      ],
+      "extra": []
+    },
     "lit-absurdism": {
       "tr": [
         "teatro del absurdo",
@@ -8949,6 +8979,21 @@
         "tejido de hojas color paja pálida",
         "trenzado de tiras estrechas",
         "cestería isleña adornada con conchas"
+      ],
+      "extra": []
+    },
+    "midcentury-graphic": {
+      "tr": [
+        "diseño gráfico de mediados de siglo",
+        "ilustración mid-century",
+        "diseño gráfico de los años 50",
+        "formas geométricas planas",
+        "mostaza y verde azulado",
+        "carátulas de discos",
+        "diseño de sobrecubiertas de libros",
+        "letras recortadas a mano",
+        "textura de pincel seco",
+        "modernismo de posguerra"
       ],
       "extra": []
     },
@@ -11307,6 +11352,21 @@
       ],
       "extra": []
     },
+    "plush": {
+      "tr": [
+        "juguete de peluche",
+        "tela minky",
+        "pelo de peluche aterciopelado",
+        "paneles de tela cosidos",
+        "costuras visibles",
+        "detalles bordados",
+        "apliques de fieltro",
+        "formas rellenas y blandas",
+        "pelo de osito de peluche",
+        "fotografía de juguetes blandos"
+      ],
+      "extra": []
+    },
     "pocai": {
       "tr": [
         "color salpicado",
@@ -11396,6 +11456,21 @@
         "Henryk Tomaszewski",
         "Jan Lenica",
         "cartel de teatro polaco"
+      ],
+      "extra": []
+    },
+    "pop-art": {
+      "tr": [
+        "pop art",
+        "puntos Ben-Day",
+        "contornos negros gruesos",
+        "colores primarios planos",
+        "bocadillos de cómic",
+        "viñetas de cómic ampliadas",
+        "retratos repetidos",
+        "variantes de color serigrafiadas",
+        "Andy Warhol",
+        "Roy Lichtenstein"
       ],
       "extra": []
     },

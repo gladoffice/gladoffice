@@ -27,6 +27,7 @@ export default {
   'menu.edit.sendToBack': 'Send to Back',
   'menu.view.designMode': 'โหมดออกแบบ',
   'menu.view.animateMode': 'โหมดแอนิเมชัน',
+  'menu.view.snap': 'Snap',
   'menu.help.shortcuts': 'แป้นพิมพ์ลัด',
 
   'mode.switch': 'โหมดตัวแก้ไข',

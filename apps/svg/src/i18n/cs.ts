@@ -27,6 +27,7 @@ export default {
   'menu.edit.sendToBack': 'Send to Back',
   'menu.view.designMode': 'Režim návrhu',
   'menu.view.animateMode': 'Režim animace',
+  'menu.view.snap': 'Snap',
   'menu.help.shortcuts': 'Klávesové zkratky',
 
   'mode.switch': 'Režim editoru',
