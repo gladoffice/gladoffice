@@ -2573,5 +2573,5 @@ export default {
   'Editable document (.docx)': 'Bearbeitbares Dokument (.docx)',
   'Edit image in a new tab': 'Bild in neuem Tab bearbeiten',
   'Edit in the Music editor': 'Im Musik-Editor bearbeiten',
-  'Edit in the Audio editor': 'Edit in the Audio editor',
+  'Edit in the Audio editor': 'Im Audio-Editor bearbeiten',
 } satisfies Record<MessageKey, string>
