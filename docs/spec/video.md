@@ -524,7 +524,10 @@ sound plays once whichever window is open`, `the next-slide preview stays still`
 
 - anime.js (MIT, v4): not needed yet. Shape morphs in a video use the engine's own
   `morph`; anime.js arrives with the SVG line and a video then plays that artwork's
-  motion. Nothing of it is bundled before.
+  motion. Nothing of it is bundled before. As drafted on the SVG line (2026-11-12), a
+  video plays SVG editor artwork without anime.js: the picture's frames come from the SVG
+  editor's own sampler, loaded on export, and a Lottie file is placed through its Lottie
+  import ([svg-editor.md](svg-editor.md), Artwork in Design and Video).
 - Video clips on a track of their own with cuts and speed; keyframing arbitrary
   properties on the canvas; chroma key; multiple simultaneous scenes; importing GSAP
   compositions. (Captions, SRT/VTT, are section 10.)
