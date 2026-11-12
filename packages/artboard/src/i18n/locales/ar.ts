@@ -2058,6 +2058,8 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'لا يستطيع هذا المتصفح كتابة الصوت في الفيديو، لذا لا يحتوي هذا الفيديو على صوت.',
   'An animated GIF has no sound.': 'صورة GIF المتحركة لا تحتوي على صوت.',
+  'An animated picture from another app is shown still in the video.':
+    'An animated picture from another app is shown still in the video.',
   'Some sounds could not be read and are left out: {names}':
     'تعذّرت قراءة بعض الأصوات وتم تخطيها: {names}',
   'Some motion is simplified in video: {effects}': 'بعض الحركات مبسّطة في الفيديو: {effects}',

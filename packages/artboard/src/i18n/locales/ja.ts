@@ -2080,6 +2080,8 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'このブラウザーは動画に音声を書き込めないため、この動画には音がありません。',
   'An animated GIF has no sound.': 'アニメーション GIF には音声がありません。',
+  'An animated picture from another app is shown still in the video.':
+    'An animated picture from another app is shown still in the video.',
   'Some sounds could not be read and are left out: {names}':
     '読み取れなかったサウンドは省略されました：{names}',
   'Some motion is simplified in video: {effects}':

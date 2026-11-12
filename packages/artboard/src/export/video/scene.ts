@@ -77,8 +77,10 @@ export interface LayerMeta {
   texts?: string[]
   /** a video clip played from its Play command, or a 3D clip (element id) */
   media?: string
-  /** a 3D clip (docs/spec/video.md, 12): ms into the page its clock starts */
+  /** a 3D clip (docs/spec/video.md, 12) or an artwork: ms into the page its clock starts */
   clock?: number
+  /** an animated SVG editor picture: its frames are drawn on the page (svg-editor.md) */
+  artwork?: true
   /**
    * page-clock windows [from, to) in which the layer is drawn as the player shows it (an
    * effect canvas 2D cannot draw from one picture: text segments, overlays, a computed

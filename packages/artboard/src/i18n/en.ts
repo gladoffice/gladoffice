@@ -2103,6 +2103,8 @@ export const en = {
   'This browser cannot write sound into a video, so this one has none.':
     'This browser cannot write sound into a video, so this one has none.',
   'An animated GIF has no sound.': 'An animated GIF has no sound.',
+  'An animated picture from another app is shown still in the video.':
+    'An animated picture from another app is shown still in the video.',
   'Some sounds could not be read and are left out: {names}':
     'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}': 'Some motion is simplified in video: {effects}',

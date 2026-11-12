@@ -2097,6 +2097,8 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'Tento prohlížeč neumí zapsat zvuk do videa, proto toto video žádný nemá.',
   'An animated GIF has no sound.': 'Animovaný GIF nemá zvuk.',
+  'An animated picture from another app is shown still in the video.':
+    'An animated picture from another app is shown still in the video.',
   'Some sounds could not be read and are left out: {names}':
     'Některé zvuky nešlo načíst a byly vynechány: {names}',
   'Some motion is simplified in video: {effects}':
