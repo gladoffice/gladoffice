@@ -112,6 +112,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on the owner
 
+- [ ] Check these once in Google Chrome (2026-11-12): HEIC pictures open and convert, Audio Save As M4A is offered and plays, and a video saved as MP4 keeps its sound (Playwright's Linux Chromium has no HEVC decoder and no AAC encoder, so the conversion matrix skips them) — report: ../tmp/conversion-matrix/REPORT.md
+
 - [ ] After the first push: check the first CI runs (web.yml shards and merged report, the first nightly `e2e-nightly.yml` run, which can be started by hand with workflow_dispatch) and the Actions cache size (Settings › Actions › Caches: `build-packs-*` about 5.8 GB, `fonts-packs-*` about 0.4 GB, under the 10 GB limit); tune the shard counts, timeouts and the picture-spec list in `e2e/web/ci-specs.ts` from the first results (2026-11-12) — spec: docs/spec/quality.md › CI
 
 - [ ] Cloudflare deploy, owner runbook `docs/deploy-cloudflare.md` (owner decision 2026-11-12: a new Cloudflare account only for GladOffice): new account with 2FA, analytics off, Workers Paid → move gladoffice.com → Email Routing → repo, API token and secrets → deploy build → asset Pages sites → main-site Worker → apt Pages → after-launch checks; the Cloudflare items below are its parts
