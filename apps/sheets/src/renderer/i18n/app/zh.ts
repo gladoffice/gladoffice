@@ -576,7 +576,7 @@ export const zh = {
   // Print (export PDF)
   appPrintNothing: '该工作表没有可打印的内容。',
   appPrintTooManyCells:
-    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
+    '要打印的范围包含{cells}个单元格；打印和导出PDF最多可处理{max}个。请在“页面布局”中设置较小的打印区域。',
   appPrintBadArea: '打印区域“{area}”无效。',
   appPrintBadTitles: '打印标题“{titles}”无效。',
   appPrintTitlesLimit: '打印标题最多重复21行。',

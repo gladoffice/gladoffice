@@ -612,7 +612,7 @@ export const th = {
   appSheetStillIndexing: 'แผ่นงานยังทำดัชนีอยู่ — ลองใหม่อีกสักครู่',
   appPrintNothing: 'แผ่นงานนี้ไม่มีอะไรให้พิมพ์',
   appPrintTooManyCells:
-    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
+    'ช่วงการพิมพ์มี {cells} เซลล์ การพิมพ์และการส่งออก PDF จัดวางได้สูงสุด {max} เซลล์ โปรดกำหนดพื้นที่พิมพ์ที่เล็กลงในแท็บเค้าโครงหน้ากระดาษ',
   appPrintBadArea: 'พื้นที่พิมพ์ "{area}" ไม่ถูกต้อง',
   appPrintBadTitles: 'หัวเรื่องการพิมพ์ "{titles}" ไม่ถูกต้อง',
   appPrintTitlesLimit: 'หัวเรื่องการพิมพ์ซ้ำได้สูงสุด 21 แถว',

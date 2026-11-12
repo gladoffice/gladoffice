@@ -706,7 +706,7 @@ export const fr = {
   appSheetStillIndexing: "La feuille est encore en cours d'indexation — réessayez dans un instant.",
   appPrintNothing: 'Cette feuille ne contient rien à imprimer.',
   appPrintTooManyCells:
-    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
+    'La plage d’impression contient {cells} cellules ; l’impression et l’export PDF en traitent au maximum {max}. Définissez une zone d’impression plus petite dans l’onglet Mise en page.',
   appPrintBadArea: "Zone d'impression « {area} » non valide.",
   appPrintBadTitles: "Titres d'impression « {titles} » non valides.",
   appPrintTitlesLimit: "Les titres d'impression répètent au maximum 21 lignes.",

@@ -830,9 +830,9 @@ export default {
   Current: 'Huidige dia',
   'Page range': 'Paginabereik',
   'Enter slide numbers from 1 to {count}, such as 1-3, 5':
-    'Enter slide numbers from 1 to {count}, such as 1-3, 5',
+    'Voer dianummers in van 1 tot {count}, bijvoorbeeld 1-3, 5',
   'Enter page numbers from 1 to {count}, such as 1-3, 5':
-    'Enter page numbers from 1 to {count}, such as 1-3, 5',
+    'Voer paginanummers in van 1 tot {count}, bijvoorbeeld 1-3, 5',
   Paper: 'Papier',
   Letter: 'Letter',
   'Black and white': 'Zwart-wit',

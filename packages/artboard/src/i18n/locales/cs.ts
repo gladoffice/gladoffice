@@ -826,9 +826,9 @@ export default {
   Current: 'Aktuální snímek',
   'Page range': 'Rozsah stránek',
   'Enter slide numbers from 1 to {count}, such as 1-3, 5':
-    'Enter slide numbers from 1 to {count}, such as 1-3, 5',
+    'Zadejte čísla snímků od 1 do {count}, například 1-3, 5',
   'Enter page numbers from 1 to {count}, such as 1-3, 5':
-    'Enter page numbers from 1 to {count}, such as 1-3, 5',
+    'Zadejte čísla stránek od 1 do {count}, například 1-3, 5',
   Paper: 'Papír',
   Letter: 'Letter',
   'Black and white': 'Černobíle',

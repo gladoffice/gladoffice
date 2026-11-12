@@ -664,7 +664,7 @@ export const ru = {
   appSheetStillIndexing: 'Лист ещё индексируется — повторите попытку чуть позже.',
   appPrintNothing: 'На листе нечего печатать.',
   appPrintTooManyCells:
-    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
+    'В диапазоне печати {cells} ячеек; при печати и экспорте в PDF обрабатывается не более {max}. Задайте меньшую область печати на вкладке «Разметка страницы».',
   appPrintBadArea: 'Недопустимая область печати «{area}».',
   appPrintBadTitles: 'Недопустимые сквозные строки «{titles}».',
   appPrintTitlesLimit: 'Сквозные строки повторяют не более 21 строки.',

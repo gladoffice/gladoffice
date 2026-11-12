@@ -653,7 +653,7 @@ export const ko = {
   // Print (export PDF)
   appPrintNothing: '이 시트에는 인쇄할 내용이 없습니다.',
   appPrintTooManyCells:
-    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
+    '인쇄 범위에 셀이 {cells}개 있습니다. 인쇄 및 PDF 내보내기는 최대 {max}개까지 배치할 수 있습니다. 페이지 레이아웃 탭에서 더 작은 인쇄 영역을 설정하십시오.',
   appPrintBadArea: '인쇄 영역 "{area}"이(가) 잘못되었습니다.',
   appPrintBadTitles: '인쇄 제목 "{titles}"이(가) 잘못되었습니다.',
   appPrintTitlesLimit: '인쇄 제목은 최대 21행까지 반복할 수 있습니다.',

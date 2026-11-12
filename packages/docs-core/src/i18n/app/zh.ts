@@ -77,7 +77,7 @@ export const zh = {
   appNumberFormat: '编号格式',
   appStartAt: '起始页码',
   appContinueFromPrev: '续前节',
-  appStartAtError: 'Enter a whole number, or leave it blank to continue',
+  appStartAtError: '请输入整数，或留空以继续',
   appPgNumHintBlank: '起始页码留空=续前节',
   appPgNumAppliesTo: '；作用于第{n}节',
   // Export PDF
@@ -98,7 +98,7 @@ export const zh = {
   appPrintRangeCurrent: '当前页',
   appPrintRangeCustom: '自定义范围',
   appPrintRangeHint: '如：1,3,5-8',
-  appPrintRangeError: 'Enter pages from 1 to {n}, e.g. 1,3,5-8',
+  appPrintRangeError: '请输入1到{n}之间的页码，如：1,3,5-8',
   appPrintPageCount: '共{n}页',
   appPrintRendering: '正在生成预览…',
   appPrintFailed: '打印失败：{error}',

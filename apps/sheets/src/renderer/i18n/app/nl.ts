@@ -680,7 +680,7 @@ export const nl = {
   appSheetStillIndexing: 'Het werkblad wordt nog geïndexeerd — probeer het zo opnieuw.',
   appPrintNothing: 'Het werkblad bevat niets om af te drukken.',
   appPrintTooManyCells:
-    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
+    'Het afdrukbereik bevat {cells} cellen; Afdrukken en PDF-export verwerken maximaal {max}. Stel op het tabblad Pagina-indeling een kleiner afdrukbereik in.',
   appPrintBadArea: 'Ongeldig afdrukbereik "{area}".',
   appPrintBadTitles: 'Ongeldige afdruktitels "{titles}".',
   appPrintTitlesLimit: 'Afdruktitels herhalen maximaal 21 rijen.',

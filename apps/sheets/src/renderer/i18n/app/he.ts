@@ -593,7 +593,7 @@ export const he = {
   appSheetStillIndexing: 'הגיליון עדיין באינדוקס — נסה שוב בעוד רגע.',
   appPrintNothing: 'בגיליון אין מה להדפיס.',
   appPrintTooManyCells:
-    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
+    'טווח ההדפסה מכיל {cells} תאים; הדפסה וייצוא PDF מסדרים לכל היותר {max}. הגדר אזור הדפסה קטן יותר בכרטיסייה "פריסת עמוד".',
   appPrintBadArea: 'אזור הדפסה לא חוקי "{area}".',
   appPrintBadTitles: 'כותרות הדפסה לא חוקיות "{titles}".',
   appPrintTitlesLimit: 'כותרות הדפסה חוזרות על 21 שורות לכל היותר.',

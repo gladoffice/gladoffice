@@ -78,7 +78,7 @@ export const fr = {
   appNumberFormat: 'Format de la numérotation',
   appStartAt: 'À partir de',
   appContinueFromPrev: 'À la suite de la section précédente',
-  appStartAtError: 'Enter a whole number, or leave it blank to continue',
+  appStartAtError: 'Saisissez un nombre entier, ou laissez le champ vide pour continuer',
   appPgNumHintBlank:
     'Laissez « À partir de » vide pour continuer à partir de la section précédente',
   appPgNumAppliesTo: " ; s'applique à la section {n}",
@@ -100,7 +100,7 @@ export const fr = {
   appPrintRangeCurrent: 'Page actuelle',
   appPrintRangeCustom: 'Plage personnalisée',
   appPrintRangeHint: 'ex. 1,3,5-8',
-  appPrintRangeError: 'Enter pages from 1 to {n}, e.g. 1,3,5-8',
+  appPrintRangeError: 'Saisissez des pages de 1 à {n}, ex. 1,3,5-8',
   appPrintPageCount: '{n} pages',
   appPrintRendering: 'Génération de l’aperçu…',
   appPrintFailed: 'Échec de l’impression : {error}',

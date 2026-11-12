@@ -651,7 +651,7 @@ export const cs = {
   appSheetStillIndexing: 'List se stále indexuje — zkuste to za chvíli znovu.',
   appPrintNothing: 'Na listu není co tisknout.',
   appPrintTooManyCells:
-    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
+    'Oblast tisku obsahuje {cells} buněk; tisk a export do PDF zvládnou nejvýše {max}. Na kartě Rozložení stránky nastavte menší oblast tisku.',
   appPrintBadArea: 'Neplatná oblast tisku „{area}“.',
   appPrintBadTitles: 'Neplatné tiskové názvy „{titles}“.',
   appPrintTitlesLimit: 'Tiskové názvy mohou opakovat nejvýše 21 řádků.',

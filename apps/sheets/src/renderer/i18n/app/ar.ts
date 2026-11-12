@@ -613,7 +613,7 @@ export const ar = {
   appSheetStillIndexing: 'الورقة لا تزال قيد الفهرسة — أعد المحاولة لاحقًا.',
   appPrintNothing: 'لا يوجد في الورقة ما يمكن طباعته.',
   appPrintTooManyCells:
-    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
+    'يحتوي نطاق الطباعة على {cells} خلية؛ تتعامل الطباعة وتصدير PDF مع {max} خلية كحد أقصى. حدد ناحية طباعة أصغر في علامة التبويب «تخطيط الصفحة».',
   appPrintBadArea: 'ناحية الطباعة «{area}» غير صالحة.',
   appPrintBadTitles: 'عناوين الطباعة «{titles}» غير صالحة.',
   appPrintTitlesLimit: 'تكرر عناوين الطباعة 21 صفًا كحد أقصى.',

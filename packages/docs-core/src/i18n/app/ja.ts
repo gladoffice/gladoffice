@@ -80,7 +80,7 @@ export const ja = {
   appNumberFormat: '番号書式',
   appStartAt: '開始番号',
   appContinueFromPrev: '前のセクションから継続',
-  appStartAtError: 'Enter a whole number, or leave it blank to continue',
+  appStartAtError: '整数を入力するか、空欄のままにして継続してください',
   appPgNumHintBlank: '開始番号を空欄にすると前のセクションから継続します',
   appPgNumAppliesTo: '。セクション{n}に適用',
   // Export PDF
@@ -102,7 +102,7 @@ export const ja = {
   appPrintRangeCurrent: '現在のページ',
   appPrintRangeCustom: 'ユーザー設定の範囲',
   appPrintRangeHint: '例:1,3,5-8',
-  appPrintRangeError: 'Enter pages from 1 to {n}, e.g. 1,3,5-8',
+  appPrintRangeError: '1から{n}までのページを入力してください（例：1,3,5-8）',
   appPrintPageCount: '全{n}ページ',
   appPrintRendering: 'プレビューを生成しています…',
   appPrintFailed: '印刷に失敗しました: {error}',

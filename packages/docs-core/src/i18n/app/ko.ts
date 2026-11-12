@@ -80,7 +80,7 @@ export const ko = {
   appNumberFormat: '번호 서식',
   appStartAt: '시작 번호',
   appContinueFromPrev: '이전 구역에 이어서',
-  appStartAtError: 'Enter a whole number, or leave it blank to continue',
+  appStartAtError: '정수를 입력하거나 비워 두어 계속하세요',
   appPgNumHintBlank: '시작 번호를 비워 두면 이전 구역에 이어서 매깁니다',
   appPgNumAppliesTo: '; {n}구역에 적용',
   // Export PDF
@@ -102,7 +102,7 @@ export const ko = {
   appPrintRangeCurrent: '현재 페이지',
   appPrintRangeCustom: '사용자 지정 범위',
   appPrintRangeHint: '예: 1,3,5-8',
-  appPrintRangeError: 'Enter pages from 1 to {n}, e.g. 1,3,5-8',
+  appPrintRangeError: '1에서 {n} 사이의 페이지를 입력하세요(예: 1,3,5-8)',
   appPrintPageCount: '총 {n}페이지',
   appPrintRendering: '미리 보기 생성 중…',
   appPrintFailed: '인쇄 실패: {error}',
