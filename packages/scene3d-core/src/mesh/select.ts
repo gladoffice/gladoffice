@@ -237,7 +237,7 @@ export function edgeRing(
   return ringWalk(t, mesh, a, b).edges.map(([x, y]) => (x < y ? [x, y] : [y, x]))
 }
 
-export interface Ring {
+interface Ring {
   /** the ring's edges in walking order, each as [side A vertex, side B vertex] */
   edges: [number, number][]
   /** the quads between them: `faces[i]` lies between `edges[i]` and `edges[i + 1]` (and the last wraps when closed) */

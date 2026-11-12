@@ -17,15 +17,17 @@ async function slidesReady(page: Page) {
   return slidesFrame(page)
 }
 
-test.fixme('a GLB inserted on a slide turns, exports to pptx and opens again as a 3D model', // run by the lead: needs the web build and WebGL in the browser
-async ({ page }, testInfo) => {
+test('a GLB inserted on a slide turns, exports to pptx and opens again as a 3D model', async ({
+  page,
+}, testInfo) => {
   await fallbackFileApis(page)
   await page.goto('/')
   await page.getByRole('link', { name: 'New Slides', exact: true }).click()
   const frame = await slidesReady(page)
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
   await frame.locator('[data-model3d-input]').setInputFiles(cube)
-  const model = frame.locator('[data-model3d]').first()
+  // the element on the canvas, not its copy in the slide strip
+  const model = frame.locator('.artboard-viewport [data-model3d]').first()
   await expect(model).toBeVisible({ timeout: 30_000 })
   // the poster is drawn before the element appears
   await expect(model.locator('img')).toHaveAttribute('src', /^data:image\/png;base64,/)

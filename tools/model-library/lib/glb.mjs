@@ -35,7 +35,7 @@ export function parseGlb(bytes) {
 }
 
 /** A GLB file of `json` and one binary buffer. */
-export function writeGlb(json, bin) {
+function writeGlb(json, bin) {
   const text = Buffer.from(JSON.stringify(json), 'utf8')
   const jsonLength = pad4(text.length)
   const binLength = bin?.length ? pad4(bin.length) : 0
@@ -69,7 +69,7 @@ function dataUri(uri) {
 const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' }
 
 /** The MIME type of picture bytes, from their signature. */
-export function pictureType(bytes) {
+function pictureType(bytes) {
   if (bytes.length > 8 && bytes.readUInt32BE(0) === 0x89504e47) return 'image/png'
   if (bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8) return 'image/jpeg'
   if (

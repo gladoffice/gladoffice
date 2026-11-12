@@ -999,8 +999,16 @@ server by a test` (`mcp-coverage.test.ts`)
   kind's first open (the 3D viewer shares `./io` and `./view` with the editor and nothing
   else);
 - the 3D viewer's first open stays within its 250 KiB Brotli;
-- the 3D editor's first open (its own code, core and three.js) is at most 400 KiB Brotli
-  and 12 requests until first measured, then the measured size plus a small margin;
+- the 3D editor's first open: at most 12 requests, and its own code (the editor, core and
+  three.js) at most 200 KiB Brotli. First measured 2026-11-12 (beta after next's sync 2):
+  12 files, 227.6 KiB Brotli in all, own code 189.8 KiB; measured ~237 KiB in all after
+  the `fonts` pin below, to be confirmed by the next build. three.js with the loaders, the
+  orbit controls and core's opening `./io` and `./view` modules are one chunk (`three`,
+  `apps/web/config/scene3d-chunks.ts`), shared with the 3D viewer; the icons are the
+  editor's own copies (`ownLucideIcons`). The 12: the 5 files every editor opens with, the
+  editor's chunk and stylesheet, `three`, the dictionary (shared with the model library
+  picker, which Design and Slides load on use), `@gladoffice/ui`'s colour dropdown and the
+  `fonts` chunk with its stylesheet (shared with Docs and Sheets);
 - the colour fields' palette and stylesheet (`@gladoffice/ui`'s `color-palette.ts` and
   `color-picker.css`) stay in the chunk Docs and Sheets open with (`fonts`), pinned with
   that group in `apps/web/config/scene3d-chunks.ts`: the 3D editor loads that chunk rather

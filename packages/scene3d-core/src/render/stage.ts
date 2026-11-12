@@ -57,7 +57,7 @@ export const isHelper = (object: Object3D): boolean => {
   )
 }
 
-export interface StageOptions {
+interface StageOptions {
   width: number
   height: number
   /** 0 turns multisampling off */
@@ -67,7 +67,7 @@ export interface StageOptions {
   ground: boolean
 }
 
-export interface Stage {
+interface Stage {
   readonly canvas: HTMLCanvasElement | OffscreenCanvas
   readonly options: StageOptions
   /**

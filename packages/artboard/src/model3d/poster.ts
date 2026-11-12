@@ -11,7 +11,7 @@ import { posterSize, type DrawPoster } from '@gladoffice/scene3d-core/embed'
 import { posterKey } from './camera'
 import { glbBytes } from './glb'
 
-export type { DrawPoster, PosterRequest } from '@gladoffice/scene3d-core/embed'
+export type { DrawPoster } from '@gladoffice/scene3d-core/embed'
 
 const drawLazily: DrawPoster = (request) => import('./draw').then((m) => m.drawPoster(request))
 

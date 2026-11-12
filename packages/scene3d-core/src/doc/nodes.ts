@@ -29,7 +29,7 @@ export const dataOf = (object: Object3D): NodeData | undefined =>
 /** the node children of `object` (not light targets, a model's parts or built meshes) */
 export const nodeChildren = (object: Object3D) => object.children.filter((c) => dataOf(c))
 
-export const LIGHT_DEFAULTS: Record<LightType, Omit<LightProps, 'light'>> = {
+const LIGHT_DEFAULTS: Record<LightType, Omit<LightProps, 'light'>> = {
   directional: {
     color: '#ffffff',
     intensity: 3,
@@ -150,7 +150,7 @@ export function makeLight(type: LightType): Light {
   return light
 }
 
-export const lightType = (light: Light): LightType =>
+const lightType = (light: Light): LightType =>
   (light as SpotLight).isSpotLight
     ? 'spot'
     : (light as PointLight).isPointLight

@@ -43,7 +43,7 @@ import {
 } from './types'
 
 /** What the CSG module provides (./csg, loaded on use). */
-export type CsgApply = (op: CsgOperation, geometries: BufferGeometry[]) => BufferGeometry
+type CsgApply = (op: CsgOperation, geometries: BufferGeometry[]) => BufferGeometry
 
 type Scope = Record<string, number>
 

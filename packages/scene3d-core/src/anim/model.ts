@@ -12,7 +12,6 @@ import {
   EPS,
   cleanValue,
   exportTracks,
-  keyable,
   presentValue,
   propertyError,
   valueError,
@@ -42,21 +41,21 @@ export interface ClipEntry {
   playing: boolean
 }
 
-export interface SceneClip {
+interface SceneClip {
   name: string
   duration: number
   fps: number
 }
 
 /** one undoable change, already applied */
-export interface AnimChange {
+interface AnimChange {
   ids: string[]
   undo(): void
   redo(): void
 }
 
 /** what the animation needs of its document */
-export interface AnimHost {
+interface AnimHost {
   readonly root: Object3D
   node(id: string): Object3D | undefined
 }
@@ -564,5 +563,3 @@ export class AnimationState {
       this.tracks.push({ id: track.id, property, keys: keys.sort((a, b) => a.time - b.time) })
   }
 }
-
-export { keyable }

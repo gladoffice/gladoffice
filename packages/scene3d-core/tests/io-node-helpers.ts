@@ -140,7 +140,7 @@ export function texturedGltf(): Uint8Array {
   return new TextEncoder().encode(JSON.stringify(json))
 }
 
-export interface GlbImage {
+interface GlbImage {
   mimeType?: string
   bytes: Uint8Array
 }
