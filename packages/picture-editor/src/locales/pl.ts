@@ -333,7 +333,7 @@ export default {
   quality: 'Jakość',
   fileSize: 'Rozmiar pliku: {size}',
   exportFrames: 'Eksportuj klatki',
-  exportingFrames: 'Exporting frames…',
+  exportingFrames: 'Eksportowanie klatek…',
   pdfPage: 'Strona',
   pageOf: 'z {count}',
   jxlUnsupported: 'Ta przeglądarka nie może otworzyć obrazów JPEG XL. Otwórz obraz w Safari.',

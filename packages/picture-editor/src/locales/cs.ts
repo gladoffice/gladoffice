@@ -330,7 +330,7 @@ export default {
   quality: 'Kvalita',
   fileSize: 'Velikost souboru: {size}',
   exportFrames: 'Exportovat snímky',
-  exportingFrames: 'Exporting frames…',
+  exportingFrames: 'Exportování snímků…',
   pdfPage: 'Stránka',
   pageOf: 'z {count}',
   jxlUnsupported: 'Tento prohlížeč neumí otevřít obrázky JPEG XL. Otevřete obrázek v Safari.',

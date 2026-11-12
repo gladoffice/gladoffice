@@ -513,6 +513,7 @@ export const th = {
   appCsvExportNeedsFullLoad: 'การส่งออก CSV ต้องรอให้สมุดงานโหลดเต็มก่อน — รอให้โหลดเสร็จ',
   appCsvExportTooLarge: 'ชีตใหญ่เกินไป ส่งออกเป็น CSV ไม่ได้',
   appCsvExportCanceled: 'ยกเลิกการส่งออก CSV แล้ว',
+  appCsvExporting: 'กำลังส่งออก CSV…',
   appCsvExported: 'ส่งออก {path} แล้ว',
   appCsvExportedActiveOnly:
     'ไฟล์ CSV มีได้เพียงชีตเดียว — ส่งออกชีตที่ใช้งานอยู่ “{name}” ไปยัง {path} แล้ว',
@@ -520,6 +521,7 @@ export const th = {
   appTsvExportNeedsFullLoad: 'การส่งออก TSV ต้องรอให้สมุดงานโหลดเต็มก่อน — รอให้โหลดเสร็จ',
   appTsvExportTooLarge: 'ชีตใหญ่เกินไป ส่งออกเป็น TSV ไม่ได้',
   appTsvExportCanceled: 'ยกเลิกการส่งออก TSV แล้ว',
+  appTsvExporting: 'กำลังส่งออก TSV…',
   appTsvExportedActiveOnly:
     'ไฟล์ TSV มีได้เพียงชีตเดียว — ส่งออกชีตที่ใช้งานอยู่ “{name}” ไปยัง {path} แล้ว',
   appTsvExportFailed: 'ส่งออก TSV ไม่ได้',
@@ -529,12 +531,14 @@ export const th = {
   appHtmlExportNeedsFullLoad: 'การส่งออก HTML ต้องรอให้สมุดงานโหลดเต็มก่อน — รอให้โหลดเสร็จ',
   appHtmlExportTooLarge: 'ชีตใหญ่เกินไป ส่งออกเป็น HTML ไม่ได้',
   appHtmlExportCanceled: 'ยกเลิกการส่งออก HTML แล้ว',
+  appHtmlExporting: 'กำลังส่งออก HTML…',
   appHtmlExportFailed: 'ส่งออก HTML ไม่ได้',
   appFilterSnapshotFailed: 'บันทึกภาพรวมสถานะตัวกรองไม่ได้',
   appColorFiltersUnsaveable: 'ตัวกรองสียังบันทึกเป็น XLSX ไม่ได้ — ล้างก่อนบันทึก',
   appSheetOrderReadFailed: 'อ่านลำดับแผ่นงานไม่ได้ — ลองอีกครั้ง',
   appSavingEdits: 'กำลังบันทึกการแก้ไข {count} รายการ…',
   appSaved: 'บันทึกแล้ว',
+  appSavingAs: 'กำลังบันทึกเป็น {format}…',
   appSaveFailed: 'บันทึกสมุดงานไม่ได้',
   appCfRuleUnsaveable:
     'กฎการจัดรูปแบบตามเงื่อนไขนี้ไม่สามารถบันทึกเป็น xlsx ได้ — โปรดใช้กฎประเภทอื่น',
