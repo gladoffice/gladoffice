@@ -8,6 +8,7 @@
     FileBox,
     FileImage,
     FileText,
+    FileType,
     Film,
     Image,
     ImagePlay,
@@ -23,7 +24,7 @@
   import { exportPdf } from '../../export/pdf'
   import { safeFileName, serializeDoc } from '../../export/gladoffice-file'
   import { resolveKind } from '../../export/html/kind'
-  import { fontsSettled } from '../../fonts/loader'
+  import { ensureDocumentFonts, fontsSettled } from '../../fonts/loader'
   import { pageHeight } from '../../utils/pages'
   import { frameCount, gifEstimate, outputSize, planVideo } from '../../export/video/plan'
   import type { DocKind, Page } from '../../types'
@@ -36,7 +37,17 @@
   import { ui } from '../uiState.svelte'
 
   type Format =
-    'pptx' | 'handouts' | 'png' | 'jpeg' | 'pdf' | 'video' | 'gif' | 'html' | 'svg' | 'gladoffice'
+    | 'pptx'
+    | 'handouts'
+    | 'docx'
+    | 'png'
+    | 'jpeg'
+    | 'pdf'
+    | 'video'
+    | 'gif'
+    | 'html'
+    | 'svg'
+    | 'gladoffice'
   type Scale = '1' | '2' | '3'
   type Range = 'current' | 'all'
 
@@ -109,20 +120,18 @@
   const shown = $derived(
     moving ? FORMATS : FORMATS.filter((f) => f.id !== 'video' && f.id !== 'gif'),
   )
-  // a deck exports to PowerPoint first, when the host can write it, then handouts
+  const PPTX = {
+    id: 'pptx' as const,
+    title: 'PowerPoint',
+    caption: 'Editable slides (.pptx)',
+    icon: Presentation,
+  }
+  // a deck exports to PowerPoint first, when the host can write it, then handouts; a
+  // design also exports to PowerPoint, a slide a page (docs/spec/conversions.md, 7)
   const formats = $derived(
     resolveKind(doc) === 'deck'
       ? [
-          ...(config.toPptx
-            ? [
-                {
-                  id: 'pptx' as const,
-                  title: 'PowerPoint',
-                  caption: 'Editable slides (.pptx)',
-                  icon: Presentation,
-                },
-              ]
-            : []),
+          ...(config.toPptx ? [PPTX] : []),
           {
             id: 'handouts' as const,
             title: 'Handouts (Word)',
@@ -131,7 +140,18 @@
           },
           ...shown,
         ]
-      : shown,
+      : resolveKind(doc) === 'design'
+        ? [
+            ...shown,
+            ...(config.toPptx ? [PPTX] : []),
+            {
+              id: 'docx' as const,
+              title: 'Word',
+              caption: 'Editable document (.docx)',
+              icon: FileType,
+            },
+          ]
+        : shown,
   )
 
   // Video and animated GIF (docs/spec/editors.md, Video and animated GIF export)
@@ -249,8 +269,8 @@
     if (exporting) return
     format = f
     failure = null
-    // PDFs are usually the whole document
-    if (f === 'pdf' && multiPage) range = 'all'
+    // PDFs and Word files are usually the whole document
+    if ((f === 'pdf' || f === 'docx') && multiPage) range = 'all'
   }
 
   /** hand an export to the host to save; false when the user closed the save dialog */
@@ -273,7 +293,9 @@
       const pageIndex = editor.pageIndex
       if (format === 'pptx') {
         if (!config.toPptx) return
-        const { bytes, skipped } = await config.toPptx(doc)
+        // one slide size: a design's pages of other heights fit the first page's
+        const { slidesOfOneSize } = await import('../../export/pptx-pages')
+        const { bytes, skipped } = await config.toPptx(slidesOfOneSize(doc))
         saved = await save(
           new Blob([bytes.slice()], {
             type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -282,6 +304,18 @@
         )
         if (saved && skipped)
           toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
+      } else if (format === 'docx') {
+        // Design → Word (docs/spec/design-docx-export.md): the converter loads on this
+        // export; the document's fonts load first, or text is measured in fallback faces
+        await ensureDocumentFonts(doc)
+        await fontsSettled()
+        const { exportDocx } = await import('../../export/docx')
+        const blob = await exportDocx(doc, {
+          pageIndexes: range === 'all' && multiPage ? undefined : [pageIndex],
+          onProgress: (done, total) =>
+            (progress = t('Exporting page {n}/{total}…', { n: done, total })),
+        })
+        saved = await save(blob, `${name}.docx`)
       } else if (format === 'handouts') {
         // the Word writer loads on this export (docs/spec/conversions.md, Handouts)
         const { exportHandouts } = await import('../../export/handouts')
@@ -587,7 +621,7 @@
     </div>
   {/if}
 
-  {#if !['gladoffice', 'html', 'svg', 'handouts'].includes(format) && !animated}
+  {#if !['gladoffice', 'html', 'svg', 'handouts', 'docx'].includes(format) && !animated}
     <div class="mt-4 {ROW}">
       <span class={LABEL}>{t('Quality')}</span>
       <Segmented

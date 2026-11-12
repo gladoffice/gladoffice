@@ -278,7 +278,31 @@ and saves back as JSON`, `a workbook saves as an HTML page`.
   table or TSV into the chart's data grid (first row series names, first column
   categories); also a paste into the grid itself does this.
 
+As built (2026-11-12):
+
+- Handouts are written with `docx-engine`'s save path directly (a heading with the deck's
+  name, then the table; each picture is a run of its cell), not through `markdown-docx`,
+  whose tables cannot hold pictures. The slide's number ("Slide 3") and its picture are
+  in the left cell, the picture three inches wide; the file is `<name>-handouts.docx`.
+  Handouts are offered for decks only.
+- The ZIP of all pages is `<name>-png.zip` (or `-jpg.zip`), its pictures stored, not
+  deflated (they are compressed already); numbers are padded to at least two digits, more
+  past 99 pages.
+- A presentation has one slide size: Design → PowerPoint gives every slide the first
+  page's size, and a page of another height is fitted to it with the layout-aware resize
+  (`slidesOfOneSize`, `packages/artboard/src/export/pptx-pages.ts`). PowerPoint is offered
+  for designs (not websites and apps) when the host can write it, as for decks.
+- Word is offered for designs (not decks, websites and apps); see
+  [design-docx-export.md](design-docx-export.md), Status.
+- The editor control's `exportFormats` and `exportAs` (`packages/artboard/src/mount.ts`)
+  add `zip` (every page as PNG), `handouts` (a deck), `pptx` (a deck or a design, when the
+  host can write PowerPoint) and `docx` (a design).
+- `fflate` already ships in the Slides and Design first open (procedural textures), so the
+  ZIP adds no download; the handouts writer (`export/handouts.ts`) and the Word exporter
+  (`export/docx.ts`, `pdf2docx`) load on their export.
+
 Acceptance (`packages/artboard/src/export/handouts.test.ts`, `images.test.ts`,
+`pptx-pages.test.ts`, `components/panels/panels.test.ts`,
 `packages/artboard/src/slides/paste-table.test.ts`, `packages/artboard/src/chart/data.test.ts`):
 
 - `handouts hold one table row per slide with its picture and notes`

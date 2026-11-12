@@ -2512,4 +2512,6 @@ export default {
   'The music could not be added.': '음악을 추가할 수 없습니다.',
   'Handouts (Word)': 'Handouts (Word)',
   'Slides with their notes': 'Slides with their notes',
+  'Word': 'Word',
+  'Editable document (.docx)': 'Editable document (.docx)',
 } satisfies Record<MessageKey, string>

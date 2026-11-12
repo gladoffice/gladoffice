@@ -42,6 +42,8 @@ import { loadTextFonts } from './keep/measure'
 export const GLADOFFICE_MIME = 'application/vnd.gladoffice+json'
 const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+/** decks and designs export to PowerPoint; websites and apps do not */
+const toSlides = (doc: ArtboardDocument) => ['deck', 'design'].includes(resolveKind(doc))
 
 /** What `fromPptx` returns: the deck, what its import found, and how to save it onto
  * the file it came from (pptx-mapping.md, Saving onto the original). */
@@ -557,13 +559,20 @@ export async function mountEditor(
       return true
     },
     // the Export dialog's formats, written nowhere: PDF (all pages), PNG (the current
-    // page), ZIP (every page as PNG), a deck's handouts (Word)
+    // page), ZIP (every page as PNG), a deck's handouts (Word), PowerPoint (a deck or a
+    // design, when the host can write it), Word (a design)
     exportFormats: () => [
       { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
       { id: 'png', extensions: ['png'], mimeType: 'image/png' },
       { id: 'zip', extensions: ['zip'], mimeType: 'application/zip' },
       ...(resolveKind(editor.documentNow) === 'deck'
         ? [{ id: 'handouts', extensions: ['docx'], mimeType: DOCX_MIME }]
+        : []),
+      ...(context.toPptx && toSlides(editor.documentNow)
+        ? [{ id: 'pptx', extensions: ['pptx'], mimeType: PPTX_MIME }]
+        : []),
+      ...(resolveKind(editor.documentNow) === 'design'
+        ? [{ id: 'docx', extensions: ['docx'], mimeType: DOCX_MIME }]
         : []),
     ],
     async exportAs(format, options) {
@@ -609,6 +618,14 @@ export async function mountEditor(
           await import('./export/handouts')
         ).exportHandouts(doc, { label: (n) => t('Slide {n}', { n }), onProgress })
         file = `${name}-handouts.docx`
+      } else if (format === 'pptx' && context.toPptx && toSlides(doc)) {
+        const { slidesOfOneSize } = await import('./export/pptx-pages')
+        const { bytes } = await context.toPptx(slidesOfOneSize(doc))
+        blob = new Blob([bytes.slice()], { type: PPTX_MIME })
+      } else if (format === 'docx' && resolveKind(doc) === 'design') {
+        // the document's fonts first (docs/spec/design-docx-export.md)
+        await ensureDocumentFonts(doc)
+        blob = await (await import('./export/docx')).exportDocx(doc, { onProgress })
       } else throw new Error(`Unknown export format: ${format}`)
       return {
         id: crypto.randomUUID(),
