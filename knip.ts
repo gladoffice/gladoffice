@@ -55,6 +55,8 @@ const config: KnipConfig = {
         'e2e/styles-site/*.{spec,config}.ts',
         // Loaded by e2e specs as a separate Node process.
         'e2e/web/fixtures/*.mjs',
+        // fixture generators, run by hand (e2e/fixtures/conversion-matrix/README.md)
+        'e2e/fixtures/conversion-matrix/make/*.ts',
       ],
       project: ['tools/**/*.{mjs,ts}', 'e2e/**/*.{ts,mjs}', '*.{ts,mjs}'],
     },

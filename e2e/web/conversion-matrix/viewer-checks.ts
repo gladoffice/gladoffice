@@ -11,7 +11,7 @@ const ascii = (bytes: Uint8Array, at: number, length: number) =>
   String.fromCharCode(...bytes.subarray(at, at + length))
 const view = (bytes: Uint8Array) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
 
-export type PictureFormat =
+type PictureFormat =
   'png' | 'jpeg' | 'gif' | 'bmp' | 'webp' | 'tiff' | 'ico' | 'avif' | 'psd' | 'tga'
 
 /** A picture's format by its first bytes, and its size (an icon: every size it holds). */
