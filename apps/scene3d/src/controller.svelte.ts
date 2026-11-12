@@ -398,11 +398,17 @@ export class SceneController {
     })
   }
 
-  /** adds a node at the top of the scene and selects it */
+  /**
+   * adds a node at the top of the scene, selects it and frames it as Frame selection does,
+   * so a small object is not left tiny (owner decision 2026-11-12); undo leaves the view
+   */
   async add(node: NodeSpec, label = this.t('opAdd')): Promise<string> {
     const id = this.mintId()
     await this.edit([{ op: 'add', node, id }], label)
-    if (this.nodes.has(id)) this.select([id])
+    if (this.nodes.has(id)) {
+      this.select([id])
+      this.frameSelection()
+    }
     return id
   }
 

@@ -46,7 +46,7 @@
     {
       "h2": "What an M4A file is",
       "paragraphs": [
-        "M4A uses the same container as MP4 video, with only an audio track. The `.m4a` extension tells players and computers that there is no picture to show.",
+        "M4A uses the same container as MP4 video, with only an audio track. The `.m4a` extension tells players and computers that there is no image to show.",
         "Most M4A files hold AAC, which sounds better than MP3 at the same bit rate. Some hold Apple Lossless, which keeps every sample, so the extension alone does not tell you whether a file is lossy."
       ],
       "src": [
@@ -63,7 +63,7 @@
           ]
         },
         {
-          "text": "Often tags in the `moov` box: title, artist, album and a cover picture.",
+          "text": "Often tags in the `moov` box: title, artist, album and a cover image.",
           "src": [
             "general: iTunes-style metadata in MP4 files"
           ]
@@ -129,7 +129,7 @@
         "cells": [
           "MP4",
           "Video with sound",
-          "The same container with a picture track"
+          "The same container with an image track"
         ]
       },
       {
@@ -172,7 +172,7 @@
       ]
     },
     {
-      "q": "Are the cover picture and tags kept?",
+      "q": "Are the cover image and tags kept?",
       "a": "Not after an edit. The M4A the Audio app writes has no title, artist or cover. A file saved without changes is written back untouched.",
       "src": [
         "apps/audio/src/encode/mp4-mux.ts",

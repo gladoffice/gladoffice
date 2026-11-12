@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -38,7 +38,7 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Picture (.png)** under **Save as type**, and choose where to save it. The JPG is not changed.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it. The JPG is not changed.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
@@ -76,7 +76,7 @@
       ]
     },
     {
-      "text": "Pictures larger than 4096 pixels on the longer side are scaled down to 4096 when they open.",
+      "text": "Images larger than 4096 pixels on the longer side are scaled down to 4096 when they open.",
       "src": [
         "docs/spec/picture-editor.md › Document",
         "packages/picture-editor/src/codec.ts decode"
@@ -93,8 +93,8 @@
     {
       "h2": "PNG, or keep the JPG",
       "paragraphs": [
-        "Convert when you will keep editing the picture, need transparency, or a program asks for PNG. If you only want to share or upload a photo, the JPG is smaller and looks the same.",
-        "For a picture that must stay small and keep transparency, WebP does both: see [PNG to WebP](convert/png-to-webp)."
+        "Convert when you will keep editing the image, need transparency, or a program asks for PNG. If you only want to share or upload a photo, the JPG is smaller and looks the same.",
+        "For an image that must stay small and keep transparency, WebP does both: see [PNG to WebP](convert/png-to-webp)."
       ],
       "src": [
         "general: choosing between JPEG and PNG",

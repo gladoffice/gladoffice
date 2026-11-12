@@ -1,8 +1,8 @@
 {
   "title": "Convert EPUB to Word (DOCX) free, no upload | GladOffice",
-  "description": "Convert an EPUB e-book to an editable Word document in your browser. Each chapter becomes a Heading 1 with its text, lists, tables and pictures. Free.",
+  "description": "Convert an EPUB e-book to an editable Word document in your browser. Each chapter becomes a Heading 1 with its text, lists, tables and images. Free.",
   "h1": "Convert EPUB to Word",
-  "lead": "Turn an EPUB into a DOCX you can edit, or open it straight in the Document app. Each chapter becomes a Heading 1 followed by its text and pictures.",
+  "lead": "Turn an EPUB into a DOCX you can edit, or open it straight in the Document app. Each chapter becomes a Heading 1 followed by its text and images.",
   "app": "ebook",
   "why": {
     "h2": "Why convert EPUB to Word",
@@ -61,7 +61,7 @@
       ]
     },
     {
-      "text": "JPEG, PNG and GIF pictures; WebP and AVIF pictures are turned into PNG so Word can show them.",
+      "text": "JPEG, PNG and GIF images; WebP and AVIF images are turned into PNG so Word can show them.",
       "src": [
         "packages/ebook/src/convert/docx.ts inlineImage"
       ]
@@ -82,7 +82,7 @@
       ]
     },
     {
-      "text": "SVG pictures are left out, and other pictures Word cannot take are replaced by their alternative text.",
+      "text": "SVG images are left out, and other images Word cannot take are replaced by their alternative text.",
       "src": [
         "packages/ebook/src/convert/docx.ts bookHtml"
       ]
@@ -105,7 +105,7 @@
     },
     {
       "q": "Can I turn the edited document back into an EPUB?",
-      "a": "Yes. In the Document app choose File › Export › **EPUB (.epub)**. Chapters split at Heading 1, the contents list Heading 1 and 2, and a picture before any text becomes the cover.",
+      "a": "Yes. In the Document app choose File › Export › **EPUB (.epub)**. Chapters split at Heading 1, the contents list Heading 1 and 2, and an image before any text becomes the cover.",
       "src": [
         "docs/spec/viewers.md › E-book › Docs and Markdown export to EPUB",
         "packages/docs-core/src/i18n/app/en.ts appExportEpub",
@@ -114,7 +114,7 @@
     },
     {
       "q": "Can I convert a comic (CBZ) to Word?",
-      "a": "No. A comic is only pictures, so the E-book app offers PDF, EPUB and AZW3 for it, not DOCX.",
+      "a": "No. A comic is only images, so the E-book app offers PDF, EPUB and AZW3 for it, not DOCX.",
       "src": [
         "packages/ebook/src/convert/index.ts bookConverters comic"
       ]

@@ -32,7 +32,8 @@ export default {
   selectRect: 'Прямоугольное выделение',
   lasso: 'Лассо',
   selectHint: 'Shift добавляет к выделению, Alt вычитает',
-  patchSourceHint: 'Обведите то, что нужно убрать, или используйте выделение, затем перетащите его на область, откуда копировать',
+  patchSourceHint:
+    'Обведите то, что нужно убрать, или используйте выделение, затем перетащите его на область, откуда копировать',
   contentAwareFill: 'Заливка с учётом содержимого',
   patching: 'Заполнение…',
   patchFailed: 'Не удалось заполнить область.',
@@ -246,7 +247,8 @@ export default {
   enableMask: 'Включить маску',
   layerMask: 'Маска слоя',
   layerPixels: 'Пиксели слоя',
-  maskThumbHint: 'Щёлкните, чтобы рисовать на маске. Shift+щелчок отключает или включает её, Alt+щелчок показывает только её, Ctrl+щелчок выделяет её.',
+  maskThumbHint:
+    'Щёлкните, чтобы рисовать на маске. Shift+щелчок отключает или включает её, Alt+щелчок показывает только её, Ctrl+щелчок выделяет её.',
   groupLayers: 'Сгруппировать слои',
   ungroupLayers: 'Разгруппировать слои',
   groupName: 'Группа {n}',
@@ -262,7 +264,8 @@ export default {
   makeSelection: 'Создать выделение',
   fillPath: 'Залить контур',
   strokePath: 'Обвести контур',
-  penHint: 'Щёлкайте, чтобы добавлять точки, тяните для плавных; щёлкните первую точку, чтобы замкнуть',
+  penHint:
+    'Щёлкайте, чтобы добавлять точки, тяните для плавных; щёлкните первую точку, чтобы замкнуть',
   selectSubjectBusy: 'Поиск объекта…',
   selectSubjectFailed: 'Не удалось найти объект.',
   // warps
@@ -331,7 +334,23 @@ export default {
   exportFrames: 'Экспортировать кадры',
   pdfPage: 'Страница',
   pageOf: 'из {count}',
-  jxlUnsupported: 'Этот браузер не может открыть изображения JPEG XL. Откройте изображение в Safari.',
+  jxlUnsupported:
+    'Этот браузер не может открыть изображения JPEG XL. Откройте изображение в Safari.',
   rawPreview: 'Это изображение для предпросмотра из камеры, а не полные данные RAW.',
   rawNoPreview: 'В этом файле RAW камеры нет изображения для предпросмотра.',
+  // Batch convert (docs/spec/conversions.md, 4)
+  batchConvert: 'Пакетное преобразование',
+  batchAdd: 'Добавить изображения',
+  batchRemove: 'Удалить {name}',
+  batchFormat: 'Формат',
+  batchKeep: 'Сохранить',
+  batchResize: 'Изменить размер',
+  batchNone: 'Нет',
+  batchFit: 'Вписать в',
+  batchRun: 'Преобразовать',
+  batchProgress: '{current} из {total}',
+  batchSkipped: 'Пропущено',
+  batchUnreadable: 'Этот файл нельзя прочитать как изображение.',
+  batchCanceled: 'Отменено',
+  batchFailed: 'Не удалось экспортировать изображения: {error}',
 } satisfies Record<keyof typeof en, string>

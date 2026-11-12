@@ -103,7 +103,7 @@ export const en = {
     'For any service that works like OpenAI’s chat API. Enter its base URL, which usually ends at /v1. Plain http:// works only for localhost.',
   // Presets, thinking and Test connection (docs/spec/ai.md, Settings).
   help_deepseek:
-    'Requests go straight to api.deepseek.com. Create a key at platform.deepseek.com. deepseek-flash can read pictures, so it can look at rendered pages; deepseek-v4-pro reads text only.',
+    'Requests go straight to api.deepseek.com. Create a key at platform.deepseek.com. deepseek-flash can read images, so it can look at rendered pages; deepseek-v4-pro reads text only.',
   help_openrouter:
     'Requests go straight to openrouter.ai, which passes them on to the model you choose. Create a key at openrouter.ai; Test connection lists its model IDs.',
   thinkingMode: 'Thinking',
@@ -112,16 +112,16 @@ export const en = {
   thinkingOff: 'Always off',
   thinkingModeNote:
     'Thinking is slower but makes fewer mistakes. Auto lets the model think in documents, spreadsheets, PDF and code, where accuracy matters, and answers faster in designs, websites, apps, presentations and music.',
-  pictures: 'This model can read pictures',
+  pictures: 'This model can read images',
   picturesNote:
-    'Tick it if the model takes pictures (rendered pages, attached pictures, annotations). Test connection ticks it when the provider says.',
-  modelReadsPictures: 'reads pictures',
+    'Tick it if the model takes images (rendered pages, attached images, annotations). Test connection ticks it when the provider says.',
+  modelReadsPictures: 'reads images',
   modelTextOnly: 'text only',
   testConnection: 'Test connection',
   testing: 'Testing the connection…',
   testOk: 'Connected. The key works and the model “{model}” is available.',
-  testPictures: 'It can read pictures, so it can look at rendered pages.',
-  testNoPictures: 'It cannot read pictures, so it cannot look at rendered pages.',
+  testPictures: 'It can read images, so it can look at rendered pages.',
+  testNoPictures: 'It cannot read images, so it cannot look at rendered pages.',
   testModelMissing:
     'Connected and the key works, but this provider does not list the model “{model}”. Choose one of its model IDs.',
   // What went wrong with a provider request (docs/spec/ai.md, Provider problems).
@@ -135,7 +135,7 @@ export const en = {
   problem_tooLarge:
     'The request was too large for the model. Start a new chat, or attach fewer or smaller files.',
   problem_badRequest:
-    'The provider refused the request. Check the model ID in AI settings; some models take no pictures or tools.',
+    'The provider refused the request. Check the model ID in AI settings; some models take no images or tools.',
   problem_server: 'The provider had a problem on its side. Try again in a moment.',
   problem_unreachable:
     'The provider could not be reached. Check your connection and the address. Some services do not accept requests from web pages.',

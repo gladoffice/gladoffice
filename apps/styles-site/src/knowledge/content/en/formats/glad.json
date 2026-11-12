@@ -74,13 +74,13 @@
           ]
         },
         {
-          "text": "`pages`, each with its background, size and elements: text, pictures, shapes, lines, groups, tables, charts, video and audio, embeds and form controls.",
+          "text": "`pages`, each with its background, size and elements: text, images, shapes, lines, groups, tables, charts, video and audio, embeds and form controls.",
           "src": [
             "packages/artboard/src/export/glad-schema.ts GLAD_ELEMENT_TYPES"
           ]
         },
         {
-          "text": "Pictures, video and audio are stored in the file as data, never as links to another site. Fonts are named by their family, not embedded.",
+          "text": "Images, video and audio are stored in the file as data, never as links to another site. Fonts are named by their family, not embedded.",
           "src": [
             "docs/spec/editors.md › Design › Storage (a picture's src is the file's own data)",
             "packages/artboard/src/export/glad-schema.ts GLAD_MEDIA_SRC",
@@ -92,7 +92,7 @@
     {
       "h2": "Safe to open",
       "paragraphs": [
-        "GladOffice treats every `.glad` file as untrusted. When it reads one, colours, numbers, font names and picture sources are checked, so a crafted file cannot inject markup or load anything from another site. A value that fails the check takes its default."
+        "GladOffice treats every `.glad` file as untrusted. When it reads one, colours, numbers, font names and image sources are checked, so a crafted file cannot inject markup or load anything from another site. A value that fails the check takes its default."
       ],
       "src": [
         "docs/spec/editors.md › Design › Storage (A file is untrusted)"
@@ -110,7 +110,7 @@
     },
     {
       "app": "slides",
-      "text": "Opens a `.glad` presentation and exports it as PowerPoint, PDF, pictures, video or HTML.",
+      "text": "Opens a `.glad` presentation and exports it as PowerPoint, PDF, images, video or HTML.",
       "src": [
         "apps/web/src/file-kind.ts kindForFile isDeck",
         "packages/artboard/src/components/dialogs/ExportDialog.svelte formats"
@@ -198,7 +198,7 @@
     },
     {
       "q": "Why is my .glad file large?",
-      "a": "Pictures, clips and sounds are stored inside the file, so it does not depend on anything else.",
+      "a": "Images, clips and sounds are stored inside the file, so it does not depend on anything else.",
       "src": [
         "docs/spec/editors.md › Design › Storage",
         "apps/web/public/agents.md"

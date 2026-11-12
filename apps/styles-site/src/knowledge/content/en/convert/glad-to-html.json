@@ -1,6 +1,6 @@
 {
   "title": "Export a GladOffice website design to HTML and CSS | GladOffice",
-  "description": "Export a .glad website or app design as a folder of HTML, CSS, fonts and pictures, or as one HTML file. Responsive, no JavaScript for layout. Free.",
+  "description": "Export a .glad website or app design as a folder of HTML, CSS, fonts and images, or as one HTML file. Responsive, no JavaScript for layout. Free.",
   "h1": "Export a website design as HTML",
   "lead": "Turn a website or app you designed in GladOffice into real HTML and CSS that you can put on any web host.",
   "app": "site",
@@ -59,7 +59,7 @@
       ]
     },
     {
-      "text": "Fonts, pictures and clips, copied into the folder with their licences kept.",
+      "text": "Fonts, images and clips, copied into the folder with their licences kept.",
       "src": [
         "docs/spec/editors.md › Design › HTML export formats (fonts keep their licences)"
       ]
@@ -107,14 +107,14 @@
       ],
       "src": [
         "docs/spec/editors.md › Design › HTML export formats",
-        "packages/artboard/src/i18n/en.ts 'A zip with HTML files, pictures, design tokens and a README'",
+        "packages/artboard/src/i18n/en.ts 'A zip with HTML files, images, design tokens and a README'",
         "docs/spec/editors.md › Website & App design › Export (the HTML export's README)"
       ]
     },
     {
       "h2": "Semantic code with your own AI",
       "paragraphs": [
-        "If you have added an AI provider, the HTML export has **Generate semantic code**. It sends the design's description and a picture of its first page to your provider, and opens the HTML it writes in a new Code & Text tab. Without a key the button does not show."
+        "If you have added an AI provider, the HTML export has **Generate semantic code**. It sends the design's description and an image of its first page to your provider, and opens the HTML it writes in a new Code & Text tab. Without a key the button does not show."
       ],
       "src": [
         "docs/spec/editors.md › Website & App design › Export (Generate semantic code)",

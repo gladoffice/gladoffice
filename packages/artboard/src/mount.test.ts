@@ -165,7 +165,9 @@ describe('mountEditor', () => {
     host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
     flushSync()
     const items = [...host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]
+    // every editor's File menu starts with New (docs/spec/shell.md, New and Open with)
     expect(items.map((item) => item.querySelector('span')?.textContent)).toEqual([
+      'New',
       'Open…',
       'Save',
       'Save As…',
@@ -176,29 +178,32 @@ describe('mountEditor', () => {
       'Bulk create',
       'Commands',
     ])
-    items[2]!.click()
-    expect(ctx.request).toHaveBeenCalledWith('save-as')
-    host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
-    flushSync()
-    host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[4]!.click()
-    flushSync()
-    expect(ui.dialog).toBe('export')
-    ui.dialog = null
-    host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
-    flushSync()
-    host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[5]!.click()
-    flushSync()
-    expect(ui.dialog).toBe('print')
-    for (const [index, dialog] of [
-      [6, 'resize'],
-      [7, 'bulk'],
-      [8, 'commands'],
-    ] as const) {
-      ui.dialog = null
+    const pick = (label: string) => {
       host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
       flushSync()
-      host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[index]!.click()
+      ;[...host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]
+        .find((item) => item.querySelector('span')?.textContent === label)!
+        .click()
       flushSync()
+    }
+    // New asks the shell for a blank document of the tab's kind
+    const asked = vi.fn()
+    window.addEventListener('gladoffice-new-request', asked)
+    items[0]!.click()
+    flushSync()
+    window.removeEventListener('gladoffice-new-request', asked)
+    expect(asked).toHaveBeenCalledTimes(1)
+    pick('Save As…')
+    expect(ctx.request).toHaveBeenCalledWith('save-as')
+    for (const [label, dialog] of [
+      ['Export design', 'export'],
+      ['Print…', 'print'],
+      ['Resize design', 'resize'],
+      ['Bulk create', 'bulk'],
+      ['Commands', 'commands'],
+    ] as const) {
+      ui.dialog = null
+      pick(label)
       expect(ui.dialog).toBe(dialog)
     }
     ui.dialog = null

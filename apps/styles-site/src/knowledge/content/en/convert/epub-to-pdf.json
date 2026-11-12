@@ -66,7 +66,7 @@
       ]
     },
     {
-      "text": "The book's pictures.",
+      "text": "The book's images.",
       "src": [
         "packages/ebook/src/convert/pdf.ts toPdf"
       ]
@@ -87,13 +87,13 @@
       ]
     },
     {
-      "text": "A paragraph or picture moves whole to the next page instead of splitting, unless it is taller than a page.",
+      "text": "A paragraph or image moves whole to the next page instead of splitting, unless it is taller than a page.",
       "src": [
         "packages/ebook/src/convert/pdf.ts packPages"
       ]
     },
     {
-      "text": "Each page is stored as a picture (about 192 dpi, JPEG) with the text over it, so the PDF is larger than the EPUB.",
+      "text": "Each page is stored as an image (about 192 dpi, JPEG) with the text over it, so the PDF is larger than the EPUB.",
       "src": [
         "packages/pdf-text/src/picture.ts pagePicture",
         "docs/spec/viewers.md › E-book › Save As › PDF"
@@ -116,7 +116,7 @@
     },
     {
       "q": "Can I select and search the text in the PDF?",
-      "a": "Yes. Each page has the words as real text in Carlito over the page picture, so you can select, copy and search them.",
+      "a": "Yes. Each page has the words as real text in Carlito over the page image, so you can select, copy and search them.",
       "src": [
         "packages/ebook/src/convert/pdf.ts toPdf",
         "packages/pdf-text/src/picture.ts"
@@ -124,7 +124,7 @@
     },
     {
       "q": "Why is the PDF bigger than the EPUB?",
-      "a": "Each page is also stored as a picture so it looks exactly as laid out. The [PDF app](apps/pdf) can make the file smaller with Compress.",
+      "a": "Each page is also stored as an image so it looks exactly as laid out. The [PDF app](apps/pdf) can make the file smaller with Compress.",
       "src": [
         "packages/pdf-text/src/picture.ts pagePicture",
         "apps/pdf/src/locales/en.json compress"

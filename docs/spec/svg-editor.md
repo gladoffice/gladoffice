@@ -11,7 +11,7 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   is an archive and is never merged: `apps/svg` was copied from it on 2026-11-12 and the
   shell integration was redone on today's shell.
 - **Package:** `apps/svg`, `@gladoffice/svg`, Apache-2.0, Svelte 5 runes. A page editor like Code
-  & Text, Music and Picture: one mount per tab in the shell page, no iframe
+  & Text, Music and Image: one mount per tab in the shell page, no iframe
   (architecture.md, editor contract). Skeletal animation is in
   [svg-bones.md](svg-bones.md).
 
@@ -20,21 +20,23 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
 - The editor kind is `svg` (`EditorKind`, `editorKinds`). Label **SVG**, new-file action
   **New SVG**, description "Vector drawings and animations", untitled name "Untitled SVG";
   a new file is `Untitled.svg`, a blank 800 × 600 artboard.
-- **Home:** an SVG card with the `.svg` tag, placed after Picture (before Audio) in the
-  create cards and wherever the kinds are listed in that order (New menu, new-file links
-  `/new/svg` with the aliases `svg`, `vector`, `drawing`). It follows whatever the Picture
+- **Home:** an SVG card with the `.svg` tag and the export bubble
+  `.png .json .mp4 .webm .gif` (shell.md, Format bubbles; owner decision,
+  2026-11-12), placed after Image (before Audio) in the create cards and wherever the kinds are listed in that order (New menu, new-file links
+  `/new/svg` with the aliases `svg`, `vector`, `drawing`). It follows whatever the Image
   card does on narrow screens.
-- **Editor choice:** `.svg` is a three-editor format (`editorChoices`, id `svg`):
-  **Code & Text** stays the default (source with a preview), then **SVG** (edit as a
-  drawing), then **Picture** (rasterised). File › Open with and Home's recent files offer
+- **Editor choice:** `.svg` is a three-editor format (`editorChoices`, id `svg`). On
+  beta **SVG** is the default (edit as a drawing; owner decision, 2026-11-12), then
+  **Code & Text** (source with a preview), then **Image** (rasterised); `next`, which has
+  no SVG editor, keeps Code & Text first. To build: until then the code has Code & Text
+  first. File › Open with and Home's recent files offer
   the three, and the choice is remembered per format (`gladoffice-svg-editor`), like
   Markdown and CSV. `image/svg+xml` files without a `.svg` name follow the same choice
-  (`fileKind` maps the type to Code & Text, the default). No strip
+  (`fileKind` maps the type to the default). No strip
   above the tab (the strip stays for Markdown and CSV only).
-  Owner to confirm: whether the SVG editor becomes the default for `.svg` once it is stable.
 - **Tabs, icon:** the tile glyph and the tab icon are Lucide's `PenTool` (vendored like the
   shell's other glyphs, white on the tile).
-- **Kind colour: brown** (Beta palette proposal, 2026-11-12; owner to confirm). The first
+- **Kind colour: brown** (owner decision, 2026-11-12, Beta palette). The first
   choice, orange `#EF6C00`, was nearly the 3D editor's `#F57C00`; brown is the one dark,
   warm tile in the suite (shell.md, Kind colours, Beta palette). Tokens `--kind-svg*` in
   `packages/ui/src/tokens.css`:
@@ -48,7 +50,7 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
 
 - **Lazy:** the editor is a lazy chunk (`pageEditors.svg`, `editorSources.svg`); nothing of
   it enters the shell's initial JS (`tools/check-web-build.mjs`). It is not in the idle
-  prefetch of the main editors; it is prefetched like Picture (when used before, or on
+  prefetch of the main editors; it is prefetched like Image (when used before, or on
   intent). First-open request budget `FIRST_OPEN_REQUESTS.svg`: 14 (measured 13 on
   2026-11-12, plus one). Exporters (Lottie, animated SVG, PNG, video, GIF, frame
   sequence), the Lottie importer, the export dialog, the easing editor and the shortcuts
@@ -175,12 +177,12 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
 ## Look
 
 - Chrome colours come from `packages/ui/src/tokens.css` and follow the theme live; the
-  editor's accent is the SVG kind colour (`--kind-svg-accent*`), as Picture uses its own.
+  editor's accent is the SVG kind colour (`--kind-svg-accent*`), as Image uses its own.
   Bar heights, control sizes, radii and type sizes are the suite's shared tokens. All
   editor CSS is scoped to the editor's root and never overrides suite tokens. Artwork, the
   artboard and exports are document content and are the same in both themes.
 - **File row:** the shared File button and Quick access (Save, Undo, Redo, and the
-  editor's own entries) above the editor, exactly as in Picture and Code & Text
+  editor's own entries) above the editor, exactly as in Image and Code & Text
   (shell.md, Shared editor File menu). The editor draws no title bar, File menu, theme
   switch or language picker of its own.
 - **Disabled look:** a control that cannot act now is `disabled` (or `aria-disabled`) and
@@ -294,6 +296,35 @@ paste`, `svgArtworkOf tells a still, an animated and an SVG editor file apart`,
   `the svg artwork code loads only when a document needs it`,
   `an animated SVG from the SVG editor plays in a design and moves in its video export`
   (E2E), `an animated svg picture goes to PowerPoint as its still PNG only`.
+
+## Owner decisions from the usability review (2026-11-12)
+
+The review (2026-11-12, Chromium, laptop and phone sizes) found the editor tidy but not
+yet easy for a first-time user. Everything it lists that needed no approval is being
+built; the owner decided the rest (Tom, 2026-11-12). Each item gets its own spec bullet
+and acceptance tests when it is built.
+
+- **Approved, to build on beta:**
+  1. **Boolean operations** (Union, Subtract, Intersect, Exclude) in the Edit menu and as
+     four buttons in the multi-selection section of Properties, beside Align, through the
+     existing `agent/boolean.ts` as one undoable command.
+  2. **Artboard settings:** with nothing selected, Properties shows the artboard's width,
+     height and background (a colour or None) in place of "No selection". New documents
+     are white, and the canvas, every export and the export preview agree on the
+     background.
+  3. **Place image:** File › Place image…, a picture file dropped on the canvas, and a
+     pasted picture become an image node (`createImage`).
+  4. **Snapping with guide lines:** while moving or resizing, edges and centres snap to
+     other objects' edges and centres and to the artboard's edges and centre, with guide
+     lines shown; View › Snap turns it on and off (on by default).
+  5. **Phone layout:** below about 720 px the inspector (Properties, Layers, Bones) becomes
+     a panel under the canvas, opened and closed by a button, so the canvas keeps the
+     width.
+  6. **Bones panel:** each bone lists its attached parts under it, and selecting a bone
+     highlights its parts on the canvas ([svg-bones.md](svg-bones.md)).
+  7. **`.svg` opens in the SVG editor by default** on beta (Shell, Editor choice).
+- **Later (not built now; TODO Beta):** gradient handles on the canvas (the gradient gets
+  an angle field now); several artboards and export of the selection, for icon sets.
 
 ## Acceptance
 

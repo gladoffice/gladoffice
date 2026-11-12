@@ -81,7 +81,7 @@
       ]
     },
     {
-      "text": "Each page carries a 192 dpi picture of everything but its text, so the file is larger than a PDF of text alone.",
+      "text": "Each page carries a 192 dpi image of everything but its text, so the file is larger than a PDF of text alone.",
       "src": [
         "docs/spec/docs-pdf-export.md › Pages (drawn at 192 dpi into a JPEG)",
         "packages/pdf-text/src/picture.ts"
@@ -95,7 +95,7 @@
       ]
     },
     {
-      "text": "Formulas are part of the page picture, so their characters are not searchable.",
+      "text": "Formulas are part of the page image, so their characters are not searchable.",
       "src": [
         "docs/spec/docs-pdf-export.md › Pages (Equations ... are not read as PDF text)"
       ]
@@ -106,7 +106,7 @@
       "h2": "Other ways to make a PDF from Markdown",
       "paragraphs": [
         "In the [Code & Text app](apps/text), File › Print prints the rendered Markdown preview, with formulas and diagrams. Your browser's print dialog can save it as a PDF.",
-        "The [PDF app](apps/pdf) also takes Markdown in Home › Combine files, which is handy for putting it into one PDF with other files. It draws each page as a picture, so the text is not selectable there."
+        "The [PDF app](apps/pdf) also takes Markdown in Home › Combine files, which is handy for putting it into one PDF with other files. It draws each page as an image, so the text is not selectable there."
       ],
       "src": [
         "docs/spec/editors.md › Code & Text (Print, Preview)",
@@ -140,7 +140,7 @@
     },
     {
       "q": "Can I combine several Markdown files into one PDF?",
-      "a": "Yes, in the PDF app: choose Home › Combine files and add the `.md` files in order. That way the pages are pictures, without selectable text.",
+      "a": "Yes, in the PDF app: choose Home › Combine files and add the `.md` files in order. That way the pages are images, without selectable text.",
       "src": [
         "docs/spec/editors.md › PDF ribbon (Add files dialog: Markdown)",
         "apps/pdf/src/engine/convert/html/index.ts htmlToPdf"

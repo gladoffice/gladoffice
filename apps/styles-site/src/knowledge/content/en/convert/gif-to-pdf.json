@@ -1,12 +1,12 @@
 {
   "title": "Convert GIF to PDF free, in your browser, no upload | GladOffice",
-  "description": "Put GIF pictures, charts and old scans into a PDF on your own device. One page per GIF; an animated GIF becomes one still page. Free, no upload, no account.",
+  "description": "Put GIF images, charts and old scans into a PDF on your own device. One page per GIF; an animated GIF becomes one still page. Free, no upload, no account.",
   "h1": "Convert GIF to PDF",
   "lead": "Turn GIF files, such as simple charts, logos or old scanned pages, into a PDF. The conversion runs in your browser.",
   "app": "pdf",
   "why": {
     "h2": "Why convert GIF to PDF",
-    "text": "GIF is one of the oldest picture formats on the web, and older scanners, fax software and websites still produce it. A PDF is easier to print, attach and file with other documents.",
+    "text": "GIF is one of the oldest image formats on the web, and older scanners, fax software and websites still produce it. A PDF is easier to print, attach and file with other documents.",
     "src": [
       "general: GIF history, CompuServe GIF89a specification"
     ]
@@ -36,7 +36,7 @@
     },
     {
       "title": "Create and save",
-      "text": "Choose the page size under Pictures, press **Create PDF**, then choose File › Save in the new tab.",
+      "text": "Choose the page size under Images, press **Create PDF**, then choose File › Save in the new tab.",
       "src": [
         "apps/pdf/src/locales/en.json addFiles.imagePage, addFiles.create",
         "docs/spec/editors.md › PDF ribbon (Create mode opens it in a new tab)"
@@ -45,7 +45,7 @@
   ],
   "kept": [
     {
-      "text": "The picture's pixels and colours, without JPEG compression, so flat colours and sharp edges stay clean.",
+      "text": "The image's pixels and colours, without JPEG compression, so flat colours and sharp edges stay clean.",
       "src": [
         "apps/pdf/src/engine/pdfium/objects.ts createImageObject (bitmap path for non-JPEG pictures)"
       ]
@@ -72,7 +72,7 @@
       ]
     },
     {
-      "text": "A small GIF gives a small page with **Fit the picture**, since the page counts 96 pixels per inch. Choose A4 or Letter to scale it onto paper.",
+      "text": "A small GIF gives a small page with **Fit the image**, since the page counts 96 pixels per inch. Choose A4 or Letter to scale it onto paper.",
       "src": [
         "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"
       ]
@@ -81,7 +81,7 @@
       "text": "Scaling a small GIF up to A4 or Letter makes its pixels larger, so it can look blocky when printed.",
       "src": [
         "apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf (scaled to fit inside the margin)",
-        "general: enlarging raster pictures"
+        "general: enlarging raster images"
       ]
     }
   ],
@@ -108,7 +108,7 @@
     },
     {
       "q": "Why does my GIF look blocky on A4?",
-      "a": "GIFs are often small. Scaled up to fill a paper page, each pixel gets bigger. Fit the picture keeps the GIF at its own size.",
+      "a": "GIFs are often small. Scaled up to fill a paper page, each pixel gets bigger. Fit the image keeps the GIF at its own size.",
       "src": [
         "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor, imagesToPdf"
       ]

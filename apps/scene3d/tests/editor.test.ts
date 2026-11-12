@@ -174,6 +174,38 @@ describe('3D editor', () => {
     expect(host.querySelector('[role="treeitem"]')).toBeNull()
   })
 
+  it('adding an object frames it as Frame selection does, and undo leaves the view', async () => {
+    // owner decision 2026-11-12: a small object (the 8 cm mug) is not left tiny
+    await open()
+    const view = FakeView.last!
+    for (const [label, kind] of [
+      ['Cube', 'primitive'],
+      ['Sunlight', 'light'],
+      ['Camera', 'camera'],
+      ['Table', 'recipe'],
+    ] as const) {
+      button('Add')!.click()
+      flushSync()
+      menuItem(label)!.click()
+      await vi.waitFor(() => expect(doc.describe().at(-1)?.kind).toBe(kind))
+      await settle()
+      expect(view.framed.at(-1)).toEqual([doc.describe().at(-1)!.id])
+    }
+    const viewport = host.querySelector<HTMLElement>('.s3-viewport')!
+    const event = new Event('drop', { bubbles: true, cancelable: true })
+    Object.assign(event, {
+      dataTransfer: { types: ['Files'], files: [new File([new Uint8Array([1])], 'mug.glb')] },
+    })
+    viewport.dispatchEvent(event)
+    await vi.waitFor(() => expect(doc.describe().at(-1)?.kind).toBe('model'))
+    await settle()
+    expect(view.framed.at(-1)).toEqual([doc.describe().at(-1)!.id])
+    const framings = view.framed.length
+    expect(await handle!.undo!()).toBe(true)
+    await settle()
+    expect(view.framed).toHaveLength(framings)
+  })
+
   it('a light makes the view use the scene lights instead of the rig', async () => {
     await open()
     button('Add')!.click()

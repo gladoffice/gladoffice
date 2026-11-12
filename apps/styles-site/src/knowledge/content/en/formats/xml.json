@@ -46,7 +46,7 @@
       "h2": "What an XML file is",
       "paragraphs": [
         "An XML file has one root element that holds all the others. Each element has a start tag and an end tag, or closes itself as `<item/>`. Attributes add named values to a tag, and the first line often declares the version and encoding.",
-        "XML is used for feeds (RSS and Atom), sitemaps, configuration files, data exchange between business systems, and as the inside of many document formats. A `.docx`, `.xlsx` or `.epub` file is a ZIP archive of XML files, and SVG pictures and MusicXML scores are XML too."
+        "XML is used for feeds (RSS and Atom), sitemaps, configuration files, data exchange between business systems, and as the inside of many document formats. A `.docx`, `.xlsx` or `.epub` file is a ZIP archive of XML files, and SVG images and MusicXML scores are XML too."
       ],
       "src": [
         "general: XML 1.0, W3C; RSS 2.0; Sitemaps protocol; ISO/IEC 29500; EPUB 3; SVG 1.1; MusicXML 4.0"
@@ -167,7 +167,7 @@
     },
     {
       "q": "Can I open an SVG or MusicXML file here?",
-      "a": "SVG opens in Code & Text with a picture preview. A `.musicxml` score opens in the [Music & Scores app](apps/music) instead.",
+      "a": "SVG opens in Code & Text with an image preview. A `.musicxml` score opens in the [Music & Scores app](apps/music) instead.",
       "src": [
         "apps/web/src/file-kind.ts editors code, music",
         "apps/code/src/preview.ts previewKindFor svg"

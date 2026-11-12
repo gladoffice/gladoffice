@@ -135,7 +135,7 @@ export function openCanvasMenu(
       onClick: () => editor.reorderElements(ids, 'back'),
     },
     'divider',
-    { label: t('Save as picture…'), onClick: () => void saveAsPicture(els, opts.save) },
+    { label: t('Save as image…'), onClick: () => void saveAsPicture(els, opts.save) },
   )
   if (single && !locked) items.push({ label: t('Link'), onClick: () => clickToolbar('link') })
   const openLinked = linkHost.openLinked
@@ -148,12 +148,12 @@ export function openCanvasMenu(
       items.push(
         { label: t('Crop image'), onClick: () => editor.startCrop(single.id) },
         { label: t('Remove background'), onClick: () => (ui.dialog = 'remove-background') },
-        { label: t('Edit picture'), onClick: () => (ui.dialog = 'edit-picture') },
+        { label: t('Edit image'), onClick: () => (ui.dialog = 'edit-picture') },
       )
     // a linked tab (docs/spec/picture-editor.md, Linked tab), its code loaded on use
     if (single.src && openLinked)
       items.push({
-        label: t('Edit picture in a new tab'),
+        label: t('Edit image in a new tab'),
         onClick: () =>
           void import('../../media/linked').then(({ openLinkedPicture }) =>
             openLinkedPicture(openLinked, single.id),
@@ -384,7 +384,7 @@ async function saveAsPicture(
     scale: 2,
     number: editor.pageIndex + 1,
   })
-  const name = `${safeFileName(els.length === 1 ? (els[0]!.name ?? t('Picture')) : t('Picture'))}.png`
+  const name = `${safeFileName(els.length === 1 ? (els[0]!.name ?? t('Image')) : t('Image'))}.png`
   await save?.(blob, name)
 }
 

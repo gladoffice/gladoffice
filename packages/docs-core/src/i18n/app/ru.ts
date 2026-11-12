@@ -44,7 +44,7 @@ export const ru = {
   appUntitledDocx: 'Документ без названия.docx',
   appOpenedFile: 'Открыт файл {name}',
   appLinkedPicturesNotLoaded:
-    'Связанные рисунки не загружаются. При сохранении ссылки сохраняются.',
+    'Связанные изображения не загружаются. При сохранении ссылки сохраняются.',
   appOpenFailed: 'Не удалось открыть: {error}',
   appDocTooLargeBlocks:
     '{name}: документ слишком большой, чтобы его открыть ({blocks} абзацев, {chars} символов)',
@@ -361,8 +361,8 @@ export const ru = {
   appRemoveHyperlink: 'Удалить гиперссылку',
   appNewComment: 'Создать примечание',
   appWrapInline: 'В тексте',
-  appWrapSquareLeft: 'Вокруг рамки · рисунок слева',
-  appWrapSquareRight: 'Вокруг рамки · рисунок справа',
+  appWrapSquareLeft: 'Вокруг рамки · изображение слева',
+  appWrapSquareRight: 'Вокруг рамки · изображение справа',
   appWrapTopBottom: 'Сверху и снизу',
   appWrapBehind: 'За текстом',
   appWrapFront: 'Перед текстом',

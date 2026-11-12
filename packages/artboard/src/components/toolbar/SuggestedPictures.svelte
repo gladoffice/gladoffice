@@ -74,7 +74,7 @@
   {t('Suggested')}
 </p>
 {#if failed}
-  <p class="text-xs text-ink-500">{t('Suggested pictures could not be loaded.')}</p>
+  <p class="text-xs text-ink-500">{t('Suggested images could not be loaded.')}</p>
 {:else if !list}
   <p class="text-xs text-ink-400">{t('Searching…')}</p>
 {:else}

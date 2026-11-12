@@ -1,6 +1,6 @@
 {
   "title": "PPTX file: what it is and how to open or convert it | GladOffice",
-  "description": "PPTX is the PowerPoint presentation format. See what is inside, open and edit it free in your browser, and convert PPTX to PDF, video, pictures or HTML.",
+  "description": "PPTX is the PowerPoint presentation format. See what is inside, open and edit it free in your browser, and convert PPTX to PDF, video, images or HTML.",
   "h1": "PPTX",
   "name": "PowerPoint Open XML presentation",
   "lead": "PPTX is the presentation format of PowerPoint since 2007. Most slide decks you receive are PPTX files.",
@@ -88,7 +88,7 @@
           ]
         },
         {
-          "text": "`ppt/media/` with the pictures, videos and sounds, and the speaker notes as their own parts.",
+          "text": "`ppt/media/` with the images, videos and sounds, and the speaker notes as their own parts.",
           "src": [
             "general: PresentationML, ECMA-376 Part 1"
           ]
@@ -98,7 +98,7 @@
     {
       "h2": "How GladOffice handles PPTX",
       "paragraphs": [
-        "The [Presentation app](apps/slides) opens a PPTX for editing and saves your changes back onto the same package. Every slide and object you did not change keeps its exact XML, so masters, layouts, charts, SmartArt, media and embedded objects survive. Objects the editor cannot edit yet show as their stored picture and are kept as they are.",
+        "The [Presentation app](apps/slides) opens a PPTX for editing and saves your changes back onto the same package. Every slide and object you did not change keeps its exact XML, so masters, layouts, charts, SmartArt, media and embedded objects survive. Objects the editor cannot edit yet show as their stored image and are kept as they are.",
         "A new deck is 1920 × 1080 px, which is PowerPoint's 16:9 slide at 6350 EMU per pixel. Fonts are not embedded in the file."
       ],
       "src": [

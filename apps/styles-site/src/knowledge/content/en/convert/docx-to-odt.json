@@ -45,7 +45,7 @@
   ],
   "kept": [
     {
-      "text": "The text, styles, tables, pictures, headers and footers, as LibreOffice writes them to ODT.",
+      "text": "The text, styles, tables, images, headers and footers, as LibreOffice writes them to ODT.",
       "src": [
         "docs/spec/architecture.md › The converter",
         "general: LibreOffice Writer's ODT export"

@@ -58,7 +58,7 @@
       "h2": "MOV in GladOffice",
       "paragraphs": [
         "The [Video app](apps/video) opens a MOV and plays it with your browser's own player. Whether it plays depends on the codec: a MOV your browser cannot decode shows \"This video cannot be played in this browser\".",
-        "When it plays, you can save it as MP4, WebM or an animated GIF. Saving the whole video as MP4 copies the picture and sound without re-encoding when MP4 can hold their codecs, as it can for H.264, H.265 and AAC."
+        "When it plays, you can save it as MP4, WebM or an animated GIF. Saving the whole video as MP4 copies the image and sound without re-encoding when MP4 can hold their codecs, as it can for H.264, H.265 and AAC."
       ],
       "src": [
         "docs/spec/viewers.md › Video",
@@ -126,7 +126,7 @@
   "faq": [
     {
       "q": "How do I convert a MOV from my iPhone to MP4?",
-      "a": "Open it in the Video app, choose File › Save As and pick **MP4 Video**. If the video plays and you save all of it, the picture is copied as it is, so nothing is lost. See [MOV to MP4](convert/mov-to-mp4).",
+      "a": "Open it in the Video app, choose File › Save As and pick **MP4 Video**. If the video plays and you save all of it, the image is copied as it is, so nothing is lost. See [MOV to MP4](convert/mov-to-mp4).",
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_mp4",
         "packages/viewer-video/src/encode.ts copy boundaryTolerance 0"

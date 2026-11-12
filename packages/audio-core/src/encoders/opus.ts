@@ -3,26 +3,32 @@ import type { StereoBuffer } from '@gladoffice/music-core'
 import { resampleStereo } from './resample-stereo'
 import { muxOpus, type OpusPacket } from './ogg-mux'
 
-const OPUS_CONFIG = {
-  codec: 'opus',
-  sampleRate: 48000,
-  numberOfChannels: 2,
-  bitrate: 160000,
-  opus: { format: 'ogg', frameDuration: 20000 },
-} as const
+const BASE = { codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 } as const
+
+/**
+ * the encoder settings this browser takes: the `ogg` bitstream format (its OpusHead gives the
+ * exact pre-skip) where it has it, else the plain `opus` one (Chromium refuses `ogg`)
+ */
+export async function opusEncoderConfig(): Promise<AudioEncoderConfig | undefined> {
+  if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') return undefined
+  for (const format of ['ogg', 'opus'] as const) {
+    const config = { ...BASE, opus: { format, frameDuration: 20000 } }
+    try {
+      if ((await AudioEncoder.isConfigSupported(config)).supported) return config
+    } catch {
+      // this format is refused: try the next
+    }
+  }
+  return undefined
+}
 
 export async function supportsOpus(): Promise<boolean> {
-  if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') return false
-  try {
-    return !!(await AudioEncoder.isConfigSupported(OPUS_CONFIG)).supported
-  } catch {
-    return false
-  }
+  return (await opusEncoderConfig()) !== undefined
 }
 
 export async function encodeOpus(buffer: StereoBuffer): Promise<Uint8Array> {
-  if (!(await supportsOpus()))
-    throw new Error('This browser cannot encode Ogg Opus. Choose MP3 or WAV instead.')
+  const config = await opusEncoderConfig()
+  if (!config) throw new Error('This browser cannot encode Ogg Opus. Choose MP3 or WAV instead.')
   const pcm = resampleStereo(buffer, 48000)
   if (!pcm.left.length) throw new Error('There is no audio to export. Add notes and try again.')
   const packets: OpusPacket[] = []
@@ -61,7 +67,7 @@ export async function encodeOpus(buffer: StereoBuffer): Promise<Uint8Array> {
     },
   })
   try {
-    encoder.configure(OPUS_CONFIG)
+    encoder.configure(config)
     // One extra frame ensures the encoder's lookahead and final input samples are emitted.
     const end = Math.ceil((pcm.left.length + 960) / 960) * 960
     for (let offset = 0; offset < end; offset += 960) {

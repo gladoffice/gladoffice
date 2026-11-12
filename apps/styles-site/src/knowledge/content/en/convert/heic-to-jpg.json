@@ -2,7 +2,7 @@
   "title": "Convert HEIC to JPG free, in your browser, no upload | GladOffice",
   "description": "Convert iPhone HEIC photos to JPG on your own device. Free, no upload, no account. Full resolution kept. Steps, browser support and answers.",
   "h1": "Convert HEIC to JPG",
-  "lead": "**Convert pictures.** Turn iPhone photos into JPG files that open everywhere: Windows, websites, email and older apps. The photo is converted on your device and never uploaded.",
+  "lead": "**Convert images.** Turn iPhone photos into JPG files that open everywhere: Windows, websites, email and older apps. The photo is converted on your device and never uploaded.",
   "app": "image",
   "why": {
     "h2": "Why convert HEIC?",
@@ -29,7 +29,7 @@
     },
     {
       "title": "Save it as JPEG",
-      "text": "Choose **File › Save As…** and pick **JPEG Picture (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes; press **OK**. A plain **Save** of a HEIC photo writes a PNG, so use Save As.",
+      "text": "Choose **File › Save As…** and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes; press **OK**. A plain **Save** of a HEIC photo writes a PNG, so use Save As.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
@@ -80,7 +80,7 @@
       ]
     },
     {
-      "text": "**Live Photo motion, bursts and depth** are not kept. Only the main still picture is converted.",
+      "text": "**Live Photo motion, bursts and depth** are not kept. Only the main still image is converted.",
       "src": [
         "packages/picture-editor/src/formats/heic.ts readHeif the primary picture"
       ]
@@ -91,7 +91,7 @@
       "h2": "Which browsers can open HEIC",
       "paragraphs": [
         "To stay free of patented and LGPL code, GladOffice decodes HEIC with the decoder your browser or system already has. Safari opens HEIC. Chrome and Edge on Windows and macOS decode it with the system's HEVC support. Firefox and most Linux systems cannot.",
-        "When your browser cannot decode the photo, GladOffice says so: \"Open the picture in Safari, or in Chrome or Edge on Windows or macOS.\""
+        "When your browser cannot decode the photo, GladOffice says so: \"Open the image in Safari, or in Chrome or Edge on Windows or macOS.\""
       ],
       "src": [
         "docs/spec/picture-editor.md › Formats HEIC in",
@@ -103,7 +103,7 @@
   "faq": [
     {
       "q": "Why can't I open HEIC files on my computer?",
-      "a": "HEIC pictures are compressed with HEVC, a video codec covered by patents and licence fees. Many programs and websites therefore skip it. Windows needs an extra HEVC extension for its own Photos app, and many web upload forms accept only JPG, PNG or WebP.",
+      "a": "HEIC images are compressed with HEVC, a video codec covered by patents and licence fees. Many programs and websites therefore skip it. Windows needs an extra HEVC extension for its own Photos app, and many web upload forms accept only JPG, PNG or WebP.",
       "src": [
         "general: HEVC patent licensing and Windows HEVC Video Extensions, Microsoft documentation"
       ]
@@ -118,7 +118,7 @@
     },
     {
       "q": "Will I lose quality?",
-      "a": "JPEG is a lossy format, so a little detail is lost, but at the default quality of 90 the difference is very hard to see; the slider in Save As goes up to 100. The picture keeps its full size in pixels. If you need no loss at all, save as PNG instead (a much larger file).",
+      "a": "JPEG is a lossy format, so a little detail is lost, but at the default quality of 90 the difference is very hard to see; the slider in Save As goes up to 100. The image keeps its full size in pixels. If you need no loss at all, save as PNG instead (a much larger file).",
       "src": [
         "docs/spec/picture-editor.md › Full picture editor › Formats › Quality",
         "packages/picture-editor/src/formats/Quality.svelte",
@@ -127,7 +127,7 @@
     },
     {
       "q": "Can I convert many photos at once?",
-      "a": "Not yet: one photo at a time today. A batch converter (many pictures to JPG, PNG or WebP in one ZIP, with optional resizing) is coming.",
+      "a": "Not yet: one photo at a time today. A batch converter (many images to JPG, PNG or WebP in one ZIP, with optional resizing) is coming.",
       "src": [
         "docs/spec/conversions.md §4"
       ]

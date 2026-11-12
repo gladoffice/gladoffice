@@ -1,9 +1,9 @@
 {
   "title": "TIFF file: what it is and how to open or convert it | GladOffice",
-  "description": "TIFF is the flexible picture format of scanners, print and archives. Learn what it holds, and open, edit or convert TIFF free in any browser, no upload.",
+  "description": "TIFF is the flexible image format of scanners, print and archives. Learn what it holds, and open, edit or convert TIFF free in any browser, no upload.",
   "h1": "TIFF",
   "name": "Tagged Image File Format",
-  "lead": "TIFF is a picture format used by scanners, printers, publishers and archives. One file can hold several pages and keep every detail.",
+  "lead": "TIFF is an image format used by scanners, printers, publishers and archives. One file can hold several pages and keep every detail.",
   "facts": [
     {
       "label": "Extensions",
@@ -35,7 +35,7 @@
     },
     {
       "label": "Kind of file",
-      "value": "Raster pictures described by tags, uncompressed or compressed",
+      "value": "Raster images described by tags, uncompressed or compressed",
       "src": [
         "general: TIFF 6.0 specification"
       ]
@@ -52,7 +52,7 @@
     {
       "h2": "What a TIFF file is",
       "paragraphs": [
-        "A TIFF is a list of tags that describe one or more pictures: size, colour model, bit depth and compression. The flexibility made it the common format of scanners, fax, print and photo archives, and the base of camera RAW formats such as DNG.",
+        "A TIFF is a list of tags that describe one or more images: size, colour model, bit depth and compression. The flexibility made it the common format of scanners, fax, print and photo archives, and the base of camera RAW formats such as DNG.",
         "Most web browsers do not display TIFF, so a TIFF sent by a scanner or a print shop often needs converting before you can share it."
       ],
       "src": [
@@ -87,7 +87,7 @@
       "h2": "What the Image app does with TIFF",
       "paragraphs": [
         "The Image app reads TIFF with its own reader, loaded from GladOffice's site the first time you open one, so TIFF opens in every browser, compressed or not. A file with several pages opens as its largest page; the other pages are not opened. The editor works at 8 bits a channel.",
-        "Saving as TIFF writes one uncompressed RGBA picture with transparency. That keeps every pixel but makes large files: a 4000 × 3000 px picture is about 48 MB. Save as PNG for a lossless file that is much smaller."
+        "Saving as TIFF writes one uncompressed RGBA image with transparency. That keeps every pixel but makes large files: a 4000 × 3000 px image is about 48 MB. Save as PNG for a lossless file that is much smaller."
       ],
       "src": [
         "packages/picture-editor/src/formats/tiff.ts decodeTiff encodeTiff",
@@ -150,7 +150,7 @@
   "faq": [
     {
       "q": "Is TIF the same as TIFF?",
-      "a": "Yes. `.tif` and `.tiff` are two spellings of the same format, and the Image app opens both. A picture saved as TIFF from another format gets `.tif`.",
+      "a": "Yes. `.tif` and `.tiff` are two spellings of the same format, and the Image app opens both. An image saved as TIFF from another format gets `.tif`.",
       "src": [
         "apps/web/src/file-kind.ts picture",
         "apps/web/src/i18n/en.ts saveFormat_tiff",

@@ -32,7 +32,8 @@ export default {
   selectRect: 'Zaznaczenie prostokątne',
   lasso: 'Lasso',
   selectHint: 'Shift dodaje do zaznaczenia, Alt odejmuje',
-  patchSourceHint: 'Zakreśl to, co ma zniknąć, lub użyj zaznaczenia, a następnie przeciągnij je na obszar, z którego kopiować',
+  patchSourceHint:
+    'Zakreśl to, co ma zniknąć, lub użyj zaznaczenia, a następnie przeciągnij je na obszar, z którego kopiować',
   contentAwareFill: 'Wypełnienie z uwzględnieniem zawartości',
   patching: 'Wypełnianie…',
   patchFailed: 'Nie udało się wypełnić obszaru.',
@@ -111,7 +112,8 @@ export default {
   lassoPolygon: 'Lasso wielokątne',
   lassoMagnetic: 'Lasso magnetyczne',
   polygonHint: 'Kliknij, aby dodać narożniki; dwukrotne kliknięcie lub Enter kończy',
-  magneticHint: 'Kliknij, aby zacząć, prowadź wzdłuż krawędzi; dwukrotne kliknięcie lub Enter kończy',
+  magneticHint:
+    'Kliknij, aby zacząć, prowadź wzdłuż krawędzi; dwukrotne kliknięcie lub Enter kończy',
   width: 'Szerokość',
   contrast: 'Kontrast',
   frequency: 'Częstotliwość',
@@ -246,7 +248,8 @@ export default {
   enableMask: 'Włącz maskę',
   layerMask: 'Maska warstwy',
   layerPixels: 'Piksele warstwy',
-  maskThumbHint: 'Kliknij, aby malować na masce. Shift+kliknięcie wyłącza lub włącza maskę, Alt+kliknięcie pokazuje tylko ją, Ctrl+kliknięcie ją zaznacza.',
+  maskThumbHint:
+    'Kliknij, aby malować na masce. Shift+kliknięcie wyłącza lub włącza maskę, Alt+kliknięcie pokazuje tylko ją, Ctrl+kliknięcie ją zaznacza.',
   groupLayers: 'Grupuj warstwy',
   ungroupLayers: 'Rozgrupuj warstwy',
   groupName: 'Grupa {n}',
@@ -262,7 +265,8 @@ export default {
   makeSelection: 'Utwórz zaznaczenie',
   fillPath: 'Wypełnij ścieżkę',
   strokePath: 'Obrysuj ścieżkę',
-  penHint: 'Kliknij, aby dodać punkty, przeciągnij dla gładkich; kliknij pierwszy punkt, aby zamknąć',
+  penHint:
+    'Kliknij, aby dodać punkty, przeciągnij dla gładkich; kliknij pierwszy punkt, aby zamknąć',
   selectSubjectBusy: 'Wyszukiwanie obiektu…',
   selectSubjectFailed: 'Nie udało się znaleźć obiektu.',
   // warps
@@ -334,4 +338,19 @@ export default {
   jxlUnsupported: 'Ta przeglądarka nie może otworzyć obrazów JPEG XL. Otwórz obraz w Safari.',
   rawPreview: 'To jest podgląd z aparatu, a nie pełne dane RAW.',
   rawNoPreview: 'Ten plik RAW z aparatu nie zawiera podglądu do otwarcia.',
+  // Batch convert (docs/spec/conversions.md, 4)
+  batchConvert: 'Konwersja zbiorcza',
+  batchAdd: 'Dodaj obrazy',
+  batchRemove: 'Usuń {name}',
+  batchFormat: 'Format',
+  batchKeep: 'Zachowaj',
+  batchResize: 'Zmień rozmiar',
+  batchNone: 'Brak',
+  batchFit: 'Dopasuj do',
+  batchRun: 'Konwertuj',
+  batchProgress: '{current} z {total}',
+  batchSkipped: 'Pominięte',
+  batchUnreadable: 'Tego pliku nie można odczytać jako obrazu.',
+  batchCanceled: 'Anulowano',
+  batchFailed: 'Nie udało się wyeksportować obrazów: {error}',
 } satisfies Record<keyof typeof en, string>

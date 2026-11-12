@@ -6,7 +6,7 @@
   "app": "doc",
   "why": {
     "h2": "Why convert RTF to DOCX",
-    "text": "Many programs export letters and reports as RTF, and WordPad and TextEdit save it. RTF has not changed since 2008, stores pictures as long hexadecimal text, and holds fewer of Word's features. A DOCX is usually smaller and is what most people expect.",
+    "text": "Many programs export letters and reports as RTF, and WordPad and TextEdit save it. RTF has not changed since 2008, stores images as long hexadecimal text, and holds fewer of Word's features. A DOCX is usually smaller and is what most people expect.",
     "src": [
       "general: Rich Text Format, Microsoft RTF specification 1.9.1 (2008)"
     ]
@@ -45,7 +45,7 @@
       ]
     },
     {
-      "text": "Tables and pictures. In the DOCX, pictures are stored as image files, which usually makes the file much smaller.",
+      "text": "Tables and images. In the DOCX, images are stored as image files, which usually makes the file much smaller.",
       "src": [
         "general: Rich Text Format \\pict and Office Open XML media parts"
       ]
@@ -59,7 +59,7 @@
   ],
   "changes": [
     {
-      "text": "Objects some programs embed in RTF, such as OLE objects, may come out as a picture or be dropped.",
+      "text": "Objects some programs embed in RTF, such as OLE objects, may come out as an image or be dropped.",
       "src": [
         "general: OLE objects in Rich Text Format"
       ]
@@ -99,9 +99,9 @@
     },
     {
       "q": "Why is my RTF file so large?",
-      "a": "RTF writes pictures as hexadecimal text, about twice the size of the picture's bytes and without compression. In a DOCX the same pictures are stored as compressed image files.",
+      "a": "RTF writes images as hexadecimal text, about twice the size of the image's bytes and without compression. In a DOCX the same images are stored as compressed image files.",
       "src": [
-        "general: Rich Text Format \\pict hexadecimal picture data"
+        "general: Rich Text Format \\pict hexadecimal image data"
       ]
     },
     {
