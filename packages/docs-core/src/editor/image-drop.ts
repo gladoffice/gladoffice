@@ -15,6 +15,8 @@ const IMAGE_MIME: Record<string, string> = {
   webp: 'image/webp',
 }
 const ACCEPTED = new Set(Object.values(IMAGE_MIME))
+/** the page's file drop zone takes these (`data-file-drop`, docs/spec/shell.md, File drop zones) */
+export const DROPPED_IMAGE_TYPES = [...ACCEPTED].join(' ')
 
 export function droppedImageMime(file: { name: string; type: string }): string | null {
   if (ACCEPTED.has(file.type)) return file.type

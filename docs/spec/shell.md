@@ -1370,10 +1370,17 @@ in the interface language` (`e2e/web/site-pages.spec.ts`).
   (`pointer-events: none`) and hides itself while the pointer is over a zone; a drop the
   zone handled (`defaultPrevented`) is not opened again by the window. The island
   runtime does not forward a drop whose target is inside a zone. With no zone the
-  overlay behaves as before, and drops anywhere else still open the files. Acceptance:
+  overlay behaves as before, and drops anywhere else still open the files. A zone may
+  name the types it takes (`data-file-drop="image/png image/jpeg"`): the island runtime
+  then leaves a drop to it only when every dropped file is of those types, and any other
+  drop opens as before. Docs' page is such a zone for the pictures it inserts at the drop
+  point (PNG, JPEG, GIF, WebP; editors.md, Docs); a document dropped on it still opens in
+  its own tab. Acceptance:
   `shell drop overlay lets a drop reach a file drop zone`
   (`apps/web/tests/components/drop-overlay.test.ts`), `the island runtime leaves a drop
-on a file drop zone to the zone` (`apps/web/tests/editor-runtime-drop-zone.test.ts`).
+on a file drop zone to the zone, a typed zone only its types` (`apps/web/tests/editor-runtime-drop-zone.test.ts`),
+  `a picture dropped on a Docs page is inserted where it lands; a document dropped there opens
+in its own tab` (`e2e/web/docs-picture-drop.spec.ts`).
 
 - The shell fetches an editor's code when a tab of that editor opens (Files, Opening),
   and its likely parts once it has mounted (No editor before the first

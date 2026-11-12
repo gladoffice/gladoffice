@@ -9,7 +9,7 @@ import { DoubleSide, Group, LoadingManager, Mesh, MeshStandardMaterial, type Obj
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
-import { ModelError, gltfJson, inside, missingDecoders, outsideFiles } from './gltf'
+import { ModelError, gltfJson, inlineAsGlb, inside, missingDecoders, outsideFiles } from './gltf'
 
 interface LoadedModel {
   object: Object3D
@@ -56,14 +56,19 @@ async function loadGltf(bytes: Uint8Array, buffer: ArrayBuffer): Promise<LoadedM
   if (json.buffers?.some((b) => b.uri && !inside(b.uri))) throw new ModelError('outside', outside)
   const missing: string[] = []
   const manager = new LoadingManager()
-  // every URL the loader would request: only the file's own data: and blob: parts pass
+  // every URL the loader would still request: only data: and blob: parts pass
   manager.setURLModifier((url) => {
     if (inside(url)) return url
     if (!missing.includes(url)) missing.push(url)
     return BLANK
   })
+  // the file's own data: parts as one GLB, read without a fetch (gltf.ts, inlineAsGlb)
+  const packed = inlineAsGlb(bytes)
   try {
-    const gltf = await new GLTFLoader(manager).parseAsync(buffer, '')
+    const gltf = await new GLTFLoader(manager).parseAsync(
+      packed ? packed.slice().buffer : buffer,
+      '',
+    )
     return { object: gltf.scene, missing: outside.length ? outside : missing }
   } catch {
     throw new ModelError('unreadable')

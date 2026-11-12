@@ -55,6 +55,7 @@ import { pasteTextSlice, singleCellPasteText } from '@gladoffice/docs-core/edito
 import {
   imageFilesFromDataTransfer,
   insertImageFilesAtCoords,
+  DROPPED_IMAGE_TYPES,
 } from '@gladoffice/docs-core/editor/image-drop'
 import {
   caretFontSlots,
@@ -2165,6 +2166,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
         attributes: {
           class: 'doc-page',
           spellcheck: untrack(() => spellcheckActive) ? 'true' : 'false',
+          // the shell's island runtime leaves picture drops on the page to handleDrop below,
+          // which inserts them at the drop point; other files still open in their own tab
+          'data-file-drop': DROPPED_IMAGE_TYPES,
         },
         // Word/web HTML cleanup: strip mso comments and <o:p>, unwrap <li><p>x</p></li>
         // (docListItem is an inline container; block-level p would shatter the list)

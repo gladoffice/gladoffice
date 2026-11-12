@@ -78,7 +78,15 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   resolve, and the key content survives (a heading, a table cell, a picture, the counts).
   A route added to `ROUTES` without a row fails. Acceptance: `every ROUTES pair has a row`
   and one test per route (`packages/cli/tests/conversion-matrix.test.ts`, in
-  `bun run test:all`); conversions.md, CLI matrix.
+  `bun run test:all`); conversions.md, CLI matrix. The browser matrix's viewers section
+  (`e2e/web/conversion-matrix/viewers.ts`, with independent readers in `viewer-checks.ts`
+  and sources in `e2e/fixtures/conversion-matrix/viewers/`) takes one pair per viewer and
+  target family of the E-book, Archive, Font, Email, Calendar, Notebook, Video and 3D
+  viewers, Audio, Image (Save As, Open with, Batch convert) and Code & Text's encodings,
+  and opens outputs again in the app. It runs in the final build's E2E run on Chromium,
+  one worker, with the office section (`e2e/web/conversion-matrix.spec.ts`; until the
+  sections are joined, `e2e/web/conversion-matrix-viewers.spec.ts`); its video cases are
+  `@slow`.
 - **Parity suite.** The `e2e/web` cases present at tag `legacy-web-v0` are the parity
   suite. They keep passing, with only selector changes, through every phase.
 - **Timing under load.** A performance budget in a unit test measures the test process's

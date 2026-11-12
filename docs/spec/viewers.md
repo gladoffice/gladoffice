@@ -579,6 +579,10 @@ model opens.
   not `data:` or `blob:` is swapped for a blank picture) and named under the model; an
   OBJ's `mtllib` is named and not read. A glTF that requires Draco, KTX2 or meshopt
   decoding says it needs a decoder that is not included.
+- A self-contained glTF (its buffers, and perhaps pictures, inside it as `data:` URLs) is
+  repacked as a GLB before three.js reads it (`inlineAsGlb` in `src/gltf.ts`): three.js
+  would fetch those URLs, and the web CSP keeps `data:` out of `connect-src`, which is not
+  loosened for this.
 - Orbit, pan and zoom with mouse, touch and keys (arrows pan, with Shift, Ctrl or ⌘ they
   orbit, + and - zoom); Reset view; wireframe on and off; a neutral light rig; the grid
   (on) and axes (off) on and off; the model's size, triangles and vertices (distinct
@@ -592,7 +596,8 @@ model opens.
 Format ids: `glb`, `obj`, `stl`.
 
 Acceptance (`packages/viewer-model/tests/`): `an STL and an OBJ give their triangle
-counts`, `a glTF naming outside files reports them and fetches nothing`, `Save As STL
+counts`, `a glTF naming outside files reports them and fetches nothing`, `a
+self-contained glTF opens without fetching data: URLs`, `Save As STL
 reads back with the same triangles`, `Save As with the wireframe on writes the model as
 loaded`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
 and saves as STL`.

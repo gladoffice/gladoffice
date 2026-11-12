@@ -1,0 +1,2 @@
+# Byte-exact fixtures: CRLF line endings and legacy encodings are part of the test.
+* -text

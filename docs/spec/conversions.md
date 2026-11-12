@@ -76,7 +76,10 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   one decodes the whole file. The scoring is the one Sheets used for CSV, moved here
   (`detectLegacyEncoding`), and `preferred` (from the UI language: `zh` → GB18030,
   `zh-TW` → Big5, `ja` → Shift-JIS, `ko` → EUC-KR; `LEGACY_ENCODING_BY_LANG`) breaks
-  ties. Sheets' CSV import calls the same function; the duplicate is deleted
+  ties. GB18030 reads the bytes of Shift-JIS and EUC-KR text as ideographs too, so the
+  score counts kana and the most frequent hangul syllables above an ideograph: Japanese
+  and Korean text is told from GBK by its bytes, whatever the UI language (2026-11-12,
+  found by the conversion matrix). Sheets' CSV import calls the same function; the duplicate is deleted
   (`apps/sheets/src/shared/csv-charset.ts` and the scorer in
   `packages/xlsx-gateway/src/gateway/csv-import.ts`, an engine file already marked
   `Modified by GladOffice.`; when the gateway cannot import the platform package without
@@ -118,6 +121,7 @@ Code & Text (`apps/code`):
 Acceptance (`packages/platform/tests/text.test.ts`):
 
 - `GBK, Big5, Shift-JIS and EUC-KR text is detected and decoded`
+- `Shift-JIS and EUC-KR text is told from GBK by its kana and hangul, without a hint`
 - `the preferred encoding breaks a tie between legacy encodings`
 - `UTF-16 without a BOM is detected in both byte orders`
 - `binary bytes are still refused`

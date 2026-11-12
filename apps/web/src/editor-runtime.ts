@@ -467,6 +467,11 @@ window.addEventListener('gladoffice-open-with-request', (event) => {
   const choice = globalThis.gladofficeFileMenu?.openWith.find((offered) => offered.kind === kind)
   if (choice && !choice.current) send({ type: 'open-with', kind: choice.kind as EditorKind })
 })
+/** A zone takes every drop, or with types named (`data-file-drop="image/png …"`) only those. */
+function zoneTakes(zone: Element, files: { type: string }[]): boolean {
+  const types = (zone.getAttribute('data-file-drop') ?? '').split(/\s+/).filter(Boolean)
+  return !types.length || (files.length > 0 && files.every((file) => types.includes(file.type)))
+}
 window.addEventListener(
   'dragover',
   (event) => {
@@ -482,7 +487,8 @@ window.addEventListener(
     // an element marked as a file drop zone takes the files itself (docs/spec/shell.md)
     const target = event.target instanceof Node ? event.target : null
     const element = target instanceof Element ? target : target?.parentElement
-    if (element?.closest('[data-file-drop]')) return
+    const zone = element?.closest('[data-file-drop]')
+    if (zone && zoneTakes(zone, [...event.dataTransfer.files])) return
     event.preventDefault()
     event.stopImmediatePropagation()
     send({ type: 'dropped-files', files: [...event.dataTransfer.files] })
