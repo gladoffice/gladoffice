@@ -81,8 +81,10 @@ its content and its converters.
 ```ts
 // @gladoffice/viewer-kit
 interface Converter extends SaveFormat {
-  /** the converted file's bytes; loads its own writer on first use */
-  convert(options: { onProgress?(done: number, total: number): void }): Promise<Uint8Array>
+  /** the converted file's bytes, perhaps with notices; loads its own writer on first use */
+  convert(options: {
+    onProgress?(done: number, total: number): void
+  }): Promise<Uint8Array | { bytes: Uint8Array; notices?: string[] }>
 }
 interface Viewer {
   /** shown under the File row; the viewer mounts its own Svelte component there */
@@ -109,7 +111,10 @@ function mountViewer(
   format's first extension. Save As therefore goes through the shell's "Save as type"
   dialog and picker (shell.md, Files); after a conversion the tab **stays on the original
   file** (the shell does not reopen a viewer's tab on the converted file) and the shell
-  says where it was saved. `save()` without a format returns the original file unchanged.
+  says where it was saved. A converter's `notices` (what the conversion changed, already
+  in the UI language) become the capture's `EditorCapture.notices`, which the shell shows
+  once the file is written (shell.md, Save as type). `save()` without a format returns the
+  original file unchanged.
 - A viewer's tab is never unsaved (`onDirty` is never called with `true`, apart from the
   e-book reader's notes, which live in browser storage, not in the file) and gets no
   recovery copy.
@@ -123,6 +128,7 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
 
 - `a viewer's File menu has Open and Save As and no Save`
 - `Save As runs the chosen converter and names the file after the original`
+- `a converter can say what the conversion changed`
 - `a save without a format returns the original file untouched`
 - `a viewer never reports unsaved changes`
 - `a file the viewer cannot read reports the failure to the shell`
