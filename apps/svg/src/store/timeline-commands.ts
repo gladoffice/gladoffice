@@ -17,7 +17,7 @@ export interface KeyframeClipboardItem {
   easing: Easing
 }
 
-export interface PasteKeyframesResult extends Command {
+interface PasteKeyframesResult extends Command {
   pastedIds: string[]
 }
 

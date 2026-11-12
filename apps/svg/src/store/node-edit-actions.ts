@@ -45,19 +45,19 @@ export function isEditableNode(project: Project, id: NodeId): boolean {
  * The project as it is drawn right now: node edits follow the playhead, like
  * the overlay does, so an edit on an animated path starts from what is visible.
  */
-export function displayedProject(editor: Editor): Project {
+function displayedProject(editor: Editor): Project {
   return editor.displayProject
 }
 
 /** The editable path of a node, or `null` when it is not an editable path. */
-export function editablePathOf(project: Project, nodeId: NodeId): EditablePath | null {
+function editablePathOf(project: Project, nodeId: NodeId): EditablePath | null {
   const node = project.nodes[nodeId]
   if (!node || node.type !== 'path' || !isEditableNode(project, nodeId)) return null
   return parseEditablePath(node.d)
 }
 
 /** Selected anchors grouped per path, in the order the paths were selected. */
-export function selectedAnchorsByNode(editor: Editor): Map<NodeId, AnchorRef[]> {
+function selectedAnchorsByNode(editor: Editor): Map<NodeId, AnchorRef[]> {
   const grouped = new Map<NodeId, AnchorRef[]>()
   for (const anchor of editor.nodeEdit.selected) {
     const refs = grouped.get(anchor.nodeId) ?? []

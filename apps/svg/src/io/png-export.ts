@@ -9,13 +9,13 @@ import { formatSvgNumber } from './svg-serialization'
  * argument so tests can stub the browser's SVG → canvas step.
  */
 
-export interface FrameSize {
+interface FrameSize {
   width: number
   height: number
 }
 
 /** Draws one SVG document into `width` × `height` pixels and returns PNG bytes. */
-export type Rasterizer = (svgText: string, width: number, height: number) => Promise<Uint8Array>
+type Rasterizer = (svgText: string, width: number, height: number) => Promise<Uint8Array>
 
 /** Pixel size of one frame at the chosen scale, never smaller than 1 × 1. */
 export function frameSize(project: Pick<Project, 'width' | 'height'>, scale: number): FrameSize {

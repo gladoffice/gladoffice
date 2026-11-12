@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AnimTrack, Keyframe, Project } from '../../model/types'
 
-export interface TickSpacing {
+interface TickSpacing {
   minorMs: number
   majorMs: number
 }

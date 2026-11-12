@@ -27,7 +27,7 @@ export function serializeAttributes(values: Record<string, string | number | und
 }
 
 /** True when the transform only moves the node, so it can live in plain coordinates. */
-export function isTranslationOnly(transform: Transform): boolean {
+function isTranslationOnly(transform: Transform): boolean {
   return (
     transform.rotation === 0 &&
     transform.scaleX === 1 &&
@@ -42,7 +42,7 @@ export function isTranslationOnly(transform: Transform): boolean {
  * equals `translate(x+ax y+ay) rotate(r) scale(sx sy) skewX(k) translate(-ax -ay)`;
  * identity parts are left out. The importer reads this shape back with its anchor.
  */
-export function transformToSvg(transform: Transform): string | undefined {
+function transformToSvg(transform: Transform): string | undefined {
   const { x, y, rotation, scaleX, scaleY, anchorX, anchorY } = transform
   const pair = (first: number, second: number) =>
     `${formatSvgNumber(first)} ${formatSvgNumber(second)}`
@@ -83,7 +83,7 @@ export interface SvgSerializationContext {
   strokeInherited: Set<string>
 }
 
-export interface ReachableOptions {
+interface ReachableOptions {
   /** The static export keeps hidden nodes and marks them `display="none"`. */
   includeHidden?: boolean
 }
@@ -144,10 +144,7 @@ function paintAttributes(
 }
 
 /** Nodes reachable from the roots, in document order. */
-export function collectReachableNodes(
-  project: Project,
-  options: ReachableOptions = {},
-): SceneNode[] {
+function collectReachableNodes(project: Project, options: ReachableOptions = {}): SceneNode[] {
   const result: SceneNode[] = []
   const visited = new Set<string>()
   const visit = (id: string) => {

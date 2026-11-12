@@ -118,7 +118,7 @@ const XML_NAME = /^[A-Za-z_][\w.-]*$/
  * source element is passed along so a measurer can resolve `url(#…)` references
  * against the document the markup came from.
  */
-export interface SvgImportOptions {
+interface SvgImportOptions {
   measureBBox?(markup: string, element?: Element): SvgRect | null
 }
 

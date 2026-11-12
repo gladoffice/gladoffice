@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Vec2 } from '../model/types'
 
-export interface PathSegment {
+interface PathSegment {
   command: string
   values: number[]
 }

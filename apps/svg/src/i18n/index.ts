@@ -2,7 +2,7 @@
 import { isLang, normalizeLang, type Lang } from '@gladoffice/i18n'
 import { en, type EnglishKey } from './en'
 
-export type LocaleMap = Record<string, string>
+type LocaleMap = Record<string, string>
 export type TranslationVars = Record<string, string | number>
 
 export interface TranslationMessage {
@@ -41,10 +41,6 @@ const locales = new Map<string, LocaleMap>([['en', en]])
 
 export function registerLocale(code: string, map: LocaleMap): void {
   locales.set(code, map)
-}
-
-export function getRegisteredLocales(): string[] {
-  return [...locales.keys()]
 }
 
 export function getLocaleMap(code: string): LocaleMap | undefined {

@@ -82,7 +82,7 @@ export function isNonRenderingChild(element: Element): boolean {
   return element.namespaceURI === SVG_NAMESPACE && NON_RENDERING_CHILDREN.has(element.localName)
 }
 
-export function qualifiedTagName(element: Element): string {
+function qualifiedTagName(element: Element): string {
   return element.prefix ? `${element.prefix}:${element.localName}` : element.localName
 }
 
@@ -100,7 +100,7 @@ function collectPrefixes(element: Element, into: Set<string>): void {
  * the redundant default SVG namespace is dropped because every consumer nests the
  * markup back inside an `<svg>` element.
  */
-export function serializeElement(element: Element, root: Element): string {
+function serializeElement(element: Element, root: Element): string {
   const prefixes = new Set<string>()
   collectPrefixes(element, prefixes)
   for (const prefix of prefixes) {
@@ -142,7 +142,7 @@ function isUnsafeAnimation(element: Element): boolean {
 }
 
 /** An element that must never reach the canvas or an export, whatever its namespace. */
-export function isUnsafeElement(element: Element): boolean {
+function isUnsafeElement(element: Element): boolean {
   return element.localName === 'script' || isUnsafeAnimation(element)
 }
 
@@ -152,7 +152,7 @@ export function isUnsafeElement(element: Element): boolean {
  * Returns true when the tree changed. The document being imported is a throwaway
  * parse, so this mutates it.
  */
-export function sanitizeElementTree(element: Element): boolean {
+function sanitizeElementTree(element: Element): boolean {
   // Namespace-agnostic: an HTML <script> inside a <foreignObject> counts too.
   if (isUnsafeElement(element)) {
     element.remove()

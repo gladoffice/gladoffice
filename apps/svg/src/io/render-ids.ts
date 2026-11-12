@@ -8,7 +8,7 @@ import type { Project, SceneNode } from '../model/types'
  * `<use>` references. Every id and local reference in the rendered markup gets
  * the tab's prefix; saved and exported files never see it.
  */
-export interface RenderIdScope {
+interface RenderIdScope {
   readonly prefix: string
   /** The project as the canvas renders it; node ids (`data-node-id`) are unchanged. */
   project(project: Project): Project

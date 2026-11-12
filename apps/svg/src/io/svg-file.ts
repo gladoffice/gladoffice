@@ -76,7 +76,7 @@ function artworkUnchanged(text: string, element: Element): boolean {
   return metadata !== null && artworkHash(text.replace(metadata[0], () => '')) === hash
 }
 
-export interface OpenedSvg {
+interface OpenedSvg {
   project: Project
   warnings: Array<string | TranslationMessage>
   /** True when the project came from GladOffice metadata, false when the SVG was imported. */

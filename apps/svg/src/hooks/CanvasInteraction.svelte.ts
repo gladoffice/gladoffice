@@ -29,7 +29,7 @@ import { NodeEditing } from './NodeEditing.svelte'
 import type { CanvasPointerEvent } from './NodeEditing.svelte'
 
 export type ScaleHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
-export type TransformHandle = ScaleHandle | 'rotate'
+type TransformHandle = ScaleHandle | 'rotate'
 
 interface TransformSnapshot {
   id: NodeId
@@ -38,19 +38,19 @@ interface TransformSnapshot {
   anchorWorld: Vec2
 }
 
-export interface ShapeDraft {
+interface ShapeDraft {
   tool: 'rect' | 'ellipse' | 'line'
   start: Vec2
   end: Vec2
 }
 
-export interface PenAnchor {
+interface PenAnchor {
   point: Vec2
   in: Vec2
   out: Vec2
 }
 
-export interface TextDraft {
+interface TextDraft {
   point: Vec2
   value: string
 }
