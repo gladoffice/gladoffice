@@ -27,7 +27,6 @@ import {
   writeModel3d,
   type Model3d,
   type Model3dCamera as Am3dCamera,
-  type Vec3,
 } from './model3d'
 import { am3dModelMatrix, orbitOfAm3d, threeCameraToAm3d } from './model3d-camera'
 import type { LoadImage } from './export'
