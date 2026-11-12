@@ -53,6 +53,8 @@ page (`pageEditors`), like Code & Text.
 | `notebook` | `packages/viewer-notebook`          | ipynb                                                      | HTML, PDF, PY                              |
 | `video`    | `packages/viewer-video`             | mp4, webm, mov, m4v                                        | WebM, MP4 (where the browser encodes), GIF |
 | `model`    | `packages/viewer-model`             | glb, gltf, obj, stl                                        | GLB, OBJ, STL                              |
+| `paged`    | `packages/viewer-paged`, `packages/djvu` | djvu, djv, xps, oxps (Beta)                           | PDF, PNG                                   |
+| `cad`      | `packages/viewer-cad`               | dxf (Beta)                                                 | SVG, PNG, PDF                              |
 | `audio`    | `apps/audio`, `packages/audio-core` | mp3, wav, m4a, aac, flac, ogg, opus ([audio.md](audio.md)) | WAV, MP3, M4A, FLAC, OGG                   |
 
 All but `audio` are viewers. Never opened: DRM-protected books, KFX, CBR, RAR. Such a file
@@ -601,6 +603,153 @@ loaded`, and the decoder tests of
 reads and saves through core as before`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
 and saves as STL`.
 
+## Fixed-page documents (`paged`): DjVu and XPS (Beta; owner, 2026-11-11)
+
+One viewer, **DjVu & XPS**, for the two page formats that are not PDF: `djvu`, `djv`
+(`image/vnd.djvu`) and `xps`, `oxps` (`application/vnd.ms-xpsdocument`, `application/oxps`).
+`packages/viewer-paged` holds the shared page view; each format's reader loads when a file of
+that format opens. Decided by the lead (2026-11-12): one kind for both, since they share every
+control; DjVu and XPS decoding is our own code, because every DjVu library is GPL (DjVuLibre,
+DjVu.js) and the rule is no new WASM.
+
+- **Page view.** Pages in one vertical scroll, drawn on canvases only while near the viewport
+  (a page far away keeps its size and frees its pixels). Controls in the File row after File:
+  previous and next page, a page number field with the count ("3 / 120"), zoom out, zoom in,
+  Fit width (the default). Keys: PageUp/PageDown, Home/End, Ctrl/⌘ + and −. Nothing else:
+  no thumbnails, no search, no text selection, no rotation.
+- **DjVu** (`packages/djvu`, Apache-2.0, DOM-free, our own decoder written from the public DjVu 3
+  specification; never from GPL source): single-page files (`FORM:DJVU`) and bundled
+  multi-page files (`FORM:DJVM` with `DIRM`), shared `INCL` chunks (`Djbz` dictionaries);
+  the ZP coder, BZZ, JB2 masks (`Sjbz`), IW44 backgrounds and foregrounds (`BG44`, `FG44`,
+  colour and grey, progressive chunks), `FGbz` palettes, and the composition of mask,
+  foreground and background at the page's size (`INFO`: size, dpi, rotation); the hidden text
+  (`TXTz`, `TXTa`) as plain text per page; the outline (`NAVM`) is not shown. Indirect
+  multi-page files (pages in separate files) cannot be opened: "This DjVu file keeps its
+  pages in other files". JPEG-coded chunks (`BGjp`, `FGjp`) are decoded by the browser
+  (`createImageBitmap`); in Node such a page reports them as not decoded. Decoding runs in a
+  worker, one page at a time; the API is
+  `openDjvu(bytes) → { pageCount, page(i) → { width, height, dpi }, render(i, scale?) →
+  { width, height, rgba }, text(i) → string }`.
+- **XPS** (`packages/viewer-paged/src/xps/`, our own reader on `fflate`): the OPC package
+  (`_rels`, `FixedDocumentSequence`, `FixedDocument`, `FixedPage`; interleaved `[n].piece`
+  parts joined), each page drawn as inline SVG built with DOM calls from the page's markup:
+  `Canvas` (transform, opacity, clip), `Path` (abbreviated geometry and `PathGeometry`
+  figures; fill rule), `Glyphs` (`UnicodeString`, `Indices` advances, `OriginX/Y`,
+  `FontRenderingEmSize`, `BidiLevel` left to the browser; embedded fonts, with obfuscated
+  `.odttf` fonts restored from their GUID name, loaded as `FontFace` objects and released
+  with the tab), brushes (`SolidColorBrush` with sRGB `#AARRGGBB` and scRGB colours,
+  `ImageBrush` with viewbox and viewport, `LinearGradientBrush`, `RadialGradientBrush`;
+  a `VisualBrush` is drawn once, untiled), resource dictionaries in the page and in remote
+  parts. Pictures come only from the package (JPEG, PNG, TIFF through the picture editor's
+  decoder loaded on use, JPEG XR left out with a grey box); nothing a file names outside
+  the package is fetched. Page markup is never inserted as HTML. Hyperlinks
+  (`FixedPage.NavigateUri`) to `http`/`https` open on a click in a new tab; other targets
+  are ignored. A package with a digital rights or encrypted part fails with a plain reason.
+- **Save As**: **PDF** (every page as a picture at 150 dpi, DjVu at its own resolution up
+  to 300 dpi, JPEG for photographs and PNG for two-colour pages, written with the pdf-lib
+  the repository already has; the hidden text of a DjVu is not carried — a notice says
+  "The PDF holds pictures of the pages; its text cannot be selected") and **PNG** (the
+  current page). Both load their writers on the Save As.
+- **AI** (AI, above): `info` (format, pages, page sizes, whether the file has text) and
+  `page:<n>` (the page's text: the DjVu hidden text; an XPS page's `UnicodeString`s in
+  document order). CLI and MCP: `paged_read` (`gladoffice paged read`), with `--part`,
+  `--offset`, `--limit`, on the DOM-free readers; `guide("viewers")` lists it.
+- **Shell.** Kind `paged`, label "DjVu & XPS", lucide `book-copy`, after 3D model on the
+  Other viewers page (ten viewers with `cad`); its own soft kind colour (shell.md, Kind
+  colours); the extensions join Open's picker and the PWA file handlers.
+
+Acceptance:
+
+- `packages/djvu/tests/zp.test.ts`, `bzz.test.ts`, `jb2.test.ts`, `iw44.test.ts`,
+  `document.test.ts`: `the ZP coder decodes what the reference encoder wrote`, `BZZ gives
+  back the text it packed`, `a JB2 mask decodes to the reference bitmap`, `a JB2 page uses
+  a shared dictionary`, `an IW44 picture decodes within one level of the reference per
+  channel`, `a compound page composes mask, foreground and background`, `a bundled
+  document lists its pages and reads each`, `an indirect document says its pages are in
+  other files`, `hidden text reads per page`, `a damaged chunk fails that page, not the
+  document`. Fixtures are tiny files we made ourselves with DjVuLibre's encoders from our
+  own pictures (a build tool, not shipped; `ASSET-MODIFICATIONS.md`), with reference
+  bitmaps from its decoder stored beside them.
+- `packages/viewer-paged/tests/xps.test.ts`: `the package lists its pages in order`,
+  `interleaved parts are joined`, `a path and its brush become SVG`, `glyphs are placed by
+  origin, size and advances`, `an obfuscated font is restored from its GUID`, `a picture
+  outside the package is never fetched`, `page markup never becomes live HTML`.
+- `packages/viewer-paged/tests/view.test.ts`: `pages far from the viewport hold no
+  pixels`, `the page field goes to that page`, `Fit width follows the tab's width`.
+- `packages/viewer-paged/tests/convert.test.ts`: `Save As PDF writes one picture page per
+  page and says the text is not selectable`, `Save As PNG writes the current page`.
+- `packages/viewer-paged/tests/reader.test.ts`: `the reader describes the file and reads
+  each part`.
+- `packages/cli/tests/viewers.test.ts`: `paged_read gives the pages and a page's text of a
+  DjVu and an XPS file`.
+- E2E (`e2e/web/viewer-paged.spec.ts`): `a DjVu file opens and shows its first page`, `an
+  XPS file opens, turns pages and saves as PDF`.
+
+## CAD drawing (`cad`): DXF (Beta; owner, 2026-11-11)
+
+A read-only view of a `.dxf` drawing (`image/vnd.dxf`), `packages/viewer-cad`, our own
+parser and SVG renderer (no library). DWG is not opened (a closed format): a `.dwg` file
+stays unknown.
+
+- **Reads** ASCII DXF (R12 to 2018) and binary DXF (the `AutoCAD Binary DXF` sentinel);
+  text in the file's code page (`$DWGCODEPAGE`, through the platform's legacy text reader,
+  loaded only for a file that is not UTF-8). Sections `HEADER` (`$EXTMIN/$EXTMAX`,
+  `$INSUNITS`, `$ACADVER`), `TABLES` (layers with colour, frozen and off; line types by
+  name only), `BLOCKS`, `ENTITIES`. Entities drawn: `LINE`, `LWPOLYLINE` and `POLYLINE`
+  (with bulges as arcs, closed flag; 3D polylines projected on XY), `CIRCLE`, `ARC`,
+  `ELLIPSE`, `SPLINE` (from control points and knots, sampled; fit points as a polyline),
+  `POINT`, `SOLID`, `TRACE` and `3DFACE` (filled or outlined), `HATCH` (solid fills and
+  boundary paths; patterns as their outline), `TEXT`, `MTEXT` (its formatting codes
+  removed, line breaks kept) and `ATTRIB`, `DIMENSION` (through its anonymous block),
+  `LEADER`, `INSERT` (blocks nested to 16 levels, scale, rotation, rows and columns).
+  Other entities (`3DSOLID`, `IMAGE`, `VIEWPORT`, `MESH`, proxies) are skipped and
+  counted. Model space only; paper-space layouts are not shown. Extrusion directions
+  other than +Z or −Z are ignored (−Z mirrors X).
+- **Colours.** By entity, by layer and by block (the AutoCAD Colour Index table and true
+  colour, group 420). The drawing is shown on its own ground: dark (`#212830`) or light
+  (white), chosen by one button "Light background" / "Dark background" (dark first, as
+  CAD programs draw); colour 7 and near-ground colours are drawn in the opposite of the
+  ground. These are document content, not chrome, so they do not follow the theme. Line
+  weights are one hairline (`vector-effect: non-scaling-stroke`).
+- **View.** The drawing fitted to the tab; wheel and pinch zoom about the pointer, drag to
+  pan, **Fit** button and the `0` key, zoom in/out buttons. A **Layers** button opens a
+  popover listing the layers with a checkbox each (frozen and off layers start unticked).
+  Nothing else: no measuring, no selection, no editing.
+- **Limits.** A file over 64 MB or 2 000 000 entities after block expansion is not drawn:
+  the failure panel says the drawing is too large. Parsing runs in a worker.
+- **Save As**: **SVG** (the visible layers on the chosen ground, real line colours),
+  **PNG** (the drawing's extent, longer side 4096 px) and **PDF** (one page, vector, with
+  the pdf-lib already in the repository: lines, arcs as curves, fills and text in
+  Helvetica; text outside WinAnsi is drawn as its outline from the page font when one is
+  loaded, else left out with a notice). Each writer loads on its Save As.
+- **AI**: `info` (version, units, extent, counts by entity type, skipped types, layer
+  count), `layers` (names, colours, entity counts), `texts` (every `TEXT`, `MTEXT` and
+  attribute string with its layer and position, with `offset`). CLI and MCP: `cad_read`
+  (`gladoffice cad read`); `convert` gains DXF → SVG (DOM-free).
+- **Shell.** Kind `cad`, label "CAD drawing", lucide `drafting-compass`, last on the Other
+  viewers page; its own soft kind colour.
+
+Acceptance:
+
+- `packages/viewer-cad/tests/parse.test.ts`: `group codes and values pair up in ASCII and
+  binary files`, `layers carry colour and visibility`, `a polyline bulge becomes an arc`,
+  `nested inserts place their blocks with scale and rotation`, `MTEXT codes are removed
+  and line breaks kept`, `text in a legacy code page is read`, `unsupported entities are
+  counted, not drawn`, `a drawing over the limit is refused`.
+- `packages/viewer-cad/tests/render.test.ts`: `entities become SVG in the drawing's
+  extent with Y up`, `colour comes from the entity, its layer or its block`, `colour 7
+  contrasts with the ground`, `a hidden layer draws nothing`, `an arc with a mirrored
+  extrusion turns the other way`.
+- `packages/viewer-cad/tests/view.test.ts`: `the wheel zooms about the pointer`, `Fit
+  shows the whole extent`, `unticking a layer hides its entities`.
+- `packages/viewer-cad/tests/convert.test.ts`: `Save As SVG holds the visible layers`,
+  `Save As PDF writes one vector page`, `Save As PNG is the extent at 4096 px`.
+- `packages/viewer-cad/tests/reader.test.ts`: `the reader describes the file and reads
+  each part`.
+- `packages/cli/tests/viewers.test.ts`: `cad_read gives the layers and texts of a DXF`,
+  `convert makes an SVG from a DXF`.
+- E2E (`e2e/web/viewer-cad.spec.ts`): `a DXF file opens, hides a layer and saves as SVG`.
+
 ## More formats in the existing editors
 
 - **Apple Keynote** (`key`) opens through the LibreOffice converter
@@ -613,6 +762,37 @@ and saves as STL`.
   text is shown. Finding (2026-11-11): the deployed Impress module has libetonyek's
   Keynote filter; the stock WebAssembly configuration strips the Pages and Numbers
   filters from Writer and Calc (`ENABLE_WASM_STRIP_SWEXPORTS`, `…_SCEXPORTS`).
+- **Apple Pages and Numbers (Beta; owner, 2026-11-11).** `.pages` opens in Docs and
+  `.numbers` in Sheets through the converter as a new copy (`openOnly`, saved as docx and
+  xlsx), like Keynote: the Writer and Calc modules are rebuilt keeping libetonyek and its
+  `PagesImportFilter` and `NumbersImportFilter` (`tools/lo-wasm/patches/iwork-filters.patch`;
+  the smallest change that links the two filter libraries, not the removal of the whole
+  `ENABLE_WASM_STRIP_SWEXPORTS`/`…_SCEXPORTS` switches unless that proves necessary). A
+  format is routed in the app only when the deployed `convert/manifest.json` lists it in
+  `reads`; with an older package the file gets the `ConverterUnavailableError` text. The
+  extra download per module is measured with `tools/lo-wasm/measure.mjs` and recorded in
+  `tools/lo-wasm/README.md` and `TODO.md`. The iWork formats of 2013 and later (IWA) and
+  of '09 (XML) are whatever libetonyek reads; a file it cannot read fails with the
+  converter's error.
+- **Visio and Publisher into Design (Beta; owner, 2026-11-11).** `.vsdx`, `.vsd` (the same
+  filter reads both) and `.pub` open as a **new design** (`openOnly`, saved as `.glad`):
+  one design page per drawing or publication page, at the page's size, with shapes, text
+  and pictures editable as far as the conversion keeps them. Route (lead decision,
+  2026-11-12): the Impress module is rebuilt with libvisio and libmspub (LibreOffice's
+  `wpftdraw` filters; both MPL-2.0, like LibreOffice) and nothing else of that library if
+  they can be separated (CorelDRAW, FreeHand, PageMaker, QuarkXPress and Zoner are not
+  wanted); the file loads as a drawing, is stored as an OpenDocument drawing in the
+  converter's memory file system, loaded again as a presentation (the `impress8_draw`
+  filter) and exported as pptx, in one `gladoffice_convert` job (the native entry takes
+  the chain); the pptx then opens through the existing PowerPoint reader as a design, not
+  a deck (`kind: 'design'`, page size from the slide size; a file whose pages differ in
+  size keeps the first page's size, a notice says so). If that chain cannot be built, the
+  fallback is one picture per page (SVG from the drawing's SVG export) on a design page,
+  and the spec says so here. `.pub` is also what SSH public keys are called: a `.pub` file
+  goes to Design only when its first bytes are the OLE signature (`D0 CF 11 E0`), else it
+  is text (Code & Text), by the unknown-file rules of conversions.md. Not planned: dwg,
+  rar. `manifest.reads` gains `pages`, `numbers`, `vsdx`, `vsd`, `pub`; `OpenOnlyFormat`
+  and `iwork-build.test.ts` follow (`VisioImportFilter`, `MSPUBImportFilter` in `impress`).
 - **Code & Text** also opens `tex`, `sql`, `srt`, `vtt`, `c`, `cpp`, `cc`, `h`, `hpp`,
   `java`, `kt`, `go`, `rs`, `rb`, `php`, `swift`, `cs`, `lua`, `r`, `pl`, `bat`, `ps1`,
   and the files named `Dockerfile` and `Makefile` (by name, any case); syntax
@@ -620,8 +800,17 @@ and saves as STL`.
   its legacy-modes package, each loaded on use. `.log` and other delimiter-separated
   text stay text. They are not added to the Home card's bubbles beyond the existing rule.
 
-Acceptance: `Keynote files route to Slides as an open-only format; Pages and Numbers are
-not routed`, `the new programming languages and Dockerfile and Makefile route to
+Acceptance (Beta): `Pages files route to Docs and Numbers files to Sheets as open-only
+formats`, `Visio and Publisher files route to Design as open-only formats`, `a .pub file
+that is text opens in Code & Text` (`apps/web/tests/file-kind.test.ts`); `a format the
+deployed converter does not list is not tried` (`packages/office-convert/tests/convert.test.ts`);
+`a converted drawing opens as a design with one page per drawing page`
+(`packages/pptx-artboard` or the shell's open test, as built); E2E
+(`e2e/web/convert-rare.spec.ts`, skipped without a converter that lists the formats): `a
+Pages file opens in Docs`, `a Numbers file opens in Sheets`, `a Visio drawing opens in
+Design`, `a Publisher file opens in Design`.
+
+Acceptance: `Keynote files route to Slides as an open-only format`, `the new programming languages and Dockerfile and Makefile route to
 Code & Text` (`apps/web/tests/file-kind.test.ts`); `each new language loads its
 highlighter on use` (`apps/code/tests/languages.test.ts`); `a Pages file converts to a
 Word document` (`packages/office-convert/tests/`, skipped without the converter).
@@ -636,7 +825,7 @@ Word document` (`packages/office-convert/tests/`, skipped without the converter)
   another editor's first open;
 - `FIRST_OPEN_REQUESTS` gets each new kind at its measured count plus one or two, at
   most 12;
-- first-open code, Brotli: each viewer's own code at most 60 KiB (the e-book reader with
+- first-open code, Brotli: each viewer's own code at most 60 KiB (`paged` and `cad` too: the DjVu decoder and the XPS reader are lazy parts of `paged`, each loaded for its format, and the PDF and PNG writers of both load on Save As; the e-book reader with
   foliate-js 250 KiB; the 3D viewer with three.js 250 KiB; the Audio editor 150 KiB);
 - lazy modules stay out of their viewer's first open: the 7z decoder (our own reader,
   `sevenzip.ts` and `lzma.ts`), the KF8 writer, the EPUB writer, the PDF writers
