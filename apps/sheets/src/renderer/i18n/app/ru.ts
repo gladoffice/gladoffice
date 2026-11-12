@@ -1261,4 +1261,7 @@ export const ru = {
   appSheetTabs: 'Ярлыки листов',
   appCopyErrorDetails: 'Копировать сведения об ошибке',
   appRemotePictureNotLoaded: 'Внешний рисунок не загружен',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>

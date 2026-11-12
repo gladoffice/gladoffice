@@ -1244,4 +1244,7 @@ export const hi = {
   appSheetTabs: 'शीट टैब',
   appCopyErrorDetails: 'त्रुटि का विवरण कॉपी करें',
   appRemotePictureNotLoaded: 'रिमोट चित्र लोड नहीं हुआ',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>

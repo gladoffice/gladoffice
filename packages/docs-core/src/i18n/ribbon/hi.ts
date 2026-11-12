@@ -932,4 +932,6 @@ export const hi = {
   ribbonSelectCell: 'सेल चुनें',
   ribbonRowHeightIs: 'पंक्ति की ऊँचाई',
   ribbonReadOnlyEdit: 'दस्तावेज़ केवल-पठनीय है; तालिकाएँ बदली नहीं जा सकतीं',
+  ribbonEditPictureInTab: 'Edit picture in a new tab',
+  ribbonOpenInNewTab: 'Open in a new tab',
 } satisfies Record<keyof typeof zh, string>

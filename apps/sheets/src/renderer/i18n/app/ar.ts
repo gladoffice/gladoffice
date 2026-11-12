@@ -1207,4 +1207,7 @@ export const ar = {
   appSheetTabs: 'علامات تبويب الأوراق',
   appCopyErrorDetails: 'نسخ تفاصيل الخطأ',
   appRemotePictureNotLoaded: 'صورة بعيدة غير محمّلة',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>

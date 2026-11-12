@@ -15,6 +15,11 @@ export interface PictureEditorOptions {
   signal?: AbortSignal
   /** where the modal mounts; document.body by default */
   target?: HTMLElement
+  /**
+   * the label of the head's Open in a new tab, from the host's dictionary; without it the
+   * button is not shown (docs/spec/picture-editor.md, Linked tab)
+   */
+  openInTab?: string
 }
 
 export interface PictureEditorResult {
@@ -22,6 +27,10 @@ export interface PictureEditorResult {
   blob: Blob
   width: number
   height: number
+  /** Open in a new tab: the host opens the picture in a linked tab instead of applying it */
+  newTab?: boolean
+  /** with `newTab`: the picture has changes the host's picture does not have */
+  unsaved?: boolean
 }
 
 /** Edit picture: resolves with the result on Apply, null on Cancel, Escape or abort. */
@@ -46,7 +55,12 @@ export async function openPictureEditor(
     options.signal?.addEventListener('abort', abort)
     app = mount(Modal, {
       target: options.target ?? document.body,
-      props: { src: options.src, lang: options.lang, onDone: finish },
+      props: {
+        src: options.src,
+        lang: options.lang,
+        onDone: finish,
+        ...(options.openInTab ? { openInTab: options.openInTab } : {}),
+      },
     })
   })
 }

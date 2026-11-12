@@ -24,6 +24,7 @@ import '@gladoffice/ui/markdown.css'
 import '@gladoffice/ui/ai-panel-prefs.css'
 import '@gladoffice/ui/ai-scope-quote.css'
 import '@univerjs/preset-sheets-core/lib/index.css'
+import { linkHost } from '../renderer/link-host'
 import '../renderer/styles.css'
 import '../../../docs/src/renderer/fonts/fonts.css'
 
@@ -68,6 +69,8 @@ export async function mountEditor(
     setModuleLang(next)
     frame.chrome.lang = next
   })
+  // the shell's linked tabs (docs/spec/picture-editor.md, Linked tab)
+  linkHost.openLinked = context.openLinked
   const reactHost = container.appendChild(document.createElement('div'))
   const stopFocusGuard = installEditorFocusGuard()
   const agentBinding = context.agentSessionId
@@ -105,6 +108,7 @@ export async function mountEditor(
     focus: () => window.focus(),
     dispose: () => {
       disposed = true
+      if (linkHost.openLinked === context.openLinked) linkHost.openLinked = undefined
       agentBinding?.dispose()
       stopLang()
       root.unmount()
