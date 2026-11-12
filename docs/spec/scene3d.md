@@ -1037,7 +1037,7 @@ server by a test` (`mcp-coverage.test.ts`)
   Sheets 36 against next's 32). So they are pinned (`scene3dChunk`, `uiColourGroup`) into
   one `fonts` chunk with the modules `next` puts in `fonts` for Docs and Sheets
   (`pasted-html`, `wheel-zoom`, `ai-panel-prefs` and its store, `shell-language`, their
-  stylesheets, `dropdown.css`, `ribbon-collapse.css` and Docs' `fonts.css`; no React, no
+  stylesheets, `dropdown.css`, `ribbon-collapse.css` and `@gladoffice/ui`'s `fonts/office.css` (Docs' `fonts.css` until next's font move, 2026-11-12); no React, no
   shapes since next moved those out): Sheets and Docs keep next's file count, Docs takes
   the colour dropdown's few KB, the 3D editor loads `fonts` (it imports only Svelte's
   chunk). A module added to that list enters all three first opens

@@ -13,6 +13,8 @@ import {
   MAX_LENGTH,
   mergeBatch,
   mergeFrom,
+  readSamples,
+  SAMPLE_RULES,
   sourceHash,
   TARGETS,
 } from '../translate.mjs'
@@ -172,4 +174,25 @@ test('check fails on a missing translation outside the pending list', () => {
   }
   assert.equal(checkProblems(catalogue, { fr: extra }, others).length, 2)
   assert.match(checkProblems(catalogue, { fr: full }, ['ja', 'de'])[0], /sorted/)
+})
+
+test('--samples exports the SVG samples with their own rules (svg-editor.md, Samples)', () => {
+  assert.ok(Array.isArray(readSamples().models))
+  assert.match(SAMPLE_RULES[0], /SVG drawing or animation/)
+  assert.ok(SAMPLE_RULES.every((rule) => !/3D model|Kenney/.test(rule)))
+  const out = mkdtempSync(join(tmpdir(), 'gladoffice-samples-batches-'))
+  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-samples-translations-'))
+  writeFileSync(join(dir, 'pending.json'), '{ "pending": [] }')
+  const catalogue = {
+    models: [{ id: 'svg-ball', name: 'Bouncing ball', tags: ['ball'], category: 'svg' }],
+  }
+  try {
+    const counts = exportTo(out, { catalogue, dir, rules: SAMPLE_RULES })
+    assert.equal(counts.de, 2)
+    const batch = JSON.parse(readFileSync(join(out, 'de.json'), 'utf8'))
+    assert.deepEqual(batch.rules, SAMPLE_RULES)
+  } finally {
+    rmSync(out, { recursive: true, force: true })
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
