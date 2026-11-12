@@ -290,6 +290,7 @@ export default {
   'export.animatedSvg': '애니메이션 SVG',
   'export.staticSvg': '정적 SVG',
   'export.lottie': 'Lottie',
+  'export.dotLottie': 'dotLottie',
   'export.png': 'PNG',
   'export.png.outputSize': '{width}×{height} px',
   'export.filename': '파일 이름',

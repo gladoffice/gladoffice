@@ -289,6 +289,7 @@ export default {
   'export.animatedSvg': 'SVG แบบเคลื่อนไหว',
   'export.staticSvg': 'SVG แบบคงที่',
   'export.lottie': 'Lottie',
+  'export.dotLottie': 'dotLottie',
   'export.png': 'PNG',
   'export.png.outputSize': '{width}×{height} px',
   'export.filename': 'ชื่อไฟล์',
