@@ -47,11 +47,15 @@ right-click menu in every editor) is specified in [picture-editor.md](picture-ed
   table, font, paragraph, style, picture, field, zoom, equation and word count
   dialogs, Paste Special, Preferences, AutoCorrect, Shortcuts and protection; the
   password prompt of an encrypted file loads with its decryption. While a dialog loads
-  nothing shows; a failed load is reported. Acceptance:
+  nothing shows; a failed load is reported. The side panels load when they first open
+  (`docs-panels.ts`): Navigation, Comments, Styles, Compare, and the Markdown tools of a
+  Markdown file; Find stays in the first open. Acceptance:
   `a ribbon tab other than Home loads on first use and renders as before`,
   `the ribbon keeps its height while a tab loads`,
   `a dialog loads when it first opens and shows the same content once loaded`,
   `no first-open module imports a dialog statically`,
+  `a panel loads when it first opens and shows the same content once loaded`,
+  `no first-open module imports a side panel statically`,
   `Docs loads the dictionaries of the UI language on demand`,
   `Docs live language switch relabels the ribbon without an edit`,
   `Docs first open holds no other language's dictionaries`,

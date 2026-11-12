@@ -175,6 +175,11 @@ const onUseAfterOpen: Record<string, { module: RegExp; why: string }[]> = {
         /\/apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasteSpecial|StyleDialog|CropDialog)\.svelte$/,
       why: 'the dialogs (docs-dialogs.ts); not the password prompt, which only an encrypted file needs',
     },
+    {
+      module:
+        /\/apps\/docs\/src\/web-svelte\/(?:NavigationPane|CommentsPanel|StylesPane|ComparePanel)\.svelte$/,
+      why: 'the side panels (docs-panels.ts); not Markdown tools, which only a Markdown file shows',
+    },
   ],
 }
 const likelyAfterOpen: Record<string, { module: RegExp; why: string }[]> = {

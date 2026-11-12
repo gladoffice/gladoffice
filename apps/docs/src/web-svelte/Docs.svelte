@@ -52,21 +52,17 @@
   import ToastHost from './ToastHost.svelte'
   import Ribbon from './Ribbon.svelte'
   import Find from './Find.svelte'
-  import NavigationPane from './NavigationPane.svelte'
   import PasteOptions from './PasteOptions.svelte'
   import Ruler from './Ruler.svelte'
   import HeaderFooter from './HeaderFooter.svelte'
   import PageNotes from './PageNotes.svelte'
   import InkOverlay from './InkOverlay.svelte'
-  import CommentsPanel from './CommentsPanel.svelte'
-  import StylesPane from './StylesPane.svelte'
-  import ComparePanel from './ComparePanel.svelte'
   import StatusBar from './StatusBar.svelte'
   import ContextMenu from './ContextMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
-  import MarkdownTools from './MarkdownTools.svelte'
   import type { MarkdownInsertRequest } from '../renderer/markdown-tools'
   import { docsDialogs } from './docs-dialogs'
+  import { docsPanels } from './docs-panels'
   import type { LazyPart } from './lazy-part.svelte'
   let {
     host,
@@ -123,6 +119,12 @@
   const ProtectDialog = $derived(docsDialogs.protect.component)
   const PasswordDialog = $derived(docsDialogs.password.component)
   const PageNumberFormat = $derived(docsDialogs.pageNumberFormat.component)
+  // Panels load when they first open; Find stays in the first open.
+  const NavigationPane = $derived(docsPanels.navigation.component)
+  const MarkdownTools = $derived(docsPanels.markdownTools.component)
+  const CommentsPanel = $derived(docsPanels.comments.component)
+  const StylesPane = $derived(docsPanels.styles.component)
+  const ComparePanel = $derived(docsPanels.compare.component)
   const need = (part: LazyPart<unknown>) => part.need(showStatusError)
   let rootClick: MouseEvent | undefined
   let readModeFocusRequest: Element | null | undefined
@@ -304,23 +306,23 @@
     onError={showStatusError}
     {lang}
   />
-  {#if markdown && vm.doc}<MarkdownTools
-      editor={editorIdentity}
-      {lang}
-      documentKey={vm.doc.parsed}
-      canEdit={canEditMarkdown}
-      onInsertTable={(request) => {
-        if (!restoreMarkdownRequest(request)) return
-        markdownTableRequest = request
-        vm.setShowTableModal(true)
-      }}
-      onInsertEquation={(request) => {
-        if (!restoreMarkdownRequest(request)) return
-        markdownEquationRequest = request
-        vm.setShowEquationModal(true)
-      }}
-      onInsertImage={markdownImage}
-    />{/if}
+  {#if markdown && vm.doc}{#if need(docsPanels.markdownTools) && MarkdownTools}<MarkdownTools
+        editor={editorIdentity}
+        {lang}
+        documentKey={vm.doc.parsed}
+        canEdit={canEditMarkdown}
+        onInsertTable={(request) => {
+          if (!restoreMarkdownRequest(request)) return
+          markdownTableRequest = request
+          vm.setShowTableModal(true)
+        }}
+        onInsertEquation={(request) => {
+          if (!restoreMarkdownRequest(request)) return
+          markdownEquationRequest = request
+          vm.setShowEquationModal(true)
+        }}
+        onInsertImage={markdownImage}
+      />{/if}{/if}
   <div class="app-main">
     <div class="app-content">
       <div class={vm.workspaceClass}>
@@ -338,14 +340,14 @@
             focusGoToNonce={vm.findFocusGoTo}
             layout={() => vm.pageLayoutRef.current}
             {lang}
-          />{/if}{#if vm.doc && vm.showNav}<NavigationPane
-            editor={editorIdentity}
-            doc={vm.editor.state.doc}
-            zoom={vm.zoom / 100}
-            pageInfo={vm.pageInfo}
-            onClose={vm.closeNav}
-            {lang}
-          />{/if}{#if vm.doc && aiAvailable}{#key vm.aiPanelKey}<AiAskPopover
+          />{/if}{#if vm.doc && vm.showNav}{#if need(docsPanels.navigation) && NavigationPane}<NavigationPane
+              editor={editorIdentity}
+              doc={vm.editor.state.doc}
+              zoom={vm.zoom / 100}
+              pageInfo={vm.pageInfo}
+              onClose={vm.closeNav}
+              {lang}
+            />{/if}{/if}{#if vm.doc && aiAvailable}{#key vm.aiPanelKey}<AiAskPopover
               editor={editorIdentity}
               {lang}
               queueFull={vm.editQueue.length >= EDIT_QUEUE_MAX}
@@ -575,38 +577,38 @@
             class="read-exit"
             use:focusReadModeExit
             onclick={() => vm.setReadMode(false)}>{t('appExitReadMode')}</button
-          >{/if}{#if vm.doc && vm.showComments}<CommentsPanel
-            anchorRoot={vm.editor && !vm.editor.isDestroyed ? vm.editor.view.dom : null}
-            canEdit={!vm.readMode && (!vm.isProtected || vm.commentsAllowed)}
-            comments={vm.comments}
-            docNode={vm.editor.state.doc}
-            composing={vm.commentComposing}
-            onSubmitNew={vm.submitNewComment}
-            onReply={vm.replyToComment}
-            onEdit={vm.editComment}
-            onResolve={vm.resolveComment}
-            onCancelNew={vm.cancelNewComment}
-            onDelete={vm.deleteComment}
-            onClose={vm.closeCommentsPanel}
-            focus={vm.commentFocus}
-            {lang}
-          />{/if}{#if vm.doc && vm.showStylesPane}<StylesPane
-            editor={editorIdentity}
-            styles={vm.ribbonStyles}
-            docDefaults={vm.doc.parsed.docDefaults}
-            fs={vm.formatState}
-            canEdit={vm.formatState.editable}
-            pending={vm.styleUpserts}
-            onUpsert={vm.upsertStyleDef}
-            onNotice={vm.setStatus}
-            onClose={() => vm.setShowStylesPane(false)}
-            {lang}
-          />{/if}{#if vm.doc && vm.compareResult}<ComparePanel
-            otherName={vm.compareResult.otherName}
-            entries={vm.compareResult.entries}
-            onClose={() => vm.setCompareResult(null)}
-            {lang}
-          />{/if}
+          >{/if}{#if vm.doc && vm.showComments}{#if need(docsPanels.comments) && CommentsPanel}<CommentsPanel
+              anchorRoot={vm.editor && !vm.editor.isDestroyed ? vm.editor.view.dom : null}
+              canEdit={!vm.readMode && (!vm.isProtected || vm.commentsAllowed)}
+              comments={vm.comments}
+              docNode={vm.editor.state.doc}
+              composing={vm.commentComposing}
+              onSubmitNew={vm.submitNewComment}
+              onReply={vm.replyToComment}
+              onEdit={vm.editComment}
+              onResolve={vm.resolveComment}
+              onCancelNew={vm.cancelNewComment}
+              onDelete={vm.deleteComment}
+              onClose={vm.closeCommentsPanel}
+              focus={vm.commentFocus}
+              {lang}
+            />{/if}{/if}{#if vm.doc && vm.showStylesPane}{#if need(docsPanels.styles) && StylesPane}<StylesPane
+              editor={editorIdentity}
+              styles={vm.ribbonStyles}
+              docDefaults={vm.doc.parsed.docDefaults}
+              fs={vm.formatState}
+              canEdit={vm.formatState.editable}
+              pending={vm.styleUpserts}
+              onUpsert={vm.upsertStyleDef}
+              onNotice={vm.setStatus}
+              onClose={() => vm.setShowStylesPane(false)}
+              {lang}
+            />{/if}{/if}{#if vm.doc && vm.compareResult}{#if need(docsPanels.compare) && ComparePanel}<ComparePanel
+              otherName={vm.compareResult.otherName}
+              entries={vm.compareResult.entries}
+              onClose={() => vm.setCompareResult(null)}
+              {lang}
+            />{/if}{/if}
       </div>
       <StatusBar
         hasDoc={!!vm.doc}
