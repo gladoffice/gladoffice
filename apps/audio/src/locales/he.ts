@@ -70,7 +70,8 @@ export default {
   cancel: 'ביטול',
   working: 'מעבד…',
   cannotDecode: 'דפדפן זה אינו יכול לפענח את {name}.',
+  cannotWrite: 'לא ניתן לכתוב את {codec}; הקובץ נשמר בפורמט {format}.',
   noMicrophone: 'המיקרופון אינו זמין.',
-  aiEdited: 'Edited the sound ({count} operations)',
-  aiEditRejected: 'Sound edit rejected',
+  aiEdited: 'הצליל נערך (פעולות: {count})',
+  aiEditRejected: 'עריכת הצליל נדחתה',
 } satisfies Record<keyof typeof en, string>

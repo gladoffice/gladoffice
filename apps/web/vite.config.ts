@@ -56,9 +56,14 @@ function sharedLibraryChunk(id: string): string | undefined {
   const path = id.replaceAll('\\', '/')
   // Svelte's client runtime and what it imports (not the mode flags, internal/flags/ but
   // its index, which switch a mode on when imported, so they stay with their importers),
-  // with the shell's language helpers and Vite's preload helper: the shell and every
-  // first open load them all
-  if (svelteRuntime.test(path) || shellLanguage.test(path) || path === preloadHelper)
+  // with the shell's language helpers, Vite's preload helper and the shared scroll and
+  // yield helpers: the shell and every first open load them all
+  if (
+    svelteRuntime.test(path) ||
+    shellLanguage.test(path) ||
+    sharedHelpers.test(path) ||
+    path === preloadHelper
+  )
     return 'svelte'
   // what Docs and Code & Text load for work off the main thread: the Markdown converters
   // they and the e-book viewer load on use share the diagram languages with it
@@ -70,6 +75,7 @@ function sharedLibraryChunk(id: string): string | undefined {
 const svelteRuntime =
   /\/node_modules\/(?:svelte\/src\/(?:internal\/(?:client|shared)\/|internal\/flags\/index\.js|attachments\/|store\/|legacy\/legacy-client\.js|reactivity\/create-subscriber\.js|(?:constants|utils|escaping|index-client)\.js)|esm-env\/|clsx\/)/
 const preloadHelper = '\0vite/preload-helper.js'
+const sharedHelpers = /\/packages\/(?:ui\/src\/scroll-into-view|platform\/src\/yield-to-main)\.ts$/
 const shellLanguage = /\/packages\/i18n\/src\/(?:index|key-names)\.ts$/
 const offThread =
   /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/timed-worker\.ts$|\/node_modules\/w3c-keyname\//

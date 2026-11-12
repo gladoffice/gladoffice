@@ -7,7 +7,7 @@ import * as codec from '@gladoffice/picture-editor/codec'
 describe('the codec entry', () => {
   it('opens, resizes and writes pictures in a named format without the editor', async () => {
     expect(Object.keys(codec).sort()).toEqual(
-      ['ICO_SIZES', 'PICTURE_FORMATS', 'QUALITY_START', 'bmpBytes', 'decode', 'encodeAs', 'icoBytes', 'resizePixels', 'tgaBytes'].sort(),
+      ['ICO_SIZES', 'PICTURE_FORMATS', 'QUALITY_START', 'bmpBytes', 'canEncode', 'decode', 'encodeAs', 'icoBytes', 'resizePixels', 'tgaBytes'].sort(),
     )
     const p = { width: 4, height: 2, data: new Uint8ClampedArray(32).fill(200) }
     // TGA written and read back through decode, by its bytes

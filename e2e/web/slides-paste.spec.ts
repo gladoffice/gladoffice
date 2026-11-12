@@ -28,7 +28,10 @@ test('a table copied from a web page pastes as a table', async ({ page }) => {
         '<tr><td colspan="2">Total</td></tr></tbody></table>',
     )
     data.setData('text/plain', 'Region\tSales\nNorth\t12\nTotal\n')
-    const e = new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })
+    const e = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
+    // set directly: Firefox ignores `clipboardData` in the event's init and gives a
+    // synthetic paste an empty one (a real paste carries the system clipboard)
+    Object.defineProperty(e, 'clipboardData', { value: data })
     ;(document.activeElement ?? document.body).dispatchEvent(e)
     return e.defaultPrevented
   })

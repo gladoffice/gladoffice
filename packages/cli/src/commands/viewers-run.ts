@@ -8,7 +8,7 @@ import { CliError, EXIT, type CommandResult } from '../result'
 
 /** what each viewer command opens, by extension */
 const OPENS: Record<ViewerKind, readonly string[]> = {
-  ebook: ['epub', 'fb2', 'mobi', 'azw3', 'azw'],
+  ebook: ['epub', 'fb2', 'fbz', 'mobi', 'azw3', 'azw'],
   email: ['eml', 'msg'],
   notebook: ['ipynb'],
   calendar: ['ics', 'vcf'],

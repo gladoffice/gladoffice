@@ -3,7 +3,7 @@
 // from the picture's top-left corner, each the average of its pixels (colours weighted by
 // alpha).
 import { within } from './blur'
-import { defineFilter } from './filter'
+import { defineFilter } from './def'
 
 export default defineFilter({
   name: 'pixelate',

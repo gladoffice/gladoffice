@@ -70,7 +70,8 @@ export default {
   cancel: 'إلغاء',
   working: 'جارٍ التنفيذ…',
   cannotDecode: 'لا يستطيع هذا المتصفح فك ترميز {name}.',
+  cannotWrite: 'لا يمكن كتابة {codec}؛ سيتم حفظ الملف بتنسيق {format}.',
   noMicrophone: 'الميكروفون غير متاح.',
-  aiEdited: 'Edited the sound ({count} operations)',
-  aiEditRejected: 'Sound edit rejected',
+  aiEdited: 'تم تعديل الصوت ({count} عمليات)',
+  aiEditRejected: 'تم رفض تعديل الصوت',
 } satisfies Record<keyof typeof en, string>

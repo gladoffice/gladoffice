@@ -70,7 +70,8 @@ export default {
   cancel: 'Annuleren',
   working: 'Bezig…',
   cannotDecode: 'Deze browser kan {name} niet decoderen.',
+  cannotWrite: '{codec} kan niet worden geschreven; het bestand wordt opgeslagen als {format}.',
   noMicrophone: 'De microfoon is niet beschikbaar.',
-  aiEdited: 'Edited the sound ({count} operations)',
-  aiEditRejected: 'Sound edit rejected',
+  aiEdited: 'Audio bewerkt (bewerkingen: {count})',
+  aiEditRejected: 'Audiobewerking afgewezen',
 } satisfies Record<keyof typeof en, string>

@@ -22,4 +22,6 @@ export default {
   method: 'Dit item is gecomprimeerd op een manier die GladOffice niet kan uitpakken.',
   tooLargeEntry: 'Dit item is te groot om uit te pakken.',
   tooLargeArchive: 'Dit archief is te groot om te openen.',
+  skipped:
+    '{count, plural, one {# item kon niet worden uitgepakt en is overgeslagen:} other {# items konden niet worden uitgepakt en zijn overgeslagen:}} {names}',
 } satisfies Record<keyof typeof en, string>

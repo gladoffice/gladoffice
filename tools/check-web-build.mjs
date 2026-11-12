@@ -434,11 +434,12 @@ export function pictureFormatChecks(report) {
  * templates package's picture library module, which only its library browser loads
  */
 const pictureLazyModule =
-  /packages\/picture-editor\/src\/(?:adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
+  /packages\/picture-editor\/src\/(?:agent\/(?!lazy\.ts)|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
 
 /**
  * The adjustments, the magnetic lasso, the Keyboard shortcuts list, the library browser
- * with the picture library module and the full editor's parts (the layer model, filters,
+ * with the picture library module, the AI's agent surface (all of `src/agent/` but its small
+ * lazy loader; picture-editor.md, AI) and the full editor's parts (the layer model, filters,
  * warps, quick selection, the pen and Image size; picture-editor.md, Budgets) load on use: none of
  * their modules is in the picture editor's first open.
  */

@@ -648,8 +648,8 @@ export const ms = {
     '{range} disalin sebagai nilai sahaja ({cells} sel): gaya hanya dikekalkan hingga {max} sel.',
   appSheetStillIndexing: 'Helaian masih diindeks — cuba lagi sebentar.',
   appPrintNothing: 'Helaian ini tiada apa untuk dicetak.',
-  appPrintTooLarge:
-    'Julat cetakan terlalu besar — tetapkan kawasan cetakan yang lebih kecil pada tab Susun Atur Halaman.',
+  appPrintTooManyCells:
+    'Julat cetakan mengandungi {cells} sel; Cetak dan Eksport PDF hanya boleh menyusun paling banyak {max}. Tetapkan kawasan cetakan yang lebih kecil pada tab Susun Atur Halaman.',
   appPrintBadArea: 'Kawasan cetakan tidak sah "{area}".',
   appPrintBadTitles: 'Tajuk cetakan tidak sah "{titles}".',
   appPrintTitlesLimit: 'Tajuk cetakan mengulang paling banyak 21 baris.',

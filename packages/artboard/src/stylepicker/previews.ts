@@ -5,6 +5,7 @@
 // (`@gladoffice/artboard/style-previews`) with the engine the host gives it.
 import type { DesignEngine, DesignItems } from '../restyle/service'
 import type { ArtboardDocument, Page } from '../types'
+import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 
 /** design items to preview (the Design panel's options) */
 export interface PreviewDesign {
@@ -59,7 +60,7 @@ export function serveStylePreviews(
     if (running) return
     running = true
     while (queue.length) {
-      await new Promise((resolve) => setTimeout(resolve, 0))
+      await yieldToMain()
       const job = queue.shift()
       if (!job) break
       try {

@@ -1,0 +1,137 @@
+{
+  "title": "Convert JPG to BMP free, in your browser, no upload | GladOffice",
+  "description": "Convert JPG photos to BMP bitmaps on your own device, for old programs and devices that need BMP. Free, no upload, no account. What changes and answers.",
+  "h1": "Convert JPG to BMP",
+  "lead": "Make a BMP from a JPG photo when a program or a device reads only Windows bitmaps. The Image app converts it in your browser, on your device.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert JPG to BMP",
+    "text": "Some older programs and devices with small screens cannot decode JPEG and ask for BMP. A BMP stores the decoded pixels as they are, so the device has nothing to decompress.",
+    "src": [
+      "general: BMP as the plain Windows bitmap, read without decompression, Microsoft bitmap documentation"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Image app",
+      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/new-links.ts picture (aliases image, photo)"
+      ]
+    },
+    {
+      "title": "Open the JPG",
+      "text": "Choose File › Open… and pick the `.jpg` or `.jpeg` file. If the device has a small screen, choose Image › Image size… to make the picture fit it.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open",
+        "apps/web/src/file-kind.ts picture (jpg, jpeg)",
+        "packages/picture-editor/src/packs/size.ts",
+        "packages/picture-editor/src/locales/en.ts imageSize"
+      ]
+    },
+    {
+      "title": "Save as BMP",
+      "text": "Choose File › Save As…, pick **BMP Picture (.bmp)** under **Save as type**, and choose where to save it. The JPG is not changed.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_bmp",
+        "packages/picture-editor/src/shell.svelte.ts FORMATS (bmp)",
+        "e2e/web/picture-convert.spec.ts a picture saves as ICO and BMP"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every pixel exactly as the JPG decodes, with no further loss.",
+      "src": [
+        "packages/picture-editor/src/formats/bmp.ts encodeBmp",
+        "packages/picture-editor/tests/formats2.test.ts BMP is 32-bit BGRA and reads back",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (BMP out)"
+      ]
+    },
+    {
+      "text": "The pixel size, up to 4096 pixels on the longer side.",
+      "src": [
+        "packages/picture-editor/src/doc.ts MAX_SIDE"
+      ]
+    },
+    {
+      "text": "Any crop, resize or retouching you did before saving.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encodeLayers (flattened)"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The BMP is uncompressed, 4 bytes a pixel, so it is many times larger than the JPG: a 4000 × 3000 photo is about 48 MB.",
+      "src": [
+        "packages/picture-editor/src/formats/bmp.ts encodeBmp (HEADER + width × height × 4)"
+      ]
+    },
+    {
+      "text": "Converting does not bring back detail the JPG compression removed; its marks stay in the BMP.",
+      "src": [
+        "general: decoding a JPEG cannot restore data lost in compression"
+      ]
+    },
+    {
+      "text": "The photo's EXIF data (date taken, camera, location) is not copied.",
+      "src": [
+        "packages/picture-editor/src/formats/bmp.ts encodeBmp (pixels only)"
+      ]
+    },
+    {
+      "text": "The BMP is always 32-bit with a version 4 header; the Image app does not write 24-bit, 8-bit or compressed BMP.",
+      "src": [
+        "packages/picture-editor/src/formats/bmp.ts encodeBmp BITMAPV4HEADER"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does converting JPG to BMP improve the quality?",
+      "a": "No. The BMP holds exactly what the JPG shows, compression marks included. It only stops further loss, because BMP is not compressed.",
+      "src": [
+        "packages/picture-editor/src/formats/bmp.ts encodeBmp",
+        "general: decoding a JPEG cannot restore data lost in compression"
+      ]
+    },
+    {
+      "q": "Why is the BMP so large?",
+      "a": "A BMP stores every pixel without compression, 4 bytes each. A JPG compresses a photo to a small part of that. Make the picture smaller first with Image › Image size… if the file is too large.",
+      "src": [
+        "packages/picture-editor/src/formats/bmp.ts encodeBmp",
+        "packages/picture-editor/src/packs/size.ts"
+      ]
+    },
+    {
+      "q": "My device needs a 24-bit BMP. Will this work?",
+      "a": "The Image app writes 32-bit BMP only. Many programs read it, but a device that accepts only 24-bit BMP may refuse it.",
+      "src": [
+        "packages/picture-editor/src/formats/bmp.ts encodeBmp"
+      ]
+    },
+    {
+      "q": "Is the date and location of my photo kept?",
+      "a": "No. The BMP is written from the pixels only. Your JPG keeps its EXIF data.",
+      "src": [
+        "packages/picture-editor/src/formats/bmp.ts encodeBmp (pixels only)"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "account"
+    }
+  ],
+  "related": [
+    "convert/bmp-to-jpg",
+    "convert/png-to-bmp",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/bmp"
+  ]
+}

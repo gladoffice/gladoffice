@@ -703,4 +703,5 @@ those npm packages. The PDF reader (PDF.js), search, read aloud, dictionaries, O
 demo UI are left out. Changed: `view.js` no longer opens PDFs and its `search()` and
 `initTTS()` reject instead of loading the modules left out; `paginator.js` and
 `fixed-layout.js` sandbox the book's frames without `allow-scripts`, so a book's scripts
-never run. The folder's `README.md` repeats this record for the notices.
+never run; `comic-book.js` takes a comic's pages by their extension in any case
+(`PAGE01.JPG`). The folder's `README.md` repeats this record for the notices.

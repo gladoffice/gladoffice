@@ -22,4 +22,7 @@ export default {
   editFrame: 'Chỉnh sửa khung hình trong Hình ảnh',
   cannotPlay: 'Trình duyệt này không thể phát video này',
   saveFailed: 'Không thể lưu video này ở định dạng này',
+  noSound: 'Trình duyệt này không thể mã hóa âm thanh cho {format}: video đã lưu không có âm thanh',
+  scaledDown:
+    'Trình duyệt này không thể mã hóa {format} ở kích thước video này: đã lưu ở {width} × {height}',
 } satisfies Record<keyof typeof en, string>

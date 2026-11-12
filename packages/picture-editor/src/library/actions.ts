@@ -7,6 +7,7 @@ import { decode } from '../codec'
 import { fitInto } from '../pixels'
 import type { ToolContext } from '../tools/context'
 import LibraryBrowser from './LibraryBrowser.svelte'
+import type { LibraryPick } from './source'
 
 /**
  * Insert from picture library: the chosen picture as a new layer named after it, centred and
@@ -16,7 +17,7 @@ import LibraryBrowser from './LibraryBrowser.svelte'
 export function insertFromLibrary(ctx: ToolContext): void {
   ctx.dialog(LibraryBrowser, {
     command: 'libraryInsert',
-    onChoose: async ({ url, title }) => {
+    onChoose: async ({ url, title }: LibraryPick) => {
       ctx.busy = true
       try {
         const { pixels } = await decode(url)
@@ -39,7 +40,7 @@ export function openFromLibrary(
 ): void {
   open(LibraryBrowser, {
     command: 'libraryOpen',
-    onChoose: async ({ name, url }) => {
+    onChoose: async ({ name, url }: LibraryPick) => {
       const response = await fetch(url)
       if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`)
       const blob = await response.blob()

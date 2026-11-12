@@ -35,6 +35,7 @@
   const validStart = $derived(
     start.trim() === '' || (/^\d+$/.test(start.trim()) && Number.isSafeInteger(Number(start))),
   )
+  const startErrorId = $props.id()
   const options = [
     { value: 'decimal', label: '1, 2, 3, …' },
     { value: 'numberInDash', label: '- 1 -, - 2 -, - 3 -, …' },
@@ -71,12 +72,16 @@
       placeholder={t('appContinueFromPrev')}
       disabled={!writable}
       aria-invalid={!validStart}
+      aria-describedby={validStart ? undefined : startErrorId}
       value={start}
       oninput={(event) => {
         start = event.currentTarget.value
       }}
     />
   </label>
+  {#if !validStart}<p id={startErrorId} class="pgnum-error" role="alert">
+      {t('appStartAtError')}
+    </p>{/if}
   <p class="pgnum-hint">
     {t('appPgNumHintBlank')}{sectionCount > 1 ? t('appPgNumAppliesTo', { n: section + 1 }) : ''}
   </p>

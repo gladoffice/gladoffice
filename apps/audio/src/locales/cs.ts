@@ -70,7 +70,8 @@ export default {
   cancel: 'Zrušit',
   working: 'Zpracování…',
   cannotDecode: 'Tento prohlížeč nedokáže dekódovat soubor {name}.',
+  cannotWrite: 'Formát {codec} nelze zapsat; soubor se uloží jako {format}.',
   noMicrophone: 'Mikrofon není k dispozici.',
-  aiEdited: 'Edited the sound ({count} operations)',
-  aiEditRejected: 'Sound edit rejected',
+  aiEdited: 'Zvuk byl upraven (operací: {count})',
+  aiEditRejected: 'Úprava zvuku byla zamítnuta',
 } satisfies Record<keyof typeof en, string>

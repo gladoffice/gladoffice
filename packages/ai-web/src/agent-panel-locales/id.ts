@@ -103,7 +103,7 @@ export default {
   confirmDeleteLines: 'Hapus atau ganti baris: {count}',
   confirmDeleteBars: 'Hapus atau kosongkan birama: {count}',
   confirmDeleteElements: 'Hapus elemen: {count}',
-  confirmDeleteSeconds: 'Delete or cut seconds of sound: {count}',
+  confirmDeleteSeconds: 'Hapus atau potong detik audio: {count}',
   confirmReplaceDocument: 'Ganti seluruh isi dokumen',
   confirmRedact:
     'Sensor konten. Teks yang disensor tidak dapat dipulihkan dari file yang disimpan.',

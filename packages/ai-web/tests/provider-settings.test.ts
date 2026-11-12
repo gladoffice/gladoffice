@@ -76,6 +76,7 @@ describe('DeepSeek thinking follows the editor unless the configuration says alw
       artboard: false,
       music: false,
       audio: false,
+      image: false,
       viewer: true,
     })
   })

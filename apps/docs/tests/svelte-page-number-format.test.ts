@@ -104,3 +104,21 @@ it('Docs page-number format rejects invalid starts and stale document or section
   apply()
   expect(onApply).not.toHaveBeenCalled()
 })
+it('Docs page-number format names the error of an invalid start, and only while it shows', () => {
+  const { target } = dialog()
+  const input = target.querySelector('input')!
+  expect(input.getAttribute('aria-invalid')).not.toBe('true')
+  expect(input.hasAttribute('aria-describedby')).toBe(false)
+  input.value = '1.5'
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  flushSync()
+  expect(input.getAttribute('aria-invalid')).toBe('true')
+  expect(
+    document.getElementById(input.getAttribute('aria-describedby')!)?.textContent?.trim(),
+  ).toBe('Enter a whole number, or leave it blank to continue')
+  input.value = '3'
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  flushSync()
+  expect(input.getAttribute('aria-invalid')).not.toBe('true')
+  expect(input.hasAttribute('aria-describedby')).toBe(false)
+})

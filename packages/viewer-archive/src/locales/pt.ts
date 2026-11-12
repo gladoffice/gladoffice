@@ -23,4 +23,6 @@ export default {
   method: 'Este item foi compactado de uma forma que o GladOffice não consegue extrair.',
   tooLargeEntry: 'Este item é grande demais para ser extraído.',
   tooLargeArchive: 'Este arquivo compactado é grande demais para ser aberto.',
+  skipped:
+    '{count, plural, one {# item não pôde ser extraído e foi ignorado:} many {# de itens não puderam ser extraídos e foram ignorados:} other {# itens não puderam ser extraídos e foram ignorados:}} {names}',
 } satisfies Record<keyof typeof en, string>

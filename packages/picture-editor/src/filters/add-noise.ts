@@ -4,7 +4,7 @@
 // Monochromatic (one value for red, green and blue). The noise is a hash of the pixel's place,
 // so the preview, OK and a repeat give the same grain and tests are deterministic.
 import { within } from './blur'
-import { defineFilter } from './filter'
+import { defineFilter } from './def'
 
 /** a 32-bit integer hash (lowbias32), as a number in [0, 1) */
 function random(k: number): number {

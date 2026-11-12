@@ -24,7 +24,7 @@ export const VIEWER_TOOLS: readonly ViewerTool[] = [
     command: 'ebook',
     verb: 'read',
     summary: "An e-book's metadata and contents, or a chapter's text.",
-    opens: 'EPUB, FB2 (MOBI/AZW3 need the app)',
+    opens: 'EPUB, FB2, FBZ (MOBI/AZW3 need the app)',
     parts: 'toc | chapter:<n> (1-based)',
   },
   {

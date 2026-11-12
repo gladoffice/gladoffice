@@ -111,6 +111,9 @@ export default {
     'Format ini hanya mengekalkan teks dan struktur asas. Pemformatan lain, susun atur dan sesetengah objek akan hilang.',
   saveFormatNoticeConverter:
     'Penukar dokumen menulis format ini. Sebahagian pemformatan mungkin berubah.',
+  saveFormatNoticeLossyPicture: 'Sebahagian kualiti gambar hilang dalam format ini.',
+  saveFormatNoticeLossySound: 'Sebahagian kualiti audio hilang dalam format ini.',
+  saveFormatNoticeLossyVideo: 'Sebahagian kualiti gambar dan audio hilang dalam format ini.',
   saveFormat_docx: 'Dokumen Word (.docx)',
   saveFormat_docm: 'Dokumen Word Didayakan Makro (.docm)',
   saveFormat_dotx: 'Templat Word (.dotx)',
@@ -153,6 +156,7 @@ export default {
   saveFormat_mp3: 'Audio MP3 (.mp3)',
   saveFormat_m4a: 'Audio M4A, AAC (.m4a)',
   saveFormat_flac: 'Audio FLAC, Tanpa Kehilangan (.flac)',
+  saveFormat_flac24: 'Audio FLAC, 24-bit (.flac)',
   saveFormat_ogg: 'Audio Ogg Opus (.ogg)',
   aiDialogTitle: 'AI dengan kunci anda sendiri',
   closeAiSettings: 'Tutup tetapan AI',

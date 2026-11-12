@@ -954,6 +954,28 @@ test("the library browser stays out of the picture editor's first open", () => {
   }
 })
 
+test("the agent surface stays out of the picture editor's first open", () => {
+  const report = {
+    modules: {
+      // the small loader is in the first open: it makes the surface on the assistant's first call
+      'assets/picture.js': [
+        '/r/packages/picture-editor/src/shell.svelte.ts',
+        '/r/packages/picture-editor/src/agent/lazy.ts',
+      ],
+      'assets/surface.js': [
+        '/r/packages/picture-editor/src/agent/surface.ts',
+        '/r/packages/picture-editor/src/agent/catalog.ts',
+        '/r/packages/picture-editor/src/agent/apply.ts',
+      ],
+    },
+    firstOpen: { picture: ['assets/picture.js'] },
+  }
+  assert.deepEqual(pictureLazyErrors(report), [])
+  const errors = pictureLazyErrors({ ...report, firstOpen: { picture: ['assets/picture.js', 'assets/surface.js'] } })
+  assert.equal(errors.length, 3)
+  assert.match(errors.join(), /first open: .*agent\/surface\.ts/)
+})
+
 test("the adjustments, the magnetic lasso and the shortcuts list stay out of the picture editor's first open", () => {
   const report = {
     modules: {
@@ -1248,7 +1270,10 @@ test("Code & Text's conversions and the YAML and TOML libraries load only on a S
     initialJavaScript: [{ file: 'assets/index.js' }],
     modules: {
       'assets/index.js': ['/r/apps/web/src/main.ts'],
-      'assets/code.js': ['/r/apps/code/src/mount.svelte.ts', '/r/node_modules/@lezer/yaml/dist/index.js'],
+      'assets/code.js': [
+        '/r/apps/code/src/mount.svelte.ts',
+        '/r/node_modules/@lezer/yaml/dist/index.js',
+      ],
       'assets/data.js': ['/r/apps/code/src/convert/data.ts', '/r/apps/code/src/convert/xml.ts'],
       'assets/yaml.js': ['/r/node_modules/yaml/browser/dist/index.js'],
       'assets/toml.js': ['/r/node_modules/smol-toml/dist/index.js'],
@@ -1268,7 +1293,11 @@ test("Code & Text's conversions and the YAML and TOML libraries load only on a S
 test("the picture decoder stays out of the PDF editor's first open", () => {
   const report = {
     modules: {
-      'assets/pdf.js': ['/repo/apps/pdf/src/web/index.ts'],
+      // PDFium is the PDF editor's own engine, although the picture editor also loads it
+      'assets/pdf.js': [
+        '/repo/apps/pdf/src/web/index.ts',
+        '/repo/node_modules/@embedpdf/pdfium/dist/index.browser.js',
+      ],
       'assets/codec.js': ['/repo/packages/picture-editor/src/codec.ts'],
       'worker:assets/formats.worker.js': [
         '/repo/packages/picture-editor/src/formats/formats.worker.ts',

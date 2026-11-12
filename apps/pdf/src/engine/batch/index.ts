@@ -9,6 +9,7 @@ import { addWatermark } from '../pdfium/decorations';
 import { compressDocument, type JpegEncoder } from '../pdfium/compress';
 import { countSignatures } from '../sign/verify';
 import { isOwnerUnlocked, readPermissions } from '../pdfium/security';
+import { yieldToMain } from '@gladoffice/platform/yield-to-main';
 
 interface BatchInput {
   name: string;
@@ -48,7 +49,6 @@ interface BatchOptions {
   ) => void;
 }
 const MAX_BYTES = 256 * 1024 * 1024;
-const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 export function outputName(input: string, used: Set<string>): string {
   let base =
     Array.from(input.split(/[\\/]/).pop()!, (c) => (c.charCodeAt(0) < 32 ? '_' : c))
@@ -129,7 +129,7 @@ export async function processBatch(
               });
             else flattenPage(doc, page);
             doc.releasePage(page);
-            await pause();
+            await yieldToMain();
           }
       }
       options.signal?.throwIfAborted();
@@ -158,7 +158,7 @@ export async function processBatch(
       doc?.dispose();
     }
     options.onProgress?.([...result.records], i + 1, inputs.length);
-    await pause();
+    await yieldToMain();
   }
   options.onProgress?.([...result.records], inputs.length, inputs.length);
   return result;

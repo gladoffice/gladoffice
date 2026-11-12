@@ -36,6 +36,7 @@ const DOMAINS: readonly GuideDomain[] = [
   'text',
   'music',
   'audio',
+  'image',
 ]
 
 /**
@@ -67,11 +68,11 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   if (!isDomain(domain)) {
     throw new CliError(
       EXIT.usage,
-      'guides available for: slides, docs, sheets, design, text, music, audio, viewers',
-      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|audio|viewers' },
+      'guides available for: slides, docs, sheets, design, text, music, audio, image, viewers',
+      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|audio|image|viewers' },
       {
         reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
-        suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music|audio`',
+        suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music|audio|image`',
       },
     )
   }
@@ -146,6 +147,10 @@ async function load(
   if (domain === 'text') return { catalog: textOpCatalog(), text: () => textGuideText() }
   if (domain === 'music') return { catalog: musicOpCatalog(), text: musicGuideText }
   if (domain === 'audio') return { catalog: audioOpCatalog(), text: audioGuideText }
+  if (domain === 'image') {
+    const { imageOpCatalog, imageGuideText } = await import('../formats/image')
+    return { catalog: await imageOpCatalog(), text: imageGuideText }
+  }
   if (domain === 'docs') {
     const { catalog, htmlRules } = await docsCatalog()
     return { catalog, text: (group) => docsGuideText(catalog, htmlRules, group) }
