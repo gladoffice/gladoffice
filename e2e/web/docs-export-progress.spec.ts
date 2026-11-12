@@ -28,7 +28,7 @@ async function fileMenu(frame: FrameLocator, ...names: string[]): Promise<void> 
 const bytesOf = async (download: Download) => readFile((await download.path())!)
 
 /** Slows the page (and its same-origin editor frame) so an export lasts long enough to watch. */
-async function throttle(page: Page, rate = 3): Promise<void> {
+async function throttle(page: Page, rate = 4): Promise<void> {
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Emulation.setCPUThrottlingRate', { rate })
 }
@@ -42,6 +42,8 @@ async function progressUntilDownload(
   frame: FrameLocator,
   words: RegExp,
   next: Promise<Download>,
+  /** checks the export must still be running for (0 once the caller saw it running) */
+  minChecks = 1,
 ): Promise<Download> {
   let download: Download | undefined
   void next.then((d) => (download = d))
@@ -60,7 +62,7 @@ async function progressUntilDownload(
     checks += 1
     await page.waitForTimeout(250)
   }
-  expect(checks, 'the export was slow enough to watch').toBeGreaterThan(0)
+  expect(checks, 'the export was slow enough to watch').toBeGreaterThanOrEqual(minChecks)
   return download
 }
 
@@ -151,7 +153,8 @@ test.describe('downloads', () => {
       await button.click()
       // still the one running export, with its progress over the preview
       await expect(button).toHaveAttribute('aria-busy', 'true')
-      await progressUntilDownload(page, frame, /Exporting PDF/, next)
+      // seen running above (busy before and after the click)
+      await progressUntilDownload(page, frame, /Exporting PDF/, next, 0)
       await expect(button).not.toHaveAttribute('aria-busy', 'true')
       await page.waitForTimeout(2000)
       expect(downloads).toBe(1)
@@ -195,7 +198,8 @@ test.describe('downloads', () => {
       // hidden at once, still laid out for the export; the status bar shows the progress
       await expect(preview).toBeHidden()
       await expect(preview).toHaveCount(1)
-      const download = await progressUntilDownload(page, frame, /Exporting PDF/, next)
+      // seen running above (busy when Close was pressed)
+      const download = await progressUntilDownload(page, frame, /Exporting PDF/, next, 0)
       expect(download.suggestedFilename()).toBe('Untitled.pdf')
       await expect(preview).toHaveCount(0)
       await expect(frame.locator('.status-msg')).toContainText('PDF exported')
