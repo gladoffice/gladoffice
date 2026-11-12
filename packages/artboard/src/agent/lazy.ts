@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentSurface, Reply } from '@gladoffice/platform'
+import { editor } from '../store/editorStore.svelte'
 import type { ArtboardSurfaceOptions, createArtboardAgentSurface } from './surface'
 
 type Surface = ReturnType<typeof createArtboardAgentSurface>
@@ -7,7 +8,9 @@ type Method = keyof AgentSurface
 
 /**
  * The agent surface, loaded on first use (docs/spec/agent-editors.md): its tools,
- * validator and font manifest stay out of the editor's first chunk.
+ * validator and font manifest stay out of the editor's first chunk. The video ops and
+ * their guide (agent/video-ops.ts) load only while a video document is open
+ * (docs/spec/video.md, 6).
  */
 export function createLazyArtboardAgentSurface(
   options: ArtboardSurfaceOptions = {},
@@ -15,6 +18,18 @@ export function createLazyArtboardAgentSurface(
   let disposed = false
   let loading: Promise<Surface> | undefined
   const closed = { ok: false, code: 'disposed', message: 'The editor was closed.' } as const
+  const store = options.store ?? editor
+  let videoOps: Promise<void> | undefined
+  const loadVideoOps = () =>
+    store.documentNow.kind === 'video'
+      ? (videoOps ??= import('./video-ops').then(
+          (m) => m.registerVideoOps(),
+          (err: unknown) => {
+            videoOps = undefined
+            throw err
+          },
+        ))
+      : undefined
   const load = () =>
     (loading ??= import('./surface').then(
       ({ createArtboardAgentSurface }) => {
@@ -32,7 +47,7 @@ export function createLazyArtboardAgentSurface(
     <M extends Method>(method: M) =>
     async (request: Parameters<NonNullable<AgentSurface[M]>>[0]): Promise<Reply<never>> => {
       if (disposed) return closed
-      const surface = await load()
+      const [surface] = await Promise.all([load(), loadVideoOps()])
       const run = surface[method] as ((request: unknown) => Promise<Reply<never>>) | undefined
       if (disposed) return closed
       if (!run) return { ok: false, code: 'unsupported', message: `${method} is not supported.` }

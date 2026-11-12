@@ -40,6 +40,7 @@ gladoffice convert data.csv --to xlsx --out out/data.xlsx --force
 gladoffice convert book.xlsx --to csv --sheet Data          # one sheet, cell text as displayed, UTF-8 BOM, CRLF
 gladoffice convert notes.md --to docx|html                  # Mermaid/WaveDrom drawn in a local Chrome (below)
 gladoffice convert report.docx --to md                      # GFM; images are dropped and counted
+gladoffice convert clip.glad --to zip                       # a HyperFrames composition, drawn in a local Chrome
 
 gladoffice guide slides                                     # op groups; `guide slides setText` for one op
 gladoffice guide style ukiyo-e --lang fr                   # a visual style's brief: tone of copy, layout tendency, what to avoid
@@ -65,6 +66,7 @@ gladoffice docs apply report.docx --ops ops.json [--dry-run]
 gladoffice docs check report.docx --json
 
 gladoffice design create --blank 1080x1080 --name Launch --kind design --out launch.glad
+gladoffice design create --kind video --blank 9:16 --out clip.glad   # a video (default 16:9); guide design video
 gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --out app.glad   # a library id (repository checkout) or a template .json
 gladoffice design read launch.glad [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}
 gladoffice design apply launch.glad --ops ops.json [--dry-run] [--out copy.glad]
@@ -102,6 +104,7 @@ gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)
 gladoffice render deck.pptx --out shots/   # slides or .glad pages, drawn in a local Chrome
 gladoffice render scan.pdf --out shots/ --rulers [--ruler-grid]   # coordinate rulers in points for an AI
+gladoffice render clip.glad --out shots/ --time 2500   # one frame of a video at 2.5 s, its motion sampled
 
 gladoffice skill list
 gladoffice skill install --dir ./skills --force

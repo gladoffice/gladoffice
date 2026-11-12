@@ -31,7 +31,7 @@ import {
 } from '../../../artboard/src/gallery/catalogSearch'
 import type { TemplateCatalog } from '../../../artboard/src/components/config'
 import type { ArtboardDocument } from '../../../artboard/src/types'
-import { docKindFor } from '../../../artboard/src/utils/pages'
+import { categoryOfKind, docKindFor, kindFamily } from '../../../artboard/src/utils/pages'
 import {
   holdsContent,
   keepInTemplate,
@@ -95,7 +95,7 @@ export async function searchTemplates(
 ): Promise<{ hits: TemplateHit[]; hint?: string }> {
   const catalog = library()
   const scope = catalogCategories(catalog).filter(
-    (c) => (!q.category || c === q.category) && (!q.kind || docKindFor(c) === q.kind),
+    (c) => (!q.category || c === q.category) && (!q.kind || categoryOfKind(c, q.kind)),
   )
   const index = await loadCatalog(catalog, scope)
   const ranked = q.query ? await searchCatalog(catalog, q.query, 'en', scope) : null
@@ -179,7 +179,8 @@ export function writeContentTo(
       undefined,
       { reason: 'missing_argument' },
     )
-  if (template && docKindFor(template.category) !== kind)
+  // a video takes a design's templates and a design a video's (docs/spec/video.md, 1)
+  if (template && kindFamily(docKindFor(template.category)) !== kindFamily(kind))
     throw new CliError(
       EXIT.usage,
       `"${template.id}" is not a template of the file's kind (${kind})`,

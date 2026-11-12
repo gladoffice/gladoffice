@@ -126,3 +126,31 @@ export function sanitizeAudio(v: unknown): AudioClip[] | undefined {
   const clips = v.filter(validAudioClip).slice(0, MAX_CLIPS)
   return clips.length ? clips : undefined
 }
+
+/** the fields a clip's handles, popover and the AI's setAudioClip change */
+export type ClipPatch = Partial<
+  Pick<AudioClip, 'start' | 'duration' | 'offset' | 'volume' | 'fadeIn' | 'fadeOut' | 'loop'>
+>
+
+/**
+ * A clip changed in place (a draft): times stay whole ms and in range, a field set to
+ * undefined is removed, defaults are left out and fades fit in the clip.
+ */
+export function patchClip(clip: AudioClip, patch: ClipPatch): void {
+  const whole = (v: number, min = 0) => Math.max(min, Math.round(v))
+  for (const [key, value] of Object.entries(patch) as [keyof ClipPatch, unknown][]) {
+    if (value === undefined) {
+      if (key !== 'start' && key !== 'duration') delete clip[key]
+      continue
+    }
+    if (key === 'loop') clip.loop = !!value
+    else if (key === 'volume') clip.volume = Math.min(1, Math.max(0, Number(value)))
+    else if (key === 'duration') clip.duration = whole(Number(value), 1)
+    else clip[key] = whole(Number(value))
+  }
+  if (clip.loop === false) delete clip.loop
+  if (clip.volume === 1) delete clip.volume
+  for (const key of ['offset', 'fadeIn', 'fadeOut'] as const) if (clip[key] === 0) delete clip[key]
+  for (const key of ['fadeIn', 'fadeOut'] as const)
+    if (clip[key] !== undefined) clip[key] = Math.min(clip[key]!, clip.duration)
+}

@@ -4,7 +4,14 @@
 // whole drag is one undo step. Loaded with the timeline only.
 import { editor, findElement } from '../store/editorStore.svelte'
 import type { AudioClip, ElementTime } from '../types'
-import { MAX_CLIPS, clampSceneLength, clampTime, sceneLength } from './model'
+import {
+  MAX_CLIPS,
+  clampSceneLength,
+  clampTime,
+  patchClip,
+  sceneLength,
+  type ClipPatch,
+} from './model'
 import { retime, type StepRef } from './retime'
 
 /** a scene's length, ms (500 ms to 10 minutes) */
@@ -58,34 +65,13 @@ export function addAudioClip(clip: AudioClip): boolean {
   return true
 }
 
-/** the fields a clip's handles and popover change */
-export type ClipPatch = Partial<
-  Pick<AudioClip, 'start' | 'duration' | 'offset' | 'volume' | 'fadeIn' | 'fadeOut' | 'loop'>
->
+export type { ClipPatch }
 
 /** change a clip: times stay whole ms and in range; a field set to undefined is removed */
 export function setAudioClip(id: string, patch: ClipPatch): void {
   editor.mapDocument((d) => {
     const clip = d.audio?.find((c) => c.id === id)
-    if (!clip) return
-    const whole = (v: number, min = 0) => Math.max(min, Math.round(v))
-    for (const [key, value] of Object.entries(patch) as [keyof ClipPatch, unknown][]) {
-      if (value === undefined) {
-        if (key !== 'start' && key !== 'duration') delete clip[key]
-        continue
-      }
-      if (key === 'loop') clip.loop = !!value
-      else if (key === 'volume') clip.volume = Math.min(1, Math.max(0, Number(value)))
-      else if (key === 'duration') clip.duration = whole(Number(value), 1)
-      else clip[key] = whole(Number(value))
-    }
-    if (clip.loop === false) delete clip.loop
-    if (clip.volume === 1) delete clip.volume
-    for (const key of ['offset', 'fadeIn', 'fadeOut'] as const)
-      if (clip[key] === 0) delete clip[key]
-    // fades fit in the clip
-    for (const key of ['fadeIn', 'fadeOut'] as const)
-      if (clip[key] !== undefined) clip[key] = Math.min(clip[key]!, clip.duration)
+    if (clip) patchClip(clip, patch)
   })
 }
 
