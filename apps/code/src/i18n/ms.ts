@@ -10,7 +10,7 @@ export default {
   position: 'Baris {line}, Lajur {col}',
   print: 'Cetak…',
   exportWord: 'Eksport sebagai Word…',
-  exportEpub: 'Export as EPUB…',
+  exportEpub: 'Eksport sebagai EPUB…',
   checkSpelling: 'Semak ejaan',
   outline: 'Rangka',
   noHeadings: 'Belum ada tajuk',

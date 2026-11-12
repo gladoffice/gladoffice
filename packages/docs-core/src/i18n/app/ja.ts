@@ -571,8 +571,8 @@ export const ja = {
     'ファイルが複雑すぎて開けません。入れ子が深すぎる、要素が多すぎる、または読み込みに時間がかかりすぎています。',
   appDocsPartTooLarge: 'このファイルを開けません。一部が{limit}MBを超えています。',
   appExportEpub: 'EPUB (.epub)',
-  appExportingEpub: 'Exporting EPUB…',
-  appExportedEpub: 'EPUB exported: {path}',
-  appExportEpubCanceled: 'EPUB export canceled',
-  appExportEpubFailed: 'EPUB export failed: {error}',
+  appExportingEpub: 'EPUBをエクスポートしています…',
+  appExportedEpub: 'EPUBをエクスポートしました: {path}',
+  appExportEpubCanceled: 'EPUBのエクスポートをキャンセルしました',
+  appExportEpubFailed: 'EPUBのエクスポートに失敗しました: {error}',
 } satisfies Record<keyof typeof zh, string>
