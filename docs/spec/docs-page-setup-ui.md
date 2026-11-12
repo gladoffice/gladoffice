@@ -25,8 +25,9 @@ section scope, preserves the supplied orientation, and accepts dimensions from
 0.1 to 22 inches provided the existing margins still fit. Drafts survive language
 and unit changes. Enter commits a readable field before submitting; invalid text
 reverts to its last valid value. Unreadable partial input never creates NaN or
-silently corrupts exact stored twips. Dialogs trap focus, close on Escape or the
-backdrop, and restore focus through the shared Svelte Dialog. A dialog opened
+silently corrupts exact stored twips. Dialogs are native modal dialogs (Tab stays
+inside), close on Escape or the backdrop, and restore focus through the shared Svelte
+Dialog. A dialog opened
 before the editor becomes read-only keeps its draft but disables edits and
 rejects late submissions.
 

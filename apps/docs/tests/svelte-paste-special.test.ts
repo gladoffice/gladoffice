@@ -182,47 +182,34 @@ it('Docs Paste Special cancels read-only and destroyed editor pastes', async () 
   expect(ui.ok().disabled).toBe(true)
 })
 
-it('Docs dialogs trap focus, close on Escape and restore the opener', async () => {
+it('Docs dialogs are native modal dialogs, close on cancel (Escape) and restore the opener', async () => {
   const ui = setup()
   await ui.ready()
-  const dialog = ui.target.querySelector('[role="dialog"]')!
+  const dialog = ui.target.querySelector<HTMLDialogElement>('dialog[role="dialog"]')!
+  // showModal(): Tab stays inside and the page behind is inert (browser E2E covers it)
+  expect(dialog.open).toBe(true)
   expect(dialog.getAttribute('aria-modal')).toBe('true')
-  ui.ok().focus()
-  const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
-  ui.ok().dispatchEvent(tab)
-  expect(tab.defaultPrevented).toBe(true)
-  expect(document.activeElement).toBe(ui.radios()[0])
-  const back = new KeyboardEvent('keydown', {
-    key: 'Tab',
-    shiftKey: true,
-    bubbles: true,
-    cancelable: true,
-  })
-  ui.radios()[0]!.dispatchEvent(back)
-  expect(document.activeElement).toBe(ui.ok())
-  const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
-  ui.ok().dispatchEvent(escape)
-  expect(escape.defaultPrevented).toBe(true)
+  const cancel = new Event('cancel', { cancelable: true })
+  dialog.dispatchEvent(cancel)
+  expect(cancel.defaultPrevented).toBe(true)
   expect(ui.onClose).toHaveBeenCalledOnce()
   expect(ui.editor.getText()).toBe('Original')
   await ui.dispose()
   expect(document.activeElement).toBe(ui.opener)
 })
 
-it.each(['cancel', 'backdrop', 'outside-escape'])(
+it.each(['cancel', 'backdrop'])(
   'Docs Paste Special cancels without editing: %s',
   async (action) => {
     const ui = setup()
     await ui.ready()
     if (action === 'cancel')
       ui.target.querySelector<HTMLButtonElement>('button:not(.primary)')!.click()
-    if (action === 'backdrop')
-      ui.target
-        .querySelector('.modal-backdrop')!
-        .dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
-    if (action === 'outside-escape') {
-      ;(document.activeElement as HTMLElement).blur()
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    if (action === 'backdrop') {
+      // a press on the dialog itself, outside its box
+      const dialog = ui.target.querySelector('dialog')!
+      vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 100, 400, 200))
+      dialog.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: 5, clientY: 5 }))
     }
     expect(ui.onClose).toHaveBeenCalledOnce()
     expect(ui.editor.getText()).toBe('Original')
@@ -246,22 +233,6 @@ it('Docs Svelte Paste Special keeps its selection and focus across languages', a
     )
   }
   expect(ui.editor.getText()).toBe('Original')
-})
-
-it('Docs dialogs keep Tab inside when the dialog container has focus', async () => {
-  const ui = setup()
-  await ui.ready()
-  const dialog = ui.target.querySelector<HTMLElement>('[role="dialog"]')!
-  dialog.focus()
-  const backward = new KeyboardEvent('keydown', {
-    key: 'Tab',
-    shiftKey: true,
-    bubbles: true,
-    cancelable: true,
-  })
-  dialog.dispatchEvent(backward)
-  expect(backward.defaultPrevented).toBe(true)
-  expect(document.activeElement).toBe(ui.ok())
 })
 
 it('Docs dialog disposal preserves focus explicitly moved to another control', async () => {

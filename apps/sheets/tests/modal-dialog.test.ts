@@ -4,7 +4,6 @@ import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import Dialogs from '../src/chrome/dialogs/Dialogs.svelte'
-import { trapTab } from '../src/chrome/modal'
 import { dialogCard, keydown, mountChromePart, type Mounted } from './chrome-harness'
 
 let mounted: Mounted | null = null
@@ -28,40 +27,33 @@ async function open(
 
 const goTo = { actions: { listDefinedNames: () => [], goToReference: () => null } }
 
-describe('Sheets dialogs: aria-modal, Escape closes, Tab stays inside', () => {
-  it('Go To: aria-modal, Escape closes from the input and from body, Tab stays inside', async () => {
+/** Browsers turn Escape into the modal dialog's cancel event. */
+const cancel = (dialog: Element): Event => {
+  const event = new Event('cancel', { cancelable: true })
+  dialog.dispatchEvent(event)
+  flushSync()
+  return event
+}
+
+describe('Sheets dialogs: native modal dialogs', () => {
+  it('Sheets dialogs are native modal dialogs: Escape (cancel) closes and focus returns to the opener', async () => {
+    const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
     const opener = document.body.appendChild(document.createElement('button'))
     opener.focus()
     const first = await open('goto-open', goTo)
+    expect(first.tagName).toBe('DIALOG')
+    expect((first as HTMLDialogElement).open).toBe(true)
+    expect(showModal).toHaveBeenCalledOnce()
     expect(first.getAttribute('aria-modal')).toBe('true')
-
-    const input = first.querySelector('input')!
-    expect(document.activeElement).toBe(input)
-    keydown(input, { key: 'Escape' })
-    flushSync()
-    expect(mounted!.chrome.dialog).toBeNull()
-    expect(document.activeElement).toBe(opener)
-
-    // Clicking non-focusable card content drops focus to the body.
-    mounted!.chrome.run('goto-open')
-    flushSync()
-    await dialogCard(mounted!.target)
-    ;(document.activeElement as HTMLElement).blur()
+    expect(document.activeElement).toBe(first.querySelector('input'))
+    // no window key listener: Escape reaches the dialog as cancel, wherever focus is
     keydown(window, { key: 'Escape' })
     flushSync()
+    expect(mounted!.chrome.dialog).not.toBeNull()
+    expect(cancel(first).defaultPrevented).toBe(true)
     expect(mounted!.chrome.dialog).toBeNull()
-
-    mounted!.chrome.run('goto-open')
-    flushSync()
-    const dialog = await dialogCard(mounted!.target)
-    const field = dialog.querySelector('input')!
-    // Go stays disabled until a reference is typed, so Cancel is the last control.
-    const last = dialog.querySelector<HTMLButtonElement>('button.secondary')!
-    last.focus()
-    keydown(last, { key: 'Tab' })
-    expect(document.activeElement).toBe(field)
-    keydown(field, { key: 'Tab', shiftKey: true })
-    expect(document.activeElement).toBe(last)
+    expect(document.activeElement).toBe(opener)
+    showModal.mockRestore()
   })
 
   it('Subtotal: focuses the first control on open and returns focus to the opener on close', async () => {
@@ -96,28 +88,18 @@ describe('Sheets dialogs: aria-modal, Escape closes, Tab stays inside', () => {
     expect(chosen.value).toBe('C3')
   })
 
-  it('Tab from body (after clicking non-focusable chrome) re-enters the card', async () => {
+  it('a click on the Sheets backdrop cancels; one on the card or its padding does not', async () => {
     const dialog = await open('goto-open', goTo)
-    const input = dialog.querySelector('input')!
-    const cancel = dialog.querySelector<HTMLButtonElement>('button.secondary')!
-    input.blur()
-    expect(document.activeElement).toBe(document.body)
-    keydown(window, { key: 'Tab' })
-    expect(document.activeElement).toBe(input)
-    input.blur()
-    keydown(window, { key: 'Tab', shiftKey: true })
-    expect(document.activeElement).toBe(cancel)
-  })
-
-  it('a click on the backdrop cancels; one on the card does not', async () => {
-    const dialog = await open('goto-open', goTo)
-    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-    flushSync()
+    vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 100, 400, 200))
+    const press = (target: Element, clientX: number, clientY: number) => {
+      target.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX, clientY }))
+      flushSync()
+    }
+    press(dialog.querySelector('input')!, 150, 150)
+    press(dialog, 105, 105)
     expect(mounted!.chrome.dialog).not.toBeNull()
-    mounted!.target
-      .querySelector('.dialog-backdrop')!
-      .dispatchEvent(new MouseEvent('click', { bubbles: true }))
-    flushSync()
+    // the backdrop: the dialog itself, outside its box
+    press(dialog, 20, 20)
     expect(mounted!.chrome.dialog).toBeNull()
   })
 
@@ -128,8 +110,8 @@ describe('Sheets dialogs: aria-modal, Escape closes, Tab stays inside', () => {
     const busy = mounted.target.querySelector('.dialog-backdrop[aria-busy="true"]')
     expect(busy).not.toBeNull()
     expect(mounted.target.querySelector('[role="dialog"]')).toBeNull()
-    const card = await dialogCard(mounted.target)
-    expect(card.closest('.dialog-backdrop')!.hasAttribute('aria-busy')).toBe(false)
+    await dialogCard(mounted.target)
+    expect(mounted.target.querySelector('.dialog-backdrop')).toBeNull()
     // Escape cancels while the body is still loading.
     mounted.chrome.closeDialog()
     mounted.chrome.run('zoom-open')
@@ -138,12 +120,5 @@ describe('Sheets dialogs: aria-modal, Escape closes, Tab stays inside', () => {
     keydown(window, { key: 'Escape' })
     flushSync()
     expect(mounted.chrome.dialog).toBeNull()
-  })
-
-  it('trapTab swallows Tab when the card has no focusable control', () => {
-    const card = document.createElement('div')
-    const event = { shiftKey: false, preventDefault: vi.fn() }
-    trapTab(card, event)
-    expect(event.preventDefault).toHaveBeenCalled()
   })
 })

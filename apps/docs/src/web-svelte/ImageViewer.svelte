@@ -2,7 +2,6 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
-  import { trapTab } from '../renderer/modal-behavior'
   import {
     IMAGE_VIEWER_TITLES,
     IMAGE_ZOOM_STEP,
@@ -13,7 +12,7 @@
     type ImageViewerProps,
   } from '../renderer/image-viewer-model'
   let props: ImageViewerProps = $props()
-  let root: HTMLDivElement
+  let root: HTMLDialogElement
   let image = $state<HTMLImageElement>()
   let natural = $state.raw<ImageDimensions | null>(null)
   let scale = $state(1)
@@ -90,18 +89,13 @@
       measure(element)
     })
   })
-  function trap(event: KeyboardEvent) {
-    if (!alive || event.isComposing) return
-    if (event.key === 'Tab' && !event.shiftKey && root.ownerDocument.activeElement === root) {
-      event.preventDefault()
-      root.querySelector<HTMLButtonElement>('button')?.focus()
-    } else trapTab(root, event)
-  }
   onMount(() => {
     const document = root.ownerDocument
     const window = document.defaultView!
     const documentKey = props.documentKey
     const opener = props.returnFocus ?? (document.activeElement as HTMLElement | null)
+    // a native modal <dialog>: Tab stays inside and the page behind is inert
+    root.showModal()
     root.querySelector<HTMLButtonElement>('[data-imgview-close]')?.focus({ preventScroll: true })
     measure(image)
     const keydown = (event: KeyboardEvent) => {
@@ -143,12 +137,12 @@
       window.removeEventListener('mouseup', stopDrag)
       window.removeEventListener('blur', stopDrag)
       root.removeEventListener('wheel', wheel)
-      if (
+      const restore =
         documentKey === props.documentKey &&
         opener?.isConnected &&
         (root.contains(document.activeElement) || document.activeElement === document.body)
-      )
-        opener.focus({ preventScroll: true })
+      if (root.open) root.close()
+      if (restore) opener?.focus({ preventScroll: true })
     }
   })
 </script>
@@ -173,7 +167,8 @@
     {:else}<path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />{/if}
   </svg>
 {/snippet}
-<div
+<!-- svelte-ignore a11y_no_redundant_roles, a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+<dialog
   class="gs-imgview-mask"
   data-testid="docs-image-viewer"
   role="dialog"
@@ -181,7 +176,11 @@
   aria-label={IMAGE_VIEWER_TITLES[props.lang ?? 'en']}
   tabindex="-1"
   bind:this={root}
-  onkeydown={trap}
+  oncancel={(event) => {
+    // Escape is the window key handler's; other close requests close the viewer too
+    event.preventDefault()
+    close()
+  }}
   onfocusout={(event) => {
     if (alive && !event.relatedTarget) root.focus({ preventScroll: true })
   }}
@@ -258,4 +257,4 @@
         style:visibility={natural ? 'visible' : 'hidden'}
       />
     {/key}{/key}
-</div>
+</dialog>

@@ -430,7 +430,7 @@ textarea:disabled {
  * keeps the header under a dialog's dim backdrop: html.gladoffice-popover-open
  * also fires for the Dropdown/ColorDropdown inside Format Cells, Name
  * Manager, Pivot, Consolidate, Subtotal, Advanced Filter and Insert Function,
- * all under .dialog-backdrop (z-index: 40) — and "dialogs always dismiss the
+ * all in a modal <dialog> (top layer) — and "dialogs always dismiss the
  * popover first" covers only dialogs opened FROM a popover, not popovers
  * opened INSIDE a dialog. */
 .excel-header:has(.menu-select-drop, .sheets-color-pop, .ribbon-group-pop) {
@@ -3102,16 +3102,20 @@ textarea:focus {
   cursor: pointer;
 }
 
-/* Format Cells dialog (⌘1) */
+/* Format Cells dialog (⌘1): a native modal <dialog> (chrome/modal.ts) over a dimmed
+   backdrop; a dialog still loading shows the same backdrop as a plain layer */
 .dialog-backdrop {
   position: fixed;
   inset: 0;
   z-index: 40;
-  display: grid;
-  place-items: center;
+}
+
+.dialog-backdrop,
+.format-cells-dialog::backdrop {
   background: var(--sheets-mask-bg);
   backdrop-filter: blur(4px);
 }
+
 
 /* a dialog whose code is still loading (chrome/dialogs/LazyDialog.svelte) */
 .dialog-backdrop[aria-busy='true'] {
@@ -3137,9 +3141,11 @@ textarea:focus {
      scrolling card does not clip them. */
   max-height: calc(100dvh - 16px);
   overflow-y: auto;
+  margin: auto;
   border: 1px solid var(--border-strong);
   border-radius: 16px;
   padding: 14px;
+  color: inherit;
   background: var(--surface);
   box-shadow: var(--shadow-modal);
 }

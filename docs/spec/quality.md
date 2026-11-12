@@ -848,13 +848,22 @@ Native browser features over hand-written ones, from the Modern Web Guidance sca
   choice asked from inside a modal (the artboard's `choiceDialog`, e.g. the font warning
   of Export and Print) is a modal `<dialog>` of its own, so it opens above; a toast is a
   manual popover, so it shows over a modal. The artboard's `Modal.svelte` and
-  `OverlayHost.svelte` and the PDF editor's `Modal.svelte` do this; the Docs and Sheets
-  dialogs still trap focus by script (TODO.md, Beta). Acceptance: `the artboard modal is
-a native modal dialog, so Tab stays inside and the page behind is inert`, `the artboard
-modal closes on Escape (cancel), the close button and a backdrop press, not on its
-padding`, `a choice dialog is a native modal dialog, so it opens above an artboard modal
-and takes the input`, `a toast shows in the top layer, so it stays visible over an
-artboard modal`.
+  `OverlayHost.svelte`, the PDF editor's `Modal.svelte`, the Docs dialog shell
+  (`apps/docs/src/web-svelte/Dialog.svelte`, about 30 dialogs; a press on the backdrop
+  closes, a dialog's own control may take the first focus) and the Sheets one
+  (`apps/sheets/src/chrome/dialogs/Dialog.svelte`, through the `modal` action: the
+  `[data-autofocus]` control takes the first focus; a click on the backdrop cancels unless
+  the dialog says otherwise) do this. A list or palette open inside a dialog takes Escape
+  first and cancels it (`preventDefault`), so the dialog stays open. Acceptance: `the
+artboard modal is a native modal dialog, so Tab stays inside and the page behind is
+inert`, `the artboard modal closes on Escape (cancel), the close button and a backdrop
+press, not on its padding`, `a choice dialog is a native modal dialog, so it opens above
+an artboard modal and takes the input`, `a toast shows in the top layer, so it stays
+visible over an artboard modal`, `a Docs dialog is a native modal dialog that closes on
+cancel and a backdrop press, not on its padding` (`apps/docs/tests/modal-dialog.test.ts`),
+`Sheets dialogs are native modal dialogs: Escape (cancel) closes and focus returns to the
+opener`, `a click on the Sheets backdrop cancels; one on the card or its padding does
+not` (`apps/sheets/tests/modal-dialog.test.ts`).
 - **Enter during IME composition** belongs to the input method: a key with `isComposing`
   or `keyCode` 229 (Safari, older Chromium) never commits, submits or cancels. Sheets'
   shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/WorkbookVisuals.tsx`) follows
