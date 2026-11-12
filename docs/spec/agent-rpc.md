@@ -295,7 +295,7 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 | `tab_undo_run`         | edit   | `{ tabId }`                                                                            | `{ status }`: `undone`, `not-latest` or `gone`                                                                                                                                      |
 
 - **`document_new`** takes every kind Home creates: `docs`, `sheets`, `slides`, `pdf`,
-  `design`, `web` (a blank site) and `code`; `width`/`height` (50 to 8,000 px) size a
+  `design`, `web` (a blank site), `code`, `music` and `svg`; `width`/`height` (50 to 8,000 px) size a
   new design; `template` (an id from `templates_search`) starts a design from that template.
   **`templates_search`** is Home's template search (`getCatalogSearch`, through
   `@gladoffice/artboard/template-search`): words of the names, descriptions, tags and
@@ -435,6 +435,8 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
 - `control lists tabs and recent files as plain JSON`
 - `control refuses to close a tab with unsaved changes unless told to discard`
 - `control creates and opens documents in the background for the dock`
+- `document_new creates an SVG drawing, without a template or size`,
+  `the shell control creates an SVG drawing as Home does`
 - `control saves through the shell flow with the chosen format and reports a closed prompt`
 - `control hands the bytes to a bridge caller and leaves the tab unsaved`
 - `control marks a tab saved with the revision of the bytes it delivered`
