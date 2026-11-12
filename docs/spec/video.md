@@ -516,12 +516,24 @@ sound plays once whichever window is open`, `the next-slide preview stays still`
 - anime.js (MIT, v4): not needed yet. Shape morphs in a video use the engine's own
   `morph`; anime.js arrives with the SVG line and a video then plays that artwork's
   motion. Nothing of it is bundled before.
-- Video clips on a track of their own with cuts and speed; captions arrive in section 10;
-  (SRT/VTT); keyframing arbitrary properties on the canvas; chroma key; multiple
-  simultaneous scenes; importing GSAP compositions.
+- Video clips on a track of their own with cuts and speed; keyframing arbitrary
+  properties on the canvas; chroma key; multiple simultaneous scenes; importing GSAP
+  compositions. (Captions, SRT/VTT, are section 10.)
 - 3D scenes in a video (the 3D line).
 - The in-app agent using audio attached to the chat (`addAudioClip`): the artboard surface
   has no attachment port yet (the shell's `readAttachment` is not wired to it).
+
+## 9. Order of work
+
+1. Model: kind, `time`, `audio`, scene length rule, schema, presets (section 1).
+2. In parallel: the shell (2); the engine (element times in the timeline builder, the
+   player and the frame compositor; `retime.ts`); sound in the export (4); presenter
+   view (7).
+3. The timeline panel and preview (3); audio rows, pickers and recording (3).
+4. HyperFrames export, the keyframes effect, import (5); AI and CLI (6).
+5. Translations (Sonnet; zh-TW generated), one build, budgets, Chromium E2E, then the
+   other engines once.
+6. Captions (10), after the first step is on `beta`.
 
 ## 10. Captions
 
@@ -580,14 +592,3 @@ export writes a clip per cue and a VTT file`, `the caption ops change the docume
 through undoable operations`, `adding, editing and trimming a cue on the Captions row`
 (E2E), `an imported SRT shows in the preview at its times` (E2E), `a video exports with
 burned-in captions and an SRT file` (E2E).
-
-## 9. Order of work
-
-1. Model: kind, `time`, `audio`, scene length rule, schema, presets (section 1).
-2. In parallel: the shell (2); the engine (element times in the timeline builder, the
-   player and the frame compositor; `retime.ts`); sound in the export (4); presenter
-   view (7).
-3. The timeline panel and preview (3); audio rows, pickers and recording (3).
-4. HyperFrames export, the keyframes effect, import (5); AI and CLI (6).
-5. Translations (Sonnet; zh-TW generated), one build, budgets, Chromium E2E, then the
-   other engines once.
