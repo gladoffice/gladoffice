@@ -502,10 +502,16 @@ Other codes: `transparent-jpeg`, `format` (unknown, or the browser cannot write 
 - **Shadows** are on for the render and for the editor's "Rendered" shading: PCF shadow
   maps with a blur radius (three.js 0.187 removed `PCFSoftShadowMap`). Every mesh casts and
   receives shadows during the render; a light casts them when its own `castShadow` is on
-  (the Light panel's "Casts shadows"); a directional light's shadow camera is fitted to
-  the scene for the render. The blur radius is 1.5 texels of the 2048-texel map, with a
-  depth bias of −0.0005 and a normal bias of the scene radius / 400 (`shadowFit`,
-  `src/view/rig.ts`, shared by the view and the render): three.js's PCF takes five samples
+  (the Light panel's "Casts shadows"). Every casting light is fitted to the scene for
+  the render and the Rendered shading alike (`shadowFit`, `src/view/rig.ts`, shared by the
+  view and the render): a directional light's box camera around the scene; a spot light's
+  and a point light's near and far planes around the scene from the light (three.js sets
+  a spot light's field of view from its cone, a point light's cube from its six faces).
+  A directional or spot light gets the rig's 2048-texel map, a point light 1024 texels
+  per face (it draws six); each a depth bias of −0.0005 and a normal bias of the scene
+  radius / 400. A light's own 512-texel default gave a scene's own sun soft or striped
+  shadows and a spot or point light heavy acne (the sample scenes, 2026-11-13). The blur
+  radius is 1.5 texels: three.js's PCF takes five samples
   rotated by per-pixel noise, so a radius of 4 drew a speckled band where a shadow meets
   the object casting it (a cube on a plane, the final browser check, 2026-11-12); at 1.5
   the contact edge is clean and the shadow stays soft, with no gap under the object.
