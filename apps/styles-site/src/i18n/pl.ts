@@ -117,6 +117,8 @@ export default {
   promptFontsDownload: 'Pobierz pliki krojów pisma',
   promptNote:
     'Po skopiowaniu promptu wklej go do dowolnego czatu AI, aplikacji lub środowiska pracy (narzędzia do programowania/agenta), aby go użyć.',
+  promptSize: '{size} KB · ≈ {tokens} tokenów',
+  promptSizeNote: 'Liczba tokenów jest szacunkowa; dokładna wartość zależy od modelu AI.',
   filtersButton: 'Filtry',
   subcategoriesLabel: 'Podkategorie',
   showSubcategories: 'Pokaż podkategorie rodziny {family}',

@@ -21,6 +21,9 @@ export default {
   'Copy prompt': 'คัดลอกพรอมต์',
   // ── animation
   none: 'ไม่มี',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'Paste data',
+  'No table on the clipboard': 'No table on the clipboard',
   // ── canvas
   'Your page is empty': 'หน้าของคุณยังว่างอยู่',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2477,4 +2480,6 @@ export default {
     'เพลงจะเริ่มเล่นพร้อมกับหน้าใน “นำเสนอ” และในเว็บไซต์ที่ส่งออก',
   'Rendering…': 'กำลังเรนเดอร์…',
   'The music could not be added.': 'ไม่สามารถเพิ่มเพลงได้',
+  'Edit picture in a new tab': 'แก้ไขรูปภาพในแท็บใหม่',
+  'Edit in the Music editor': 'แก้ไขในโปรแกรมแก้ไขดนตรี',
 } satisfies Record<MessageKey, string>

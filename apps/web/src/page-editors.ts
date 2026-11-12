@@ -10,4 +10,16 @@ export const pageEditors: Partial<Record<EditorKind, () => Promise<EditorModule>
   code: () => import('../../code/src/index.ts'),
   music: () => import('../../music/src/index.ts'),
   picture: () => import('@gladoffice/picture-editor/shell'),
+  audio: () => import('@gladoffice/audio'),
+  // the viewers (docs/spec/viewers.md, Kinds)
+  ebook: () => import('@gladoffice/ebook'),
+  archive: () => import('@gladoffice/viewer-archive'),
+  font: () => import('@gladoffice/viewer-font'),
+  email: () => import('@gladoffice/viewer-email'),
+  calendar: () => import('@gladoffice/viewer-calendar'),
+  notebook: () => import('@gladoffice/viewer-notebook'),
+  video: () => import('@gladoffice/viewer-video'),
+  model: () => import('@gladoffice/viewer-model'),
+  // a file nothing else opens (docs/spec/conversions.md, Unknown files)
+  hex: () => import('@gladoffice/viewer-hex'),
 }

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The viewer frame (docs/spec/viewers.md, The viewer frame).
 import type { EditorContext, OfficeFile, Platform } from '@gladoffice/platform'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
+import type {} from '@gladoffice/ui/file-menu-host'
 import { baseName, mountViewer, renameTo, type Converter, type Viewer } from '../src/index'
 
 const original: OfficeFile = {
@@ -76,6 +77,16 @@ function menuItems(root: HTMLElement): string[] {
 }
 
 test("a viewer's File menu has Open and Save As and no Save", async () => {
+  // a video also opens in Audio: Open with stays (docs/spec/shell.md, New and Open with)
+  globalThis.gladofficeFileMenu = {
+    app: false,
+    fromTemplate: false,
+    openWith: [
+      { kind: 'video', label: 'Video', current: true },
+      { kind: 'audio', label: 'Audio', current: false },
+    ],
+  }
+  onTestFinished(() => (globalThis.gladofficeFileMenu = undefined))
   const ctx = context()
   const root = host()
   const handle = await mountViewer(root, ctx, async () =>
@@ -93,8 +104,12 @@ test("a viewer's File menu has Open and Save As and no Save", async () => {
   const items = menuItems(root)
   expect(items).toContain('Open…')
   expect(items).toContain('Save As…')
-  // the shared menu cannot leave Save out yet; it is never offered (disabled)
-  expect(items).not.toContain('Save')
+  // a viewer never edits its file: no Save, no New document, no Rename, not even disabled
+  const all = [...root.querySelectorAll('.gladoffice-file-menu-panel button')].map((button) =>
+    button.querySelector('.gladoffice-file-menu-label')!.textContent!.trim(),
+  )
+  for (const absent of ['Save', 'New', 'Rename…']) expect(all).not.toContain(absent)
+  expect(items).toContain('Open with')
   expect(root.querySelector('.gladoffice-quick-access')).toBeNull()
   // the viewer's own buttons come after File, its content fills the tab below the row
   expect(row.lastElementChild!.textContent).toBe('Edit as a document')

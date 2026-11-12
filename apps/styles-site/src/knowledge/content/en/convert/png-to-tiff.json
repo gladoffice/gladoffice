@@ -1,0 +1,145 @@
+{
+  "title": "Convert PNG to TIFF free, lossless, in your browser | GladOffice",
+  "description": "Convert PNG to an uncompressed TIFF for print and archives, on your own device. Lossless, transparency kept, no upload, no account. File size and answers.",
+  "h1": "Convert PNG to TIFF",
+  "lead": "Make a TIFF from a PNG when a printer, publisher or archive asks for TIFF. The Image app writes it in your browser, without loss.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert PNG to TIFF",
+    "text": "Print shops, publishers, fax and document archives often ask for TIFF, a lossless format that their tools have read for decades. Converting from PNG keeps every pixel, so nothing is lost on the way.",
+    "src": [
+      "general: TIFF use in print, publishing and archiving, TIFF 6.0 specification"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Image app",
+      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/new-links.ts picture (aliases image, photo)"
+      ]
+    },
+    {
+      "title": "Open the PNG",
+      "text": "Choose File › Open… and pick the `.png` file.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open"
+      ]
+    },
+    {
+      "title": "Save as TIFF",
+      "text": "Choose File › Save As…, pick **TIFF Picture (.tif)** under **Save as type**, and choose where to save it. The TIFF module loads the first time. The PNG is not changed.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_tiff",
+        "docs/spec/picture-editor.md › Formats (loaded on use)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every pixel exactly: the TIFF is uncompressed and lossless.",
+      "src": [
+        "docs/spec/picture-editor.md › Formats (TIFF uncompressed RGBA)",
+        "packages/picture-editor/src/formats/tiff.ts encodeTiff",
+        "packages/picture-editor/tests/formats.test.ts TIFF round-trips the pixels"
+      ]
+    },
+    {
+      "text": "Transparency, stored as an alpha channel.",
+      "src": [
+        "packages/picture-editor/src/formats/tiff.ts encodeTiff (RGBA)"
+      ]
+    },
+    {
+      "text": "The pixel size, up to 4096 pixels on the longer side.",
+      "src": [
+        "packages/picture-editor/src/doc.ts MAX_SIDE"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The TIFF is uncompressed, at 4 bytes a pixel, so it is much larger than the PNG. A 3000 × 2000 picture becomes about 24 MB.",
+      "src": [
+        "packages/picture-editor/src/formats/tiff.ts encodeTiff (uncompressed RGBA)"
+      ]
+    },
+    {
+      "text": "The file is written with 8 bits per channel; a 16-bit PNG is reduced to 8.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (getImageData)"
+      ]
+    },
+    {
+      "text": "Layers are flattened into one picture. Use PSD to keep them.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encodeLayers (encode-tiff of the flattened picture)"
+      ]
+    },
+    {
+      "text": "No resolution (dpi) is set from the PNG; set the print size in your print or layout program.",
+      "src": [
+        "packages/picture-editor/src/formats/tiff.ts encodeTiff (pixels, width and height only)"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Colour mode for print",
+      "paragraphs": [
+        "The TIFF is RGB with transparency. Some printers want CMYK; the Image app does not write CMYK, so the print shop or your layout program converts the colours."
+      ],
+      "src": [
+        "packages/picture-editor/src/formats/tiff.ts encodeTiff (RGBA)",
+        "general: CMYK print workflows"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why is the TIFF so much bigger than the PNG?",
+      "a": "The Image app writes uncompressed TIFF, 4 bytes for every pixel. PNG compresses without loss. Both hold exactly the same picture.",
+      "src": [
+        "docs/spec/picture-editor.md › Formats (TIFF uncompressed RGBA)",
+        "general: PNG lossless compression"
+      ]
+    },
+    {
+      "q": "Is PNG to TIFF lossless?",
+      "a": "Yes for 8-bit PNGs. The pixels are written unchanged.",
+      "src": [
+        "packages/picture-editor/tests/formats.test.ts TIFF round-trips the pixels"
+      ]
+    },
+    {
+      "q": "Can I choose LZW compression or CMYK?",
+      "a": "No. The Image app writes one kind of TIFF: uncompressed RGB with transparency.",
+      "src": [
+        "packages/picture-editor/src/formats/tiff.ts encodeTiff"
+      ]
+    },
+    {
+      "q": "Will other programs open this TIFF?",
+      "a": "It is a plain uncompressed TIFF, the simplest kind, which image, print and layout programs read.",
+      "src": [
+        "packages/picture-editor/src/formats/tiff.ts encodeTiff",
+        "general: baseline TIFF readers, TIFF 6.0 specification"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/tiff-to-jpg",
+    "convert/png-to-psd",
+    "formats/png",
+    "formats/tiff"
+  ]
+}

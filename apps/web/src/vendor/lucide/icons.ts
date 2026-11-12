@@ -3,7 +3,8 @@
 // Icon data copied verbatim from lucide 1.47.0 (file-text, sheet,
 // presentation, code-xml, folder-open, sun, moon, astroid), lucide 1.53.0
 // (app-window, arrow-left-right, arrow-up-right, volume-2, list, check, cloud-check, minus, square,
-// copy) and lucide-static 1.41.0
+// copy, book-open, file-archive, type, mail, calendar-days, notebook-text, film, box,
+// audio-lines, eye, binary) and lucide-static 1.41.0
 // (languages, palette, music); only these are vendored, not the package. moon derives
 // from Feather (MIT, also in ./LICENSE).
 
@@ -156,4 +157,113 @@ export const Square: IconNode = [['rect', { width: '18', height: '18', x: '3', y
 export const Copy: IconNode = [
   ['rect', { width: '14', height: '14', x: '8', y: '8', rx: '2', ry: '2' }],
   ['path', { d: 'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2' }],
+]
+
+export const BookOpen: IconNode = [
+  ['path', { d: 'M12 5v16' }],
+  [
+    'path',
+    {
+      d: 'M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z',
+    },
+  ],
+]
+
+export const FileArchive: IconNode = [
+  [
+    'path',
+    {
+      d: 'M13.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v11.5',
+    },
+  ],
+  ['path', { d: 'M14 2v5a1 1 0 0 0 1 1h5' }],
+  ['path', { d: 'M8 12v-1' }],
+  ['path', { d: 'M8 18v-2' }],
+  ['path', { d: 'M8 7V6' }],
+  ['circle', { cx: '8', cy: '20', r: '2' }],
+]
+
+export const Type: IconNode = [
+  ['path', { d: 'M12 4v16' }],
+  ['path', { d: 'M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2' }],
+  ['path', { d: 'M9 20h6' }],
+]
+
+export const Mail: IconNode = [
+  ['path', { d: 'm22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7' }],
+  ['rect', { x: '2', y: '4', width: '20', height: '16', rx: '2' }],
+]
+
+export const CalendarDays: IconNode = [
+  ['path', { d: 'M8 2v3' }],
+  ['path', { d: 'M16 2v3' }],
+  ['rect', { x: '3', y: '3', width: '18', height: '18', rx: '2' }],
+  ['path', { d: 'M3 9h18' }],
+  ['path', { d: 'M8 13h.01' }],
+  ['path', { d: 'M12 13h.01' }],
+  ['path', { d: 'M16 13h.01' }],
+  ['path', { d: 'M8 17h.01' }],
+  ['path', { d: 'M12 17h.01' }],
+  ['path', { d: 'M16 17h.01' }],
+]
+
+export const NotebookText: IconNode = [
+  ['path', { d: 'M2 6h4' }],
+  ['path', { d: 'M2 10h4' }],
+  ['path', { d: 'M2 14h4' }],
+  ['path', { d: 'M2 18h4' }],
+  ['rect', { width: '16', height: '20', x: '4', y: '2', rx: '2' }],
+  ['path', { d: 'M9.5 8h5' }],
+  ['path', { d: 'M9.5 12H16' }],
+  ['path', { d: 'M9.5 16H14' }],
+]
+
+export const Film: IconNode = [
+  ['rect', { width: '18', height: '18', x: '3', y: '3', rx: '2' }],
+  ['path', { d: 'M7 3v18' }],
+  ['path', { d: 'M3 7.5h4' }],
+  ['path', { d: 'M3 12h18' }],
+  ['path', { d: 'M3 16.5h4' }],
+  ['path', { d: 'M17 3v18' }],
+  ['path', { d: 'M17 7.5h4' }],
+  ['path', { d: 'M17 16.5h4' }],
+]
+
+export const Box: IconNode = [
+  [
+    'path',
+    {
+      d: 'M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z',
+    },
+  ],
+  ['path', { d: 'm3.3 7 8.7 5 8.7-5' }],
+  ['path', { d: 'M12 22V12' }],
+]
+
+export const AudioLines: IconNode = [
+  ['path', { d: 'M2 10v3' }],
+  ['path', { d: 'M6 6v11' }],
+  ['path', { d: 'M10 3v18' }],
+  ['path', { d: 'M14 8v7' }],
+  ['path', { d: 'M18 5v13' }],
+  ['path', { d: 'M22 10v3' }],
+]
+
+export const Eye: IconNode = [
+  [
+    'path',
+    {
+      d: 'M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0',
+    },
+  ],
+  ['circle', { cx: '12', cy: '12', r: '3' }],
+]
+
+export const Binary: IconNode = [
+  ['rect', { x: '14', y: '14', width: '4', height: '6', rx: '2' }],
+  ['rect', { x: '6', y: '4', width: '4', height: '6', rx: '2' }],
+  ['path', { d: 'M6 20h4' }],
+  ['path', { d: 'M14 10h4' }],
+  ['path', { d: 'M6 14h2v6' }],
+  ['path', { d: 'M14 4h2v6' }],
 ]

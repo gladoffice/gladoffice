@@ -21,6 +21,9 @@ export default {
   'Copy prompt': 'Prompt kopieren',
   // ── animation
   none: 'keine',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'Paste data',
+  'No table on the clipboard': 'No table on the clipboard',
   // ── canvas
   'Your page is empty': 'Ihre Seite ist leer',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2560,4 +2563,6 @@ export default {
     'Die Musik startet mit der Seite in „Präsentieren“ und auf der exportierten Website.',
   'Rendering…': 'Wird gerendert…',
   'The music could not be added.': 'Die Musik konnte nicht hinzugefügt werden.',
+  'Edit picture in a new tab': 'Bild in neuem Tab bearbeiten',
+  'Edit in the Music editor': 'Im Musik-Editor bearbeiten',
 } satisfies Record<MessageKey, string>

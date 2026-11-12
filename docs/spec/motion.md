@@ -3076,7 +3076,7 @@ length, then fills; other elements wipe`, `a part's first frame holds until its 
 plays`, `the highlight, the underline and the tape stay in the final state`, `route-draw's
 follower rides the head; synced nodes start when the head reaches them`, `push-in scales
 the page about its focus within 6 %; pull-out ends at rest`, `depth-parallax moves only
-pictures, a cut-out apart from its ground`, `cut-outs from the picture library get their
+pictures, a cut-out apart from its ground`, `cut-outs from the image library get their
 depths`, `parallax-push moves each layer by its depth during the push`, `the new
 transitions end at rest`, `loops repeat; sheen sweeps once`, `scroll reveal plays each
 element once when it enters the viewport`, `elements scrolled past appear at once`,

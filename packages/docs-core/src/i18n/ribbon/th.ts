@@ -919,4 +919,6 @@ export const th = {
   ribbonSelectCell: 'เลือกเซลล์',
   ribbonRowHeightIs: 'ความสูงของแถวคือ',
   ribbonReadOnlyEdit: 'เอกสารเป็นแบบอ่านอย่างเดียว ไม่สามารถเปลี่ยนตารางได้',
+  ribbonEditPictureInTab: 'แก้ไขรูปภาพในแท็บใหม่',
+  ribbonOpenInNewTab: 'เปิดในแท็บใหม่',
 } satisfies Record<keyof typeof zh, string>

@@ -37,6 +37,18 @@ export const FIRST_OPEN_REQUESTS = {
   code: 21,
   music: 25,
   picture: 20,
+  // the viewers and Audio (viewers.md, Budgets): at most 12 until first measured
+  audio: 12,
+  ebook: 12,
+  archive: 12,
+  font: 12,
+  email: 12,
+  calendar: 12,
+  notebook: 12,
+  video: 12,
+  model: 12,
+  // the hex viewer (conversions.md, Budgets)
+  hex: 20,
 }
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
@@ -44,7 +56,7 @@ const docsOtherLanguage =
   /packages\/docs-core\/src\/i18n\/(?:ai|app|ribbon)\/(?!en\.ts$)[\w-]+\.ts$/
 
 const sheetsDeferred =
-  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|op-executor|print-html|print-visuals|WorkbookVisuals|ai\/(?:app-agent|shared-agent|tools|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$/
+  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|op-executor|print-html|print-visuals|table-export|WorkbookVisuals|ai\/(?:app-agent|shared-agent|tools|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
 
 /** Cloudflare Pages, per project (quality.md, Budgets) */
 const HOST_FILES = 20_000
@@ -305,8 +317,17 @@ export function engineChecks(report) {
   return { errors, sizes }
 }
 
-/** docs/spec/picture-editor.md (Budgets): the editor's code and the patch worker, Brotli */
-const PICTURE_EDITOR_BROTLI = 120 * 1024
+/**
+ * docs/spec/picture-editor.md (Full picture editor, Budgets): the whole editor with every
+ * module loaded, and the patch worker, Brotli
+ */
+export const PICTURE_EDITOR_BROTLI = 260 * 1024
+/**
+ * docs/spec/picture-editor.md (Full picture editor, Budgets): the picture editor's first open
+ * (`editor-preload.json` → `opening.picture`), Brotli: its size at the end of the tools series
+ * rounded up to the next KiB. Nothing of the full editor may add to it.
+ */
+export const PICTURE_FIRST_OPEN_BROTLI = 93 * 1024
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/picture-editor\/src\//
 const patchModule = /packages\/picture-editor\/src\/patch(?:match|\.worker)\.ts/
@@ -345,6 +366,17 @@ export function pictureEditorChecks(report) {
   return { errors, sizes: { editor, patch } }
 }
 
+/** the picture editor's first open in Brotli bytes, and an error when it is over `cap` */
+export function pictureFirstOpen(preload, report, cap = PICTURE_FIRST_OPEN_BROTLI) {
+  const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli ?? 0]))
+  const bytes = [...new Set(preload.opening?.picture ?? [])].reduce((sum, file) => sum + (size.get(file) ?? 0), 0)
+  const errors =
+    bytes > cap
+      ? [`The picture editor's first open is ${(bytes / 1024).toFixed(1)} KiB Brotli, over its cap of ${cap / 1024} KiB.`]
+      : []
+  return { errors, bytes }
+}
+
 /** the picture formats loaded on use (picture-editor.md, Formats) and their libraries */
 const pictureFormatModule =
   /packages\/picture-editor\/src\/formats\/|node_modules\/(?:ag-psd|utif2|gifenc|@jsquash\/avif)\//
@@ -365,13 +397,20 @@ export function pictureFormatChecks(report) {
     const found = ids.find((id) => pictureFormatModule.test(id))
     if (!found) continue
     const file = chunk.replace(/^worker:/, '')
-    if (firstOpen.has(file)) errors.push(`A picture format entered the picture editor's first open: ${found}`)
+    if (firstOpen.has(file))
+      errors.push(`A picture format entered the picture editor's first open: ${found}`)
     if (initial.has(file)) errors.push(`A picture format entered the initial shell: ${found}`)
     const own = ids
       .map((id) => /packages\/picture-editor\/src\/formats\/(\w+)/.exec(id)?.[1])
       .find(Boolean)
     if (!own) continue
-    const name = own.startsWith('avif') ? 'avif' : own === 'formats' ? 'worker' : own === 'run' ? 'loader' : own
+    const name = own.startsWith('avif')
+      ? 'avif'
+      : own === 'formats'
+        ? 'worker'
+        : own === 'run'
+          ? 'loader'
+          : own
     sizes[name] = (sizes[name] ?? 0) + (size.get(file)?.brotli ?? 0)
   }
   for (const file of firstOpen)
@@ -387,12 +426,13 @@ export function pictureFormatChecks(report) {
  * templates package's picture library module, which only its library browser loads
  */
 const pictureLazyModule =
-  /packages\/picture-editor\/src\/(?:adjust\/|library\/|tools\/magnetic\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
+  /packages\/picture-editor\/src\/(?:adjust\/|library\/|layers\/|filters\/|warp\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
 
 /**
- * The adjustments, the magnetic lasso, the Keyboard shortcuts list and the library browser
- * with the picture library module (picture-editor.md, Budgets) load on use: none of their
- * modules is in the picture editor's first open.
+ * The adjustments, the magnetic lasso, the Keyboard shortcuts list, the library browser
+ * with the picture library module and the full editor's parts (the layer model, filters,
+ * warps, quick selection and the pen; picture-editor.md, Budgets) load on use: none of
+ * their modules is in the picture editor's first open.
  */
 export function pictureLazyErrors(report) {
   const firstOpen = new Set(report.firstOpen?.picture ?? [])
@@ -400,9 +440,124 @@ export function pictureLazyErrors(report) {
   for (const [chunk, modules] of Object.entries(report.modules)) {
     if (!firstOpen.has(chunk.replace(/^worker:/, ''))) continue
     for (const id of modules.map((m) => m.replaceAll('\\', '/')))
-      if (pictureLazyModule.test(id)) errors.push(`A part loaded on use entered the picture editor's first open: ${id}`)
+      if (pictureLazyModule.test(id))
+        errors.push(`A part loaded on use entered the picture editor's first open: ${id}`)
   }
   return errors
+}
+
+/**
+ * The picture editor's decoder (conversions.md, 8. PDF, and Budgets): the PDF editor loads
+ * it only when an AVIF, TIFF, HEIC/HEIF or PSD picture becomes a page, so none of the
+ * picture editor's code or format libraries is in the PDF editor's first open.
+ */
+export function pdfPictureDecoderErrors(report) {
+  const errors = []
+  for (const file of new Set(report.firstOpen?.pdf ?? []))
+    for (const id of [...(report.modules[file] ?? []), ...(report.modules[`worker:${file}`] ?? [])])
+      if (pictureModule.test(id.replaceAll('\\', '/')) || pictureFormatModule.test(id))
+        errors.push(`The picture decoder entered the PDF editor's first open: ${id}`)
+  return errors
+}
+
+/**
+ * The viewers and Audio (viewers.md and audio.md, Budgets): each kind's own code, three.js
+ * and foliate-js with theirs; the frame every viewer shares.
+ */
+const viewerCode = {
+  ebook: /packages\/ebook\/src\//,
+  archive: /packages\/viewer-archive\/src\//,
+  font: /packages\/viewer-font\/src\//,
+  email: /packages\/viewer-email\/src\//,
+  calendar: /packages\/viewer-calendar\/src\//,
+  notebook: /packages\/viewer-notebook\/src\//,
+  video: /packages\/viewer-video\/src\//,
+  model: /packages\/viewer-model\/src\/|node_modules\/three\//,
+  audio: /apps\/audio\/src\/|packages\/audio-core\/src\//,
+  // the hex viewer (conversions.md, Budgets)
+  hex: /packages\/viewer-hex\/src\//,
+}
+const viewerKit = /packages\/viewer-kit\/src\//
+/** first-open code of each kind, Brotli: its own chunks (viewers.md, Budgets) */
+export const VIEWER_FIRST_OPEN_BROTLI = {
+  ebook: 250 * 1024,
+  archive: 60 * 1024,
+  font: 60 * 1024,
+  email: 60 * 1024,
+  calendar: 60 * 1024,
+  notebook: 60 * 1024,
+  video: 60 * 1024,
+  model: 250 * 1024,
+  audio: 150 * 1024,
+  hex: 20 * 1024,
+}
+/**
+ * the parts each loads on the action that needs it: the 7z reader, the KF8, EPUB and PDF
+ * writers and the other converters, the three.js exporters, the video muxers and GIF
+ * encoder, the audio encoders, noise reduction and the tempo and pitch code
+ */
+const viewerLazyModule = new RegExp(
+  [
+    /packages\/viewer-archive\/src\/(?:sevenzip|lzma)\.ts/,
+    /packages\/ebook\/src\/(?:kf8-write|epub-write|html-epub|convert\/(?:azw3|pdf|docx))\.ts/,
+    /packages\/viewer-email\/src\/(?:text-pdf|email-pdf|eml-write)\.ts/,
+    /packages\/viewer-calendar\/src\/xlsx\.ts/,
+    /packages\/viewer-notebook\/src\/(?:pdf|py)\.ts/,
+    /packages\/viewer-font\/src\/woff2-write\.ts/,
+    /node_modules\/three\/examples\/jsm\/exporters\//,
+    /packages\/viewer-video\/src\/(?:encode|gif|media)\.ts|node_modules\/(?:mediabunny|gifenc)\//,
+    /packages\/audio-core\/src\/(?:encoders\/|flac\.ts|noise\.ts|stretch\.ts)|apps\/audio\/src\/encode\//,
+    /node_modules\/pdf-lib\//,
+  ]
+    .map((pattern) => pattern.source)
+    .join('|'),
+)
+
+/**
+ * The viewers and Audio (viewers.md, Budgets): none of their code in the initial shell or
+ * in another kind's first open, each kind's own first-open code within its Brotli budget,
+ * and the parts loaded on use out of its first open. `sizes`: each kind's own first-open
+ * code, Brotli, for the build's summary.
+ */
+export function viewerChecks(report) {
+  const errors = []
+  const brotli = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli ?? 0]))
+  const modulesOf = (file) => (report.modules[file] ?? []).map((id) => id.replaceAll('\\', '/'))
+  const kindsOf = (id) => [
+    ...Object.entries(viewerCode)
+      .filter(([, pattern]) => pattern.test(id))
+      .map(([kind]) => kind),
+    ...(viewerKit.test(id) ? ['viewer'] : []),
+  ]
+  for (const { file } of report.initialJavaScript ?? [])
+    for (const id of modulesOf(file))
+      if (kindsOf(id).length) errors.push(`A viewer or Audio entered the initial shell: ${id}`)
+  const sizes = {}
+  for (const [kind, files] of Object.entries(report.firstOpen ?? {})) {
+    const own = viewerCode[kind]
+    let size = 0
+    for (const file of new Set(files)) {
+      const ids = modulesOf(file)
+      for (const id of ids) {
+        // the shared frame belongs in every viewer's first open, nowhere else
+        const shares = (other) => other === kind || (other === 'viewer' && own && kind !== 'audio')
+        if (!kindsOf(id).every(shares))
+          errors.push(`Another kind's code entered ${kind}'s first open: ${id}`)
+        if (own && viewerLazyModule.test(id))
+          errors.push(`A part loaded on use entered ${kind}'s first open: ${id}`)
+      }
+      if (own && /\.(?:js|css)$/.test(file) && ids.some((id) => own.test(id)))
+        size += brotli.get(file) ?? 0
+    }
+    if (!own) continue
+    sizes[kind] = size
+    const budget = VIEWER_FIRST_OPEN_BROTLI[kind]
+    if (size > budget)
+      errors.push(
+        `${kind}'s own first-open code is ${(size / 1024).toFixed(1)} KiB Brotli, over ${budget / 1024} KiB.`,
+      )
+  }
+  return { errors, sizes }
 }
 
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
@@ -836,12 +991,16 @@ async function main() {
   errors.push(...engine.errors)
   const picture = pictureEditorChecks(report)
   errors.push(...picture.errors)
+  const previewPreload = JSON.parse(readFileSync(resolve(dist, 'editor-preload.json'), 'utf8'))
+  const pictureOpen = pictureFirstOpen(previewPreload, report)
+  errors.push(...pictureOpen.errors)
   console.log(
-    `Picture editor: ${(picture.sizes.editor / 1024).toFixed(1)} KiB Brotli, patch worker ${(picture.sizes.patch / 1024).toFixed(1)} KiB (loaded on use).`,
+    `Picture editor: first open ${(pictureOpen.bytes / 1024).toFixed(1)} KiB Brotli (cap ${PICTURE_FIRST_OPEN_BROTLI / 1024} KiB), whole editor ${(picture.sizes.editor / 1024).toFixed(1)} KiB Brotli (budget ${PICTURE_EDITOR_BROTLI / 1024} KiB), patch worker ${(picture.sizes.patch / 1024).toFixed(1)} KiB (loaded on use).`,
   )
   const formats = pictureFormatChecks(report)
   errors.push(...formats.errors)
   errors.push(...pictureLazyErrors(report))
+  errors.push(...pdfPictureDecoderErrors(report))
   console.log(
     `Picture formats (loaded on use): ${Object.entries(formats.sizes)
       .map(([name, brotli]) => `${name} ${(brotli / 1024).toFixed(1)} KiB`)
@@ -851,7 +1010,17 @@ async function main() {
     console.log(
       `stylepick engine chunk ${size.file}: ${(size.raw / 1024).toFixed(0)} KB, ${(size.gzip / 1024).toFixed(1)} KB gzip, ${(size.brotli / 1024).toFixed(1)} KB Brotli (loaded on demand).`,
     )
-  for (const kind of ['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'picture']) {
+  const viewers = viewerChecks(report)
+  errors.push(...viewers.errors)
+  console.log(
+    `Viewers and Audio, own first-open code: ${Object.entries(viewers.sizes)
+      .map(([kind, size]) => `${kind} ${(size / 1024).toFixed(1)} KiB`)
+      .join(', ')} Brotli.`,
+  )
+  for (const kind of [
+    ...['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'picture', 'audio'],
+    ...['ebook', 'archive', 'font', 'email', 'calendar', 'notebook', 'video', 'model'],
+  ]) {
     if (!report.editors[kind]?.some((file) => file.endsWith('.js')))
       errors.push(`No lazy bundle recorded for ${kind}`)
     if (!report.firstOpen?.[kind]?.some((file) => file.endsWith('.js')))

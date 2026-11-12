@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // New links (docs/spec/shell.md, New links): `#/new/<type>` names a kind of new document.
-import { homeCategories } from './file-kind'
+import { homeCategories, viewerKinds, type ViewerKind } from './file-kind'
 
-/** a Home card id, which names the new document `Home`'s New button makes */
-type CategoryId = (typeof homeCategories)[number]['id']
+/**
+ * a Home card id, which names the new document `Home`'s New button makes, or a viewer,
+ * whose link asks for a file of its formats (docs/spec/viewers.md, The viewer frame)
+ */
+type CategoryId = (typeof homeCategories)[number]['id'] | ViewerKind
 
 /**
  * The format a link starts a document in. `xlsx` and `docx` are Sheets' and Docs' own
@@ -50,6 +53,8 @@ const table: [CategoryId, [string, NewFormat?][]][] = [
   ['code', [['text'], ['txt'], ['md', 'md'], ['markdown', 'md'], ['code']]],
   ['music', [['music'], ['sound'], ['song'], ['score'], ['scores']]],
   ['picture', [['image'], ['picture'], ['photo']]],
+  ['audio', [['audio'], ['wav'], ['recording']]],
+  ...viewerKinds.map((kind): [CategoryId, [string][]] => [kind, [[kind]]]),
 ]
 const aliases = new Map<string, NewTarget>(
   table.flatMap(([category, names]) =>

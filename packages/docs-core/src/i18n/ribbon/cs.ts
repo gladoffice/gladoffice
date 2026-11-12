@@ -926,4 +926,6 @@ export const cs = {
   ribbonSelectCell: 'Vybrat buňku',
   ribbonRowHeightIs: 'Výška řádku je',
   ribbonReadOnlyEdit: 'Dokument je jen pro čtení; tabulky nelze měnit',
+  ribbonEditPictureInTab: 'Upravit obrázek na nové kartě',
+  ribbonOpenInNewTab: 'Otevřít na nové kartě',
 } satisfies Record<keyof typeof zh, string>

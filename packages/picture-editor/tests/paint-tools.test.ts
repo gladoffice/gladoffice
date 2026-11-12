@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // The paint tools (docs/spec/picture-editor.md, Paint tools): paint bucket, gradient, the seven
 // shapes, blur and sharpen, dodge and burn. Each keeps to the selection and is one named step.
-import { fireEvent } from '@testing-library/svelte'
+import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { combine } from '../src/selection'
@@ -359,8 +359,9 @@ describe('blur, sharpen, dodge and burn', () => {
         if (id !== tools[0]) await fireEvent.contextMenu($(`[data-pe-group="${group}"]`)!)
         await fireEvent.click($(`[data-pe-flyout-tool="${id}"]`)!)
         expect(root.querySelector('[data-pe-group][aria-pressed="true"]')?.getAttribute('data-pe-tool')).toBe(id)
+        // the tool loads when first chosen
+        if (id !== 'smudge') await waitFor(() => expect(bar.querySelector('label')).not.toBeNull())
         expect(bar.querySelector('div, p, ul, ol, section, table, br')).toBeNull()
-        if (id !== 'smudge') expect(bar.querySelector('label')).not.toBeNull()
       }
     }
   })

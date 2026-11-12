@@ -102,6 +102,17 @@ const editorSources: Record<string, string> = {
   code: '/apps/code/src/index.ts',
   music: '/apps/music/src/index.ts',
   picture: '/packages/picture-editor/src/shell.svelte.ts',
+  audio: '/apps/audio/src/index.ts',
+  // the viewers (docs/spec/viewers.md, Kinds)
+  ebook: '/packages/ebook/src/index.ts',
+  archive: '/packages/viewer-archive/src/index.ts',
+  font: '/packages/viewer-font/src/index.ts',
+  email: '/packages/viewer-email/src/index.ts',
+  calendar: '/packages/viewer-calendar/src/index.ts',
+  notebook: '/packages/viewer-notebook/src/index.ts',
+  video: '/packages/viewer-video/src/index.ts',
+  model: '/packages/viewer-model/src/index.ts',
+  hex: '/packages/viewer-hex/src/index.ts',
 }
 /**
  * What an opened editor fetches while idle once it has loaded (docs/spec/shell.md, No editor

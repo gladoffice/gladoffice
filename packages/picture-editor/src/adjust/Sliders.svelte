@@ -1,43 +1,23 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Brightness/Contrast and Hue/Saturation: sliders with a live preview on the canvas
-     (docs/spec/picture-editor.md, Adjustments). -->
+<!-- An adjustment with sliders (its `AdjustmentDef.sliders`: Brightness/Contrast,
+     Hue/Saturation, …) and a live preview (docs/spec/picture-editor.md, Adjustments). The same
+     dialog serves the Image menu and an adjustment layer: the session decides what OK does. -->
 <script lang="ts">
-  import type { Key } from '../i18n'
-  import type { DialogProps } from '../tools/context'
   import Buttons from './Buttons.svelte'
-  import { brightnessContrast, hueSaturation, tables, type Render } from './maths'
-  import { Session } from './session.svelte'
+  import type { AdjustDialogProps } from './registry'
 
-  type Kind = 'brightnessContrast' | 'hueSaturation'
-  let { ctx, close, kind }: DialogProps & { kind: Kind } = $props()
+  let { ctx, close, def, values: start, session }: AdjustDialogProps = $props()
 
-  const SLIDERS: Record<Kind, [Key, number][]> = {
-    brightnessContrast: [
-      ['brightness', 100],
-      ['contrast', 100],
-    ],
-    hueSaturation: [
-      ['hue', 180],
-      ['saturation', 100],
-      ['lightness', 100],
-    ],
-  }
   // svelte-ignore state_referenced_locally
-  const sliders = SLIDERS[kind]
-  // svelte-ignore state_referenced_locally
-  const session = new Session(ctx, kind)
-  let values = $state(sliders.map(() => 0))
-  const render: Render = $derived.by(() => {
-    const [a = 0, b = 0, c = 0] = values
-    return kind === 'brightnessContrast' ? tables(brightnessContrast(a, b)) : (src, dst) => hueSaturation(src, dst, a, b, c)
-  })
+  let values = $state({ ...start } as Record<string, number>)
   $effect(() => {
     void ctx.version
-    session.show(session.preview ? render : null)
+    void session.preview
+    session.show($state.snapshot(values))
   })
 
   export function ok() {
-    session.ok(render)
+    session.ok($state.snapshot(values))
   }
   export function cancel() {
     session.cancel()
@@ -47,15 +27,15 @@
 <Buttons
   {ctx}
   {session}
-  title={kind}
-  reset={() => (values = sliders.map(() => 0))}
+  title={def.name}
+  reset={() => (values = def.defaults(ctx) as Record<string, number>)}
   ok={() => (ok(), close())}
   cancel={() => (cancel(), close())}
 >
-  {#each sliders as [key, range], i (key)}
+  {#each def.sliders ?? [] as { key, min, max } (key)}
     <label class="pe-adjust-slider"
       ><span>{ctx.t(key)}</span>
-      <input type="range" min={-range} max={range} bind:value={values[i]} data-pe-slider={key} /><span class="pe-num">{values[i]}</span></label
+      <input type="range" {min} {max} bind:value={values[key]} data-pe-slider={key} /><span class="pe-num">{values[key]}</span></label
     >
   {/each}
 </Buttons>

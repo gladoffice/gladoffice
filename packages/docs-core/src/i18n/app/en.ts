@@ -536,13 +536,9 @@ export const en = {
   appDocsFileTooComplex:
     'This file is too complex to open: it nests too deeply, has too many elements or took too long to read.',
   appDocsPartTooLarge: 'This file cannot be opened: one of its parts is larger than {limit} MB.',
-} satisfies Record<keyof typeof zh, string>
-
-/** New labels await the separate interface translation step. */
-export const englishOnly = {
   appExportEpub: 'EPUB (.epub)',
   appExportingEpub: 'Exporting EPUB…',
   appExportedEpub: 'EPUB exported: {path}',
   appExportEpubCanceled: 'EPUB export canceled',
   appExportEpubFailed: 'EPUB export failed: {error}',
-} as const
+} satisfies Record<keyof typeof zh, string>

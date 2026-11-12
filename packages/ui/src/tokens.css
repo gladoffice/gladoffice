@@ -186,7 +186,8 @@ html {
      its tile, tab icon, Home card and editor accent. `--kind-<k>` is the base colour
      (tiles and graphics, no text on it); `-accent` is the shade for text, thin
      indicators and buttons, `-accent-hover` its hover, `-on-accent` the text on a
-     button (4.5:1 or more). Tile glyphs are always white (--gladoffice-tile-glyph). The
+     button (4.5:1 or more). Tile glyphs are white (--gladoffice-tile-glyph), the hex
+     viewer's dark (--kind-hex-ink). The
      artboard editor carries the same values in its own theme
      (packages/artboard/src/theme.css). */
   --kind-design: #f4b400;
@@ -213,6 +214,17 @@ html {
   --kind-picture-accent: #7b1fa2;
   --kind-picture-accent-hover: #6a1b9a;
   --kind-picture-on-accent: #ffffff;
+  --kind-audio: #0097a7;
+  --kind-audio-accent: #007e8a;
+  --kind-audio-accent-hover: #006064;
+  --kind-audio-on-accent: #ffffff;
+  /* the hex viewer (docs/spec/conversions.md, Unknown files): a pale pink tile with a
+     dark glyph, the one tile whose glyph is not white */
+  --kind-hex: #f0b7cf;
+  --kind-hex-ink: #651537;
+  --kind-hex-accent: #c22869;
+  --kind-hex-accent-hover: #a01f56;
+  --kind-hex-on-accent: #ffffff;
 
   /* Music feedback on its fixed white score paper. */
   --music-select: rgb(25 113 194 / 22%);
@@ -335,6 +347,12 @@ html {
   --kind-picture-accent: #ce93d8;
   --kind-picture-accent-hover: #e1bee7;
   --kind-picture-on-accent: #18191d;
+  --kind-audio-accent: #4dd0e1;
+  --kind-audio-accent-hover: #80deea;
+  --kind-audio-on-accent: #18191d;
+  --kind-hex-accent: #f0b7cf;
+  --kind-hex-accent-hover: #f6d3e2;
+  --kind-hex-on-accent: #18191d;
   --music-select: rgb(25 113 194 / 28%);
   --music-select-edge: #1864ab;
   --music-cursor: #c2410c;
@@ -438,6 +456,15 @@ html {
     --kind-picture-accent: #ce93d8;
     --kind-picture-accent-hover: #e1bee7;
     --kind-picture-on-accent: #18191d;
+    --kind-audio-accent: #4dd0e1;
+    --kind-audio-accent-hover: #80deea;
+    --kind-audio-on-accent: #18191d;
+    --kind-hex-accent: #f0b7cf;
+    --kind-hex-accent-hover: #f6d3e2;
+    --kind-hex-on-accent: #18191d;
+  --kind-hex-accent: #f0b7cf;
+  --kind-hex-accent-hover: #f6d3e2;
+  --kind-hex-on-accent: #18191d;
     --music-select: rgb(25 113 194 / 28%);
     --music-select-edge: #1864ab;
     --music-cursor: #c2410c;

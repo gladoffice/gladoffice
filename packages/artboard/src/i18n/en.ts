@@ -26,6 +26,9 @@ export const en = {
   // ── animation
   none: 'none',
   '{kind}: {effect}': '{kind}: {effect}',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'Paste data',
+  'No table on the clipboard': 'No table on the clipboard',
   // ── canvas
   'Your page is empty': 'Your page is empty',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2536,6 +2539,8 @@ export const en = {
     'The music starts with the page in Present and in the exported site.',
   'Rendering…': 'Rendering…',
   'The music could not be added.': 'The music could not be added.',
+  'Edit picture in a new tab': 'Edit picture in a new tab',
+  'Edit in the Music editor': 'Edit in the Music editor',
 }
 
 export type MessageKey = keyof typeof en

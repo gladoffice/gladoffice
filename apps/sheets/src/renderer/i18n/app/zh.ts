@@ -497,6 +497,15 @@ export const zh = {
   appTsvExportCanceled: 'TSV导出已取消。',
   appTsvExportedActiveOnly: 'TSV只包含一张工作表——已导出当前工作表“{name}”到{path}。',
   appTsvExportFailed: '无法导出TSV。',
+  appJsonNotTable: 'This JSON is not a table.',
+  appJsonExportNeedsFullLoad:
+    'JSON export needs the fully loaded workbook — wait for loading to finish.',
+  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+  appHtmlExportNeedsFullLoad:
+    'HTML export needs the fully loaded workbook — wait for loading to finish.',
+  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
+  appHtmlExportCanceled: 'HTML export canceled.',
+  appHtmlExportFailed: 'Unable to export the HTML.',
   appFilterSnapshotFailed: '无法创建筛选状态快照。',
   appColorFiltersUnsaveable: '颜色筛选暂时无法保存为XLSX——请先清除再保存。',
   appSheetOrderReadFailed: '无法读取工作表顺序——请重试。',
@@ -1169,6 +1178,7 @@ export const zh = {
   appMenuExportPdf: '导出PDF…',
   appMenuExportCsv: '导出CSV…',
   appMenuExportTsv: '导出TSV…',
+  appMenuExportHtml: 'Export HTML…',
   appPaperLetter: '信纸',
   appPaperLegal: '法律用纸',
   appPaperTabloid: '小报纸',
@@ -1183,4 +1193,7 @@ export const zh = {
   appSheetTabs: '工作表标签',
   appCopyErrorDetails: '复制错误详情',
   appRemotePictureNotLoaded: '远程图片未加载',
+  appEditPictureInTab: '在新标签页中编辑图片',
+  appOpenInNewTab: '在新标签页中打开',
+  appPicture: '图片',
 }

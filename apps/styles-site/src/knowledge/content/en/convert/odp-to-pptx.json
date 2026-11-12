@@ -1,0 +1,130 @@
+{
+  "title": "Convert ODP to PPTX free, LibreOffice to PowerPoint | GladOffice",
+  "description": "Convert OpenDocument ODP presentations to PowerPoint PPTX in your browser. No LibreOffice or PowerPoint needed, no upload, no account. Steps and answers.",
+  "h1": "Convert ODP to PPTX",
+  "lead": "Turn a LibreOffice Impress presentation into a PowerPoint file. The conversion runs in your browser with a built-in copy of LibreOffice's converter.",
+  "app": "slides",
+  "why": {
+    "h2": "Why convert ODP to PPTX",
+    "text": "Many offices and schools work in PowerPoint, and some online tools accept only PPTX. Impress saves ODP by default, so a deck made there often needs to become a PPTX before you send it.",
+    "src": [
+      "general: OpenDocument and Office Open XML usage, OASIS and ECMA-376"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Presentation app",
+      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.odp` on Home.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts editors.slides"
+      ]
+    },
+    {
+      "title": "Open the ODP",
+      "text": "Choose File › Open and pick the file. The office converter turns it into PowerPoint XML for the editor; the first time it downloads, about 35 MB.",
+      "src": [
+        "docs/spec/editors.md › Presentation › .ppt and .odp",
+        "docs/spec/architecture.md › The converter"
+      ]
+    },
+    {
+      "title": "Save As PPTX",
+      "text": "Choose File › Save As and pick `.pptx` in the Save as type list.",
+      "src": [
+        "packages/artboard/src/mount.ts saveFormats",
+        "docs/spec/shell.md › Save as type"
+      ]
+    },
+    {
+      "title": "Choose where to save",
+      "text": "Pick a folder and a name. The tab now edits the PPTX; your `.odp` stays as it was.",
+      "src": [
+        "docs/spec/shell.md › Save as type"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "What LibreOffice's import reads from the ODP: the converter is LibreOffice built for the browser.",
+      "src": [
+        "docs/spec/architecture.md › The converter"
+      ]
+    },
+    {
+      "text": "The slide size, including 4:3 and custom sizes.",
+      "src": [
+        "docs/spec/pptx-mapping.md › Decisions (one fixed design scale)"
+      ]
+    },
+    {
+      "text": "Every slide you do not touch is written as the converter made it.",
+      "src": [
+        "docs/spec/pptx-mapping.md › Saving onto the original"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "ODP and PPTX describe slides differently, and the converter does not yet report what did not carry over.",
+      "src": [
+        "docs/spec/architecture.md › The converter (its result has no warnings)"
+      ]
+    },
+    {
+      "text": "Fonts the app has no face for show in a similar font in the editor. The PPTX still names the original font.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Opening PowerPoint files",
+        "docs/spec/pptx-mapping.md › Saving onto the original"
+      ]
+    },
+    {
+      "text": "Without a converter that can write ODP on your device, the ODP opens directly as a new `.pptx` copy.",
+      "src": [
+        "docs/spec/editors.md › Presentation › .ppt and .odp"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do I need LibreOffice or PowerPoint?",
+      "a": "No. Both reading the ODP and writing the PPTX happen in your browser.",
+      "src": [
+        "docs/spec/architecture.md › The converter",
+        "docs/spec/editors.md › Presentation › Saving"
+      ]
+    },
+    {
+      "q": "Can I convert a PPTX to ODP too?",
+      "a": "Yes, when the converter can write ODP here. See [PPTX to ODP](convert/pptx-to-odp).",
+      "src": [
+        "docs/spec/editors.md › Presentation › Save as type"
+      ]
+    },
+    {
+      "q": "Will the deck look the same in PowerPoint?",
+      "a": "Mostly, but compare the two before you send it. Layout features that only Impress has may be changed by the conversion.",
+      "src": [
+        "docs/spec/architecture.md › The converter (no warnings)",
+        "general: OpenDocument and Office Open XML differences"
+      ]
+    },
+    {
+      "q": "Can I make a PDF instead?",
+      "a": "Yes. Choose File › Export design › PDF. See [ODP to PDF](convert/odp-to-pdf).",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte pdf"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/pptx-to-odp",
+    "convert/odp-to-pdf",
+    "convert/ppt-to-pptx",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

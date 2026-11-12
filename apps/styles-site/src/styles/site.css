@@ -2857,6 +2857,13 @@ body > .site-footer {
   gap: 8px;
   margin-inline-start: auto;
 }
+.prompt-size {
+  align-self: center;
+  color: var(--m);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .prompt-copy,
 .prompt-restore,
 .prompt-download {

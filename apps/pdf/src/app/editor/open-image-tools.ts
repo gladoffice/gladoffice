@@ -6,20 +6,24 @@ import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
 
-export function openImageTools(mode: 'crop' | 'cutout' | 'opacity' | 'edit'): boolean {
-  if (uiStore.getState().busy) return false;
+/** Whether the open document is still the one open now and may be changed. */
+export function documentEditable(): () => boolean {
   const source = documentStore.getState().doc;
-  const session = captureImageToolsSession(editorStore, {
-    canEdit: () => {
-      const current = documentStore.getState().doc;
-      return (
-        !!source &&
-        current === source &&
-        !source.isDisposed &&
-        (isOwnerUnlocked(source) || readPermissions(source).modify)
-      );
-    },
-  });
+  return () => {
+    const current = documentStore.getState().doc;
+    return (
+      !!source &&
+      current === source &&
+      !source.isDisposed &&
+      (isOwnerUnlocked(source) || readPermissions(source).modify)
+    );
+  };
+}
+
+/** `tab`: Edit picture in a new tab (docs/spec/picture-editor.md, Linked tab) */
+export function openImageTools(mode: 'crop' | 'cutout' | 'opacity' | 'edit' | 'tab'): boolean {
+  if (uiStore.getState().busy) return false;
+  const session = captureImageToolsSession(editorStore, { canEdit: documentEditable() });
   if (!session) {
     uiStore.getState().toast('info', i18next.t('imageTools.unavailable'));
     return false;

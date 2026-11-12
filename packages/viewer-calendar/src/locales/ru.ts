@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  list: 'Список',
+  month: 'Месяц',
+  previousMonth: 'Предыдущий месяц',
+  nextMonth: 'Следующий месяц',
+  noEvents: 'Нет событий',
+  noContacts: 'Нет контактов',
+  untitled: '(без названия)',
+  allDay: 'Весь день',
+  details: 'Подробности',
+  events: 'События',
+  contacts: 'Контакты',
+  title: 'Название',
+  start: 'Начало',
+  end: 'Окончание',
+  location: 'Место',
+  description: 'Описание',
+  repeats: 'Повтор',
+  organizer: 'Организатор',
+  yes: 'Да',
+  no: 'Нет',
+  name: 'Имя',
+  organization: 'Организация',
+  jobTitle: 'Должность',
+  phones: 'Телефоны',
+  emails: 'Адреса электронной почты',
+  addresses: 'Адреса',
+  birthday: 'День рождения',
+  note: 'Заметка',
+  website: 'Веб-сайт',
+  ruleDaily:
+    '{n, plural, =1 {Каждый день} one {Каждые # день} few {Каждые # дня} many {Каждые # дней} other {Каждые # дня}}',
+  ruleWeekly:
+    '{n, plural, =1 {Каждую неделю} one {Каждые # неделю} few {Каждые # недели} many {Каждые # недель} other {Каждые # недели}}',
+  ruleMonthly:
+    '{n, plural, =1 {Каждый месяц} one {Каждые # месяц} few {Каждые # месяца} many {Каждые # месяцев} other {Каждые # месяца}}',
+  ruleYearly:
+    '{n, plural, =1 {Каждый год} one {Каждые # год} few {Каждые # года} many {Каждые # лет} other {Каждые # года}}',
+  ruleOn: '{rule}: {days}',
+  ruleOnDay: '{rule}, дни месяца: {days}',
+  ruleInMonths: '{rule}, месяцы: {months}',
+  ruleCount:
+    '{rule}, {n, plural, =1 {один раз} one {# раз} few {# раза} many {# раз} other {# раза}}',
+  ruleUntil: '{rule}, до {date}',
+  nthWeekday: '{weekday} ({nth} в месяце)',
+  ordinal1: 'первое',
+  ordinal2: 'второе',
+  ordinal3: 'третье',
+  ordinal4: 'четвёртое',
+  ordinal5: 'пятое',
+  ordinalLast: 'последнее',
+  ordinalSecondLast: 'предпоследнее',
+  notCalendar: 'Этот файл не является файлом календаря или контактов, который можно прочитать',
+} satisfies Record<keyof typeof en, string>

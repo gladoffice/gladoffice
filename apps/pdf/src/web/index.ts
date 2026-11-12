@@ -36,6 +36,7 @@ import '@gladoffice/ui/screentip.css';
 import '@gladoffice/ui/tokens.css';
 import '@/app/styles.css';
 import './theme.css';
+import { linkHost } from '@/app/editor/link-host';
 
 export type Theme = 'light' | 'dark';
 
@@ -72,6 +73,8 @@ export async function mountEditor(
     isCurrent: () => !disposed && getPlatform() === platform,
   });
   setPlatform(platform);
+  // the shell's linked tabs (docs/spec/picture-editor.md, Linked tab)
+  linkHost.openLinked = context.openLinked;
   configureEngine();
   const lang: Lang = isLang(context.lang) ? context.lang : 'en';
   const cjkPreferences = createCjkPreferences(lang);
@@ -387,6 +390,7 @@ export async function mountEditor(
     },
     setTheme: applyTheme,
     dispose() {
+      if (linkHost.openLinked === context.openLinked) linkHost.openLinked = undefined;
       if (disposed) return;
       entry?.dispose();
       agent?.dispose();

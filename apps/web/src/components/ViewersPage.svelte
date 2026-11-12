@@ -1,0 +1,109 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  // The Other viewers page (docs/spec/viewers.md, Shell): loaded the first time it opens,
+  // shown in Home's place. Choosing a viewer asks for a file of its formats.
+  import { plainClick } from '@gladoffice/ui/plain-click'
+  import { editors, viewerKinds } from '../file-kind'
+  import { fileTile } from '../icons'
+  import { t } from '../i18n/runtime.svelte'
+  import { ui } from '../lib/ui.svelte'
+  import { activate, openFilesIn } from '../lib/workspace.svelte'
+
+  function home(event: MouseEvent): void {
+    if (!plainClick(event)) return
+    event.preventDefault()
+    ui.viewers = false
+    activate('home')
+  }
+</script>
+
+<div class="viewers-panel">
+  <section class="viewers-page" aria-labelledby="viewers-page-title">
+    <a class="viewers-back" href="#/home" onclick={home}>{t('backToHome')}</a>
+    <h1 id="viewers-page-title">{t('label_viewers')}</h1>
+    <div class="viewers-grid">
+      {#each viewerKinds as kind (kind)}
+        <button type="button" class="viewer-choice {kind}" onclick={() => void openFilesIn(kind)}>
+          <span class="viewer-tile">{@html fileTile(kind)}</span>
+          <span class="viewer-name">{t(`label_${kind}`)}</span>
+          <span class="viewer-formats"
+            >{editors[kind].extensions.map((extension) => `.${extension}`).join(' ')}</span
+          >
+        </button>
+      {/each}
+    </div>
+  </section>
+</div>
+
+<style>
+  .viewers-panel {
+    height: 100%;
+    overflow: auto;
+  }
+  .viewers-page {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 16px 32px;
+    color: var(--text);
+  }
+  .viewers-back {
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+  .viewers-back:hover {
+    color: var(--text);
+  }
+  h1 {
+    margin: 12px 0 20px;
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .viewers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 12px;
+  }
+  .viewer-choice {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 4px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .viewer-choice:hover {
+    border-color: var(--border-hover);
+    background: var(--bg-hover-subtle);
+  }
+  .viewer-choice:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .viewer-tile {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+  }
+  .viewer-tile :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+  .viewer-name {
+    font-weight: 600;
+  }
+  .viewer-formats {
+    grid-column: 1 / -1;
+    color: var(--text-secondary);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+</style>

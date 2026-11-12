@@ -4,41 +4,33 @@
      (docs/spec/picture-editor.md, Adjustments). -->
 <script lang="ts">
   import type { Key } from '../i18n'
-  import type { DialogProps } from '../tools/context'
   import Buttons from './Buttons.svelte'
-  import { curveTable, histogram, tables, type Point, type Render } from './maths'
-  import { Session } from './session.svelte'
+  import { curveTable, histogram, type Point } from './maths'
+  import type { AdjustDialogProps } from './registry'
 
-  let { ctx, close }: DialogProps = $props()
+  let { ctx, close, def, values: start, session }: AdjustDialogProps = $props()
 
   const SIZE = 256
   const MAX_POINTS = 14
   /** how far outside the graph a dragged point goes away */
   const OFF = 24
   const CHANNELS: Key[] = ['channelRgb', 'red', 'green', 'blue']
-  const straight = (): Point[] => [
-    [0, 0],
-    [255, 255],
-  ]
+  const initial = (values: Record<string, unknown>) => structuredClone(values.curves as Point[][])
 
+  // the histogram of what the curve changes: the layer, or what is under an adjustment layer
   // svelte-ignore state_referenced_locally
-  const session = new Session(ctx, 'curves')
-  // svelte-ignore state_referenced_locally
-  const counts = histogram(ctx.doc.layer.pixels)
+  const counts = histogram(ctx.doc.layer.pixels.width ? ctx.doc.layer.pixels : ctx.snapshot())
   let channel = $state(0)
-  let curves = $state(CHANNELS.map(straight))
-  const render: Render = $derived.by(() => {
-    const [all, ...each] = curves.map((points) => curveTable(points))
-    const [r, g, b] = each.map((table) => table.map((v) => all![v]!))
-    return tables(r!, g, b)
-  })
+  // svelte-ignore state_referenced_locally
+  let curves = $state(initial(start))
   $effect(() => {
     void ctx.version
-    session.show(session.preview ? render : null)
+    void session.preview
+    session.show({ curves: $state.snapshot(curves) })
   })
 
   export function ok() {
-    session.ok(render)
+    session.ok({ curves: $state.snapshot(curves) })
   }
   export function cancel() {
     session.cancel()
@@ -151,8 +143,8 @@
 <Buttons
   {ctx}
   {session}
-  title="curves"
-  reset={() => (curves = CHANNELS.map(straight))}
+  title={def.name}
+  reset={() => (curves = initial(def.defaults(ctx)))}
   ok={() => (ok(), close())}
   cancel={() => (cancel(), close())}
 >

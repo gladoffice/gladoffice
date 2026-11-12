@@ -107,3 +107,51 @@ it('artboard picture right-click edits the picture as one undoable change', asyn
   flushSync()
   expect(signal.aborted).toBe(true)
 })
+
+it('Edit picture opens the picture in a linked tab from the menu and from the modal', async () => {
+  const { linkHost } = await import('../../media/link-host')
+  const menuItem = (label: string) => {
+    openCanvasMenu(10, 10, 'pic')
+    return overlays.menu!.items.find(
+      (entry) => typeof entry === 'object' && 'label' in entry && entry.label === label,
+    ) as { onClick: () => void } | undefined
+  }
+  withPicture()
+  render(RemoveBackgroundDialog)
+  // without linked tabs in the host: no entry, and the modal shows no button
+  expect(menuItem('Edit picture in a new tab')).toBeUndefined()
+  pictureEditor.openPictureEditor.mockResolvedValueOnce(null)
+  menuItem('Edit picture')!.onClick()
+  flushSync()
+  await vi.waitFor(() => expect(ui.dialog).toBe(null))
+  expect(pictureEditor.openPictureEditor.mock.calls[0]![0]).not.toHaveProperty('openInTab')
+
+  const openLinked = vi.fn()
+  linkHost.openLinked = openLinked
+  try {
+    // the menu entry: the picture as it is in the design
+    menuItem('Edit picture in a new tab')!.onClick()
+    await vi.waitFor(() => expect(openLinked).toHaveBeenCalledTimes(1))
+    expect(openLinked.mock.calls[0]![1]).toMatchObject({ label: 'Picture.png' })
+    // the modal's Open in a new tab: its picture and changes, and the design is unchanged
+    pictureEditor.openPictureEditor.mockResolvedValueOnce({
+      blob: new Blob([new Uint8Array([7])], { type: 'image/png' }),
+      width: 1,
+      height: 1,
+      newTab: true,
+      unsaved: true,
+    })
+    menuItem('Edit picture')!.onClick()
+    flushSync()
+    await vi.waitFor(() => expect(openLinked).toHaveBeenCalledTimes(2))
+    expect(pictureEditor.openPictureEditor).toHaveBeenLastCalledWith(
+      expect.objectContaining({ openInTab: 'Open in a new tab' }),
+    )
+    expect([...(openLinked.mock.calls[1]![0] as { bytes: Uint8Array }).bytes]).toEqual([7])
+    expect(openLinked.mock.calls[1]![1]).toMatchObject({ unsaved: true })
+    await vi.waitFor(() => expect(ui.dialog).toBe(null))
+    expect(src()).toBe('data:image/png;base64,AA==')
+  } finally {
+    linkHost.openLinked = undefined
+  }
+})

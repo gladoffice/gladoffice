@@ -39,6 +39,7 @@
     onSaveAs,
     canSave = true,
     canSaveAs = true,
+    viewer = false,
     extraItems = [],
     background = 'var(--accent)',
     backgroundHover = 'var(--accent-dark)',
@@ -55,6 +56,11 @@
     onSaveAs: () => void
     canSave?: boolean
     canSaveAs?: boolean
+    /**
+     * A viewer's menu (docs/spec/viewers.md, The viewer frame): it never edits its file, so
+     * New, Save and Rename are left out; Open, Open with and Save As stay.
+     */
+    viewer?: boolean
     extraItems?: FileMenuItem[]
     background?: string
     backgroundHover?: string
@@ -82,13 +88,17 @@
   })
   const itemList = (offer: NonNullable<typeof globalThis.gladofficeFileMenu>): FileMenuItem[] => [
     // a browser keeps Ctrl+N: listed only in the app (docs/spec/shell.md, Keys a browser keeps)
-    {
-      label: labels.new,
-      shortcut: offer.app ? '⌘N' : undefined,
-      disabled: !canNew,
-      onSelect: onNew,
-    },
-    ...(offer.fromTemplate
+    ...(viewer
+      ? []
+      : [
+          {
+            label: labels.new,
+            shortcut: offer.app ? '⌘N' : undefined,
+            disabled: !canNew,
+            onSelect: onNew,
+          },
+        ]),
+    ...(!viewer && offer.fromTemplate
       ? [
           {
             label: labels.newFromTemplate,
@@ -96,7 +106,7 @@
           },
         ]
       : []),
-    { label: labels.open, shortcut: '⌘O', separatorBefore: true, onSelect: onOpen },
+    { label: labels.open, shortcut: '⌘O', separatorBefore: !viewer, onSelect: onOpen },
     ...(offer.openWith.length > 1
       ? [
           {
@@ -112,13 +122,19 @@
           },
         ]
       : []),
-    { label: labels.save, shortcut: '⌘S', disabled: !canSave, onSelect: onSave },
+    ...(viewer
+      ? []
+      : [{ label: labels.save, shortcut: '⌘S', disabled: !canSave, onSelect: onSave }]),
     { label: labels.saveAs, shortcut: '⇧⌘S', disabled: !canSaveAs, onSelect: onSaveAs },
     // the tab's name is the document's: the shell renames it (docs/spec/shell.md, Tabs › Names)
-    {
-      label: labels.rename,
-      onSelect: () => window.dispatchEvent(new CustomEvent('gladoffice-rename-request')),
-    },
+    ...(viewer
+      ? []
+      : [
+          {
+            label: labels.rename,
+            onSelect: () => window.dispatchEvent(new CustomEvent('gladoffice-rename-request')),
+          },
+        ]),
     ...extraItems,
   ]
 

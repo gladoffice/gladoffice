@@ -32,7 +32,7 @@ vi.mock('@gladoffice/templates', () => ({
 
 import Home from '../../src/components/Home.svelte'
 import { homeCategories } from '../../src/file-kind'
-import { readHomeLayout } from '../../src/home-layout'
+import { homeCards, readHomeLayout } from '../../src/home-layout'
 import { setLanguage, t } from '../../src/i18n/runtime.svelte'
 import { en } from '../../src/i18n/en'
 import { musicLibrary } from '../../src/lib/music-library.svelte'
@@ -62,6 +62,7 @@ beforeEach(() => {
   workspace.active = 'home'
   musicLibrary.open = false
   ui.templateLink = undefined
+  ui.viewers = false
   history.replaceState(null, '', '#/home')
   idle = undefined
   vi.stubGlobal(
@@ -194,10 +195,21 @@ it('Home create cards and template counts are links to their routes', async () =
   runIdle()
   const cards = [...target.querySelectorAll<HTMLAnchorElement>('.create-card')]
   expect(cards.map((card) => [card.tagName, card.getAttribute('href')])).toEqual(
-    ['doc', 'sheet', 'slides', 'design', 'site', 'pdf', 'text', 'music', 'image'].map((type) => [
-      'A',
-      `#/new/${type}`,
-    ]),
+    [
+      ...[
+        'doc',
+        'sheet',
+        'slides',
+        'design',
+        'site',
+        'pdf',
+        'text',
+        'music',
+        'image',
+        'audio',
+      ].map((type) => `#/new/${type}`),
+      '#/viewers',
+    ].map((href) => ['A', href]),
   )
   // the card's actions are its siblings, never inside the link
   for (const card of cards) expect(card.querySelector('a, button')).toBeNull()
@@ -388,7 +400,7 @@ it('start bubbles create the same new document as their cards', () => {
     fireEvent.click(bubble)
     expect(createTab).toHaveBeenLastCalledWith(...cardCall!)
   }
-  expect(createTab).toHaveBeenCalledTimes(18)
+  expect(createTab).toHaveBeenCalledTimes(20)
   expect(openFiles).not.toHaveBeenCalled()
 })
 
@@ -513,8 +525,8 @@ it('moving, cancelling, blurring or leaving Home cancels a pending long press', 
 it('Home hides every card in one menu and restores the saved layout after remount', async () => {
   let target = showHome()
   expect(within(target).queryByRole('button', { name: /^Hidden \(/ })).toBeNull()
-  for (const card of homeCategories) {
-    const slot = target.querySelector(`.create-card.${card.id}`)!.closest('.create-slot')!
+  for (const id of homeCards) {
+    const slot = target.querySelector(`.create-card.${id}`)!.closest('.create-slot')!
     fireEvent.click(within(slot as HTMLElement).getByRole('button', { name: /^Hide / }))
     flushSync()
   }
@@ -523,7 +535,7 @@ it('Home hides every card in one menu and restores the saved layout after remoun
     .getByRole('button', { name: /^Hidden \(/ })
     .focus()
   flushSync()
-  expect(within(target).getAllByRole('group')).toHaveLength(9)
+  expect(within(target).getAllByRole('group')).toHaveLength(11)
   fireEvent.click(
     within(within(target).getByRole('group', { name: 'Document' })).getByRole('button', {
       name: 'Restore',
@@ -611,7 +623,7 @@ it('hidden Templates and Music open their libraries and Recent files has no Open
       version: 1,
       hidden: ['templates', 'music', 'recent'],
       sections: ['templates', 'music', 'recent'],
-      cards: homeCategories.map(({ id }) => id),
+      cards: homeCards,
     }),
   )
   const target = showHome()
@@ -724,7 +736,7 @@ it('a hidden Home Music section is listed among the hidden items and restores', 
       version: 1,
       hidden: ['music'],
       sections: ['templates', 'music', 'recent'],
-      cards: homeCategories.map(({ id }) => id),
+      cards: homeCards,
     }),
   )
   const target = showHome()
@@ -739,8 +751,82 @@ it('a hidden Home Music section is listed among the hidden items and restores', 
   expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toEqual([])
 })
 
+it('Home shows Audio and one Other viewers card after Picture', () => {
+  const target = showHome()
+  const ids = [...target.querySelectorAll<HTMLElement>('.create-card')].map(
+    (card) => card.dataset.kind,
+  )
+  expect(ids.slice(-3)).toEqual(['picture', 'audio', 'viewers'])
+  // one balanced grid: every card counts
+  expect(target.querySelector<HTMLElement>('.create-grid')!.style.getPropertyValue('--cards')).toBe(
+    '11',
+  )
+  const audio = target.querySelector<HTMLAnchorElement>('.create-card.audio')!
+  expect(audio.getAttribute('aria-label')).toBe('New Audio')
+  expect(audio.querySelector('.file-icon svg.audio')).not.toBeNull()
+  fireEvent.click(audio)
+  expect(createTab).toHaveBeenLastCalledWith('audio')
+  // Audio's bubble: what it opens and writes back
+  expect(
+    target
+      .querySelector('.card-formats.audio[data-formats="opensAndSaves"]')
+      ?.getAttribute('aria-label'),
+  ).toContain('.mp3 .wav .m4a .flac .ogg')
+  // no card ever shows a viewer's format
+  const bubbles = [...target.querySelectorAll('.card-formats')].map((bubble) =>
+    bubble.getAttribute('aria-label'),
+  )
+  for (const format of ['.epub', '.zip', '.ttf', '.eml', '.ics', '.ipynb', '.glb'])
+    for (const label of bubbles) expect(label).not.toContain(format)
+})
+
+it('the Other viewers card is a link to the viewers page and has no format bubbles', () => {
+  const target = showHome()
+  const card = target.querySelector<HTMLAnchorElement>('.create-card.viewers')!
+  expect(card.getAttribute('href')).toBe('#/viewers')
+  expect(card.textContent).toContain('Other viewers')
+  expect(card.textContent).toContain(
+    'E-books, archives, fonts, email, calendars, notebooks, video and 3D models',
+  )
+  expect(card.querySelector('.file-icon svg.viewers')).not.toBeNull()
+  const slot = card.closest('.create-slot')!
+  expect(slot.querySelector('.card-formats, .card-templates')).toBeNull()
+  // Hide and Move like the other cards
+  expect(
+    within(slot as HTMLElement).getByRole('button', { name: 'Hide Other viewers' }),
+  ).toBeTruthy()
+  expect(slot.querySelector('.card-move-left')).not.toBeNull()
+  // a modified click is the browser's; a plain one opens the page in place, no document
+  const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
+  card.dispatchEvent(ctrl)
+  expect(ctrl.defaultPrevented).toBe(false)
+  expect(ui.viewers).toBe(false)
+  fireEvent.click(card)
+  expect(ui.viewers).toBe(true)
+  expect(location.hash).toBe('#/viewers')
+  expect(createTab).not.toHaveBeenCalled()
+})
+
+it('a Home layout saved before Audio gets Audio after Picture and Other viewers last', () => {
+  const before = homeCards.filter((id) => id !== 'audio' && id !== 'viewers')
+  const moved = [before[1]!, before[0]!, ...before.slice(2)]
+  localStorage.setItem(
+    'gladoffice-home-layout',
+    JSON.stringify({
+      version: 1,
+      hidden: ['docs'],
+      sections: ['templates', 'music', 'recent'],
+      cards: moved,
+    }),
+  )
+  expect(readHomeLayout()).toMatchObject({
+    hidden: ['docs'],
+    cards: [...moved, 'audio', 'viewers'],
+  })
+})
+
 it('a Home layout saved before Music gets Music right after Templates', () => {
-  const cards = homeCategories.map(({ id }) => id)
+  const cards = homeCards
   for (const [saved, sections] of [
     [
       ['templates', 'recent'],
@@ -796,7 +882,7 @@ it('Home choices remain usable when browser storage is blocked', () => {
 })
 
 it('Home uses its default layout when stored choices are invalid', async () => {
-  const cards = homeCategories.map(({ id }) => id)
+  const cards = homeCards
   for (const saved of [
     '{unfinished',
     JSON.stringify({ version: 2, hidden: ['docs'], sections: ['recent', 'templates'], cards }),
@@ -816,7 +902,7 @@ it('Home uses its default layout when stored choices are invalid', async () => {
   ]) {
     localStorage.setItem('gladoffice-home-layout', saved)
     const target = showHome()
-    expect(target.querySelectorAll('.create-card')).toHaveLength(9)
+    expect(target.querySelectorAll('.create-card')).toHaveLength(11)
     expect(within(target).getByRole('heading', { name: 'Recent files' })).toBeTruthy()
     expect(within(target).queryByRole('button', { name: /^Hidden \(/ })).toBeNull()
     await unmount(component!)
@@ -861,26 +947,38 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
     flushSync()
   }
   expect(within(target).queryByRole('button', { name: 'Move Document left' })).toBeNull()
-  expect(within(target).queryByRole('button', { name: 'Move Image right' })).toBeNull()
-  expect(within(target).getAllByRole('button', { name: /^Move .* left$/ })).toHaveLength(8)
-  expect(within(target).getAllByRole('button', { name: /^Move .* right$/ })).toHaveLength(8)
+  expect(within(target).queryByRole('button', { name: 'Move Other viewers right' })).toBeNull()
+  expect(within(target).getAllByRole('button', { name: /^Move .* left$/ })).toHaveLength(10)
+  expect(within(target).getAllByRole('button', { name: /^Move .* right$/ })).toHaveLength(10)
   click('Move Code & Text left')
-  expect(order()).toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'pdf', 'music', 'picture'])
+  expect(order()).toEqual([
+    ...['docs', 'sheets', 'slides', 'design', 'web', 'code', 'pdf', 'music', 'picture'],
+    ...['audio', 'viewers'],
+  ])
   click('Hide Code & Text')
   click('Move Music & Scores left')
   click('Hidden (1)')
   click('Restore')
-  expect(order()).toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf', 'picture'])
+  expect(order()).toEqual([
+    ...['docs', 'sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf', 'picture'],
+    ...['audio', 'viewers'],
+  ])
   click('Hide Document')
   expect(within(target).queryByRole('button', { name: 'Move Spreadsheet left' })).toBeNull()
   await unmount(component!)
   component = undefined
   target.remove()
   target = showHome()
-  expect(order()).toEqual(['sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf', 'picture'])
+  expect(order()).toEqual([
+    ...['sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf', 'picture'],
+    ...['audio', 'viewers'],
+  ])
   click('Hidden (1)')
   click('Restore')
-  expect(order()).toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf', 'picture'])
+  expect(order()).toEqual([
+    ...['docs', 'sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf', 'picture'],
+    ...['audio', 'viewers'],
+  ])
 })
 
 it('Home card move labels follow live language changes', async () => {

@@ -66,6 +66,8 @@ const startupLink = templateRoute(startupRoute)
 const startupShowcase = showcaseRoute(startupRoute)
 // the music library's address opens Home with the library over it (music-library.md, Shell)
 const startupMusicLibrary = musicLibraryParams(location.hash) !== undefined
+// the Other viewers page's address opens it in Home's place (viewers.md, Shell)
+const startupViewers = startupRoute === 'viewers'
 // a new link makes a document once the session is back (shell.md, New links)
 // a deep link's template wins over a new link's kind: one document, never two
 const startupNew = deepLink.template || deepLink.format ? undefined : newRoute(startupRoute)
@@ -186,11 +188,13 @@ void import('@gladoffice/ai-web/settings')
   })
 if (startupLink) ui.templateLink = startupLink
 if (startupMusicLibrary) followMusicLibraryRoute(location.hash)
+if (startupViewers) ui.viewers = true
 void restoreSession(
   startupDialog ||
     startupLink ||
     startupShowcase ||
     startupMusicLibrary ||
+    startupViewers ||
     startupNew ||
     deepLink.template ||
     deepLink.format

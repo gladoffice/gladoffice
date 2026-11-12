@@ -6,6 +6,9 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["vite/client", "node"],
     "allowImportingTsExtensions": true,
+    // the e-book viewer imports its vendored foliate-js modules, which carry no types
+    "allowJs": true,
+    "checkJs": false,
     "paths": {
       "@gladoffice/platform": ["../../packages/platform/src/index.ts"],
       "@gladoffice/ai-web": ["../../packages/ai-web/src/index.ts"]

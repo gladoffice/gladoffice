@@ -924,4 +924,6 @@ export const ar = {
   ribbonSelectCell: 'تحديد الخلية',
   ribbonRowHeightIs: 'ارتفاع الصف',
   ribbonReadOnlyEdit: 'المستند للقراءة فقط؛ لا يمكن تغيير الجداول',
+  ribbonEditPictureInTab: 'تحرير الصورة في علامة تبويب جديدة',
+  ribbonOpenInNewTab: 'فتح في علامة تبويب جديدة',
 } satisfies Record<keyof typeof zh, string>

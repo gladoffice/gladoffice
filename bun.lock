@@ -344,8 +344,10 @@
         "@gladoffice/agent-core": "*",
         "@gladoffice/ai-web": "*",
         "@gladoffice/artboard": "*",
+        "@gladoffice/audio": "*",
         "@gladoffice/bridge-protocol": "*",
         "@gladoffice/docs-core": "*",
+        "@gladoffice/ebook": "*",
         "@gladoffice/html2docx": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/music-library": "*",
@@ -356,6 +358,13 @@
         "@gladoffice/stylepick": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/ui": "*",
+        "@gladoffice/viewer-archive": "*",
+        "@gladoffice/viewer-calendar": "*",
+        "@gladoffice/viewer-email": "*",
+        "@gladoffice/viewer-font": "*",
+        "@gladoffice/viewer-model": "*",
+        "@gladoffice/viewer-notebook": "*",
+        "@gladoffice/viewer-video": "*",
         "@gladoffice/zip-gate": "*",
         "html2canvas": "1.4.1",
         "svelte": "^5.57.2",
@@ -1065,6 +1074,25 @@
         "woff2-encoder": "2.0.0",
       },
     },
+    "packages/viewer-hex": {
+      "name": "@gladoffice/viewer-hex",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
+        "@gladoffice/viewer-kit": "*",
+        "svelte": "^5.57.1",
+      },
+      "devDependencies": {
+        "@sveltejs/vite-plugin-svelte": "^6.2.4",
+        "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
+        "svelte-check": "^4.7.6",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.7",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/viewer-kit": {
       "name": "@gladoffice/viewer-kit",
       "version": "0.1.0",
@@ -1582,6 +1610,8 @@
     "@gladoffice/viewer-email": ["@gladoffice/viewer-email@workspace:packages/viewer-email"],
 
     "@gladoffice/viewer-font": ["@gladoffice/viewer-font@workspace:packages/viewer-font"],
+
+    "@gladoffice/viewer-hex": ["@gladoffice/viewer-hex@workspace:packages/viewer-hex"],
 
     "@gladoffice/viewer-kit": ["@gladoffice/viewer-kit@workspace:packages/viewer-kit"],
 

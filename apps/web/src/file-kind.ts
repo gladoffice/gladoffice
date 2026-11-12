@@ -15,7 +15,38 @@ export const editorKinds = [
   'code',
   'music',
   'picture',
+  'audio',
+  'ebook',
+  'archive',
+  'font',
+  'email',
+  'calendar',
+  'notebook',
+  'video',
+  'model',
+  'hex',
 ] as const
+
+/**
+ * The viewers, in the Other viewers page's order (docs/spec/viewers.md, Kinds): kinds that
+ * open a file and convert it through Save As, with no new document and no Save.
+ */
+export const viewerKinds = [
+  'ebook',
+  'archive',
+  'font',
+  'email',
+  'calendar',
+  'notebook',
+  'video',
+  'model',
+] as const satisfies readonly EditorKind[]
+// `hex` is a viewer too, though no page or link lists it (docs/spec/conversions.md, Unknown files)
+export type ViewerKind = (typeof viewerKinds)[number] | 'hex'
+export const isViewer = (kind: string): kind is ViewerKind =>
+  kind === 'hex' || (viewerKinds as readonly string[]).includes(kind)
+/** the kinds that make documents of their own: every kind but the viewers */
+export type DocumentKind = Exclude<EditorKind, ViewerKind>
 
 /** a new deck: 16:9 at the PowerPoint scale (docs/spec/pptx-mapping.md) */
 export const NEW_DECK: DesignBlank = { width: 1920, height: 1080, kind: 'deck' }
@@ -36,6 +67,8 @@ export const editors: Record<
     saves?: string
     openOnly?: string[]
     aliases?: string[]
+    /** a viewer (docs/spec/viewers.md): no new document, no Save, Save As converts */
+    viewer?: true
   }
 > = {
   // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md)
@@ -51,11 +84,13 @@ export const editors: Record<
   // pptm keeps its macros and ppsx stays a show when saved
   // ppt and odp open through the office converter (docs/spec/editors.md)
   // a new deck is a design document and saves as .glad (docs/spec/editors.md)
+  // Apple Keynote opens through the office converter as a new .pptx copy; Pages and
+  // Numbers wait for Beta (docs/spec/viewers.md, More formats)
   slides: {
-    extensions: ['pptx', 'pptm', 'ppsx', 'ppt', 'potx', 'odp'],
+    extensions: ['pptx', 'pptm', 'ppsx', 'ppt', 'potx', 'odp', 'key'],
     typical: 1,
     saves: 'glad',
-    openOnly: ['potx'],
+    openOnly: ['potx', 'key'],
   },
   pdf: { extensions: ['pdf'], typical: 1 },
   design: { extensions: ['glad'], typical: 1 },
@@ -85,6 +120,29 @@ export const editors: Record<
       'ini',
       'toml',
       'log',
+      // more languages (docs/spec/viewers.md, More formats); Dockerfile and Makefile by name
+      'tex',
+      'sql',
+      'srt',
+      'vtt',
+      'c',
+      'cpp',
+      'cc',
+      'h',
+      'hpp',
+      'java',
+      'kt',
+      'go',
+      'rs',
+      'rb',
+      'php',
+      'swift',
+      'cs',
+      'lua',
+      'r',
+      'pl',
+      'bat',
+      'ps1',
     ],
   },
   // scores with notation and a synthesizer (docs/spec/music.md)
@@ -98,11 +156,44 @@ export const editors: Record<
   // HEIC through modules loaded on use; .jpeg and .tiff are other names; BMP, ICO and HEIC
   // open and save as PNG
   picture: {
-    extensions: ['png', 'jpg', 'webp', 'jpeg', 'gif', 'avif', 'tif', 'tiff', 'psd', 'bmp', 'ico', 'heic', 'heif'],
+    extensions: [
+      'png',
+      'jpg',
+      'webp',
+      'jpeg',
+      'gif',
+      'avif',
+      'tif',
+      'tiff',
+      'psd',
+      'bmp',
+      'ico',
+      'heic',
+      'heif',
+    ],
     typical: 3,
     openOnly: ['bmp', 'ico', 'heic', 'heif'],
     aliases: ['jpeg', 'tiff'],
   },
+  // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC and Opus are
+  // decoded by the browser but not written back
+  audio: {
+    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus'],
+    typical: 3,
+    saves: 'wav',
+    openOnly: ['aac', 'opus'],
+  },
+  // the viewers (docs/spec/viewers.md, Kinds), never on a Home card
+  ebook: { extensions: ['epub', 'mobi', 'azw3', 'azw', 'fb2', 'cbz'], typical: 1, viewer: true },
+  archive: { extensions: ['zip', '7z', 'tar', 'gz', 'tgz'], typical: 1, viewer: true },
+  font: { extensions: ['ttf', 'otf', 'woff', 'woff2'], typical: 1, viewer: true },
+  email: { extensions: ['eml', 'msg'], typical: 1, viewer: true },
+  calendar: { extensions: ['ics', 'vcf'], typical: 1, viewer: true },
+  notebook: { extensions: ['ipynb'], typical: 1, viewer: true },
+  video: { extensions: ['mp4', 'webm', 'mov', 'm4v'], typical: 1, viewer: true },
+  model: { extensions: ['glb', 'gltf', 'obj', 'stl'], typical: 1, viewer: true },
+  // what nothing else opens (apps/web/src/unknown-file.ts); no extensions of its own
+  hex: { extensions: [], typical: 0, viewer: true },
 }
 
 /**
@@ -112,8 +203,8 @@ export const editors: Record<
  * (docs/spec/shell.md, Format bubbles).
  */
 export const homeCategories: {
-  id: EditorKind | 'web'
-  kind: EditorKind
+  id: DocumentKind | 'web'
+  kind: DocumentKind
   blank?: DesignBlank
   /** the formats its editor opens and writes back (`opensAndSaves`), on the start bubble */
   opensAndSaves: string[]
@@ -160,6 +251,8 @@ export const homeCategories: {
     exports: ['.mp3', '.wav', '.flac', '.m4a', '.pdf'],
   },
   { id: 'picture', kind: 'picture', opensAndSaves: opensAndSaves('picture'), exports: [] },
+  // every format Audio writes it also opens (docs/spec/audio.md, Formats)
+  { id: 'audio', kind: 'audio', opensAndSaves: opensAndSaves('audio'), exports: [] },
 ]
 
 /**
@@ -167,7 +260,7 @@ export const homeCategories: {
  * files save as, then the rest, each once and without those it only opens or that are
  * another name of a listed one.
  */
-function opensAndSaves(kind: EditorKind): string[] {
+function opensAndSaves(kind: DocumentKind): string[] {
   const { extensions, typical, saves, openOnly = [], aliases = [] } = editors[kind]
   return [
     ...new Set([
@@ -182,11 +275,9 @@ function opensAndSaves(kind: EditorKind): string[] {
 
 // Formats that are binary by definition, even when a short sample looks like text.
 const binaryExtensions = new Set(
-  (
-    'zip gz tgz bz2 xz 7z rar exe dll so dylib bin iso dmg msi apk jar class wasm png jpg jpeg ' +
-    'gif webp bmp ico tif tiff heic heif avif psd mp3 wav ogg flac m4a mp4 mov avi mkv webm woff ' +
-    'woff2 ttf otf odg epub sqlite db'
-  ).split(' '),
+  'bz2 xz rar exe dll so dylib bin iso dmg msi apk jar class wasm avi mkv odg kfx cbr pages numbers sqlite db'.split(
+    ' ',
+  ),
 )
 // MIME types that still deserve a look at the bytes; any other declared type is not text.
 const textualMime =
@@ -196,7 +287,11 @@ export const supportedExtensions = editorKinds.flatMap((kind) =>
   editors[kind].extensions.map((ext) => `.${ext}`),
 )
 
+/** files Code & Text opens by their name, whatever the case (docs/spec/viewers.md, More formats) */
+const codeNames = new Set(['dockerfile', 'makefile'])
+
 export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
+  if (codeNames.has(name.split(/[\\/]/).pop()!.toLowerCase())) return 'code'
   const extension = name.split('.').pop()?.toLowerCase() ?? ''
   const kind = editorKinds.find((candidate) => editors[candidate].extensions.includes(extension))
   if (kind) return kind
@@ -241,6 +336,47 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'image/vnd.adobe.photoshop': 'picture',
     'image/heic': 'picture',
     'image/heif': 'picture',
+    'application/vnd.apple.keynote': 'slides',
+    'audio/mpeg': 'audio',
+    'audio/mp3': 'audio',
+    'audio/wav': 'audio',
+    'audio/x-wav': 'audio',
+    'audio/wave': 'audio',
+    'audio/mp4': 'audio',
+    'audio/x-m4a': 'audio',
+    'audio/aac': 'audio',
+    'audio/flac': 'audio',
+    'audio/x-flac': 'audio',
+    'audio/ogg': 'audio',
+    'audio/opus': 'audio',
+    'application/epub+zip': 'ebook',
+    'application/x-mobipocket-ebook': 'ebook',
+    'application/x-fictionbook+xml': 'ebook',
+    'application/vnd.comicbook+zip': 'ebook',
+    'application/zip': 'archive',
+    'application/x-zip-compressed': 'archive',
+    'application/x-7z-compressed': 'archive',
+    'application/x-tar': 'archive',
+    'application/gzip': 'archive',
+    'application/x-gzip': 'archive',
+    'font/ttf': 'font',
+    'font/otf': 'font',
+    'font/woff': 'font',
+    'font/woff2': 'font',
+    'message/rfc822': 'email',
+    'application/vnd.ms-outlook': 'email',
+    'text/calendar': 'calendar',
+    'text/vcard': 'calendar',
+    'text/x-vcard': 'calendar',
+    'application/x-ipynb+json': 'notebook',
+    'video/mp4': 'video',
+    'video/webm': 'video',
+    'video/quicktime': 'video',
+    'video/x-m4v': 'video',
+    'model/gltf-binary': 'model',
+    'model/gltf+json': 'model',
+    'model/obj': 'model',
+    'model/stl': 'model',
   }
   const mime = mimeType.toLowerCase()
   return mimeKinds[mime] ?? (mime.startsWith('text/') ? 'code' : undefined)
@@ -256,6 +392,7 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
  *   preview.
  * - HTML: Code & Text edits the source, Docs converts the page into a document.
  * - SVG: Code & Text edits the source, Picture rasterises it; the SVG editor joins here.
+ * - Video (mp4, webm, mov, m4v): the Video viewer plays it, the Audio editor opens its sound.
  * Pictures and PDF open in their own editor only: Code & Text never takes a binary format,
  * and nothing opens a PDF in Docs.
  */
@@ -264,7 +401,7 @@ export const markdownEditors: EditorKind[] = ['code', 'docs']
 export const isMarkdown = (name: string) => /\.(?:md|markdown)$/i.test(name)
 
 interface EditorChoice {
-  id: 'markdown' | 'delimited' | 'html' | 'svg'
+  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'json' | 'text'
   test: (name: string) => boolean
   editors: EditorKind[]
 }
@@ -273,6 +410,15 @@ const editorChoices: EditorChoice[] = [
   { id: 'delimited', test: (name) => /\.[ct]sv$/i.test(name), editors: ['sheets', 'code'] },
   { id: 'html', test: (name) => /\.html?$/i.test(name), editors: ['code', 'docs'] },
   { id: 'svg', test: (name) => /\.svg$/i.test(name), editors: ['code', 'picture'] },
+  // Docs reads plain text (docs/spec/conversions.md, 8. PDF)
+  { id: 'text', test: (name) => /\.txt$/i.test(name), editors: ['code', 'docs'] },
+  // the Video viewer plays it; Audio opens its sound (docs/spec/audio.md, Formats)
+  {
+    id: 'video',
+    test: (name) => /\.(?:mp4|webm|mov|m4v)$/i.test(name),
+    editors: ['video', 'audio'],
+  },
+  { id: 'json', test: (name) => /\.json$/i.test(name), editors: ['code', 'sheets'] },
 ]
 export const editorChoiceFor = (name: string) => editorChoices.find((c) => c.test(name))
 
@@ -394,7 +540,7 @@ export function galleryRoute(category?: string): string {
  * The gallery a Home card with templates opens (its template count, and File › New from
  * template… in its editor; docs/spec/shell.md, New and Open with); none for the others.
  */
-export function categoryGalleryRoute(id: EditorKind | 'web'): string | undefined {
+export function categoryGalleryRoute(id: string): string | undefined {
   if (id !== 'slides' && id !== 'design' && id !== 'web') return undefined
   return galleryRoute(id === 'slides' ? 'presentation' : id === 'web' ? 'website' : undefined)
 }

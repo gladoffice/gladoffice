@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // New links (docs/spec/shell.md, New links).
 import { expect, it } from 'vitest'
-import { homeCategories, readHashRoute } from '../src/file-kind'
+import { homeCategories, readHashRoute, viewerKinds } from '../src/file-kind'
 import { musicPieceRoute, newCardRoute, newRoute } from '../src/new-links'
 
 const route = (hash: string) => newRoute(readHashRoute(hash))
@@ -67,6 +67,7 @@ it('each Home card has a new link', () => {
     '#/new/text',
     '#/new/music',
     '#/new/image',
+    '#/new/audio',
   ])
   for (const { id } of homeCategories)
     expect(route(newCardRoute(id))).toEqual({ target: { category: id } })
@@ -77,6 +78,14 @@ it('the Image app opens from #/new/image and from the old #/new/picture and #/ne
   for (const alias of ['image', 'picture', 'photo', 'Picture', 'IMAGE'])
     expect(route(`#/new/${alias}`), alias).toEqual({ target: { category: 'picture' } })
   expect(newCardRoute('picture')).toBe('#/new/image')
+})
+
+it("a viewer's new link names its viewer", () => {
+  for (const kind of viewerKinds)
+    expect(route(`#/new/${kind}`)).toEqual({ target: { category: kind } })
+  expect(route('#/new/Video')).toEqual({ target: { category: 'video' } })
+  // the hex viewer has no new link: only a file nothing else opens lands there
+  expect(route('#/new/hex')).toEqual({})
 })
 
 it('a music new link may name a library piece', () => {

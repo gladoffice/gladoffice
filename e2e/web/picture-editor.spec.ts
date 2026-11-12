@@ -124,7 +124,7 @@ test('Ctrl+Z undoes and Ctrl+Y redoes in Edit picture from a design', async ({ p
   const element = frame.locator(`.artboard-page-shell [data-el-id="${picture.id}"]`)
   await element.click()
   await element.click({ button: 'right' })
-  await frame.getByRole('menuitem', { name: 'Edit image' }).click()
+  await frame.getByRole('menuitem', { name: 'Edit image', exact: true }).click()
   const modal = frame.locator('[data-picture-editor-modal]')
   await undoRedoKeys(page, modal)
 })

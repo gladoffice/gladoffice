@@ -16,10 +16,10 @@
   import { cardMove, expectCardMove } from '../home-card-move'
   import { htmlLang, platformShortcuts } from '@gladoffice/i18n'
   import type { OfficeFile } from '@gladoffice/platform'
+  import { routeFile } from '../unknown-file'
   import {
     homeCategories,
     editorChoiceFor,
-    kindForFile,
     formatBytes,
     gladKind,
     tileKind,
@@ -53,7 +53,7 @@
   import { newLibraryFiles, openMusicLibrary } from '../lib/music-library.svelte'
   import { createNew, createNewFrom } from '../lib/new-link.svelte'
   import { install, installHintShown } from '../lib/install.svelte'
-  import { ui } from '../lib/ui.svelte'
+  import { openViewersPage, ui, VIEWERS_ROUTE } from '../lib/ui.svelte'
 
   const platformName = (navigator as Navigator & { userAgentData?: { platform?: string } })
     .userAgentData?.platform
@@ -98,7 +98,7 @@
     new Intl.DateTimeFormat(htmlLang(currentLang()), { month: 'short', day: 'numeric' }),
   )
 
-  const kindOf = (file: OfficeFile) => kindForFile(file) ?? 'code'
+  const kindOf = (file: OfficeFile) => routeFile(file)?.kind ?? 'code'
   /** a website or app shows Website & App's tile (docs/spec/shell.md, Kind colours) */
   const tileOf = (file: OfficeFile) =>
     tileKind(kindOf(file), kindOf(file) === 'design' ? gladKind(file.bytes) : undefined)
@@ -148,7 +148,10 @@
 
   let layout = $state(readHomeLayout())
   const visibleCards = $derived(layout.cards.filter((id) => !layout.hidden.includes(id)))
-  const cards = $derived(visibleCards.map((id) => homeCategories.find((card) => card.id === id)!))
+  /** each card with its editor's category; Other viewers has none (viewers.md, Shell) */
+  const cards = $derived(
+    visibleCards.map((id) => ({ id, category: homeCategories.find((card) => card.id === id) })),
+  )
   const shown = (id: HomeItem) => !layout.hidden.includes(id)
   const itemName = (id: HomeItem) =>
     t(
@@ -171,7 +174,13 @@
         // Recent files has nothing to open; Templates and Music open their libraries
         open: id !== 'recent',
         href:
-          id === 'templates' ? galleryRoute() : id === 'music' ? MUSIC_LIBRARY_ROUTE : undefined,
+          id === 'templates'
+            ? galleryRoute()
+            : id === 'music'
+              ? MUSIC_LIBRARY_ROUTE
+              : id === 'viewers'
+                ? VIEWERS_ROUTE
+                : undefined,
       })),
   )
 
@@ -243,6 +252,7 @@
     if (id === 'music') return openMusicLibrary()
     if (id === 'templates') ui.templateLink = templateRoute(readHashRoute(galleryRoute()))
     else if (id === 'install') install.open = true
+    else if (id === 'viewers') openViewersPage()
     else {
       const card = homeCategories.find((category) => category.id === id)
       if (card) void createNew(card)
@@ -365,7 +375,7 @@
   id="home-panel"
   aria-label={t('home')}
   class="home-panel"
-  hidden={workspace.active !== 'home'}
+  hidden={workspace.active !== 'home' || ui.viewers}
 >
   <div class="home-heading">
     <div>
@@ -403,19 +413,19 @@
       </div>
     {/if}
     <div class="create-grid" style:--cards={cards.length}>
-      {#each cards as category, index (category.id)}
-        {@const { id } = category}
+      {#each cards as { id, category }, index (id)}
         <div class="create-slot" animate:cardMove>
           <div class="create-surface">
             <a
               class="create-card {id}"
               class:drop-target={id === 'pdf' && dropDepth > 0}
-              href={newCardRoute(id)}
+              href={category ? newCardRoute(category.id) : VIEWERS_ROUTE}
               data-kind={id}
               data-file-drop={id === 'pdf' ? '' : undefined}
               {...id === 'pdf' ? dropZone : {}}
-              aria-label={t(`action_${id}`)}
-              onclick={(event) => follow(event, () => createNew(category))}
+              aria-label={category ? t(`action_${category.id}`) : undefined}
+              onclick={(event) =>
+                follow(event, () => (category ? createNew(category) : openViewersPage()))}
               ><span class="card-heading"
                 ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"
                   >{t(`label_${id}`)}</span
@@ -447,7 +457,7 @@
                   : t('musicLibrary')}</button
               >
             {/if}
-            {#each bubbles(category) as bubble (bubble.id)}
+            {#each category ? bubbles(category) : [] as bubble (bubble.id)}
               <FormatBubble
                 category={id}
                 type={bubble.id}
@@ -455,9 +465,9 @@
                 label={t(bubble.label, { formats: bubble.formats.join(' ') })}
                 actionLabel={t(
                   bubble.id === 'opensAndSaves' ? 'formatsOpenSaveLabel' : 'formatsCreateLabel',
-                  { action: t(`action_${id}`), formats: bubble.formats.join(' ') },
+                  { action: t(`action_${category!.id}`), formats: bubble.formats.join(' ') },
                 )}
-                onAction={() => createNew(category)}
+                onAction={() => createNew(category!)}
                 active={workspace.active === 'home'}
               />
             {/each}

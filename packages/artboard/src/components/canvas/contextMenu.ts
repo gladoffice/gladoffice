@@ -23,6 +23,7 @@ import { tableMenuItems } from './tableCommands'
 import { safeFileName } from '../../export/gladoffice-file'
 import { elementAabb, unionRects } from '../../utils/geometry'
 import type { CanvasElement, Page, ShapeDefaults, ShapeElement } from '../../types'
+import { linkHost } from '../../media/link-host'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 const MOD = isMac ? '⌘' : 'Ctrl+'
@@ -59,9 +60,20 @@ export function openCanvasMenu(
       label: t('Cut'),
       shortcut: `${MOD}X`,
       disabled: locked,
-      onClick: () => editor.cutSelection(),
+      // the copy event marks the system clipboard as holding the editor's elements
+      onClick: () => {
+        document.execCommand('copy')
+        editor.cutSelection()
+      },
     },
-    { label: t('Copy'), shortcut: `${MOD}C`, onClick: () => editor.copySelection() },
+    {
+      label: t('Copy'),
+      shortcut: `${MOD}C`,
+      onClick: () => {
+        editor.copySelection()
+        document.execCommand('copy')
+      },
+    },
     { label: t('Paste'), shortcut: `${MOD}V`, onClick: () => editor.paste() },
     'divider',
   ]
@@ -126,6 +138,7 @@ export function openCanvasMenu(
     { label: t('Save as image…'), onClick: () => void saveAsPicture(els, opts.save) },
   )
   if (single && !locked) items.push({ label: t('Link'), onClick: () => clickToolbar('link') })
+  const openLinked = linkHost.openLinked
   if (single?.type === 'image' && !locked && !single.generated) {
     items.push({
       label: single.src ? t('Replace image') : t('Upload image'),
@@ -137,7 +150,26 @@ export function openCanvasMenu(
         { label: t('Remove background'), onClick: () => (ui.dialog = 'remove-background') },
         { label: t('Edit image'), onClick: () => (ui.dialog = 'edit-picture') },
       )
+    // a linked tab (docs/spec/picture-editor.md, Linked tab), its code loaded on use
+    if (single.src && openLinked)
+      items.push({
+        label: t('Edit picture in a new tab'),
+        onClick: () =>
+          void import('../../media/linked').then(({ openLinkedPicture }) =>
+            openLinkedPicture(openLinked, single.id),
+          ),
+      })
   }
+  // the page's background music from a library piece: its score in a linked Music tab
+  // (docs/spec/picture-editor.md, Linked tab); an uploaded file has no score
+  if (single?.type === 'media' && single.music?.piece && !locked && openLinked)
+    items.push({
+      label: t('Edit in the Music editor'),
+      onClick: () =>
+        void import('../../media/linkedMusic').then(({ openLinkedMusic }) =>
+          openLinkedMusic(openLinked, single.id),
+        ),
+    })
   if (single?.type === 'shape')
     items.push({ label: t('Set as default shape'), onClick: () => setDefaultShape(single) })
   if (single && !locked)

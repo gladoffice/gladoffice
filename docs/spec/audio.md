@@ -16,8 +16,10 @@ third-party requests) hold here too.
   kind `audio`. It decodes with the browser (`AudioContext.decodeAudioData`) and plays
   through Web Audio.
 
-Kind colour, cyan: base `#0097A7`, accent light `#00727F`, hover `#005B66`, accent dark
-`#4DD0E1`, hover `#80DEEA` (`--kind-audio*`; shell.md, Kind colours). Tile glyph: lucide
+Kind colour, teal (owner decision, 2026-11-11): base `#0097A7`, accent light `#007E8A`
+(the owner's `#00838F` darkened by the smallest step that reads 4.5:1 on the grey panel),
+hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on-accent
+`#18191D` (`--kind-audio*`; shell.md, Kind colours, with the measured ratios). Tile glyph: lucide
 `audio-lines`.
 
 ## Formats
