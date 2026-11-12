@@ -220,6 +220,23 @@ describe('music transpose, piano and song settings', () => {
     ui.handle.dispose()
   })
 
+  it('music popovers are auto popovers that close through their toggle event', async () => {
+    const ui = await open(twinkle())
+    const show = vi.spyOn(HTMLElement.prototype, 'showPopover')
+    ui.click(en.transpose)
+    const pop = ui.host.querySelector<HTMLElement>('.music-transpose')!
+    expect(pop.getAttribute('popover')).toBe('auto')
+    expect(show).toHaveBeenCalledOnce()
+    expect(pop.style.left).not.toBe('')
+    // Escape or a press outside closes it in the browser (light dismiss); the editor
+    // hears the toggle event and drops it
+    flushSync(() => pop.dispatchEvent(Object.assign(new Event('toggle'), { newState: 'closed' })))
+    expect(ui.host.querySelector('.music-transpose')).toBeNull()
+    expect(ui.button(en.transpose).getAttribute('aria-expanded')).toBe('false')
+    show.mockRestore()
+    ui.handle.dispose()
+  })
+
   it('music piano keyboard writes notes at the cursor and adds chord notes with Shift', async () => {
     const ui = await open(starterScore('Song'))
     expect(ui.host.querySelector('.music-piano')).toBeNull()

@@ -858,13 +858,46 @@ Native browser features over hand-written ones, from the Modern Web Guidance sca
   choice asked from inside a modal (the artboard's `choiceDialog`, e.g. the font warning
   of Export and Print) is a modal `<dialog>` of its own, so it opens above; a toast is a
   manual popover, so it shows over a modal. The artboard's `Modal.svelte` and
-  `OverlayHost.svelte` and the PDF editor's `Modal.svelte` do this; the Docs and Sheets
-  dialogs still trap focus by script (TODO.md, Beta). Acceptance: `the artboard modal is
-a native modal dialog, so Tab stays inside and the page behind is inert`, `the artboard
-modal closes on Escape (cancel), the close button and a backdrop press, not on its
-padding`, `a choice dialog is a native modal dialog, so it opens above an artboard modal
-and takes the input`, `a toast shows in the top layer, so it stays visible over an
-artboard modal`.
+  `OverlayHost.svelte`, the PDF editor's `Modal.svelte`, the Docs dialog shell
+  (`apps/docs/src/web-svelte/Dialog.svelte`, about 30 dialogs; a press on the backdrop
+  closes, a dialog's own control may take the first focus) and the Sheets one
+  (`apps/sheets/src/chrome/dialogs/Dialog.svelte`, through the `modal` action: the
+  `[data-autofocus]` control takes the first focus; a click on the backdrop cancels unless
+  the dialog says otherwise) do this. The browser keeps Tab inside a modal dialog only
+  within its own document, so in an editor's frame (Docs, Sheets) Tab at the first or
+  last control wraps by hand (`wrapTab`, `@gladoffice/ui/dialog-tab`) instead of leaving
+  the frame. Escape in a filled search field first clears the field (Chromium), as the
+  platform does. Without user activation Chromium closes a dialog on Escape with no
+  `cancel` event, so the shells also hear its `close` event. Moving an open modal dialog
+  in the page takes it out of the top layer, so Docs' Paste Special, which is moved out of
+  the ribbon after it opens, is made modal again where it lands. A list or palette open
+  inside a dialog takes Escape first and cancels it (`preventDefault`), so the dialog
+  stays open. Acceptance: `the
+artboard modal is a native modal dialog, so Tab stays inside and the page behind is
+inert`, `the artboard modal closes on Escape (cancel), the close button and a backdrop
+press, not on its padding`, `a choice dialog is a native modal dialog, so it opens above
+an artboard modal and takes the input`, `a toast shows in the top layer, so it stays
+visible over an artboard modal`, `a Docs dialog is a native modal dialog that closes on
+cancel and a backdrop press, not on its padding` (`apps/docs/tests/modal-dialog.test.ts`),
+`Tab wraps at the edges of a modal dialog in an editor frame instead of leaving the
+frame` (`packages/ui/tests/dialog-tab.test.ts`), `Sheets dialogs are native modal dialogs:
+Escape (cancel) closes and focus returns to the opener`, `a click on the Sheets backdrop cancels; one on the card or its padding does
+not` (`apps/sheets/tests/modal-dialog.test.ts`).
+- **Anchored lists fall back to a plain position**: the shared dropdown list
+  (`.gs-dd-pop`, `packages/ui/src/dropdown.css`) and the Sheets ribbon lists and colour
+  panels (`.menu-select-drop`, `.sheets-color-pop`, `apps/sheets/src/renderer/styles.css`)
+  are placed by CSS anchor positioning only inside `@supports (top: anchor(bottom))`. A
+  browser without it opens them absolutely positioned under their trigger's left edge
+  (they may be clipped by a scrolling parent there, but never land on top of the trigger).
+  Acceptance: `anchor-positioned lists are gated by @supports and fall back to a plain
+position` (`packages/ui/tests/dropdown-css.test.ts`).
+- **Music popovers** (Transpose and the chord editor, `apps/music/src/Transpose.svelte`,
+  `ChordEditor.svelte`) are `popover="auto"`, shown with `showPopover()` and placed by
+  `fitOverlay`: Escape and a press outside close them (light dismiss), and closing is
+  heard through the `toggle` event. A press outside that lands on another control keeps
+  the focus there; otherwise the chord editor gives it back to the score. Acceptance:
+  `music popovers are auto popovers that close through their toggle event`
+  (`apps/music/tests/ui2.test.ts`).
 - **Enter during IME composition** belongs to the input method: a key with `isComposing`
   or `keyCode` 229 (Safari, older Chromium) never commits, submits or cancels. Sheets'
   shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/WorkbookVisuals.tsx`) follows

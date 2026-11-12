@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte'
-  import { focusOutsideModal, trapTab } from '../renderer/modal-behavior'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
 
   let {
     label,
@@ -16,82 +16,85 @@
     children: Snippet
     returnFocus?: HTMLElement | null
   } = $props()
-  let backdrop: HTMLDivElement
-  let dialog: HTMLDivElement
+  let dialog: HTMLDialogElement
+  let closing = false
 
-  function keydown(event: KeyboardEvent) {
-    if (event.isComposing) return
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      event.stopPropagation()
-      onClose()
-    } else if (event.key === 'Tab') {
-      trapTab(dialog, event)
-      event.stopPropagation()
-    }
-  }
-
+  // A native modal <dialog> (quality.md, Web platform): Tab stays inside, the page behind
+  // is inert and Escape arrives as `cancel`. A control the dialog focused itself keeps
+  // the focus; otherwise its first control takes it.
   onMount(() => {
     const document = dialog.ownerDocument
-    const window = document.defaultView!
-    const opener = returnFocus ?? (document.activeElement as HTMLElement | null)
-    if (!dialog.contains(document.activeElement)) {
+    const chosen = document.activeElement as HTMLElement | null
+    const opener = returnFocus ?? chosen
+    dialog.showModal()
+    if (chosen && dialog.contains(chosen)) chosen.focus({ preventScroll: true })
+    else {
       const first = dialog.querySelector<HTMLElement>(
         'input:not(:disabled), textarea:not(:disabled), select:not(:disabled), button:not(:disabled)',
       )
       ;(first ?? dialog).focus({ preventScroll: true })
     }
-    const outsideEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented && focusOutsideModal(backdrop))
-        keydown(event)
-    }
-    window.addEventListener('keydown', outsideEscape)
     return () => {
-      window.removeEventListener('keydown', outsideEscape)
-      if (
-        opener?.isConnected &&
-        (backdrop.contains(document.activeElement) || document.activeElement === document.body)
-      ) {
+      const inside = dialog.contains(document.activeElement)
+      closing = true
+      if (dialog.open) dialog.close()
+      if (opener?.isConnected && (inside || document.activeElement === document.body))
         opener.focus({ preventScroll: true })
-      }
     }
   })
+
+  /** a press on the backdrop (the dialog itself, outside its box) closes it */
+  function outside(event: MouseEvent): boolean {
+    if (event.target !== dialog) return false
+    const box = dialog.getBoundingClientRect()
+    return (
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom
+    )
+  }
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div
-  class="modal-backdrop"
-  bind:this={backdrop}
+<!-- svelte-ignore a11y_no_redundant_roles, a11y_no_noninteractive_element_interactions -->
+<dialog
+  class={`modal ${className}`}
+  bind:this={dialog}
+  role="dialog"
+  aria-modal="true"
+  aria-label={label}
+  tabindex="-1"
+  oncancel={(event) => {
+    event.preventDefault()
+    onClose()
+  }}
+  onclose={() => {
+    // without user activation Chromium closes on Escape with no cancel event
+    if (!closing) onClose()
+  }}
   onmousedown={(event) => {
-    if (event.target === backdrop) onClose()
+    if (outside(event)) onClose()
+  }}
+  onkeydown={(event) => {
+    wrapTab(dialog, event)
+    // the editor's own window shortcuts never see Escape or Tab while a dialog is open
+    if (event.key === 'Escape' || event.key === 'Tab') event.stopPropagation()
   }}
 >
-  <div
-    class={`modal ${className}`}
-    bind:this={dialog}
-    role="dialog"
-    aria-modal="true"
-    aria-label={label}
-    tabindex="-1"
-    onkeydown={keydown}
-  >
-    <h2>{label}</h2>
-    {@render children()}
-  </div>
-</div>
+  <h2>{label}</h2>
+  {@render children()}
+</dialog>
 
 <style>
-  .modal-backdrop {
-    box-sizing: border-box;
-    padding: 12px;
-    z-index: 200;
-  }
-
+  /* the browser's dialog box, reset to the card; 12px of the window stay around it */
   .modal {
     box-sizing: border-box;
     min-width: 0;
-    max-width: 100%;
-    max-height: 100%;
+    max-width: calc(100% - 24px);
+    max-height: calc(100% - 24px);
+    margin: auto;
+    border: 0;
+    color: inherit;
     overflow: auto;
   }
 

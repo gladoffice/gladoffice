@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- The Sheets modal card: a dimmed backdrop (a click on it cancels) around a
-     role="dialog" card with the modal keyboard contract. -->
+<!-- The Sheets modal card: a native modal <dialog> (the `modal` action); a click on its
+     dimmed backdrop cancels unless the dialog says otherwise. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { modal } from '../modal'
@@ -18,24 +18,36 @@
     className?: string
     onClose: () => void
     backdropCloses?: boolean
-    /** extra key handling on the card (after Escape and Tab) */
+    /** extra key handling on the card */
     onkeydown?: (event: KeyboardEvent) => void
     children: Snippet
   } = $props()
+
+  /** a click on the backdrop: the dialog itself, outside its box */
+  function onBackdrop(event: MouseEvent): void {
+    const card = event.currentTarget as HTMLDialogElement
+    if (!backdropCloses || event.target !== card) return
+    const box = card.getBoundingClientRect()
+    if (
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom
+    )
+      onClose()
+  }
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="dialog-backdrop" onclick={() => backdropCloses && onClose()}>
-  <div
-    class="format-cells-dialog {className}"
-    role="dialog"
-    tabindex="-1"
-    aria-modal="true"
-    aria-label={label}
-    use:modal={onClose}
-    onclick={(event) => event.stopPropagation()}
-    {onkeydown}
-  >
-    {@render children()}
-  </div>
-</div>
+<!-- svelte-ignore a11y_no_redundant_roles, a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+<dialog
+  class="format-cells-dialog {className}"
+  role="dialog"
+  tabindex="-1"
+  aria-modal="true"
+  aria-label={label}
+  use:modal={onClose}
+  onclick={onBackdrop}
+  {onkeydown}
+>
+  {@render children()}
+</dialog>

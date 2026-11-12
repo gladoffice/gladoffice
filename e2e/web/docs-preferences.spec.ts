@@ -68,6 +68,9 @@ test('Docs shortcuts browser filters and restores editor focus', async ({ page }
   await search.fill('does-not-exist')
   await expect(dialog.locator('.sc-row')).toHaveCount(0)
   await expect(dialog.locator('.sc-empty')).toBeVisible()
+  // Escape in a filled search field clears it first in Chromium (the native dialog's
+  // close request comes after), so the field is emptied before Escape closes the sheet
+  await search.fill('')
   await search.press('Escape')
   await expect(dialog).toHaveCount(0)
   await expect(content).toBeFocused()

@@ -7563,15 +7563,9 @@ body.docs-crop-active
 
 /* ================= modal ================= */
 
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
+.modal::backdrop {
   background: var(--docs-overlay);
   backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
 }
 
 .modal {

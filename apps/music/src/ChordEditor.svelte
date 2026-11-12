@@ -2,7 +2,7 @@
 <script lang="ts">
   import { diatonicChords, parseKey } from '@gladoffice/music-core'
   import { translate, type MusicKey, type MusicMessage, type MusicStrings } from './strings'
-  import { fitOverlay } from './overlay'
+  import { fitOverlay, showPopover } from './overlay'
   import type { Params } from '@gladoffice/i18n'
 
   let {
@@ -45,17 +45,19 @@
   }
 </script>
 
+<!-- an auto popover: Escape and a press outside close it (docs/spec/quality.md, Web
+     platform); the score's shortcuts never see the keys typed here -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
   class="music-popover"
+  popover="auto"
   role="dialog"
   tabindex="-1"
   aria-label={t('chordAt', { bar, beat })}
+  use:showPopover
   use:fitOverlay={{ ...at, gap: 12 }}
-  onkeydown={(event) => {
-    event.stopPropagation()
-    if (event.key === 'Escape') onClose()
-  }}
+  ontoggle={(event) => event.newState === 'closed' && onClose()}
+  onkeydown={(event) => event.stopPropagation()}
 >
   <form
     onsubmit={(event) => {

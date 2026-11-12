@@ -30,7 +30,6 @@ it('Docs Paragraph dialog owns Tab while its ribbon group remains folded open', 
   expect(dialog).not.toBeNull()
   expect(group.classList.contains('docs-ribbon-group-open')).toBe(true)
   const first = dialog.querySelector<HTMLElement>('[role="tab"]')!
-  const last = dialog.querySelector<HTMLElement>('.btn-primary')!
   expect(document.activeElement).toBe(first)
   const before = view.controller.editor.getJSON()
   const selection = view.controller.editor.state.selection.toJSON()
@@ -46,15 +45,9 @@ it('Docs Paragraph dialog owns Tab while its ribbon group remains folded open', 
   expect(forward.defaultPrevented).toBe(false)
   expect(dialog.contains(document.activeElement)).toBe(true)
 
-  first.dispatchEvent(
-    new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }),
-  )
-  expect(document.activeElement).toBe(last)
-  last.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }))
-  expect(document.activeElement).toBe(first)
-  first.dispatchEvent(
-    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
-  )
+  // a native modal dialog keeps Tab inside (browser E2E); Escape arrives as `cancel`
+  expect((dialog as HTMLDialogElement).open).toBe(true)
+  dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
   flushSync()
   expect(view.target.querySelector('[role="dialog"]')).toBeNull()
   expect(view.controller.editor.getJSON()).toEqual(before)
