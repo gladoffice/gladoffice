@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { MediaElement, Page } from '../types'
 import { createMedia } from '../media/media'
 import { createPage, createShape } from '../utils/factory'
+import { buildTimeline, groupEnd, type Step } from '../animation/timeline'
 import { autoplays, clipSettings, sanitizeMediaClip } from './model'
 import { placeMedia, playable, sourceAt, splitClip, trimStart, withClip } from './media-clip'
 
@@ -111,5 +112,48 @@ describe('media clips', () => {
       ),
     ).toBe(false)
     expect(autoplays(createShape())).toBe(false)
+  })
+
+  it('a media element in a video plays from when it is shown without a Play command', () => {
+    const fade = {
+      effect: 'fade' as const,
+      trigger: 'auto' as const,
+      duration: 800,
+      delay: 300,
+      order: 0,
+    }
+    const page: Page = {
+      ...createPage(),
+      elements: [
+        createShape({ id: 's', animation: fade }),
+        clip({
+          id: 'v',
+          time: { start: 1000, end: 3000 },
+          clip: { offset: 500, rate: 2, muted: true },
+        }),
+      ],
+    }
+    const ctx = { width: 1920, height: 1080, seed: '', video: true }
+    const at = (steps: Step[]) => {
+      let t = 0
+      return steps.map((s) => ({ id: s.id, effect: s.effect, at: (t += s.delay), clip: s.clip }))
+    }
+    const auto = at(buildTimeline(page, ctx).auto)
+    expect(auto).toEqual([
+      { id: 's', effect: 'fade', at: 300, clip: undefined },
+      { id: 'v', effect: 'play', at: 1000, clip: { offset: 500, rate: 2, muted: true } },
+      { id: 'v', effect: 'pause', at: 3000, clip: { offset: 500, rate: 2, muted: true } },
+    ])
+    // the other steps keep their starts; another kind plays nothing by itself
+    expect(groupEnd(buildTimeline(page).auto)).toBe(1100)
+    expect(buildTimeline(page).auto.some((s) => s.id === 'v')).toBe(false)
+    // one with a Play command keeps it (after the chain before it, from its start), with
+    // its clip's offset and rate
+    const commanded = page.elements[1] as MediaElement
+    commanded.animation = { effect: 'play', trigger: 'click', duration: 0, delay: 0, order: 1 }
+    const steps = at(buildTimeline(page, ctx).auto).filter((s) => s.id === 'v')
+    expect(steps).toEqual([
+      { id: 'v', effect: 'play', at: 1300, clip: { offset: 500, rate: 2, muted: true } },
+    ])
   })
 })
