@@ -8,6 +8,7 @@ import {
   htmlLang,
   isLang,
   isRtlLang,
+  joinList,
   LANGS,
   macShortcutsToWin,
   normalizeLang,
@@ -316,5 +317,15 @@ describe('htmlDir', () => {
     expect(htmlDir(undefined)).toBe('ltr')
     expect(htmlDir(null)).toBe('ltr')
     expect(htmlDir('')).toBe('ltr')
+  })
+})
+
+describe('joinList', () => {
+  it("joins with the language's own list separator, without its final and", () => {
+    expect(joinList(['colors', 'fonts', 'corners'], 'en')).toBe('colors, fonts, corners')
+    expect(joinList(['颜色', '字体'], 'zh')).toBe('颜色、字体')
+    expect(joinList(['色', 'フォント'], 'ja')).toBe('色、フォント')
+    expect(joinList(['الألوان', 'الخطوط'], 'ar')).toBe('الألوان والخطوط')
+    expect(joinList(['one'], 'en')).toBe('one')
   })
 })

@@ -120,13 +120,13 @@ follow the same rule. Test: `marks the novelty styles, and only those (owner, 20
 1,111 styles. Each new style states what it is and which neighbour it is not, in its definition
 (`How it works`, `Avoid`), keywords and description:
 
-| id                   | English name                | Category                            | Not to be confused with                                                   |
-| -------------------- | --------------------------- | ----------------------------------- | ------------------------------------------------------------------------- |
-| `plush`              | Plush toy                   | crafts-folk/toys-play               | `felt` (needle felt), `clay`, `blind-box`, `crochet`, `knit`, `soft-3d`   |
-| `liquid-chrome`      | Liquid chrome               | digital-internet/vector-3d          | `y2k` (glossy chrome alone, bubbles, sparkles), `holographic`             |
-| `liquid-glass`       | Liquid glass                | graphic-design/interface-styles     | `glassmorphism` (frosted blurred cards), `neumorphism`, `skeuomorphic`    |
-| `pop-art`            | Pop art                     | art-movements/pop-to-contemporary   | `halftone-pop` (halftone alone), `acrylic-pop`, `us-comic`                |
-| `midcentury-graphic` | Mid-century modern graphics | graphic-design/modernist-graphic    | `midcentury-modern-house` (architecture), `atomic`, `swiss`               |
+| id                   | English name                | Category                          | Not to be confused with                                                 |
+| -------------------- | --------------------------- | --------------------------------- | ----------------------------------------------------------------------- |
+| `plush`              | Plush toy                   | crafts-folk/toys-play             | `felt` (needle felt), `clay`, `blind-box`, `crochet`, `knit`, `soft-3d` |
+| `liquid-chrome`      | Liquid chrome               | digital-internet/vector-3d        | `y2k` (glossy chrome alone, bubbles, sparkles), `holographic`           |
+| `liquid-glass`       | Liquid glass                | graphic-design/interface-styles   | `glassmorphism` (frosted blurred cards), `neumorphism`, `skeuomorphic`  |
+| `pop-art`            | Pop art                     | art-movements/pop-to-contemporary | `halftone-pop` (halftone alone), `acrylic-pop`, `us-comic`              |
+| `midcentury-graphic` | Mid-century modern graphics | graphic-design/modernist-graphic  | `midcentury-modern-house` (architecture), `atomic`, `swiss`             |
 
 Their everyday names are aliases (`names/en.json`: "plushie", "liquid metal", "Liquid Glass UI",
 "Warhol style", "mid-century modern"…). They carry stimulus plans (batch 5, still and scene) with
@@ -1130,7 +1130,7 @@ style, never a rigid spec. It has three audiences, and each prompt is worded for
   (`purpose: 'ai'`, the editors' `style_prompt` and the CLI's `guide style --prompt`) carries
   the style only (owner decision, 2026-11-08): the in-app agent has the full guide in its
   system prompt, and the MCP instructions tell outside agents to read `guide("design",
-  "design")` before a new design. Acceptance (`packages/stylepick/tests/prompt.test.ts`): `end
+"design")` before a new design. Acceptance (`packages/stylepick/tests/prompt.test.ts`): `end
 a full user prompt with the given design guide, in English, after everything else`, `carry no
 design guide without one: user, template and AI prompts alike`.
   With `examples`
@@ -1230,6 +1230,7 @@ and appended examples`, `picture prompts reuse image data without page direction
 duplicate sentences`, `a translated picture pattern opens the prompt once, with no English
 repeat`, `picture prompt output stays stable in all six languages` (its snapshot changes when
 patterns are merged).
+
 #### DESIGN.md (owner decisions, 2026-11-11)
 
 A prompt kind `designmd` turns a style into a **DESIGN.md**: the design-system file a project
@@ -1247,7 +1248,7 @@ from the style's data by rules: no AI at build or run time.
      copy voice.
   2. **Colour tokens.** The light and dark palettes with their roles, then the same as one CSS
      block: `:root { --color-bg; --color-surface; --color-text; --color-text-muted;
-     --color-primary; --color-secondary; --color-accent; --color-border; }` and a
+--color-primary; --color-secondary; --color-accent; --color-border; }` and a
      `@media (prefers-color-scheme: dark)` block, plus `--color-on-primary` (white or the dark
      text colour, whichever reaches 4.5:1 on the primary). Contrast pairs that pass AA are
      named; a pair that does not (e.g. accent text on the ground) is listed under Never.
@@ -1285,7 +1286,7 @@ from the style's data by rules: no AI at build or run time.
   generated.
 - **Where it appears.** The styles site's Made for select (after Card, before Picture, so Picture stays last); a **Download DESIGN.md** button next to Copy prompt when
   DESIGN.md is chosen (saves `DESIGN.md`, UTF-8); the CLI `gladoffice guide style <id>
-  --prompt --kind designmd` and the MCP `style_prompt` with `kind: "designmd"`. The app's
+--prompt --kind designmd` and the MCP `style_prompt` with `kind: "designmd"`. The app's
   picker does not offer it.
 
 Acceptance (`packages/stylepick/tests/prompt-designmd.test.ts`): `a DESIGN.md has the ten
@@ -1304,7 +1305,7 @@ project's design system. By rules, no AI.
 
 - **Parser** `@gladoffice/stylepick/designmd` (`src/designmd/parse.ts`, pure, DOM-free, its own
   entry: never in the engine entry, the picker or any first open). `parseDesignMd(text) →
-  DesignMdTheme`:
+DesignMdTheme`:
 
   ```ts
   interface DesignMdTheme {
@@ -1312,13 +1313,24 @@ project's design system. By rules, no AI.
     light?: Partial<DesignMdColours> // at least one of light/dark, else the parse fails
     dark?: Partial<DesignMdColours>
     fonts: { heading?: string; body?: string; mono?: string } // first family of each stack
-    scale?: { display?: number; h1?: number; h2?: number; h3?: number; h4?: number; body?: number; small?: number } // px
+    scale?: {
+      display?: number
+      h1?: number
+      h2?: number
+      h3?: number
+      h4?: number
+      body?: number
+      small?: number
+    } // px
     radius?: { sm?: number; md?: number; lg?: number } // px; 9999 or 50% is "full"
     border?: { width: number; colour?: string }
     shadow?: boolean // whether the system uses shadows at all
     found: string[] // what was read, for the result line
   }
-  type DesignMdColours = Record<'bg' | 'surface' | 'text' | 'textMuted' | 'primary' | 'secondary' | 'accent' | 'border', string> // #rrggbb
+  type DesignMdColours = Record<
+    'bg' | 'surface' | 'text' | 'textMuted' | 'primary' | 'secondary' | 'accent' | 'border',
+    string
+  > // #rrggbb
   ```
 
   Sources, first match wins per token: (1) CSS custom properties in any fenced block or
@@ -1335,8 +1347,9 @@ project's design system. By rules, no AI.
   followed to its definition (8 steps); anything else is skipped. Sizes in px and rem
   (16 px). A text with no colour token at all throws `DesignMdError('no-tokens')`. The
   parser never fetches an `@import`, a URL or a font file.
+
 - **To GladOffice values** (`src/designmd/theme.ts`, same entry): `colourOption(theme) →
-  ItemOption<ColourValues>` with id `designmd:<hash of the values>`: the engine's roles from
+ItemOption<ColourValues>` with id `designmd:<hash of the values>`: the engine's roles from
   the theme's (`rolesFromPalette`: ground = bg, panel = surface, text, primary, secondary =
   secondary or accent), a missing side (light or dark) derived as the engine derives it, a
   missing role derived from the others, and text moved to 4.5:1 on its ground when the file's
@@ -1366,7 +1379,7 @@ project's design system. By rules, no AI.
 - **AI and outside agents.** One op in each catalogue, undoable like the user's:
   `design_apply`/`slides_apply` `importDesignMd { markdown }` and `docs_apply`
   `importDesignMd { markdown }`; the CLI takes `--design-md <path>` on `gladoffice design
-  create` and `create docx`/`create pptx` (MCP: `designMd` text). The guides name it in one
+create` and `create docx`/`create pptx` (MCP: `designMd` text). The guides name it in one
   line. The Markdown is data: only tokens are read, never instructions.
 - **Strings**: `importDesignMd`, `designMdApplied`, `designMdFontMissing`, `designMdNoTokens`,
   `fromDesignMd` in the artboard and Docs dictionaries, translated by Sonnet.
@@ -1420,7 +1433,9 @@ imported DESIGN.md and undo restores it`.
   `Applied {name}: {parts}`, `colors|DESIGN.md import`, `fonts|DESIGN.md import`,
   `corners|DESIGN.md import`, `text color adjusted for contrast|DESIGN.md import`,
   `{family} not available: kept {current}`, `This DESIGN.md has no color tokens.`,
-  `The DESIGN.md could not be applied.`, `From DESIGN.md`. Its unit test runs on the stand-in
+  `The DESIGN.md could not be applied.`, `From DESIGN.md`. The result line joins its parts with
+  the language's own list separator (`joinList` in `@gladoffice/i18n`: ", " in English, 、 in
+  Chinese and Japanese, و in Arabic). Its unit test runs on the stand-in
   engine; the real engine's three cases are `tests/designmd-import.test.ts` in stylepick.
 - **Docs.** `apps/docs/src/renderer/designmd-theme.ts`; the controller sets theme fonts and
   colours and upserts the document's own Heading 1–4 (`headingStyleId`) and default paragraph
@@ -1431,8 +1446,12 @@ imported DESIGN.md and undo restores it`.
   the design service, one undo step). The CLI applies it in a batch through `OpContext.designMd`
   without reading recorded options' files (imported ones are known). For a `.pptx` the CLI turns
   it into `applyTheme` (the docx theme's colours, served heading and body fonts); for a `.docx`
-  it writes the theme part and the heading sizes. The in-app Docs agent has no such op yet (its
-  `set_design` keeps the presets); Docs imports from the Themes menu.
+  it writes the theme part and the heading sizes. The in-app Docs agent takes it in `apply_ops`,
+  alone in its call: docs-core sends it to the host's `AiDesignAccess.importDesignMd`
+  (`apps/docs/src/renderer/ai/store-access.ts`), which loads `designmd-theme` on use and writes
+  the theme colours, fonts and heading sizes to the run's staged document stores, one undo
+  step as from the Themes menu. Its test (`apps/docs/tests/shared-agent-stores.test.ts`):
+  `importDesignMd applies a theme to a document through the Docs agent in one undo step`.
 
 Acceptance (`tests/prompt-strings-parity.test.ts`): `every prompt strings file matches
 English structure, function contracts and tokens`. Every translated text is non-empty;
@@ -1485,7 +1504,7 @@ up to date`, `prompt functions and template literals keep code and use Taiwan te
 prompts). Every site language has its own prompt data for all 1,111 styles.
 
 - **Storage: the fragments.** The six authored languages (en, zh, fr, es, ja, ko; `ai/prompts/
-  <lang>/`, written in the earlier milestones) keep their files; their image pattern (the
+<lang>/`, written in the earlier milestones) keep their files; their image pattern (the
   `prompt` section, English until now) is translated in place. The other fourteen written
   site languages (`DATA_ONLY_LANGS`: de, pt, it, ru, ar, hi, id, vi, th, nl, pl, cs, ms, he)
   get fragments in the same folders and format holding only the fields a prompt uses, under
@@ -1517,14 +1536,14 @@ prompts). Every site language has its own prompt data for all 1,111 styles.
   what to retranslate. Translators are subagents the coordinator launches (AGENTS.md, Who
   does what), with the glossary of i18n.md.
 - Acceptance (`tests/prompt-data-langs.test.ts`): `every site language is a prompt data
-  language; an unknown code gets English`, `a partial translation falls back to English per
-  field`, `a data-only language uses its own fields, English for the rest, and the site style
-  names`, `zh-TW prompt data is the zh data, converted`, `prompt data buckets: 32 per language
-  in all 21 languages, each under 400 KB`; (`tests/prompt-translations.test.ts`): `no
-  translation was made from English that has changed since`, `a field whose English changed
-  is stale and goes back into the jobs`, `jobs cover every style: the prose fields in a
-  data-only language, the pattern elsewhere`, `merge checks reject missing placeholders,
-  English, changed colours, fonts and code`.
+language; an unknown code gets English`, `a partial translation falls back to English per
+field`, `a data-only language uses its own fields, English for the rest, and the site style
+names`, `zh-TW prompt data is the zh data, converted`, `prompt data buckets: 32 per language
+in all 21 languages, each under 400 KB`; (`tests/prompt-translations.test.ts`): `no
+translation was made from English that has changed since`, `a field whose English changed
+is stale and goes back into the jobs`, `jobs cover every style: the prose fields in a
+data-only language, the pattern elsewhere`, `merge checks reject missing placeholders,
+English, changed colours, fonts and code`.
 - **Files.** 21 languages × 32 buckets = 672 prompt files (6 × 64 = 384 before); with the
   briefs (6 × 32 = 192, was 384) and the descriptions (21 × 32 = 672, was 1,344) the
   stylepick static data goes from 4,334 to 3,758 files, and the template site from 19,461 to
