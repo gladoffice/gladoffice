@@ -23,6 +23,8 @@
 
 {#snippet progress()}
   <div
+    role="status"
+    aria-busy="true"
     class="flex items-center gap-3 rounded-lg bg-white px-5 py-3 text-sm text-slate-700 shadow-xl"
   >
     <span class="h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"

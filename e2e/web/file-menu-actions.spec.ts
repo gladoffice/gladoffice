@@ -27,7 +27,7 @@ type Outcome =
   | { stays: true }
   | { rename: true }
   /** a dialog whose text matches; `confirm` then clicks that button */
-  | { dialog: RegExp; confirm?: RegExp; then?: 'print' }
+  | { dialog: RegExp; confirm?: RegExp; then?: 'print'; slow?: boolean }
   | { print: true }
   | { status: RegExp }
   | { toggle: true }
@@ -53,7 +53,7 @@ const artboardShared: Target['entries'] = {
   Save: { download: true, name: /\.glad$/, magic: glad },
   'Save As…': { download: true, name: /\.glad$/, magic: glad },
   'Rename…': { rename: true },
-  'Print…': { dialog: /^Print/, confirm: /^Print$/, then: 'print' },
+  'Print…': { dialog: /^Print/, confirm: /^Print$/, then: 'print', slow: true },
   Commands: { dialog: /Add text/ },
 }
 const artboardFormats = (stem: string): Record<string, File & { slow?: boolean }> => ({
@@ -198,7 +198,7 @@ const targets: Record<string, Target> = {
       Save: { download: true, name: 'Untitled.pdf', magic: pdf },
       'Save As…': { download: true, name: 'Untitled.pdf', magic: pdf },
       'Rename…': { rename: true },
-      'Print…': { dialog: /^Print/, confirm: /^Print…$/, then: 'print' },
+      'Print…': { dialog: /^Print/, confirm: /^Print…$/, then: 'print', slow: true },
       'Properties…': { dialog: /^Document properties/ },
       'CJK glyph forms': { dialog: /^CJK glyph forms/ },
     },
@@ -507,8 +507,9 @@ async function openSession(page: Page, target: Target): Promise<Session> {
   // Print opens the browser's dialog; count the calls instead, in every frame
   await page.addInitScript(() => {
     window.print = () => {
-      const top = window.top as unknown as { __prints?: number }
+      const top = window.top as unknown as { __prints?: number; __printAt?: number }
       top.__prints = (top.__prints ?? 0) + 1
+      top.__printAt = Date.now()
     }
   })
   await page.goto('/')
@@ -700,6 +701,24 @@ async function busySeen(page: Page): Promise<number[]> {
 
 /** runs `start` (the click that starts the work) slowed down, then checks the busy state */
 async function slowly(s: Session, start: () => Promise<unknown>, file: File, timeout: number) {
+  await slowlyUntil(
+    s,
+    start,
+    async () => {
+      await expectFile(s, file, timeout)
+      return s.downloadedAt[0]!
+    },
+    String(file.name),
+  )
+}
+
+/** runs `start` slowed down; `done` waits for the result and returns when it arrived */
+async function slowlyUntil(
+  s: Session,
+  start: () => Promise<unknown>,
+  done: () => Promise<number>,
+  what: string,
+) {
   const chromium = test.info().project.name === 'chromium'
   const cdp = chromium ? await s.page.context().newCDPSession(s.page) : undefined
   await cdp?.send('Emulation.setCPUThrottlingRate', { rate: 4 })
@@ -707,11 +726,10 @@ async function slowly(s: Session, start: () => Promise<unknown>, file: File, tim
     if (chromium) await watchBusy(s.page)
     const clicked = Date.now()
     await start()
-    await expectFile(s, file, timeout)
+    const arrived = await done()
     if (!chromium) return
-    const arrived = s.downloadedAt[0]!
     const busy = (await busySeen(s.page)).filter((t) => t >= clicked && t < arrived)
-    expect(busy.length, `a busy state painted before ${file.name} arrived`).toBeGreaterThan(0)
+    expect(busy.length, `a busy state painted before ${what} arrived`).toBeGreaterThan(0)
   } finally {
     await cdp?.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => {})
     await cdp?.detach().catch(() => {})
@@ -781,8 +799,8 @@ async function run(s: Session, path: string, outcome: Outcome, choice?: string) 
   } else if ('dialog' in outcome) {
     const dialog = await dialogMatching(page, outcome.dialog)
     if (outcome.confirm) {
-      await dialog.getByRole('button', { name: outcome.confirm }).click()
-      if (outcome.then === 'print')
+      const confirm = () => dialog.getByRole('button', { name: outcome.confirm }).click()
+      const printed = async () => {
         await expect
           .poll(
             () => page.evaluate(() => (window as unknown as { __prints?: number }).__prints ?? 0),
@@ -791,6 +809,13 @@ async function run(s: Session, path: string, outcome: Outcome, choice?: string) 
             },
           )
           .toBe(1)
+        return page.evaluate(() => (window as unknown as { __printAt: number }).__printAt)
+      }
+      if (outcome.then === 'print' && outcome.slow) await slowlyUntil(s, confirm, printed, 'Print')
+      else {
+        await confirm()
+        if (outcome.then === 'print') await printed()
+      }
     }
   } else if ('print' in outcome)
     await expect
