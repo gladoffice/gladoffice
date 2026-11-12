@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createDefaultProject } from '../../model/factories'
+import { createDefaultProject, createText } from '../../model/factories'
 import type { Project } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import ExportDialog from './ExportDialog.svelte'
@@ -59,6 +59,15 @@ vi.mock('../../io/frames-export', () => ({
     fakeRun('frames', options, new Uint8Array([0x50, 0x4b])),
 }))
 
+/** The fonts and outlines without fetching: what each choice was asked for. */
+vi.mock('../../io/svg-text-export', async (actual) => ({
+  ...(await actual<typeof import('../../io/svg-text-export')>()),
+  prepareSvgText: async (_project: Project, mode: string) =>
+    mode === 'embed'
+      ? { fontCss: '@font-face{font-family:"Inter"}', missing: ['Device Font'] }
+      : { outlines: new Map(), missing: [] },
+}))
+
 const MEDIA_TABS = ['Video (MP4)', 'Video (WebM)', 'Animated GIF', 'Frame sequence (ZIP)']
 
 function animatedProject(): Project {
@@ -76,6 +85,17 @@ function animatedProject(): Project {
         ],
       },
     ],
+  }
+}
+
+/** An animated drawing with one text layer. */
+function textProject(): Project {
+  const project = animatedProject()
+  const text = createText({ text: 'Hello', fontFamily: 'Inter' })
+  return {
+    ...project,
+    nodes: { ...project.nodes, [text.id]: text },
+    rootIds: [...project.rootIds, text.id],
   }
 }
 
@@ -167,6 +187,74 @@ describe('ExportDialog', () => {
     await fireEvent.click(untitled.tab('Static SVG'))
     expect(untitled.filename()).toBe('Untitled SVG.svg')
   })
+
+  it(
+    'the text choice shows only for the SVG tabs and is remembered',
+    async () => {
+      localStorage.removeItem('gladoffice-svg-export-text')
+      const plain = open(animatedProject())
+      expect(plain.container.querySelector('[aria-label="Text"]')).toBeNull()
+      plain.unmount()
+
+      const dialog = open(textProject())
+      const choice = () => dialog.container.querySelector('[role="radiogroup"][aria-label="Text"]')
+      const radios = () =>
+        [...choice()!.querySelectorAll<HTMLInputElement>('input[type="radio"]')].map((radio) => [
+          radio.closest('label')!.querySelector('strong')!.textContent,
+          radio.checked,
+        ])
+      expect(radios()).toEqual([
+        ['Embed fonts', true],
+        ['Convert to outlines', false],
+        ['Font names only', false],
+      ])
+      // Embed fonts: the fonts in the preview, the family it cannot carry named
+      await vi.waitFor(
+        () => expect(dialog.container.querySelector('iframe')!.srcdoc).toContain('@font-face'),
+        WAIT,
+      )
+      expect(choice()!.textContent).toContain(
+        'Kept as font names, so other devices may show another font: Device Font',
+      )
+      await fireEvent.click(dialog.tab('Static SVG'))
+      expect(choice()).not.toBeNull()
+      for (const other of ['PNG', 'Lottie', 'Animated GIF']) {
+        await fireEvent.click(dialog.tab(other))
+        expect(choice()).toBeNull()
+      }
+      await fireEvent.click(dialog.tab('Static SVG'))
+      const outline = choice()!.querySelectorAll<HTMLInputElement>('input')[1]!
+      await fireEvent.click(outline)
+      expect(localStorage.getItem('gladoffice-svg-export-text')).toBe('outline')
+      dialog.unmount()
+
+      const again = open(textProject())
+      expect(
+        [...again.container.querySelectorAll<HTMLInputElement>('[aria-label="Text"] input')].map(
+          (radio) => radio.checked,
+        ),
+      ).toEqual([false, true, false])
+      localStorage.removeItem('gladoffice-svg-export-text')
+    },
+    SLOW,
+  )
+
+  it(
+    'raster exports carry the embedded fonts',
+    async () => {
+      localStorage.setItem('gladoffice-svg-export-text', 'names')
+      const dialog = open(textProject())
+      await fireEvent.click(dialog.tab('Animated GIF'))
+      await fireEvent.click(dialog.button('Download')!)
+      await vi.waitFor(() => expect(fakes.calls).toHaveLength(1), WAIT)
+      expect(fakes.calls[0]!.options.text).toEqual(
+        expect.objectContaining({ fontCss: '@font-face{font-family:"Inter"}' }),
+      )
+      fakes.settle?.('done')
+      localStorage.removeItem('gladoffice-svg-export-text')
+    },
+    SLOW,
+  )
 
   it('the export preview runs no script', () => {
     const dialog = open(animatedProject())

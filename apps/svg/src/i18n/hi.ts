@@ -336,6 +336,14 @@ export default {
     'यह ब्राउज़र MP4 नहीं लिख सकता, इसलिए वीडियो WebM के रूप में सहेजा गया।',
   'export.video.fallbackMp4':
     'यह ब्राउज़र WebM नहीं लिख सकता, इसलिए वीडियो MP4 के रूप में सहेजा गया।',
+  'export.text': 'Text',
+  'export.text.embed': 'Embed fonts',
+  'export.text.embedHint': 'Text stays text and looks right everywhere.',
+  'export.text.outline': 'Convert to outlines',
+  'export.text.outlineHint': 'Looks right everywhere, but is no longer editable as text.',
+  'export.text.names': 'Font names only',
+  'export.text.namesHint': 'Smallest file. May look different where the font is missing.',
+  'export.text.notCarried': 'Kept as font names, so other devices may show another font: {fonts}',
 
   'toast.notifications': 'सूचनाएँ',
   'toast.dismiss': 'सूचना हटाएँ',
