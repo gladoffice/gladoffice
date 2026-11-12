@@ -1,0 +1,277 @@
+// SPDX-License-Identifier: Apache-2.0
+// Video and GIF export of the SVG editor (docs/spec/svg-editor.md, Export): the frame plan,
+// the encoder choice and the frame loop, with fake sinks and a fake frame painter.
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { EncoderEnv, FrameSink, VideoCodecId } from '@gladoffice/artboard/video-encoder'
+import { createBlankProject, createRect } from '../model/factories'
+import type { Project } from '../model/types'
+
+interface FakeSink extends FrameSink {
+  kind: string
+  added: number[]
+  cancelled: boolean
+}
+
+const state = vi.hoisted(() => ({
+  env: null as unknown as EncoderEnv,
+  sinks: [] as FakeSink[],
+  /** resolves the pending `add`; the loop must wait for it */
+  hold: false,
+  release: [] as (() => void)[],
+  log: [] as string[],
+}))
+
+vi.mock('@gladoffice/artboard/video-encoder', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@gladoffice/artboard/video-encoder')>()
+  const fake = (kind: string, ext: string, type: string): FakeSink => {
+    const sink: FakeSink = {
+      kind,
+      added: [],
+      cancelled: false,
+      add: (n) => {
+        state.log.push(`add ${n}`)
+        sink.added.push(n)
+        if (!state.hold) return Promise.resolve()
+        return new Promise<void>((resolve) =>
+          state.release.push(() => {
+            state.log.push(`taken ${n}`)
+            resolve()
+          }),
+        )
+      },
+      finish: async () => ({ blob: new Blob([new Uint8Array([1, 2, 3])], { type }), ext }),
+      cancel: async () => {
+        sink.cancelled = true
+      },
+    }
+    state.sinks.push(sink)
+    return sink
+  }
+  return {
+    chooseEncoder: real.chooseEncoder,
+    browserEncoders: async () => state.env,
+    webCodecsSink: async (_c: unknown, choice: { container: string; codec: string }) =>
+      fake(`webcodecs:${choice.codec}`, choice.container, `video/${choice.container}`),
+    recorderSink: (_c: unknown, choice: { container: string; mime: string }) =>
+      fake(`recorder:${choice.mime}`, choice.container, choice.mime.split(';')[0]!),
+    gifSink: () => fake('gif', 'gif', 'image/gif'),
+  }
+})
+
+import { exportVideo, planFrames, VideoUnsupportedError, type FramePainter } from './video-export'
+
+const env = (codecs: VideoCodecId[], recorder?: string[]): EncoderEnv => ({
+  webcodecs: codecs.length > 0,
+  canEncode: async (codec) => codecs.includes(codec),
+  ...(recorder ? { recorder: (mime: string) => recorder.includes(mime) } : {}),
+})
+
+function movingProject(overrides: Partial<Project> = {}): Project {
+  const rect = createRect({ id: 'box', name: 'Box', width: 40, height: 40 })
+  return {
+    ...createBlankProject(),
+    width: 201,
+    height: 101,
+    fps: 10,
+    duration: 1000,
+    nodes: { [rect.id]: rect },
+    rootIds: [rect.id],
+    tracks: [
+      {
+        id: 'track',
+        nodeId: rect.id,
+        property: 'x',
+        keyframes: [
+          { id: 'a', time: 0, value: 0, easing: { kind: 'linear' } },
+          { id: 'b', time: 1000, value: 100, easing: { kind: 'linear' } },
+        ],
+      },
+    ],
+    ...overrides,
+  }
+}
+
+/** a painter that records each frame's SVG and the canvas size */
+function recordingPainter(frames: { svg: string; width: number; height: number }[]): FramePainter {
+  return async (svg, canvas) => {
+    state.log.push(`draw ${frames.length}`)
+    frames.push({ svg, width: canvas.width, height: canvas.height })
+  }
+}
+
+beforeEach(() => {
+  state.env = env(['avc', 'vp9'])
+  state.sinks = []
+  state.hold = false
+  state.release = []
+  state.log = []
+})
+
+describe('planFrames', () => {
+  it('the frame plan covers the duration at the fps with even video dimensions', () => {
+    const plan = planFrames(movingProject(), { scale: 1 })
+    expect(plan).toMatchObject({ fps: 10, width: 200, height: 100, count: 10 })
+    expect([0, 1, 9].map(plan.timeMs)).toEqual([0, 100, 900])
+
+    const faster = planFrames(movingProject({ duration: 2500 }), { scale: 2, fps: 24 })
+    expect(faster).toMatchObject({ fps: 24, width: 402, height: 202, count: 60 })
+    expect(faster.timeMs(12)).toBe(500)
+
+    // a still drawing is one frame; a tiny one is never smaller than 2 × 2
+    expect(planFrames(movingProject({ duration: 0, width: 1, height: 1 }), { scale: 1 })).toMatchObject(
+      { count: 1, width: 2, height: 2 },
+    )
+    // the frame sequence keeps odd sizes
+    expect(planFrames(movingProject(), { scale: 1, even: false })).toMatchObject({
+      width: 201,
+      height: 101,
+    })
+  })
+})
+
+describe('exportVideo', () => {
+  it('frames are sampled at frame / fps and fed in order with back-pressure awaited', async () => {
+    state.hold = true
+    const frames: { svg: string; width: number; height: number }[] = []
+    const progress: [number, number][] = []
+    const running = exportVideo(movingProject(), {
+      format: 'mp4',
+      scale: 1,
+      fps: 4,
+      background: '#112233',
+      onProgress: (frame, total) => progress.push([frame, total]),
+      draw: recordingPainter(frames),
+    })
+    // each frame waits until the encoder takes it
+    for (let n = 0; n < 4; n++) {
+      await vi.waitFor(() => expect(state.release.length).toBe(n + 1))
+      expect(frames.length).toBe(n + 1)
+      state.release[n]!()
+    }
+    const result = await running
+    expect(result.mimeType).toBe('video/mp4')
+    expect(result.extension).toBe('mp4')
+    expect(result.notice).toBeUndefined()
+    expect([...result.bytes]).toEqual([1, 2, 3])
+    expect(state.sinks[0]!.kind).toBe('webcodecs:avc')
+    expect(state.sinks[0]!.added).toEqual([0, 1, 2, 3])
+    expect(state.log.filter((l) => !l.startsWith('draw'))).toEqual([
+      'add 0',
+      'taken 0',
+      'add 1',
+      'taken 1',
+      'add 2',
+      'taken 2',
+      'add 3',
+      'taken 3',
+    ])
+    // 4 fps over 1 s: 0, 250, 500, 750 ms
+    expect(frames[0]!.svg).toContain('width="40"')
+    expect(frames[1]!.svg).toContain('x="25"')
+    expect(frames[2]!.svg).toContain('x="50"')
+    expect(frames[3]!.svg).toContain('x="75"')
+    expect(frames[0]!.svg).toContain('fill="#112233"')
+    expect(frames[0]).toMatchObject({ width: 200, height: 100 })
+    expect(progress).toEqual([
+      [1, 4],
+      [2, 4],
+      [3, 4],
+      [4, 4],
+    ])
+  })
+
+  it('a video without a background is drawn over white', async () => {
+    const frames: { svg: string; width: number; height: number }[] = []
+    await exportVideo(movingProject(), {
+      format: 'webm',
+      scale: 1,
+      background: null,
+      draw: recordingPainter(frames),
+    })
+    expect(frames[0]!.svg).toContain('fill="#ffffff"')
+  })
+
+  it('the encoder is MP4 H.264 when supported, else WebM, else MediaRecorder, else an error the dialog can show', async () => {
+    const run = (format: 'mp4' | 'webm') =>
+      exportVideo(movingProject({ duration: 200 }), {
+        format,
+        scale: 1,
+        background: null,
+        draw: recordingPainter([]),
+      })
+
+    expect((await run('mp4')).extension).toBe('mp4')
+    expect(state.sinks.at(-1)!.kind).toBe('webcodecs:avc')
+
+    state.env = env(['vp9'])
+    const webm = await run('mp4')
+    expect(webm).toMatchObject({ extension: 'webm', mimeType: 'video/webm' })
+    expect(webm.notice).toBe('export.video.fallbackWebm')
+    expect(state.sinks.at(-1)!.kind).toBe('webcodecs:vp9')
+
+    state.env = env(['avc'])
+    const mp4 = await run('webm')
+    expect(mp4).toMatchObject({ extension: 'mp4', notice: 'export.video.fallbackMp4' })
+
+    state.env = env([], ['video/webm'])
+    const recorded = await run('webm')
+    expect(recorded).toMatchObject({ extension: 'webm', mimeType: 'video/webm' })
+    expect(recorded.notice).toBeUndefined()
+    expect(state.sinks.at(-1)!.kind).toBe('recorder:video/webm')
+
+    state.env = env([])
+    const error = await run('mp4').catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(VideoUnsupportedError)
+    expect((error as VideoUnsupportedError).key).toBe('export.video.unsupported')
+  })
+
+  it('a GIF export feeds every frame to the GIF sink', async () => {
+    state.env = env([])
+    const frames: { svg: string; width: number; height: number }[] = []
+    const result = await exportVideo(movingProject(), {
+      format: 'gif',
+      scale: 0.5,
+      fps: 5,
+      background: null,
+      draw: recordingPainter(frames),
+    })
+    expect(result).toMatchObject({ extension: 'gif', mimeType: 'image/gif' })
+    expect(state.sinks).toHaveLength(1)
+    expect(state.sinks[0]!.kind).toBe('gif')
+    expect(state.sinks[0]!.added).toEqual([0, 1, 2, 3, 4])
+    expect(frames).toHaveLength(5)
+  })
+
+  it('Cancel stops the export and returns nothing', async () => {
+    const controller = new AbortController()
+    const frames: { svg: string; width: number; height: number }[] = []
+    const draw: FramePainter = async (svg, canvas) => {
+      frames.push({ svg, width: canvas.width, height: canvas.height })
+      if (frames.length === 3) controller.abort()
+    }
+    const error = await exportVideo(movingProject(), {
+      format: 'mp4',
+      scale: 1,
+      background: null,
+      signal: controller.signal,
+      draw,
+    }).catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(DOMException)
+    expect((error as DOMException).name).toBe('AbortError')
+    expect(frames).toHaveLength(3)
+    expect(state.sinks[0]!.added.length).toBeLessThan(10)
+    expect(state.sinks[0]!.cancelled).toBe(true)
+
+    // already cancelled: no encoder is opened
+    state.sinks = []
+    const early = await exportVideo(movingProject(), {
+      format: 'gif',
+      scale: 1,
+      background: null,
+      signal: AbortSignal.abort(),
+      draw,
+    }).catch((e: unknown) => e)
+    expect((early as DOMException).name).toBe('AbortError')
+    expect(state.sinks).toHaveLength(0)
+  })
+})
