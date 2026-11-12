@@ -1568,6 +1568,8 @@ export interface Model3dElement extends ElementBase {
   interactive?: boolean
   /** with `interactive`: it turns by itself on the web */
   autoRotate?: boolean
+  /** a video's 3D clip: degrees a second about the target, -360 to 360 (scene3d.md, Video) */
+  turn?: number
 }
 
 /** Native HTML controls designed on a website or app canvas (editors.md, Form controls). */

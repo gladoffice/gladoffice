@@ -6,7 +6,7 @@
  * of the default scene, so the AI and the CLI frame a model in Node.
  */
 import { fromBase64 } from '@gladoffice/platform/base64'
-import { GLB_DATA_URL, type Model3dBounds } from './camera'
+import { GLB_DATA_URL, clampTurn, type Model3dBounds } from './camera'
 
 type Vec3 = [number, number, number]
 type Mat4 = number[]
@@ -26,6 +26,7 @@ interface Gltf {
   nodes?: GltfNode[]
   meshes?: { primitives?: { attributes?: { POSITION?: number } }[] }[]
   accessors?: { min?: number[]; max?: number[] }[]
+  animations?: unknown[]
 }
 
 /** the JSON chunk of a GLB, or null when it is not one */
@@ -141,3 +142,13 @@ function sphereOf(box: { min: Vec3; max: Vec3 } | null): Bounds {
 /** a GLB's bounding sphere through `matrix` (the scene the element draws it in) */
 export const glbBounds = (bytes: Uint8Array, matrix?: Mat4): Bounds =>
   sphereOf(glbBox(bytes, matrix))
+
+/** whether a GLB has animations (docs/spec/scene3d.md, Phase 2: 3D in the other editors › Video) */
+export function glbAnimated(bytes: Uint8Array): boolean {
+  const animations = glbJson(bytes)?.animations
+  return Array.isArray(animations) && animations.length > 0
+}
+
+/** whether a 3D clip moves: its GLB has animations or its camera turns; else it is its poster */
+export const modelMoves = (bytes: Uint8Array, turn?: number): boolean =>
+  clampTurn(turn) !== 0 || glbAnimated(bytes)
