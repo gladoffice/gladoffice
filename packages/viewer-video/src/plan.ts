@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * What a WebM or MP4 Save As writes (docs/spec/viewers.md, Video › Save As), without the
+ * DOM: an MP4 holds H.264 and AAC, a WebM VP9 or VP8 and Opus or Vorbis. A stream already
+ * in a codec of the container keeps it (the writer copies it where the cut allows); any
+ * other is re-encoded. A video larger than the encoder takes is scaled down to fit
+ * 1920 × 1080; sound the browser cannot encode is dropped. Both are said after saving.
+ */
+
+export type Container = 'mp4' | 'webm'
+type TargetVideo = 'avc' | 'vp9' | 'vp8'
+type TargetAudio = 'aac' | 'opus' | 'vorbis'
+
+/** the codecs each container holds, the preferred first */
+const TARGETS: Record<Container, { video: TargetVideo[]; audio: TargetAudio[] }> = {
+  mp4: { video: ['avc'], audio: ['aac'] },
+  webm: { video: ['vp9', 'vp8'], audio: ['opus', 'vorbis'] },
+}
+
+const NAMES: Record<Container, string> = { mp4: 'MP4', webm: 'WebM' }
+
+/** the largest size written when the encoder does not take the video's own */
+const BOX = { width: 1920, height: 1080 }
+
+/** what this browser encodes (Mediabunny's probes in the browser, given by the tests) */
+export interface PlanEnv {
+  video(codec: TargetVideo, width: number, height: number): Promise<boolean>
+  audio(codec: TargetAudio, sampleRate: number, channels: number): Promise<boolean>
+}
+
+export interface VideoSource {
+  /** Mediabunny's codec name; null when unknown */
+  codec: string | null
+  width: number
+  height: number
+}
+export interface AudioSource {
+  codec: string | null
+  sampleRate: number
+  channels: number
+}
+
+/** the video track's codec, and a size when it must be scaled down */
+export interface VideoPlan {
+  codec: TargetVideo
+  width?: number
+  height?: number
+}
+
+const yes = (probe: Promise<boolean>) => probe.catch(() => false)
+
+/** `width` × `height` scaled down (never up) to fit 1920 × 1080, aspect kept, sides even */
+export function fitWithin(width: number, height: number): { width: number; height: number } {
+  const scale = Math.min(1, BOX.width / Math.max(1, width), BOX.height / Math.max(1, height))
+  const even = (n: number, max: number) =>
+    Math.min(max, Math.max(2, Math.round((n * scale) / 2) * 2))
+  return { width: even(width, BOX.width), height: even(height, BOX.height) }
+}
+
+/**
+ * the video track's plan: its own codec when the container holds it and the part starts at
+ * the video's start (copied from its first key frame) or that codec encodes at its size;
+ * else the first codec of the container that encodes at its size; else at the size fitting
+ * 1920 × 1080; null when none does
+ */
+export async function planVideo(
+  container: Container,
+  source: VideoSource,
+  fromStart: boolean,
+  env: PlanEnv,
+): Promise<VideoPlan | null> {
+  const targets = TARGETS[container].video
+  const { width, height } = source
+  const own = targets.find((c) => c === source.codec)
+  if (own && (fromStart || (await yes(env.video(own, width, height))))) return { codec: own }
+  for (const codec of targets) if (await yes(env.video(codec, width, height))) return { codec }
+  const fit = fitWithin(width, height)
+  if (fit.width === width && fit.height === height) return null
+  // the source's own codec first, so a cut of it stays in it
+  const order = own ? [own, ...targets.filter((c) => c !== own)] : targets
+  for (const codec of order)
+    if (await yes(env.video(codec, fit.width, fit.height))) return { codec, ...fit }
+  return null
+}
+
+/**
+ * the sound track's codec: its own when the container holds it (copied, or re-encoded in
+ * it), else the first codec of the container this browser encodes; null drops the sound
+ */
+export async function planAudio(
+  container: Container,
+  source: AudioSource,
+  env: PlanEnv,
+): Promise<{ codec: TargetAudio } | null> {
+  const targets = TARGETS[container].audio
+  const own = targets.find((c) => c === source.codec)
+  if (own) return { codec: own }
+  for (const codec of targets)
+    if (await yes(env.audio(codec, source.sampleRate, source.channels))) return { codec }
+  return null
+}
+
+/** what to tell the user after saving, as string keys of the viewer's dictionary */
+export function saveNotices(
+  container: Container,
+  outcome: { scaled: { width: number; height: number } | null; soundDropped: boolean },
+): { key: 'scaledDown' | 'noSound'; params: Record<string, string> }[] {
+  const format = NAMES[container]
+  return [
+    ...(outcome.scaled
+      ? [
+          {
+            key: 'scaledDown' as const,
+            params: {
+              format,
+              width: String(outcome.scaled.width),
+              height: String(outcome.scaled.height),
+            },
+          },
+        ]
+      : []),
+    ...(outcome.soundDropped ? [{ key: 'noSound' as const, params: { format } }] : []),
+  ]
+}

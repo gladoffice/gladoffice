@@ -506,13 +506,32 @@ the tab closes); a file the browser cannot decode says so.
   real time; a format the browser cannot encode is not listed (probed when the video
   opens). GIF: frames taken by seeking, drawn to a canvas, `gifenc` (already in the
   repository), at most 15 fps and 480 px wide. Each writer loads on its own Save As.
+- What a WebM or MP4 holds (`plan.ts`, DOM-free): an MP4 H.264 video and AAC sound (what
+  players expect), a WebM VP9 or VP8 and Opus or Vorbis. A stream already in a codec of
+  the container keeps it and is copied where the cut allows (a part from the video's start;
+  else it is re-encoded in that codec where the browser encodes it); any other stream is
+  re-encoded (a WebM's VP9 or AV1 becomes H.264 in an MP4, never copied). MediaRecorder
+  writes an MP4 only as `video/mp4;codecs=avc1,mp4a.40.2`.
+- Encoder limits: the video codec is probed (`VideoEncoder.isConfigSupported`, through
+  Mediabunny) at the video's own size; where the encoder does not take it, the video is
+  scaled down to fit 1920 × 1080 (aspect kept, even sides) and a notice says so ("This
+  browser cannot encode MP4 at this video size: it was saved at 1920 × 1080"). A format the
+  encoder does not take even at that size is not listed (the probe when the video opens is
+  at the size fitting 1920 × 1080).
+- Sound the browser cannot encode for the container (or cannot decode) is dropped and a
+  notice says so after saving ("This browser cannot encode the sound for MP4: the saved
+  video has no sound"). Notices go back with the converted file (the viewer frame's
+  converter `notices`) and the shell shows them once the file is written.
 - The tab reports playing sound to the shell (`onPlaying`).
 
 Format ids: `webm`, `mp4`, `gif`.
 
 Acceptance (`packages/viewer-video/tests/`): `the cut range clamps to the video and keeps
 start before end`, `Save As lists only the formats this browser encodes`, `a GIF of a cut
-has the frames of that range`. E2E (`e2e/web/video.spec.ts`): `a WebM plays, grabs a
+has the frames of that range`, `an MP4 holds H.264 and AAC, a WebM VP9 or VP8 and Opus or
+Vorbis`, `a stream already right for the container is kept (copied where the cut allows)`,
+`sound the browser cannot encode is dropped and said`, `a video larger than the encoder
+takes is scaled down to fit 1920 × 1080`. E2E (`e2e/web/video.spec.ts`): `a WebM plays, grabs a
 frame as a PNG and saves a cut`.
 
 ## 3D model (`model`)

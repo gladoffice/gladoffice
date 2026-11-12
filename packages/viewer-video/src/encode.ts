@@ -7,8 +7,15 @@
  */
 import type { Cut } from './cut'
 import type { FormatId, Route } from './formats'
+import { planAudio, planVideo, saveNotices, type Container, type PlanEnv } from './plan'
 
 type Progress = ((done: number, total: number) => void) | undefined
+
+/** the written file, and what the conversion changed (string keys with their values) */
+export interface Written {
+  bytes: Uint8Array
+  notices: ReturnType<typeof saveNotices>
+}
 
 /** the part `range` of `blob` as `format`, written the way `route` says */
 export async function encodeRange(
@@ -18,19 +25,30 @@ export async function encodeRange(
   route: Route,
   range: Cut,
   onProgress?: Progress,
-): Promise<Uint8Array> {
-  if (route.kind === 'gif') return gifOf(url, range, onProgress)
-  if (route.kind === 'recorder') return record(url, route.mime, range, onProgress)
+): Promise<Written> {
+  if (route.kind === 'gif') return { bytes: await gifOf(url, range, onProgress), notices: [] }
+  if (route.kind === 'recorder')
+    return { bytes: await record(url, route.mime, range, onProgress), notices: [] }
   return convert(blob, format === 'mp4' ? 'mp4' : 'webm', range, onProgress)
 }
 
+/**
+ * WebCodecs through Mediabunny: each track in a codec of the container (plan.ts), copied
+ * where it already is and the cut allows, else re-encoded, scaled down when the encoder does
+ * not take its size; sound that cannot be encoded is dropped and said
+ */
 async function convert(
   blob: Blob,
-  container: 'mp4' | 'webm',
+  container: Container,
   range: Cut,
   onProgress: Progress,
-): Promise<Uint8Array> {
+): Promise<Written> {
   const m = await import('./media')
+  const env: PlanEnv = {
+    video: (codec, width, height) => m.canEncodeVideo(codec, { width, height }),
+    audio: (codec, sampleRate, numberOfChannels) =>
+      m.canEncodeAudio(codec, { sampleRate, numberOfChannels }),
+  }
   const input = new m.Input({
     source: new m.BlobSource(blob),
     formats: [m.MP4, m.QTFF, m.WEBM, m.MATROSKA],
@@ -41,19 +59,47 @@ async function convert(
       ? new m.Mp4OutputFormat({ fastStart: 'in-memory' })
       : new m.WebMOutputFormat()
   const output = new m.Output({ format, target })
+  let scaled: { width: number; height: number } | null = null
   try {
     const conversion = await m.Conversion.init({
       input,
       output,
+      tracks: 'primary',
       trim: { start: range.start, end: range.end },
       // copy only what starts exactly at the part's start; re-encode the rest
       copy: { boundaryTolerance: 0 },
+      video: async (track) => {
+        const source = {
+          codec: track.codec,
+          width: await track.getDisplayWidth(),
+          height: await track.getDisplayHeight(),
+        }
+        const plan = await planVideo(container, source, range.start <= 0, env)
+        if (!plan) return { discard: true }
+        if (plan.width === undefined || plan.height === undefined) return { codec: plan.codec }
+        scaled = { width: plan.width, height: plan.height }
+        return { codec: plan.codec, width: plan.width, height: plan.height, fit: 'contain' }
+      },
+      audio: async (track) => {
+        const source = {
+          codec: track.codec,
+          sampleRate: await track.getSampleRate(),
+          channels: await track.getNumberOfChannels(),
+        }
+        return (await planAudio(container, source, env)) ?? { discard: true }
+      },
       showWarnings: false,
     })
-    if (!conversion.isValid) throw new Error('This video cannot be written in this format')
+    const lost = conversion.discardedTracks.map((d) => d.track)
+    if (!conversion.isValid || lost.some((t) => t.isVideoTrack()))
+      throw new Error('This video cannot be written in this format')
     conversion.onProgress = (p) => onProgress?.(Math.round(p * 100), 100)
     await conversion.execute()
-    return new Uint8Array(target.buffer!)
+    const soundDropped = lost.some((t) => t.isAudioTrack())
+    return {
+      bytes: new Uint8Array(target.buffer!),
+      notices: saveNotices(container, { scaled, soundDropped }),
+    }
   } finally {
     input.dispose()
   }
