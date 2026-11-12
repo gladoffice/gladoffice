@@ -66,6 +66,8 @@ it('Copy appears only once the prompt carries the guide, and an earlier edit is 
     strings: {
       copy: 'Copy prompt',
       copied: en.promptCopied,
+      size: en.promptSize,
+      sizeNote: en.promptSizeNote,
       selected: en.promptSelected,
       restore: en.promptRestore,
       download: en.promptDownloadDesignMd,

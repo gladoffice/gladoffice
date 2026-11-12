@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // Retouch tools (docs/spec/picture-editor.md, Retouch tools): clone stamp, healing brush
 // and spot healing brush, driven through their handlers without a browser.
-import { fireEvent } from '@testing-library/svelte'
+import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { inpaint } from '../src/patchmatch'
@@ -211,13 +211,14 @@ describe('retouch pack', () => {
     const fields = () => [...bar.querySelectorAll('input, select')].map((e) => (e as HTMLInputElement).type)
     await press('j')
     expect(shown()).toBe('spotHeal')
-    expect(fields()).toEqual(['range'])
+    // each tool loads when first chosen
+    await waitFor(() => expect(fields()).toEqual(['range']))
     await press('J', { shiftKey: true })
     expect(shown()).toBe('heal')
-    expect(fields()).toEqual(['range', 'range', 'checkbox', 'select-one'])
+    await waitFor(() => expect(fields()).toEqual(['range', 'range', 'checkbox', 'select-one']))
     await press('s')
     expect(shown()).toBe('stamp')
-    expect(fields()).toEqual(['range', 'range', 'range', 'checkbox', 'select-one'])
+    await waitFor(() => expect(fields()).toEqual(['range', 'range', 'range', 'checkbox', 'select-one']))
     expect(bar.querySelector('div, p, ul, ol, section, table, br')).toBeNull()
     // painting without a source says how to set one
     const canvas = root.querySelector('canvas')!

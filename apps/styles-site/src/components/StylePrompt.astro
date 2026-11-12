@@ -59,6 +59,8 @@ const text = await withExamples(plain, lang, examples.any)
         strings={{
           copy: pickerLabels(lang)['Copy prompt'],
           copied: s.promptCopied,
+          size: s.promptSize,
+          sizeNote: s.promptSizeNote,
           selected: s.promptSelected,
           restore: s.promptRestore,
           download: s.promptDownloadDesignMd,

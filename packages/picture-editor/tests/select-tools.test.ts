@@ -334,6 +334,8 @@ describe('leaving crop', () => {
     const question = () => $('[data-pe-dialog]')
     await press('c')
     expect(pressed(root)).toBe('crop')
+    // Crop loads when first chosen
+    await waitFor(() => expect($('[data-pe-crop-aspect]')).not.toBeNull())
     await dragOn(canvas, [40, 30], [30, 20])
     // Cancel (Escape): stays in Crop with the frame as it is
     await press('b')

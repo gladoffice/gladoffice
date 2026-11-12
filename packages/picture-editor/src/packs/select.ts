@@ -1,18 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // The selection and crop pack (package A): Ellipse select, Polygonal lasso, Magnetic lasso
-// (loaded when first chosen) and Crop (docs/spec/picture-editor.md, Selection tools).
+// and Crop (docs/spec/picture-editor.md, Selection tools). Each tool loads when it is first
+// chosen.
 import type { Pack } from '../tools/context'
-import { crop } from '../tools/crop.svelte'
-import { ellipse } from '../tools/ellipse'
-import { polygonLasso } from '../tools/polygon-lasso'
 import { defineTool } from '../tools/registry'
 
 export const select: Pack = {
   tools: [
-    defineTool('selectEllipse', { create: ellipse }),
-    defineTool('lassoPolygon', { create: polygonLasso }),
+    defineTool('selectEllipse', { load: () => import('../tools/ellipse').then((m) => m.ellipse) }),
+    defineTool('lassoPolygon', { load: () => import('../tools/polygon-lasso').then((m) => m.polygonLasso) }),
     defineTool('lassoMagnetic', { load: () => import('../tools/magnetic').then((m) => m.magnetic) }),
-    defineTool('crop', { create: crop }),
+    defineTool('crop', { load: () => import('../tools/crop.svelte').then((m) => m.crop) }),
   ],
   commands: [],
   panels: [],
