@@ -139,7 +139,7 @@ test.describe('install', () => {
       'Open and save old formats (.doc .ppt .xls .odt …)',
       'Scanned-text recognition (OCR)',
       'Remove background',
-      'Fonts, templates, picture library, music library',
+      'Fonts, templates, image library, music library',
       'AI',
     ])
     // the marks are icons, labelled with their meaning

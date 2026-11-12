@@ -458,7 +458,7 @@ letterSpacing?}` (read): the size a text takes before it is placed, measured as 
 text's lines and height at a width`, `measure_text's natural width is the text's own
 advance, not the narrowest box`, `measure_text counts lines, not paragraph spacing or a
 larger run`).
-- **Library pictures** (with a template library that carries the picture library):
+- **Library pictures** (with a template library that carries the image library):
   `picture_search {query?, id?, limit?}` (read) lists library pictures: `query` words
   match the pictures' subjects (`business/finance`, `food/desserts-baking`, …) and styles
   (`watercolor`, `bauhaus`, …), `id` (an image element) ranks them for that frame as
@@ -524,7 +524,7 @@ layout line bring it to 14,186 bytes; the limit is 14,500. 2026-11-01: the `fixP
 op (Group and ungroup, editors.md) brings it to 14,527; the limit is 14,550. 2026-11-05:
 the prompt's sample-text rule (ai.md, Sample text is never the result) brings it to
 14,644; the limit is 14,700. The picture tools, offered only
-with a picture library, add about 0.8 KB. Prompt assertions are the acceptance for these instructions; no provider
+with a image library, add about 0.8 KB. Prompt assertions are the acceptance for these instructions; no provider
 output or E2E is required.
 
 ## Design items and the AI

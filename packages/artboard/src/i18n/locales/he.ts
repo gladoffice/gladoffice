@@ -196,7 +196,7 @@ export default {
   Website: 'אתר',
   App: 'אפליקציה',
   Pages: 'עמודים',
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+  'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
     'קובץ zip עם קובצי HTML, תמונות, אסימוני עיצוב (design tokens) וקובץ README — פתח את index.html, או העבר אותו למפתח או לסוכן AI כדי לבנות על בסיסו.',
   Quality: 'איכות',
   'Transparent background': 'רקע שקוף',
@@ -449,7 +449,7 @@ export default {
   'Zoom level': 'רמת זום',
   'Fit width': 'התאמה לרוחב',
   'Could not load template': 'לא ניתן לטעון את התבנית',
-  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+  'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'לא ניתן להוריד {count} תמונות. יש לבדוק את החיבור ולפתוח שוב את התבנית.',
   '{count} pages': '{count} עמודים',
   'No templates available.': 'אין תבניות זמינות.',
@@ -728,7 +728,7 @@ export default {
   'Click to add title': 'לחץ כדי להוסיף כותרת',
   'Click to add subtitle': 'לחץ כדי להוסיף כותרת משנה',
   'Click to add text': 'לחץ כדי להוסיף טקסט',
-  'Paste as picture': 'הדבק כתמונה',
+  'Paste as image': 'הדבק כתמונה',
   'Slide Sorter': 'מיון שקופיות',
   Normal: 'רגיל',
   'Chart styles': 'סגנונות תרשים',
@@ -833,17 +833,16 @@ export default {
     'כדי לשמור PDF עם טקסט אמיתי, בחרו “שמירה כ-PDF” כמדפסת.',
   // ── format background
   'Format background': 'עיצוב רקע',
-  Picture: 'תמונה',
-  'Insert picture': 'הוספת תמונה',
-  'Remove picture': 'הסרת תמונה',
-  'Background picture': 'תמונת רקע',
+  'Insert image': 'הוספת תמונה',
+  'Remove image': 'הסרת תמונה',
+  'Background image': 'תמונת רקע',
   Stretch: 'מתיחה',
   Tile: 'אריחים',
   Transparency: 'שקיפות',
   'Hide background graphics': 'הסתרת גרפיקת רקע',
   'Reset background': 'איפוס רקע',
   'Background applied to all pages': 'הרקע הוחל על כל העמודים',
-  'That file is not a picture': 'הקובץ הזה אינו תמונה',
+  'That file is not an image': 'הקובץ הזה אינו תמונה',
   // ── paragraph
   'Decrease list level': 'הקטנת רמת רשימה',
   'Increase list level': 'הגדלת רמת רשימה',
@@ -878,7 +877,7 @@ export default {
   'Resume timer': 'המשך הטיימר',
   Time: 'שעה',
   // ── context menus
-  'Save as picture…': 'שמירה כתמונה…',
+  'Save as image…': 'שמירה כתמונה…',
   'Press {key} to paste': 'לחץ על {key} כדי להדביק',
   // ── slide master
   'Slide Master': 'תבנית בסיס לשקופיות',
@@ -1070,7 +1069,7 @@ export default {
   Recording: 'מקליט',
   'Stop recording': 'עצור הקלטה',
   'Remove background': 'הסר רקע',
-  'Edit picture': 'עריכת תמונה',
+  'Edit image': 'עריכת תמונה',
   SmartArt: 'SmartArt',
   'Vertical List': 'רשימה אנכית',
   'Basic Process': 'תהליך בסיסי',
@@ -1117,7 +1116,7 @@ export default {
   'By paragraph': 'לפי פסקה',
   'Paste: keep source formatting': 'הדבקה: שמור על עיצוב המקור',
   'Format background…': 'עיצוב רקע…',
-  'Change background picture…': 'שינוי תמונת רקע…',
+  'Change background image…': 'שינוי תמונת רקע…',
   'Text box options': 'אפשרויות תיבת טקסט',
   Autofit: 'התאמה אוטומטית',
   'Do not Autofit': 'ללא התאמה אוטומטית',
@@ -1174,7 +1173,7 @@ export default {
   'Dark variation': 'וריאציה כהה',
   down: 'למטה',
   up: 'למעלה',
-  'Picture or texture fill': 'מילוי תמונה או מרקם',
+  'Image or texture fill': 'מילוי תמונה או מרקם',
   'Shape styles': 'סגנונות צורה',
   'Colored outline': 'קו מתאר צבעוני',
   'Colored fill': 'מילוי צבעוני',
@@ -1464,7 +1463,7 @@ export default {
   // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'הייצוא הושלם. הגופנים הבאים לא הוטמעו, ולכן ייתכן שיוחלפו בגופן אחר במכשירים אחרים: {fonts}',
-  'Exported. Text in {fonts} is part of the page picture, not selectable text':
+  'Exported. Text in {fonts} is part of the page image, not selectable text':
     'הייצוא הושלם. הטקסט בגופנים {fonts} הוא חלק מתמונת העמוד ואינו ניתן לבחירה',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}': 'מוריד את ממיר המצגות… {percent}',
@@ -1479,15 +1478,15 @@ export default {
   'Use the template’s sample content': 'שימוש בתוכן הדוגמה של התבנית',
   'Replaces every slide': 'מחליף את כל השקופיות',
   'Template applied. Moved to the notes: {count}.': 'התבנית הוחלה. הועבר להערות: {count}.',
-  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+  'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'התבנית הוחלה. תמונות או אובייקטים ללא מסגרת, נשמר גודלם: {count}.',
-  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
     'התבנית הוחלה. הועבר להערות: {notes}. תמונות או אובייקטים שגודלם נשמר: {placed}.',
   'Apply to every page': 'החלה על כל העמודים',
   'Apply to this page': 'החלה על עמוד זה',
   'Template applied. Text with no place in it is on new pages: {count}.':
     'התבנית הוחלה. טקסט שאין לו מקום בתבנית נמצא בעמודים חדשים: {count}.',
-  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.':
     'התבנית הוחלה. טקסט שאין לו מקום בתבנית נמצא בעמודים חדשים: {pages}. תמונות או אובייקטים שגודלם נשמר: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'צבעי ערכת נושא',
@@ -1579,8 +1578,8 @@ export default {
   'Styles for you': 'סגנונות בשבילך',
   'Which do you like more?': 'איזו תמונה מוצאת חן בעיניך יותר?',
   'Round {n}': 'סבב {n}',
-  'The first picture': 'התמונה הראשונה',
-  'The second picture': 'התמונה השנייה',
+  'The first image': 'התמונה הראשונה',
+  'The second image': 'התמונה השנייה',
   'Start again': 'התחלה מחדש',
   'Back to the template’s design': 'חזרה לעיצוב התבנית',
   'Another template’s layout; your content stays.': 'פריסה של תבנית אחרת, עם התוכן שלך.',
@@ -1589,7 +1588,7 @@ export default {
   'The design could not be changed.': 'לא ניתן היה לשנות את העיצוב.',
   'Reset design': 'איפוס העיצוב',
   Suggested: 'מומלצות',
-  'Suggested pictures could not be loaded.': 'לא ניתן היה לטעון את התמונות המומלצות.',
+  'Suggested images could not be loaded.': 'לא ניתן היה לטעון את התמונות המומלצות.',
   Looks: 'מאפייני עיצוב',
   'Search looks': 'חיפוש מאפייני עיצוב',
   'Loading looks…': 'טוען מאפייני עיצוב…',
@@ -1785,7 +1784,7 @@ export default {
   'Drawings per second': 'ציורים בשנייה',
   Drawings: 'ציורים',
   'Ken Burns': 'קן ברנס',
-  'Slowly pushes in and pans across a picture.': 'מתקרב לאט ונע לרוחב התמונה.',
+  'Slowly pushes in and pans across an image.': 'מתקרב לאט ונע לרוחב התמונה.',
   Falling: 'נושרים',
   'Snow, petals, leaves or bubbles drift across it.': 'שלג, עלי כותרת, עלים או בועות נסחפים מעליו.',
   'What falls': 'מה נושר',
@@ -1847,7 +1846,7 @@ export default {
   'Grid columns': 'עמודות רשת',
   'Its columns rise into place one after another.': 'העמודות שלו עולות למקומן זו אחר זו.',
   Parts: 'חלקים',
-  'The parts of a picture or group appear one by one.': 'חלקי תמונה או קבוצה מופיעים אחד אחד.',
+  'The parts of an image or group appear one by one.': 'חלקי תמונה או קבוצה מופיעים אחד אחד.',
   'Each part': 'כל חלק',
   Fan: 'מניפה',
   'Opens like a fan from its center, in mirrored pairs.': 'נפתח כמו מניפה ממרכזו, בזוגות מראה.',
@@ -1890,7 +1889,7 @@ export default {
   Speed: 'מהירות',
   Gap: 'מרווח',
   'Deep fry': 'טיגון עמוק',
-  'Colors pulse and the picture jitters.': 'צבעים פועמים והתמונה רועדת.',
+  'Colors pulse and the image jitters.': 'צבעים פועמים והתמונה רועדת.',
   Blink: 'הבהוב',
   'Blinks on and off, as on old web pages.': 'מהבהב ונעלם, כמו בדפי אינטרנט ישנים.',
   Rate: 'קצב',
@@ -1919,7 +1918,7 @@ export default {
   Lift: 'הרמה',
   'Rises and casts a deeper shadow under the pointer.': 'עולה ומטיל צל עמוק יותר מתחת למצביע.',
   'Zoom in frame': 'זום בתוך מסגרת',
-  'The picture grows a little inside its frame.': 'התמונה גדלה מעט בתוך המסגרת שלה.',
+  'The image grows a little inside its frame.': 'התמונה גדלה מעט בתוך המסגרת שלה.',
   Fill: 'מילוי',
   'Fills with color from the side the pointer comes in.': 'מתמלא בצבע מהצד שממנו המצביע נכנס.',
   'An underline draws under a link.': 'קו תחתון מצויר מתחת לקישור.',
@@ -1936,7 +1935,7 @@ export default {
   'Pull out': 'התרחקות',
   'The camera starts close and pulls back.': 'המצלמה מתחילה קרוב ומתרחקת.',
   '2.5D parallax': 'פרלקסה 2.5D',
-  'Only the pictures move, cut-outs apart from their ground.':
+  'Only the images move, cut-outs apart from their ground.':
     'רק התמונות זזות, חיתוכים נפרדים מהרקע שלהם.',
   'The new page fades in.': 'העמוד החדש מופיע בהדרגה.',
   'The new page pushes the old one off.': 'העמוד החדש דוחף את הישן החוצה.',
@@ -2106,8 +2105,7 @@ export default {
   'Appears row by row, as if woven.': 'מופיע שורה אחר שורה, כאילו נארג.',
   'Row height': 'גובה שורה',
   'Slides in leaning, then kicks level.': 'מחליק פנימה בהטיה, ואז מתיישר בבעיטה.',
-  'A divider sweeps across to show the picture after.':
-    'מחיצה עוברת לרוחב וחושפת את תמונת ה״אחרי״.',
+  'A divider sweeps across to show the image after.': 'מחיצה עוברת לרוחב וחושפת את תמונת ה״אחרי״.',
   'Stops at': 'נעצר ב-',
   'Handle color': 'צבע הידית',
   'Swings from its pivot and slowly comes to rest.': 'מתנדנד סביב נקודת התלייה ונרגע לאט.',
@@ -2230,7 +2228,7 @@ export default {
   'Sprayed on, as with a spray can.': 'מרוסס כמו מתרסיס.',
   Stencil: 'סטנסיל',
   'Pixel resolve': 'חידוד פיקסלים',
-  'Blocky pixels halve in size until the picture is sharp.':
+  'Blocky pixels halve in size until the image is sharp.':
     'פיקסלים בלוקיים קטנים בחצי בכל שלב עד שהתמונה חדה.',
   'Start block': 'בלוק התחלתי',
   Steps: 'שלבים',
@@ -2247,8 +2245,7 @@ export default {
   'Split color slices jump, then lock in place.': 'פרוסות צבע מפוצלות קופצות ואז ננעלות במקומן.',
   Slices: 'פרוסות',
   'CRT on': 'הפעלת CRT',
-  'Switches on like an old screen: a line opens to the picture.':
-    'נדלק כמו מסך ישן: קו נפתח לתמונה.',
+  'Switches on like an old screen: a line opens to the image.': 'נדלק כמו מסך ישן: קו נפתח לתמונה.',
   Scanlines: 'קווי סריקה',
   'Smear in': 'כניסה עם מריחה',
   'Flies in fast with a smear and a tiny overshoot.': 'עף פנימה במהירות עם מריחה וחריגה קטנה.',
@@ -2353,7 +2350,7 @@ export default {
   Original: 'מקורי',
   'Focal point': 'נקודת מוקד',
   'Set focal point': 'הגדרת נקודת מוקד',
-  'Click the picture where its subject is': 'לחיצה בתמונה על הנושא המרכזי שלה',
+  'Click the image where its subject is': 'לחיצה בתמונה על הנושא המרכזי שלה',
   'Sticky call to action': 'קריאה לפעולה מקובעת',
   '{name}: {width} × {height} px': '{name}: {width} × {height} פיקסלים',
   Laptop: 'מחשב נייד',
@@ -2412,18 +2409,18 @@ export default {
   'Send to {name}': 'שליחה אל {name}',
   'Send to AI': 'שליחה ל-AI',
   'Sent. Ask {name} to check your annotations.': 'נשלח. בקש מ-{name} לבדוק את הסימונים שלך.',
-  'The annotated picture could not be made. Try again.':
+  'The annotated image could not be made. Try again.':
     'לא ניתן היה ליצור את התמונה עם הסימונים. נסה שוב.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'הערות בעמוד {page}: {marks} סימונים, {pins} סיכות',
   'Too many marks to send. Remove some and try again.':
     'יש יותר מדי סימונים לשליחה. מחקו חלק מהם ונסו שוב.',
-  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+  'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
     'המודל בהגדרות AI אינו יכול לקרוא תמונות: הוא מקבל את הסימונים וההערות שלך כטקסט בלבד.',
   'Measured text': 'הטקסט נמדד',
-  'Found {count} pictures': 'נמצאו {count} תמונות',
-  'Replaced a picture': 'תמונה הוחלפה',
-  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+  'Found {count} images': 'נמצאו {count} תמונות',
+  'Replaced an image': 'תמונה הוחלפה',
+  'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'לחצו בתמונה על הנושא המרכזי שלה, או הזיזו את הנקודה במקשי החצים ולחצו על Enter',
   'Copy error details': 'העתקת פרטי השגיאה',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
@@ -2469,6 +2466,6 @@ export default {
   'Slides with their notes': 'שקופיות עם ההערות שלהן',
   Word: 'Word',
   'Editable document (.docx)': 'מסמך הניתן לעריכה (.docx)',
-  'Edit picture in a new tab': 'עריכת תמונה בכרטיסייה חדשה',
+  'Edit image in a new tab': 'עריכת תמונה בכרטיסייה חדשה',
   'Edit in the Music editor': 'עריכה בעורך המוזיקה',
 } satisfies Record<MessageKey, string>

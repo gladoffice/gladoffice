@@ -36,7 +36,7 @@
     },
     {
       "label": "Kind of file",
-      "value": "A ZIP archive of XML parts, pictures and other media",
+      "value": "A ZIP archive of XML parts, images and other media",
       "src": [
         "general: Office Open XML Open Packaging Conventions, ECMA-376 Part 2"
       ]
@@ -72,7 +72,7 @@
           ]
         },
         {
-          "text": "`word/document.xml`, the body text, tables and the place of every picture.",
+          "text": "`word/document.xml`, the body text, tables and the place of every image.",
           "src": [
             "general: WordprocessingML, ECMA-376 Part 1"
           ]
@@ -90,7 +90,7 @@
           ]
         },
         {
-          "text": "`word/media/` with the pictures, and `docProps/` with the title, author and dates.",
+          "text": "`word/media/` with the images, and `docProps/` with the title, author and dates.",
           "src": [
             "general: Open Packaging Conventions, ECMA-376"
           ]

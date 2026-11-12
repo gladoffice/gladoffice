@@ -615,7 +615,7 @@
                   <button
                     type="button"
                     class="overflow-hidden rounded-xl border border-ink-100 bg-ink-50 transition-transform hover:scale-[1.01] hover:shadow-lg focus-visible:outline-2 focus-visible:outline-brand-500"
-                    aria-label={side === 'a' ? t('The first picture') : t('The second picture')}
+                    aria-label={side === 'a' ? t('The first image') : t('The second image')}
                     onclick={() => choose(side)}
                     data-round-side={side}
                   >

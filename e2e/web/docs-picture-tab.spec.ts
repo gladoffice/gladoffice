@@ -129,7 +129,7 @@ test('Docs Picture Format resets intrinsic size and preserves picture dialog lau
     await expect(dialog).toHaveCount(0)
   }
   const chooser = page.waitForEvent('filechooser')
-  await tab.getByRole('button', { name: 'Replace Picture', exact: true }).click()
+  await tab.getByRole('button', { name: 'Replace Image', exact: true }).click()
   await (await chooser).setFiles([])
   const cancelled = await saveDownload(page, testInfo, 'picture-replace-cancelled.docx')
   expect(cancelled.bytes.equals(saved.bytes)).toBe(true)

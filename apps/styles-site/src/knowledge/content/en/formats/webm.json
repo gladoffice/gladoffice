@@ -46,7 +46,7 @@
     {
       "h2": "What a WebM file is",
       "paragraphs": [
-        "WebM is a restricted form of the Matroska container. It allows only royalty-free codecs: VP8, VP9 or AV1 for the picture and Vorbis or Opus for the sound. Anyone can write and play it without a licence.",
+        "WebM is a restricted form of the Matroska container. It allows only royalty-free codecs: VP8, VP9 or AV1 for the image and Vorbis or Opus for the sound. Anyone can write and play it without a licence.",
         "Web pages use WebM for video, and the browser's own recorder (`MediaRecorder`) writes it, so screen and camera recordings made in a browser are often WebM files."
       ],
       "src": [
@@ -72,7 +72,7 @@
           ]
         },
         {
-          "text": "A WebM saved as MP4 keeps its VP9, AV1 or VP8 picture when the whole video is saved, because MP4 can hold these codecs too.",
+          "text": "A WebM saved as MP4 keeps its VP9, AV1 or VP8 image when the whole video is saved, because MP4 can hold these codecs too.",
           "src": [
             "packages/viewer-video/src/encode.ts copy boundaryTolerance 0",
             "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat VIDEO_CODECS"

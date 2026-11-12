@@ -381,8 +381,8 @@ export const en = {
   Website: 'Website',
   App: 'App',
   Pages: 'Pages',
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
-    'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.',
+  'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+    'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.',
   Quality: 'Quality',
   'Transparent background': 'Transparent background',
   'Exact layout': 'Exact layout',
@@ -534,8 +534,8 @@ export const en = {
   // ── export
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Exported. Not embedded, so other devices may show another font: {fonts}',
-  'Exported. Text in {fonts} is part of the page picture, not selectable text':
-    'Exported. Text in {fonts} is part of the page picture, not selectable text',
+  'Exported. Text in {fonts} is part of the page image, not selectable text':
+    'Exported. Text in {fonts} is part of the page image, not selectable text',
   pages: 'pages',
   template: 'template',
   // ── fonts
@@ -613,7 +613,7 @@ export const en = {
   Recording: 'Recording',
   'Stop recording': 'Stop recording',
   'Remove background': 'Remove background',
-  'Edit picture': 'Edit picture',
+  'Edit image': 'Edit image',
   SmartArt: 'SmartArt',
   'Vertical List': 'Vertical List',
   'Basic Process': 'Basic Process',
@@ -718,8 +718,8 @@ export const en = {
   'Zoom level': 'Zoom level',
   'Fit width': 'Fit width',
   'Could not load template': 'Could not load template',
-  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+  'Images that could not be downloaded: {count}. Check your connection and open the template again.':
+    'Images that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': '{count} pages',
   'No templates available.': 'No templates available.',
   'Search templates': 'Search templates',
@@ -784,16 +784,16 @@ export const en = {
   'Replaces every slide': 'Replaces every slide',
   'Template applied. Moved to the notes: {count}.':
     'Template applied. Moved to the notes: {count}.',
-  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
-    'Template applied. Pictures or objects with no frame, kept at their size: {count}.',
-  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
-    'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.',
+  'Template applied. Images or objects with no frame, kept at their size: {count}.':
+    'Template applied. Images or objects with no frame, kept at their size: {count}.',
+  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
+    'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.',
   'Apply to every page': 'Apply to every page',
   'Apply to this page': 'Apply to this page',
   'Template applied. Text with no place in it is on new pages: {count}.':
     'Template applied. Text with no place in it is on new pages: {count}.',
-  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
-    'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.',
+  'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.':
+    'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.',
   center: 'center',
   Templates: 'Templates',
   Elements: 'Elements',
@@ -1127,10 +1127,10 @@ export const en = {
   'Click to add title': 'Click to add title',
   'Click to add subtitle': 'Click to add subtitle',
   'Click to add text': 'Click to add text',
-  'Paste as picture': 'Paste as picture',
+  'Paste as image': 'Paste as image',
   'Paste: keep source formatting': 'Paste: keep source formatting',
   'Format background…': 'Format background…',
-  'Change background picture…': 'Change background picture…',
+  'Change background image…': 'Change background image…',
   'Slide Sorter': 'Slide Sorter',
   Normal: 'Normal',
   'Chart styles': 'Chart styles',
@@ -1238,17 +1238,16 @@ export const en = {
     'To save a PDF with real text, choose “Save as PDF” as the printer.',
   // ── format background
   'Format background': 'Format background',
-  Picture: 'Picture',
-  'Insert picture': 'Insert picture',
-  'Remove picture': 'Remove picture',
-  'Background picture': 'Background picture',
+  'Insert image': 'Insert image',
+  'Remove image': 'Remove image',
+  'Background image': 'Background image',
   Stretch: 'Stretch',
   Tile: 'Tile',
   Transparency: 'Transparency',
   'Hide background graphics': 'Hide background graphics',
   'Reset background': 'Reset background',
   'Background applied to all pages': 'Background applied to all pages',
-  'That file is not a picture': 'That file is not a picture',
+  'That file is not an image': 'That file is not an image',
   // ── paragraph
   'Decrease list level': 'Decrease list level',
   'Increase list level': 'Increase list level',
@@ -1283,7 +1282,7 @@ export const en = {
   'Resume timer': 'Resume timer',
   Time: 'Time',
   // ── context menus
-  'Save as picture…': 'Save as picture…',
+  'Save as image…': 'Save as image…',
   'Press {key} to paste': 'Press {key} to paste',
   // ── slide master
   'Slide Master': 'Slide Master',
@@ -1521,7 +1520,7 @@ export const en = {
   down: 'down',
   up: 'up',
   // ── picture and texture fill
-  'Picture or texture fill': 'Picture or texture fill',
+  'Image or texture fill': 'Image or texture fill',
   // ── shape styles
   'Shape styles': 'Shape styles',
   'Colored outline': 'Colored outline',
@@ -1591,7 +1590,7 @@ export const en = {
   'The design could not be changed.': 'The design could not be changed.',
   'Reset design': 'Reset design',
   Suggested: 'Suggested',
-  'Suggested pictures could not be loaded.': 'Suggested pictures could not be loaded.',
+  'Suggested images could not be loaded.': 'Suggested images could not be loaded.',
   // ── style picker (stylepick step 5)
   'As designed': 'As designed',
   'Choose a style': 'Choose a style',
@@ -1639,8 +1638,8 @@ export const en = {
   'Styles for you': 'Styles for you',
   'Which do you like more?': 'Which do you like more?',
   'Round {n}': 'Round {n}',
-  'The first picture': 'The first picture',
-  'The second picture': 'The second picture',
+  'The first image': 'The first image',
+  'The second image': 'The second image',
   'Start again': 'Start again',
   // ── animate panel: effect names and descriptions
   Loops: 'Loops',
@@ -1818,7 +1817,7 @@ export const en = {
   'Drawings per second': 'Drawings per second',
   Drawings: 'Drawings',
   'Ken Burns': 'Ken Burns',
-  'Slowly pushes in and pans across a picture.': 'Slowly pushes in and pans across a picture.',
+  'Slowly pushes in and pans across an image.': 'Slowly pushes in and pans across an image.',
   Falling: 'Falling',
   'Snow, petals, leaves or bubbles drift across it.':
     'Snow, petals, leaves or bubbles drift across it.',
@@ -1886,8 +1885,8 @@ export const en = {
   'Its columns rise into place one after another.':
     'Its columns rise into place one after another.',
   Parts: 'Parts',
-  'The parts of a picture or group appear one by one.':
-    'The parts of a picture or group appear one by one.',
+  'The parts of an image or group appear one by one.':
+    'The parts of an image or group appear one by one.',
   'Each part': 'Each part',
   Fan: 'Fan',
   'Opens like a fan from its center, in mirrored pairs.':
@@ -1935,7 +1934,7 @@ export const en = {
   Speed: 'Speed',
   Gap: 'Gap',
   'Deep fry': 'Deep fry',
-  'Colors pulse and the picture jitters.': 'Colors pulse and the picture jitters.',
+  'Colors pulse and the image jitters.': 'Colors pulse and the image jitters.',
   Blink: 'Blink',
   'Blinks on and off, as on old web pages.': 'Blinks on and off, as on old web pages.',
   Rate: 'Rate',
@@ -1967,7 +1966,7 @@ export const en = {
   'Rises and casts a deeper shadow under the pointer.':
     'Rises and casts a deeper shadow under the pointer.',
   'Zoom in frame': 'Zoom in frame',
-  'The picture grows a little inside its frame.': 'The picture grows a little inside its frame.',
+  'The image grows a little inside its frame.': 'The image grows a little inside its frame.',
   Fill: 'Fill',
   'Fills with color from the side the pointer comes in.':
     'Fills with color from the side the pointer comes in.',
@@ -1985,8 +1984,8 @@ export const en = {
   'Pull out': 'Pull out',
   'The camera starts close and pulls back.': 'The camera starts close and pulls back.',
   '2.5D parallax': '2.5D parallax',
-  'Only the pictures move, cut-outs apart from their ground.':
-    'Only the pictures move, cut-outs apart from their ground.',
+  'Only the images move, cut-outs apart from their ground.':
+    'Only the images move, cut-outs apart from their ground.',
   'The new page fades in.': 'The new page fades in.',
   'The new page pushes the old one off.': 'The new page pushes the old one off.',
   'A straight edge sweeps the new page in.': 'A straight edge sweeps the new page in.',
@@ -2168,8 +2167,8 @@ export const en = {
   'Appears row by row, as if woven.': 'Appears row by row, as if woven.',
   'Row height': 'Row height',
   'Slides in leaning, then kicks level.': 'Slides in leaning, then kicks level.',
-  'A divider sweeps across to show the picture after.':
-    'A divider sweeps across to show the picture after.',
+  'A divider sweeps across to show the image after.':
+    'A divider sweeps across to show the image after.',
   'Stops at': 'Stops at',
   'Handle color': 'Handle color',
   'Swings from its pivot and slowly comes to rest.':
@@ -2302,8 +2301,8 @@ export const en = {
   'Sprayed on, as with a spray can.': 'Sprayed on, as with a spray can.',
   Stencil: 'Stencil',
   'Pixel resolve': 'Pixel resolve',
-  'Blocky pixels halve in size until the picture is sharp.':
-    'Blocky pixels halve in size until the picture is sharp.',
+  'Blocky pixels halve in size until the image is sharp.':
+    'Blocky pixels halve in size until the image is sharp.',
   'Start block': 'Start block',
   Steps: 'Steps',
   'Key block': 'Key block',
@@ -2319,8 +2318,8 @@ export const en = {
   'Split color slices jump, then lock in place.': 'Split color slices jump, then lock in place.',
   Slices: 'Slices',
   'CRT on': 'CRT on',
-  'Switches on like an old screen: a line opens to the picture.':
-    'Switches on like an old screen: a line opens to the picture.',
+  'Switches on like an old screen: a line opens to the image.':
+    'Switches on like an old screen: a line opens to the image.',
   Scanlines: 'Scanlines',
   'Smear in': 'Smear in',
   'Flies in fast with a smear and a tiny overshoot.':
@@ -2428,7 +2427,7 @@ export const en = {
   Original: 'Original',
   'Focal point': 'Focal point',
   'Set focal point': 'Set focal point',
-  'Click the picture where its subject is': 'Click the picture where its subject is',
+  'Click the image where its subject is': 'Click the image where its subject is',
   'Sticky call to action': 'Sticky call to action',
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Laptop',
@@ -2489,20 +2488,20 @@ export const en = {
   'Send to {name}': 'Send to {name}',
   'Send to AI': 'Send to AI',
   'Sent. Ask {name} to check your annotations.': 'Sent. Ask {name} to check your annotations.',
-  'The annotated picture could not be made. Try again.':
-    'The annotated picture could not be made. Try again.',
+  'The annotated image could not be made. Try again.':
+    'The annotated image could not be made. Try again.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Annotations on page {page}: marks {marks}, pins {pins}',
   'Too many marks to send. Remove some and try again.':
     'Too many marks to send. Remove some and try again.',
-  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
-    'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.',
+  'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
+    'The model in your AI settings cannot read images: it gets your marks and notes as text only.',
   // ── agent activity (the AI panel's tool summaries)
   'Measured text': 'Measured text',
-  'Found {count} pictures': 'Found {count} pictures',
-  'Replaced a picture': 'Replaced a picture',
-  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
-    'Click the picture where its subject is, or move the point with the arrow keys and press Enter',
+  'Found {count} images': 'Found {count} images',
+  'Replaced an image': 'Replaced an image',
+  'Click the image where its subject is, or move the point with the arrow keys and press Enter':
+    'Click the image where its subject is, or move the point with the arrow keys and press Enter',
   'Copy error details': 'Copy error details',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'This file cannot be opened: one of its parts is larger than {limit} MB.',
@@ -2548,7 +2547,7 @@ export const en = {
   'Slides with their notes': 'Slides with their notes',
   Word: 'Word',
   'Editable document (.docx)': 'Editable document (.docx)',
-  'Edit picture in a new tab': 'Edit picture in a new tab',
+  'Edit image in a new tab': 'Edit image in a new tab',
   'Edit in the Music editor': 'Edit in the Music editor',
 }
 

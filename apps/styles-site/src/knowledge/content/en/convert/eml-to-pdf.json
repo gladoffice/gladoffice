@@ -76,7 +76,7 @@
   ],
   "changes": [
     {
-      "text": "The HTML layout is not kept: colours, columns, tables and pictures in the body are not drawn. The PDF holds the text only.",
+      "text": "The HTML layout is not kept: colours, columns, tables and images in the body are not drawn. The PDF holds the text only.",
       "src": [
         "docs/spec/viewers.md › Email",
         "packages/viewer-email/src/email-pdf.ts"
@@ -110,7 +110,7 @@
   "faq": [
     {
       "q": "Does the PDF look like the email in my mail program?",
-      "a": "No. It is a clean text version: the subject, the headers and the message text on A4 pages. Colours, pictures and the HTML layout are left out.",
+      "a": "No. It is a clean text version: the subject, the headers and the message text on A4 pages. Colours, images and the HTML layout are left out.",
       "src": [
         "docs/spec/viewers.md › Email",
         "packages/viewer-email/src/text-pdf.ts"

@@ -2,14 +2,14 @@
   "title": "Convert WebM to GIF free, in your browser, no upload | GladOffice",
   "description": "Turn a WebM screen or browser recording into a looping GIF on your own device. 15 frames a second, up to 480 px wide. Free, no upload, no account.",
   "h1": "Convert WebM to GIF",
-  "lead": "Turn a WebM recording into a GIF that shows inline wherever a picture does. The conversion runs in your browser.",
+  "lead": "Turn a WebM recording into a GIF that shows inline wherever an image does. The conversion runs in your browser.",
   "app": "video",
   "why": {
     "h2": "Why convert WebM to GIF",
     "text": "Browser-based screen recorders and the browser's own recorder save WebM. Many issue trackers, chat apps and document editors show a GIF inline but not a WebM.",
     "src": [
       "general: MediaStream Recording API, W3C",
-      "general: GIF89a, inline animated pictures"
+      "general: GIF89a, inline animated images"
     ]
   },
   "steps": [
@@ -59,7 +59,7 @@
       ]
     },
     {
-      "text": "The picture size, up to 480 px wide.",
+      "text": "The image size, up to 480 px wide.",
       "src": [
         "packages/viewer-video/src/gif.ts gifSize"
       ]
@@ -96,7 +96,7 @@
     {
       "h2": "GIF or MP4",
       "paragraphs": [
-        "A GIF is larger than the same clip as video and has no sound. When the place you share to accepts video, [WebM to MP4](convert/webm-to-mp4) gives a smaller file. Choose GIF for short silent loops that must show as a picture."
+        "A GIF is larger than the same clip as video and has no sound. When the place you share to accepts video, [WebM to MP4](convert/webm-to-mp4) gives a smaller file. Choose GIF for short silent loops that must show as an image."
       ],
       "src": [
         "general: GIF LZW compression compared with video codecs",

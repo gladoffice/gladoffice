@@ -100,7 +100,7 @@
     {
       "glyph": "file-code",
       "title": "Clean HTML and CSS",
-      "text": "Responsive pages export with flexbox and media queries. Buttons become links or `<button>` elements, and plain shapes become CSS rather than pictures.",
+      "text": "Responsive pages export with flexbox and media queries. Buttons become links or `<button>` elements, and plain shapes become CSS rather than images.",
       "src": [
         "docs/spec/editors.md › Website & App design › Export",
         "docs/spec/editors.md › Website & App design › Semantic boxes and links"
@@ -120,12 +120,12 @@
     {
       "h2": "Folder or single file",
       "paragraphs": [
-        "The website folder is a ZIP with `index.html`, the other pages, shared CSS and JavaScript, design tokens, and the fonts and pictures the pages use. Links between files are relative, so the site works after you extract it. A README describes the pages for a developer or an AI agent.",
-        "The single HTML file carries every style, script, font and picture inside one file. Each page becomes a section, and links between pages become links inside the file."
+        "The website folder is a ZIP with `index.html`, the other pages, shared CSS and JavaScript, design tokens, and the fonts and images the pages use. Links between files are relative, so the site works after you extract it. A README describes the pages for a developer or an AI agent.",
+        "The single HTML file carries every style, script, font and image inside one file. Each page becomes a section, and links between pages become links inside the file."
       ],
       "src": [
         "docs/spec/editors.md › Design › HTML export formats",
-        "packages/artboard/src/i18n/en.ts 'A zip with HTML files, pictures, design tokens and a README'"
+        "packages/artboard/src/i18n/en.ts 'A zip with HTML files, images, design tokens and a README'"
       ]
     },
     {

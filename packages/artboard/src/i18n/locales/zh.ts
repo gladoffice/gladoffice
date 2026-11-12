@@ -196,7 +196,7 @@ export default {
   Website: '网站',
   App: '应用',
   Pages: '页数',
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+  'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
     '包含HTML文件、图片、设计令牌和README的zip压缩包。打开index.html即可查看，也可以交给开发者或AI智能体继续开发。',
   Quality: '质量',
   'Transparent background': '透明背景',
@@ -446,7 +446,7 @@ export default {
   'Zoom level': '缩放级别',
   'Fit width': '适应宽度',
   'Could not load template': '无法加载模板',
-  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+  'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     '有{count}张图片无法下载。请检查网络连接并重新打开模板。',
   '{count} pages': '{count}页',
   'No templates available.': '暂无可用模板。',
@@ -725,7 +725,7 @@ export default {
   'Click to add title': '单击此处添加标题',
   'Click to add subtitle': '单击此处添加副标题',
   'Click to add text': '单击此处添加文本',
-  'Paste as picture': '粘贴为图片',
+  'Paste as image': '粘贴为图片',
   'Slide Sorter': '幻灯片浏览',
   Normal: '普通',
   'Chart styles': '图表样式',
@@ -829,17 +829,16 @@ export default {
     '要保存带真实文本的PDF，请选择“另存为PDF”作为打印机。',
   // ── format background
   'Format background': '设置背景格式',
-  Picture: '图片',
-  'Insert picture': '插入图片',
-  'Remove picture': '删除图片',
-  'Background picture': '背景图片',
+  'Insert image': '插入图片',
+  'Remove image': '删除图片',
+  'Background image': '背景图片',
   Stretch: '拉伸',
   Tile: '平铺',
   Transparency: '透明度',
   'Hide background graphics': '隐藏背景图形',
   'Reset background': '重置背景',
   'Background applied to all pages': '背景已应用到所有页面',
-  'That file is not a picture': '该文件不是图片',
+  'That file is not an image': '该文件不是图片',
   // ── paragraph
   'Decrease list level': '降低列表级别',
   'Increase list level': '提高列表级别',
@@ -874,7 +873,7 @@ export default {
   'Resume timer': '继续计时',
   Time: '当前时间',
   // ── context menus
-  'Save as picture…': '另存为图片…',
+  'Save as image…': '另存为图片…',
   'Press {key} to paste': '按{key}粘贴',
   // ── slide master
   'Slide Master': '幻灯片母版',
@@ -1065,7 +1064,7 @@ export default {
   Recording: '正在录制',
   'Stop recording': '停止录制',
   'Remove background': '删除背景',
-  'Edit picture': '编辑图片',
+  'Edit image': '编辑图片',
   SmartArt: 'SmartArt',
   'Vertical List': '垂直列表',
   'Basic Process': '基本流程',
@@ -1112,7 +1111,7 @@ export default {
   'By paragraph': '按段落',
   'Paste: keep source formatting': '粘贴：保留源格式',
   'Format background…': '设置背景格式…',
-  'Change background picture…': '更改背景图片…',
+  'Change background image…': '更改背景图片…',
   'Text box options': '文本框选项',
   Autofit: '自动调整',
   'Do not Autofit': '不自动调整',
@@ -1169,7 +1168,7 @@ export default {
   'Dark variation': '深色变体',
   down: '向下',
   up: '向上',
-  'Picture or texture fill': '图片或纹理填充',
+  'Image or texture fill': '图片或纹理填充',
   'Shape styles': '形状样式',
   'Colored outline': '彩色描边',
   'Colored fill': '彩色填充',
@@ -1458,7 +1457,7 @@ export default {
   // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     '已导出。字体未嵌入，其他设备可能显示为其他字体：{fonts}',
-  'Exported. Text in {fonts} is part of the page picture, not selectable text':
+  'Exported. Text in {fonts} is part of the page image, not selectable text':
     '已导出。{fonts}的文字已成为页面图像的一部分，无法选中',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}': '正在下载幻灯片转换器… {percent}',
@@ -1473,15 +1472,15 @@ export default {
   'Use the template’s sample content': '使用模板的示例内容',
   'Replaces every slide': '替换所有幻灯片',
   'Template applied. Moved to the notes: {count}.': '已应用模板。已移至备注：{count}。',
-  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+  'Template applied. Images or objects with no frame, kept at their size: {count}.':
     '已应用模板。无对应框架、保持原尺寸的图片或对象：{count}。',
-  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
     '已应用模板。已移至备注：{notes}。保持原尺寸的图片或对象：{placed}。',
   'Apply to every page': '应用到所有页面',
   'Apply to this page': '应用到此页面',
   'Template applied. Text with no place in it is on new pages: {count}.':
     '已应用模板。模板中无处放置的文字已放在新页面：{count}。',
-  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.':
     '已应用模板。模板中无处放置的文字已放在新页面：{pages}。保持原尺寸的图片或对象：{placed}。',
   // ── theme colours in the colour picker
   'Theme colors': '主题颜色',
@@ -1572,8 +1571,8 @@ export default {
   'Styles for you': '适合你的风格',
   'Which do you like more?': '你更喜欢哪张？',
   'Round {n}': '第{n}轮',
-  'The first picture': '第一张图片',
-  'The second picture': '第二张图片',
+  'The first image': '第一张图片',
+  'The second image': '第二张图片',
   'Start again': '重新开始',
   'Back to the template’s design': '恢复模板的原始设计',
   'Another template’s layout; your content stays.': '使用另一个模板的版式，保留你的内容。',
@@ -1582,7 +1581,7 @@ export default {
   'The design could not be changed.': '无法更改设计。',
   'Reset design': '重置设计',
   Suggested: '推荐',
-  'Suggested pictures could not be loaded.': '无法加载推荐图片。',
+  'Suggested images could not be loaded.': '无法加载推荐图片。',
   Looks: '视觉',
   'Search looks': '搜索视觉特征',
   'Loading looks…': '正在加载视觉特征…',
@@ -1775,7 +1774,7 @@ export default {
   'Drawings per second': '每秒画面数',
   Drawings: '画面数',
   'Ken Burns': '肯·伯恩斯效果',
-  'Slowly pushes in and pans across a picture.': '缓缓推近并在图片上平移。',
+  'Slowly pushes in and pans across an image.': '缓缓推近并在图片上平移。',
   Falling: '飘落',
   'Snow, petals, leaves or bubbles drift across it.': '雪花、花瓣、树叶或气泡从其上飘过。',
   'What falls': '飘落物',
@@ -1837,7 +1836,7 @@ export default {
   'Grid columns': '网格列',
   'Its columns rise into place one after another.': '各列依次升起就位。',
   Parts: '分部',
-  'The parts of a picture or group appear one by one.': '图片或组合的各部分逐个出现。',
+  'The parts of an image or group appear one by one.': '图片或组合的各部分逐个出现。',
   'Each part': '每部分的效果',
   Fan: '扇形展开',
   'Opens like a fan from its center, in mirrored pairs.': '从中心像扇子一样成对对称展开。',
@@ -1878,7 +1877,7 @@ export default {
   Speed: '速度',
   Gap: '间隔',
   'Deep fry': '电子包浆',
-  'Colors pulse and the picture jitters.': '色彩脉动，画面抖动。',
+  'Colors pulse and the image jitters.': '色彩脉动，画面抖动。',
   Blink: '闪烁',
   'Blinks on and off, as on old web pages.': '像老网页那样忽明忽灭。',
   Rate: '频率',
@@ -1907,7 +1906,7 @@ export default {
   Lift: '抬起',
   'Rises and casts a deeper shadow under the pointer.': '指针悬停时上浮并投下更深的阴影。',
   'Zoom in frame': '框内缩放',
-  'The picture grows a little inside its frame.': '图片在框内略微放大。',
+  'The image grows a little inside its frame.': '图片在框内略微放大。',
   Fill: '填充',
   'Fills with color from the side the pointer comes in.': '从指针进入的一侧开始填充颜色。',
   'An underline draws under a link.': '链接下方画出下划线。',
@@ -1923,7 +1922,7 @@ export default {
   'Pull out': '拉远',
   'The camera starts close and pulls back.': '镜头从近处开始，逐渐拉远。',
   '2.5D parallax': '2.5D视差',
-  'Only the pictures move, cut-outs apart from their ground.': '只有图片会移动，抠图与其背景分开。',
+  'Only the images move, cut-outs apart from their ground.': '只有图片会移动，抠图与其背景分开。',
   'The new page fades in.': '新页面淡入。',
   'The new page pushes the old one off.': '新页面把旧页面推出画面。',
   'A straight edge sweeps the new page in.': '一条直边扫过，带出新页面。',
@@ -2083,7 +2082,7 @@ export default {
   'Appears row by row, as if woven.': '逐行出现，像编织一样。',
   'Row height': '每行高度',
   'Slides in leaning, then kicks level.': '倾斜着滑入，随后猛然摆正。',
-  'A divider sweeps across to show the picture after.': '分隔条扫过，显示“之后”的图片。',
+  'A divider sweeps across to show the image after.': '分隔条扫过，显示“之后”的图片。',
   'Stops at': '停止于',
   'Handle color': '手柄颜色',
   'Swings from its pivot and slowly comes to rest.': '绕支点摆动，然后慢慢停下。',
@@ -2202,7 +2201,7 @@ export default {
   'Sprayed on, as with a spray can.': '像用喷漆罐一样喷上去。',
   Stencil: '模板',
   'Pixel resolve': '像素还原',
-  'Blocky pixels halve in size until the picture is sharp.': '块状像素逐级减半，直至画面清晰。',
+  'Blocky pixels halve in size until the image is sharp.': '块状像素逐级减半，直至画面清晰。',
   'Start block': '起始块大小',
   Steps: '步数',
   'Key block': '主版',
@@ -2217,7 +2216,7 @@ export default {
   'Split color slices jump, then lock in place.': '分离的色片跳动，然后定格到位。',
   Slices: '切片数',
   'CRT on': 'CRT开机',
-  'Switches on like an old screen: a line opens to the picture.':
+  'Switches on like an old screen: a line opens to the image.':
     '像老式显示器一样开机：一条线展开成画面。',
   Scanlines: '扫描线',
   'Smear in': '拖影飞入',
@@ -2318,7 +2317,7 @@ export default {
   Original: '原始比例',
   'Focal point': '焦点',
   'Set focal point': '设置焦点',
-  'Click the picture where its subject is': '点击图片中主体所在的位置',
+  'Click the image where its subject is': '点击图片中主体所在的位置',
   'Sticky call to action': '吸底行动按钮',
   '{name}: {width} × {height} px': '{name}：{width} × {height}像素',
   Laptop: '笔记本电脑',
@@ -2377,16 +2376,16 @@ export default {
   'Send to {name}': '发送给{name}',
   'Send to AI': '发送给AI',
   'Sent. Ask {name} to check your annotations.': '已发送。请让{name}查看你的标注。',
-  'The annotated picture could not be made. Try again.': '无法生成带标注的图片，请重试。',
+  'The annotated image could not be made. Try again.': '无法生成带标注的图片，请重试。',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     '第{page}页的标注：{marks}处标记，{pins}个图钉',
   'Too many marks to send. Remove some and try again.': '标记太多，无法发送。请删除一些后重试。',
-  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+  'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
     'AI设置中的模型不能读取图片：它只会以文本形式收到你的标记和备注。',
   'Measured text': '已测量文本',
-  'Found {count} pictures': '找到{count}张图片',
-  'Replaced a picture': '已替换一张图片',
-  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+  'Found {count} images': '找到{count}张图片',
+  'Replaced an image': '已替换一张图片',
+  'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     '点击图片中主体所在的位置，或用方向键移动焦点后按Enter键',
   'Copy error details': '复制错误详情',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
@@ -2432,6 +2431,6 @@ export default {
   'Slides with their notes': '幻灯片及其备注',
   Word: 'Word',
   'Editable document (.docx)': '可编辑文档(.docx)',
-  'Edit picture in a new tab': '在新标签页中编辑图片',
+  'Edit image in a new tab': '在新标签页中编辑图片',
   'Edit in the Music editor': '在音乐编辑器中编辑',
 } satisfies Record<MessageKey, string>

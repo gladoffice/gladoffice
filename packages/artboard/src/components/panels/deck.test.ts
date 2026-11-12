@@ -344,7 +344,7 @@ describe('the thumbnail menu', () => {
       'Copy',
       'Paste',
       'Paste: keep source formatting',
-      'Paste as picture',
+      'Paste as image',
     ])
     expect(at('New slide')).toBeLessThan(at('Duplicate slide'))
     expect(at('Delete slide')).toBeLessThan(at('Add section'))

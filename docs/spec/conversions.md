@@ -195,7 +195,7 @@ the picture editor's `decode`, format worker and encoders (ICO and BMP included)
 the package's public exports and adds no code to the editor's existing files beyond the
 File menu hook.
 
-**Batch convert…** in the Picture app's File menu (and on the Other viewers page as a
+**Batch convert…** in the Image app's File menu (and on the Other viewers page as a
 tool, when that page exists): a dialog over several chosen files.
 
 - Options: target format (PNG, JPEG, WebP, AVIF, TIFF, BMP, ICO, or "Keep"), quality

@@ -45,7 +45,7 @@
   ],
   "kept": [
     {
-      "text": "The chapters, text and pictures.",
+      "text": "The chapters, text and images.",
       "src": [
         "packages/ebook/src/convert/model.ts toModel",
         "packages/ebook/src/kf8-write.ts"
@@ -80,7 +80,7 @@
       ]
     },
     {
-      "text": "Pictures other than JPEG, PNG, GIF and SVG, such as BMP, are redrawn as PNG.",
+      "text": "Images other than JPEG, PNG, GIF and SVG, such as BMP, are redrawn as PNG.",
       "src": [
         "packages/ebook/src/convert/azw3.ts KINDLE_PICTURES, asPng"
       ]

@@ -72,7 +72,7 @@
       ]
     },
     {
-      "text": "Charts, pictures, tables and PivotTables are not carried over.",
+      "text": "Charts, images, tables and PivotTables are not carried over.",
       "src": [
         "apps/sheets/native/xlsx-engine/src/convert.rs convert_workbook"
       ]

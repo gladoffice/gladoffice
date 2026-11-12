@@ -111,7 +111,7 @@ describe('suggested pictures', () => {
     }
     render(SuggestedPictures, { img: hero, pictures, onPick: () => {} })
     await vi.waitFor(() =>
-      expect(document.body.textContent).toContain('Suggested pictures could not be loaded.'),
+      expect(document.body.textContent).toContain('Suggested images could not be loaded.'),
     )
   })
 })

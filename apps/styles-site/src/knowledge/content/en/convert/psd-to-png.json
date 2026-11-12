@@ -2,11 +2,11 @@
   "title": "Convert PSD to PNG free, without Photoshop | GladOffice",
   "description": "Convert Photoshop PSD files to PNG on your own device, without Photoshop. Layers, masks and blend modes flattened, transparency kept. Free, no account.",
   "h1": "Convert PSD to PNG",
-  "lead": "Get a PNG out of a Photoshop file without Photoshop. The Image app opens the PSD with its layers in your browser, and saves the picture as PNG.",
+  "lead": "Get a PNG out of a Photoshop file without Photoshop. The Image app opens the PSD with its layers in your browser, and saves the image as PNG.",
   "app": "image",
   "why": {
     "h2": "Why convert PSD to PNG",
-    "text": "Designers hand over PSD files, but browsers, office programs and most websites cannot show them. A PNG of the finished picture opens everywhere and keeps a transparent background.",
+    "text": "Designers hand over PSD files, but browsers, office programs and most websites cannot show them. A PNG of the finished image opens everywhere and keeps a transparent background.",
     "src": [
       "general: PSD is Adobe Photoshop's own format, Adobe Photoshop File Format Specification"
     ]
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -31,7 +31,7 @@
     },
     {
       "title": "Choose what shows",
-      "text": "Hide the layers you do not want in the PNG with **Hide layer** in the layer list. Hidden layers are left out of the picture.",
+      "text": "Hide the layers you do not want in the PNG with **Hide layer** in the layer list. Hidden layers are left out of the image.",
       "src": [
         "docs/spec/picture-editor.md › Document (the layer list hides)",
         "packages/picture-editor/src/locales/en.ts hideLayer",
@@ -40,7 +40,7 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Picture (.png)** under **Save as type**, and choose where to save it. The PSD is not changed.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it. The PSD is not changed.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
@@ -98,7 +98,7 @@
       ]
     },
     {
-      "text": "The layers themselves are flattened into one picture; PNG has no layers.",
+      "text": "The layers themselves are flattened into one image; PNG has no layers.",
       "src": [
         "packages/picture-editor/src/codec.ts encodeLayers (flattened for PNG)"
       ]
@@ -121,7 +121,7 @@
   "faq": [
     {
       "q": "Can I convert PSD to PNG without Photoshop?",
-      "a": "Yes. The Image app reads the PSD itself, in your browser, and saves the visible picture as PNG.",
+      "a": "Yes. The Image app reads the PSD itself, in your browser, and saves the visible image as PNG.",
       "src": [
         "docs/spec/picture-editor.md › Formats (PSD)",
         "packages/picture-editor/src/formats/psd.ts decodePsd"
@@ -144,7 +144,7 @@
     },
     {
       "q": "Can I edit the PSD and save it as PSD again?",
-      "a": "Yes. Choose **Photoshop Picture with Layers (.psd)** under **Save as type**. Layer names, visibility, opacity, blend modes, masks and groups are written back.",
+      "a": "Yes. Choose **Photoshop Image with Layers (.psd)** under **Save as type**. Layer names, visibility, opacity, blend modes, masks and groups are written back.",
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_psd",
         "packages/picture-editor/src/formats/psd.ts encodePsd",

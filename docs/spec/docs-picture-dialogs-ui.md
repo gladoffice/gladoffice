@@ -30,7 +30,7 @@ deferred processing. Cancellation remains available during processing, and a
 dialog that stays open after an apply that could not run shows Apply again, never
 a lasting Processing. A callback cannot run twice. Cancelling a still-valid picture dialog restores focus through
 the owning editor view before removing the modal, preserving its NodeSelection
-and Picture Format context in browsers whose native contenteditable focus would
+and Image Format context in browsers whose native contenteditable focus would
 otherwise place a body caret. Passive disposal or an invalid target does not
 request that editor-view focus. Remove Background opens with focus out of the editor
 (WebKit leaves it there on a button click, and the shared dialog would give it back natively,

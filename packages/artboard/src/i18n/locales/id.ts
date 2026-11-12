@@ -197,7 +197,7 @@ export default {
   Website: 'Situs web',
   App: 'Aplikasi',
   Pages: 'Halaman',
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+  'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
     'File zip berisi file HTML, gambar, token desain, dan README — buka index.html, atau serahkan ke developer atau agen AI sebagai bahan pembuatan.',
   Quality: 'Kualitas',
   'Transparent background': 'Latar belakang transparan',
@@ -451,7 +451,7 @@ export default {
   'Zoom level': 'Tingkat zoom',
   'Fit width': 'Sesuaikan lebar',
   'Could not load template': 'Tidak dapat memuat template',
-  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+  'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} gambar tidak dapat diunduh. Periksa koneksi dan buka kembali templat.',
   '{count} pages': '{count} halaman',
   'No templates available.': 'Tidak ada template yang tersedia.',
@@ -733,7 +733,7 @@ export default {
   'Click to add title': 'Klik untuk menambahkan judul',
   'Click to add subtitle': 'Klik untuk menambahkan subjudul',
   'Click to add text': 'Klik untuk menambahkan teks',
-  'Paste as picture': 'Tempel sebagai gambar',
+  'Paste as image': 'Tempel sebagai gambar',
   'Slide Sorter': 'Penyortir Slide',
   Normal: 'Normal',
   'Chart styles': 'Gaya bagan',
@@ -839,17 +839,16 @@ export default {
     'Untuk menyimpan PDF dengan teks asli, pilih “Simpan sebagai PDF” sebagai printer.',
   // ── format background
   'Format background': 'Format latar belakang',
-  Picture: 'Gambar',
-  'Insert picture': 'Sisipkan gambar',
-  'Remove picture': 'Hapus gambar',
-  'Background picture': 'Gambar latar belakang',
+  'Insert image': 'Sisipkan gambar',
+  'Remove image': 'Hapus gambar',
+  'Background image': 'Gambar latar belakang',
   Stretch: 'Regangkan',
   Tile: 'Berulang',
   Transparency: 'Transparansi',
   'Hide background graphics': 'Sembunyikan grafik latar belakang',
   'Reset background': 'Atur ulang latar belakang',
   'Background applied to all pages': 'Latar belakang diterapkan ke semua halaman',
-  'That file is not a picture': 'File itu bukan gambar',
+  'That file is not an image': 'File itu bukan gambar',
   // ── paragraph
   'Decrease list level': 'Kurangi tingkat daftar',
   'Increase list level': 'Tambah tingkat daftar',
@@ -884,7 +883,7 @@ export default {
   'Resume timer': 'Lanjutkan timer',
   Time: 'Waktu',
   // ── context menus
-  'Save as picture…': 'Simpan sebagai Gambar…',
+  'Save as image…': 'Simpan sebagai Gambar…',
   'Press {key} to paste': 'Tekan {key} untuk menempel',
   // ── slide master
   'Slide Master': 'Master Slide',
@@ -1076,7 +1075,7 @@ export default {
   Recording: 'Merekam',
   'Stop recording': 'Hentikan perekaman',
   'Remove background': 'Hapus latar belakang',
-  'Edit picture': 'Edit gambar',
+  'Edit image': 'Edit gambar',
   SmartArt: 'SmartArt',
   'Vertical List': 'Daftar Vertikal',
   'Basic Process': 'Proses Dasar',
@@ -1123,7 +1122,7 @@ export default {
   'By paragraph': 'Menurut paragraf',
   'Paste: keep source formatting': 'Tempel: pertahankan pemformatan sumber',
   'Format background…': 'Format latar belakang…',
-  'Change background picture…': 'Ubah gambar latar belakang…',
+  'Change background image…': 'Ubah gambar latar belakang…',
   'Text box options': 'Opsi kotak teks',
   Autofit: 'Sesuaikan otomatis',
   'Do not Autofit': 'Jangan sesuaikan otomatis',
@@ -1180,7 +1179,7 @@ export default {
   'Dark variation': 'Variasi gelap',
   down: 'ke bawah',
   up: 'ke atas',
-  'Picture or texture fill': 'Isian gambar atau tekstur',
+  'Image or texture fill': 'Isian gambar atau tekstur',
   'Shape styles': 'Gaya bentuk',
   'Colored outline': 'Kontur berwarna',
   'Colored fill': 'Isian berwarna',
@@ -1474,7 +1473,7 @@ export default {
   // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Diekspor. Tidak disematkan, sehingga perangkat lain mungkin menampilkan font lain: {fonts}',
-  'Exported. Text in {fonts} is part of the page picture, not selectable text':
+  'Exported. Text in {fonts} is part of the page image, not selectable text':
     'Diekspor. Teks dalam {fonts} menjadi bagian dari gambar halaman, bukan teks yang dapat dipilih',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}': 'Mengunduh konverter presentasi… {percent}',
@@ -1490,15 +1489,15 @@ export default {
   'Replaces every slide': 'Mengganti semua slide',
   'Template applied. Moved to the notes: {count}.':
     'Template diterapkan. Dipindahkan ke catatan: {count}.',
-  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+  'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Template diterapkan. Gambar atau objek tanpa bingkai, tetap pada ukurannya: {count}.',
-  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
     'Template diterapkan. Dipindahkan ke catatan: {notes}. Gambar atau objek yang tetap pada ukurannya: {placed}.',
   'Apply to every page': 'Terapkan ke semua halaman',
   'Apply to this page': 'Terapkan ke halaman ini',
   'Template applied. Text with no place in it is on new pages: {count}.':
     'Template diterapkan. Teks yang tidak memiliki tempat di template ada di halaman baru: {count}.',
-  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.':
     'Template diterapkan. Teks yang tidak memiliki tempat di template ada di halaman baru: {pages}. Gambar atau objek yang tetap pada ukurannya: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'Warna tema',
@@ -1592,8 +1591,8 @@ export default {
   'Styles for you': 'Gaya untuk Anda',
   'Which do you like more?': 'Mana yang lebih Anda sukai?',
   'Round {n}': 'Putaran {n}',
-  'The first picture': 'Gambar pertama',
-  'The second picture': 'Gambar kedua',
+  'The first image': 'Gambar pertama',
+  'The second image': 'Gambar kedua',
   'Start again': 'Mulai lagi',
   'Back to the template’s design': 'Kembali ke desain asli template',
   'Another template’s layout; your content stays.':
@@ -1603,7 +1602,7 @@ export default {
   'The design could not be changed.': 'Desain tidak dapat diubah.',
   'Reset design': 'Atur ulang desain',
   Suggested: 'Disarankan',
-  'Suggested pictures could not be loaded.': 'Gambar yang disarankan tidak dapat dimuat.',
+  'Suggested images could not be loaded.': 'Gambar yang disarankan tidak dapat dimuat.',
   Looks: 'Tampilan',
   'Search looks': 'Cari tampilan',
   'Loading looks…': 'Memuat tampilan…',
@@ -1810,7 +1809,7 @@ export default {
   'Drawings per second': 'Gambar per detik',
   Drawings: 'Jumlah gambar',
   'Ken Burns': 'Ken Burns',
-  'Slowly pushes in and pans across a picture.': 'Perlahan mendekat dan bergeser melintasi gambar.',
+  'Slowly pushes in and pans across an image.': 'Perlahan mendekat dan bergeser melintasi gambar.',
   Falling: 'Berjatuhan',
   'Snow, petals, leaves or bubbles drift across it.':
     'Salju, kelopak, daun, atau gelembung melayang melintasinya.',
@@ -1879,7 +1878,7 @@ export default {
   'Grid columns': 'Kolom kisi',
   'Its columns rise into place one after another.': 'Kolomnya naik ke tempatnya satu demi satu.',
   Parts: 'Bagian',
-  'The parts of a picture or group appear one by one.':
+  'The parts of an image or group appear one by one.':
     'Bagian-bagian gambar atau grup muncul satu per satu.',
   'Each part': 'Tiap bagian',
   Fan: 'Kipas',
@@ -1932,7 +1931,7 @@ export default {
   Speed: 'Kecepatan',
   Gap: 'Jarak',
   'Deep fry': 'Deep fry',
-  'Colors pulse and the picture jitters.': 'Warna berdenyut dan gambar bergetar.',
+  'Colors pulse and the image jitters.': 'Warna berdenyut dan gambar bergetar.',
   Blink: 'Berkedip',
   'Blinks on and off, as on old web pages.':
     'Berkedip nyala dan mati, seperti di halaman web lama.',
@@ -1964,7 +1963,7 @@ export default {
   'Rises and casts a deeper shadow under the pointer.':
     'Terangkat dan memberi bayangan lebih dalam di bawah penunjuk.',
   'Zoom in frame': 'Zoom dalam bingkai',
-  'The picture grows a little inside its frame.': 'Gambar membesar sedikit di dalam bingkainya.',
+  'The image grows a little inside its frame.': 'Gambar membesar sedikit di dalam bingkainya.',
   Fill: 'Isi',
   'Fills with color from the side the pointer comes in.':
     'Terisi warna dari sisi tempat penunjuk masuk.',
@@ -1983,7 +1982,7 @@ export default {
   'Pull out': 'Tarik keluar',
   'The camera starts close and pulls back.': 'Kamera mulai dari dekat lalu menjauh.',
   '2.5D parallax': 'Paralaks 2,5D',
-  'Only the pictures move, cut-outs apart from their ground.':
+  'Only the images move, cut-outs apart from their ground.':
     'Hanya gambar yang bergerak, potongan terpisah dari latarnya.',
   'The new page fades in.': 'Halaman baru muncul perlahan.',
   'The new page pushes the old one off.': 'Halaman baru mendorong halaman lama keluar.',
@@ -2173,7 +2172,7 @@ export default {
   'Row height': 'Tinggi baris',
   'Slides in leaning, then kicks level.':
     'Meluncur masuk dalam keadaan miring, lalu menendang hingga rata.',
-  'A divider sweeps across to show the picture after.':
+  'A divider sweeps across to show the image after.':
     'Pembatas bergerak melintas untuk memperlihatkan gambar sesudahnya.',
   'Stops at': 'Berhenti di',
   'Handle color': 'Warna gagang',
@@ -2309,7 +2308,7 @@ export default {
   'Sprayed on, as with a spray can.': 'Disemprotkan seperti dengan kaleng semprot.',
   Stencil: 'Stensil',
   'Pixel resolve': 'Piksel menajam',
-  'Blocky pixels halve in size until the picture is sharp.':
+  'Blocky pixels halve in size until the image is sharp.':
     'Piksel berblok mengecil setengahnya hingga gambar tajam.',
   'Start block': 'Blok awal',
   Steps: 'Langkah',
@@ -2328,7 +2327,7 @@ export default {
     'Irisan warna terpisah melompat, lalu terkunci di tempatnya.',
   Slices: 'Jumlah irisan',
   'CRT on': 'CRT menyala',
-  'Switches on like an old screen: a line opens to the picture.':
+  'Switches on like an old screen: a line opens to the image.':
     'Menyala seperti layar lama: satu garis terbuka menjadi gambar.',
   Scanlines: 'Garis pindai',
   'Smear in': 'Jejak masuk',
@@ -2439,7 +2438,7 @@ export default {
   Original: 'Asli',
   'Focal point': 'Titik fokus',
   'Set focal point': 'Atur titik fokus',
-  'Click the picture where its subject is': 'Klik bagian gambar yang berisi subjek utamanya',
+  'Click the image where its subject is': 'Klik bagian gambar yang berisi subjek utamanya',
   'Sticky call to action': 'Ajakan bertindak tetap',
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Laptop',
@@ -2499,18 +2498,18 @@ export default {
   'Send to {name}': 'Kirim ke {name}',
   'Send to AI': 'Kirim ke AI',
   'Sent. Ask {name} to check your annotations.': 'Terkirim. Minta {name} memeriksa anotasi Anda.',
-  'The annotated picture could not be made. Try again.':
+  'The annotated image could not be made. Try again.':
     'Gambar beranotasi tidak dapat dibuat. Coba lagi.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Anotasi di halaman {page}: {marks} tanda, {pins} pin',
   'Too many marks to send. Remove some and try again.':
     'Terlalu banyak tanda untuk dikirim. Hapus sebagian lalu coba lagi.',
-  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+  'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
     'Model di Pengaturan AI Anda tidak dapat membaca gambar: tanda dan catatan Anda hanya diterima sebagai teks.',
   'Measured text': 'Teks telah diukur',
-  'Found {count} pictures': 'Menemukan {count} gambar',
-  'Replaced a picture': 'Satu gambar telah diganti',
-  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+  'Found {count} images': 'Menemukan {count} gambar',
+  'Replaced an image': 'Satu gambar telah diganti',
+  'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Klik bagian gambar yang berisi subjek utamanya, atau geser titik dengan tombol panah lalu tekan Enter',
   'Copy error details': 'Salin detail kesalahan',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
@@ -2556,6 +2555,6 @@ export default {
   'Slides with their notes': 'Slide beserta catatannya',
   Word: 'Word',
   'Editable document (.docx)': 'Dokumen yang dapat diedit (.docx)',
-  'Edit picture in a new tab': 'Edit gambar di tab baru',
+  'Edit image in a new tab': 'Edit gambar di tab baru',
   'Edit in the Music editor': 'Edit di editor musik',
 } satisfies Record<MessageKey, string>

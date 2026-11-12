@@ -245,7 +245,7 @@ describe('formats of the full editor', () => {
     // the stored top-left pixel is now at the top right
     expect([...decoded.pixels.data.subarray(4, 8)]).toEqual([0, 0, 0, 255])
     expect([...decoded.pixels.data.subarray(0, 4)]).toEqual([0, 1, 0, 255])
-    expect(en.rawPreview).toBe("This is the camera's preview picture, not the full RAW data.")
+    expect(en.rawPreview).toBe("This is the camera's preview image, not the full RAW data.")
   })
 
   it('a RAW without a preview says so', async () => {

@@ -76,7 +76,7 @@
   ],
   "changes": [
     {
-      "text": "Only the active sheet is saved. Formatting, merged cells, charts, pictures and the formulas themselves are left out.",
+      "text": "Only the active sheet is saved. Formatting, merged cells, charts, images and the formulas themselves are left out.",
       "src": [
         "apps/sheets/src/renderer/i18n/app/en.ts appDelimitedSaveBody",
         "apps/sheets/src/shared/json-table.ts sheetRecordsJson"

@@ -90,7 +90,7 @@
           ]
         },
         {
-          "text": "`xl/styles.xml` for number formats, fonts, fills and borders, and further parts for charts, pictures, tables and PivotTables.",
+          "text": "`xl/styles.xml` for number formats, fonts, fills and borders, and further parts for charts, images, tables and PivotTables.",
           "src": [
             "general: ECMA-376 Part 1, SpreadsheetML"
           ]
@@ -101,7 +101,7 @@
       "h2": "How GladOffice handles XLSX",
       "paragraphs": [
         "The Spreadsheet app writes your edits into the original file when you save, so parts it does not change stay as they were. Saving ends with a compatibility check that fixes what Excel would refuse or repair.",
-        "A workbook file can be up to 128 MiB. A formula picture from another website (`IMAGE()`) is not loaded; the cell shows a placeholder and the formula stays as written, so Excel still shows the picture."
+        "A workbook file can be up to 128 MiB. A formula image from another website (`IMAGE()`) is not loaded; the cell shows a placeholder and the formula stays as written, so Excel still shows the image."
       ],
       "src": [
         "docs/spec/editors.md › Sheets chrome › Saving",

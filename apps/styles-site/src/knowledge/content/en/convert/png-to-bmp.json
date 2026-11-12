@@ -1,6 +1,6 @@
 {
   "title": "Convert PNG to BMP free, in your browser, no upload | GladOffice",
-  "description": "Convert PNG pictures to 32-bit BMP bitmaps on your own device, for programs and devices that ask for BMP. Lossless, transparency kept. Free, no account.",
+  "description": "Convert PNG images to 32-bit BMP bitmaps on your own device, for programs and devices that ask for BMP. Lossless, transparency kept. Free, no account.",
   "h1": "Convert PNG to BMP",
   "lead": "Make a BMP from a PNG when an older program, a machine or a device wants a Windows bitmap. The Image app writes it in your browser, without loss.",
   "app": "image",
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -29,7 +29,7 @@
     },
     {
       "title": "Save as BMP",
-      "text": "Choose File › Save As…, pick **BMP Picture (.bmp)** under **Save as type**, and choose where to save it. The PNG is not changed.",
+      "text": "Choose File › Save As…, pick **BMP Image (.bmp)** under **Save as type**, and choose where to save it. The PNG is not changed.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_bmp",
@@ -60,7 +60,7 @@
       ]
     },
     {
-      "text": "Your edits, with all visible layers flattened into one picture.",
+      "text": "Your edits, with all visible layers flattened into one image.",
       "src": [
         "packages/picture-editor/src/codec.ts encodeLayers (flattened)"
       ]
@@ -68,7 +68,7 @@
   ],
   "changes": [
     {
-      "text": "The BMP is uncompressed, 4 bytes a pixel, so it is much larger than the PNG: a 1920 × 1080 picture is about 8 MB.",
+      "text": "The BMP is uncompressed, 4 bytes a pixel, so it is much larger than the PNG: a 1920 × 1080 image is about 8 MB.",
       "src": [
         "packages/picture-editor/src/formats/bmp.ts encodeBmp (HEADER + width × height × 4)"
       ]
@@ -96,7 +96,7 @@
     {
       "h2": "When a program shows the transparent areas wrongly",
       "paragraphs": [
-        "Not every program reads the alpha channel of a 32-bit BMP. One that ignores it shows the transparent areas in another colour, often black. If that happens, give the picture a solid background before you save: for example a new layer filled with a colour and moved below the picture."
+        "Not every program reads the alpha channel of a 32-bit BMP. One that ignores it shows the transparent areas in another colour, often black. If that happens, give the image a solid background before you save: for example a new layer filled with a colour and moved below the image."
       ],
       "src": [
         "packages/picture-editor/src/formats/bmp.ts encodeBmp",
