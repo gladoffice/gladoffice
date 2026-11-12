@@ -2127,6 +2127,7 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'Ce navigateur ne peut pas écrire de son dans une vidéo, celle-ci n’en a donc pas.',
   'An animated GIF has no sound.': 'Un GIF animé n’a pas de son.',
+  'An animated {format} has no sound.': 'An animated {format} has no sound.',
   'An animated picture from another app is shown still in the video.':
     'Une image animée provenant d’une autre application s’affiche en image fixe dans la vidéo.',
   'Some sounds could not be read and are left out: {names}':

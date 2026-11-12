@@ -172,6 +172,21 @@
   let gifRes = $state<'360' | '480' | '720'>('480')
   let videoFps = $state<'30' | '60'>('30')
   let gifFps = $state<'10' | '15'>('10')
+  /** the animated image written: GIF, APNG or animated WebP (editors.md, Video and animated GIF export) */
+  let imageFormat = $state<'gif' | 'apng' | 'webp'>('gif')
+  /** whether this browser writes WebP (Safari writes a PNG when asked for one); asked once */
+  let webpProbe: boolean | undefined
+  const canWriteWebp = () => {
+    if (webpProbe === undefined)
+      try {
+        const c = document.createElement('canvas')
+        c.width = c.height = 1
+        webpProbe = c.toDataURL('image/webp').startsWith('data:image/webp')
+      } catch {
+        webpProbe = false
+      }
+    return webpProbe
+  }
   let perPage = $state<'3' | '5' | '8' | '10'>('5')
   /** Sound (docs/spec/video.md, 4): null follows the document (on when it has any sound) */
   let soundChoice = $state<boolean | null>(null)
@@ -204,7 +219,7 @@
     soundChoice ?? (!!plan && !!audioPlan && audioPlan.planAudio(doc, plan).length > 0),
   )
   const videoOptions = $derived({
-    format: format === 'gif' ? ('gif' as const) : container,
+    format: format === 'gif' ? imageFormat : container,
     resolution:
       format === 'gif'
         ? Number(gifRes)
@@ -256,6 +271,10 @@
       else if (n === 'no-sound')
         lines.push(t('This browser cannot write sound into a video, so this one has none.'))
       else if (n === 'gif-no-sound') lines.push(t('An animated GIF has no sound.'))
+      else if (n === 'image-no-sound')
+        lines.push(
+          t('An animated {format} has no sound.', { format: ext === 'webp' ? 'WebP' : 'APNG' }),
+        )
       else if (n === 'artwork-still')
         lines.push(t('An animated picture from another app is shown still in the video.'))
       else if (n === 'sound-skipped')
@@ -684,6 +703,18 @@
         </div>
       {:else}
         <div class={ROW}>
+          <span class={LABEL}>{t('Export as')}</span>
+          <Segmented
+            options={[
+              { value: 'gif' as const, label: 'GIF' },
+              { value: 'apng' as const, label: 'APNG' },
+              ...(canWriteWebp() ? [{ value: 'webp' as const, label: 'WebP' }] : []),
+            ]}
+            value={imageFormat}
+            onChange={(f) => (imageFormat = f)}
+          />
+        </div>
+        <div class={ROW}>
           <span class={LABEL}>{t('Resolution')}</span>
           <Segmented
             options={(['360', '480', '720'] as const).map((r) => ({
@@ -782,7 +813,7 @@
           {t('{time} long, {frames} frames', { time: summary.time, frames: summary.frames })}
           · {summary.size.width} × {summary.size.height}px
         </p>
-        {#if format === 'gif' && summary.gifMb > 15}
+        {#if format === 'gif' && imageFormat === 'gif' && summary.gifMb > 15}
           <p class="text-[11px] leading-relaxed text-ink-600">
             {t('This GIF may be large (about {size} MB). A video is much smaller.', {
               size: summary.gifMb,
