@@ -2,17 +2,16 @@
 
 ## Direction
 
-Wu school, with a little Mingei folk craft; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained.
+Wu school, with a little Neoclassicism; Curated palette; High-contrast serif; Image-led layout, medium density; Pixel; overall restrained, mature.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Nostalgic** (-1.92): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
-- **Restrained** (-1.5): Even, soft light and a narrow range of colour. One accent at most, used sparingly. Textures are subtle and rarely more than one per page. Generous white space, few elements, careful alignment. Remove anything that is only decoration. Motion, if any, is short and quiet.
-- **Mature** (-1.5): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
-- **Natural** (-1.17): Daylight or warm practical light. Materials are wood, paper, clay, linen, stone and plants, with their texture visible. Colours come from earth, plants and weather rather than screens. Forms are irregular and asymmetric, like things that grew. Leave edges soft and avoid perfect grids where they feel imposed. Let textures and slight wear show; perfection looks artificial here.
-- **Light** (+1): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
+- **Restrained** (-1.83): Even, soft light and a narrow range of colour. One accent at most, used sparingly. Textures are subtle and rarely more than one per page. Generous white space, few elements, careful alignment. Remove anything that is only decoration. Motion, if any, is short and quiet.
+- **Mature** (-1.75): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
+- **Nostalgic** (-1.58): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Light** (+1.08): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
 
 ## Imagery and illustration
 
@@ -30,9 +29,9 @@ Image prompt template (replace {subject}):
 
 `Wu school painting of {subject} as a tall hanging scroll: a scholar's garden and pine grove, fine dry ink outlines, pale ochre and blue-green washes, quiet pavilions and rocks, layered distance on paper. No text, no calligraphy, no seals, no logos, no human faces.`
 
-### Accent style: Mingei folk craft
+### Accent style: Neoclassicism
 
-Borrow only this from the accent style: Borrow only an indigo stencil pattern or a runny brown glaze edge.
+Borrow only this from the accent style: Borrow only a plain column or plinth in cool, side-lit marble light.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -40,60 +39,60 @@ Do not draw illustrations in SVG; use raster images in the chosen style.
 
 **Curated palette.** Use the palette exactly as given: ground, panel, text, main accent and second accent. Do not add colours; derive extra tints only from these five. The palette was chosen by the user, so its character, even if quiet or loud, is intentional. Avoid: Swapping roles casually, adding a sixth colour for convenience, softening a bold palette to look tasteful.
 
-Default mode: dark. Ship both sets.
+Default mode: light. Ship both sets.
 
 ### Light
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#F1F6FA` | `oklch(0.971 0.008 242)` | 60% |
-| Panel | `#E2E9F0` | `oklch(0.931 0.012 248)` | 20% |
-| Text | `#131C23` | `oklch(0.221 0.019 242)` | — |
-| Secondary text | `#626A71` | `oklch(0.52 0.015 244)` | — |
-| Accent | `#6E8CA8` | `oklch(0.628 0.054 247)` | 10% |
-| Second accent | `#A9890F` | `oklch(0.642 0.128 92)` | 5% |
+| Ground | `#F2F5F4` | `oklch(0.968 0.003 174)` | 60% |
+| Panel | `#D5E2DF` | `oklch(0.902 0.014 181)` | 20% |
+| Text | `#22302E` | `oklch(0.296 0.019 185)` | — |
+| Secondary text | `#636F6D` | `oklch(0.531 0.015 185)` | — |
+| Accent | `#5E8F87` | `oklch(0.613 0.054 183)` | 10% |
+| Second accent | `#7C8D9D` | `oklch(0.635 0.031 247)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#2A2F36` | `oklch(0.303 0.014 257)` | 60% |
-| Panel | `#444C57` | `oklch(0.414 0.021 256)` | 20% |
-| Text | `#EDF0F3` | `oklch(0.954 0.005 248)` | — |
-| Secondary text | `#9A9D9F` | `oklch(0.694 0.005 237)` | — |
-| Accent | `#6E8CA8` | `oklch(0.628 0.054 247)` | 10% |
-| Second accent | `#E3C25A` | `oklch(0.823 0.128 92)` | 5% |
+| Ground | `#091715` | `oklch(0.191 0.02 184)` | 60% |
+| Panel | `#172522` | `oklch(0.251 0.02 180)` | 20% |
+| Text | `#E1EFEC` | `oklch(0.941 0.015 182)` | — |
+| Secondary text | `#7A8482` | `oklch(0.604 0.012 183)` | — |
+| Accent | `#72A49B` | `oklch(0.681 0.055 182)` | 10% |
+| Second accent | `#899BAB` | `oklch(0.681 0.031 245)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 15.85 | 11.78 |
-| ink / panel | 14.08 | 7.60 |
-| ink2 / ground | 5.05 | 4.94 |
-| accent / ground | 3.23 | 3.84 |
-| accent2 / ground | 3.08 | 7.78 |
+| ink / ground | 12.51 | 15.51 |
+| ink / panel | 10.31 | 13.41 |
+| ink2 / ground | 4.76 | 4.76 |
+| accent / ground | 3.33 | 6.55 |
+| accent2 / ground | 3.11 | 6.41 |
 
 ### Status colours
 
-- Success: `#298032` / `#54A859`
-- Warning: `#996600` / `#C68B2E`
-- Error: `#B84D49` / `#E5756E`
-- Info: `#1B72BC` / `#499AE8`
+- Success: `#298032` / `#419547`
+- Warning: `#956300` / `#AC7300`
+- Error: `#B84D49` / `#CD5F5A`
+- Info: `#1B72BC` / `#3284D0`
 
 ### Chart colours
 
-- Categorical: `#3A6D9A` `#B396D1` `#945260` `#CB9A66` `#5B7236` `#5AB7AE`
-- Sequential: `#D9EAFB` `#AECBE7` `#84ACD2` `#5A8EBD` `#2E70A8` `#00538A` `#00385F`
-- Diverging: `#154B75` `#4376A3` `#8AA8C5` `#E3E9EE` `#BC9F81` `#956733` `#673D00`
+- Categorical: `#0C796E` `#71ABD9` `#745C93` `#D58D9F` `#8D5D2C` `#9AAE6E`
+- Sequential: `#D3EFEA` `#A4D2CA` `#74B6AC` `#3D9B8E` `#007D71` `#005D54` `#003F38`
+- Diverging: `#00544B` `#1E8277` `#7FB0A8` `#E1EAE8` `#C397A1` `#9D5A6C` `#6E3043`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Old-style serif.** Set headings in Newsreader and body text in Literata, with Source Han Serif for Chinese. Body text is comfortable at 17 to 19 px with generous leading. Use italics for emphasis and small optical sizes for captions. It suits reading-heavy pages, culture and heritage. Avoid: Old-style serif as a costume for premium on everything, tight leading, heavy bold for body text.
+**High-contrast serif.** Use Gloock for display at large sizes only and Newsreader for body text, with Source Han Serif Heavy for Chinese headings. The hairlines need size and good contrast to survive, so keep display type big and on calm grounds. Avoid: Didone at small sizes, on busy images or low-contrast grounds, as body text.
 
-- Display: Newsreader
-- Body: Literata
-- Chinese pairing: Source Han Serif SC SemiBold / Source Han Serif SC
+- Display: Gloock
+- Body: Newsreader
+- Chinese pairing: Source Han Serif SC Heavy / Source Han Serif SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
 A little of Pixel may appear in one supporting role.
@@ -104,17 +103,17 @@ sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 ## Layout and spacing
 
-**Editorial.** Let the headline take most of the space, set very large, and place the image smaller and slightly off the grid, overlapping the headline or a margin. Use asymmetric columns and generous white space. Body text sits in a narrow column with clear rhythm. Avoid: Breaking the grid everywhere, overlaps that hide text, small headlines that lose the editorial tension.
+**Image-led.** Lead with images in large frames or a grid of a few pieces, and gather text into a small, well-aligned group in a corner or under the images. Captions are short. The layout suits portfolios, products with strong visuals and showcases. Avoid: Tiny unreadable text, too many images of equal size, decoration competing with the images.
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 8/10, density 5/10, energy 5/10. Use these values; do not re-derive them.
+Dials: variance 6/10, density 5/10, energy 5/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Sharp.** Use zero radius on cards, buttons and inputs, one-pixel borders in the ink colour and no shadows. Separation comes from lines and spacing. The look is precise, editorial and architectural. Focus states use a solid two-pixel outline in the accent, and dividers replace cards wherever grouping by spacing is not enough. Avoid: Mixing in rounded buttons, soft shadows, thick borders.
+**Pixel.** Cut corners in steps with clip-path, use 2 px borders and a hard 2 px pixel shadow. Keep sizes on a pixel grid so edges stay crisp. Pair with pixel display type and a limited palette. Avoid: Smooth rounded corners, blurred shadows, sizes that break the grid.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -138,10 +137,9 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
 - Understated and exact. Short declarative sentences, no superlatives, no exclamation marks.
 - Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
-- Concrete, sensory words: smell, texture, season. Avoid jargon and technical gloss.
+- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
 - Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
 
 ## Baseline rules
@@ -227,7 +225,6 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Rotated vertical side text and decorative word strips
 - Pills or tags laid over images, and fake photo credits as decoration
 - Rows of coloured blocks with nothing in them
-- Hard, zero-blur offset shadows
 - A thick coloured stripe down one side of a card or callout
 - Emoji or Unicode glyphs standing in for icons
 - Cards inside cards
@@ -261,7 +258,7 @@ Never, whatever the style:
 - `refs/luminism--scene.webp` https://byeskills.com/design/stimuli/img/luminism--scene.webp: American luminism (scene)
 - `refs/isotype--scene.webp` https://byeskills.com/design/stimuli/img/isotype--scene.webp: Isotype (scene)
 - `refs/ceramic-blue--still.webp` https://byeskills.com/design/stimuli/img/ceramic-blue--still.webp: Blue-and-white porcelain (still)
-- `refs/steampunk--still.webp` https://byeskills.com/design/stimuli/img/steampunk--still.webp: Steampunk (still)
+- `refs/prof-security--still.webp` https://byeskills.com/design/stimuli/img/prof-security--still.webp: Security services (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

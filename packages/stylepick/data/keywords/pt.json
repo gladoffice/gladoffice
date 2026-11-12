@@ -6775,6 +6775,36 @@
       ],
       "extra": []
     },
+    "liquid-chrome": {
+      "tr": [
+        "cromo líquido",
+        "metal derretido",
+        "gotas de mercúrio",
+        "metal espelhado",
+        "respingo de cromo",
+        "cromo escorrendo",
+        "metal fluido em 3d",
+        "saliências de tensão superficial",
+        "poça de metal reflexiva",
+        "render de metal monocromático"
+      ],
+      "extra": []
+    },
+    "liquid-glass": {
+      "tr": [
+        "vidro líquido",
+        "refração do vidro",
+        "distorção de lente",
+        "cápsulas de vidro transparente",
+        "reflexos brilhantes nas bordas",
+        "bordas de vidro ampliadas",
+        "lentes de gota d'água",
+        "controles translúcidos e brilhantes",
+        "botões de vidro que se transformam",
+        "design de interface 2025"
+      ],
+      "extra": []
+    },
     "lit-absurdism": {
       "tr": [
         "teatro do absurdo",
@@ -8947,6 +8977,21 @@
         "trançado de folhas cor de palha clara",
         "trançado de tiras estreitas",
         "cestaria insular com bordas de conchas"
+      ],
+      "extra": []
+    },
+    "midcentury-graphic": {
+      "tr": [
+        "design gráfico mid-century modern",
+        "ilustração mid-century",
+        "design gráfico dos anos 1950",
+        "formas geométricas planas",
+        "mostarda e verde-azulado",
+        "arte de capas de disco",
+        "design de sobrecapas de livro",
+        "letras recortadas à mão",
+        "textura de pincel seco",
+        "modernismo do pós-guerra"
       ],
       "extra": []
     },
@@ -11303,6 +11348,21 @@
       ],
       "extra": []
     },
+    "plush": {
+      "tr": [
+        "brinquedo de pelúcia",
+        "tecido minky",
+        "pelo de pelúcia aveludado",
+        "painéis de tecido costurados",
+        "costuras aparentes",
+        "detalhes bordados",
+        "apliques de feltro",
+        "formas macias recheadas",
+        "pelo de ursinho",
+        "fotografia de pelúcias"
+      ],
+      "extra": []
+    },
     "pocai": {
       "tr": [
         "cor salpicada",
@@ -11392,6 +11452,21 @@
         "Henryk Tomaszewski",
         "Jan Lenica",
         "cartaz de teatro polonês"
+      ],
+      "extra": []
+    },
+    "pop-art": {
+      "tr": [
+        "pop art",
+        "pontos Ben-Day",
+        "contornos pretos grossos",
+        "cores primárias chapadas",
+        "balões de fala de quadrinhos",
+        "quadros de quadrinhos ampliados",
+        "retratos repetidos",
+        "variações de cor serigrafadas",
+        "Andy Warhol",
+        "Roy Lichtenstein"
       ],
       "extra": []
     },
