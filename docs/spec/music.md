@@ -1915,8 +1915,10 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
   (Apache-2.0), pinned in `tools/mp3-wasm/Cargo.lock`. Our Apache-2.0 Rust wrapper builds
   the committed `packages/audio-core/src/encoders/rusty_mp3.wasm`, shared with the
   Audio editor; the crate is unmodified. Export uses stereo CBR 192 kbit/s and the
-  rendered sample rate (44.1 or 48 kHz), loaded only on MP3 export. Home's Music card lists the audio it exports,
-  `.mp3 .wav .flac .m4a`, and `.pdf` (`exports` in `apps/web/src/file-kind.ts`). Audio
+  rendered sample rate (44.1 or 48 kHz), loaded only on MP3 export. Home's Music card lists every format its
+  Export menu writes that it does not open, `.mp3 .wav .ogg .m4a .flac .pdf .svg .png`
+  (`exports` in `apps/web/src/file-kind.ts`; Ogg and M4A appear in the menu only where
+  the browser has the encoder). Audio
   files (`mp3`, `wav`, `m4a`, `aac`, `flac`, `ogg`, `opus`) open in the Audio editor
   ([audio.md](audio.md)); Music keeps its own formats (notation and `.gladmusic`) and its
   audio exports, and opens no audio file.
