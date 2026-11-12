@@ -121,3 +121,19 @@ export function writeVtt(cues: readonly SubtitleCue[]): string {
 /** the cues in `format` */
 export const writeSubtitles = (cues: readonly SubtitleCue[], format: SubtitleFormat): string =>
   format === 'srt' ? writeSrt(cues) : writeVtt(cues)
+
+/** the media types of the two files */
+export const SUBTITLE_TYPES: Record<SubtitleFormat, string> = {
+  srt: 'application/x-subrip',
+  vtt: 'text/vtt',
+}
+
+/** a document's captions as a subtitle file (cues without text left out) */
+export const captionsFile = (
+  doc: { captions?: { cues: readonly SubtitleCue[] } },
+  format: SubtitleFormat,
+): string =>
+  writeSubtitles(
+    (doc.captions?.cues ?? []).filter((c) => c.text.trim()),
+    format,
+  )

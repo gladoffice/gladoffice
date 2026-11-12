@@ -17,6 +17,8 @@ export type ToWorker =
 export type FromWorker =
   | { type: 'need'; index: number }
   | { type: 'sample'; id: number; index: number; layer: number; local: number }
+  /** a caption's picture (answered with `sampled`) */
+  | { type: 'caption'; id: number; cue: number }
   | { type: 'release'; index: number }
   | { type: 'progress'; done: number; total: number }
   | { type: 'note'; note: string }
@@ -69,6 +71,12 @@ async function start(job: VideoJob, choice: Exclude<EncoderChoice, { kind: 'reco
             scope.postMessage({ type: 'sample', id, index, layer, local })
           }),
         release: (index) => scope.postMessage({ type: 'release', index }),
+        caption: (cue) =>
+          new Promise<Picture | null>((resolve, reject) => {
+            const id = nextSample++
+            samples.set(id, { resolve, reject })
+            scope.postMessage({ type: 'caption', id, cue })
+          }),
       },
       canvas,
       sink,
