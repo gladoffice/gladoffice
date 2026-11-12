@@ -33,7 +33,7 @@ import { createDocument } from '../utils/factory'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { extractAssets } from '../export/html/assets'
 import type { MediaElement } from '../types'
-import { backgroundMusicElement } from './backgroundMusic'
+import { backgroundMusicElement, type MusicTrim } from './backgroundMusic'
 import { openLinkedMusic } from './linkedMusic'
 
 beforeEach(() => {
@@ -120,11 +120,12 @@ it('saving back the score is one undoable change', async () => {
   const steps = editor.past.length
   expect(await link.save({ ...file, bytes: encode('{"title":"edited"}') })).toBe('saved')
   expect(editor.past.length).toBe(steps + 1)
-  expect(clipNow()!.music).toEqual({
+  expect(clipNow()!.music).toMatchObject({
     piece: 'canon',
     name: 'Canon in D',
     score: `${SCORE}${btoa('{"title":"edited"}')}`,
   })
+  expect(clipNow()!.music?.trim).toBeDefined()
   editor.undo()
   expect(clipNow()).toMatchObject({ src: 'data:audio/mpeg;base64,AA==' })
   expect(clipNow()!.music).toEqual({ piece: 'canon', name: 'Canon in D' })
@@ -178,4 +179,58 @@ it('export uses the stored score', async () => {
   // the website's files: the clip rendered from the stored score, and not the score itself
   const { files } = extractAssets(editor.doc)
   expect([...files.values()]).toEqual([new Uint8Array([1, 2, 3])])
+})
+
+/** `seconds` of full-scale samples at 4 samples a second, as the synthesizer's render */
+const rendered = (seconds: number) => {
+  const left = new Float32Array(seconds * 4).fill(1)
+  return { left, right: left.slice(), sampleRate: 4 }
+}
+/** the page's background music with `trim`, saved back from its linked tab */
+async function saveBack(trim: MusicTrim | undefined, seconds: number) {
+  const clip = backgroundMusicElement({
+    src: 'data:audio/mpeg;base64,AA==',
+    mimeType: 'audio/mpeg',
+    source: { piece: 'canon', name: 'Canon in D', ...(trim ? { trim } : {}) },
+    options: { volume: 0.4, loop: true },
+    pageWidth: 1000,
+    page: [],
+  })
+  editor.setBackgroundMusic(clip)
+  const opened: { file: OfficeFile; link: EditorLink }[] = []
+  await openLinkedMusic((file, link) => void opened.push({ file, link }), clip.id)
+  const { file, link } = opened[0]!
+  music.render.mockResolvedValueOnce(rendered(seconds))
+  const steps = editor.past.length
+  expect(await link.save({ ...file, bytes: encode('{"title":"edited"}') })).toBe('saved')
+  expect(editor.past.length).toBe(steps + 1)
+  const [{ left }] = music.encode.mock.lastCall as unknown as [{ left: Float32Array }]
+  return { left: [...left], now: findElement(editor.doc.pages[0]!, clip.id) as MediaElement }
+}
+
+it("saving back from the Music tab keeps the clip's trim and fades", async () => {
+  const trim = { start: 1, end: 3, fadeIn: 0.5, fadeOut: 0.5, length: 10 }
+  const { left, now } = await saveBack(trim, 10)
+  // 1 s to 3 s at 4 samples a second, half a second of fade at each end
+  expect(left).toEqual([0, 0.5, 1, 1, 1, 1, 0.5, 0])
+  expect(now.music?.trim).toEqual(trim)
+  expect(now).toMatchObject({ volume: 0.4, loop: true })
+  editor.undo()
+  expect((findElement(editor.doc.pages[0]!, now.id) as MediaElement).music?.trim).toEqual(trim)
+})
+
+it('a clip without stored settings is saved back whole', async () => {
+  const { left, now } = await saveBack(undefined, 10)
+  expect(left).toHaveLength(40)
+  expect(left.every((v) => v === 1)).toBe(true)
+  expect(now.music?.trim).toEqual({ start: 0, end: 10, fadeIn: 0, fadeOut: 0, length: 10 })
+})
+
+it('a score shorter than the stored trim is clamped as a short piece is', async () => {
+  const { left, now } = await saveBack(
+    { start: 1, end: 8, fadeIn: 2, fadeOut: 2, length: 10 },
+    5,
+  )
+  expect(now.music?.trim).toEqual({ start: 1, end: 5, fadeIn: 2, fadeOut: 2, length: 5 })
+  expect(left).toHaveLength(16)
 })
