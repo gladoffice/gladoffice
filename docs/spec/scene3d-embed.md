@@ -92,7 +92,14 @@ fov) / 2) · 1.1`, the field of view 45°. **Reset view** is `threeQuarter`.
   `.obj` or `.stl` file, read by core's `loadModel`. A GLB is kept as it is; the others are
   written as GLB (`saveModel(object, 'glb')`). The element is centred, 40 % of the page wide
   at most (4:3), framed from `threeQuarter`, its poster drawn before it appears. A file core
-  cannot read shows "Could not import {name}". The model library is a later hook.
+  cannot read shows "Could not import {name}".
+- **From the model library** (a second button in that section): the host's
+  `pickLibraryModel(): Promise<{ name, bytes } | null>` (`ArtboardEditorContext`, kept in
+  `src/model3d/host.ts` while the editor is mounted) opens the 3D editor's library browser
+  ([scene3d.md](scene3d.md), the library) and resolves with the model the user picked (a
+  GLB, or any file Insert takes, by its name), or null when it was closed; the model is
+  then inserted as a file would be. The host loads the browser on that first click, so
+  nothing of it is in Design's or Slides' first open. Without the hook the button is hidden.
 - **Toolbar** (the 3D model's context toolbar): **Turn** (orbit mode), **View** (Reset view,
   Front, Left, Top, Three-quarter: one undo step each), **Replace model** (a file as Insert
   takes it; the camera is framed again from `threeQuarter`), **Edit in 3D editor**.
@@ -223,7 +230,9 @@ its camera has its own op.
 English in `packages/artboard/src/i18n/en.ts`; the other dictionaries carry the English
 text until the translators run (`tools/i18n-untranslated.mjs` lists them), as for every new
 key on `beta`: `3D models`, `3D model`, `Insert 3D model`, `Turn`, `View`, `Reset view`,
-`Front`, `Left`, `Top`, `Three-quarter`, `Replace model`, `Edit in 3D editor`, `Done`.
+`Front`, `Left`, `Top`, `Three-quarter`, `Replace model`, `Edit in 3D editor`, `Done`, `On the web` (`On the web|3D model`),
+`Interactive on the web`, `Turn by itself`, `From the model library`. The shell
+(`apps/web/src/i18n`): `linkedModelUpdated`, `linkedModelGone`.
 
 ## Budgets
 
@@ -254,6 +263,11 @@ Linked tab (`packages/artboard/src/model3d/linked.test.ts`):
 
 - `Edit in 3D editor opens the GLB in a linked tab whose Save puts the new GLB back in one undo step`
 - `a linked 3D model that is gone answers gone, and a file that is not a GLB changes nothing`
+
+Model library (`packages/artboard/src/model3d/library.test.ts`):
+
+- `From the model library shows only with the host picker and inserts the model it picks`
+- `closing the model library inserts nothing`
 
 Shell (`apps/web/tests/linked-tabs.test.ts`):
 
