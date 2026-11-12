@@ -35,7 +35,13 @@ export async function forPsd(layers: readonly LayerData[], width: number, height
   return layers.flatMap((l, i) => {
     if (l.kind !== 'adjustment') return [l]
     const pixels = results.get(i)
-    if (pixels) return [{ ...l, kind: undefined, adjustment: undefined, pixels }]
+    if (pixels) {
+      // a pixel layer with the adjustment's result (no kind, no adjustment)
+      const plain: LayerData = { ...l, pixels }
+      delete plain.kind
+      delete plain.adjustment
+      return [plain]
+    }
     const def = adjustmentDef(l.adjustment?.id ?? '')
     return def?.psd ? [{ ...l, psd: def.psd.write(l.adjustment!.values) }] : []
   })

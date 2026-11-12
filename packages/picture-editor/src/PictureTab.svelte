@@ -40,7 +40,7 @@
       finishPending(): void
       editing(): boolean
       openDialog: ToolContext['dialog']
-    }
+    } | undefined
   } = $props()
 </script>
 

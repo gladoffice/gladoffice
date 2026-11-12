@@ -4,7 +4,7 @@ import type { en } from './en'
 export default {
   model: 'Model 3D',
   resetView: 'Atur ulang tampilan',
-  wireframe: 'Wireframe',
+  wireframe: 'Kerangka kawat',
   grid: 'Kisi',
   axes: 'Sumbu',
   size: 'Ukuran {x} × {y} × {z}',

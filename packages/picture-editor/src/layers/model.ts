@@ -167,7 +167,7 @@ function duplicateLayer(doc: PictureDoc, i: number): Layer {
     ids.set(l.id, copy.id)
     return copy
   })
-  for (const copy of copies) if (copy.parent !== undefined && ids.has(copy.parent)) copy.parent = ids.get(copy.parent)
+  for (const copy of copies) if (copy.parent !== undefined && ids.has(copy.parent)) copy.parent = ids.get(copy.parent)!
   restructure(doc, 
     'duplicateLayer',
     () => {

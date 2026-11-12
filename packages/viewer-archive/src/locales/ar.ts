@@ -24,5 +24,5 @@ export default {
   tooLargeEntry: 'هذا العنصر أكبر من أن يُفك ضغطه.',
   tooLargeArchive: 'هذا الأرشيف أكبر من أن يُفتح.',
   skipped:
-    '{count, plural, one {# entry could not be unpacked and was left out:} other {# entries could not be unpacked and were left out:}} {names}',
+    '{count, plural, zero {لم يتعذّر فك ضغط أي عنصر:} one {تعذّر فك ضغط عنصر واحد وتم تخطّيه:} two {تعذّر فك ضغط عنصرين وتم تخطّيهما:} few {تعذّر فك ضغط # عناصر وتم تخطّيها:} many {تعذّر فك ضغط # عنصرًا وتم تخطّيها:} other {تعذّر فك ضغط # عنصر وتم تخطّيها:}} {names}',
 } satisfies Record<keyof typeof en, string>

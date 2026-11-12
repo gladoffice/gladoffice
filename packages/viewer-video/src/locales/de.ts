@@ -22,7 +22,8 @@ export default {
   editFrame: 'Einzelbild im Bildeditor bearbeiten',
   cannotPlay: 'Dieses Video kann in diesem Browser nicht abgespielt werden',
   saveFailed: 'Dieses Video konnte nicht in diesem Format gespeichert werden',
-  noSound: 'This browser cannot encode the sound for {format}: the saved video has no sound',
+  noSound:
+    'Dieser Browser kann den Ton für {format} nicht kodieren: Das gespeicherte Video hat keinen Ton',
   scaledDown:
-    'This browser cannot encode {format} at this video size: it was saved at {width} × {height}',
+    'Dieser Browser kann {format} in dieser Videogröße nicht kodieren: Es wurde mit {width} × {height} gespeichert',
 } satisfies Record<keyof typeof en, string>
