@@ -3,6 +3,18 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { isOptional } from '../../../tools/packs/optional.mjs'
 
+/** a sparse worktree leaves these out (docs/spec/architecture.md, Sparse worktrees) */
+const TEMPLATE_PICTURES = 'packages/templates/assets/img/'
+
+/**
+ * A build in a sparse worktree, without the template pictures: `GLADOFFICE_SPARSE_BUILD=1`
+ * (docs/spec/architecture.md, Sparse worktrees). It is marked in `gladoffice-build.json`
+ * and never deployed.
+ */
+export function sparseBuild(env: Record<string, string | undefined>): boolean {
+  return env.GLADOFFICE_SPARSE_BUILD === '1'
+}
+
 /**
  * The template pictures and hosted fonts live in release packs that packs.json pins
  * (docs/spec/architecture.md, Large files outside git). A build without them would
@@ -11,8 +23,9 @@ import { isOptional } from '../../../tools/packs/optional.mjs'
  * costs more than the rare same-size change it would catch. Files of a pack not
  * published yet (tools/packs/optional.mjs, the model library) may be missing: one line
  * warns and the build goes on without them.
+ * A sparse build (`sparse`) skips the template pictures only.
  */
-export function assertPackedFiles(repoRoot: string): void {
+export function assertPackedFiles(repoRoot: string, { sparse = false } = {}): void {
   const lock = resolve(repoRoot, 'packs.json')
   if (!existsSync(lock)) return
   const pinned: Record<string, [string, number, string]> =
@@ -20,6 +33,8 @@ export function assertPackedFiles(repoRoot: string): void {
   const stale: string[] = []
   let optional = 0
   for (const [rel, [, size]] of Object.entries(pinned)) {
+    // a sparse build has no template pictures; the fonts are still checked
+    if (sparse && rel.startsWith(TEMPLATE_PICTURES)) continue
     const path = resolve(repoRoot, rel)
     if (existsSync(path) && statSync(path).size === size) continue
     if (isOptional(rel)) optional++

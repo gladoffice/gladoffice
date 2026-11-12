@@ -78,6 +78,7 @@
 </script>
 
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { getChrome } from '../context'
   import Dialog from './Dialog.svelte'
 
@@ -119,7 +120,7 @@
           onclick={() => (latex = preset.latex)}
         >
           {#if preset.rendered && 'mathml' in preset.rendered}<span
-              >{@html preset.rendered.mathml}</span
+              >{@html trustedHtml(preset.rendered.mathml)}</span
             >{/if}
         </button>
       {/each}
@@ -141,7 +142,7 @@
           bind:this={previewNode}
           style:font-family={MATH_FONT}
           style:font-size="{FONT_PX}px"
-          style:display="inline-block">{@html preview.mathml}</span
+          style:display="inline-block">{@html trustedHtml(preview.mathml)}</span
         >
       {/if}
     </div>

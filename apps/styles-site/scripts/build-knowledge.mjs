@@ -17,7 +17,17 @@
  */
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  lstatSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { join, relative } from 'node:path'
 import { REPO, SITE_ROOT } from '../src/lib/paths.mjs'
 import { pageWeights } from './knowledge-weight.mjs'
@@ -56,7 +66,8 @@ if (existsSync(MISSING)) {
     byId.get(id).add(from)
   }
   console.warn(`${byId.size} linked pages do not exist yet (shown as plain text):`)
-  for (const [id, from] of [...byId].sort()) console.warn(`  ${id}  (from ${[...from].sort().join(', ')})`)
+  for (const [id, from] of [...byId].sort())
+    console.warn(`  ${id}  (from ${[...from].sort().join(', ')})`)
 }
 
 // _redirects: Astro does not write a page whose name starts with `_`
@@ -114,18 +125,29 @@ const langs = [
       .map((p) => p[0]),
   ),
 ].sort()
-const rule = (path) => [path, '  ! Content-Security-Policy', '  ! Cross-Origin-Embedder-Policy', `  Content-Security-Policy: ${csp}`]
+const rule = (path) => [
+  path,
+  '  ! Content-Security-Policy',
+  '  ! Cross-Origin-Embedder-Policy',
+  '  ! Content-Security-Policy-Report-Only',
+  `  Content-Security-Policy: ${csp}`,
+]
 writeFileSync(
   join(OUT, '_headers'),
   [
     '# The Knowledge site (docs/spec/knowledge-site.md, Build and hosting): apps/styles-site/scripts/build-knowledge.mjs',
     ...['', ...langs.map((l) => `/${l}`)].flatMap((root) =>
-      prefixes.flatMap((p) => [...rule(`${root}/${p}`), ...(p === 'knowledge' ? [] : rule(`${root}/${p}/*`))]),
+      prefixes.flatMap((p) => [
+        ...rule(`${root}/${p}`),
+        ...(p === 'knowledge' ? [] : rule(`${root}/${p}/*`)),
+      ]),
     ),
     '/_knowledge/*',
     '  ! Cache-Control',
     '  Cache-Control: public, max-age=31536000, immutable',
-    ...(args.includes('--local-assets') ? ['/_knowledge/_font/*', '  Access-Control-Allow-Origin: *'] : []),
+    ...(args.includes('--local-assets')
+      ? ['/_knowledge/_font/*', '  Access-Control-Allow-Origin: *']
+      : []),
     '',
   ].join('\n'),
 )

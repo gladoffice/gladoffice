@@ -30,7 +30,6 @@
 | `packages/markdown-docx`   | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                           | Apache-2.0       |
 | Engines                    | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is | Apache-2.0       |
 | `apps/styles-site`         | The style site gladoffice.com/styles: Astro, static, a page per style in 21 languages ([styles-site.md](styles-site.md))                                                           | Apache-2.0              |
-| `workers/styles-router`    | Cloudflare Worker proxying only second-group style language paths to the second Pages project                                                                                      | Apache-2.0              |
 | `apps/desktop`             | Tauri 2 shell around the static build (phase 10)                                                                                                                                   | Apache-2.0              |
 
 Removed:
@@ -208,7 +207,7 @@ never stall in Converting`.
   site, under `convert/`: the frame must be same-origin with the page (it shares the
   page's cross-origin isolation for LibreOffice's `SharedArrayBuffer`, and the page
   talks to it with `postMessage` to its own origin), and a module is about 22 files, so
-  the three take about 70 of the main site's 20,000. A separate `convert0` site, as the
+  the three take about 70 of the main site's 99,000. A separate `convert0` site, as the
   fonts have, would need a cross-origin frame with its own isolation and buys nothing.
   - **Pieces of at most 20 MiB, gzip-packed, at build time.** `bun run build:web` with
     `GLADOFFICE_CONVERT_DIR` (`apps/web/config/convert-files.ts`) reads the package
@@ -443,26 +442,72 @@ passes the Office schema check` (after the Office compatibility repair).
 
 ## Build and hosting
 
-**Hosting decision (owner, 2026-11-11; supersedes the two-project style site and the
-router Worker below once implemented).**
+**Hosting (owner decision, 2026-11-11).**
 
-- **Pages of the main domain** (the app, the styles site, and the apps/formats/conversions
-  site): one Cloudflare **Workers project with static assets only** (no Worker script) on
-  the Workers Paid plan ($5 a month per account; 100,000 files per version, 25 MiB per file).
-  Requests to static assets are free and unlimited; no `run_worker_first`, no Workers
-  Caching; 404s, headers and redirects through `not_found_handling`, `_headers` and
-  `_redirects`. Expected size after Alpha: about 40,000 files. `check-web-build` checks the
-  count against 99,000.
+- **The main site** (`gladoffice.com`: the app, the style site and the Knowledge pages, the
+  apps/formats/conversions site) is one Cloudflare **Workers project with static assets
+  only** (no Worker script) on the Workers Paid plan ($5 a month per account; 100,000 files
+  per version, 25 MiB per file). Requests to static assets are free and unlimited; no
+  `run_worker_first`, no Workers Caching. `wrangler.toml` at the repository root, beside the
+  `dist/` that `bun run build:site` writes, holds only `name`, `compatibility_date` and
+  `[assets]`: `directory = "./dist"` and `not_found_handling = "404-page"`, so a missing path
+  gets the nearest `404.html` (`dist/404.html`, `dist/<lang>/404.html`,
+  `dist/styles/404.html`, `dist/styles/<lang>/404.html`) with status 404. Never
+  `single-page-application`: the app routes by hash (`#/home`, `#/new/doc`), and a missing
+  build file must stay a 404 (A release removes the previous release's lazy chunks, below).
+  `html_handling` keeps its default (`auto-trailing-slash`), which serves the clean URLs as
+  Pages did (`/about` from `about.html`, `/styles/woodcut` from `styles/woodcut.html`,
+  `/styles/zh/` from `styles/zh/index.html`). Headers and redirects come from `dist/_headers`
+  and `dist/_redirects`, the same format as Pages (`! Name` detaches a header); the host
+  allows at most 100 header rules and 2,000 characters a line, which `check-web-build`
+  checks on the built file (`tools/tests/check-web-build.test.mjs`: `the main site's
+_headers stays within the static-assets limits`; `tools/tests/wrangler-config.test.mjs`:
+  `wrangler.toml deploys dist/ as static assets only, with our 404 page`). Expected size
+  after Alpha: about 40,000 files; `check-web-build` checks the count against 99,000. After
+  launch the Workers metrics must show close to zero Worker invocations. The Knowledge
+  site's own build (`dist-knowledge/`) is not merged into `dist/` yet: that is the
+  Knowledge item's remaining step (knowledge-site.md).
+- **Deploying the main site** is `bun run deploy` only (docs/deploy-cloudflare.md, step 8):
+  `node tools/check-deploy.mjs && bunx wrangler deploy`. The guard refuses a `dist/` without
+  `gladoffice-build.json`, one marked sparse (Sparse worktrees, below) and one that fails
+  `node tools/check-web-build.mjs`, which it runs on that `dist/`. wrangler is not a
+  dependency of the repository. Acceptance (`tools/tests/check-deploy.test.mjs`): `a sparse
+dist is never deployed`, `a dist without its build record is never deployed`, `a dist
+that fails the build check is never deployed`, `the deploy script runs the check before
+wrangler`.
 - **Asset sites** stay on their subdomains (`tmpl0`, `font0`, `img0`, `img1`, `thumb0`,
   `preview0`), each a free Pages project under 20,000 files; a site that grows splits again
   (`img2`, …).
-- **Large media** (the music library, later videos and 3D models): **Cloudflare R2**, which
+- **Large media** (later videos and 3D models): **Cloudflare R2** with a custom domain, which
   serves Range requests (seeking in Safari), has no file-count limit and no egress fees.
+  Owner decision 2026-11-12: Alpha uses no R2. The music library (1,343 small files, 120 MB)
+  stays on the template site `tmpl0` (a build without `GLADOFFICE_MUSIC_URL`), within
+  its 20,000-file limit. R2 or another host (for example a separate GitHub repository's
+  release assets) is decided when large media arrive in Beta; `GLADOFFICE_MUSIC_URL` stays
+  ready for it (music-library.md, Served files).
 - **Later** (templates, models, videos or music with pages per language): another
   static-assets Workers project in the same account on its own path, at no extra cost;
   verify on a small project that path routes to a static-assets Worker are not billed,
   else use a subdomain.
-- After launch, the Workers metrics must show close to zero Worker invocations.
+
+- **Sparse worktrees** (2026-11-12). A worktree without the template pictures
+  (`packages/templates/assets/img/` and `assets/src/` left out of a sparse checkout) builds
+  with `GLADOFFICE_SPARSE_BUILD=1 bun run build:web`. Only the exact value `1` counts. The
+  build then skips the pinned template pictures in the packed-files check (the fonts are
+  still checked), writes no pictures into the template files or the picture sites, warns
+  once, and marks `gladoffice-build.json` with `"sparse": true`. `check-web-build` reads the
+  marker, never the variable, so another build's `dist/` cannot be passed off as complete:
+  it skips only the template-picture checks (`dist/templates/img/`, `dist-tmpl/img/` or the
+  picture sites' folders), names them, and keeps every other check. A marked build is never
+  deployed: `bun run deploy` (`tools/check-deploy.mjs`, below) and
+  `tools/add-styles-site.mjs` (and so `bun run build:site`) refuse it, the
+  desktop and mobile apps' web step (`apps/desktop/scripts/app-web.mjs`) refuses the
+  variable, and no CI workflow sets it. Acceptance: `a sparse build skips only the template
+pictures, never the fonts` (`apps/web/tests/packed-files.test.ts`), `missing template
+pictures fail the build check unless the build is marked sparse` and `no CI workflow
+builds sparse` (`tools/tests/check-web-build.test.mjs`), `a sparse build is never
+deployed` (`tools/tests/add-styles-site.test.mjs`), `the apps are never built sparse`
+  (`apps/desktop/scripts/app-web.test.mjs`).
 
 - **Development watcher.** Template documents, pictures, translation sources and generated
   shards are served on demand without hot reload. Vite ignores those data directories,
@@ -574,9 +619,9 @@ opens offline after the converter was used once`.
 - **A release removes the previous release's lazy chunks.** A window opened before the
   release still asks for its own hashed files; one it never loaded is gone from the
   server and not in any cache, so its feature (Present, an export, an editor) cannot
-  load. The host answers a missing path with `index.html` (Cloudflare Pages without a
-  `404.html` treats the site as a single-page app; so does `vite preview`), which the
-  browser rejects as "not a JavaScript MIME type".
+  load. The host answers a missing path with its not-found page (`404.html`, status 404;
+  `vite preview` without this repository's plugin and other hosts with a single-page
+  fallback answer `index.html`), which the browser rejects as a script.
   - **Reload once.** When a lazy script or style fails to load (Vite's
     `vite:preloadError`, in the shell or an editor frame, or an editor entry that fails
     to import), the shell reloads the page to pick up the new release. Before reloading
@@ -610,16 +655,17 @@ page in place of a missing chunk, and stores nothing`). The production preview
     (`vite preview` with this repository's plugin) answers 404 for a missing file that
     has an extension other than `.html` (`apps/web/tests/static-headers.test.ts`:
     `answers a missing build file with 404, not the single-page fallback`;
-    `tools/serve-static.mjs` already does). The deploy keeps the host's fallback (no
-    `404.html`), so the reload above, not the status, is what recovers the window.
+    `tools/serve-static.mjs` already does). The deploy answers with its not-found page
+    (`not_found_handling = "404-page"`), so the reload above is what recovers the window.
   - Acceptance (`e2e/web/stale-chunk.spec.ts`, a release simulated by a server in the
     test that renames a chunk): `a chunk gone after a release reloads the page once and
 Present then works`, `with unsaved changes a gone chunk shows the reload notice and
 does not reload`, `a chunk that stays missing reloads once, then shows the notice`.
-- **Cloudflare Pages (free plan) limits, per project** (the main site, each
-  template site, each picture site and the font site is its own project):
-  - at most 20,000 files;
-  - at most 25 MiB per file;
+- **Host limits** (Hosting, above): the main site at most 99,000 files (the static-assets
+  project allows 100,000 a version); each template site, picture site, the font site and
+  the style site's thumbnail and preview sites, each a Cloudflare Pages project (free plan),
+  at most 20,000 files; every file at most 25 MiB.
+  - `_headers` at most 100 rules and 2,000 characters a line;
   - `_headers` sets the CSP, COOP/COEP where needed, HSTS, and long cache lifetimes for
     hashed assets. `Strict-Transport-Security: max-age=86400` (one day) starts short so a
     hosting mistake cannot lock visitors out for long; raise it to a year
@@ -637,9 +683,110 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
     ([editors.md](editors.md#embeds-design-website--app-slides-owner-decision-2026-11-03)):
     besides the user's AI provider these are the only third-party requests, and only
     after the user presses Preview; nothing in the editor loads them by default.
+  - **Trusted Types** (2026-11-12; Modern Web Guidance scan, TODO.md › Alpha). The plan has
+    four steps: (1) report, (2) collect, (3) one policy and fixed sinks, (4) enforce.
+    Steps 1 to 3 are done; step 4 waits for the collected runs.
+    - _Header (step 1)._ The `/*` rule of `_headers` sends
+      `Content-Security-Policy-Report-Only: require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard`,
+      with no report endpoint: violations show in the console. The names are the policies
+      the pages create, each once per document: `svelte-html` (ours, below),
+      `svelte-trusted-html` (Svelte 5.57's own, for its compiled templates:
+      `node_modules/svelte/src/internal/client/dom/reconciler.js`), `dompurify` (the shared
+      default DOMPurify instance of the Code & Text preview and of Mermaid) and
+      `ProseMirrorClipboard` (prosemirror-view's clipboard parser, Docs). No `default`
+      policy and no `'allow-duplicates'`. The enforced CSP does not carry the directive yet.
+      The present and embed frames (their own CSP) and the style and Knowledge sites (their
+      own plan: the style site still writes today's stylesheet with `document.write`,
+      styles-site.md) detach it with `! Content-Security-Policy-Report-Only`;
+      `check-web-build` asks the merged `/styles/*` rule for that line. The desktop app
+      gets nothing in this step: Tauri writes its CSP as a `<meta>` tag, which cannot carry
+      a Report-Only policy; it takes the enforced directive in step 4, after the web.
+      Acceptance: `reports Trusted Types violations for the named policies without
+enforcing them yet` (`apps/web/tests/static-headers.test.ts`).
+    - _Collector (step 2)._ `vite preview` applies `_headers`, so E2E consoles show the
+      violations as they are. With `GLADOFFICE_TT_REPORT=<absolute file>` the preview also
+      adds `report-uri /__tt-report` to every Report-Only policy it sends and appends each
+      POSTed report to that file as a JSON line (document, directive, blocked, source file,
+      line, column, sample; `apps/web/config/tt-report.ts`, used only by `vite.config.ts`).
+      There is no `'report-sample'`: Chromium rejects it in `require-trusted-types-for` and
+      puts the sink and the first 40 characters into every Trusted Types report anyway. The
+      report's document address has no `#` route. `node tools/tt-report-summary.mjs
+<file> [dist/.vite/manifest.json]` prints the reports counted by sink (`Element
+innerHTML`, `DOMParser parseFromString`, `Worker constructor`, `policy <name>`, …)
+      and built file, with its source module where Vite's manifest has it. The run:
 
-  `check-web-build` fails when `dist`, `dist-tmpl`, `dist-img` (and each further
-  `dist-img<N>`), `dist-font`, `dist-styles2`, `dist-styles-thumb` or `dist-styles-preview` exceeds either limit
+      ```bash
+      bun run build:web
+      (cd apps/web && GLADOFFICE_TT_REPORT=$HOME/.cache/gladoffice-e2e-tmp/tt.jsonl \
+        bunx vite preview --config vite.config.ts --port 4174 --strictPort &)
+      TMPDIR=~/.cache/gladoffice-e2e-tmp GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
+        bunx playwright test -c e2e/web/playwright.config.ts --project=chromium
+      node tools/tt-report-summary.mjs ~/.cache/gladoffice-e2e-tmp/tt.jsonl dist/.vite/manifest.json
+      ```
+
+      Acceptance: `in the preview, adds the endpoint to pages and stores what is POSTed to
+it`, `only the preview configuration uses it, so nothing of it reaches the bundle`
+      (`apps/web/tests/tt-report.test.ts`), `a collection run is counted by sink and source
+file, with sources from the manifest` (`tools/tests/tt-report-summary.test.mjs`).
+
+    - _Policy (step 3)._ `@gladoffice/platform/trusted-types` creates the one named policy
+      `svelte-html` on first use (feature-detected; plain strings where the browser has no
+      Trusted Types). Rule: every HTML sink in our code goes through `trustedHtml`, every
+      script URL through `trustedScriptUrl` (same origin or `blob:`, as `worker-src`
+      allows). The HTML rule passes its input through: it funnels the sinks into one
+      reviewed name and is not sanitising. Values from documents are escaped or sanitised
+      before they get there. Svelte's `{@html}` assigns its value to `innerHTML` as it is
+      (Svelte's own policy covers only its templates), so all 97 `{@html}` call sites wrap
+      their value in `trustedHtml(…)`. The DOMPurify instances our code makes are given this
+      policy (`TRUSTED_TYPES_POLICY`) so they do not each create a `dompurify` policy.
+      `DOMParser.parseFromString` is a sink for every type, XML too. Acceptance: `every HTML
+sink goes through the one svelte-html policy, created once`, `script URLs pass only
+from the page origin or blob:` (`packages/platform/tests/trusted-types.test.ts`). A scan
+      of our shipped code (`apps/*/src`, `packages/*/src`; engines, vendored libraries, the
+      style site, the CLI, tests and dev harnesses left out) fails on any `{@html}`,
+      `innerHTML`, `outerHTML`, `srcdoc`, `insertAdjacentHTML`, `document.write`,
+      `parseFromString`, `createContextualFragment` or `setHTMLUnsafe` whose value does not
+      start with `trustedHtml(`, and on a service worker registration without
+      `trustedScriptUrl` (`every HTML sink in our code goes through the svelte-html
+policy`, `packages/platform/tests/trusted-sinks.test.ts`; the one file it skips, the
+      exported site's script text in `export/html/shells.ts`, is named there with its reason).
+    - _Document data that reaches HTML._ The chart SVG (`chartSvgNow`, pptx-artboard
+      `chart-svg.ts`) escapes all text and font names, takes colours only as colour
+      syntax and numbers only through arithmetic (`text and colours from the document
+cannot add markup to the chart SVG`, `packages/pptx-artboard/tests/chart.test.ts`).
+      Docs' split pane (`vm.splitHtml`) is `editor.getHTML()`, a DOM serialisation of the
+      schema, re-parsed inertly by `scriptFontHtml`, which adds spans by `textContent`.
+      The page preview (`PagePreview.svelte`, `cloneKids`/`html`) is the `outerHTML` of
+      the live editor's own blocks plus spacers built from numbers. In each, document text
+      arrives escaped by serialisation; WordArt and other colours are six hex digits from
+      the engine (`docs-document-runtime.md`, `document-colour-sinks.test.ts`).
+    - _Sink inventory (shipped code of the main site; not the style site, the CLI, tests)._
+
+      | Group                             | Sinks | Where                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Done in step 3                                                                                                                                                       |
+      | --------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+      | (a) Svelte `{@html}`              | 97    | apps/web 54, apps/sheets 16, packages/artboard 13, apps/docs 8, packages/ui 4, apps/music 1, packages/viewer-notebook 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | all through `trustedHtml`                                                                                                                                            |
+      | (b) our code, HTML                | 62    | packages/docs-core 16 (extensions, hf-dom, margin-annotations, script-fonts, table-handle, protocol, paste-actions, paste-options, paste-text, paste-web-html, sanitize-markdown-html), packages/artboard 16 (export/html render, flow, responsive/emit, scheme, semantic, bundle, present; slides/paste-table), apps/docs 10 (document-controller, html-export, html-import, docs-formats, docx-crypto, save-as), packages/ebook 10 (convert/docx, convert/model, convert/pdf, html-epub, reader), apps/code 3 (CodeEditor print and preview `srcdoc`, convert/xml), packages/viewer-email 2 (EmailView `srcdoc`, sanitize), apps/pdf 1 (convert/html `srcdoc`), apps/sheets 1 (print-pages `srcdoc`), apps/web 1 (html2docx-host), packages/ai-web 1 (panel's shadow root), packages/ui 1 (pasted-html)                                                                                                                                                               | 57 wrapped; 5 removed (`replaceChildren` for an emptied table view and two copied headings, text nodes for two scripts written into Present's inert export document) |
+      | (b) our code, DOMPurify instances | 4     | apps/code inert-html, apps/pdf convert/html/sanitize, packages/viewer-email sanitize, packages/markdown-docx diagrams                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | given `svelte-html`                                                                                                                                                  |
+      | (b) our code, script URLs         | 20    | `new Worker(new URL(…, import.meta.url))` in apps/pdf 3, apps/music 3, packages/artboard 3, apps/web 2, packages/picture-editor 2, apps/docs, apps/audio, packages/ai-web, packages/markdown-docx, packages/music-library, packages/cutout 1 each; the service worker registration (apps/web service-worker)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | registration through `trustedScriptUrl`; the workers left (below)                                                                                                    |
+      | (c) engines                       | 1     | packages/xlsx-wasm worker                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | left                                                                                                                                                                 |
+      | (c) libraries                     | —     | pdf.js (`new Worker(workerSrc)`, DOMParser; no Trusted Types support), tesseract.js (worker, `importScripts`; none), Mermaid (`innerHTML` of its SVG; uses DOMPurify), KaTeX (`innerHTML` in `render`; none, we use `renderToString`), Univer (`innerHTML`, DOMParser, `createContextualFragment`; none), react-dom (`dangerouslySetInnerHTML`; none), prosemirror-view (own policy `ProseMirrorClipboard`), tiptap core (`innerHTML`, DOMParser; none), DOMPurify (own policy `dompurify`, or `TRUSTED_TYPES_POLICY`), Svelte (own policy `svelte-trusted-html`, `{@html}` takes a TrustedHTML), three.js (loaders: DOMParser, workers; none), modern-screenshot and html2canvas (`srcdoc`, `insertAdjacentHTML`, workers; none), onnxruntime-web, mediabunny, @jsquash/avif, ag-psd (workers; none), WaveDrom (`innerHTML`; none), vendored foliate-js (DOMParser for every chapter, `innerHTML`; none), the LibreOffice converter (Emscripten pthread workers; none) | left                                                                                                                                                                 |
+
+      Not sinks: `new Function` in `apps/pdf/src/engine/forms/sandbox.ts` runs inside
+      QuickJS-WASM; `shells.ts` and `embed.ts` build markup strings for exported files.
+
+    - _Step 4, enforce._ Preconditions: a collected Chromium run (above) whose remaining
+      reports are only the known ones listed here, then E2E consoles clean in all three
+      browsers. Known remaining: Vite's worker constructors pass a URL, which the bundler
+      writes (wrapping the `new URL(…)` stops Vite from bundling the worker), and the
+      libraries in group (c). The honest answer for them is a narrowly scoped `default`
+      policy with `createScriptURL` only (same origin and `blob:`, as `trustedScriptUrl`)
+      and no `createHTML`, so every HTML sink still needs a named policy; to be decided
+      with the collected list, not built now. Then the directive moves into the enforced
+      CSP (the test above changes visibly) and into the desktop app's CSP; the style site
+      and the present and embed frames get their own plans.
+
+  `check-web-build` fails when `dist` (99,000 files), `dist-tmpl`, `dist-img` (and each further
+  `dist-img<N>`), `dist-font`, `dist-styles-thumb` or `dist-styles-preview` (20,000 each) exceeds its limit
   (`tools/tests/check-web-build.test.mjs`: `a site over the host's file limits fails the
 build check`). A build without the template, picture or font site keeps those files in
   `dist/templates/`, `dist/templates/img/` and `dist/fonts/`; the check then counts each
@@ -674,37 +821,17 @@ own sites`). The style site's `styles/thumb/` and `styles/preview/`, there when 
   Checked by `tools/check-web-build.mjs` over `dist` and every site built beside it;
   acceptance: `a raster picture that is not WebP fails the build check, except app icons
 and share pictures` (`tools/tests/check-web-build.test.mjs`).
-- **Style site** (owner decisions, 2026-10-28; moved 2026-10-31; split 2026-11-04).
-  `https://gladoffice.com/styles/`, deployed with the main site across two Cloudflare Pages
-  projects: `bun run build:styles-site`
+- **Style site** (owner decisions, 2026-10-28; moved 2026-10-31; one project 2026-11-11).
+  `https://gladoffice.com/styles/`, deployed with the main site in its static-assets project
+  (Hosting, above): `bun run build:styles-site`
   builds it into `dist-styles/styles/` (template thumbnails into `dist-styles-thumb/` for
   `thumb0.gladoffice.com` when `GLADOFFICE_STYLES_THUMBS_URL` is set, the live website
   previews in each of their languages into `dist-styles-preview/` for
   `preview0.gladoffice.com` when `GLADOFFICE_STYLES_PREVIEWS_URL` is set), and
-  `node tools/add-styles-site.mjs` splits its language directories into `dist/` and
-  `dist-styles2/` after `build:web` (`bun run build:site` runs all three). Actual file
-  counts are checked against a 19,000-file ceiling per output (1,000 below the host limit);
-  the second project holds a fixed group of languages (`it`, `nl`, `pl`, `cs`, `ms`, `he`,
-  `th`, `vi`, `id`; docs/spec/styles-site.md, Hosting). English, shared assets and all root
-  sitemaps stay with the app in `dist/`; both outputs get the style header rules.
-  Workers Free allows 100,000 requests per day; static Pages asset requests are free and
-  unlimited. The dependency-free `workers/styles-router/index.js` therefore serves only
-  the second group's language paths. English, the first group, shared assets, `404.html`,
-  sitemaps and everything else are served directly by the main Pages project.
-  `wrangler.toml` holds only the owner's `ORIGIN_B` Pages origin and no routes. The split
-  writes `wrangler.generated.toml` with two top-level routes per second-group language,
-  `gladoffice.com/styles/<lang>` and `gladoffice.com/styles/<lang>/*`, both in the
-  `gladoffice.com` zone. Deploy the Worker using that generated config. It proxies to
-  `ORIGIN_B`, preserving path, query, GET/HEAD request headers and the upstream response
-  without following redirects. `check-web-build` checks both project limits, routes
-  against folders and second-project HTML references to shared files in `dist/`.
-  If traffic grows, a Workers Paid plan raises the request allowance; a Pages paid plan
-  allows 100,000 files per project, removing the need for the split and Worker.
-  Acceptance (`tools/tests/styles-site-split.test.mjs`):
-  `the split keeps every style file in exactly one project and every old URL reaches it`,
-  `the build check rejects either style project over the host limits`,
-  `the build check rejects a routing table that disagrees with the folders`,
-  `the shared-asset check rejects missing assets and unrouted second-project-only files`.
+  `node tools/add-styles-site.mjs` copies every language of it into `dist/` after
+  `build:web`, appends its header rules to `dist/_headers` and lists its sitemaps in
+  `dist/sitemap.xml` (`bun run build:site` runs all three). `check-web-build` counts the
+  style pages with the app against the main site's 99,000 files.
   Cloudflare setup and actual deployment remain with the owner. The app's service
   worker leaves `/styles/` alone. A static page for every style in all 21 languages,
   wearing the main site's top bar, its pictures from the
@@ -712,8 +839,9 @@ and share pictures` (`tools/tests/check-web-build.test.mjs`).
   links (shell.md, Deep links). [styles-site.md](styles-site.md).
 - **Fonts site** (decided 2026-10-15). The GladOffice fonts are about 12,400 files
   (unicode-range WOFF2 slices, a `faces.json` and a license per family, and
-  `manifest.json`), too many to share a Cloudflare Pages project with the app, so the
-  deployed build serves them from `https://font0.gladoffice.com/`, numbered like the
+  `manifest.json`). They have a site of their own (decided when the main site was a Pages
+  project of 20,000 files, and kept by the hosting decision, above): the deployed build
+  serves them from `https://font0.gladoffice.com/`, numbered like the
   template sites (`font.` stays free for a future web page). It works like the
   template site (Templates, below):
   - `bun run build:web` with `GLADOFFICE_FONTS_URL` set writes `packages/fonts/hosted/`

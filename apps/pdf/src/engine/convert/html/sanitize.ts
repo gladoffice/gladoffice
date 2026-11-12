@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import createDOMPurify from 'dompurify';
+import { htmlPolicy } from '@gladoffice/platform/trusted-types';
+import createDOMPurify, { type Config } from 'dompurify';
 import { jpegSize } from '../imagesToPdf';
 import { fromBase64 } from '@gladoffice/platform/base64';
 const TAGS =
@@ -90,6 +91,8 @@ export function sanitizeHtml(html: string): string {
     if (data.attrName === 'style') data.attrValue = safeStyle(data.attrValue);
   });
   const fragment = purifier.sanitize(html, {
+    // our one policy, not a new 'dompurify' policy for every instance
+    TRUSTED_TYPES_POLICY: htmlPolicy() as Config['TRUSTED_TYPES_POLICY'],
     ALLOWED_TAGS: TAGS,
     ALLOWED_ATTR: [
       'style',

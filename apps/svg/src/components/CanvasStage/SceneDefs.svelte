@@ -2,6 +2,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { getContext } from 'svelte'
   import type { Paint, Project } from '../../model/types'
   import { gradientId, RENDER_ID_PREFIX } from './scene'
@@ -25,7 +26,7 @@
 </script>
 
 {#if project.preserved?.defs}
-  <defs>{@html project.preserved.defs}</defs>
+  <defs>{@html trustedHtml(project.preserved.defs)}</defs>
 {/if}
 <defs>
   {#each gradients as { id, paint } (id)}

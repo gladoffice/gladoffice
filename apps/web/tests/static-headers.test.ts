@@ -49,6 +49,23 @@ describe('shipped static headers', () => {
     const panel = readFileSync(resolve('src/components/EditorPanel.svelte'), 'utf8')
     expect(panel).toMatch(/<iframe[^>]*allow="[^"]*\bmicrophone\b/s)
   })
+  it('reports Trusted Types violations for the named policies without enforcing them yet', () => {
+    // docs/spec/architecture.md, Trusted Types: step 4 moves the directive into the enforced
+    // policy, a visible change of this test
+    for (const path of ['/', '/index.html', '/editor.html', '/html2docx.html', '/about']) {
+      const headers = headersForPath(rules, path)
+      const report = headers['Content-Security-Policy-Report-Only']!
+      expect(report, path).toBe(
+        "require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard",
+      )
+      // no endpoint in production: the violations show in the console
+      expect(report).not.toMatch(/report-(uri|to)/)
+      expect(headers['Content-Security-Policy'], path).not.toContain('trusted-types')
+    }
+    // the frames with their own policy take no part
+    for (const path of ['/web-present.html', '/web-present', '/embed-frame.html'])
+      expect(headersForPath(rules, path)['Content-Security-Policy-Report-Only']).toBeUndefined()
+  })
   it('allows no form submissions from any page', () => {
     for (const path of ['/', '/index.html', '/editor.html'])
       expect(headersForPath(rules, path)['Content-Security-Policy']).toContain(

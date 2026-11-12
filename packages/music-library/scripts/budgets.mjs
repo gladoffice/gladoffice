@@ -25,7 +25,7 @@ export function libraryBudget(path) {
  * catalogue's piece ids, or null when it has no catalogue.
  */
 export function musicLibraryErrors(files, pieces) {
-  if (!pieces) return ['Missing the music library (music/catalog.json beside the template files)']
+  if (!pieces) return ['Missing the music library (catalog.json in dist-music/, or in music/ beside the template files)']
   const errors = []
   const present = new Set(files.map((file) => file.path))
   const missing = pieces.filter((id) => !present.has(`pieces/${id}.gladmusic`))

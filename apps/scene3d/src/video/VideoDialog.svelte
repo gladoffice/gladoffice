@@ -401,10 +401,6 @@
     gap: 8px;
     font-size: var(--text-sm);
   }
-  .v3-field select:disabled,
-  .v3-check input:disabled {
-    cursor: default;
-  }
   .v3-notice,
   .v3-hint {
     margin: 0;
@@ -444,9 +440,6 @@
   }
   .v3-button:hover:not(:disabled) {
     background: var(--bg-hover);
-  }
-  .v3-button:disabled {
-    cursor: default;
   }
   .v3-primary,
   .v3-primary:hover:not(:disabled) {

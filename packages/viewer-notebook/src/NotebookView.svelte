@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { Strings } from './i18n'
 
   /**
@@ -13,7 +14,7 @@
 <div class="vn-notebook" role="document" aria-label={strings.notebook} data-notebook>
   {#if empty}<p class="vn-empty">{strings.emptyNotebook}</p>{/if}
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- sanitized in render.ts -->
-  {@html html}
+  {@html trustedHtml(html)}
 </div>
 
 <style>

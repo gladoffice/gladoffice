@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   // The Other viewers page (docs/spec/viewers.md, Shell): loaded the first time it opens,
   // shown in Home's place. Choosing a viewer asks for a file of its formats.
   import { plainClick } from '@gladoffice/ui/plain-click'
@@ -30,7 +31,7 @@
     <div class="viewers-grid">
       {#each viewerKinds as kind (kind)}
         <button type="button" class="viewer-choice {kind}" onclick={() => void openFilesIn(kind)}>
-          <span class="viewer-tile">{@html fileTile(kind)}</span>
+          <span class="viewer-tile">{@html trustedHtml(fileTile(kind))}</span>
           <span class="viewer-name">{t(`label_${kind}`)}</span>
           <span class="viewer-formats"
             >{editors[kind].extensions.map((extension) => `.${extension}`).join(' ')}</span

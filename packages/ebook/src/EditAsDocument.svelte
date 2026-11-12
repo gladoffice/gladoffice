@@ -16,7 +16,9 @@
   } = $props()
 </script>
 
-<button type="button" class="eb-edit" disabled={busy} {onclick}>{busy ? busyLabel : label}</button>
+<button type="button" class="eb-edit" disabled={busy} aria-busy={busy} {onclick}
+  >{busy ? busyLabel : label}</button
+>
 {#if status}<span class="eb-status" role="status">{status}</span>{/if}
 
 <style>
@@ -31,9 +33,6 @@
   }
   .eb-edit:hover {
     background: var(--bg-hover);
-  }
-  .eb-edit:disabled {
-    cursor: progress;
   }
   .eb-status {
     color: var(--danger);

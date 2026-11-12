@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { equationBlockJson, inlineEquationNodeJson } from '@gladoffice/docs-core/editor/equation'
@@ -87,7 +88,7 @@
     {:else if 'error' in preview}<span class="equation-preview-error"
         >{preview.error || t('appPreviewUnavailable')}</span
       >
-    {:else}<span>{@html preview.mathml}</span>{/if}
+    {:else}<span>{@html trustedHtml(preview.mathml)}</span>{/if}
   </div>
   {#if !original}<label class="equation-inline-toggle"
       ><input type="checkbox" bind:checked={inline} />{t('appInlineEquationToggle')}</label

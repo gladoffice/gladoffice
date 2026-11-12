@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Web-HTML paste font handling (r181): text copied from a website pasted into
  * a document landed in the theme font instead of the text around it.
@@ -45,7 +46,7 @@ const TABLE_SUBTREE = /^(TABLE|THEAD|TBODY|TFOOT|TR|TD|TH)$/
  */
 export function pushDownWebInlineStyles(html: string): string {
   try {
-    const doc = new window.DOMParser().parseFromString(html, 'text/html')
+    const doc = new window.DOMParser().parseFromString(trustedHtml(html), 'text/html')
     const body = doc.body
     const textNodes: Text[] = []
     const collect = (el: Element): void => {

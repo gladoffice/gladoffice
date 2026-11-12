@@ -2,6 +2,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { getContext } from 'svelte'
   import type { NodeId, Project } from '../../model/types'
   import CanvasNode from './CanvasNode.svelte'
@@ -52,7 +53,7 @@
       data-node-type={node.type}
       {transform}
       style:pointer-events={node.locked ? 'none' : undefined}
-      opacity={node.opacity}>{@html node.markup}</g
+      opacity={node.opacity}>{@html trustedHtml(node.markup)}</g
     >
   {:else}
     <g

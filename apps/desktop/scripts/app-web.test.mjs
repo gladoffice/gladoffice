@@ -127,3 +127,11 @@ test('the app page is cross-origin isolated for the converter', () => {
     'Cross-Origin-Embedder-Policy': 'require-corp',
   })
 })
+
+test('the apps are never built sparse', () => {
+  for (const desktop of [false, true])
+    assert.throws(
+      () => appBuildEnv({ ...NO_CONVERTER, GLADOFFICE_SPARSE_BUILD: '1' }, { desktop }),
+      /GLADOFFICE_SPARSE_BUILD/,
+    )
+})

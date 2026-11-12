@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
   import { icon } from '../icons'
   import { messageForError } from '../file-kind'
@@ -57,7 +58,7 @@
       id="ai-close"
       class="icon-button"
       aria-label={t('closeAiSettings')}
-      onclick={() => dialog?.close()}>{@html icon('close')}</button
+      onclick={() => dialog?.close()}>{@html trustedHtml(icon('close'))}</button
     >
   </div>
   {#if status}<p class="ai-status">{status}</p>{/if}

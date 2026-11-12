@@ -603,9 +603,6 @@
     border-color: var(--border-strong);
     background: var(--active-bg);
   }
-  .eb-button:disabled {
-    cursor: default;
-  }
   svg {
     width: 18px;
     height: 18px;
