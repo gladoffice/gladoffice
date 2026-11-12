@@ -229,11 +229,12 @@ export async function renderPicture(
     if (!sphere.radius) sphere.radius = 1
     const camera = renderCamera(source.camera, sphere, width / height)
 
-    // what the scene holds: helpers hidden, meshes cast and receive shadows, its lights
+    // what the scene shows: helpers hidden, meshes cast and receive shadows, its lights
     let lit = false
-    root.traverse((node) => {
+    const visit = (node: Object3D) => {
+      if (!node.visible) return
       if (isHelper(node)) {
-        if (node.visible) set(undo, node, 'visible', false)
+        set(undo, node, 'visible', false)
         return
       }
       if ((node as Mesh).isMesh) {
@@ -241,12 +242,14 @@ export async function renderPicture(
         set(undo, node, 'receiveShadow', true)
       }
       const light = node as Light
-      if (light.isLight && node.visible) {
+      if (light.isLight) {
         lit = true
         if ((light as DirectionalLight).isDirectionalLight && light.castShadow)
           fitShadow(undo, light as DirectionalLight, sphere)
       }
-    })
+      for (const child of node.children) visit(child)
+    }
+    visit(root)
 
     // the background: none, the asked colour, the scene's own, or white
     const scene = root as Scene
