@@ -146,7 +146,7 @@
   "faq": [
     {
       "q": "Why does my OBJ look grey or white?",
-      "a": "The colours and textures of an OBJ are in its `.mtl` file and the pictures it names. The 3D Model app opens only the `.obj`, so it shows the shapes in a plain material.",
+      "a": "The colours and textures of an OBJ are in its `.mtl` file and the images it names. The 3D Model app opens only the `.obj`, so it shows the shapes in a plain material.",
       "src": [
         "packages/viewer-model/src/load.ts mtllib",
         "node_modules/three/examples/jsm/loaders/OBJLoader.js MeshPhongMaterial"

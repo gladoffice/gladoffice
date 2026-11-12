@@ -52,7 +52,7 @@ const table: [CategoryId, [string, NewFormat?][]][] = [
   ['web', [['site'], ['app'], ['website'], ['web'], ['mobile']]],
   ['code', [['text'], ['txt'], ['md', 'md'], ['markdown', 'md'], ['code']]],
   ['music', [['music'], ['sound'], ['song'], ['score'], ['scores']]],
-  ['picture', [['picture'], ['image'], ['photo']]],
+  ['picture', [['image'], ['picture'], ['photo']]],
   ['audio', [['audio'], ['wav'], ['recording']]],
   ...viewerKinds.map((kind): [CategoryId, [string][]] => [kind, [[kind]]]),
 ]

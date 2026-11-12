@@ -53,14 +53,14 @@
       ]
     },
     {
-      "text": "Headers and footers with their pictures, page numbers and page count, and different first-page and even-page headers.",
+      "text": "Headers and footers with their images, page numbers and page count, and different first-page and even-page headers.",
       "src": [
         "docs/spec/editors.md › Spreadsheet › File › Print",
         "apps/sheets/tests/print-pages.test.ts first-page and even-page headers replace the default one"
       ]
     },
     {
-      "text": "Fills, borders, charts and pictures exactly as drawn.",
+      "text": "Fills, borders, charts and images exactly as drawn.",
       "src": [
         "docs/spec/editors.md › Spreadsheet › File › Export PDF"
       ]
@@ -94,13 +94,13 @@
       ]
     },
     {
-      "text": "Each page is a picture of fills, lines, charts and pictures with the text laid over it, so the file is larger than one made from text and lines alone.",
+      "text": "Each page is an image of fills, lines, charts and images with the text laid over it, so the file is larger than one made from text and lines alone.",
       "src": [
         "docs/spec/editors.md › Spreadsheet › File › Export PDF"
       ]
     },
     {
-      "text": "Rotated or vertical text and the text inside charts stay part of the page picture, so they cannot be selected.",
+      "text": "Rotated or vertical text and the text inside charts stay part of the page image, so they cannot be selected.",
       "src": [
         "docs/spec/editors.md › Spreadsheet › File › Export PDF"
       ]
@@ -138,7 +138,7 @@
     },
     {
       "q": "Can I select and copy the text in the PDF?",
-      "a": "Yes. Cell text is real PDF text, placed where the sheet shows it. Only rotated text and text inside charts are part of the page picture.",
+      "a": "Yes. Cell text is real PDF text, placed where the sheet shows it. Only rotated text and text inside charts are part of the page image.",
       "src": [
         "docs/spec/editors.md › Spreadsheet › File › Export PDF"
       ]

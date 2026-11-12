@@ -57,7 +57,7 @@
     {
       "h2": "How GladOffice opens XLSB",
       "paragraphs": [
-        "The Spreadsheet app reads an `.xlsb` file and opens it as a new `.xlsx` copy. Every sheet comes along with its name, values, formulas and date formats. Other formatting, charts and pictures are not carried over. The original file is left as it is, and the first Save asks where to put the new `.xlsx`.",
+        "The Spreadsheet app reads an `.xlsb` file and opens it as a new `.xlsx` copy. Every sheet comes along with its name, values, formulas and date formats. Other formatting, charts and images are not carried over. The original file is left as it is, and the first Save asks where to put the new `.xlsx`.",
         "GladOffice cannot save in the `.xlsb` format."
       ],
       "src": [
@@ -113,7 +113,7 @@
   "faq": [
     {
       "q": "Why does my XLSB file lose its colours in GladOffice?",
-      "a": "The `.xlsb` reader carries over values, formulas and date formats only. Fills, fonts, borders, charts and pictures stay in the original file, which is not changed.",
+      "a": "The `.xlsb` reader carries over values, formulas and date formats only. Fills, fonts, borders, charts and images stay in the original file, which is not changed.",
       "src": [
         "apps/sheets/native/xlsx-engine/src/convert.rs",
         "docs/spec/editors.md › Spreadsheet › Through the office converter"

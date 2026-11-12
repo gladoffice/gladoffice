@@ -146,7 +146,7 @@
         onClick: () => editor.pastePages(i, 'source'),
       },
       {
-        label: t('Paste as picture'),
+        label: t('Paste as image'),
         disabled: !copiedSlides(),
         onClick: () => void pasteAsPicture(),
       },
@@ -179,7 +179,7 @@
         label: t('Format background…'),
         onClick: onSlide(() => setTimeout(() => clickFormatBackground())),
       },
-      { label: t('Change background picture…'), onClick: onSlide(pickBackgroundPicture) },
+      { label: t('Change background image…'), onClick: onSlide(pickBackgroundPicture) },
       {
         label: page?.hidden ? t('Show slide') : t('Hide slide'),
         onClick: () => editor.setPagesHidden(!page?.hidden, chosen),

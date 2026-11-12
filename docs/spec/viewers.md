@@ -137,7 +137,7 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
 ## Shell
 
 - **Home card.** Home keeps one balanced grid of cards (owner decision, 2026-11-11): after
-  Picture comes **Audio** (`#/new/audio`, audio.md) and last one card **Other viewers**:
+  Image comes **Audio** (`#/new/audio`, audio.md) and last one card **Other viewers**:
   the same card shape, icon (`lucide` `eye`) and description ("E-books, archives, fonts,
   email, calendars, notebooks, video and 3D models"), a link to `#/viewers`. It has no
   format bubbles, no template count, and Hide and Move like the other cards.
@@ -157,7 +157,7 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
 - **Tabs and recent files** show the viewer's tile and name like an editor's.
 - **Save as type** labels: `saveFormat_<id>` for each new format id; a kind's own label
   `saveFormat_<kind>_<id>` comes first (the Video viewer's `gif` is `saveFormat_video_gif`,
-  an animated GIF, not Picture's layered one), and an id without a label shows its extension
+  an animated GIF, not Image's layered one), and an id without a label shows its extension
   (`apps/web/tests/components/save-format-labels.test.ts`).
   A converter's `notice` is the shared one: the Video viewer's WebM and MP4 are `lossy`
   and say some picture and sound quality is lost, its GIF says some picture quality is
@@ -523,7 +523,7 @@ the tab closes); a file the browser cannot decode says so.
 - Play and pause, seek, speed, volume, full screen; step one frame back and forward (the
   frame length is learned from `requestVideoFrameCallback` where present, else 1/30 s).
 - **Frame grab**: the current frame as a PNG, saved through the shell's export or opened
-  in a Picture tab (`openNew`).
+  in an Image tab (`openNew`).
 - **Cut a part**: Set start and Set end mark the part at the current time, shown on the
   timeline; Clear part removes it. Save As writes only that part (the whole video when no
   part is marked).

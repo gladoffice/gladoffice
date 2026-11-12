@@ -76,7 +76,7 @@
           ]
         },
         {
-          "text": "`PHOTO`: a picture stored in the card as base64, or a link to a picture elsewhere.",
+          "text": "`PHOTO`: an image stored in the card as base64, or a link to an image elsewhere.",
           "src": [
             "general: RFC 6350 section 6.2.4; RFC 2426 section 3.1.4"
           ]

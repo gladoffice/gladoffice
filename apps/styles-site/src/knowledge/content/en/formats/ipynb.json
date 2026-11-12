@@ -80,7 +80,7 @@
           ]
         },
         {
-          "text": "Pictures, such as charts, are stored inside the JSON as base64 text. This is why a notebook with many plots can be several megabytes.",
+          "text": "Images, such as charts, are stored inside the JSON as base64 text. This is why a notebook with many plots can be several megabytes.",
           "src": [
             "general: nbformat specification, image/png output data is base64-encoded",
             "packages/viewer-notebook/src/render.ts dataHtml"
@@ -145,7 +145,7 @@
         "label": "PDF",
         "cells": [
           "As text",
-          "Text and pictures",
+          "Text and images",
           "Printing and fixed reports"
         ]
       }
@@ -166,7 +166,7 @@
     },
     {
       "q": "Can I open an IPYNB file in a text editor?",
-      "a": "Yes, it is plain JSON, but it is hard to read that way: the text is split into lines inside lists, and pictures are long base64 strings. A notebook viewer shows it as it was meant to look.",
+      "a": "Yes, it is plain JSON, but it is hard to read that way: the text is split into lines inside lists, and images are long base64 strings. A notebook viewer shows it as it was meant to look.",
       "src": [
         "general: nbformat specification, multiline strings and base64 images"
       ]

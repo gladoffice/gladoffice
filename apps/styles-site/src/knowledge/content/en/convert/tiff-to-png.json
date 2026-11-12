@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -30,7 +30,7 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Picture (.png)** under **Save as type**, and choose where to save it. The TIFF is not changed.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it. The TIFF is not changed.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
@@ -74,7 +74,7 @@
       ]
     },
     {
-      "text": "Pictures larger than 4096 pixels on the longer side are scaled down to 4096.",
+      "text": "Images larger than 4096 pixels on the longer side are scaled down to 4096.",
       "src": [
         "docs/spec/picture-editor.md › Document",
         "packages/picture-editor/src/codec.ts decode (capSize)"

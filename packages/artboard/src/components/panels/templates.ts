@@ -96,7 +96,7 @@ export async function restoreDesign(library: TemplateLibrary | undefined): Promi
 function appliedMessage(moved: number, placed: number, added: number): string {
   if (added && placed)
     return t(
-      'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.',
+      'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.',
       { pages: added, placed },
     )
   if (added)
@@ -105,12 +105,12 @@ function appliedMessage(moved: number, placed: number, added: number): string {
     })
   if (moved && placed)
     return t(
-      'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.',
+      'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.',
       { notes: moved, placed },
     )
   if (moved) return t('Template applied. Moved to the notes: {count}.', { count: moved })
   if (placed)
-    return t('Template applied. Pictures or objects with no frame, kept at their size: {count}.', {
+    return t('Template applied. Images or objects with no frame, kept at their size: {count}.', {
       count: placed,
     })
   return t('Template applied')

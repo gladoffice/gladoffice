@@ -45,7 +45,7 @@
     {
       "h2": "What an HTML file is",
       "paragraphs": [
-        "An HTML file is text. Tags mark headings, paragraphs, lists, tables, links and pictures. Styles come from CSS, inside the file or in a separate `.css` file, and behaviour from JavaScript. Pictures are usually separate files the page names by address.",
+        "An HTML file is text. Tags mark headings, paragraphs, lists, tables, links and images. Styles come from CSS, inside the file or in a separate `.css` file, and behaviour from JavaScript. Images are usually separate files the page names by address.",
         "Saved web pages, e-mail newsletters, exported reports and the pages of an EPUB book are HTML. A single `.html` file often depends on files next to it or on other sites, so it can look different when opened on its own."
       ],
       "src": [
@@ -63,7 +63,7 @@
           ]
         },
         {
-          "text": "Never runs the page's scripts. Scripts, frames, forms, `meta` refreshes and every picture, style or font from another site are removed before the preview is drawn, and a line says when something was left out.",
+          "text": "Never runs the page's scripts. Scripts, frames, forms, `meta` refreshes and every image, style or font from another site are removed before the preview is drawn, and a line says when something was left out.",
           "src": [
             "docs/spec/editors.md › Code & Text › Remote content",
             "apps/code/src/inert-html.ts",
@@ -77,7 +77,7 @@
           ]
         },
         {
-          "text": "File › Export as Word… converts the page's layout into a `.docx`: headings, paragraphs, lists and tables become Word content, and what Word cannot express, such as gradients, becomes a picture.",
+          "text": "File › Export as Word… converts the page's layout into a `.docx`: headings, paragraphs, lists and tables become Word content, and what Word cannot express, such as gradients, becomes an image.",
           "src": [
             "docs/spec/editors.md › Code & Text › HTML to Word",
             "packages/html2docx",
@@ -96,7 +96,7 @@
     {
       "h2": "Other ways GladOffice uses HTML",
       "paragraphs": [
-        "The [Document app](apps/doc) opens an HTML file through File › Open with › Document. It keeps the page's structure (headings, paragraphs, lists, tables and embedded pictures) and leaves out its styles and scripts; saving writes a plain HTML page. The [PDF app](apps/pdf) adds HTML files to a PDF, laid out on pages without running scripts. The [Website & App](apps/site) app exports your designs as HTML websites."
+        "The [Document app](apps/doc) opens an HTML file through File › Open with › Document. It keeps the page's structure (headings, paragraphs, lists, tables and embedded images) and leaves out its styles and scripts; saving writes a plain HTML page. The [PDF app](apps/pdf) adds HTML files to a PDF, laid out on pages without running scripts. The [Website & App](apps/site) app exports your designs as HTML websites."
       ],
       "src": [
         "apps/web/src/file-kind.ts editorChoices html",
@@ -138,7 +138,7 @@
       {
         "label": "HTML",
         "cells": [
-          "Tags, text, links to styles and pictures",
+          "Tags, text, links to styles and images",
           "Reflows to the window",
           "Web pages"
         ]
@@ -154,7 +154,7 @@
       {
         "label": "PDF",
         "cells": [
-          "Fixed pages with fonts and pictures inside",
+          "Fixed pages with fonts and images inside",
           "Fixed",
           "Printing and sharing a final version"
         ]
@@ -162,7 +162,7 @@
       {
         "label": "DOCX",
         "cells": [
-          "A ZIP package of XML and pictures",
+          "A ZIP package of XML and images",
           "Pages set by the word processor",
           "Documents to edit and review"
         ]
@@ -182,8 +182,8 @@
       ]
     },
     {
-      "q": "Why are pictures missing in the preview?",
-      "a": "Pictures that come from another site, or from files next to the page, are not loaded; the preview shows their alternative text. Pictures stored inside the file as `data:` addresses are shown.",
+      "q": "Why are images missing in the preview?",
+      "a": "Images that come from another site, or from files next to the page, are not loaded; the preview shows their alternative text. Images stored inside the file as `data:` addresses are shown.",
       "src": [
         "docs/spec/editors.md › Code & Text › Remote content",
         "apps/code/src/preview.ts policy img-src data: blob:"
@@ -191,7 +191,7 @@
     },
     {
       "q": "How do I convert an HTML page to Word?",
-      "a": "Open it in Code & Text and choose File › Export as Word…. The layout is converted into native Word content where possible, and the rest becomes pictures.",
+      "a": "Open it in Code & Text and choose File › Export as Word…. The layout is converted into native Word content where possible, and the rest becomes images.",
       "src": [
         "docs/spec/editors.md › Code & Text › HTML to Word"
       ]

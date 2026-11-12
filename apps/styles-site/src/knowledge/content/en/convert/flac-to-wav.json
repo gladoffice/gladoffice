@@ -78,7 +78,7 @@
       ]
     },
     {
-      "text": "The tags and the cover picture are not copied into the WAV.",
+      "text": "The tags and the cover image are not copied into the WAV.",
       "src": [
         "packages/audio-core/src/wav.ts writeWav 44-byte header",
         "apps/audio/src/decode.ts decodeAudio"

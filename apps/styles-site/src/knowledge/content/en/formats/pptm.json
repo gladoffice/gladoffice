@@ -67,7 +67,7 @@
   "apps": [
     {
       "app": "slides",
-      "text": "Opens, edits and presents the deck and saves it as PPTM with its macros. Exports PDF, pictures, video and HTML.",
+      "text": "Opens, edits and presents the deck and saves it as PPTM with its macros. Exports PDF, images, video and HTML.",
       "src": [
         "docs/spec/editors.md › Presentation › Save as type",
         "apps/web/src/file-kind.ts editors.slides",

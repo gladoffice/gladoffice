@@ -45,7 +45,7 @@
       ]
     },
     {
-      "text": "Pictures, written into the file as hexadecimal text.",
+      "text": "Images, written into the file as hexadecimal text.",
       "src": [
         "general: Rich Text Format \\pict"
       ]
@@ -59,9 +59,9 @@
   ],
   "changes": [
     {
-      "text": "The RTF is often several times larger than the DOCX when the document has pictures, because RTF does not compress them.",
+      "text": "The RTF is often several times larger than the DOCX when the document has images, because RTF does not compress them.",
       "src": [
-        "general: Rich Text Format \\pict hexadecimal picture data"
+        "general: Rich Text Format \\pict hexadecimal image data"
       ]
     },
     {
@@ -106,7 +106,7 @@
     },
     {
       "q": "Why is the RTF file so much bigger than my DOCX?",
-      "a": "DOCX is a compressed ZIP and stores pictures as image files. RTF is uncompressed text and writes each picture as hexadecimal digits.",
+      "a": "DOCX is a compressed ZIP and stores images as image files. RTF is uncompressed text and writes each image as hexadecimal digits.",
       "src": [
         "general: Office Open XML packaging and Rich Text Format \\pict"
       ]

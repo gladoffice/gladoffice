@@ -68,7 +68,7 @@
       ]
     },
     {
-      "text": "Pictures on the page.",
+      "text": "Images on the page.",
       "src": [
         "packages/pdf2docx/src/rebuild-pptx/rebuild.ts addImageAt"
       ]
@@ -82,7 +82,7 @@
       ]
     },
     {
-      "text": "Scanned pages are recognized with OCR, and the text replaces the page picture. A page where OCR finds no words stays one full-slide picture.",
+      "text": "Scanned pages are recognized with OCR, and the text replaces the page image. A page where OCR finds no words stays one full-slide image.",
       "src": [
         "docs/spec/pdf-office-ocr.md",
         "packages/pdf2docx/tests/rebuild-pptx.test.ts scanned page ships as one full-slide picture"

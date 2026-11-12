@@ -91,7 +91,7 @@
       ]
     },
     {
-      "text": "The title, artist and cover picture are not copied.",
+      "text": "The title, artist and cover image are not copied.",
       "src": [
         "tools/mp3-wasm/README.md rewrites no metadata",
         "apps/audio/src/decode.ts decodeAudio"
@@ -138,7 +138,7 @@
     },
     {
       "q": "Does the MP3 keep the album cover?",
-      "a": "No. The Audio app writes MP3 without tags or cover pictures.",
+      "a": "No. The Audio app writes MP3 without tags or cover images.",
       "src": [
         "tools/mp3-wasm/README.md rewrites no metadata",
         "apps/audio/src/decode.ts decodeAudio"

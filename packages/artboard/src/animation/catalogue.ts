@@ -454,7 +454,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
       range('frames', 'Drawings', 2, 6, 1),
     ],
   }),
-  row('ken-burns', 'loop', 'Ken Burns', 'Slowly pushes in and pans across a picture.', {
+  row('ken-burns', 'loop', 'Ken Burns', 'Slowly pushes in and pans across an image.', {
     params: [percent('scale', 'Zoom', 1, 1.3), range('pan', 'Pan', 0, 10, 1, '%')],
   }),
   row('fall-loop', 'loop', 'Falling', 'Snow, petals, leaves or bubbles drift across it.', {
@@ -563,7 +563,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   row('grid-push', 'material', 'Grid columns', 'Its columns rise into place one after another.', {
     params: [range('columns', 'Columns', 2, 12, 1), stagger],
   }),
-  row('parts-reveal', 'material', 'Parts', 'The parts of a picture or group appear one by one.', {
+  row('parts-reveal', 'material', 'Parts', 'The parts of an image or group appear one by one.', {
     params: [
       choice('as', 'Each part', [
         { value: 'scale-in', label: 'Scale in' },
@@ -662,7 +662,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
       stop,
     ],
   }),
-  row('deep-fry', 'humour', 'Deep fry', 'Colors pulse and the picture jitters.', {
+  row('deep-fry', 'humour', 'Deep fry', 'Colors pulse and the image jitters.', {
     params: [
       range('pulse', 'Pulse', 0.5, 3, 0.5, 'Hz'),
       range('jitter', 'Jitter', 0, 8, 1, 'px'),
@@ -712,7 +712,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     // at most 6 px, 0 the shadow alone (docs/spec/motion.md, 9.31)
     params: [range('distance', 'Distance', 0, 6, 1, 'px')],
   }),
-  row('hover-zoom', 'web', 'Zoom in frame', 'The picture grows a little inside its frame.'),
+  row('hover-zoom', 'web', 'Zoom in frame', 'The image grows a little inside its frame.'),
   row('hover-fill', 'web', 'Fill', 'Fills with color from the side the pointer comes in.', {
     params: [color('color', 'Fill color')],
   }),
@@ -941,7 +941,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     'slider-reveal',
     'entrance',
     'Before and after',
-    'A divider sweeps across to show the picture after.',
+    'A divider sweeps across to show the image after.',
     {
       params: [from(), range('at', 'Stops at', 0, 100, 1, '%'), color('color', 'Handle color')],
     },
@@ -1174,7 +1174,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     'pixel-resolve',
     'material',
     'Pixel resolve',
-    'Blocky pixels halve in size until the picture is sharp.',
+    'Blocky pixels halve in size until the image is sharp.',
     {
       params: [range('from', 'Start block', 4, 128, 1, 'px'), range('steps', 'Steps', 2, 8, 1)],
     },
@@ -1208,7 +1208,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     'crt-on',
     'entrance',
     'CRT on',
-    'Switches on like an old screen: a line opens to the picture.',
+    'Switches on like an old screen: a line opens to the image.',
     {
       params: [range('scanlines', 'Scanlines', 0, 30, 1, '%')],
     },
@@ -1244,7 +1244,7 @@ export const CAMERA_ROWS: readonly CatalogueRow[] = [
     'depth-parallax',
     'camera',
     '2.5D parallax',
-    'Only the pictures move, cut-outs apart from their ground.',
+    'Only the images move, cut-outs apart from their ground.',
     {
       params: [
         percent('amount', 'Amount', 0.002, 0.03, 0.001),

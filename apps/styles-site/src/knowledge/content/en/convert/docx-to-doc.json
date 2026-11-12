@@ -38,7 +38,7 @@
   ],
   "kept": [
     {
-      "text": "The text, styles, tables, pictures, headers and footers that the Word 97-2003 format can hold, as LibreOffice writes them.",
+      "text": "The text, styles, tables, images, headers and footers that the Word 97-2003 format can hold, as LibreOffice writes them.",
       "src": [
         "docs/spec/architecture.md › The converter",
         "general: LibreOffice Writer's Word 97-2003 export"
@@ -65,7 +65,7 @@
   ],
   "changes": [
     {
-      "text": "Features added in Word 2007 and later, such as newer charts, SmartArt and some text effects, are simplified or turned into pictures.",
+      "text": "Features added in Word 2007 and later, such as newer charts, SmartArt and some text effects, are simplified or turned into images.",
       "src": [
         "general: Word compatibility mode and features unavailable in the Word 97-2003 format"
       ]

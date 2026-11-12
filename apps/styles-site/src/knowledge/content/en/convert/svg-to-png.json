@@ -1,12 +1,12 @@
 {
   "title": "Convert SVG to PNG free, with transparency | GladOffice",
-  "description": "Convert SVG vector graphics to PNG pictures on your own device, with a transparent background. Free, no account. Which size you get, fonts, steps and answers.",
+  "description": "Convert SVG vector graphics to PNG images on your own device, with a transparent background. Free, no account. Which size you get, fonts, steps and answers.",
   "h1": "Convert SVG to PNG",
   "lead": "Turn an SVG logo, icon or drawing into a PNG for documents, slides and sites that do not take SVG. The drawing is rendered by your browser, on your device.",
   "app": "image",
   "why": {
     "h2": "Why convert SVG to PNG",
-    "text": "SVG is a vector format: shapes described as text, sharp at any size. Many upload forms, social sites, email programs and older office programs accept only pictures made of pixels, such as PNG. PNG also keeps the SVG's transparent background.",
+    "text": "SVG is a vector format: shapes described as text, sharp at any size. Many upload forms, social sites, email programs and older office programs accept only images made of pixels, such as PNG. PNG also keeps the SVG's transparent background.",
     "src": [
       "general: SVG is a W3C vector graphics format; PNG raster format and transparency, W3C PNG specification"
     ]
@@ -23,7 +23,7 @@
     },
     {
       "title": "Switch to the Image app",
-      "text": "Choose File › Open with › Picture. The drawing is rendered as a picture, and GladOffice remembers the choice for SVG files.",
+      "text": "Choose File › Open with › Image. The drawing is rendered as an image, and GladOffice remembers the choice for SVG files.",
       "src": [
         "docs/spec/shell.md › Shared editor File menu › New and Open with",
         "packages/ui/src/strings-file-menu.ts openWith"
@@ -31,7 +31,7 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save, or File › Save As… with **PNG Picture (.png)**. An SVG opened in the Image app is saved as PNG, under the same name with `.png`. The SVG is not changed.",
+      "text": "Choose File › Save, or File › Save As… with **PNG Image (.png)**. An SVG opened in the Image app is saved as PNG, under the same name with `.png`. The SVG is not changed.",
       "src": [
         "docs/spec/picture-editor.md › Package (an SVG saves as PNG beside it)",
         "packages/picture-editor/src/shell.svelte.ts mountEditor name",
@@ -48,7 +48,7 @@
       ]
     },
     {
-      "text": "The look of the drawing as your browser renders it: shapes, colours, gradients and embedded pictures.",
+      "text": "The look of the drawing as your browser renders it: shapes, colours, gradients and embedded images.",
       "src": [
         "packages/picture-editor/src/codec.ts decode (image element)",
         "general: SVG rendering by browsers, W3C SVG specification"
@@ -76,14 +76,14 @@
       ]
     },
     {
-      "text": "Animation and interactive parts of the SVG are not kept; you get one still picture.",
+      "text": "Animation and interactive parts of the SVG are not kept; you get one still image.",
       "src": [
         "packages/picture-editor/src/codec.ts decode (one picture)",
         "general: SVG used as an image is rendered static"
       ]
     },
     {
-      "text": "Fonts and pictures the SVG links to outside the file are not loaded, so text uses fonts installed on your device.",
+      "text": "Fonts and images the SVG links to outside the file are not loaded, so text uses fonts installed on your device.",
       "src": [
         "general: SVG used as an image does not load external resources, W3C SVG Integration"
       ]
@@ -103,7 +103,7 @@
     {
       "h2": "Getting a larger PNG",
       "paragraphs": [
-        "The PNG is as large as the width and height written in the SVG. For a larger picture that stays sharp, change those two values in the Code & Text app first (keep the `viewBox` as it is), save, and then open the SVG with the Image app."
+        "The PNG is as large as the width and height written in the SVG. For a larger image that stays sharp, change those two values in the Code & Text app first (keep the `viewBox` as it is), save, and then open the SVG with the Image app."
       ],
       "src": [
         "docs/spec/picture-editor.md › Formats (SVG drawn at its size)",
@@ -130,14 +130,14 @@
     },
     {
       "q": "Why does the text in my PNG use a different font?",
-      "a": "A browser rendering an SVG as a picture does not load fonts linked from outside the file. Text falls back to fonts installed on your device, unless the font is embedded in the SVG or the text is converted to paths.",
+      "a": "A browser rendering an SVG as an image does not load fonts linked from outside the file. Text falls back to fonts installed on your device, unless the font is embedded in the SVG or the text is converted to paths.",
       "src": [
         "general: SVG used as an image does not load external resources, W3C SVG Integration"
       ]
     },
     {
       "q": "Why did my SVG open as code?",
-      "a": "SVG is text, so it opens in the Code & Text app by default. Choose File › Open with › Picture to render it as a picture; the choice is remembered.",
+      "a": "SVG is text, so it opens in the Code & Text app by default. Choose File › Open with › Image to render it as an image; the choice is remembered.",
       "src": [
         "apps/web/src/file-kind.ts editorChoices",
         "docs/spec/shell.md › Shared editor File menu › New and Open with"

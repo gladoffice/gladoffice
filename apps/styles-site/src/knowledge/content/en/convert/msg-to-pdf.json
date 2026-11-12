@@ -76,7 +76,7 @@
   ],
   "changes": [
     {
-      "text": "Only the text is written: Outlook's formatting, pictures and signature logos are not in the PDF.",
+      "text": "Only the text is written: Outlook's formatting, images and signature logos are not in the PDF.",
       "src": [
         "docs/spec/viewers.md › Email",
         "packages/viewer-email/src/email-pdf.ts"
@@ -128,7 +128,7 @@
     },
     {
       "q": "Is the PDF text searchable?",
-      "a": "Yes. The PDF holds real text, not a picture of the message.",
+      "a": "Yes. The PDF holds real text, not an image of the message.",
       "src": [
         "packages/viewer-email/src/text-pdf.ts drawText"
       ]

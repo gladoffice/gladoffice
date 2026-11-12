@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -30,7 +30,7 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As… and pick **JPEG Picture (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. A plain File › Save would write the BMP again.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. A plain File › Save would write the BMP again.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
@@ -57,7 +57,7 @@
       ]
     },
     {
-      "text": "The look of the picture, at the JPEG quality you choose.",
+      "text": "The look of the image, at the JPEG quality you choose.",
       "src": [
         "packages/picture-editor/src/formats/Quality.svelte",
         "packages/picture-editor/src/codec.ts QUALITY_START",
@@ -94,7 +94,7 @@
       ]
     },
     {
-      "text": "Pictures larger than 4096 pixels on the longer side are scaled down to 4096.",
+      "text": "Images larger than 4096 pixels on the longer side are scaled down to 4096.",
       "src": [
         "docs/spec/picture-editor.md › Document"
       ]
@@ -140,7 +140,7 @@
     },
     {
       "q": "Can I turn a JPG back into BMP?",
-      "a": "Yes. Open the JPG and choose File › Save As… with **BMP Picture (.bmp)**. The BMP is 32-bit and uncompressed, so it is much larger than the JPG. See [JPG to BMP](convert/jpg-to-bmp).",
+      "a": "Yes. Open the JPG and choose File › Save As… with **BMP Image (.bmp)**. The BMP is 32-bit and uncompressed, so it is much larger than the JPG. See [JPG to BMP](convert/jpg-to-bmp).",
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_bmp",
         "packages/picture-editor/src/formats/bmp.ts encodeBmp",

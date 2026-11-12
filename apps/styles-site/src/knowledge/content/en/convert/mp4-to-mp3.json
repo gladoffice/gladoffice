@@ -71,7 +71,7 @@
   ],
   "changes": [
     {
-      "text": "The picture is left out: an MP3 holds only sound.",
+      "text": "The image is left out: an MP3 holds only sound.",
       "src": [
         "general: MPEG-1 Audio Layer III, ISO/IEC 11172-3"
       ]
@@ -91,7 +91,7 @@
       ]
     },
     {
-      "text": "Title, artist and cover picture are not written into the MP3.",
+      "text": "Title, artist and cover image are not written into the MP3.",
       "src": [
         "tools/mp3-wasm/README.md rewrites no metadata",
         "apps/audio/src/decode.ts decodeAudio (samples only)"

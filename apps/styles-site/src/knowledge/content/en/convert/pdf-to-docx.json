@@ -1,6 +1,6 @@
 {
   "title": "Convert PDF to Word free, in your browser, no upload | GladOffice",
-  "description": "Turn a PDF into an editable Word file on your own device. Tables, lists, columns and pictures are rebuilt, and scanned pages are recognized. Free, no upload.",
+  "description": "Turn a PDF into an editable Word file on your own device. Tables, lists, columns and images are rebuilt, and scanned pages are recognized. Free, no upload.",
   "h1": "Convert PDF to Word",
   "lead": "Make an editable `.docx` from a PDF. The PDF app rebuilds paragraphs, tables and lists in your browser, so the file stays on your device.",
   "app": "pdf",
@@ -76,7 +76,7 @@
       ]
     },
     {
-      "text": "Pictures, placed in the text or floating beside it.",
+      "text": "Images, placed in the text or floating beside it.",
       "src": [
         "packages/pdf2docx/src/analyze/floats.ts",
         "packages/pdf2docx/tests/integration.test.ts embeds page images as docx pictures"
@@ -121,7 +121,7 @@
       ]
     },
     {
-      "text": "Scanned pages are recognized with OCR. The recognized text is editable but does not keep the original typography, and it replaces that page's pictures.",
+      "text": "Scanned pages are recognized with OCR. The recognized text is editable but does not keep the original typography, and it replaces that page's images.",
       "src": [
         "docs/spec/pdf-office-ocr.md"
       ]
@@ -137,8 +137,8 @@
     {
       "h2": "Scanned PDFs",
       "paragraphs": [
-        "To Word finds pages that have a picture but no text and runs OCR on a temporary copy before it builds the Word file. It reads English and the language of the interface. For a document in another language, run Convert › Recognize text first and pick the language there; pages that already have text are left as they are.",
-        "A page where OCR finds no words keeps its picture. The OCR data comes from GladOffice's own site and loads only when a page needs it."
+        "To Word finds pages that have an image but no text and runs OCR on a temporary copy before it builds the Word file. It reads English and the language of the interface. For a document in another language, run Convert › Recognize text first and pick the language there; pages that already have text are left as they are.",
+        "A page where OCR finds no words keeps its image. The OCR data comes from GladOffice's own site and loads only when a page needs it."
       ],
       "src": [
         "docs/spec/pdf-office-ocr.md",

@@ -385,7 +385,7 @@
           onMissingFonts,
         })
         saved = await save(blob, `${name}.pdf`)
-        notice = 'Exported. Text in {fonts} is part of the page picture, not selectable text'
+        notice = 'Exported. Text in {fonts} is part of the page image, not selectable text'
       } else {
         const ext = format === 'jpeg' ? 'jpg' : 'png'
         const clear = transparent && format === 'png'
@@ -511,7 +511,7 @@
       </div>
       {#if htmlChoice === 'folder'}<p class="text-[11px] leading-relaxed text-ink-400">
           {t(
-            'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.',
+            'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.',
           )}
         </p>{/if}
       {#if config.askAi && config.onOpenCode && (kind === 'site' || kind === 'app')}

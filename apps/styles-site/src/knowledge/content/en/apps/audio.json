@@ -199,7 +199,7 @@
     {
       "h2": "Tags and cover art",
       "paragraphs": [
-        "The Audio app edits the sound only. When it writes a file, it writes no title, artist, album or cover picture, so these are not in the saved file. A file you open and save without changes is written back unchanged, with its tags."
+        "The Audio app edits the sound only. When it writes a file, it writes no title, artist, album or cover image, so these are not in the saved file. A file you open and save without changes is written back unchanged, with its tags."
       ],
       "src": [
         "apps/audio/src/decode.ts decodeAudio",

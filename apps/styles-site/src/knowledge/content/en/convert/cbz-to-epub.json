@@ -1,12 +1,12 @@
 {
   "title": "Convert CBZ to EPUB free, fixed-layout comics | GladOffice",
-  "description": "Convert CBZ comics to fixed-layout EPUB in your browser: one page per picture, pictures unchanged, first page as cover. Free, no upload, no account.",
+  "description": "Convert CBZ comics to fixed-layout EPUB in your browser: one page per image, images unchanged, first page as cover. Free, no upload, no account.",
   "h1": "Convert CBZ to EPUB",
-  "lead": "Turn a CBZ comic into a fixed-layout EPUB for e-readers and apps that read EPUB but not CBZ. Each picture becomes one page.",
+  "lead": "Turn a CBZ comic into a fixed-layout EPUB for e-readers and apps that read EPUB but not CBZ. Each image becomes one page.",
   "app": "ebook",
   "why": {
     "h2": "Why convert CBZ to EPUB",
-    "text": "Many reading apps and e-readers, such as Apple Books, open EPUB but not CBZ. A fixed-layout EPUB keeps every comic page as a whole picture instead of reflowing it.",
+    "text": "Many reading apps and e-readers, such as Apple Books, open EPUB but not CBZ. A fixed-layout EPUB keeps every comic page as a whole image instead of reflowing it.",
     "src": [
       "general: EPUB fixed layout (EPUB 3 rendition properties), reader support for CBZ and EPUB"
     ]
@@ -44,7 +44,7 @@
   ],
   "kept": [
     {
-      "text": "Every page picture, stored in the EPUB as the same file, not recompressed.",
+      "text": "Every page image, stored in the EPUB as the same file, not recompressed.",
       "src": [
         "packages/ebook/src/convert/model.ts fileFor",
         "packages/ebook/tests/convert.test.ts a CBZ becomes an EPUB with a page per picture"
@@ -66,14 +66,14 @@
   ],
   "changes": [
     {
-      "text": "The EPUB is marked as fixed layout (`rendition:layout` pre-paginated, no spreads), one XHTML page per picture.",
+      "text": "The EPUB is marked as fixed layout (`rendition:layout` pre-paginated, no spreads), one XHTML page per image.",
       "src": [
         "packages/ebook/src/epub-write.ts fixedLayout",
         "packages/ebook/tests/convert.test.ts a CBZ becomes an EPUB with a page per picture"
       ]
     },
     {
-      "text": "The table of contents lists every page by its picture's file name.",
+      "text": "The table of contents lists every page by its image's file name.",
       "src": [
         "packages/ebook/src/vendor/foliate-js/comic-book.js toc"
       ]
@@ -87,15 +87,15 @@
   ],
   "faq": [
     {
-      "q": "Are the pictures made smaller?",
-      "a": "No. Each picture goes into the EPUB as the same file it was in the CBZ, so the EPUB is about the size of the CBZ.",
+      "q": "Are the images made smaller?",
+      "a": "No. Each image goes into the EPUB as the same file it was in the CBZ, so the EPUB is about the size of the CBZ.",
       "src": [
         "packages/ebook/src/convert/model.ts fileFor"
       ]
     },
     {
       "q": "Why are some pages missing?",
-      "a": "Only pictures whose extension is in lower case are used: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg` and `.avif`. A page named `PAGE01.JPG` is skipped.",
+      "a": "Only images whose extension is in lower case are used: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg` and `.avif`. A page named `PAGE01.JPG` is skipped.",
       "src": [
         "packages/ebook/src/vendor/foliate-js/comic-book.js exts"
       ]
