@@ -9,7 +9,7 @@
  */
 import { CHART_TYPES } from '../chart/data'
 import { FORM_CONTROLS } from '../types'
-import { GLB_DATA_URL } from '../model3d/camera'
+import { GLB_DATA_URL } from '../model3d/glb-url'
 
 /** the `schema` a `.glad` file carries */
 export const GLAD_SCHEMA_VERSION = 3
