@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
-import { createSoundPlayer, type AudioLike } from './player'
-import { documentSounds, isEffectSound, soundKey, stepSounds } from './sounds'
+import { createSoundPlayer, warmSounds, type AudioLike } from './player'
+import { documentSounds, isEffectSound, nearSounds, soundKey, stepSounds } from './sounds'
 import { createDocument, createPage, createShape } from '../utils/factory'
 
 /** a Web Audio stand-in: what was started, from which buffer */
@@ -34,8 +34,11 @@ function fakeAudio() {
 const settle = () => new Promise((r) => setTimeout(r, 0))
 
 describe('sound player', () => {
-  it('renders a built-in sound at the context rate, decodes an imported one, and caches both', async () => {
+  it("the player renders built-in sounds at 48 kHz whatever the context's rate", async () => {
     const { ctx, started, decoded } = fakeAudio()
+    const made: number[] = []
+    const make = ctx.createBuffer
+    ctx.createBuffer = (c, length, rate) => (made.push(rate), make(c, length, rate))
     const renderSfx = vi.fn((_id: string, rate: number) => new Float32Array(rate / 10))
     const player = createSoundPlayer({
       context: () => ctx,
@@ -46,7 +49,9 @@ describe('sound player', () => {
     player.play({ name: 'a.wav', src: 'data:audio/wav;base64,UklGRg==' })
     await settle()
     expect(renderSfx).toHaveBeenCalledTimes(1)
-    expect(renderSfx).toHaveBeenCalledWith('coin', 8000)
+    // the context runs at 8 kHz; the sound is rendered (and cached) at 48 kHz all the same
+    expect(renderSfx).toHaveBeenCalledWith('coin', 48_000)
+    expect(made).toEqual([48_000])
     expect(decoded).toEqual([4])
     expect(started).toHaveLength(3)
     expect(ctx.resume).toHaveBeenCalled()
@@ -67,7 +72,7 @@ describe('sound player', () => {
     expect(started).toEqual([])
   })
 
-  it('a sound ready more than half a second late stays silent', async () => {
+  it('a sound more than 500 ms late is dropped', async () => {
     const { ctx, started } = fakeAudio()
     let now = 0
     const player = createSoundPlayer({
@@ -81,6 +86,73 @@ describe('sound player', () => {
     player.play('thud')
     await settle()
     expect(started).toEqual([])
+  })
+
+  it("a page's sounds and the next page's are rendered when it is shown, in idle time", async () => {
+    const doc = createDocument({ width: 800, height: 450 })
+    const fx = (sound: unknown) =>
+      ({ effect: 'fade', duration: 1, delay: 0, order: 0, trigger: 'auto', sound }) as never
+    doc.pages[0]!.elements = [createShape({ animation: fx('pop') })]
+    doc.pages.push({ ...createPage(), transitionSound: 'coin' })
+    doc.pages.push({ ...createPage(), transitionSound: 'chime' })
+    const imported = { name: 'x.wav', src: 'data:audio/wav;base64,UklGRg==' }
+    doc.pages.push({ ...createPage(), transitionSound: imported as never })
+    // the page shown and the next: pop and coin, not the chime two pages on
+    expect(nearSounds(doc, 0)).toEqual(['pop', 'coin'])
+    expect(nearSounds(doc, 2)).toEqual(['chime', imported])
+    expect(nearSounds(doc, 3)).toEqual([imported])
+    const renderSfx = vi.fn(() => new Float32Array(1))
+    const idle: (() => void)[] = []
+    const options = {
+      sfx: async () => ({ renderSfx }) as never,
+      idle: (f: () => void) => idle.push(f),
+    }
+    warmSounds(nearSounds(doc, 0), options)
+    await settle()
+    // nothing renders until the browser is idle, then one sound a slice, at the player's rate
+    expect(renderSfx).not.toHaveBeenCalled()
+    while (idle.length) idle.shift()!()
+    await settle()
+    expect(renderSfx.mock.calls).toEqual([
+      ['pop', 48_000],
+      ['coin', 48_000],
+    ])
+    // a page without built-in sounds loads no sound code
+    const sfx = vi.fn(async () => ({ renderSfx }) as never)
+    warmSounds(nearSounds(doc, 3), { sfx, idle: (f) => f() })
+    warmSounds([], { sfx, idle: (f) => f() })
+    await settle()
+    expect(sfx).not.toHaveBeenCalled()
+  })
+
+  it('a show readies the sounds of the page it shows and the next, not the whole deck at once', async () => {
+    const { ctx, started } = fakeAudio()
+    const renderSfx = vi.fn((_id: string) => new Float32Array(10))
+    const idle: (() => void)[] = []
+    const made = vi.fn(() => ctx)
+    const player = createSoundPlayer({
+      context: made,
+      sfx: async () => ({ renderSfx }) as never,
+      idle: (f) => idle.push(f),
+    })
+    const doc = createDocument({ width: 800, height: 450 })
+    doc.pages[0]!.transitionSound = 'pop'
+    doc.pages.push({ ...createPage(), transitionSound: 'coin' })
+    doc.pages.push({ ...createPage(), transitionSound: 'chime' })
+    // shown: page 0; it readies pop and coin in idle time, never the chime two pages on
+    player.prepare(nearSounds(doc, 0))
+    await settle()
+    // its AudioContext at once, in the window of the moment (the presenter's audience window)
+    expect(made).toHaveBeenCalledTimes(1)
+    expect(renderSfx).not.toHaveBeenCalled()
+    while (idle.length) idle.shift()!()
+    await settle()
+    expect(renderSfx.mock.calls.map(([id]) => id)).toEqual(['pop', 'coin'])
+    // its sound, asked for now, plays from what is ready
+    player.play('pop')
+    await settle()
+    expect(started).toHaveLength(1)
+    expect(renderSfx).toHaveBeenCalledTimes(2)
   })
 
   it('collects the sounds a document plays, by key', () => {

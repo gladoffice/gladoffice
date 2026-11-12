@@ -2090,6 +2090,7 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'यह ब्राउज़र वीडियो में ध्वनि नहीं लिख सकता, इसलिए इस वीडियो में ध्वनि नहीं है।',
   'An animated GIF has no sound.': 'एनिमेटेड GIF में ध्वनि नहीं होती।',
+  'An animated {format} has no sound.': 'एनिमेटेड {format} में ध्वनि नहीं होती।',
   'An animated picture from another app is shown still in the video.':
     'दूसरे ऐप की एनिमेटेड इमेज वीडियो में स्थिर दिखाई जाती है।',
   'Some sounds could not be read and are left out: {names}':
@@ -2655,7 +2656,22 @@ export default {
     '{count, plural, one {# कैप्शन आयात किया गया} other {# कैप्शन आयात किए गए}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'गति (×)',
+  'Turn speed (°/s)': 'घुमाव की गति (°/सेकंड)',
   Mute: 'म्यूट करें',
   'Split at the playhead': 'प्लेहेड पर विभाजित करें',
   'Split at the playhead (S)': 'प्लेहेड पर विभाजित करें (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'DESIGN.md इम्पोर्ट करें…',
+  'Applied {name}: {parts}': '{name} लागू किया गया: {parts}',
+  'colors|DESIGN.md import': 'रंग',
+  'fonts|DESIGN.md import': 'फ़ॉन्ट',
+  'corners|DESIGN.md import': 'कोने',
+  '{family} not available: kept {current}': '{family} उपलब्ध नहीं: {current} रखा गया',
+  'text color adjusted for contrast|DESIGN.md import':
+    'कंट्रास्ट के लिए टेक्स्ट का रंग समायोजित किया गया',
+  'This DESIGN.md has no color tokens.': 'इस DESIGN.md में कोई रंग टोकन नहीं है।',
+  'The DESIGN.md could not be applied.': 'DESIGN.md लागू नहीं किया जा सका।',
+  'From DESIGN.md': 'DESIGN.md से',
+  '{name} (edited)': '{name} (संपादित)',
+  'Edit in the Audio editor': 'ऑडियो संपादक में संपादित करें',
 } satisfies Record<MessageKey, string>

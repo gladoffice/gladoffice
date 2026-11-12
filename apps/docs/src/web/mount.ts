@@ -26,7 +26,10 @@ import type { DocumentSaveReceipt } from '../renderer/document-save-snapshot'
 import BrowserDocs from '../web-svelte/BrowserDocs.svelte'
 import type { BrowserDocsProps } from './browser-props'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
-import { applyAiPanelPrefs, installScreenTips, onShellLanguageChanged } from '@gladoffice/ui'
+// subpaths, not the package index: it also re-exports React components (quality.md, Budgets)
+import { applyAiPanelPrefs } from '@gladoffice/ui/ai-panel-prefs-store'
+import { installScreenTips } from '@gladoffice/ui/screentip'
+import { onShellLanguageChanged } from '@gladoffice/ui/shell-language'
 import {
   commonApi,
   createSession,
@@ -67,7 +70,6 @@ import { createDocsConverter } from './docs-converter'
 import { showConversionProgress, type ConversionProgress } from './convert-progress'
 import { docsSaveFormats, encodeDocsAs, savedName } from './save-as'
 import type { DecryptedDocx } from './docx-crypto'
-import { askOpenPassword, WRONG_PASSWORD } from './open-password'
 
 /** An OLE compound file: for a Word name, an encrypted package (or a misnamed .doc). */
 const isCompoundFile = (bytes: Uint8Array) =>
@@ -265,7 +267,11 @@ export async function mountEditor(
     // save of the Word family encrypts again with the key from opening.
     let encryption: DecryptedDocx | null = null
     if (context.file && isDocsFamily(sourceFormat) && isCompoundFile(context.file.bytes)) {
-      const docxCrypto = await import('./docx-crypto')
+      // the password prompt loads with the decryption, only for an encrypted file
+      const [docxCrypto, openPassword] = await Promise.all([
+        import('./docx-crypto'),
+        import('./open-password'),
+      ])
       const source = context.file.bytes
       if (!docxCrypto.isEncryptedPackage(source))
         throw new Error(translate(currentLanguage, 'appDocsEncryptionUnsupported'))
@@ -281,7 +287,7 @@ export async function mountEditor(
         )
       context.onOpeningProgress?.(true)
       try {
-        const prompt = askOpenPassword(
+        const prompt = openPassword.askOpenPassword(
           container,
           context.file.name,
           () => currentLanguage,
@@ -290,7 +296,7 @@ export async function mountEditor(
               return await docxCrypto.decryptDocx(source, password)
             } catch (error) {
               if (error instanceof docxCrypto.DocxCryptoError && error.reason === 'wrong-password')
-                return WRONG_PASSWORD
+                return openPassword.WRONG_PASSWORD
               throw failure(error)
             }
           },
@@ -620,6 +626,17 @@ export async function mountEditor(
     }
     window.addEventListener('gladoffice-save-complete', saveComplete)
     cleanups.push(() => window.removeEventListener('gladoffice-save-complete', saveComplete))
+    // a save past 1 s: "Saving…" on the status bar until it ends (docs/spec/shell.md,
+    // Saving shows on the tab); a message set meanwhile stays
+    let savingStatus = ''
+    const saving = (event: Event) => {
+      const status = (event as CustomEvent<{ status?: string }>).detail?.status ?? ''
+      const shown = savingStatus
+      savingStatus = status
+      controller?.setStatus(status || ((previous) => (previous === shown ? '' : previous)))
+    }
+    window.addEventListener('gladoffice-saving', saving)
+    cleanups.push(() => window.removeEventListener('gladoffice-saving', saving))
     /**
      * Save As in another format (docs/spec/docs-format-entry.md): the current document
      * encoded as `target`. Nothing is remembered for adoption: the shell reopens the

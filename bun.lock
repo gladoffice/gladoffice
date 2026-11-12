@@ -130,6 +130,7 @@
         "@gladoffice/picture-editor": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/scene3d-core": "*",
+        "@gladoffice/stylepick": "*",
         "@gladoffice/templates": "*",
         "@noble/hashes": "^2.0.1",
         "cfb": "^1.2.2",
@@ -211,6 +212,7 @@
         "@embedpdf/pdfium": "^2.15.1",
         "@gladoffice/ai-web": "*",
         "@gladoffice/cutout": "*",
+        "@gladoffice/docs": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/pdf-text": "*",
@@ -350,18 +352,21 @@
       "name": "@gladoffice/styles-site",
       "version": "0.1.0",
       "dependencies": {
-        "@astrojs/svelte": "9.1.2",
-        "astro": "7.4.2",
         "svelte": "^5.57.2",
       },
       "devDependencies": {
+        "@astrojs/svelte": "9.1.2",
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "@testing-library/svelte": "^5.4.2",
         "@types/node": "^24.10.1",
+        "astro": "7.4.2",
         "jsdom": "^28.1.0",
+        "lucide": "^1.48.0",
+        "opentype.js": "^2.0.0",
         "svelte-check": "^4.7.6",
         "typescript": "^5.9.3",
         "vitest": "^4.1.12",
+        "woff2-encoder": "2.0.0",
       },
     },
     "apps/svg": {
@@ -413,12 +418,14 @@
         "@gladoffice/templates": "*",
         "@gladoffice/ui": "*",
         "@gladoffice/viewer-archive": "*",
+        "@gladoffice/viewer-cad": "*",
         "@gladoffice/viewer-calendar": "*",
         "@gladoffice/viewer-email": "*",
         "@gladoffice/viewer-font": "*",
         "@gladoffice/viewer-hex": "*",
         "@gladoffice/viewer-model": "*",
         "@gladoffice/viewer-notebook": "*",
+        "@gladoffice/viewer-paged": "*",
         "@gladoffice/viewer-video": "*",
         "@gladoffice/zip-gate": "*",
         "html2canvas": "1.4.1",
@@ -563,9 +570,11 @@
       "devDependencies": {
         "@embedpdf/pdfium": "*",
         "@gladoffice/bridge-protocol": "*",
+        "@gladoffice/djvu": "*",
         "@gladoffice/docs-core": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/ebook": "*",
+        "@gladoffice/fonts": "*",
         "@gladoffice/markdown-docx": "*",
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pdf2docx": "*",
@@ -575,10 +584,13 @@
         "@gladoffice/pptx-render": "*",
         "@gladoffice/stylepick": "*",
         "@gladoffice/viewer-archive": "*",
+        "@gladoffice/viewer-cad": "*",
         "@gladoffice/viewer-calendar": "*",
         "@gladoffice/viewer-email": "*",
         "@gladoffice/viewer-font": "*",
+        "@gladoffice/viewer-kit": "*",
         "@gladoffice/viewer-notebook": "*",
+        "@gladoffice/viewer-paged": "*",
         "@gladoffice/xlsx-gateway": "*",
         "@modelcontextprotocol/sdk": "1.32.2",
         "@tiptap/core": "3.31.0",
@@ -613,6 +625,15 @@
         "svelte-check": "^4.7.6",
         "typescript": "^5.9.3",
         "vite": "^7.3.7",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/djvu": {
+      "name": "@gladoffice/djvu",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "typescript": "^5.9.3",
         "vitest": "^4.1.12",
       },
     },
@@ -1114,6 +1135,28 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/viewer-cad": {
+      "name": "@gladoffice/viewer-cad",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
+        "@gladoffice/ui": "*",
+        "@gladoffice/viewer-kit": "*",
+        "lucide": "^1.48.0",
+        "pdf-lib": "1.17.1",
+        "svelte": "^5.57.1",
+      },
+      "devDependencies": {
+        "@sveltejs/vite-plugin-svelte": "^6.2.4",
+        "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
+        "svelte-check": "^4.7.6",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.7",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/viewer-calendar": {
       "name": "@gladoffice/viewer-calendar",
       "version": "0.1.0",
@@ -1253,6 +1296,31 @@
         "@lezer/javascript": "1.5.4",
         "@lezer/python": "1.1.19",
         "marked": "^17.0.6",
+        "pdf-lib": "^1.17.1",
+        "svelte": "^5.57.1",
+      },
+      "devDependencies": {
+        "@sveltejs/vite-plugin-svelte": "^6.2.4",
+        "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
+        "svelte-check": "^4.7.6",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.7",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/viewer-paged": {
+      "name": "@gladoffice/viewer-paged",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/djvu": "*",
+        "@gladoffice/i18n": "*",
+        "@gladoffice/picture-editor": "*",
+        "@gladoffice/platform": "*",
+        "@gladoffice/ui": "*",
+        "@gladoffice/viewer-kit": "*",
+        "fflate": "0.8.3",
+        "lucide": "^1.48.0",
         "pdf-lib": "^1.17.1",
         "svelte": "^5.57.1",
       },
@@ -1647,6 +1715,8 @@
 
     "@gladoffice/desktop": ["@gladoffice/desktop@workspace:apps/desktop"],
 
+    "@gladoffice/djvu": ["@gladoffice/djvu@workspace:packages/djvu"],
+
     "@gladoffice/docs": ["@gladoffice/docs@workspace:apps/docs"],
 
     "@gladoffice/docs-core": ["@gladoffice/docs-core@workspace:packages/docs-core"],
@@ -1719,6 +1789,8 @@
 
     "@gladoffice/viewer-archive": ["@gladoffice/viewer-archive@workspace:packages/viewer-archive"],
 
+    "@gladoffice/viewer-cad": ["@gladoffice/viewer-cad@workspace:packages/viewer-cad"],
+
     "@gladoffice/viewer-calendar": ["@gladoffice/viewer-calendar@workspace:packages/viewer-calendar"],
 
     "@gladoffice/viewer-email": ["@gladoffice/viewer-email@workspace:packages/viewer-email"],
@@ -1732,6 +1804,8 @@
     "@gladoffice/viewer-model": ["@gladoffice/viewer-model@workspace:packages/viewer-model"],
 
     "@gladoffice/viewer-notebook": ["@gladoffice/viewer-notebook@workspace:packages/viewer-notebook"],
+
+    "@gladoffice/viewer-paged": ["@gladoffice/viewer-paged@workspace:packages/viewer-paged"],
 
     "@gladoffice/viewer-video": ["@gladoffice/viewer-video@workspace:packages/viewer-video"],
 

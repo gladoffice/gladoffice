@@ -2048,6 +2048,7 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'הדפדפן הזה לא יכול לכתוב סאונד לסרטון, ולכן לסרטון הזה אין סאונד.',
   'An animated GIF has no sound.': 'ל-GIF מונפש אין סאונד.',
+  'An animated {format} has no sound.': 'ל-{format} מונפש אין סאונד.',
   'An animated picture from another app is shown still in the video.':
     'תמונה מונפשת מאפליקציה אחרת מוצגת בווידאו כתמונה סטטית.',
   'Some sounds could not be read and are left out: {names}':
@@ -2590,7 +2591,21 @@ export default {
     '{count, plural, one {יובאה כתובית אחת} two {יובאו שתי כתוביות} other {יובאו # כתוביות}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'מהירות (×)',
+  'Turn speed (°/s)': 'מהירות סיבוב (°/שנ׳)',
   Mute: 'השתקה',
   'Split at the playhead': 'פיצול בראש ההשמעה',
   'Split at the playhead (S)': 'פיצול בראש ההשמעה (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'ייבוא DESIGN.md…',
+  'Applied {name}: {parts}': 'הוחל {name}: {parts}',
+  'colors|DESIGN.md import': 'צבעים',
+  'fonts|DESIGN.md import': 'גופנים',
+  'corners|DESIGN.md import': 'פינות',
+  '{family} not available: kept {current}': '{family} אינו זמין: נשאר {current}',
+  'text color adjusted for contrast|DESIGN.md import': 'צבע הטקסט כוונן לניגודיות',
+  'This DESIGN.md has no color tokens.': 'ל-DESIGN.md הזה אין אסימוני צבע.',
+  'The DESIGN.md could not be applied.': 'לא ניתן היה להחיל את DESIGN.md.',
+  'From DESIGN.md': 'מתוך DESIGN.md',
+  '{name} (edited)': '{name} (נערך)',
+  'Edit in the Audio editor': 'עריכה בעורך האודיו',
 } satisfies Record<MessageKey, string>

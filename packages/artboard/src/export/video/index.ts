@@ -15,7 +15,6 @@ import {
   gifSink,
   recorderSink,
   webCodecsSink,
-  type EncoderChoice,
   type FrameSink,
 } from './encoder'
 import { openPage, type CapturedPage, type PageSession } from './layers'
@@ -25,11 +24,13 @@ import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
 import type { Picture } from './draw'
 import type { FromWorker, ToWorker } from './video.worker'
 import { planAudio, type PlannedSound } from './audio-plan'
-import { RATE, framesIn, readSources, sourceKey, type AudioJob, type Decoded } from './audio-mix'
+import { RATE, framesIn, sourceKey, type AudioJob } from './audio-mix'
+import { readSources, type Decoded } from './audio-read'
 import { dataUrlBytes } from '../../sound/sounds'
 import { captionMeasurer, captionPicture, captionSpans } from './captions'
+import type { ExportChoice } from './animated-image'
 
-type VideoFormat = 'mp4' | 'webm' | 'gif'
+type VideoFormat = 'mp4' | 'webm' | 'gif' | 'apng' | 'webp'
 
 interface VideoExportOptions {
   format: VideoFormat
@@ -50,7 +51,7 @@ interface VideoExportOptions {
  * What the export notice says: `fallback` (the other container was written), `recorder`
  * (recorded in real time), `morph` (played as a fade), `poster` (a clip showed its poster),
  * `no-sound` (the browser could not write the sound), `gif-no-sound` (a GIF of a document
- * with sound), `sound-skipped` (sounds that could not be read, listed in `skipped`),
+ * with sound), `image-no-sound` (an APNG or animated WebP of a document with sound), `sound-skipped` (sounds that could not be read, listed in `skipped`),
  * `simplified` (effects and transitions turning in 3-D, drawn flat, listed in `simplified`),
  * `artwork-still` (an animated picture from another app is drawn still).
  */
@@ -61,13 +62,14 @@ type VideoNote =
   | 'poster'
   | 'no-sound'
   | 'gif-no-sound'
+  | 'image-no-sound'
   | 'sound-skipped'
   | 'simplified'
   | 'artwork-still'
 
 interface VideoExportResult {
   blob: Blob
-  /** the file's extension: mp4, webm or gif */
+  /** the file's extension: mp4, webm, gif, png (an APNG) or webp */
   ext: string
   notes: VideoNote[]
   /** the effects `simplified` names */
@@ -151,24 +153,31 @@ export async function exportVideo(
   if (!plan.pages.length) throw new Error('There are no pages to export')
   const size = outputSize(doc.width, doc.height, opts.resolution)
   const env = await browserEncoders(size.width, size.height, opts.fps)
-  const choice = await chooseEncoder(opts.format, env)
+  // an APNG or animated WebP: the browser writes each frame, our writer the file
+  const choice: ExportChoice | null =
+    opts.format === 'apng' || opts.format === 'webp'
+      ? { kind: 'image', format: opts.format }
+      : await chooseEncoder(opts.format, env)
   if (!choice) throw new VideoUnsupportedError()
   if (hooks.signal?.aborted) throw abortError()
 
   const notes = new Set<VideoNote>(plan.notes as VideoNote[])
-  if (choice.kind !== 'gif' && choice.fallback) notes.add('fallback')
+  if ((choice.kind === 'webcodecs' || choice.kind === 'recorder') && choice.fallback)
+    notes.add('fallback')
   if (choice.kind === 'recorder') notes.add('recorder')
   const simplified = simplifiedEffects(plan)
   if (simplified.length) notes.add('simplified')
   // an animated SVG without the SVG editor's metadata is drawn still (svg-editor.md)
   if (stillArtwork(plan.pages.map((p) => doc.pages[p.index]!))) notes.add('artwork-still')
   // the sound (docs/spec/video.md, 4): a GIF has none; a video has it when asked for
-  const sounds = opts.format === 'gif' || opts.sound ? planAudio(doc, plan) : []
+  // an animated image (GIF, APNG, WebP) has none: its sounds are looked at for the notice
+  const still = opts.format === 'gif' || opts.format === 'apng' || opts.format === 'webp'
+  const sounds = still || opts.sound ? planAudio(doc, plan) : []
   let audio: AudioJob | null = null
   let skipped: string[] = []
   if (sounds.length) {
     const codec = choice.kind === 'webcodecs' ? await chooseAudioCodec(choice.container, env) : null
-    const note = soundNote(choice, codec)
+    const note = choice.kind === 'image' ? 'image-no-sound' : soundNote(choice, codec)
     if (note) notes.add(note)
     else if (codec) {
       ;({ job: audio, skipped } = await audioJob(sounds, plan, codec))
@@ -262,7 +271,7 @@ const workerCanRun = () =>
 /** the frames on the page, yielding between them; MediaRecorder needs a page canvas */
 async function onPage(
   job: VideoJob,
-  choice: EncoderChoice,
+  choice: ExportChoice,
   source: PageSource,
   hooks: VideoExportHooks,
   note: (n: string) => void,
@@ -274,6 +283,8 @@ async function onPage(
   let sink: FrameSink
   if (choice.kind === 'recorder') sink = recorderSink(canvas as HTMLCanvasElement, choice, job.fps)
   else if (choice.kind === 'gif') sink = gifSink(canvas, job.fps)
+  else if (choice.kind === 'image')
+    sink = (await import('./animated-image')).animatedImageSink(canvas, choice.format, job.fps)
   else sink = await webCodecsSink(canvas, choice, job.fps, job.audio)
   try {
     await runFrames(job, source, canvas, sink, {
@@ -295,7 +306,7 @@ async function onPage(
  */
 function inWorker(
   job: VideoJob,
-  choice: Exclude<EncoderChoice, { kind: 'recorder' }>,
+  choice: Exclude<ExportChoice, { kind: 'recorder' }>,
   source: PageSource,
   hooks: VideoExportHooks,
   note: (n: string) => void,

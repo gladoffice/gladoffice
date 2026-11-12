@@ -45,6 +45,22 @@ export function setRegionalFontSource(region: CjkRegion, source: FallbackFontSou
 export function getRegionalFontSource(region: CjkRegion): FallbackFontSource {
   return regionalFonts.get(region) ?? regionalFonts.get('SC') ?? {};
 }
+/**
+ * The bundled metric-compatible faces (Carlito, Caladea, Liberation Sans, Serif, Mono)
+ * by `<face>|<weight>` (400 or 700): an Office family the device gives no bytes for is
+ * embedded from them (docs/spec/fonts.md, PDF editor).
+ */
+const officeFaces = new Map<string, FallbackFontSource>();
+export function setOfficeFaceSource(
+  face: string,
+  weight: number,
+  source: FallbackFontSource,
+): void {
+  officeFaces.set(`${face}|${weight}`, { ...source });
+}
+export function getOfficeFaceSource(face: string, weight: number): FallbackFontSource | undefined {
+  return officeFaces.get(`${face}|${weight}`);
+}
 export function setRareHanFontSource(source: FallbackFontSource): void {
   rareHan = { ...source };
 }

@@ -28,6 +28,7 @@ export default {
   importFailed:
     'Soubor „{name}“ se nepodařilo importovat: {reason}. Zkuste jiný soubor MusicXML nebo MIDI.',
   exportFailed: 'Tuto skladbu se nepodařilo exportovat: {reason}. Zkuste jiný formát exportu.',
+  exporting: 'Exportování do {format}…',
   interchangeReport: 'Zpráva o převodu',
   reportDropped: 'Vynecháno',
   reportApproximated: 'Aproximováno',

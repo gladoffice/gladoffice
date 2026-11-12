@@ -59,6 +59,17 @@ describe('hit areas', () => {
     }
   })
 
+  it('a coarse pointer grows the transport row to fit its buttons', () => {
+    // the row is the toolbar's 40 px with a mouse; its buttons are 44 px with a coarse pointer
+    expect(last(plain, '.gladoffice-svg .timeline-dock', 'grid-template-rows')).toBe(
+      'var(--toolbar-height) minmax(0, 1fr)',
+    )
+    const coarse = blocks.find((block) => block.prelude === '@media (pointer: coarse)')!
+    expect(last(coarse.body, '.gladoffice-svg .timeline-dock', 'grid-template-rows')).toBe(
+      'auto minmax(0, 1fr)',
+    )
+  })
+
   it('a coarse pointer always shows layer eye and lock', () => {
     const eyeAndLock =
       /\.gladoffice-svg\s+\.layer-row:not\(:hover, :focus-within\)\s+\.layer-toggle:has\(\.ui-icon-eye, \.ui-icon-unlock\)\s*\{([^}]*)\}/

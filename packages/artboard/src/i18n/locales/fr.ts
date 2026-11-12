@@ -2127,6 +2127,7 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'Ce navigateur ne peut pas écrire de son dans une vidéo, celle-ci n’en a donc pas.',
   'An animated GIF has no sound.': 'Un GIF animé n’a pas de son.',
+  'An animated {format} has no sound.': 'Un {format} animé n’a pas de son.',
   'An animated picture from another app is shown still in the video.':
     'Une image animée provenant d’une autre application s’affiche en image fixe dans la vidéo.',
   'Some sounds could not be read and are left out: {names}':
@@ -2705,7 +2706,21 @@ export default {
     '{count, plural, one {# sous-titre importé} many {# sous-titres importés} other {# sous-titres importés}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Vitesse (×)',
+  'Turn speed (°/s)': 'Vitesse de rotation (°/s)',
   Mute: 'Couper le son',
   'Split at the playhead': 'Fractionner à la tête de lecture',
   'Split at the playhead (S)': 'Fractionner à la tête de lecture (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'Importer DESIGN.md…',
+  'Applied {name}: {parts}': '{name} appliqué : {parts}',
+  'colors|DESIGN.md import': 'couleurs',
+  'fonts|DESIGN.md import': 'polices',
+  'corners|DESIGN.md import': 'coins',
+  '{family} not available: kept {current}': '{family} indisponible : {current} conservé',
+  'text color adjusted for contrast|DESIGN.md import': 'couleur du texte ajustée pour le contraste',
+  'This DESIGN.md has no color tokens.': 'Ce DESIGN.md ne contient aucune variable de couleur.',
+  'The DESIGN.md could not be applied.': 'Le DESIGN.md n’a pas pu être appliqué.',
+  'From DESIGN.md': 'Depuis DESIGN.md',
+  '{name} (edited)': '{name} (modifié)',
+  'Edit in the Audio editor': 'Modifier dans l’éditeur audio',
 } satisfies Record<MessageKey, string>

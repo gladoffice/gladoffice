@@ -19,6 +19,7 @@ import {
   HemisphereLight,
   Matrix4,
   NeutralToneMapping,
+  PCFShadowMap,
   PerspectiveCamera,
   SRGBColorSpace,
   Scene,
@@ -29,6 +30,7 @@ import type { Model3dCamera } from '../../types'
 import { orbitEye } from '../camera'
 import { turnedCamera } from '@gladoffice/scene3d-core/embed'
 import { actionTime, clipPlan, clockSeconds, loopTime } from './clip-plan'
+import { clipLights, coverPoster } from './clip-lights'
 import { createOrbit, drag, key, rest, spread, step, zoom } from './orbit'
 
 interface ViewConfig {
@@ -63,21 +65,23 @@ async function start(box: HTMLElement, src: string, config: ViewConfig, clip = f
   }
   root.add(gltf.scene)
   const scene = new Scene()
-  scene.add(root, new HemisphereLight(0xffffff, 0x808080, 1.6))
+  scene.add(root)
   const view = new PerspectiveCamera()
-  // the key light over the camera's shoulder, as the editor's live view
-  const light = new DirectionalLight(0xffffff, 1.4)
-  light.position.set(1, 2, 3)
-  view.add(light)
   scene.add(view)
+  if (!clip) {
+    scene.add(new HemisphereLight(0xffffff, 0x808080, 1.6))
+    // the key light over the camera's shoulder, as the editor's live view
+    const light = new DirectionalLight(0xffffff, 1.4)
+    light.position.set(1, 2, 3)
+    view.add(light)
+  }
 
   const canvas = renderer.domElement
   canvas.setAttribute('aria-hidden', 'true')
   canvas.style.cssText =
     'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab'
   box.append(canvas)
-  const poster = box.querySelector('img')
-  if (clip) return playClip(box, canvas, poster, gltf, root, renderer, scene, view, config)
+  if (clip) return playClip(box, canvas, gltf, root, renderer, scene, view, config)
   const orbit = createOrbit(config.camera, config.radius)
 
   let visible = true
@@ -101,7 +105,7 @@ async function start(box: HTMLElement, src: string, config: ViewConfig, clip = f
     view.position.set(...orbitEye(c))
     view.lookAt(...c.target)
     renderer.render(scene, view)
-    if (poster) poster.style.opacity = '0'
+    coverPoster(box, true)
     if (moving && visible) frame = requestAnimationFrame(draw)
     else last = 0
   }
@@ -183,7 +187,6 @@ async function start(box: HTMLElement, src: string, config: ViewConfig, clip = f
 function playClip(
   box: HTMLElement,
   canvas: HTMLCanvasElement,
-  poster: HTMLImageElement | null,
   gltf: { animations: import('three').AnimationClip[]; scene: import('three').Object3D },
   root: Group,
   renderer: WebGLRenderer,
@@ -196,6 +199,11 @@ function playClip(
   canvas.style.touchAction = 'auto'
   canvas.style.visibility = 'hidden'
   const plan = clipPlan(gltf.scene.userData.gladoffice, gltf.animations)
+  // lit as the video's preview and MP4: the GLB's lights or core's rig, soft shadows
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = PCFShadowMap
+  const lights = clipLights(root)
+  scene.add(...lights.rig)
   const mixer = new AnimationMixer(root)
   const actions = plan.actions.map((a) => {
     const action = mixer.clipAction(gltf.animations[a.index]!)
@@ -209,7 +217,7 @@ function playClip(
     const seconds = clockSeconds(box)
     if (seconds === null) {
       canvas.style.visibility = 'hidden'
-      if (poster) poster.style.opacity = ''
+      coverPoster(box, false)
     } else {
       const t = loopTime(plan, seconds)
       for (const { action, a } of actions) action.time = actionTime(a, t)
@@ -226,9 +234,11 @@ function playClip(
       view.updateProjectionMatrix()
       view.position.set(...orbitEye(c))
       view.lookAt(...c.target)
+      view.updateMatrixWorld()
+      lights.update(view)
       renderer.render(scene, view)
       canvas.style.visibility = ''
-      if (poster) poster.style.opacity = '0'
+      coverPoster(box, true)
     }
     if (visible) frame = requestAnimationFrame(draw)
   }

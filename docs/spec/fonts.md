@@ -10,7 +10,8 @@ wherever they choose a font.
 
 Every font picker lists two groups, then the fonts the open document names that are in
 neither (under "In this document", shown as unavailable, so the current font is always
-visible):
+visible). An Office family with a metric-compatible face is never shown as unavailable:
+it is listed under GladOffice fonts (below):
 
 - **On this device**: fonts installed on the user's machine.
   - Without any permission, the picker probes a fixed list of about 40 common Office
@@ -33,6 +34,28 @@ visible):
   the font site `font0.gladoffice.com` in the deployed build, the app's own `fonts/`
   folder otherwise; architecture.md, Fonts site). They are always available and look
   the same on every machine.
+  - **Office families** (owner decision, 2026-11-12). The group starts with the Office
+    families GladOffice draws everywhere with a bundled metric-compatible face
+    (`metricCompatible`, `packages/fonts/src/metric-compatible.ts`): Calibri (Carlito),
+    Cambria (Caladea), Arial (Liberation Sans), Times New Roman (Liberation Serif) and
+    Courier New (Liberation Mono), in that order. The aliases Helvetica, Times and
+    Courier are listed the same way only when the document names them. An Office family
+    the device has (probed, or listed after access) stays under "On this device" and is
+    not repeated here.
+  - Each such row shows the Office name and, after it in secondary text, the face that
+    draws it ("Calibri" then "Carlito"); the note is a font name, so it needs no
+    translation. The row previews the Office name, so it shows the bundled face where
+    the editor has declared it and the UI font otherwise; the picker never downloads a
+    face for it.
+  - Picking the row writes the Office name ("Calibri", never "Carlito") into the
+    document, so docx, pptx and xlsx name Calibri and Office draws the real font. The
+    editors draw it with the metric-compatible face, as they already do for a document
+    that names it (Rendering and saving, per editor); the PDF editor embeds a subset of
+    the face's TrueType file when the device gives no bytes for the Office family.
+  - The face names (Carlito, Caladea, Liberation Sans, Serif and Mono) are never offered
+    as families of their own: the device group leaves them out unless the document names
+    one.
+  - Like the device group, these rows are hidden while a Design filter is on.
 
 Each row previews its own face, except families shipped as one large file per weight
 (`whole` in the manifest), which show their name in the UI font. A search box filters
@@ -52,6 +75,12 @@ Acceptance:
 - `device font enumeration asks only from its own click and asks again after a denial`
 - `a browser without Local Font Access hides the enumeration row and keeps the probed fonts`
 - `the font the document uses is listed even when neither group has it`
+- `without Office fonts installed the picker lists the Office families under GladOffice fonts with their faces`
+- `an installed Office family is listed only under On this device`
+- `picking an Office family writes its Office name, never the face's`
+- `a document's Office family is not shown as unavailable and its alias is listed once`
+- `the metric-compatible faces are never listed as families of their own`
+- `the PDF editor embeds the metric-compatible face for an Office family the device does not give`
 
 ## The package
 
@@ -484,8 +513,8 @@ script fallbacks).
   - docx stores the name in `w:rFonts` (unchanged). Word without that font substitutes
     one; embedding fonts in docx is not part of this spec.
   - The font fields of the Font, Style and list dialogs are the shared picker, so they
-    list an Office family (Calibri, Cambria, …) only when the probe finds it installed
-    or the document names it (then under "In this document"). The ribbon's font box
+    list the Office families with metric-compatible faces always (under On this device
+    when installed, else under GladOffice fonts; Two groups). The ribbon's font box
     still completes from the common Office families and applies any typed name.
 - **Sheets.**
   - The ribbon's font box and Format Cells' Font tab are the shared picker, loaded when
@@ -526,7 +555,11 @@ script fallbacks).
   - pptx stores the name (unchanged).
 - **PDF editor.**
   - Inserted and edited text embeds a subset of the chosen face (GladOffice or device) via
-    `sfntBytes`. It never embeds a whole font file.
+    `sfntBytes`. It never embeds a whole font file. An Office family with a
+    metric-compatible face that `sfntBytes` cannot give (not installed, or no access)
+    embeds a subset of the bundled TrueType face instead (Calibri: `Carlito-*.ttf`, regular
+    or bold), fetched from our origin on first use, so it no longer falls back to a
+    standard PDF font.
   - Its CJK fallback uses the GladOffice Noto Sans SC, TC and JP families through
     `sfntBytes`; the bundled `NotoSansSC/TC/JP-Regular.ttf` files are deleted.
     `RareHan.ttf.gz` and `NotoSans-Regular.ttf` stay, since no GladOffice family covers
@@ -555,14 +588,15 @@ script fallbacks).
     listed (prepared in the background once the run is selected, so typing never waits
     for it), else from the fallbacks.
   - A device font that cannot be read (Local Font Access not granted) or whose license
-    forbids embedding is drawn in the nearest standard PDF font, and a notice names it.
+    forbids embedding is drawn in the nearest standard PDF font, and a notice names it;
+    an Office family with a metric-compatible face embeds that face instead (above).
     Picking a font never asks for Local Font Access; only the picker's own row does.
 
 Acceptance:
 
 - `picking a GladOffice font in Docs renders it and keeps calibrated families' layout`
-- `Docs font dialogs list an Office font only when it is installed or the document uses it`
-- `the marker font field lists the document's fonts and no uninstalled Office font`
+- `Docs font dialogs list the Office families always and an uninstalled font only when the document uses it`
+- `the marker font field lists the document's fonts and the Office families with their faces`
 - `the ribbon font box applies an Office font that is not installed`
 - `Sheets redraws cells in a GladOffice font once it has loaded`
 - `a cell pasted in a GladOffice font draws in that font`
@@ -694,7 +728,9 @@ Acceptance:
   rules), past WebKit's limit for a data URL (it refuses the picture; the limit lies
   between 32 and 64 MB). A Blob URL is no way out: a
   foreignObject SVG loaded from one taints the canvas in every engine. Docs builds its
-  own, subset picture fonts ([docs-pdf-export.md](docs-pdf-export.md)). Acceptance:
+  own, subset picture fonts ([docs-pdf-export.md](docs-pdf-export.md)). An SVG picture
+  on the page is an image that sees neither, so its text's fonts go into its own markup
+  ([svg-editor.md](svg-editor.md), Text in placed artwork). Acceptance:
   `a page picture inlines only the font slices its characters use`, `the pages of one
 picture export share their fonts`, `render draws its pages with one set of picture
 fonts`, `text render inlines only the font slices the preview draws`,

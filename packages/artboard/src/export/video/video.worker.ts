@@ -2,13 +2,14 @@
 // The video export's worker (docs/spec/editors.md, Video and animated GIF export): draws
 // the frames on an OffscreenCanvas and encodes them, asking the page for each page's
 // layers (only the page can render them), so the editor stays responsive.
-import { gifSink, webCodecsSink, type EncoderChoice, type FrameSink } from './encoder'
+import { gifSink, webCodecsSink, type FrameSink } from './encoder'
+import type { ExportChoice } from './animated-image'
 import type { Picture } from './draw'
 import type { CapturedPage } from './layers'
 import { runFrames, type VideoJob } from './run'
 
 export type ToWorker =
-  | { type: 'start'; job: VideoJob; choice: Exclude<EncoderChoice, { kind: 'recorder' }> }
+  | { type: 'start'; job: VideoJob; choice: Exclude<ExportChoice, { kind: 'recorder' }> }
   | { type: 'page'; index: number; page: CapturedPage }
   | { type: 'page-error'; index: number; message: string }
   | { type: 'sampled'; id: number; picture: Picture | null; message?: string }
@@ -49,14 +50,16 @@ scope.onmessage = (e) => {
   else if (msg.type === 'start') void start(msg.job, msg.choice)
 }
 
-async function start(job: VideoJob, choice: Exclude<EncoderChoice, { kind: 'recorder' }>) {
+async function start(job: VideoJob, choice: Exclude<ExportChoice, { kind: 'recorder' }>) {
   let sink: FrameSink | null = null
   try {
     const canvas = new OffscreenCanvas(job.width, job.height)
     sink =
       choice.kind === 'gif'
         ? gifSink(canvas, job.fps)
-        : await webCodecsSink(canvas, choice, job.fps, job.audio)
+        : choice.kind === 'image'
+          ? (await import('./animated-image')).animatedImageSink(canvas, choice.format, job.fps)
+          : await webCodecsSink(canvas, choice, job.fps, job.audio)
     const notes = new Set<string>()
     await runFrames(
       job,

@@ -2112,6 +2112,7 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'Ta przeglądarka nie potrafi zapisać dźwięku w wideo, więc to wideo go nie ma.',
   'An animated GIF has no sound.': 'Animowany GIF nie ma dźwięku.',
+  'An animated {format} has no sound.': 'Animowany {format} nie ma dźwięku.',
   'An animated picture from another app is shown still in the video.':
     'Animowany obraz z innej aplikacji jest w wideo pokazywany jako nieruchomy.',
   'Some sounds could not be read and are left out: {names}':
@@ -2687,7 +2688,22 @@ export default {
     '{count, plural, one {Zaimportowano # napis} few {Zaimportowano # napisy} many {Zaimportowano # napisów} other {Zaimportowano # napisu}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Prędkość (×)',
+  'Turn speed (°/s)': 'Prędkość obrotu (°/s)',
   Mute: 'Wycisz',
   'Split at the playhead': 'Podziel przy głowicy odtwarzania',
   'Split at the playhead (S)': 'Podziel przy głowicy odtwarzania (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'Importuj DESIGN.md…',
+  'Applied {name}: {parts}': 'Zastosowano {name}: {parts}',
+  'colors|DESIGN.md import': 'kolory',
+  'fonts|DESIGN.md import': 'czcionki',
+  'corners|DESIGN.md import': 'narożniki',
+  '{family} not available: kept {current}': '{family} niedostępna: zachowano {current}',
+  'text color adjusted for contrast|DESIGN.md import':
+    'kolor tekstu dostosowany ze względu na kontrast',
+  'This DESIGN.md has no color tokens.': 'Ten plik DESIGN.md nie zawiera tokenów kolorów.',
+  'The DESIGN.md could not be applied.': 'Nie udało się zastosować pliku DESIGN.md.',
+  'From DESIGN.md': 'Z pliku DESIGN.md',
+  '{name} (edited)': '{name} (edytowano)',
+  'Edit in the Audio editor': 'Edytuj w edytorze audio',
 } satisfies Record<MessageKey, string>

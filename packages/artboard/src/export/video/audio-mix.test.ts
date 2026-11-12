@@ -2,7 +2,8 @@
 // The sound of a video export, mixed (docs/spec/video.md, 4. Sound in the preview and in the export).
 import { describe, expect, it } from 'vitest'
 import type { PlannedSound } from './audio-plan'
-import { RATE, framesIn, mixWindow, readSources, softLimit, sourceKey } from './audio-mix'
+import { RATE, framesIn, mixWindow, softLimit, sourceKey } from './audio-mix'
+import { readSources } from './audio-read'
 
 const sound = (over: Partial<PlannedSound>): PlannedSound => ({
   role: 'track',

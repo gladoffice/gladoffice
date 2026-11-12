@@ -2083,6 +2083,7 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     '이 브라우저는 비디오에 소리를 쓸 수 없어 이 비디오에는 소리가 없습니다.',
   'An animated GIF has no sound.': '애니메이션 GIF에는 소리가 없습니다.',
+  'An animated {format} has no sound.': '애니메이션 {format}에는 소리가 없습니다.',
   'An animated picture from another app is shown still in the video.':
     '다른 앱의 애니메이션 이미지는 비디오에서 정지 상태로 표시됩니다.',
   'Some sounds could not be read and are left out: {names}':
@@ -2647,7 +2648,21 @@ export default {
     '{count, plural, other {자막 #개를 가져왔습니다}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': '속도(×)',
+  'Turn speed (°/s)': '회전 속도(°/초)',
   Mute: '음소거',
   'Split at the playhead': '재생 헤드 위치에서 분할',
   'Split at the playhead (S)': '재생 헤드 위치에서 분할 (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'DESIGN.md 가져오기…',
+  'Applied {name}: {parts}': '{name} 적용됨: {parts}',
+  'colors|DESIGN.md import': '색상',
+  'fonts|DESIGN.md import': '글꼴',
+  'corners|DESIGN.md import': '모서리',
+  '{family} not available: kept {current}': '{family} 사용 불가: {current} 유지',
+  'text color adjusted for contrast|DESIGN.md import': '대비에 맞게 텍스트 색상 조정됨',
+  'This DESIGN.md has no color tokens.': '이 DESIGN.md에는 색상 토큰이 없습니다.',
+  'The DESIGN.md could not be applied.': 'DESIGN.md를 적용할 수 없습니다.',
+  'From DESIGN.md': 'DESIGN.md에서',
+  '{name} (edited)': '{name}(편집됨)',
+  'Edit in the Audio editor': '오디오 편집기에서 편집',
 } satisfies Record<MessageKey, string>

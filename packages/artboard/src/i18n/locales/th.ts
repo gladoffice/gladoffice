@@ -2065,6 +2065,7 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'เบราว์เซอร์นี้เขียนเสียงลงในวิดีโอไม่ได้ วิดีโอนี้จึงไม่มีเสียง',
   'An animated GIF has no sound.': 'GIF เคลื่อนไหวไม่มีเสียง',
+  'An animated {format} has no sound.': '{format} เคลื่อนไหวไม่มีเสียง',
   'An animated picture from another app is shown still in the video.':
     'รูปภาพเคลื่อนไหวจากแอปพลิเคชันอื่นจะแสดงเป็นภาพนิ่งในวิดีโอ',
   'Some sounds could not be read and are left out: {names}':
@@ -2613,7 +2614,21 @@ export default {
     '{count, plural, other {นำเข้าคำบรรยาย # รายการแล้ว}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'ความเร็ว (×)',
+  'Turn speed (°/s)': 'ความเร็วการหมุน (°/วินาที)',
   Mute: 'ปิดเสียง',
   'Split at the playhead': 'แยกที่หัวเล่น',
   'Split at the playhead (S)': 'แยกที่หัวเล่น (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'นำเข้า DESIGN.md…',
+  'Applied {name}: {parts}': 'ใช้ {name} แล้ว: {parts}',
+  'colors|DESIGN.md import': 'สี',
+  'fonts|DESIGN.md import': 'ฟอนต์',
+  'corners|DESIGN.md import': 'มุม',
+  '{family} not available: kept {current}': 'ไม่มี {family}: คง {current} ไว้',
+  'text color adjusted for contrast|DESIGN.md import': 'ปรับสีข้อความตามคอนทราสต์แล้ว',
+  'This DESIGN.md has no color tokens.': 'DESIGN.md นี้ไม่มีโทเคนสี',
+  'The DESIGN.md could not be applied.': 'ใช้ DESIGN.md ไม่ได้',
+  'From DESIGN.md': 'จาก DESIGN.md',
+  '{name} (edited)': '{name} (แก้ไขแล้ว)',
+  'Edit in the Audio editor': 'แก้ไขในโปรแกรมแก้ไขเสียง',
 } satisfies Record<MessageKey, string>

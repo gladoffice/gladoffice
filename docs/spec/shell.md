@@ -100,7 +100,8 @@ the phone disclosure: hover turns them the wordmark blue, and the current page's
 hidden bold copy so the bar never shifts (owner decision 2026-10-31). Where the bar shows
 the links themselves (wider than 1050 px) they have a rounded hover background and the
 current link is in the text colour, and "Open GladOffice" (class `site-nav-open`) is a pill
-in the text colour with the ground's colour as its text (owner, 2026-11-12;
+in the text colour with the ground's colour as its text, in bold (weight 650): a button, not a
+plain link, so the plain links' weight rule (400, the current page 700) leaves it out (owner, 2026-11-12;
 `apps/web/src/topbar.css`; knowledge-site.md, Header look). The static About icon opens the same
 About dialog in place, without leaving the page (owner decision 2026-10-31): the build
 renders `AboutDialog.svelte` into each static page in the page language, with the
@@ -187,6 +188,8 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | Video viewer  | `#BCBDF3`   | `#5457E0`     | `#3135DA`    | `#BCBDF3`    | `#DFDFF9`   |
   | 3D model      | `#F6BF8C`   | `#9F530C`     | `#793F09`    | `#F6BF8C`    | `#F9D4B2`   |
   | Hex           | `#F0B7CF`   | `#C22869`     | `#A01F56`    | `#F0B7CF`    | `#F6D3E2`   |
+  | DjVu & XPS    | `#E0ACE3`   | `#8F5194`     | `#7A3D7F`    | `#E0ACE3`    | `#EFC7F0`   |
+  | CAD drawing   | `#FEACA1`   | `#A84C43`     | `#913831`    | `#FEACA1`    | `#FFC8BF`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
@@ -227,6 +230,15 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   passes as given (as text on `#F6F7F9` at least 5.1:1, white on it at least 5.5:1); the
   hovers, not given, are the same hue 8 lightness points darker (light) or lighter (dark).
   The hex viewer (conversions.md, Unknown files) has its own hovers, `#A01F56` and `#F6D3E2`.
+  **Beta viewers (owner decision, 2026-11-12: the lead's choice confirmed):** DjVu & XPS is a soft
+  orchid and CAD drawing a soft coral, the two hues the viewers' soft tiles left apart
+  (CIELAB distance of the tile to every other tile: orchid 17.1 to Hex and 18.5 to the Video
+  viewer; coral 20.9 to E-book and 21.9 to 3D model; of the light accent to every other
+  accent: 34.5 to Image, 24.1 to E-book). Glyphs (`--kind-<kind>-ink`): DjVu & XPS
+  `#471D4C` (7.22:1 on its tile), CAD drawing `#5C1D1A` (7.07:1). Light accents: white
+  text on `#8F5194` 5.57:1 and on `#A84C43` 5.56:1, as text on `#F6F7F9` 5.19:1 and
+  5.18:1; the hovers take white at 7.50:1 and 7.46:1. Dark accents (the tiles): `#18191D`
+  text 9.35:1 and 9.73:1, on their hovers 11.79:1 and 11.93:1.
   Docs, Sheets and PDF keep their colours. Text on an accent is white in the light theme
   and `#18191D` in the dark one; the shared File button instead keeps Docs' surface-colour
   text (Shared editor File menu below). The rule: the base colour is for tiles and graphics with
@@ -497,24 +509,34 @@ tab` (`e2e/web/site-pages.spec.ts`).
   Acceptance: `the create cards and template rows
 span the window on a wide screen`, `Templates show without scrolling on a laptop
 window` (`e2e/web/layout.spec.ts`).
-- **Balanced create rows** (owner, 2026-11-11). The create cards wrap into rows that
-  differ by at most one card, the fuller rows first, never a lonely card on its own row.
-  With n shown cards and room for at most m columns (cards at least 212 px wide, the
-  usual column gap), the grid takes the fewest rows r of at least ceil(n / m) for which
-  c = ceil(n / r) leaves a last row of at least c - 1 cards (n - (r - 1) * c >= c - 1),
-  and has c equal columns (never more than m). For nine cards, room for nine or more
-  gives one row, 5 to 8 gives 5 + 4, 3 or 4 gives 3 + 3 + 3, 2 gives 2 + 2 + 2 + 2 + 1
-  and 1 gives one column. For fourteen, room for fourteen or more gives one row, 7 to 13
-  gives 7 + 7, 5 or 6 gives 5 + 5 + 4, 3 or 4 gives 3 + 3 + 3 + 3 + 2 (not
-  4 + 4 + 4 + 2), 2 gives seven rows of two and 1 gives one column (coordinator
-  decision, 2026-11-12). Cards still stretch to their column; a shorter last row starts
-  at the inline start (mirrored right to left). The room m comes from a container query
-  on the create section; the column count for each m follows from the card count alone
-  (Home sets it per m as custom properties, no measuring), so it holds for any number
-  of shown cards.
-  Acceptance: `Home create cards wrap into balanced rows (5 + 4 for nine), never a
-lonely card` (`e2e/web/home-layout.spec.ts`), `balanced rows differ by at most one card
-for every count` (`apps/web/tests/home-rows.test.ts`).
+- **Balanced create rows** (owner, 2026-11-11; two rows of up to seven, owner,
+  2026-11-12). The create cards wrap into rows that differ by at most one card, the
+  fuller rows first, never a lonely card on its own row. A row holds at most seven
+  cards, so up to seven cards make one row and eight to fourteen make two (nine give
+  5 + 4, eleven 6 + 5, fourteen 7 + 7) wherever the window has room for them. More rows
+  come only when the window is too narrow for that at the cards' minimum width, and
+  then the fewest balanced rows that fit. A card is at least 199 px wide (owner,
+  2026-11-12: the largest minimum that still fits six columns with their 12 px gaps in
+  the 1258 px create section of a 1366 × 657 laptop window, so eleven cards make 6 + 5
+  there; it was 212 px). With n shown cards and room for at most m columns (cards at
+  least 199 px wide, the usual column gap), let k = min(m, 7); the
+  grid takes the fewest rows r of at least ceil(n / k) for which c = ceil(n / r) leaves
+  a last row of at least c - 1 cards (n - (r - 1) × c >= c - 1), and has c equal
+  columns. For eleven cards: room for six or more columns (a window from 1362 px wide:
+  1366 and 1440 px windows and wider) gives 6 + 5, 4 or 5 (a 1100 px or a 900 px
+  window) gives 4 + 4 + 3, 3 gives 3 + 3 + 3 + 2, 2 gives 2 + 2 + 2 + 2 + 2 + 1 and 1
+  (phones) gives one column.
+  For fourteen: room for seven or more gives 7 + 7, 5 or 6 gives 5 + 5 + 4, 3 or 4
+  gives 3 + 3 + 3 + 3 + 2 (not 4 + 4 + 4 + 2). Cards still stretch to their column; a
+  shorter last row starts at the inline start (mirrored right to left). The room m
+  comes from a container query on the create section; the column count for each m
+  follows from the card count alone (Home sets it per m as custom properties,
+  `src/home-rows.ts`, no measuring), so it holds for any number of shown cards.
+  Acceptance: `Home create cards wrap into two balanced rows of up to seven (6 + 5 for
+eleven), never a lonely card` (`e2e/web/home-layout.spec.ts`), `balanced rows differ by
+at most one card for every count`, `the spec table for nine, eleven and fourteen cards`,
+  `eleven cards make 6 + 5 on a 1366 px laptop window (owner, 2026-11-12)`
+  (`apps/web/tests/home-rows.test.ts`).
 - **Compact create cards on short windows** (owner decision, 2026-11-12). On a desktop-wide window (wider
   than 1050 px) that is at most 760 px tall, the create cards are compact: the
   description is visually hidden (it stays in the accessibility tree), the card padding
@@ -563,7 +585,7 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   Video ([video.md](video.md), 2; Beta), PDF, Code & Text, Music ([music.md](music.md)), Image ([picture-editor.md](picture-editor.md);
   kind id `picture`; owner decisions, 2026-11-11), Audio ([audio.md](audio.md)) and, last, Other viewers
   ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11). All eleven are one
-  balanced grid (`--cards` counts every visible card). Cards wrap into fewer columns as the
+  balanced grid (every visible card counts; Balanced create rows above). Cards wrap into fewer columns as the
   window narrows, keeping room for both format bubbles. Each card is a link to its New
   link (`#/new/doc`, `#/new/sheet`, `#/new/slides`, `#/new/design`, `#/new/site`,
   `#/new/video`, `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/image` (with `#/new/picture` and
@@ -1316,7 +1338,10 @@ and whole-page drops without the old drop box`.
 reload`, `Home card move controls work on touch and mirror in RTL`, `Home hidden items
 use a visible labelled pill in both themes`.
   - The hidden-items dropdown sits 4 px below its button and keeps a 250 ms close
-    delay, cancelled when the pointer enters the menu. Browser acceptance:
+    delay, cancelled when the pointer enters the menu. While it is open, an invisible
+    8 px bridge hangs from the button across the gap, as under the language button, so
+    the pointer never leaves the control on its way down and a slow crossing cannot
+    close the menu. Browser acceptance:
     `Home hover menus stay beside their buttons during diagonal pointer travel`
     (`e2e/web/home-layout.spec.ts`).
   - The hidden-items dropdown opens and closes with the language menu's pop motion
@@ -1456,6 +1481,15 @@ is fetched once`.
       no longer fetched at the click); Slides 1.15 → 0.7 to 0.85 s at 40 Mbit/s, 1.85 →
       1.5 s at 10 Mbit/s; Sheets (not preloaded without history) and Docs unchanged
       within the noise.
+    - The idle preload first fetches the on-use parts of the editors of open tabs: code
+      an editor loads on first use, never at its opening, that the user very likely
+      reaches soon (Docs' ribbon tabs other than Home, its dialogs and panels; editors.md,
+      Docs, First open). They are listed per editor with their reason (`onUseAfterOpen`
+      in `apps/web/vite.config.ts`, written to `editor-preload.json` → `onUse`), are kept
+      for offline use like the likely parts, and follow every rule of the idle preload:
+      unmetered only, low priority, after 10 s idle, paused by user activity (`the idle
+preload fetches the on-use parts of open editors first`, `an editor's on-use files
+are prefetched for offline use and not part of its opening`).
     - Low priority, a few files at a time. Typing, clicking, scrolling or dragging, in
       the shell or in an editor's frame, restarts the 10 s; while it runs no further
       file starts. Opening an editor aborts the speculative fetches its opening does not
@@ -1880,8 +1914,8 @@ the other editor after Discard opens the saved file, not the discarded edit`.
 ## Linked tabs (owner, 2026-11-11)
 
 A tab may be linked to a part of another tab's document: a picture (picture-editor.md,
-Linked tab) or a page's background music. The editor of the host asks the shell through
-its context:
+Linked tab), a page's background music in the Music editor, or a sound clip in the Audio
+editor (audio.md, Linked tabs). The editor of the host asks the shell through its context:
 
 ```ts
 openLinked?(file: OfficeFile, link: {
@@ -1900,6 +1934,63 @@ What `save` writes back is part of the host document and is saved with it: the p
 or the music's clip with its edited score (editors.md, Background music). Links
 live in memory only: after a reload the restored tab is an ordinary one. Everything stays
 in the page: no storage, no messages between windows.
+
+## Long actions give immediate, visible progress (owner decision, 2026-11-12)
+
+Any action that can take noticeable time (an export, a save, a conversion, an open, an AI
+run, a render) shows visible feedback at once and progress until it finishes, fails or
+is cancelled. A click never seems to do nothing. In every editor and in the shell:
+
+- **At once.** The click handler itself (or the next frame) shows the feedback, before any
+  heavy wait: a status line, a busy control (`aria-busy="true"`), a progress bar or an
+  opening overlay. Feedback that appears only after the work, or after loading the code
+  that does it, is too late.
+- **Where the user looks, never covered.** Feedback shows above whatever covers the
+  editor: an overlay that hides the status bar (a page preview, a full-screen view)
+  shows the same progress in its own bar.
+- **Progress, not just a spinner.** Work with countable steps names the step ("page 3 of
+  12"); the words name the action actually running (exporting images, not exporting PDF).
+- **A second request joins.** Starting an action that is already running joins it: it
+  shows the running action's progress and starts nothing new. It never returns silently.
+- **Closing never cancels silently.** Closing a view that a running action depends on
+  either keeps the action going with its progress still visible, or asks before
+  cancelling it. Each editor says which in its spec.
+- **One more click, made plain.** When the work outlasted the browser's user activation
+  and the browser needs a fresh click to choose where a file goes, the shell's "Your file
+  is ready" dialog says so in one sentence and offers **Save file** (focused, so Enter
+  saves) and Cancel.
+
+Acceptance tests observe the order of events, not wall time: the export is slowed with
+CPU throttling (CDP `Emulation.setCPUThrottlingRate`), the feedback is visible within
+about a second of the click, before the result, and stays visible until the download, the
+written file or the "Your file is ready" dialog (quality.md, Long actions). Docs:
+docs-pdf-export.md, Progress. Tests:
+
+- `Docs Export PDF shows its progress above the preview at once and keeps it until the file arrives`
+- `the preview's Export PDF joins the running export and shows its progress`
+- `Docs Export Pages as Images says it is exporting images, page by page`
+- `closing the preview during an export keeps it going with visible progress`
+- `an export that outlasts the click asks once with Save file and writes the file`
+
+### Saving shows on the tab
+
+While a Save or Save As runs (`Tab.saving`: Save, Save As in any format, a viewer's
+conversion, a linked tab's save into its host, an outside AI tool's save), the tab shows
+a small busy ring where the unsaved dot sits (theme tokens, labelled "Saving…",
+`statusSaving`) and is `aria-busy="true"`; with reduced motion the ring stands still. The
+shell awaits `nextPaint` before it asks the editor for its content. A save that runs
+longer than 1 s also tells the editor (`{ type: 'saving', status }`, then
+`{ type: 'saving' }` when it ends; the `gladoffice-saving` event in an editor frame): Docs
+(its status bar) and Sheets (its status message) show "Saving…" until the save ends. The
+others (PDF, Slides, Design, Website & App, Code & Text, Music, the picture, sound and
+video editors, the viewers) show the ring alone. Tests:
+
+- `a saving tab shows a busy mark in place of the unsaved dot and aria-busy`
+  (`apps/web/tests/components/tab-saving.test.ts`)
+- `a save longer than 1 s shows Saving in the editor until it ends`
+  (`apps/web/tests/workspace-saving.test.ts`)
+- `the saving message reaches the editor frame as an event`
+  (`apps/web/tests/editor-runtime-saved.test.ts`)
 
 ## Notices
 
@@ -2503,7 +2594,7 @@ Acceptance:
 
 ## Acceptance (test names)
 
-- `home lists the nine categories in order`
+- `home lists the eleven categories in order`
 - `every editor has a File menu on <platform>`, Linux and macOS: a new document of each
   kind, and an opened PDF, shows the File menu (`e2e/web/file-menu.spec.ts`)
 - `the language menu opens on hover and on tap`

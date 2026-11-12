@@ -2101,6 +2101,7 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'Этот браузер не умеет записывать звук в видео, поэтому в этом видео его нет.',
   'An animated GIF has no sound.': 'У анимированного GIF нет звука.',
+  'An animated {format} has no sound.': 'У анимированного {format} нет звука.',
   'An animated picture from another app is shown still in the video.':
     'Анимированное изображение из другого приложения показано в видео как неподвижное.',
   'Some sounds could not be read and are left out: {names}':
@@ -2674,7 +2675,22 @@ export default {
     '{count, plural, one {Импортирован # субтитр} few {Импортировано # субтитра} many {Импортировано # субтитров} other {Импортировано # субтитра}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Скорость (×)',
+  'Turn speed (°/s)': 'Скорость вращения (°/с)',
   Mute: 'Отключить звук',
   'Split at the playhead': 'Разделить на маркере воспроизведения',
   'Split at the playhead (S)': 'Разделить на маркере воспроизведения (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'Импортировать DESIGN.md…',
+  'Applied {name}: {parts}': 'Применено {name}: {parts}',
+  'colors|DESIGN.md import': 'цвета',
+  'fonts|DESIGN.md import': 'шрифты',
+  'corners|DESIGN.md import': 'углы',
+  '{family} not available: kept {current}': '{family} недоступен: оставлено {current}',
+  'text color adjusted for contrast|DESIGN.md import':
+    'цвет текста скорректирован для контрастности',
+  'This DESIGN.md has no color tokens.': 'В этом файле DESIGN.md нет цветовых токенов.',
+  'The DESIGN.md could not be applied.': 'Не удалось применить DESIGN.md.',
+  'From DESIGN.md': 'Из DESIGN.md',
+  '{name} (edited)': '{name} (отредактировано)',
+  'Edit in the Audio editor': 'Редактировать в редакторе аудио',
 } satisfies Record<MessageKey, string>

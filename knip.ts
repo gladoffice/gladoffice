@@ -58,6 +58,11 @@ const config: KnipConfig = {
         'e2e/styles-site/*.{spec,config}.ts',
         // Loaded by e2e specs as a separate Node process.
         'e2e/web/fixtures/*.mjs',
+        // Run as a separate Bun process (e2e specs via execFileSync, e.g. scripts/moving-cube.ts;
+        // tools/hyperframes-fidelity/run.mjs).
+        'e2e/web/scripts/*.ts',
+        // The HyperFrames fidelity harness's page and its Vite config (run.mjs builds them).
+        'tools/hyperframes-fidelity/{page,vite.config}.ts',
       ],
       project: ['tools/**/*.{mjs,ts}', 'e2e/**/*.{ts,mjs}', '*.{ts,mjs}'],
     },
@@ -162,6 +167,8 @@ const config: KnipConfig = {
     // Hand-run analysis, data and authoring tools, each documented in its spec or README.
     'packages/music-core': { entry: ['scripts/**/*.ts', 'tools/**/*.ts'] },
     'packages/music-library': { entry: ['scripts/*.ts'] },
+    // The DjVu fixture generator (run by hand with DjVuLibre's tools; docs/spec/viewers.md, DjVu).
+    'packages/djvu': { entry: ['tools/make-fixtures.ts'] },
     // the render harness (dev/render.html, docs/spec/scene3d.md, Rendering) and the
     // compressed fixtures' generator (tests/fixtures/make-compressed.mjs), run by hand
     'packages/scene3d-core': { entry: ['dev/*.ts', 'tests/fixtures/*.mjs'] },
@@ -182,6 +189,10 @@ const config: KnipConfig = {
     'apps/extension/src/popup.css',
     'packages/artboard/src/{editor,theme}.css',
     'packages/artboard/tools/tailwind.css',
+    // Read by apps/web/config/site-pages.ts and imported by the style site's Astro layouts.
+    'apps/web/site/{chrome,site}.css',
+    // Vitest file snapshots (toMatchFileSnapshot in packages/stylepick/tests/profiles.test.ts).
+    'packages/stylepick/tests/snapshots/**',
     // foliate-js, vendored as published (ASSET-MODIFICATIONS.md): its exports are its API.
     'packages/ebook/src/vendor/foliate-js/**',
   ],

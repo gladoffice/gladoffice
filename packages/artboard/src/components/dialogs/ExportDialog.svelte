@@ -33,6 +33,7 @@
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, errorToast, toast } from '../overlays.svelte'
   import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
+  import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import Icon from '../ui/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
   import Segmented from '../ui/Segmented.svelte'
@@ -172,6 +173,21 @@
   let gifRes = $state<'360' | '480' | '720'>('480')
   let videoFps = $state<'30' | '60'>('30')
   let gifFps = $state<'10' | '15'>('10')
+  /** the animated image written: GIF, APNG or animated WebP (editors.md, Video and animated GIF export) */
+  let imageFormat = $state<'gif' | 'apng' | 'webp'>('gif')
+  /** whether this browser writes WebP (Safari writes a PNG when asked for one); asked once */
+  let webpProbe: boolean | undefined
+  const canWriteWebp = () => {
+    if (webpProbe === undefined)
+      try {
+        const c = document.createElement('canvas')
+        c.width = c.height = 1
+        webpProbe = c.toDataURL('image/webp').startsWith('data:image/webp')
+      } catch {
+        webpProbe = false
+      }
+    return webpProbe
+  }
   let perPage = $state<'3' | '5' | '8' | '10'>('5')
   /** Sound (docs/spec/video.md, 4): null follows the document (on when it has any sound) */
   let soundChoice = $state<boolean | null>(null)
@@ -204,7 +220,7 @@
     soundChoice ?? (!!plan && !!audioPlan && audioPlan.planAudio(doc, plan).length > 0),
   )
   const videoOptions = $derived({
-    format: format === 'gif' ? ('gif' as const) : container,
+    format: format === 'gif' ? imageFormat : container,
     resolution:
       format === 'gif'
         ? Number(gifRes)
@@ -256,6 +272,10 @@
       else if (n === 'no-sound')
         lines.push(t('This browser cannot write sound into a video, so this one has none.'))
       else if (n === 'gif-no-sound') lines.push(t('An animated GIF has no sound.'))
+      else if (n === 'image-no-sound')
+        lines.push(
+          t('An animated {format} has no sound.', { format: ext === 'webp' ? 'WebP' : 'APNG' }),
+        )
       else if (n === 'artwork-still')
         lines.push(t('An animated picture from another app is shown still in the video.'))
       else if (n === 'sound-skipped')
@@ -373,6 +393,8 @@
     let notice = ''
     const onMissingFonts = (families: string[]) => (missingFonts = families)
     try {
+      // "Exporting…" paints before the work starts (docs/spec/editors.md, Design, Exports)
+      await nextPaint()
       if (['pdf', 'png', 'jpeg', 'handouts'].includes(format) && !(await confirmExportFonts(doc)))
         return
       const name = safeFileName(doc.name)
@@ -508,6 +530,7 @@
           const pictures: Blob[] = []
           for (let i = 0; i < doc.pages.length; i++) {
             progress = t('Exporting page {n}/{total}…', { n: i + 1, total: doc.pages.length })
+            await nextPaint()
             pictures.push(await rasterize(doc.pages[i], clear, format, fonts))
           }
           // every page in one ZIP (docs/spec/conversions.md, All pages as one ZIP)
@@ -551,6 +574,8 @@
       // ClipboardItem accepts a promise, which keeps the user activation alive
       // in Safari while the page renders
       const blob = (async () => {
+        // the busy Export button paints before the page is drawn
+        await nextPaint()
         if (!(await confirmExportFonts(editor.documentNow)))
           throw new DOMException('Copy cancelled', 'AbortError')
         return rasterize(editor.page, transparent, 'png')
@@ -684,6 +709,18 @@
         </div>
       {:else}
         <div class={ROW}>
+          <span class={LABEL}>{t('Export as')}</span>
+          <Segmented
+            options={[
+              { value: 'gif' as const, label: 'GIF' },
+              { value: 'apng' as const, label: 'APNG' },
+              ...(canWriteWebp() ? [{ value: 'webp' as const, label: 'WebP' }] : []),
+            ]}
+            value={imageFormat}
+            onChange={(f) => (imageFormat = f)}
+          />
+        </div>
+        <div class={ROW}>
           <span class={LABEL}>{t('Resolution')}</span>
           <Segmented
             options={(['360', '480', '720'] as const).map((r) => ({
@@ -782,7 +819,7 @@
           {t('{time} long, {frames} frames', { time: summary.time, frames: summary.frames })}
           · {summary.size.width} × {summary.size.height}px
         </p>
-        {#if format === 'gif' && summary.gifMb > 15}
+        {#if format === 'gif' && imageFormat === 'gif' && summary.gifMb > 15}
           <p class="text-[11px] leading-relaxed text-ink-600">
             {t('This GIF may be large (about {size} MB). A video is much smaller.', {
               size: summary.gifMb,

@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+import { lazyPart } from './lazy-part.svelte'
+
+/**
+ * Docs' dialogs, each loaded when it first opens (editors.md, Docs, First open). The
+ * idle preload fetches them for an open Docs tab (`onUseAfterOpen` in
+ * apps/web/vite.config.ts), so a first open finds them in the cache.
+ */
+export const docsDialogs = {
+  shortcuts: lazyPart(() => import('./Shortcuts.svelte')),
+  insert: lazyPart(() => import('./InsertDialog.svelte')),
+  field: lazyPart(() => import('./FieldDialog.svelte')),
+  zoom: lazyPart(() => import('./Zoom.svelte')),
+  equation: lazyPart(() => import('./InsertEquation.svelte')),
+  imageViewer: lazyPart(() => import('./ImageViewer.svelte')),
+  font: lazyPart(() => import('./FontDialog.svelte')),
+  paragraph: lazyPart(() => import('./ParagraphDialog.svelte')),
+  tableProperties: lazyPart(() => import('./TablePropertiesDialog.svelte')),
+  tableCells: lazyPart(() => import('./TableCellsDialog.svelte')),
+  defineBullet: lazyPart(() => import('./DefineBulletDialog.svelte')),
+  defineNumberFormat: lazyPart(() => import('./DefineNumberFormatDialog.svelte')),
+  defineMultilevel: lazyPart(() => import('./DefineMultilevelDialog.svelte')),
+  setNumberingValue: lazyPart(() => import('./SetNumberingValueDialog.svelte')),
+  adjustListIndents: lazyPart(() => import('./AdjustListIndentsDialog.svelte')),
+  prompt: lazyPart(() => import('./PromptModal.svelte')),
+  pagePreview: lazyPart(() => import('./PagePreview.svelte')),
+  print: lazyPart(() => import('./Print.svelte')),
+  wordCount: lazyPart(() => import('./WordCount.svelte')),
+  autoCorrect: lazyPart(() => import('./AutoCorrect.svelte')),
+  preferences: lazyPart(() => import('./Preferences.svelte')),
+  protect: lazyPart(() => import('./ProtectDialog.svelte')),
+  password: lazyPart(() => import('./PasswordDialog.svelte')),
+  pageNumberFormat: lazyPart(() => import('./PageNumberFormat.svelte')),
+  pasteSpecial: lazyPart(() => import('./PasteSpecial.svelte')),
+  style: lazyPart(() => import('./StyleDialog.svelte')),
+  crop: lazyPart(() => import('./CropDialog.svelte')),
+}
+
+/** Load every dialog: for a host or a test that needs them all at once. */
+export function loadDocsDialogs(): Promise<unknown> {
+  return Promise.all(Object.values(docsDialogs).map((part) => part.load()))
+}

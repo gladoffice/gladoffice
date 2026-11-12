@@ -329,6 +329,7 @@ export default {
   quality: '质量',
   fileSize: '文件大小：{size}',
   exportFrames: '导出帧',
+  exportingFrames: '正在导出帧…',
   pdfPage: '页面',
   pageOf: '共{count}页',
   jxlUnsupported: '此浏览器无法打开JPEG XL图片。请在Safari中打开该图片。',

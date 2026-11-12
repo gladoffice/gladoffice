@@ -2,18 +2,14 @@
 // Union, Subtract, Intersect and Exclude from the Edit menu and Properties
 // (docs/spec/svg-editor.md, Editing): the AI op's own `agent/boolean.ts`, loaded on first
 // use with its clipper, as one undo step.
-import type { BooleanMode, Clipper } from '../agent/boolean'
+import type { Clipper } from '../agent/boolean'
 import { msg } from '../i18n'
-import type { NodeId, Project, SceneNode } from '../model/types'
+import { isCombinable, type BooleanMode } from '../model/boolean'
+import type { NodeId, Project } from '../model/types'
 import type { Command } from './commands'
 import type { Editor } from './editor.svelte'
 
-export type { BooleanMode }
-/** The order of the menu items and buttons; `agent/boolean.ts` stays out of the first chunk. */
-export const BOOLEAN_MODES: readonly BooleanMode[] = ['union', 'subtract', 'intersect', 'exclude']
-
-/** The layer types `agent/boolean.ts` combines (it refuses lines, groups, text, images, markup). */
-const COMBINABLE = new Set<SceneNode['type']>(['rect', 'ellipse', 'polygon', 'path'])
+export { BOOLEAN_MODES, type BooleanMode } from '../model/boolean'
 
 /** Every node id in paint order, the bottom-most first. */
 function paintOrder(project: Project): NodeId[] {
@@ -29,7 +25,12 @@ function paintOrder(project: Project): NodeId[] {
 
 /** The ids that take part in a boolean op, in layer order, the bottom-most first. */
 export function booleanShapeIds(project: Project, ids: readonly NodeId[]): NodeId[] {
-  const chosen = new Set(ids.filter((id) => COMBINABLE.has(project.nodes[id]?.type as never)))
+  const chosen = new Set(
+    ids.filter((id) => {
+      const node = project.nodes[id]
+      return node !== undefined && isCombinable(node)
+    }),
+  )
   return paintOrder(project).filter((id) => chosen.has(id))
 }
 

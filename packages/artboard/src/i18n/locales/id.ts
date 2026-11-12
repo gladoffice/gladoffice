@@ -2107,6 +2107,7 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'Browser ini tidak dapat menulis suara ke dalam video, jadi video ini tidak bersuara.',
   'An animated GIF has no sound.': 'GIF animasi tidak memiliki suara.',
+  'An animated {format} has no sound.': '{format} animasi tidak memiliki suara.',
   'An animated picture from another app is shown still in the video.':
     'Gambar beranimasi dari aplikasi lain ditampilkan diam di dalam video.',
   'Some sounds could not be read and are left out: {names}':
@@ -2681,7 +2682,21 @@ export default {
     '{count, plural, other {# takarir diimpor}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Kecepatan (×)',
+  'Turn speed (°/s)': 'Kecepatan putar (°/s)',
   Mute: 'Bisukan',
   'Split at the playhead': 'Pisahkan di kepala pemutar',
   'Split at the playhead (S)': 'Pisahkan di kepala pemutar (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'Impor DESIGN.md…',
+  'Applied {name}: {parts}': '{name} diterapkan: {parts}',
+  'colors|DESIGN.md import': 'warna',
+  'fonts|DESIGN.md import': 'font',
+  'corners|DESIGN.md import': 'sudut',
+  '{family} not available: kept {current}': '{family} tidak tersedia: {current} dipertahankan',
+  'text color adjusted for contrast|DESIGN.md import': 'warna teks disesuaikan untuk kontras',
+  'This DESIGN.md has no color tokens.': 'DESIGN.md ini tidak memiliki token warna.',
+  'The DESIGN.md could not be applied.': 'DESIGN.md tidak dapat diterapkan.',
+  'From DESIGN.md': 'Dari DESIGN.md',
+  '{name} (edited)': '{name} (diedit)',
+  'Edit in the Audio editor': 'Edit di editor audio',
 } satisfies Record<MessageKey, string>

@@ -15,8 +15,11 @@ import type { Route } from './unknown-file'
 export async function routeFile(
   file: Pick<OfficeFile, 'name' | 'mimeType' | 'bytes'>,
 ): Promise<Route | undefined> {
-  if (editorChoiceFor(file.name) || fileKind(file.name, file.mimeType))
-    return { kind: kindForFile(file)! }
+  if (editorChoiceFor(file.name) || fileKind(file.name, file.mimeType)) {
+    const kind = kindForFile(file)
+    // undefined only for a .pub that is not Publisher's: its bytes decide (viewers.md, More formats)
+    if (kind) return { kind }
+  }
   if (!file.bytes.byteLength) return undefined
   return (await import('./unknown-file')).routeUnknown(file)
 }

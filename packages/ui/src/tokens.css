@@ -291,6 +291,17 @@ html {
   --kind-hex-accent: #c22869;
   --kind-hex-accent-hover: #a01f56;
   --kind-hex-on-accent: #ffffff;
+  /* the DjVu & XPS and CAD drawing viewers (Beta; docs/spec/shell.md, Kind colours) */
+  --kind-paged: #e0ace3;
+  --kind-paged-ink: #471d4c;
+  --kind-paged-accent: #8f5194;
+  --kind-paged-accent-hover: #7a3d7f;
+  --kind-paged-on-accent: #ffffff;
+  --kind-cad: #feaca1;
+  --kind-cad-ink: #5c1d1a;
+  --kind-cad-accent: #a84c43;
+  --kind-cad-accent-hover: #913831;
+  --kind-cad-on-accent: #ffffff;
 
   /* Music feedback on its fixed white score paper. */
   --music-select: rgb(25 113 194 / 22%);
@@ -452,6 +463,12 @@ html {
   --kind-hex-accent: #f0b7cf;
   --kind-hex-accent-hover: #f6d3e2;
   --kind-hex-on-accent: #18191d;
+  --kind-paged-accent: #e0ace3;
+  --kind-paged-accent-hover: #efc7f0;
+  --kind-paged-on-accent: #18191d;
+  --kind-cad-accent: #feaca1;
+  --kind-cad-accent-hover: #ffc8bf;
+  --kind-cad-on-accent: #18191d;
   --music-select: rgb(25 113 194 / 28%);
   --music-select-edge: #1864ab;
   --music-cursor: #c2410c;
@@ -594,6 +611,12 @@ html {
     --kind-hex-accent: #f0b7cf;
     --kind-hex-accent-hover: #f6d3e2;
     --kind-hex-on-accent: #18191d;
+    --kind-paged-accent: #e0ace3;
+    --kind-paged-accent-hover: #efc7f0;
+    --kind-paged-on-accent: #18191d;
+    --kind-cad-accent: #feaca1;
+    --kind-cad-accent-hover: #ffc8bf;
+    --kind-cad-on-accent: #18191d;
     --music-select: rgb(25 113 194 / 28%);
     --music-select-edge: #1864ab;
     --music-cursor: #c2410c;

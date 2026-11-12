@@ -28,6 +28,7 @@ export default {
   importFailed:
     'Nie udało się zaimportować pliku „{name}”: {reason}. Wypróbuj inny plik MusicXML lub MIDI.',
   exportFailed: 'Nie udało się wyeksportować tego utworu: {reason}. Wypróbuj inny format eksportu.',
+  exporting: 'Eksportowanie do {format}…',
   interchangeReport: 'Raport konwersji',
   reportDropped: 'Pominięte',
   reportApproximated: 'Przybliżone',

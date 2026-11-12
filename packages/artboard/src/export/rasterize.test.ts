@@ -12,7 +12,9 @@ import { mediaUi } from '../media/playing.svelte'
 import { editor } from '../store/editorStore.svelte'
 import { PRINT_DEFAULTS } from './print'
 import { createChart } from '../chart/data'
-import { createPage } from '../utils/factory'
+import { createImage, createPage } from '../utils/factory'
+import { svgDataUrl } from '../media/artwork'
+import { serveOwnOrigin } from '../../../fonts/tests/helpers'
 import { withRenderedPage } from './rasterize'
 
 // the chart layout arrives late, as a lazily loaded chunk does
@@ -26,6 +28,7 @@ beforeAll(() => {
 })
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   mediaUi.playing = null
   document.body.replaceChildren()
 })
@@ -87,3 +90,22 @@ it('media posters export and print without play buttons while the editor can pla
     await unmount(app)
   }
 })
+
+it("a page picture hands the rasteriser svg pictures carrying their text's fonts", async () => {
+  serveOwnOrigin()
+  vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true)
+  const artwork = svgDataUrl(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><text font-family="Inter" font-weight="700">Glad</text></svg>',
+  )
+  const page = createPage()
+  page.elements = [createImage({ src: artwork })]
+  const src = await withRenderedPage(page, 800, 600, async (node) =>
+    node.querySelector('img')!.getAttribute('src')!,
+  )
+  const markup = new TextDecoder().decode(
+    Uint8Array.from(atob(src.split(',')[1]!), (c) => c.charCodeAt(0)),
+  )
+  expect(markup).toMatch(/<defs><style>@font-face\{font-family:"Inter";[^}]*data:font\/woff2/)
+  // the document keeps the file as it is
+  expect((page.elements[0] as { src: string }).src).toBe(artwork)
+}, 30_000)

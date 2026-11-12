@@ -959,4 +959,9 @@ export const ko = {
   ribbon3dEdit: '3D 편집기에서 편집',
   ribbon3dDone: '완료',
   ribbon3dImportFailed: '{name}을(를) 가져올 수 없습니다',
+  // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
+  importDesignMd: 'DESIGN.md 가져오기…',
+  designMdApplied: '{name} 적용됨: 테마 색, 글꼴, 제목 크기. 저장 시 문서에 기록됨',
+  designMdFontMissing: '{family} 사용 불가: {current} 유지',
+  designMdNoTokens: '이 DESIGN.md에는 색상 토큰이 없습니다.',
 } satisfies Record<keyof typeof zh, string>

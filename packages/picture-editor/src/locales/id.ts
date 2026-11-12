@@ -331,6 +331,7 @@ export default {
   quality: 'Kualitas',
   fileSize: 'Ukuran file: {size}',
   exportFrames: 'Ekspor bingkai',
+  exportingFrames: 'Mengekspor bingkai…',
   pdfPage: 'Halaman',
   pageOf: 'dari {count}',
   jxlUnsupported: 'Browser ini tidak dapat membuka gambar JPEG XL. Buka gambar di Safari.',

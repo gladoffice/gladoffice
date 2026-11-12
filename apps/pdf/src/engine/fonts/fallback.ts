@@ -4,7 +4,8 @@
  *
  * Every program a document embeds is a subset made for the text it draws, never a whole
  * font file. Subsets come from the family the user chose (a GladOffice or device font,
- * through `sfntBytes`), from the regional CJK fallback (the GladOffice Noto Sans SC, TC or
+ * through `sfntBytes`, or for an Office family the device does not give, its bundled
+ * metric-compatible face), from the regional CJK fallback (the GladOffice Noto Sans SC, TC or
  * JP) and from two bundled programs cut here (the Latin Noto Sans, the Rare Han).
  *
  * A GladOffice family is cut by unicode-range into several files and a font cannot be
@@ -17,12 +18,14 @@
 import type { HostedFamily, SfntRefusal, SfntResult } from '@gladoffice/fonts';
 import manifest from '@gladoffice/fonts/hosted/manifest.json';
 import { deviceFonts, pickLocalFontFace } from '@gladoffice/fonts/device';
+import { metricCompatible } from '@gladoffice/fonts/metric-compatible';
 import type { Subsetter } from '@gladoffice/pdf-text/subset';
 import {
   getCjkRegion,
   getRegionalFontSource,
   getRareHanFontSource,
   getFallbackFontSource,
+  getOfficeFaceSource,
   getSubsetWasmSource,
   type FallbackFontSource,
 } from '../text/config';
@@ -123,6 +126,21 @@ function newShelf(key: string, family: string, subsets: Subsets, files: Shelf['f
 
 const weightOf = (family: string) => (isBoldFamily(family) ? 700 : 400);
 
+/** The bundled metric-compatible face that draws an Office family (Calibri: Carlito). */
+function officeFace(family: string): FallbackFontSource | undefined {
+  const face = metricCompatible(family);
+  return face ? getOfficeFaceSource(face, weightOf(family)) : undefined;
+}
+
+/** `family`'s subsets: its own face, else (an Office family) its metric-compatible face. */
+async function familySubsets(family: string, weight: number, chars: string): Promise<SfntResult> {
+  const own = await (await gladofficeFonts()).sfntBytes(family, weight, chars);
+  const face = own.ok || own.reason !== 'unavailable' ? undefined : officeFace(family);
+  const bytes = face && (await loadFontProgram(face));
+  if (!bytes) return own;
+  return { ok: true, faces: [{ bytes: await subsetOf(bytes, chars), text: chars }] };
+}
+
 function familyShelf(family: string): Shelf {
   const weight = weightOf(family);
   const key = `${family}|${weight}`;
@@ -131,7 +149,7 @@ function familyShelf(family: string): Shelf {
     shelf = newShelf(
       key,
       family,
-      async (chars) => (await gladofficeFonts()).sfntBytes(family, weight, chars),
+      (chars) => familySubsets(family, weight, chars),
       HOSTED[family] ? () => gladofficeFiles(family, weight) : oneFile,
     );
     familyShelves.set(key, shelf);
@@ -368,11 +386,12 @@ export function familyFontReady(family: string): boolean {
 
 /**
  * Whether edits in `family` should complete from its own face: a GladOffice family, one
- * already embedded, or an installed one the user has listed. Never prompts.
+ * already embedded, an Office family with a bundled metric-compatible face, or an
+ * installed one the user has listed. Never prompts.
  */
 export function canEmbedFamily(family: string): boolean {
   if (!family || nearestStandardFont(family) === family) return false;
-  if (HOSTED[family] || familyFontReady(family)) return true;
+  if (HOSTED[family] || familyFontReady(family) || officeFace(family)) return true;
   const listed = deviceFonts();
   return !!listed && !!pickLocalFontFace(listed, family);
 }

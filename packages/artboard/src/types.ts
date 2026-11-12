@@ -1493,10 +1493,11 @@ export interface MediaElement extends ElementBase {
   volume?: number
   /**
    * the page's background music (docs/spec/editors.md, Background music): the library
-   * piece's id, or none for an upload, the name it was applied under, and the score as
-   * edited in the Music editor (a `.gladmusic` data URL), which wins over the piece
+   * piece's id, or none for an upload, the name it was applied under, the score as
+   * edited in the Music editor (a `.gladmusic` data URL), which wins over the piece, and
+   * the trim and fades baked into the clip
    */
-  music?: { piece?: string; name: string; score?: string }
+  music?: { piece?: string; name: string; score?: string; trim?: MusicTrim }
   /** the source's length, ms, measured when it was added (docs/spec/video.md, 11) */
   duration?: number
   /** a video document's clip settings (docs/spec/video.md, 11); other kinds keep and ignore it */
@@ -1514,6 +1515,15 @@ export interface MediaClip {
   /** sound fades, ms */
   fadeIn?: number
   fadeOut?: number
+}
+
+/** background music's trim and fades over the piece's whole `length`, in seconds */
+export interface MusicTrim {
+  start: number
+  end: number
+  fadeIn: number
+  fadeOut: number
+  length: number
 }
 
 /**
@@ -1691,6 +1701,11 @@ export interface DocDesign {
   version: number
   /** photos take the palette's colour */
   photoColour?: true
+  /**
+   * options imported from a DESIGN.md, with their values, so the file carries them and later
+   * item changes still know them (docs/spec/stylepick.md 8.1)
+   */
+  imported?: Partial<Record<'colour' | 'fonts' | 'shapes', { id: string; values: unknown }>>
 }
 
 export interface ArtboardDocument {

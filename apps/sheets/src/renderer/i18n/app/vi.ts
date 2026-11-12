@@ -532,6 +532,7 @@ export const vi = {
   appCsvExportNeedsFullLoad: 'Xuất CSV cần sổ làm việc được tải đầy đủ — vui lòng đợi tải xong.',
   appCsvExportTooLarge: 'Trang tính quá lớn để xuất dưới dạng CSV.',
   appCsvExportCanceled: 'Đã hủy xuất CSV.',
+  appCsvExporting: 'Đang xuất CSV…',
   appCsvExported: 'Đã xuất {path}.',
   appCsvExportedActiveOnly:
     'CSV chỉ chứa một trang tính đơn — đã xuất trang tính hiện hoạt "{name}" ra {path}.',
@@ -539,6 +540,7 @@ export const vi = {
   appTsvExportNeedsFullLoad: 'Xuất TSV cần sổ làm việc được tải đầy đủ — vui lòng đợi tải xong.',
   appTsvExportTooLarge: 'Trang tính quá lớn để xuất dưới dạng TSV.',
   appTsvExportCanceled: 'Đã hủy xuất TSV.',
+  appTsvExporting: 'Đang xuất TSV…',
   appTsvExportedActiveOnly:
     'TSV chỉ chứa một trang tính đơn — đã xuất trang tính hiện hoạt "{name}" ra {path}.',
   appTsvExportFailed: 'Không thể xuất TSV.',
@@ -548,6 +550,7 @@ export const vi = {
   appHtmlExportNeedsFullLoad: 'Xuất HTML cần sổ làm việc được tải đầy đủ — vui lòng đợi tải xong.',
   appHtmlExportTooLarge: 'Trang tính quá lớn để xuất dưới dạng HTML.',
   appHtmlExportCanceled: 'Đã hủy xuất HTML.',
+  appHtmlExporting: 'Đang xuất HTML…',
   appHtmlExportFailed: 'Không thể xuất HTML.',
   appFilterSnapshotFailed: 'Không thể chụp nhanh các bộ lọc.',
   appColorFiltersUnsaveable:
@@ -555,6 +558,7 @@ export const vi = {
   appSheetOrderReadFailed: 'Không thể đọc thứ tự trang tính — vui lòng thử lại.',
   appSavingEdits: 'Đang lưu {count} chỉnh sửa…',
   appSaved: 'Đã lưu.',
+  appSavingAs: 'Đang lưu dưới dạng {format}…',
   appSaveFailed: 'Không thể lưu sổ làm việc.',
   appCfRuleUnsaveable:
     'Quy tắc định dạng có điều kiện này không thể lưu vào xlsx — hãy chuyển sang loại quy tắc khác.',

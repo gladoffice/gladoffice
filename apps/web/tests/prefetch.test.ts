@@ -10,6 +10,7 @@ function installBrowser(
   sizes?: Record<string, number>,
   body: (url: string) => BodyInit = () => 'abcd',
   likely?: Record<string, string[]>,
+  onUse?: Record<string, string[]>,
 ) {
   const fetched: string[] = []
   const requested: string[] = []
@@ -23,7 +24,7 @@ function installBrowser(
     const url = String(input)
     requested.push(url)
     if (url.endsWith('editor-preload.json'))
-      return new Response(JSON.stringify({ editors, opening, sizes, likely }))
+      return new Response(JSON.stringify({ editors, opening, sizes, likely, onUse }))
     fetched.push(url)
     const signal = init?.signal
     if (!signal) return new Response(body(url))
@@ -449,6 +450,26 @@ describe('no editor before the first open', () => {
     await vi.waitFor(() => expect(browser.fetched).toHaveLength(1))
     await vi.advanceTimersByTimeAsync(10_000)
     expect(browser.fetched).toEqual([`${base}assets/pdf.js`])
+  })
+
+  it('the idle preload fetches the on-use parts of open editors first', async () => {
+    const browser = installBrowser(openings, openings, undefined, undefined, undefined, {
+      docs: ['assets/docs-insert.js'],
+      pdf: ['assets/pdf-dialogs.js'],
+    })
+    const tab = await startTab()
+    tab.open.push('docs')
+    // not before the user has been idle for 10 s
+    await vi.advanceTimersByTimeAsync(IDLE - 1000)
+    expect(browser.fetched).toEqual([])
+    await vi.advanceTimersByTimeAsync(3000)
+    await vi.waitFor(() => expect(browser.fetched).toHaveLength(3))
+    await vi.advanceTimersByTimeAsync(10_000)
+    // the open editor's on-use parts, then the openings of the others; never a closed
+    // editor's on-use parts
+    expect(browser.fetched).toEqual(
+      ['docs-insert', 'pdf', 'artboard'].map((name) => `${base}assets/${name}.js`),
+    )
   })
 
   it('the idle preload adds the editors used before', async () => {

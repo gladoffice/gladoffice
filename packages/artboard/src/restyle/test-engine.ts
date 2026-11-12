@@ -95,12 +95,61 @@ export function fakeDesignService(calls: FakeCall[] = []): DesignService {
       const pages = options?.pages ?? doc.pages.map((_, i) => i)
       for (const i of pages) doc.pages[i]?.elements.forEach(visit)
       const photoColour = options?.photoColour ?? input.design?.photoColour
+      const recorded = { ...input.design?.items, ...items }
+      // an imported option stays while its item still names it (stylepick.md 8.1)
+      const imported = Object.fromEntries(
+        Object.entries(input.design?.imported ?? {}).filter(
+          ([item, o]) => recorded[item as keyof typeof recorded] === o?.id,
+        ),
+      )
+      doc.design = {
+        items: recorded,
+        version: 1,
+        ...(photoColour ? { photoColour: true } : {}),
+        ...(Object.keys(imported).length ? { imported } : {}),
+      }
+      return { doc, refit, reicon }
+    },
+    // a DESIGN.md: its `--color-text` colours every text and its `--font-heading` (when
+    // served) is every text's font; hand-set properties stay
+    async importDesignMd(input, markdown, { has }) {
+      const colour = /--color-text:\s*(#[0-9a-f]{6})/i.exec(markdown)?.[1]
+      if (!colour) throw Object.assign(new Error('no colour tokens'), { code: 'no-tokens' })
+      const named = /--font-heading:\s*'([^']+)'/.exec(markdown)?.[1]
+      const font = named ? has(named) : undefined
+      const doc = structuredClone(input)
+      const refit: string[] = []
+      const visit = (el: CanvasElement) => {
+        if (el.type === 'text') {
+          if (!el.custom?.includes('color')) el.color = colour
+          if (font && !el.custom?.includes('fontFamily') && el.fontFamily !== font) {
+            el.fontFamily = font
+            refit.push(el.id)
+          }
+        }
+        if (el.type === 'group') el.children.forEach(visit)
+      }
+      doc.pages.forEach((p) => p.elements.forEach(visit))
+      const items = { colour: 'designmd:c', ...(font ? { fonts: 'designmd:f' } : {}) }
       doc.design = {
         items: { ...input.design?.items, ...items },
         version: 1,
-        ...(photoColour ? { photoColour: true } : {}),
+        imported: {
+          colour: { id: 'designmd:c', values: { text: colour } },
+          ...(font ? { fonts: { id: 'designmd:f', values: { heading: font } } } : {}),
+        },
       }
-      return { doc, refit, reicon }
+      return {
+        doc,
+        refit,
+        reicon: [],
+        report: {
+          name: /^# (.+?)(?: — design system)?$/m.exec(markdown)?.[1] ?? 'DESIGN.md',
+          applied: font ? ['colours', 'fonts'] : ['colours'],
+          missing: named && !font ? [{ family: named, kept: 'Orig' }] : [],
+          contrastFixed: false,
+        },
+      }
     },
   }
 }

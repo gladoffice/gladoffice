@@ -34,14 +34,16 @@
   import TimeRuler from './TimeRuler.svelte'
   import TransportBar from './TransportBar.svelte'
 
-  const LABEL_WIDTH = 264
+  /** The label column's width before the CSS is read (`--svg-timeline-label-width`) */
+  const DEFAULT_LABEL_WIDTH = 264
   const RULER_HEIGHT = 24
   // the rows' CSS height: 28 px, 44 px with a coarse pointer (docs/spec/svg-editor.md, Look)
   const pointer = coarsePointer()
   const rowHeight = $derived(pointer.current ? 44 : 28)
   const TIME_ORIGIN = 12
-  /** The transport bar (--toolbar-height), the dock's top border and a sideways scrollbar */
-  const DOCK_CHROME_HEIGHT = 40 + 1 + 10
+  /** The transport bar (--toolbar-height, its 44 px buttons with a coarse pointer), the
+   *  dock's top border and a sideways scrollbar */
+  const dockChromeHeight = $derived((pointer.current ? 44 : 40) + 1 + 10)
   /** One arrow-key step on the resize edge */
   const RESIZE_STEP = 16
   const MIN_PIXELS_PER_SECOND = 40
@@ -177,6 +179,8 @@
   let drag: DragState | null = null
   let pixelsPerSecond = $state(313.333)
   let viewportWidth = $state(0)
+  /** The label column's width, from the stylesheet: the phone layout narrows it. */
+  let labelWidth = $state(DEFAULT_LABEL_WIDTH)
   let scrollLeft = $state(0)
   let marquee = $state.raw<MarqueeState | null>(null)
   let contextMenu = $state.raw<ContextMenuState | null>(null)
@@ -241,7 +245,7 @@
     if (row.kind === 'bone') return `bone-${row.bone.id}`
     return `track-${row.track.id}`
   }
-  const timeViewportWidth = $derived(Math.max(0, viewportWidth - LABEL_WIDTH))
+  const timeViewportWidth = $derived(Math.max(0, viewportWidth - labelWidth))
   const timeWidth = $derived(
     Math.max(timeViewportWidth, TIME_ORIGIN + (project.duration * pixelsPerSecond) / 1000),
   )
@@ -263,7 +267,7 @@
   let dock = $state<HTMLElement>()
   let editorHeight = $state(0)
   const dockHeight = $derived(
-    timelineHeight(DOCK_CHROME_HEIGHT + contentHeight, editorHeight, editor.timeline.height),
+    timelineHeight(dockChromeHeight + contentHeight, editorHeight, editor.timeline.height),
   )
   const maxDockHeight = $derived(timelineHeight(0, editorHeight, Number.POSITIVE_INFINITY))
   let resize: { pointerId: number; startY: number; startHeight: number } | null = null
@@ -290,6 +294,10 @@
     const element = scroll
     const update = () => {
       viewportWidth = element.clientWidth
+      const width = Number.parseFloat(
+        getComputedStyle(element).getPropertyValue('--svg-timeline-label-width'),
+      )
+      labelWidth = Number.isFinite(width) ? width : DEFAULT_LABEL_WIDTH
     }
     update()
     if (typeof ResizeObserver === 'undefined') return
@@ -324,7 +332,7 @@
     const bounds = content?.getBoundingClientRect()
     if (!bounds) return { x: 0, y: 0 }
     return {
-      x: event.clientX - bounds.left - LABEL_WIDTH,
+      x: event.clientX - bounds.left - labelWidth,
       y: event.clientY - bounds.top - RULER_HEIGHT,
     }
   }
@@ -526,7 +534,7 @@
     if (event.ctrlKey) {
       event.preventDefault()
       const bounds = element.getBoundingClientRect()
-      const pointerX = Math.max(0, event.clientX - bounds.left - LABEL_WIDTH)
+      const pointerX = Math.max(0, event.clientX - bounds.left - labelWidth)
       const timeAtPointer = ((element.scrollLeft + pointerX - TIME_ORIGIN) / pixelsPerSecond) * 1000
       const next = Math.min(
         MAX_PIXELS_PER_SECOND,
@@ -691,7 +699,7 @@
     <div
       class="timeline-content"
       bind:this={content}
-      style:width="{LABEL_WIDTH + timeWidth}px"
+      style:width="{labelWidth + timeWidth}px"
       style:min-height="{Math.max(contentHeight, 1)}px"
       style:--svg-timeline-minor-px="{minorTickPixels}px"
       style:--svg-timeline-origin="{TIME_ORIGIN}px"
@@ -869,13 +877,13 @@
 
       <div
         class="timeline-playhead"
-        style:left="{LABEL_WIDTH + timeX(currentTime)}px"
+        style:left="{labelWidth + timeX(currentTime)}px"
         aria-hidden="true"
       ></div>
       {#if marqueeBox}
         <div
           class="timeline-marquee"
-          style:left="{LABEL_WIDTH + marqueeBox.x}px"
+          style:left="{labelWidth + marqueeBox.x}px"
           style:top="{RULER_HEIGHT + marqueeBox.y}px"
           style:width="{marqueeBox.width}px"
           style:height="{marqueeBox.height}px"

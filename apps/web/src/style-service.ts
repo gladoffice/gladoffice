@@ -35,6 +35,11 @@ export function lazyDesignService(load: () => Promise<DesignEngine>): DesignServ
       if (!engine.scheme) throw new Error('the design engine has no colour schemes')
       return engine.scheme(doc)
     },
+    importDesignMd: async (doc, markdown, options) => {
+      const engine = await get()
+      if (!engine.importDesignMd) throw new Error('the design engine cannot import a DESIGN.md')
+      return engine.importDesignMd(doc, markdown, options)
+    },
     startBlank: async (doc, style) => {
       const engine = await get()
       if (!engine.styleBlank) throw new Error('the design engine has no whole styles')

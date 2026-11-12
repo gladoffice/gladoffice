@@ -4,7 +4,7 @@
 // presentation, code-xml, folder-open, sun, moon, astroid), lucide 1.53.0
 // (app-window, arrow-left-right, arrow-up-right, volume-2, list, check, cloud-check, minus, square,
 // copy, book-open, file-archive, type, mail, calendar-days, notebook-text, film, box,
-// audio-lines, eye, pen-tool, clapperboard, binary) and lucide-static 1.41.0
+// audio-lines, eye, pen-tool, clapperboard, binary, book-copy, drafting-compass) and lucide-static 1.41.0
 // (languages, palette, music); only these are vendored, not the package. moon derives
 // from Feather (MIT, also in ./LICENSE).
 
@@ -290,4 +290,21 @@ export const Binary: IconNode = [
   ['path', { d: 'M14 10h4' }],
   ['path', { d: 'M6 14h2v6' }],
   ['path', { d: 'M14 4h2v6' }],
+]
+
+export const BookCopy: IconNode = [
+  ['path', { d: 'M5 7a2 2 0 0 0-2 2v11' }],
+  ['path', { d: 'M5.803 18H5a2 2 0 0 0 0 4h9.5a.5.5 0 0 0 .5-.5V21' }],
+  [
+    'path',
+    { d: 'M9 15V4a2 2 0 0 1 2-2h9.5a.5.5 0 0 1 .5.5v14a.5.5 0 0 1-.5.5H11a2 2 0 0 1 0-4h10' },
+  ],
+]
+
+export const DraftingCompass: IconNode = [
+  ['path', { d: 'm12.99 6.74 1.93 3.44' }],
+  ['path', { d: 'M19.136 12a10 10 0 0 1-14.271 0' }],
+  ['path', { d: 'm21 21-2.16-3.84' }],
+  ['path', { d: 'm3 21 8.02-14.26' }],
+  ['circle', { cx: '12', cy: '5', r: '2' }],
 ]

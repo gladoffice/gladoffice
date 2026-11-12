@@ -137,7 +137,6 @@ const out = `// SPDX-License-Identifier: Apache-2.0
 // GLYPHS: Lucide ${lucideVersion} (ISC), 24 x 24, stroked.
 // LETTERS: Barlow Semi Condensed Bold (SIL OFL 1.1) outlines, [advance, path], ${font.unitsPerEm} units per em, y up.
 export const GLYPHS: Record<string, string> = ${JSON.stringify(glyphs, null, 1)}
-export const LETTER_EM = ${font.unitsPerEm}
 export const LETTER_CAP = ${font.tables.os2.sCapHeight}
 export const LETTERS: Record<string, [number, string]> = ${JSON.stringify(letters)}
 `

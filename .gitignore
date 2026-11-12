@@ -34,6 +34,8 @@ release/
 # Playwright artifacts
 /test-results/
 /playwright-report/
+/blob-report/
+/all-blob-reports/
 /apps/docs/test-results/
 
 # Local agent state and handoff copies (status page, plans, archived handoffs)
@@ -106,6 +108,8 @@ packages/templates/.render/
 /packages/viewer-notebook/src/locales/zh-TW.ts
 /packages/viewer-video/src/locales/zh-TW.ts
 /packages/viewer-model/src/locales/zh-TW.ts
+/packages/viewer-paged/src/locales/zh-TW.ts
+/packages/viewer-cad/src/locales/zh-TW.ts
 /apps/audio/src/locales/zh-TW.ts
 /packages/docs-core/src/i18n/ai/zh-TW.ts
 /packages/docs-core/src/i18n/app/zh-TW.ts

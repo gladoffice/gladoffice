@@ -2,7 +2,7 @@
 // SVG artwork in Design (docs/spec/svg-editor.md, Artwork in Design and Video): a drawing
 // saved by the SVG editor is dropped on a design's canvas and plays there, and its video
 // export draws it at its clock for every frame; an .svg and a Lottie .json dropped or
-// pasted on the canvas become pictures.
+// pasted on the canvas become pictures; text in a placed SVG exports to PNG in its font.
 import { readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -219,7 +219,8 @@ async function saveInSvgEditor(page: Page, testInfo: TestInfo) {
   const svg = await editor(page, 'svg')
   await expect(svg.getByRole('img', { name: /artboard/ })).toBeVisible()
   // an unedited file saves its own bytes (File format); a harmless edit, a layer rename,
-  // makes the editor write its animated artwork
+  // makes the editor write its animated artwork; the inspector opens on Properties
+  await svg.getByRole('tab', { name: 'Layers' }).click()
   await svg.locator('.layer-row', { hasText: 'box' }).dblclick()
   const name = svg.getByRole('textbox', { name: 'Layer name' })
   await name.fill('moving box')
@@ -421,4 +422,77 @@ test('an svg file dropped or pasted on the canvas becomes a picture with its own
   await dropOnCanvas(inner, [broken])
   await expect(frame.locator('.artboard-toast')).toContainText('Could not import broken.svg')
   await expect(pictures(frame)).toHaveCount(2)
+})
+
+/** a design's first page exported to PNG at 1x: the file's bytes */
+async function exportPng(page: Page, frame: FrameLocator, testInfo: TestInfo, name: string) {
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.getByTitle('Export as PNG').click()
+  await dialog.getByRole('button', { name: '1x', exact: true }).click()
+  const next = page.waitForEvent('download', { timeout: 120_000 })
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const download = await next
+  const path = testInfo.outputPath(`${name}-${download.suggestedFilename()}`)
+  await download.saveAs(path)
+  expect(await download.failure()).toBeNull()
+  return readFileSync(path)
+}
+
+test('a text artwork placed in a design exports to PNG in its own font', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  // the same word in a GladOffice font and in a family no machine has: without the font
+  // in the picture's markup both draw in the image's fallback font, alike
+  const artwork = (family: string) =>
+    Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100">' +
+        `<rect width="400" height="100" fill="${WHITE}"/>` +
+        `<text x="10" y="80" font-family="${family}" font-size="72" fill="#000000">Glad Type</text></svg>`,
+    )
+  const pngs: Buffer[] = []
+  for (const family of ['Anton', 'No Such Face']) {
+    const doc = createDocument({ name: family, width: 800, height: 200 })
+    doc.pages[0]!.elements = [
+      createImage({
+        id: 'artwork',
+        src: svgDataUrl(artwork(family)),
+        naturalAspect: 4,
+        x: 0,
+        y: 0,
+        width: 800,
+        height: 200,
+      }),
+    ]
+    const design = await openDesign(page, doc, family.replaceAll(' ', '-'))
+    pngs.push(await exportPng(page, design.frame, testInfo, family.replaceAll(' ', '-')))
+  }
+  // the share of pixels whose darkness differs clearly between the two exports
+  const differing = await page.evaluate(
+    async (files) => {
+      const darkness = async (b64: string) => {
+        const bin = atob(b64)
+        const bytes = new Uint8Array(bin.length)
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
+        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+        const ctx = canvas.getContext('2d')!
+        ctx.drawImage(bitmap, 0, 0)
+        const d = ctx.getImageData(0, 0, bitmap.width, bitmap.height).data
+        const out = new Uint8Array(d.length / 4)
+        for (let i = 0; i < out.length; i++) out[i] = 255 - d[i * 4]!
+        return out
+      }
+      const [a, b] = await Promise.all(files.map(darkness))
+      if (a!.length !== b!.length) return 1
+      let n = 0
+      for (let i = 0; i < a!.length; i++) if (Math.abs(a![i]! - b![i]!) > 96) n++
+      return n / a!.length
+    },
+    pngs.map((p) => p.toString('base64')),
+  )
+  // Anton is a condensed display face: its words cover other pixels than the fallback's
+  expect(differing).toBeGreaterThan(0.02)
 })

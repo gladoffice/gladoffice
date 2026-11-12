@@ -128,9 +128,11 @@ automatic step in a video`.
   dark hover `#B9BDFF`. Tokens `--kind-movie*` (`--kind-video*` is the Video viewer's); `data-kind="video"` on the editor root.
 - **Budgets.** `tools/check-web-build.mjs` stays green: the shell's initial JS grows only
   by the card, its strings and its icon; the Design, Slides and Website & App first-open
-  chunks do not contain the timeline, audio or HyperFrames modules (a test names the
-  chunks: `the video modules load only for a video document`,
-  `tools/tests/check-web-build.test.mjs`).
+  chunks do not contain the timeline, audio, captions or HyperFrames modules (a test names
+  the chunks: `the video modules load only for a video document`,
+  `tools/tests/check-web-build.test.mjs`). A first-open helper that a part loaded from
+  outside the artboard also imports (the SVG editor's exports) becomes a chunk of its own
+  and a request more; such parts import no more than they use.
 
 Acceptance (`apps/web/tests/file-kind.test.ts`, `kind-colours.test.ts`, `new-links.test.ts`,
 E2E `e2e/web/video-kind.spec.ts`): `Home has a Video card that opens a 16:9 video
@@ -181,7 +183,9 @@ canvas's long-page width fit, editors.md, never applies to a video).
   - Music: the background music picker in its clip mode (`onclip`): the same library,
     preview, upload, trim, fades, volume and loop; Apply adds the trimmed, faded MP3 as a
     Music clip with the library piece's id. A looped piece fills the video from the playhead
-    to its end (at least once); one not looped plays once.
+    to its end (at least once); one not looped plays once. It opens with nothing chosen,
+    even on a page with background music: the lane adds a clip, it does not edit the page's
+    music.
   - Sound effects: a popover of the built-in sounds by the Animate panel's names, sorted in
     the UI language, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
     the sound. Upload audio adds the file as it is (any lane, as the file's audio type).
@@ -235,7 +239,8 @@ Audio rows (`video/clips.test.ts`, `components/video/audio/AddClipMenu.test.ts`,
 as its audio`, `a clip over 50 MB, past the 64th or not audio is refused with a reason`,
 `a clip never runs past the 30-minute limit`, `a library piece keeps its id, volume and
 loop; a looped piece fills the video`, `a built-in sound added on the Sound effects lane is
-a clip at the playhead` (unit and E2E), `an uploaded file becomes a Music clip` (E2E),
+a clip at the playhead` (unit and E2E), `the Music lane opens the music picker with nothing
+selected` (unit), `an uploaded file becomes a Music clip` (E2E),
 `Record asks for the microphone only when pressed` (unit and E2E).
 
 ## 4. Sound in the preview and in the export
@@ -252,15 +257,20 @@ and designs.
   sound: its effect sounds are planned only inside it, its media only while it shows.
   The HyperFrames export takes its sounds from this list too (`export/hyperframes/
 sounds.ts`), a video element's own sound staying on its clip.
-- **Mix** (`export/video/audio-mix.ts`): decoded with `decodeAudioData`, built-in sounds
-  rendered by `@gladoffice/music-core/sfx`, mixed at 48 kHz stereo (resampled with
-  `@gladoffice/audio-core`), gains and linear fades applied, the sum soft-limited at
-  0 dBFS, cut at the video's end.
+- **Mix**: each source read once (`export/video/audio-read.ts`): decoded with
+  `decodeAudioData`, built-in sounds rendered by `@gladoffice/music-core/sfx`, at 48 kHz
+  stereo (resampled with `@gladoffice/audio-core`); then mixed (`export/video/audio-mix.ts`):
+  gains and linear fades applied, the sum soft-limited at 0 dBFS, cut at the video's end.
+  The mix is pure maths that imports only types, so the encoder chunk the SVG editor's
+  video export also loads (`@gladoffice/artboard/video-encoder`) carries neither the sound
+  list nor the resampler, and Design's and Slides' first-open helpers stay unsplit (2,
+  Budgets).
 - **Encode:** Mediabunny's audio source with the browser's WebCodecs `AudioEncoder`: AAC
   in MP4 where `AudioEncoder.isConfigSupported` accepts it, else Opus (MP4 or WebM). No
   encoder is bundled (no LGPL AAC or MP3 package). Where no audio codec can be encoded,
   the video is written without sound and the notice says so. The MediaRecorder fallback
-  and GIF have no sound; the notice says so. The Export dialog has **Sound** (on by
+  and the animated images (GIF, APNG, WebP: editors.md, Video and animated GIF export)
+  have no sound; the notice says so. The Export dialog has **Sound** (on by
   default when the document has any sound).
 - **Pages:** choosing Video or GIF in a video document's Export dialog picks all its scenes
   (All); Current page then exports only the scene on screen
@@ -405,6 +415,60 @@ loads only when a composition is opened`.
   composition are local to it. The pages do not describe how CSS animations are sought;
   this export relies on the runtime's CSS adapter seeking at the time local to the
   closest `[data-start]` ancestor (the lead's note).
+- **Fidelity** (owner decision, 2026-11-12): the HyperFrames export renders in HeyGen's
+  own renderer as our MP4 export does. The harness `tools/hyperframes-fidelity/run.mjs`
+  (its header says how to run it) builds `page.ts`, which makes five 640 × 360 sample
+  videos in code and exports each with the Export dialog's code as our MP4
+  (`export/video`) and as our HyperFrames zip; the HyperFrames CLI (npm `hyperframes`
+  0.9.39, Apache-2.0) renders the zip to MP4 at 30 fps. The CLI is test-only: its own
+  `package.json` and `package-lock.json` in that folder (installed with `npm ci`, its
+  `node_modules/` untracked), not a workspace member, imported by nothing in `apps/` or
+  `packages/`; it runs with telemetry and update checks off and drives Playwright's headless
+  shell. Every 0.25 s the same frame (by index: seeking by time picked neighbouring frames
+  in the two files) is compared with ffmpeg's SSIM over the whole frame, the mean absolute
+  RGB difference and the share of pixels where a channel differs by more than 48 of 255;
+  the sound by its loudness every 0.25 s. Outputs go under `../tmp/video-hf/` next to the
+  checkout.
+  - Samples: `fade` (a disc fades in and out, a title fades in; 3 s), `move` (fly-left and
+    fly-up entrances, then a 500 ms fade into a second scene; 2 + 1.5 s), `captions` (two
+    cues over a still scene; 3 s), `audio` (a 440 Hz tone on the music lane from 0.5 to
+    2.5 s with fades; 3 s), `model3d` (the moving cube of `e2e/web/scripts/moving-cube.ts`,
+    made by the 3D core, as a 3D clip with a blank poster; 2 s).
+  - Threshold: SSIM ≥ 0.985 per frame. Matching frames score 0.987–0.998 (two lossy
+    encodes, two rasterisers); a frame without its disc and title scores 0.948, the same
+    fade 250 ms apart 0.955, a caption wrapped onto two lines 0.969. Whole-frame SSIM
+    forgives a small region, so the table also gives the changed pixels: at most 0.6 % for
+    the samples that match.
+  - Results (2026-11-12, after the caption fix below):
+
+    | Sample   | Frames | Min SSIM | Mean SSIM | Max changed | Failures | Video s (ours / HF) | Audio s (ours / HF) |
+    | -------- | ------ | -------- | --------- | ----------- | -------- | ------------------- | ------------------- |
+    | fade     | 12     | 0.9948   | 0.9956    | 0.21 %      | none     | 3.00 / 3.00         | –                   |
+    | move     | 14     | 0.9922   | 0.9956    | 0.39 %      | none     | 3.50 / 3.50         | –                   |
+    | captions | 12     | 0.9887   | 0.9921    | 0.55 %      | none     | 3.00 / 3.00         | –                   |
+    | audio    | 12     | 0.9983   | 0.9985    | 0.15 %      | none     | 3.00 / 3.00         | 3.02 / 3.00         |
+    | model3d  | 8      | 0.9876   | 0.9885    | 3.99 %      | none     | 2.00 / 2.00         | –                   |
+
+    The tone starts and ends in the same 0.25 s windows in both, within 0.1 dB while it
+    plays.
+
+  - Fixed: a caption's lines wrapped again in HyperFrames (5 of 12 frames failed, 0.969),
+    because its renderer sets `text-rendering: geometricPrecision` on every element, which
+    widens text past the measured plate; a caption now keeps the measurer's lines
+    (section 10, Layout).
+  - Known differences: (1) a 3D clip is lit differently: our MP4 draws it with the 3D core's
+    clip (the GLB's own lights, no ambient light, as the poster), the composition with the
+    exported websites' viewer (`model3d/site/viewer.ts`: a hemisphere and a key light of its
+    own), so the cube is lighter in HyperFrames (3.99 % of pixels; its place and motion
+    match). The viewer is shared with the HTML export and belongs to the 3D line; left to
+    them. (2) Text antialiasing and colour conversion differ slightly (mean absolute
+    difference ≤ 2.1 of 255). (3) The sound's edges: HyperFrames' AAC adds faint
+    encoder tails below −90 dBFS; its sound track is 3.00 s where ours is 3.02 s
+    (encoder padding). (4) The CLI's compiler fetches Google Fonts faces for the families
+    our font stacks name as fallbacks without an `@font-face` (its own behaviour, at render
+    time; the zip names no remote address, and our embedded fonts win for every glyph they
+    hold). (5) The viewer script exists only in a build, so the harness builds its page; a
+    dev server's viewer imports dev modules and leaves the poster.
 
 Acceptance (`export/hyperframes/write.test.ts`, `read.test.ts`, `animation/effects/
 keyframes.test.ts`, E2E `e2e/web/hyperframes.spec.ts`): `a two-scene video exports a
@@ -605,14 +669,21 @@ background?, position? }`: the font family (absent: the document's body font), t
     between characters; the plate pads 0.4 em left and right, 0.15 em above and below,
     `rgba(0, 0, 0, 0.62)`; the outline a black text stroke of 1/14 em. The cue is drawn as
     a text element (the canvas renderer's own) on a transparent page of the document's
-    size: its box runs to the far safe margin and holds the text against the near one, so
-    a line the browser wraps differently from the measurer grows inwards.
+    size: its box runs to the far safe margin and holds the text against the near one. Its
+    lines are the measurer's, each kept on one line (`wrap: false`, `white-space: pre`), so
+    a browser whose text runs a little wider never breaks them again: HyperFrames renders
+    with `text-rendering: geometricPrecision`, which widened "The first caption" past its
+    plate and wrapped it (the fidelity test, section 5). A line a hair wider than measured
+    runs into the plate's padding instead.
   - Video export: the page pictures each cue once (captured as the exports capture pages,
     with the page-picture fonts) over the whole frame; the worker draws it over each
     frame it shows in (`PageSource.caption`, answered with the `sampled` message). Cues
     are placed on the scenes the export plays (a page subset: on its own clock). GIF draws
     them too; the dialog shows Captions for Video and GIF when the video has captions, and
     Subtitle file (.srt) for Video only, saved after the video through the same save.
+  - Loading: the captions code (the row, the style popover, subtitle files in and out,
+    the captions' export and AI modules) loads with the timeline or on use, never in
+    Design's or Slides' first open (2, Budgets).
   - Timeline: a new cue is added at the playhead, or right after the cue the playhead is
     in, and opens its text; Enter keeps it (Shift+Enter a new line), Esc leaves it, a cue
     left without text is removed. A move or a trim stops at the neighbouring cues (never
@@ -641,7 +712,8 @@ Acceptance (`video/captions.test.ts`, `video/subtitles.test.ts`, `export/video/c
 `export/hyperframes/write.test.ts`, `agent/video-ops.test.ts`, `components/video/
 CaptionRow.test.ts`, `video/ops.test.ts`, `packages/cli/tests/design-video.test.ts`, E2E
 `e2e/web/video-captions.spec.ts`): `cues stay sorted and never overlap`, `a cue is laid out
-centred within the safe margin and wraps`, `SRT and VTT read and write the same cues`, `a
+centred within the safe margin and wraps`, `a caption keeps the measurer's lines in the
+browser`, `SRT and VTT read and write the same cues`, `a
 subtitle file with a byte-order mark, CRLF and tags reads cleanly`, `the caption at a time
 is drawn over the scene and its transition in the export's frame`, `the HyperFrames
 export writes a clip per cue and a VTT file`, `the caption ops change the document
@@ -762,7 +834,17 @@ its model's animation plays and its camera turns while it is shown.
 - **Adding.** Elements › 3D models (Insert 3D model, From the model library), as in Design
   and Slides; no new control. It takes no time of its own: it shows for the whole scene
   until its time bar is trimmed (section 3). Which animation plays is chosen in the 3D
-  editor (Edit in 3D editor); `turn` is set by the AI (`setModel3dCamera`, `turn`).
+  editor (Edit in 3D editor); `turn` is set by the AI (`setModel3dCamera`, `turn`) or in
+  the toolbar.
+- **Turn speed** (owner decision, 2026-11-12): selected in a video document, a 3D model's
+  toolbar (`Model3dControls`) shows a number field "Turn speed (°/s)"
+  (`components/video/TurnField.svelte`, loaded only in a video document): the element's
+  `turn` in degrees a second, −360 to 360 (`clampTurn`; a value beyond is clamped), 0 for
+  no turn (the field then removes `turn`). A change is one undo step, through the AI's own
+  op (`applyModel3dOp`, `setModel3dCamera` with `turn`, loaded when the value changes).
+  Every output follows it: the preview stage, the MP4, WebM and GIF exports and the HTML
+  and HyperFrames exports; a model with turn 0 and no animation stays its poster in all of
+  them.
 - **Clock.** Its motion runs from its `time.start` (else its group's, else the scene's
   start); an entrance still plays over it, as over any element. A 3D model that neither
   animates nor turns (`modelMoves`) is its poster, as in a deck.
@@ -804,8 +886,17 @@ its model's animation plays and its camera turns while it is shown.
     GLB its first), each trimmed, at its speed, looped or held, at `s` modulo the loop; the
     camera is the element's turned by `turn` · `s` degrees (`turnedCamera`). The clip takes
     no pointer input (a deck's click still turns the slide).
-  - HyperFrames' renderer must load the GLB from the zip's folder; where it cannot (or has
-    no WebGL), the frame shows the poster, as before.
+  - **Look** (the HyperFrames fidelity test, 2026-11-12): the clip is lit as core's stage
+    lights the preview and the MP4 (`openModelClip` on `openStage`): the GLB's own lights,
+    else core's neutral rig with its key light placed for each frame's camera
+    (`neutralRig`, `placeKeyLight`, `sceneSphere` of `@gladoffice/scene3d-core/view/rig`,
+    the same code, not a copy; `model3d/site/clip-lights.ts`), every mesh casting and
+    receiving the soft shadow, PCF shadow maps, Neutral tone mapping, no light of the
+    website viewer's own. The website's interactive mode keeps its own light. While the
+    model is drawn, its poster picture, or the stand-in of a model without one, is hidden.
+  - HyperFrames' renderer loads the GLB from the zip's folder (`media/model-n.glb`, checked
+    with the folder served locally and its CSS animations seeked as the runtime seeks them);
+    where it cannot (or has no WebGL), the frame shows the poster, as before.
 - **Budgets.** Nothing of three.js or of core (`./embed` included) is in a video's first
   open (Design's first open and the timeline's chunks): `tools/check-web-build.mjs`,
   `model3dLazyErrors`. Whether a 3D model moves is asked of artboard's at-rest copy
@@ -815,14 +906,18 @@ Acceptance (`export/video/model3d.test.ts`, `components/video/stage-model3d.test
 `tools/tests/check-web-build.test.mjs`): `a moving 3D model in a video is a layer of its
 own with its clock`, `a still 3D model and a 3D model in a deck stay in their layer`,
 `a 3D clip's frame is drawn at its seconds on its clock and its poster before`,
+`the Turn speed field sets a 3D clip's turn in one undo step and only in a video`
+(`components/video/turn-field.test.ts`), `every export follows a 3D clip's turn speed`,
 `a 3D clip that cannot open draws its poster with the notice`, `the preview stage draws
 a moving 3D model's frame at the stage's time over its poster`, `three.js and the 3D clip
 stay out of a video's first open`, `the exported viewer plays what the 3D editor plays, with
 the same loop`, `a model clip's time follows its trim, speed and loop`, `the clip's clock is its box's CSS
-animation, less its delay` (`model3d/site/clip-plan.test.ts`), `a moving 3D model plays in the HTML export on the
+animation, less its delay` (`model3d/site/clip-plan.test.ts`), `the clip's lights are core's stage lights for the same frame`, `a
+model without a poster hides its stand-in while it is drawn` (`model3d/site/clip-lights.test.ts`), `a moving 3D model plays in the HTML export on the
 scene's clock and a still one stays its poster` (`model3d/site/clips.test.ts`), `the
 HyperFrames export carries the viewer and the GLB only for a moving 3D model`
 (`export/hyperframes/model3d.test.ts`); in the browser (`e2e/web/video-model3d.spec.ts`): `a 3D
 model in a video plays its animation and the exported MP4's frames change`;
 (`e2e/web/video-model3d-html.spec.ts`): `a 3D model in a video plays live in the exported HTML
-file`.
+file`, `the HyperFrames export of a moving 3D model loads its GLB from its folder and draws the
+model after a seek`.

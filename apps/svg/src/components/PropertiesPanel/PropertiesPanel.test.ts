@@ -11,7 +11,10 @@ import { SetNodePropsCommand } from '../../store/commands'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import PropertiesPanel from './PropertiesPanel.svelte'
 
-afterEach(() => document.body.replaceChildren())
+afterEach(() => {
+  vi.restoreAllMocks()
+  document.body.replaceChildren()
+})
 
 function setup() {
   const editor = new Editor()
@@ -176,6 +179,29 @@ describe('Properties', () => {
       '600',
     ])
     expect(weight.value).toBe('600')
+  })
+
+  it('the font picker opens above its button when there is more room there', () => {
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(600)
+    const { view } = textSetup()
+    const font = view.getByRole('button', { name: 'Font' })
+    const at = (top: number) => () => ({ top, bottom: top + 28, height: 28 }) as DOMRect
+    // near the bottom of the window: above
+    font.getBoundingClientRect = at(500)
+    font.click()
+    flushSync()
+    expect(view.container.querySelector('.font-field-drop')?.classList.contains('is-above')).toBe(
+      true,
+    )
+    font.click()
+    flushSync()
+    // near the top: below, as before
+    font.getBoundingClientRect = at(60)
+    font.click()
+    flushSync()
+    expect(view.container.querySelector('.font-field-drop')?.classList.contains('is-above')).toBe(
+      false,
+    )
   })
 
   it('the font button opens the shared font picker and picks a family', async () => {

@@ -1,0 +1,36 @@
+{
+  "name": "@gladoffice/viewer-cad",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "The CAD drawing viewer: DXF (ASCII and binary) with our own parser and SVG renderer, layers, Save As SVG, PNG and PDF (docs/spec/viewers.md, CAD drawing)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./parse": "./src/parse.ts",
+    "./svg": "./src/svg.ts",
+    "./reader": "./src/reader.ts"
+  },
+  "scripts": {
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/i18n": "*",
+    "@gladoffice/platform": "*",
+    "@gladoffice/ui": "*",
+    "@gladoffice/viewer-kit": "*",
+    "lucide": "^1.48.0",
+    "pdf-lib": "1.17.1",
+    "svelte": "^5.57.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^6.2.4",
+    "@types/node": "^24.10.1",
+    "jsdom": "^28.1.0",
+    "svelte-check": "^4.7.6",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.7",
+    "vitest": "^4.1.12"
+  }
+}

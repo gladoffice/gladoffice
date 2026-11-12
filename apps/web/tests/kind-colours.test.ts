@@ -55,6 +55,9 @@ const viewers = {
   video: ['#bcbdf3', '#1b1d95'],
   model: ['#f6bf8c', '#582e07'],
   hex: ['#f0b7cf', '#651537'],
+  // Beta: DjVu & XPS, CAD drawing (lead's choice, 2026-11-12; the owner confirms)
+  paged: ['#e0ace3', '#471d4c'],
+  cad: ['#feaca1', '#5c1d1a'],
 } as const
 const kinds = [
   'design',

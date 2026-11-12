@@ -25,6 +25,7 @@ import {
   type ImageElement,
   type ImageFilters,
   type MediaElement,
+  type MusicTrim,
   type EmbedElement,
   type FormControlElement,
   type TableCell,
@@ -172,6 +173,21 @@ function sanitizeForm(el: FormControlElement) {
   if (!(isFiniteNumber(el.radius) && el.radius >= 0)) el.radius = 4
 }
 
+/** background music's trim: five finite numbers, start before end within length, fades not negative */
+function isMusicTrim(v: unknown): v is MusicTrim {
+  const t = v as Record<string, unknown> | null
+  if (!t || typeof t !== 'object') return false
+  const { start, end, fadeIn, fadeOut, length } = t
+  return (
+    [start, end, fadeIn, fadeOut, length].every(isFiniteNumber) &&
+    (start as number) >= 0 &&
+    (start as number) < (end as number) &&
+    (end as number) <= (length as number) &&
+    (fadeIn as number) >= 0 &&
+    (fadeOut as number) >= 0
+  )
+}
+
 /** Keep a media element's options in shape; a poster must be a picture data URL. */
 function sanitizeMedia(el: MediaElement) {
   if (
@@ -191,7 +207,7 @@ function sanitizeMedia(el: MediaElement) {
   }
   const music = el.music as unknown
   if (music !== undefined) {
-    const m = music as { piece?: unknown; name?: unknown; score?: unknown }
+    const m = music as { piece?: unknown; name?: unknown; score?: unknown; trim?: unknown }
     if (!music || typeof music !== 'object' || typeof m.name !== 'string') delete el.music
     else
       el.music = {
@@ -199,6 +215,17 @@ function sanitizeMedia(el: MediaElement) {
         name: m.name,
         ...(typeof m.score === 'string' && GLAD_MUSIC_SCORE.test(m.score)
           ? { score: m.score }
+          : {}),
+        ...(isMusicTrim(m.trim)
+          ? {
+              trim: {
+                start: m.trim.start,
+                end: m.trim.end,
+                fadeIn: m.trim.fadeIn,
+                fadeOut: m.trim.fadeOut,
+                length: m.trim.length,
+              },
+            }
           : {}),
       }
   }
@@ -1313,6 +1340,23 @@ function sanitizeExtras(doc: ArtboardDocument) {
       isFiniteNumber(de.version) &&
       (de.photoColour === undefined || de.photoColour === true)
     if (!ok) delete raw.design
+  }
+  // options imported from a DESIGN.md travel with their values; a malformed record is dropped
+  const imported = (raw.design as Record<string, unknown> | undefined)?.imported
+  if (imported !== undefined) {
+    const ok =
+      !!imported &&
+      typeof imported === 'object' &&
+      !Array.isArray(imported) &&
+      Object.entries(imported).every(
+        ([k, v]) =>
+          ['colour', 'fonts', 'shapes'].includes(k) &&
+          !!v &&
+          typeof (v as { id?: unknown }).id === 'string' &&
+          typeof (v as { values?: unknown }).values === 'object' &&
+          (v as { values?: unknown }).values !== null,
+      )
+    if (!ok) delete (raw.design as Record<string, unknown>).imported
   }
   // an older file's whole style becomes its design items (texture, ornaments and layout
   // are no longer items); a malformed one is only dropped

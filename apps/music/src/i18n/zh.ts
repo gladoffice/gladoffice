@@ -25,6 +25,7 @@ export default {
   exportAccompaniment: '包含伴奏音轨',
   importFailed: '无法导入“{name}”：{reason}。请尝试其他MusicXML或MIDI文件。',
   exportFailed: '无法导出这首歌曲：{reason}。请尝试其他导出格式。',
+  exporting: '正在导出{format}…',
   interchangeReport: '转换报告',
   reportDropped: '已舍弃',
   reportApproximated: '已近似处理',

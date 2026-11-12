@@ -66,6 +66,11 @@ export interface TargetGeom {
   color?: string
   /** a material reveal's generated mask (pieces.ts MaskPlan), which `mk` steps through */
   mask?: MaskPlan
+  /**
+   * a picture inside its frame (split.ts, `picture`): clipped to its own box at rest, which
+   * its moves do not move (the frame stays, the picture moves inside it)
+   */
+  frame?: true
 }
 
 /** a layer: what it draws (page px) and which targets move it, outermost first */
@@ -357,6 +362,7 @@ export function pageOps(
       const g = meta.targets[key]
       if (g) {
         const outer = matrix
+        if (g.frame) shapes.push({ matrix: mul(outer, g.box), shape: { rect: [0, 0, g.w, g.h] } })
         matrix = mul(matrix, motionMatrix(st, g))
         const box = mul(matrix, g.box)
         const shape = clipOf(st, g.w, g.h)

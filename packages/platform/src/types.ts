@@ -28,6 +28,8 @@ export type EditorKind =
   | 'notebook'
   | 'video'
   | 'model'
+  | 'paged'
+  | 'cad'
   // the 3D editor (docs/spec/scene3d.md)
   | 'scene3d'
   // a file nothing else opens, shown as hex (docs/spec/conversions.md, Unknown files)

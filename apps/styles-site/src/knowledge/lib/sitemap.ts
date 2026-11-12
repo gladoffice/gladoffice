@@ -10,7 +10,7 @@ const xml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /** every page id with the languages it is translated into, English first */
-export function translatedPages(content: Content): [string, KnowledgeLang[]][] {
+function translatedPages(content: Content): [string, KnowledgeLang[]][] {
   const index = indexLanguages(content)
   return [
     ...INDEX_IDS.map((id): [string, KnowledgeLang[]] => [id, index]),

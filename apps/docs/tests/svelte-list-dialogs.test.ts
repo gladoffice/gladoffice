@@ -710,7 +710,7 @@ it('the marker font field picks through the shared picker and Automatic clears i
   expect(apply.mock.calls[0][0][0]).toMatchObject({ font: 'Lato' })
 })
 
-it("the marker font field lists the document's fonts and no uninstalled Office font", async () => {
+it("the marker font field lists the document's fonts and the Office families with their faces", async () => {
   // only Arial is installed among the common families the picker probes
   resetDeviceFonts()
   vi.stubGlobal(
@@ -754,9 +754,13 @@ it("the marker font field lists the document's fonts and no uninstalled Office f
     expect(view.target.querySelector('[data-font-family="Arial"]')).not.toBeNull(),
   )
   expect(await groupsOf('Arial')).toEqual(['device'])
-  expect(await groupsOf('Calibri')).toEqual(['document'])
-  for (const family of ['Cambria', 'Times New Roman', 'Aptos'])
-    expect(await groupsOf(family)).toEqual([])
+  // the Office families draw with metric-compatible faces: listed, never unavailable
+  for (const family of ['Calibri', 'Cambria', 'Times New Roman'])
+    expect(await groupsOf(family)).toEqual(['gladoffice'])
+  expect(
+    view.target.querySelector('[data-font-family="Times New Roman"]')!.getAttribute('data-face'),
+  ).toBe('Liberation Serif')
+  expect(await groupsOf('Aptos')).toEqual([])
 })
 
 it('Svelte list indents clears a custom tab stop when the suffix changes', () => {

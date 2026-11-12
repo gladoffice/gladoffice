@@ -28,20 +28,20 @@ export interface PlanEnv {
   audio(codec: TargetAudio, sampleRate: number, channels: number): Promise<boolean>
 }
 
-export interface VideoSource {
+interface VideoSource {
   /** Mediabunny's codec name; null when unknown */
   codec: string | null
   width: number
   height: number
 }
-export interface AudioSource {
+interface AudioSource {
   codec: string | null
   sampleRate: number
   channels: number
 }
 
 /** the video track's codec, and a size when it must be scaled down */
-export interface VideoPlan {
+interface VideoPlan {
   codec: TargetVideo
   width?: number
   height?: number

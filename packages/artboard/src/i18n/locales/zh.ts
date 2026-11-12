@@ -2032,6 +2032,7 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     '此浏览器无法把声音写入视频，因此这个视频没有声音。',
   'An animated GIF has no sound.': '动画 GIF 没有声音。',
+  'An animated {format} has no sound.': '动画 {format} 没有声音。',
   'An animated picture from another app is shown still in the video.':
     '来自其他应用的动画图片在视频中以静态形式显示。',
   'Some sounds could not be read and are left out: {names}': '部分声音无法读取，已略过：{names}',
@@ -2554,7 +2555,21 @@ export default {
     '{count, plural, other {已导入 # 条字幕}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': '速度（×）',
+  'Turn speed (°/s)': '旋转速度（°/秒）',
   Mute: '静音',
   'Split at the playhead': '在播放头处分割',
   'Split at the playhead (S)': '在播放头处分割 (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': '导入DESIGN.md…',
+  'Applied {name}: {parts}': '已应用{name}：{parts}',
+  'colors|DESIGN.md import': '颜色',
+  'fonts|DESIGN.md import': '字体',
+  'corners|DESIGN.md import': '圆角',
+  '{family} not available: kept {current}': '{family}不可用，已保留{current}',
+  'text color adjusted for contrast|DESIGN.md import': '已按对比度调整文字颜色',
+  'This DESIGN.md has no color tokens.': '此DESIGN.md不含颜色令牌。',
+  'The DESIGN.md could not be applied.': '无法应用此DESIGN.md。',
+  'From DESIGN.md': '来自DESIGN.md',
+  '{name} (edited)': '{name}（已编辑）',
+  'Edit in the Audio editor': '在音频编辑器中编辑',
 } satisfies Record<MessageKey, string>

@@ -2058,6 +2058,7 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'لا يستطيع هذا المتصفح كتابة الصوت في الفيديو، لذا لا يحتوي هذا الفيديو على صوت.',
   'An animated GIF has no sound.': 'صورة GIF المتحركة لا تحتوي على صوت.',
+  'An animated {format} has no sound.': 'صورة {format} المتحركة لا تحتوي على صوت.',
   'An animated picture from another app is shown still in the video.':
     'تظهر الصورة المتحركة من تطبيق آخر ثابتة في الفيديو.',
   'Some sounds could not be read and are left out: {names}':
@@ -2607,7 +2608,21 @@ export default {
     '{count, plural, zero {تم استيراد # ترجمة} one {تم استيراد ترجمة واحدة} two {تم استيراد ترجمتين} few {تم استيراد # ترجمات} many {تم استيراد # ترجمة} other {تم استيراد # ترجمة}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'السرعة (×)',
+  'Turn speed (°/s)': 'سرعة التدوير (°/ث)',
   Mute: 'كتم الصوت',
   'Split at the playhead': 'تقسيم عند رأس التشغيل',
   'Split at the playhead (S)': 'تقسيم عند رأس التشغيل (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'استيراد DESIGN.md…',
+  'Applied {name}: {parts}': 'تم تطبيق {name}: {parts}',
+  'colors|DESIGN.md import': 'الألوان',
+  'fonts|DESIGN.md import': 'الخطوط',
+  'corners|DESIGN.md import': 'الزوايا',
+  '{family} not available: kept {current}': '{family} غير متوفر: تم الإبقاء على {current}',
+  'text color adjusted for contrast|DESIGN.md import': 'تم ضبط لون النص وفق التباين',
+  'This DESIGN.md has no color tokens.': 'لا يحتوي ملف DESIGN.md هذا على قيم ألوان.',
+  'The DESIGN.md could not be applied.': 'تعذّر تطبيق ملف DESIGN.md.',
+  'From DESIGN.md': 'من DESIGN.md',
+  '{name} (edited)': '{name} (تم تحريره)',
+  'Edit in the Audio editor': 'التحرير في محرر الصوت',
 } satisfies Record<MessageKey, string>

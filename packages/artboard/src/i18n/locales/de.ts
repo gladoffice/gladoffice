@@ -2119,6 +2119,7 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'Dieser Browser kann keinen Ton in ein Video schreiben, daher hat dieses keinen.',
   'An animated GIF has no sound.': 'Ein animiertes GIF hat keinen Ton.',
+  'An animated {format} has no sound.': 'Ein animiertes {format} hat keinen Ton.',
   'An animated picture from another app is shown still in the video.':
     'Ein animiertes Bild aus einer anderen App wird im Video als Standbild angezeigt.',
   'Some sounds could not be read and are left out: {names}':
@@ -2699,7 +2700,21 @@ export default {
     '{count, plural, one {# Untertitel importiert} other {# Untertitel importiert}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Geschwindigkeit (×)',
+  'Turn speed (°/s)': 'Drehgeschwindigkeit (°/s)',
   Mute: 'Stummschalten',
   'Split at the playhead': 'An der Abspielposition teilen',
   'Split at the playhead (S)': 'An der Abspielposition teilen (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'DESIGN.md importieren…',
+  'Applied {name}: {parts}': '{name} angewendet: {parts}',
+  'colors|DESIGN.md import': 'Farben',
+  'fonts|DESIGN.md import': 'Schriftarten',
+  'corners|DESIGN.md import': 'Ecken',
+  '{family} not available: kept {current}': '{family} nicht verfügbar: {current} beibehalten',
+  'text color adjusted for contrast|DESIGN.md import': 'Textfarbe für besseren Kontrast angepasst',
+  'This DESIGN.md has no color tokens.': 'Diese DESIGN.md enthält keine Farb-Tokens.',
+  'The DESIGN.md could not be applied.': 'Die DESIGN.md konnte nicht angewendet werden.',
+  'From DESIGN.md': 'Aus DESIGN.md',
+  '{name} (edited)': '{name} (bearbeitet)',
+  'Edit in the Audio editor': 'Im Audio-Editor bearbeiten',
 } satisfies Record<MessageKey, string>

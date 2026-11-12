@@ -2097,6 +2097,7 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'Tento prohlížeč neumí zapsat zvuk do videa, proto toto video žádný nemá.',
   'An animated GIF has no sound.': 'Animovaný GIF nemá zvuk.',
+  'An animated {format} has no sound.': 'Animovaný {format} nemá zvuk.',
   'An animated picture from another app is shown still in the video.':
     'Animovaný obrázek z jiné aplikace se ve videu zobrazí jako nehybný.',
   'Some sounds could not be read and are left out: {names}':
@@ -2661,7 +2662,21 @@ export default {
     '{count, plural, one {Importován # titulek} few {Importovány # titulky} many {Importováno # titulku} other {Importováno # titulků}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Rychlost (×)',
+  'Turn speed (°/s)': 'Rychlost otáčení (°/s)',
   Mute: 'Ztlumit',
   'Split at the playhead': 'Rozdělit u přehrávací hlavy',
   'Split at the playhead (S)': 'Rozdělit u přehrávací hlavy (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'Importovat DESIGN.md…',
+  'Applied {name}: {parts}': 'Použito {name}: {parts}',
+  'colors|DESIGN.md import': 'barvy',
+  'fonts|DESIGN.md import': 'písma',
+  'corners|DESIGN.md import': 'rohy',
+  '{family} not available: kept {current}': '{family} není k dispozici: ponecháno {current}',
+  'text color adjusted for contrast|DESIGN.md import': 'barva textu upravena kvůli kontrastu',
+  'This DESIGN.md has no color tokens.': 'Tento soubor DESIGN.md neobsahuje žádné barevné tokeny.',
+  'The DESIGN.md could not be applied.': 'Soubor DESIGN.md se nepodařilo použít.',
+  'From DESIGN.md': 'Ze souboru DESIGN.md',
+  '{name} (edited)': '{name} (upraveno)',
+  'Edit in the Audio editor': 'Upravit v editoru zvuku',
 } satisfies Record<MessageKey, string>

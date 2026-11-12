@@ -272,9 +272,9 @@ Each distinct icon is drawn once per page: the page refers to it with
 icon of 48 px and up, `ki-fs-epub` the small cut, `ki-fsb-epub` the blank small page of a
 chip, `ki-t-pdf` an app tile, `ki-g-check` a glyph), so ids are unique per page by
 construction; the layout renders the page's body, collects the ids it refers to and writes
-their symbols (`iconSheet`). The icon module keeps its pure functions: `formatIcon`,
-`appTile` and `glyph` return a whole inline SVG (the hero art, drawn once, stays inline);
-`formatIconUse`, `appTileUse` and `glyphUse` return the reference.
+their symbols (`iconSheet`). The icon module keeps its pure functions: `formatIcon` returns a whole inline SVG (the hero
+art, drawn once, stays inline); `formatIconUse`, `appTileUse` and `glyphUse` return the
+reference.
 
 Every format id with a page is listed in the icon module's category table; a test checks it.
 The glyph data holds the category and app glyphs and every `glyph` a content file names

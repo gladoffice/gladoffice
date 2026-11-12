@@ -39,7 +39,6 @@ function appActions(f: ReturnType<typeof workbookFixture>): ChromeActions {
     redo: () => f.runtime.univerAPI.redo(),
     pdfExportRequest: () => activeSheetPdfRequest(layout),
     csvExportRequest: (format) => activeSheetCsvRequest(f.refs, format),
-    jsonExportRequest: async () => activeSheetJsonRequest(f.refs),
     htmlExportRequest: async () => workbookHtmlRequest(f.refs),
   } as ChromeActions
 }
@@ -174,7 +173,7 @@ describe('Sheets workspace control hooks', () => {
     sheet.getRange('B1').setValue('Name')
     sheet.getRange('A2').setValue(3.5)
     sheet.getRange('B2').setValue('Ada')
-    const request = await appActions(f).jsonExportRequest()
+    const request = await activeSheetJsonRequest(f.refs)
     expect(request).toMatchObject({ fileName: 'Test.json', activeSheetName: 'Data' })
     expect(JSON.parse((request as { content: string }).content)).toEqual([
       { '2': 3.5, Name: 'Ada' },

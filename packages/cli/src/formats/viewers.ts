@@ -11,7 +11,8 @@ import { clipText } from '../preview'
 import { CliError, EXIT } from '../result'
 import { decodeEntities, EbookError, openEpub, openFb2, type Ebook } from './epub'
 
-export type ViewerKind = 'ebook' | 'email' | 'notebook' | 'calendar' | 'archive' | 'font'
+export type ViewerKind =
+  'ebook' | 'email' | 'notebook' | 'calendar' | 'archive' | 'font' | 'paged' | 'cad'
 
 export interface ReadResult {
   /** a chapter's title */
@@ -22,7 +23,7 @@ export interface ReadResult {
   next?: number
 }
 
-export interface ViewerReader {
+interface ViewerReader {
   /** a short description of the file and what `read` accepts */
   info(): Promise<Record<string, unknown>>
   /** the part shown with the description when no part is asked for */
@@ -34,7 +35,7 @@ export interface ViewerReader {
 export const READ_CAP = 20_000
 
 /** an archive entry larger than this is never unpacked for reading */
-export const ENTRY_READ_LIMIT = 4 * 1024 * 1024
+const ENTRY_READ_LIMIT = 4 * 1024 * 1024
 
 function pageText(text: string, offset: number, limit: number): ReadResult {
   const end = offset + limit
@@ -112,6 +113,10 @@ export async function openReader(
       return archiveReader(basename(path), bytes)
     case 'font':
       return fontReader(bytes)
+    case 'paged':
+      return pagedReader(ext, bytes)
+    case 'cad':
+      return cadReader(basename(path), bytes)
   }
 }
 
@@ -474,4 +479,112 @@ async function fontReader(bytes: Uint8Array): Promise<ViewerReader> {
       throw unknownPart(part, 'info, coverage')
     },
   }
+}
+
+// ── the app's own readers (viewer-kit's `read({ part })`, whole parts), paged here ──
+
+type KitReader = import('@gladoffice/viewer-kit').ViewerReader
+
+/** a viewer's in-app reader as the CLI's: its whole part, cut at the cap from `offset` */
+function fromKit(
+  reader: KitReader,
+  summary: (info: Record<string, unknown>) => string,
+  defaultPart: string,
+): ViewerReader {
+  return {
+    defaultPart,
+    async info() {
+      const info = await reader.info()
+      return { summary: summary(info), ...info }
+    },
+    async read(part, offset, limit) {
+      let out: { text?: string; data?: unknown }
+      try {
+        out = await reader.read({ part, limit })
+      } catch (err) {
+        // the readers say an unknown part or page in plain words
+        throw new CliError(
+          EXIT.usage,
+          err instanceof Error ? err.message : String(err),
+          undefined,
+          {
+            reason: 'invalid_argument',
+            suggestion: 'run without --part for the parts this file has',
+          },
+        )
+      }
+      if (Array.isArray(out.data)) return pageItems(out.data, offset, limit)
+      if (out.data !== undefined) return { data: [out.data] }
+      return pageText(out.text ?? '', offset, limit)
+    },
+  }
+}
+
+// ── DjVu and XPS ──
+
+async function pagedReader(ext: string, bytes: Uint8Array): Promise<ViewerReader> {
+  type PagedText = import('@gladoffice/viewer-paged/reader').PagedText
+  let doc: PagedText
+  if (ext === 'djvu' || ext === 'djv') {
+    const { openDjvu, DjvuIndirectError } = await import('@gladoffice/djvu')
+    try {
+      const djvu = openDjvu(bytes)
+      doc = {
+        format: 'djvu',
+        pageCount: djvu.pageCount,
+        pageSize(index) {
+          const { width, height, dpi } = djvu.page(index)
+          return { width: (width * 96) / (dpi || 300), height: (height * 96) / (dpi || 300) }
+        },
+        text: async (index) => djvu.text(index),
+      }
+    } catch (err) {
+      if (err instanceof DjvuIndirectError)
+        throw new CliError(EXIT.file, err.message, undefined, {
+          reason: 'unsupported',
+          suggestion: 'bundle the document into one file (djvmcvt -b) and read that',
+        })
+      throw unreadable('DjVu document', err)
+    }
+  } else {
+    const { xpsPages, XpsError } = await import('@gladoffice/viewer-paged/xps-read')
+    try {
+      doc = xpsPages(bytes)
+    } catch (err) {
+      if (err instanceof XpsError && err.reason === 'protected')
+        throw new CliError(EXIT.file, 'this XPS document is protected', undefined, {
+          reason: 'unsupported',
+        })
+      throw unreadable('XPS document', err)
+    }
+  }
+  const { pagedReader: reader } = await import('@gladoffice/viewer-paged/reader')
+  return fromKit(
+    reader(doc),
+    (info) => `${String(info.format)}, ${doc.pageCount} page(s)${info.hasText ? '' : ', no text'}`,
+    'page:1',
+  )
+}
+
+// ── DXF drawings ──
+
+async function cadReader(name: string, bytes: Uint8Array): Promise<ViewerReader> {
+  const { parseDxf, CadError } = await import('@gladoffice/viewer-cad/parse')
+  let drawing: Awaited<ReturnType<typeof parseDxf>>
+  try {
+    drawing = await parseDxf(bytes)
+  } catch (err) {
+    if (err instanceof CadError && err.code === 'too-large')
+      throw new CliError(EXIT.file, `the drawing is too large: ${err.message}`, undefined, {
+        reason: 'resource_limit',
+      })
+    throw unreadable('DXF drawing', err)
+  }
+  const { cadReader: reader } = await import('@gladoffice/viewer-cad/reader')
+  return fromKit(
+    reader(drawing, name),
+    (info) =>
+      `DXF ${String(info.release ?? info.version)}, ${String(info.layers)} layer(s), ${String(info.texts)} text(s)`,
+    'layers',
+  )
 }

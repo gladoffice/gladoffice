@@ -23,6 +23,8 @@ import {
   type SaveOptions,
   type StyleUpsert,
   type PictureWatermarkSpec,
+  type ThemeColors,
+  type ThemeFonts,
   type WatermarkSpec,
 } from '@gladoffice/docx-engine'
 import type { FloatSpec } from '@gladoffice/docs-core/ai/floating-ops'
@@ -42,6 +44,7 @@ import {
 import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
 import { readImageSource } from './image-source'
+import { DESIGN_MD_NOTE, designMdDocx, designMdError } from './design-md'
 
 const UNSUPPORTED_IMAGE =
   'unsupported image format (png, jpg and gif embed; webp and avif need Chrome, Chromium or Edge to become png or jpg)'
@@ -131,6 +134,9 @@ interface SideState {
   styleUpserts: Map<string, StyleUpsert>
   /** set_watermark result; undefined = header untouched */
   watermark?: WatermarkSpec | PictureWatermarkSpec | null
+  /** importDesignMd: the theme part's fonts and colours, written on save */
+  themeFonts?: ThemeFonts
+  themeColors?: ThemeColors
   watermarkText: string | null
   footnotes: NoteInfo[]
   endnotes: NoteInfo[]
@@ -238,6 +244,8 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
     comments: side.commentsDirty ? side.comments : undefined,
     styleUpserts: side.styleUpserts.size > 0 ? [...side.styleUpserts.values()] : undefined,
     watermark: side.watermark,
+    ...(side.themeFonts ? { themeFonts: side.themeFonts } : {}),
+    ...(side.themeColors ? { themeColors: side.themeColors } : {}),
     footnotes: side.notesDirty ? side.footnotes : undefined,
     endnotes: side.notesDirty ? side.endnotes : undefined,
     ...(await chartPartPatches(doc, plan.chartPatches)),
@@ -634,6 +642,36 @@ const SIDE_TOOLS = new Set([
   'read_notes',
 ])
 
+/**
+ * A DESIGN.md as the document theme (docs/spec/stylepick.md 8.1): theme fonts and colours in
+ * the theme part, and Heading 1-4 and Normal at the file's sizes, all written on save.
+ */
+export function importDesignMdDocx(
+  doc: OpenDocument,
+  markdown: unknown,
+): { output?: string; error?: string } {
+  if (typeof markdown !== 'string' || !markdown)
+    return { error: "markdown must be the DESIGN.md file's text" }
+  let theme: ReturnType<typeof designMdDocx>
+  try {
+    theme = designMdDocx(markdown, doc.side.themeFonts ?? doc.parsed.themeFonts)
+  } catch (err) {
+    return { error: designMdError(err) }
+  }
+  doc.side.themeFonts = theme.fonts
+  doc.side.themeColors = theme.colors
+  for (const up of theme.styles) {
+    const prev = doc.side.styleUpserts.get(up.styleId)
+    doc.side.styleUpserts.set(
+      up.styleId,
+      prev ? { ...prev, ...up, rPr: { ...prev.rPr, ...up.rPr } } : up,
+    )
+  }
+  return {
+    output: `Theme ${theme.name}: headings ${theme.fonts.major}, body ${theme.fonts.minor}, accent ${theme.colors.accent1}${theme.styles.length ? `; sizes of ${theme.styles.map((s) => s.styleId).join(', ')}` : ''}.`,
+  }
+}
+
 interface ApplyOptions {
   ctx?: PathContext
   /** folder of the ops file, for relative image paths */
@@ -691,6 +729,10 @@ export async function applyDocOps(
       failed = rejected(fieldError)
     } else if (name === 'insert_image' || name === 'insert_picture') {
       const r = await insertImage(doc, op, opts, name === 'insert_picture')
+      if (r.error) failed = rejected(r.error)
+      else results.push({ index, op: name, output: r.output! })
+    } else if (name === 'importDesignMd') {
+      const r = importDesignMdDocx(doc, op.markdown)
       if (r.error) failed = rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
     } else if (name === 'set_watermark' && typeof op.image === 'string') {
@@ -1539,6 +1581,22 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
       schema,
     }
   })
+  // a DESIGN.md as the theme (docs/spec/stylepick.md 8.1)
+  const designMd: JsonSchema = {
+    type: 'object',
+    properties: {
+      op: { const: 'importDesignMd' },
+      markdown: { type: 'string', description: "the DESIGN.md file's text" },
+    },
+    required: ['op', 'markdown'],
+  }
+  content.push({
+    op: 'importDesignMd',
+    group: 'content',
+    signature: signatureFromSchema(designMd),
+    note: DESIGN_MD_NOTE,
+    schema: designMd,
+  })
   const groups = [
     {
       name: 'block',
@@ -1549,7 +1607,7 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
       name: 'content',
       summary:
         'new content, pictures, text boxes, charts, header/footer, page setup, watermark, styles, comments, tracked changes, footnotes',
-      ops: [...CONTENT_OPS],
+      ops: [...CONTENT_OPS, 'importDesignMd'],
     },
   ]
   return {

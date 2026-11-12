@@ -151,7 +151,7 @@ describe('knowledge site', () => {
     // a name decided ahead of the shell is deleted once the shell says the same
     for (const [card, name] of Object.entries(NAMES_AHEAD_OF_SHELL))
       expect(DATA.labels[card], `${card}: delete the override, the shell says "${name}"`).not.toBe(name)
-    expect(Object.keys(NAMES_AHEAD_OF_SHELL)).toEqual(['picture'])
+    expect(Object.keys(NAMES_AHEAD_OF_SHELL)).toEqual([])
   })
 
   it('no page text names an internal project or the former product name', () => {

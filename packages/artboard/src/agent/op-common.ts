@@ -114,6 +114,11 @@ export interface ResolvedAudio {
 /** what a host gives a batch beyond the document: audio it read, by `piece:<id>` or `file:<path>` */
 export interface OpContext {
   audio?: ReadonlyMap<string, ResolvedAudio>
+  /**
+   * `importDesignMd`: the document in a DESIGN.md's design (docs/spec/stylepick.md 8.1), given
+   * by a host that has the engine (the CLI); the in-app agent runs the op on its own instead
+   */
+  designMd?: (doc: ArtboardDocument, markdown: string) => ArtboardDocument
 }
 
 interface Located {

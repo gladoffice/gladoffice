@@ -80,6 +80,21 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   chart renderer, a dialog body) before it ends, so no load outlives its file's
   environment, and a long sweep is split into one test per step so each step has the
   whole time limit.
+- **File-menu actions.** One data-driven suite clicks every File-menu entry of every
+  editor and viewer (Docs, Sheets, Slides, Design, Website & App, PDF, Code & Text, Music,
+  Image, Audio and the ten viewers), every Save As type and every Export design format, and
+  checks the result its spec gives: a download with the right file name and first bytes, the
+  file picker, a new tab, the right dialog (whose confirm button then produces the file or
+  calls Print), Print, a status message, and no page error. It reads the entries from the
+  menu at run time: an entry, a Save As type or an Export format without a case fails, and a
+  case not marked optional fails when its entry is missing (a browser may offer fewer
+  encoders). For a long action, Chromium runs it with the CPU slowed 4x and checks, in
+  animation frames, that a busy state (`aria-busy`, a progress bar or a new status text) is
+  painted after the click and before the file arrives (shell.md, Long actions give
+  immediate, visible progress): the order of events, never a wall-clock limit. It runs in
+  Chromium, Firefox and WebKit after every final build, beside the other E2E suites.
+  Acceptance: `every File entry of <editor> does what its spec says`
+  (`e2e/web/file-menu-actions.spec.ts`).
 
 ## Malformed files
 
@@ -487,12 +502,61 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
 
 ## CI (`.github/workflows`)
 
-- Linux: unit tests, typecheck, lint, licence and theme checks, the build, and E2E on
-  all three engines.
-- macOS and Windows: the build, unit tests, and E2E on Chromium plus the platform's own
-  engine (WebKit on macOS). The Tauri bundle is built on each OS in phase 10.
-- **Status:** these jobs exist but have never run, because the GitHub remote does not
-  exist yet. Locally only Linux is tested.
+Owner decision, 2026-11-12: E2E runs mainly on GitHub CI, sharded, with a nightly full run;
+the local machine keeps focused runs during development.
+
+- **Every push to `main` and every pull request.**
+  - `ci.yml`: formatting, licences, theme, skill-version, hygiene and binary checks, lint,
+    `typecheck:all`, fixtures, the WASM build, dead code, `test:all` (both also for
+    `cutout`, which only `typecheck` and `test` list) and the sheets compatibility gate.
+    The dead-code check (knip) runs with `NODE_OPTIONS=--max-old-space-size=8192`: on a full
+    checkout it runs out of the default 4 GB heap.
+  - `web.yml`: one build job (`GLADOFFICE_SPARSE_BUILD=1 bun run build:web`, the hosted
+    fonts fetched alone with `packs.mjs fetch --only fonts`, no template pictures;
+    `check-web-build`) uploads `dist/` and the sheets fixtures; eight Chromium shards
+    (`--shard i/8`) serve it with `vite preview` on 4174 and run every spec but those listed
+    in `e2e/web/ci-specs.ts` (`GLADOFFICE_E2E_SET=push`: the specs that need the template
+    pictures, and those that need another server); a report job merges the shards' blob
+    reports into one HTML report (`playwright-report-chromium`); Lighthouse runs on the same
+    build.
+  - `cross-platform.yml`: on macOS and Windows the build and the unit tests, and the desktop
+    bundles on Linux, Windows and macOS.
+- **Nightly (02:00 UTC) and on demand** (`e2e-nightly.yml`): one build with every pack, then
+  `GLADOFFICE_E2E_SET=full` (all specs but those that need another server) on Chromium,
+  Firefox and WebKit on Linux in eight shards each, and on Chromium and WebKit on macOS and
+  Chromium on Windows in eight shards each, all against the Linux build; one merged HTML
+  report per OS. Each of the template-site, picture-site and font-site modes and
+  flow-export (with the artboard render harness) has its own job with its own build and
+  servers (AGENTS.md, Commands), and the style site its own build and run, each with its
+  HTML report.
+- **Reports and retries.** Every browser job keeps its traces of failed tests (`traces-*`).
+  `retries` is 1 on CI (`CI` set) and 0 locally, so a test that passes on its retry shows as
+  flaky in the report.
+- **Timeouts.** Measured locally on 2026-11-12 (a 16-core machine under other load): the
+  sparse web build took 26 min, and Chromium shard 1 of 8 of the push set 38.5 min (163
+  tests). Push: build 45 min, shards 60, report 15, Lighthouse 20. Nightly: build 60, Linux
+  and macOS/Windows shards 90, mode jobs (each with its own build) 90, style site 45. Tune
+  the shard counts after the first runs on GitHub.
+- **Packs cache.** The packs are cached under one key per `packs.json` and shared by every
+  OS (`enableCrossOsArchive`): `build-packs-*` (all packs, 5.8 GB) and `fonts-packs-*` (the
+  fonts, 0.4 GB), about 6.2 GB of the repository's 10 GB, with the Rust caches of `ci.yml`
+  in the rest. When `packs.json` changes the new entry restores from the old one
+  (`restore-keys`) and the old is evicted as the least recently used. If the cache runs
+  short, the trade-off is to cache only the fonts and download the 5.4 GB of pictures from
+  the release in every job that needs them (a few minutes per job), or to let the nightly
+  build alone restore them.
+- Shared setup: `.github/actions/web-setup` (Node, Bun, dependencies, zh-TW, and optionally
+  the WASM build and the packs). Actions are pinned by full commit SHA with a version
+  comment.
+- Acceptance: `a push run leaves out the picture and server specs, the nightly run only the
+server specs`, `the push workflow runs set push in as many shards as its matrix lists`,
+  `the nightly workflow runs set full in its shards and every server spec in its own job`
+  (`tools/tests/e2e-ci-specs.test.mjs`), `only the per-push E2E build builds sparse`
+  (`tools/tests/check-web-build.test.mjs`), `fetches one group alone, and a tidied cache
+keeps only its packs` (`tools/tests/packs.test.mjs`).
+- **Status:** these jobs have never run, because the GitHub remote does not exist yet. The
+  workflows pass `actionlint` 1.7.7, and a push shard was run locally the way the workflow
+  runs it.
 
 ## Budgets
 
@@ -507,7 +571,8 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   `tools/check-web-build.mjs`): Docs 70, Sheets 34, Slides and Design 128, PDF 42,
   Code 21 (the shared quick-access group, 2026-11-10), Music 25, Picture 20; Audio and
   each viewer their count measured on 2026-11-12 plus two, at most 12: E-book, Video and
-  3D model 10, Archive, Font and Calendar 11, Audio, Email and Notebook 12
+  3D model 10, Archive, Font and Calendar 11, Audio, Email and Notebook 12; DjVu & XPS
+  and CAD drawing (Beta) 10 each, measured 8 on 2026-11-12
   ([viewers.md](viewers.md), Budgets, which also caps their own first-open code, keeps
   their code out of the shell and every other first open, and records the sizes). A new chunk that pushes an editor over is merged or deferred, never
   budgeted in. Measured 2026-11-10 on a blank document from its deep link, Chromium,
@@ -536,15 +601,27 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
     (`output.manualChunks`, `apps/web/vite.config.ts`), not a dozen tiny ones per editor;
     the shell's language helpers (`@gladoffice/i18n`'s index), Vite's preload helper and
     the shared `scrollIntoViewGently` and `yieldToMain` helpers (Web platform, below; on
-    their own one more request for Docs, PDF and Music, 2026-11-12) join it, since the
-    shell and every first open load them all. Only the modules named
+    their own one more request for Docs, PDF and Music, 2026-11-12) and the Trusted Types
+    policy (`@gladoffice/platform/trusted-types`; on its own one more request for the shell
+    and eight first opens, 2026-11-12; no change to the shell's initial bytes, which already
+    loaded it) join it (`apps/web/config/shared-helpers.ts`; acceptance: `the Trusted Types
+policy joins the svelte chunk with the other shared helpers, and none of them imports
+anything`), since the
+    shell and every first open load them all; so does Svelte's `MediaQuery`
+    (`svelte/reactivity`'s `media-query.js` and `reactive-value.js`), which the artboard
+    and the SVG editor both use (on its own one more request for Design and Slides,
+    2026-11-12). Only the modules named
     there go into these chunks (`output.onlyExplicitManualChunks`): a named chunk otherwise
     takes in everything its modules import. The File menu, the quick-access group with its
     icons (`lucide`'s Save, Undo 2 and Redo 2) and the icon component they draw with are one
     chunk (`FileMenu`): every editor's opening loads all of them, and once the viewers used
     the File menu alone they became three (2026-11-12). Docs' and Code & Text's off-thread
     helpers stay one chunk with the diagram languages (`off-thread`), which the Markdown
-    converters they and the e-book viewer load on use share.
+    converters they and the e-book viewer load on use share. The artboard's export fonts
+    (`fonts/embed.ts`, `@gladoffice/artboard/export-fonts`) and the list markers they read
+    (`text/list.ts`) are one chunk (`export-fonts`): Design's and Slides' first open loads
+    them, and the SVG editor's SVG export loads them from outside the artboard, so on
+    their own they were two chunks split off the artboard's (2026-11-12).
   - Each package draws with its own copy of the `lucide` icons it imports (the build's
     `ownLucideIcons`, `?lucide-for=<package>`): an icon shared between two packages became
     a chunk of a few dozen bytes, one more request in every first open that needs it, each
@@ -582,9 +659,32 @@ what the importing chunk already loaded and keeps the imported chunk's own`;
 budget` (`tools/tests/check-web-build.test.mjs`).
 
 - Docs first open: the JavaScript and CSS of `firstOpen.docs` (`gladoffice-build.json`) is
-  at most 1,152 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`). On 2026-11-10 loading other
-  languages' dictionaries on demand took it from 1,595,340 B to 1,173,083 B. Acceptance:
-  `Docs first open stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
+  at most 946 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`: the measured size plus about 3 %).
+  On 2026-11-10 loading other languages' dictionaries on demand took it from 1,595,340 B
+  to 1,173,083 B. On 2026-11-12 loading on use what the opening does not show took it
+  from 1,177,966 B (1,150.4 KiB, 64 requests) to 940,170 B (918.1 KiB, 57 requests).
+  Acceptance: `Docs first open stays within its Brotli budget`, `Docs first open holds
+none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
+  What Docs loads only on use, outside its first open:
+  - the EMF/WMF and TIFF picture decoders, on both the main thread and the parse
+    worker, for a document that has such pictures (`docx-engine/src/image-decoders.ts`).
+    Acceptance: `a document without EMF, WMF or TIFF pictures does not load the decoders`
+    (`packages/docx-engine/tests/lazy-image-decoders.test.ts`);
+  - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
+    First open), which the idle preload fetches for an open Docs tab (shell.md);
+  - React, which only the editors written in it load: its own chunk (`react` in
+    `sharedLibraryChunk`, `apps/web/vite.config.ts`), and Docs imports `@gladoffice/ui`
+    by subpath, never its index, which also re-exports React components;
+    before, React and `@gladoffice/ui`'s shape gallery and shape clip paths sat in the
+    chunk Docs and Sheets share (`fonts`), so Sheets now opens with React on its own and
+    the two shape modules as one chunk (`shapes`, `apps/web/config/shared-helpers.ts`;
+    Docs loads it on use, for its Insert tab): Sheets opens with 32 files (2026-11-12,
+    from 30), within its budget of 34. Acceptance: `the shape gallery and its clip paths
+are one chunk, and nothing else joins it`;
+  - the pptx writer (`pptx-engine/src/generate.ts`), which the `@gladoffice/pptx-render`
+    index brought in: Docs takes `imageSizeFromBytes` from `@gladoffice/pptx-render/image-dpi`;
+  - the language detector of the HTML and EPUB exports (`@gladoffice/templates/detect-lang`).
+    The editor and table dictionaries of Chinese stay bundled (editors.md, Docs, First open).
 - Fonts the browser draws are WOFF2 (owner decision, 2026-11-10; fonts.md, Bundled
   metric-compatible faces): no `@font-face` rule in the built CSS names a TrueType or
   OpenType file. TrueType files are downloaded only by an export that embeds them.
@@ -846,6 +946,19 @@ library controls are links to the library route that handle only a plain click`
   build-source review is in `tools/web-notices/README.md`. Acceptance:
   `the PDFium wasm package brings in the licenses of the libraries it links`.
 
+## Long actions
+
+Every editor follows shell.md, Long actions give immediate, visible progress (owner
+decision, 2026-11-12): feedback at once, above anything that covers the editor, progress
+that names the running action and its step, a second request joins, closing never
+cancels silently. The File-menu audit checks each editor's slow commands (exports, Save
+As, conversions, Print) against it. Browser tests of this rule assert the order of
+events, not wall time: they slow the work with CDP CPU throttling (Chromium), check that
+the busy or progress element is visible about a second after the click at most, before
+the result, and that it stays visible until the download, the written file or the
+shell's "Your file is ready" dialog. No test asserts a 100 ms bound; the shared machine
+runs at a load of about 40.
+
 ## Web platform
 
 Native browser features over hand-written ones, from the Modern Web Guidance scan of
@@ -882,9 +995,9 @@ press, not on its padding`, `a choice dialog is a native modal dialog, so it ope
 an artboard modal and takes the input`, `a toast shows in the top layer, so it stays
 visible over an artboard modal`, `a Docs dialog is a native modal dialog that closes on
 cancel and a backdrop press, not on its padding`, `closing returns focus to the opener
-after WebKit moved it back to the element focused before` (`apps/docs/tests/modal-dialog.test.ts`;
-the image viewer's own in `apps/docs/tests/svelte-image-viewer.test.ts`),
-`Tab wraps at the edges of a modal dialog in an editor frame instead of leaving the
+  after WebKit moved it back to the element focused before` (`apps/docs/tests/modal-dialog.test.ts`;
+  the image viewer's own in `apps/docs/tests/svelte-image-viewer.test.ts`),
+  `Tab wraps at the edges of a modal dialog in an editor frame instead of leaving the
 frame` (`packages/ui/tests/dialog-tab.test.ts`), `Sheets dialogs are native modal dialogs:
 Escape (cancel) closes and focus returns to the opener`, `a click on the Sheets backdrop cancels; one on the card or its padding does
 not` (`apps/sheets/tests/modal-dialog.test.ts`).
@@ -932,6 +1045,12 @@ reduced motion` (`packages/ui/tests/scroll-into-view.test.ts`).
   asynchronous commit keep their own timer. Acceptance: `yieldToMain uses scheduler.yield
 where the browser has it`, `yieldToMain falls back to a new task without scheduler.yield`
   (`packages/platform/tests/yield-to-main.test.ts`).
+- **Feedback paints before heavy work.** A long action sets its busy state or progress,
+  then awaits `nextPaint()` (same module: a task after the next animation frame, or 100 ms
+  where no frame comes), then starts the work; set in the same task as the work, nothing
+  paints until the work ends (shell.md, Long actions). Acceptance: `nextPaint resolves in a
+task after the next animation frame`, `nextPaint falls back to a timer where no frame comes
+(hidden page)`.
 - **Progress bars** are `<progress>` elements styled with theme tokens (the editor
   download bar in the shell's loading screen, the artboard's video export), not `div`s with
   `role="progressbar"`. Acceptance (E2E): `a slow first open shows a download bar that
@@ -956,7 +1075,8 @@ SVG`.
 
 1. Before the release: the release checks below, the language layout matrix (above),
    the final `build:web` and
-   `check-web-build`, and E2E on all three engines.
+   `check-web-build`, and E2E on all three engines, `e2e/web/file-menu-actions.spec.ts`
+   among them (Tests, File-menu actions).
 2. Deploy the picture sites, the template site and the font site, then the main site
    (architecture.md, Build and hosting).
 3. After every deploy, also a deploy without a release: the smoke test,

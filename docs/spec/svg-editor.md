@@ -133,7 +133,8 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   distribute, shown from two selected layers. They run the AI op's own `agent/boolean.ts`
   (loaded with its clipper on first use, never in the editor's first chunk) as one undo
   step (`store/boolean-actions.ts`). Rectangles, ellipses, polygons and paths take part;
-  lines, groups, text, images and kept markup do not and stay as they are. The shapes
+  lines, groups, text, images and kept markup do not and stay as they are (one list,
+  `model/boolean.ts`, which the menu and the AI op both read). The shapes
   are taken in layer order, the bottom-most first, which is the AI op's "first shape":
   Subtract takes every shape above it from the bottom-most one, and the result is one path
   with the bottom-most shape's style, bone and place in the layer order (in its group);
@@ -203,7 +204,8 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   change as one undo step; Escape, or an empty input, keeps the old text. Properties › Text
   holds Content, **Font** (a button with the family's name that opens the suite's shared
   font picker, fonts.md: On this device, GladOffice fonts, then the document's other
-  fonts, loaded on first open; a GladOffice font is loaded from the font base for the
+  fonts, loaded on first open; it opens below the button, or above it when there is more
+  room there, as the colour popover; a GladOffice font is loaded from the font base for the
   canvas when it is picked and when a document that names it opens), Size, **Weight**
   (Regular 400 or Bold 700; another weight, from an imported file, shows as its number
   until changed) and **Alignment** (Left, Center, Right, for `text-anchor` start, middle
@@ -262,7 +264,14 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
     place, fill, stroke, opacity, id and animation; no longer editable as text). The
     glyphs come from the same font files as Embed fonts, laid out with the suite's
     fontkit (`@gladoffice/pdf-text`, as the PDF writers; kerning included), anchored as
-    the text's Left, Center or Right.
+    the text's Left, Center or Right. An imported `letter-spacing` (the layer's own, else
+    its nearest group's; `normal`, a number, `px` or `em`) adds its space after every
+    character, as browsers do (ligatures off then); another unit keeps the layer as
+    `<text>`. Limits: an imported text's plain `<tspan>`s are joined into its text on
+    import (their own styling is not kept), so the outline draws that text; a text whose
+    `<tspan>`s carry their own positions is kept markup, not a text layer, and stays as
+    written; a text layer with kept child markup (a `<title>`, an animation) stays
+    `<text>`.
   - **Font names only:** today's output, byte for byte: `font-family` names, smallest
     file, may draw in another font where the font is not installed.
   - A family the export cannot carry (a device font without granted access or whose
@@ -391,8 +400,9 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   sliders a 10 px track in a 24 px input, checkbox rows 28 px high, None / Solid /
   Gradient, the zoom controls, the timing fields and the export Close 28 px high, the
   playhead head 16 px. With a coarse pointer the tool, transport, toggle and menu buttons
-  and the layer, bone and timeline rows are 44 px (one `@media (pointer: coarse)` block at
-  the end of the editor stylesheet). Layer eye and lock show on hover or focus with a
+  and the layer, bone and timeline rows are 44 px, and the timeline's transport row grows
+  to fit its buttons (one `@media (pointer: coarse)` block at the end of the editor
+  stylesheet). Layer eye and lock show on hover or focus with a
   mouse (a hidden or locked layer keeps its mark) and always with a coarse pointer, as the
   shell's hover controls (shell.md, Home choices).
 - **Phone layout** (owner, 2026-11-12): at 720 px and narrower the inspector (Properties,
@@ -401,7 +411,9 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   (`aria-expanded`) at the top of the band opens and closes it; it starts closed, and open
   it is 40 % of the window's height, its panel scrolling. The File row wraps, so the mode
   switch and Export stay in sight; the tool rail scrolls; in Animate the timeline spans the
-  width under the band and scrolls inside itself (its label column stays), its transport
+  width under the band and scrolls inside itself (its label column stays, narrowed from
+  264 to 160 px: the `--svg-timeline-label-width` property, which the timeline's pointer
+  and position maths read too), its transport
   row scrolling sideways and with no shortcut hint. The editor never scrolls sideways, also after a drag (its root
   clips). Wider windows keep the three columns and show no button. One
   `@media (max-width: 720px)` block, before the coarse-pointer block.
@@ -466,6 +478,22 @@ artboard's first chunk; no new dependency.
   PowerPoint an animated SVG picture is its still PNG only, with no `asvg:svgBlip` (whether
   PowerPoint honours the file's `<style>` rules is unknown); a still SVG keeps both. Live
   thumbnails stay `<img>` as now.
+- **Text in placed artwork:** an SVG picture drawn as an image sees none of the page's
+  fonts, so where Design, Slides and Video draw one into a picture (`mountRenderedPage`:
+  PNG, JPG, PDF and Word page pictures, thumbnails, the video's still layers; the video's
+  artwork frames, `layers.ts`; PowerPoint's PNG of an SVG picture, `island.ts`) its text's
+  fonts go into its markup first: `artworkFonts(src)` (`media/artwork.ts`) reads each
+  `<text>` and `<tspan>` (the first family of its `font-family`, its `font-weight` and
+  `font-style`, as attributes or inline `style`, inherited from its parents; rules in the
+  file's own `<style>` are not read) and embeds them with the SVG export's own code
+  (`@gladoffice/artboard/export-fonts`: `collectFonts`, `embeddedFontCss`, `fontDataUrl`;
+  fonts.md, Exports) as an `@font-face` `<style>` in the picture's `<defs>`. Device fonts
+  follow fonts.md (bytes only with access and a license that allows it; otherwise the
+  name stays and the machine draws it). A picture without text, or one that already
+  carries `@font-face` rules (the SVG editor's export with Embed fonts), is left as it is,
+  and the font code loads only for a picture with text. Each picture's result is kept
+  per `src`, so the pages and frames of one export embed it once. The document is not
+  changed; the website and SVG exports keep the file as it is.
 - **Website export:** unchanged: the file is its own asset in an `<img>` and plays from
   page load, looping as the file says (no script added).
 - **Video export:** an animated, `sampled` picture is a layer of its own, as a playing
@@ -511,7 +539,11 @@ paste`, `svgArtworkOf tells a still, an animated and an SVG editor file apart`,
   `an animated picture from another app is still in the video export with a notice`,
   `the svg artwork code loads only when a document needs it`,
   `an animated SVG from the SVG editor plays in a design and moves in its video export`
-  (E2E), `an animated svg picture goes to PowerPoint as its still PNG only`.
+  (E2E), `an animated svg picture goes to PowerPoint as its still PNG only`,
+  `artworkFonts embeds the fonts an svg picture's text names`,
+  `an svg picture without text loads no font code`,
+  `a page picture hands the rasteriser svg pictures carrying their text's fonts`,
+  `a text artwork placed in a design exports to PNG in its own font` (E2E).
 
 ## Owner decisions from the usability review (2026-11-12)
 
@@ -569,8 +601,10 @@ Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
 - `panel and timeline controls are 24 to 28 px`
 - `a coarse pointer raises buttons and rows to 44 px`
 - `a coarse pointer always shows layer eye and lock`
-- Phone layout (Look): `below 720 px the inspector is a band under the canvas`
-  (`styles/phone.test.ts`), `the Inspector button opens and closes the inspector`
+- `a coarse pointer grows the transport row to fit its buttons`
+- Phone layout (Look): `below 720 px the inspector is a band under the canvas`,
+  `below 720 px the timeline label column is 160 px` (`styles/phone.test.ts`), `the
+timeline reads its label column width from CSS` (`Timeline.layout.test.ts`), `the Inspector button opens and closes the inspector`
   (`SidePanel.test.ts`), `on a phone the canvas keeps the width and the inspector opens
 under it` (E2E)
 - `bring forward, send backward, to front and to back reorder within the parent`
@@ -593,6 +627,7 @@ drag copies nothing`
 one path with the bottom-most shape's style and place, as one undo step`, `subtract takes
 the upper shapes from the bottom-most one`, `text and images do not take part and stay`,
   `the result alone is selected`, `an empty intersection changes nothing and says so`;
+  (`agent/boolean.test.ts`): `the menu and the AI op combine the same layer types`;
   (`PropertiesPanel.test.ts`): `the boolean buttons are disabled with fewer than two shapes
 and say why`; (`MenuBar.svelte.test.ts`): `Edit offers Union, Subtract, Intersect and
 Exclude for two shapes`
@@ -619,7 +654,8 @@ Exclude for two shapes`
 - `the export preview runs no script`
 - Text in exported SVGs (`io/svg-text-export.test.ts`): `embedded fonts carry only the
 font slices the text needs`, `every character of the text is in an embedded face`,
-  `outlines leave no text element`, `font names only equals the plain export`, `a family
+  `outlines leave no text element`, `outlines apply letter-spacing and keep other units as
+text`, `font names only equals the plain export`, `a family
 the export cannot carry stays a name and is reported`; (`ExportDialog.test.ts`): `the
 text choice shows only for the SVG tabs and is remembered`, `raster exports carry the
 embedded fonts`; E2E (`e2e/web/svg-export.spec.ts`): `an SVG export embeds fonts,
@@ -645,6 +681,7 @@ converts text to outlines or keeps font names`
 - `a double-click on text edits it in place as one undo step`
 - `Escape or an empty input keeps the old text`
 - `the font button opens the shared font picker and picks a family`
+- `the font picker opens above its button when there is more room there`
 - `weight is Regular or Bold and alignment is Left, Center or Right`
 - `the gradient angle sets from and to across the shape's box`
 - `a gradient angle preset turns the line`

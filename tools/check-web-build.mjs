@@ -19,8 +19,8 @@ const editorCode =
 
 /** quality.md (Budgets): Sheets first-open JavaScript and CSS, the engine WASM excluded. */
 export const SHEETS_FIRST_OPEN_BROTLI = 1664 * 1024
-/** quality.md (Budgets): Docs first-open JavaScript and CSS. */
-export const DOCS_FIRST_OPEN_BROTLI = 1152 * 1024
+/** quality.md (Budgets): Docs first-open JavaScript and CSS, measured 918 KiB plus 3 %. */
+export const DOCS_FIRST_OPEN_BROTLI = 946 * 1024
 
 /**
  * quality.md (Budgets): the files an editor's first open downloads, one request each
@@ -49,11 +49,22 @@ export const FIRST_OPEN_REQUESTS = {
   notebook: 12,
   video: 10,
   model: 10,
+  // the Beta viewers (viewers.md, Budgets): measured 8 each on 2026-11-12, plus two
+  paged: 10,
+  cad: 10,
   // the 3D editor (scene3d.md, Budgets): measured 12 on 2026-11-12
   scene3d: 12,
   // the hex viewer (conversions.md, Budgets)
   hex: 20,
 }
+
+/**
+ * What Docs loads on use, never at its opening (editors.md, Docs, First open; quality.md,
+ * Budgets): the picture decoders, the ribbon tabs but Home, the dialogs, the side panels,
+ * React, the pptx writer and the language detector of the exports.
+ */
+const docsOnUse =
+  /packages\/docx-engine\/src\/(?:metafile|tiff)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\/|apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab|Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel)\.svelte$|node_modules\/react\/|packages\/pptx-engine\/src\/generate\.ts$|packages\/templates\/scripts\/detect-lang\.mjs$/
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
 const docsOtherLanguage =
@@ -527,6 +538,9 @@ const viewerCode = {
   notebook: /packages\/viewer-notebook\/src\//,
   video: /packages\/viewer-video\/src\//,
   model: /packages\/viewer-model\/src\//,
+  // Beta: DjVu & XPS with the DjVu decoder, CAD drawing (viewers.md, Budgets)
+  paged: /packages\/viewer-paged\/src\/|packages\/djvu\/src\//,
+  cad: /packages\/viewer-cad\/src\//,
   audio: /apps\/audio\/src\/|packages\/audio-core\/src\//,
   scene3d:
     /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
@@ -550,6 +564,8 @@ export const VIEWER_FIRST_OPEN_BROTLI = {
   notebook: 60 * 1024,
   video: 60 * 1024,
   model: 250 * 1024,
+  paged: 60 * 1024,
+  cad: 60 * 1024,
   audio: 150 * 1024,
   // measured 189.8 KiB on 2026-11-12 (scene3d.md, Budgets)
   scene3d: 200 * 1024,
@@ -573,6 +589,10 @@ const viewerLazyModule = new RegExp(
     // the Notebook's highlighter loads with a parser for the notebook's language
     /packages\/viewer-notebook\/src\/(?:pdf|py)\.ts|node_modules\/@lezer\/highlight\//,
     /packages\/viewer-font\/src\/woff2-write\.ts/,
+    // DjVu & XPS: the DjVu decoder and its worker, the XPS reader (each for its format), the
+    // PDF and PNG writers; CAD drawing: its PNG and PDF writers (viewers.md, Budgets)
+    /packages\/djvu\/src\/|packages\/viewer-paged\/src\/(?:djvu(?:-decoder|-server|-worker)?|convert|png)\.ts|packages\/viewer-paged\/src\/xps\//,
+    /packages\/viewer-cad\/src\/(?:png|pdf)\.ts/,
     /node_modules\/three\/examples\/jsm\/exporters\//,
     /packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/scene3d-core\/src\/view\/(?:gizmo|edit-overlay)\.ts|node_modules\/three\/examples\/jsm\/controls\/TransformControls/,
     /packages\/viewer-video\/src\/(?:encode|gif|media)\.ts|node_modules\/(?:mediabunny|gifenc)\//,
@@ -756,13 +776,13 @@ export function viewerChecks(report) {
 
 /**
  * Video (video.md, 2, Budgets): the timeline, the audio lanes and pickers, the preview's and
- * the export's sound, HyperFrames, the AI's video ops, audio-core and anime.js load only
+ * the export's sound, the captions (video.md, 10), HyperFrames, the AI's video ops, audio-core and anime.js load only
  * for a video document or on use, never in Design's, Slides' (Website & App is the design
  * editor) or the PDF editor's first open: the build's first-open list and the preload's
  * opening list. The document model (video/model.ts) is every design's.
  */
 const videoOnlyModule =
-  /packages\/artboard\/src\/(?:components\/video\/|video\/(?!model\.ts)|export\/video\/audio-(?:plan|mix)\.ts|export\/hyperframes\/|agent\/video-(?:ops|audio)\.ts)|packages\/audio-core\/|node_modules\/(?:animejs|@?hyperframes)\//
+  /packages\/artboard\/src\/(?:components\/video\/|video\/(?!model\.ts)|export\/video\/(?:audio-(?:plan|mix|read)|captions|caption-frames)\.ts|export\/hyperframes\/|agent\/video-(?:ops|audio|captions)\.ts)|packages\/audio-core\/|node_modules\/(?:animejs|@?hyperframes)\//
 
 export function videoFirstOpenErrors(report, preload = {}) {
   const errors = []
@@ -1203,6 +1223,8 @@ export function checkModuleGraph(report) {
       const path = id.replaceAll('\\', '/')
       if (docsOtherLanguage.test(path))
         errors.push(`Another language's dictionary entered Docs first open: ${id}`)
+      if (docsOnUse.test(path.split('?')[0]))
+        errors.push(`A part Docs loads on use entered Docs first open: ${id}`)
       if (path.endsWith('packages/pdf-text/src/subset.ts'))
         errors.push(`The font subsetter entered Docs first open: ${id}`)
     }
@@ -1229,9 +1251,9 @@ export function checkModuleGraph(report) {
 /**
  * editor-preload.json (architecture.md, Build and hosting): every file exists, its recorded
  * size is the file's (the shell's download progress counts against it), and an editor's
- * opening files are among its prefetched ones, and so are its likely files (shell.md, No
- * editor before the first open), which its opening does not download. `sizeOf` gives a
- * file's size, or undefined.
+ * opening files are among its prefetched ones, and so are its likely and on-use files
+ * (shell.md, No editor before the first open), which its opening does not download.
+ * `sizeOf` gives a file's size, or undefined.
  */
 export function preloadErrors(preload, sizeOf) {
   const errors = []
@@ -1246,13 +1268,18 @@ export function preloadErrors(preload, sizeOf) {
     for (const file of files)
       if (!preload.editors[kind]?.includes(file))
         errors.push(`The opening of ${kind} names ${file}, which its prefetch does not list`)
-  // what an opened editor fetches while idle: kept for offline use, never part of its opening
-  for (const [kind, files] of Object.entries(preload.likely ?? {}))
-    for (const file of files)
-      if (!preload.editors[kind]?.includes(file))
-        errors.push(`The likely list of ${kind} names ${file}, which its prefetch does not list`)
-      else if (preload.opening?.[kind]?.includes(file))
-        errors.push(`The likely list of ${kind} names ${file}, which its opening downloads`)
+  // what an opened editor fetches while idle, and the on-use parts the idle preload
+  // fetches for it: kept for offline use, never part of its opening
+  for (const [list, name] of [
+    [preload.likely, 'likely'],
+    [preload.onUse, 'on-use'],
+  ])
+    for (const [kind, files] of Object.entries(list ?? {}))
+      for (const file of files)
+        if (!preload.editors[kind]?.includes(file))
+          errors.push(`The ${name} list of ${kind} names ${file}, which its prefetch does not list`)
+        else if (preload.opening?.[kind]?.includes(file))
+          errors.push(`The ${name} list of ${kind} names ${file}, which its opening downloads`)
   return errors
 }
 
@@ -1310,6 +1337,7 @@ async function main() {
   errors.push(...viewers.errors)
   errors.push(...decoderErrors(report))
   errors.push(...model3dLazyErrors(report))
+  errors.push(...designMdErrors(report))
   const viewer3d = model3dViewerChecks(report)
   errors.push(...viewer3d.errors)
   console.log(
@@ -1333,6 +1361,7 @@ async function main() {
     ...['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'picture', 'svg'],
     ...['audio', 'scene3d'],
     ...['ebook', 'archive', 'font', 'email', 'calendar', 'notebook', 'video', 'model'],
+    ...['paged', 'cad'],
   ]) {
     if (!report.editors[kind]?.some((file) => file.endsWith('.js')))
       errors.push(`No lazy bundle recorded for ${kind}`)
@@ -1614,4 +1643,28 @@ async function main() {
         .map(([site, count]) => `${site} ${count.toLocaleString('en')}`)
         .join(', ')}.`,
     )
+}
+
+/**
+ * The DESIGN.md parser (stylepick.md 8.1, Importing a DESIGN.md as a theme): stylepick's
+ * `designmd` modules load on the import action only, so none is in the initial shell or in
+ * any editor's first open: errors for each of its modules there.
+ */
+export function designMdErrors(report) {
+  // inside the function: main() runs at load, before a top-level const below it is set
+  const designMdModule = /packages\/stylepick\/src\/designmd\//
+  const errors = []
+  const opens = [
+    ['the initial shell', (report.initialJavaScript ?? []).map(({ file }) => file)],
+    ...Object.entries(report.firstOpen ?? {}).map(([kind, files]) => [
+      `${kind}'s first open`,
+      files,
+    ]),
+  ]
+  for (const [where, files] of opens)
+    for (const file of new Set(files))
+      for (const id of report.modules?.[file] ?? [])
+        if (designMdModule.test(id.replaceAll('\\', '/')))
+          errors.push(`The DESIGN.md parser entered ${where}: ${id}`)
+  return errors
 }

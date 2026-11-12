@@ -38,7 +38,24 @@ right-click menu in every editor) is specified in [picture-editor.md](picture-ed
   bundled in every language. The font subsetter (`@gladoffice/pdf-text/subset`) and its
   WASM load on the first embedded face of a PDF export; they are among Docs' likely parts
   (shell.md, No editor before the first open), fetched while the opened editor is idle,
-  and no opening waits for them. Acceptance:
+  and no opening waits for them. Every ribbon tab except Home loads on its first use
+  (`Ribbon.svelte`, `ribbon-tabs.ts`): while it loads, the ribbon keeps its height and
+  the tab strip keeps its keyboard access (arrow keys, Home, End, the density
+  shortcuts). Those tabs are among Docs' on-use parts, which the idle preload fetches
+  for an open Docs tab (shell.md, Idle preload of the main editors). Dialogs load the
+  same way when they first open (`docs-dialogs.ts`): Print and print preview, the list,
+  table, font, paragraph, style, picture, field, zoom, equation and word count
+  dialogs, Paste Special, Preferences, AutoCorrect, Shortcuts and protection; the
+  password prompt of an encrypted file loads with its decryption. While a dialog loads
+  nothing shows; a failed load is reported. The side panels load when they first open
+  (`docs-panels.ts`): Navigation, Comments, Styles, Compare, and the Markdown tools of a
+  Markdown file; Find stays in the first open. Acceptance:
+  `a ribbon tab other than Home loads on first use and renders as before`,
+  `the ribbon keeps its height while a tab loads`,
+  `a dialog loads when it first opens and shows the same content once loaded`,
+  `no first-open module imports a dialog statically`,
+  `a panel loads when it first opens and shows the same content once loaded`,
+  `no first-open module imports a side panel statically`,
   `Docs loads the dictionaries of the UI language on demand`,
   `Docs live language switch relabels the ribbon without an edit`,
   `Docs first open holds no other language's dictionaries`,
@@ -774,6 +791,18 @@ passes the strict metadata check`.
       `File › Export TSV writes the active sheet tab-separated as <stem>.tsv`
       (`csv-export.test.ts`), `the workspace control exports the active sheet as TSV`
       (`control-hooks.test.ts`).
+    - Export CSV, Export TSV and Export HTML put "Exporting CSV…" ("TSV…", "HTML…") in
+      the status bar at once and let it paint before the sheet is read, as Export PDF and
+      Print do with "Rendering the PDF…" and "Preparing to print…" (shell.md, Long
+      actions give immediate, visible progress); the outcome message replaces it, and an
+      export with no active sheet clears it. Save As CSV, TSV or JSON does the same with
+      "Saving as CSV…" (after the loss warning, so no dialog hides it) and clears it once
+      the text is made; Save As xlsx already shows "Saving N edit(s)…" before it writes.
+      Acceptance (unit, `apps/sheets/tests/export-busy-status.test.ts`):
+      `File › Export CSV shows its status and paints it before the sheet is read`,
+      `File › Export TSV shows its status and paints it before the sheet is read`,
+      `File › Export HTML shows its status and paints it before the sheet is read`,
+      `Save As CSV, TSV or JSON shows its status and paints it before the sheet is read`.
     - File › Print and Ctrl/⌘P lay the active sheet out with `print-html.ts` (print
       area, print titles, scaling and fit-to-page, headers and footers with their
       pictures, gridlines, headings, charts and pictures), then cut it into fixed
@@ -1872,6 +1901,19 @@ shows the page's own background colour` (E2E, `e2e/web/design.spec.ts`). An expo
   that fails keeps the Export dialog open and says so in it ("Export failed: …" with
   the reason) until the next try or another format is picked. Acceptance: `a failed
 export shows its error in the dialog` (`panels.test.ts`).
+- **Export shows its progress at once** (owner rule, 2026-11-12; shell.md, Long actions
+  give immediate, visible progress). Export marks its button busy ("Exporting…",
+  `aria-busy`) and waits for that frame to paint (`nextPaint`,
+  `@gladoffice/platform/yield-to-main`) before any work (fonts, rasterizing, PDF, SVG, HTML,
+  PowerPoint, Word). An export of several pages ("Exporting page n/total…") waits for a
+  painted frame after each page's progress, so every step shows: in the dialog's PNG and JPG
+  loop and in `exportPdf`, `exportDocx` and `exportHandouts` whenever they report progress.
+  Copy this page as an image paints the busy Export button before the page is drawn, still
+  inside the clipboard promise so Safari keeps the click's permission. Acceptance:
+  `Export design paints Exporting… before the page is drawn`, `Export design paints each
+page's progress before that page is drawn` (`panels.test.ts`), `each PDF page's progress
+paints before the next page is drawn` (`pdf.test.ts`), `each handout slide's progress
+paints before the next slide is drawn` (`handouts.test.ts`).
 - **HTML export language.** Every page of the HTML export (deck, website, app screens and
   their overview, design pages) declares the language of the document's text, not the
   interface's: `<html lang>` is the language its text is written in, detected without a
@@ -2473,8 +2515,20 @@ page settings) opens a dialog that gives the page a piece of music to play under
   about 6 MB (WAV would be about 42 MB). MP3 plays in every browser, in the exported
   site and in PowerPoint. Applying again on a page that has
   background music replaces that clip. The element keeps `music`
-  (`{ piece?: string; name: string; score?: string }`: the library piece's id, or the
-  file's name, and the edited score below), which marks it as background music.
+  (`{ piece?: string; name: string; score?: string; trim?: MusicTrim }`: the library
+  piece's id, or the file's name, the edited score below, and for a library piece the
+  trim and fades Apply baked in), which marks it as background music. `trim` is
+  `{ start, end, fadeIn, fadeOut, length }` in seconds, `length` the whole piece's; volume
+  and Loop need no copy there, since they are the element's own `volume` and `loop` and
+  nothing re-renders them.
+- **Reopening the dialog** on a page whose music is a library piece with a stored `trim`
+  shows that music chosen, with its trim, fades, volume and Loop; Apply then renders its
+  score (the stored one first, as below) with the options as they are now. The chosen
+  name reads "{name} (edited)" while the music has a stored score; choosing another piece
+  or a file shows that one's plain name. Without a stored `trim` (an upload, whose clip
+  is already cut, or a clip made before 2026-11-12) the dialog opens with nothing chosen,
+  as before. A video's Music lane opens it with nothing chosen too ([video.md](video.md),
+  Audio rows).
 - **Playing and export** are the existing audio rules (Video and audio above): it plays
   in Present and the show with the page and stops when the page changes, a website
   export has its `<audio>` player (looping, at its volume), PowerPoint export embeds the
@@ -2483,11 +2537,16 @@ page settings) opens a dialog that gives the page a piece of music to play under
 - **Edit in the Music editor** (owner decision, 2026-11-12: the edited score is stored
   with the document). The page's music opens in a linked Music tab (picture-editor.md,
   Linked tab) when it has a score: a stored one or a library piece. Its Save renders the
-  score into the clip as Apply does and stores the score itself in `music.score`, a
+  score into the clip through Apply's own render (`renderMusicClip`,
+  `media/backgroundMusic.ts`: synthesize, clamp the options to the score's length as for
+  a short piece, cut, fade, encode) with the stored `trim`, so only the music changes;
+  a clip without a stored `trim` (made before 2026-11-12) is saved back whole, as Apply
+  of an untrimmed piece would be. Save writes the clamped `trim` back with the new
+  `length`. It stores the score itself in `music.score`, a
   `data:application/vnd.gladoffice.music+json;base64,…` URL (the `.gladmusic` file's
-  bytes), carried inside the element the way the clip's own bytes are; both change in one
-  undo step, so Undo brings back the previous clip and score together.
-  - **Precedence.** One resolver, `backgroundMusicScore` (`media/linkedMusic.ts`), gives
+  bytes), carried inside the element the way the clip's own bytes are; clip, score and
+  `trim` change in one undo step, so Undo brings back all three together.
+  - **Precedence.** One resolver, `backgroundMusicScore` (`media/backgroundMusic.ts`), gives
     the score: the stored one when there is one, else the library piece `music.piece`
     names, which then stays only as provenance. Nothing else reads a score: playing,
     Present, the show, the website, video and PowerPoint exports play the clip, which
@@ -2495,18 +2554,28 @@ page settings) opens a dialog that gives the page a piece of music to play under
   - **Replacement.** Apply in the dialog (another piece or an upload) makes a new
     element, so the stored score goes with the old clip; deleting the clip deletes it.
     Nothing else in the file points at it.
-  - **Files.** `.glad` keeps `music.score` (optional and additive like the other schema 3
-    fields, so the schema stays 3: older files open unchanged); a malformed one is dropped on reading
-    and the music falls back to its library piece. `gladoffice design read/apply` and
-    `convert` load and save through the same reader and writer, so they keep it. A deck
-    saved as `.pptx` keeps the clip, its loop and volume only: the `music` record, and
-    with it the score, are not written to PowerPoint (yet).
+  - **Files.** `.glad` keeps `music.score` and `music.trim` (optional and additive like
+    the other schema 3 fields, so the schema stays 3: older files open unchanged); a
+    malformed score is dropped on reading and the music falls back to its library piece,
+    a malformed `trim` (not five finite numbers, start before end, end within length,
+    fades not negative) is dropped and Save renders whole. `gladoffice design read/apply`
+    and `convert` load and save through the same reader and writer, so they keep both.
+  - **Limit: PowerPoint keeps only the clip** (owner decision, 2026-11-12). A deck saved
+    as `.pptx` keeps the clip, its loop and volume; the `music` record, and with it the
+    score and `trim`, are not written to PowerPoint, so after reopening a `.pptx` the
+    music is an ordinary audio clip. PPTX is an exchange format; `.glad` keeps the score.
   - **Acceptance:** `an edited background-music score is stored in the document and used
-    after reopening`, `saving back the score is one undoable change`, `choosing another
-    piece removes the stored score`, `a malformed stored score is dropped and the library
-    piece is used`, `export uses the stored score` (the clip Save rendered from it), and
-    E2E `background music edited in a linked Music tab plays the new piece on the page`
-    and `reopening the design keeps the edited background-music score`.
+after reopening`, `saving back the score is one undoable change`, `choosing another
+piece removes the stored score`, `a malformed stored score is dropped and the library
+piece is used`, `export uses the stored score` (the clip Save rendered from it),
+    `saving back from the Music tab keeps the clip's trim and fades`, `a clip without
+stored settings is saved back whole`, `a score shorter than the stored trim is
+clamped as a short piece is`, `the trim settings round-trip through .glad and a
+malformed one is dropped`, `the dialog shows the suffixed name when a score is stored
+and the plain name otherwise`, `applying the page's own music again renders its edited
+score and keeps it`, and E2E `background music edited in a linked Music
+tab plays the new piece on the page` (its trim kept) and `reopening the design keeps
+the edited background-music score`.
 - **Acceptance:** `trim and fades shape the samples`, `fades never overlap and trim stays
 inside the piece`, `background music is a looping audio clip that starts with the page`,
   `applying background music again replaces the page's clip in one undo step`,
@@ -5282,7 +5351,10 @@ deck, a design or a video template exports as a video or an animated GIF that pl
 the show plays.
 
 - **Where:** the Export dialog of decks and designs (not websites and apps) has two more
-  formats, **Video** (MP4 or WebM, chosen in the dialog; MP4 first) and **Animated GIF**.
+  formats, **Video** (MP4 or WebM, chosen in the dialog; MP4 first) and **Animated GIF**,
+  whose Export as also writes **APNG** (an animated PNG: full colour and alpha, larger) and
+  **WebP** (an animated WebP: full colour, smaller; offered only where the browser can
+  encode WebP, not in Safari), with the GIF's options (owner decision, 2026-11-12).
   Options: resolution (720p or 1080p: the short side of the frame, the long side follows
   the page's shape; designs also have **Page size**, the page's own pixels capped at
   3840 × 2160), frame rate (30 or 60 fps; a GIF 10 or 15 fps), seconds per page (3, 5, 8
@@ -5309,7 +5381,11 @@ the show plays.
   with the renderer every export uses and split into layers in paint order: the background
   and the still elements between animated ones, and every animated element, paragraph
   of a By Paragraph build, chart part, moving part (`data-motion-part`: tape, a route's
-  follower, a sheen) or camera layer on its own (an animated group carries its children).
+  follower, a sheen, a picture inside its frame) or camera layer on its own (an animated
+  group carries its children). A picture that moves inside its frame (Ken Burns, a pan or
+  zoom of the `picture` part, motion.md 2.4) is drawn from one picture of it clipped to its
+  frame, when the frame is a plain rectangle without a shadow; a rounded, circular or
+  masked frame or a shadow keeps it captured frame by frame.
   Each layer is rasterised once through the PNG export's path (the page's DOM as SVG, then
   a picture; fonts and pictures as the PNG has them), cropped to what it draws; a count
   up's layer once per number it shows, a hand-drawn boil's once per filter frame. A frame
@@ -5349,9 +5425,16 @@ the show plays.
   MediaRecorder records the frames in real time (MP4 or WebM, whatever it records; the
   progress says it is real time). Without either the dialog says the browser cannot
   export video. GIFs are palette-quantised per frame (gifenc, MIT), loop forever, and
-  merge identical frames into one longer frame. No encoder is bundled (no x264,
-  OpenH264, fdk-aac or ffmpeg.wasm), and the encoder code is loaded only when a video
-  or GIF is exported.
+  merge identical frames into one longer frame. An APNG or animated WebP is written by our
+  own writer (`export/video/animated-image.ts`, loaded only for those formats) from the
+  browser's own PNG or WebP encoding of each frame (`convertToBlob`, `toBlob`): an APNG
+  from the frames' PNG chunks with `acTL`, `fcTL` and `fdAT` (delays in frames over the
+  frame rate), a WebP as a RIFF with `VP8X`, `ANIM` and one `ANMF` per frame around each
+  frame's `VP8`, `VP8L` or `ALPH` data (durations in ms, rounded so they add up to the
+  length); both loop forever and merge identical frames, like a GIF, and have no sound
+  (the notice says so). No encoder is bundled (no x264, OpenH264, fdk-aac or
+  ffmpeg.wasm), and the encoder code is loaded only when a video, GIF, APNG or WebP is
+  exported.
 - **Responsive and bounded:** the frames are composited and encoded in a worker on an
   `OffscreenCanvas` where the browser has both (the page asks the main thread for each
   page's layers, one page ahead); otherwise on the page, yielding between frames. Frames
@@ -5365,13 +5448,17 @@ the show plays.
 transitions`, `the seconds per page apply only to pages without their own time`,
   `the same document gives the same frames twice and out of order`, `a frame composites
 the sampler's numbers`, `the encoder is MP4 H.264 when supported, else WebM, else
-MediaRecorder, else none`, `a GIF merges identical frames and loops`, `a 3-slide animated
+MediaRecorder, else none`, `a GIF merges identical frames and loops`, `an APNG has a frame
+per change with its delay, loops and keeps the size`, `an animated WebP has a frame per change
+with its duration, loops and keeps the size`, `an animated deck exports to APNG and animated
+WebP of the planned length` (E2E), `a 3-slide animated
 deck exports to MP4 and WebM with the planned duration, frame count and the sampler's
 frames` (E2E), `a mobile-video template exports to video` (E2E), `Cancel stops a video
 export and saves nothing` (E2E), `a frame draws filters, polygon clips, soft masks, pieces and
 squash as the sampler says`, `3-D turns are drawn flat and named`, `every transition is drawn
 from its keyframes`, `an effect one picture cannot carry is captured as the player shows it`
-  (E2E).
+  (E2E), `a picture moving inside a plain frame is drawn from one picture, clipped to its
+  frame`.
 
 ### Paragraph controls (Slides P2)
 
@@ -5451,6 +5538,11 @@ tiled`, `hide background graphics hides the master shapes and saves showMasterSp
   `the outline flows onto as many sheets as its text needs`, `the print preview numbers a
 sheet by its place, not 1`, `print shows handouts, notes and ranges` (E2E: the sheets in
   the print root, with `window.print` stubbed). A print that fails says so in a toast.
+- **Busy while it prepares** (owner rule, 2026-11-12): the Print button reads "Working…"
+  with `aria-busy` and paints before the sheets are laid out; the dialog closes once they
+  are ready, and that paints before the browser's print, so the editor is what stays on
+  screen behind it. Acceptance: `Print paints its busy button before the sheets are laid
+out` (`PrintDialog.test.ts`).
 
 ### Schema 3: vertical alignment and hidden slides (8b step 6)
 
