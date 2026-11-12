@@ -515,6 +515,20 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   panel's lowest-note label has a native `title` with its full name, including after
   a live language switch.
 
+## Conversion matrix
+
+`e2e/web/conversion-matrix.spec.ts` converts real files through the menus a user takes
+and reads every output again independently (docs/spec/conversions.md;
+`e2e/web/conversion-matrix/`: the cases per section, `checks.ts` the readers, small own
+fixtures in `e2e/fixtures/conversion-matrix/office/` with a README). It belongs to the final
+build's E2E run on Chromium, against a build made with `GLADOFFICE_CONVERT_DIR` so the
+office converter's cases (tag `@converter`) run; without the converter they are skipped.
+Run it with one worker: each converter case loads a LibreOffice module of tens of MB.
+`GLADOFFICE_MATRIX_QUICK=1` leaves out the slow cases (`@slow`: video and Design exports).
+OOXML outputs are schema-checked where `xmllint` is installed (`tools/ooxml-validate`).
+A case another line of work still has to fix is marked `expectedFailure` (`test.fail`),
+naming that fix, so the run flags it once the fix lands.
+
 ## CI (`.github/workflows`)
 
 Owner decision, 2026-11-12: E2E runs mainly on GitHub CI, sharded, with a nightly full run;
