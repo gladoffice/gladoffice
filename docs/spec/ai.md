@@ -55,7 +55,8 @@ Inputs are still validated against the full schema when they run.
     56,660.65) and a cleaning step was claimed verified when it was not; with it on both
     were right. Auto therefore thinks where accuracy matters and answers fast where it
     does not, by the editor's agent domain (`EDITOR_THINKS`):
-    - on: Sheets, Docs, PDF, and Code & Text (code and data edits need the same care);
+    - on: Sheets, Docs, PDF, and Code & Text (code and data edits need the same care),
+      and the viewers (the `viewer` domain: answers from a file's facts);
     - off: Design, Website & App and Slides (the `artboard` domain: quality was as good
       with it off) and Music (composition works either way, so the faster setting).
 
@@ -119,6 +120,10 @@ panel language, never as host text`.
   - the editor's catalog as tools;
   - the document's structured summary and the current selection as context;
   - document text treated as untrusted data.
+- **Viewers.** Every viewer's tab gets the same panel, hidden until a provider is
+  configured, over the `viewer` domain: `viewer_info`, `viewer_read`, `viewer_formats`
+  and `viewer_convert`, read-only but for writing a converted copy through the shell's
+  export ([viewers.md](viewers.md#ai-owner-delegated-decision-2026-11-12)).
 - **Transcript.** The dock keeps its own transcript, apart from the model's history
   (`AgentDisplayEntry`; compaction, markers and repeated instructions never reach it).
   - The user's words show at once on Send and stay whatever happens to the run, with
