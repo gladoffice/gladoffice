@@ -272,7 +272,7 @@ style's keywords`, `packages/artboard/src/search/templateSearch.test.ts`).
   `data/names/en.json`, copied by `stylepick:vocabulary`) lists them, the label first, and
   the lexicon stores them as an `en` language, whose shard every query with a Latin letter
   loads (`searchCatalog`, editors.md). It needs no coverage: only the styles and looks with
-  other English words have an entry (2026-11-10: 468 of the 1,106 styles have real everyday
+  other English words have an entry (2026-11-10: 468 of the 1,106 styles, 2026-11-12: 473 of 1,111, have real everyday
   aliases there, names English speakers use for the same style; none for the rest). Tests: `a look's or a style's name in any language
 finds templates with it`, `English and Chinese search terms beyond the names find the
 style or look`, `a style's alias finds templates with the style` (`packages/templates/src/search.multilingual.test.ts`),
