@@ -40,7 +40,7 @@ export interface Decoded {
 
 export interface DecodeOptions {
   /** a PDF with more than one page: the page to open (from 0), null to open none */
-  choosePage?(pages: import('./formats/pdf-page').PdfPages): Promise<number | null>
+  choosePage?: ((pages: import('./formats/pdf-page').PdfPages) => Promise<number | null>) | undefined
 }
 
 /** an error with a name the Picture tab tells apart (its message comes from the dictionary) */
@@ -194,7 +194,11 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
 
 /** layers as the doc holds them (with ids), for the compositing */
 export const asLayers = (layers: readonly LayerData[]): Layer[] =>
-  layers.map((l, i) => ({ ...l, id: l.id ?? -1 - i, mask: l.mask && { ...l.mask, id: 0, name: '', opacity: 1 } }))
+  layers.map(({ mask, ...l }, i) => ({
+    ...l,
+    id: l.id ?? -1 - i,
+    ...(mask ? { mask: { ...mask, id: 0, name: '', opacity: 1 } } : {}),
+  }))
 
 /** the layers flattened: Normal ones here, the layer model's (loaded on use) otherwise */
 async function flatLayers(layers: readonly LayerData[], width: number, height: number): Promise<Pixels> {
@@ -246,10 +250,15 @@ export async function encodeLayers(
   if (type === 'image/x-icon') return new Blob([(await icoBytes(await flat())).slice()], { type })
   const { runFormat } = await import('./formats/run')
   const plain = (list: readonly LayerData[]) =>
-    list.map(({ id, name, visible, opacity, pixels, blend, kind, parent, folded, mask, psd }) => ({
-      ...{ id, name, visible, opacity, pixels, blend, kind, parent, folded, psd },
-      ...(mask ? { mask: { visible: mask.visible, pixels: mask.pixels } } : {}),
-    }))
+    list.map(({ mask, ...rest }) => {
+      // what the worker needs: no adjustment values, the mask as its pixels and visibility
+      const layer: LayerData = {
+        ...rest,
+        ...(mask ? { mask: { visible: mask.visible, pixels: mask.pixels } } : {}),
+      }
+      delete layer.adjustment
+      return layer
+    })
   const { bytes } = await runFormat<{ bytes: Uint8Array }>(
     type === 'image/tiff'
       ? { op: 'encode-tiff', pixels: await flat() }
