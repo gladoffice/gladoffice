@@ -1,0 +1,90 @@
+{
+  "title": "PSD file: what it is and how to open it free | GladOffice",
+  "description": "PSD is Photoshop's layered file format. Open and edit PSD layers, masks and blend modes free in your browser, save back to PSD or convert it to PNG.",
+  "h1": "PSD",
+  "name": "Photoshop Document",
+  "lead": "PSD is the file Adobe Photoshop saves its work in. It keeps every layer, mask and setting so the picture can be edited again later.",
+  "facts": [
+    { "label": "Extension", "value": "`.psd`", "src": ["apps/web/src/file-kind.ts picture"] },
+    { "label": "Media type", "value": "`image/vnd.adobe.photoshop`", "src": ["general: IANA media types, image/vnd.adobe.photoshop"] },
+    { "label": "Made by", "value": "Adobe", "src": ["general: Adobe Photoshop File Formats Specification"] },
+    { "label": "Kind of file", "value": "Layered raster picture with a flattened copy", "src": ["general: Adobe Photoshop File Formats Specification"] },
+    { "label": "Largest size", "value": "30,000 × 30,000 px; larger pictures use PSB", "src": ["general: Adobe Photoshop File Formats Specification, PSD and PSB size limits"] },
+    { "label": "Standard", "value": "Adobe Photoshop File Formats Specification (published by Adobe, not an open standard)", "src": ["general: Adobe Photoshop File Formats Specification"] }
+  ],
+  "sections": [
+    {
+      "h2": "What a PSD file is",
+      "paragraphs": [
+        "A PSD holds the picture as layers: pixel layers, text, shapes, groups, masks, adjustment layers and layer effects such as shadows. It also stores a flattened copy of the whole picture, which programs that do not understand layers can show.",
+        "Designers send PSD files when the other side needs to change the parts. If you only need to look at the picture or put it on a page, convert it to PNG or JPG."
+      ],
+      "src": ["general: Adobe Photoshop File Formats Specification, layer and mask information and image data sections"]
+    },
+    {
+      "h2": "What the Image app keeps",
+      "list": [
+        { "text": "Every pixel layer, at its position, with its name, visibility and opacity.", "src": ["packages/picture-editor/src/formats/psd.ts decodePsd place", "packages/picture-editor/tests/formats.test.ts PSD keeps the layers, their names, visibility and opacity"] },
+        { "text": "Groups, nested and folded as they were, with their blend mode.", "src": ["packages/picture-editor/src/formats/psd.ts decodePsd", "docs/spec/picture-editor.md › Layer model"] },
+        { "text": "Layer masks, turned on or off, and the 16 blend modes plus Pass through.", "src": ["packages/picture-editor/src/formats/psd.ts BLENDS placeMask", "e2e/web/picture-editor-layers.spec.ts"] },
+        { "text": "Brightness/Contrast, Hue/Saturation, Curves and Invert adjustment layers, which you can still change.", "src": ["packages/picture-editor/src/layers/psd.ts fromPsd", "packages/picture-editor/src/adjust/*.adjustment.ts psd"] },
+        { "text": "The flattened picture, written into every PSD the Image app saves, for programs that read only that.", "src": ["packages/picture-editor/src/formats/psd.ts encodePsd", "docs/spec/picture-editor.md › Formats PSD"] }
+      ]
+    },
+    {
+      "h2": "What changes",
+      "list": [
+        { "text": "Text and shape layers open as pixels. They look the same but the text cannot be edited as text.", "src": ["packages/picture-editor/src/formats/psd.ts decodePsd imageData"] },
+        { "text": "Layer effects such as drop shadow and stroke are not kept.", "src": ["packages/picture-editor/src/formats/psd.ts header comment effects are not kept"] },
+        { "text": "Other adjustment layers, such as Levels or Color balance, are left out when the file opens.", "src": ["packages/picture-editor/src/layers/psd.ts fromPsd"] },
+        { "text": "16-bit and 32-bit files open at 8 bits a channel, and a picture larger than 4096 px on the longer side is scaled down.", "src": ["packages/picture-editor/src/formats/psd.ts bytes", "packages/picture-editor/src/codec.ts decode MAX_SIDE"] },
+        { "text": "`.psb` files (Large Document Format) are not among the files the Image app opens.", "src": ["apps/web/src/file-kind.ts picture", "packages/picture-editor/src/shell.svelte.ts ACCEPT"] }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opens a PSD with its layers, groups, masks and blend modes in every browser, and saves PSD with them. Saves a PSD as PNG, JPEG, WebP, AVIF, TIFF or GIF.",
+      "src": ["apps/web/src/file-kind.ts picture", "packages/picture-editor/src/formats/psd.ts", "packages/picture-editor/src/shell.svelte.ts FORMATS"]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Layers", "Lossless", "Opens in"],
+    "rows": [
+      { "label": "PSD", "cells": ["Yes", "Yes", "Photoshop and layer-aware editors"] },
+      { "label": "TIFF", "cells": ["Only with Photoshop extensions", "Yes", "Most picture programs"] },
+      { "label": "PNG", "cells": ["No", "Yes", "Everything"] }
+    ],
+    "src": ["general: PSD, TIFF and PNG feature comparison, format specifications"]
+  },
+  "faq": [
+    {
+      "q": "How can I open a PSD file without Photoshop?",
+      "a": "Open it in the Image app in any current browser. The layers appear in the Layers panel, where you can show, hide, edit and reorder them.",
+      "src": ["packages/picture-editor/src/formats/psd.ts decodePsd", "e2e/web/picture-editor.spec.ts a PSD opens with its layers and saves as TIFF"]
+    },
+    {
+      "q": "Can I save my changes back to PSD?",
+      "a": "Yes. Save writes a PSD with every layer, group, mask and blend mode, plus the flattened picture. Effects and editable text from the original are not written back.",
+      "src": ["packages/picture-editor/src/formats/psd.ts encodePsd", "e2e/web/picture-editor-layers.spec.ts a masked layer in a group with a blend mode saves as PSD and opens again the same"]
+    },
+    {
+      "q": "Can I edit the text in a PSD?",
+      "a": "No. Text layers open as pixels. You can paint over them, or add new text with the Text tool.",
+      "src": ["packages/picture-editor/src/formats/psd.ts decodePsd", "docs/spec/picture-editor.md › Tools Text"]
+    },
+    {
+      "q": "How do I convert PSD to PNG?",
+      "a": "Open the PSD and choose File › Save As, then PNG. The visible layers are flattened into one picture with transparency. See [PSD to PNG](convert/psd-to-png).",
+      "src": ["packages/picture-editor/src/codec.ts encodeLayers", "packages/picture-editor/src/shell.svelte.ts FORMATS"]
+    },
+    {
+      "q": "Can I save my own layered picture as PSD?",
+      "a": "Yes. Any picture with layers can be saved as **Photoshop Image with Layers**, so it opens in Photoshop with its layers.",
+      "src": ["packages/picture-editor/src/shell.svelte.ts FORMATS", "apps/web/src/i18n/en.ts saveFormat_psd"]
+    },
+    { "shared": "uploaded" }
+  ],
+  "related": ["formats/tiff", "formats/png", "convert/psd-to-png", "apps/image", "apps/design"]
+}
