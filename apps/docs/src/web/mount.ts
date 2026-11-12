@@ -67,7 +67,6 @@ import { createDocsConverter } from './docs-converter'
 import { showConversionProgress, type ConversionProgress } from './convert-progress'
 import { docsSaveFormats, encodeDocsAs, savedName } from './save-as'
 import type { DecryptedDocx } from './docx-crypto'
-import { askOpenPassword, WRONG_PASSWORD } from './open-password'
 
 /** An OLE compound file: for a Word name, an encrypted package (or a misnamed .doc). */
 const isCompoundFile = (bytes: Uint8Array) =>
@@ -265,7 +264,11 @@ export async function mountEditor(
     // save of the Word family encrypts again with the key from opening.
     let encryption: DecryptedDocx | null = null
     if (context.file && isDocsFamily(sourceFormat) && isCompoundFile(context.file.bytes)) {
-      const docxCrypto = await import('./docx-crypto')
+      // the password prompt loads with the decryption, only for an encrypted file
+      const [docxCrypto, openPassword] = await Promise.all([
+        import('./docx-crypto'),
+        import('./open-password'),
+      ])
       const source = context.file.bytes
       if (!docxCrypto.isEncryptedPackage(source))
         throw new Error(translate(currentLanguage, 'appDocsEncryptionUnsupported'))
@@ -281,7 +284,7 @@ export async function mountEditor(
         )
       context.onOpeningProgress?.(true)
       try {
-        const prompt = askOpenPassword(
+        const prompt = openPassword.askOpenPassword(
           container,
           context.file.name,
           () => currentLanguage,
@@ -290,7 +293,7 @@ export async function mountEditor(
               return await docxCrypto.decryptDocx(source, password)
             } catch (error) {
               if (error instanceof docxCrypto.DocxCryptoError && error.reason === 'wrong-password')
-                return WRONG_PASSWORD
+                return openPassword.WRONG_PASSWORD
               throw failure(error)
             }
           },

@@ -42,9 +42,16 @@ right-click menu in every editor) is specified in [picture-editor.md](picture-ed
   (`Ribbon.svelte`, `ribbon-tabs.ts`): while it loads, the ribbon keeps its height and
   the tab strip keeps its keyboard access (arrow keys, Home, End, the density
   shortcuts). Those tabs are among Docs' on-use parts, which the idle preload fetches
-  for an open Docs tab (shell.md, Idle preload of the main editors). Acceptance:
+  for an open Docs tab (shell.md, Idle preload of the main editors). Dialogs load the
+  same way when they first open (`docs-dialogs.ts`): Print and print preview, the list,
+  table, font, paragraph, style, picture, field, zoom, equation and word count
+  dialogs, Paste Special, Preferences, AutoCorrect, Shortcuts and protection; the
+  password prompt of an encrypted file loads with its decryption. While a dialog loads
+  nothing shows; a failed load is reported. Acceptance:
   `a ribbon tab other than Home loads on first use and renders as before`,
   `the ribbon keeps its height while a tab loads`,
+  `a dialog loads when it first opens and shows the same content once loaded`,
+  `no first-open module imports a dialog statically`,
   `Docs loads the dictionaries of the UI language on demand`,
   `Docs live language switch relabels the ribbon without an edit`,
   `Docs first open holds no other language's dictionaries`,

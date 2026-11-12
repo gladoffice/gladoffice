@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { showToast } from '@gladoffice/docs-core/components/toast-bus'
+
 /**
  * A component Docs loads on first use, never at its opening (editors.md, Docs, First
  * open). `component` is undefined until `load()` has resolved; then a render takes it at
@@ -7,24 +9,36 @@
 export interface LazyPart<C> {
   readonly component: C | undefined
   load(): Promise<C>
+  /**
+   * The component, or undefined while it loads; markup that shows the part calls it. A
+   * failed load goes to `report`, by default an error toast.
+   */
+  need(report?: (error: unknown) => void): C | undefined
+}
+
+function toast(error: unknown) {
+  showToast(error instanceof Error ? error.message : String(error), 'error', error)
 }
 
 export function lazyPart<C>(importer: () => Promise<{ default: C }>): LazyPart<C> {
   let component = $state.raw<C>()
   let pending: Promise<C> | undefined
+  const load = () =>
+    (pending ??= importer().then(
+      (module) => (component = module.default),
+      (error: unknown) => {
+        pending = undefined
+        throw error
+      },
+    ))
   return {
     get component() {
       return component
     },
-    load() {
-      pending ??= importer().then(
-        (module) => (component = module.default),
-        (error: unknown) => {
-          pending = undefined
-          throw error
-        },
-      )
-      return pending
+    load,
+    need(report = toast) {
+      if (!component) load().catch(report)
+      return component
     },
   }
 }

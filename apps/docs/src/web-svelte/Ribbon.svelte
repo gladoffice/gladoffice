@@ -32,7 +32,7 @@
   import ParagraphGroup from './ParagraphGroup.svelte'
   import StyleGallery from './StyleGallery.svelte'
   import { ribbonTabs } from './ribbon-tabs'
-  import CropDialog from './CropDialog.svelte'
+  import { docsDialogs } from './docs-dialogs'
   import Icon from './RibbonIcon.svelte'
   import ViewIcon from './ViewIcon.svelte'
   import './ribbon.css'
@@ -596,6 +596,8 @@
     disposed = true
     closePictureDialog()
   })
+  // loads when it first opens (editors.md, Docs, First open)
+  const CropDialog = $derived(docsDialogs.crop.component)
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -863,14 +865,14 @@
   </div>
 </div>
 {#if pictureDialog && pictureSession?.dataUrl}
-  <CropDialog
-    dataUrl={pictureSession.dataUrl}
-    lang={props.lang}
-    {canEdit}
-    documentKey={props.documentKey}
-    canApply={pictureSession.canApply}
-    returnFocus={pictureSession.editor.view.dom}
-    onApply={applyPicture}
-    onCancel={cancelPictureDialog}
-  />
+  {#if docsDialogs.crop.need(report) && CropDialog}<CropDialog
+      dataUrl={pictureSession.dataUrl}
+      lang={props.lang}
+      {canEdit}
+      documentKey={props.documentKey}
+      canApply={pictureSession.canApply}
+      returnFocus={pictureSession.editor.view.dom}
+      onApply={applyPicture}
+      onCancel={cancelPictureDialog}
+    />{/if}
 {/if}

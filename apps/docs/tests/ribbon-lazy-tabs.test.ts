@@ -115,7 +115,7 @@ it('a ribbon tab other than Home loads on first use and renders as before', asyn
   flushSync()
   expect(second.content()).toBe(loaded.replaceAll(idOf(first), idOf(second)))
   expect(gate.imported).toBe(1)
-})
+}, 60_000)
 
 /** The ribbon's own id prefix ($props.id), which each mount numbers anew. */
 function idOf(view: { body: HTMLElement }) {

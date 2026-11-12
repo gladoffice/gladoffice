@@ -170,6 +170,11 @@ const onUseAfterOpen: Record<string, { module: RegExp; why: string }[]> = {
         /\/apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab)\.svelte$/,
       why: 'the ribbon tabs other than Home (Ribbon.svelte)',
     },
+    {
+      module:
+        /\/apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasteSpecial|StyleDialog|CropDialog)\.svelte$/,
+      why: 'the dialogs (docs-dialogs.ts); not the password prompt, which only an encrypted file needs',
+    },
   ],
 }
 const likelyAfterOpen: Record<string, { module: RegExp; why: string }[]> = {
