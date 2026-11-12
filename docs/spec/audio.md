@@ -141,11 +141,32 @@ normalizes a WAV`, `audio_render writes FLAC and MP3`, `the audio guide lists ev
 
 ## Linked tabs
 
-"Edit in the Audio editor" on a page's background music or a voice clip in the design
-editor opens it in an Audio tab linked to that sound (shell.md, Linked tabs): Save
-writes it back as one undoable change there. This needs `EditorContext.openLinked`, which
-the picture editor's linked tab brings; until it is merged this item stays open in
-`TODO.md`.
+**Edit in the Audio editor** (Design, Website & App, Slides) is in the right-click menu of
+every audio clip on a page: the page's background music (editors.md, Background music),
+a library piece or an upload, and any other sound such as a voice clip. It opens the
+clip's own bytes, as the file they are (an MP3, a WAV…), in an Audio tab linked to that
+element (shell.md, Linked tabs; picture-editor.md, Linked tab), named after the element
+(a background music's `music.name`). The entry shows only where the host has linked tabs;
+its code loads on the first click, so nothing of it is in the design editor's first open.
+
+- **Save** in the linked tab writes the sound back into the clip as one undoable change
+  there: the clip's bytes and type become the saved file's (Save writes the file's own
+  format, Formats above), and everything else stays: its name, place, volume, Loop, its
+  Play effect and its `music` record. The host's notice says "Sound updated from its
+  editing tab", with Undo.
+- **The clip is gone** (deleted, or its page): Save says "The sound is no longer in
+  <document>" and offers Save As; undoing the deletion makes Save work again (the link
+  is to the element's id).
+- **The host is closed**, **Save As**, the chip and the title are the shell's (shell.md,
+  Linked tabs), as for a picture.
+
+Acceptance: `packages/artboard/src/media/linkedAudio.test.ts`: `Edit in the Audio editor
+opens the clip's own bytes named after it`, `Save in the linked Audio tab replaces the
+clip in one undo step and keeps its music record`, `Save after the clip is deleted is
+gone`, `the menu offers Edit in the Audio editor on audio clips only with linked tabs`;
+`apps/web/tests/linked-tabs.test.ts`: `a linked Audio tab's notices name the sound`; E2E
+(`e2e/web/linked-tabs.spec.ts`): `a voice clip edited in a linked Audio tab plays the
+shorter sound on the page`.
 
 ## Budgets
 

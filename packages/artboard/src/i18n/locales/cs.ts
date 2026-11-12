@@ -2538,4 +2538,5 @@ export default {
   'Edit image in a new tab': 'Upravit obrázek na nové kartě',
   'Edit in the Music editor': 'Upravit v editoru hudby',
   '{name} (edited)': '{name} (upraveno)',
+  'Edit in the Audio editor': 'Upravit v editoru zvuku',
 } satisfies Record<MessageKey, string>

@@ -2550,6 +2550,7 @@ export const en = {
   'Edit image in a new tab': 'Edit image in a new tab',
   'Edit in the Music editor': 'Edit in the Music editor',
   '{name} (edited)': '{name} (edited)',
+  'Edit in the Audio editor': 'Edit in the Audio editor',
 }
 
 export type MessageKey = keyof typeof en
