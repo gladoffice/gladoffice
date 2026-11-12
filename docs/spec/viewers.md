@@ -638,6 +638,24 @@ DjVu.js) and the rule is no new WASM.
   worker, one page at a time; the API is
   `openDjvu(bytes) → { pageCount, page(i) → { width, height, dpi }, render(i, scale?) →
   { width, height, rgba }, text(i) → string }`.
+  As built (2026-11-12): `packages/djvu` holds the decoder, written from the DjVu 3
+  specification (Lizardtech, November 2005) and the Z-Coder paper (Bottou, Howard and Bengio,
+  DCC 1998), with DjVuLibre's command-line programs used only as an output oracle. Where the
+  printed specification is wrong or silent, the code follows the reference output and says so
+  in place: the ZP coder decodes the MPS when C ≥ Z and adapts on an MPS only when it
+  renormalizes; BZZ's pass-through split is 0x8000 + A/2 (IW44 keeps the printed 3A/8); state
+  163's increment is 0x0117; JB2's phase-2 bit is 1 while the number lies beyond the range
+  tested, and the first line starts at column 0; IW44 rows ending on an even sample mirror the
+  missing neighbour, and the YCbCr rounding is DjVuLibre's. JB2 masks (all record types,
+  refinement, shared dictionaries, numcoder resets) decode bit-exact; IW44 does not match the
+  reference to one level everywhere (measured on the fixtures: grey max 3, mean 0.57, 97 %
+  within one level; colour max 9, mean 0.85, 78 % within one level), and the test checks those
+  measured bounds. `page(i)` also returns `rotation` (clockwise degrees; width and height are
+  as shown); `render(i, scale)` aligns reduced pixels to the page's bottom edge like the format;
+  `jpegs(i)` hands out BGjp/FGjp bytes and `openDjvu(bytes, { decodeJpeg })` takes a
+  synchronous decoder for them (without one the layer is left out). Errors: `DjvuFormatError`
+  (not DjVu), `DjvuIndirectError` (pages in other files), `DjvuPageError` (one page).
+  MMR masks (`Smmr`) are not decoded.
 - **XPS** (`packages/viewer-paged/src/xps/`, our own reader on `fflate`): the OPC package
   (`_rels`, `FixedDocumentSequence`, `FixedDocument`, `FixedPage`; interleaved `[n].piece`
   parts joined), each page drawn as inline SVG built with DOM calls from the page's markup:

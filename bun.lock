@@ -614,6 +614,15 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/djvu": {
+      "name": "@gladoffice/djvu",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/docs-core": {
       "name": "@gladoffice/docs-core",
       "version": "0.1.0",
@@ -1689,6 +1698,8 @@
     "@gladoffice/cutout": ["@gladoffice/cutout@workspace:packages/cutout"],
 
     "@gladoffice/desktop": ["@gladoffice/desktop@workspace:apps/desktop"],
+
+    "@gladoffice/djvu": ["@gladoffice/djvu@workspace:packages/djvu"],
 
     "@gladoffice/docs": ["@gladoffice/docs@workspace:apps/docs"],
 
