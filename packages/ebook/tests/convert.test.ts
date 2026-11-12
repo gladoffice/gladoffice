@@ -12,6 +12,8 @@ describe('convert', () => {
     const book = await makeBook(new File([bytes.slice()], 'comic.cbz'))
     const model = await toModel(book, 'comic.cbz', bytes)
     expect(model.fixedLayout).toBe(true)
+    // a comic names itself after its file: the title has no extension
+    expect(model.metadata.title).toBe('comic')
     expect(model.chapters).toHaveLength(2)
     const files = unzipSync(writeEpub(model))
     const pages = Object.keys(files).filter((n) => /chapter-\d+\.xhtml$/.test(n))
