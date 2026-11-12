@@ -51,6 +51,8 @@
   }
 
   function rowKey(event: KeyboardEvent, node: SceneNode) {
+    // keys typed in the row's rename field are the field's (Space, arrows)
+    if (event.target !== event.currentTarget) return
     const rows = [...(tree?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? [])]
     const at = rows.indexOf(event.currentTarget as HTMLElement)
     const go = (index: number) => {

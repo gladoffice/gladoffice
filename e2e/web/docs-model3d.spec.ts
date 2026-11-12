@@ -15,7 +15,7 @@ async function docsReady(page: Page) {
   return page.frameLocator('iframe[data-editor-kind="docs"]').last()
 }
 
-test.fixme('a GLB inserted in a document turns, saves to docx and opens again as a 3D picture', async ({ // run by the lead: needs the web build and WebGL in the browser
+test('a GLB inserted in a document turns, saves to docx and opens again as a 3D picture', async ({
   page,
 }, testInfo) => {
   await fallbackFileApis(page)

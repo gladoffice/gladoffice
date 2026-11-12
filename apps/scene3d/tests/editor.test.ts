@@ -197,6 +197,10 @@ describe('3D editor', () => {
     row('a').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
     flushSync()
     const input = row('a').querySelector('input')!
+    // a space typed in the name stays in it (the row's own Space selects)
+    const space = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+    input.dispatchEvent(space)
+    expect(space.defaultPrevented).toBe(false)
     input.value = 'Table top'
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     await settle()

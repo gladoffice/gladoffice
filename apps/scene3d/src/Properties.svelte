@@ -421,6 +421,13 @@
     align-items: center;
     gap: 4px;
   }
+  /* X, Y and Z share the row equally and shrink with the panel, never past its edge */
+  .s3-vec :global(.s3-number) {
+    flex: 1 1 0;
+  }
+  .s3-vec :global(.s3-input) {
+    min-width: 0;
+  }
   .s3-text-input,
   .s3-select {
     flex: 1;
