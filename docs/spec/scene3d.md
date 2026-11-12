@@ -587,8 +587,29 @@ without the files of a pack not published yet` (`apps/web/tests/packed-files.tes
   the checkout); the original archives are kept there.
   The packer's tests: `node --test tools/model-library/tests/glb.test.mjs`.
 - **Browser** (`apps/scene3d/src/library/`, loaded on first use): search by name and
-  tag, filter by category and source, 60 thumbnails at a time and more on scroll; a click
-  adds the model at the view's centre on the ground as one undo step.
+  tag, filter by category and source (each choice with its count for the other filters
+  and the query), 60 thumbnails at a time and more on scroll; a click adds the model at
+  the view's centre on the ground as one undo step.
+  - `browser.ts` exports `openLibrary(controller, { at?, target? })` (the toolbar's
+    Model library…; `at()` is the view's centre on the ground, the origin without it),
+    `openLibraryBrowser({ target, strings, lang, onPick(entry, bytes), onClose })` and
+    `addLibraryModel(doc, entry, bytes, at, { id?, name?, label? })`: `doc.addAsset`, then
+    one `add` of a `model` node named after the entry whose lowest point (the GLB's
+    accessor bounds through its node transforms) rests on the ground at `at`; `addAsset`
+    is no undo step, so this is one.
+  - Each tile: the thumbnail (lazy), the name, and a screen tip with the source, "CC0",
+    the triangles and the size in metres. CC0 needs no credit: nothing is written into
+    the user's file.
+  - Keys: the search box first; in the grid one tile is in the tab order, arrow keys move
+    (Up and Down by a row), Home and End jump, Enter adds; Escape closes.
+  - A click fetches the GLB from `modelUrl(entry)` (never another host) with a progress
+    bar; a failed fetch says so and the browser stays open.
+  - The files not served (the models pack not published: the first model's thumbnail or
+    GLB does not answer) → one plain sentence that the library is not available, no
+    tiles. A single missing thumbnail shows an empty tile picture, never a broken image.
+- **Agents:** `searchForAgent(query, limit = 20)` (`src/agent.ts`; DOM-free) answers
+  `scene_library_search`: the same search, at most 100 hits of `{ id, name, category,
+  size }`.
 - Phase 1 target: about 300 models (Kenney kits first, then Poly Haven models whose 1k
   GLB fits the size limit), chosen for slides, websites and product scenes.
 
@@ -596,7 +617,9 @@ Acceptance (`packages/model-library/tests/`): `every catalogue entry is CC0 with
 URL and an existing pack in SOURCES.md`, `search finds models by name, tag and category`,
 `every catalogue file path and thumbnail path is unique and well formed`;
 (`apps/scene3d/tests/library.test.ts`) `a library model is added on the ground as one
-undo step`, `the library browser stays out of the editor's first open`.
+undo step`, `the library browser stays out of the editor's first open`;
+(`packages/model-library/tests/search.test.ts`) `an agent search answers id, name,
+category and size, best first, within the limit`.
 
 ## AI and outside agents
 
