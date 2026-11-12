@@ -22,6 +22,12 @@ import type { Model3dCamera } from './camera'
 import { threeCamera } from './draw'
 
 let shared: WebGLRenderer | null = null
+/**
+ * the live view the shared canvas belongs to: the latest made. An earlier view, made
+ * before it and disposed after it (a turn started twice in a row), must neither take the
+ * canvas off nor draw on it.
+ */
+let owner: object | null = null
 
 export interface LiveView {
   /** draws the model from `camera` at the next frame */
@@ -56,11 +62,14 @@ export async function liveView(
   canvas.style.width = '100%'
   canvas.style.height = '100%'
   canvas.style.display = 'block'
+  const self = {}
+  owner = self
   host.append(canvas)
   let camera: Model3dCamera = model.camera
   let frame = 0
   const draw = () => {
     frame = 0
+    if (owner !== self) return
     const w = Math.max(1, host.clientWidth)
     const h = Math.max(1, host.clientHeight)
     renderer.setPixelRatio(Math.min(3, pixelRatio))
@@ -80,7 +89,10 @@ export async function liveView(
     },
     dispose() {
       cancelAnimationFrame(frame)
-      if (canvas.parentElement === host) canvas.remove()
+      if (owner === self) {
+        owner = null
+        if (canvas.parentElement === host) canvas.remove()
+      }
       disposeObject(root)
     },
   }
