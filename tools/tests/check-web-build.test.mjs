@@ -1460,36 +1460,57 @@ test('the website model viewer is its own chunk within 200 KiB Brotli', () => {
 })
 
 test('the video modules load only for a video document', () => {
-  // video.md, 2 (Budgets): the timeline, the audio mix, HyperFrames and anime.js are
-  // dynamic imports of a video document, never in Design's, Slides' or Website & App's
-  // first open; the document model (video/model.ts) is every design's
-  const report = (extra) => ({
-    modules: {
-      'assets/artboard.js': [
-        '/r/packages/artboard/src/mount.ts',
-        '/r/packages/artboard/src/video/model.ts',
-      ],
-      'assets/timeline.js': ['/r/packages/artboard/src/components/video/Timeline.svelte'],
-      'assets/retime.js': ['C:\\r\\packages\\artboard\\src\\video\\retime.ts'],
-      'assets/mix.js': ['/r/packages/artboard/src/export/video/audio-mix.ts'],
-      'assets/anime.js': ['/r/node_modules/animejs/dist/modules/index.js'],
-      'assets/hyperframes.js': ['/r/node_modules/@hyperframes/core/dist/index.js'],
+  // video.md, 2 (Budgets): the timeline, the audio lanes, the sound planner and mix,
+  // HyperFrames, the AI's video ops, audio-core and anime.js are dynamic imports of a video
+  // document or of their use, never in Design's, Slides' or the PDF editor's first open (its
+  // entry or the preload's opening list); the document model and the keyframes effect are
+  // every design's
+  const report = (extra, opening = []) => [
+    {
+      modules: {
+        'assets/artboard.js': [
+          '/r/packages/artboard/src/mount.ts',
+          '/r/packages/artboard/src/video/model.ts',
+          '/r/packages/artboard/src/animation/effects/keyframes.ts',
+        ],
+        'assets/timeline.js': ['/r/packages/artboard/src/components/video/Timeline.svelte'],
+        'assets/pickers.js': ['/r/packages/artboard/src/components/video/audio/AddClipMenu.svelte'],
+        'assets/retime.js': ['C:\\r\\packages\\artboard\\src\\video\\retime.ts'],
+        'assets/mix.js': ['/r/packages/artboard/src/export/video/audio-mix.ts'],
+        'assets/plan.js': ['/r/packages/artboard/src/export/video/audio-plan.ts'],
+        'assets/import.js': ['/r/packages/artboard/src/export/hyperframes/import.ts'],
+        'assets/ops.js': ['/r/packages/artboard/src/agent/video-ops.ts'],
+        'assets/audio-core.js': ['/r/packages/audio-core/src/peaks.ts'],
+        'assets/anime.js': ['/r/node_modules/animejs/dist/modules/index.js'],
+        'assets/hyperframes.js': ['/r/node_modules/@hyperframes/core/dist/index.js'],
+      },
+      firstOpen: { design: ['assets/artboard.js'], slides: ['assets/artboard.js', ...extra] },
     },
-    firstOpen: { design: ['assets/artboard.js'], slides: ['assets/artboard.js', ...extra] },
-  })
-  assert.deepEqual(videoFirstOpenErrors(report([])), [])
+    { opening: { design: ['assets/artboard.js'], pdf: opening } },
+  ]
+  assert.deepEqual(videoFirstOpenErrors(...report([])), [])
   for (const [file, found] of [
     ['assets/timeline.js', /components\/video\/Timeline/],
+    ['assets/pickers.js', /components\/video\/audio\/AddClipMenu/],
     ['assets/retime.js', /video\/retime\.ts/],
     ['assets/mix.js', /audio-mix\.ts/],
+    ['assets/plan.js', /audio-plan\.ts/],
+    ['assets/import.js', /hyperframes\/import\.ts/],
+    ['assets/ops.js', /agent\/video-ops\.ts/],
+    ['assets/audio-core.js', /audio-core/],
     ['assets/anime.js', /animejs/],
     ['assets/hyperframes.js', /hyperframes/],
   ])
     assert.match(
-      videoFirstOpenErrors(report([file])).join('\n'),
+      videoFirstOpenErrors(...report([file])).join('\n'),
       new RegExp(`Video code entered slides's first open: .*${found.source}`),
       file,
     )
+  // the preload's opening list counts too, and the PDF editor's
+  assert.match(
+    videoFirstOpenErrors(...report([], ['assets/plan.js'])).join('\n'),
+    /Video code entered pdf's first open: .*audio-plan\.ts/,
+  )
 })
 
 test('the handouts writer and the Word exporter stay out of the shell and the Slides and Design first open', () => {

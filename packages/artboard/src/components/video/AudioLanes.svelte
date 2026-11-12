@@ -160,7 +160,7 @@
             <ClipWave {clip} width={w} height={HEIGHT - 10} />
           </div>
           <span
-            class="pointer-events-none absolute top-0.5 left-1 flex max-w-[calc(100%-8px)] items-center gap-1 truncate rounded-sm bg-surface/90 px-0.5 text-[10px] leading-3 font-medium text-ink-700"
+            class="pointer-events-none absolute top-0.5 left-1.5 flex max-w-[calc(100%-12px)] items-center gap-1 truncate rounded-sm bg-surface/90 px-1 text-[10px] font-medium text-ink-700"
           >
             {#if clip.loop}<Icon icon={Repeat} size={10} />{/if}{clip.name}
           </span>

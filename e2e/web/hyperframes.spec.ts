@@ -150,11 +150,15 @@ test('a composition imports as a new scene without running its script', async ({
   await uploads
     .locator('[data-hyperframes-input]')
     .setInputFiles(join(repoRoot, 'fixtures/hyperframes/harbour-title.html'))
-  await expect(page.getByText(/Imported as a new scene/).first()).toBeVisible()
-  await expect(page.getByText(/Scripts/).first()).toBeVisible()
+  // the notice is the editor's own toast, in its frame
+  await expect(frame.getByText(/Imported as a new scene/).first()).toBeVisible()
+  await expect(frame.getByText(/Left out: .*Scripts/).first()).toBeVisible()
   // the scene is the document's second page, its two lines of text in it
   await expect(frame.getByText('Morning at the harbour').first()).toBeVisible()
   await expect(frame.getByText('Boats leave at seven').first()).toBeVisible()
+  // the timeline names the rows by their text (or the composition's own ids), not by tag
+  const names = frame.locator('[data-element-row] button')
+  await expect(names).toHaveText(['Boats leave at seven', 'Morning at the harbour', 'band'])
   const ran = await page.evaluate(() =>
     [window, ...Array.from(document.querySelectorAll('iframe')).map((f) => f.contentWindow)].some(
       (w) => {

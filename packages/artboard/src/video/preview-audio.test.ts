@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Sound in the timeline's preview (docs/spec/video.md, 3).
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AudioClip } from '../types'
-import { clipGain, clipParts } from './preview-audio'
+import { clipGain, clipParts, previewAudio } from './preview-audio'
 
 const clip = (over: Partial<AudioClip>): AudioClip => ({
   id: 'c',
@@ -40,5 +40,42 @@ describe('preview audio', () => {
     expect(clipGain(c, 2000)).toBe(0.5)
     expect(clipGain(c, 2750)).toBeCloseTo(0.25)
     expect(clipGain(c, 2900)).toBeCloseTo(0.1)
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('the time spent decoding counts: clips start where the playhead has got to', async () => {
+    const starts: number[][] = []
+    const param = { setValueAtTime() {}, linearRampToValueAtTime() {} }
+    class FakeContext {
+      currentTime = 10
+      state = 'running'
+      destination = {}
+      createBuffer = () => ({ copyToChannel() {} })
+      createGain = () => ({ gain: param, connect: (n: unknown) => n, disconnect() {} })
+      createBufferSource = () => ({
+        connect: (n: unknown) => n,
+        disconnect() {},
+        stop() {},
+        start: (...a: number[]) => starts.push(a),
+      })
+      close = async () => {}
+    }
+    vi.stubGlobal('AudioContext', FakeContext)
+    // decoding the built-in sound takes 300 ms of the video's clock
+    let now = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    const audio = previewAudio()
+    const done = audio.start([clip({ src: 'pop' })], 0)
+    now = 300
+    await done
+    // the clip starts at 1 s on the video's clock: 700 ms after the moment it is scheduled
+    expect(starts).toHaveLength(1)
+    expect(starts[0]![0]).toBeCloseTo(10.7)
+    expect(starts[0]![1]).toBe(0)
+    audio.close()
   })
 })

@@ -5,23 +5,36 @@
 // preview stage, the video export and the HyperFrames export all draw. Pure: no DOM.
 import { estimateMeasurer, type LineMeasurer } from '../keep/fit'
 import { fontStack } from '@gladoffice/fonts/fallback'
-import { isFontFamilyName, isPlainColor } from '../text/runs'
 import type { ArtboardDocument, CaptionCue, Captions, CaptionStyle, TextElement } from '../types'
 import { createText } from '../utils/factory'
 import { uid } from '../utils/id'
-import { VIDEO_MAX } from './model'
+import {
+  CUE_MIN,
+  MAX_CUES,
+  VIDEO_MAX,
+  cueText,
+  fitCues,
+  sanitizeCaptionStyle,
+  type CueInput,
+} from './model'
 
-/** the shortest cue, ms */
-export const CUE_MIN = 200
-/** the longest cue text, characters */
-export const CUE_TEXT_MAX = 500
-/** the most cues a video holds */
-export const MAX_CUES = 2000
+export {
+  CAPTION_BACKGROUNDS,
+  CAPTION_POSITIONS,
+  CAPTION_SIZE_MAX,
+  CAPTION_SIZE_MIN,
+  CUE_MIN,
+  CUE_TEXT_MAX,
+  MAX_CUES,
+  fitCues,
+  sanitizeCaptions,
+  type CueInput,
+} from './model'
+
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+
 /** ms a cue added on the timeline lasts (cut at the next cue) */
 export const CUE_DEFAULT = 2000
-/** the text size's range and default, as a share of the frame's short side */
-export const CAPTION_SIZE_MIN = 0.02
-export const CAPTION_SIZE_MAX = 0.12
 const CAPTION_SIZE_DEFAULT = 0.05
 /** the font a document without a theme captions in (the editor's default text face) */
 const CAPTION_FONT_DEFAULT = 'Inter'
@@ -33,81 +46,8 @@ const CAPTION_OUTLINE = '#000000'
 const CAPTION_WEIGHT = 600
 const CAPTION_LINE_HEIGHT = 1.25
 
-export const CAPTION_BACKGROUNDS = ['plate', 'outline', 'none'] as const
-export const CAPTION_POSITIONS = ['bottom', 'top'] as const
-
-/** a cue without its id: what a subtitle file or the AI gives */
-export type CueInput = Omit<CaptionCue, 'id'> & { id?: string }
-
 /** why a cue cannot be added: one too many, past the video's end, no room before the next cue */
 export type CueRefusal = 'too-many' | 'past-end' | 'no-room'
-
-const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
-
-/** a cue's text as kept: line breaks as \n, at most 500 characters */
-const cueText = (text: string): string =>
-  [...text.replace(/\r\n?/g, '\n')].slice(0, CUE_TEXT_MAX).join('')
-
-/**
- * Cues as the model keeps them: whole ms, from 0 to the 30-minute end, at least 200 ms,
- * text at most 500 characters; sorted by start; a cue that would overlap the next one is
- * cut at its start (one left shorter than 200 ms is dropped); at most 2000.
- */
-export function fitCues(cues: readonly CueInput[]): CaptionCue[] {
-  const fitted: CaptionCue[] = []
-  for (const c of cues) {
-    if (!finite(c.start) || !finite(c.end)) continue
-    const start = Math.round(Math.min(Math.max(0, c.start), VIDEO_MAX - CUE_MIN))
-    const end = Math.round(Math.min(VIDEO_MAX, Math.max(start + CUE_MIN, c.end)))
-    fitted.push({ id: c.id || uid(), start, end, text: cueText(String(c.text ?? '')) })
-  }
-  fitted.sort((a, b) => a.start - b.start)
-  const out: CaptionCue[] = []
-  fitted.forEach((c, i) => {
-    const next = fitted[i + 1]
-    const end = next ? Math.min(c.end, next.start) : c.end
-    if (end - c.start >= CUE_MIN) out.push(end === c.end ? c : { ...c, end })
-  })
-  return out.slice(0, MAX_CUES)
-}
-
-/** a well-formed style from a file: the fields above in range, the rest dropped */
-function sanitizeCaptionStyle(v: unknown): CaptionStyle | undefined {
-  if (typeof v !== 'object' || v === null || Array.isArray(v)) return undefined
-  const o = v as Record<string, unknown>
-  const out: CaptionStyle = {}
-  if (isFontFamilyName(o.font)) out.font = o.font
-  if (finite(o.size) && o.size >= CAPTION_SIZE_MIN && o.size <= CAPTION_SIZE_MAX) out.size = o.size
-  if (isPlainColor(o.color)) out.color = o.color
-  if ((CAPTION_BACKGROUNDS as readonly unknown[]).includes(o.background))
-    out.background = o.background as CaptionStyle['background']
-  if ((CAPTION_POSITIONS as readonly unknown[]).includes(o.position))
-    out.position = o.position as CaptionStyle['position']
-  return Object.keys(out).length ? out : undefined
-}
-
-/** a file's captions: the well-formed cues, fitted; undefined when nothing is left */
-export function sanitizeCaptions(v: unknown): Captions | undefined {
-  if (typeof v !== 'object' || v === null || Array.isArray(v)) return undefined
-  const o = v as Record<string, unknown>
-  const raw = Array.isArray(o.cues) ? o.cues : []
-  const cues = fitCues(
-    raw.filter(
-      (c): c is CaptionCue =>
-        typeof c === 'object' &&
-        c !== null &&
-        typeof (c as CaptionCue).id === 'string' &&
-        !!(c as CaptionCue).id &&
-        finite((c as CaptionCue).start) &&
-        finite((c as CaptionCue).end) &&
-        (c as CaptionCue).end > (c as CaptionCue).start &&
-        typeof (c as CaptionCue).text === 'string',
-    ),
-  )
-  const style = sanitizeCaptionStyle(o.style)
-  if (!cues.length && !style) return undefined
-  return style ? { cues, style } : { cues }
-}
 
 // ── the producers: each takes the document and gives it back changed (itself when nothing changes)
 

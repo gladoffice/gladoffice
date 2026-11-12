@@ -107,7 +107,12 @@
         }
       }}
     >
-      <div class="pointer-events-none flex h-full items-center gap-1.5 px-1.5">
+      <!-- a transition's wedge takes the left edge: the number starts after it -->
+      <div
+        class="pointer-events-none flex h-full items-center gap-1.5 {block.page.transition && k > 0
+          ? 'pr-1.5 pl-4'
+          : 'px-1.5'}"
+      >
         <span class="text-[11px] font-semibold tabular-nums text-ink-500">{k + 1}</span>
         {#if w > thumbW + 28}
           <div

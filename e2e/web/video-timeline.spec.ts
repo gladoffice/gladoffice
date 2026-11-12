@@ -50,10 +50,10 @@ async function open(page: Page, doc: ArtboardDocument) {
   return editor(page, 'design')
 }
 
-/** drag a handle by `dx` px in a few moves, as a hand does */
-async function dragBy(page: Page, handle: Locator, dx: number) {
+/** drag a handle, held at `at` (a fraction of its width), by `dx` px in a few moves, as a hand does */
+async function dragBy(page: Page, handle: Locator, dx: number, at = 0.5) {
   const box = (await handle.boundingBox())!
-  const x = box.x + box.width / 2
+  const x = box.x + box.width * at
   const y = box.y + box.height / 2
   await page.mouse.move(x, y)
   await page.mouse.down()
@@ -110,12 +110,13 @@ test.describe('video timeline', () => {
   })
 
   test('Play plays the scenes with their sound and stops at the end', async ({ page }) => {
+    // the editor is a frame of the app: every frame counts into the top window
     await page.addInitScript(() => {
-      const w = window as Window & { __sources?: number }
-      w.__sources = 0
+      const top = window.top as Window & { __sources?: number }
+      if (window === window.top) top.__sources = 0
       const start = AudioBufferSourceNode.prototype.start
       AudioBufferSourceNode.prototype.start = function (...args: Parameters<typeof start>) {
-        w.__sources = (w.__sources ?? 0) + 1
+        top.__sources = (top.__sources ?? 0) + 1
         return start.apply(this, args)
       }
     })
@@ -140,7 +141,8 @@ test.describe('video timeline', () => {
     const timeline = frame.locator('[data-video-timeline]')
     const bar = timeline.locator('[data-time-bar="timed"]')
     const label = await bar.getAttribute('aria-label')
-    await dragBy(page, bar, 60)
+    // held past its fade's segment (0.5 s to 0.9 s of a bar to 1.2 s), short of its end edge
+    await dragBy(page, bar, 60, 0.8)
     await expect(bar).not.toHaveAttribute('aria-label', label!)
     await page.keyboard.press('ControlOrMeta+z')
     await expect(bar).toHaveAttribute('aria-label', label!)

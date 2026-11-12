@@ -146,7 +146,6 @@ describe('reading a HyperFrames composition', () => {
         },
         {
           kind: 'text',
-          name: 'h1',
           box: { x: 120, y: 240, width: 1040, height: 120, rotation: 0 },
           time: { start: 500, duration: 2500 },
           text: 'Morning at the harbour',
@@ -173,7 +172,6 @@ describe('reading a HyperFrames composition', () => {
         },
         {
           kind: 'text',
-          name: 'p',
           box: { x: 120, y: 400, width: 1040, height: 60, rotation: 0 },
           time: { start: 3500, duration: 2000 },
           text: 'Boats leave at seven',
@@ -208,6 +206,9 @@ describe('reading a HyperFrames composition', () => {
     expect(scene.advanceAfter).toBe(6000)
     const [band, title, note] = scene.elements as CanvasElement[]
     expect(band!.type).toBe('shape')
+    // a node's own id names it; one without keeps no name, so it is shown by its text
+    expect(band!.name).toBe('band')
+    expect(title!.name).toBeUndefined()
     expect(band!.time).toBeUndefined()
     expect(title!.type).toBe('text')
     expect(title!.time).toEqual({ start: 500, end: 3000 })

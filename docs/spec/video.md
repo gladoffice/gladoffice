@@ -261,8 +261,9 @@ sounds.ts`), a video element's own sound staying on its clip.
   the video is written without sound and the notice says so. The MediaRecorder fallback
   and GIF have no sound; the notice says so. The Export dialog has **Sound** (on by
   default when the document has any sound).
-- **Pages:** a video document's Export dialog starts with all its scenes (All); Current
-  page exports only the scene on screen (`components/dialogs/ExportDialog.test.ts`).
+- **Pages:** choosing Video or GIF in a video document's Export dialog picks all its scenes
+  (All); Current page then exports only the scene on screen
+  (`components/dialogs/ExportDialog.test.ts`).
 - A sound that cannot be decoded is skipped and named in the notice.
 
 Acceptance (`export/video/audio-plan.test.ts`, `audio-mix.test.ts`, `encoder.test.ts`, E2E
@@ -365,10 +366,14 @@ export is described (no licence text needed for a format).
     document: `apps/web/src/hyperframes.ts` sniffs without loading editor code (an
     `.html`/`.htm` file's first 256 KiB for a `data-composition-id` root; for a `.zip`,
     its central directory for `index.html` at the top or one folder down, and only that
-    entry's first 256 KiB, inflated with the browser's `DecompressionStream`), then loads
-    `@gladoffice/artboard/hyperframes` (`importHyperFrames`) and the model's `serializeDoc`
-    and opens the result as a new, unnamed `.glad` video named after the file, whose first
-    save asks where. What was left out is listed in the shell's notice ("Opened “…” as a
+    entry's first 256 KiB, inflated with the browser's `DecompressionStream`), then opens it
+    in the design editor as a new, unnamed `.glad` video named after the file (the tab a
+    video from the start), whose first save asks where: the file keeps the composition's
+    bytes and its type (`text/html` or `application/zip`), and the editor's file opening
+    (`mount.ts`) imports it with `importHyperFrames`. The shell loads none of the import:
+    code the shell and the editor both import would be split out of every artboard
+    editor's first open (section 2, Budgets). The editor reports what was left out
+    (`onCompositionNotes`, the `composition-notes` message), listed in the shell's notice ("Opened “…” as a
     new video. Left out: …"; the pptx import strip is per slide and does not fit). Every
     other `.html` and `.zip` keeps its routing (Code & Text, the archive viewer) and loads
     none of the import. Acceptance (`apps/web/tests/workspace-hyperframes.test.ts`): `an
