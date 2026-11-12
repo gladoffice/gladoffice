@@ -2484,4 +2484,5 @@ export default {
   'Editable document (.docx)': 'مستند قابل للتحرير (.docx)',
   'Edit image in a new tab': 'تحرير الصورة في علامة تبويب جديدة',
   'Edit in the Music editor': 'التحرير في محرر الموسيقى',
+  '{name} (edited)': '{name} (تم تحريره)',
 } satisfies Record<MessageKey, string>

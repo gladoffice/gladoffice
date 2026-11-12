@@ -2562,4 +2562,5 @@ export default {
   'Editable document (.docx)': 'Dokumen boleh diedit (.docx)',
   'Edit image in a new tab': 'Sunting imej dalam tab baharu',
   'Edit in the Music editor': 'Sunting dalam editor muzik',
+  '{name} (edited)': '{name} (disunting)',
 } satisfies Record<MessageKey, string>

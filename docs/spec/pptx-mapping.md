@@ -288,7 +288,10 @@ back the SVG, not the PNG`.
   Export writes it back with `addMedia` (media part, poster, `a:videoFile`/`a:audioFile`
   and `p14:media`). A poster that fails to load, or is not a bitmap `addPicture` takes,
   is left out like any other picture: the clip is still written. Loop, start automatically and volume live in the slide's timing in
-  PowerPoint and are not written yet. A linked clip, or one the browser cannot play,
+  PowerPoint and are not written yet. A page's background music is written as this
+  clip only: its `music` record (the edited score and the trim settings) stays in
+  `.glad`, a stated limit (owner decision, 2026-11-12: PPTX is an exchange format;
+  editors.md, Background music). A linked clip, or one the browser cannot play,
   shows its poster and is a hard trigger.
 
 #### Empty picture frames

@@ -165,3 +165,35 @@ describe('a malformed stored score is dropped and the library piece is used', ()
     ])
   })
 })
+
+describe('the trim settings round-trip through .glad and a malformed one is dropped', () => {
+  it('keeps five numbers in range and drops anything else', () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    const trim = { start: 1, end: 3, fadeIn: 0.5, fadeOut: 0, length: 10 }
+    const clip = (value: unknown) => {
+      const el = backgroundMusicElement({
+        src: WAV,
+        mimeType: 'audio/wav',
+        source: { piece: 'canon', name: 'Canon' },
+        options: { volume: 1, loop: true },
+        pageWidth: 800,
+        page: [],
+      })
+      ;(el.music as Record<string, unknown>).trim = value
+      return el
+    }
+    doc.pages[0]!.elements.push(
+      clip(trim),
+      clip({ ...trim, end: 0.5 }),
+      clip({ ...trim, end: 12 }),
+      clip({ ...trim, fadeIn: -1 }),
+      clip({ ...trim, length: 'long' }),
+      clip(7),
+    )
+    const back = parseGladOfficeFile(serializeDoc(doc)).pages[0]!.elements as MediaElement[]
+    expect(back.map((e) => e.music)).toEqual([
+      { piece: 'canon', name: 'Canon', trim },
+      ...Array.from({ length: 5 }, () => ({ piece: 'canon', name: 'Canon' })),
+    ])
+  })
+})
