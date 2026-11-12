@@ -7,7 +7,6 @@
  */
 import type { SaveFormat } from '@gladoffice/platform'
 import type { Channels } from '@gladoffice/audio-core'
-import { supportsOpus } from '@gladoffice/audio-core/encoders/opus-config'
 
 export type FormatId = 'wav' | 'wav24' | 'flac' | 'flac24' | 'mp3' | 'm4a' | 'ogg'
 
@@ -58,8 +57,9 @@ export async function availableFormats(
 ): Promise<SaveFormat[]> {
   const [aac, opus] = await Promise.all([
     encodes(aacConfig(rate, channels)),
-    // the encoder's own check: a format offered here is one Save As can write
-    supportsOpus(),
+    // the encoder's own check, so a format offered here is one Save As can write; loaded
+    // with the probe, never in the first open
+    import('@gladoffice/audio-core/encoders/opus-config').then((m) => m.supportsOpus()),
   ])
   const formats = FORMATS.filter(
     (f) =>
