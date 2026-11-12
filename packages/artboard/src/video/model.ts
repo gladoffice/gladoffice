@@ -106,7 +106,7 @@ const dataBytes = (src: string): number => {
 const AUDIO_DATA = /^data:audio\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,/i
 
 /** a clip's source: a built-in sound's id, or audio bytes as a data URL of at most 50 MB */
-export const validClipSrc = (v: unknown): boolean =>
+const validClipSrc = (v: unknown): boolean =>
   isSfxId(v) || (typeof v === 'string' && AUDIO_DATA.test(v) && dataBytes(v) <= CLIP_MAX_BYTES)
 
 /** a well-formed audio clip from a file (docs/spec/video.md, Audio tracks) */
@@ -232,7 +232,7 @@ export const RATE_MIN = 0.25
 export const RATE_MAX = 4
 
 /** a media element's clip settings, each in its range (absent fields at their defaults) */
-export interface ClipSettings {
+interface ClipSettings {
   offset: number
   rate: number
   muted: boolean

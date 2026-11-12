@@ -12,7 +12,7 @@ export interface StepRef {
 }
 
 /** an automatic step of a scene, where it starts and what it plays */
-export interface AutoStep extends StepRef {
+interface AutoStep extends StepRef {
   el: CanvasElement
   a: ElementAnimation
   /** ms on the scene's clock: the chain of delays (motion.md, 1.9) plus the element's start */
@@ -101,7 +101,7 @@ export function retime(
 }
 
 /** how a dragged time snaps (docs/spec/video.md, 3: on by default) */
-export interface SnapOptions {
+interface SnapOptions {
   /** times it snaps to (the playhead, other bars' edges, scene ends), ms */
   targets: readonly number[]
   /** the distance it snaps from, ms (a few pixels at the timeline's zoom) */
