@@ -1,6 +1,6 @@
 {
   "title": "ICO file: what it is and how to open or convert it | GladOffice",
-  "description": "ICO is the Windows icon format, also used for favicons. Learn how it holds several sizes, make one from any picture, or convert ICO to PNG in your browser.",
+  "description": "ICO is the Windows icon format, also used for favicons. Learn how it holds several sizes, make one from any image, or convert ICO to PNG in your browser.",
   "h1": "ICO",
   "name": "Windows icon",
   "lead": "An ICO file holds an icon at one or more sizes. Windows uses it for program and folder icons, and websites use it as the favicon shown in browser tabs.",
@@ -29,14 +29,14 @@
     },
     {
       "label": "Kind of file",
-      "value": "A small directory of pictures, each stored as a bitmap or as PNG",
+      "value": "A small directory of images, each stored as a bitmap or as PNG",
       "src": [
         "general: ICONDIR and ICONDIRENTRY structures, Microsoft documentation"
       ]
     },
     {
       "label": "Largest size",
-      "value": "256 × 256 px for each picture",
+      "value": "256 × 256 px for each image",
       "src": [
         "general: icon file format, Microsoft documentation"
       ]
@@ -46,8 +46,8 @@
     {
       "h2": "What an ICO file is",
       "paragraphs": [
-        "An ICO starts with a directory that lists its pictures: each one's width, height and colour depth, and where its data is. Windows and browsers pick the size that fits best, such as 16 px for a browser tab or 256 px for a large desktop icon.",
-        "Older icons store each picture as a bitmap with a separate one-bit mask. Since Windows Vista, a picture can also be a complete PNG, which keeps smooth transparency and is used for the 256 px size."
+        "An ICO starts with a directory that lists its images: each one's width, height and colour depth, and where its data is. Windows and browsers pick the size that fits best, such as 16 px for a browser tab or 256 px for a large desktop icon.",
+        "Older icons store each image as a bitmap with a separate one-bit mask. Since Windows Vista, an image can also be a complete PNG, which keeps smooth transparency and is used for the 256 px size."
       ],
       "src": [
         "general: icon file format, ICONDIR, AND mask and PNG-compressed entries, Microsoft documentation"
@@ -56,8 +56,8 @@
     {
       "h2": "What the Image app does with ICO",
       "paragraphs": [
-        "The Image app opens an ICO with the browser's own decoder. An icon with several sizes opens as one picture: the size your browser chooses. You can edit it, and File › Save As with **PNG Picture (.png)** gives a PNG with its transparency.",
-        "Save As **Windows Icon (.ico)** writes an ICO from any picture: four PNG pictures at 16, 32, 48 and 256 px, each the picture resized to fit its square, with the rest left transparent. File › Save of an opened icon writes it the same way."
+        "The Image app opens an ICO with the browser's own decoder. An icon with several sizes opens as one image: the size your browser chooses. You can edit it, and File › Save As with **PNG Image (.png)** gives a PNG with its transparency.",
+        "Save As **Windows Icon (.ico)** writes an ICO from any image: four PNG images at 16, 32, 48 and 256 px, each the image resized to fit its square, with the rest left transparent. File › Save of an opened icon writes it the same way."
       ],
       "src": [
         "apps/web/src/file-kind.ts picture",
@@ -73,7 +73,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Opens an ICO as one picture, saves ICO files at 16, 32, 48 and 256 px from any picture, and saves an icon as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA or BMP.",
+      "text": "Opens an ICO as one image, saves ICO files at 16, 32, 48 and 256 px from any image, and saves an icon as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA or BMP.",
       "src": [
         "apps/web/src/file-kind.ts picture",
         "packages/picture-editor/src/shell.svelte.ts FORMATS",
@@ -121,7 +121,7 @@
   "faq": [
     {
       "q": "How do I convert an ICO to PNG?",
-      "a": "Open the ICO in the Image app, choose File › Save As and pick **PNG Picture (.png)**. You get a PNG with its transparency. See [ICO to PNG](convert/ico-to-png).",
+      "a": "Open the ICO in the Image app, choose File › Save As and pick **PNG Image (.png)**. You get a PNG with its transparency. See [ICO to PNG](convert/ico-to-png).",
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_png",
         "packages/picture-editor/src/shell.svelte.ts SAVES typeFor",
@@ -137,7 +137,7 @@
     },
     {
       "q": "Can I make a favicon with the Image app?",
-      "a": "Yes. Open or draw a square picture and choose File › Save As with **Windows Icon (.ico)**. The icon holds the sizes 16, 32, 48 and 256 px. See [PNG to ICO](convert/png-to-ico).",
+      "a": "Yes. Open or draw a square image and choose File › Save As with **Windows Icon (.ico)**. The icon holds the sizes 16, 32, 48 and 256 px. See [PNG to ICO](convert/png-to-ico).",
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_ico",
         "packages/picture-editor/src/codec.ts icoBytes ICO_SIZES",

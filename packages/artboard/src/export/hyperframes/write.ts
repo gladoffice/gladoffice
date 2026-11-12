@@ -38,7 +38,7 @@ export interface LossyItem {
   what: Lossy
 }
 
-export interface Composition {
+interface Composition {
   /** the composition */
   html: string
   /** its media files by path (`media/…`) */
@@ -50,7 +50,7 @@ export interface Composition {
   vtt?: string
 }
 
-export interface CompositionOptions {
+interface CompositionOptions {
   /**
    * the static markup of a page (the HTML export's renderer, `renderPageMarkup`) with its
    * pictures and clips at `fileFor(url)`

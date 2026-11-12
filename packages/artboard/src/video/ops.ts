@@ -88,7 +88,7 @@ export function addAudioClip(clip: AudioClip): boolean {
 }
 
 /** the fields a clip's handles and popover change */
-export type ClipPatch = Partial<
+type ClipPatch = Partial<
   Pick<AudioClip, 'start' | 'duration' | 'offset' | 'volume' | 'fadeIn' | 'fadeOut' | 'loop'>
 >
 
@@ -167,7 +167,7 @@ function mediaIn(
 }
 
 /** what the bar's menu and the toolbar change of a clip */
-export type MediaClipPatch = Partial<MediaClip> & { volume?: number; loop?: boolean }
+type MediaClipPatch = Partial<MediaClip> & { volume?: number; loop?: boolean }
 
 /** change a clip's speed, mute, fades, volume or loop; a field set to undefined is removed */
 export function setMediaClip(id: string, patch: MediaClipPatch): void {

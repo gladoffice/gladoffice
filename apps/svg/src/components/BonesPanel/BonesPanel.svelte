@@ -11,18 +11,21 @@
     ReparentBoneCommand,
   } from '../../store/bone-commands'
   import { getEditor } from '../../store/editor.svelte'
-  import Icon from '../Icon.svelte'
-  import { boneEntries } from './tree'
+  import Icon, { NODE_ICONS } from '../Icon.svelte'
+  import { boneEntries, boneParts } from './tree'
 
   /**
    * The Bones tab (docs/spec/svg-bones.md, Editing): the bone tree with rename, reparent by
-   * drag and Delete, then the IK constraints with a bend toggle and a remove button each.
+   * drag and Delete, each bone's attached parts under it (a click selects the part), then
+   * the IK constraints with a bend toggle and a remove button each.
    */
   const editor = getEditor()
   const { t } = editor
 
   const project = $derived(editor.document.project)
   const entries = $derived(boneEntries(project))
+  const parts = $derived(boneParts(project))
+  const selectedParts = $derived(new Set(editor.selection.selectedIds))
   const selectedId = $derived(editor.selection.selectedBoneId)
   const constraints = $derived(project.ik ?? [])
   const targetIds = $derived(new Set(validIk(project).map((constraint) => constraint.targetId)))
@@ -120,6 +123,15 @@
   {#if entries.length === 0}
     <div class="empty-panel">
       <span>{t('bones.empty')}</span>
+      {#if editor.mode.mode !== 'design'}
+        <!-- the disabled Bone tool's tooltip, where its bones would be -->
+        <span
+          >{t('bones.toolDesignOnly', {
+            tool: t('bones.tool'),
+            shortcut: t('bones.toolKey'),
+          })}</span
+        >
+      {/if}
     </div>
   {:else}
     <!-- Dropping on the empty part of the tree makes the bone a root bone. -->
@@ -196,6 +208,32 @@
             <span class="bone-target-mark" title={t('bones.ikTarget')}>{t('bones.ikTarget')}</span>
           {/if}
         </div>
+        {#each parts.get(bone.id) ?? [] as partId (partId)}
+          {@const node = project.nodes[partId]}
+          <div
+            class={['layer-row', 'bone-part-row', selectedParts.has(partId) && 'is-selected']}
+            role="treeitem"
+            aria-level={depth + 2}
+            aria-selected={selectedParts.has(partId)}
+            aria-label={node.name}
+            tabindex="-1"
+            data-part-row={partId}
+            style:--svg-layer-depth={depth + 1}
+            onclick={() => editor.selection.select([partId])}
+            onkeydown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault()
+                event.stopPropagation()
+                editor.selection.select([partId])
+              }
+            }}
+          >
+            <span class="layer-type-icon" aria-hidden="true"
+              ><Icon name={NODE_ICONS[node.type]} /></span
+            >
+            <span class="layer-name">{node.name}</span>
+          </div>
+        {/each}
       {/each}
     </div>
     <div class="bones-actions">
@@ -223,7 +261,7 @@
               type="button"
               aria-label={t('bones.flipBendNamed', { name: constraint.name })}
               aria-pressed={constraint.bend < 0}
-              title={t('bones.flipBend')}
+              title={t('bones.flipBendHint')}
               disabled={constraint.boneIds.length < 2}
               onclick={() => editor.document.execute(FlipIkBendCommand(constraint.id))}
               ><Icon name="loop" /></button

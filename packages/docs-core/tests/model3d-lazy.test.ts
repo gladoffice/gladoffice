@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest'
 const repo = fileURLToPath(new URL('../../../', import.meta.url))
 /** what loads on use: three.js, core, the stale check, the 3D ops, passes, actions and tab group */
 const LAZY =
-  /^(three|@gladoffice\/scene3d-core|@gladoffice\/docs-core\/model3d\/(?:docx|poster))|model3d-actions|Model3dTurn|PictureTab3d|\/model3d\/(?:docx|poster)|^\.\/(?:docx|poster|model3d-ops)$/
+  /^(three|@gladoffice\/scene3d-core|@gladoffice\/docs-core\/model3d\/(?:docx|poster|lazy))|model3d-actions|Model3dTurn|PictureTab3d|\/model3d\/(?:docx|poster|lazy)|^\.\/(?:docx|poster|model3d-ops|lazy)$/
 /** Docs' 3D modules at rest: in its first open, with the Picture tab and the op catalog */
 const AT_REST = [
   'packages/docs-core/src/model3d/picture.ts',
@@ -20,7 +20,6 @@ const AT_REST = [
   'packages/docs-core/src/ai/tools.ts',
   'packages/docs-core/src/editor/extensions.ts',
   'apps/docs/src/renderer/model3d-open.ts',
-  'apps/docs/src/renderer/model3d-draw.ts',
   'apps/docs/src/renderer/document-controller.svelte.ts',
   'apps/docs/src/web-svelte/model3d-pick.ts',
   'apps/docs/src/web-svelte/PictureTab.svelte',
@@ -33,9 +32,11 @@ const AT_REST = [
 const ON_USE = new Set([
   'packages/docs-core/src/model3d/docx.ts',
   'packages/docs-core/src/model3d/poster.ts',
+  'packages/docs-core/src/model3d/lazy.ts',
   'packages/docs-core/src/ai/model3d-ops.ts',
   'apps/docs/src/web-svelte/PictureTab3d.svelte',
   'apps/docs/src/web-svelte/model3d-actions.ts',
+  'apps/docs/src/renderer/model3d-draw.ts',
   'apps/docs/src/web-svelte/Model3dTurn.svelte',
 ])
 

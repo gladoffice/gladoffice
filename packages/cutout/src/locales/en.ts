@@ -12,7 +12,7 @@ export const en = {
   downloading: 'Downloading… {percent}%',
   finding: 'Finding the subject…',
   failed: 'One-click remove does not work on this device. Try By color.',
-  cannotChange: 'This picture cannot be changed here.',
+  cannotChange: 'This image cannot be changed here.',
   colorToRemove: 'Color to remove',
   clickColor: 'Click the color to remove',
   tolerance: 'Tolerance',

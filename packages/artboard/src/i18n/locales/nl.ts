@@ -204,7 +204,7 @@ export default {
   Website: 'Website',
   App: 'App',
   Pages: 'Pagina’s',
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+  'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
     'Een zip met HTML-bestanden, afbeeldingen, design tokens en een README — open index.html, of geef het aan een ontwikkelaar of AI-agent om mee te bouwen.',
   Quality: 'Kwaliteit',
   'Transparent background': 'Transparante achtergrond',
@@ -460,7 +460,7 @@ export default {
   'Zoom level': 'Zoomniveau',
   'Fit width': 'Aanpassen aan breedte',
   'Could not load template': 'Het sjabloon kon niet worden geladen',
-  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+  'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} afbeeldingen konden niet worden gedownload. Controleer de verbinding en open de sjabloon opnieuw.',
   '{count} pages': '{count} pagina’s',
   'No templates available.': 'Geen sjablonen beschikbaar.',
@@ -481,7 +481,8 @@ export default {
   'Add a supporting line of body text': 'Voeg een ondersteunende regel lopende tekst toe',
   'Font combinations': 'Lettertypecombinaties',
   'Could not import {name}': '{name} kon niet worden geïmporteerd',
-  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
+  'Some parts of {name} could not be imported.':
+    'Sommige onderdelen van {name} konden niet worden geïmporteerd.',
   Uploads: 'Uploads',
   'Upload images': 'Afbeeldingen uploaden',
   'or drop files here': 'of sleep bestanden hierheen',
@@ -743,7 +744,7 @@ export default {
   'Click to add title': 'Klik om een titel toe te voegen',
   'Click to add subtitle': 'Klik om een ondertitel toe te voegen',
   'Click to add text': 'Klik om tekst toe te voegen',
-  'Paste as picture': 'Plakken als afbeelding',
+  'Paste as image': 'Plakken als afbeelding',
   'Slide Sorter': 'Diasorteerder',
   Normal: 'Normaal',
   'Chart styles': 'Grafiekstijlen',
@@ -860,17 +861,16 @@ export default {
     'Kies “Opslaan als PDF” als printer om een PDF met echte tekst op te slaan.',
   // ── format background
   'Format background': 'Achtergrond opmaken',
-  Picture: 'Afbeelding',
-  'Insert picture': 'Afbeelding invoegen',
-  'Remove picture': 'Afbeelding verwijderen',
-  'Background picture': 'Achtergrondafbeelding',
+  'Insert image': 'Afbeelding invoegen',
+  'Remove image': 'Afbeelding verwijderen',
+  'Background image': 'Achtergrondafbeelding',
   Stretch: 'Uitrekken',
   Tile: 'Tegelen',
   Transparency: 'Transparantie',
   'Hide background graphics': 'Achtergrondafbeeldingen verbergen',
   'Reset background': 'Achtergrond opnieuw instellen',
   'Background applied to all pages': 'Achtergrond toegepast op alle pagina’s',
-  'That file is not a picture': 'Dat bestand is geen afbeelding',
+  'That file is not an image': 'Dat bestand is geen afbeelding',
   // ── paragraph
   'Decrease list level': 'Lijstniveau verlagen',
   'Increase list level': 'Lijstniveau verhogen',
@@ -905,7 +905,7 @@ export default {
   'Resume timer': 'Timer hervatten',
   Time: 'Tijd',
   // ── context menus
-  'Save as picture…': 'Opslaan als afbeelding…',
+  'Save as image…': 'Opslaan als afbeelding…',
   'Press {key} to paste': 'Druk op {key} om te plakken',
   // ── slide master
   'Slide Master': 'Diamodel',
@@ -1097,7 +1097,7 @@ export default {
   Recording: 'Opname',
   'Stop recording': 'Opname stoppen',
   'Remove background': 'Achtergrond verwijderen',
-  'Edit picture': 'Afbeelding bewerken',
+  'Edit image': 'Afbeelding bewerken',
   SmartArt: 'SmartArt',
   'Vertical List': 'Verticale lijst',
   'Basic Process': 'Eenvoudig proces',
@@ -1144,7 +1144,7 @@ export default {
   'By paragraph': 'Op alinea',
   'Paste: keep source formatting': 'Plakken: bronopmaak behouden',
   'Format background…': 'Achtergrond opmaken…',
-  'Change background picture…': 'Achtergrondafbeelding wijzigen…',
+  'Change background image…': 'Achtergrondafbeelding wijzigen…',
   'Text box options': 'Opties voor tekstvak',
   Autofit: 'Automatisch aanpassen',
   'Do not Autofit': 'Niet automatisch aanpassen',
@@ -1201,7 +1201,7 @@ export default {
   'Dark variation': 'Donkere variatie',
   down: 'omlaag',
   up: 'omhoog',
-  'Picture or texture fill': 'Afbeeldings- of textuuropvulling',
+  'Image or texture fill': 'Afbeeldings- of textuuropvulling',
   'Shape styles': 'Vormstijlen',
   'Colored outline': 'Gekleurde contour',
   'Colored fill': 'Gekleurde opvulling',
@@ -1494,7 +1494,7 @@ export default {
   // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Geëxporteerd. Niet ingesloten, dus andere apparaten kunnen een ander lettertype tonen: {fonts}',
-  'Exported. Text in {fonts} is part of the page picture, not selectable text':
+  'Exported. Text in {fonts} is part of the page image, not selectable text':
     'Geëxporteerd. Tekst in {fonts} maakt deel uit van de paginaafbeelding en is niet selecteerbaar',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}': 'Presentatieconverter downloaden… {percent}',
@@ -1510,15 +1510,15 @@ export default {
   'Replaces every slide': 'Vervangt alle dia’s',
   'Template applied. Moved to the notes: {count}.':
     'Sjabloon toegepast. Verplaatst naar de notities: {count}.',
-  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+  'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Sjabloon toegepast. Afbeeldingen of objecten zonder kader, op hun formaat gehouden: {count}.',
-  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
     'Sjabloon toegepast. Verplaatst naar de notities: {notes}. Afbeeldingen of objecten op hun formaat gehouden: {placed}.',
   'Apply to every page': 'Toepassen op alle pagina’s',
   'Apply to this page': 'Toepassen op deze pagina',
   'Template applied. Text with no place in it is on new pages: {count}.':
     'Sjabloon toegepast. Tekst zonder plek in het sjabloon staat op nieuwe pagina’s: {count}.',
-  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.':
     'Sjabloon toegepast. Tekst zonder plek in het sjabloon staat op nieuwe pagina’s: {pages}. Afbeeldingen of objecten op hun formaat gehouden: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'Themakleuren',
@@ -1611,8 +1611,8 @@ export default {
   'Styles for you': 'Stijlen voor jou',
   'Which do you like more?': 'Welke vind je mooier?',
   'Round {n}': 'Ronde {n}',
-  'The first picture': 'De eerste afbeelding',
-  'The second picture': 'De tweede afbeelding',
+  'The first image': 'De eerste afbeelding',
+  'The second image': 'De tweede afbeelding',
   'Start again': 'Opnieuw beginnen',
   'Back to the template’s design': 'Terug naar het ontwerp van het sjabloon',
   'Another template’s layout; your content stays.':
@@ -1622,8 +1622,7 @@ export default {
   'The design could not be changed.': 'Het ontwerp kon niet worden gewijzigd.',
   'Reset design': 'Ontwerp herstellen',
   Suggested: 'Voorgesteld',
-  'Suggested pictures could not be loaded.':
-    'Voorgestelde afbeeldingen konden niet worden geladen.',
+  'Suggested images could not be loaded.': 'Voorgestelde afbeeldingen konden niet worden geladen.',
   Looks: 'Kenmerken',
   'Search looks': 'Kenmerken zoeken',
   'Loading looks…': 'Kenmerken laden…',
@@ -1832,7 +1831,7 @@ export default {
   'Drawings per second': 'Tekeningen per seconde',
   Drawings: 'Tekeningen',
   'Ken Burns': 'Ken Burns',
-  'Slowly pushes in and pans across a picture.': 'Zoomt langzaam in en pant over een afbeelding.',
+  'Slowly pushes in and pans across an image.': 'Zoomt langzaam in en pant over een afbeelding.',
   Falling: 'Vallend',
   'Snow, petals, leaves or bubbles drift across it.':
     'Sneeuw, bloemblaadjes, bladeren of bellen drijven eroverheen.',
@@ -1902,7 +1901,7 @@ export default {
   'Grid columns': 'Rasterkolommen',
   'Its columns rise into place one after another.': 'De kolommen stijgen een voor een op hun plek.',
   Parts: 'Delen',
-  'The parts of a picture or group appear one by one.':
+  'The parts of an image or group appear one by one.':
     'De delen van een afbeelding of groep verschijnen een voor een.',
   'Each part': 'Elk deel',
   Fan: 'Waaier',
@@ -1954,7 +1953,7 @@ export default {
   Speed: 'Snelheid',
   Gap: 'Tussenruimte',
   'Deep fry': 'Diepgebakken',
-  'Colors pulse and the picture jitters.': 'Kleuren pulseren en de afbeelding trilt.',
+  'Colors pulse and the image jitters.': 'Kleuren pulseren en de afbeelding trilt.',
   Blink: 'Knipperen',
   'Blinks on and off, as on old web pages.': 'Knippert aan en uit, zoals op oude webpagina’s.',
   Rate: 'Frequentie',
@@ -1987,7 +1986,7 @@ export default {
   'Rises and casts a deeper shadow under the pointer.':
     'Komt omhoog en werpt een diepere schaduw onder de aanwijzer.',
   'Zoom in frame': 'Inzoomen in kader',
-  'The picture grows a little inside its frame.':
+  'The image grows a little inside its frame.':
     'De afbeelding groeit een beetje binnen zijn kader.',
   Fill: 'Vulling',
   'Fills with color from the side the pointer comes in.':
@@ -2006,7 +2005,7 @@ export default {
   'Pull out': 'Uitzoomen',
   'The camera starts close and pulls back.': 'De camera begint dichtbij en trekt zich terug.',
   '2.5D parallax': '2,5D-parallax',
-  'Only the pictures move, cut-outs apart from their ground.':
+  'Only the images move, cut-outs apart from their ground.':
     'Alleen de afbeeldingen bewegen, uitsneden los van hun achtergrond.',
   'The new page fades in.': 'De nieuwe pagina verschijnt geleidelijk.',
   'The new page pushes the old one off.': 'De nieuwe pagina duwt de oude weg.',
@@ -2113,6 +2112,8 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'Deze browser kan geen geluid in een video schrijven, dus deze video heeft geen geluid.',
   'An animated GIF has no sound.': 'Een geanimeerde GIF heeft geen geluid.',
+  'An animated picture from another app is shown still in the video.':
+    'An animated picture from another app is shown still in the video.',
   'Some sounds could not be read and are left out: {names}':
     'Sommige geluiden konden niet worden gelezen en zijn weggelaten: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2201,7 +2202,7 @@ export default {
   'Appears row by row, as if woven.': 'Verschijnt rij voor rij, als geweven.',
   'Row height': 'Rijhoogte',
   'Slides in leaning, then kicks level.': 'Schuift scheef binnen en wipt dan recht.',
-  'A divider sweeps across to show the picture after.':
+  'A divider sweeps across to show the image after.':
     'Een scheidingslijn veegt over de afbeelding om het ‘na’-beeld te tonen.',
   'Stops at': 'Stopt bij',
   'Handle color': 'Kleur handvat',
@@ -2337,7 +2338,7 @@ export default {
   'Sprayed on, as with a spray can.': 'Opgespoten, zoals met een spuitbus.',
   Stencil: 'Sjabloon',
   'Pixel resolve': 'Pixelresolutie',
-  'Blocky pixels halve in size until the picture is sharp.':
+  'Blocky pixels halve in size until the image is sharp.':
     'Grove pixels worden steeds half zo groot tot het beeld scherp is.',
   'Start block': 'Beginblok',
   Steps: 'Stappen',
@@ -2356,7 +2357,7 @@ export default {
     'Gesplitste kleurstroken springen en klikken dan vast op hun plek.',
   Slices: 'Stroken',
   'CRT on': 'CRT aan',
-  'Switches on like an old screen: a line opens to the picture.':
+  'Switches on like an old screen: a line opens to the image.':
     'Gaat aan als een oud scherm: een lijn opent zich naar het beeld.',
   Scanlines: 'Scanlijnen',
   'Smear in': 'Veegingang',
@@ -2469,7 +2470,7 @@ export default {
   Original: 'Oorspronkelijk',
   'Focal point': 'Focuspunt',
   'Set focal point': 'Focuspunt instellen',
-  'Click the picture where its subject is': 'Klik op het onderwerp in de afbeelding',
+  'Click the image where its subject is': 'Klik op het onderwerp in de afbeelding',
   'Sticky call to action': 'Vaste actieknop',
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Laptop',
@@ -2529,18 +2530,18 @@ export default {
   'Send to AI': 'Naar AI verzenden',
   'Sent. Ask {name} to check your annotations.':
     'Verzonden. Vraag {name} om je annotaties te bekijken.',
-  'The annotated picture could not be made. Try again.':
+  'The annotated image could not be made. Try again.':
     'De afbeelding met annotaties kon niet worden gemaakt. Probeer het opnieuw.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Annotaties op pagina {page}: {marks} markeringen, {pins} spelden',
   'Too many marks to send. Remove some and try again.':
     'Te veel markeringen om te verzenden. Verwijder er een paar en probeer het opnieuw.',
-  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+  'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
     'Het model in je AI-instellingen kan geen afbeeldingen lezen: het krijgt je markeringen en notities alleen als tekst.',
   'Measured text': 'Tekst opgemeten',
-  'Found {count} pictures': '{count} afbeeldingen gevonden',
-  'Replaced a picture': 'Een afbeelding vervangen',
-  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+  'Found {count} images': '{count} afbeeldingen gevonden',
+  'Replaced an image': 'Een afbeelding vervangen',
+  'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Klik op het onderwerp in de afbeelding, of verplaats het punt met de pijltoetsen en druk op Enter',
   'Copy error details': 'Foutdetails kopiëren',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
@@ -2586,7 +2587,7 @@ export default {
   'Slides with their notes': 'Dia’s met hun notities',
   Word: 'Word',
   'Editable document (.docx)': 'Bewerkbaar document (.docx)',
-  'Edit picture in a new tab': 'Afbeelding in een nieuw tabblad bewerken',
+  'Edit image in a new tab': 'Afbeelding in een nieuw tabblad bewerken',
   'Edit in the Music editor': 'Bewerken in de muziekeditor',
   // ── 3D models (English until translated)
   '3D models': '3D-modellen',

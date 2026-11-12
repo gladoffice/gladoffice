@@ -1,12 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
+import { sampledProjectAt } from '../engine/apply'
 import { isConvertibleToPath } from '../engine/to-path'
 import { createGroup } from '../model/factories'
-import { findParentId } from '../model/geometry'
-import type { NodeId, Project, SceneNode } from '../model/types'
-import type { Command } from './commands'
+import {
+  applyMatrix,
+  findParentId,
+  getNodeParentWorldMatrix,
+  invertMatrix,
+} from '../model/geometry'
+import type { NodeId, Project, SceneNode, Vec2 } from '../model/types'
+import { SetNodePropsCommand } from './commands'
+import type { Command, NodePropsPatch } from './commands'
 import type { ClipboardSnapshot, Editor } from './editor.svelte'
 import { ConvertToPathCommand } from './path-commands'
-import { GroupCommand, RemoveNodesCommand, UngroupCommand } from './structure-commands'
+import {
+  ArrangeCommand,
+  GroupCommand,
+  RemoveNodesCommand,
+  UngroupCommand,
+  type ArrangeDirection,
+} from './structure-commands'
 
 function topLevelIds(project: Project, ids: NodeId[]): NodeId[] {
   const selected = new Set(ids.filter((id) => project.nodes[id]))
@@ -144,7 +157,14 @@ export function pasteClipboard(editor: Editor): void {
   editor.selection.select(cloned.roots)
 }
 
-export function duplicateSelection(editor: Editor): void {
+/**
+ * Copies the selected layers beside themselves and selects the copies. Alt-drag passes
+ * `offset: 0` and its move's `mergeKey`, so the copy and the move are one undo step.
+ */
+export function duplicateSelection(
+  editor: Editor,
+  { offset = 10, mergeKey }: { offset?: number; mergeKey?: string } = {},
+): void {
   const project = editor.document.project
   const roots = topLevelIds(project, editor.selection.selectedIds)
   if (roots.length === 0) return
@@ -153,15 +173,72 @@ export function duplicateSelection(editor: Editor): void {
     nodes: collectSubtrees(project, roots),
     parents: Object.fromEntries(roots.map((id) => [id, findParentId(project, id)])),
   }
-  const cloned = cloneSnapshot(source, 10)
+  const cloned = cloneSnapshot(source, offset)
   const placements = new Map<NodeId, { parentId: NodeId | null; afterId: NodeId }>()
   roots.forEach((oldId, index) => {
     placements.set(cloned.roots[index], { parentId: findParentId(project, oldId), afterId: oldId })
   })
   const command = AddSnapshotCommand(cloned, placements)
   command.label = roots.length === 1 ? 'Duplicate layer' : 'Duplicate layers'
+  if (mergeKey) command.mergeKey = mergeKey
   editor.document.execute(command)
   editor.selection.select(cloned.roots)
+}
+
+/** Copy, then delete, as one undo step for the delete. */
+export function cutSelection(editor: Editor): void {
+  const ids = editor.selection.selectedIds
+  if (ids.length === 0) return
+  copySelection(editor)
+  const command = RemoveNodesCommand(ids)
+  command.label = ids.length === 1 ? 'Cut layer' : 'Cut layers'
+  editor.document.execute(command)
+  editor.selection.clear()
+}
+
+/** Every visible, unlocked top-level layer. */
+export function selectAll(editor: Editor): void {
+  const project = editor.document.project
+  editor.selection.select(
+    project.rootIds.filter((id) => {
+      const node = project.nodes[id]
+      return node !== undefined && node.visible && !node.locked
+    }),
+  )
+}
+
+/** Bring forward, send backward, to front or to back. */
+export function arrangeSelection(editor: Editor, direction: ArrangeDirection): void {
+  const ids = editor.selection.selectedIds
+  if (ids.length > 0) editor.document.execute(ArrangeCommand(ids, direction))
+}
+
+/**
+ * Moves the selected unlocked layers by a distance on the artboard, as shown at the
+ * playhead (Animate mode keys it like a drag). One call is one undo step.
+ */
+export function nudgeSelection(editor: Editor, delta: Vec2): void {
+  // Sampled values, without the bone pose folded in: a part keeps its own transform.
+  const project = sampledProjectAt(editor.document.project, editor.playback.currentTime)
+  const patches: Record<NodeId, NodePropsPatch> = {}
+  for (const id of topLevelIds(project, editor.selection.selectedIds)) {
+    const node = project.nodes[id]
+    const inverse = node && !node.locked && invertMatrix(getNodeParentWorldMatrix(project, id))
+    if (!node || !inverse) continue
+    const origin = applyMatrix(inverse, { x: 0, y: 0 })
+    const point = applyMatrix(inverse, delta)
+    patches[id] = {
+      transform: {
+        x: node.transform.x + point.x - origin.x,
+        y: node.transform.y + point.y - origin.y,
+      },
+    }
+  }
+  const ids = Object.keys(patches)
+  if (ids.length === 0) return
+  const command = SetNodePropsCommand(ids, patches)
+  command.label = 'Nudge selection'
+  editor.document.execute(command)
 }
 
 export function deleteSelection(editor: Editor): void {

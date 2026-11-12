@@ -1,12 +1,12 @@
 {
   "title": "Convert WebP to PDF free, in your browser, no upload | GladOffice",
-  "description": "Turn WebP pictures saved from websites into a PDF on your own device. One picture per page, no extra compression, fitted or on A4 or Letter. Free, no upload.",
+  "description": "Turn WebP images saved from websites into a PDF on your own device. One image per page, no extra compression, fitted or on A4 or Letter. Free, no upload.",
   "h1": "Convert WebP to PDF",
-  "lead": "Put WebP pictures, such as images saved from web pages, into a PDF you can print, send or upload. Your browser decodes them, so nothing is uploaded.",
+  "lead": "Put WebP images, such as images saved from web pages, into a PDF you can print, send or upload. Your browser decodes them, so nothing is uploaded.",
   "app": "pdf",
   "why": {
     "h2": "Why convert WebP to PDF",
-    "text": "Many websites serve their pictures as WebP, so a picture you save from a page often ends in `.webp`. Upload forms, printers and older programs often refuse WebP but accept PDF.",
+    "text": "Many websites serve their images as WebP, so an image you save from a page often ends in `.webp`. Upload forms, printers and older programs often refuse WebP but accept PDF.",
     "src": [
       "general: WebP use on the web and support in other programs, Google WebP documentation"
     ]
@@ -36,7 +36,7 @@
     },
     {
       "title": "Choose the page size",
-      "text": "Under Pictures, choose **Fit the picture**, **A4** or **Letter**.",
+      "text": "Under Images, choose **Fit the image**, **A4** or **Letter**.",
       "src": [
         "apps/pdf/src/locales/en.json addFiles.imagePage, addFiles.imageFit, addFiles.sizeA4, addFiles.sizeLetter"
       ]
@@ -52,7 +52,7 @@
   ],
   "kept": [
     {
-      "text": "The picture as your browser shows it, at its full pixel size.",
+      "text": "The image as your browser shows it, at its full pixel size.",
       "src": [
         "apps/pdf/src/engine/text/util/imagePicking.ts decodeToRgba",
         "apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"
@@ -87,7 +87,7 @@
       ]
     },
     {
-      "text": "With **Fit the picture**, the page size counts 96 pixels per inch.",
+      "text": "With **Fit the image**, the page size counts 96 pixels per inch.",
       "src": [
         "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"
       ]
@@ -104,21 +104,21 @@
     },
     {
       "q": "Can I mix WebP with JPG and PNG in one PDF?",
-      "a": "Yes. The Combine files dialog takes PNG, JPEG, GIF, BMP and WebP pictures together, along with PDFs and Office files.",
+      "a": "Yes. The Combine files dialog takes PNG, JPEG, GIF, BMP and WebP images together, along with PDFs and Office files.",
       "src": [
         "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS"
       ]
     },
     {
       "q": "What happens to an animated WebP?",
-      "a": "It becomes one still page. To use another frame, save that frame as a picture in another program first.",
+      "a": "It becomes one still page. To use another frame, save that frame as an image in another program first.",
       "src": [
         "general: HTML Standard, drawImage uses the first frame of an animated image"
       ]
     },
     {
       "q": "Is the WebP compressed again?",
-      "a": "No. The decoded picture is stored without JPEG compression. Use Home › Compress afterwards if you need a smaller file.",
+      "a": "No. The decoded image is stored without JPEG compression. Use Home › Compress afterwards if you need a smaller file.",
       "src": [
         "apps/pdf/src/engine/pdfium/objects.ts createImageObject",
         "apps/pdf/src/locales/en.json ribbon.hints.compress"

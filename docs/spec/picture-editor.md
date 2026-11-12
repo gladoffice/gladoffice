@@ -4,12 +4,18 @@
 
 Owner decisions, 2026-11-03, 2026-11-10 and 2026-11-11. One core, two entries:
 
-1. **Edit picture** on any picture in every editor (the picture's right-click menu in
+The app's name is **Image** and its New link slug is `image` (`#/new/image`; owner decision
+2026-11-11). Everything the user reads says image, not picture: the Home card, the tab,
+**Edit image** and the image library. Internally the kind id stays `picture` (the package
+`@gladoffice/picture-editor`, CSS classes, tokens, file names and test ids) until the
+internal rename in `TODO.md`; `#/new/picture` and `#/new/photo` stay as aliases.
+
+1. **Edit image** on any picture in every editor (the picture's right-click menu in
    Docs, Sheets, Slides, Design, Website & App and PDF) opens the editor full screen as a
    modal, like Remove Background (editors.md, Remove Background). **Apply** replaces the
    picture in the host as one undo step; **Cancel**, Escape or the host's abort changes
    nothing.
-2. **Picture**, a standalone editor kind on Home (shell.md, Home), opens and saves local
+2. **Image** (kind id `picture`), a standalone editor kind on Home (shell.md, Home), opens and saves local
    image files in a normal tab, with the shared File menu and Quick access (shell.md,
    Shared editor File menu) like every other editor.
 
@@ -30,7 +36,7 @@ draws, takes input and calls it.
   Escape or abort, like `openRemoveBackground`. The host applies the blob through its own
   undoable picture replacement (the same one Remove Background uses), so the change is one
   undo step there.
-- `@gladoffice/picture-editor/shell` is the Picture kind's `mountEditor` (architecture.md,
+- `@gladoffice/picture-editor/shell` is the Image kind's `mountEditor` (architecture.md,
   editor contract), mounted in the shell page like Code & Text and Music: the File row
   (File menu and Quick access) above the editor; Save writes the file's own format (PNG,
   JPEG, WebP, AVIF, TIFF, PSD or GIF; a BMP, ICO, SVG or HEIC saves as PNG beside it and
@@ -284,7 +290,7 @@ form of the platform.
 | Ctrl+0; Ctrl+1, Ctrl+Alt+0; Ctrl+=, Ctrl+−   | fit; 100 %; zoom in, out (`+` and `−` alone too)                                                                                          |
 | Space (held); Ctrl+Space (held)              | the hand; the zoom tool                                                                                                                   |
 | Enter; Escape                                | commit (transform, crop, text with Ctrl, outlines, a dialog's OK); cancel                                                                 |
-| Ctrl+S, Ctrl+Shift+S                         | Save, Save As (Picture tab only; the shared File menu's own keys)                                                                         |
+| Ctrl+S, Ctrl+Shift+S                         | Save, Save As (Image tab only; the shared File menu's own keys)                                                                           |
 | ?                                            | the Keyboard shortcuts list                                                                                                               |
 
 - **Keys a browser keeps:** a page in a normal browser tab never receives Ctrl+T, Ctrl+N,
@@ -314,14 +320,14 @@ form of the platform.
 - Every undo step carries a name key (`Step.label`), which the History panel shows; a step
   can change the picture's size (Crop).
 
-## Picture library (owner, 2026-11-11)
+## Image library (owner, 2026-11-11)
 
-The editor reaches every picture of the picture library (packages/templates/IMAGES.md §12;
+The editor reaches every picture of the image library (packages/templates/IMAGES.md §12;
 editors.md, Library pictures), all kinds, through a **library browser**:
 
-- **Open from picture library** (Picture tab only: the File menu, next to Open): opens the
+- **Open from image library** (Image tab only: the File menu, next to Open): opens the
   chosen picture as a new picture document in a new tab, at its own size.
-- **Insert from picture library** (the Image menu; Picture tab and Edit picture modal):
+- **Insert from image library** (the Image menu; Image tab and Edit image modal):
   places the chosen picture as a new layer named after it, centred and scaled down to fit
   as Add picture as layer does, makes it the active layer and chooses the Move tool, so it
   can be moved and transformed at once. One undo step.
@@ -466,13 +472,13 @@ such a file is first opened or saved; the first bytes decide, not the name.
   name and its format; it is not reopened on the icon (which is at most 256 px). The same
   holds for any Save As target that cannot hold the picture at its size; Export frames is
   an export already. Acceptance: `Save As ICO writes the icon and leaves the picture and
-  its tab as they were`. **BMP out:** 32-bit BGRA
+its tab as they were`. **BMP out:** 32-bit BGRA
   (`BITMAPV4HEADER`), uncompressed. Our own code (`formats/ico.ts`, `formats/bmp.ts`); a BMP
   or ICO file now saves in its own format.
 - **GIF in as frames:** an animated GIF opens with each frame as a layer (the frames
   composed, so each layer is the full picture at that moment), bottom first, through
   `gifuct-js` (MIT, about 6 KB) in the format worker. A still GIF opens as before.
-- **Export frames…** (File menu, Picture tab): the layers as `frame-001.png` … in one ZIP
+- **Export frames…** (File menu, Image tab): the layers as `frame-001.png` … in one ZIP
   (`fflate`, already in the repository), handed to the shell's export.
 - **Quality** on Save As JPEG, WebP and AVIF: a slider 1–100 (default 90, AVIF 60) in a
   small dialog before the file is written, with the resulting file size shown. Save keeps
@@ -482,8 +488,8 @@ such a file is first opened or saved; the first bytes decide, not the name.
   stepped halving when shrinking below half) through the step that changes the picture's
   size. One undo step. The dialog loads on use.
 - OpenEXR and Radiance HDR come later. Batch convert, resize and compress is the conversions
-  work (conversions.md, Batch pictures), built on these exports.
-- The Picture kind's file pickers and the system file handlers list the new types (shell.md,
+  work (conversions.md, Batch images), built on these exports.
+- The Image kind's file pickers and the system file handlers list the new types (shell.md,
   Files; the manifest).
 
 Acceptance (`tests/formats.test.ts`): `TGA round-trips the pixels, compressed and not, with
@@ -491,7 +497,7 @@ and without alpha`, `the first bytes tell TGA, PDF, camera RAW and JPEG XL`, `a 
 opens as its largest embedded JPEG, turned as the file says`, `a RAW without a preview says
 so`, `JPEG XL opens where the browser decodes it and says why where it does not`, `a PDF
 page opens as a picture at the chosen page`; E2E `picture-editor-formats.spec.ts`: `a TGA
-and a page of a PDF open in the Picture tab and the picture saves as TGA`;
+and a page of a PDF open in the Image tab and the picture saves as TGA`;
 `tools/tests/check-web-build.test.mjs`: the existing `the picture formats stay out of the
 picture editor's first open` covers the new modules.
 
@@ -561,7 +567,7 @@ The picture editor works with the AI as Docs, Sheets, Slides, PDF and Music do
 (agent-editors.md: shared catalogs, guides, the `*_read` / `*_apply` conventions; ai.md).
 Every AI control is hidden until a provider is configured; AI edits go through the same
 undoable operations as the user's own. Nothing of this is in the editor's first open: the
-agent surface (`src/agent/`) loads when the assistant first talks to a Picture tab or the
+agent surface (`src/agent/`) loads when the assistant first talks to an Image tab or the
 CLI/MCP tool is first called.
 
 - **Read** (`image_read {section?}`): the picture as compact text: its size, the layers
@@ -594,8 +600,8 @@ CLI/MCP tool is first called.
     existing `picture_search`).
 - **Guide** (`guide("image", <group>)`): the fields of each group, generated from the same
   op definitions the validator uses (agent-editors.md, Guides and the token budget).
-- **In the app:** the assistant's dock lists the Picture tab like the other editors; its
-  tools are `image_read`, `image_apply` and the existing `picture_search`. The Edit picture
+- **In the app:** the assistant's dock lists the Image tab like the other editors; its
+  tools are `image_read`, `image_apply` and the existing `picture_search`. The Edit image
   modal has no assistant (it is a quick edit).
 - **CLI and MCP** (`packages/cli`): `gladoffice image read|apply <file>` and the MCP tools
   `image_read`, `image_apply`, `guide("image", …)` work on a picture file on disk (PNG,
@@ -626,19 +632,19 @@ Acceptance (`packages/picture-editor/tests/agent.test.ts`, `packages/cli/tests`)
 Rule: quick edits happen in the full-screen modal; deep edits in a **linked tab**, whose
 Save writes back into the host document (shell.md, Linked tabs).
 
-- **Edit picture** in every host (the picture's right-click menu and the modal's head)
+- **Edit image** in every host (the picture's right-click menu and the modal's head)
   gets **Open in a new tab**: the picture, with the modal's unsaved changes when it comes
-  from the modal (the modal then closes without applying), opens in a Picture tab linked
+  from the modal (the modal then closes without applying), opens in an Image tab linked
   to that picture of that document.
 - In the linked tab **Save** (Ctrl/⌘+S) writes the picture back into the host document
   as one undoable change there (the replacement Apply uses; PNG, or JPEG as Apply
   decides); the tab stays open and is clean. **Save As** saves a file and leaves the link
   as it is. The tab's title is the host document's name with the picture's; a chip beside
   the File row says "Linked to <document>" and goes to the host tab on a click.
-- The host tab shows a notice after each save ("Picture updated from its editing tab",
+- The host tab shows a notice after each save ("Image updated from its editing tab",
   with Undo).
 - **The host is closed:** the linked tab says so once ("<document> was closed: Save will
-  ask for a file"), drops the link and becomes an ordinary unsaved Picture tab.
+  ask for a file"), drops the link and becomes an ordinary unsaved Image tab.
 - **The picture is gone** (deleted, or its slide or page): Save says "The picture is no
   longer in <document>" and offers Save As; undoing the deletion in the host makes Save
   work again (the link is to the element's id, not its position).
@@ -682,7 +688,7 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
   `irot` and `imir` in the order the file lists them, a camera RAW preview's EXIF
   orientation; where the browser decodes (JPEG, Safari's HEIC) it already does.
   Acceptance: `a TIFF is turned as its Orientation tag says`, `a HEIC is rotated and
-  mirrored as its irot and imir say, once`.
+mirrored as its irot and imir say, once`.
 - **PSD** (ag-psd, MIT) opens as its layers with their names, visibility and opacity, each
   placed at its offset on a layer the size of the picture; a group's layers open in its
   place. Since the full picture editor (2026-11-12; Full picture editor, Layer model)
@@ -710,7 +716,7 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
   open and the message says to use Safari, or Chrome or Edge on Windows or macOS.
 - Every format module is served from our own origin (architecture.md, no third-party
   requests); licences are in NOTICE and the build's third-party notices.
-- **From the system:** the Picture kind opens .heic, .heif, .tif, .tiff and .psd from the
+- **From the system:** the Image kind opens .heic, .heif, .tif, .tiff and .psd from the
   installed web app's file handlers (the manifest lists only these pictures: the formats
   the system's own viewers often cannot open). The desktop app registers no picture types.
 
@@ -825,7 +831,7 @@ Adjustments and history (`tests/adjust.test.ts`, `tests/history-panel.test.ts`):
 - `the history panel lists every step and a click jumps back and forward`
 - `a change after jumping back drops the undone steps`
 
-Picture library (`tests/library.test.ts`):
+Image library (`tests/library.test.ts`):
 
 - `the library browser filters by kind, orientation, colour and transparent background`
 - `a subject chip searches that subject`

@@ -2,7 +2,7 @@
   "title": "Convert PDF to PNG free, sharp images, no upload | GladOffice",
   "description": "Save PDF pages as lossless PNG images with crisp text, at 72, 150 or 300 dpi. Choose the pages; several come as one ZIP. Free, in your browser, no upload.",
   "h1": "Convert PDF to PNG",
-  "lead": "Turn PDF pages into PNG pictures with sharp text and lines, for documentation, slides or design work. The pages are drawn in your browser.",
+  "lead": "Turn PDF pages into PNG images with sharp text and lines, for documentation, slides or design work. The pages are drawn in your browser.",
   "app": "pdf",
   "why": {
     "h2": "Why convert PDF to PNG",
@@ -54,7 +54,7 @@
       ]
     },
     {
-      "text": "Text, pictures, drawings, comments, stamps and filled form fields, as the page prints.",
+      "text": "Text, images, drawings, comments, stamps and filled form fields, as the page prints.",
       "src": [
         "apps/pdf/src/engine/convert/pdfToImages.ts renderPages (annotations, forms, printing)"
       ]
@@ -80,7 +80,7 @@
       ]
     },
     {
-      "text": "Text in the picture can no longer be selected or searched.",
+      "text": "Text in the image can no longer be selected or searched.",
       "src": [
         "general: PNG stores pixels only, ISO/IEC 15948"
       ]
@@ -88,10 +88,10 @@
   ],
   "sections": [
     {
-      "h2": "Page images or the pictures inside",
+      "h2": "Page images or the images inside",
       "paragraphs": [
-        "To images draws whole pages. If you want only the photos and graphics placed in the PDF, choose Convert › Extract images. It saves each picture in its own format (JPEG photos unchanged, other pictures as PNG), can skip tiny icons and keeps one copy of pictures that repeat. You can also choose **Convert all to PNG** there.",
-        "To copy a single picture, choose the Select tool, click the picture and choose **Copy image** or **Save image as…** from its menu."
+        "To images draws whole pages. If you want only the photos and graphics placed in the PDF, choose Convert › Extract images. It saves each image in its own format (JPEG photos unchanged, other images as PNG), can skip tiny icons and keeps one copy of images that repeat. You can also choose **Convert all to PNG** there.",
+        "To copy a single image, choose the Select tool, click the image and choose **Copy image** or **Save image as…** from its menu."
       ],
       "src": [
         "docs/spec/editors.md › PDF ribbon (Extract images)",

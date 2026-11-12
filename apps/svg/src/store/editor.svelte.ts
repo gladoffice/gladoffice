@@ -8,6 +8,7 @@ import { applyMatrix } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import {
   loadLocale,
+  msg,
   resolveLocale,
   translate,
   type TranslationMessage,
@@ -50,6 +51,8 @@ export interface EditorHost {
   pickFile(accept: string[]): Promise<{ name: string; bytes: Uint8Array } | null>
   /** Opens a derived, unsaved document in a new tab; absent when the host cannot. */
   openNew?(file: { name: string; bytes: Uint8Array; mimeType: string }): void
+  /** The document's tab name without the extension; undefined for a new drawing. */
+  documentName?(): string | undefined
 }
 
 const detachedHost: EditorHost = {
@@ -287,12 +290,22 @@ class PlaybackState {
 }
 
 class TimelineState {
-  autoKey = $state(false)
+  /** Animate records by default (docs/spec/svg-editor.md, Editing and animation). */
+  autoKey = $state(true)
+  /** The "pose is not saved" toast was shown since auto-key last changed. */
+  poseNoticeShown = false
+  /** A height the user dragged the timeline to, in px; null sizes it to its rows. */
+  height = $state<number | null>(null)
   selectedKeyframeIds = $state.raw<string[]>([])
   expandedNodeIds = $state.raw<NodeId[]>([])
 
   setAutoKey(enabled: boolean): void {
     this.autoKey = enabled
+    this.poseNoticeShown = false
+  }
+
+  setHeight(height: number | null): void {
+    this.height = height
   }
 
   selectKeyframes(ids: string[], additive = false): void {
@@ -337,10 +350,19 @@ class ViewState {
   setShowBones(show: boolean): void {
     this.showBones = show
   }
+
+  /** View › Snap: moves and resizes snap to shapes and the artboard (on by default). */
+  snap = $state(true)
+
+  setSnap(snap: boolean): void {
+    this.snap = snap
+  }
 }
 
 class ToolState {
   active = $state<ToolName>('select')
+  /** Set by the canvas: drops the last point of a pen or polygon draft; false when there is none. */
+  removeDraftPoint: () => boolean = () => false
 
   setTool(tool: ToolName): void {
     this.active = tool
@@ -360,6 +382,13 @@ class ViewportState {
     this.zoom = zoom
     this.panX = panX
     this.panY = panY
+  }
+
+  /** Zooms about the middle of the canvas, between 10 % and 800 %. */
+  zoomTo(zoom: number): void {
+    const next = Math.min(8, Math.max(0.1, zoom))
+    const ratio = next / (this.zoom || 1)
+    this.setViewport(next, this.panX * ratio, this.panY * ratio)
   }
 
   zoomToFit(): void {
@@ -522,11 +551,18 @@ export class Editor {
     }))
   })
 
-  /** Shows bone values at the playhead without writing them; merged with a live preview. */
+  /**
+   * Shows bone values at the playhead without writing them; merged with a live preview.
+   * The first preview after auto-key changed says the pose is not saved.
+   */
   previewBones(patch: PosePatch): void {
     const merged: PosePatch = { ...this.#posePatch }
     for (const [id, values] of Object.entries(patch)) merged[id] = { ...merged[id], ...values }
     this.bonePreview = { seek: this.playback.seeks, project: this.document.project, patch: merged }
+    if (!this.timeline.poseNoticeShown) {
+      this.timeline.poseNoticeShown = true
+      this.showToast(msg('bones.poseNotSaved'), 'warning')
+    }
   }
 
   /**

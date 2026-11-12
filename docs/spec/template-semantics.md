@@ -592,7 +592,7 @@ compound lines).
   part keeps its look. Whole-style restyling is gone: the mark says only that. Two
   sources fill it: the "not fully restylable" list of a Dot delivery report (its Chinese
   heading is in `tools/import-delivery-core.mjs`), which the import's `restyle` step
-  adds with the reason `Dot: …` (IMPORT.md), and every template that uses a picture the picture library
+  adds with the reason `Dot: …` (IMPORT.md), and every template that uses a picture the image library
   leaves out as a frame, texture or ornament (`assets/library-exclude.json`, IMAGES.md
   §12), which the import's `library` step adds with the picture and why. A reason
   already there is kept. The validator (`scripts/validate.mjs`, full run) fails when

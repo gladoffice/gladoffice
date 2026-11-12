@@ -17,20 +17,33 @@ test('each create card names its file types in two bubbles, and the template edi
     page.locator('.create-slot').filter({ has: page.locator(`.create-card[data-kind="${id}"]`) })
   const bubble = (id: string, which: 'opensAndSaves' | 'exportsOnly') =>
     slot(id).locator(`.card-formats[data-formats="${which}"]`)
-  await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(9)
-  // Picture exports nothing it does not open: it shows only the start bubble
-  await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(8)
-  await expect(bubble('picture', 'exportsOnly')).toHaveCount(0)
+  // every editor card; Other viewers has no bubbles
+  await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(13)
+  await expect(slot('viewers').locator('.card-formats')).toHaveCount(0)
+  // Picture and Audio export nothing they do not open: only the start bubble
+  await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(11)
+  for (const id of ['picture', 'audio']) await expect(bubble(id, 'exportsOnly')).toHaveCount(0)
+  await expect(bubble('svg', 'opensAndSaves')).toHaveAttribute('aria-label', /\.svg/)
+  await expect(bubble('svg', 'exportsOnly')).toHaveAttribute(
+    'aria-label',
+    /\.png \.json \.mp4 \.webm \.gif/,
+  )
+  await expect(bubble('movie', 'opensAndSaves')).toHaveAttribute('aria-label', /\.glad/)
+  await expect(bubble('movie', 'exportsOnly')).toHaveAttribute(
+    'aria-label',
+    /\.mp4 \.webm \.gif \.html/,
+  )
+  await expect(bubble('scene3d', 'exportsOnly')).toHaveAttribute('aria-label', /\.obj \.stl \.png/)
   expect(
     await bubble('slides', 'opensAndSaves').evaluate((el) => getComputedStyle(el).cursor),
   ).toBe('pointer')
-  for (const id of ['slides', 'design', 'web'])
+  for (const id of ['slides', 'design', 'web', 'movie'])
     await expect(slot(id).getByRole('link', { name: /templates$/ })).toHaveText(
       /^[\d,]+ templates$/,
     )
   await expect(
     page.locator('.create-slot:not(:has(.create-card.music)) .card-templates'),
-  ).toHaveCount(3)
+  ).toHaveCount(4)
 })
 
 /** Layout problems of every Home format bubble (docs/spec/shell.md, Format bubbles). */

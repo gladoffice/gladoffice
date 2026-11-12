@@ -709,7 +709,7 @@ carries the guide outside GladOffice. `guide.md` is `DESIGN_GUIDE` with its sect
 review sheet); `SKILL.md` is a short workflow followed by `DESIGN_RULES` without its first line:
 read the guide; for a named style get its GladOffice style prompt
 (`https://gladoffice.com/styles/<id>`, or `gladoffice guide style <id> --prompt` / MCP
-`style_prompt`); pictures from the user, then the picture library (`design pictures` /
+`style_prompt`); pictures from the user, then the image library (`design pictures` /
 `picture_search`), then an image tool with the style's picture pattern (`{subject}` replaced),
 else a drawing or type, colour and pattern with the prompts given to the user; an empty frame,
 labelled with what goes there, only when the user asks for one; build with the CLI or MCP; the
@@ -1284,7 +1284,7 @@ apply-template report partial when content found no slot`).
   - **Library pictures** (owner request, 2026-11-09): `design pictures <query>
 [--orientation landscape|portrait|square] [--aspect r] [--limit n] [--previews]` and
     MCP `picture_search {query, orientation?, aspect?, limit?, previews?}` search the
-    GladOffice picture library the in-app agent's `picture_search` searches
+    GladOffice image library the in-app agent's `picture_search` searches
     ([agent-editors.md](agent-editors.md), Library pictures), with the same ranking
     (`searchPictures`, `packages/templates/src/picture-search.ts`: subject words first,
     then style words; `aspect` breaks ties towards that shape) over the same browser index
@@ -1340,14 +1340,14 @@ path goes into a deck with addPicture and into a design as an image src`).
     (Han: simplified Chinese first), ten at most with the total; `design check` gives
     the same list as `detail.script_fonts`
     (`a font that cannot draw Han text names the fonts that can`).
-  - **Libraries.** The template library, the picture library (its pictures come with
+  - **Libraries.** The template library, the image library (its pictures come with
     `bun run assets:fetch`) and the music library ship in a checkout, not in the npm
     package. Where one is missing the MCP server lists no tool that needs it
     (`template_search`; `picture_search`; `music_library_search`, `music_library_open`) and
     its instructions say so once: the template tools take a template `.json` path,
     pictures come from the user's own files, a new song starts with `create_music`
     (`hides the library tools and says so in the instructions`); `design pictures` answers
-    `unsupported`. No downloader yet. With the picture library the instructions say, in
+    `unsupported`. No downloader yet. With the image library the instructions say, in
     one line, to look for a real picture with `picture_search` before leaving a picture
     frame empty.
   - **Decisions** (In-app agent, Decisions) by the rules only: `design write` gives a
@@ -1368,7 +1368,7 @@ path goes into a deck with addPicture and into a design as an image src`).
     MCP `*_apply` tools list their ops by name; the model reads a group's fields with
     `guide` before its first op ([agent-editors.md](agent-editors.md#guides-and-the-token-budget)).
     The list of 45 tools (the live ones come after `live_connect`; `picture_search` only
-    with the picture library) is about 58 KB (about 15k tokens; it was 114 KB with every
+    with the image library) is about 58 KB (about 15k tokens; it was 114 KB with every
     op's schema advertised).
   - **The live app** ([browser-bridge.md](browser-bridge.md), CLI): `gladoffice live …`
     commands and the MCP `live_pages`, `live_connect` and `live_<tool>` tools work in

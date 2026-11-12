@@ -203,7 +203,7 @@ export default {
   Website: 'موقع ويب',
   App: 'تطبيق',
   Pages: 'الصفحات',
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+  'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
     'ملف مضغوط (zip) يضم ملفات HTML وصورًا وقيم التصميم وملف README — افتح index.html، أو سلّمه إلى مطوّر أو وكيل ذكاء اصطناعي ليبني عليه.',
   Quality: 'الجودة',
   'Transparent background': 'خلفية شفافة',
@@ -456,7 +456,7 @@ export default {
   'Zoom level': 'مستوى التكبير/التصغير',
   'Fit width': 'ملاءمة العرض',
   'Could not load template': 'تعذّر تحميل القالب',
-  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+  'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'تعذّر تنزيل {count} من الصور. تحقّق من الاتصال وافتح القالب مجددًا.',
   '{count} pages': '{count} صفحة',
   'No templates available.': 'لا توجد قوالب متاحة.',
@@ -477,7 +477,7 @@ export default {
   'Add a supporting line of body text': 'أضف سطرًا داعمًا من النص الأساسي',
   'Font combinations': 'تركيبات الخطوط',
   'Could not import {name}': 'تعذّر استيراد {name}',
-  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
+  'Some parts of {name} could not be imported.': 'تعذّر استيراد بعض أجزاء {name}.',
   Uploads: 'المرفوعات',
   'Upload images': 'رفع صور',
   'or drop files here': 'أو أفلت الملفات هنا',
@@ -736,7 +736,7 @@ export default {
   'Click to add title': 'انقر لإضافة عنوان',
   'Click to add subtitle': 'انقر لإضافة عنوان فرعي',
   'Click to add text': 'انقر لإضافة نص',
-  'Paste as picture': 'لصق كصورة',
+  'Paste as image': 'لصق كصورة',
   'Slide Sorter': 'فارز الشرائح',
   Normal: 'عادي',
   'Chart styles': 'أنماط المخطط',
@@ -852,17 +852,16 @@ export default {
     'لحفظ ملف PDF بنص حقيقي، اختر “حفظ بتنسيق PDF” كطابعة.',
   // ── format background
   'Format background': 'تنسيق الخلفية',
-  Picture: 'صورة',
-  'Insert picture': 'إدراج صورة',
-  'Remove picture': 'إزالة الصورة',
-  'Background picture': 'صورة الخلفية',
+  'Insert image': 'إدراج صورة',
+  'Remove image': 'إزالة الصورة',
+  'Background image': 'صورة الخلفية',
   Stretch: 'تمديد',
   Tile: 'تجانب',
   Transparency: 'الشفافية',
   'Hide background graphics': 'إخفاء رسومات الخلفية',
   'Reset background': 'إعادة تعيين الخلفية',
   'Background applied to all pages': 'تم تطبيق الخلفية على كل الصفحات',
-  'That file is not a picture': 'هذا الملف ليس صورة',
+  'That file is not an image': 'هذا الملف ليس صورة',
   // ── paragraph
   'Decrease list level': 'تقليل مستوى القائمة',
   'Increase list level': 'زيادة مستوى القائمة',
@@ -897,7 +896,7 @@ export default {
   'Resume timer': 'استئناف المؤقت',
   Time: 'الوقت',
   // ── context menus
-  'Save as picture…': 'حفظ كصورة…',
+  'Save as image…': 'حفظ كصورة…',
   'Press {key} to paste': 'اضغط {key} للصق',
   // ── slide master
   'Slide Master': 'الشريحة الرئيسية',
@@ -1088,7 +1087,7 @@ export default {
   Recording: 'جارٍ التسجيل',
   'Stop recording': 'إيقاف التسجيل',
   'Remove background': 'إزالة الخلفية',
-  'Edit picture': 'تحرير الصورة',
+  'Edit image': 'تحرير الصورة',
   SmartArt: 'SmartArt',
   'Vertical List': 'قائمة رأسية',
   'Basic Process': 'عملية أساسية',
@@ -1135,7 +1134,7 @@ export default {
   'By paragraph': 'حسب الفقرة',
   'Paste: keep source formatting': 'لصق: الاحتفاظ بتنسيق المصدر',
   'Format background…': 'تنسيق الخلفية…',
-  'Change background picture…': 'تغيير صورة الخلفية…',
+  'Change background image…': 'تغيير صورة الخلفية…',
   'Text box options': 'خيارات مربع النص',
   Autofit: 'ملاءمة تلقائية',
   'Do not Autofit': 'بدون ملاءمة تلقائية',
@@ -1192,7 +1191,7 @@ export default {
   'Dark variation': 'تنويع داكن',
   down: 'لأسفل',
   up: 'لأعلى',
-  'Picture or texture fill': 'تعبئة بصورة أو نسيج',
+  'Image or texture fill': 'تعبئة بصورة أو نسيج',
   'Shape styles': 'أنماط الشكل',
   'Colored outline': 'حدود خارجية ملونة',
   'Colored fill': 'تعبئة ملونة',
@@ -1483,7 +1482,7 @@ export default {
   // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'تم التصدير. الخط غير مضمَّن، لذا قد تعرض الأجهزة الأخرى خطًا مختلفًا: {fonts}',
-  'Exported. Text in {fonts} is part of the page picture, not selectable text':
+  'Exported. Text in {fonts} is part of the page image, not selectable text':
     'تم التصدير. النص بخط {fonts} جزء من صورة الصفحة وليس نصًا قابلًا للتحديد',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}':
@@ -1499,15 +1498,15 @@ export default {
   'Use the template’s sample content': 'استخدام المحتوى النموذجي للقالب',
   'Replaces every slide': 'يستبدل كل الشرائح',
   'Template applied. Moved to the notes: {count}.': 'تم تطبيق القالب. نُقل إلى الملاحظات: {count}.',
-  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+  'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'تم تطبيق القالب. صور أو عناصر بلا إطار، أُبقي على حجمها: {count}.',
-  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
     'تم تطبيق القالب. نُقل إلى الملاحظات: {notes}. صور أو عناصر أُبقي على حجمها: {placed}.',
   'Apply to every page': 'تطبيق على كل الصفحات',
   'Apply to this page': 'تطبيق على هذه الصفحة',
   'Template applied. Text with no place in it is on new pages: {count}.':
     'تم تطبيق القالب. النص الذي لا مكان له في القالب أصبح في صفحات جديدة: {count}.',
-  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.':
     'تم تطبيق القالب. النص الذي لا مكان له في القالب أصبح في صفحات جديدة: {pages}. صور أو عناصر أُبقي على حجمها: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'ألوان السمة',
@@ -1600,8 +1599,8 @@ export default {
   'Styles for you': 'أنماط تناسبك',
   'Which do you like more?': 'أي الصورتين تفضل؟',
   'Round {n}': 'الجولة {n}',
-  'The first picture': 'الصورة الأولى',
-  'The second picture': 'الصورة الثانية',
+  'The first image': 'الصورة الأولى',
+  'The second image': 'الصورة الثانية',
   'Start again': 'البدء من جديد',
   'Back to the template’s design': 'العودة إلى تصميم القالب',
   'Another template’s layout; your content stays.': 'تخطيط قالب آخر مع الاحتفاظ بمحتواك.',
@@ -1610,7 +1609,7 @@ export default {
   'The design could not be changed.': 'تعذّر تغيير التصميم.',
   'Reset design': 'إعادة تعيين التصميم',
   Suggested: 'مقترحة',
-  'Suggested pictures could not be loaded.': 'تعذّر تحميل الصور المقترحة.',
+  'Suggested images could not be loaded.': 'تعذّر تحميل الصور المقترحة.',
   Looks: 'السمات البصرية',
   'Search looks': 'البحث عن سمات بصرية',
   'Loading looks…': 'جارٍ تحميل السمات البصرية…',
@@ -1807,7 +1806,7 @@ export default {
   'Drawings per second': 'رسومات في الثانية',
   Drawings: 'الرسومات',
   'Ken Burns': 'كين بيرنز',
-  'Slowly pushes in and pans across a picture.': 'يقترب ببطء ويتحرك عبر الصورة.',
+  'Slowly pushes in and pans across an image.': 'يقترب ببطء ويتحرك عبر الصورة.',
   Falling: 'المتساقطات',
   'Snow, petals, leaves or bubbles drift across it.': 'ثلج أو بتلات أو أوراق أو فقاعات تنساب عبره.',
   'What falls': 'ما الذي يسقط',
@@ -1871,7 +1870,7 @@ export default {
   'Grid columns': 'أعمدة الشبكة',
   'Its columns rise into place one after another.': 'ترتفع أعمدته إلى مكانها واحدًا تلو الآخر.',
   Parts: 'الأجزاء',
-  'The parts of a picture or group appear one by one.':
+  'The parts of an image or group appear one by one.':
     'تظهر أجزاء الصورة أو المجموعة واحدًا تلو الآخر.',
   'Each part': 'كل جزء',
   Fan: 'مروحة',
@@ -1916,7 +1915,7 @@ export default {
   Speed: 'السرعة',
   Gap: 'الفاصل',
   'Deep fry': 'قلي عميق',
-  'Colors pulse and the picture jitters.': 'تنبض الألوان وتهتز الصورة.',
+  'Colors pulse and the image jitters.': 'تنبض الألوان وتهتز الصورة.',
   Blink: 'وميض',
   'Blinks on and off, as on old web pages.': 'يومض ويختفي كما في صفحات الويب القديمة.',
   Rate: 'المعدل',
@@ -1945,7 +1944,7 @@ export default {
   Lift: 'رفع',
   'Rises and casts a deeper shadow under the pointer.': 'يرتفع ويلقي ظلًا أعمق تحت المؤشر.',
   'Zoom in frame': 'تكبير داخل الإطار',
-  'The picture grows a little inside its frame.': 'تكبر الصورة قليلًا داخل إطارها.',
+  'The image grows a little inside its frame.': 'تكبر الصورة قليلًا داخل إطارها.',
   Fill: 'تعبئة',
   'Fills with color from the side the pointer comes in.':
     'يمتلئ باللون من الجهة التي يدخل منها المؤشر.',
@@ -1963,7 +1962,7 @@ export default {
   'Pull out': 'ابتعاد',
   'The camera starts close and pulls back.': 'تبدأ الكاميرا قريبة ثم تتراجع.',
   '2.5D parallax': 'منظور 2.5D',
-  'Only the pictures move, cut-outs apart from their ground.':
+  'Only the images move, cut-outs apart from their ground.':
     'تتحرك الصور فقط، والعناصر المقصوصة منفصلة عن خلفيتها.',
   'The new page fades in.': 'تظهر الصفحة الجديدة تدريجيًا.',
   'The new page pushes the old one off.': 'تدفع الصفحة الجديدة الصفحة القديمة خارجًا.',
@@ -2059,6 +2058,8 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'لا يستطيع هذا المتصفح كتابة الصوت في الفيديو، لذا لا يحتوي هذا الفيديو على صوت.',
   'An animated GIF has no sound.': 'صورة GIF المتحركة لا تحتوي على صوت.',
+  'An animated picture from another app is shown still in the video.':
+    'An animated picture from another app is shown still in the video.',
   'Some sounds could not be read and are left out: {names}':
     'تعذّرت قراءة بعض الأصوات وتم تخطيها: {names}',
   'Some motion is simplified in video: {effects}': 'بعض الحركات مبسّطة في الفيديو: {effects}',
@@ -2140,7 +2141,7 @@ export default {
   'Appears row by row, as if woven.': 'يظهر صفًا صفًا كأنه منسوج.',
   'Row height': 'ارتفاع الصف',
   'Slides in leaning, then kicks level.': 'ينزلق مائلًا ثم يعتدل بدفعة.',
-  'A divider sweeps across to show the picture after.': 'يمرّ فاصل ليكشف صورة «ما بعد».',
+  'A divider sweeps across to show the image after.': 'يمرّ فاصل ليكشف صورة «ما بعد».',
   'Stops at': 'يتوقف عند',
   'Handle color': 'لون المقبض',
   'Swings from its pivot and slowly comes to rest.': 'يتأرجح حول نقطة ارتكازه ثم يستقر ببطء.',
@@ -2268,7 +2269,7 @@ export default {
   'Sprayed on, as with a spray can.': 'يُرش كما بعلبة بخاخ.',
   Stencil: 'استنسل',
   'Pixel resolve': 'وضوح البكسل',
-  'Blocky pixels halve in size until the picture is sharp.':
+  'Blocky pixels halve in size until the image is sharp.':
     'تصغر وحدات البكسل المربعة إلى النصف حتى تصبح الصورة واضحة.',
   'Start block': 'كتلة البداية',
   Steps: 'الخطوات',
@@ -2285,7 +2286,7 @@ export default {
   'Split color slices jump, then lock in place.': 'تقفز شرائح لونية منفصلة ثم تثبت في مكانها.',
   Slices: 'الشرائح',
   'CRT on': 'تشغيل CRT',
-  'Switches on like an old screen: a line opens to the picture.':
+  'Switches on like an old screen: a line opens to the image.':
     'يعمل مثل شاشة قديمة: ينفتح خط عن الصورة.',
   Scanlines: 'خطوط المسح',
   'Smear in': 'دخول مع طمس',
@@ -2394,7 +2395,7 @@ export default {
   Original: 'الأصلية',
   'Focal point': 'نقطة التركيز',
   'Set focal point': 'تعيين نقطة التركيز',
-  'Click the picture where its subject is': 'انقر على موضع العنصر الرئيسي في الصورة',
+  'Click the image where its subject is': 'انقر على موضع العنصر الرئيسي في الصورة',
   'Sticky call to action': 'دعوة لاتخاذ إجراء مثبتة',
   '{name}: {width} × {height} px': '{name}: {width} × {height} بكسل',
   Laptop: 'كمبيوتر محمول',
@@ -2453,18 +2454,18 @@ export default {
   'Send to {name}': 'إرسال إلى {name}',
   'Send to AI': 'إرسال إلى الذكاء الاصطناعي',
   'Sent. Ask {name} to check your annotations.': 'تم الإرسال. اطلب من {name} مراجعة توضيحاتك.',
-  'The annotated picture could not be made. Try again.':
+  'The annotated image could not be made. Try again.':
     'تعذّر إنشاء الصورة مع التوضيحات. حاول مرة أخرى.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'توضيحات الصفحة {page} — العلامات: {marks}، الدبابيس: {pins}',
   'Too many marks to send. Remove some and try again.':
     'العلامات كثيرة جدًا ولا يمكن إرسالها. احذف بعضها وحاول مجددًا.',
-  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+  'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
     'النموذج المحدد في إعدادات الذكاء الاصطناعي لا يستطيع قراءة الصور: تصله العلامات والملاحظات التي وضعتها كنص فقط.',
   'Measured text': 'تم قياس النص',
-  'Found {count} pictures': 'الصور التي تم العثور عليها: {count}',
-  'Replaced a picture': 'تم استبدال صورة',
-  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+  'Found {count} images': 'الصور التي تم العثور عليها: {count}',
+  'Replaced an image': 'تم استبدال صورة',
+  'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'انقر على موضع العنصر الرئيسي في الصورة، أو حرّك النقطة بمفاتيح الأسهم واضغط على Enter',
   'Copy error details': 'نسخ تفاصيل الخطأ',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
@@ -2510,7 +2511,7 @@ export default {
   'Slides with their notes': 'الشرائح مع ملاحظاتها',
   Word: 'Word',
   'Editable document (.docx)': 'مستند قابل للتحرير (.docx)',
-  'Edit picture in a new tab': 'تحرير الصورة في علامة تبويب جديدة',
+  'Edit image in a new tab': 'تحرير الصورة في علامة تبويب جديدة',
   'Edit in the Music editor': 'التحرير في محرر الموسيقى',
   // ── 3D models (English until translated)
   '3D models': 'نماذج ثلاثية الأبعاد',

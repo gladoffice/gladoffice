@@ -11,7 +11,7 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   is an archive and is never merged: `apps/svg` was copied from it on 2026-11-12 and the
   shell integration was redone on today's shell.
 - **Package:** `apps/svg`, `@gladoffice/svg`, Apache-2.0, Svelte 5 runes. A page editor like Code
-  & Text, Music and Picture: one mount per tab in the shell page, no iframe
+  & Text, Music and Image: one mount per tab in the shell page, no iframe
   (architecture.md, editor contract). Skeletal animation is in
   [svg-bones.md](svg-bones.md).
 
@@ -20,21 +20,22 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
 - The editor kind is `svg` (`EditorKind`, `editorKinds`). Label **SVG**, new-file action
   **New SVG**, description "Vector drawings and animations", untitled name "Untitled SVG";
   a new file is `Untitled.svg`, a blank 800 × 600 artboard.
-- **Home:** an SVG card with the `.svg` tag, placed after Picture (before Audio) in the
-  create cards and wherever the kinds are listed in that order (New menu, new-file links
-  `/new/svg` with the aliases `svg`, `vector`, `drawing`). It follows whatever the Picture
+- **Home:** an SVG card with the `.svg` tag and the export bubble
+  `.png .json .mp4 .webm .gif` (shell.md, Format bubbles; owner decision,
+  2026-11-12), placed after Image (before Audio) in the create cards and wherever the kinds are listed in that order (New menu, new-file links
+  `/new/svg` with the aliases `svg`, `vector`, `drawing`). It follows whatever the Image
   card does on narrow screens.
-- **Editor choice:** `.svg` is a three-editor format (`editorChoices`, id `svg`):
-  **Code & Text** stays the default (source with a preview), then **SVG** (edit as a
-  drawing), then **Picture** (rasterised). File › Open with and Home's recent files offer
+- **Editor choice:** `.svg` is a three-editor format (`editorChoices`, id `svg`). On
+  beta **SVG** is the default (edit as a drawing; owner decision, 2026-11-12), then
+  **Code & Text** (source with a preview), then **Image** (rasterised); `next`, which has
+  no SVG editor, keeps Code & Text first. File › Open with and Home's recent files offer
   the three, and the choice is remembered per format (`gladoffice-svg-editor`), like
   Markdown and CSV. `image/svg+xml` files without a `.svg` name follow the same choice
-  (`fileKind` maps the type to Code & Text, the default). No strip
+  (`fileKind` maps the type to the default). No strip
   above the tab (the strip stays for Markdown and CSV only).
-  Owner to confirm: whether the SVG editor becomes the default for `.svg` once it is stable.
 - **Tabs, icon:** the tile glyph and the tab icon are Lucide's `PenTool` (vendored like the
   shell's other glyphs, white on the tile).
-- **Kind colour: brown** (Beta palette proposal, 2026-11-12; owner to confirm). The first
+- **Kind colour: brown** (owner decision, 2026-11-12, Beta palette). The first
   choice, orange `#EF6C00`, was nearly the 3D editor's `#F57C00`; brown is the one dark,
   warm tile in the suite (shell.md, Kind colours, Beta palette). Tokens `--kind-svg*` in
   `packages/ui/src/tokens.css`:
@@ -48,7 +49,7 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
 
 - **Lazy:** the editor is a lazy chunk (`pageEditors.svg`, `editorSources.svg`); nothing of
   it enters the shell's initial JS (`tools/check-web-build.mjs`). It is not in the idle
-  prefetch of the main editors; it is prefetched like Picture (when used before, or on
+  prefetch of the main editors; it is prefetched like Image (when used before, or on
   intent). First-open request budget `FIRST_OPEN_REQUESTS.svg`: 14 (measured 13 on
   2026-11-12, plus one). Exporters (Lottie, animated SVG, PNG, video, GIF, frame
   sequence), the Lottie importer, the export dialog, the easing editor and the shortcuts
@@ -84,10 +85,107 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
 ## Editing and animation
 
 - Two modes: **Design** (the static artwork; no timeline) and **Animate** (timeline,
-  playhead, auto-key). A document with animation opens in Animate.
+  playhead, auto-key). A document with animation opens in Animate. Entering Animate turns
+  auto-key on, so Animate records by default (the user may turn it off); Design turns it
+  off. Every mode change fits the artboard into the view again, as the canvas changes size.
+- **Auto-key** writes a keyframe at the playhead for each changed animatable value. When it
+  creates a track at a time after 0, it also writes a key at 0 with the value before the
+  edit, so the change animates from the start (bones the same way, svg-bones.md).
+- **Fits a laptop:** the timeline is as tall as its rows, at least 120 px and at most a
+  third of the editor's height; its top edge drags (or takes the arrow keys) to resize it,
+  between 120 px and the editor's height less 240 px, kept per tab. The tool rail scrolls
+  when the window is short, so no tool is hidden. The Export dialog fits the window: at
+  most `100dvh - 32px` high and centred, its body scrolls and its footer (Download) stays
+  in sight.
 - Shapes: rectangle, ellipse, line, polygon, path (pen and node editing), text, image,
   groups; fill (solid, linear gradient), stroke, opacity, transforms; align; layers with
-  lock and hide; undo and redo per tab.
+  lock and hide; undo and redo per tab. A disabled Add node (Node tool) says how to add a
+  point: "Double-click the path to add a point".
+- **Standard commands** (Edit menu, the shortcuts the other editors use, all listed in Help ›
+  Keyboard Shortcuts): Undo (Ctrl/Cmd+Z), Redo (Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y), Cut
+  (Ctrl/Cmd+X), Copy, Paste, Duplicate, Delete, Select All (Ctrl/Cmd+A: every visible,
+  unlocked top-level layer, never the page's text; the Node tool keeps Ctrl/Cmd+A for
+  anchors), Group, Ungroup, and the stacking order: Bring Forward (Ctrl/Cmd+]), Send
+  Backward (Ctrl/Cmd+[), Bring to Front (Ctrl/Cmd+Shift+]), Send to Back (Ctrl/Cmd+Shift+[),
+  each within the layer's own group. The arrow keys move the selected unlocked layers by 1
+  unit, with Shift by 10; each press is one undo step.
+- **Snapping** (owner decision 4, below): while a move or a resize drags, the selection's
+  left, centre and right snap to the left, centre and right of every other visible shape
+  (locked ones too; not the moving shapes or their own parts) and of the artboard, and
+  its top, middle and bottom the same way, within 6 screen pixels (6 / zoom units). A
+  move snaps its box; a resize snaps the dragged edge (the handle's sides only). Each
+  edge or centre that lines up is shown by a guide line across the shapes it lines up
+  with (the artboard's full side for an artboard line), drawn over the canvas in the
+  `--svg-snap` token colour, the same in both themes; the guides go when the drag ends.
+  View › Snap turns it on and off: on by default, kept per tab for the session (a view
+  option like Show bones, never saved in the file). Holding Ctrl (Cmd on a Mac)
+  suspends snapping for as long as it is held, as in Design.
+- **Move modifiers** (as in Design): Shift constrains a move to the axis it has moved
+  most along (snapping then works on that axis only). Alt held when a move starts
+  duplicates the selection in place and moves the copies, leaving the originals; the
+  duplicate and the move are one undo step, and an Alt-click without a drag copies
+  nothing. Alt is the duplicate key and Ctrl/Cmd the snap-suspend key, so the two never
+  clash. The "Artboard · 800 × 600" label above the artboard takes no pointer events,
+  so a marquee can start on it.
+- **Place image** (owner decision 3, below): File › Place image… (the first of the
+  editor's own entries in the shared File menu, before Import Lottie…), a picture file
+  dropped on the canvas, and a picture pasted with Ctrl/Cmd+V each add an image node
+  (`createImage`, `store/place-image.ts`). PNG, JPEG, WebP, GIF and SVG are accepted; an
+  SVG is placed as a picture, not as editable shapes. The picture is kept in the node as
+  a `data:` URL, so the document stays one self-contained file and saves and opens
+  unchanged. It takes its natural size, scaled down (aspect kept) to fit the artboard; a
+  picture without a natural size (an SVG with no width or height) gets 300 × 150. It is
+  centred on the drop point, or on the artboard for the menu and paste, goes on top of
+  the root layers as one undo step, and is selected. The canvas is a file drop zone
+  (shell.md, File drop zones): any other file dropped on it opens in the shell as
+  before. Paste takes the picture only when the editor's own clipboard holds no shapes
+  (copied shapes keep pasting as before) and the system clipboard holds a picture file.
+  A file that cannot be read shows "Unable to place that picture." Acceptance
+  (`store/place-image.test.ts`):
+  - `a placed picture is a data URL image node fitted into the artboard`
+  - `a placed picture centres on the drop point and is one undo step`
+  - `a placed picture saves and opens unchanged`
+  - `File › Place image adds the picked picture`
+  - `a picture dropped on the canvas is placed at the drop point`
+  - `Ctrl+V pastes a picture when no shapes are copied`
+  - `a picture that cannot be read shows a toast`
+- **Context menu:** a right-click on a layer row or on a shape on the canvas opens the same
+  menu (Duplicate, Delete, Group, Ungroup, the four stacking commands, the bone entries); a
+  shape is selected first unless it is already part of the selection. The menu stays inside
+  the window.
+- **Align** with two or more layers aligns them to each other; with one layer it aligns it
+  to the artboard.
+- **Navigation:** the wheel pans the canvas (Shift + wheel sideways), Ctrl/Cmd + wheel zooms
+  at the pointer; Ctrl/Cmd+= and Ctrl/Cmd+- zoom in and out, Ctrl/Cmd+0 fits the artboard,
+  Ctrl/Cmd+1 shows it at 100 %.
+- **New documents** are white (`background` `#ffffff`). **Add stroke** gives a dark
+  neutral stroke (`#171a21`, 2 px), never the fill's blue, so the click shows.
+- **Artboard settings** (owner decision, 2026-11-12): with nothing selected, Properties
+  shows an **Artboard** section in place of "No selection": Width, Height and Background
+  (the colour picker with None and Solid only; None is transparent). Each change is one
+  undoable project command; typing in a field merges into one step. The canvas paints the
+  background, a checkerboard for None. Every export and the export preview agree with
+  it: the saved file, static and animated SVG write a background `<rect>` first
+  (`data-artboard-background`, which the importer reads back as the background, not as
+  a layer); PNG, frame sequence and video use it as the "Project color"; Lottie writes a
+  solid layer at the bottom. None writes nothing (transparent; video stays white).
+- **Empty canvas:** the "Empty canvas" card shows only while the document is empty, the
+  Select tool is active and nothing is being drawn; any other tool or a draft hides it.
+- **Properties layout:** the Transform section is two equal columns, X and Y, then W and
+  H, then Rotation on a row of its own; Skew, Scale X, Scale Y and Anchor are in a
+  collapsed **More** group. Labels are full words (Rotation, Skew, Scale X, Scale Y),
+  never symbols or cut words.
+- **Colour picker:** the popover stays inside the window and the panel: it opens below its
+  swatch, above it when there is more room there, and scrolls inside itself when neither
+  side has room. It draws above the later sections of the panel. Escape closes the
+  picker only (the selection stays) and returns focus to its swatch.
+- **Menus:** Edit, View and Help close on Escape (focus back on the menu's button, the
+  selection kept); while one is open, pointing at another opens that one.
+- **Layers:** renaming a layer (double-click) selects the old name, so typing replaces it.
+- **Drawing tools:** while a shape, text, polygon or pen tool is active, one hint line at the
+  bottom of the canvas says how to use it. The pen and polygon tools draw a line from the
+  last point to the pointer between clicks; while their draft has points, Ctrl/Cmd+Z and
+  Backspace remove the last point instead of undoing the document.
 - Animated properties: position, rotation, scale, opacity, fill and stroke colour, stroke
   width, dash offset (line drawing) and the path itself (morph: the editor's own
   resampling interpolator). The editor's own sampler (`engine/`) drives the canvas and
@@ -101,6 +199,21 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   frames; the dialog shows "Frame n of total" with Cancel, which saves nothing. Video
   frames have even pixel sizes and a white ground when no background is chosen; the frame
   sequence keeps the exact size and transparency. Lottie JSON opens as a new SVG document.
+  The tabs run Static SVG, PNG, then the animated ones (Animated SVG, Lottie, Video, GIF,
+  Frame sequence). Without animation the Video, GIF and Frame sequence tabs are disabled
+  and say why ("Add animation to export video or GIF."). Options that do not apply to a
+  tab are hidden, not disabled (Loop only for Animated SVG; Copy not for PNG, video, GIF
+  and frames). The file name starts as the tab's name ("Untitled SVG" for a new drawing);
+  the animated SVG adds "-animated", so it never replaces the static one. A frame export
+  says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
+  nothing of the editor runs in it.
+- **Timeline:** a click or drag on the ruler moves the playhead to the nearest frame; times
+  in labels and tooltips are whole milliseconds; ruler labels read `0:00.5`, `0:01`. The
+  auto-key button shows its "Auto-key" label beside the dot; the snap-to-frames mark is a
+  plain icon, not a button. The easing name on a key segment is a button that opens the
+  key's menu (Delete, Easing) as a right-click does. "No keyframes yet…" shows once, in the
+  first layer row without keys. In Animate the shortcut hint (Space Play, `,` `.` Step
+  frame) sits in the transport bar, not on the canvas.
 
 ## AI
 
@@ -175,18 +288,48 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
 ## Look
 
 - Chrome colours come from `packages/ui/src/tokens.css` and follow the theme live; the
-  editor's accent is the SVG kind colour (`--kind-svg-accent*`), as Picture uses its own.
+  editor's accent is the SVG kind colour (`--kind-svg-accent*`), as Image uses its own.
   Bar heights, control sizes, radii and type sizes are the suite's shared tokens. All
   editor CSS is scoped to the editor's root and never overrides suite tokens. Artwork, the
   artboard and exports are document content and are the same in both themes.
 - **File row:** the shared File button and Quick access (Save, Undo, Redo, and the
-  editor's own entries) above the editor, exactly as in Picture and Code & Text
+  editor's own entries) above the editor, exactly as in Image and Code & Text
   (shell.md, Shared editor File menu). The editor draws no title bar, File menu, theme
   switch or language picker of its own.
 - **Disabled look:** a control that cannot act now is `disabled` (or `aria-disabled`) and
   takes the suite's shared disabled look (shell.md, Disabled controls), never hidden and
   with no disabled styling of its own.
 - **Pointer cursor** on every button and dropdown.
+- **Hit areas:** what takes the pointer is at least 24 × 24 px with a mouse and 44 px with
+  a coarse pointer (`pointer: coarse`), as the suite's rows (editors.md). Canvas handles keep
+  their drawn size and sit on a larger transparent target with the same data attribute,
+  sized in screen pixels: selection resize handles a 24 px square and the rotate handle a
+  24 px circle; path anchors (drawn 9 px) r 11, Bézier handles (drawn 7 px) r 10, a path
+  segment a 16 px stroke (a double click within 8 px inserts a point); bone joint, tip and
+  IK target r 12, a bone body a 10 px stroke. With a coarse pointer every canvas target is
+  44 px (r 22, strokes 44 px). A selection under 40 px on a side hides the two edge handles
+  of that side (n and s for the width, e and w for the height); the corners stay. Panel and
+  timeline controls: timeline keyframes a 24 px button around the 10 px diamond, the
+  Properties keyframe button 24 px, stroke add/remove 28 px, layer and timeline
+  disclosures 24 × 28, layer eye and lock and the IK flip and remove 28 px, swatches 24 px
+  (two rows of five), gradient stops a 24 px button around the marker, hue and alpha
+  sliders a 10 px track in a 24 px input, checkbox rows 28 px high, None / Solid /
+  Gradient, the zoom controls, the timing fields and the export Close 28 px high, the
+  playhead head 16 px. With a coarse pointer the tool, transport, toggle and menu buttons
+  and the layer, bone and timeline rows are 44 px (one `@media (pointer: coarse)` block at
+  the end of the editor stylesheet). Layer eye and lock show on hover or focus with a
+  mouse (a hidden or locked layer keeps its mark) and always with a coarse pointer, as the
+  shell's hover controls (shell.md, Home choices).
+- **Phone layout** (owner, 2026-11-12): at 720 px and narrower the inspector (Properties,
+  Layers, Bones) is a band under the canvas, as the annotate bar on a phone (editors.md),
+  so the canvas keeps the width beside the tool rail. An **Inspector** button
+  (`aria-expanded`) at the top of the band opens and closes it; it starts closed, and open
+  it is 40 % of the window's height, its panel scrolling. The File row wraps, so the mode
+  switch and Export stay in sight; the tool rail scrolls; in Animate the timeline spans the
+  width under the band and scrolls inside itself (its label column stays), its transport
+  row scrolling sideways and with no shortcut hint. The editor never scrolls sideways, also after a drag (its root
+  clips). Wider windows keep the three columns and show no button. One
+  `@media (max-width: 720px)` block, before the coarse-pointer block.
 - **Language:** every string has a key in `apps/svg/src/i18n`, in all 21 languages; English
   is in the editor chunk, the others load on demand, switching is live. zh-TW is generated.
 - **No third-party requests:** text uses GladOffice fonts and device fonts only.
@@ -295,6 +438,36 @@ paste`, `svgArtworkOf tells a still, an animated and an SVG editor file apart`,
   `an animated SVG from the SVG editor plays in a design and moves in its video export`
   (E2E), `an animated svg picture goes to PowerPoint as its still PNG only`.
 
+## Owner decisions from the usability review (2026-11-12)
+
+The review (2026-11-12, Chromium, laptop and phone sizes) found the editor tidy but not
+yet easy for a first-time user. Everything it lists that needed no approval is being
+built; the owner decided the rest (Tom, 2026-11-12). Each item gets its own spec bullet
+and acceptance tests when it is built.
+
+- **Approved, to build on beta:**
+  1. **Boolean operations** (Union, Subtract, Intersect, Exclude) in the Edit menu and as
+     four buttons in the multi-selection section of Properties, beside Align, through the
+     existing `agent/boolean.ts` as one undoable command.
+  2. **Artboard settings:** with nothing selected, Properties shows the artboard's width,
+     height and background (a colour or None) in place of "No selection". New documents
+     are white, and the canvas, every export and the export preview agree on the
+     background.
+  3. **Place image:** File › Place image…, a picture file dropped on the canvas, and a
+     pasted picture become an image node (`createImage`).
+  4. **Snapping with guide lines:** while moving or resizing, edges and centres snap to
+     other objects' edges and centres and to the artboard's edges and centre, with guide
+     lines shown; View › Snap turns it on and off (on by default, per tab; Editing,
+     Snapping).
+  5. **Phone layout:** below about 720 px the inspector (Properties, Layers, Bones) becomes
+     a panel under the canvas, opened and closed by a button, so the canvas keeps the
+     width.
+  6. **Bones panel:** each bone lists its attached parts under it, and selecting a bone
+     highlights its parts on the canvas ([svg-bones.md](svg-bones.md)).
+  7. **`.svg` opens in the SVG editor by default** on beta (Shell, Editor choice).
+- **Later (not built now; TODO Beta):** gradient handles on the canvas (the gradient gets
+  an angle field now); several artboards and export of the selection, for icon sets.
+
 ## Acceptance
 
 Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
@@ -307,17 +480,82 @@ Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
 - `a drawn circle saves as a circle and a drawn ellipse as an ellipse`
 - `an svg edited outside the editor opens from its markup, not stale metadata`
 - `SVG editor follows language and theme live` (E2E)
-- `an svg opens in Code & Text by default and File › Open with offers SVG and Picture`
-  (`apps/web/tests/file-kind.test.ts`; E2E `an SVG opens in the SVG editor from Open with`)
+- `an svg opens in the SVG editor by default and File › Open with offers Code & Text and Picture`
+  (`apps/web/tests/file-kind.test.ts`; E2E
+  `an SVG opens in the SVG editor and Open with offers Code & Text and Image`)
 - `Home shows the SVG card and it creates a blank drawing` (E2E)
 - `the svg kind has its tile, tab icon and File button colour`
   (`apps/web/tests/kind-colours.test.ts`, `e2e/web/kind-colours.spec.ts`)
 - `the SVG editor stays out of the initial shell` (`tools/check-web-build.mjs`)
 - `a disabled control takes the suite's disabled look`
+- Hit areas (Look): `canvas handles sit on transparent hit targets with their data attributes`
+- `a coarse pointer raises the canvas hit targets to 44 px`
+- `a small selection hides the edge handles of its short side`
+- `panel and timeline controls are 24 to 28 px`
+- `a coarse pointer raises buttons and rows to 44 px`
+- `a coarse pointer always shows layer eye and lock`
+- Phone layout (Look): `below 720 px the inspector is a band under the canvas`
+  (`styles/phone.test.ts`), `the Inspector button opens and closes the inspector`
+  (`SidePanel.test.ts`), `on a phone the canvas keeps the width and the inspector opens
+under it` (E2E)
+- `bring forward, send backward, to front and to back reorder within the parent`
+- `Ctrl+] and Ctrl+Shift+[ change the stacking order`
+- `Ctrl+X cuts the selection`
+- `Ctrl+A selects every visible unlocked top-level layer`
+- `the arrow keys nudge the selection by 1 and by 10 with Shift`
+- `Ctrl+Y redoes`
+- Snapping (`model/snap.test.ts`): `an edge or centre within the threshold snaps to the
+nearest target`, `nothing snaps beyond the threshold`, `a guide spans the shapes it lines
+up with`; (`hooks/CanvasInteraction.snap.svelte.test.ts`): `a move snaps to another shape's edge
+and shows a guide`, `a move snaps to the artboard centre`, `a resize snaps the dragged
+edge`, `Ctrl suspends snapping and View › Snap turns it off`, `the guides go when the drag
+ends`
+- Move modifiers (`hooks/CanvasInteraction.snap.svelte.test.ts`): `Shift constrains a move to its
+axis`, `Alt-drag duplicates and moves the copies as one undo step`, `an Alt-click without a
+drag copies nothing`
+- Place image: the seven tests listed under Editing (`store/place-image.test.ts`)
+- `a right-click on a shape selects it and opens the layer menu`
+- `the context menu stays inside the window`
+- `one layer aligns to the artboard`
+- `the wheel pans and Ctrl+wheel zooms`
+- `Ctrl+0, Ctrl+1 and Ctrl+= set the zoom`
+- `the pen draws a line to the pointer between clicks`
+- `Ctrl+Z and Backspace remove the last pen or polygon point`
+- `the active drawing tool shows its hint`
+- `entering Animate turns auto-key on and Design turns it off`
+- `auto-key writes a start key at 0 with the old value when it creates a track later`
+- `a mode change fits the artboard into the view`
+- `the timeline is as tall as its rows, between 120 px and a third of the editor`
+- `dragging the timeline edge resizes it`
+- `the tool rail scrolls when the window is short`
+- `the export dialog fits the window with its footer in sight`
+- `export tabs run SVG, PNG, then the animated formats, and say why video is off`
+- `export options that do not apply are hidden`
+- `the export file name is the tab's name, with -animated for the animated SVG`
+- `a frame export says Preparing until its first frame`
+- `the export preview runs no script`
+- `the ruler seeks to the nearest frame`
+- `ruler labels read 0:00.5`
+- `keyframe labels give whole milliseconds`
+- `the auto-key button shows its label`
+- `the easing label on a segment opens the easing menu`
+- `No keyframes yet shows once`
+- `a disabled Add node says how to add a point`
+- `the playback shortcuts hint sits in the transport bar`
+- `a new document is white and Add stroke gives a dark stroke`
+- `with nothing selected Properties edits the artboard size and background in undoable steps`
+- `the artboard background is written to every export and read back on import`
+- `a background of None exports transparent and imports as None`
+- `the empty canvas card hides while a drawing tool is active`
+- `the transform section shows full labels with Skew and Scale under More`
+- `the colour popover flips above its swatch when there is no room below`
+- `Escape in the colour picker closes it and keeps the selection`
+- `Escape closes the Edit menu and hovering another menu opens it`
+- `renaming a layer selects its old name`
 - `an animation exports to MP4, WebM, GIF and a frame sequence with the planned frame
 count`
 - Artwork in Design and Video (that section names the rest): `an svg file becomes a
-  picture with its own bytes and aspect`, `artworkStill takes CSS and SMIL animation out
-  of an svg picture`, `a video export draws an SVG editor picture at its clock for every
-  frame`, `a Lottie file dropped on the canvas becomes an animated svg picture`, `an
-  animated SVG from the SVG editor plays in a design and moves in its video export` (E2E)
+picture with its own bytes and aspect`, `artworkStill takes CSS and SMIL animation out
+of an svg picture`, `a video export draws an SVG editor picture at its clock for every
+frame`, `a Lottie file dropped on the canvas becomes an animated svg picture`, `an
+animated SVG from the SVG editor plays in a design and moves in its video export` (E2E)

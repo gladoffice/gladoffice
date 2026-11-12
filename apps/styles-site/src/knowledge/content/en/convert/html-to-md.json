@@ -66,7 +66,7 @@
       ]
     },
     {
-      "text": "Pictures stored inside the page as `data:` addresses.",
+      "text": "Images stored inside the page as `data:` addresses.",
       "src": [
         "apps/docs/src/renderer/html-import.ts importHtml \"embeds only data: pictures\""
       ]
@@ -86,7 +86,7 @@
       ]
     },
     {
-      "text": "A picture linked by a path or a web address becomes its alt text. Nothing is downloaded.",
+      "text": "An image linked by a path or a web address becomes its alt text. Nothing is downloaded.",
       "src": [
         "apps/docs/src/renderer/html-import.ts importHtml",
         "docs/spec/docs-format-entry.md \"scripts and remote resources never execute or load\""
@@ -113,8 +113,8 @@
   ],
   "faq": [
     {
-      "q": "Does the converter load the page's pictures and styles from the web?",
-      "a": "No. The page is read without running scripts or fetching anything. Pictures from other files or sites become their alt text.",
+      "q": "Does the converter load the page's images and styles from the web?",
+      "a": "No. The page is read without running scripts or fetching anything. Images from other files or sites become their alt text.",
       "src": [
         "apps/docs/src/renderer/html-import.ts importHtml",
         "AGENTS.md › No third-party requests at runtime"

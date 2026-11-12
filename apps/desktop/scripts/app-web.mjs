@@ -27,7 +27,7 @@ export const OWN_SITES = Object.freeze({
  * to its own files and the app's IPC; `siteCsp` adds the sites.
  */
 export const BASE_CSP =
-  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' ipc: http://ipc.localhost blob:; frame-src 'self' blob: data: https:; object-src 'none'"
+  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' blob:; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' ipc: http://ipc.localhost blob:; frame-src 'self' blob: data: https:; object-src 'none'"
 
 const VARIABLES = {
   templates: 'GLADOFFICE_TEMPLATES_URL',

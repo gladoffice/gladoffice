@@ -2,7 +2,7 @@
   "title": "JPG (JPEG) file: what it is and how to convert it | GladOffice",
   "description": "JPG is the standard format for photos. Learn how its lossy compression works, what it cannot hold, and edit or convert JPG free in your browser.",
   "h1": "JPG",
-  "name": "JPEG picture",
+  "name": "JPEG image",
   "lead": "JPG, also written JPEG, is the most common format for photos. It makes files small by dropping detail the eye hardly sees.",
   "facts": [
     {
@@ -35,7 +35,7 @@
     },
     {
       "label": "Kind of file",
-      "value": "Lossy raster picture, no transparency",
+      "value": "Lossy raster image, no transparency",
       "src": [
         "general: ISO/IEC 10918-1"
       ]
@@ -52,7 +52,7 @@
     {
       "h2": "What a JPG file is",
       "paragraphs": [
-        "JPEG splits a picture into small blocks and stores each block's colours in a compact form, keeping less of the fine detail as the quality goes down. Photos with soft gradients compress very well. Sharp edges and text show blurry fringes, called artefacts.",
+        "JPEG splits an image into small blocks and stores each block's colours in a compact form, keeping less of the fine detail as the quality goes down. Photos with soft gradients compress very well. Sharp edges and text show blurry fringes, called artefacts.",
         "Each time a JPG is opened, changed and saved again, a little more detail is lost. Keep an original, and save your working copy as PNG or PSD if you edit it many times."
       ],
       "src": [
@@ -92,7 +92,7 @@
       "h2": "What the Image app does with JPG",
       "paragraphs": [
         "The Image app opens JPG with the browser's own decoder. File › Save As JPEG asks for a quality from 1 to 100 and shows the size of the file it makes; it starts at 90. A plain Save of a JPG keeps the quality you chose last for it, or 92 if you have not chosen one. JPEG has no transparency, so transparent areas are saved on white.",
-        "When you save a changed picture, only the pixels are written: EXIF data such as the date, camera and location is removed. If you have not changed the picture, Save keeps the original file. Pictures larger than 4096 px on the longer side are scaled down when they open."
+        "When you save a changed image, only the pixels are written: EXIF data such as the date, camera and location is removed. If you have not changed the image, Save keeps the original file. Images larger than 4096 px on the longer side are scaled down when they open."
       ],
       "src": [
         "packages/picture-editor/src/codec.ts encode QUALITY_START",

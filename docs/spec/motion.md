@@ -1298,7 +1298,7 @@ unless the template's style says otherwise.
   in websites never (scroll is the camera, 6.3).
 - The camera's origin is the page's focus: the hero's focus point (a cut-out's centre, a
   picture's `cropX/cropY` focus, else its centre of mass by luminance contrast, computed
-  once at template build time and stored with the picture library record).
+  once at template build time and stored with the image library record).
 - Text stays legible: the camera's total scale change is at most 6 %, and text on a far
   layer is not allowed (text depth is 0 unless it is part of a picture).
 
@@ -1331,7 +1331,7 @@ depths (`depthOf`): pictures that span the page's width or height edge to edge, 
 `deco: ground` pictures, are −1; other pictures of 15 % of the page or more −0.5;
 ornaments ±0.2 (corners +, edges −, else seeded); footers, page numbers, textures and
 masters `null`; everything else, solid grounds and bands included, 0. Cut-outs need the
-picture library (`method: "cutout"`), which the editor does not read: auto-animate
+image library (`method: "cutout"`), which the editor does not read: auto-animate
 writes their `depth` (7.2, step 8).
 
 ### 5.3 Transitions that carry continuity
@@ -1555,7 +1555,7 @@ input.
 | Tags            | Template `tags` (formats, subjects, seasons: `tier list`, `wedding`, `winter`, `parody`)                                                       |
 | Roles           | Element and page roles, `section` kinds, `deco` kinds (template-semantics)                                                                     |
 | Geometry        | Boxes, sizes, reading order (v1), bands and columns, symmetry axis (pairs of similar elements mirrored about the page centre), repeated shapes |
-| Pictures        | The picture library record (`assets/library.json`): `cutout`, `derivedFrom`, `subject`, `palette`, focus point; inlined SVG or raster          |
+| Pictures        | The image library record (`assets/library.json`): `cutout`, `derivedFrom`, `subject`, `palette`, focus point; inlined SVG or raster          |
 | Paths           | Shapes with a `path` (routes, connectors, ornament lines), lines, rails                                                                        |
 | Text            | Countable numbers (Count up rules), time ranges (4.18), script (splitting, direction), word counts                                             |
 | Existing motion | Element animations, page transitions and times already in the template (7.8)                                                                   |
@@ -2210,7 +2210,7 @@ atmosphere, quiet-minimal; `quake`: neo-brutal, comics, meme, cartographic. Not 
 or logos.
 
 **Loops by subject** (pool `ambient`, on 7.11's loop pages, within its three a page): a
-picture whose subject (the picture library's) or name speaks of fire (fire, flame, candle,
+picture whose subject (the image library's) or name speaks of fire (fire, flame, candle,
 torch, campfire, bonfire, hearth, forge, ember) takes `fire-flicker`; of a lamp (lamp,
 lantern, candle, bulb, chandelier, neon) `lamp-flicker`; one of each a page, fire first.
 `fire-flicker`: dark-gothic, atmosphere, wood-metal-craft, illuminated; `lamp-flicker`:
@@ -2360,7 +2360,7 @@ hold layers over one another:
   edge to edge in width or height, or covers 40 % of the page or more; not a cut-out, not a
   texture, not rotated (a rotated picture cannot pan inside its frame); and
 - over it, later in z-order and lying at least half on it, a front layer: a _cut-out_
-  (the picture library's), an _inset_ picture (2 % of the page or more, smaller than the
+  (the image library's), an _inset_ picture (2 % of the page or more, smaller than the
   backdrop), or _text_ (a text, or a group of text without pictures; not footers, page
   numbers or decorations).
 
@@ -3010,7 +3010,7 @@ written: 7.14's scenes), `amount` 0.01 per unit of
 depth, so a cut-out at +0.5 and its ground at −0.6 part by 1.1 % of the page width; the
 ground pans inside its frame. PowerPoint: one path per layer, as `drift`. Depths come from
 the document (`depth`); `cutoutDepths(page, isCutout)` (`depth.ts`) infers them from the
-picture library's cut-out flags for whoever writes them (auto-animate v2, 7.2 step 8): a
+image library's cut-out flags for whoever writes them (auto-animate v2, 7.2 step 8): a
 cut-out +0.4, a cut-out over a larger picture holding its centre +0.5 and that picture
 −0.6; the templates package reads the flags from `assets/library.json`
 (`libraryCutout`).
@@ -3076,7 +3076,7 @@ length, then fills; other elements wipe`, `a part's first frame holds until its 
 plays`, `the highlight, the underline and the tape stay in the final state`, `route-draw's
 follower rides the head; synced nodes start when the head reaches them`, `push-in scales
 the page about its focus within 6 %; pull-out ends at rest`, `depth-parallax moves only
-pictures, a cut-out apart from its ground`, `cut-outs from the picture library get their
+pictures, a cut-out apart from its ground`, `cut-outs from the image library get their
 depths`, `parallax-push moves each layer by its depth during the push`, `the new
 transitions end at rest`, `loops repeat; sheen sweeps once`, `scroll reveal plays each
 element once when it enters the viewport`, `elements scrolled past appear at once`,
@@ -3796,7 +3796,7 @@ without a jump; the direction of the first swing comes from the seed. Reduced: n
 PPTX: left out, listed. Video: exact.
 
 The other reading, a turntable of N frames (a product photographed every 360/N°), is not
-built: it needs frame sets in the picture library and a sprite element; the card covers
+built: it needs frame sets in the image library and a sprite element; the card covers
 the templates' product shots and posters now.
 
 #### `axis-morph`

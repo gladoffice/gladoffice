@@ -332,7 +332,7 @@
       onwheel={onWheel}
       onkeydown={onPanelKey}
     >
-      <div class="relative" style:width="{LABEL + width}px">
+      <div class="relative min-w-full" style:width="{LABEL + width}px">
         <!-- the ruler: click or drag to move the playhead -->
         <div class="sticky top-0 z-[4] flex bg-surface" style:height="{RULER}px">
           <div

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { EASING_PRESETS } from '../engine/easing'
+import { hasBackground } from '../model/background'
 import { boneAnimation, unbindMatrix } from '../bones/bake'
 import { orderedBoneIds } from '../bones/pose'
 import { pathDataToCubicPaths, type CubicPath } from '../engine/path'
@@ -110,6 +111,48 @@ function parseColor(value: string): Rgba | null {
 
 function lottieColor(color: Rgba): number[] {
   return [color.r, color.g, color.b, 1]
+}
+
+function hexByte(value: number): string {
+  return Math.round(clamp(value) * 255)
+    .toString(16)
+    .padStart(2, '0')
+}
+
+/** Marks the artboard background layer, which the importer reads back as the background. */
+export const BACKGROUND_LAYER_MATCH = 'gladoffice:background'
+
+/**
+ * The artboard background as a solid layer under everything (docs/spec/svg-editor.md,
+ * Artboard settings); none for None.
+ */
+function backgroundLayer(context: ExportContext): JsonObject | null {
+  const { project } = context
+  const color = hasBackground(project.background) ? parseColor(project.background) : null
+  if (!color) return null
+  return {
+    ddd: 0,
+    ind: ++context.layerIndex,
+    ty: 1,
+    nm: 'Background',
+    mn: BACKGROUND_LAYER_MATCH,
+    sr: 1,
+    ks: {
+      o: { a: 0, k: Math.round(color.a * 100) },
+      r: { a: 0, k: 0 },
+      p: { a: 0, k: [0, 0, 0] },
+      a: { a: 0, k: [0, 0, 0] },
+      s: { a: 0, k: [100, 100, 100] },
+    },
+    ao: 0,
+    sc: `#${hexByte(color.r)}${hexByte(color.g)}${hexByte(color.b)}`,
+    sw: project.width,
+    sh: project.height,
+    ip: 0,
+    op: (project.duration * project.fps) / 1000,
+    st: 0,
+    bm: 0,
+  }
 }
 
 function sortedTrack(track: AnimTrack): AnimTrack {
@@ -1114,6 +1157,9 @@ export function exportLottie(project: Project): {
   const layers = boneLayers(context)
   for (const id of [...project.rootIds].reverse())
     emitNode(id, undefined, [], false, context, layers)
+  // the first layer is drawn on top: the background goes last
+  const background = backgroundLayer(context)
+  if (background) layers.push(background)
   const lottie: JsonObject = {
     v: '5.7.0',
     fr: project.fps,

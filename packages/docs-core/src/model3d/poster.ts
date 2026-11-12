@@ -17,6 +17,10 @@ import { isModel3dPicture, model3dOf, type DocModel3d } from './picture'
 
 type Attrs = Record<string, unknown>
 
+/** a poster drawn by core's `./embed/draw` (three.js), loaded on the first poster to draw */
+export const drawWithCore: DrawPoster = (request) =>
+  import('@gladoffice/scene3d-core/embed/draw').then((m) => m.drawPoster(request))
+
 /** the picture's width / height */
 const aspectOf = (attrs: Attrs) => {
   const w = Number(attrs.imageWidthPx) || 0

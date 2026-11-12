@@ -3,15 +3,21 @@ import { on } from 'svelte/events'
 import { deleteBone } from '../store/bone-actions'
 import type { Editor } from '../store/editor.svelte'
 import {
+  arrangeSelection,
   convertSelectionToPath,
   copySelection,
+  cutSelection,
   deleteSelection,
   duplicateSelection,
   groupSelection,
+  nudgeSelection,
+  hasClipboardContent,
   pasteClipboard,
+  selectAll,
   ungroupSelection,
 } from '../store/editor-actions'
 import { toggleMode } from '../store/mode'
+import { pictureFileOf, placeDomFile } from '../store/place-image'
 import { isEditableTarget } from '../utils/dom'
 import { handleNodeEditKeyDown } from './useNodeEditing'
 
@@ -19,11 +25,29 @@ function isAnimationSurface(target: EventTarget | null): boolean {
   return target instanceof Element && Boolean(target.closest('.canvas-viewport, .timeline-dock'))
 }
 
+/** Arrow key steps of the selected layers, in document units. */
+const NUDGE_STEP = 1
+const NUDGE_STEP_LARGE = 10
+
+/** Zoom keys: Ctrl/Cmd with =, + or -; one step is 125 %. */
+const ZOOM_STEP = 1.25
+
 function onKeyDown(editor: Editor, event: KeyboardEvent): void {
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'z') {
     event.preventDefault()
+    // A pen or polygon draft gives back its last point before the document is undone.
     if (event.shiftKey) editor.document.redo()
-    else editor.document.undo()
+    else if (!editor.tool.removeDraftPoint()) editor.document.undo()
+    return
+  }
+  if (
+    (event.ctrlKey || event.metaKey) &&
+    !event.altKey &&
+    !event.shiftKey &&
+    event.key.toLowerCase() === 'y'
+  ) {
+    event.preventDefault()
+    editor.document.redo()
     return
   }
   // Saving and opening stay available while a text field has focus; the shell
@@ -110,6 +134,41 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
   }
 
   const modifier = event.ctrlKey || event.metaKey
+  if (modifier && !event.altKey) {
+    // Shift turns ] and [ into } and { on most layouts; `code` covers the others.
+    const forward = event.key === ']' || event.key === '}' || event.code === 'BracketRight'
+    const backward = event.key === '[' || event.key === '{' || event.code === 'BracketLeft'
+    if (forward || backward) {
+      event.preventDefault()
+      arrangeSelection(
+        editor,
+        forward ? (event.shiftKey ? 'front' : 'forward') : event.shiftKey ? 'back' : 'backward',
+      )
+      return
+    }
+    if (event.key === '=' || event.key === '+' || event.key === '-') {
+      event.preventDefault()
+      const factor = event.key === '-' ? 1 / ZOOM_STEP : ZOOM_STEP
+      editor.viewport.zoomTo(editor.viewport.zoom * factor)
+      return
+    }
+    if (!event.shiftKey && (event.key === '0' || event.key === '1')) {
+      event.preventDefault()
+      if (event.key === '0') editor.viewport.zoomToFit()
+      else editor.viewport.zoomTo(1)
+      return
+    }
+    if (!event.shiftKey && event.key.toLowerCase() === 'a') {
+      event.preventDefault()
+      selectAll(editor)
+      return
+    }
+    if (!event.shiftKey && event.key.toLowerCase() === 'x') {
+      event.preventDefault()
+      cutSelection(editor)
+      return
+    }
+  }
   if (modifier && event.shiftKey && event.key.toLowerCase() === 'c') {
     event.preventDefault()
     convertSelectionToPath(editor)
@@ -120,7 +179,9 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
     copySelection(editor)
     return
   }
+  // With no shapes copied the browser goes on to fire paste, which may hold a picture.
   if (modifier && event.key.toLowerCase() === 'v') {
+    if (!hasClipboardContent(editor)) return
     event.preventDefault()
     pasteClipboard(editor)
     return
@@ -138,9 +199,23 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
   }
   if (event.key === 'Delete' || event.key === 'Backspace') {
     event.preventDefault()
+    if (event.key === 'Backspace' && editor.tool.removeDraftPoint()) return
     const boneId = editor.selection.selectedBoneId
     if (boneId) deleteBone(editor, boneId)
     else deleteSelection(editor)
+    return
+  }
+
+  const step = event.shiftKey ? NUDGE_STEP_LARGE : NUDGE_STEP
+  const nudge = {
+    ArrowLeft: { x: -step, y: 0 },
+    ArrowRight: { x: step, y: 0 },
+    ArrowUp: { x: 0, y: -step },
+    ArrowDown: { x: 0, y: step },
+  }[event.key]
+  if (nudge && !modifier && !event.altKey && editor.selection.selectedIds.length > 0) {
+    event.preventDefault()
+    nudgeSelection(editor, nudge)
     return
   }
 
@@ -162,9 +237,27 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
   if (toolKey === 'b' && designMode && !modifier && !event.altKey) editor.tool.setTool('bone')
 }
 
+/** A picture on the system clipboard, pasted when no shapes are copied (Place image). */
+function onPaste(editor: Editor, event: ClipboardEvent): void {
+  if (isEditableTarget(event.target) || hasClipboardContent(editor)) return
+  const file = pictureFileOf(event.clipboardData?.files)
+  if (!file) return
+  event.preventDefault()
+  void placeDomFile(editor, file)
+}
+
 /** The editor's shortcuts, on this tab's key target for as long as the caller lives. */
 export function useKeyboardShortcuts(editor: Editor): void {
-  $effect(() =>
-    on(editor.keyTarget, 'keydown', (event) => onKeyDown(editor, event as KeyboardEvent)),
-  )
+  $effect(() => {
+    const offKeyDown = on(editor.keyTarget, 'keydown', (event) =>
+      onKeyDown(editor, event as KeyboardEvent),
+    )
+    const offPaste = on(editor.keyTarget, 'paste', (event) =>
+      onPaste(editor, event as ClipboardEvent),
+    )
+    return () => {
+      offKeyDown()
+      offPaste()
+    }
+  })
 }

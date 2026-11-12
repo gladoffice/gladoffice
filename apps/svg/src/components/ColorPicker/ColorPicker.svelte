@@ -7,6 +7,25 @@
   import ColorControls from './ColorControls.svelte'
 
   let colorEditSequence = 0
+
+  const ALL_KINDS: Paint['kind'][] = ['none', 'solid', 'linear-gradient']
+  /** Space kept between the popover and the edge of the window or panel, and to its swatch. */
+  const EDGE_MARGIN = 8
+  const TRIGGER_GAP = 4
+  const MIN_HEIGHT = 120
+
+  /** The window, narrowed by every ancestor that clips or scrolls the popover. */
+  function visibleBounds(element: HTMLElement): { top: number; bottom: number } {
+    let top = 0
+    let bottom = window.innerHeight
+    for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+      if (!/auto|scroll|hidden|clip/.test(getComputedStyle(parent).overflowY)) continue
+      const rect = parent.getBoundingClientRect()
+      top = Math.max(top, rect.top)
+      bottom = Math.min(bottom, rect.bottom)
+    }
+    return { top, bottom }
+  }
 </script>
 
 <script lang="ts">
@@ -17,17 +36,24 @@
     paint,
     label,
     animated = false,
+    kinds = ALL_KINDS,
     onChange,
   }: {
     paint: Paint
     label: string
     animated?: boolean
+    /** the paint types offered (the artboard background: None and Solid) */
+    kinds?: Paint['kind'][]
     onChange(paint: Paint, mergeKey: string): void
   } = $props()
 
   let open = $state(false)
   let selectedStop = $state(0)
   let root = $state<HTMLDivElement>()
+  let trigger = $state<HTMLButtonElement>()
+  let popover = $state<HTMLDivElement>()
+  /** Below the swatch, or above it when there is more room there; scrolls past `maxHeight`. */
+  let placement = $state<{ above: boolean; maxHeight: number } | null>(null)
   let mergeKey = ''
 
   const gradient = $derived(paint.kind === 'linear-gradient' ? paint : null)
@@ -52,6 +78,33 @@
     if (!open) return
     return on(window, 'pointerdown', (event) => {
       if (!root?.contains(event.target as Node)) open = false
+    })
+  })
+
+  // The popover stays inside the window and the panel (docs/spec/svg-editor.md, Colour
+  // picker): measured once it is in the page, before the browser paints it.
+  $effect.pre(() => {
+    if (!open || !popover || !trigger) {
+      placement = null
+      return
+    }
+    const anchor = trigger.getBoundingClientRect()
+    const bounds = visibleBounds(popover)
+    const below = bounds.bottom - anchor.bottom - TRIGGER_GAP - EDGE_MARGIN
+    const above = anchor.top - bounds.top - TRIGGER_GAP - EDGE_MARGIN
+    const flip = popover.scrollHeight > below && above > below
+    placement = { above: flip, maxHeight: Math.max(MIN_HEIGHT, flip ? above : below) }
+  })
+
+  // Escape closes the picker only: the editor's Escape (clear the selection) never sees it.
+  $effect(() => {
+    if (!open || !root) return
+    return on(root, 'keydown', (event) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      open = false
+      trigger?.focus()
     })
   })
 
@@ -88,6 +141,7 @@
 
 <div class="color-picker" bind:this={root}>
   <button
+    bind:this={trigger}
     class={['paint-trigger', animated && 'is-animated']}
     type="button"
     aria-label={t('color.edit', { target: label })}
@@ -106,13 +160,17 @@
       >{/if}
   </button>
   {#if open}
-    <div class="color-popover">
+    <div
+      bind:this={popover}
+      class={['color-popover', placement?.above && 'is-above']}
+      style:max-height={placement ? `${placement.maxHeight}px` : undefined}
+    >
       <div
         class="paint-kind-tabs"
         role="group"
         aria-label={t('color.paintType', { target: label })}
       >
-        {#each ['none', 'solid', 'linear-gradient'] as const as kind (kind)}
+        {#each kinds as kind (kind)}
           <button
             type="button"
             class={paint.kind === kind ? 'is-active' : ''}
@@ -131,11 +189,10 @@
                 class={index === stopIndex ? 'is-active' : ''}
                 aria-label={t('color.selectStop', { number: index + 1 })}
                 style:left="{stop.offset * 100}%"
-                style:background={stop.color}
                 onclick={() => {
                   selectedStop = index
-                }}
-              ></button>
+                }}><span class="gradient-stop-marker" style:background={stop.color}></span></button
+              >
             {/each}
           </div>
           <div class="gradient-stop-controls">

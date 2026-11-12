@@ -27,3 +27,35 @@ export function SetProjectTimingCommand(patch: TimingPatch): Command {
     },
   }
 }
+
+type ArtboardPatch = Partial<Pick<Project, 'width' | 'height' | 'background'>>
+
+/**
+ * The artboard's size and background (docs/spec/svg-editor.md, Artboard settings), as the
+ * agent's `setArtboard` op does; a size is at least 1 px.
+ */
+export function SetArtboardCommand(patch: ArtboardPatch, mergeKey?: string): Command {
+  const width = patch.width === undefined ? undefined : Math.max(1, patch.width)
+  const height = patch.height === undefined ? undefined : Math.max(1, patch.height)
+  return {
+    label: patch.background !== undefined ? 'Change artboard background' : 'Resize artboard',
+    mergeKey,
+    apply(project) {
+      const next = {
+        width: width ?? project.width,
+        height: height ?? project.height,
+        background: patch.background ?? project.background,
+      }
+      if (
+        next.width === project.width &&
+        next.height === project.height &&
+        next.background === project.background
+      )
+        return project
+      return { ...project, ...next }
+    },
+    invert(preApplyProject) {
+      return preApplyProject
+    },
+  }
+}

@@ -6,7 +6,7 @@
   "app": "image",
   "why": {
     "h2": "Why convert HEIC to PNG",
-    "text": "Many websites, Windows programs and older apps do not accept HEIC. PNG opens almost everywhere and is lossless, so the picture loses nothing more when you save it, edit it and save it again. Choose PNG when you will keep working on the photo; choose JPG when you need a small file.",
+    "text": "Many websites, Windows programs and older apps do not accept HEIC. PNG opens almost everywhere and is lossless, so the image loses nothing more when you save it, edit it and save it again. Choose PNG when you will keep working on the photo; choose JPG when you need a small file.",
     "src": [
       "general: HEIF/HEIC support in operating systems and apps; PNG is lossless, W3C PNG specification"
     ]
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -32,7 +32,7 @@
     },
     {
       "title": "Save it",
-      "text": "Choose File › Save. A HEIC opened in the Image app is saved as PNG. File › Save As… with **PNG Picture (.png)** under **Save as type** does the same.",
+      "text": "Choose File › Save. A HEIC opened in the Image app is saved as PNG. File › Save As… with **PNG Image (.png)** under **Save as type** does the same.",
       "src": [
         "docs/spec/picture-editor.md › Package (a HEIC saves as PNG beside it)",
         "packages/picture-editor/src/shell.svelte.ts typeFor",
@@ -98,7 +98,7 @@
       ]
     },
     {
-      "text": "Only the file's primary picture opens. Other pictures stored in the same HEIC, such as a depth map, are left out.",
+      "text": "Only the file's primary image opens. Other images stored in the same HEIC, such as a depth map, are left out.",
       "src": [
         "packages/picture-editor/src/formats/heic.ts readHeif (pitm)"
       ]
@@ -120,7 +120,7 @@
     {
       "h2": "Which browsers can open HEIC",
       "paragraphs": [
-        "Safari opens HEIC on its own. Chrome and Edge on Windows and macOS decode it through the system's HEVC support, read by GladOffice's own HEIF reader. Firefox and most Linux browsers have no HEVC decoder. There the photo does not open and the app says: \"This browser cannot open HEIC pictures. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.\"",
+        "Safari opens HEIC on its own. Chrome and Edge on Windows and macOS decode it through the system's HEVC support, read by GladOffice's own HEIF reader. Firefox and most Linux browsers have no HEVC decoder. There the photo does not open and the app says: \"This browser cannot open HEIC images. Open the image in Safari, or in Chrome or Edge on Windows or macOS.\"",
         "GladOffice ships no HEVC decoder of its own, so it cannot open HEIC where the browser cannot."
       ],
       "src": [
@@ -159,7 +159,7 @@
     },
     {
       "q": "Can I convert many HEIC photos at once?",
-      "a": "Not yet. You convert one photo at a time today. Batch convert, which turns many pictures into one ZIP, is coming.",
+      "a": "Not yet. You convert one photo at a time today. Batch convert, which turns many images into one ZIP, is coming.",
       "src": [
         "docs/spec/conversions.md §4"
       ]

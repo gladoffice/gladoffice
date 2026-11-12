@@ -204,7 +204,7 @@ export default {
   Website: 'Сайт',
   App: 'Приложение',
   Pages: 'Страницы',
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+  'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
     'ZIP-архив с файлами HTML, изображениями, дизайн-токенами и README — откройте index.html или передайте разработчику либо ИИ-агенту для сборки.',
   Quality: 'Качество',
   'Transparent background': 'Прозрачный фон',
@@ -460,7 +460,7 @@ export default {
   'Zoom level': 'Уровень масштаба',
   'Fit width': 'Вписать по ширине',
   'Could not load template': 'Не удалось загрузить шаблон',
-  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+  'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'Не удалось скачать изображения: {count}. Проверьте подключение и откройте шаблон заново.',
   '{count} pages': 'Страниц: {count}',
   'No templates available.': 'Нет доступных шаблонов.',
@@ -481,7 +481,7 @@ export default {
   'Add a supporting line of body text': 'Добавить строку основного текста',
   'Font combinations': 'Сочетания шрифтов',
   'Could not import {name}': 'Не удалось импортировать {name}',
-  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
+  'Some parts of {name} could not be imported.': 'Не удалось импортировать некоторые части {name}.',
   Uploads: 'Загрузки',
   'Upload images': 'Загрузить изображения',
   'or drop files here': 'или перетащите файлы сюда',
@@ -742,7 +742,7 @@ export default {
   'Click to add title': 'Заголовок слайда',
   'Click to add subtitle': 'Подзаголовок слайда',
   'Click to add text': 'Текст слайда',
-  'Paste as picture': 'Вставить как рисунок',
+  'Paste as image': 'Вставить как изображение',
   'Slide Sorter': 'Сортировщик слайдов',
   Normal: 'Обычный',
   'Chart styles': 'Стили диаграмм',
@@ -859,17 +859,16 @@ export default {
     'Чтобы сохранить PDF с настоящим текстом, выберите «Сохранить как PDF» в качестве принтера.',
   // ── format background
   'Format background': 'Формат фона',
-  Picture: 'Изображение',
-  'Insert picture': 'Вставить изображение',
-  'Remove picture': 'Удалить изображение',
-  'Background picture': 'Фоновое изображение',
+  'Insert image': 'Вставить изображение',
+  'Remove image': 'Удалить изображение',
+  'Background image': 'Фоновое изображение',
   Stretch: 'Растянуть',
   Tile: 'Плитка',
   Transparency: 'Прозрачность',
   'Hide background graphics': 'Скрыть фоновую графику',
   'Reset background': 'Сбросить фон',
   'Background applied to all pages': 'Фон применён ко всем страницам',
-  'That file is not a picture': 'Этот файл не является изображением',
+  'That file is not an image': 'Этот файл не является изображением',
   // ── paragraph
   'Decrease list level': 'Уменьшить уровень списка',
   'Increase list level': 'Увеличить уровень списка',
@@ -904,7 +903,7 @@ export default {
   'Resume timer': 'Возобновить таймер',
   Time: 'Время',
   // ── context menus
-  'Save as picture…': 'Сохранить как рисунок…',
+  'Save as image…': 'Сохранить как изображение…',
   'Press {key} to paste': 'Нажмите {key}, чтобы вставить',
   // ── slide master
   'Slide Master': 'Образец слайдов',
@@ -1096,7 +1095,7 @@ export default {
   Recording: 'Запись',
   'Stop recording': 'Остановить запись',
   'Remove background': 'Удалить фон',
-  'Edit picture': 'Редактировать изображение',
+  'Edit image': 'Редактировать изображение',
   SmartArt: 'SmartArt',
   'Vertical List': 'Вертикальный список',
   'Basic Process': 'Базовый процесс',
@@ -1143,7 +1142,7 @@ export default {
   'By paragraph': 'По абзацам',
   'Paste: keep source formatting': 'Вставка: сохранить исходное форматирование',
   'Format background…': 'Формат фона…',
-  'Change background picture…': 'Изменить фоновое изображение…',
+  'Change background image…': 'Изменить фоновое изображение…',
   'Text box options': 'Параметры надписи',
   Autofit: 'Автоподбор',
   'Do not Autofit': 'Не использовать автоподбор',
@@ -1200,7 +1199,7 @@ export default {
   'Dark variation': 'Тёмный вариант',
   down: 'вниз',
   up: 'вверх',
-  'Picture or texture fill': 'Заливка рисунком или текстурой',
+  'Image or texture fill': 'Заливка изображением или текстурой',
   'Shape styles': 'Стили фигур',
   'Colored outline': 'Цветной контур',
   'Colored fill': 'Цветная заливка',
@@ -1493,7 +1492,7 @@ export default {
   // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Экспортировано. Не встроено, поэтому на других устройствах может отображаться другой шрифт: {fonts}',
-  'Exported. Text in {fonts} is part of the page picture, not selectable text':
+  'Exported. Text in {fonts} is part of the page image, not selectable text':
     'Экспортировано. Текст со шрифтами {fonts} является частью изображения страницы и не выделяется',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}': 'Загрузка конвертера презентаций… {percent}',
@@ -1509,15 +1508,15 @@ export default {
   'Replaces every slide': 'Заменяет все слайды',
   'Template applied. Moved to the notes: {count}.':
     'Шаблон применён. Перенесено в заметки: {count}.',
-  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+  'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Шаблон применён. Изображения или объекты без рамки, оставленные в прежнем размере: {count}.',
-  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
     'Шаблон применён. Перенесено в заметки: {notes}. Изображения или объекты, оставленные в прежнем размере: {placed}.',
   'Apply to every page': 'Применить ко всем страницам',
   'Apply to this page': 'Применить к этой странице',
   'Template applied. Text with no place in it is on new pages: {count}.':
     'Шаблон применён. Текст, для которого нет места в шаблоне, находится на новых страницах: {count}.',
-  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.':
     'Шаблон применён. Текст, для которого нет места в шаблоне, находится на новых страницах: {pages}. Изображения или объекты, оставленные в прежнем размере: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'Цвета темы',
@@ -1610,8 +1609,8 @@ export default {
   'Styles for you': 'Стили для вас',
   'Which do you like more?': 'Что вам больше нравится?',
   'Round {n}': 'Раунд {n}',
-  'The first picture': 'Первая картинка',
-  'The second picture': 'Вторая картинка',
+  'The first image': 'Первое изображение',
+  'The second image': 'Второе изображение',
   'Start again': 'Начать заново',
   'Back to the template’s design': 'Вернуться к дизайну шаблона',
   'Another template’s layout; your content stays.':
@@ -1621,7 +1620,7 @@ export default {
   'The design could not be changed.': 'Не удалось изменить дизайн.',
   'Reset design': 'Сбросить дизайн',
   Suggested: 'Рекомендуемые',
-  'Suggested pictures could not be loaded.': 'Не удалось загрузить рекомендуемые изображения.',
+  'Suggested images could not be loaded.': 'Не удалось загрузить рекомендуемые изображения.',
   Looks: 'Оформление',
   'Search looks': 'Поиск оформления',
   'Loading looks…': 'Загрузка вариантов оформления…',
@@ -1828,7 +1827,7 @@ export default {
   'Drawings per second': 'Рисунков в секунду',
   Drawings: 'Рисунки',
   'Ken Burns': 'Эффект Кена Бёрнса',
-  'Slowly pushes in and pans across a picture.':
+  'Slowly pushes in and pans across an image.':
     'Медленно приближается и панорамирует по изображению.',
   Falling: 'Падающие предметы',
   'Snow, petals, leaves or bubbles drift across it.':
@@ -1898,7 +1897,7 @@ export default {
   'Its columns rise into place one after another.':
     'Его столбцы поднимаются на место один за другим.',
   Parts: 'Части',
-  'The parts of a picture or group appear one by one.':
+  'The parts of an image or group appear one by one.':
     'Части изображения или группы появляются по одной.',
   'Each part': 'Каждая часть',
   Fan: 'Веер',
@@ -1948,7 +1947,7 @@ export default {
   Speed: 'Скорость',
   Gap: 'Интервал',
   'Deep fry': 'Пережарка',
-  'Colors pulse and the picture jitters.': 'Цвета пульсируют, а картинка дрожит.',
+  'Colors pulse and the image jitters.': 'Цвета пульсируют, а изображение дрожит.',
   Blink: 'Мигание',
   'Blinks on and off, as on old web pages.': 'Мигает, как на старых веб-страницах.',
   Rate: 'Частота',
@@ -1981,7 +1980,7 @@ export default {
   'Rises and casts a deeper shadow under the pointer.':
     'Приподнимается и отбрасывает более глубокую тень под указателем.',
   'Zoom in frame': 'Увеличение в рамке',
-  'The picture grows a little inside its frame.': 'Изображение слегка увеличивается внутри рамки.',
+  'The image grows a little inside its frame.': 'Изображение слегка увеличивается внутри рамки.',
   Fill: 'Заливка',
   'Fills with color from the side the pointer comes in.':
     'Заливается цветом со стороны, откуда подходит указатель.',
@@ -1999,7 +1998,7 @@ export default {
   'Pull out': 'Отъезд',
   'The camera starts close and pulls back.': 'Камера начинает вблизи и отъезжает назад.',
   '2.5D parallax': 'Параллакс 2,5D',
-  'Only the pictures move, cut-outs apart from their ground.':
+  'Only the images move, cut-outs apart from their ground.':
     'Движутся только изображения: вырезанные объекты отделены от фона.',
   'The new page fades in.': 'Новая страница плавно появляется.',
   'The new page pushes the old one off.': 'Новая страница вытесняет старую.',
@@ -2102,6 +2101,8 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'Этот браузер не умеет записывать звук в видео, поэтому в этом видео его нет.',
   'An animated GIF has no sound.': 'У анимированного GIF нет звука.',
+  'An animated picture from another app is shown still in the video.':
+    'An animated picture from another app is shown still in the video.',
   'Some sounds could not be read and are left out: {names}':
     'Некоторые звуки не удалось прочитать, они пропущены: {names}',
   'Some motion is simplified in video: {effects}': 'Часть движения в видео упрощена: {effects}',
@@ -2188,8 +2189,8 @@ export default {
   'Appears row by row, as if woven.': 'Появляется строка за строкой, словно вытканное.',
   'Row height': 'Высота строки',
   'Slides in leaning, then kicks level.': 'Въезжает наклонённым, затем резко выпрямляется.',
-  'A divider sweeps across to show the picture after.':
-    'Разделитель проходит поперёк и открывает картинку «после».',
+  'A divider sweeps across to show the image after.':
+    'Разделитель проходит поперёк и открывает изображение «после».',
   'Stops at': 'Останавливается на',
   'Handle color': 'Цвет ручки',
   'Swings from its pivot and slowly comes to rest.':
@@ -2325,8 +2326,8 @@ export default {
   'Sprayed on, as with a spray can.': 'Наносится распылением, как из баллончика.',
   Stencil: 'Трафарет',
   'Pixel resolve': 'Прояснение пикселей',
-  'Blocky pixels halve in size until the picture is sharp.':
-    'Крупные пиксели уменьшаются вдвое, пока картинка не станет чёткой.',
+  'Blocky pixels halve in size until the image is sharp.':
+    'Крупные пиксели уменьшаются вдвое, пока изображение не станет чётким.',
   'Start block': 'Начальный блок',
   Steps: 'Шаги',
   'Key block': 'Контурная доска',
@@ -2345,7 +2346,7 @@ export default {
     'Разделённые цветовые полосы подпрыгивают, затем встают на место.',
   Slices: 'Полосы',
   'CRT on': 'Включение ЭЛТ',
-  'Switches on like an old screen: a line opens to the picture.':
+  'Switches on like an old screen: a line opens to the image.':
     'Включается, как старый экран: линия раскрывается в изображение.',
   Scanlines: 'Строки развёртки',
   'Smear in': 'Появление с размазыванием',
@@ -2458,7 +2459,7 @@ export default {
   Original: 'Исходные',
   'Focal point': 'Фокусная точка',
   'Set focal point': 'Задать фокусную точку',
-  'Click the picture where its subject is': 'Щёлкните по главному объекту на изображении',
+  'Click the image where its subject is': 'Щёлкните по главному объекту на изображении',
   'Sticky call to action': 'Закрепить призыв к действию',
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Ноутбук',
@@ -2518,18 +2519,18 @@ export default {
   'Send to AI': 'Отправить ИИ',
   'Sent. Ask {name} to check your annotations.':
     'Отправлено. Попросите {name} проверить ваши пометки.',
-  'The annotated picture could not be made. Try again.':
+  'The annotated image could not be made. Try again.':
     'Не удалось создать изображение с пометками. Повторите попытку.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Пометки на странице {page}: выделений — {marks}, меток — {pins}',
   'Too many marks to send. Remove some and try again.':
     'Слишком много выделений для отправки. Удалите часть и попробуйте снова.',
-  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+  'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
     'Модель из настроек ИИ не умеет читать изображения: ваши выделения и заметки она получает только текстом.',
   'Measured text': 'Текст измерен',
-  'Found {count} pictures': 'Найдено изображений: {count}',
-  'Replaced a picture': 'Изображение заменено',
-  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+  'Found {count} images': 'Найдено изображений: {count}',
+  'Replaced an image': 'Изображение заменено',
+  'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Щёлкните по главному объекту на изображении или переместите точку клавишами со стрелками и нажмите Ввод',
   'Copy error details': 'Копировать сведения об ошибке',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
@@ -2575,7 +2576,7 @@ export default {
   'Slides with their notes': 'Слайды вместе с заметками',
   Word: 'Word',
   'Editable document (.docx)': 'Редактируемый документ (.docx)',
-  'Edit picture in a new tab': 'Редактировать изображение в новой вкладке',
+  'Edit image in a new tab': 'Редактировать изображение в новой вкладке',
   'Edit in the Music editor': 'Редактировать в редакторе музыки',
   // ── 3D models (English until translated)
   '3D models': '3D-модели',

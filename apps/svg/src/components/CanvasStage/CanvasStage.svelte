@@ -2,16 +2,22 @@
 <script lang="ts">
   import { setContext } from 'svelte'
   import { createRenderIdScope } from '../../io/render-ids'
+  import { hasBackground } from '../../model/background'
   import { CanvasInteraction, penPath } from '../../hooks/CanvasInteraction.svelte'
-  import { getEditor } from '../../store/editor.svelte'
+  import { coarsePointer } from '../../hooks/coarse-pointer'
+  import { getNodeWorldBBox } from '../../model/geometry'
+  import { getEditor, type ToolName } from '../../store/editor.svelte'
   import { ikTargetOf } from '../../store/bone-actions'
+  import { boneParts } from '../BonesPanel/tree'
   import Icon from '../Icon.svelte'
+  import LayerContextMenu from '../LayersPanel/LayerContextMenu.svelte'
   import BoneOverlay from './BoneOverlay.svelte'
   import CanvasNode from './CanvasNode.svelte'
   import NodeEditOverlay from './NodeEditOverlay.svelte'
   import SceneDefs from './SceneDefs.svelte'
   import { RENDER_ID_PREFIX } from './scene'
   import SelectionOverlay from './SelectionOverlay.svelte'
+  import SnapGuides from './SnapGuides.svelte'
 
   const editor = getEditor()
   const { t } = editor
@@ -31,13 +37,20 @@
   const panX = $derived(editor.viewport.panX)
   const panY = $derived(editor.viewport.panY)
   const activeTool = $derived(editor.tool.active)
-  const designMode = $derived(editor.mode.mode === 'design')
+  // touch: the handles' hit targets grow to 44 px (docs/spec/svg-editor.md, Look)
+  const pointer = coarsePointer()
+  const coarse = $derived(pointer.current)
   const shownBones = $derived(editor.view.showBones ? editor.displayedBones : [])
   const accentBoneIds = $derived.by(() => {
     const id = editor.selection.selectedBoneId
     if (!id) return []
     const target = ikTargetOf(project, id)
     return target ? [id, target] : [id]
+  })
+  const selectedBoneParts = $derived.by(() => {
+    const id = editor.selection.selectedBoneId
+    const ids = id ? (boneParts(project).get(id) ?? []) : []
+    return ids.map((part) => ({ id: part, box: getNodeWorldBBox(displayProject, part) }))
   })
   let workspace = $state<HTMLDivElement>()
   let svg = $state<SVGSVGElement>()
@@ -74,6 +87,33 @@
           },
         ]
       : interaction.penAnchors,
+  )
+
+  // One hint line for the active drawing tool (docs/spec/svg-editor.md, Drawing tools).
+  const TOOL_HINTS: Partial<Record<ToolName, string>> = {
+    rect: 'canvas.hint.shape',
+    ellipse: 'canvas.hint.shape',
+    line: 'canvas.hint.line',
+    polygon: 'canvas.hint.polygon',
+    pen: 'canvas.hint.pen',
+    text: 'canvas.hint.text',
+  }
+  const toolHint = $derived(TOOL_HINTS[activeTool])
+  // The empty-canvas card steps aside as soon as a tool or a draft is in use, so it never
+  // covers what is being drawn (docs/spec/svg-editor.md, Empty canvas).
+  const showEmptyCard = $derived(
+    Object.keys(project.nodes).length === 0 &&
+      activeTool === 'select' &&
+      !interaction.shapeDraft &&
+      !interaction.textDraft &&
+      !interaction.boneDraft &&
+      interaction.polygonPoints.length === 0 &&
+      interaction.penAnchors.length === 0,
+  )
+  const polygonPreview = $derived(
+    interaction.polygonPointer
+      ? [...interaction.polygonPoints, interaction.polygonPointer]
+      : interaction.polygonPoints,
   )
 
   // A new artboard size fits the view once, as soon as the workspace has a size.
@@ -114,13 +154,22 @@
     }
   })
 
+  // A mode change shows or hides the timeline: fit the artboard into the new view, once
+  // the layout has settled.
+  let fittedMode = editor.mode.mode
+  $effect(() => {
+    const mode = editor.mode.mode
+    if (mode === fittedMode) return
+    fittedMode = mode
+    const frame = requestAnimationFrame(() => {
+      const fitted = editor.viewport.fitHandler?.()
+      if (fitted) editor.viewport.setViewport(fitted.zoom, fitted.panX, fitted.panY)
+    })
+    return () => cancelAnimationFrame(frame)
+  })
+
   function zoomFromCenter(factor: number) {
-    if (!workspace) return
-    interaction.zoomAtViewportPoint(
-      zoom * factor,
-      workspace.clientWidth / 2,
-      workspace.clientHeight / 2,
-    )
+    editor.viewport.zoomTo(zoom * factor)
   }
 </script>
 
@@ -131,6 +180,7 @@
     class="canvas-viewport {cursorClass}"
     aria-label={t('canvas.viewport')}
     tabindex="0"
+    data-file-drop
     onpointerdowncapture={(event) => event.currentTarget.focus({ preventScroll: true })}
     onpointerdown={interaction.onPointerDown}
     onpointermove={interaction.onPointerMove}
@@ -138,6 +188,9 @@
     onpointercancel={interaction.onPointerUp}
     ondblclick={interaction.onDoubleClick}
     onwheel={interaction.onWheel}
+    oncontextmenu={interaction.onContextMenu}
+    ondragover={interaction.onDragOver}
+    ondrop={interaction.onDrop}
   >
     <div
       class="artboard-label"
@@ -148,7 +201,7 @@
     </div>
     <svg
       bind:this={svg}
-      class="artboard"
+      class={['artboard', !hasBackground(project.background) && 'is-transparent']}
       aria-label={t('canvas.artboardAria', { width: project.width, height: project.height })}
       role="img"
       viewBox="0 0 {project.width} {project.height}"
@@ -197,9 +250,7 @@
       {/if}
       {#if interaction.polygonPoints.length > 0}
         <g class="path-draft" pointer-events="none">
-          <polyline
-            points={interaction.polygonPoints.map((point) => `${point.x},${point.y}`).join(' ')}
-          />
+          <polyline points={polygonPreview.map((point) => `${point.x},${point.y}`).join(' ')} />
           {#each interaction.polygonPoints as point, index (`${point.x}-${point.y}-${index}`)}
             <circle
               class={index === 0 ? 'is-first' : ''}
@@ -250,9 +301,6 @@
           vector-effect="non-scaling-stroke"
         />
       {/if}
-      {#if shownBones.length > 0}
-        <BoneOverlay bones={shownBones} accentIds={accentBoneIds} {zoom} />
-      {/if}
       {#if interaction.boneDraft}
         <g class="drawing-preview" pointer-events="none">
           <line
@@ -264,13 +312,27 @@
         </g>
       {/if}
       {#if interaction.selectionBBox}
-        <SelectionOverlay bbox={interaction.selectionBBox} {zoom} />
+        <SelectionOverlay bbox={interaction.selectionBBox} {zoom} {coarse} />
+      {/if}
+      {#if interaction.snapGuides.length > 0}
+        <SnapGuides guides={interaction.snapGuides} />
+      {/if}
+      <!-- above the selection handles: a bone's tip wins over a part's handle (svg-bones.md) -->
+      {#if shownBones.length > 0}
+        <BoneOverlay
+          bones={shownBones}
+          accentIds={accentBoneIds}
+          parts={selectedBoneParts}
+          {zoom}
+          {coarse}
+        />
       {/if}
       {#if activeTool === 'node'}
         <NodeEditOverlay
           paths={interaction.nodeEditing.editedPaths}
           selected={editor.nodeEdit.selected}
           {zoom}
+          {coarse}
         />
       {/if}
       <rect
@@ -315,7 +377,7 @@
       />
     {/if}
 
-    {#if Object.keys(project.nodes).length === 0}
+    {#if showEmptyCard}
       <div class="canvas-empty-state">
         <strong>{t('canvas.emptyTitle')}</strong>
         <span>{t('canvas.emptyHint')}</span>
@@ -326,14 +388,17 @@
         {t('canvas.autoKeyOn')}
       </div>{/if}
 
-    {#if !designMode}
-      <div class="canvas-hints" aria-label={t('canvas.shortcuts')}>
-        <span><kbd>{t('shortcuts.keys.playPause')}</kbd> {t('canvas.play')}</span>
-        <span
-          ><kbd>{t('shortcuts.keys.previousFrame')}</kbd> <kbd>{t('shortcuts.keys.nextFrame')}</kbd>
-          {t('canvas.stepFrame')}</span
-        >
-      </div>
+    {#if toolHint}
+      <div class="canvas-hints" role="status">{t(toolHint)}</div>
+    {/if}
+
+    {#if interaction.contextMenu}
+      <LayerContextMenu
+        {...interaction.contextMenu}
+        onClose={() => {
+          interaction.contextMenu = null
+        }}
+      />
     {/if}
 
     <!-- svelte-ignore a11y_no_static_element_interactions -->

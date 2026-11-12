@@ -41,7 +41,7 @@ interface Entry {
   closed: boolean
 }
 
-export interface StageModels {
+interface StageModels {
   /** draws every moving 3D model of `page` under `root` at `local` ms into the scene */
   sync(root: HTMLElement, page: Page, local: number, scale: number): void
   close(): void

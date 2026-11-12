@@ -67,7 +67,7 @@
   "apps": [
     {
       "app": "slides",
-      "text": "Opens, edits and presents the show and saves it as PPSX. Exports PowerPoint (`.pptx`), PDF, pictures, video and HTML.",
+      "text": "Opens, edits and presents the show and saves it as PPSX. Exports PowerPoint (`.pptx`), PDF, images, video and HTML.",
       "src": [
         "docs/spec/editors.md › Presentation › Save as type",
         "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS"

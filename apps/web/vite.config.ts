@@ -40,6 +40,7 @@ import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 import { siteMeta } from './config/site-meta'
 import { assertPackedFiles } from './config/packed-files'
 import { scene3dChunk } from './config/scene3d-chunks'
+import { trimPreloads } from './config/preload-deps'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own Tailwind and engine resolution.
@@ -50,6 +51,8 @@ const require = createRequire(import.meta.url)
 const browserBuffer = require.resolve('buffer/')
 const CFB_NO_FS = '\0gladoffice-cfb-no-fs'
 const appRoot = dirname(fileURLToPath(import.meta.url))
+// a dynamic import's preload list without what its importer already loaded (config/preload-deps.ts)
+const preloads = trimPreloads()
 const repoRoot = resolve(appRoot, '../..')
 const outDir = resolve(repoRoot, 'dist')
 /** The chunk of a library Rollup would otherwise cut into many tiny shared chunks. */
@@ -973,6 +976,7 @@ export default defineConfig(({ command }) => ({
     productionPreviewHeaders(),
     retireServiceWorkerInDev(),
     styleData,
+    preloads.plugin,
   ],
   resolve: {
     alias: [
@@ -1022,6 +1026,7 @@ export default defineConfig(({ command }) => ({
     assetsInlineLimit: 0,
     sourcemap: false,
     manifest: true,
+    modulePreload: { resolveDependencies: preloads.resolveDependencies },
     rollupOptions: {
       input: {
         home: resolve(appRoot, 'index.html'),

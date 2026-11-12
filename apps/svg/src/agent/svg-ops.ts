@@ -313,7 +313,7 @@ const OPS = {
   },
   addImage: {
     group: 'shapes',
-    note: 'Add a picture from a data URL; x, y is its top-left corner',
+    note: 'Add an image from a data URL; x, y is its top-left corner',
     fields: {
       ...placement,
       href: text('a data:image/png, jpeg, gif, webp or svg+xml URL', {

@@ -256,6 +256,8 @@
       else if (n === 'no-sound')
         lines.push(t('This browser cannot write sound into a video, so this one has none.'))
       else if (n === 'gif-no-sound') lines.push(t('An animated GIF has no sound.'))
+      else if (n === 'artwork-still')
+        lines.push(t('An animated picture from another app is shown still in the video.'))
       else if (n === 'sound-skipped')
         lines.push(
           t('Some sounds could not be read and are left out: {names}', {
@@ -496,7 +498,7 @@
           onMissingFonts,
         })
         saved = await save(blob, `${name}.pdf`)
-        notice = 'Exported. Text in {fonts} is part of the page picture, not selectable text'
+        notice = 'Exported. Text in {fonts} is part of the page image, not selectable text'
       } else {
         const ext = format === 'jpeg' ? 'jpg' : 'png'
         const clear = transparent && format === 'png'
@@ -622,7 +624,7 @@
       </div>
       {#if htmlChoice === 'folder'}<p class="text-[11px] leading-relaxed text-ink-400">
           {t(
-            'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.',
+            'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.',
           )}
         </p>{/if}
       {#if config.askAi && config.onOpenCode && (kind === 'site' || kind === 'app')}

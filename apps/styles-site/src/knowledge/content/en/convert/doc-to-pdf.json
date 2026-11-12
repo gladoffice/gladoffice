@@ -55,7 +55,7 @@
       ]
     },
     {
-      "text": "Margins, columns, headers and footers with page numbers, tables, pictures and page borders, as laid out in the preview.",
+      "text": "Margins, columns, headers and footers with page numbers, tables, images and page borders, as laid out in the preview.",
       "src": [
         "docs/spec/docs-pdf-export.md › Pages"
       ]
@@ -88,7 +88,7 @@
       ]
     },
     {
-      "text": "Each page carries a 192 dpi picture under its text, so the PDF can be larger than one Word makes.",
+      "text": "Each page carries a 192 dpi image under its text, so the PDF can be larger than one Word makes.",
       "src": [
         "docs/spec/docs-pdf-export.md › Pages"
       ]
@@ -98,7 +98,7 @@
     {
       "h2": "Many DOC files in one PDF",
       "paragraphs": [
-        "To join several documents, open the [PDF app](apps/pdf) and choose Home › Combine files. It takes `.doc`, `.docx`, `.odt` and `.rtf` files together with PDFs and pictures, lays out each document and makes one PDF."
+        "To join several documents, open the [PDF app](apps/pdf) and choose Home › Combine files. It takes `.doc`, `.docx`, `.odt` and `.rtf` files together with PDFs and images, lays out each document and makes one PDF."
       ],
       "src": [
         "apps/pdf/src/locales/en.json ribbon.home.combine",

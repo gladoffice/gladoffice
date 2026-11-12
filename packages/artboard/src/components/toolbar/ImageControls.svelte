@@ -81,7 +81,7 @@
       const src = await blobToDataUrl(await response.blob())
       editor.setImageSource(ids, src, choice.aspect, choice.name)
     } catch (error) {
-      errorToast(t('Suggested pictures could not be loaded.'), error)
+      errorToast(t('Suggested images could not be loaded.'), error)
     }
   }
 </script>

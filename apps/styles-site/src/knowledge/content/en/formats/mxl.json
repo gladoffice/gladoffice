@@ -40,7 +40,7 @@
       "h2": "What an MXL file is",
       "paragraphs": [
         "MusicXML is verbose: every note is several lines of XML, so a full orchestral score can be many megabytes. MXL packs that XML into a ZIP archive, which makes it several times smaller. MuseScore and many other notation programs can export `.mxl`.",
-        "Inside the archive, `META-INF/container.xml` names the score file, which is ordinary MusicXML. An MXL file can also carry other files, such as pictures, beside the score."
+        "Inside the archive, `META-INF/container.xml` names the score file, which is ordinary MusicXML. An MXL file can also carry other files, such as images, beside the score."
       ],
       "src": [
         "general: MusicXML 4.0 specification, compressed file format"
