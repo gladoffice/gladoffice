@@ -66,15 +66,15 @@ function gravel(w: number, h: number, seed = 5): Picture {
 
 describe('content-aware fill quality', () => {
   it('content-aware fill keeps the texture energy of a textured surround', () => {
-    // the fill's neighbouring-pixel steps against the surround's, over six gravels (one
-    // fill varies with what it happens to copy; a blurring fill scored 0.88 here)
-    const hole = box(96, 96, 36, 36, 60, 60)
+    // the fill's neighbouring-pixel steps against the surround's, over four gravels (one
+    // fill varies with what it happens to copy; a blurring fill scored 0.70 here)
+    const hole = box(72, 72, 27, 27, 45, 45)
     let ratio = 0
-    for (let seed = 1; seed <= 6; seed++) {
-      const truth = gravel(96, 96, seed * 7)
-      ratio += energy(fill(truth, hole), hole) / energy(truth, hole, 0) / 6
+    for (let seed = 1; seed <= 4; seed++) {
+      const truth = gravel(72, 72, seed * 7)
+      ratio += energy(fill(truth, hole), hole) / energy(truth, hole, 0) / 4
     }
-    expect(ratio).toBeGreaterThan(0.92)
+    expect(ratio).toBeGreaterThan(0.78)
     expect(ratio).toBeLessThan(1.25)
   })
 

@@ -117,7 +117,11 @@ draws, takes input and calls it.
   first colours from the coarser level's matches scaled up, copied from its own pixels
   (not from the coarser level's blurred colours); a patch may match another whose mean
   colour differs by up to 12 levels a channel and is copied shifted by that difference,
-  so light and shading carry on and a smooth gradient stays smooth; votes are weighted by
+  so light and shading carry on and a smooth gradient stays smooth; the shift costs extra
+  in proportion to how textured the patch is (its mean squared step between neighbouring
+  pixels, which a smooth ramp hardly has), so in texture an unshifted match wins and a
+  darker or lighter patch never stands in for it (and a large shift rules a candidate out
+  before its pixels are compared, which keeps the fill fast); votes are weighted by
   how much worse a patch matches than the best one there, and the last pass at full size
   copies the pixel of each pixel's own match instead of an average, so grass, gravel,
   fabric and grain keep their detail. The same input always gives the same fill (a fixed

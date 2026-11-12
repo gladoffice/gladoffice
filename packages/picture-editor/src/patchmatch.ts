@@ -16,6 +16,13 @@ export interface Picture {
 const R = 3 // 7 × 7 patches
 /** how far a patch's mean colour may differ from its match's, per channel (0–255) */
 const BIAS = 12
+/**
+ * a shift costs SHIFT_COST × its square in a textured patch (detail ≫ FLAT) and next to
+ * nothing in a smooth one: shading may carry on, but a dark patch never stands in for light
+ * texture
+ */
+const SHIFT_COST = 8
+const FLAT = 300
 /** vote weight: exp(−(cost − best cost) / SIGMA), cost a mean squared RGB difference */
 const SIGMA = 500
 
@@ -130,49 +137,74 @@ function solve(
   const cost = new Float64Array(w * h)
   // the mean colour of the patch round each pixel (pixels inside the picture)
   const mean = new Float32Array(w * h * 3)
-  const means = () => {
-    const sat = new Float64Array((w + 1) * (h + 1) * 3)
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++)
-        for (let c = 0; c < 3; c++)
-          sat[((y + 1) * (w + 1) + x + 1) * 3 + c] =
-            img[(y * w + x) * 3 + c]! +
-            sat[(y * (w + 1) + x + 1) * 3 + c]! +
-            sat[((y + 1) * (w + 1) + x) * 3 + c]! -
-            sat[(y * (w + 1) + x) * 3 + c]!
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++) {
-        const x0 = Math.max(0, x - R)
-        const x1 = Math.min(w, x + R + 1)
-        const y0 = Math.max(0, y - R)
-        const y1 = Math.min(h, y + R + 1)
-        const n = (x1 - x0) * (y1 - y0)
-        for (let c = 0; c < 3; c++)
-          mean[(y * w + x) * 3 + c] =
-            (sat[(y1 * (w + 1) + x1) * 3 + c]! -
-              sat[(y0 * (w + 1) + x1) * 3 + c]! -
-              sat[(y1 * (w + 1) + x0) * 3 + c]! +
-              sat[(y0 * (w + 1) + x0) * 3 + c]!) /
-            n
+  // how textured the patch round each pixel is: the mean squared step between neighbours
+  const detail = new Float32Array(w * h)
+  // a summed-area table of the colours and of the squared steps to the right and down
+  // neighbours (a smooth ramp has next to none, texture a lot), for the box being updated
+  const sat = new Float64Array((w + 1) * (h + 1) * 4)
+  /** the means of the pixels in [x0, x1) × [y0, y1) */
+  const means = (x0: number, y0: number, x1: number, y1: number) => {
+    const ax = Math.max(0, x0 - R)
+    const ay = Math.max(0, y0 - R)
+    const bx = Math.min(w, x1 + R)
+    const by = Math.min(h, y1 + R)
+    const sw = bx - ax + 1
+    sat.fill(0, 0, sw * 4)
+    for (let y = ay; y < by; y++)
+      for (let x = ax; x < bx; x++) {
+        if (x === ax) sat.fill(0, (y - ay + 1) * sw * 4, ((y - ay + 1) * sw + 1) * 4)
+        const a = (y * w + x) * 3
+        const r = x + 1 < w ? a + 3 : a
+        const d = y + 1 < h ? a + 3 * w : a
+        const at = ((y - ay + 1) * sw + x - ax + 1) * 4
+        const up = at - sw * 4
+        let e = 0
+        for (let c = 0; c < 3; c++) {
+          e += (img[r + c]! - img[a + c]!) ** 2 + (img[d + c]! - img[a + c]!) ** 2
+          sat[at + c] = img[a + c]! + sat[up + c]! + sat[at - 4 + c]! - sat[up - 4 + c]!
+        }
+        sat[at + 3] = e + sat[up + 3]! + sat[at - 1]! - sat[up - 1]!
+      }
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const lx = Math.max(0, x - R) - ax
+        const hx = Math.min(w, x + R + 1) - ax
+        const ly = Math.max(0, y - R) - ay
+        const hy = Math.min(h, y + R + 1) - ay
+        const n = (hx - lx) * (hy - ly)
+        const q = y * w + x
+        const i = (hy * sw + hx) * 4
+        const j = (ly * sw + hx) * 4
+        const k = (hy * sw + lx) * 4
+        const l = (ly * sw + lx) * 4
+        for (let c = 0; c < 3; c++) mean[q * 3 + c] = (sat[i + c]! - sat[j + c]! - sat[k + c]! + sat[l + c]!) / n
+        detail[q] = (sat[i + 3]! - sat[j + 3]! - sat[k + 3]! + sat[l + 3]!) / n
       }
   }
-  means()
-  const bias = [0, 0, 0]
-  const offset = (p: number, q: number) => {
-    for (let c = 0; c < 3; c++)
-      bias[c] = Math.max(-BIAS, Math.min(BIAS, mean[p * 3 + c]! - mean[q * 3 + c]!))
-  }
+  means(0, 0, w, h)
+  // after a vote only the patches that touch the hole change
+  let [tx0, ty0, tx1, ty1] = [w, h, 0, 0]
+  for (let q = 0; q < w * h; q++)
+    if (target[q]) {
+      const x = q % w
+      const y = (q / w) | 0
+      ;[tx0, ty0, tx1, ty1] = [Math.min(tx0, x), Math.min(ty0, y), Math.max(tx1, x + 1), Math.max(ty1, y + 1)]
+    }
   const distance = (p: number, q: number, best: number) => {
     const px = p % w
     const py = (p / w) | 0
     const qx = q % w
     const qy = (q / w) | 0
-    offset(p, q)
-    const [b0, b1, b2] = bias as [number, number, number]
+    const b0 = Math.max(-BIAS, Math.min(BIAS, mean[p * 3]! - mean[q * 3]!))
+    const b1 = Math.max(-BIAS, Math.min(BIAS, mean[p * 3 + 1]! - mean[q * 3 + 1]!))
+    const b2 = Math.max(-BIAS, Math.min(BIAS, mean[p * 3 + 2]! - mean[q * 3 + 2]!))
     const nx = Math.min(w - 1, px + R) - Math.max(0, px - R) + 1
     const ny = Math.min(h - 1, py + R) - Math.max(0, py - R) + 1
     const limit = best * nx * ny
-    let d = 0
+    const v = detail[p]!
+    let d = ((SHIFT_COST * v) / (v + FLAT)) * (b0 * b0 + b1 * b1 + b2 * b2) * nx * ny
+    // a large shift alone rules most candidates out before any pixel is compared
+    if (d > limit) return Infinity
     for (let j = -R; j <= R; j++) {
       const ty = py + j
       if (ty < 0 || ty >= h) continue
@@ -208,46 +240,56 @@ function solve(
     }
   }
   // vote: each hole pixel averages what the matches around it say
+  const holes: number[] = []
+  for (let q = 0; q < w * h; q++) if (hole[q]) holes.push(q)
+  /** the shift of channel `c` from the patch at `q` to the one at `p` */
+  const shift = (p: number, q: number, c: number) =>
+    Math.max(-BIAS, Math.min(BIAS, mean[p * 3 + c]! - mean[q * 3 + c]!))
   const vote = (last: boolean) => {
     const next = new Float32Array(img)
-    for (let q = 0; q < w * h; q++) {
-      if (!hole[q]) continue
+    for (const q of holes) {
+      const m = map[q]!
+      if (last && m >= 0) {
+        // the last pass copies the pixel its own patch matched, keeping the texture sharp
+        for (let c = 0; c < 3; c++) next[q * 3 + c] = img[m * 3 + c]! + shift(q, m, c)
+        continue
+      }
       const x = q % w
       const y = (q / w) | 0
-      const sum = [0, 0, 0]
-      let weight = 0
+      const lx = Math.max(0, x - R)
+      const hx = Math.min(w - 1, x + R)
+      const ly = Math.max(0, y - R)
+      const hy = Math.min(h - 1, y + R)
       let d0 = Infinity
-      for (let j = -R; j <= R; j++)
-        for (let i = -R; i <= R; i++) {
-          const px = x - i
-          const py = y - j
-          if (px < 0 || py < 0 || px >= w || py >= h) continue
+      for (let py = ly; py <= hy; py++)
+        for (let px = lx; px <= hx; px++) {
           const p = py * w + px
           if (map[p]! >= 0 && cost[p]! < d0) d0 = cost[p]!
         }
-      for (let j = -R; j <= R; j++)
-        for (let i = -R; i <= R; i++) {
-          const px = x - i
-          const py = y - j
-          if (px < 0 || py < 0 || px >= w || py >= h) continue
+      let s0 = 0
+      let s1 = 0
+      let s2 = 0
+      let weight = 0
+      for (let py = ly; py <= hy; py++)
+        for (let px = lx; px <= hx; px++) {
           const p = py * w + px
           const s = map[p]!
           if (s < 0) continue
-          const src = s + j * w + i
+          const src = (s + q - p) * 3
           const wt = Math.exp(-(cost[p]! - d0) / SIGMA)
-          offset(p, s)
-          for (let c = 0; c < 3; c++) sum[c]! += (img[src * 3 + c]! + bias[c]!) * wt
+          s0 += (img[src]! + shift(p, s, 0)) * wt
+          s1 += (img[src + 1]! + shift(p, s, 1)) * wt
+          s2 += (img[src + 2]! + shift(p, s, 2)) * wt
           weight += wt
         }
-      if (weight > 0) for (let c = 0; c < 3; c++) next[q * 3 + c] = sum[c]! / weight
-      // the last pass copies the pixel its own patch matched, keeping the texture sharp
-      if (last && map[q]! >= 0) {
-        offset(q, map[q]!)
-        for (let c = 0; c < 3; c++) next[q * 3 + c] = img[map[q]! * 3 + c]! + bias[c]!
+      if (weight > 0) {
+        next[q * 3] = s0 / weight
+        next[q * 3 + 1] = s1 / weight
+        next[q * 3 + 2] = s2 / weight
       }
     }
     img.set(next)
-    means()
+    means(tx0, ty0, tx1, ty1)
     for (const p of targets) cost[p] = distance(p, map[p]!, Infinity)
   }
   // a level started from the coarser one's matches takes its first colours from them,
