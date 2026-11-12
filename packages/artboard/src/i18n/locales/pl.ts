@@ -2691,6 +2691,18 @@ export default {
   Mute: 'Wycisz',
   'Split at the playhead': 'Podziel przy głowicy odtwarzania',
   'Split at the playhead (S)': 'Podziel przy głowicy odtwarzania (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'Importuj DESIGN.md…',
+  'Applied {name}: {parts}': 'Zastosowano {name}: {parts}',
+  'colors|DESIGN.md import': 'kolory',
+  'fonts|DESIGN.md import': 'czcionki',
+  'corners|DESIGN.md import': 'narożniki',
+  '{family} not available: kept {current}': '{family} niedostępna: zachowano {current}',
+  'text color adjusted for contrast|DESIGN.md import':
+    'kolor tekstu dostosowany ze względu na kontrast',
+  'This DESIGN.md has no color tokens.': 'Ten plik DESIGN.md nie zawiera tokenów kolorów.',
+  'The DESIGN.md could not be applied.': 'Nie udało się zastosować pliku DESIGN.md.',
+  'From DESIGN.md': 'Z pliku DESIGN.md',
   '{name} (edited)': '{name} (edytowano)',
   'Edit in the Audio editor': 'Edytuj w edytorze audio',
 } satisfies Record<MessageKey, string>

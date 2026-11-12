@@ -943,4 +943,10 @@ export const vi = {
   ribbon3dEdit: 'Chỉnh sửa trong trình chỉnh sửa 3D',
   ribbon3dDone: 'Xong',
   ribbon3dImportFailed: 'Không thể nhập {name}',
+  // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
+  importDesignMd: 'Nhập DESIGN.md…',
+  designMdApplied:
+    'Đã áp dụng {name}: màu chủ đề, phông chữ và cỡ tiêu đề; được ghi vào tài liệu khi lưu',
+  designMdFontMissing: '{family} không có sẵn: giữ nguyên {current}',
+  designMdNoTokens: 'DESIGN.md này không có biến màu.',
 } satisfies Record<keyof typeof zh, string>

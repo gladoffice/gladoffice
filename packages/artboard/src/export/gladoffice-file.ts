@@ -1341,6 +1341,23 @@ function sanitizeExtras(doc: ArtboardDocument) {
       (de.photoColour === undefined || de.photoColour === true)
     if (!ok) delete raw.design
   }
+  // options imported from a DESIGN.md travel with their values; a malformed record is dropped
+  const imported = (raw.design as Record<string, unknown> | undefined)?.imported
+  if (imported !== undefined) {
+    const ok =
+      !!imported &&
+      typeof imported === 'object' &&
+      !Array.isArray(imported) &&
+      Object.entries(imported).every(
+        ([k, v]) =>
+          ['colour', 'fonts', 'shapes'].includes(k) &&
+          !!v &&
+          typeof (v as { id?: unknown }).id === 'string' &&
+          typeof (v as { values?: unknown }).values === 'object' &&
+          (v as { values?: unknown }).values !== null,
+      )
+    if (!ok) delete (raw.design as Record<string, unknown>).imported
+  }
   // an older file's whole style becomes its design items (texture, ornaments and layout
   // are no longer items); a malformed one is only dropped
   if (raw.style !== undefined) {

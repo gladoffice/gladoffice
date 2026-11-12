@@ -933,4 +933,9 @@ export const he = {
   ribbon3dEdit: 'עריכה בעורך 3D',
   ribbon3dDone: 'סיום',
   ribbon3dImportFailed: 'לא ניתן לייבא את {name}',
+  // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
+  importDesignMd: 'ייבוא DESIGN.md…',
+  designMdApplied: 'הוחל {name}: צבעי ערכת הנושא, גופנים וגדלי כותרות; ייכתבו למסמך בעת השמירה',
+  designMdFontMissing: '{family} אינו זמין: נשאר {current}',
+  designMdNoTokens: 'ל-DESIGN.md הזה אין אסימוני צבע.',
 } satisfies Record<keyof typeof zh, string>

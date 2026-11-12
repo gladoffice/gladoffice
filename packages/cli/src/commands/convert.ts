@@ -39,6 +39,7 @@ export const ROUTES: Record<string, readonly string[]> = {
   tar: ['zip'],
   tgz: ['zip'],
   gz: ['zip'],
+  dxf: ['svg'],
 }
 
 export function describeRoutes(): string {

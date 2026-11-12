@@ -950,4 +950,10 @@ export const ru = {
   ribbon3dEdit: 'Редактировать в 3D-редакторе',
   ribbon3dDone: 'Готово',
   ribbon3dImportFailed: 'Не удалось импортировать {name}',
+  // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
+  importDesignMd: 'Импортировать DESIGN.md…',
+  designMdApplied:
+    'Применено {name}: цвета темы, шрифты и размеры заголовков; записывается в документ при сохранении',
+  designMdFontMissing: '{family} недоступен: оставлено {current}',
+  designMdNoTokens: 'В этом файле DESIGN.md нет цветовых токенов.',
 } satisfies Record<keyof typeof zh, string>

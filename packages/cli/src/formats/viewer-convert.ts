@@ -2,7 +2,7 @@
 /**
  * The viewers' Save As conversions that run in Node (docs/spec/viewers.md, AI › CLI and
  * MCP), on the viewers' own writers: EPUB → AZW3, MSG → EML, ICS and VCF → CSV, IPYNB → PY
- * and HTML, archives → ZIP, Markdown and DOCX → EPUB. Each loads only on its route.
+ * and HTML, archives → ZIP, Markdown and DOCX → EPUB, DXF → SVG. Each loads only on its route.
  */
 import { basename, extname } from 'node:path'
 import { ensureDom } from '../dom'
@@ -10,7 +10,18 @@ import { readInput } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
 
-const VIEWER_SOURCES = new Set(['epub', 'msg', 'ics', 'vcf', 'ipynb', '7z', 'tar', 'tgz', 'gz'])
+const VIEWER_SOURCES = new Set([
+  'epub',
+  'msg',
+  'ics',
+  'vcf',
+  'ipynb',
+  '7z',
+  'tar',
+  'tgz',
+  'gz',
+  'dxf',
+])
 
 /** a route of `convert` (commands/convert.ts, ROUTES) this module makes */
 export const isViewerRoute = (from: string, to: string) => to === 'epub' || VIEWER_SOURCES.has(from)
@@ -86,6 +97,16 @@ async function produce(
           )
         : table.contactRows((await import('@gladoffice/viewer-calendar/vcard')).parseVcf(text), en)
     return { bytes: table.writeCsv(rows), detail: { rows: rows.length - 1 } }
+  }
+  if (from === 'dxf') {
+    const { parseDxf } = await import('@gladoffice/viewer-cad/parse')
+    const { drawingToSvg } = await import('@gladoffice/viewer-cad/svg')
+    const drawing = await parseDxf(bytes)
+    // the layers that are on, on the dark ground the viewer opens with, as its Save As SVG
+    return {
+      bytes: utf8(drawingToSvg(drawing, { ground: 'dark' })),
+      detail: { layers: drawing.layers.filter((layer) => layer.visible).length },
+    }
   }
   if (from === 'ipynb') {
     const { parseNotebook } = await import('@gladoffice/viewer-notebook/nbformat')

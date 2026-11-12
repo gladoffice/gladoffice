@@ -954,4 +954,10 @@ export const nl = {
   ribbon3dEdit: 'Bewerken in 3D-editor',
   ribbon3dDone: 'Klaar',
   ribbon3dImportFailed: 'Kan {name} niet importeren',
+  // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
+  importDesignMd: 'DESIGN.md importeren…',
+  designMdApplied:
+    '{name} toegepast: themakleuren, lettertypen en kopgroottes; wordt bij het opslaan in het document geschreven',
+  designMdFontMissing: '{family} niet beschikbaar: {current} behouden',
+  designMdNoTokens: 'Dit DESIGN.md-bestand bevat geen kleurtokens.',
 } satisfies Record<keyof typeof zh, string>

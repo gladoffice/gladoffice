@@ -134,6 +134,14 @@ export const TOOLS: ToolSpec[] = [
         description: 'the document as a restricted-HTML fragment',
       },
       { key: 'from', description: 'path of an existing .md or .html file to build from' },
+      {
+        key: 'designMd',
+        option: 'design-md',
+        kind: 'inline-md',
+        stem: 'DESIGN',
+        description:
+          "a project's DESIGN.md text: its colours, fonts and corners (docx: heading sizes) become the theme; only its tokens are read",
+      },
       { key: 'out', description: 'output .docx path (required)', required: true },
       'force',
     ],
@@ -186,6 +194,14 @@ export const TOOLS: ToolSpec[] = [
         option: 'spec',
         description:
           'path of a directory of one-page spec files taken in name order (the deck_* tools write one)',
+      },
+      {
+        key: 'designMd',
+        option: 'design-md',
+        kind: 'inline-md',
+        stem: 'DESIGN',
+        description:
+          "a project's DESIGN.md text: its colours, fonts and corners (docx: heading sizes) become the theme; only its tokens are read",
       },
       'outline',
       { key: 'out', description: 'output .pptx path (required)', required: true },
@@ -503,6 +519,14 @@ export const TOOLS: ToolSpec[] = [
       'blank',
       'name',
       { key: 'kind', choices: ['design', 'deck', 'site', 'app', 'video'] },
+      {
+        key: 'designMd',
+        option: 'design-md',
+        kind: 'inline-md',
+        stem: 'DESIGN',
+        description:
+          "a project's DESIGN.md text: its colours, fonts and corners (docx: heading sizes) become the theme; only its tokens are read",
+      },
       'style',
       { key: 'out', description: 'output .glad path (required)', required: true },
       'force',

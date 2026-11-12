@@ -785,7 +785,7 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
         }),
       }
     })
-    const convertToPptx = vi.fn(async (bytes: Uint8Array, from: 'ppt' | 'odp' | 'key') => {
+    const convertToPptx = vi.fn(async (bytes: Uint8Array, from: string) => {
       const text = decode(bytes)
       expect(text.startsWith(`${from.toUpperCase()}:`)).toBe(true)
       return encode(text.slice(4))
@@ -884,6 +884,42 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
     expect(saved.id).not.toBe('old')
     expect(fake.decode(saved.bytes)).toBe('["title"]')
     expect(handle.saveFormats?.().map((format) => format.id)).toEqual(['pptx', 'ppt', 'odp'])
+  })
+
+  it('a converted drawing opens as a design with one page per drawing page', async () => {
+    for (const name of ['Plan.vsdx', 'Plan.vsd', 'Flyer.pub']) {
+      const format = name.split('.').pop()!
+      const encode = (value: string) => new TextEncoder().encode(value)
+      const convertToPptx = vi.fn(async (_bytes: Uint8Array, _from: string) => encode('pptx'))
+      // two drawing pages become two slides, at the slide size
+      const fromPptx = vi.fn(async (_bytes: Uint8Array, title: string) => {
+        const doc = {
+          ...createDocument({ width: 1123, height: 794, name: title }),
+          kind: 'deck' as const,
+        }
+        doc.pages.push({ ...doc.pages[0]!, id: 'second' })
+        return { ...imported(), doc }
+      })
+      const onDocKind = vi.fn()
+      const ctx = context({
+        fromPptx,
+        convertToPptx,
+        onDocKind,
+        file: { ...legacy(name), id: 'drawing', mimeType: 'application/octet-stream' },
+      })
+      const handle = await mountEditor(container(), ctx)
+      expect(convertToPptx.mock.calls[0]![1]).toBe(format)
+      expect(onDocKind).toHaveBeenLastCalledWith('design')
+      // a new design: saved as .glad under a new id, never written back as the drawing
+      const saved = await handle.save()
+      const base = name.replace(/\.\w+$/, '')
+      expect(saved.name).toBe(`${base}.glad`)
+      expect(saved.id).not.toBe('drawing')
+      const doc = parseGladOfficeFile(new TextDecoder().decode(saved.bytes))
+      expect(doc).toMatchObject({ kind: 'design', width: 1123, height: 794 })
+      expect(doc.pages).toHaveLength(2)
+      handle.dispose()
+    }
   })
 
   it('a recovery capture of a .ppt is a .ppt that reopens with the edit', async () => {

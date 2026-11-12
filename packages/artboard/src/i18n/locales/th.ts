@@ -2617,6 +2617,17 @@ export default {
   Mute: 'ปิดเสียง',
   'Split at the playhead': 'แยกที่หัวเล่น',
   'Split at the playhead (S)': 'แยกที่หัวเล่น (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'นำเข้า DESIGN.md…',
+  'Applied {name}: {parts}': 'ใช้ {name} แล้ว: {parts}',
+  'colors|DESIGN.md import': 'สี',
+  'fonts|DESIGN.md import': 'ฟอนต์',
+  'corners|DESIGN.md import': 'มุม',
+  '{family} not available: kept {current}': 'ไม่มี {family}: คง {current} ไว้',
+  'text color adjusted for contrast|DESIGN.md import': 'ปรับสีข้อความตามคอนทราสต์แล้ว',
+  'This DESIGN.md has no color tokens.': 'DESIGN.md นี้ไม่มีโทเคนสี',
+  'The DESIGN.md could not be applied.': 'ใช้ DESIGN.md ไม่ได้',
+  'From DESIGN.md': 'จาก DESIGN.md',
   '{name} (edited)': '{name} (แก้ไขแล้ว)',
   'Edit in the Audio editor': 'แก้ไขในโปรแกรมแก้ไขเสียง',
 } satisfies Record<MessageKey, string>
