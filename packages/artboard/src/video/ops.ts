@@ -111,7 +111,10 @@ export function addCaption(at: number, text = ''): { id: string } | { refusal: C
 }
 
 /** move, trim or edit a cue (it stops at its neighbours) */
-export function setCaption(id: string, patch: Partial<Pick<CaptionCue, 'start' | 'end' | 'text'>>): void {
+export function setCaption(
+  id: string,
+  patch: Partial<Pick<CaptionCue, 'start' | 'end' | 'text'>>,
+): void {
   editor.mapDocument((d) => setCaptions(d, setCue(d, id, patch)))
 }
 

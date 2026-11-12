@@ -6,13 +6,7 @@
 import { estimateMeasurer, type LineMeasurer } from '../keep/fit'
 import { fontStack } from '@gladoffice/fonts/fallback'
 import { isFontFamilyName, isPlainColor } from '../text/runs'
-import type {
-  ArtboardDocument,
-  CaptionCue,
-  Captions,
-  CaptionStyle,
-  TextElement,
-} from '../types'
+import type { ArtboardDocument, CaptionCue, Captions, CaptionStyle, TextElement } from '../types'
 import { createText } from '../utils/factory'
 import { uid } from '../utils/id'
 import { VIDEO_MAX } from './model'
@@ -231,10 +225,7 @@ export function clearCaptions<D extends ArtboardDocument>(doc: D): D {
 // ── reading them
 
 /** the cue shown `t` ms into the video (one with text), or null */
-export function captionAt(
-  doc: Pick<ArtboardDocument, 'captions'>,
-  t: number,
-): CaptionCue | null {
+export function captionAt(doc: Pick<ArtboardDocument, 'captions'>, t: number): CaptionCue | null {
   const cues = cuesOf(doc)
   let lo = 0
   let hi = cues.length - 1

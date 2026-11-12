@@ -86,7 +86,9 @@ describe('captions', () => {
     expect(replaced.captions!.cues).toHaveLength(1)
     expect(clearCaptions(doc).captions).toBeUndefined()
     // at most 2000 cues
-    const many = video(Array.from({ length: MAX_CUES }, (_, i) => cue(`c${i}`, i * 300, i * 300 + 250)))
+    const many = video(
+      Array.from({ length: MAX_CUES }, (_, i) => cue(`c${i}`, i * 300, i * 300 + 250)),
+    )
     expect(addCue(many, 900_000)).toEqual({ refusal: 'too-many' })
     expect(fitCues([...many.captions!.cues, cue('x', 700_000, 701_000)])).toHaveLength(MAX_CUES)
   })
@@ -104,7 +106,12 @@ describe('captions', () => {
   it('a cue is laid out centred within the safe margin and wraps', () => {
     const doc = video()
     const style = captionStyle(doc)
-    expect(style).toMatchObject({ size: 0.05, color: '#FFFFFF', background: 'plate', position: 'bottom' })
+    expect(style).toMatchObject({
+      size: 0.05,
+      color: '#FFFFFF',
+      background: 'plate',
+      position: 'bottom',
+    })
     const frame = { width: 1920, height: 1080 }
     const short = captionBox('Hello', frame, style, fixed)
     // 5 % of the short side; centred; 5 % from the bottom
@@ -117,7 +124,8 @@ describe('captions', () => {
     // never wider than 90 % of the frame
     expect(long.x).toBeGreaterThanOrEqual(96)
     expect(long.x + long.width).toBeLessThanOrEqual(1920 - 96)
-    for (const line of long.lines) expect(line.length * 10).toBeLessThanOrEqual(long.width - 2 * long.padX)
+    for (const line of long.lines)
+      expect(line.length * 10).toBeLessThanOrEqual(long.width - 2 * long.padX)
     // a word wider than the line breaks between characters; line breaks are kept
     const unbroken = captionBox('x'.repeat(300), frame, style, fixed)
     expect(unbroken.lines.join('')).toBe('x'.repeat(300))
@@ -137,7 +145,10 @@ describe('captions', () => {
 
   it('a caption style is kept in range and its defaults are left out', () => {
     let doc = setCaptionStyle(video(), { size: 0.08, color: '#FFEE00', position: 'top' })
-    expect(doc.captions).toEqual({ cues: [], style: { size: 0.08, color: '#FFEE00', position: 'top' } })
+    expect(doc.captions).toEqual({
+      cues: [],
+      style: { size: 0.08, color: '#FFEE00', position: 'top' },
+    })
     doc = setCaptionStyle(doc, { size: 0.5, position: undefined })
     expect(doc.captions!.style).toEqual({ color: '#FFEE00' })
     expect(captionStyle({ ...doc, theme: undefined }).font).toBe('Inter')

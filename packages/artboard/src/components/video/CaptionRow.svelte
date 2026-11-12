@@ -130,8 +130,7 @@
     drag(e, {
       move: (dx) => {
         selected = cue.id
-        if (side === 'end')
-          setCaption(cue.id, { end: snapTime(end + msOf(dx), snapping(cue.id)) })
+        if (side === 'end') setCaption(cue.id, { end: snapTime(end + msOf(dx), snapping(cue.id)) })
         else
           setCaption(cue.id, {
             start: Math.min(end - CUE_MIN, snapTime(start + msOf(dx), snapping(cue.id))),
@@ -364,8 +363,7 @@
             bind:value={draft}
             onkeydown={onEditKey}
             onblur={commit}
-            onpointerdown={(e) => e.stopPropagation()}
-          ></textarea>
+            onpointerdown={(e) => e.stopPropagation()}></textarea>
         {:else}
           <span
             class="pointer-events-none absolute inset-x-1.5 top-1/2 -translate-y-1/2 truncate text-[11px] text-ink-700"

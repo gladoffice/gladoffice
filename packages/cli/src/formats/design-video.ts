@@ -77,7 +77,9 @@ export function videoOutline(summary: { video?: unknown }): string[] {
     ...Object.entries(v.audio).flatMap(([lane, clips]) =>
       clips.map((c) => `    ${lane} ${c.id} "${c.name}" from ${s(c.start)} for ${s(c.duration)}`),
     ),
-    ...(v.captions ? [`    captions: ${v.captions.cues.length} cue(s) (detail.video.captions)`] : []),
+    ...(v.captions
+      ? [`    captions: ${v.captions.cues.length} cue(s) (detail.video.captions)`]
+      : []),
   ]
 }
 

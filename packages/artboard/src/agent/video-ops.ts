@@ -269,7 +269,11 @@ function clipOf(doc: ArtboardDocument, id: string): AudioClip {
   })
 }
 
-function applyVideoOp(doc: ArtboardDocument, op: VideoOp | CaptionOp, context: OpContext): OpRecord {
+function applyVideoOp(
+  doc: ArtboardDocument,
+  op: VideoOp | CaptionOp,
+  context: OpContext,
+): OpRecord {
   if (isCaptionOp(op)) return applyCaptionOp(doc, op)
   switch (op.op) {
     case 'setSceneLength': {

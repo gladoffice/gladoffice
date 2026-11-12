@@ -30,7 +30,10 @@ import type { OpRecord } from './op-common'
 import { fontFamilies } from './validate'
 
 const ms = (what: string) => z.number().describe(`${what}, ms on the video clock`)
-const text = z.string().max(CUE_TEXT_MAX).describe(`the caption, at most ${CUE_TEXT_MAX} characters; \\n breaks a line`)
+const text = z
+  .string()
+  .max(CUE_TEXT_MAX)
+  .describe(`the caption, at most ${CUE_TEXT_MAX} characters; \\n breaks a line`)
 const cue = z.object({ start: ms('shown from'), end: ms('shown until'), text }).strict()
 
 export const CAPTION_SCHEMAS = {
@@ -71,7 +74,10 @@ export const CAPTION_SCHEMAS = {
   setCaptionStyle: z
     .object({
       op: z.literal('setCaptionStyle'),
-      font: z.string().optional().describe("a self-hosted family (guide fonts); default the document's body font"),
+      font: z
+        .string()
+        .optional()
+        .describe("a self-hosted family (guide fonts); default the document's body font"),
       size: z
         .number()
         .min(CAPTION_SIZE_MIN)
@@ -83,7 +89,10 @@ export const CAPTION_SCHEMAS = {
         .regex(/^#[0-9a-fA-F]{6}$/)
         .optional()
         .describe('#RRGGBB (default #FFFFFF)'),
-      background: z.enum(CAPTION_BACKGROUNDS).optional().describe('behind the text (default plate)'),
+      background: z
+        .enum(CAPTION_BACKGROUNDS)
+        .optional()
+        .describe('behind the text (default plate)'),
       position: z.enum(CAPTION_POSITIONS).optional().describe('default bottom'),
     })
     .strict()
@@ -99,9 +108,13 @@ export const isCaptionOp = (op: { op: string }): op is CaptionOp => op.op in CAP
 /** a cue's times in range: from 0, at least 200 ms, never past 30 minutes */
 function timesInRange(start: number, end: number, where = ''): void {
   if (!(start >= 0 && start <= VIDEO_MAX - CUE_MIN))
-    throw new OpError(`${where}start ${start} is outside 0-${VIDEO_MAX - CUE_MIN} ms`, 'out_of_range', {
-      valid_range: [0, VIDEO_MAX - CUE_MIN],
-    })
+    throw new OpError(
+      `${where}start ${start} is outside 0-${VIDEO_MAX - CUE_MIN} ms`,
+      'out_of_range',
+      {
+        valid_range: [0, VIDEO_MAX - CUE_MIN],
+      },
+    )
   if (!(end >= start + CUE_MIN && end <= VIDEO_MAX))
     throw new OpError(
       `${where}end ${end} is outside ${start + CUE_MIN}-${VIDEO_MAX} ms (at least ${CUE_MIN} ms after start)`,
@@ -151,7 +164,9 @@ export function applyCaptionOp(doc: ArtboardDocument, op: CaptionOp): OpRecord {
       const made = addCue(doc, op.start, op.text, end - op.start, op.id)
       if ('refusal' in made)
         throw new OpError(
-          made.refusal === 'too-many' ? `a video holds at most ${MAX_CUES} captions` : 'there is no room there',
+          made.refusal === 'too-many'
+            ? `a video holds at most ${MAX_CUES} captions`
+            : 'there is no room there',
         )
       keep(made.doc)
       return { op: op.op, created: made.id }

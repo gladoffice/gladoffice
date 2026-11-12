@@ -42,7 +42,12 @@ export async function exportHyperFrames(
       ? {
           caption: {
             markup: (page: Page) =>
-              renderPageMarkup({ ...doc, pages: [page] }, 0, () => null, (u) => u),
+              renderPageMarkup(
+                { ...doc, pages: [page] },
+                0,
+                () => null,
+                (u) => u,
+              ),
             measurer: await captionMeasurer(doc),
           },
         }

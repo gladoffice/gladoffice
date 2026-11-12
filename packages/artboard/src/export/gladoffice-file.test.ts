@@ -92,7 +92,9 @@ describe('.glad round trip', () => {
     expect(parsed.captions!.cues).toHaveLength(2)
     expect(parsed.captions!.style).toEqual({ size: 0.07, color: '#FFEE00', background: 'outline' })
     // other kinds keep the field
-    expect(parseGladOfficeFile(serializeDoc({ ...doc, kind: 'design' })).captions).toEqual(doc.captions)
+    expect(parseGladOfficeFile(serializeDoc({ ...doc, kind: 'design' })).captions).toEqual(
+      doc.captions,
+    )
   })
 
   it('every page transition, Morph included, survives saving and reopening', () => {

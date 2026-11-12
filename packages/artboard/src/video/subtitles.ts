@@ -32,9 +32,9 @@ const ENTITIES: Record<string, string> = {
   gt: '>',
   quot: '"',
   apos: "'",
-  nbsp: ' ',
-  lrm: '‎',
-  rlm: '‏',
+  nbsp: '\u00a0',
+  lrm: '\u200e',
+  rlm: '\u200f',
 }
 
 /** a cue line without its markup: tags (`<i>`, `<c.x>`, `<00:01.000>`), `{\an8}` overrides, entities */
@@ -44,8 +44,11 @@ function cleanLine(line: string): string {
     .replace(/\{\\[^}]*\}/g, '')
     .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (all, name: string) => {
       if (name[0] === '#') {
-        const code = name[1] === 'x' || name[1] === 'X' ? parseInt(name.slice(2), 16) : Number(name.slice(1))
-        return Number.isFinite(code) && code > 0 && code < 0x110000 ? String.fromCodePoint(code) : all
+        const code =
+          name[1] === 'x' || name[1] === 'X' ? parseInt(name.slice(2), 16) : Number(name.slice(1))
+        return Number.isFinite(code) && code > 0 && code < 0x110000
+          ? String.fromCodePoint(code)
+          : all
       }
       return ENTITIES[name.toLowerCase()] ?? all
     })
@@ -56,7 +59,7 @@ function cleanLine(line: string): string {
  * order; blocks without a well-formed time line are skipped.
  */
 export function readSubtitles(source: string): SubtitleCue[] {
-  const text = source.replace(/^﻿/, '').replace(/\r\n?/g, '\n')
+  const text = source.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
   const out: SubtitleCue[] = []
   for (const block of text.split(/\n[ \t]*\n/)) {
     const lines = block.split('\n')
@@ -113,7 +116,10 @@ export function writeVtt(cues: readonly SubtitleCue[]): string {
   return (
     'WEBVTT\n\n' +
     cues
-      .map((c) => `${writeTime(c.start, '.')} --> ${writeTime(c.end, '.')}\n${escape(fileText(c.text))}\n`)
+      .map(
+        (c) =>
+          `${writeTime(c.start, '.')} --> ${writeTime(c.end, '.')}\n${escape(fileText(c.text))}\n`,
+      )
       .join('\n')
   )
 }

@@ -103,7 +103,11 @@ describe('captions in the video export', () => {
       { plan, fps: 10, width: 64, height: 36, placements: [], texts: [[], []], captions: spans },
       source,
       canvas,
-      { add: async () => {}, finish: async () => ({ blob: new Blob(), ext: 'webm' }), cancel: async () => {} },
+      {
+        add: async () => {},
+        finish: async () => ({ blob: new Blob(), ext: 'webm' }),
+        cancel: async () => {},
+      },
       { onProgress() {} },
     )
     // frames every 100 ms: the caption over the frames it shows in, after the scene is drawn
@@ -111,9 +115,27 @@ describe('captions in the video export', () => {
     expect(frames).toHaveLength(20)
     const shows = frames.map((f) => (f.includes('caption:') ? f.split(' caption:')[1] : '-'))
     expect(shows).toEqual([
-      '-', '-', '0', '0', '0', '0', '-', '-', '1', '1',
+      '-',
+      '-',
+      '0',
+      '0',
+      '0',
+      '0',
+      '-',
+      '-',
+      '1',
+      '1',
       // the second scene comes in with its transition, both scenes drawn under the caption
-      '1', '1', '1', '1', '1', '-', '-', '-', '-', '-',
+      '1',
+      '1',
+      '1',
+      '1',
+      '1',
+      '-',
+      '-',
+      '-',
+      '-',
+      '-',
     ])
     expect(frames[10]).toBe('frame:0+1 caption:1')
     // each cue pictured once

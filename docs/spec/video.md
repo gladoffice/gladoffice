@@ -579,12 +579,52 @@ background?, position? }`: the font family (absent: the document's body font), t
   them), `addCaption`, `setCaption`, `removeCaption`, `setCaptionStyle`; the CLI's
   `design apply` also takes a subtitle file path in `setCaptions`. `design check` warns
   about a cue past the video's end and a cue faster than 25 characters a second (hint).
+- **As built** (`video/captions.ts`, `video/subtitles.ts`, `video/ops.ts`;
+  `components/video/CaptionRow.svelte`, `CaptionStyle.svelte`, `CaptionLayer.svelte`,
+  `captions-io.ts`; `export/video/captions.ts`, `caption-frames.ts`;
+  `export/hyperframes/captions.ts`; `agent/video-captions.ts`; the CLI's
+  `formats/design-captions.ts`):
+  - Fitting: a cue shorter than 200 ms is lengthened to 200 ms; after sorting, a cue cut
+    at the next one's start to less than 200 ms is dropped. Text without anything but
+    spaces is kept in the file and drawn as no caption. The style's font, when absent, is
+    the theme's body font, else Inter (the editor's default text face). Captions with no
+    cue but a style keep the style; Remove all captions removes both.
+  - Layout: the text 600 weight, line height 1.25, wrapped greedily at spaces, else
+    between characters; the plate pads 0.4 em left and right, 0.15 em above and below,
+    `rgba(0, 0, 0, 0.62)`; the outline a black text stroke of 1/14 em. The cue is drawn as
+    a text element (the canvas renderer's own) on a transparent page of the document's
+    size: its box runs to the far safe margin and holds the text against the near one, so
+    a line the browser wraps differently from the measurer grows inwards.
+  - Video export: the page pictures each cue once (captured as the exports capture pages,
+    with the page-picture fonts) over the whole frame; the worker draws it over each
+    frame it shows in (`PageSource.caption`, answered with the `sampled` message). Cues
+    are placed on the scenes the export plays (a page subset: on its own clock). GIF draws
+    them too; the dialog shows Captions for Video and GIF when the video has captions, and
+    Subtitle file (.srt) for Video only, saved after the video through the same save.
+  - Timeline: a new cue is added at the playhead, or right after the cue the playhead is
+    in, and opens its text; Enter keeps it (Shift+Enter a new line), Esc leaves it, a cue
+    left without text is removed. A move or a trim stops at the neighbouring cues (never
+    over another cue). Arrow keys move by 100 ms (Shift 1 s), Alt+arrows trim the end.
+    The style popover opens from the row's menu and moves the preview to a cue showing at
+    the playhead, else the first cue, after each change. Import asks before it replaces
+    captions; it is also the drop target for `.srt`/`.vtt` on the row and on the canvas.
+  - HyperFrames: each cue's clip (`class="clip caption"`, `data-track-index="5"`, above
+    every scene) holds the caption page as the HTML export draws it; a cue across a cut is
+    one clip. The caption font is carried with the fonts the export carries. The CLI's
+    composition writes the clips too (laid out with the estimate measurer).
+  - AI: `setCaptions {cues | file}` (a file only in the CLI, read into `cues` before the
+    batch), `addCaption {start, end?, text, id?}` (refused when it overlaps a cue),
+    `setCaption {id, start?, end?, text?}`, `removeCaption {id}`, `setCaptionStyle {font?,
+size?, color? (#RRGGBB), background?, position?}`; `design read` adds
+    `video.captions: { cues, style? }`. `design check`: `video-caption` (warning) and
+    `video-caption-fast` (info). The CLI's `render --time` frame has no captions yet.
 - Not here: speech recognition (a later step may fill captions from the Voice lane with
   the user's own AI provider), several caption tracks or languages, karaoke-style word
   highlighting, per-cue styles.
 
-Acceptance (`video/captions.test.ts`, `video/subtitles.test.ts`, `export/video/*.test.ts`,
-`export/hyperframes/write.test.ts`, `agent/video-ops.test.ts`, E2E
+Acceptance (`video/captions.test.ts`, `video/subtitles.test.ts`, `export/video/captions.test.ts`,
+`export/hyperframes/write.test.ts`, `agent/video-ops.test.ts`, `components/video/
+CaptionRow.test.ts`, `video/ops.test.ts`, `packages/cli/tests/design-video.test.ts`, E2E
 `e2e/web/video-captions.spec.ts`): `cues stay sorted and never overlap`, `a cue is laid out
 centred within the safe margin and wraps`, `SRT and VTT read and write the same cues`, `a
 subtitle file with a byte-order mark, CRLF and tags reads cleanly`, `the caption at a time

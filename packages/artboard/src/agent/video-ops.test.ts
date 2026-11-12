@@ -366,7 +366,11 @@ describe('video ops', () => {
       [1500, 3000, 'World'],
       [5000, 6500, 'Later'],
     ])
-    expect(editor.doc.captions!.style).toEqual({ size: 0.07, position: 'top', background: 'outline' })
+    expect(editor.doc.captions!.style).toEqual({
+      size: 0.07,
+      position: 'top',
+      background: 'outline',
+    })
     // design read shows the cues and the style
     const read = describeDesign(editor.doc) as { video: { captions: unknown } }
     expect(read.video.captions).toEqual({ cues, style: editor.doc.captions!.style })
@@ -383,7 +387,9 @@ describe('video ops', () => {
       return 'failure' in r ? r.failure.error : null
     }
     expect(refused({ op: 'addCaption', start: 1000, text: 'x' })).toMatch(/overlaps caption/)
-    expect(refused({ op: 'addCaption', start: 5000, end: 5100, text: 'x' })).toMatch(/end 5100 is outside/)
+    expect(refused({ op: 'addCaption', start: 5000, end: 5100, text: 'x' })).toMatch(
+      /end 5100 is outside/,
+    )
     expect(refused({ op: 'removeCaption', id: 'nope' })).toMatch(/no caption "nope"/)
     expect(refused({ op: 'setCaptions', file: 'a.srt' })).toMatch(/CLI only/)
     expect(refused({ op: 'setCaptionStyle', font: 'No Such Face' })).toMatch(/unknown font/)

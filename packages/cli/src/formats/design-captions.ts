@@ -25,7 +25,8 @@ export class SubtitleSourceError extends Error {
 function readCues(path: string, ctx: PathContext) {
   const local = isAbsolute(path) ? path : resolve(ctx.cwd, path)
   const ext = extname(local).toLowerCase()
-  if (ext !== '.srt' && ext !== '.vtt') throw new Error(`"${path}" is not a subtitle file (.srt, .vtt)`)
+  if (ext !== '.srt' && ext !== '.vtt')
+    throw new Error(`"${path}" is not a subtitle file (.srt, .vtt)`)
   assertAllowed(local, ctx.env, 'read')
   let bytes: Buffer
   try {

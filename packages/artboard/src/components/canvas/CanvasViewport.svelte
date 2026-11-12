@@ -759,7 +759,8 @@
 
     let dropped = [...(e.dataTransfer?.files ?? [])]
     // a video takes a subtitle file as its captions (docs/spec/video.md, 10)
-    const subtitles = editor.doc.kind === 'video' && dropped.find((f) => /\.(srt|vtt)$/i.test(f.name))
+    const subtitles =
+      editor.doc.kind === 'video' && dropped.find((f) => /\.(srt|vtt)$/i.test(f.name))
     if (subtitles) {
       dropped = dropped.filter((f) => f !== subtitles)
       void import('../video/captions-io').then((m) => m.importSubtitles(subtitles))

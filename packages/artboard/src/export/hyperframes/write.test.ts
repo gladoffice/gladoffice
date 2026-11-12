@@ -196,7 +196,10 @@ describe('the HyperFrames export', () => {
 
   it('the HyperFrames export writes a clip per cue and a VTT file', () => {
     const doc = video(
-      [page([createShape()], { advanceAfter: 2000 }), page([createShape()], { advanceAfter: 2000 })],
+      [
+        page([createShape()], { advanceAfter: 2000 }),
+        page([createShape()], { advanceAfter: 2000 }),
+      ],
       {
         captions: {
           cues: [
@@ -216,7 +219,9 @@ describe('the HyperFrames export', () => {
     const root = d.querySelector('[data-composition-id="gladoffice"]')!
     const cues = [...root.querySelectorAll(':scope > .caption')]
     // one clip per cue, a cue across a cut as one, above both scenes
-    expect(cues.map((q) => [q.getAttribute('data-start'), q.getAttribute('data-duration')])).toEqual([
+    expect(
+      cues.map((q) => [q.getAttribute('data-start'), q.getAttribute('data-duration')]),
+    ).toEqual([
       ['0.5', '1'],
       ['1.5', '1.5'],
     ])
