@@ -31,8 +31,8 @@ type Outcome =
   | { print: true }
   | { status: RegExp }
   | { toggle: true }
-  /** a group heading, never enabled */
-  | { heading: true }
+  /** shown but not enabled here: a group heading, or nothing to do on a new document */
+  | { disabled: string }
 
 type Target = {
   open: { link: RegExp } | { file: () => Promise<[string, Buffer, string]> }
@@ -133,8 +133,7 @@ const targets: Record<string, Target> = {
     entries: {
       New: { newTab: /^Untitled spreadsheet/ },
       'Open…': { chooser: true },
-      // a new workbook has nothing to save until it changes
-      Save: { stays: true },
+      Save: { disabled: 'a new workbook has nothing to save until it changes' },
       'Save As…': {
         types: {
           xlsx: { name: 'Untitled spreadsheet.xlsx', magic: zip },
@@ -208,8 +207,9 @@ const targets: Record<string, Target> = {
     entries: {
       New: { newTab: /^Untitled text/ },
       'Open…': { chooser: true },
-      'Open with/Code & Text': { stays: true },
-      'Open with/Document': { reopen: /— Document$/ },
+      // a new document shows no Open with (shell.md, New and Open with)
+      'Open with/Code & Text': { stays: true, optional: true },
+      'Open with/Document': { reopen: /— Document$/, optional: true },
       Save: { download: true, name: 'Untitled.txt', magic: '' },
       'Save As…': { download: true, name: 'Untitled.txt', magic: '' },
       'Rename…': { rename: true },
@@ -225,7 +225,7 @@ const targets: Record<string, Target> = {
       'Save As…': { download: true, name: 'Untitled song.gladmusic', magic: '7b' },
       'Rename…': { rename: true },
       'Import…': { chooser: true },
-      Export: { heading: true },
+      Export: { disabled: 'the heading of the export group' },
       'MusicXML…': {
         download: true,
         name: 'Untitled song.musicxml',
@@ -293,7 +293,7 @@ const targets: Record<string, Target> = {
         },
       },
       'Rename…': { rename: true },
-      'Open from picture library': { dialog: /^Open from picture library/ },
+      'Open from image library': { dialog: /^Open from (image|picture) library/ },
       'Export frames…': { download: true, name: 'Untitled-frames.zip', magic: zip, slow: true },
       'Batch convert…': { dialog: /^Batch convert/ },
     },
@@ -429,7 +429,10 @@ const targets: Record<string, Target> = {
         'application/octet-stream',
       ],
     },
-    entries: { 'Open…': { chooser: true }, 'Save As…': { heading: true } },
+    entries: {
+      'Open…': { chooser: true },
+      'Save As…': { disabled: 'the hex viewer converts to nothing' },
+    },
   },
 }
 
@@ -562,7 +565,7 @@ async function menuEntries(s: Session): Promise<Map<string, boolean>> {
     const item = items.nth(i)
     const label = await labelOf(item)
     if ((await item.getAttribute('aria-haspopup')) === 'menu' && !(await item.isDisabled())) {
-      await item.click()
+      await openSubmenu(s.frame, item)
       const children = s.frame
         .locator('.gladoffice-file-menu-panel[role=menu]')
         .nth(1)
@@ -593,8 +596,17 @@ async function choose(s: Session, path: string) {
     })
   const top = byLabel(panels.first(), parent)
   if (!child) return top.click()
-  await top.click()
+  await openSubmenu(s.frame, top)
   await byLabel(panels.nth(1), child).click()
+}
+
+/** hovering opens a submenu; a click opens it where hovering does not */
+async function openSubmenu(frame: Frame, item: Locator) {
+  await item.hover()
+  const panels = frame.locator('.gladoffice-file-menu-panel[role=menu]')
+  if ((await panels.count()) < 2 || (await item.getAttribute('aria-expanded')) !== 'true')
+    await item.click()
+  await expect(item).toHaveAttribute('aria-expanded', 'true')
 }
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -815,6 +827,7 @@ for (const [id, target] of Object.entries(targets))
     const newSession = async () =>
       openSession(await (await browser.newContext({ acceptDownloads: true })).newPage(), target)
     let s = await newSession()
+    const failures: string[] = []
     const shown = await menuEntries(s)
     // every entry the menu shows has a case, and every case that is not optional is shown
     for (const label of shown.keys())
@@ -823,8 +836,8 @@ for (const [id, target] of Object.entries(targets))
       if (!outcome.optional) expect([...shown.keys()], `${id} shows ${label}`).toContain(label)
     for (const [path, enabled] of shown) {
       const outcome = target.entries[path]!
-      if ('heading' in outcome) {
-        expect(enabled, `${id} › ${path} is never enabled`).toBe(false)
+      if ('disabled' in outcome) {
+        expect(enabled, `${id} › ${path} is disabled: ${outcome.disabled}`).toBe(false)
         continue
       }
       expect(enabled, `${id} › ${path} is enabled`).toBe(true)
@@ -841,10 +854,18 @@ for (const [id, target] of Object.entries(targets))
             await s.page.context().close()
             s = await newSession()
           }
-          await run(s, path, outcome, choice)
+          // one failing entry does not hide the others: all are reported at the end
+          try {
+            await run(s, path, outcome, choice)
+          } catch (error) {
+            failures.push(`${path}${choice ? ` › ${choice}` : ''}: ${String(error).split('\n')[0]}`)
+            await s.page.context().close()
+            s = await newSession()
+          }
         })
     }
     await s.page.context().close()
+    expect(failures, `${id}: entries that did not do what their spec says`).toEqual([])
   })
 
 /** the types Save As offers, or the formats Export design offers, as they are shown */
