@@ -5,14 +5,17 @@
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { getEditor } from '../../store/editor.svelte'
   import {
+    arrangeSelection,
     canConvertSelectionToPath,
     convertSelectionToPath,
     copySelection,
+    cutSelection,
     deleteSelection,
     duplicateSelection,
     groupSelection,
     hasClipboardContent,
     pasteClipboard,
+    selectAll,
     ungroupSelection,
   } from '../../store/editor-actions'
   import { enterMode } from '../../store/mode'
@@ -91,6 +94,12 @@
           },
           'separator',
           {
+            label: t('menu.edit.cut'),
+            shortcut: t('shortcuts.keys.cut'),
+            disabled: !hasSelection,
+            run: () => cutSelection(editor),
+          },
+          {
             label: t('menu.edit.copy'),
             shortcut: t('shortcuts.keys.copy'),
             disabled: !hasSelection,
@@ -115,6 +124,12 @@
             danger: true,
             run: () => deleteSelection(editor),
           },
+          {
+            label: t('menu.edit.selectAll'),
+            shortcut: t('shortcuts.keys.selectAll'),
+            disabled: project.rootIds.length === 0,
+            run: () => selectAll(editor),
+          },
           'separator',
           {
             label: t('menu.edit.group'),
@@ -127,6 +142,31 @@
             shortcut: t('shortcuts.keys.ungroup'),
             disabled: !selectedIds.some((id) => project.nodes[id]?.type === 'group'),
             run: () => ungroupSelection(editor),
+          },
+          'separator',
+          {
+            label: t('menu.edit.bringForward'),
+            shortcut: t('shortcuts.keys.bringForward'),
+            disabled: !hasSelection,
+            run: () => arrangeSelection(editor, 'forward'),
+          },
+          {
+            label: t('menu.edit.sendBackward'),
+            shortcut: t('shortcuts.keys.sendBackward'),
+            disabled: !hasSelection,
+            run: () => arrangeSelection(editor, 'backward'),
+          },
+          {
+            label: t('menu.edit.bringToFront'),
+            shortcut: t('shortcuts.keys.bringToFront'),
+            disabled: !hasSelection,
+            run: () => arrangeSelection(editor, 'front'),
+          },
+          {
+            label: t('menu.edit.sendToBack'),
+            shortcut: t('shortcuts.keys.sendToBack'),
+            disabled: !hasSelection,
+            run: () => arrangeSelection(editor, 'back'),
           },
           'separator',
           {

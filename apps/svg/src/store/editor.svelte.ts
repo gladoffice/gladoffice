@@ -341,6 +341,8 @@ class ViewState {
 
 class ToolState {
   active = $state<ToolName>('select')
+  /** Set by the canvas: drops the last point of a pen or polygon draft; false when there is none. */
+  removeDraftPoint: () => boolean = () => false
 
   setTool(tool: ToolName): void {
     this.active = tool
@@ -360,6 +362,13 @@ class ViewportState {
     this.zoom = zoom
     this.panX = panX
     this.panY = panY
+  }
+
+  /** Zooms about the middle of the canvas, between 10 % and 800 %. */
+  zoomTo(zoom: number): void {
+    const next = Math.min(8, Math.max(0.1, zoom))
+    const ratio = next / (this.zoom || 1)
+    this.setViewport(next, this.panX * ratio, this.panY * ratio)
   }
 
   zoomToFit(): void {

@@ -3,9 +3,10 @@
   import { setContext } from 'svelte'
   import { createRenderIdScope } from '../../io/render-ids'
   import { CanvasInteraction, penPath } from '../../hooks/CanvasInteraction.svelte'
-  import { getEditor } from '../../store/editor.svelte'
+  import { getEditor, type ToolName } from '../../store/editor.svelte'
   import { ikTargetOf } from '../../store/bone-actions'
   import Icon from '../Icon.svelte'
+  import LayerContextMenu from '../LayersPanel/LayerContextMenu.svelte'
   import BoneOverlay from './BoneOverlay.svelte'
   import CanvasNode from './CanvasNode.svelte'
   import NodeEditOverlay from './NodeEditOverlay.svelte'
@@ -76,6 +77,22 @@
       : interaction.penAnchors,
   )
 
+  // One hint line for the active drawing tool (docs/spec/svg-editor.md, Drawing tools).
+  const TOOL_HINTS: Partial<Record<ToolName, string>> = {
+    rect: 'canvas.hint.shape',
+    ellipse: 'canvas.hint.shape',
+    line: 'canvas.hint.line',
+    polygon: 'canvas.hint.polygon',
+    pen: 'canvas.hint.pen',
+    text: 'canvas.hint.text',
+  }
+  const toolHint = $derived(TOOL_HINTS[activeTool])
+  const polygonPreview = $derived(
+    interaction.polygonPointer
+      ? [...interaction.polygonPoints, interaction.polygonPointer]
+      : interaction.polygonPoints,
+  )
+
   // A new artboard size fits the view once, as soon as the workspace has a size.
   $effect(() => {
     const width = artboardWidth
@@ -115,12 +132,7 @@
   })
 
   function zoomFromCenter(factor: number) {
-    if (!workspace) return
-    interaction.zoomAtViewportPoint(
-      zoom * factor,
-      workspace.clientWidth / 2,
-      workspace.clientHeight / 2,
-    )
+    editor.viewport.zoomTo(zoom * factor)
   }
 </script>
 
@@ -138,6 +150,7 @@
     onpointercancel={interaction.onPointerUp}
     ondblclick={interaction.onDoubleClick}
     onwheel={interaction.onWheel}
+    oncontextmenu={interaction.onContextMenu}
   >
     <div
       class="artboard-label"
@@ -197,9 +210,7 @@
       {/if}
       {#if interaction.polygonPoints.length > 0}
         <g class="path-draft" pointer-events="none">
-          <polyline
-            points={interaction.polygonPoints.map((point) => `${point.x},${point.y}`).join(' ')}
-          />
+          <polyline points={polygonPreview.map((point) => `${point.x},${point.y}`).join(' ')} />
           {#each interaction.polygonPoints as point, index (`${point.x}-${point.y}-${index}`)}
             <circle
               class={index === 0 ? 'is-first' : ''}
@@ -326,7 +337,9 @@
         {t('canvas.autoKeyOn')}
       </div>{/if}
 
-    {#if !designMode}
+    {#if toolHint}
+      <div class="canvas-hints" role="status">{t(toolHint)}</div>
+    {:else if !designMode}
       <div class="canvas-hints" aria-label={t('canvas.shortcuts')}>
         <span><kbd>{t('shortcuts.keys.playPause')}</kbd> {t('canvas.play')}</span>
         <span
@@ -334,6 +347,15 @@
           {t('canvas.stepFrame')}</span
         >
       </div>
+    {/if}
+
+    {#if interaction.contextMenu}
+      <LayerContextMenu
+        {...interaction.contextMenu}
+        onClose={() => {
+          interaction.contextMenu = null
+        }}
+      />
     {/if}
 
     <!-- svelte-ignore a11y_no_static_element_interactions -->
