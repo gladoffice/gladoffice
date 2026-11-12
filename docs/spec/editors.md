@@ -1875,7 +1875,8 @@ cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's lang
     (`packages/artboard/src/export/html/formats.test.ts`,
     `packages/artboard/src/export/html/runtime.test.ts` and
     `packages/artboard/src/components/panels/panels.test.ts`).
-- **Templates:** 3,490 templates in 31 categories, searchable from Home and inside the
+- **Templates:** 11,688 templates in 31 categories (2026-11-12; the current count is
+  `packages/templates/src/counts.json`), searchable from Home and inside the
   editor. Inside the editor, "Replace the whole design" never moves a document between
   editors: a deck stays a deck (Slides) and a design, website or app stays in Design.
   Acceptance: `replacing the whole design keeps a deck in Slides and a design out of
@@ -6063,7 +6064,8 @@ grows the frame as you type`.
     Docs for WYSIWYG editing (native Markdown sessions, `docs-format-entry.md`).
   - `.csv`, `.tsv` (`delimitedEditors`): Sheets, then Code & Text (text with a table
     preview).
-  - `.html`, `.htm`: Code & Text, then Docs, which converts the page into a document.
+  - `.html`, `.htm`: Code & Text, then Docs, which opens the page's semantic content as a
+    document and saves it back as semantic HTML (docs-format-entry.md).
   - `.svg`: Code & Text, then Picture, which rasterises it (the future SVG editor joins here).
 
   For Markdown and CSV/TSV a strip above the tab names the current editor and reopens the
@@ -6178,8 +6180,13 @@ html2docx, loading nothing`; unit `assembles the same extractor and helpers html
 injects`.
   - **Decision (2026-10-14, revised 2026-11-11):** `.html` has two editors, Code & Text
     first, then Docs (Editor choice above; shell.md, New and Open with; owner approved
-    Open with for HTML). Docs converts the page into a document with html2docx, which is
-    one-way: the document it makes is not the page's own HTML. The CLI's
+    Open with for HTML). Docs opens the page through its HTML session
+    (`apps/docs/src/renderer/html-import.ts`, through the Markdown import; not html2docx):
+    headings, paragraphs, lists, tables, links and `data:` pictures become the document,
+    the page's styling and active content do not (reported as conversion notes; a page
+    with merged table cells is refused with a reason), and Save
+    writes standalone semantic HTML back, the clean file unchanged (docs-format-entry.md).
+    The page's layout reaches Word only through Code & Text's Export as Word. The CLI's
     `convert` still answers `unsupported` for HTML to Word (its `create docx --from
 page.html` reads HTML semantically); a layout conversion there would need a browser
     driven like the diagram renderer and is not built.

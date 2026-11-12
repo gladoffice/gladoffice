@@ -119,10 +119,11 @@ LibreOffice do.
   they are and never run). Each editor's engine reads and writes them directly.
   - Done (2026-10-10): pptm and ppsx open in Slides and save as themselves
     (onto the original package, so `vbaProject.bin` stays); xlsm in Sheets.
-  - Templates (potx, xltx, xltm; dotx and dotm with Docs) open as new documents, as
-    Office does: the shell (`apps/web/src/templates.ts`) rewrites the main part's
-    content type, names the copy `<stem>.pptx` (`.xlsx`, `.xlsm`) under a new id, and
-    the first save asks where. Acceptance: `templates open as new documents`, `a pptm
+  - Templates potx, xltx and xltm open as new documents, as Office does: the shell
+    (`apps/web/src/templates.ts`) rewrites the main part's content type, names the copy
+    `<stem>.pptx` (`.xlsx`, `.xlsm`) under a new id, and the first save asks where. Docs
+    opens dotx and dotm as themselves, as Word's File › Open does: the template keeps its
+    identity and content type and saves back as a template (docs-format-entry.md). Acceptance: `templates open as new documents`, `a pptm
 keeps its macros and its type when edited`, `a ppsx keeps its slideshow type when edited`,
     `a potx opens as a new presentation`.
     The package passes the engines' zip bomb limits (`@gladoffice/zip-gate`) before it
