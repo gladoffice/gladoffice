@@ -6,6 +6,32 @@ Owner decision, 2026-11-11 (Alpha): **all common conversions must exist.** The a
 that day (TODO.md, Alpha, "Conversion audit and gaps") found the gaps below. Each section
 is one package of work with its acceptance criteria as test names.
 
+## Audit (2026-11-11)
+
+Every family of the TODO line, checked against the code (re-checked 2026-11-12, after the
+sections below were merged). "Have" means it existed before this spec; a section number
+is the gap that section filled.
+
+| Family         | Conversions                                                                                                                                                    | State                                                         |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Documents      | Word ↔ ODT, RTF, TXT, Markdown, HTML (Docs Save As); Word → PDF, HTML page, pictures (Docs Export); PDF → Word, Excel, PowerPoint, PNG, text; merge, split PDF | have                                                          |
+|                | Word and Markdown → EPUB                                                                                                                                       | 9                                                             |
+|                | pictures → PDF: AVIF, TIFF, HEIC, PSD, JPEG orientation; `.txt` → Docs                                                                                         | 8                                                             |
+| Sheets         | xlsx ↔ CSV, TSV, ODS, XLS; → PDF                                                                                                                               | have                                                          |
+|                | JSON ↔ table, → HTML                                                                                                                                           | 6                                                             |
+| Slides         | pptx → PDF, PNG, MP4 video, ODP, HTML                                                                                                                          | have                                                          |
+|                | all pages as one ZIP, handouts (Word), Design → PowerPoint and Word; paste a table                                                                             | 7                                                             |
+|                | PDF → PowerPoint                                                                                                                                               | have (PDF Export)                                             |
+| Pictures       | format to format (Image Save As), SVG → PNG (Open with Image)                                                                                                  | have                                                          |
+|                | Image size, quality, ICO and BMP out, GIF frames                                                                                                               | 3 (picture-editor.md, Formats)                                |
+|                | batch convert, resize, compress                                                                                                                                | 4                                                             |
+| Audio, video   | sound: WAV, FLAC, MP3, M4A, Ogg/Opus (Audio Save As); video: WebM, MP4, GIF, a frame as PNG, the sound in Audio (Open with)                                    | have (audio.md, viewers.md)                                   |
+| E-books        | EPUB, MOBI, AZW3, FB2, FBZ, CBZ → EPUB, AZW3, PDF, DOCX (E-book viewer Save As)                                                                                | have (viewers.md, E-book)                                     |
+| Data           | JSON ↔ YAML ↔ TOML, XML, CSV                                                                                                                                   | 5                                                             |
+| Subtitles      | SRT ↔ WebVTT                                                                                                                                                   | 5                                                             |
+| Text encodings | GBK, Big5, Shift-JIS, EUC-KR, UTF-16 → UTF-8 and back; CRLF ↔ LF                                                                                               | 1                                                             |
+| Unknown files  | text in Code & Text, else magic bytes with the app, else a read-only hex viewer                                                                                | 2; an editable hex editor is Beta (TODO.md, Beta, Hex viewer) |
+
 ## Rules
 
 - **Keep it simple, keep it light.** Our own small code first; else the smallest
@@ -185,17 +211,17 @@ hex with the notice`, `a text file with a binary extension opens in Code & Text`
 
 Moved to [picture-editor.md](picture-editor.md) (Full picture editor › Formats: Image size,
 Quality, ICO and BMP out, GIF frames, Export frames), 2026-11-11: they are built with the
-full picture editor's format work, so that one hand changes `src/codec.ts`. Batch pictures
+full picture editor's format work, so that one hand changes `src/codec.ts`. Batch images
 (below) is built after them and reuses the picture editor's public exports.
 
-## 4. Batch pictures
+## 4. Batch images
 
 Built by the conversions line **after section 3 has landed**, in new files only: it reuses
-the picture editor's `decode`, format worker and encoders (ICO and BMP included) through
+the image editor's `decode`, format worker and encoders (ICO and BMP included) through
 the package's public exports and adds no code to the editor's existing files beyond the
 File menu hook.
 
-**Batch convert…** in the Picture app's File menu (and on the Other viewers page as a
+**Batch convert…** in the Image app's File menu (and on the Other viewers page as a
 tool, when that page exists): a dialog over several chosen files.
 
 - Options: target format (PNG, JPEG, WebP, AVIF, TIFF, BMP, ICO, or "Keep"), quality
@@ -205,8 +231,33 @@ tool, when that page exists): a dialog over several chosen files.
   encoders (the format worker); files are processed one at a time with a progress line
   ("3 of 12") and Cancel. A file that cannot be read is listed with its reason and
   skipped.
-- Output: one ZIP (`fflate`) named `pictures.zip`, handed to the shell's export (it picks
+- Output: one ZIP (`fflate`) named `images.zip`, handed to the shell's export (it picks
   the destination); a single file is exported as itself.
+
+As built (2026-11-12), in `packages/picture-editor/src/batch/`: `batch.ts` (the plan and
+the run, with the codecs passed in: the editor's own from `@gladoffice/picture-editor/codec`
+in the app), `BatchDialog.svelte`, and `open.ts` with `BatchModal.svelte`
+(`@gladoffice/picture-editor/batch`) for use outside the editor.
+
+- The dialog: Add images… (several at once; the picker accepts what the Image editor
+  opens), the chosen files with a Remove button each, Format (Keep, PNG, JPEG, WebP, AVIF,
+  TIFF, BMP, ICO; WebP only where the browser writes it), Quality 1–100 for JPEG, WebP and
+  AVIF (starting at the editor's Save As values) and for Keep, Resize (None; Percent,
+  1–400; Fit within width × height px), the progress line, Close, Convert, and Cancel while
+  it runs. After a run the skipped files are listed with their reasons (the editor's own
+  message for HEIC, JPEG XL and a RAW without preview; else "This file cannot be read as
+  an image."); with nothing skipped the dialog closes once the file is exported.
+- Keep writes each file in its own format when the editor writes it (by the decoded type,
+  else the extension; its own extension is kept), else PNG; with a quality this is
+  "compress only" (the quality applies to the JPEG, WebP and AVIF files). Output names take
+  the new extension and are made unique (`a.webp`, `a-2.webp`). The ZIP is stored, not
+  deflated. Cancel finishes the current file and exports nothing; closing the dialog
+  cancels too.
+- In the Image tab the dialog opens beside the canvas like Image size; on the Other
+  viewers page, **Batch convert images** after the viewers' grid opens it in a modal
+  over the page, without a Image tab (viewers.md, Shell). Both hand the result to the
+  shell's export. The dialog, `batch.ts` and `fflate` load on use
+  (`pictureBatchErrors` in `tools/check-web-build.mjs`).
 
 Acceptance (`packages/picture-editor/tests/batch.test.ts`):
 
@@ -215,8 +266,14 @@ Acceptance (`packages/picture-editor/tests/batch.test.ts`):
 - `an unreadable file is skipped and reported`
 - `Cancel stops after the current file`
 
-E2E (`e2e/web/picture-convert.spec.ts`): `Batch convert turns two PNG files into a ZIP of
-WebP files`.
+The dialog (`packages/picture-editor/tests/batch-dialog.test.ts`): `the batch dialog lists
+the chosen files and hands one ZIP to the export`, `WebP is not offered where the browser
+cannot write it`, `the batch dialog opens outside the editor in a modal and closes on
+Escape`; the page's tool (`apps/web/tests/components/viewers-page.test.ts`): `Batch convert
+images opens the picture batch dialog without a Picture tab`.
+
+E2E (`e2e/web/picture-batch.spec.ts`): `Batch convert turns two PNG files into a ZIP of
+WebP files` (PNG on WebKit, whose canvas does not write WebP).
 
 ## 5. Data and subtitle conversions (Code & Text Save As)
 

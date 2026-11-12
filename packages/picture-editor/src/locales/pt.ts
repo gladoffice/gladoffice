@@ -32,7 +32,8 @@ export default {
   selectRect: 'Seleção retangular',
   lasso: 'Laço',
   selectHint: 'Shift adiciona à seleção, Alt subtrai',
-  patchSourceHint: 'Contorne o que deve sair, ou use a seleção, e arraste-a para a área de onde copiar',
+  patchSourceHint:
+    'Contorne o que deve sair, ou use a seleção, e arraste-a para a área de onde copiar',
   contentAwareFill: 'Preenchimento com reconhecimento de conteúdo',
   patching: 'Preenchendo…',
   patchFailed: 'Não foi possível preencher a área.',
@@ -111,7 +112,8 @@ export default {
   lassoPolygon: 'Laço poligonal',
   lassoMagnetic: 'Laço magnético',
   polygonHint: 'Clique para adicionar vértices; clique duas vezes ou pressione Enter para fechar',
-  magneticHint: 'Clique para iniciar, siga a borda; clique duas vezes ou pressione Enter para fechar',
+  magneticHint:
+    'Clique para iniciar, siga a borda; clique duas vezes ou pressione Enter para fechar',
   width: 'Largura',
   contrast: 'Contraste',
   frequency: 'Frequência',
@@ -246,7 +248,8 @@ export default {
   enableMask: 'Ativar máscara',
   layerMask: 'Máscara de camada',
   layerPixels: 'Pixels da camada',
-  maskThumbHint: 'Clique para pintar na máscara. Shift+clique a desativa ou ativa, Alt+clique a mostra sozinha, Ctrl+clique a seleciona.',
+  maskThumbHint:
+    'Clique para pintar na máscara. Shift+clique a desativa ou ativa, Alt+clique a mostra sozinha, Ctrl+clique a seleciona.',
   groupLayers: 'Agrupar camadas',
   ungroupLayers: 'Desagrupar camadas',
   groupName: 'Grupo {n}',
@@ -262,7 +265,8 @@ export default {
   makeSelection: 'Criar seleção',
   fillPath: 'Preencher caminho',
   strokePath: 'Traçar caminho',
-  penHint: 'Clique para adicionar pontos, arraste para pontos suaves; clique no primeiro ponto para fechar',
+  penHint:
+    'Clique para adicionar pontos, arraste para pontos suaves; clique no primeiro ponto para fechar',
   selectSubjectBusy: 'Procurando o assunto…',
   selectSubjectFailed: 'Não foi possível encontrar o assunto.',
   // warps
@@ -334,4 +338,19 @@ export default {
   jxlUnsupported: 'Este navegador não consegue abrir imagens JPEG XL. Abra a imagem no Safari.',
   rawPreview: 'Esta é a imagem de pré-visualização da câmera, não os dados RAW completos.',
   rawNoPreview: 'Este arquivo RAW da câmera não tem imagem de pré-visualização para abrir.',
+  // Batch convert (docs/spec/conversions.md, 4)
+  batchConvert: 'Conversão em lote',
+  batchAdd: 'Adicionar imagens',
+  batchRemove: 'Remover {name}',
+  batchFormat: 'Formato',
+  batchKeep: 'Manter',
+  batchResize: 'Redimensionar',
+  batchNone: 'Nenhum',
+  batchFit: 'Ajustar a',
+  batchRun: 'Converter',
+  batchProgress: '{current} de {total}',
+  batchSkipped: 'Ignorados',
+  batchUnreadable: 'Este arquivo não pode ser lido como imagem.',
+  batchCanceled: 'Cancelado',
+  batchFailed: 'Não foi possível exportar as imagens: {error}',
 } satisfies Record<keyof typeof en, string>

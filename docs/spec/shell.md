@@ -173,7 +173,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | Slides        | `#D33922`   | `#CE3821`     | `#B02F1C`    | `#F66651`    | `#F88877`   |
   | Code & Text   | `#24292F`   | `#24292F`     | `#000000`    | `#D0D7DE`    | `#E6EDF3`   |
   | Music         | `#C2185B`   | `#AD1457`     | `#880E4F`    | `#F06292`    | `#F48FB1`   |
-  | Picture       | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
+  | Image         | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
   | Audio         | `#0097A7`   | `#007E8A`     | `#006064`    | `#4DD0E1`    | `#80DEEA`   |
   | SVG           | `#795548`   | `#6D4C41`     | `#5D4037`    | `#BCAAA4`    | `#D7CCC8`   |
   | Video         | `#4F52E5`   | `#4347D9`     | `#3337B8`    | `#9FA5FF`    | `#B9BDFF`   |
@@ -192,7 +192,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   Design's tile is amber with a white palette (no outline) and four dots in amber,
   red, green and blue (`--kind-design-tile-*`, `--kind-design-dot-*`; owner decision
   2026-10-20).
-  Picture is purple (owner decision 2026-11-11), redder than the AI violet so the two never read as one.
+  Image is purple (owner decision 2026-11-11), redder than the AI violet so the two never read as one.
   SVG is brown (owner decision, 2026-11-12, Beta palette;
   [svg-editor.md](svg-editor.md)): white text on the light accent `#6D4C41` 7.61:1 and on
   its hover `#5D4037` 9.32:1; the light accent as text on the grey panel 7.10:1; `#18191D`
@@ -541,16 +541,17 @@ links to their routes` (`apps/web/tests/components/home.test.ts`), `each Home ca
 chip is a link to its category's address` (`apps/web/tests/components/template-shelf.test.ts`).
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
-  Video ([video.md](video.md), 2; Beta), PDF, Code & Text, Music ([music.md](music.md)), Picture ([picture-editor.md](picture-editor.md);
-  owner decision, 2026-11-11), Audio ([audio.md](audio.md)) and, last, Other viewers
+  Video ([video.md](video.md), 2; Beta), PDF, Code & Text, Music ([music.md](music.md)), Image ([picture-editor.md](picture-editor.md);
+  kind id `picture`; owner decisions, 2026-11-11), Audio ([audio.md](audio.md)) and, last, Other viewers
   ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11). All eleven are one
   balanced grid (`--cards` counts every visible card). Cards wrap into fewer columns as the
   window narrows, keeping room for both format bubbles. Each card is a link to its New
   link (`#/new/doc`, `#/new/sheet`, `#/new/slides`, `#/new/design`, `#/new/site`,
-  `#/new/video`, `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/picture`, `#/new/audio`); a plain click
+  `#/new/video`, `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/image` (with `#/new/picture` and
+  `#/new/photo` as aliases), `#/new/audio`); a plain click
   makes the document in place. Other viewers is a link to the viewers page (`#/viewers`)
   and has no format bubbles and no count; a viewer's extensions are on no card. A layout
-  saved before Audio and Other viewers existed gets them after Picture and last; one saved
+  saved before Audio and Other viewers existed gets them after Image and last; one saved
   before Video gets it after Website & App. Video's card id is `movie` (its i18n keys
   `label_movie`, `action_movie`, `description_movie`, `untitled_movie`, its tile and CSS
   class), because `video` is the Video viewer's kind; a design tab holding a video
@@ -1959,7 +1960,7 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   | Open and save old formats (.doc .ppt .xls .odt …)                              | ✓                                            | ✓                      | ○                     |
   | Scanned-text recognition (OCR)                                                 | ✓                                            | ✓                      | ○                     |
   | Remove background                                                              | ✓                                            | ✓                      | ○                     |
-  | Fonts, templates, picture library, music library                               | ○                                            | ○                      | ○                     |
+  | Fonts, templates, image library, music library                                 | ○                                            | ○                      | ○                     |
   | AI                                                                             | needs internet (one cell across the columns) |                        |                       |
 
   The legend under it: ✓ works offline after install; ○ downloads on first use, then
@@ -2237,7 +2238,7 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 ## Shared editor File menu
 
 Owner decision, 2026-10-27: Docs, Sheets, Slides, Design, Website & App, PDF,
-Code & Text, Music and Picture use `packages/ui/src/FileMenu.svelte` and its single
+Code & Text, Music and Image use `packages/ui/src/FileMenu.svelte` and its single
 `file-menu.css`. The reference is Docs' File menu
 (`apps/docs/src/web-svelte/DocumentMenu.svelte` and its styles): preserve its original
 look rather than redesigning Docs during unification. Every other editor matches
@@ -2278,7 +2279,9 @@ viewer never edits its file and has no new document. Save (Ctrl+S) in a viewer i
 ### New and Open with
 
 Owner decision, 2026-11-11. The shared File menu of every editor (Docs, Sheets, Slides,
-Design, Website & App, PDF, Code & Text, Music, Picture) starts with:
+Design, Website & App, PDF, Code & Text, Music, Image, Audio) starts with the items below.
+A viewer's File menu (viewers.md, The viewer frame) has no New and no New from template:
+it starts with Open and Open with.
 
 1. **New**: a new, blank document of the tab's own kind in a new tab, made exactly as
    Home's create card of that kind makes it (`createNew`, `apps/web/src/lib/new-link.svelte.ts`).
@@ -2300,12 +2303,15 @@ Design, Website & App, PDF, Code & Text, Music, Picture) starts with:
 The editors per format, the first being the default, are one list,
 `editorChoices` in `apps/web/src/file-kind.ts` (editors.md, Code & Text › Editor choice):
 
-| Format             | Editors                                                        |
-| ------------------ | -------------------------------------------------------------- |
-| `.csv`, `.tsv`     | Sheets, Code & Text                                            |
-| `.md`, `.markdown` | Code & Text, Docs                                              |
-| `.html`, `.htm`    | Code & Text, Docs (Docs converts the page into a document)     |
-| `.svg`             | Code & Text, SVG (edits it as a drawing), Picture (rasterised) |
+| Format                          | Editors                                                       |
+| ------------------------------- | ------------------------------------------------------------- |
+| `.csv`, `.tsv`                  | Sheets, Code & Text                                           |
+| `.md`, `.markdown`              | Code & Text, Docs                                             |
+| `.html`, `.htm`                 | Code & Text, Docs (Docs converts the page into a document)    |
+| `.svg`                          | Code & Text, SVG (edits it as a drawing), Image (rasterised)  |
+| `.txt`                          | Code & Text, Docs (conversions.md, 8. PDF)                    |
+| `.json`                         | Code & Text, Sheets (a JSON table; conversions.md, 6. Sheets) |
+| `.mp4`, `.webm`, `.mov`, `.m4v` | the Video viewer, Audio (its sound; viewers.md, Video)        |
 
 A HyperFrames composition is not an editor choice: an `.html`/`.htm` file with a
 `data-composition-id` root in its first 256 KiB, or a `.zip` whose index page (`index.html`
@@ -2314,10 +2320,10 @@ new video document named after it, whose first save asks where, as a template do
 ([video.md](video.md), 5, Import; `apps/web/src/hyperframes.ts`). Every other `.html` and
 `.zip` keeps the routing above and loads none of the import's code.
 
-Pictures (`.png`, `.jpg`, `.webp`, `.gif`, `.bmp`, `.avif`…) open in Picture only: Code &
-Text is never offered for a binary format. Plain text (`.txt`, `.json`…) opens in Code &
-Text only. PDF opens in PDF only: the app has no path that opens a PDF in Docs (PDF's
-Export as Word writes a file, it opens nothing), so none is offered.
+Images (`.png`, `.jpg`, `.webp`, `.gif`, `.bmp`, `.avif`…) open in Image only: Code &
+Text is never offered for a binary format. Other plain text (`.css`, `.yaml`, `.xml`…)
+opens in Code & Text only. PDF opens in PDF only: the app has no path that opens a PDF
+in Docs (PDF's Export as Word writes a file, it opens nothing), so none is offered.
 
 Home's recent files offer the same choice: a right click on a recent file whose format
 more than one editor opens, or the context-menu key or Shift+F10 on it, opens a menu in the

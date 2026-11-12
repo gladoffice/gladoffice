@@ -22,7 +22,7 @@
     },
     {
       "label": "Made by",
-      "value": "The Moving Picture Experts Group (MPEG), with Fraunhofer IIS",
+      "value": "The Moving Image Experts Group (MPEG), with Fraunhofer IIS",
       "src": [
         "general: MP3 history, ISO/IEC 11172-3 and Fraunhofer IIS"
       ]
@@ -63,7 +63,7 @@
           ]
         },
         {
-          "text": "Often an ID3 tag with the title, artist, album and a cover picture, at the start of the file (ID3v2) or the end (ID3v1).",
+          "text": "Often an ID3 tag with the title, artist, album and a cover image, at the start of the file (ID3v2) or the end (ID3v1).",
           "src": [
             "general: ID3 tag specification, id3.org"
           ]
@@ -171,7 +171,7 @@
       ]
     },
     {
-      "q": "Are the title, artist and cover picture kept?",
+      "q": "Are the title, artist and cover image kept?",
       "a": "No. When the Audio app writes an MP3, it writes no ID3 tag, so the title, artist, album and cover are not in the new file. Add them again in your music library app.",
       "src": [
         "tools/mp3-wasm/README.md rewrites no metadata",

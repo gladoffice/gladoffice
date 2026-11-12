@@ -53,14 +53,14 @@ export default {
     'Dokumen dan karya lain yang anda hasilkan ialah milik anda sendiri. Kami tidak menuntut sebarang hak terhadapnya.',
   permissionHeading: 'Kebenaran tambahan di samping lesen Apache-2.0',
   permissionText:
-    'Selain lesen MIT, dokumen, slaid, laman, video, muzik dan karya lain yang anda hasilkan menggunakan templat, gambar, ikon, muzik dan bunyi GladOffice boleh digunakan untuk apa-apa tujuan, termasuk kegunaan komersial, tanpa pengiktirafan dan tanpa menyertakan sebarang notis lesen.',
+    'Selain lesen MIT, dokumen, slaid, laman, video, muzik dan karya lain yang anda hasilkan menggunakan templat, imej, ikon, muzik dan bunyi GladOffice boleh digunakan untuk apa-apa tujuan, termasuk kegunaan komersial, tanpa pengiktirafan dan tanpa menyertakan sebarang notis lesen.',
   permissionScope:
     'Kebenaran ini berkaitan dengan karya anda. Fon dan komponen pihak ketiga mengekalkan lesen masing-masing.',
   templatesHeading: 'Templat',
   templatesText: 'Templat GladOffice dihasilkan oleh penyumbangnya dengan bantuan AI.',
-  picturesHeading: 'Gambar',
+  picturesHeading: 'Imej',
   picturesText:
-    'Gambar GladOffice dihasilkan oleh penyumbangnya dengan bantuan AI dan diserahkan kepada domain awam di bawah CC0 1.0 Universal.',
+    'Imej GladOffice dihasilkan oleh penyumbangnya dengan bantuan AI dan diserahkan kepada domain awam di bawah CC0 1.0 Universal.',
   iconsHeading: 'Ikon',
   iconsText:
     'Phosphor Icons ialah pustaka ikon pihak ketiga di bawah lesen MIT. Lesen penuhnya terdapat dalam {notices}.',
@@ -153,13 +153,13 @@ export default {
     'AI dimatikan secara lalai. Hanya selepas anda mengkonfigurasi penyedia AI anda sendiri dan menekan Hantar, kandungan dihantar terus dari pelayar anda kepada penyedia itu, tertakluk pada dasar privasinya. Tiada pelayan kami sebagai perantara, dan kunci anda kekal pada peranti anda.',
   externalHeading: 'Kandungan luaran dalam dokumen',
   externalText:
-    'Gambar yang dipautkan oleh dokumen daripada laman lain tidak dimuatkan: GladOffice memaparkan pemegang tempat atau pautan sebagai gantinya, jadi membuka dokumen tidak pernah menghubungi laman lain.',
+    'Imej yang dipautkan oleh dokumen daripada laman lain tidak dimuatkan: GladOffice memaparkan pemegang tempat atau pautan sebagai gantinya, jadi membuka dokumen tidak pernah menghubungi laman lain.',
   logsHeading: 'Log pelayan',
   logsText:
     'Laman ini terdiri daripada halaman statik yang dihoskan pada Cloudflare; kami tidak mengendalikan pelayan sendiri dan tidak menyimpan log akses. Untuk menghantar halaman dan menyekat serangan, Cloudflare memproses butiran teknikal setiap lawatan (seperti alamat IP dan butiran pelayar, serta kuki keselamatan apabila diperlukan) di bawah {cloudflarePolicy}, bukan di bawah kawalan kami. Kami telah mematikan setiap ciri statistik pilihan Cloudflare (seperti Web Analytics dan cerapan prestasi pelayar), dan halaman kami tidak mengandungi sebarang skrip analitik; papan pemuka hanya menunjukkan jumlah keseluruhan yang disediakan secara terbina dalam oleh platform, dan tidak pernah menunjukkan pelawat individu.',
   cloudflarePolicy: 'dasar privasinya sendiri',
   logsOtherSites:
-    'Laman kami yang lain di bawah gladoffice.com (laman templat, tmpl…; laman fon, font…; laman gambar, img…) dan fail penukar dokumen dihoskan dengan cara yang sama.',
+    'Laman kami yang lain di bawah gladoffice.com (laman templat, tmpl…; laman fon, font…; laman imej, img…) dan fail penukar dokumen dihoskan dengan cara yang sama.',
   extensionHeading: 'Sambungan pelayar dan alat AI pada komputer anda',
   extensionText:
     'Sambungan pelayar GladOffice adalah pilihan. Ia hanya berjalan pada gladoffice.com, meminta satu kebenaran sahaja (untuk berkomunikasi dengan program pada komputer anda), tidak mengumpul apa-apa dan tidak menghantar apa-apa ke internet. Ia hanya menyampaikan mesej antara halaman GladOffice dengan alat baris perintah GladOffice pada komputer anda, yang membolehkan alat AI yang anda jalankan sendiri membaca dan menyunting dokumen yang terbuka dalam halaman itu. Tiada apa-apa yang bersambung sehingga anda membenarkannya pada halaman itu; semasa alat bersambung, halaman menyatakan perkara itu, dan anda boleh memutuskan sambungan pada bila-bila masa. Apl desktop menerima sambungan yang sama, hanya daripada komputer anda sendiri. Apa yang dihantar seterusnya oleh alat tersebut kepada penyedia AI alat itu bergantung pada alat itu dan penyedia tersebut.',

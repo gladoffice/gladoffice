@@ -2,7 +2,7 @@
   "title": "Free design app for posters, social posts and flyers | GladOffice",
   "description": "Design social posts, flyers, posters, resumes and invitations from templates in your browser. Export PNG, JPG, PDF, SVG or video. No upload, no account.",
   "h1": "Design posts, posters and flyers in your browser",
-  "lead": "Start from a template or a blank page, place text, pictures, shapes and charts, and export a picture, a PDF, an SVG or a video. Everything runs on your device.",
+  "lead": "Start from a template or a blank page, place text, images, shapes and charts, and export an image, a PDF, an SVG or a video. Everything runs on your device.",
   "fan": [
     "svg",
     "png",
@@ -21,7 +21,7 @@
       ]
     },
     {
-      "label": "Picture size",
+      "label": "Image size",
       "text": "1x, 2x or 3x the page size; PNG can have a transparent background",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality, Transparent background"
@@ -41,7 +41,7 @@
     {
       "glyph": "layout-template",
       "title": "Templates in every language",
-      "text": "Search the templates by subject, occasion or style in any of the 21 interface languages. A template applied to a design keeps your own text and pictures.",
+      "text": "Search the templates by subject, occasion or style in any of the 21 interface languages. A template applied to a design keeps your own text and images.",
       "src": [
         "docs/spec/editors.md › Design › Templates (search works in every UI language; keeps the content)"
       ]
@@ -66,8 +66,8 @@
     },
     {
       "glyph": "image-minus",
-      "title": "Remove a picture's background",
-      "text": "**Remove background** on a picture's toolbar, or in its right-click menu, cuts the subject out of a photo on your device.",
+      "title": "Remove an image's background",
+      "text": "**Remove background** on an image's toolbar, or in its right-click menu, cuts the subject out of a photo on your device.",
       "src": [
         "docs/spec/editors.md › Remove Background (Opening it)",
         "packages/artboard/src/components/toolbar/ImageControls.svelte 'Remove background'"
@@ -75,8 +75,8 @@
     },
     {
       "glyph": "images",
-      "title": "Picture library, icons and QR codes",
-      "text": "Replace a picture from the built-in picture library, add icons, or add a QR code for a link or text.",
+      "title": "Image library, icons and QR codes",
+      "text": "Replace an image from the built-in image library, add icons, or add a QR code for a link or text.",
       "src": [
         "docs/spec/editors.md › Library pictures",
         "docs/spec/editors.md › Icons",
@@ -145,7 +145,7 @@
     {
       "h2": "What a PDF export contains",
       "paragraphs": [
-        "Each page becomes one PDF page, sized at 144 pixels to the inch. Text is real, selectable text in its own font when the font can be embedded; otherwise it is part of the page picture, and the notice names the font. Links stay clickable."
+        "Each page becomes one PDF page, sized at 144 pixels to the inch. Text is real, selectable text in its own font when the font can be embedded; otherwise it is part of the page image, and the notice names the font. Links stay clickable."
       ],
       "src": [
         "packages/artboard/src/export/pdf.ts exportPdf, PX_TO_PT",
@@ -155,7 +155,7 @@
   ],
   "privacy": {
     "h2": "Your designs stay on your device",
-    "text": "Designs are files on your computer, saved as `.glad`. Templates, pictures and fonts come from GladOffice's own sites, and a picture in a design file is never loaded from another site.",
+    "text": "Designs are files on your computer, saved as `.glad`. Templates, images and fonts come from GladOffice's own sites, and an image in a design file is never loaded from another site.",
     "src": [
       "docs/spec/editors.md › Design › Storage",
       "AGENTS.md › No third-party requests at runtime"
@@ -172,7 +172,7 @@
     },
     {
       "q": "Can I use the templates for commercial work?",
-      "a": "Yes. Works made from GladOffice templates, pictures and icons need no attribution, including commercial use.",
+      "a": "Yes. Works made from GladOffice templates, images and icons need no attribution, including commercial use.",
       "src": [
         "README.md › Licensing",
         "packages/templates/LICENSE"
@@ -187,7 +187,7 @@
       ]
     },
     {
-      "q": "Can I copy a design as a picture?",
+      "q": "Can I copy a design as an image?",
       "a": "Yes. The Export dialog has **Copy this page as an image** for PNG and JPG, so you can paste the page into another app.",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte copyToClipboard"
@@ -202,7 +202,7 @@
     },
     {
       "q": "Can I export every page at once?",
-      "a": "Yes. Choose **All** under Pages. A PDF holds every page; PNG and JPG come as one ZIP of numbered pictures, and SVG as a ZIP of pages.",
+      "a": "Yes. Choose **All** under Pages. A PDF holds every page; PNG and JPG come as one ZIP of numbered images, and SVG as a ZIP of pages.",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport zipPictures",
         "docs/spec/conversions.md › 7. Slides and Design (All pages as one ZIP)"

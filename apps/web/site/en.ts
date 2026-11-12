@@ -54,14 +54,14 @@ export const en = {
   ownershipText: 'The documents and other works you make are your own. We claim no rights in them.',
   permissionHeading: 'Additional permission alongside the Apache-2.0 licence',
   permissionText:
-    'Beyond the MIT licence, documents, slides, sites, videos, music and other works you make with GladOffice’s templates, pictures, icons, music and sounds may be used for any purpose, including commercial use, without attribution and without including any licence notice.',
+    'Beyond the MIT licence, documents, slides, sites, videos, music and other works you make with GladOffice’s templates, images, icons, music and sounds may be used for any purpose, including commercial use, without attribution and without including any licence notice.',
   permissionScope:
     'This permission is about your works. Fonts and third-party components keep their own licences.',
   templatesHeading: 'Templates',
   templatesText: 'GladOffice’s templates are made by its contributors with the help of AI.',
-  picturesHeading: 'Pictures',
+  picturesHeading: 'Images',
   picturesText:
-    'GladOffice’s pictures are made by its contributors with the help of AI and are dedicated to the public domain under CC0 1.0 Universal.',
+    'GladOffice’s images are made by its contributors with the help of AI and are dedicated to the public domain under CC0 1.0 Universal.',
   iconsHeading: 'Icons',
   iconsText:
     'Phosphor Icons is a third-party icon library under the MIT licence. Its full licence is in {notices}.',
@@ -93,7 +93,7 @@ export const en = {
   builtOnCode: 'CodeMirror, marked, KaTeX and Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow and tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz and Mediabunny (layout, fonts and video);',
-  builtOnPictures: 'ONNX Runtime and U²-Net (removing picture backgrounds);',
+  builtOnPictures: 'ONNX Runtime and U²-Net (removing image backgrounds);',
   enginesText:
     'Their licences and credits are in {notices}; further acknowledgements are in {notice}.',
   mtxText:
@@ -154,13 +154,13 @@ export const en = {
     'AI is off by default. Only after you configure your own AI provider and press Send does content go, directly from your browser, to that provider, under its privacy policy. There is no server of ours in between, and your keys stay on your device.',
   externalHeading: 'External content in documents',
   externalText:
-    'Pictures that a document links from other sites are not loaded: GladOffice shows a placeholder or a link instead, so opening a document never contacts another site.',
+    'Images that a document links from other sites are not loaded: GladOffice shows a placeholder or a link instead, so opening a document never contacts another site.',
   logsHeading: 'Server logs',
   logsText:
     'The site is static pages hosted on Cloudflare; we run no server of our own and keep no access logs. To deliver pages and block attacks, Cloudflare processes technical details of each visit (such as IP address and browser details, and a security cookie when needed) under {cloudflarePolicy}, not under our control. We have switched off every optional Cloudflare statistics feature (such as Web Analytics and browser performance insights), and our pages carry no analytics script of any kind; the dashboard shows only the platform’s built-in totals, never individual visitors.',
   cloudflarePolicy: 'its own privacy policy',
   logsOtherSites:
-    'Our other sites under gladoffice.com (the template sites, tmpl…; the font sites, font…; the picture sites, img…) and the files of the document converter are hosted the same way.',
+    'Our other sites under gladoffice.com (the template sites, tmpl…; the font sites, font…; the image sites, img…) and the files of the document converter are hosted the same way.',
   extensionHeading: 'Browser extension and AI tools on your computer',
   extensionText:
     'The GladOffice browser extension is optional. It runs only on gladoffice.com, asks for a single permission (to talk to a program on your computer), collects nothing and sends nothing to the internet. It only passes messages between the GladOffice page and the GladOffice command-line tool on your computer, through which an AI tool you run yourself can read and edit the documents open in the page. Nothing connects until you allow it on the page; while a tool is connected the page says so, and you can disconnect at any time. The desktop app accepts the same connections, only from your own computer. What such a tool sends on to its AI provider is up to that tool and that provider.',

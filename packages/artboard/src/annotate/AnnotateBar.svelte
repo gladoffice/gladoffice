@@ -151,7 +151,7 @@
       } else if (target) toast(t('Sent. Ask {name} to check your annotations.', { name: target }))
       annotate.markSent({ pageIndex, text, images })
     } catch (error) {
-      errorToast(t('The annotated picture could not be made. Try again.'), error)
+      errorToast(t('The annotated image could not be made. Try again.'), error)
     } finally {
       sending = false
     }
@@ -266,7 +266,7 @@
   {#if annotate.app && !annotate.pictures}
     <p class="text-ink-500" role="note" data-annotate-no-pictures>
       {t(
-        'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.',
+        'The model in your AI settings cannot read images: it gets your marks and notes as text only.',
       )}
     </p>
   {/if}

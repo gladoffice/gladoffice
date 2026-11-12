@@ -94,7 +94,7 @@
       ]
     },
     {
-      "text": "The tags (title, artist, album, track number) and the cover picture are not copied into the MP3.",
+      "text": "The tags (title, artist, album, track number) and the cover image are not copied into the MP3.",
       "src": [
         "tools/mp3-wasm/README.md rewrites no metadata",
         "apps/audio/src/decode.ts decodeAudio",

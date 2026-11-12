@@ -36,7 +36,7 @@
     },
     {
       "label": "Kind of file",
-      "value": "JSON text, with binary data and pictures inside or beside it",
+      "value": "JSON text, with binary data and images inside or beside it",
       "src": [
         "general: glTF 2.0 specification, buffers and images"
       ]
@@ -46,7 +46,7 @@
     {
       "h2": "What a glTF file is",
       "paragraphs": [
-        "A `.gltf` file is a JSON description of a scene: nodes, meshes, materials, cameras, skins and animations. The heavy data, the vertex buffers and the textures, is named by a URI. It can be a separate `.bin` file and separate pictures, or it can be embedded in the JSON as base64 `data:` URIs.",
+        "A `.gltf` file is a JSON description of a scene: nodes, meshes, materials, cameras, skins and animations. The heavy data, the vertex buffers and the textures, is named by a URI. It can be a separate `.bin` file and separate images, or it can be embedded in the JSON as base64 `data:` URIs.",
         "A model exported as \"glTF Separate\" therefore comes as several files that belong together. The binary form, [GLB](formats/glb), holds everything in one file."
       ],
       "src": [
@@ -72,7 +72,7 @@
           ]
         },
         {
-          "text": "A `.gltf` with embedded geometry but outside pictures opens without those pictures, and lists them under the model as not loaded.",
+          "text": "A `.gltf` with embedded geometry but outside images opens without those images, and lists them under the model as not loaded.",
           "src": [
             "docs/spec/viewers.md › 3D model",
             "packages/viewer-model/src/load.ts setURLModifier BLANK",
@@ -116,7 +116,7 @@
       {
         "label": "glTF, separate",
         "cells": [
-          "`.gltf`, `.bin` and pictures",
+          "`.gltf`, `.bin` and images",
           "No"
         ]
       },
@@ -153,7 +153,7 @@
     },
     {
       "q": "Why are some textures missing?",
-      "a": "They are pictures outside the `.gltf` file. The app does not load them, shows the model without them, and lists their names under the model.",
+      "a": "They are images outside the `.gltf` file. The app does not load them, shows the model without them, and lists their names under the model.",
       "src": [
         "packages/viewer-model/src/load.ts setURLModifier",
         "packages/viewer-model/src/locales/en.ts missing"

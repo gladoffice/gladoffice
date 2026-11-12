@@ -37,7 +37,7 @@ it("a viewer's GIF is an animated GIF; other formats keep the shared labels", as
   dialogs.saveFormat!.answer(undefined)
   void askSaveFormat('photo.png', [formats[1]!], undefined, 'picture').catch(() => {})
   flushSync()
-  expect(options()).toEqual(['GIF Picture, Layers as Frames (.gif)'])
+  expect(options()).toEqual(['GIF Image, Layers as Frames (.gif)'])
 })
 
 it("a lossy type's notice names what it loses: text, picture, sound or video", async () => {
@@ -59,7 +59,7 @@ it("a lossy type's notice names what it loses: text, picture, sound or video", a
     ['picture', 'ico', 'image/x-icon'],
     ['video', 'gif', 'image/gif'],
   ])
-    expect(notice('a', kind!, id!, mime!)).toBe('Some picture quality is lost in this format.')
+    expect(notice('a', kind!, id!, mime!)).toBe('Some image quality is lost in this format.')
   for (const [id, mime] of [
     ['mp3', 'audio/mpeg'],
     ['m4a', 'audio/mp4'],
@@ -71,7 +71,7 @@ it("a lossy type's notice names what it loses: text, picture, sound or video", a
     ['mp4', 'video/mp4'],
   ])
     expect(notice('a.mov', 'video', id!, mime!)).toBe(
-      'Some picture and sound quality is lost in this format.',
+      'Some image and sound quality is lost in this format.',
     )
 })
 

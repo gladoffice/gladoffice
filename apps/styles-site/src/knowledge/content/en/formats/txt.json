@@ -3,7 +3,7 @@
   "description": "A .txt file holds plain text with no formatting. Open it in any encoding, fix garbled characters, switch LF and CRLF, and save it as UTF-8 in your browser.",
   "h1": "TXT",
   "name": "Plain text",
-  "lead": "A plain text file holds characters and line breaks and nothing else: no fonts, no pictures, no layout. Every computer can read one.",
+  "lead": "A plain text file holds characters and line breaks and nothing else: no fonts, no images, no layout. Every computer can read one.",
   "facts": [
     {
       "label": "Extension",
@@ -88,7 +88,7 @@
     {
       "h2": "Making text files from other apps",
       "paragraphs": [
-        "The [Document app](apps/doc) saves any document as `.txt` through File › Save As…; formatting, pictures and layout are dropped and table cells are separated by tabs. The [PDF app](apps/pdf) writes the text of a PDF to a `.txt` file from its Convert tab."
+        "The [Document app](apps/doc) saves any document as `.txt` through File › Save As…; formatting, images and layout are dropped and table cells are separated by tabs. The [PDF app](apps/pdf) writes the text of a PDF to a `.txt` file from its Convert tab."
       ],
       "src": [
         "docs/spec/docs-format-entry.md",

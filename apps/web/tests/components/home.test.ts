@@ -206,7 +206,7 @@ it('Home create cards and template counts are links to their routes', async () =
         'pdf',
         'text',
         'music',
-        'picture',
+        'image',
         'svg',
         'audio',
         '3d',

@@ -38,7 +38,7 @@
   ],
   "kept": [
     {
-      "text": "The text, styles, tables, pictures, headers and footers as LibreOffice writes them to DOCX. The converter is the same LibreOffice that made most ODT files.",
+      "text": "The text, styles, tables, images, headers and footers as LibreOffice writes them to DOCX. The converter is the same LibreOffice that made most ODT files.",
       "src": [
         "docs/spec/architecture.md › The converter",
         "general: LibreOffice Writer's DOCX export"

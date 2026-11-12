@@ -61,7 +61,7 @@ function formatOf(bytes: Uint8Array, path: string): Format | string {
 const refused = (what: string) =>
   new CliError(EXIT.usage, `cannot read ${what} pictures here: the command line has no browser decoder for them; it reads ${IMAGE_FORMATS}`, undefined, {
     reason: 'unsupported',
-    suggestion: 'open the picture in the GladOffice app (Picture tab), or convert it to PNG first',
+    suggestion: 'open the picture in the GladOffice app (Image tab), or convert it to PNG first',
   })
 
 /** the picture as the editor's document: its layers (PSD) or one layer */
@@ -151,7 +151,7 @@ async function read(file: string | undefined, args: ParsedArgs, ctx: CommandCont
 
 /** where a refused op can run instead */
 const elsewhere = (need: Need, needText: (need: Need) => string) =>
-  `${needText(need)}; with the picture open in a GladOffice Picture tab, connect it with live_connect and run the same ops there with live_tab_execute (tool image_apply)`
+  `${needText(need)}; with the picture open in a GladOffice Image tab, connect it with live_connect and run the same ops there with live_tab_execute (tool image_apply)`
 
 function suggestion(f: OpFailure): string {
   switch (f.reason) {

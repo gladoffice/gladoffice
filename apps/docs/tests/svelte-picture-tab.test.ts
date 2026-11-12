@@ -121,7 +121,7 @@ it('Svelte Picture Format preserves every launcher and guards read-only commands
     click(button(host, label))
     expect(props.onOpenPictureDialog).toHaveBeenLastCalledWith(kind)
   }
-  click(button(host, 'Replace Picture'))
+  click(button(host, 'Replace Image'))
   expect(props.onReplacePicture).toHaveBeenCalledOnce()
   const before = editor.getJSON()
   flushSync(() => {

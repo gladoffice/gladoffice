@@ -21,6 +21,10 @@ describe('shipped static headers', () => {
       expect(headers['Content-Security-Policy']).toContain("img-src 'self' data: blob:;")
       // video and audio embedded in documents play from data and blob URLs
       expect(headers['Content-Security-Policy']).toContain("media-src 'self' data: blob:;")
+      // an e-book's stylesheets reach its pages as blob URLs (viewers.md, E-book)
+      expect(headers['Content-Security-Policy']).toContain(
+        "style-src 'self' 'unsafe-inline' blob:;",
+      )
     }
   })
   it('tells browsers to use HTTPS only and lets no page set a base address', () => {

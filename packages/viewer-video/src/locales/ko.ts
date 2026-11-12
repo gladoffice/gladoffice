@@ -19,7 +19,7 @@ export default {
   clearPart: '구간 지우기',
   part: '구간 {start} – {end}',
   saveFrame: '프레임을 PNG로 저장',
-  editFrame: '그림에서 프레임 편집',
+  editFrame: '이미지에서 프레임 편집',
   cannotPlay: '이 브라우저에서는 이 동영상을 재생할 수 없습니다',
   saveFailed: '이 동영상을 이 형식으로 저장할 수 없습니다',
   noSound:

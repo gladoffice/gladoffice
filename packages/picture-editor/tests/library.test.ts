@@ -94,7 +94,7 @@ describe('the library browser', () => {
     const kind = $<HTMLSelectElement>('[data-pe-library-kind]')!
     expect([...kind.options].map((o) => o.text)).toEqual([
       'All',
-      'Pictures',
+      'Images',
       'Textures',
       'Patterns',
       'Graphics',
@@ -117,7 +117,7 @@ describe('the library browser', () => {
     await vi.waitFor(() => expect(items($).map((item) => item.dataset.peLibraryItem)).toEqual(['p105.webp']))
     // nothing left: the empty state
     await fireEvent.input($('[data-pe-library-search]')!, { target: { value: 'nothing' } })
-    await vi.waitFor(() => expect($('[data-pe-library-empty]')?.textContent).toBe('No pictures match'))
+    await vi.waitFor(() => expect($('[data-pe-library-empty]')?.textContent).toBe('No images match'))
     // a second click on a swatch takes its colour off
     await fireEvent.click($('[data-pe-library-colour="red"]')!)
     await vi.waitFor(() => expect(lastOptions().colour).toBeUndefined())
@@ -223,7 +223,7 @@ describe('insert and open', () => {
     // File › Open from picture library (beside the shared rows)
     const row = await vi.waitFor(() => {
       const found = [...container.querySelectorAll<HTMLElement>('.gladoffice-file-menu-panel button')].find(
-        (button) => button.textContent?.trim() === 'Open from picture library',
+        (button) => button.textContent?.trim() === 'Open from image library',
       )
       expect(found).toBeTruthy()
       return found!
@@ -231,7 +231,7 @@ describe('insert and open', () => {
     await fireEvent.click(row)
     const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
     await vi.waitFor(() => expect($('[data-pe-library-item]')).toBeTruthy())
-    expect($('[data-pe-library] h3')!.textContent).toBe('Open from picture library')
+    expect($('[data-pe-library] h3')!.textContent).toBe('Open from image library')
     await fireEvent.click($('[data-pe-library-item="p002.webp"]')!)
     await vi.waitFor(() => expect(openNew).toHaveBeenCalledOnce())
     expect(fetched).toEqual(['https://pictures.test/p002.webp'])

@@ -42,6 +42,8 @@ export function createLazyPictureAgentSurface(host: PictureAgentHost): AgentSurf
     execute: call('execute'),
     endRun: call('endRun'),
     undoRun: call('undoRun'),
+    // without it the dock cannot tell an ordinary edit from a destructive one and asks before each
+    assess: call('assess'),
     dispose() {
       if (disposed) return
       disposed = true

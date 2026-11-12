@@ -81,7 +81,7 @@ it('Picture is last and hides page controls while composing, copying and restori
     'designmd',
     'picture',
   ])
-  expect(kind.options[kind.options.length - 1]!.textContent).toBe('Picture')
+  expect(kind.options[kind.options.length - 1]!.textContent).toBe('Image')
   // the controls appear once the page's prompt carries its guide
   expect(await screen.findByRole('combobox', { name: en.promptFonts })).toBeTruthy()
   await fireEvent.change(kind, { target: { value: 'picture' } })

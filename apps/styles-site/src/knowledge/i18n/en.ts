@@ -105,7 +105,7 @@ export default {
   cat_spreadsheet: 'Spreadsheets',
   cat_presentation: 'Presentations',
   cat_pdf: 'PDF',
-  cat_picture: 'Pictures',
+  cat_picture: 'Images',
   cat_vector: 'Vector and design',
   cat_audio: 'Audio',
   cat_music: 'Music and scores',
