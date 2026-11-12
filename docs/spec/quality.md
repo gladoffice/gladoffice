@@ -842,6 +842,12 @@ modal closes on Escape (cancel), the close button and a backdrop press, not on i
 padding`, `a choice dialog is a native modal dialog, so it opens above an artboard modal
 and takes the input`, `a toast shows in the top layer, so it stays visible over an
 artboard modal`.
+- **Enter during IME composition** belongs to the input method: a key with `isComposing`
+  or `keyCode` 229 (Safari, older Chromium) never commits, submits or cancels. Sheets'
+  shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/WorkbookVisuals.tsx`) follows
+  it. Acceptance: `Enter during IME composition picks the candidate and does not commit the
+shape text` (`apps/sheets/tests/shape-text-ime.test.ts`), `Enter while composing in a
+sheet's text box keeps editing; a plain Enter commits` (`e2e/web/sheets-shape-text-ime.spec.ts`).
 
 ## Release process
 
