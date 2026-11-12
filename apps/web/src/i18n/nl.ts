@@ -158,6 +158,7 @@ export default {
   saveFormat_mp3: 'MP3-audio (.mp3)',
   saveFormat_m4a: 'M4A-audio, AAC (.m4a)',
   saveFormat_flac: 'FLAC-audio, verliesvrij (.flac)',
+  saveFormat_flac24: 'FLAC Audio, 24-bit (.flac)',
   saveFormat_ogg: 'Ogg Opus-audio (.ogg)',
   aiDialogTitle: 'AI met je eigen sleutel',
   closeAiSettings: 'AI-instellingen sluiten',

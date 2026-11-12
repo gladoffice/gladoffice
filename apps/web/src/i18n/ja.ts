@@ -155,6 +155,7 @@ export default {
   saveFormat_mp3: 'MP3オーディオ(.mp3)',
   saveFormat_m4a: 'M4Aオーディオ、AAC(.m4a)',
   saveFormat_flac: 'FLACオーディオ、可逆圧縮(.flac)',
+  saveFormat_flac24: 'FLAC Audio, 24-bit (.flac)',
   saveFormat_ogg: 'Ogg Opusオーディオ(.ogg)',
   aiDialogTitle: '自分のキーで使うAI',
   closeAiSettings: 'AI設定を閉じる',

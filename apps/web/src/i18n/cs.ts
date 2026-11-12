@@ -156,6 +156,7 @@ export default {
   saveFormat_mp3: 'Zvuk MP3 (.mp3)',
   saveFormat_m4a: 'Zvuk M4A, AAC (.m4a)',
   saveFormat_flac: 'Zvuk FLAC, bezeztrátový (.flac)',
+  saveFormat_flac24: 'FLAC Audio, 24-bit (.flac)',
   saveFormat_ogg: 'Zvuk Ogg Opus (.ogg)',
   aiDialogTitle: 'AI s vlastním klíčem',
   closeAiSettings: 'Zavřít nastavení AI',

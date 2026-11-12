@@ -27,15 +27,14 @@ hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on
 - **Opens** mp3, wav, m4a, aac, flac, ogg and opus, and the sound of an mp4 or webm
   chosen through the editor's Import (those extensions route to the Video viewer), as far
   as the browser decodes them; a file it cannot decode says so.
-- **Save** writes the opened file's own format when the editor encodes it (an `.opus`
-  file is Ogg Opus, the `ogg` type, and keeps its name; only AAC is open-only in
-  `apps/web/src/file-kind.ts`, so the Audio card's bubble lists `.opus`), else the
+- **Save** writes the opened file's own format when the editor encodes it, else the
   document becomes a WAV of the same name, unsaved, as the picture editor does with
   formats it only opens. It keeps the file's bit depth: 16 or 24 bits (more than 16
   saves as 24), read from the file's own header (FLAC STREAMINFO, the WAV `fmt `
   chunk), since the browser's decoder gives floats whatever the depth; WAV and FLAC are
   written at that depth. A `.opus` file saves back in place as `.opus` (Ogg Opus, its
-  name kept).
+  name kept), so only AAC is open-only in `apps/web/src/file-kind.ts` and the Audio card's
+  bubble lists `.opus`.
 - A codec the editor cannot write inside a container it does write (Ogg Vorbis, FLAC
   or Speex in Ogg; ALAC, FLAC or Opus in M4A; told from the Ogg identification header or
   the MP4 sample entry) is never rewritten in place silently: **Save** on such a file is

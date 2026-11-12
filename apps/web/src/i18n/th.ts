@@ -154,6 +154,7 @@ export default {
   saveFormat_mp3: 'เสียง MP3 (.mp3)',
   saveFormat_m4a: 'เสียง M4A, AAC (.m4a)',
   saveFormat_flac: 'เสียง FLAC แบบไม่สูญเสียคุณภาพ (.flac)',
+  saveFormat_flac24: 'FLAC Audio, 24-bit (.flac)',
   saveFormat_ogg: 'เสียง Ogg Opus (.ogg)',
   aiDialogTitle: 'AI ด้วยคีย์ของคุณเอง',
   closeAiSettings: 'ปิดการตั้งค่า AI',

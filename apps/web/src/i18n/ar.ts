@@ -154,6 +154,7 @@ export default {
   saveFormat_mp3: 'صوت MP3 (.mp3)',
   saveFormat_m4a: 'صوت M4A، AAC (.m4a)',
   saveFormat_flac: 'صوت FLAC بلا فقدان (.flac)',
+  saveFormat_flac24: 'FLAC Audio, 24-bit (.flac)',
   saveFormat_ogg: 'صوت Ogg Opus (.ogg)',
   aiDialogTitle: 'ذكاء اصطناعي بمفتاحك الخاص',
   closeAiSettings: 'إغلاق إعدادات الذكاء الاصطناعي',

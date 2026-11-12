@@ -153,6 +153,7 @@ export default {
   saveFormat_mp3: 'אודיו MP3 (.mp3)',
   saveFormat_m4a: 'אודיו M4A, AAC (.m4a)',
   saveFormat_flac: 'אודיו FLAC, ללא אובדן (.flac)',
+  saveFormat_flac24: 'FLAC Audio, 24-bit (.flac)',
   saveFormat_ogg: 'אודיו Ogg Opus (.ogg)',
   aiDialogTitle: 'AI עם מפתח משלך',
   closeAiSettings: 'סגירת הגדרות AI',
