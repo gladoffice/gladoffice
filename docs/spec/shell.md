@@ -1925,6 +1925,26 @@ docs-pdf-export.md, Progress. Tests:
 - `closing the preview during an export keeps it going with visible progress`
 - `an export that outlasts the click asks once with Save file and writes the file`
 
+### Saving shows on the tab
+
+While a Save or Save As runs (`Tab.saving`: Save, Save As in any format, a viewer's
+conversion, a linked tab's save into its host, an outside AI tool's save), the tab shows
+a small busy ring where the unsaved dot sits (theme tokens, labelled "Saving…",
+`statusSaving`) and is `aria-busy="true"`; with reduced motion the ring stands still. The
+shell awaits `nextPaint` before it asks the editor for its content. A save that runs
+longer than 1 s also tells the editor (`{ type: 'saving', status }`, then
+`{ type: 'saving' }` when it ends; the `gladoffice-saving` event in an editor frame): Docs
+(its status bar) and Sheets (its status message) show "Saving…" until the save ends. The
+others (PDF, Slides, Design, Website & App, Code & Text, Music, the picture, sound and
+video editors, the viewers) show the ring alone. Tests:
+
+- `a saving tab shows a busy mark in place of the unsaved dot and aria-busy`
+  (`apps/web/tests/components/tab-saving.test.ts`)
+- `a save longer than 1 s shows Saving in the editor until it ends`
+  (`apps/web/tests/workspace-saving.test.ts`)
+- `the saving message reaches the editor frame as an event`
+  (`apps/web/tests/editor-runtime-saved.test.ts`)
+
 ## Notices
 
 Status messages, errors and offers such as "Update ready · Reload" appear in one live

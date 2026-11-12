@@ -544,6 +544,19 @@ export function App({
     window.addEventListener('gladoffice-save-complete', saved)
     return () => window.removeEventListener('gladoffice-save-complete', saved)
   }, [])
+  // a save past 1 s: "Saving…" as the status message until it ends (docs/spec/shell.md,
+  // Saving shows on the tab); "Saved" or a message set meanwhile stays
+  useEffect(() => {
+    let shown = ''
+    const saving = (event: Event): void => {
+      const status = (event as CustomEvent<{ status?: string }>).detail?.status ?? ''
+      const previous = shown
+      shown = status
+      setMessage(status || ((current) => (current === previous ? '' : current)))
+    }
+    window.addEventListener('gladoffice-saving', saving)
+    return () => window.removeEventListener('gladoffice-saving', saving)
+  }, [])
   /// Streaming-mode filter gate: the filter panel builds
   /// value counts from whatever happens to be loaded and the apply command is
   /// cancelled, so instead of a silent no-op the user gets an explicit offer
