@@ -9,6 +9,7 @@ import { docsCatalog } from '../formats/docx'
 import { musicGuideText, musicOpCatalog } from '../formats/music'
 import { sceneGuideText, sceneOpCatalog, sceneRecipeGuide } from '../formats/scene'
 import { svgGuideText, svgOpCatalog } from '../formats/svg'
+import { audioGuideText, audioOpCatalog } from '../formats/audio'
 import { textGuideText, textOpCatalog } from '../formats/text'
 import { sheetCatalog, sheetGuideText } from '../formats/xlsx-catalog'
 import {
@@ -24,6 +25,7 @@ import { didYouMean } from '../suggest'
 import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
 import { stylepickDataDir } from '../resources'
 import { STYLE_PROMPT_CHOICES } from './guide'
+import { viewersGuide } from './viewers'
 import { createBriefs } from '../../../../apps/web/src/stylepick-brief'
 import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
@@ -37,6 +39,8 @@ const DOMAINS: readonly GuideDomain[] = [
   'music',
   '3d',
   'svg',
+  'audio',
+  'image',
 ]
 
 /**
@@ -61,17 +65,19 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   const [domain, topic] = args.positionals
   const json = flagBool(args, 'json')
   if (domain === 'style') return styleGuide(topic, args, ctx)
+  if (domain === 'viewers') return { summary: viewersGuide() }
   if (flagBool(args, 'fingerprint') && (domain === undefined || isDomain(domain))) {
     return fingerprints(domain, json)
   }
   if (!isDomain(domain)) {
     throw new CliError(
       EXIT.usage,
-      'guides available for: slides, docs, sheets, design, text, music, 3d, svg',
-      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|3d|svg' },
+      'guides available for: slides, docs, sheets, design, text, music, 3d, svg, audio, image, viewers',
+      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image|viewers' },
       {
         reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
-        suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music|3d|svg`',
+        suggestion:
+          'run `gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image`',
       },
     )
   }
@@ -150,6 +156,11 @@ async function load(
   if (domain === 'music') return { catalog: musicOpCatalog(), text: musicGuideText }
   if (domain === '3d') return { catalog: sceneOpCatalog(), text: sceneGuideText }
   if (domain === 'svg') return { catalog: svgOpCatalog(), text: svgGuideText }
+  if (domain === 'audio') return { catalog: audioOpCatalog(), text: audioGuideText }
+  if (domain === 'image') {
+    const { imageOpCatalog, imageGuideText } = await import('../formats/image')
+    return { catalog: await imageOpCatalog(), text: imageGuideText }
+  }
   if (domain === 'docs') {
     const { catalog, htmlRules } = await docsCatalog()
     return { catalog, text: (group) => docsGuideText(catalog, htmlRules, group) }

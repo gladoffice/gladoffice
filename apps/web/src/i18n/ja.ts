@@ -118,6 +118,9 @@ export default {
     'この形式ではテキストと基本構造のみが保持されます。その他の書式、レイアウト、一部のオブジェクトは失われます。',
   saveFormatNoticeConverter:
     'この形式はドキュメントコンバーターで書き出されます。一部の書式が変わる場合があります。',
+  saveFormatNoticeLossyPicture: 'この形式では画像の品質が一部失われます。',
+  saveFormatNoticeLossySound: 'この形式では音声の品質が一部失われます。',
+  saveFormatNoticeLossyVideo: 'この形式では映像と音声の品質が一部失われます。',
   saveFormat_docx: 'Word文書(.docx)',
   saveFormat_docm: 'Wordマクロ有効文書(.docm)',
   saveFormat_dotx: 'Wordテンプレート(.dotx)',
@@ -160,6 +163,7 @@ export default {
   saveFormat_mp3: 'MP3オーディオ(.mp3)',
   saveFormat_m4a: 'M4Aオーディオ、AAC(.m4a)',
   saveFormat_flac: 'FLACオーディオ、可逆圧縮(.flac)',
+  saveFormat_flac24: 'FLACオーディオ、24ビット(.flac)',
   saveFormat_ogg: 'Ogg Opusオーディオ(.ogg)',
   aiDialogTitle: '自分のキーで使うAI',
   closeAiSettings: 'AI設定を閉じる',

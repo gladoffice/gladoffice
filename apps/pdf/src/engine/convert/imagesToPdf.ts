@@ -5,9 +5,11 @@ import { A4, LETTER, createBlankDocument } from '../pdfium/create';
 import { insertBlankPage } from '../pdfium/pages';
 import { createImageObject, generateContent, insertObject } from '../pdfium/objects';
 import { PdfError } from '../errors';
+import { jpegOrientation, orientationMatrix, swapsSides } from './orientation';
 
 export interface ImageInput {
   name?: string;
+  /** The size as the picture is seen (a JPEG's own header and EXIF orientation win). */
   width: number;
   height: number;
   rgba?: Uint8Array | Uint8ClampedArray;
@@ -77,6 +79,17 @@ export function jpegSize(
   return null;
 }
 
+/** The picture as it is seen: a JPEG turned by its EXIF orientation (1 when none). */
+function upright(image: ImageInput): ImageInput & { orientation: number } {
+  const size = image.jpeg && jpegSize(image.jpeg);
+  if (!image.jpeg || !size) return { ...image, orientation: 1 };
+  const orientation = jpegOrientation(image.jpeg);
+  const [width, height] = swapsSides(orientation)
+    ? [size.height, size.width]
+    : [size.width, size.height];
+  return { ...image, width, height, orientation };
+}
+
 function pageSizeFor(
   image: ImageInput,
   opts: ImagesToPdfOptions,
@@ -97,10 +110,10 @@ export async function imagesToPdf(
   opts: ImagesToPdfOptions = {},
 ): Promise<Uint8Array> {
   if (!images.length) throw new PdfError('INVALID_ARGUMENT', 'No images');
-  const first = pageSizeFor(images[0]!, opts);
+  const first = pageSizeFor(upright(images[0]!), opts);
   const doc = await PdfDocument.open(await createBlankDocument(1, first));
   try {
-    images.forEach((image, i) => {
+    images.map(upright).forEach((image, i) => {
       const size = i === 0 ? first : pageSizeFor(image, opts);
       if (i > 0) insertBlankPage(doc, i, size);
       let x = 0;
@@ -117,15 +130,22 @@ export async function imagesToPdf(
         x = (size.width - w) / 2;
         y = (size.height - h) / 2;
       }
-      const obj = createImageObject(
-        doc,
-        i,
-        { rgba: image.rgba, jpeg: image.jpeg, width: image.width, height: image.height },
-        x,
-        y,
-        w,
-        h,
-      );
+      const obj =
+        (image.orientation !== 1 && orientedJpeg(doc, i, image, x, y, w, h)) ||
+        createImageObject(
+          doc,
+          i,
+          {
+            rgba: image.rgba,
+            jpeg: image.orientation === 1 ? image.jpeg : undefined,
+            width: image.width,
+            height: image.height,
+          },
+          x,
+          y,
+          w,
+          h,
+        );
       insertObject(doc, i, obj);
       generateContent(doc, i);
     });
@@ -133,4 +153,27 @@ export async function imagesToPdf(
   } finally {
     doc.dispose();
   }
+}
+
+/**
+ * A JPEG with an EXIF orientation, embedded as it is and drawn turned or mirrored into the
+ * box; 0 when PDFium refuses the JPEG (its pixels, already upright, are used instead).
+ */
+function orientedJpeg(
+  doc: PdfDocument,
+  pageIndex: number,
+  image: ImageInput & { orientation: number },
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): number {
+  let obj: number;
+  try {
+    obj = createImageObject(doc, pageIndex, { jpeg: image.jpeg, width: 1, height: 1 }, 0, 0, 1, 1);
+  } catch {
+    return 0;
+  }
+  doc.m.FPDFPageObj_Transform(obj, ...orientationMatrix(image.orientation, x, y, w, h));
+  return obj;
 }

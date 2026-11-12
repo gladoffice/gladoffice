@@ -866,4 +866,49 @@ describe('MusicXML import fidelity (schema 4)', () => {
     expect(marks(1, 1)).toEqual([[52, 'up', []]])
     await roundTrip(doc)
   })
+
+  it('musicxml spells pitches from the key signature: flats in flat keys, sharps in sharp keys', async () => {
+    const doc = newScore('Spelling')
+    doc.tracks = doc.tracks.filter((t) => t.id === 'melody')
+    const quarter = (pitch: number, extra: Partial<NoteEvent> = {}): NoteEvent => ({
+      pitch,
+      dur: { base: 4 },
+      ...extra,
+    })
+    const bars = doc.sections[0]!.bars
+    bars.forEach((bar) => delete bar.chords)
+    // F major: Bb; Eb major: Eb Ab Bb; D major: F# C#; C major: a chromatic black key
+    bars[0]!.key = 'F major'
+    bars[0]!.notes.melody = [
+      quarter(70),
+      quarter(65),
+      quarter(70, { orn: { type: 'trill', upper: 72 } }),
+      quarter(60),
+    ]
+    bars[1]!.key = 'Eb major'
+    bars[1]!.notes.melody = [quarter(63), quarter(68), quarter(70), quarter(66)]
+    bars[2]!.key = 'D major'
+    bars[2]!.notes.melody = [quarter(66), quarter(73), quarter(70), quarter(62)]
+    bars[3]!.key = 'C major'
+    bars[3]!.notes.melody = [quarter(61), quarter(70), quarter(59), quarter(60)]
+    const { text, report } = exportMusicXml(doc)
+    expect(report.filter((r) => !/mix/.test(r.what))).toEqual([])
+    const pitches = [
+      ...text.matchAll(
+        /<pitch><step>([A-G])<\/step>(?:<alter>(-?\d)<\/alter>)?<octave>(\d)<\/octave><\/pitch>/g,
+      ),
+    ].map((m) => `${m[1]}${m[2] === '1' ? '#' : m[2] === '-1' ? 'b' : ''}${m[3]}`)
+    expect(pitches).toEqual([
+      ...['Bb4', 'F4', 'Bb4', 'C4'],
+      ...['Eb4', 'Ab4', 'Bb4', 'Gb4'],
+      ...['F#4', 'C#5', 'A#4', 'D4'],
+      ...['C#4', 'A#4', 'B3', 'C4'],
+    ])
+    // the trill's upper note is the letter above Bb: C, written without an accidental-mark change
+    const again = await importMusicXml(text)
+    expect(again.doc.sections[0]!.bars[0]!.notes.track1![2]!.orn).toEqual({
+      type: 'trill',
+      upper: 72,
+    })
+  })
 })

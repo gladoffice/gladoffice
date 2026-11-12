@@ -33,10 +33,17 @@ export interface FoliateBook {
   destroy?(): void
 }
 
-/** foliate-js's `makeBook`, loaded on use */
+/** the types foliate-js tells a CBZ and an FB2 by (it reads names case-sensitively) */
+const TYPES: Record<string, string> = {
+  cbz: 'application/vnd.comicbook+zip',
+  fb2: 'application/x-fictionbook+xml',
+}
+
+/** foliate-js's `makeBook`, loaded on use; `BOOK.CBZ` is a comic as `book.cbz` is */
 export async function makeBook(file: File): Promise<FoliateBook> {
   const { makeBook } = (await import('./vendor/foliate-js/view.js')) as unknown as {
     makeBook(file: File): Promise<FoliateBook>
   }
-  return makeBook(file)
+  const type = TYPES[/\.(\w+)$/.exec(file.name)?.[1]?.toLowerCase() ?? '']
+  return makeBook(type && type !== file.type ? new File([file], file.name, { type }) : file)
 }

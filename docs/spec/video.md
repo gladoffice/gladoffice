@@ -141,7 +141,8 @@ document`, `a video tab takes the video tile and colour`, `/new/video opens a ne
 
 A panel under the canvas (`components/video/Timeline.svelte`, loaded on use), shown in
 video documents; its height is dragged and remembered (`localStorage`), it collapses to
-its transport bar.
+its transport bar. A video opens with its whole frame visible above the timeline (the
+canvas's long-page width fit, editors.md, never applies to a video).
 
 - **Transport bar:** Play/Pause (Space when the canvas has no text caret), back to start,
   the time `0:03.2 / 0:24.0`, zoom (px per second, Ctrl+wheel), snapping on/off, the
@@ -261,6 +262,9 @@ sounds.ts`), a video element's own sound staying on its clip.
   the video is written without sound and the notice says so. The MediaRecorder fallback
   and GIF have no sound; the notice says so. The Export dialog has **Sound** (on by
   default when the document has any sound).
+- **Pages:** choosing Video or GIF in a video document's Export dialog picks all its scenes
+  (All); Current page then exports only the scene on screen
+  (`components/dialogs/ExportDialog.test.ts`).
 - A sound that cannot be decoded is skipped and named in the notice.
 
 Acceptance (`export/video/audio-plan.test.ts`, `audio-mix.test.ts`, `encoder.test.ts`, E2E

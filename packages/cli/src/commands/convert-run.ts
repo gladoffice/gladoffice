@@ -35,6 +35,7 @@ import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 import { describeRoutes, ROUTES } from './convert'
 import { escapeHtml } from '../escape-html'
+import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const input = resolveInput(args.positionals[0], ctx, 'any')
@@ -105,6 +106,7 @@ async function produce(
       },
     }
   }
+  if (isViewerRoute(from, to)) return convertViewer(input, from, to, ctx)
   if (from === 'pdf') {
     try {
       const r = await convertPdf(readInput(input), to as PdfTarget, {
@@ -252,4 +254,3 @@ async function convertMusic(
     detail: { ...extra, report: report.slice(0, 200), deviations: report.length },
   }
 }
-

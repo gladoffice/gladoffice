@@ -102,6 +102,7 @@ export default {
   confirmDeleteLines: 'Padam atau gantikan baris: {count}',
   confirmDeleteBars: 'Padam atau kosongkan bar: {count}',
   confirmDeleteElements: 'Padam elemen: {count}',
+  confirmDeleteSeconds: 'Padam atau potong saat audio: {count}',
   confirmReplaceDocument: 'Gantikan semua kandungan dokumen',
   confirmRedact:
     'Pemadaman kandungan. Teks yang dipadam tidak boleh dipulihkan daripada fail yang disimpan.',

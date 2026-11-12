@@ -8,6 +8,7 @@ export default {
   navPrivacy: 'الخصوصية',
   navLicenses: 'التراخيص',
   navStyles: 'الأنماط',
+  navKnowledge: 'Knowledge',
   opensInNewTab: 'يفتح في علامة تبويب جديدة',
 
   // Not found (404.html)

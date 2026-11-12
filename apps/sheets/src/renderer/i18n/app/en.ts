@@ -630,8 +630,8 @@ export const en = {
     '{range} copied as values only ({cells} cells): styles are kept only up to {max} cells.',
   appSheetStillIndexing: 'The sheet is still indexing — try again in a moment.',
   appPrintNothing: 'The sheet has nothing to print.',
-  appPrintTooLarge:
-    'The print range is too large — set a smaller print area on the Page Layout tab.',
+  appPrintTooManyCells:
+    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
   appPrintBadArea: 'Invalid print area "{area}".',
   appPrintBadTitles: 'Invalid print titles "{titles}".',
   appPrintTitlesLimit: 'Print titles repeat at most 21 rows.',

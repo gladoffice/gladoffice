@@ -22,4 +22,8 @@ export default {
   editFrame: 'Edit frame di Gambar',
   cannotPlay: 'Video ini tidak dapat diputar di browser ini',
   saveFailed: 'Video ini tidak dapat disimpan dalam format ini',
+  noSound:
+    'Browser ini tidak dapat mengenkode audio untuk {format}: video yang disimpan tidak memiliki audio',
+  scaledDown:
+    'Browser ini tidak dapat mengenkode {format} pada ukuran video ini: disimpan dengan ukuran {width} × {height}',
 } satisfies Record<keyof typeof en, string>

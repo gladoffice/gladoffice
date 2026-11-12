@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { t } from '../../i18n'
@@ -22,74 +22,90 @@
   } = $props()
 
   const headingId = $props.id()
-  let panel = $state<HTMLDivElement>()
+  let dialog = $state<HTMLDialogElement>()
 
+  // A named modal <dialog> in the top layer: Tab stays inside it and the page behind is
+  // inert. It takes focus on open (its first control, not the close button) and hands it
+  // back to whatever had it on close. Escape arrives as the dialog's `cancel` event.
   $effect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  })
-
-  // A named modal dialog: it takes focus on open (its first control, not the
-  // close button) and hands it back to whatever had it on close.
-  $effect(() => {
-    if (!open || !panel) return
+    const node = dialog
+    if (!open || !node) return
     const opener = document.activeElement as HTMLElement | null
-    const first = panel.querySelector<HTMLElement>(
+    if (!node.open) node.showModal()
+    const first = node.querySelector<HTMLElement>(
       'input, select, textarea, button:not([data-close]), [tabindex]:not([tabindex="-1"])',
     )
-    ;(first ?? panel).focus({ preventScroll: true })
+    ;(first ?? node).focus({ preventScroll: true })
     return () => {
+      if (node.open) node.close()
       if (opener?.isConnected) opener.focus({ preventScroll: true })
     }
   })
+
+  /** a press on the backdrop (the dialog itself, outside its box) closes it */
+  function outside(event: PointerEvent): boolean {
+    if (event.target !== dialog || !dialog) return false
+    const box = dialog.getBoundingClientRect()
+    return (
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom
+    )
+  }
 </script>
 
 {#if open}
-  <div
-    role="presentation"
-    class="fixed inset-0 z-[90] flex items-center justify-center bg-scrim/40 p-4"
-    onpointerdown={(e) => {
-      if (e.target === e.currentTarget) onClose()
+  <dialog
+    bind:this={dialog}
+    aria-modal="true"
+    aria-labelledby={headingId}
+    tabindex="-1"
+    class="artboard-modal artboard-pop rounded-2xl bg-surface shadow-2xl outline-none {footer
+      ? 'modal-fixed'
+      : 'max-h-[85vh] overflow-auto p-5 artboard-scroll'}"
+    style:width="{width}px"
+    oncancel={(event) => {
+      event.preventDefault()
+      onClose()
+    }}
+    onpointerdown={(event) => {
+      if (outside(event)) onClose()
     }}
   >
-    <div
-      bind:this={panel}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={headingId}
-      tabindex="-1"
-      class="artboard-pop max-w-full rounded-2xl bg-surface shadow-2xl outline-none {footer
-        ? 'modal-fixed'
-        : 'max-h-[85vh] overflow-auto p-5 artboard-scroll'}"
-      style:width="{width}px"
-    >
-      <div class="modal-heading mb-4 flex items-center justify-between">
-        <h2 id={headingId} class="text-base font-bold text-ink-900">{title}</h2>
-        <button
-          type="button"
-          data-close
-          onclick={onClose}
-          class="flex h-7 w-7 items-center justify-center rounded-lg text-ink-400 hover:bg-ink-100 hover:text-ink-700"
-          aria-label={t('Close')}
-        >
-          ✕
-        </button>
-      </div>
-      {#if footer}
-        <div class="modal-body artboard-scroll">{@render children()}</div>
-        <div class="modal-footer">{@render footer()}</div>
-      {:else}
-        {@render children()}
-      {/if}
+    <div class="modal-heading mb-4 flex items-center justify-between">
+      <h2 id={headingId} class="text-base font-bold text-ink-900">{title}</h2>
+      <button
+        type="button"
+        data-close
+        onclick={onClose}
+        class="flex h-7 w-7 items-center justify-center rounded-lg text-ink-400 hover:bg-ink-100 hover:text-ink-700"
+        aria-label={t('Close')}
+      >
+        ✕
+      </button>
     </div>
-  </div>
+    {#if footer}
+      <div class="modal-body artboard-scroll">{@render children()}</div>
+      <div class="modal-footer">{@render footer()}</div>
+    {:else}
+      {@render children()}
+    {/if}
+  </dialog>
 {/if}
 
 <style>
+  /* the browser's dialog box, reset to the panel the editor draws; the old 16px margin of
+     the scrim around it stays as the room to the window's edge */
+  .artboard-modal {
+    max-width: calc(100vw - 32px);
+    margin: auto;
+    border: 0;
+    color: inherit;
+  }
+  .artboard-modal::backdrop {
+    background-color: color-mix(in oklab, var(--color-scrim) 40%, transparent);
+  }
   .modal-fixed {
     --modal-pad: 20px;
     display: flex;

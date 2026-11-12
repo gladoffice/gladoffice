@@ -9,6 +9,7 @@ import {
   isFocusInFormField,
   pageElements,
 } from '@/engine/text/util/dom';
+import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view';
 
 interface KeyboardShortcutCallbacks {
   store: EditorStore;
@@ -168,7 +169,7 @@ export function listenEditorKeyboardShortcuts(cbs: KeyboardShortcutCallbacks) {
     else if (isEnd) target = pages.length - 1;
     if (target === current) return;
     e.preventDefault();
-    pages[target]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollIntoViewGently(pages[target], { block: 'start' });
   }
 
   window.addEventListener('keydown', onMetaKey);

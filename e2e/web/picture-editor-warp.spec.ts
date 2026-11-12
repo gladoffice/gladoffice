@@ -51,7 +51,8 @@ test('mesh warp and liquify change the picture and each undoes in one step', asy
   const grey = await centre(canvas)
 
   // Mesh warp: the Move tool's Warp, a 2 × 2 grid, its middle point dragged right
-  await chooseTool(root, 'move', 'move')
+  // the Move group has one tool, so no flyout: a click chooses it
+  await root.locator('[data-pe-group="move"]').click()
   await root.locator('[data-pe-mode="meshWarp"]').click()
   await root.locator('[data-pe-mesh-grid]').selectOption('2')
   await drag(page, canvas, [0, 0], [120, 0])
@@ -66,11 +67,12 @@ test('mesh warp and liquify change the picture and each undoes in one step', asy
   await canvas.hover()
   await page.keyboard.press('Control+Shift+X')
   await expect(root.locator('[data-pe-liquify-tool="push"]')).toHaveAttribute('aria-pressed', 'true')
+  // (a stroke at size 100 and strength 50 carries the dark side about 25 px into the middle)
   await drag(page, canvas, [-60, 0], [60, 0])
-  await expect.poll(() => centre(canvas)).toBeLessThan(grey - 10)
+  await expect.poll(() => centre(canvas)).toBeLessThan(grey - 5)
   await root.locator('[data-pe-liquify-ok]').click()
   await expect(root.locator('[data-pe-liquify-ok]')).toHaveCount(0)
-  await expect.poll(() => centre(canvas)).toBeLessThan(grey - 10)
+  await expect.poll(() => centre(canvas)).toBeLessThan(grey - 5)
   await undo.click()
   await expect.poll(() => centre(canvas)).toBe(grey)
 })

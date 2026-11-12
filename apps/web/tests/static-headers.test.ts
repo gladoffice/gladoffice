@@ -23,6 +23,14 @@ describe('shipped static headers', () => {
       expect(headers['Content-Security-Policy']).toContain("media-src 'self' data: blob:;")
     }
   })
+  it('tells browsers to use HTTPS only and lets no page set a base address', () => {
+    for (const path of ['/', '/index.html', '/editor.html', '/assets/x.js']) {
+      const headers = headersForPath(rules, path)
+      // short to start; raised after launch (docs/spec/architecture.md, Build and hosting)
+      expect(headers['Strict-Transport-Security']).toBe('max-age=86400')
+      expect(headers['Content-Security-Policy']).toContain("base-uri 'none';")
+    }
+  })
   it('allows no form submissions from any page', () => {
     for (const path of ['/', '/index.html', '/editor.html'])
       expect(headersForPath(rules, path)['Content-Security-Policy']).toContain(

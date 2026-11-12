@@ -204,6 +204,7 @@ export default {
   navAbout: 'Giới thiệu',
   navPrivacy: 'Quyền riêng tư',
   navStyles: 'Phong cách',
+  navKnowledge: 'Knowledge',
   language: 'Ngôn ngữ',
   themeToLight: 'Chuyển sang giao diện sáng',
   themeToDark: 'Chuyển sang giao diện tối',

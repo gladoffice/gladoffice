@@ -16,7 +16,17 @@ export type {
   ExecutedToolCall,
 } from '@gladoffice/agent-core'
 export type AgentDomain =
-  'docs' | 'sheets' | 'artboard' | 'text' | 'pdf' | 'music' | 'scene3d' | 'svg' | 'viewer'
+  | 'docs'
+  | 'sheets'
+  | 'artboard'
+  | 'text'
+  | 'pdf'
+  | 'music'
+  | 'scene3d'
+  | 'svg'
+  | 'audio'
+  | 'image'
+  | 'viewer'
 export type AgentErrorCode =
   'invalid' | 'unsupported' | 'forbidden' | 'stale' | 'busy' | 'timeout' | 'disposed'
 export type Reply<T> = { ok: true; value: T } | { ok: false; code: AgentErrorCode; message: string }
@@ -63,7 +73,7 @@ export type DestructiveKind =
   /** The dock's run reads or edits another tab (`name`: its title); asked once per tab and run. */
   | 'use-other-tab'
 /** What a `delete-content` count counts, so the dock names it. */
-export type DestructiveUnit = 'paragraphs' | 'lines' | 'bars' | 'elements'
+export type DestructiveUnit = 'paragraphs' | 'lines' | 'bars' | 'elements' | 'seconds'
 export interface DestructiveNotice {
   kind: DestructiveKind
   count?: number

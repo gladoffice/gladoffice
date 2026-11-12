@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Archive viewer's tab (docs/spec/viewers.md, Archive): the tree, Open and Extract.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import type { EditorContext, OfficeFile, Platform } from '@gladoffice/platform'
 import { strToU8, unzipSync, zipSync } from 'fflate'
 import { tick } from 'svelte'
@@ -113,4 +115,35 @@ test('a file that is not an archive reports the failure in words', async () => {
   const ctx = context(file('x.zip', strToU8('not an archive at all')))
   await expect(mountEditor(host(), ctx)).rejects.toThrow()
   expect(ctx.onOpenFailed).toHaveBeenCalledWith('This file is not an archive GladOffice can read.')
+})
+
+const mixed = () => new Uint8Array(readFileSync(join(import.meta.dirname, 'fixtures', 'mixed.7z')))
+
+test('Save As ZIP leaves out what cannot be unpacked and says so', async () => {
+  const handle = await mountEditor(host(), context(file('mixed.7z', mixed())))
+  await settle()
+  const saved = await handle.save({ format: 'zip' })
+  expect(saved.name).toBe('mixed.zip')
+  expect(Object.keys(unzipSync(saved.bytes)).filter((k) => !k.endsWith('/'))).toEqual([
+    'docs/readme.txt',
+  ])
+  expect(saved.notices).toEqual(['1 entry could not be unpacked and was left out: docs/ppmd.txt'])
+  handle.dispose()
+})
+
+test('Extract all downloads the entries it can unpack and names the others', async () => {
+  const ctx = context(file('mixed.7z', mixed()))
+  const root = host()
+  const handle = await mountEditor(root, ctx)
+  await settle()
+  const button = [...root.querySelectorAll('button')].find((b) => b.textContent === 'Extract all')!
+  button.click()
+  await settle()
+  const saved = vi.mocked(ctx.exportFile).mock.calls[0]![0]
+  expect(saved.name).toBe('mixed.zip')
+  expect(Object.keys(unzipSync(saved.bytes))).toEqual(['docs/readme.txt'])
+  expect(root.textContent).toContain(
+    '1 entry could not be unpacked and was left out: docs/ppmd.txt',
+  )
+  handle.dispose()
 })

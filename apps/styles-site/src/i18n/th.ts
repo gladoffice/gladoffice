@@ -202,6 +202,7 @@ export default {
   navAbout: 'เกี่ยวกับ',
   navPrivacy: 'ความเป็นส่วนตัว',
   navStyles: 'สไตล์',
+  navKnowledge: 'Knowledge',
   language: 'ภาษา',
   themeToLight: 'เปลี่ยนเป็นธีมสว่าง',
   themeToDark: 'เปลี่ยนเป็นธีมมืด',

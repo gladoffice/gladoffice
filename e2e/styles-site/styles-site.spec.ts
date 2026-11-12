@@ -1578,9 +1578,15 @@ test("the top bar is the main site's: language menu, theme switch, About in plac
     zhSite.navPrivacy,
     zhSite.navLicenses,
     zhSite.navStyles,
+    zhSite.navKnowledge,
     zhSite.openApp,
   ])
   await expect(nav.locator('[aria-current="page"]')).toHaveAttribute('href', '/styles/zh/')
+  // Knowledge right after Styles (docs/spec/knowledge-site.md, Name)
+  await expect(nav.getByRole('link', { name: zhSite.navKnowledge })).toHaveAttribute(
+    'href',
+    '/zh/knowledge',
+  )
   await expect(nav.locator('a').first()).toHaveAttribute('href', '/zh/about')
   // the language menu lists the style site's 21 languages, each the same page
   // (docs/spec/styles-site.md, `the site supports all 21 interface languages in menu order`)

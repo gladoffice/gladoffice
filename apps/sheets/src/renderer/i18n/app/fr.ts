@@ -705,8 +705,8 @@ export const fr = {
     '{range} copié en valeurs uniquement ({cells} cellules) : les styles ne sont conservés que jusqu’à {max} cellules.',
   appSheetStillIndexing: "La feuille est encore en cours d'indexation — réessayez dans un instant.",
   appPrintNothing: 'Cette feuille ne contient rien à imprimer.',
-  appPrintTooLarge:
-    "La plage d'impression est trop grande — définissez une zone d'impression plus petite dans l'onglet Mise en page.",
+  appPrintTooManyCells:
+    'La plage d’impression contient {cells} cellules ; l’impression et l’export PDF en traitent au maximum {max}. Définissez une zone d’impression plus petite dans l’onglet Mise en page.',
   appPrintBadArea: "Zone d'impression « {area} » non valide.",
   appPrintBadTitles: "Titres d'impression « {titles} » non valides.",
   appPrintTitlesLimit: "Les titres d'impression répètent au maximum 21 lignes.",

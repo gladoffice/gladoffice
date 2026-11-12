@@ -79,6 +79,20 @@ describe('fit', () => {
     expect(store().zoom).toBeCloseTo(1000 / 4000)
     store().fit()
     expect(store().zoom).toBeCloseTo(1.6)
+    // a video in a wide, short canvas (its frame above the timeline) shows all of it
+    store().loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
+    store().viewportSize = { width: 1072, height: 352 }
+    store().fit()
+    expect(store().zoom).toBeCloseTo((352 - 112) / 1080)
+    // every other kind keeps the long-page rule there: a landscape design, a deck and a
+    // website page fit their width, from the top
+    for (const kind of [undefined, 'design', 'deck', 'site'] as const) {
+      store().loadDoc({ ...createDocument({ width: 1920, height: 1080 }), ...(kind && { kind }) })
+      store().viewportSize = { width: 1072, height: 352 }
+      store().fit()
+      expect(store().zoom).toBeCloseTo((1072 - 112) / 1920)
+      expect(store().pan.y).toBe(56)
+    }
     // the slider and the percentage zoom to a value, clamped to the editor's range
     store().zoomTo(1.5)
     expect(store().zoom).toBe(1.5)

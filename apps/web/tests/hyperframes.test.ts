@@ -2,7 +2,7 @@
 // HyperFrames compositions opened from the shell (docs/spec/video.md, 5, Import).
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
-import { routeFile } from '../src/unknown-file'
+import { routeFile } from '../src/route-file'
 import { asComposition, isComposition } from '../src/hyperframes'
 
 const html = new TextEncoder().encode(
@@ -25,7 +25,7 @@ it('a composition opens in the design editor as a new video file with its own by
   // the editor imports it as it opens: its type says it is a composition, not a .glad
   expect(file.mimeType).toBe('text/html')
   expect(asComposition({ ...opened, name: 'Harbour.zip' }).mimeType).toBe('application/zip')
-  expect(routeFile(file)?.kind).toBe('design')
+  expect((await routeFile(file))?.kind).toBe('design')
 })
 
 it('the shell never loads the import itself: the editor does', () => {

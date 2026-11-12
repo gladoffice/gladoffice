@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { encodeFlacFile } from '../src/flac'
 import { peaks } from '../src/peaks'
 import { remap, resample } from '../src/resample'
-import { sniffRate } from '../src/sniff'
+import { sniffBits, sniffCodec, sniffRate } from '../src/sniff'
 import { writeWav } from '../src/wav'
 import { frequency, sine } from './helpers'
 
@@ -36,5 +36,39 @@ describe('peaks, resampling and the header sniffer', () => {
     mp3.set([0xff, 0xfb, 0x94, 0x64], 12) // MPEG 1 layer III, 48 kHz
     expect(sniffRate(mp3)).toBe(48000)
     expect(sniffRate(new Uint8Array(64))).toBeUndefined()
+  })
+  it('the sniffer reads the bit depth of FLAC and WAV and the codec of Ogg and MP4', () => {
+    const one = [new Float32Array(100)]
+    expect(sniffBits(encodeFlacFile(one, 44100, 24))).toBe(24)
+    expect(sniffBits(encodeFlacFile(one, 44100, 16))).toBe(16)
+    expect(sniffBits(writeWav(one, 44100, 24))).toBe(24)
+    expect(sniffBits(writeWav(one, 44100, 16))).toBe(16)
+    expect(sniffBits(new Uint8Array(64))).toBeUndefined()
+    const ascii = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0))
+    /** an Ogg page whose one packet is the identification header */
+    const ogg = (packet: Uint8Array) => {
+      const page = new Uint8Array(28 + packet.length + 16)
+      page.set(ascii('OggS'))
+      page[5] = 2
+      page[26] = 1
+      page[27] = packet.length
+      page.set(packet, 28)
+      return page
+    }
+    expect(sniffCodec(ogg(ascii('OpusHead\x01\x02\0\0\x80\xbb\0\0\0\0\0')))).toBe('Opus')
+    expect(sniffCodec(ogg(ascii('\x01vorbis\0\0\0\0\x02\x44\xac\0\0')))).toBe('Vorbis')
+    expect(sniffCodec(ogg(ascii('\x7fFLAC\x01\0\0\x01fLaC')))).toBe('FLAC')
+    expect(sniffCodec(ogg(ascii('Speex   1.2')))).toBe('Speex')
+    /** an MP4 with one audio sample entry */
+    const mp4 = (entry: string) => {
+      const b = new Uint8Array(96)
+      b.set(ascii('\0\0\0\x10ftypM4A \0\0\0\0'))
+      b.set(ascii('\0\0\0\x40stsd\0\0\0\0\0\0\0\x01\0\0\0\x30' + entry), 20)
+      return b
+    }
+    expect(sniffCodec(mp4('mp4a'))).toBe('AAC')
+    expect(sniffCodec(mp4('alac'))).toBe('ALAC')
+    expect(sniffCodec(mp4('fLaC'))).toBe('FLAC')
+    expect(sniffCodec(writeWav(one, 44100))).toBeUndefined()
   })
 })

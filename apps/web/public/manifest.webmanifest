@@ -150,6 +150,7 @@
         "application/epub+zip": [".epub"],
         "application/x-mobipocket-ebook": [".mobi", ".azw3", ".azw"],
         "application/x-fictionbook+xml": [".fb2"],
+        "application/x-zip-compressed-fb2": [".fbz"],
         "application/vnd.comicbook+zip": [".cbz"],
         "font/ttf": [".ttf"],
         "font/otf": [".otf"],

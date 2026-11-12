@@ -833,6 +833,9 @@ export default {
   'Slides per page': '每页幻灯片数',
   Current: '当前幻灯片',
   'Page range': '页面范围',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    '请输入1到{count}之间的幻灯片编号，例如1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5': '请输入1到{count}之间的页码，例如1-3, 5',
   Paper: '纸张',
   Letter: '信纸',
   'Black and white': '黑白',

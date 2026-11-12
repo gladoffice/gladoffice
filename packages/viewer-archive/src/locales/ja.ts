@@ -22,4 +22,5 @@ export default {
   method: 'この項目はGladOfficeで展開できない方式で圧縮されています。',
   tooLargeEntry: 'この項目は大きすぎて展開できません。',
   tooLargeArchive: 'このアーカイブは大きすぎて開けません。',
+  skipped: '{count, plural, other {#個の項目を展開できず、スキップしました：}}{names}',
 } satisfies Record<keyof typeof en, string>

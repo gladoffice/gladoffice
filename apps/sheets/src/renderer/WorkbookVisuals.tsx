@@ -119,6 +119,23 @@ interface ShapeEditing {
 
 /// Visuals created this session are fully editable in place: their whole
 /// object lives in the journal, so anchor/text changes save for free.
+/**
+ * What a key does while a shape's text is edited: Enter commits, Escape restores the old
+ * text, Shift+Enter is a new line. Keys that belong to an IME composition (picking a
+ * Chinese, Japanese or Korean candidate) are the IME's, never the shape's.
+ */
+export function shapeTextKeyAction(event: {
+  key: string
+  shiftKey: boolean
+  isComposing: boolean
+  keyCode: number
+}): 'commit' | 'cancel' | null {
+  if (event.isComposing || event.keyCode === 229) return null
+  if (event.key === 'Escape') return 'cancel'
+  if (event.key === 'Enter' && !event.shiftKey) return 'commit'
+  return null
+}
+
 export function isEditableShape(visual: WorkbookVisualObject): boolean {
   return visual.kind === 'shape' && visual.id.startsWith('added-shape-')
 }
@@ -1165,14 +1182,17 @@ function EditableShapeVisual({
             if (next !== (visual.text ?? '')) onEdit(visual.id, { text: next })
           }}
           onKeyDown={(event) => {
-            if (event.key === 'Escape') {
-              event.preventDefault()
-              if (editorRef.current) editorRef.current.textContent = visual.text ?? ''
-              event.currentTarget.blur()
-            } else if (event.key === 'Enter' && !event.shiftKey) {
-              event.preventDefault()
-              event.currentTarget.blur()
-            }
+            const action = shapeTextKeyAction({
+              key: event.key,
+              shiftKey: event.shiftKey,
+              isComposing: event.nativeEvent.isComposing,
+              keyCode: event.keyCode,
+            })
+            if (!action) return
+            event.preventDefault()
+            if (action === 'cancel' && editorRef.current)
+              editorRef.current.textContent = visual.text ?? ''
+            event.currentTarget.blur()
           }}
         />
       )}
