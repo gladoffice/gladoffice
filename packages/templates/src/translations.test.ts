@@ -19,6 +19,7 @@ import {
   TRANSLATED_LANGS,
   applyTranslation,
   canTurn,
+  captionProblems,
   fontsFor,
   hasLanguage,
   isStackedVertical,
@@ -1207,6 +1208,8 @@ describe('shipped translations', () => {
       }
       for (const [key, size] of Object.entries(tr.sizes ?? {}))
         expect(size, key).toBeGreaterThanOrEqual(els.get(key)!.fontSize * MIN_SCALE - 0.01)
+      // a video template's caption cues by their ids
+      expect(captionProblems(template, tr)).toEqual([])
       // a turned box is a stacked vertical one with a Latin translation
       for (const key of tr.turns ?? [])
         expect(canTurn(els.get(key)!, tr.texts[key] ?? '', lang), key).toBe(true)

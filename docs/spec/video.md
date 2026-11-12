@@ -115,6 +115,9 @@ theme tokens only; a pointer cursor on every control; no third-party request.
     own audio and captions stay; the template's are not added.
   - The CLI and the in-app agent take a template's sound effects and captions; its library
     music only where they can render it (the agent), else it is left out.
+  - **In a language:** a template used in a language takes its translated caption cues
+    from the template translations (template-semantics.md, Translations, Storage:
+    `captions`), as its element texts; a cue without a translation stays in English.
 
 Acceptance (`packages/artboard/src/video/model.test.ts`, `export/gladoffice-file.test.ts`):
 `a video document round-trips kind, element times and audio clips`, `a scene lasts its
