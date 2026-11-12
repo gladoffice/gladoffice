@@ -40,8 +40,8 @@ const kinds: { id: string; editor: Kind; tile: string; light: string; dark: stri
     id: 'svg',
     editor: 'svg',
     tile: 'svg',
-    light: 'rgb(184, 74, 0)',
-    dark: 'rgb(255, 157, 69)',
+    light: 'rgb(109, 76, 65)',
+    dark: 'rgb(188, 170, 164)',
   },
   // a video tab takes the video tile and colour (video.md, 2)
   {
