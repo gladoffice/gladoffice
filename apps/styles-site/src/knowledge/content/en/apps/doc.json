@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Exports",
-      "text": "`pdf`, `png` (one picture per page), `html` and `epub`, from File › Export PDF, Export Pages as Images… and Export",
+      "text": "`pdf`, `png` (one image per page), `html` and `epub`, from File › Export PDF, Export Pages as Images… and Export",
       "src": [
         "apps/docs/src/renderer/document-commands.ts FILE_ITEMS",
         "packages/docs-core/src/i18n/app/en.ts appExportPdf, appExportImages, appExportHtmlSingle, appExportEpub"
@@ -68,7 +68,7 @@
     },
     {
       "glyph": "download",
-      "title": "Export PDF, pictures, web pages and e-books",
+      "title": "Export PDF, images, web pages and e-books",
       "text": "File › Export PDF writes a PDF with real, selectable text. Export Pages as Images… writes a PNG per page, and File › Export makes an HTML page, a website folder or an EPUB book.",
       "src": [
         "docs/spec/docs-pdf-export.md › Pages",

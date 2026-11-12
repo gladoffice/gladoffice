@@ -19,7 +19,7 @@ export default {
   clearPart: 'भाग साफ़ करें',
   part: 'भाग {start} – {end}',
   saveFrame: 'फ़्रेम को PNG के रूप में सहेजें',
-  editFrame: 'फ़्रेम को चित्र में संपादित करें',
+  editFrame: 'फ़्रेम को इमेज में संपादित करें',
   cannotPlay: 'यह वीडियो इस ब्राउज़र में नहीं चलाया जा सकता',
   saveFailed: 'यह वीडियो इस फ़ॉर्मैट में सहेजा नहीं जा सका',
   noSound:

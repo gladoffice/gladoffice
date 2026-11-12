@@ -32,7 +32,8 @@ export default {
   selectRect: 'Selezione rettangolare',
   lasso: 'Lazo',
   selectHint: 'Maiusc aggiunge alla selezione, Alt sottrae',
-  patchSourceHint: 'Disegna attorno a ciò che va eliminato, oppure usa la selezione, poi trascinala sull’area da cui copiare',
+  patchSourceHint:
+    'Disegna attorno a ciò che va eliminato, oppure usa la selezione, poi trascinala sull’area da cui copiare',
   contentAwareFill: 'Riempimento in base al contenuto',
   patching: 'Riempimento…',
   patchFailed: 'Non è stato possibile riempire l’area.',
@@ -246,7 +247,8 @@ export default {
   enableMask: 'Attiva maschera',
   layerMask: 'Maschera di livello',
   layerPixels: 'Pixel del livello',
-  maskThumbHint: 'Fai clic per dipingere sulla maschera. Maiusc+clic la disattiva o la attiva, Alt+clic la mostra da sola, Ctrl+clic la seleziona.',
+  maskThumbHint:
+    'Fai clic per dipingere sulla maschera. Maiusc+clic la disattiva o la attiva, Alt+clic la mostra da sola, Ctrl+clic la seleziona.',
   groupLayers: 'Raggruppa livelli',
   ungroupLayers: 'Separa livelli',
   groupName: 'Gruppo {n}',
@@ -262,7 +264,8 @@ export default {
   makeSelection: 'Crea selezione',
   fillPath: 'Riempi tracciato',
   strokePath: 'Traccia il contorno',
-  penHint: 'Fai clic per aggiungere punti, trascina per punti curvi; fai clic sul primo punto per chiudere',
+  penHint:
+    'Fai clic per aggiungere punti, trascina per punti curvi; fai clic sul primo punto per chiudere',
   selectSubjectBusy: 'Ricerca del soggetto…',
   selectSubjectFailed: 'Impossibile trovare il soggetto.',
   // warps
@@ -333,5 +336,21 @@ export default {
   pageOf: 'di {count}',
   jxlUnsupported: 'Questo browser non può aprire le immagini JPEG XL. Apri l’immagine in Safari.',
   rawPreview: 'Questa è l’immagine di anteprima della fotocamera, non i dati RAW completi.',
-  rawNoPreview: 'Questo file RAW della fotocamera non contiene alcuna immagine di anteprima da aprire.',
+  rawNoPreview:
+    'Questo file RAW della fotocamera non contiene alcuna immagine di anteprima da aprire.',
+  // Batch convert (docs/spec/conversions.md, 4)
+  batchConvert: 'Conversione batch',
+  batchAdd: 'Aggiungi immagini',
+  batchRemove: 'Rimuovi {name}',
+  batchFormat: 'Formato',
+  batchKeep: 'Mantieni',
+  batchResize: 'Ridimensiona',
+  batchNone: 'Nessuno',
+  batchFit: 'Adatta a',
+  batchRun: 'Converti',
+  batchProgress: '{current} di {total}',
+  batchSkipped: 'Ignorati',
+  batchUnreadable: 'Impossibile leggere questo file come immagine.',
+  batchCanceled: 'Annullato',
+  batchFailed: 'Impossibile esportare le immagini: {error}',
 } satisfies Record<keyof typeof en, string>

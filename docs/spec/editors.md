@@ -6,7 +6,7 @@ Every editor implements the contract in [architecture.md](architecture.md). It s
 shared File menu, follows the theme and language live, and hides AI controls until a
 provider is configured.
 
-The picture editor (the standalone Picture kind and **Edit picture** on any picture's
+The picture editor (the standalone Image kind and **Edit image** on any picture's
 right-click menu in every editor) is specified in [picture-editor.md](picture-editor.md).
 
 ## Document (Docs, `.docx`)
@@ -1076,7 +1076,7 @@ note`, `only remote IMAGE() sources are replaced`.
     the editor asks of them (the selection, a drag or chart edit in progress, the frames
     printing places) lives in `visual-state.ts`, which stays in the first open. Tests:
     `a workbook without visuals does not load the visuals code`, `a workbook with a
-    chart loads the visuals code and shows the chart`;
+chart loads the visuals code and shows the chart`;
   - the CSV pipeline with its zip writer (a CSV or TSV file, a new workbook, Data ›
     From Text/CSV), save planning, PivotTable definitions, and printing and PDF export.
 
@@ -1177,7 +1177,7 @@ folded`. A new workbook (and a new deck) starts clean.
   Slides it offers only slide sizes (16:9, 4:3 and a custom size); Website & App have no
   Resize at all, since the width preview shows other screens and a resize would only scale
   the page (`resize offers every size in a design, slide sizes in a deck and nothing on a
-  website or app`).
+website or app`).
 - **Slides layout (8b step 1).** A deck (a multi-page landscape design, `kind: 'deck'`)
   uses PowerPoint's arrangement inside the artboard editor:
   - a vertical slide rail on the left (numbered thumbnails; click, ↑/↓, drag to
@@ -1209,7 +1209,7 @@ folded`. A new workbook (and a new deck) starts clean.
       then fades out (no fade when the reader asks for reduced motion); never while the
       window is full screen, never in print or exports (it is chrome, not slide content).
     - Acceptance: `the presenter view says how to put the audience window on the
-      projector`, `the audience window hints at F for full screen and then fades it`,
+projector`, `the audience window hints at F for full screen and then fades it`,
       `the hint comes back when the pointer moves`, `full screen shows no hint`; E2E
       (queued): `the audience window hint shows on open and hides after a few seconds`.
     - the presenter's current slide plays the show as the audience window does, step by
@@ -1245,15 +1245,15 @@ folded`. A new workbook (and a new deck) starts clean.
     dragged page's slide on show. The Slide Sorter chooses pages with the same clicks.
   - Sections follow as for one slide: a section whose first slide leaves starts at its
     next slide that stays (`moving a section's first slide out keeps the section on its
-    other slides`).
+other slides`).
   - Touch: the browser's own drag (a long press on the thumbnail) drives the same events;
     there is no separate touch code.
   - There is no keyboard reordering of slides (the rail's arrow keys change the slide).
   - Acceptance: `movedOrder moves one page to a slot`, `movedOrder gathers chosen pages,
-    contiguous or not, at the slot in their order`, `movedOrder moves to the start and to
-    the end`, `movedOrder is null for a drop that changes nothing`, `dropSlot takes the
-    nearest thumbnail's half`, `movePages is one undo step and keeps the moved pages
-    chosen` (unit); `dragging a slide shows the insertion line and moves it there`,
+contiguous or not, at the slot in their order`, `movedOrder moves to the start and to
+the end`, `movedOrder is null for a drop that changes nothing`, `dropSlot takes the
+nearest thumbnail's half`, `movePages is one undo step and keeps the moved pages
+chosen` (unit); `dragging a slide shows the insertion line and moves it there`,
     `dragging a chosen slide moves every chosen slide and Undo restores the order`,
     `the page strip shows the insertion line between pages` (e2e/web/page-drag.spec.ts).
 - **Resizable panes.** Every desktop artboard editor (Design, Website & App, Slides) has
@@ -1713,7 +1713,7 @@ Home › Zoom menu keeps its steps).
   - `PDF fit tooltips show their shortcuts`
   - `PDF facing pages is disabled for a one-page PDF with a tooltip`
   - (`apps/pdf/tests/app/pdf-keyboard-routing.test.ts`) `PDF Ctrl+0 fits width and height,
-    Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code`
+Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code`
   - E2E (`e2e/web/pdf-reading.spec.ts`, `pdf-open.spec.ts`, `pdf-mobile.spec.ts`) use the
     percentage instead of the old drop-down.
 
@@ -1732,7 +1732,7 @@ Home › Zoom menu keeps its steps).
   10–400 %, ten points per step. The slider puts 100 % at its centre tick; the percentage is
   edited in place (clamped); the Zoom dialog stays on the View tab (Sheets: the last
   choice of View › Zoom, "Custom…", after the presets; test `the View tab Zoom menu ends
-  with Custom… which opens the Zoom dialog`). Docs reads Zoom out,
+with Custom… which opens the Zoom dialog`). Docs reads Zoom out,
   slider, Zoom in, percentage, **Fit width** (fit the page width, as View › Page Width) and
   **Fit width & height** (one whole page, as View › One Page). Sheets reads Zoom out, slider,
   Zoom in and the percentage only, with no fit buttons (owner decision): the fits are
@@ -1782,7 +1782,7 @@ Home › Zoom menu keeps its steps).
   shows its button only while the page has `{{fields}}`, at the inline end (right in LTR,
   left in RTL), after any Make page responsive control; on phones the bar scrolls
   horizontally to reveal it (`the page toolbar shows Bulk create only on a design or deck
-  page with fields`). Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts`):
+page with fields`). Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts`):
   `Design Bulk create is in the File menu and on the toolbar once the page has fields`,
   `Slides Bulk create is in the File menu and on the toolbar once the page has fields`,
   `Website has no Bulk create`.
@@ -2011,10 +2011,10 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
         and module loading included).
       - Node CPU time of the index alone, best of six in one process: Latin 2.21 s →
         0.72 s, the CJK words added afterwards 3.51 s (a second full index) → 0.28 s.
-      Under the E2E load of the same day (load average 50–60) the browser had taken 37 s
-      for a first Chinese search and 5.8 s for a Latin one. Budget: a first search answers
-      within about 1 s of CPU time on an idle machine in any script, and the first CJK
-      search costs at most about 1.5 times the first Latin one.
+        Under the E2E load of the same day (load average 50–60) the browser had taken 37 s
+        for a first Chinese search and 5.8 s for a Latin one. Budget: a first search answers
+        within about 1 s of CPU time on an idle machine in any script, and the first CJK
+        search costs at most about 1.5 times the first Latin one.
     - Rejected (2026-11-10): an index built in advance and shipped with the search data
       (each category's words with their per-document counts) is 5,793 KiB Brotli over
       all categories against the 3,730 KiB of today's search files, Presentation's alone
@@ -2167,7 +2167,7 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
     `undo in a text box takes back typing and Ctrl+B in order` (`e2e/web/slides-text.spec.ts`)
   - `Ctrl+K in a text box opens the Link popover and Ctrl+P the Print dialog`
     (`e2e/web/slides-text.spec.ts`), `Ctrl+P opens the Print dialog from a text field too,
-    never the browser print`
+never the browser print`
   - `a link or highlight every run shares stays on the runs`
 
 ### Tables (Slides P1, schema 3)
@@ -2789,16 +2789,16 @@ template's own design`.
 ### Slides rail and views (Slides P2)
 
 - **Cut, copy and paste slides:** the rail's right-click menu, PowerPoint's: Cut, Copy,
-  the three paste options (Paste, Paste: keep source formatting, Paste as picture); New
+  the three paste options (Paste, Paste: keep source formatting, Paste as image); New
   Slide (the next layout), Duplicate, Delete; Add Section; Reset Slide; Format
-  Background (the page toolbar's popover), Change Background Picture (a picture file,
+  Background (the page toolbar's popover), Change Background Image (a picture file,
   stretched); Hide or Show; New Comment. Ctrl/⌘+C, X, V work with the rail focused. A
   copied slide is shared with the app's other editor frames (`BroadcastChannel`), so it
   pastes into another deck, scaled to that deck's size with new ids. Paste (and Ctrl/⌘+V)
   uses the destination theme: the pasted slide takes the background and background
   picture of the slide it lands after, and the background graphics of its layout here
   (`masterGraphicsFor`; those of the slide it lands after when it is on none); Keep Source Formatting keeps its own;
-  Paste as picture puts the slide's image on the current slide. Layout ids belong to
+  Paste as image puts the slide's image on the current slide. Layout ids belong to
   their deck (an imported deck's are its part paths, which unrelated decks share), so a
   slide pasted into its own deck keeps its layout; from another deck, Paste puts it on
   the destination's layout of the same name (none when there is no such layout), and
@@ -3449,8 +3449,8 @@ replace across the slides` (E2E).
 
 - **Elements:** PowerPoint's order: Cut, Copy, Paste; the element's own commands (Edit
   Text, Change Shape, Edit Points, table commands); Group or Ungroup; the four order
-  commands; Save as Picture (the selection alone, cropped, as a PNG through the host's
-  save); Link; Replace and Crop Picture; Set as Default Shape; Size and Position (the
+  commands; Save as Image (the selection alone, cropped, as a PNG through the host's
+  save); Link; Replace and Crop Image; Set as Default Shape; Size and Position (the
   toolbar's Position popover); Format (the toolbar's Effects popover); Flip; Center; New
   Comment; then Copy and Paste Style, Duplicate, Lock and Delete.
 - **Edit Points (shapes):** the shape's outline becomes its own path
@@ -3486,7 +3486,7 @@ off` (E2E).
 - **Model (schema 3):** `ShapeElement.fillImage`, shaped like a page's background picture
   (`src`, `mode` stretch or tile, `tile` size in page px, `transparency` 0–1), drawn
   inside the shape's outline instead of `fill`.
-- **The Picture or texture menu** (shape toolbar): Insert picture (a file, stretched),
+- **The Image or texture menu** (shape toolbar): Insert image (a file, stretched),
   Stretch or Tile, Transparency, Remove. Textures are made in the fill picker's Texture
   tab (Shades and procedural textures, below); the eight fixed textures this menu had
   (canvas, denim, paper, sand, marble, granite, cork, wood) are gone, and documents that
@@ -4448,13 +4448,13 @@ scope first with counts, and Any style clears it`
 
 ### Library pictures (Design and Slides)
 
-The picture library (stylepick.md §6; the records and the browser index:
+The image library (stylepick.md §6; the records and the browser index:
 packages/templates/IMAGES.md §12). Owner decision, 2026-10-20: pictures no longer follow a
 style in the editors (there is no style to follow); the library ranks the **Suggested**
-pictures of Replace picture. The template gallery does not use it: its cards show the
+pictures of Replace image. The template gallery does not use it: its cards show the
 templates as designed.
 
-- **Service.** The template library carries the picture library (`TemplateLibrary.pictures`,
+- **Service.** The template library carries the image library (`TemplateLibrary.pictures`,
   `@gladoffice/templates` implements it over a module loaded on first use,
   `packages/templates/src/picture-library.ts`, never in the initial JavaScript, the
   editor's first load or the catalogue index):
@@ -4506,13 +4506,13 @@ templates as designed.
   that are not suggested too), and
   `browse({ query?, lang?, kinds?, orientation?, colour?, cutout?, offset, n })` pages
   through every picture for the picture editor's library browser (picture-editor.md,
-  Picture library): the query's words go through the template search lexicon of `lang`
+  Image library): the query's words go through the template search lexicon of `lang`
   to English concepts and match subject, style names and aliases, keywords, colour names
   and kind. Acceptance (`src/picture-library.test.ts`, `src/picture-rank.test.ts`):
   `Replace picture Suggested still excludes non-subject kinds`, `search takes kinds and
-  finds textures and decorations`, `browse filters by kind, orientation, colour and
-  cut-out and pages in a fixed order`, `a Chinese query finds a picture whose English
-  keywords match`.
+finds textures and decorations`, `browse filters by kind, orientation, colour and
+cut-out and pages in a fixed order`, `a Chinese query finds a picture whose English
+keywords match`.
 
   It loads `library/index.json` and the shards of the given style, of its 24 most similar
   styles and of the slots' styles (IMAGES.md §12, Browser index).
@@ -4542,7 +4542,7 @@ templates as designed.
   `picture` and adds `picture` to `custom`; Keeping content carries them with the picture.
   Both are saved in `.glad` (malformed ones are dropped on load), never in PPTX or
   templates. The old `ArtboardDocument.stylePictures` is dropped on load.
-- **Replace picture › Suggested.** With a picture library, the image toolbar's Replace
+- **Replace image › Suggested.** With a image library, the image toolbar's Replace
   opens a menu: Upload image, and **Suggested**: the 12 best `candidates` for the selected
   image as a slot (its `pictureOrigin` or `picture`, box and text side; pictures the
   document shows excluded), ranked by the slot's subject and the **template's real
@@ -4736,7 +4736,7 @@ round-trip through PowerPoint`.
   and Sheets use this dialog; the former `@gladoffice/ui/cutout` and Docs-only
   `CutoutDialog.svelte` are retired.
 - **Opening it:** Picture Tools › Remove Background (the picture toolbar and its menu)
-  and the picture's right-click menu in the artboard editors; the Docs Picture tab
+  and the picture's right-click menu in the artboard editors; the Docs Image tab
   and picture right-click menu; the PDF Edit-mode picture toolbar and right-click
   menu; and the Sheets picture right-click menu. Docs replaces the captured picture
   through its existing picture edit transaction; PDF uses its image replacement
@@ -6016,7 +6016,7 @@ opens inside the window`).
     **Corner radius** (a rectangle or rounded rectangle: px, written as `rect` at 0 and as
     `rounded-rect` with its adjust value otherwise; a picture: its `radius`), **Border**
     (colour and width: a shape's `stroke`/`strokeWidth`, a picture's
-    `borderColor`/`borderWidth`) and, for a picture ground, **Replace picture**. Each edit
+    `borderColor`/`borderWidth`) and, for a picture ground, **Replace image**. Each edit
     writes the ground, one undo step (a colour drag as one gesture). The ground
     (`groundOf`, `components/responsive/frame.ts`) is the frame's child that is a shape or a
     picture, shown, taken out of the flow (`layout.absolute`), covering the frame's whole
@@ -6086,7 +6086,7 @@ grows the frame as you type`.
     preview).
   - `.html`, `.htm`: Code & Text, then Docs, which opens the page's semantic content as a
     document and saves it back as semantic HTML (docs-format-entry.md).
-  - `.svg`: Code & Text, then SVG, which edits it as a drawing, then Picture, which
+  - `.svg`: Code & Text, then SVG, which edits it as a drawing, then Image, which
     rasterises it ([svg-editor.md](svg-editor.md), Editor choice).
 
   For Markdown and CSV/TSV a strip above the tab names the current editor and reopens the

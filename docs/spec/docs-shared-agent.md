@@ -82,7 +82,7 @@ harness call the same tools. Each addition runs the UI's own command or store se
   once, even while the call is still being prepared, and Undo run leaves it alone. AI
   edits follow it unless the user overrode AI tracking in the panel.
 - Pictures: `setImageProperties` takes `rotation`, `flipH`, `flipV` and `wrap` (the attrs
-  the Picture tab writes); `crop_picture {blockIndex, left?, top?, right?, bottom?}` runs
+  the Image tab writes); `crop_picture {blockIndex, left?, top?, right?, bottom?}` runs
   the Crop dialog's raster crop; `replace_picture {blockIndex, url}` is Change Picture.
   Both share `replacedPictureAttrs` with the dialogs (`editor/image-actions.ts`): an
   opened picture keeps its drawing (wrap, position) and swaps only its bytes on save.

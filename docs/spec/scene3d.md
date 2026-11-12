@@ -60,7 +60,7 @@ what it needs:
   editor and list the 3D editor second (`editors: ['model', 'scene3d']`,
   `apps/web/src/file-kind.ts`). The viewer's File row gets **Edit in 3D editor**, which
   opens the same file in a 3D editor tab.
-- **Kind colour** (to be confirmed by the owner): a saturated orange, the strong sibling
+- **Kind colour** (owner decision, 2026-11-12, Beta palette): a saturated orange, the strong sibling
   of the 3D viewer's soft orange tile `#F6BF8C`.
 
   | Kind | Base (tile) | Accent, light | Hover, light | Accent, dark | Hover, dark |

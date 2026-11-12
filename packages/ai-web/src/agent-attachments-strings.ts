@@ -5,7 +5,7 @@ import type { AgentAttachmentError, AgentAttachmentErrorCode } from './agent-att
 
 export const agentAttachmentEnglish = {
   unsupported:
-    'This file type cannot be attached. Attach text, Word, Excel, PowerPoint, PDF or picture files.',
+    'This file type cannot be attached. Attach text, Word, Excel, PowerPoint, PDF or image files.',
   fileTooLarge: 'This file is too large to attach.',
   totalTooLarge: 'The attached files are too large in total. Remove one and try again.',
   tooMany: 'Too many files are attached. Remove one and try again.',

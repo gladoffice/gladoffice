@@ -6,7 +6,7 @@
   "app": "notebook",
   "why": {
     "h2": "Why convert a notebook to a script",
-    "text": "A script runs with plain Python, without Jupyter. It is also easier to compare and review: the `.ipynb` file is JSON with saved outputs and pictures, so its changes are hard to read.",
+    "text": "A script runs with plain Python, without Jupyter. It is also easier to compare and review: the `.ipynb` file is JSON with saved outputs and images, so its changes are hard to read.",
     "src": [
       "general: notebooks are JSON with outputs, nbformat specification; Jupytext documentation"
     ]
@@ -84,7 +84,7 @@
       ]
     },
     {
-      "text": "Pictures attached to Markdown cells are left out.",
+      "text": "Images attached to Markdown cells are left out.",
       "src": [
         "packages/viewer-notebook/src/py.ts notebookPy"
       ]

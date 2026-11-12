@@ -93,7 +93,7 @@
       ]
     },
     {
-      "text": "The ID3 tag with the title, artist and cover picture is not copied into the WAV.",
+      "text": "The ID3 tag with the title, artist and cover image is not copied into the WAV.",
       "src": [
         "packages/audio-core/src/wav.ts writeWav 44-byte header",
         "apps/audio/src/decode.ts decodeAudio"

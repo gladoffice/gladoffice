@@ -43,11 +43,11 @@
   /** the timeline shown: the document and a screen more */
   const span = $derived(Math.max(length, c.rate) + width * c.zoom)
 
-  // the whole sound fits the width when it opens
+  // the whole sound fits the width when it opens; an empty document shows ten seconds
   $effect(() => {
     if (fitted || !width) return
     fitted = true
-    c.zoom = Math.max(1, Math.ceil(Math.max(length, c.rate * 10) / width))
+    c.zoom = Math.max(1, Math.ceil((length || c.rate * 10) / width))
   })
 
   $effect(() => {

@@ -12,7 +12,7 @@ export const PICTURE_TYPES = 'image/png,image/jpeg,image/gif,image/webp,image/bm
 export async function readPicture(file: File | undefined): Promise<string | null> {
   if (!file) return null
   if (!PICTURE_TYPES.split(',').includes(file.type)) {
-    toast(t('That file is not a picture'))
+    toast(t('That file is not an image'))
     return null
   }
   return new Promise((resolve, reject) => {

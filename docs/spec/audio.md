@@ -49,7 +49,9 @@ hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on
   preselects it), MP3 (`mp3`: the rusty_mp3 WASM, Apache-2.0, loaded on Save
   As MP3; never an LGPL one), M4A/AAC (`m4a`) and OGG/Opus (`ogg`) where the browser
   encodes them (WebCodecs `AudioEncoder` with our own small MP4 writer and the Ogg
-  muxer; a format the browser cannot encode is not listed). MP3, M4A and OGG are `lossy`:
+  muxer; a format the browser cannot encode is not listed; the Opus encoder takes the
+  `ogg` bitstream format where the browser has it and the plain `opus` one otherwise, as
+  Chromium does). MP3, M4A and OGG are `lossy`:
   the chooser says some sound quality is lost (shell.md, Save as type). The MP3, Opus and
   Ogg code is shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
   encode in a Worker.
@@ -69,7 +71,8 @@ on import.
 
 - The File row (File menu: Open, Save, Save As; Quick access: Save, Undo, Redo), then a
   toolbar, the tracks with their waveforms (peaks drawn on a canvas, zoom and scroll, a
-  time ruler), and a transport (play, pause, stop, loop the selection, the time).
+  time ruler), and a transport (play, pause, stop, loop the selection, the time). A file
+  opens with the whole sound fitting the width; an empty document shows ten seconds.
 - **Selection**: drag on a track to select a time range; click to place the cursor;
   Shift extends; Ctrl/⌘A selects all.
 - **Edit**: Cut, Copy, Paste, Delete, Trim (keep only the selection), Split at the

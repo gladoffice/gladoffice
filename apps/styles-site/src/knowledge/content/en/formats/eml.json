@@ -69,7 +69,7 @@
           ]
         },
         {
-          "text": "Attachments and pictures as further MIME parts, encoded as base64 text. A picture shown in the body is linked from the HTML by its `cid:` content ID.",
+          "text": "Attachments and images as further MIME parts, encoded as base64 text. An image shown in the body is linked from the HTML by its `cid:` content ID.",
           "src": [
             "general: RFC 2046 multipart/mixed, RFC 2392 cid URLs"
           ]
@@ -80,7 +80,7 @@
   "apps": [
     {
       "app": "email",
-      "text": "Shows the headers, the body without remote pictures and the attachments, and saves the message as a PDF.",
+      "text": "Shows the headers, the body without remote images and the attachments, and saves the message as a PDF.",
       "src": [
         "docs/spec/viewers.md › Email",
         "packages/viewer-email/tests/viewer.test.ts an eml opens with its headers, a sandboxed body and its attachments"
@@ -149,8 +149,8 @@
       ]
     },
     {
-      "q": "Does opening an EML file load its remote pictures?",
-      "a": "Not in GladOffice. Pictures the message links from the internet are left out; pictures carried inside the message are shown.",
+      "q": "Does opening an EML file load its remote images?",
+      "a": "Not in GladOffice. Images the message links from the internet are left out; images carried inside the message are shown.",
       "src": [
         "docs/spec/viewers.md › Rules for every viewer",
         "packages/viewer-email/tests/email.test.ts HTML bodies lose scripts and remote pictures"

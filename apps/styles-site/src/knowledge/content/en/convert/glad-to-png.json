@@ -2,11 +2,11 @@
   "title": "Export a GladOffice design to PNG, with transparency | GladOffice",
   "description": "Save a .glad design, poster or social post as PNG at 1x, 2x or 3x, with a transparent background if you need one. Free, in your browser, no upload.",
   "h1": "Export a design as PNG",
-  "lead": "Turn a `.glad` design into a PNG picture for the web, a chat or print. You choose the size and whether the background is kept.",
+  "lead": "Turn a `.glad` design into a PNG image for the web, a chat or print. You choose the size and whether the background is kept.",
   "app": "design",
   "why": {
     "h2": "Why export a design as PNG",
-    "text": "Social sites, chats and documents take pictures, not design files. PNG keeps text and edges sharp without compression artefacts and can have a transparent background, which logos and stickers need.",
+    "text": "Social sites, chats and documents take images, not design files. PNG keeps text and edges sharp without compression artefacts and can have a transparent background, which logos and stickers need.",
     "src": [
       "general: PNG lossless compression and alpha channel, W3C PNG specification"
     ]
@@ -66,7 +66,7 @@
       ]
     },
     {
-      "text": "Text in GladOffice fonts and in fonts on your device, drawn into the picture.",
+      "text": "Text in GladOffice fonts and in fonts on your device, drawn into the image.",
       "src": [
         "docs/spec/fonts.md › Exports (PNG/JPG)"
       ]
@@ -110,14 +110,14 @@
   "faq": [
     {
       "q": "How do I make a logo with a transparent background?",
-      "a": "Leave the page's background out with **Transparent background** when you export PNG. Only your shapes, text and pictures are drawn.",
+      "a": "Leave the page's background out with **Transparent background** when you export PNG. Only your shapes, text and images are drawn.",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte Transparent background"
       ]
     },
     {
       "q": "What size should I choose for print?",
-      "a": "Choose 3x for the sharpest picture, or export a PDF, which keeps text as text. See [design to PDF](convert/glad-to-pdf).",
+      "a": "Choose 3x for the sharpest image, or export a PDF, which keeps text as text. See [design to PDF](convert/glad-to-pdf).",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality",
         "packages/artboard/src/export/pdf.ts"

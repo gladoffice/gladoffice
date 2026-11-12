@@ -156,7 +156,7 @@ test('IMAGE() with a picture from another site requests nothing and keeps its fo
   await setFormula(frame, 'A1', formula)
   await expect
     .poll(async () => placeholderNote((await cellPicture(frame, 'A1')).source))
-    .toContain('Remote picture not loaded')
+    .toContain('Remote image not loaded')
   expect((await cellPicture(frame, 'A1')).formula).toBe(formula)
   await settle(page)
   nothingLeft()
@@ -292,12 +292,12 @@ test('linked workbook pictures show placeholders without requests and survive sa
   )
   let frame = await opened(page, 'sheets')
   const checkPictures = async () => {
-    const placeholders = frame.getByRole('img', { name: 'Remote picture not loaded', exact: true })
+    const placeholders = frame.getByRole('img', { name: 'Remote image not loaded', exact: true })
     await expect(placeholders).toHaveCount(2)
     for (const picture of await placeholders.all()) {
       await expect(picture).toBeVisible()
       expect(placeholderNote(await picture.getAttribute('src'))).toContain(
-        'Remote picture not loaded',
+        'Remote image not loaded',
       )
       expect(
         await picture.evaluate(
@@ -348,7 +348,7 @@ test('an opened workbook requests nothing from another origin', async ({ page },
     .poll(async () => placeholderNote((await cellPicture(frame, 'A1')).source), {
       timeout: 60_000,
     })
-    .toContain('Remote picture not loaded')
+    .toContain('Remote image not loaded')
   // the file's own pictures are drawn
   await expect(frame.locator('img.xlsx-image')).not.toHaveCount(0)
   // hover the hyperlink in B1 (the second column, the first row)
@@ -436,7 +436,7 @@ test('an opened document requests nothing from another origin and keeps its link
   const content = frame.locator('.editor-scroll .tiptap').first()
   await expect(content.getByText('Remote document')).toBeVisible()
   await expect(frame.locator('.app-toast')).toHaveText(
-    'Linked pictures are not loaded. Saving keeps the links.',
+    'Linked images are not loaded. Saving keeps the links.',
   )
   // the linked pictures show the placeholder
   await expect

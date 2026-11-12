@@ -208,7 +208,7 @@
   ],
   "privacy": {
     "h2": "Your spreadsheets stay on your device",
-    "text": "Online spreadsheet tools upload your file to their servers. GladOffice opens and saves the workbook in your browser, with no account and no analytics. A workbook never makes the app load anything from another site: an `IMAGE()` picture from another website shows a placeholder instead.",
+    "text": "Online spreadsheet tools upload your file to their servers. GladOffice opens and saves the workbook in your browser, with no account and no analytics. A workbook never makes the app load anything from another site: an `IMAGE()` image from another website shows a placeholder instead.",
     "src": [
       "README.md",
       "AGENTS.md › No third-party requests at runtime",

@@ -2,7 +2,7 @@
   "title": "Free image editor with layers, in your browser | GladOffice",
   "description": "Edit photos with layers, selections, brushes, retouch tools and curves. Opens PSD, HEIC, TIFF and AVIF. Free, no upload, no account, works offline.",
   "h1": "Edit photos and images in your browser, with layers",
-  "lead": "Open a photo, a screenshot or a Photoshop file, edit it with layers, selections, brushes and retouch tools, and save it as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO. The picture stays on your device.",
+  "lead": "Open a photo, a screenshot or a Photoshop file, edit it with layers, selections, brushes and retouch tools, and save it as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO. The image stays on your device.",
   "fan": [
     "webp",
     "png",
@@ -31,15 +31,15 @@
       ]
     },
     {
-      "label": "Largest picture",
-      "text": "4096 px on the longer side. A larger picture is scaled down when it opens.",
+      "label": "Largest image",
+      "text": "4096 px on the longer side. A larger image is scaled down when it opens.",
       "src": [
         "packages/picture-editor/src/doc.ts MAX_SIDE",
         "docs/spec/picture-editor.md › Document"
       ]
     },
     {
-      "label": "New picture",
+      "label": "New image",
       "text": "White, 1200 × 800 px.",
       "src": [
         "packages/picture-editor/src/shell.svelte.ts blankDoc"
@@ -55,7 +55,7 @@
     },
     {
       "label": "Also inside other apps",
-      "text": "**Edit picture** on a picture in the Document, Spreadsheet, Presentation, Design, Website & App and PDF apps opens the same editor.",
+      "text": "**Edit image** on an image in the Document, Spreadsheet, Presentation, Design, Website & App and PDF apps opens the same editor.",
       "src": [
         "docs/spec/picture-editor.md › Picture editor (intro)",
         "apps/sheets/src/renderer/WorkbookVisuals.tsx openPictureEditor",
@@ -102,7 +102,7 @@
     {
       "glyph": "bandage",
       "title": "Retouch and remove objects",
-      "text": "Clone stamp, healing brush, spot healing brush, Patch and Content-aware fill. Draw round something and it is filled from the rest of the picture.",
+      "text": "Clone stamp, healing brush, spot healing brush, Patch and Content-aware fill. Draw round something and it is filled from the rest of the image.",
       "src": [
         "docs/spec/picture-editor.md › Retouch tools",
         "docs/spec/picture-editor.md › Tools",
@@ -113,7 +113,7 @@
     {
       "glyph": "crop",
       "title": "Crop, transform and warp",
-      "text": "Crop to a free or fixed aspect ratio and straighten by up to 45°. Flip, rotate by 90°, scale, or drag the four corners to change perspective. Mesh warp bends the picture with a grid of points, and Filter › Liquify pushes, twirls, puckers and bloats it.",
+      "text": "Crop to a free or fixed aspect ratio and straighten by up to 45°. Flip, rotate by 90°, scale, or drag the four corners to change perspective. Mesh warp bends the image with a grid of points, and Filter › Liquify pushes, twirls, puckers and bloats it.",
       "src": [
         "docs/spec/picture-editor.md › Selection tools Crop",
         "docs/spec/picture-editor.md › Tools Transform",
@@ -155,7 +155,7 @@
     {
       "glyph": "file-image",
       "title": "Photoshop files with their layers",
-      "text": "A PSD opens with its layers, groups, masks and blend modes, and saves back the same way, with the flattened picture included.",
+      "text": "A PSD opens with its layers, groups, masks and blend modes, and saves back the same way, with the flattened image included.",
       "src": [
         "packages/picture-editor/src/formats/psd.ts decodePsd encodePsd",
         "e2e/web/picture-editor-layers.spec.ts"
@@ -163,8 +163,8 @@
     },
     {
       "glyph": "images",
-      "title": "Picture library",
-      "text": "File › Open from picture library searches the GladOffice picture library by subject, style or colour and opens a picture in a new tab. Image › Insert from picture library adds one as a new layer.",
+      "title": "Image library",
+      "text": "File › Open from image library searches the GladOffice image library by subject, style or colour and opens an image in a new tab. Image › Insert from image library adds one as a new layer.",
       "src": [
         "docs/spec/picture-editor.md › Picture library",
         "packages/picture-editor/src/shell.svelte.ts openFromLibrary",
@@ -221,7 +221,7 @@
           ]
         },
         {
-          "text": "[PSD](formats/psd) keeps the layers. Every other format saves the picture as you see it, with the layers flattened.",
+          "text": "[PSD](formats/psd) keeps the layers. Every other format saves the image as you see it, with the layers flattened.",
           "src": [
             "packages/picture-editor/src/codec.ts encodeLayers"
           ]
@@ -243,7 +243,7 @@
           ]
         },
         {
-          "text": "[ICO](formats/ico) holds the picture at 16, 32, 48 and 256 px, each fitted into a square. [BMP](formats/bmp) is 32-bit and uncompressed. TGA is 32-bit, or 24-bit without transparency, run-length encoded.",
+          "text": "[ICO](formats/ico) holds the image at 16, 32, 48 and 256 px, each fitted into a square. [BMP](formats/bmp) is 32-bit and uncompressed. TGA is 32-bit, or 24-bit without transparency, run-length encoded.",
           "src": [
             "packages/picture-editor/src/codec.ts icoBytes ICO_SIZES",
             "packages/picture-editor/src/formats/bmp.ts encodeBmp",
@@ -264,7 +264,7 @@
           ]
         },
         {
-          "text": "A changed picture is saved with its pixels only. Camera data, location and colour profiles are not written.",
+          "text": "A changed image is saved with its pixels only. Camera data, location and colour profiles are not written.",
           "src": [
             "packages/picture-editor/src/codec.ts encode",
             "packages/picture-editor/src/codec.ts encodeLayers"
@@ -286,7 +286,7 @@
           ]
         },
         {
-          "text": "A camera RAW file opens as the preview picture the camera stored in it, not the full RAW data, and the editor says so. JPEG XL opens only where the browser decodes it, which today means Safari.",
+          "text": "A camera RAW file opens as the preview image the camera stored in it, not the full RAW data, and the editor says so. JPEG XL opens only where the browser decodes it, which today means Safari.",
           "src": [
             "docs/spec/picture-editor.md › Full picture editor › Formats",
             "packages/picture-editor/src/formats/raw-preview.ts",
@@ -298,14 +298,14 @@
   ],
   "comingConversions": [
     {
-      "text": "Batch convert, which turns many pictures into another format in one ZIP, is coming.",
+      "text": "Batch convert, which turns many images into another format in one ZIP, is coming.",
       "src": [
         "docs/spec/conversions.md › 4. Batch pictures"
       ],
       "coming": true
     },
     {
-      "text": "Opening OpenEXR and Radiance HDR pictures is coming.",
+      "text": "Opening OpenEXR and Radiance HDR images is coming.",
       "src": [
         "docs/spec/picture-editor.md › Full picture editor › Formats"
       ],
@@ -313,8 +313,8 @@
     }
   ],
   "privacy": {
-    "h2": "Your pictures stay on your device",
-    "text": "The Image app opens, edits and saves pictures inside your browser. The code that reads TIFF, PSD and HEIC and writes AVIF comes from GladOffice's own site, and your picture is never sent anywhere. No account is needed.",
+    "h2": "Your images stay on your device",
+    "text": "The Image app opens, edits and saves images inside your browser. The code that reads TIFF, PSD and HEIC and writes AVIF comes from GladOffice's own site, and your image is never sent anywhere. No account is needed.",
     "src": [
       "README.md",
       "AGENTS.md › No third-party requests at runtime",
@@ -339,8 +339,8 @@
       ]
     },
     {
-      "q": "Why is my picture smaller after I open it?",
-      "a": "The editor works with pictures up to 4096 px on the longer side. A larger picture is scaled down to that size when it opens, and is saved at that size.",
+      "q": "Why is my image smaller after I open it?",
+      "a": "The editor works with images up to 4096 px on the longer side. A larger image is scaled down to that size when it opens, and is saved at that size.",
       "src": [
         "packages/picture-editor/src/doc.ts MAX_SIDE",
         "packages/picture-editor/src/codec.ts capSize"
@@ -348,7 +348,7 @@
     },
     {
       "q": "Does saving keep the date and location of a photo?",
-      "a": "No. When you change a picture, the saved file holds the pixels only, so camera data and location are removed. If you have not changed it, Save keeps the original file as it was.",
+      "a": "No. When you change an image, the saved file holds the pixels only, so camera data and location are removed. If you have not changed it, Save keeps the original file as it was.",
       "src": [
         "packages/picture-editor/src/codec.ts encode",
         "packages/picture-editor/src/shell.svelte.ts save"
@@ -375,7 +375,7 @@
       ]
     },
     {
-      "q": "Can I resize a picture?",
+      "q": "Can I resize an image?",
       "a": "Yes. Choose Image › Image size… and set the width and height in pixels or as a percent. Keep proportions is on to start. Every layer is resized in one step, and the longer side can be at most 4096 px.",
       "src": [
         "packages/picture-editor/src/packs/size.ts",

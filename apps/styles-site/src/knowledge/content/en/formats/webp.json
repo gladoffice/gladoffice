@@ -1,9 +1,9 @@
 {
   "title": "WebP file: what it is and how to open or convert it | GladOffice",
-  "description": "WebP is Google's picture format for the web, smaller than JPG and PNG with transparency. Learn what it holds and edit or convert WebP in your browser.",
+  "description": "WebP is Google's image format for the web, smaller than JPG and PNG with transparency. Learn what it holds and edit or convert WebP in your browser.",
   "h1": "WebP",
-  "name": "WebP picture",
-  "lead": "WebP is a picture format made for web pages. It is usually smaller than JPG or PNG at similar quality and can keep transparency and animation.",
+  "name": "WebP image",
+  "lead": "WebP is an image format made for web pages. It is usually smaller than JPG or PNG at similar quality and can keep transparency and animation.",
   "facts": [
     {
       "label": "Extension",
@@ -35,7 +35,7 @@
     },
     {
       "label": "Kind of file",
-      "value": "Lossy or lossless raster picture in a RIFF container",
+      "value": "Lossy or lossless raster image in a RIFF container",
       "src": [
         "general: RFC 9649, WebP Image Format"
       ]
@@ -53,7 +53,7 @@
       "h2": "What a WebP file is",
       "paragraphs": [
         "WebP has two modes. Lossy WebP is based on the VP8 video codec and replaces JPG for photos. Lossless WebP replaces PNG for graphics. Both can carry an alpha channel, and a WebP can hold an animation like a GIF.",
-        "Many websites serve pictures as WebP to load faster. When you save such a picture, you get a `.webp` file that some older programs and upload forms do not accept."
+        "Many websites serve images as WebP to load faster. When you save such an image, you get a `.webp` file that some older programs and upload forms do not accept."
       ],
       "src": [
         "general: RFC 9649, WebP lossy (VP8) and lossless bitstreams, alpha and animation"
@@ -85,8 +85,8 @@
     {
       "h2": "What the Image app does with WebP",
       "paragraphs": [
-        "The Image app opens WebP with the browser's own decoder and saves WebP with transparency, at the quality you choose in Save As (90 to start). An animated WebP opens as its first frame. When you save a changed picture, EXIF and XMP metadata and the colour profile are not written.",
-        "WebP is saved with the browser's own encoder, which Chrome, Edge and Firefox have; the result can differ a little between them. Safari has no WebP encoder, so a picture saved as WebP there gets PNG data under the `.webp` name. Save as WebP in another browser."
+        "The Image app opens WebP with the browser's own decoder and saves WebP with transparency, at the quality you choose in Save As (90 to start). An animated WebP opens as its first frame. When you save a changed image, EXIF and XMP metadata and the colour profile are not written.",
+        "WebP is saved with the browser's own encoder, which Chrome, Edge and Firefox have; the result can differ a little between them. Safari has no WebP encoder, so an image saved as WebP there gets PNG data under the `.webp` name. Save as WebP in another browser."
       ],
       "src": [
         "packages/picture-editor/src/codec.ts encode decode",
@@ -158,8 +158,8 @@
   },
   "faq": [
     {
-      "q": "Why do pictures I save from websites end up as WebP?",
-      "a": "Many sites send pictures as WebP because the files are smaller and load faster. Your browser saves what the site sent. Convert it to JPG or PNG if a program does not accept it; see [WebP to JPG](convert/webp-to-jpg).",
+      "q": "Why do images I save from websites end up as WebP?",
+      "a": "Many sites send images as WebP because the files are smaller and load faster. Your browser saves what the site sent. Convert it to JPG or PNG if a program does not accept it; see [WebP to JPG](convert/webp-to-jpg).",
       "src": [
         "general: WebP use on websites for smaller downloads"
       ]
@@ -173,7 +173,7 @@
     },
     {
       "q": "Can I edit an animated WebP?",
-      "a": "Only its first frame. The Image app opens an animated WebP as one picture. To make an animation, save the layers as a GIF.",
+      "a": "Only its first frame. The Image app opens an animated WebP as one image. To make an animation, save the layers as a GIF.",
       "src": [
         "packages/picture-editor/src/codec.ts decode",
         "packages/picture-editor/src/formats/gif.ts encodeGif"

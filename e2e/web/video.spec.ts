@@ -43,6 +43,11 @@ async function recordWebm(page: Page): Promise<Buffer> {
 
 test('a WebM plays, grabs a frame as a PNG and saves a cut', async ({ page }, testInfo) => {
   await page.goto('/')
+  // the clip is recorded in the page: Playwright's Linux WebKit has no MediaRecorder
+  test.skip(
+    !(await page.evaluate(() => 'MediaRecorder' in window)),
+    'this browser cannot record the test clip',
+  )
   await dropFile(page, 'clip.webm', await recordWebm(page), 'video/webm')
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="video"]')
   await expect(root.locator('video')).toBeVisible()

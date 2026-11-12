@@ -19,8 +19,12 @@ describe('icon geometry', () => {
   it('iconMarkup returns lucide and phosphor geometry for every weight', async () => {
     const lucide = await iconMarkup('lucide', 'arrow-up-right')
     expect(lucide).toEqual({ markup: expect.stringContaining('<path'), viewBox: '0 0 24 24' })
-    for (const weight of ICON_WEIGHTS) {
-      const g = await iconMarkup('phosphor', 'acorn', weight)
+    // the six weights' chunks load side by side, not one after the other
+    const acorns = await Promise.all(
+      ICON_WEIGHTS.map((weight) => iconMarkup('phosphor', 'acorn', weight)),
+    )
+    for (const [i, weight] of ICON_WEIGHTS.entries()) {
+      const g = acorns[i]
       expect(g, weight).not.toBeNull()
       expect(g!.viewBox).toBe('0 0 256 256')
       expect(g!.markup.startsWith('<g fill="currentColor" stroke="none"><path')).toBe(true)
@@ -34,8 +38,8 @@ describe('icon geometry', () => {
     const bold = await iconMarkup('phosphor', 'acorn', 'bold')
     expect(regular!.markup).not.toBe(bold!.markup)
     expect((await iconNames('phosphor', 'regular')).length).toBeGreaterThan(1500)
-    // Six weights of about 1,500 raw SVG modules each: some 20 s alone, three times that or
-    // more while the whole suite runs on every core.
+    // Six weights of about 1,500 raw SVG modules each, transformed side by side: loaded one
+    // after the other they took the whole 180 s on a loaded machine (2026-11-12).
   }, 180_000)
 
   it('iconMarkup returns null for an unknown icon', async () => {

@@ -79,7 +79,7 @@
       ]
     },
     {
-      "text": "The title, artist, cover picture and chapters are not copied.",
+      "text": "The title, artist, cover image and chapters are not copied.",
       "src": [
         "packages/audio-core/src/wav.ts writeWav 44-byte header",
         "apps/audio/src/decode.ts decodeAudio"

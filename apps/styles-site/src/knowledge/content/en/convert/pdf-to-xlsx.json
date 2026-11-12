@@ -96,7 +96,7 @@
       ]
     },
     {
-      "text": "Pictures, charts and drawings are left out, and totals are plain numbers, not formulas.",
+      "text": "Images, charts and drawings are left out, and totals are plain numbers, not formulas.",
       "src": [
         "packages/pdf2docx/src/rebuild-xlsx/rebuild.ts (images and decor stay out)",
         "packages/pdf2docx/src/rebuild-xlsx/numbers.ts parseCellValue"
