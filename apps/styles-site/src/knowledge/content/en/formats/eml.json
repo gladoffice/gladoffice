@@ -158,7 +158,7 @@
     },
     {
       "q": "How do I turn an EML into a PDF?",
-      "a": "Open it in the Email app and choose File › Save As › PDF Document. See [EML to PDF](convert/eml-to-pdf).",
+      "a": "Open it in the Email app and choose File › Save As › PDF Document (.pdf). See [EML to PDF](convert/eml-to-pdf).",
       "src": [
         "docs/spec/viewers.md › Email",
         "apps/web/src/i18n/en.ts saveFormat_pdf"

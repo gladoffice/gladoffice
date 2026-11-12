@@ -163,7 +163,7 @@
     },
     {
       "q": "How do I read a comic on a Kindle?",
-      "a": "Open the CBZ and choose File › Save As › AZW3, then copy the file to the Kindle by cable. Each picture becomes one page.",
+      "a": "Open the CBZ and choose File › Save As › Kindle E-book (.azw3), then copy the file to the Kindle by cable. Each picture becomes one page.",
       "src": [
         "docs/spec/viewers.md › E-book › Save As"
       ]

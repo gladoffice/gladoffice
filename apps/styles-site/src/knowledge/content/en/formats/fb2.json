@@ -143,7 +143,7 @@
     },
     {
       "q": "How do I read an FB2 book on a Kindle?",
-      "a": "Convert it: open the FB2 and choose File › Save As › AZW3, then copy the file to the Kindle by cable. See [FB2 to EPUB](convert/fb2-to-epub) for other readers.",
+      "a": "Convert it: open the FB2 and choose File › Save As › Kindle E-book (.azw3), then copy the file to the Kindle by cable. See [FB2 to EPUB](convert/fb2-to-epub) for other readers.",
       "src": [
         "docs/spec/viewers.md › E-book › Save As › AZW3"
       ]

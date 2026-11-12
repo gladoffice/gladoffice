@@ -108,7 +108,7 @@
     {
       "glyph": "file-text",
       "title": "Save as PDF",
-      "text": "File › Save As › PDF Document writes an A4 PDF with the subject, the headers, the names of the attachments and the text of the message.",
+      "text": "File › Save As › PDF Document (.pdf) writes an A4 PDF with the subject, the headers, the names of the attachments and the text of the message.",
       "src": [
         "docs/spec/viewers.md › Email",
         "packages/viewer-email/src/email-pdf.ts messageBlocks",

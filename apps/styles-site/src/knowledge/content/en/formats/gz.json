@@ -155,7 +155,7 @@
     },
     {
       "q": "How do I convert a TAR.GZ to ZIP?",
-      "a": "Open it and choose File › Save As › ZIP. See [GZ to ZIP](convert/gz-to-zip).",
+      "a": "Open it and choose File › Save As › ZIP Archive (.zip). See [GZ to ZIP](convert/gz-to-zip).",
       "src": [
         "packages/viewer-archive/src/extract.ts saveAsZip"
       ]
