@@ -190,9 +190,11 @@ export async function preparePieces(
           reason:
             error instanceof RangeError
               ? t('addFiles.error.outside')
-              : isPdfError(error, 'INVALID_FILE') || isPdfError(error, 'UNSUPPORTED_SECURITY')
-                ? t('addFiles.error.unreadable')
-                : errorMessage(error),
+              : error instanceof Error && error.name === 'HeicUnsupported'
+                ? t('addFiles.error.heic')
+                : isPdfError(error, 'INVALID_FILE') || isPdfError(error, 'UNSUPPORTED_SECURITY')
+                  ? t('addFiles.error.unreadable')
+                  : errorMessage(error),
         }),
       );
     }

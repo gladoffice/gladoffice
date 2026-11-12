@@ -51,6 +51,9 @@ export function jsonTableCsv(text: string): string | null {
   return rows.map((row) => row.map((cell) => field(cellText(cell))).join(',') + '\r\n').join('')
 }
 
+/** A rich-text cell shows its document's text: paragraphs split by CR, closed by CR LF. */
+const shownText = (shown: string) => shown.replace(/\r\n$/, '').replace(/\r\n|\r/g, '\n')
+
 /**
  * A sheet's used range as JSON: an array of objects keyed by the first row's text, a
  * blank heading named by its column (`A`, `B`…) and a repeated one numbered (`Name 2`).
@@ -63,7 +66,8 @@ export function sheetRecordsJson(
   values: readonly (readonly unknown[])[],
 ): string {
   const seen = new Map<string, number>()
-  const keys = (display[0] ?? []).map((text, column) => {
+  const keys = (display[0] ?? []).map((shown, column) => {
+    const text = shownText(shown)
     const base = text.trim() === '' ? columnLabel(column) : text
     const count = (seen.get(base) ?? 0) + 1
     seen.set(base, count)
@@ -73,7 +77,7 @@ export function sheetRecordsJson(
     const record: Record<string, unknown> = {}
     keys.forEach((key, column) => {
       const raw = values[offset + 1]?.[column]
-      const text = row[column] ?? ''
+      const text = shownText(row[column] ?? '')
       if (typeof raw === 'number' || typeof raw === 'boolean') record[key] = raw
       // a boolean that came in through the CSV path is the text TRUE or FALSE
       else if (text === 'TRUE' || text === 'FALSE') record[key] = text === 'TRUE'
@@ -82,4 +86,31 @@ export function sheetRecordsJson(
     return record
   })
   return JSON.stringify(records, null, 2) + '\n'
+}
+
+/** A cell of the grid's model, as `getCellDatas()` returns it. */
+interface ModelCell {
+  v?: unknown
+  t?: number | null | undefined | void
+}
+
+/**
+ * The typed values `sheetRecordsJson` takes, read from the cell model rather than the
+ * grid's view values: the view holds a formatted number as its display text ("25,500").
+ * A number (`t` 2, or a number with no type, as a formula result has) stays a number and
+ * a boolean (`t` 3) a boolean; anything else is null, so its displayed text is written.
+ */
+export function cellModelValues(
+  cells: readonly (readonly (ModelCell | null | undefined | void)[] | null | undefined)[],
+): unknown[][] {
+  return cells.map((row) =>
+    (row ?? []).map((cell) => {
+      const { v, t } = cell ?? {}
+      if (t === 3) return v === true || v === 1 || v === '1' || v === 'TRUE'
+      if (t === 2 && v !== null && v !== '' && Number.isFinite(Number(v))) return Number(v)
+      if ((t === undefined || t === null) && typeof v === 'number') return v
+      if ((t === undefined || t === null) && typeof v === 'boolean') return v
+      return null
+    }),
+  )
 }

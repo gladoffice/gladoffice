@@ -83,10 +83,18 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   and sources in `e2e/fixtures/conversion-matrix/viewers/`) takes one pair per viewer and
   target family of the E-book, Archive, Font, Email, Calendar, Notebook, Video and 3D
   viewers, Audio, Image (Save As, Open with, Batch convert) and Code & Text's encodings,
-  and opens outputs again in the app. It runs in the final build's E2E run on Chromium,
-  one worker, with the office section (`e2e/web/conversion-matrix.spec.ts`; until the
-  sections are joined, `e2e/web/conversion-matrix-viewers.spec.ts`); its video cases are
-  `@slow`.
+  and opens outputs again in the app. The office section (`e2e/web/conversion-matrix/office.ts`,
+  readers in `checks.ts`, sources in `e2e/fixtures/conversion-matrix/office/`) takes Docs,
+  Sheets, Slides, Design, PDF and Code & Text through Save As, the Export menus and dialog,
+  the PDF ribbon, Combine and Open with; its OOXML outputs are schema-checked where
+  `xmllint` is installed (`tools/ooxml-validate`). Both sections run in one spec,
+  `e2e/web/conversion-matrix.spec.ts` (`conversion-matrix/index.ts` joins them), in the
+  final build's E2E run on Chromium with one worker, against a build made with
+  `GLADOFFICE_CONVERT_DIR`: the office converter's cases (`@converter`) are skipped
+  without it, and each loads a LibreOffice module of tens of MB. `GLADOFFICE_MATRIX_QUICK=1`
+  leaves out the `@slow` cases (video, Design exports). A case another line of work still
+  has to fix is marked `expectedFailure` (`test.fail`), naming that fix, so the run flags it
+  once the fix lands.
 - **Parity suite.** The `e2e/web` cases present at tag `legacy-web-v0` are the parity
   suite. They keep passing, with only selector changes, through every phase.
 - **Timing under load.** A performance budget in a unit test measures the test process's
@@ -687,11 +695,11 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
     the two shape modules as one chunk (`shapes`, `apps/web/config/shared-helpers.ts`;
     Docs loads it on use, for its Insert tab): Sheets opens with 32 files (2026-11-12,
     from 30), within its budget of 34. Acceptance: `the shape gallery and its clip paths
-    are one chunk, and nothing else joins it`;
+are one chunk, and nothing else joins it`;
   - the pptx writer (`pptx-engine/src/generate.ts`), which the `@gladoffice/pptx-render`
     index brought in: Docs takes `imageSizeFromBytes` from `@gladoffice/pptx-render/image-dpi`;
   - the language detector of the HTML and EPUB exports (`@gladoffice/templates/detect-lang`).
-  The editor and table dictionaries of Chinese stay bundled (editors.md, Docs, First open).
+    The editor and table dictionaries of Chinese stay bundled (editors.md, Docs, First open).
 - Fonts the browser draws are WOFF2 (owner decision, 2026-11-10; fonts.md, Bundled
   metric-compatible faces): no `@font-face` rule in the built CSS names a TrueType or
   OpenType file. TrueType files are downloaded only by an export that embeds them.

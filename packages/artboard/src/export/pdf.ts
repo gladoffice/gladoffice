@@ -60,20 +60,14 @@ export async function exportPdf(
         const links = linkBoxes(page, node)
         const leaves = Array.from(
           node.querySelectorAll<HTMLElement>('[data-el-type]:not([data-el-type="group"])'),
-          (leaf) => ({ leaf, rect: leaf.getBoundingClientRect() }),
+          (leaf) => ({
+            leaf,
+            rect: leaf.getBoundingClientRect(),
+            lines: textLines(leaf),
+            text: !!leaf.textContent?.trim(),
+          }),
         )
-        const covered = leaves.filter(
-          ({ leaf, rect }, index) =>
-            leaf.textContent?.trim() &&
-            leaves.some(
-              ({ rect: later }, i) =>
-                i > index &&
-                rect.left < later.right &&
-                rect.right > later.left &&
-                rect.top < later.bottom &&
-                rect.bottom > later.top,
-            ),
-        )
+        const covered = coveredLeaves(leaves)
         for (const { leaf } of covered) leaf.setAttribute('data-pdf-picture-text', '')
         try {
           const words = await text.readWords(node, fonts.choose, load)
@@ -155,4 +149,37 @@ function linkBoxes(page: Page, node: HTMLElement) {
   }
   visit(page.elements)
   return out
+}
+
+type Box = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>
+const overlaps = (a: Box, b: Box) =>
+  a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+
+/** The boxes of a text element's lines, as laid out; none where the browser cannot say. */
+function textLines(leaf: HTMLElement): DOMRect[] {
+  if (!leaf.textContent?.trim()) return []
+  const range = leaf.ownerDocument.createRange()
+  range.selectNodeContents(leaf)
+  const rects = typeof range.getClientRects === 'function' ? [...range.getClientRects()] : []
+  return rects.filter((rect) => rect.width > 0 && rect.height > 0)
+}
+
+/**
+ * The text elements a later element covers: their text stays in the page picture. What
+ * counts is the text's own lines, not its box: a slide title placeholder often reaches
+ * into the content below it, while its line of text ends well above (text with no
+ * measured lines falls back to its box).
+ */
+export function coveredLeaves<T extends { rect: Box; lines: readonly Box[]; text: boolean }>(
+  leaves: readonly T[],
+): T[] {
+  return leaves.filter(
+    ({ rect, lines, text }, index) =>
+      text &&
+      leaves.some(
+        ({ rect: later }, i) =>
+          i > index &&
+          (lines.length ? lines.some((line) => overlaps(line, later)) : overlaps(rect, later)),
+      ),
+  )
 }
