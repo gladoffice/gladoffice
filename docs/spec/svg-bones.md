@@ -198,7 +198,12 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
   with position and rotation from the bone's tracks (IK baked per frame as above). Each
   attached part's layer is parented to a null layer that holds `W(setup)⁻¹` and is
   parented to the bone's layer, so the part's own transform and tracks are written
-  unchanged. Layer order (draw order) is the artwork's.
+  unchanged. Layer order (draw order) is the artwork's. A group that contains attached
+  parts is written as a null layer and its children as separate layers (the group's
+  opacity is multiplied into them, since Lottie parenting does not pass opacity down); a
+  group that is itself attached is one layer, and attachments of parts inside it are
+  ignored there. Baked IK keys are exact at the kept frames and within about 0.2 px
+  between them.
 - **Video, GIF, frame sequence:** frames are rendered from the sampler at
   `frame / fps` (svg-editor.md, Export); bones need nothing special there.
 - **Lottie import** does not create bones (parented layers import as today).
