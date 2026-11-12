@@ -499,4 +499,8 @@ export default {
   'bones.attachedTo': '已附加到{name}',
   'bones.ikDrivenTrack': '由IK解算：存在约束时，此旋转轨道将被忽略',
   'bones.showBones': '显示骨骼',
+  'bones.load.malformedBones': 'Ignored malformed “project.bones”.',
+  'bones.load.malformedBone': 'Ignored malformed bone “{id}”.',
+  'bones.load.malformedIk': 'Ignored malformed “project.ik”.',
+  'bones.load.malformedIkConstraint': 'Ignored malformed IK constraint {index}.',
 } satisfies Record<EnglishKey, string>

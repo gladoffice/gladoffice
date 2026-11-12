@@ -476,6 +476,7 @@ function readBones(value: unknown, warnings: WarningList): Record<BoneId, Bone> 
   const bones = Object.create(null) as Record<BoneId, Bone>
   if (!isObject(value)) {
     warnings.legacy.push('Ignored malformed “project.bones”.')
+    warnings.messages.push({ key: 'bones.load.malformedBones' })
     return bones
   }
   for (const [key, entry] of Object.entries(value)) {
@@ -490,6 +491,7 @@ function readBones(value: unknown, warnings: WarningList): Record<BoneId, Bone> 
       isFiniteNumber(entry.length)
     if (!valid) {
       warnings.legacy.push(`Ignored malformed bone “${key}”.`)
+      warnings.messages.push({ key: 'bones.load.malformedBone', vars: { id: key } })
       continue
     }
     bones[key] = {
@@ -508,6 +510,7 @@ function readBones(value: unknown, warnings: WarningList): Record<BoneId, Bone> 
 function readIk(value: unknown, warnings: WarningList): IkConstraint[] {
   if (!Array.isArray(value)) {
     warnings.legacy.push('Ignored malformed “project.ik”.')
+    warnings.messages.push({ key: 'bones.load.malformedIk' })
     return []
   }
   return value.flatMap((entry, index): IkConstraint[] => {
@@ -522,6 +525,7 @@ function readIk(value: unknown, warnings: WarningList): IkConstraint[] {
       (entry.bend === 1 || entry.bend === -1)
     if (!valid) {
       warnings.legacy.push(`Ignored malformed IK constraint ${index}.`)
+      warnings.messages.push({ key: 'bones.load.malformedIkConstraint', vars: { index } })
       return []
     }
     return [

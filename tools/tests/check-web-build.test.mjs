@@ -94,8 +94,8 @@ test('check-web-build keeps music out of the initial shell bundle', () => {
 test('the SVG editor stays out of the initial shell', () => {
   for (const id of ['/repo/apps/svg/src/index.ts', 'C:\\repo\\apps\\svg\\src\\engine\\sample.ts'])
     assert.match(checkModuleGraph(report([id])).join(), /entered the initial shell/, id)
-  // a first open of at most 12 requests until measured (svg-editor.md, Shell)
-  assert.equal(FIRST_OPEN_REQUESTS.svg, 12)
+  // a first open of at most 14 requests: measured 13 plus one (svg-editor.md, Shell)
+  assert.equal(FIRST_OPEN_REQUESTS.svg, 14)
 })
 
 test('the HyperFrames import loads only when a composition is opened', () => {

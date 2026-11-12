@@ -545,4 +545,8 @@ export default {
   'bones.ikDrivenTrack':
     'Resuelto por IK: esta pista de rotación se ignora mientras exista la restricción',
   'bones.showBones': 'Mostrar huesos',
+  'bones.load.malformedBones': 'Ignored malformed “project.bones”.',
+  'bones.load.malformedBone': 'Ignored malformed bone “{id}”.',
+  'bones.load.malformedIk': 'Ignored malformed “project.ik”.',
+  'bones.load.malformedIkConstraint': 'Ignored malformed IK constraint {index}.',
 } satisfies Record<EnglishKey, string>

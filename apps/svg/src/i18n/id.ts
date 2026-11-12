@@ -534,4 +534,8 @@ export default {
   'bones.attachedTo': 'Terpasang ke {name}',
   'bones.ikDrivenTrack': 'Diselesaikan oleh IK: track rotasi ini diabaikan selama constraint ada',
   'bones.showBones': 'Tampilkan tulang',
+  'bones.load.malformedBones': 'Ignored malformed “project.bones”.',
+  'bones.load.malformedBone': 'Ignored malformed bone “{id}”.',
+  'bones.load.malformedIk': 'Ignored malformed “project.ik”.',
+  'bones.load.malformedIkConstraint': 'Ignored malformed IK constraint {index}.',
 } satisfies Record<EnglishKey, string>
