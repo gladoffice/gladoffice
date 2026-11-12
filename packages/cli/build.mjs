@@ -80,6 +80,55 @@ const assetUrl = {
   },
 }
 
+/**
+ * The picture editor's registries (its adjustments, the AI's filter lookup) find their modules
+ * with Vite's eager `import.meta.glob`: in its files those calls become static imports here, so
+ * the CLI's image ops have every adjustment and filter. Only `dir/*suffix` patterns and `!`
+ * exclusions, as those files write them; every other glob keeps the `define` shim below.
+ */
+const PICTURE_SRC = join(repo, 'packages/picture-editor/src')
+const EAGER_GLOB =
+  /import\.meta\.glob(?:<[^>]*>)?\(\s*(\[[^\]]*\]|'[^']*')\s*,\s*\{\s*eager:\s*true\s*\}\s*,?\s*\)/g
+
+/** the source with each eager glob call replaced by an object of its modules, imported statically */
+export function expandEagerGlobs(source, dir) {
+  const imports = []
+  const code = source.replace(EAGER_GLOB, (_call, list) => {
+    const patterns = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1])
+    const skip = new Set(patterns.filter((p) => p.startsWith('!')).map((p) => p.slice(1)))
+    const files = patterns
+      .filter((p) => !p.startsWith('!'))
+      .flatMap((pattern) => {
+        const at = pattern.lastIndexOf('/')
+        const folder = pattern.slice(0, at)
+        const [head, tail] = pattern.slice(at + 1).split('*')
+        return readdirSync(resolve(dir, folder))
+          .filter((name) => name.startsWith(head) && name.endsWith(tail))
+          .sort()
+          .map((name) => `${folder}/${name}`)
+      })
+      .filter((path) => !skip.has(path))
+    const entries = files.map((path) => {
+      const id = `__cliGlob${imports.length}`
+      imports.push(`import * as ${id} from ${JSON.stringify(path)};`)
+      return `${JSON.stringify(path)}: ${id}`
+    })
+    return `{ ${entries.join(', ')} }`
+  })
+  return code === source ? null : `${imports.join('\n')}\n${code}`
+}
+
+const eagerGlobs = {
+  name: 'eager-globs',
+  setup(b) {
+    b.onLoad({ filter: /\.ts$/ }, (args) => {
+      if (!args.path.startsWith(PICTURE_SRC)) return undefined
+      const contents = expandEagerGlobs(readFileSync(args.path, 'utf8'), dirname(args.path))
+      return contents === null ? undefined : { contents, loader: 'ts' }
+    })
+  },
+}
+
 const bravura = (file) =>
   createRequire(join(repo, 'apps/music/package.json')).resolve(`@vexflow-fonts/bravura/${file}`)
 
@@ -166,8 +215,10 @@ async function bundle() {
       '.woff2': 'empty',
       '.svg': 'empty',
       '.png': 'empty',
+      // the picture editor's dialogs, which the adjustments load in the app only
+      '.svelte': 'empty',
     },
-    plugins: [rawText, assetUrl],
+    plugins: [rawText, assetUrl, eagerGlobs],
   })
   pruneStaleChunks(metafile)
   writeFileSync(join(dist, 'build-meta.json'), JSON.stringify(metafile))
