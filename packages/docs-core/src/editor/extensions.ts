@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0; Modified by GladOffice.
 // Modified by GladOffice.
 import { ScriptFonts } from './script-fonts'
+import { cleanModel3d, type DocModel3d } from '../model3d/picture'
 import { imageSizeFromBytes } from '@gladoffice/pptx-render'
 import { pastePlainText } from '@gladoffice/ui/pasted-html'
 import { PressSelectionSync } from './press-selection'
@@ -3932,6 +3933,8 @@ const imageMetaJson = (attrs: Record<string, unknown>): string =>
     imageHeightPx: attrs.imageHeightPx ?? null,
     imageAlign: attrs.imageAlign ?? null,
     imageWrap: attrs.imageWrap ?? null,
+    // a 3D picture keeps its model through copy and paste (docs/spec/docs-model3d.md)
+    ...(attrs.model3d ? { model3d: attrs.model3d } : {}),
   })
 
 export const ImageCopyExtension = Extension.create({
@@ -4115,6 +4118,8 @@ export const DocProtected = Node.create({
       /** replacement bytes for an original image (crop/background removal/replace):
        *  the drawing XML — and with it docxIndex, wrap and position — survives */
       imageReplace: { default: null as { base64: string; mime: string } | null },
+      /** a 3D picture's model, camera and poster key (docs/spec/docs-model3d.md) */
+      model3d: { default: null as DocModel3d | null },
       /** new chart awaiting embedding at save time (data snapshot; edits live in chartDisplay) */
       genChart: { default: null as NewChart | null },
     })
@@ -4145,6 +4150,7 @@ export const DocProtected = Node.create({
         imageHeightPx: num(meta.imageHeightPx) ?? num(img?.height) ?? null,
         imageAlign: str(meta.imageAlign),
         imageWrap: str(meta.imageWrap),
+        model3d: cleanModel3d(meta.model3d),
       }
     }
     return [
@@ -4180,6 +4186,7 @@ export const DocProtected = Node.create({
             imageHeightPx: num(meta.imageHeightPx) ?? (img.height || null),
             imageAlign: str(meta.imageAlign),
             imageWrap: str(meta.imageWrap),
+            model3d: cleanModel3d(meta.model3d),
           }
         },
       },

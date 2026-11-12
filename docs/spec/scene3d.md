@@ -33,15 +33,17 @@ third-party request at runtime.
 path so the rest is tree-shaken. Its parts are subpath exports, so each user loads only
 what it needs:
 
-| Subpath    | Folder        | Holds                                                                                            | DOM or WebGL |
-| ---------- | ------------- | ------------------------------------------------------------------------------------------------ | ------------ |
-| `./io`     | `src/io/`     | glTF, GLB, OBJ and STL readers; GLB, OBJ and STL writers; model statistics; decoders (on use)    | no           |
-| `./view`   | `src/view/`   | the WebGL view the viewer and the editor share: renderer, orbit, grid, axes, light rig, theme    | yes          |
-| `./doc`    | `src/doc/`    | the scene document, node kinds, operations, undo, saving and opening with GladOffice extras      | no           |
-| `./recipe` | `src/recipe/` | parametric objects: the recipe format, expressions, building geometry, CSG (on use), the gallery | no           |
-| `./render` | `src/render/` | rendering a picture of a scene from a camera                                                     | yes          |
-| `./agent`  | `src/agent/`  | the operation catalog, guide, read, apply and check for models; the editor's agent surface       | no           |
-| `./anim`   | `src/anim/`   | playing a document's animation (`Player`); the keys and clips the document keeps                 | no           |
+| Subpath    | Folder        | Holds                                                                                                                        | DOM or WebGL           |
+| ---------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `./io`     | `src/io/`     | glTF, GLB, OBJ and STL readers; GLB, OBJ and STL writers; model statistics; decoders (on use)                                | no                     |
+| `./view`   | `src/view/`   | the WebGL view the viewer and the editor share: renderer, orbit, grid, axes, light rig, theme                                | yes                    |
+| `./doc`    | `src/doc/`    | the scene document, node kinds, operations, undo, saving and opening with GladOffice extras                                  | no                     |
+| `./recipe` | `src/recipe/` | parametric objects: the recipe format, expressions, building geometry, CSG (on use), the gallery                             | no                     |
+| `./render` | `src/render/` | rendering a picture of a scene from a camera                                                                                 | yes                    |
+| `./agent`  | `src/agent/`  | the operation catalog, guide, read, apply and check for models; the editor's agent surface                                   | no                     |
+| `./anim`   | `src/anim/`   | playing a document's animation (`Player`); the keys and clips the document keeps                                             | no                     |
+| `./embed`  | `src/embed/`  | a 3D model on a page: orbit camera, GLB bounds, poster drawing, live view, file reading ([docs-model3d.md](docs-model3d.md)) | `draw`, `live`, `file` |
+| `./am3d`   | `src/am3d/`   | Office's `am3d:model3d` (PowerPoint and Word) read and written, its camera mapping ([pptx-3d.md](pptx-3d.md))                | no                     |
 
 `./io`, `./doc`, `./recipe`, `./agent` and `./anim` run in Node (unit tests, the CLI). The viewer imports only
 `./io` and `./view`; nothing of `./doc`, `./recipe` or `./render` is in its first open.
@@ -1431,9 +1433,9 @@ boolean in `tests/mesh-boolean.test.ts`.
   like cropping a picture); **Edit in 3D editor** opens the GLB in a linked tab, like Edit
   picture. PowerPoint: written and read as `am3d:model3d` with the poster as the fallback
   picture ([pptx-3d.md](pptx-3d.md)). The full section: [scene3d-embed.md](scene3d-embed.md).
-- **Docs:** a rendered picture whose scene is kept beside it (the GLB as an embedded
-  part named by the picture's extension data), so **Edit in 3D editor** opens the scene
-  again; Word and other programs see the picture.
+- **Docs:** a rendered picture whose scene is kept beside it, written as Word 365's own
+  `am3d:model3d` with the picture as its fallback, so **Edit in 3D editor** opens the scene
+  again; Word and other programs see the picture. The full section: [docs-model3d.md](docs-model3d.md).
 - **Websites** (exported sites): the element becomes a `<canvas>` with a small viewer
   script and the GLB, both served from the exported site itself, with the rendered
   picture as the poster and the fallback without WebGL or JavaScript; the page stays

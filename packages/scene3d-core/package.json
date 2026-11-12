@@ -13,7 +13,12 @@
     "./render": "./src/render/index.ts",
     "./agent": "./src/agent/index.ts",
     "./anim": "./src/anim/index.ts",
-    "./mesh": "./src/mesh/index.ts"
+    "./mesh": "./src/mesh/index.ts",
+    "./embed": "./src/embed/index.ts",
+    "./embed/draw": "./src/embed/draw.ts",
+    "./embed/live": "./src/embed/live.ts",
+    "./embed/file": "./src/embed/file.ts",
+    "./am3d": "./src/am3d/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
@@ -21,6 +26,7 @@
   },
   "dependencies": {
     "@gladoffice/platform": "*",
+    "fast-xml-parser": "^5.3.4",
     "three": "0.187.0",
     "three-bvh-csg": "0.0.18",
     "three-mesh-bvh": "0.9.18"

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { parseDocx } from '@gladoffice/docx-engine'
+import { openPass } from './model3d-open'
 
 type Parsed = Awaited<ReturnType<typeof parseDocx>>
 
@@ -68,6 +69,14 @@ export async function parseDocxOffThread(
   bytes: Uint8Array,
   options: ParseOffThreadOptions = {},
 ): Promise<Parsed> {
+  // a 3D model is read before the engine parses its picture (docs/spec/docs-model3d.md)
+  const pass = await openPass(bytes)
+  const parsed = await parseBytes(pass.bytes, pass.bytes === bytes ? options : { owned: true })
+  pass.parsed(parsed)
+  return parsed
+}
+
+async function parseBytes(bytes: Uint8Array, options: ParseOffThreadOptions): Promise<Parsed> {
   const w = getWorker()
   if (!w) {
     parseStats.inline++

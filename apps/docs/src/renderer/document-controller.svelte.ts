@@ -3,6 +3,8 @@
 import { untrack } from 'svelte'
 import { Editor, type JSONContent } from '@tiptap/core'
 import { MarkdownMetadata } from './markdown-metadata'
+import { Model3dPictures } from '@gladoffice/docs-core/model3d/picture'
+import { drawModel3d } from './model3d-draw'
 import { MarkdownKeymap } from './markdown-keymap'
 import { watchEquations } from './gladoffice-fonts'
 import type { OfficeFile } from '@gladoffice/platform'
@@ -2127,6 +2129,21 @@ export function createDocumentController(options: DocumentControllerOptions) {
       extensions: [
         ...editorExtensions,
         MarkdownMetadata,
+        // 3D pictures: stale posters drawn again, a double click turns (docs-model3d.md)
+        Model3dPictures.configure({
+          draw: drawModel3d,
+          onTurn: (pos) => {
+            const owner = editorRef.current
+            if (!owner || disposed || readMode || isProtected) return
+            void import('../web-svelte/model3d-actions').then(({ startTurn }) =>
+              startTurn(
+                owner,
+                pos,
+                () => !disposed && owner.isEditable && !readMode && !isProtected,
+              ),
+            )
+          },
+        }),
         MarkdownKeymap.configure({
           canEdit: () =>
             !disposed &&
