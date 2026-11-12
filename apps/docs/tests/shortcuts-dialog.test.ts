@@ -66,7 +66,7 @@ describe('ShortcutsDialog', () => {
   it('closes on Escape and on a backdrop click', () => {
     const onClose = vi.fn()
     const view = render(onClose)
-    const backdrop = view.container.querySelector<HTMLElement>('.modal-backdrop')!
+    const dialog = view.container.querySelector('dialog')!
     act(() => {
       view.container
         .querySelector<HTMLElement>('[role=dialog]')!
@@ -75,8 +75,10 @@ describe('ShortcutsDialog', () => {
         )
     })
     expect(onClose).toHaveBeenCalledTimes(1)
+    // the backdrop: the dialog itself, outside its box
+    dialog.getBoundingClientRect = () => new DOMRect(100, 100, 400, 200)
     act(() => {
-      backdrop.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+      dialog.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: 5, clientY: 5 }))
     })
     expect(onClose).toHaveBeenCalledTimes(2)
     view.unmount()

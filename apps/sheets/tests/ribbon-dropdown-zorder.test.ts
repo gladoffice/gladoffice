@@ -117,7 +117,7 @@ describe('ribbon header z-order lift', () => {
     const { chrome } = frame()
     chrome.run('subtotal-open')
     flushSync()
-    const backdrop = (await dialogCard()).closest('.dialog-backdrop')!
+    const backdrop = await dialogCard()
     click(backdrop.querySelector('button.gs-dd-btn')!)
 
     const pop = document.querySelector('.gs-dd-pop')!

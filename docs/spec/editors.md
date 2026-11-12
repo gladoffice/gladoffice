@@ -343,7 +343,7 @@ parses as the placeholder, never its address`.
   - `Docs HTML export handles thrown picker cancellation and IO failure`
   - `Docs commands used while opening do not dirty the document`
   - `Docs dirty reporting preserves edits made before the serializer is ready`
-  - `Docs dialogs trap focus, close on Escape and restore the opener`
+  - `Docs dialogs are native modal dialogs, close on cancel (Escape) and restore the opener`
   - `Docs phone formatting and preferences retain usable controls`
   - `Docs Paste Special accepts a keyboard paste when clipboard access is denied`
   - `Docs Paste Special accepts a keyboard paste when clipboard access is pending`

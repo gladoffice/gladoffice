@@ -7,7 +7,7 @@
   import type { TransitionEffect } from '../../types'
   import { planVideo, videoAt } from '../../export/video/plan'
   import { createSoundPlayer } from '../../sound/player'
-  import { documentSounds, stepSounds } from '../../sound/sounds'
+  import { documentSounds, nearSounds, stepSounds } from '../../sound/sounds'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
@@ -73,6 +73,14 @@
       return
     }
     untrack(() => void audio.start(editor.doc.audio ?? [], timeline.playhead))
+  })
+  // the scene under the playhead and the next are readied in idle time
+  // (docs/spec/sound-effects.md, Ready before they play)
+  $effect(() => {
+    const i = currentScene
+    if (i === undefined) return
+    const near = nearSounds(doc, plan.pages[i]!.index)
+    untrack(() => sounds.prepare(near))
   })
   // a scene's sounds as it plays: scheduled from where the playhead entered it
   $effect(() => {

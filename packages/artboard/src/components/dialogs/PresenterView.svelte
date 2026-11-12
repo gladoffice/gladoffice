@@ -8,7 +8,7 @@
   import { ANIMATION_CSS } from '../../animation/keyframes'
   import { policyMotionLevel } from '../../animation/reduce'
   import { createSoundPlayer, type AudioLike } from '../../sound/player'
-  import { documentSounds } from '../../sound/sounds'
+  import { documentSounds, nearSounds } from '../../sound/sounds'
   import { pageHeight, showOrder, stepShown } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
@@ -63,7 +63,7 @@
     muted = !muted
     showSession.muted = muted
     sounds.muted = muted
-    if (!muted) sounds.prepare(documentSounds(show.doc).values())
+    if (!muted) sounds.prepare(nearSounds(show.doc, show.index))
   }
   const soundByKey = $derived(documentSounds(show.doc))
   const effects = showSounds(sounds, motion, () => soundByKey)
@@ -174,10 +174,7 @@
   $effect(() => {
     const win = window.open('', 'gladoffice-audience', 'popup=yes,width=1280,height=720')
     audience = win
-    untrack(() => {
-      sounds.prepare(documentSounds(show.doc).values())
-      arrive()
-    })
+    untrack(() => arrive())
     if (!win) {
       toast(t('Allow pop-ups to show the slides to your audience'))
       return
@@ -208,6 +205,13 @@
       audience = null
       win.close()
     }
+  })
+  // the slide shown and the next are readied in idle time, not the whole deck at the start
+  // (docs/spec/sound-effects.md, Ready before they play); after the audience window opened,
+  // so the sounds' AudioContext is made in it while it is open
+  $effect(() => {
+    const near = nearSounds(show.doc, show.index)
+    untrack(() => sounds.prepare(near))
   })
   $effect(() => () => {
     effects.quiet()

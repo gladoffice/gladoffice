@@ -354,22 +354,22 @@ it.each(['button', 'escape', 'outside', 'backdrop', 'dispose'] as const)(
     const view = prompt()
     const text = input(view.target)
     const confirm = ok(view.target)
-    key(text, 'Tab', { shiftKey: true })
-    expect(document.activeElement).toBe(confirm)
-    key(confirm, 'Tab')
-    expect(document.activeElement).toBe(text)
+    // a native modal dialog keeps Tab inside (browser E2E covers it)
+    expect(view.target.querySelector('dialog')!.open).toBe(true)
     if (mode === 'button') click(view.target.querySelector('.btn-ghost')!)
-    if (mode === 'escape') expect(key(text, 'Escape').defaultPrevented).toBe(true)
+    if (mode === 'escape') key(text, 'Escape')
     if (mode === 'outside') {
       text.blur()
       key(document.body, 'Escape')
     }
-    if (mode === 'backdrop')
+    if (mode === 'backdrop') {
+      // the backdrop: the dialog itself, outside its box
+      const dialog = view.target.querySelector('dialog')!
+      dialog.getBoundingClientRect = () => new DOMRect(100, 100, 400, 200)
       flushSync(() =>
-        view.target
-          .querySelector('.modal-backdrop')!
-          .dispatchEvent(new MouseEvent('mousedown', { bubbles: true })),
+        dialog.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: 5, clientY: 5 })),
       )
+    }
     if (mode === 'dispose') await view.dispose()
     click(confirm)
     key(text, 'Enter')

@@ -423,6 +423,31 @@ test('music toolbar buttons are never blank at 390 px', async ({ page }) => {
     await expect(music.getByRole('button', { name, exact: true })).toBeVisible()
 })
 
+test('the Transpose popover closes on Escape, a press outside and a second press on its button', async ({
+  page,
+}) => {
+  await openFile(page, sample)
+  const music = await editor(page, 'music')
+  await ready(music)
+  const button = music.getByRole('button', { name: 'Transpose', exact: true })
+  const transpose = music.getByRole('dialog', { name: 'Transpose' })
+  await button.click()
+  await expect(transpose).toBeVisible()
+  await expect(transpose).toHaveJSProperty('popover', 'auto')
+  // the trigger toggles it: light dismiss and the click do not reopen it
+  await button.click()
+  await expect(transpose).toHaveCount(0)
+  await button.click()
+  await expect(transpose).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(transpose).toHaveCount(0)
+  // a press outside closes it too
+  await button.click()
+  await expect(transpose).toBeVisible()
+  await music.locator('.music-score').click({ position: { x: 4, y: 4 } })
+  await expect(transpose).toHaveCount(0)
+})
+
 test('music editor makes no third-party requests', async ({ page, baseURL }) => {
   const outside = thirdParty(page, new URL(baseURL!).origin)
   const fonts: string[] = []
