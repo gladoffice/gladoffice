@@ -20,7 +20,7 @@ export interface ViewState {
   fit: boolean
 }
 
-export interface ViewOptions {
+interface ViewOptions {
   /** the scroller's accessible name */
   label(): string
   /** a page box's accessible name */
@@ -31,7 +31,7 @@ export interface ViewOptions {
 }
 
 /** the pages within one screen of the viewport, by index */
-export function pagesNear(
+function pagesNear(
   tops: number[],
   heights: number[],
   scrollTop: number,

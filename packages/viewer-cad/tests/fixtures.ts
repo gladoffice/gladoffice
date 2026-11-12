@@ -3,7 +3,7 @@
 
 export type Group = [number, string | number]
 
-export interface DxfParts {
+interface DxfParts {
   header?: Group[]
   layers?: Group[][]
   blocks?: { name: string; base?: [number, number]; entities: Group[][] }[]
