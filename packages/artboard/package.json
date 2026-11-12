@@ -21,6 +21,7 @@
     "./template-search": "./src/gallery/template-search.ts",
     "./thumbnail": "./src/thumbnail.ts",
     "./motion-showcase": "./src/animation/showcase/index.ts",
+    "./video-encoder": "./src/export/video/encoder.ts",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {
