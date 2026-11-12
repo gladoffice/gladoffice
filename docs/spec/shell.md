@@ -2235,7 +2235,9 @@ viewer never edits its file and has no new document. Save (Ctrl+S) in a viewer i
 ### New and Open with
 
 Owner decision, 2026-11-11. The shared File menu of every editor (Docs, Sheets, Slides,
-Design, Website & App, PDF, Code & Text, Music, Image) starts with:
+Design, Website & App, PDF, Code & Text, Music, Image, Audio) starts with the items below.
+A viewer's File menu (viewers.md, The viewer frame) has no New and no New from template:
+it starts with Open and Open with.
 
 1. **New**: a new, blank document of the tab's own kind in a new tab, made exactly as
    Home's create card of that kind makes it (`createNew`, `apps/web/src/lib/new-link.svelte.ts`).
@@ -2257,17 +2259,20 @@ Design, Website & App, PDF, Code & Text, Music, Image) starts with:
 The editors per format, the first being the default, are one list,
 `editorChoices` in `apps/web/src/file-kind.ts` (editors.md, Code & Text › Editor choice):
 
-| Format             | Editors                                                                  |
-| ------------------ | ------------------------------------------------------------------------ |
-| `.csv`, `.tsv`     | Sheets, Code & Text                                                      |
-| `.md`, `.markdown` | Code & Text, Docs                                                        |
-| `.html`, `.htm`    | Code & Text, Docs (Docs converts the page into a document)               |
-| `.svg`             | Code & Text, Image (rasterised); the future SVG editor joins this list   |
+| Format                          | Editors                                                                |
+| ------------------------------- | ---------------------------------------------------------------------- |
+| `.csv`, `.tsv`                  | Sheets, Code & Text                                                    |
+| `.md`, `.markdown`              | Code & Text, Docs                                                      |
+| `.html`, `.htm`                 | Code & Text, Docs (Docs converts the page into a document)             |
+| `.svg`                          | Code & Text, Image (rasterised); the future SVG editor joins this list |
+| `.txt`                          | Code & Text, Docs (conversions.md, 8. PDF)                             |
+| `.json`                         | Code & Text, Sheets (a JSON table; conversions.md, 6. Sheets)          |
+| `.mp4`, `.webm`, `.mov`, `.m4v` | the Video viewer, Audio (its sound; viewers.md, Video)                 |
 
 Images (`.png`, `.jpg`, `.webp`, `.gif`, `.bmp`, `.avif`…) open in Image only: Code &
-Text is never offered for a binary format. Plain text (`.txt`, `.json`…) opens in Code &
-Text only. PDF opens in PDF only: the app has no path that opens a PDF in Docs (PDF's
-Export as Word writes a file, it opens nothing), so none is offered.
+Text is never offered for a binary format. Other plain text (`.css`, `.yaml`, `.xml`…)
+opens in Code & Text only. PDF opens in PDF only: the app has no path that opens a PDF
+in Docs (PDF's Export as Word writes a file, it opens nothing), so none is offered.
 
 Home's recent files offer the same choice: a right click on a recent file whose format
 more than one editor opens, or the context-menu key or Shift+F10 on it, opens a menu in the

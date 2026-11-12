@@ -6,6 +6,32 @@ Owner decision, 2026-11-11 (Alpha): **all common conversions must exist.** The a
 that day (TODO.md, Alpha, "Conversion audit and gaps") found the gaps below. Each section
 is one package of work with its acceptance criteria as test names.
 
+## Audit (2026-11-11)
+
+Every family of the TODO line, checked against the code (re-checked 2026-11-12, after the
+sections below were merged). "Have" means it existed before this spec; a section number
+is the gap that section filled.
+
+| Family         | Conversions                                                                                                                                                    | State                                                         |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Documents      | Word ↔ ODT, RTF, TXT, Markdown, HTML (Docs Save As); Word → PDF, HTML page, pictures (Docs Export); PDF → Word, Excel, PowerPoint, PNG, text; merge, split PDF | have                                                          |
+|                | Word and Markdown → EPUB                                                                                                                                       | 9                                                             |
+|                | pictures → PDF: AVIF, TIFF, HEIC, PSD, JPEG orientation; `.txt` → Docs                                                                                         | 8                                                             |
+| Sheets         | xlsx ↔ CSV, TSV, ODS, XLS; → PDF                                                                                                                               | have                                                          |
+|                | JSON ↔ table, → HTML                                                                                                                                           | 6                                                             |
+| Slides         | pptx → PDF, PNG, MP4 video, ODP, HTML                                                                                                                          | have                                                          |
+|                | all pages as one ZIP, handouts (Word), Design → PowerPoint and Word; paste a table                                                                             | 7                                                             |
+|                | PDF → PowerPoint                                                                                                                                               | have (PDF Export)                                             |
+| Pictures       | format to format (Image Save As), SVG → PNG (Open with Image)                                                                                                  | have                                                          |
+|                | Image size, quality, ICO and BMP out, GIF frames                                                                                                               | 3 (picture-editor.md, Formats)                                |
+|                | batch convert, resize, compress                                                                                                                                | 4                                                             |
+| Audio, video   | sound: WAV, FLAC, MP3, M4A, Ogg/Opus (Audio Save As); video: WebM, MP4, GIF, a frame as PNG, the sound in Audio (Open with)                                    | have (audio.md, viewers.md)                                   |
+| E-books        | EPUB, MOBI, AZW3, FB2, FBZ, CBZ → EPUB, AZW3, PDF, DOCX (E-book viewer Save As)                                                                                | have (viewers.md, E-book)                                     |
+| Data           | JSON ↔ YAML ↔ TOML, XML, CSV                                                                                                                                   | 5                                                             |
+| Subtitles      | SRT ↔ WebVTT                                                                                                                                                   | 5                                                             |
+| Text encodings | GBK, Big5, Shift-JIS, EUC-KR, UTF-16 → UTF-8 and back; CRLF ↔ LF                                                                                               | 1                                                             |
+| Unknown files  | text in Code & Text, else magic bytes with the app, else a read-only hex viewer                                                                                | 2; an editable hex editor is Beta (TODO.md, Beta, Hex viewer) |
+
 ## Rules
 
 - **Keep it simple, keep it light.** Our own small code first; else the smallest
