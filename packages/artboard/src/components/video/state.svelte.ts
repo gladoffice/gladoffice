@@ -4,12 +4,13 @@
 // of it is saved in the document; the fold and the zoom are kept in this browser.
 import type { PaneSize } from '../panels/paneSize'
 
-/** the panel's height, transport bar included (Splitter keeps it per document kind) */
+/** the panel's height, transport bar included (Splitter keeps it per document kind); by
+ *  default it shows a scene's one element row, the Captions row and the three audio lanes */
 export const TIMELINE: PaneSize = {
   name: 'timeline-height',
   min: 120,
   max: 640,
-  default: 260,
+  default: 304,
   step: 16,
 }
 
