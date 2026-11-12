@@ -69,4 +69,7 @@ export function sanitizeModel3d(el: Model3dElement): void {
     delete el.pptx
   if (el.interactive !== true) delete el.interactive
   if (el.autoRotate !== true) delete el.autoRotate
+  // a video's 3D clip (scene3d.md, Video): within ±360 degrees a second, 0 dropped
+  if (finite(el.turn) && el.turn !== 0) el.turn = clamp(el.turn, -360, 360)
+  else delete el.turn
 }

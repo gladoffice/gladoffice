@@ -615,7 +615,17 @@ const decoderFile =
 const model3dLazyModule =
   /node_modules\/three\/|packages\/scene3d-core\/src\/|apps\/scene3d\/src\/|packages\/model-library\/|packages\/artboard\/src\/model3d\/(?:(?:draw|live|insert|linked)\.ts$|site\/)/
 
-/** Errors for any lazy part of the 3D model element in the shell or a design kind's or Docs' first open */
+/**
+ * core's plain-number parts of a 3D model (`./embed`'s camera and GLB reader): allowed only
+ * in a video's first open, whose stage tells a moving 3D clip from its poster (video.md, 12);
+ * Docs, Design and Slides load them on use (docs-model3d.md, scene3d-embed.md)
+ */
+const model3dEagerInVideo = /packages\/scene3d-core\/src\/embed\/(?:camera|glb|index)\.ts$/
+
+const isVideoPanel = (id) =>
+  /packages\/artboard\/src\/components\/video\//.test(id.replaceAll('\\', '/'))
+
+/** Errors for any lazy part of the 3D model element in the shell or a design kind's, a video's or Docs' first open */
 export function model3dLazyErrors(report) {
   const errors = []
   const opens = [
@@ -623,11 +633,21 @@ export function model3dLazyErrors(report) {
     ['design', report.firstOpen?.design ?? []],
     ['slides', report.firstOpen?.slides ?? []],
     ['docs', report.firstOpen?.docs ?? []],
+    // a video's first open (video.md, 12): Design's (above) and the timeline's and its stage's chunks
+    [
+      'video',
+      Object.entries(report.modules ?? {})
+        .filter(([file, ids]) => !file.startsWith('worker:') && ids.some(isVideoPanel))
+        .map(([file]) => file),
+    ],
   ]
   for (const [where, files] of opens)
     for (const file of new Set(files))
       for (const id of report.modules?.[file] ?? [])
-        if (model3dLazyModule.test(id.replaceAll('\\', '/')))
+        if (
+          model3dLazyModule.test(id.replaceAll('\\', '/')) &&
+          !(where === 'video' && model3dEagerInVideo.test(id.replaceAll('\\', '/')))
+        )
           errors.push(`A part of the 3D model element loaded on use entered ${where}: ${id}`)
   return errors
 }

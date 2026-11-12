@@ -273,6 +273,19 @@ describe('3D models', () => {
     expect(back.pptx).toBeUndefined()
   })
 
+  it("a 3D clip's turn is saved in .glad, cut to ±360, and dropped when it is 0 or not a number", () => {
+    const doc = createDocument({ width: 1000, height: 800 })
+    const read = (turn: unknown) => {
+      doc.pages[0]!.elements = [{ ...model(), turn } as unknown as Model3dElement]
+      return (parseGladOfficeFile(serializeDoc(doc)).pages[0]!.elements[0] as Model3dElement).turn
+    }
+    expect(read(-45)).toBe(-45)
+    expect(read(1000)).toBe(360)
+    expect(read(-720)).toBe(-360)
+    expect(read(0)).toBeUndefined()
+    expect(read('fast')).toBeUndefined()
+  })
+
   it('Model3dBody shows the poster, and a stand-in without one', () => {
     const el = model({ poster: 'data:image/png;base64,AAAA' })
     el.posterOf = posterKey(el)

@@ -168,7 +168,8 @@ programs the poster:
   loader `model3d-load.ts`) and `Model3dTurn.svelte`.
 - `tools/check-web-build.mjs` (`model3dLazyErrors`) checks Docs' first open as well as
   Design's and Slides', and allows no module of `scene3d-core/src/` there (`./embed`
-  included).
+  included; only a video's first open may hold `./embed`'s camera and GLB reader,
+  video.md).
 
 ## AI and outside agents
 

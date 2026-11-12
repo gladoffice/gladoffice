@@ -481,6 +481,7 @@ export default {
   'Add a supporting line of body text': 'Añade una línea de texto de apoyo',
   'Font combinations': 'Combinaciones de fuentes',
   'Could not import {name}': 'No se pudo importar {name}',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: 'Subidas',
   'Upload images': 'Subir imágenes',
   'or drop files here': 'o suelta archivos aquí',

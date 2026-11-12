@@ -1468,6 +1468,43 @@ test("three.js and the 3D model element's lazy parts stay out of Design's and Sl
   ])
 })
 
+test("three.js and the 3D clip stay out of a video's first open", () => {
+  // video.md, 12: the timeline and its preview stage load the 3D clip with import()
+  const report = {
+    modules: {
+      'assets/artboard.js': ['/r/packages/artboard/src/model3d/camera.ts'],
+      'assets/timeline.js': [
+        '/r/packages/artboard/src/components/video/Timeline.svelte',
+        '/r/packages/artboard/src/components/video/stage-model3d.ts',
+        '/r/packages/scene3d-core/src/embed/glb.ts',
+      ],
+      'assets/clip.js': [
+        '/r/packages/scene3d-core/src/embed/clip.ts',
+        '/r/node_modules/three/build/three.core.js',
+      ],
+      // the export's worker may load it on use
+      'worker:assets/video.worker.js': [
+        '/r/packages/artboard/src/components/video/stage-model3d.ts',
+        '/r/node_modules/three/build/three.core.js',
+      ],
+    },
+    firstOpen: { design: ['assets/artboard.js'] },
+  }
+  assert.deepEqual(model3dLazyErrors(report), [])
+  const errors = model3dLazyErrors({
+    ...report,
+    modules: {
+      ...report.modules,
+      'assets/timeline.js': [
+        ...report.modules['assets/timeline.js'],
+        ...report.modules['assets/clip.js'],
+      ],
+    },
+  })
+  assert.equal(errors.length, 2)
+  assert.match(errors.join(), /entered video: .*embed\/clip\.ts/)
+})
+
 test('the website model viewer is its own chunk within 200 KiB Brotli', () => {
   const viewer = '/r/packages/artboard/src/model3d/site/viewer.ts'
   const report = {
