@@ -22,6 +22,5 @@ export default {
   method: 'รายการนี้ถูกบีบอัดด้วยวิธีที่ GladOffice ไม่สามารถแตกไฟล์ได้',
   tooLargeEntry: 'รายการนี้ใหญ่เกินกว่าจะแตกไฟล์',
   tooLargeArchive: 'ไฟล์เก็บถาวรนี้ใหญ่เกินกว่าจะเปิด',
-  skipped:
-    '{count, plural, one {# entry could not be unpacked and was left out:} other {# entries could not be unpacked and were left out:}} {names}',
+  skipped: '{count, plural, other {ข้าม # รายการที่ไม่สามารถแตกไฟล์ได้:}} {names}',
 } satisfies Record<keyof typeof en, string>

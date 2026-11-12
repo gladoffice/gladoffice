@@ -22,7 +22,8 @@ export default {
   editFrame: 'Править кадр в редакторе изображений',
   cannotPlay: 'Это видео нельзя воспроизвести в этом браузере',
   saveFailed: 'Не удалось сохранить это видео в таком формате',
-  noSound: 'This browser cannot encode the sound for {format}: the saved video has no sound',
+  noSound:
+    'Этот браузер не может закодировать звук для {format}: в сохранённом видео не будет звука',
   scaledDown:
-    'This browser cannot encode {format} at this video size: it was saved at {width} × {height}',
+    'Этот браузер не может закодировать {format} при таком размере видео: оно сохранено в размере {width} × {height}',
 } satisfies Record<keyof typeof en, string>

@@ -22,7 +22,8 @@ export default {
   editFrame: 'Modifica fotogramma in Immagine',
   cannotPlay: 'Questo video non può essere riprodotto in questo browser',
   saveFailed: 'Impossibile salvare questo video in questo formato',
-  noSound: 'This browser cannot encode the sound for {format}: the saved video has no sound',
+  noSound:
+    'Questo browser non riesce a codificare l’audio per {format}: il video salvato non ha audio',
   scaledDown:
-    'This browser cannot encode {format} at this video size: it was saved at {width} × {height}',
+    'Questo browser non riesce a codificare {format} a questa dimensione video: è stato salvato a {width} × {height}',
 } satisfies Record<keyof typeof en, string>

@@ -22,7 +22,7 @@ export default {
   editFrame: 'Upravit snímek v editoru obrázků',
   cannotPlay: 'Toto video nelze v tomto prohlížeči přehrát',
   saveFailed: 'Toto video se nepodařilo uložit v tomto formátu',
-  noSound: 'This browser cannot encode the sound for {format}: the saved video has no sound',
+  noSound: 'Tento prohlížeč nedokáže zakódovat zvuk pro {format}: uložené video nemá zvuk',
   scaledDown:
-    'This browser cannot encode {format} at this video size: it was saved at {width} × {height}',
+    'Tento prohlížeč nedokáže zakódovat {format} v této velikosti videa: uloženo v rozlišení {width} × {height}',
 } satisfies Record<keyof typeof en, string>

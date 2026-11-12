@@ -24,5 +24,5 @@ export default {
   tooLargeEntry: 'Este item é grande demais para ser extraído.',
   tooLargeArchive: 'Este arquivo compactado é grande demais para ser aberto.',
   skipped:
-    '{count, plural, one {# entry could not be unpacked and was left out:} other {# entries could not be unpacked and were left out:}} {names}',
+    '{count, plural, one {# item não pôde ser extraído e foi ignorado:} many {# de itens não puderam ser extraídos e foram ignorados:} other {# itens não puderam ser extraídos e foram ignorados:}} {names}',
 } satisfies Record<keyof typeof en, string>

@@ -23,5 +23,5 @@ export default {
   tooLargeEntry: 'यह प्रविष्टि निकालने के लिए बहुत बड़ी है।',
   tooLargeArchive: 'यह आर्काइव खोलने के लिए बहुत बड़ा है।',
   skipped:
-    '{count, plural, one {# entry could not be unpacked and was left out:} other {# entries could not be unpacked and were left out:}} {names}',
+    '{count, plural, one {# प्रविष्टि को निकाला नहीं जा सका और छोड़ दिया गया:} other {# प्रविष्टियों को निकाला नहीं जा सका और छोड़ दिया गया:}} {names}',
 } satisfies Record<keyof typeof en, string>

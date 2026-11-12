@@ -24,5 +24,5 @@ export default {
   tooLargeEntry: 'Tato položka je příliš velká k rozbalení.',
   tooLargeArchive: 'Tento archiv je příliš velký k otevření.',
   skipped:
-    '{count, plural, one {# entry could not be unpacked and was left out:} other {# entries could not be unpacked and were left out:}} {names}',
+    '{count, plural, one {# položku se nepodařilo rozbalit a byla vynechána:} few {# položky se nepodařilo rozbalit a byly vynechány:} many {# položky se nepodařilo rozbalit a bylo vynecháno:} other {# položek se nepodařilo rozbalit a bylo vynecháno:}} {names}',
 } satisfies Record<keyof typeof en, string>

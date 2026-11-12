@@ -22,7 +22,7 @@ export default {
   editFrame: 'แก้ไขเฟรมในรูปภาพ',
   cannotPlay: 'เบราว์เซอร์นี้ไม่สามารถเล่นวิดีโอนี้ได้',
   saveFailed: 'ไม่สามารถบันทึกวิดีโอนี้ในรูปแบบนี้ได้',
-  noSound: 'This browser cannot encode the sound for {format}: the saved video has no sound',
+  noSound: 'เบราว์เซอร์นี้ไม่สามารถเข้ารหัสเสียงสำหรับ {format} ได้ วิดีโอที่บันทึกจะไม่มีเสียง',
   scaledDown:
-    'This browser cannot encode {format} at this video size: it was saved at {width} × {height}',
+    'เบราว์เซอร์นี้ไม่สามารถเข้ารหัส {format} ที่ขนาดวิดีโอนี้ได้ จึงบันทึกที่ {width} × {height}',
 } satisfies Record<keyof typeof en, string>

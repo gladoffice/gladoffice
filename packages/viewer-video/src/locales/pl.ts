@@ -22,7 +22,8 @@ export default {
   editFrame: 'Edytuj klatkę w edytorze obrazów',
   cannotPlay: 'Ten film nie może być odtworzony w tej przeglądarce',
   saveFailed: 'Nie można zapisać tego filmu w tym formacie',
-  noSound: 'This browser cannot encode the sound for {format}: the saved video has no sound',
+  noSound:
+    'Ta przeglądarka nie może zakodować dźwięku dla formatu {format}: zapisany film nie ma dźwięku',
   scaledDown:
-    'This browser cannot encode {format} at this video size: it was saved at {width} × {height}',
+    'Ta przeglądarka nie może zakodować formatu {format} przy tym rozmiarze filmu: zapisano w rozmiarze {width} × {height}',
 } satisfies Record<keyof typeof en, string>
