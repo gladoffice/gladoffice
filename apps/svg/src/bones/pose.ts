@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: Apache-2.0
+// Bone poses, IK and the matrices of attached parts (docs/spec/svg-bones.md, Model).
+// The canvas, every exporter and the tests use these numbers.
+import { getNodeParentWorldMatrix, invertMatrix, multiplyMatrices } from '../model/geometry'
+import type { Matrix } from '../model/geometry'
+import type { NodeId } from '../model/types'
+import { sampleTrack } from '../engine/sample'
+import { solveOneBone, solveTwoBone } from './ik'
+import type { BoneId, BoneLocal, BoneProject, IkConstraint, Pose } from './types'
+
+export const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
+
+const BONE_PROPERTIES = new Set(['x', 'y', 'rotation'])
+
+/** `translate(x, y) · rotate(rotation)`. */
+export function boneLocalMatrix(local: BoneLocal): Matrix {
+  const radians = (local.rotation * Math.PI) / 180
+  const cos = Math.cos(radians)
+  const sin = Math.sin(radians)
+  return { a: cos, b: sin, c: -sin, d: cos, e: local.x, f: local.y }
+}
+
+export function isIdentityMatrix(matrix: Matrix, tolerance = 1e-9): boolean {
+  return Math.abs(matrix.a - 1) <= tolerance && Math.abs(matrix.b) <= tolerance
+    && Math.abs(matrix.c) <= tolerance && Math.abs(matrix.d - 1) <= tolerance
+    && Math.abs(matrix.e) <= tolerance && Math.abs(matrix.f) <= tolerance
+}
+
+/** Every bone id once: `boneOrder` first, then any bone it misses. */
+export function orderedBoneIds(project: BoneProject): BoneId[] {
+  const bones = project.bones ?? {}
+  const ids = (project.boneOrder ?? []).filter((id) => bones[id])
+  const seen = new Set(ids)
+  for (const id of Object.keys(bones)) if (!seen.has(id)) ids.push(id)
+  return [...new Set(ids)]
+}
+
+/** The constraints that can be solved: bones and target exist, the chain is linked, the target is outside it. */
+export function validIk(project: BoneProject): IkConstraint[] {
+  const bones = project.bones ?? {}
+  return (project.ik ?? []).filter((constraint) => {
+    if (!bones[constraint.targetId] || constraint.boneIds.includes(constraint.targetId)) return false
+    if (!constraint.boneIds.every((id) => bones[id])) return false
+    return constraint.boneIds.length === 1 || bones[constraint.boneIds[1]].parentId === constraint.boneIds[0]
+  })
+}
+
+/** The bones whose rotation is driven by IK. */
+export function ikBoneIds(project: BoneProject): Set<BoneId> {
+  return new Set(validIk(project).flatMap((constraint) => constraint.boneIds))
+}
+
+/** The bones' own values: the setup pose. */
+export function setupPose(project: BoneProject): Pose {
+  const pose: Pose = {}
+  for (const [id, item] of Object.entries(project.bones ?? {})) {
+    pose[id] = { x: item.x, y: item.y, rotation: item.rotation }
+  }
+  return pose
+}
+
+/** World matrices of every bone, parents first. A bone with a missing parent, or one closing a cycle, is a root. */
+export function boneWorldMatrices(project: BoneProject, pose: Pose): Map<BoneId, Matrix> {
+  const bones = project.bones ?? {}
+  const result = new Map<BoneId, Matrix>()
+  const visiting = new Set<BoneId>()
+
+  const visit = (id: BoneId): Matrix => {
+    const known = result.get(id)
+    if (known) return known
+    const item = bones[id]
+    visiting.add(id)
+    const parentId = item.parentId
+    const parent = parentId && bones[parentId] && !visiting.has(parentId) ? visit(parentId) : IDENTITY
+    visiting.delete(id)
+    const matrix = multiplyMatrices(parent, boneLocalMatrix(pose[id] ?? item))
+    result.set(id, matrix)
+    return matrix
+  }
+
+  for (const id of orderedBoneIds(project)) visit(id)
+  return result
+}
+
+function solveIk(project: BoneProject, pose: Pose): Pose {
+  const bones = project.bones ?? {}
+  let solved = pose
+  for (const constraint of validIk(project)) {
+    const world = boneWorldMatrices(project, solved)
+    const targetWorld = world.get(constraint.targetId)!
+    const target = { x: targetWorld.e, y: targetWorld.f }
+    const [firstId, secondId] = constraint.boneIds
+    const parentId = bones[firstId].parentId
+    const parentWorld = (parentId && world.get(parentId)) || IDENTITY
+    const first = solved[firstId]
+    if (secondId === undefined) {
+      solved = { ...solved, [firstId]: { ...first, rotation: solveOneBone(parentWorld, first, target) } }
+      continue
+    }
+    const second = solved[secondId]
+    const rotations = solveTwoBone(parentWorld, first, second, bones[secondId].length, target, constraint.bend)
+    solved = {
+      ...solved,
+      [firstId]: { ...first, rotation: rotations.a },
+      [secondId]: { ...second, rotation: rotations.b },
+    }
+  }
+  return solved
+}
+
+/** The pose at `timeMs`: bone tracks sampled over the setup pose, then the IK constraints in order. */
+export function poseAt(project: BoneProject, timeMs: number): Pose {
+  const bones = project.bones ?? {}
+  const driven = ikBoneIds(project)
+  const pose = setupPose(project)
+  for (const track of project.tracks) {
+    const id = track.boneId
+    if (!id || !bones[id] || !BONE_PROPERTIES.has(track.property) || track.keyframes.length === 0) continue
+    if (track.property === 'rotation' && driven.has(id)) continue
+    const value = sampleTrack(track, timeMs)
+    if (typeof value !== 'number' || !Number.isFinite(value)) continue
+    pose[id] = { ...pose[id], [track.property]: value }
+  }
+  return solveIk(project, pose)
+}
+
+function partMatrixWith(
+  project: BoneProject,
+  nodeId: NodeId,
+  now: Map<BoneId, Matrix>,
+  setup: Map<BoneId, Matrix>,
+): Matrix {
+  const boneId = project.nodes[nodeId]?.boneId
+  const current = boneId ? now.get(boneId) : undefined
+  const inverse = boneId ? invertMatrix(setup.get(boneId) ?? IDENTITY) : null
+  if (!current || !inverse) return IDENTITY
+  const delta = multiplyMatrices(current, inverse)
+  if (isIdentityMatrix(delta)) return IDENTITY
+  const parent = getNodeParentWorldMatrix(project, nodeId)
+  if (isIdentityMatrix(parent, 0)) return delta
+  const parentInverse = invertMatrix(parent)
+  if (!parentInverse) return IDENTITY
+  return multiplyMatrices(multiplyMatrices(parentInverse, delta), parent)
+}
+
+/**
+ * The extra matrix in front of an attached node's own matrix: `P⁻¹ · D · P` with
+ * `D = W(pose) · W(setup)⁻¹` and `P` the node's parent group chain. Identity when the node
+ * is not attached or the bone is in its setup place.
+ */
+export function partMatrix(project: BoneProject, nodeId: NodeId, pose: Pose): Matrix {
+  return partMatrixWith(
+    project,
+    nodeId,
+    boneWorldMatrices(project, pose),
+    boneWorldMatrices(project, setupPose(project)),
+  )
+}
+
+/** `partMatrix` at `timeMs` for every attached node; identities are left out. */
+export function partMatrices(project: BoneProject, timeMs: number): Map<NodeId, Matrix> {
+  const result = new Map<NodeId, Matrix>()
+  const attached = Object.values(project.nodes).filter((node) => node.boneId)
+  if (attached.length === 0) return result
+  const now = boneWorldMatrices(project, poseAt(project, timeMs))
+  const setup = boneWorldMatrices(project, setupPose(project))
+  for (const node of attached) {
+    const matrix = partMatrixWith(project, node.id, now, setup)
+    if (!isIdentityMatrix(matrix)) result.set(node.id, matrix)
+  }
+  return result
+}
