@@ -42,7 +42,10 @@
   }
 </script>
 
-<section class="property-section shape-property-section foreign-properties" aria-labelledby="foreign-properties-heading">
+<section
+  class="property-section shape-property-section foreign-properties"
+  aria-labelledby="foreign-properties-heading"
+>
   <h2 id="foreign-properties-heading">{t('props.foreign')}</h2>
   <div class="foreign-tag-row">
     <span>{t('props.foreign.tag')}</span>
@@ -52,6 +55,8 @@
     <span>{t('props.foreign.markup')}</span>
     <textarea rows={8} spellcheck={false} bind:value={markup}></textarea>
   </label>
-  {#if invalid}<p class="foreign-markup-error" role="alert">{t('props.foreign.invalidMarkup')}</p>{/if}
+  {#if invalid}<p class="foreign-markup-error" role="alert">
+      {t('props.foreign.invalidMarkup')}
+    </p>{/if}
   <button class="foreign-apply" type="button" onclick={apply}>{t('props.foreign.apply')}</button>
 </section>

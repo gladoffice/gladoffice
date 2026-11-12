@@ -117,7 +117,8 @@ export default {
   'props.pathData': 'Path d',
 
   'nodeEdit.hintSelectPath': 'Chọn một đường dẫn để chỉnh sửa các node của nó',
-  'nodeEdit.hintUnparsable': 'Không thể phân tích dữ liệu của đường dẫn này; đường dẫn được giữ nguyên.',
+  'nodeEdit.hintUnparsable':
+    'Không thể phân tích dữ liệu của đường dẫn này; đường dẫn được giữ nguyên.',
   'nodeEdit.corner': 'Góc',
   'nodeEdit.smooth': 'Mượt',
   'nodeEdit.symmetric': 'Đối xứng',
@@ -126,7 +127,8 @@ export default {
   'nodeEdit.closePath': 'Đóng đường dẫn',
   'nodeEdit.openPath': 'Mở đường dẫn',
   'nodeEdit.keyframeSkipped': '1 keyframe có cấu trúc đường dẫn khác nên không được thay đổi',
-  'nodeEdit.keyframesSkipped': '{count} keyframe có cấu trúc đường dẫn khác nên không được thay đổi',
+  'nodeEdit.keyframesSkipped':
+    '{count} keyframe có cấu trúc đường dẫn khác nên không được thay đổi',
   'props.text': 'Văn bản',
   'props.content': 'Nội dung',
   'props.font': 'Phông chữ',
@@ -191,7 +193,8 @@ export default {
   'timeline.expandTracks': 'Mở rộng các track hoạt ảnh của {name}',
   'timeline.collapseTracks': 'Thu gọn các track hoạt ảnh của {name}',
   'timeline.keyframeCount': '{count} keyframe',
-  'timeline.noKeyframes': 'Chưa có keyframe. Hãy dùng biểu tượng hình thoi của thuộc tính hoặc tự động keyframe.',
+  'timeline.noKeyframes':
+    'Chưa có keyframe. Hãy dùng biểu tượng hình thoi của thuộc tính hoặc tự động keyframe.',
   'timeline.emptyHint': 'Nhấn ◆ bên cạnh một thuộc tính để thêm keyframe',
   'timeline.keyframeAria': 'Keyframe {property} tại {time} mili giây',
   'timeline.keyframeTitle': '{property} · {time} ms',
@@ -290,13 +293,10 @@ export default {
   'export.png.backgroundColorAria': 'Màu nền tùy chỉnh',
   'export.png.output': 'Đầu ra',
 
-
   'toast.notifications': 'Thông báo',
   'toast.dismiss': 'Đóng thông báo',
   'toast.openFailed': 'Không thể mở tệp đó.',
   'toast.importLottieFailed': 'Không thể nhập tệp Lottie đó.',
-
-
 
   'io.importedLottieName': 'Lottie đã nhập',
 
@@ -395,7 +395,8 @@ export default {
 
   'io.project.unknownField': 'Đã bỏ qua trường không xác định “{path}”.',
   'io.svg.malformedTransform': 'Đã bỏ qua transform sai định dạng trên {label}.',
-  'io.svg.unsupportedTransform': 'Đã bỏ qua transform {name} không được hỗ trợ hoặc sai định dạng trên {label}.',
+  'io.svg.unsupportedTransform':
+    'Đã bỏ qua transform {name} không được hỗ trợ hoặc sai định dạng trên {label}.',
   'io.svg.invalidNumber': 'Giá trị số không hợp lệ cho {label}; đã dùng {fallback}.',
   'io.svg.unsupportedColor': 'Màu “{value}” không được hỗ trợ trên {label}; đã dùng màu đen.',
   'io.svg.malformedStyle': 'Đã bỏ qua style nội tuyến sai định dạng trên <{element}>.',
@@ -403,59 +404,95 @@ export default {
   'io.svg.invalidLineCap': 'stroke-linecap không hợp lệ trên {label}; đã dùng “{fallback}”.',
   'io.svg.invalidLineJoin': 'stroke-linejoin không hợp lệ trên {label}; đã dùng “{fallback}”.',
   'io.svg.invalidTextAnchor': 'text-anchor không hợp lệ trên {label}; đã dùng “{fallback}”.',
-  'io.svg.missingGradient': 'Thiếu gradient tuyến tính #{id} được {label} tham chiếu; đã dùng không có màu.',
+  'io.svg.missingGradient':
+    'Thiếu gradient tuyến tính #{id} được {label} tham chiếu; đã dùng không có màu.',
   'io.svg.unmatchedPoint': 'Đã bỏ qua một tọa độ lẻ trong các điểm của {label}.',
   'io.svg.duplicateId': 'ID SVG “{id}” bị trùng nên đã được thay thế.',
   'io.svg.unsupportedElement': 'Đã bỏ qua phần tử <{element}> không được hỗ trợ.',
-  'io.svg.invalidViewBox': 'viewBox của SVG không hợp lệ; đã dùng chiều rộng và chiều cao thay thế.',
-  'io.svg.singularTransform': 'Ma trận transform trên {label} là ma trận suy biến và đã được xấp xỉ.',
-  'io.svg.foreignPreserved': '{count} phần tử mà trình chỉnh sửa không thể mô hình hóa đã được giữ lại dưới dạng lớp ngoại lai.',
+  'io.svg.invalidViewBox':
+    'viewBox của SVG không hợp lệ; đã dùng chiều rộng và chiều cao thay thế.',
+  'io.svg.singularTransform':
+    'Ma trận transform trên {label} là ma trận suy biến và đã được xấp xỉ.',
+  'io.svg.foreignPreserved':
+    '{count} phần tử mà trình chỉnh sửa không thể mô hình hóa đã được giữ lại dưới dạng lớp ngoại lai.',
   'io.svg.definitionHoisted': '{count} định nghĩa đã được chuyển vào <defs>.',
-  'io.svg.cssUnsupported': 'Các quy tắc CSS không được hỗ trợ đã được giữ lại dưới dạng stylesheet: {selectors}.',
+  'io.svg.cssUnsupported':
+    'Các quy tắc CSS không được hỗ trợ đã được giữ lại dưới dạng stylesheet: {selectors}.',
   'io.svg.scriptStripped': 'Đã gỡ script và trình xử lý sự kiện khỏi markup được nhập.',
-  'io.svg.scriptPreserved': 'Một phần tử <script> ở cấp gốc đã được giữ trong phần đầu tài liệu; nó không chạy trong trình chỉnh sửa.',
-  'io.svg.changedOutside': 'Tệp này đã được thay đổi trong ứng dụng khác nên được mở từ bản vẽ và hoạt ảnh trên dòng thời gian đã bị bỏ.',
+  'io.svg.scriptPreserved':
+    'Một phần tử <script> ở cấp gốc đã được giữ trong phần đầu tài liệu; nó không chạy trong trình chỉnh sửa.',
+  'io.svg.changedOutside':
+    'Tệp này đã được thay đổi trong ứng dụng khác nên được mở từ bản vẽ và hoạt ảnh trên dòng thời gian đã bị bỏ.',
 
-  'io.lottie.nonNumericAnimation': 'Hoạt ảnh “{property}” trên node “{node}” chứa giá trị không phải số nên đã bị bỏ qua.',
-  'io.lottie.resampledTracks': 'Các hoạt ảnh “{first}” và “{second}” trên node “{node}” dùng thời điểm keyframe khác nhau nên đã được lấy mẫu lại theo hợp của chúng.',
-  'io.lottie.combinedEasing': 'Các hoạt ảnh “{first}” và “{second}” trên node “{node}” dùng easing khác nhau nên đã được kết hợp bằng easing của “{first}”.',
-  'io.lottie.malformedPath': 'Dữ liệu đường dẫn trên node “{node}” sai định dạng và đã được xuất thành đường dẫn trống.',
-  'io.lottie.multipleSubpaths': 'Node đường dẫn “{node}” chứa nhiều đường dẫn con; chỉ đường dẫn con đầu tiên được xuất.',
-  'io.lottie.nonPathAnimation': 'Hoạt ảnh “pathD” trên node “{node}” chứa giá trị không phải đường dẫn nên đã bị bỏ qua.',
-  'io.lottie.incompatibleTopology': 'Hoạt ảnh đường dẫn trên node “{node}” có cấu trúc đỉnh không tương thích và đã được xuất dưới dạng keyframe giữ.',
-  'io.lottie.gradientApproximation': 'Gradient {target} trên node “{node}” đã được xấp xỉ bằng điểm dừng đầu tiên của nó.',
-  'io.lottie.invalidGradientStop': 'Điểm dừng gradient {target} đầu tiên trên node “{node}” có màu không hợp lệ nên đã bị bỏ qua.',
-  'io.lottie.invalidPaint': 'Màu {target} “{color}” trên node “{node}” không hợp lệ nên đã bị bỏ qua.',
-  'io.lottie.nonColorAnimation': 'Hoạt ảnh “{property}” trên node “{node}” chứa giá trị không phải màu nên đã bị bỏ qua.',
-  'io.lottie.invalidColorAnimation': 'Hoạt ảnh “{property}” trên node “{node}” chứa màu không hợp lệ nên đã bị bỏ qua.',
-  'io.lottie.fixedColorAlpha': 'Alpha màu hoạt ảnh trên node “{node}” đã được xấp xỉ bằng độ mờ đục màu tô cố định.',
-  'io.lottie.unsupportedNode': 'Node {type} “{node}” không được tập con Lottie hỗ trợ nên đã bị bỏ qua.',
-  'io.lottie.foreignSkipped': 'Phần tử ngoại lai “{node}” không được tập con Lottie hỗ trợ nên đã bị bỏ qua.',
-  'io.lottie.attrsIgnored': 'Các thuộc tính cắt, mặt nạ và bộ lọc không được tập con Lottie hỗ trợ nên đã bị bỏ qua.',
+  'io.lottie.nonNumericAnimation':
+    'Hoạt ảnh “{property}” trên node “{node}” chứa giá trị không phải số nên đã bị bỏ qua.',
+  'io.lottie.resampledTracks':
+    'Các hoạt ảnh “{first}” và “{second}” trên node “{node}” dùng thời điểm keyframe khác nhau nên đã được lấy mẫu lại theo hợp của chúng.',
+  'io.lottie.combinedEasing':
+    'Các hoạt ảnh “{first}” và “{second}” trên node “{node}” dùng easing khác nhau nên đã được kết hợp bằng easing của “{first}”.',
+  'io.lottie.malformedPath':
+    'Dữ liệu đường dẫn trên node “{node}” sai định dạng và đã được xuất thành đường dẫn trống.',
+  'io.lottie.multipleSubpaths':
+    'Node đường dẫn “{node}” chứa nhiều đường dẫn con; chỉ đường dẫn con đầu tiên được xuất.',
+  'io.lottie.nonPathAnimation':
+    'Hoạt ảnh “pathD” trên node “{node}” chứa giá trị không phải đường dẫn nên đã bị bỏ qua.',
+  'io.lottie.incompatibleTopology':
+    'Hoạt ảnh đường dẫn trên node “{node}” có cấu trúc đỉnh không tương thích và đã được xuất dưới dạng keyframe giữ.',
+  'io.lottie.gradientApproximation':
+    'Gradient {target} trên node “{node}” đã được xấp xỉ bằng điểm dừng đầu tiên của nó.',
+  'io.lottie.invalidGradientStop':
+    'Điểm dừng gradient {target} đầu tiên trên node “{node}” có màu không hợp lệ nên đã bị bỏ qua.',
+  'io.lottie.invalidPaint':
+    'Màu {target} “{color}” trên node “{node}” không hợp lệ nên đã bị bỏ qua.',
+  'io.lottie.nonColorAnimation':
+    'Hoạt ảnh “{property}” trên node “{node}” chứa giá trị không phải màu nên đã bị bỏ qua.',
+  'io.lottie.invalidColorAnimation':
+    'Hoạt ảnh “{property}” trên node “{node}” chứa màu không hợp lệ nên đã bị bỏ qua.',
+  'io.lottie.fixedColorAlpha':
+    'Alpha màu hoạt ảnh trên node “{node}” đã được xấp xỉ bằng độ mờ đục màu tô cố định.',
+  'io.lottie.unsupportedNode':
+    'Node {type} “{node}” không được tập con Lottie hỗ trợ nên đã bị bỏ qua.',
+  'io.lottie.foreignSkipped':
+    'Phần tử ngoại lai “{node}” không được tập con Lottie hỗ trợ nên đã bị bỏ qua.',
+  'io.lottie.attrsIgnored':
+    'Các thuộc tính cắt, mặt nạ và bộ lọc không được tập con Lottie hỗ trợ nên đã bị bỏ qua.',
   'io.lottie.expressionIgnored': 'Biểu thức tại {path} không được hỗ trợ và đã bị bỏ qua.',
   'io.lottie.splitPosition': 'Vị trí tách theo chiều tại {path}.p đã được gộp thành các track x/y.',
-  'io.lottie.animatedAnchor': 'Điểm neo hoạt ảnh tại {path}.a không được hỗ trợ; đã dùng giá trị đầu tiên của nó.',
+  'io.lottie.animatedAnchor':
+    'Điểm neo hoạt ảnh tại {path}.a không được hỗ trợ; đã dùng giá trị đầu tiên của nó.',
   'io.lottie.skewIgnored': 'Biến đổi nghiêng (skew) tại {path} không được hỗ trợ và đã bị bỏ qua.',
   'io.lottie.duplicateId': 'ID node Lottie “{id}” bị trùng nên đã được thay thế.',
-  'io.lottie.animatedFillOpacity': 'Độ mờ đục màu tô hoạt ảnh tại {path}.o không được hỗ trợ; đã dùng giá trị đầu tiên của nó.',
-  'io.lottie.animatedStrokeOpacity': 'Độ mờ đục nét viền hoạt ảnh tại {path}.o không được hỗ trợ; đã dùng giá trị đầu tiên của nó.',
+  'io.lottie.animatedFillOpacity':
+    'Độ mờ đục màu tô hoạt ảnh tại {path}.o không được hỗ trợ; đã dùng giá trị đầu tiên của nó.',
+  'io.lottie.animatedStrokeOpacity':
+    'Độ mờ đục nét viền hoạt ảnh tại {path}.o không được hỗ trợ; đã dùng giá trị đầu tiên của nó.',
   'io.lottie.unknownLineCap': 'Đầu mút đường không xác định tại {path}.lc đã được thay bằng butt.',
-  'io.lottie.unknownLineJoin': 'Chỗ nối đường không xác định tại {path}.lj đã được thay bằng miter.',
-  'io.lottie.animatedDashLengths': 'Độ dài nét đứt hoạt ảnh tại {path}.d không được hỗ trợ; đã dùng các giá trị đầu tiên của chúng.',
+  'io.lottie.unknownLineJoin':
+    'Chỗ nối đường không xác định tại {path}.lj đã được thay bằng miter.',
+  'io.lottie.animatedDashLengths':
+    'Độ dài nét đứt hoạt ảnh tại {path}.d không được hỗ trợ; đã dùng các giá trị đầu tiên của chúng.',
   'io.lottie.unknownDashEntry': 'Mục nét đứt không xác định “{name}” tại {path}.d đã bị bỏ qua.',
   'io.lottie.unsupportedGradient': 'Hình gradient tại {path} không được hỗ trợ nên đã bị bỏ qua.',
-  'io.lottie.multipleFills': 'Nhiều màu tô tại {path} đã được rút gọn còn màu tô đầu tiên được hỗ trợ.',
-  'io.lottie.multipleStrokes': 'Nhiều nét viền tại {path} đã được rút gọn còn nét viền đầu tiên được hỗ trợ.',
-  'io.lottie.animatedGeometry': 'Hình học {shape} hoạt ảnh tại {path} không được hỗ trợ; đã dùng các giá trị đầu tiên của nó.',
+  'io.lottie.multipleFills':
+    'Nhiều màu tô tại {path} đã được rút gọn còn màu tô đầu tiên được hỗ trợ.',
+  'io.lottie.multipleStrokes':
+    'Nhiều nét viền tại {path} đã được rút gọn còn nét viền đầu tiên được hỗ trợ.',
+  'io.lottie.animatedGeometry':
+    'Hình học {shape} hoạt ảnh tại {path} không được hỗ trợ; đã dùng các giá trị đầu tiên của nó.',
   'io.lottie.unsupportedShape': 'Kiểu hình “{type}” không được hỗ trợ tại {path} đã bị bỏ qua.',
   'io.lottie.unsupportedLayer': 'Lớp {type} “{name}” không được hỗ trợ nên đã bị bỏ qua.',
   'io.lottie.masksIgnored': 'Mặt nạ trên lớp “{name}” không được hỗ trợ và đã bị bỏ qua.',
   'io.lottie.matteIgnored': 'Matte trên lớp “{name}” không được hỗ trợ và đã bị bỏ qua.',
-  'io.lottie.matteSourceIgnored': 'Nguồn matte trên lớp “{name}” không được hỗ trợ và đã bị bỏ qua.',
+  'io.lottie.matteSourceIgnored':
+    'Nguồn matte trên lớp “{name}” không được hỗ trợ và đã bị bỏ qua.',
   'io.lottie.threeDLayer': 'Biến đổi 3D trên lớp “{name}” đã được nhập dưới dạng 2D.',
-  'io.lottie.expressionsIgnored': 'Các biểu thức trên lớp “{name}” không được hỗ trợ và đã bị bỏ qua.',
-  'io.lottie.version': 'Phiên bản Lottie “{version}” nằm ngoài tập con 5.7.x được nhắm đến; các hình được hỗ trợ đã được nhập khi có thể.',
-  'io.lottie.document3d': 'Tài liệu Lottie dùng các lớp 3D; nội dung hình được hỗ trợ đã được nhập dưới dạng 2D.',
+  'io.lottie.expressionsIgnored':
+    'Các biểu thức trên lớp “{name}” không được hỗ trợ và đã bị bỏ qua.',
+  'io.lottie.version':
+    'Phiên bản Lottie “{version}” nằm ngoài tập con 5.7.x được nhắm đến; các hình được hỗ trợ đã được nhập khi có thể.',
+  'io.lottie.document3d':
+    'Tài liệu Lottie dùng các lớp 3D; nội dung hình được hỗ trợ đã được nhập dưới dạng 2D.',
   'io.lottie.unsupportedAsset': '{type} “{id}” không được hỗ trợ nên đã bị bỏ qua.',
-  'io.lottie.fontsSkipped': 'Phông chữ và glyph văn bản của Lottie không được hỗ trợ nên đã bị bỏ qua.',
+  'io.lottie.fontsSkipped':
+    'Phông chữ và glyph văn bản của Lottie không được hỗ trợ nên đã bị bỏ qua.',
 } satisfies Record<EnglishKey, string>

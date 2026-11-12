@@ -120,11 +120,13 @@ describe('node edit actions', () => {
 
   it('nudges the selected anchors by a document-space delta through the scale', () => {
     editor.document.replaceProject(
-      projectWith([createPath({
-        id: 'curve',
-        d: 'M0 0 L100 0 L100 100',
-        transform: { scaleX: 2, scaleY: 2 },
-      })]),
+      projectWith([
+        createPath({
+          id: 'curve',
+          d: 'M0 0 L100 0 L100 100',
+          transform: { scaleX: 2, scaleY: 2 },
+        }),
+      ]),
       true,
     )
     editor.nodeEdit.select([{ nodeId: 'curve', subpath: 0, index: 0 }])
@@ -173,9 +175,12 @@ describe('node edit actions', () => {
   })
 
   it('names the skipped keyframes in singular or plural', () => {
-    const incompatible = (id: string, time: number, value: string) => (
-      { id, time, value, easing: { kind: 'linear' as const } }
-    )
+    const incompatible = (id: string, time: number, value: string) => ({
+      id,
+      time,
+      value,
+      easing: { kind: 'linear' as const },
+    })
     const track: AnimTrack = {
       id: 'track-d',
       nodeId: 'curve',
@@ -193,23 +198,30 @@ describe('node edit actions', () => {
 
     deleteSelectedAnchors(editor)
 
-    expect(editor.toasts.messages.map((entry) => entry.message))
-      .toEqual([{ key: 'nodeEdit.keyframeSkipped' }])
+    expect(editor.toasts.messages.map((entry) => entry.message)).toEqual([
+      { key: 'nodeEdit.keyframeSkipped' },
+    ])
 
     Object.assign(editor.toasts, { messages: [] })
     editor.document.replaceProject(
-      projectWith([createPath({ id: 'curve', d: 'M0 0 L100 0 L100 100' })], [{
-        ...track,
-        keyframes: [...track.keyframes, incompatible('k2', 2000, 'M0 0 L5 0 L10 0 L15 15')],
-      }]),
+      projectWith(
+        [createPath({ id: 'curve', d: 'M0 0 L100 0 L100 100' })],
+        [
+          {
+            ...track,
+            keyframes: [...track.keyframes, incompatible('k2', 2000, 'M0 0 L5 0 L10 0 L15 15')],
+          },
+        ],
+      ),
       true,
     )
     editor.nodeEdit.select([{ nodeId: 'curve', subpath: 0, index: 1 }])
 
     deleteSelectedAnchors(editor)
 
-    expect(editor.toasts.messages.map((entry) => entry.message))
-      .toEqual([{ key: 'nodeEdit.keyframesSkipped', vars: { count: 2 } }])
+    expect(editor.toasts.messages.map((entry) => entry.message)).toEqual([
+      { key: 'nodeEdit.keyframesSkipped', vars: { count: 2 } },
+    ])
   })
 
   it('selects every anchor of the edited paths', () => {

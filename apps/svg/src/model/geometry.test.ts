@@ -138,7 +138,14 @@ function translationMatrix(x: number, y: number): Matrix {
 
 function rotationMatrix(degrees: number): Matrix {
   const radians = (degrees * Math.PI) / 180
-  return { a: Math.cos(radians), b: Math.sin(radians), c: -Math.sin(radians), d: Math.cos(radians), e: 0, f: 0 }
+  return {
+    a: Math.cos(radians),
+    b: Math.sin(radians),
+    c: -Math.sin(radians),
+    d: Math.cos(radians),
+    e: 0,
+    f: 0,
+  }
 }
 
 function scalingMatrix(x: number, y: number): Matrix {
@@ -180,22 +187,41 @@ function randomGenerator(seed: number): () => number {
 describe('matrixForTransform with skew', () => {
   it('composes translate, rotate, scale and skewX in that order', () => {
     const transform: Transform = {
-      x: 12, y: -8, rotation: 35, scaleX: 2, scaleY: 1.5,
-      anchorX: 6, anchorY: 9, skewX: 20,
+      x: 12,
+      y: -8,
+      rotation: 35,
+      scaleX: 2,
+      scaleY: 1.5,
+      anchorX: 6,
+      anchorY: 9,
+      skewX: 20,
     }
     expectMatrixClose(matrixForTransform(transform), referenceMatrix(transform))
   })
 
   it('is unchanged when skewX is zero or missing', () => {
     const base: Transform = {
-      x: 4, y: 5, rotation: 18, scaleX: 1.4, scaleY: 0.6, anchorX: 3, anchorY: 2,
+      x: 4,
+      y: 5,
+      rotation: 18,
+      scaleX: 1.4,
+      scaleY: 0.6,
+      anchorX: 3,
+      anchorY: 2,
     }
     expect(matrixForTransform({ ...base, skewX: 0 })).toEqual(matrixForTransform(base))
   })
 
   it('keeps compensateTransformForAnchor exact for skewed transforms', () => {
     const transform: Transform = {
-      x: 10, y: 20, rotation: -25, scaleX: 1.2, scaleY: 2, anchorX: 0, anchorY: 0, skewX: 30,
+      x: 10,
+      y: 20,
+      rotation: -25,
+      scaleX: 1.2,
+      scaleY: 2,
+      anchorX: 0,
+      anchorY: 0,
+      skewX: 30,
     }
     const compensated = compensateTransformForAnchor(transform, 40, 15)
     expect(compensated.anchorX).toBe(40)
@@ -207,7 +233,13 @@ describe('matrixForTransform with skew', () => {
 describe('decomposeMatrix', () => {
   it('reads translation, rotation and scale from a matrix without skew', () => {
     const transform: Transform = {
-      x: 7, y: -3, rotation: 42, scaleX: 2, scaleY: 3, anchorX: 0, anchorY: 0,
+      x: 7,
+      y: -3,
+      rotation: 42,
+      scaleX: 2,
+      scaleY: 3,
+      anchorX: 0,
+      anchorY: 0,
     }
     const result = decomposeMatrix(matrixForTransform(transform))
     expect(result.exact).toBe(true)
@@ -263,16 +295,41 @@ describe('decomposeMatrix', () => {
 
 describe('isIdentityTransform', () => {
   it('ignores the anchor and reports the neutral transform', () => {
-    expect(isIdentityTransform({
-      x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, anchorX: 40, anchorY: 12,
-    })).toBe(true)
-    expect(isIdentityTransform({
-      x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, anchorX: 0, anchorY: 0, skewX: 0,
-    })).toBe(true)
+    expect(
+      isIdentityTransform({
+        x: 0,
+        y: 0,
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        anchorX: 40,
+        anchorY: 12,
+      }),
+    ).toBe(true)
+    expect(
+      isIdentityTransform({
+        x: 0,
+        y: 0,
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        anchorX: 0,
+        anchorY: 0,
+        skewX: 0,
+      }),
+    ).toBe(true)
   })
 
   it('rejects any non-neutral component', () => {
-    const base: Transform = { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, anchorX: 0, anchorY: 0 }
+    const base: Transform = {
+      x: 0,
+      y: 0,
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      anchorX: 0,
+      anchorY: 0,
+    }
     expect(isIdentityTransform({ ...base, x: 1 })).toBe(false)
     expect(isIdentityTransform({ ...base, y: 1 })).toBe(false)
     expect(isIdentityTransform({ ...base, rotation: 90 })).toBe(false)

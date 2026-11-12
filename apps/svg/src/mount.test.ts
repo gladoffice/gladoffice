@@ -7,12 +7,19 @@ import { createDefaultProject, createRect } from './model/factories'
 import type { Project } from './model/types'
 import { mountEditor } from './index'
 
-const SOURCE = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="80">'
-  + '<rect id="first" x="0" y="0" width="10" height="10" fill="#ff0000"/>'
-  + '<rect id="second" x="20" y="20" width="10" height="10" fill="#0000ff"/></svg>'
+const SOURCE =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="80">' +
+  '<rect id="first" x="0" y="0" width="10" height="10" fill="#ff0000"/>' +
+  '<rect id="second" x="20" y="20" width="10" height="10" fill="#0000ff"/></svg>'
 
 function svgFile(text: string, name = 'drawing.svg'): OfficeFile {
-  return { id: name, name, bytes: new TextEncoder().encode(text), mimeType: 'image/svg+xml', lastModified: 1 }
+  return {
+    id: name,
+    name,
+    bytes: new TextEncoder().encode(text),
+    mimeType: 'image/svg+xml',
+    lastModified: 1,
+  }
 }
 
 function context(file?: OfficeFile): EditorContext {
@@ -27,7 +34,11 @@ function context(file?: OfficeFile): EditorContext {
   }
 }
 
-interface Tab { host: HTMLElement; handle: EditorHandle; context: EditorContext }
+interface Tab {
+  host: HTMLElement
+  handle: EditorHandle
+  context: EditorContext
+}
 
 async function open(file?: OfficeFile): Promise<Tab> {
   const host = document.body.appendChild(document.createElement('div'))
@@ -74,10 +85,16 @@ describe('SVG editor', () => {
     deleteTopLayer(tab)
     expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
     const saved = await tab.handle.save()
-    expect(saved).toMatchObject({ id: 'drawing.svg', name: 'drawing.svg', mimeType: 'image/svg+xml' })
+    expect(saved).toMatchObject({
+      id: 'drawing.svg',
+      name: 'drawing.svg',
+      mimeType: 'image/svg+xml',
+    })
     const text = new TextDecoder().decode(saved.bytes)
     expect(text).toMatch(/^<svg[\s>]/)
-    expect(text).toContain('<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1" hash="')
+    expect(text).toContain(
+      '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1" hash="',
+    )
     expect(readSvgFile(text, saved.name).project.rootIds).toHaveLength(1)
 
     // the shell wrote it: clean again, and the next save is the file on disk
@@ -108,18 +125,29 @@ describe('SVG editor', () => {
       nodes: {
         ...base.nodes,
         [scratch.id]: scratch,
-        [backdrop!]: { ...base.nodes[backdrop!]!, name: 'Sky </metadata> ]]> & co', visible: false },
+        [backdrop!]: {
+          ...base.nodes[backdrop!]!,
+          name: 'Sky </metadata> ]]> & co',
+          visible: false,
+        },
         [group!]: { ...base.nodes[group!]!, name: 'Front', locked: true },
       },
-      tracks: [{
-        id: 'slide',
-        nodeId: group!,
-        property: 'x',
-        keyframes: [
-          { id: 'k0', time: 0, value: 0, easing: { kind: 'preset', name: 'easeOutBack' } },
-          { id: 'k1', time: 1500, value: 120, easing: { kind: 'bezier', p1: { x: 0.2, y: 0 }, p2: { x: 0.4, y: 1 } } },
-        ],
-      }],
+      tracks: [
+        {
+          id: 'slide',
+          nodeId: group!,
+          property: 'x',
+          keyframes: [
+            { id: 'k0', time: 0, value: 0, easing: { kind: 'preset', name: 'easeOutBack' } },
+            {
+              id: 'k1',
+              time: 1500,
+              value: 120,
+              easing: { kind: 'bezier', p1: { x: 0.2, y: 0 }, p2: { x: 0.4, y: 1 } },
+            },
+          ],
+        },
+      ],
     }
     const tab = await open(svgFile(serializeSvgFile(project), 'motion.svg'))
     // opened from its metadata, in Animate mode
@@ -140,7 +168,10 @@ describe('SVG editor', () => {
 
     const again = await open(svgFile(serializeSvgFile(project), 'motion.svg'))
     const restored = await savedProject(again)
-    expect(restored.nodes[backdrop!]).toMatchObject({ name: 'Sky </metadata> ]]> & co', visible: false })
+    expect(restored.nodes[backdrop!]).toMatchObject({
+      name: 'Sky </metadata> ]]> & co',
+      visible: false,
+    })
     again.handle.dispose()
   })
 
@@ -186,12 +217,13 @@ describe('SVG editor', () => {
   })
 
   it('two svg tabs of one file render no shared ids', async () => {
-    const source = '<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50">'
-      + '<defs><linearGradient id="g"><stop offset="0" stop-color="#f00"/><stop offset="1" stop-color="#00f"/></linearGradient>'
-      + '<radialGradient id="r"><stop offset="0" stop-color="#0f0"/></radialGradient>'
-      + '<clipPath id="c"><rect width="20" height="20"/></clipPath></defs>'
-      + '<rect id="a" width="30" height="30" fill="url(#g)"/>'
-      + '<circle id="b" cx="25" cy="25" r="10" fill="url(#r)" clip-path="url(#c)"/></svg>'
+    const source =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50">' +
+      '<defs><linearGradient id="g"><stop offset="0" stop-color="#f00"/><stop offset="1" stop-color="#00f"/></linearGradient>' +
+      '<radialGradient id="r"><stop offset="0" stop-color="#0f0"/></radialGradient>' +
+      '<clipPath id="c"><rect width="20" height="20"/></clipPath></defs>' +
+      '<rect id="a" width="30" height="30" fill="url(#g)"/>' +
+      '<circle id="b" cx="25" cy="25" r="10" fill="url(#r)" clip-path="url(#c)"/></svg>'
     const tabs = [await open(svgFile(source)), await open(svgFile(source))]
 
     const ids = [...document.querySelectorAll('[id]')].map((element) => element.id)
@@ -264,7 +296,12 @@ describe('SVG editor', () => {
     tab.handle.dispose()
     flushSync()
     expect(tab.host.querySelector('.gladoffice-svg')).toBeNull()
-    const event = new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true })
+    const event = new KeyboardEvent('keydown', {
+      key: 's',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    })
     tab.host.dispatchEvent(event)
     expect(event.defaultPrevented).toBe(false)
     expect(tab.context.request).not.toHaveBeenCalled()

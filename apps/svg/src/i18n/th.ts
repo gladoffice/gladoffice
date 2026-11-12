@@ -290,13 +290,10 @@ export default {
   'export.png.backgroundColorAria': 'สีพื้นหลังกำหนดเอง',
   'export.png.output': 'เอาต์พุต',
 
-
   'toast.notifications': 'การแจ้งเตือน',
   'toast.dismiss': 'ปิดการแจ้งเตือน',
   'toast.openFailed': 'ไม่สามารถเปิดไฟล์นั้นได้',
   'toast.importLottieFailed': 'ไม่สามารถนำเข้าไฟล์ Lottie นั้นได้',
-
-
 
   'io.importedLottieName': 'Lottie ที่นำเข้า',
 
@@ -409,36 +406,50 @@ export default {
   'io.svg.unsupportedElement': 'ข้ามองค์ประกอบ <{element}> ที่ไม่รองรับ',
   'io.svg.invalidViewBox': 'viewBox ของ SVG ไม่ถูกต้อง จึงใช้ความกว้างและความสูงแทน',
   'io.svg.singularTransform': 'เมทริกซ์ transform บน {label} เป็นเมทริกซ์เอกพจน์ จึงใช้ค่าประมาณ',
-  'io.svg.foreignPreserved': 'องค์ประกอบ {count} รายการที่ตัวแก้ไขไม่สามารถสร้างแบบจำลองได้ ถูกเก็บไว้เป็นเลเยอร์ภายนอก',
+  'io.svg.foreignPreserved':
+    'องค์ประกอบ {count} รายการที่ตัวแก้ไขไม่สามารถสร้างแบบจำลองได้ ถูกเก็บไว้เป็นเลเยอร์ภายนอก',
   'io.svg.definitionHoisted': 'ย้ายนิยาม {count} รายการไปไว้ใน <defs> แล้ว',
   'io.svg.cssUnsupported': 'เก็บกฎ CSS ที่ไม่รองรับไว้เป็นสไตล์ชีต: {selectors}',
   'io.svg.scriptStripped': 'ลบสคริปต์และตัวจัดการเหตุการณ์ออกจากมาร์กอัปที่นำเข้าแล้ว',
-  'io.svg.scriptPreserved': 'เก็บองค์ประกอบ <script> ระดับราก (root) ไว้ในส่วนหัวของเอกสาร และจะไม่ถูกเรียกใช้ในตัวแก้ไข',
-  'io.svg.changedOutside': 'ไฟล์นี้ถูกแก้ไขในแอปพลิเคชันอื่น จึงเปิดจากภาพวาดของไฟล์ และแอนิเมชันบนไทม์ไลน์ถูกละทิ้ง',
+  'io.svg.scriptPreserved':
+    'เก็บองค์ประกอบ <script> ระดับราก (root) ไว้ในส่วนหัวของเอกสาร และจะไม่ถูกเรียกใช้ในตัวแก้ไข',
+  'io.svg.changedOutside':
+    'ไฟล์นี้ถูกแก้ไขในแอปพลิเคชันอื่น จึงเปิดจากภาพวาดของไฟล์ และแอนิเมชันบนไทม์ไลน์ถูกละทิ้ง',
 
-  'io.lottie.nonNumericAnimation': 'แอนิเมชัน “{property}” บนโหนด “{node}” มีค่าที่ไม่ใช่ตัวเลข จึงถูกข้าม',
-  'io.lottie.resampledTracks': 'แอนิเมชัน “{first}” และ “{second}” บนโหนด “{node}” ใช้เวลาคีย์เฟรมต่างกัน จึงถูกสุ่มตัวอย่างใหม่ตามยูเนียนของทั้งสอง',
-  'io.lottie.combinedEasing': 'แอนิเมชัน “{first}” และ “{second}” บนโหนด “{node}” ใช้อีซซิงต่างกัน จึงถูกรวมโดยใช้อีซซิงของ “{first}”',
+  'io.lottie.nonNumericAnimation':
+    'แอนิเมชัน “{property}” บนโหนด “{node}” มีค่าที่ไม่ใช่ตัวเลข จึงถูกข้าม',
+  'io.lottie.resampledTracks':
+    'แอนิเมชัน “{first}” และ “{second}” บนโหนด “{node}” ใช้เวลาคีย์เฟรมต่างกัน จึงถูกสุ่มตัวอย่างใหม่ตามยูเนียนของทั้งสอง',
+  'io.lottie.combinedEasing':
+    'แอนิเมชัน “{first}” และ “{second}” บนโหนด “{node}” ใช้อีซซิงต่างกัน จึงถูกรวมโดยใช้อีซซิงของ “{first}”',
   'io.lottie.malformedPath': 'ข้อมูลพาธบนโหนด “{node}” รูปแบบไม่ถูกต้อง จึงถูกส่งออกเป็นพาธว่าง',
   'io.lottie.multipleSubpaths': 'โหนดพาธ “{node}” มีหลายพาธย่อย จึงส่งออกเฉพาะพาธย่อยแรก',
   'io.lottie.nonPathAnimation': 'แอนิเมชัน “pathD” บนโหนด “{node}” มีค่าที่ไม่ใช่พาธ จึงถูกข้าม',
-  'io.lottie.incompatibleTopology': 'แอนิเมชันพาธบนโหนด “{node}” มีโทโพโลยีจุดยอดที่เข้ากันไม่ได้ จึงถูกส่งออกเป็นคีย์เฟรมแบบคงค่า',
+  'io.lottie.incompatibleTopology':
+    'แอนิเมชันพาธบนโหนด “{node}” มีโทโพโลยีจุดยอดที่เข้ากันไม่ได้ จึงถูกส่งออกเป็นคีย์เฟรมแบบคงค่า',
   'io.lottie.gradientApproximation': 'การไล่สีของ{target}บนโหนด “{node}” ถูกประมาณด้วยจุดหยุดแรก',
-  'io.lottie.invalidGradientStop': 'จุดหยุดแรกของการไล่สีของ{target}บนโหนด “{node}” มีสีที่ไม่ถูกต้อง จึงถูกข้าม',
+  'io.lottie.invalidGradientStop':
+    'จุดหยุดแรกของการไล่สีของ{target}บนโหนด “{node}” มีสีที่ไม่ถูกต้อง จึงถูกข้าม',
   'io.lottie.invalidPaint': 'สี “{color}” ของ{target}บนโหนด “{node}” ไม่ถูกต้อง จึงถูกข้าม',
-  'io.lottie.nonColorAnimation': 'แอนิเมชัน “{property}” บนโหนด “{node}” มีค่าที่ไม่ใช่สี จึงถูกข้าม',
-  'io.lottie.invalidColorAnimation': 'แอนิเมชัน “{property}” บนโหนด “{node}” มีสีที่ไม่ถูกต้อง จึงถูกข้าม',
-  'io.lottie.fixedColorAlpha': 'อัลฟาของสีที่เคลื่อนไหวบนโหนด “{node}” ถูกประมาณด้วยความทึบของสีแบบคงที่',
+  'io.lottie.nonColorAnimation':
+    'แอนิเมชัน “{property}” บนโหนด “{node}” มีค่าที่ไม่ใช่สี จึงถูกข้าม',
+  'io.lottie.invalidColorAnimation':
+    'แอนิเมชัน “{property}” บนโหนด “{node}” มีสีที่ไม่ถูกต้อง จึงถูกข้าม',
+  'io.lottie.fixedColorAlpha':
+    'อัลฟาของสีที่เคลื่อนไหวบนโหนด “{node}” ถูกประมาณด้วยความทึบของสีแบบคงที่',
   'io.lottie.unsupportedNode': 'Lottie เซตย่อยไม่รองรับโหนด {type} “{node}” จึงถูกข้าม',
   'io.lottie.foreignSkipped': 'Lottie เซตย่อยไม่รองรับองค์ประกอบภายนอก “{node}” จึงถูกข้าม',
-  'io.lottie.attrsIgnored': 'Lottie เซตย่อยไม่รองรับแอตทริบิวต์ของการคลิป การมาสก์ และตัวกรอง จึงถูกละเว้น',
+  'io.lottie.attrsIgnored':
+    'Lottie เซตย่อยไม่รองรับแอตทริบิวต์ของการคลิป การมาสก์ และตัวกรอง จึงถูกละเว้น',
   'io.lottie.expressionIgnored': 'ไม่รองรับนิพจน์ที่ {path} จึงถูกละเว้น',
   'io.lottie.splitPosition': 'ตำแหน่งแบบแยกมิติที่ {path}.p ถูกรวมเป็นแทร็ก x/y',
   'io.lottie.animatedAnchor': 'ไม่รองรับจุดยึดที่เคลื่อนไหวที่ {path}.a จึงใช้ค่าแรก',
   'io.lottie.skewIgnored': 'ไม่รองรับการเอียงที่ {path} จึงถูกละเว้น',
   'io.lottie.duplicateId': 'แทนที่ id ของโหนด Lottie “{id}” ที่ซ้ำกันแล้ว',
-  'io.lottie.animatedFillOpacity': 'ไม่รองรับความทึบของสีเติมที่เคลื่อนไหวที่ {path}.o จึงใช้ค่าแรก',
-  'io.lottie.animatedStrokeOpacity': 'ไม่รองรับความทึบของเส้นขอบที่เคลื่อนไหวที่ {path}.o จึงใช้ค่าแรก',
+  'io.lottie.animatedFillOpacity':
+    'ไม่รองรับความทึบของสีเติมที่เคลื่อนไหวที่ {path}.o จึงใช้ค่าแรก',
+  'io.lottie.animatedStrokeOpacity':
+    'ไม่รองรับความทึบของเส้นขอบที่เคลื่อนไหวที่ {path}.o จึงใช้ค่าแรก',
   'io.lottie.unknownLineCap': 'แทนที่ปลายเส้นที่ไม่รู้จักที่ {path}.lc ด้วย butt แล้ว',
   'io.lottie.unknownLineJoin': 'แทนที่รอยต่อเส้นที่ไม่รู้จักที่ {path}.lj ด้วย miter แล้ว',
   'io.lottie.animatedDashLengths': 'ไม่รองรับความยาวเส้นประที่เคลื่อนไหวที่ {path}.d จึงใช้ค่าแรก',
@@ -454,8 +465,10 @@ export default {
   'io.lottie.matteSourceIgnored': 'ไม่รองรับแหล่งแมตต์บนเลเยอร์ “{name}” จึงถูกละเว้น',
   'io.lottie.threeDLayer': 'นำเข้าการแปลง 3 มิติบนเลเยอร์ “{name}” เป็น 2 มิติ',
   'io.lottie.expressionsIgnored': 'ไม่รองรับนิพจน์บนเลเยอร์ “{name}” จึงถูกละเว้น',
-  'io.lottie.version': 'Lottie เวอร์ชัน “{version}” อยู่นอกเซตย่อย 5.7.x เป้าหมาย จึงนำเข้ารูปทรงที่รองรับเท่าที่ทำได้',
-  'io.lottie.document3d': 'เอกสาร Lottie ใช้เลเยอร์ 3 มิติ จึงนำเข้าเนื้อหารูปทรงที่รองรับเป็น 2 มิติ',
+  'io.lottie.version':
+    'Lottie เวอร์ชัน “{version}” อยู่นอกเซตย่อย 5.7.x เป้าหมาย จึงนำเข้ารูปทรงที่รองรับเท่าที่ทำได้',
+  'io.lottie.document3d':
+    'เอกสาร Lottie ใช้เลเยอร์ 3 มิติ จึงนำเข้าเนื้อหารูปทรงที่รองรับเป็น 2 มิติ',
   'io.lottie.unsupportedAsset': 'ข้าม {type} “{id}” ที่ไม่รองรับ',
   'io.lottie.fontsSkipped': 'ไม่รองรับฟอนต์และกลิฟของข้อความใน Lottie จึงถูกข้าม',
 } satisfies Record<EnglishKey, string>

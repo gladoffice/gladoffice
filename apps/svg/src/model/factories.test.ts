@@ -55,14 +55,16 @@ describe('node factories', () => {
       fill: { kind: 'none' },
       stroke: null,
     })
-    expect(createForeign({
-      id: 'use-1',
-      tag: 'use',
-      markup: '<use href="#a" x="50"/>',
-      bbox: { x: 1, y: 2, width: 3, height: 4 },
-      attrs: { id: 'a', 'clip-path': 'url(#c)' },
-      preservedChildren: '<title>Kept</title>',
-    })).toMatchObject({
+    expect(
+      createForeign({
+        id: 'use-1',
+        tag: 'use',
+        markup: '<use href="#a" x="50"/>',
+        bbox: { x: 1, y: 2, width: 3, height: 4 },
+        attrs: { id: 'a', 'clip-path': 'url(#c)' },
+        preservedChildren: '<title>Kept</title>',
+      }),
+    ).toMatchObject({
       id: 'use-1',
       type: 'foreign',
       tag: 'use',

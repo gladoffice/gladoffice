@@ -41,9 +41,12 @@ export async function importLottieDocument(editor: Editor): Promise<void> {
   try {
     const picked = await editor.host.pickFile(['.json'])
     if (!picked) return
-    const result = importLottie(JSON.parse(new TextDecoder().decode(picked.bytes)) as Record<string, unknown>)
+    const result = importLottie(
+      JSON.parse(new TextDecoder().decode(picked.bytes)) as Record<string, unknown>,
+    )
     const stem = picked.name.replace(/\.json$/i, '') || editor.t('io.importedLottieName')
-    const project = result.project.name === 'Imported Lottie' ? { ...result.project, name: stem } : result.project
+    const project =
+      result.project.name === 'Imported Lottie' ? { ...result.project, name: stem } : result.project
     if (editor.host.openNew) {
       editor.host.openNew({
         name: `${stem}.svg`,

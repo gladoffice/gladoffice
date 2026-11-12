@@ -55,7 +55,10 @@ function parseColor(value: string): Rgba | null {
   if (hex) {
     let digits = hex[1]
     if (digits.length === 3 || digits.length === 4) {
-      digits = digits.split('').map((digit) => digit + digit).join('')
+      digits = digits
+        .split('')
+        .map((digit) => digit + digit)
+        .join('')
     }
     return {
       r: Number.parseInt(digits.slice(0, 2), 16) / 255,
@@ -83,9 +86,10 @@ function parseColor(value: string): Rgba | null {
   const green = component(components[1])
   const blue = component(components[2])
   const alphaText = slash[1]
-  const alpha = alphaText === undefined
-    ? 1
-    : clamp(Number.parseFloat(alphaText) / (alphaText.endsWith('%') ? 100 : 1))
+  const alpha =
+    alphaText === undefined
+      ? 1
+      : clamp(Number.parseFloat(alphaText) / (alphaText.endsWith('%') ? 100 : 1))
   if (red === null || green === null || blue === null || !Number.isFinite(alpha)) return null
   return {
     r: red,
@@ -114,9 +118,12 @@ function trackFor(
 
 function easingHandles(easing: Easing): JsonObject {
   if (easing.kind === 'hold') return { h: 1 }
-  const handles = easing.kind === 'linear'
-    ? { p1: { x: 0, y: 0 }, p2: { x: 1, y: 1 } }
-    : easing.kind === 'preset' ? EASING_PRESETS[easing.name] : easing
+  const handles =
+    easing.kind === 'linear'
+      ? { p1: { x: 0, y: 0 }, p2: { x: 1, y: 1 } }
+      : easing.kind === 'preset'
+        ? EASING_PRESETS[easing.name]
+        : easing
   return {
     o: { x: handles.p1.x, y: handles.p1.y },
     i: { x: handles.p2.x, y: handles.p2.y },
@@ -133,7 +140,7 @@ function animatedProperty<T>(
     const encoded = encode(point.value)
     const value = wrapShape ? [encoded] : encoded
     const result: JsonObject = {
-      t: point.time * context.project.fps / 1000,
+      t: (point.time * context.project.fps) / 1000,
       s: value,
     }
     const next = points[index + 1]
@@ -155,7 +162,12 @@ function numberTrackPoints(
   const points: TimedValue<number>[] = []
   for (const keyframe of track.keyframes) {
     if (typeof keyframe.value !== 'number' || !Number.isFinite(keyframe.value)) {
-      warn(context, `Animation “${track.property}” on node “${track.nodeId}” contains a non-numeric value and was skipped.`, 'io.lottie.nonNumericAnimation', { property: track.property, node: track.nodeId })
+      warn(
+        context,
+        `Animation “${track.property}” on node “${track.nodeId}” contains a non-numeric value and was skipped.`,
+        'io.lottie.nonNumericAnimation',
+        { property: track.property, node: track.nodeId },
+      )
       return null
     }
     points.push({ time: keyframe.time, value: keyframe.value * scale, easing: keyframe.easing })
@@ -173,7 +185,9 @@ function scalarProperty(
   const track = trackFor(node, property, context)
   if (!track) return { a: 0, k: baseValue * scale }
   const points = numberTrackPoints(track, context, scale)
-  return points ? animatedProperty(points, context, (value) => [value]) : { a: 0, k: baseValue * scale }
+  return points
+    ? animatedProperty(points, context, (value) => [value])
+    : { a: 0, k: baseValue * scale }
 }
 
 function keyframeEasingAt(track: AnimTrack, time: number): Easing {
@@ -188,8 +202,10 @@ function sameTimes(left: AnimTrack | undefined, right: AnimTrack | undefined): b
   if (!left || !right) return true
   const leftTimes = left.keyframes.map((keyframe) => keyframe.time)
   const rightTimes = right.keyframes.map((keyframe) => keyframe.time)
-  return leftTimes.length === rightTimes.length
-    && leftTimes.every((time, index) => time === rightTimes[index])
+  return (
+    leftTimes.length === rightTimes.length &&
+    leftTimes.every((time, index) => time === rightTimes[index])
+  )
 }
 
 function sameEasing(left: Easing, right: Easing): boolean {
@@ -253,7 +269,16 @@ function transformProperty(node: SceneNode, context: ExportContext): JsonObject 
   return {
     a: { a: 0, k: [transform.anchorX, transform.anchorY, 0] },
     p: vectorProperty(node, 'x', 'y', transform.x, transform.y, context, 1, 0),
-    s: vectorProperty(node, 'scaleX', 'scaleY', transform.scaleX, transform.scaleY, context, 100, 100),
+    s: vectorProperty(
+      node,
+      'scaleX',
+      'scaleY',
+      transform.scaleX,
+      transform.scaleY,
+      context,
+      100,
+      100,
+    ),
     r: scalarProperty(node, 'rotation', transform.rotation, context),
     o: scalarProperty(node, 'opacity', node.opacity, context, 100),
     sk: { a: 0, k: transform.skewX ?? 0 },
@@ -278,11 +303,22 @@ function emptyShape(sourcePath?: string): JsonObject {
 function shapeForPath(path: string, node: SceneNode, context: ExportContext): JsonObject {
   const paths = pathDataToCubicPaths(path)
   if (!paths || paths.length === 0) {
-    if (path.trim()) warn(context, `Path data on node “${node.name}” is malformed and was exported as an empty path.`, 'io.lottie.malformedPath', { node: node.name })
+    if (path.trim())
+      warn(
+        context,
+        `Path data on node “${node.name}” is malformed and was exported as an empty path.`,
+        'io.lottie.malformedPath',
+        { node: node.name },
+      )
     return emptyShape(path)
   }
   if (paths.length > 1) {
-    warn(context, `Path node “${node.name}” contains multiple subpaths; only the first subpath was exported.`, 'io.lottie.multipleSubpaths', { node: node.name })
+    warn(
+      context,
+      `Path node “${node.name}” contains multiple subpaths; only the first subpath was exported.`,
+      'io.lottie.multipleSubpaths',
+      { node: node.name },
+    )
   }
   return shapeFromCubic(paths[0], path)
 }
@@ -290,18 +326,29 @@ function shapeForPath(path: string, node: SceneNode, context: ExportContext): Js
 function sameShapeTopology(left: JsonObject, right: JsonObject): boolean {
   const leftVertices = left.v
   const rightVertices = right.v
-  return Array.isArray(leftVertices) && Array.isArray(rightVertices)
-    && leftVertices.length === rightVertices.length
-    && left.c === right.c
+  return (
+    Array.isArray(leftVertices) &&
+    Array.isArray(rightVertices) &&
+    leftVertices.length === rightVertices.length &&
+    left.c === right.c
+  )
 }
 
-function pathProperty(node: Extract<SceneNode, { type: 'path' }>, context: ExportContext): JsonObject {
+function pathProperty(
+  node: Extract<SceneNode, { type: 'path' }>,
+  context: ExportContext,
+): JsonObject {
   const track = trackFor(node, 'pathD', context)
   if (!track) return { a: 0, k: shapeForPath(node.d, node, context) }
   const points: TimedValue<JsonObject>[] = []
   for (const keyframe of track.keyframes) {
     if (typeof keyframe.value !== 'string') {
-      warn(context, `Animation “pathD” on node “${node.name}” contains a non-path value and was skipped.`, 'io.lottie.nonPathAnimation', { node: node.name })
+      warn(
+        context,
+        `Animation “pathD” on node “${node.name}” contains a non-path value and was skipped.`,
+        'io.lottie.nonPathAnimation',
+        { node: node.name },
+      )
       return { a: 0, k: shapeForPath(node.d, node, context) }
     }
     points.push({
@@ -311,9 +358,18 @@ function pathProperty(node: Extract<SceneNode, { type: 'path' }>, context: Expor
     })
   }
   points.sort((left, right) => left.time - right.time)
-  if (points.some((point, index) => index > 0 && !sameShapeTopology(points[0].value, point.value))) {
-    warn(context, `Path animation on node “${node.name}” has incompatible vertex topology and was exported as hold keyframes.`, 'io.lottie.incompatibleTopology', { node: node.name })
-    points.forEach((point) => { point.easing = { kind: 'hold' } })
+  if (
+    points.some((point, index) => index > 0 && !sameShapeTopology(points[0].value, point.value))
+  ) {
+    warn(
+      context,
+      `Path animation on node “${node.name}” has incompatible vertex topology and was exported as hold keyframes.`,
+      'io.lottie.incompatibleTopology',
+      { node: node.name },
+    )
+    points.forEach((point) => {
+      point.easing = { kind: 'hold' }
+    })
   }
   return animatedProperty(points, context, (value) => value, true)
 }
@@ -330,7 +386,11 @@ function pointShape(points: Vec2[], closed: boolean): JsonObject {
 function shapeItem(node: SceneNode, context: ExportContext): JsonObject | null {
   if (node.type === 'rect') {
     return {
-      ty: 'rc', d: 1, nm: node.name, mn: 'gladoffice:rect', smId: node.id,
+      ty: 'rc',
+      d: 1,
+      nm: node.name,
+      mn: 'gladoffice:rect',
+      smId: node.id,
       p: { a: 0, k: [node.width / 2, node.height / 2] },
       s: { a: 0, k: [node.width, node.height] },
       r: { a: 0, k: node.rx },
@@ -338,26 +398,51 @@ function shapeItem(node: SceneNode, context: ExportContext): JsonObject | null {
   }
   if (node.type === 'ellipse') {
     return {
-      ty: 'el', d: 1, nm: node.name, mn: 'gladoffice:ellipse', smId: node.id,
+      ty: 'el',
+      d: 1,
+      nm: node.name,
+      mn: 'gladoffice:ellipse',
+      smId: node.id,
       p: { a: 0, k: [0, 0] },
       s: { a: 0, k: [node.rx * 2, node.ry * 2] },
     }
   }
   if (node.type === 'line') {
     return {
-      ty: 'sh', d: 1, nm: node.name, mn: 'gladoffice:line', smId: node.id,
-      ks: { a: 0, k: pointShape([{ x: 0, y: 0 }, { x: node.x2, y: node.y2 }], false) },
+      ty: 'sh',
+      d: 1,
+      nm: node.name,
+      mn: 'gladoffice:line',
+      smId: node.id,
+      ks: {
+        a: 0,
+        k: pointShape(
+          [
+            { x: 0, y: 0 },
+            { x: node.x2, y: node.y2 },
+          ],
+          false,
+        ),
+      },
     }
   }
   if (node.type === 'polygon') {
     return {
-      ty: 'sh', d: 1, nm: node.name, mn: 'gladoffice:polygon', smId: node.id,
+      ty: 'sh',
+      d: 1,
+      nm: node.name,
+      mn: 'gladoffice:polygon',
+      smId: node.id,
       ks: { a: 0, k: pointShape(node.points, node.closed) },
     }
   }
   if (node.type === 'path') {
     return {
-      ty: 'sh', d: 1, nm: node.name, mn: 'gladoffice:path', smId: node.id,
+      ty: 'sh',
+      d: 1,
+      nm: node.name,
+      mn: 'gladoffice:path',
+      smId: node.id,
       ks: pathProperty(node, context),
     }
   }
@@ -372,15 +457,32 @@ function solidPaint(
 ): Rgba | null {
   if (paint.kind === 'none') return null
   if (paint.kind === 'linear-gradient') {
-    warn(context, `The ${target} gradient on node “${node.name}” was approximated with its first stop.`, 'io.lottie.gradientApproximation', { target, node: node.name })
+    warn(
+      context,
+      `The ${target} gradient on node “${node.name}” was approximated with its first stop.`,
+      'io.lottie.gradientApproximation',
+      { target, node: node.name },
+    )
     const first = paint.stops[0]
     if (!first) return null
     const color = parseColor(first.color)
-    if (!color) warn(context, `The first ${target} gradient stop on node “${node.name}” has an invalid color and was skipped.`, 'io.lottie.invalidGradientStop', { target, node: node.name })
+    if (!color)
+      warn(
+        context,
+        `The first ${target} gradient stop on node “${node.name}” has an invalid color and was skipped.`,
+        'io.lottie.invalidGradientStop',
+        { target, node: node.name },
+      )
     return color ? { ...color, a: color.a * clamp(first.opacity) } : null
   }
   const color = parseColor(paint.color)
-  if (!color) warn(context, `The ${target} color “${paint.color}” on node “${node.name}” is invalid and was skipped.`, 'io.lottie.invalidPaint', { target, color: paint.color, node: node.name })
+  if (!color)
+    warn(
+      context,
+      `The ${target} color “${paint.color}” on node “${node.name}” is invalid and was skipped.`,
+      'io.lottie.invalidPaint',
+      { target, color: paint.color, node: node.name },
+    )
   return color
 }
 
@@ -395,16 +497,31 @@ function colorProperty(
   const points: TimedValue<Rgba>[] = []
   for (const keyframe of track.keyframes) {
     if (typeof keyframe.value !== 'string') {
-      warn(context, `Animation “${property}” on node “${node.name}” contains a non-color value and was skipped.`, 'io.lottie.nonColorAnimation', { property, node: node.name })
+      warn(
+        context,
+        `Animation “${property}” on node “${node.name}” contains a non-color value and was skipped.`,
+        'io.lottie.nonColorAnimation',
+        { property, node: node.name },
+      )
       return { a: 0, k: lottieColor(base) }
     }
     const color = parseColor(keyframe.value)
     if (!color) {
-      warn(context, `Animation “${property}” on node “${node.name}” contains an invalid color and was skipped.`, 'io.lottie.invalidColorAnimation', { property, node: node.name })
+      warn(
+        context,
+        `Animation “${property}” on node “${node.name}” contains an invalid color and was skipped.`,
+        'io.lottie.invalidColorAnimation',
+        { property, node: node.name },
+      )
       return { a: 0, k: lottieColor(base) }
     }
     if (Math.abs(color.a - base.a) > 1e-6) {
-      warn(context, `Animated color alpha on node “${node.name}” was approximated with a fixed paint opacity.`, 'io.lottie.fixedColorAlpha', { node: node.name })
+      warn(
+        context,
+        `Animated color alpha on node “${node.name}” was approximated with a fixed paint opacity.`,
+        'io.lottie.fixedColorAlpha',
+        { node: node.name },
+      )
     }
     points.push({ time: keyframe.time, value: color, easing: keyframe.easing })
   }
@@ -416,12 +533,19 @@ function fillItem(node: SceneNode, context: ExportContext): JsonObject | null {
   const color = solidPaint(node.fill, 'fill', node, context)
   if (!color) return null
   return {
-    ty: 'fl', nm: `${node.name} Fill`, c: colorProperty(node, 'fillColor', color, context),
-    o: { a: 0, k: color.a * 100 }, r: 1,
+    ty: 'fl',
+    nm: `${node.name} Fill`,
+    c: colorProperty(node, 'fillColor', color, context),
+    o: { a: 0, k: color.a * 100 },
+    r: 1,
   }
 }
 
-function dashItems(node: SceneNode, stroke: Stroke, context: ExportContext): JsonObject[] | undefined {
+function dashItems(
+  node: SceneNode,
+  stroke: Stroke,
+  context: ExportContext,
+): JsonObject[] | undefined {
   const values: JsonObject[] = stroke.dash.map((value, index) => ({
     n: index % 2 === 0 ? 'd' : 'g',
     v: { a: 0, k: value },
@@ -441,10 +565,14 @@ function strokeItem(node: SceneNode, context: ExportContext): JsonObject | null 
   const lineJoins: Record<Stroke['join'], number> = { miter: 1, round: 2, bevel: 3 }
   const dashes = dashItems(node, node.stroke, context)
   return {
-    ty: 'st', nm: `${node.name} Stroke`, c: colorProperty(node, 'strokeColor', color, context),
+    ty: 'st',
+    nm: `${node.name} Stroke`,
+    c: colorProperty(node, 'strokeColor', color, context),
     o: { a: 0, k: color.a * 100 },
     w: scalarProperty(node, 'strokeWidth', node.stroke.width, context),
-    lc: lineCaps[node.stroke.cap], lj: lineJoins[node.stroke.join], ml: 4,
+    lc: lineCaps[node.stroke.cap],
+    lj: lineJoins[node.stroke.join],
+    ml: 4,
     ...(dashes ? { d: dashes } : {}),
   }
 }
@@ -484,56 +612,88 @@ function nestedNode(
   const node = context.project.nodes[id]
   if (!node || ancestors.has(id)) return null
   if (node.type === 'foreign') {
-    warn(context, `Foreign element “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.foreignSkipped', { node: node.name })
+    warn(
+      context,
+      `Foreign element “${node.name}” is unsupported by the Lottie subset and was skipped.`,
+      'io.lottie.foreignSkipped',
+      { node: node.name },
+    )
     return null
   }
   if (node.type === 'text') {
-    warn(context, `Text node “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.unsupportedNode', { type: 'Text', node: node.name })
+    warn(
+      context,
+      `Text node “${node.name}” is unsupported by the Lottie subset and was skipped.`,
+      'io.lottie.unsupportedNode',
+      { type: 'Text', node: node.name },
+    )
     return null
   }
   if (node.type === 'image') {
-    warn(context, `Image node “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.unsupportedNode', { type: 'Image', node: node.name })
+    warn(
+      context,
+      `Image node “${node.name}” is unsupported by the Lottie subset and was skipped.`,
+      'io.lottie.unsupportedNode',
+      { type: 'Image', node: node.name },
+    )
     return null
   }
   noteIgnoredAttributes(node, context)
   const nextAncestors = new Set(ancestors).add(id)
-  const items = node.type === 'group'
-    ? node.children.flatMap((childId) => {
-        const child = nestedNode(childId, context, nextAncestors)
-        return child ? [child] : []
-      })
-    : shapeContents(node, context)
+  const items =
+    node.type === 'group'
+      ? node.children.flatMap((childId) => {
+          const child = nestedNode(childId, context, nextAncestors)
+          return child ? [child] : []
+        })
+      : shapeContents(node, context)
   items.push(transformShapeItem(node, context))
   return {
-    ty: 'gr', nm: node.name, mn: `gladoffice:${node.type}`, smId: node.id,
-    hd: !node.visible, it: items,
+    ty: 'gr',
+    nm: node.name,
+    mn: `gladoffice:${node.type}`,
+    smId: node.id,
+    hd: !node.visible,
+    it: items,
   }
 }
 
-function rootLayer(
-  node: SceneNode,
-  index: number,
-  context: ExportContext,
-): JsonObject | null {
+function rootLayer(node: SceneNode, index: number, context: ExportContext): JsonObject | null {
   if (node.type === 'foreign') {
-    warn(context, `Foreign element “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.foreignSkipped', { node: node.name })
+    warn(
+      context,
+      `Foreign element “${node.name}” is unsupported by the Lottie subset and was skipped.`,
+      'io.lottie.foreignSkipped',
+      { node: node.name },
+    )
     return null
   }
   if (node.type === 'text') {
-    warn(context, `Text node “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.unsupportedNode', { type: 'Text', node: node.name })
+    warn(
+      context,
+      `Text node “${node.name}” is unsupported by the Lottie subset and was skipped.`,
+      'io.lottie.unsupportedNode',
+      { type: 'Text', node: node.name },
+    )
     return null
   }
   if (node.type === 'image') {
-    warn(context, `Image node “${node.name}” is unsupported by the Lottie subset and was skipped.`, 'io.lottie.unsupportedNode', { type: 'Image', node: node.name })
+    warn(
+      context,
+      `Image node “${node.name}” is unsupported by the Lottie subset and was skipped.`,
+      'io.lottie.unsupportedNode',
+      { type: 'Image', node: node.name },
+    )
     return null
   }
   noteIgnoredAttributes(node, context)
-  const shapes = node.type === 'group'
-    ? node.children.flatMap((childId) => {
-        const child = nestedNode(childId, context, new Set([node.id]))
-        return child ? [child] : []
-      })
-    : shapeContents(node, context)
+  const shapes =
+    node.type === 'group'
+      ? node.children.flatMap((childId) => {
+          const child = nestedNode(childId, context, new Set([node.id]))
+          return child ? [child] : []
+        })
+      : shapeContents(node, context)
   return {
     ddd: 0,
     ind: index,
@@ -547,14 +707,18 @@ function rootLayer(
     ao: 0,
     shapes,
     ip: 0,
-    op: context.project.duration * context.project.fps / 1000,
+    op: (context.project.duration * context.project.fps) / 1000,
     st: 0,
     bm: 0,
   }
 }
 
 /** Export the editor scene graph to the supported Lottie/bodymovin 5.7 subset. */
-export function exportLottie(project: Project): { lottie: Record<string, unknown>; warnings: string[]; warningMessages: TranslationMessage[] } {
+export function exportLottie(project: Project): {
+  lottie: Record<string, unknown>
+  warnings: string[]
+  warningMessages: TranslationMessage[]
+} {
   const warnings: string[] = []
   const warningMessages: TranslationMessage[] = []
   const tracks = new Map<string, Map<AnimatableProperty, AnimTrack>>()
@@ -564,7 +728,13 @@ export function exportLottie(project: Project): { lottie: Record<string, unknown
     nodeTracks.set(sourceTrack.property, sortedTrack(sourceTrack))
     tracks.set(sourceTrack.nodeId, nodeTracks)
   }
-  const context: ExportContext = { project, warnings, warningMessages, warningSet: new Set(), tracks }
+  const context: ExportContext = {
+    project,
+    warnings,
+    warningMessages,
+    warningSet: new Set(),
+    tracks,
+  }
   let layerIndex = 0
   const layers = [...project.rootIds].reverse().flatMap((id) => {
     const node = project.nodes[id]
@@ -576,7 +746,7 @@ export function exportLottie(project: Project): { lottie: Record<string, unknown
     v: '5.7.0',
     fr: project.fps,
     ip: 0,
-    op: project.duration * project.fps / 1000,
+    op: (project.duration * project.fps) / 1000,
     w: project.width,
     h: project.height,
     nm: project.name,

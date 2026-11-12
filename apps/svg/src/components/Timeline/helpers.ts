@@ -7,16 +7,14 @@ export interface TickSpacing {
 }
 
 const TICK_CANDIDATES_MS = [
-  10, 20, 50, 100, 200, 500,
-  1000, 2000, 5000, 10000, 20000, 30000,
-  60000, 120000, 300000, 600000,
+  10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 30000, 60000, 120000, 300000, 600000,
 ]
 
 export function getTimelineTickSpacing(pixelsPerSecond: number): TickSpacing {
   const safePixelsPerSecond = Math.max(1, pixelsPerSecond)
   const idealMajorMs = (180 / safePixelsPerSecond) * 1000
-  const majorMs = TICK_CANDIDATES_MS.find((candidate) => candidate >= idealMajorMs)
-    ?? TICK_CANDIDATES_MS.at(-1)!
+  const majorMs =
+    TICK_CANDIDATES_MS.find((candidate) => candidate >= idealMajorMs) ?? TICK_CANDIDATES_MS.at(-1)!
   const quarter = majorMs / 4
   const minorMs = (quarter / 1000) * safePixelsPerSecond >= 10 ? quarter : majorMs / 2
   return { minorMs, majorMs }
@@ -64,7 +62,10 @@ export function formatTimecode(timeMs: number, fps: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(milliseconds).padStart(3, '0')}`
 }
 
-export function findKeyframe(project: Project, id: string): { track: AnimTrack; keyframe: Keyframe } | null {
+export function findKeyframe(
+  project: Project,
+  id: string,
+): { track: AnimTrack; keyframe: Keyframe } | null {
   for (const track of project.tracks) {
     const keyframe = track.keyframes.find((candidate) => candidate.id === id)
     if (keyframe) return { track, keyframe }

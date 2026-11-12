@@ -16,8 +16,15 @@ const XMLNS_NAMESPACE = 'http://www.w3.org/2000/xmlns/'
 
 /** Elements that define reusable content and belong in `<defs>`. */
 const DEFINITION_ELEMENTS = new Set([
-  'defs', 'clipPath', 'mask', 'filter', 'linearGradient', 'radialGradient',
-  'pattern', 'marker', 'symbol',
+  'defs',
+  'clipPath',
+  'mask',
+  'filter',
+  'linearGradient',
+  'radialGradient',
+  'pattern',
+  'marker',
+  'symbol',
 ])
 
 /** Root children that carry no rendering and are kept verbatim. */
@@ -25,7 +32,14 @@ const HEAD_ELEMENTS = new Set(['title', 'desc', 'metadata', 'script'])
 
 /** Children of a modelled element that are kept verbatim instead of imported. */
 const NON_RENDERING_CHILDREN = new Set([
-  'title', 'desc', 'metadata', 'animate', 'animateTransform', 'animateMotion', 'set', 'mpath',
+  'title',
+  'desc',
+  'metadata',
+  'animate',
+  'animateTransform',
+  'animateMotion',
+  'set',
+  'mpath',
 ])
 
 /** SMIL elements that can rewrite an attribute while the document is displayed. */
@@ -37,7 +51,12 @@ const ANIMATION_VALUE_ATTRIBUTES = ['to', 'from', 'values', 'by']
 // `transform` is baked into the root nodes by the importer and `data-name` becomes the
 // project name; re-emitting either from `rootAttributes` would apply it twice.
 const ROOT_ATTRIBUTES_MAPPED = new Set([
-  'width', 'height', 'viewBox', 'xmlns', 'data-name', 'transform',
+  'width',
+  'height',
+  'viewBox',
+  'xmlns',
+  'data-name',
+  'transform',
 ])
 
 // Control characters are exactly what this pattern looks for.
@@ -185,7 +204,9 @@ export function sanitizeMarkup(markup: string): { markup: string; stripped: bool
   }
   if (!stripped) return { markup, stripped: false }
   return {
-    markup: Array.from(root.children).map((child) => serializeElement(child, root)).join(''),
+    markup: Array.from(root.children)
+      .map((child) => serializeElement(child, root))
+      .join(''),
     stripped: true,
   }
 }
@@ -240,7 +261,10 @@ export function preserveDefinition(context: PreservationContext, element: Elemen
  * Non-rendering children are re-emitted on export, so an unsafe animation among them
  * is dropped here rather than written back out.
  */
-export function preservedChildrenOf(context: PreservationContext, element: Element): string | undefined {
+export function preservedChildrenOf(
+  context: PreservationContext,
+  element: Element,
+): string | undefined {
   const markup = Array.from(element.children)
     .filter(isNonRenderingChild)
     .filter((child) => {

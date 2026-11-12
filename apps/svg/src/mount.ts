@@ -40,22 +40,24 @@ export async function mountEditor(
     keyTarget: container,
     host: {
       request: (command) => context.request?.(command),
-      exportFile: (file) => context.exportFile({
-        id: crypto.randomUUID(),
-        name: file.name,
-        bytes: file.bytes,
-        mimeType: file.mimeType,
-        lastModified: Date.now(),
-      }),
+      exportFile: (file) =>
+        context.exportFile({
+          id: crypto.randomUUID(),
+          name: file.name,
+          bytes: file.bytes,
+          mimeType: file.mimeType,
+          lastModified: Date.now(),
+        }),
       ...(context.openNew
         ? {
-            openNew: (file: { name: string; bytes: Uint8Array; mimeType: string }) => context.openNew!({
-              id: crypto.randomUUID(),
-              name: file.name,
-              bytes: file.bytes,
-              mimeType: file.mimeType,
-              lastModified: Date.now(),
-            }),
+            openNew: (file: { name: string; bytes: Uint8Array; mimeType: string }) =>
+              context.openNew!({
+                id: crypto.randomUUID(),
+                name: file.name,
+                bytes: file.bytes,
+                mimeType: file.mimeType,
+                lastModified: Date.now(),
+              }),
           }
         : {}),
       async pickFile(accept) {
@@ -110,7 +112,8 @@ export async function mountEditor(
       original = file
       name = file.name
       // Edits made while the shell wrote the file are not in it: they stay dirty.
-      if (captured && sameBytes(captured.bytes, file.bytes)) editor.document.markSaved(captured.revision)
+      if (captured && sameBytes(captured.bytes, file.bytes))
+        editor.document.markSaved(captured.revision)
       captured = null
     },
     focus() {

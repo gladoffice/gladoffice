@@ -27,16 +27,42 @@ function createWarningList(): WarningList {
 }
 
 const BASE_NODE_FIELDS = [
-  'id', 'name', 'visible', 'locked', 'opacity', 'transform', 'fill', 'stroke', 'type',
-  'attrs', 'preservedChildren',
+  'id',
+  'name',
+  'visible',
+  'locked',
+  'opacity',
+  'transform',
+  'fill',
+  'stroke',
+  'type',
+  'attrs',
+  'preservedChildren',
 ] as const
 const ANIMATABLE_PROPERTIES = new Set([
-  'x', 'y', 'rotation', 'scaleX', 'scaleY', 'opacity', 'fillColor', 'strokeColor',
-  'strokeWidth', 'pathD', 'dashOffset',
+  'x',
+  'y',
+  'rotation',
+  'scaleX',
+  'scaleY',
+  'opacity',
+  'fillColor',
+  'strokeColor',
+  'strokeWidth',
+  'pathD',
+  'dashOffset',
 ])
 const EASING_PRESETS = new Set([
-  'easeInQuad', 'easeOutQuad', 'easeInOutQuad', 'easeInCubic', 'easeOutCubic',
-  'easeInOutCubic', 'easeInBack', 'easeOutBack', 'easeInOutBack', 'easeOutBounce',
+  'easeInQuad',
+  'easeOutQuad',
+  'easeInOutQuad',
+  'easeInCubic',
+  'easeOutCubic',
+  'easeInOutCubic',
+  'easeInBack',
+  'easeOutBack',
+  'easeInOutBack',
+  'easeOutBounce',
   'easeOutElastic',
 ])
 
@@ -53,7 +79,10 @@ function sanitized(markup: string, warnings: WarningList): string {
 }
 
 /** `attrs` is spread onto the canvas element, so it is sanitised like markup. */
-function sanitizedAttrs(attrs: Record<string, string>, warnings: WarningList): Record<string, string> {
+function sanitizedAttrs(
+  attrs: Record<string, string>,
+  warnings: WarningList,
+): Record<string, string> {
   const safe: Record<string, string> = {}
   let stripped = false
   for (const [name, value] of Object.entries(attrs)) {
@@ -108,7 +137,12 @@ function stringMapAt(value: unknown, path: string): Record<string, string> {
   return result
 }
 
-function warnUnknown(object: JsonObject, fields: readonly string[], path: string, warnings: WarningList): void {
+function warnUnknown(
+  object: JsonObject,
+  fields: readonly string[],
+  path: string,
+  warnings: WarningList,
+): void {
   const known = new Set(fields)
   for (const field of Object.keys(object)) {
     if (!known.has(field)) {
@@ -127,7 +161,12 @@ function readVec2(value: unknown, path: string, warnings: WarningList): Vec2 {
 
 function readTransform(value: unknown, path: string, warnings: WarningList): Transform {
   const object = objectAt(value, path)
-  warnUnknown(object, ['x', 'y', 'rotation', 'scaleX', 'scaleY', 'anchorX', 'anchorY', 'skewX'], path, warnings)
+  warnUnknown(
+    object,
+    ['x', 'y', 'rotation', 'scaleX', 'scaleY', 'anchorX', 'anchorY', 'skewX'],
+    path,
+    warnings,
+  )
   return {
     x: numberAt(object.x, `${path}.x`),
     y: numberAt(object.y, `${path}.y`),
@@ -189,9 +228,9 @@ function readPaint(value: unknown, path: string, warnings: WarningList): Paint {
       kind: 'linear-gradient',
       from: readVec2(object.from, `${path}.from`, warnings),
       to: readVec2(object.to, `${path}.to`, warnings),
-      stops: arrayAt(object.stops, `${path}.stops`).map((stop, index) => (
-        readGradientStop(stop, `${path}.stops[${index}]`, warnings)
-      )),
+      stops: arrayAt(object.stops, `${path}.stops`).map((stop, index) =>
+        readGradientStop(stop, `${path}.stops[${index}]`, warnings),
+      ),
     }
   }
   fail(`${path}.kind is not supported`)
@@ -204,13 +243,16 @@ function readStroke(value: unknown, path: string, warnings: WarningList): Stroke
   const cap = stringAt(object.cap, `${path}.cap`)
   const join = stringAt(object.join, `${path}.join`)
   if (cap !== 'butt' && cap !== 'round' && cap !== 'square') fail(`${path}.cap is not supported`)
-  if (join !== 'miter' && join !== 'round' && join !== 'bevel') fail(`${path}.join is not supported`)
+  if (join !== 'miter' && join !== 'round' && join !== 'bevel')
+    fail(`${path}.join is not supported`)
   return {
     paint: readPaint(object.paint, `${path}.paint`, warnings),
     width: numberAt(object.width, `${path}.width`),
     cap,
     join,
-    dash: arrayAt(object.dash, `${path}.dash`).map((item, index) => numberAt(item, `${path}.dash[${index}]`)),
+    dash: arrayAt(object.dash, `${path}.dash`).map((item, index) =>
+      numberAt(item, `${path}.dash[${index}]`),
+    ),
     dashOffset: numberAt(object.dashOffset, `${path}.dashOffset`),
   }
 }
@@ -250,7 +292,8 @@ function readNode(value: unknown, path: string, warnings: WarningList): SceneNod
   if (type === 'rect') {
     warnUnknown(object, [...BASE_NODE_FIELDS, 'width', 'height', 'rx'], path, warnings)
     return {
-      ...base, type,
+      ...base,
+      type,
       width: numberAt(object.width, `${path}.width`),
       height: numberAt(object.height, `${path}.height`),
       rx: numberAt(object.rx, `${path}.rx`),
@@ -258,16 +301,27 @@ function readNode(value: unknown, path: string, warnings: WarningList): SceneNod
   }
   if (type === 'ellipse') {
     warnUnknown(object, [...BASE_NODE_FIELDS, 'rx', 'ry'], path, warnings)
-    return { ...base, type, rx: numberAt(object.rx, `${path}.rx`), ry: numberAt(object.ry, `${path}.ry`) }
+    return {
+      ...base,
+      type,
+      rx: numberAt(object.rx, `${path}.rx`),
+      ry: numberAt(object.ry, `${path}.ry`),
+    }
   }
   if (type === 'line') {
     warnUnknown(object, [...BASE_NODE_FIELDS, 'x2', 'y2'], path, warnings)
-    return { ...base, type, x2: numberAt(object.x2, `${path}.x2`), y2: numberAt(object.y2, `${path}.y2`) }
+    return {
+      ...base,
+      type,
+      x2: numberAt(object.x2, `${path}.x2`),
+      y2: numberAt(object.y2, `${path}.y2`),
+    }
   }
   if (type === 'polygon') {
     warnUnknown(object, [...BASE_NODE_FIELDS, 'points', 'closed'], path, warnings)
     return {
-      ...base, type,
+      ...base,
+      type,
       points: readPoints(object.points, `${path}.points`, warnings),
       closed: booleanAt(object.closed, `${path}.closed`),
     }
@@ -277,13 +331,19 @@ function readNode(value: unknown, path: string, warnings: WarningList): SceneNod
     return { ...base, type, d: stringAt(object.d, `${path}.d`) }
   }
   if (type === 'text') {
-    warnUnknown(object, [...BASE_NODE_FIELDS, 'text', 'fontFamily', 'fontSize', 'fontWeight', 'textAnchor'], path, warnings)
+    warnUnknown(
+      object,
+      [...BASE_NODE_FIELDS, 'text', 'fontFamily', 'fontSize', 'fontWeight', 'textAnchor'],
+      path,
+      warnings,
+    )
     const textAnchor = stringAt(object.textAnchor, `${path}.textAnchor`)
     if (textAnchor !== 'start' && textAnchor !== 'middle' && textAnchor !== 'end') {
       fail(`${path}.textAnchor is not supported`)
     }
     return {
-      ...base, type,
+      ...base,
+      type,
       text: stringAt(object.text, `${path}.text`),
       fontFamily: stringAt(object.fontFamily, `${path}.fontFamily`),
       fontSize: numberAt(object.fontSize, `${path}.fontSize`),
@@ -294,7 +354,8 @@ function readNode(value: unknown, path: string, warnings: WarningList): SceneNod
   if (type === 'image') {
     warnUnknown(object, [...BASE_NODE_FIELDS, 'href', 'width', 'height'], path, warnings)
     return {
-      ...base, type,
+      ...base,
+      type,
       href: stringAt(object.href, `${path}.href`),
       width: numberAt(object.width, `${path}.width`),
       height: numberAt(object.height, `${path}.height`),
@@ -303,7 +364,8 @@ function readNode(value: unknown, path: string, warnings: WarningList): SceneNod
   if (type === 'foreign') {
     warnUnknown(object, [...BASE_NODE_FIELDS, 'tag', 'markup', 'bbox'], path, warnings)
     return {
-      ...base, type,
+      ...base,
+      type,
       tag: stringAt(object.tag, `${path}.tag`),
       markup: sanitized(stringAt(object.markup, `${path}.markup`), warnings),
       bbox: object.bbox === null ? null : readRect(object.bbox, `${path}.bbox`, warnings),
@@ -363,9 +425,9 @@ function readTrack(value: unknown, path: string, warnings: WarningList): AnimTra
     id: stringAt(object.id, `${path}.id`),
     nodeId: stringAt(object.nodeId, `${path}.nodeId`),
     property: property as AnimTrack['property'],
-    keyframes: arrayAt(object.keyframes, `${path}.keyframes`).map((keyframe, index) => (
-      readKeyframe(keyframe, `${path}.keyframes[${index}]`, warnings)
-    )),
+    keyframes: arrayAt(object.keyframes, `${path}.keyframes`).map((keyframe, index) =>
+      readKeyframe(keyframe, `${path}.keyframes[${index}]`, warnings),
+    ),
   }
 }
 
@@ -383,7 +445,8 @@ function validateReferences(project: Project): void {
     }
   }
   for (const track of project.tracks) {
-    if (!hasNode(track.nodeId)) fail(`track “${track.id}” references missing node “${track.nodeId}”`)
+    if (!hasNode(track.nodeId))
+      fail(`track “${track.id}” references missing node “${track.nodeId}”`)
   }
 }
 
@@ -391,7 +454,11 @@ export function serializeProject(project: Project): string {
   return JSON.stringify(project)
 }
 
-export function deserializeProject(json: string): { project: Project; warnings: string[]; warningMessages: TranslationMessage[] } {
+export function deserializeProject(json: string): {
+  project: Project
+  warnings: string[]
+  warningMessages: TranslationMessage[]
+} {
   let value: unknown
   try {
     value = JSON.parse(json) as unknown
@@ -404,8 +471,18 @@ export function deserializeProject(json: string): { project: Project; warnings: 
   warnUnknown(
     object,
     [
-      'version', 'id', 'name', 'width', 'height', 'background', 'fps', 'duration', 'nodes',
-      'rootIds', 'tracks', 'preserved',
+      'version',
+      'id',
+      'name',
+      'width',
+      'height',
+      'background',
+      'fps',
+      'duration',
+      'nodes',
+      'rootIds',
+      'tracks',
+      'preserved',
     ],
     'project',
     warnings,
@@ -429,15 +506,16 @@ export function deserializeProject(json: string): { project: Project; warnings: 
     duration: numberAt(object.duration, 'project.duration'),
     nodes,
     rootIds: stringArrayAt(object.rootIds, 'project.rootIds'),
-    tracks: arrayAt(object.tracks, 'project.tracks').map((track, index) => (
-      readTrack(track, `project.tracks[${index}]`, warnings)
-    )),
+    tracks: arrayAt(object.tracks, 'project.tracks').map((track, index) =>
+      readTrack(track, `project.tracks[${index}]`, warnings),
+    ),
     ...(object.preserved === undefined
       ? {}
       : { preserved: readPreserved(object.preserved, 'project.preserved', warnings) }),
   }
   if (project.width <= 0 || project.height <= 0) fail('width and height must be greater than zero')
-  if (project.fps <= 0 || project.duration < 0) fail('fps must be positive and duration cannot be negative')
+  if (project.fps <= 0 || project.duration < 0)
+    fail('fps must be positive and duration cannot be negative')
   validateReferences(project)
   return { project, warnings: warnings.legacy, warningMessages: warnings.messages }
 }

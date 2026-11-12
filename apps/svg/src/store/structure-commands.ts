@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createGroup } from '../model/factories'
-import {
-  findParentId,
-  getNodeWorldMatrix,
-  invertMatrix,
-  multiplyMatrices,
-} from '../model/geometry'
+import { findParentId, getNodeWorldMatrix, invertMatrix, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type { GroupNode, NodeId, Project, SceneNode, Transform } from '../model/types'
 import type { Command } from './commands'
@@ -30,7 +25,11 @@ function detach(project: Project, id: NodeId): Project {
   const parentId = findParentId(project, id)
   const children = childrenOf(project, parentId)
   if (!children?.includes(id)) return project
-  return replaceChildren(project, parentId, children.filter((childId) => childId !== id))
+  return replaceChildren(
+    project,
+    parentId,
+    children.filter((childId) => childId !== id),
+  )
 }
 
 function containsNode(project: Project, ancestorId: NodeId, id: NodeId): boolean {
@@ -50,9 +49,10 @@ function transformForMatrix(matrix: Matrix, original: Transform): Transform {
   const scaleX = Math.hypot(matrix.a, matrix.b)
   const safeScaleX = scaleX < Number.EPSILON ? 0 : scaleX
   const rotation = safeScaleX === 0 ? 0 : (Math.atan2(matrix.b, matrix.a) * 180) / Math.PI
-  const scaleY = safeScaleX === 0
-    ? Math.hypot(matrix.c, matrix.d)
-    : (matrix.a * matrix.d - matrix.b * matrix.c) / safeScaleX
+  const scaleY =
+    safeScaleX === 0
+      ? Math.hypot(matrix.c, matrix.d)
+      : (matrix.a * matrix.d - matrix.b * matrix.c) / safeScaleX
   const anchorX = original.anchorX
   const anchorY = original.anchorY
 
@@ -92,9 +92,16 @@ function reparentWithWorldMatrix(
   const destination = childrenOf(project, parentId)
   if (!node || !destination) return project
   const parentWorld = parentId ? getNodeWorldMatrix(project, parentId) : null
-  const parentInverse = parentWorld ? invertMatrix(parentWorld) : {
-    a: 1, b: 0, c: 0, d: 1, e: 0, f: 0,
-  }
+  const parentInverse = parentWorld
+    ? invertMatrix(parentWorld)
+    : {
+        a: 1,
+        b: 0,
+        c: 0,
+        d: 1,
+        e: 0,
+        f: 0,
+      }
   if (!parentInverse) return project
 
   let next = detach(project, id)
@@ -175,11 +182,7 @@ export function RemoveNodesCommand(nodeIds: NodeId[]): Command {
   }
 }
 
-export function ReorderCommand(
-  nodeId: NodeId,
-  parentId: NodeId | null,
-  index: number,
-): Command {
+export function ReorderCommand(nodeId: NodeId, parentId: NodeId | null, index: number): Command {
   return {
     label: 'Reorder layer',
     apply(project) {
@@ -196,7 +199,13 @@ export function ReorderCommand(
           ? project
           : replaceChildren(project, parentId, next)
       }
-      return reparentWithWorldMatrix(project, nodeId, parentId, index, getNodeWorldMatrix(project, nodeId))
+      return reparentWithWorldMatrix(
+        project,
+        nodeId,
+        parentId,
+        index,
+        getNodeWorldMatrix(project, nodeId),
+      )
     },
     invert(preApplyProject) {
       return preApplyProject
@@ -230,7 +239,9 @@ export function GroupCommand(nodeIds: NodeId[], suppliedGroup?: GroupNode): Comm
       const groupNode: GroupNode = { ...group, children: ordered }
 
       let next = project
-      ordered.forEach((id) => { next = detach(next, id) })
+      ordered.forEach((id) => {
+        next = detach(next, id)
+      })
       next = { ...next, nodes: { ...next.nodes, [group.id]: groupNode } }
       const destination = childrenOf(next, commonParent)
       if (!destination) return project
@@ -269,14 +280,23 @@ export function UngroupCommand(groupIds: NodeId[] | NodeId): Command {
         const parentId = findParentId(next, groupId)
         const siblings = childrenOf(next, parentId)
         if (!siblings) continue
-        const worldMatrices = new Map(group.children.map((id) => [id, getNodeWorldMatrix(next, id)]))
+        const worldMatrices = new Map(
+          group.children.map((id) => [id, getNodeWorldMatrix(next, id)]),
+        )
         const parentWorld = parentId ? getNodeWorldMatrix(next, parentId) : null
-        const parentInverse = parentWorld ? invertMatrix(parentWorld) : {
-          a: 1, b: 0, c: 0, d: 1, e: 0, f: 0,
-        }
+        const parentInverse = parentWorld
+          ? invertMatrix(parentWorld)
+          : {
+              a: 1,
+              b: 0,
+              c: 0,
+              d: 1,
+              e: 0,
+              f: 0,
+            }
         if (!parentInverse) continue
 
-        const nextSiblings = siblings.flatMap((id) => id === groupId ? group.children : [id])
+        const nextSiblings = siblings.flatMap((id) => (id === groupId ? group.children : [id]))
         const hierarchy = replaceChildren(next, parentId, nextSiblings)
         const nodes = { ...hierarchy.nodes }
         group.children.forEach((childId) => {

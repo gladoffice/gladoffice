@@ -91,8 +91,16 @@ describe('structure commands', () => {
 
   it('ungroups inside a transformed parent without changing child bounds', () => {
     const child = createRect({ id: 'child', width: 30, height: 20, transform: { x: 12, y: 8 } })
-    const inner = createGroup({ id: 'inner', children: ['child'], transform: { x: 25, y: 15, rotation: 10 } })
-    const outer = createGroup({ id: 'outer', children: ['inner'], transform: { x: 80, y: 40, scaleX: 2, scaleY: 2 } })
+    const inner = createGroup({
+      id: 'inner',
+      children: ['child'],
+      transform: { x: 25, y: 15, rotation: 10 },
+    })
+    const outer = createGroup({
+      id: 'outer',
+      children: ['inner'],
+      transform: { x: 80, y: 40, scaleX: 2, scaleY: 2 },
+    })
     const source = projectWith([outer, inner, child], ['outer'])
     const before = getNodeWorldBBox(source, 'child')
     const changed = UngroupCommand('inner').apply(source)
@@ -107,9 +115,17 @@ describe('structure commands', () => {
 
   it('deletes a group subtree and its tracks', () => {
     const group = createGroup({ id: 'group', children: ['a'] })
-    const source = { ...projectWith([group, a], ['group']), tracks: [{
-      id: 'track', nodeId: 'a', property: 'x' as const, keyframes: [],
-    }] }
+    const source = {
+      ...projectWith([group, a], ['group']),
+      tracks: [
+        {
+          id: 'track',
+          nodeId: 'a',
+          property: 'x' as const,
+          keyframes: [],
+        },
+      ],
+    }
     const changed = RemoveNodesCommand(['group']).apply(source)
     expect(changed.nodes).toEqual({})
     expect(changed.tracks).toEqual([])

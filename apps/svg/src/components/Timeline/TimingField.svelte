@@ -1,6 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  let { label, value, step, min, suffix, onCommit }: {
+  let {
+    label,
+    value,
+    step,
+    min,
+    suffix,
+    onCommit,
+  }: {
     label: string
     value: number
     step: number
@@ -27,7 +34,9 @@
       value={draft}
       {min}
       {step}
-      oninput={(event) => { draft = event.currentTarget.value }}
+      oninput={(event) => {
+        draft = event.currentTarget.value
+      }}
       onblur={commit}
       onkeydown={(event) => {
         if (event.key === 'Enter') event.currentTarget.blur()

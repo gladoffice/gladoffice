@@ -9,7 +9,10 @@ import { formatSvgNumber } from './svg-serialization'
  * argument so tests can stub the browser's SVG → canvas step.
  */
 
-export interface FrameSize { width: number; height: number }
+export interface FrameSize {
+  width: number
+  height: number
+}
 
 /** Draws one SVG document into `width` × `height` pixels and returns PNG bytes. */
 export type Rasterizer = (svgText: string, width: number, height: number) => Promise<Uint8Array>
@@ -27,7 +30,11 @@ export function frameSize(project: Pick<Project, 'width' | 'height'>, scale: num
  * Paints a solid rectangle behind the scene. The exported root carries no
  * background of its own, and a canvas starts transparent.
  */
-export function withBackground(svgText: string, size: FrameSize | Pick<Project, 'width' | 'height'>, color: string): string {
+export function withBackground(
+  svgText: string,
+  size: FrameSize | Pick<Project, 'width' | 'height'>,
+  color: string,
+): string {
   const openTagEnd = svgText.indexOf('>')
   if (openTagEnd === -1) return svgText
   const rect = `<rect x="0" y="0" width="${formatSvgNumber(size.width)}" height="${formatSvgNumber(size.height)}" fill="${color}"/>`

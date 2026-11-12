@@ -191,7 +191,8 @@ export default {
   'timeline.expandTracks': '{name} 애니메이션 트랙 펼치기',
   'timeline.collapseTracks': '{name} 애니메이션 트랙 접기',
   'timeline.keyframeCount': '키프레임 {count}개',
-  'timeline.noKeyframes': '아직 키프레임이 없습니다. 속성의 다이아몬드 버튼이나 자동 키프레임을 사용하세요.',
+  'timeline.noKeyframes':
+    '아직 키프레임이 없습니다. 속성의 다이아몬드 버튼이나 자동 키프레임을 사용하세요.',
   'timeline.emptyHint': '속성 옆의 ◆를 눌러 키프레임을 추가하세요',
   'timeline.keyframeAria': '{time}밀리초 지점의 {property} 키프레임',
   'timeline.keyframeTitle': '{property} · {time} ms',
@@ -290,13 +291,10 @@ export default {
   'export.png.backgroundColorAria': '사용자 지정 배경 색상',
   'export.png.output': '출력',
 
-
   'toast.notifications': '알림',
   'toast.dismiss': '알림 닫기',
   'toast.openFailed': '해당 파일을 열 수 없습니다.',
   'toast.importLottieFailed': '해당 Lottie 파일을 가져올 수 없습니다.',
-
-
 
   'io.importedLottieName': '가져온 Lottie',
 
@@ -395,58 +393,86 @@ export default {
 
   'io.project.unknownField': '알 수 없는 필드를 무시했습니다: “{path}”.',
   'io.svg.malformedTransform': '{label}: 잘못된 형식의 transform을 무시했습니다.',
-  'io.svg.unsupportedTransform': '{label}: 지원되지 않거나 잘못된 형식의 {name} transform을 무시했습니다.',
+  'io.svg.unsupportedTransform':
+    '{label}: 지원되지 않거나 잘못된 형식의 {name} transform을 무시했습니다.',
   'io.svg.invalidNumber': '{label}: 숫자 값이 올바르지 않습니다. 사용한 값: {fallback}.',
   'io.svg.unsupportedColor': '{label}: 지원되지 않는 색상입니다(“{value}”). 검정을 사용했습니다.',
   'io.svg.malformedStyle': '<{element}>: 잘못된 형식의 인라인 스타일을 무시했습니다.',
   'io.svg.invalidDash': '{label}: stroke-dasharray가 올바르지 않아 상속된 값을 사용했습니다.',
-  'io.svg.invalidLineCap': '{label}: stroke-linecap이 올바르지 않아 “{fallback}” 값을 사용했습니다.',
-  'io.svg.invalidLineJoin': '{label}: stroke-linejoin이 올바르지 않아 “{fallback}” 값을 사용했습니다.',
-  'io.svg.invalidTextAnchor': '{label}: text-anchor가 올바르지 않아 “{fallback}” 값을 사용했습니다.',
-  'io.svg.missingGradient': '{label}: 참조된 선형 그라디언트를 찾을 수 없어(#{id}) 없음으로 처리했습니다.',
+  'io.svg.invalidLineCap':
+    '{label}: stroke-linecap이 올바르지 않아 “{fallback}” 값을 사용했습니다.',
+  'io.svg.invalidLineJoin':
+    '{label}: stroke-linejoin이 올바르지 않아 “{fallback}” 값을 사용했습니다.',
+  'io.svg.invalidTextAnchor':
+    '{label}: text-anchor가 올바르지 않아 “{fallback}” 값을 사용했습니다.',
+  'io.svg.missingGradient':
+    '{label}: 참조된 선형 그라디언트를 찾을 수 없어(#{id}) 없음으로 처리했습니다.',
   'io.svg.unmatchedPoint': '{label}: points에서 짝이 없는 좌표를 무시했습니다.',
   'io.svg.duplicateId': '중복된 SVG id를 대체했습니다: “{id}”.',
   'io.svg.unsupportedElement': '지원되지 않는 <{element}> 요소를 무시했습니다.',
   'io.svg.invalidViewBox': 'SVG viewBox가 올바르지 않아 width와 height를 대신 사용했습니다.',
   'io.svg.singularTransform': '{label}: transform 행렬이 특이 행렬이어서 근사값으로 처리했습니다.',
-  'io.svg.foreignPreserved': '편집기에서 모델링할 수 없는 요소 {count}개를 외부 레이어로 보존했습니다.',
+  'io.svg.foreignPreserved':
+    '편집기에서 모델링할 수 없는 요소 {count}개를 외부 레이어로 보존했습니다.',
   'io.svg.definitionHoisted': '정의 {count}개를 <defs>로 옮겼습니다.',
   'io.svg.cssUnsupported': '지원되지 않는 CSS 규칙을 스타일시트로 유지했습니다: {selectors}.',
   'io.svg.scriptStripped': '가져온 마크업에서 스크립트와 이벤트 핸들러를 제거했습니다.',
-  'io.svg.scriptPreserved': '루트 수준 <script> 요소를 문서 헤더에 유지했습니다. 편집기에서는 실행되지 않습니다.',
-  'io.svg.changedOutside': '이 파일이 다른 애플리케이션에서 변경되어 그림을 기준으로 열렸으며, 타임라인 애니메이션은 삭제되었습니다.',
+  'io.svg.scriptPreserved':
+    '루트 수준 <script> 요소를 문서 헤더에 유지했습니다. 편집기에서는 실행되지 않습니다.',
+  'io.svg.changedOutside':
+    '이 파일이 다른 애플리케이션에서 변경되어 그림을 기준으로 열렸으며, 타임라인 애니메이션은 삭제되었습니다.',
 
-  'io.lottie.nonNumericAnimation': '노드 “{node}”의 애니메이션 “{property}”에 숫자가 아닌 값이 있어 건너뛰었습니다.',
-  'io.lottie.resampledTracks': '노드 “{node}”의 애니메이션 “{first}”와 “{second}”는 키프레임 시간이 달라 합집합 기준으로 다시 샘플링했습니다.',
-  'io.lottie.combinedEasing': '노드 “{node}”의 애니메이션 “{first}”와 “{second}”는 이징이 달라 “{first}” 이징으로 합쳤습니다.',
+  'io.lottie.nonNumericAnimation':
+    '노드 “{node}”의 애니메이션 “{property}”에 숫자가 아닌 값이 있어 건너뛰었습니다.',
+  'io.lottie.resampledTracks':
+    '노드 “{node}”의 애니메이션 “{first}”와 “{second}”는 키프레임 시간이 달라 합집합 기준으로 다시 샘플링했습니다.',
+  'io.lottie.combinedEasing':
+    '노드 “{node}”의 애니메이션 “{first}”와 “{second}”는 이징이 달라 “{first}” 이징으로 합쳤습니다.',
   'io.lottie.malformedPath': '노드 “{node}”의 패스 데이터 형식이 잘못되어 빈 패스로 내보냈습니다.',
-  'io.lottie.multipleSubpaths': '패스 노드 “{node}”에 하위 패스가 여러 개 있어 첫 번째 하위 패스만 내보냈습니다.',
-  'io.lottie.nonPathAnimation': '노드 “{node}”의 애니메이션 “pathD”에 패스가 아닌 값이 있어 건너뛰었습니다.',
-  'io.lottie.incompatibleTopology': '노드 “{node}”의 패스 애니메이션은 꼭짓점 토폴로지가 호환되지 않아 정지 키프레임으로 내보냈습니다.',
-  'io.lottie.gradientApproximation': '노드 “{node}”의 {target} 그라디언트를 첫 번째 정지점으로 근사했습니다.',
-  'io.lottie.invalidGradientStop': '노드 “{node}”의 첫 번째 {target} 그라디언트 정지점 색상이 올바르지 않아 건너뛰었습니다.',
-  'io.lottie.invalidPaint': '노드 “{node}”: {target} 색상이 올바르지 않아 건너뛰었습니다(“{color}”).',
-  'io.lottie.nonColorAnimation': '노드 “{node}”의 애니메이션 “{property}”에 색상이 아닌 값이 있어 건너뛰었습니다.',
-  'io.lottie.invalidColorAnimation': '노드 “{node}”의 애니메이션 “{property}”에 올바르지 않은 색상이 있어 건너뛰었습니다.',
-  'io.lottie.fixedColorAlpha': '노드 “{node}”의 애니메이션 색상 알파를 고정된 칠 불투명도로 근사했습니다.',
-  'io.lottie.unsupportedNode': '{type} 노드 “{node}”는 Lottie 하위 집합에서 지원되지 않아 건너뛰었습니다.',
-  'io.lottie.foreignSkipped': '외부 요소 “{node}”는 Lottie 하위 집합에서 지원되지 않아 건너뛰었습니다.',
-  'io.lottie.attrsIgnored': '클리핑, 마스킹, 필터 속성은 Lottie 하위 집합에서 지원되지 않아 무시했습니다.',
+  'io.lottie.multipleSubpaths':
+    '패스 노드 “{node}”에 하위 패스가 여러 개 있어 첫 번째 하위 패스만 내보냈습니다.',
+  'io.lottie.nonPathAnimation':
+    '노드 “{node}”의 애니메이션 “pathD”에 패스가 아닌 값이 있어 건너뛰었습니다.',
+  'io.lottie.incompatibleTopology':
+    '노드 “{node}”의 패스 애니메이션은 꼭짓점 토폴로지가 호환되지 않아 정지 키프레임으로 내보냈습니다.',
+  'io.lottie.gradientApproximation':
+    '노드 “{node}”의 {target} 그라디언트를 첫 번째 정지점으로 근사했습니다.',
+  'io.lottie.invalidGradientStop':
+    '노드 “{node}”의 첫 번째 {target} 그라디언트 정지점 색상이 올바르지 않아 건너뛰었습니다.',
+  'io.lottie.invalidPaint':
+    '노드 “{node}”: {target} 색상이 올바르지 않아 건너뛰었습니다(“{color}”).',
+  'io.lottie.nonColorAnimation':
+    '노드 “{node}”의 애니메이션 “{property}”에 색상이 아닌 값이 있어 건너뛰었습니다.',
+  'io.lottie.invalidColorAnimation':
+    '노드 “{node}”의 애니메이션 “{property}”에 올바르지 않은 색상이 있어 건너뛰었습니다.',
+  'io.lottie.fixedColorAlpha':
+    '노드 “{node}”의 애니메이션 색상 알파를 고정된 칠 불투명도로 근사했습니다.',
+  'io.lottie.unsupportedNode':
+    '{type} 노드 “{node}”는 Lottie 하위 집합에서 지원되지 않아 건너뛰었습니다.',
+  'io.lottie.foreignSkipped':
+    '외부 요소 “{node}”는 Lottie 하위 집합에서 지원되지 않아 건너뛰었습니다.',
+  'io.lottie.attrsIgnored':
+    '클리핑, 마스킹, 필터 속성은 Lottie 하위 집합에서 지원되지 않아 무시했습니다.',
   'io.lottie.expressionIgnored': '{path}: 표현식은 지원되지 않아 무시했습니다.',
   'io.lottie.splitPosition': '{path}.p: 차원이 분리된 위치를 x/y 트랙으로 결합했습니다.',
-  'io.lottie.animatedAnchor': '{path}.a: 애니메이션된 앵커 포인트는 지원되지 않아 첫 번째 값을 사용했습니다.',
+  'io.lottie.animatedAnchor':
+    '{path}.a: 애니메이션된 앵커 포인트는 지원되지 않아 첫 번째 값을 사용했습니다.',
   'io.lottie.skewIgnored': '{path}: 기울이기 변형은 지원되지 않아 무시했습니다.',
   'io.lottie.duplicateId': '중복된 Lottie 노드 id를 대체했습니다: “{id}”.',
-  'io.lottie.animatedFillOpacity': '{path}.o: 애니메이션된 칠 불투명도는 지원되지 않아 첫 번째 값을 사용했습니다.',
-  'io.lottie.animatedStrokeOpacity': '{path}.o: 애니메이션된 획 불투명도는 지원되지 않아 첫 번째 값을 사용했습니다.',
+  'io.lottie.animatedFillOpacity':
+    '{path}.o: 애니메이션된 칠 불투명도는 지원되지 않아 첫 번째 값을 사용했습니다.',
+  'io.lottie.animatedStrokeOpacity':
+    '{path}.o: 애니메이션된 획 불투명도는 지원되지 않아 첫 번째 값을 사용했습니다.',
   'io.lottie.unknownLineCap': '{path}.lc: 알 수 없는 선 끝 모양을 butt로 대체했습니다.',
   'io.lottie.unknownLineJoin': '{path}.lj: 알 수 없는 선 모서리를 miter로 대체했습니다.',
-  'io.lottie.animatedDashLengths': '{path}.d: 애니메이션된 점선 길이는 지원되지 않아 첫 번째 값을 사용했습니다.',
+  'io.lottie.animatedDashLengths':
+    '{path}.d: 애니메이션된 점선 길이는 지원되지 않아 첫 번째 값을 사용했습니다.',
   'io.lottie.unknownDashEntry': '{path}.d: 알 수 없는 점선 항목을 무시했습니다(“{name}”).',
   'io.lottie.unsupportedGradient': '{path}: 그라디언트 도형은 지원되지 않아 건너뛰었습니다.',
   'io.lottie.multipleFills': '{path}: 칠이 여러 개여서 지원되는 첫 번째 칠만 남겼습니다.',
   'io.lottie.multipleStrokes': '{path}: 획이 여러 개여서 지원되는 첫 번째 획만 남겼습니다.',
-  'io.lottie.animatedGeometry': '{path}: 애니메이션된 {shape} 지오메트리는 지원되지 않아 첫 번째 값을 사용했습니다.',
+  'io.lottie.animatedGeometry':
+    '{path}: 애니메이션된 {shape} 지오메트리는 지원되지 않아 첫 번째 값을 사용했습니다.',
   'io.lottie.unsupportedShape': '{path}: 지원되지 않는 도형 유형을 건너뛰었습니다(“{type}”).',
   'io.lottie.unsupportedLayer': '지원되지 않는 {type} 레이어를 건너뛰었습니다: “{name}”.',
   'io.lottie.masksIgnored': '레이어 “{name}”의 마스크는 지원되지 않아 무시했습니다.',
@@ -454,8 +480,10 @@ export default {
   'io.lottie.matteSourceIgnored': '레이어 “{name}”의 매트 소스는 지원되지 않아 무시했습니다.',
   'io.lottie.threeDLayer': '레이어 “{name}”의 3D 변형을 2D로 가져왔습니다.',
   'io.lottie.expressionsIgnored': '레이어 “{name}”의 표현식은 지원되지 않아 무시했습니다.',
-  'io.lottie.version': 'Lottie 버전 “{version}”은 대상 5.7.x 하위 집합을 벗어납니다. 지원되는 도형은 가능한 범위에서 가져왔습니다.',
-  'io.lottie.document3d': 'Lottie 문서에 3D 레이어가 있습니다. 지원되는 도형 콘텐츠는 2D로 가져왔습니다.',
+  'io.lottie.version':
+    'Lottie 버전 “{version}”은 대상 5.7.x 하위 집합을 벗어납니다. 지원되는 도형은 가능한 범위에서 가져왔습니다.',
+  'io.lottie.document3d':
+    'Lottie 문서에 3D 레이어가 있습니다. 지원되는 도형 콘텐츠는 2D로 가져왔습니다.',
   'io.lottie.unsupportedAsset': '지원되지 않아 건너뛴 {type}: “{id}”.',
   'io.lottie.fontsSkipped': 'Lottie 글꼴과 텍스트 글리프는 지원되지 않아 건너뛰었습니다.',
 } satisfies Record<EnglishKey, string>

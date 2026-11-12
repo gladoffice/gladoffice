@@ -47,7 +47,10 @@ function parseSelector(selector: string): ParsedSelector | null {
   }
 }
 
-function parseDeclarations(body: string): { declarations: Record<string, string>; important: Set<string> } {
+function parseDeclarations(body: string): {
+  declarations: Record<string, string>
+  important: Set<string>
+} {
   const declarations: Record<string, string> = {}
   const important = new Set<string>()
   for (const declaration of body.split(';')) {
@@ -95,9 +98,12 @@ export function parseStyleSheet(css: string): { rules: CssRule[]; unsupported: s
     if (text[cursor] === '@') {
       const semicolon = text.indexOf(';', cursor)
       const brace = text.indexOf('{', cursor)
-      const end = brace >= 0 && (semicolon < 0 || brace < semicolon)
-        ? blockEnd(text, brace)
-        : semicolon < 0 ? text.length : semicolon + 1
+      const end =
+        brace >= 0 && (semicolon < 0 || brace < semicolon)
+          ? blockEnd(text, brace)
+          : semicolon < 0
+            ? text.length
+            : semicolon + 1
       unsupported.push(text.slice(cursor, end).trim())
       cursor = end
       continue
@@ -107,7 +113,11 @@ export function parseStyleSheet(css: string): { rules: CssRule[]; unsupported: s
     if (brace < 0) break
     const end = blockEnd(text, brace)
     const raw = text.slice(cursor, end).trim()
-    const selectors = text.slice(cursor, brace).split(',').map((part) => part.trim()).filter(Boolean)
+    const selectors = text
+      .slice(cursor, brace)
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean)
     const parsed = selectors.map(parseSelector)
     cursor = end
 
@@ -151,7 +161,11 @@ export function resolveMatchedStyle(element: Element, rules: CssRule[]): Record<
     for (const [property, value] of Object.entries(rule.declarations)) {
       const weight = rule.specificity + (rule.important.has(property) ? 1000 : 0)
       const current = winners.get(property)
-      if (!current || weight > current.weight || (weight === current.weight && rule.order >= current.order)) {
+      if (
+        !current ||
+        weight > current.weight ||
+        (weight === current.weight && rule.order >= current.order)
+      ) {
         winners.set(property, { weight, order: rule.order, value })
       }
     }

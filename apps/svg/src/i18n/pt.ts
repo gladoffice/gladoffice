@@ -117,7 +117,8 @@ export default {
   'props.pathData': 'Traçado d',
 
   'nodeEdit.hintSelectPath': 'Selecione um traçado para editar seus nós',
-  'nodeEdit.hintUnparsable': 'Os dados deste traçado não puderam ser analisados; ele foi mantido sem alterações.',
+  'nodeEdit.hintUnparsable':
+    'Os dados deste traçado não puderam ser analisados; ele foi mantido sem alterações.',
   'nodeEdit.corner': 'Canto',
   'nodeEdit.smooth': 'Suave',
   'nodeEdit.symmetric': 'Simétrico',
@@ -125,8 +126,10 @@ export default {
   'nodeEdit.deleteNode': 'Excluir nó',
   'nodeEdit.closePath': 'Fechar traçado',
   'nodeEdit.openPath': 'Abrir traçado',
-  'nodeEdit.keyframeSkipped': '1 quadro-chave tem uma estrutura de traçado diferente e não foi alterado',
-  'nodeEdit.keyframesSkipped': '{count} quadros-chave têm uma estrutura de traçado diferente e não foram alterados',
+  'nodeEdit.keyframeSkipped':
+    '1 quadro-chave tem uma estrutura de traçado diferente e não foi alterado',
+  'nodeEdit.keyframesSkipped':
+    '{count} quadros-chave têm uma estrutura de traçado diferente e não foram alterados',
   'props.text': 'Texto',
   'props.content': 'Conteúdo',
   'props.font': 'Fonte',
@@ -191,7 +194,8 @@ export default {
   'timeline.expandTracks': 'Expandir faixas de animação de {name}',
   'timeline.collapseTracks': 'Recolher faixas de animação de {name}',
   'timeline.keyframeCount': '{count} quadros-chave',
-  'timeline.noKeyframes': 'Ainda não há quadros-chave. Use o losango de uma propriedade ou o quadro-chave automático.',
+  'timeline.noKeyframes':
+    'Ainda não há quadros-chave. Use o losango de uma propriedade ou o quadro-chave automático.',
   'timeline.emptyHint': 'Pressione o ◆ ao lado de uma propriedade para adicionar um quadro-chave',
   'timeline.keyframeAria': 'Quadro-chave de {property} em {time} milissegundos',
   'timeline.keyframeTitle': '{property} · {time} ms',
@@ -290,13 +294,10 @@ export default {
   'export.png.backgroundColorAria': 'Cor de plano de fundo personalizada',
   'export.png.output': 'Saída',
 
-
   'toast.notifications': 'Notificações',
   'toast.dismiss': 'Dispensar notificação',
   'toast.openFailed': 'Não foi possível abrir esse arquivo.',
   'toast.importLottieFailed': 'Não foi possível importar esse arquivo do Lottie.',
-
-
 
   'io.importedLottieName': 'Lottie importado',
 
@@ -327,10 +328,12 @@ export default {
   'shortcuts.escape': 'Limpar a seleção ou cancelar o traçado ativo',
   'shortcuts.selectTool': 'Ferramenta Seleção',
   'shortcuts.nodeTool': 'Ferramenta Nó',
-  'shortcuts.insertAnchor': 'Inserir um ponto de ancoragem em um segmento do traçado (ferramenta Nó)',
+  'shortcuts.insertAnchor':
+    'Inserir um ponto de ancoragem em um segmento do traçado (ferramenta Nó)',
   'shortcuts.deleteAnchors': 'Excluir pontos de ancoragem selecionados (ferramenta Nó)',
   'shortcuts.nudgeAnchors': 'Deslocar pontos de ancoragem selecionados em 1 unidade (10 com Shift)',
-  'shortcuts.selectAllAnchors': 'Selecionar todos os pontos de ancoragem dos traçados editados (ferramenta Nó)',
+  'shortcuts.selectAllAnchors':
+    'Selecionar todos os pontos de ancoragem dos traçados editados (ferramenta Nó)',
   'shortcuts.freeHandle': 'Mover somente uma alça de Bézier, desfazendo o par (ferramenta Nó)',
   'shortcuts.rectangleTool': 'Ferramenta Retângulo',
   'shortcuts.ellipseTool': 'Ferramenta Elipse',
@@ -395,7 +398,8 @@ export default {
 
   'io.project.unknownField': 'O campo desconhecido “{path}” foi ignorado.',
   'io.svg.malformedTransform': 'Uma transformação malformada em {label} foi ignorada.',
-  'io.svg.unsupportedTransform': 'A transformação {name} não compatível ou malformada em {label} foi ignorada.',
+  'io.svg.unsupportedTransform':
+    'A transformação {name} não compatível ou malformada em {label} foi ignorada.',
   'io.svg.invalidNumber': 'Valor numérico inválido em {label}; foi usado {fallback}.',
   'io.svg.unsupportedColor': 'Cor “{value}” não compatível em {label}; foi usado preto.',
   'io.svg.malformedStyle': 'Um estilo embutido malformado em <{element}> foi ignorado.',
@@ -403,59 +407,98 @@ export default {
   'io.svg.invalidLineCap': 'stroke-linecap inválido em {label}; foi usado “{fallback}”.',
   'io.svg.invalidLineJoin': 'stroke-linejoin inválido em {label}; foi usado “{fallback}”.',
   'io.svg.invalidTextAnchor': 'text-anchor inválido em {label}; foi usado “{fallback}”.',
-  'io.svg.missingGradient': 'O gradiente linear #{id} referenciado por {label} não existe; foi usado nenhum.',
+  'io.svg.missingGradient':
+    'O gradiente linear #{id} referenciado por {label} não existe; foi usado nenhum.',
   'io.svg.unmatchedPoint': 'Uma coordenada sem par nos pontos de {label} foi ignorada.',
   'io.svg.duplicateId': 'O id SVG duplicado “{id}” foi substituído.',
   'io.svg.unsupportedElement': 'O elemento <{element}> não compatível foi ignorado.',
   'io.svg.invalidViewBox': 'viewBox do SVG inválido; foram usadas a largura e a altura.',
   'io.svg.singularTransform': 'A matriz de transformação em {label} é singular e foi aproximada.',
-  'io.svg.foreignPreserved': '{count} elemento(s) que o editor não consegue modelar foram preservados como camadas externas.',
+  'io.svg.foreignPreserved':
+    '{count} elemento(s) que o editor não consegue modelar foram preservados como camadas externas.',
   'io.svg.definitionHoisted': '{count} definição(ões) foram movidas para <defs>.',
-  'io.svg.cssUnsupported': 'Regras CSS não compatíveis foram mantidas como uma folha de estilo: {selectors}.',
-  'io.svg.scriptStripped': 'Scripts e manipuladores de eventos foram removidos da marcação importada.',
-  'io.svg.scriptPreserved': 'Um elemento <script> no nível raiz foi mantido no cabeçalho do documento; ele não é executado no editor.',
-  'io.svg.changedOutside': 'Este arquivo foi alterado em outro aplicativo, por isso foi aberto a partir do desenho e a animação da linha do tempo foi descartada.',
+  'io.svg.cssUnsupported':
+    'Regras CSS não compatíveis foram mantidas como uma folha de estilo: {selectors}.',
+  'io.svg.scriptStripped':
+    'Scripts e manipuladores de eventos foram removidos da marcação importada.',
+  'io.svg.scriptPreserved':
+    'Um elemento <script> no nível raiz foi mantido no cabeçalho do documento; ele não é executado no editor.',
+  'io.svg.changedOutside':
+    'Este arquivo foi alterado em outro aplicativo, por isso foi aberto a partir do desenho e a animação da linha do tempo foi descartada.',
 
-  'io.lottie.nonNumericAnimation': 'A animação “{property}” no nó “{node}” contém um valor não numérico e foi ignorada.',
-  'io.lottie.resampledTracks': 'As animações “{first}” e “{second}” no nó “{node}” usavam tempos de quadro-chave diferentes e foram reamostradas na união deles.',
-  'io.lottie.combinedEasing': 'As animações “{first}” e “{second}” no nó “{node}” usavam suavizações diferentes e foram combinadas com a suavização de “{first}”.',
-  'io.lottie.malformedPath': 'Os dados do traçado no nó “{node}” estão malformados e foram exportados como um traçado vazio.',
-  'io.lottie.multipleSubpaths': 'O nó de traçado “{node}” contém vários subtraçados; somente o primeiro subtraçado foi exportado.',
-  'io.lottie.nonPathAnimation': 'A animação “pathD” no nó “{node}” contém um valor que não é um traçado e foi ignorada.',
-  'io.lottie.incompatibleTopology': 'A animação de traçado no nó “{node}” tem topologia de vértices incompatível e foi exportada como quadros-chave do tipo Manter.',
-  'io.lottie.gradientApproximation': 'O gradiente de {target} no nó “{node}” foi aproximado com o primeiro marcador.',
-  'io.lottie.invalidGradientStop': 'O primeiro marcador do gradiente de {target} no nó “{node}” tem uma cor inválida e foi ignorado.',
+  'io.lottie.nonNumericAnimation':
+    'A animação “{property}” no nó “{node}” contém um valor não numérico e foi ignorada.',
+  'io.lottie.resampledTracks':
+    'As animações “{first}” e “{second}” no nó “{node}” usavam tempos de quadro-chave diferentes e foram reamostradas na união deles.',
+  'io.lottie.combinedEasing':
+    'As animações “{first}” e “{second}” no nó “{node}” usavam suavizações diferentes e foram combinadas com a suavização de “{first}”.',
+  'io.lottie.malformedPath':
+    'Os dados do traçado no nó “{node}” estão malformados e foram exportados como um traçado vazio.',
+  'io.lottie.multipleSubpaths':
+    'O nó de traçado “{node}” contém vários subtraçados; somente o primeiro subtraçado foi exportado.',
+  'io.lottie.nonPathAnimation':
+    'A animação “pathD” no nó “{node}” contém um valor que não é um traçado e foi ignorada.',
+  'io.lottie.incompatibleTopology':
+    'A animação de traçado no nó “{node}” tem topologia de vértices incompatível e foi exportada como quadros-chave do tipo Manter.',
+  'io.lottie.gradientApproximation':
+    'O gradiente de {target} no nó “{node}” foi aproximado com o primeiro marcador.',
+  'io.lottie.invalidGradientStop':
+    'O primeiro marcador do gradiente de {target} no nó “{node}” tem uma cor inválida e foi ignorado.',
   'io.lottie.invalidPaint': 'A cor de {target} “{color}” no nó “{node}” é inválida e foi ignorada.',
-  'io.lottie.nonColorAnimation': 'A animação “{property}” no nó “{node}” contém um valor que não é uma cor e foi ignorada.',
-  'io.lottie.invalidColorAnimation': 'A animação “{property}” no nó “{node}” contém uma cor inválida e foi ignorada.',
-  'io.lottie.fixedColorAlpha': 'O alfa da cor animada no nó “{node}” foi aproximado com uma opacidade fixa.',
-  'io.lottie.unsupportedNode': 'O nó {type} “{node}” não é compatível com o subconjunto do Lottie e foi ignorado.',
-  'io.lottie.foreignSkipped': 'O elemento externo “{node}” não é compatível com o subconjunto do Lottie e foi ignorado.',
-  'io.lottie.attrsIgnored': 'Atributos de recorte, máscara e filtro não são compatíveis com o subconjunto do Lottie e foram ignorados.',
+  'io.lottie.nonColorAnimation':
+    'A animação “{property}” no nó “{node}” contém um valor que não é uma cor e foi ignorada.',
+  'io.lottie.invalidColorAnimation':
+    'A animação “{property}” no nó “{node}” contém uma cor inválida e foi ignorada.',
+  'io.lottie.fixedColorAlpha':
+    'O alfa da cor animada no nó “{node}” foi aproximado com uma opacidade fixa.',
+  'io.lottie.unsupportedNode':
+    'O nó {type} “{node}” não é compatível com o subconjunto do Lottie e foi ignorado.',
+  'io.lottie.foreignSkipped':
+    'O elemento externo “{node}” não é compatível com o subconjunto do Lottie e foi ignorado.',
+  'io.lottie.attrsIgnored':
+    'Atributos de recorte, máscara e filtro não são compatíveis com o subconjunto do Lottie e foram ignorados.',
   'io.lottie.expressionIgnored': 'A expressão em {path} não é compatível e foi ignorada.',
-  'io.lottie.splitPosition': 'A posição com dimensões separadas em {path}.p foi combinada em faixas x/y.',
-  'io.lottie.animatedAnchor': 'O ponto de ancoragem animado em {path}.a não é compatível; foi usado o primeiro valor.',
-  'io.lottie.skewIgnored': 'A transformação de inclinação em {path} não é compatível e foi ignorada.',
+  'io.lottie.splitPosition':
+    'A posição com dimensões separadas em {path}.p foi combinada em faixas x/y.',
+  'io.lottie.animatedAnchor':
+    'O ponto de ancoragem animado em {path}.a não é compatível; foi usado o primeiro valor.',
+  'io.lottie.skewIgnored':
+    'A transformação de inclinação em {path} não é compatível e foi ignorada.',
   'io.lottie.duplicateId': 'O id de nó do Lottie duplicado “{id}” foi substituído.',
-  'io.lottie.animatedFillOpacity': 'A opacidade animada do preenchimento em {path}.o não é compatível; foi usado o primeiro valor.',
-  'io.lottie.animatedStrokeOpacity': 'A opacidade animada do contorno em {path}.o não é compatível; foi usado o primeiro valor.',
-  'io.lottie.unknownLineCap': 'A ponta de linha desconhecida em {path}.lc foi substituída por reta.',
-  'io.lottie.unknownLineJoin': 'A junção de linha desconhecida em {path}.lj foi substituída por esquadria.',
-  'io.lottie.animatedDashLengths': 'Os comprimentos de tracejado animados em {path}.d não são compatíveis; foram usados os primeiros valores.',
-  'io.lottie.unknownDashEntry': 'A entrada de tracejado desconhecida “{name}” em {path}.d foi ignorada.',
-  'io.lottie.unsupportedGradient': 'A forma de gradiente em {path} não é compatível e foi ignorada.',
-  'io.lottie.multipleFills': 'Vários preenchimentos em {path} foram reduzidos ao primeiro preenchimento compatível.',
-  'io.lottie.multipleStrokes': 'Vários contornos em {path} foram reduzidos ao primeiro contorno compatível.',
-  'io.lottie.animatedGeometry': 'A geometria animada de {shape} em {path} não é compatível; foram usados os primeiros valores.',
+  'io.lottie.animatedFillOpacity':
+    'A opacidade animada do preenchimento em {path}.o não é compatível; foi usado o primeiro valor.',
+  'io.lottie.animatedStrokeOpacity':
+    'A opacidade animada do contorno em {path}.o não é compatível; foi usado o primeiro valor.',
+  'io.lottie.unknownLineCap':
+    'A ponta de linha desconhecida em {path}.lc foi substituída por reta.',
+  'io.lottie.unknownLineJoin':
+    'A junção de linha desconhecida em {path}.lj foi substituída por esquadria.',
+  'io.lottie.animatedDashLengths':
+    'Os comprimentos de tracejado animados em {path}.d não são compatíveis; foram usados os primeiros valores.',
+  'io.lottie.unknownDashEntry':
+    'A entrada de tracejado desconhecida “{name}” em {path}.d foi ignorada.',
+  'io.lottie.unsupportedGradient':
+    'A forma de gradiente em {path} não é compatível e foi ignorada.',
+  'io.lottie.multipleFills':
+    'Vários preenchimentos em {path} foram reduzidos ao primeiro preenchimento compatível.',
+  'io.lottie.multipleStrokes':
+    'Vários contornos em {path} foram reduzidos ao primeiro contorno compatível.',
+  'io.lottie.animatedGeometry':
+    'A geometria animada de {shape} em {path} não é compatível; foram usados os primeiros valores.',
   'io.lottie.unsupportedShape': 'O tipo de forma não compatível “{type}” em {path} foi ignorado.',
   'io.lottie.unsupportedLayer': 'A camada {type} “{name}” não compatível foi ignorada.',
   'io.lottie.masksIgnored': 'As máscaras na camada “{name}” não são compatíveis e foram ignoradas.',
   'io.lottie.matteIgnored': 'O fosco na camada “{name}” não é compatível e foi ignorado.',
-  'io.lottie.matteSourceIgnored': 'A origem do fosco na camada “{name}” não é compatível e foi ignorada.',
+  'io.lottie.matteSourceIgnored':
+    'A origem do fosco na camada “{name}” não é compatível e foi ignorada.',
   'io.lottie.threeDLayer': 'A transformação 3D na camada “{name}” foi importada como 2D.',
-  'io.lottie.expressionsIgnored': 'As expressões na camada “{name}” não são compatíveis e foram ignoradas.',
-  'io.lottie.version': 'A versão do Lottie “{version}” está fora do subconjunto 5.7.x visado; as formas compatíveis foram importadas sempre que possível.',
-  'io.lottie.document3d': 'O documento do Lottie usa camadas 3D; o conteúdo de formas compatível foi importado como 2D.',
+  'io.lottie.expressionsIgnored':
+    'As expressões na camada “{name}” não são compatíveis e foram ignoradas.',
+  'io.lottie.version':
+    'A versão do Lottie “{version}” está fora do subconjunto 5.7.x visado; as formas compatíveis foram importadas sempre que possível.',
+  'io.lottie.document3d':
+    'O documento do Lottie usa camadas 3D; o conteúdo de formas compatível foi importado como 2D.',
   'io.lottie.unsupportedAsset': '{type} “{id}” não compatível foi ignorado.',
-  'io.lottie.fontsSkipped': 'Fontes e glifos de texto do Lottie não são compatíveis e foram ignorados.',
+  'io.lottie.fontsSkipped':
+    'Fontes e glifos de texto do Lottie não são compatíveis e foram ignorados.',
 } satisfies Record<EnglishKey, string>

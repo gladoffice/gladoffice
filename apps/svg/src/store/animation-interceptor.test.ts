@@ -79,11 +79,13 @@ describe('animation-aware node property commands', () => {
 
     const result = editor.document.project
     expect(result.nodes[nodeId].opacity).toBe(0.4)
-    expect(result.tracks).toMatchObject([{
-      nodeId,
-      property: 'opacity',
-      keyframes: [{ time: 250, value: 0.4 }],
-    }])
+    expect(result.tracks).toMatchObject([
+      {
+        nodeId,
+        property: 'opacity',
+        keyframes: [{ time: 250, value: 0.4 }],
+      },
+    ])
   })
 
   it('does not copy sampled stroke values into the base when editing a static stroke option', () => {
@@ -100,16 +102,22 @@ describe('animation-aware node property commands', () => {
     const project = {
       ...initial,
       nodes: { ...initial.nodes, [nodeId]: { ...initial.nodes[nodeId], stroke } },
-      tracks: [{
-        id: 'width-track', nodeId, property: 'strokeWidth' as const,
-        keyframes: [{ id: 'width-key', time: 0, value: 8, easing: { kind: 'linear' as const } }],
-      }],
+      tracks: [
+        {
+          id: 'width-track',
+          nodeId,
+          property: 'strokeWidth' as const,
+          keyframes: [{ id: 'width-key', time: 0, value: 8, easing: { kind: 'linear' as const } }],
+        },
+      ],
     }
     editor.document.replaceProject(project, true)
 
-    editor.document.execute(SetNodePropsCommand([nodeId], {
-      stroke: { ...stroke, width: 8, cap: 'square' },
-    }))
+    editor.document.execute(
+      SetNodePropsCommand([nodeId], {
+        stroke: { ...stroke, width: 8, cap: 'square' },
+      }),
+    )
 
     expect(editor.document.project.nodes[nodeId].stroke).toMatchObject({
       width: 2,

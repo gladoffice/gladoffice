@@ -70,9 +70,9 @@ export async function loadLocale(lang: string): Promise<Lang> {
 
 export function translate(locale: string, key: string, vars: TranslationVars = {}): string {
   const template = locales.get(locale)?.[key] ?? locales.get('en')?.[key] ?? key
-  return template.replace(/\{([a-zA-Z][\w]*)\}/g, (placeholder, name: string) => (
-    Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : placeholder
-  ))
+  return template.replace(/\{([a-zA-Z][\w]*)\}/g, (placeholder, name: string) =>
+    Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : placeholder,
+  )
 }
 
 export function msg(key: string, vars?: TranslationVars): TranslationMessage {

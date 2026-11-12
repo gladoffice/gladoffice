@@ -8,13 +8,25 @@ describe('nodeWithOverrides', () => {
     const node = createRect({
       fill: { kind: 'solid', color: '#000000' },
       stroke: {
-        paint: { kind: 'solid', color: '#111111' }, width: 2,
-        cap: 'round', join: 'round', dash: [4, 2], dashOffset: 0,
+        paint: { kind: 'solid', color: '#111111' },
+        width: 2,
+        cap: 'round',
+        join: 'round',
+        dash: [4, 2],
+        dashOffset: 0,
       },
     })
     const result = nodeWithOverrides(node, {
-      x: 12, y: 14, rotation: 30, scaleX: 2, scaleY: 3, opacity: 0.4,
-      fillColor: '#ff0000', strokeColor: '#00ff00', strokeWidth: 7, dashOffset: 5,
+      x: 12,
+      y: 14,
+      rotation: 30,
+      scaleX: 2,
+      scaleY: 3,
+      opacity: 0.4,
+      fillColor: '#ff0000',
+      strokeColor: '#00ff00',
+      strokeWidth: 7,
+      dashOffset: 5,
     })
 
     expect(result).toMatchObject({

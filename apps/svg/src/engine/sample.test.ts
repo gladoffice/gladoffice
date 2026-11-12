@@ -4,7 +4,12 @@ import { createDefaultProject } from '../model/factories'
 import type { AnimTrack, Keyframe } from '../model/types'
 import { sampleProject, sampleTrack } from './sample'
 
-function keyframe(id: string, time: number, value: number, kind: 'linear' | 'hold' = 'linear'): Keyframe {
+function keyframe(
+  id: string,
+  time: number,
+  value: number,
+  kind: 'linear' | 'hold' = 'linear',
+): Keyframe {
   return { id, time, value, easing: { kind } }
 }
 
@@ -39,7 +44,9 @@ describe('sampleTrack', () => {
 
   it('returns an intermediate keyframe exactly even when path shapes do not interpolate', () => {
     const subject: AnimTrack = {
-      id: 'path', nodeId: 'node', property: 'pathD',
+      id: 'path',
+      nodeId: 'node',
+      property: 'pathD',
       keyframes: [
         { id: 'a', time: 0, value: 'M0 0 L10 10', easing: { kind: 'linear' } },
         { id: 'b', time: 100, value: 'M0 0 C1 2 3 4 5 6', easing: { kind: 'linear' } },
@@ -61,15 +68,27 @@ describe('sampleProject', () => {
     const [first, second] = Object.keys(project.nodes)
     project.tracks = [
       { ...track([keyframe('x0', 0, 0), keyframe('x1', 100, 100)]), id: 'x', nodeId: first },
-      { ...track([keyframe('o0', 0, 0), keyframe('o1', 100, 1)]), id: 'opacity', nodeId: first, property: 'opacity' },
-      { ...track([keyframe('y0', 0, 10), keyframe('y1', 100, 30)]), id: 'y', nodeId: second, property: 'y' },
+      {
+        ...track([keyframe('o0', 0, 0), keyframe('o1', 100, 1)]),
+        id: 'opacity',
+        nodeId: first,
+        property: 'opacity',
+      },
+      {
+        ...track([keyframe('y0', 0, 10), keyframe('y1', 100, 30)]),
+        id: 'y',
+        nodeId: second,
+        property: 'y',
+      },
       { ...track([]), id: 'empty', nodeId: second },
     ]
 
     const result = sampleProject(project, 50)
-    expect(result).toEqual(new Map([
-      [first, { x: 50, opacity: 0.5 }],
-      [second, { y: 20 }],
-    ]))
+    expect(result).toEqual(
+      new Map([
+        [first, { x: 50, opacity: 0.5 }],
+        [second, { y: 20 }],
+      ]),
+    )
   })
 })

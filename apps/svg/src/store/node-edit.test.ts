@@ -25,10 +25,13 @@ describe('node edit store', () => {
 
   it('select with additive adds without duplicating', () => {
     editor.nodeEdit.select([{ nodeId: 'a', subpath: 0, index: 0 }])
-    editor.nodeEdit.select([
-      { nodeId: 'a', subpath: 0, index: 0 },
-      { nodeId: 'a', subpath: 0, index: 1 },
-    ], true)
+    editor.nodeEdit.select(
+      [
+        { nodeId: 'a', subpath: 0, index: 0 },
+        { nodeId: 'a', subpath: 0, index: 1 },
+      ],
+      true,
+    )
 
     expect(editor.nodeEdit.selected).toEqual([
       { nodeId: 'a', subpath: 0, index: 0 },

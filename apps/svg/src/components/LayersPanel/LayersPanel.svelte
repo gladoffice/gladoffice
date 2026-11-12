@@ -6,7 +6,12 @@
   import { findParentId } from '../../model/geometry'
   import type { NodeId, Project, SceneNode } from '../../model/types'
   import { SetNodePropsCommand } from '../../store/commands'
-  import { deleteSelection, duplicateSelection, groupSelection, ungroupSelection } from '../../store/editor-actions'
+  import {
+    deleteSelection,
+    duplicateSelection,
+    groupSelection,
+    ungroupSelection,
+  } from '../../store/editor-actions'
   import { ReorderCommand } from '../../store/structure-commands'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
 
@@ -32,7 +37,6 @@
       index: drop.position === 'before' ? targetIndex + 1 : targetIndex,
     }
   }
-
 </script>
 
 <script lang="ts">
@@ -64,7 +68,9 @@
   function selectLayer(id: NodeId, event: MouseEvent) {
     if (event.shiftKey) {
       editor.selection.select(
-        selectedIds.includes(id) ? selectedIds.filter((selectedId) => selectedId !== id) : [...selectedIds, id],
+        selectedIds.includes(id)
+          ? selectedIds.filter((selectedId) => selectedId !== id)
+          : [...selectedIds, id],
       )
     } else {
       editor.selection.select([id])
@@ -86,9 +92,12 @@
     event.dataTransfer!.dropEffect = 'move'
     const bounds = event.currentTarget.getBoundingClientRect()
     const ratio = bounds.height === 0 ? 0.5 : (event.clientY - bounds.top) / bounds.height
-    const position = node.type === 'group' && ratio >= 0.25 && ratio <= 0.75
-      ? 'inside'
-      : ratio < 0.5 ? 'before' : 'after'
+    const position =
+      node.type === 'group' && ratio >= 0.25 && ratio <= 0.75
+        ? 'inside'
+        : ratio < 0.5
+          ? 'before'
+          : 'after'
     dropTarget = { nodeId: node.id, position }
   }
 
@@ -118,11 +127,18 @@
     <div class="layer-branch">
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div
-        class={['layer-row', selectedIds.includes(id) && 'is-selected', drop && `is-drop-${drop}`, draggedId === id && 'is-dragging']}
+        class={[
+          'layer-row',
+          selectedIds.includes(id) && 'is-selected',
+          drop && `is-drop-${drop}`,
+          draggedId === id && 'is-dragging',
+        ]}
         style:--svg-layer-depth={depth}
         draggable={renaming?.id !== id}
         onclick={(event) => selectLayer(id, event)}
-        ondblclick={() => { renaming = { id, value: node.name } }}
+        ondblclick={() => {
+          renaming = { id, value: node.name }
+        }}
         oncontextmenu={(event) => {
           event.preventDefault()
           if (!selectedIds.includes(id)) editor.selection.select([id])
@@ -150,12 +166,13 @@
               event.stopPropagation()
               if (isCollapsed) collapsed.delete(id)
               else collapsed.add(id)
-            }}
-          ><Icon name={isCollapsed ? 'chevronRight' : 'chevronDown'} /></button>
+            }}><Icon name={isCollapsed ? 'chevronRight' : 'chevronDown'} /></button
+          >
         {:else}
           <span class="layer-disclosure"></span>
         {/if}
-        <span class="layer-type-icon" aria-hidden="true"><Icon name={NODE_ICONS[node.type]} /></span>
+        <span class="layer-type-icon" aria-hidden="true"><Icon name={NODE_ICONS[node.type]} /></span
+        >
         {#if renaming?.id === id}
           <input
             class="layer-name-input"
@@ -171,28 +188,40 @@
           />
         {:else}
           <!-- Foreign layers show the preserved tag so they stay identifiable. -->
-          <span class="layer-name" title={node.type === 'foreign' ? node.tag : undefined}>{node.name}</span>
+          <span class="layer-name" title={node.type === 'foreign' ? node.tag : undefined}
+            >{node.name}</span
+          >
         {/if}
         <button
           class={['layer-toggle', node.visible && 'is-on']}
           type="button"
-          aria-label={t(node.visible ? 'layers.hideNamed' : 'layers.showNamed', { name: node.name })}
+          aria-label={t(node.visible ? 'layers.hideNamed' : 'layers.showNamed', {
+            name: node.name,
+          })}
           title={t(node.visible ? 'layers.hide' : 'layers.show')}
           onclick={(event) => {
             event.stopPropagation()
-            execute(SetNodePropsCommand([id], { visible: !node.visible }), node.visible ? 'Hide layer' : 'Show layer')
-          }}
-        ><Icon name={node.visible ? 'eye' : 'eyeOff'} /></button>
+            execute(
+              SetNodePropsCommand([id], { visible: !node.visible }),
+              node.visible ? 'Hide layer' : 'Show layer',
+            )
+          }}><Icon name={node.visible ? 'eye' : 'eyeOff'} /></button
+        >
         <button
           class={['layer-toggle', node.locked && 'is-on']}
           type="button"
-          aria-label={t(node.locked ? 'layers.unlockNamed' : 'layers.lockNamed', { name: node.name })}
+          aria-label={t(node.locked ? 'layers.unlockNamed' : 'layers.lockNamed', {
+            name: node.name,
+          })}
           title={t(node.locked ? 'layers.unlock' : 'layers.lock')}
           onclick={(event) => {
             event.stopPropagation()
-            execute(SetNodePropsCommand([id], { locked: !node.locked }), node.locked ? 'Unlock layer' : 'Lock layer')
-          }}
-        ><Icon name={node.locked ? 'lock' : 'unlock'} /></button>
+            execute(
+              SetNodePropsCommand([id], { locked: !node.locked }),
+              node.locked ? 'Unlock layer' : 'Lock layer',
+            )
+          }}><Icon name={node.locked ? 'lock' : 'unlock'} /></button
+        >
       </div>
       {#if node.type === 'group' && !isCollapsed}
         {@const nextAncestors = new Set(ancestors).add(id)}
@@ -228,7 +257,10 @@
     {/each}
   </div>
   {#if project.rootIds.length === 0}
-    <div class="empty-panel"><p>{t('layers.noLayers')}</p><span>{t('layers.noLayersHint')}</span></div>
+    <div class="empty-panel">
+      <p>{t('layers.noLayers')}</p>
+      <span>{t('layers.noLayersHint')}</span>
+    </div>
   {/if}
   {#if contextMenu && contextNode}
     <!-- svelte-ignore a11y_interactive_supports_focus -->
@@ -240,16 +272,31 @@
       oncontextmenu={(event) => event.preventDefault()}
       bind:this={contextMenuElement}
     >
-      <button type="button" role="menuitem" onclick={() => runFromMenu(() => duplicateSelection(editor))}>{t('menu.edit.duplicate')}</button>
-      <button class="is-danger" type="button" role="menuitem" onclick={() => runFromMenu(() => deleteSelection(editor))}>{t('menu.edit.delete')}</button>
-      <div role="separator"></div>
-      <button type="button" role="menuitem" onclick={() => runFromMenu(() => groupSelection(editor))}>{t('menu.edit.group')}</button>
       <button
         type="button"
         role="menuitem"
-        disabled={contextNode.type !== 'group' && !selectedIds.some((id) => project.nodes[id]?.type === 'group')}
-        onclick={() => runFromMenu(() => ungroupSelection(editor))}
-      >{t('menu.edit.ungroup')}</button>
+        onclick={() => runFromMenu(() => duplicateSelection(editor))}
+        >{t('menu.edit.duplicate')}</button
+      >
+      <button
+        class="is-danger"
+        type="button"
+        role="menuitem"
+        onclick={() => runFromMenu(() => deleteSelection(editor))}>{t('menu.edit.delete')}</button
+      >
+      <div role="separator"></div>
+      <button
+        type="button"
+        role="menuitem"
+        onclick={() => runFromMenu(() => groupSelection(editor))}>{t('menu.edit.group')}</button
+      >
+      <button
+        type="button"
+        role="menuitem"
+        disabled={contextNode.type !== 'group' &&
+          !selectedIds.some((id) => project.nodes[id]?.type === 'group')}
+        onclick={() => runFromMenu(() => ungroupSelection(editor))}>{t('menu.edit.ungroup')}</button
+      >
     </div>
   {/if}
 </div>

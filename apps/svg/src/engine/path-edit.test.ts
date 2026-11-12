@@ -35,13 +35,13 @@ describe('parseEditablePath', () => {
   })
 
   it('expands S into the reflected cubic control point', () => {
-    expect(normalizePathData('M0 0 C0 10 10 10 10 0 S20 -10 20 0'))
-      .toBe('M0 0 C0 10 10 10 10 0 C10 -10 20 -10 20 0')
+    expect(normalizePathData('M0 0 C0 10 10 10 10 0 S20 -10 20 0')).toBe(
+      'M0 0 C0 10 10 10 10 0 C10 -10 20 -10 20 0',
+    )
   })
 
   it('elevates Q and T to cubics', () => {
-    expect(normalizePathData('M0 0 Q10 10 20 0'))
-      .toBe('M0 0 C6.6667 6.6667 13.3333 6.6667 20 0')
+    expect(normalizePathData('M0 0 Q10 10 20 0')).toBe('M0 0 C6.6667 6.6667 13.3333 6.6667 20 0')
     expect(normalizePathData('M0 0 Q10 10 20 0 T40 0')?.split(' C')).toHaveLength(3)
   })
 
@@ -127,7 +127,14 @@ describe('moveAnchors', () => {
 
   it('applies the delta once for a repeated reference', () => {
     const path = parsed('M0 0 L10 0')
-    const moved = moveAnchors(path, [{ subpath: 0, index: 1 }, { subpath: 0, index: 1 }], { x: 5, y: 0 })
+    const moved = moveAnchors(
+      path,
+      [
+        { subpath: 0, index: 1 },
+        { subpath: 0, index: 1 },
+      ],
+      { x: 5, y: 0 },
+    )
 
     expect(moved.subpaths[0].anchors[1].point).toEqual({ x: 15, y: 0 })
   })
@@ -183,7 +190,12 @@ describe('insertAnchor', () => {
     const anchors = split.subpaths[0].anchors
 
     expect(anchors).toHaveLength(3)
-    expect(anchors[1]).toEqual({ point: { x: 5, y: 0 }, handleIn: null, handleOut: null, kind: 'corner' })
+    expect(anchors[1]).toEqual({
+      point: { x: 5, y: 0 },
+      handleIn: null,
+      handleOut: null,
+      kind: 'corner',
+    })
     expect(serializeEditablePath(split)).toBe('M0 0 L5 0 L10 0')
   })
 
@@ -243,7 +255,10 @@ describe('deleteAnchors', () => {
 
   it('ignores a repeated reference to the same anchor', () => {
     const path = parsed('M0 0 L10 0 L20 0')
-    const remaining = deleteAnchors(path, [{ subpath: 0, index: 1 }, { subpath: 0, index: 1 }])
+    const remaining = deleteAnchors(path, [
+      { subpath: 0, index: 1 },
+      { subpath: 0, index: 1 },
+    ])
 
     expect(serializeEditablePath(remaining)).toBe('M0 0 L20 0')
   })
@@ -265,8 +280,14 @@ describe('setAnchorKind', () => {
     const path = parsed('M0 0 L30 0 L30 30')
     const smoothed = setAnchorKind(path, [{ subpath: 0, index: 1 }], 'smooth')
     const anchor = smoothed.subpaths[0].anchors[1]
-    const inLength = Math.hypot(anchor.point.x - anchor.handleIn!.x, anchor.point.y - anchor.handleIn!.y)
-    const outLength = Math.hypot(anchor.handleOut!.x - anchor.point.x, anchor.handleOut!.y - anchor.point.y)
+    const inLength = Math.hypot(
+      anchor.point.x - anchor.handleIn!.x,
+      anchor.point.y - anchor.handleIn!.y,
+    )
+    const outLength = Math.hypot(
+      anchor.handleOut!.x - anchor.point.x,
+      anchor.handleOut!.y - anchor.point.y,
+    )
 
     expect(anchor.kind).toBe('smooth')
     expect(inLength).toBeCloseTo(10, 9)
@@ -278,7 +299,8 @@ describe('setAnchorKind', () => {
   it('aligns both handles with the anchor tangent', () => {
     const path = parsed('M0 0 L30 0 L90 0')
     const smooth = setAnchorKind(path, [{ subpath: 0, index: 1 }], 'smooth').subpaths[0].anchors[1]
-    const symmetric = setAnchorKind(path, [{ subpath: 0, index: 1 }], 'symmetric').subpaths[0].anchors[1]
+    const symmetric = setAnchorKind(path, [{ subpath: 0, index: 1 }], 'symmetric').subpaths[0]
+      .anchors[1]
 
     expect(smooth.handleIn).toEqual({ x: 20, y: 0 })
     expect(smooth.handleOut).toEqual({ x: 50, y: 0 })
@@ -308,13 +330,22 @@ describe('setAnchorKind', () => {
       for (const kind of ['smooth', 'symmetric'] as const) {
         const changed = setAnchorKind(parsed(d), [{ subpath: 0, index }], kind)
         const anchor = changed.subpaths[0].anchors[index]
-        const incoming = { x: anchor.point.x - anchor.handleIn!.x, y: anchor.point.y - anchor.handleIn!.y }
-        const outgoing = { x: anchor.handleOut!.x - anchor.point.x, y: anchor.handleOut!.y - anchor.point.y }
+        const incoming = {
+          x: anchor.point.x - anchor.handleIn!.x,
+          y: anchor.point.y - anchor.handleIn!.y,
+        }
+        const outgoing = {
+          x: anchor.handleOut!.x - anchor.point.x,
+          y: anchor.handleOut!.y - anchor.point.y,
+        }
 
         expect(incoming.x * outgoing.y - incoming.y * outgoing.x).toBeCloseTo(0, 6)
         expect(incoming.x * outgoing.x + incoming.y * outgoing.y).toBeGreaterThan(0)
         if (kind === 'symmetric') {
-          expect(Math.hypot(incoming.x, incoming.y)).toBeCloseTo(Math.hypot(outgoing.x, outgoing.y), 6)
+          expect(Math.hypot(incoming.x, incoming.y)).toBeCloseTo(
+            Math.hypot(outgoing.x, outgoing.y),
+            6,
+          )
         }
         expect(parsed(serializeEditablePath(changed)).subpaths[0].anchors[index].kind).toBe(kind)
       }
@@ -420,8 +451,7 @@ describe('segmentCount and pathStructureSignature', () => {
   it('describes the structure of every subpath', () => {
     expect(pathStructureSignature(parsed('M0 0 L10 0 L10 10 Z'))).toBe('MLLLZ')
     expect(pathStructureSignature(parsed('M0 0 C0 10 10 10 10 0 L20 0'))).toBe('MCL')
-    expect(pathStructureSignature(parsed('M0 0 L10 0 M20 20 C20 30 30 30 30 20 Z')))
-      .toBe('ML|MCLZ')
+    expect(pathStructureSignature(parsed('M0 0 L10 0 M20 20 C20 30 30 30 30 20 Z'))).toBe('ML|MCLZ')
   })
 
   it('skips subpaths without anchors', () => {

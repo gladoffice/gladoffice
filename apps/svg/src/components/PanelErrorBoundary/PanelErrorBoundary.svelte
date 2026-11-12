@@ -5,7 +5,11 @@
   const editor = getEditor()
   const { t } = editor
 
-  let { panelKey, fallbackClassName, children }: {
+  let {
+    panelKey,
+    fallbackClassName,
+    children,
+  }: {
     panelKey: string
     fallbackClassName: string
     children: Snippet

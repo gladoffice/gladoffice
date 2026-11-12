@@ -69,9 +69,8 @@ export function selectedAnchorsByNode(editor: Editor): Map<NodeId, AnchorRef[]> 
 
 function reportSkipped(editor: Editor, count: number): void {
   if (count <= 0) return
-  const message = count === 1
-    ? msg('nodeEdit.keyframeSkipped')
-    : msg('nodeEdit.keyframesSkipped', { count })
+  const message =
+    count === 1 ? msg('nodeEdit.keyframeSkipped') : msg('nodeEdit.keyframesSkipped', { count })
   editor.showToast(message, 'warning')
 }
 
@@ -92,7 +91,12 @@ function executeStructureOp(
   return result.skippedKeyframes
 }
 
-function commitPathData(editor: Editor, nodeId: NodeId, path: EditablePath, mergeKey: string): void {
+function commitPathData(
+  editor: Editor,
+  nodeId: NodeId,
+  path: EditablePath,
+  mergeKey: string,
+): void {
   const command = SetNodePropsCommand([nodeId], { d: serializeEditablePath(path) })
   command.label = 'Move anchors'
   command.mergeKey = mergeKey
@@ -149,7 +153,8 @@ export function setSelectedAnchorKind(editor: Editor, kind: AnchorKind): void {
   const mergeKey = nextMergeKey('kind')
   let skipped = 0
   for (const [nodeId, refs] of grouped) {
-    skipped += executeStructureOp(editor, nodeId, { kind: 'setKind', refs, anchorKind: kind }, mergeKey) ?? 0
+    skipped +=
+      executeStructureOp(editor, nodeId, { kind: 'setKind', refs, anchorKind: kind }, mergeKey) ?? 0
   }
   reportSkipped(editor, skipped)
 }
@@ -172,13 +177,14 @@ export function adjacentSelectedSegments(
     if (!subpath) continue
     for (let segment = 0; segment < segmentCount(subpath); segment += 1) {
       const next = (segment + 1) % subpath.anchors.length
-      if (indices.has(segment) && indices.has(next)) segments.push({ subpath: subpathIndex, segment })
+      if (indices.has(segment) && indices.has(next))
+        segments.push({ subpath: subpathIndex, segment })
     }
   }
   // Higher segments first: inserting there never shifts the lower indices.
-  return segments.sort((left, right) => (
-    left.subpath === right.subpath ? right.segment - left.segment : right.subpath - left.subpath
-  ))
+  return segments.sort((left, right) =>
+    left.subpath === right.subpath ? right.segment - left.segment : right.subpath - left.subpath,
+  )
 }
 
 /**
@@ -197,7 +203,12 @@ export function addNodeBetweenSelectedAnchors(editor: Editor): void {
     const path = editablePathOf(project, nodeId)
     if (!path) continue
     for (const { subpath, segment } of adjacentSelectedSegments(path, refs)) {
-      const result = executeStructureOp(editor, nodeId, { kind: 'insert', subpath, segment, t: 0.5 }, mergeKey)
+      const result = executeStructureOp(
+        editor,
+        nodeId,
+        { kind: 'insert', subpath, segment, t: 0.5 },
+        mergeKey,
+      )
       if (result === null) continue
       skipped += result
       // Earlier inserts sit at higher indices, so they move up by one.
@@ -220,7 +231,8 @@ export function setSelectedSubpathsClosed(editor: Editor, closed: boolean): void
   let skipped = 0
   for (const [nodeId, refs] of grouped) {
     for (const subpath of new Set(refs.map((ref) => ref.subpath))) {
-      skipped += executeStructureOp(editor, nodeId, { kind: 'setClosed', subpath, closed }, mergeKey) ?? 0
+      skipped +=
+        executeStructureOp(editor, nodeId, { kind: 'setClosed', subpath, closed }, mergeKey) ?? 0
     }
   }
   reportSkipped(editor, skipped)
@@ -255,9 +267,9 @@ export function selectAllAnchors(editor: Editor): void {
   const anchors = editor.selection.selectedIds.flatMap<AnchorSelection>((nodeId) => {
     const path = editablePathOf(project, nodeId)
     if (!path) return []
-    return path.subpaths.flatMap((subpath, subpathIndex) => (
-      subpath.anchors.map((_, index) => ({ nodeId, subpath: subpathIndex, index }))
-    ))
+    return path.subpaths.flatMap((subpath, subpathIndex) =>
+      subpath.anchors.map((_, index) => ({ nodeId, subpath: subpathIndex, index })),
+    )
   })
   if (anchors.length > 0) editor.nodeEdit.select(anchors)
 }

@@ -51,7 +51,11 @@
   import { getEditor } from '../../store/editor.svelte'
   const editor = getEditor()
   const { t } = editor
-  let { keyframeIds, position, onClose }: {
+  let {
+    keyframeIds,
+    position,
+    onClose,
+  }: {
     keyframeIds: string[]
     position: { x: number; y: number }
     onClose(): void
@@ -67,9 +71,11 @@
   const safeLeft = $derived(Math.max(8, Math.min(position.x, window.innerWidth - 304)))
   const safeTop = $derived(Math.max(48, Math.min(position.y, window.innerHeight - 530)))
 
-  $effect(() => on(window, 'pointerdown', (event) => {
-    if (!panel?.contains(event.target as Node)) onClose()
-  }))
+  $effect(() =>
+    on(window, 'pointerdown', (event) => {
+      if (!panel?.contains(event.target as Node)) onClose()
+    }),
+  )
 
   function beginEdit() {
     easingEditSequence += 1
@@ -106,9 +112,7 @@
       ...handles,
       [handle]: {
         ...handles[handle],
-        [axis]: axis === 'x'
-          ? Math.min(1, Math.max(0, value))
-          : Math.min(2, Math.max(-1, value)),
+        [axis]: axis === 'x' ? Math.min(1, Math.max(0, value)) : Math.min(2, Math.max(-1, value)),
       },
     })
   }
@@ -126,9 +130,15 @@
   <header>
     <div>
       <strong>{t('easing.custom')}</strong>
-      <span>{t(keyframeIds.length === 1 ? 'easing.keyframeCount.one' : 'easing.keyframeCount.other', { count: keyframeIds.length })}</span>
+      <span
+        >{t(keyframeIds.length === 1 ? 'easing.keyframeCount.one' : 'easing.keyframeCount.other', {
+          count: keyframeIds.length,
+        })}</span
+      >
     </div>
-    <button type="button" aria-label={t('easing.close')} title={t('easing.close')} onclick={onClose}><Icon name="close" /></button>
+    <button type="button" aria-label={t('easing.close')} title={t('easing.close')} onclick={onClose}
+      ><Icon name="close" /></button
+    >
   </header>
 
   <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -144,9 +154,17 @@
         event.currentTarget.releasePointerCapture(event.pointerId)
       }
     }}
-    onpointercancel={() => { dragging = null }}
+    onpointercancel={() => {
+      dragging = null
+    }}
   >
-    <line class="easing-axis" x1={GRAPH.left} y1={start.y} x2={GRAPH.left + GRAPH.width} y2={start.y} />
+    <line
+      class="easing-axis"
+      x1={GRAPH.left}
+      y1={start.y}
+      x2={GRAPH.left + GRAPH.width}
+      y2={start.y}
+    />
     <line class="easing-axis" x1={GRAPH.left} y1={end.y} x2={GRAPH.left + GRAPH.width} y2={end.y} />
     <line class="easing-handle-line" x1={start.x} y1={start.y} x2={points.p1.x} y2={points.p1.y} />
     <line class="easing-handle-line" x1={end.x} y1={end.y} x2={points.p2.x} y2={points.p2.y} />
@@ -196,7 +214,9 @@
     <button type="button" onclick={() => apply({ kind: 'linear' })}>{t('easing.linear')}</button>
     <button type="button" onclick={() => apply({ kind: 'hold' })}>{t('easing.hold')}</button>
     {#each PRESET_NAMES as name (name)}
-      <button type="button" onclick={() => apply({ kind: 'preset', name })}>{t(`easing.${name}`)}</button>
+      <button type="button" onclick={() => apply({ kind: 'preset', name })}
+        >{t(`easing.${name}`)}</button
+      >
     {/each}
   </div>
 </div>

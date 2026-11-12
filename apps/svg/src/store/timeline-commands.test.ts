@@ -18,10 +18,13 @@ describe('timeline commands', () => {
   it('pastes keyframes at the playhead with values and easings intact', () => {
     const project = editor.document.project
     const nodeId = project.rootIds[0]
-    const command = PasteKeyframesCommand([
-      { nodeId, property: 'x', time: 100, value: 12, easing: { kind: 'hold' } },
-      { nodeId, property: 'x', time: 250, value: 42, easing: { kind: 'linear' } },
-    ], 1000)
+    const command = PasteKeyframesCommand(
+      [
+        { nodeId, property: 'x', time: 100, value: 12, easing: { kind: 'hold' } },
+        { nodeId, property: 'x', time: 250, value: 42, easing: { kind: 'linear' } },
+      ],
+      1000,
+    )
     editor.document.execute(command)
 
     expect(editor.document.project.tracks[0].keyframes).toMatchObject([

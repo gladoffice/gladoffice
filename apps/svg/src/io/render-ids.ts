@@ -28,16 +28,27 @@ export function scopeMarkupIds(markup: string, prefix: string): string {
 
 function scopeAttribute(name: string, value: string, prefix: string): string {
   if (name === 'id') return `${prefix}${value}`
-  if ((name === 'href' || name === 'xlink:href') && value.startsWith('#')) return `#${prefix}${value.slice(1)}`
-  return value.replace(URL_REFERENCE, (_match, quote: string | undefined) => `url(${quote ?? ''}#${prefix}`)
+  if ((name === 'href' || name === 'xlink:href') && value.startsWith('#'))
+    return `#${prefix}${value.slice(1)}`
+  return value.replace(
+    URL_REFERENCE,
+    (_match, quote: string | undefined) => `url(${quote ?? ''}#${prefix}`,
+  )
 }
 
 function scopeNode(node: SceneNode, prefix: string): SceneNode {
-  const attrs = node.attrs && Object.fromEntries(Object.entries(node.attrs).map(([name, value]) => (
-    [name, scopeAttribute(name, value, prefix)]
-  )))
+  const attrs =
+    node.attrs &&
+    Object.fromEntries(
+      Object.entries(node.attrs).map(([name, value]) => [
+        name,
+        scopeAttribute(name, value, prefix),
+      ]),
+    )
   const scoped = attrs ? { ...node, attrs } : node
-  return scoped.type === 'foreign' ? { ...scoped, markup: scopeMarkupIds(scoped.markup, prefix) } : scoped
+  return scoped.type === 'foreign'
+    ? { ...scoped, markup: scopeMarkupIds(scoped.markup, prefix) }
+    : scoped
 }
 
 export function createRenderIdScope(prefix: string): RenderIdScope {
@@ -62,7 +73,9 @@ export function createRenderIdScope(prefix: string): RenderIdScope {
     project(project) {
       return {
         ...project,
-        nodes: Object.fromEntries(Object.entries(project.nodes).map(([id, node]) => [id, scopedNode(node)])),
+        nodes: Object.fromEntries(
+          Object.entries(project.nodes).map(([id, node]) => [id, scopedNode(node)]),
+        ),
         ...(project.preserved
           ? { preserved: { ...project.preserved, defs: scopedDefs(project.preserved.defs) } }
           : {}),

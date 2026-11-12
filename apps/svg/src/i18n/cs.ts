@@ -126,7 +126,8 @@ export default {
   'nodeEdit.closePath': 'Uzavřít cestu',
   'nodeEdit.openPath': 'Otevřít cestu',
   'nodeEdit.keyframeSkipped': 'Jeden klíčový snímek má jinou strukturu cesty a nebyl změněn',
-  'nodeEdit.keyframesSkipped': 'Počet klíčových snímků s jinou strukturou cesty, které nebyly změněny: {count}',
+  'nodeEdit.keyframesSkipped':
+    'Počet klíčových snímků s jinou strukturou cesty, které nebyly změněny: {count}',
   'props.text': 'Text',
   'props.content': 'Obsah',
   'props.font': 'Písmo',
@@ -191,7 +192,8 @@ export default {
   'timeline.expandTracks': 'Rozbalit animační stopy: {name}',
   'timeline.collapseTracks': 'Sbalit animační stopy: {name}',
   'timeline.keyframeCount': 'Počet klíčových snímků: {count}',
-  'timeline.noKeyframes': 'Zatím žádné klíčové snímky. Použijte kosočtverec u vlastnosti nebo automatické klíčování.',
+  'timeline.noKeyframes':
+    'Zatím žádné klíčové snímky. Použijte kosočtverec u vlastnosti nebo automatické klíčování.',
   'timeline.emptyHint': 'Klepnutím na ◆ vedle vlastnosti přidáte klíčový snímek',
   'timeline.keyframeAria': 'Klíčový snímek {property} v čase {time} milisekund',
   'timeline.keyframeTitle': '{property} · {time} ms',
@@ -215,7 +217,8 @@ export default {
   'timeline.secondsShort': 's',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': 'Přichytávání ke snímkům zapnuto',
-  'timeline.snapHint': 'Přichytávání ke snímkům je zapnuto; podržením klávesy Alt ho dočasně vypnete',
+  'timeline.snapHint':
+    'Přichytávání ke snímkům je zapnuto; podržením klávesy Alt ho dočasně vypnete',
   'timeline.timeRuler': 'Časové pravítko',
   'timeline.property.x': 'Pozice X',
   'timeline.property.y': 'Pozice Y',
@@ -290,13 +293,10 @@ export default {
   'export.png.backgroundColorAria': 'Vlastní barva pozadí',
   'export.png.output': 'Výstup',
 
-
   'toast.notifications': 'Oznámení',
   'toast.dismiss': 'Zavřít oznámení',
   'toast.openFailed': 'Tento soubor se nepodařilo otevřít.',
   'toast.importLottieFailed': 'Tento soubor Lottie se nepodařilo importovat.',
-
-
 
   'io.importedLottieName': 'Importované Lottie',
 
@@ -331,7 +331,8 @@ export default {
   'shortcuts.deleteAnchors': 'Odstranit vybrané kotevní body (nástroj Uzel)',
   'shortcuts.nudgeAnchors': 'Posunout vybrané kotevní body o 1 jednotku (o 10 se Shiftem)',
   'shortcuts.selectAllAnchors': 'Vybrat všechny kotevní body upravovaných cest (nástroj Uzel)',
-  'shortcuts.freeHandle': 'Posunout pouze jeden úchyt Bézierovy křivky a zrušit jeho spárování (nástroj Uzel)',
+  'shortcuts.freeHandle':
+    'Posunout pouze jeden úchyt Bézierovy křivky a zrušit jeho spárování (nástroj Uzel)',
   'shortcuts.rectangleTool': 'Nástroj Obdélník',
   'shortcuts.ellipseTool': 'Nástroj Elipsa',
   'shortcuts.lineTool': 'Nástroj Úsečka',
@@ -395,58 +396,91 @@ export default {
 
   'io.project.unknownField': 'Neznámé pole „{path}“ bylo ignorováno.',
   'io.svg.malformedTransform': 'Chybně utvořená transformace u {label} byla ignorována.',
-  'io.svg.unsupportedTransform': 'Nepodporovaná nebo chybně utvořená transformace {name} u {label} byla ignorována.',
+  'io.svg.unsupportedTransform':
+    'Nepodporovaná nebo chybně utvořená transformace {name} u {label} byla ignorována.',
   'io.svg.invalidNumber': 'Neplatná číselná hodnota u {label}; byla použita hodnota {fallback}.',
   'io.svg.unsupportedColor': 'Nepodporovaná barva „{value}“ u {label}; byla použita černá.',
   'io.svg.malformedStyle': 'Chybně utvořený vložený styl u <{element}> byl ignorován.',
-  'io.svg.invalidDash': 'Neplatný atribut stroke-dasharray u {label}; byla použita zděděná hodnota.',
-  'io.svg.invalidLineCap': 'Neplatný atribut stroke-linecap u {label}; byla použita hodnota „{fallback}“.',
-  'io.svg.invalidLineJoin': 'Neplatný atribut stroke-linejoin u {label}; byla použita hodnota „{fallback}“.',
-  'io.svg.invalidTextAnchor': 'Neplatný atribut text-anchor u {label}; byla použita hodnota „{fallback}“.',
-  'io.svg.missingGradient': 'Chybí lineární přechod #{id}, na který odkazuje {label}; nebyla použita žádná výplň.',
+  'io.svg.invalidDash':
+    'Neplatný atribut stroke-dasharray u {label}; byla použita zděděná hodnota.',
+  'io.svg.invalidLineCap':
+    'Neplatný atribut stroke-linecap u {label}; byla použita hodnota „{fallback}“.',
+  'io.svg.invalidLineJoin':
+    'Neplatný atribut stroke-linejoin u {label}; byla použita hodnota „{fallback}“.',
+  'io.svg.invalidTextAnchor':
+    'Neplatný atribut text-anchor u {label}; byla použita hodnota „{fallback}“.',
+  'io.svg.missingGradient':
+    'Chybí lineární přechod #{id}, na který odkazuje {label}; nebyla použita žádná výplň.',
   'io.svg.unmatchedPoint': 'Nespárovaná souřadnice v bodech {label} byla ignorována.',
   'io.svg.duplicateId': 'Duplicitní id SVG „{id}“ bylo nahrazeno.',
   'io.svg.unsupportedElement': 'Nepodporovaný prvek <{element}> byl ignorován.',
   'io.svg.invalidViewBox': 'Neplatný atribut viewBox v SVG; místo něj byla použita šířka a výška.',
   'io.svg.singularTransform': 'Transformační matice u {label} je singulární a byla aproximována.',
-  'io.svg.foreignPreserved': 'Prvky, které editor nedokáže zpracovat, byly zachovány jako cizí vrstvy (počet: {count}).',
+  'io.svg.foreignPreserved':
+    'Prvky, které editor nedokáže zpracovat, byly zachovány jako cizí vrstvy (počet: {count}).',
   'io.svg.definitionHoisted': 'Definice byly přesunuty do <defs> (počet: {count}).',
-  'io.svg.cssUnsupported': 'Nepodporovaná pravidla CSS byla zachována jako šablona stylů: {selectors}.',
-  'io.svg.scriptStripped': 'Skripty a obslužné rutiny událostí byly z importovaného kódu odstraněny.',
-  'io.svg.scriptPreserved': 'Prvek <script> na kořenové úrovni byl ponechán v záhlaví dokumentu; v editoru se nespouští.',
-  'io.svg.changedOutside': 'Tento soubor byl změněn v jiné aplikaci, a proto se otevřel z kresby a animace na časové ose byla zahozena.',
+  'io.svg.cssUnsupported':
+    'Nepodporovaná pravidla CSS byla zachována jako šablona stylů: {selectors}.',
+  'io.svg.scriptStripped':
+    'Skripty a obslužné rutiny událostí byly z importovaného kódu odstraněny.',
+  'io.svg.scriptPreserved':
+    'Prvek <script> na kořenové úrovni byl ponechán v záhlaví dokumentu; v editoru se nespouští.',
+  'io.svg.changedOutside':
+    'Tento soubor byl změněn v jiné aplikaci, a proto se otevřel z kresby a animace na časové ose byla zahozena.',
 
-  'io.lottie.nonNumericAnimation': 'Animace „{property}“ u uzlu „{node}“ obsahuje nečíselnou hodnotu a byla přeskočena.',
-  'io.lottie.resampledTracks': 'Animace „{first}“ a „{second}“ u uzlu „{node}“ používaly různé časy klíčových snímků a byly převzorkovány na jejich sjednocení.',
-  'io.lottie.combinedEasing': 'Animace „{first}“ a „{second}“ u uzlu „{node}“ používaly různý easing a byly sloučeny s easingem „{first}“.',
-  'io.lottie.malformedPath': 'Data cesty u uzlu „{node}“ jsou chybně utvořená a byla exportována jako prázdná cesta.',
-  'io.lottie.multipleSubpaths': 'Uzel cesty „{node}“ obsahuje více dílčích cest; byla exportována pouze první dílčí cesta.',
-  'io.lottie.nonPathAnimation': 'Animace „pathD“ u uzlu „{node}“ obsahuje hodnotu, která není cestou, a byla přeskočena.',
-  'io.lottie.incompatibleTopology': 'Animace cesty u uzlu „{node}“ má nekompatibilní topologii vrcholů a byla exportována jako klíčové snímky typu Přidržet.',
-  'io.lottie.gradientApproximation': 'Přechod ({target}) u uzlu „{node}“ byl aproximován jeho první zarážkou.',
-  'io.lottie.invalidGradientStop': 'První zarážka přechodu ({target}) u uzlu „{node}“ má neplatnou barvu a byla přeskočena.',
-  'io.lottie.invalidPaint': 'Barva „{color}“ ({target}) u uzlu „{node}“ je neplatná a byla přeskočena.',
-  'io.lottie.nonColorAnimation': 'Animace „{property}“ u uzlu „{node}“ obsahuje hodnotu, která není barvou, a byla přeskočena.',
-  'io.lottie.invalidColorAnimation': 'Animace „{property}“ u uzlu „{node}“ obsahuje neplatnou barvu a byla přeskočena.',
-  'io.lottie.fixedColorAlpha': 'Animovaná alfa barvy u uzlu „{node}“ byla aproximována pevnou neprůhledností výplně.',
-  'io.lottie.unsupportedNode': 'Uzel {type} „{node}“ není podmnožinou Lottie podporován a byl přeskočen.',
-  'io.lottie.foreignSkipped': 'Cizí prvek „{node}“ není podmnožinou Lottie podporován a byl přeskočen.',
-  'io.lottie.attrsIgnored': 'Atributy ořezu, masek a filtrů nejsou podmnožinou Lottie podporovány a byly ignorovány.',
+  'io.lottie.nonNumericAnimation':
+    'Animace „{property}“ u uzlu „{node}“ obsahuje nečíselnou hodnotu a byla přeskočena.',
+  'io.lottie.resampledTracks':
+    'Animace „{first}“ a „{second}“ u uzlu „{node}“ používaly různé časy klíčových snímků a byly převzorkovány na jejich sjednocení.',
+  'io.lottie.combinedEasing':
+    'Animace „{first}“ a „{second}“ u uzlu „{node}“ používaly různý easing a byly sloučeny s easingem „{first}“.',
+  'io.lottie.malformedPath':
+    'Data cesty u uzlu „{node}“ jsou chybně utvořená a byla exportována jako prázdná cesta.',
+  'io.lottie.multipleSubpaths':
+    'Uzel cesty „{node}“ obsahuje více dílčích cest; byla exportována pouze první dílčí cesta.',
+  'io.lottie.nonPathAnimation':
+    'Animace „pathD“ u uzlu „{node}“ obsahuje hodnotu, která není cestou, a byla přeskočena.',
+  'io.lottie.incompatibleTopology':
+    'Animace cesty u uzlu „{node}“ má nekompatibilní topologii vrcholů a byla exportována jako klíčové snímky typu Přidržet.',
+  'io.lottie.gradientApproximation':
+    'Přechod ({target}) u uzlu „{node}“ byl aproximován jeho první zarážkou.',
+  'io.lottie.invalidGradientStop':
+    'První zarážka přechodu ({target}) u uzlu „{node}“ má neplatnou barvu a byla přeskočena.',
+  'io.lottie.invalidPaint':
+    'Barva „{color}“ ({target}) u uzlu „{node}“ je neplatná a byla přeskočena.',
+  'io.lottie.nonColorAnimation':
+    'Animace „{property}“ u uzlu „{node}“ obsahuje hodnotu, která není barvou, a byla přeskočena.',
+  'io.lottie.invalidColorAnimation':
+    'Animace „{property}“ u uzlu „{node}“ obsahuje neplatnou barvu a byla přeskočena.',
+  'io.lottie.fixedColorAlpha':
+    'Animovaná alfa barvy u uzlu „{node}“ byla aproximována pevnou neprůhledností výplně.',
+  'io.lottie.unsupportedNode':
+    'Uzel {type} „{node}“ není podmnožinou Lottie podporován a byl přeskočen.',
+  'io.lottie.foreignSkipped':
+    'Cizí prvek „{node}“ není podmnožinou Lottie podporován a byl přeskočen.',
+  'io.lottie.attrsIgnored':
+    'Atributy ořezu, masek a filtrů nejsou podmnožinou Lottie podporovány a byly ignorovány.',
   'io.lottie.expressionIgnored': 'Výraz u {path} není podporován a byl ignorován.',
   'io.lottie.splitPosition': 'Pozice s rozdělenými rozměry u {path}.p byla sloučena do stop x/y.',
-  'io.lottie.animatedAnchor': 'Animovaný kotevní bod u {path}.a není podporován; byla použita jeho první hodnota.',
+  'io.lottie.animatedAnchor':
+    'Animovaný kotevní bod u {path}.a není podporován; byla použita jeho první hodnota.',
   'io.lottie.skewIgnored': 'Transformace zkosení u {path} není podporována a byla ignorována.',
   'io.lottie.duplicateId': 'Duplicitní id uzlu Lottie „{id}“ bylo nahrazeno.',
-  'io.lottie.animatedFillOpacity': 'Animovaná neprůhlednost výplně u {path}.o není podporována; byla použita její první hodnota.',
-  'io.lottie.animatedStrokeOpacity': 'Animovaná neprůhlednost obrysu u {path}.o není podporována; byla použita její první hodnota.',
-  'io.lottie.unknownLineCap': 'Neznámé zakončení čáry u {path}.lc bylo nahrazeno zakončením na plocho (butt).',
+  'io.lottie.animatedFillOpacity':
+    'Animovaná neprůhlednost výplně u {path}.o není podporována; byla použita její první hodnota.',
+  'io.lottie.animatedStrokeOpacity':
+    'Animovaná neprůhlednost obrysu u {path}.o není podporována; byla použita její první hodnota.',
+  'io.lottie.unknownLineCap':
+    'Neznámé zakončení čáry u {path}.lc bylo nahrazeno zakončením na plocho (butt).',
   'io.lottie.unknownLineJoin': 'Neznámý spoj čar u {path}.lj byl nahrazen ostrým spojem (miter).',
-  'io.lottie.animatedDashLengths': 'Animované délky čárkování u {path}.d nejsou podporovány; byly použity jejich první hodnoty.',
+  'io.lottie.animatedDashLengths':
+    'Animované délky čárkování u {path}.d nejsou podporovány; byly použity jejich první hodnoty.',
   'io.lottie.unknownDashEntry': 'Neznámá položka čárkování „{name}“ u {path}.d byla ignorována.',
   'io.lottie.unsupportedGradient': 'Tvar s přechodem u {path} není podporován a byl přeskočen.',
   'io.lottie.multipleFills': 'Více výplní u {path} bylo zredukováno na první podporovanou výplň.',
   'io.lottie.multipleStrokes': 'Více obrysů u {path} bylo zredukováno na první podporovaný obrys.',
-  'io.lottie.animatedGeometry': 'Animovaná geometrie tvaru {shape} u {path} není podporována; byly použity její první hodnoty.',
+  'io.lottie.animatedGeometry':
+    'Animovaná geometrie tvaru {shape} u {path} není podporována; byly použity její první hodnoty.',
   'io.lottie.unsupportedShape': 'Nepodporovaný typ tvaru „{type}“ u {path} byl přeskočen.',
   'io.lottie.unsupportedLayer': 'Nepodporovaná vrstva {type} „{name}“ byla přeskočena.',
   'io.lottie.masksIgnored': 'Masky u vrstvy „{name}“ nejsou podporovány a byly ignorovány.',
@@ -454,8 +488,10 @@ export default {
   'io.lottie.matteSourceIgnored': 'Zdroj matte u vrstvy „{name}“ není podporován a byl ignorován.',
   'io.lottie.threeDLayer': 'Transformace 3D u vrstvy „{name}“ byla importována jako 2D.',
   'io.lottie.expressionsIgnored': 'Výrazy u vrstvy „{name}“ nejsou podporovány a byly ignorovány.',
-  'io.lottie.version': 'Verze Lottie „{version}“ je mimo cílovou podmnožinu 5.7.x; podporované tvary byly importovány, pokud to bylo možné.',
-  'io.lottie.document3d': 'Dokument Lottie používá vrstvy 3D; podporovaný obsah tvarů byl importován jako 2D.',
+  'io.lottie.version':
+    'Verze Lottie „{version}“ je mimo cílovou podmnožinu 5.7.x; podporované tvary byly importovány, pokud to bylo možné.',
+  'io.lottie.document3d':
+    'Dokument Lottie používá vrstvy 3D; podporovaný obsah tvarů byl importován jako 2D.',
   'io.lottie.unsupportedAsset': 'Nepodporovaný prvek {type} „{id}“ byl přeskočen.',
   'io.lottie.fontsSkipped': 'Písma a glyfy textu v Lottie nejsou podporovány a byly přeskočeny.',
 } satisfies Record<EnglishKey, string>

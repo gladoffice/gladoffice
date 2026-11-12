@@ -126,7 +126,8 @@ export default {
   'nodeEdit.closePath': 'Tutup path',
   'nodeEdit.openPath': 'Buka path',
   'nodeEdit.keyframeSkipped': '1 keyframe memiliki struktur path yang berbeda dan tidak diubah',
-  'nodeEdit.keyframesSkipped': '{count} keyframe memiliki struktur path yang berbeda dan tidak diubah',
+  'nodeEdit.keyframesSkipped':
+    '{count} keyframe memiliki struktur path yang berbeda dan tidak diubah',
   'props.text': 'Teks',
   'props.content': 'Konten',
   'props.font': 'Font',
@@ -290,13 +291,10 @@ export default {
   'export.png.backgroundColorAria': 'Warna latar belakang kustom',
   'export.png.output': 'Output',
 
-
   'toast.notifications': 'Notifikasi',
   'toast.dismiss': 'Tutup notifikasi',
   'toast.openFailed': 'Tidak dapat membuka file tersebut.',
   'toast.importLottieFailed': 'Tidak dapat mengimpor file Lottie tersebut.',
-
-
 
   'io.importedLottieName': 'Lottie yang diimpor',
 
@@ -395,7 +393,8 @@ export default {
 
   'io.project.unknownField': 'Field tidak dikenal “{path}” diabaikan.',
   'io.svg.malformedTransform': 'Transformasi yang tidak valid pada {label} diabaikan.',
-  'io.svg.unsupportedTransform': 'Transformasi {name} yang tidak didukung atau tidak valid pada {label} diabaikan.',
+  'io.svg.unsupportedTransform':
+    'Transformasi {name} yang tidak didukung atau tidak valid pada {label} diabaikan.',
   'io.svg.invalidNumber': 'Nilai numerik tidak valid untuk {label}; menggunakan {fallback}.',
   'io.svg.unsupportedColor': 'Warna “{value}” pada {label} tidak didukung; menggunakan hitam.',
   'io.svg.malformedStyle': 'Gaya inline yang tidak valid pada <{element}> diabaikan.',
@@ -403,50 +402,79 @@ export default {
   'io.svg.invalidLineCap': 'stroke-linecap tidak valid pada {label}; menggunakan “{fallback}”.',
   'io.svg.invalidLineJoin': 'stroke-linejoin tidak valid pada {label}; menggunakan “{fallback}”.',
   'io.svg.invalidTextAnchor': 'text-anchor tidak valid pada {label}; menggunakan “{fallback}”.',
-  'io.svg.missingGradient': 'Gradien linear #{id} yang dirujuk oleh {label} tidak ditemukan; menggunakan none.',
+  'io.svg.missingGradient':
+    'Gradien linear #{id} yang dirujuk oleh {label} tidak ditemukan; menggunakan none.',
   'io.svg.unmatchedPoint': 'Koordinat yang tidak berpasangan pada points {label} diabaikan.',
   'io.svg.duplicateId': 'ID SVG ganda “{id}” telah diganti.',
   'io.svg.unsupportedElement': 'Elemen <{element}> yang tidak didukung diabaikan.',
-  'io.svg.invalidViewBox': 'viewBox SVG tidak valid; menggunakan lebar dan tinggi sebagai gantinya.',
-  'io.svg.singularTransform': 'Matriks transformasi pada {label} bersifat singular dan diperkirakan.',
-  'io.svg.foreignPreserved': '{count} elemen yang tidak dapat dimodelkan oleh editor dipertahankan sebagai layer asing.',
+  'io.svg.invalidViewBox':
+    'viewBox SVG tidak valid; menggunakan lebar dan tinggi sebagai gantinya.',
+  'io.svg.singularTransform':
+    'Matriks transformasi pada {label} bersifat singular dan diperkirakan.',
+  'io.svg.foreignPreserved':
+    '{count} elemen yang tidak dapat dimodelkan oleh editor dipertahankan sebagai layer asing.',
   'io.svg.definitionHoisted': '{count} definisi dipindahkan ke <defs>.',
-  'io.svg.cssUnsupported': 'Aturan CSS yang tidak didukung dipertahankan sebagai stylesheet: {selectors}.',
+  'io.svg.cssUnsupported':
+    'Aturan CSS yang tidak didukung dipertahankan sebagai stylesheet: {selectors}.',
   'io.svg.scriptStripped': 'Skrip dan event handler dihapus dari markup yang diimpor.',
-  'io.svg.scriptPreserved': 'Elemen <script> tingkat root dipertahankan di header dokumen; elemen ini tidak dijalankan di editor.',
-  'io.svg.changedOutside': 'File ini diubah di aplikasi lain, jadi dibuka dari gambarnya dan animasi timeline-nya dibuang.',
+  'io.svg.scriptPreserved':
+    'Elemen <script> tingkat root dipertahankan di header dokumen; elemen ini tidak dijalankan di editor.',
+  'io.svg.changedOutside':
+    'File ini diubah di aplikasi lain, jadi dibuka dari gambarnya dan animasi timeline-nya dibuang.',
 
-  'io.lottie.nonNumericAnimation': 'Animasi “{property}” pada node “{node}” berisi nilai non-numerik dan dilewati.',
-  'io.lottie.resampledTracks': 'Animasi “{first}” dan “{second}” pada node “{node}” menggunakan waktu keyframe yang berbeda dan disampel ulang ke gabungannya.',
-  'io.lottie.combinedEasing': 'Animasi “{first}” dan “{second}” pada node “{node}” menggunakan easing yang berbeda dan digabungkan dengan easing “{first}”.',
-  'io.lottie.malformedPath': 'Data path pada node “{node}” tidak valid dan diekspor sebagai path kosong.',
-  'io.lottie.multipleSubpaths': 'Node path “{node}” berisi beberapa subpath; hanya subpath pertama yang diekspor.',
-  'io.lottie.nonPathAnimation': 'Animasi “pathD” pada node “{node}” berisi nilai non-path dan dilewati.',
-  'io.lottie.incompatibleTopology': 'Animasi path pada node “{node}” memiliki topologi vertex yang tidak kompatibel dan diekspor sebagai keyframe hold.',
-  'io.lottie.gradientApproximation': 'Gradien {target} pada node “{node}” diperkirakan dengan stop pertamanya.',
-  'io.lottie.invalidGradientStop': 'Stop gradien {target} pertama pada node “{node}” memiliki warna tidak valid dan dilewati.',
+  'io.lottie.nonNumericAnimation':
+    'Animasi “{property}” pada node “{node}” berisi nilai non-numerik dan dilewati.',
+  'io.lottie.resampledTracks':
+    'Animasi “{first}” dan “{second}” pada node “{node}” menggunakan waktu keyframe yang berbeda dan disampel ulang ke gabungannya.',
+  'io.lottie.combinedEasing':
+    'Animasi “{first}” dan “{second}” pada node “{node}” menggunakan easing yang berbeda dan digabungkan dengan easing “{first}”.',
+  'io.lottie.malformedPath':
+    'Data path pada node “{node}” tidak valid dan diekspor sebagai path kosong.',
+  'io.lottie.multipleSubpaths':
+    'Node path “{node}” berisi beberapa subpath; hanya subpath pertama yang diekspor.',
+  'io.lottie.nonPathAnimation':
+    'Animasi “pathD” pada node “{node}” berisi nilai non-path dan dilewati.',
+  'io.lottie.incompatibleTopology':
+    'Animasi path pada node “{node}” memiliki topologi vertex yang tidak kompatibel dan diekspor sebagai keyframe hold.',
+  'io.lottie.gradientApproximation':
+    'Gradien {target} pada node “{node}” diperkirakan dengan stop pertamanya.',
+  'io.lottie.invalidGradientStop':
+    'Stop gradien {target} pertama pada node “{node}” memiliki warna tidak valid dan dilewati.',
   'io.lottie.invalidPaint': 'Warna {target} “{color}” pada node “{node}” tidak valid dan dilewati.',
-  'io.lottie.nonColorAnimation': 'Animasi “{property}” pada node “{node}” berisi nilai non-warna dan dilewati.',
-  'io.lottie.invalidColorAnimation': 'Animasi “{property}” pada node “{node}” berisi warna tidak valid dan dilewati.',
-  'io.lottie.fixedColorAlpha': 'Alfa warna beranimasi pada node “{node}” diperkirakan dengan opasitas isian tetap.',
-  'io.lottie.unsupportedNode': 'Node {type} “{node}” tidak didukung oleh subset Lottie dan dilewati.',
-  'io.lottie.foreignSkipped': 'Elemen asing “{node}” tidak didukung oleh subset Lottie dan dilewati.',
-  'io.lottie.attrsIgnored': 'Atribut clipping, masking, dan filter tidak didukung oleh subset Lottie dan diabaikan.',
+  'io.lottie.nonColorAnimation':
+    'Animasi “{property}” pada node “{node}” berisi nilai non-warna dan dilewati.',
+  'io.lottie.invalidColorAnimation':
+    'Animasi “{property}” pada node “{node}” berisi warna tidak valid dan dilewati.',
+  'io.lottie.fixedColorAlpha':
+    'Alfa warna beranimasi pada node “{node}” diperkirakan dengan opasitas isian tetap.',
+  'io.lottie.unsupportedNode':
+    'Node {type} “{node}” tidak didukung oleh subset Lottie dan dilewati.',
+  'io.lottie.foreignSkipped':
+    'Elemen asing “{node}” tidak didukung oleh subset Lottie dan dilewati.',
+  'io.lottie.attrsIgnored':
+    'Atribut clipping, masking, dan filter tidak didukung oleh subset Lottie dan diabaikan.',
   'io.lottie.expressionIgnored': 'Expression pada {path} tidak didukung dan diabaikan.',
   'io.lottie.splitPosition': 'Posisi dimensi terpisah pada {path}.p digabungkan menjadi track x/y.',
-  'io.lottie.animatedAnchor': 'Jangkar beranimasi pada {path}.a tidak didukung; nilai pertamanya digunakan.',
+  'io.lottie.animatedAnchor':
+    'Jangkar beranimasi pada {path}.a tidak didukung; nilai pertamanya digunakan.',
   'io.lottie.skewIgnored': 'Transformasi skew pada {path} tidak didukung dan diabaikan.',
   'io.lottie.duplicateId': 'ID node Lottie ganda “{id}” telah diganti.',
-  'io.lottie.animatedFillOpacity': 'Opasitas isi beranimasi pada {path}.o tidak didukung; nilai pertamanya digunakan.',
-  'io.lottie.animatedStrokeOpacity': 'Opasitas goresan beranimasi pada {path}.o tidak didukung; nilai pertamanya digunakan.',
+  'io.lottie.animatedFillOpacity':
+    'Opasitas isi beranimasi pada {path}.o tidak didukung; nilai pertamanya digunakan.',
+  'io.lottie.animatedStrokeOpacity':
+    'Opasitas goresan beranimasi pada {path}.o tidak didukung; nilai pertamanya digunakan.',
   'io.lottie.unknownLineCap': 'Ujung garis tidak dikenal pada {path}.lc diganti dengan butt.',
   'io.lottie.unknownLineJoin': 'Sambungan garis tidak dikenal pada {path}.lj diganti dengan miter.',
-  'io.lottie.animatedDashLengths': 'Panjang putus-putus beranimasi pada {path}.d tidak didukung; nilai pertamanya digunakan.',
+  'io.lottie.animatedDashLengths':
+    'Panjang putus-putus beranimasi pada {path}.d tidak didukung; nilai pertamanya digunakan.',
   'io.lottie.unknownDashEntry': 'Entri putus-putus tidak dikenal “{name}” pada {path}.d diabaikan.',
   'io.lottie.unsupportedGradient': 'Bentuk gradien pada {path} tidak didukung dan dilewati.',
-  'io.lottie.multipleFills': 'Beberapa isi pada {path} dikurangi menjadi isi pertama yang didukung.',
-  'io.lottie.multipleStrokes': 'Beberapa goresan pada {path} dikurangi menjadi goresan pertama yang didukung.',
-  'io.lottie.animatedGeometry': 'Geometri {shape} beranimasi pada {path} tidak didukung; nilai pertamanya digunakan.',
+  'io.lottie.multipleFills':
+    'Beberapa isi pada {path} dikurangi menjadi isi pertama yang didukung.',
+  'io.lottie.multipleStrokes':
+    'Beberapa goresan pada {path} dikurangi menjadi goresan pertama yang didukung.',
+  'io.lottie.animatedGeometry':
+    'Geometri {shape} beranimasi pada {path} tidak didukung; nilai pertamanya digunakan.',
   'io.lottie.unsupportedShape': 'Tipe bentuk “{type}” pada {path} tidak didukung dan dilewati.',
   'io.lottie.unsupportedLayer': 'Layer {type} “{name}” tidak didukung dan dilewati.',
   'io.lottie.masksIgnored': 'Mask pada layer “{name}” tidak didukung dan diabaikan.',
@@ -454,8 +482,10 @@ export default {
   'io.lottie.matteSourceIgnored': 'Sumber matte pada layer “{name}” tidak didukung dan diabaikan.',
   'io.lottie.threeDLayer': 'Transformasi 3D pada layer “{name}” diimpor sebagai 2D.',
   'io.lottie.expressionsIgnored': 'Expression pada layer “{name}” tidak didukung dan diabaikan.',
-  'io.lottie.version': 'Versi Lottie “{version}” berada di luar subset 5.7.x yang ditargetkan; bentuk yang didukung diimpor sebisa mungkin.',
-  'io.lottie.document3d': 'Dokumen Lottie menggunakan layer 3D; konten bentuk yang didukung diimpor sebagai 2D.',
+  'io.lottie.version':
+    'Versi Lottie “{version}” berada di luar subset 5.7.x yang ditargetkan; bentuk yang didukung diimpor sebisa mungkin.',
+  'io.lottie.document3d':
+    'Dokumen Lottie menggunakan layer 3D; konten bentuk yang didukung diimpor sebagai 2D.',
   'io.lottie.unsupportedAsset': '{type} “{id}” tidak didukung dan dilewati.',
   'io.lottie.fontsSkipped': 'Font dan glif teks Lottie tidak didukung dan dilewati.',
 } satisfies Record<EnglishKey, string>

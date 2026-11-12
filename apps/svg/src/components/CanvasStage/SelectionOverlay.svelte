@@ -70,7 +70,8 @@
   <g class="selection-anchor" pointer-events="none">
     <circle cx={centerX} cy={centerY} r={5 / zoom} vector-effect="non-scaling-stroke" />
     <path
-      d="M{centerX - anchorArm} {centerY}H{centerX + anchorArm}M{centerX} {centerY - anchorArm}V{centerY + anchorArm}"
+      d="M{centerX - anchorArm} {centerY}H{centerX + anchorArm}M{centerX} {centerY -
+        anchorArm}V{centerY + anchorArm}"
       vector-effect="non-scaling-stroke"
     />
   </g>

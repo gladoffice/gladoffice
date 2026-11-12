@@ -31,9 +31,10 @@ export const GLADOFFICE_SVG_NAMESPACE = 'https://gladoffice.com/ns/svg/1'
 const FORMAT_VERSION = '1'
 
 function jsonAsXmlText(json: string): string {
-  return json.replace(/[<>&￾￿]/g, (character) => (
-    `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`
-  ))
+  return json.replace(
+    /[<>&￾￿]/g,
+    (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`,
+  )
 }
 
 /** The metadata element exactly as this editor writes it, first inside the root. */
@@ -57,9 +58,10 @@ function metadataMarkup(project: Project, hash: string): string {
 
 /** The saved file: animated SVG when the project has tracks, static otherwise, plus the model. */
 export function serializeSvgFile(project: Project): string {
-  const artwork = project.tracks.length > 0
-    ? exportAnimatedSvg(project, { loop: true })
-    : exportStaticSvg(project)
+  const artwork =
+    project.tracks.length > 0
+      ? exportAnimatedSvg(project, { loop: true })
+      : exportStaticSvg(project)
   // The root start tag ends at the first `>`: attribute values escape theirs.
   const rootEnd = artwork.indexOf('>') + 1
   return `${artwork.slice(0, rootEnd)}${metadataMarkup(project, artworkHash(artwork))}${artwork.slice(rootEnd)}`
@@ -90,7 +92,11 @@ function parse(text: string): Document | null {
 function withoutMetadata(document: Document, element: Element): string {
   const parent = element.parentElement
   element.remove()
-  if (parent?.localName === 'metadata' && parent.children.length === 0 && !parent.textContent?.trim()) {
+  if (
+    parent?.localName === 'metadata' &&
+    parent.children.length === 0 &&
+    !parent.textContent?.trim()
+  ) {
     parent.remove()
   }
   return new XMLSerializer().serializeToString(document)
@@ -106,9 +112,10 @@ function importedProject(text: string, fileName: string): OpenedSvg {
     }
   })()
   const stem = fileName.replace(/\.svg$/i, '')
-  const project = result.project.name === 'Imported SVG' && stem
-    ? { ...result.project, name: stem }
-    : result.project
+  const project =
+    result.project.name === 'Imported SVG' && stem
+      ? { ...result.project, name: stem }
+      : result.project
   return { project, warnings: result.warningMessages, fromMetadata: false }
 }
 

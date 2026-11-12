@@ -3,7 +3,13 @@ import { getContext, setContext } from 'svelte'
 import { nodeWithOverrides } from '../engine/apply'
 import type { AnchorRef } from '../engine/path-edit'
 import { sampleProject } from '../engine/sample'
-import { loadLocale, resolveLocale, translate, type TranslationMessage, type TranslationVars } from '../i18n'
+import {
+  loadLocale,
+  resolveLocale,
+  translate,
+  type TranslationMessage,
+  type TranslationVars,
+} from '../i18n'
 import { createBlankProject } from '../model/factories'
 import type { NodeId, Project, SceneNode } from '../model/types'
 import { prepareAnimationAwareCommand } from './animation-interceptor'
@@ -15,12 +21,15 @@ import type { Command } from './commands'
  * two tabs on one page never share a document, a selection or an undo history.
  */
 
-export type ToolName = 'select' | 'node' | 'hand' | 'rect' | 'ellipse' | 'line' | 'polygon' | 'pen' | 'text'
+export type ToolName =
+  'select' | 'node' | 'hand' | 'rect' | 'ellipse' | 'line' | 'polygon' | 'pen' | 'text'
 export type EditorMode = 'design' | 'animate'
 export type ToastTone = 'warning' | 'error' | 'info'
 
 /** One anchor of one path: the unit the Node tool selects. */
-export interface AnchorSelection extends AnchorRef { nodeId: NodeId }
+export interface AnchorSelection extends AnchorRef {
+  nodeId: NodeId
+}
 
 export interface ToastMessage {
   id: number
@@ -114,14 +123,17 @@ export class DocumentState {
         },
       ]
     } else {
-      this.#undoStack = [...this.#undoStack, {
-        command: effectiveCommand,
-        before,
-        after,
-        undoProject,
-        revision,
-        previousRevision: this.historyRevision,
-      }]
+      this.#undoStack = [
+        ...this.#undoStack,
+        {
+          command: effectiveCommand,
+          before,
+          after,
+          undoProject,
+          revision,
+          previousRevision: this.historyRevision,
+        },
+      ]
     }
     this.#redoStack = []
     this.project = after
@@ -253,7 +265,8 @@ export class TimelineState {
   }
 
   revealNode(nodeId: NodeId): void {
-    if (!this.expandedNodeIds.includes(nodeId)) this.expandedNodeIds = [...this.expandedNodeIds, nodeId]
+    if (!this.expandedNodeIds.includes(nodeId))
+      this.expandedNodeIds = [...this.expandedNodeIds, nodeId]
   }
 }
 
@@ -387,9 +400,12 @@ export class Editor {
     if (overrides.size === 0) return project
     return {
       ...project,
-      nodes: Object.fromEntries(Object.entries(project.nodes).map(([id, node]) => (
-        [id, nodeWithOverrides(node, overrides.get(id))]
-      ))),
+      nodes: Object.fromEntries(
+        Object.entries(project.nodes).map(([id, node]) => [
+          id,
+          nodeWithOverrides(node, overrides.get(id)),
+        ]),
+      ),
     }
   })
 

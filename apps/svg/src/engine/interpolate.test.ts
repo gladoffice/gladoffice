@@ -13,8 +13,12 @@ describe('interpolateValue', () => {
   it('normalizes and interpolates supported color forms in sRGB', () => {
     expect(interpolateValue('fillColor', '#f00', '#00ff00', 0)).toBe('#ff0000')
     expect(interpolateValue('fillColor', '#000000', 'rgb(255, 128, 64)', 0.5)).toBe('#804020')
-    expect(interpolateValue('strokeColor', '#00000000', '#ffffffff', 0.5)).toBe('rgba(128,128,128,0.5)')
-    expect(interpolateValue('fillColor', 'rgba(10,20,30,0.2)', 'rgba(30,40,50,0.6)', 0.5)).toBe('rgba(20,30,40,0.4)')
+    expect(interpolateValue('strokeColor', '#00000000', '#ffffffff', 0.5)).toBe(
+      'rgba(128,128,128,0.5)',
+    )
+    expect(interpolateValue('fillColor', 'rgba(10,20,30,0.2)', 'rgba(30,40,50,0.6)', 0.5)).toBe(
+      'rgba(20,30,40,0.4)',
+    )
     expect(interpolateValue('fillColor', 'rgb(100% 0% 0% / 50%)', '#0000ff', 1)).toBe('#0000ff')
   })
 
@@ -25,7 +29,8 @@ describe('interpolateValue', () => {
 
   it('interpolates every absolute SVG path command pairwise', () => {
     const a = 'M0 0 L10 10 H20 V30 C1 2 3 4 5 6 S7 8 9 10 Q11 12 13 14 T15 16 A4 5 0 0 1 20 20 Z'
-    const b = 'M10 10 L20 20 H30 V40 C3 4 5 6 7 8 S9 10 11 12 Q13 14 15 16 T17 18 A6 7 10 1 0 30 30 Z'
+    const b =
+      'M10 10 L20 20 H30 V40 C3 4 5 6 7 8 S9 10 11 12 Q13 14 15 16 T17 18 A6 7 10 1 0 30 30 Z'
     expect(interpolateValue('pathD', a, b, 0.5)).toBe(
       'M5 5 L15 15 H25 V35 C2 3 4 5 6 7 S8 9 10 11 Q12 13 14 15 T16 17 A5 6 5 0.5 0.5 25 25 Z',
     )

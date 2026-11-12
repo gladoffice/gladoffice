@@ -22,7 +22,7 @@ import {
 } from './svg-serialization'
 
 const TRANSFORM_PROPERTIES = ['x', 'y', 'rotation', 'scaleX', 'scaleY'] as const
-type TransformProperty = typeof TRANSFORM_PROPERTIES[number]
+type TransformProperty = (typeof TRANSFORM_PROPERTIES)[number]
 type CssProperty = 'opacity' | 'fillColor' | 'strokeColor' | 'strokeWidth' | 'dashOffset'
 
 const CSS_PROPERTIES: Record<CssProperty, string> = {
@@ -75,12 +75,14 @@ function animationPoints(track: AnimTrack, duration: number): AnimationPoint[] {
   for (const keyframe of ordered.keyframes) {
     if (keyframe.time >= 0 && keyframe.time <= duration) times.add(keyframe.time)
   }
-  return [...times].sort((left, right) => left - right).map((time) => ({
-    time,
-    offset: time / duration,
-    value: sampleTrack(ordered, time),
-    easing: easingAt(ordered, time),
-  }))
+  return [...times]
+    .sort((left, right) => left - right)
+    .map((time) => ({
+      time,
+      offset: time / duration,
+      value: sampleTrack(ordered, time),
+      easing: easingAt(ordered, time),
+    }))
 }
 
 function easingToBezier(easing: Easing): [number, number, number, number] {
@@ -109,12 +111,13 @@ function keyframesRule(
   points: AnimationPoint[],
   declaration: (value: KeyframeValue) => string,
 ): string {
-  const frames = points.map((point, index) => {
-    const timing = index < points.length - 1
-      ? `animation-timing-function:${easingToCss(point.easing)};`
-      : ''
-    return `${percentage(point.offset)}{${declaration(point.value)}${timing}}`
-  }).join('')
+  const frames = points
+    .map((point, index) => {
+      const timing =
+        index < points.length - 1 ? `animation-timing-function:${easingToCss(point.easing)};` : ''
+      return `${percentage(point.offset)}{${declaration(point.value)}${timing}}`
+    })
+    .join('')
   return `@keyframes ${name}{${frames}}`
 }
 
@@ -160,8 +163,7 @@ function transformAnimationPoints(
   tracks: ReadonlyMap<AnimatableProperty, AnimTrack>,
   duration: number,
 ): AnimationPoint[] {
-  const transformTracks = TRANSFORM_PROPERTIES
-    .map((property) => tracks.get(property))
+  const transformTracks = TRANSFORM_PROPERTIES.map((property) => tracks.get(property))
     .filter((track): track is AnimTrack => track !== undefined)
     .map(sortedTrack)
   if (duration <= 0) {
@@ -178,12 +180,14 @@ function transformAnimationPoints(
       if (keyframe.time >= 0 && keyframe.time <= duration) times.add(keyframe.time)
     }
   }
-  return [...times].sort((left, right) => left - right).map((time) => ({
-    time,
-    offset: time / duration,
-    value: transformCss(transformAt(node, tracks, time)),
-    easing: transformEasingAt(transformTracks, time),
-  }))
+  return [...times]
+    .sort((left, right) => left - right)
+    .map((time) => ({
+      time,
+      offset: time / duration,
+      value: transformCss(transformAt(node, tracks, time)),
+      easing: transformEasingAt(transformTracks, time),
+    }))
 }
 
 function cssValue(property: CssProperty, value: KeyframeValue): string {
@@ -194,11 +198,12 @@ function cssValue(property: CssProperty, value: KeyframeValue): string {
 }
 
 function classNameForNode(id: string, used: Set<string>): string {
-  const encoded = [...id].map((character) => (
-    /[a-zA-Z0-9_-]/.test(character)
-      ? character
-      : `-${character.codePointAt(0)!.toString(16)}-`
-  )).join('') || 'node'
+  const encoded =
+    [...id]
+      .map((character) =>
+        /[a-zA-Z0-9_-]/.test(character) ? character : `-${character.codePointAt(0)!.toString(16)}-`,
+      )
+      .join('') || 'node'
   const base = `n-${encoded}`
   let candidate = base
   let suffix = 2
@@ -213,8 +218,10 @@ function classNameForNode(id: string, used: Set<string>): string {
 function trackApplies(node: SceneNode, track: AnimTrack): boolean {
   if (track.keyframes.length === 0) return false
   const values = track.keyframes.map((keyframe) => keyframe.value)
-  if (TRANSFORM_PROPERTIES.includes(track.property as TransformProperty)
-    || track.property === 'opacity') {
+  if (
+    TRANSFORM_PROPERTIES.includes(track.property as TransformProperty) ||
+    track.property === 'opacity'
+  ) {
     return values.every((value) => typeof value === 'number')
   }
   if (track.property === 'fillColor') {
@@ -243,7 +250,12 @@ function safeComment(value: string): string {
   return value.replaceAll('--', '- -')
 }
 
-function pathSmil(track: AnimTrack, duration: number, loop: boolean, nodeId: string): {
+function pathSmil(
+  track: AnimTrack,
+  duration: number,
+  loop: boolean,
+  nodeId: string,
+): {
   animation: string
   warning: string
 } {
@@ -305,9 +317,12 @@ function renderNode(
   const node = context.project.nodes[id]
   if (!node || !node.visible || ancestors.has(id)) return ''
   const nextAncestors = new Set(ancestors).add(id)
-  const children = node.type === 'group'
-    ? node.children.map((childId) => renderNode(childId, context, animatedNodes, nextAncestors)).join('')
-    : undefined
+  const children =
+    node.type === 'group'
+      ? node.children
+          .map((childId) => renderNode(childId, context, animatedNodes, nextAncestors))
+          .join('')
+      : undefined
   const animated = animatedNodes.get(id)
   if (!animated) return serializeNodeElement(node, context, { children })
 
@@ -320,7 +335,10 @@ function renderNode(
   return `${animated.warning}<g${serializeAttributes({ class: animated.className })}>${element}</g>`
 }
 
-export function exportAnimatedSvg(project: Project, opts: { loop: boolean; metadata?: string }): string {
+export function exportAnimatedSvg(
+  project: Project,
+  opts: { loop: boolean; metadata?: string },
+): string {
   const context = createSvgSerializationContext(project)
   const reachableIds = new Set(context.reachable.map((node) => node.id))
   const tracksByNode = new Map<string, Map<AnimatableProperty, AnimTrack>>()
@@ -349,11 +367,13 @@ export function exportAnimatedSvg(project: Project, opts: { loop: boolean; metad
     if (hasTransformAnimation) {
       const name = `${className}-transform`
       wrapperAnimations.push(name)
-      keyframeRules.push(keyframesRule(
-        name,
-        transformAnimationPoints(node, tracks, project.duration),
-        (value) => `transform:${String(value)};`,
-      ))
+      keyframeRules.push(
+        keyframesRule(
+          name,
+          transformAnimationPoints(node, tracks, project.duration),
+          (value) => `transform:${String(value)};`,
+        ),
+      )
     }
 
     for (const property of Object.keys(CSS_PROPERTIES) as CssProperty[]) {
@@ -361,11 +381,13 @@ export function exportAnimatedSvg(project: Project, opts: { loop: boolean; metad
       if (!track) continue
       const name = `${className}-${property}`
       elementAnimations.push(name)
-      keyframeRules.push(keyframesRule(
-        name,
-        animationPoints(track, project.duration),
-        (value) => `${CSS_PROPERTIES[property]}:${cssValue(property, value)};`,
-      ))
+      keyframeRules.push(
+        keyframesRule(
+          name,
+          animationPoints(track, project.duration),
+          (value) => `${CSS_PROPERTIES[property]}:${cssValue(property, value)};`,
+        ),
+      )
     }
 
     const pathTrack = tracks.get('pathD')
@@ -390,6 +412,8 @@ export function exportAnimatedSvg(project: Project, opts: { loop: boolean; metad
   const escapedCss = css.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   const style = escapedCss ? `<style>${escapedCss}</style>` : ''
   const gradients = serializeGradientDefinitions(context)
-  const content = project.rootIds.map((id) => renderNode(id, context, animatedNodes, new Set())).join('')
+  const content = project.rootIds
+    .map((id) => renderNode(id, context, animatedNodes, new Set()))
+    .join('')
   return serializeSvgRoot(project, `${style}${gradients}`, content, opts.metadata)
 }

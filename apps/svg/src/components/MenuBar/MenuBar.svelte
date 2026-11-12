@@ -52,12 +52,15 @@
     })
   })
 
-  $effect(() => on(editor.keyTarget, 'keydown', (event) => {
-    if (!(event instanceof KeyboardEvent) || event.key !== '?' || isEditableTarget(event.target)) return
-    event.preventDefault()
-    openMenu = null
-    shortcutsOpen = true
-  }))
+  $effect(() =>
+    on(editor.keyTarget, 'keydown', (event) => {
+      if (!(event instanceof KeyboardEvent) || event.key !== '?' || isEditableTarget(event.target))
+        return
+      event.preventDefault()
+      openMenu = null
+      shortcutsOpen = true
+    }),
+  )
 
   const MENUS: MenuName[] = ['edit', 'view', 'help']
 
@@ -69,37 +72,89 @@
       case 'edit':
         return [
           {
-            label: t('menu.edit.undo'), shortcut: t('shortcuts.keys.undo'), disabled: !editor.document.canUndo(),
+            label: t('menu.edit.undo'),
+            shortcut: t('shortcuts.keys.undo'),
+            disabled: !editor.document.canUndo(),
             run: () => editor.document.undo(),
           },
           {
-            label: t('menu.edit.redo'), shortcut: t('shortcuts.keys.redo'), disabled: !editor.document.canRedo(),
+            label: t('menu.edit.redo'),
+            shortcut: t('shortcuts.keys.redo'),
+            disabled: !editor.document.canRedo(),
             run: () => editor.document.redo(),
           },
           'separator',
-          { label: t('menu.edit.copy'), shortcut: t('shortcuts.keys.copy'), disabled: !hasSelection, run: () => copySelection(editor) },
-          { label: t('menu.edit.paste'), shortcut: t('shortcuts.keys.paste'), disabled: !hasClipboardContent(editor), run: () => pasteClipboard(editor) },
-          { label: t('menu.edit.duplicate'), shortcut: t('shortcuts.keys.duplicate'), disabled: !hasSelection, run: () => duplicateSelection(editor) },
-          { label: t('menu.edit.delete'), shortcut: t('shortcuts.keys.delete'), disabled: !hasSelection, danger: true, run: () => deleteSelection(editor) },
-          'separator',
-          { label: t('menu.edit.group'), shortcut: t('shortcuts.keys.group'), disabled: !hasSelection, run: () => groupSelection(editor) },
           {
-            label: t('menu.edit.ungroup'), shortcut: t('shortcuts.keys.ungroup'),
-            disabled: !selectedIds.some((id) => project.nodes[id]?.type === 'group'), run: () => ungroupSelection(editor),
+            label: t('menu.edit.copy'),
+            shortcut: t('shortcuts.keys.copy'),
+            disabled: !hasSelection,
+            run: () => copySelection(editor),
+          },
+          {
+            label: t('menu.edit.paste'),
+            shortcut: t('shortcuts.keys.paste'),
+            disabled: !hasClipboardContent(editor),
+            run: () => pasteClipboard(editor),
+          },
+          {
+            label: t('menu.edit.duplicate'),
+            shortcut: t('shortcuts.keys.duplicate'),
+            disabled: !hasSelection,
+            run: () => duplicateSelection(editor),
+          },
+          {
+            label: t('menu.edit.delete'),
+            shortcut: t('shortcuts.keys.delete'),
+            disabled: !hasSelection,
+            danger: true,
+            run: () => deleteSelection(editor),
           },
           'separator',
           {
-            label: t('menu.edit.convertToPath'), shortcut: t('shortcuts.keys.convertToPath'),
-            disabled: !canConvertSelectionToPath(editor), run: () => convertSelectionToPath(editor),
+            label: t('menu.edit.group'),
+            shortcut: t('shortcuts.keys.group'),
+            disabled: !hasSelection,
+            run: () => groupSelection(editor),
+          },
+          {
+            label: t('menu.edit.ungroup'),
+            shortcut: t('shortcuts.keys.ungroup'),
+            disabled: !selectedIds.some((id) => project.nodes[id]?.type === 'group'),
+            run: () => ungroupSelection(editor),
+          },
+          'separator',
+          {
+            label: t('menu.edit.convertToPath'),
+            shortcut: t('shortcuts.keys.convertToPath'),
+            disabled: !canConvertSelectionToPath(editor),
+            run: () => convertSelectionToPath(editor),
           },
         ]
       case 'view':
         return [
-          { label: t('menu.view.designMode'), shortcut: t('shortcuts.keys.toggleMode'), checked: mode === 'design', run: () => enterMode(editor, 'design') },
-          { label: t('menu.view.animateMode'), shortcut: t('shortcuts.keys.toggleMode'), checked: mode === 'animate', run: () => enterMode(editor, 'animate') },
+          {
+            label: t('menu.view.designMode'),
+            shortcut: t('shortcuts.keys.toggleMode'),
+            checked: mode === 'design',
+            run: () => enterMode(editor, 'design'),
+          },
+          {
+            label: t('menu.view.animateMode'),
+            shortcut: t('shortcuts.keys.toggleMode'),
+            checked: mode === 'animate',
+            run: () => enterMode(editor, 'animate'),
+          },
         ]
       case 'help':
-        return [{ label: t('menu.help.shortcuts'), shortcut: t('shortcuts.keys.open'), run: () => { shortcutsOpen = true } }]
+        return [
+          {
+            label: t('menu.help.shortcuts'),
+            shortcut: t('shortcuts.keys.open'),
+            run: () => {
+              shortcutsOpen = true
+            },
+          },
+        ]
     }
   }
 </script>
@@ -113,7 +168,12 @@
       onSaveAs={() => editor.host.request('save-as')}
       extraItems={[
         { label: t('menu.file.importLottie'), separatorBefore: true, onSelect: onImportLottie },
-        { label: t('menu.file.export'), onSelect: () => { exportOpen = true } },
+        {
+          label: t('menu.file.export'),
+          onSelect: () => {
+            exportOpen = true
+          },
+        },
       ]}
     />
     <nav class="menu-items" aria-label={t('app.applicationMenu')} bind:this={menuElement}>
@@ -124,8 +184,10 @@
             type="button"
             aria-haspopup="menu"
             aria-expanded={openMenu === menu}
-            onclick={() => { openMenu = openMenu === menu ? null : menu }}
-          >{t(`menu.${menu}`)}</button>
+            onclick={() => {
+              openMenu = openMenu === menu ? null : menu
+            }}>{t(`menu.${menu}`)}</button
+          >
           {#if openMenu === menu}
             <div class="menu-popover" role="menu">
               {#each actionsFor(menu) as action, index (action === 'separator' ? `separator-${index}` : action.label)}
@@ -143,7 +205,12 @@
                       openMenu = null
                     }}
                   >
-                    <span class="menu-item-label">{#if action.checked !== undefined}<span class="menu-radio-mark" aria-hidden="true">{action.checked ? '✓' : ''}</span>{/if}{action.label}</span>
+                    <span class="menu-item-label"
+                      >{#if action.checked !== undefined}<span
+                          class="menu-radio-mark"
+                          aria-hidden="true">{action.checked ? '✓' : ''}</span
+                        >{/if}{action.label}</span
+                    >
                     {#if action.shortcut}<kbd>{action.shortcut}</kbd>{/if}
                   </button>
                 {/if}
@@ -162,16 +229,32 @@
           role="radio"
           aria-checked={mode === option}
           class={mode === option ? 'is-active' : undefined}
-          onclick={() => enterMode(editor, option)}
-        >{t(`mode.${option}`)}</button>
+          onclick={() => enterMode(editor, option)}>{t(`mode.${option}`)}</button
+        >
       {/each}
     </div>
-    <button class="export-button" type="button" onclick={() => { exportOpen = true }}>{t('menu.file.export')}</button>
+    <button
+      class="export-button"
+      type="button"
+      onclick={() => {
+        exportOpen = true
+      }}>{t('menu.file.export')}</button
+    >
   </div>
 </header>
 {#if exportOpen}
-  <ExportDialog {project} currentTime={editor.playback.currentTime} onClose={() => { exportOpen = false }} />
+  <ExportDialog
+    {project}
+    currentTime={editor.playback.currentTime}
+    onClose={() => {
+      exportOpen = false
+    }}
+  />
 {/if}
 {#if shortcutsOpen}
-  <ShortcutsModal onClose={() => { shortcutsOpen = false }} />
+  <ShortcutsModal
+    onClose={() => {
+      shortcutsOpen = false
+    }}
+  />
 {/if}

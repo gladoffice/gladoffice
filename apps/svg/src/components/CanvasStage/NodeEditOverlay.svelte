@@ -1,4 +1,3 @@
-<!-- SPDX-License-Identifier: Apache-2.0 -->
 <!--
   @component
   Anchors, handles and the path outline of every edited path, drawn in world
@@ -31,8 +30,10 @@
     }
     const control1 = applyMatrix(matrix, from.handleOut ?? from.point)
     const control2 = applyMatrix(matrix, to.handleIn ?? to.point)
-    return `${move} C${number(control1.x)} ${number(control1.y)}`
-      + ` ${number(control2.x)} ${number(control2.y)} ${number(end.x)} ${number(end.y)}`
+    return (
+      `${move} C${number(control1.x)} ${number(control1.y)}` +
+      ` ${number(control2.x)} ${number(control2.y)} ${number(end.x)} ${number(end.y)}`
+    )
   }
 
   /** Selected anchors plus their immediate neighbours: the ones that show handles. */
@@ -55,17 +56,25 @@
 <script lang="ts">
   import { getEditor } from '../../store/editor.svelte'
   const editor = getEditor()
-  let { paths, selected, zoom }: { paths: EditedPath[]; selected: AnchorSelection[]; zoom: number } = $props()
+  let {
+    paths,
+    selected,
+    zoom,
+  }: { paths: EditedPath[]; selected: AnchorSelection[]; zoom: number } = $props()
 </script>
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 
 {#if paths.length > 0}
   <g class="node-edit-overlay">
     {#each paths as { nodeId, path, matrix } (nodeId)}
       <g>
         {#each path.subpaths as subpath, subpathIndex (subpathIndex)}
-          {@const selectedIndices = new Set(selected
-            .filter((anchor) => anchor.nodeId === nodeId && anchor.subpath === subpathIndex)
-            .map((anchor) => anchor.index))}
+          {@const selectedIndices = new Set(
+            selected
+              .filter((anchor) => anchor.nodeId === nodeId && anchor.subpath === subpathIndex)
+              .map((anchor) => anchor.index),
+          )}
           {@const withHandles = handleIndices(subpath, selectedIndices)}
           {@const points = subpath.anchors.map((anchor) => applyMatrix(matrix, anchor.point))}
           <g>
@@ -106,7 +115,10 @@
             {/each}
             {#each subpath.anchors as anchor, index (index)}
               {@const size = 7 / zoom}
-              <g class={['node-edit-anchor', selectedIndices.has(index) && 'is-selected']} data-anchor="{nodeId}:{subpathIndex}:{index}">
+              <g
+                class={['node-edit-anchor', selectedIndices.has(index) && 'is-selected']}
+                data-anchor="{nodeId}:{subpathIndex}:{index}"
+              >
                 {#if anchor.kind === 'corner'}
                   <rect
                     x={points[index].x - size / 2}
@@ -116,10 +128,20 @@
                     stroke-width={1 / zoom}
                   />
                 {:else}
-                  <circle cx={points[index].x} cy={points[index].y} r={size / 2} stroke-width={1 / zoom} />
+                  <circle
+                    cx={points[index].x}
+                    cy={points[index].y}
+                    r={size / 2}
+                    stroke-width={1 / zoom}
+                  />
                 {/if}
                 {#if anchor.kind === 'symmetric'}
-                  <circle class="node-edit-anchor-dot" cx={points[index].x} cy={points[index].y} r={1 / zoom} />
+                  <circle
+                    class="node-edit-anchor-dot"
+                    cx={points[index].x}
+                    cy={points[index].y}
+                    r={1 / zoom}
+                  />
                 {/if}
               </g>
             {/each}

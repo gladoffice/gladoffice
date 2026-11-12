@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { NodeId, Vec2 } from '../model/types'
 import type { AnchorSelection, Editor } from '../store/editor.svelte'
-import { deleteSelectedAnchors, isEditableNode, nudgeSelectedAnchors, selectAllAnchors } from '../store/node-edit-actions'
+import {
+  deleteSelectedAnchors,
+  isEditableNode,
+  nudgeSelectedAnchors,
+  selectAllAnchors,
+} from '../store/node-edit-actions'
 import { ConvertToPathCommand, NormalizePathCommand } from '../store/path-commands'
 
 /**

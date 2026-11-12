@@ -49,7 +49,9 @@ function createBase(
     fill: partial.fill ?? DEFAULT_FILL,
     stroke: partial.stroke ?? null,
     ...(partial.attrs === undefined ? {} : { attrs: partial.attrs }),
-    ...(partial.preservedChildren === undefined ? {} : { preservedChildren: partial.preservedChildren }),
+    ...(partial.preservedChildren === undefined
+      ? {}
+      : { preservedChildren: partial.preservedChildren }),
   }
 }
 

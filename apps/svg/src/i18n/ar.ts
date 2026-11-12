@@ -191,7 +191,8 @@ export default {
   'timeline.expandTracks': 'توسيع قنوات حركة {name}',
   'timeline.collapseTracks': 'طي قنوات حركة {name}',
   'timeline.keyframeCount': '{count} إطار رئيسي',
-  'timeline.noKeyframes': 'لا توجد إطارات رئيسية بعد. استخدم رمز المعيّن بجانب الخاصية أو الإطار الرئيسي التلقائي.',
+  'timeline.noKeyframes':
+    'لا توجد إطارات رئيسية بعد. استخدم رمز المعيّن بجانب الخاصية أو الإطار الرئيسي التلقائي.',
   'timeline.emptyHint': 'اضغط ◆ بجانب خاصية لإضافة إطار رئيسي',
   'timeline.keyframeAria': 'إطار رئيسي لـ{property} عند {time} ميلي ثانية',
   'timeline.keyframeTitle': '{property} · {time} مللي ث',
@@ -290,13 +291,10 @@ export default {
   'export.png.backgroundColorAria': 'لون الخلفية المخصص',
   'export.png.output': 'الإخراج',
 
-
   'toast.notifications': 'الإشعارات',
   'toast.dismiss': 'إغلاق الإشعار',
   'toast.openFailed': 'تعذّر فتح هذا الملف.',
   'toast.importLottieFailed': 'تعذّر استيراد ملف Lottie هذا.',
-
-
 
   'io.importedLottieName': 'Lottie مستورد',
 
@@ -403,50 +401,72 @@ export default {
   'io.svg.invalidLineCap': 'قيمة stroke-linecap غير صالحة في {label}؛ تم استخدام “{fallback}”.',
   'io.svg.invalidLineJoin': 'قيمة stroke-linejoin غير صالحة في {label}؛ تم استخدام “{fallback}”.',
   'io.svg.invalidTextAnchor': 'قيمة text-anchor غير صالحة في {label}؛ تم استخدام “{fallback}”.',
-  'io.svg.missingGradient': 'التدرج اللوني الخطي #{id} الذي يشير إليه {label} غير موجود؛ تم استخدام “بلا”.',
+  'io.svg.missingGradient':
+    'التدرج اللوني الخطي #{id} الذي يشير إليه {label} غير موجود؛ تم استخدام “بلا”.',
   'io.svg.unmatchedPoint': 'تم تجاهل إحداثي غير مقترن في نقاط {label}.',
   'io.svg.duplicateId': 'تم استبدال معرّف SVG المكرر “{id}”.',
   'io.svg.unsupportedElement': 'تم تجاهل العنصر <{element}> غير المدعوم.',
   'io.svg.invalidViewBox': 'قيمة viewBox في SVG غير صالحة؛ تم استخدام العرض والارتفاع بدلًا منها.',
   'io.svg.singularTransform': 'مصفوفة التحويل في {label} شاذة وتم تقريبها.',
-  'io.svg.foreignPreserved': 'تم الاحتفاظ بـ{count} من العناصر التي لا يستطيع المحرر نمذجتها كطبقات خارجية.',
+  'io.svg.foreignPreserved':
+    'تم الاحتفاظ بـ{count} من العناصر التي لا يستطيع المحرر نمذجتها كطبقات خارجية.',
   'io.svg.definitionHoisted': 'تم نقل {count} من التعريفات إلى <defs>.',
   'io.svg.cssUnsupported': 'تم الاحتفاظ بقواعد CSS غير المدعومة كورقة أنماط: {selectors}.',
   'io.svg.scriptStripped': 'تمت إزالة النصوص البرمجية ومعالجات الأحداث من الترميز المستورد.',
-  'io.svg.scriptPreserved': 'تم الاحتفاظ بعنصر <script> في المستوى الجذري داخل ترويسة المستند؛ ولا يُنفَّذ في المحرر.',
-  'io.svg.changedOutside': 'تم تغيير هذا الملف في تطبيق آخر، لذا فُتح انطلاقًا من رسمه وأُسقطت الرسوم المتحركة على الخط الزمني.',
+  'io.svg.scriptPreserved':
+    'تم الاحتفاظ بعنصر <script> في المستوى الجذري داخل ترويسة المستند؛ ولا يُنفَّذ في المحرر.',
+  'io.svg.changedOutside':
+    'تم تغيير هذا الملف في تطبيق آخر، لذا فُتح انطلاقًا من رسمه وأُسقطت الرسوم المتحركة على الخط الزمني.',
 
-  'io.lottie.nonNumericAnimation': 'تحتوي الحركة “{property}” في العقدة “{node}” على قيمة غير رقمية وتم تخطيها.',
-  'io.lottie.resampledTracks': 'استخدمت الحركتان “{first}” و“{second}” في العقدة “{node}” أوقاتًا مختلفة للإطارات الرئيسية، فأُعيدت عيّنتهما على اتحاد الأوقات.',
-  'io.lottie.combinedEasing': 'استخدمت الحركتان “{first}” و“{second}” في العقدة “{node}” تخفيفًا مختلفًا، فتم دمجهما باستخدام تخفيف “{first}”.',
+  'io.lottie.nonNumericAnimation':
+    'تحتوي الحركة “{property}” في العقدة “{node}” على قيمة غير رقمية وتم تخطيها.',
+  'io.lottie.resampledTracks':
+    'استخدمت الحركتان “{first}” و“{second}” في العقدة “{node}” أوقاتًا مختلفة للإطارات الرئيسية، فأُعيدت عيّنتهما على اتحاد الأوقات.',
+  'io.lottie.combinedEasing':
+    'استخدمت الحركتان “{first}” و“{second}” في العقدة “{node}” تخفيفًا مختلفًا، فتم دمجهما باستخدام تخفيف “{first}”.',
   'io.lottie.malformedPath': 'بيانات المسار في العقدة “{node}” غير صالحة وتم تصديرها كمسار فارغ.',
-  'io.lottie.multipleSubpaths': 'تحتوي عقدة المسار “{node}” على عدة مسارات فرعية؛ تم تصدير المسار الفرعي الأول فقط.',
-  'io.lottie.nonPathAnimation': 'تحتوي الحركة “pathD” في العقدة “{node}” على قيمة ليست مسارًا وتم تخطيها.',
-  'io.lottie.incompatibleTopology': 'حركة المسار في العقدة “{node}” لها طوبولوجيا رؤوس غير متوافقة وتم تصديرها كإطارات رئيسية بوضع التثبيت.',
-  'io.lottie.gradientApproximation': 'تم تقريب التدرج اللوني لـ{target} في العقدة “{node}” بنقطة التوقف الأولى.',
-  'io.lottie.invalidGradientStop': 'لنقطة التوقف الأولى في التدرج اللوني لـ{target} في العقدة “{node}” لون غير صالح وتم تخطيها.',
+  'io.lottie.multipleSubpaths':
+    'تحتوي عقدة المسار “{node}” على عدة مسارات فرعية؛ تم تصدير المسار الفرعي الأول فقط.',
+  'io.lottie.nonPathAnimation':
+    'تحتوي الحركة “pathD” في العقدة “{node}” على قيمة ليست مسارًا وتم تخطيها.',
+  'io.lottie.incompatibleTopology':
+    'حركة المسار في العقدة “{node}” لها طوبولوجيا رؤوس غير متوافقة وتم تصديرها كإطارات رئيسية بوضع التثبيت.',
+  'io.lottie.gradientApproximation':
+    'تم تقريب التدرج اللوني لـ{target} في العقدة “{node}” بنقطة التوقف الأولى.',
+  'io.lottie.invalidGradientStop':
+    'لنقطة التوقف الأولى في التدرج اللوني لـ{target} في العقدة “{node}” لون غير صالح وتم تخطيها.',
   'io.lottie.invalidPaint': 'لون {target} “{color}” في العقدة “{node}” غير صالح وتم تخطيه.',
-  'io.lottie.nonColorAnimation': 'تحتوي الحركة “{property}” في العقدة “{node}” على قيمة ليست لونًا وتم تخطيها.',
-  'io.lottie.invalidColorAnimation': 'تحتوي الحركة “{property}” في العقدة “{node}” على لون غير صالح وتم تخطيها.',
+  'io.lottie.nonColorAnimation':
+    'تحتوي الحركة “{property}” في العقدة “{node}” على قيمة ليست لونًا وتم تخطيها.',
+  'io.lottie.invalidColorAnimation':
+    'تحتوي الحركة “{property}” في العقدة “{node}” على لون غير صالح وتم تخطيها.',
   'io.lottie.fixedColorAlpha': 'تم تقريب ألفا اللون المتحرك في العقدة “{node}” بتعتيم تعبئة ثابت.',
-  'io.lottie.unsupportedNode': 'العقدة {type} “{node}” غير مدعومة في المجموعة الفرعية من Lottie وتم تخطيها.',
-  'io.lottie.foreignSkipped': 'العنصر الخارجي “{node}” غير مدعوم في المجموعة الفرعية من Lottie وتم تخطيه.',
-  'io.lottie.attrsIgnored': 'سمات القص والإخفاء بالأقنعة والمرشحات غير مدعومة في المجموعة الفرعية من Lottie وتم تجاهلها.',
+  'io.lottie.unsupportedNode':
+    'العقدة {type} “{node}” غير مدعومة في المجموعة الفرعية من Lottie وتم تخطيها.',
+  'io.lottie.foreignSkipped':
+    'العنصر الخارجي “{node}” غير مدعوم في المجموعة الفرعية من Lottie وتم تخطيه.',
+  'io.lottie.attrsIgnored':
+    'سمات القص والإخفاء بالأقنعة والمرشحات غير مدعومة في المجموعة الفرعية من Lottie وتم تجاهلها.',
   'io.lottie.expressionIgnored': 'التعبير في {path} غير مدعوم وتم تجاهله.',
   'io.lottie.splitPosition': 'تم دمج الموضع المنفصل الأبعاد في {path}.p في قناتي x/y.',
-  'io.lottie.animatedAnchor': 'نقطة الارتكاز المتحركة في {path}.a غير مدعومة؛ تم استخدام قيمتها الأولى.',
+  'io.lottie.animatedAnchor':
+    'نقطة الارتكاز المتحركة في {path}.a غير مدعومة؛ تم استخدام قيمتها الأولى.',
   'io.lottie.skewIgnored': 'تحويل الإمالة في {path} غير مدعوم وتم تجاهله.',
   'io.lottie.duplicateId': 'تم استبدال معرّف عقدة Lottie المكرر “{id}”.',
-  'io.lottie.animatedFillOpacity': 'تعتيم التعبئة المتحرك في {path}.o غير مدعوم؛ تم استخدام قيمته الأولى.',
-  'io.lottie.animatedStrokeOpacity': 'تعتيم الحد المتحرك في {path}.o غير مدعوم؛ تم استخدام قيمته الأولى.',
+  'io.lottie.animatedFillOpacity':
+    'تعتيم التعبئة المتحرك في {path}.o غير مدعوم؛ تم استخدام قيمته الأولى.',
+  'io.lottie.animatedStrokeOpacity':
+    'تعتيم الحد المتحرك في {path}.o غير مدعوم؛ تم استخدام قيمته الأولى.',
   'io.lottie.unknownLineCap': 'تم استبدال نهاية الخط غير المعروفة في {path}.lc بنهاية مسطحة.',
   'io.lottie.unknownLineJoin': 'تم استبدال وصلة الخط غير المعروفة في {path}.lj بوصلة حادة.',
-  'io.lottie.animatedDashLengths': 'أطوال الشرطات المتحركة في {path}.d غير مدعومة؛ تم استخدام قيمها الأولى.',
+  'io.lottie.animatedDashLengths':
+    'أطوال الشرطات المتحركة في {path}.d غير مدعومة؛ تم استخدام قيمها الأولى.',
   'io.lottie.unknownDashEntry': 'تم تجاهل إدخال الشرطات غير المعروف “{name}” في {path}.d.',
   'io.lottie.unsupportedGradient': 'شكل التدرج اللوني في {path} غير مدعوم وتم تخطيه.',
   'io.lottie.multipleFills': 'تم تقليص التعبئات المتعددة في {path} إلى أول تعبئة مدعومة.',
   'io.lottie.multipleStrokes': 'تم تقليص الحدود المتعددة في {path} إلى أول حد مدعوم.',
-  'io.lottie.animatedGeometry': 'هندسة {shape} المتحركة في {path} غير مدعومة؛ تم استخدام قيمها الأولى.',
+  'io.lottie.animatedGeometry':
+    'هندسة {shape} المتحركة في {path} غير مدعومة؛ تم استخدام قيمها الأولى.',
   'io.lottie.unsupportedShape': 'تم تخطي نوع الشكل غير المدعوم “{type}” في {path}.',
   'io.lottie.unsupportedLayer': 'تم تخطي طبقة {type} غير المدعومة “{name}”.',
   'io.lottie.masksIgnored': 'الأقنعة على الطبقة “{name}” غير مدعومة وتم تجاهلها.',
@@ -454,8 +474,10 @@ export default {
   'io.lottie.matteSourceIgnored': 'مصدر الماتّ على الطبقة “{name}” غير مدعوم وتم تجاهله.',
   'io.lottie.threeDLayer': 'تم استيراد التحويل ثلاثي الأبعاد على الطبقة “{name}” كثنائي الأبعاد.',
   'io.lottie.expressionsIgnored': 'التعبيرات على الطبقة “{name}” غير مدعومة وتم تجاهلها.',
-  'io.lottie.version': 'إصدار Lottie “{version}” خارج المجموعة الفرعية المستهدفة 5.7.x؛ تم استيراد الأشكال المدعومة قدر الإمكان.',
-  'io.lottie.document3d': 'يستخدم مستند Lottie طبقات ثلاثية الأبعاد؛ تم استيراد محتوى الأشكال المدعوم كثنائي الأبعاد.',
+  'io.lottie.version':
+    'إصدار Lottie “{version}” خارج المجموعة الفرعية المستهدفة 5.7.x؛ تم استيراد الأشكال المدعومة قدر الإمكان.',
+  'io.lottie.document3d':
+    'يستخدم مستند Lottie طبقات ثلاثية الأبعاد؛ تم استيراد محتوى الأشكال المدعوم كثنائي الأبعاد.',
   'io.lottie.unsupportedAsset': 'تم تخطي {type} غير المدعوم “{id}”.',
   'io.lottie.fontsSkipped': 'خطوط Lottie ورموز النصوص غير مدعومة وتم تخطيها.',
 } satisfies Record<EnglishKey, string>

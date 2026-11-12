@@ -35,20 +35,22 @@ export function SetKeyframeCommand(
   return {
     label: 'Set keyframe',
     apply(project) {
-      const trackIndex = project.tracks.findIndex((track) => (
-        track.nodeId === nodeId && track.property === property
-      ))
+      const trackIndex = project.tracks.findIndex(
+        (track) => track.nodeId === nodeId && track.property === property,
+      )
       if (trackIndex < 0) {
         const track: AnimTrack = {
           id: trackId,
           nodeId,
           property,
-          keyframes: [{
-            id: keyframeId,
-            time: keyframeTime,
-            value,
-            easing: { kind: 'linear' },
-          }],
+          keyframes: [
+            {
+              id: keyframeId,
+              time: keyframeTime,
+              value,
+              easing: { kind: 'linear' },
+            },
+          ],
         }
         return { ...project, tracks: [...project.tracks, track] }
       }
@@ -59,9 +61,9 @@ export function SetKeyframeCommand(
       if (existingIndex >= 0) {
         const existing = track.keyframes[existingIndex]
         if (existing.value === value) return project
-        keyframes = track.keyframes.map((keyframe, index) => (
-          index === existingIndex ? { ...keyframe, value } : keyframe
-        ))
+        keyframes = track.keyframes.map((keyframe, index) =>
+          index === existingIndex ? { ...keyframe, value } : keyframe,
+        )
       } else {
         const keyframe: Keyframe = {
           id: keyframeId,
@@ -71,9 +73,9 @@ export function SetKeyframeCommand(
         }
         keyframes = [...track.keyframes, keyframe].sort((a, b) => a.time - b.time)
       }
-      const tracks = project.tracks.map((candidate, index) => (
-        index === trackIndex ? { ...candidate, keyframes } : candidate
-      ))
+      const tracks = project.tracks.map((candidate, index) =>
+        index === trackIndex ? { ...candidate, keyframes } : candidate,
+      )
       return withTracks(project, tracks)
     },
     invert(preApplyProject) {

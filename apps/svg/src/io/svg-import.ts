@@ -12,15 +12,7 @@ import {
 } from '../model/factories'
 import { decomposeMatrix, matrixForTransform, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
-import type {
-  Paint,
-  Project,
-  SceneNode,
-  Stroke,
-  SvgRect,
-  Transform,
-  Vec2,
-} from '../model/types'
+import type { Paint, Project, SceneNode, Stroke, SvgRect, Transform, Vec2 } from '../model/types'
 import { parseStyleSheet, resolveMatchedStyle } from './svg-css'
 import type { CssRule } from './svg-css'
 import { fallbackLayerName } from './svg-serialization'
@@ -41,12 +33,30 @@ import {
 import type { PreservationContext } from './svg-preserve'
 
 const SUPPORTED_ELEMENTS = new Set([
-  'g', 'rect', 'ellipse', 'circle', 'line', 'polyline', 'polygon', 'path', 'text', 'image',
+  'g',
+  'rect',
+  'ellipse',
+  'circle',
+  'line',
+  'polyline',
+  'polygon',
+  'path',
+  'text',
+  'image',
 ])
 
 const PRESENTATION_ATTRIBUTES = new Set([
-  'fill', 'stroke', 'stroke-width', 'opacity', 'stroke-linecap', 'stroke-linejoin',
-  'stroke-dasharray', 'stroke-dashoffset', 'font-family', 'font-size', 'font-weight',
+  'fill',
+  'stroke',
+  'stroke-width',
+  'opacity',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'stroke-dasharray',
+  'stroke-dashoffset',
+  'font-family',
+  'font-size',
+  'font-weight',
   'text-anchor',
 ])
 
@@ -73,8 +83,23 @@ const ELEMENT_ATTRIBUTES: Record<string, Set<string>> = {
  * allows them as CSS declarations, where they would fight the mapped value.
  */
 const GEOMETRY_PROPERTIES = new Set([
-  'transform', 'd', 'points', 'x', 'y', 'cx', 'cy', 'r', 'rx', 'ry',
-  'width', 'height', 'x1', 'y1', 'x2', 'y2', 'href',
+  'transform',
+  'd',
+  'points',
+  'x',
+  'y',
+  'cx',
+  'cy',
+  'r',
+  'rx',
+  'ry',
+  'width',
+  'height',
+  'x1',
+  'y1',
+  'x2',
+  'y2',
+  'href',
 ])
 
 /** `<tspan>` positioning attributes that make a `<text>` too complex to model. */
@@ -106,7 +131,12 @@ function createWarningList(): WarningList {
   return { legacy: [], messages: [] }
 }
 
-function pushWarning(warnings: WarningList, message: string, key: string, vars?: TranslationVars): void {
+function pushWarning(
+  warnings: WarningList,
+  message: string,
+  key: string,
+  vars?: TranslationVars,
+): void {
   warnings.legacy.push(message)
   warnings.messages.push(vars ? { key, vars } : { key })
 }
@@ -208,14 +238,11 @@ function translation(x: number, y: number): Matrix {
 }
 
 function rotation(angle: number, x = 0, y = 0): Matrix {
-  const radians = angle * Math.PI / 180
+  const radians = (angle * Math.PI) / 180
   const cosine = Math.cos(radians)
   const sine = Math.sin(radians)
   const aroundOrigin = { a: cosine, b: sine, c: -sine, d: cosine, e: 0, f: 0 }
-  return multiplyMatrices(
-    multiplyMatrices(translation(x, y), aroundOrigin),
-    translation(-x, -y),
-  )
+  return multiplyMatrices(multiplyMatrices(translation(x, y), aroundOrigin), translation(-x, -y))
 }
 
 function scaling(x: number, y: number): Matrix {
@@ -231,7 +258,12 @@ function parseTransform(value: string | null, warnings: WarningList, label: stri
 
   while ((match = matcher.exec(value)) !== null) {
     if (value.slice(cursor, match.index).replace(/[\s,]+/g, '')) {
-      pushWarning(warnings, `Ignored malformed transform on ${label}.`, 'io.svg.malformedTransform', { label })
+      pushWarning(
+        warnings,
+        `Ignored malformed transform on ${label}.`,
+        'io.svg.malformedTransform',
+        { label },
+      )
     }
     cursor = matcher.lastIndex
     const name = match[1].toLowerCase()
@@ -247,19 +279,27 @@ function parseTransform(value: string | null, warnings: WarningList, label: stri
     } else if (name === 'matrix' && args.length === 6) {
       operation = { a: args[0], b: args[1], c: args[2], d: args[3], e: args[4], f: args[5] }
     } else if ((name === 'skewx' || name === 'skewy') && args.length === 1) {
-      const tangent = Math.tan(args[0] * Math.PI / 180)
-      operation = name === 'skewx'
-        ? { a: 1, b: 0, c: tangent, d: 1, e: 0, f: 0 }
-        : { a: 1, b: tangent, c: 0, d: 1, e: 0, f: 0 }
+      const tangent = Math.tan((args[0] * Math.PI) / 180)
+      operation =
+        name === 'skewx'
+          ? { a: 1, b: 0, c: tangent, d: 1, e: 0, f: 0 }
+          : { a: 1, b: tangent, c: 0, d: 1, e: 0, f: 0 }
     } else {
-      pushWarning(warnings, `Ignored unsupported or malformed ${match[1]} transform on ${label}.`, 'io.svg.unsupportedTransform', { name: match[1], label })
+      pushWarning(
+        warnings,
+        `Ignored unsupported or malformed ${match[1]} transform on ${label}.`,
+        'io.svg.unsupportedTransform',
+        { name: match[1], label },
+      )
     }
 
     if (operation) matrix = multiplyMatrices(matrix, operation)
   }
 
   if (value.slice(cursor).replace(/[\s,]+/g, '')) {
-    pushWarning(warnings, `Ignored malformed transform on ${label}.`, 'io.svg.malformedTransform', { label })
+    pushWarning(warnings, `Ignored malformed transform on ${label}.`, 'io.svg.malformedTransform', {
+      label,
+    })
   }
   return matrix
 }
@@ -301,10 +341,19 @@ function exportedTransform(value: string | null): Transform | null {
   if (!value) return null
   const matches = [...value.matchAll(/([a-zA-Z]+)\s*\(([^)]*)\)/g)]
   const shape = matches.map((match) => match[1].toLowerCase()).join(' ')
-  if (matches.map((match) => match[0]).join(' ').replace(/\s+/g, ' ').trim() !== value.replace(/\s+/g, ' ').trim()) {
+  if (
+    matches
+      .map((match) => match[0])
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim() !== value.replace(/\s+/g, ' ').trim()
+  ) {
     return null
   }
-  const compact = compactTransform(shape, matches.map((match) => (match[2].match(NUMBER_PATTERN) ?? []).map(Number)))
+  const compact = compactTransform(
+    shape,
+    matches.map((match) => (match[2].match(NUMBER_PATTERN) ?? []).map(Number)),
+  )
   if (compact) return compact
   // The long form written before the short one existed.
   const skewed = shape === 'translate rotate translate scale skewx translate'
@@ -316,21 +365,23 @@ function exportedTransform(value: string | null): Transform | null {
   const skew = skewed ? rest[0] : null
   const negativeAnchor = skewed ? rest[1] : rest[0]
   if (
-    (position.length !== 1 && position.length !== 2)
-    || rotate.length !== 3
-    || anchor.length !== 2
-    || (scale.length !== 1 && scale.length !== 2)
-    || (skew !== null && skew.length !== 1)
-    || negativeAnchor.length !== 2
-  ) return null
+    (position.length !== 1 && position.length !== 2) ||
+    rotate.length !== 3 ||
+    anchor.length !== 2 ||
+    (scale.length !== 1 && scale.length !== 2) ||
+    (skew !== null && skew.length !== 1) ||
+    negativeAnchor.length !== 2
+  )
+    return null
   const anchorX = rotate[1]
   const anchorY = rotate[2]
   if (
-    Math.abs(anchor[0] - anchorX) > 1e-8
-    || Math.abs(anchor[1] - anchorY) > 1e-8
-    || Math.abs(negativeAnchor[0] + anchorX) > 1e-8
-    || Math.abs(negativeAnchor[1] + anchorY) > 1e-8
-  ) return null
+    Math.abs(anchor[0] - anchorX) > 1e-8 ||
+    Math.abs(anchor[1] - anchorY) > 1e-8 ||
+    Math.abs(negativeAnchor[0] + anchorX) > 1e-8 ||
+    Math.abs(negativeAnchor[1] + anchorY) > 1e-8
+  )
+    return null
   return {
     x: position[0],
     y: position[1] ?? 0,
@@ -347,16 +398,31 @@ function transformFromMatrix(matrix: Matrix, warnings?: WarningList, label?: str
   const { transform, exact } = decomposeMatrix(matrix)
   if (warnings && !exact) {
     const target = label ?? 'element'
-    pushWarning(warnings, `The transform matrix on ${target} is singular and was approximated.`, 'io.svg.singularTransform', { label: target })
+    pushWarning(
+      warnings,
+      `The transform matrix on ${target} is singular and was approximated.`,
+      'io.svg.singularTransform',
+      { label: target },
+    )
   }
   return transform
 }
 
-function numeric(value: string | null, fallback: number, warnings: WarningList, label: string): number {
+function numeric(
+  value: string | null,
+  fallback: number,
+  warnings: WarningList,
+  label: string,
+): number {
   if (value === null || value.trim() === '') return fallback
   const parsed = Number.parseFloat(value)
   if (!Number.isFinite(parsed)) {
-    pushWarning(warnings, `Invalid numeric value for ${label}; used ${fallback}.`, 'io.svg.invalidNumber', { label, fallback })
+    pushWarning(
+      warnings,
+      `Invalid numeric value for ${label}; used ${fallback}.`,
+      'io.svg.invalidNumber',
+      { label, fallback },
+    )
     return fallback
   }
   return parsed
@@ -367,7 +433,9 @@ function clamp(value: number, min = 0, max = 1): number {
 }
 
 function colorByte(value: number): string {
-  return Math.round(clamp(value, 0, 255)).toString(16).padStart(2, '0')
+  return Math.round(clamp(value, 0, 255))
+    .toString(16)
+    .padStart(2, '0')
 }
 
 /** `#rrggbb` / `rgba()` for the colors the model can represent, null for the rest. */
@@ -380,7 +448,10 @@ function parseColor(value: string): string | null {
   if (hex) {
     let digits = hex[1]
     if (digits.length === 3 || digits.length === 4) {
-      digits = digits.split('').map((digit) => digit + digit).join('')
+      digits = digits
+        .split('')
+        .map((digit) => digit + digit)
+        .join('')
     }
     if (digits.length === 6) return `#${digits}`
     const alpha = Number.parseInt(digits.slice(6, 8), 16) / 255
@@ -389,14 +460,20 @@ function parseColor(value: string): string | null {
       : `rgba(${Number.parseInt(digits.slice(0, 2), 16)},${Number.parseInt(digits.slice(2, 4), 16)},${Number.parseInt(digits.slice(4, 6), 16)},${cleanNumber(alpha)})`
   }
 
-  const rgb = color.match(/^rgba?\(\s*([\d.]+%?)\s*[, ]\s*([\d.]+%?)\s*[, ]\s*([\d.]+%?)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/)
+  const rgb = color.match(
+    /^rgba?\(\s*([\d.]+%?)\s*[, ]\s*([\d.]+%?)\s*[, ]\s*([\d.]+%?)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/,
+  )
   if (rgb) {
-    const component = (part: string) => part.endsWith('%')
-      ? clamp(Number.parseFloat(part), 0, 100) * 2.55
-      : clamp(Number.parseFloat(part), 0, 255)
-    const alpha = rgb[4] === undefined
-      ? 1
-      : rgb[4].endsWith('%') ? clamp(Number.parseFloat(rgb[4]) / 100) : clamp(Number(rgb[4]))
+    const component = (part: string) =>
+      part.endsWith('%')
+        ? clamp(Number.parseFloat(part), 0, 100) * 2.55
+        : clamp(Number.parseFloat(part), 0, 255)
+    const alpha =
+      rgb[4] === undefined
+        ? 1
+        : rgb[4].endsWith('%')
+          ? clamp(Number.parseFloat(rgb[4]) / 100)
+          : clamp(Number(rgb[4]))
     const red = component(rgb[1])
     const green = component(rgb[2])
     const blue = component(rgb[3])
@@ -412,7 +489,12 @@ function parseColor(value: string): string | null {
 function normalizeColor(value: string, warnings: WarningList, label: string): string {
   const color = parseColor(value)
   if (color !== null) return color
-  pushWarning(warnings, `Unsupported color “${value}” on ${label}; used black.`, 'io.svg.unsupportedColor', { value, label })
+  pushWarning(
+    warnings,
+    `Unsupported color “${value}” on ${label}; used black.`,
+    'io.svg.unsupportedColor',
+    { value, label },
+  )
   return '#000000'
 }
 
@@ -425,10 +507,18 @@ function inlineDeclarations(element: Element, warnings: WarningList): Map<string
     if (!declaration.trim()) continue
     const separator = declaration.indexOf(':')
     if (separator < 0) {
-      pushWarning(warnings, `Ignored malformed inline style on <${element.localName}>.`, 'io.svg.malformedStyle', { element: element.localName })
+      pushWarning(
+        warnings,
+        `Ignored malformed inline style on <${element.localName}>.`,
+        'io.svg.malformedStyle',
+        { element: element.localName },
+      )
       continue
     }
-    result.set(declaration.slice(0, separator).trim().toLowerCase(), declaration.slice(separator + 1).trim())
+    result.set(
+      declaration.slice(0, separator).trim().toLowerCase(),
+      declaration.slice(separator + 1).trim(),
+    )
   }
   return result
 }
@@ -445,7 +535,11 @@ function elementDeclarations(element: Element, context: ImportContext): Map<stri
   return declarations
 }
 
-function propertyValue(element: Element, declarations: Map<string, string>, name: string): string | null {
+function propertyValue(
+  element: Element,
+  declarations: Map<string, string>,
+  name: string,
+): string | null {
   return declarations.get(name) ?? element.getAttribute(name)
 }
 
@@ -453,12 +547,22 @@ function inheritedValue(value: string | null, fallback: string): string {
   return value === null || value.trim().toLowerCase() === 'inherit' ? fallback : value.trim()
 }
 
-function parseDash(value: string | null, fallback: number[], warnings: WarningList, label: string): number[] {
+function parseDash(
+  value: string | null,
+  fallback: number[],
+  warnings: WarningList,
+  label: string,
+): number[] {
   if (value === null || value.trim().toLowerCase() === 'inherit') return fallback
   if (value.trim().toLowerCase() === 'none') return []
   const values = (value.match(NUMBER_PATTERN) ?? []).map(Number)
   if (values.length === 0 || values.some((item) => item < 0)) {
-    pushWarning(warnings, `Invalid stroke-dasharray on ${label}; used the inherited value.`, 'io.svg.invalidDash', { label })
+    pushWarning(
+      warnings,
+      `Invalid stroke-dasharray on ${label}; used the inherited value.`,
+      'io.svg.invalidDash',
+      { label },
+    )
     return fallback
   }
   return values
@@ -479,20 +583,45 @@ function readStyle(
   warnings: WarningList,
 ): { style: StyleState; opacity: number } {
   const label = `<${element.localName}>`
-  const capValue = inheritedValue(propertyValue(element, declarations, 'stroke-linecap'), inherited.cap)
-  const joinValue = inheritedValue(propertyValue(element, declarations, 'stroke-linejoin'), inherited.join)
-  const anchorValue = inheritedValue(propertyValue(element, declarations, 'text-anchor'), inherited.textAnchor)
+  const capValue = inheritedValue(
+    propertyValue(element, declarations, 'stroke-linecap'),
+    inherited.cap,
+  )
+  const joinValue = inheritedValue(
+    propertyValue(element, declarations, 'stroke-linejoin'),
+    inherited.join,
+  )
+  const anchorValue = inheritedValue(
+    propertyValue(element, declarations, 'text-anchor'),
+    inherited.textAnchor,
+  )
   const opacityValue = propertyValue(element, declarations, 'opacity')
-  const opacity = opacityValue === null ? 1 : clamp(numeric(opacityValue, 1, warnings, `${label} opacity`))
+  const opacity =
+    opacityValue === null ? 1 : clamp(numeric(opacityValue, 1, warnings, `${label} opacity`))
 
   if (!['butt', 'round', 'square'].includes(capValue)) {
-    pushWarning(warnings, `Invalid stroke-linecap on ${label}; used “${inherited.cap}”.`, 'io.svg.invalidLineCap', { label, fallback: inherited.cap })
+    pushWarning(
+      warnings,
+      `Invalid stroke-linecap on ${label}; used “${inherited.cap}”.`,
+      'io.svg.invalidLineCap',
+      { label, fallback: inherited.cap },
+    )
   }
   if (!['miter', 'round', 'bevel'].includes(joinValue)) {
-    pushWarning(warnings, `Invalid stroke-linejoin on ${label}; used “${inherited.join}”.`, 'io.svg.invalidLineJoin', { label, fallback: inherited.join })
+    pushWarning(
+      warnings,
+      `Invalid stroke-linejoin on ${label}; used “${inherited.join}”.`,
+      'io.svg.invalidLineJoin',
+      { label, fallback: inherited.join },
+    )
   }
   if (!['start', 'middle', 'end'].includes(anchorValue)) {
-    pushWarning(warnings, `Invalid text-anchor on ${label}; used “${inherited.textAnchor}”.`, 'io.svg.invalidTextAnchor', { label, fallback: inherited.textAnchor })
+    pushWarning(
+      warnings,
+      `Invalid text-anchor on ${label}; used “${inherited.textAnchor}”.`,
+      'io.svg.invalidTextAnchor',
+      { label, fallback: inherited.textAnchor },
+    )
   }
 
   return {
@@ -505,20 +634,40 @@ function readStyle(
         warnings,
         `${label} stroke-width`,
       ),
-      cap: ['butt', 'round', 'square'].includes(capValue) ? capValue as Stroke['cap'] : inherited.cap,
-      join: ['miter', 'round', 'bevel'].includes(joinValue) ? joinValue as Stroke['join'] : inherited.join,
-      dash: parseDash(propertyValue(element, declarations, 'stroke-dasharray'), inherited.dash, warnings, label),
+      cap: ['butt', 'round', 'square'].includes(capValue)
+        ? (capValue as Stroke['cap'])
+        : inherited.cap,
+      join: ['miter', 'round', 'bevel'].includes(joinValue)
+        ? (joinValue as Stroke['join'])
+        : inherited.join,
+      dash: parseDash(
+        propertyValue(element, declarations, 'stroke-dasharray'),
+        inherited.dash,
+        warnings,
+        label,
+      ),
       dashOffset: numeric(
         propertyValue(element, declarations, 'stroke-dashoffset'),
         inherited.dashOffset,
         warnings,
         `${label} stroke-dashoffset`,
       ),
-      fontFamily: inheritedValue(propertyValue(element, declarations, 'font-family'), inherited.fontFamily),
-      fontSize: numeric(propertyValue(element, declarations, 'font-size'), inherited.fontSize, warnings, `${label} font-size`),
-      fontWeight: parseFontWeight(propertyValue(element, declarations, 'font-weight'), inherited.fontWeight),
+      fontFamily: inheritedValue(
+        propertyValue(element, declarations, 'font-family'),
+        inherited.fontFamily,
+      ),
+      fontSize: numeric(
+        propertyValue(element, declarations, 'font-size'),
+        inherited.fontSize,
+        warnings,
+        `${label} font-size`,
+      ),
+      fontWeight: parseFontWeight(
+        propertyValue(element, declarations, 'font-weight'),
+        inherited.fontWeight,
+      ),
       textAnchor: ['start', 'middle', 'end'].includes(anchorValue)
-        ? anchorValue as StyleState['textAnchor']
+        ? (anchorValue as StyleState['textAnchor'])
         : inherited.textAnchor,
     },
     opacity,
@@ -546,7 +695,8 @@ function readGradient(element: Element, context: ImportContext): boolean {
   const id = element.getAttribute('id')?.trim()
   if (!id || !hasOnlyAttributes(element, GRADIENT_ATTRIBUTES)) return false
   const unitsValue = element.getAttribute('gradientUnits')
-  if (unitsValue !== null && unitsValue !== 'userSpaceOnUse' && unitsValue !== 'objectBoundingBox') return false
+  if (unitsValue !== null && unitsValue !== 'userSpaceOnUse' && unitsValue !== 'objectBoundingBox')
+    return false
 
   const stops: GradientDefinition['stops'] = []
   for (const child of Array.from(element.children)) {
@@ -561,9 +711,10 @@ function readGradient(element: Element, context: ImportContext): boolean {
     stops.push({
       offset: parseOffset(child.getAttribute('offset')),
       color: normalizeColor(colorValue, context.warnings, `gradient #${id}`),
-      opacity: opacityValue === null || opacityValue === undefined
-        ? 1
-        : clamp(numeric(opacityValue, 1, context.warnings, `gradient #${id} stop-opacity`)),
+      opacity:
+        opacityValue === null || opacityValue === undefined
+          ? 1
+          : clamp(numeric(opacityValue, 1, context.warnings, `gradient #${id} stop-opacity`)),
     })
   }
 
@@ -573,10 +724,13 @@ function readGradient(element: Element, context: ImportContext): boolean {
     y1: element.getAttribute('y1') ?? '0%',
     x2: element.getAttribute('x2') ?? '100%',
     y2: element.getAttribute('y2') ?? '0%',
-    stops: stops.length > 0 ? stops.sort((a, b) => a.offset - b.offset) : [
-      { offset: 0, color: '#000000', opacity: 1 },
-      { offset: 1, color: '#000000', opacity: 1 },
-    ],
+    stops:
+      stops.length > 0
+        ? stops.sort((a, b) => a.offset - b.offset)
+        : [
+            { offset: 0, color: '#000000', opacity: 1 },
+            { offset: 1, color: '#000000', opacity: 1 },
+          ],
   })
   return true
 }
@@ -601,13 +755,22 @@ function gradientCoordinate(
   if (!Number.isFinite(amount)) return axis === 'x' ? bounds.x : bounds.y
   if (definition.units === 'objectBoundingBox') {
     const fraction = value.trim().endsWith('%') ? amount / 100 : amount
-    return (axis === 'x' ? bounds.x : bounds.y) + fraction * (axis === 'x' ? bounds.width : bounds.height)
+    return (
+      (axis === 'x' ? bounds.x : bounds.y) +
+      fraction * (axis === 'x' ? bounds.width : bounds.height)
+    )
   }
-  if (value.trim().endsWith('%')) return amount / 100 * (axis === 'x' ? viewport.width : viewport.height)
+  if (value.trim().endsWith('%'))
+    return (amount / 100) * (axis === 'x' ? viewport.width : viewport.height)
   return amount
 }
 
-function paintFromValue(value: string, bounds: Bounds, context: ImportContext, label: string): Paint {
+function paintFromValue(
+  value: string,
+  bounds: Bounds,
+  context: ImportContext,
+  label: string,
+): Paint {
   if (value.trim().toLowerCase() === 'none') return { kind: 'none' }
   const reference = value.trim().match(URL_REFERENCE)
   if (reference) {
@@ -616,7 +779,12 @@ function paintFromValue(value: string, bounds: Bounds, context: ImportContext, l
     if (!gradient) {
       // Unmappable references stay in `attrs`; only dangling ones are worth a warning.
       if (!context.documentIds.has(reference[1])) {
-        pushWarning(context.warnings, `Missing linear gradient #${reference[1]} referenced by ${label}; used none.`, 'io.svg.missingGradient', { id: reference[1], label })
+        pushWarning(
+          context.warnings,
+          `Missing linear gradient #${reference[1]} referenced by ${label}; used none.`,
+          'io.svg.missingGradient',
+          { id: reference[1], label },
+        )
       }
       return { kind: 'none' }
     }
@@ -642,14 +810,17 @@ function paintFromValue(value: string, bounds: Bounds, context: ImportContext, l
 function paintAndStroke(style: StyleState, bounds: Bounds, context: ImportContext, label: string) {
   const fill = paintFromValue(style.fill, bounds, context, `${label} fill`)
   const strokePaint = paintFromValue(style.stroke, bounds, context, `${label} stroke`)
-  const stroke: Stroke | null = strokePaint.kind === 'none' ? null : {
-    paint: strokePaint,
-    width: Math.max(0, style.strokeWidth),
-    cap: style.cap,
-    join: style.join,
-    dash: style.dash,
-    dashOffset: style.dashOffset,
-  }
+  const stroke: Stroke | null =
+    strokePaint.kind === 'none'
+      ? null
+      : {
+          paint: strokePaint,
+          width: Math.max(0, style.strokeWidth),
+          cap: style.cap,
+          join: style.join,
+          dash: style.dash,
+          dashOffset: style.dashOffset,
+        }
   return { fill, stroke }
 }
 
@@ -702,7 +873,12 @@ function collectAttrs(
     keep(name, attribute.value)
   }
   for (const [property, value] of declarations) {
-    if (geometry.has(property) || GEOMETRY_PROPERTIES.has(property) || MAPPED_PROPERTIES.has(property)) continue
+    if (
+      geometry.has(property) ||
+      GEOMETRY_PROPERTIES.has(property) ||
+      MAPPED_PROPERTIES.has(property)
+    )
+      continue
     if (!XML_NAME.test(property)) style.push(`${property}:${value}`)
     else keep(property, value)
   }
@@ -720,7 +896,13 @@ function collectAttrs(
 
 function pointsFromAttribute(value: string | null, warnings: WarningList, label: string): Vec2[] {
   const values = (value?.match(NUMBER_PATTERN) ?? []).map(Number)
-  if (values.length % 2 !== 0) pushWarning(warnings, `Ignored an unmatched coordinate in ${label} points.`, 'io.svg.unmatchedPoint', { label })
+  if (values.length % 2 !== 0)
+    pushWarning(
+      warnings,
+      `Ignored an unmatched coordinate in ${label} points.`,
+      'io.svg.unmatchedPoint',
+      { label },
+    )
   const points: Vec2[] = []
   for (let index = 0; index + 1 < values.length; index += 2) {
     points.push({ x: values[index], y: values[index + 1] })
@@ -741,9 +923,7 @@ function boundsForPoints(points: Vec2[]): Bounds {
 }
 
 function elementName(element: Element, fallback: string): string {
-  return element.getAttribute('data-name')?.trim()
-    || element.getAttribute('id')?.trim()
-    || fallback
+  return element.getAttribute('data-name')?.trim() || element.getAttribute('id')?.trim() || fallback
 }
 
 function nodeId(element: Element, context: ImportContext): string | undefined {
@@ -753,7 +933,12 @@ function nodeId(element: Element, context: ImportContext): string | undefined {
     context.usedIds.add(sourceId)
     return sourceId
   }
-  pushWarning(context.warnings, `Duplicate SVG id “${sourceId}” was replaced.`, 'io.svg.duplicateId', { id: sourceId })
+  pushWarning(
+    context.warnings,
+    `Duplicate SVG id “${sourceId}” was replaced.`,
+    'io.svg.duplicateId',
+    { id: sourceId },
+  )
   return undefined
 }
 
@@ -765,9 +950,8 @@ function register(node: SceneNode, context: ImportContext): string {
 
 function transformFor(element: Element, offset: Vec2, context: ImportContext): Transform {
   const label = `<${element.localName}${element.getAttribute('id') ? `#${element.getAttribute('id')}` : ''}>`
-  const editorTransform = offset.x === 0 && offset.y === 0
-    ? exportedTransform(element.getAttribute('transform'))
-    : null
+  const editorTransform =
+    offset.x === 0 && offset.y === 0 ? exportedTransform(element.getAttribute('transform')) : null
   if (editorTransform) return editorTransform
   const matrix = multiplyMatrices(
     parseTransform(element.getAttribute('transform'), context.warnings, label),
@@ -782,17 +966,22 @@ function isSimpleText(element: Element): boolean {
     if (child.nodeType !== 1) return true
     const candidate = child as Element
     if (isNonRenderingChild(candidate)) return true
-    return isSvgElement(candidate, 'tspan')
-      && !COMPLEX_TSPAN_ATTRIBUTES.some((name) => candidate.hasAttribute(name))
+    return (
+      isSvgElement(candidate, 'tspan') &&
+      !COMPLEX_TSPAN_ATTRIBUTES.some((name) => candidate.hasAttribute(name))
+    )
   })
 }
 
 function simpleTextContent(element: Element): string {
-  return Array.from(element.childNodes).map((child) => {
-    if (child.nodeType === 3) return child.nodeValue ?? ''
-    if (child.nodeType === 1 && !isNonRenderingChild(child as Element)) return child.textContent ?? ''
-    return ''
-  }).join('')
+  return Array.from(element.childNodes)
+    .map((child) => {
+      if (child.nodeType === 3) return child.nodeValue ?? ''
+      if (child.nodeType === 1 && !isNonRenderingChild(child as Element))
+        return child.textContent ?? ''
+      return ''
+    })
+    .join('')
 }
 
 function collectDefsChildren(element: Element, context: ImportContext): void {
@@ -840,7 +1029,12 @@ function reportUnsupportedChildren(element: Element, context: ImportContext): vo
       hoistDefinition(child, context)
       continue
     }
-    pushWarning(context.warnings, `Ignored unsupported <${child.localName}> element.`, 'io.svg.unsupportedElement', { element: child.localName })
+    pushWarning(
+      context.warnings,
+      `Ignored unsupported <${child.localName}> element.`,
+      'io.svg.unsupportedElement',
+      { element: child.localName },
+    )
   }
 }
 
@@ -850,9 +1044,11 @@ const NEVER_BAKED = new Set(['id', 'class'])
 /** `<text>` is modelled only when its children carry no own positioning (see `isSimpleText`). */
 function isModelledElement(element: Element): boolean {
   const tag = element.localName
-  return element.namespaceURI === SVG_NAMESPACE
-    && SUPPORTED_ELEMENTS.has(tag)
-    && (tag !== 'text' || isSimpleText(element))
+  return (
+    element.namespaceURI === SVG_NAMESPACE &&
+    SUPPORTED_ELEMENTS.has(tag) &&
+    (tag !== 'text' || isSimpleText(element))
+  )
 }
 
 /**
@@ -865,7 +1061,7 @@ function bakedGeometryExceptions(element: Element, context: ImportContext): Set<
   // The root's width, height, viewBox and transform are read by `readSize` and the
   // root matrix, so it is treated like a mapped element here.
   if (element === context.preservation.root) return new Set()
-  return isModelledElement(element) ? ELEMENT_ATTRIBUTES[element.localName] ?? new Set() : null
+  return isModelledElement(element) ? (ELEMENT_ATTRIBUTES[element.localName] ?? new Set()) : null
 }
 
 /**
@@ -917,7 +1113,11 @@ function bakeStyleSheet(context: ImportContext): void {
   bakeElementTree(context.preservation.root, context, createWarningList())
 }
 
-function importElement(element: Element, inherited: StyleState, context: ImportContext): string | null {
+function importElement(
+  element: Element,
+  inherited: StyleState,
+  context: ImportContext,
+): string | null {
   // Namespace-agnostic: an `<h:script>` in the content tree is dropped like an SVG one.
   if (element.localName === 'script') {
     context.preservation.scriptStripped = true
@@ -961,36 +1161,68 @@ function importElement(element: Element, inherited: StyleState, context: ImportC
       context,
       '<g>',
     )
-    return register(createGroup({
-      ...common,
-      children,
-      transform: transformFor(element, { x: 0, y: 0 }, context),
-      ...paint,
-    }), context)
+    return register(
+      createGroup({
+        ...common,
+        children,
+        transform: transformFor(element, { x: 0, y: 0 }, context),
+        ...paint,
+      }),
+      context,
+    )
   }
 
   reportUnsupportedChildren(element, context)
   let node: SceneNode
   if (tag === 'rect') {
-    const width = Math.max(0, numeric(element.getAttribute('width'), 0, context.warnings, '<rect> width'))
-    const height = Math.max(0, numeric(element.getAttribute('height'), 0, context.warnings, '<rect> height'))
+    const width = Math.max(
+      0,
+      numeric(element.getAttribute('width'), 0, context.warnings, '<rect> width'),
+    )
+    const height = Math.max(
+      0,
+      numeric(element.getAttribute('height'), 0, context.warnings, '<rect> height'),
+    )
     const x = numeric(element.getAttribute('x'), 0, context.warnings, '<rect> x')
     const y = numeric(element.getAttribute('y'), 0, context.warnings, '<rect> y')
     const bounds = { x: 0, y: 0, width, height }
     node = createRect({
-      ...common, width, height,
-      rx: Math.max(0, numeric(element.getAttribute('rx') ?? element.getAttribute('ry'), 0, context.warnings, '<rect> rx')),
+      ...common,
+      width,
+      height,
+      rx: Math.max(
+        0,
+        numeric(
+          element.getAttribute('rx') ?? element.getAttribute('ry'),
+          0,
+          context.warnings,
+          '<rect> rx',
+        ),
+      ),
       transform: transformFor(element, { x, y }, context),
       ...paintAndStroke(style, bounds, context, '<rect>'),
     })
   } else if (tag === 'ellipse' || tag === 'circle') {
-    const rx = Math.max(0, numeric(element.getAttribute(tag === 'circle' ? 'r' : 'rx'), 0, context.warnings, `<${tag}> radius`))
-    const ry = tag === 'circle' ? rx : Math.max(0, numeric(element.getAttribute('ry'), 0, context.warnings, '<ellipse> ry'))
+    const rx = Math.max(
+      0,
+      numeric(
+        element.getAttribute(tag === 'circle' ? 'r' : 'rx'),
+        0,
+        context.warnings,
+        `<${tag}> radius`,
+      ),
+    )
+    const ry =
+      tag === 'circle'
+        ? rx
+        : Math.max(0, numeric(element.getAttribute('ry'), 0, context.warnings, '<ellipse> ry'))
     const cx = numeric(element.getAttribute('cx'), 0, context.warnings, `<${tag}> cx`)
     const cy = numeric(element.getAttribute('cy'), 0, context.warnings, `<${tag}> cy`)
     const bounds = { x: -rx, y: -ry, width: rx * 2, height: ry * 2 }
     node = createEllipse({
-      ...common, rx, ry,
+      ...common,
+      rx,
+      ry,
       transform: transformFor(element, { x: cx, y: cy }, context),
       ...paintAndStroke(style, bounds, context, `<${tag}>`),
     })
@@ -999,16 +1231,23 @@ function importElement(element: Element, inherited: StyleState, context: ImportC
     const y1 = numeric(element.getAttribute('y1'), 0, context.warnings, '<line> y1')
     const x2 = numeric(element.getAttribute('x2'), 0, context.warnings, '<line> x2') - x1
     const y2 = numeric(element.getAttribute('y2'), 0, context.warnings, '<line> y2') - y1
-    const bounds = boundsForPoints([{ x: 0, y: 0 }, { x: x2, y: y2 }])
+    const bounds = boundsForPoints([
+      { x: 0, y: 0 },
+      { x: x2, y: y2 },
+    ])
     node = createLine({
-      ...common, x2, y2,
+      ...common,
+      x2,
+      y2,
       transform: transformFor(element, { x: x1, y: y1 }, context),
       ...paintAndStroke(style, bounds, context, '<line>'),
     })
   } else if (tag === 'polyline' || tag === 'polygon') {
     const points = pointsFromAttribute(element.getAttribute('points'), context.warnings, `<${tag}>`)
     node = createPolygon({
-      ...common, points, closed: tag === 'polygon',
+      ...common,
+      points,
+      closed: tag === 'polygon',
       transform: transformFor(element, { x: 0, y: 0 }, context),
       ...paintAndStroke(style, boundsForPoints(points), context, `<${tag}>`),
     })
@@ -1020,7 +1259,8 @@ function importElement(element: Element, inherited: StyleState, context: ImportC
       approximatePoints.push({ x: pathNumbers[index], y: pathNumbers[index + 1] })
     }
     node = createPath({
-      ...common, d,
+      ...common,
+      d,
       transform: transformFor(element, { x: 0, y: 0 }, context),
       ...paintAndStroke(style, boundsForPoints(approximatePoints), context, '<path>'),
     })
@@ -1029,20 +1269,42 @@ function importElement(element: Element, inherited: StyleState, context: ImportC
     const y = numeric(element.getAttribute('y'), 0, context.warnings, '<text> y')
     const text = simpleTextContent(element)
     const estimatedWidth = text.length * style.fontSize * 0.6
-    const startX = style.textAnchor === 'middle' ? -estimatedWidth / 2 : style.textAnchor === 'end' ? -estimatedWidth : 0
+    const startX =
+      style.textAnchor === 'middle'
+        ? -estimatedWidth / 2
+        : style.textAnchor === 'end'
+          ? -estimatedWidth
+          : 0
     node = createText({
-      ...common, text, fontFamily: style.fontFamily, fontSize: style.fontSize,
-      fontWeight: style.fontWeight, textAnchor: style.textAnchor,
+      ...common,
+      text,
+      fontFamily: style.fontFamily,
+      fontSize: style.fontSize,
+      fontWeight: style.fontWeight,
+      textAnchor: style.textAnchor,
       transform: transformFor(element, { x, y }, context),
-      ...paintAndStroke(style, { x: startX, y: -style.fontSize, width: estimatedWidth, height: style.fontSize }, context, '<text>'),
+      ...paintAndStroke(
+        style,
+        { x: startX, y: -style.fontSize, width: estimatedWidth, height: style.fontSize },
+        context,
+        '<text>',
+      ),
     })
   } else {
-    const width = Math.max(0, numeric(element.getAttribute('width'), 0, context.warnings, '<image> width'))
-    const height = Math.max(0, numeric(element.getAttribute('height'), 0, context.warnings, '<image> height'))
+    const width = Math.max(
+      0,
+      numeric(element.getAttribute('width'), 0, context.warnings, '<image> width'),
+    )
+    const height = Math.max(
+      0,
+      numeric(element.getAttribute('height'), 0, context.warnings, '<image> height'),
+    )
     const x = numeric(element.getAttribute('x'), 0, context.warnings, '<image> x')
     const y = numeric(element.getAttribute('y'), 0, context.warnings, '<image> y')
     node = createImage({
-      ...common, width, height,
+      ...common,
+      width,
+      height,
       href: element.getAttribute('href') ?? element.getAttribute('xlink:href') ?? '',
       transform: transformFor(element, { x, y }, context),
       ...paintAndStroke(style, { x: 0, y: 0, width, height }, context, '<image>'),
@@ -1061,7 +1323,12 @@ function readSize(root: Element, warnings: WarningList) {
       minY: viewBoxValues[1],
     }
   }
-  if (root.hasAttribute('viewBox')) pushWarning(warnings, 'Invalid SVG viewBox; used width and height instead.', 'io.svg.invalidViewBox')
+  if (root.hasAttribute('viewBox'))
+    pushWarning(
+      warnings,
+      'Invalid SVG viewBox; used width and height instead.',
+      'io.svg.invalidViewBox',
+    )
   const width = numeric(root.getAttribute('width'), 800, warnings, '<svg> width')
   const height = numeric(root.getAttribute('height'), 600, warnings, '<svg> height')
   return {
@@ -1110,7 +1377,10 @@ function selectorList(unsupported: string[]): string {
 }
 
 /** Parse a static SVG document into the editor's scene graph. */
-export function importSvg(svgText: string, options: SvgImportOptions = {}): {
+export function importSvg(
+  svgText: string,
+  options: SvgImportOptions = {},
+): {
   project: Project
   warnings: string[]
   warningMessages: TranslationMessage[]
@@ -1148,7 +1418,12 @@ export function importSvg(svgText: string, options: SvgImportOptions = {}): {
   bakeStyleSheet(context)
 
   const rootAttributes = collectRootAttributes(root)
-  const rootStyle = readStyle(root, elementDeclarations(root, context), DEFAULT_STYLE, warnings).style
+  const rootStyle = readStyle(
+    root,
+    elementDeclarations(root, context),
+    DEFAULT_STYLE,
+    warnings,
+  ).style
   const rootIds: string[] = []
   for (const child of Array.from(root.children)) {
     if (isSvgElement(child, 'defs')) {
@@ -1168,15 +1443,23 @@ export function importSvg(svgText: string, options: SvgImportOptions = {}): {
     parseTransform(root.getAttribute('transform'), warnings, '<svg>'),
   )
   if (
-    rootMatrix.a !== 1 || rootMatrix.b !== 0 || rootMatrix.c !== 0
-    || rootMatrix.d !== 1 || rootMatrix.e !== 0 || rootMatrix.f !== 0
+    rootMatrix.a !== 1 ||
+    rootMatrix.b !== 0 ||
+    rootMatrix.c !== 0 ||
+    rootMatrix.d !== 1 ||
+    rootMatrix.e !== 0 ||
+    rootMatrix.f !== 0
   ) {
     for (const id of rootIds) {
       const node = context.nodes[id]
       if (!node) continue
       context.nodes[id] = {
         ...node,
-        transform: transformFromMatrix(multiplyMatrices(rootMatrix, matrixForTransform(node.transform)), warnings, `<${node.type}>`),
+        transform: transformFromMatrix(
+          multiplyMatrices(rootMatrix, matrixForTransform(node.transform)),
+          warnings,
+          `<${node.type}>`,
+        ),
       }
     }
   }
@@ -1185,16 +1468,35 @@ export function importSvg(svgText: string, options: SvgImportOptions = {}): {
     const css = stylesheet.unsupported.join('\n')
     preservation.head.push(`<style>${css.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</style>`)
     const selectors = selectorList(stylesheet.unsupported)
-    pushWarning(warnings, `Unsupported CSS rules were kept as a stylesheet: ${selectors}.`, 'io.svg.cssUnsupported', { selectors })
+    pushWarning(
+      warnings,
+      `Unsupported CSS rules were kept as a stylesheet: ${selectors}.`,
+      'io.svg.cssUnsupported',
+      { selectors },
+    )
   }
   if (context.foreignCount > 0) {
-    pushWarning(warnings, `${context.foreignCount} element(s) the editor cannot model were preserved as foreign layers.`, 'io.svg.foreignPreserved', { count: context.foreignCount })
+    pushWarning(
+      warnings,
+      `${context.foreignCount} element(s) the editor cannot model were preserved as foreign layers.`,
+      'io.svg.foreignPreserved',
+      { count: context.foreignCount },
+    )
   }
   if (context.hoistedCount > 0) {
-    pushWarning(warnings, `${context.hoistedCount} definition(s) were moved into <defs>.`, 'io.svg.definitionHoisted', { count: context.hoistedCount })
+    pushWarning(
+      warnings,
+      `${context.hoistedCount} definition(s) were moved into <defs>.`,
+      'io.svg.definitionHoisted',
+      { count: context.hoistedCount },
+    )
   }
   if (preservation.scriptStripped) {
-    pushWarning(warnings, 'Scripts and event handlers were removed from the imported markup.', 'io.svg.scriptStripped')
+    pushWarning(
+      warnings,
+      'Scripts and event handlers were removed from the imported markup.',
+      'io.svg.scriptStripped',
+    )
   }
   if (preservation.scriptPreserved) {
     pushWarning(
@@ -1208,7 +1510,8 @@ export function importSvg(svgText: string, options: SvgImportOptions = {}): {
     project: {
       version: 1,
       id: crypto.randomUUID(),
-      name: root.getAttribute('data-name')?.trim() || root.getAttribute('id')?.trim() || 'Imported SVG',
+      name:
+        root.getAttribute('data-name')?.trim() || root.getAttribute('id')?.trim() || 'Imported SVG',
       width: size.width,
       height: size.height,
       background: 'rgba(0,0,0,0)',
