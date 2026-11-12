@@ -1,0 +1,144 @@
+// SPDX-License-Identifier: Apache-2.0
+// Batch pictures (docs/spec/conversions.md, 4): plan the size, convert one file at a time
+// through injected codecs, name the outputs, skip what cannot be read, honour Cancel and
+// pack one ZIP (stored, the pictures are compressed already).
+import { unzipSync } from 'fflate'
+import { describe, expect, it, vi } from 'vitest'
+import { batchOutput, convertPictures, plannedSize, type BatchCodec } from '../src/batch/batch'
+import type { PictureFormat } from '../src/convert'
+
+/** a fake picture file: its text is "W×H" (or anything else, which cannot be read) */
+const file = (name: string, text: string, type = '') => new File([text], name, { type })
+
+const TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', gif: 'image/gif', psd: 'image/vnd.adobe.photoshop', svg: 'image/svg+xml' }
+
+/** codecs without a canvas: decode reads "W×H", encode writes "format w×h q" */
+function fakeCodec(onDecode?: (name: string) => void) {
+  const codec = {
+    decode: vi.fn(async (f: File) => {
+      onDecode?.(f.name)
+      const m = /^(\d+)x(\d+)$/.exec(await f.text())
+      if (!m) throw new Error('not a picture')
+      const width = Number(m[1])
+      const height = Number(m[2])
+      return { pixels: { width, height, data: new Uint8ClampedArray(width * height * 4) }, type: TYPES[f.name.split('.').pop()!] ?? '' }
+    }),
+    resize: vi.fn((_p, width: number, height: number) => ({ width, height, data: new Uint8ClampedArray(width * height * 4) })),
+    encode: vi.fn(
+      async (p, format: PictureFormat, quality?: number) =>
+        new Blob([`${format} ${p.width}x${p.height} ${quality ?? '-'}`]),
+    ),
+  } satisfies BatchCodec
+  return codec
+}
+
+const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes)
+
+describe('batch pictures', () => {
+  it('several pictures convert to the chosen format into one ZIP', async () => {
+    const codec = fakeCodec()
+    const files = [file('a.png', '40x20'), file('b.jpg', '10x10'), file('a.gif', '8x8')]
+    const progress: string[] = []
+    const result = await convertPictures(
+      files,
+      { target: 'webp', quality: 75, resize: { mode: 'none' }, progress: (n, total) => progress.push(`${n}/${total}`) },
+      codec,
+    )
+    expect(progress).toEqual(['1/3', '2/3', '3/3'])
+    expect(result.canceled).toBe(false)
+    expect(result.skipped).toEqual([])
+    // the new extension, de-duplicated
+    expect(result.files.map((f) => f.name)).toEqual(['a.webp', 'b.webp', 'a-2.webp'])
+    expect(result.files.every((f) => f.mimeType === 'image/webp')).toBe(true)
+    expect(text(result.files[0]!.bytes)).toBe('webp 40x20 75')
+    expect(codec.resize).not.toHaveBeenCalled()
+
+    const zip = (await batchOutput(result.files))!
+    expect(zip.name).toBe('pictures.zip')
+    expect(zip.mimeType).toBe('application/zip')
+    const entries = unzipSync(zip.bytes)
+    expect(Object.keys(entries)).toEqual(['a.webp', 'b.webp', 'a-2.webp'])
+    expect(text(entries['b.webp']!)).toBe('webp 10x10 75')
+    // stored, not deflated: the local header's compression method is 0
+    expect(zip.bytes[8] | (zip.bytes[9]! << 8)).toBe(0)
+
+    // a single result is exported as itself
+    expect(await batchOutput(result.files.slice(1, 2))).toBe(result.files[1])
+    expect(await batchOutput([])).toBeNull()
+
+    // Keep: each file in its own format (its own extension), else PNG; the quality only
+    // where the format has one (compress only)
+    const kept = await convertPictures(
+      [file('c.png', '4x4'), file('d.jpeg', '4x4'), file('e.svg', '4x4'), file('f.psd', '4x4')],
+      { target: 'keep', quality: 50, resize: { mode: 'none' } },
+      codec,
+    )
+    expect(kept.files.map((f) => f.name)).toEqual(['c.png', 'd.jpeg', 'e.png', 'f.psd'])
+    expect(kept.files.map((f) => text(f.bytes))).toEqual(['png 4x4 -', 'jpeg 4x4 50', 'png 4x4 -', 'psd 4x4 -'])
+    // a format this browser cannot write is kept as PNG
+    const noWebp = await convertPictures(
+      [file('g.webp', '4x4', 'image/webp')],
+      { target: 'keep', resize: { mode: 'none' }, writes: (f) => f !== 'webp' },
+      codec,
+    )
+    expect(noWebp.files.map((f) => f.name)).toEqual(['g.png'])
+  })
+
+  it('fit within never enlarges and keeps proportions', async () => {
+    expect(plannedSize(4000, 2000, { mode: 'fit', width: 1000, height: 1000 })).toEqual({ width: 1000, height: 500 })
+    expect(plannedSize(300, 900, { mode: 'fit', width: 200, height: 200 })).toEqual({ width: 67, height: 200 })
+    expect(plannedSize(400, 200, { mode: 'fit', width: 1000, height: 1000 })).toEqual({ width: 400, height: 200 })
+    expect(plannedSize(400, 200, { mode: 'fit', width: 4000, height: 100 })).toEqual({ width: 200, height: 100 })
+    expect(plannedSize(1000, 1, { mode: 'fit', width: 10, height: 10 })).toEqual({ width: 10, height: 1 })
+    expect(plannedSize(41, 21, { mode: 'percent', percent: 50 })).toEqual({ width: 21, height: 11 })
+    expect(plannedSize(41, 21, { mode: 'percent', percent: 200 })).toEqual({ width: 82, height: 42 })
+    expect(plannedSize(41, 21, { mode: 'none' })).toEqual({ width: 41, height: 21 })
+
+    const codec = fakeCodec()
+    const result = await convertPictures(
+      [file('big.png', '800x400'), file('small.png', '100x50')],
+      { target: 'png', resize: { mode: 'fit', width: 200, height: 200 } },
+      codec,
+    )
+    expect(result.files.map((f) => text(f.bytes))).toEqual(['png 200x100 -', 'png 100x50 -'])
+    // the small one is not touched
+    expect(codec.resize).toHaveBeenCalledTimes(1)
+  })
+
+  it('an unreadable file is skipped and reported', async () => {
+    const codec = fakeCodec()
+    const result = await convertPictures(
+      [file('bad.png', 'garbage'), file('ok.png', '2x2')],
+      { target: 'jpeg', resize: { mode: 'none' }, reason: (error) => `why: ${(error as Error).message}` },
+      codec,
+    )
+    expect(result.skipped).toEqual([{ name: 'bad.png', reason: 'why: not a picture' }])
+    expect(result.files.map((f) => f.name)).toEqual(['ok.jpg'])
+    // a file that cannot be written is skipped too
+    codec.encode.mockRejectedValueOnce(Object.assign(new Error('no WebP here'), { name: 'WebpUnsupported' }))
+    const failed = await convertPictures([file('x.png', '2x2')], { target: 'webp', resize: { mode: 'none' } }, codec)
+    expect(failed.files).toEqual([])
+    expect(failed.skipped).toEqual([{ name: 'x.png', reason: 'no WebP here' }])
+    // the one result is exported as itself
+    expect((await batchOutput(result.files))!.name).toBe('ok.jpg')
+  })
+
+  it('Cancel stops after the current file', async () => {
+    const cancel = new AbortController()
+    const codec = fakeCodec((name) => {
+      if (name === '2.png') cancel.abort()
+    })
+    const files = ['1.png', '2.png', '3.png', '4.png'].map((n) => file(n, '2x2'))
+    const progress: number[] = []
+    const result = await convertPictures(
+      files,
+      { target: 'png', resize: { mode: 'none' }, signal: cancel.signal, progress: (n) => progress.push(n) },
+      codec,
+    )
+    // the second file still finishes; nothing after it starts
+    expect(result.canceled).toBe(true)
+    expect(result.files.map((f) => f.name)).toEqual(['1.png', '2.png'])
+    expect(codec.decode).toHaveBeenCalledTimes(2)
+    expect(progress).toEqual([1, 2])
+  })
+})
