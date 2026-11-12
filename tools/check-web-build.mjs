@@ -890,6 +890,7 @@ export function styleSiteHeaderErrors(source, merged, site = 'dist') {
   for (const line of [
     '! Content-Security-Policy',
     '! Cross-Origin-Embedder-Policy',
+    '! Content-Security-Policy-Report-Only',
     'Content-Security-Policy:',
   ])
     if (!styles.includes(line)) errors.push(`${site}/_headers: /styles/* lacks "${line}"`)

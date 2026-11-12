@@ -823,7 +823,7 @@ test('the style site keeps the app policy and brings its own under /styles/', ()
     "/*\n  Content-Security-Policy: default-src 'self'\n  Cross-Origin-Embedder-Policy: require-corp\n"
   assert.deepEqual(styleSiteHeaderErrors(app, false), [])
   assert.match(styleSiteHeaderErrors(app, true).join(), /\/styles\/\*/)
-  const merged = `${app}/styles/*\n  ! Content-Security-Policy\n  ! Cross-Origin-Embedder-Policy\n  Content-Security-Policy: default-src 'self'; frame-src 'self'\n`
+  const merged = `${app}/styles/*\n  ! Content-Security-Policy\n  ! Cross-Origin-Embedder-Policy\n  ! Content-Security-Policy-Report-Only\n  Content-Security-Policy: default-src 'self'; frame-src 'self'\n`
   assert.deepEqual(styleSiteHeaderErrors(merged, true), [])
   // never by weakening the app's own rule
   assert.match(

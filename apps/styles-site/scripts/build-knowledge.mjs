@@ -114,7 +114,7 @@ const langs = [
       .map((p) => p[0]),
   ),
 ].sort()
-const rule = (path) => [path, '  ! Content-Security-Policy', '  ! Cross-Origin-Embedder-Policy', `  Content-Security-Policy: ${csp}`]
+const rule = (path) => [path, '  ! Content-Security-Policy', '  ! Cross-Origin-Embedder-Policy', '  ! Content-Security-Policy-Report-Only', `  Content-Security-Policy: ${csp}`]
 writeFileSync(
   join(OUT, '_headers'),
   [

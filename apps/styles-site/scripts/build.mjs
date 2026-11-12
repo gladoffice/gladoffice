@@ -263,6 +263,8 @@ writeFileSync(
     '/styles/*',
     '  ! Content-Security-Policy',
     '  ! Cross-Origin-Embedder-Policy',
+    // the app's Trusted Types report is not the style site's (its own plan, Trusted Types)
+    '  ! Content-Security-Policy-Report-Only',
     `  Content-Security-Policy: ${csp}`,
     '/styles/_astro/*',
     '  ! Cache-Control',

@@ -8,7 +8,7 @@ import { projectForPath, siteFiles, styleProjectErrors, styleReferenceErrors, st
 import router from '../../workers/styles-router/index.js'
 
 const APP = "/*\n  Content-Security-Policy: default-src 'self'\n  Cross-Origin-Embedder-Policy: require-corp\n"
-const STYLES = "# The style site (hosting)\n/styles/*\n  ! Content-Security-Policy\n  ! Cross-Origin-Embedder-Policy\n  Content-Security-Policy: default-src 'self'\n"
+const STYLES = "# The style site (hosting)\n/styles/*\n  ! Content-Security-Policy\n  ! Cross-Origin-Embedder-Policy\n  ! Content-Security-Policy-Report-Only\n  Content-Security-Policy: default-src 'self'\n"
 const roots = []
 const files = (prefix, count) => Array.from({ length: count }, (_, i) => ({ path: `${prefix}${i}.html`, size: 1 }))
 const env = { ORIGIN_B: 'https://styles2.pages.dev' }

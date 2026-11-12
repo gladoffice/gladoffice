@@ -12,7 +12,7 @@ import { styleSiteHeaderErrors } from '../check-web-build.mjs'
 const APP =
   "/*\n  Content-Security-Policy: default-src 'self'\n  Cross-Origin-Embedder-Policy: require-corp\n"
 const STYLES =
-  "# The style site (docs/spec/styles-site.md, Header rules): x\n/styles/*\n  ! Content-Security-Policy\n  ! Cross-Origin-Embedder-Policy\n  Content-Security-Policy: default-src 'self'\n"
+  "# The style site (docs/spec/styles-site.md, Header rules): x\n/styles/*\n  ! Content-Security-Policy\n  ! Cross-Origin-Embedder-Policy\n  ! Content-Security-Policy-Report-Only\n  Content-Security-Policy: default-src 'self'\n"
 
 test("the header rules keep the app's policy and give /styles/ its own, once", () => {
   const merged = mergeHeaders(APP, STYLES)
