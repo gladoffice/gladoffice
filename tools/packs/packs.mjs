@@ -4,9 +4,12 @@
  * Template pictures and hosted fonts outside git (docs/spec/architecture.md, Large
  * files outside git). Run from anywhere; paths are relative to the repository root.
  *
- *   node tools/packs/packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>]
+ *   node tools/packs/packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>] [--group <g,...>]
  *       Fetches the files packs.json pins that are not on disk: the template
- *       pictures and the hosted fonts. --replace also replaces files whose bytes differ from their pin (after
+ *       pictures, the hosted fonts and the model library's files (only the named
+ *       groups with --group: img, fonts, models). A pack of an optional group
+ *       (optional.mjs) that cannot be obtained is not published yet: one line says
+ *       so and the fetch goes on. --replace also replaces files whose bytes differ from their pin (after
  *       pulling a regenerated file; local edits are lost). --from (or
  *       GLADOFFICE_ASSET_PACKS) names a mirror: a URL or a directory laid out like
  *       the release downloads, <from>/<tag>/<pack>. The packs stay in the machine's
@@ -31,6 +34,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import {
+  GROUP_NAMES,
   REPO_ROOT,
   defaultSource,
   fetchPacks,
@@ -64,9 +68,13 @@ const lock = command === 'hint' ? null : readLock(root)
 if (command === 'fetch') {
   const source = option('--from', process.env.GLADOFFICE_ASSET_PACKS || defaultSource(lock))
   const cache = option('--cache', '')
+  const groups = option('--group', '') ? option('--group', '').split(',') : GROUP_NAMES
+  for (const group of groups)
+    if (!GROUP_NAMES.includes(group)) fail(`Unknown group ${group}: ${GROUP_NAMES.join(', ')}`)
   try {
-    const { packs, files } = await fetchPacks(root, lock, {
+    const { packs, files, unpublished } = await fetchPacks(root, lock, {
       source,
+      groups,
       cacheDir: cache ? resolve(cache) : userCacheDir(),
       keep: true,
       tidy: Boolean(cache),
@@ -75,18 +83,26 @@ if (command === 'fetch') {
       log: (line) => console.log(line),
     })
     console.log(
-      files ? `Fetched ${files} file(s) from ${packs} pack(s).` : 'All files are present.',
+      files
+        ? `Fetched ${files} file(s) from ${packs} pack(s).`
+        : unpublished.length
+          ? 'Nothing else to fetch.'
+          : 'All files are present.',
     )
   } catch (error) {
     fail(`Fetching packed files failed: ${error.message}`)
   }
 } else if (command === 'status') {
-  const { unpacked, changed, missing } = status(root, lock)
+  const { unpacked, changed, missing, optionalMissing } = status(root, lock)
   const show = (label, list) =>
     list.length && console.log(`${label} (${list.length}):\n  ${list.slice(0, 20).join('\n  ')}`)
   show('Not in packs.json, run `pack`', unpacked)
   show('Changed since packed: `pack` keeps your edit, `fetch --replace` takes the pin', changed)
   show('Not fetched, run `fetch`', missing)
+  if (optionalMissing.length)
+    console.log(
+      `${optionalMissing.length} file(s) of a pack not published yet are not fetched (optional; \`fetch --from <dir>\` takes a local copy).`,
+    )
   if (unpacked.length || changed.length) process.exit(1)
   if (!missing.length) console.log('Every file is packed and present.')
 } else if (command === 'hint') {

@@ -32,6 +32,7 @@ import {
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isOptional } from './optional.mjs'
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const LOCK_NAME = 'packs.json'
@@ -46,6 +47,10 @@ const FOLDERS = {
   models: 'packages/model-library/files/',
 }
 const GROUPS = Object.keys(FOLDERS)
+/** Groups whose pack is not published yet (optional.mjs): their files may be missing */
+/** Every group, in pack order */
+export const GROUP_NAMES = GROUPS
+export const OPTIONAL_GROUPS = GROUPS.filter((group) => isOptional(FOLDERS[group]))
 
 /** The group of a repository-relative path, or null when git keeps it */
 export function groupOf(rel) {
@@ -115,7 +120,8 @@ function sha256File(path) {
 /**
  * Compares the disk with the lock. `unpacked`: on disk, not in the lock (a new
  * picture). `changed`: on disk with other bytes than the lock pins. `missing`: in
- * the lock, not on disk (not fetched yet). With `hash: false` only names are compared.
+ * the lock, not on disk (not fetched yet), except files of an optional group, which
+ * are `optionalMissing`. With `hash: false` only names are compared.
  */
 export function status(root, lock, { hash = true, groups = GROUPS } = {}) {
   const onDisk = managedOnDisk(root).filter((rel) => groups.includes(groupOf(rel)))
@@ -130,10 +136,13 @@ export function status(root, lock, { hash = true, groups = GROUPS } = {}) {
     }
   }
   const present = new Set(onDisk)
-  const missing = Object.keys(lock.files)
+  const absent = Object.keys(lock.files)
     .filter((rel) => groups.includes(groupOf(rel)) && !present.has(rel))
     .sort()
-  return { unpacked, changed, missing }
+  const optional = (rel) => OPTIONAL_GROUPS.includes(groupOf(rel))
+  const missing = absent.filter((rel) => !optional(rel))
+  const optionalMissing = absent.filter(optional)
+  return { unpacked, changed, missing, optionalMissing }
 }
 
 function octal(value, width) {
@@ -437,7 +446,9 @@ async function obtainPack(source, lock, name, dest, { token } = {}) {
  * is set (after pulling a regenerated picture). Packs are read and deleted from
  * `cacheDir`, or with `keep` kept there and reused (the machine's shared cache, or
  * CI's cached folder); with `tidy` too, packs `groups` no longer need are removed
- * from it (a cache only this checkout uses). Returns { packs, files } fetched.
+ * from it (a cache only this checkout uses). A pack of an optional group that cannot be
+ * obtained is skipped, not an error: it is not published yet. Returns { packs, files }
+ * fetched and `unpublished`, the optional packs skipped.
  * @param {string} root
  * @param {{ files: Record<string, [string, number, string]>, packs: Record<string, { tag: string, bytes: number, sha256: string }>, repo: string }} lock
  * @param {{ source: string, groups?: string[], cacheDir: string, token?: string, replace?: boolean, keep?: boolean, tidy?: boolean, log?: (line: string) => void }} options
@@ -460,13 +471,28 @@ export async function fetchPacks(
     byPack.get(packName).set(rel, { dest: join(root, rel), sha256, size })
   }
   let files = 0
+  let packs = 0
+  const unpublished = []
   for (const [name, want] of [...byPack].sort(([a], [b]) => a.localeCompare(b))) {
-    log?.(`${name}: ${want.size} file(s)`)
     const dest = join(cacheDir, name)
     const { bytes, sha256 } = lock.packs[name]
     const cached =
       keep && existsSync(dest) && statSync(dest).size === bytes && sha256File(dest) === sha256
-    let path = cached ? dest : await obtainPack(source, lock, name, dest, { token })
+    const optional = [...want.keys()].every((rel) => OPTIONAL_GROUPS.includes(groupOf(rel)))
+    let path = dest
+    if (!cached)
+      try {
+        path = await obtainPack(source, lock, name, dest, { token })
+      } catch (error) {
+        if (!optional) throw error
+        unpublished.push(name)
+        log?.(
+          `${name}: not published yet, ${want.size} file(s) left out; give a local copy with --from <dir> (<dir>/${lock.packs[name].tag}/${name})`,
+        )
+        continue
+      }
+    log?.(`${name}: ${want.size} file(s)`)
+    packs++
     if (keep && path !== dest) {
       // a pack read from a local mirror: keep a copy like a downloaded one
       copyFileSync(path, dest)
@@ -492,5 +518,5 @@ export async function fetchPacks(
     for (const file of readdirSync(cacheDir))
       if (!needed.has(file)) rmSync(join(cacheDir, file), { force: true })
   }
-  return { packs: byPack.size, files }
+  return { packs, files, unpublished }
 }

@@ -447,7 +447,20 @@ Google Drive folders. Unclear, so out until the owner decides otherwise.
     tool):** run `bun run assets:upload --run` to attach the new `models-*.tar` pack to
     its `assets-YYYYMMDD` release (until then `bun run assets:fetch --from <dir>` reads
     the packs from a local folder laid out `<dir>/<tag>/<pack>`), then deploy the
-    template site as usual: its `models/` folder comes with it.
+    template site as usual: its `models/` folder comes with it. Then remove the model
+    library's line from `tools/packs/optional.mjs`.
+  - **Optional until published:** the `models` pack is not uploaded until the owner does
+    it, so its group is optional (`tools/packs/optional.mjs`, one list): a build, a dev
+    server, the tests, `check:binaries` and the postinstall hint never refuse or fail
+    because model files are missing (the build warns in one line, writes no `models/`
+    folder, and the library browser shows that the library is not available);
+    `bun run assets:fetch` fetches pictures and fonts as before and says in one line that
+    the models pack is not published yet and that `--from <dir>` takes a local copy, with
+    exit code 0; `assets:status` counts the missing model files in one line apart.
+    `bun run assets:fetch --group models --from <dir>` fetches the models alone (a
+    checkout without the pictures). Tests: `a pack not published yet is left out in one
+line, and fetched alone from a local copy` (`tools/tests/packs.test.mjs`), `builds
+without the files of a pack not published yet` (`apps/web/tests/packed-files.test.ts`).
 - **Import tool** (`tools/model-library/`, Node, run by a developer, never at runtime):
   `node tools/model-library/import.mjs kenney [<kit>…]`, `… polyhaven [--limit <n>]`,
   `… thumbs [--limit <n>] [--max-load <l>]` (headless Chromium on 127.0.0.1:4890; it

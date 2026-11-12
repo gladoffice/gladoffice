@@ -1049,6 +1049,11 @@ the picture site`, `a picture's name gives its picture site`).
   - The model library's GLBs and thumbnails (`packages/model-library/files/`, the Beta 3D
     editor; scene3d.md, Model library) are a third packed folder, group `models`, kept and
     fetched the same way, and served beside the template files in their `models/` folder.
+    A group whose pack is not published yet is **optional** (`tools/packs/optional.mjs`):
+    `assets:fetch` skips its pack with one line (exit code 0; `--from <dir>` takes a local
+    copy, `--group <g>` fetches only the named groups), `assets:status` lists its missing
+    files apart, and the build warns instead of refusing. `models` is optional until the
+    owner uploads its pack.
   - Stay in git: the editor-bundled fonts (`apps/docs/src/renderer/fonts/`,
     `apps/pdf/assets/fonts/`, `packages/ui/src/fonts/`, the PDF test fonts) and the OCR
     data (`apps/pdf/assets/tessdata/`), about 60 MB (owner decision, 2026-10-29).
