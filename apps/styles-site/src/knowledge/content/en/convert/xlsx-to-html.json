@@ -1,0 +1,153 @@
+{
+  "title": "Convert Excel XLSX to HTML table free, no upload | GladOffice",
+  "description": "Export an Excel workbook as one web page with a table per sheet: values as shown, merged cells, fonts, fills and borders. No scripts. Free, in your browser.",
+  "h1": "Convert XLSX to HTML",
+  "lead": "Turn an Excel workbook into one HTML page with a heading and a table for each sheet. The page has no scripts and loads nothing from other sites.",
+  "app": "sheet",
+  "why": {
+    "h2": "Why convert XLSX to HTML",
+    "text": "A web page opens in any browser, on any phone, without Excel. You can put the table on a website, attach it to an e-mail or keep it as a read-only copy of the data.",
+    "src": [
+      "general: HTML tables, WHATWG HTML Living Standard"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Spreadsheet app",
+      "text": "Press **Open Spreadsheet** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Open your workbook",
+      "text": "Choose File › Open… or drop the `.xlsx` file on the window.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open"
+      ]
+    },
+    {
+      "title": "Export HTML",
+      "text": "Choose File › Export HTML… and pick where to save `<workbook name>.html`. The workbook stays open as `.xlsx`.",
+      "src": [
+        "apps/sheets/src/chrome/Chrome.svelte appMenuExportHtml",
+        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportHtml",
+        "apps/sheets/src/renderer/table-export.ts workbookHtmlRequest fileName",
+        "docs/spec/shell.md › Exports"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every visible sheet, each under a heading with its name, in the workbook's order.",
+      "src": [
+        "apps/sheets/src/renderer/table-export.ts workbookHtml workbookHtmlRequest",
+        "e2e/web/sheets-json-html.spec.ts a workbook exports as an HTML page"
+      ]
+    },
+    {
+      "text": "Values as the sheet shows them, with number formats applied, and formula results instead of formulas.",
+      "src": [
+        "docs/spec/conversions.md › 6. Sheets: JSON and HTML",
+        "apps/sheets/src/renderer/table-export.ts workbookHtmlRequest (every sheet out of formula view)"
+      ]
+    },
+    {
+      "text": "Merged cells, column widths and gridlines.",
+      "src": [
+        "apps/sheets/src/renderer/print-html.ts rowspan colspan",
+        "apps/sheets/src/renderer/table-export.ts HTML_SETUP printGridlines"
+      ]
+    },
+    {
+      "text": "Bold, italic, underline, font size and colour, fill colours, alignment, wrapped text and cell borders.",
+      "src": [
+        "apps/sheets/src/renderer/print-html.ts textCss cellCss"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hidden sheets and chart sheets are left out, and so are pictures and charts.",
+      "src": [
+        "apps/sheets/src/renderer/table-export.ts workbookHtmlRequest (isSheetHidden, chartSheets)",
+        "apps/sheets/src/renderer/table-export.ts workbookHtml (no pictures)",
+        "docs/spec/conversions.md › 6. Sheets: JSON and HTML"
+      ]
+    },
+    {
+      "text": "The table is fixed: no formulas, sorting or filtering work in the page.",
+      "src": [
+        "apps/sheets/src/renderer/table-export.ts workbookHtml (no scripts)",
+        "e2e/web/sheets-json-html.spec.ts a workbook exports as an HTML page"
+      ]
+    },
+    {
+      "text": "The page names the cells' fonts but does not carry them, so a browser without a font shows another one.",
+      "src": [
+        "apps/sheets/src/renderer/print-html.ts textCss font-family",
+        "apps/sheets/src/renderer/table-export.ts workbookHtml (no outside addresses)"
+      ]
+    },
+    {
+      "text": "A sheet with more than 50,000 cells in its used range cannot be exported, and the app says a sheet is too large.",
+      "src": [
+        "apps/sheets/src/renderer/table-export.ts MAX_HTML_CELLS",
+        "apps/sheets/src/renderer/i18n/app/en.ts appHtmlExportTooLarge"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "A page that is safe to share",
+      "paragraphs": [
+        "The page is one `.html` file with its styles inside. It holds no scripts and no addresses of other sites, so it opens offline and loads nothing when someone views it. Text such as `<b>` in a cell is shown as text, not read as HTML."
+      ],
+      "src": [
+        "apps/sheets/src/renderer/table-export.ts workbookHtml",
+        "apps/sheets/tests/html-export.test.ts the HTML export carries no script and no external address",
+        "e2e/web/sheets-json-html.spec.ts a workbook exports as an HTML page"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I export only one sheet?",
+      "a": "The export takes every visible sheet. Hidden sheets are left out, so a sheet you hide before the export is not in the page.",
+      "src": [
+        "apps/sheets/src/renderer/table-export.ts workbookHtmlRequest (isSheetHidden)"
+      ]
+    },
+    {
+      "q": "Can I open the HTML file in the Spreadsheet app again?",
+      "a": "No. The Spreadsheet app does not open HTML, which is why this is an export and not a Save As type. Keep the `.xlsx` to go on editing.",
+      "src": [
+        "docs/spec/conversions.md › 6. Sheets: JSON and HTML"
+      ]
+    },
+    {
+      "q": "Why is Export HTML not ready on a big workbook?",
+      "a": "A large workbook loads its rows in the background. The export waits until the whole workbook is loaded and says so if you try earlier.",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appHtmlExportNeedsFullLoad"
+      ]
+    },
+    {
+      "q": "Does the page work on a phone?",
+      "a": "Yes. The page sets a mobile viewport, and a sheet wider than the screen scrolls sideways inside its own section.",
+      "src": [
+        "apps/sheets/src/renderer/table-export.ts workbookHtml (viewport meta, section overflow-x: auto)"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-json",
+    "formats/xlsx",
+    "formats/html"
+  ]
+}

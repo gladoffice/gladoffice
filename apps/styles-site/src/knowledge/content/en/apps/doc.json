@@ -1,0 +1,256 @@
+{
+  "title": "Free Word document editor in your browser, no upload | GladOffice",
+  "description": "Write and edit Word documents in your browser. Open DOCX, DOC, ODT and RTF, track changes, and export PDF, HTML or EPUB. No upload, no account.",
+  "h1": "Write and edit Word documents in your browser",
+  "lead": "Open DOCX, DOC, ODT and RTF files, edit them with comments and tracked changes, and export PDF, web pages and e-books. The document stays on your device.",
+  "fan": [
+    "odt",
+    "doc",
+    "docx",
+    "pdf",
+    "rtf"
+  ],
+  "glance": [
+    {
+      "label": "Exports",
+      "text": "`pdf`, `png` (one picture per page), `html` and `epub`, from File › Export PDF, Export Pages as Images… and Export",
+      "src": [
+        "apps/docs/src/renderer/document-commands.ts FILE_ITEMS",
+        "packages/docs-core/src/i18n/app/en.ts appExportPdf, appExportImages, appExportHtmlSingle, appExportEpub"
+      ]
+    },
+    {
+      "label": "Also saves as",
+      "text": "`txt`, `md` and `html` through File › Save As…, which keep the text and basic structure only",
+      "src": [
+        "apps/docs/src/web/save-as.ts docsSaveFormats",
+        "apps/web/src/i18n/en.ts saveFormatNoticeLossy"
+      ]
+    },
+    {
+      "label": "Also opens",
+      "text": "Markdown, HTML and plain text files, through File › Open with › Document",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices (markdown, html, text)",
+        "packages/ui/src/strings-file-menu.ts openWith"
+      ]
+    },
+    {
+      "label": "Old formats",
+      "text": "`doc`, `odt` and `rtf` go through the document converter, about 35 MB, downloaded the first time you open or save such a file and kept for offline use",
+      "src": [
+        "docs/spec/architecture.md › The converter",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Open and save Word files",
+      "text": "DOCX, DOCM, DOTX and DOTM open and save as themselves. Parts of the file you did not touch are written back unchanged, and every save ends with a repair step for Office compatibility.",
+      "src": [
+        "docs/spec/editors.md › Document Acceptance",
+        "docs/spec/docs-format-entry.md",
+        "docs/spec/architecture.md › Office compatibility on save"
+      ]
+    },
+    {
+      "glyph": "history",
+      "title": "Old Word, OpenDocument and RTF",
+      "text": "DOC, ODT and RTF files open through the document converter and save back in their own format. File › Save As… converts between them and DOCX; it lists DOC, ODT and RTF only when the converter can run in your browser.",
+      "src": [
+        "docs/spec/docs-format-entry.md",
+        "docs/spec/architecture.md › The converter",
+        "apps/docs/src/web/save-as.ts docsSaveFormats",
+        "apps/docs/src/web/docs-converter.ts canExport"
+      ]
+    },
+    {
+      "glyph": "download",
+      "title": "Export PDF, pictures, web pages and e-books",
+      "text": "File › Export PDF writes a PDF with real, selectable text. Export Pages as Images… writes a PNG per page, and File › Export makes an HTML page, a website folder or an EPUB book.",
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages",
+        "apps/docs/src/renderer/file-actions.ts exportImages, exportHtml, exportEpub",
+        "packages/docs-core/src/i18n/app/en.ts appExportHtmlFolder"
+      ]
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Comments, tracked changes and Compare",
+      "text": "Comment and reply, record edits with Track Changes, then accept or reject them one by one or all at once. Compare shows the differences with another document, paragraph by paragraph.",
+      "src": [
+        "docs/spec/docs-review-ui.md",
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonTrackChanges, ribbonCompareTip"
+      ]
+    },
+    {
+      "glyph": "book-open",
+      "title": "References",
+      "text": "Insert a table of contents from your headings, footnotes, endnotes, captions, citations with a bibliography, and an index.",
+      "src": [
+        "docs/spec/docs-references-ui.md",
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonToc, ribbonFootnote, ribbonGroupCitationsIndex"
+      ]
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Page layout",
+      "text": "Sections can have their own paper size and orientation. Columns, headers and footers with page numbers, page colour, borders and watermarks are shown as they print.",
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages",
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonColumns, ribbonWatermark"
+      ]
+    },
+    {
+      "glyph": "sigma",
+      "title": "Equations",
+      "text": "Insert and edit equations. They are drawn with Cambria Math when your device has it, otherwise with STIX Two Math, a math font GladOffice serves itself.",
+      "src": [
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonEquation",
+        "docs/spec/docs-pdf-export.md › Pages (equations)",
+        "docs/spec/fonts.md › The math font"
+      ]
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Password-protected files",
+      "text": "A Word file with a password to open is decrypted in your browser after you type the password. When you save, the file keeps its password.",
+      "src": [
+        "docs/spec/docs-encrypted-files.md › Opening, Saving"
+      ]
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Macros kept, never run",
+      "text": "The macros in a DOCM or DOTM file are kept as data and saved back, but they never run. Saving as DOCX removes them, and the Save As dialog tells you first.",
+      "src": [
+        "docs/spec/docs-format-entry.md",
+        "apps/web/src/i18n/en.ts saveFormatNoticeMacros"
+      ]
+    },
+    {
+      "glyph": "type",
+      "title": "Fonts on every computer",
+      "text": "GladOffice fonts look the same everywhere. Fonts installed on your device are listed too, and Calibri, Cambria and other Office fonts are shown with stand-ins of the same width when they are missing.",
+      "src": [
+        "docs/spec/fonts.md › Two groups",
+        "docs/spec/fonts.md › Bundled metric-compatible faces",
+        "docs/spec/docs-pdf-export.md › Faces"
+      ]
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML and text as documents",
+      "text": "Open a Markdown, HTML or plain text file with File › Open with › Document to edit it like a Word document. Save writes the file back in its own format; an HTML page comes back as plain, semantic HTML.",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices",
+        "docs/spec/docs-markdown-ui.md",
+        "docs/spec/docs-format-entry.md",
+        "apps/docs/src/web/text-format-adapter.ts createTextFormatAdapter"
+      ]
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI only with your own key",
+      "text": "AI writing and translation stay hidden until you add your own AI provider. AI edits can be undone like your own edits.",
+      "src": [
+        "AGENTS.md › UI rules › AI",
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonTranslate"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "How pages are laid out",
+      "paragraphs": [
+        "The Document app lays out the pages itself, in your browser. Page breaks can fall in a different place than in Word, most often when a font the document names is not on your device.",
+        "The page preview shows the pages exactly as File › Export PDF and Print will write them. A 38-page document exports to PDF in about five seconds on an idle computer."
+      ],
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages",
+        "docs/spec/docs-pdf-export.md › Speed",
+        "packages/docs-core/src/i18n/app/en.ts appFontsMissing, appPvExportTip"
+      ]
+    },
+    {
+      "h2": "Large documents",
+      "paragraphs": [
+        "A very large document opens in Read Mode, and you press Esc to edit it. In large documents spelling is not checked as you type until you turn it on under Review › Spelling."
+      ],
+      "src": [
+        "packages/docs-core/src/i18n/app/en.ts appDocLargeReadOnly, appDocLargeSpellOff"
+      ]
+    }
+  ],
+  "privacy": {
+    "h2": "Your documents stay on your device",
+    "text": "Online editors upload your document to a server. The Document app opens, edits, converts and exports it inside your browser. GladOffice has no account, no application server, no advertising and no analytics, and it fetches fonts and the converter only from its own sites.",
+    "src": [
+      "README.md",
+      "AGENTS.md › No third-party requests at runtime",
+      "docs/spec/architecture.md › The converter"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Can I open a .doc file from an old version of Word?",
+      "a": "Yes. A `.doc` file opens through the document converter, which downloads about 35 MB the first time. When you press Save, the file is saved as `.doc` again; choose File › Save As… to make a `.docx`.",
+      "src": [
+        "docs/spec/docs-format-entry.md",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    },
+    {
+      "q": "Will my document look the same as in Word?",
+      "a": "Mostly. The app lays out pages itself, so a line or page break can move, especially when the document uses fonts that are not on your device. Missing Office fonts such as Calibri are replaced by fonts of the same width.",
+      "src": [
+        "docs/spec/docs-pdf-export.md › Faces",
+        "docs/spec/fonts.md › Rendering and saving, per editor"
+      ]
+    },
+    {
+      "q": "Can I see and accept tracked changes from Word?",
+      "a": "Yes. Tracked insertions and deletions from the file are shown, and you can accept or reject each one or all of them on the Review tab.",
+      "src": [
+        "docs/spec/docs-review-ui.md",
+        "packages/docs-core/src/i18n/app/en.ts appAllRevisionsAccepted"
+      ]
+    },
+    {
+      "q": "Can I open a password-protected Word file?",
+      "a": "Yes, for DOCX, DOCM, DOTX and DOTM files encrypted by Word 2007 or later or by LibreOffice. You type the password, the file is decrypted in your browser, and it keeps its password when you save. Other encryption schemes are refused.",
+      "src": [
+        "docs/spec/docs-encrypted-files.md › Opening, Saving"
+      ]
+    },
+    {
+      "q": "Do macros in a .docm file run?",
+      "a": "No. Macros are kept in the file and saved back, but GladOffice never runs them.",
+      "src": [
+        "docs/spec/docs-format-entry.md"
+      ]
+    },
+    {
+      "q": "How do I make a PDF of my document?",
+      "a": "Choose File › Export PDF. The PDF has the same pages as the preview, with selectable text and working links. See [Word to PDF](convert/docx-to-pdf).",
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
+    },
+    {
+      "shared": "offline"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "formats/docx",
+    "convert/docx-to-pdf",
+    "apps/pdf",
+    "apps/text",
+    "apps/ebook"
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "title": "JSON to XML converter: free, private, no upload | GladOffice",
+  "description": "Turn JSON into indented XML in your browser. Free, no upload. How keys become elements, @ keys become attributes, arrays repeat, and which keys are refused.",
+  "h1": "Convert JSON to XML",
+  "lead": "Turn JSON data into an XML file for a system, a feed or an import that only reads XML. The rules are fixed and described below, and the file stays on your device.",
+  "app": "text",
+  "why": {
+    "h2": "Why convert JSON to XML",
+    "text": "Many business systems, office formats and older web services still take XML. Converting lets you prepare the data in JSON and hand it over in the form they expect.",
+    "src": [
+      "general: XML as an interchange format, W3C XML 1.0"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Code & Text app",
+      "text": "Press **Open Code & Text** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Open your JSON file",
+      "text": "Choose File › Open… and pick the `.json` file, or drop it on the window.",
+      "src": [
+        "apps/web/src/file-kind.ts code json"
+      ]
+    },
+    {
+      "title": "Save as XML",
+      "text": "Choose File › Save As…, then **XML (.xml)** in the Save as type list.",
+      "src": [
+        "apps/code/src/save-formats.ts targets json",
+        "apps/web/src/i18n/en.ts saveFormat_xml"
+      ]
+    },
+    {
+      "title": "Pick where to save",
+      "text": "The tab then shows the new XML file. Your JSON file is not changed.",
+      "src": [
+        "docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Each key as an element of that name, with nested objects as nested elements.",
+      "src": [
+        "apps/code/src/convert/xml.ts valueToXml element"
+      ]
+    },
+    {
+      "text": "Keys that start with `@` as attributes, and a `#text` key as the element's text.",
+      "src": [
+        "apps/code/src/convert/xml.ts element",
+        "apps/code/tests/convert.test.ts XML maps attributes, text and repeated elements, and back"
+      ]
+    },
+    {
+      "text": "Arrays, as the element repeated once per item.",
+      "src": [
+        "apps/code/src/convert/xml.ts element Array.isArray"
+      ]
+    },
+    {
+      "text": "Numbers and booleans, written as their text.",
+      "src": [
+        "apps/code/src/convert/xml.ts scalar"
+      ]
+    },
+    {
+      "text": "Characters such as `&` and `<`, escaped as `&amp;` and `&lt;`.",
+      "src": [
+        "apps/code/src/convert/xml.ts escape",
+        "apps/code/tests/convert.test.ts XML maps attributes, text and repeated elements, and back"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "An object with one key becomes the root element, unless that key holds a list. Anything else is wrapped in a `<root>` element.",
+      "src": [
+        "apps/code/src/convert/xml.ts valueToXml",
+        "docs/spec/conversions.md › 5 XML mapping"
+      ]
+    },
+    {
+      "text": "An array at the top becomes `<item>` elements inside `<root>`. An array inside an array is wrapped in `<item>` too.",
+      "src": [
+        "apps/code/src/convert/xml.ts valueToXml element"
+      ]
+    },
+    {
+      "text": "`null` becomes an empty element, such as `<note/>`.",
+      "src": [
+        "apps/code/src/convert/xml.ts element null"
+      ]
+    },
+    {
+      "text": "Types are lost: XML stores `3`, `true` and `\"3\"` all as text.",
+      "src": [
+        "apps/code/src/convert/xml.ts scalar",
+        "general: XML 1.0 character data, W3C"
+      ]
+    },
+    {
+      "text": "The file starts with `<?xml version=\"1.0\" encoding=\"UTF-8\"?>` and is indented by two spaces.",
+      "src": [
+        "apps/code/src/convert/xml.ts valueToXml"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Keys that cannot be XML names",
+      "paragraphs": [
+        "XML element and attribute names cannot contain spaces, cannot start with a digit, a hyphen or a dot, and cannot start with `xml`. A JSON key such as `first name` or `2024` cannot become an element, so nothing is saved and the status line reads, for example, `Not saved as XML: “first name” cannot be an XML name.` Rename such keys in the JSON first."
+      ],
+      "src": [
+        "apps/code/src/convert/xml.ts NAME",
+        "apps/code/src/strings.ts convertXmlName",
+        "apps/code/tests/convert.test.ts data that does not fit CSV or TOML is refused with a reason",
+        "general: XML 1.0 Name production, W3C"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I make an XML attribute from JSON?",
+      "a": "Start the key with `@`. `{\"book\": {\"@id\": \"7\", \"title\": \"Alpha\"}}` becomes `<book id=\"7\">` with a `<title>` child.",
+      "src": [
+        "apps/code/src/convert/xml.ts element",
+        "apps/code/tests/convert.test.ts XML maps attributes, text and repeated elements, and back"
+      ]
+    },
+    {
+      "q": "Why is my XML wrapped in a root element?",
+      "a": "An XML document has exactly one root element. If your JSON is not an object with a single key, the converter adds `<root>` around it.",
+      "src": [
+        "apps/code/src/convert/xml.ts valueToXml",
+        "general: XML 1.0 well-formedness, W3C"
+      ]
+    },
+    {
+      "q": "How are arrays written?",
+      "a": "The element is repeated for each item: `{\"tag\": [\"a\", \"b\"]}` gives two `<tag>` elements.",
+      "src": [
+        "apps/code/src/convert/xml.ts element"
+      ]
+    },
+    {
+      "q": "Does the XML follow my schema?",
+      "a": "The converter knows nothing about schemas. It writes the elements in the order and with the names your JSON has, so shape the JSON the way the schema expects.",
+      "src": [
+        "apps/code/src/convert/xml.ts valueToXml"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/json-to-toml",
+    "formats/json",
+    "formats/xml",
+    "apps/text"
+  ]
+}

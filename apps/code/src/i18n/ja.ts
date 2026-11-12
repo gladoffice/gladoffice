@@ -18,7 +18,7 @@ export default {
   previewOf: '{name}のプレビュー',
   remoteNotLoaded: 'このプレビューでは、他のサイトのコンテンツは読み込まれません。',
   editorLabel: '{name}のテキスト',
-  notText: '「{name}」はUTF-8またはUTF-16のテキストファイルではないため、ここでは編集できません。',
+  notText: '「{name}」はテキストファイルではないため、ここでは編集できません。',
   copyErrorDetails: 'エラーの詳細をコピー',
   previewTooLarge: 'ファイルが大きすぎてプレビューできません（上限{limit}MB）。',
   previewTooComplex:
@@ -49,4 +49,13 @@ export default {
   aiReadLines: '{from}–{to}行目を読み取り',
   aiReadPastEnd: '末尾を超えて読み取り',
   aiRenderedPreview: 'プレビューをレンダリング',
+  encodingPicker: 'エンコード',
+  reopenWithEncoding: 'エンコードを指定して開き直す',
+  saveWithEncoding: 'エンコードを指定して保存',
+  lineEndingPicker: '改行コード',
+  notInEncoding: '一部の文字は{encoding}に存在しないため、UTF-8で保存しました',
+  convertFailed: '{format}として保存できませんでした: {reason}',
+  convertCsvRecords: 'CSVにはレコードの一覧(オブジェクトの配列または配列の配列)が必要です。',
+  convertTomlObject: 'TOMLにはトップレベルにオブジェクトが必要です。',
+  convertXmlName: '「{name}」はXML名にできません。',
 } satisfies CodeStrings

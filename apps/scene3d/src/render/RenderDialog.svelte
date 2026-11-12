@@ -304,7 +304,6 @@
   }
   .r3-button:disabled {
     cursor: default;
-    opacity: 0.6;
   }
   .r3-primary,
   .r3-primary:hover:not(:disabled) {

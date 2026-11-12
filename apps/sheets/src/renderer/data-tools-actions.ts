@@ -7,7 +7,7 @@
  * fresh per call so refs and state never go stale.
  */
 import { ILayoutService } from '@univerjs/preset-sheets-core'
-import { CSV_CHARSET_BY_LANG } from '../shared/csv-charset'
+import { LEGACY_ENCODING_BY_LANG } from '@gladoffice/platform/text'
 
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
@@ -84,7 +84,7 @@ export function handleImportCsv(ctx: DataToolsContext): void {
     // the CSV pipeline (and its zip writer) loads on first use
     void Promise.all([file.arrayBuffer(), import('@gladoffice/xlsx-gateway/gateway/csv-import')])
       .then(([buffer, csv]) => {
-        const text = csv.decodeCsvBuffer(new Uint8Array(buffer), CSV_CHARSET_BY_LANG[getLang()])
+        const text = csv.decodeCsvBuffer(new Uint8Array(buffer), LEGACY_ENCODING_BY_LANG[getLang()])
         importCsvText(ctx, text, csv)
       })
       .catch(() => ctx.setMessage(t('appCsvTooLarge')))

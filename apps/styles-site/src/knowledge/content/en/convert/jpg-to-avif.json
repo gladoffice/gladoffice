@@ -1,0 +1,153 @@
+{
+  "title": "Convert JPG to AVIF free, in any browser, no upload | GladOffice",
+  "description": "Convert JPG photos to compact AVIF files on your own device, in any browser. Quality 80, 8-bit, metadata left out. Free, no account. Steps and answers.",
+  "h1": "Convert JPG to AVIF",
+  "lead": "Make AVIF versions of your photos for a fast website. GladOffice brings its own AVIF encoder, so this works in any browser and nothing is uploaded.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert JPG to AVIF",
+    "text": "AVIF usually makes smaller files than JPG and WebP for the same look, so photo-heavy pages load faster. Current browsers show AVIF; many desktop programs do not open it yet, so keep your JPG originals.",
+    "src": [
+      "general: AVIF compression and support, AOMedia AV1 Image File Format"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Image app",
+      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/new-links.ts picture (aliases image, photo)"
+      ]
+    },
+    {
+      "title": "Open the JPG",
+      "text": "Choose File › Open… and pick the `.jpg` file.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open"
+      ]
+    },
+    {
+      "title": "Save as AVIF",
+      "text": "Choose File › Save As…, pick **AVIF Picture (.avif)** under **Save as type**, and choose where to save it. The first AVIF save loads the encoder; a large photo takes a few seconds.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_avif",
+        "packages/picture-editor/src/formats/formats.worker.ts (loaded on first request; a large AVIF takes seconds)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The pixel size, up to 4096 pixels on the longer side.",
+      "src": [
+        "packages/picture-editor/src/doc.ts MAX_SIDE"
+      ]
+    },
+    {
+      "text": "The look of the photo, at AVIF quality 80 out of 100.",
+      "src": [
+        "packages/picture-editor/src/formats/avif-encode.ts avifBytes quality = 80",
+        "docs/spec/picture-editor.md › Formats (AVIF quality 80)"
+      ]
+    },
+    {
+      "text": "Any edits you made, flattened into one picture.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encodeLayers (encode-avif of the flattened picture)"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The AVIF is lossy, so the photo is compressed a second time.",
+      "src": [
+        "packages/picture-editor/src/formats/avif-encode.ts (lossless false in the encoder's default options)"
+      ]
+    },
+    {
+      "text": "It is written with 8 bits per channel, the same depth as the JPG.",
+      "src": [
+        "packages/picture-editor/src/formats/avif-encode.ts (bitDepth 8 in the encoder's default options)"
+      ]
+    },
+    {
+      "text": "The photo's EXIF data (date taken, camera, location) is not copied.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encodeLayers (pixels only)"
+      ]
+    },
+    {
+      "text": "Saving takes longer than JPG or WebP. The work runs in the background, so the page does not freeze.",
+      "src": [
+        "packages/picture-editor/src/formats/formats.worker.ts",
+        "docs/spec/picture-editor.md › Formats (one worker)"
+      ]
+    },
+    {
+      "text": "A quality slider for AVIF (default 60) with the resulting file size is coming. Today the quality is fixed at 80.",
+      "src": [
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
+      ],
+      "coming": true
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Works in every browser",
+      "paragraphs": [
+        "GladOffice does not rely on the browser to write AVIF. It ships its own encoder: the jSquash build of libavif and libaom, compiled to WebAssembly and served from GladOffice's own site. It loads only when you first save an AVIF."
+      ],
+      "src": [
+        "docs/spec/picture-editor.md › Formats (AVIF out with jSquash's encoder)",
+        "packages/picture-editor/src/formats/avif-encode.ts",
+        "AGENTS.md › No third-party requests at runtime"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "What quality does the AVIF have?",
+      "a": "Quality 80 on the encoder's scale of 0 to 100. That keeps photos close to the original. A quality slider is coming.",
+      "src": [
+        "packages/picture-editor/src/formats/avif-encode.ts avifBytes quality = 80",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
+      ]
+    },
+    {
+      "q": "Why does saving as AVIF take so long?",
+      "a": "AVIF compression does much more work than JPEG. The encoder runs in a background worker, so you can keep using the page while it works.",
+      "src": [
+        "packages/picture-editor/src/formats/formats.worker.ts (a large PSD or AVIF takes seconds)"
+      ]
+    },
+    {
+      "q": "Can I save AVIF in Safari or Firefox?",
+      "a": "Yes. The encoder comes with GladOffice, so saving works the same in every browser that runs the app.",
+      "src": [
+        "packages/picture-editor/src/formats/avif-encode.ts",
+        "e2e/web/picture-editor.spec.ts a PSD opens with its layers and saves as TIFF (AVIF header check)"
+      ]
+    },
+    {
+      "q": "AVIF or WebP?",
+      "a": "AVIF is usually smaller; WebP is faster to save and opens in more programs. See [JPG to WebP](convert/jpg-to-webp).",
+      "src": [
+        "general: AVIF and WebP compression and support"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "convert/png-to-avif",
+    "convert/jpg-to-webp",
+    "convert/avif-to-jpg",
+    "formats/avif",
+    "formats/jpg"
+  ]
+}

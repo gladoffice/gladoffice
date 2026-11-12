@@ -1,0 +1,177 @@
+{
+  "title": "Convert Markdown to EPUB free, no Pandoc, no upload | GladOffice",
+  "description": "Turn a Markdown file into an EPUB e-book with chapters and a table of contents. Free, in your browser, no Pandoc, no upload, no account.",
+  "h1": "Convert Markdown to EPUB",
+  "lead": "Turn notes, a manual or a story written in Markdown into an e-book. Each top-level heading starts a chapter, and the headings become the table of contents.",
+  "app": "text",
+  "why": {
+    "h2": "Why make an EPUB from Markdown",
+    "text": "An EPUB reflows to fit any screen and opens in e-book readers and reading apps, which keep your place and let you change the text size. Markdown is a good source for it, because its headings already describe the book's structure.",
+    "src": [
+      "general: EPUB reflowable content, W3C EPUB 3 specification"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Code & Text app",
+      "text": "Press **Open Code & Text** on this page, then open your `.md` file with File › Open…, or drop it on the window.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts code md"
+      ]
+    },
+    {
+      "title": "Check the headings",
+      "text": "Use the Outline button to see the headings. Every `#` heading starts a new chapter.",
+      "src": [
+        "docs/spec/editors.md › Code & Text \"Outline\"",
+        "packages/ebook/src/html-epub.ts htmlToBook"
+      ]
+    },
+    {
+      "title": "Export as EPUB",
+      "text": "Choose File › Export as EPUB.",
+      "src": [
+        "apps/code/src/strings.ts exportEpub",
+        "apps/code/src/CodeEditor.svelte extraItems"
+      ]
+    },
+    {
+      "title": "Pick where to save",
+      "text": "The book is named after the Markdown file. Your `.md` file stays open and unchanged.",
+      "src": [
+        "apps/code/src/mount.svelte.ts onExportEpub",
+        "docs/spec/editors.md › Code & Text \"Export as EPUB\""
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chapters: each Heading 1 starts one. Text before the first Heading 1 becomes a chapter of its own.",
+      "src": [
+        "packages/ebook/src/html-epub.ts htmlToBook",
+        "packages/ebook/tests/html-epub.test.ts"
+      ]
+    },
+    {
+      "text": "A table of contents with Heading 1 and Heading 2.",
+      "src": [
+        "packages/ebook/src/html-epub.ts htmlToBook toc"
+      ]
+    },
+    {
+      "text": "Paragraphs, emphasis, lists, quotes, tables and code blocks as the book's text.",
+      "src": [
+        "apps/code/src/mount.svelte.ts onExportEpub markdownToHtml",
+        "packages/markdown-docx/src/index.ts markdownToHtml"
+      ]
+    },
+    {
+      "text": "A cover, when the file starts with a picture before any text.",
+      "src": [
+        "packages/ebook/src/html-epub.ts htmlToBook cover",
+        "docs/spec/viewers.md › E-book"
+      ]
+    },
+    {
+      "text": "Links to web pages and email addresses.",
+      "src": [
+        "packages/ebook/src/html-epub.ts htmlToBook a[href]"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Only pictures stored inside the Markdown as `data:` addresses go into the book. A picture linked by a file path or a web address becomes its alt text.",
+      "src": [
+        "packages/ebook/src/html-epub.ts picture"
+      ]
+    },
+    {
+      "text": "The title is the file name. No author is set.",
+      "src": [
+        "apps/code/src/mount.svelte.ts onExportEpub title",
+        "packages/ebook/src/html-epub.ts authors"
+      ]
+    },
+    {
+      "text": "The book's language is set to your GladOffice interface language.",
+      "src": [
+        "apps/code/src/mount.svelte.ts onExportEpub language: props.lang"
+      ]
+    },
+    {
+      "text": "Links to other files lose their address. Scripts, forms, embedded video and audio, and style elements are removed.",
+      "src": [
+        "packages/ebook/src/html-epub.ts DROP"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What the EPUB contains",
+      "paragraphs": [
+        "The file is an EPUB 3 book that also carries an EPUB 2 table of contents, so older readers list the chapters too. Each chapter is a separate page inside the book.",
+        "To read it on a Kindle, open the EPUB in the [E-book app](apps/ebook) and save it as AZW3."
+      ],
+      "src": [
+        "docs/spec/viewers.md › E-book Save As EPUB",
+        "packages/ebook/src/epub-write.ts",
+        "docs/spec/viewers.md › E-book Save As AZW3"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why are my pictures missing from the EPUB?",
+      "a": "The export loads nothing from your disk or the web, so pictures linked by a path such as `images/cover.png` are replaced by their alt text. Pictures written into the Markdown as `data:` addresses are kept.",
+      "src": [
+        "packages/ebook/src/html-epub.ts picture"
+      ]
+    },
+    {
+      "q": "How do I add a cover?",
+      "a": "Put a picture at the very start of the file, before any text. The export takes it as the cover.",
+      "src": [
+        "packages/ebook/src/html-epub.ts htmlToBook cover",
+        "packages/ebook/tests/html-epub.test.ts"
+      ]
+    },
+    {
+      "q": "How are chapters made?",
+      "a": "Each Heading 1 (`# Title`) starts a chapter. Heading 2 entries appear under it in the table of contents.",
+      "src": [
+        "packages/ebook/src/html-epub.ts htmlToBook"
+      ]
+    },
+    {
+      "q": "Why is Export as EPUB not in my File menu?",
+      "a": "It appears only for Markdown files (`.md` or `.markdown`). For a `.txt` file written in Markdown, use File › Save As… with a `.md` name first. A Word document exports to EPUB from the [Document app](apps/doc) with File › Export.",
+      "src": [
+        "apps/code/src/CodeEditor.svelte previewKind markdown",
+        "apps/code/tests/chrome.test.ts plain text has no EPUB export",
+        "docs/spec/editors.md › Code & Text \"Saving under a new name switches the syntax and preview\"",
+        "apps/docs/src/renderer/file-actions.ts exportEpub"
+      ]
+    },
+    {
+      "q": "Can I make a Word file from the same Markdown?",
+      "a": "Yes. File › Export as Word writes a `.docx`. See [Markdown to DOCX](convert/md-to-docx).",
+      "src": [
+        "apps/code/src/strings.ts exportWord",
+        "docs/spec/editors.md › Code & Text \"Export as Word\""
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/md-to-html",
+    "convert/epub-to-pdf",
+    "formats/epub",
+    "formats/md",
+    "apps/ebook"
+  ]
+}

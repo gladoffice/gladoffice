@@ -18,8 +18,7 @@ export default {
   previewOf: 'Náhled souboru {name}',
   remoteNotLoaded: 'V tomto náhledu se nenačítá obsah z jiných webů.',
   editorLabel: 'Text souboru {name}',
-  notText:
-    '„{name}“ není textový soubor v kódování UTF-8 ani UTF-16, a proto jej zde nelze upravovat.',
+  notText: '„{name}“ není textový soubor, a proto jej zde nelze upravit.',
   copyErrorDetails: 'Kopírovat podrobnosti chyby',
   previewTooLarge: 'Soubor je příliš velký pro náhled (limit: {limit} MB).',
   previewTooComplex:
@@ -50,4 +49,13 @@ export default {
   aiReadLines: 'Přečteny řádky {from}–{to}',
   aiReadPastEnd: 'Čtení za koncem souboru',
   aiRenderedPreview: 'Náhled vykreslen',
+  encodingPicker: 'Kódování',
+  reopenWithEncoding: 'Znovu otevřít s kódováním',
+  saveWithEncoding: 'Uložit s kódováním',
+  lineEndingPicker: 'Konce řádků',
+  notInEncoding: 'Některé znaky v kódování {encoding} neexistují; uloženo jako UTF-8',
+  convertFailed: 'Neuloženo jako {format}: {reason}',
+  convertCsvRecords: 'CSV potřebuje seznam záznamů (pole objektů nebo polí).',
+  convertTomlObject: 'TOML potřebuje na nejvyšší úrovni objekt.',
+  convertXmlName: '„{name}“ nemůže být názvem XML.',
 } satisfies CodeStrings

@@ -1,0 +1,150 @@
+{
+  "title": "Convert PDF to text (TXT) free in your browser | GladOffice",
+  "description": "Get the plain text out of a PDF on your own device. Save all pages as a .txt file, or pick pages and copy the text. Scanned pages work after OCR. Free.",
+  "h1": "Convert PDF to text",
+  "lead": "Save the words of a PDF as a plain `.txt` file, or copy them from chosen pages. The text is read in your browser.",
+  "app": "pdf",
+  "why": {
+    "h2": "Why convert PDF to plain text",
+    "text": "Plain text opens in any editor and can be searched, quoted, translated or fed to other tools. It is the simplest way to reuse the words of a report or an article without its layout.",
+    "src": [
+      "general: plain text as a universal interchange format"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open your PDF",
+      "text": "Press **Open PDF** on this page, then choose **Open PDF** or drop the `.pdf` file on the window.",
+      "src": [
+        "docs/spec/shell.md › New links (PDF)",
+        "apps/pdf/src/locales/en.json welcome.open, welcome.dropHint"
+      ]
+    },
+    {
+      "title": "Recognize scanned pages first",
+      "text": "If the PDF is a scan, choose Convert › Recognize text and pick the language. Skip this for a PDF whose text you can already select.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.convert.ocr, dialogs.ocr.language",
+        "docs/spec/editors.md › PDF ribbon (Scanned PDFs)"
+      ]
+    },
+    {
+      "title": "Save the whole PDF as text",
+      "text": "Choose Convert › To text and choose where to save `<name>.txt`.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.convert.toText",
+        "apps/pdf/src/app/convert/convertActions.ts toText"
+      ]
+    },
+    {
+      "title": "Or take the text of some pages",
+      "text": "Choose Convert › Extract text, choose the pages and press **Extract**. Then press **Copy**, or **Save as .txt…**.",
+      "src": [
+        "apps/pdf/src/app/components/dialogs/ExtractTextDialog.svelte",
+        "apps/pdf/src/locales/en.json dialogs.extractText.*"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "All the text of the chosen pages, in the order the PDF stores it.",
+      "src": [
+        "apps/pdf/src/engine/convert/text.ts documentText"
+      ]
+    },
+    {
+      "text": "Line breaks within each page.",
+      "src": [
+        "apps/pdf/src/engine/convert/text.ts documentText"
+      ]
+    },
+    {
+      "text": "Letters of any language, because the file is saved as UTF-8.",
+      "src": [
+        "apps/pdf/src/app/convert/convertActions.ts toText (TextEncoder)"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fonts, sizes, colours, pictures and links are gone; only the characters remain.",
+      "src": [
+        "general: plain text holds characters only"
+      ]
+    },
+    {
+      "text": "Tables become lines of text, with no cell borders.",
+      "src": [
+        "apps/pdf/src/engine/convert/text.ts documentText (extractPageText)"
+      ]
+    },
+    {
+      "text": "Pages are separated by a form feed character on its own line. Most editors show it as a small symbol or a page break.",
+      "src": [
+        "apps/pdf/src/engine/convert/text.ts (pages separated by a form feed)",
+        "apps/pdf/tests/engine/convert.test.ts exports text with a form feed between pages"
+      ]
+    },
+    {
+      "text": "Some PDFs do not record which letter each glyph is; their text comes out as wrong characters.",
+      "src": [
+        "general: ToUnicode maps and text extraction, ISO 32000"
+      ]
+    },
+    {
+      "text": "A scanned page gives no text until you run Recognize text on it.",
+      "src": [
+        "docs/spec/editors.md › PDF ribbon (Scanned PDFs)",
+        "apps/pdf/src/locales/en.json ocrBar.text"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why is my text file empty?",
+      "a": "The PDF is most likely a scan, so its pages are pictures with no text. Choose Convert › Recognize text first, then convert again.",
+      "src": [
+        "docs/spec/editors.md › PDF ribbon (Scanned PDFs)",
+        "apps/pdf/src/locales/en.json ocrBar.text, ribbon.convert.ocr"
+      ]
+    },
+    {
+      "q": "Can I copy the text of one page?",
+      "a": "Yes. Choose Convert › Extract text, pick Current page or a Range, press Extract and then Copy.",
+      "src": [
+        "apps/pdf/src/app/components/dialogs/ExtractTextDialog.svelte",
+        "apps/pdf/src/locales/en.json dialogs.scope.current, dialogs.extractText.copy"
+      ]
+    },
+    {
+      "q": "Which languages can Recognize text read?",
+      "a": "English is included, and the other interface languages download from GladOffice's own site the first time you use them.",
+      "src": [
+        "docs/spec/editors.md › PDF OCR",
+        "apps/pdf/src/locales/en.json dialogs.ocr.downloadHint"
+      ]
+    },
+    {
+      "q": "I want to keep the formatting. What should I use?",
+      "a": "Convert to Word instead. It keeps paragraphs, tables, lists and pictures; see [PDF to Word](convert/pdf-to-docx).",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.convert.toWord",
+        "packages/pdf2docx/src/index.ts"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "formats/txt",
+    "formats/pdf",
+    "apps/text"
+  ]
+}

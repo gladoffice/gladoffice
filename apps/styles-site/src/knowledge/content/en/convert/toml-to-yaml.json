@@ -1,0 +1,164 @@
+{
+  "title": "Convert TOML to YAML free in your browser, no upload | GladOffice",
+  "description": "Turn a TOML configuration file into YAML with the same tables, arrays and values. Free, in your browser, no upload. How dates, comments and numbers come out.",
+  "h1": "Convert TOML to YAML",
+  "lead": "Turn a TOML file into YAML for a tool that reads YAML settings. Tables become nested maps, and the file never leaves your device.",
+  "app": "text",
+  "why": {
+    "h2": "Why convert TOML to YAML",
+    "text": "TOML and YAML both hold settings, but tools pick one. Python and Rust projects use TOML (`pyproject.toml`, `Cargo.toml`), while CI pipelines, Docker Compose and Kubernetes read YAML.",
+    "src": [
+      "general: TOML specification (toml.io); YAML 1.2 specification (yaml.org); the tools' documentation"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Code & Text app",
+      "text": "Press **Open Code & Text** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Open your TOML file",
+      "text": "Choose File › Open… and pick the `.toml` file, or drop it on the window.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open",
+        "apps/web/src/file-kind.ts code toml"
+      ]
+    },
+    {
+      "title": "Save as YAML",
+      "text": "Choose File › Save As…, then **YAML (.yaml)** in the Save as type list.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/code/src/save-formats.ts targets toml",
+        "apps/web/src/i18n/en.ts saveFormat_yaml"
+      ]
+    },
+    {
+      "title": "Pick where to save",
+      "text": "The tab then shows the new YAML file. Your TOML file is not changed.",
+      "src": [
+        "docs/spec/shell.md › Save as type (a save in another format reopens the tab on the saved file)",
+        "docs/spec/conversions.md › 5. Data and subtitle conversions (Code & Text Save As)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every key and value. `[table]` sections become nested maps, and `[[array]]` tables become lists of maps.",
+      "src": [
+        "apps/code/src/convert/data.ts convertText",
+        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
+      ]
+    },
+    {
+      "text": "The order of the keys.",
+      "src": [
+        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
+      ]
+    },
+    {
+      "text": "Multi-line strings, written as `|` blocks.",
+      "src": [
+        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
+      ]
+    },
+    {
+      "text": "Dates and times, with their time offset. A local date such as `1979-05-27` stays as it is.",
+      "src": [
+        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)",
+        "smol-toml 1.x parse (TomlDate), checked"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Comments are dropped, because the file is read as data.",
+      "src": [
+        "apps/code/src/convert/data.ts read toml",
+        "general: TOML comments are not part of the data, toml.io"
+      ]
+    },
+    {
+      "text": "Times gain milliseconds: `07:32:00` becomes `07:32:00.000`.",
+      "src": [
+        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
+      ]
+    },
+    {
+      "text": "Hexadecimal, octal and binary numbers become decimal: `0xff` is written as `255`. `inf` and `nan` become `.inf` and `.nan`.",
+      "src": [
+        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
+      ]
+    },
+    {
+      "text": "Dates are written without quotes. YAML 1.1 readers such as PyYAML read them as dates; YAML 1.2 readers may read them as text.",
+      "src": [
+        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)",
+        "general: YAML 1.1 timestamp type and YAML 1.2 core schema, yaml.org; PyYAML implements YAML 1.1"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "When nothing is written",
+      "paragraphs": [
+        "A TOML file that does not parse is not converted. The status line reads `Not saved as YAML:` with the parser's message and the line, so you can fix the file.",
+        "Whole numbers beyond about 9 quadrillion (2^53) count as such an error, because they cannot be held exactly. Put such a value in quotes as text first."
+      ],
+      "src": [
+        "apps/code/src/strings.ts convertFailed",
+        "apps/code/src/convert/data.ts read (the parser's own message)",
+        "smol-toml 1.x parseInteger \"integer value cannot be represented losslessly\", checked"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I convert pyproject.toml to YAML?",
+      "a": "Yes. Any valid TOML file converts, whatever its name. The YAML holds the same data, but the tool that reads `pyproject.toml` still needs the TOML file.",
+      "src": [
+        "apps/code/src/save-formats.ts targets toml",
+        "apps/code/src/convert/data.ts convertText"
+      ]
+    },
+    {
+      "q": "Can I keep my comments?",
+      "a": "Not through the conversion. Copy the ones you need and add them back as `#` comments in the YAML, which uses the same comment sign.",
+      "src": [
+        "apps/code/src/convert/data.ts read toml",
+        "general: TOML and YAML both use # for comments, toml.io and yaml.org"
+      ]
+    },
+    {
+      "q": "Can I convert the YAML back to TOML?",
+      "a": "Yes. Open the `.yaml` file and save it as TOML. The data comes back, but not the comments or the hexadecimal spelling of numbers.",
+      "src": [
+        "apps/code/src/save-formats.ts targets yaml",
+        "apps/code/tests/convert.test.ts JSON, YAML and TOML convert into each other and back"
+      ]
+    },
+    {
+      "q": "Does the YAML use two-space indentation?",
+      "a": "Yes. Each level is indented by two spaces, and list items start with `- `.",
+      "src": [
+        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/toml",
+    "formats/yaml"
+  ]
+}

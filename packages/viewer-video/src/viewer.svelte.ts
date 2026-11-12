@@ -125,5 +125,18 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
       ui.lang = next
     },
     focus: () => root?.querySelector<HTMLElement>('[data-vv-play]')?.focus(),
+    reader: () =>
+      import('./reader').then((m) =>
+        m.videoReader(
+          {
+            name: file.name,
+            size: file.bytes.byteLength,
+            duration: video.duration,
+            width: video.videoWidth,
+            height: video.videoHeight,
+          },
+          () => m.probeTracks(blob),
+        ),
+      ),
   }
 }
