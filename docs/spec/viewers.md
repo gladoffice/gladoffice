@@ -849,6 +849,14 @@ dark ground the viewer opens with (`@gladoffice/viewer-cad/svg`).
   `tools/lo-wasm/README.md` and `TODO.md`. The iWork formats of 2013 and later (IWA) and
   of '09 (XML) are whatever libetonyek reads; a file it cannot read fails with the
   converter's error.
+  As built (2026-11-12, converter): `iwork-filters.patch` keeps libetonyek in the Writer and
+  Calc builds (`configure.ac` dropped it there) and compiles and registers the two filters
+  outside the strip switches, which stay; the filter and type-detection configuration was
+  never stripped. Package `convert-release-2026-11-12` lists `pages` and `numbers` in `reads`.
+  Download per module (`tools/lo-wasm/README.md`): Writer +193 KB (25.87 MB brotli), Calc
+  +107 KB (26.80 MB). An owner's Pages file (2013+ format) opened in Docs in Chromium; no
+  Numbers file was available, so Numbers is checked only as far as the filter is in the
+  wasm and registered.
 - **Visio and Publisher into Design (Beta; owner, 2026-11-11).** `.vsdx`, `.vsd` (the same
   filter reads both) and `.pub` open as a **new design** (`openOnly`, saved as `.glad`):
   one design page per drawing or publication page, at the page's size, with shapes, text
@@ -882,6 +890,16 @@ dark ground the viewer opens with (`@gladoffice/viewer-cad/svg`).
   shown as for a deck). A pptx has one slide size, so pages that differed are already the
   first page's size when the converted file arrives: the app cannot see the difference and
   shows no notice of its own (the converter would have to report the page sizes).
+  As built (2026-11-12, converter): the Impress module already held libvisio and libmspub with
+  the rest of `wpftdraw`; `draw-filters.patch` drops CorelDRAW (with CMX), FreeHand, PageMaker,
+  QuarkXPress and Zoner (code and filter configuration) in a stripped build, so Impress is
+  430 KB smaller (25.08 MB brotli). The chain is as planned, in `native-converter.patch`: a
+  document that is not a presentation, asked for with a filter whose document service is a
+  presentation, is stored as `draw8` to `<output>.odg` in the memory file system, loaded with
+  `impress8_draw` and exported; the temporary file is removed. Verified with a Visio drawing
+  authored in `e2e/web/visio-sample.ts` (two shapes with text, which arrive in Design); no
+  Publisher file was available, so `.pub` is checked only as far as its filter is in the wasm
+  and registered.
 - **Code & Text** also opens `tex`, `sql`, `srt`, `vtt`, `c`, `cpp`, `cc`, `h`, `hpp`,
   `java`, `kt`, `go`, `rs`, `rb`, `php`, `swift`, `cs`, `lua`, `r`, `pl`, `bat`, `ps1`,
   and the files named `Dockerfile` and `Makefile` (by name, any case); syntax

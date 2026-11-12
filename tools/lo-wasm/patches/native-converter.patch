@@ -112,7 +112,7 @@ index 4e24628d9..e03bb5650 100644
  	udkapi \
  	offapi \
 diff --git a/desktop/source/app/initjsunoscripting.cxx b/desktop/source/app/initjsunoscripting.cxx
-index ec11e725e..71d74d1a7 100644
+index ec11e725e..7007c590a 100644
 --- a/desktop/source/app/initjsunoscripting.cxx
 +++ b/desktop/source/app/initjsunoscripting.cxx
 @@ -1,6 +1,7 @@
@@ -123,7 +123,7 @@ index ec11e725e..71d74d1a7 100644
   *
   * This Source Code Form is subject to the terms of the Mozilla Public
   * License, v. 2.0. If a copy of the MPL was not distributed with this
-@@ -22,7 +23,15 @@
+@@ -22,7 +23,16 @@
  #include <emscripten/threading.h>
  #include <emscripten/val.h>
  
@@ -131,6 +131,7 @@ index ec11e725e..71d74d1a7 100644
 +#include <com/sun/star/container/XNameAccess.hpp>
 +#include <com/sun/star/frame/Desktop.hpp>
 +#include <com/sun/star/frame/XStorable.hpp>
++#include <com/sun/star/lang/XMultiServiceFactory.hpp>
 +#include <com/sun/star/lang/XServiceInfo.hpp>
 +#include <com/sun/star/util/XCloseable.hpp>
 +#include <comphelper/processfactory.hxx>
@@ -140,7 +141,7 @@ index ec11e725e..71d74d1a7 100644
  #include <config_emscripten.h>
  #include <rtl/uri.hxx>
  #include <rtl/ustring.hxx>
-@@ -101,7 +110,6 @@ extern "C" void resolveUnoMain(pthread_t id) {
+@@ -101,7 +111,6 @@ extern "C" void resolveUnoMain(pthread_t id) {
  }
  
  void initJsUnoScripting() {
@@ -148,7 +149,7 @@ index ec11e725e..71d74d1a7 100644
      std::vector<std::u16string> urls;
      emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_VI, getUnoScriptUrls, &urls);
      runUnoScriptUrls(emscripten::val::array(urls).as_handle());
-@@ -109,6 +117,101 @@ void initJsUnoScripting() {
+@@ -109,6 +118,101 @@ void initJsUnoScripting() {
      emscripten_async_run_in_main_runtime_thread(EM_FUNC_SIG_VI, resolveUnoMain, pthread_self());
  }
  
