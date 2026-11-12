@@ -6,6 +6,7 @@ import type { Options } from 'modern-screenshot'
 import type { Page } from '../types'
 import PageRenderer from '../components/canvas/PageRenderer.svelte'
 import { STILL } from '../media/playing.svelte'
+import { stillPage } from '../media/artwork'
 import { hasChart, loadChartRenderer } from '../chart/render'
 import { pictureFonts, type PictureFont } from '@gladoffice/fonts/picture'
 
@@ -89,7 +90,8 @@ export async function mountRenderedPage(
   document.body.appendChild(container)
   const app = mount(PageRenderer, {
     target: container,
-    props: { page, width, height, number },
+    // an animated SVG picture shows its un-animated drawing, in every browser alike
+    props: { page: stillPage(page), width, height, number },
     context: new Map([[STILL, true]]),
   })
   const dispose = () => {

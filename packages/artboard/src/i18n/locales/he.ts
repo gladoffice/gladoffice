@@ -476,6 +476,7 @@ export default {
   'Add a supporting line of body text': 'הוסף שורת טקסט משנית',
   'Font combinations': 'שילובי גופנים',
   'Could not import {name}': 'לא ניתן לייבא את {name}',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: 'העלאות',
   'Upload images': 'העלאת תמונות',
   'or drop files here': 'או גרור קבצים לכאן',
