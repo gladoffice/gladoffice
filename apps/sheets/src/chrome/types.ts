@@ -173,8 +173,9 @@ export interface ChromeActions {
   /// and TSV are null without an active sheet; a workbook still loading gives `{ loading }`.
   pdfExportRequest(): Promise<WorkbookExportPdfRequest | string | { loading: string }>
   csvExportRequest(format?: 'csv' | 'tsv'): WorkbookExportCsvRequest | string | null
-  /// Save As JSON: the active sheet as records (its writer loads on use), or why not.
-  jsonExportRequest(): Promise<WorkbookExportCsvRequest | string | null>
+  /// Save As CSV, TSV or JSON: the request (JSON's writer loads on use), or why not, under
+  /// a status that paints first.
+  textSaveRequest(format: 'csv' | 'tsv' | 'json'): Promise<WorkbookExportCsvRequest | string | null>
   /// File › Export HTML: the visible sheets as one standalone page, or why not.
   htmlExportRequest(): Promise<WorkbookExportCsvRequest | string | null>
   prepareDelimitedSave(): Promise<boolean>

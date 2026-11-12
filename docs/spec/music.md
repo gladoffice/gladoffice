@@ -1213,6 +1213,17 @@ shows where it deviates. Exporters write auto tracks out as notes (the arranger'
 | `encodeAudio(rendered, 'm4a')`                           | `.m4a` (AAC-LC), app only   |
 | `exportScore(doc, format, { accompaniment })`            | `.pdf`, `.svg`, `.png`      |
 
+Every File › Export item puts "Exporting MP3…" (the format's menu name: MusicXML, MIDI,
+ABC, WAV, MP3, Ogg, M4A, FLAC, PDF, SVG, PNG) in the status line at once and lets it
+paint before the score is rendered, encoded or laid out (shell.md, Long actions give
+immediate, visible progress). It stays until the file is handed to the shell, then
+clears; a failure replaces it with the usual "Could not export this song" message. A
+second export chosen while one runs starts nothing, and the running one's status stays
+in view. The audio render and encoders report no progress, so the status has no
+percentage. Acceptance (unit, `apps/music/tests/import-export.test.ts`):
+`music export shows its status before the render and clears it after`,
+`music export failure replaces the busy status with the failure`.
+
 ### Classical and public-domain imports
 
 Owner policy (2026-10-24), binding on every agent and contributor:
