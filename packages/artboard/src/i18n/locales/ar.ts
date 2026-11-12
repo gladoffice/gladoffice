@@ -2625,5 +2625,5 @@ export default {
   'From DESIGN.md': 'من DESIGN.md',
   '{name} (edited)': '{name} (تم تحريره)',
   'Edit in the Audio editor': 'التحرير في محرر الصوت',
-  'Edit in SVG editor': 'Edit in SVG editor',
+  'Edit in SVG editor': 'التحرير في محرر SVG',
 } satisfies Record<MessageKey, string>

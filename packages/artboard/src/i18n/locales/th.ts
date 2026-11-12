@@ -2631,5 +2631,5 @@ export default {
   'From DESIGN.md': 'จาก DESIGN.md',
   '{name} (edited)': '{name} (แก้ไขแล้ว)',
   'Edit in the Audio editor': 'แก้ไขในโปรแกรมแก้ไขเสียง',
-  'Edit in SVG editor': 'Edit in SVG editor',
+  'Edit in SVG editor': 'แก้ไขในโปรแกรมแก้ไข SVG',
 } satisfies Record<MessageKey, string>

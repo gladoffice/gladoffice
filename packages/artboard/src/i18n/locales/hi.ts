@@ -2674,5 +2674,5 @@ export default {
   'From DESIGN.md': 'DESIGN.md से',
   '{name} (edited)': '{name} (संपादित)',
   'Edit in the Audio editor': 'ऑडियो संपादक में संपादित करें',
-  'Edit in SVG editor': 'Edit in SVG editor',
+  'Edit in SVG editor': 'SVG संपादक में संपादित करें',
 } satisfies Record<MessageKey, string>
