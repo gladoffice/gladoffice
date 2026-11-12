@@ -35,7 +35,9 @@ hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on
   decoding in the browser), MP3 (`mp3`: the rusty_mp3 WASM, Apache-2.0, loaded on Save
   As MP3; never an LGPL one), M4A/AAC (`m4a`) and OGG/Opus (`ogg`) where the browser
   encodes them (WebCodecs `AudioEncoder` with our own small MP4 writer and the Ogg
-  muxer; a format the browser cannot encode is not listed). The MP3, Opus and Ogg code is
+  muxer; a format the browser cannot encode is not listed; the Opus encoder takes the
+  `ogg` bitstream format where the browser has it and the plain `opus` one otherwise, as
+  Chromium does). The MP3, Opus and Ogg code is
   shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
   encode in a Worker.
 - A new document is empty stereo at 48 kHz, named "Untitled audio" (`untitled_audio`),
