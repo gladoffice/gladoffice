@@ -157,6 +157,29 @@ describe('the scene document', () => {
     expect(doc.redo()).toBe(false)
   })
 
+  test('a light or a camera put at a position without a rotation faces the origin', async () => {
+    const doc = SceneDoc.create()
+    await doc.apply([
+      { op: 'add', id: 'sun', node: { kind: 'light', light: 'directional', position: [2, 4, 3] } },
+      {
+        op: 'add',
+        id: 'cam',
+        node: { kind: 'camera', camera: 'perspective', position: [0, 2, 6] },
+      },
+      { op: 'add', id: 'bulb', node: { kind: 'light', light: 'spot', position: [-3, 3, 0] } },
+    ])
+    for (const id of ['sun', 'cam', 'bulb']) {
+      const o = doc.node(id)!
+      o.updateMatrixWorld(true)
+      const facing = o.getWorldDirection(new Vector3())
+      // lights and cameras face -Z: getWorldDirection is +Z for a light, -Z for a camera
+      const forward = (o as unknown as { isCamera?: boolean }).isCamera ? facing : facing.negate()
+      const toOrigin = o.getWorldPosition(new Vector3()).negate().normalize()
+      expect(forward.dot(toOrigin)).toBeCloseTo(1, 5)
+    }
+    doc.dispose()
+  })
+
   test('a batch with a bad operation changes nothing and names the operation', async () => {
     const doc = newDoc()
     await doc.apply([{ op: 'add', id: 'b', node: { kind: 'primitive', shape: 'box' } }])

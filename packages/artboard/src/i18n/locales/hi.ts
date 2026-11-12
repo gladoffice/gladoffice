@@ -479,7 +479,7 @@ export default {
   'Add a supporting line of body text': 'सहायक बॉडी टेक्स्ट की एक पंक्ति जोड़ें',
   'Font combinations': 'फ़ॉन्ट संयोजन',
   'Could not import {name}': '{name} इम्पोर्ट नहीं हो सका',
-  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
+  'Some parts of {name} could not be imported.': '{name} के कुछ हिस्से इम्पोर्ट नहीं हो सके।',
   Uploads: 'अपलोड',
   'Upload images': 'इमेज अपलोड करें',
   'or drop files here': 'या फ़ाइलें यहाँ छोड़ें',

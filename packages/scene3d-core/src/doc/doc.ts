@@ -673,6 +673,8 @@ export class SceneDoc {
     if (spec.name !== undefined && typeof spec.name !== 'string') fail('node.name must be text')
     let object: Object3D
     let data: Omit<NodeData, 'id'>
+    /** a light or a camera to turn towards the origin once it is placed */
+    let aimed = false
     let clips: AnimationClip[] = []
     switch (spec.kind) {
       case 'group':
@@ -734,7 +736,7 @@ export class SceneDoc {
         setLight(object as Light, props)
         object.name = `${type[0]!.toUpperCase()}${type.slice(1)} light`
         if (!spec.position) object.position.fromArray(LIGHT_POSITIONS[type])
-        if (!spec.rotation && type !== 'point') object.lookAt(0, 0, 0)
+        aimed = !spec.rotation && type !== 'point'
         data = { kind: 'light' }
         break
       }
@@ -749,7 +751,7 @@ export class SceneDoc {
         object = makeCamera(props)
         object.name = 'Camera'
         if (!spec.position) object.position.fromArray(CAMERA_POSITION)
-        if (!spec.rotation) object.lookAt(0, 0, 0)
+        aimed = !spec.rotation
         data = { kind: 'camera' }
         break
       }
@@ -763,6 +765,8 @@ export class SceneDoc {
     if (spec.rotation)
       object.rotation.set(...(spec.rotation.map((d) => MathUtils.degToRad(d)) as Vec3), 'XYZ')
     if (spec.scale) object.scale.fromArray(spec.scale)
+    // a light or a camera without a rotation faces the origin from where it was put
+    if (aimed) object.lookAt(0, 0, 0)
     object.userData.gd = data
     return { object, clips }
   }
