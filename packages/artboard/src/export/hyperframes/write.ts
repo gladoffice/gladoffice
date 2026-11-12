@@ -145,9 +145,11 @@ export function sceneMarkup(
     player.id = `${sceneId}-v${++v}`
     const time = times[el.id]
     const played = mediaWindow(el, starts, clip, time)
-    const w = played ?? timeWindow(time ?? {}, clip)
-    player.setAttribute('data-start', seconds(played ? w.start : (time?.start ?? 0)))
-    player.setAttribute('data-duration', seconds(played ? w.end - w.start : w.duration))
+    const w = played
+      ? { start: played.start, duration: played.end - played.start }
+      : timeWindow(time ?? {}, clip)
+    player.setAttribute('data-start', seconds(w.start))
+    player.setAttribute('data-duration', seconds(w.duration))
     player.setAttribute('data-media-start', '0')
     player.setAttribute('data-track-index', '1')
     if (played && (el.volume ?? 1) > 0) player.setAttribute('data-has-audio', 'true')
