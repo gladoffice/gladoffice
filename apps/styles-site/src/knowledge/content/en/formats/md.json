@@ -73,8 +73,8 @@
     },
     {
       "q": "How do I convert Markdown to PDF?",
-      "a": "Choose File › Print and pick your browser's save as PDF option; the rendered page is printed, not the source. You can also add the file to a PDF in the [PDF app](apps/pdf). See [Markdown to PDF](convert/md-to-pdf).",
-      "src": ["docs/spec/editors.md › Code & Text › Print", "docs/spec/editors.md › PDF ribbon and adding pages", "apps/pdf/src/app/add-files/model.ts markdown"]
+      "a": "Choose File › Open with › Document, then File › Export PDF in the Document app; the PDF has real, selectable text. In Code & Text, File › Print also prints the rendered page, and your browser can save it as PDF. See [Markdown to PDF](convert/md-to-pdf).",
+      "src": ["apps/web/src/file-kind.ts markdownEditors", "packages/docs-core/src/i18n/app/en.ts appExportPdf", "docs/spec/editors.md › Code & Text › Print", "docs/spec/editors.md › PDF ribbon and adding pages", "apps/pdf/src/app/add-files/model.ts markdown"]
     },
     {
       "q": "Can I make an e-book from Markdown?",
