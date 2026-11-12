@@ -45,6 +45,7 @@
     "build:web": "node tools/zh-tw.mjs && bun run --filter @gladoffice/web build",
     "build:wasm": "bun run --filter @gladoffice/xlsx-wasm build",
     "build:styles-site": "node tools/zh-tw.mjs && node apps/styles-site/scripts/build.mjs",
+    "build:knowledge-site": "node tools/zh-tw.mjs && node apps/styles-site/scripts/build-knowledge.mjs",
     "build:site": "bun run build:web && bun run build:styles-site && node tools/add-styles-site.mjs",
     "test:e2e:styles-site": "playwright test -c e2e/styles-site/playwright.config.ts",
     "test:web:unit": "node tools/zh-tw.mjs && bun run --filter @gladoffice/platform test && bun run --filter @gladoffice/ai-web test && bun run --filter @gladoffice/xlsx-wasm test && bun run --filter @gladoffice/web test && node --test tools/tests/lint-config.test.mjs tools/tests/check-english-comments.test.mjs tools/tests/dependency-upgrades.test.mjs tools/tests/corpus-roundtrip.test.mjs tools/tests/check-web-build.test.mjs tools/tests/check-web-performance.test.mjs tools/tests/lighthouse-pages.test.mjs tools/web-notices/tests/generator.test.mjs tools/tests/zh-tw.test.mjs tools/tests/cjk-typography.test.mjs tools/tests/i18n-untranslated.test.mjs tools/tests/todo-status.test.mjs tools/tests/packs.test.mjs tools/tests/check-binaries.test.mjs",

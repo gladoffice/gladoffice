@@ -87,7 +87,14 @@ const config: KnipConfig = {
     },
     // the style site (docs/spec/styles-site.md): Astro pages and endpoints, its build scripts
     'apps/styles-site': {
-      entry: ['scripts/*.{mjs,ts}', 'src/pages/**/*.{astro,ts}', 'tests/*.test.ts'],
+      // and the Knowledge site's (docs/spec/knowledge-site.md: its own Astro config and pages)
+      entry: [
+        'scripts/*.{mjs,ts}',
+        'src/pages/**/*.{astro,ts}',
+        'src/knowledge/pages/**/*.{astro,ts}',
+        'astro.knowledge.config.mjs',
+        'tests/*.test.ts',
+      ],
       project: ['src/**/*.{ts,mjs,astro,svelte}', 'scripts/**/*.{ts,mjs}', 'tests/**/*.ts'],
     },
     'apps/web': {
