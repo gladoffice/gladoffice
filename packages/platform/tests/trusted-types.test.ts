@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/architecture.md, Trusted Types
+import { afterEach, expect, it, vi } from 'vitest'
+
+class Wrapped {
+  constructor(
+    readonly kind: string,
+    readonly value: string,
+  ) {}
+}
+
+/** A stand-in for the browser's `trustedTypes`, recording the policies created. */
+function fakeTrustedTypes() {
+  const created: string[] = []
+  return {
+    created,
+    createPolicy(
+      name: string,
+      rules: { createHTML(s: string): string; createScriptURL(s: string): string },
+    ) {
+      created.push(name)
+      return {
+        createHTML: (s: string) => new Wrapped('html', rules.createHTML(s)),
+        createScriptURL: (s: string) => new Wrapped('url', rules.createScriptURL(s)),
+      }
+    },
+  }
+}
+
+async function load() {
+  vi.resetModules()
+  return import('../src/trusted-types')
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+it('without Trusted Types the HTML comes back as the same string', async () => {
+  vi.stubGlobal('trustedTypes', undefined)
+  const { trustedHtml } = await load()
+  expect(trustedHtml('<b>x</b>')).toBe('<b>x</b>')
+  expect(trustedHtml(undefined)).toBe('')
+})
+
+it('every HTML sink goes through the one svelte-html policy, created once', async () => {
+  const factory = fakeTrustedTypes()
+  vi.stubGlobal('trustedTypes', factory)
+  const { trustedHtml, POLICY_NAME } = await load()
+  const first = trustedHtml('<img src=x onerror=alert(1)>') as unknown as Wrapped
+  trustedHtml(null)
+  expect(POLICY_NAME).toBe('svelte-html')
+  expect(factory.created).toEqual(['svelte-html'])
+  // the policy funnels, it does not sanitise: escaping is the caller's job
+  expect(first).toEqual(new Wrapped('html', '<img src=x onerror=alert(1)>'))
+})
+
+it('script URLs pass only from the page origin or blob:', async () => {
+  vi.stubGlobal('trustedTypes', fakeTrustedTypes())
+  vi.stubGlobal('location', { href: 'https://gladoffice.com/editor.html' })
+  const { trustedScriptUrl, isAllowedScriptUrl } = await load()
+  expect(trustedScriptUrl(new URL('https://gladoffice.com/sw.js'))).toEqual(
+    new Wrapped('url', 'https://gladoffice.com/sw.js'),
+  )
+  expect(isAllowedScriptUrl('assets/worker-1.js')).toBe(true)
+  expect(isAllowedScriptUrl('blob:https://gladoffice.com/0b4c')).toBe(true)
+  expect(isAllowedScriptUrl('blob:https://evil.example/0b4c')).toBe(false)
+  expect(isAllowedScriptUrl('https://evil.example/x.js')).toBe(false)
+  expect(isAllowedScriptUrl('data:text/javascript,1')).toBe(false)
+  expect(() => trustedScriptUrl('https://evil.example/x.js')).toThrow(TypeError)
+})
