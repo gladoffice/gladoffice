@@ -2364,6 +2364,9 @@ export default {
   'Jolts four times, as on an impact.': 'Ruckt viermal, wie bei einem Aufprall.',
   'Glow up': 'Aufleuchten',
   'Brightens with a glow, a level at a time.': 'Wird mit einem Glühen heller, Stufe für Stufe.',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'Stufe',
   Through: 'Durch',
   Axis: 'Achse',

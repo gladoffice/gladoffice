@@ -2316,6 +2316,9 @@ export default {
   'Jolts four times, as on an impact.': 'Giật bốn lần, như bị va chạm.',
   'Glow up': 'Rực sáng',
   'Brightens with a glow, a level at a time.': 'Sáng lên với vầng sáng, từng mức một.',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'Mức',
   Through: 'Qua',
   Axis: 'Trục',

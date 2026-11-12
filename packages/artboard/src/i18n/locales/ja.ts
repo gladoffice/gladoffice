@@ -2314,6 +2314,9 @@ export default {
   'Jolts four times, as on an impact.': '衝撃を受けたように4回揺れます。',
   'Glow up': 'グローアップ',
   'Brightens with a glow, a level at a time.': '光を放ちながら、1段階ずつ明るくなります。',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'レベル',
   Through: '経由',
   Axis: '軸',

@@ -2263,6 +2263,9 @@ export default {
   'Jolts four times, as on an impact.': 'מזדעזע ארבע פעמים, כמו בפגיעה.',
   'Glow up': 'הבהקה',
   'Brightens with a glow, a level at a time.': 'מתבהר עם זוהר, רמה אחר רמה.',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'רמה',
   Through: 'דרך',
   Axis: 'ציר',

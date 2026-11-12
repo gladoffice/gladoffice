@@ -2340,6 +2340,9 @@ export default {
   'Jolts four times, as on an impact.': 'Вздрагивает четыре раза, как от удара.',
   'Glow up': 'Нарастающее свечение',
   'Brightens with a glow, a level at a time.': 'Становится ярче со свечением, уровень за уровнем.',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'Уровень',
   Through: 'Через',
   Axis: 'Ось',

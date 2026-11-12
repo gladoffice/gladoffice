@@ -2313,6 +2313,9 @@ export default {
   'Jolts four times, as on an impact.': '충격을 받은 듯 네 번 덜컹입니다.',
   'Glow up': '글로 업',
   'Brightens with a glow, a level at a time.': '빛나며 한 단계씩 밝아집니다.',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: '단계',
   Through: '경유',
   Axis: '축',

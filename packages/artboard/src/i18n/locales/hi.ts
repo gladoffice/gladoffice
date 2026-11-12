@@ -2323,6 +2323,9 @@ export default {
   'Jolts four times, as on an impact.': 'टक्कर लगने की तरह चार बार झटका देता है।',
   'Glow up': 'ग्लो अप',
   'Brightens with a glow, a level at a time.': 'चमक के साथ एक-एक स्तर करके उजला होता है।',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'स्तर',
   Through: 'होकर',
   Axis: 'अक्ष',

@@ -2234,6 +2234,9 @@ export default {
   'Jolts four times, as on an impact.': '像受到撞击一样抖动四次。',
   'Glow up': '焕亮',
   'Brightens with a glow, a level at a time.': '伴随光晕逐级变亮。',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: '级数',
   Through: '经由',
   Axis: '轴向',

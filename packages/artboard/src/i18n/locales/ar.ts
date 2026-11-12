@@ -2277,6 +2277,9 @@ export default {
   'Jolts four times, as on an impact.': 'يرتج أربع مرات، كما عند الاصطدام.',
   'Glow up': 'توهج متزايد',
   'Brightens with a glow, a level at a time.': 'يزداد سطوعًا بتوهج، مستوى بعد مستوى.',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'المستوى',
   Through: 'عبر',
   Axis: 'المحور',

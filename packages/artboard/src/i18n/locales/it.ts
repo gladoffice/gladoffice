@@ -2362,6 +2362,9 @@ export default {
   'Glow up': 'Bagliore crescente',
   'Brightens with a glow, a level at a time.':
     'Si illumina con un bagliore, un livello alla volta.',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'Livello',
   Through: 'Passando per',
   Axis: 'Asse',

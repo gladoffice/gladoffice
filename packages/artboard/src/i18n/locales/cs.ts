@@ -2329,6 +2329,9 @@ export default {
   'Jolts four times, as on an impact.': 'Škubne čtyřikrát jako při nárazu.',
   'Glow up': 'Narůstající záře',
   'Brightens with a glow, a level at a time.': 'Zesvětlí se září, úroveň po úrovni.',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'Úroveň',
   Through: 'Přes',
   Axis: 'Osa',

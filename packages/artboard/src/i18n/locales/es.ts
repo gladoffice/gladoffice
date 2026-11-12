@@ -2364,6 +2364,9 @@ export default {
   'Jolts four times, as on an impact.': 'Da cuatro sacudidas, como ante un impacto.',
   'Glow up': 'Brillo creciente',
   'Brightens with a glow, a level at a time.': 'Se ilumina con un resplandor, un nivel cada vez.',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'Nivel',
   Through: 'Pasando por',
   Axis: 'Eje',

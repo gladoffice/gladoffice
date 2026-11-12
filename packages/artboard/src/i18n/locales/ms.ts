@@ -2353,6 +2353,9 @@ export default {
   'Glow up': 'Bersinar naik',
   'Brightens with a glow, a level at a time.':
     'Bertambah cerah dengan pendar, satu peringkat demi satu.',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'Peringkat',
   Through: 'Melalui',
   Axis: 'Paksi',

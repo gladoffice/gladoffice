@@ -2338,6 +2338,9 @@ export const en = {
   'Jolts four times, as on an impact.': 'Jolts four times, as on an impact.',
   'Glow up': 'Glow up',
   'Brightens with a glow, a level at a time.': 'Brightens with a glow, a level at a time.',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'Level',
   Through: 'Through',
   Axis: 'Axis',

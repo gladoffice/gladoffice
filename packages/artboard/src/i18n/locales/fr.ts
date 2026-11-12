@@ -2370,6 +2370,9 @@ export default {
   'Jolts four times, as on an impact.': 'Tressaille quatre fois, comme sous un choc.',
   'Glow up': 'Montée d’éclat',
   'Brightens with a glow, a level at a time.': 'S’illumine d’une lueur, un niveau à la fois.',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'Niveau',
   Through: 'Via',
   Axis: 'Axe',

@@ -2352,6 +2352,9 @@ export default {
   'Jolts four times, as on an impact.': 'Szarpie cztery razy, jak przy uderzeniu.',
   'Glow up': 'Narastający blask',
   'Brightens with a glow, a level at a time.': 'Rozjaśnia się blaskiem, poziom po poziomie.',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'Poziom',
   Through: 'Przez',
   Axis: 'Oś',

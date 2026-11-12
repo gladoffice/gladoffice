@@ -2281,6 +2281,9 @@ export default {
   'Jolts four times, as on an impact.': 'กระตุกสี่ครั้งเหมือนถูกกระแทก',
   'Glow up': 'เรืองแสงขึ้น',
   'Brightens with a glow, a level at a time.': 'สว่างขึ้นพร้อมแสงเรืองทีละระดับ',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'ระดับ',
   Through: 'ผ่าน',
   Axis: 'แกน',

@@ -2350,6 +2350,9 @@ export default {
   'Jolts four times, as on an impact.': 'Schokt vier keer, als bij een botsing.',
   'Glow up': 'Opgloeien',
   'Brightens with a glow, a level at a time.': 'Licht op met een gloed, niveau voor niveau.',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'Niveau',
   Through: 'Via',
   Axis: 'As',
