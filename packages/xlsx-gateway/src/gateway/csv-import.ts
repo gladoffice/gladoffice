@@ -11,7 +11,8 @@ import { encodeXlsxEscapes } from './xlsx-escapes'
 import { DEFAULT_THEME_XML } from './xlsx-default-theme'
 import { MINIMAL_STYLESHEET_XML } from './xlsx-default-styles'
 import { validateSheetName } from './xlsx-sheets'
-import { decodeText, decodeTextAs, detectLegacyEncoding } from '@gladoffice/platform/text'
+import { decodeText, detectLegacyEncoding } from '@gladoffice/platform/text-legacy'
+import { decodeTextAs } from '@gladoffice/platform/text'
 
 const DELIMITERS = [',', ';', '\t'] as const
 

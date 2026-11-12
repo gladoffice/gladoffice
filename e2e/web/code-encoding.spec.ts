@@ -2,7 +2,8 @@
 // Code & Text's encoding and line-ending pickers (docs/spec/conversions.md, Text
 // encodings and line endings).
 import { expect, test } from '@playwright/test'
-import { decodeTextAs, encodeText } from '@gladoffice/platform/text'
+import { decodeTextAs } from '@gladoffice/platform/text'
+import { encodeText } from '@gladoffice/platform/text-legacy'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
 test.beforeEach(async ({ page }) => {

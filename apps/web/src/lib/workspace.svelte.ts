@@ -64,7 +64,7 @@ import { captureEditor } from '../capture-editor'
 import { currentLang, t } from '../i18n/runtime.svelte'
 import { notify } from './notices.svelte'
 import { theme } from './theme.svelte'
-import { routeFile } from '../unknown-file'
+import { routeFile } from '../route-file'
 import { askClose, askConfirm, askGesture, askSaveFormat, askSaveGesture } from './dialogs.svelte'
 import { ui } from './ui.svelte'
 import { openMusicLibrary } from './music-library.svelte'
@@ -1434,7 +1434,7 @@ export async function openFile(
     if (show) activate(existing.id)
     return existing
   }
-  const route = routeFile(file)
+  const route = await routeFile(file)
   if (!route) {
     notify(() => t('unsupportedType', { name: file.name }), true)
     return
@@ -1522,7 +1522,7 @@ export async function acceptDroppedFiles(files: File[]): Promise<void> {
     let kind = fileKind(file.name, file.type)
     if (!kind) {
       const bytes = new Uint8Array(await file.arrayBuffer().catch(() => new ArrayBuffer(1)))
-      kind = routeFile({ name: file.name, mimeType: file.type, bytes })?.kind
+      kind = (await routeFile({ name: file.name, mimeType: file.type, bytes }))?.kind
     }
     if (!kind) {
       notify(() => t('unsupportedType', { name: file.name }), true)

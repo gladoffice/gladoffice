@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { zipSync, strToU8 } from 'fflate'
-import { routeFile, sniffFile } from '../src/unknown-file'
+import { routeFile } from '../src/route-file'
+import { sniffFile } from '../src/unknown-file'
 
 const bytes = (...parts: (string | number[])[]) =>
   new Uint8Array(parts.flatMap((part) => (typeof part === 'string' ? [...strToU8(part)] : part)))
@@ -87,46 +88,79 @@ describe('sniffing', () => {
 
   it('a ZIP holding an OOXML or EPUB part is named by what it holds', () => {
     const types = '<Types/>'
-    expect(sniffFile(zip({ '[Content_Types].xml': types, 'word/document.xml': '' }))).toMatchObject({ id: 'docx', kind: 'docs' })
-    expect(sniffFile(zip({ '[Content_Types].xml': types, 'xl/workbook.xml': '' }))).toMatchObject({ id: 'xlsx', kind: 'sheets' })
-    expect(sniffFile(zip({ '[Content_Types].xml': types, 'ppt/presentation.xml': '' }))).toMatchObject({ id: 'pptx', kind: 'slides' })
-    expect(sniffFile(zip({ mimetype: 'application/epub+zip' }))).toMatchObject({ id: 'epub', kind: 'ebook' })
+    expect(sniffFile(zip({ '[Content_Types].xml': types, 'word/document.xml': '' }))).toMatchObject(
+      { id: 'docx', kind: 'docs' },
+    )
+    expect(sniffFile(zip({ '[Content_Types].xml': types, 'xl/workbook.xml': '' }))).toMatchObject({
+      id: 'xlsx',
+      kind: 'sheets',
+    })
+    expect(
+      sniffFile(zip({ '[Content_Types].xml': types, 'ppt/presentation.xml': '' })),
+    ).toMatchObject({ id: 'pptx', kind: 'slides' })
+    expect(sniffFile(zip({ mimetype: 'application/epub+zip' }))).toMatchObject({
+      id: 'epub',
+      kind: 'ebook',
+    })
     // without `mimetype` first, the container and package files still say EPUB
-    expect(sniffFile(zip({ 'META-INF/container.xml': '<c/>', 'OEBPS/book.opf': '<p/>' }))).toMatchObject({ id: 'epub' })
+    expect(
+      sniffFile(zip({ 'META-INF/container.xml': '<c/>', 'OEBPS/book.opf': '<p/>' })),
+    ).toMatchObject({ id: 'epub' })
     expect(sniffFile(zip({ 'a.txt': 'x' }))).toMatchObject({ id: 'zip', kind: 'archive' })
-    expect(sniffFile(zip({ 'META-INF/MANIFEST.MF': 'x' }))).toMatchObject({ id: 'jar', kind: 'archive' })
+    expect(sniffFile(zip({ 'META-INF/MANIFEST.MF': 'x' }))).toMatchObject({
+      id: 'jar',
+      kind: 'archive',
+    })
   })
 })
 
 describe('routing', () => {
-  it('a file with a wrong or missing extension opens in the editor its bytes name', () => {
-    expect(routeFile(file('photo.dat', png))).toEqual({
+  it('a file with a wrong or missing extension opens in the editor its bytes name', async () => {
+    expect(await routeFile(file('photo.dat', png))).toEqual({
       kind: 'picture',
       sniffed: { id: 'png', label: 'PNG', kind: 'picture' },
     })
-    expect(routeFile(file('report', zip({ '[Content_Types].xml': '', 'word/a.xml': '' })))?.kind).toBe('docs')
-    expect(routeFile(file('clip.bin', bytes([0, 0, 0, 24], 'ftypisom')))?.kind).toBe('video')
-    expect(routeFile(file('scan', bytes('%PDF-1.4\n%\xe2\xe3')))?.kind).toBe('pdf')
+    expect(
+      (await routeFile(file('report', zip({ '[Content_Types].xml': '', 'word/a.xml': '' }))))?.kind,
+    ).toBe('docs')
+    expect((await routeFile(file('clip.bin', bytes([0, 0, 0, 24], 'ftypisom'))))?.kind).toBe(
+      'video',
+    )
+    expect((await routeFile(file('scan', bytes('%PDF-1.4\n%\xe2\xe3'))))?.kind).toBe('pdf')
     // RTF is text, but its bytes name Docs before the text check
-    expect(routeFile(file('letter', bytes('{\\rtf1 hi}')))?.kind).toBe('docs')
+    expect((await routeFile(file('letter', bytes('{\\rtf1 hi}'))))?.kind).toBe('docs')
     // a name the shell knows wins, and says nothing
-    expect(routeFile(file('photo.png', png))).toEqual({ kind: 'picture' })
-    expect(routeFile(file('notes.txt', png))).toEqual({ kind: 'code' })
+    expect(await routeFile(file('photo.png', png))).toEqual({ kind: 'picture' })
+    expect(await routeFile(file('notes.txt', png))).toEqual({ kind: 'code' })
   })
 
-  it('text opens in Code & Text whatever the extension', () => {
+  it('text opens in Code & Text whatever the extension', async () => {
     const text = bytes('key = value\nname = GladOffice\n')
-    for (const name of ['settings.conf', 'README', 'data.bin', 'archive.rar', 'program.exe', 'x.db'])
-      expect(routeFile(file(name, text)), name).toEqual({ kind: 'code' })
-    expect(routeFile(file('blob', text, 'application/x-unknown'))).toEqual({ kind: 'code' })
+    for (const name of [
+      'settings.conf',
+      'README',
+      'data.bin',
+      'archive.rar',
+      'program.exe',
+      'x.db',
+    ])
+      expect(await routeFile(file(name, text)), name).toEqual({ kind: 'code' })
+    expect(await routeFile(file('blob', text, 'application/x-unknown'))).toEqual({ kind: 'code' })
+    // not UTF-8: the legacy reader, loaded for this file only, says it is text (GBK here)
+    const gbk = bytes('name = ', [0xd6, 0xd0, 0xce, 0xc4], '\n')
+    expect(await routeFile(file('legacy.dat', gbk))).toEqual({ kind: 'code' })
   })
 
-  it('anything else routes to the hex viewer', () => {
+  it('anything else routes to the hex viewer', async () => {
     const binary = bytes([0x00, 0x13, 0x37, 0xff, 0xfe, 0x01, 0x80])
-    expect(routeFile(file('data.bin', binary))).toEqual({ kind: 'hex' })
-    expect(routeFile(file('program', bytes([0x7f], 'ELF', [2, 1, 1, 0])))).toEqual({ kind: 'hex' })
-    expect(routeFile(file('old.rar', bytes('Rar!', [0x1a, 0x07, 0])))).toEqual({ kind: 'hex' })
+    expect(await routeFile(file('data.bin', binary))).toEqual({ kind: 'hex' })
+    expect(await routeFile(file('program', bytes([0x7f], 'ELF', [2, 1, 1, 0])))).toEqual({
+      kind: 'hex',
+    })
+    expect(await routeFile(file('old.rar', bytes('Rar!', [0x1a, 0x07, 0])))).toEqual({
+      kind: 'hex',
+    })
     // the old notice stays for an empty file
-    expect(routeFile(file('empty.bin', new Uint8Array()))).toBeUndefined()
+    expect(await routeFile(file('empty.bin', new Uint8Array()))).toBeUndefined()
   })
 })
