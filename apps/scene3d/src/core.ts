@@ -104,7 +104,12 @@ export interface ViewOptions {
 }
 
 export type { GalleryEntry } from '@gladoffice/scene3d-core/recipe'
-export type { SceneAgentHooks } from '@gladoffice/scene3d-core/agent'
+export type {
+  ModelLibrary,
+  ModelLibraryHit,
+  RenderRequest,
+  SceneAgentHooks,
+} from '@gladoffice/scene3d-core/agent'
 
 /* ---------- the calls into core ---------- */
 
@@ -179,6 +184,8 @@ const recipeModule = () => import('@gladoffice/scene3d-core/recipe')
 export const agentRecipes = (): Promise<RecipeSource> => recipeModule() as Promise<RecipeSource>
 /** `./agent` (the agent surface), loaded on the dock's first call (agent.ts) */
 export const loadAgent = () => import('@gladoffice/scene3d-core/agent')
+/** `./render` for the agent's render tool, loaded on use */
+export const loadRender = () => import('@gladoffice/scene3d-core/render')
 export const galleryList = async () => (await recipeModule()).galleryList()
 export const loadGalleryRecipe = async (id: string): Promise<Recipe> =>
   (await recipeModule()).loadGalleryRecipe(id) as unknown as Promise<Recipe>

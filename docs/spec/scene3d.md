@@ -762,10 +762,15 @@ size, triangles }`. The core never reaches the library itself: the editor passes
   surface then, so neither is in the editor's first open; the shell needs nothing more
   (the dock is generic; `AgentDomain` and Auto thinking already list `scene3d`). The
   editor's hooks: its selection, `editable` until it is disposed, the summary lines from
-  its dictionary (`aiAdded`, `aiRemoved`, `aiChanged`) and `./recipe` loaded on use.
+  its dictionary (`aiAdded`, `aiRemoved`, `aiChanged`), `./recipe` loaded on use, the
+  model library (`ownLibrary`: `@gladoffice/model-library`'s catalogue and search, each
+  GLB fetched from our own host by `modelUrl`) and, where the shell opens tabs, the render
+  tool (`renderPicture` of `./render`, loaded on use, on the Render picture dialog's
+  source; the picture opens with `openNew(file, { background: true })`).
   Acceptance (`apps/scene3d/tests/agent.test.ts`): `the agent surface is created only for
 a mount with an agent session and never imported statically`, `an agent apply is one
-undo step the user can undo`. Hooks: `selection()` (the selected ids), `editable()`,
+undo step the user can undo`, `searches the model library and renders a picture into a
+new background tab`. Hooks: `selection()` (the selected ids), `editable()`,
   `summary(result)` (a step's line in the interface language; English by default: "Added
   2 object(s)", "Removed 1 object(s)", else "Changed the scene"), `recipes`, `library`
   (a `ModelLibrary`) and `render(request)` (the editor renders with `renderPicture` and

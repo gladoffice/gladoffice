@@ -7,7 +7,7 @@
  */
 import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
-import { editorAgent } from './agent'
+import { agentRender, editorAgent, ownLibrary } from './agent'
 import { SceneController } from './controller.svelte'
 import { agentRecipes, createDoc, exportModel, openDoc, type SceneDocLike } from './core'
 import { stringsFor, text, uiLang } from './i18n'
@@ -98,6 +98,17 @@ export async function mountEditor(
             .filter(Boolean)
             .join(', ') || controller.t('aiChanged'),
         recipes: agentRecipes,
+        library: ownLibrary,
+        // the render tool only where the shell opens new tabs
+        ...(context.openNew
+          ? {
+              render: agentRender(
+                () => controller.renderSource(),
+                () => controller.title,
+                (file) => context.openNew!(file, { background: true }),
+              ),
+            }
+          : {}),
       })
     : undefined
 

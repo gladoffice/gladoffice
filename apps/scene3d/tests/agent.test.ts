@@ -27,7 +27,18 @@ vi.mock('@gladoffice/scene3d-core/agent', async (importOriginal) => {
   return importOriginal()
 })
 
+vi.mock('@gladoffice/scene3d-core/render', () => ({
+  renderPicture: async (_source: unknown, options: { width: number; height: number }) => ({
+    bytes: new Uint8Array([1]),
+    mimeType: 'image/png',
+    extension: 'png',
+    width: options.width,
+    height: options.height,
+  }),
+}))
+
 const { mountEditor } = await import('../src/index')
+const openNew = vi.fn()
 
 let handle: EditorHandle | undefined
 let host: HTMLElement
@@ -44,6 +55,7 @@ async function open(agentSessionId?: string) {
     onTitle: vi.fn(),
     request: vi.fn(),
     exportFile: vi.fn(async () => true),
+    openNew,
     ...(agentSessionId ? { agentSessionId } : {}),
   }
   handle = await mountEditor(host, context)
@@ -156,5 +168,26 @@ describe('the agent surface in the editor', () => {
     expect(doc.canUndo).toBe(false)
     // and the run can no longer be undone from the dock
     expect(value(await agent.undoRun({ runId: 'r1' }))).not.toBe('undone')
+  })
+
+  it('searches the model library and renders a picture into a new background tab', async () => {
+    await open('session-3')
+    const agent = handle!.agent!
+    const { manifest } = value(await agent.inspect({}))
+    const tool = (suffix: string) => manifest.tools.find((t) => t.name.endsWith(suffix))!.name
+    value(await agent.beginRun({ runId: 'r2', attachmentIds: [] }))
+    const call = async (name: string, input: Record<string, unknown>) =>
+      value(await agent.execute({ runId: 'r2', call: { id: name, name, input } }))
+    const found = await call(tool('_library_search'), { query: 'chair', limit: 3 })
+    expect(found.isError).toBeFalsy()
+    const hits = (JSON.parse(found.output) as { results: { id: string; category: string }[] })
+      .results
+    expect(hits.length).toBeGreaterThan(0)
+    const rendered = await call(tool('_render'), { width: 640, height: 480 })
+    expect(rendered.isError).toBeFalsy()
+    expect(openNew).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Untitled.png', mimeType: 'image/png' }),
+      { background: true },
+    )
   })
 })

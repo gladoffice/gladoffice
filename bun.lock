@@ -251,6 +251,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/i18n": "*",
+        "@gladoffice/model-library": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/scene3d-core": "*",
         "@gladoffice/ui": "*",
