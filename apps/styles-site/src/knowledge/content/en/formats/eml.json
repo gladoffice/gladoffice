@@ -47,7 +47,7 @@
       "h2": "What an EML file is",
       "paragraphs": [
         "Every email sent over the internet is text in one shared format. An EML file stores one message in that format: the From, To, Subject and Date lines, then the body.",
-        "Thunderbird, Apple Mail and Outlook can save a message as EML, and many mail services let you download a message as an `.eml` file. Mail archives and legal exports often use EML because the file holds the full message."
+        "Thunderbird and Apple Mail can save a message as EML, and many mail services let you download a message as an `.eml` file."
       ],
       "src": [
         "general: RFC 5322; mail client export features"
