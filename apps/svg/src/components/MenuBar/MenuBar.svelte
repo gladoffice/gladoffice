@@ -16,8 +16,6 @@
   } from '../../store/editor-actions'
   import { enterMode } from '../../store/mode'
   import { isEditableTarget } from '../../utils/dom'
-  import ExportDialog from '../ExportDialog/ExportDialog.svelte'
-  import ShortcutsModal from '../ShortcutsModal/ShortcutsModal.svelte'
 
   let { onImportLottie }: { onImportLottie(): void } = $props()
 
@@ -242,19 +240,24 @@
     >
   </div>
 </header>
+<!-- The export dialog (with its exporters) and the shortcuts list load on first use. -->
 {#if exportOpen}
-  <ExportDialog
-    {project}
-    currentTime={editor.playback.currentTime}
-    onClose={() => {
-      exportOpen = false
-    }}
-  />
+  {#await import('../ExportDialog/ExportDialog.svelte') then { default: ExportDialog }}
+    <ExportDialog
+      {project}
+      currentTime={editor.playback.currentTime}
+      onClose={() => {
+        exportOpen = false
+      }}
+    />
+  {/await}
 {/if}
 {#if shortcutsOpen}
-  <ShortcutsModal
-    onClose={() => {
-      shortcutsOpen = false
-    }}
-  />
+  {#await import('../ShortcutsModal/ShortcutsModal.svelte') then { default: ShortcutsModal }}
+    <ShortcutsModal
+      onClose={() => {
+        shortcutsOpen = false
+      }}
+    />
+  {/await}
 {/if}

@@ -19,7 +19,6 @@
     SetKeyframeEasingCommand,
   } from '../../store/track-commands'
   import { isEditableTarget } from '../../utils/dom'
-  import EasingEditor from '../EasingEditor/EasingEditor.svelte'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
   import { findKeyframe, getTimelineTickSpacing, snapKeyframeDelta } from './helpers'
   import TimeRuler from './TimeRuler.svelte'
@@ -750,12 +749,15 @@
   {/if}
 
   {#if easingEditor}
-    <EasingEditor
-      keyframeIds={easingEditor.ids}
-      position={{ x: easingEditor.x, y: easingEditor.y }}
-      onClose={() => {
-        easingEditor = null
-      }}
-    />
+    <!-- loaded on first use -->
+    {#await import('../EasingEditor/EasingEditor.svelte') then { default: EasingEditor }}
+      <EasingEditor
+        keyframeIds={easingEditor.ids}
+        position={{ x: easingEditor.x, y: easingEditor.y }}
+        onClose={() => {
+          easingEditor = null
+        }}
+      />
+    {/await}
   {/if}
 </section>

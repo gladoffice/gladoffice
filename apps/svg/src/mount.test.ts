@@ -291,6 +291,23 @@ describe('SVG editor', () => {
     tab.handle.dispose()
   })
 
+  it('the export dialog and the shortcuts list load on first use', async () => {
+    const tab = await open(svgFile(SOURCE))
+    expect(tab.host.querySelector('.export-dialog-backdrop')).toBeNull()
+    tab.host.querySelector<HTMLButtonElement>('.export-button')!.click()
+    await vi.waitFor(() => {
+      flushSync()
+      expect(tab.host.querySelector('.export-dialog-backdrop')).not.toBeNull()
+    })
+    expect(tab.host.querySelector('.shortcuts-modal')).toBeNull()
+    key(tab, { key: '?' })
+    await vi.waitFor(() => {
+      flushSync()
+      expect(tab.host.querySelector('.shortcuts-modal')).not.toBeNull()
+    })
+    tab.handle.dispose()
+  })
+
   it('leaves no listener behind once disposed', async () => {
     const tab = await open(svgFile(SOURCE))
     tab.handle.dispose()
