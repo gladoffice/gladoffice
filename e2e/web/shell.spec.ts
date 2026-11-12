@@ -417,6 +417,7 @@ test('Home count buttons open their libraries and return with Back', async ({ pa
       ['slides', /templates$/, 'Presentation', '#/templates?category=presentation'],
       ['design', /templates$/, 'Template library', '#/templates'],
       ['web', /templates$/, 'Website', '#/templates?category=website'],
+      ['movie', /templates$/, 'Landscape Video', '#/templates?category=video'],
       ['music', /pieces$/, 'Music library', '#/music-library'],
     ] as const) {
       const slot = page.locator(`.create-slot:has(.create-card.${id})`)

@@ -112,8 +112,10 @@ automatic step in a video`.
   `clip`). The viewers' Video tile (playing a file) is a different thing and stays: the
   shell's id `video` (its tile, CSS class, `label_video`, Open with) is the Video viewer's
   kind, so the card, its tile and its strings use `movie`, and the viewer's New link is
-  `/new/player` (viewers.md). The card has no template count and a video tab no File ›
-  New from template… for now.
+  `/new/player` (viewers.md). Like Website & App, the card counts its templates (the
+  `video`, `mobile-video` and `social-story` categories, which open as videos) and its
+  count, like File › New from template… in a video tab, opens the gallery on Landscape
+  Video (`category=video`; shell.md, Home › Create).
 - **Names.** Kind name and card title "Video" (`label_movie`), New "New Video"
   (`action_movie`), description "Animated videos with a timeline and sound"
   (`description_movie`), a new one "Untitled video" (`untitled_movie`). A design tab
@@ -321,9 +323,22 @@ export is described (no licence text needed for a format).
   - In the editor: a video document's Uploads panel has **Import HyperFrames
     composition**, and a composition dropped on it imports too; the scene is added after
     the last scene, fitted to the document's size, its sounds moved to the scene's start.
-    The shell's File › Open of an `.html`/`.zip` composition (routing it to a new video
-    document) is the shell's to wire: `@gladoffice/artboard/hyperframes` exports
-    `isHyperFramesComposition(text | bytes)` and `importHyperFrames(file)`.
+    The shell's File › Open and drop (`openFile`) route a composition to a new video
+    document: `apps/web/src/hyperframes.ts` sniffs without loading editor code (an
+    `.html`/`.htm` file's first 256 KiB for a `data-composition-id` root; for a `.zip`,
+    its central directory for `index.html` at the top or one folder down, and only that
+    entry's first 256 KiB, inflated with the browser's `DecompressionStream`), then loads
+    `@gladoffice/artboard/hyperframes` (`importHyperFrames`) and the model's `serializeDoc`
+    and opens the result as a new, unnamed `.glad` video named after the file, whose first
+    save asks where. What was left out is listed in the shell's notice ("Opened “…” as a
+    new video. Left out: …"; the pptx import strip is per slide and does not fit). Every
+    other `.html` and `.zip` keeps its routing (Code & Text, the archive viewer) and loads
+    none of the import. Acceptance (`apps/web/tests/workspace-hyperframes.test.ts`): `an
+    html file with a composition root opens as a video document`, `an ordinary html file
+    opens as before`, `a zip with a composition index opens as a video document`; E2E
+    (`e2e/web/hyperframes.spec.ts`): `File › Open of a composition opens a new video
+    document`; budget (`tools/tests/check-web-build.test.mjs`): `the HyperFrames import
+    loads only when a composition is opened`.
 - **Keyframes effect** (`animation/effects/keyframes.ts`, id `keyframes`, group
   `emphasis`, label "Custom motion"): plays a list of keyframes (`offset` 0–1, `x`, `y`
   px, `scale`, `rotate` deg, `opacity`, an easing id) kept in `params.kf` as JSON; shown

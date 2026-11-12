@@ -432,7 +432,7 @@
                 ></span
               ><span class="card-description">{t(`description_${id}`)}</span></a
             >
-            {#if id === 'slides' || id === 'design' || id === 'web'}
+            {#if id === 'slides' || id === 'design' || id === 'web' || id === 'movie'}
               <a
                 class="card-templates {id}"
                 href={libraryRoute(id)}

@@ -350,6 +350,8 @@ describe('Open with', () => {
     expect(categoryGalleryRoute('slides')).toBe('#/templates?category=presentation')
     expect(categoryGalleryRoute('web')).toBe('#/templates?category=website')
     expect(categoryGalleryRoute('design')).toBe('#/templates')
+    // Video's gallery: the video category (its count also takes mobile video and stories)
+    expect(categoryGalleryRoute('movie')).toBe('#/templates?category=video')
     expect(categoryGalleryRoute('docs')).toBeUndefined()
   })
 })
