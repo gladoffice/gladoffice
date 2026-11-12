@@ -1,0 +1,284 @@
+// SPDX-License-Identifier: Apache-2.0
+// Pure bone edits (docs/spec/svg-bones.md, Editing): project in, new project out.
+// A refused or empty edit returns the same project object, so a command can skip it.
+import {
+  applyMatrix,
+  compensateTransformForAnchor,
+  decomposeMatrix,
+  findParentId,
+  getNodeParentWorldMatrix,
+  invertMatrix,
+  matrixForTransform,
+  multiplyMatrices,
+} from '../model/geometry'
+import type { Matrix } from '../model/geometry'
+import type { NodeId, Vec2 } from '../model/types'
+import { boneWorldMatrices, IDENTITY, isBoneDescendant, isIdentityMatrix, setupPose } from './pose'
+import type { Bone, BoneId, BoneLocal, BoneNode, BoneProject, IkConstraint } from './types'
+
+type BoneSetupPatch = Partial<Pick<Bone, 'x' | 'y' | 'rotation' | 'length'>>
+
+function setupWorld(project: BoneProject): Map<BoneId, Matrix> {
+  return boneWorldMatrices(project, setupPose(project))
+}
+
+function matrixAngle(matrix: Matrix): number {
+  return (Math.atan2(matrix.b, matrix.a) * 180) / Math.PI
+}
+
+/** The local values that put a bone at `world` under a parent at `parentWorld`; rotation near `near`. */
+function localFor(parentWorld: Matrix, world: Matrix, near: number): BoneLocal {
+  const local = multiplyMatrices(invertMatrix(parentWorld) ?? IDENTITY, world)
+  const rotation = matrixAngle(local)
+  return { x: local.e, y: local.f, rotation: rotation + 360 * Math.round((near - rotation) / 360) }
+}
+
+function withBones(project: BoneProject, bones: Record<BoneId, Bone>): BoneProject {
+  return { ...project, bones }
+}
+
+/** The tip of a bone in the setup pose, in artboard space (for snapping a new child to it). */
+export function boneTip(project: BoneProject, boneId: BoneId): Vec2 | null {
+  const bone = project.bones?.[boneId]
+  const world = setupWorld(project).get(boneId)
+  return bone && world ? applyMatrix(world, { x: bone.length, y: 0 }) : null
+}
+
+/** A bone from `from` (its pivot) to `to` (its tip), both in artboard space. */
+export function addBone(
+  project: BoneProject,
+  bone: { id: BoneId; name: string; parentId: BoneId | null; from: Vec2; to: Vec2 },
+): BoneProject {
+  const bones = project.bones ?? {}
+  const parentId = bone.parentId && bones[bone.parentId] ? bone.parentId : null
+  const parentWorld = (parentId && setupWorld(project).get(parentId)) || IDENTITY
+  const pivot = applyMatrix(invertMatrix(parentWorld) ?? IDENTITY, bone.from)
+  const dx = bone.to.x - bone.from.x
+  const dy = bone.to.y - bone.from.y
+  const length = Math.hypot(dx, dy)
+  const rotation = length === 0 ? 0 : (Math.atan2(dy, dx) * 180) / Math.PI - matrixAngle(parentWorld)
+  return {
+    ...project,
+    bones: { ...bones, [bone.id]: { id: bone.id, name: bone.name, parentId, x: pivot.x, y: pivot.y, rotation, length } },
+    boneOrder: [...(project.boneOrder ?? []).filter((id) => id !== bone.id), bone.id],
+  }
+}
+
+export function renameBone(project: BoneProject, boneId: BoneId, name: string): BoneProject {
+  const bone = project.bones?.[boneId]
+  if (!bone || bone.name === name) return project
+  return withBones(project, { ...project.bones, [boneId]: { ...bone, name } })
+}
+
+function detachIds(project: BoneProject, ids: Set<NodeId>): BoneProject {
+  if (ids.size === 0) return project
+  const nodes = { ...project.nodes }
+  for (const id of ids) {
+    const { boneId: _boneId, ...node } = nodes[id] as BoneNode & { boneId?: BoneId }
+    nodes[id] = node as BoneNode
+  }
+  return { ...project, nodes }
+}
+
+/**
+ * Deletes a bone: its children move to its parent keeping their world place, its parts are
+ * detached (they keep the setup look), its tracks and every IK constraint using it go.
+ */
+export function removeBone(project: BoneProject, boneId: BoneId): BoneProject {
+  const bones = project.bones ?? {}
+  const bone = bones[boneId]
+  if (!bone) return project
+  const world = setupWorld(project)
+  const parentId = bone.parentId && bones[bone.parentId] ? bone.parentId : null
+  const parentWorld = (parentId && world.get(parentId)) || IDENTITY
+
+  const nextBones: Record<BoneId, Bone> = {}
+  for (const [id, item] of Object.entries(bones)) {
+    if (id === boneId) continue
+    nextBones[id] = item.parentId === boneId
+      ? { ...item, parentId, ...localFor(parentWorld, world.get(id)!, item.rotation) }
+      : item
+  }
+  const parts = new Set(Object.values(project.nodes).filter((node) => node.boneId === boneId).map((node) => node.id))
+  return {
+    ...detachIds(project, parts),
+    bones: nextBones,
+    boneOrder: (project.boneOrder ?? []).filter((id) => id !== boneId),
+    tracks: project.tracks.filter((track) => track.boneId !== boneId),
+    ik: (project.ik ?? []).filter((constraint) => constraint.targetId !== boneId && !constraint.boneIds.includes(boneId)),
+  }
+}
+
+/** Moves a bone under `parentId` (null: a root) keeping its world place; refuses its own descendant. */
+export function reparentBone(project: BoneProject, boneId: BoneId, parentId: BoneId | null): BoneProject {
+  const bones = project.bones ?? {}
+  const bone = bones[boneId]
+  if (!bone || bone.parentId === parentId) return project
+  if (parentId !== null && (!bones[parentId] || parentId === boneId || isBoneDescendant(project, parentId, boneId))) return project
+  const world = setupWorld(project)
+  const parentWorld = (parentId && world.get(parentId)) || IDENTITY
+  return withBones(project, {
+    ...bones,
+    [boneId]: { ...bone, parentId, ...localFor(parentWorld, world.get(boneId)!, bone.rotation) },
+  })
+}
+
+/** The attached nodes of `boneIds` that are not inside another of them (those move with their group). */
+function outermostParts(project: BoneProject, boneIds: Set<BoneId>): BoneNode[] {
+  const parts = Object.values(project.nodes).filter((node) => node.boneId && boneIds.has(node.boneId))
+  const ids = new Set(parts.map((node) => node.id))
+  return parts.filter((node) => {
+    const seen = new Set<NodeId>([node.id])
+    let parent = findParentId(project, node.id)
+    while (parent && !seen.has(parent)) {
+      if (ids.has(parent)) return false
+      seen.add(parent)
+      parent = findParentId(project, parent)
+    }
+    return true
+  })
+}
+
+/** `M' = P⁻¹ · Δ · P · M`: the node carried rigidly by `delta` (artboard space), its anchor kept. */
+function carryNode(project: BoneProject, node: BoneNode, delta: Matrix): BoneNode {
+  const parent = getNodeParentWorldMatrix(project, node.id)
+  const parentInverse = invertMatrix(parent)
+  if (!parentInverse) return node
+  const matrix = multiplyMatrices(
+    multiplyMatrices(multiplyMatrices(parentInverse, delta), parent),
+    matrixForTransform(node.transform),
+  )
+  const { transform } = decomposeMatrix(matrix)
+  return {
+    ...node,
+    transform: compensateTransformForAnchor(transform, node.transform.anchorX, node.transform.anchorY),
+  }
+}
+
+/**
+ * Changes a bone's setup values. `carry: true` carries its parts and those of its descendants
+ * rigidly (children follow by the hierarchy); `carry: false` (Alt) moves only the bone: its
+ * children keep their world place and the parts stay where they are.
+ */
+export function setBoneSetup(
+  project: BoneProject,
+  boneId: BoneId,
+  patch: BoneSetupPatch,
+  options: { carry: boolean },
+): BoneProject {
+  const bones = project.bones ?? {}
+  const bone = bones[boneId]
+  if (!bone) return project
+  const changed = { ...bone, ...patch }
+  const next = withBones(project, { ...bones, [boneId]: changed })
+  const before = setupWorld(project)
+  const after = setupWorld(next)
+
+  if (!options.carry) {
+    const nextBones = { ...next.bones }
+    const boneAfter = after.get(boneId)!
+    for (const [id, item] of Object.entries(bones)) {
+      if (item.parentId === boneId && id !== boneId) {
+        nextBones[id] = { ...item, ...localFor(boneAfter, before.get(id)!, item.rotation) }
+      }
+    }
+    return withBones(next, nextBones)
+  }
+
+  const delta = multiplyMatrices(after.get(boneId)!, invertMatrix(before.get(boneId)!) ?? IDENTITY)
+  if (isIdentityMatrix(delta, 1e-12)) return next
+  const subtree = new Set([boneId, ...Object.keys(bones).filter((id) => isBoneDescendant(project, id, boneId))])
+  const parts = outermostParts(project, subtree)
+  if (parts.length === 0) return next
+  const nodes = { ...project.nodes }
+  for (const node of parts) nodes[node.id] = carryNode(project, node, delta)
+  return { ...next, nodes }
+}
+
+/** Puts a bone's pivot at `point` (artboard space) in the setup pose. */
+export function moveBoneTo(
+  project: BoneProject,
+  boneId: BoneId,
+  point: Vec2,
+  options: { carry: boolean },
+): BoneProject {
+  const bone = project.bones?.[boneId]
+  if (!bone) return project
+  const parentWorld = (bone.parentId && setupWorld(project).get(bone.parentId)) || IDENTITY
+  const local = applyMatrix(invertMatrix(parentWorld) ?? IDENTITY, point)
+  return setBoneSetup(project, boneId, { x: local.x, y: local.y }, options)
+}
+
+/** Attaches existing nodes to an existing bone. */
+export function attachNodes(project: BoneProject, nodeIds: NodeId[], boneId: BoneId): BoneProject {
+  if (!project.bones?.[boneId]) return project
+  const ids = nodeIds.filter((id) => project.nodes[id] && project.nodes[id].boneId !== boneId)
+  if (ids.length === 0) return project
+  const nodes = { ...project.nodes }
+  for (const id of ids) nodes[id] = { ...nodes[id], boneId }
+  return { ...project, nodes }
+}
+
+export function detachNodes(project: BoneProject, nodeIds: NodeId[]): BoneProject {
+  return detachIds(project, new Set(nodeIds.filter((id) => project.nodes[id]?.boneId !== undefined)))
+}
+
+/**
+ * A constraint for `boneId` and its parent (or the bone alone when it has none or `oneBone`),
+ * with a new zero-length root target bone, `<bone> target`, at the chain's tip. The bend
+ * follows the limb as drawn, so adding IK moves nothing. Refused when a bone of the chain is
+ * already in a constraint.
+ */
+export function addIk(
+  project: BoneProject,
+  options: { id: string; targetId: BoneId; boneId: BoneId; oneBone?: boolean },
+): BoneProject {
+  const bones = project.bones ?? {}
+  const bone = bones[options.boneId]
+  if (!bone || bones[options.targetId]) return project
+  const parentId = !options.oneBone && bone.parentId && bones[bone.parentId] ? bone.parentId : null
+  const boneIds: IkConstraint['boneIds'] = parentId ? [parentId, bone.id] : [bone.id]
+  const used = new Set((project.ik ?? []).flatMap((constraint) => constraint.boneIds))
+  if (boneIds.some((id) => used.has(id))) return project
+
+  const world = setupWorld(project)
+  const tip = applyMatrix(world.get(bone.id)!, { x: bone.length, y: 0 })
+  let bend: 1 | -1 = 1
+  if (parentId) {
+    const pivot = applyMatrix(world.get(parentId)!, { x: 0, y: 0 })
+    const elbow = applyMatrix(world.get(bone.id)!, { x: 0, y: 0 })
+    const cross = (tip.x - pivot.x) * (elbow.y - pivot.y) - (tip.y - pivot.y) * (elbow.x - pivot.x)
+    if (cross < 0) bend = -1
+  }
+  const target: Bone = {
+    id: options.targetId,
+    name: `${bone.name} target`,
+    parentId: null,
+    x: tip.x,
+    y: tip.y,
+    rotation: 0,
+    length: 0,
+  }
+  return {
+    ...project,
+    bones: { ...bones, [target.id]: target },
+    boneOrder: [...(project.boneOrder ?? []), target.id],
+    ik: [...(project.ik ?? []), { id: options.id, name: `${bone.name} IK`, boneIds, targetId: target.id, bend }],
+  }
+}
+
+/** Removes a constraint; its target bone stays. */
+export function removeIk(project: BoneProject, ikId: string): BoneProject {
+  const ik = project.ik ?? []
+  if (!ik.some((constraint) => constraint.id === ikId)) return project
+  return { ...project, ik: ik.filter((constraint) => constraint.id !== ikId) }
+}
+
+export function flipIkBend(project: BoneProject, ikId: string): BoneProject {
+  const ik = project.ik ?? []
+  if (!ik.some((constraint) => constraint.id === ikId)) return project
+  return {
+    ...project,
+    ik: ik.map((constraint) => (constraint.id === ikId ? { ...constraint, bend: constraint.bend === 1 ? -1 : 1 } : constraint)),
+  }
+}

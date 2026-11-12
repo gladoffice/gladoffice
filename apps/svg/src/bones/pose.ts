@@ -35,12 +35,28 @@ export function orderedBoneIds(project: BoneProject): BoneId[] {
   return [...new Set(ids)]
 }
 
-/** The constraints that can be solved: bones and target exist, the chain is linked, the target is outside it. */
+/** True when `ancestorId` is on the parent chain of `id`. */
+export function isBoneDescendant(project: BoneProject, id: BoneId, ancestorId: BoneId): boolean {
+  const bones = project.bones ?? {}
+  const seen = new Set<BoneId>()
+  let current = bones[id]?.parentId ?? null
+  while (current && !seen.has(current)) {
+    if (current === ancestorId) return true
+    seen.add(current)
+    current = bones[current]?.parentId ?? null
+  }
+  return false
+}
+
+/**
+ * The constraints that can be solved: bones and target exist, the chain is linked, and the
+ * target is neither in the chain nor carried by it.
+ */
 export function validIk(project: BoneProject): IkConstraint[] {
   const bones = project.bones ?? {}
   return (project.ik ?? []).filter((constraint) => {
-    if (!bones[constraint.targetId] || constraint.boneIds.includes(constraint.targetId)) return false
-    if (!constraint.boneIds.every((id) => bones[id])) return false
+    if (!bones[constraint.targetId] || !constraint.boneIds.every((id) => bones[id])) return false
+    if (constraint.boneIds.some((id) => id === constraint.targetId || isBoneDescendant(project, constraint.targetId, id))) return false
     return constraint.boneIds.length === 1 || bones[constraint.boneIds[1]].parentId === constraint.boneIds[0]
   })
 }
