@@ -28,7 +28,8 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   **Code & Text** stays the default (source with a preview), then **SVG** (edit as a
   drawing), then **Picture** (rasterised). File › Open with and Home's recent files offer
   the three, and the choice is remembered per format (`gladoffice-svg-editor`), like
-  Markdown and CSV. `image/svg+xml` files without a name follow the same choice. No strip
+  Markdown and CSV. `image/svg+xml` files without a `.svg` name follow the same choice
+  (`fileKind` maps the type to Code & Text, the default). No strip
   above the tab (the strip stays for Markdown and CSV only).
   Owner to confirm: whether the SVG editor becomes the default for `.svg` once it is stable.
 - **Tabs, icon:** the tile glyph and the tab icon are Lucide's `PenTool` (vendored like the
