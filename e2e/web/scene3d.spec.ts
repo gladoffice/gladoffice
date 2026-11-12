@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The 3D editor (docs/spec/scene3d.md, The editor): a new scene from Home gets a cube and a
 // light and saves as GLB; a GLB opens in the viewer and moves to the editor; a parametric
-// table follows its slider; Render picture exports a PNG.
+// table follows its slider; Render picture exports a PNG; Add frames what it adds.
 import { expect, test, type Page } from '@playwright/test'
 import { dropFile, fallbackFileApis, saveDownload } from './helpers'
 
@@ -96,4 +96,59 @@ test('Render picture exports a PNG', async ({ page }) => {
   await dialog.locator('[data-testid="render-start"]').click()
   const file = await download
   expect(file.suggestedFilename()).toMatch(/\.png$/)
+})
+
+/** the canvas as drawn once two screenshots in a row agree */
+async function steadyShot(canvas: ReturnType<Page['locator']>) {
+  let last = await canvas.screenshot()
+  await expect
+    .poll(async () => {
+      const next = await canvas.screenshot()
+      const same = next.equals(last)
+      last = next
+      return same
+    })
+    .toBe(true)
+  return last
+}
+
+test('adding the small Mug frames it', async ({ page }) => {
+  // owner decision 2026-11-12 (scene3d.md, The editor): Add frames what it adds, so the
+  // 8 cm Mug is not tiny; its share of the canvas is what changes when it is hidden
+  const root = await newScene(page)
+  await add(root, 'Mug')
+  const canvas = root.locator('.s3-viewport canvas')
+  const shown = await steadyShot(canvas)
+  const row = root.getByRole('treeitem').filter({ hasText: 'Mug' })
+  await row.getByRole('button', { name: 'Hide', exact: true }).click()
+  await expect(row.getByRole('button', { name: 'Show', exact: true })).toBeVisible()
+  await expect.poll(async () => (await canvas.screenshot()).equals(shown)).toBe(false)
+  const hidden = await steadyShot(canvas)
+  const share = await page.evaluate(
+    async ([a, b]) => {
+      const pixels = async (base64: string) => {
+        const bitmap = await createImageBitmap(
+          await (await fetch(`data:image/png;base64,${base64}`)).blob(),
+        )
+        const c = new OffscreenCanvas(bitmap.width, bitmap.height)
+        const g = c.getContext('2d')!
+        g.drawImage(bitmap, 0, 0)
+        return g.getImageData(0, 0, bitmap.width, bitmap.height).data
+      }
+      const [x, y] = await Promise.all([pixels(a!), pixels(b!)])
+      let changed = 0
+      for (let i = 0; i < x.length; i += 4)
+        if (
+          Math.abs(x[i]! - y[i]!) +
+            Math.abs(x[i + 1]! - y[i + 1]!) +
+            Math.abs(x[i + 2]! - y[i + 2]!) >
+          24
+        )
+          changed++
+      return changed / (x.length / 4)
+    },
+    [shown.toString('base64'), hidden.toString('base64')],
+  )
+  // framed, the mug fills a good part of the view (unframed it was under 1 %)
+  expect(share).toBeGreaterThan(0.05)
 })
