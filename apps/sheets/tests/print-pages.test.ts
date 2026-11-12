@@ -11,7 +11,12 @@ import {
 } from '../src/renderer/print-html'
 import { countPages, pageStarts } from '../src/renderer/print-scale'
 import type { EffectivePageSetup } from '../src/renderer/print-settings'
-import { buildPrintPages, gladofficeFamilies, type AreaMetrics } from '../src/web/print-pages'
+import {
+  buildPrintPages,
+  gladofficeFamilies,
+  officeAliasRules,
+  type AreaMetrics,
+} from '../src/web/print-pages'
 
 const PT = 96 / 72
 const round = (value: number) => Math.round(value * 100) / 100
@@ -281,5 +286,30 @@ describe('GladOffice fonts in the print frame', () => {
       `<td style="font-family:'Calibri',Calibri,Arial,sans-serif">b</td>` +
       `<td style="font-family:'Pacifico',Calibri,sans-serif">c</td>`
     expect(gladofficeFamilies(html, { Pacifico: {}, Inter: {} })).toEqual(['Pacifico'])
+  })
+
+  it('the print frame lays Calibri and Aptos out in Carlito when they are not installed', () => {
+    // docs/spec/fonts.md, Sheets: the grid's aliases (styles.css), so printed text is laid
+    // out in the face the grid measures and draws with
+    const rules = officeAliasRules('https://example.test/app/')
+    const faces = rules.match(/@font-face\s*\{[^}]*\}/g) ?? []
+    const of = (family: string) => faces.filter((face) => face.includes(`font-family:'${family}'`))
+    for (const family of ['Calibri', 'Aptos']) {
+      const own = of(family)
+      // regular, bold, italic, bold italic
+      expect(own).toHaveLength(4)
+      for (const face of own) {
+        // an installed face first, then the bundled Carlito at an absolute URL
+        expect(face.indexOf(`local('${family}`)).toBeGreaterThan(-1)
+        expect(face.indexOf(`local('${family}`)).toBeLessThan(face.indexOf('url('))
+        expect(face).toMatch(/url\('https:\/\/example\.test\/[^']*Carlito[^']*\.woff2'\)/)
+      }
+    }
+    expect(
+      of('Calibri').some((face) => /font-weight:\s*700/.test(face) && /Carlito-Bold\b/.test(face)),
+    ).toBe(true)
+    expect(
+      of('Aptos').some((face) => /font-style:\s*italic/.test(face) && /Carlito-Italic/.test(face)),
+    ).toBe(true)
   })
 })

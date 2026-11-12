@@ -541,7 +541,10 @@ script fallbacks).
     Univer's measurements in that font, resets every sheet's cell layout and redraws.
   - xlsx stores the name (unchanged).
   - The print frame carries `@font-face` rules for the GladOffice fonts the printed range
-    uses.
+    uses, and the grid's aliases for Calibri and Aptos (the installed face, else the
+    bundled Carlito, 2026-11-12): the same face the grid measures and draws with.
+    Without them a machine lacking Calibri laid the page out in Arial's wider metrics,
+    and Export PDF stretched Carlito to Arial's widths.
   - Export PDF takes each family's bytes from `sfntBytes` (a GladOffice font, or a
     device font once access is granted and its license allows embedding). A family
     without bytes keeps its metric-compatible face, and the status message names it.
@@ -606,6 +609,8 @@ Acceptance:
 - `Sheets redraws cells in a GladOffice font once it has loaded`
 - `a cell pasted in a GladOffice font draws in that font`
 - `a workbook naming a GladOffice font prints in that font`
+- `the print frame lays Calibri and Aptos out in Carlito when they are not installed`
+  (unit, `apps/sheets/tests/print-pages.test.ts`)
 - `a design may use a device font with a warning; a template may not`
 - `an installed family draws in its device face and is not reported missing`
 - `the PDF editor embeds a subset of a GladOffice or device font, never the whole file`

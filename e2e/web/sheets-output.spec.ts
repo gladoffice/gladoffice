@@ -239,3 +239,29 @@ test('a WebP picture in a workbook saves as a JPEG or PNG', async ({ page }, tes
   expect(rels ?? '').not.toContain('.webp')
   expect(await zip.file('[Content_Types].xml')!.async('string')).toContain('Extension="jpg"')
 })
+
+test('the print frame lays Calibri out in Carlito when Calibri is not installed', async ({
+  page,
+}) => {
+  // docs/spec/fonts.md, Sheets: the print frame carries the grid's Calibri alias, so the
+  // printed text has Carlito's (Calibri's) widths, not those of an Arial fallback, which
+  // runs about 9% wider and once cut text running past the last column short
+  const frame = await openSheet(page, 'fonts.csv')
+  await fileMenu(frame, /^Print/)
+  const printed = frame.frameLocator('iframe.sheets-print')
+  await expect(printed.locator('.sheet-page').first()).toContainText('Item 1')
+  const widths = await printed.locator('body').evaluate((body) => {
+    const width = (family: string) => {
+      const span = body.ownerDocument.createElement('span')
+      span.style.cssText = `font: 20pt ${family}; white-space: nowrap; position: absolute`
+      span.textContent = 'The quick brown fox jumps over the lazy dog'
+      body.append(span)
+      const result = span.getBoundingClientRect().width
+      span.remove()
+      return result
+    }
+    return { calibri: width('Calibri'), arial: width('Arial') }
+  })
+  expect(widths.calibri).toBeGreaterThan(0)
+  expect(widths.calibri).toBeLessThan(widths.arial * 0.95)
+})

@@ -13,6 +13,10 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
  * frame carries `@font-face` rules for the GladOffice fonts the layout names
  * (docs/spec/fonts.md, Sheets).
  */
+import carlitoBoldItalic from '@gladoffice/ui/fonts/Carlito-BoldItalic.woff2?url'
+import carlitoBold from '@gladoffice/ui/fonts/Carlito-Bold.woff2?url'
+import carlitoItalic from '@gladoffice/ui/fonts/Carlito-Italic.woff2?url'
+import carlito from '@gladoffice/ui/fonts/Carlito-Regular.woff2?url'
 import type { WorkbookExportPdfRequest } from '../shared/desktop-api'
 import { paperInches } from '../renderer/print-html'
 import { pageStarts } from '../renderer/print-scale'
@@ -307,6 +311,36 @@ async function fontFaceRules(families: readonly string[]): Promise<string> {
   return rules.join('\n')
 }
 
+/** The families the grid draws in Carlito when they are not installed (styles.css). */
+const OFFICE_ALIASES = ['Calibri', 'Aptos'] as const
+
+/**
+ * The grid's aliases for Calibri and Aptos, for the print frame: the installed face,
+ * else the bundled Carlito (docs/spec/fonts.md, Sheets). Without them a machine
+ * lacking Calibri lays the pages out in Arial's wider metrics, not in the face the
+ * grid measures and draws with.
+ */
+export function officeAliasRules(baseUri: string): string {
+  const faces = [
+    { weight: 400, style: 'normal', local: '', url: carlito },
+    { weight: 700, style: 'normal', local: ' Bold', url: carlitoBold },
+    { weight: 400, style: 'italic', local: ' Italic', url: carlitoItalic },
+    { weight: 700, style: 'italic', local: ' Bold Italic', url: carlitoBoldItalic },
+  ]
+  return OFFICE_ALIASES.flatMap((family) =>
+    faces.map((face) => {
+      const locals = [...new Set([family, 'Calibri', 'Carlito'])]
+        .map((name) => `local('${name}${face.local}')`)
+        .join(', ')
+      return (
+        `@font-face { font-family:'${family}'; font-weight:${face.weight}; ` +
+        `font-style:${face.style}; font-display:block; ` +
+        `src:${locals}, url('${new URL(face.url, baseUri).href}') format('woff2'); }`
+      )
+    }),
+  ).join('\n')
+}
+
 /** Waits for the GladOffice faces the frame's text needs, at regular and bold weight. */
 async function loadFrameFonts(doc: Document, families: readonly string[]): Promise<void> {
   const text = doc.body?.textContent ?? ''
@@ -364,15 +398,17 @@ async function layOut(request: PrintRequest, className: string): Promise<HTMLIFr
   try {
     const { HOSTED } = await import('@gladoffice/fonts')
     const families = gladofficeFamilies(request.html, HOSTED)
-    const rules = await fontFaceRules(families)
+    const rules = `${officeAliasRules(document.baseURI)}\n${await fontFaceRules(families)}`
     // the rules travel to the pages document with the source's head
-    const html = rules
-      ? request.html.replace(/<\/head>/i, `<style data-gladoffice-fonts>${rules}</style></head>`)
-      : request.html
+    const html = request.html.replace(
+      /<\/head>/i,
+      `<style data-gladoffice-fonts>${rules}</style></head>`,
+    )
+    const loaded = [...OFFICE_ALIASES, ...families]
     const source = await load(frame, html)
-    await loadFrameFonts(source, families)
+    await loadFrameFonts(source, loaded)
     const pages = await load(frame, buildPrintPages(source, request))
-    await loadFrameFonts(pages, families)
+    await loadFrameFonts(pages, loaded)
     return frame
   } catch (error) {
     if (className !== FRAME_CLASS) frame.remove()
