@@ -3,6 +3,7 @@
 <!-- Insert > Recommended Charts: ranked suggestions, each with a mini preview
      sketched from the selection; one click inserts. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type {
     ChartRecommendations,
     RecommendedKind,
@@ -55,7 +56,7 @@
             chrome.closeDialog()
           }}
         >
-          {@html chartPreviewSvg(item.kind, recommendations.parsed)}
+          {@html trustedHtml(chartPreviewSvg(item.kind, recommendations.parsed))}
           <strong>{t(KIND_LABEL[item.kind])}</strong>
           <span>{t(REASON_LABEL[item.reason])}</span>
         </button>

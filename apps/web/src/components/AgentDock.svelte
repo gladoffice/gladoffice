@@ -3,6 +3,7 @@
      Loaded lazily once a provider is configured; stays mounted afterwards so every
      tab keeps its conversation and Undo run after Forget. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { onDestroy, untrack } from 'svelte'
   import { format } from '@gladoffice/i18n'
   import AgentPanel from '@gladoffice/ai-web/AgentPanel.svelte'
@@ -307,7 +308,7 @@
         class="icon-button"
         aria-label={t('agentDockClose')}
         title={t('agentDockClose')}
-        onclick={closeAgentDock}>{@html icon('close')}</button
+        onclick={closeAgentDock}>{@html trustedHtml(icon('close'))}</button
       >
     </div>
   {/if}

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
   import { notices, dismiss, noticeText } from '../lib/notices.svelte'
@@ -42,7 +43,7 @@
         >
       {/if}
       <button class="icon-button" aria-label={t('dismiss')} onclick={() => dismiss(notice.id)}
-        >{@html icon('close')}</button
+        >{@html trustedHtml(icon('close'))}</button
       >
     </div>
   {/each}

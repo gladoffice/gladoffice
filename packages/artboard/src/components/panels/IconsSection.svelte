@@ -10,6 +10,7 @@
 </script>
 
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { QrCode, Search } from 'lucide'
   import { t } from '../../i18n'
   import { ICON_WEIGHTS } from '../../types'
@@ -175,7 +176,7 @@
             <Icon icon={lucide[name]} size={20} strokeWidth={1.75} />
           {:else if phosphor?.icons.has(name)}
             <svg width="20" height="20" viewBox="0 0 256 256" aria-hidden="true"
-              >{@html preview(name)}</svg
+              >{@html trustedHtml(preview(name))}</svg
             >
           {/if}
         </button>

@@ -2,6 +2,7 @@
 <!-- The desktop window's own buttons at the end of the top bar, on Windows and Linux
      (docs/spec/shell.md, Header, The bar is the title bar; docs/spec/desktop.md, Window frame). -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { windowCommand } from '@gladoffice/platform'
   import { icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
@@ -32,20 +33,21 @@
     type="button"
     aria-label={minimizeLabel}
     title={minimizeLabel}
-    onclick={() => void windowCommand('minimize')}>{@html icon('minimize')}</button
+    onclick={() => void windowCommand('minimize')}>{@html trustedHtml(icon('minimize'))}</button
   >
   <button
     class="window-control"
     type="button"
     aria-label={toggleLabel}
     title={toggleLabel}
-    onclick={() => void toggle()}>{@html icon(maximized ? 'restore' : 'maximize')}</button
+    onclick={() => void toggle()}
+    >{@html trustedHtml(icon(maximized ? 'restore' : 'maximize'))}</button
   >
   <button
     class="window-control window-close"
     type="button"
     aria-label={closeLabel}
     title={closeLabel}
-    onclick={() => void windowCommand('close')}>{@html icon('close')}</button
+    onclick={() => void windowCommand('close')}>{@html trustedHtml(icon('close'))}</button
   >
 </div>
