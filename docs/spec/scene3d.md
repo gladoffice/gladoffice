@@ -96,13 +96,19 @@ tokens for background and grid. The editor adds through options, not a second cl
 - Helpers for lights and cameras (three.js helpers) are drawn in the editor only and are
   never exported or rendered.
 
-The API: `new SceneView(root, { lights?, helpers?, ground?, onTransform? })` (`ground`: a
-fixed 20 m grid at y = 0 and Reset view framing the whole scene, for the editor; the
-viewer passes no options), `attach(host)`, `resetView()`, `setView('front' | 'right' |
-'top')`, `frame(ids?)` (the selection, or the whole scene), `setWireframe`, `setGrid`,
+The API: `new SceneView(root, { lights?, helpers?, ground?, accent?, keys?, onTransform? })`
+(`ground`: a fixed 20 m grid at y = 0 and Reset view framing the whole scene, for the
+editor; `accent`: the colour token of the selection outline, read with the theme, by
+default `--accent`, the editor's `--kind-scene3d-accent`; `keys: false` leaves the arrow
+keys to the editor, which nudges with them; the viewer passes no options), `attach(host)`, `resetView()`, `setView('front' | 'right' |
+'top')`, `frame(ids?)` (the selection, or the whole scene), `setWireframe`,
+`setShading('solid' | 'wireframe' | 'rendered')` (Rendered: PCF soft shadows from the
+key light and the scene's own shadow-casting lights, every mesh casting and receiving, a
+shadow catcher on the ground; the rig and shadow settings are `src/view/rig.ts`, which the
+render shares), `setGrid`,
 `setAxes`, `setLights(mode)`, `setCamera`, `pick(x, y)` (CSS pixels from the canvas's
 corner), `select(ids)`, `gizmo(mode): Promise<void>` (loads `./view/gizmo.ts` on first
-use), `snap(metres | null, degrees | null)`, `refresh()` (the editor calls it on every
+use), `snap(metres | null, degrees | null)` (kept, and applied when the gizmo loads), `refresh()` (the editor calls it on every
 document change: outlines, helpers and the gizmo follow), `render()`, `focus()`,
 `dispose()`. While a gizmo drag runs the node follows it and `onTransform(…, false)`
 reports each change; at its end the node is put back where the drag started and
@@ -461,8 +467,8 @@ two panels become drawers opened from the toolbar.
   release, and the editor applies one `transform`.
 - **The editor and core:** every call into core is in `apps/scene3d/src/core.ts`. A
   recipe node's sliders read the full recipe from the node's `userData.gd.recipe`
-  (`describe()` gives its name only). Rendered shading draws like Solid until the view
-  has a shading option with shadows.
+  (`describe()` gives its name only); a slider rebuilds a recipe on release, with a busy
+  note, as a CSG build can take seconds.
 - **Look:** theme tokens only; the kind accent for the selected tool, the selection
   outline and primary buttons; every control has a pointer cursor and a label or a
   screen tip; the panels are reachable by keyboard.
