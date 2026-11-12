@@ -17,7 +17,7 @@ export interface Groups {
 const SENTINEL = 'AutoCAD Binary DXF\r\n\x1a\0'
 
 /** whether a group code carries a number (not a string or a binary chunk) */
-export function isNumeric(code: number): boolean {
+function isNumeric(code: number): boolean {
   return (
     (code >= 10 && code <= 99) ||
     (code >= 110 && code <= 299) ||
@@ -93,7 +93,7 @@ function decoderFor(codePage: string | undefined): TextDecoder | null {
   }
 }
 
-export function isBinaryDxf(bytes: Uint8Array): boolean {
+function isBinaryDxf(bytes: Uint8Array): boolean {
   if (bytes.length < SENTINEL.length) return false
   for (let i = 0; i < SENTINEL.length; i++) if (bytes[i] !== SENTINEL.charCodeAt(i)) return false
   return true
