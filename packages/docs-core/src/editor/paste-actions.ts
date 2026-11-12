@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Clipboard pastes started from the UI (ribbon Paste, its split menu, Paste
  * Special, the context menu). Every entry runs the editor's full paste
@@ -58,7 +59,7 @@ export function createPasteEvent(html: string | null, text: string): ClipboardEv
 
 function htmlText(html: string): string {
   try {
-    const body = new window.DOMParser().parseFromString(html, 'text/html').body
+    const body = new window.DOMParser().parseFromString(trustedHtml(html), 'text/html').body
     for (const block of body.querySelectorAll('p,div,li,tr,h1,h2,h3,h4,h5,h6,br')) {
       block.after(body.ownerDocument.createTextNode('\n'))
     }

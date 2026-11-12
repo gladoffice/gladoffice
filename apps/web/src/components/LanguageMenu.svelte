@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { htmlDir, htmlLang, type Lang } from '@gladoffice/i18n'
   import { icon } from '../icons'
   import { nativeLanguageNames } from '../language-names'
@@ -138,7 +139,7 @@
     onclick={(event) => {
       event.preventDefault()
       press(event)
-    }}>{@html icon('language')}</summary
+    }}>{@html trustedHtml(icon('language'))}</summary
   >
   <div
     class="language-list menu-pop"

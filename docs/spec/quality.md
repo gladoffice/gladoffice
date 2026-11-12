@@ -899,6 +899,20 @@ where the browser has it`, `yieldToMain falls back to a new task without schedul
 advances and is gone at mount` (`e2e/web/editor-download.spec.ts`), `Cancel stops a video
 export and saves nothing` (`e2e/web/video-export.spec.ts`).
 
+- **Trusted Types** are reported before they are enforced (architecture.md, Build and
+  hosting › Trusted Types). Every HTML sink in our code, Svelte's `{@html}` included, takes
+  its value through `trustedHtml` and every script URL through `trustedScriptUrl`
+  (`@gladoffice/platform/trusted-types`, the one policy `svelte-html`). That policy passes
+  HTML through, so it is not sanitising: text from documents, the AI or the clipboard is
+  escaped or sanitised before it reaches it. A new sink without the helper shows as a
+  Report-Only violation in the console and in a collected run
+  (`GLADOFFICE_TT_REPORT`, `tools/tt-report-summary.mjs`) and fails a source scan.
+  Acceptance: `every HTML sink in our code goes through the svelte-html policy`, `every HTML
+sink goes through the one svelte-html policy, created once`, `script URLs pass only from the
+page origin or blob:`, `reports Trusted Types violations for the named policies without
+enforcing them yet`, `text and colours from the document cannot add markup to the chart
+SVG`.
+
 ## Release process
 
 1. Before the release: the release checks below, the language layout matrix (above),

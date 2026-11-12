@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { ArrowDown, ArrowUp, Play, Plus, Trash2 } from 'lucide'
   import { ANIMATION_CSS } from '../../animation/keyframes'
   import { autoAnimate, modeForKind } from '../../animation/auto'
@@ -404,7 +405,7 @@
 
 <!-- the previews' keyframes, while the pane is open (the show brings its own) -->
 <svelte:head>
-  {@html `<style>${ANIMATION_CSS}</style>`}
+  {@html trustedHtml(`<style>${ANIMATION_CSS}</style>`)}
 </svelte:head>
 
 {#snippet printNote()}

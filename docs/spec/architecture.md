@@ -673,6 +673,107 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
     ([editors.md](editors.md#embeds-design-website--app-slides-owner-decision-2026-11-03)):
     besides the user's AI provider these are the only third-party requests, and only
     after the user presses Preview; nothing in the editor loads them by default.
+  - **Trusted Types** (2026-11-12; Modern Web Guidance scan, TODO.md › Alpha). The plan has
+    four steps: (1) report, (2) collect, (3) one policy and fixed sinks, (4) enforce.
+    Steps 1 to 3 are done; step 4 waits for the collected runs.
+    - _Header (step 1)._ The `/*` rule of `_headers` sends
+      `Content-Security-Policy-Report-Only: require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard`,
+      with no report endpoint: violations show in the console. The names are the policies
+      the pages create, each once per document: `svelte-html` (ours, below),
+      `svelte-trusted-html` (Svelte 5.57's own, for its compiled templates:
+      `node_modules/svelte/src/internal/client/dom/reconciler.js`), `dompurify` (the shared
+      default DOMPurify instance of the Code & Text preview and of Mermaid) and
+      `ProseMirrorClipboard` (prosemirror-view's clipboard parser, Docs). No `default`
+      policy and no `'allow-duplicates'`. The enforced CSP does not carry the directive yet.
+      The present and embed frames (their own CSP) and the style and Knowledge sites (their
+      own plan: the style site still writes today's stylesheet with `document.write`,
+      styles-site.md) detach it with `! Content-Security-Policy-Report-Only`;
+      `check-web-build` asks the merged `/styles/*` rule for that line. The desktop app
+      gets nothing in this step: Tauri writes its CSP as a `<meta>` tag, which cannot carry
+      a Report-Only policy; it takes the enforced directive in step 4, after the web.
+      Acceptance: `reports Trusted Types violations for the named policies without
+enforcing them yet` (`apps/web/tests/static-headers.test.ts`).
+    - _Collector (step 2)._ `vite preview` applies `_headers`, so E2E consoles show the
+      violations as they are. With `GLADOFFICE_TT_REPORT=<absolute file>` the preview also
+      adds `report-uri /__tt-report` to every Report-Only policy it sends and appends each
+      POSTed report to that file as a JSON line (document, directive, blocked, source file,
+      line, column, sample; `apps/web/config/tt-report.ts`, used only by `vite.config.ts`).
+      There is no `'report-sample'`: Chromium rejects it in `require-trusted-types-for` and
+      puts the sink and the first 40 characters into every Trusted Types report anyway. The
+      report's document address has no `#` route. `node tools/tt-report-summary.mjs
+<file> [dist/.vite/manifest.json]` prints the reports counted by sink (`Element
+innerHTML`, `DOMParser parseFromString`, `Worker constructor`, `policy <name>`, …)
+      and built file, with its source module where Vite's manifest has it. The run:
+
+      ```bash
+      bun run build:web
+      (cd apps/web && GLADOFFICE_TT_REPORT=$HOME/.cache/gladoffice-e2e-tmp/tt.jsonl \
+        bunx vite preview --config vite.config.ts --port 4174 --strictPort &)
+      TMPDIR=~/.cache/gladoffice-e2e-tmp GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
+        bunx playwright test -c e2e/web/playwright.config.ts --project=chromium
+      node tools/tt-report-summary.mjs ~/.cache/gladoffice-e2e-tmp/tt.jsonl dist/.vite/manifest.json
+      ```
+
+      Acceptance: `in the preview, adds the endpoint to pages and stores what is POSTed to
+it`, `only the preview configuration uses it, so nothing of it reaches the bundle`
+      (`apps/web/tests/tt-report.test.ts`), `a collection run is counted by sink and source
+file, with sources from the manifest` (`tools/tests/tt-report-summary.test.mjs`).
+
+    - _Policy (step 3)._ `@gladoffice/platform/trusted-types` creates the one named policy
+      `svelte-html` on first use (feature-detected; plain strings where the browser has no
+      Trusted Types). Rule: every HTML sink in our code goes through `trustedHtml`, every
+      script URL through `trustedScriptUrl` (same origin or `blob:`, as `worker-src`
+      allows). The HTML rule passes its input through: it funnels the sinks into one
+      reviewed name and is not sanitising. Values from documents are escaped or sanitised
+      before they get there. Svelte's `{@html}` assigns its value to `innerHTML` as it is
+      (Svelte's own policy covers only its templates), so all 97 `{@html}` call sites wrap
+      their value in `trustedHtml(…)`. The DOMPurify instances our code makes are given this
+      policy (`TRUSTED_TYPES_POLICY`) so they do not each create a `dompurify` policy.
+      `DOMParser.parseFromString` is a sink for every type, XML too. Acceptance: `every HTML
+sink goes through the one svelte-html policy, created once`, `script URLs pass only
+from the page origin or blob:` (`packages/platform/tests/trusted-types.test.ts`). A scan
+      of our shipped code (`apps/*/src`, `packages/*/src`; engines, vendored libraries, the
+      style site, the CLI, tests and dev harnesses left out) fails on any `{@html}`,
+      `innerHTML`, `outerHTML`, `srcdoc`, `insertAdjacentHTML`, `document.write`,
+      `parseFromString`, `createContextualFragment` or `setHTMLUnsafe` whose value does not
+      start with `trustedHtml(`, and on a service worker registration without
+      `trustedScriptUrl` (`every HTML sink in our code goes through the svelte-html
+policy`, `packages/platform/tests/trusted-sinks.test.ts`; the one file it skips, the
+      exported site's script text in `export/html/shells.ts`, is named there with its reason).
+    - _Document data that reaches HTML._ The chart SVG (`chartSvgNow`, pptx-artboard
+      `chart-svg.ts`) escapes all text and font names, takes colours only as colour
+      syntax and numbers only through arithmetic (`text and colours from the document
+cannot add markup to the chart SVG`, `packages/pptx-artboard/tests/chart.test.ts`).
+      Docs' split pane (`vm.splitHtml`) is `editor.getHTML()`, a DOM serialisation of the
+      schema, re-parsed inertly by `scriptFontHtml`, which adds spans by `textContent`.
+      The page preview (`PagePreview.svelte`, `cloneKids`/`html`) is the `outerHTML` of
+      the live editor's own blocks plus spacers built from numbers. In each, document text
+      arrives escaped by serialisation; WordArt and other colours are six hex digits from
+      the engine (`docs-document-runtime.md`, `document-colour-sinks.test.ts`).
+    - _Sink inventory (shipped code of the main site; not the style site, the CLI, tests)._
+
+      | Group                             | Sinks | Where                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Done in step 3                                                                                                                                                       |
+      | --------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+      | (a) Svelte `{@html}`              | 97    | apps/web 54, apps/sheets 16, packages/artboard 13, apps/docs 8, packages/ui 4, apps/music 1, packages/viewer-notebook 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | all through `trustedHtml`                                                                                                                                            |
+      | (b) our code, HTML                | 62    | packages/docs-core 16 (extensions, hf-dom, margin-annotations, script-fonts, table-handle, protocol, paste-actions, paste-options, paste-text, paste-web-html, sanitize-markdown-html), packages/artboard 16 (export/html render, flow, responsive/emit, scheme, semantic, bundle, present; slides/paste-table), apps/docs 10 (document-controller, html-export, html-import, docs-formats, docx-crypto, save-as), packages/ebook 10 (convert/docx, convert/model, convert/pdf, html-epub, reader), apps/code 3 (CodeEditor print and preview `srcdoc`, convert/xml), packages/viewer-email 2 (EmailView `srcdoc`, sanitize), apps/pdf 1 (convert/html `srcdoc`), apps/sheets 1 (print-pages `srcdoc`), apps/web 1 (html2docx-host), packages/ai-web 1 (panel's shadow root), packages/ui 1 (pasted-html)                                                                                                                                                               | 57 wrapped; 5 removed (`replaceChildren` for an emptied table view and two copied headings, text nodes for two scripts written into Present's inert export document) |
+      | (b) our code, DOMPurify instances | 4     | apps/code inert-html, apps/pdf convert/html/sanitize, packages/viewer-email sanitize, packages/markdown-docx diagrams                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | given `svelte-html`                                                                                                                                                  |
+      | (b) our code, script URLs         | 20    | `new Worker(new URL(…, import.meta.url))` in apps/pdf 3, apps/music 3, packages/artboard 3, apps/web 2, packages/picture-editor 2, apps/docs, apps/audio, packages/ai-web, packages/markdown-docx, packages/music-library, packages/cutout 1 each; the service worker registration (apps/web service-worker)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | registration through `trustedScriptUrl`; the workers left (below)                                                                                                    |
+      | (c) engines                       | 1     | packages/xlsx-wasm worker                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | left                                                                                                                                                                 |
+      | (c) libraries                     | —     | pdf.js (`new Worker(workerSrc)`, DOMParser; no Trusted Types support), tesseract.js (worker, `importScripts`; none), Mermaid (`innerHTML` of its SVG; uses DOMPurify), KaTeX (`innerHTML` in `render`; none, we use `renderToString`), Univer (`innerHTML`, DOMParser, `createContextualFragment`; none), react-dom (`dangerouslySetInnerHTML`; none), prosemirror-view (own policy `ProseMirrorClipboard`), tiptap core (`innerHTML`, DOMParser; none), DOMPurify (own policy `dompurify`, or `TRUSTED_TYPES_POLICY`), Svelte (own policy `svelte-trusted-html`, `{@html}` takes a TrustedHTML), three.js (loaders: DOMParser, workers; none), modern-screenshot and html2canvas (`srcdoc`, `insertAdjacentHTML`, workers; none), onnxruntime-web, mediabunny, @jsquash/avif, ag-psd (workers; none), WaveDrom (`innerHTML`; none), vendored foliate-js (DOMParser for every chapter, `innerHTML`; none), the LibreOffice converter (Emscripten pthread workers; none) | left                                                                                                                                                                 |
+
+      Not sinks: `new Function` in `apps/pdf/src/engine/forms/sandbox.ts` runs inside
+      QuickJS-WASM; `shells.ts` and `embed.ts` build markup strings for exported files.
+
+    - _Step 4, enforce._ Preconditions: a collected Chromium run (above) whose remaining
+      reports are only the known ones listed here, then E2E consoles clean in all three
+      browsers. Known remaining: Vite's worker constructors pass a URL, which the bundler
+      writes (wrapping the `new URL(…)` stops Vite from bundling the worker), and the
+      libraries in group (c). The honest answer for them is a narrowly scoped `default`
+      policy with `createScriptURL` only (same origin and `blob:`, as `trustedScriptUrl`)
+      and no `createHTML`, so every HTML sink still needs a named policy; to be decided
+      with the collected list, not built now. Then the directive moves into the enforced
+      CSP (the test above changes visibly) and into the desktop app's CSP; the style site
+      and the present and embed frames get their own plans.
 
   `check-web-build` fails when `dist` (99,000 files), `dist-tmpl`, `dist-img` (and each further
   `dist-img<N>`), `dist-font`, `dist-styles-thumb` or `dist-styles-preview` (20,000 each) exceeds its limit

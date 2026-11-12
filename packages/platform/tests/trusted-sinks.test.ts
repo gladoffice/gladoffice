@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/architecture.md, Trusted Types: every HTML sink in our shipped code takes its
+// value through trustedHtml (the svelte-html policy), every service worker URL through
+// trustedScriptUrl. A new bare sink fails here before it fails under enforcement.
+import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { expect, it } from 'vitest'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
+
+/**
+ * Not our shipped browser code: upstream engine packages (AGENTS.md), vendored libraries,
+ * the style site (its own plan), the Node CLI, tests and dev harnesses.
+ */
+const SKIP =
+  /^packages\/(?:docx-engine|pptx-engine|pptx-render|pptx-ops|xlsx-gateway|xlsx-wasm|pdf2docx|html2docx|file-parse|font-metrics|zip-gate|cli)\/|^apps\/styles-site\/|\/vendor\/|\/(?:tests?|__tests__|dev)\/|\.test\.[cm]?[jt]s$/
+
+/** Files where a match is not a sink in our page, with the reason. */
+const NOT_SINKS: Record<string, string> = {
+  // the pause button script of an exported website, written as text into the file
+  'packages/artboard/src/export/html/shells.ts': 'script text of the exported site',
+}
+
+/** Sinks whose value must start with `trustedHtml(`: the text right after each match. */
+const HTML_SINKS = [
+  /\{@html\s+/g,
+  /\.(?:inner|outer)HTML\s*=(?!=)\s*/g,
+  /\.srcdoc\s*=(?!=)\s*/g,
+  /\bsrcdoc=\{\s*/g,
+  /\binsertAdjacentHTML\(\s*[^,]+,\s*/g,
+  /\bdocument\.write(?:ln)?\(\s*/g,
+  /\.parseFromString\(\s*/g,
+  /\bcreateContextualFragment\(\s*/g,
+  /\bsetHTMLUnsafe\(\s*/g,
+]
+
+function ownFiles(): string[] {
+  return execFileSync('git', ['ls-files', 'apps/*/src/*', 'packages/*/src/*'], {
+    cwd: root,
+    encoding: 'utf8',
+  })
+    .split('\n')
+    .filter((file) => /\.(?:[cm]?[jt]s|svelte|tsx)$/.test(file) && !SKIP.test(file))
+    .filter((file) => !(file in NOT_SINKS))
+}
+
+/** The source without comments, so a sink named in a comment is not a finding. */
+const code = (source: string) =>
+  source.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')).replace(/^\s*\/\/.*$/gm, '')
+
+it('every HTML sink in our code goes through the svelte-html policy', () => {
+  const bare: string[] = []
+  for (const file of ownFiles()) {
+    const source = code(readFileSync(resolve(root, file), 'utf8'))
+    for (const sink of HTML_SINKS)
+      for (const match of source.matchAll(sink)) {
+        const after = source.slice(match.index! + match[0].length)
+        if (!after.startsWith('trustedHtml(')) {
+          const line = source.slice(0, match.index).split('\n').length
+          bare.push(`${file}:${line}: ${match[0].trim()} ${after.slice(0, 40).split('\n')[0]}`)
+        }
+      }
+    for (const match of source.matchAll(/serviceWorker\s*\.register\(\s*/g))
+      if (!source.slice(match.index! + match[0].length).startsWith('trustedScriptUrl('))
+        bare.push(`${file}: serviceWorker.register without trustedScriptUrl`)
+  }
+  expect(bare).toEqual([])
+})
+
+it('the guard sees the sinks it is meant to catch', () => {
+  const sample = code(
+    [
+      'el.innerHTML = markup',
+      '{@html icon}',
+      'new DOMParser().parseFromString(text, "text/html")',
+      'frame.srcdoc = page',
+      '// el.innerHTML = in a comment',
+      'el.innerHTML = trustedHtml(markup)',
+    ].join('\n'),
+  )
+  const found = HTML_SINKS.flatMap((sink) =>
+    [...sample.matchAll(sink)].filter(
+      (m) => !sample.slice(m.index! + m[0].length).startsWith('trustedHtml('),
+    ),
+  )
+  expect(found).toHaveLength(4)
+})

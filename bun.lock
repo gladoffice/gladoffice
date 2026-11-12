@@ -565,6 +565,7 @@
         "@gladoffice/i18n": "*",
         "@gladoffice/markdown-docx": "*",
         "@gladoffice/ooxml-repair": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/pptx-render": "*",
         "@gladoffice/ui": "*",
         "@tiptap/core": "3.31.0",
@@ -976,6 +977,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/pptx-render": "*",
         "lucide": "^1.48.0",
       },

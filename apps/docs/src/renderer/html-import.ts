@@ -2,6 +2,7 @@
 // HTML into a Word document through the Markdown import: `.html` files, HTML
 // `w:altChunk` parts (docs/spec/docs-alt-chunks.md) and the AI's create_document
 // (docs/spec/docs-shared-agent.md) share it.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { encodeText } from '@gladoffice/platform'
 import { MARKUP_LIMITS, assertHtmlNesting } from '@gladoffice/markdown-docx/off-thread'
 import {
@@ -44,7 +45,7 @@ export async function importHtml(
     return { ok: false, diagnostics: [diagnostic(FILE_TOO_COMPLEX, 'error')] }
   }
   const template = document.createElement('template')
-  template.innerHTML = text
+  template.innerHTML = trustedHtml(text)
   const html = template.content
   if (html.querySelectorAll('*').length > MARKUP_LIMITS.maxHtmlElements)
     return { ok: false, diagnostics: [diagnostic(FILE_TOO_COMPLEX, 'error')] }

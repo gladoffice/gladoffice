@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Word pastes plain text with the formatting typing there would produce
  * ("Keep Text Only" takes the insertion point's format): pending stored marks
@@ -31,7 +32,7 @@ import { PARA_FORMAT_ATTRS } from './caret-marks'
 export function singleCellPasteText(html: string): string | null {
   if (!/<table/i.test(html)) return null
   try {
-    const doc = new window.DOMParser().parseFromString(html, 'text/html')
+    const doc = new window.DOMParser().parseFromString(trustedHtml(html), 'text/html')
     const body = doc.body
     const tables = body.querySelectorAll('table')
     if (tables.length !== 1) return null

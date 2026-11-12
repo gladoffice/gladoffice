@@ -19,6 +19,7 @@ import type { OutputBundle, OutputChunk } from 'rollup'
 import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
 import { precomputedCjkRegex } from './config/cjk-regex'
 import { headersForPath, missingFile, staticHeadersFile } from './config/static-headers'
+import { ttReportCollector } from './config/tt-report'
 import { musicLibraryOut, writeMusicLibrary } from './config/music-library'
 import {
   allowTemplateImages,
@@ -454,6 +455,9 @@ function productionPreviewHeaders(): Plugin {
         }
         next()
       })
+      // Trusted Types collection (docs/spec/architecture.md, Trusted Types, step 2)
+      const ttReport = process.env.GLADOFFICE_TT_REPORT
+      if (ttReport) server.middlewares.use(ttReportCollector(ttReport))
     },
   }
 }

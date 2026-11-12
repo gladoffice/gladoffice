@@ -7,6 +7,7 @@
 </script>
 
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
   import { ChevronLeft, ChevronRight, Volume2, VolumeX, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
@@ -293,7 +294,10 @@
     return untrack(() => {
       // a new page starts at its top (the previous one may have been scrolled)
       root.scrollTop = 0
-      const timeline = reduceTimeline(boundLoops(buildTimeline(page, pageContext(doc, page))), motion)
+      const timeline = reduceTimeline(
+        boundLoops(buildTimeline(page, pageContext(doc, page))),
+        motion,
+      )
       const p = artboardPlayer(node, timeline, livePieces)
       player = p
       quiet()
@@ -386,7 +390,7 @@
 </script>
 
 <svelte:head>
-  {@html `<style>${ANIMATION_CSS}</style>`}
+  {@html trustedHtml(`<style>${ANIMATION_CSS}</style>`)}
 </svelte:head>
 
 <div
@@ -503,7 +507,7 @@
       aria-label={t('Previous page')}
       onclick={back}
       disabled={prevIndex === index}
-      class="{ROUND_BTN}"
+      class={ROUND_BTN}
     >
       <Icon icon={ChevronLeft} size={18} />
     </button>
@@ -515,7 +519,7 @@
       aria-label={t('Next page')}
       onclick={forward}
       disabled={nextIndex === index && !hasBuilds}
-      class="{ROUND_BTN}"
+      class={ROUND_BTN}
     >
       <Icon icon={ChevronRight} size={18} />
     </button>
@@ -562,8 +566,7 @@
           role="menuitem"
           disabled={item.disabled}
           onclick={pick(item.run)}
-          class="block w-full px-4 py-1.5 text-left hover:bg-on-scrim/10"
-          >{item.label}</button
+          class="block w-full px-4 py-1.5 text-left hover:bg-on-scrim/10">{item.label}</button
         >
       {/each}
     </div>

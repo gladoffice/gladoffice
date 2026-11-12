@@ -2,6 +2,7 @@
 <!-- The site footer (docs/spec/shell.md, Site footer), on Home, the static pages and the
      style site; its CSS is src/site-footer.css. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { gladofficeLogo } from '../logo'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import type { SiteFooterProps } from '../site-footer'
@@ -17,7 +18,7 @@
     data-file-href={home.fileHref}
     aria-label={home.label}
     aria-current={home.current ? 'page' : undefined}
-    onclick={(event) => plainClick(event) && onHome?.(event)}>{@html gladofficeLogo}</a
+    onclick={(event) => plainClick(event) && onHome?.(event)}>{@html trustedHtml(gladofficeLogo)}</a
   >
   <ul class="site-footer-links">
     {#each links as link (link.id)}

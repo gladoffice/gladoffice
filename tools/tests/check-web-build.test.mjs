@@ -278,25 +278,39 @@ test("the main site's _headers stays within the static-assets limits", () => {
   const rule = (n) => `/r${n}/*\n  ! Cache-Control\n  Cache-Control: no-cache\n`
   const hundred = Array.from({ length: 100 }, (_, n) => rule(n)).join('')
   assert.deepEqual(headerFileErrors(`# a comment\n${hundred}`), [])
-  assert.match(headerFileErrors(hundred + rule(100)).join(), /dist\/_headers has 101 rules, over 100/)
+  assert.match(
+    headerFileErrors(hundred + rule(100)).join(),
+    /dist\/_headers has 101 rules, over 100/,
+  )
   const long = `/*\n  Content-Security-Policy: ${'x'.repeat(2_001 - 27)}\n`
   assert.equal(long.split('\n')[1].length, 2_001)
-  assert.match(headerFileErrors(long).join(), /dist\/_headers line 2 has 2,001 characters, over 2,000/)
+  assert.match(
+    headerFileErrors(long).join(),
+    /dist\/_headers line 2 has 2,001 characters, over 2,000/,
+  )
 })
 
 test('missing template pictures fail the build check unless the build is marked sparse', () => {
   // exists(site, path): `site` is dist or a site built beside it
-  const only = (...present) => (site, path) => present.includes(`${site}/${path}`)
+  const only =
+    (...present) =>
+    (site, path) =>
+      present.includes(`${site}/${path}`)
   const local = { templateSite: null, pictureSites: null }
   const tmpl = { templateSite: 'https://tmpl0.gladoffice.com/', pictureSites: null }
-  const pictures = { ...tmpl, pictureSites: ['https://img0.gladoffice.com/', 'https://img1.gladoffice.com/'] }
+  const pictures = {
+    ...tmpl,
+    pictureSites: ['https://img0.gladoffice.com/', 'https://img1.gladoffice.com/'],
+  }
   // strict without the marker
   assert.deepEqual(templatePictureErrors(local, only()), {
     errors: ['Missing the pictures in dist/templates/img/'],
     skipped: [],
   })
   assert.deepEqual(templatePictureErrors(local, only('dist/templates/img')).errors, [])
-  assert.deepEqual(templatePictureErrors(tmpl, only()).errors, ['Missing the pictures in dist-tmpl/img/'])
+  assert.deepEqual(templatePictureErrors(tmpl, only()).errors, [
+    'Missing the pictures in dist-tmpl/img/',
+  ])
   assert.deepEqual(templatePictureErrors(pictures, only('dist-img/_headers')).errors, [
     'Missing picture site dist-img1/_headers',
   ])
@@ -907,12 +921,20 @@ test('the style site keeps the app policy and brings its own under /styles/', ()
     "/*\n  Content-Security-Policy: default-src 'self'\n  Cross-Origin-Embedder-Policy: require-corp\n"
   assert.deepEqual(styleSiteHeaderErrors(app, false), [])
   assert.match(styleSiteHeaderErrors(app, true).join(), /\/styles\/\*/)
-  const merged = `${app}/styles/*\n  ! Content-Security-Policy\n  ! Cross-Origin-Embedder-Policy\n  Content-Security-Policy: default-src 'self'; frame-src 'self'\n`
+  const merged = `${app}/styles/*\n  ! Content-Security-Policy\n  ! Cross-Origin-Embedder-Policy\n  ! Content-Security-Policy-Report-Only\n  Content-Security-Policy: default-src 'self'; frame-src 'self'\n`
   assert.deepEqual(styleSiteHeaderErrors(merged, true), [])
   // never by weakening the app's own rule
   assert.match(
     styleSiteHeaderErrors(merged.replace('require-corp', 'unsafe-none'), true).join(),
     /app/,
+  )
+  // the app's Trusted Types report is not the style site's (architecture.md, Trusted Types)
+  assert.match(
+    styleSiteHeaderErrors(
+      merged.replace('  ! Content-Security-Policy-Report-Only\n', ''),
+      true,
+    ).join(),
+    /Content-Security-Policy-Report-Only/,
   )
 })
 
@@ -1057,7 +1079,10 @@ test("the agent surface stays out of the picture editor's first open", () => {
     firstOpen: { picture: ['assets/picture.js'] },
   }
   assert.deepEqual(pictureLazyErrors(report), [])
-  const errors = pictureLazyErrors({ ...report, firstOpen: { picture: ['assets/picture.js', 'assets/surface.js'] } })
+  const errors = pictureLazyErrors({
+    ...report,
+    firstOpen: { picture: ['assets/picture.js', 'assets/surface.js'] },
+  })
   assert.equal(errors.length, 3)
   assert.match(errors.join(), /first open: .*agent\/surface\.ts/)
 })

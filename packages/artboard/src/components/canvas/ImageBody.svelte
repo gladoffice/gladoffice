@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { ImageElement } from '../../types'
   import { cropGeometry } from '../../utils/crop'
   import { getRenderBridge, hasRenderBridge, shadowFilter } from './bridge'
@@ -140,7 +141,7 @@
   >
     {#if el.src && recolor}
       <svg aria-hidden="true" width="0" height="0" style:position="absolute">
-        <defs>{@html recolor}</defs>
+        <defs>{@html trustedHtml(recolor)}</defs>
       </svg>
     {/if}
     {#if el.src}

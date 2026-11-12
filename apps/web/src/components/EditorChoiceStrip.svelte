@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The editor choice for a format two editors open, above its editor (docs/spec/editors.md). -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { EditorKind } from '@gladoffice/platform'
   import { icon } from '../icons'
   import { editorChoiceFor } from '../file-kind'
@@ -40,11 +41,11 @@
     data-editor-strip={choice.id}
   >
     <div class="import-strip-row">
-      <span class="import-strip-icon" aria-hidden="true">{@html icon('info')}</span>
+      <span class="import-strip-icon" aria-hidden="true">{@html trustedHtml(icon('info'))}</span>
       <p>{t(now)}</p>
       <button class="quiet-button" onclick={() => void reopenIn(tab, other)}>{t(action)}</button>
       <button class="icon-button" aria-label={t('dismiss')} onclick={() => (closed = true)}
-        >{@html icon('close')}</button
+        >{@html trustedHtml(icon('close'))}</button
       >
     </div>
   </div>
