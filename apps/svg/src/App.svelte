@@ -26,7 +26,7 @@
 
 <!-- Focusable, so a click anywhere in the editor keeps its shortcuts with this tab. -->
 <div
-  class={['gladoffice-svg', mode === 'design' && 'is-design-mode']}
+  class="gladoffice-svg"
   data-theme={editor.theme}
   lang={editor.locale}
   tabindex="-1"
