@@ -285,7 +285,8 @@ Reader first. Opens EPUB 2 and 3, MOBI, AZW3 (KF8), FB2 and CBZ with **foliate-j
 vendored at commit `78914ae` under `packages/ebook/src/vendor/foliate-js` (the repository's
 place for vendored source), recorded in `ASSET-MODIFICATIONS.md`; only the modules these
 formats need, no PDF.js part; its frames are sandboxed without `allow-scripts`), loaded when
-a book opens.
+a book opens. foliate-js hands a book's stylesheets to its pages as blob URLs, so the web
+CSP's `style-src` allows `blob:` (only the app's own scripts make one).
 
 - Paginated or scrolled reading; previous and next page by buttons, arrow keys, Page Up
   and Down, and swipes; a progress slider with the chapter's name.
