@@ -80,6 +80,21 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   chart renderer, a dialog body) before it ends, so no load outlives its file's
   environment, and a long sweep is split into one test per step so each step has the
   whole time limit.
+- **File-menu actions.** One data-driven suite clicks every File-menu entry of every
+  editor and viewer (Docs, Sheets, Slides, Design, Website & App, PDF, Code & Text, Music,
+  Image, Audio and the ten viewers), every Save As type and every Export design format, and
+  checks the result its spec gives: a download with the right file name and first bytes, the
+  file picker, a new tab, the right dialog (whose confirm button then produces the file or
+  calls Print), Print, a status message, and no page error. It reads the entries from the
+  menu at run time: an entry, a Save As type or an Export format without a case fails, and a
+  case not marked optional fails when its entry is missing (a browser may offer fewer
+  encoders). For a long action, Chromium runs it with the CPU slowed 4x and checks, in
+  animation frames, that a busy state (`aria-busy`, a progress bar or a new status text) is
+  painted after the click and before the file arrives (shell.md, Long actions give
+  immediate, visible progress): the order of events, never a wall-clock limit. It runs in
+  Chromium, Firefox and WebKit after every final build, beside the other E2E suites.
+  Acceptance: `every File entry of <editor> does what its spec says`
+  (`e2e/web/file-menu-actions.spec.ts`).
 
 ## Malformed files
 
@@ -540,8 +555,8 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
     policy (`@gladoffice/platform/trusted-types`; on its own one more request for the shell
     and eight first opens, 2026-11-12; no change to the shell's initial bytes, which already
     loaded it) join it (`apps/web/config/shared-helpers.ts`; acceptance: `the Trusted Types
-    policy joins the svelte chunk with the other shared helpers, and none of them imports
-    anything`), since the
+policy joins the svelte chunk with the other shared helpers, and none of them imports
+anything`), since the
     shell and every first open load them all. Only the modules named
     there go into these chunks (`output.onlyExplicitManualChunks`): a named chunk otherwise
     takes in everything its modules import. The File menu, the quick-access group with its
@@ -923,7 +938,8 @@ SVG`.
 
 1. Before the release: the release checks below, the language layout matrix (above),
    the final `build:web` and
-   `check-web-build`, and E2E on all three engines.
+   `check-web-build`, and E2E on all three engines, `e2e/web/file-menu-actions.spec.ts`
+   among them (Tests, File-menu actions).
 2. Deploy the picture sites, the template site and the font site, then the main site
    (architecture.md, Build and hosting).
 3. After every deploy, also a deploy without a release: the smoke test,
