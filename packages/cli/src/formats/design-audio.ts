@@ -10,6 +10,8 @@ import { basename, extname, isAbsolute, resolve } from 'node:path'
 import { isWav, readWav } from '../../../audio-core/src/wav'
 import { audioRequests } from '../../../artboard/src/agent/video-ops'
 import type { ResolvedAudio } from '../../../artboard/src/agent/op-common'
+import type { ArtboardDocument, AudioClip } from '../../../artboard/src/types'
+import { renderTemplateMusic } from '../../../artboard/src/video/template-sound'
 import { CLIP_MAX_BYTES } from '../../../artboard/src/video/model'
 import { assertAllowed, type PathContext } from '../fs'
 import { libraryPiece, renderMusic } from './music'
@@ -92,4 +94,21 @@ export async function readAudioSources(
     }
   }
   return out
+}
+
+/**
+ * A video template's library music (docs/spec/video.md, 1, Templates with sound and
+ * captions) rendered as `addAudioClip` renders a piece and added to `doc`'s audio; the
+ * pieces that could not be rendered are named.
+ */
+export async function addTemplateMusic(
+  doc: ArtboardDocument,
+  music: readonly AudioClip[],
+  env: NodeJS.ProcessEnv,
+): Promise<string[]> {
+  if (!music.length) return []
+  const { clips } = await renderTemplateMusic(music, (id) => readPiece(id, env))
+  if (clips.length) doc.audio = [...(doc.audio ?? []), ...clips]
+  const rendered = new Set(clips.map((c) => c.id))
+  return music.filter((c) => !rendered.has(c.id)).map((c) => c.piece!)
 }
