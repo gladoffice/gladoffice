@@ -420,6 +420,8 @@ const targets: Record<string, Target> = {
       obj: { name: 'box.obj', magic: '' },
       stl: { name: 'box.stl', magic: '' },
     },
+    // the viewer shows it; Open with › 3D reopens it in the 3D editor (scene3d.md)
+    { 'Open with/3D Model': { stays: true }, 'Open with/3D': { reopen: /— 3D$/ } },
   ),
   // an unknown file: the hex viewer has no Save As (viewers.md, Hex)
   hex: {
