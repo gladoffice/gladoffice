@@ -10,7 +10,7 @@ import { transitionFrame, transitionOrigin } from '../../animation/transition-fr
 import type { Timeline } from '../../animation/timeline'
 
 /** keyframes a second the export samples motion at */
-export const KEYFRAME_RATE = 30
+const KEYFRAME_RATE = 30
 
 /** what CSS keyframes cannot carry, by what it is (the notice names the elements) */
 export type Lossy = 'segments' | 'pieces' | 'parts' | 'count' | 'other'
@@ -58,7 +58,7 @@ const REST: Record<string, string> = {
 export const seconds = (ms: number): string => String(Math.round(ms) / 1000)
 
 /** a CSS string's content: quotes, backslashes and line breaks escaped */
-export const cssString = (s: string): string =>
+const cssString = (s: string): string =>
   s
     .replace(/\\/g, '\\\\')
     .replace(/"/g, '\\"')
@@ -70,7 +70,7 @@ const pct = (o: number) => `${Math.round(o * 100000) / 1000}%`
  * `@keyframes name` of `frames` (each a time share 0–1 and its declarations): a frame equal
  * to both its neighbours is left out, as linear interpolation draws it the same
  */
-export function keyframesRule(name: string, frames: { o: number; css: Record<string, string> }[]) {
+function keyframesRule(name: string, frames: { o: number; css: Record<string, string> }[]) {
   const text = frames.map((f) =>
     Object.entries(f.css)
       .map(([k, v]) => `${k}:${v}`)
@@ -90,7 +90,7 @@ export function keyframesRule(name: string, frames: { o: number; css: Record<str
 }
 
 /** the times (ms from `from`) a window of `duration` ms is sampled at: 30 a second and its end */
-export function sampleTimes(duration: number): number[] {
+function sampleTimes(duration: number): number[] {
   const n = Math.max(1, Math.ceil((duration / 1000) * KEYFRAME_RATE))
   return Array.from({ length: n + 1 }, (_, i) => Math.min(duration, (i * 1000) / KEYFRAME_RATE))
 }
@@ -127,7 +127,7 @@ export interface ElementWindow {
   duration: number
 }
 
-export interface SceneMotion {
+interface SceneMotion {
   /** keyframes and the rules that play them */
   css: string
   /** element ids (a paragraph's key `id#n` as its element) with what they lose */

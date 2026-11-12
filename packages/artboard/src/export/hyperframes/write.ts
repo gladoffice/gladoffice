@@ -13,18 +13,11 @@ import { forEachElement, pageHeight } from '../../utils/pages'
 import type { ArtboardDocument, CanvasElement, Page } from '../../types'
 import { planVideo, pageTexts, type PlannedPage, type VideoPlan } from '../video/plan'
 import { decodeDataUrl, extractAssets } from '../html/assets'
-import {
-  cssString,
-  sceneMotion,
-  seconds,
-  transitionCss,
-  type ElementWindow,
-  type Lossy,
-} from './motion'
+import { sceneMotion, seconds, transitionCss, type ElementWindow, type Lossy } from './motion'
 import { compositionSounds, mediaWindow, stepStarts } from './sounds'
 
 /** ms a page of a deck or design without its own time stays (the Export dialog's default) */
-export const PER_PAGE = 5000
+const PER_PAGE = 5000
 
 const ESC: Record<string, string> = {
   '&': '&amp;',
@@ -99,7 +92,7 @@ function timeWindow(time: { start?: number; end?: number }, clip: number): Eleme
  * its own, each video a clip that is muted unless its sound plays, audio players taken out
  * (their sound is an `<audio>` clip of the root)
  */
-export function sceneMarkup(
+function sceneMarkup(
   markup: string,
   p: PlannedPage,
   page: Page,
