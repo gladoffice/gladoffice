@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { getContext, setContext } from 'svelte'
-import { nodeWithOverrides } from '../engine/apply'
+import { boneWorldMatrices, ikBoneIds, poseAt, validIk } from '../bones/pose'
+import type { Pose, PosePatch } from '../bones/types'
+import { displayProjectAt } from '../engine/apply'
 import type { AnchorRef } from '../engine/path-edit'
-import { sampleProject } from '../engine/sample'
+import { applyMatrix } from '../model/geometry'
+import type { Matrix } from '../model/geometry'
 import {
   loadLocale,
   resolveLocale,
@@ -11,7 +14,7 @@ import {
   type TranslationVars,
 } from '../i18n'
 import { createBlankProject } from '../model/factories'
-import type { NodeId, Project, SceneNode } from '../model/types'
+import type { Bone, BoneId, NodeId, Project, SceneNode, Vec2 } from '../model/types'
 import { prepareAnimationAwareCommand } from './animation-interceptor'
 import type { Command } from './commands'
 
@@ -57,6 +60,31 @@ const detachedHost: EditorHost = {
 
 function unique<T>(values: T[]): T[] {
   return [...new Set(values)]
+}
+
+/** A bone as the canvas overlay draws it at the playhead, in artboard space. */
+export interface DisplayedBone {
+  id: BoneId
+  /** the pivot */
+  origin: Vec2
+  /** `length` along the bone's x axis; the origin for a zero-length bone */
+  tip: Vec2
+  /** the bone's world matrix in the displayed pose */
+  world: Matrix
+  /** the target of an IK constraint */
+  ikTarget: boolean
+  /** a bone of an IK chain (its rotation is solved) */
+  inIk: boolean
+}
+
+/**
+ * Bone values shown at the playhead that are not written anywhere (Animate mode with
+ * auto-key off). It shows only until the next seek or document change.
+ */
+interface BonePreview {
+  seek: number
+  project: Project
+  patch: PosePatch
 }
 
 interface HistoryEntry {
@@ -105,7 +133,10 @@ class DocumentState {
       this.#editor.timeline.autoKey,
     )
     const after = effectiveCommand.apply(before)
-    if (after === before) return
+    if (after === before) {
+      if (effectiveCommand.bonePreview) this.#editor.previewBones(effectiveCommand.bonePreview)
+      return
+    }
 
     const undoProject = effectiveCommand.invert(before)
     const previous = this.#undoStack.at(-1)
@@ -139,6 +170,7 @@ class DocumentState {
     this.project = after
     this.commandRevision += 1
     this.historyRevision = revision
+    if (effectiveCommand.bonePreview) this.#editor.previewBones(effectiveCommand.bonePreview)
     this.#notify()
   }
 
@@ -194,15 +226,24 @@ class DocumentState {
   }
 }
 
+/** Layers, or one bone: selecting either clears the other. */
 class SelectionState {
   selectedIds = $state.raw<NodeId[]>([])
+  selectedBoneId = $state<BoneId | null>(null)
 
   select(ids: NodeId[], additive = false): void {
     this.selectedIds = unique(additive ? [...this.selectedIds, ...ids] : ids)
+    if (this.selectedBoneId !== null) this.selectedBoneId = null
+  }
+
+  selectBone(id: BoneId | null): void {
+    this.selectedBoneId = id
+    if (id !== null && this.selectedIds.length > 0) this.selectedIds = []
   }
 
   clear(): void {
     this.selectedIds = []
+    this.selectedBoneId = null
   }
 }
 
@@ -232,8 +273,12 @@ class PlaybackState {
     this.playing = false
   }
 
+  /** Counts seeks, so a pose preview knows when the playhead moved (even back again). */
+  seeks = $state(0)
+
   seek(time: number): void {
     this.currentTime = Number.isFinite(time) ? Math.max(0, time) : 0
+    this.seeks += 1
   }
 
   setLoop(loop: boolean): void {
@@ -393,21 +438,61 @@ export class Editor {
     this.keyTarget = options.keyTarget ?? new EventTarget()
   }
 
-  /** The document as it looks at the playhead: every animated property sampled. */
-  readonly displayProject: Project = $derived.by(() => {
-    const project = this.document.project
-    const overrides = sampleProject(project, this.playback.currentTime)
-    if (overrides.size === 0) return project
-    return {
-      ...project,
-      nodes: Object.fromEntries(
-        Object.entries(project.nodes).map(([id, node]) => [
-          id,
-          nodeWithOverrides(node, overrides.get(id)),
-        ]),
-      ),
-    }
+  bonePreview = $state.raw<BonePreview | null>(null)
+
+  /** The pose preview for the current time and document, if any. */
+  readonly #posePatch: PosePatch | undefined = $derived.by(() => {
+    const preview = this.bonePreview
+    return preview &&
+      preview.seek === this.playback.seeks &&
+      preview.project === this.document.project
+      ? preview.patch
+      : undefined
   })
+
+  /**
+   * The document as it looks at the playhead: every animated property sampled and the bone
+   * matrices folded into the attached parts (`displayProjectAt`, shared with the exports).
+   */
+  readonly displayProject: Project = $derived.by(() =>
+    displayProjectAt(this.document.project, this.playback.currentTime, this.#posePatch),
+  )
+
+  /** The selected bone, or null. */
+  readonly selectedBone: Bone | null = $derived.by(() => {
+    const id = this.selection.selectedBoneId
+    return (id !== null && this.document.project.bones?.[id]) || null
+  })
+
+  /** Every bone's local values at the playhead (pose preview and IK included). */
+  readonly displayedPose: Pose = $derived.by(() => {
+    const project = this.document.project
+    return project.bones ? poseAt(project, this.playback.currentTime, this.#posePatch) : {}
+  })
+
+  /** Every bone in the displayed pose at the playhead, parents first. */
+  readonly displayedBones: DisplayedBone[] = $derived.by(() => {
+    const project = this.document.project
+    if (!project.bones) return []
+    const world = boneWorldMatrices(project, this.displayedPose)
+    const targets = new Set(validIk(project).map((constraint) => constraint.targetId))
+    const driven = ikBoneIds(project)
+    return [...world].map(([id, matrix]) => ({
+      id,
+      origin: { x: matrix.e, y: matrix.f },
+      tip: applyMatrix(matrix, { x: project.bones![id].length, y: 0 }),
+      world: matrix,
+      ikTarget: targets.has(id),
+      inIk: driven.has(id),
+    }))
+  })
+
+  /** Shows bone values at the playhead without writing them; merged with a live preview. */
+  previewBones(patch: PosePatch): void {
+    const merged: PosePatch = { ...this.#posePatch }
+    for (const [id, values] of Object.entries(patch)) merged[id] = { ...merged[id], ...values }
+    this.bonePreview = { seek: this.playback.seeks, project: this.document.project, patch: merged }
+  }
 
   /**
    * Switches the interface language live. The dictionary is fetched first, so the
