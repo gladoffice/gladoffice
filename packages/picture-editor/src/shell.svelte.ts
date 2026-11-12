@@ -5,7 +5,7 @@
  */
 import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
-import { decode, encodeLayers, typeFor, type Decoded, type SaveType } from './codec'
+import { decode, encode, encodeLayers, QUALITY_START, typeFor, type Decoded, type SaveType } from './codec'
 import { docFrom, PictureDoc } from './doc'
 import { en, stringsFor, text, uiLang } from './i18n'
 import PictureTab from './PictureTab.svelte'
@@ -121,23 +121,66 @@ export async function mountEditor(
     const { openFromLibrary: browse } = await import('./library/actions')
     browse(editor.openDialog, (file) => context.openNew?.(file))
   }
+  // Export frames… (docs/spec/picture-editor.md, Full picture editor → Formats): the layers
+  // as PNGs in one ZIP, through the shell's export; the module and fflate load on use
+  async function exportFrames() {
+    props.editor?.finishPending()
+    const { framesZip } = await import('./formats/frames')
+    const bytes = await framesZip(doc.layers, async (p) => new Uint8Array(await (await encode(p)).arrayBuffer()))
+    await context.exportFile({
+      id: crypto.randomUUID(),
+      name: `${name.replace(/\.[^.]+$/, '')}-frames.zip`,
+      bytes,
+      mimeType: 'application/zip',
+      lastModified: Date.now(),
+    })
+  }
   async function fileItems(lang: string) {
     const code = uiLang(lang)
     const strings = await stringsFor(code)
     if (props.lang !== lang) return
     props.fileItems = [
-      { label: text(strings, code, 'libraryOpen'), onSelect: () => void openFromLibrary() },
+      ...(context.openNew
+        ? [{ label: text(strings, code, 'libraryOpen'), onSelect: () => void openFromLibrary() }]
+        : []),
+      { label: `${text(strings, code, 'exportFrames')}…`, onSelect: () => void exportFrames() },
     ]
   }
-  if (context.openNew) void fileItems(context.lang)
+  void fileItems(context.lang)
   const app = mount(PictureTab, { target: container, props })
   context.onTitle(name)
   if (converted) context.onDirty(true)
 
+  // the quality chosen last on Save As, kept for Save (docs/spec/picture-editor.md, Full
+  // picture editor → Formats)
+  let quality: number | undefined
+  /** Save As JPEG, WebP or AVIF: the quality, asked with the file size it makes; null on Cancel */
+  async function askQuality(type: SaveType, onProgress?: () => void): Promise<number | null> {
+    const editor = props.editor
+    const start = QUALITY_START[type]
+    if (start === undefined) return null
+    if (!editor) return quality ?? start
+    props.editor?.finishPending()
+    const { default: Quality } = await import('./formats/Quality.svelte')
+    // the shell's capture waits for an answer: the dialog keeps it alive
+    const alive = setInterval(() => onProgress?.(), 20_000)
+    try {
+      return await new Promise<number | null>((done) =>
+        editor.openDialog(Quality, {
+          start: typeFor(name) === type && quality !== undefined ? quality : start,
+          measure: async (q: number) => (await encodeLayers(doc.layers, doc.width, doc.height, type, q)).size,
+          done,
+        }),
+      )
+    } finally {
+      clearInterval(alive)
+    }
+  }
+
   async function capture(type: SaveType): Promise<OfficeFile> {
     props.editor?.finishPending()
     await new Promise((resolve) => setTimeout(resolve, 0))
-    const blob = await encodeLayers(doc.layers, doc.width, doc.height, type)
+    const blob = await encodeLayers(doc.layers, doc.width, doc.height, type, QUALITY_START[type] ? quality : undefined)
     return {
       id: original?.id ?? untitledId,
       name,
@@ -150,6 +193,11 @@ export async function mountEditor(
   return {
     async save(options) {
       const format = FORMATS.find((f) => f.id === options?.format)
+      if (format && !options?.background && QUALITY_START[format.mimeType as SaveType] !== undefined) {
+        const chosen = await askQuality(format.mimeType as SaveType, options?.onProgress)
+        if (chosen === null) throw new DOMException('Save canceled', 'AbortError')
+        quality = chosen
+      }
       if (format && !format.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`)))
         name = `${name.replace(/\.[^.]+$/, '')}.${format.extensions[0]}`
       if (original && !doc.dirty && !converted && !format) return original
@@ -177,7 +225,7 @@ export async function mountEditor(
     },
     setLang(lang) {
       props.lang = lang
-      if (context.openNew) void fileItems(lang)
+      void fileItems(lang)
     },
     dispose: () => void unmount(app),
   }

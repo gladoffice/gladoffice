@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Opening and saving pictures (docs/spec/picture-editor.md, Formats): the browser's own
-// codecs; TIFF, PSD, AVIF out and animated GIF out in a worker started the first time such a
-// file opens or saves; HEIC on the page (it needs the browser's video decoder).
+// codecs; TIFF, PSD, animated GIF in and out and AVIF out in a worker started the first time
+// such a file opens or saves; HEIC on the page (it needs the browser's video decoder).
 import { MAX_SIDE } from './doc'
 import { fitInto, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
 
@@ -33,11 +33,13 @@ export interface Decoded {
   layers?: LayerData[]
 }
 
-/** the format the first bytes name, for those the browser does not open itself */
-export function sniff(head: Uint8Array): 'tiff' | 'psd' | 'heic' | null {
+/** the format the first bytes name, for those the browser does not open (wholly) itself */
+export function sniff(head: Uint8Array): 'tiff' | 'psd' | 'heic' | 'gif' | null {
   const text = (from: number, to: number) => String.fromCharCode(...head.subarray(from, to))
   if (text(0, 4) === 'II*\0' || text(0, 4) === 'MM\0*') return 'tiff'
   if (text(0, 4) === '8BPS') return 'psd'
+  // the browser opens a GIF too, but only its first frame
+  if (text(0, 4) === 'GIF8') return 'gif'
   if (text(4, 8) === 'ftyp') {
     const size = Math.min(head.length, (head[0]! << 24) | (head[1]! << 16) | (head[2]! << 8) | head[3]!)
     const brands = [text(8, 12)]
@@ -75,6 +77,22 @@ export async function readSource(src: string): Promise<Blob> {
   return response.blob()
 }
 
+/** a layered file's layers, scaled down together to at most MAX_SIDE, and their picture */
+async function layered(width: number, height: number, layers: LayerData[], type: string): Promise<Decoded> {
+  const k = Math.min(1, MAX_SIDE / Math.max(width, height, 1))
+  const w = Math.max(1, Math.round(width * k))
+  const h = Math.max(1, Math.round(height * k))
+  const fit = (p: Pixels) => (k < 1 && p.width ? fitInto(p, w, h) : p)
+  let sized = layers.map((l) => ({
+    ...l,
+    pixels: fit(l.pixels),
+    ...(l.mask ? { mask: { ...l.mask, pixels: fit(l.mask.pixels) } } : {}),
+  }))
+  // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
+  if (sized.some((l) => l.psd)) sized = (await import('./layers/psd')).fromPsd(sized)
+  return { pixels: await flatLayers(sized, w, h), type, layers: sized }
+}
+
 /** decodes a picture (URL or bytes) to pixels, at most MAX_SIDE on the longer side */
 export async function decode(src: string | Blob): Promise<Decoded> {
   const blob = typeof src === 'string' ? await readSource(src) : src
@@ -91,18 +109,16 @@ export async function decode(src: string | Blob): Promise<Decoded> {
     const { width, height, layers } = await runFormat<{ width: number; height: number; layers: LayerData[] }>(
       { op: 'decode-psd', bytes },
     )
-    const k = Math.min(1, MAX_SIDE / Math.max(width, height, 1))
-    const w = Math.max(1, Math.round(width * k))
-    const h = Math.max(1, Math.round(height * k))
-    const fit = (p: Pixels) => (k < 1 && p.width ? fitInto(p, w, h) : p)
-    let sized = layers.map((l) => ({
-      ...l,
-      pixels: fit(l.pixels),
-      ...(l.mask ? { mask: { ...l.mask, pixels: fit(l.mask.pixels) } } : {}),
-    }))
-    // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
-    if (sized.some((l) => l.psd)) sized = (await import('./layers/psd')).fromPsd(sized)
-    return { pixels: await flatLayers(sized, w, h), type: 'image/vnd.adobe.photoshop', layers: sized }
+    return layered(width, height, layers, 'image/vnd.adobe.photoshop')
+  }
+  // an animated GIF opens with a layer for each frame; a still one as the browser reads it
+  if (kind === 'gif') {
+    const { runFormat } = await import('./formats/run')
+    const frames = await runFormat<{ width: number; height: number; layers: LayerData[] } | { still: true }>({
+      op: 'decode-gif',
+      bytes: new Uint8Array(await blob.arrayBuffer()),
+    })
+    if ('layers' in frames) return layered(frames.width, frames.height, frames.layers, 'image/gif')
   }
   let source: CanvasImageSource & { width: number; height: number }
   try {
@@ -150,10 +166,16 @@ async function flatLayers(layers: readonly LayerData[], width: number, height: n
   return composite(list, width, height)
 }
 
-/** encodes pixels in the browser's own formats; JPEG goes on white, as it has no transparency */
-export async function encode(p: Pixels, type: SaveType = 'image/png', quality = 0.92): Promise<Blob> {
+/** the formats with a quality (docs/spec/picture-editor.md, Full picture editor → Formats) and the Save As dialog's start */
+export const QUALITY_START: Partial<Record<SaveType, number>> = { 'image/jpeg': 90, 'image/webp': 90, 'image/avif': 60 }
+
+/**
+ * encodes pixels; JPEG goes on white, as it has no transparency. `quality` is 1–100 for
+ * JPEG, WebP and AVIF (92, 92 and 80 when not given)
+ */
+export async function encode(p: Pixels, type: SaveType = 'image/png', quality?: number): Promise<Blob> {
   if (type !== 'image/png' && type !== 'image/jpeg' && type !== 'image/webp')
-    return encodeLayers([{ name: '', visible: true, opacity: 1, pixels: p }], p.width, p.height, type)
+    return encodeLayers([{ name: '', visible: true, opacity: 1, pixels: p }], p.width, p.height, type, quality)
   const canvas = new OffscreenCanvas(p.width, p.height)
   const ctx = canvas.getContext('2d')!
   const image = new ImageData(new Uint8ClampedArray(p.data), p.width, p.height)
@@ -164,21 +186,22 @@ export async function encode(p: Pixels, type: SaveType = 'image/png', quality = 
     ctx.fillRect(0, 0, p.width, p.height)
     ctx.drawImage(layer, 0, 0)
   } else ctx.putImageData(image, 0, 0)
-  return canvas.convertToBlob({ type, quality })
+  return canvas.convertToBlob({ type, quality: (quality ?? 92) / 100 })
 }
 
 /**
  * encodes a layered picture: PSD keeps the layers, an animated GIF makes a frame of each
- * visible layer, the others save the layers flattened
+ * visible layer, the others save the layers flattened (`quality` as for `encode`)
  */
 export async function encodeLayers(
   layers: readonly LayerData[],
   width: number,
   height: number,
   type: SaveType,
+  quality?: number,
 ): Promise<Blob> {
   const flat = () => flatLayers(layers, width, height)
-  if (type === 'image/png' || type === 'image/jpeg' || type === 'image/webp') return encode(await flat(), type)
+  if (type === 'image/png' || type === 'image/jpeg' || type === 'image/webp') return encode(await flat(), type, quality)
   const { runFormat } = await import('./formats/run')
   const plain = (list: readonly LayerData[]) =>
     list.map(({ id, name, visible, opacity, pixels, blend, kind, parent, folded, mask, psd }) => ({
@@ -189,7 +212,7 @@ export async function encodeLayers(
     type === 'image/tiff'
       ? { op: 'encode-tiff', pixels: await flat() }
       : type === 'image/avif'
-        ? { op: 'encode-avif', pixels: await flat() }
+        ? { op: 'encode-avif', pixels: await flat(), quality: quality ?? 80 }
         : type === 'image/gif'
           ? { op: 'encode-gif', layers: plain(layers.filter((l) => !l.kind)), width, height }
           : { op: 'encode-psd', layers: plain(await (await import('./layers/psd')).forPsd(layers, width, height)), width, height, pixels: await flat() },
