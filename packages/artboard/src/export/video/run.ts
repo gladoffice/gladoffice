@@ -18,6 +18,7 @@ import type { FrameSink } from './encoder'
 import type { AudioJob } from './audio-mix'
 import { captionFrames, drawCaption, type CaptionSpan } from './caption-frames'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
+import { model3dReader } from './model3d'
 
 export interface VideoJob {
   plan: VideoPlan
@@ -151,7 +152,11 @@ export async function runFrames(
     if (!p) {
       p = source.page(i).then(async (captured) => {
         const readers = new Map<string, ClipReader | null>()
-        for (const c of captured.clips) readers.set(c.id, await clipReader(c.blob, c.loop))
+        for (const c of captured.clips)
+          readers.set(
+            c.id,
+            c.model3d ? await model3dReader(c.blob, c.model3d) : await clipReader(c.blob, c.loop),
+          )
         const page: Loaded = {
           drawn: {
             meta: captured.meta,

@@ -5,6 +5,7 @@
 // Loaded only when a video or GIF is exported.
 import type { ArtboardDocument } from '../../types'
 import { pageHeight } from '../../utils/pages'
+import { isVideo } from '../../video/model'
 import { pictureFonts } from '../rasterize'
 import {
   browserEncoders,
@@ -207,6 +208,7 @@ export async function exportVideo(
           number: planned.index + 1,
           fonts,
           clicks: planned.clicks,
+          video: isVideo(doc),
         }),
       )
       sessions.set(i, s)

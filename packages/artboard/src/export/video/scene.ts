@@ -75,8 +75,10 @@ export interface LayerMeta {
   rect: { x: number; y: number; w: number; h: number }
   /** a count up's layer: its pictures by the text it shows */
   texts?: string[]
-  /** a video clip played from its Play command (element id) */
+  /** a video clip played from its Play command, or a 3D clip (element id) */
   media?: string
+  /** a 3D clip (docs/spec/video.md, 12): ms into the page its clock starts */
+  clock?: number
   /**
    * page-clock windows [from, to) in which the layer is drawn as the player shows it (an
    * effect canvas 2D cannot draw from one picture: text segments, overlays, a computed
@@ -473,7 +475,15 @@ export function sampleAt(plan: VideoPlan, i: number, input: PageInput, local: nu
   const states = sampleTimeline(p.timeline, local, { clicks: p.clicks, texts: input.texts })
   const clips = new Map<string, number | null>()
   for (const layer of input.meta.layers)
-    if (layer.media) clips.set(layer.media, clipTime(p.timeline, p.clicks, layer.media, local))
+    if (layer.media)
+      clips.set(
+        layer.media,
+        layer.clock !== undefined
+          ? local >= layer.clock
+            ? (local - layer.clock) / 1000
+            : null
+          : clipTime(p.timeline, p.clicks, layer.media, local),
+      )
   const draw: PageDraw = { page: i, ops: pageOps(input.meta, states, clips, local) }
   // the page moves with every shake (the player adds them on the page's root)
   let sx = 0
