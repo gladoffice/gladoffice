@@ -139,6 +139,9 @@ const targets: Record<string, Target> = {
         types: {
           xlsx: { name: 'Untitled spreadsheet.xlsx', magic: zip },
           json: { name: 'Untitled spreadsheet.json', magic: '5b' },
+          // the active sheet as text, UTF-8 with a byte-order mark like Export CSV/TSV
+          csv: { name: 'Untitled spreadsheet.csv', magic: 'efbbbf' },
+          tsv: { name: 'Untitled spreadsheet.tsv', magic: 'efbbbf' },
         },
       },
       'Rename…': { rename: true },
