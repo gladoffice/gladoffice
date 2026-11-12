@@ -15,7 +15,6 @@
   "dependencies": {
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
-    "@gladoffice/ui": "*",
     "@gladoffice/viewer-email": "*",
     "@gladoffice/viewer-kit": "*",
     "@lezer/common": "^1.5.2",

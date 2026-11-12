@@ -64,8 +64,10 @@
   import { BUILTIN, railGroups, type GroupId, type RailGroup, type ToolDef, type ToolId } from './tools/registry'
   import {
     boxQuad,
+    edgeHandles,
     flipH,
     flipV,
+    moveEdge,
     rotate,
     scale,
     transformPixels,
@@ -325,7 +327,7 @@
       ctx.closePath()
       ctx.stroke()
       ctx.fillStyle = '#fff'
-      for (const [px, py] of q) {
+      for (const [px, py] of [...moving.quad, ...edgeHandles(moving.quad)].map(([px, py]) => [x + px * zoom, y + py * zoom])) {
         ctx.fillRect(px! - 5, py! - 5, 10, 10)
         ctx.strokeRect(px! - 5, py! - 5, 10, 10)
       }
@@ -652,7 +654,9 @@
       const corner = moving.quad.findIndex(
         ([qx, qy]) => Math.hypot((qx - px) * view.zoom, (qy - py) * view.zoom) < 10,
       )
-      grab = { corner, from: [px, py], quad: moving.quad.map((c) => [...c]) as Quad, shift: e.shiftKey }
+      const near = ([qx, qy]: Point) => Math.hypot((qx - px) * view.zoom, (qy - py) * view.zoom) < 10
+      const edge = corner < 0 ? edgeHandles(moving.quad).findIndex(near) : -1
+      grab = { corner, edge, from: [px, py], quad: moving.quad.map((c) => [...c]) as Quad, shift: e.shiftKey }
     }
   }
 
@@ -704,7 +708,8 @@
     if (grab && moving) {
       const dx = px - grab.from[0]
       const dy = py - grab.from[1]
-      if (grab.corner < 0) moving.quad = grab.quad.map(([x, y]) => [x + dx, y + dy]) as Quad
+      if (grab.edge >= 0) moving.quad = moveEdge(grab.quad, grab.edge, dx, dy)
+      else if (grab.corner < 0) moving.quad = grab.quad.map(([x, y]) => [x + dx, y + dy]) as Quad
       else if (e.shiftKey) {
         // even scale about the opposite corner
         const o = grab.quad[(grab.corner + 2) % 4]!
@@ -847,7 +852,7 @@
     mask: Uint8Array | null
     edit: TileEdit
   } | null>(null)
-  let grab: { corner: number; from: Point; quad: Quad; shift: boolean } | null = null
+  let grab: { corner: number; edge: number; from: Point; quad: Quad; shift: boolean } | null = null
 
   function startTransform(label: Key = 'freeTransform') {
     const box = doc.selection ? bounds(doc.selection, doc.width, doc.height) : ([0, 0, doc.width, doc.height] as Box)

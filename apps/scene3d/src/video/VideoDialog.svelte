@@ -447,7 +447,6 @@
   }
   .v3-button:disabled {
     cursor: default;
-    opacity: 0.6;
   }
   .v3-primary,
   .v3-primary:hover:not(:disabled) {

@@ -1,0 +1,231 @@
+{
+  "title": "XLSX file: what it is and how to open or convert it | GladOffice",
+  "description": "XLSX is the Excel workbook format since Excel 2007. Learn what is inside, open and edit it free in your browser, and convert it to PDF, CSV or ODS.",
+  "h1": "XLSX",
+  "name": "Office Open XML workbook",
+  "lead": "XLSX is the standard file format of Microsoft Excel. One file holds sheets of cells, formulas, formatting, charts and tables.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.xlsx`",
+      "src": [
+        "apps/web/src/file-kind.ts editors sheets"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`",
+      "src": [
+        "apps/web/src/file-kind.ts mime map"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Microsoft, standardized by Ecma and ISO",
+      "src": [
+        "general: Office Open XML, ECMA-376 and ISO/IEC 29500"
+      ]
+    },
+    {
+      "label": "First released",
+      "value": "2007, with Excel 2007",
+      "src": [
+        "general: Office Open XML history, ECMA-376 1st edition"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A ZIP archive of XML parts",
+      "src": [
+        "general: ECMA-376 Part 2, Open Packaging Conventions"
+      ]
+    },
+    {
+      "label": "Sheet size",
+      "value": "1,048,576 rows by 16,384 columns",
+      "src": [
+        "general: Excel specifications and limits, Microsoft documentation",
+        "docs/spec/editors.md › Spreadsheet › Large CSVs"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What an XLSX file is",
+      "paragraphs": [
+        "XLSX replaced the binary XLS format when Excel 2007 came out. It is part of Office Open XML, an open standard published as ECMA-376 and ISO/IEC 29500, so many programs besides Excel can read and write it.",
+        "An XLSX file cannot hold macros. A workbook with macros is saved as [XLSM](formats/xlsm) instead."
+      ],
+      "src": [
+        "general: Office Open XML, ECMA-376 and ISO/IEC 29500",
+        "general: Excel file formats, Microsoft documentation"
+      ]
+    },
+    {
+      "h2": "What is inside",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, which lists the type of every part.",
+          "src": [
+            "general: ECMA-376 Part 2, Open Packaging Conventions"
+          ]
+        },
+        {
+          "text": "`xl/workbook.xml`, the list of sheets and defined names.",
+          "src": [
+            "general: ECMA-376 Part 1, SpreadsheetML"
+          ]
+        },
+        {
+          "text": "`xl/worksheets/sheet1.xml` and so on, one part per sheet with its cells and formulas.",
+          "src": [
+            "general: ECMA-376 Part 1, SpreadsheetML"
+          ]
+        },
+        {
+          "text": "`xl/sharedStrings.xml`, the text of the cells, stored once and shared.",
+          "src": [
+            "general: ECMA-376 Part 1, SpreadsheetML",
+            "docs/spec/editors.md › Spreadsheet › Files the corpus sweep found"
+          ]
+        },
+        {
+          "text": "`xl/styles.xml` for number formats, fonts, fills and borders, and further parts for charts, pictures, tables and PivotTables.",
+          "src": [
+            "general: ECMA-376 Part 1, SpreadsheetML"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "How GladOffice handles XLSX",
+      "paragraphs": [
+        "The Spreadsheet app writes your edits into the original file when you save, so parts it does not change stay as they were. Saving ends with a compatibility check that fixes what Excel would refuse or repair.",
+        "A workbook file can be up to 128 MiB. A formula picture from another website (`IMAGE()`) is not loaded; the cell shows a placeholder and the formula stays as written, so Excel still shows the picture."
+      ],
+      "src": [
+        "docs/spec/editors.md › Sheets chrome › Saving",
+        "apps/sheets/tests/xlsx-preservation.test.ts writes a formula while preserving unknown and chart parts",
+        "docs/spec/editors.md › Spreadsheet › Engine",
+        "docs/spec/editors.md › Spreadsheet › Pictures from other sites"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Opens, edits and saves the workbook as `.xlsx`. Exports the active sheet as PDF, CSV or TSV and the workbook as a web page, and saves the active sheet as JSON, or the workbook as `.xls` or `.ods` through the document converter.",
+      "src": [
+        "apps/web/src/file-kind.ts sheets",
+        "apps/sheets/src/chrome/Chrome.svelte extraItems",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats (JSON)",
+        "apps/sheets/src/chrome/Chrome.svelte appMenuExportHtml",
+        "docs/spec/conversions.md › 6. Sheets: JSON and HTML"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Inside",
+      "Macros",
+      "Best for"
+    ],
+    "rows": [
+      {
+        "label": "XLSX",
+        "cells": [
+          "ZIP of XML parts",
+          "No",
+          "Workbooks you share and edit"
+        ]
+      },
+      {
+        "label": "XLSM",
+        "cells": [
+          "ZIP of XML parts",
+          "Yes",
+          "Workbooks with VBA macros"
+        ]
+      },
+      {
+        "label": "XLS",
+        "cells": [
+          "Binary file",
+          "Yes",
+          "Excel 97 to 2003"
+        ]
+      },
+      {
+        "label": "ODS",
+        "cells": [
+          "ZIP of XML parts",
+          "Yes",
+          "LibreOffice and OpenDocument users"
+        ]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Plain text",
+          "No",
+          "Moving data between programs"
+        ]
+      }
+    ],
+    "src": [
+      "general: spreadsheet file formats, ECMA-376, OASIS OpenDocument, RFC 4180"
+    ]
+  },
+  "faq": [
+    {
+      "q": "What is the difference between XLSX and XLS?",
+      "a": "XLS is the binary format of Excel 97 to 2003. XLSX is the newer XML format: files are usually smaller, sheets are much larger, and other programs read it more reliably. See [XLS](formats/xls).",
+      "src": [
+        "general: Excel file formats, Microsoft documentation"
+      ]
+    },
+    {
+      "q": "How can I open an XLSX file without Excel?",
+      "a": "Open it in the [Spreadsheet app](apps/sheet). It runs in your browser, and you can edit the workbook and save it back as `.xlsx`.",
+      "src": [
+        "apps/web/src/file-kind.ts sheets"
+      ]
+    },
+    {
+      "q": "Why does my XLSX file open as a ZIP archive?",
+      "a": "An XLSX file is a ZIP archive of XML parts. Some systems show it as a ZIP when the extension is lost or changed. Rename it to end in `.xlsx` and open it again.",
+      "src": [
+        "general: ECMA-376 Part 2, Open Packaging Conventions"
+      ]
+    },
+    {
+      "q": "Can I turn an XLSX file into a PDF?",
+      "a": "Yes. Open it in the Spreadsheet app and choose File › Export PDF…. The PDF has real, selectable text. See [XLSX to PDF](convert/xlsx-to-pdf).",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportPdf",
+        "docs/spec/editors.md › Spreadsheet › File › Export PDF"
+      ]
+    },
+    {
+      "q": "Does editing in GladOffice change the parts I did not touch?",
+      "a": "No. Your edits are applied to the original file, and parts the app does not edit, such as charts it cannot change, are kept.",
+      "src": [
+        "docs/spec/editors.md › Sheets chrome › Saving",
+        "apps/sheets/tests/xlsx-preservation.test.ts writes a formula while preserving unknown and chart parts"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "formats/xls",
+    "formats/xlsm",
+    "formats/ods",
+    "formats/csv",
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv"
+  ]
+}

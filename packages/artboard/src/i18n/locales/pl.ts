@@ -21,6 +21,9 @@ export default {
   'Copy prompt': 'Kopiuj polecenie',
   // ── animation
   none: 'brak',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'Wklej dane',
+  'No table on the clipboard': 'Brak tabeli w schowku',
   // ── canvas
   'Your page is empty': 'Twoja strona jest pusta',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2575,8 +2578,12 @@ export default {
     'Muzyka zaczyna się razem ze stroną w trybie „Prezentuj” i w wyeksportowanej witrynie.',
   'Rendering…': 'Renderowanie…',
   'The music could not be added.': 'Nie udało się dodać muzyki.',
-  'Edit picture in a new tab': 'Edit picture in a new tab',
-  'Edit in the Music editor': 'Edit in the Music editor',
+  'Handouts (Word)': 'Materiały dla uczestników (Word)',
+  'Slides with their notes': 'Slajdy wraz z notatkami',
+  Word: 'Word',
+  'Editable document (.docx)': 'Edytowalny dokument (.docx)',
+  'Edit picture in a new tab': 'Edytuj obraz w nowej karcie',
+  'Edit in the Music editor': 'Edytuj w edytorze muzyki',
   // ── 3D models (English until translated)
   '3D models': '3D models',
   '3D model': '3D model',

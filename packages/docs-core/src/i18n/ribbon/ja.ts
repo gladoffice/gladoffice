@@ -943,6 +943,6 @@ export const ja = {
   ribbonSelectCell: 'セルの選択',
   ribbonRowHeightIs: '行の高さ',
   ribbonReadOnlyEdit: 'ドキュメントは読み取り専用のため表を変更できません',
-  ribbonEditPictureInTab: 'Edit picture in a new tab',
-  ribbonOpenInNewTab: 'Open in a new tab',
+  ribbonEditPictureInTab: '図を新しいタブで編集',
+  ribbonOpenInNewTab: '新しいタブで開く',
 } satisfies Record<keyof typeof zh, string>

@@ -18,7 +18,7 @@ export default {
   previewOf: 'Pratinjau {name}',
   remoteNotLoaded: 'Konten dari situs lain tidak dimuat dalam pratinjau ini.',
   editorLabel: 'Teks {name}',
-  notText: '“{name}” bukan file teks dalam UTF-8 atau UTF-16, sehingga tidak dapat diedit di sini.',
+  notText: '“{name}” bukan file teks, jadi tidak dapat diedit di sini.',
   copyErrorDetails: 'Salin detail kesalahan',
   previewTooLarge: 'File terlalu besar untuk pratinjau (batas {limit} MB).',
   previewTooComplex:
@@ -49,4 +49,13 @@ export default {
   aiReadLines: 'Baris {from}–{to} dibaca',
   aiReadPastEnd: 'Membaca melewati akhir file',
   aiRenderedPreview: 'Pratinjau dirender',
+  encodingPicker: 'Pengodean',
+  reopenWithEncoding: 'Buka kembali dengan pengodean',
+  saveWithEncoding: 'Simpan dengan pengodean',
+  lineEndingPicker: 'Akhir baris',
+  notInEncoding: 'Beberapa karakter tidak ada di {encoding}; disimpan sebagai UTF-8',
+  convertFailed: 'Tidak disimpan sebagai {format}: {reason}',
+  convertCsvRecords: 'CSV memerlukan daftar rekaman (larik objek atau larik).',
+  convertTomlObject: 'TOML memerlukan objek di tingkat teratas.',
+  convertXmlName: '“{name}” tidak dapat menjadi nama XML.',
 } satisfies CodeStrings

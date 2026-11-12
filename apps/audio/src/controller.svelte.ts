@@ -18,7 +18,7 @@ import { en, text, uiLang, type Key, type Strings } from './i18n'
 import { Player } from './player'
 import type { Recording } from './recorder'
 
-export interface Selection {
+interface Selection {
   track: string
   /** frames; start === end is the cursor */
   start: number

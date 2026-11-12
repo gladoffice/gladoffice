@@ -21,6 +21,9 @@ export default {
   'Copy prompt': 'คัดลอกพรอมต์',
   // ── animation
   none: 'ไม่มี',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'วางข้อมูล',
+  'No table on the clipboard': 'ไม่มีตารางในคลิปบอร์ด',
   // ── canvas
   'Your page is empty': 'หน้าของคุณยังว่างอยู่',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2504,8 +2507,12 @@ export default {
     'เพลงจะเริ่มเล่นพร้อมกับหน้าใน “นำเสนอ” และในเว็บไซต์ที่ส่งออก',
   'Rendering…': 'กำลังเรนเดอร์…',
   'The music could not be added.': 'ไม่สามารถเพิ่มเพลงได้',
-  'Edit picture in a new tab': 'Edit picture in a new tab',
-  'Edit in the Music editor': 'Edit in the Music editor',
+  'Handouts (Word)': 'เอกสารแจก (Word)',
+  'Slides with their notes': 'สไลด์พร้อมบันทึกย่อ',
+  Word: 'Word',
+  'Editable document (.docx)': 'เอกสารที่แก้ไขได้ (.docx)',
+  'Edit picture in a new tab': 'แก้ไขรูปภาพในแท็บใหม่',
+  'Edit in the Music editor': 'แก้ไขในโปรแกรมแก้ไขดนตรี',
   // ── 3D models (English until translated)
   '3D models': '3D models',
   '3D model': '3D model',

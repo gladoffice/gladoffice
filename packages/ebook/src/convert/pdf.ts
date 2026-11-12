@@ -18,7 +18,7 @@ const PAGE_PX = { width: 559, height: 794 }
 const PAGE_PT: [number, number] = [419.53, 595.28]
 const MARGIN_PX = 48
 
-export interface Slice {
+interface Slice {
   /** the block's index */
   block: number
   /** how much of the block is above this page (a block taller than a page) */

@@ -122,7 +122,7 @@ automatic step in a video`.
   colours): indigo, the saturated sibling of the viewers' soft indigo video tile
   (`#BCBDF3`). Base `#4F52E5`, light accent `#4347D9` (white text 6.68:1; as text on
   `#F6F7F9` 6.24:1), light hover `#3337B8`, dark accent `#9FA5FF` (`#18191D` text 7.78:1),
-  dark hover `#B9BDFF`. Tokens `--kind-video*`; `data-kind="video"` on the editor root.
+  dark hover `#B9BDFF`. Tokens `--kind-movie*` (`--kind-video*` is the Video viewer's); `data-kind="video"` on the editor root.
 - **Budgets.** `tools/check-web-build.mjs` stays green: the shell's initial JS grows only
   by the card, its strings and its icon; the Design, Slides and Website & App first-open
   chunks do not contain the timeline, audio or HyperFrames modules (a test names the

@@ -21,6 +21,9 @@ export default {
   'Copy prompt': 'Salin gesaan',
   // ── animation
   none: 'tiada',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'Tampal data',
+  'No table on the clipboard': 'Tiada jadual pada papan keratan',
   // ── canvas
   'Your page is empty': 'Halaman anda kosong',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2579,8 +2582,12 @@ export default {
     'Muzik bermula bersama halaman dalam “Bentang” dan dalam laman yang dieksport.',
   'Rendering…': 'Merender…',
   'The music could not be added.': 'Muzik tidak dapat ditambah.',
-  'Edit picture in a new tab': 'Edit picture in a new tab',
-  'Edit in the Music editor': 'Edit in the Music editor',
+  'Handouts (Word)': 'Risalah (Word)',
+  'Slides with their notes': 'Slaid beserta nota',
+  Word: 'Word',
+  'Editable document (.docx)': 'Dokumen boleh diedit (.docx)',
+  'Edit picture in a new tab': 'Sunting imej dalam tab baharu',
+  'Edit in the Music editor': 'Sunting dalam editor muzik',
   // ── 3D models (English until translated)
   '3D models': '3D models',
   '3D model': '3D model',

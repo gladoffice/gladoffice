@@ -21,6 +21,9 @@ export default {
   'Copy prompt': 'Prompt kopiëren',
   // ── animation
   none: 'geen',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'Gegevens plakken',
+  'No table on the clipboard': 'Geen tabel op het klembord',
   // ── canvas
   'Your page is empty': 'Je pagina is leeg',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2574,8 +2577,12 @@ export default {
     'De muziek start met de pagina in ‘Presenteren’ en op de geëxporteerde site.',
   'Rendering…': 'Renderen…',
   'The music could not be added.': 'De muziek kan niet worden toegevoegd.',
-  'Edit picture in a new tab': 'Edit picture in a new tab',
-  'Edit in the Music editor': 'Edit in the Music editor',
+  'Handouts (Word)': 'Handouts (Word)',
+  'Slides with their notes': 'Dia’s met hun notities',
+  Word: 'Word',
+  'Editable document (.docx)': 'Bewerkbaar document (.docx)',
+  'Edit picture in a new tab': 'Afbeelding in een nieuw tabblad bewerken',
+  'Edit in the Music editor': 'Bewerken in de muziekeditor',
   // ── 3D models (English until translated)
   '3D models': '3D models',
   '3D model': '3D model',

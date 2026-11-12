@@ -95,6 +95,16 @@ packages/templates/.render/
 /packages/artboard/src/i18n/locales/zh-TW.ts
 /packages/cutout/src/locales/zh-TW.ts
 /packages/picture-editor/src/locales/zh-TW.ts
+/packages/ebook/src/locales/zh-TW.ts
+/packages/viewer-archive/src/locales/zh-TW.ts
+/packages/viewer-font/src/locales/zh-TW.ts
+/packages/viewer-hex/src/locales/zh-TW.ts
+/packages/viewer-email/src/locales/zh-TW.ts
+/packages/viewer-calendar/src/locales/zh-TW.ts
+/packages/viewer-notebook/src/locales/zh-TW.ts
+/packages/viewer-video/src/locales/zh-TW.ts
+/packages/viewer-model/src/locales/zh-TW.ts
+/apps/audio/src/locales/zh-TW.ts
 /packages/docs-core/src/i18n/ai/zh-TW.ts
 /packages/docs-core/src/i18n/app/zh-TW.ts
 /packages/docs-core/src/i18n/editor/zh-TW.ts

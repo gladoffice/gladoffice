@@ -326,6 +326,17 @@ function enrich(node: PmNode, plan: Plan, diagnostics: MarkdownDiagnostic[], pat
   return { ...node, attrs, content }
 }
 
+/**
+ * The text in the source's encoding; a legacy encoding that cannot hold a character the
+ * text now has writes UTF-8 instead (docs/spec/conversions.md, Text encodings).
+ */
+export function encodeSource(
+  text: string,
+  source: { encoding: TextEncodingName; bom: boolean },
+): Uint8Array {
+  return encodeText(text, source.encoding, source.bom) ?? encodeText(text, 'utf-8', false)
+}
+
 /** Import .md into the existing DOCX editing model, retaining the semantic document separately. */
 export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImportResult> {
   if (bytes.length > MARKUP_LIMITS.maxChars) return failed([diagnostic(FILE_TOO_LARGE, '')])
@@ -695,7 +706,7 @@ export async function exportMarkdownFile(
     return {
       ok: true,
       markdown,
-      bytes: encodeText(markdown, source.encoding, source.bom),
+      bytes: encodeSource(markdown, source),
       diagnostics,
     }
   } catch {

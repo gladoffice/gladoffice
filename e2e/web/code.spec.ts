@@ -273,9 +273,9 @@ test('svg preview is sanitised', async ({ page }) => {
   expect(source).not.toContain('onload')
 })
 
-test('binary files are refused', async ({ page }) => {
-  // a picture would open in the Picture editor; an archive has no editor at all
-  await dropFile(page, 'files.zip', Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x00, 0x1a]), 'application/zip')
+test('empty files are refused', async ({ page }) => {
+  // any other file opens somewhere, as hex at the least (docs/spec/conversions.md)
+  await dropFile(page, 'files.bin', Buffer.alloc(0), '')
   await expect(page.getByRole('alert')).toContainText('not a supported file type')
   await expect(page.locator('.editor-panel')).toHaveCount(0)
 })
