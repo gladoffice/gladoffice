@@ -476,6 +476,7 @@ export default {
   'Add a supporting line of body text': 'הוסף שורת טקסט משנית',
   'Font combinations': 'שילובי גופנים',
   'Could not import {name}': 'לא ניתן לייבא את {name}',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: 'העלאות',
   'Upload images': 'העלאת תמונות',
   'or drop files here': 'או גרור קבצים לכאן',
@@ -2589,8 +2590,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {יובאה כתובית אחת} two {יובאו שתי כתוביות} other {יובאו # כתוביות}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': 'מהירות (×)',
+  'Mute': 'השתקה',
+  'Split at the playhead': 'פיצול בראש ההשמעה',
+  'Split at the playhead (S)': 'פיצול בראש ההשמעה (S)',
 } satisfies Record<MessageKey, string>

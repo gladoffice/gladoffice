@@ -771,6 +771,7 @@ export const en = {
   'Add a supporting line of body text': 'Add a supporting line of body text',
   'Font combinations': 'Font combinations',
   'Could not import {name}': 'Could not import {name}',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: 'Uploads',
   'Upload images': 'Upload images',
   'or drop files here': 'or drop files here',

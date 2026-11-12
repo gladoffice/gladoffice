@@ -475,6 +475,7 @@ export default {
   'Add a supporting line of body text': 'เพิ่มข้อความเนื้อหาประกอบหนึ่งบรรทัด',
   'Font combinations': 'ชุดฟอนต์',
   'Could not import {name}': 'ไม่สามารถนำเข้า {name} ได้',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: 'อัปโหลด',
   'Upload images': 'อัปโหลดรูปภาพ',
   'or drop files here': 'หรือวางไฟล์ที่นี่',
@@ -2610,8 +2611,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {นำเข้าคำบรรยาย # รายการแล้ว}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': 'ความเร็ว (×)',
+  'Mute': 'ปิดเสียง',
+  'Split at the playhead': 'แยกที่หัวเล่น',
+  'Split at the playhead (S)': 'แยกที่หัวเล่น (S)',
 } satisfies Record<MessageKey, string>

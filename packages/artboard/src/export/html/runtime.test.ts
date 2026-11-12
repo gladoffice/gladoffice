@@ -202,6 +202,36 @@ describe('the exported deck', () => {
     expect(first.every((a) => a.cancelled)).toBe(true)
   })
 
+  it('a media clip plays from its offset at its rate', () => {
+    const html = deckHtml({
+      ...HEAD,
+      width: 800,
+      slides: [
+        {
+          markup:
+            '<div data-el-id="e0"><video src="a.webm" data-media-start="1.5" data-playback-rate="2" muted></video></div>',
+          height: 600,
+        },
+      ],
+      timelines: [{ auto: [], clicks: [] }],
+    })
+    const { window } = run(html)
+    const video = window.document.querySelector('video')!
+    expect(video.playbackRate).toBe(2)
+    expect(video.defaultPlaybackRate).toBe(2)
+    // the parser mutes a player with the attribute (jsdom only reflects it)
+    expect(video.defaultMuted).toBe(true)
+    // started from rest (the player puts a clip back at 0), it goes on from the offset
+    video.currentTime = 0
+    video.dispatchEvent(new window.Event('play'))
+    expect(video.currentTime).toBe(1.5)
+    // past the offset it goes on from where it is
+    video.currentTime = 4
+    video.dispatchEvent(new window.Event('play'))
+    expect(video.currentTime).toBe(4)
+    window.close()
+  })
+
   it('going back does not replay the forward transition', () => {
     const { window } = run(
       deck([

@@ -84,6 +84,23 @@ export function clampCamera(c: Model3dCamera): Model3dCamera {
   }
 }
 
+/** a 3D clip's turn: degrees a second about the target, at most this either way */
+export const TURN_MAX = 360
+
+/** `turn` within -360..360; 0 for anything that is not a finite number */
+export const clampTurn = (turn: unknown): number =>
+  typeof turn === 'number' && Number.isFinite(turn) ? clamp(turn, -TURN_MAX, TURN_MAX) : 0
+
+/**
+ * A 3D clip's camera `seconds` into its clock (docs/spec/scene3d.md, Phase 2: 3D in the
+ * other editors › Video): the element's camera turned by `turn` degrees a second about its
+ * target.
+ */
+export function turnedCamera(camera: Model3dCamera, turn: number | undefined, seconds: number) {
+  const by = clampTurn(turn) * (Number.isFinite(seconds) ? seconds : 0)
+  return by ? clampCamera({ ...camera, azimuth: camera.azimuth + by }) : clampCamera(camera)
+}
+
 /**
  * The camera that frames a bounding sphere from a view in a frame of `aspect` (width /
  * height): the sphere fits the narrower of the two fields of view, with a tenth to spare.

@@ -481,6 +481,7 @@ export default {
   'Add a supporting line of body text': 'Добавить строку основного текста',
   'Font combinations': 'Сочетания шрифтов',
   'Could not import {name}': 'Не удалось импортировать {name}',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: 'Загрузки',
   'Upload images': 'Загрузить изображения',
   'or drop files here': 'или перетащите файлы сюда',
@@ -2671,8 +2672,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {Импортирован # субтитр} few {Импортировано # субтитра} many {Импортировано # субтитров} other {Импортировано # субтитра}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': 'Скорость (×)',
+  'Mute': 'Отключить звук',
+  'Split at the playhead': 'Разделить на маркере воспроизведения',
+  'Split at the playhead (S)': 'Разделить на маркере воспроизведения (S)',
 } satisfies Record<MessageKey, string>

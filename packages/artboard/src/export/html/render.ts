@@ -8,6 +8,7 @@ import { anchorId, safeLinkUrl } from '../../utils/links'
 import { forEachElement, pageHeight } from '../../utils/pages'
 import type { CanvasElement } from '../../types'
 import { embedExportHtml } from '../../embed/embed'
+import { clipSettings, isVideo } from '../../video/model'
 
 /** the element's layer name, or a readable stand-in */
 function layerName(el: CanvasElement): string {
@@ -140,6 +141,13 @@ export function renderPageMarkup(
     if (el.loop) player.setAttribute('loop', '')
     if (el.volume !== undefined && el.volume !== 1)
       player.setAttribute('data-volume', String(el.volume))
+    // a video's clip (docs/spec/video.md, 11): the page's media runtime starts it there
+    if (isVideo(doc)) {
+      const clip = clipSettings(el)
+      if (clip.offset) player.setAttribute('data-media-start', String(clip.offset / 1000))
+      if (clip.rate !== 1) player.setAttribute('data-playback-rate', String(clip.rate))
+      if (clip.muted) player.setAttribute('muted', '')
+    }
     if (el.kind === 'video') {
       player.setAttribute('playsinline', '')
       if (el.poster) player.setAttribute('poster', fileFor(el.poster))

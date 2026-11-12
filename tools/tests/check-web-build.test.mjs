@@ -52,6 +52,7 @@ import {
   model3dLazyErrors,
   model3dViewerChecks,
   videoFirstOpenErrors,
+  svgArtworkErrors,
 } from '../check-web-build.mjs'
 import { LIBRARY_BUDGETS } from '../../packages/music-library/scripts/budgets.mjs'
 import { CATALOGUE_BUDGETS } from '../../packages/templates/scripts/catalog-files.mjs'
@@ -1415,13 +1416,16 @@ test("three.js and the 3D model element's lazy parts stay out of Design's and Sl
         '/r/packages/artboard/src/model3d/Model3dBody.svelte',
         '/r/packages/artboard/src/model3d/camera.ts',
         '/r/packages/artboard/src/model3d/poster.ts',
-        // core's plain-number parts are eager (docs-model3d.md, Laziness and budgets)
-        '/r/packages/scene3d-core/src/embed/camera.ts',
-        '/r/packages/scene3d-core/src/embed/glb.ts',
       ],
       'assets/docs.js': [
         '/r/packages/docs-core/src/editor/extensions.ts',
+        '/r/packages/docs-core/src/model3d/picture.ts',
+      ],
+      // the stale check and core's plain-number parts load on use (docs-model3d.md)
+      'assets/embed.js': [
+        '/r/packages/docs-core/src/model3d/poster.ts',
         '/r/packages/scene3d-core/src/embed/camera.ts',
+        '/r/packages/scene3d-core/src/embed/glb.ts',
       ],
       'assets/draw.js': [
         '/r/packages/artboard/src/model3d/draw.ts',
@@ -1445,12 +1449,75 @@ test("three.js and the 3D model element's lazy parts stay out of Design's and Sl
     assert.equal(errors.length, 3)
     assert.match(errors.join(), new RegExp(`entered ${kind}: .*three\\.module\\.js`))
   }
+  for (const kind of ['design', 'slides', 'docs'])
+    assert.deepEqual(
+      model3dLazyErrors({
+        ...report,
+        firstOpen: { ...report.firstOpen, [kind]: [...report.firstOpen[kind], 'assets/embed.js'] },
+      }),
+      [
+        `A part of the 3D model element loaded on use entered ${kind}: /r/packages/scene3d-core/src/embed/camera.ts`,
+        `A part of the 3D model element loaded on use entered ${kind}: /r/packages/scene3d-core/src/embed/glb.ts`,
+      ],
+    )
   const shell = model3dLazyErrors({
     ...report,
     initialJavaScript: [{ file: 'assets/shell.js' }, { file: 'assets/live.js' }],
   })
   assert.deepEqual(shell, [
     'A part of the 3D model element loaded on use entered the initial shell: /r/packages/artboard/src/model3d/live.ts',
+  ])
+})
+
+test("three.js and the 3D clip stay out of a video's first open", () => {
+  // video.md, 12: the timeline and its preview stage load the 3D clip with import()
+  const report = {
+    modules: {
+      'assets/artboard.js': ['/r/packages/artboard/src/model3d/camera.ts'],
+      'assets/timeline.js': [
+        '/r/packages/artboard/src/components/video/Timeline.svelte',
+        '/r/packages/artboard/src/components/video/stage-model3d.ts',
+        // the at-rest test whether a model moves (docs-model3d.md, Laziness and budgets)
+        '/r/packages/artboard/src/model3d/moves.ts',
+      ],
+      'assets/clip.js': [
+        '/r/packages/scene3d-core/src/embed/clip.ts',
+        '/r/node_modules/three/build/three.core.js',
+      ],
+      // the export's worker may load it on use
+      'worker:assets/video.worker.js': [
+        '/r/packages/artboard/src/components/video/stage-model3d.ts',
+        '/r/node_modules/three/build/three.core.js',
+      ],
+    },
+    firstOpen: { design: ['assets/artboard.js'] },
+  }
+  assert.deepEqual(model3dLazyErrors(report), [])
+  const errors = model3dLazyErrors({
+    ...report,
+    modules: {
+      ...report.modules,
+      'assets/timeline.js': [
+        ...report.modules['assets/timeline.js'],
+        ...report.modules['assets/clip.js'],
+      ],
+    },
+  })
+  assert.equal(errors.length, 2)
+  assert.match(errors.join(), /entered video: .*embed\/clip\.ts/)
+  // core's plain-number parts are no exception (docs-model3d.md, Laziness and budgets)
+  const embed = model3dLazyErrors({
+    ...report,
+    modules: {
+      ...report.modules,
+      'assets/timeline.js': [
+        ...report.modules['assets/timeline.js'],
+        '/r/packages/scene3d-core/src/embed/glb.ts',
+      ],
+    },
+  })
+  assert.deepEqual(embed, [
+    'A part of the 3D model element loaded on use entered video: /r/packages/scene3d-core/src/embed/glb.ts',
   ])
 })
 
@@ -1547,6 +1614,49 @@ test('the video modules load only for a video document', () => {
     videoFirstOpenErrors(...report([], ['assets/plan.js'])).join('\n'),
     /Video code entered pdf's first open: .*audio-plan\.ts/,
   )
+})
+
+test('the svg artwork code loads only when a document needs it', () => {
+  // docs/spec/svg-editor.md, Artwork in Design and Video: @gladoffice/svg/artwork is a
+  // lazy chunk of its own, neither in the shell nor in an artboard editor's first open
+  const report = (initial = [], firstOpen = []) => [
+    {
+      initialJavaScript: [{ file: 'assets/index.js' }, ...initial.map((file) => ({ file }))],
+      modules: {
+        'assets/index.js': ['/r/apps/web/src/main.ts'],
+        'assets/artboard.js': [
+          '/r/packages/artboard/src/mount.ts',
+          '/r/packages/artboard/src/media/artwork.ts',
+        ],
+        'assets/artwork.js': [
+          '/r/apps/svg/src/artwork.ts',
+          'C:\\r\\apps\\svg\\src\\io\\lottie-import.ts',
+        ],
+        'assets/svg.js': ['/r/apps/svg/src/mount.ts'],
+      },
+      firstOpen: { design: ['assets/artboard.js', ...firstOpen], svg: ['assets/svg.js'] },
+    },
+    { opening: { slides: ['assets/artboard.js'], svg: ['assets/artwork.js'] } },
+  ]
+  // the SVG editor itself opens with its own code; the artboard's string tests are eager
+  assert.deepEqual(svgArtworkErrors(...report()), [])
+  assert.match(
+    svgArtworkErrors(...report(['assets/artwork.js'])).join('\n'),
+    /SVG artwork code entered the initial shell: .*apps\/svg\/src\/artwork\.ts/,
+  )
+  assert.match(
+    svgArtworkErrors(...report([], ['assets/artwork.js'])).join('\n'),
+    /SVG artwork code entered design's first open: .*lottie-import\.ts/,
+  )
+  const [built, preload] = report()
+  preload.opening.slides.push('assets/svg.js')
+  assert.match(
+    svgArtworkErrors(built, preload).join('\n'),
+    /SVG artwork code entered slides's first open: .*apps\/svg\/src\/mount\.ts/,
+  )
+  // the chunk must be built at all: the artboard loads it with import()
+  delete built.modules['assets/artwork.js']
+  assert.match(svgArtworkErrors(built, {}).join('\n'), /No chunk carries @gladoffice\/svg\/artwork/)
 })
 
 test('the handouts writer and the Word exporter stay out of the shell and the Slides and Design first open', () => {

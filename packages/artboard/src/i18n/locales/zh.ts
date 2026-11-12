@@ -473,6 +473,7 @@ export default {
   'Add a supporting line of body text': '添加一行辅助正文',
   'Font combinations': '字体组合',
   'Could not import {name}': '无法导入{name}',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: '上传',
   'Upload images': '上传图片',
   'or drop files here': '或将文件拖放到此处',
@@ -2551,8 +2552,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {已导入 # 条字幕}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': '速度（×）',
+  'Mute': '静音',
+  'Split at the playhead': '在播放头处分割',
+  'Split at the playhead (S)': '在播放头处分割 (S)',
 } satisfies Record<MessageKey, string>

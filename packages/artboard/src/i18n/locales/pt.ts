@@ -481,6 +481,7 @@ export default {
   'Add a supporting line of body text': 'Adicione uma linha de texto de apoio',
   'Font combinations': 'Combinações de fontes',
   'Could not import {name}': 'Não foi possível importar {name}',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: 'Arquivos enviados',
   'Upload images': 'Enviar imagens',
   'or drop files here': 'ou solte arquivos aqui',
@@ -2687,8 +2688,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {# legenda importada} many {# legendas importadas} other {# legendas importadas}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': 'Velocidade (×)',
+  'Mute': 'Silenciar',
+  'Split at the playhead': 'Dividir no cursor de reprodução',
+  'Split at the playhead (S)': 'Dividir no cursor de reprodução (S)',
 } satisfies Record<MessageKey, string>

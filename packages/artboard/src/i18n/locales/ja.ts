@@ -479,6 +479,7 @@ export default {
   'Add a supporting line of body text': '補足の本文を1行追加',
   'Font combinations': 'フォントの組み合わせ',
   'Could not import {name}': '{name}を読み込めませんでした',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: 'アップロード',
   'Upload images': '画像をアップロード',
   'or drop files here': 'またはファイルをここにドロップ',
@@ -2646,8 +2647,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {字幕を#件読み込みました}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': '速度（×）',
+  'Mute': 'ミュート',
+  'Split at the playhead': '再生ヘッドの位置で分割',
+  'Split at the playhead (S)': '再生ヘッドの位置で分割 (S)',
 } satisfies Record<MessageKey, string>

@@ -105,6 +105,25 @@ describe('3D model ops', () => {
     expect('failure' in bad && bad.failure.index).toBe(0)
   })
 
+  it("setModel3dCamera sets and clears a 3D clip's turn", () => {
+    const added = applyDesignOps(deck(), [
+      { op: 'addModel3d', page: 0, src: SRC, id: 'm' },
+      { op: 'setModel3dCamera', id: 'm', turn: 30 },
+    ])
+    if ('failure' in added) throw new Error(added.failure.error)
+    const el = added.doc.pages[0]!.elements[0] as Model3dElement
+    expect(el.turn).toBe(30)
+    // a camera change without turn keeps it; 0 clears it; past 360 is refused
+    const kept = applyDesignOps(added.doc, [{ op: 'setModel3dCamera', id: 'm', fov: 30 }])
+    if ('failure' in kept) throw new Error(kept.failure.error)
+    expect((kept.doc.pages[0]!.elements[0] as Model3dElement).turn).toBe(30)
+    const cleared = applyDesignOps(kept.doc, [{ op: 'setModel3dCamera', id: 'm', turn: 0 }])
+    if ('failure' in cleared) throw new Error(cleared.failure.error)
+    expect((cleared.doc.pages[0]!.elements[0] as Model3dElement).turn).toBeUndefined()
+    const bad = applyDesignOps(kept.doc, [{ op: 'setModel3dCamera', id: 'm', turn: 400 }])
+    expect('failure' in bad && bad.failure.index).toBe(0)
+  })
+
   it('setModel3dInteractive turns Interactive on the web and Turn by itself on and off', () => {
     const added = applyDesignOps(deck(), [
       { op: 'addModel3d', page: 0, src: SRC, id: 'm' },

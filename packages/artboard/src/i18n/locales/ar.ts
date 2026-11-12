@@ -477,6 +477,7 @@ export default {
   'Add a supporting line of body text': 'أضف سطرًا داعمًا من النص الأساسي',
   'Font combinations': 'تركيبات الخطوط',
   'Could not import {name}': 'تعذّر استيراد {name}',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: 'المرفوعات',
   'Upload images': 'رفع صور',
   'or drop files here': 'أو أفلت الملفات هنا',
@@ -2604,8 +2605,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, zero {تم استيراد # ترجمة} one {تم استيراد ترجمة واحدة} two {تم استيراد ترجمتين} few {تم استيراد # ترجمات} many {تم استيراد # ترجمة} other {تم استيراد # ترجمة}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': 'السرعة (×)',
+  'Mute': 'كتم الصوت',
+  'Split at the playhead': 'تقسيم عند رأس التشغيل',
+  'Split at the playhead (S)': 'تقسيم عند رأس التشغيل (S)',
 } satisfies Record<MessageKey, string>

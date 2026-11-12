@@ -481,6 +481,7 @@ export default {
   'Add a supporting line of body text': 'Voeg een ondersteunende regel lopende tekst toe',
   'Font combinations': 'Lettertypecombinaties',
   'Could not import {name}': '{name} kon niet worden geïmporteerd',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: 'Uploads',
   'Upload images': 'Afbeeldingen uploaden',
   'or drop files here': 'of sleep bestanden hierheen',
@@ -2682,8 +2683,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {# ondertitel geïmporteerd} other {# ondertitels geïmporteerd}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': 'Snelheid (×)',
+  'Mute': 'Dempen',
+  'Split at the playhead': 'Splitsen bij de afspeelkop',
+  'Split at the playhead (S)': 'Splitsen bij de afspeelkop (S)',
 } satisfies Record<MessageKey, string>

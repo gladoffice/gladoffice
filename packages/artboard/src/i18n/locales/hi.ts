@@ -479,6 +479,7 @@ export default {
   'Add a supporting line of body text': 'सहायक बॉडी टेक्स्ट की एक पंक्ति जोड़ें',
   'Font combinations': 'फ़ॉन्ट संयोजन',
   'Could not import {name}': '{name} इम्पोर्ट नहीं हो सका',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: 'अपलोड',
   'Upload images': 'इमेज अपलोड करें',
   'or drop files here': 'या फ़ाइलें यहाँ छोड़ें',
@@ -2652,8 +2653,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {# कैप्शन आयात किया गया} other {# कैप्शन आयात किए गए}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': 'गति (×)',
+  'Mute': 'म्यूट करें',
+  'Split at the playhead': 'प्लेहेड पर विभाजित करें',
+  'Split at the playhead (S)': 'प्लेहेड पर विभाजित करें (S)',
 } satisfies Record<MessageKey, string>

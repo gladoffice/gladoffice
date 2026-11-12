@@ -8,6 +8,7 @@ import type { MotionFrame } from '../../animation/frame'
 import { groupEnd, type Step, type Timeline } from '../../animation/timeline'
 import { TRANSITIONS } from '../../animation/effects/transitions'
 import type { VideoPlan } from './plan'
+import { movingModel } from './model3d'
 import {
   IDENTITY,
   mul,
@@ -127,6 +128,8 @@ interface Unit {
   /** a part of the element drawn as a layer of its own (`data-motion-part`) */
   piece?: string
   media?: string
+  /** a 3D clip's clock: ms into the page it starts (docs/spec/video.md, 12) */
+  clock?: number
 }
 
 /** an element's box (0,0 – w,h) in page px, through its parent's matrix */
@@ -140,7 +143,7 @@ export const boxOf = (el: CanvasElement, parent: Mat): Mat =>
  * The page's layers in paint order with each target's geometry (paragraphs and parts are
  * measured later, on the rendered page), the windows in which a layer is captured as the
  * player shows it, and each layer's boil frames. Pure: the model, the timeline and the
- * planned click times.
+ * planned click times. In a video (`video`) a moving 3D model is a clip of its own.
  */
 export function splitLayers(
   page: Page,
@@ -148,6 +151,7 @@ export function splitLayers(
   height: number,
   timeline: Timeline,
   clicks: number[] = [],
+  video = false,
 ): {
   meta: PageMeta
   units: Unit[][]
@@ -173,11 +177,14 @@ export function splitLayers(
       measured.set(`${key}@${p.part}`, { id: s.id, part: p.part })
     }
   const units: Unit[] = []
-  const walk = (els: CanvasElement[], chain: string[], parent: Mat) => {
+  const walk = (els: CanvasElement[], chain: string[], parent: Mat, from = 0) => {
     for (const el of els) {
       if (el.hidden) continue
       const box = boxOf(el, parent)
-      const media = el.type === 'media' && el.kind === 'video' && clips.has(el.id)
+      // a 3D clip's clock starts with its time, else its group's (video.md, 12)
+      const start = el.time?.start ?? from
+      const model = video && el.type === 'model3d' && movingModel(el)
+      const media = (el.type === 'media' && el.kind === 'video' && clips.has(el.id)) || model
       if (targets.has(el.id) || media)
         geoms[el.id] = {
           parent,
@@ -191,7 +198,7 @@ export function splitLayers(
         }
       const own = targets.has(el.id) ? [...chain, el.id] : chain
       if (el.type === 'group') {
-        walk(el.children, own, box)
+        walk(el.children, own, box, start)
         continue
       }
       const paras = [...measured.entries()]
@@ -203,7 +210,13 @@ export function splitLayers(
         for (const [key, p] of paras) units.push({ chain: [...own, key], el, part: p.index })
         for (const part of parts)
           units.push({ chain: [...own, `${el.id}@${part}`], el, piece: part })
-      } else units.push({ chain: own, el, ...(media ? { media: el.id } : {}) })
+      } else
+        units.push({
+          chain: own,
+          el,
+          ...(media ? { media: el.id } : {}),
+          ...(model ? { clock: start } : {}),
+        })
     }
   }
   walk(page.elements, [], IDENTITY)
@@ -226,6 +239,7 @@ export function splitLayers(
     chain: chains[i]!,
     rect: full,
     ...(g[0]?.media ? { media: g[0].media } : {}),
+    ...(g[0]?.clock !== undefined ? { clock: g[0].clock } : {}),
   }))
 
   // what each target's steps set once: its transform origin and a material mask

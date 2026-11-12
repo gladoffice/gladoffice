@@ -479,6 +479,7 @@ export default {
   'Add a supporting line of body text': 'Přidat doprovodný řádek textu',
   'Font combinations': 'Kombinace písem',
   'Could not import {name}': 'Nepodařilo se importovat {name}',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: 'Nahrané soubory',
   'Upload images': 'Nahrát obrázky',
   'or drop files here': 'nebo sem přetáhněte soubory',
@@ -2658,8 +2659,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {Importován # titulek} few {Importovány # titulky} many {Importováno # titulku} other {Importováno # titulků}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': 'Rychlost (×)',
+  'Mute': 'Ztlumit',
+  'Split at the playhead': 'Rozdělit u přehrávací hlavy',
+  'Split at the playhead (S)': 'Rozdělit u přehrávací hlavy (S)',
 } satisfies Record<MessageKey, string>
