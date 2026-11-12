@@ -94,12 +94,12 @@
     },
   ]
 
-  /** where a drop lands: the top or bottom quarter of a row, or inside a group or model */
+  /** where a drop lands: the top or bottom quarter of a row, or inside a group */
   function placeAt(event: DragEvent, node: SceneNode): DropPlace {
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
     const y = (event.clientY - box.top) / Math.max(1, box.height)
-    const container = node.kind === 'group' || node.kind === 'model'
-    if (container) return y < 0.25 ? 'before' : y > 0.75 ? 'after' : 'inside'
+    // only the scene and groups hold other nodes (scene3d.md, The document)
+    if (node.kind === 'group') return y < 0.25 ? 'before' : y > 0.75 ? 'after' : 'inside'
     return y < 0.5 ? 'before' : 'after'
   }
 

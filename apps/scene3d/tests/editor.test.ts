@@ -321,7 +321,8 @@ describe('3D editor', () => {
     const object = doc.node('a')!
     const steps = doc.steps
     for (const x of [1.5, 2, 3]) {
-      object.position.set(x, 0, 0)
+      // live while dragging; the view puts the node back before it reports the release
+      object.position.set(x === 3 ? 1 : x, 0, 0)
       view.options.onTransform(
         'a',
         { position: [x, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },

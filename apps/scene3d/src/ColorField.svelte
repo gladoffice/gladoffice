@@ -9,12 +9,15 @@
     controller,
     label,
     value,
+    auto,
     onPick,
   }: {
     controller: SceneController
     label: string
     value: string
-    onPick: (hex: string) => void
+    /** the label of a "no colour" choice, which picks null */
+    auto?: string
+    onPick: (hex: string | null) => void
   } = $props()
   const c = $derived(controller)
 </script>
@@ -28,9 +31,10 @@
     themeColors={c.t('themeColors')}
     standardColors={c.t('standardColors')}
     moreColors={c.t('moreColors')}
+    {auto}
     popClass="s3-color-pop"
     onPick={(hex) => {
-      if (hex) onPick(hex)
+      if (hex || auto) onPick(hex)
     }}
   />
 </div>

@@ -102,12 +102,13 @@
           />
         {/each}
       </section>
-    {:else if n.kind === 'recipe' && n.recipe}
+    {:else if n.kind === 'recipe' && c.recipe(n.id)}
+      {@const recipe = c.recipe(n.id)!}
       <section aria-labelledby="s3-object">
-        <h3 id="s3-object">{n.recipe.name || c.t('object')}</h3>
-        {#each n.recipe.params as param (param.id)}
+        <h3 id="s3-object">{recipe.name || c.t('object')}</h3>
+        {#each recipe.params ?? [] as param (param.id)}
           <NumberField
-            label={param.label}
+            label={param.label ?? param.id}
             value={n.params?.[param.id] ?? param.value}
             min={param.min}
             max={param.max}
@@ -129,7 +130,7 @@
           controller={c}
           label={c.t('color')}
           value={m.color ?? '#ffffff'}
-          onPick={(color) => void c.setMaterial(n.id, { color })}
+          onPick={(color) => color && void c.setMaterial(n.id, { color })}
         />
         <NumberField
           label={c.t('metalness')}
@@ -155,7 +156,7 @@
           controller={c}
           label={c.t('emissive')}
           value={m.emissive ?? '#000000'}
-          onPick={(emissive) => void c.setMaterial(n.id, { emissive })}
+          onPick={(emissive) => emissive && void c.setMaterial(n.id, { emissive })}
         />
         <NumberField
           label={c.t('emissiveStrength')}
@@ -208,7 +209,7 @@
           controller={c}
           label={c.t('color')}
           value={l.color}
-          onPick={(color) => void c.setParams(n.id, { color })}
+          onPick={(color) => color && void c.setParams(n.id, { color })}
         />
         <NumberField
           label={c.t('intensity')}
@@ -343,7 +344,8 @@
       <ColorField
         controller={c}
         label={c.t('background')}
-        value={s.background}
+        value={s.background ?? '#ffffff'}
+        auto={c.t('themeBackground')}
         onPick={(background) => void c.setScene({ background })}
       />
       <NumberField
@@ -360,7 +362,7 @@
         controller={c}
         label={c.t('ambientColor')}
         value={s.ambientColor}
-        onPick={(ambientColor) => void c.setScene({ ambientColor })}
+        onPick={(ambientColor) => ambientColor && void c.setScene({ ambientColor })}
       />
     </section>
   {/if}

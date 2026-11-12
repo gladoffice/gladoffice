@@ -31,6 +31,7 @@
   const c = $derived(controller)
 
   let gallery = $state.raw<GalleryEntry[]>([])
+  let rendering = false
   let galleryLoaded = false
 
   /** a gallery recipe's name: its key in the editor's strings, else as the gallery gives it */
@@ -77,9 +78,21 @@
     openLibrary(c)
   }
 
-  async function renderPicture() {
+  /** Render picture: the dialog over the editor, its picture exported through the shell */
+  async function renderPicture(event: MouseEvent) {
+    const target = (event.currentTarget as HTMLElement).closest<HTMLElement>('.s3-editor')
+    if (!target || rendering) return
+    rendering = true
     const { openRenderDialog } = await import('./render/dialog')
-    openRenderDialog(c)
+    openRenderDialog({
+      target,
+      strings: c.strings,
+      source: () => c.renderSource(),
+      onPicture: async (bytes, mimeType, extension) => {
+        await c.exportPicture(bytes, mimeType, extension)
+      },
+      onClose: () => (rendering = false),
+    })
   }
 
   const addEntries = (): MenuEntry[] => [
@@ -197,7 +210,7 @@
     type="button"
     class="s3-tool s3-primary"
     title={c.t('renderPicture')}
-    onclick={() => void renderPicture()}
+    onclick={(event) => void renderPicture(event)}
     ><Icon icon={Image} size={16} /><span>{c.t('renderPicture')}</span></button
   >
   {#if narrow}

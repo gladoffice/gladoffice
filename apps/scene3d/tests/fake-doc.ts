@@ -16,8 +16,9 @@ import type {
   GizmoMode,
 } from '../src/core'
 
+type StoredNode = SceneNode & { fullRecipe?: Recipe }
 interface State {
-  tree: SceneNode[]
+  tree: StoredNode[]
   settings: SceneSettings
 }
 
@@ -117,10 +118,17 @@ export class FakeDoc implements SceneDocLike {
   async save() {
     return new TextEncoder().encode(JSON.stringify(this.state))
   }
+  /** like `SceneDoc.describe()`: a recipe node names its recipe */
   describe() {
-    return clone(this.state.tree)
+    const plain = (list: StoredNode[]): SceneNode[] =>
+      list.map(({ fullRecipe, ...n }) => ({
+        ...clone(n),
+        ...(fullRecipe ? { recipe: fullRecipe.name } : {}),
+        children: plain(n.children as StoredNode[]),
+      }))
+    return plain(this.state.tree)
   }
-  settings() {
+  get scene() {
     return { ...this.state.settings }
   }
 
@@ -149,6 +157,7 @@ export class FakeDoc implements SceneDocLike {
       },
       scale: { set: (x: number, y: number, z: number) => (n.scale = [x, y, z]) },
       updateMatrixWorld() {},
+      userData: { gd: { recipe: (n as StoredNode).fullRecipe } },
     }
   }
 
@@ -205,17 +214,21 @@ export class FakeDoc implements SceneDocLike {
             ...spec.material,
           }
         } else if (spec.kind === 'recipe') {
-          n.recipe = spec.recipe
-          n.params = Object.fromEntries(spec.recipe.params.map((p) => [p.id, p.value]))
+          ;(n as StoredNode).fullRecipe = spec.recipe
+          n.params = Object.fromEntries((spec.recipe.params ?? []).map((p) => [p.id, p.value]))
           this.builds.set(n.id, 1)
         } else if (spec.kind === 'light') {
           n.light = {
             light: spec.light,
             color: spec.color ?? '#ffffff',
             intensity: spec.intensity ?? 1,
+            range: 0,
+            angle: 30,
+            penumbra: 0,
+            castShadow: false,
           }
         } else if (spec.kind === 'camera') {
-          n.camera = { camera: spec.camera, fov: 50, near: 0.1, far: 100 }
+          n.camera = { camera: spec.camera, fov: 50, size: 5, near: 0.1, far: 100 }
         }
         const list = parent ? get(parent).node.children : this.state.tree
         list.splice(at ?? list.length, 0, n)
@@ -306,6 +319,8 @@ export class FakeView implements SceneViewLike {
   selected: string[] = []
   camera: unknown = null
   grid = true
+  snapping: [number | null, number | null] = [null, null]
+  refreshes = 0
   /** what `pick` answers next */
   nextPick: string | null = null
 
@@ -318,20 +333,30 @@ export class FakeView implements SceneViewLike {
   pick() {
     return this.nextPick
   }
-  select(ids: string[]) {
+  select(ids: readonly string[]) {
     this.selected = [...ids]
   }
-  gizmo(mode: GizmoMode | null) {
+  async gizmo(mode: GizmoMode | null) {
     this.mode = mode
   }
   setCamera(camera: unknown) {
     this.camera = camera
   }
+  setLights(mode: 'rig' | 'scene') {
+    this.lights = mode
+  }
   setGrid(on: boolean) {
     this.grid = on
   }
   setWireframe() {}
-  resetView() {}
+  setView() {}
+  frame() {}
+  snap(move: number | null, rotate: number | null) {
+    this.snapping = [move, rotate]
+  }
+  refresh() {
+    this.refreshes++
+  }
   render() {}
   focus() {}
   dispose() {

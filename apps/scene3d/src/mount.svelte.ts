@@ -74,6 +74,8 @@ export async function mountEditor(
   const controller = new SceneController(doc, report)
   controller.strings = strings
   controller.lang = context.lang
+  controller.title = base(name)
+  controller.exportFile = (file) => context.exportFile(file)
   props.controller = controller
   const app = mount(Scene3dEditor, { target: container, props })
   context.onTitle(name)
@@ -106,6 +108,7 @@ export async function mountEditor(
       original = saved
       name = saved.name
       converted = false
+      controller.title = base(name)
       doc.markSaved()
       report()
       context.onTitle(name)

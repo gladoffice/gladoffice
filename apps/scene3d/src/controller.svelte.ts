@@ -4,17 +4,19 @@
  * snapping, shading and the panels. Every edit is one `doc.apply(ops, label)`; edits run
  * one after another. A drag (a slider, a number field) is one undo step: each value it
  * passes replaces the step the drag made before (`live`), and the release keeps the last
- * one (`endLive`). A gizmo drag moves the object in the view only and becomes one
- * `transform` operation on release.
+ * one (`endLive`). A gizmo drag moves the node live in the view, which puts it back on
+ * release, and becomes one `transform` operation.
  */
 import type { Params } from '@gladoffice/i18n'
+import type { OfficeFile } from '@gladoffice/platform'
 import {
-  restoreTransform,
+  lookThrough,
+  recipeOf,
   type CameraType,
   type GizmoMode,
   type LightType,
-  type MaterialProps,
-  type NewNode,
+  type MaterialSpec,
+  type NodeSpec,
   type PrimitiveShape,
   type Recipe,
   type SceneDocLike,
@@ -23,6 +25,7 @@ import {
   type SceneSettings,
   type SceneViewLike,
   type Shading,
+  type Transform,
   type Vec3,
   type ViewDirection,
 } from './core'
@@ -56,7 +59,7 @@ export class SceneController {
   view = $state.raw<SceneViewLike | null>(null)
   tree = $state.raw<SceneNode[]>([])
   settings = $state.raw<SceneSettings>({
-    background: '#000000',
+    background: null,
     ambient: 0,
     ambientColor: '#ffffff',
     activeCamera: null,
@@ -75,12 +78,15 @@ export class SceneController {
   message = $state('')
   strings = $state.raw<Strings>(en)
   lang = $state('en')
+  /** the document's name without its extension (pictures are named after it) */
+  title = 'Untitled'
+  /** the shell's export (`EditorContext.exportFile`) */
+  exportFile: (file: OfficeFile) => Promise<boolean> = async () => false
 
   private nodes = new Map<string, { node: SceneNode; parent: SceneNode | null }>()
   private chain: Promise<void> = Promise.resolve()
   private liveKey: string | null = null
   private pendingLive: { key: string; ops: SceneOp[]; label: string } | null = null
-  private dragStart = new Map<string, SceneNode>()
   private readonly stop: () => void
 
   constructor(
@@ -99,7 +105,7 @@ export class SceneController {
   /** the tree and settings again from the document, after any change */
   refresh() {
     this.tree = this.doc.describe()
-    this.settings = this.doc.settings()
+    this.settings = this.doc.scene
     this.nodes.clear()
     const walk = (list: SceneNode[], parent: SceneNode | null) => {
       for (const node of list) {
@@ -125,6 +131,11 @@ export class SceneController {
 
   get selected(): SceneNode | undefined {
     return this.selection.length === 1 ? this.find(this.selection[0]!) : undefined
+  }
+
+  /** the full recipe of a recipe node, for its sliders */
+  recipe(id: string): Recipe | undefined {
+    return recipeOf(this.doc, id)
   }
 
   get hasLight(): boolean {
@@ -153,27 +164,24 @@ export class SceneController {
   attachView(view: SceneViewLike | null) {
     this.view = view
     if (!view) return
-    view.gizmo(GIZMO[this.tool])
+    this.setTool(this.tool)
     view.setGrid(this.grid)
-    this.applyShading()
-    view.setSnap?.(this.snapping ? SNAP : null)
+    view.setWireframe(this.shading === 'wireframe')
     this.syncView()
   }
 
   private syncView() {
     const view = this.view
     if (!view) return
+    view.refresh()
     // the neutral rig until the scene has a light of its own (scene3d.md, The view)
-    view.lights = this.hasLight ? 'scene' : 'rig'
+    view.setLights(this.hasLight ? 'scene' : 'rig')
     view.select(this.selection)
-    view.render()
   }
 
-  private applyShading() {
-    const view = this.view
-    if (!view) return
-    if (view.setShading) view.setShading(this.shading)
-    else view.setWireframe(this.shading === 'wireframe')
+  /** the gizmo's steps follow Snapping (the gizmo loads with its first mode) */
+  private applySnap() {
+    this.view?.snap(this.snapping ? SNAP.move : null, this.snapping ? SNAP.rotate : null)
   }
 
   select(ids: string[]) {
@@ -195,17 +203,21 @@ export class SceneController {
 
   setTool(tool: Tool) {
     this.tool = tool
-    this.view?.gizmo(GIZMO[tool])
+    const view = this.view
+    void Promise.resolve(view?.gizmo(GIZMO[tool])).then(() => {
+      if (view === this.view) this.applySnap()
+    })
   }
 
   toggleSnapping() {
     this.snapping = !this.snapping
-    this.view?.setSnap?.(this.snapping ? SNAP : null)
+    this.applySnap()
   }
 
+  /** Rendered draws like Solid until the view has shadows (scene3d.md, Rendering) */
   setShading(shading: Shading) {
     this.shading = shading
-    this.applyShading()
+    this.view?.setWireframe(shading === 'wireframe')
   }
 
   toggleGrid() {
@@ -223,40 +235,48 @@ export class SceneController {
       return
     }
     this.lookThrough(null)
-    this.view?.viewFrom?.(direction)
+    this.view?.setView(direction)
   }
 
   frameSelection() {
     this.lookThrough(null)
-    if (this.view?.frame) this.view.frame(this.selection)
-    else this.view?.resetView()
+    this.view?.frame(this.selection)
   }
 
   lookThrough(id: string | null) {
     this.lookingThrough = id
-    this.view?.setCamera(id ? this.doc.node(id) : null)
-    this.view?.render()
+    if (this.view) lookThrough(this.view, id ? this.doc.node(id) : null)
   }
 
-  /** a gizmo drag (SceneView `onTransform`): one `transform` operation on release */
-  onTransform = (
-    id: string,
-    transform: { position: Vec3; rotation: Vec3; scale: Vec3 },
-    done: boolean,
-  ) => {
-    if (!this.dragStart.has(id)) {
-      const start = this.find(id)
-      if (!start) return
-      this.dragStart.set(id, start)
+  /** what Render picture draws: the scene from its render camera, or framed without one */
+  renderSource() {
+    const { background, ambient, ambientColor, activeCamera } = this.settings
+    return {
+      root: this.doc.root as never,
+      camera: (activeCamera ? this.doc.node(activeCamera) : null) as never,
+      ...(background ? { background } : {}),
+      ambient,
+      ambientColor,
     }
-    if (!done) return
-    const start = this.dragStart.get(id)!
-    this.dragStart.delete(id)
-    void this.run(async () => {
-      this.liveKey = null
-      restoreTransform(this.doc, start)
-      await this.doc.apply([{ op: 'transform', id, ...transform }], this.t('opTransform'))
+  }
+
+  exportPicture(bytes: Uint8Array, mimeType: string, extension: string) {
+    return this.exportFile({
+      id: crypto.randomUUID(),
+      name: `${this.title}.${extension}`,
+      bytes,
+      mimeType,
+      lastModified: Date.now(),
     })
+  }
+
+  /**
+   * A gizmo drag (SceneView `onTransform`): the view moves the node live and puts it back
+   * on release, so the one `transform` operation records the start for Undo.
+   */
+  onTransform = (id: string, transform: Transform, done: boolean) => {
+    if (!done) return
+    void this.edit([{ op: 'transform', id, ...transform }], this.t('opTransform'))
   }
 
   /* ---------- editing ---------- */
@@ -333,7 +353,7 @@ export class SceneController {
   }
 
   /** adds a node at the top of the scene and selects it */
-  async add(node: NewNode, label = this.t('opAdd')): Promise<string> {
+  async add(node: NodeSpec, label = this.t('opAdd')): Promise<string> {
     const id = this.mintId()
     await this.edit([{ op: 'add', node, id }], label)
     if (this.nodes.has(id)) this.select([id])
@@ -480,7 +500,7 @@ export class SceneController {
     )
   }
 
-  setMaterial(id: string, material: MaterialProps, drag?: boolean) {
+  setMaterial(id: string, material: MaterialSpec, drag?: boolean) {
     return this.change(
       [{ op: 'material', id, material }],
       this.t('opMaterial'),

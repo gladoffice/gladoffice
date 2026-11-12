@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Saving and opening through the real `SceneDoc` (docs/spec/scene3d.md, The editor); only
 // the WebGL view is a stand-in.
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import { FakeView } from './fake-doc'
@@ -16,8 +16,6 @@ vi.mock('../src/core', async (importOriginal) => {
 })
 
 const { mountEditor } = await import('../src/index')
-/** the document model has landed in core */
-const core = 'SceneDoc' in (await import('@gladoffice/scene3d-core/doc'))
 
 const handles: EditorHandle[] = []
 async function open(file?: OfficeFile) {
@@ -42,13 +40,25 @@ const tree = (host: HTMLElement) =>
     row.textContent?.trim(),
   ])
 
+beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+})
+
 afterEach(() => {
+  vi.unstubAllGlobals()
   for (const handle of handles.splice(0)) handle.dispose()
   document.body.replaceChildren()
 })
 
 describe('saving', () => {
-  it.skipIf(!core)('a new scene saves as GLB and opens again with the same tree', async () => {
+  it('a new scene saves as GLB and opens again with the same tree', async () => {
     const { host, handle } = await open()
     const click = (name: string) =>
       [...host.querySelectorAll<HTMLButtonElement>('button')]

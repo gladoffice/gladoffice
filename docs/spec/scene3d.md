@@ -445,20 +445,12 @@ two panels become drawers opened from the toolbar.
 - Every edit is one or more operations through `SceneDoc.apply`.
 - **A drag is one undo step** without a second kind of apply: each value of a slider or
   number drag undoes the drag's previous value and applies the new one, so the release
-  leaves one step; a gizmo drag moves the object in the view only, and on release the
-  editor puts the node back where it started and applies one `transform`.
-- **What the editor reads of core** beyond the API above: `describe()` nodes carry
-  `visible`, `children`, `shape`, `params`, `recipe`, `material` (with `map: true` when
-  it has a picture), `light` (`{ light, color, intensity, range?, angle?, penumbra?,
-castShadow? }`, angles in degrees) and `camera` (`{ camera, fov?, size?, near, far }`);
-  `doc.settings()` gives the scene's `{ background, ambient, ambientColor, activeCamera }`;
-  `set` takes strings and booleans for lights and cameras (`color`, `castShadow`, `camera`);
-  `move`'s `index` counts the new parent's children without the moved node; `onTransform`
-  reports `[x, y, z]` arrays with rotation in degrees, like the operations. The view takes
-  `new SceneView(root, { editor: true, onTransform })` and, when it has them, the editor
-  uses `setShading('solid' | 'wireframe' | 'rendered')`, `setSnap({ move, rotate } | null)`,
-  `viewFrom('front' | 'right' | 'top')` and `frame(ids)` (else `setWireframe` and
-  `resetView`). Every call into core is in `apps/scene3d/src/core.ts`.
+  leaves one step; a gizmo drag moves the node live in the view, which puts it back on
+  release, and the editor applies one `transform`.
+- **The editor and core:** every call into core is in `apps/scene3d/src/core.ts`. A
+  recipe node's sliders read the full recipe from the node's `userData.gd.recipe`
+  (`describe()` gives its name only). Rendered shading draws like Solid until the view
+  has a shading option with shadows.
 - **Look:** theme tokens only; the kind accent for the selected tool, the selection
   outline and primary buttons; every control has a pointer cursor and a label or a
   screen tip; the panels are reachable by keyboard.
