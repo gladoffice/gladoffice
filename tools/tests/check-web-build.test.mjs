@@ -52,6 +52,7 @@ import {
   model3dLazyErrors,
   model3dViewerChecks,
   videoFirstOpenErrors,
+  svgArtworkErrors,
 } from '../check-web-build.mjs'
 import { LIBRARY_BUDGETS } from '../../packages/music-library/scripts/budgets.mjs'
 import { CATALOGUE_BUDGETS } from '../../packages/templates/scripts/catalog-files.mjs'
@@ -1613,6 +1614,49 @@ test('the video modules load only for a video document', () => {
     videoFirstOpenErrors(...report([], ['assets/plan.js'])).join('\n'),
     /Video code entered pdf's first open: .*audio-plan\.ts/,
   )
+})
+
+test('the svg artwork code loads only when a document needs it', () => {
+  // docs/spec/svg-editor.md, Artwork in Design and Video: @gladoffice/svg/artwork is a
+  // lazy chunk of its own, neither in the shell nor in an artboard editor's first open
+  const report = (initial = [], firstOpen = []) => [
+    {
+      initialJavaScript: [{ file: 'assets/index.js' }, ...initial.map((file) => ({ file }))],
+      modules: {
+        'assets/index.js': ['/r/apps/web/src/main.ts'],
+        'assets/artboard.js': [
+          '/r/packages/artboard/src/mount.ts',
+          '/r/packages/artboard/src/media/artwork.ts',
+        ],
+        'assets/artwork.js': [
+          '/r/apps/svg/src/artwork.ts',
+          'C:\\r\\apps\\svg\\src\\io\\lottie-import.ts',
+        ],
+        'assets/svg.js': ['/r/apps/svg/src/mount.ts'],
+      },
+      firstOpen: { design: ['assets/artboard.js', ...firstOpen], svg: ['assets/svg.js'] },
+    },
+    { opening: { slides: ['assets/artboard.js'], svg: ['assets/artwork.js'] } },
+  ]
+  // the SVG editor itself opens with its own code; the artboard's string tests are eager
+  assert.deepEqual(svgArtworkErrors(...report()), [])
+  assert.match(
+    svgArtworkErrors(...report(['assets/artwork.js'])).join('\n'),
+    /SVG artwork code entered the initial shell: .*apps\/svg\/src\/artwork\.ts/,
+  )
+  assert.match(
+    svgArtworkErrors(...report([], ['assets/artwork.js'])).join('\n'),
+    /SVG artwork code entered design's first open: .*lottie-import\.ts/,
+  )
+  const [built, preload] = report()
+  preload.opening.slides.push('assets/svg.js')
+  assert.match(
+    svgArtworkErrors(built, preload).join('\n'),
+    /SVG artwork code entered slides's first open: .*apps\/svg\/src\/mount\.ts/,
+  )
+  // the chunk must be built at all: the artboard loads it with import()
+  delete built.modules['assets/artwork.js']
+  assert.match(svgArtworkErrors(built, {}).join('\n'), /No chunk carries @gladoffice\/svg\/artwork/)
 })
 
 test('the handouts writer and the Word exporter stay out of the shell and the Slides and Design first open', () => {

@@ -773,6 +773,36 @@ export function videoFirstOpenErrors(report, preload = {}) {
   return errors
 }
 
+/** the SVG editor's code: `@gladoffice/svg/artwork` and everything it imports */
+const svgEditorModule = /apps\/svg\/src\//
+
+/**
+ * The SVG artwork code (svg-editor.md, Artwork in Design and Video) loads only when a
+ * document needs it: `@gladoffice/svg/artwork` is a chunk the artboard loads with
+ * `import()`, never in the initial shell nor in Design's, Slides' or the PDF editor's first
+ * open (the build's first-open list and the preload's opening list). Runs against dist.
+ */
+export function svgArtworkErrors(report, preload = {}) {
+  const errors = []
+  const opens = [['the initial shell', (report.initialJavaScript ?? []).map(({ file }) => file)]]
+  for (const kind of ['design', 'slides', 'pdf'])
+    opens.push([
+      `${kind}'s first open`,
+      [...(report.firstOpen?.[kind] ?? []), ...(preload.opening?.[kind] ?? [])],
+    ])
+  for (const [where, files] of opens)
+    for (const file of new Set(files))
+      for (const id of report.modules?.[file] ?? []) {
+        const path = id.replaceAll('\\', '/')
+        if (svgEditorModule.test(path)) errors.push(`SVG artwork code entered ${where}: ${path}`)
+      }
+  const built = Object.values(report.modules ?? {}).some((modules) =>
+    modules.some((id) => id.replaceAll('\\', '/').endsWith('apps/svg/src/artwork.ts')),
+  )
+  if (!built) errors.push('No chunk carries @gladoffice/svg/artwork (apps/svg/src/artwork.ts)')
+  return errors
+}
+
 /** Code & Text's Save As conversions and their libraries (conversions.md, Budgets) */
 const codeConvertModule = /apps\/code\/src\/convert\/|node_modules\/(?:yaml|smol-toml)\//
 
@@ -1300,6 +1330,7 @@ async function main() {
         .join(', ')} Brotli.`,
     )
   errors.push(...videoFirstOpenErrors(report, previewPreload))
+  errors.push(...svgArtworkErrors(report, previewPreload))
   console.log(
     `Viewers and Audio, own first-open code: ${Object.entries(viewers.sizes)
       .map(([kind, size]) => `${kind} ${(size / 1024).toFixed(1)} KiB`)
