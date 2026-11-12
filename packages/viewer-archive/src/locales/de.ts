@@ -22,4 +22,6 @@ export default {
   method: 'Dieser Eintrag ist auf eine Weise komprimiert, die GladOffice nicht entpacken kann.',
   tooLargeEntry: 'Dieser Eintrag ist zu groß zum Entpacken.',
   tooLargeArchive: 'Dieses Archiv ist zu groß zum Öffnen.',
+  skipped:
+    '{count, plural, one {# entry could not be unpacked and was left out:} other {# entries could not be unpacked and were left out:}} {names}',
 } satisfies Record<keyof typeof en, string>

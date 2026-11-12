@@ -23,4 +23,6 @@ export default {
   method: 'Tato položka je zkomprimována způsobem, který GladOffice nedokáže rozbalit.',
   tooLargeEntry: 'Tato položka je příliš velká k rozbalení.',
   tooLargeArchive: 'Tento archiv je příliš velký k otevření.',
+  skipped:
+    '{count, plural, one {# entry could not be unpacked and was left out:} other {# entries could not be unpacked and were left out:}} {names}',
 } satisfies Record<keyof typeof en, string>

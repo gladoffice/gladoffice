@@ -22,4 +22,6 @@ export default {
   method: 'Mục này được nén theo cách GladOffice không thể giải nén.',
   tooLargeEntry: 'Mục này quá lớn để giải nén.',
   tooLargeArchive: 'Tệp nén này quá lớn để mở.',
+  skipped:
+    '{count, plural, one {# entry could not be unpacked and was left out:} other {# entries could not be unpacked and were left out:}} {names}',
 } satisfies Record<keyof typeof en, string>
