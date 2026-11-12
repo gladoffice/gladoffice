@@ -36,10 +36,13 @@
     },
     { name: 'pen', labelKey: 'tool.pen', icon: 'pen', shortcutKey: 'shortcuts.keys.pen' },
     { name: 'text', labelKey: 'tool.text', icon: 'text', shortcutKey: 'shortcuts.keys.text' },
+    { name: 'bone', labelKey: 'bones.tool', icon: 'bone', shortcutKey: 'bones.toolKey' },
     { name: 'hand', labelKey: 'tool.pan', icon: 'hand', shortcutKey: 'shortcuts.keys.hand' },
   ] satisfies Array<{ name: ToolName; labelKey: string; icon: IconName; shortcutKey: string }>
 
   const active = $derived(editor.tool.active)
+  // The Bone tool draws the setup pose: Design mode only (docs/spec/svg-bones.md, Editing).
+  const animate = $derived(editor.mode.mode !== 'design')
 </script>
 
 <aside class="toolbar" aria-label={t('toolbar.label')}>
@@ -49,7 +52,11 @@
         class={['tool-button', active === tool.name && 'is-active']}
         type="button"
         aria-label={t(tool.labelKey)}
-        title={t('tool.tooltip', { tool: t(tool.labelKey), shortcut: t(tool.shortcutKey) })}
+        disabled={tool.name === 'bone' && animate}
+        title={t(tool.name === 'bone' && animate ? 'bones.toolDesignOnly' : 'tool.tooltip', {
+          tool: t(tool.labelKey),
+          shortcut: t(tool.shortcutKey),
+        })}
         onclick={() => editor.tool.setTool(tool.name)}
         ><Icon name={tool.icon} /><span class="tool-shortcut" aria-hidden="true"
           >{t(tool.shortcutKey)}</span

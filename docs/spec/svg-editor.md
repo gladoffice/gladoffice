@@ -104,6 +104,66 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   frames have even pixel sizes and a white ground when no background is chosen; the frame
   sequence keeps the exact size and transparency. Lottie JSON opens as a new SVG document.
 
+## AI
+
+Owner-delegated decision, 2026-11-12: every editor integrates with AI. The SVG editor
+follows the existing agent surface and the `*_read` / `*_apply` / `guide` conventions
+([ai.md](ai.md), Operation catalogs; [agent-editors.md](agent-editors.md);
+[agent-rpc.md](agent-rpc.md)), like the artboard editor, Music and Code & Text.
+
+- **One catalog** in `apps/svg/src/agent/` (`svg-ops.ts`), DOM-free, Svelte-free and
+  Node-free, shared by the in-app agent and the CLI/MCP: every op has a name, a JSON
+  schema and a short description, is validated against its schema, and is a pure
+  `project → project` step. A rejected op names its index, reason and usage; a batch is
+  applied whole or not at all.
+- **Reading** (`describeSvg`): a compact outline of the document — artboard (size,
+  background, fps, duration), the layer tree (id, type, name, geometry, fill, stroke,
+  opacity, transform, hidden or locked, the bone it is attached to), bones (tree, setup
+  pose, length), IK constraints, and the tracks (target, property, each key's time, value
+  and easing) — with the current selection and playhead in the app. Path data is cut to a
+  length limit unless the node is asked for by id.
+- **Op groups** (the `guide` topics; fields are read on demand):
+  - `shapes`: add a rectangle, ellipse, line, polygon, path, text, image (data URL) or
+    group; update geometry and text; remove, duplicate, rename, hide, lock, reorder,
+    group, ungroup, move into a group;
+  - `style`: fill (none, solid, linear gradient), stroke (paint, width, cap, join, dash),
+    opacity;
+  - `arrange`: transform (position, rotation, scale), align and distribute (the editor's
+    own `model/align.ts`);
+  - `path`: replace path data, convert a shape to a path, **boolean** (union, subtract,
+    intersect, exclude) of two or more shapes: curves are flattened within 0.1 px and
+    clipped with `polygon-clipping` (MIT), loaded only when a boolean op runs; the result
+    is one path with the first shape's style;
+  - `animate`: duration and fps; set, move and remove keyframes of a node's or a bone's
+    animated properties with easing; remove a track;
+  - `bones`: add, change, remove and reparent bones, attach and detach parts, add and
+    remove IK, flip the bend ([svg-bones.md](svg-bones.md); the same pure edits as the
+    editor's commands);
+  - `document`: artboard size and background.
+- **In the app:** `EditorHandle.agent` is the shared `AgentSurface` with the tools
+  `svg_read`, `svg_apply` and `guide {topic}`. A batch of ops is ONE undo step through
+  the editor's command history, like the user's own edits; the selection and playhead are
+  kept where they still exist. When the configured model reads pictures, `svg_read` can
+  return a PNG of the artboard at a given time (the editor's own rasteriser). The surface
+  and the catalog are a lazy chunk loaded when the dock first asks; every AI control is
+  hidden until a provider is configured (the shell's rule; the editor adds none of its
+  own).
+- **Outside agents** (`packages/cli`): MCP tools `svg_read {file}`, `svg_apply {file,
+ops}` and `svg_create {file, width, height}`; `guide {domain: "svg", group}`; the same
+  as `gladoffice svg read|apply|create` and `gladoffice guide svg [group]`. They read and
+  write the editor's own file format (the project in `<metadata>`, the artwork playable
+  in any browser), importing plain SVG files as the editor does (the CLI's DOM).
+- **Acceptance** (`apps/svg/src/agent/*.test.ts`, `packages/cli/tests/svg.test.ts`,
+  `apps/web/tests`): `every svg op has a schema, a description and a guide group`,
+  `svg_apply adds, styles, aligns and animates shapes in one undo step`,
+  `a rejected op names its index and usage and changes nothing`,
+  `svg_apply rigs a two-bone leg with IK and keys it`,
+  `a boolean union of two overlapping circles is one path`,
+  `svg_read describes shapes, bones and keyframes within the token budget`,
+  `the CLI and the app apply the same ops to the same result`,
+  `the svg agent surface loads on first use and stays out of the editor's first chunk`,
+  `the dock is available in an SVG tab once AI is configured` (E2E).
+
 ## Look
 
 - Chrome colours come from `packages/ui/src/tokens.css` and follow the theme live; the

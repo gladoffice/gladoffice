@@ -3,6 +3,7 @@ import type { en } from './en'
 
 export default {
   model: 'Modèle 3D',
+  editIn3d: 'Edit in 3D editor',
   resetView: 'Réinitialiser la vue',
   wireframe: 'Fil de fer',
   grid: 'Grille',

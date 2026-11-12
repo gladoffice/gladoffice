@@ -86,6 +86,17 @@ describe('file routing', () => {
     expect(tileKind('slides', 'deck')).toBe('slides')
     expect(tileKind('docs', 'site')).toBe('docs')
   })
+  it('a video tab takes the video tile and colour', () => {
+    // a video is a design document (video.md, 2): its tab and recent file show Video's tile,
+    // never the Video viewer's (the viewer keeps its own neutral tile)
+    const bytes = (doc: object) => new TextEncoder().encode(JSON.stringify(doc))
+    expect(gladKind(bytes({ schema: 3, kind: 'video', pages: [] }))).toBe('video')
+    expect(tileKind('design', 'video')).toBe('movie')
+    expect(tileKind('video')).toBe('video')
+    expect(kindForFile({ name: 'clip.glad', mimeType: '', bytes: bytes({ kind: 'video' }) })).toBe(
+      'design',
+    )
+  })
   it('an unknown text file opens in Code & Text; binary data never does', () => {
     const text = new TextEncoder().encode('key = value\n')
     expect(kindForFile({ name: 'settings.conf', mimeType: '', bytes: text })).toBe('code')
@@ -120,6 +131,7 @@ describe('file routing', () => {
       'svg',
       'audio',
       ...viewerKinds,
+      'scene3d',
     ])
     for (const kind of editorKinds) expect(editors[kind].extensions.length).toBeGreaterThan(0)
     expect(supportedExtensions).toContain('.docx')
@@ -134,23 +146,35 @@ describe('file routing', () => {
 })
 
 describe('Home categories', () => {
-  it('lists the eleven categories in the spec order; Website & App opens a website canvas', () => {
+  it('lists the twelve categories in the spec order; Website & App opens a website canvas', () => {
     expect(homeCategories.map((c) => c.id)).toEqual([
       'docs',
       'sheets',
       'slides',
       'design',
       'web',
+      'movie',
       'pdf',
       'code',
       'music',
       'picture',
       'svg',
       'audio',
+      'scene3d',
     ])
     const web = homeCategories.find((c) => c.id === 'web')!
     expect(web.kind).toBe('design')
     expect(web.blank).toMatchObject({ kind: 'site', width: 1440, height: 1024 })
+  })
+
+  it('Home has a Video card that opens a 16:9 video document', () => {
+    // the card's id is `movie`: `video` is the Video viewer's kind (video.md, 2)
+    const video = homeCategories.find((c) => c.id === 'movie')!
+    expect(homeCategories.indexOf(video)).toBe(homeCategories.findIndex((c) => c.id === 'web') + 1)
+    expect(video.kind).toBe('design')
+    expect(video.blank).toEqual({ kind: 'video', width: 1920, height: 1080 })
+    expect(video.opensAndSaves).toEqual(['.glad'])
+    expect(video.exports).toEqual(['.mp4', '.webm', '.gif', '.html'])
   })
 
   it("each card's start bubble lists the formats its editor opens and saves", () => {
@@ -162,10 +186,12 @@ describe('Home categories', () => {
       pdf: '.pdf',
       design: '.glad',
       web: '.glad',
+      movie: '.glad',
       music: '.musicxml .gladmusic .mid .mxl .abc',
       picture: '.png .jpg .webp .gif .avif .tif .psd',
       svg: '.svg',
       audio: '.mp3 .wav .m4a .flac .ogg',
+      scene3d: '.glb',
     })
     expect(lists.code).toMatch(/^\.md \.txt \.html /)
     // a format on a card is one the app opens: from that card's editor (by default or
@@ -188,12 +214,14 @@ describe('Home categories', () => {
       slides: '.pdf .html .mp4 .png',
       design: '.png .jpg .pdf .svg',
       web: '.html .png .pdf',
+      movie: '.mp4 .webm .gif .html',
       pdf: '.docx .pptx .xlsx .png .txt',
       code: '.docx',
       music: '.mp3 .wav .flac .m4a .pdf',
       picture: '',
       svg: '',
       audio: '',
+      scene3d: '.obj .stl .png',
     })
     for (const { exports, opensAndSaves } of homeCategories) {
       expect(exports.length).toBeLessThanOrEqual(5)
@@ -295,6 +323,9 @@ describe('Open with', () => {
     // Audio opens a video's sound (docs/spec/audio.md, Formats)
     for (const name of ['clip.mp4', 'clip.WEBM', 'clip.mov', 'clip.m4v'])
       expect(editorsOf(name), name).toEqual(['video', 'audio'])
+    // the 3D editor edits what the model viewer shows (docs/spec/scene3d.md)
+    for (const name of ['car.glb', 'car.GLTF', 'car.obj', 'car.stl'])
+      expect(editorsOf(name), name).toEqual(['model', 'scene3d'])
     for (const name of ['song.mp3', 'book.epub', 'a.zip']) expect(editorsOf(name), name).toEqual([])
     const store = new Map<string, string>()
     vi.stubGlobal('localStorage', {
@@ -442,11 +473,12 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
       expect(fileKind(`song.${extension}`), extension).toBe('audio')
     expect(editors.audio.viewer).toBeUndefined()
     expect(editors.audio.saves).toBe('wav')
-    // never on a Home card's start bubble (an editor may still export one: Slides' .mp4)
+    // never on a Home card's start bubble (an editor may still export one: Slides' .mp4),
+    // but the 3D editor's: it writes GLB (docs/spec/scene3d.md)
     for (const extensions of Object.values(table))
       for (const extension of extensions)
-        for (const { opensAndSaves } of homeCategories)
-          expect(opensAndSaves).not.toContain(`.${extension}`)
+        for (const { id, opensAndSaves } of homeCategories)
+          if (id !== 'scene3d') expect(opensAndSaves).not.toContain(`.${extension}`)
     // still never opened
     for (const name of ['comic.cbr', 'files.rar', 'book.kfx'])
       expect(kindForFile({ name, mimeType: '', bytes: sample }), name).toBeUndefined()

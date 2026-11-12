@@ -499,6 +499,11 @@ h2 {
   --file-tile: var(--kind-web);
   --file-on: var(--kind-web-on-accent);
 }
+.movie {
+  --file-color: var(--kind-video-accent);
+  --file-tile: var(--kind-video);
+  --file-on: var(--kind-video-on-accent);
+}
 .picture {
   --file-color: var(--kind-picture-accent);
   --file-tile: var(--kind-picture);
@@ -513,6 +518,11 @@ h2 {
   --file-color: var(--kind-audio-accent);
   --file-tile: var(--kind-audio);
   --file-on: var(--kind-audio-on-accent);
+}
+.scene3d {
+  --file-color: var(--kind-scene3d-accent);
+  --file-tile: var(--kind-scene3d);
+  --file-on: var(--kind-scene3d-on-accent);
 }
 /* the viewers and the Other viewers card have no hue of their own: neutral chrome
    (docs/spec/viewers.md, Kinds) */

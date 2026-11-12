@@ -3,6 +3,7 @@
 // defines the key set.
 export const en = {
   model: '3D model',
+  editIn3d: 'Edit in 3D editor',
   resetView: 'Reset view',
   wireframe: 'Wireframe',
   grid: 'Grid',

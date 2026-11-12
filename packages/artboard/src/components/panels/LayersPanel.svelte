@@ -1,29 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { tick, untrack } from 'svelte'
-  import {
-    ChevronRight,
-    Columns3,
-    Eye,
-    EyeOff,
-    Group,
-    Image as ImageIcon,
-    Lock,
-    LockOpen,
-    Minus,
-    Rows3,
-    Shapes,
-    Table,
-    ChartColumnBig,
-    Film,
-    AppWindow,
-    Box,
-    Type,
-  } from 'lucide'
+  import { ChevronRight, Columns3, Eye, EyeOff, Lock, LockOpen, Rows3 } from 'lucide'
   import type { CanvasElement, GroupElement } from '../../types'
   import { editor, findElement } from '../../store/editorStore.svelte'
-  import { shownName, t } from '../../i18n'
-  import { shapeById } from '../../data/shapes'
+  import { t } from '../../i18n'
+  import { iconOf as typeIcon, labelOf } from './elementLabel'
   import { pagePlacement } from '../../utils/transform'
   import { preview } from '../responsive/preview.svelte'
   import Icon from '../ui/Icon.svelte'
@@ -42,46 +24,14 @@
    * The page's elements as a tree, topmost first (docs/spec/editors.md, Layers panel).
    * Only the rows in view are drawn; the model is in ./layersTree.ts.
    */
-  const LAYER_ICONS = {
-    text: Type,
-    image: ImageIcon,
-    shape: Shapes,
-    line: Minus,
-    group: Group,
-    table: Table,
-    chart: ChartColumnBig,
-    media: Film,
-    embed: AppWindow,
-    model3d: Box,
-    form: Type,
-  }
   const INDENT = 12
-
-  function layerLabel(el: CanvasElement): string {
-    if (el.name) return shownName(el.name)
-    if (el.type === 'text') {
-      const text = el.text.trim().replace(/\s+/g, ' ')
-      if (!text) return t('Text')
-      return text.length > 24 ? `${text.slice(0, 24)}…` : text
-    }
-    if (el.type === 'shape') return t(shapeById(el.shapeId).name)
-    if (el.type === 'image') return t('Image')
-    if (el.type === 'line') return t('Line')
-    if (el.type === 'table') return t('Table')
-    if (el.type === 'chart') return t('Chart')
-    if (el.type === 'media') return el.kind === 'video' ? t('Video') : t('Audio')
-    if (el.type === 'embed') return el.host || t('Embed')
-    if (el.type === 'model3d') return t('3D model')
-    if (el.type === 'form') return el.label || t('Form control')
-    return t('Group')
-  }
 
   const iconOf = (el: CanvasElement) =>
     el.type === 'group' && el.autoLayout
       ? el.autoLayout.direction === 'row'
         ? Columns3
         : Rows3
-      : LAYER_ICONS[el.type]
+      : typeIcon(el)
 
   // ── rows: touch gets 44 px rows
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
@@ -341,7 +291,7 @@
         aria-posinset={i + 1}
         aria-selected={isSelected}
         aria-expanded={row.branch ? row.expanded : undefined}
-        aria-label={layerLabel(el)}
+        aria-label={labelOf(el)}
         data-layer-id={el.id}
         tabindex={tabbable === el.id ? 0 : -1}
         draggable={renamingId !== el.id}
@@ -401,10 +351,10 @@
             ondblclick={(e) => {
               e.stopPropagation()
               renamingId = el.id
-              draft = el.name ?? layerLabel(el)
+              draft = el.name ?? labelOf(el)
             }}
           >
-            {layerLabel(el)}
+            {labelOf(el)}
           </span>
         {/if}
         <button

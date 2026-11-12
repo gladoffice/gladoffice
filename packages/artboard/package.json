@@ -22,6 +22,7 @@
     "./thumbnail": "./src/thumbnail.ts",
     "./motion-showcase": "./src/animation/showcase/index.ts",
     "./video-encoder": "./src/export/video/encoder.ts",
+    "./hyperframes": "./src/export/hyperframes/import.ts",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {
@@ -33,6 +34,7 @@
   "dependencies": {
     "@chenglou/pretext": "1.0.0",
     "@gladoffice/ai-web": "*",
+    "@gladoffice/audio-core": "*",
     "@gladoffice/cutout": "*",
     "@gladoffice/docs": "*",
     "@gladoffice/picture-editor": "*",

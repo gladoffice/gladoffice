@@ -164,6 +164,8 @@ import { blurIn } from './blur-in'
 import { glowUp } from './glow-up'
 import { shake } from './shake'
 import { wiggle } from './wiggle'
+// the video line's custom motion (docs/spec/video.md, 5)
+import { keyframes } from './keyframes'
 
 const ALL: MotionEffect[] = [
   fade,
@@ -352,6 +354,7 @@ const ALL: MotionEffect[] = [
   wiggle,
   shake,
   glowUp,
+  keyframes,
 ]
 
 export const EFFECTS: Readonly<Record<string, MotionEffect>> = Object.fromEntries(

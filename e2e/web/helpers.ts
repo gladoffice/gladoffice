@@ -26,12 +26,13 @@ export type PageKind =
   | 'notebook'
   | 'video'
   | 'model'
+  | 'scene3d'
 export type Kind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | PageKind
 /** React islands run in an iframe; Svelte editors mount directly in the page. */
 export type EditorRoot = FrameLocator | Locator
 const pageKinds: Kind[] = [
   ...['code', 'music', 'picture', 'svg', 'audio', 'ebook', 'archive', 'font'],
-  ...['email', 'calendar', 'notebook', 'video', 'model'],
+  ...['email', 'calendar', 'notebook', 'video', 'model', 'scene3d'],
 ] as PageKind[]
 export const repoRoot = resolve(__dirname, '../..')
 

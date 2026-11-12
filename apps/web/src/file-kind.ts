@@ -25,6 +25,8 @@ export const editorKinds = [
   'notebook',
   'video',
   'model',
+  // after the viewer, which stays the first to open a model (docs/spec/scene3d.md)
+  'scene3d',
 ] as const
 
 /**
@@ -194,6 +196,12 @@ export const editors: Record<
   notebook: { extensions: ['ipynb'], typical: 1, viewer: true },
   video: { extensions: ['mp4', 'webm', 'mov', 'm4v'], typical: 1, viewer: true },
   model: { extensions: ['glb', 'gltf', 'obj', 'stl'], typical: 1, viewer: true },
+  // the 3D editor (docs/spec/scene3d.md): writes GLB, opens the others as new scenes
+  scene3d: {
+    extensions: ['glb', 'gltf', 'obj', 'stl'],
+    typical: 1,
+    openOnly: ['gltf', 'obj', 'stl'],
+  },
 }
 
 /**
@@ -203,7 +211,8 @@ export const editors: Record<
  * (docs/spec/shell.md, Format bubbles).
  */
 export const homeCategories: {
-  id: DocumentKind | 'web'
+  /** `movie` is Video, the design editor on a video: `video` is the Video viewer's kind */
+  id: DocumentKind | 'web' | 'movie'
   kind: DocumentKind
   blank?: DesignBlank
   /** the formats its editor opens and writes back (`opensAndSaves`), on the start bubble */
@@ -237,6 +246,14 @@ export const homeCategories: {
     opensAndSaves: opensAndSaves('design'),
     exports: ['.html', '.png', '.pdf'],
   },
+  // videos with a timeline and sound (docs/spec/video.md, 2)
+  {
+    id: 'movie',
+    kind: 'design',
+    blank: { kind: 'video', width: 1920, height: 1080 },
+    opensAndSaves: opensAndSaves('design'),
+    exports: ['.mp4', '.webm', '.gif', '.html'],
+  },
   {
     id: 'pdf',
     kind: 'pdf',
@@ -254,6 +271,12 @@ export const homeCategories: {
   { id: 'svg', kind: 'svg', opensAndSaves: opensAndSaves('svg'), exports: [] },
   // every format Audio writes it also opens (docs/spec/audio.md, Formats)
   { id: 'audio', kind: 'audio', opensAndSaves: opensAndSaves('audio'), exports: [] },
+  {
+    id: 'scene3d',
+    kind: 'scene3d',
+    opensAndSaves: opensAndSaves('scene3d'),
+    exports: ['.obj', '.stl', '.png'],
+  },
 ]
 
 /**
@@ -398,6 +421,7 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
  * - SVG: Code & Text edits the source, the SVG editor edits it as a drawing, Picture
  *   rasterises it (docs/spec/svg-editor.md, Shell).
  * - Video (mp4, webm, mov, m4v): the Video viewer plays it, the Audio editor opens its sound.
+ * - 3D models (glb, gltf, obj, stl): the 3D model viewer shows it, the 3D editor edits it.
  * Pictures and PDF open in their own editor only: Code & Text never takes a binary format,
  * and nothing opens a PDF in Docs.
  */
@@ -406,7 +430,7 @@ export const markdownEditors: EditorKind[] = ['code', 'docs']
 export const isMarkdown = (name: string) => /\.(?:md|markdown)$/i.test(name)
 
 interface EditorChoice {
-  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'json'
+  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'json' | 'model'
   test: (name: string) => boolean
   editors: EditorKind[]
 }
@@ -422,6 +446,12 @@ const editorChoices: EditorChoice[] = [
     editors: ['video', 'audio'],
   },
   { id: 'json', test: (name) => /\.json$/i.test(name), editors: ['code', 'sheets'] },
+  // the viewer shows it; the 3D editor edits it (docs/spec/scene3d.md)
+  {
+    id: 'model',
+    test: (name) => /\.(?:glb|gltf|obj|stl)$/i.test(name),
+    editors: ['model', 'scene3d'],
+  },
 ]
 export const editorChoiceFor = (name: string) => editorChoices.find((c) => c.test(name))
 /** the choice for a file: by its name, or an SVG by its type when its name does not say */
@@ -457,19 +487,24 @@ export function rememberEditor(choice: EditorChoice, kind: EditorKind): void {
  * `kind` takes these values; inside a text value the quotes would be escaped.
  */
 export function gladKind(bytes: Uint8Array): DesignBlank['kind'] {
-  const match = /"kind"\s*:\s*"(deck|site|app)"/.exec(new TextDecoder().decode(bytes))
+  const match = /"kind"\s*:\s*"(deck|site|app|video)"/.exec(new TextDecoder().decode(bytes))
   return match?.[1] as DesignBlank['kind']
 }
 const isDeck = (bytes: Uint8Array) => gladKind(bytes) === 'deck'
 
 /**
  * The tile a tab or file shows (docs/spec/shell.md, Kind colours): a design document
- * that is a website or an app shows Website & App's, a deck shows Slides'.
+ * that is a website or an app shows Website & App's, a deck shows Slides', a video Video's
+ * (`movie`; the Video viewer keeps `video`).
  */
-export function tileKind(kind: EditorKind, docKind?: DesignBlank['kind']): EditorKind | 'web' {
+export function tileKind(
+  kind: EditorKind,
+  docKind?: DesignBlank['kind'],
+): EditorKind | 'web' | 'movie' {
   if (kind !== 'design' && kind !== 'slides') return kind
   if (docKind === 'site' || docKind === 'app') return 'web'
   if (docKind === 'deck') return 'slides'
+  if (docKind === 'video') return 'movie'
   return docKind ?? kind
 }
 

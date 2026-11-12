@@ -335,6 +335,8 @@ describe('mountEditor', () => {
       ['app', 'site'],
       ['deck', 'deck'],
       ['design', 'design'],
+      // a video takes Video's accent (video.md, 2)
+      ['video', 'video'],
     ] as const) {
       const el = container()
       const onDocKind = vi.fn()

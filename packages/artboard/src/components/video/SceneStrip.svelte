@@ -1,0 +1,196 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { Plus } from 'lucide'
+  import { editor } from '../../store/editorStore.svelte'
+  import { t } from '../../i18n'
+  import { sceneLength, SCENE_MAX, SCENE_MIN } from '../../video/model'
+  import { moveScene, setSceneLength } from '../../video/ops'
+  import { snapTime } from '../../video/retime'
+  import type { SceneBlock } from '../../video/rows'
+  import PageThumbnail from '../canvas/PageThumbnail.svelte'
+  import Icon from '../ui/Icon.svelte'
+  import { drag } from './drag'
+  import { timeline } from './state.svelte'
+
+  /**
+   * The scenes in order as blocks as wide as their lengths (docs/spec/video.md, 3, Scene
+   * strip): a click selects one, its right edge sets its length, dragging it reorders, `+`
+   * adds a scene after the selected one, the wedge on its left edge is its transition.
+   */
+  let { blocks, px }: { blocks: SceneBlock[]; px: (ms: number) => number } = $props()
+
+  const THUMB_H = 34
+  const thumbW = $derived(Math.round((THUMB_H * editor.doc.width) / editor.doc.height))
+  /** the block being dragged to a new place, and how far */
+  let moving = $state<{ index: number; dx: number } | null>(null)
+  /** the length shown while an edge is dragged (written as it goes) */
+  const msOf = (dx: number) => (dx * 1000) / timeline.zoom
+
+  function choose(index: number) {
+    timeline.stopPreview()
+    if (editor.pageIndex !== index) editor.setPageIndex(index)
+  }
+
+  function onBlockDown(e: PointerEvent, block: SceneBlock) {
+    drag(e, {
+      edits: false,
+      move: (dx) => (moving = { index: block.index, dx }),
+      end: (moved) => {
+        const m = moving
+        moving = null
+        if (!moved || !m) return choose(block.index)
+        // the block's middle where it was dropped: the slot among the other scenes
+        const middle = block.start + block.length / 2 + msOf(m.dx)
+        const others = blocks.filter((b) => b.index !== block.index)
+        const before = others.filter((b) => b.start + b.length / 2 < middle).length
+        const target = others[before]
+        // the document index the scene goes to: before `target`, else after the last
+        let to = target ? target.index : (others.at(-1)?.index ?? block.index) + 1
+        if (to > block.index) to -= 1
+        if (to !== block.index) moveScene(block.index, to)
+      },
+    })
+  }
+
+  function onEdgeDown(e: PointerEvent, block: SceneBlock) {
+    e.stopPropagation()
+    const from = sceneLength(block.page)
+    drag(e, {
+      move: (dx) => {
+        const ms = snapTime(from + msOf(dx), {
+          on: timeline.snap,
+          targets: [timeline.playhead - block.start],
+          tolerance: msOf(6),
+        })
+        setSceneLength(block.index, Math.min(SCENE_MAX, Math.max(SCENE_MIN, ms)))
+      },
+    })
+  }
+
+  function onEdgeKey(e: KeyboardEvent, block: SceneBlock) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    e.stopPropagation()
+    const by = (e.shiftKey ? 1000 : 100) * (e.key === 'ArrowLeft' ? -1 : 1)
+    setSceneLength(block.index, sceneLength(block.page) + by)
+  }
+
+  function openTransition(index: number) {
+    choose(index)
+    editor.activePanel = 'animate'
+  }
+</script>
+
+<div class="relative flex h-full items-stretch" data-scene-strip>
+  {#each blocks as block, k (block.page.id)}
+    {@const selected = block.index === editor.pageIndex}
+    {@const w = px(block.length)}
+    <div
+      class="scene group absolute top-1 bottom-1 overflow-hidden rounded-md border bg-ink-50 {selected
+        ? 'border-brand-500 ring-1 ring-brand-500'
+        : 'border-ink-200 hover:border-ink-300'}"
+      class:moving={moving?.index === block.index}
+      style:left="{px(block.start)}px"
+      style:width="{Math.max(4, w - 2)}px"
+      style:translate={moving?.index === block.index ? `${moving.dx}px 0` : undefined}
+      role="button"
+      tabindex="0"
+      data-scene={block.index}
+      aria-current={selected ? 'true' : undefined}
+      aria-label={t('Scene {n}, {s} s', { n: k + 1, s: (block.length / 1000).toFixed(1) })}
+      onpointerdown={(e) => onBlockDown(e, block)}
+      onkeydown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          e.stopPropagation()
+          choose(block.index)
+        }
+      }}
+    >
+      <div class="pointer-events-none flex h-full items-center gap-1.5 px-1.5">
+        <span class="text-[11px] font-semibold tabular-nums text-ink-500">{k + 1}</span>
+        {#if w > thumbW + 28}
+          <div
+            class="shrink-0 overflow-hidden rounded-sm border border-ink-100"
+            style:width="{thumbW}px"
+            style:height="{THUMB_H}px"
+          >
+            <PageThumbnail
+              page={block.page}
+              width={editor.doc.width}
+              height={editor.doc.height}
+              targetWidth={thumbW}
+              defer
+            />
+          </div>
+        {/if}
+      </div>
+      {#if block.page.transition && k > 0}
+        <button
+          type="button"
+          class="wedge absolute top-0 bottom-0 left-0 w-2.5"
+          title={t('Transition')}
+          aria-label={t('Transition')}
+          data-scene-transition
+          onpointerdown={(e) => e.stopPropagation()}
+          onclick={() => openTransition(block.index)}
+        ></button>
+      {/if}
+      <div
+        class="edge absolute top-0 right-0 bottom-0 w-2"
+        role="slider"
+        tabindex="0"
+        aria-label={t('Scene length')}
+        aria-valuemin={SCENE_MIN / 1000}
+        aria-valuemax={SCENE_MAX / 1000}
+        aria-valuenow={block.length / 1000}
+        data-scene-edge
+        onpointerdown={(e) => onEdgeDown(e, block)}
+        onkeydown={(e) => onEdgeKey(e, block)}
+      ></div>
+    </div>
+  {/each}
+  <button
+    type="button"
+    class="absolute top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md border border-dashed border-ink-300 text-ink-500 hover:border-brand-500 hover:text-brand-600"
+    style:left="{px((blocks.at(-1)?.start ?? 0) + (blocks.at(-1)?.length ?? 0)) + 6}px"
+    title={t('Add scene')}
+    aria-label={t('Add scene')}
+    data-scene-add
+    onclick={() => {
+      timeline.stopPreview()
+      editor.addPage(editor.pageIndex)
+    }}
+  >
+    <Icon icon={Plus} size={14} />
+  </button>
+</div>
+
+<style>
+  .scene {
+    cursor: pointer;
+    touch-action: none;
+  }
+  .scene.moving {
+    z-index: 2;
+    opacity: 0.85;
+    cursor: grabbing;
+  }
+  .edge {
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  .edge:hover,
+  .edge:focus-visible {
+    background: color-mix(in srgb, var(--color-brand-500) 35%, transparent);
+  }
+  .wedge {
+    cursor: pointer;
+    background: var(--color-brand-500);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    opacity: 0.8;
+  }
+  .wedge:hover {
+    opacity: 1;
+  }
+</style>
