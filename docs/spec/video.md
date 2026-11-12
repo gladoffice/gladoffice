@@ -677,6 +677,43 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   and its source length; ops `setMediaClip` (element, offset, rate, muted, fadeIn,
   fadeOut, volume, loop) and `splitElement` (element, at). `design check` warns when a
   clip plays past its source's end without `loop`.
+- **As built** (`video/media-clip.ts` pure, `video/model.ts` the first-open part,
+  `video/ops.ts`; `components/video/ClipFields.svelte`, `ClipMenu.svelte`,
+  `ClipThumbs.svelte`, `thumbs.ts`, `stage-media.ts`; `agent/video-clips.ts`):
+  - Model: the source's length is `MediaElement.duration` (ms, measured from the file's
+    metadata when it is added, `media/import.ts`; absent: unknown, and such a clip never
+    ends). The file reader keeps a clip's fields in range and drops the rest
+    (`sanitizeMediaClip`). A looped clip starts again from the source's start, not from
+    its offset.
+  - Engine: `buildTimeline` in a video (`clipSteps`) gives every media step the clip's
+    offset, rate and mute (`Step.clip`) and adds, for a clip without media commands, a Play
+    step at its start and a Pause at its end. The export's frames read them (`clipState`
+    in `export/video/scene.ts`: a Play after a Pause goes on from where it stopped, from
+    the offset at the earliest); the sound is the source read as if recorded at its rate
+    times `rate` (`sourceKey` in `audio-mix.ts`). The show's player runtime is unchanged
+    (its 14 KB budget): the show's `<video>`/`<audio>` (`MediaBody`) seeks to the offset
+    when it starts playing, at the rate, muted when muted; the preview stage seeks every
+    clip to the moment the export draws (`stage-media.ts`).
+  - Adding: the timeline sets `editor.placeAdded` while it is open, so any video or audio
+    element added without a time (Insert, Uploads, drop, paste, a recording) is placed in
+    the same undo step. On an empty scene it starts at 0 (the scene took its length), else
+    at the playhead (at 0 when the playhead is on another scene).
+  - Timeline: the extent is a dashed lighter box behind the bar; thumbnails come from one
+    hidden `<video>` seeking one frame at a time, cached by source and 100 ms. A trim stops
+    where the offset reaches 0. The bar's menu opens on a right-click, the context-menu
+    key or Shift+F10. Split: the first part keeps its effects and fade in, the second has
+    no effects (it plays by itself) and keeps the fade out. The Format panel is the media
+    toolbar (`MediaControls`), which loads `ClipFields` only in a video document: Speed,
+    Mute, Fade in, Fade out (Volume and Loop are already on it).
+  - HyperFrames: `data-playback-rate` on video and audio clips, `data-volume` only when
+    set. On import, an `<audio>` clip with a rate other than 1 becomes an audio element of
+    the scene (the audio lanes have no rate); a video's `muted` becomes the clip's mute.
+  - AI: `setMediaClip {id, offset?, rate?, muted?, fadeIn?, fadeOut?, volume?, loop?}`
+    and `splitElement {id, at, newId?}` (video and audio elements only; `at` at least
+    100 ms inside the element's time); `design read` adds `kind`, `source` (the length)
+    and `clip` to a media element's entry; `design check` warns `video-clip`.
+  - Not yet: the HTML export's runtime plays a clip from its start at 1× (the player is
+    unchanged); the CLI's `render --time` shows a video element's poster.
 - Not here: transitions between two clips on one scene, time-stretching that keeps the
   pitch, reverse playback, cropping and colour correction of video (the Format panel's
   existing picture tools apply where they already do), proxies for large files.
