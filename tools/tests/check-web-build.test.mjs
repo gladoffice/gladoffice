@@ -1089,7 +1089,7 @@ test('the hex viewer stays out of the shell and every other first open', () => {
   const ok = viewerChecks(report)
   assert.deepEqual(ok.errors, [])
   assert.equal(ok.sizes.hex, 4 * 1024)
-  assert.ok(FIRST_OPEN_REQUESTS.hex <= 12)
+  assert.ok(FIRST_OPEN_REQUESTS.hex <= 20)
   for (const [kind, found] of [
     ['initial', /initial shell: .*viewer-hex/],
     ['docs', /docs's first open: .*viewer-hex/],

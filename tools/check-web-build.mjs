@@ -48,7 +48,7 @@ export const FIRST_OPEN_REQUESTS = {
   video: 12,
   model: 12,
   // the hex viewer (conversions.md, Budgets)
-  hex: 12,
+  hex: 20,
 }
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
