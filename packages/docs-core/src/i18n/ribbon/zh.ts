@@ -946,4 +946,10 @@ export const zh = {
   ribbon3dEdit: '在3D编辑器中编辑',
   ribbon3dDone: '完成',
   ribbon3dImportFailed: '无法导入{name}',
+  // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
+  importDesignMd: 'Import DESIGN.md…',
+  designMdApplied:
+    'Applied {name}: theme colors, fonts and heading sizes; written to the document on save',
+  designMdFontMissing: '{family} not available: kept {current}',
+  designMdNoTokens: 'This DESIGN.md has no color tokens.',
 }
