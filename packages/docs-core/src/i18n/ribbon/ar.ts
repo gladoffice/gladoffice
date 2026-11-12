@@ -940,4 +940,10 @@ export const ar = {
   ribbon3dEdit: 'تحرير في محرر ثلاثي الأبعاد',
   ribbon3dDone: 'تم',
   ribbon3dImportFailed: 'تعذر استيراد {name}',
+  // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
+  importDesignMd: 'Import DESIGN.md…',
+  designMdApplied:
+    'Applied {name}: theme colors, fonts and heading sizes; written to the document on save',
+  designMdFontMissing: '{family} not available: kept {current}',
+  designMdNoTokens: 'This DESIGN.md has no color tokens.',
 } satisfies Record<keyof typeof zh, string>

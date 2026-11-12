@@ -948,4 +948,10 @@ export const hi = {
   ribbon3dEdit: '3D संपादक में संपादित करें',
   ribbon3dDone: 'हो गया',
   ribbon3dImportFailed: '{name} आयात नहीं किया जा सका',
+  // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
+  importDesignMd: 'Import DESIGN.md…',
+  designMdApplied:
+    'Applied {name}: theme colors, fonts and heading sizes; written to the document on save',
+  designMdFontMissing: '{family} not available: kept {current}',
+  designMdNoTokens: 'This DESIGN.md has no color tokens.',
 } satisfies Record<keyof typeof zh, string>

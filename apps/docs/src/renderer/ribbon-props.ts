@@ -124,6 +124,8 @@ export interface RibbonProps {
   themeColors: ThemeColors | null
   onThemeColors: (colors: ThemeColors) => void
   onTheme: (fonts: ThemeFonts, colors: ThemeColors) => void
+  /** Themes › Import DESIGN.md… (docs/spec/stylepick.md 8.1): the file's text */
+  onImportDesignMd: (markdown: string) => void
   /** Draw → pen / highlighter / eraser */
   inkTool: InkTool
   onInkTool: (tool: InkTool) => void
