@@ -1,0 +1,339 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import {
+    Box,
+    Camera,
+    ChevronDown,
+    ChevronRight,
+    Eye,
+    EyeOff,
+    Folder,
+    Lightbulb,
+    Package,
+    Shapes,
+  } from 'lucide'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import type { DropPlace, SceneController } from './controller.svelte'
+  import type { NodeKind, SceneNode } from './core'
+  import Menu, { type MenuEntry } from './Menu.svelte'
+
+  /**
+   * The outliner (docs/spec/scene3d.md, The editor › Outliner): the scene's tree with an icon
+   * per kind; a click selects, a double click or F2 renames, the eye shows and hides, a drag
+   * changes order and parent, and a context menu has Duplicate, Delete, Group and Rename.
+   */
+  let { controller }: { controller: SceneController } = $props()
+  const c = $derived(controller)
+
+  const icons: Record<NodeKind, typeof Box> = {
+    group: Folder,
+    model: Package,
+    primitive: Box,
+    recipe: Shapes,
+    light: Lightbulb,
+    camera: Camera,
+  }
+
+  let collapsed = $state(new Set<string>())
+  let tree = $state<HTMLDivElement>()
+  let dragging: string | null = null
+  let over = $state<{ id: string; place: DropPlace } | null>(null)
+  let menuAt = $state<{ x: number; y: number } | null>(null)
+
+  function toggle(id: string) {
+    const next = new Set(collapsed)
+    if (!next.delete(id)) next.add(id)
+    collapsed = next
+  }
+
+  function rowClick(event: MouseEvent, id: string) {
+    c.click(id, event.shiftKey || event.ctrlKey || event.metaKey)
+  }
+
+  function rowKey(event: KeyboardEvent, node: SceneNode) {
+    const rows = [...(tree?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? [])]
+    const at = rows.indexOf(event.currentTarget as HTMLElement)
+    const go = (index: number) => {
+      event.preventDefault()
+      rows[Math.max(0, Math.min(rows.length - 1, index))]?.focus()
+    }
+    if (event.key === 'ArrowDown') go(at + 1)
+    else if (event.key === 'ArrowUp') go(at - 1)
+    else if (event.key === 'ArrowRight' && node.children.length && collapsed.has(node.id)) {
+      event.preventDefault()
+      toggle(node.id)
+    } else if (event.key === 'ArrowLeft' && node.children.length && !collapsed.has(node.id)) {
+      event.preventDefault()
+      toggle(node.id)
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      c.click(node.id, event.shiftKey)
+    } else if (event.key === 'F2') {
+      event.preventDefault()
+      c.renaming = node.id
+    } else if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+      event.preventDefault()
+      const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
+      openMenu(node.id, { x: box.left + 24, y: box.bottom })
+    }
+  }
+
+  function openMenu(id: string, at: { x: number; y: number }) {
+    if (!c.selection.includes(id)) c.select([id])
+    menuAt = at
+  }
+
+  const menuEntries = (): MenuEntry[] => [
+    { label: c.t('duplicate'), run: () => void c.duplicate() },
+    { label: c.t('delete'), run: () => void c.remove() },
+    { label: c.t('groupSelection'), run: () => void c.group() },
+    {
+      label: c.t('rename'),
+      disabled: c.selection.length !== 1,
+      run: () => (c.renaming = c.selection[0] ?? null),
+    },
+  ]
+
+  /** where a drop lands: the top or bottom quarter of a row, or inside a group or model */
+  function placeAt(event: DragEvent, node: SceneNode): DropPlace {
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
+    const y = (event.clientY - box.top) / Math.max(1, box.height)
+    const container = node.kind === 'group' || node.kind === 'model'
+    if (container) return y < 0.25 ? 'before' : y > 0.75 ? 'after' : 'inside'
+    return y < 0.5 ? 'before' : 'after'
+  }
+
+  function dragstart(event: DragEvent, id: string) {
+    dragging = id
+    event.dataTransfer?.setData('text/plain', id)
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'
+  }
+  function dragover(event: DragEvent, node: SceneNode) {
+    if (!dragging || dragging === node.id) return
+    event.preventDefault()
+    over = { id: node.id, place: placeAt(event, node) }
+  }
+  function drop(event: DragEvent, node: SceneNode) {
+    if (!dragging) return
+    event.preventDefault()
+    const id = dragging
+    dragging = null
+    over = null
+    void c.moveNode(id, node.id, placeAt(event, node))
+  }
+
+  function renameKey(event: KeyboardEvent, id: string) {
+    const input = event.currentTarget as HTMLInputElement
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      c.renaming = null
+      void c.rename(id, input.value)
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      c.renaming = null
+    }
+  }
+
+  function focusInput(input: HTMLInputElement) {
+    input.focus()
+    input.select()
+  }
+</script>
+
+{#snippet rows(list: SceneNode[], level: number)}
+  {#each list as node (node.id)}
+    {@const open = !collapsed.has(node.id)}
+    <div
+      class="s3-row"
+      class:s3-selected={c.selection.includes(node.id)}
+      class:s3-hidden-node={!node.visible}
+      class:s3-before={over?.id === node.id && over.place === 'before'}
+      class:s3-after={over?.id === node.id && over.place === 'after'}
+      class:s3-inside={over?.id === node.id && over.place === 'inside'}
+      style:padding-inline-start="{4 + level * 14}px"
+      role="treeitem"
+      aria-level={level + 1}
+      aria-selected={c.selection.includes(node.id)}
+      aria-expanded={node.children.length ? open : undefined}
+      tabindex={c.selection[0] === node.id || (!c.selection.length && node === c.tree[0]) ? 0 : -1}
+      draggable={c.renaming !== node.id}
+      data-id={node.id}
+      onclick={(event) => rowClick(event, node.id)}
+      ondblclick={() => (c.renaming = node.id)}
+      onkeydown={(event) => rowKey(event, node)}
+      oncontextmenu={(event) => {
+        event.preventDefault()
+        openMenu(node.id, { x: event.clientX, y: event.clientY })
+      }}
+      ondragstart={(event) => dragstart(event, node.id)}
+      ondragover={(event) => dragover(event, node)}
+      ondragleave={() => (over = null)}
+      ondrop={(event) => drop(event, node)}
+      ondragend={() => ((dragging = null), (over = null))}
+    >
+      {#if node.children.length}
+        <button
+          type="button"
+          class="s3-icon-btn"
+          tabindex="-1"
+          aria-label={open ? c.t('collapse') : c.t('expand')}
+          title={open ? c.t('collapse') : c.t('expand')}
+          onclick={(event) => {
+            event.stopPropagation()
+            toggle(node.id)
+          }}><Icon icon={open ? ChevronDown : ChevronRight} size={12} /></button
+        >
+      {:else}
+        <span class="s3-spacer"></span>
+      {/if}
+      <span class="s3-kind" title={c.t(`kind_${node.kind}`)}
+        ><Icon icon={icons[node.kind]} size={14} /></span
+      >
+      {#if c.renaming === node.id}
+        <input
+          class="s3-rename"
+          value={node.name}
+          aria-label={c.t('name')}
+          use:focusInput
+          onclick={(event) => event.stopPropagation()}
+          onkeydown={(event) => renameKey(event, node.id)}
+          onblur={(event) => {
+            if (c.renaming !== node.id) return
+            c.renaming = null
+            void c.rename(node.id, event.currentTarget.value)
+          }}
+        />
+      {:else}
+        <span class="s3-name">{node.name || c.t(`kind_${node.kind}`)}</span>
+      {/if}
+      <button
+        type="button"
+        class="s3-icon-btn s3-eye"
+        aria-label={node.visible ? c.t('hide') : c.t('show')}
+        title={node.visible ? c.t('hide') : c.t('show')}
+        aria-pressed={!node.visible}
+        onclick={(event) => {
+          event.stopPropagation()
+          void c.setVisible(node.id, !node.visible)
+        }}><Icon icon={node.visible ? Eye : EyeOff} size={14} /></button
+      >
+    </div>
+    {#if node.children.length && open}
+      {@render rows(node.children, level + 1)}
+    {/if}
+  {/each}
+{/snippet}
+
+<div class="s3-outliner">
+  <h2 class="s3-heading">{c.t('outliner')}</h2>
+  {#if c.tree.length}
+    <div
+      class="s3-tree"
+      role="tree"
+      aria-label={c.t('outliner')}
+      aria-multiselectable="true"
+      bind:this={tree}
+    >
+      {@render rows(c.tree, 0)}
+    </div>
+  {:else}
+    <p class="s3-empty">{c.t('emptyScene')}</p>
+  {/if}
+  <Menu label={c.t('nodeMenu')} entries={menuEntries} at={menuAt} onClose={() => (menuAt = null)} />
+</div>
+
+<style>
+  .s3-outliner {
+    padding: 4px 0;
+  }
+  .s3-heading {
+    margin: 4px 8px 6px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .s3-empty {
+    margin: 8px;
+    color: var(--text-secondary);
+  }
+  .s3-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 26px;
+    padding-inline-end: 4px;
+    border-block: 2px solid transparent;
+    cursor: pointer;
+    user-select: none;
+  }
+  .s3-row:hover {
+    background: var(--bg-hover);
+  }
+  .s3-row:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .s3-row.s3-selected {
+    background: var(--active-bg);
+    color: var(--text);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .s3-row.s3-before {
+    border-top-color: var(--accent);
+  }
+  .s3-row.s3-after {
+    border-bottom-color: var(--accent);
+  }
+  .s3-row.s3-inside {
+    outline: 2px dashed var(--accent);
+    outline-offset: -2px;
+  }
+  .s3-hidden-node .s3-name,
+  .s3-hidden-node .s3-kind {
+    opacity: 0.5;
+  }
+  .s3-spacer {
+    width: 20px;
+    flex: none;
+  }
+  .s3-kind {
+    display: inline-grid;
+    color: var(--text-secondary);
+  }
+  .s3-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .s3-rename {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    padding: 1px 4px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .s3-icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .s3-icon-btn:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
+  .s3-eye {
+    margin-inline-start: auto;
+  }
+</style>
