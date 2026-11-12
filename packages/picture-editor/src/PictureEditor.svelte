@@ -1436,6 +1436,11 @@
     return { width: doc.width, height: doc.height }
   })
   const hasSelection = $derived(Boolean(selectionVersion && doc.selection))
+  /** the Edit menu's Undo and Redo */
+  const history = $derived.by(() => {
+    void version
+    return { undo: doc.history.canUndo, redo: doc.history.canRedo }
+  })
   /** the commands that cannot run now */
   const commandsOff = $derived.by(() => {
     void [version, selectionVersion]
@@ -1757,6 +1762,8 @@
         >
       {/snippet}
       {#if menu.id === 'edit'}
+        {@render row(t('undo'), keyHint('undo'), undo, !history.undo, 'data-pe-undo')}
+        {@render row(t('redo'), keyHint('redo'), redo, !history.redo, 'data-pe-redo')}
         {@render row(t('paste'), keyHint('paste'), () => void pasteFromMenu(), false, 'data-pe-paste')}
       {/if}
       {#if menu.id === 'select'}

@@ -333,8 +333,11 @@ Following the owner's decision on rich Photoshop-like shortcuts.
   clipboardData, which needs no permission. A paste without a picture (text only, nothing)
   changes nothing and is left to whoever else handles it; a paste into a text field stays
   in the field.
-- **Edit › Paste:** an Edit menu in the options bar, before Select, with Paste (its key
-  shown). It reads the clipboard with `navigator.clipboard.read` (the image/* types). When
+- **Edit menu** (owner, 2026-11-12): in the options bar, before Select: Undo, Redo, Paste,
+  each with its key in the platform's form (Ctrl+Z, or ⌘Z on macOS, from the key table as
+  every menu here). Undo and Redo run the editor's own undo and redo (the keys' and the
+  QuickAccess buttons') and are disabled when there is nothing to undo or redo.
+- **Edit › Paste:** reads the clipboard with `navigator.clipboard.read` (the image/* types). When
   the browser refuses the read, or has no such API, the status bar says to press Ctrl/⌘+V;
   with no picture on the clipboard it says so. As in Slides' Paste data
   (docs/spec/conversions.md, 7).
@@ -350,6 +353,8 @@ Acceptance (`packages/picture-editor/tests/paste.test.ts`):
 - `a paste into a text field stays in the field`
 - `Edit › Paste adds the clipboard's picture as a layer`
 - `Edit › Paste says to press Ctrl+V when the clipboard cannot be read`
+- `the Edit menu lists Undo, Redo and Paste with their keys and disables what cannot run`
+- `Edit › Undo and Edit › Redo step through the history`
 
 E2E Chromium (`e2e/web/picture-editor-paste.spec.ts`): `a PNG pasted with Ctrl+V becomes a
 new layer and undoes in one step`.

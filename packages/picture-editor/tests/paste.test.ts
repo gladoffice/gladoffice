@@ -129,4 +129,31 @@ describe('paste', () => {
     await waitFor(() => expect(root.querySelector('.pe-notice')?.textContent).toBe('No image on the clipboard.'))
     expect(doc.layers).toHaveLength(1)
   })
+
+  it('the Edit menu lists Undo, Redo and Paste with their keys and disables what cannot run', async () => {
+    const { root, $ } = mountEditor()
+    await fireEvent.click($('[data-pe-edit-menu]')!)
+    const rows = [...root.querySelectorAll<HTMLButtonElement>('[data-pe-menu="edit"] [role="menuitem"]')]
+    expect(rows.map((r) => r.textContent)).toEqual(['UndoCtrl+Z', 'RedoCtrl+Y', 'PasteCtrl+V'])
+    expect(rows.map((r) => r.disabled)).toEqual([true, true, false])
+  })
+
+  it('Edit › Undo and Edit › Redo step through the history', async () => {
+    const { doc, root, $ } = mountEditor()
+    paste(root, [png(4, 4)])
+    await waitFor(() => expect(doc.layers).toHaveLength(2))
+    const run = async (row: string) => {
+      await fireEvent.click($('[data-pe-edit-menu]')!)
+      const button = root.querySelector<HTMLButtonElement>(`[data-pe-menu="edit"] [${row}]`)!
+      expect(button.disabled).toBe(false)
+      await fireEvent.click(button)
+    }
+    await run('data-pe-undo')
+    expect(doc.layers).toHaveLength(1)
+    await fireEvent.click($('[data-pe-edit-menu]')!)
+    expect(root.querySelector<HTMLButtonElement>('[data-pe-undo]')!.disabled).toBe(true)
+    await fireEvent.click($('[data-pe-edit-menu]')!)
+    await run('data-pe-redo')
+    expect(doc.layers).toHaveLength(2)
+  })
 })

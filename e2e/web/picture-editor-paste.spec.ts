@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Paste in the picture editor (docs/spec/picture-editor.md, Paste): a PNG on the system
 // clipboard pastes with Ctrl+V as a new layer centred on the canvas, undoes in one step,
-// and Edit › Paste does the same through the async Clipboard API.
+// and Edit › Paste does the same through the async Clipboard API; Edit › Undo and Redo.
 import { expect, test, type Locator } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
@@ -59,4 +59,12 @@ test('a PNG pasted with Ctrl+V becomes a new layer and undoes in one step', asyn
   await root.locator('[data-pe-menu="edit"] [data-pe-paste]').click()
   await expect(layers).toHaveCount(2)
   await expect.poll(() => colourAt(canvas, 0.5, 0.5)).toEqual([255, 0, 0])
+
+  // Edit › Undo takes it away again, Edit › Redo brings it back
+  await root.locator('[data-pe-edit-menu]').click()
+  await root.locator('[data-pe-menu="edit"] [data-pe-undo]').click()
+  await expect(layers).toHaveCount(1)
+  await root.locator('[data-pe-edit-menu]').click()
+  await root.locator('[data-pe-menu="edit"] [data-pe-redo]').click()
+  await expect(layers).toHaveCount(2)
 })
