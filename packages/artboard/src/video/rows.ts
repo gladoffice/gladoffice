@@ -83,7 +83,16 @@ export function sceneRows(page: Page, scene = sceneLength(page)): ElementRow[] {
       const ref = { id: el.id, index }
       if (a.trigger === 'loop') {
         const start = loops.get(key) ?? loopsFrom
-        return [{ ref, kind: 'loop', effect: a.effect, start, end: Math.max(start, scene), retimable: false }]
+        return [
+          {
+            ref,
+            kind: 'loop',
+            effect: a.effect,
+            start,
+            end: Math.max(start, scene),
+            retimable: false,
+          },
+        ]
       }
       const step = startOf.get(key)
       if (!step) return []

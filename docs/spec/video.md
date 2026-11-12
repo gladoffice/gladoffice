@@ -176,6 +176,18 @@ its transport bar.
 - **Look:** theme tokens, the video kind accent for the playhead and selected bars, a
   pointer cursor on bars, clips and buttons, `ew-resize` on edges.
 
+- **As built** (`components/video/`, `video/retime.ts`, `rows.ts`, `ops.ts`,
+  `preview-audio.ts`): the ruler is the video's clock; the selected scene's rows sit at
+  its start on it, and while previewing the canvas follows the scene under the playhead.
+  The strip shows the scenes that play (hidden ones are not on the clock; the pages bar
+  under the timeline still holds every scene and its menu). Loops are not dragged (a
+  click opens them). A segment's right edge sets its duration. Edits go through
+  `editor.mapDocument`, a drag between `beginGesture`/`endGesture`. Until the lanes'
+  pickers arrive, `+` on any lane uploads an audio file (`onAddClip`, one hook). The
+  preview plays the plan's timelines (`planVideo`, `videoAt`), the clips from the
+  playhead with a gain node each, and effect and transition sounds through the show's
+  sound player.
+
 Acceptance (`video/retime.test.ts`, `video/rows.test.ts`, E2E `e2e/web/video-timeline.spec.ts`):
 `retiming one step keeps every other step's start`, `a step dragged past another swaps
 their order`, `a bar snaps to the playhead, to edges and to 100 ms`, `rows list the scene's

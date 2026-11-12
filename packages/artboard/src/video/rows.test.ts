@@ -78,7 +78,9 @@ describe('timeline rows', () => {
       name: id,
       src: 'applause',
     })
-    const lanes = audioLanes({ audio: [clip('m2', 'music', 900), clip('v', 'voice', 0), clip('m1', 'music', 0)] })
+    const lanes = audioLanes({
+      audio: [clip('m2', 'music', 900), clip('v', 'voice', 0), clip('m1', 'music', 0)],
+    })
     expect(lanes.map((l) => [l.track, l.clips.map((c) => c.id)])).toEqual([
       ['music', ['m1', 'm2']],
       ['sfx', []],

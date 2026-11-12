@@ -160,9 +160,19 @@
               />{:else}<CanvasViewport />{/if}
             {#if ui.find}<FindBar />{/if}
             {#if ui.pen}<PenChip />{/if}
+            <!-- a video's preview stage over the canvas (loaded only for a video) -->
+            {#if kind === 'video'}
+              {#await import('./components/video/index') then video}<video.StageHost />{/await}
+            {/if}
           </div>
           {#if annotate.active}<AnnotateBar side={!narrow.current} />{/if}
         </div>
+        <!-- a video's timeline (docs/spec/video.md, 3): loaded only for a video document -->
+        {#if kind === 'video' && !editor.masterView}
+          {#await import('./components/video/index') then video}<video.Timeline
+              {canvasHeight}
+            />{/await}
+        {/if}
         {#if deck}
           {#if narrow.current && !ui.pagesCollapsed}<PagesBar />{/if}
           {#if !editor.masterView}<NotesPane {kind} />{/if}

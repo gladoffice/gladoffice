@@ -19,7 +19,11 @@ const fx = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
 
 const docOf = (kind: ArtboardDocument['kind'], elements: CanvasElement[]) => {
   const page: Page = { ...createPage(), elements, advanceAfter: 5000 }
-  const doc: ArtboardDocument = { ...createDocument({ width: 1920, height: 1080 }), kind, pages: [page] }
+  const doc: ArtboardDocument = {
+    ...createDocument({ width: 1920, height: 1080 }),
+    kind,
+    pages: [page],
+  }
   return { doc, page, timeline: buildTimeline(page, pageContext(doc, page)) }
 }
 

@@ -83,8 +83,7 @@ export function retime(
   const steps = autoSteps(page)
   const moved = steps.find((s) => s.id === ref.id && s.index === ref.index)
   if (!moved) return false
-  if (change.duration !== undefined)
-    moved.a.duration = Math.max(0, Math.round(change.duration))
+  if (change.duration !== undefined) moved.a.duration = Math.max(0, Math.round(change.duration))
   if (change.start === undefined) return true
   moved.chain = Math.max(0, Math.round(change.start) - moved.shift)
   delete moved.a.sync
@@ -117,7 +116,10 @@ export interface SnapOptions {
 function nearest(ms: number, opts: SnapOptions): number | null {
   let best: number | null = null
   for (const t of opts.targets)
-    if (Math.abs(t - ms) <= opts.tolerance && (best === null || Math.abs(t - ms) < Math.abs(best - ms)))
+    if (
+      Math.abs(t - ms) <= opts.tolerance &&
+      (best === null || Math.abs(t - ms) < Math.abs(best - ms))
+    )
       best = t
   return best
 }

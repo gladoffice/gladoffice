@@ -24,7 +24,14 @@ const fx = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
   ...over,
 })
 
-const clip: AudioClip = { id: 'c1', track: 'music', src: 'applause', name: 'Applause', start: 0, duration: 2000 }
+const clip: AudioClip = {
+  id: 'c1',
+  track: 'music',
+  src: 'applause',
+  name: 'Applause',
+  start: 0,
+  duration: 2000,
+}
 
 beforeEach(() => {
   const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }

@@ -81,7 +81,8 @@ export function setAudioClip(id: string, patch: ClipPatch): void {
     }
     if (clip.loop === false) delete clip.loop
     if (clip.volume === 1) delete clip.volume
-    for (const key of ['offset', 'fadeIn', 'fadeOut'] as const) if (clip[key] === 0) delete clip[key]
+    for (const key of ['offset', 'fadeIn', 'fadeOut'] as const)
+      if (clip[key] === 0) delete clip[key]
     // fades fit in the clip
     for (const key of ['fadeIn', 'fadeOut'] as const)
       if (clip[key] !== undefined) clip[key] = Math.min(clip[key]!, clip.duration)
