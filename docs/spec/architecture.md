@@ -1411,6 +1411,14 @@ release versions and keep their own numbers.
 - `packages/docs-core` imports no UI framework, no app code and only the React-free
   subpaths of `@gladoffice/ui` (ESLint `no-restricted-imports` and
   `packages/docs-core/tests/boundary.test.ts`).
+- A package whose code can reach users (the web build, the style site's pages, the desktop
+  app, the CLI) is a `dependency`; a build or test tool is a `devDependency`, even in an
+  app that only builds a static site (Astro, Vite and their CSS and image tools run at build
+  time and leave none of their code in the output). `bun run licenses`
+  (`tools/check-licenses.mjs`) walks only `dependencies`, `optionalDependencies` and
+  `peerDependencies` from every workspace, so this split is what keeps a build tool's
+  licence (sharp's LGPL libvips, lightningcss's MPL-2.0, both under Astro) out of the
+  shipped-code check and a shipped package's licence in it.
 
 ### React-free subpaths of `@gladoffice/ui`
 

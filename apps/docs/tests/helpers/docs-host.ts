@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import './lazy-parts'
 import { vi } from 'vitest'
 import type { DocsHost } from '../../src/web/host'
 

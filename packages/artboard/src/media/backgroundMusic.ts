@@ -4,9 +4,14 @@
  * samples cut and faded as they ask, and the page's looping audio clip that starts with
  * the page. Pure, so the dialog and the tests share it.
  */
+import type { MusicDoc } from '@gladoffice/music-core'
+import { toBase64 } from '@gladoffice/platform/base64'
 import { setPlaysWithSlide, nextOrder } from '../animation/effects'
-import type { CanvasElement, MediaElement } from '../types'
+import { decodeDataUrl } from '../export/html/assets'
+import type { CanvasElement, MediaElement, MusicTrim } from '../types'
 import { createMedia } from './media'
+
+export type { MusicTrim }
 
 export interface MusicOptions {
   /** seconds into the piece where the music starts */
@@ -83,8 +88,49 @@ export function shapeSamples(
   })
 }
 
+/** The channels as an MP3 data URL, with the Music editor's encoder (loaded on use). */
+export async function mp3DataUrl(channels: Float32Array[], sampleRate: number): Promise<string> {
+  const { encodeAudio } = await import('@gladoffice/music/audio-encode')
+  const bytes = await encodeAudio(stereo(channels, sampleRate), 'mp3')
+  return `data:${MUSIC_MIME};base64,${toBase64(bytes)}`
+}
+
+/**
+ * A score as the page's clip, the one render Apply and the Music tab's Save share: the
+ * synthesizer's render, the options clamped to its length (whole without options), cut,
+ * faded and encoded; with the trim as it was applied.
+ */
+export async function renderMusicClip(
+  doc: MusicDoc,
+  options: Pick<MusicOptions, 'start' | 'end' | 'fadeIn' | 'fadeOut'> | undefined,
+  player: {
+    render(doc: MusicDoc): Promise<{ left: Float32Array; right: Float32Array; sampleRate: number }>
+  },
+): Promise<{ src: string; mimeType: string; trim: MusicTrim }> {
+  const { left, right, sampleRate } = await player.render(doc)
+  const length = left.length / sampleRate
+  const o = options
+    ? clampMusicOptions({ ...options, volume: 1, loop: true }, length)
+    : defaultMusicOptions(length)
+  const src = await mp3DataUrl(shapeSamples([left, right], sampleRate, o), sampleRate)
+  const { start, end, fadeIn, fadeOut } = o
+  return { src, mimeType: MUSIC_MIME, trim: { start, end, fadeIn, fadeOut, length } }
+}
+
 /** What marks a clip as the page's background music, and where it came from. */
 export type MusicSource = NonNullable<MediaElement['music']>
+
+/**
+ * The score of a page's background music, the one place that reads it: the edited score
+ * stored with the document, else the library piece it came from; null for an upload.
+ */
+export async function backgroundMusicScore(music: MusicSource): Promise<Uint8Array | null> {
+  const stored = music.score ? decodeDataUrl(music.score) : null
+  if (stored) return stored.bytes
+  if (!music.piece) return null
+  const { LibraryFiles } = await import('@gladoffice/music-library')
+  return new TextEncoder().encode(await new LibraryFiles().piece(music.piece))
+}
 
 /**
  * The page's background music: an audio clip in the top right corner, looping when asked,
@@ -108,9 +154,7 @@ export function backgroundMusicElement(opts: {
     width: MUSIC_ICON,
     height: MUSIC_ICON,
   })
-  el.music = opts.source.piece
-    ? { piece: opts.source.piece, name: opts.source.name }
-    : { name: opts.source.name }
+  el.music = { ...opts.source }
   if (opts.options.loop) el.loop = true
   if (opts.options.volume < 1) el.volume = Math.max(0, opts.options.volume)
   setPlaysWithSlide(el, true, nextOrder(opts.page.filter((e) => !isBackgroundMusic(e))))

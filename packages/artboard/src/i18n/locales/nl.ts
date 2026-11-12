@@ -2689,4 +2689,6 @@ export default {
   Mute: 'Dempen',
   'Split at the playhead': 'Splitsen bij de afspeelkop',
   'Split at the playhead (S)': 'Splitsen bij de afspeelkop (S)',
+  '{name} (edited)': '{name} (bewerkt)',
+  'Edit in the Audio editor': 'Bewerken in de audio-editor',
 } satisfies Record<MessageKey, string>

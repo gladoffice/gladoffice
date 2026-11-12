@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Linked tabs, the shell's part (docs/spec/shell.md, Linked tabs): a tab opened on a part
- * of another tab's document (a picture, a page's music, a 3D model) whose Save writes it back there.
+ * of another tab's document (a picture, a page's music, a sound clip, a 3D model) whose Save
+ * writes it back there.
  * Loaded when an editor first opens one; the links live in memory only.
  */
 import { isPlatformCancellation, type EditorCapture } from '@gladoffice/platform'
@@ -25,14 +26,18 @@ import {
 type Outcome = Extract<EditorToShell, { type: 'linked-saved' }>
 const pending = new Map<string, { hostId: string; resolve(answer: Outcome): void }>()
 
-/** the host's notices for what a linked tab of this kind edits: a picture, music, a 3D model */
+/** the host's notices for what a linked tab of this kind edits: a picture, music, a sound
+ * clip, a 3D model */
 const NOTICES = {
   picture: { updated: 'linkedPictureUpdated', gone: 'linkedPictureGone' },
   music: { updated: 'linkedMusicUpdated', gone: 'linkedMusicGone' },
+  audio: { updated: 'linkedAudioUpdated', gone: 'linkedAudioGone' },
   scene3d: { updated: 'linkedModelUpdated', gone: 'linkedModelGone' },
 } as const
 const noticesOf = (tab: Tab) =>
-  tab.kind === 'music' || tab.kind === 'scene3d' ? NOTICES[tab.kind] : NOTICES.picture
+  tab.kind === 'music' || tab.kind === 'audio' || tab.kind === 'scene3d'
+    ? NOTICES[tab.kind]
+    : NOTICES.picture
 
 /** what the host's document is called now */
 const documentName = (hostId: string) => findTab(hostId)?.title ?? ''

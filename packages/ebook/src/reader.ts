@@ -13,7 +13,7 @@ const PARTS = ['toc', 'chapter:<n>', 'notes']
 const BLOCKS = /<\/(?:p|div|h[1-6]|li|tr|blockquote|pre|section|figcaption)>|<br\s*\/?>/gi
 
 /** a chapter's XHTML as text: each block on its own line */
-export function chapterText(xhtml: string): string {
+function chapterText(xhtml: string): string {
   const doc = new DOMParser().parseFromString(
     trustedHtml(xhtml.replace(BLOCKS, '$&\n')),
     'text/html',

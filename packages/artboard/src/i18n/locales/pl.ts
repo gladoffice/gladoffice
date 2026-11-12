@@ -2691,4 +2691,6 @@ export default {
   Mute: 'Wycisz',
   'Split at the playhead': 'Podziel przy głowicy odtwarzania',
   'Split at the playhead (S)': 'Podziel przy głowicy odtwarzania (S)',
+  '{name} (edited)': '{name} (edytowano)',
+  'Edit in the Audio editor': 'Edytuj w edytorze audio',
 } satisfies Record<MessageKey, string>

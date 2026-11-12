@@ -536,7 +536,12 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
     (`output.manualChunks`, `apps/web/vite.config.ts`), not a dozen tiny ones per editor;
     the shell's language helpers (`@gladoffice/i18n`'s index), Vite's preload helper and
     the shared `scrollIntoViewGently` and `yieldToMain` helpers (Web platform, below; on
-    their own one more request for Docs, PDF and Music, 2026-11-12) join it, since the
+    their own one more request for Docs, PDF and Music, 2026-11-12) and the Trusted Types
+    policy (`@gladoffice/platform/trusted-types`; on its own one more request for the shell
+    and eight first opens, 2026-11-12; no change to the shell's initial bytes, which already
+    loaded it) join it (`apps/web/config/shared-helpers.ts`; acceptance: `the Trusted Types
+policy joins the svelte chunk with the other shared helpers, and none of them imports
+anything`), since the
     shell and every first open load them all; so does Svelte's `MediaQuery`
     (`svelte/reactivity`'s `media-query.js` and `reactive-value.js`), which the artboard
     and the SVG editor both use (on its own one more request for Design and Slides,
@@ -589,9 +594,26 @@ what the importing chunk already loaded and keeps the imported chunk's own`;
 budget` (`tools/tests/check-web-build.test.mjs`).
 
 - Docs first open: the JavaScript and CSS of `firstOpen.docs` (`gladoffice-build.json`) is
-  at most 1,152 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`). On 2026-11-10 loading other
-  languages' dictionaries on demand took it from 1,595,340 B to 1,173,083 B. Acceptance:
-  `Docs first open stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
+  at most 946 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`: the measured size plus about 3 %).
+  On 2026-11-10 loading other languages' dictionaries on demand took it from 1,595,340 B
+  to 1,173,083 B. On 2026-11-12 loading on use what the opening does not show took it
+  from 1,177,966 B (1,150.4 KiB, 64 requests) to 940,170 B (918.1 KiB, 57 requests).
+  Acceptance: `Docs first open stays within its Brotli budget`, `Docs first open holds
+none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
+  What Docs loads only on use, outside its first open:
+  - the EMF/WMF and TIFF picture decoders, on both the main thread and the parse
+    worker, for a document that has such pictures (`docx-engine/src/image-decoders.ts`).
+    Acceptance: `a document without EMF, WMF or TIFF pictures does not load the decoders`
+    (`packages/docx-engine/tests/lazy-image-decoders.test.ts`);
+  - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
+    First open), which the idle preload fetches for an open Docs tab (shell.md);
+  - React, which only the editors written in it load: its own chunk (`react` in
+    `sharedLibraryChunk`, `apps/web/vite.config.ts`), and Docs imports `@gladoffice/ui`
+    by subpath, never its index, which also re-exports React components;
+  - the pptx writer (`pptx-engine/src/generate.ts`), which the `@gladoffice/pptx-render`
+    index brought in: Docs takes `imageSizeFromBytes` from `@gladoffice/pptx-render/image-dpi`;
+  - the language detector of the HTML and EPUB exports (`@gladoffice/templates/detect-lang`).
+    The editor and table dictionaries of Chinese stay bundled (editors.md, Docs, First open).
 - Fonts the browser draws are WOFF2 (owner decision, 2026-11-10; fonts.md, Bundled
   metric-compatible faces): no `@font-face` rule in the built CSS names a TrueType or
   OpenType file. TrueType files are downloaded only by an export that embeds them.
@@ -886,7 +908,7 @@ press, not on its padding`, `a choice dialog is a native modal dialog, so it ope
 an artboard modal and takes the input`, `a toast shows in the top layer, so it stays
 visible over an artboard modal`, `a Docs dialog is a native modal dialog that closes on
 cancel and a backdrop press, not on its padding` (`apps/docs/tests/modal-dialog.test.ts`),
-`Tab wraps at the edges of a modal dialog in an editor frame instead of leaving the
+  `Tab wraps at the edges of a modal dialog in an editor frame instead of leaving the
 frame` (`packages/ui/tests/dialog-tab.test.ts`), `Sheets dialogs are native modal dialogs:
 Escape (cancel) closes and focus returns to the opener`, `a click on the Sheets backdrop cancels; one on the card or its padding does
 not` (`apps/sheets/tests/modal-dialog.test.ts`).

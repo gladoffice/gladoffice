@@ -96,7 +96,6 @@ import { defaultEastAsiaFontFor } from '@gladoffice/docs-core/font-list'
 import { showToast } from '@gladoffice/docs-core/components/toast-bus'
 import { buildStandaloneHtml, htmlExportFiles } from './html-export'
 import { pictureFonts } from '@gladoffice/fonts/picture'
-import { documentLanguage } from '@gladoffice/templates/detect-lang'
 
 /** Receives the rendered PDF instead of the shell's export (Export Pages as Images). */
 export type PdfTake = (pdf: Uint8Array) => void
@@ -1096,7 +1095,10 @@ export async function exportEpub(
   const title = fileStem(doc.fileName)
   const name = `${title}.epub`
   try {
-    const { htmlToEpub } = await import('@gladoffice/ebook/html-epub')
+    const [{ htmlToEpub }, { documentLanguage }] = await Promise.all([
+      import('@gladoffice/ebook/html-epub'),
+      import('@gladoffice/templates/detect-lang'),
+    ])
     const { lang } = documentLanguage(
       editor.state.doc.textBetween(0, editor.state.doc.content.size, '\n'),
       getLang(),
@@ -1127,7 +1129,10 @@ export async function exportHtml(
   const { doc, editor } = ctx
   if (!doc || !editor || editor.isDestroyed) return false
   const isCurrent = exportOwner(editor)
-  await waitForFullContent(editor.view)
+  const [{ documentLanguage }] = await Promise.all([
+    import('@gladoffice/templates/detect-lang'),
+    waitForFullContent(editor.view),
+  ])
   if (!isCurrent()) return false
   ctx.setStatus(t('appExportingHtml'))
   const root = editor.view.dom as HTMLElement

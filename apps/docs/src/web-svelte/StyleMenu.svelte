@@ -19,7 +19,7 @@
   } from '../renderer/style-form'
   import { focusDocumentNow } from '../renderer/ribbon-focus'
   import { documentFonts } from '../renderer/gladoffice-fonts'
-  import StyleDialog from './StyleDialog.svelte'
+  import { docsDialogs } from './docs-dialogs'
 
   let {
     editor,
@@ -185,6 +185,8 @@
         opener: from,
       }
   }
+  // loads when it first opens (editors.md, Docs, First open)
+  const StyleDialog = $derived(docsDialogs.style.component)
 </script>
 
 {#if menu}
@@ -239,18 +241,18 @@
   </div>
 {/if}
 {#if dialog}
-  <StyleDialog
-    target={dialog.target}
-    initial={dialog.initial}
-    {styles}
-    {pending}
-    {lang}
-    canEdit={editable}
-    returnFocus={dialog.opener}
-    documentFamilies={() => documentFonts(editor)}
-    onSubmit={submit}
-    onClose={() => {
-      dialog = null
-    }}
-  />
+  {#if docsDialogs.style.need() && StyleDialog}<StyleDialog
+      target={dialog.target}
+      initial={dialog.initial}
+      {styles}
+      {pending}
+      {lang}
+      canEdit={editable}
+      returnFocus={dialog.opener}
+      documentFamilies={() => documentFonts(editor)}
+      onSubmit={submit}
+      onClose={() => {
+        dialog = null
+      }}
+    />{/if}
 {/if}
