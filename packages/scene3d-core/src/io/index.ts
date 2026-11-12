@@ -4,6 +4,7 @@
  * writing GLB, OBJ and STL (each writer loaded on use), the glTF decoders (loaded on use),
  * and model statistics. No DOM.
  */
+export { dracoFiles } from './decoders'
 export { disposeObject, materialsOf } from './dispose'
 export { ModelError, gltfJson, inside, neededDecoders, outsideFiles, type Decoder } from './gltf'
 export { loadModel, type LoadedModel, type LoadOptions } from './load'

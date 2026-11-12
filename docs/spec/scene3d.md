@@ -257,6 +257,24 @@ ambientColor, activeCamera }`. A primitive or a recipe is written as its mesh, s
   `model` node, a glTF light or camera a `light` or `camera` node. Ids missing in the
   file are minted.
 - Outside files are never fetched ([viewers.md](viewers.md), 3D model).
+- **Textures** (`src/io/pictures.ts`, two plugins on three.js's own `GLTFLoader` and
+  `GLTFExporter`, no other dependency). A picture inside the file (a buffer view or a
+  `data:` URI) is kept as its encoded bytes and MIME type, and a GLB written from the
+  scene writes those bytes back unchanged (with `EXT_texture_webp` for WebP and
+  `KHR_texture_basisu` for KTX2), so a JPEG is not re-encoded as a larger PNG and nothing
+  is lost. Where nothing decodes pictures (no `createImageBitmap`: Node, i.e. the CLI and
+  the unit tests) a picture is not decoded at all: its texture's `image` is only its size,
+  read from the PNG, JPEG, WebP or KTX2 header, and the texture keeps the file's sampler
+  and transform settings. In a browser the picture is decoded as before and its bytes
+  are kept beside it; a picture changed or made in the app (`addAsset`, flipped) has no
+  known bytes and is drawn and encoded by three as before. `data:` buffers are decoded by
+  the reader itself. The writer puts the GLB together itself, so saving needs no canvas
+  and no `FileReader` (jsdom's, installed by other CLI tools, does not matter). Acceptance:
+  `a textured GLB opens and saves in Node with the same picture bytes`, `a glTF with data:
+buffers opens in Node`, `a KTX2 picture without a renderer is written back unchanged`
+  (`packages/scene3d-core/tests/io-node.test.ts`), `a textured GLB opened as a document
+saves with the same picture bytes` (`tests/doc-textures.test.ts`), `a model3d apply on a
+textured library-style model keeps its textures` (`packages/cli/tests/model3d-textures.test.ts`).
 - **Decoders.** `./io` reads the glTF's JSON first and loads exactly the decoders its
   `extensionsUsed` and `extensionsRequired` list; a file without compression loads none.
   Each is three.js's own (`three` 0.187.0, unmodified) and its own lazy chunk; their files
@@ -272,7 +290,14 @@ ambientColor, activeCamera }`. A primitive or a recipe is written as its mesh, s
     Apache-2.0; `DRACO_GLTF_CONFIG`). In the browser it decodes in three's `blob:`
     worker (the app's CSP allows `worker-src blob:` and `'wasm-unsafe-eval'`); where there
     is no `Worker` (Node: the CLI and the unit tests) the same worker code runs in the
-    calling thread, reading the decoder files from disk.
+    calling thread, reading the decoder files from disk. **CLI packaging:** the bundled
+    CLI's chunks are not where three's relative `new URL(…)` references point, so
+    `packages/cli/build.mjs` copies the two files to `dist/draco/` as it copies its other
+    WebAssembly files, and the CLI sets `dracoFiles` of `./io` to them (`dist/draco/`
+    beside the bundle, three's own in a checkout) before it opens a scene. Acceptance:
+    `a Draco-compressed GLB reads through the CLI source entry`
+    (`packages/cli/tests/model3d-textures.test.ts`) and `a Draco-compressed GLB reads
+through the bundled CLI` (`packages/cli/tests/startup.test.ts`).
   - **KTX2/Basis** (`KHR_texture_basisu`): `KTX2Loader` with the Basis Universal
     transcoder (`libs/basis/`, Binomial, Apache-2.0), which needs a renderer to pick the
     GPU format: `loadModel(bytes, name, { renderer })` takes the view's `WebGLRenderer`.
@@ -402,6 +427,18 @@ floor ceil round sqrt pow sin cos tan atan2 clamp lerp` with the constant `pi`
 - **CSG** uses `three-bvh-csg` with `three-mesh-bvh` (both MIT), imported only when a
   recipe has a `csg` part, so they are in nobody's first open. The result's T-junctions
   (vertices on a neighbour's edge) are split so it is a closed mesh.
+  `three-bvh-csg` 0.0.18 has no `exports`, so Node would load its UMD `main`, which
+  requires three's deprecated CommonJS entry (a `THREE_CJS_DEPRECATED` warning, and in
+  the CLI bundle a CommonJS-wrapped three that esbuild cannot tree-shake: the `model3d`
+  chunks were 3.3 MB instead of 2.1 MB). The CLI's esbuild options and the vitest
+  configs of `packages/scene3d-core` and `packages/cli` alias it to its ES source
+  (`three-bvh-csg/src/index.js`, its `module` entry), so it imports the one three the
+  core uses. Acceptance: `CSG runs on the same three module as the document`
+  (`packages/scene3d-core/tests/io-node-three.test.ts`), `CSG is bundled on the same three
+module as the document` (`packages/cli/tests/model3d-bundle.test.ts`). Every CSG still
+  logs three-mesh-bvh's deprecation of `maxLeafSize`, which `three-bvh-csg`'s own `Brush`
+  passes (not an option of ours); it goes when an upstream release passes
+  `targetLeafSize`.
 - **Limits and errors:** 2,000 parts after repeats, repeat count 500, nesting depth 16,
   200,000 triangles, expression length 200 characters. An error names the path of the
   part (`parts[1].part.size[0]`) and the reason, so the AI can fix its recipe. A value
