@@ -325,14 +325,14 @@
       "name": "@gladoffice/styles-site",
       "version": "0.1.0",
       "dependencies": {
-        "@astrojs/svelte": "9.1.2",
-        "astro": "7.4.2",
         "svelte": "^5.57.2",
       },
       "devDependencies": {
+        "@astrojs/svelte": "9.1.2",
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "@testing-library/svelte": "^5.4.2",
         "@types/node": "^24.10.1",
+        "astro": "7.4.2",
         "jsdom": "^28.1.0",
         "svelte-check": "^4.7.6",
         "typescript": "^5.9.3",
