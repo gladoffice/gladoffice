@@ -1,0 +1,59 @@
+{
+  "title": "Convert JPG to WebP free, for faster web pages | GladOffice",
+  "description": "Convert JPG photos to WebP for your website on your own device. Usually smaller at a similar look, quality 92. Free, no upload, no account. Steps and answers.",
+  "h1": "Convert JPG to WebP",
+  "lead": "Make WebP versions of your photos for a website or a shop. The Image app converts them in your browser, so nothing is uploaded.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert JPG to WebP",
+    "text": "WebP usually makes a smaller file than JPG for the same look, so pages load faster. All current browsers show WebP, and most website builders and content systems accept it.",
+    "src": ["general: WebP compression compared with JPEG and browser support, Google WebP documentation"]
+  },
+  "steps": [
+    {
+      "title": "Open the Image app",
+      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "src": ["docs/spec/shell.md › New links", "apps/web/src/new-links.ts picture (aliases image, photo)"]
+    },
+    {
+      "title": "Open the JPG",
+      "text": "Choose File › Open… and pick the `.jpg` file. Crop it now if the page needs a different shape.",
+      "src": ["packages/ui/src/strings-file-menu.ts open", "packages/picture-editor/src/locales/en.ts crop"]
+    },
+    {
+      "title": "Save as WebP",
+      "text": "Choose File › Save As…, pick **WebP Picture (.webp)** under **Save as type**, and choose where to save it. The JPG is not changed.",
+      "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormat_webp", "docs/spec/shell.md › Files, Save as type"]
+    }
+  ],
+  "kept": [
+    { "text": "The pixel size, up to 4096 pixels on the longer side.", "src": ["packages/picture-editor/src/doc.ts MAX_SIDE"] },
+    { "text": "The look of the photo, at quality 92 out of 100.", "src": ["packages/picture-editor/src/codec.ts encode quality = 0.92", "docs/spec/picture-editor.md › Formats (WebP quality 0.92)"] },
+    { "text": "Any crop, retouching or text you added before saving.", "src": ["packages/picture-editor/src/codec.ts encodeLayers (flattened)"] }
+  ],
+  "changes": [
+    { "text": "The WebP is lossy: the photo is compressed again, so a little more detail is lost.", "src": ["packages/picture-editor/src/codec.ts encode (image/webp, quality 0.92)", "general: WebP lossy mode, Google WebP documentation"] },
+    { "text": "Your browser's own WebP encoder writes the file, so the size can differ a little between browsers.", "src": ["packages/picture-editor/src/codec.ts encode (convertToBlob)"] },
+    { "text": "The photo's EXIF data (date taken, camera, location) is not copied, which also keeps it off your website.", "src": ["packages/picture-editor/src/codec.ts encode (pixels only)"] },
+    { "text": "Photos larger than 4096 pixels on the longer side are scaled down to 4096 when they open.", "src": ["docs/spec/picture-editor.md › Document"] },
+    { "text": "A quality slider that shows the resulting file size is coming. Today the quality is fixed at 92.", "src": ["docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"], "coming": true }
+  ],
+  "sections": [
+    {
+      "h2": "WebP or AVIF for the web",
+      "paragraphs": [
+        "AVIF usually makes even smaller files than WebP, and current browsers show it, but it takes longer to save and fewer programs open it. See [JPG to AVIF](convert/jpg-to-avif). WebP is the safer choice when other programs will open the file too."
+      ],
+      "src": ["general: AVIF and WebP compression and support, AOMedia AV1 Image File Format", "packages/picture-editor/src/formats/formats.worker.ts (AVIF takes seconds)"]
+    }
+  ],
+  "faq": [
+    { "q": "How much smaller is the WebP than the JPG?", "a": "It depends on the photo. A WebP at quality 92 is often smaller than the JPG it came from, but a JPG that was already strongly compressed may not shrink much. Compare the two files before you replace one.", "src": ["packages/picture-editor/src/codec.ts encode quality = 0.92", "general: WebP and JPEG compression efficiency"] },
+    { "q": "Can I choose the WebP quality?", "a": "Not yet: every WebP is written at quality 92. A quality slider from 1 to 100 that shows the file size is coming.", "src": ["packages/picture-editor/src/codec.ts encode", "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"] },
+    { "q": "Can I convert all the photos of my website at once?", "a": "Not yet. Batch convert, with a target format, quality and size for many pictures at once, is coming.", "src": ["docs/spec/conversions.md §4"] },
+    { "q": "Is my camera and location data removed?", "a": "Yes for the WebP. The Image app writes it from the pixels only and copies none of the photo's EXIF data.", "src": ["packages/picture-editor/src/codec.ts encode"] },
+    { "shared": "uploaded" },
+    { "shared": "free" }
+  ],
+  "related": ["convert/png-to-webp", "convert/jpg-to-avif", "convert/webp-to-jpg", "formats/webp", "formats/jpg"]
+}

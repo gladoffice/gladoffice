@@ -1,0 +1,63 @@
+{
+  "title": "Convert JPG to PNG free, lossless, in your browser | GladOffice",
+  "description": "Convert JPG photos to lossless PNG on your own device, so later edits lose nothing more. Free, no upload, no account. What changes, steps and answers.",
+  "h1": "Convert JPG to PNG",
+  "lead": "Save a JPG as a PNG so that further edits do not add more compression. The Image app does it in your browser, on your device.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert JPG to PNG",
+    "text": "Each time a JPG is edited and saved, it is compressed again and loses a little more detail. A PNG is lossless, so you can edit and save it as often as you like. PNG can also hold transparency, which you need for a logo or a cut-out on a clear background.",
+    "src": ["general: JPEG generation loss and PNG lossless compression, ITU-T T.81 and W3C PNG specification"]
+  },
+  "steps": [
+    {
+      "title": "Open the Image app",
+      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "src": ["docs/spec/shell.md › New links", "apps/web/src/new-links.ts picture (aliases image, photo)"]
+    },
+    {
+      "title": "Open the JPG",
+      "text": "Choose File › Open… and pick the `.jpg` or `.jpeg` file.",
+      "src": ["packages/ui/src/strings-file-menu.ts open", "apps/web/src/file-kind.ts picture (jpg, jpeg)"]
+    },
+    {
+      "title": "Remove the background if you need transparency",
+      "text": "A JPG has no transparent areas. To get some, erase them or use **Remove background** before saving.",
+      "src": ["packages/picture-editor/src/locales/en.ts removeBackground eraser", "docs/spec/picture-editor.md › Tools"]
+    },
+    {
+      "title": "Save as PNG",
+      "text": "Choose File › Save As…, pick **PNG Picture (.png)** under **Save as type**, and choose where to save it. The JPG is not changed.",
+      "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormat_png", "docs/spec/shell.md › Files, Save as type"]
+    }
+  ],
+  "kept": [
+    { "text": "Every pixel exactly as the JPG decodes, with no further loss.", "src": ["packages/picture-editor/src/codec.ts encode (image/png)", "general: PNG lossless compression, W3C PNG specification"] },
+    { "text": "The pixel size, up to 4096 pixels on the longer side.", "src": ["packages/picture-editor/src/doc.ts MAX_SIDE"] },
+    { "text": "Transparency you add in the Image app, such as an erased or removed background.", "src": ["packages/picture-editor/src/codec.ts encode (image/png keeps alpha)", "packages/picture-editor/src/locales/en.ts removeBackground"] }
+  ],
+  "changes": [
+    { "text": "The PNG is usually several times larger than the JPG. Converting does not bring back detail the JPG compression removed.", "src": ["general: lossless PNG of a JPEG photo is larger and cannot restore lost data"] },
+    { "text": "Pictures larger than 4096 pixels on the longer side are scaled down to 4096 when they open.", "src": ["docs/spec/picture-editor.md › Document", "packages/picture-editor/src/codec.ts decode"] },
+    { "text": "The photo's EXIF data (date taken, camera, location) is not copied into the PNG.", "src": ["packages/picture-editor/src/codec.ts encode (pixels only)"] }
+  ],
+  "sections": [
+    {
+      "h2": "PNG, or keep the JPG",
+      "paragraphs": [
+        "Convert when you will keep editing the picture, need transparency, or a program asks for PNG. If you only want to share or upload a photo, the JPG is smaller and looks the same.",
+        "For a picture that must stay small and keep transparency, WebP does both: see [PNG to WebP](convert/png-to-webp)."
+      ],
+      "src": ["general: choosing between JPEG and PNG", "packages/picture-editor/src/shell.svelte.ts FORMATS (webp)"]
+    }
+  ],
+  "faq": [
+    { "q": "Does converting JPG to PNG improve the quality?", "a": "No. The PNG holds exactly what the JPG shows, compression marks included. What it gives you is no further loss when you edit and save again.", "src": ["general: lossless PNG of a decoded JPEG"] },
+    { "q": "Why is the PNG so much bigger than the JPG?", "a": "PNG stores every pixel without loss, and lossless compression works poorly on photos. A photo of a few hundred kilobytes as JPG can become several megabytes as PNG.", "src": ["general: PNG and JPEG file sizes for photographs"] },
+    { "q": "How do I make the background transparent?", "a": "Open the JPG in the Image app, use **Remove background** or the eraser, then save as PNG. Transparent areas are kept in the PNG.", "src": ["packages/picture-editor/src/locales/en.ts removeBackground eraser", "packages/picture-editor/src/codec.ts encode"] },
+    { "q": "Is the date and location of my photo kept?", "a": "No. The PNG is written from the pixels only, so the photo's EXIF details are not copied. Your JPG keeps them.", "src": ["packages/picture-editor/src/codec.ts encode"] },
+    { "shared": "uploaded" },
+    { "shared": "account" }
+  ],
+  "related": ["convert/png-to-jpg", "convert/webp-to-png", "convert/heic-to-png", "formats/jpg", "formats/png"]
+}

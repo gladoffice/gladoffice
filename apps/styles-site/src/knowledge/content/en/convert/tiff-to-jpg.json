@@ -1,0 +1,66 @@
+{
+  "title": "Convert TIFF to JPG free, in your browser, no upload | GladOffice",
+  "description": "Convert TIFF scans and photos to JPG on your own device, in any browser. Largest page taken, quality 92, transparency on white. Free, no account. Steps.",
+  "h1": "Convert TIFF to JPG",
+  "lead": "Turn large TIFF scans and photos into JPG files you can email and upload. GladOffice reads the TIFF itself, in your browser, on your device.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert TIFF to JPG",
+    "text": "Scanners, cameras and print workflows save TIFF because it can store pictures without loss. The files are large, and most browsers, email services and upload forms do not display them. A JPG of the same picture is a fraction of the size and opens everywhere.",
+    "src": ["general: TIFF use in scanning and print and browser support, TIFF 6.0 specification"]
+  },
+  "steps": [
+    {
+      "title": "Open the Image app",
+      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "src": ["docs/spec/shell.md › New links", "apps/web/src/new-links.ts picture (aliases image, photo)"]
+    },
+    {
+      "title": "Open the TIFF",
+      "text": "Choose File › Open… and pick the `.tif` or `.tiff` file. If you installed GladOffice as an app, you can also open TIFF files from your computer's file manager.",
+      "src": ["packages/ui/src/strings-file-menu.ts open", "packages/picture-editor/src/shell.svelte.ts ACCEPT", "docs/spec/picture-editor.md › Formats (From the system)", "apps/web/public/manifest.webmanifest file_handlers image/tiff"]
+    },
+    {
+      "title": "Save as JPEG",
+      "text": "Choose File › Save As…, pick **JPEG Picture (.jpg)** under **Save as type**, and choose where to save it. The TIFF is not changed.",
+      "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormat_jpeg", "docs/spec/shell.md › Files, Save as type"]
+    }
+  ],
+  "kept": [
+    { "text": "The picture of the TIFF's largest page.", "src": ["packages/picture-editor/src/formats/tiff.ts decodeTiff (the largest page)", "docs/spec/picture-editor.md › Formats (TIFF, the largest page)"] },
+    { "text": "The pixel size, up to 4096 pixels on the longer side.", "src": ["packages/picture-editor/src/doc.ts MAX_SIDE", "packages/picture-editor/src/codec.ts decode (capSize)"] },
+    { "text": "Uncompressed and LZW-compressed TIFFs from other programs open; the tests include one written by ImageMagick.", "src": ["packages/picture-editor/tests/formats.test.ts TIFF round-trips the pixels (tiny-lzw.tif)"] }
+  ],
+  "changes": [
+    { "text": "A TIFF with several pages opens as its largest page only. The other pages are not converted.", "src": ["packages/picture-editor/src/formats/tiff.ts decodeTiff"] },
+    { "text": "Large scans are scaled down to 4096 pixels on the longer side when they open.", "src": ["docs/spec/picture-editor.md › Document", "packages/picture-editor/src/codec.ts decode (capSize)"] },
+    { "text": "A 16-bit TIFF is reduced to 8 bits per channel.", "src": ["packages/picture-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)"] },
+    { "text": "Transparent areas become white, and the JPG is lossy at quality 92 out of 100.", "src": ["packages/picture-editor/src/codec.ts encode (JPEG on white, quality = 0.92)"] },
+    { "text": "TIFF tags such as resolution (dpi), EXIF and colour profiles are not copied.", "src": ["packages/picture-editor/src/codec.ts encode (pixels only)"] }
+  ],
+  "sections": [
+    {
+      "h2": "Works in every browser",
+      "paragraphs": [
+        "Most browsers cannot show TIFF, so GladOffice reads it with its own TIFF module (UTIF.js), served from GladOffice's own site. It loads the first time you open a TIFF and runs in the background, so a large scan does not freeze the page."
+      ],
+      "src": ["docs/spec/picture-editor.md › Formats (TIFF with UTIF.js; one worker)", "packages/picture-editor/src/formats/formats.worker.ts", "general: TIFF support in browsers"]
+    },
+    {
+      "h2": "Scanned documents with many pages",
+      "paragraphs": [
+        "The Image app opens one page of a multi-page TIFF. To keep every page of a scanned document, a PDF is the usual target; converting such a TIFF to PDF in the PDF app is coming."
+      ],
+      "src": ["packages/picture-editor/src/formats/tiff.ts decodeTiff", "docs/spec/conversions.md §8"]
+    }
+  ],
+  "faq": [
+    { "q": "Why won't my browser show TIFF files?", "a": "Only a few browsers display TIFF on their own. The Image app does not depend on that: it reads the TIFF with its own module, in every browser.", "src": ["docs/spec/picture-editor.md › Formats (TIFF with UTIF.js)", "general: TIFF support in browsers"] },
+    { "q": "My TIFF has several pages. Which one do I get?", "a": "The largest page, by width times height. The other pages are not opened.", "src": ["packages/picture-editor/src/formats/tiff.ts decodeTiff"] },
+    { "q": "Is the dpi of my scan kept?", "a": "No. The JPG is written from the pixels only, so the resolution tag of the TIFF is not copied. The pixel size is kept up to 4096 pixels.", "src": ["packages/picture-editor/src/codec.ts encode", "packages/picture-editor/src/doc.ts MAX_SIDE"] },
+    { "q": "Should I choose JPG or PNG?", "a": "JPG for photos and colour scans, where it is much smaller. PNG for line art, text scans and pictures with transparency: see [TIFF to PNG](convert/tiff-to-png).", "src": ["packages/picture-editor/src/codec.ts encode", "general: choosing between JPEG and PNG"] },
+    { "shared": "uploaded" },
+    { "shared": "offline" }
+  ],
+  "related": ["convert/tiff-to-png", "convert/png-to-tiff", "convert/jpg-to-pdf", "formats/tiff", "formats/jpg"]
+}
