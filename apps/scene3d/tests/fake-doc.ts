@@ -370,6 +370,9 @@ export class FakeView implements SceneViewLike {
   }
   render() {}
   focus() {}
+  groundCenter(): [number, number, number] {
+    return [0, 0, 0]
+  }
   dispose() {
     this.canvas.remove()
   }

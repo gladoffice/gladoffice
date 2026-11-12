@@ -87,6 +87,9 @@ tokens for background and grid. The editor adds through options, not a second cl
 - `SceneView` shows any `Object3D` root and never owns it (the document does).
 - `setCamera(camera | null)`: look through a scene camera, or the free orbit camera.
 - `pick(x, y)`: the id of the nearest selectable node under a canvas point, or `null`.
+- `groundCenter()`: the view's centre on the ground, where the camera's centre ray meets
+  y = 0 (the point under the orbit target when the camera looks level or up); a library
+  model is added there (pure part: `groundCenterOf(camera, fallback)`).
 - `select(ids)`: outlines the selected nodes (a `BoxHelper` per node in the accent
   colour; no post-processing pass).
 - `gizmo(mode)`: `'move' | 'rotate' | 'scale' | null` with three.js `TransformControls`
@@ -651,7 +654,7 @@ without the files of a pack not published yet` (`apps/web/tests/packed-files.tes
   and the query), 60 thumbnails at a time and more on scroll; a click adds the model at
   the view's centre on the ground as one undo step.
   - `browser.ts` exports `openLibrary(controller, { at?, target? })` (the toolbar's
-    Model library…; `at()` is the view's centre on the ground, the origin without it),
+    Model library…; `at()` is the view's `groundCenter()`, the origin without a view),
     `openLibraryBrowser({ target, strings, lang, onPick(entry, bytes), onClose })` and
     `addLibraryModel(doc, entry, bytes, at, { id?, name?, label? })`: `doc.addAsset`, then
     one `add` of a `model` node named after the entry whose lowest point (the GLB's
@@ -668,8 +671,8 @@ without the files of a pack not published yet` (`apps/web/tests/packed-files.tes
     GLB does not answer) → one plain sentence that the library is not available, no
     tiles. A single missing thumbnail shows an empty tile picture, never a broken image.
 - **Agents:** `searchForAgent(query, limit = 20)` (`src/agent.ts`; DOM-free) answers
-  `scene_library_search`: the same search, at most 100 hits of `{ id, name, category,
-  size }`.
+  the agent's library search (`model3d_library_search`, through the editor's `library`
+  hook): the same search, at most 100 hits of `{ id, name, category, size, triangles }`.
 - Phase 1 target: about 300 models (Kenney kits first, then Poly Haven models whose 1k
   GLB fits the size limit), chosen for slides, websites and product scenes.
 
@@ -679,7 +682,7 @@ URL and an existing pack in SOURCES.md`, `search finds models by name, tag and c
 (`apps/scene3d/tests/library.test.ts`) `a library model is added on the ground as one
 undo step`, `the library browser stays out of the editor's first open`;
 (`packages/model-library/tests/search.test.ts`) `an agent search answers id, name,
-category and size, best first, within the limit`.
+category, size and triangles, best first, within the limit`.
 
 ## AI and outside agents
 

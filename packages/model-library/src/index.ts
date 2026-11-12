@@ -25,7 +25,7 @@ export function loadCatalogue(): Promise<ModelCatalogue> {
 
 /**
  * `scene_library_search` for agents: the best `limit` models (at most 100) for a text or a
- * query with filters, each its id, English name, category and size in metres.
+ * query with filters, each its id, English name, category, size in metres and triangles.
  */
 export async function searchForAgent(
   query: string | ModelQuery,

@@ -11,7 +11,7 @@ import { loadCatalogue, type ModelCatalogue, type ModelEntry } from '@gladoffice
 import type { Fetcher } from './files'
 import LibraryBrowser from './LibraryBrowser.svelte'
 import { addLibraryModel, type LibraryDocLike, type Point } from './place'
-import { libraryStrings, type LibraryStrings } from './strings.en'
+import type { LibraryStrings } from './strings.en'
 
 export { addLibraryModel, glbFloor, type LibraryDocLike, type Point } from './place'
 export { libraryStrings, type LibraryStrings } from './strings.en'
@@ -65,7 +65,8 @@ export interface OpenLibraryOptions {
 export interface LibraryHost {
   readonly doc: LibraryDocLike
   readonly view: { readonly canvas: HTMLCanvasElement; focus(): void } | null
-  readonly strings: object
+  /** the editor's dictionary, which holds the browser's keys */
+  readonly strings: LibraryStrings
   readonly lang: string
   /** every queued edit has run */
   idle(): Promise<void>
@@ -86,14 +87,9 @@ export function openLibrary(controller: LibraryHost, options: OpenLibraryOptions
     (controller.view?.canvas.closest<HTMLElement>('.s3-editor') ||
       document.querySelector<HTMLElement>('.s3-editor'))
   if (!target || opened) return
-  // the editor's dictionary once the lead merged these keys; English until then
-  const strings = { ...libraryStrings } as LibraryStrings
-  const own = controller.strings as Partial<Record<keyof LibraryStrings, string>>
-  for (const key of Object.keys(libraryStrings) as (keyof LibraryStrings)[])
-    if (own[key]) strings[key] = own[key]
   opened = openLibraryBrowser({
     target,
-    strings,
+    strings: controller.strings,
     lang: controller.lang,
     onPick: async (entry, bytes) => {
       await controller.idle()

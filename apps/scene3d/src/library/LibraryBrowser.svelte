@@ -419,9 +419,6 @@
     font: inherit;
     cursor: pointer;
   }
-  .l3-filters select:disabled {
-    cursor: default;
-  }
   .l3-grid {
     flex: 1;
     min-height: 0;
@@ -453,9 +450,6 @@
   .l3-item:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
-  }
-  .l3-item:disabled {
-    cursor: progress;
   }
   .l3-thumb {
     display: block;

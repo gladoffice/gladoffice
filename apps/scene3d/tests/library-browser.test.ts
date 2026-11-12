@@ -280,7 +280,7 @@ describe('model library browser', () => {
         describe: () => [],
       },
       view: null,
-      strings: { libraryTitle: 'Modellbibliothek' },
+      strings: { ...libraryStrings, libraryTitle: 'Modellbibliothek' },
       lang: 'de',
       idle: async () => {},
       mintId: () => 'n9',

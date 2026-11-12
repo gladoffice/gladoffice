@@ -85,3 +85,22 @@ describe('the view', () => {
     expect(source('scene-view.ts')).toContain("import('./gizmo')")
   })
 })
+
+describe('ground centre', () => {
+  test("the view's centre on the ground is where the centre ray meets y = 0", async () => {
+    const { Vector3 } = await import('three')
+    const { groundCenterOf } = await import('../src/view/pick')
+    const camera = new PerspectiveCamera(45, 1, 0.1, 100)
+    camera.position.set(4, 4, 4)
+    camera.lookAt(1, 0, 1)
+    const [x, y, z] = groundCenterOf(camera, new Vector3(9, 9, 9))
+    expect(x).toBeCloseTo(1)
+    expect(y).toBe(0)
+    expect(z).toBeCloseTo(1)
+    // looking level: the point under the orbit target, else under the camera
+    camera.position.set(2, 1, 5)
+    camera.lookAt(2, 1, 0)
+    expect(groundCenterOf(camera, new Vector3(3, 2, -1))).toEqual([3, 0, -1])
+    expect(groundCenterOf(camera)).toEqual([2, 0, 5])
+  })
+})

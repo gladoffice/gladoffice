@@ -122,19 +122,21 @@ describe('search', () => {
 })
 
 describe('search for agents', () => {
-  it('an agent search answers id, name, category and size, best first, within the limit', async () => {
+  it('an agent search answers id, name, category, size and triangles, best first, within the limit', async () => {
     expect(searchCatalogueForAgent(catalogue, 'chair', 2)).toEqual([
       {
         id: 'kenney-furniture-desk-chair',
         name: 'Desk chair',
         category: 'furniture',
         size: [1, 1, 1],
+        triangles: 1,
       },
       {
         id: 'polyhaven-arm-chair-01',
         name: 'Arm Chair 01',
         category: 'furniture',
         size: [1, 1, 1],
+        triangles: 1,
       },
     ])
     expect(
@@ -146,6 +148,6 @@ describe('search for agents', () => {
     const hits = await searchForAgent('chair', 5)
     expect(hits.length).toBeGreaterThan(0)
     expect(hits.length).toBeLessThanOrEqual(5)
-    expect(Object.keys(hits[0]!).sort()).toEqual(['category', 'id', 'name', 'size'])
+    expect(Object.keys(hits[0]!).sort()).toEqual(['category', 'id', 'name', 'size', 'triangles'])
   })
 })
