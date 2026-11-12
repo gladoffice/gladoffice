@@ -331,23 +331,21 @@
         saved = await save(blob, `${name}.pdf`)
         notice = 'Exported. Text in {fonts} is part of the page picture, not selectable text'
       } else {
-        const ext = format === 'jpeg' ? '.jpg' : '.png'
+        const ext = format === 'jpeg' ? 'jpg' : 'png'
         const clear = transparent && format === 'png'
         if (range === 'all' && multiPage) {
           // one set of picture fonts for every page: each font file is fetched once
           const fonts = pictureFonts()
+          const pictures: Blob[] = []
           for (let i = 0; i < doc.pages.length; i++) {
             progress = t('Exporting page {n}/{total}…', { n: i + 1, total: doc.pages.length })
-            saved = await save(
-              await rasterize(doc.pages[i], clear, format, fonts),
-              `${name}-${i + 1}${ext}`,
-            )
-            if (!saved) break
-            // give the browser room to start each download
-            if (i < doc.pages.length - 1) await new Promise((r) => setTimeout(r, 300))
+            pictures.push(await rasterize(doc.pages[i], clear, format, fonts))
           }
+          // every page in one ZIP (docs/spec/conversions.md, All pages as one ZIP)
+          const { zipPictures } = await import('../../export/images')
+          saved = await save(await zipPictures(name, ext, pictures), `${name}-${ext}.zip`)
         } else {
-          saved = await save(await rasterize(doc.pages[pageIndex], clear, format), `${name}${ext}`)
+          saved = await save(await rasterize(doc.pages[pageIndex], clear, format), `${name}.${ext}`)
         }
       }
       // a closed save dialog exports nothing: the dialog stays for another try

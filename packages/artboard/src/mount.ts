@@ -554,24 +554,24 @@ export async function mountEditor(
       editor.setPageIndex(page - 1)
       return true
     },
-    // the Export dialog's PDF (all pages) and PNG (the current page), written nowhere
+    // the Export dialog's formats, written nowhere: PDF (all pages), PNG (the current
+    // page), ZIP (every page as PNG)
     exportFormats: () => [
       { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
       { id: 'png', extensions: ['png'], mimeType: 'image/png' },
+      { id: 'zip', extensions: ['zip'], mimeType: 'application/zip' },
     ],
     async exportAs(format, options) {
       const doc = editor.documentNow
       const name = safeFileName(doc.name)
       let blob: Blob
-      if ((format === 'pdf' || format === 'png') && !(await confirmExportFonts(doc)))
+      let file = `${name}.${format}`
+      if (['pdf', 'png', 'zip'].includes(format) && !(await confirmExportFonts(doc)))
         throw new DOMException('Export cancelled', 'AbortError')
       // a long deck reports each page, which keeps the workspace control's request alive
+      const onProgress = (done: number, total: number) => options?.onProgress?.({ done, total })
       if (format === 'pdf')
-        blob = await (
-          await import('./export/pdf')
-        ).exportPdf(doc, {
-          onProgress: (done, total) => options?.onProgress?.({ done, total }),
-        })
+        blob = await (await import('./export/pdf')).exportPdf(doc, { onProgress })
       else if (format === 'png') {
         const page = doc.pages[editor.pageIndex]!
         blob = await (
@@ -580,12 +580,31 @@ export async function mountEditor(
           format: 'png',
           number: editor.pageIndex + 1,
         })
+      } else if (format === 'zip') {
+        const [{ rasterizePage, pictureFonts }, { zipPictures }] = await Promise.all([
+          import('./export/rasterize'),
+          import('./export/images'),
+        ])
+        const fonts = pictureFonts()
+        const pictures: Blob[] = []
+        for (const [i, page] of doc.pages.entries()) {
+          pictures.push(
+            await rasterizePage(page, doc.width, pageHeight(doc, page), {
+              format: 'png',
+              number: i + 1,
+              fonts,
+            }),
+          )
+          onProgress(i + 1, doc.pages.length)
+        }
+        blob = await zipPictures(name, 'png', pictures)
+        file = `${name}-png.zip`
       } else throw new Error(`Unknown export format: ${format}`)
       return {
         id: crypto.randomUUID(),
-        name: `${name}.${format}`,
+        name: file,
         bytes: new Uint8Array(await blob.arrayBuffer()),
-        mimeType: format === 'pdf' ? 'application/pdf' : 'image/png',
+        mimeType: blob.type || 'application/octet-stream',
         lastModified: Date.now(),
       }
     },
