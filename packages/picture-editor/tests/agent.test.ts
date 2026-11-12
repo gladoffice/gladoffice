@@ -242,6 +242,13 @@ describe('the Picture tab agent surface', () => {
     surface.dispose()
   })
 
+  it('the lazy surface assesses an edit, so the dock does not ask before an ordinary image_apply', async () => {
+    const lazy = createLazyPictureAgentSurface(host())
+    const call = { id: 'c', name: 'image_apply', input: { ops: [{ op: 'invertColors' }] } }
+    expect(await lazy.assess!({ runId: 'r', call })).toEqual({ ok: true, value: null })
+    lazy.dispose()
+  })
+
   it('loads the surface on first use', async () => {
     const lazy = createLazyPictureAgentSurface(host())
     const inspected = await lazy.inspect({})
