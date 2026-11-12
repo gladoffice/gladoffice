@@ -18,6 +18,7 @@ import {
   pictureLibraryErrors,
   pictureFormatChecks,
   pictureLazyErrors,
+  pdfPictureDecoderErrors,
   pictureFirstOpen,
   pictureEditorChecks,
   PICTURE_FIRST_OPEN_BROTLI,
@@ -1180,4 +1181,27 @@ test("the picture editor's first open keeps its cap and the whole editor 260 KiB
     sizes: [...sizes.slice(0, 2), { file: 'assets/layers.js', brotli: 250 * 1024 }],
   })
   assert.match(big.errors.join(), /over its budget of 260 KiB/)
+})
+
+test("the picture decoder stays out of the PDF editor's first open", () => {
+  const report = {
+    modules: {
+      'assets/pdf.js': ['/repo/apps/pdf/src/web/index.ts'],
+      'assets/codec.js': ['/repo/packages/picture-editor/src/codec.ts'],
+      'worker:assets/formats.worker.js': [
+        '/repo/packages/picture-editor/src/formats/formats.worker.ts',
+        '/repo/node_modules/utif2/UTIF.js',
+      ],
+    },
+    firstOpen: { pdf: ['assets/pdf.js'], picture: ['assets/codec.js'] },
+  }
+  assert.deepEqual(pdfPictureDecoderErrors(report), [])
+  for (const file of ['assets/codec.js', 'assets/formats.worker.js']) {
+    const errors = pdfPictureDecoderErrors({
+      ...report,
+      firstOpen: { pdf: ['assets/pdf.js', file] },
+    })
+    assert.ok(errors.length >= 1)
+    assert.match(errors.join(), /PDF editor's first open: .*picture-editor\/src\//)
+  }
 })
