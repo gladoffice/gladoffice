@@ -214,9 +214,9 @@ html {
   --kind-picture-accent: #7b1fa2;
   --kind-picture-accent-hover: #6a1b9a;
   --kind-picture-on-accent: #ffffff;
-  --kind-svg: #ef6c00;
-  --kind-svg-accent: #b84a00;
-  --kind-svg-accent-hover: #963c00;
+  --kind-svg: #795548;
+  --kind-svg-accent: #6d4c41;
+  --kind-svg-accent-hover: #5d4037;
   --kind-svg-on-accent: #ffffff;
   --kind-audio: #0097a7;
   --kind-audio-accent: #007e8a;
@@ -401,8 +401,8 @@ html {
   --kind-picture-accent: #ce93d8;
   --kind-picture-accent-hover: #e1bee7;
   --kind-picture-on-accent: #18191d;
-  --kind-svg-accent: #ff9d45;
-  --kind-svg-accent-hover: #ffb870;
+  --kind-svg-accent: #bcaaa4;
+  --kind-svg-accent-hover: #d7ccc8;
   --kind-svg-on-accent: #18191d;
   --kind-audio-accent: #4dd0e1;
   --kind-audio-accent-hover: #80deea;
@@ -543,8 +543,8 @@ html {
     --kind-picture-accent: #ce93d8;
     --kind-picture-accent-hover: #e1bee7;
     --kind-picture-on-accent: #18191d;
-    --kind-svg-accent: #ff9d45;
-    --kind-svg-accent-hover: #ffb870;
+    --kind-svg-accent: #bcaaa4;
+    --kind-svg-accent-hover: #d7ccc8;
     --kind-svg-on-accent: #18191d;
     --kind-audio-accent: #4dd0e1;
     --kind-audio-accent-hover: #80deea;
