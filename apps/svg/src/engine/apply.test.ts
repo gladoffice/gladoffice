@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
+import {
+  bone,
+  boneTrack,
+  expectPoint,
+  group,
+  makeProject,
+  rect,
+  rotateAbout,
+} from '../bones/testing'
+import { applyMatrix, getNodeWorldMatrix } from '../model/geometry'
 import { createPath, createRect } from '../model/factories'
-import { nodeWithOverrides } from './apply'
+import { displayProjectAt, nodeWithOverrides } from './apply'
 
 describe('nodeWithOverrides', () => {
   it('purely merges transform, opacity, solid paint, and stroke fields', () => {
@@ -50,5 +60,60 @@ describe('nodeWithOverrides', () => {
     const node = createRect()
     expect(nodeWithOverrides(node, undefined)).toBe(node)
     expect(nodeWithOverrides(node, { x: 'wrong type' })).toBe(node)
+  })
+})
+
+describe('displayProjectAt', () => {
+  it('returns the same project when nothing is animated or attached', () => {
+    const project = makeProject({ bones: [], nodes: [rect('a', { x: 5 })] })
+    expect(displayProjectAt(project, 300)).toBe(project)
+    const unbound = makeProject({ bones: [bone('b', null, 0, 0)], nodes: [rect('a', { x: 5 })] })
+    expect(displayProjectAt(unbound, 300)).toBe(unbound)
+  })
+
+  it('folds the bone matrix into an attached part inside an animated group', () => {
+    const project = makeProject({
+      bones: [bone('arm', null, 100, 100, 0, 50)],
+      nodes: [
+        group('g', ['part'], { x: 0, y: 0, scaleX: 2, scaleY: 1, skewX: 0 }),
+        rect('part', { x: 60, y: 90, rotation: 15 }, 'arm'),
+      ],
+      tracks: [
+        boneTrack('arm', 'rotation', [
+          [0, 0],
+          [1000, 60],
+        ]),
+        {
+          ...boneTrack('g', 'x', [
+            [0, 0],
+            [1000, 20],
+          ]),
+          nodeId: 'g',
+          boneId: undefined,
+        },
+      ],
+    })
+    const shown = displayProjectAt(project, 1000)
+    // Where the part is without bones at that time (the group has moved by 20).
+    const sampledGroupX = 20
+    const without = {
+      ...project,
+      nodes: {
+        ...project.nodes,
+        g: { ...project.nodes.g, transform: { ...project.nodes.g.transform, x: sampledGroupX } },
+      },
+    }
+    for (const point of [
+      { x: 0, y: 0 },
+      { x: 40, y: 20 },
+    ]) {
+      const before = applyMatrix(getNodeWorldMatrix(without, 'part'), point)
+      expectPoint(
+        applyMatrix(getNodeWorldMatrix(shown, 'part'), point),
+        rotateAbout(before, { x: 100, y: 100 }, 60),
+      )
+    }
+    expect(shown.nodes.part.transform.anchorX).toBe(project.nodes.part.transform.anchorX)
+    expect(project.nodes.part.transform.x).toBe(60)
   })
 })
