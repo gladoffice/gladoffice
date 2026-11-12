@@ -825,6 +825,30 @@ passes the strict metadata check`.
       (one step is `INDENT_STEP_PX`, as on screen). A rich-text cell prints its runs
       with their colour, weight, slant, size, family, underline, strike-through and
       superscript or subscript.
+    - **Text running past the last column** (2026-11-12, checked against Excel 2024's
+      PDF of `fixtures/sheets/02`): with no print area, the printed range does not stop
+      at the last column with content. When a row's last text cell runs on to the right
+      (the run-on rule above: not wrapped, not a number, not fill, justify or
+      distributed, not rotated, in a row without merges; left-aligned, general or centred), the range's last
+      column moves right until it covers that text: the text's right end is the cell's
+      left edge plus the left padding (3pt), the indent and the text's width, or for
+      centred text the cell's centre plus half the width; widths come from the grid's
+      own measure (`FontCache`, each rich-text run in its own font). The added columns
+      are ordinary print columns: they paginate down then over like the others, so the
+      text is clipped at the page's last whole column and its tail prints at the same
+      place on the page to the right (02's 20 pt row: `lazy dog` on Excel's second page
+      across). Fit-to-width scales the extended range. The used range always starts at
+      column A, so text running on to the left (right-aligned or centred) never extends
+      it. A print area is printed as set: text is clipped at its edge. Excel 2024
+      itself drops the tails of 02's Georgia and Note rows from its second page while
+      printing the 20 pt row's; we print every tail.
+      Acceptance (unit, `apps/sheets/tests/print-cells.test.ts`):
+      `text running past the last column extends the printed columns to cover it`,
+      `a print area is not extended for text running past it`;
+      (`apps/sheets/tests/print-pages.test.ts`)
+      `text running past the page prints its tail on the page to the right`;
+      (E2E Chromium, `e2e/web/sheets-output.spec.ts`)
+      `Export PDF prints fixture 02's overflowing text on a second page across`.
     - Horizontal `fill` repeats complete copies of the displayed text within the cell;
       horizontal `justify` wraps even without `wrapText` and justifies all but the last
       line. Empty list-validation cells permit neighbouring text to overflow, as Excel
