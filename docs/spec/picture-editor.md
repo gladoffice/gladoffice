@@ -461,7 +461,12 @@ such a file is first opened or saved; the first bytes decide, not the name.
 - **JPEG XL** in, where the browser decodes it (Safari): the browser's own decoder; elsewhere
   the file does not open and the message says to use Safari. No decoder is shipped.
 - **ICO out:** PNG-in-ICO with the sizes 16, 32, 48 and 256 (each a high-quality resize of
-  the flattened picture, fitted into a square). **BMP out:** 32-bit BGRA
+  the flattened picture, fitted into a square). Save As ICO is an **export** (owner-delegated
+  decision, 2026-11-12): the file is written and the tab keeps the original picture, its
+  name and its format; it is not reopened on the icon (which is at most 256 px). The same
+  holds for any Save As target that cannot hold the picture at its size; Export frames is
+  an export already. Acceptance: `Save As ICO writes the icon and leaves the picture and
+  its tab as they were`. **BMP out:** 32-bit BGRA
   (`BITMAPV4HEADER`), uncompressed. Our own code (`formats/ico.ts`, `formats/bmp.ts`); a BMP
   or ICO file now saves in its own format.
 - **GIF in as frames:** an animated GIF opens with each frame as a layer (the frames
