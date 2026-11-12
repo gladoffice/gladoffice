@@ -176,9 +176,10 @@
     },
     {
       "q": "Which font files can the Font app open?",
-      "a": "TrueType (`.ttf`), OpenType (`.otf`), WOFF and WOFF2. Font collections (`.ttc`) are refused with the message \"Font collections are not supported.\"",
+      "a": "TrueType (`.ttf`), OpenType (`.otf`), WOFF and WOFF2. Font collections (`.ttc`, `.otc`) do not open, and a collection saved under one of those four extensions is refused with \"Font collections are not supported.\"",
       "src": [
         "apps/web/src/file-kind.ts font",
+        "packages/viewer-font/src/sfnt.ts formatOf ttcf",
         "packages/viewer-font/src/locales/en.ts collection"
       ]
     },

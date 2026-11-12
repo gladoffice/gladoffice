@@ -164,7 +164,7 @@
     },
     {
       "q": "Can I convert a 7z to ZIP?",
-      "a": "Yes. Open the 7z and choose File › Save As › ZIP. See [7z to ZIP](convert/7z-to-zip) for what is kept.",
+      "a": "Yes. Open the 7z and choose File › Save As › ZIP Archive (.zip). See [7z to ZIP](convert/7z-to-zip) for what is kept.",
       "src": [
         "packages/viewer-archive/src/viewer.svelte.ts converters",
         "packages/viewer-archive/tests/archive.test.ts Save As ZIP holds every entry"

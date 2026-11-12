@@ -58,25 +58,24 @@
       "h2": "How GladOffice makes AZW3",
       "paragraphs": [
         "Save As AZW3 in the [E-book app](apps/ebook) uses GladOffice's own KF8 writer, which loads only when you choose it. It writes the Palm database header; MOBI and EXTH headers with the title, authors, publisher, description, date, language and cover; the text in PalmDOC-compressed records; the chapter, fragment and contents indexes; the pictures; and the closing records.",
-        "The book is marked with the document type `EBOK`, so a Kindle lists it under Books rather than Documents, and it gets an ASIN from the book's identifier, so the Kindle can keep its cover thumbnail."
+        "The headers mark the book with the document type `EBOK` and give it an ASIN made from the book's own identifier."
       ],
       "src": [
         "docs/spec/viewers.md › E-book › Save As › AZW3",
-        "packages/ebook/src/kf8-write.ts exthRecords",
-        "packages/ebook/tests/kf8-write.test.ts the AZW3 has PalmDB, MOBI and EXTH headers a Kindle lists as a book"
+        "packages/ebook/src/kf8-write.ts exthRecords"
       ]
     },
     {
       "h2": "What the AZW3 writer changes",
       "list": [
         {
-          "text": "WebP, AVIF and BMP pictures, which a Kindle cannot show, are redrawn as PNG. JPEG, PNG, GIF and SVG stay as they are.",
+          "text": "WebP, AVIF and BMP pictures are redrawn as PNG. JPEG, PNG, GIF and SVG stay as they are.",
           "src": [
             "packages/ebook/src/convert/azw3.ts KINDLE_PICTURES, asPng"
           ]
         },
         {
-          "text": "Fonts embedded in the book are not carried over; the Kindle uses its own fonts.",
+          "text": "Fonts embedded in the book are not carried over.",
           "src": [
             "packages/ebook/src/kf8-write.ts writeKf8"
           ]
@@ -105,7 +104,6 @@
     "columns": [
       "Format",
       "Copy by cable to a Kindle",
-      "Send to Kindle",
       "Opens in GladOffice"
     ],
     "rows": [
@@ -113,7 +111,6 @@
         "label": "AZW3",
         "cells": [
           "Yes",
-          "No",
           "Yes, without DRM"
         ]
       },
@@ -121,7 +118,6 @@
         "label": "MOBI",
         "cells": [
           "Yes",
-          "No longer",
           "Yes, without DRM"
         ]
       },
@@ -129,32 +125,24 @@
         "label": "EPUB",
         "cells": [
           "No",
-          "Yes, converted by Amazon",
           "Yes, without DRM"
-        ]
-      },
-      {
-        "label": "KFX",
-        "cells": [
-          "Store books",
-          "No",
-          "No"
         ]
       }
     ],
     "src": [
-      "general: Amazon Send to Kindle supported file types; Kindle sideloading",
+      "general: Kindle sideloading of MOBI and AZW3",
       "docs/spec/viewers.md › E-book",
+      "docs/spec/viewers.md › Kinds",
       "packages/ebook/src/drm.ts refusal"
     ]
   },
   "faq": [
     {
       "q": "How do I put an EPUB on my Kindle by cable?",
-      "a": "Open the EPUB in the [E-book app](apps/ebook), choose File › Save As › AZW3, then copy the `.azw3` file into the `documents` folder of the Kindle. See [EPUB to AZW3](convert/epub-to-azw3).",
+      "a": "Open the EPUB in the [E-book app](apps/ebook), choose File › Save As › Kindle E-book (.azw3), then copy the `.azw3` file to the Kindle by USB. See [EPUB to AZW3](convert/epub-to-azw3).",
       "src": [
         "docs/spec/viewers.md › E-book › Save As › AZW3",
-        "general: Kindle USB file transfer, documents folder"
+        "apps/web/src/i18n/en.ts saveFormat_azw3"
       ]
     },
     {
@@ -175,12 +163,11 @@
       ]
     },
     {
-      "q": "Will the AZW3 file work on my Kindle?",
-      "a": "The file is written as AZW3 (KF8), the format Kindle devices read from their `documents` folder. Copy it there by cable.",
+      "q": "Which Kindle format does GladOffice write?",
+      "a": "AZW3, also called KF8, which Kindle devices read from a file copied by cable. GladOffice does not write the older MOBI format or KFX.",
       "src": [
-        "packages/ebook/src/kf8-write.ts writeKf8",
-        "docs/spec/viewers.md › E-book › Save As › AZW3",
-        "general: Kindle USB file transfer, documents folder"
+        "packages/ebook/src/convert/index.ts bookConverters",
+        "docs/spec/viewers.md › E-book › Save As › AZW3"
       ]
     },
     {

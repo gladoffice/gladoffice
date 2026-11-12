@@ -126,7 +126,7 @@
     },
     {
       "q": "Which time zone are the times in?",
-      "a": "Your device's time zone. Each event is read in its own zone and converted, so an event set in New York at 09:00 shows as 15:00 on a device in Berlin.",
+      "a": "Your device's time zone. Each event is read in its own zone and converted, so an event set at 09:00 in New York is written as 15:00 on a device in Berlin for most of the year.",
       "src": [
         "packages/viewer-calendar/src/table.ts isoDateTime",
         "packages/viewer-calendar/tests/calendar.test.ts a time zone gives the right instant"
