@@ -634,6 +634,37 @@ export function codeConvertErrors(report) {
   return errors
 }
 
+/**
+ * What reads a file its name does not place (conversions.md, Budgets): the magic-byte table,
+ * the legacy text reader and the unknown-file routing load only for such a file, so none
+ * is in the initial shell or any editor's or viewer's first open. The hex viewer names a
+ * file's type with the magic table, which is then its own first-open code.
+ */
+const unknownFileModules = [
+  { name: 'The magic-byte table', pattern: /packages\/platform\/src\/magic\.ts$/, owner: 'hex' },
+  { name: 'The legacy text reader', pattern: /packages\/platform\/src\/text-legacy\.ts$/ },
+  { name: 'The unknown-file routing', pattern: /apps\/web\/src\/unknown-file\.ts$/ },
+]
+
+export function unknownFileErrors(report) {
+  const errors = []
+  const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
+  const firstOpen = new Map()
+  for (const [kind, files] of Object.entries(report.firstOpen ?? {}))
+    for (const file of files) firstOpen.set(file, [...(firstOpen.get(file) ?? []), kind])
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const file = chunk.replace(/^worker:/, '')
+    for (const id of modules.map((id) => id.replaceAll('\\', '/')))
+      for (const { name, pattern, owner } of unknownFileModules) {
+        if (!pattern.test(id)) continue
+        if (initial.has(file)) errors.push(`${name} entered the initial shell: ${id}`)
+        for (const kind of firstOpen.get(file) ?? [])
+          if (kind !== owner) errors.push(`${name} entered the ${kind} first open: ${id}`)
+      }
+  }
+  return errors
+}
+
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
 export function hostLimitErrors(site, files) {
   const errors = []
@@ -1076,6 +1107,7 @@ async function main() {
   errors.push(...pictureLazyErrors(report))
   errors.push(...slidesConversionErrors(report, previewPreload))
   errors.push(...codeConvertErrors(report))
+  errors.push(...unknownFileErrors(report))
   errors.push(...pdfPictureDecoderErrors(report))
   console.log(
     `Picture formats (loaded on use): ${Object.entries(formats.sizes)

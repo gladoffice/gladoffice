@@ -6,6 +6,7 @@ import test from 'node:test'
 import {
   checkModuleGraph,
   codeConvertErrors,
+  unknownFileErrors,
   converterErrors,
   DOCS_FIRST_OPEN_BROTLI,
   fontStylesheetErrors,
@@ -1280,6 +1281,32 @@ test("Code & Text's conversions and the YAML and TOML libraries load only on a S
   assert.match(errors, /code first open: .*node_modules\/yaml\//)
   assert.match(errors, /docs first open: .*convert\/data\.ts/)
   assert.match(errors, /initial shell: .*smol-toml/)
+})
+
+test('the magic table, legacy text and unknown-file routing load only for a file its name does not place', () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    modules: {
+      'assets/index.js': ['/r/apps/web/src/main.ts', '/r/packages/platform/src/text.ts'],
+      'assets/hex.js': ['/r/packages/viewer-hex/src/index.ts'],
+      'assets/magic.js': ['/r/packages/platform/src/magic.ts'],
+      'assets/unknown-file.js': ['/r/apps/web/src/unknown-file.ts'],
+      'assets/text-legacy.js': ['/r/packages/platform/src/text-legacy.ts'],
+      'assets/code.js': ['/r/apps/code/src/mount.svelte.ts'],
+    },
+    // the hex viewer names the type with the magic table: its own code
+    firstOpen: { hex: ['assets/hex.js', 'assets/magic.js'], code: ['assets/code.js'] },
+  }
+  assert.deepEqual(unknownFileErrors(report), [])
+  report.firstOpen.code.push('assets/text-legacy.js', 'assets/magic.js')
+  report.firstOpen.docs = ['assets/unknown-file.js']
+  report.initialJavaScript.push({ file: 'assets/magic.js' })
+  const errors = unknownFileErrors(report).join('\n')
+  assert.match(errors, /legacy text reader entered the code first open: .*text-legacy\.ts/)
+  assert.match(errors, /magic-byte table entered the code first open: .*magic\.ts/)
+  assert.match(errors, /magic-byte table entered the initial shell: .*magic\.ts/)
+  assert.match(errors, /unknown-file routing entered the docs first open: .*unknown-file\.ts/)
+  assert.doesNotMatch(errors, /hex first open/)
 })
 
 test("the picture decoder stays out of the PDF editor's first open", () => {
