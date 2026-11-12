@@ -34,19 +34,17 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   Owner to confirm: whether the SVG editor becomes the default for `.svg` once it is stable.
 - **Tabs, icon:** the tile glyph and the tab icon are Lucide's `PenTool` (vendored like the
   shell's other glyphs, white on the tile).
-- **Kind colour: orange**, the only hue left between Slides' red and Design's amber
-  (owner to confirm; SVG's own logo is orange). Tokens `--kind-svg*` in
-  `packages/ui/src/tokens.css`, listed in shell.md (Kind colours):
+- **Kind colour: brown** (Beta palette proposal, 2026-11-12; owner to confirm). The first
+  choice, orange `#EF6C00`, was nearly the 3D editor's `#F57C00`; brown is the one dark,
+  warm tile in the suite (shell.md, Kind colours, Beta palette). Tokens `--kind-svg*` in
+  `packages/ui/src/tokens.css`:
 
   | Kind | Base (tile) | Accent, light | Hover, light | Accent, dark | Hover, dark |
   | ---- | ----------- | ------------- | ------------ | ------------ | ----------- |
-  | SVG  | `#EF6C00`   | `#B84A00`     | `#963C00`    | `#FF9D45`    | `#FFB870`   |
+  | SVG  | `#795548`   | `#6D4C41`     | `#5D4037`    | `#BCAAA4`    | `#D7CCC8`   |
 
   Text on the accent is white in the light theme and `#18191D` in the dark one; every pair
-  passes the checks of `apps/web/tests/kind-colours.test.ts` (the implementer may move a
-  shade one step darker or lighter within the hue to pass, and records the final values
-  here and in shell.md). Alternative, if the owner finds orange too close to Design and
-  Slides: brown, base `#795548`, accent `#6D4C41` / `#5D4037`, dark `#BCAAA4` / `#D7CCC8`.
+  passes the checks of `apps/web/tests/kind-colours.test.ts`.
 
 - **Lazy:** the editor is a lazy chunk (`pageEditors.svg`, `editorSources.svg`); nothing of
   it enters the shell's initial JS (`tools/check-web-build.mjs`). It is not in the idle

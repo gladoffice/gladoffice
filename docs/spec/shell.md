@@ -171,7 +171,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | Music         | `#C2185B`   | `#AD1457`     | `#880E4F`    | `#F06292`    | `#F48FB1`   |
   | Picture       | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
   | Audio         | `#0097A7`   | `#007E8A`     | `#006064`    | `#4DD0E1`    | `#80DEEA`   |
-  | SVG           | `#EF6C00`   | `#B84A00`     | `#963C00`    | `#FF9D45`    | `#FFB870`   |
+  | SVG           | `#795548`   | `#6D4C41`     | `#5D4037`    | `#BCAAA4`    | `#D7CCC8`   |
   | Video         | `#4F52E5`   | `#4347D9`     | `#3337B8`    | `#9FA5FF`    | `#B9BDFF`   |
   | 3D            | `#F57C00`   | `#B34A00`     | `#8F3B00`    | `#FFA94D`    | `#FFC078`   |
   | E-book        | `#DBB48F`   | `#8F5D2E`     | `#704924`    | `#DDB997`    | `#E7CEB6`   |
@@ -189,10 +189,19 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   red, green and blue (`--kind-design-tile-*`, `--kind-design-dot-*`; owner decision
   2026-10-20).
   Picture is purple (owner decision 2026-11-11), redder than the AI violet so the two never read as one.
-  SVG is orange (lead's choice, 2026-11-12; owner to confirm; [svg-editor.md](svg-editor.md)):
-  white text on the light accent `#B84A00` 5.23:1 and on its hover `#963C00` 7.14:1; the
-  light accent as text on `#F8FAFC` 5.00:1; `#18191D` text on the dark accent `#FF9D45`
-  8.50:1 and on its hover 10.32:1.
+  SVG is brown (Beta palette proposal, 2026-11-12; owner to confirm;
+  [svg-editor.md](svg-editor.md)): white text on the light accent `#6D4C41` 7.61:1 and on
+  its hover `#5D4037` 9.32:1; the light accent as text on the grey panel 7.10:1; `#18191D`
+  text on the dark accent `#BCAAA4` 7.88:1 and on its hover 11.17:1.
+  **Beta palette (proposal for the owner, 2026-11-12):** the three Beta kinds were checked
+  against every editor and viewer colour (CIELAB distance of tile and accent colours). SVG
+  moved from orange (`#EF6C00`, nearly the 3D editor's `#F57C00`) to brown `#795548`: no
+  other tile is dark and warm (nearest tile: Code, 32.6; nearest accent: the E-book
+  viewer's, 21.8; the suite's closest existing pair, Slides and PDF, is 13.0). The 3D editor
+  keeps its orange `#F57C00`, the saturated sibling of the 3D viewer's peach (nearest tiles:
+  Design 33.0, Slides 33.9), and the Video document keeps its indigo `#4F52E5`
+  (`--kind-movie*`), the saturated sibling of the Video viewer's lavender (nearest tile:
+  Docs 42.6; the AI violet, not a kind, is 18.9).
   Audio is teal (owner decision 2026-11-11): the owner's `#00838F` light accent reads
   4.22:1 on the grey panel, so the light accent is the smallest darker step of the same
   hue that passes, `#007E8A` (white text on it 4.83:1; as text on white 4.83:1, on
