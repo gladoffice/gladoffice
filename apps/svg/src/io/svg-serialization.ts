@@ -85,11 +85,33 @@ export interface SvgSerializationContext {
    * `stroke="none"` and default stroke parts matter.
    */
   strokeInherited: Set<string>
+  /** Text layers written as one `<path>` of their glyphs, by node id (Convert to outlines). */
+  outlines?: ReadonlyMap<string, string>
+}
+
+/**
+ * How an SVG export writes its text (docs/spec/svg-editor.md, Text in exported SVGs):
+ * `fontCss` holds `@font-face` rules with data URLs (Embed fonts), `outlines` the glyph
+ * paths of text layers by node id (Convert to outlines). Neither: font names only.
+ */
+export interface SvgText {
+  fontCss?: string
+  outlines?: ReadonlyMap<string, string>
+}
+
+/** The embedded fonts as a `<style>` for `<defs>`; nothing without any. */
+export function fontStyle(text: SvgText | undefined): string {
+  const css = text?.fontCss
+  return css ? `<style>${css.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</style>` : ''
 }
 
 interface ReachableOptions {
   /** The static export keeps hidden nodes and marks them `display="none"`. */
   includeHidden?: boolean
+}
+
+interface ContextOptions extends ReachableOptions {
+  outlines?: ReadonlyMap<string, string>
 }
 
 function gradientKey(nodeId: string, target: 'fill' | 'stroke'): string {
@@ -168,7 +190,7 @@ function collectReachableNodes(project: Project, options: ReachableOptions = {})
 
 export function createSvgSerializationContext(
   project: Project,
-  options: ReachableOptions = {},
+  options: ContextOptions = {},
 ): SvgSerializationContext {
   const reachable = collectReachableNodes(project, options)
   // Only ids the editor emits itself take part in this pool: `url(#…)` references
@@ -215,6 +237,7 @@ export function createSvgSerializationContext(
     reachable,
     elementIds,
     strokeInherited: strokeInheritedNodes(project),
+    ...(options.outlines ? { outlines: options.outlines } : {}),
   }
 }
 
@@ -359,7 +382,10 @@ export function serializeNodeElement(
   options: SerializeNodeOptions = {},
 ): string {
   const placed = options.includeTransform !== false
-  const fold = placed && FOLDABLE_TYPES.has(node.type) && foldsTranslation(node)
+  // an outlined text layer is a path in the text's own coordinates: its move stays a transform
+  const outline = node.type === 'text' ? context.outlines?.get(node.id) : undefined
+  const fold =
+    placed && outline === undefined && FOLDABLE_TYPES.has(node.type) && foldsTranslation(node)
   const transform = placed && !fold ? transformToSvg(node.transform) : undefined
   const offsetX = fold ? node.transform.x : 0
   const offsetY = fold ? node.transform.y : 0
@@ -479,6 +505,12 @@ export function serializeNodeElement(
         `${preserved}${options.embeddedContent ?? ''}`,
       )
     case 'text':
+      if (outline !== undefined)
+        return element(
+          'path',
+          mergeAttributes(node, context, { ...common, d: outline }, options),
+          preserved,
+        )
       return element(
         tag,
         mergeAttributes(

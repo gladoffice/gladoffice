@@ -3,10 +3,12 @@ import { displayProjectAt } from '../engine/apply'
 import type { Project } from '../model/types'
 import {
   createSvgSerializationContext,
+  fontStyle,
   serializeGradientDefinitions,
   serializeNodeElement,
   serializeSvgRoot,
   type SvgSerializationContext,
+  type SvgText,
 } from './svg-serialization'
 
 // Hidden layers stay in the static export as `display="none"` (Inkscape parity),
@@ -29,8 +31,11 @@ function renderNode(
 export function exportStaticSvg(
   project: Project,
   timeMs?: number,
-  /** `background: false` leaves the artboard background out (PNG and video paint their own). */
-  options: { metadata?: string; setupPose?: boolean; background?: boolean } = {},
+  /**
+   * `background: false` leaves the artboard background out (PNG and video paint their own);
+   * `text` embeds fonts or writes text as outlines (io/svg-text-export.ts).
+   */
+  options: { metadata?: string; setupPose?: boolean; background?: boolean; text?: SvgText } = {},
 ): string {
   // The pose at the playhead: tracks sampled and bone matrices folded in, as on the canvas
   // (`setupPose`: Design mode, bones in the setup pose).
@@ -38,8 +43,11 @@ export function exportStaticSvg(
     timeMs === undefined
       ? project
       : displayProjectAt(project, timeMs, undefined, { setupPose: options.setupPose })
-  const context = createSvgSerializationContext(sampledProject, { includeHidden: true })
-  const definitions = serializeGradientDefinitions(context)
+  const context = createSvgSerializationContext(sampledProject, {
+    includeHidden: true,
+    outlines: options.text?.outlines,
+  })
+  const definitions = `${fontStyle(options.text)}${serializeGradientDefinitions(context)}`
   const content = sampledProject.rootIds.map((id) => renderNode(id, context, new Set())).join('')
   return serializeSvgRoot(
     sampledProject,
