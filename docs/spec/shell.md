@@ -488,14 +488,21 @@ window` (`e2e/web/layout.spec.ts`).
 - **Balanced create rows** (owner, 2026-11-11). The create cards wrap into rows that
   differ by at most one card, the fuller rows first, never a lonely card on its own row.
   With n shown cards and room for at most m columns (cards at least 212 px wide, the
-  usual column gap), the grid has c = ceil(n / ceil(n / m)) equal columns: for nine
-  cards, room for nine or more gives one row, 5 to 8 gives 5 + 4, 3 or 4 gives
-  3 + 3 + 3, 2 gives 2 + 2 + 2 + 2 + 1 and 1 gives one column. Cards still stretch to
-  their column; a shorter last row starts at the inline start (mirrored right to left).
-  The column count is pure CSS (a container query on the create section and the card
-  count as a custom property), so it holds for any number of shown cards.
+  usual column gap), the grid takes the fewest rows r of at least ceil(n / m) for which
+  c = ceil(n / r) leaves a last row of at least c - 1 cards (n - (r - 1) * c >= c - 1),
+  and has c equal columns (never more than m). For nine cards, room for nine or more
+  gives one row, 5 to 8 gives 5 + 4, 3 or 4 gives 3 + 3 + 3, 2 gives 2 + 2 + 2 + 2 + 1
+  and 1 gives one column. For fourteen, room for fourteen or more gives one row, 7 to 13
+  gives 7 + 7, 5 or 6 gives 5 + 5 + 4, 3 or 4 gives 3 + 3 + 3 + 3 + 2 (not
+  4 + 4 + 4 + 2), 2 gives seven rows of two and 1 gives one column (coordinator
+  decision, 2026-11-12). Cards still stretch to their column; a shorter last row starts
+  at the inline start (mirrored right to left). The room m comes from a container query
+  on the create section; the column count for each m follows from the card count alone
+  (Home sets it per m as custom properties, no measuring), so it holds for any number
+  of shown cards.
   Acceptance: `Home create cards wrap into balanced rows (5 + 4 for nine), never a
-lonely card` (`e2e/web/home-layout.spec.ts`).
+lonely card` (`e2e/web/home-layout.spec.ts`), `balanced rows differ by at most one card
+for every count` (`apps/web/tests/home-rows.test.ts`).
 - **Compact create cards on short windows** (owner decision, 2026-11-12). On a desktop-wide window (wider
   than 1050 px) that is at most 760 px tall, the create cards are compact: the
   description is visually hidden (it stays in the accessibility tree), the card padding
@@ -594,7 +601,10 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
       `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &
       App `.html .png .pdf`; Video `.mp4 .webm .gif .html` ([video.md](video.md), 2); PDF `.docx .pptx .xlsx .png .txt`; Code & Text `.docx`; Music
       `.mp3 .wav .ogg .m4a .flac .pdf .svg .png`, every format its Export menu writes
-      ([music.md](music.md)). Never one the start bubble names; the bubble shows those that
+      ([music.md](music.md)); SVG `.png .json .mp4 .webm .gif`, in the order of its
+      File › Export (PNG, Lottie JSON, MP4 or WebM video, animated GIF; the frame
+      sequence's `.zip` is a viewer's format, which no card shows; [svg-editor.md](svg-editor.md),
+      Export; owner decision, 2026-11-12). Never one the start bubble names; the bubble shows those that
       fit and the tooltip all of them. A category without such formats shows
       only the start bubble.
     - **Actions** (owner decision, 2026-10-29: both bubbles create, replacing
