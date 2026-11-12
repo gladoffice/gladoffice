@@ -130,8 +130,9 @@ interface AnimTrack {
     node's transform; one undo step for the bone and its parts). With Alt held only the
     bone moves (adjust a pivot under the artwork; children keep their world place);
   - in **Animate** mode they write keyframes at the playhead when auto-key is on (bone
-    tracks), exactly as shapes do; with auto-key off the pose is a preview that the next
-    seek discards, as for shapes;
+    tracks), exactly as shapes do; with auto-key off, a property that already has keys
+    still gets a key (as shapes do), and one without a track is a preview that the next
+    seek discards;
   - dragging an **IK target** moves it; the chain follows live. Dragging a bone inside an
     IK chain moves the target instead (the tip follows the pointer).
 - **Attaching parts:** with one or more parts selected, the Properties panel shows a
