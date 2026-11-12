@@ -19,7 +19,7 @@ export const en = {
   clearPart: 'Clear part',
   part: 'Part {start} – {end}',
   saveFrame: 'Save frame as PNG',
-  editFrame: 'Edit frame in Picture',
+  editFrame: 'Edit frame in Image',
   cannotPlay: 'This video cannot be played in this browser',
   saveFailed: 'This video could not be saved in this format',
 }

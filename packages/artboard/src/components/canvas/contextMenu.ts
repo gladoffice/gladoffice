@@ -123,7 +123,7 @@ export function openCanvasMenu(
       onClick: () => editor.reorderElements(ids, 'back'),
     },
     'divider',
-    { label: t('Save as picture…'), onClick: () => void saveAsPicture(els, opts.save) },
+    { label: t('Save as image…'), onClick: () => void saveAsPicture(els, opts.save) },
   )
   if (single && !locked) items.push({ label: t('Link'), onClick: () => clickToolbar('link') })
   if (single?.type === 'image' && !locked && !single.generated) {
@@ -135,7 +135,7 @@ export function openCanvasMenu(
       items.push(
         { label: t('Crop image'), onClick: () => editor.startCrop(single.id) },
         { label: t('Remove background'), onClick: () => (ui.dialog = 'remove-background') },
-        { label: t('Edit picture'), onClick: () => (ui.dialog = 'edit-picture') },
+        { label: t('Edit image'), onClick: () => (ui.dialog = 'edit-picture') },
       )
   }
   if (single?.type === 'shape')
@@ -337,7 +337,7 @@ async function saveAsPicture(
     scale: 2,
     number: editor.pageIndex + 1,
   })
-  const name = `${safeFileName(els.length === 1 ? (els[0]!.name ?? t('Picture')) : t('Picture'))}.png`
+  const name = `${safeFileName(els.length === 1 ? (els[0]!.name ?? t('Image')) : t('Image'))}.png`
   await save?.(blob, name)
 }
 

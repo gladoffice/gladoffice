@@ -404,14 +404,14 @@ test.describe('a download cut half-way', () => {
       await expect.poll(() => net.sendingNow(pictureFile, 1_000), { timeout: 60_000 }).toBe(true)
       net.goDownFiles(pictureFile)
       const frame = await designReady(page)
-      await expect(frame.getByText(/Pictures that could not be downloaded: \d+\./)).toBeVisible({
+      await expect(frame.getByText(/Images that could not be downloaded: \d+\./)).toBeVisible({
         timeout: 60_000,
       })
       net.up()
       await closeActive(page)
       await openWebsiteTemplate(page)
       const again = await designReady(page)
-      await expect(again.getByText(/Pictures that could not be downloaded: \d+\./)).toHaveCount(0)
+      await expect(again.getByText(/Images that could not be downloaded: \d+\./)).toHaveCount(0)
     })
   })
 })

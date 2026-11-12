@@ -194,7 +194,7 @@ it('Home create cards and template counts are links to their routes', async () =
   runIdle()
   const cards = [...target.querySelectorAll<HTMLAnchorElement>('.create-card')]
   expect(cards.map((card) => [card.tagName, card.getAttribute('href')])).toEqual(
-    ['doc', 'sheet', 'slides', 'design', 'site', 'pdf', 'text', 'music', 'picture'].map((type) => [
+    ['doc', 'sheet', 'slides', 'design', 'site', 'pdf', 'text', 'music', 'image'].map((type) => [
       'A',
       `#/new/${type}`,
     ]),
@@ -861,7 +861,7 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
     flushSync()
   }
   expect(within(target).queryByRole('button', { name: 'Move Document left' })).toBeNull()
-  expect(within(target).queryByRole('button', { name: 'Move Picture right' })).toBeNull()
+  expect(within(target).queryByRole('button', { name: 'Move Image right' })).toBeNull()
   expect(within(target).getAllByRole('button', { name: /^Move .* left$/ })).toHaveLength(8)
   expect(within(target).getAllByRole('button', { name: /^Move .* right$/ })).toHaveLength(8)
   click('Move Code & Text left')

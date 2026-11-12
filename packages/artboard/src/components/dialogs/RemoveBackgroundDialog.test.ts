@@ -81,7 +81,7 @@ it('artboard picture right-click edits the picture as one undoable change', asyn
   render(RemoveBackgroundDialog)
   // Cancel changes nothing
   pictureEditor.openPictureEditor.mockResolvedValueOnce(null)
-  rightClick('Edit picture')
+  rightClick('Edit image')
   await vi.waitFor(() => expect(ui.dialog).toBe(null))
   expect(src()).toBe('data:image/png;base64,AA==')
   // Apply replaces the picture
@@ -90,7 +90,7 @@ it('artboard picture right-click edits the picture as one undoable change', asyn
     width: 1,
     height: 1,
   })
-  rightClick('Edit picture')
+  rightClick('Edit image')
   await vi.waitFor(() => expect(src()).toBe('data:image/png;base64,AQID'))
   expect(pictureEditor.openPictureEditor).toHaveBeenLastCalledWith(
     expect.objectContaining({ src: 'data:image/png;base64,AA==' }),
@@ -100,7 +100,7 @@ it('artboard picture right-click edits the picture as one undoable change', asyn
   expect(src()).toBe('data:image/png;base64,AA==')
   // closing the editor aborts it
   pictureEditor.openPictureEditor.mockReturnValueOnce(new Promise(() => {}))
-  rightClick('Edit picture')
+  rightClick('Edit image')
   await vi.waitFor(() => expect(pictureEditor.openPictureEditor).toHaveBeenCalledTimes(3))
   const { signal } = pictureEditor.openPictureEditor.mock.calls[2]![0] as { signal: AbortSignal }
   ui.dialog = null

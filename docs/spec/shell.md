@@ -169,13 +169,13 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | Slides        | `#D33922`   | `#CE3821`     | `#B02F1C`    | `#F66651`    | `#F88877`   |
   | Code & Text   | `#24292F`   | `#24292F`     | `#000000`    | `#D0D7DE`    | `#E6EDF3`   |
   | Music         | `#C2185B`   | `#AD1457`     | `#880E4F`    | `#F06292`    | `#F48FB1`   |
-  | Picture       | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
+  | Image         | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
   red, green and blue (`--kind-design-tile-*`, `--kind-design-dot-*`; owner decision
   2026-10-20).
-  Picture is purple (owner decision 2026-11-11), redder than the AI violet so the two never read as one.
+  Image is purple (owner decision 2026-11-11), redder than the AI violet so the two never read as one.
   Docs, Sheets and PDF keep their colours. Text on an accent is white in the light theme
   and `#18191D` in the dark one; the shared File button instead keeps Docs' surface-colour
   text (Shared editor File menu below). The rule: the base colour is for tiles and graphics with
@@ -472,12 +472,12 @@ links to their routes` (`apps/web/tests/components/home.test.ts`), `each Home ca
 chip is a link to its category's address` (`apps/web/tests/components/template-shelf.test.ts`).
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
-  PDF, Code & Text, Music ([music.md](music.md)), Picture ([picture-editor.md](picture-editor.md);
-  owner decision, 2026-11-11). Cards wrap into fewer columns as the
+  PDF, Code & Text, Music ([music.md](music.md)), Image ([picture-editor.md](picture-editor.md);
+  kind id `picture`; owner decisions, 2026-11-11). Cards wrap into fewer columns as the
   window narrows, keeping room for both format bubbles; nine fit across a wide desktop.
   Each card is a link to its New link (`#/new/doc`, `#/new/sheet`, `#/new/slides`,
   `#/new/design`, `#/new/site`, `#/new/pdf`, `#/new/text`, `#/new/music`,
-  `#/new/picture`); a plain click
+  `#/new/image`, with `#/new/picture` and `#/new/photo` as aliases); a plain click
   makes the document in place. The card's Hide and Move buttons, format bubbles and count
   are its siblings, never inside the link.
   - **PDF card drop** (owner decision, 2026-11-02; editors.md, PDF ribbon and adding
@@ -1876,7 +1876,7 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   | Open and save old formats (.doc .ppt .xls .odt …)                                | ✓                                            | ✓                      | ○                     |
   | Scanned-text recognition (OCR)                                                   | ✓                                            | ✓                      | ○                     |
   | Remove background                                                                | ✓                                            | ✓                      | ○                     |
-  | Fonts, templates, picture library, music library                                 | ○                                            | ○                      | ○                     |
+  | Fonts, templates, image library, music library                                   | ○                                            | ○                      | ○                     |
   | AI                                                                               | needs internet (one cell across the columns) |                        |                       |
 
   The legend under it: ✓ works offline after install; ○ downloads on first use, then
@@ -2154,7 +2154,7 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 ## Shared editor File menu
 
 Owner decision, 2026-10-27: Docs, Sheets, Slides, Design, Website & App, PDF,
-Code & Text, Music and Picture use `packages/ui/src/FileMenu.svelte` and its single
+Code & Text, Music and Image use `packages/ui/src/FileMenu.svelte` and its single
 `file-menu.css`. The reference is Docs' File menu
 (`apps/docs/src/web-svelte/DocumentMenu.svelte` and its styles): preserve its original
 look rather than redesigning Docs during unification. Every other editor matches
@@ -2191,7 +2191,7 @@ programmatically refocuses its own input.
 ### New and Open with
 
 Owner decision, 2026-11-11. The shared File menu of every editor (Docs, Sheets, Slides,
-Design, Website & App, PDF, Code & Text, Music, Picture) starts with:
+Design, Website & App, PDF, Code & Text, Music, Image) starts with:
 
 1. **New**: a new, blank document of the tab's own kind in a new tab, made exactly as
    Home's create card of that kind makes it (`createNew`, `apps/web/src/lib/new-link.svelte.ts`).
@@ -2218,9 +2218,9 @@ The editors per format, the first being the default, are one list,
 | `.csv`, `.tsv` | Sheets, Code & Text |
 | `.md`, `.markdown` | Code & Text, Docs |
 | `.html`, `.htm` | Code & Text, Docs (Docs converts the page into a document) |
-| `.svg` | Code & Text, Picture (rasterised); the future SVG editor joins this list |
+| `.svg` | Code & Text, Image (rasterised); the future SVG editor joins this list |
 
-Pictures (`.png`, `.jpg`, `.webp`, `.gif`, `.bmp`, `.avif`…) open in Picture only: Code &
+Images (`.png`, `.jpg`, `.webp`, `.gif`, `.bmp`, `.avif`…) open in Image only: Code &
 Text is never offered for a binary format. Plain text (`.txt`, `.json`…) opens in Code &
 Text only. PDF opens in PDF only: the app has no path that opens a PDF in Docs (PDF's
 Export as Word writes a file, it opens nothing), so none is offered.

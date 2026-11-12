@@ -194,7 +194,7 @@ export default {
   Website: 'वेबसाइट',
   App: 'ऐप',
   Pages: 'पेज',
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+  'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
     'HTML फ़ाइलों, तस्वीरों, डिज़ाइन टोकन और README वाली एक zip — index.html खोलें, या इसे किसी डेवलपर या AI एजेंट को सौंप दें ताकि वह इसके आधार पर बना सके।',
   Quality: 'गुणवत्ता',
   'Transparent background': 'पारदर्शी बैकग्राउंड',
@@ -449,7 +449,7 @@ export default {
   'Zoom level': 'ज़ूम स्तर',
   'Fit width': 'चौड़ाई में फ़िट करें',
   'Could not load template': 'टेम्पलेट लोड नहीं हो सका',
-  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+  'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} तस्वीरें डाउनलोड नहीं हो सकीं। कनेक्शन जाँचें और टेम्पलेट फिर से खोलें।',
   '{count} pages': '{count} पेज',
   'No templates available.': 'कोई टेम्पलेट उपलब्ध नहीं।',
@@ -731,7 +731,7 @@ export default {
   'Click to add title': 'शीर्षक जोड़ने के लिए क्लिक करें',
   'Click to add subtitle': 'उपशीर्षक जोड़ने के लिए क्लिक करें',
   'Click to add text': 'पाठ जोड़ने के लिए क्लिक करें',
-  'Paste as picture': 'चित्र के रूप में चिपकाएँ',
+  'Paste as image': 'चित्र के रूप में चिपकाएँ',
   'Slide Sorter': 'स्लाइड सॉर्टर',
   Normal: 'सामान्य',
   'Chart styles': 'चार्ट शैलियाँ',
@@ -834,17 +834,16 @@ export default {
     'असली टेक्स्ट वाला PDF सहेजने के लिए, प्रिंटर के रूप में “PDF के रूप में सहेजें” चुनें।',
   // ── format background
   'Format background': 'बैकग्राउंड फ़ॉर्मेट करें',
-  Picture: 'इमेज',
-  'Insert picture': 'इमेज सम्मिलित करें',
-  'Remove picture': 'इमेज हटाएँ',
-  'Background picture': 'बैकग्राउंड इमेज',
+  'Insert image': 'इमेज सम्मिलित करें',
+  'Remove image': 'इमेज हटाएँ',
+  'Background image': 'बैकग्राउंड इमेज',
   Stretch: 'स्ट्रेच',
   Tile: 'टाइल',
   Transparency: 'पारदर्शिता',
   'Hide background graphics': 'बैकग्राउंड ग्राफ़िक्स छिपाएँ',
   'Reset background': 'बैकग्राउंड रीसेट करें',
   'Background applied to all pages': 'बैकग्राउंड सभी पेज़ों पर लागू हो गया',
-  'That file is not a picture': 'यह फ़ाइल इमेज नहीं है',
+  'That file is not an image': 'यह फ़ाइल इमेज नहीं है',
   // ── paragraph
   'Decrease list level': 'सूची स्तर घटाएँ',
   'Increase list level': 'सूची स्तर बढ़ाएँ',
@@ -879,7 +878,7 @@ export default {
   'Resume timer': 'टाइमर जारी रखें',
   Time: 'वर्तमान समय',
   // ── context menus
-  'Save as picture…': 'चित्र के रूप में सहेजें…',
+  'Save as image…': 'चित्र के रूप में सहेजें…',
   'Press {key} to paste': 'पेस्ट करने के लिए {key} दबाएँ',
   // ── slide master
   'Slide Master': 'स्लाइड मास्टर',
@@ -1071,7 +1070,7 @@ export default {
   Recording: 'रिकॉर्डिंग जारी है',
   'Stop recording': 'रिकॉर्डिंग रोकें',
   'Remove background': 'बैकग्राउंड हटाएँ',
-  'Edit picture': 'इमेज संपादित करें',
+  'Edit image': 'इमेज संपादित करें',
   SmartArt: 'SmartArt',
   'Vertical List': 'लंबवत सूची',
   'Basic Process': 'बुनियादी प्रक्रिया',
@@ -1118,7 +1117,7 @@ export default {
   'By paragraph': 'अनुच्छेद के अनुसार',
   'Paste: keep source formatting': 'चिपकाएँ: स्रोत फ़ॉर्मेटिंग रखें',
   'Format background…': 'बैकग्राउंड फ़ॉर्मेट करें…',
-  'Change background picture…': 'बैकग्राउंड इमेज बदलें…',
+  'Change background image…': 'बैकग्राउंड इमेज बदलें…',
   'Text box options': 'टेक्स्ट बॉक्स विकल्प',
   Autofit: 'ऑटोफ़िट',
   'Do not Autofit': 'ऑटोफ़िट न करें',
@@ -1175,7 +1174,7 @@ export default {
   'Dark variation': 'गहरा वेरिएशन',
   down: 'नीचे',
   up: 'ऊपर',
-  'Picture or texture fill': 'इमेज या टेक्सचर भराव',
+  'Image or texture fill': 'इमेज या टेक्सचर भराव',
   'Shape styles': 'आकृति शैलियाँ',
   'Colored outline': 'रंगीन आउटलाइन',
   'Colored fill': 'रंगीन भराव',
@@ -1466,7 +1465,7 @@ export default {
   // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'निर्यात हो गया। फ़ॉन्ट एम्बेड नहीं है, इसलिए अन्य डिवाइस पर कोई दूसरा फ़ॉन्ट दिख सकता है: {fonts}',
-  'Exported. Text in {fonts} is part of the page picture, not selectable text':
+  'Exported. Text in {fonts} is part of the page image, not selectable text':
     'निर्यात हो गया। {fonts} में लिखा टेक्स्ट पेज की छवि का हिस्सा है, चुनने योग्य टेक्स्ट नहीं',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}':
@@ -1483,15 +1482,15 @@ export default {
   'Replaces every slide': 'हर स्लाइड को बदल देता है',
   'Template applied. Moved to the notes: {count}.':
     'टेम्पलेट लागू किया गया। नोट्स में ले जाया गया: {count}।',
-  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+  'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'टेम्पलेट लागू किया गया। बिना फ़्रेम वाली इमेज या ऑब्जेक्ट, अपने आकार में रखे गए: {count}।',
-  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
     'टेम्पलेट लागू किया गया। नोट्स में ले जाया गया: {notes}। अपने आकार में रखी गई इमेज या ऑब्जेक्ट: {placed}।',
   'Apply to every page': 'हर पेज पर लागू करें',
   'Apply to this page': 'इस पेज पर लागू करें',
   'Template applied. Text with no place in it is on new pages: {count}.':
     'टेम्पलेट लागू किया गया। जिस टेक्स्ट के लिए टेम्पलेट में जगह नहीं है, वह नए पेज पर है: {count}।',
-  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.':
     'टेम्पलेट लागू किया गया। जिस टेक्स्ट के लिए टेम्पलेट में जगह नहीं है, वह नए पेज पर है: {pages}। अपने आकार में रखी गई इमेज या ऑब्जेक्ट: {placed}।',
   // ── theme colours in the colour picker
   'Theme colors': 'थीम रंग',
@@ -1585,8 +1584,8 @@ export default {
   'Styles for you': 'आपके लिए स्टाइल',
   'Which do you like more?': 'आपको कौन-सी इमेज ज़्यादा पसंद है?',
   'Round {n}': 'दौर {n}',
-  'The first picture': 'पहली इमेज',
-  'The second picture': 'दूसरी इमेज',
+  'The first image': 'पहली इमेज',
+  'The second image': 'दूसरी इमेज',
   'Start again': 'फिर से शुरू करें',
   'Back to the template’s design': 'टेम्पलेट का मूल डिज़ाइन वापस लाएँ',
   'Another template’s layout; your content stays.':
@@ -1596,7 +1595,7 @@ export default {
   'The design could not be changed.': 'डिज़ाइन नहीं बदला जा सका।',
   'Reset design': 'डिज़ाइन रीसेट करें',
   Suggested: 'सुझाई गई',
-  'Suggested pictures could not be loaded.': 'सुझाई गई इमेज लोड नहीं हो सकीं।',
+  'Suggested images could not be loaded.': 'सुझाई गई इमेज लोड नहीं हो सकीं।',
   Looks: 'रूप-रंग',
   'Search looks': 'रूप-रंग खोजें',
   'Loading looks…': 'रूप-रंग लोड हो रहे हैं…',
@@ -1799,7 +1798,7 @@ export default {
   'Drawings per second': 'प्रति सेकंड चित्र',
   Drawings: 'चित्र',
   'Ken Burns': 'केन बर्न्स',
-  'Slowly pushes in and pans across a picture.': 'धीरे-धीरे ज़ूम करता है और तस्वीर पर पैन करता है।',
+  'Slowly pushes in and pans across an image.': 'धीरे-धीरे ज़ूम करता है और तस्वीर पर पैन करता है।',
   Falling: 'गिरता हुआ',
   'Snow, petals, leaves or bubbles drift across it.':
     'बर्फ़, पंखुड़ियाँ, पत्ते या बुलबुले इस पर तैरते हैं।',
@@ -1866,7 +1865,7 @@ export default {
   'Grid columns': 'ग्रिड स्तंभ',
   'Its columns rise into place one after another.': 'इसके स्तंभ एक के बाद एक अपनी जगह पर उठते हैं।',
   Parts: 'हिस्से',
-  'The parts of a picture or group appear one by one.':
+  'The parts of an image or group appear one by one.':
     'चित्र या समूह के हिस्से एक-एक करके दिखते हैं।',
   'Each part': 'हर हिस्सा',
   Fan: 'पंखा',
@@ -1916,7 +1915,7 @@ export default {
   Speed: 'गति',
   Gap: 'अंतराल',
   'Deep fry': 'डीप फ्राई',
-  'Colors pulse and the picture jitters.': 'रंग धड़कते हैं और तस्वीर काँपती है।',
+  'Colors pulse and the image jitters.': 'रंग धड़कते हैं और तस्वीर काँपती है।',
   Blink: 'ब्लिंक',
   'Blinks on and off, as on old web pages.': 'पुराने वेब पेजों की तरह जलता-बुझता है।',
   Rate: 'दर',
@@ -1947,7 +1946,7 @@ export default {
   'Rises and casts a deeper shadow under the pointer.':
     'पॉइंटर के नीचे उठता है और गहरी छाया डालता है।',
   'Zoom in frame': 'फ़्रेम में ज़ूम',
-  'The picture grows a little inside its frame.': 'तस्वीर अपने फ़्रेम के भीतर थोड़ी बड़ी होती है।',
+  'The image grows a little inside its frame.': 'तस्वीर अपने फ़्रेम के भीतर थोड़ी बड़ी होती है।',
   Fill: 'भराव',
   'Fills with color from the side the pointer comes in.':
     'पॉइंटर जिस ओर से आता है, उस ओर से रंग भरता है।',
@@ -1965,7 +1964,7 @@ export default {
   'Pull out': 'दूर जाना',
   'The camera starts close and pulls back.': 'कैमरा पास से शुरू होकर पीछे हटता है।',
   '2.5D parallax': '2.5D पैरेलैक्स',
-  'Only the pictures move, cut-outs apart from their ground.':
+  'Only the images move, cut-outs apart from their ground.':
     'केवल चित्र हिलते हैं, कटआउट अपनी पृष्ठभूमि से अलग रहते हैं।',
   'The new page fades in.': 'नया पेज धीरे-धीरे उभरता है।',
   'The new page pushes the old one off.': 'नया पेज पुराने को धकेलकर बाहर कर देता है।',
@@ -2146,7 +2145,7 @@ export default {
   'Appears row by row, as if woven.': 'पंक्ति-दर-पंक्ति उभरता है, जैसे बुना जा रहा हो।',
   'Row height': 'पंक्ति की ऊँचाई',
   'Slides in leaning, then kicks level.': 'तिरछा होकर सरकता है, फिर झटके से सीधा हो जाता है।',
-  'A divider sweeps across to show the picture after.':
+  'A divider sweeps across to show the image after.':
     'एक विभाजक आर-पार सरककर बाद वाली तस्वीर दिखाता है।',
   'Stops at': 'यहाँ रुकता है',
   'Handle color': 'हैंडल का रंग',
@@ -2279,7 +2278,7 @@ export default {
   'Sprayed on, as with a spray can.': 'स्प्रे कैन की तरह छिड़का जाता है।',
   Stencil: 'स्टेंसिल',
   'Pixel resolve': 'पिक्सेल स्पष्ट',
-  'Blocky pixels halve in size until the picture is sharp.':
+  'Blocky pixels halve in size until the image is sharp.':
     'ब्लॉकनुमा पिक्सेल आधे होते जाते हैं जब तक चित्र स्पष्ट न हो जाए।',
   'Start block': 'आरंभिक ब्लॉक',
   Steps: 'चरण',
@@ -2297,7 +2296,7 @@ export default {
     'बँटे रंगीन टुकड़े उछलते हैं, फिर अपनी जगह जम जाते हैं।',
   Slices: 'टुकड़े',
   'CRT on': 'CRT चालू',
-  'Switches on like an old screen: a line opens to the picture.':
+  'Switches on like an old screen: a line opens to the image.':
     'पुरानी स्क्रीन की तरह चालू होता है: एक रेखा खुलकर चित्र बन जाती है।',
   Scanlines: 'स्कैन लाइनें',
   'Smear in': 'स्मियर इन',
@@ -2407,7 +2406,7 @@ export default {
   Original: 'मूल',
   'Focal point': 'फ़ोकल पॉइंट',
   'Set focal point': 'फ़ोकल पॉइंट सेट करें',
-  'Click the picture where its subject is': 'चित्र में मुख्य विषय वाली जगह पर क्लिक करें',
+  'Click the image where its subject is': 'चित्र में मुख्य विषय वाली जगह पर क्लिक करें',
   'Sticky call to action': 'स्थिर कॉल टू एक्शन',
   '{name}: {width} × {height} px': '{name}: {width} × {height} पिक्सेल',
   Laptop: 'लैपटॉप',
@@ -2467,17 +2466,17 @@ export default {
   'Send to AI': 'AI को भेजें',
   'Sent. Ask {name} to check your annotations.':
     'भेज दिया गया। {name} से अपने निशान और नोट देखने को कहें।',
-  'The annotated picture could not be made. Try again.':
+  'The annotated image could not be made. Try again.':
     'निशान वाली तस्वीर नहीं बन सकी। फिर कोशिश करें।',
   'Annotations on page {page}: marks {marks}, pins {pins}': 'पेज {page}: {marks} निशान, {pins} पिन',
   'Too many marks to send. Remove some and try again.':
     'भेजने के लिए बहुत ज़्यादा निशान हैं। कुछ हटाकर फिर कोशिश करें।',
-  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+  'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
     'आपकी AI सेटिंग का मॉडल तस्वीरें नहीं पढ़ सकता: उसे आपके निशान और नोट केवल टेक्स्ट के रूप में मिलते हैं।',
   'Measured text': 'टेक्स्ट का माप लिया गया',
-  'Found {count} pictures': '{count} चित्र मिले',
-  'Replaced a picture': 'एक चित्र बदला गया',
-  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+  'Found {count} images': '{count} चित्र मिले',
+  'Replaced an image': 'एक चित्र बदला गया',
+  'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'चित्र में मुख्य विषय वाली जगह पर क्लिक करें, या तीर कुंजियों से बिंदु खिसकाएँ और Enter दबाएँ',
   'Copy error details': 'त्रुटि का विवरण कॉपी करें',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':

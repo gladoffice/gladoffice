@@ -717,11 +717,11 @@ dialog stay out of the shell and the catalogue index`.
   (owner decision, 2026-11-04). Checks cover every language from the strings registry. Its bucket hash helper is shared outside the engine so prompting does not split or
   load engine code. It stays out of the initial JavaScript and the template catalogue index, covered by
   the same stylepick checks. Acceptance: `prompt chunks stay within their gzip budget`.
-- Picture library (editors.md › Library pictures; packages/templates/IMAGES.md §12): the
+- Image library (editors.md › Library pictures; packages/templates/IMAGES.md §12): the
   browser index is static files beside the template files (`library/index.json` and one shard
   per style group, plus the `extra-<n>` shards of the pictures that are not suggested and
   the `<shard>.text.json` sentence files, 2026-11-11), each at most **48 KB gzip** (level 9),
-  loaded only when Replace picture is opened (its Suggested list; never the extra shards)
+  loaded only when Replace image is opened (its Suggested list; never the extra shards)
   or the picture editor's library browser is opened (all shards; a sentence file at its
   first tooltip). The module that loads and ranks them (`packages/templates/src/picture-library.ts`)
   is a chunk of its own: never in the initial JavaScript or the chunk with the template

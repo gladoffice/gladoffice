@@ -5,10 +5,10 @@ export default {
   siteName: 'GladOffice Styles',
   homeTitle: 'Visual styles for slides, posters and websites',
   homeDescription:
-    '{count} visual styles, from woodcut to vaporwave, each with its colours, fonts, sample pictures and the GladOffice templates made in it.',
+    '{count} visual styles, from woodcut to vaporwave, each with its colours, fonts, sample images and the GladOffice templates made in it.',
   styleTitle: '{name}: colours, fonts and templates',
   styleDescription:
-    '{name}: the colours, fonts and sample pictures of this visual style, and {count} templates made in it, free in GladOffice.',
+    '{name}: the colours, fonts and sample images of this visual style, and {count} templates made in it, free in GladOffice.',
   searchLabel: 'Search styles',
   searchPlaceholder: 'Woodcut, ink wash, neon…',
   searchNoResults: 'No style matches “{query}”.',
@@ -36,7 +36,7 @@ export default {
   fonts: 'Fonts',
   headingFont: 'Headings',
   bodyFont: 'Text',
-  pictures: 'Sample pictures',
+  pictures: 'Sample images',
   pictureStill: 'A still life in this style',
   pictureScene: 'A landscape in this style',
   picturePerson: 'A person reading, in this style',
@@ -50,8 +50,8 @@ export default {
   previewToDark: 'Show the preview in its dark colours',
   previewToLight: 'Show the preview in its light colours',
   previewLanguage: 'Language of the preview',
-  lightboxPrevious: 'Previous picture',
-  lightboxNext: 'Next picture',
+  lightboxPrevious: 'Previous image',
+  lightboxNext: 'Next image',
   lightboxClose: 'Close',
   lightboxFit: 'Fit to screen',
   fallbackPreview: 'A template in this style',
@@ -109,7 +109,7 @@ export default {
   promptKindPoster: 'Poster',
   promptKindDoc: 'Document',
   promptKindSocial: 'Social media post',
-  promptKindPicture: 'Picture',
+  promptKindPicture: 'Image',
   promptKindCard: 'Card',
   promptKindDesignMd: 'DESIGN.md',
   promptDownloadDesignMd: 'Download DESIGN.md',
@@ -126,9 +126,9 @@ export default {
   showSubcategories: 'Show the sub-categories of {family}',
   hideSubcategories: 'Hide the sub-categories of {family}',
   subcategoryDescription:
-    '{count} visual styles of {name} ({family}), each with its colours, fonts, sample pictures and the GladOffice templates made in it.',
+    '{count} visual styles of {name} ({family}), each with its colours, fonts, sample images and the GladOffice templates made in it.',
   familyDescription:
-    '{count} visual styles of {name}, each with its colours, fonts, sample pictures and the GladOffice templates made in it.',
+    '{count} visual styles of {name}, each with its colours, fonts, sample images and the GladOffice templates made in it.',
   breadcrumb: 'Breadcrumb',
   pages: 'Pages',
   previousPage: 'Previous page',
@@ -229,8 +229,8 @@ export default {
   licences: 'Licenses',
   // the share pictures' text alternatives (Search engines): a style page's, and the others'
   // ({title}: the words the picture shows)
-  shareStyleAlt: '{name}: a sample picture in this style',
-  shareListAlt: '{title}: sample pictures of visual styles',
+  shareStyleAlt: '{name}: a sample image in this style',
+  shareListAlt: '{title}: sample images of visual styles',
   notFoundTitle: 'Style not found',
   notFoundText: 'This page does not exist. The style may have a new name.',
 } as const

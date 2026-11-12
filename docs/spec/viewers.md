@@ -372,7 +372,7 @@ the tab closes); a file the browser cannot decode says so.
 - Play and pause, seek, speed, volume, full screen; step one frame back and forward (the
   frame length is learned from `requestVideoFrameCallback` where present, else 1/30 s).
 - **Frame grab**: the current frame as a PNG, saved through the shell's export or opened
-  in a Picture tab (`openNew`).
+  in an Image tab (`openNew`).
 - **Cut a part**: Set start and Set end mark the part at the current time, shown on the
   timeline; Clear part removes it. Save As writes only that part (the whole video when no
   part is marked).

@@ -176,7 +176,7 @@ it('Sheets picture right-click edits the picture and undo restores it', async ()
     width: 1,
     height: 1,
   }))
-  await rightClickReplacesPicture('Edit picture', async () => {
+  await rightClickReplacesPicture('Edit image', async () => {
     await vi.waitFor(() => expect(pictureEditorMock.openPictureEditor).toHaveBeenCalled())
     expect(pictureEditorMock.openPictureEditor.mock.calls.at(-1)![0]).toMatchObject({
       src: 'data:image/png;base64,b3JpZ2luYWw=',

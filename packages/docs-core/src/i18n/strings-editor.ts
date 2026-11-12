@@ -16,7 +16,7 @@ export const editorStrings = defineStrings({
     editorEditFormulaLatex: 'Edit equation (LaTeX)',
     editorEdit: 'Edit',
     editorMoveTextbox: 'Move text box',
-    editorMoveImage: 'Move picture',
+    editorMoveImage: 'Move image',
     editorMoveTable: 'Move table',
     editorMoveEquation: 'Move equation',
     editorMoveChart: 'Move chart',
@@ -63,7 +63,7 @@ export const editorStrings = defineStrings({
     editorCoverBadge: 'Badge',
     editorCoverFacet: 'Facet',
     editorCoverAnnual: 'Annual Report',
-    editorPastedRemotePictures: 'Pictures from other sites were pasted as links.',
+    editorPastedRemotePictures: 'Images from other sites were pasted as links.',
   },
   ja: {
     editorFootnote: '脚注',

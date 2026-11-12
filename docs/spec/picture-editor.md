@@ -4,12 +4,18 @@
 
 Owner decisions, 2026-11-03, 2026-11-10 and 2026-11-11. One core, two entries:
 
-1. **Edit picture** on any picture in every editor (the picture's right-click menu in
+The app's name is **Image** and its New link slug is `image` (`#/new/image`; owner decision
+2026-11-11). Everything the user reads says image, not picture: the Home card, the tab,
+**Edit image** and the image library. Internally the kind id stays `picture` (the package
+`@gladoffice/picture-editor`, CSS classes, tokens, file names and test ids) until the
+internal rename in `TODO.md`; `#/new/picture` and `#/new/photo` stay as aliases.
+
+1. **Edit image** on any picture in every editor (the picture's right-click menu in
    Docs, Sheets, Slides, Design, Website & App and PDF) opens the editor full screen as a
    modal, like Remove Background (editors.md, Remove Background). **Apply** replaces the
    picture in the host as one undo step; **Cancel**, Escape or the host's abort changes
    nothing.
-2. **Picture**, a standalone editor kind on Home (shell.md, Home), opens and saves local
+2. **Image** (kind id `picture`), a standalone editor kind on Home (shell.md, Home), opens and saves local
    image files in a normal tab, with the shared File menu and Quick access (shell.md,
    Shared editor File menu) like every other editor.
 
@@ -30,7 +36,7 @@ draws, takes input and calls it.
   Escape or abort, like `openRemoveBackground`. The host applies the blob through its own
   undoable picture replacement (the same one Remove Background uses), so the change is one
   undo step there.
-- `@gladoffice/picture-editor/shell` is the Picture kind's `mountEditor` (architecture.md,
+- `@gladoffice/picture-editor/shell` is the Image kind's `mountEditor` (architecture.md,
   editor contract), mounted in the shell page like Code & Text and Music: the File row
   (File menu and Quick access) above the editor; Save writes the file's own format (PNG,
   JPEG, WebP, AVIF, TIFF, PSD or GIF; a BMP, ICO, SVG or HEIC saves as PNG beside it and
@@ -284,7 +290,7 @@ form of the platform.
 | Ctrl+0; Ctrl+1, Ctrl+Alt+0; Ctrl+=, Ctrl+−   | fit; 100 %; zoom in, out (`+` and `−` alone too)                                                                                          |
 | Space (held); Ctrl+Space (held)              | the hand; the zoom tool                                                                                                                   |
 | Enter; Escape                                | commit (transform, crop, text with Ctrl, outlines, a dialog's OK); cancel                                                                 |
-| Ctrl+S, Ctrl+Shift+S                         | Save, Save As (Picture tab only; the shared File menu's own keys)                                                                         |
+| Ctrl+S, Ctrl+Shift+S                         | Save, Save As (Image tab only; the shared File menu's own keys)                                                                           |
 | ?                                            | the Keyboard shortcuts list                                                                                                               |
 
 - **Keys a browser keeps:** a page in a normal browser tab never receives Ctrl+T, Ctrl+N,
@@ -316,12 +322,12 @@ form of the platform.
 
 ## Picture library (owner, 2026-11-11)
 
-The editor reaches every picture of the picture library (packages/templates/IMAGES.md §12;
+The editor reaches every picture of the image library (packages/templates/IMAGES.md §12;
 editors.md, Library pictures), all kinds, through a **library browser**:
 
-- **Open from picture library** (Picture tab only: the File menu, next to Open): opens the
+- **Open from image library** (Image tab only: the File menu, next to Open): opens the
   chosen picture as a new picture document in a new tab, at its own size.
-- **Insert from picture library** (the Image menu; Picture tab and Edit picture modal):
+- **Insert from image library** (the Image menu; Image tab and Edit image modal):
   places the chosen picture as a new layer named after it, centred and scaled down to fit
   as Add picture as layer does, makes it the active layer and chooses the Move tool, so it
   can be moved and transformed at once. One undo step.
@@ -500,9 +506,9 @@ E2E Chromium (one spec a package, `e2e/web/picture-editor-<part>.spec.ts`):
 Rule: quick edits happen in the full-screen modal; deep edits in a **linked tab**, whose
 Save writes back into the host document (shell.md, Linked tabs).
 
-- **Edit picture** in every host (the picture's right-click menu and the modal's head)
+- **Edit image** in every host (the picture's right-click menu and the modal's head)
   gets **Open in a new tab**: the picture, with the modal's unsaved changes when it comes
-  from the modal (the modal then closes without applying), opens in a Picture tab linked
+  from the modal (the modal then closes without applying), opens in an Image tab linked
   to that picture of that document.
 - In the linked tab **Save** (Ctrl/⌘+S) writes the picture back into the host document
   as one undoable change there (the replacement Apply uses; PNG, or JPEG as Apply
@@ -512,7 +518,7 @@ Save writes back into the host document (shell.md, Linked tabs).
 - The host tab shows a notice after each save ("Picture updated from its editing tab",
   with Undo).
 - **The host is closed:** the linked tab says so once ("<document> was closed: Save will
-  ask for a file"), drops the link and becomes an ordinary unsaved Picture tab.
+  ask for a file"), drops the link and becomes an ordinary unsaved Image tab.
 - **The picture is gone** (deleted, or its slide or page): Save says "The picture is no
   longer in <document>" and offers Save As; undoing the deletion in the host makes Save
   work again (the link is to the element's id, not its position).
@@ -570,7 +576,7 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
   open and the message says to use Safari, or Chrome or Edge on Windows or macOS.
 - Every format module is served from our own origin (architecture.md, no third-party
   requests); licences are in NOTICE and the build's third-party notices.
-- **From the system:** the Picture kind opens .heic, .heif, .tif, .tiff and .psd from the
+- **From the system:** the Image kind opens .heic, .heif, .tif, .tiff and .psd from the
   installed web app's file handlers (the manifest lists only these pictures: the formats
   the system's own viewers often cannot open). The desktop app registers no picture types.
 
@@ -685,7 +691,7 @@ Adjustments and history (`tests/adjust.test.ts`, `tests/history-panel.test.ts`):
 - `the history panel lists every step and a click jumps back and forward`
 - `a change after jumping back drops the undone steps`
 
-Picture library (`tests/library.test.ts`):
+Image library (`tests/library.test.ts`):
 
 - `the library browser filters by kind, orientation, colour and transparent background`
 - `a subject chip searches that subject`

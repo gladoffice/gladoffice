@@ -263,11 +263,16 @@ interface Sectioned {
  * box they join it, out of its layout; otherwise they are a new section of the page's
  * width, before the first section starting below them and never after the footer.
  */
-function sectionAdded(doc: ArtboardDocument, created: { page?: string; created?: string }[]): Sectioned[] {
+function sectionAdded(
+  doc: ArtboardDocument,
+  created: { page?: string; created?: string }[],
+): Sectioned[] {
   const out: Sectioned[] = []
   doc.pages.forEach((page, index) => {
     if (!page.autoLayout) return
-    const wanted = new Set(created.filter((r) => r.page === page.id && r.created).map((r) => r.created!))
+    const wanted = new Set(
+      created.filter((r) => r.page === page.id && r.created).map((r) => r.created!),
+    )
     const added = page.elements.filter((el) => wanted.has(el.id))
     if (!added.length) return
     const top = Math.min(...added.map((el) => el.y))
@@ -279,7 +284,12 @@ function sectionAdded(doc: ArtboardDocument, created: { page?: string; created?:
     )
     if (home) {
       for (const el of added)
-        home.children.push({ ...el, x: el.x - home.x, y: el.y - home.y, layout: { ...el.layout, absolute: true } })
+        home.children.push({
+          ...el,
+          x: el.x - home.x,
+          y: el.y - home.y,
+          layout: { ...el.layout, absolute: true },
+        })
       page.elements = rest
       out.push({ page: index, section: home.id, ids: added.map((el) => el.id) })
       return
@@ -381,7 +391,8 @@ export function sampleTextOf(
 }
 
 /** an e-mail address, a web address or a phone number in a text or a link */
-const CONTACT = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+|(?:https?:\/\/|www\.)[^\s"'<>)]+|\+?\d[\d ().-]{6,}\d/g
+const CONTACT =
+  /[\w.+-]+@[\w-]+(?:\.[\w-]+)+|(?:https?:\/\/|www\.)[^\s"'<>)]+|\+?\d[\d ().-]{6,}\d/g
 
 /**
  * The template's own contact details (an address, a site, a phone number) still in a text
@@ -800,7 +811,7 @@ export function createArtboardAgentSurface(
           }
           return {
             output: json({ pictures: hits }),
-            summary: t('Found {count} pictures', { count: hits.length }),
+            summary: t('Found {count} images', { count: hits.length }),
           }
         }
         case 'picture_replace': {
@@ -852,7 +863,7 @@ export function createArtboardAgentSurface(
             delete el.stretch
           })
           edit(run.id, () => install(next))
-          return edited({ applied: true, id, picture: name }, t('Replaced a picture'))
+          return edited({ applied: true, id, picture: name }, t('Replaced an image'))
         }
         case 'design_check': {
           // the dock's review inputs (docs/spec/agent-editors.md, Design critic)

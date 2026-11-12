@@ -442,7 +442,7 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
   const order = () =>
     cards.evaluateAll((elements) => elements.map((element) => element.getAttribute('data-kind')))
   await expect(page.getByRole('button', { name: 'Move Document left' })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Move Picture right' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Move Image right' })).toHaveCount(0)
   const move = page.getByRole('button', { name: 'Move Code & Text left' })
   await expect(move).toHaveCSS('opacity', '0')
   await page.locator('.create-card.code').hover()

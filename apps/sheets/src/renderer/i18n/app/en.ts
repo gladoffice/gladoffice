@@ -4,7 +4,7 @@ import type { zh } from './zh'
 
 export const en = {
   appRemoveBackground: 'Remove background',
-  appEditPicture: 'Edit picture',
+  appEditPicture: 'Edit image',
   appDelimitedSaveTitle: 'Save as {format}?',
   appDelimitedSaveBody:
     '{format} keeps only the values of the current sheet. Formula results are kept as values; formulas, formatting, other features and the other sheets will be lost. Save as .xlsx to keep workbook features.',
@@ -341,10 +341,10 @@ export const en = {
   appSelectCellFirst: 'Select a cell first.',
   appTextBoxInserted: 'Text box inserted — written into the file on save (⌘S).',
   appShapeInserted: 'Shape inserted — written into the file on save (⌘S).',
-  appPictureNeedsFile: 'Open an XLSX file first — inserted pictures are written into the file.',
-  appPictureTooLarge: 'Pictures over 20MB are not supported.',
-  appPictureBadType: 'Only PNG, JPEG, or GIF pictures are supported.',
-  appPictureInserted: 'Picture inserted — written into the file on save (⌘S).',
+  appPictureNeedsFile: 'Open an XLSX file first — inserted images are written into the file.',
+  appPictureTooLarge: 'Images over 20MB are not supported.',
+  appPictureBadType: 'Only PNG, JPEG, or GIF images are supported.',
+  appPictureInserted: 'Image inserted — written into the file on save (⌘S).',
   appTableNeedsRows: 'A table needs a header row plus at least one data row.',
   appTableTooWide: 'A table can span at most 1,000 columns.',
   appTableNameUsed: 'Table name "{name}" was already used this session.',
@@ -730,7 +730,7 @@ export const en = {
   appTableBtn: 'Table',
   appRealExcelTable: 'Real Excel table',
   appGroupIllustrations: 'Illustrations',
-  appPictures: 'Pictures',
+  appPictures: 'Images',
   appPictureTypes: 'PNG, JPEG, GIF',
   appShapes: 'Shapes',
   appInsertShapeTitle: 'Insert a shape at the selection',
@@ -1223,5 +1223,5 @@ export const en = {
   appDefaultSheet: 'Sheet{n}',
   appSheetTabs: 'Sheet tabs',
   appCopyErrorDetails: 'Copy error details',
-  appRemotePictureNotLoaded: 'Remote picture not loaded',
+  appRemotePictureNotLoaded: 'Remote image not loaded',
 } satisfies Record<keyof typeof zh, string> & Record<string, string>

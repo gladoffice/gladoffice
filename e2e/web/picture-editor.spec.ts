@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 
 test('Home opens a new Picture tab and a picture file opens in it', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Picture', exact: true }).click()
+  await page.getByRole('link', { name: 'New Image', exact: true }).click()
   const pictureTab = await editor(page, 'picture')
   await expect(pictureTab.locator('[data-pe-canvas]')).toBeVisible()
   await openFile(page, PICTURE)
@@ -26,7 +26,7 @@ test('Home opens a new Picture tab and a picture file opens in it', async ({ pag
 })
 
 test('the picture editor draws, undoes and saves a PNG', async ({ page }, testInfo) => {
-  await page.goto('/#/new/picture')
+  await page.goto('/#/new/image')
   const root = await editor(page, 'picture')
   const canvas = root.locator('[data-pe-canvas]')
   const box = (await canvas.boundingBox())!
@@ -95,7 +95,7 @@ test('Ctrl+Z undoes and Ctrl+Y redoes in the Picture tab, with another picture o
 }) => {
   // the first tab's editor stays mounted, hidden: the keys belong to the one in view
   await page.goto('/')
-  await page.getByRole('link', { name: 'New Picture', exact: true }).click()
+  await page.getByRole('link', { name: 'New Image', exact: true }).click()
   await editor(page, 'picture')
   await openFile(page, PICTURE)
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('g31243-jar')
@@ -124,7 +124,7 @@ test('Ctrl+Z undoes and Ctrl+Y redoes in Edit picture from a design', async ({ p
   const element = frame.locator(`.artboard-page-shell [data-el-id="${picture.id}"]`)
   await element.click()
   await element.click({ button: 'right' })
-  await frame.getByRole('menuitem', { name: 'Edit picture' }).click()
+  await frame.getByRole('menuitem', { name: 'Edit image' }).click()
   const modal = frame.locator('[data-picture-editor-modal]')
   await undoRedoKeys(page, modal)
 })

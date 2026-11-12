@@ -194,7 +194,7 @@ export default {
   Website: 'Trang web',
   App: 'Ứng dụng',
   Pages: 'Trang',
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+  'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
     'Tệp zip gồm các tệp HTML, hình ảnh, biến thiết kế và README — mở index.html hoặc đưa cho lập trình viên hay tác tử AI để xây dựng tiếp.',
   Quality: 'Chất lượng',
   'Transparent background': 'Nền trong suốt',
@@ -448,7 +448,7 @@ export default {
   'Zoom level': 'Mức thu phóng',
   'Fit width': 'Vừa chiều rộng',
   'Could not load template': 'Không thể tải mẫu',
-  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+  'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'Không tải được {count} ảnh. Kiểm tra kết nối và mở lại mẫu.',
   '{count} pages': '{count} trang',
   'No templates available.': 'Không có mẫu nào.',
@@ -727,7 +727,7 @@ export default {
   'Click to add title': 'Bấm để thêm tiêu đề',
   'Click to add subtitle': 'Bấm để thêm tiêu đề phụ',
   'Click to add text': 'Bấm để thêm văn bản',
-  'Paste as picture': 'Dán dưới dạng hình ảnh',
+  'Paste as image': 'Dán dưới dạng hình ảnh',
   'Slide Sorter': 'Phân loại Trang chiếu',
   Normal: 'Thường',
   'Chart styles': 'Kiểu biểu đồ',
@@ -828,17 +828,16 @@ export default {
     'Để lưu PDF có văn bản thật, hãy chọn “Lưu dưới dạng PDF” làm máy in.',
   // ── format background
   'Format background': 'Định dạng nền',
-  Picture: 'Hình ảnh',
-  'Insert picture': 'Chèn ảnh',
-  'Remove picture': 'Xóa ảnh',
-  'Background picture': 'Ảnh nền',
+  'Insert image': 'Chèn ảnh',
+  'Remove image': 'Xóa ảnh',
+  'Background image': 'Ảnh nền',
   Stretch: 'Kéo giãn',
   Tile: 'Lặp dạng ô',
   Transparency: 'Độ trong suốt',
   'Hide background graphics': 'Ẩn đồ họa nền',
   'Reset background': 'Đặt lại nền',
   'Background applied to all pages': 'Đã áp dụng nền cho tất cả các trang',
-  'That file is not a picture': 'Tệp đó không phải là ảnh',
+  'That file is not an image': 'Tệp đó không phải là ảnh',
   // ── paragraph
   'Decrease list level': 'Giảm mức danh sách',
   'Increase list level': 'Tăng mức danh sách',
@@ -873,7 +872,7 @@ export default {
   'Resume timer': 'Tiếp tục bộ đếm giờ',
   Time: 'Giờ',
   // ── context menus
-  'Save as picture…': 'Lưu dưới dạng Hình ảnh…',
+  'Save as image…': 'Lưu dưới dạng Hình ảnh…',
   'Press {key} to paste': 'Nhấn {key} để dán',
   // ── slide master
   'Slide Master': 'Trang chiếu cái',
@@ -1065,7 +1064,7 @@ export default {
   Recording: 'Đang ghi',
   'Stop recording': 'Dừng ghi',
   'Remove background': 'Xóa nền',
-  'Edit picture': 'Chỉnh sửa hình ảnh',
+  'Edit image': 'Chỉnh sửa hình ảnh',
   SmartArt: 'SmartArt',
   'Vertical List': 'Danh sách dọc',
   'Basic Process': 'Quy trình cơ bản',
@@ -1112,7 +1111,7 @@ export default {
   'By paragraph': 'Theo đoạn văn',
   'Paste: keep source formatting': 'Dán: giữ định dạng nguồn',
   'Format background…': 'Định dạng nền…',
-  'Change background picture…': 'Thay đổi hình nền…',
+  'Change background image…': 'Thay đổi hình nền…',
   'Text box options': 'Tùy chọn hộp văn bản',
   Autofit: 'Tự động điều chỉnh',
   'Do not Autofit': 'Không tự động điều chỉnh',
@@ -1169,7 +1168,7 @@ export default {
   'Dark variation': 'Biến thể tối',
   down: 'xuống',
   up: 'lên',
-  'Picture or texture fill': 'Tô bằng hình ảnh hoặc kết cấu',
+  'Image or texture fill': 'Tô bằng hình ảnh hoặc kết cấu',
   'Shape styles': 'Kiểu hình dạng',
   'Colored outline': 'Viền màu',
   'Colored fill': 'Tô màu',
@@ -1462,7 +1461,7 @@ export default {
   // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Đã xuất. Chưa nhúng phông chữ, nên thiết bị khác có thể hiển thị phông chữ khác: {fonts}',
-  'Exported. Text in {fonts} is part of the page picture, not selectable text':
+  'Exported. Text in {fonts} is part of the page image, not selectable text':
     'Đã xuất. Văn bản dùng {fonts} là một phần của ảnh trang, không thể chọn được',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}':
@@ -1479,15 +1478,15 @@ export default {
   'Replaces every slide': 'Thay thế mọi trang chiếu',
   'Template applied. Moved to the notes: {count}.':
     'Đã áp dụng mẫu. Đã chuyển vào ghi chú: {count}.',
-  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+  'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Đã áp dụng mẫu. Hình ảnh hoặc đối tượng không có khung, giữ nguyên kích thước: {count}.',
-  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
     'Đã áp dụng mẫu. Đã chuyển vào ghi chú: {notes}. Hình ảnh hoặc đối tượng giữ nguyên kích thước: {placed}.',
   'Apply to every page': 'Áp dụng cho mọi trang',
   'Apply to this page': 'Áp dụng cho trang này',
   'Template applied. Text with no place in it is on new pages: {count}.':
     'Đã áp dụng mẫu. Văn bản không có chỗ trong mẫu nằm trên các trang mới: {count}.',
-  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.':
     'Đã áp dụng mẫu. Văn bản không có chỗ trong mẫu nằm trên các trang mới: {pages}. Hình ảnh hoặc đối tượng giữ nguyên kích thước: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'Màu chủ đề',
@@ -1581,8 +1580,8 @@ export default {
   'Styles for you': 'Phong cách dành cho bạn',
   'Which do you like more?': 'Bạn thích hình nào hơn?',
   'Round {n}': 'Vòng {n}',
-  'The first picture': 'Hình thứ nhất',
-  'The second picture': 'Hình thứ hai',
+  'The first image': 'Hình thứ nhất',
+  'The second image': 'Hình thứ hai',
   'Start again': 'Bắt đầu lại',
   'Back to the template’s design': 'Về thiết kế gốc của mẫu',
   'Another template’s layout; your content stays.':
@@ -1592,7 +1591,7 @@ export default {
   'The design could not be changed.': 'Không thể thay đổi thiết kế.',
   'Reset design': 'Khôi phục thiết kế',
   Suggested: 'Gợi ý',
-  'Suggested pictures could not be loaded.': 'Không thể tải các ảnh gợi ý.',
+  'Suggested images could not be loaded.': 'Không thể tải các ảnh gợi ý.',
   Looks: 'Đặc điểm thiết kế',
   'Search looks': 'Tìm đặc điểm thiết kế',
   'Loading looks…': 'Đang tải đặc điểm thiết kế…',
@@ -1795,7 +1794,7 @@ export default {
   'Drawings per second': 'Số hình mỗi giây',
   Drawings: 'Số hình',
   'Ken Burns': 'Ken Burns',
-  'Slowly pushes in and pans across a picture.': 'Từ từ đẩy gần và lia qua một bức ảnh.',
+  'Slowly pushes in and pans across an image.': 'Từ từ đẩy gần và lia qua một bức ảnh.',
   Falling: 'Rơi xuống',
   'Snow, petals, leaves or bubbles drift across it.':
     'Tuyết, cánh hoa, lá hoặc bong bóng trôi qua nội dung.',
@@ -1862,7 +1861,7 @@ export default {
   'Grid columns': 'Cột lưới',
   'Its columns rise into place one after another.': 'Các cột của nó lần lượt trồi lên vào vị trí.',
   Parts: 'Các phần',
-  'The parts of a picture or group appear one by one.':
+  'The parts of an image or group appear one by one.':
     'Các phần của một ảnh hoặc nhóm lần lượt xuất hiện.',
   'Each part': 'Mỗi phần',
   Fan: 'Quạt',
@@ -1911,7 +1910,7 @@ export default {
   Speed: 'Tốc độ',
   Gap: 'Khoảng cách',
   'Deep fry': 'Chiên ngập dầu',
-  'Colors pulse and the picture jitters.': 'Màu sắc nhấp nháy và hình ảnh rung lên.',
+  'Colors pulse and the image jitters.': 'Màu sắc nhấp nháy và hình ảnh rung lên.',
   Blink: 'Nhấp nháy',
   'Blinks on and off, as on old web pages.': 'Chớp tắt liên tục, như trên các trang web cũ.',
   Rate: 'Tần suất',
@@ -1942,7 +1941,7 @@ export default {
   'Rises and casts a deeper shadow under the pointer.':
     'Nổi lên và đổ bóng đậm hơn khi con trỏ ở phía trên.',
   'Zoom in frame': 'Thu phóng trong khung',
-  'The picture grows a little inside its frame.': 'Ảnh phóng to một chút bên trong khung của nó.',
+  'The image grows a little inside its frame.': 'Ảnh phóng to một chút bên trong khung của nó.',
   Fill: 'Tô màu',
   'Fills with color from the side the pointer comes in.': 'Tô màu từ phía con trỏ đi vào.',
   'An underline draws under a link.': 'Một đường gạch chân được vẽ bên dưới liên kết.',
@@ -1959,7 +1958,7 @@ export default {
   'Pull out': 'Kéo xa',
   'The camera starts close and pulls back.': 'Máy quay bắt đầu ở gần rồi lùi ra xa.',
   '2.5D parallax': 'Thị sai 2.5D',
-  'Only the pictures move, cut-outs apart from their ground.':
+  'Only the images move, cut-outs apart from their ground.':
     'Chỉ các ảnh chuyển động, phần cắt tách khỏi nền của nó.',
   'The new page fades in.': 'Trang mới mờ dần xuất hiện.',
   'The new page pushes the old one off.': 'Trang mới đẩy trang cũ ra ngoài.',
@@ -2140,7 +2139,7 @@ export default {
   'Appears row by row, as if woven.': 'Hiện từng hàng một, như được dệt.',
   'Row height': 'Chiều cao hàng',
   'Slides in leaning, then kicks level.': 'Trượt vào trong tư thế nghiêng, rồi bật thẳng lại.',
-  'A divider sweeps across to show the picture after.':
+  'A divider sweeps across to show the image after.':
     'Một thanh chia quét ngang để hiện hình ảnh sau.',
   'Stops at': 'Dừng tại',
   'Handle color': 'Màu tay cầm',
@@ -2272,7 +2271,7 @@ export default {
   'Sprayed on, as with a spray can.': 'Được phun lên như bằng bình xịt.',
   Stencil: 'Khuôn tô',
   'Pixel resolve': 'Làm nét điểm ảnh',
-  'Blocky pixels halve in size until the picture is sharp.':
+  'Blocky pixels halve in size until the image is sharp.':
     'Các điểm ảnh khối nhỏ dần một nửa cho đến khi ảnh sắc nét.',
   'Start block': 'Khối ban đầu',
   Steps: 'Số bước',
@@ -2290,7 +2289,7 @@ export default {
     'Các lát màu tách rời nhảy lên, rồi cố định tại chỗ.',
   Slices: 'Số lát',
   'CRT on': 'Bật CRT',
-  'Switches on like an old screen: a line opens to the picture.':
+  'Switches on like an old screen: a line opens to the image.':
     'Bật lên như màn hình đời cũ: một đường kẻ mở ra thành hình ảnh.',
   Scanlines: 'Đường quét',
   'Smear in': 'Vệt nhòe vào',
@@ -2400,7 +2399,7 @@ export default {
   Original: 'Gốc',
   'Focal point': 'Tiêu điểm',
   'Set focal point': 'Đặt tiêu điểm',
-  'Click the picture where its subject is': 'Nhấp vào chủ thể trong ảnh',
+  'Click the image where its subject is': 'Nhấp vào chủ thể trong ảnh',
   'Sticky call to action': 'Cố định lời kêu gọi hành động',
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Máy tính xách tay',
@@ -2460,18 +2459,18 @@ export default {
   'Send to AI': 'Gửi cho AI',
   'Sent. Ask {name} to check your annotations.':
     'Đã gửi. Hãy yêu cầu {name} xem các chú thích của bạn.',
-  'The annotated picture could not be made. Try again.':
+  'The annotated image could not be made. Try again.':
     'Không thể tạo ảnh có chú thích. Hãy thử lại.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Chú thích trên trang {page}: {marks} dấu, {pins} ghim',
   'Too many marks to send. Remove some and try again.':
     'Có quá nhiều dấu để gửi. Hãy xóa bớt rồi thử lại.',
-  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+  'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
     'Mô hình trong Cài đặt AI của bạn không đọc được hình ảnh: nó chỉ nhận các dấu và ghi chú của bạn dưới dạng văn bản.',
   'Measured text': 'Đã đo văn bản',
-  'Found {count} pictures': 'Đã tìm thấy {count} ảnh',
-  'Replaced a picture': 'Đã thay một ảnh',
-  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+  'Found {count} images': 'Đã tìm thấy {count} ảnh',
+  'Replaced an image': 'Đã thay một ảnh',
+  'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Nhấp vào chủ thể trong ảnh, hoặc di chuyển điểm bằng các phím mũi tên rồi nhấn Enter',
   'Copy error details': 'Sao chép chi tiết lỗi',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':

@@ -2,7 +2,7 @@
 // The picture editor's strings (docs/spec/picture-editor.md); English is the source and
 // defines the key set.
 export const en = {
-  title: 'Edit picture',
+  title: 'Edit image',
   apply: 'Apply',
   cancel: 'Cancel',
   close: 'Close',
@@ -48,7 +48,7 @@ export const en = {
   transformHint: 'Drag a corner to warp, Shift+drag to scale, drag inside to move',
   layers: 'Layers',
   newLayer: 'New layer',
-  addPicture: 'Add picture as layer',
+  addPicture: 'Add image as layer',
   duplicateLayer: 'Duplicate layer',
   deleteLayer: 'Delete layer',
   moveUp: 'Move up',
@@ -62,9 +62,9 @@ export const en = {
   zoomOut: 'Zoom out',
   fit: 'Fit',
   pictureSize: '{width} × {height} px',
-  cannotOpen: 'This picture cannot be opened here.',
+  cannotOpen: 'This image cannot be opened here.',
   heicUnsupported:
-    'This browser cannot open HEIC pictures. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.',
+    'This browser cannot open HEIC images. Open the image in Safari, or in Chrome or Edge on Windows or macOS.',
   // frame
   move: 'Move',
   zoomTool: 'Zoom',
@@ -187,15 +187,15 @@ export const en = {
   ok: 'OK',
   history: 'History',
   // picture library
-  libraryOpen: 'Open from picture library',
-  libraryInsert: 'Insert from picture library',
-  librarySearch: 'Search pictures',
+  libraryOpen: 'Open from image library',
+  libraryInsert: 'Insert from image library',
+  librarySearch: 'Search images',
   libraryKind: 'Kind',
   libraryOrientation: 'Orientation',
   libraryColor: 'Color',
   libraryAll: 'All',
   libraryAny: 'Any',
-  kindPicture: 'Pictures',
+  kindPicture: 'Images',
   kindTexture: 'Textures',
   kindPattern: 'Patterns',
   kindGraphic: 'Graphics',
@@ -217,6 +217,6 @@ export const en = {
   colorWhite: 'White',
   colorGray: 'Gray',
   libraryTransparent: 'Transparent background',
-  libraryEmpty: 'No pictures match',
-  libraryFailed: 'The picture could not be loaded.',
+  libraryEmpty: 'No images match',
+  libraryFailed: 'The image could not be loaded.',
 }
