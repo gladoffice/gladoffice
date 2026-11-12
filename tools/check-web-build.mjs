@@ -1037,9 +1037,9 @@ export function checkModuleGraph(report) {
 /**
  * editor-preload.json (architecture.md, Build and hosting): every file exists, its recorded
  * size is the file's (the shell's download progress counts against it), and an editor's
- * opening files are among its prefetched ones, and so are its likely files (shell.md, No
- * editor before the first open), which its opening does not download. `sizeOf` gives a
- * file's size, or undefined.
+ * opening files are among its prefetched ones, and so are its likely and on-use files
+ * (shell.md, No editor before the first open), which its opening does not download.
+ * `sizeOf` gives a file's size, or undefined.
  */
 export function preloadErrors(preload, sizeOf) {
   const errors = []
@@ -1054,13 +1054,18 @@ export function preloadErrors(preload, sizeOf) {
     for (const file of files)
       if (!preload.editors[kind]?.includes(file))
         errors.push(`The opening of ${kind} names ${file}, which its prefetch does not list`)
-  // what an opened editor fetches while idle: kept for offline use, never part of its opening
-  for (const [kind, files] of Object.entries(preload.likely ?? {}))
-    for (const file of files)
-      if (!preload.editors[kind]?.includes(file))
-        errors.push(`The likely list of ${kind} names ${file}, which its prefetch does not list`)
-      else if (preload.opening?.[kind]?.includes(file))
-        errors.push(`The likely list of ${kind} names ${file}, which its opening downloads`)
+  // what an opened editor fetches while idle, and the on-use parts the idle preload
+  // fetches for it: kept for offline use, never part of its opening
+  for (const [list, name] of [
+    [preload.likely, 'likely'],
+    [preload.onUse, 'on-use'],
+  ])
+    for (const [kind, files] of Object.entries(list ?? {}))
+      for (const file of files)
+        if (!preload.editors[kind]?.includes(file))
+          errors.push(`The ${name} list of ${kind} names ${file}, which its prefetch does not list`)
+        else if (preload.opening?.[kind]?.includes(file))
+          errors.push(`The ${name} list of ${kind} names ${file}, which its opening downloads`)
   return errors
 }
 

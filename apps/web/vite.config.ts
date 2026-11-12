@@ -158,6 +158,20 @@ const pdfOutput = [
   { module: /\/packages\/pdf-text\/src\//, why: 'embeds the fonts of an exported PDF' },
   { module: /\/node_modules\/modern-screenshot\//, why: 'draws pages for PDF and PNG export' },
 ]
+/**
+ * What an open editor loads on first use, never at its opening, and very likely soon: the
+ * idle preload fetches it first for the editors of open tabs, on an unmetered connection
+ * only (docs/spec/shell.md, Idle preload of the main editors). Same form as below.
+ */
+const onUseAfterOpen: Record<string, { module: RegExp; why: string }[]> = {
+  docs: [
+    {
+      module:
+        /\/apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab)\.svelte$/,
+      why: 'the ribbon tabs other than Home (Ribbon.svelte)',
+    },
+  ],
+}
 const likelyAfterOpen: Record<string, { module: RegExp; why: string }[]> = {
   docs: [
     { module: /\/apps\/docs\/src\/web\/pdf-export\//, why: 'Print and Export as PDF (File menu)' },
@@ -565,11 +579,11 @@ function staticOutput(): Plugin {
           ),
           sheets: sheetsOpening,
         }
-        const likelyAssets: Record<string, string[]> = {}
-        for (const [kind, rules] of Object.entries(likelyAfterOpen)) {
-          const likely: string[] = []
-          const pending = [...openingAssets[kind]!]
-          const seen = new Set(pending)
+        // the lazy chunks reached from `start` that match `rules`, with their static imports
+        const lazyParts = (rules: { module: RegExp }[], start: string[]) => {
+          const parts: string[] = []
+          const pending = [...start]
+          const seen = new Set(start)
           while (pending.length) {
             const chunk = bundle[pending.pop()!]
             if (chunk?.type !== 'chunk') continue
@@ -581,14 +595,24 @@ function staticOutput(): Plugin {
               for (const file of chunksFor(bundle, lazy))
                 if (/\.(?:js|css|wasm)$/.test(file) && !seen.has(file)) {
                   seen.add(file)
-                  likely.push(file)
+                  parts.push(file)
                   pending.push(file)
                 }
             }
           }
+          return parts
+        }
+        const likelyAssets: Record<string, string[]> = {}
+        const onUseAssets: Record<string, string[]> = {}
+        for (const [kind, rules] of Object.entries(likelyAfterOpen)) {
+          const opening = openingAssets[kind]!
+          const likely = lazyParts(rules, opening)
           likelyAssets[kind] = likely
+          // the on-use parts (onUseAfterOpen above) also start from the likely ones
+          const onUse = lazyParts(onUseAfterOpen[kind] ?? [], [...opening, ...likely])
+          if (onUse.length) onUseAssets[kind] = onUse
           // the installed app's offline copy holds them too
-          for (const file of likely)
+          for (const file of [...likely, ...onUse])
             if (!editorAssets[kind]!.includes(file)) editorAssets[kind]!.push(file)
         }
         // Vite worker binaries are emitted assets and may not appear in the
@@ -611,6 +635,7 @@ function staticOutput(): Plugin {
           ...Object.values(editorAssets),
           ...Object.values(firstOpenAssets),
           ...Object.values(likelyAssets),
+          ...Object.values(onUseAssets),
           ...Object.values(openingAssets),
         ]) {
           for (const file of [...files]) {
@@ -633,6 +658,8 @@ function staticOutput(): Plugin {
             // what an opened editor fetches while idle (docs/spec/shell.md, No editor
             // before the first open)
             likely: likelyAssets,
+            // what an open editor loads on first use, fetched first by the idle preload
+            onUse: onUseAssets,
             sizes: Object.fromEntries(
               [...new Set(Object.values(editorAssets).flat())].map((file) => {
                 const entry = bundle[file]!
