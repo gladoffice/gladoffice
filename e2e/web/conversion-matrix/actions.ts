@@ -254,7 +254,12 @@ export async function combine(
   await (await chooser).setFiles(files)
   const failed = original.getByTestId('error-dialog')
   const rows = dialog.getByTestId('add-files-row')
-  await expect(rows.nth(files.length - (keepBase ? 0 : 1)).or(failed)).toBeVisible({
+  await expect(
+    rows
+      .nth(files.length - (keepBase ? 0 : 1))
+      .or(failed)
+      .first(),
+  ).toBeVisible({
     timeout: SLOW,
   })
   if (await failed.isVisible()) throw new Error(`error: ${await failed.innerText()}`)
@@ -262,7 +267,9 @@ export async function combine(
   await expect(panel(page).locator('.editor-loading')).toHaveCount(0, { timeout: SLOW })
   const made = page.frameLocator('.editor-panel:not([hidden]) iframe').last()
   const madeFailed = made.getByTestId('error-dialog')
-  await expect(made.getByTestId('page-0').locator('canvas').first().or(madeFailed)).toBeVisible({
+  await expect(
+    made.getByTestId('page-0').locator('canvas').first().or(madeFailed).first(),
+  ).toBeVisible({
     timeout: SLOW,
   })
   await expect(made.getByTestId('busy')).toBeHidden({ timeout: SLOW })
