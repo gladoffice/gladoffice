@@ -20,7 +20,7 @@ import {
 } from '@gladoffice/platform/op-catalog'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
-export type FieldType =
+type FieldType =
   | { type: 'number'; min?: number; max?: number; integer?: boolean }
   | { type: 'boolean' }
   | { type: 'string'; maxLength?: number }
@@ -31,7 +31,7 @@ export type FieldType =
   | { type: 'object'; fields: Record<string, Field> }
 export type Field = FieldType & { required?: boolean; description?: string }
 
-export const GROUPS = ['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'picture'] as const
+const GROUPS = ['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'picture'] as const
 export type Group = (typeof GROUPS)[number]
 
 /**
@@ -395,12 +395,12 @@ export function imageOps(): OpDef[] {
   )
   return ops
 }
-export const opDef = (name: string): OpDef | undefined => imageOps().find((d) => d.op === name)
+const opDef = (name: string): OpDef | undefined => imageOps().find((d) => d.op === name)
 
 // ── schemas ─────────────────────────────────────────────────────────
 
 /** a field as JSON schema (with ranges and descriptions; the tools compact it) */
-export function fieldSchema(field: Field): JsonSchema {
+function fieldSchema(field: Field): JsonSchema {
   const out: JsonSchema = {}
   switch (field.type) {
     case 'number':
@@ -455,7 +455,7 @@ function objectSchema(fields: Record<string, Field>): JsonSchema {
 }
 
 /** an op's input schema, with its `op` */
-export function opSchema(def: OpDef): JsonSchema {
+function opSchema(def: OpDef): JsonSchema {
   const schema = objectSchema(def.fields)
   return {
     ...schema,

@@ -9,7 +9,7 @@ import type { AdjustSession } from '../adjust/registry'
 import type { ToolContext } from '../tools/context'
 import FilterDialog from './FilterDialog.svelte'
 
-export { defineFilter, type Field, type FilterDef, type FilterValues } from './def'
+export type { FilterDef, FilterValues } from './def'
 
 /** false (and a notice) when the active layer has no pixels: a group or an adjustment layer */
 function hasPixels(ctx: ToolContext): boolean {

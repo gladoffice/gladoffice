@@ -36,10 +36,10 @@ export interface ApplyEnv {
   unavailable?(need: Need): string
 }
 
-export type ApplyResult = { summary: string[]; changed: boolean } | { failure: OpFailure }
+type ApplyResult = { summary: string[]; changed: boolean } | { failure: OpFailure }
 
 /** shown before a batch's name in the History panel: "AI: Levels" */
-export const AI_PREFIX = 'AI' // M: move to the dictionary
+const AI_PREFIX = 'AI' // M: move to the dictionary
 
 type Raw = Record<string, unknown>
 

@@ -12,7 +12,7 @@ import type { Layer, Pixels } from '../pixels'
 export const READ_SECTIONS = ['layers', 'selection', 'history', 'pixels'] as const
 export type ReadSection = (typeof READ_SECTIONS)[number]
 
-export interface ReadOptions {
+interface ReadOptions {
   /** a step's name in the reader's language (English by default) */
   name?(key: Key): string
   /** the foreground and background colours, when there are some (the app) */

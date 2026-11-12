@@ -42,7 +42,7 @@ const PREVIEW_SIDE = 1024
 /** the longest side the cut-out model is given, as Select subject does */
 const MODEL_SIDE = 2048
 
-export const PICTURE_SYSTEM_PROMPT = [
+const PICTURE_SYSTEM_PROMPT = [
   'You edit one picture open in the GladOffice picture editor: layers (pixels, groups, adjustment layers) with masks and blend modes, a selection, and an undo history.',
   'Read with image_read before editing, then edit with image_apply. Before the first op of a group, read its fields with guide {topic}.',
   'Layers are numbered from the bottom (#0); ops change the active layer, or the layer given as "layer". Adjustments and filters keep to the selection when there is one. Coordinates are picture pixels from the top-left corner.',
@@ -52,7 +52,7 @@ export const PICTURE_SYSTEM_PROMPT = [
 
 let tools: AgentToolCapability[] | undefined
 /** the surface's tools: the same op catalogue as the command line's (agent-editors.md, Shared catalogs) */
-export function pictureTools(): AgentToolCapability[] {
+function pictureTools(): AgentToolCapability[] {
   if (tools) return tools
   const catalog = imageOpCatalogBody()
   tools = [
