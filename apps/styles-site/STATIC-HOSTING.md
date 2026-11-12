@@ -15,9 +15,9 @@ all under `/styles/*`).
 build:styles-site` and `node tools/add-styles-site.mjs`, which copies `dist-styles/` into
 `dist/`, appends the `/styles/*` header rules to `dist/_headers` and lists the style sitemaps in
 the sitemap index `dist/sitemap.xml`. Then run `node tools/check-web-build.mjs`: the style pages
-count toward the main site's 99,000 files. Publish `dist/` as always (no build command on
-Cloudflare: build locally or in CI, where Chromium can render; `wrangler.toml` at the repository
-root). The host serves `woodcut.html` at
+count toward the main site's 99,000 files. Publish `dist/` with `bun run deploy`, which checks it
+first (no build command on Cloudflare: build locally or in CI, where Chromium can render;
+`wrangler.toml` at the repository root). The host serves `woodcut.html` at
 `/styles/woodcut` and `zh/index.html` at `/styles/zh/`, and answers a missing path with the
 nearest `404.html` (`/styles/zh/404.html` under `/styles/zh/`). The `/styles/*` rule detaches
 the app's Content-Security-Policy and `Cross-Origin-Embedder-Policy` (`! …`) and sets the style

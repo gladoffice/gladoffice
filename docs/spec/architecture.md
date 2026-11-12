@@ -466,6 +466,14 @@ _headers stays within the static-assets limits`; `tools/tests/wrangler-config.te
   launch the Workers metrics must show close to zero Worker invocations. The Knowledge
   site's own build (`dist-knowledge/`) is not merged into `dist/` yet: that is the
   Knowledge item's remaining step (knowledge-site.md).
+- **Deploying the main site** is `bun run deploy` only (docs/deploy-cloudflare.md, step 8):
+  `node tools/check-deploy.mjs && bunx wrangler deploy`. The guard refuses a `dist/` without
+  `gladoffice-build.json`, one marked sparse (Sparse worktrees, below) and one that fails
+  `node tools/check-web-build.mjs`, which it runs on that `dist/`. wrangler is not a
+  dependency of the repository. Acceptance (`tools/tests/check-deploy.test.mjs`): `a sparse
+dist is never deployed`, `a dist without its build record is never deployed`, `a dist
+that fails the build check is never deployed`, `the deploy script runs the check before
+wrangler`.
 - **Asset sites** stay on their subdomains (`tmpl0`, `font0`, `img0`, `img1`, `thumb0`,
   `preview0`), each a free Pages project under 20,000 files; a site that grows splits again
   (`img2`, …).
@@ -490,7 +498,8 @@ _headers stays within the static-assets limits`; `tools/tests/wrangler-config.te
   marker, never the variable, so another build's `dist/` cannot be passed off as complete:
   it skips only the template-picture checks (`dist/templates/img/`, `dist-tmpl/img/` or the
   picture sites' folders), names them, and keeps every other check. A marked build is never
-  deployed: `tools/add-styles-site.mjs` (and so `bun run build:site`) refuses it, the
+  deployed: `bun run deploy` (`tools/check-deploy.mjs`, below) and
+  `tools/add-styles-site.mjs` (and so `bun run build:site`) refuse it, the
   desktop and mobile apps' web step (`apps/desktop/scripts/app-web.mjs`) refuses the
   variable, and no CI workflow sets it. Acceptance: `a sparse build skips only the template
 pictures, never the fonts` (`apps/web/tests/packed-files.test.ts`), `missing template
