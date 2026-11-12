@@ -116,7 +116,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Opens HEIC in Safari, and in Chrome or Edge on Windows or macOS, and saves it as PNG, JPEG, WebP, AVIF, TIFF, PSD or GIF.",
+      "text": "Opens HEIC in Safari, and in Chrome or Edge on Windows or macOS, and saves it as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
         "docs/spec/picture-editor.md › Formats HEIC in",
         "apps/web/src/file-kind.ts picture openOnly",
