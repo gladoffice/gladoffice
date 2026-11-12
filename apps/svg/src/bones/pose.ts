@@ -150,13 +150,14 @@ function solveIk(project: BoneProject, pose: Pose): Pose {
 
 /**
  * The pose at `timeMs`: bone tracks sampled over the setup pose, then `patch` (a preview),
- * then the IK constraints in order.
+ * then the IK constraints in order. `null` samples no bone track: the setup pose with IK
+ * solved from the targets' setup places (Design mode, svg-bones.md, Editing).
  */
-export function poseAt(project: BoneProject, timeMs: number, patch?: PosePatch): Pose {
+export function poseAt(project: BoneProject, timeMs: number | null, patch?: PosePatch): Pose {
   const bones = project.bones ?? {}
   const driven = ikBoneIds(project)
   const pose = setupPose(project)
-  for (const track of project.tracks) {
+  for (const track of timeMs === null ? [] : project.tracks) {
     const id = track.boneId
     if (!id || !bones[id] || !BONE_PROPERTIES.has(track.property) || track.keyframes.length === 0)
       continue
@@ -205,12 +206,13 @@ export function partMatrix(project: BoneProject, nodeId: NodeId, pose: Pose): Ma
 }
 
 /**
- * `partMatrix` at `timeMs` for every attached node; identities are left out. `P` comes from
- * `project`'s nodes, so pass the sampled project when groups are animated.
+ * `partMatrix` at `timeMs` (`null`: the setup pose, as `poseAt`) for every attached node;
+ * identities are left out. `P` comes from `project`'s nodes, so pass the sampled project
+ * when groups are animated.
  */
 export function partMatrices(
   project: BoneProject,
-  timeMs: number,
+  timeMs: number | null,
   patch?: PosePatch,
 ): Map<NodeId, Matrix> {
   const result = new Map<NodeId, Matrix>()
