@@ -2451,6 +2451,26 @@ export default {
   'The music could not be added.': '无法添加音乐。',
   'Edit picture in a new tab': 'Edit picture in a new tab',
   'Edit in the Music editor': 'Edit in the Music editor',
+  // ── video audio lanes (docs/spec/video.md, 3. Audio rows)
+  'Add music to the video': 'Add music to the video',
+  'Add a sound effect': 'Add a sound effect',
+  'Add voice': 'Add voice',
+  Sounds: 'Sounds',
+  'Play {name}': 'Play {name}',
+  Record: 'Record',
+  'Recording starts at the playhead after a count of three.':
+    'Recording starts at the playhead after a count of three.',
+  'Get ready…': 'Get ready…',
+  'Input level': 'Input level',
+  'Voice recording': 'Voice recording',
+  'This file is not audio that can be played.': 'This file is not audio that can be played.',
+  'There is no room after the playhead: a video is at most 30 minutes long.':
+    'There is no room after the playhead: a video is at most 30 minutes long.',
+  'This browser cannot record audio.': 'This browser cannot record audio.',
+  'Microphone access was denied. Allow it in the browser to record.':
+    'Microphone access was denied. Allow it in the browser to record.',
+  'The microphone could not be used.': 'The microphone could not be used.',
+  'Nothing was recorded.': 'Nothing was recorded.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'A video holds at most 64 audio clips.',
   'Add scene': 'Add scene',
@@ -2472,7 +2492,6 @@ export default {
   'Show timeline': 'Show timeline',
   'Snapping': 'Snapping',
   'Sound effects': 'Sound effects',
-  'This audio file could not be read.': 'This audio file could not be read.',
   'This scene has no elements yet.': 'This scene has no elements yet.',
   'Timeline': 'Timeline',
   'Tracks': 'Tracks',

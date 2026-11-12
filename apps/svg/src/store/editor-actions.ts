@@ -22,7 +22,7 @@ function topLevelIds(project: Project, ids: NodeId[]): NodeId[] {
   })
 }
 
-function collectSubtrees(project: Project, roots: NodeId[]): Record<NodeId, SceneNode> {
+export function collectSubtrees(project: Project, roots: NodeId[]): Record<NodeId, SceneNode> {
   const nodes: Record<NodeId, SceneNode> = {}
   const visit = (id: NodeId) => {
     if (nodes[id]) return
@@ -35,7 +35,7 @@ function collectSubtrees(project: Project, roots: NodeId[]): Record<NodeId, Scen
   return nodes
 }
 
-function cloneSnapshot(snapshot: ClipboardSnapshot, offset: number): ClipboardSnapshot {
+export function cloneSnapshot(snapshot: ClipboardSnapshot, offset: number): ClipboardSnapshot {
   const idMap = new Map<string, string>(
     Object.keys(snapshot.nodes).map((id) => [id, crypto.randomUUID()]),
   )
@@ -75,7 +75,7 @@ function insertAfter(ids: NodeId[], afterId: NodeId, id: NodeId): NodeId[] {
   return [...ids.slice(0, index + 1), id, ...ids.slice(index + 1)]
 }
 
-function AddSnapshotCommand(
+export function AddSnapshotCommand(
   snapshot: ClipboardSnapshot,
   placements?: Map<NodeId, { parentId: NodeId | null; afterId: NodeId }>,
 ): Command {

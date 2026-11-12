@@ -1054,6 +1054,14 @@ const viewerReport = () => ({
     'assets/mesh.js': ['/r/packages/scene3d-core/src/mesh/edit.ts'],
     'assets/agent.js': ['/r/packages/scene3d-core/src/agent/surface.ts'],
     'assets/anim-model.js': ['/r/packages/scene3d-core/src/anim/model.ts'],
+    'assets/video-export.js': [
+      '/r/apps/scene3d/src/video/dialog.ts',
+      '/r/packages/viewer-video/src/formats.ts',
+    ],
+    'assets/gifenc.js': [
+      '/r/packages/viewer-video/src/gif.ts',
+      '/r/node_modules/gifenc/dist/gifenc.esm.js',
+    ],
   },
   sizes: [
     { file: 'assets/kit.js', brotli: 8 * 1024 },
@@ -1159,6 +1167,9 @@ test("a viewer's lazy parts stay out of its first open", () => {
     ['scene3d', 'assets/library.js', /library\/browser\.ts/],
     ['scene3d', 'assets/render.js', /render\/dialog\.ts/],
     ['scene3d', 'assets/gallery.js', /recipe\/gallery\//],
+    ['scene3d', 'assets/video-export.js', /video\/dialog\.ts/],
+    ['scene3d', 'assets/mux.js', /mediabunny/],
+    ['scene3d', 'assets/gifenc.js', /viewer-video\/src\/gif\.ts/],
   ]) {
     const broken = viewerReport()
     broken.firstOpen[kind].push(file)

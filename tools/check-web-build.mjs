@@ -516,14 +516,15 @@ const viewerLazyModule = new RegExp(
 /**
  * the 3D editor's parts loaded on use (scene3d.md, Budgets): CSG, the OBJ and STL writers,
  * the decoders, the library browser and catalogue, the render dialog and rendering, the
- * gallery recipes, the timeline and the player, video export, edit mode and the polygon
- * tools, and the agent
+ * gallery recipes, the timeline and the player, the video export with the Video viewer's
+ * muxers and GIF writer, edit mode and the polygon tools, and the agent
  */
 const scene3dLazyModule = new RegExp(
   [
     /node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
     /node_modules\/three\/examples\/jsm\/(?:exporters\/(?:OBJ|STL)Exporter|loaders\/(?:DRACO|KTX2)Loader|libs\/(?:draco|basis|meshopt))/,
     /apps\/scene3d\/src\/(?:library|render|timeline|video|editmode)\/|packages\/model-library\//,
+    /packages\/viewer-video\/src\/(?:formats|gif|media)\.ts|node_modules\/(?:mediabunny|gifenc)\//,
     /packages\/scene3d-core\/src\/(?:render\/|recipe\/gallery\/|agent\/|mesh\/|anim\/(?:index|player)\.ts)/,
   ]
     .map((pattern) => pattern.source)

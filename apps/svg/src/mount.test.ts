@@ -342,6 +342,35 @@ describe('SVG editor', () => {
     tab.handle.dispose()
   })
 
+  it('offers the agent surface only for a shell-minted agent session', async () => {
+    const plain = await open(svgFile(SOURCE))
+    expect(plain.handle.agent).toBeUndefined()
+    plain.handle.dispose()
+
+    const host = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(host, {
+      ...context(svgFile(SOURCE)),
+      agentSessionId: 'session-1',
+    })
+    flushSync()
+    expect(handle.agent).toBeDefined()
+    // the editor draws no AI control of its own, whatever the shell says
+    handle.setAi?.(true, true)
+    flushSync()
+    expect(host.querySelector('[class*="agent"], [class*="ai-"]')).toBeNull()
+    const inspected = await handle.agent!.inspect({})
+    expect(inspected.ok).toBe(true)
+    if (inspected.ok) {
+      expect(inspected.value.manifest.domain).toBe('svg')
+      // pictures follow setAi
+      const read = inspected.value.manifest.tools.find((tool) => tool.name === 'svg_read')!
+      expect(JSON.stringify(read.inputSchema)).toContain('picture')
+      expect(JSON.parse(inspected.value.document).layers).toHaveLength(2)
+    }
+    handle.dispose()
+    expect(await handle.agent!.inspect({})).toMatchObject({ ok: false, code: 'disposed' })
+  }, 30_000)
+
   it('leaves no listener behind once disposed', async () => {
     const tab = await open(svgFile(SOURCE))
     tab.handle.dispose()
