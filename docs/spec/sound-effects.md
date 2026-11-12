@@ -244,7 +244,10 @@ interface ElementAnimation {
   click, so it may play); sounds are rendered at its rate and cached as `AudioBuffer`s; the
   sounds a deck uses are rendered when the show starts. Imported sounds are decoded with
   `decodeAudioData`. Sounds overlap; nothing stops a sound early.
-- Presenter view plays no motion and no sounds (TODO.md).
+- **Presenter view** (editors.md, Presentation › presenter view) plays the same sounds,
+  each once: in the audience window while it is open (the `AudioContext` is made in that
+  window), else in the presenter view, never in both; its toolbar has the same Mute
+  toggle. Media play commands sound only in the audience window while it is open.
 
 ## PowerPoint
 
