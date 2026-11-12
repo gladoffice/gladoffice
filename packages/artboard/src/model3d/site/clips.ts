@@ -19,7 +19,7 @@ export { CLOCK }
 const CLOCK_MS = 600_000
 const CLOCK_CSS = `@keyframes ${CLOCK}{from{--${CLOCK}:0}to{--${CLOCK}:1}}`
 
-export interface ModelClip {
+interface ModelClip {
   el: Model3dElement
   /** ms from the scene's start to the clip's clock: its time, else its group's */
   clock: number

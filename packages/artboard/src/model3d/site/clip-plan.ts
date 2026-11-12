@@ -8,7 +8,7 @@
  */
 
 /** one animation that plays: its index in the file and its settings */
-export interface PlannedAction {
+interface PlannedAction {
   index: number
   /** the scene clip (its own seconds), else a model clip (trimmed, looped, at its speed) */
   scene: boolean
@@ -18,7 +18,7 @@ export interface PlannedAction {
   speed: number
 }
 
-export interface ClipPlan {
+interface ClipPlan {
   /** seconds after which the clip starts again; 0: nothing plays (the rest pose) */
   loop: number
   actions: PlannedAction[]
