@@ -756,13 +756,13 @@ export function viewerChecks(report) {
 
 /**
  * Video (video.md, 2, Budgets): the timeline, the audio lanes and pickers, the preview's and
- * the export's sound, HyperFrames, the AI's video ops, audio-core and anime.js load only
+ * the export's sound, the captions (video.md, 10), HyperFrames, the AI's video ops, audio-core and anime.js load only
  * for a video document or on use, never in Design's, Slides' (Website & App is the design
  * editor) or the PDF editor's first open: the build's first-open list and the preload's
  * opening list. The document model (video/model.ts) is every design's.
  */
 const videoOnlyModule =
-  /packages\/artboard\/src\/(?:components\/video\/|video\/(?!model\.ts)|export\/video\/audio-(?:plan|mix)\.ts|export\/hyperframes\/|agent\/video-(?:ops|audio)\.ts)|packages\/audio-core\/|node_modules\/(?:animejs|@?hyperframes)\//
+  /packages\/artboard\/src\/(?:components\/video\/|video\/(?!model\.ts)|export\/video\/(?:audio-(?:plan|mix|read)|captions|caption-frames)\.ts|export\/hyperframes\/|agent\/video-(?:ops|audio|captions)\.ts)|packages\/audio-core\/|node_modules\/(?:animejs|@?hyperframes)\//
 
 export function videoFirstOpenErrors(report, preload = {}) {
   const errors = []

@@ -312,11 +312,11 @@ export) writes the sounds into the video's sound track as the show plays them
   the page's end stops them; a page's background music is such a clip, at its volume and
   loop) and a video document's audio clips (only when every scene is exported, in order:
   they are on the whole video's clock).
-- `export/video/audio-mix.ts` reads each source once (built-in sounds rendered by
+- `export/video/audio-read.ts` reads each source once (built-in sounds rendered by
   `@gladoffice/music-core/sfx` at 48 kHz, files decoded by the browser at 48 kHz,
-  `@gladoffice/audio-core` resampling any other rate), places each sound with its volume,
-  linear fades, trim and loop, soft-limits the sum below 0 dBFS and cuts it at the
-  video's end. The mix is made a second at a time as the encoder takes it.
+  `@gladoffice/audio-core` resampling any other rate); `audio-mix.ts` places each sound
+  with its volume, linear fades, trim and loop, soft-limits the sum below 0 dBFS and cuts
+  it at the video's end. The mix is made a second at a time as the encoder takes it.
 - The encoder writes AAC in MP4 when `AudioEncoder.isConfigSupported` accepts it, else
   Opus (MP4 or WebM); no audio encoder is bundled. Without either, with MediaRecorder and
   for a GIF the file has no sound and the notice says so; a sound that cannot be decoded
