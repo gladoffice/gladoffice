@@ -2526,4 +2526,5 @@ export default {
   'Edit image in a new tab': 'Chỉnh sửa hình ảnh trong thẻ mới',
   'Edit in the Music editor': 'Chỉnh sửa trong trình chỉnh sửa nhạc',
   '{name} (edited)': '{name} (đã chỉnh sửa)',
+  'Edit in the Audio editor': 'Chỉnh sửa trong trình chỉnh sửa âm thanh',
 } satisfies Record<MessageKey, string>

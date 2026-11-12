@@ -8,7 +8,6 @@
 //   formatIcon({ ext: 'epub', size: 24 })            the small cut: no glyph, larger label
 //   formatIcon({ ext: 'heic', category: 'picture' }) a category for an extension not listed
 //   formatIcon({ ext: 'docx', label: false })        a blank page in the colour (chips)
-//   appTile({ kind: 'pdf' })                         the app's own kind tile
 //   kindTheme(colour)                                the accent shades a page needs
 import { GLYPHS, LETTERS, LETTER_CAP } from './format-icon-data'
 
@@ -72,22 +71,19 @@ for (const [cat, list] of Object.entries(EXTENSIONS))
 /** Labels that differ from the upper-cased extension (too long for a page). */
 const LABELS: Record<string, string> = { gladmusic: 'GLAD', musicxml: 'MXL', markdown: 'MD', sqlite: 'SQL' }
 
-/** a category's extensions, in their shade order */
-export const extensionsOf = (category: string): string[] => EXTENSIONS[category]?.split(' ') ?? []
-
 export const categoryOf = (ext: string): string => BY_EXT[canonical(ext)] ?? 'other'
 
 // --- colour helpers -------------------------------------------------------------------
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 const hex = (c: number[]) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')
 /** `amount` of `b` mixed into `a`. */
-export const mix = (a: string, b: string, amount: number) =>
+const mix = (a: string, b: string, amount: number) =>
   hex(rgb(a).map((v, i) => v + (rgb(b)[i]! - v) * amount))
 const luminance = (h: string) => {
   const [r, g, b] = rgb(h).map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
   return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
 }
-export const contrast = (a: string, b: string) => {
+const contrast = (a: string, b: string) => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
   return (hi! + 0.05) / (lo! + 0.05)
 }
@@ -136,7 +132,7 @@ const until = (color: string, to: string, against: string, ratio: number) => {
   return c
 }
 /** The fill of a page or tile: the base colour, darkened only as far as white text needs (4.5:1). */
-export const fillOf = (color: string, ratio = 4.5) => until(color, '#000000', '#ffffff', ratio)
+const fillOf = (color: string, ratio = 4.5) => until(color, '#000000', '#ffffff', ratio)
 /** Pages and tiles: a bright colour (amber) keeps its hue and takes dark ink instead of white. */
 const bright = (color: string) => contrast(color, '#ffffff') < 2.2
 const pageColours = (color: string, base = color) =>
@@ -202,7 +198,7 @@ const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ESC[c]!)
  * @param {string} [o.title]    accessible name; without it the icon is decorative
  * @param {string} [o.className]
  */
-export interface FormatIconOptions {
+interface FormatIconOptions {
   ext?: string
   category?: string
   size?: number
@@ -295,16 +291,6 @@ export const APPS: Record<string, { name: string; color: string; glyph: string |
   video: { name: 'Video', color: '#bcbdf3', glyph: 'film', viewer: true },
   model: { name: '3D model', color: '#f6bf8c', glyph: 'box', viewer: true },
 }
-/** A viewer's shades: the tile, the glyph on it, and the accents for light and dark chrome. */
-export function viewerPalette(kind: string) {
-  const base = APPS[kind]!.color
-  return {
-    base,
-    glyph: tone(base, base, 7),
-    accentLight: tone(base, '#ffffff', 5.5),
-    accentDark: tone(base, '#1e1e1e', 9, 0.01),
-  }
-}
 
 /** The app's kind tile: a rounded square in the kind colour with its white glyph. */
 function appTileBody(kind: string): string {
@@ -321,16 +307,10 @@ interface TileOptions {
   title?: string
   className?: string
 }
-export function appTile({ kind, size = 64, title, className = '' }: TileOptions): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="${esc(`tile ${className}`.trim())}" width="${size}" height="${size}" viewBox="0 0 24 24" ${a11yOf(title)}>${appTileBody(kind)}</svg>`
-}
 
 /** A Lucide glyph as a stroked 24-unit SVG in the current colour. */
 const GLYPH_PAINT =
   'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'
-export function glyph(name: string, size = 24): string {
-  return `<svg class="gl" width="${size}" height="${size}" viewBox="0 0 24 24" ${GLYPH_PAINT} aria-hidden="true">${GLYPHS[name] ?? ''}</svg>`
-}
 
 // --- the icon sheet (docs/spec/knowledge-site.md, Icons) -----------------------------------
 // A page refers to each icon with `<use href="#ki-…">`; the id encodes the icon's inputs, so
@@ -374,7 +354,7 @@ function symbolOf(id: string): string | undefined {
 }
 
 /** the ids an HTML text refers to with `<use href="#ki-…">`, in first-use order */
-export const iconRefs = (html: string) => [...new Set([...html.matchAll(/<use href="#(ki-[a-z0-9-]+)"/g)].map((m) => m[1]!))]
+const iconRefs = (html: string) => [...new Set([...html.matchAll(/<use href="#(ki-[a-z0-9-]+)"/g)].map((m) => m[1]!))]
 
 /**
  * The hidden sheet of every icon an HTML text refers to, each drawn once. An id no icon has

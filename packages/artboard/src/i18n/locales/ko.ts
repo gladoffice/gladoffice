@@ -2523,4 +2523,5 @@ export default {
   'Edit image in a new tab': '이미지를 새 탭에서 편집',
   'Edit in the Music editor': '음악 편집기에서 편집',
   '{name} (edited)': '{name}(편집됨)',
+  'Edit in the Audio editor': '오디오 편집기에서 편집',
 } satisfies Record<MessageKey, string>

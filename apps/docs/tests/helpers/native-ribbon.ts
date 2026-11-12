@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import './lazy-parts'
 import { flushSync, mount, unmount } from 'svelte'
 import { vi } from 'vitest'
 import type { Editor } from '@tiptap/core'

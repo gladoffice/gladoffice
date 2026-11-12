@@ -7,7 +7,7 @@
 export const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-export interface TextOptions {
+interface TextOptions {
   /** a page id's address, or undefined to show the label as plain text (a missing page) */
   page: (id: string) => string | undefined
 }

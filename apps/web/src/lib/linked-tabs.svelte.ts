@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Linked tabs, the shell's part (docs/spec/shell.md, Linked tabs): a tab opened on a part
- * of another tab's document (a picture, a page's music) whose Save writes it back there.
+ * of another tab's document (a picture, a page's music, a sound clip) whose Save writes it
+ * back there.
  * Loaded when an editor first opens one; the links live in memory only.
  */
 import { isPlatformCancellation, type EditorCapture } from '@gladoffice/platform'
@@ -70,13 +71,12 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
       pending.set(requestId, { hostId: host.id, resolve })
       host.send({ type: 'linked-save', requestId, linkId: link.linkId, file })
     })
-    const music = tab.kind === 'music'
+    const part = tab.kind === 'music' ? 'Music' : tab.kind === 'audio' ? 'Audio' : 'Picture'
     if (answer.outcome === 'gone') {
-      notify(
-        () => t(music ? 'linkedMusicGone' : 'linkedPictureGone', { document: host.title }),
-        true,
-        { label: () => t('saveAs'), run: () => void saveTab(tab, true) },
-      )
+      notify(() => t(`linked${part}Gone`, { document: host.title }), true, {
+        label: () => t('saveAs'),
+        run: () => void saveTab(tab, true),
+      })
       return false
     }
     if (answer.outcome === 'failed') throw new Error(answer.message || t('editorNotReady'))
@@ -85,7 +85,7 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
       await removeOwnRecovery(tab)
     }
     tab.send({ type: 'saved', file, clean: !tab.dirty })
-    notify(() => t(music ? 'linkedMusicUpdated' : 'linkedPictureUpdated'), false, {
+    notify(() => t(`linked${part}Updated`), false, {
       label: () => t('linkedUndo'),
       run: () => findTab(host.id)?.send({ type: 'linked-undo' }),
     })

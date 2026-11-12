@@ -2434,4 +2434,5 @@ export default {
   'Edit image in a new tab': '在新标签页中编辑图片',
   'Edit in the Music editor': '在音乐编辑器中编辑',
   '{name} (edited)': '{name}（已编辑）',
+  'Edit in the Audio editor': '在音频编辑器中编辑',
 } satisfies Record<MessageKey, string>

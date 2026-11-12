@@ -2491,4 +2491,5 @@ export default {
   'Edit image in a new tab': 'แก้ไขรูปภาพในแท็บใหม่',
   'Edit in the Music editor': 'แก้ไขในโปรแกรมแก้ไขดนตรี',
   '{name} (edited)': '{name} (แก้ไขแล้ว)',
+  'Edit in the Audio editor': 'แก้ไขในโปรแกรมแก้ไขเสียง',
 } satisfies Record<MessageKey, string>

@@ -22,7 +22,7 @@ export interface ReadResult {
   next?: number
 }
 
-export interface ViewerReader {
+interface ViewerReader {
   /** a short description of the file and what `read` accepts */
   info(): Promise<Record<string, unknown>>
   /** the part shown with the description when no part is asked for */
@@ -34,7 +34,7 @@ export interface ViewerReader {
 export const READ_CAP = 20_000
 
 /** an archive entry larger than this is never unpacked for reading */
-export const ENTRY_READ_LIMIT = 4 * 1024 * 1024
+const ENTRY_READ_LIMIT = 4 * 1024 * 1024
 
 function pageText(text: string, offset: number, limit: number): ReadResult {
   const end = offset + limit

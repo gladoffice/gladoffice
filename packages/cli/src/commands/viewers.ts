@@ -69,7 +69,7 @@ export const VIEWER_TOOLS: readonly ViewerTool[] = [
   },
 ]
 
-export const READ_OPTIONS: OptionDef[] = [
+const READ_OPTIONS: OptionDef[] = [
   { name: 'part', value: 'part', description: 'the part to read' },
   {
     name: 'offset',

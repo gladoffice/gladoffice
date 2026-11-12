@@ -13,7 +13,7 @@ import type { CanvasElement } from '../types'
 type OpenLinked = NonNullable<EditorContext['openLinked']>
 
 /** the element `id` on whichever page holds it now */
-function elementById(id: string): CanvasElement | undefined {
+export function elementById(id: string): CanvasElement | undefined {
   for (const page of editor.doc.pages) {
     const found = findElement(page, id)
     if (found) return found

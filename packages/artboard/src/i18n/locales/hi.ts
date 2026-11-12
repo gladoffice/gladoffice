@@ -2532,4 +2532,5 @@ export default {
   'Edit image in a new tab': 'इमेज को नए टैब में संपादित करें',
   'Edit in the Music editor': 'संगीत संपादक में संपादित करें',
   '{name} (edited)': '{name} (संपादित)',
+  'Edit in the Audio editor': 'ऑडियो संपादक में संपादित करें',
 } satisfies Record<MessageKey, string>

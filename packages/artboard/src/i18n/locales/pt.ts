@@ -2566,4 +2566,5 @@ export default {
   'Edit image in a new tab': 'Editar imagem em uma nova guia',
   'Edit in the Music editor': 'Editar no editor de música',
   '{name} (edited)': '{name} (editado)',
+  'Edit in the Audio editor': 'Editar no editor de áudio',
 } satisfies Record<MessageKey, string>

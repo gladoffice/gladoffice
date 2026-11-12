@@ -2469,4 +2469,5 @@ export default {
   'Edit image in a new tab': 'עריכת תמונה בכרטיסייה חדשה',
   'Edit in the Music editor': 'עריכה בעורך המוזיקה',
   '{name} (edited)': '{name} (נערך)',
+  'Edit in the Audio editor': 'עריכה בעורך האודיו',
 } satisfies Record<MessageKey, string>

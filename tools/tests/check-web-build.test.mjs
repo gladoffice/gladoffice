@@ -229,6 +229,31 @@ test("Docs first open holds no other language's dictionaries", () => {
     assert.deepEqual(checkModuleGraph(build(module)), [])
 })
 
+test('Docs first open holds none of the parts it loads on use', () => {
+  const build = (module) => ({
+    ...report([]),
+    firstOpen: { docs: ['assets/docs.js'] },
+    modules: { 'assets/docs.js': ['apps/docs/src/web/mount.ts', module] },
+  })
+  for (const module of [
+    'packages/docx-engine/src/metafile.ts',
+    'packages/docx-engine/src/tiff.ts',
+    'apps/docs/src/web-svelte/Insert.svelte',
+    'apps/docs/src/web-svelte/FontDialog.svelte',
+    'apps/docs/src/web-svelte/NavigationPane.svelte',
+    'node_modules/react/index.js',
+    'packages/pptx-engine/src/generate.ts',
+    'packages/templates/scripts/detect-lang.mjs',
+  ])
+    assert.match(checkModuleGraph(build(module)).join(), /Docs loads on use entered Docs first open/)
+  for (const module of [
+    'packages/docx-engine/src/image-decoders.ts',
+    'apps/docs/src/web-svelte/Find.svelte',
+    'apps/docs/src/web-svelte/Ribbon.svelte',
+  ])
+    assert.deepEqual(checkModuleGraph(build(module)), [])
+})
+
 test('Docs first open excludes the font subsetter and its WASM', () => {
   const build = {
     ...report([]),
@@ -586,6 +611,21 @@ test("an editor's likely files are prefetched for offline use and not part of it
   assert.match(
     preloadErrors(preload(['assets/a.js', 'assets/c.js']), sizeOf).join(),
     /likely list of docs names assets\/a\.js, which its opening downloads.*likely list of docs names assets\/c\.js, which its prefetch does not list/,
+  )
+})
+
+test("an editor's on-use files are prefetched for offline use and not part of its opening", () => {
+  const sizeOf = () => 1
+  const preload = (onUse) => ({
+    editors: { docs: ['assets/a.js', 'assets/b.js'] },
+    opening: { docs: ['assets/a.js'] },
+    onUse: { docs: onUse },
+    sizes: { 'assets/a.js': 1, 'assets/b.js': 1 },
+  })
+  assert.deepEqual(preloadErrors(preload(['assets/b.js']), sizeOf), [])
+  assert.match(
+    preloadErrors(preload(['assets/a.js', 'assets/c.js']), sizeOf).join(),
+    /on-use list of docs names assets\/a\.js, which its opening downloads.*on-use list of docs names assets\/c\.js, which its prefetch does not list/,
   )
 })
 

@@ -73,6 +73,9 @@ function sharedLibraryChunk(id: string): string | undefined {
   // what Docs and Code & Text load for work off the main thread: the Markdown converters
   // they and the e-book viewer load on use share the diagram languages with it
   if (offThread.test(path)) return 'off-thread'
+  // React's core, which only the editors written in React load: on its own, it stays out
+  // of the shared chunks Docs opens with (quality.md, Budgets)
+  if (reactCore.test(path)) return 'react'
   // the File menu, the quick-access group beside it with its icons and the icon component
   // they draw with: every editor's opening loads them all, so one request instead of several
   return fileMenuParts.test(path) ? 'FileMenu' : undefined
@@ -80,6 +83,8 @@ function sharedLibraryChunk(id: string): string | undefined {
 const svelteRuntime =
   /\/node_modules\/(?:svelte\/src\/(?:internal\/(?:client|shared)\/|internal\/flags\/index\.js|attachments\/|store\/|legacy\/legacy-client\.js|reactivity\/create-subscriber\.js|(?:constants|utils|escaping|index-client)\.js)|esm-env\/|clsx\/)/
 const preloadHelper = '\0vite/preload-helper.js'
+const reactCore =
+  /\/node_modules\/react\/(?:index|jsx-runtime|cjs\/react(?:-jsx-runtime)?\.production)\.js/
 const shellLanguage = /\/packages\/i18n\/src\/(?:index|key-names)\.ts$/
 const offThread =
   /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/timed-worker\.ts$|\/node_modules\/w3c-keyname\//
@@ -158,6 +163,30 @@ const pdfOutput = [
   { module: /\/packages\/pdf-text\/src\//, why: 'embeds the fonts of an exported PDF' },
   { module: /\/node_modules\/modern-screenshot\//, why: 'draws pages for PDF and PNG export' },
 ]
+/**
+ * What an open editor loads on first use, never at its opening, and very likely soon: the
+ * idle preload fetches it first for the editors of open tabs, on an unmetered connection
+ * only (docs/spec/shell.md, Idle preload of the main editors). Same form as below.
+ */
+const onUseAfterOpen: Record<string, { module: RegExp; why: string }[]> = {
+  docs: [
+    {
+      module:
+        /\/apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab)\.svelte$/,
+      why: 'the ribbon tabs other than Home (Ribbon.svelte)',
+    },
+    {
+      module:
+        /\/apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasteSpecial|StyleDialog|CropDialog)\.svelte$/,
+      why: 'the dialogs (docs-dialogs.ts); not the password prompt, which only an encrypted file needs',
+    },
+    {
+      module:
+        /\/apps\/docs\/src\/web-svelte\/(?:NavigationPane|CommentsPanel|StylesPane|ComparePanel)\.svelte$/,
+      why: 'the side panels (docs-panels.ts); not Markdown tools, which only a Markdown file shows',
+    },
+  ],
+}
 const likelyAfterOpen: Record<string, { module: RegExp; why: string }[]> = {
   docs: [
     { module: /\/apps\/docs\/src\/web\/pdf-export\//, why: 'Print and Export as PDF (File menu)' },
@@ -565,11 +594,11 @@ function staticOutput(): Plugin {
           ),
           sheets: sheetsOpening,
         }
-        const likelyAssets: Record<string, string[]> = {}
-        for (const [kind, rules] of Object.entries(likelyAfterOpen)) {
-          const likely: string[] = []
-          const pending = [...openingAssets[kind]!]
-          const seen = new Set(pending)
+        // the lazy chunks reached from `start` that match `rules`, with their static imports
+        const lazyParts = (rules: { module: RegExp }[], start: string[]) => {
+          const parts: string[] = []
+          const pending = [...start]
+          const seen = new Set(start)
           while (pending.length) {
             const chunk = bundle[pending.pop()!]
             if (chunk?.type !== 'chunk') continue
@@ -581,14 +610,24 @@ function staticOutput(): Plugin {
               for (const file of chunksFor(bundle, lazy))
                 if (/\.(?:js|css|wasm)$/.test(file) && !seen.has(file)) {
                   seen.add(file)
-                  likely.push(file)
+                  parts.push(file)
                   pending.push(file)
                 }
             }
           }
+          return parts
+        }
+        const likelyAssets: Record<string, string[]> = {}
+        const onUseAssets: Record<string, string[]> = {}
+        for (const [kind, rules] of Object.entries(likelyAfterOpen)) {
+          const opening = openingAssets[kind]!
+          const likely = lazyParts(rules, opening)
           likelyAssets[kind] = likely
+          // the on-use parts (onUseAfterOpen above) also start from the likely ones
+          const onUse = lazyParts(onUseAfterOpen[kind] ?? [], [...opening, ...likely])
+          if (onUse.length) onUseAssets[kind] = onUse
           // the installed app's offline copy holds them too
-          for (const file of likely)
+          for (const file of [...likely, ...onUse])
             if (!editorAssets[kind]!.includes(file)) editorAssets[kind]!.push(file)
         }
         // Vite worker binaries are emitted assets and may not appear in the
@@ -611,6 +650,7 @@ function staticOutput(): Plugin {
           ...Object.values(editorAssets),
           ...Object.values(firstOpenAssets),
           ...Object.values(likelyAssets),
+          ...Object.values(onUseAssets),
           ...Object.values(openingAssets),
         ]) {
           for (const file of [...files]) {
@@ -633,6 +673,8 @@ function staticOutput(): Plugin {
             // what an opened editor fetches while idle (docs/spec/shell.md, No editor
             // before the first open)
             likely: likelyAssets,
+            // what an open editor loads on first use, fetched first by the idle preload
+            onUse: onUseAssets,
             sizes: Object.fromEntries(
               [...new Set(Object.values(editorAssets).flat())].map((file) => {
                 const entry = bundle[file]!

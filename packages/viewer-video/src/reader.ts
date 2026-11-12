@@ -13,7 +13,7 @@ const CONTAINERS: Record<string, string> = {
   webm: 'WebM',
 }
 
-export interface VideoMeta {
+interface VideoMeta {
   name: string
   /** bytes */
   size: number
@@ -22,7 +22,7 @@ export interface VideoMeta {
   width: number
   height: number
 }
-export interface VideoTracks {
+interface VideoTracks {
   frameRate?: number
   tracks: Record<string, unknown>[]
 }
