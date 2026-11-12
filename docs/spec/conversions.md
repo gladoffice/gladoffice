@@ -275,7 +275,8 @@ E2E (`e2e/web/code-convert.spec.ts`): `a JSON file saves as YAML and reopens as 
 - **Save As JSON** (`saveFormat_json`, in every workbook's Save as type list, after its
   package format): the active sheet's used range as an array of objects keyed by the
   first row (a blank heading is named by its column letter, a repeated one numbered:
-  `Name 2`; numbers and booleans typed, other cells as displayed, empty cells left out),
+  `Name 2`; numbers and booleans typed (the text TRUE or FALSE, which is how a boolean arrives through
+  the CSV path, counts as a boolean), other cells as displayed, empty cells left out),
   indented by two spaces, UTF-8 without a byte-order mark. Like CSV it keeps only the
   active sheet's values, so the CSV/TSV loss warning (Save as JSON? / Save as .xlsx)
   asks first. A workbook saved as JSON reopens on the saved file in Sheets (shell.md,

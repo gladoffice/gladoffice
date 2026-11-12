@@ -34,12 +34,11 @@ test('a GBK text file opens readable and the status bar pickers change the encod
   await menu.locator('[data-value="LF"]').click()
   await expect(endings).toHaveText('LF')
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
-  const saved = await saveDownload(page, info, 'cities-gbk.txt')
-  expect(decodeTextAs(saved.bytes, 'gb18030').text).toBe(text.replace(/\r\n/g, '\n'))
-
-  // Reopen with encoding is closed once the text is edited
+  // Reopen with encoding is closed while the text has an unsaved edit
   await encoding.click()
   await expect(menu.locator('[data-group="reopen"] [data-value="big5"]')).toBeDisabled()
   await page.keyboard.press('Escape')
   await expect(menu).toHaveCount(0)
+  const saved = await saveDownload(page, info, 'cities-gbk.txt')
+  expect(decodeTextAs(saved.bytes, 'gb18030').text).toBe(text.replace(/\r\n/g, '\n'))
 })
