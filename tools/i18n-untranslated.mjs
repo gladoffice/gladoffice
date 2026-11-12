@@ -122,6 +122,7 @@ export const SETS = [
   { en: 'packages/ebook/src/locales/en.ts', dir: 'packages/ebook/src/locales' },
   { en: 'packages/viewer-archive/src/locales/en.ts', dir: 'packages/viewer-archive/src/locales' },
   { en: 'packages/viewer-font/src/locales/en.ts', dir: 'packages/viewer-font/src/locales' },
+  { en: 'packages/viewer-hex/src/locales/en.ts', dir: 'packages/viewer-hex/src/locales' },
   { en: 'packages/viewer-email/src/locales/en.ts', dir: 'packages/viewer-email/src/locales' },
   { en: 'packages/viewer-calendar/src/locales/en.ts', dir: 'packages/viewer-calendar/src/locales' },
   { en: 'packages/viewer-notebook/src/locales/en.ts', dir: 'packages/viewer-notebook/src/locales' },

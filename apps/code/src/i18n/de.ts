@@ -18,8 +18,7 @@ export default {
   previewOf: 'Vorschau von {name}',
   remoteNotLoaded: 'In dieser Vorschau werden keine Inhalte von anderen Websites geladen.',
   editorLabel: 'Text von {name}',
-  notText:
-    '„{name}“ ist keine Textdatei in UTF-8 oder UTF-16 und kann daher hier nicht bearbeitet werden.',
+  notText: '„{name}“ ist keine Textdatei und kann hier nicht bearbeitet werden.',
   copyErrorDetails: 'Fehlerdetails kopieren',
   previewTooLarge: 'Die Datei ist zu groß für die Vorschau (maximal {limit} MB).',
   previewTooComplex:
@@ -50,13 +49,14 @@ export default {
   aiReadLines: 'Zeilen {from}–{to} gelesen',
   aiReadPastEnd: 'Über das Dateiende hinaus gelesen',
   aiRenderedPreview: 'Vorschau gerendert',
-  encodingPicker: 'Encoding',
-  reopenWithEncoding: 'Reopen with encoding',
-  saveWithEncoding: 'Save with encoding',
-  lineEndingPicker: 'Line endings',
-  notInEncoding: 'Some characters do not exist in {encoding}; saved as UTF-8',
-  convertFailed: 'Not saved as {format}: {reason}',
-  convertCsvRecords: 'CSV needs a list of records (an array of objects or of arrays).',
-  convertTomlObject: 'TOML needs an object at the top level.',
-  convertXmlName: '“{name}” cannot be an XML name.',
+  encodingPicker: 'Codierung',
+  reopenWithEncoding: 'Mit Codierung erneut öffnen',
+  saveWithEncoding: 'Mit Codierung speichern',
+  lineEndingPicker: 'Zeilenenden',
+  notInEncoding: 'Einige Zeichen gibt es in {encoding} nicht; als UTF-8 gespeichert',
+  convertFailed: 'Nicht als {format} gespeichert: {reason}',
+  convertCsvRecords:
+    'CSV benötigt eine Liste von Datensätzen (ein Array aus Objekten oder Arrays).',
+  convertTomlObject: 'TOML benötigt auf oberster Ebene ein Objekt.',
+  convertXmlName: '„{name}“ kann kein XML-Name sein.',
 } satisfies CodeStrings

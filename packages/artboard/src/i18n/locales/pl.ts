@@ -22,8 +22,8 @@ export default {
   // ── animation
   none: 'brak',
   // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
-  'Paste data': 'Paste data',
-  'No table on the clipboard': 'No table on the clipboard',
+  'Paste data': 'Wklej dane',
+  'No table on the clipboard': 'Brak tabeli w schowku',
   // ── canvas
   'Your page is empty': 'Twoja strona jest pusta',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2552,10 +2552,10 @@ export default {
     'Muzyka zaczyna się razem ze stroną w trybie „Prezentuj” i w wyeksportowanej witrynie.',
   'Rendering…': 'Renderowanie…',
   'The music could not be added.': 'Nie udało się dodać muzyki.',
-  'Handouts (Word)': 'Handouts (Word)',
-  'Slides with their notes': 'Slides with their notes',
+  'Handouts (Word)': 'Materiały dla uczestników (Word)',
+  'Slides with their notes': 'Slajdy wraz z notatkami',
   Word: 'Word',
-  'Editable document (.docx)': 'Editable document (.docx)',
+  'Editable document (.docx)': 'Edytowalny dokument (.docx)',
   'Edit picture in a new tab': 'Edytuj obraz w nowej karcie',
   'Edit in the Music editor': 'Edytuj w edytorze muzyki',
 } satisfies Record<MessageKey, string>

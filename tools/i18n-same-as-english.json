@@ -855,6 +855,24 @@
   "apps/web/src/i18n|label_ebook": ["it", "id", "nl", "pl", "pt"],
   "apps/web/src/i18n|label_email": ["it", "id", "ms", "vi"],
   "apps/web/src/i18n|label_font": ["id"],
+  "apps/web/src/i18n|label_hex": [
+    "fr",
+    "de",
+    "es",
+    "pt",
+    "it",
+    "nl",
+    "pl",
+    "cs",
+    "ru",
+    "ar",
+    "he",
+    "hi",
+    "th",
+    "vi",
+    "id",
+    "ms"
+  ],
   "apps/web/src/i18n|label_notebook": ["fr", "de", "cs", "it", "id", "zh", "pt", "nl", "vi"],
   "apps/web/src/i18n|label_sheets": ["nl", "id"],
   "apps/web/src/i18n|label_video": ["de", "cs", "it", "id", "ms", "nl", "vi"],
@@ -881,7 +899,11 @@
   ],
   "apps/web/src/i18n|offline": ["de", "pt", "it", "nl", "pl", "id"],
   "apps/web/src/i18n|privacyLink": ["it", "nl"],
+  "apps/web/src/i18n|saveFormat_json": "*",
   "apps/web/src/i18n|saveFormat_rtf": ["it", "nl", "id"],
+  "apps/web/src/i18n|saveFormat_toml": "*",
+  "apps/web/src/i18n|saveFormat_xml": "*",
+  "apps/web/src/i18n|saveFormat_yaml": "*",
   "apps/web/src/i18n|size_posterA3": ["de", "it", "nl", "id", "ms"],
   "apps/web/src/i18n|sortByName": ["de"],
   "apps/web/src/i18n|versionLabel": ["fr", "de"],
@@ -1051,6 +1073,7 @@
   "packages/artboard/src/i18n/locales|gradient": ["pl"],
   "packages/artboard/src/i18n/locales|H": ["fr", "de", "nl"],
   "packages/artboard/src/i18n/locales|Halftone": ["id", "ms"],
+  "packages/artboard/src/i18n/locales|Handouts (Word)": ["nl"],
   "packages/artboard/src/i18n/locales|Hei / Gothic": [
     "de",
     "es",
@@ -2349,5 +2372,6 @@
     "ms"
   ],
   "packages/picture-editor/src/locales|text": ["de", "cs"],
-  "packages/picture-editor/src/locales|tolerance": ["cs"]
+  "packages/picture-editor/src/locales|tolerance": ["cs"],
+  "packages/viewer-hex/src/locales|type": ["nl"]
 }

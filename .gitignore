@@ -94,6 +94,7 @@ packages/templates/.render/
 /packages/ebook/src/locales/zh-TW.ts
 /packages/viewer-archive/src/locales/zh-TW.ts
 /packages/viewer-font/src/locales/zh-TW.ts
+/packages/viewer-hex/src/locales/zh-TW.ts
 /packages/viewer-email/src/locales/zh-TW.ts
 /packages/viewer-calendar/src/locales/zh-TW.ts
 /packages/viewer-notebook/src/locales/zh-TW.ts

@@ -67,6 +67,7 @@ export const OPTIONAL_UI_SOURCES = [
   'packages/ebook/src/locales/zh.ts',
   'packages/viewer-archive/src/locales/zh.ts',
   'packages/viewer-font/src/locales/zh.ts',
+  'packages/viewer-hex/src/locales/zh.ts',
   'packages/viewer-email/src/locales/zh.ts',
   'packages/viewer-calendar/src/locales/zh.ts',
   'packages/viewer-notebook/src/locales/zh.ts',

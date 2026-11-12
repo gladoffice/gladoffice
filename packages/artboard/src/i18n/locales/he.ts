@@ -22,8 +22,8 @@ export default {
   // ── animation
   none: 'ללא',
   // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
-  'Paste data': 'Paste data',
-  'No table on the clipboard': 'No table on the clipboard',
+  'Paste data': 'הדבקת נתונים',
+  'No table on the clipboard': 'אין טבלה בלוח ההעתקה',
   // ── canvas
   'Your page is empty': 'העמוד שלך ריק',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2461,10 +2461,10 @@ export default {
     'המוזיקה מתחילה עם העמוד ב״הצגה״ ובאתר המיוצא.',
   'Rendering…': 'מעבד…',
   'The music could not be added.': 'לא ניתן להוסיף את המוזיקה.',
-  'Handouts (Word)': 'Handouts (Word)',
-  'Slides with their notes': 'Slides with their notes',
+  'Handouts (Word)': 'דפי עזר (Word)',
+  'Slides with their notes': 'שקופיות עם ההערות שלהן',
   Word: 'Word',
-  'Editable document (.docx)': 'Editable document (.docx)',
+  'Editable document (.docx)': 'מסמך הניתן לעריכה (.docx)',
   'Edit picture in a new tab': 'עריכת תמונה בכרטיסייה חדשה',
   'Edit in the Music editor': 'עריכה בעורך המוזיקה',
 } satisfies Record<MessageKey, string>

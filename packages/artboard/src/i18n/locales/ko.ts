@@ -22,8 +22,8 @@ export default {
   // ── animation
   none: '없음',
   // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
-  'Paste data': 'Paste data',
-  'No table on the clipboard': 'No table on the clipboard',
+  'Paste data': '데이터 붙여넣기',
+  'No table on the clipboard': '클립보드에 표가 없습니다',
   // ── canvas
   'Your page is empty': '페이지가 비어 있습니다',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2513,10 +2513,10 @@ export default {
     '음악은 “발표”와 내보낸 사이트에서 페이지와 함께 시작됩니다.',
   'Rendering…': '렌더링 중…',
   'The music could not be added.': '음악을 추가할 수 없습니다.',
-  'Handouts (Word)': 'Handouts (Word)',
-  'Slides with their notes': 'Slides with their notes',
+  'Handouts (Word)': '유인물 (Word)',
+  'Slides with their notes': '슬라이드와 노트',
   Word: 'Word',
-  'Editable document (.docx)': 'Editable document (.docx)',
+  'Editable document (.docx)': '편집 가능한 문서 (.docx)',
   'Edit picture in a new tab': '이미지를 새 탭에서 편집',
   'Edit in the Music editor': '음악 편집기에서 편집',
 } satisfies Record<MessageKey, string>
