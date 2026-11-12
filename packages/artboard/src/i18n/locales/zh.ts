@@ -2554,6 +2554,7 @@ export default {
     '{count, plural, other {已导入 # 条字幕}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': '速度（×）',
+  'Turn speed (°/s)': 'Turn speed (°/s)',
   Mute: '静音',
   'Split at the playhead': '在播放头处分割',
   'Split at the playhead (S)': '在播放头处分割 (S)',

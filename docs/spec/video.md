@@ -762,7 +762,17 @@ its model's animation plays and its camera turns while it is shown.
 - **Adding.** Elements › 3D models (Insert 3D model, From the model library), as in Design
   and Slides; no new control. It takes no time of its own: it shows for the whole scene
   until its time bar is trimmed (section 3). Which animation plays is chosen in the 3D
-  editor (Edit in 3D editor); `turn` is set by the AI (`setModel3dCamera`, `turn`).
+  editor (Edit in 3D editor); `turn` is set by the AI (`setModel3dCamera`, `turn`) or in
+  the toolbar.
+- **Turn speed** (owner decision, 2026-11-12): selected in a video document, a 3D model's
+  toolbar (`Model3dControls`) shows a number field "Turn speed (°/s)"
+  (`components/video/TurnField.svelte`, loaded only in a video document): the element's
+  `turn` in degrees a second, −360 to 360 (`clampTurn`; a value beyond is clamped), 0 for
+  no turn (the field then removes `turn`). A change is one undo step, through the AI's own
+  op (`applyModel3dOp`, `setModel3dCamera` with `turn`, loaded when the value changes).
+  Every output follows it: the preview stage, the MP4, WebM and GIF exports and the HTML
+  and HyperFrames exports; a model with turn 0 and no animation stays its poster in all of
+  them.
 - **Clock.** Its motion runs from its `time.start` (else its group's, else the scene's
   start); an entrance still plays over it, as over any element. A 3D model that neither
   animates nor turns (`modelMoves`) is its poster, as in a deck.
@@ -815,6 +825,8 @@ Acceptance (`export/video/model3d.test.ts`, `components/video/stage-model3d.test
 `tools/tests/check-web-build.test.mjs`): `a moving 3D model in a video is a layer of its
 own with its clock`, `a still 3D model and a 3D model in a deck stay in their layer`,
 `a 3D clip's frame is drawn at its seconds on its clock and its poster before`,
+`the Turn speed field sets a 3D clip's turn in one undo step and only in a video`
+(`components/video/turn-field.test.ts`), `every export follows a 3D clip's turn speed`,
 `a 3D clip that cannot open draws its poster with the notice`, `the preview stage draws
 a moving 3D model's frame at the stage's time over its poster`, `three.js and the 3D clip
 stay out of a video's first open`, `the exported viewer plays what the 3D editor plays, with

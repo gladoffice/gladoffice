@@ -2669,6 +2669,7 @@ export const en = {
   '{count, plural, one {Imported # caption} other {Imported # captions}}': '{count, plural, one {Imported # caption} other {Imported # captions}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Speed (×)',
+  'Turn speed (°/s)': 'Turn speed (°/s)',
   'Mute': 'Mute',
   'Split at the playhead': 'Split at the playhead',
   'Split at the playhead (S)': 'Split at the playhead (S)',

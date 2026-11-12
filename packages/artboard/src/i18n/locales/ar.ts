@@ -2607,6 +2607,7 @@ export default {
     '{count, plural, zero {تم استيراد # ترجمة} one {تم استيراد ترجمة واحدة} two {تم استيراد ترجمتين} few {تم استيراد # ترجمات} many {تم استيراد # ترجمة} other {تم استيراد # ترجمة}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'السرعة (×)',
+  'Turn speed (°/s)': 'Turn speed (°/s)',
   Mute: 'كتم الصوت',
   'Split at the playhead': 'تقسيم عند رأس التشغيل',
   'Split at the playhead (S)': 'تقسيم عند رأس التشغيل (S)',

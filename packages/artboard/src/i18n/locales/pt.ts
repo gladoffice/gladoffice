@@ -2691,6 +2691,7 @@ export default {
     '{count, plural, one {# legenda importada} many {# legendas importadas} other {# legendas importadas}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Velocidade (×)',
+  'Turn speed (°/s)': 'Turn speed (°/s)',
   Mute: 'Silenciar',
   'Split at the playhead': 'Dividir no cursor de reprodução',
   'Split at the playhead (S)': 'Dividir no cursor de reprodução (S)',
