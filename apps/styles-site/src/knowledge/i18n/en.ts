@@ -17,7 +17,7 @@ export default {
 
   // buttons ("Open <App name>", owner 2026-11-12, design/STATE.md)
   openApp: 'Open {app}',
-  openFormat: 'Open a {format} file',
+  openFormat: 'Open {format} files',
 
   // the GladOffice line (owner, 2026-11-12) and the four promises of an app page
   // (README.md "No account, application server, advertising or analytics";
@@ -74,7 +74,7 @@ export default {
   // the end call of each page type
   endApp: 'Ready when you are',
   endAppText: 'No download needed to start. Open a file and it stays on your device.',
-  endFormat: 'Open a {format} file',
+  endFormat: 'Open {format} files',
   endFormatText: 'It opens in your browser and stays on your device.',
   endConvert: 'Convert your file',
   endConvertText: 'It opens in your browser and the result is saved on your device.',
