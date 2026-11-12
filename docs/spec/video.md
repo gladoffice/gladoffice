@@ -266,7 +266,8 @@ sounds.ts`), a video element's own sound staying on its clip.
   in MP4 where `AudioEncoder.isConfigSupported` accepts it, else Opus (MP4 or WebM). No
   encoder is bundled (no LGPL AAC or MP3 package). Where no audio codec can be encoded,
   the video is written without sound and the notice says so. The MediaRecorder fallback
-  and GIF have no sound; the notice says so. The Export dialog has **Sound** (on by
+  and the animated images (GIF, APNG, WebP: editors.md, Video and animated GIF export)
+  have no sound; the notice says so. The Export dialog has **Sound** (on by
   default when the document has any sound).
 - **Pages:** choosing Video or GIF in a video document's Export dialog picks all its scenes
   (All); Current page then exports only the scene on screen

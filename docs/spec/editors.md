@@ -5325,7 +5325,10 @@ deck, a design or a video template exports as a video or an animated GIF that pl
 the show plays.
 
 - **Where:** the Export dialog of decks and designs (not websites and apps) has two more
-  formats, **Video** (MP4 or WebM, chosen in the dialog; MP4 first) and **Animated GIF**.
+  formats, **Video** (MP4 or WebM, chosen in the dialog; MP4 first) and **Animated GIF**,
+  whose Export as also writes **APNG** (an animated PNG: full colour and alpha, larger) and
+  **WebP** (an animated WebP: full colour, smaller; offered only where the browser can
+  encode WebP, not in Safari), with the GIF's options (owner decision, 2026-11-12).
   Options: resolution (720p or 1080p: the short side of the frame, the long side follows
   the page's shape; designs also have **Page size**, the page's own pixels capped at
   3840 × 2160), frame rate (30 or 60 fps; a GIF 10 or 15 fps), seconds per page (3, 5, 8
@@ -5392,9 +5395,16 @@ the show plays.
   MediaRecorder records the frames in real time (MP4 or WebM, whatever it records; the
   progress says it is real time). Without either the dialog says the browser cannot
   export video. GIFs are palette-quantised per frame (gifenc, MIT), loop forever, and
-  merge identical frames into one longer frame. No encoder is bundled (no x264,
-  OpenH264, fdk-aac or ffmpeg.wasm), and the encoder code is loaded only when a video
-  or GIF is exported.
+  merge identical frames into one longer frame. An APNG or animated WebP is written by our
+  own writer (`export/video/animated-image.ts`, loaded only for those formats) from the
+  browser's own PNG or WebP encoding of each frame (`convertToBlob`, `toBlob`): an APNG
+  from the frames' PNG chunks with `acTL`, `fcTL` and `fdAT` (delays in frames over the
+  frame rate), a WebP as a RIFF with `VP8X`, `ANIM` and one `ANMF` per frame around each
+  frame's `VP8`, `VP8L` or `ALPH` data (durations in ms, rounded so they add up to the
+  length); both loop forever and merge identical frames, like a GIF, and have no sound
+  (the notice says so). No encoder is bundled (no x264, OpenH264, fdk-aac or
+  ffmpeg.wasm), and the encoder code is loaded only when a video, GIF, APNG or WebP is
+  exported.
 - **Responsive and bounded:** the frames are composited and encoded in a worker on an
   `OffscreenCanvas` where the browser has both (the page asks the main thread for each
   page's layers, one page ahead); otherwise on the page, yielding between frames. Frames
@@ -5408,7 +5418,10 @@ the show plays.
 transitions`, `the seconds per page apply only to pages without their own time`,
   `the same document gives the same frames twice and out of order`, `a frame composites
 the sampler's numbers`, `the encoder is MP4 H.264 when supported, else WebM, else
-MediaRecorder, else none`, `a GIF merges identical frames and loops`, `a 3-slide animated
+MediaRecorder, else none`, `a GIF merges identical frames and loops`, `an APNG has a frame
+per change with its delay, loops and keeps the size`, `an animated WebP has a frame per change
+with its duration, loops and keeps the size`, `an animated deck exports to APNG and animated
+WebP of the planned length` (E2E), `a 3-slide animated
 deck exports to MP4 and WebM with the planned duration, frame count and the sampler's
 frames` (E2E), `a mobile-video template exports to video` (E2E), `Cancel stops a video
 export and saves nothing` (E2E), `a frame draws filters, polygon clips, soft masks, pieces and
