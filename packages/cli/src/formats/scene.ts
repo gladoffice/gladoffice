@@ -90,24 +90,6 @@ export async function openScene(bytes: Uint8Array, path: string): Promise<SceneD
   }
 }
 
-/**
- * The scene as GLB. three.js's exporter reads its blobs with the global FileReader; once
- * another command has installed jsdom (src/dom.ts), that is jsdom's, which refuses Node's
- * Blob. For the save, the global is taken away so the core puts its Node reader there, and
- * then jsdom's is put back.
- */
-export async function saveScene(doc: SceneDoc): Promise<Uint8Array> {
-  const g = globalThis as { FileReader?: unknown }
-  const dom = Object.getOwnPropertyDescriptor(g, 'FileReader')
-  if (!dom?.configurable) return doc.save()
-  delete g.FileReader
-  try {
-    return await doc.save()
-  } finally {
-    Object.defineProperty(g, 'FileReader', dom)
-  }
-}
-
 export function newScene(): SceneDoc {
   return SceneDoc.create(sceneRecipes.build ? { buildRecipe: sceneRecipes.build } : {})
 }
