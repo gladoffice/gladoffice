@@ -53,7 +53,7 @@ async function produce(
 ): Promise<Converted> {
   const bytes = readInput(input)
   const title = basename(input, extname(input))
-  if (to === 'epub') return toEpub(input, from, title)
+  if (to === 'epub') return toEpub(input, from, title, ctx)
   if (from === 'epub') {
     const { openEpub, epubToBook } = await import('./epub')
     const { book, dropped } = await epubToBook(await openEpub(bytes), { kindle: true })
@@ -124,7 +124,12 @@ async function produce(
 }
 
 /** Markdown and Word documents as EPUB: their HTML through the e-book package's EPUB export */
-async function toEpub(input: string, from: string, title: string): Promise<Converted> {
+async function toEpub(
+  input: string,
+  from: string,
+  title: string,
+  ctx: CommandContext,
+): Promise<Converted> {
   let html: string
   if (from === 'docx') {
     const { openDocument, closeDocument, documentHtml, notesHtml } = await import('./docx')
@@ -140,6 +145,16 @@ async function toEpub(input: string, from: string, title: string): Promise<Conve
     const page = await markdownToHtml(new TextDecoder().decode(readInput(input)), title)
     html = /<body>([\s\S]*)<\/body>/.exec(page)?.[1] ?? page
   }
+  // the EPUB embeds only data: and blob: pictures: files beside the source become data URLs
+  const { inlineLocalImages } = await import('./markdown')
+  const inlined = await inlineLocalImages(html, { file: input, ctx })
+  html = inlined.html
+  if (inlined.dropped.length)
+    ctx.warn({
+      code: 'pictures_dropped',
+      message: `${inlined.dropped.length} picture(s) could not be read and are left out with their alt text: ${inlined.dropped.slice(0, 3).join(', ')}${inlined.dropped.length > 3 ? ', …' : ''}`,
+      suggestion: 'put the pictures next to the source file, or embed them as data: URLs',
+    })
   await ensureDom()
   const { htmlToBook } = await import('@gladoffice/ebook/html-epub')
   const { writeEpub } = await import('@gladoffice/ebook/epub-write')

@@ -72,6 +72,13 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   `markdown formulas render with self-hosted fonts`,
   `mermaid diagrams render as images; a broken one shows its error`, and
   `a Markdown file exports as a Word document with editable equations`.
+- **Conversion matrix.** Every `gladoffice convert` route (`ROUTES`) runs on a small real file
+  from `e2e/fixtures/conversion-matrix/` (its README says how each was made) and its output
+  is checked on its own terms: the zip and every XML part parse, the EPUB's OPF and spine
+  resolve, and the key content survives (a heading, a table cell, a picture, the counts).
+  A route added to `ROUTES` without a row fails. Acceptance: `every ROUTES pair has a row`
+  and one test per route (`packages/cli/tests/conversion-matrix.test.ts`, in
+  `bun run test:all`); conversions.md, CLI matrix.
 - **Parity suite.** The `e2e/web` cases present at tag `legacy-web-v0` are the parity
   suite. They keep passing, with only selector changes, through every phase.
 - **Timing under load.** A performance budget in a unit test measures the test process's

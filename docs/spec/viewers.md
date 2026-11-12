@@ -273,7 +273,8 @@ file and may run the viewer's Save As conversions; it never changes the file.
   `XMLSerializer` and `document`, so `.mobi`, `.azw3` and `.azw` answer `unsupported`. An
   archive entry over 4 MB is never unpacked for reading. EML → EML is a copy, so `convert`
   offers MSG → EML only; MSG reads with `cfb`, the HTML export of a notebook and the EPUB
-  export of Markdown and DOCX run under the CLI's jsdom; an EPUB's WebP and AVIF pictures
+  export of Markdown and DOCX run under the CLI's jsdom (a picture beside the source file is
+  embedded, one that cannot be read warns `pictures_dropped`; conversions.md, CLI matrix); an EPUB's WebP and AVIF pictures
   are left out of the AZW3 with a warning (no canvas to redraw them).
 
 Acceptance:

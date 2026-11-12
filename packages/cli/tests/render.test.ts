@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PNG } from 'pngjs'
 import { findBrowser } from '../src/formats/diagrams'
+import { renderCommand } from '../src/commands/render'
 import { imageBlocks } from '../src/mcp/run'
 import { INLINE_BYTES, INLINE_LONG_SIDE } from '../src/formats/png'
 import { run, tempDir, writeMinimalPdf } from './helpers'
@@ -105,6 +106,12 @@ describe('gladoffice render', () => {
     const noOut = await run(['render', writeMinimalPdf(join(dir, 'a.pdf')), '--json'])
     expect(noOut.code).toBe(1)
     expect(noOut.json().message).toContain('--out')
+  })
+
+  it('the --scale help gives the page size a 16:9 deck renders at (the Slides import, 1920 px)', () => {
+    const scale = renderCommand.options!.find((o) => o.name === 'scale')!.description
+    expect(scale).toContain('1920 px for a 16:9 .pptx slide')
+    expect(scale).not.toContain('1280')
   })
 
   it('render draws a deck and a design with the editor renderer in a local browser', async () => {

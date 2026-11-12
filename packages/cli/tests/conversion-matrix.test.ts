@@ -1,0 +1,513 @@
+// SPDX-License-Identifier: Apache-2.0
+// The conversion matrix of `gladoffice convert` (docs/spec/conversions.md, CLI matrix): every
+// route of ROUTES runs on a small real file from e2e/fixtures/conversion-matrix (README there
+// says how each was made) and the output is checked on its own terms: the zip and every XML
+// part parse, the EPUB's OPF and spine resolve, the key content (a heading, a table cell, a
+// picture, the counts) survived. The routes the CLI refuses name the command that does work.
+import { copyFileSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { strFromU8, unzipSync } from 'fflate'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { ROUTES } from '../src/commands/convert'
+import { ensureDom } from '../src/dom'
+import { run, tempDir } from './helpers'
+
+const REPO = resolve(__dirname, '../../..')
+const FX = join(REPO, 'e2e/fixtures/conversion-matrix')
+const fx = (name: string) => join(FX, name)
+const repo = (path: string) => join(REPO, path)
+
+type Files = Record<string, Uint8Array>
+const zip = (path: string): Files => unzipSync(new Uint8Array(readFileSync(path)))
+const text = (path: string) => readFileSync(path, 'utf8')
+const xmlText = (xml: string) =>
+  xml
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+
+/** every XML part of a package parses */
+function parsesAll(files: Files) {
+  const bad: string[] = []
+  for (const [name, bytes] of Object.entries(files)) {
+    if (!/\.(xml|rels|opf|xhtml|ncx)$/.test(name)) continue
+    const doc = new DOMParser().parseFromString(strFromU8(bytes), 'application/xml')
+    if (doc.getElementsByTagName('parsererror').length) bad.push(name)
+  }
+  expect(bad).toEqual([])
+}
+
+function docx(path: string) {
+  const files = zip(path)
+  parsesAll(files)
+  const xml = strFromU8(files['word/document.xml']!)
+  return {
+    text: xmlText(xml),
+    headings: [...xml.matchAll(/<w:p[ >][\s\S]*?<\/w:p>/g)]
+      .filter((m) => /<w:pStyle w:val="(Heading|heading|Title)/.test(m[0]))
+      .map((m) => xmlText(m[0]).trim()),
+    tables: (xml.match(/<w:tbl>/g) ?? []).length,
+    pictures: (xml.match(/<pic:pic\b/g) ?? []).length,
+    media: Object.keys(files).filter((n) => n.startsWith('word/media/') && files[n]!.length).length,
+  }
+}
+
+function xlsx(path: string) {
+  const files = zip(path)
+  parsesAll(files)
+  const shared = files['xl/sharedStrings.xml']
+    ? [...strFromU8(files['xl/sharedStrings.xml']).matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) =>
+        xmlText(m[1]!).trim(),
+      )
+    : []
+  const sheets = [...strFromU8(files['xl/workbook.xml']!).matchAll(/<sheet [^>]*name="([^"]+)"/g)]
+  const cells: Record<string, string> = {}
+  const first = Object.keys(files)
+    .filter((n) => /^xl\/worksheets\/sheet\d+\.xml$/.test(n))
+    .sort()[0]
+  for (const m of strFromU8(files[first!]!).matchAll(
+    /<c r="([A-Z]+\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,
+  )) {
+    const type = /t="(\w+)"/.exec(m[2]!)?.[1]
+    const v = /<v>([\s\S]*?)<\/v>/.exec(m[3] ?? '')?.[1]
+    const inline = /<is>([\s\S]*?)<\/is>/.exec(m[3] ?? '')?.[1]
+    cells[m[1]!] =
+      type === 's' ? shared[Number(v)]! : type === 'inlineStr' ? xmlText(inline!).trim() : v!
+  }
+  return { sheets: sheets.map((m) => m[1]), cells }
+}
+
+function pptx(path: string) {
+  const files = zip(path)
+  parsesAll(files)
+  const slides = Object.keys(files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))
+  return {
+    slides: slides.length,
+    text: slides.map((s) => xmlText(strFromU8(files[s]!))).join(' '),
+    pictures: slides.reduce((n, s) => n + (strFromU8(files[s]!).match(/<p:pic>/g) ?? []).length, 0),
+  }
+}
+
+/** EPUB layout: mimetype first and stored, container → OPF, every spine and manifest item there */
+function epub(path: string) {
+  const raw = readFileSync(path)
+  expect(raw.toString('latin1', 30, 30 + raw.readUInt16LE(26))).toBe('mimetype')
+  expect(raw.readUInt16LE(8)).toBe(0)
+  const files = zip(path)
+  parsesAll(files)
+  expect(strFromU8(files.mimetype!)).toBe('application/epub+zip')
+  const opfPath = /full-path="([^"]+)"/.exec(strFromU8(files['META-INF/container.xml']!))![1]!
+  const root = opfPath.slice(0, opfPath.lastIndexOf('/') + 1)
+  const opf = strFromU8(files[opfPath]!)
+  const items = new Map(
+    [...opf.matchAll(/<item\b([^>]*)\/?>/g)].map((m) => [
+      /id="([^"]+)"/.exec(m[1]!)![1]!,
+      {
+        href: root + decodeURI(/href="([^"]+)"/.exec(m[1]!)![1]!),
+        type: /media-type="([^"]+)"/.exec(m[1]!)![1]!,
+      },
+    ]),
+  )
+  for (const item of items.values()) expect(files[item.href], item.href).toBeDefined()
+  const spine = [...opf.matchAll(/<itemref\b[^>]*idref="([^"]+)"/g)].map((m) => items.get(m[1]!)!)
+  expect(spine.length).toBeGreaterThan(0)
+  return {
+    text: spine.map((s) => xmlText(strFromU8(files[s.href]!))).join(' '),
+    pictures: [...items.values()].filter((i) => i.type.startsWith('image/')).length,
+  }
+}
+
+/** a .gladmusic output: JSON with sections of bars, and `music check` finds nothing */
+async function gladmusic(path: string) {
+  const song = JSON.parse(text(path)) as {
+    meta?: { title?: string }
+    tracks: unknown[]
+    sections: { bars: { notes: Record<string, unknown[]> }[] }[]
+  }
+  const check = await run(['music', 'check', path, '--json'])
+  expect(check.json().status, check.stdout).toBe('ok')
+  return {
+    title: song.meta?.title,
+    tracks: song.tracks.length,
+    bars: song.sections.reduce((n, s) => n + s.bars.length, 0),
+    notes: song.sections.reduce(
+      (n, s) => n + s.bars.reduce((m, b) => m + Object.values(b.notes ?? {}).flat().length, 0),
+      0,
+    ),
+  }
+}
+
+/** the written music file comes back as .gladmusic with the source's 27 bars */
+async function musicRoundTrip(path: string) {
+  const back = `${path}.gladmusic`
+  const r = await run(['convert', path, '--to', 'gladmusic', '--out', back, '--json'])
+  expect(r.code, r.stdout).toBe(0)
+  expect((await gladmusic(back)).bars).toBe(27)
+}
+
+function csvRows(path: string) {
+  const t = text(path)
+  expect(t.startsWith('﻿')).toBe(true)
+  return t.slice(1).split(/\r?\n/).filter(Boolean)
+}
+
+const zipNames = (path: string) =>
+  Object.keys(zip(path))
+    .filter((n) => !n.endsWith('/'))
+    .sort()
+
+interface Row {
+  /** the source file; its extension is the route's `from` unless `alias` names another */
+  source: string
+  alias?: string
+  to: string
+  check: (out: string, detail: Record<string, any>, warnings: { code: string }[]) => unknown
+}
+
+const MORNING = repo('fixtures/music/morning-light.gladmusic')
+const EVENTS = repo('packages/music-core/tests/fixtures/musicxml/events.musicxml')
+
+const ROWS: Row[] = [
+  {
+    source: fx('matrix.pdf'),
+    to: 'docx',
+    check: (out) => {
+      const d = docx(out)
+      for (const s of ['Conversion Matrix', 'Widget', '42', 'Second Page'])
+        expect(d.text).toContain(s)
+      expect(d.tables).toBe(1)
+      expect(d.pictures).toBeGreaterThanOrEqual(1)
+    },
+  },
+  {
+    source: fx('matrix.pdf'),
+    to: 'pptx',
+    check: (out) => {
+      const p = pptx(out)
+      expect(p.slides).toBe(2)
+      for (const s of ['Conversion Matrix', 'Widget', 'Second Page']) expect(p.text).toContain(s)
+      expect(p.pictures).toBeGreaterThanOrEqual(1)
+    },
+  },
+  {
+    source: fx('matrix.pdf'),
+    to: 'xlsx',
+    check: (out) => {
+      const x = xlsx(out)
+      expect(x.sheets).toEqual(['Page 1', 'Page 2'])
+      expect(x.cells).toMatchObject({ A1: 'Conversion Matrix', A4: 'Widget', B4: '42' })
+    },
+  },
+  ...['csv', 'xls', 'xlsb', 'ods'].map((ext) => ({
+    source: fx(`matrix.${ext}`),
+    to: 'xlsx',
+    check: (out: string) => {
+      const x = xlsx(out)
+      expect(x.sheets).toHaveLength(1)
+      expect(x.cells).toMatchObject({
+        A1: 'Item',
+        A2: 'Widget',
+        B2: '42',
+        C2: '3.5',
+        A3: 'Gadget, large',
+        A4: 'Ünïcode 中文',
+      })
+    },
+  })),
+  ...['md', 'markdown'].flatMap((ext) => [
+    {
+      source: fx('matrix.md'),
+      alias: ext,
+      to: 'docx',
+      check: (out: string) => {
+        const d = docx(out)
+        expect(d.headings).toEqual(['Conversion Matrix', 'Second Heading'])
+        for (const s of ['Widget', '42', 'first bullet', 'print("hello")'])
+          expect(d.text).toContain(s)
+        expect(d.tables).toBe(1)
+        expect(d.pictures).toBe(1)
+        expect(d.media).toBe(1)
+      },
+    },
+    {
+      source: fx('matrix.md'),
+      alias: ext,
+      to: 'html',
+      check: (out: string) => {
+        const html = text(out)
+        expect(html).toMatch(/<h1[^>]*>Conversion Matrix<\/h1>/)
+        expect(html).toMatch(/<td[^>]*>(<p>)?Widget/)
+        expect(html).toMatch(/<img [^>]*src="pic\.png"/)
+      },
+    },
+    {
+      source: fx('matrix.md'),
+      alias: ext,
+      to: 'epub',
+      check: (out: string, _d: unknown, warnings: { code: string }[]) => {
+        const e = epub(out)
+        for (const s of ['Conversion Matrix', 'Widget', 'first bullet']) expect(e.text).toContain(s)
+        // the picture beside the Markdown file is embedded, not left as its alt text
+        expect(e.pictures).toBe(1)
+        expect(warnings.map((w) => w.code)).not.toContain('pictures_dropped')
+      },
+    },
+  ]),
+  {
+    source: fx('matrix.docx'),
+    to: 'md',
+    check: (out) => {
+      const md = text(out)
+      expect(md).toMatch(/^# Conversion Matrix$/m)
+      expect(md).toMatch(/^\|\s*Widget\s*\|\s*42\s*\|$/m)
+      expect(md).toMatch(/^## Second Page$/m)
+    },
+  },
+  {
+    source: repo('fixtures/docs/06-images-inline.docx'),
+    to: 'html',
+    check: (out) => {
+      const html = text(out)
+      expect(html).toContain('Inline Pictures')
+      expect((html.match(/<img [^>]*src="data:image\//g) ?? []).length).toBe(3)
+      expect(html).toContain('<table')
+    },
+  },
+  {
+    source: repo('fixtures/docs/06-images-inline.docx'),
+    to: 'epub',
+    check: (out) => {
+      const e = epub(out)
+      expect(e.text).toContain('Inline Pictures')
+      expect(e.pictures).toBe(3)
+    },
+  },
+  {
+    source: fx('matrix.xlsx'),
+    to: 'csv',
+    check: (out) =>
+      expect(csvRows(out)).toEqual([
+        'Item,Qty,Price',
+        'Widget,42,3.5',
+        '"Gadget, large",7,12',
+        'Ünïcode 中文,1,0.25',
+      ]),
+  },
+  {
+    source: repo('apps/sheets/fixtures/compatibility-macro.xlsm'),
+    to: 'csv',
+    check: (out) => expect(csvRows(out).length).toBeGreaterThan(0),
+  },
+  {
+    source: MORNING,
+    to: 'musicxml',
+    check: async (out) => {
+      const xml = text(out)
+      expect(
+        new DOMParser().parseFromString(xml, 'application/xml').getElementsByTagName('parsererror'),
+      ).toHaveLength(0)
+      expect((xml.match(/<score-part\b/g) ?? []).length).toBe(8)
+      expect((xml.match(/<measure\b/g) ?? []).length).toBe(8 * 27)
+      await musicRoundTrip(out)
+    },
+  },
+  {
+    source: MORNING,
+    to: 'mid',
+    check: async (out) => {
+      const b = readFileSync(out)
+      expect(b.toString('latin1', 0, 4)).toBe('MThd')
+      expect(b.readUInt16BE(8)).toBe(1)
+      await musicRoundTrip(out)
+    },
+  },
+  {
+    source: MORNING,
+    to: 'abc',
+    check: async (out) => {
+      const abc = text(out)
+      expect(abc).toMatch(/^X:1$/m)
+      expect(abc).toMatch(/^T:.*Morning Light$/m)
+      await musicRoundTrip(out)
+    },
+  },
+  {
+    source: fx('matrix.abc'),
+    to: 'gladmusic',
+    check: async (out) =>
+      expect(await gladmusic(out)).toMatchObject({ title: 'Matrix Tune', tracks: 1, bars: 4 }),
+  },
+  ...['musicxml', 'xml'].map((ext) => ({
+    source: EVENTS,
+    alias: ext,
+    to: 'gladmusic',
+    check: async (out: string) =>
+      expect(await gladmusic(out)).toMatchObject({ title: 'Feature study', tracks: 2, bars: 2 }),
+  })),
+  {
+    source: repo('packages/music-core/tests/fixtures/musicxml/openscore/lc6019054.mxl'),
+    to: 'gladmusic',
+    check: async (out) => expect(await gladmusic(out)).toMatchObject({ tracks: 3, bars: 4 }),
+  },
+  ...['mid', 'midi'].map((ext) => ({
+    source: fx('matrix.mid'),
+    alias: ext,
+    to: 'gladmusic',
+    check: async (out: string) =>
+      expect(await gladmusic(out)).toMatchObject({ tracks: 1, bars: 1, notes: 4 }),
+  })),
+  {
+    source: fx('matrix.epub'),
+    to: 'azw3',
+    check: (out) => {
+      const b = readFileSync(out)
+      expect(b.toString('latin1', 60, 68)).toBe('BOOKMOBI')
+      const record0 = b.readUInt32BE(78)
+      expect(b.toString('latin1', record0 + 16, record0 + 20)).toBe('MOBI')
+      expect(b.readUInt32BE(record0 + 36)).toBe(8)
+      // the chapter picture is a record of its own
+      let pictures = 0
+      for (let i = 0, n = b.readUInt16BE(76); i < n; i++) {
+        const at = b.readUInt32BE(78 + i * 8)
+        if (b[at] === 0x89 && b.toString('latin1', at + 1, at + 4) === 'PNG') pictures++
+      }
+      expect(pictures).toBe(1)
+    },
+  },
+  {
+    source: fx('matrix.msg'),
+    to: 'eml',
+    check: (out) => {
+      const eml = text(out)
+      expect(eml).toMatch(/^From: Ann Lee <ann@example\.com>$/m)
+      expect(eml).toMatch(/^To: Bob Stone <bob@example\.com>$/m)
+      const subject = /^Subject: =\?UTF-8\?B\?([^?]+)\?=$/m.exec(eml)![1]!
+      expect(Buffer.from(subject, 'base64').toString()).toBe('Matrix mail subject ✓')
+      expect(eml).toContain('filename="numbers.csv"')
+      expect(eml).toContain(Buffer.from('q,n\n1,2\n').toString('base64'))
+    },
+  },
+  {
+    source: fx('matrix.ics'),
+    to: 'csv',
+    check: (out) => {
+      const rows = csvRows(out)
+      expect(rows).toHaveLength(3)
+      expect(rows[1]).toMatch(
+        /^Matrix Review,2026-11-20 \d\d:00,2026-11-20 \d\d:00,No,Room 4,Check every route,/,
+      )
+      expect(rows[2]).toMatch(/^"All-day Planning, part 2",2026-12-01,2026-12-01,Yes,/)
+    },
+  },
+  {
+    source: fx('matrix.vcf'),
+    to: 'csv',
+    check: (out) => {
+      const rows = csvRows(out)
+      expect(rows).toHaveLength(3)
+      expect(rows[1]).toBe('Ada Matrix,Example Org,,+1 555 0100,ada@example.com,,,')
+      expect(rows[2]).toContain('Bo Zhang')
+    },
+  },
+  {
+    source: fx('matrix.ipynb'),
+    to: 'py',
+    check: (out) => {
+      const py = text(out)
+      expect(py).toContain('# # Matrix Notebook')
+      expect(py).toContain('x = 6 * 7\nprint(x)')
+    },
+  },
+  {
+    source: fx('matrix.ipynb'),
+    to: 'html',
+    check: (out) => {
+      const html = text(out)
+      expect(html).toContain('Matrix Notebook')
+      expect(html).toMatch(/<img[^>]+src="data:image\/png/)
+      expect(html).toContain("default-src 'none'")
+    },
+  },
+  {
+    source: repo('packages/viewer-archive/tests/fixtures/copy.7z'),
+    to: 'zip',
+    check: (out) => {
+      expect(zipNames(out)).toEqual([
+        'docs/code.bin',
+        'docs/empty.txt',
+        'docs/notes/long.txt',
+        'docs/readme.txt',
+      ])
+      expect(zip(out)['docs/notes/long.txt']!.length).toBe(31390)
+    },
+  },
+  ...['tar', 'tgz'].map((ext) => ({
+    source: fx(`matrix.${ext}`),
+    to: 'zip',
+    check: (out: string) => {
+      expect(zipNames(out)).toEqual(['docs/a.txt', 'docs/pic.png', 'readme.txt'])
+      expect(strFromU8(zip(out)['docs/a.txt']!)).toBe('alpha\n')
+    },
+  })),
+  {
+    source: fx('matrix.txt.gz'),
+    to: 'zip',
+    check: (out) => {
+      expect(zipNames(out)).toEqual(['matrix.txt'])
+      expect(strFromU8(zip(out)['matrix.txt']!)).toContain('Single gzipped text line')
+    },
+  },
+]
+
+const routeOf = (row: { source: string; alias?: string; to: string }) =>
+  `${row.alias ?? /\.([^.]+)$/.exec(row.source)![1]!}→${row.to}`
+
+let dir: string
+beforeAll(async () => {
+  dir = tempDir()
+  // the Markdown rows run on a copy in `dir` (an allowed root), its picture beside it
+  copyFileSync(fx('pic.png'), join(dir, 'pic.png'))
+  await ensureDom()
+})
+
+describe('conversion matrix (gladoffice convert)', () => {
+  it('every ROUTES pair has a row', () => {
+    const all = Object.entries(ROUTES).flatMap(([from, tos]) => tos.map((to) => `${from}→${to}`))
+    expect(new Set(ROWS.map(routeOf))).toEqual(new Set(all))
+  })
+
+  it.each(ROWS.map((row) => [routeOf(row), row] as const))(
+    '%s',
+    async (route, row) => {
+      let source = row.source
+      if (row.alias) {
+        source = join(dir, `${route.replace('→', '-to-')}.${row.alias}`)
+        copyFileSync(row.source, source)
+      }
+      const out = join(dir, `${route.replace('→', '-to-')}-out.${row.to}`)
+      const r = await run(['convert', source, '--to', row.to, '--out', out, '--json'], { cwd: dir })
+      expect(r.code, r.stdout).toBe(0)
+      const json = r.json()
+      await row.check(out, json.detail ?? {}, json.warnings ?? [])
+    },
+    60_000,
+  )
+
+  it('a refused route names the command that makes it', async () => {
+    const refused = async (source: string, to: string) => {
+      const r = await run(['convert', source, '--to', to, '--json'], { cwd: dir })
+      expect(r.code).toBe(1)
+      expect(r.json().error).toBe('unsupported')
+      return r.json().suggestion as string
+    }
+    expect(await refused(fx('matrix.html'), 'docx')).toContain(
+      'gladoffice create --type docx --from matrix.html',
+    )
+    for (const to of ['wav', 'mp3', 'pdf'])
+      expect(await refused(MORNING, to)).toContain(
+        'gladoffice music render morning-light.gladmusic',
+      )
+    expect(await refused(fx('matrix.docx'), 'pdf')).toContain('GladOffice app')
+    expect(await refused(fx('matrix.docx'), 'odt')).toContain('detail.supported')
+  })
+})
