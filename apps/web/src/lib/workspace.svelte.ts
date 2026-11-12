@@ -534,9 +534,10 @@ export async function saveTab(
       },
       options.signal,
     )
-    if (viewer) {
+    if (viewer || target?.export) {
       // the converted file is written like a cross-format Save As, and the tab stays on
-      // the file it opened
+      // the file it opened (a viewer's; an export format's, such as an icon too small to
+      // hold the picture: docs/spec/picture-editor.md, ICO out)
       const result = platform.files.lastSaveResult(saved.id)
       notify(
         result?.method === 'download'

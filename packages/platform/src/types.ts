@@ -194,6 +194,8 @@ export interface SaveFormat {
   /** what the chooser says before saving: macros removed, quality or formatting lost (by the
    * MIME type's family: picture, sound, video, else a document's text), converted */
   notice?: 'macros' | 'lossy' | 'converter'
+  /** written as a copy: the tab keeps its file, name, format and saved state (an icon too small for the picture) */
+  export?: true
 }
 
 export interface EditorHandle {
