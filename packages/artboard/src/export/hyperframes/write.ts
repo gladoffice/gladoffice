@@ -17,6 +17,7 @@ import { sceneMotion, seconds, transitionCss, type ElementWindow, type Lossy } f
 import { compositionSounds, mediaWindow, stepStarts } from './sounds'
 import { captionClips, captionsVtt, cueClips } from './captions'
 import type { LineMeasurer } from '../../keep/fit'
+import { clipSettings, isVideo } from '../../video/model'
 
 /** ms a page of a deck or design without its own time stays (the Export dialog's default) */
 const PER_PAGE = 5000
@@ -104,6 +105,7 @@ function sceneMarkup(
   page: Page,
   clip: number,
   sceneId: string,
+  video = false,
 ): string {
   const tpl = document.createElement('template')
   tpl.innerHTML = markup
@@ -149,9 +151,15 @@ function sceneMarkup(
       : timeWindow(time ?? {}, clip)
     player.setAttribute('data-start', seconds(w.start))
     player.setAttribute('data-duration', seconds(w.duration))
-    player.setAttribute('data-media-start', '0')
     player.setAttribute('data-track-index', '1')
-    if (played && (el.volume ?? 1) > 0) player.setAttribute('data-has-audio', 'true')
+    // a video's clip (docs/spec/video.md, 11): its offset, rate, volume, fades and mute
+    const c = video ? clipSettings(el) : null
+    player.setAttribute('data-media-start', seconds(c?.offset ?? 0))
+    if (c && c.rate !== 1) player.setAttribute('data-playback-rate', String(c.rate))
+    if (c && el.volume !== undefined) player.setAttribute('data-volume', String(el.volume))
+    if (c?.fadeIn) player.setAttribute('data-fade-in', seconds(c.fadeIn))
+    if (c?.fadeOut) player.setAttribute('data-fade-out', seconds(c.fadeOut))
+    if (played && (el.volume ?? 1) > 0 && !c?.muted) player.setAttribute('data-has-audio', 'true')
     else player.setAttribute('muted', '')
   }
   return tpl.innerHTML
@@ -198,7 +206,7 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
       `<div id="${sceneId}" class="clip scene" data-composition-id="${sceneId}" data-no-timeline` +
         ` data-start="${seconds(p.start)}" data-duration="${seconds(clip)}" data-track-index="0"` +
         ` data-width="${doc.width}" data-height="${height}" style="z-index:${k + 1}">` +
-        sceneMarkup(opts.scene(p.index, fileFor), p, page, clip, sceneId) +
+        sceneMarkup(opts.scene(p.index, fileFor), p, page, clip, sceneId, isVideo(doc)) +
         '</div>',
     )
   })
@@ -240,6 +248,7 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
       ...(s.fadeIn ? [`data-fade-in="${seconds(s.fadeIn)}"`] : []),
       ...(s.fadeOut ? [`data-fade-out="${seconds(s.fadeOut)}"`] : []),
       ...(s.loop ? ['loop'] : []),
+      ...(s.rate ? [`data-playback-rate="${s.rate}"`] : []),
       `data-name="${esc(s.name)}"`,
     ]
     clips.push(`<audio ${attrs.join(' ')}></audio>`)
