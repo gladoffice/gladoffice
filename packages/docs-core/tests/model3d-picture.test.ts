@@ -39,6 +39,24 @@ describe('3D pictures', () => {
     editor.destroy()
   })
 
+  it('a double click on a 3D picture turns it', async () => {
+    const onTurn = vi.fn()
+    const draw = vi.fn(async (_request: PosterRequest) => pngB)
+    const { editor } = await editorWith(
+      [pictureNode()],
+      [Model3dPictures.configure({ draw, onTurn })],
+    )
+    const { pos } = firstPicture(editor)
+    const img = (editor.view.nodeDOM(pos) as HTMLElement).querySelector('img')!
+    img.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }))
+    expect(onTurn).toHaveBeenCalledWith(pos)
+    // elsewhere in the document: no turn
+    onTurn.mockClear()
+    editor.view.dom.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    expect(onTurn).not.toHaveBeenCalled()
+    editor.destroy()
+  })
+
   it('a resized 3D picture has a stale poster that is drawn again without an undo step', async () => {
     const draw = vi.fn(async (_request: PosterRequest) => pngB)
     const { editor } = await editorWith([pictureNode()], [Model3dPictures.configure({ draw })])

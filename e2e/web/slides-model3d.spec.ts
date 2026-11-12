@@ -21,8 +21,8 @@ test('a GLB inserted on a slide turns, exports to pptx and opens again as a 3D m
   page,
 }, testInfo) => {
   await fallbackFileApis(page)
-  await page.goto('/')
-  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  // a PowerPoint deck (/new/pptx saves as .pptx; a deck from Home saves as .glad)
+  await page.goto('/new/pptx')
   const frame = await slidesReady(page)
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
   await frame.locator('[data-model3d-input]').setInputFiles(cube)
@@ -46,12 +46,12 @@ test('a GLB inserted on a slide turns, exports to pptx and opens again as a 3D m
   await expect(orbit).toHaveCount(0)
   await expect(model.locator('img')).not.toHaveAttribute('src', before!)
 
-  // PowerPoint: a new deck saves as .pptx, with the model and its picture
+  // PowerPoint: the deck saves as .pptx, with the model and its picture
   const { path, bytes } = await saveDownload(page, testInfo, 'cube.pptx')
   expect(bytes.subarray(0, 2).toString()).toBe('PK')
 
   // opened again: a 3D model, not a picture
   await openFile(page, path)
   const again = await slidesReady(page)
-  await expect(again.locator('[data-model3d] img')).toHaveCount(1)
+  await expect(again.locator('.artboard-viewport [data-model3d] img')).toHaveCount(1)
 })
