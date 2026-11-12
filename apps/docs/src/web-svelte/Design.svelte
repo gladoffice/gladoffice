@@ -111,7 +111,7 @@
   async function designMdPicked(e: Event & { currentTarget: HTMLInputElement }) {
     const file = e.currentTarget.files?.[0]
     e.currentTarget.value = ''
-    if (file) onImportDesignMd(await file.text())
+    if (file) onImportDesignMd?.(await file.text())
   }
   const watermarkPresets = $derived([
     ...WATERMARK_KEYS.map((key) => t(key)),

@@ -1215,7 +1215,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       const own = doc as unknown as Record<string, unknown>
       for (const key of Object.keys(own)) if (!(key in next)) delete own[key]
       Object.assign(own, next)
-      return { op: op.op, design: next.design?.items }
+      return { op: op.op }
     }
     case 'makeRamp':
       if (!parseColor(op.color))

@@ -47,10 +47,10 @@ function sample(): ArtboardDocument {
 const text = (id: string) => findElement(editor.doc.pages[0]!, id) as TextElement
 
 describe('Import DESIGN.md in the editor', () => {
-  let loadFonts: ReturnType<typeof vi.fn>
+  let loadFonts: ReturnType<typeof vi.fn<(texts: TextElement[]) => Promise<void>>>
 
   beforeEach(() => {
-    loadFonts = vi.fn(async () => {})
+    loadFonts = vi.fn(async (_texts: TextElement[]) => {})
     editor.loadDoc(sample())
     editor.setDesignService(fakeDesignService(), {
       loadFonts,
