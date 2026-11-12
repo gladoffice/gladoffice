@@ -259,6 +259,40 @@ describe('SVG editor', () => {
     tab.handle.dispose()
   })
 
+  it('the File row has File then quick access, which follows the history and saves', async () => {
+    // docs/spec/shell.md, The File row and Quick access
+    const tab = await open(svgFile(SOURCE))
+    const row = tab.host.querySelector('.gladoffice-file-row')!
+    const controls = [...row.children].filter((child) => !child.matches('[popover]'))
+    expect(controls[0]!.classList.contains('gladoffice-file-menu')).toBe(true)
+    expect(controls[1]!.classList.contains('gladoffice-quick-access')).toBe(true)
+    const [saveButton, undoButton, redoButton] = [
+      ...controls[1]!.querySelectorAll<HTMLButtonElement>('button'),
+    ]
+    const states = () => [saveButton!.disabled, undoButton!.disabled, redoButton!.disabled]
+    expect(states()).toEqual([true, true, true])
+
+    deleteTopLayer(tab)
+    expect(states()).toEqual([false, false, true])
+    undoButton!.click()
+    flushSync()
+    expect(states()).toEqual([true, true, false])
+    expect((await savedProject(tab)).rootIds).toHaveLength(2)
+    redoButton!.click()
+    flushSync()
+    expect(states()).toEqual([false, false, true])
+    saveButton!.click()
+    expect(vi.mocked(tab.context.request!).mock.calls).toEqual([['save']])
+    // the handle steps the same history
+    expect(tab.handle.undo!()).toBe(true)
+    flushSync()
+    expect(tab.handle.undo!()).toBe(false)
+    expect(states()).toEqual([true, true, false])
+    // no Undo or Redo buttons of the editor's own elsewhere
+    expect(tab.host.querySelectorAll('button[aria-label="Undo"]')).toHaveLength(1)
+    tab.handle.dispose()
+  })
+
   it('follows language and theme live', async () => {
     const tab = await open(svgFile(SOURCE))
     const root = tab.host.querySelector<HTMLElement>('.gladoffice-svg')!

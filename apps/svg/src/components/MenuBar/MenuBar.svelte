@@ -2,6 +2,7 @@
 <script lang="ts">
   import { on } from 'svelte/events'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
+  import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { getEditor } from '../../store/editor.svelte'
   import {
     canConvertSelectionToPath,
@@ -42,6 +43,11 @@
   const project = $derived(editor.document.project)
   const selectedIds = $derived(editor.selection.selectedIds)
   const mode = $derived(editor.mode.mode)
+  // Quick access (docs/spec/shell.md): the history and the unsaved state of this tab
+  const canUndo = $derived(editor.document.canUndo())
+  const canRedo = $derived(editor.document.canRedo())
+  const unsaved = $derived(editor.document.isDirty())
+  const save = () => editor.host.request('save')
 
   $effect(() => {
     if (!openMenu) return
@@ -157,68 +163,78 @@
   }
 </script>
 
-<header class="menu-bar">
-  <div class="brand-cluster">
-    <FileMenu
-      lang={editor.lang}
-      onOpen={() => editor.host.request('open')}
-      onSave={() => editor.host.request('save')}
-      onSaveAs={() => editor.host.request('save-as')}
-      extraItems={[
-        { label: t('menu.file.importLottie'), separatorBefore: true, onSelect: onImportLottie },
-        {
-          label: t('menu.file.export'),
-          onSelect: () => {
-            exportOpen = true
-          },
+<!-- The File row (docs/spec/shell.md): File, Quick access, then the editor's own menus. -->
+<header class="menu-bar gladoffice-file-row">
+  <FileMenu
+    lang={editor.lang}
+    background="var(--svg-accent)"
+    backgroundHover="var(--svg-accent-hover)"
+    onOpen={() => editor.host.request('open')}
+    onSave={save}
+    onSaveAs={() => editor.host.request('save-as')}
+    extraItems={[
+      { label: t('menu.file.importLottie'), separatorBefore: true, onSelect: onImportLottie },
+      {
+        label: t('menu.file.export'),
+        onSelect: () => {
+          exportOpen = true
         },
-      ]}
-    />
-    <nav class="menu-items" aria-label={t('app.applicationMenu')} bind:this={menuElement}>
-      {#each MENUS as menu (menu)}
-        <div class="menu-wrap">
-          <button
-            class={['menu-button', openMenu === menu && 'is-open']}
-            type="button"
-            aria-haspopup="menu"
-            aria-expanded={openMenu === menu}
-            onclick={() => {
-              openMenu = openMenu === menu ? null : menu
-            }}>{t(`menu.${menu}`)}</button
-          >
-          {#if openMenu === menu}
-            <div class="menu-popover" role="menu">
-              {#each actionsFor(menu) as action, index (action === 'separator' ? `separator-${index}` : action.label)}
-                {#if action === 'separator'}
-                  <div class="menu-separator" role="separator"></div>
-                {:else}
-                  <button
-                    type="button"
-                    role={action.checked === undefined ? 'menuitem' : 'menuitemradio'}
-                    aria-checked={action.checked}
-                    class={action.danger ? 'is-danger' : undefined}
-                    disabled={action.disabled}
-                    onclick={() => {
-                      action.run()
-                      openMenu = null
-                    }}
+      },
+    ]}
+  />
+  <QuickAccess
+    lang={editor.lang}
+    canSave={unsaved}
+    {canUndo}
+    {canRedo}
+    onSave={save}
+    onUndo={() => editor.document.undo()}
+    onRedo={() => editor.document.redo()}
+  />
+  <nav class="menu-items" aria-label={t('app.applicationMenu')} bind:this={menuElement}>
+    {#each MENUS as menu (menu)}
+      <div class="menu-wrap">
+        <button
+          class={['menu-button', openMenu === menu && 'is-open']}
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={openMenu === menu}
+          onclick={() => {
+            openMenu = openMenu === menu ? null : menu
+          }}>{t(`menu.${menu}`)}</button
+        >
+        {#if openMenu === menu}
+          <div class="menu-popover" role="menu">
+            {#each actionsFor(menu) as action, index (action === 'separator' ? `separator-${index}` : action.label)}
+              {#if action === 'separator'}
+                <div class="menu-separator" role="separator"></div>
+              {:else}
+                <button
+                  type="button"
+                  role={action.checked === undefined ? 'menuitem' : 'menuitemradio'}
+                  aria-checked={action.checked}
+                  class={action.danger ? 'is-danger' : undefined}
+                  disabled={action.disabled}
+                  onclick={() => {
+                    action.run()
+                    openMenu = null
+                  }}
+                >
+                  <span class="menu-item-label"
+                    >{#if action.checked !== undefined}<span
+                        class="menu-radio-mark"
+                        aria-hidden="true">{action.checked ? '✓' : ''}</span
+                      >{/if}{action.label}</span
                   >
-                    <span class="menu-item-label"
-                      >{#if action.checked !== undefined}<span
-                          class="menu-radio-mark"
-                          aria-hidden="true">{action.checked ? '✓' : ''}</span
-                        >{/if}{action.label}</span
-                    >
-                    {#if action.shortcut}<kbd>{action.shortcut}</kbd>{/if}
-                  </button>
-                {/if}
-              {/each}
-            </div>
-          {/if}
-        </div>
-      {/each}
-    </nav>
-  </div>
+                  {#if action.shortcut}<kbd>{action.shortcut}</kbd>{/if}
+                </button>
+              {/if}
+            {/each}
+          </div>
+        {/if}
+      </div>
+    {/each}
+  </nav>
   <div class="topbar-actions">
     <div class="mode-switch" role="radiogroup" aria-label={t('mode.switch')}>
       {#each ['design', 'animate'] as const as option (option)}

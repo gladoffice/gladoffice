@@ -276,7 +276,7 @@
             >
           </div>
         {:else}
-          <label class={['export-loop-option', format !== 'animated-svg' && 'is-disabled']}>
+          <label class="export-loop-option">
             <input type="checkbox" bind:checked={loop} disabled={format !== 'animated-svg'} />
             <span><strong>{t('export.loop')}</strong><small>{t('export.loopHint')}</small></span>
           </label>
