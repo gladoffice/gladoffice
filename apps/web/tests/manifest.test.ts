@@ -18,7 +18,7 @@ describe('web app manifest', () => {
       for (const extension of editors[kind].extensions)
         expect(handled, kind).toContain(`.${extension}`)
     // pictures: only those the system's own viewers often cannot open (picture-editor.md)
-    for (const extension of ['.heic', '.heif', '.tif', '.tiff', '.psd'])
+    for (const extension of ['.heic', '.heif', '.tif', '.tiff', '.psd', '.tga', '.jxl', '.dng', '.cr2', '.cr3', '.nef', '.arw', '.orf', '.rw2', '.raf'])
       expect(handled, 'picture').toContain(extension)
     expect(handled).not.toContain('.png')
     // the viewers, Audio and Keynote (viewers.md, Shell); archives stay with the

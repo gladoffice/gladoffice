@@ -150,9 +150,9 @@ export const editors: Record<
     // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md)
     aliases: ['midi'],
   },
-  // pictures (docs/spec/picture-editor.md, Formats): the browser's own, and TIFF, PSD and
-  // HEIC through modules loaded on use; .jpeg and .tiff are other names; BMP, ICO and HEIC
-  // open and save as PNG
+  // pictures (docs/spec/picture-editor.md, Formats): the browser's own, and TIFF, PSD, TGA,
+  // HEIC, camera RAW (its preview) and JPEG XL (where the browser decodes it) through modules
+  // loaded on use; .jpeg and .tiff are other names; HEIC, RAW and JPEG XL open and save as PNG
   picture: {
     extensions: [
       'png',
@@ -166,11 +166,21 @@ export const editors: Record<
       'psd',
       'bmp',
       'ico',
+      'tga',
       'heic',
       'heif',
+      'jxl',
+      'dng',
+      'cr2',
+      'cr3',
+      'nef',
+      'arw',
+      'orf',
+      'rw2',
+      'raf',
     ],
     typical: 3,
-    openOnly: ['bmp', 'ico', 'heic', 'heif'],
+    openOnly: ['heic', 'heif', 'jxl', 'dng', 'cr2', 'cr3', 'nef', 'arw', 'orf', 'rw2', 'raf'],
     aliases: ['jpeg', 'tiff'],
   },
   // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC and Opus are
@@ -332,6 +342,10 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'image/vnd.adobe.photoshop': 'picture',
     'image/heic': 'picture',
     'image/heif': 'picture',
+    'image/x-tga': 'picture',
+    'image/x-targa': 'picture',
+    'image/jxl': 'picture',
+    'image/x-adobe-dng': 'picture',
     'application/vnd.apple.keynote': 'slides',
     'audio/mpeg': 'audio',
     'audio/mp3': 'audio',

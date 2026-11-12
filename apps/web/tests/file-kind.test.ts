@@ -102,7 +102,7 @@ describe('file routing', () => {
     expect(kindForFile({ name: 'blob', mimeType: 'image/png', bytes: sample })).toBe('picture')
     expect(kindForFile({ name: 'photo.JPEG', mimeType: '', bytes: sample })).toBe('picture')
     // and so do the formats loaded on use: an iPhone photo, a scan, a layered picture
-    for (const name of ['IMG_0001.HEIC', 'photo.heif', 'scan.tif', 'scan.tiff', 'art.psd'])
+    for (const name of ['IMG_0001.HEIC', 'photo.heif', 'scan.tif', 'scan.tiff', 'art.psd', 'a.tga', 'a.jxl', 'DSC_1.NEF', 'IMG_1.CR3', 'a.dng'])
       expect(kindForFile({ name, mimeType: '', bytes: sample }), name).toBe('picture')
     expect(kindForFile({ name: 'data', mimeType: 'application/json', bytes: text })).toBe('code')
   })
@@ -158,7 +158,7 @@ describe('Home categories', () => {
       design: '.glad',
       web: '.glad',
       music: '.musicxml .gladmusic .mid .mxl .abc',
-      picture: '.png .jpg .webp .gif .avif .tif .psd',
+      picture: '.png .jpg .webp .gif .avif .tif .psd .bmp .ico .tga',
       audio: '.mp3 .wav .m4a .flac .ogg',
     })
     expect(lists.code).toMatch(/^\.md \.txt \.html /)
