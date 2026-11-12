@@ -31,7 +31,7 @@
     {
       "h2": "GLB in GladOffice",
       "paragraphs": [
-        "The [3D model app](apps/model) opens a GLB and shows it with orbit, wireframe, grid and axes, its size, triangles and vertices. A GLB compressed with Draco, KTX2 or meshopt does not open: the app says it needs a decoder that is not included. Animations are not played.",
+        "The [3D Model app](apps/model) opens a GLB and shows it with orbit, wireframe, grid and axes, its size, triangles and vertices. A GLB compressed with Draco, KTX2 or meshopt does not open: the app says it needs a decoder that is not included. Animations are not played.",
         "File › Save As writes it again as GLB, or as OBJ or STL. OBJ and STL keep only the shapes, as the conversion pages explain."
       ],
       "src": ["docs/spec/viewers.md › 3D model", "packages/viewer-model/src/gltf.ts missingDecoders", "packages/viewer-model/src/save.ts saveModel", "packages/viewer-model/src/scene.ts (no animation mixer)"]
@@ -53,7 +53,7 @@
   "faq": [
     {
       "q": "How do I 3D print a GLB file?",
-      "a": "Most slicers want STL. Open the GLB in the 3D model app, choose File › Save As and pick **STL 3D Model**. See [GLB to STL](convert/glb-to-stl).",
+      "a": "Most slicers want STL. Open the GLB in the 3D Model app, choose File › Save As and pick **STL 3D Model**. See [GLB to STL](convert/glb-to-stl).",
       "src": ["apps/web/src/i18n/en.ts saveFormat_stl", "packages/viewer-model/src/save.ts STLExporter"]
     },
     {
@@ -63,7 +63,7 @@
     },
     {
       "q": "Why does my GLB say it needs a decoder?",
-      "a": "It is compressed with Draco, meshopt or KTX2 textures. The 3D model app does not include these decoders, so it cannot read the file.",
+      "a": "It is compressed with Draco, meshopt or KTX2 textures. The 3D Model app does not include these decoders, so it cannot read the file.",
       "src": ["packages/viewer-model/src/gltf.ts DECODERS", "packages/viewer-model/src/locales/en.ts errorDecoder"]
     },
     {

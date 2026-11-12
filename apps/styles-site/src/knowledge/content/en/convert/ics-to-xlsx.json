@@ -13,8 +13,8 @@
   },
   "steps": [
     {
-      "title": "Open the Calendar & contacts app",
-      "text": "Press the **Open** button on this page. The app asks for a calendar or contacts file.",
+      "title": "Open the Calendar & Contacts app",
+      "text": "Press **Open Calendar & Contacts** on this page. The app asks for a calendar or contacts file.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
         "apps/web/src/new-links.ts viewerKinds"
@@ -121,7 +121,7 @@
     },
     {
       "q": "Can I edit the events and save them back to ICS?",
-      "a": "No. The Calendar & contacts app does not write ICS. Edit the workbook in a spreadsheet program; the calendar file stays as it was.",
+      "a": "No. The Calendar & Contacts app does not write ICS. Edit the workbook in a spreadsheet program; the calendar file stays as it was.",
       "src": [
         "docs/spec/viewers.md › Kinds",
         "packages/viewer-calendar/src/viewer.svelte.ts converters"

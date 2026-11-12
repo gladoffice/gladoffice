@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Edits events or contacts",
-      "text": "No. The Calendar & contacts app is a viewer: File › Save As writes a CSV or XLSX copy.",
+      "text": "No. The Calendar & Contacts app is a viewer: File › Save As writes a CSV or XLSX copy.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
         "docs/spec/viewers.md › Calendar and contacts"
@@ -179,7 +179,7 @@
   "faq": [
     {
       "q": "How do I open an ICS file?",
-      "a": "Press the **Open** button on this page and choose the `.ics` file, or drop it on GladOffice's window. An `.ics` attached to an email can be opened from the Email app with **Open**.",
+      "a": "Press **Open Calendar & Contacts** on this page and choose the `.ics` file, or drop it on GladOffice's window. An `.ics` attached to an email can be opened from the Email app with **Open**.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
         "docs/spec/viewers.md › Shell Opening from inside a viewer"

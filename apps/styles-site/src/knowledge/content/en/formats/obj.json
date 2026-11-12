@@ -24,7 +24,7 @@
     {
       "h2": "OBJ in GladOffice",
       "paragraphs": [
-        "The [3D model app](apps/model) reads the geometry, the object names and any vertex colours. It does not read the `.mtl` file, because it never opens files other than the one you chose. The model is shown in a plain material and the `.mtl` file is named under it as not loaded.",
+        "The [3D Model app](apps/model) reads the geometry, the object names and any vertex colours. It does not read the `.mtl` file, because it never opens files other than the one you chose. The model is shown in a plain material and the `.mtl` file is named under it as not loaded.",
         "File › Save As writes the model as OBJ, GLB or STL. An OBJ the app writes has no `.mtl` file, but it keeps the material names."
       ],
       "src": ["docs/spec/viewers.md › 3D model", "packages/viewer-model/src/load.ts OBJLoader, mtllib", "packages/viewer-model/tests/model.test.ts an STL and an OBJ give their triangle counts", "node_modules/three/examples/jsm/exporters/OBJExporter.js usemtl"]
@@ -52,7 +52,7 @@
   "faq": [
     {
       "q": "Why does my OBJ look grey or white?",
-      "a": "The colours and textures of an OBJ are in its `.mtl` file and the pictures it names. The 3D model app opens only the `.obj`, so it shows the shapes in a plain material.",
+      "a": "The colours and textures of an OBJ are in its `.mtl` file and the pictures it names. The 3D Model app opens only the `.obj`, so it shows the shapes in a plain material.",
       "src": ["packages/viewer-model/src/load.ts mtllib", "node_modules/three/examples/jsm/loaders/OBJLoader.js MeshPhongMaterial"]
     },
     {
@@ -67,7 +67,7 @@
     },
     {
       "q": "What units does an OBJ use?",
-      "a": "None. The numbers are whatever the program that wrote them meant, often metres or centimetres. The 3D model app shows the size in the file's own numbers and never rescales.",
+      "a": "None. The numbers are whatever the program that wrote them meant, often metres or centimetres. The 3D Model app shows the size in the file's own numbers and never rescales.",
       "src": ["general: Wavefront OBJ file format", "packages/viewer-model/src/stats.ts size in the model's units"]
     },
     { "shared": "uploaded" },

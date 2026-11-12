@@ -10,7 +10,7 @@
     "src": ["general: Wavefront OBJ format, wide 3D software support"]
   },
   "steps": [
-    { "title": "Open the 3D model app", "text": "Press **Open 3D model** on this page. GladOffice asks you for a model file.", "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/new-links.ts viewerKinds"] },
+    { "title": "Open the 3D Model app", "text": "Press **Open 3D Model** on this page. GladOffice asks you for a model file.", "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/new-links.ts viewerKinds"] },
     { "title": "Choose your GLB", "text": "Pick the `.glb` file, or a self-contained `.gltf`, and check that it looks right.", "src": ["apps/web/src/file-kind.ts model", "packages/viewer-model/src/load.ts loadGltf"] },
     { "title": "Save as OBJ", "text": "Choose File › Save As, pick **Wavefront OBJ 3D Model (.obj)** under Save as type, and choose where to save.", "src": ["apps/web/src/i18n/en.ts saveFormat_obj", "docs/spec/viewers.md › The viewer frame"] }
   ],
@@ -30,7 +30,7 @@
     {
       "h2": "Getting the textures back",
       "paragraphs": [
-        "The OBJ keeps the texture coordinates and the material names, so the model is ready for textures. In your 3D program, create materials with those names and assign the pictures again. The 3D model app has no way to save the GLB's textures as separate files."
+        "The OBJ keeps the texture coordinates and the material names, so the model is ready for textures. In your 3D program, create materials with those names and assign the pictures again. The 3D Model app has no way to save the GLB's textures as separate files."
       ],
       "src": ["node_modules/three/examples/jsm/exporters/OBJExporter.js vt, usemtl", "packages/viewer-model/src/save.ts saveModel"]
     }
@@ -38,7 +38,7 @@
   "faq": [
     {
       "q": "Why does my OBJ have no colours?",
-      "a": "The 3D model app writes no `.mtl` material file, so the materials' colours and textures are not in the OBJ. Vertex colours, when the GLB has them, are kept.",
+      "a": "The 3D Model app writes no `.mtl` material file, so the materials' colours and textures are not in the OBJ. Vertex colours, when the GLB has them, are kept.",
       "src": ["node_modules/three/examples/jsm/exporters/OBJExporter.js usemtl, colors", "packages/viewer-model/src/save.ts OBJExporter"]
     },
     {
@@ -48,7 +48,7 @@
     },
     {
       "q": "Can I convert a .gltf with a .bin file?",
-      "a": "No. The 3D model app opens one file, and such a `.gltf` needs its `.bin` file. Use the GLB version, or a `.gltf` with its data embedded.",
+      "a": "No. The 3D Model app opens one file, and such a `.gltf` needs its `.bin` file. Use the GLB version, or a `.gltf` with its data embedded.",
       "src": ["packages/viewer-model/src/load.ts loadGltf outside", "packages/viewer-model/src/locales/en.ts errorOutside"]
     },
     {

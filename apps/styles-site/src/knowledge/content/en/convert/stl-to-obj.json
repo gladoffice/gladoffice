@@ -10,7 +10,7 @@
     "src": ["general: Wavefront OBJ and STL formats"]
   },
   "steps": [
-    { "title": "Open the 3D model app", "text": "Press **Open 3D model** on this page. GladOffice asks you for a model file.", "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/new-links.ts viewerKinds"] },
+    { "title": "Open the 3D Model app", "text": "Press **Open 3D Model** on this page. GladOffice asks you for a model file.", "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/new-links.ts viewerKinds"] },
     { "title": "Choose your STL", "text": "Pick the `.stl` file, binary or text. It shows in grey, or in its colours if it has them.", "src": ["packages/viewer-model/src/load.ts STLLoader, plain, vertexColors"] },
     { "title": "Save as OBJ", "text": "Choose File › Save As, pick **Wavefront OBJ 3D Model (.obj)** under Save as type, and choose where to save.", "src": ["apps/web/src/i18n/en.ts saveFormat_obj", "docs/spec/viewers.md › The viewer frame"] }
   ],
@@ -51,7 +51,7 @@
     },
     {
       "q": "Does the triangle count change?",
-      "a": "No. The OBJ has the same triangles as the STL. The 3D model app shows the count under the model.",
+      "a": "No. The OBJ has the same triangles as the STL. The 3D Model app shows the count under the model.",
       "src": ["packages/viewer-model/tests/model.test.ts Save As STL reads back with the same triangles", "packages/viewer-model/src/stats.ts triangles"]
     },
     { "shared": "uploaded" },

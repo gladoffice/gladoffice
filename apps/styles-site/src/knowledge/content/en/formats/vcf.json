@@ -130,14 +130,14 @@
   "faq": [
     {
       "q": "How do I open a VCF file on a computer?",
-      "a": "Open it in the [Calendar & contacts app](apps/calendar). Every card in the file appears in a list; choose one to see its details.",
+      "a": "Open it in the [Calendar & Contacts app](apps/calendar). Every card in the file appears in a list; choose one to see its details.",
       "src": [
         "docs/spec/viewers.md › Calendar and contacts"
       ]
     },
     {
       "q": "How do I convert VCF contacts to Excel?",
-      "a": "Open the file in the Calendar & contacts app and choose File › Save As › Excel Workbook (.xlsx). Each contact becomes one row. See [VCF to XLSX](convert/vcf-to-xlsx).",
+      "a": "Open the file in the Calendar & Contacts app and choose File › Save As › Excel Workbook (.xlsx). Each contact becomes one row. See [VCF to XLSX](convert/vcf-to-xlsx).",
       "src": [
         "docs/spec/viewers.md › Calendar and contacts",
         "apps/web/src/i18n/en.ts saveFormat_xlsx"
@@ -153,7 +153,7 @@
     },
     {
       "q": "Why are the accents wrong in an old VCF file?",
-      "a": "The Calendar & contacts app decodes vCard 2.1 quoted-printable text in the character set the card names, so accents usually come out right. Without a named character set it reads UTF-8.",
+      "a": "The Calendar & Contacts app decodes vCard 2.1 quoted-printable text in the character set the card names, so accents usually come out right. Without a named character set it reads UTF-8.",
       "src": [
         "packages/viewer-calendar/src/vcard.ts rawValue"
       ]

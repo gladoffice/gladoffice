@@ -14,8 +14,8 @@
   },
   "steps": [
     {
-      "title": "Open the 3D model app",
-      "text": "Press **Open 3D model** on this page. GladOffice asks you for a model file.",
+      "title": "Open the 3D Model app",
+      "text": "Press **Open 3D Model** on this page. GladOffice asks you for a model file.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
         "apps/web/src/new-links.ts viewerKinds"
@@ -96,7 +96,7 @@
     {
       "h2": "Fix the scale where you use the GLB",
       "paragraphs": [
-        "The 3D model app writes the numbers as they are. In a web viewer, AR app or game engine, set the model's scale to 0.001 if the STL was in millimetres, or 0.01 if it was in centimetres. The size line in the 3D model app shows the numbers the file holds, so you can tell which it is."
+        "The 3D Model app writes the numbers as they are. In a web viewer, AR app or game engine, set the model's scale to 0.001 if the STL was in millimetres, or 0.01 if it was in centimetres. The size line in the 3D Model app shows the numbers the file holds, so you can tell which it is."
       ],
       "src": [
         "packages/viewer-model/src/stats.ts modelStats",
@@ -116,7 +116,7 @@
     },
     {
       "q": "Can I add colours or textures during the conversion?",
-      "a": "No. The 3D model app does not edit materials. The GLB gets a plain grey material, or the vertex colours a binary STL already has.",
+      "a": "No. The 3D Model app does not edit materials. The GLB gets a plain grey material, or the vertex colours a binary STL already has.",
       "src": [
         "packages/viewer-model/src/load.ts plain, vertexColors",
         "docs/spec/viewers.md › 3D model"

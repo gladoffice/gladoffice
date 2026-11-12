@@ -22,7 +22,7 @@
     {
       "h2": "STL in GladOffice",
       "paragraphs": [
-        "The [3D model app](apps/model) opens binary and text STL files. It shows the mesh in a neutral grey lit from both sides, or in its colours when a binary STL carries them, with the width, height and depth, the triangles and the vertices.",
+        "The [3D Model app](apps/model) opens binary and text STL files. It shows the mesh in a neutral grey lit from both sides, or in its colours when a binary STL carries them, with the width, height and depth, the triangles and the vertices.",
         "File › Save As writes it as STL, GLB or OBJ. An STL the app writes is always binary. A GLB made from an STL gets the plain grey material it was shown in."
       ],
       "src": ["docs/spec/viewers.md › 3D model", "packages/viewer-model/src/load.ts STLLoader, plain", "packages/viewer-model/src/stats.ts modelStats", "packages/viewer-model/src/save.ts STLExporter binary: true"]
@@ -44,7 +44,7 @@
   "faq": [
     {
       "q": "How do I check the size of an STL before printing?",
-      "a": "Open it in the 3D model app. The size line under the model shows the width, height and depth in the file's own numbers, which slicers usually read as millimetres.",
+      "a": "Open it in the 3D Model app. The size line under the model shows the width, height and depth in the file's own numbers, which slicers usually read as millimetres.",
       "src": ["packages/viewer-model/src/stats.ts modelStats", "packages/viewer-model/src/locales/en.ts size", "general: STL has no units; slicers assume millimetres"]
     },
     {

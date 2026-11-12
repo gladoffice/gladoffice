@@ -2,7 +2,7 @@
   "title": "Convert GLB to STL free for 3D printing, no upload | GladOffice",
   "description": "Turn a GLB or glTF model into a binary STL your slicer reads, on your own device. All meshes merged in place. Free, no upload, no account. Mind the scale.",
   "h1": "Convert GLB to STL",
-  "lead": "Get a printable STL from a GLB model you found or made. The 3D model app converts it in your browser, so the model stays on your device.",
+  "lead": "Get a printable STL from a GLB model you found or made. The 3D Model app converts it in your browser, so the model stays on your device.",
   "app": "model",
   "why": {
     "h2": "Why convert GLB to STL",
@@ -10,7 +10,7 @@
     "src": ["general: glTF 2.0 and GLB, Khronos Group", "general: STL format, 3D Systems; slicer input formats"]
   },
   "steps": [
-    { "title": "Open the 3D model app", "text": "Press **Open 3D model** on this page. GladOffice asks you for a model file.", "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/new-links.ts viewerKinds"] },
+    { "title": "Open the 3D Model app", "text": "Press **Open 3D Model** on this page. GladOffice asks you for a model file.", "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/new-links.ts viewerKinds"] },
     { "title": "Choose your GLB", "text": "Pick the `.glb` file, or a self-contained `.gltf`. Check its size line: those numbers will be millimetres in your slicer.", "src": ["apps/web/src/file-kind.ts model", "packages/viewer-model/src/stats.ts modelStats"] },
     { "title": "Save as STL", "text": "Choose File › Save As, pick **STL 3D Model (.stl)** under Save as type, and choose where to save.", "src": ["apps/web/src/i18n/en.ts saveFormat_stl", "docs/spec/viewers.md › The viewer frame"] },
     { "title": "Scale it in the slicer", "text": "Open the STL in your slicer and scale it if it is far too small or too large.", "src": ["packages/viewer-model/src/save.ts saveModel (no scaling)", "general: STL has no units; slicers assume millimetres"] }
@@ -30,7 +30,7 @@
     {
       "h2": "Before you print",
       "paragraphs": [
-        "Models made for screens are often not closed solids: they have holes, open edges or faces that only look right from one side. The 3D model app does not check or repair the mesh. Your slicer usually reports such problems, and many slicers can repair them."
+        "Models made for screens are often not closed solids: they have holes, open edges or faces that only look right from one side. The 3D Model app does not check or repair the mesh. Your slicer usually reports such problems, and many slicers can repair them."
       ],
       "src": ["packages/viewer-model/src/save.ts saveModel (no repair)", "general: printable meshes must be closed (manifold)"]
     }
@@ -43,12 +43,12 @@
     },
     {
       "q": "Can I keep the colours for a multi-colour printer?",
-      "a": "No. STL has no colours, and the app writes a plain binary STL. Formats such as 3MF hold colours, but the 3D model app does not write them.",
+      "a": "No. STL has no colours, and the app writes a plain binary STL. Formats such as 3MF hold colours, but the 3D Model app does not write them.",
       "src": ["node_modules/three/examples/jsm/exporters/STLExporter.js", "packages/viewer-model/src/viewer.svelte.ts FORMATS glb, obj, stl"]
     },
     {
       "q": "My GLB says it needs a decoder. What can I do?",
-      "a": "It is compressed with Draco, meshopt or KTX2, which the 3D model app cannot read. Export it again without compression from the program that made it.",
+      "a": "It is compressed with Draco, meshopt or KTX2, which the 3D Model app cannot read. Export it again without compression from the program that made it.",
       "src": ["packages/viewer-model/src/gltf.ts DECODERS", "packages/viewer-model/src/locales/en.ts errorDecoder"]
     },
     {

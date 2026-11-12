@@ -34,7 +34,7 @@
     { "app": "model", "text": "Opens a self-contained `.gltf`, shows it in 3D and saves it as GLB, OBJ or STL.", "src": ["docs/spec/viewers.md › 3D model", "packages/viewer-model/src/viewer.svelte.ts FORMATS"] }
   ],
   "compare": {
-    "columns": ["Form", "Files", "Opens in the 3D model app"],
+    "columns": ["Form", "Files", "Opens in the 3D Model app"],
     "rows": [
       { "label": "glTF, embedded", "cells": ["One `.gltf`, data as base64", "Yes"] },
       { "label": "glTF, separate", "cells": ["`.gltf`, `.bin` and pictures", "No"] },

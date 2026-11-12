@@ -14,8 +14,8 @@
   },
   "steps": [
     {
-      "title": "Open the 3D model app",
-      "text": "Press **Open 3D model** on this page. GladOffice asks you for a model file.",
+      "title": "Open the 3D Model app",
+      "text": "Press **Open 3D Model** on this page. GladOffice asks you for a model file.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
         "apps/web/src/new-links.ts viewerKinds"
@@ -103,7 +103,7 @@
     {
       "h2": "To keep the OBJ's materials",
       "paragraphs": [
-        "The 3D model app opens only the file you choose, so it cannot bring in the `.mtl` file or the textures beside the OBJ. If you need them in the GLB, export the GLB from the 3D program the model came from, or add the materials in that program after the conversion."
+        "The 3D Model app opens only the file you choose, so it cannot bring in the `.mtl` file or the textures beside the OBJ. If you need them in the GLB, export the GLB from the 3D program the model came from, or add the materials in that program after the conversion."
       ],
       "src": [
         "docs/spec/viewers.md › Rules for every viewer (never fetches what a file names)",
@@ -114,7 +114,7 @@
   "faq": [
     {
       "q": "Why is my GLB white?",
-      "a": "The colours of an OBJ are in its `.mtl` file, which the 3D model app does not read. Each part gets a plain white material that keeps the material's name.",
+      "a": "The colours of an OBJ are in its `.mtl` file, which the 3D Model app does not read. Each part gets a plain white material that keeps the material's name.",
       "src": [
         "packages/viewer-model/src/load.ts mtllib",
         "node_modules/three/examples/jsm/loaders/OBJLoader.js MeshPhongMaterial, material.name"

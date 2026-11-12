@@ -37,7 +37,7 @@
     },
     {
       "label": "New document",
-      "text": "None. The 3D model app opens a file; its link asks you for one",
+      "text": "None. The 3D Model app opens a file; its link asks you for one",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
         "apps/web/src/new-links.ts viewerKinds"
@@ -171,7 +171,7 @@
     {
       "h2": "Units and scale",
       "paragraphs": [
-        "The 3D model app never rescales a model. The numbers are written as they were read. STL and OBJ files have no unit, and STL files for 3D printing are usually in millimetres, while glTF counts in metres. An STL saved as GLB can therefore look 1,000 times too large in another program; scale it there."
+        "The 3D Model app never rescales a model. The numbers are written as they were read. STL and OBJ files have no unit, and STL files for 3D printing are usually in millimetres, while glTF counts in metres. An STL saved as GLB can therefore look 1,000 times too large in another program; scale it there."
       ],
       "src": [
         "packages/viewer-model/src/save.ts saveModel (no scaling)",
@@ -182,7 +182,7 @@
   ],
   "privacy": {
     "h2": "Your models stay on your device",
-    "text": "Online 3D converters upload your model to a server. The 3D model app reads it and writes the new file in your browser, and it never fetches anything the model names outside itself.",
+    "text": "Online 3D converters upload your model to a server. The 3D Model app reads it and writes the new file in your browser, and it never fetches anything the model names outside itself.",
     "src": [
       "docs/spec/viewers.md › Rules for every viewer, 3D model",
       "packages/viewer-model/tests/model.test.ts a glTF naming outside files reports them and fetches nothing",
@@ -200,7 +200,7 @@
     },
     {
       "q": "What does \"needs a decoder that is not included\" mean?",
-      "a": "The model is compressed with Draco, KTX2 textures or meshopt. The 3D model app has none of these decoders, so it cannot read the file.",
+      "a": "The model is compressed with Draco, KTX2 textures or meshopt. The 3D Model app has none of these decoders, so it cannot read the file.",
       "src": [
         "packages/viewer-model/src/gltf.ts DECODERS",
         "packages/viewer-model/tests/model.test.ts a model needing a decoder that is not included says so"
@@ -232,7 +232,7 @@
     },
     {
       "q": "Can I edit the model?",
-      "a": "No. The 3D model app views and converts. Its File menu has Open and Save As, and no Save.",
+      "a": "No. The 3D Model app views and converts. Its File menu has Open and Save As, and no Save.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
         "docs/spec/shell.md › Shared editor File menu (viewer)"
