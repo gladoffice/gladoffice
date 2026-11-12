@@ -87,6 +87,7 @@
     aiAvailable = false,
     onAi,
     failure = null,
+    busy = null,
   }: {
     controller: MusicController
     player: Player
@@ -116,6 +117,8 @@
     onAi?: () => void
     /** a failed import, export or example from the host: shown in the status line */
     failure?: MusicMessage | null
+    /** an export in progress: the status line shows it until it ends (shell.md, Long actions) */
+    busy?: MusicMessage | null
   } = $props()
   /** an accompaniment note was clicked: its track ("drums" for the kit) */
   let hint = $state<{ track: string } | null>(null)
@@ -137,9 +140,13 @@
     musicLibrary.open()
   }
   let message = $state<MusicMessage | null>(null)
-  const statusMessage = $derived(player.error ?? message)
+  const statusMessage = $derived(busy ?? player.error ?? message)
   $effect(() => {
     if (failure) message = failure
+  })
+  // a new export replaces whatever the line said before; its failure comes back as `failure`
+  $effect(() => {
+    if (busy) message = null
   })
   let chord = $state<{
     section: string

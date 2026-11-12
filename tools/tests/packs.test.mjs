@@ -22,6 +22,7 @@ import {
   fetchPacks,
   formatLock,
   groupOf,
+  groupsOption,
   managedOnDisk,
   pack,
   planPacks,
@@ -336,6 +337,24 @@ describe('fetching', () => {
     rmSync(release, { recursive: true })
     const got = await fetchPacks(fresh, lock, { source: release, cacheDir, keep: true })
     assert.equal(got.files, 5)
+  })
+
+  test('fetches one group alone, and a tidied cache keeps only its packs', async () => {
+    const { clone, lock, release } = packedClone()
+    const cacheDir = temp()
+    writeFileSync(join(cacheDir, 'img-1-01.tar'), 'the other group')
+    const got = await fetchPacks(clone, lock, {
+      source: release,
+      cacheDir,
+      keep: true,
+      tidy: true,
+      groups: groupsOption('fonts'),
+    })
+    assert.deepEqual(got, { packs: 1, files: 2, unpublished: [] })
+    assert.deepEqual(readdirSync(cacheDir), ['fonts-1-01.tar'])
+    assert.ok(status(clone, lock).missing.every((rel) => rel.startsWith(IMG)))
+    assert.deepEqual(groupsOption(''), ['img', 'fonts', 'models'])
+    assert.throws(() => groupsOption('pictures'), /--only takes img or fonts/)
   })
 
   test('keeps the packs in the user cache folder of each platform', () => {

@@ -27,6 +27,7 @@ export default {
   importFailed:
     'Tidak dapat mengimport “{name}”: {reason}. Cuba fail MusicXML atau MIDI yang lain.',
   exportFailed: 'Tidak dapat mengeksport lagu ini: {reason}. Cuba format eksport yang lain.',
+  exporting: 'Mengeksport {format}…',
   interchangeReport: 'Laporan penukaran',
   reportDropped: 'Digugurkan',
   reportApproximated: 'Dihampirkan',

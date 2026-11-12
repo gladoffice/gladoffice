@@ -10,6 +10,7 @@
     "./device": "./src/device.ts",
     "./urls": "./src/urls.ts",
     "./fallback": "./src/fallback.ts",
+    "./metric-compatible": "./src/metric-compatible.ts",
     "./width": "./src/width.ts",
     "./picture": "./src/picture.ts",
     "./woff2": "./src/woff2.ts",

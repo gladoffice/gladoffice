@@ -52,6 +52,16 @@ const GROUPS = Object.keys(FOLDERS)
 export const GROUP_NAMES = GROUPS
 export const OPTIONAL_GROUPS = GROUPS.filter((group) => isOptional(FOLDERS[group]))
 
+/**
+ * The groups `fetch --only <group>` names: every group without it. CI's per-push build
+ * fetches the fonts alone (docs/spec/quality.md, CI).
+ */
+export function groupsOption(only) {
+  if (!only) return GROUPS
+  if (!GROUPS.includes(only)) throw new Error(`--only takes ${GROUPS.join(' or ')}, not ${only}`)
+  return [only]
+}
+
 /** The group of a repository-relative path, or null when git keeps it */
 export function groupOf(rel) {
   for (const group of GROUPS) if (rel.startsWith(FOLDERS[group])) return group

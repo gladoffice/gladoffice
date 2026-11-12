@@ -502,10 +502,12 @@ wrangler`.
   deployed: `bun run deploy` (`tools/check-deploy.mjs`, below) and
   `tools/add-styles-site.mjs` (and so `bun run build:site`) refuse it, the
   desktop and mobile apps' web step (`apps/desktop/scripts/app-web.mjs`) refuses the
-  variable, and no CI workflow sets it. Acceptance: `a sparse build skips only the template
+  variable. The only CI job that sets it is the per-push E2E build in
+  `.github/workflows/web.yml`, which deploys and packages nothing (owner decision,
+  2026-11-12; quality.md, CI). Acceptance: `a sparse build skips only the template
 pictures, never the fonts` (`apps/web/tests/packed-files.test.ts`), `missing template
-pictures fail the build check unless the build is marked sparse` and `no CI workflow
-builds sparse` (`tools/tests/check-web-build.test.mjs`), `a sparse build is never
+pictures fail the build check unless the build is marked sparse` and `only the per-push
+E2E build builds sparse` (`tools/tests/check-web-build.test.mjs`), `a sparse build is never
 deployed` (`tools/tests/add-styles-site.test.mjs`), `the apps are never built sparse`
   (`apps/desktop/scripts/app-web.test.mjs`).
 

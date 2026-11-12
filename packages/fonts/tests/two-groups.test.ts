@@ -37,6 +37,17 @@ const familiesIn = (group: string) =>
   [...document.querySelectorAll(`[role="option"][data-group="${group}"]`)].map((o) =>
     o.getAttribute('data-font-family'),
   )
+/** the GladOffice families proper: the rows without a metric-compatible face note */
+const hostedIn = () =>
+  [...document.querySelectorAll('[role="option"][data-group="gladoffice"]:not([data-face])')].map(
+    (o) => o.getAttribute('data-font-family'),
+  )
+/** the Office families drawn with a metric-compatible face, with their notes */
+const officeRows = () =>
+  [...document.querySelectorAll<HTMLElement>('[role="option"][data-face]')].map((o) => [
+    o.getAttribute('data-font-family'),
+    o.querySelector('.face')?.textContent,
+  ])
 const listAllRow = () => document.querySelector<HTMLElement>('[data-font-list-all]')
 
 const settle = () =>
@@ -98,7 +109,7 @@ describe('two groups', () => {
     await settle()
     expect(groups()).toEqual(['device', 'gladoffice'])
     expect(familiesIn('device')).toEqual(['Arial', 'Georgia'])
-    expect(familiesIn('gladoffice')[0]).toBe('Inter')
+    expect(hostedIn()[0]).toBe('Inter')
     const listbox = document.querySelector('[role="listbox"]')!
     expect(listbox.getAttribute('aria-label')).toBe('Font family')
     // a device row previews its own face; the current font is the selected option
@@ -192,6 +203,113 @@ describe('two groups', () => {
     expect(document.getElementById(active)!.getAttribute('data-font-family')).toBe('Arial')
     await fireEvent.keyDown(search, { key: 'ArrowDown' })
     await fireEvent.keyDown(search, { key: 'Enter' })
-    expect(picked).toHaveBeenCalledWith('Inter')
+    // the GladOffice fonts start with the Office families drawn with metric-compatible faces
+    expect(picked).toHaveBeenCalledWith('Calibri')
+  })
+
+  it('without Office fonts installed the picker lists the Office families under GladOffice fonts with their faces', async () => {
+    installed('Verdana')
+    render(FontPicker, { value: 'Inter', onPick: () => {}, height: 100_000 })
+    await settle()
+    expect(groups()).toEqual(['device', 'gladoffice'])
+    expect(familiesIn('device')).toEqual(['Verdana'])
+    expect(officeRows()).toEqual([
+      ['Calibri', 'Carlito'],
+      ['Cambria', 'Caladea'],
+      ['Arial', 'Liberation Sans'],
+      ['Times New Roman', 'Liberation Serif'],
+      ['Courier New', 'Liberation Mono'],
+    ])
+    // they come first in the group, before the GladOffice families proper
+    expect(familiesIn('gladoffice').slice(0, 5)).toEqual(officeRows().map(([f]) => f))
+    // the aliases are not listed unless the document names them
+    expect(familiesIn('gladoffice')).not.toContain('Helvetica')
+    const calibri = document.querySelector<HTMLElement>('[data-font-family="Calibri"]')!
+    expect(calibri.getAttribute('title')).toBeNull()
+    expect(calibri.classList.contains('unavailable')).toBe(false)
+    // the row previews the Office name: the editor's declared face draws it
+    expect(calibri.querySelector<HTMLElement>('.name')!.style.fontFamily).toContain('Calibri')
+  })
+
+  it('an installed Office family is listed only under On this device', async () => {
+    installed('Calibri', 'Arial')
+    render(FontPicker, { value: 'Inter', onPick: () => {}, height: 100_000 })
+    await settle()
+    expect(familiesIn('device')).toEqual(['Calibri', 'Arial'])
+    expect(officeRows().map(([f]) => f)).toEqual(['Cambria', 'Times New Roman', 'Courier New'])
+    expect(document.querySelectorAll('[data-font-family="Calibri"]')).toHaveLength(1)
+  })
+
+  it("picking an Office family writes its Office name, never the face's", async () => {
+    installed('Verdana')
+    const picked = vi.fn()
+    render(FontPicker, { value: 'Inter', onPick: picked })
+    await settle()
+    const search = document.querySelector<HTMLInputElement>('input[role="combobox"]')!
+    await fireEvent.input(search, { target: { value: 'calibri' } })
+    expect(familiesIn('gladoffice')).toEqual(['Calibri'])
+    await fireEvent.click(document.querySelector('[data-font-family="Calibri"]')!)
+    expect(picked).toHaveBeenLastCalledWith('Calibri')
+    // the face's name is not a search hit: it is never a family of its own
+    await fireEvent.input(search, { target: { value: 'carlito' } })
+    expect(familiesIn('gladoffice')).toEqual([])
+  })
+
+  it("a document's Office family is not shown as unavailable and its alias is listed once", async () => {
+    installed('Verdana')
+    render(FontPicker, {
+      value: 'Times',
+      documentFamilies: ['Helvetica', 'Calibri', 'helvetica'],
+      onPick: () => {},
+      height: 100_000,
+    })
+    await settle()
+    expect(groups()).toEqual(['device', 'gladoffice'])
+    expect(officeRows()).toEqual([
+      ['Calibri', 'Carlito'],
+      ['Cambria', 'Caladea'],
+      ['Arial', 'Liberation Sans'],
+      ['Helvetica', 'Liberation Sans'],
+      ['Times New Roman', 'Liberation Serif'],
+      ['Times', 'Liberation Serif'],
+      ['Courier New', 'Liberation Mono'],
+    ])
+    const times = document.querySelector('[data-font-family="Times"]')!
+    expect(times.getAttribute('aria-selected')).toBe('true')
+    expect(times.getAttribute('title')).toBeNull()
+  })
+
+  it('the metric-compatible faces are never listed as families of their own', async () => {
+    installed('Arial')
+    localFontAccess(async () =>
+      ['Liberation Sans', 'Carlito', 'Caladea', 'Zebra Sans'].map((family) => ({
+        family,
+        style: 'Regular',
+        fullName: family,
+        postscriptName: family.replace(' ', ''),
+      })),
+    )
+    render(FontPicker, { value: 'Inter', onPick: () => {}, height: 100_000 })
+    await settle()
+    await fireEvent.click(listAllRow()!)
+    await vi.waitFor(() => expect(familiesIn('device')).toEqual(['Arial', 'Zebra Sans']))
+    const all = [...document.querySelectorAll('[role="option"]')].map((o) =>
+      o.getAttribute('data-font-family'),
+    )
+    for (const face of ['Carlito', 'Caladea', 'Liberation Sans', 'Liberation Serif'])
+      expect(all).not.toContain(face)
+  })
+
+  it('a document that names a metric-compatible face still lists it', async () => {
+    installed('Arial', 'Liberation Serif')
+    render(FontPicker, {
+      value: 'Liberation Serif',
+      documentFamilies: ['Carlito'],
+      onPick: () => {},
+      height: 100_000,
+    })
+    await settle()
+    expect(familiesIn('device')).toEqual(['Arial', 'Liberation Serif'])
+    expect(familiesIn('document')).toEqual(['Carlito'])
   })
 })

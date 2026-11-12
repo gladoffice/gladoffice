@@ -57,7 +57,7 @@ Acceptance criteria (test names):
 - `Font dialog lists every device font only from the picker's own click and asks again after a denial`
 - `Font dialog font fields pick through the shared picker and Escape closes only the picker`
 - `the Style dialog picks its font through the shared picker`
-- `Docs font dialogs list an Office font only when it is installed or the document uses it`
+- `Docs font dialogs list the Office families always and an uninstalled font only when the document uses it`
 
 - `Font dialog rejects a changed selection instead of formatting another paragraph`
 - `Paragraph dialog rejects a changed selection instead of formatting another paragraph`

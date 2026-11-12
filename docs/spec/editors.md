@@ -791,6 +791,18 @@ passes the strict metadata check`.
       `File › Export TSV writes the active sheet tab-separated as <stem>.tsv`
       (`csv-export.test.ts`), `the workspace control exports the active sheet as TSV`
       (`control-hooks.test.ts`).
+    - Export CSV, Export TSV and Export HTML put "Exporting CSV…" ("TSV…", "HTML…") in
+      the status bar at once and let it paint before the sheet is read, as Export PDF and
+      Print do with "Rendering the PDF…" and "Preparing to print…" (shell.md, Long
+      actions give immediate, visible progress); the outcome message replaces it, and an
+      export with no active sheet clears it. Save As CSV, TSV or JSON does the same with
+      "Saving as CSV…" (after the loss warning, so no dialog hides it) and clears it once
+      the text is made; Save As xlsx already shows "Saving N edit(s)…" before it writes.
+      Acceptance (unit, `apps/sheets/tests/export-busy-status.test.ts`):
+      `File › Export CSV shows its status and paints it before the sheet is read`,
+      `File › Export TSV shows its status and paints it before the sheet is read`,
+      `File › Export HTML shows its status and paints it before the sheet is read`,
+      `Save As CSV, TSV or JSON shows its status and paints it before the sheet is read`.
     - File › Print and Ctrl/⌘P lay the active sheet out with `print-html.ts` (print
       area, print titles, scaling and fit-to-page, headers and footers with their
       pictures, gridlines, headings, charts and pictures), then cut it into fixed
@@ -1889,6 +1901,19 @@ shows the page's own background colour` (E2E, `e2e/web/design.spec.ts`). An expo
   that fails keeps the Export dialog open and says so in it ("Export failed: …" with
   the reason) until the next try or another format is picked. Acceptance: `a failed
 export shows its error in the dialog` (`panels.test.ts`).
+- **Export shows its progress at once** (owner rule, 2026-11-12; shell.md, Long actions
+  give immediate, visible progress). Export marks its button busy ("Exporting…",
+  `aria-busy`) and waits for that frame to paint (`nextPaint`,
+  `@gladoffice/platform/yield-to-main`) before any work (fonts, rasterizing, PDF, SVG, HTML,
+  PowerPoint, Word). An export of several pages ("Exporting page n/total…") waits for a
+  painted frame after each page's progress, so every step shows: in the dialog's PNG and JPG
+  loop and in `exportPdf`, `exportDocx` and `exportHandouts` whenever they report progress.
+  Copy this page as an image paints the busy Export button before the page is drawn, still
+  inside the clipboard promise so Safari keeps the click's permission. Acceptance:
+  `Export design paints Exporting… before the page is drawn`, `Export design paints each
+page's progress before that page is drawn` (`panels.test.ts`), `each PDF page's progress
+paints before the next page is drawn` (`pdf.test.ts`), `each handout slide's progress
+paints before the next slide is drawn` (`handouts.test.ts`).
 - **HTML export language.** Every page of the HTML export (deck, website, app screens and
   their overview, design pages) declares the language of the document's text, not the
   interface's: `<html lang>` is the language its text is written in, detected without a
@@ -5326,7 +5351,10 @@ deck, a design or a video template exports as a video or an animated GIF that pl
 the show plays.
 
 - **Where:** the Export dialog of decks and designs (not websites and apps) has two more
-  formats, **Video** (MP4 or WebM, chosen in the dialog; MP4 first) and **Animated GIF**.
+  formats, **Video** (MP4 or WebM, chosen in the dialog; MP4 first) and **Animated GIF**,
+  whose Export as also writes **APNG** (an animated PNG: full colour and alpha, larger) and
+  **WebP** (an animated WebP: full colour, smaller; offered only where the browser can
+  encode WebP, not in Safari), with the GIF's options (owner decision, 2026-11-12).
   Options: resolution (720p or 1080p: the short side of the frame, the long side follows
   the page's shape; designs also have **Page size**, the page's own pixels capped at
   3840 × 2160), frame rate (30 or 60 fps; a GIF 10 or 15 fps), seconds per page (3, 5, 8
@@ -5397,9 +5425,16 @@ the show plays.
   MediaRecorder records the frames in real time (MP4 or WebM, whatever it records; the
   progress says it is real time). Without either the dialog says the browser cannot
   export video. GIFs are palette-quantised per frame (gifenc, MIT), loop forever, and
-  merge identical frames into one longer frame. No encoder is bundled (no x264,
-  OpenH264, fdk-aac or ffmpeg.wasm), and the encoder code is loaded only when a video
-  or GIF is exported.
+  merge identical frames into one longer frame. An APNG or animated WebP is written by our
+  own writer (`export/video/animated-image.ts`, loaded only for those formats) from the
+  browser's own PNG or WebP encoding of each frame (`convertToBlob`, `toBlob`): an APNG
+  from the frames' PNG chunks with `acTL`, `fcTL` and `fdAT` (delays in frames over the
+  frame rate), a WebP as a RIFF with `VP8X`, `ANIM` and one `ANMF` per frame around each
+  frame's `VP8`, `VP8L` or `ALPH` data (durations in ms, rounded so they add up to the
+  length); both loop forever and merge identical frames, like a GIF, and have no sound
+  (the notice says so). No encoder is bundled (no x264, OpenH264, fdk-aac or
+  ffmpeg.wasm), and the encoder code is loaded only when a video, GIF, APNG or WebP is
+  exported.
 - **Responsive and bounded:** the frames are composited and encoded in a worker on an
   `OffscreenCanvas` where the browser has both (the page asks the main thread for each
   page's layers, one page ahead); otherwise on the page, yielding between frames. Frames
@@ -5413,7 +5448,10 @@ the show plays.
 transitions`, `the seconds per page apply only to pages without their own time`,
   `the same document gives the same frames twice and out of order`, `a frame composites
 the sampler's numbers`, `the encoder is MP4 H.264 when supported, else WebM, else
-MediaRecorder, else none`, `a GIF merges identical frames and loops`, `a 3-slide animated
+MediaRecorder, else none`, `a GIF merges identical frames and loops`, `an APNG has a frame
+per change with its delay, loops and keeps the size`, `an animated WebP has a frame per change
+with its duration, loops and keeps the size`, `an animated deck exports to APNG and animated
+WebP of the planned length` (E2E), `a 3-slide animated
 deck exports to MP4 and WebM with the planned duration, frame count and the sampler's
 frames` (E2E), `a mobile-video template exports to video` (E2E), `Cancel stops a video
 export and saves nothing` (E2E), `a frame draws filters, polygon clips, soft masks, pieces and
@@ -5500,6 +5538,11 @@ tiled`, `hide background graphics hides the master shapes and saves showMasterSp
   `the outline flows onto as many sheets as its text needs`, `the print preview numbers a
 sheet by its place, not 1`, `print shows handouts, notes and ranges` (E2E: the sheets in
   the print root, with `window.print` stubbed). A print that fails says so in a toast.
+- **Busy while it prepares** (owner rule, 2026-11-12): the Print button reads "Working…"
+  with `aria-busy` and paints before the sheets are laid out; the dialog closes once they
+  are ready, and that paints before the browser's print, so the editor is what stays on
+  screen behind it. Acceptance: `Print paints its busy button before the sheets are laid
+out` (`PrintDialog.test.ts`).
 
 ### Schema 3: vertical alignment and hidden slides (8b step 6)
 

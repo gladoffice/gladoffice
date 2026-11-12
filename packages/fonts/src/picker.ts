@@ -2,17 +2,20 @@
 import { FONT_CATEGORIES, SCRIPT_FILTERS } from './catalog'
 import { CJK_STYLE_LABELS } from './cjkStyles'
 import { HOSTED } from './hosted'
+import { METRIC_FACES, OFFICE_FAMILIES } from './metric-compatible'
 
 /**
  * The rows of the shared font picker (docs/spec/fonts.md, Two groups): "On this device",
- * "GladOffice fonts", then the document's other fonts under "In this document".
+ * "GladOffice fonts" (starting with the Office families drawn with metric-compatible
+ * faces), then the document's other fonts under "In this document".
  */
 
 export type FontGroup = 'device' | 'gladoffice' | 'document'
 
 export type PickerRow =
   | { kind: 'group'; group: FontGroup }
-  | { kind: 'font'; group: FontGroup; family: string }
+  /** `face`: the metric-compatible face that draws this Office family (GladOffice fonts) */
+  | { kind: 'font'; group: FontGroup; family: string; face?: string }
   /** "Show all fonts on this device": asks for Local Font Access */
   | { kind: 'list-all' }
 
@@ -69,21 +72,39 @@ export function pickerRows(input: PickerInput): PickerRow[] {
     return true
   }
   const rows: PickerRow[] = []
-  const group = (name: FontGroup, families: string[], extra: PickerRow[] = []) => {
-    if (!families.length && !extra.length) return
+  const group = (
+    name: FontGroup,
+    families: string[],
+    first: PickerRow[] = [],
+    extra: PickerRow[] = [],
+  ) => {
+    if (!families.length && !first.length && !extra.length) return
     rows.push({ kind: 'group', group: name })
+    rows.push(...first)
     for (const family of families) rows.push({ kind: 'font', group: name, family })
     rows.push(...extra)
   }
   // a GladOffice family draws in its GladOffice face wherever it is installed too
   for (const family of Object.keys(HOSTED)) seen.add(family.toLowerCase())
+  const named = new Set(input.documentFamilies.map((f) => f.toLowerCase()))
+  // the metric-compatible faces are offered only through their Office names
+  const offered = (f: string) => !METRIC_FACES.has(f.toLowerCase()) || named.has(f.toLowerCase())
   const device = input.filtering
     ? []
-    : [...input.probed, ...input.listed].filter((f) => take(f) && matches(f))
+    : [...input.probed, ...input.listed].filter((f) => offered(f) && take(f) && matches(f))
   const listAll: PickerRow[] =
     input.canListAll && !input.listed.length && !input.filtering ? [{ kind: 'list-all' }] : []
-  group('device', device, listAll)
-  group('gladoffice', [...input.gladoffice])
+  group('device', device, [], listAll)
+  // the Office families the device lacks, drawn with their faces; an alias only when named
+  const office: PickerRow[] = []
+  for (const { name, face, alias } of OFFICE_FAMILIES) {
+    const key = name.toLowerCase()
+    if ((alias && !named.has(key)) || input.filtering || !matches(name)) continue
+    if (take(name)) office.push({ kind: 'font', group: 'gladoffice', family: name, face })
+  }
+  // never unavailable, also while a filter hides them
+  for (const { name } of OFFICE_FAMILIES) seen.add(name.toLowerCase())
+  group('gladoffice', [...input.gladoffice], office)
   const document = input.documentFamilies.filter(
     (f) => f && !GENERIC.has(f.toLowerCase()) && take(f) && matches(f),
   )

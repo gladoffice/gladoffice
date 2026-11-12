@@ -2090,6 +2090,7 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'यह ब्राउज़र वीडियो में ध्वनि नहीं लिख सकता, इसलिए इस वीडियो में ध्वनि नहीं है।',
   'An animated GIF has no sound.': 'एनिमेटेड GIF में ध्वनि नहीं होती।',
+  'An animated {format} has no sound.': 'एनिमेटेड {format} में ध्वनि नहीं होती।',
   'An animated picture from another app is shown still in the video.':
     'दूसरे ऐप की एनिमेटेड इमेज वीडियो में स्थिर दिखाई जाती है।',
   'Some sounds could not be read and are left out: {names}':
