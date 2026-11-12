@@ -127,6 +127,21 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   nothing. Alt is the duplicate key and Ctrl/Cmd the snap-suspend key, so the two never
   clash. The "Artboard · 800 × 600" label above the artboard takes no pointer events,
   so a marquee can start on it.
+- **Boolean operations** (owner decision 1, below): Union, Subtract, Intersect and Exclude,
+  in the Edit menu (after Convert to Path) and as four icon buttons (Lucide
+  `squares-unite`, `squares-subtract`, `squares-intersect`, `squares-exclude`) in Align &
+  distribute, shown from two selected layers. They run the AI op's own `agent/boolean.ts`
+  (loaded with its clipper on first use, never in the editor's first chunk) as one undo
+  step (`store/boolean-actions.ts`). Rectangles, ellipses, polygons and paths take part;
+  lines, groups, text, images and kept markup do not and stay as they are. The shapes
+  are taken in layer order, the bottom-most first, which is the AI op's "first shape":
+  Subtract takes every shape above it from the bottom-most one, and the result is one path
+  with the bottom-most shape's style, bone and place in the layer order (in its group);
+  the shapes used are removed with their keyframes, and the result alone is selected.
+  With fewer than two such shapes the menu items and the buttons are disabled (the shared
+  disabled look) and the buttons' tooltip says why; an empty result (Intersect of shapes
+  that do not overlap) changes nothing and says so in a toast. No shortcuts: the other
+  editors have none.
 - **Place image** (owner decision 3, below): File › Place image… (the first of the
   editor's own entries in the shared File menu, before Import Lottie…), a picture file
   dropped on the canvas, and a picture pasted with Ctrl/Cmd+V each add an image node
@@ -203,7 +218,9 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   labelled segmented control: Corner, Smooth, Symmetric.
 - **Shortcut labels:** menus and Help › Keyboard Shortcuts show the platform's modifier,
   as the shared File menu does: Ctrl on Windows and Linux, ⌘ on macOS (`⇧⌘Z`), never
-  "Ctrl/Cmd". The dialog lists the shortcuts in groups: Tools, Edit, View, Timeline, Path.
+  "Ctrl/Cmd". The dialog lists the shortcuts in groups: Tools, Edit, View, Timeline, Path;
+  Edit includes the move modifiers (Shift + drag constrains a move, Alt + drag duplicates,
+  Ctrl/Cmd + drag moves without snapping).
   View shows Shift+A once, on the mode it would switch to.
 - **Drawing tools:** while a shape, text, polygon or pen tool is active, one hint line at the
   bottom of the canvas says how to use it. The pen and polygon tools draw a line from the
@@ -539,6 +556,14 @@ ends`
 axis`, `Alt-drag duplicates and moves the copies as one undo step`, `an Alt-click without a
 drag copies nothing`
 - Place image: the seven tests listed under Editing (`store/place-image.test.ts`)
+- Boolean operations (`store/boolean-actions.test.ts`): `union of two overlapping shapes is
+one path with the bottom-most shape's style and place, as one undo step`, `subtract takes
+the upper shapes from the bottom-most one`, `text and images do not take part and stay`,
+  `the result alone is selected`, `an empty intersection changes nothing and says so`;
+  (`PropertiesPanel.test.ts`): `the boolean buttons are disabled with fewer than two shapes
+and say why`; (`MenuBar.svelte.test.ts`): `Edit offers Union, Subtract, Intersect and
+Exclude for two shapes`
+- `the shortcuts dialog lists the move modifiers`
 - `a right-click on a shape selects it and opens the layer menu`
 - `the context menu stays inside the window`
 - `one layer aligns to the artboard`
