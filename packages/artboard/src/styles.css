@@ -580,6 +580,10 @@
 .gladoffice-artboard .aspect-video {
     aspect-ratio: var(--aspect-video);
   }
+.gladoffice-artboard .size-2\.5 {
+    width: calc(var(--spacing) * 2.5);
+    height: calc(var(--spacing) * 2.5);
+  }
 .gladoffice-artboard .size-7 {
     width: calc(var(--spacing) * 7);
     height: calc(var(--spacing) * 7);
@@ -694,6 +698,9 @@
   }
 .gladoffice-artboard .max-h-\[85vh\] {
     max-height: 85vh;
+  }
+.gladoffice-artboard .max-h-\[min\(28rem\,calc\(100dvh-1rem\)\)\] {
+    max-height: min(28rem, calc(100dvh - 1rem));
   }
 .gladoffice-artboard .max-h-\[min\(560px\,70vh\)\] {
     max-height: min(560px, 70vh);
