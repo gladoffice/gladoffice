@@ -462,5 +462,47 @@
    "grid": "free",
    "pictureShare": 0.7
   }
+ },
+ {
+  "id": "masonry",
+  "name": {
+   "en": "Masonry",
+   "zh": "瀑布流",
+   "fr": "Mosaïque",
+   "de": "Masonry",
+   "es": "Masonry",
+   "ja": "メイソンリー",
+   "ko": "메이슨리",
+   "pt": "Masonry",
+   "it": "Masonry",
+   "ru": "Кирпичная кладка",
+   "ar": "ماسونري",
+   "hi": "मेसनरी",
+   "id": "Masonry",
+   "vi": "Masonry",
+   "th": "แมสันรี",
+   "nl": "Masonry",
+   "pl": "Masonry",
+   "cs": "Masonry",
+   "ms": "Masonry",
+   "he": "מייסונרי"
+  },
+  "suits": {
+   "temperament": {
+    "intensity": 1,
+    "maturity": 1
+   },
+   "categories": [
+    "aesthetics-subcultures/cores-cozy",
+    "aesthetics-subcultures/pop-youth"
+   ]
+  },
+  "values": {
+   "density": "medium",
+   "align": "left",
+   "whitespace": 0.3,
+   "grid": "loose",
+   "pictureShare": 0.7
+  }
  }
 ]

@@ -6769,6 +6769,36 @@
       ],
       "extra": []
     },
+    "liquid-chrome": {
+      "tr": [
+        "vloeibaar chroom",
+        "gesmolten metaal",
+        "kwikdruppels",
+        "spiegelend metaal",
+        "chroomspetter",
+        "druipend chroom",
+        "vloeiend metaal in 3d",
+        "bulten door oppervlaktespanning",
+        "reflecterende metaalplas",
+        "monochrome metaalrender"
+      ],
+      "extra": []
+    },
+    "liquid-glass": {
+      "tr": [
+        "vloeibaar glas",
+        "glasbreking",
+        "lensvervorming",
+        "heldere glazen capsules",
+        "glanzende randlichten",
+        "vergrote glasranden",
+        "waterdruppellenzen",
+        "glanzende doorschijnende knoppen",
+        "vervormende glazen knoppen",
+        "interfaceontwerp 2025"
+      ],
+      "extra": []
+    },
     "lit-absurdism": {
       "tr": [
         "absurdistisch theater",
@@ -8939,6 +8969,21 @@
         "bleek strokleurig bladvlechtwerk",
         "vlechtwerk van smalle stroken",
         "eilandvlechtwerk met schelpenrand"
+      ],
+      "extra": []
+    },
+    "midcentury-graphic": {
+      "tr": [
+        "mid-century modern grafisch ontwerp",
+        "mid-century illustratie",
+        "grafisch ontwerp uit de jaren 1950",
+        "vlakke geometrische vormen",
+        "mosterdgeel en blauwgroen",
+        "platenhoesontwerp",
+        "boekomslagontwerp",
+        "handgesneden letters",
+        "droge-penseeltextuur",
+        "naoorlogs modernisme"
       ],
       "extra": []
     },
@@ -11297,6 +11342,21 @@
       ],
       "extra": []
     },
+    "plush": {
+      "tr": [
+        "pluchen knuffel",
+        "minky-stof",
+        "fluweelzachte pluche vacht",
+        "genaaide stofpanelen",
+        "gestikte naden",
+        "geborduurde details",
+        "vilten applicaties",
+        "zachte gevulde vormen",
+        "teddybeervacht",
+        "knuffelfotografie"
+      ],
+      "extra": []
+    },
     "pocai": {
       "tr": [
         "gespatte kleur",
@@ -11386,6 +11446,21 @@
         "Henryk Tomaszewski",
         "Jan Lenica",
         "Poolse theaterposter"
+      ],
+      "extra": []
+    },
+    "pop-art": {
+      "tr": [
+        "popart",
+        "Ben-Day-punten",
+        "dikke zwarte contouren",
+        "vlakke primaire kleuren",
+        "stripballonnen",
+        "vergrote stripvakjes",
+        "herhaalde portretten",
+        "gezeefdrukte kleurvarianten",
+        "Andy Warhol",
+        "Roy Lichtenstein"
       ],
       "extra": []
     },

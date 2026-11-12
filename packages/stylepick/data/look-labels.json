@@ -4046,6 +4046,154 @@
     ],
     "zh": "手稿风"
   },
+  "masonry-layout": {
+    "ar": [
+      "تخطيط ماسونري",
+      "ماسونري",
+      "شبكة متدرجة الارتفاع",
+      "تخطيط الشلال"
+    ],
+    "bn": [
+      "ম্যাসনরি লেআউট",
+      "ম্যাসনরি গ্রিড",
+      "ওয়াটারফল লেআউট",
+      "masonry layout"
+    ],
+    "cs": [
+      "Rozvržení masonry",
+      "masonry",
+      "zděná mřížka",
+      "vodopádové rozvržení"
+    ],
+    "de": [
+      "Masonry-Layout",
+      "masonry",
+      "Mauerwerk-Raster",
+      "Wasserfall-Layout"
+    ],
+    "el": [
+      "Διάταξη masonry",
+      "masonry",
+      "πλέγμα masonry",
+      "διάταξη καταρράκτη"
+    ],
+    "en": "Masonry layout",
+    "es": [
+      "Diseño masonry",
+      "cuadrícula masonry",
+      "diseño en cascada",
+      "mosaico de alturas variables"
+    ],
+    "fa": [
+      "چیدمان مسانری",
+      "مسانری",
+      "شبکهٔ آبشاری",
+      "چیدمان آبشاری"
+    ],
+    "fr": [
+      "Mise en page en mosaïque",
+      "masonry",
+      "grille en cascade",
+      "grille maçonnée"
+    ],
+    "he": [
+      "פריסת מייסונרי",
+      "מייסונרי",
+      "גריד מפל",
+      "פריסת מפל"
+    ],
+    "hi": [
+      "मेसनरी लेआउट",
+      "मेसनरी ग्रिड",
+      "वॉटरफ़ॉल लेआउट",
+      "masonry layout"
+    ],
+    "id": [
+      "Tata letak masonry",
+      "grid masonry",
+      "tata letak air terjun",
+      "masonry layout"
+    ],
+    "it": [
+      "Layout masonry",
+      "masonry",
+      "griglia a cascata",
+      "layout a muratura"
+    ],
+    "ja": [
+      "メイソンリーレイアウト",
+      "メイソンリーグリッド",
+      "ウォーターフォールレイアウト",
+      "石積みレイアウト"
+    ],
+    "ko": [
+      "메이슨리 레이아웃",
+      "매소너리 레이아웃",
+      "폭포수 레이아웃",
+      "핀터레스트형 그리드"
+    ],
+    "ms": [
+      "Susun atur masonry",
+      "grid masonry",
+      "susun atur air terjun",
+      "masonry layout"
+    ],
+    "nl": [
+      "Masonry-lay-out",
+      "masonry",
+      "waterval-lay-out",
+      "metselwerkraster"
+    ],
+    "pl": [
+      "Układ masonry",
+      "masonry",
+      "układ kaskadowy",
+      "siatka kaskadowa"
+    ],
+    "pt": [
+      "Layout masonry",
+      "masonry",
+      "grade em cascata",
+      "layout cascata"
+    ],
+    "ru": [
+      "Макет «кирпичная кладка»",
+      "masonry",
+      "сетка Masonry",
+      "водопад"
+    ],
+    "sv": [
+      "Masonry-layout",
+      "masonry",
+      "murverksrutnät",
+      "vattenfallslayout"
+    ],
+    "th": [
+      "เลย์เอาต์แมสันรี",
+      "กริดแมสันรี",
+      "เลย์เอาต์น้ำตก",
+      "masonry layout"
+    ],
+    "tr": [
+      "Masonry düzen",
+      "masonry",
+      "masonry ızgara",
+      "şelale düzeni"
+    ],
+    "uk": [
+      "Макет «цегляна кладка»",
+      "masonry",
+      "сітка masonry",
+      "водоспад"
+    ],
+    "vi": [
+      "Bố cục masonry",
+      "lưới masonry",
+      "bố cục thác nước",
+      "masonry layout"
+    ],
+    "zh": "瀑布流布局"
+  },
   "material-study": {
     "ar": [
       "دراسة الخامات",

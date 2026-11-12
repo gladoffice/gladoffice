@@ -1,25 +1,25 @@
 ---
-name: "Vector wireframe"
+name: "Vintage circus"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#FB4BA5"
-  secondary: "#6F95EC"
-  ground: "#1B1014"
-  panel: "#2A1E22"
-  text: "#F4E7EC"
-  text-secondary: "#877E81"
+  primary: "#C27B53"
+  secondary: "#5F524C"
+  ground: "#F2F7FD"
+  panel: "#E3EAF3"
+  text: "#141B24"
+  text-secondary: "#636A73"
 typography:
   display:
-    fontFamily: "Schibsted Grotesk, sans-serif"
-    fontSize: "67.3px"
+    fontFamily: "Sora, sans-serif"
+    fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Hanken Grotesk, sans-serif"
+    fontFamily: "Figtree, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "2px"
-  control: "2px"
+  md: "4px"
+  control: "4px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Vector wireframe
+# Design System: Vintage circus
 
 ## Overview
 
-**Creative North Star: "Vector wireframe"**
+**Creative North Star: "Vintage circus"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#FB4BA5): main accent.
-- **Secondary** (#6F95EC): second accent.
-- **Ground** (#1B1014) and **Panel** (#2A1E22): surfaces. **Text** (#F4E7EC), **Secondary text** (#877E81).
-- Dark mode: ground #1B1014, text #F4E7EC, primary #FB4BA5.
+- **Primary** (#C27B53): main accent.
+- **Secondary** (#5F524C): second accent.
+- **Ground** (#F2F7FD) and **Panel** (#E3EAF3): surfaces. **Text** (#141B24), **Secondary text** (#636A73).
+- Dark mode: ground #1B110C, text #F4E9E2, primary #CC845C.
 
 ## Typography
 
-**Display Font:** Schibsted Grotesk
-**Body Font:** Hanken Grotesk
+**Display Font:** Sora
+**Body Font:** Figtree
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
+Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout bleed, density medium. Dials: variance 6, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout editorial, density medium. Dials: variance 8, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `4px 4px 0 var(--bd-ink)`.
+Shadow: `0 1px 2px rgb(0 0 0 / 0.06)`.
 
 ## Shapes
 
-Radius 2px (controls 2px); border 3px solid var(--bd-ink).
+Radius 4px (controls 4px); border 1px solid var(--bd-ink-2).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 2px.
+- **Primary:** primary background, ground-coloured text, radius 4px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 2px.
+- **Background:** panel. **Corner Style:** 4px.
 
 ## Do's and Don'ts
 
