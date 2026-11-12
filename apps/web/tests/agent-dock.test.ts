@@ -70,7 +70,7 @@ const compose = (sessionId: string, requestId: string, selectionId?: string) =>
 describe('agent dock controller', () => {
   it('the dock offers the visual controls only in Design and Slides tabs', () => {
     const { controller } = setup()
-    const kinds = ['docs', 'sheets', 'pdf', 'design', 'slides', 'code', 'music']
+    const kinds = ['docs', 'sheets', 'pdf', 'design', 'slides', 'code', 'music', 'svg']
     controller.sync(
       kinds.map((kind) => source(kind, fakeSession(`s-${kind}`).session, { kind })),
       'docs',
@@ -345,11 +345,11 @@ describe('agent dock controller', () => {
     expect(controller.model('c')!.snapshot.canOcr).toBe(false)
   })
 
-  it('Music and Code tabs offer no OCR toggle', () => {
+  it('Music, Code and SVG tabs offer no OCR toggle', () => {
     const { controller } = setup()
     const registry = (id: string) => createAgentAttachmentRegistry(id)
     controller.sync(
-      ['music', 'code', 'slides'].map((kind) => ({
+      ['music', 'code', 'svg', 'slides'].map((kind) => ({
         ...source(kind, fakeSession(`s-${kind}`).session, {
           attachments: registry(`s-${kind}`),
           setOcr: vi.fn(),
@@ -360,6 +360,7 @@ describe('agent dock controller', () => {
     )
     expect(controller.model('music')!.snapshot.canOcr).toBe(false)
     expect(controller.model('code')!.snapshot.canOcr).toBe(false)
+    expect(controller.model('svg')!.snapshot.canOcr).toBe(false)
     expect(controller.model('slides')!.snapshot.canOcr).toBe(true)
   })
 

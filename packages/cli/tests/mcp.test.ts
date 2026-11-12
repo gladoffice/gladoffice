@@ -318,7 +318,7 @@ describe('mcp server', () => {
     slides_apply: 'slides',
     design_apply: 'design',
     music_apply: 'music',
-    scene_apply: 'scene',
+    model3d_apply: '3d',
   }
   const opsParam = async (tool: string): Promise<Schema> => {
     const { tools } = await client.listTools()
@@ -374,8 +374,9 @@ describe('mcp server', () => {
     // tools add 7.6 KB (2026-10-25: 55.0 KB); every schema closed with
     // additionalProperties: false adds 1.4 KB (2026-11-05: 44 tools, 56.6 KB);
     // picture_search, where there is a picture library, about 1.3 KB (2026-11-09: 58.3 KB);
-    // the four 3D scene tools about 3 KB (2026-11-12: 61.3 KB).
-    expect(bytes).toBeLessThanOrEqual(62 * 1024)
+    // the four 3D scene tools about 3 KB (2026-11-12: 61.3 KB); the 3D library search, keys and
+    // animation about 1.3 KB (2026-11-12: 62.6 KB).
+    expect(bytes).toBeLessThanOrEqual(64 * 1024)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })
 

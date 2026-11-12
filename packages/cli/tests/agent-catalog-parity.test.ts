@@ -31,7 +31,7 @@ const MCP_ONLY = {
   text: [] as string[],
   // the library tools are the workspace control's in the app (apps/web/src/control.ts)
   music: ['create_music', 'music_render', 'music_library_search', 'music_library_open'],
-  scene: ['scene_create'],
+  model3d: ['model3d_create'],
 }
 const IN_APP_ONLY = {
   design: [
@@ -45,17 +45,18 @@ const IN_APP_ONLY = {
   ],
   text: [] as string[],
   music: [] as string[],
-  scene: [] as string[],
+  // the render draws with the browser's WebGL; the command line renders nothing
+  model3d: ['model3d_render'],
 }
 /** shared tools without the domain's prefix: the template tools (docs/spec/ai.md) */
 const UNPREFIXED = {
   design: ['template_search', 'apply_template', 'write_content', 'style_prompt'],
   text: [] as string[],
   music: [] as string[],
-  scene: [] as string[],
+  model3d: [] as string[],
 }
 /** shared tools that read the catalogue, not a file */
-const NO_FILE = ['template_search', 'style_prompt']
+const NO_FILE = ['template_search', 'style_prompt', 'model3d_library_search']
 /**
  * same name, own input: the in-app guide reads the open editor's topics, the MCP guide takes a
  * domain; the in-app picture_search ranks for a frame of the open document, the MCP one keeps an
@@ -100,7 +101,7 @@ describe('agent catalog parity', () => {
         tools: Object.values(artboardTools()).flat(),
       },
       music: { prefix: 'music_', tools: musicTools() },
-      scene: { prefix: 'scene_', tools: sceneTools() },
+      model3d: { prefix: 'model3d_', tools: sceneTools() },
     }
     for (const [domain, { prefix, tools }] of Object.entries(domains)) {
       const key = domain as keyof typeof IN_APP_ONLY

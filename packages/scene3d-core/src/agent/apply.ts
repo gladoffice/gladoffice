@@ -12,6 +12,7 @@ import { SceneOpError, type SceneDoc } from '../doc/doc'
 import type { SceneNode, SceneOp } from '../doc/types'
 import { SCENE_OP_NAMES, sceneOpSchema, sceneUsage, type SceneOpName } from './catalog'
 import { defaultRecipes, type RecipeLoader } from './guide'
+import { LIBRARY_NOT_INSTALLED, type ModelLibrary } from './library'
 
 export interface ApplyOptions {
   /** `./recipe` for gallery ids (default: imported on use) */
@@ -21,6 +22,8 @@ export interface ApplyOptions {
    * command line); without it such an asset is refused.
    */
   readModel?(path: string): Promise<{ bytes: Uint8Array; name: string }>
+  /** the model library for `{ kind: 'model', library: id }` (without it such a node is refused) */
+  library?: ModelLibrary
   /** the undo step's label */
   label?: string
 }
@@ -108,6 +111,25 @@ async function prepare(doc: SceneDoc, raw: unknown[], options: ApplyOptions): Pr
         })
       }
       node.recipe = await source.loadGalleryRecipe(node.recipe as string)
+    }
+    if (node.kind === 'model' && node.library !== undefined) {
+      const id = node.library
+      if (typeof id !== 'string' || !id) reject(i, name, 'node.library must be a model id')
+      if (node.asset !== undefined) reject(i, name, 'give node.asset or node.library, not both')
+      if (!options.library) reject(i, name, LIBRARY_NOT_INSTALLED)
+      const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
+      let bytes: Uint8Array
+      try {
+        bytes = await options.library!.bytes(id as string)
+      } catch (error) {
+        reject(i, name, message(error), { reason: 'target_not_found' })
+      }
+      try {
+        node.asset = await doc.addAsset(bytes, `${id}.glb`)
+      } catch (error) {
+        reject(i, name, message(error))
+      }
+      delete node.library
     }
     if (node.kind === 'model' && typeof node.asset === 'string' && MODEL_FILE.test(node.asset)) {
       if (!options.readModel) reject(i, name, 'node.asset must be the id of a model, not a file')
