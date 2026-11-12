@@ -104,7 +104,7 @@
     {
       "glyph": "braces",
       "title": "JSON and HTML",
-      "text": "A `.json` list of records opens as a sheet with File › Open with, and Save writes it back as JSON. Save As offers JSON for the active sheet, and Export HTML… writes one web page with a table per sheet.",
+      "text": "A `.json` list of records opens as a sheet with File › Open with, and Save writes it back as JSON. Save As offers JSON for the active sheet, and Export HTML… writes one web page with a table per sheet. See [XLSX to JSON](convert/xlsx-to-json) and [XLSX to HTML](convert/xlsx-to-html).",
       "src": [
         "docs/spec/conversions.md › 6. Sheets: JSON and HTML",
         "apps/web/src/file-kind.ts editorChoices json",

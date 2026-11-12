@@ -66,6 +66,7 @@ export async function openFont(file: OfficeFile, context: EditorContext): Promis
       }
     },
     converters,
+    reader: () => import('./reader').then((m) => m.fontReader(info, format)),
     async setLang(code) {
       lang = uiLang(code)
       strings = await stringsFor(lang)

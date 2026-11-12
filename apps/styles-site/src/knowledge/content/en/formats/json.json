@@ -187,7 +187,7 @@
     },
     {
       "q": "How do I convert JSON to CSV or Excel?",
-      "a": "For CSV, choose File › Save As… › CSV in Code & Text; the JSON must be a list of records. For a spreadsheet, choose File › Open with › Spreadsheet and save the sheet as `.xlsx`.",
+      "a": "For CSV, choose File › Save As… › CSV in Code & Text; the JSON must be a list of records. For a spreadsheet, choose File › Open with › Spreadsheet and save the sheet as `.xlsx`. See [JSON to CSV](convert/json-to-csv) and [JSON to XLSX](convert/json-to-xlsx).",
       "src": [
         "docs/spec/conversions.md §5, §6"
       ]

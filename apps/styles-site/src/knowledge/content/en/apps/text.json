@@ -105,7 +105,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "Convert data and subtitles",
-      "text": "File › Save As… converts JSON, YAML, TOML and XML into each other (XML to JSON or YAML only), writes CSV from JSON or YAML, reads CSV and TSV into JSON, YAML or XML, and turns SRT subtitles into WebVTT and back. A file that does not parse is not written, and the status line says why.",
+      "text": "File › Save As… converts JSON, YAML, TOML and XML into each other (XML to JSON or YAML only), writes CSV from JSON or YAML, reads CSV and TSV into JSON, YAML or XML, and turns SRT subtitles into WebVTT and back. A file that does not parse is not written, and the status line says why. See [CSV to JSON](convert/csv-to-json) and [XML to YAML](convert/xml-to-yaml).",
       "src": [
         "docs/spec/conversions.md §5",
         "apps/code/src/save-formats.ts targets",
