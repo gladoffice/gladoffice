@@ -16,6 +16,7 @@
     "./ai-scope-quote.css": "./src/ai-scope-quote.css",
     "./color-palette": "./src/color-palette.ts",
     "./color-picker.css": "./src/color-picker.css",
+    "./dialog-tab": "./src/dialog-tab.ts",
     "./dropdown.css": "./src/dropdown.css",
     "./font-list": "./src/font-list.ts",
     "./fonts/*": "./src/fonts/*",
