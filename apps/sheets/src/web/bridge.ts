@@ -77,7 +77,8 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
  * which only the converter reads (docs/spec/viewers.md, More formats). CSV and TSV
  * keep their identity through the engine's text import, which builds the sheet itself
  * (editors.md, Large CSVs), so the result carries the text and the blank package the
- * engine builds on. Anything else opens as it is.
+ * engine builds on; JSON does too, as the CSV of its records, and JSON that is not a
+ * table fails to open (docs/spec/conversions.md, 6). Anything else opens as it is.
  */
 async function importable(
   file: OfficeFile,
@@ -95,7 +96,7 @@ async function importable(
     bytes = converted ?? (await client.convertWorkbook(file.bytes))
   } else if (extension === 'numbers') bytes = (await toXlsx(file.bytes, 'numbers')) ?? undefined
   else if (extension === 'xlsb') bytes = await client.convertWorkbook(file.bytes)
-  else if (extension === 'csv' || extension === 'tsv') {
+  else if (extension === 'csv' || extension === 'tsv' || extension === 'json') {
     // Excel names the sheet after the file; a sheet name has at most 31 characters
     const sheet =
       stem
@@ -103,11 +104,15 @@ async function importable(
         .slice(0, 31)
         .trim() || t('appDefaultSheet', { n: 1 })
     const { blankXlsxBuffer, decodeCsvBuffer } = await csvImport()
+    let text: string | null = decodeCsvBuffer(file.bytes, CSV_CHARSET_BY_LANG[getLang()])
+    // a JSON list opens as the CSV of its records (docs/spec/conversions.md, 6)
+    if (extension === 'json') text = (await import('../shared/json-table')).jsonTableCsv(text)
+    if (text === null) throw new Error(t('appJsonNotTable'))
     bytes = new Uint8Array(await blankXlsxBuffer(sheet))
     csv = {
-      text: new TextEncoder().encode(decodeCsvBuffer(file.bytes, CSV_CHARSET_BY_LANG[getLang()])),
+      text: new TextEncoder().encode(text),
       skeleton: bytes,
-      delimiter: extension === 'tsv' ? '\t' : undefined,
+      delimiter: extension === 'tsv' ? '\t' : extension === 'json' ? ',' : undefined,
     }
     return { file: { ...file, bytes, mimeType: mimeTypeFor(extension) }, csv }
   }
@@ -172,6 +177,11 @@ export function csvBytes(content: string): Uint8Array {
   return bytes
 }
 
+/** The text formats that hold the active sheet's values only. */
+type TextFormat = DelimitedFormat | 'json'
+const isTextFormat = (format: string | undefined): format is TextFormat =>
+  format === 'csv' || format === 'tsv' || format === 'json'
+
 /** @public tests reach it through `import()` types */
 export interface SheetsBridgeOptions {
   /** the office converter, loaded on use (replaced in tests) */
@@ -181,8 +191,11 @@ export interface SheetsBridgeOptions {
   delimited?: {
     /** Commit the current cell editor and inspect the live model for lost features. */
     prepare(): Promise<boolean>
-    choose(format: DelimitedFormat): Promise<'keep' | 'xlsx' | 'cancel'>
-    request(format: DelimitedFormat): WorkbookExportCsvRequest | string | null
+    choose(format: TextFormat): Promise<'keep' | 'xlsx' | 'cancel'>
+    /** the active sheet as text in `format` (JSON's writer loads on use) */
+    request(
+      format: TextFormat,
+    ): WorkbookExportCsvRequest | string | null | Promise<WorkbookExportCsvRequest | string | null>
   }
 }
 
@@ -518,6 +531,10 @@ export async function createSheetsBridge(
         ? { canceled: false as const, path: request.fileName }
         : { canceled: true as const }
     },
+    exportHtml: async (request: WorkbookExportCsvRequest) =>
+      (await saveExport(request.fileName, new TextEncoder().encode(request.content), 'text/html'))
+        ? { canceled: false as const, path: request.fileName }
+        : { canceled: true as const },
   }
   for (const name of ['onSidecarCrashed', 'onCloseSaveRequest'])
     Object.assign(api, {
@@ -607,10 +624,8 @@ export async function createSheetsBridge(
       const own = current.file.name.split('.').pop()?.toLowerCase()
       let target =
         options?.format ??
-        (isConvertedFormat(own) || own === 'csv' || own === 'tsv'
-          ? own
-          : packageFormat(current.file.name))
-      if (target === 'csv' || target === 'tsv') {
+        (isConvertedFormat(own) || isTextFormat(own) ? own : packageFormat(current.file.name))
+      if (isTextFormat(target)) {
         if (options?.background) target = 'xlsx'
         else {
           if (!delimited) throw new Error(t('appSaveFailed'))
@@ -621,7 +636,7 @@ export async function createSheetsBridge(
             target = 'xlsx'
             switchToXlsx = true
           } else {
-            const request = delimited.request(target)
+            const request = await delimited.request(target)
             if (typeof request === 'string') throw new Error(request)
             if (!request) throw new Error(t('appSaveFailed'))
             return {
@@ -629,7 +644,11 @@ export async function createSheetsBridge(
               name: options?.format
                 ? `${current.file.name.replace(/\.[^.]+$/, '')}.${target}`
                 : current.file.name,
-              bytes: csvBytes(request.content),
+              // JSON is UTF-8 without a byte-order mark (RFC 8259)
+              bytes:
+                target === 'json'
+                  ? new TextEncoder().encode(request.content)
+                  : csvBytes(request.content),
               mimeType: mimeTypeFor(target),
               lastModified: Date.now(),
             }
@@ -642,7 +661,7 @@ export async function createSheetsBridge(
       const file = { ...captured, bytes: await repairPackage(captured.bytes, 'xlsx') }
       const name = `${file.name.replace(/\.[^.]+$/, '')}.${target}`
       if (!isConvertedFormat(target))
-        return options?.format || own === 'csv' || own === 'tsv'
+        return options?.format || isTextFormat(own)
           ? {
               ...file,
               name,

@@ -121,6 +121,7 @@ export default {
   saveFormat_txt: 'Tekst zonder opmaak (.txt)',
   saveFormat_md: 'Markdown (.md)',
   saveFormat_html: 'Webpagina (.html)',
+  saveFormat_json: 'JSON (.json)',
   saveFormat_pptx: 'PowerPoint-presentatie (.pptx)',
   saveFormat_ppt: 'PowerPoint 97-2003-presentatie (.ppt)',
   saveFormat_odp: 'OpenDocument-presentatie (.odp)',

@@ -118,6 +118,7 @@ export default {
   saveFormat_txt: 'Văn bản thuần (.txt)',
   saveFormat_md: 'Markdown (.md)',
   saveFormat_html: 'Trang web (.html)',
+  saveFormat_json: 'JSON (.json)',
   saveFormat_pptx: 'Bản trình bày PowerPoint (.pptx)',
   saveFormat_ppt: 'Bản trình bày PowerPoint 97–2003 (.ppt)',
   saveFormat_odp: 'Bản trình bày OpenDocument (.odp)',

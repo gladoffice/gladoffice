@@ -576,6 +576,15 @@ export const ja = {
   appTsvExportedActiveOnly:
     'TSVファイルには1枚のシートしか含められません — アクティブなシート「{name}」を{path}にエクスポートしました。',
   appTsvExportFailed: 'TSVをエクスポートできません。',
+  appJsonNotTable: 'This JSON is not a table.',
+  appJsonExportNeedsFullLoad:
+    'JSON export needs the fully loaded workbook — wait for loading to finish.',
+  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+  appHtmlExportNeedsFullLoad:
+    'HTML export needs the fully loaded workbook — wait for loading to finish.',
+  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
+  appHtmlExportCanceled: 'HTML export canceled.',
+  appHtmlExportFailed: 'Unable to export the HTML.',
   appFilterSnapshotFailed: 'フィルターの状態をスナップショットできません。',
   appColorFiltersUnsaveable:
     '色フィルターは現時点ではXLSXとして保存できません — 先に解除してから保存してください。',
@@ -1270,6 +1279,7 @@ export const ja = {
   appMenuExportPdf: 'PDFをエクスポート…',
   appMenuExportCsv: 'CSVをエクスポート…',
   appMenuExportTsv: 'TSVをエクスポート…',
+  appMenuExportHtml: 'Export HTML…',
   appPaperLetter: 'レター',
   appPaperLegal: 'リーガル',
   appPaperTabloid: 'タブロイド',

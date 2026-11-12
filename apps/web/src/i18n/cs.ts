@@ -119,6 +119,7 @@ export default {
   saveFormat_txt: 'Prostý text (.txt)',
   saveFormat_md: 'Markdown (.md)',
   saveFormat_html: 'Webová stránka (.html)',
+  saveFormat_json: 'JSON (.json)',
   saveFormat_pptx: 'Prezentace PowerPointu (.pptx)',
   saveFormat_ppt: 'Prezentace PowerPointu 97–2003 (.ppt)',
   saveFormat_odp: 'Prezentace OpenDocument (.odp)',

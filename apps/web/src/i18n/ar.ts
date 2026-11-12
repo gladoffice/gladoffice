@@ -117,6 +117,7 @@ export default {
   saveFormat_txt: 'نص عادي (.txt)',
   saveFormat_md: 'Markdown (.md)',
   saveFormat_html: 'صفحة ويب (.html)',
+  saveFormat_json: 'JSON (.json)',
   saveFormat_pptx: 'عرض تقديمي PowerPoint (.pptx)',
   saveFormat_ppt: 'عرض تقديمي PowerPoint 97–2003 (.ppt)',
   saveFormat_odp: 'عرض تقديمي OpenDocument (.odp)',

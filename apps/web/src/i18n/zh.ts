@@ -113,6 +113,7 @@ export default {
   saveFormat_txt: '纯文本(.txt)',
   saveFormat_md: 'Markdown (.md)',
   saveFormat_html: '网页(.html)',
+  saveFormat_json: 'JSON (.json)',
   saveFormat_pptx: 'PowerPoint幻灯片(.pptx)',
   saveFormat_ppt: 'PowerPoint 97-2003幻灯片(.ppt)',
   saveFormat_odp: 'OpenDocument幻灯片(.odp)',

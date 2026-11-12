@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The workspace control's history and exports of a workbook (docs/spec/agent-rpc.md,
-// Workspace control): the QAT's Undo and Redo, File › Export PDF and Export CSV.
+// Workspace control): the QAT's Undo and Redo, File › Export PDF, Export CSV and
+// Export HTML.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { toSaveEdits } from '../src/renderer/edit-journal'
 import { activeSheetCsvRequest } from '../src/renderer/csv-export'
+import { activeSheetJsonRequest, workbookHtmlRequest } from '../src/renderer/table-export'
 import { activeSheetPdfRequest, type PageLayoutContext } from '../src/renderer/page-layout-actions'
 import type { ChromeActions } from '../src/chrome/types'
 import type { WorkbookExportPdfRequest } from '../src/shared/desktop-api'
@@ -37,6 +39,8 @@ function appActions(f: ReturnType<typeof workbookFixture>): ChromeActions {
     redo: () => f.runtime.univerAPI.redo(),
     pdfExportRequest: () => activeSheetPdfRequest(layout),
     csvExportRequest: (format) => activeSheetCsvRequest(f.refs, format),
+    jsonExportRequest: async () => activeSheetJsonRequest(f.refs),
+    htmlExportRequest: async () => workbookHtmlRequest(f.refs),
   } as ChromeActions
 }
 const writer: SheetsExportWriter = {
@@ -131,7 +135,7 @@ describe('Sheets workspace control hooks', () => {
       writer,
       () => false,
     )
-    expect(hooks.exportFormats().map((format) => format.id)).toEqual(['pdf', 'csv', 'tsv'])
+    expect(hooks.exportFormats().map((format) => format.id)).toEqual(['pdf', 'csv', 'tsv', 'html'])
     const csv = await hooks.exportAs('csv')
     expect(csv).toMatchObject({ name: 'Test.csv', mimeType: 'text/csv' })
     // UTF-8 with a byte-order mark, quoted as Export CSV writes it
@@ -145,6 +149,36 @@ describe('Sheets workspace control hooks', () => {
     expect(request.html).toContain('<table')
     expect(progress.mock.calls).toEqual([[{ done: 1, total: 2 }], [{ done: 2, total: 2 }]])
     await expect(hooks.exportAs('xlsx')).rejects.toMatchObject({ code: 'unsupported' })
+  })
+
+  it('the workspace control exports the visible sheets as one HTML page', async () => {
+    const f = fixture()
+    f.workbook.getSheetBySheetId('data')!.getRange('B1').setValue('<b>')
+    const hooks = sheetsControlHooks(
+      () => appActions(f),
+      writer,
+      () => false,
+    )
+    const html = await hooks.exportAs('html')
+    expect(html).toMatchObject({ name: 'Test.html', mimeType: 'text/html' })
+    const page = new TextDecoder().decode(html.bytes)
+    expect(page.match(/<table/g)).toHaveLength(2)
+    expect(page).toContain('<h2>Data</h2>')
+    expect(page).toContain('&lt;b&gt;')
+    expect(page).toMatch(/<h2>Data<\/h2>[\s\S]*>2<\/td>/)
+  })
+
+  it('Save As JSON writes the active sheet as typed records', async () => {
+    const f = fixture()
+    const sheet = f.workbook.getSheetBySheetId('data')!
+    sheet.getRange('B1').setValue('Name')
+    sheet.getRange('A2').setValue(3.5)
+    sheet.getRange('B2').setValue('Ada')
+    const request = await appActions(f).jsonExportRequest()
+    expect(request).toMatchObject({ fileName: 'Test.json', activeSheetName: 'Data' })
+    expect(JSON.parse((request as { content: string }).content)).toEqual([
+      { '2': 3.5, Name: 'Ada' },
+    ])
   })
 
   it('the workspace control exports the active sheet as TSV', async () => {

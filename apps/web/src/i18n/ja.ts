@@ -118,6 +118,7 @@ export default {
   saveFormat_txt: 'テキスト(.txt)',
   saveFormat_md: 'Markdown (.md)',
   saveFormat_html: 'Webページ(.html)',
+  saveFormat_json: 'JSON (.json)',
   saveFormat_pptx: 'PowerPointプレゼンテーション(.pptx)',
   saveFormat_ppt: 'PowerPoint 97-2003プレゼンテーション(.ppt)',
   saveFormat_odp: 'OpenDocumentプレゼンテーション(.odp)',
