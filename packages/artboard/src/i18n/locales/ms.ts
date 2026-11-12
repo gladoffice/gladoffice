@@ -2086,7 +2086,11 @@ export default {
     'Pelayar ini tidak dapat menulis {format}, jadi video disimpan sebagai {other}.',
   'Morph plays as a fade.': 'Morf dimainkan sebagai pudar.',
   'Videos in the pages show their poster frame.': 'Video dalam halaman memaparkan bingkai poster.',
-  'The video has no sound: audio is not exported yet.': 'Video tiada bunyi: audio belum dieksport.',
+  'This browser cannot write sound into a video, so this one has none.':
+    'This browser cannot write sound into a video, so this one has none.',
+  'An animated GIF has no sound.': 'An animated GIF has no sound.',
+  'Some sounds could not be read and are left out: {names}':
+    'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}':
     'Sebahagian gerakan dipermudah dalam video: {effects}',
   'Exported. {notes}': 'Dieksport. {notes}',

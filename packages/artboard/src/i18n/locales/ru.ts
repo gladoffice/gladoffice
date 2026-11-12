@@ -2077,8 +2077,11 @@ export default {
     'Этот браузер не может записать {format}, поэтому видео сохранено как {other}.',
   'Morph plays as a fade.': 'Трансформация воспроизводится как затухание.',
   'Videos in the pages show their poster frame.': 'Видео на страницах показывают кадр-обложку.',
-  'The video has no sound: audio is not exported yet.':
-    'В видео нет звука: звук пока не экспортируется.',
+  'This browser cannot write sound into a video, so this one has none.':
+    'This browser cannot write sound into a video, so this one has none.',
+  'An animated GIF has no sound.': 'An animated GIF has no sound.',
+  'Some sounds could not be read and are left out: {names}':
+    'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}': 'Часть движения в видео упрощена: {effects}',
   'Exported. {notes}': 'Экспортировано. {notes}',
   'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.':

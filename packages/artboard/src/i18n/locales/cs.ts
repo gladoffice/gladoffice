@@ -2071,8 +2071,11 @@ export default {
   'Morph plays as a fade.': 'Morfování se přehraje jako prolnutí.',
   'Videos in the pages show their poster frame.':
     'Videa na stránkách zobrazují svůj úvodní snímek.',
-  'The video has no sound: audio is not exported yet.':
-    'Video je bez zvuku: zvuk se zatím neexportuje.',
+  'This browser cannot write sound into a video, so this one has none.':
+    'This browser cannot write sound into a video, so this one has none.',
+  'An animated GIF has no sound.': 'An animated GIF has no sound.',
+  'Some sounds could not be read and are left out: {names}':
+    'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}':
     'Část pohybu je ve videu zjednodušena: {effects}',
   'Exported. {notes}': 'Exportováno. {notes}',

@@ -2055,8 +2055,11 @@ export default {
   'Morph plays as a fade.': 'モーフはフェードとして再生されます。',
   'Videos in the pages show their poster frame.':
     'ページ内のビデオにはポスターフレームが表示されます。',
-  'The video has no sound: audio is not exported yet.':
-    'ビデオには音声がありません。音声はまだ書き出されません。',
+  'This browser cannot write sound into a video, so this one has none.':
+    'This browser cannot write sound into a video, so this one has none.',
+  'An animated GIF has no sound.': 'An animated GIF has no sound.',
+  'Some sounds could not be read and are left out: {names}':
+    'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}':
     'ビデオでは一部の動きが簡略化されます：{effects}',
   'Exported. {notes}': '書き出しました。{notes}',

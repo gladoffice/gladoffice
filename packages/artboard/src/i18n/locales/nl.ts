@@ -2087,8 +2087,11 @@ export default {
     'Deze browser kan {format} niet schrijven, dus de video is opgeslagen als {other}.',
   'Morph plays as a fade.': 'Morph wordt afgespeeld als vervaging.',
   'Videos in the pages show their poster frame.': 'Video’s op de pagina’s tonen hun posterframe.',
-  'The video has no sound: audio is not exported yet.':
-    'De video heeft geen geluid: audio wordt nog niet geëxporteerd.',
+  'This browser cannot write sound into a video, so this one has none.':
+    'This browser cannot write sound into a video, so this one has none.',
+  'An animated GIF has no sound.': 'An animated GIF has no sound.',
+  'Some sounds could not be read and are left out: {names}':
+    'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}':
     'Een deel van de beweging is vereenvoudigd in de video: {effects}',
   'Exported. {notes}': 'Geëxporteerd. {notes}',

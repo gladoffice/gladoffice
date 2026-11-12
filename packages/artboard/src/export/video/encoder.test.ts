@@ -2,7 +2,15 @@
 // Which encoder a video export uses, and the GIF writer (docs/spec/editors.md, Video and
 // animated GIF export).
 import { describe, expect, it } from 'vitest'
-import { chooseEncoder, gifWriter, type EncoderEnv, type VideoCodecId } from './encoder'
+import {
+  chooseAudioCodec,
+  chooseEncoder,
+  gifWriter,
+  soundNote,
+  type AudioCodecId,
+  type EncoderEnv,
+  type VideoCodecId,
+} from './encoder'
 
 const env = (codecs: VideoCodecId[], recorder?: string[]): EncoderEnv => ({
   webcodecs: true,
@@ -65,6 +73,30 @@ describe('chooseEncoder', () => {
     expect(await chooseEncoder('gif', { webcodecs: false, canEncode: async () => false })).toEqual({
       kind: 'gif',
     })
+  })
+})
+
+describe('chooseAudioCodec', () => {
+  const audio = (codecs: AudioCodecId[]): Pick<EncoderEnv, 'canEncodeAudio'> => ({
+    canEncodeAudio: async (codec) => codecs.includes(codec),
+  })
+
+  it('the audio codec is AAC in MP4 when supported, else Opus, else none with a notice', async () => {
+    expect(await chooseAudioCodec('mp4', audio(['aac', 'opus']))).toBe('aac')
+    expect(await chooseAudioCodec('mp4', audio(['opus']))).toBe('opus')
+    // WebM holds Opus only
+    expect(await chooseAudioCodec('webm', audio(['aac', 'opus']))).toBe('opus')
+    expect(await chooseAudioCodec('webm', audio(['aac']))).toBeNull()
+    expect(await chooseAudioCodec('mp4', audio([]))).toBeNull()
+    expect(await chooseAudioCodec('mp4', {})).toBeNull()
+    // none: the video is written without sound and the notice says so
+    const choice = { kind: 'webcodecs', container: 'mp4', codec: 'avc', fallback: false } as const
+    expect(soundNote(choice, null)).toBe('no-sound')
+    expect(soundNote(choice, 'aac')).toBeNull()
+    expect(
+      soundNote({ kind: 'recorder', container: 'webm', mime: 'video/webm', fallback: false }, null),
+    ).toBe('no-sound')
+    expect(soundNote({ kind: 'gif' }, null)).toBe('gif-no-sound')
   })
 })
 
