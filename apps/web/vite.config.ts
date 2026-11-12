@@ -102,6 +102,7 @@ const editorSources: Record<string, string> = {
   code: '/apps/code/src/index.ts',
   music: '/apps/music/src/index.ts',
   picture: '/packages/picture-editor/src/shell.svelte.ts',
+  svg: '/apps/svg/src/index.ts',
   audio: '/apps/audio/src/index.ts',
   scene3d: '/apps/scene3d/src/index.ts',
   // the viewers (docs/spec/viewers.md, Kinds)

@@ -35,6 +35,14 @@ const kinds: { id: string; editor: Kind; tile: string; light: string; dark: stri
     light: 'rgb(36, 41, 47)',
     dark: 'rgb(208, 215, 222)',
   },
+  // the svg kind has its tile, tab icon and File button colour (svg-editor.md, Shell)
+  {
+    id: 'svg',
+    editor: 'svg',
+    tile: 'svg',
+    light: 'rgb(184, 74, 0)',
+    dark: 'rgb(255, 157, 69)',
+  },
 ]
 
 for (const scheme of ['light', 'dark'] as const)

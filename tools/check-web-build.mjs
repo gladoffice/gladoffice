@@ -12,10 +12,10 @@ export { musicLibraryErrors }
 
 const banned =
   /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|[/\\]src[/\\](?:main|preload)[/\\]|__vite-browser-external|node:/
-// editor code: the apps, the Design and Slides editor with its pptx engines, the font
+// editor code: the apps (the SVG editor among them), the Design and Slides editor with its pptx engines, the font
 // catalogue, and the editors' large dependencies
 const editorCode =
-  /apps\/(?:docs|sheets|pdf|code|music)\/src\/|packages\/(?:docs-core|artboard|fonts|music-core|music-library|pptx-[\w-]+)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror|@univerjs|vexflow|@vexflow-fonts|@tonaljs)\//
+  /apps\/(?:docs|sheets|pdf|code|music|svg)\/src\/|packages\/(?:docs-core|artboard|fonts|music-core|music-library|pptx-[\w-]+)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror|@univerjs|vexflow|@vexflow-fonts|@tonaljs)\//
 
 /** quality.md (Budgets): Sheets first-open JavaScript and CSS, the engine WASM excluded. */
 export const SHEETS_FIRST_OPEN_BROTLI = 1664 * 1024
@@ -37,6 +37,8 @@ export const FIRST_OPEN_REQUESTS = {
   code: 21,
   music: 25,
   picture: 20,
+  // the SVG editor (svg-editor.md, Shell): at most 12 until first measured
+  svg: 12,
   // the viewers and Audio (viewers.md, Budgets): at most 12 until first measured
   audio: 12,
   ebook: 12,
@@ -56,7 +58,7 @@ const docsOtherLanguage =
   /packages\/docs-core\/src\/i18n\/(?:ai|app|ribbon)\/(?!en\.ts$)[\w-]+\.ts$/
 
 const sheetsDeferred =
-  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|op-executor|print-html|print-visuals|WorkbookVisuals|ai\/(?:app-agent|shared-agent|tools|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$/
+  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|op-executor|print-html|print-visuals|table-export|WorkbookVisuals|ai\/(?:app-agent|shared-agent|tools|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
 
 /** Cloudflare Pages, per project (quality.md, Budgets) */
 const HOST_FILES = 20_000
@@ -1037,18 +1039,8 @@ async function main() {
       .join(', ')} Brotli.`,
   )
   for (const kind of [
-    ...[
-      'docs',
-      'sheets',
-      'slides',
-      'pdf',
-      'design',
-      'code',
-      'music',
-      'picture',
-      'audio',
-      'scene3d',
-    ],
+    ...['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'picture', 'svg'],
+    ...['audio', 'scene3d'],
     ...['ebook', 'archive', 'font', 'email', 'calendar', 'notebook', 'video', 'model'],
   ]) {
     if (!report.editors[kind]?.some((file) => file.endsWith('.js')))

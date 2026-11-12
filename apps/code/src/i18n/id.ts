@@ -10,7 +10,7 @@ export default {
   position: 'Brs {line}, Kol {col}',
   print: 'Cetak…',
   exportWord: 'Ekspor sebagai Word…',
-  exportEpub: 'Export as EPUB…',
+  exportEpub: 'Ekspor sebagai EPUB…',
   checkSpelling: 'Periksa ejaan',
   outline: 'Kerangka',
   noHeadings: 'Belum ada judul',

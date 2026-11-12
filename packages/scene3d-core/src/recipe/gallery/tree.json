@@ -1,0 +1,43 @@
+{
+  "name": "Tree",
+  "params": [
+    { "id": "height", "label": "Height", "value": 3.5, "min": 1, "max": 12, "step": 0.1 },
+    { "id": "spread", "label": "Crown radius", "value": 1.1, "min": 0.3, "max": 4, "step": 0.05 },
+    { "id": "tiers", "label": "Tiers", "value": 3, "min": 1, "max": 6, "step": 1, "integer": true },
+    { "id": "trunk", "label": "Trunk radius", "value": 0.12, "min": 0.04, "max": 0.5, "step": 0.01 }
+  ],
+  "materials": {
+    "bark": { "color": "#7a5234", "roughness": 0.9 },
+    "leaves": { "color": "#3f7d4a", "roughness": 0.8 }
+  },
+  "parts": [
+    {
+      "name": "Trunk",
+      "shape": "cylinder",
+      "radius": "trunk",
+      "radiusTop": "trunk * 0.7",
+      "height": "height * 0.4",
+      "segments": 8,
+      "position": [0, "height * 0.2", 0],
+      "material": "bark"
+    },
+    {
+      "name": "Crown",
+      "repeat": "tiers",
+      "as": "i",
+      "part": {
+        "shape": "cone",
+        "segments": 8,
+        "radius": "spread * (1 - 0.55 * i / tiers)",
+        "height": "height * 0.8 / (tiers * 0.65 + 0.35)",
+        "position": [
+          0,
+          "height * 0.2 + height * 0.8 / (tiers * 0.65 + 0.35) * (0.5 + i * 0.65)",
+          0
+        ],
+        "rotation": [0, "i * 22.5", 0],
+        "material": "leaves"
+      }
+    }
+  ]
+}

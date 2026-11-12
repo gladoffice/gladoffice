@@ -525,6 +525,15 @@ export const ar = {
   appTsvExportedActiveOnly:
     'ملفات TSV تحتوي على ورقة واحدة فقط — تم تصدير الورقة النشطة «{name}» إلى {path}.',
   appTsvExportFailed: 'يتعذر تصدير TSV.',
+  appJsonNotTable: 'This JSON is not a table.',
+  appJsonExportNeedsFullLoad:
+    'JSON export needs the fully loaded workbook — wait for loading to finish.',
+  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+  appHtmlExportNeedsFullLoad:
+    'HTML export needs the fully loaded workbook — wait for loading to finish.',
+  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
+  appHtmlExportCanceled: 'HTML export canceled.',
+  appHtmlExportFailed: 'Unable to export the HTML.',
   appFilterSnapshotFailed: 'يتعذر أخذ لقطة لحالة عوامل التصفية.',
   appColorFiltersUnsaveable: 'لا يمكن بعد حفظ عوامل التصفية حسب اللون في XLSX — امسحها قبل الحفظ.',
   appSheetOrderReadFailed: 'يتعذر قراءة ترتيب الأوراق — أعد المحاولة.',
@@ -1193,6 +1202,7 @@ export const ar = {
   appMenuExportPdf: 'تصدير PDF…',
   appMenuExportCsv: 'تصدير CSV…',
   appMenuExportTsv: 'تصدير TSV…',
+  appMenuExportHtml: 'Export HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',
@@ -1207,4 +1217,7 @@ export const ar = {
   appSheetTabs: 'علامات تبويب الأوراق',
   appCopyErrorDetails: 'نسخ تفاصيل الخطأ',
   appRemotePictureNotLoaded: 'صورة بعيدة غير محمّلة',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>

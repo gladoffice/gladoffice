@@ -574,6 +574,15 @@ export const pl = {
   appTsvExportedActiveOnly:
     'Pliki TSV zawierają tylko jeden arkusz — aktywny arkusz „{name}” wyeksportowano do {path}.',
   appTsvExportFailed: 'Nie można wyeksportować pliku TSV.',
+  appJsonNotTable: 'This JSON is not a table.',
+  appJsonExportNeedsFullLoad:
+    'JSON export needs the fully loaded workbook — wait for loading to finish.',
+  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+  appHtmlExportNeedsFullLoad:
+    'HTML export needs the fully loaded workbook — wait for loading to finish.',
+  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
+  appHtmlExportCanceled: 'HTML export canceled.',
+  appHtmlExportFailed: 'Unable to export the HTML.',
   appFilterSnapshotFailed: 'Nie można wykonać migawki stanu filtrów.',
   appColorFiltersUnsaveable:
     'Filtrów kolorów nie można jeszcze zapisać jako XLSX — wyczyść je przed zapisaniem.',
@@ -1257,6 +1266,7 @@ export const pl = {
   appMenuExportPdf: 'Eksportuj PDF…',
   appMenuExportCsv: 'Eksportuj CSV…',
   appMenuExportTsv: 'Eksportuj TSV…',
+  appMenuExportHtml: 'Export HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',
@@ -1271,4 +1281,7 @@ export const pl = {
   appSheetTabs: 'Karty arkuszy',
   appCopyErrorDetails: 'Kopiuj szczegóły błędu',
   appRemotePictureNotLoaded: 'Obraz zdalny niezaładowany',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>

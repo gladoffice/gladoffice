@@ -2,27 +2,34 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { t } from '../../i18n'
-  import type { ArtboardDocument } from '../../types'
+  import type { MotionLevel } from '../../animation/reduce'
   import { pageHeight } from '../../utils/pages'
-  import PageRenderer from '../canvas/PageRenderer.svelte'
   import InkLayer from '../show/InkLayer.svelte'
+  import ShowSlide from '../show/ShowSlide.svelte'
+  import type { ShowStep } from '../show/stage'
   import type { ShowTools } from '../show/tools.svelte'
 
   /**
    * What the audience sees in its own window during presenter view: the current slide,
-   * scaled to fit, on black. Keys in this window steer the talk too.
+   * scaled to fit, on black, playing in step with the presenter's. Keys in this window
+   * steer the talk too.
    */
   let {
     show,
     win,
     onKey,
     tools,
+    motion = 'full',
+    number = 0,
   }: {
-    show: { doc: ArtboardDocument; index: number }
+    show: ShowStep
     win: Window
     onKey: (event: KeyboardEvent) => void
     /** the presenter's ink, laser and blank screen, mirrored */
     tools?: ShowTools
+    /** the show's motion level and its number in the session (as the presenter's slide) */
+    motion?: MotionLevel
+    number?: number
   } = $props()
 
   // the window is fixed for this component's life
@@ -72,16 +79,9 @@
   data-index={show.index}
   style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:black;overflow:hidden"
 >
-  <div
-    style:position="relative"
-    style:width="{show.doc.width * scale}px"
-    style:height="{height * scale}px"
-  >
-    <div style:transform="scale({scale})" style:transform-origin="top left">
-      <PageRenderer {page} width={show.doc.width} {height} number={show.index + 1} />
-    </div>
+  <ShowSlide step={show} {motion} show={number} {scale}>
     {#if tools}<InkLayer {tools} page={page.id} width={show.doc.width} {height} />{/if}
-  </div>
+  </ShowSlide>
   {#if tools && tools.screen !== 'none'}
     <div
       data-show-screen={tools.screen}

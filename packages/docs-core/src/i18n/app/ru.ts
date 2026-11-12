@@ -550,8 +550,8 @@ export const ru = {
     'Файл слишком сложен для открытия: слишком глубокая вложенность, слишком много элементов или долгое чтение.',
   appDocsPartTooLarge: 'Не удаётся открыть файл: одна из его частей больше {limit} МБ.',
   appExportEpub: 'EPUB (.epub)',
-  appExportingEpub: 'Exporting EPUB…',
-  appExportedEpub: 'EPUB exported: {path}',
-  appExportEpubCanceled: 'EPUB export canceled',
-  appExportEpubFailed: 'EPUB export failed: {error}',
+  appExportingEpub: 'Экспорт EPUB…',
+  appExportedEpub: 'EPUB экспортирован: {path}',
+  appExportEpubCanceled: 'Экспорт EPUB отменен',
+  appExportEpubFailed: 'Не удалось экспортировать EPUB: {error}',
 } satisfies Record<keyof typeof zh, string>

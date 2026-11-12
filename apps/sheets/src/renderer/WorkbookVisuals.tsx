@@ -23,6 +23,7 @@ import {
 import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { ColorDropdown } from './ColorDropdown'
 import { getLang, t } from './i18n/locale'
+import { linkHost } from './link-host'
 import { oleCaption, oleFrameStyle, oleRenderKind } from './ole-visual'
 import { VisualDeleteButton } from './VisualDeleteButton'
 import { shouldShowVisualDeleteButton } from './visual-delete-button'
@@ -112,7 +113,8 @@ export interface ShapeEditChanges {
 }
 
 interface ShapeEditing {
-  readonly onEdit: (visualId: string, changes: ShapeEditChanges) => void
+  /** true once the change is made (applyShapeEdit) */
+  readonly onEdit: (visualId: string, changes: ShapeEditChanges) => boolean | void
 }
 
 /// Visuals created this session are fully editable in place: their whole
@@ -726,7 +728,7 @@ function EditableShapeVisual({
   readonly worksheet: UniverWorksheet
   readonly allowText: boolean
   readonly chartEditing?: ChartEditing | undefined
-  readonly onEdit: (visualId: string, changes: ShapeEditChanges) => void
+  readonly onEdit: (visualId: string, changes: ShapeEditChanges) => boolean | void
   readonly frame?: ShapeFrame | undefined
 }): React.JSX.Element {
   const [drag, setDrag] = useState<{
@@ -743,6 +745,22 @@ function EditableShapeVisual({
   const cutoutAbort = useRef<AbortController | null>(null)
   useEffect(() => () => cutoutAbort.current?.abort(), [visual])
   // Remove Background and Edit picture: a modal on the picture, its result one undoable edit
+  // Edit picture in a new tab (docs/spec/picture-editor.md, Linked tab): the picture, or
+  // the modal's with its changes, in a linked tab whose Save replaces it by its id
+  const openInTab = (src: string, from?: { blob: Blob; unsaved?: boolean }) => {
+    const openLinked = linkHost.openLinked
+    if (!openLinked) return
+    const id = visual.id
+    void import('./linked-picture').then(({ openLinkedPicture }) =>
+      openLinkedPicture({
+        openLinked,
+        src,
+        name: t('appPicture'),
+        ...(from ? { from } : {}),
+        replace: (dataUrl) => onEdit(id, { imageDataUrl: dataUrl }) === true,
+      }),
+    )
+  }
   const replacePicture = (
     src: string,
     open: (options: {
@@ -1092,10 +1110,17 @@ function EditableShapeVisual({
           onEditPicture={(src) =>
             replacePicture(src, async (options) => {
               const { openPictureEditor } = await import('@gladoffice/picture-editor')
-              const result = await openPictureEditor(options)
+              const result = await openPictureEditor(
+                linkHost.openLinked ? { ...options, openInTab: t('appOpenInNewTab') } : options,
+              )
+              if (result?.newTab) {
+                openInTab(src, result)
+                return null
+              }
               return result && { dataUrl: await blobToDataUrl(result.blob) }
             })
           }
+          {...(linkHost.openLinked ? { onEditPictureInTab: (src: string) => openInTab(src) } : {})}
         />
       ) : (
         <ShapeVisual
@@ -1517,11 +1542,13 @@ export function ImageVisual({
   visual,
   onRemoveBackground,
   onEditPicture,
+  onEditPictureInTab,
 }: {
   readonly file: VisualHost
   readonly visual: WorkbookVisualObject
   readonly onRemoveBackground?: (src: string) => void
   readonly onEditPicture?: (src: string) => void
+  readonly onEditPictureInTab?: (src: string) => void
 }): React.JSX.Element {
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
   // External drawing relationships have no package media. Keep their XML in the
@@ -1548,6 +1575,9 @@ export function ImageVisual({
           { label: t('appRemoveBackground'), action: () => onRemoveBackground(source) },
           ...(onEditPicture
             ? [{ label: t('appEditPicture'), action: () => onEditPicture(source) }]
+            : []),
+          ...(onEditPictureInTab
+            ? [{ label: t('appEditPictureInTab'), action: () => onEditPictureInTab(source) }]
             : []),
         ]}
       />

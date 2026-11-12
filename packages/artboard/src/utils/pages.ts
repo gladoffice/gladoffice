@@ -15,13 +15,24 @@ export function designScaleOf(doc: { width: number; height: number }): number {
   return Math.min(3, Math.max(0.35, Math.min(doc.width, doc.height) / 1080))
 }
 
+/** the template categories that open as a video document (docs/spec/video.md, 1) */
+export const VIDEO_CATEGORIES: readonly string[] = ['video', 'mobile-video', 'social-story']
+
 /** document kind for a template category */
 export function docKindFor(category: string): DocKind {
   if (category === 'presentation') return 'deck'
   if (category === 'website') return 'site'
   if (category === 'mobile-app') return 'app'
+  if (VIDEO_CATEGORIES.includes(category)) return 'video'
   return 'design'
 }
+
+/** a video shares its templates and content rules with a design (docs/spec/video.md, 1) */
+export const kindFamily = (kind: DocKind): DocKind => (kind === 'video' ? 'design' : kind)
+
+/** whether a search for templates of `kind` finds this category: a design's finds videos too */
+export const categoryOfKind = (category: string, kind: DocKind): boolean =>
+  kind === 'video' ? docKindFor(category) === 'video' : kindFamily(docKindFor(category)) === kind
 
 function visit(els: CanvasElement[], fn: (el: CanvasElement) => void) {
   for (const el of els) {

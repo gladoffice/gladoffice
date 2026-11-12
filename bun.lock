@@ -399,6 +399,7 @@
         "@gladoffice/pptx-engine": "*",
         "@gladoffice/scene3d": "*",
         "@gladoffice/stylepick": "*",
+        "@gladoffice/svg": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/ui": "*",
         "@gladoffice/viewer-archive": "*",

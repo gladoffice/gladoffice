@@ -15,6 +15,7 @@ export const editorKinds = [
   'code',
   'music',
   'picture',
+  'svg',
   'audio',
   'ebook',
   'archive',
@@ -175,6 +176,9 @@ export const editors: Record<
     openOnly: ['bmp', 'ico', 'heic', 'heif'],
     aliases: ['jpeg', 'tiff'],
   },
+  // vector drawings and animations (docs/spec/svg-editor.md); Code & Text and Picture open
+  // .svg too, Code & Text by default (editorChoices)
+  svg: { extensions: ['svg'], typical: 1 },
   // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC and Opus are
   // decoded by the browser but not written back
   audio: {
@@ -255,6 +259,7 @@ export const homeCategories: {
     exports: ['.mp3', '.wav', '.flac', '.m4a', '.pdf'],
   },
   { id: 'picture', kind: 'picture', opensAndSaves: opensAndSaves('picture'), exports: [] },
+  { id: 'svg', kind: 'svg', opensAndSaves: opensAndSaves('svg'), exports: [] },
   // every format Audio writes it also opens (docs/spec/audio.md, Formats)
   { id: 'audio', kind: 'audio', opensAndSaves: opensAndSaves('audio'), exports: [] },
   {
@@ -293,6 +298,7 @@ const binaryExtensions = new Set(
 const textualMime =
   /^(?:$|text\/|application\/(?:octet-stream|json|xml|javascript|x-sh|x-yaml|toml)$)/
 
+// each once: a format several editors open (.svg) is listed by each of them
 export const supportedExtensions = [
   ...new Set(editorKinds.flatMap((kind) => editors[kind].extensions.map((ext) => `.${ext}`))),
 ]
@@ -346,6 +352,8 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'image/vnd.adobe.photoshop': 'picture',
     'image/heic': 'picture',
     'image/heif': 'picture',
+    // the default of the .svg choice; kindForFile applies the remembered one
+    'image/svg+xml': 'code',
     'application/vnd.apple.keynote': 'slides',
     'audio/mpeg': 'audio',
     'audio/mp3': 'audio',
@@ -401,7 +409,8 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
  * - CSV and TSV: Sheets edits them as a spreadsheet, Code & Text as text with a table
  *   preview.
  * - HTML: Code & Text edits the source, Docs converts the page into a document.
- * - SVG: Code & Text edits the source, Picture rasterises it; the SVG editor joins here.
+ * - SVG: Code & Text edits the source, the SVG editor edits it as a drawing, Picture
+ *   rasterises it (docs/spec/svg-editor.md, Shell).
  * - Video (mp4, webm, mov, m4v): the Video viewer plays it, the Audio editor opens its sound.
  * - 3D models (glb, gltf, obj, stl): the 3D model viewer shows it, the 3D editor edits it.
  * Pictures and PDF open in their own editor only: Code & Text never takes a binary format,
@@ -412,7 +421,7 @@ export const markdownEditors: EditorKind[] = ['code', 'docs']
 export const isMarkdown = (name: string) => /\.(?:md|markdown)$/i.test(name)
 
 interface EditorChoice {
-  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'model'
+  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'json' | 'model'
   test: (name: string) => boolean
   editors: EditorKind[]
 }
@@ -420,13 +429,14 @@ const editorChoices: EditorChoice[] = [
   { id: 'markdown', test: isMarkdown, editors: markdownEditors },
   { id: 'delimited', test: (name) => /\.[ct]sv$/i.test(name), editors: ['sheets', 'code'] },
   { id: 'html', test: (name) => /\.html?$/i.test(name), editors: ['code', 'docs'] },
-  { id: 'svg', test: (name) => /\.svg$/i.test(name), editors: ['code', 'picture'] },
+  { id: 'svg', test: (name) => /\.svg$/i.test(name), editors: ['code', 'svg', 'picture'] },
   // the Video viewer plays it; Audio opens its sound (docs/spec/audio.md, Formats)
   {
     id: 'video',
     test: (name) => /\.(?:mp4|webm|mov|m4v)$/i.test(name),
     editors: ['video', 'audio'],
   },
+  { id: 'json', test: (name) => /\.json$/i.test(name), editors: ['code', 'sheets'] },
   // the viewer shows it; the 3D editor edits it (docs/spec/scene3d.md)
   {
     id: 'model',
@@ -435,6 +445,12 @@ const editorChoices: EditorChoice[] = [
   },
 ]
 export const editorChoiceFor = (name: string) => editorChoices.find((c) => c.test(name))
+/** the choice for a file: by its name, or an SVG by its type when its name does not say */
+const choiceForFile = (file: Pick<OfficeFile, 'name' | 'mimeType'>) =>
+  editorChoiceFor(file.name) ??
+  (file.mimeType.toLowerCase() === 'image/svg+xml' && !fileKind(file.name)
+    ? editorChoices.find((c) => c.id === 'svg')
+    : undefined)
 
 const choiceKey = (choice: EditorChoice) => `gladoffice-${choice.id}-editor`
 
@@ -482,7 +498,7 @@ export function tileKind(kind: EditorKind, docKind?: DesignBlank['kind']): Edito
 export function kindForFile(
   file: Pick<OfficeFile, 'name' | 'mimeType' | 'bytes'>,
 ): EditorKind | undefined {
-  const choice = editorChoiceFor(file.name)
+  const choice = choiceForFile(file)
   if (choice) return chosenEditor(choice)
   const kind = fileKind(file.name, file.mimeType)
   if (kind === 'design' && isDeck(file.bytes)) return 'slides'

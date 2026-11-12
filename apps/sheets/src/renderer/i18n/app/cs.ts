@@ -556,6 +556,15 @@ export const cs = {
   appTsvExportedActiveOnly:
     'TSV obsahuje jediný list — aktivní list „{name}“ byl exportován do {path}.',
   appTsvExportFailed: 'TSV nelze exportovat.',
+  appJsonNotTable: 'This JSON is not a table.',
+  appJsonExportNeedsFullLoad:
+    'JSON export needs the fully loaded workbook — wait for loading to finish.',
+  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+  appHtmlExportNeedsFullLoad:
+    'HTML export needs the fully loaded workbook — wait for loading to finish.',
+  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
+  appHtmlExportCanceled: 'HTML export canceled.',
+  appHtmlExportFailed: 'Unable to export the HTML.',
   appFilterSnapshotFailed: 'Nelze vytvořit snímek filtrů.',
   appColorFiltersUnsaveable:
     'Filtry podle barvy zatím nelze uložit do XLSX — před uložením je vymažte.',
@@ -1233,6 +1242,7 @@ export const cs = {
   appMenuExportPdf: 'Exportovat PDF…',
   appMenuExportCsv: 'Exportovat CSV…',
   appMenuExportTsv: 'Exportovat TSV…',
+  appMenuExportHtml: 'Export HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',
@@ -1247,4 +1257,7 @@ export const cs = {
   appSheetTabs: 'Karty listů',
   appCopyErrorDetails: 'Kopírovat podrobnosti chyby',
   appRemotePictureNotLoaded: 'Vzdálený obrázek nenačten',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>

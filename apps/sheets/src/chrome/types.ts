@@ -173,6 +173,10 @@ export interface ChromeActions {
   /// and TSV are null without an active sheet; a workbook still loading gives `{ loading }`.
   pdfExportRequest(): Promise<WorkbookExportPdfRequest | string | { loading: string }>
   csvExportRequest(format?: 'csv' | 'tsv'): WorkbookExportCsvRequest | string | null
+  /// Save As JSON: the active sheet as records (its writer loads on use), or why not.
+  jsonExportRequest(): Promise<WorkbookExportCsvRequest | string | null>
+  /// File › Export HTML: the visible sheets as one standalone page, or why not.
+  htmlExportRequest(): Promise<WorkbookExportCsvRequest | string | null>
   prepareDelimitedSave(): Promise<boolean>
   toggleStatusBarFunc(func: StatusBarFunc): void
   /// Univer's in-cell editor is open (Backspace edits text then).
@@ -261,7 +265,7 @@ export interface ChromeActions {
 export type ChromeDialog =
   | {
       kind: 'delimited-save'
-      format: 'csv' | 'tsv'
+      format: 'csv' | 'tsv' | 'json'
       resolve(choice: 'keep' | 'xlsx' | 'cancel'): void
     }
   | { kind: 'format-cells' }

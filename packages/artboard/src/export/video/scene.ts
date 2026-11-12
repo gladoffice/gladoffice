@@ -324,6 +324,8 @@ export function pageOps(
 ): DrawOp[] {
   const ops: DrawOp[] = []
   meta.layers.forEach((layer, i) => {
+    // a video's element outside its time is not drawn (docs/spec/video.md, 1)
+    if (layer.chain.some((key) => states.get(key)?.out)) return
     const sample = sampledAt(layer.sampled, local)
     if (sample !== undefined) {
       // the player's picture has every move in it; the pieces are drawn here
