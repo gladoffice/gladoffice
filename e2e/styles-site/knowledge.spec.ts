@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Knowledge site in a browser (docs/spec/knowledge-site.md, Acceptance), against
+// dist-knowledge (knowledge.config.ts). Any request to another origin fails the test.
+import { expect, test, type Page } from '@playwright/test'
+
+async function guard(page: Page): Promise<string[]> {
+  const foreign: string[] = []
+  await page.route('**/*', (route) => {
+    const url = route.request().url()
+    if (url.startsWith('http://127.0.0.1:') || url.startsWith('data:')) return route.continue()
+    foreign.push(url)
+    return route.abort()
+  })
+  return foreign
+}
+
+test('an app page shows its hero, features, conversions and FAQ', async ({ page }) => {
+  await page.goto('/apps/pdf')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Edit, sign and convert PDFs')
+  await expect(page.locator('.glad-line')).toContainText('GladOffice is a free office suite')
+  await expect(page.locator('.promise li')).toHaveCount(4)
+  await expect(page.locator('.feat')).toHaveCount(12)
+  await expect(page.locator('.conv li').first()).toBeVisible()
+  await expect(page.locator('.conv')).toContainText('DOCX to PDF')
+  const faq = page.locator('.faq details')
+  await expect(faq.first()).toBeVisible()
+  await faq.first().locator('summary').click()
+  await expect(faq.first().locator('.a')).toBeVisible()
+})
+
+test("the Open button goes to the app's new link", async ({ page }) => {
+  await page.goto('/apps/pdf')
+  await expect(page.locator('.hero .btn')).toHaveText('Open PDF')
+  await expect(page.locator('.hero .btn')).toHaveAttribute('href', '/#/new/pdf')
+  await page.goto('/convert/heic-to-jpg')
+  await expect(page.locator('.hero .btn')).toHaveText('Open Image')
+  await expect(page.locator('.hero .btn')).toHaveAttribute('href', '/#/new/image')
+  await page.goto('/formats/epub')
+  await expect(page.locator('.hero .btn')).toHaveAttribute('href', '/#/new/ebook')
+})
+
+test('a format page links to its apps and conversions', async ({ page }) => {
+  await page.goto('/formats/epub')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('EPUB')
+  const apps = page.locator('#apps-h').locator('xpath=ancestor::section')
+  await expect(apps.getByRole('link', { name: 'E-book' })).toHaveAttribute('href', '/apps/ebook')
+  // every conversion row links to its page
+  for (const href of await page.locator('.conv a').evaluateAll((a) => a.map((x) => x.getAttribute('href'))))
+    expect(href).toMatch(/^\/convert\/[a-z0-9]+-to-[a-z0-9]+$/)
+})
+
+test('a conversion page shows steps, kept and changes', async ({ page }) => {
+  await page.goto('/convert/heic-to-jpg')
+  await expect(page.locator('.steps li')).toHaveCount(4)
+  await expect(page.locator('.kc .yes-row').first()).toBeVisible()
+  await expect(page.locator('.kc .change-row').first()).toBeVisible()
+  await expect(page.locator('.art-convert')).toHaveAttribute('aria-label', 'HEIC to JPG')
+})
+
+test('the knowledge pages follow the theme switch', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/apps/ebook')
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  const light = await bg()
+  await page.locator('#theme-button').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  expect(await bg()).not.toBe(light)
+  // the choice is the main site's: it holds on the next page
+  await page.goto('/formats/epub')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
+test('no knowledge page scrolls sideways at 390 px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const path of [
+    '/knowledge',
+    '/apps',
+    '/formats',
+    '/convert',
+    '/apps/pdf',
+    '/apps/ebook',
+    '/formats/epub',
+    '/convert/heic-to-jpg',
+    '/convert/docx-to-pdf',
+    '/de/apps/pdf',
+  ]) {
+    await page.goto(path)
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(wide, path).toBeLessThanOrEqual(0)
+  }
+})
+
+test('the language menu opens the same page in another language', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/formats/epub')
+  await page.locator('#language-button').hover()
+  const deutsch = page.locator('#language-list a').filter({ hasText: 'Deutsch' })
+  await expect(deutsch).toHaveAttribute('href', '/de/formats/epub')
+  await deutsch.click()
+  await expect(page).toHaveURL(/\/de\/formats\/epub$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de')
+  // a fallback page: the English body, the English canonical
+  await expect(page.locator('main')).toHaveAttribute('lang', 'en')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://gladoffice.com/formats/epub',
+  )
+  // About opens in place
+  await page.locator('#about-button').click()
+  await expect(page.locator('#about-dialog')).toBeVisible()
+})
+
+test('a knowledge page makes no request to another origin', async ({ page }) => {
+  const foreign = await guard(page)
+  for (const path of ['/knowledge', '/apps/pdf', '/formats/epub', '/convert/docx-to-pdf']) {
+    await page.goto(path)
+    await page.waitForLoadState('networkidle')
+  }
+  expect(foreign).toEqual([])
+})
+
+test('the JSON-LD of each page type parses and names its type', async ({ page }) => {
+  for (const [path, type] of [
+    ['/apps/pdf', 'SoftwareApplication'],
+    ['/formats/epub', 'TechArticle'],
+    ['/convert/heic-to-jpg', 'HowTo'],
+    ['/apps', 'CollectionPage'],
+    ['/knowledge', 'CollectionPage'],
+  ] as const) {
+    await page.goto(path)
+    const blocks = await page
+      .locator('script[type="application/ld+json"]')
+      .evaluateAll((s) => s.map((x) => x.textContent ?? ''))
+    expect(blocks, path).toHaveLength(1)
+    const graph = JSON.parse(blocks[0]!)['@graph'] as { '@type': string }[]
+    const types = graph.map((n) => n['@type'])
+    expect(types, path).toContain('BreadcrumbList')
+    expect(types, path).toContain(type)
+  }
+})
