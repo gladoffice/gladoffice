@@ -209,6 +209,7 @@
         "@embedpdf/pdfium": "^2.15.1",
         "@gladoffice/ai-web": "*",
         "@gladoffice/cutout": "*",
+        "@gladoffice/docs": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/pdf-text": "*",

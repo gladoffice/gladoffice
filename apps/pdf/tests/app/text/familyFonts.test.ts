@@ -3,7 +3,9 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import '../../engine/helpers/pdfium';
 import { loadFontPackage, repoFont, serveOwnOrigin } from '../../engine/helpers/ownOrigin';
 import { resetDeviceFonts } from '@gladoffice/fonts/device';
+import { configureFonts } from '@/web/fonts';
 import {
+  canEmbedFamily,
   ensureFamilyFont,
   familyFontFor,
   familyNeeds,
@@ -94,5 +96,21 @@ describe('family subsets', { timeout: 30_000 }, () => {
     expect(await ensureFamilyFont('Inter', 'Жук')).toBeNull();
     expect(familyFontFor('Inter', 'Hi')!.id).toBe(latin.id);
     expect(familyFontFor('Inter', 'ПриветЖук')!.id).not.toBe(cyrillic.id);
+  });
+
+  it('the PDF editor embeds the metric-compatible face for an Office family the device does not give', async () => {
+    configureFonts();
+    // installed perhaps, but without access the device gives no bytes: never a prompt
+    const query = deviceAccess(repoFont('Carlito-Regular.ttf'), 'prompt');
+    expect(canEmbedFamily('Calibri')).toBe(true);
+    expect(await ensureFamilyFont('Calibri', 'Hi')).toBeNull();
+    expect(query).not.toHaveBeenCalled();
+    const font = familyFontFor('Calibri', 'Hi')!;
+    expect(font.family).toBe('Calibri');
+    expect(font.coverage.get('H'.codePointAt(0)!)).toBeGreaterThan(0);
+    // a subset, never the whole face
+    expect(font.bytes.length).toBeLessThan(repoFont('Carlito-Regular.ttf').length / 4);
+    // a family with no metric-compatible face still falls back to a standard PDF font
+    expect(await ensureFamilyFont('Mystery Grotesk', 'Hi')).toBe('unavailable');
   });
 });
