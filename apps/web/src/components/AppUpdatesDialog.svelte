@@ -27,6 +27,9 @@
   let dialog = $state<HTMLDialogElement>()
   let info = $state<UpdateInfo>()
   const line = $derived(info && updateLine(info.status))
+  const working = $derived(
+    info?.status.state === 'checking' || info?.status.state === 'downloading',
+  )
 
   $effect(() => {
     if (install.open && dialog && !dialog.open) {
@@ -120,7 +123,8 @@
         <button
           class="quiet-button"
           id="app-updates-check"
-          disabled={info.status.state === 'checking' || info.status.state === 'downloading'}
+          disabled={working}
+          aria-busy={working}
           onclick={() => void check()}>{t('appUpdatesCheck')}</button
         >
         {#if line}
@@ -199,9 +203,6 @@
     padding: 7px 12px;
     font-size: 13px;
     cursor: pointer;
-  }
-  .app-updates-check button:disabled {
-    cursor: default;
   }
   .app-updates-mode {
     display: flex;

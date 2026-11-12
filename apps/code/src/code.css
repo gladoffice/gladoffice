@@ -216,7 +216,6 @@
 }
 .code-status-menu [role='menuitemradio']:disabled {
   color: var(--text-secondary);
-  cursor: default;
 }
 .code-status-menu [role='menuitemradio']:not(:disabled):hover,
 .code-status-menu [role='menuitemradio']:focus-visible {

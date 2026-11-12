@@ -37,7 +37,8 @@ it('every button and dropdown shows the pointer', () => {
   ]) {
     expect(pointer).toContain(selector)
   }
-  const notAllowed = /:where\(([^{]*)\)\s*\{\s*cursor: not-allowed;/.exec(layer)?.[1] ?? ''
+  const notAllowed =
+    /:where\(([^{]*)\)\s*\{\s*cursor: not-allowed !important;/.exec(layer)?.[1] ?? ''
   expect(notAllowed).toContain('button:disabled')
   expect(notAllowed).toContain("[aria-disabled='true']")
   // the base layer comes before any other rule, so every component cursor wins

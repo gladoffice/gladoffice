@@ -358,9 +358,6 @@
   button:hover:not(:disabled) {
     background: var(--bg-hover);
   }
-  button:disabled {
-    cursor: default;
-  }
   .pe-text-button {
     border-color: var(--border);
   }

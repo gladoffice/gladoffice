@@ -716,8 +716,9 @@
     <button
       type="button"
       disabled={exporting}
+      aria-busy={exporting}
       onclick={handleExport}
-      class="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:cursor-default"
+      class="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700"
     >
       {exporting ? (progress ?? t('Exporting…')) : t('Export')}
     </button>

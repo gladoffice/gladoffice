@@ -460,6 +460,5 @@
   }
   .au-editor :global(button:disabled) {
     opacity: var(--disabled-opacity);
-    cursor: default;
   }
 </style>

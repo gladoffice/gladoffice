@@ -82,9 +82,6 @@ button {
   cursor: pointer;
   color: inherit;
 }
-button:disabled {
-  cursor: wait;
-}
 button,
 input {
   -webkit-tap-highlight-color: transparent;
@@ -1878,9 +1875,6 @@ a.card-templates {
   width: 27px;
   height: 30px;
   color: var(--text-tertiary);
-}
-.home-section-tools .icon-button:disabled {
-  cursor: default;
 }
 @media (max-width: 650px), (pointer: coarse) {
   .card-actions .icon-button {

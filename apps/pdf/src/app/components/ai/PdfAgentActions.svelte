@@ -130,9 +130,6 @@
     outline: 2px solid var(--color-border-brand);
     outline-offset: 1px;
   }
-  button:disabled {
-    cursor: default;
-  }
   summary {
     white-space: nowrap;
   }
