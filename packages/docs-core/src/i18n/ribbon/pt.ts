@@ -933,4 +933,6 @@ export const pt = {
   ribbonSelectCell: 'Selecionar célula',
   ribbonRowHeightIs: 'A altura da linha é',
   ribbonReadOnlyEdit: 'O documento é somente leitura; as tabelas não podem ser alteradas',
+  ribbonEditPictureInTab: 'Editar imagem em uma nova guia',
+  ribbonOpenInNewTab: 'Abrir em uma nova guia',
 } satisfies Record<keyof typeof zh, string>

@@ -1,0 +1,192 @@
+{
+  "title": "OBJ file: what it is and how to view or convert it | GladOffice",
+  "description": "OBJ is the plain-text 3D model format from Wavefront, read by almost every 3D program. View an OBJ in your browser and convert it to STL or GLB without upload.",
+  "h1": "OBJ",
+  "name": "Wavefront OBJ",
+  "lead": "OBJ is a simple text format for 3D shapes. Almost every 3D program reads and writes it, which makes it a common way to move a model between programs.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.obj`",
+      "src": [
+        "apps/web/src/file-kind.ts model"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`model/obj`",
+      "src": [
+        "apps/web/src/file-kind.ts model/obj",
+        "general: IANA media types, model/obj"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Wavefront Technologies",
+      "src": [
+        "general: Wavefront OBJ file format"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Plain text: vertices, texture coordinates, normals and faces",
+      "src": [
+        "general: Wavefront OBJ file format"
+      ]
+    },
+    {
+      "label": "Materials",
+      "value": "In a separate `.mtl` file",
+      "src": [
+        "general: Wavefront MTL material format"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What is inside",
+      "list": [
+        {
+          "text": "`v` lines: vertex positions, sometimes followed by a red, green and blue colour.",
+          "src": [
+            "general: Wavefront OBJ file format",
+            "node_modules/three/examples/jsm/loaders/OBJLoader.js vertex colors"
+          ]
+        },
+        {
+          "text": "`vt` and `vn` lines: texture coordinates and normals.",
+          "src": [
+            "general: Wavefront OBJ file format"
+          ]
+        },
+        {
+          "text": "`f` lines: faces, each a list of vertex numbers.",
+          "src": [
+            "general: Wavefront OBJ file format"
+          ]
+        },
+        {
+          "text": "`o` and `g` lines name objects and groups; `usemtl` names a material and `mtllib` names the `.mtl` file that defines it.",
+          "src": [
+            "general: Wavefront OBJ and MTL file formats"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "OBJ in GladOffice",
+      "paragraphs": [
+        "The [3D Model app](apps/model) reads the geometry, the object names and any vertex colours. It does not read the `.mtl` file, because it never opens files other than the one you chose. The model is shown in a plain material and the `.mtl` file is named under it as not loaded.",
+        "File › Save As writes the model as OBJ, GLB or STL. An OBJ the app writes has no `.mtl` file, but it keeps the material names."
+      ],
+      "src": [
+        "docs/spec/viewers.md › 3D model",
+        "packages/viewer-model/src/load.ts OBJLoader, mtllib",
+        "packages/viewer-model/tests/model.test.ts an STL and an OBJ give their triangle counts",
+        "node_modules/three/examples/jsm/exporters/OBJExporter.js usemtl"
+      ]
+    },
+    {
+      "h2": "Limits of the format",
+      "paragraphs": [
+        "OBJ has no units, no animation, no skins and no scene lights or cameras. Its text form makes big files larger and slower to read than a binary format such as GLB or binary STL."
+      ],
+      "src": [
+        "general: Wavefront OBJ file format"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Shows its shapes in 3D with the size and triangle count, and saves it as OBJ, GLB or STL.",
+      "src": [
+        "docs/spec/viewers.md › 3D model",
+        "packages/viewer-model/src/viewer.svelte.ts FORMATS"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Kind",
+      "Colours and textures",
+      "Typical use"
+    ],
+    "rows": [
+      {
+        "label": "OBJ",
+        "cells": [
+          "Text",
+          "In a separate `.mtl` file",
+          "Moving models between 3D programs"
+        ]
+      },
+      {
+        "label": "STL",
+        "cells": [
+          "Text or binary",
+          "No",
+          "3D printing"
+        ]
+      },
+      {
+        "label": "GLB",
+        "cells": [
+          "Binary",
+          "Inside the file",
+          "Web, AR and games"
+        ]
+      }
+    ],
+    "src": [
+      "general: Wavefront OBJ and MTL; STL, 3D Systems; glTF 2.0, Khronos Group"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Why does my OBJ look grey or white?",
+      "a": "The colours and textures of an OBJ are in its `.mtl` file and the pictures it names. The 3D Model app opens only the `.obj`, so it shows the shapes in a plain material.",
+      "src": [
+        "packages/viewer-model/src/load.ts mtllib",
+        "node_modules/three/examples/jsm/loaders/OBJLoader.js MeshPhongMaterial"
+      ]
+    },
+    {
+      "q": "How do I convert OBJ to STL for 3D printing?",
+      "a": "Open the OBJ, choose File › Save As and pick **STL 3D Model**. All parts are merged into one binary STL. See [OBJ to STL](convert/obj-to-stl).",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_stl",
+        "packages/viewer-model/src/save.ts STLExporter binary"
+      ]
+    },
+    {
+      "q": "Can an OBJ file hold an animation?",
+      "a": "No. OBJ holds one still shape. Use glTF or GLB for animated models.",
+      "src": [
+        "general: Wavefront OBJ file format"
+      ]
+    },
+    {
+      "q": "What units does an OBJ use?",
+      "a": "None. The numbers are whatever the program that wrote them meant, often metres or centimetres. The 3D Model app shows the size in the file's own numbers and never rescales.",
+      "src": [
+        "general: Wavefront OBJ file format",
+        "packages/viewer-model/src/stats.ts size in the model's units"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "formats/stl",
+    "formats/glb",
+    "formats/gltf",
+    "convert/obj-to-stl",
+    "apps/model"
+  ]
+}

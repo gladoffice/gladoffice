@@ -77,6 +77,8 @@ it("a viewer's new link names its viewer", () => {
   for (const kind of viewerKinds)
     expect(route(`#/new/${kind}`)).toEqual({ target: { category: kind } })
   expect(route('#/new/Video')).toEqual({ target: { category: 'video' } })
+  // the hex viewer has no new link: only a file nothing else opens lands there
+  expect(route('#/new/hex')).toEqual({})
 })
 
 it('a music new link may name a library piece', () => {

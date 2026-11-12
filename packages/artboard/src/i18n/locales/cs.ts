@@ -2526,4 +2526,6 @@ export default {
     'Hudba se spustí společně se stránkou v režimu „Prezentovat“ a na exportovaném webu.',
   'Rendering…': 'Generování zvuku…',
   'The music could not be added.': 'Hudbu se nepodařilo přidat.',
+  'Edit picture in a new tab': 'Upravit obrázek na nové kartě',
+  'Edit in the Music editor': 'Upravit v editoru hudby',
 } satisfies Record<MessageKey, string>

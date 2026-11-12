@@ -30,6 +30,8 @@ import type { WindowCommands } from './view-controls'
 export interface RibbonActions {
   removeBackground(): void
   editPicture(): void
+  /** Edit picture in a new tab; absent where the host has no linked tabs */
+  editPictureInTab?(): void
   stepFontSize(direction: 1 | -1): void
   nudgeFontSize(direction: 1 | -1): void
 }

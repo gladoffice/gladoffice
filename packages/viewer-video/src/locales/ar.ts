@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  video: 'فيديو',
+  play: 'تشغيل',
+  pause: 'إيقاف مؤقت',
+  frameBack: 'الإطار السابق',
+  frameForward: 'الإطار التالي',
+  position: 'الموضع',
+  speed: 'السرعة',
+  volume: 'مستوى الصوت',
+  mute: 'كتم الصوت',
+  unmute: 'إلغاء كتم الصوت',
+  fullScreen: 'ملء الشاشة',
+  exitFullScreen: 'الخروج من ملء الشاشة',
+  markStart: 'تحديد البداية',
+  markEnd: 'تحديد النهاية',
+  clearPart: 'مسح المقطع',
+  part: 'المقطع {start} – {end}',
+  saveFrame: 'حفظ الإطار بصيغة PNG',
+  editFrame: 'تحرير الإطار في محرر الصور',
+  cannotPlay: 'لا يمكن تشغيل هذا الفيديو في هذا المتصفح',
+  saveFailed: 'تعذّر حفظ هذا الفيديو بهذه الصيغة',
+} satisfies Record<keyof typeof en, string>

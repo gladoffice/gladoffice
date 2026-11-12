@@ -1,0 +1,261 @@
+{
+  "title": "PDF file: what it is and how to edit or convert it | GladOffice",
+  "description": "PDF keeps a page's layout the same everywhere. Learn what is inside, edit, fill and sign PDFs free in your browser, and convert them to Word or Excel.",
+  "h1": "PDF",
+  "name": "Portable Document Format",
+  "lead": "A PDF holds finished pages that look the same on every screen and printer. You can read, edit, fill, sign and convert PDFs in the PDF app without uploading them.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.pdf`",
+      "src": [
+        "apps/web/src/file-kind.ts pdf"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/pdf`",
+      "src": [
+        "apps/web/src/file-kind.ts 'application/pdf'",
+        "general: RFC 8118, the application/pdf media type"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Adobe, now maintained as an ISO standard",
+      "src": [
+        "general: PDF history, ISO 32000-1:2008 foreword"
+      ]
+    },
+    {
+      "label": "First released",
+      "value": "1993",
+      "src": [
+        "general: PDF 1.0 release by Adobe, 1993"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "ISO 32000 (PDF 2.0 is ISO 32000-2); PDF/A is ISO 19005",
+      "src": [
+        "general: ISO 32000-1:2008, ISO 32000-2:2017, ISO 19005"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Fixed-layout pages with their fonts, pictures and drawings",
+      "src": [
+        "general: ISO 32000, document structure"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a PDF file is",
+      "paragraphs": [
+        "A PDF describes finished pages. Each character, line and picture has a fixed place on its page, and the fonts are usually embedded in the file. That is why a PDF looks the same on a phone, a computer and a printer, and why it is the usual format for forms, contracts, invoices and anything sent to print.",
+        "A PDF stores where each glyph goes, not paragraphs, columns or tables. To make an editable Word or Excel file from it, a program has to work out that structure again from the positions on the page. The PDF app does this in your browser; see [PDF to Word](convert/pdf-to-docx).",
+        "**PDF/A** is a stricter form of PDF for long-term archiving. It is used where files must stay readable for many years. It requires every font to be embedded and forbids encryption, scripts and content loaded from outside the file. The PDF app opens PDF/A files like any other PDF, but it does not convert files to PDF/A or check that a file meets the standard."
+      ],
+      "src": [
+        "general: ISO 32000, page content and fonts",
+        "general: ISO 19005 (PDF/A) requirements",
+        "docs/spec/editors.md › PDF (Browser conversion through pdf2docx)",
+        "docs/spec/parity/pdf.md › Convert PDF/A convert + validate (desktop-only, not now)"
+      ]
+    },
+    {
+      "h2": "What is inside a PDF, and what the PDF app does with it",
+      "list": [
+        {
+          "text": "**Pages with text, pictures and drawings.** In the Edit tab you change existing text in place, and it keeps its embedded font when that font has the letters you type. You can also move, replace, crop and rotate pictures.",
+          "src": [
+            "docs/spec/editors.md › PDF Browser parity",
+            "apps/pdf/src/locales/en.json ribbon.hints.edit, edit.image.*, imageTools.crop"
+          ]
+        },
+        {
+          "text": "**Annotations.** Highlights, comments, freehand drawing, shapes and stamps sit on top of the page. The Review tab adds them.",
+          "src": [
+            "apps/pdf/src/locales/en.json ribbon.home.highlight, ribbon.home.comment, ribbon.home.pen, ribbon.groups.stamps",
+            "docs/spec/editors.md › PDF Acceptance pdf highlights, comments, draws and places visual signatures"
+          ]
+        },
+        {
+          "text": "**Bookmarks, links and attachments.** Pages › Navigation edits all three. A link opens in a new tab only when it points to an `http`, `https` or `mailto` address.",
+          "src": [
+            "docs/spec/editors.md › PDF ribbon (Pages › Navigation)",
+            "docs/spec/editors.md › PDF Browser parity (link annotations)"
+          ]
+        },
+        {
+          "text": "**Form fields.** The Forms tab fills and creates fields. See the section on forms below.",
+          "src": [
+            "apps/pdf/src/locales/en.json ribbon.forms.*"
+          ]
+        },
+        {
+          "text": "**Encryption.** A password-protected PDF asks for its password when it opens and keeps it when you save. Protect › Password adds AES-256 encryption with permissions, and Remove security takes it off.",
+          "src": [
+            "apps/pdf/src/locales/en.json dialogs.password.body, ribbon.protect.password, ribbon.protect.removeSecurity",
+            "apps/pdf/src/engine/pdfium/security.ts AES-256",
+            "docs/spec/editors.md › PDF Acceptance pdf password protection survives save and rejects a wrong password"
+          ]
+        },
+        {
+          "text": "**Metadata.** The title, author and other document properties. Protect › Remove metadata clears them before you share a file.",
+          "src": [
+            "apps/pdf/src/locales/en.json ribbon.protect.removeMetadata, file.properties",
+            "docs/spec/parity/pdf.md › Protect Remove metadata"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Text PDFs and scanned PDFs",
+      "paragraphs": [
+        "A PDF made from a document holds real text: you can search it, copy it and convert it. A scanned PDF holds only pictures of pages, so there is no text to find or copy. When none of the first pages (up to five) has text and at least one has a picture, the PDF app shows a bar that says the PDF looks scanned and offers **Recognize text**.",
+        "Recognize text (Convert › OCR) reads the page pictures and adds an invisible, searchable text layer over them. English is included; the other languages of the interface download from GladOffice's own site the first time you use them. Convert › To Word and To PowerPoint recognize scanned pages on their own; To Excel does not, so run Recognize text first."
+      ],
+      "src": [
+        "docs/spec/editors.md › PDF ribbon (Scanned PDFs)",
+        "apps/pdf/src/locales/en.json ocrBar.text, ocrBar.action, dialogs.ocr.body, dialogs.ocr.downloadHint",
+        "docs/spec/editors.md › PDF OCR",
+        "docs/spec/pdf-office-ocr.md",
+        "apps/pdf/src/locales/en.json convert.scannedNotice"
+      ]
+    },
+    {
+      "h2": "Forms and signatures",
+      "paragraphs": [
+        "Most PDF forms use **AcroForm** fields: text fields, check boxes, radio buttons, lists and signature fields. The PDF app fills them, creates new ones, imports and exports form data, resets them and flattens them into plain page content. A form's calculation and validation scripts run only after you turn on Forms › Run scripts, in an isolated sandbox. Some older forms use **XFA** instead; the app warns you, because it supports AcroForm fields only and saving may lose XFA data.",
+        "A **visual signature** is a picture of your signature placed on the page: drawn, typed or from an image, with Home › Sign. A **digital signature** is a cryptographic seal made with a certificate (Protect › Sign or Certify). It shows whether the file changed after signing, and Protect › Validate checks it. You can make a self-signed digital ID and save it as a `.p12` file with Protect › New digital ID."
+      ],
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.forms.*, forms.scripts.hint, forms.xfa.openMessage, forms.xfa.saveMessage",
+        "docs/spec/parity/pdf.md › Forms",
+        "docs/spec/editors.md › PDF Acceptance pdf form scripts run only after explicit enablement",
+        "apps/pdf/src/locales/en.json ribbon.protect.sign, ribbon.protect.certify, ribbon.protect.validate, ribbon.protect.digitalId, dialogs.createId.body",
+        "docs/spec/parity/pdf.md › Sign",
+        "general: ISO 32000, digital signatures"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "pdf",
+      "text": "Reads, edits, comments on, fills and signs PDFs, recognizes scanned text, and converts PDFs to Word, Excel, PowerPoint, pictures and plain text.",
+      "src": [
+        "docs/spec/editors.md › PDF ribbon",
+        "apps/pdf/src/locales/en.json ribbon.convert.*",
+        "apps/web/src/file-kind.ts homeCategories pdf exports"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Layout",
+      "Editing",
+      "Best for"
+    ],
+    "rows": [
+      {
+        "label": "PDF",
+        "cells": [
+          "Fixed pages",
+          "Possible, but made for reading",
+          "Sharing and printing finished pages"
+        ]
+      },
+      {
+        "label": "PDF/A",
+        "cells": [
+          "Fixed pages, everything inside the file",
+          "Changes can break conformance",
+          "Archives that must open in decades"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Text reflows when edited",
+          "Made for editing",
+          "Documents you are still writing"
+        ]
+      },
+      {
+        "label": "EPUB",
+        "cells": [
+          "Text reflows to the screen",
+          "Made for reading",
+          "Books on phones and e-readers"
+        ]
+      }
+    ],
+    "src": [
+      "general: ISO 32000, ISO 19005, ISO/IEC 29500 and EPUB 3 compared"
+    ]
+  },
+  "faq": [
+    {
+      "q": "How do I edit the text in a PDF?",
+      "a": "Open the PDF in the PDF app and choose the Edit tab, then click the text. Your change keeps the embedded font when that font has the letters you type.",
+      "src": [
+        "docs/spec/editors.md › PDF ribbon (Edit tab)",
+        "docs/spec/editors.md › PDF Browser parity"
+      ]
+    },
+    {
+      "q": "Why can't I select or search the text in my PDF?",
+      "a": "The PDF is probably a scan: its pages are pictures. Choose Convert › Recognize text to add a searchable text layer.",
+      "src": [
+        "docs/spec/editors.md › PDF ribbon (Scanned PDFs)",
+        "apps/pdf/src/locales/en.json ribbon.convert.ocr, dialogs.ocr.body"
+      ]
+    },
+    {
+      "q": "Can I turn a PDF into a Word document?",
+      "a": "Yes. Choose Convert › To Word. The conversion runs in your browser and rebuilds paragraphs, tables, lists and pictures. See [PDF to Word](convert/pdf-to-docx).",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.convert.toWord",
+        "docs/spec/editors.md › PDF Conversion in the browser",
+        "packages/pdf2docx/src/index.ts"
+      ]
+    },
+    {
+      "q": "Is a signature I draw the same as a digital signature?",
+      "a": "No. A drawn signature is a picture on the page. A digital signature is made with a certificate and shows whether the file changed after signing. The PDF app makes both.",
+      "src": [
+        "apps/pdf/src/locales/en.json quickSign.hint, ribbon.protect.sign, ribbon.protect.validate",
+        "general: ISO 32000, digital signatures"
+      ]
+    },
+    {
+      "q": "Can GladOffice save a PDF as PDF/A?",
+      "a": "No. The PDF app opens PDF/A files and can edit them, but it cannot convert a file to PDF/A or check a file against the standard.",
+      "src": [
+        "docs/spec/parity/pdf.md › Convert PDF/A convert + validate"
+      ]
+    },
+    {
+      "q": "Can I open a PDF that has a password?",
+      "a": "Yes. The PDF app asks for the password when it opens the file, and the PDF keeps its password when you save it.",
+      "src": [
+        "apps/pdf/src/locales/en.json dialogs.password.body",
+        "docs/spec/editors.md › PDF Acceptance pdf password protection survives save and rejects a wrong password"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "apps/pdf",
+    "convert/pdf-to-docx",
+    "convert/jpg-to-pdf",
+    "formats/docx",
+    "formats/epub",
+    "convert/docx-to-pdf"
+  ]
+}

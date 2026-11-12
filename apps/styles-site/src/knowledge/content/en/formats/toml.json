@@ -1,0 +1,168 @@
+{
+  "title": "TOML file: what it is and how to open or convert it | GladOffice",
+  "description": "TOML is a configuration format of sections and key = value lines. Open, edit and save .toml files in your browser, with conversion to JSON coming. Free.",
+  "h1": "TOML",
+  "name": "Tom's Obvious, Minimal Language",
+  "lead": "TOML is a configuration format that looks like an INI file but has exact types: strings, numbers, dates, lists and tables.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.toml`",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Tom Preston-Werner, 2013",
+      "src": [
+        "general: TOML history, toml.io"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "UTF-8 text",
+      "src": [
+        "general: TOML v1.0.0 specification, toml.io"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "TOML v1.0.0",
+      "src": [
+        "general: TOML v1.0.0 specification, toml.io"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a TOML file is",
+      "paragraphs": [
+        "A TOML file is a list of `key = value` lines grouped under section headers in square brackets, such as `[server]`. Strings are quoted, dates and times are a type of their own, and `#` starts a comment. TOML has no null value.",
+        "Rust projects describe themselves in `Cargo.toml`, Python projects in `pyproject.toml`, and Hugo and other tools keep their settings in TOML. Some Markdown files start with TOML front matter between `+++` lines."
+      ],
+      "src": [
+        "general: TOML v1.0.0 specification; Cargo and pyproject.toml documentation; Hugo front matter documentation"
+      ]
+    },
+    {
+      "h2": "What Code & Text does with TOML",
+      "list": [
+        {
+          "text": "Opens and edits the file as plain text, without syntax colours.",
+          "src": [
+            "apps/code/src/languages.ts byExtension (no toml)"
+          ]
+        },
+        {
+          "text": "Coming: File › Save As will convert the file to JSON, YAML or XML, and JSON and YAML files to TOML.",
+          "src": [
+            "docs/spec/conversions.md §5"
+          ],
+          "coming": true
+        },
+        {
+          "text": "In a Markdown file, TOML front matter between `+++` lines is left out of the preview.",
+          "src": [
+            "apps/code/src/preview.ts frontMatter"
+          ]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Opens and saves it as plain text.",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Types",
+      "Nesting",
+      "Common use"
+    ],
+    "rows": [
+      {
+        "label": "TOML",
+        "cells": [
+          "Strings, numbers, dates, lists, tables",
+          "Sections such as `[a.b]`",
+          "`Cargo.toml`, `pyproject.toml`"
+        ]
+      },
+      {
+        "label": "INI",
+        "cells": [
+          "Text only; programs decide",
+          "One level of sections",
+          "Older app and Windows settings"
+        ]
+      },
+      {
+        "label": "YAML",
+        "cells": [
+          "Strings, numbers, lists, maps, null",
+          "Indentation",
+          "CI pipelines, Kubernetes"
+        ]
+      },
+      {
+        "label": "JSON",
+        "cells": [
+          "Strings, numbers, lists, objects, null",
+          "Brackets",
+          "Web APIs, `package.json`"
+        ]
+      }
+    ],
+    "src": [
+      "general: TOML v1.0.0; INI file conventions; YAML 1.2.2; RFC 8259"
+    ]
+  },
+  "faq": [
+    {
+      "q": "How do I open a TOML file?",
+      "a": "Drop it on GladOffice or choose File › Open. It opens in Code & Text, where you can edit and save it.",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    },
+    {
+      "q": "How do I convert TOML to JSON?",
+      "a": "Not in GladOffice yet. Saving TOML as JSON, YAML or XML from Code & Text is coming.",
+      "src": [
+        "docs/spec/conversions.md §5"
+      ]
+    },
+    {
+      "q": "Can every JSON file become TOML?",
+      "a": "No. TOML needs an object at the top level and has no null value, so a JSON list, string or number cannot become TOML. Saving JSON as TOML in Code & Text is coming.",
+      "src": [
+        "general: TOML v1.0.0 specification",
+        "docs/spec/conversions.md §5"
+      ]
+    },
+    {
+      "q": "Why are TOML files not coloured?",
+      "a": "Code & Text has no TOML highlighter yet, so TOML shows as plain text. Editing and search work as for other files.",
+      "src": [
+        "apps/code/src/languages.ts byExtension, syntaxNames"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "formats/json",
+    "formats/yaml",
+    "formats/ini",
+    "formats/py",
+    "apps/text"
+  ]
+}

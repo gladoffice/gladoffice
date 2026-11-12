@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The workspace control's history and exports of a workbook (docs/spec/agent-rpc.md,
 // Workspace control): the QAT's Undo and Redo and File › Export PDF, Export CSV and
-// Export TSV of the active sheet, the file handed back instead of written.
+// Export TSV of the active sheet and Export HTML of the visible sheets, the file handed
+// back instead of written.
 import type { EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import type { ChromeActions } from '../chrome/types'
@@ -20,6 +21,7 @@ const FORMATS: readonly SaveFormat[] = [
   { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
   { id: 'csv', extensions: ['csv'], mimeType: 'text/csv' },
   { id: 'tsv', extensions: ['tsv'], mimeType: 'text/tab-separated-values' },
+  { id: 'html', extensions: ['html'], mimeType: 'text/html' },
 ]
 
 const opening = () => new AgentSurfaceError('stale', 'The workbook is still opening.')
@@ -63,6 +65,12 @@ export function sheetsControlHooks(
         if (typeof request === 'string') throw new AgentSurfaceError('invalid', request)
         const { mimeType } = FORMATS.find((entry) => entry.id === format)!
         return file(request.fileName, writer.csvBytes(request.content), mimeType)
+      }
+      if (format === 'html') {
+        const request = await actions().htmlExportRequest()
+        if (!request) throw opening()
+        if (typeof request === 'string') throw new AgentSurfaceError('invalid', request)
+        return file(request.fileName, new TextEncoder().encode(request.content), 'text/html')
       }
       throw new AgentSurfaceError('unsupported', `A workbook does not export as ${format}.`)
     },

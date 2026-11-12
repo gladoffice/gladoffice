@@ -938,4 +938,6 @@ export const nl = {
   ribbonSelectCell: 'Cel selecteren',
   ribbonRowHeightIs: 'Rijhoogte is',
   ribbonReadOnlyEdit: 'Het document is alleen-lezen; tabellen kunnen niet worden gewijzigd',
+  ribbonEditPictureInTab: 'Afbeelding in een nieuw tabblad bewerken',
+  ribbonOpenInNewTab: 'Openen in een nieuw tabblad',
 } satisfies Record<keyof typeof zh, string>

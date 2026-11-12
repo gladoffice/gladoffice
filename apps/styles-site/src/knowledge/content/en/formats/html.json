@@ -1,0 +1,228 @@
+{
+  "title": "HTML file: what it is and how to open it safely | GladOffice",
+  "description": "An .html file is a web page as text. Edit the source with a safe preview that runs no scripts, turn the page into a Word document, or print it as a PDF.",
+  "h1": "HTML",
+  "name": "HyperText Markup Language",
+  "lead": "HTML is the text format of web pages. Tags such as `<h1>`, `<p>` and `<table>` mark the parts of the page, and a browser draws it.",
+  "facts": [
+    {
+      "label": "Extensions",
+      "value": "`.html`, `.htm`",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`text/html`",
+      "src": [
+        "general: IANA media type registration text/html, WHATWG HTML Living Standard"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Tim Berners-Lee at CERN; now maintained by WHATWG",
+      "src": [
+        "general: HTML history, WHATWG HTML Living Standard and W3C"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Plain text with tags",
+      "src": [
+        "general: WHATWG HTML Living Standard"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "HTML Living Standard (WHATWG)",
+      "src": [
+        "general: WHATWG HTML Living Standard, html.spec.whatwg.org"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What an HTML file is",
+      "paragraphs": [
+        "An HTML file is text. Tags mark headings, paragraphs, lists, tables, links and pictures. Styles come from CSS, inside the file or in a separate `.css` file, and behaviour from JavaScript. Pictures are usually separate files the page names by address.",
+        "Saved web pages, e-mail newsletters, exported reports and the pages of an EPUB book are HTML. A single `.html` file often depends on files next to it or on other sites, so it can look different when opened on its own."
+      ],
+      "src": [
+        "general: WHATWG HTML Living Standard; EPUB 3 content documents (XHTML)"
+      ]
+    },
+    {
+      "h2": "What Code & Text does with HTML",
+      "list": [
+        {
+          "text": "Highlights the tags, attributes and the CSS and JavaScript inside the page, and shows the rendered page beside the source as you type.",
+          "src": [
+            "apps/code/src/languages.ts html",
+            "docs/spec/editors.md › Code & Text › Preview"
+          ]
+        },
+        {
+          "text": "Never runs the page's scripts. Scripts, frames, forms, `meta` refreshes and every picture, style or font from another site are removed before the preview is drawn, and a line says when something was left out.",
+          "src": [
+            "docs/spec/editors.md › Code & Text › Remote content",
+            "apps/code/src/inert-html.ts",
+            "apps/code/src/strings.ts remoteNotLoaded"
+          ]
+        },
+        {
+          "text": "Links in the preview do not open. Links to a place in the same page (`#…`) still scroll.",
+          "src": [
+            "docs/spec/editors.md › Code & Text › Remote content"
+          ]
+        },
+        {
+          "text": "File › Export as Word… converts the page's layout into a `.docx`: headings, paragraphs, lists and tables become Word content, and what Word cannot express, such as gradients, becomes a picture.",
+          "src": [
+            "docs/spec/editors.md › Code & Text › HTML to Word",
+            "packages/html2docx",
+            "apps/web/src/html2docx-host.ts"
+          ]
+        },
+        {
+          "text": "File › Print prints the rendered page, and your browser's print dialog can save it as PDF.",
+          "src": [
+            "docs/spec/editors.md › Code & Text › Print",
+            "apps/code/src/preview.ts printDocument"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Other ways GladOffice uses HTML",
+      "paragraphs": [
+        "The [Document app](apps/doc) opens an HTML file through File › Open with › Document. It keeps the page's structure (headings, paragraphs, lists, tables and embedded pictures) and leaves out its styles and scripts; saving writes a plain HTML page. The [PDF app](apps/pdf) adds HTML files to a PDF, laid out on pages without running scripts. The [Website & App](apps/site) app exports your designs as HTML websites."
+      ],
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices html",
+        "apps/docs/src/renderer/html-import.ts importHtml",
+        "docs/spec/docs-format-entry.md",
+        "docs/spec/editors.md › PDF",
+        "apps/pdf/src/app/add-files/model.ts html",
+        "apps/web/src/file-kind.ts homeCategories web exports"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Opens it by default: the source with highlighting, a preview that runs no scripts and loads nothing, export to Word, and printing.",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices html",
+        "docs/spec/editors.md › Code & Text"
+      ]
+    },
+    {
+      "app": "doc",
+      "text": "Through File › Open with › Document: turns the page's structure into an editable document and saves it as a plain HTML page.",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices html",
+        "apps/docs/src/web/text-format-adapter.ts createTextFormatAdapter",
+        "docs/spec/docs-format-entry.md"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "What it holds",
+      "Layout",
+      "Best for"
+    ],
+    "rows": [
+      {
+        "label": "HTML",
+        "cells": [
+          "Tags, text, links to styles and pictures",
+          "Reflows to the window",
+          "Web pages"
+        ]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Text with light marks",
+          "Set by whatever renders it",
+          "Notes and documentation"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "Fixed pages with fonts and pictures inside",
+          "Fixed",
+          "Printing and sharing a final version"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "A ZIP package of XML and pictures",
+          "Pages set by the word processor",
+          "Documents to edit and review"
+        ]
+      }
+    ],
+    "src": [
+      "general: HTML, Markdown, PDF (ISO 32000) and Office Open XML (ISO/IEC 29500) format descriptions"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Is it safe to open an HTML file I received?",
+      "a": "In Code & Text, yes: the preview runs no scripts, sends no forms and loads nothing from other sites, and links in it do not open. The source is shown as text.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Remote content",
+        "apps/code/tests/chrome.test.ts the preview frame never runs script"
+      ]
+    },
+    {
+      "q": "Why are pictures missing in the preview?",
+      "a": "Pictures that come from another site, or from files next to the page, are not loaded; the preview shows their alternative text. Pictures stored inside the file as `data:` addresses are shown.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Remote content",
+        "apps/code/src/preview.ts policy img-src data: blob:"
+      ]
+    },
+    {
+      "q": "How do I convert an HTML page to Word?",
+      "a": "Open it in Code & Text and choose File › Export as Word…. The layout is converted into native Word content where possible, and the rest becomes pictures.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › HTML to Word"
+      ]
+    },
+    {
+      "q": "How do I turn HTML into Markdown?",
+      "a": "Open the page with File › Open with › Document, then choose File › Save As and pick Markdown. Styles and scripts are not kept. See [HTML to Markdown](convert/html-to-md).",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices html",
+        "apps/docs/src/web/save-as.ts textFormats",
+        "docs/spec/docs-format-entry.md"
+      ]
+    },
+    {
+      "q": "What is the difference between .html and .htm?",
+      "a": "None. `.htm` comes from systems that allowed only three-letter extensions. GladOffice opens both the same way.",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices html",
+        "general: DOS 8.3 file names"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "formats/css",
+    "formats/js",
+    "formats/md",
+    "formats/xml",
+    "apps/text",
+    "apps/site"
+  ]
+}

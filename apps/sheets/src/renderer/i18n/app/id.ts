@@ -551,6 +551,15 @@ export const id = {
   appTsvExportedActiveOnly:
     'File TSV hanya memuat satu lembar — lembar aktif “{name}” diekspor ke {path}.',
   appTsvExportFailed: 'Tidak dapat mengekspor TSV.',
+  appJsonNotTable: 'This JSON is not a table.',
+  appJsonExportNeedsFullLoad:
+    'JSON export needs the fully loaded workbook — wait for loading to finish.',
+  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+  appHtmlExportNeedsFullLoad:
+    'HTML export needs the fully loaded workbook — wait for loading to finish.',
+  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
+  appHtmlExportCanceled: 'HTML export canceled.',
+  appHtmlExportFailed: 'Unable to export the HTML.',
   appFilterSnapshotFailed: 'Tidak dapat mengambil cuplikan status filter.',
   appColorFiltersUnsaveable:
     'Filter warna belum dapat disimpan sebagai XLSX — hapus dahulu sebelum menyimpan.',
@@ -1230,6 +1239,7 @@ export const id = {
   appMenuExportPdf: 'Ekspor PDF…',
   appMenuExportCsv: 'Ekspor CSV…',
   appMenuExportTsv: 'Ekspor TSV…',
+  appMenuExportHtml: 'Export HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',
@@ -1244,4 +1254,7 @@ export const id = {
   appSheetTabs: 'Tab lembar',
   appCopyErrorDetails: 'Salin detail kesalahan',
   appRemotePictureNotLoaded: 'Gambar jarak jauh tidak dimuat',
+  appEditPictureInTab: 'Edit gambar di tab baru',
+  appOpenInNewTab: 'Buka di tab baru',
+  appPicture: 'Gambar',
 } satisfies Record<keyof typeof zh, string>

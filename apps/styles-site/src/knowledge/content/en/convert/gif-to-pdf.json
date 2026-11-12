@@ -1,0 +1,132 @@
+{
+  "title": "Convert GIF to PDF free, in your browser, no upload | GladOffice",
+  "description": "Put GIF pictures, charts and old scans into a PDF on your own device. One page per GIF; an animated GIF becomes one still page. Free, no upload, no account.",
+  "h1": "Convert GIF to PDF",
+  "lead": "Turn GIF files, such as simple charts, logos or old scanned pages, into a PDF. The conversion runs in your browser.",
+  "app": "pdf",
+  "why": {
+    "h2": "Why convert GIF to PDF",
+    "text": "GIF is one of the oldest picture formats on the web, and older scanners, fax software and websites still produce it. A PDF is easier to print, attach and file with other documents.",
+    "src": [
+      "general: GIF history, CompuServe GIF89a specification"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the PDF app",
+      "text": "Press **Open PDF** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links (PDF)"
+      ]
+    },
+    {
+      "title": "Choose Home › Combine files",
+      "text": "The Combine files into a PDF dialog opens. Remove the open PDF from the list if you do not want it.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.home.combine, addFiles.titleCreate, addFiles.remove"
+      ]
+    },
+    {
+      "title": "Add the GIF files",
+      "text": "Press **Add files…** or drop the `.gif` files on the dialog, then put them in order.",
+      "src": [
+        "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS image gif",
+        "apps/pdf/src/locales/en.json addFiles.addFiles, addFiles.reorder"
+      ]
+    },
+    {
+      "title": "Create and save",
+      "text": "Choose the page size under Pictures, press **Create PDF**, then choose File › Save in the new tab.",
+      "src": [
+        "apps/pdf/src/locales/en.json addFiles.imagePage, addFiles.create",
+        "docs/spec/editors.md › PDF ribbon (Create mode opens it in a new tab)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The picture's pixels and colours, without JPEG compression, so flat colours and sharp edges stay clean.",
+      "src": [
+        "apps/pdf/src/engine/pdfium/objects.ts createImageObject (bitmap path for non-JPEG pictures)"
+      ]
+    },
+    {
+      "text": "The full pixel size of each GIF.",
+      "src": [
+        "apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"
+      ]
+    },
+    {
+      "text": "The order of the files, one page each.",
+      "src": [
+        "docs/spec/editors.md › PDF Acceptance PDF add-files build keeps the list order, ranges and blank pages in a new PDF"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "An animated GIF becomes one still page; the other frames are not included.",
+      "src": [
+        "apps/pdf/src/app/add-files/model.ts addFiles (pageCount 1 for a picture)",
+        "docs/spec/picture-editor.md › Formats (browser decoding: GIF first frame)"
+      ]
+    },
+    {
+      "text": "A small GIF gives a small page with **Fit the picture**, since the page counts 96 pixels per inch. Choose A4 or Letter to scale it onto paper.",
+      "src": [
+        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"
+      ]
+    },
+    {
+      "text": "Scaling a small GIF up to A4 or Letter makes its pixels larger, so it can look blocky when printed.",
+      "src": [
+        "apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf (scaled to fit inside the margin)",
+        "general: enlarging raster pictures"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I keep the animation in a PDF?",
+      "a": "No. A PDF page is still, so an animated GIF becomes one page with a single frame.",
+      "src": [
+        "apps/pdf/src/app/add-files/model.ts addFiles (pageCount 1 for a picture)"
+      ]
+    },
+    {
+      "q": "Can I put every frame of a GIF on its own page?",
+      "a": "No, only one frame goes into the PDF. To see or edit the other frames, open the GIF in the [Image app](apps/image), which shows each frame as a layer.",
+      "src": [
+        "docs/spec/picture-editor.md › GIF in as frames"
+      ]
+    },
+    {
+      "q": "Why does my GIF look blocky on A4?",
+      "a": "GIFs are often small. Scaled up to fill a paper page, each pixel gets bigger. Fit the picture keeps the GIF at its own size.",
+      "src": [
+        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor, imagesToPdf"
+      ]
+    },
+    {
+      "q": "Can I add a GIF to a PDF I already have?",
+      "a": "Yes. Open the PDF, choose Pages › Insert, add the GIF and choose where the page goes.",
+      "src": [
+        "docs/spec/editors.md › PDF ribbon (Insert mode)"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/webp-to-pdf",
+    "convert/bmp-to-pdf",
+    "formats/gif",
+    "formats/pdf",
+    "apps/image"
+  ]
+}

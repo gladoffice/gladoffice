@@ -544,8 +544,8 @@ export const cs = {
     'Soubor je příliš složitý pro otevření: příliš hluboké vnoření, příliš mnoho prvků nebo příliš dlouhé čtení.',
   appDocsPartTooLarge: 'Soubor nelze otevřít: jedna z jeho částí je větší než {limit} MB.',
   appExportEpub: 'EPUB (.epub)',
-  appExportingEpub: 'Exporting EPUB…',
-  appExportedEpub: 'EPUB exported: {path}',
-  appExportEpubCanceled: 'EPUB export canceled',
-  appExportEpubFailed: 'EPUB export failed: {error}',
+  appExportingEpub: 'Exportování EPUB…',
+  appExportedEpub: 'EPUB exportováno: {path}',
+  appExportEpubCanceled: 'Export EPUB zrušen',
+  appExportEpubFailed: 'Export EPUB se nezdařil: {error}',
 } satisfies Record<keyof typeof zh, string>

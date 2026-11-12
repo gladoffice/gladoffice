@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  video: 'Wideo',
+  play: 'Odtwórz',
+  pause: 'Wstrzymaj',
+  frameBack: 'Poprzednia klatka',
+  frameForward: 'Następna klatka',
+  position: 'Pozycja',
+  speed: 'Szybkość',
+  volume: 'Głośność',
+  mute: 'Wycisz',
+  unmute: 'Włącz dźwięk',
+  fullScreen: 'Pełny ekran',
+  exitFullScreen: 'Zamknij pełny ekran',
+  markStart: 'Ustaw początek',
+  markEnd: 'Ustaw koniec',
+  clearPart: 'Wyczyść fragment',
+  part: 'Fragment {start} – {end}',
+  saveFrame: 'Zapisz klatkę jako PNG',
+  editFrame: 'Edytuj klatkę w edytorze obrazów',
+  cannotPlay: 'Ten film nie może być odtworzony w tej przeglądarce',
+  saveFailed: 'Nie można zapisać tego filmu w tym formacie',
+} satisfies Record<keyof typeof en, string>

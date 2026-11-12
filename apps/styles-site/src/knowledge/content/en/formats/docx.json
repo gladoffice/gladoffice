@@ -1,0 +1,227 @@
+{
+  "title": "DOCX file: what it is and how to open or convert it | GladOffice",
+  "description": "DOCX is the Word document format since Office 2007. Learn what is inside, open and edit it free in your browser, and convert it to PDF, ODT or EPUB.",
+  "h1": "DOCX",
+  "name": "Word document (Office Open XML)",
+  "lead": "DOCX is the file format of Microsoft Word documents. It is a ZIP package of XML parts that most word processors can read and write.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.docx`",
+      "src": [
+        "apps/web/src/file-kind.ts editors.docs"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.document`",
+      "src": [
+        "apps/web/src/file-kind.ts mimeKinds",
+        "apps/docs/src/web/docs-formats.ts"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Microsoft, standardised by Ecma and ISO",
+      "src": [
+        "general: Office Open XML history, ECMA-376 and ISO/IEC 29500"
+      ]
+    },
+    {
+      "label": "First released",
+      "value": "2007, with Microsoft Office 2007",
+      "src": [
+        "general: Office Open XML history, Microsoft Office 2007 release"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A ZIP archive of XML parts, pictures and other media",
+      "src": [
+        "general: Office Open XML Open Packaging Conventions, ECMA-376 Part 2"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "ECMA-376, ISO/IEC 29500",
+      "src": [
+        "general: ECMA-376 and ISO/IEC 29500"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a DOCX file is",
+      "paragraphs": [
+        "DOCX replaced the binary [DOC](formats/doc) format as Word's default in Office 2007. The text, its styles and the page setup are stored as XML, so other programs can read and write the format without Word.",
+        "The same package format has variants: [DOCM](formats/docm) holds macros, [DOTX](formats/dotx) is a template, and DOTM is a template with macros. Only the main content type inside the package tells them apart."
+      ],
+      "src": [
+        "general: Office Open XML history, ECMA-376",
+        "apps/docs/src/web/docs-formats.ts docsMainContentType"
+      ]
+    },
+    {
+      "h2": "What is inside",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, which names the type of every part.",
+          "src": [
+            "general: Open Packaging Conventions, ECMA-376 Part 2",
+            "docs/spec/docs-format-entry.md"
+          ]
+        },
+        {
+          "text": "`word/document.xml`, the body text, tables and the place of every picture.",
+          "src": [
+            "general: WordprocessingML, ECMA-376 Part 1"
+          ]
+        },
+        {
+          "text": "`word/styles.xml`, `word/numbering.xml` and `word/settings.xml` for styles, list numbering and settings.",
+          "src": [
+            "general: WordprocessingML, ECMA-376 Part 1"
+          ]
+        },
+        {
+          "text": "Headers, footers, footnotes and comments as parts of their own.",
+          "src": [
+            "general: WordprocessingML, ECMA-376 Part 1"
+          ]
+        },
+        {
+          "text": "`word/media/` with the pictures, and `docProps/` with the title, author and dates.",
+          "src": [
+            "general: Open Packaging Conventions, ECMA-376"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "How GladOffice handles DOCX",
+      "paragraphs": [
+        "The Document app reads and writes DOCX in your browser. When you save, the parts you did not change are written back as they were, and every save ends with a repair step that keeps the file valid for Office.",
+        "A DOCX with a password to open is decrypted in the browser after you type the password, and keeps its password when you save."
+      ],
+      "src": [
+        "docs/spec/editors.md › Document Acceptance",
+        "docs/spec/architecture.md › Office compatibility on save",
+        "docs/spec/docs-encrypted-files.md"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Opens and edits DOCX with comments, tracked changes and page layout, saves it back, and exports PDF, PNG pages, HTML and EPUB.",
+      "src": [
+        "apps/web/src/file-kind.ts editors.docs",
+        "apps/docs/src/renderer/document-commands.ts FILE_ITEMS",
+        "docs/spec/docs-review-ui.md"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Kind of file",
+      "Made for",
+      "Editable layout"
+    ],
+    "rows": [
+      {
+        "label": "DOCX",
+        "cells": [
+          "ZIP of XML",
+          "Word since 2007",
+          "Yes"
+        ]
+      },
+      {
+        "label": "DOC",
+        "cells": [
+          "Binary",
+          "Word 97 to 2003",
+          "Yes"
+        ]
+      },
+      {
+        "label": "ODT",
+        "cells": [
+          "ZIP of XML",
+          "LibreOffice and other ODF programs",
+          "Yes"
+        ]
+      },
+      {
+        "label": "RTF",
+        "cells": [
+          "Plain text with control words",
+          "Exchange between word processors",
+          "Yes, fewer features"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "Fixed pages",
+          "Reading and printing",
+          "No"
+        ]
+      }
+    ],
+    "src": [
+      "general: word processing format comparison, ECMA-376, ISO/IEC 26300, RTF specification, ISO 32000"
+    ]
+  },
+  "faq": [
+    {
+      "q": "How do I open a DOCX file without Word?",
+      "a": "Open it in the [Document app](apps/doc) in your browser. Drop the file on the GladOffice window or choose File › Open…. Nothing is uploaded.",
+      "src": [
+        "apps/web/src/file-kind.ts editors.docs",
+        "packages/ui/src/strings-file-menu.ts open"
+      ]
+    },
+    {
+      "q": "What is the difference between DOC and DOCX?",
+      "a": "DOC is the binary format of Word 97 to 2003. DOCX is a ZIP of XML parts used since Word 2007; it is smaller, easier for other programs to read, and is the default today. See [DOC to DOCX](convert/doc-to-docx).",
+      "src": [
+        "general: Office Open XML history, ECMA-376"
+      ]
+    },
+    {
+      "q": "Can a DOCX file have macros?",
+      "a": "No. Word saves a document with macros as DOCM, and does not run macros from a file with the DOCX extension. GladOffice never runs macros in any Word file, and saving a DOCM as DOCX removes them.",
+      "src": [
+        "general: Office Open XML macro-enabled content types, ECMA-376",
+        "docs/spec/docs-format-entry.md"
+      ]
+    },
+    {
+      "q": "How do I convert a DOCX to PDF?",
+      "a": "Open it in the Document app and choose File › Export PDF. See [Word to PDF](convert/docx-to-pdf).",
+      "src": [
+        "docs/spec/docs-pdf-export.md"
+      ]
+    },
+    {
+      "q": "Why does my DOCX look different on another computer?",
+      "a": "Most often a font the document names is not installed there, and another font takes its place. The Document app tells you which document fonts are missing and shows stand-ins of the same width for common Office fonts.",
+      "src": [
+        "packages/docs-core/src/i18n/app/en.ts appFontsMissing",
+        "docs/spec/docs-pdf-export.md › Faces"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "formats/doc",
+    "formats/odt",
+    "formats/docm",
+    "formats/pdf",
+    "apps/doc"
+  ]
+}

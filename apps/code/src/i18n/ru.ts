@@ -10,7 +10,7 @@ export default {
   position: 'Стр. {line}, стлб. {col}',
   print: 'Печать…',
   exportWord: 'Экспортировать в Word…',
-  exportEpub: 'Export as EPUB…',
+  exportEpub: 'Экспортировать в EPUB…',
   checkSpelling: 'Проверка орфографии',
   outline: 'Структура',
   noHeadings: 'Заголовков пока нет',

@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  list: 'قائمة',
+  month: 'شهر',
+  previousMonth: 'الشهر السابق',
+  nextMonth: 'الشهر التالي',
+  noEvents: 'لا توجد أحداث',
+  noContacts: 'لا توجد جهات اتصال',
+  untitled: '(بلا عنوان)',
+  allDay: 'طوال اليوم',
+  details: 'التفاصيل',
+  events: 'الأحداث',
+  contacts: 'جهات الاتصال',
+  title: 'العنوان',
+  start: 'البداية',
+  end: 'النهاية',
+  location: 'المكان',
+  description: 'الوصف',
+  repeats: 'التكرار',
+  organizer: 'المنظِّم',
+  yes: 'نعم',
+  no: 'لا',
+  name: 'الاسم',
+  organization: 'المؤسسة',
+  jobTitle: 'المسمى الوظيفي',
+  phones: 'أرقام الهاتف',
+  emails: 'عناوين البريد الإلكتروني',
+  addresses: 'العناوين',
+  birthday: 'تاريخ الميلاد',
+  note: 'ملاحظة',
+  website: 'الموقع الإلكتروني',
+  ruleDaily:
+    '{n, plural, zero {كل # يوم} one {كل يوم} two {كل يومين} few {كل # أيام} many {كل # يومًا} other {كل # يوم}}',
+  ruleWeekly:
+    '{n, plural, zero {كل # أسبوع} one {كل أسبوع} two {كل أسبوعين} few {كل # أسابيع} many {كل # أسبوعًا} other {كل # أسبوع}}',
+  ruleMonthly:
+    '{n, plural, zero {كل # شهر} one {كل شهر} two {كل شهرين} few {كل # أشهر} many {كل # شهرًا} other {كل # شهر}}',
+  ruleYearly:
+    '{n, plural, zero {كل # سنة} one {كل سنة} two {كل سنتين} few {كل # سنوات} many {كل # سنة} other {كل # سنة}}',
+  ruleOn: '{rule} يوم {days}',
+  ruleOnDay: '{rule} في اليوم {days}',
+  ruleInMonths: '{rule} في {months}',
+  ruleCount:
+    '{rule}، {n, plural, zero {# مرة} one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}}',
+  ruleUntil: '{rule}، حتى {date}',
+  nthWeekday: '{weekday} {nth}',
+  ordinal1: 'الأول',
+  ordinal2: 'الثاني',
+  ordinal3: 'الثالث',
+  ordinal4: 'الرابع',
+  ordinal5: 'الخامس',
+  ordinalLast: 'الأخير',
+  ordinalSecondLast: 'ما قبل الأخير',
+  notCalendar: 'هذا الملف ليس ملف تقويم أو جهات اتصال يمكن قراءته',
+} satisfies Record<keyof typeof en, string>

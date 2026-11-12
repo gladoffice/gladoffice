@@ -57,6 +57,10 @@ export type ShellToEditor =
       outcome: 'saved' | 'canceled' | 'failed'
       message?: string
     }
+  /** a linked tab's Save, for the link `linkId` the editor opened (shell.md, Linked tabs) */
+  | { type: 'linked-save'; requestId: string; linkId: string; file: OfficeFile }
+  /** Undo in the notice after a linked tab's save: the editor's own Undo */
+  | { type: 'linked-undo' }
   | { type: 'focus' }
   /** the user renamed the tab: the name's stem (docs/spec/shell.md, Header › Tabs › Names) */
   | { type: 'rename'; name: string }
@@ -139,6 +143,15 @@ export type EditorToShell =
         | 'rename'
         | 'new'
         | 'new-from-template'
+    }
+  /** a part of the document in a linked tab (docs/spec/shell.md, Linked tabs) */
+  | { type: 'open-linked'; linkId: string; file: OfficeFile; label: string; unsaved?: boolean }
+  /** the editor's answer to `linked-save` */
+  | {
+      type: 'linked-saved'
+      requestId: string
+      outcome: 'saved' | 'gone' | 'failed'
+      message?: string
     }
   /** File › Open with: reopen the document in this editor (docs/spec/shell.md) */
   | { type: 'open-with'; kind: EditorKind }
