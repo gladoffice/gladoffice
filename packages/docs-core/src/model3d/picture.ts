@@ -107,6 +107,12 @@ export function mayHoldModel3d(bytes: Uint8Array): boolean {
 export const hasModel3dPictures = (json: { content?: { attrs?: Attrs }[] }): boolean =>
   !!json.content?.some((node) => model3dOf(node.attrs))
 
+/**
+ * docs-core's 3D code on use (`./lazy`): the stale check and poster drawing, the 3D ops'
+ * checks and changes and the DOCX passes, one chunk for a document with a 3D picture.
+ */
+export const loadModel3dCode = () => import('./lazy')
+
 const refreshKey = new PluginKey('model3dPosters')
 
 /** the document holds a 3D picture: a plain look at the attributes, nothing of core */
@@ -135,11 +141,12 @@ function model3dPictureAt(view: EditorView, target: EventTarget | null): number 
 /**
  * Stale posters drawn again (docs/spec/docs-model3d.md, The 3D picture): after a resize, a
  * camera set by the AI or the CLI, a new model. The new poster makes no undo step. Without
- * a drawing function (the CLI) nothing is drawn. The stale check (`./poster`) loads only
- * for a document that holds a 3D picture. A double click on a 3D picture turns it.
+ * a drawing function (the CLI) nothing is drawn; `true` draws with core's `./embed/draw`,
+ * loaded on use (the app). The stale check (`./poster`) loads only for a document that
+ * holds a 3D picture. A double click on a 3D picture turns it.
  */
 export const Model3dPictures = Extension.create<{
-  draw: DrawPoster | null
+  draw: DrawPoster | true | null
   /** a double click on a 3D picture: Turn (the app's) */
   onTurn: ((pos: number) => void) | null
 }>({
@@ -153,8 +160,9 @@ export const Model3dPictures = Extension.create<{
     const pending = new Set<string>()
     const refresh = (view: EditorView) => {
       if (!holdsModel3d(view)) return
-      void import('./poster').then(({ refreshStalePosters }) => {
-        if (!view.isDestroyed) refreshStalePosters(view, draw, pending)
+      void loadModel3dCode().then(({ refreshStalePosters, drawWithCore }) => {
+        if (!view.isDestroyed)
+          refreshStalePosters(view, draw === true ? drawWithCore : draw, pending)
       })
     }
     return [
