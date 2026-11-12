@@ -327,6 +327,8 @@ export type AnimationEffect =
   | 'wiggle'
   | 'shake'
   | 'glow-up'
+  /** a video's custom motion: keyframes in `params.kf` (docs/spec/video.md, 5) */
+  | 'keyframes'
 
 /** an animation effect, played in present mode and exported HTML */
 export interface ElementAnimation {

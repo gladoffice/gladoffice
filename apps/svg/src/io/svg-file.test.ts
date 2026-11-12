@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
+import { bone, makeProject, rect } from '../bones/testing'
 import { createDefaultProject, createRect } from '../model/factories'
 import type { Project } from '../model/types'
 import { GLADOFFICE_SVG_NAMESPACE, readSvgFile, serializeSvgFile } from './svg-file'
@@ -168,5 +169,18 @@ describe('SVG file format', () => {
     const project = createDefaultProject()
     const legacy = serializeSvgFile(project).replace(/ hash="[^"]*"/, '')
     expect(readSvgFile(legacy, 'old.svg')).toMatchObject({ fromMetadata: true, project })
+  })
+
+  it('a document with attached parts and no tracks saves its bone wrappers and reopens with its bones', () => {
+    const project = makeProject({
+      bones: [bone('hip', null, 100, 100, 15, 0)],
+      nodes: [rect('torso', { x: 80, y: 60 }, 'hip')],
+    })
+    const text = serializeSvgFile(project)
+    expect(text).toContain('class="b-hip" data-gladoffice-bone="hip"')
+    expect(text).toContain(
+      '.b-hip{transform-box:view-box;transform-origin:0 0;transform:translate(100px, 100px) rotate(15deg);}',
+    )
+    expect(readSvgFile(text, 'rig.svg')).toMatchObject({ fromMetadata: true, project })
   })
 })

@@ -292,6 +292,20 @@ export default {
   'export.png.backgroundCustom': 'Vlastní barva',
   'export.png.backgroundColorAria': 'Vlastní barva pozadí',
   'export.png.output': 'Výstup',
+  'export.video.mp4': 'Video (MP4)',
+  'export.video.webm': 'Video (WebM)',
+  'export.gif': 'Animovaný GIF',
+  'export.frames': 'Sekvence snímků (ZIP)',
+  'export.fps': 'Snímků za sekundu',
+  'export.progress': 'Snímek {n} z {total}',
+  'export.progressRealtime': 'Nahrávání v reálném čase, snímek {n} z {total}',
+  'export.cancel': 'Zrušit',
+  'export.video.unsupported':
+    'Tento prohlížeč nepodporuje export videa. Použijte aktuální Chrome, Edge, Firefox nebo Safari.',
+  'export.video.fallbackWebm':
+    'Tento prohlížeč neumí zapisovat MP4, proto bylo video uloženo jako WebM.',
+  'export.video.fallbackMp4':
+    'Tento prohlížeč neumí zapisovat WebM, proto bylo video uloženo jako MP4.',
 
   'toast.notifications': 'Oznámení',
   'toast.dismiss': 'Zavřít oznámení',
@@ -464,6 +478,8 @@ export default {
   'io.lottie.splitPosition': 'Pozice s rozdělenými rozměry u {path}.p byla sloučena do stop x/y.',
   'io.lottie.animatedAnchor':
     'Animovaný kotevní bod u {path}.a není podporován; byla použita jeho první hodnota.',
+  'io.lottie.animatedSkew':
+    'Animované zkosení u {path} není podporováno; byla použita jeho první hodnota.',
   'io.lottie.skewIgnored': 'Transformace zkosení u {path} není podporována a byla ignorována.',
   'io.lottie.duplicateId': 'Duplicitní id uzlu Lottie „{id}“ bylo nahrazeno.',
   'io.lottie.animatedFillOpacity':
@@ -494,4 +510,35 @@ export default {
     'Dokument Lottie používá vrstvy 3D; podporovaný obsah tvarů byl importován jako 2D.',
   'io.lottie.unsupportedAsset': 'Nepodporovaný prvek {type} „{id}“ byl přeskočen.',
   'io.lottie.fontsSkipped': 'Písma a glyfy textu v Lottie nejsou podporovány a byly přeskočeny.',
+  // Bones (docs/spec/svg-bones.md)
+  'bones.tool': 'Kost',
+  'bones.toolKey': 'B',
+  'bones.toolShortcut': 'Nástroj Kost',
+  'bones.toolDesignOnly': '{tool} ({shortcut}): pouze v režimu návrhu',
+  'bones.panel': 'Kosti',
+  'bones.treeLabel': 'Strom kostí',
+  'bones.empty':
+    'Zatím žádné kosti. V režimu návrhu vyberte nástroj Kost (B) a táhněte od kloubu ke špičce.',
+  'bones.kind': 'Kost',
+  'bones.section': 'Kost',
+  'bones.name': 'Název kosti',
+  'bones.nameShort': 'Název',
+  'bones.length': 'Délka',
+  'bones.delete': 'Odstranit kost',
+  'bones.ikHeading': 'IK',
+  'bones.ikTarget': 'Cíl IK',
+  'bones.addIk': 'Přidat IK',
+  'bones.oneBone': 'Jedna kost',
+  'bones.flipBend': 'Obrátit ohyb',
+  'bones.flipBendNamed': 'Obrátit ohyb: {name}',
+  'bones.removeIk': 'Odebrat IK',
+  'bones.removeIkNamed': 'Odebrat {name}',
+  'bones.attachField': 'Kost',
+  'bones.none': 'Žádná',
+  'bones.attachTo': 'Připojit ke kosti',
+  'bones.detach': 'Odpojit od kosti',
+  'bones.attachedTo': 'Připojeno k {name}',
+  'bones.ikDrivenTrack':
+    'Řešeno pomocí IK: tato rotační stopa je ignorována, dokud omezení existuje',
+  'bones.showBones': 'Zobrazit kosti',
 } satisfies Record<EnglishKey, string>

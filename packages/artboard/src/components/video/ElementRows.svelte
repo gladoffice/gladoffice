@@ -1,0 +1,317 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { editor } from '../../store/editorStore.svelte'
+  import { t } from '../../i18n'
+  import type { ElementTime } from '../../types'
+  import { TIME_MIN } from '../../video/model'
+  import { retimeStep, setElementTimes } from '../../video/ops'
+  import { snapBar, snapTime } from '../../video/retime'
+  import { sceneEdges, type EffectSegment, type ElementRow } from '../../video/rows'
+  import Icon from '../ui/Icon.svelte'
+  import { drag } from './drag'
+  import { iconOf, labelOf } from '../panels/elementLabel'
+  import { timeline } from './state.svelte'
+
+  /**
+   * The selected scene's element rows (docs/spec/video.md, 3, Element rows): each with its
+   * time bar (drag to move, an edge to trim) and a segment per effect (drag to move its
+   * start, its right edge to change its duration, a click opens it in the Animate panel).
+   * Rows and bars follow the canvas's selection and the reverse; selected bars move together.
+   */
+  let {
+    rows,
+    offset,
+    scene,
+    px,
+    label,
+  }: {
+    rows: ElementRow[]
+    /** where the scene starts on the video's clock, ms */
+    offset: number
+    /** the scene's length, ms */
+    scene: number
+    px: (ms: number) => number
+    /** the width of the sticky name column, px */
+    label: number
+  } = $props()
+
+  const selected = $derived(new Set(editor.selection))
+  const msOf = (dx: number) => (dx * 1000) / timeline.zoom
+  /** what a dragged time snaps to: other edges, the playhead, the scene's ends */
+  const snapping = (except: string) => ({
+    on: timeline.snap,
+    targets: [...sceneEdges(rows, scene, except), timeline.playhead - offset],
+    tolerance: msOf(6),
+  })
+
+  function pick(e: MouseEvent | KeyboardEvent, id: string) {
+    const additive = e.shiftKey || e.metaKey || e.ctrlKey
+    if (additive) editor.select([id], { additive: true })
+    else if (!selected.has(id)) editor.select([id])
+  }
+
+  /** the rows a drag on `row` moves: the selection when it holds the row */
+  const movedRows = (row: ElementRow) =>
+    selected.has(row.id) ? rows.filter((r) => selected.has(r.id)) : [row]
+
+  const timeOf = (start: number, end: number): ElementTime => ({ start, end })
+
+  /** move bars by `d` ms, kept in the scene */
+  function shift(moved: { id: string; start: number; end: number }[], d: number) {
+    const lo = Math.max(...moved.map((r) => -r.start))
+    const hi = Math.min(...moved.map((r) => scene - r.end))
+    const by = Math.min(hi, Math.max(lo, d))
+    setElementTimes(moved.map((r) => ({ id: r.id, time: timeOf(r.start + by, r.end + by) })))
+  }
+
+  function onBarDown(e: PointerEvent, row: ElementRow) {
+    if (e.button !== 0) return
+    pick(e, row.id)
+    const moved = movedRows(row).map((r) => ({ id: r.id, start: r.start, end: r.end }))
+    const ids = new Set(moved.map((r) => r.id))
+    const own = moved.find((r) => r.id === row.id)!
+    drag(e, {
+      move: (dx) => {
+        const at = snapBar(own.start + msOf(dx), own.end - own.start, {
+          on: timeline.snap,
+          targets: [
+            ...sceneEdges(
+              rows.filter((r) => !ids.has(r.id)),
+              scene,
+            ),
+            timeline.playhead - offset,
+          ],
+          tolerance: msOf(6),
+        })
+        shift(moved, at - own.start)
+      },
+    })
+  }
+
+  function onTrimDown(e: PointerEvent, row: ElementRow, side: 'start' | 'end') {
+    e.stopPropagation()
+    if (e.button !== 0) return
+    pick(e, row.id)
+    const { start, end } = row
+    drag(e, {
+      move: (dx) => {
+        const at = snapTime((side === 'start' ? start : end) + msOf(dx), snapping(row.id))
+        const time =
+          side === 'start'
+            ? timeOf(Math.min(Math.max(0, at), end - TIME_MIN), end)
+            : timeOf(start, Math.max(start + TIME_MIN, Math.min(scene, at)))
+        setElementTimes([{ id: row.id, time }])
+      },
+    })
+  }
+
+  const segKey = (s: EffectSegment) => `${s.ref.id}:${s.ref.index}`
+
+  /** select the effect's element and show it in the Animate panel */
+  function openEffect(s: EffectSegment) {
+    editor.select([s.ref.id])
+    editor.activePanel = 'animate'
+  }
+
+  function onSegmentDown(e: PointerEvent, s: EffectSegment, edge: boolean) {
+    e.stopPropagation()
+    if (e.button !== 0) return
+    if (!s.retimable) {
+      drag(e, { edits: false, move: () => {}, end: () => openEffect(s) })
+      return
+    }
+    const length = s.end - s.start
+    drag(e, {
+      move: (dx) => {
+        if (edge) {
+          const end = snapTime(s.end + msOf(dx), snapping(segKey(s)))
+          retimeStep(s.ref, { duration: Math.max(TIME_MIN / 2, end - s.start) })
+        } else {
+          const at = snapBar(s.start + msOf(dx), length, snapping(segKey(s)))
+          retimeStep(s.ref, { start: Math.max(0, at) })
+        }
+      },
+      end: (moved) => {
+        if (!moved) openEffect(s)
+      },
+    })
+  }
+
+  /** arrows move the selected bars by 100 ms (Shift: 1 s); Alt+arrows trim their end */
+  function onBarKey(e: KeyboardEvent, row: ElementRow) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      e.stopPropagation()
+      pick(e, row.id)
+      return
+    }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    e.stopPropagation()
+    const by = (e.shiftKey ? 1000 : 100) * (e.key === 'ArrowLeft' ? -1 : 1)
+    if (e.altKey)
+      setElementTimes([
+        {
+          id: row.id,
+          time: timeOf(row.start, Math.max(row.start + TIME_MIN, Math.min(scene, row.end + by))),
+        },
+      ])
+    else shift(movedRows(row), by)
+  }
+
+  function onSegmentKey(e: KeyboardEvent, s: EffectSegment) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      e.stopPropagation()
+      openEffect(s)
+      return
+    }
+    if (!s.retimable || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
+    e.preventDefault()
+    e.stopPropagation()
+    const by = (e.shiftKey ? 1000 : 100) * (e.key === 'ArrowLeft' ? -1 : 1)
+    if (e.altKey) retimeStep(s.ref, { duration: Math.max(TIME_MIN / 2, s.end - s.start + by) })
+    else retimeStep(s.ref, { start: Math.max(0, s.start + by) })
+  }
+
+  const KIND_LABEL = {
+    entrance: 'Entrance',
+    emphasis: 'Emphasis',
+    exit: 'Exit',
+    loop: 'Loop',
+    media: 'Media',
+  } as const
+</script>
+
+{#each rows as row (row.id)}
+  {@const on = selected.has(row.id)}
+  <div class="flex h-[30px]" data-element-row={row.id}>
+    <button
+      type="button"
+      class="name sticky left-0 z-[3] flex shrink-0 items-center gap-1.5 border-r border-b border-ink-100 px-2 text-left text-xs {on
+        ? 'bg-brand-50 text-brand-700'
+        : 'bg-surface text-ink-600 hover:bg-ink-50'}"
+      style:width="{label}px"
+      aria-pressed={on}
+      onclick={(e) => pick(e, row.id)}
+    >
+      <Icon icon={iconOf(row.el)} size={13} class="shrink-0 opacity-70" />
+      <span class="truncate">{labelOf(row.el)}</span>
+    </button>
+    <div class="relative flex-1 border-b border-ink-100">
+      <div
+        class="bar absolute top-1 bottom-1 rounded {on ? 'on' : ''} {row.timed ? 'timed' : ''}"
+        style:left="{px(offset + row.start)}px"
+        style:width="{Math.max(2, px(row.end - row.start))}px"
+        role="button"
+        tabindex="0"
+        aria-pressed={on}
+        aria-label={t('{name}: shown from {start} s to {end} s', {
+          name: labelOf(row.el),
+          start: (row.start / 1000).toFixed(1),
+          end: (row.end / 1000).toFixed(1),
+        })}
+        data-time-bar={row.id}
+        onpointerdown={(e) => onBarDown(e, row)}
+        onkeydown={(e) => onBarKey(e, row)}
+      >
+        {#each row.segments as s (segKey(s))}
+          {@const left = px(s.start - row.start)}
+          <div
+            class="seg absolute top-[3px] bottom-[3px] rounded-sm {s.kind}"
+            style:left="{left}px"
+            style:width="{Math.max(4, px(Math.min(s.end, scene) - s.start))}px"
+            role="button"
+            tabindex="0"
+            title="{t(KIND_LABEL[s.kind])}: {s.effect}"
+            aria-label={t('{kind} {effect} at {start} s', {
+              kind: t(KIND_LABEL[s.kind]),
+              effect: s.effect,
+              start: (s.start / 1000).toFixed(1),
+            })}
+            data-segment={segKey(s)}
+            onpointerdown={(e) => onSegmentDown(e, s, false)}
+            onkeydown={(e) => onSegmentKey(e, s)}
+          >
+            {#if s.retimable}
+              <div
+                class="edge absolute top-0 right-0 bottom-0 w-1.5"
+                data-segment-edge
+                aria-hidden="true"
+                onpointerdown={(e) => onSegmentDown(e, s, true)}
+              ></div>
+            {/if}
+          </div>
+        {/each}
+        <div
+          class="edge absolute top-0 bottom-0 left-0 w-1.5"
+          data-trim="start"
+          aria-hidden="true"
+          onpointerdown={(e) => onTrimDown(e, row, 'start')}
+        ></div>
+        <div
+          class="edge absolute top-0 right-0 bottom-0 w-1.5"
+          data-trim="end"
+          aria-hidden="true"
+          onpointerdown={(e) => onTrimDown(e, row, 'end')}
+        ></div>
+      </div>
+    </div>
+  </div>
+{/each}
+
+<style>
+  .name {
+    cursor: pointer;
+  }
+  .bar {
+    cursor: pointer;
+    touch-action: none;
+    background: var(--color-ink-100);
+    border: 1px solid var(--color-ink-200);
+  }
+  .bar.timed {
+    background: color-mix(in srgb, var(--color-brand-500) 12%, var(--color-ink-100));
+  }
+  .bar.on {
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 1px var(--color-brand-500);
+  }
+  .bar:focus-visible,
+  .seg:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 1px;
+  }
+  .seg {
+    cursor: pointer;
+    touch-action: none;
+    opacity: 0.9;
+  }
+  .seg.entrance {
+    background: var(--color-success);
+  }
+  .seg.emphasis {
+    background: var(--color-warning);
+  }
+  .seg.exit {
+    background: var(--color-danger);
+  }
+  .seg.media {
+    background: var(--color-ink-400);
+  }
+  .seg.loop {
+    background: repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-brand-500) 55%, transparent) 0 4px,
+      transparent 4px 8px
+    );
+    border: 1px solid color-mix(in srgb, var(--color-brand-500) 60%, transparent);
+  }
+  .edge {
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  .edge:hover {
+    background: color-mix(in srgb, var(--color-brand-500) 45%, transparent);
+  }
+</style>

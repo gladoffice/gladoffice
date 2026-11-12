@@ -612,6 +612,26 @@ export function viewerChecks(report) {
   return { errors, sizes }
 }
 
+/**
+ * Video (video.md, 2, Budgets): the timeline, the audio mix, HyperFrames and anime.js load
+ * only for a video document, never in Design's, Slides' or Website & App's first open
+ * (Website & App is the design editor); the document model (video/model.ts) is every design's.
+ */
+const videoOnlyModule =
+  /packages\/artboard\/src\/(?:components\/video\/|video\/(?!model\.ts)|export\/video\/audio-mix\.ts)|node_modules\/(?:animejs|@?hyperframes)\//
+
+export function videoFirstOpenErrors(report) {
+  const errors = []
+  for (const kind of ['design', 'slides'])
+    for (const file of new Set(report.firstOpen?.[kind] ?? []))
+      for (const id of report.modules[file] ?? []) {
+        const path = id.replaceAll('\\', '/')
+        if (videoOnlyModule.test(path))
+          errors.push(`Video code entered ${kind}'s first open: ${path}`)
+      }
+  return errors
+}
+
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
 export function hostLimitErrors(site, files) {
   const errors = []
@@ -1071,6 +1091,7 @@ async function main() {
         .map(({ file, brotli }) => `${file} ${(brotli / 1024).toFixed(1)} KiB`)
         .join(', ')} Brotli.`,
     )
+  errors.push(...videoFirstOpenErrors(report))
   console.log(
     `Viewers and Audio, own first-open code: ${Object.entries(viewers.sizes)
       .map(([kind, size]) => `${kind} ${(size / 1024).toFixed(1)} KiB`)

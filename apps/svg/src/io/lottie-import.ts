@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { sampleTrack } from '../engine/sample'
 import type { TranslationMessage, TranslationVars } from '../i18n'
 import {
   createEllipse,
@@ -234,9 +235,25 @@ function propertyTrack<T extends number | string>(
   }
 }
 
+/*
+ * Players draw a layer or shape group with `T(p) · R(r) · skewX(-sk) · S(s) · T(-a)` in SVG
+ * matrix terms (lottie-web's TransformPropertyFactory; see lottie-export.ts): the anchor
+ * lands at `p`. The editor draws `T(x + ax, y + ay) · R(r) · S(s) · skewX(k) · T(-a)`, so
+ * `x = p - a` (keyframe by keyframe), `a`, `r` and `s` carry over, and
+ * `tan(k) = -tan(sk) · sy / sx`.
+ */
 function parseTransform(value: unknown, path: string, context: ImportContext): TransformResult {
   const object = value === undefined ? {} : objectAt(value, path)
   const tracks: TrackSpec[] = []
+  const anchor = readProperty(object.a, `${path}.a`, [0, 0, 0], decodeVector, context)
+  if (anchor.keyframes)
+    warn(
+      context,
+      `Animated anchor at ${path}.a is unsupported; its first value was used.`,
+      'io.lottie.animatedAnchor',
+      { path },
+    )
+  const [anchorX, anchorY] = anchor.value
 
   let position: ParsedProperty<number[]>
   const positionObject =
@@ -256,8 +273,8 @@ function parseTransform(value: unknown, path: string, context: ImportContext): T
     )
     const x = readProperty(positionObject.x, `${path}.p.x`, 0, decodeScalar, context)
     const y = readProperty(positionObject.y, `${path}.p.y`, 0, decodeScalar, context)
-    const xTrack = propertyTrack('x', x)
-    const yTrack = propertyTrack('y', y)
+    const xTrack = propertyTrack('x', x, (number) => number - anchorX)
+    const yTrack = propertyTrack('y', y, (number) => number - anchorY)
     if (xTrack) tracks.push(xTrack)
     if (yTrack) tracks.push(yTrack)
     position = { value: [x.value, y.value, 0], keyframes: null }
@@ -268,27 +285,19 @@ function parseTransform(value: unknown, path: string, context: ImportContext): T
         property: 'x',
         keyframes: position.keyframes.map((keyframe) => ({
           ...keyframe,
-          value: keyframe.value[0],
+          value: keyframe.value[0] - anchorX,
         })),
       })
       tracks.push({
         property: 'y',
         keyframes: position.keyframes.map((keyframe) => ({
           ...keyframe,
-          value: keyframe.value[1],
+          value: keyframe.value[1] - anchorY,
         })),
       })
     }
   }
 
-  const anchor = readProperty(object.a, `${path}.a`, [0, 0, 0], decodeVector, context)
-  if (anchor.keyframes)
-    warn(
-      context,
-      `Animated anchor at ${path}.a is unsupported; its first value was used.`,
-      'io.lottie.animatedAnchor',
-      { path },
-    )
   const scale = readProperty(object.s, `${path}.s`, [100, 100, 100], decodeVector, context)
   if (scale.keyframes) {
     tracks.push({
@@ -315,9 +324,19 @@ function parseTransform(value: unknown, path: string, context: ImportContext): T
 
   const skew = readProperty(object.sk, `${path}.sk`, 0, decodeScalar, context)
   const skewAxis = readProperty(object.sa, `${path}.sa`, 0, decodeScalar, context)
-  const mappableSkew = skewAxis.value === 0 && !skewAxis.keyframes && !skew.keyframes
+  const axisFree = skewAxis.value === 0 && !skewAxis.keyframes
+  const [scaleX, scaleY] = scale.value
+  const skewX = axisFree ? editorSkew(skew, scale) : 0
+  if (skewX === null) {
+    warn(
+      context,
+      `Animated skew at ${path} is unsupported; its first value was used.`,
+      'io.lottie.animatedSkew',
+      { path },
+    )
+  }
   if (
-    !mappableSkew &&
+    !axisFree &&
     (skew.value !== 0 || skewAxis.value !== 0 || skew.keyframes || skewAxis.keyframes)
   ) {
     warn(
@@ -327,16 +346,17 @@ function parseTransform(value: unknown, path: string, context: ImportContext): T
       { path },
     )
   }
+  const firstSkew = skewX ?? skewAt(skew.value, scaleX, scaleY)
   return {
     transform: {
-      x: position.value[0],
-      y: position.value[1],
+      x: position.value[0] - anchorX,
+      y: position.value[1] - anchorY,
       rotation: rotation.value,
-      scaleX: scale.value[0] / 100,
-      scaleY: scale.value[1] / 100,
-      anchorX: anchor.value[0],
-      anchorY: anchor.value[1],
-      ...(mappableSkew && skew.value !== 0 ? { skewX: skew.value } : {}),
+      scaleX: scaleX / 100,
+      scaleY: scaleY / 100,
+      anchorX,
+      anchorY,
+      ...(firstSkew !== 0 ? { skewX: cleanAngle(firstSkew) } : {}),
     },
     opacity: clamp(opacity.value / 100),
     tracks,
@@ -637,6 +657,49 @@ function readStyle(items: JsonObject[], path: string, context: ImportContext): S
   return { fill, stroke, tracks }
 }
 
+/** The editor's `skewX` for Lottie's `sk` (with `sa` 0) at scale `sx`, `sy` (percent). */
+function skewAt(skew: number, scaleX: number, scaleY: number): number {
+  if (skew === 0 || scaleX === 0) return 0
+  return (-Math.atan((Math.tan((skew * Math.PI) / 180) * scaleY) / scaleX) * 180) / Math.PI
+}
+
+function sampledKeys(keyframes: ParsedKeyframe<number>[], time: number): number {
+  const track: AnimTrack = {
+    id: '',
+    nodeId: '',
+    property: 'x',
+    keyframes: keyframes.map((keyframe) => ({ id: '', ...keyframe })),
+  }
+  return sampleTrack(track, time) as number
+}
+
+/**
+ * The editor's static `skewX`, or null when it would change over time: an animated `sk`
+ * or an animated `sx / sy` ratio give one only when they keep `tan(sk) · sy / sx` fixed
+ * (as the exporter's per-frame `sk` does).
+ */
+function editorSkew(skew: ParsedProperty<number>, scale: ParsedProperty<number[]>): number | null {
+  const first = skewAt(skew.value, scale.value[0], scale.value[1])
+  if (!skew.keyframes && (first === 0 || !scale.keyframes)) return first
+  const times = new Set<number>()
+  skew.keyframes?.forEach((keyframe) => times.add(keyframe.time))
+  scale.keyframes?.forEach((keyframe) => times.add(keyframe.time))
+  const axis = (index: number) =>
+    scale.keyframes!.map((keyframe) => ({ ...keyframe, value: keyframe.value[index] }))
+  for (const time of times) {
+    const value = skew.keyframes ? sampledKeys(skew.keyframes, time) : skew.value
+    const scaleX = scale.keyframes ? sampledKeys(axis(0), time) : scale.value[0]
+    const scaleY = scale.keyframes ? sampledKeys(axis(1), time) : scale.value[1]
+    if (Math.abs(skewAt(value, scaleX, scaleY) - first) > 1e-6) return null
+  }
+  return first
+}
+
+/** Round-off from `atan(tan(k))` would spoil an exact round trip. */
+function cleanAngle(degrees: number): number {
+  return Number(degrees.toFixed(9))
+}
+
 function identityTransform(): Transform {
   return { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, anchorX: 0, anchorY: 0 }
 }
@@ -743,8 +806,58 @@ function geometryNode(
   return { node, tracks, offset: { x: 0, y: 0 } }
 }
 
+/**
+ * The geometry's own origin sits at `offset` in the layer's (or group's) space: the editor
+ * anchor moves by `-offset` so that it stays the same point, and `x`/`y` (and their keys,
+ * `p - a`) by `+offset`.
+ */
 function combineOffset(transform: Transform, offset: Vec2): Transform {
-  return { ...transform, x: transform.x + offset.x, y: transform.y + offset.y }
+  return {
+    ...transform,
+    x: transform.x + offset.x,
+    y: transform.y + offset.y,
+    anchorX: transform.anchorX - offset.x,
+    anchorY: transform.anchorY - offset.y,
+  }
+}
+
+function offsetTracks(tracks: TrackSpec[], offset: Vec2): TrackSpec[] {
+  return tracks.map((track) =>
+    track.property === 'x' || track.property === 'y'
+      ? {
+          ...track,
+          keyframes: track.keyframes.map((keyframe) => ({
+            ...keyframe,
+            value: (keyframe.value as number) + offset[track.property as 'x' | 'y'],
+          })),
+        }
+      : track,
+  )
+}
+
+const IDENTITY_TRANSFORM = identityTransform()
+const TRANSFORM_PROPERTIES = new Set<AnimatableProperty>([
+  'x',
+  'y',
+  'rotation',
+  'scaleX',
+  'scaleY',
+  'opacity',
+])
+
+/** A node whose own transform and opacity change nothing, so a layer can take its place. */
+function isPlainGroup(node: SceneNode, context: ImportContext): boolean {
+  const transform = node.transform
+  return (
+    node.opacity === 1 &&
+    (Object.keys(IDENTITY_TRANSFORM) as Array<keyof Transform>).every(
+      (key) => (transform[key] ?? 0) === IDENTITY_TRANSFORM[key],
+    ) &&
+    (transform.skewX ?? 0) === 0 &&
+    !context.tracks.some(
+      (track) => track.nodeId === node.id && TRANSFORM_PROPERTIES.has(track.property),
+    )
+  )
 }
 
 function registerNode(node: SceneNode, context: ImportContext): void {
@@ -813,10 +926,14 @@ function importContainer(
       transform: combineOffset(transformResult.transform, geometry.offset),
     } as SceneNode
     registerNode(node, context)
-    addTrackSpecs(node.id, [...geometry.tracks, ...transformResult.tracks], context)
+    addTrackSpecs(
+      node.id,
+      [...geometry.tracks, ...offsetTracks(transformResult.tracks, geometry.offset)],
+      context,
+    )
     return node
   }
-  if (!shouldGroup && childNodes.length === 1) {
+  if (!shouldGroup && childNodes.length === 1 && isPlainGroup(childNodes[0], context)) {
     const child = childNodes[0]
     const node = {
       ...child,
@@ -957,6 +1074,49 @@ function importLayer(layer: JsonObject, index: number, context: ImportContext): 
   )
 }
 
+/**
+ * Wraps a parented layer's node in one group per parent layer (innermost first), each with
+ * that parent's transform: players draw a child with `parent · child`. Parents do not pass
+ * their opacity or visibility down, so the groups keep opacity 1 and stay visible.
+ */
+function parentedNode(
+  node: SceneNode,
+  layer: JsonObject,
+  layers: JsonObject[],
+  byIndex: Map<number, number>,
+  context: ImportContext,
+): SceneNode {
+  let current = node
+  const seen = new Set<number>()
+  let parent = layer.parent
+  while (typeof parent === 'number' && byIndex.has(parent) && !seen.has(parent)) {
+    seen.add(parent)
+    const index = byIndex.get(parent)!
+    const parentLayer = layers[index]
+    const transform = parseTransform(parentLayer.ks, `lottie.layers[${index}].ks`, context)
+    const group = createGroup({
+      id: uniqueId(undefined, context),
+      name:
+        typeof parentLayer.nm === 'string' && parentLayer.nm.trim()
+          ? parentLayer.nm
+          : `Layer ${index + 1}`,
+      transform: transform.transform,
+      fill: { kind: 'none' },
+      stroke: null,
+      children: [current.id],
+    })
+    registerNode(group, context)
+    addTrackSpecs(
+      group.id,
+      transform.tracks.filter((track) => track.property !== 'opacity'),
+      context,
+    )
+    current = group
+    parent = parentLayer.parent
+  }
+  return current
+}
+
 /** Import shape layers from the supported Lottie/bodymovin 5.7 subset. */
 export function importLottie(json: Record<string, unknown>): {
   project: Project
@@ -1020,11 +1180,19 @@ export function importLottie(json: Record<string, unknown>): {
       'io.lottie.fontsSkipped',
     )
   }
-  const layerValues = arrayAt(root.layers, 'lottie.layers')
+  const layers = arrayAt(root.layers, 'lottie.layers').map((value, index) =>
+    objectAt(value, `lottie.layers[${index}]`),
+  )
+  const byIndex = new Map<number, number>()
+  layers.forEach((layer, index) => {
+    if (typeof layer.ind === 'number' && !byIndex.has(layer.ind)) byIndex.set(layer.ind, index)
+  })
   const importedLayers: SceneNode[] = []
-  layerValues.forEach((value, index) => {
-    const layer = importLayer(objectAt(value, `lottie.layers[${index}]`), index, context)
-    if (layer) importedLayers.push(layer)
+  layers.forEach((layer, index) => {
+    // A null layer draws nothing; its transform reaches the layers parented to it.
+    if (layer.ty === 3) return
+    const node = importLayer(layer, index, context)
+    if (node) importedLayers.push(parentedNode(node, layer, layers, byIndex, context))
   })
   const rootIds = importedLayers.map((node) => node.id).reverse()
   const project: Project = {

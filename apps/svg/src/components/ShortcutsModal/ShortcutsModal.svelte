@@ -36,6 +36,7 @@
     ['shortcuts.keys.polygon', 'shortcuts.polygonTool'],
     ['shortcuts.keys.pen', 'shortcuts.penTool'],
     ['shortcuts.keys.text', 'shortcuts.textTool'],
+    ['bones.toolKey', 'bones.toolShortcut'],
     ['shortcuts.keys.hand', 'shortcuts.handTool'],
     ['shortcuts.keys.toggleMode', 'shortcuts.toggleMode'],
     ['shortcuts.keys.playPause', 'shortcuts.playPause'],
