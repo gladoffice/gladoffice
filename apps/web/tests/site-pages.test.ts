@@ -318,6 +318,7 @@ describe('site pages', () => {
       expect(logo!.dataset.fileHref).toBe(`${lang === 'en' ? '' : '../'}index.html`)
       expect(links.map((a) => a.textContent)).toEqual([
         strings.navStyles,
+        strings.navKnowledge,
         strings.navAbout,
         strings.navPrivacy,
         strings.navLicenses,
@@ -325,12 +326,14 @@ describe('site pages', () => {
       ])
       expect(links.map((a) => new URL(a.href).pathname)).toEqual([
         `/styles/${lang === 'en' ? '' : `${lang}/`}`,
+        `/${lang === 'en' ? '' : `${lang}/`}knowledge`,
         ...NAV_PAGES.map((page) => `/${sitePagePath(page, lang, siteLangs())}`),
         '/gladoffice/gladoffice',
       ])
       const depth = file.split('/').length - 1
       expect(links.slice(0, -1).map((a) => a.dataset.fileHref)).toEqual([
         `${'../'.repeat(depth)}styles/${lang === 'en' ? '' : `${lang}/`}index.html`,
+        `${'../'.repeat(depth)}${lang === 'en' ? '' : `${lang}/`}knowledge.html`,
         ...NAV_PAGES.map(
           (page) => `${'../'.repeat(depth)}${sitePagePath(page, lang, siteLangs())}.html`,
         ),
@@ -398,6 +401,7 @@ describe('site pages', () => {
       expect(
         [
           shell.footerStyles,
+          shell.footerKnowledge,
           shell.footerAbout,
           shell.privacyLink,
           shell.footerLicenses,
@@ -406,6 +410,7 @@ describe('site pages', () => {
         lang,
       ).toEqual([
         site.navStyles,
+        site.navKnowledge,
         site.navAbout,
         site.navPrivacy,
         site.navLicenses,

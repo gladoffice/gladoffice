@@ -37,7 +37,7 @@ import shellPl from '../src/i18n/pl'
 import shellCs from '../src/i18n/cs'
 import shellMs from '../src/i18n/ms'
 import shellHe from '../src/i18n/he'
-import { sitePagePath, type SitePage } from '../src/site-links'
+import { knowledgeSitePath, sitePagePath, type SitePage } from '../src/site-links'
 import { GITHUB_REPO, siteFooterLinks, type FooterTarget } from '../src/site-footer'
 
 const SHELL_DICTIONARIES: Partial<Record<Lang, typeof shellEn>> = {
@@ -67,8 +67,6 @@ const shellStrings = (lang: Lang) => ({ ...shellEn, ...SHELL_DICTIONARIES[lang] 
 
 /** the style site's home in a language (docs/spec/styles-site.md, URLs), from the site root */
 const stylesPath = (lang: Lang) => `styles/${lang === 'en' ? '' : `${lang}/`}`
-/** the Knowledge site's hub in a language (docs/spec/knowledge-site.md, URLs), from the site root */
-const knowledgePath = (lang: Lang) => `${lang === 'en' ? '' : `${lang}/`}knowledge`
 /** the top bar's link labels */
 type NavLabels = Pick<
   SiteStrings,
@@ -444,8 +442,8 @@ function topbar(component: Component<TopBarProps>, options: BarOptions): string 
         // the Knowledge site, right after Styles (docs/spec/knowledge-site.md, Name)
         {
           label: links.navKnowledge,
-          href: `${base}${knowledgePath(lang)}`,
-          fileHref: `${root}${knowledgePath(lang)}.html`,
+          href: `${base}${knowledgeSitePath(lang)}`,
+          fileHref: `${root}${knowledgeSitePath(lang)}.html`,
           current: page === 'knowledge',
         },
         {
@@ -476,8 +474,8 @@ function footer(
   const absolute = page === '404' || page === 'styles' || page === 'knowledge'
   const base = absolute ? '/' : root
   const current: FooterTarget | undefined =
-    page === 'styles'
-      ? 'styles'
+    page === 'styles' || page === 'knowledge'
+      ? page
       : (NAV_PAGES as string[]).includes(page)
         ? (page as FooterTarget)
         : undefined
@@ -491,6 +489,7 @@ function footer(
       links: siteFooterLinks({
         labels: {
           styles: links.navStyles,
+          knowledge: links.navKnowledge,
           about: links.navAbout,
           privacy: links.navPrivacy,
           licenses: links.navLicenses,
@@ -500,6 +499,11 @@ function footer(
             return {
               href: `${base}${stylesPath(lang)}`,
               fileHref: `${root}${stylesPath(lang)}index.html`,
+            }
+          if (target === 'knowledge')
+            return {
+              href: `${base}${knowledgeSitePath(lang)}`,
+              fileHref: `${root}${knowledgeSitePath(lang)}.html`,
             }
           const path = sitePagePath(target, lang, langs)
           return { href: `${base}${path}`, fileHref: `${root}${path}.html` }
@@ -972,8 +976,8 @@ export async function knowledgeChrome(options: {
         section: {
           label: links.navKnowledge,
           name: options.sectionName(lang),
-          href: `/${knowledgePath(lang)}`,
-          fileHref: `${lang === 'en' ? '' : '../'}${knowledgePath(lang)}.html`,
+          href: `/${knowledgeSitePath(lang)}`,
+          fileHref: `${lang === 'en' ? '' : '../'}${knowledgeSitePath(lang)}.html`,
           current: hub,
         },
       })

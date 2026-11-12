@@ -366,6 +366,7 @@ export default {
   footerAbout: 'Sobre',
   footerLicenses: 'Licenças',
   footerStyles: 'Estilos',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: 'abre em uma nova aba',
   offlineFiles:
     'Arquivos offline para formatos antigos, reconhecimento de texto e remoção de plano de fundo: {size}',

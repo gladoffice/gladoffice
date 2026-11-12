@@ -364,6 +364,7 @@ export default {
   footerAbout: '概要',
   footerLicenses: 'ライセンス',
   footerStyles: 'スタイル',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: '新しいタブで開きます',
   offlineFiles: '旧形式、テキスト認識、背景の削除用のオフラインファイル：{size}',
   removeOfflineFiles: '削除',

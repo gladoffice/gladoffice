@@ -317,7 +317,7 @@ describe('knowledge site', () => {
     expect(n).toBeLessThanOrEqual(9000)
   })
 
-  it('the top bar has a Knowledge link after Styles', () => {
+  it('the top bar and the site footer have a Knowledge link after Styles', () => {
     // the bars as the build renders them: the shell's Svelte components on the server, under Bun
     // (as scripts/chrome.ts and scripts/knowledge-data.ts); vitest compiles Svelte for the browser
     const code = `
@@ -329,7 +329,7 @@ describe('knowledge site', () => {
     const out = execFileSync('bun', ['-e', code], { cwd: REPO, encoding: 'utf8', maxBuffer: 64 << 20 })
     const { styles, knowledge } = JSON.parse(out.trim().split('\n').at(-1)!) as Record<
       'styles' | 'knowledge',
-      Record<string, { topbar: string; hub?: string }>
+      Record<string, { topbar: string; hub?: string; footer: string }>
     >
     const links = (bar: string) =>
       [...bar.slice(bar.indexOf('class="site-nav"')).matchAll(/<a (?:class="([^"]*)" )?href="([^"]*)"[^>]*data-label="([^"]*)"/g)]
@@ -347,5 +347,15 @@ describe('knowledge site', () => {
     expect(bar).toMatch(/href="\/knowledge"[^>]*data-label="Knowledge" aria-current="page"/)
     expect(bar).not.toContain('data-bar-search')
     expect(knowledge.en!.hub).toMatch(/brand-section"[^>]*aria-current="page"/)
+    // the site footer: Knowledge right after Styles, current on a Knowledge page (shell.md, Site footer)
+    const footerLinks = (footer: string) =>
+      [...footer.matchAll(/<a\b[^>]*\shref="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[2], m[1]])
+    for (const footer of [styles.de!.footer, knowledge.de!.footer]) {
+      const list = footerLinks(footer)
+      const i = list.findIndex(([label]) => label === 'Stile')
+      expect(list[i + 1]).toEqual(['Knowledge', '/de/knowledge'])
+    }
+    expect(knowledge.en!.footer).toMatch(/href="\/knowledge"[^>]*aria-current="page"/)
+    expect(styles.en!.footer).not.toMatch(/href="\/knowledge"[^>]*aria-current/)
   })
 })

@@ -356,6 +356,7 @@ export const en = {
   footerAbout: 'About',
   footerLicenses: 'Licenses',
   footerStyles: 'Styles',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: 'opens in a new tab',
   offlineFiles: 'Offline files for older formats, text recognition and background removal: {size}',
   removeOfflineFiles: 'Remove',
