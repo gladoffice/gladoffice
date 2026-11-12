@@ -1157,18 +1157,15 @@ textarea:disabled {
   anchor-scope: --menu-select;
 }
 
-/* Anchor positioning for the shared Word-style color panel (@gladoffice/ui
-   .gcp-palette draws the chrome; this only places it under its trigger). */
+/* The shared Word-style color panel (@gladoffice/ui .gcp-palette draws the chrome;
+   this only places it under its trigger). Without anchor positioning it and the
+   MenuSelect panel open under their trigger inside the wrap (the ribbon's scroll may
+   clip them there); with it they are fixed and anchored (the @supports block after
+   .menu-select-drop). */
 .sheets-color-pop {
-  position: fixed;
-  position-anchor: --menu-select;
-  top: calc(anchor(bottom) + 4px);
-  left: anchor(left);
-  position-try-fallbacks:
-    flip-inline,
-    flip-block,
-    flip-inline flip-block;
-  position-visibility: anchors-visible;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
   z-index: 1000;
 }
 
@@ -1276,14 +1273,9 @@ textarea:disabled {
 }
 
 .menu-select-drop {
-  position: fixed;
-  position-anchor: --menu-select;
-  top: calc(anchor(bottom) + 4px);
-  left: anchor(left);
-  /* near the right window edge, right-align to the trigger */
-  position-try-fallbacks: flip-inline;
-  /* trigger scrolled out of the ribbon → hide the panel with it */
-  position-visibility: anchors-visible;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
   z-index: 1000;
   display: flex;
   flex-direction: column;
@@ -1295,6 +1287,30 @@ textarea:disabled {
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   box-shadow: var(--sheets-shadow-drop);
+}
+
+@supports (top: anchor(bottom)) {
+  .sheets-color-pop,
+  .menu-select-drop {
+    position: fixed;
+    position-anchor: --menu-select;
+    top: calc(anchor(bottom) + 4px);
+    left: anchor(left);
+    /* trigger scrolled out of the ribbon → hide the panel with it */
+    position-visibility: anchors-visible;
+  }
+
+  .sheets-color-pop {
+    position-try-fallbacks:
+      flip-inline,
+      flip-block,
+      flip-inline flip-block;
+  }
+
+  /* near the right window edge, right-align to the trigger */
+  .menu-select-drop {
+    position-try-fallbacks: flip-inline;
+  }
 }
 
 /* the shared font picker (@gladoffice/fonts) scrolls its own list */
@@ -3115,7 +3131,6 @@ textarea:focus {
   background: var(--sheets-mask-bg);
   backdrop-filter: blur(4px);
 }
-
 
 /* a dialog whose code is still loading (chrome/dialogs/LazyDialog.svelte) */
 .dialog-backdrop[aria-busy='true'] {

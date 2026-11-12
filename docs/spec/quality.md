@@ -864,6 +864,14 @@ cancel and a backdrop press, not on its padding` (`apps/docs/tests/modal-dialog.
 `Sheets dialogs are native modal dialogs: Escape (cancel) closes and focus returns to the
 opener`, `a click on the Sheets backdrop cancels; one on the card or its padding does
 not` (`apps/sheets/tests/modal-dialog.test.ts`).
+- **Anchored lists fall back to a plain position**: the shared dropdown list
+  (`.gs-dd-pop`, `packages/ui/src/dropdown.css`) and the Sheets ribbon lists and colour
+  panels (`.menu-select-drop`, `.sheets-color-pop`, `apps/sheets/src/renderer/styles.css`)
+  are placed by CSS anchor positioning only inside `@supports (top: anchor(bottom))`. A
+  browser without it opens them absolutely positioned under their trigger's left edge
+  (they may be clipped by a scrolling parent there, but never land on top of the trigger).
+  Acceptance: `anchor-positioned lists are gated by @supports and fall back to a plain
+position` (`packages/ui/tests/dropdown-css.test.ts`).
 - **Enter during IME composition** belongs to the input method: a key with `isComposing`
   or `keyCode` 229 (Safari, older Chromium) never commits, submits or cancels. Sheets'
   shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/WorkbookVisuals.tsx`) follows
