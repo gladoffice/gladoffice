@@ -18,6 +18,7 @@ import {
   pictureLibraryErrors,
   pictureFormatChecks,
   pictureLazyErrors,
+  slidesConversionErrors,
   pictureFirstOpen,
   pictureEditorChecks,
   PICTURE_FIRST_OPEN_BROTLI,
@@ -1142,4 +1143,32 @@ test("the picture editor's first open keeps its cap and the whole editor 260 KiB
     sizes: [...sizes.slice(0, 2), { file: 'assets/layers.js', brotli: 250 * 1024 }],
   })
   assert.match(big.errors.join(), /over its budget of 260 KiB/)
+})
+
+test('the handouts writer and the Word exporter stay out of the shell and the Slides and Design first open', () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    firstOpen: { slides: ['assets/island.js'] },
+    modules: {
+      'assets/index.js': ['apps/web/src/main.ts'],
+      'assets/island.js': ['packages/artboard/src/island.ts'],
+      'assets/handouts.js': ['packages/artboard/src/export/handouts.ts'],
+      'assets/docx.js': [
+        'packages/artboard/src/export/docx.ts',
+        'packages/pdf2docx/src/convert-pages.ts',
+      ],
+    },
+  }
+  assert.deepEqual(slidesConversionErrors(report, { opening: { design: ['assets/mount.js'] } }), [])
+  assert.match(
+    slidesConversionErrors(report, { opening: { design: ['assets/handouts.js'] } }).join('\n'),
+    /first open: packages\/artboard\/src\/export\/handouts\.ts/,
+  )
+  assert.match(
+    slidesConversionErrors({
+      ...report,
+      initialJavaScript: [{ file: 'assets/docx.js' }],
+    }).join('\n'),
+    /initial shell: packages\/pdf2docx\/src\/convert-pages\.ts/,
+  )
 })
