@@ -37,6 +37,8 @@ it('new links name a document and its first format', () => {
       'music',
       undefined,
     ]),
+    // the SVG editor (svg-editor.md, Shell)
+    ...['svg', 'vector', 'drawing'].map((a): [string, string, undefined] => [a, 'svg', undefined]),
   ]
   for (const [alias, category, format] of cases)
     expect(route(`#/new/${alias}`), alias).toEqual({
@@ -67,6 +69,7 @@ it('each Home card has a new link', () => {
     '#/new/text',
     '#/new/music',
     '#/new/picture',
+    '#/new/svg',
     '#/new/audio',
   ])
   for (const { id } of homeCategories)

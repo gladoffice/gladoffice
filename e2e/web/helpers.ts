@@ -16,6 +16,7 @@ export type PageKind =
   | 'code'
   | 'music'
   | 'picture'
+  | 'svg'
   | 'audio'
   | 'ebook'
   | 'archive'
@@ -29,7 +30,7 @@ export type Kind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | PageKind
 /** React islands run in an iframe; Svelte editors mount directly in the page. */
 export type EditorRoot = FrameLocator | Locator
 const pageKinds: Kind[] = [
-  ...['code', 'music', 'picture', 'audio', 'ebook', 'archive', 'font'],
+  ...['code', 'music', 'picture', 'svg', 'audio', 'ebook', 'archive', 'font'],
   ...['email', 'calendar', 'notebook', 'video', 'model'],
 ] as PageKind[]
 export const repoRoot = resolve(__dirname, '../..')

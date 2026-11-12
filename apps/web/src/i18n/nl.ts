@@ -58,6 +58,10 @@ export default {
   description_picture:
     'Foto’s en afbeeldingen bewerken: lagen, penseel, tekst, uitsnijden en patch',
   untitled_picture: 'Naamloze afbeelding',
+  label_svg: 'SVG',
+  action_svg: 'New SVG',
+  description_svg: 'Vector drawings and animations',
+  untitled_svg: 'Untitled SVG',
   label_audio: 'Audio',
   action_audio: 'Nieuwe audio',
   description_audio: 'Geluid opnemen, knippen, opschonen en mixen, met effecten en sporen',

@@ -58,6 +58,10 @@ export default {
   description_picture:
     'Retoucher des photos et des images : calques, pinceau, texte, détourage et correction',
   untitled_picture: 'Image sans titre',
+  label_svg: 'SVG',
+  action_svg: 'New SVG',
+  description_svg: 'Vector drawings and animations',
+  untitled_svg: 'Untitled SVG',
   label_audio: 'Audio',
   action_audio: 'Nouvel audio',
   description_audio: 'Enregistrer, couper, nettoyer et mixer du son, avec des effets et des pistes',
