@@ -27,6 +27,8 @@ export const en = {
   exportAccompaniment: 'Include accompaniment tracks',
   importFailed: 'Could not import “{name}”: {reason}. Try another MusicXML or MIDI file.',
   exportFailed: 'Could not export this song: {reason}. Try another export format.',
+  // the status while an export runs (docs/spec/music.md, Interchange); {format} is MP3, PDF…
+  exporting: 'Exporting {format}…',
   interchangeReport: 'Conversion report',
   reportDropped: 'Dropped',
   reportApproximated: 'Approximated',
@@ -550,7 +552,10 @@ export const en = {
   copyErrorDetails: 'Copy error details',
 }
 export type MusicKey = keyof typeof en
-export type MusicStrings = Record<MusicKey, string>
+/** English keys still waiting for their translations: until then they show in English. */
+type PendingKey = 'exporting'
+export type MusicStrings = Record<Exclude<MusicKey, PendingKey>, string> &
+  Partial<Record<PendingKey, string>>
 export interface MusicMessage {
   key: MusicKey
   params?: Params
