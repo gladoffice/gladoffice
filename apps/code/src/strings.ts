@@ -22,7 +22,7 @@ export const en = {
   previewTooComplex:
     'This file is too complex to preview: it nests too deeply or takes too long to read.',
   editorLabel: 'Text of {name}',
-  notText: '“{name}” is not a text file in UTF-8 or UTF-16, so it cannot be edited here.',
+  notText: '“{name}” is not a text file, so it cannot be edited here.',
   copyErrorDetails: 'Copy error details',
   // CodeMirror's search and go-to-line panels (searchPhrases)
   searchFind: 'Find',
@@ -51,6 +51,17 @@ export const en = {
   aiReadLines: 'Read lines {from}–{to}',
   aiReadPastEnd: 'Read past the end',
   aiRenderedPreview: 'Rendered the preview',
+  // the status bar's encoding and line-ending pickers
+  encodingPicker: 'Encoding',
+  reopenWithEncoding: 'Reopen with encoding',
+  saveWithEncoding: 'Save with encoding',
+  lineEndingPicker: 'Line endings',
+  notInEncoding: 'Some characters do not exist in {encoding}; saved as UTF-8',
+  // Save As in another format (data and subtitle conversions)
+  convertFailed: 'Not saved as {format}: {reason}',
+  convertCsvRecords: 'CSV needs a list of records (an array of objects or of arrays).',
+  convertTomlObject: 'TOML needs an object at the top level.',
+  convertXmlName: '“{name}” cannot be an XML name.',
 }
 export type CodeKey = keyof typeof en
 export type CodeStrings = Record<CodeKey, string>

@@ -100,7 +100,7 @@ function meshFromHint(geometry: BufferGeometry, triangles: number): EditMesh | n
   }
   const positions = new Array<number>(3 * vertices).fill(NaN)
   for (let i = 0; i < total; i++) {
-    const v = corners[i]
+    const v = corners[i]!
     if (Number.isNaN(positions[3 * v])) {
       positions[3 * v] = position.getX(i)
       positions[3 * v + 1] = position.getY(i)
@@ -115,10 +115,10 @@ function meshFromHint(geometry: BufferGeometry, triangles: number): EditMesh | n
     const v: number[] = []
     const fuv: number[] | null = uv ? [] : null
     for (let i = 0; i < s; i++) {
-      v.push(corners[corner + i])
+      v.push(corners[corner + i]!)
       if (fuv) fuv.push(uv.getX(corner + i), uv.getY(corner + i))
     }
-    faces.push({ v, uv: fuv, m: materials[tri] })
+    faces.push({ v, uv: fuv, m: materials[tri]! })
     corner += s
     tri += s - 2
   }
@@ -165,9 +165,9 @@ function weld(geometry: BufferGeometry): { map: Int32Array; positions: number[] 
       )
       if (!bucket) continue
       for (const w of bucket) {
-        const ex = positions[3 * w] - x
-        const ey = positions[3 * w + 1] - y
-        const ez = positions[3 * w + 2] - z
+        const ex = positions[3 * w]! - x
+        const ey = positions[3 * w + 1]! - y
+        const ez = positions[3 * w + 2]! - z
         if (ex * ex + ey * ey + ez * ez <= eps2) {
           found = w
           break search
@@ -200,7 +200,7 @@ function meshFromTriangles(geometry: BufferGeometry, triangles: number): EditMes
   const uv = geometry.getAttribute('uv')
   const { map, positions } = weld(geometry)
   const materials = triangleMaterials(geometry, triangles)
-  const P = (v: number): Vec3 => [positions[3 * v], positions[3 * v + 1], positions[3 * v + 2]]
+  const P = (v: number): Vec3 => [positions[3 * v]!, positions[3 * v + 1]!, positions[3 * v + 2]!]
 
   // triangles over welded vertices, without degenerate ones
   const tv: number[] = [] // welded vertices, 3 per kept triangle
@@ -211,15 +211,15 @@ function meshFromTriangles(geometry: BufferGeometry, triangles: number): EditMes
     const c0 = index ? index.getX(3 * t) : 3 * t
     const c1 = index ? index.getX(3 * t + 1) : 3 * t + 1
     const c2 = index ? index.getX(3 * t + 2) : 3 * t + 2
-    const a = map[c0]
-    const b = map[c1]
-    const c = map[c2]
+    const a = map[c0]!
+    const b = map[c1]!
+    const c = map[c2]!
     if (a === b || b === c || a === c) continue
     const n = cross(sub(P(b), P(a)), sub(P(c), P(a)))
     if (length(n) / 2 < MIN_AREA) continue
     tv.push(a, b, c)
     tc.push(c0, c1, c2)
-    tm.push(materials[t])
+    tm.push(materials[t]!)
     tn.push(normalize(n))
   }
   const T = tm.length
@@ -227,20 +227,20 @@ function meshFromTriangles(geometry: BufferGeometry, triangles: number): EditMes
   const sameUv = (c0: number, c1: number) =>
     !uv ||
     (Math.abs(uv.getX(c0) - uv.getX(c1)) < 1e-6 && Math.abs(uv.getY(c0) - uv.getY(c1)) < 1e-6)
-  const coplanar = (s: number, t: number) => tm[s] === tm[t] && dot(tn[s], tn[t]) > COPLANAR
+  const coplanar = (s: number, t: number) => tm[s] === tm[t] && dot(tn[s]!, tn[t]!) > COPLANAR
 
   // undirected edge → triangles, vertex → triangles
   const vOffset = new Int32Array(V + 1)
-  for (let i = 0; i < 3 * T; i++) vOffset[tv[i] + 1]++
-  for (let v = 0; v < V; v++) vOffset[v + 1] += vOffset[v]
+  for (let i = 0; i < 3 * T; i++) vOffset[tv[i]! + 1]!++
+  for (let v = 0; v < V; v++) vOffset[v + 1]! += vOffset[v]!
   const vFill = vOffset.slice(0, V)
   const vTris = new Int32Array(3 * T)
-  for (let t = 0; t < T; t++) for (let i = 0; i < 3; i++) vTris[vFill[tv[3 * t + i]]++] = t
+  for (let t = 0; t < T; t++) for (let i = 0; i < 3; i++) vTris[vFill[tv[3 * t + i]!]!++] = t
   /** the triangles on edge {a, b} */
   const edgeTris = (a: number, b: number): number[] => {
     const r: number[] = []
-    for (let i = vOffset[a]; i < vOffset[a + 1]; i++) {
-      const t = vTris[i]
+    for (let i = vOffset[a]!; i < vOffset[a + 1]!; i++) {
+      const t = vTris[i]!
       if (tv[3 * t] === b || tv[3 * t + 1] === b || tv[3 * t + 2] === b) r.push(t)
     }
     return r
@@ -252,7 +252,7 @@ function meshFromTriangles(geometry: BufferGeometry, triangles: number): EditMes
   // flat closed fans whose outer edges are creases or boundaries: one polygon without the centre
   for (let v = 0; v < V; v++) {
     const fan = Array.from(vTris.subarray(vOffset[v], vOffset[v + 1]))
-    if (fan.length < 3 || fan.some((t) => used[t] || !coplanar(fan[0], t))) continue
+    if (fan.length < 3 || fan.some((t) => used[t] || !coplanar(fan[0]!, t))) continue
     const nextOf = new Map<number, { to: number; corner: number }>()
     let ok = true
     for (const t of fan) {
@@ -261,8 +261,8 @@ function meshFromTriangles(geometry: BufferGeometry, triangles: number): EditMes
         ok = false
         break
       }
-      const x = tv[3 * t + ((i + 1) % 3)]
-      const y = tv[3 * t + ((i + 2) % 3)]
+      const x = tv[3 * t + ((i + 1) % 3)]!
+      const y = tv[3 * t + ((i + 2) % 3)]!
       // closed around v: both spokes have exactly two triangles, both in the fan
       for (const s of [x, y]) {
         const spoke = edgeTris(v, s)
@@ -274,20 +274,20 @@ function meshFromTriangles(geometry: BufferGeometry, triangles: number): EditMes
         ok = false
         break
       }
-      nextOf.set(x, { to: y, corner: tc[3 * t + ((i + 1) % 3)] })
+      nextOf.set(x, { to: y, corner: tc[3 * t + ((i + 1) % 3)]! })
     }
     if (!ok) continue
     // the ring, and the same UV for a ring vertex from both of its triangles
     for (const t of fan) {
       const i = tv.indexOf(v, 3 * t) - 3 * t
-      const y = tv[3 * t + ((i + 2) % 3)]
+      const y = tv[3 * t + ((i + 2) % 3)]!
       const n = nextOf.get(y)
-      if (!n || !sameUv(n.corner, tc[3 * t + ((i + 2) % 3)])) ok = false
+      if (!n || !sameUv(n.corner, tc[3 * t + ((i + 2) % 3)]!)) ok = false
     }
     if (!ok) continue
     const first = Math.min(...fan)
     const i0 = tv.indexOf(v, 3 * first) - 3 * first
-    const startV = tv[3 * first + ((i0 + 1) % 3)]
+    const startV = tv[3 * first + ((i0 + 1) % 3)]!
     const ring: number[] = []
     const cs: number[] = []
     let x = startV
@@ -299,28 +299,28 @@ function meshFromTriangles(geometry: BufferGeometry, triangles: number): EditMes
     }
     if (x !== startV || new Set(ring).size !== ring.length) continue
     for (const t of fan) used[t] = 1
-    groups.push({ first, v: ring, c: cs, m: tm[first] })
+    groups.push({ first, v: ring, c: cs, m: tm[first]! })
   }
 
   // two flat triangles forming a convex quad
   const pairWith = (t: number, u: number): boolean => {
     if (used[t] || used[u] || t === u || !coplanar(t, u)) return false
     for (let i = 0; i < 3; i++) {
-      const p = tv[3 * t + i]
-      const q = tv[3 * t + ((i + 1) % 3)]
-      const r = tv[3 * t + ((i + 2) % 3)]
+      const p = tv[3 * t + i]!
+      const q = tv[3 * t + ((i + 1) % 3)]!
+      const r = tv[3 * t + ((i + 2) % 3)]!
       for (let j = 0; j < 3; j++) {
         if (tv[3 * u + j] !== q || tv[3 * u + ((j + 1) % 3)] !== p) continue
-        const x = tv[3 * u + ((j + 2) % 3)]
+        const x = tv[3 * u + ((j + 2) % 3)]!
         if (x === r) return false
-        if (!sameUv(tc[3 * t + i], tc[3 * u + ((j + 1) % 3)])) return false
-        if (!sameUv(tc[3 * t + ((i + 1) % 3)], tc[3 * u + j])) return false
+        if (!sameUv(tc[3 * t + i]!, tc[3 * u + ((j + 1) % 3)]!)) return false
+        if (!sameUv(tc[3 * t + ((i + 1) % 3)]!, tc[3 * u + j]!)) return false
         const quad = [p, x, q, r]
-        const n = tn[t]
+        const n = tn[t]!
         for (let k = 0; k < 4; k++) {
-          const a = P(quad[(k + 3) % 4])
-          const b = P(quad[k])
-          const c = P(quad[(k + 1) % 4])
+          const a = P(quad[(k + 3) % 4]!)
+          const b = P(quad[k]!)
+          const c = P(quad[(k + 1) % 4]!)
           if (dot(cross(sub(b, a), sub(c, b)), n) <= 1e-14) return false
         }
         used[t] = 1
@@ -329,12 +329,12 @@ function meshFromTriangles(geometry: BufferGeometry, triangles: number): EditMes
           first: Math.min(t, u),
           v: quad,
           c: [
-            tc[3 * t + i],
-            tc[3 * u + ((j + 2) % 3)],
-            tc[3 * t + ((i + 1) % 3)],
-            tc[3 * t + ((i + 2) % 3)],
+            tc[3 * t + i]!,
+            tc[3 * u + ((j + 2) % 3)]!,
+            tc[3 * t + ((i + 1) % 3)]!,
+            tc[3 * t + ((i + 2) % 3)]!,
           ],
-          m: tm[t],
+          m: tm[t]!,
         })
         return true
       }
@@ -346,17 +346,17 @@ function meshFromTriangles(geometry: BufferGeometry, triangles: number): EditMes
   const longest = (t: number, a: number, b: number) => {
     const l = edgeLength(a, b) * (1 + 1e-9)
     for (let i = 0; i < 3; i++)
-      if (edgeLength(tv[3 * t + i], tv[3 * t + ((i + 1) % 3)]) > l) return false
+      if (edgeLength(tv[3 * t + i]!, tv[3 * t + ((i + 1) % 3)]!) > l) return false
     return true
   }
   for (let t = 0; t < T; t++) {
     if (used[t]) continue
     for (let i = 0; i < 3 && !used[t]; i++) {
-      const a = tv[3 * t + i]
-      const b = tv[3 * t + ((i + 1) % 3)]
+      const a = tv[3 * t + i]!
+      const b = tv[3 * t + ((i + 1) % 3)]!
       const list = edgeTris(a, b)
       if (list.length !== 2) continue
-      const u = list[0] === t ? list[1] : list[0]
+      const u = list[0] === t ? list[1]! : list[0]!
       if (longest(t, a, b) && longest(u, a, b)) pairWith(t, u)
     }
   }
@@ -366,7 +366,7 @@ function meshFromTriangles(geometry: BufferGeometry, triangles: number): EditMes
         first: t,
         v: tv.slice(3 * t, 3 * t + 3),
         c: tc.slice(3 * t, 3 * t + 3),
-        m: tm[t],
+        m: tm[t]!,
       })
   groups.sort((a, b) => a.first - b.first)
 
@@ -396,7 +396,7 @@ function orient(mesh: EditMesh): void {
   const edgeFaces = new Map<number, number[]>()
   mesh.faces.forEach((f, fi) => {
     for (let i = 0; i < f.v.length; i++) {
-      const k = ekey(f.v[i], f.v[(i + 1) % f.v.length])
+      const k = ekey(f.v[i]!, f.v[(i + 1) % f.v.length]!)
       const list = edgeFaces.get(k)
       if (list) list.push(fi)
       else edgeFaces.set(k, [fi])
@@ -413,16 +413,16 @@ function orient(mesh: EditMesh): void {
     seen[s] = 1
     const queue = [s]
     while (queue.length) {
-      const f = mesh.faces[queue.pop()!]
+      const f = mesh.faces[queue.pop()!]!
       for (let i = 0; i < f.v.length; i++) {
-        const a = f.v[i]
-        const b = f.v[(i + 1) % f.v.length]
+        const a = f.v[i]!
+        const b = f.v[(i + 1) % f.v.length]!
         const list = edgeFaces.get(ekey(a, b))!
         if (list.length !== 2) continue
         for (const g of list) {
           if (seen[g]) continue
           seen[g] = 1
-          if (uses(mesh.faces[g], a, b)) flipFace(mesh.faces[g])
+          if (uses(mesh.faces[g]!, a, b)) flipFace(mesh.faces[g]!)
           queue.push(g)
         }
       }
@@ -438,25 +438,25 @@ function splitConflicts(mesh: EditMesh): void {
     const n = f.v.length
     const bad = new Set<number>()
     for (let i = 0; i < n; i++) {
-      const a = f.v[i]
-      const b = f.v[(i + 1) % n]
+      const a = f.v[i]!
+      const b = f.v[(i + 1) % n]!
       if (directed.has(dkey(a, b)) || (count.get(ekey(a, b)) ?? 0) >= 2) {
         bad.add(i)
         bad.add((i + 1) % n)
       }
     }
     for (const i of bad) {
-      const v = f.v[i]
+      const v = f.v[i]!
       f.v[i] = vertexCount(mesh)
       mesh.positions.push(
-        mesh.positions[3 * v],
-        mesh.positions[3 * v + 1],
-        mesh.positions[3 * v + 2],
+        mesh.positions[3 * v]!,
+        mesh.positions[3 * v + 1]!,
+        mesh.positions[3 * v + 2]!,
       )
     }
     for (let i = 0; i < n; i++) {
-      const a = f.v[i]
-      const b = f.v[(i + 1) % n]
+      const a = f.v[i]!
+      const b = f.v[(i + 1) % n]!
       directed.add(dkey(a, b))
       count.set(ekey(a, b), (count.get(ekey(a, b)) ?? 0) + 1)
     }
@@ -486,14 +486,14 @@ export function triangulate(mesh: EditMesh, v: readonly number[]): number[] {
   const ys = new Float64Array(n)
   let size = 0
   for (let k = 0; k < n; k++) {
-    xs[k] = mesh.positions[3 * v[k] + i]
-    ys[k] = mesh.positions[3 * v[k] + j] * sign
+    xs[k] = mesh.positions[3 * v[k]! + i]!
+    ys[k] = mesh.positions[3 * v[k]! + j]! * sign
   }
   for (let k = 0; k < n; k++)
-    size = Math.max(size, Math.abs(xs[k] - xs[0]), Math.abs(ys[k] - ys[0]))
+    size = Math.max(size, Math.abs(xs[k]! - xs[0]!), Math.abs(ys[k]! - ys[0]!))
   const eps = size * size * 1e-12
   const area2 = (a: number, b: number, c: number) =>
-    (xs[b] - xs[a]) * (ys[c] - ys[a]) - (ys[b] - ys[a]) * (xs[c] - xs[a])
+    (xs[b]! - xs[a]!) * (ys[c]! - ys[a]!) - (ys[b]! - ys[a]!) * (xs[c]! - xs[a]!)
 
   if (n === 4) {
     if (area2(0, 1, 2) > eps && area2(0, 2, 3) > eps) return [0, 1, 2, 0, 2, 3]
@@ -509,9 +509,9 @@ export function triangulate(mesh: EditMesh, v: readonly number[]): number[] {
     let clipped = false
     for (const strict of [true, false]) {
       for (let k = 0; k < m && !clipped; k++) {
-        const a = idx[(k + m - 1) % m]
-        const b = idx[k]
-        const c = idx[(k + 1) % m]
+        const a = idx[(k + m - 1) % m]!
+        const b = idx[k]!
+        const c = idx[(k + 1) % m]!
         const ar = area2(a, b, c)
         if (strict ? ar <= eps : ar < -eps) continue
         let ear = true
@@ -540,11 +540,11 @@ export function triangulate(mesh: EditMesh, v: readonly number[]): number[] {
     }
     if (!clipped) {
       // a self-intersecting outline: fan what is left
-      for (let k = 1; k + 1 < idx.length; k++) out.push(idx[0], idx[k], idx[k + 1])
+      for (let k = 1; k + 1 < idx.length; k++) out.push(idx[0]!, idx[k]!, idx[k + 1]!)
       return out
     }
   }
-  out.push(idx[0], idx[1], idx[2])
+  out.push(idx[0]!, idx[1]!, idx[2]!)
   return out
 }
 
@@ -574,16 +574,16 @@ export function toGeometry(mesh: EditMesh, options: ToGeometryOptions = {}): Buf
     mesh.faces.forEach((f, fi) => {
       const n = f.v.length
       for (let k = 0; k < n; k++) {
-        const p = f.v[k]
-        const a = sub(pos3(mesh, f.v[(k + n - 1) % n]), pos3(mesh, p))
-        const b = sub(pos3(mesh, f.v[(k + 1) % n]), pos3(mesh, p))
+        const p = f.v[k]!
+        const a = sub(pos3(mesh, f.v[(k + n - 1) % n]!), pos3(mesh, p))
+        const b = sub(pos3(mesh, f.v[(k + 1) % n]!), pos3(mesh, p))
         const la = length(a)
         const lb = length(b)
         const w = la > 0 && lb > 0 ? Math.acos(Math.max(-1, Math.min(1, dot(a, b) / (la * lb)))) : 0
-        const fn = faceNormals[fi]
-        vertexNormals![3 * p] += fn[0] * w
-        vertexNormals![3 * p + 1] += fn[1] * w
-        vertexNormals![3 * p + 2] += fn[2] * w
+        const fn = faceNormals[fi]!
+        vertexNormals![3 * p]! += fn[0] * w
+        vertexNormals![3 * p + 1]! += fn[1] * w
+        vertexNormals![3 * p + 2]! += fn[2] * w
       }
     })
   }
@@ -597,22 +597,22 @@ export function toGeometry(mesh: EditMesh, options: ToGeometryOptions = {}): Buf
   mesh.faces.forEach((f, fi) => {
     const n = f.v.length
     sizes[fi] = n
-    const fn = faceNormals[fi]
+    const fn = faceNormals[fi]!
     for (let k = 0; k < n; k++) {
-      const p = f.v[k]
+      const p = f.v[k]!
       cornerVerts[c + k] = p
-      position[3 * (c + k)] = mesh.positions[3 * p]
-      position[3 * (c + k) + 1] = mesh.positions[3 * p + 1]
-      position[3 * (c + k) + 2] = mesh.positions[3 * p + 2]
+      position[3 * (c + k)] = mesh.positions[3 * p]!
+      position[3 * (c + k) + 1] = mesh.positions[3 * p + 1]!
+      position[3 * (c + k) + 2] = mesh.positions[3 * p + 2]!
       const vn = vertexNormals
-        ? normalize([vertexNormals[3 * p], vertexNormals[3 * p + 1], vertexNormals[3 * p + 2]])
+        ? normalize([vertexNormals[3 * p]!, vertexNormals[3 * p + 1]!, vertexNormals[3 * p + 2]!])
         : fn
       normal[3 * (c + k)] = vn[0]
       normal[3 * (c + k) + 1] = vn[1]
       normal[3 * (c + k) + 2] = vn[2]
       if (uv && f.uv) {
-        uv[2 * (c + k)] = f.uv[2 * k]
-        uv[2 * (c + k) + 1] = f.uv[2 * k + 1]
+        uv[2 * (c + k)] = f.uv[2 * k]!
+        uv[2 * (c + k) + 1] = f.uv[2 * k + 1]!
       }
     }
     if (writeGroups && f.m !== groupMaterial) {
@@ -621,7 +621,7 @@ export function toGeometry(mesh: EditMesh, options: ToGeometryOptions = {}): Buf
       groupMaterial = f.m
     }
     const local = triangulate(mesh, f.v)
-    for (let k = 0; k < local.length; k++) index[3 * t + k] = c + local[k]
+    for (let k = 0; k < local.length; k++) index[3 * t + k] = c + local[k]!
     t += local.length / 3
     c += n
   })
@@ -641,5 +641,5 @@ export function toGeometry(mesh: EditMesh, options: ToGeometryOptions = {}): Buf
 }
 
 function pos3(mesh: EditMesh, i: number): Vec3 {
-  return [mesh.positions[3 * i], mesh.positions[3 * i + 1], mesh.positions[3 * i + 2]]
+  return [mesh.positions[3 * i]!, mesh.positions[3 * i + 1]!, mesh.positions[3 * i + 2]!]
 }

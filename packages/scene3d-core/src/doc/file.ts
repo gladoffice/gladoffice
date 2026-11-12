@@ -7,7 +7,7 @@
 import type { Camera, Light, Mesh, Object3D } from 'three'
 import { bindToUuids, type AnimExtras } from '../anim/model'
 import { disposeObject } from '../io/dispose'
-import { loadModel } from '../io/load'
+import { loadModel, type LoadOptions } from '../io/load'
 import { writeGlb } from '../io/save'
 import type { SceneDoc } from './doc'
 import { toStandard } from './material'
@@ -58,11 +58,12 @@ export async function openInto(
   bytes: Uint8Array,
   name: string,
   build: RecipeBuilder,
+  renderer?: LoadOptions['renderer'],
 ): Promise<void> {
   const ext = /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase() ?? ''
   if (!['glb', 'gltf', 'obj', 'stl'].includes(ext))
     throw new Error(`${name}: not a 3D file (glb, gltf, obj or stl)`)
-  const { object, animations } = await loadModel(bytes, name)
+  const { object, animations } = await loadModel(bytes, name, { renderer })
   // before `adopt` gives nodes the file's names, which the clips do not use
   const clips = bindToUuids(animations, object)
   let extras: AnimExtras | undefined

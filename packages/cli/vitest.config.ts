@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  // as build.mjs: three-bvh-csg's ES source, not its UMD build on three's CommonJS entry
+  resolve: { alias: [{ find: /^three-bvh-csg$/, replacement: 'three-bvh-csg/src/index.js' }] },
   test: {
     include: ['tests/**/*.test.ts'],
     // no test reaches the GladOffice apps running on this machine

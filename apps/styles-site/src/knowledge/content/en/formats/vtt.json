@@ -1,0 +1,165 @@
+{
+  "title": "VTT file: WebVTT subtitles and how to edit them | GladOffice",
+  "description": "A .vtt file holds WebVTT subtitles for video on the web. Edit cues and times in your browser and convert VTT to SRT for video players and editors. No upload.",
+  "h1": "VTT",
+  "name": "WebVTT (Web Video Text Tracks)",
+  "lead": "WebVTT is the subtitle and caption format of HTML video. A `.vtt` file starts with `WEBVTT` and lists cues with times and text.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.vtt`",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`text/vtt`",
+      "src": [
+        "general: WebVTT: The Web Video Text Tracks Format, W3C, IANA registration"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "WHATWG, now a W3C specification",
+      "src": [
+        "general: WebVTT specification history, W3C"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "UTF-8 text cues",
+      "src": [
+        "general: WebVTT specification, W3C"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "WebVTT (W3C)",
+      "src": [
+        "general: WebVTT: The Web Video Text Tracks Format, W3C"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a VTT file is",
+      "paragraphs": [
+        "The file starts with the line `WEBVTT`. Each cue has an optional identifier, times such as `00:01:02.500 --> 00:01:05.000` with a dot before the milliseconds, optional cue settings for position and alignment, and the text. `NOTE` blocks hold comments, and `STYLE` blocks hold CSS.",
+        "Browsers show WebVTT through the HTML `<track>` element, and video platforms and streaming services use it for captions. Many desktop players and video editors expect SRT instead."
+      ],
+      "src": [
+        "general: WebVTT specification, W3C; WHATWG HTML track element"
+      ]
+    },
+    {
+      "h2": "What Code & Text does with WebVTT",
+      "list": [
+        {
+          "text": "Opens the file as plain text to correct text and times, with Find and Replace and regular expressions.",
+          "src": [
+            "apps/web/src/file-kind.ts editors code",
+            "apps/code/src/languages.ts byName (srt and vtt stay plain text)",
+            "apps/code/src/strings.ts searchRegexp"
+          ]
+        },
+        {
+          "text": "File › Save As… › SubRip Subtitles (.srt) converts the file. Cues are numbered, times get a `,` before the milliseconds and always show the hours, and `&amp;`, `&lt;`, `&gt;` and `&nbsp;` become characters.",
+          "src": [
+            "docs/spec/conversions.md §5 Subtitles",
+            "apps/code/src/convert/subtitles.ts vttToSrt",
+            "apps/web/src/i18n/en.ts saveFormat_srt"
+          ]
+        },
+        {
+          "text": "Towards SRT, the header, cue identifiers, cue settings, and `NOTE`, `STYLE` and `REGION` blocks are dropped. `<i>`, `<b>` and `<u>` are kept; voice and class tags are removed.",
+          "src": [
+            "docs/spec/conversions.md §5 Subtitles",
+            "apps/code/src/convert/subtitles.ts basicTags"
+          ]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Opens and saves it as text, and converts it to SRT through File › Save As….",
+      "src": [
+        "apps/web/src/file-kind.ts editors code",
+        "docs/spec/conversions.md §5"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Header",
+      "Position and styling",
+      "Used by"
+    ],
+    "rows": [
+      {
+        "label": "WebVTT",
+        "cells": [
+          "`WEBVTT` line",
+          "Cue settings, classes, CSS",
+          "HTML video in browsers, streaming"
+        ]
+      },
+      {
+        "label": "SRT",
+        "cells": [
+          "None",
+          "Basic tags in many players",
+          "Video players, editors, subtitle sites"
+        ]
+      }
+    ],
+    "src": [
+      "general: WebVTT specification, W3C; SubRip SRT format description"
+    ]
+  },
+  "faq": [
+    {
+      "q": "How do I open a VTT file?",
+      "a": "Drop it on GladOffice or choose File › Open…. It opens in Code & Text as text you can edit and save.",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    },
+    {
+      "q": "How do I convert VTT to SRT?",
+      "a": "Open the `.vtt` file, choose File › Save As… and pick SubRip Subtitles (.srt). See [VTT to SRT](convert/vtt-to-srt).",
+      "src": [
+        "docs/spec/conversions.md §5",
+        "apps/web/src/i18n/en.ts saveFormat_srt"
+      ]
+    },
+    {
+      "q": "What is lost when VTT becomes SRT?",
+      "a": "Positions, alignment, styles, comments and voice names. The text, the times and italic, bold and underline are kept.",
+      "src": [
+        "docs/spec/conversions.md §5 Subtitles",
+        "apps/code/src/convert/subtitles.ts"
+      ]
+    },
+    {
+      "q": "Can I watch the video with these subtitles in GladOffice?",
+      "a": "No. The [Video app](apps/video) plays the video but does not load subtitle files.",
+      "src": [
+        "docs/spec/viewers.md › Video"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "formats/srt",
+    "formats/webm",
+    "formats/mp4",
+    "apps/video",
+    "apps/text"
+  ]
+}

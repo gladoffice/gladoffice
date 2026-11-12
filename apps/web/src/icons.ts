@@ -5,6 +5,7 @@ import {
   AppWindow,
   Astroid,
   AudioLines,
+  Binary,
   BookOpen,
   Box,
   CalendarDays,
@@ -78,6 +79,7 @@ const paths: Record<
   video: stroked(Film),
   model: stroked(Box),
   scene3d: stroked(Box),
+  hex: stroked(Binary),
   design: stroked(Palette),
   pdf: '<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 16v-5h2a2 2 0 0 1 0 4h-2"/>',
   open: stroked(FolderOpen),
@@ -144,6 +146,7 @@ const tileGlyphs: Record<EditorKind | 'web' | 'movie' | 'viewers', string> = {
   video: strokeGlyph(Film),
   model: strokeGlyph(Box),
   scene3d: strokeGlyph(Box),
+  hex: strokeGlyph(Binary),
   // the Other viewers card (docs/spec/viewers.md, Shell)
   viewers: strokeGlyph(Eye),
   design: strokeGlyph(Palette),

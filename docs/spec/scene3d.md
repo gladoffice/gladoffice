@@ -87,6 +87,9 @@ tokens for background and grid. The editor adds through options, not a second cl
 - `SceneView` shows any `Object3D` root and never owns it (the document does).
 - `setCamera(camera | null)`: look through a scene camera, or the free orbit camera.
 - `pick(x, y)`: the id of the nearest selectable node under a canvas point, or `null`.
+- `groundCenter()`: the view's centre on the ground, where the camera's centre ray meets
+  y = 0 (the point under the orbit target when the camera looks level or up); a library
+  model is added there (pure part: `groundCenterOf(camera, fallback)`).
 - `select(ids)`: outlines the selected nodes (a `BoxHelper` per node in the accent
   colour; no post-processing pass).
 - `gizmo(mode)`: `'move' | 'rotate' | 'scale' | null` with three.js `TransformControls`
@@ -208,6 +211,7 @@ needs to undo itself (inverse operations, or the detached object for a removal).
 
 The animation operations (`key`, `unkey`, `retime`, `clip`, `clipRemove`, `duration`) are
 in Phase 2: animation.
+The modelling operations (`mesh`, `boolean`) are in Phase 2: modelling.
 
 `add`'s `node` is one of:
 
@@ -256,6 +260,24 @@ ambientColor, activeCamera }`. A primitive or a recipe is written as its mesh, s
   `model` node, a glTF light or camera a `light` or `camera` node. Ids missing in the
   file are minted.
 - Outside files are never fetched ([viewers.md](viewers.md), 3D model).
+- **Textures** (`src/io/pictures.ts`, two plugins on three.js's own `GLTFLoader` and
+  `GLTFExporter`, no other dependency). A picture inside the file (a buffer view or a
+  `data:` URI) is kept as its encoded bytes and MIME type, and a GLB written from the
+  scene writes those bytes back unchanged (with `EXT_texture_webp` for WebP and
+  `KHR_texture_basisu` for KTX2), so a JPEG is not re-encoded as a larger PNG and nothing
+  is lost. Where nothing decodes pictures (no `createImageBitmap`: Node, i.e. the CLI and
+  the unit tests) a picture is not decoded at all: its texture's `image` is only its size,
+  read from the PNG, JPEG, WebP or KTX2 header, and the texture keeps the file's sampler
+  and transform settings. In a browser the picture is decoded as before and its bytes
+  are kept beside it; a picture changed or made in the app (`addAsset`, flipped) has no
+  known bytes and is drawn and encoded by three as before. `data:` buffers are decoded by
+  the reader itself. The writer puts the GLB together itself, so saving needs no canvas
+  and no `FileReader` (jsdom's, installed by other CLI tools, does not matter). Acceptance:
+  `a textured GLB opens and saves in Node with the same picture bytes`, `a glTF with data:
+buffers opens in Node`, `a KTX2 picture without a renderer is written back unchanged`
+  (`packages/scene3d-core/tests/io-node.test.ts`), `a textured GLB opened as a document
+saves with the same picture bytes` (`tests/doc-textures.test.ts`), `a model3d apply on a
+textured library-style model keeps its textures` (`packages/cli/tests/model3d-textures.test.ts`).
 - **Decoders.** `./io` reads the glTF's JSON first and loads exactly the decoders its
   `extensionsUsed` and `extensionsRequired` list; a file without compression loads none.
   Each is three.js's own (`three` 0.187.0, unmodified) and its own lazy chunk; their files
@@ -271,12 +293,31 @@ ambientColor, activeCamera }`. A primitive or a recipe is written as its mesh, s
     Apache-2.0; `DRACO_GLTF_CONFIG`). In the browser it decodes in three's `blob:`
     worker (the app's CSP allows `worker-src blob:` and `'wasm-unsafe-eval'`); where there
     is no `Worker` (Node: the CLI and the unit tests) the same worker code runs in the
-    calling thread, reading the decoder files from disk.
+    calling thread, reading the decoder files from disk. **CLI packaging:** the bundled
+    CLI's chunks are not where three's relative `new URL(…)` references point, so
+    `packages/cli/build.mjs` copies the two files to `dist/draco/` as it copies its other
+    WebAssembly files, and the CLI sets `dracoFiles` of `./io` to them (`dist/draco/`
+    beside the bundle, three's own in a checkout) before it opens a scene. Acceptance:
+    `a Draco-compressed GLB reads through the CLI source entry`
+    (`packages/cli/tests/model3d-textures.test.ts`) and `a Draco-compressed GLB reads
+through the bundled CLI` (`packages/cli/tests/startup.test.ts`).
   - **KTX2/Basis** (`KHR_texture_basisu`): `KTX2Loader` with the Basis Universal
     transcoder (`libs/basis/`, Binomial, Apache-2.0), which needs a renderer to pick the
     GPU format: `loadModel(bytes, name, { renderer })` takes the view's `WebGLRenderer`.
     Without a renderer a required KTX2 texture is left blank and named in `missing`, as
     an outside picture is; an optional one falls back to the file's other picture.
+    `SceneView.renderer` is that renderer (public, read-only). The viewer makes its view
+    first (`new SceneView()` shows an empty `root`), reads the model with the view's
+    renderer, adds it to `root` and calls `resetView()`, which measures the scene again.
+    `SceneDoc.open(bytes, name, { renderer })` and `addAsset(bytes, name, { renderer })`
+    pass it to `loadModel`. The editor adds models with its view's renderer; it opens its
+    file before its view exists, so a file whose glTF lists KTX2 is read with a renderer
+    of its own (`transcoder()` of `./view`), disposed right after (without WebGL the
+    textures stay blank and named). Acceptance: `opening and adding a model pass the
+renderer to the reader` (`packages/scene3d-core/tests/doc-renderer.test.ts`), `reads the
+model with the view renderer and frames it` (`packages/viewer-model/tests/viewer.test.ts`),
+    `a file with KTX2 textures opens with a renderer made for it, then let go` and `a model
+added to the scene is read with the view's renderer` (`apps/scene3d/tests/ktx2.test.ts`).
   - A decoder that cannot load stops the file with `ModelError` code `decoder` and the
     decoder's name (`Draco`, `meshopt`, `KTX2`).
   - Licences: the decoders' texts are supplements of `three@0.187.0` in
@@ -389,6 +430,18 @@ floor ceil round sqrt pow sin cos tan atan2 clamp lerp` with the constant `pi`
 - **CSG** uses `three-bvh-csg` with `three-mesh-bvh` (both MIT), imported only when a
   recipe has a `csg` part, so they are in nobody's first open. The result's T-junctions
   (vertices on a neighbour's edge) are split so it is a closed mesh.
+  `three-bvh-csg` 0.0.18 has no `exports`, so Node would load its UMD `main`, which
+  requires three's deprecated CommonJS entry (a `THREE_CJS_DEPRECATED` warning, and in
+  the CLI bundle a CommonJS-wrapped three that esbuild cannot tree-shake: the `model3d`
+  chunks were 3.3 MB instead of 2.1 MB). The CLI's esbuild options and the vitest
+  configs of `packages/scene3d-core` and `packages/cli` alias it to its ES source
+  (`three-bvh-csg/src/index.js`, its `module` entry), so it imports the one three the
+  core uses. Acceptance: `CSG runs on the same three module as the document`
+  (`packages/scene3d-core/tests/io-node-three.test.ts`), `CSG is bundled on the same three
+module as the document` (`packages/cli/tests/model3d-bundle.test.ts`). Every CSG still
+  logs three-mesh-bvh's deprecation of `maxLeafSize`, which `three-bvh-csg`'s own `Brush`
+  passes (not an option of ours); it goes when an upstream release passes
+  `targetLeafSize`.
 - **Limits and errors:** 2,000 parts after repeats, repeat count 500, nesting depth 16,
   200,000 triangles, expression length 200 characters. An error names the path of the
   part (`parts[1].part.size[0]`) and the reason, so the AI can fix its recipe. A value
@@ -634,8 +687,29 @@ without the files of a pack not published yet` (`apps/web/tests/packed-files.tes
   the checkout); the original archives are kept there.
   The packer's tests: `node --test tools/model-library/tests/glb.test.mjs`.
 - **Browser** (`apps/scene3d/src/library/`, loaded on first use): search by name and
-  tag, filter by category and source, 60 thumbnails at a time and more on scroll; a click
-  adds the model at the view's centre on the ground as one undo step.
+  tag, filter by category and source (each choice with its count for the other filters
+  and the query), 60 thumbnails at a time and more on scroll; a click adds the model at
+  the view's centre on the ground as one undo step.
+  - `browser.ts` exports `openLibrary(controller, { at?, target? })` (the toolbar's
+    Model library…; `at()` is the view's `groundCenter()`, the origin without a view),
+    `openLibraryBrowser({ target, strings, lang, onPick(entry, bytes), onClose })` and
+    `addLibraryModel(doc, entry, bytes, at, { id?, name?, label? })`: `doc.addAsset`, then
+    one `add` of a `model` node named after the entry whose lowest point (the GLB's
+    accessor bounds through its node transforms) rests on the ground at `at`; `addAsset`
+    is no undo step, so this is one.
+  - Each tile: the thumbnail (lazy), the name, and a screen tip with the source, "CC0",
+    the triangles and the size in metres. CC0 needs no credit: nothing is written into
+    the user's file.
+  - Keys: the search box first; in the grid one tile is in the tab order, arrow keys move
+    (Up and Down by a row), Home and End jump, Enter adds; Escape closes.
+  - A click fetches the GLB from `modelUrl(entry)` (never another host) with a progress
+    bar; a failed fetch says so and the browser stays open.
+  - The files not served (the models pack not published: the first model's thumbnail or
+    GLB does not answer) → one plain sentence that the library is not available, no
+    tiles. A single missing thumbnail shows an empty tile picture, never a broken image.
+- **Agents:** `searchForAgent(query, limit = 20)` (`src/agent.ts`; DOM-free) answers
+  the agent's library search (`model3d_library_search`, through the editor's `library`
+  hook): the same search, at most 100 hits of `{ id, name, category, size, triangles }`.
 - Phase 1 target: about 300 models (Kenney kits first, then Poly Haven models whose 1k
   GLB fits the size limit), chosen for slides, websites and product scenes.
 
@@ -643,7 +717,9 @@ Acceptance (`packages/model-library/tests/`): `every catalogue entry is CC0 with
 URL and an existing pack in SOURCES.md`, `search finds models by name, tag and category`,
 `every catalogue file path and thumbnail path is unique and well formed`;
 (`apps/scene3d/tests/library.test.ts`) `a library model is added on the ground as one
-undo step`, `the library browser stays out of the editor's first open`.
+undo step`, `the library browser stays out of the editor's first open`;
+(`packages/model-library/tests/search.test.ts`) `an agent search answers id, name,
+category, size and triangles, best first, within the limit`.
 
 ## AI and outside agents
 
@@ -659,7 +735,8 @@ kinds. Every AI control is hidden until a provider is configured, and the agent'
 (catalog, guide, surface) loads only when the agent is first used: it is never in the
 editor's first open.
 
-The animation operations have their own guide group (`guide("3d", "animation")`); a
+The animation operations have their own guide group (`guide("3d", "animation")`), and so
+do the modelling operations `mesh` and `boolean` (`guide("3d", "modelling")`); a
 library model is an `add` of `{ kind: 'model', library: '<catalogue id>' }` found with
 `model3d_library_search { query, category?, limit? }` (in the app the file comes from our
 own host; in the CLI from the fetched library files, else the tool says the library is
@@ -677,9 +754,10 @@ Shared catalogs; [music.md](music.md), Command line and MCP).
 `packages/scene3d-core/src/agent/` (subpath `./agent`) is DOM-free and runs in Node:
 
 - **Catalog:** `sceneOpCatalogBody()` (domain `3d`, the `GuideDomain` of
-  `@gladoffice/platform/op-catalog`) has every operation of `SceneDoc.apply` in two groups:
-  `ops` (the ten scene operations in their table order) and `animation` (`key`, `unkey`,
-  `retime`, `clip`, `clipRemove`, `duration`; Phase 2: animation). Each entry's signature is the operation's usage
+  `@gladoffice/platform/op-catalog`) has every operation of `SceneDoc.apply` in three groups:
+  `ops` (the ten scene operations in their table order), `animation` (`key`, `unkey`,
+  `retime`, `clip`, `clipRemove`, `duration`; Phase 2: animation) and `modelling` (`mesh`,
+  `boolean`; Phase 2: modelling). Each entry's signature is the operation's usage
   line that `SceneOpError` names (`OP_USAGE` of `./doc`, one source), its note says what
   it does, and its fields are a JSON schema (`sceneOpSchema(op)`) for the guide and the
   field check below. The tools advertise the operations by name only (`opNamesArray`).
@@ -734,7 +812,9 @@ size, triangles }`. The core never reaches the library itself: the editor passes
 - **Guide:** topics `ops` (an intro on units, ids and batches, the `ops` group's usage
   lines, then each operation's note, fields and examples), `animation` (an intro on the
   scene clip, tracks, keys, eases and model clips, then the `animation` group as `ops`
-  shows its group), `recipe` (the authoring guide,
+  shows its group), `modelling` (an intro on mesh edits, parts and selections, every mesh
+  tool's usage line from `MESH_USAGE` of `src/mesh/usage.ts`, which holds no code, then the
+  `modelling` group), `recipe` (the authoring guide,
   `recipeGuide()` of `./recipe`, with how to add and adjust one) and `gallery` (each
   built-in recipe's id, name and parameters with their ranges, and how to add one by
   id). `recipe` and `gallery` import `./recipe` on use; every function that needs it
@@ -745,7 +825,20 @@ size, triangles }`. The core never reaches the library itself: the editor passes
   `HostedAgentSurface` the shell's agent host needs (`createAgentSurface` of
   `@gladoffice/platform/agent-surface`, domain `scene3d`); the editor only passes it from
   `mountEditor` as `EditorHandle.agent` when the mount has an `agentSessionId`, and
-  disposes it with the editor. Hooks: `selection()` (the selected ids), `editable()`,
+  disposes it with the editor. The editor's `agent` (`apps/scene3d/src/agent.ts`) answers
+  the dock's calls by loading `./agent` with `import()` on the first one and creating the
+  surface then, so neither is in the editor's first open; the shell needs nothing more
+  (the dock is generic; `AgentDomain` and Auto thinking already list `scene3d`). The
+  editor's hooks: its selection, `editable` until it is disposed, the summary lines from
+  its dictionary (`aiAdded`, `aiRemoved`, `aiChanged`), `./recipe` loaded on use, the
+  model library (`ownLibrary`: `@gladoffice/model-library`'s catalogue and search, each
+  GLB fetched from our own host by `modelUrl`) and, where the shell opens tabs, the render
+  tool (`renderPicture` of `./render`, loaded on use, on the Render picture dialog's
+  source; the picture opens with `openNew(file, { background: true })`).
+  Acceptance (`apps/scene3d/tests/agent.test.ts`): `the agent surface is created only for
+a mount with an agent session and never imported statically`, `an agent apply is one
+undo step the user can undo`, `searches the model library and renders a picture into a
+new background tab`. Hooks: `selection()` (the selected ids), `editable()`,
   `summary(result)` (a step's line in the interface language; English by default: "Added
   2 object(s)", "Removed 1 object(s)", else "Changed the scene"), `recipes`, `library`
   (a `ModelLibrary`) and `render(request)` (the editor renders with `renderPicture` and
@@ -785,7 +878,7 @@ command).
 | `model3d_check`          | `model3d check <file>`                                                          | `checkScene` as the shared check envelope (`issues[]` with `code`, `level`, `path` "node n3", `ids`, `message`; `counts`; `checks`); a file that does not open is one `parse` error                                                                                                                                                                                                                     |
 | `model3d_create`         | `model3d create --out <file.glb> [--ops <file\|->] [--force]`                   | A new scene, empty or with a first batch (a rejected op writes nothing)                                                                                                                                                                                                                                                                                                                                 |
 | `model3d_library_search` | `model3d search <query> [--category c] [--limit n]`                             | Models of the library (`librarySearch`) as `detail.results`, a line each in the human form; "the model library is not installed" (`unsupported`) when `packages/model-library/files/models/` is missing, as in the npm package                                                                                                                                                                          |
-| `guide`                  | `guide 3d [ops\|animation\|recipe\|gallery\|<op>]`                              | The topics; `ops` and `animation` their group's operations; `recipe` and `gallery` from `./recipe`; one operation with its JSON schema (`--json`)                                                                                                                                                                                                                                                       |
+| `guide`                  | `guide 3d [ops\|animation\|modelling\|recipe\|gallery\|<op>]`                   | The topics; `ops`, `animation` and `modelling` their group's operations; `recipe` and `gallery` from `./recipe`; one operation with its JSON schema (`--json`)                                                                                                                                                                                                                                          |
 
 - `model3d_apply` and `model3d_create` advertise their ops by name (`model3d-ops`, from
   the same catalog); `GuideDomain` lists `3d`; the resource `gladoffice://guide/3d` is
@@ -861,7 +954,19 @@ server by a test` (`mcp-coverage.test.ts`)
 - the 3D editor's first open (its own code, core and three.js) is at most 400 KiB Brotli
   and 12 requests until first measured, then the measured size plus a small margin;
 - out of the editor's first open: the CSG modules, the OBJ and STL writers, the decoders,
-  the library browser and catalogue, the render dialog, the gallery recipes.
+  the library browser and catalogue, the render dialog, the gallery recipes, `renderFrames`,
+  the Video viewer's muxers and GIF writer, and
+  `apps/scene3d/src/{timeline,video,library,editmode,render}` with core's `./anim` entry
+  and `Player`, `./agent`, `./mesh` and `./render` (the document's own animation model
+  loads with it); none of the editor's parts of core (`doc`, `recipe`, `render`, `anim`,
+  `agent`, `mesh`) is in the 3D viewer's first open (`tools/tests/check-web-build.test.mjs`:
+  `the 3D editor's timeline, video, library, edit mode, render, player, agent, mesh and CSG
+stay out of its first open`).
+- The root `test:all` and `typecheck:all` run `@gladoffice/scene3d`, `@gladoffice/scene3d-core`
+  and `@gladoffice/model-library`, and `test:web:unit` the packer's
+  `tools/model-library/tests/glb.test.mjs`. `tools/i18n-untranslated.mjs` lists the editor's
+  dictionary (a language without a file counts every string as untranslated; `--apply`
+  starts the file from English) and the 3D viewer's.
 - the decoders (`src/io/decoders.ts`, three's `DRACOLoader`, `KTX2Loader` and their
   helpers, `meshopt_decoder.module.js`, and the emitted `draco_*` and `basis_transcoder*`
   files) are in no first open and not in the initial shell, for the 3D viewer and the 3D
@@ -976,6 +1081,21 @@ ease }[] }`, keys in time order). The change event of an edit that touched anima
     Changing the fps changes only the grid: keys keep their times.
   - **Auto key** is the timeline's switch; the editor passes `state.applyOptions()`
     (`{ autoKey: time }` while it is on, else `{}`) to its own `apply` calls.
+  - **In the editor** (`apps/scene3d/src/TimelinePanel.svelte`): the toolbar's Timeline
+    toggle (lucide `film`, `aria-pressed`) shows the panel under the viewport, 220 px high
+    at first; a handle on its top edge (a `separator`, also by Up and Down) resizes it
+    between 120 px and 60 % of the editor, and the height is kept for the session
+    (`sessionStorage`). The first open loads `./timeline` with `import()` and mounts it
+    with `{ target, strings, lang, doc, selection, onPose }`; closing hides it and keeps
+    it; the editor's language switch calls `setStrings` and its `dispose` disposes it.
+    While it is open the editor hands Space, `K`, `,` and `.` to it, and every edit of the
+    editor (property fields, slider and gizmo drags, nudges) passes `applyOptions()`, so
+    with Auto key on a drag stays one undo step with its keys. A pose redraws the view at
+    once and the panels 100 ms later. The timeline's strings live in the editor's
+    dictionary (`locales/en.ts`, one source); `timeline/strings.en.ts` picks its keys.
+    Acceptance (`apps/scene3d/tests/timeline-editor.test.ts`): `the timeline opens from
+the toolbar and stays out of the first open`, `an edit with auto key on sets a key in
+the same undo step`.
 - **Saving.** Clips are written by `GLTFExporter` (`animations`): the models' clips as
   they are (tracks bound to their objects), then the scene clip as a glTF animation with
   the standard channels glTF has: translation, rotation, scale and morph weights. A track
@@ -1011,9 +1131,61 @@ as for a picture, frame rate, range (whole clip or a part), format; progress wit
 the file goes through the shell's export. A browser without WebCodecs gets the formats
 it can write, or a notice that it cannot.
 
-Acceptance: `frames are rendered at exact clip times` (unit, with a fake renderer),
-`export lists only the formats this browser encodes`; E2E `a two-second animation exports
-as a WebM with the asked size and length`.
+In the editor: the toolbar's **Export video** (lucide `clapperboard`) is disabled, with a
+screen tip saying so, while the scene has no keys and no model clips. It pauses the
+timeline and passes its `Player`, or (the timeline never opened) a `Player` of its own
+from `./anim`, loaded on use and disposed when the dialog closes; the source is Render
+picture's; `fps` is the document's. The dialog's strings live in the editor's dictionary
+(`video/strings.en.ts` picks the `video…` keys). Acceptance
+(`apps/scene3d/tests/timeline-editor.test.ts`): `export video is offered once the scene is
+animated and opens its dialog`.
+
+- **Frames** (`./render`): a picture and a frame sequence share one stage
+  (`src/render/stage.ts`: the off-screen `WebGLRenderer` set up once, and a draw that sets
+  and restores what the render changes). `renderFrames(source, player, { width, height,
+fps, range?, samples?, ground?, signal?, onProgress? })` is an async iterator of `{ frame,
+index, time, timestamp, duration }` (timestamps and durations in microseconds from the
+  first frame): for each frame `player.seek(time)`, one draw and a `VideoFrame` of the
+  canvas (an `ImageBitmap` where there is no `VideoFrame`) taken in the same task; the
+  caller closes each frame. A scene without a camera is framed once, at the first frame.
+  The renderer closes and the player goes back to its time however the loop ends;
+  `signal` cancels between frames with an `AbortError`. The renderer-free part is pure:
+  `frameSchedule(duration, fps, range?)` (frame `n` at exactly `n / fps`, from the frame
+  nearest the start to the one before the frame nearest the end, at least one; a range
+  past the clip is cut to it; a rate outside 1 to 120, an empty clip or a range that ends
+  before it starts is a `RenderError` `range`) and `playFrames(renderer, player,
+schedule, options)` over a `FrameRenderer` (`frame(timestamp, duration)`, `dispose()`).
+- **Formats** (`apps/scene3d/src/video/plan.ts`): the Video viewer's probe
+  (`@gladoffice/viewer-video/formats`: `browserEnv`, `videoFormats`) at the video's size,
+  keeping only WebCodecs routes (MediaRecorder records in real time and cannot take
+  rendered frames): WebM (VP9, VP8 or AV1), MP4 (H.264), and GIF for parts up to 15 s.
+  Sides are even (an odd side grows by one pixel).
+- **Writing** (`apps/scene3d/src/video/encode.ts`, loaded when Export is pressed): WebM and
+  MP4 through Mediabunny's `VideoSampleSource` with the first codec of the container the
+  browser encodes, about 0.1 bit a pixel (1 to 40 Mbit/s), from
+  `@gladoffice/viewer-video/media`; GIF through the viewer's GIF writer
+  (`@gladoffice/viewer-video/gif`: at most 15 frames a second and 480 px wide).
+- **Dialog** (`apps/scene3d/src/video/`, loaded on use): `openVideoDialog({ target,
+strings, source, player, fps?, onVideo(bytes, mimeType, extension), onClose })`. Size
+  presets and custom size as for a picture (the Render picture dialog's strings), frame
+  rate 24, 25, 30 or 60 (default the document's), part (the whole animation or from–to
+  seconds), format (only what the browser writes, probed again when the size or the length
+  changes; a notice when there is none), shadow on the ground; Export shows a progress bar
+  and "Exporting… n %", Cancel stops it and keeps the dialog open; a failure shows its
+  reason. Its strings are `apps/scene3d/src/video/strings.en.ts` (`videoStrings`, plus the
+  shared keys `VIDEO_SHARED_KEYS`).
+- **Budgets:** the video dialog, `renderFrames` and the muxers and GIF writer are never in
+  the editor's first open (`tools/check-web-build.mjs`, the 3D editor's lazy parts).
+
+Acceptance: `frames are rendered at exact clip times`, `a cancelled export stops between
+frames and closes the renderer`, `a bad frame rate or range is refused`
+(`packages/scene3d-core/tests/render-frames.test.ts`, with a fake renderer); `export lists
+only the formats this browser encodes` (`apps/scene3d/tests/video-formats.test.ts`, with a
+faked `VideoEncoder.isConfigSupported`); `exports the chosen size, rate, part and format and
+hands the bytes over`, `shows progress, and Cancel stops the export and keeps the dialog
+open`, `a browser that writes no format gets a notice and no Export`
+(`apps/scene3d/tests/video-dialog.test.ts`); E2E `a two-second animation exports as a WebM
+with the asked size and length` (`e2e/web/scene3d-video.spec.ts`).
 
 ## Phase 2: modelling (`./mesh`)
 
@@ -1054,7 +1226,7 @@ stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpa
   `edge` or `face`) with the elements of that mode (`verts`, `edges` or `faces`); the
   other modes' elements are derived (a vertex selection holds the edges and faces whose
   vertices are all selected).
-  Vertex, edge and face modes (`1`, `2`, `3`); click, Shift+click (`combineSelection`,
+  Vertex, edge and face modes (`1`, `2`, `3`; edit mode opens in face mode); click, Shift+click (`combineSelection`,
   keeping the order of picking), box select (`boxSelect`, on vertex positions the editor
   projects; NaN for a hidden vertex; in face mode a face with every vertex in the box);
   select all, none, linked; edge loop by Alt+click (straight through vertices with four
@@ -1079,19 +1251,110 @@ stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpa
   | Recalculate normals (`recalcNormals`) | turns each linked part (of the selection, or every part) that encloses a negative volume inside out                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
   | Shading (`shade`)                     | `smooth: true` or `false` for the whole mesh                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
-- **Boolean** is an object-mode command between two mesh nodes: union, subtract or
-  intersect through the CSG module (`./recipe`'s), giving one mesh node. It belongs to
-  `./recipe` (its acceptance test stays a `test.todo` in `tests/mesh.test.ts` until it
-  is wired there).
+- **Plain mesh nodes.** There is no node kind of its own for an edited mesh: a plain mesh
+  is a `model` node, and its meshes are its **parts**, numbered depth first from 0 (the
+  node itself when it is a mesh, then the meshes under it, never those of another node;
+  `meshParts(object)` of `./doc`). A primitive is one part; a recipe becomes one mesh
+  before it is edited: its parts are merged in the node's space, a material group per
+  part (one material when they share it), and the node keeps its object, name, transform
+  and id. The node's sizes or recipe parameters stop applying, which the editor says in a
+  notice before edit mode opens. Skinned, morphing and instanced meshes are not edited.
+- **Boolean** is an object-mode command between two mesh nodes (primitives, recipes or
+  models), the operation `boolean` (`a`, `b`, `mode`: `union`, `subtract` (b from a) or
+  `intersect`): both are taken into `a`'s space (every part, with its transform), joined
+  by `./recipe`'s CSG module (`src/recipe/csg.ts`, `applyCsg`, imported only by the first
+  boolean), read back as polygons when the edit mesh can hold the result, and `a`
+  becomes a plain mesh node holding it with `a`'s first material; `b` is removed. One undo
+  step; an empty result (no overlap for intersect) is refused.
 - **Operations.** Edit mode's changes reach the document as one operation, `mesh`
-  (`id`, `edit`), with `edit = { tool, params?, selection }` (plain JSON), applied
-  by `applyMeshEdit(geometry, edit) → { geometry, mesh, selection }` of `./mesh` (loaded
-  on use by `./doc`): it reads the edit mesh, runs the tool and writes a new geometry,
-  leaving the old one untouched, so undo puts the old geometry back. A refused edit
-  throws `MeshEditRejected` (`code`, the reason, and the tool's `usage` for the AI).
+  (`id`, `part?`, `edit?`), with `edit = { tool, params?, selection }` (plain JSON), applied
+  by `applyMeshEdit(geometry, edit) → { geometry, mesh, selection }` of `./mesh`: it reads
+  the edit mesh, runs the tool and writes a new geometry, leaving the old one untouched,
+  so undo puts the old geometry back. On a primitive or a recipe the operation first makes
+  it a plain mesh, in the same step (so one undo gives the primitive back); without
+  `edit` it does only that (the editor's way into edit mode on a recipe). `./doc` imports
+  `src/doc/mesh-node.ts` (and with it `./mesh`) when a `mesh` or `boolean` operation first
+  runs. A refused edit throws `MeshEditRejected` (`code`, the reason, and the tool's
+  `usage` for the AI); the document rejects the batch with the reason and the tool's
+  usage in the `SceneOpError`, whose usage is the `mesh` operation's. The edit counts
+  towards the document's triangle limit like every operation.
   `describeMesh(mesh)` (`describeGeometry(geometry)`) gives the counts, faces by corner
   count, bounds, whether it is closed, the boundary edges and V − E + F, for the AI. The
   AI can use the same tools.
+- **Edit mode in the editor** (`apps/scene3d/src/editmode/`, imported by the controller the
+  first time edit mode is entered; nothing of it or of `./mesh` is in the editor's first
+  open). **Edit mesh** in the toolbar (the `box` icon, pressed while edit mode is on) or
+  `Tab` on the viewport or the editor enters it on the one selected primitive, recipe or
+  model; with another selection a note says what to select. On a primitive or a recipe a
+  notice says that it becomes a plain mesh and that undo turns it back (**Edit mesh**,
+  Enter, or **Cancel**, Escape, Tab). A primitive becomes a plain mesh with its first edit,
+  in that edit's undo step, since its geometry is already the mesh; a recipe becomes one
+  (`{ op: 'mesh', id }`, its own undo step) when the notice is accepted, since its parts
+  are merged first. A model with several parts edits part 1, and a Part list in the status
+  line chooses another. `Tab`, Escape or **Done** leave it; leaving changes nothing.
+  Over the viewport: a tool strip (Vertices, Edges, Faces; Extrude, Inset, Bevel, Loop
+  cut, Merge, Fill, Subdivide, Flip normals, Recalculate normals, Smooth shading, Flat
+  shading; Delete or dissolve, a small menu: Delete vertices, Delete edges, Delete faces,
+  Dissolve; Done), a tool's panel, and the status line (`Vertices 2/8 · Edges 1/12 · Faces
+0/6`: selected and all; during a preview, of the preview). A click selects the element
+  of the mode under it (Shift adds or removes, Alt on an edge takes its loop); a click on
+  nothing clears the selection; a drag that starts on empty space (no element and no face
+  of the mesh under it) is box select (Shift adds), and the orbit does not see it; a drag
+  that starts on the mesh orbits. The toolbar's Move, Rotate and Scale put the view's gizmo
+  on the selection's centre: a drag shows live and is one `transform` edit. A tool with
+  parameters opens its panel (number fields that take dragging, a choice, a check box)
+  and previews live on the mesh without history; **Apply** (Enter) is one `mesh`
+  operation, so one undo step, and keeps what the tool made selected; **Cancel** (Escape)
+  puts the mesh back. A refused value shows the tool's reason in the panel and turns
+  Apply off. A tool without parameters runs at once, or shows its reason in the panel.
+  The panels' parameters: Extrude `distance` (0.2 m) and Each face on its own; Inset
+  `distance` (0.05 m) and Each face on its own; Bevel `width` (0.05 m) and `segments`
+  (1 to 8); Loop cut `cuts` (1 to 16) and `slide`; Merge at Center, Last selected or By
+  distance (`distance`). Undo and redo while a panel is open cancel it first.
+- **Key map in edit mode** (it replaces the object-mode keys that clash; the others keep
+  working: Q, W and R choose Select, Move and Scale, undo and redo; Rotate, whose `E` is
+  Extrude here, is `T`):
+
+  | Key                    | Edit mode                                                   | Object mode       |
+  | ---------------------- | ----------------------------------------------------------- | ----------------- |
+  | `Tab`                  | leave (enter, from object mode)                             | enter edit mode   |
+  | Escape                 | cancel the panel, close the Delete menu, or leave           | close a drawer    |
+  | Enter                  | apply the panel                                             |                   |
+  | `1`, `2`, `3`          | vertex, edge, face mode                                     |                   |
+  | `Ctrl/⌘+A`             | select all, or none when all is selected                    |                   |
+  | `L`                    | select linked                                               |                   |
+  | `T`                    | the Rotate tool (the gizmo on the selection)                |                   |
+  | `E`                    | Extrude                                                     | Rotate            |
+  | `I`                    | Inset                                                       |                   |
+  | `Ctrl/⌘+B`             | Bevel                                                       |                   |
+  | `Ctrl/⌘+R`             | Loop cut                                                    |                   |
+  | `M`                    | Merge                                                       |                   |
+  | `F`                    | Fill                                                        | Frame selection   |
+  | `X`, Delete, Backspace | the Delete or dissolve menu                                 | delete the object |
+  | `Ctrl/⌘+D`, arrows     | nothing (no duplicating or nudging the object being edited) | duplicate, nudge  |
+
+- **Boolean in the editor:** with exactly two mesh nodes selected (and not in edit mode)
+  the toolbar shows **Boolean** (the `blend` icon), a menu of Union, Subtract the second
+  from the first, and Intersect: one `boolean` operation, the first selected node keeps
+  the result and stays selected. The outliner's context menu lists the same three under
+  a Boolean heading.
+- **Overlay** (`src/view/edit-overlay.ts`, `EditOverlay`; `SceneView.editOverlay()` imports it
+  the first time edit mode opens, so neither the viewer nor the editor's first open holds
+  it): over the document it draws the edited part's vertices (points, in vertex mode),
+  edges (line segments) and selected faces (tinted), in the accent colour (the view's
+  `accent` token) when selected and `--text-muted` otherwise. What the camera cannot see
+  is left out: faces turned away, and the vertices and edges only they use; the overlay
+  draws without the depth test, so lines never fight with the surface. `show(object,
+mesh, selection)` shows a mesh (null hides it); `pick(x, y, mode)` gives the vertex or
+  edge nearest a canvas point within 8 pixels, or the nearest face under it;
+  `projectedPoints()` gives what `boxSelect` takes; `onDrag(listener)` puts the view's
+  own gizmo (the editor's Move, Rotate or Scale tool) on a handle at the selection's
+  centre, and reports each drag as the 16 numbers of one matrix in the part's space
+  (`done` at its end); the view routes that handle's drags to the overlay and not to
+  `onTransform`. The parts without a renderer (`projectVertices`, `frontFaces`,
+  `frontVertices`, `frontEdges`, `nearestVertex`, `nearestEdge`, `faceAt`,
+  `pickElement`, `pickSelection`, `dragMatrix`) are exported and tested in Node
+  (`tests/view-edit.test.ts`).
 - **Limits.** Edit mode opens meshes up to 200,000 triangles; a larger one says so, and
   no tool makes a mesh larger than that. Loop cut, extrude and bevel on a 50,000-face
   mesh take well under a second.
@@ -1103,15 +1366,25 @@ cut through a cube ring adds four vertices per cut`, `merge by distance welds a 
 `dissolving an edge joins its two faces`, `every tool undoes to the same geometry`,
 `a boolean subtract of two boxes is one closed mesh`, `a mesh past the limit is refused`.
 
+Acceptance (`apps/scene3d/tests/editmode.test.ts`, the real `SceneDoc` and a view without
+WebGL): `tab enters and leaves edit mode`, `extrude from the tool strip is one undo step`,
+`a refused bevel shows its reason`, `edit mode stays out of the editor's first open`,
+`boolean of two cubes leaves one node`. E2E (`e2e/web/scene3d-editmode.spec.ts`): `a cube's
+top face is extruded and the scene saves`.
+
+Acceptance (`packages/scene3d-core/tests/doc-mesh.test.ts`): `a mesh operation is one undo
+step and undo restores geometry and node data`, `entering edit on a primitive makes it a
+plain mesh in the same step`, `a refused edit rejects the batch naming the usage`; the
+boolean in `tests/mesh-boolean.test.ts`.
+
 ## Phase 2: 3D in the other editors
 
-- **Slides and Design:** a **3D model** element (`type: 'model3d'`) holding a GLB (a
-  document resource like a picture), a camera and a size; drawn on the canvas with
-  `./view` when the element is on screen (one shared renderer for all 3D elements of a
-  page; a rendered picture stands in while it loads, in thumbnails and in exports that
-  are pictures or PDF). Double click opens **Edit in 3D editor** (a linked tab, like Edit
-  picture); orbit inside the element sets its camera. PowerPoint: written and read as
-  `am3d:model3d` with the rendered fallback picture ([pptx-3d.md](pptx-3d.md)).
+- **Slides and Design:** a **3D model** element (`type: 'model3d'`) holding a GLB, an
+  orbit camera and a poster picture drawn with `./render`; the poster stands wherever WebGL
+  is not running, one shared live view runs only while the model is turned (double click,
+  like cropping a picture); **Edit in 3D editor** opens the GLB in a linked tab, like Edit
+  picture. PowerPoint: written and read as `am3d:model3d` with the poster as the fallback
+  picture ([pptx-3d.md](pptx-3d.md)). The full section: [scene3d-embed.md](scene3d-embed.md).
 - **Docs:** a rendered picture whose scene is kept beside it (the GLB as an embedded
   part named by the picture's extension data), so **Edit in 3D editor** opens the scene
   again; Word and other programs see the picture.

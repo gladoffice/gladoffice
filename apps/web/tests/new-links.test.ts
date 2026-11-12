@@ -85,6 +85,8 @@ it("a viewer's new link names its viewer", () => {
   for (const kind of viewerKinds.filter((kind) => kind !== 'video'))
     expect(route(`#/new/${kind}`)).toEqual({ target: { category: kind } })
   expect(route('#/new/Player')).toEqual({ target: { category: 'video' } })
+  // the hex viewer has no new link: only a file nothing else opens lands there
+  expect(route('#/new/hex')).toEqual({})
 })
 
 it('/new/video opens a new video', () => {

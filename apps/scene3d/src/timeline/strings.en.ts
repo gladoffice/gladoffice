@@ -1,63 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The timeline's strings (English source). The lead merges these keys into
- * `../locales/en.ts`; the timeline takes them as its `strings`.
+ * The timeline's strings: the `tl…` and `prop_…` keys of the editor's dictionary
+ * (`../locales/en.ts`, the one English source). The editor passes its whole dictionary as
+ * the timeline's `strings`; this is the English default.
  */
-export const timelineStrings = {
-  tlTimeline: 'Timeline',
-  tlPlay: 'Play',
-  tlPause: 'Pause',
-  tlSpace: 'Space',
-  tlWheel: 'Ctrl + wheel',
-  tlLoop: 'Loop',
-  tlTime: '{seconds} s · frame {frame}',
-  tlDuration: 'Length (s)',
-  tlFps: 'Frames per second',
-  tlAutoKey: 'Auto key',
-  tlAutoKeyTip: 'Auto key: every edit sets a key at the playhead',
-  tlSetKey: 'Set key',
-  tlPrevFrame: 'Previous frame',
-  tlNextFrame: 'Next frame',
-  tlZoomIn: 'Zoom in',
-  tlZoomOut: 'Zoom out',
-  tlRuler: 'Time: drag to move the playhead',
-  tlTracks: 'Animated objects',
-  tlExpand: 'Show tracks',
-  tlCollapse: 'Hide tracks',
-  tlEmpty: 'Nothing is animated yet. Select an object and press Set key.',
-  tlKey: '{name}, {property} at {seconds} s',
-  tlKeyMenu: 'Key',
-  tlEase: 'Ease',
-  tlEaseLinear: 'Linear',
-  tlEaseStep: 'Step',
-  tlEaseSmooth: 'Smooth',
-  tlCopy: 'Copy keys',
-  tlPaste: 'Paste keys at the playhead',
-  tlDelete: 'Delete keys',
-  tlClips: 'Clips',
-  tlClipPlay: 'Play with the timeline',
-  tlClipLoop: 'Loop clip',
-  tlClipSpeed: 'Speed',
-  tlClipStart: 'Clip start',
-  tlClipEnd: 'Clip end',
-  tlOtherClips: 'Other clips',
-  prop_position: 'Position',
-  prop_rotation: 'Rotation',
-  prop_scale: 'Scale',
-  prop_visible: 'Visible',
-  prop_color: 'Colour',
-  prop_opacity: 'Opacity',
-  prop_emissiveIntensity: 'Glow strength',
-  prop_intensity: 'Intensity',
-  prop_fov: 'Field of view',
-  tlMorph: 'Shape: {name}',
-  tlOpKey: 'Set key',
-  tlOpMoveKeys: 'Move keys',
-  tlOpDeleteKeys: 'Delete keys',
-  tlOpPasteKeys: 'Paste keys',
-  tlOpEase: 'Change ease',
-  tlOpClip: 'Change clip',
-  tlOpDuration: 'Change length',
-} as const
+import { en } from '../locales/en'
 
-export type TimelineStrings = Record<keyof typeof timelineStrings, string>
+type TimelineKey = Extract<keyof typeof en, `tl${string}` | `prop_${string}`>
+
+export const timelineStrings = Object.fromEntries(
+  Object.entries(en).filter(([key]) => /^(?:tl[A-Z]|prop_)/.test(key)),
+) as Record<TimelineKey, string>
+
+export type TimelineStrings = Record<TimelineKey, string>

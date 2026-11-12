@@ -1,6 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import {
+    Blend,
+    Box,
+    Clapperboard,
+    Film,
     Focus,
     Grid3x3,
     Image,
@@ -17,7 +21,9 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { MODEL_ACCEPT, type SceneController, type Tool } from './controller.svelte'
   import {
+    coreDoc,
     galleryList,
+    loadAnim,
     loadGalleryRecipe,
     PRIMITIVE_SHAPES,
     type GalleryEntry,
@@ -74,7 +80,7 @@
 
   async function openLibrary() {
     const { openLibrary } = await import('./library/browser')
-    openLibrary(c)
+    openLibrary(c, { at: () => c.view?.groundCenter() ?? [0, 0, 0] })
   }
 
   /** Render picture: the dialog over the editor, its picture exported through the shell */
@@ -92,6 +98,41 @@
       },
       onClose: () => (rendering = false),
     })
+  }
+
+  /**
+   * Export video (scene3d.md, Phase 2: video export): the dialog over the editor, loaded on
+   * use, with the timeline's player (paused) or a player of its own; the video goes through
+   * the shell's export.
+   */
+  let exporting = false
+  async function exportVideo(event: MouseEvent) {
+    const target = (event.currentTarget as HTMLElement).closest<HTMLElement>('.s3-editor')
+    if (!target || exporting) return
+    exporting = true
+    try {
+      const timeline = c.timeline?.state
+      timeline?.pause()
+      const own = timeline ? null : new (await loadAnim()).Player(coreDoc(c.doc))
+      const { openVideoDialog } = await import('./video/dialog')
+      openVideoDialog({
+        target,
+        strings: c.strings,
+        source: () => c.renderSource(),
+        player: timeline?.player ?? own!,
+        fps: c.doc.describeAnimation().fps,
+        onVideo: async (bytes, mimeType, extension) => {
+          await c.exportPicture(bytes, mimeType, extension)
+        },
+        onClose: () => {
+          own?.dispose()
+          exporting = false
+        },
+      })
+    } catch (error) {
+      exporting = false
+      c.message = error instanceof Error ? error.message : String(error)
+    }
   }
 
   const addEntries = (): MenuEntry[] => [
@@ -135,6 +176,12 @@
     { label: c.t('viewCamera'), run: () => c.viewFrom('camera') },
   ]
   const tip = (key: Key, shortcut?: string) => (shortcut ? `${c.t(key)} (${shortcut})` : c.t(key))
+  // modelling (scene3d.md, Phase 2: modelling)
+  const booleanEntries = (): MenuEntry[] =>
+    (['union', 'subtract', 'intersect'] as const).map((mode) => ({
+      label: c.t(`boolean_${mode}`),
+      run: () => void c.boolean(mode),
+    }))
 </script>
 
 <div class="s3-toolbar" role="toolbar" aria-label={c.t('toolbar')}>
@@ -159,7 +206,7 @@
         type="button"
         class="s3-tool"
         aria-label={c.t(tool.key)}
-        title={tip(tool.key, tool.shortcut)}
+        title={tip(tool.key, c.editMode && tool.id === 'rotate' ? 'T' : tool.shortcut)}
         aria-pressed={c.tool === tool.id}
         data-tool={tool.id}
         onclick={() => c.setTool(tool.id)}><Icon icon={tool.icon} size={16} /></button
@@ -174,6 +221,19 @@
     aria-pressed={c.snapping}
     onclick={() => c.toggleSnapping()}><Icon icon={Magnet} size={16} /></button
   >
+  <button
+    type="button"
+    class="s3-tool"
+    aria-label={c.t('editMesh')}
+    title={tip('editMesh', 'Tab')}
+    aria-pressed={Boolean(c.editMode)}
+    onclick={() => void c.toggleEditMode()}><Icon icon={Box} size={16} /></button
+  >
+  {#if c.canBoolean && !c.editMode}
+    <Menu label={c.t('boolean')} tip={c.t('booleanTip')} entries={booleanEntries}>
+      {#snippet button()}<Icon icon={Blend} size={16} /><span>{c.t('boolean')}</span>{/snippet}
+    </Menu>
+  {/if}
   <span class="s3-sep"></span>
   <div class="s3-group" role="group" aria-label={c.t('shading')}>
     {#each shadings as shading (shading.id)}
@@ -204,6 +264,16 @@
     title={tip('frameSelection', 'F')}
     onclick={() => c.frameSelection()}><Icon icon={Focus} size={16} /></button
   >
+  <!-- the timeline under the viewport, loaded on its first open (scene3d.md, Timeline) -->
+  <button
+    type="button"
+    class="s3-tool"
+    aria-label={c.t('tlTimeline')}
+    title={c.t('tlTimeline')}
+    aria-pressed={c.timelineOpen}
+    data-testid="s3-timeline"
+    onclick={() => c.toggleTimeline()}><Icon icon={Film} size={16} /></button
+  >
   <span class="s3-sep"></span>
   <button
     type="button"
@@ -211,6 +281,14 @@
     title={c.t('renderPicture')}
     onclick={(event) => void renderPicture(event)}
     ><Icon icon={Image} size={16} /><span>{c.t('renderPicture')}</span></button
+  >
+  <button
+    type="button"
+    class="s3-tool"
+    title={c.animated ? c.t('exportVideo') : c.t('exportVideoNone')}
+    disabled={!c.animated}
+    onclick={(event) => void exportVideo(event)}
+    ><Icon icon={Clapperboard} size={16} /><span>{c.t('exportVideo')}</span></button
   >
   {#if narrow}
     <button

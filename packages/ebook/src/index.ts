@@ -11,7 +11,7 @@ import { mountViewer } from '@gladoffice/viewer-kit'
 export const EXTENSIONS = ['epub', 'mobi', 'azw3', 'azw', 'fb2', 'cbz']
 
 export function mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle> {
-  return mountViewer(container, context, async (file, ctx) =>
+  return mountViewer(container, context, 'ebook', async (file, ctx) =>
     (await import('./open.svelte')).openEbook(file, ctx),
   )
 }

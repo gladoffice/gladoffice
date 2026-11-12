@@ -28,7 +28,7 @@ export function transformMatrix(mesh: EditMesh, verts: number[], p: TransformPar
   if (!pivot) {
     const c: Vec3 = [0, 0, 0]
     for (const v of verts)
-      for (let k = 0; k < 3; k++) c[k] += mesh.positions[3 * v + k] / verts.length
+      for (let k = 0; k < 3; k++) c[k]! += mesh.positions[3 * v + k]! / verts.length
     pivot = c
   }
   const r = p.rotate ?? [0, 0, 0]

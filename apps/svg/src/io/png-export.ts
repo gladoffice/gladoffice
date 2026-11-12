@@ -41,18 +41,27 @@ export function withBackground(
   return `${svgText.slice(0, openTagEnd + 1)}${rect}${svgText.slice(openTagEnd + 1)}`
 }
 
-/** The SVG document handed to the rasterizer. */
-export function frameSvg(project: Project, timeMs: number, background: string | null): string {
-  const svgText = exportStaticSvg(project, timeMs)
+/** The SVG document handed to the rasterizer (`setupPose`: Design mode, as `exportStaticSvg`). */
+export function frameSvg(
+  project: Project,
+  timeMs: number,
+  background: string | null,
+  setupPose = false,
+): string {
+  const svgText = exportStaticSvg(project, timeMs, { setupPose })
   return background === null ? svgText : withBackground(svgText, project, background)
 }
 
 /** The PNG of the project at `timeMs`, `scale` times its size, over `background` (null: transparent). */
 export function exportPng(
   project: Project,
-  options: { timeMs: number; scale: number; background: string | null },
+  options: { timeMs: number; scale: number; background: string | null; setupPose?: boolean },
   rasterize: Rasterizer = browserRasterizer,
 ): Promise<Uint8Array> {
   const { width, height } = frameSize(project, options.scale)
-  return rasterize(frameSvg(project, options.timeMs, options.background), width, height)
+  return rasterize(
+    frameSvg(project, options.timeMs, options.background, options.setupPose),
+    width,
+    height,
+  )
 }

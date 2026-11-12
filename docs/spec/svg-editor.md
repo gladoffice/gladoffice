@@ -51,8 +51,8 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
 - **Lazy:** the editor is a lazy chunk (`pageEditors.svg`, `editorSources.svg`); nothing of
   it enters the shell's initial JS (`tools/check-web-build.mjs`). It is not in the idle
   prefetch of the main editors; it is prefetched like Picture (when used before, or on
-  intent). First-open request budget `FIRST_OPEN_REQUESTS.svg`: 12 until measured, then
-  the measured count plus one. Exporters (Lottie, animated SVG, PNG, video, GIF, frame
+  intent). First-open request budget `FIRST_OPEN_REQUESTS.svg`: 14 (measured 13 on
+  2026-11-12, plus one). Exporters (Lottie, animated SVG, PNG, video, GIF, frame
   sequence), the Lottie importer, the export dialog, the easing editor and the shortcuts
   list load on first use.
 - **Editor contract:** `mountEditor(container, context)` returns the `EditorHandle`. The

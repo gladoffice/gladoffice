@@ -9,5 +9,5 @@ import { mountViewer } from '@gladoffice/viewer-kit'
 import { openFont } from './viewer.svelte'
 
 export function mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle> {
-  return mountViewer(container, context, openFont)
+  return mountViewer(container, context, 'font', openFont)
 }

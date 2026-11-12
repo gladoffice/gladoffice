@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The scene operation catalog (docs/spec/scene3d.md, AI and outside agents): the group
- * `ops` with the scene's operations and the group `animation` with the keys, clips and
- * duration (every operation of `SceneDoc.apply`). Its signature is the usage line that
+ * `ops` with the scene's operations, the group `animation` with the keys, clips and
+ * duration, and the group `modelling` with `mesh` and `boolean` (every operation of
+ * `SceneDoc.apply`). Its signature is the usage line that
  * `SceneOpError` names (`OP_USAGE` of `./doc`); the fields are a JSON schema for the
  * guide and for the field check of `applyOps`.
  */
@@ -12,7 +13,7 @@ import { FRAME_RATES } from '../anim/types'
 
 export type SceneOpName = SceneOp['op']
 /** the catalog's groups, as `guide("3d", <group>)` names them */
-export type SceneOpGroup = 'ops' | 'animation'
+export type SceneOpGroup = 'ops' | 'animation' | 'modelling'
 
 const vec3 = (description: string): JsonSchema => ({
   type: 'array',
@@ -260,6 +261,30 @@ const DEFS: Record<SceneOpName, OpDef> = {
     required: [],
     examples: ['{"op":"duration","seconds":4,"fps":30}'],
   },
+  mesh: {
+    group: 'modelling',
+    note: "an edit of a node's mesh: tool (transform, extrude, inset, bevel, loopCut, merge, delete, dissolve, fill, subdivide, flip, recalcNormals, shade), params and the selection it acts on, by the vertex and face numbers of the node's present mesh. A primitive or recipe becomes a plain mesh (a model node) first, in the same step; without edit it only does that",
+    properties: {
+      id: id(),
+      part: { type: 'integer', description: "a model's mesh, from 0 (default 0)" },
+      edit: {
+        type: 'object',
+        description:
+          '{ tool, params?, selection: { mode: "vertex" | "edge" | "face", verts? | edges?: [[a, b]] | faces? } }',
+      },
+    },
+    required: ['id'],
+    examples: [
+      '{"op":"mesh","id":"n1","edit":{"tool":"extrude","params":{"distance":0.5},"selection":{"mode":"face","faces":[2]}}}',
+    ],
+  },
+  boolean: {
+    group: 'modelling',
+    note: 'a becomes one mesh: b joined to it (union), cut from it (subtract) or intersected with it; b is removed',
+    properties: { a: id(), b: id(), mode: { enum: ['union', 'subtract', 'intersect'] } },
+    required: ['a', 'b', 'mode'],
+    examples: ['{"op":"boolean","a":"n1","b":"n2","mode":"subtract"}'],
+  },
 }
 
 /** every operation, in the catalog's order */
@@ -273,6 +298,10 @@ const GROUPS: { name: SceneOpGroup; summary: string }[] = [
   {
     name: 'animation',
     summary: 'animation: keys of the scene clip, model clips, duration and frame rate',
+  },
+  {
+    name: 'modelling',
+    summary: "modelling: edits of a node's mesh (extrude, bevel, loop cut…) and boolean",
   },
 ]
 

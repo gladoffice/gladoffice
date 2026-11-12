@@ -218,13 +218,14 @@ it('Home create cards and template counts are links to their routes', async () =
   for (const card of cards) expect(card.querySelector('a, button')).toBeNull()
   const counts = await vi.waitFor(() => {
     const found = [...target.querySelectorAll<HTMLAnchorElement>('a.card-templates')]
-    expect(found).toHaveLength(3)
+    expect(found).toHaveLength(4)
     return found
   })
   expect(counts.map((link) => link.getAttribute('href'))).toEqual([
     '#/templates?category=presentation',
     '#/templates',
     '#/templates?category=website',
+    '#/templates?category=video',
   ])
   // a modified click is the browser's: no document, no gallery
   for (const link of [cards[3]!, counts[0]!]) {

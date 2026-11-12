@@ -356,7 +356,7 @@ it('the shell control opens bytes in a new background tab and refuses unknown ty
   expect(new TextDecoder().decode(opened.file!.bytes)).toBe('# Hi')
   expect(f.files.fromFile).toHaveBeenCalledTimes(1)
   expect(
-    await control.call('file_open', { name: 'Setup.exe', bytesBase64: btoa('MZ') }),
+    await control.call('file_open', { name: 'Setup.exe', bytesBase64: btoa('MZ\0\0\x90') }),
   ).toMatchObject({ ok: false, code: 'unsupported' })
   expect(f.files.fromFile).toHaveBeenCalledTimes(1)
 })

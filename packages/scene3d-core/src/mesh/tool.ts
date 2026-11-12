@@ -16,10 +16,11 @@ export interface ToolResult {
 export function finish(mesh: EditMesh, selection: MeshSelection, what: string): ToolResult {
   const map = compact(mesh)
   // geometry stores 32-bit floats: keep the mesh to what it can store, so it reads back the same
-  for (let i = 0; i < mesh.positions.length; i++) mesh.positions[i] = Math.fround(mesh.positions[i])
+  for (let i = 0; i < mesh.positions.length; i++)
+    mesh.positions[i] = Math.fround(mesh.positions[i]!)
   for (const f of mesh.faces)
-    if (f.uv) for (let i = 0; i < f.uv.length; i++) f.uv[i] = Math.fround(f.uv[i])
-  const v = (i: number) => (i >= 0 && i < map.length ? map[i] : -1)
+    if (f.uv) for (let i = 0; i < f.uv.length; i++) f.uv[i] = Math.fround(f.uv[i]!)
+  const v = (i: number): number => (i >= 0 && i < map.length ? map[i]! : -1)
   const out: MeshSelection = { mode: selection.mode }
   if (selection.verts) out.verts = selection.verts.map(v).filter((i) => i >= 0)
   if (selection.edges)

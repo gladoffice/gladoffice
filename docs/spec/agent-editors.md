@@ -250,6 +250,8 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   plus `pageIndex` (each page's index, name, role and element count) and a note to read
   another page with `page` (`gives the page in view in full and an index of the others`);
   only a single page over the bound is refused. Decks add each slide's layout, notes and hidden state and the layout list.
+  A video adds its timeline (`video`), and its op group `video`, prompt line and
+  `export_video` tool load only while a video is open ([video.md](video.md), 6).
   Each page shows its page role and each element its role (`title`, `subtitle`,
   `body`, …; template-semantics.md) when it has one, so the model can write the text of
   a role with `setText` without touching its look.

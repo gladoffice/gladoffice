@@ -8,6 +8,8 @@ import {
   saveBook,
   MAX_BOOKS,
 } from '../src/reader-state'
+import { ebookReader } from '../src/reader'
+import { sampleBook } from './fixtures'
 
 describe('reader state', () => {
   beforeEach(() => localStorage.clear())
@@ -83,5 +85,47 @@ describe('reader state', () => {
     } finally {
       Object.defineProperty(globalThis, 'localStorage', original)
     }
+  })
+})
+
+// what the agent reads (docs/spec/viewers.md, AI)
+describe('the reader for the agent', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('the reader describes the file and reads each part', async () => {
+    const book = sampleBook()
+    const reader = ebookReader(async () => book, 'id:book')
+    expect(await reader.info()).toMatchObject({
+      title: 'A Test Book',
+      authors: ['Ada Writer', 'Bo Second'],
+      language: 'en',
+      chapters: 2,
+      parts: ['toc', 'chapter:<n>', 'notes'],
+    })
+    saveBook('id:book', {
+      fraction: 0.5,
+      bookmarks: [{ cfi: 'epubcfi(/6/4!/4/2/1:0)', label: 'Chapter One' }],
+      notes: [{ cfi: 'epubcfi(/6/4!/4/2,/1:0,/1:5)', text: 'It begins', note: 'mine' }],
+    })
+    expect((await reader.read({ part: 'notes', limit: 20_000 })).data).toEqual({
+      read: 0.5,
+      bookmarks: ['Chapter One'],
+      notes: [{ text: 'It begins', note: 'mine' }],
+    })
+    await expect(reader.read({ part: 'chapter:3', limit: 20_000 })).rejects.toThrow(/1 to 2/)
+    await expect(reader.read({ part: 'cover', limit: 20_000 })).rejects.toThrow(/toc/)
+  })
+
+  it('a chapter reads as text and the contents list its chapters', async () => {
+    const reader = ebookReader(async () => sampleBook(), 'id:book')
+    expect((await reader.read({ part: 'toc', limit: 20_000 })).data).toEqual([
+      { title: 'Chapter One', chapter: 1, level: 1 },
+      { title: 'Part B', chapter: 1, level: 2 },
+      { title: 'Chapter Two', chapter: 2, level: 1 },
+    ])
+    const { text } = await reader.read({ part: 'chapter:2', limit: 20_000 })
+    expect(text).toMatch(/^Chapter Two\nParagraph 0: café/)
+    expect(text).toMatch(/The end\.$/)
+    expect(text).not.toMatch(/<|Chapter One/)
   })
 })

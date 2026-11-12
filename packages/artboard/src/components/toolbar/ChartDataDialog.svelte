@@ -1,10 +1,18 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { Plus, X } from 'lucide'
+  import { ClipboardPaste, Plus, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import type { ChartData, ChartElement } from '../../types'
   import { t } from '../../i18n'
-  import { comboLayout, isPie, resizeChartData } from '../../chart/data'
+  import {
+    comboLayout,
+    fillChartData,
+    isPie,
+    parseChartNumber,
+    resizeChartData,
+  } from '../../chart/data'
+  import { mayHoldTable } from '../../slides/paste-route'
+  import { toast } from '../overlays.svelte'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
   import Icon from '../ui/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
@@ -28,12 +36,7 @@
   })
   const pie = $derived(isPie(draft.type))
 
-  const parse = (text: string): number | null => {
-    const v = text.trim().replace(/\s/g, '')
-    if (!v) return null
-    const n = Number(v.includes('.') ? v.replace(/,/g, '') : v.replace(',', '.'))
-    return Number.isFinite(n) ? n : null
-  }
+  const parse = parseChartNumber
   const resize = (rows: number, cols: number) => resizeChartData(draft, rows, cols)
   const removeRow = (i: number) => {
     draft.categories.splice(i, 1)
@@ -41,6 +44,46 @@
       s.values.splice(i, 1)
       s.pointColors?.splice(i, 1)
     }
+  }
+  // Paste data (docs/spec/conversions.md, Slides and Design): a table on the clipboard
+  // replaces the grid; the parser loads on the paste
+  const fillFrom = async (html: string, text: string) => {
+    const { tableFromClipboard } = await import('../../slides/paste-table')
+    const grid = tableFromClipboard(html, text)?.map((row) => row.map((c) => c.text))
+    if (!grid || !fillChartData(draft, grid)) toast(t('No table on the clipboard'))
+  }
+  const pasteData = async () => {
+    let html = ''
+    let text = ''
+    try {
+      if (navigator.clipboard.read) {
+        for (const item of await navigator.clipboard.read()) {
+          if (item.types.includes('text/html'))
+            html ||= await (await item.getType('text/html')).text()
+          if (item.types.includes('text/plain'))
+            text ||= await (await item.getType('text/plain')).text()
+        }
+      } else text = await navigator.clipboard.readText()
+    } catch {
+      // no permission: the paste event needs none
+      toast(
+        t('Press {key} to paste', {
+          key: /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘V' : 'Ctrl+V',
+        }),
+      )
+      return
+    }
+    await fillFrom(html, text)
+  }
+  /** a table pasted into the grid fills it; a single value pastes into its field */
+  const onGridPaste = (e: ClipboardEvent) => {
+    const html = e.clipboardData?.getData('text/html') ?? ''
+    const text = e.clipboardData?.getData('text/plain') ?? ''
+    // the canvas behind the dialog never takes this paste
+    e.stopPropagation()
+    if (!mayHoldTable(html, text)) return
+    e.preventDefault()
+    void fillFrom(html, text)
   }
   const apply = () => {
     const next = $state.snapshot(draft)
@@ -52,7 +95,7 @@
 </script>
 
 <Modal {open} {onClose} title={t('Edit data')} width={640}>
-  <div class="max-h-[60vh] overflow-auto" data-chart-data>
+  <div class="max-h-[60vh] overflow-auto" data-chart-data onpaste={onGridPaste}>
     <table class="w-full border-collapse text-xs">
       <thead>
         <tr>
@@ -204,13 +247,21 @@
         {/each}
       </tbody>
     </table>
-    <button
-      type="button"
-      data-add-category
-      class="mt-1 flex items-center gap-1 rounded px-1.5 py-1 text-xs text-brand-600 hover:bg-brand-50"
-      onclick={() => resize(draft.categories.length + 1, draft.series.length)}
-      ><Icon icon={Plus} size={12} />{t('Add category')}</button
-    >
+    <div class="mt-1 flex gap-2">
+      <button
+        type="button"
+        data-add-category
+        class="flex items-center gap-1 rounded px-1.5 py-1 text-xs text-brand-600 hover:bg-brand-50"
+        onclick={() => resize(draft.categories.length + 1, draft.series.length)}
+        ><Icon icon={Plus} size={12} />{t('Add category')}</button
+      >
+      <button
+        type="button"
+        data-paste-chart-data
+        class="flex cursor-pointer items-center gap-1 rounded px-1.5 py-1 text-xs text-brand-600 hover:bg-brand-50"
+        onclick={pasteData}><Icon icon={ClipboardPaste} size={12} />{t('Paste data')}</button
+      >
+    </div>
   </div>
   {#if !pie}
     <label class="mt-3 flex items-center gap-2 text-xs text-ink-700">

@@ -3,7 +3,7 @@ import type { en } from './en'
 
 export default {
   model: '3D model',
-  editIn3d: 'Edit in 3D editor',
+  editIn3d: 'Upravit v 3D editoru',
   resetView: 'Obnovit pohled',
   wireframe: 'Drátěný model',
   grid: 'Mřížka',
@@ -13,7 +13,7 @@ export default {
   vertices: 'Vrcholy: {count}',
   missing: 'Nenačteno, mimo tento soubor: {names}',
   errorOutside: 'Tento model potřebuje soubory, které v něm nejsou: {names}',
-  errorDecoder: 'Tento model potřebuje dekodér, který není součástí: {names}',
+  errorDecoder: 'Dekodér {names} se nepodařilo načíst.',
   errorUnreadable: 'Tento model nelze přečíst',
   errorWebgl: 'Tento prohlížeč nedokáže zobrazit 3D modely (WebGL není k dispozici)',
   saveFailed: 'Tento model se nepodařilo uložit v tomto formátu',

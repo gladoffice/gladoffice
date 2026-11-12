@@ -31,16 +31,16 @@ function regions(mesh: EditMesh, t: Topology, faces: number[], individual: boole
   for (const f of faces) selected[f] = 1
   let r = 0
   for (const s of faces) {
-    if (region[s] >= 0) continue
+    if (region[s]! >= 0) continue
     region[s] = r
     const stack = [s]
     while (stack.length) {
       const f = stack.pop()!
-      for (let h = t.start[f]; h < t.start[f + 1]; h++) {
-        const tw = t.twin[h]
+      for (let h = t.start[f]!; h < t.start[f + 1]!; h++) {
+        const tw = t.twin[h]!
         if (tw < 0) continue
-        const g = t.face[tw]
-        if (selected[g] && region[g] < 0) {
+        const g = t.face[tw]!
+        if (selected[g] && region[g]! < 0) {
           region[g] = r
           stack.push(g)
         }
@@ -83,33 +83,33 @@ function splitRegions(
   }
   const boundary: number[] = []
   for (let f = 0; f < mesh.faces.length; f++) {
-    const r = region[f]
+    const r = region[f]!
     if (r < 0) continue
-    for (let h = t.start[f]; h < t.start[f + 1]; h++) {
-      const tw = t.twin[h]
-      if (tw < 0 || region[t.face[tw]] !== r) {
+    for (let h = t.start[f]!; h < t.start[f + 1]!; h++) {
+      const tw = t.twin[h]!
+      if (tw < 0 || region[t.face[tw]!] !== r) {
         boundary.push(h)
-        need(r, t.from[h])
-        need(r, t.to[h])
+        need(r, t.from[h]!)
+        need(r, t.to[h]!)
       }
     }
-    if (copyAll(r)) for (const v of mesh.faces[f].v) need(r, v)
+    if (copyAll(r)) for (const v of mesh.faces[f]!.v) need(r, v)
   }
   for (let f = 0; f < mesh.faces.length; f++) {
-    const r = region[f]
-    if (r >= 0) mesh.faces[f].v = mesh.faces[f].v.map((v) => copy.get(r * V + v) ?? v)
+    const r = region[f]!
+    if (r >= 0) mesh.faces[f]!.v = mesh.faces[f]!.v.map((v) => copy.get(r * V + v) ?? v)
   }
   const sides: number[] = []
   for (const h of boundary) {
-    const f = t.face[h]
-    const r = region[f]
-    const a = t.from[h]
-    const b = t.to[h]
+    const f = t.face[h]!
+    const r = region[f]!
+    const a = t.from[h]!
+    const b = t.to[h]!
     sides.push(mesh.faces.length)
     mesh.faces.push({
       v: [a, b, copy.get(r * V + b)!, copy.get(r * V + a)!],
       uv: null,
-      m: mesh.faces[f].m,
+      m: mesh.faces[f]!.m,
     })
   }
   return { copy, boundary, sides, before }
@@ -119,16 +119,16 @@ function splitRegions(
 function sideUvs(mesh: EditMesh, t: Topology, split: Split): void {
   if (!mesh.hasUv) return
   split.boundary.forEach((h, i) => {
-    const f = t.face[h]
-    const k = h - t.start[f]
-    const n = mesh.faces[f].v.length
-    const before = split.before[f]
-    const now = mesh.faces[f]
+    const f = t.face[h]!
+    const k = h - t.start[f]!
+    const n = mesh.faces[f]!.v.length
+    const before = split.before[f]!
+    const now = mesh.faces[f]!
     const a = cornerUv(before, k)
     const b = cornerUv(before, (k + 1) % n)
     const b2 = cornerUv(now, (k + 1) % n)
     const a2 = cornerUv(now, k)
-    mesh.faces[split.sides[i]].uv = [...a, ...b, ...b2, ...a2]
+    mesh.faces[split.sides[i]!]!.uv = [...a, ...b, ...b2, ...a2]
   })
 }
 
@@ -160,25 +160,25 @@ export function extrude(mesh: EditMesh, sel: MeshSelection, p: ExtrudeParams): T
   if (!faces.length) throw new MeshEditError('selection', 'no face is selected')
   const t = topology(out)
   const region = regions(out, t, faces, !!p.individual)
-  const count = Math.max(...faces.map((f) => region[f])) + 1
+  const count = Math.max(...faces.map((f) => region[f]!)) + 1
   // what each region has: open boundary edges only, any boundary at all
   const loose = new Array<boolean>(count).fill(true)
   const bounded = new Array<boolean>(count).fill(false)
   for (const f of faces)
-    for (let h = t.start[f]; h < t.start[f + 1]; h++) {
-      const tw = t.twin[h]
-      if (tw >= 0 && region[t.face[tw]] === region[f]) continue
-      bounded[region[f]] = true
-      if (tw >= 0) loose[region[f]] = false
+    for (let h = t.start[f]!; h < t.start[f + 1]!; h++) {
+      const tw = t.twin[h]!
+      if (tw >= 0 && region[t.face[tw]!] === region[f]) continue
+      bounded[region[f]!] = true
+      if (tw >= 0) loose[region[f]!] = false
     }
-  const sheet = (r: number) => loose[r] && bounded[r]
+  const sheet = (r: number) => loose[r]! && bounded[r]!
   const split = splitRegions(out, t, region, sheet)
   sideUvs(out, t, split)
   // a loose sheet keeps its old faces, reversed, as a bottom
   const bottoms: number[] = []
   for (const f of faces)
-    if (sheet(region[f])) {
-      const b = split.before[f]
+    if (sheet(region[f]!)) {
+      const b = split.before[f]!
       const copy = { v: b.v.slice(), uv: b.uv ? b.uv.slice() : null, m: b.m }
       flipFace(copy)
       bottoms.push(out.faces.length)
@@ -187,20 +187,20 @@ export function extrude(mesh: EditMesh, sel: MeshSelection, p: ExtrudeParams): T
   // directions
   const normal: Vec3[] = Array.from({ length: count }, () => [0, 0, 0])
   for (const f of faces) {
-    const n = newell(out, out.faces[f].v)
-    normal[region[f]] = add(normal[region[f]], n)
+    const n = newell(out, out.faces[f]!.v)
+    normal[region[f]!] = add(normal[region[f]!]!, n)
   }
   const vertexNormal = new Map<number, Vec3>()
   for (const f of faces) {
-    const n = normalize(newell(out, out.faces[f].v))
-    for (const v of out.faces[f].v) vertexNormal.set(v, add(vertexNormal.get(v) ?? [0, 0, 0], n))
+    const n = normalize(newell(out, out.faces[f]!.v))
+    for (const v of out.faces[f]!.v) vertexNormal.set(v, add(vertexNormal.get(v) ?? [0, 0, 0], n))
   }
   const moved = new Set<number>()
   for (const f of faces) {
-    const r = region[f]
-    const rn = normalize(normal[r])
+    const r = region[f]!
+    const rn = normalize(normal[r]!)
     const closed = !bounded[r] || Math.hypot(...rn) === 0
-    for (const v of out.faces[f].v) {
+    for (const v of out.faces[f]!.v) {
       if (moved.has(v)) continue
       moved.add(v)
       const dir = closed ? normalize(vertexNormal.get(v)!) : rn
@@ -236,8 +236,8 @@ function extrudeEdges(mesh: EditMesh, sel: MeshSelection, p: ExtrudeParams): Too
   // the faces' normal at each vertex of the edges
   const vertexNormal = new Map<number, Vec3>()
   for (const h of boundary) {
-    const n = normalize(newell(out, out.faces[t.face[h]].v))
-    for (const v of [t.from[h], t.to[h]])
+    const n = normalize(newell(out, out.faces[t.face[h]!]!.v))
+    for (const v of [t.from[h]!, t.to[h]!])
       vertexNormal.set(v, add(vertexNormal.get(v) ?? [0, 0, 0], n))
   }
   const copy = new Map<number, number>()
@@ -252,10 +252,10 @@ function extrudeEdges(mesh: EditMesh, sel: MeshSelection, p: ExtrudeParams): Too
   }
   const edges: [number, number][] = []
   for (const h of boundary) {
-    const a = t.from[h]
-    const b = t.to[h]
-    const f = out.faces[t.face[h]]
-    const k = h - t.start[t.face[h]]
+    const a = t.from[h]!
+    const b = t.to[h]!
+    const f = out.faces[t.face[h]!]!
+    const k = h - t.start[t.face[h]!]!
     const ua = cornerUv(f, k)
     const ub = cornerUv(f, (k + 1) % f.v.length)
     const a2 = dup(a)
@@ -297,33 +297,33 @@ export function inset(mesh: EditMesh, sel: MeshSelection, p: InsetParams): ToolR
   const into = new Map<number, number>()
   const from = new Map<number, number>()
   for (const h of split.boundary) {
-    const r = region[t.face[h]]
-    if (!into.has(r * V + t.to[h])) into.set(r * V + t.to[h], h)
-    if (!from.has(r * V + t.from[h])) from.set(r * V + t.from[h], h)
+    const r = region[t.face[h]!]!
+    if (!into.has(r * V + t.to[h]!)) into.set(r * V + t.to[h]!, h)
+    if (!from.has(r * V + t.from[h]!)) from.set(r * V + t.from[h]!, h)
   }
   const faceNormals = new Map<number, Vec3>()
   const fn = (f: number) => {
     let n = faceNormals.get(f)
-    if (!n) faceNormals.set(f, (n = normalize(newell(mesh, mesh.faces[f].v))))
+    if (!n) faceNormals.set(f, (n = normalize(newell(mesh, mesh.faces[f]!.v))))
     return n
   }
   for (const [k, c] of split.copy) {
     const hin = into.get(k)
     const hout = from.get(k)
     if (hin === undefined || hout === undefined) continue
-    const v = t.to[hin]
+    const v = t.to[hin]!
     const p0 = pos(mesh, v)
-    const n = normalize(add(fn(t.face[hin]), fn(t.face[hout])))
-    const i0 = normalize(cross(n, normalize(sub(p0, pos(mesh, t.from[hin])))))
-    const i1 = normalize(cross(n, normalize(sub(pos(mesh, t.to[hout]), p0))))
+    const n = normalize(add(fn(t.face[hin]!), fn(t.face[hout]!)))
+    const i0 = normalize(cross(n, normalize(sub(p0, pos(mesh, t.from[hin]!)))))
+    const i1 = normalize(cross(n, normalize(sub(pos(mesh, t.to[hout]!), p0))))
     const den = Math.max(0.05, 1 + dot(i0, i1))
     setPos(out, c, add(p0, scale(add(i0, i1), distance / den)))
   }
   // inner corners get UVs from the face they lie in
   if (out.hasUv)
     for (const f of faces) {
-      const face = out.faces[f]
-      const before = split.before[f]
+      const face = out.faces[f]!
+      const before = split.before[f]!
       face.v.forEach((v, i) => {
         if (v !== before.v[i]) {
           const uv = uvAt(mesh, before, pos(out, v))

@@ -1,0 +1,149 @@
+{
+  "title": "Convert PDF to PNG free, sharp images, no upload | GladOffice",
+  "description": "Save PDF pages as lossless PNG images with crisp text, at 72, 150 or 300 dpi. Choose the pages; several come as one ZIP. Free, in your browser, no upload.",
+  "h1": "Convert PDF to PNG",
+  "lead": "Turn PDF pages into PNG pictures with sharp text and lines, for documentation, slides or design work. The pages are drawn in your browser.",
+  "app": "pdf",
+  "why": {
+    "h2": "Why convert PDF to PNG",
+    "text": "PNG is lossless: text, thin lines and diagrams stay crisp with no blur around the edges. That makes it the better choice than JPG for pages of text, charts, plans and screenshots.",
+    "src": [
+      "general: PNG lossless compression, ISO/IEC 15948"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open your PDF",
+      "text": "Press **Open PDF** on this page, then choose **Open PDF** or drop the `.pdf` file on the window.",
+      "src": [
+        "docs/spec/shell.md › New links (PDF)",
+        "apps/pdf/src/locales/en.json welcome.open, welcome.dropHint"
+      ]
+    },
+    {
+      "title": "Choose Convert › To images",
+      "text": "The Convert to images dialog opens with **PNG** already chosen.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.convert.toImages, dialogs.toImages.title",
+        "apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte (format 'png' by default)"
+      ]
+    },
+    {
+      "title": "Pick a resolution and the pages",
+      "text": "Choose 72, 150 or 300 dpi. Under Pages choose All, Current page, Selected or a Range such as `2-4`.",
+      "src": [
+        "apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte",
+        "apps/pdf/src/locales/en.json dialogs.scope.*"
+      ]
+    },
+    {
+      "title": "Export",
+      "text": "Press **Export** and choose where to save. One page saves as `<name>-<page>.png`; several pages save as `<name>-images.zip`.",
+      "src": [
+        "apps/pdf/src/locales/en.json dialogs.toImages.submit",
+        "apps/pdf/src/app/convert/convertActions.ts toImages"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every pixel exactly as drawn: PNG adds no compression blur.",
+      "src": [
+        "apps/pdf/src/app/convert/convertActions.ts toImages (encodeRgbaAsPng)",
+        "general: PNG lossless compression, ISO/IEC 15948"
+      ]
+    },
+    {
+      "text": "Text, pictures, drawings, comments, stamps and filled form fields, as the page prints.",
+      "src": [
+        "apps/pdf/src/engine/convert/pdfToImages.ts renderPages (annotations, forms, printing)"
+      ]
+    },
+    {
+      "text": "The page's proportions, at the resolution you chose. A Letter page at 300 dpi is 2550 × 3300 pixels.",
+      "src": [
+        "apps/pdf/src/engine/convert/pdfToImages.ts renderPages (scale = dpi / 72)"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG files of full pages are larger than JPG files, most of all for pages with photos.",
+      "src": [
+        "general: PNG lossless versus JPEG lossy file sizes, ISO/IEC 15948 and ISO/IEC 10918"
+      ]
+    },
+    {
+      "text": "The page background is white, not transparent, even where the PDF page has no fill.",
+      "src": [
+        "apps/pdf/src/engine/pdfium/render.ts FPDFBitmap_FillRect background 0xffffffff"
+      ]
+    },
+    {
+      "text": "Text in the picture can no longer be selected or searched.",
+      "src": [
+        "general: PNG stores pixels only, ISO/IEC 15948"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Page images or the pictures inside",
+      "paragraphs": [
+        "To images draws whole pages. If you want only the photos and graphics placed in the PDF, choose Convert › Extract images. It saves each picture in its own format (JPEG photos unchanged, other pictures as PNG), can skip tiny icons and keeps one copy of pictures that repeat. You can also choose **Convert all to PNG** there.",
+        "To copy a single picture, choose the Select tool, click the picture and choose **Copy image** or **Save image as…** from its menu."
+      ],
+      "src": [
+        "docs/spec/editors.md › PDF ribbon (Extract images)",
+        "apps/pdf/src/locales/en.json dialogs.extractImages.*",
+        "docs/spec/editors.md › PDF ribbon (Select picks images too)",
+        "apps/pdf/src/locales/en.json view.copyImage, view.saveImageAs"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is PNG or JPG better for PDF pages?",
+      "a": "PNG for pages of text, tables and drawings, because it keeps edges sharp. JPG for pages that are mostly photos, because the files are much smaller; see [PDF to JPG](convert/pdf-to-jpg).",
+      "src": [
+        "general: PNG and JPEG compared, ISO/IEC 15948 and ISO/IEC 10918"
+      ]
+    },
+    {
+      "q": "Can I get a PNG with a transparent background?",
+      "a": "No. Pages are drawn on white paper, as they print.",
+      "src": [
+        "apps/pdf/src/engine/pdfium/render.ts FPDFBitmap_FillRect background 0xffffffff"
+      ]
+    },
+    {
+      "q": "Which resolution should I choose for printing?",
+      "a": "Choose 300 dpi. 150 dpi, the default, is enough for screens, and 72 dpi gives small previews.",
+      "src": [
+        "apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte (72, 150, 300; default 150)",
+        "general: 300 dpi as a common print resolution"
+      ]
+    },
+    {
+      "q": "How do I save every page as a separate PNG?",
+      "a": "Choose All under Pages and press Export. You get one ZIP file that holds a PNG for each page, numbered by page.",
+      "src": [
+        "apps/pdf/src/app/convert/convertActions.ts toImages (zipSync, <name>-<page>.png)"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "convert/pdf-to-jpg",
+    "convert/png-to-pdf",
+    "convert/pdf-to-pptx",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ]
+}

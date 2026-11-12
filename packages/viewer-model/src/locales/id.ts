@@ -3,7 +3,7 @@ import type { en } from './en'
 
 export default {
   model: 'Model 3D',
-  editIn3d: 'Edit in 3D editor',
+  editIn3d: 'Edit di editor 3D',
   resetView: 'Atur ulang tampilan',
   wireframe: 'Wireframe',
   grid: 'Kisi',
@@ -13,7 +13,7 @@ export default {
   vertices: 'Titik sudut: {count}',
   missing: 'Tidak dimuat, berada di luar file ini: {names}',
   errorOutside: 'Model ini memerlukan file yang tidak ada di dalamnya: {names}',
-  errorDecoder: 'Model ini memerlukan dekoder yang tidak disertakan: {names}',
+  errorDecoder: 'Dekoder {names} tidak dapat dimuat.',
   errorUnreadable: 'Model ini tidak dapat dibaca',
   errorWebgl: 'Browser ini tidak dapat menampilkan model 3D (WebGL tidak tersedia)',
   saveFailed: 'Model ini tidak dapat disimpan dalam format ini',

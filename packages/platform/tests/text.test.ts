@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { decodeText, encodeText, isTextFile } from '../src/text'
+import {
+  decodeText,
+  decodeTextAs,
+  detectLegacyEncoding,
+  encodeText,
+  isTextFile,
+  LEGACY_ENCODING_BY_LANG,
+} from '../src/text'
 
 const bytes = (...values: number[]) => new Uint8Array(values)
 
@@ -25,12 +32,16 @@ describe('text files', () => {
     expect(encodeText('AB', 'utf-16be', true)).toEqual(be)
   })
 
-  it('refuses binary data and text in other encodings', () => {
+  it('binary bytes are still refused', () => {
     expect(decodeText(bytes(0x50, 0x4b, 0x03, 0x04, 0x00, 0x00))).toBeNull()
-    expect(decodeText(bytes(0x63, 0x61, 0x66, 0xe9))).toBeNull()
     expect(isTextFile(bytes(0x00, 0x01, 0x02))).toBe(false)
+    // no NUL, but control bytes everywhere
+    const controls = Uint8Array.from({ length: 400 }, (_, index) => (index % 3 === 0 ? 2 : 0x41))
+    expect(isTextFile(controls)).toBe(false)
     expect(isTextFile(new TextEncoder().encode('# notes'))).toBe(true)
     expect(isTextFile(new Uint8Array())).toBe(true)
+    // a legacy-encoded file is text now
+    expect(isTextFile(bytes(0x63, 0x61, 0x66, 0xe9))).toBe(true)
   })
 
   it('a NUL after the first 8 KB still makes the file binary', () => {
@@ -38,4 +49,89 @@ describe('text files', () => {
     data[8500] = 0
     expect(isTextFile(data)).toBe(false)
   })
+
+  it('GBK, Big5, Shift-JIS and EUC-KR text is detected and decoded', () => {
+    const samples = [
+      ['gb18030', '城市和人口，东京有三千七百万人。这是简体中文的文本。\n'],
+      ['big5', '城市與人口，東京有三千七百萬人。這是繁體中文的文本。\n'],
+      ['shift_jis', 'これは日本語のテキストです。東京の人口はとても多いです。\n'],
+      ['euc-kr', '이것은 한국어 텍스트입니다. 서울은 큰 도시입니다.\n'],
+      ['windows-1252', 'Café crème, naïve façade – déjà vu.\n'],
+    ] as const
+    for (const [encoding, text] of samples) {
+      const encoded = encodeText(text, encoding, false)!
+      const decoded = decodeText(encoded, LEGACY_ENCODING_BY_LANG[langOf(encoding)])
+      expect(decoded, encoding).toEqual({ text, encoding, bom: false })
+    }
+  })
+
+  it('the preferred encoding breaks a tie between legacy encodings', () => {
+    // these bytes decode to plausible CJK in both GBK and Shift-JIS
+    const text = '都市,人口\n東京,37\n'
+    const encoded = encodeText(text, 'shift_jis', false)!
+    expect(detectLegacyEncoding(encoded)).not.toBe('shift_jis')
+    expect(detectLegacyEncoding(encoded, 'shift_jis')).toBe('shift_jis')
+    expect(decodeText(encoded, LEGACY_ENCODING_BY_LANG.ja)?.text).toBe(text)
+    expect(LEGACY_ENCODING_BY_LANG).toMatchObject({
+      zh: 'gb18030',
+      'zh-TW': 'big5',
+      ja: 'shift_jis',
+      ko: 'euc-kr',
+    })
+  })
+
+  it('UTF-16 without a BOM is detected in both byte orders', () => {
+    const le = encodeText('name,city\n名前,東京\n', 'utf-16le', false)
+    const be = encodeText('name,city\n名前,東京\n', 'utf-16be', false)
+    expect(decodeText(le)).toEqual({
+      text: 'name,city\n名前,東京\n',
+      encoding: 'utf-16le',
+      bom: false,
+    })
+    expect(decodeText(be)).toEqual({
+      text: 'name,city\n名前,東京\n',
+      encoding: 'utf-16be',
+      bom: false,
+    })
+  })
+
+  it('a legacy encoding writes back the bytes it read', () => {
+    for (const [encoding, text] of [
+      ['gb18030', '中文文本，€ 和 ASCII。\r\n第二行'],
+      ['big5', '繁體中文，第二行'],
+      ['shift_jis', '日本語ｶﾀｶﾅ ＼'],
+      ['euc-kr', '한국어 텍스트'],
+      ['windows-1252', 'Œuvre – “quoted” €5'],
+    ] as const) {
+      const encoded = encodeText(text, encoding, false)!
+      expect(encoded, encoding).not.toBeNull()
+      const read = decodeTextAs(encoded, encoding)
+      expect(read.text, encoding).toBe(text)
+      expect(encodeText(read.text, encoding, false), encoding).toEqual(encoded)
+    }
+  })
+
+  it('a character the encoding cannot hold makes encodeText return null', () => {
+    expect(encodeText('한국어', 'windows-1252', false)).toBeNull()
+    expect(encodeText('emoji 😀', 'shift_jis', false)).toBeNull()
+    expect(encodeText('ΑΒΓ αβγ', 'big5', false)).not.toBeNull()
+    expect(encodeText('😀', 'gb18030', false)).toBeNull()
+    expect(encodeText('😀', 'utf-8', false)).toEqual(new TextEncoder().encode('😀'))
+  })
+
+  it('decodeTextAs reads the bytes in the named encoding and never fails', () => {
+    expect(decodeTextAs(bytes(0x63, 0x61, 0x66, 0xe9), 'windows-1252').text).toBe('café')
+    expect(decodeTextAs(bytes(0x63, 0x61, 0x66, 0xe9), 'utf-8').text).toBe('caf\ufffd')
+    expect(decodeTextAs(bytes(0xef, 0xbb, 0xbf, 0x41), 'utf-8')).toEqual({
+      text: 'A',
+      encoding: 'utf-8',
+      bom: true,
+    })
+  })
 })
+
+function langOf(encoding: string): string {
+  return (
+    Object.entries(LEGACY_ENCODING_BY_LANG).find(([, value]) => value === encoding)?.[0] ?? 'en'
+  )
+}

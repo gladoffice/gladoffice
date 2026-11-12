@@ -5,9 +5,8 @@
 Phase 2 of the 3D editor ([scene3d.md](scene3d.md), Phase 2, PowerPoint 3D). This part
 covers reading and writing PowerPoint 365's 3D model element in
 `packages/pptx-artboard` (`src/model3d.ts`, `src/model3d-camera.ts`, subpaths
-`@gladoffice/pptx-artboard/model3d` and `/model3d-camera`). No DOM, no rendering and
-nothing in the Slides UI yet: a later lane shows the model in Slides with
-`@gladoffice/scene3d-core/view` and draws the fallback picture with `./render`.
+`@gladoffice/pptx-artboard/model3d` and `/model3d-camera`). No DOM and no rendering;
+the Slides element that uses it is [scene3d-embed.md](scene3d-embed.md).
 
 The engine packages are not changed. `pptx-engine` already keeps the block (see
 [Open and save](#open-and-save)), and its own `addModel3d` (`media-insert.ts`, upstream)
@@ -148,22 +147,24 @@ relationships, contentTypes, parts }`: the block above, new relationship ids abo
 Today, with no engine change:
 
 - **Open:** `pptx-engine` scans `mc:AlternateContent` as one element; the
-  `am3d` graphic frame has no renderer, so the element is the Fallback picture
-  (`parse.ts`, `mc:AlternateContent`), and Slides imports it as a picture in the frame's
-  place. The 3D model shows as its picture.
+  `am3d` graphic frame has no renderer, so the engine's element is the Fallback picture
+  (`parse.ts`, `mc:AlternateContent`). Slides makes a **3D model element** of it
+  ([scene3d-embed.md](scene3d-embed.md), Files): the GLB part, the camera mapped back, and
+  the fallback picture as its poster. A block whose GLB part is missing stays a picture.
 - **Save onto the original** (`savePptxOnto`): the untouched block, its relationships,
   the GLB part and the `glb` content type stay byte for byte, also when other elements
   on the slide change and the slide is written again.
-- **Moved, resized or turned picture:** the engine patches only the branch it modelled
+- **Moved, resized or turned frame:** the engine patches only the branch it modelled
   (the Fallback), which would leave PowerPoint 365 showing the model in its old place.
   `save.ts` (`moveFrame`) now writes such a block with `setModel3dFrame` instead: both
   branches' frames and `am3d:spPr`'s size, everything else as it was.
 - **Deleted:** the engine's resource cleanup drops the block's relationships and the
   GLB and picture parts.
-- **Other edits** to the picture (crop, recolour, effects) save it as an ordinary picture,
-  as for an OLE object's preview ([pptx-mapping.md](pptx-mapping.md)); the model is lost.
-  A Slides 3D element (a later lane) replaces this.
-- **Export of a new deck** (`exportPptx`) has no 3D element to write yet.
+- **Other edits** (a new camera, poster or model) write the block again through the
+  export's writer, with the parts Slides does not edit taken back from the element's
+  `pptx` record; the model is kept.
+- **Export of a new deck** (`exportPptx`) writes a 3D model element with `writeModel3d`
+  ([scene3d-embed.md](scene3d-embed.md), Files).
 
 ## Camera mapping (`src/model3d-camera.ts`)
 

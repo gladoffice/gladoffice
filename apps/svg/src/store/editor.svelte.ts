@@ -476,11 +476,21 @@ export class Editor {
   })
 
   /**
+   * Bone tracks are sampled at the playhead in Animate mode; Design mode shows the setup
+   * pose (svg-bones.md, Editing).
+   */
+  readonly #boneTime: number | null = $derived(
+    this.mode.mode === 'design' ? null : this.playback.currentTime,
+  )
+
+  /**
    * The document as it looks at the playhead: every animated property sampled and the bone
    * matrices folded into the attached parts (`displayProjectAt`, shared with the exports).
    */
   readonly displayProject: Project = $derived.by(() =>
-    displayProjectAt(this.document.project, this.playback.currentTime, this.#posePatch),
+    displayProjectAt(this.document.project, this.playback.currentTime, this.#posePatch, {
+      setupPose: this.#boneTime === null,
+    }),
   )
 
   /** The selected bone, or null. */
@@ -489,10 +499,10 @@ export class Editor {
     return (id !== null && this.document.project.bones?.[id]) || null
   })
 
-  /** Every bone's local values at the playhead (pose preview and IK included). */
+  /** Every bone's local values as shown (pose preview and IK included). */
   readonly displayedPose: Pose = $derived.by(() => {
     const project = this.document.project
-    return project.bones ? poseAt(project, this.playback.currentTime, this.#posePatch) : {}
+    return project.bones ? poseAt(project, this.#boneTime, this.#posePatch) : {}
   })
 
   /** Every bone in the displayed pose at the playhead, parents first. */

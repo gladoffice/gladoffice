@@ -20,6 +20,7 @@ import {
   DirectionalLight,
   DirectionalLightHelper,
   GridHelper,
+  Group,
   HemisphereLight,
   Mesh,
   OrthographicCamera,
@@ -42,8 +43,16 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { materialsOf } from '../io/dispose'
+import type { EditOverlay } from './edit-overlay'
 import type { Gizmo, GizmoMode, OnTransform } from './gizmo'
-import { findNode, lightAndCameraNodes, pickAt, selectionChange, shown } from './pick'
+import {
+  findNode,
+  groundCenterOf,
+  lightAndCameraNodes,
+  pickAt,
+  selectionChange,
+  shown,
+} from './pick'
 import { RIG, shadowFit } from './rig'
 
 export interface SceneViewOptions {
@@ -75,9 +84,30 @@ const DIRECTIONS: Record<ViewDirection, Vector3> = {
 
 type Helper = Object3D & { update?: () => void; dispose(): void }
 
+/** the gizmo's id while it holds edit mode's selection */
+const EDIT_GIZMO = '\u0000edit'
+
+/**
+ * A renderer of its own for a model's KTX2 textures where no view exists yet (the editor
+ * opens its file before its view): `./io` picks the GPU format with it. The textures it
+ * transcodes suit every renderer of this device; `dispose` gives its context back. Throws
+ * without WebGL.
+ */
+export function transcoder(): { renderer: WebGLRenderer; dispose(): void } {
+  const renderer = new WebGLRenderer()
+  return {
+    renderer,
+    dispose() {
+      renderer.dispose()
+      renderer.forceContextLoss()
+    },
+  }
+}
+
 export class SceneView {
   readonly canvas: HTMLCanvasElement
-  private readonly renderer: WebGLRenderer
+  /** the view's renderer, read-only: `./io` transcodes KTX2 textures for it */
+  readonly renderer: WebGLRenderer
   private readonly scene = new Scene()
   private readonly camera = new PerspectiveCamera(45, 1, 0.01, 1000)
   private readonly controls: OrbitControls
@@ -102,10 +132,16 @@ export class SceneView {
   private gizmoMode: GizmoMode | null = null
   private gizmoTool: Gizmo | null = null
   private gizmoLoad: Promise<Gizmo> | null = null
+  /** edit mode (Phase 2: modelling): the gizmo's handle and the overlay's frame hook */
+  private editGizmo: { object: Object3D; onTransform: OnTransform } | null = null
+  private frameHook: ((camera: Camera) => void) | null = null
 
-  /** throws when the browser has no WebGL */
+  /**
+   * Throws when the browser has no WebGL. Without a root the view shows an empty group of
+   * its own (`root`), which a model can join once it is read with the view's renderer.
+   */
   constructor(
-    private readonly model: Object3D,
+    private readonly model: Object3D = new Group(),
     private readonly options: SceneViewOptions = {},
   ) {
     this.renderer = new WebGLRenderer({ antialias: true })
@@ -124,9 +160,7 @@ export class SceneView {
     this.scene.add(this.camera)
     this.setLights(options.lights ?? 'rig')
 
-    this.measure()
-    this.axes = new AxesHelper(options.ground ? 1 : this.radius * 1.2)
-    if (!options.ground) this.axes.position.set(this.center.x, this.floor, this.center.z)
+    this.axes = new AxesHelper(1)
     this.axes.visible = false
     this.scene.add(this.axes)
 
@@ -226,8 +260,22 @@ export class SceneView {
     this.render()
   }
 
+  /** what the view shows */
+  get root(): Object3D {
+    return this.model
+  }
+
+  /**
+   * The whole scene in view. It measures the scene again, so a model added to the root
+   * after the view was made (the viewer loads it with the view's renderer) is framed and
+   * gets axes of its size.
+   */
   resetView() {
-    if (this.options.ground) this.measure()
+    this.measure()
+    if (!this.options.ground) {
+      this.axes.scale.setScalar(this.radius * 1.2)
+      this.axes.position.set(this.center.x, this.floor, this.center.z)
+    }
     this.place(new Vector3(1, 0.7, 1.2).normalize())
   }
 
@@ -397,7 +445,10 @@ export class SceneView {
             this.viewCamera(),
             this.canvas,
             this.scene,
-            (id, transform, done) => this.options.onTransform?.(id, transform, done),
+            (id, transform, done) =>
+              id === EDIT_GIZMO
+                ? this.editGizmo?.onTransform(id, transform, done)
+                : this.options.onTransform?.(id, transform, done),
             (dragging) => (this.controls.enabled = !dragging && !this.looking),
             () => this.render(),
           ),
@@ -417,6 +468,10 @@ export class SceneView {
 
   private updateGizmo() {
     if (!this.gizmoTool) return
+    if (this.editGizmo) {
+      const target = { id: EDIT_GIZMO, object: this.editGizmo.object }
+      return this.gizmoTool.set(this.gizmoMode ?? 'move', this.gizmoMode ? target : null)
+    }
     const id = this.selected[0]
     const object = id ? findNode(this.model, id) : undefined
     this.gizmoTool.set(
@@ -467,6 +522,11 @@ export class SceneView {
     this.canvas.focus()
   }
 
+  /** the view's centre on the ground (y = 0): where a library model is added */
+  groundCenter(): [number, number, number] {
+    return groundCenterOf(this.viewCamera(), this.looking ? undefined : this.controls.target)
+  }
+
   /** the camera the frame is drawn from: the scene camera looked through, fitted to the canvas */
   private viewCamera(): Camera {
     const source = this.looking
@@ -502,8 +562,43 @@ export class SceneView {
         const object = findNode(this.model, id)
         if (object) box.setFromObject(object)
       }
-      this.renderer.render(this.scene, this.viewCamera())
+      const camera = this.viewCamera()
+      this.frameHook?.(camera)
+      this.renderer.render(this.scene, camera)
     })
+  }
+
+  /** edit mode's overlay (scene3d.md, Phase 2: modelling): its module loads on first use */
+  async editOverlay(): Promise<EditOverlay> {
+    const { EditOverlay } = await import('./edit-overlay')
+    return new EditOverlay(
+      {
+        scene: this.scene,
+        canvas: this.canvas,
+        camera: () => this.viewCamera(),
+        render: () => this.render(),
+        color: (token) => this.color(token),
+        setEditGizmo: (target) => {
+          this.editGizmo = target
+          this.updateGizmo()
+          this.render()
+        },
+        onFrame: (hook) => (this.frameHook = hook),
+      },
+      this.options.accent ?? '--accent',
+    )
+  }
+
+  /** a colour token as the canvas's host shows it */
+  private color(token: string): Color {
+    const host = this.canvas.parentElement
+    if (!host) return new Color(0x888888)
+    const probe = document.createElement('span')
+    probe.style.color = `var(${token}, var(--text))`
+    host.append(probe)
+    const color = new Color().setStyle(getComputedStyle(probe).color)
+    probe.remove()
+    return color
   }
 
   dispose() {

@@ -545,4 +545,8 @@ export default {
   'bones.ikDrivenTrack':
     'Opgelost door IK: dit rotatiespoor wordt genegeerd zolang de beperking bestaat',
   'bones.showBones': 'Botten tonen',
+  'bones.load.malformedBones': 'Ignored malformed “project.bones”.',
+  'bones.load.malformedBone': 'Ignored malformed bone “{id}”.',
+  'bones.load.malformedIk': 'Ignored malformed “project.ik”.',
+  'bones.load.malformedIkConstraint': 'Ignored malformed IK constraint {index}.',
 } satisfies Record<EnglishKey, string>

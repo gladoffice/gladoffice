@@ -294,10 +294,10 @@ describe('PowerPoint 3D models', () => {
     expect(readModel3d(block, { slidePath: 'ppt/slides/slide1.xml', relsXml: rels })).toEqual(model)
     // the ISO parts (the fallback picture, the frame around am3d) pass the schemas
     if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
-    // Slides opens it with the fallback picture in the frame's place
+    // Slides opens it as a 3D model in the frame's place (docs/spec/scene3d-embed.md)
     const { doc } = await importPptx(bytes)
-    const picture = doc.pages[0]!.elements.find((e) => e.type === 'image')
-    expect(picture).toMatchObject({ x: 144, y: 72, width: 576, height: 432 })
+    const model3d = doc.pages[0]!.elements.find((e) => e.type === 'model3d')
+    expect(model3d).toMatchObject({ x: 144, y: 72, width: 576, height: 432 })
   })
 
   it('a 3D model in a pptx survives open and save', async () => {
@@ -332,7 +332,7 @@ describe('PowerPoint 3D models', () => {
     const { bytes, model } = await deckWithModel()
     const { doc, source } = await importPptx(bytes)
     const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
-    const picture = doc.pages[0]!.elements.find((e) => e.type === 'image')!
+    const picture = doc.pages[0]!.elements.find((e) => e.type === 'model3d')!
     picture.x += 50
     picture.width += 100
     const after = unzipSync((await savePptxOnto(doc, base)).bytes)

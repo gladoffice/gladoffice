@@ -48,6 +48,14 @@
     down = null
     if (!start || !host || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 4) return
     const box = host.getBoundingClientRect()
+    // edit mode picks the mesh's vertices, edges and faces (editmode/)
+    if (c.editMode)
+      return c.editMode.click(
+        event.clientX - box.left,
+        event.clientY - box.top,
+        event.shiftKey,
+        event.altKey,
+      )
     const id = c.view?.pick(event.clientX - box.left, event.clientY - box.top) ?? null
     c.click(id, event.shiftKey)
   }
@@ -85,12 +93,17 @@
   bind:this={host}
   aria-label={c.t('viewport')}
   role="region"
+  onpointerdowncapture={(event) => host && c.editMode?.pointerdown(event, host)}
   onpointerdown={pointerdown}
   onpointerup={pointerup}
   ondragover={dragover}
   ondragleave={() => (dropping = false)}
   ondrop={drop}
 >
+  {#if c.editMode && c.editModeUi}
+    {@const EditModeUi = c.editModeUi}
+    <EditModeUi session={c.editMode} />
+  {/if}
   {#if failed}
     <p class="s3-failed" role="alert">{c.t('noWebgl')}</p>
   {/if}
@@ -101,6 +114,7 @@
     position: relative;
     flex: 1;
     min-width: 0;
+    min-height: 0;
     overflow: hidden;
     background: var(--canvas);
   }

@@ -7,11 +7,13 @@
  * one (`endLive`). A gizmo drag moves the node live in the view, which puts it back on
  * release, and becomes one `transform` operation.
  */
+import type { Component } from 'svelte'
 import type { Params } from '@gladoffice/i18n'
 import type { OfficeFile } from '@gladoffice/platform'
 import {
   lookThrough,
   recipeOf,
+  type ApplyOptions,
   type CameraType,
   type GizmoMode,
   type LightType,
@@ -29,6 +31,7 @@ import {
   type Vec3,
   type ViewDirection,
 } from './core'
+import type { EditSession } from './editmode/session.svelte'
 import { en, text, uiLang, type Key, type Strings } from './i18n'
 
 export type Tool = 'select' | 'move' | 'rotate' | 'scale'
@@ -51,6 +54,9 @@ export interface ModelFile {
   bytes: Uint8Array
   name: string
 }
+
+/** the timeline's handle (`./timeline`, loaded on first open: a type only here) */
+export type TimelineHandle = import('./timeline').TimelineHandle
 
 const baseName = (name: string) => name.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, '')
 
@@ -82,8 +88,20 @@ export class SceneController {
   lang = $state('en')
   /** the document's name without its extension (pictures are named after it) */
   title = 'Untitled'
+  /** edit mode and its overlay UI (editmode/, imported when first entered; scene3d.md, Phase 2: modelling) */
+  editMode = $state.raw<EditSession | null>(null)
+  editModeUi = $state.raw<Component<{ session: EditSession }> | null>(null)
   /** the shell's export (`EditorContext.exportFile`) */
   exportFile: (file: OfficeFile) => Promise<boolean> = async () => false
+
+  /* ---------- the timeline (scene3d.md, Phase 2: animation › Timeline) ---------- */
+  /** the panel under the viewport is shown */
+  timelineOpen = $state(false)
+  /** the mounted timeline, once it was first opened (TimelinePanel.svelte mounts it) */
+  timeline = $state.raw<TimelineHandle | null>(null)
+  private poseTimer: ReturnType<typeof setTimeout> | undefined
+  /** the scene has keys or model clips: Export video has something to show */
+  animated = $state(false)
 
   private nodes = new Map<string, { node: SceneNode; parent: SceneNode | null }>()
   private chain: Promise<void> = Promise.resolve()
@@ -108,6 +126,8 @@ export class SceneController {
   refresh() {
     this.tree = this.doc.describe()
     this.settings = this.doc.scene
+    const animation = this.doc.describeAnimation()
+    this.animated = animation.tracks.length > 0 || animation.clips.some((clip) => !clip.scene)
     this.nodes.clear()
     const walk = (list: SceneNode[], parent: SceneNode | null) => {
       for (const node of list) {
@@ -120,6 +140,7 @@ export class SceneController {
     if (kept.length !== this.selection.length) this.selection = kept
     if (this.lookingThrough && !this.nodes.has(this.lookingThrough)) this.lookThrough(null)
     this.syncView()
+    this.editMode?.refresh()
     this.onState()
   }
 
@@ -280,6 +301,25 @@ export class SceneController {
     void this.edit([{ op: 'transform', id, ...transform }], this.t('opTransform'))
   }
 
+  toggleTimeline() {
+    this.timelineOpen = !this.timelineOpen
+  }
+
+  /** Auto key: every edit's options while the open timeline has it on (`{ autoKey: time }`) */
+  applyOptions(): ApplyOptions {
+    return this.timelineOpen ? (this.timeline?.state.applyOptions() ?? {}) : {}
+  }
+
+  /**
+   * The timeline posed the scene (scrub, play, a frame step): the view draws it now; the
+   * panels read the posed values a moment later, not on every frame of playing.
+   */
+  posed() {
+    this.view?.refresh()
+    clearTimeout(this.poseTimer)
+    this.poseTimer = setTimeout(() => this.refresh(), 100)
+  }
+
   /* ---------- editing ---------- */
 
   /** run `task` after every edit before it; an error shows in the toolbar */
@@ -300,7 +340,7 @@ export class SceneController {
     this.message = ''
     return this.run(async () => {
       this.liveKey = null
-      await this.doc.apply(ops, label)
+      await this.doc.apply(ops, label, this.applyOptions())
     })
   }
 
@@ -318,7 +358,7 @@ export class SceneController {
       this.pendingLive = null
       if (this.liveKey === next.key) this.doc.undo()
       this.liveKey = null
-      await this.doc.apply(next.ops, next.label)
+      await this.doc.apply(next.ops, next.label, this.applyOptions())
       this.liveKey = next.key
     })
   }
@@ -382,7 +422,9 @@ export class SceneController {
   async addModels(files: ModelFile[]) {
     for (const file of files) {
       try {
-        const asset = await this.doc.addAsset(file.bytes, file.name)
+        // the view's renderer reads KTX2 textures
+        const renderer = this.view?.renderer
+        const asset = await this.doc.addAsset(file.bytes, file.name, renderer ? { renderer } : {})
         await this.add({ kind: 'model', asset, name: baseName(file.name) })
       } catch (error) {
         this.message = this.t('cannotOpenModel', {
@@ -556,7 +598,43 @@ export class SceneController {
     return this.edit(ops, this.t('opTransform'))
   }
 
+  /* ---------- modelling (scene3d.md, Phase 2: modelling) ---------- */
+
+  /** Tab, or Edit mesh: edit mode on the selected mesh node, or back to objects */
+  async toggleEditMode() {
+    if (this.editMode) return this.leaveEditMode()
+    const { enterEditMode } = await import('./editmode')
+    await enterEditMode(this)
+  }
+
+  leaveEditMode() {
+    this.editMode?.close()
+    this.editMode = null
+  }
+
+  /** two mesh nodes selected: Boolean can join, cut or intersect them */
+  get canBoolean(): boolean {
+    return (
+      this.selection.length === 2 &&
+      this.selection.every((id) =>
+        ['primitive', 'recipe', 'model'].includes(this.find(id)?.kind ?? ''),
+      )
+    )
+  }
+
+  /** the second selected node joined to, cut from or intersected with the first, which keeps the result */
+  async boolean(mode: 'union' | 'subtract' | 'intersect') {
+    const [a, b] = this.selection
+    if (!a || !b || !this.canBoolean) return
+    await this.edit([{ op: 'boolean', a, b, mode }], this.t('opBoolean'))
+    if (this.nodes.has(a)) this.select([a])
+  }
+
   dispose() {
+    this.leaveEditMode()
     this.stop()
+    clearTimeout(this.poseTimer)
+    this.timeline?.dispose()
+    this.timeline = null
   }
 }

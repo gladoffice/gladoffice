@@ -98,6 +98,22 @@ export interface OpRecord {
   index?: number
   /** makeRamp: the shades, darkest first */
   colors?: string[]
+  /** addAudioClip: the clip's length, ms */
+  duration?: number
+}
+
+/** audio a host read for an op before the batch runs (video-ops.ts addAudioClip) */
+export interface ResolvedAudio {
+  /** audio bytes as a data URL */
+  src: string
+  name: string
+  /** ms; unknown where the host cannot decode it (the CLI measures WAV only) */
+  duration?: number
+}
+
+/** what a host gives a batch beyond the document: audio it read, by `piece:<id>` or `file:<path>` */
+export interface OpContext {
+  audio?: ReadonlyMap<string, ResolvedAudio>
 }
 
 interface Located {

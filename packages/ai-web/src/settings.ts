@@ -144,6 +144,8 @@ export const EDITOR_THINKS: Readonly<Record<AgentDomain, boolean>> = Object.free
   scene3d: true,
   // path data, coordinates and keyframes are numbers, like code (docs/spec/svg-editor.md)
   svg: true,
+  // answers from a file's facts (docs/spec/viewers.md, AI)
+  viewer: true,
 })
 
 /** DeepSeek's own API: it thinks unless told not to (docs/spec/ai.md, Thinking). */

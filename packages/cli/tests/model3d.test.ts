@@ -10,6 +10,7 @@ import { injectLibrary, injectRecipes, LIBRARY_CHAIR } from './scene-helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const ANIMATION_OPS = ['key', 'unkey', 'retime', 'clip', 'clipRemove', 'duration']
+const MODELLING_OPS = ['mesh', 'boolean']
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
 
 function writeOps(dir: string, ops: unknown[], name = 'ops.json') {
@@ -327,20 +328,28 @@ describe('scene command', () => {
     const dir = tempDir()
     const all = await run(['guide', '3d'], { cwd: dir, env })
     expect(all.code).toBe(0)
-    for (const topic of ['ops:', 'animation:', 'recipe:', 'gallery:'])
+    for (const topic of ['ops:', 'animation:', 'modelling:', 'recipe:', 'gallery:'])
       expect(all.stdout).toContain(topic)
     const ops = await run(['guide', '3d', 'ops'], { cwd: dir, env })
     const animation = await run(['guide', '3d', 'animation'], { cwd: dir, env })
+    const modelling = await run(['guide', '3d', 'modelling'], { cwd: dir, env })
     expect(animation.code).toBe(0)
     expect(animation.stdout).toContain('scene clip')
+    expect(modelling.stdout).toContain('{ tool: "extrude"')
+    const texts = { ops: ops.stdout, animation: animation.stdout, modelling: modelling.stdout }
+    const groupOf = (op: string) =>
+      ANIMATION_OPS.includes(op) ? 'animation' : MODELLING_OPS.includes(op) ? 'modelling' : 'ops'
     for (const op of Object.keys(OP_USAGE)) {
       const usage = `${op} ${OP_USAGE[op as keyof typeof OP_USAGE]}`
-      // each operation is in its own group's guide
-      expect(ANIMATION_OPS.includes(op) ? animation.stdout : ops.stdout).toContain(usage)
-      expect(ANIMATION_OPS.includes(op) ? ops.stdout : animation.stdout).not.toContain(usage)
+      // each operation is in its own group's guide, and only there
+      for (const [name, text] of Object.entries(texts))
+        if (name === groupOf(op)) expect(text).toContain(usage)
+        else expect(text).not.toContain(usage)
     }
     const group = await cli(['guide', '3d', 'animation'], dir)
     expect(group.json().detail.ops.map((e: { op: string }) => e.op)).toEqual(ANIMATION_OPS)
+    const meshGroup = await cli(['guide', '3d', 'modelling'], dir)
+    expect(meshGroup.json().detail.ops.map((e: { op: string }) => e.op)).toEqual(MODELLING_OPS)
     expect((await run(['guide', '3d', 'recipe'], { cwd: dir, env })).stdout).toContain(
       'A recipe is plain JSON',
     )

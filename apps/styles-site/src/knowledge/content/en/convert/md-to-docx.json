@@ -1,0 +1,151 @@
+{
+  "title": "Convert Markdown to Word DOCX free, with equations | GladOffice",
+  "description": "Turn a Markdown file into a Word document in your browser. Headings, tables, code, LaTeX formulas and Mermaid diagrams come across. No upload.",
+  "h1": "Convert Markdown to DOCX",
+  "lead": "Turn a Markdown file into a Word document with real headings, tables and equations. The conversion runs in your browser.",
+  "app": "text",
+  "why": {
+    "h2": "Why convert Markdown to DOCX",
+    "text": "Markdown is quick to write and is the format of README files, notes and many AI answers. Readers outside software teams, reviewers who track changes, and many submission forms expect a Word document.",
+    "src": [
+      "general: Markdown (CommonMark) use for documentation and notes"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open Code & Text",
+      "text": "Press **Open Code & Text** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Open the Markdown file",
+      "text": "Choose File › Open…, or drop the `.md` file on the window. You can also paste Markdown into a new document.",
+      "src": [
+        "apps/web/src/file-kind.ts markdownEditors",
+        "docs/spec/editors.md › Code & Text › Naming a new document"
+      ]
+    },
+    {
+      "title": "Export as Word",
+      "text": "Choose File › Export as Word… and pick where to save the `.docx`.",
+      "src": [
+        "apps/code/src/strings.ts exportWord",
+        "docs/spec/editors.md › Code & Text › Export as Word"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Headings as Word headings, levels 1 to 6.",
+      "src": [
+        "packages/markdown-docx/src/docx.ts walkBlock heading"
+      ]
+    },
+    {
+      "text": "Bulleted, numbered and task lists, block quotes in Word's Quote style, and tables.",
+      "src": [
+        "packages/markdown-docx/src/docx.ts walkBlock bulletList, orderedList, taskList, blockquote, table"
+      ]
+    },
+    {
+      "text": "Code blocks in a monospaced font on a shaded background.",
+      "src": [
+        "packages/markdown-docx/src/docx.ts CODE_FONT, CODE_FILL"
+      ]
+    },
+    {
+      "text": "Inline and display LaTeX formulas as editable Word equations.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Export as Word"
+      ]
+    },
+    {
+      "text": "Mermaid and WaveDrom diagrams as pictures, drawn as in the preview.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Export as Word"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Pictures linked by an address become their alt text; only pictures stored in the file as data are embedded. Nothing is fetched.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Export as Word"
+      ]
+    },
+    {
+      "text": "A formula the converter cannot read keeps its LaTeX source as text.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Export as Word",
+        "packages/markdown-docx/src/docx.ts blockMath"
+      ]
+    },
+    {
+      "text": "Task list boxes become the characters ☐ and ☑, not clickable boxes.",
+      "src": [
+        "packages/markdown-docx/src/docx.ts walkList taskItem"
+      ]
+    },
+    {
+      "text": "A diagram that cannot be drawn stays a code block.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Export as Word"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Edit it as a document first",
+      "paragraphs": [
+        "To change the layout before you save a Word file, open the Markdown with File › Open with › Document. The [Document app](apps/doc) shows it as a formatted document; File › Save As… › Word Document (.docx) then writes the DOCX, and Save on the Markdown tab keeps writing Markdown."
+      ],
+      "src": [
+        "apps/web/src/file-kind.ts markdownEditors",
+        "docs/spec/docs-markdown-ui.md",
+        "apps/docs/src/web/save-as.ts docsSaveFormats"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Are LaTeX formulas converted to Word equations?",
+      "a": "Yes. Inline and display formulas become Word equations you can edit in Word. A formula outside the supported LaTeX keeps its source text.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Export as Word"
+      ]
+    },
+    {
+      "q": "Do Mermaid diagrams work?",
+      "a": "Yes. Mermaid and WaveDrom code blocks become centred pictures, as sharp vector graphics with a PNG fallback for older Word versions.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Export as Word"
+      ]
+    },
+    {
+      "q": "Why are some pictures missing?",
+      "a": "Pictures linked by a web address or a file path are not loaded, so they become their alt text. Pictures stored in the Markdown as data URLs are embedded.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Export as Word"
+      ]
+    },
+    {
+      "q": "Can I convert the Word file back to Markdown?",
+      "a": "Yes; see [DOCX to Markdown](convert/docx-to-md).",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_md"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/html-to-docx",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/docx"
+  ]
+}

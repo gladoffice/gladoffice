@@ -75,8 +75,10 @@ packages/templates/.render/
 # (docs/spec/i18n.md → Traditional Chinese)
 /apps/code/src/i18n/zh-TW.ts
 /apps/music/src/i18n/zh-TW.ts
+/apps/scene3d/src/locales/zh-TW.ts
 /apps/svg/src/i18n/zh-TW.ts
 /packages/music-library/src/i18n/zh-TW.ts
+/packages/viewer-model/src/locales/zh-TW.ts
 /apps/pdf/src/locales/zh-TW.json
 /apps/sheets/src/chrome/i18n/zh-TW.ts
 /apps/sheets/src/renderer/i18n/ai/zh-TW.ts
@@ -94,6 +96,16 @@ packages/templates/.render/
 /packages/artboard/src/i18n/locales/zh-TW.ts
 /packages/cutout/src/locales/zh-TW.ts
 /packages/picture-editor/src/locales/zh-TW.ts
+/packages/ebook/src/locales/zh-TW.ts
+/packages/viewer-archive/src/locales/zh-TW.ts
+/packages/viewer-font/src/locales/zh-TW.ts
+/packages/viewer-hex/src/locales/zh-TW.ts
+/packages/viewer-email/src/locales/zh-TW.ts
+/packages/viewer-calendar/src/locales/zh-TW.ts
+/packages/viewer-notebook/src/locales/zh-TW.ts
+/packages/viewer-video/src/locales/zh-TW.ts
+/packages/viewer-model/src/locales/zh-TW.ts
+/apps/audio/src/locales/zh-TW.ts
 /packages/docs-core/src/i18n/ai/zh-TW.ts
 /packages/docs-core/src/i18n/app/zh-TW.ts
 /packages/docs-core/src/i18n/editor/zh-TW.ts
