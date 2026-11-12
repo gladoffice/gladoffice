@@ -37,8 +37,8 @@ export const FIRST_OPEN_REQUESTS = {
   code: 21,
   music: 25,
   picture: 20,
-  // the SVG editor (svg-editor.md, Shell): at most 12 until first measured
-  svg: 12,
+  // the SVG editor (svg-editor.md, Shell): measured 13 on 2026-11-12, plus one
+  svg: 14,
   // the viewers and Audio (viewers.md, Budgets): at most 12 until first measured
   audio: 12,
   ebook: 12,
