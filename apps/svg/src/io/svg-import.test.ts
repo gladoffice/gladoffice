@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
+import { bone, boneTrack, group, makeProject, rect } from '../bones/testing'
+import { applyMatrix, getNodeWorldMatrix } from '../model/geometry'
+import { exportAnimatedSvg } from './animated-svg-export'
 import { importSvg } from './svg-import'
 
 describe('importSvg', () => {
@@ -421,5 +424,55 @@ describe('importSvg', () => {
 
   it('rejects malformed SVG with a friendly error', () => {
     expect(() => importSvg('<svg><rect></svg>')).toThrow(/Unable to import SVG/)
+  })
+
+  it('bone wrapper groups are dropped when a file is imported without its metadata', () => {
+    const project = makeProject({
+      bones: [bone('hip', null, 100, 100, 15, 0), bone('thigh', 'hip', 0, 0, 90, 50)],
+      nodes: [
+        rect('torso', { x: 80, y: 60 }, 'hip'),
+        rect('loose', { x: 10, y: 10 }),
+        group('legGroup', ['thighPart'], { x: 5, y: 7, rotation: 10 }, 'hip'),
+        rect('thighPart', { x: 90, y: 100, rotation: 20 }, 'thigh'),
+      ],
+      rootIds: ['torso', 'loose', 'legGroup'],
+      tracks: [
+        boneTrack('hip', 'rotation', [
+          [0, 15],
+          [1000, 40],
+        ]),
+      ],
+    })
+    const svg = exportAnimatedSvg(project, { loop: true })
+    expect(svg).toContain('data-gladoffice-bone')
+
+    const imported = importSvg(svg).project
+    const byName = (name: string) =>
+      Object.values(imported.nodes).find((node) => node.name === name)!
+    // only the document's own nodes: no group per wrapper
+    expect(
+      Object.values(imported.nodes)
+        .map((node) => node.name)
+        .sort(),
+    ).toEqual(['legGroup', 'loose', 'thighPart', 'torso'].sort())
+    expect(imported.rootIds.map((id) => imported.nodes[id].name)).toEqual([
+      'torso',
+      'loose',
+      'legGroup',
+    ])
+    const legGroup = byName('legGroup')
+    expect(legGroup.type === 'group' && legGroup.children).toEqual([byName('thighPart').id])
+    // the artwork looks as in the setup pose
+    for (const name of ['torso', 'loose', 'legGroup', 'thighPart']) {
+      const source = getNodeWorldMatrix(project, name)
+      const opened = getNodeWorldMatrix(imported, byName(name).id)
+      for (const point of [
+        { x: 0, y: 0 },
+        { x: 40, y: 20 },
+      ]) {
+        expect(applyMatrix(opened, point).x).toBeCloseTo(applyMatrix(source, point).x, 4)
+        expect(applyMatrix(opened, point).y).toBeCloseTo(applyMatrix(source, point).y, 4)
+      }
+    }
   })
 })

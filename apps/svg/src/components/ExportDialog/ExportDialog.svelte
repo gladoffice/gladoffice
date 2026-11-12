@@ -6,10 +6,13 @@
   import { exportLottie } from '../../io/lottie-export'
   import { exportPng, frameSize, frameSvg } from '../../io/png-export'
   import { exportStaticSvg } from '../../io/svg-export'
+  import { msg } from '../../i18n'
   import type { Project } from '../../model/types'
   import { getEditor } from '../../store/editor.svelte'
 
-  type ExportFormat = 'animated-svg' | 'static-svg' | 'png' | 'lottie'
+  /** Formats rendered frame by frame (docs/spec/svg-editor.md, Export). */
+  type MediaFormat = 'mp4' | 'webm' | 'gif' | 'frames'
+  type ExportFormat = 'animated-svg' | 'static-svg' | 'png' | 'lottie' | MediaFormat
   type BackgroundMode = 'project' | 'transparent' | 'custom'
 
   const FORMAT_DETAILS: Record<
@@ -24,6 +27,30 @@
     'static-svg': { extension: '.svg', mimeType: 'image/svg+xml', labelKey: 'export.staticSvg' },
     png: { extension: '.png', mimeType: 'image/png', labelKey: 'export.png' },
     lottie: { extension: '.json', mimeType: 'application/json', labelKey: 'export.lottie' },
+    mp4: { extension: '.mp4', mimeType: 'video/mp4', labelKey: 'export.video.mp4' },
+    webm: { extension: '.webm', mimeType: 'video/webm', labelKey: 'export.video.webm' },
+    gif: { extension: '.gif', mimeType: 'image/gif', labelKey: 'export.gif' },
+    frames: { extension: '.zip', mimeType: 'application/zip', labelKey: 'export.frames' },
+  }
+
+  const MEDIA_FORMATS = new Set<ExportFormat>(['mp4', 'webm', 'gif', 'frames'])
+
+  function isMediaFormat(format: ExportFormat): format is MediaFormat {
+    return MEDIA_FORMATS.has(format)
+  }
+
+  /** Video and GIF frames have no transparency: a see-through ground is drawn as white. */
+  function isTransparent(color: string): boolean {
+    const text = color.trim()
+    return (
+      /^transparent$/i.test(text) ||
+      /^#(?:[\da-f]{3}0|[\da-f]{6}00)$/i.test(text) ||
+      /^rgba?\(.*[,/]\s*0*(?:\.0*)?%?\s*\)$/i.test(text)
+    )
+  }
+
+  function isAbort(error: unknown): boolean {
+    return error instanceof DOMException && error.name === 'AbortError'
   }
 
   const FORMATS = Object.keys(FORMAT_DETAILS) as ExportFormat[]
@@ -39,7 +66,7 @@
   }
 
   function filenameWithExtension(filename: string, extension: string, untitled: string): string {
-    const stem = filename.trim().replace(/\.(json|svg|png)$/i, '')
+    const stem = filename.trim().replace(/\.(json|svg|png|mp4|webm|gif|zip)$/i, '')
     return `${filenameStem(stem, untitled)}${extension}`
   }
 
@@ -103,6 +130,17 @@
   let backgroundMode = $state<BackgroundMode>('project')
   let customBackground = $state(untrack(() => project.background))
   let busy = $state(false)
+  let fps = $state(untrack(() => project.fps))
+  /** The frame export in progress: the footer shows it with Cancel. */
+  let progress = $state<{ frame: number; total: number; realtime: boolean } | null>(null)
+  let cancelExport: AbortController | null = null
+
+  /** Video, GIF and frame sequence need something that moves. */
+  const animated = $derived(project.tracks.some((track) => track.keyframes.length > 0))
+  const media = $derived(isMediaFormat(format))
+  const frameRate = $derived(
+    Number.isFinite(fps) && fps >= 1 ? Math.min(120, Math.round(fps)) : project.fps,
+  )
 
   const lottieExport = $derived(exportLottie(project))
   const pngBackground = $derived(
@@ -113,7 +151,10 @@
         : project.background,
   )
   const contents = $derived.by(() => {
-    if (format === 'animated-svg') return exportAnimatedSvg(project, { loop })
+    // video, GIF and frames preview as the animation they render
+    if (format === 'animated-svg' || isMediaFormat(format)) {
+      return exportAnimatedSvg(project, { loop: format === 'animated-svg' ? loop : true })
+    }
     if (format === 'static-svg') return exportStaticSvg(project, currentTime)
     if (format === 'png') return frameSvg(project, currentTime, pngBackground)
     return JSON.stringify(lottieExport.lottie, null, 2)
@@ -155,9 +196,74 @@
     )
   }
 
+  /**
+   * Video, GIF or frame sequence: the exporter loads on first use and renders frame by
+   * frame while the footer shows the progress; Cancel saves nothing.
+   */
+  async function saveMedia(chosen: MediaFormat) {
+    busy = true
+    status = ''
+    const abort = new AbortController()
+    cancelExport = abort
+    progress = { frame: 0, total: 0, realtime: false }
+    const onProgress = (frame: number, total: number, realtime = false) => {
+      if (!abort.signal.aborted) progress = { frame, total, realtime }
+    }
+    try {
+      let file: { bytes: Uint8Array; mimeType: string; extension: string }
+      let notice: string | undefined
+      if (chosen === 'frames') {
+        const { exportFrameSequence } = await import('../../io/frames-export')
+        const bytes = await exportFrameSequence(project, {
+          scale: pngScale,
+          fps: frameRate,
+          background: pngBackground,
+          signal: abort.signal,
+          onProgress,
+        })
+        file = { bytes, mimeType: FORMAT_DETAILS.frames.mimeType, extension: 'zip' }
+      } else {
+        const video = await import('../../io/video-export')
+        try {
+          const result = await video.exportVideo(project, {
+            format: chosen,
+            scale: pngScale,
+            fps: frameRate,
+            background: pngBackground && !isTransparent(pngBackground) ? pngBackground : null,
+            signal: abort.signal,
+            onProgress,
+          })
+          file = result
+          notice = result.notice
+        } catch (error) {
+          if (!(error instanceof video.VideoUnsupportedError)) throw error
+          status = t(error.key)
+          return
+        }
+      }
+      if (abort.signal.aborted) return
+      progress = null
+      const name = filenameWithExtension(filename, `.${file.extension}`, t('export.untitled'))
+      const written = await editor.host.exportFile({
+        name,
+        bytes: file.bytes,
+        mimeType: file.mimeType,
+      })
+      status = written ? t('export.saved', { name }) : ''
+      if (written && notice) editor.showToast(msg(notice))
+    } catch (error) {
+      status = isAbort(error) ? '' : t('export.saveFailed')
+    } finally {
+      busy = false
+      progress = null
+      cancelExport = null
+    }
+  }
+
   /** Through the shell: its save picker, a download, or the desktop dialog. */
   async function save() {
     if (busy) return
+    if (isMediaFormat(format)) return saveMedia(format)
     busy = true
     const name = filenameWithExtension(filename, details.extension, t('export.untitled'))
     try {
@@ -215,7 +321,7 @@
           role="tab"
           aria-selected={format === option}
           class={format === option ? 'is-active' : undefined}
-          disabled={busy}
+          disabled={busy || (MEDIA_FORMATS.has(option) && !animated)}
           onclick={() => chooseFormat(option)}>{t(FORMAT_DETAILS[option].labelKey)}</button
         >
       {/each}
@@ -228,7 +334,7 @@
           <input type="text" bind:value={filename} spellcheck="false" disabled={busy} />
         </label>
 
-        {#if format === 'png'}
+        {#if format === 'png' || media}
           <div class="export-video-field">
             <span>{t('export.png.scale')}</span>
             <div class="export-segmented" role="radiogroup" aria-label={t('export.png.scale')}>
@@ -265,6 +371,13 @@
               {/if}
             </div>
           </div>
+
+          {#if media}
+            <label class="export-filename-field">
+              <span>{t('export.fps')}</span>
+              <input type="number" min="1" max="120" step="1" bind:value={fps} disabled={busy} />
+            </label>
+          {/if}
 
           <div class="export-file-meta">
             <span>{t('export.png.output')}</span>
@@ -308,29 +421,48 @@
     </div>
 
     <footer class="export-dialog-footer">
-      <span class="export-dialog-status" role="status">{status}</span>
-      <div>
-        <button
-          class="export-action-secondary"
-          type="button"
-          disabled={format === 'png'}
-          onclick={() => {
-            void copyText(contents)
-              .then(() => {
-                status = t('export.copied')
+      {#if progress}
+        <!-- empty until the exporter has loaded and planned the frames -->
+        <span class="export-dialog-status" role="status"
+          >{progress.total > 0
+            ? t(progress.realtime ? 'export.progressRealtime' : 'export.progress', {
+                n: progress.frame,
+                total: progress.total,
               })
-              .catch(() => {
-                status = t('export.copyFailed')
-              })
-          }}>{t('export.copy')}</button
+            : ''}</span
         >
-        <button
-          class="export-action-primary"
-          type="button"
-          disabled={busy}
-          onclick={() => void save()}>{t('export.download')}</button
-        >
-      </div>
+        <div>
+          <button
+            class="export-action-secondary"
+            type="button"
+            onclick={() => cancelExport?.abort()}>{t('export.cancel')}</button
+          >
+        </div>
+      {:else}
+        <span class="export-dialog-status" role="status">{status}</span>
+        <div>
+          <button
+            class="export-action-secondary"
+            type="button"
+            disabled={format === 'png' || media}
+            onclick={() => {
+              void copyText(contents)
+                .then(() => {
+                  status = t('export.copied')
+                })
+                .catch(() => {
+                  status = t('export.copyFailed')
+                })
+            }}>{t('export.copy')}</button
+          >
+          <button
+            class="export-action-primary"
+            type="button"
+            disabled={busy}
+            onclick={() => void save()}>{t('export.download')}</button
+          >
+        </div>
+      {/if}
     </footer>
   </section>
 </div>

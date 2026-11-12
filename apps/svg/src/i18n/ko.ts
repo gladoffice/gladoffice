@@ -290,6 +290,18 @@ export default {
   'export.png.backgroundCustom': '사용자 지정 색상',
   'export.png.backgroundColorAria': '사용자 지정 배경 색상',
   'export.png.output': '출력',
+  'export.video.mp4': 'Video (MP4)',
+  'export.video.webm': 'Video (WebM)',
+  'export.gif': 'Animated GIF',
+  'export.frames': 'Frame sequence (ZIP)',
+  'export.fps': 'Frames per second',
+  'export.progress': 'Frame {n} of {total}',
+  'export.progressRealtime': 'Recording in real time, frame {n} of {total}',
+  'export.cancel': 'Cancel',
+  'export.video.unsupported':
+    'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.',
+  'export.video.fallbackWebm': 'This browser cannot write MP4, so the video was saved as WebM.',
+  'export.video.fallbackMp4': 'This browser cannot write WebM, so the video was saved as MP4.',
 
   'toast.notifications': '알림',
   'toast.dismiss': '알림 닫기',
