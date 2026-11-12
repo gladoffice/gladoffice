@@ -72,6 +72,8 @@ export function extractAssets(doc: ArtboardDocument): {
         el.src = file(el.src)
         if (el.poster) el.poster = file(el.poster)
       }
+      // a 3D model is its poster on a website; the GLB is not written (scene3d-embed.md)
+      if (el.type === 'model3d' && el.poster) el.poster = file(el.poster)
     }
   }
   for (const page of out.pages) visit(page.elements)

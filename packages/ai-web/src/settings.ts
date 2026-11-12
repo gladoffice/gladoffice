@@ -142,6 +142,8 @@ export const EDITOR_THINKS: Readonly<Record<AgentDomain, boolean>> = Object.free
   music: false,
   // recipes are expressions and geometry: accuracy matters (docs/spec/scene3d.md)
   scene3d: true,
+  // path data, coordinates and keyframes are numbers, like code (docs/spec/svg-editor.md)
+  svg: true,
   // answers from a file's facts (docs/spec/viewers.md, AI)
   viewer: true,
 })

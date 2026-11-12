@@ -3,7 +3,7 @@
  * @gladoffice/scene3d-core/view (docs/spec/scene3d.md): the WebGL view the viewer and the
  * editor share.
  */
-export { SceneView } from './scene-view'
+export { SceneView, transcoder } from './scene-view'
 export type { SceneViewOptions, Shading, ViewDirection } from './scene-view'
 export type { GizmoMode, OnTransform, Transform } from './gizmo'
 export { findNode, nodeIdOf, pickAt, pickId, selectionChange } from './pick'

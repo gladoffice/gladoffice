@@ -45,6 +45,7 @@ export const SOURCES = [
   'packages/artboard/src/i18n/locales/zh.ts',
   'packages/cutout/src/locales/zh.ts',
   'packages/picture-editor/src/locales/zh.ts',
+  'packages/viewer-model/src/locales/zh.ts',
   'packages/docs-core/src/i18n/ai/zh.ts',
   'packages/docs-core/src/i18n/app/zh.ts',
   'packages/docs-core/src/i18n/editor/zh.ts',

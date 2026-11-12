@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
+  import { model3dUi } from '../../model3d/ui.svelte'
   import { preview } from '../responsive/preview.svelte'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -96,7 +97,8 @@
   let liveSize = $state<{ width: number; height: number } | null>(null)
 
   const placements = $derived(
-    editor.croppingId || editor.pointsId
+    // a 3D model being turned shows no handles (docs/spec/scene3d-embed.md)
+    editor.croppingId || editor.pointsId || model3dUi.orbiting
       ? []
       : editor.selection
           // hidden at the preview width: nothing to outline

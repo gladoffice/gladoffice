@@ -23,6 +23,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     scale: parseScale(flagString(args, 'scale')),
     only: pageIndex(flagString(args, 'page')),
     range: { flag: 'page', oneBased: true },
+    ...timeFlag(flagString(args, 'time'), design),
     log: ctx.log,
   }
   const drawn = design ? await renderDesignToPngs(path, ctx, options) : undefined
@@ -88,6 +89,20 @@ async function addRulers(path: string, scale: number, grid: boolean) {
   out.data = Buffer.from(ruled.data.buffer, ruled.data.byteOffset, ruled.data.byteLength)
   await writeChecked(path, PNG.sync.write(out))
   return ruled
+}
+
+/** `--time <ms>`: a .glad's frame at that moment (docs/spec/video.md, 6) */
+function timeFlag(raw: string | undefined, design: boolean): { time?: number } {
+  if (raw === undefined) return {}
+  const time = Number(raw)
+  if (!design || !Number.isFinite(time) || time < 0)
+    throw new CliError(
+      EXIT.usage,
+      design ? '--time is ms, 0 or more' : '--time takes a .glad design or video',
+      undefined,
+      { reason: 'invalid_argument' },
+    )
+  return { time }
 }
 
 function pageIndex(raw: string | undefined): number | undefined {

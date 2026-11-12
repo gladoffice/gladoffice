@@ -170,6 +170,21 @@ export function openCanvasMenu(
           openLinkedMusic(openLinked, single.id),
         ),
     })
+  // a 3D model: turn it, or open it in a linked tab (docs/spec/scene3d-embed.md)
+  if (single?.type === 'model3d' && !locked) {
+    items.push({
+      label: t('Turn|3D model'),
+      onClick: () => void import('../../model3d/ui.svelte').then((m) => m.startOrbit(single.id)),
+    })
+    if (openLinked)
+      items.push({
+        label: t('Edit in 3D editor'),
+        onClick: () =>
+          void import('../../model3d/linked').then(({ openLinkedModel3d }) =>
+            openLinkedModel3d(openLinked, single.id),
+          ),
+      })
+  }
   if (single?.type === 'shape')
     items.push({ label: t('Set as default shape'), onClick: () => setDefaultShape(single) })
   if (single && !locked)

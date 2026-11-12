@@ -28,7 +28,8 @@ interface VideoFormat extends SaveFormat {
   route: Route
 }
 
-const CONTAINERS: {
+/** WebM and MP4 with their codecs, preferred first (the 3D video export picks from these) */
+export const CONTAINERS: {
   id: 'webm' | 'mp4'
   mimeType: string
   codecs: VideoCodec[]

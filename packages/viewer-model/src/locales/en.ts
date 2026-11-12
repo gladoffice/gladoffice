@@ -13,7 +13,7 @@ export const en = {
   vertices: 'Vertices: {count}',
   missing: 'Not loaded, outside this file: {names}',
   errorOutside: 'This model needs files that are not inside it: {names}',
-  errorDecoder: 'This model needs a decoder that is not included: {names}',
+  errorDecoder: 'The {names} decoder could not be loaded.',
   errorUnreadable: 'This model cannot be read',
   errorWebgl: 'This browser cannot show 3D models (WebGL is not available)',
   saveFailed: 'This model could not be saved in this format',

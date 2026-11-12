@@ -16,6 +16,8 @@ export interface RenderOptions {
   only?: number
   /** how the caller named the page flag, for the out-of-range message */
   range?: { flag: string; oneBased: boolean }
+  /** a .glad: the frame this many ms in (a video's clock, or the page's with `only`) */
+  time?: number
   log: (message: string) => void
 }
 
@@ -24,6 +26,8 @@ export interface RenderedFile {
   path: string
   width: number
   height: number
+  /** a frame's ms on its page's clock */
+  time?: number
 }
 
 export function parseScale(raw: string | undefined): number {
