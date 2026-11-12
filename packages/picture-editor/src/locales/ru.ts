@@ -332,6 +332,7 @@ export default {
   quality: 'Качество',
   fileSize: 'Размер файла: {size}',
   exportFrames: 'Экспортировать кадры',
+  exportingFrames: 'Exporting frames…',
   pdfPage: 'Страница',
   pageOf: 'из {count}',
   jxlUnsupported:

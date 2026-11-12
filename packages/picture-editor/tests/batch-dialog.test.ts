@@ -7,10 +7,13 @@ import { unzipSync } from 'fflate'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const webp = vi.hoisted(() => ({ yes: true }))
+// the progress line as each file starts to be read
+const reading = vi.hoisted(() => [] as string[])
 vi.mock('../src/convert', async (original) => ({
   ...(await original<typeof import('../src/convert')>()),
   canEncode: async (format: string) => format !== 'webp' || webp.yes,
   decode: async (file: File) => {
+    reading.push(document.querySelector('[data-pe-batch-progress]')?.textContent?.trim() ?? 'none')
     const m = /^(\d+)x(\d+)$/.exec(await file.text())
     if (!m) throw new Error('bad')
     const [width, height] = [Number(m[1]), Number(m[2])]
@@ -140,5 +143,20 @@ describe('batch dialog', () => {
     expect(dialog.querySelector('h3')!.textContent).toBe('Batch convert')
     await fireEvent(dialog, new Event('cancel', { cancelable: true }))
     await waitFor(() => expect(document.querySelector('[data-pe-batch-modal]')).toBeNull())
+  })
+
+  it("the batch Convert shows each file's progress before that file is read", async () => {
+    const exportFile = vi.fn(async () => true)
+    const { container } = render(BatchDialog, { props: { ctx, close: vi.fn(), exportFile } })
+    await choose(container.querySelector<HTMLInputElement>('[data-pe-batch-input]')!, [
+      new File(['4x4'], 'a.png'),
+      new File(['2x2'], 'b.png'),
+    ])
+    reading.length = 0
+    const run = container.querySelector<HTMLButtonElement>('[data-pe-batch-run]')!
+    await waitFor(() => expect(run.disabled).toBe(false))
+    await fireEvent.click(run)
+    await waitFor(() => expect(exportFile).toHaveBeenCalledOnce())
+    expect(reading).toEqual(['1 of 2', '2 of 2'])
   })
 })

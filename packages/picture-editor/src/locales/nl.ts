@@ -332,6 +332,7 @@ export default {
   quality: 'Kwaliteit',
   fileSize: 'Bestandsgrootte: {size}',
   exportFrames: 'Frames exporteren',
+  exportingFrames: 'Exporting frames…',
   pdfPage: 'Pagina',
   pageOf: 'van {count}',
   jxlUnsupported:
