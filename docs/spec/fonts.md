@@ -536,10 +536,9 @@ script fallbacks).
   - xlsx stores the name (unchanged).
   - The print frame carries `@font-face` rules for the GladOffice fonts the printed range
     uses, and the grid's aliases for Calibri and Aptos (the installed face, else the
-    bundled Carlito, 2026-11-12). The printed text then has the widths the grid draws
-    and the print layout measures with (Text running past the last column); without
-    them a machine lacking Calibri laid the page out in Arial's wider metrics, so a
-    run-on tail lost its last letters and Export PDF stretched Carlito to Arial's widths.
+    bundled Carlito, 2026-11-12): the same face the grid measures and draws with.
+    Without them a machine lacking Calibri laid the page out in Arial's wider metrics,
+    and Export PDF stretched Carlito to Arial's widths.
   - Export PDF takes each family's bytes from `sfntBytes` (a GladOffice font, or a
     device font once access is granted and its license allows embedding). A family
     without bytes keeps its metric-compatible face, and the status message names it.

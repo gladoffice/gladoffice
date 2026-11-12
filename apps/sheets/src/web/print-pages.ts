@@ -317,8 +317,8 @@ const OFFICE_ALIASES = ['Calibri', 'Aptos'] as const
 /**
  * The grid's aliases for Calibri and Aptos, for the print frame: the installed face,
  * else the bundled Carlito (docs/spec/fonts.md, Sheets). Without them a machine
- * lacking Calibri lays the pages out in Arial's wider metrics, so the printed text no
- * longer has the widths the grid and the run-on measure (print-html.ts) use.
+ * lacking Calibri lays the pages out in Arial's wider metrics, not in the face the
+ * grid measures and draws with.
  */
 export function officeAliasRules(baseUri: string): string {
   const faces = [

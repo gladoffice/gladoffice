@@ -289,8 +289,8 @@ describe('GladOffice fonts in the print frame', () => {
   })
 
   it('the print frame lays Calibri and Aptos out in Carlito when they are not installed', () => {
-    // docs/spec/fonts.md, Sheets: the grid's aliases (styles.css), so printed text has the
-    // widths the grid draws and the run-on measure uses
+    // docs/spec/fonts.md, Sheets: the grid's aliases (styles.css), so printed text is laid
+    // out in the face the grid measures and draws with
     const rules = officeAliasRules('https://example.test/app/')
     const faces = rules.match(/@font-face\s*\{[^}]*\}/g) ?? []
     const of = (family: string) => faces.filter((face) => face.includes(`font-family:'${family}'`))
