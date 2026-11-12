@@ -47,6 +47,19 @@ export function playable(el: Pick<MediaElement, 'clip' | 'loop' | 'duration'>): 
   return Math.max(0, (el.duration - offset) / rate)
 }
 
+/**
+ * Where a clip's whole source lies on the scene's clock when the clip starts at `start`
+ * (the timeline's lighter extent): null for a looped clip or one of unknown length
+ */
+export function sourceSpan(
+  el: Pick<MediaElement, 'clip' | 'loop' | 'duration'>,
+  start: number,
+): { from: number; to: number } | null {
+  if (el.loop || !el.duration) return null
+  const { offset, rate } = clipSettings(el)
+  return { from: start - offset / rate, to: start + (el.duration - offset) / rate }
+}
+
 /** a clip with `patch` applied and cleaned (fields at their defaults left out) */
 export function withClip(
   clip: MediaClip | undefined,
@@ -103,7 +116,8 @@ export function splitClip(
   const stop = Math.min(end, scene)
   if (!(at - start >= TIME_MIN && stop - at >= TIME_MIN)) return null
   const { offset, rate } = clipSettings(el)
-  const second = structuredClone({ ...el, id }) as MediaElement
+  // a JSON copy: an element is plain data (and may be a draft, which cannot be cloned)
+  const second = JSON.parse(JSON.stringify({ ...el, id })) as MediaElement
   delete second.animation
   delete second.animations
   apply(

@@ -6,7 +6,15 @@ import { createMedia } from '../media/media'
 import { createPage, createShape } from '../utils/factory'
 import { buildTimeline, groupEnd, type Step } from '../animation/timeline'
 import { autoplays, clipSettings, sanitizeMediaClip } from './model'
-import { placeMedia, playable, sourceAt, splitClip, trimStart, withClip } from './media-clip'
+import {
+  placeMedia,
+  playable,
+  sourceAt,
+  sourceSpan,
+  splitClip,
+  trimStart,
+  withClip,
+} from './media-clip'
 
 const clip = (over: Partial<MediaElement> = {}): MediaElement => ({
   ...createMedia({ kind: 'video', src: 'data:video/mp4;base64,AAAA', mimeType: 'video/mp4' }),
@@ -26,6 +34,9 @@ describe('media clips', () => {
     // a source of unknown length never ends
     expect(sourceAt({ clip: { rate: 0.5 } }, 60_000)).toEqual({ at: 30_000, silent: false })
     expect(playable(el)).toBe(4000)
+    // the timeline's extent: the whole source around a clip starting at 1 s
+    expect(sourceSpan(el, 1000)).toEqual({ from: 0, to: 5000 })
+    expect(sourceSpan({ ...el, loop: true }, 1000)).toBeNull()
     expect(playable({ ...el, loop: true })).toBe(Infinity)
   })
 

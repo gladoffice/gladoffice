@@ -17,8 +17,14 @@ import {
   retimeStep,
   setAudioClip,
   setElementTimes,
+  setMediaClip,
   setSceneLength,
+  splitMedia,
+  trimMedia,
 } from './ops'
+import { createMedia } from '../media/media'
+import { placeMedia } from './media-clip'
+import { videoLength } from './model'
 import { autoSteps } from './retime'
 
 const fx = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
@@ -125,5 +131,53 @@ describe('timeline edits', () => {
     expect(editor.doc.captions).toBeUndefined()
     editor.undo()
     expect(editor.doc.captions!.cues).toHaveLength(1)
+  })
+})
+
+describe('media clip edits', () => {
+  const video = () => ({
+    ...createMedia({ kind: 'video', src: 'data:video/mp4;base64,AAAA', mimeType: 'video/mp4' }),
+    id: 'v',
+    duration: 8000,
+  })
+
+  it('the media clip edits change the document through undoable operations', () => {
+    editor.addElements([{ ...video(), time: { start: 1000, end: 4000 } }])
+    const steps = editor.past.length
+    setMediaClip('v', { rate: 2, muted: true, fadeIn: 300, volume: 0.5, loop: true })
+    expect(el('v')).toMatchObject({
+      clip: { rate: 2, muted: true, fadeIn: 300 },
+      volume: 0.5,
+      loop: true,
+    })
+    setMediaClip('v', { rate: 1, muted: undefined, fadeIn: undefined, volume: 1, loop: false })
+    const v = el('v') as ReturnType<typeof video>
+    expect([v.clip, v.volume, v.loop]).toEqual([undefined, undefined, undefined])
+    // a trim is one step in a gesture, a split one more
+    editor.beginGesture()
+    trimMedia('v', 1500, false)
+    trimMedia('v', 2000, false)
+    editor.endGesture()
+    expect(el('v')).toMatchObject({ time: { start: 2000, end: 4000 }, clip: { offset: 1000 } })
+    const second = splitMedia('v', 3000)!
+    expect(el(second)).toMatchObject({ time: { start: 3000, end: 4000 }, clip: { offset: 2000 } })
+    expect(editor.selection).toEqual([second])
+    expect(editor.past.length - steps).toBe(4)
+    editor.undo()
+    expect(findElement(editor.page, second)).toBeFalsy()
+    expect(splitMedia('v', 2050)).toBeNull()
+  })
+
+  it('a media element added in a video takes its time when the timeline places it', () => {
+    editor.placeAdded = (page, added, d) =>
+      placeMedia(page, added, { playhead: 1500, total: videoLength(d) })
+    try {
+      editor.addElements([{ ...video(), duration: 2000 }])
+      expect(el('v').time).toEqual({ start: 1500, end: 3500 })
+      editor.undo()
+      expect(findElement(editor.page, 'v')).toBeFalsy()
+    } finally {
+      editor.placeAdded = null
+    }
   })
 })
