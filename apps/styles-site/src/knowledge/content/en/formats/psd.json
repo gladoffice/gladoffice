@@ -142,7 +142,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Opens a PSD with its layers, groups, masks and blend modes in every browser, and saves PSD with them. Saves a PSD as PNG, JPEG, WebP, AVIF, TIFF or GIF.",
+      "text": "Opens a PSD with its layers, groups, masks and blend modes in every browser, and saves PSD with them. Saves a PSD as PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
         "packages/picture-editor/src/formats/psd.ts",

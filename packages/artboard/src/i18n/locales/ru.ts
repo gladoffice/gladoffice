@@ -845,6 +845,10 @@ export default {
   'Slides per page': 'Слайдов на странице',
   Current: 'Текущий слайд',
   'Page range': 'Диапазон страниц',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Введите номера слайдов от 1 до {count}, например 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Введите номера страниц от 1 до {count}, например 1-3, 5',
   Paper: 'Бумага',
   Letter: 'Letter',
   'Black and white': 'Чёрно-белый',
@@ -2666,4 +2670,9 @@ export default {
     'На маркере воспроизведения нет места для субтитра.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {Импортирован # субтитр} few {Импортировано # субтитра} many {Импортировано # субтитров} other {Импортировано # субтитра}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

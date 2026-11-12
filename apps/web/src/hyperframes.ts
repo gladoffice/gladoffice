@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // HyperFrames compositions opened from the shell (docs/spec/video.md, 5, Import): File ›
 // Open or a drop of an `.html` or `.zip` that holds a `[data-composition-id]` root opens as a
-// new video document. The sniff here is cheap and loads no editor code: an `.html` file's
-// first bytes, or a zip's central directory and its index page only. The import itself
-// (`@gladoffice/artboard/hyperframes`) is loaded only for a composition.
-import type { OfficeFile } from '@gladoffice/platform'
-import type { importHyperFrames } from '@gladoffice/artboard/hyperframes'
+// new video document. The sniff here is cheap and loads no editor code; the import itself
+// runs in the design editor (`@gladoffice/artboard`'s file opening), so none of it is shared
+// with the shell's own code and no other editor's first open grows with it.
+import type { CompositionImportNote, OfficeFile } from '@gladoffice/platform'
 
 /** what the import left out (the artboard's `ImportNote`) */
-export type CompositionNote = Awaited<ReturnType<typeof importHyperFrames>>['notes'][number]
+export type CompositionNote = CompositionImportNote
 
 /** a root of a composition: an element with `data-composition-id` (as the artboard's read.ts) */
 const ROOT = /<[a-z][a-z0-9-]*\s[^>]*\bdata-composition-id\s*=/i
@@ -103,25 +102,17 @@ export async function isComposition(file: Pick<OfficeFile, 'name' | 'bytes'>): P
   }
 }
 
-/** The composition as a new video document's `.glad` file, and what the import left out. */
-export async function fromComposition(
-  file: OfficeFile,
-): Promise<{ file: OfficeFile; notes: CompositionNote[] }> {
-  const [{ importHyperFrames }, { serializeDoc }] = await Promise.all([
-    import('@gladoffice/artboard/hyperframes'),
-    import('@gladoffice/artboard/model'),
-  ])
-  const blob = Object.assign(new Blob([file.bytes as BlobPart]), { name: file.name })
-  const { doc, notes } = await importHyperFrames(blob)
+/**
+ * The composition as a new video document's file for the design editor: a `.glad` name, so
+ * it routes there and saves as a design, with the composition's own bytes and type (HTML or
+ * a zip), which the editor imports when it opens it.
+ */
+export function asComposition(file: OfficeFile): OfficeFile {
   return {
-    file: {
-      id: crypto.randomUUID(),
-      name: `${file.name.replace(/\.(zip|html?)$/i, '')}.glad`,
-      // copied into this realm's array (the platform's check; a no-op cost in a page)
-      bytes: new Uint8Array(new TextEncoder().encode(serializeDoc(doc))),
-      mimeType: 'application/vnd.gladoffice+json',
-      lastModified: Date.now(),
-    },
-    notes,
+    id: crypto.randomUUID(),
+    name: `${file.name.replace(/\.(zip|html?)$/i, '')}.glad`,
+    bytes: file.bytes,
+    mimeType: /\.zip$/i.test(file.name) ? 'application/zip' : 'text/html',
+    lastModified: Date.now(),
   }
 }

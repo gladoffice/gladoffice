@@ -244,8 +244,24 @@ async function openDocument(
     context.onImportReport?.(pptx.report)
     return { doc: pptx.doc, pptx, file, convertible }
   }
+  if (file && isCompositionFile(file)) {
+    // a HyperFrames composition the shell routed here as a new video (video.md, 5, Import):
+    // the import loads only now, in the editor, so none of it reaches another first open
+    const { importHyperFrames } = await import('./export/hyperframes/import')
+    const source = Object.assign(new Blob([file.bytes as BlobPart]), {
+      name: file.name.replace(/\.glad$/i, file.mimeType === ZIP_MIME ? '.zip' : '.html'),
+    })
+    const { doc, notes } = await importHyperFrames(source)
+    context.onCompositionNotes?.(notes)
+    return { doc, convertible: [] }
+  }
   return { doc: await openDesign(context), convertible: [] }
 }
+
+const ZIP_MIME = 'application/zip'
+/** the shell gives a composition a `.glad` name and its own type: HTML or a zip */
+const isCompositionFile = (file: OfficeFile) =>
+  file.mimeType === 'text/html' || file.mimeType === ZIP_MIME
 
 /** The converted formats the converter can write here, asked once, at most PROBE_MS. */
 async function writableFormats(context: ArtboardEditorContext): Promise<ConvertedFormat[]> {

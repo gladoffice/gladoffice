@@ -91,7 +91,7 @@
     {
       "h2": "What the Image app does with PNG",
       "paragraphs": [
-        "The Image app opens PNG with the browser's own decoder and saves PNG without loss, transparency included. A new picture is saved as PNG unless you choose another format, and BMP, ICO and HEIC files are saved as PNG too.",
+        "The Image app opens PNG with the browser's own decoder and saves PNG without loss, transparency included. A new picture is saved as PNG unless you choose another format, and SVG, HEIC, JPEG XL and camera RAW files, which the Image app opens but does not write, are saved as PNG too.",
         "The editor works at 8 bits a channel, so a 16-bit PNG opens at 8 bits. An animated PNG opens as its first picture. Text chunks and colour profiles are not written when you save a changed picture. Pictures larger than 4096 px on the longer side are scaled down when they open."
       ],
       "src": [
@@ -99,14 +99,16 @@
         "packages/picture-editor/src/shell.svelte.ts mountEditor",
         "packages/picture-editor/src/pixels.ts Pixels",
         "packages/picture-editor/src/doc.ts MAX_SIDE",
-        "general: createImageBitmap takes the first frame of an animated image, HTML Living Standard"
+        "general: createImageBitmap takes the first frame of an animated image, HTML Living Standard",
+        "apps/web/src/file-kind.ts picture openOnly",
+        "packages/picture-editor/src/shell.svelte.ts SAVES"
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Opens and edits PNG with layers, and saves it without loss, transparency included. Saves a PNG as JPEG, WebP, AVIF, TIFF, PSD or GIF.",
+      "text": "Opens and edits PNG with layers, and saves it without loss, transparency included. Saves a PNG as JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
         "packages/picture-editor/src/shell.svelte.ts FORMATS",

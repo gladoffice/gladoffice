@@ -534,11 +534,43 @@ test('Cancel stops a video export and saves nothing', async ({ page }) => {
   page.on('download', () => downloads++)
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
   await expect(dialog.locator('[data-video-progress]')).toContainText(/Frame \d+ of \d+/)
+  // a native <progress> (docs/spec/quality.md, Web platform)
+  await expect(dialog.locator('[data-video-progress] progress')).toBeVisible()
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(dialog.getByRole('button', { name: 'Export', exact: true })).toBeEnabled()
   await page.waitForTimeout(1500)
   expect(downloads).toBe(0)
 })
+
+/** the file's sound track as Mediabunny and WebCodecs read it back: null without one */
+async function readAudio(page: Page, bytes: Buffer) {
+  await page.addScriptTag({ content: MEDIABUNNY })
+  return page.evaluate(async (b64) => {
+    const mb = (window as unknown as { Mediabunny: typeof import('mediabunny') }).Mediabunny
+    const bin = atob(b64)
+    const data = new Uint8Array(bin.length)
+    for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i)
+    const input = new mb.Input({ source: new mb.BufferSource(data), formats: mb.ALL_FORMATS })
+    const audio = await input.getPrimaryAudioTrack()
+    if (!audio) return null
+    // the loudest sample: the sounds are in it
+    let peak = 0
+    for await (const sample of new mb.AudioSampleSink(audio).samples()) {
+      const n = sample.numberOfFrames
+      const plane = new Float32Array(n)
+      sample.copyTo(plane, { planeIndex: 0, format: 'f32-planar' })
+      for (const v of plane) peak = Math.max(peak, Math.abs(v))
+      sample.close()
+    }
+    return {
+      codec: audio.codec,
+      channels: audio.numberOfChannels,
+      rate: audio.sampleRate,
+      duration: await audio.computeDuration(),
+      peak,
+    }
+  }, bytes.toString('base64'))
+}
 
 test('a deck with sound effects exports to MP4 with an audio track of the planned length', async ({
   page,
@@ -572,32 +604,7 @@ test('a deck with sound effects exports to MP4 with an audio track of the planne
   const plan = planVideo(doc, { pages: [0, 1], perPage: 3000 })
   const bytes = await exportFile(page, dialog, testInfo)
 
-  await page.addScriptTag({ content: MEDIABUNNY })
-  const got = await page.evaluate(async (b64) => {
-    const mb = (window as unknown as { Mediabunny: typeof import('mediabunny') }).Mediabunny
-    const bin = atob(b64)
-    const data = new Uint8Array(bin.length)
-    for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i)
-    const input = new mb.Input({ source: new mb.BufferSource(data), formats: mb.ALL_FORMATS })
-    const audio = await input.getPrimaryAudioTrack()
-    if (!audio) return null
-    // the loudest sample: the sounds are in it
-    let peak = 0
-    for await (const sample of new mb.AudioSampleSink(audio).samples()) {
-      const n = sample.numberOfFrames
-      const plane = new Float32Array(n)
-      sample.copyTo(plane, { planeIndex: 0, format: 'f32-planar' })
-      for (const v of plane) peak = Math.max(peak, Math.abs(v))
-      sample.close()
-    }
-    return {
-      codec: audio.codec,
-      channels: audio.numberOfChannels,
-      rate: audio.sampleRate,
-      duration: await audio.computeDuration(),
-      peak,
-    }
-  }, bytes.toString('base64'))
+  const got = await readAudio(page, bytes)
 
   expect(got).not.toBeNull()
   expect(got!.codec).toMatch(/^(aac|opus)$/)
@@ -607,4 +614,30 @@ test('a deck with sound effects exports to MP4 with an audio track of the planne
   expect(Math.abs(got!.duration - plan.duration / 1000)).toBeLessThan(0.1)
   expect(got!.peak).toBeGreaterThan(0.01)
   expect(got!.peak).toBeLessThan(1)
+})
+
+test("a video document's music clip is in the exported WebM", async ({ page }, testInfo) => {
+  test.setTimeout(240_000)
+  const doc = createDocument({ name: 'Music video', width: 1920, height: 1080 })
+  doc.kind = 'video'
+  const one = createPage(WHITE)
+  one.advanceAfter = 1500
+  const two = createPage(GREEN)
+  two.advanceAfter = 1500
+  doc.pages = [one, two]
+  // its only sound: a looped built-in sound on the Music lane across both scenes
+  doc.audio = [
+    { id: 'm', track: 'music', src: 'chime', name: 'Chime', start: 0, duration: 3000, loop: true },
+  ]
+  const dialog = await openExport(page, doc)
+  await dialog.getByTitle('Export as Video').click()
+  await choose(dialog, ['WebM', '720p', '30 fps'])
+  // a video is all of its scenes, and its sound is on by default
+  await expect(dialog.getByRole('checkbox', { name: 'Sound' })).toBeChecked()
+  const bytes = await exportFile(page, dialog, testInfo)
+  const got = await readAudio(page, bytes)
+  expect(got).not.toBeNull()
+  expect(got!.codec).toBe('opus')
+  expect(Math.abs(got!.duration - 3)).toBeLessThan(0.1)
+  expect(got!.peak).toBeGreaterThan(0.01)
 })

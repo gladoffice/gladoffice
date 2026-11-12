@@ -833,6 +833,9 @@ export default {
   'Slides per page': '每页幻灯片数',
   Current: '当前幻灯片',
   'Page range': '页面范围',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    '请输入1到{count}之间的幻灯片编号，例如1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5': '请输入1到{count}之间的页码，例如1-3, 5',
   Paper: '纸张',
   Letter: '信纸',
   'Black and white': '黑白',
@@ -2547,4 +2550,9 @@ export default {
   'There is no room for a caption at the playhead.': '播放头处没有放置字幕的空间。',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {已导入 # 条字幕}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

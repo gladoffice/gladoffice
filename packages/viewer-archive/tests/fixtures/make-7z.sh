@@ -22,4 +22,9 @@ done
 rm -f encrypted.7z encrypted-names.7z
 (cd "$src" && 7z a -bd -pGladOffice "$OLDPWD/encrypted.7z" docs/readme.txt > /dev/null)
 (cd "$src" && 7z a -bd -pGladOffice -mhe=on "$OLDPWD/encrypted-names.7z" docs/readme.txt > /dev/null)
+# one entry GladOffice unpacks (LZMA2) and one it cannot (PPMd), in two folders
+printf 'Packed with PPMd\n' > "$src/docs/ppmd.txt"
+rm -f mixed.7z
+(cd "$src" && 7z a -bd -m0=LZMA2 "$OLDPWD/mixed.7z" docs/readme.txt > /dev/null)
+(cd "$src" && 7z u -bd -m0=PPMd "$OLDPWD/mixed.7z" docs/ppmd.txt > /dev/null)
 rm -r "$src"

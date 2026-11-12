@@ -229,17 +229,19 @@ and sharing data of Search engines, below.
   `dialog.css` and the static pages' `site/chrome.css`.
   - _Site links:_ About, Privacy, Licenses (the short label, owner decision 2026-10-31; the
     page itself keeps its title Licences & credits), **Styles** (`aria-current="page"` on
-    every style page) and Open GladOffice, as on the static pages, which gain the same
-    Styles link (to `/styles/` in their language). Paths are absolute (`/about`,
+    every style page), **Knowledge** (the Knowledge site's hub in the page's language,
+    knowledge-site.md) and Open GladOffice (a pill, class `site-nav-open`; shell.md, Top bar),
+    as on the static pages, which gain the same Styles and Knowledge links (to `/styles/` and
+    `/knowledge` in their language). Paths are absolute (`/about`,
     `/zh/privacy`; a language without static pages links the English ones, as the About
     dialog does).
   - _Language menu:_ the style site's 21 languages, each a link to the same page in that
     language.
   - _Labels_ are the app's own strings: the shell's top-bar and About-dialog strings
     (`apps/web/src/i18n`, all 21 languages) and the static pages' link labels
-    (`apps/web/site`, `navStyles` new); languages without static pages
+    (`apps/web/site`, `navStyles` and `navKnowledge` new); languages without static pages
     take the link labels from the style site's own dictionaries (`navAbout`, `navPrivacy`,
-    `navStyles`, `licences`, `openGladOffice`).
+    `navStyles`, `navKnowledge`, `licences`, `openGladOffice`).
   - _The style site's section and search_ (owner decision, 2026-10-31: the style site's own
     bar is merged into the top bar). After the logo the bar names the section: a slash and
     **Styles**, from `TopBar.svelte`'s `section` prop. Logo, slash and **Styles** are one
@@ -874,9 +876,15 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
   `<head>` (`todayHead`, the same on every page, under 4 KB, 1.7 KB compressed): the sheets'
   folder and the movable occasions of the build's year and the next (`{ year: { MMDD: id } }`),
   and the code that picks the sheet (`pickToday`, The visitor's choice, below), sets
-  `data-today` on `<html>` and writes the sheet's `<link>` into the head with
-  `document.write`, so it is parser-inserted and render-blocking: the first frame already
-  wears the theme. It leaves what it picked in `window.gladofficeToday` (the folder, the
+  `data-today` on `<html>` and puts the sheet's `<link>` in the head before the body is
+  parsed, so the first frame already wears the theme: where the browser supports
+  `blocking="render"` (Chromium) a created `<link blocking="render">` is appended, with no
+  `document.write`; elsewhere (Firefox, Safari) a created `<link>` blocks nothing and the page
+  would flash the default look, so the script still writes a parser-inserted `<link>` with
+  `document.write` there (owner decision delegated, 2026-11-12; checked with `Home wears
+today's style before the first paint` in Chromium and Firefox). Acceptance: `the head script
+is small and adds the render-blocking theme stylesheet before the body`
+  (`apps/styles-site/tests/today.test.ts`). It leaves what it picked in `window.gladofficeToday` (the folder, the
   sheet, whether it was chosen and from which day, today's sheet and today's date) for the
   islands (`lib/occasion.svelte.ts`), which read the occasion's names and template from the
   sheets' text, set `data-today` to the occasion's id, swap sheets in place (the new sheet is

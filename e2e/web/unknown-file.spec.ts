@@ -8,9 +8,9 @@ test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
 
-/** a 1×1 PNG */
+/** a 1×1 PNG, with valid chunk CRCs (Firefox refuses a picture whose IDAT CRC is wrong) */
 const png = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg==',
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==',
   'base64',
 )
 

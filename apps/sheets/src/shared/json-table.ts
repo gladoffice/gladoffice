@@ -54,7 +54,8 @@ export function jsonTableCsv(text: string): string | null {
 /**
  * A sheet's used range as JSON: an array of objects keyed by the first row's text, a
  * blank heading named by its column (`A`, `B`…) and a repeated one numbered (`Name 2`).
- * Numbers and booleans keep their type; other cells are their displayed text; empty
+ * Numbers and booleans keep their type (the text TRUE or FALSE counts as a boolean, as a
+ * CSV file writes one); other cells are their displayed text; empty
  * cells are left out. Two-space indent.
  */
 export function sheetRecordsJson(
@@ -74,6 +75,8 @@ export function sheetRecordsJson(
       const raw = values[offset + 1]?.[column]
       const text = row[column] ?? ''
       if (typeof raw === 'number' || typeof raw === 'boolean') record[key] = raw
+      // a boolean that came in through the CSV path is the text TRUE or FALSE
+      else if (text === 'TRUE' || text === 'FALSE') record[key] = text === 'TRUE'
       else if (text !== '') record[key] = text
     })
     return record

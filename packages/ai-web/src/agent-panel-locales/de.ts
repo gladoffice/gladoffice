@@ -106,6 +106,7 @@ export default {
   confirmDeleteLines: 'Zeilen löschen oder ersetzen: {count}',
   confirmDeleteBars: 'Takte löschen oder leeren: {count}',
   confirmDeleteElements: 'Elemente löschen: {count}',
+  confirmDeleteSeconds: 'Sekunden Audio löschen oder ausschneiden: {count}',
   confirmReplaceDocument: 'Den gesamten Inhalt des Dokuments ersetzen',
   confirmRedact:
     'Inhalt schwärzen. Geschwärzter Text lässt sich aus der gespeicherten Datei nicht wiederherstellen.',

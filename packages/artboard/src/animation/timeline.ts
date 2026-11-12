@@ -7,9 +7,11 @@ import type {
   CanvasElement,
   ElementAnimation,
   ElementTime,
+  MediaElement,
   Page,
   PageCamera,
 } from '../types'
+import { autoplays, clipSettings } from '../video/model'
 import { pageHeight } from '../utils/pages'
 import { splitSubpaths } from '../utils/pathCommands'
 import { isPlainColor, textParagraphs } from '../text/runs'
@@ -132,6 +134,11 @@ export interface Step {
    * parts carry it but never play it
    */
   sound?: string
+  /**
+   * a video's media step (docs/spec/video.md, 11): the clip plays from its offset at its
+   * rate, without sound when muted (the export's frames read it; players: MediaBody)
+   */
+  clip?: { offset: number; rate: number; muted?: true }
 }
 
 /** a part of a step's target (registry.ts MotionEffect.parts) and its compiled keyframes */
@@ -636,16 +643,22 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   const startOf = new Map<string, number>()
   /** a timed element's own opacity, which its time's step keeps */
   const opacities = new Map<string, number | undefined>()
-  const walk = (els: CanvasElement[], from = 0) => {
+  /** a video's media elements, with where they show (docs/spec/video.md, 11) */
+  const clips: { el: MediaElement; start: number; end?: number }[] = []
+  const walk = (els: CanvasElement[], from = 0, until?: number) => {
     for (const el of els) {
       if (el.hidden) continue
       let start = from
+      let end = until
       if (ctx.video && (el.time?.start !== undefined || el.time?.end !== undefined)) {
         times[el.id] = { ...el.time }
         opacities.set(el.id, el.opacity)
         start = el.time.start ?? from
+        end = el.time.end ?? until
       }
       if (start > 0) startOf.set(el.id, start)
+      if (ctx.video && el.type === 'media' && !el.music)
+        clips.push({ el, start, ...(end !== undefined ? { end } : {}) })
       effectsOf(el).forEach((a, n) =>
         found.push({
           id: el.id,
@@ -656,7 +669,7 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
           el,
         }),
       )
-      if (el.type === 'group') walk(el.children, start)
+      if (el.type === 'group') walk(el.children, start, end)
     }
   }
   walk(page.elements)
@@ -780,6 +793,7 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
     if (end) moved.set(key, { x: end.x ?? 0, y: end.y ?? 0 })
   }
   for (const step of [...timeline.auto, ...timeline.clicks.flat()]) compile(step)
+  if (clips.length) timeline.auto = clipSteps(timeline, clips)
   for (const group of [timeline.auto, ...timeline.clicks]) maskBudget(group)
   const presses = own.hover ? pressSteps(page, own.hover, source, ctx) : null
   for (const group of ['loops', 'hover', 'scroll'] as const)
@@ -812,6 +826,53 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   ]
   if (camera.length) timeline.camera = camera
   return timeline
+}
+
+/**
+ * A video's media elements as clips (docs/spec/video.md, 11): every media step of a clip
+ * carries its offset, rate and mute; a clip without media commands plays by itself from
+ * when it shows (a Play step at its start) until it hides (a Pause at its end). Returns
+ * the automatic steps with those added at their times.
+ */
+function clipSteps(
+  timeline: Timeline,
+  clips: { el: MediaElement; start: number; end?: number }[],
+): Step[] {
+  const byId = new Map(clips.map((c) => [c.el.id, c.el]))
+  const clipOf = (el: MediaElement): NonNullable<Step['clip']> => {
+    const c = clipSettings(el)
+    return { offset: c.offset, rate: c.rate, ...(c.muted ? { muted: true as const } : {}) }
+  }
+  for (const step of [...timeline.auto, ...timeline.clicks.flat()]) {
+    const el = step.kind === 'media' ? byId.get(step.id) : undefined
+    if (el) step.clip = clipOf(el)
+  }
+  const added: { at: number; step: Step }[] = []
+  for (const { el, start, end } of clips) {
+    if (!autoplays(el)) continue
+    const media = (effect: 'play' | 'pause'): Step => ({
+      id: el.id,
+      effect,
+      duration: 0,
+      delay: 0,
+      kind: 'media',
+      clip: clipOf(el),
+    })
+    added.push({ at: start, step: media('play') })
+    if (end !== undefined && end > start) added.push({ at: end, step: media('pause') })
+  }
+  if (!added.length) return timeline.auto
+  let at = 0
+  const placed = [
+    ...timeline.auto.map((step, i) => ({ step, i, at: (at += step.delay) })),
+    ...added.map((a, k) => ({ ...a, i: timeline.auto.length + k })),
+  ].sort((x, y) => x.at - y.at || x.i - y.i)
+  let prev = 0
+  return placed.map(({ step, at: start }) => {
+    step.delay = start - prev
+    prev = start
+    return step
+  })
 }
 
 /**

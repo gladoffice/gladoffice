@@ -842,6 +842,10 @@ export default {
   'Slides per page': 'Slide per halaman',
   Current: 'Slide saat ini',
   'Page range': 'Rentang halaman',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Masukkan nomor slide dari 1 sampai {count}, misalnya 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Masukkan nomor halaman dari 1 sampai {count}, misalnya 1-3, 5',
   Paper: 'Kertas',
   Letter: 'Letter',
   'Black and white': 'Hitam putih',
@@ -2673,4 +2677,9 @@ export default {
     'Tidak ada ruang untuk takarir di kepala pemutar.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {# takarir diimpor}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

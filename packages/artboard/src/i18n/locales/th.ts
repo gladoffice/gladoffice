@@ -836,6 +836,10 @@ export default {
   'Slides per page': 'สไลด์ต่อหน้า',
   Current: 'สไลด์ปัจจุบัน',
   'Page range': 'ช่วงหน้า',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'ป้อนหมายเลขสไลด์ตั้งแต่ 1 ถึง {count} เช่น 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'ป้อนหมายเลขหน้าตั้งแต่ 1 ถึง {count} เช่น 1-3, 5',
   Paper: 'กระดาษ',
   Letter: 'Letter',
   'Black and white': 'ขาวดำ',
@@ -2605,4 +2609,9 @@ export default {
   'There is no room for a caption at the playhead.': 'ไม่มีที่ว่างสำหรับคำบรรยายที่หัวเล่น',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {นำเข้าคำบรรยาย # รายการแล้ว}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

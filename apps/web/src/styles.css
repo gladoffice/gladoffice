@@ -1220,8 +1220,31 @@ a.card-templates {
   background: var(--accent);
   transition: inline-size 0.2s linear;
 }
+/* the loading screen's bar: a native <progress>, drawn like the track above */
+.download-bar {
+  display: block;
+  inline-size: 100%;
+  block-size: 6px;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--border);
+  color: var(--accent);
+}
+.download-bar::-webkit-progress-bar {
+  background: var(--border);
+}
+.download-bar::-webkit-progress-value {
+  background: var(--accent);
+  transition: inline-size 0.2s linear;
+}
+.download-bar::-moz-progress-bar {
+  background: var(--accent);
+}
 @media (prefers-reduced-motion: reduce) {
-  .download-fill {
+  .download-fill,
+  .download-bar::-webkit-progress-value {
     transition: none;
   }
 }

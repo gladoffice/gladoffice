@@ -838,6 +838,10 @@ export default {
   'Slides per page': 'شرائح لكل صفحة',
   Current: 'الشريحة الحالية',
   'Page range': 'نطاق الصفحات',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'أدخل أرقام الشرائح من 1 إلى {count}، مثل 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'أدخل أرقام الصفحات من 1 إلى {count}، مثل 1-3, 5',
   Paper: 'الورق',
   Letter: 'Letter',
   'Black and white': 'أبيض وأسود',
@@ -2599,4 +2603,9 @@ export default {
   'There is no room for a caption at the playhead.': 'لا توجد مساحة لترجمة عند رأس التشغيل.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, zero {تم استيراد # ترجمة} one {تم استيراد ترجمة واحدة} two {تم استيراد ترجمتين} few {تم استيراد # ترجمات} many {تم استيراد # ترجمة} other {تم استيراد # ترجمة}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

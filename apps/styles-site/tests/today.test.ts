@@ -224,15 +224,55 @@ describe("today's occasion", () => {
     expect(css).toContain('@media (prefers-color-scheme:dark){:root:not([data-theme=light])')
   })
 
-  /** runs the head script on a fake window; `storage` throws when it is 'refused' */
-  function runHead(search: string, storage: Record<string, string> | 'refused') {
+  /**
+   * runs the head script on a fake window; `storage` throws when it is 'refused'. With
+   * `renderBlocking` the fake window is Chromium's and the script appends a created
+   * `<link blocking="render">`; without (Firefox, Safari) it writes a parser-inserted <link>,
+   * which blocks the first frame by itself. Both land in `written` as markup.
+   */
+  function runHead(
+    search: string,
+    storage: Record<string, string> | 'refused',
+    renderBlocking = true,
+  ) {
     const written: string[] = []
     const marks: string[] = []
+    const link = () => {
+      const attrs: Record<string, string> = {}
+      return {
+        attrs,
+        blocking: renderBlocking ? { supports: (token: string) => token === 'render' } : undefined,
+        set rel(v: string) {
+          attrs.rel = v
+        },
+        set id(v: string) {
+          attrs.id = v
+        },
+        set href(v: string) {
+          attrs.href = v
+        },
+        setAttribute: (k: string, v: string) => (attrs[k] = v),
+      }
+    }
     const fake: Record<string, unknown> = {
       location: { search },
+      // Chromium's: the one engine whose created render-blocking <link> holds the first frame
+      navigator: renderBlocking ? { userAgentData: {} } : {},
       document: {
         documentElement: { setAttribute: (k: string, v: string) => marks.push(`${k}=${v}`) },
-        write: (html: string) => written.push(html),
+        createElement: (tag: string) => (tag === 'link' ? link() : null),
+        head: {
+          appendChild: ({ attrs }: ReturnType<typeof link>) =>
+            written.push(
+              `<link ${Object.entries(attrs)
+                .map(([k, v]) => `${k}="${v}"`)
+                .join(' ')}>`,
+            ),
+        },
+        write: (html: string) => {
+          if (renderBlocking) throw new Error('document.write where blocking="render" works')
+          written.push(html)
+        },
       },
     }
     if (storage === 'refused')
@@ -250,16 +290,21 @@ describe("today's occasion", () => {
     return { written, marks, pick: fake.gladofficeToday as Record<string, unknown> }
   }
 
-  it('the head script is small and writes the theme stylesheet before the body', () => {
+  it('the head script is small and adds the render-blocking theme stylesheet before the body', () => {
     expect(new TextEncoder().encode(todayHead(T)).length).toBeLessThan(4096)
     const script = todayHead(T)
     expect(script).not.toContain('</script')
     const { written, marks, pick } = runHead('?today=2027-01-14', {})
     expect(marks).toEqual(['data-today=0114'])
     expect(written).toEqual([
-      '<link rel="stylesheet" id="today-theme" href="/styles/t/abc/0114.css">',
+      '<link rel="stylesheet" id="today-theme" href="/styles/t/abc/0114.css" blocking="render">',
     ])
     expect(pick).toMatchObject({ key: '0114', today: '0114', day: '2027-01-14', b: T.b })
+    // a browser without blocking="render" gets a parser-inserted <link>, which blocks the
+    // first frame by itself, so the page never shows the default look first
+    expect(runHead('?today=2027-01-14', {}, false).written).toEqual([
+      '<link rel="stylesheet" id="today-theme" href="/styles/t/abc/0114.css">',
+    ])
   })
 
   it('the head script reads and stores the choice in try/catch', () => {
@@ -267,7 +312,7 @@ describe("today's occasion", () => {
     // stored: shown
     const chosen = runHead('?today=2027-01-14', { [CHOICE_KEY]: 'halloween|2026-10-31' })
     expect(chosen.written).toEqual([
-      '<link rel="stylesheet" id="today-theme" href="/styles/t/abc/halloween.css">',
+      '<link rel="stylesheet" id="today-theme" href="/styles/t/abc/halloween.css" blocking="render">',
     ])
     expect(chosen.pick).toMatchObject({ chosen: true, date: '2026-10-31', today: '0114' })
     // the default look: no sheet, no mark

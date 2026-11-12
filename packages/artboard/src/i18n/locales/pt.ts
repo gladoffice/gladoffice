@@ -848,6 +848,10 @@ export default {
   'Slides per page': 'Slides por página',
   Current: 'Slide atual',
   'Page range': 'Intervalo de páginas',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Digite números de slide de 1 a {count}, por exemplo 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Digite números de página de 1 a {count}, por exemplo 1-3, 5',
   Paper: 'Papel',
   Letter: 'Carta',
   'Black and white': 'Preto e branco',
@@ -2682,4 +2686,9 @@ export default {
     'Não há espaço para uma legenda no cursor de reprodução.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {# legenda importada} many {# legendas importadas} other {# legendas importadas}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

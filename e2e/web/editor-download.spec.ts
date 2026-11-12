@@ -5,8 +5,9 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { closeActive, editor, fallbackFileApis } from './helpers'
 
-const panelBar = (page: Page) => page.locator('.editor-panel:not([hidden]) [role="progressbar"]')
-const valueOf = async (page: Page) => Number(await panelBar(page).getAttribute('aria-valuenow'))
+const panelBar = (page: Page) => page.locator('.editor-panel:not([hidden]) progress')
+const valueOf = async (page: Page) =>
+  panelBar(page).evaluate((bar) => (bar as HTMLProgressElement).value)
 
 /**
  * Throttle before Home loads (Chromium's DevTools protocol). On a first visit Home in a
@@ -44,9 +45,11 @@ test.describe('a first open over a slow connection', () => {
     await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
     const bar = panelBar(page)
     await expect(bar).toBeVisible()
-    await expect(bar).toHaveAttribute('aria-label', 'Downloading the Spreadsheet editor…')
-    await expect(bar).toHaveAttribute('aria-valuemin', '0')
-    await expect(bar).toHaveAttribute('aria-valuemax', '100')
+    // a native <progress>: its role and range come from the element
+    await expect(
+      page.getByRole('progressbar', { name: 'Downloading the Spreadsheet editor…' }),
+    ).toBeVisible()
+    await expect(bar).toHaveAttribute('max', '100')
     await expect(page.locator('.editor-panel:not([hidden]) .editor-download')).toContainText(
       /Downloading the Spreadsheet editor… \d+%$/,
     )
@@ -117,8 +120,8 @@ test('an editor opened from a warm cache never shows a download bar', async ({ p
         for (const node of record.addedNodes)
           if (
             node instanceof Element &&
-            (node.matches('[role="progressbar"], .tab-download') ||
-              node.querySelector('[role="progressbar"], .tab-download'))
+            (node.matches('progress, [role="progressbar"], .tab-download') ||
+              node.querySelector('progress, [role="progressbar"], .tab-download'))
           )
             seen.downloadBars++
     }).observe(document, { childList: true, subtree: true })

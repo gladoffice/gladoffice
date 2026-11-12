@@ -836,6 +836,10 @@ export default {
   'Slides per page': 'שקופיות בעמוד',
   Current: 'שקופית נוכחית',
   'Page range': 'טווח עמודים',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'הזן מספרי שקופיות מ-1 עד {count}, לדוגמה 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'הזן מספרי עמודים מ-1 עד {count}, לדוגמה 1-3, 5',
   Paper: 'נייר',
   Letter: 'Letter',
   'Black and white': 'שחור-לבן',
@@ -2584,4 +2588,9 @@ export default {
   'There is no room for a caption at the playhead.': 'אין מקום לכתובית בראש ההשמעה.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {יובאה כתובית אחת} two {יובאו שתי כתוביות} other {יובאו # כתוביות}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

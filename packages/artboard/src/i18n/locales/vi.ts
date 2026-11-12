@@ -839,6 +839,10 @@ export default {
   'Slides per page': 'Trang chiếu mỗi trang',
   Current: 'Trang chiếu hiện tại',
   'Page range': 'Phạm vi trang',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Nhập số trang chiếu từ 1 đến {count}, ví dụ 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Nhập số trang từ 1 đến {count}, ví dụ 1-3, 5',
   Paper: 'Giấy',
   Letter: 'Letter',
   'Black and white': 'Đen trắng',
@@ -2640,4 +2644,9 @@ export default {
   'There is no room for a caption at the playhead.': 'Không còn chỗ cho phụ đề tại đầu phát.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {Đã nhập # phụ đề}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { strToU8, zipSync } from 'fflate'
-import type { ArtboardDocument, CanvasElement, Page } from '../../types'
+import type { ArtboardDocument, CanvasElement, MediaElement, Page } from '../../types'
+import { createMedia } from '../../media/media'
 import { createDocument, createPage, createShape } from '../../utils/factory'
 import { parseKeyframes } from '../../animation/effects/keyframes'
 import { sampleTimeline } from '../../animation/sample'
@@ -145,7 +146,6 @@ describe('reading a HyperFrames composition', () => {
         },
         {
           kind: 'text',
-          name: 'h1',
           box: { x: 120, y: 240, width: 1040, height: 120, rotation: 0 },
           time: { start: 500, duration: 2500 },
           text: 'Morning at the harbour',
@@ -172,7 +172,6 @@ describe('reading a HyperFrames composition', () => {
         },
         {
           kind: 'text',
-          name: 'p',
           box: { x: 120, y: 400, width: 1040, height: 60, rotation: 0 },
           time: { start: 3500, duration: 2000 },
           text: 'Boats leave at seven',
@@ -207,6 +206,9 @@ describe('reading a HyperFrames composition', () => {
     expect(scene.advanceAfter).toBe(6000)
     const [band, title, note] = scene.elements as CanvasElement[]
     expect(band!.type).toBe('shape')
+    // a node's own id names it; one without keeps no name, so it is shown by its text
+    expect(band!.name).toBe('band')
+    expect(title!.name).toBeUndefined()
     expect(band!.time).toBeUndefined()
     expect(title!.type).toBe('text')
     expect(title!.time).toEqual({ start: 500, end: 3000 })
@@ -337,6 +339,94 @@ describe('reading a HyperFrames composition', () => {
     }
     const back = compositionDocument(measured).doc.pages[0]!.elements
     expect(back.map((e) => e.time)).toEqual([{ start: 500, end: 2000 }, { start: 4200 }])
+  })
+
+  it('HyperFrames keeps media start, rate, volume and fades both ways', () => {
+    const video = {
+      ...createMedia({ kind: 'video', src: 'data:video/mp4;base64,AAAA', mimeType: 'video/mp4' }),
+      id: 'v',
+      volume: 0.5,
+      time: { start: 1000, end: 3000 },
+      clip: { offset: 1500, rate: 2, fadeIn: 200, fadeOut: 400 },
+    }
+    const talk = {
+      ...createMedia({
+        kind: 'audio',
+        src: `data:audio/wav;base64,${btoa('RIFFxxxxWAVE')}`,
+        mimeType: 'audio/wav',
+      }),
+      id: 'a',
+      clip: { offset: 500, rate: 0.5 },
+    }
+    const doc: ArtboardDocument = {
+      ...createDocument({ width: 1920, height: 1080 }),
+      kind: 'video',
+      pages: [{ ...createPage(), advanceAfter: 4000, elements: [video, talk] }],
+    }
+    const { html } = writeComposition(doc, {
+      scene: (i, fileFor) => renderPageMarkup(doc, i, () => null, fileFor),
+    })
+    const page = parse(html)
+    const player = page.querySelector('video')!
+    const attrs = (el: Element, names: string[]) =>
+      Object.fromEntries(names.map((n) => [n, el.getAttribute(n)]))
+    expect(
+      attrs(player, [
+        'data-start',
+        'data-duration',
+        'data-media-start',
+        'data-playback-rate',
+        'data-volume',
+        'data-fade-in',
+        'data-fade-out',
+        'data-has-audio',
+      ]),
+    ).toEqual({
+      'data-start': '1',
+      'data-duration': '2',
+      'data-media-start': '1.5',
+      'data-playback-rate': '2',
+      'data-volume': '0.5',
+      'data-fade-in': '0.2',
+      'data-fade-out': '0.4',
+      'data-has-audio': 'true',
+    })
+    const sound = page.querySelector('audio')!
+    expect(attrs(sound, ['data-media-start', 'data-playback-rate'])).toEqual({
+      'data-media-start': '0.5',
+      'data-playback-rate': '0.5',
+    })
+    // read back as import.ts reads the attributes
+    const secs = (el: Element, a: string) => Math.round(Number(el.getAttribute(a)) * 1000)
+    const measured: MeasuredComposition = {
+      width: 1920,
+      height: 1080,
+      duration: 4000,
+      name: 'Clips',
+      keyframes: {},
+      notes: [],
+      nodes: [player, sound].map((el) => ({
+        kind: el.tagName === 'VIDEO' ? ('video' as const) : ('audio' as const),
+        name: el.id,
+        box: { x: 0, y: 0, width: 960, height: 540, rotation: 0 },
+        time: { start: secs(el, 'data-start'), duration: 2000 },
+        src: el.tagName === 'VIDEO' ? video.src : talk.src,
+        media: {
+          ...(el.hasAttribute('data-volume')
+            ? { volume: Number(el.getAttribute('data-volume')) }
+            : {}),
+          mediaStart: secs(el, 'data-media-start'),
+          ...(el.hasAttribute('data-fade-in') ? { fadeIn: secs(el, 'data-fade-in') } : {}),
+          ...(el.hasAttribute('data-fade-out') ? { fadeOut: secs(el, 'data-fade-out') } : {}),
+          rate: Number(el.getAttribute('data-playback-rate')),
+          sound: true,
+        },
+        animations: [],
+      })),
+    }
+    const [v, a] = compositionDocument(measured).doc.pages[0]!.elements as MediaElement[]
+    expect([v!.clip, v!.volume]).toEqual([video.clip, 0.5])
+    expect([a!.kind, a!.clip]).toEqual(['audio', talk.clip])
   })
 
   it('an imported scene goes after the last scene, fitted, its sounds at its start', () => {

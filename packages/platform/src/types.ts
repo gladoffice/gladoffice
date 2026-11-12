@@ -131,6 +131,11 @@ export interface EditorContext {
   /** What a `.pptx` import found, for the shell's strip above the editor. */
   onImportReport?(summary: ImportSummary): void
   /**
+   * A HyperFrames composition the editor opened as a new video (docs/spec/video.md, 5,
+   * Import): what the import left out, for the shell's notice.
+   */
+  onCompositionNotes?(notes: CompositionImportNote[]): void
+  /**
    * While opening, the editor shows its own progress (a file converting, with Cancel):
    * true lifts the shell's loading screen so it does not cover it, false restores it.
    */
@@ -152,6 +157,15 @@ export interface ImportSummary {
   /** fonts the app cannot draw, shown in a similar font */
   fonts?: string[]
 }
+
+/** One thing a HyperFrames import left out (the artboard's `ImportNote`). */
+export type CompositionImportNote =
+  | { kind: 'script'; gsap: boolean }
+  | { kind: 'lottie'; name: string }
+  | { kind: 'unsupported'; name: string; what: string }
+  | { kind: 'canvas'; name: string }
+  | { kind: 'remote'; count: number }
+  | { kind: 'cut'; name: string }
 
 /** Size, name and kind of a new blank design. */
 export interface DesignBlank {
@@ -194,8 +208,11 @@ export interface SaveFormat {
   /** extensions without the dot; the first names the saved file */
   extensions: string[]
   mimeType: string
-  /** what the chooser says before saving: macros removed, formatting lost, converted */
+  /** what the chooser says before saving: macros removed, quality or formatting lost (by the
+   * MIME type's family: picture, sound, video, else a document's text), converted */
   notice?: 'macros' | 'lossy' | 'converter'
+  /** written as a copy: the tab keeps its file, name, format and saved state (an icon too small for the picture) */
+  export?: true
 }
 
 export interface EditorHandle {

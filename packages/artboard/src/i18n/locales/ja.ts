@@ -842,6 +842,10 @@ export default {
   'Slides per page': '1ページあたりのスライド数',
   Current: '現在のスライド',
   'Page range': 'ページ範囲',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'スライド番号を1から{count}までの範囲で入力してください（例：1-3, 5）',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'ページ番号を1から{count}までの範囲で入力してください（例：1-3, 5）',
   Paper: '用紙',
   Letter: 'レター',
   'Black and white': '白黒',
@@ -2641,4 +2645,9 @@ export default {
     '再生ヘッドの位置に字幕を入れる空きがありません。',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {字幕を#件読み込みました}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

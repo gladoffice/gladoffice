@@ -6,12 +6,12 @@
  * a new tab, and the page is shown in a frame whose sandbox runs no script and whose policy
  * loads nothing from outside (`bodyDocument`). Shared with the Notebook viewer.
  */
+import { toBase64 } from '@gladoffice/platform/base64'
 import type { Attachment } from './message'
-import { binaryString } from './message'
 
 /** a part's bytes as a data URL */
 export function dataUrl(mimeType: string, bytes: Uint8Array): string {
-  return `data:${mimeType};base64,${btoa(binaryString(bytes))}`
+  return `data:${mimeType};base64,${toBase64(bytes)}`
 }
 
 const LOCAL = /^\s*(data:|#)/i

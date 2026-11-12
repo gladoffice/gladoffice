@@ -22,4 +22,6 @@ export default {
   method: 'הפריט דחוס בשיטה ש-GladOffice לא יכול לחלץ.',
   tooLargeEntry: 'הפריט גדול מדי לחילוץ.',
   tooLargeArchive: 'הארכיון גדול מדי לפתיחה.',
+  skipped:
+    '{count, plural, one {לא ניתן היה לחלץ פריט אחד והוא דולג:} two {לא ניתן היה לחלץ שני פריטים והם דולגו:} other {לא ניתן היה לחלץ # פריטים והם דולגו:}} {names}',
 } satisfies Record<keyof typeof en, string>

@@ -842,6 +842,10 @@ export default {
   'Slides per page': 'Snímků na stránku',
   Current: 'Aktuální snímek',
   'Page range': 'Rozsah stránek',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Zadejte čísla snímků od 1 do {count}, například 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Zadejte čísla stránek od 1 do {count}, například 1-3, 5',
   Paper: 'Papír',
   Letter: 'Letter',
   'Black and white': 'Černobíle',
@@ -2653,4 +2657,9 @@ export default {
   'There is no room for a caption at the playhead.': 'U přehrávací hlavy není místo pro titulek.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {Importován # titulek} few {Importovány # titulky} many {Importováno # titulku} other {Importováno # titulků}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

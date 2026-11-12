@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { BoxGeometry, Mesh, MeshStandardMaterial } from 'three'
+import {
+  AxesHelper,
+  BoxGeometry,
+  GridHelper,
+  HemisphereLight,
+  Mesh,
+  MeshStandardMaterial,
+  Scene,
+  type Material,
+} from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
 import { ModelError, outsideFiles } from '../src/io/gltf'
 import { loadModel } from '../src/io/load'
@@ -103,5 +113,52 @@ describe('3D model', () => {
       const again = await loadModel(await saveModel(object, format), `house.${format}`)
       expect(triangles(again.object)).toBe(3)
     }
+  })
+
+  test('Save As with the wireframe on writes the model as loaded', async () => {
+    const { object } = await loadModel(utf8(OBJ), 'house.obj')
+    // the view as the viewer draws it: grid, axes and a light beside the model, wireframe on
+    const scene = new Scene().add(object, new GridHelper(4, 20), new AxesHelper(1))
+    scene.add(new HemisphereLight(0xffffff, 0x808080, 1.6))
+    const all: Material[] = []
+    object.traverse((node) => {
+      const m = (node as Mesh).material
+      if (m) all.push(...(Array.isArray(m) ? m : [m]))
+    })
+    for (const m of all) (m as Material & { wireframe: boolean }).wireframe = true
+    const glb = await saveModel(object, 'glb')
+    const json = JSON.parse(
+      new TextDecoder().decode(
+        glb.subarray(20, 20 + new DataView(glb.buffer, glb.byteOffset).getUint32(12, true)),
+      ),
+    ) as {
+      meshes: { primitives: { mode?: number }[] }[]
+      nodes: object[]
+      extensionsUsed?: string[]
+    }
+    // triangles (mode 4, the default), never lines; no grid, axes or light nodes
+    for (const mesh of json.meshes) for (const p of mesh.primitives) expect(p.mode ?? 4).toBe(4)
+    let nodes = 0
+    object.traverse(() => nodes++)
+    expect(json.nodes.length).toBe(nodes)
+    expect(json.extensionsUsed ?? []).not.toContain('KHR_lights_punctual')
+    const again = await new GLTFLoader().parseAsync(glb.slice().buffer, '')
+    expect(triangles(again.scene)).toBe(3)
+    again.scene.traverse((node) => {
+      const m = (node as Mesh).material as (Material & { wireframe?: boolean }) | undefined
+      if (m) expect(m.wireframe).toBe(false)
+    })
+    for (const format of ['obj', 'stl'] as const)
+      expect(
+        triangles((await loadModel(await saveModel(object, format), `x.${format}`)).object),
+      ).toBe(3)
+    // the view keeps its wireframe and its own materials
+    const after: Material[] = []
+    object.traverse((node) => {
+      const m = (node as Mesh).material
+      if (m) after.push(...(Array.isArray(m) ? m : [m]))
+    })
+    expect(after).toEqual(all)
+    for (const m of after) expect((m as Material & { wireframe: boolean }).wireframe).toBe(true)
   })
 })

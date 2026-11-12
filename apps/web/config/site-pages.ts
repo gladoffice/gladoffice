@@ -67,10 +67,12 @@ const shellStrings = (lang: Lang) => ({ ...shellEn, ...SHELL_DICTIONARIES[lang] 
 
 /** the style site's home in a language (docs/spec/styles-site.md, URLs), from the site root */
 const stylesPath = (lang: Lang) => `styles/${lang === 'en' ? '' : `${lang}/`}`
+/** the Knowledge site's hub in a language (docs/spec/knowledge-site.md, URLs), from the site root */
+const knowledgePath = (lang: Lang) => `${lang === 'en' ? '' : `${lang}/`}knowledge`
 /** the top bar's link labels */
 type NavLabels = Pick<
   SiteStrings,
-  'navAbout' | 'navPrivacy' | 'navLicenses' | 'navStyles' | 'openApp' | 'opensInNewTab'
+  'navAbout' | 'navPrivacy' | 'navLicenses' | 'navStyles' | 'navKnowledge' | 'openApp' | 'opensInNewTab'
 >
 
 /** every page the build writes */
@@ -353,7 +355,7 @@ function aboutDialog(
   version: string,
 ): string {
   const root = lang === 'en' ? '' : '../'
-  const base = page === '404' || page === 'styles' ? '/' : root
+  const base = page === '404' || page === 'styles' || page === 'knowledge' ? '/' : root
   const file = (path: string) => ({ href: `${base}${path}`, fileHref: `${root}${path}` })
   const sitePage = (target: SitePage) => {
     const path = sitePagePath(target, lang, langs)
@@ -376,8 +378,9 @@ function aboutDialog(
   }).body
 }
 
-/** the page a top bar sits on: a static page, the not-found page or the style site */
-type BarPage = SitePage | '404' | 'styles'
+/** the page a top bar sits on: a static page, the not-found page, the style site or the
+ * Knowledge site */
+type BarPage = SitePage | '404' | 'styles' | 'knowledge'
 
 interface BarOptions {
   page: BarPage
@@ -402,7 +405,7 @@ interface BarOptions {
 function topbar(component: Component<TopBarProps>, options: BarOptions): string {
   const { page, lang, langs, links } = options
   const root = lang === 'en' ? '' : '../'
-  const absolute = page === '404' || page === 'styles'
+  const absolute = page === '404' || page === 'styles' || page === 'knowledge'
   const base = absolute ? '/' : root
   const home = absolute ? '/' : root || './'
   return render(component, {
@@ -438,7 +441,19 @@ function topbar(component: Component<TopBarProps>, options: BarOptions): string 
           fileHref: `${root}${stylesPath(lang)}index.html`,
           current: page === 'styles',
         },
-        { label: links.openApp, href: home, fileHref: `${root}index.html` },
+        // the Knowledge site, right after Styles (docs/spec/knowledge-site.md, Name)
+        {
+          label: links.navKnowledge,
+          href: `${base}${knowledgePath(lang)}`,
+          fileHref: `${root}${knowledgePath(lang)}.html`,
+          current: page === 'knowledge',
+        },
+        {
+          label: links.openApp,
+          href: home,
+          fileHref: `${root}index.html`,
+          className: 'site-nav-open',
+        },
       ],
       languages: options.languages,
       section: options.section,
@@ -458,7 +473,7 @@ function footer(
 ): string {
   const { page, lang, langs, links } = options
   const root = lang === 'en' ? '' : '../'
-  const absolute = page === '404' || page === 'styles'
+  const absolute = page === '404' || page === 'styles' || page === 'knowledge'
   const base = absolute ? '/' : root
   const current: FooterTarget | undefined =
     page === 'styles'
@@ -913,6 +928,64 @@ export async function siteChrome(options: {
     searchSlot: SEARCH_SLOT,
     toolsSlot: TOOLS_SLOT,
   }
+}
+
+/** The static pages' top bar, About dialog and scripts, for the Knowledge site's pages. */
+interface KnowledgeChrome {
+  theme: string
+  script: string
+  /**
+   * per page language: the top bar of a Knowledge page ("/ Knowledge" linking to the hub,
+   * the Knowledge link current, no search), `hub` the same with the section current, both
+   * with `#gladoffice-lang-<code>` language links for the page to fill in; the About dialog
+   * rendered closed; the new-tab hint; and the site footer
+   */
+  bars: Record<string, { topbar: string; hub: string; about: string; hint: string; footer: string }>
+}
+
+/**
+ * The main site's chrome for the Knowledge site (docs/spec/knowledge-site.md, Name): the
+ * style site's chrome with the section "/ Knowledge" (the hub in the page's language), the
+ * Knowledge link current and no search slot. `labels` gives the link labels of a language
+ * without static pages.
+ */
+export async function knowledgeChrome(options: {
+  version: string
+  langs: readonly Lang[]
+  labels: (lang: Lang) => NavLabels
+  /** the accessible name of the logo and "/ Knowledge" link, "GladOffice Knowledge" */
+  sectionName: (lang: Lang) => string
+}): Promise<KnowledgeChrome> {
+  const components = await loadShellComponents()
+  const pageLangs = siteLangs()
+  const bars: KnowledgeChrome['bars'] = {}
+  for (const lang of options.langs) {
+    const links = SITE_DICTIONARIES[lang] ?? options.labels(lang)
+    const bar = (hub: boolean) =>
+      topbar(components.TopBar, {
+        page: 'knowledge',
+        lang,
+        langs: pageLangs,
+        version: options.version,
+        links,
+        languages: options.langs.map((code) => ({ code, href: languagePlaceholder(code) })),
+        section: {
+          label: links.navKnowledge,
+          name: options.sectionName(lang),
+          href: `/${knowledgePath(lang)}`,
+          fileHref: `${lang === 'en' ? '' : '../'}${knowledgePath(lang)}.html`,
+          current: hub,
+        },
+      })
+    bars[lang] = {
+      topbar: bar(false),
+      hub: bar(true),
+      about: aboutDialog(components.AboutDialog, 'knowledge', lang, pageLangs, options.version),
+      hint: `<span class="site-link-hint" id="site-external-link-hint">${escape(links.opensInNewTab)}</span>`,
+      footer: footer(components.SiteFooter, { page: 'knowledge', lang, langs: pageLangs, links }),
+    }
+  }
+  return { theme: await themeScript(), script: await pageScript(), bars }
 }
 
 /** Emits the pages into the build and serves them from the dev server. */

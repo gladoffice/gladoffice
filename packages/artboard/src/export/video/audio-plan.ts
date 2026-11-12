@@ -12,7 +12,7 @@ import type {
 } from '../../types'
 import type { Step } from '../../animation/timeline'
 import { documentSounds, isEffectSound } from '../../sound/sounds'
-import { isVideo } from '../../video/model'
+import { clipSettings, isVideo } from '../../video/model'
 import type { VideoPlan } from './plan'
 
 /** a sound on the video's clock */
@@ -40,6 +40,11 @@ export interface PlannedSound {
   quiet?: true
   /** an audio track's clip: the lane it sits on */
   lane?: AudioClip['track']
+  /**
+   * a video's media clip played faster or slower (docs/spec/video.md, 11): the source is
+   * resampled, so its pitch follows; `offset` is in the source's ms. Absent: 1
+   */
+  rate?: number
 }
 
 const sound = (
@@ -158,6 +163,10 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
       if (!list) continue
       const from = shown.get(el.id)?.start ?? 0
       const until = Math.min(p.duration, shown.get(el.id)?.end ?? Infinity)
+      // a video's clip (docs/spec/video.md, 11): from its offset, at its rate, its fades
+      const clip = video && !el.music ? clipSettings(el) : null
+      if (clip?.muted) continue
+      const rate = clip?.rate ?? 1
       for (const span of mediaSpans(list, until)) {
         // outside its time an element makes no sound
         const a = Math.max(span.from, from)
@@ -169,9 +178,11 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
             src: el.src,
             start: p.start + a,
             duration: span.to - a,
-            offset: span.offset + (a - span.from),
+            offset: (clip?.offset ?? 0) + (span.offset + (a - span.from)) * rate,
             volume: el.volume ?? 1,
             loop: !!el.loop,
+            ...(clip ? { fadeIn: clip.fadeIn, fadeOut: clip.fadeOut } : {}),
+            ...(rate !== 1 ? { rate } : {}),
             ...(el.kind === 'video' ? { quiet: true as const } : {}),
           }),
         )

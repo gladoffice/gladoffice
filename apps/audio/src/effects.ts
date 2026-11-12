@@ -1,19 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The Effects menu (docs/spec/audio.md, Editor › Effects): each effect's settings and how
- * it runs. Noise reduction and tempo and pitch load their code on first use.
+ * The Effects menu (docs/spec/audio.md, Editor › Effects): each effect's settings and the
+ * op of the shared catalogue it runs (`@gladoffice/audio-core/ops`), which loads noise
+ * reduction and tempo and pitch on first use.
  */
-import {
-  eq,
-  fadeIn,
-  fadeOut,
-  gain,
-  matchLoudness,
-  normalize,
-  removeSilence,
-  reverse,
-  type Channels,
-} from '@gladoffice/audio-core'
+import type { AudioOpName } from '@gladoffice/audio-core/ops'
 import type { Key } from './i18n'
 
 export type EffectId =
@@ -31,6 +22,8 @@ export type EffectId =
 
 export interface Param {
   key: Key
+  /** the op's field */
+  field: string
   min: number
   max: number
   step: number
@@ -39,61 +32,54 @@ export interface Param {
 
 export interface Effect {
   id: EffectId
+  op: AudioOpName
   params: Param[]
-  run(channels: Channels, rate: number, values: number[], profile?: Channels): Promise<Channels>
 }
 
-const p = (key: Key, min: number, max: number, step: number, value: number): Param => ({
+const p = (key: Key, field: string, min: number, max: number, step: number, value: number) => ({
   key,
+  field,
   min,
   max,
   step,
   value,
 })
 
+/** the effect's op with these settings, on the selection */
+export const effectOp = (effect: Effect, values: number[]) => ({
+  op: effect.op,
+  ...Object.fromEntries(effect.params.map((param, i) => [param.field, values[i]])),
+})
+
 export const EFFECTS: Effect[] = [
-  { id: 'gain', params: [p('gainDb', -24, 24, 0.5, 3)], run: async (c, _r, [db]) => gain(c, db!) },
-  {
-    id: 'normalize',
-    params: [p('peakDb', -12, 0, 0.1, -1)],
-    run: async (c, _r, [db]) => normalize(c, db!),
-  },
-  { id: 'fadeIn', params: [], run: async (c) => fadeIn(c) },
-  { id: 'fadeOut', params: [], run: async (c) => fadeOut(c) },
-  {
-    id: 'loudness',
-    params: [p('targetLufs', -36, -6, 0.5, -16)],
-    run: async (c, r, [lufs]) => matchLoudness(c, r, lufs!),
-  },
-  {
-    id: 'noise',
-    params: [p('reductionDb', 6, 48, 1, 24)],
-    run: async (c, r, [db], profile) =>
-      (await import('@gladoffice/audio-core/noise')).reduceNoise(c, r, profile!, db),
-  },
+  { id: 'gain', op: 'gain', params: [p('gainDb', 'db', -24, 24, 0.5, 3)] },
+  { id: 'normalize', op: 'normalize', params: [p('peakDb', 'peakDb', -12, 0, 0.1, -1)] },
+  { id: 'fadeIn', op: 'fadeIn', params: [] },
+  { id: 'fadeOut', op: 'fadeOut', params: [] },
+  { id: 'loudness', op: 'loudnessMatch', params: [p('targetLufs', 'lufs', -36, -6, 0.5, -16)] },
+  { id: 'noise', op: 'noiseReduction', params: [p('reductionDb', 'reductionDb', 6, 48, 1, 24)] },
   {
     id: 'removeSilence',
-    params: [p('thresholdDb', -80, -20, 1, -50), p('minLength', 0.1, 5, 0.1, 0.5)],
-    run: async (c, r, [db, seconds]) => removeSilence(c, r, db!, seconds!),
+    op: 'removeSilence',
+    params: [
+      p('thresholdDb', 'thresholdDb', -80, -20, 1, -50),
+      p('minLength', 'minLength', 0.1, 5, 0.1, 0.5),
+    ],
   },
-  {
-    id: 'tempo',
-    params: [p('speed', 50, 200, 1, 110)],
-    run: async (c, r, [speed]) =>
-      (await import('@gladoffice/audio-core/stretch')).tempo(c, r, speed! / 100),
-  },
-  {
-    id: 'pitch',
-    params: [p('semitones', -12, 12, 1, 2)],
-    run: async (c, r, [semitones]) =>
-      (await import('@gladoffice/audio-core/stretch')).pitch(c, r, semitones!),
-  },
+  { id: 'tempo', op: 'tempo', params: [p('speed', 'speed', 50, 200, 1, 110)] },
+  { id: 'pitch', op: 'pitch', params: [p('semitones', 'semitones', -12, 12, 1, 2)] },
   {
     id: 'eq',
-    params: (['eqLow', 'eqLowMid', 'eqMid', 'eqHighMid', 'eqHigh'] as const).map((k) =>
-      p(k, -12, 12, 0.5, 0),
-    ),
-    run: async (c, r, gains) => eq(c, r, gains),
+    op: 'eq',
+    params: (
+      [
+        ['eqLow', 'low'],
+        ['eqLowMid', 'lowMid'],
+        ['eqMid', 'mid'],
+        ['eqHighMid', 'highMid'],
+        ['eqHigh', 'high'],
+      ] as const
+    ).map(([key, field]) => p(key, field, -12, 12, 0.5, 0)),
   },
-  { id: 'reverse', params: [], run: async (c) => reverse(c) },
+  { id: 'reverse', op: 'reverse', params: [] },
 ]

@@ -172,6 +172,35 @@ export function matchLoudness(channels: Channels, rate: number, target: number):
   return Number.isFinite(now) ? gain(channels, target - now) : channels
 }
 
+/** every stretch quieter than `db` dBFS that lasts at least `minSeconds`, as [from, to) frames */
+export function quietStretches(
+  channels: Channels,
+  rate: number,
+  db: number,
+  minSeconds: number,
+): [number, number][] {
+  const length = channels[0]?.length ?? 0
+  const window = Math.max(1, Math.round(0.01 * rate))
+  const limit = fromDb(db) ** 2
+  const quiet: [number, number][] = []
+  let quietFrom = -1
+  const flush = (to: number) => {
+    // a quiet run long enough counts; a short one stays with what follows
+    if (quietFrom >= 0 && to - quietFrom >= minSeconds * rate) quiet.push([quietFrom, to])
+    quietFrom = -1
+  }
+  for (let start = 0; start < length; start += window) {
+    const stop = Math.min(length, start + window)
+    let sum = 0
+    for (const c of channels) for (let i = start; i < stop; i++) sum += c[i]! * c[i]!
+    const isQuiet = sum / ((stop - start) * channels.length) < limit
+    if (isQuiet && quietFrom < 0) quietFrom = start
+    else if (!isQuiet) flush(start)
+  }
+  flush(length)
+  return quiet
+}
+
 /** cut every stretch quieter than `db` dBFS that lasts at least `minSeconds` */
 export function removeSilence(
   channels: Channels,
@@ -180,28 +209,12 @@ export function removeSilence(
   minSeconds: number,
 ): Channels {
   const length = channels[0]?.length ?? 0
-  const window = Math.max(1, Math.round(0.01 * rate))
-  const limit = fromDb(db) ** 2
   const keep: [number, number][] = []
   let kept = 0
-  let quietFrom = -1
-  const flush = (to: number) => {
-    // a quiet run long enough is dropped; a short one stays with what follows
-    if (quietFrom >= 0 && to - quietFrom >= minSeconds * rate) {
-      if (quietFrom > kept) keep.push([kept, quietFrom])
-      kept = to
-    }
-    quietFrom = -1
+  for (const [a, b] of quietStretches(channels, rate, db, minSeconds)) {
+    if (a > kept) keep.push([kept, a])
+    kept = b
   }
-  for (let start = 0; start < length; start += window) {
-    const stop = Math.min(length, start + window)
-    let sum = 0
-    for (const c of channels) for (let i = start; i < stop; i++) sum += c[i]! * c[i]!
-    const quiet = sum / ((stop - start) * channels.length) < limit
-    if (quiet && quietFrom < 0) quietFrom = start
-    else if (!quiet) flush(start)
-  }
-  flush(length)
   if (kept < length) keep.push([kept, length])
   const total = keep.reduce((n, [a, b]) => n + b - a, 0)
   return channels.map((c) => {

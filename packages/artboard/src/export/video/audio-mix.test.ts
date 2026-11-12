@@ -2,7 +2,7 @@
 // The sound of a video export, mixed (docs/spec/video.md, 4. Sound in the preview and in the export).
 import { describe, expect, it } from 'vitest'
 import type { PlannedSound } from './audio-plan'
-import { RATE, framesIn, mixWindow, readSources, softLimit } from './audio-mix'
+import { RATE, framesIn, mixWindow, readSources, softLimit, sourceKey } from './audio-mix'
 
 const sound = (over: Partial<PlannedSound>): PlannedSound => ({
   role: 'track',
@@ -102,5 +102,27 @@ describe('readSources', () => {
     expect(sources.get('data:a')!.map((c) => c.length)).toEqual([480, 480])
     expect(sources.get('chime')![0]!.length).toBe(RATE / 10)
     expect(skipped).toEqual(['Broken'])
+  })
+})
+
+describe('clips played faster', () => {
+  it('a faster source is read resampled and its offset counted in the source', async () => {
+    const { sources } = await readSources([sound({ src: 'data:a', rate: 2 })], {
+      decode: async () => ({ sampleRate: RATE, channels: [flat(1000)] }),
+      sfx: () => new Float32Array(0),
+    })
+    // played twice as fast: half the frames
+    const key = sourceKey(sound({ src: 'data:a', rate: 2 }))
+    expect(sources.get(key)![0]!.length).toBe(framesIn(500))
+    // 400 ms into the source is 200 ms in: 300 ms of it are left
+    const [left] = mixWindow(
+      [sound({ src: 'data:a', rate: 2, offset: 400 })],
+      sources,
+      0,
+      framesIn(1000),
+      framesIn(1000),
+    )
+    expect(left[framesIn(250)]).toBeGreaterThan(0)
+    expect(left[framesIn(350)]).toBe(0)
   })
 })

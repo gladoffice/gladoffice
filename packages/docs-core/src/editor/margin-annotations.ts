@@ -28,6 +28,7 @@ import type { EditorView } from '@tiptap/pm/view'
 import type { Mark as PmMark, Node as PmNode } from '@tiptap/pm/model'
 import { t } from '../i18n/locale'
 import { collectRevisions } from './revisions'
+import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
 
 export const MARKUP_AREA_W = 200
 const BUBBLE_W = 168
@@ -79,7 +80,7 @@ function makeBalloonIcon(c: CommentInfo, onJump: () => void): HTMLElement {
 }
 
 function flashEls(targets: HTMLElement[]): void {
-  targets[0]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  scrollIntoViewGently(targets[0], { block: 'center' })
   for (const t of targets) {
     t.classList.remove('doc-comment-flash')
     void t.offsetWidth

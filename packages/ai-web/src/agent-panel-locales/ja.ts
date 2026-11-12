@@ -103,6 +103,7 @@ export default {
   confirmDeleteLines: '行の削除または置き換え：{count}',
   confirmDeleteBars: '小節の削除またはクリア：{count}',
   confirmDeleteElements: '要素の削除：{count}',
+  confirmDeleteSeconds: '音声の秒数の削除または切り取り：{count}',
   confirmReplaceDocument: 'ドキュメントの内容をすべて置き換え',
   confirmRedact: '内容の墨消し。墨消しした文字は、保存したファイルから復元できません。',
   confirmDeletePagesNamed: 'ページの削除：{name}',

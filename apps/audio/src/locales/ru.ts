@@ -70,5 +70,8 @@ export default {
   cancel: 'Отмена',
   working: 'Обработка…',
   cannotDecode: 'Этот браузер не может декодировать {name}.',
+  cannotWrite: 'Запись в формат {codec} невозможна; файл сохраняется как {format}.',
   noMicrophone: 'Микрофон недоступен.',
+  aiEdited: 'Звук изменён (операций: {count})',
+  aiEditRejected: 'Изменение звука отклонено',
 } satisfies Record<keyof typeof en, string>

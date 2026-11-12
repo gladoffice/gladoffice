@@ -5,7 +5,7 @@ import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import type { Viewer } from '@gladoffice/viewer-kit'
 import { ArchiveError, readArchive, safePath, type Entry, type Reason } from './archive'
 import ArchiveView from './ArchiveView.svelte'
-import { extractable, extractTo, folderPicker, officeFile, saveAsZip, zipOf } from './extract'
+import { extractTo, folderPicker, officeFile, saveAsZip, zipOf } from './extract'
 import { stringsFor, text, uiLang, type Key } from './i18n'
 
 const REASONS: Record<Reason, Key> = {
@@ -50,8 +50,18 @@ export async function openArchive(file: OfficeFile, context: EditorContext): Pro
     }
   }
 
+  /** what to tell the user about entries left out: how many, and the first few names */
+  const skippedNote = (skipped: string[]) =>
+    skipped.length
+      ? text(strings, lang, 'skipped', {
+          count: skipped.length,
+          names: skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? ', …' : ''),
+        })
+      : ''
+
   async function extract(entries: Entry[]) {
-    const files = extractable(entries)
+    // blocked or damaged entries are skipped and named; they never stop the rest
+    const files = entries.filter((entry) => !entry.dir)
     if (!files.length) return
     try {
       const picker = folderPicker()
@@ -62,16 +72,20 @@ export async function openArchive(file: OfficeFile, context: EditorContext): Pro
         } catch {
           return // the user closed the picker
         }
-        const count = await extractTo(folder, files, (done, total) => {
+        const { written, skipped } = await extractTo(folder, files, (done, total) => {
           props.status = text(strings, lang, 'extracting', { done, total })
         })
-        props.status = text(strings, lang, 'extracted', { count })
+        props.status = [text(strings, lang, 'extracted', { count: written }), skippedNote(skipped)]
+          .filter(Boolean)
+          .join(' ')
       } else if (files.length === 1) {
         const [entry] = files as [Entry]
         const name = safePath(entry.path).pop() ?? 'file'
         await context.exportFile(officeFile(name, await entry.read(), entry.modified?.getTime()))
       } else {
-        await context.exportFile(officeFile(`${stem(file.name)}.zip`, await zipOf(files)))
+        const { bytes, skipped } = await zipOf(files)
+        props.status = skippedNote(skipped)
+        await context.exportFile(officeFile(`${stem(file.name)}.zip`, bytes))
       }
     } catch (error) {
       props.status = say(error)
@@ -102,7 +116,11 @@ export async function openArchive(file: OfficeFile, context: EditorContext): Pro
         id: 'zip',
         extensions: ['zip'],
         mimeType: 'application/zip',
-        convert: () => saveAsZip(archive, file.bytes),
+        // entries that cannot be unpacked are left out; the shell names them once saved
+        convert: async () => {
+          const { bytes, skipped } = await saveAsZip(archive, file.bytes)
+          return skipped.length ? { bytes, notices: [skippedNote(skipped)] } : bytes
+        },
       },
     ],
     async setLang(code) {

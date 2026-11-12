@@ -6,6 +6,7 @@ import test from 'node:test'
 import {
   checkModuleGraph,
   codeConvertErrors,
+  unknownFileErrors,
   converterErrors,
   DOCS_FIRST_OPEN_BROTLI,
   fontStylesheetErrors,
@@ -975,6 +976,31 @@ test("the library browser stays out of the picture editor's first open", () => {
   }
 })
 
+test("the agent surface stays out of the picture editor's first open", () => {
+  const report = {
+    modules: {
+      // the small loader is in the first open: it makes the surface on the assistant's first call
+      'assets/picture.js': [
+        '/r/packages/picture-editor/src/shell.svelte.ts',
+        '/r/packages/picture-editor/src/agent/lazy.ts',
+      ],
+      'assets/surface.js': [
+        '/r/packages/picture-editor/src/agent/surface.ts',
+        '/r/packages/picture-editor/src/agent/catalog.ts',
+        '/r/packages/picture-editor/src/agent/apply.ts',
+      ],
+    },
+    firstOpen: { picture: ['assets/picture.js'] },
+  }
+  assert.deepEqual(pictureLazyErrors(report), [])
+  const errors = pictureLazyErrors({
+    ...report,
+    firstOpen: { picture: ['assets/picture.js', 'assets/surface.js'] },
+  })
+  assert.equal(errors.length, 3)
+  assert.match(errors.join(), /first open: .*agent\/surface\.ts/)
+})
+
 test("the adjustments, the magnetic lasso and the shortcuts list stay out of the picture editor's first open", () => {
   const report = {
     modules: {
@@ -1049,6 +1075,7 @@ const viewerReport = () => ({
     ],
     'assets/audio.js': ['/r/apps/audio/src/index.ts', '/r/packages/audio-core/src/wav.ts'],
     'assets/mp3.js': ['/r/packages/audio-core/src/encoders/mp3.ts'],
+    'assets/audio-agent.js': ['/r/apps/audio/src/agent/surface.ts'],
     'assets/pdf-lib.js': ['/r/node_modules/pdf-lib/es/index.js'],
     'assets/three.js': [
       '/r/node_modules/three/src/Three.Core.js',
@@ -1092,6 +1119,11 @@ const viewerReport = () => ({
       '/r/packages/viewer-video/src/gif.ts',
       '/r/node_modules/gifenc/dist/gifenc.esm.js',
     ],
+    'assets/sanitize.js': [
+      '/r/packages/viewer-email/src/message.ts',
+      '/r/packages/viewer-email/src/sanitize.ts',
+    ],
+    'assets/lezer.js': ['/r/node_modules/@lezer/highlight/dist/index.js'],
   },
   sizes: [
     { file: 'assets/kit.js', brotli: 8 * 1024 },
@@ -1191,6 +1223,7 @@ test("a viewer's lazy parts stay out of its first open", () => {
     ['model', 'assets/gizmo.js', /view\/gizmo\.ts/],
     ['video', 'assets/mux.js', /mediabunny/],
     ['audio', 'assets/mp3.js', /encoders\/mp3\.ts/],
+    ['audio', 'assets/audio-agent.js', /agent\/surface\.ts/],
     ['archive', 'assets/pdf-lib.js', /pdf-lib/],
     ['scene3d', 'assets/csg.js', /three-bvh-csg/],
     ['scene3d', 'assets/obj.js', /exporters\/OBJExporter/],
@@ -1204,9 +1237,12 @@ test("a viewer's lazy parts stay out of its first open", () => {
     ['scene3d', 'assets/video-export.js', /video\/dialog\.ts/],
     ['scene3d', 'assets/mux.js', /mediabunny/],
     ['scene3d', 'assets/gifenc.js', /viewer-video\/src\/gif\.ts/],
+    // the sanitizer only for an HTML body, the highlighter only with a parser
+    ['email', 'assets/sanitize.js', /viewer-email\/src\/sanitize\.ts/],
+    ['notebook', 'assets/lezer.js', /@lezer\/highlight/],
   ]) {
     const broken = viewerReport()
-    broken.firstOpen[kind].push(file)
+    ;(broken.firstOpen[kind] ??= ['assets/kit.js']).push(file)
     assert.match(
       viewerChecks(broken).errors.join('\n'),
       new RegExp(`loaded on use entered ${kind}'s first open: .*${found.source}`),
@@ -1460,36 +1496,57 @@ test('the website model viewer is its own chunk within 200 KiB Brotli', () => {
 })
 
 test('the video modules load only for a video document', () => {
-  // video.md, 2 (Budgets): the timeline, the audio mix, HyperFrames and anime.js are
-  // dynamic imports of a video document, never in Design's, Slides' or Website & App's
-  // first open; the document model (video/model.ts) is every design's
-  const report = (extra) => ({
-    modules: {
-      'assets/artboard.js': [
-        '/r/packages/artboard/src/mount.ts',
-        '/r/packages/artboard/src/video/model.ts',
-      ],
-      'assets/timeline.js': ['/r/packages/artboard/src/components/video/Timeline.svelte'],
-      'assets/retime.js': ['C:\\r\\packages\\artboard\\src\\video\\retime.ts'],
-      'assets/mix.js': ['/r/packages/artboard/src/export/video/audio-mix.ts'],
-      'assets/anime.js': ['/r/node_modules/animejs/dist/modules/index.js'],
-      'assets/hyperframes.js': ['/r/node_modules/@hyperframes/core/dist/index.js'],
+  // video.md, 2 (Budgets): the timeline, the audio lanes, the sound planner and mix,
+  // HyperFrames, the AI's video ops, audio-core and anime.js are dynamic imports of a video
+  // document or of their use, never in Design's, Slides' or the PDF editor's first open (its
+  // entry or the preload's opening list); the document model and the keyframes effect are
+  // every design's
+  const report = (extra, opening = []) => [
+    {
+      modules: {
+        'assets/artboard.js': [
+          '/r/packages/artboard/src/mount.ts',
+          '/r/packages/artboard/src/video/model.ts',
+          '/r/packages/artboard/src/animation/effects/keyframes.ts',
+        ],
+        'assets/timeline.js': ['/r/packages/artboard/src/components/video/Timeline.svelte'],
+        'assets/pickers.js': ['/r/packages/artboard/src/components/video/audio/AddClipMenu.svelte'],
+        'assets/retime.js': ['C:\\r\\packages\\artboard\\src\\video\\retime.ts'],
+        'assets/mix.js': ['/r/packages/artboard/src/export/video/audio-mix.ts'],
+        'assets/plan.js': ['/r/packages/artboard/src/export/video/audio-plan.ts'],
+        'assets/import.js': ['/r/packages/artboard/src/export/hyperframes/import.ts'],
+        'assets/ops.js': ['/r/packages/artboard/src/agent/video-ops.ts'],
+        'assets/audio-core.js': ['/r/packages/audio-core/src/peaks.ts'],
+        'assets/anime.js': ['/r/node_modules/animejs/dist/modules/index.js'],
+        'assets/hyperframes.js': ['/r/node_modules/@hyperframes/core/dist/index.js'],
+      },
+      firstOpen: { design: ['assets/artboard.js'], slides: ['assets/artboard.js', ...extra] },
     },
-    firstOpen: { design: ['assets/artboard.js'], slides: ['assets/artboard.js', ...extra] },
-  })
-  assert.deepEqual(videoFirstOpenErrors(report([])), [])
+    { opening: { design: ['assets/artboard.js'], pdf: opening } },
+  ]
+  assert.deepEqual(videoFirstOpenErrors(...report([])), [])
   for (const [file, found] of [
     ['assets/timeline.js', /components\/video\/Timeline/],
+    ['assets/pickers.js', /components\/video\/audio\/AddClipMenu/],
     ['assets/retime.js', /video\/retime\.ts/],
     ['assets/mix.js', /audio-mix\.ts/],
+    ['assets/plan.js', /audio-plan\.ts/],
+    ['assets/import.js', /hyperframes\/import\.ts/],
+    ['assets/ops.js', /agent\/video-ops\.ts/],
+    ['assets/audio-core.js', /audio-core/],
     ['assets/anime.js', /animejs/],
     ['assets/hyperframes.js', /hyperframes/],
   ])
     assert.match(
-      videoFirstOpenErrors(report([file])).join('\n'),
+      videoFirstOpenErrors(...report([file])).join('\n'),
       new RegExp(`Video code entered slides's first open: .*${found.source}`),
       file,
     )
+  // the preload's opening list counts too, and the PDF editor's
+  assert.match(
+    videoFirstOpenErrors(...report([], ['assets/plan.js'])).join('\n'),
+    /Video code entered pdf's first open: .*audio-plan\.ts/,
+  )
 })
 
 test('the handouts writer and the Word exporter stay out of the shell and the Slides and Design first open', () => {
@@ -1545,10 +1602,40 @@ test("Code & Text's conversions and the YAML and TOML libraries load only on a S
   assert.match(errors, /initial shell: .*smol-toml/)
 })
 
+test('the magic table, legacy text and unknown-file routing load only for a file its name does not place', () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    modules: {
+      'assets/index.js': ['/r/apps/web/src/main.ts', '/r/packages/platform/src/text.ts'],
+      'assets/hex.js': ['/r/packages/viewer-hex/src/index.ts'],
+      'assets/magic.js': ['/r/packages/platform/src/magic.ts'],
+      'assets/unknown-file.js': ['/r/apps/web/src/unknown-file.ts'],
+      'assets/text-legacy.js': ['/r/packages/platform/src/text-legacy.ts'],
+      'assets/code.js': ['/r/apps/code/src/mount.svelte.ts'],
+    },
+    // the hex viewer names the type with the magic table: its own code
+    firstOpen: { hex: ['assets/hex.js', 'assets/magic.js'], code: ['assets/code.js'] },
+  }
+  assert.deepEqual(unknownFileErrors(report), [])
+  report.firstOpen.code.push('assets/text-legacy.js', 'assets/magic.js')
+  report.firstOpen.docs = ['assets/unknown-file.js']
+  report.initialJavaScript.push({ file: 'assets/magic.js' })
+  const errors = unknownFileErrors(report).join('\n')
+  assert.match(errors, /legacy text reader entered the code first open: .*text-legacy\.ts/)
+  assert.match(errors, /magic-byte table entered the code first open: .*magic\.ts/)
+  assert.match(errors, /magic-byte table entered the initial shell: .*magic\.ts/)
+  assert.match(errors, /unknown-file routing entered the docs first open: .*unknown-file\.ts/)
+  assert.doesNotMatch(errors, /hex first open/)
+})
+
 test("the picture decoder stays out of the PDF editor's first open", () => {
   const report = {
     modules: {
-      'assets/pdf.js': ['/repo/apps/pdf/src/web/index.ts'],
+      // PDFium is the PDF editor's own engine, although the picture editor also loads it
+      'assets/pdf.js': [
+        '/repo/apps/pdf/src/web/index.ts',
+        '/repo/node_modules/@embedpdf/pdfium/dist/index.browser.js',
+      ],
       'assets/codec.js': ['/repo/packages/picture-editor/src/codec.ts'],
       'worker:assets/formats.worker.js': [
         '/repo/packages/picture-editor/src/formats/formats.worker.ts',

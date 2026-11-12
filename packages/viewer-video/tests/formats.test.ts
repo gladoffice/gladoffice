@@ -18,7 +18,9 @@ describe('Save As formats', () => {
     // no H.264 encoder: no MP4
     expect(await ids(env(['vp8']))).toEqual(['webm', 'gif'])
     // no WebCodecs: MediaRecorder's types decide
-    expect(await ids(env([], ['video/mp4']))).toEqual(['mp4', 'gif'])
+    expect(await ids(env([], ['video/mp4;codecs=avc1,mp4a.40.2']))).toEqual(['mp4', 'gif'])
+    // a recorder whose MP4 is not H.264 with AAC (a bare video/mp4 may hold Opus): no MP4
+    expect(await ids(env([], ['video/mp4']))).toEqual(['gif'])
     // nothing encodes video: GIF only
     expect(await ids(env([]))).toEqual(['gif'])
     // a probe that throws counts as no

@@ -268,6 +268,12 @@ class EditorStore {
   #gestureStart: ArtboardDocument | null = null
 
   /**
+   * set by a video's timeline while it is open: places new video and audio elements on
+   * the scene's clock in the same change (docs/spec/video.md, 11, Adding)
+   */
+  placeAdded: ((page: Page, added: CanvasElement[], doc: ArtboardDocument) => void) | null = null
+
+  /**
    * The steps inside a text edit session (docs/spec/editors.md, Rich text): Ctrl/⌘+Z in the
    * box steps back through them, newest first. The typing since the last style command is
    * one step, each style command another. Once the session ends it is one undo step.
@@ -556,7 +562,9 @@ class EditorStore {
   addElements(els: CanvasElement[], opts?: { select?: boolean; pageIndex?: number }) {
     const pageIndex = opts?.pageIndex ?? this.pageIndex
     this.#mutate((d) => {
-      d.pages[pageIndex].elements.push(...els)
+      const page = d.pages[pageIndex]
+      page.elements.push(...els)
+      this.placeAdded?.(page, page.elements.slice(-els.length), d)
     })
     if (opts?.select !== false) this.selection = els.map((e) => e.id)
   }
@@ -1257,7 +1265,10 @@ class EditorStore {
     const before = this.doc
     this.#mutate((d) => void movePagesIn(d, indexes, slot))
     if (this.doc === before) return false
-    this.pageIndex = Math.max(0, this.doc.pages.findIndex((p) => p.id === shown))
+    this.pageIndex = Math.max(
+      0,
+      this.doc.pages.findIndex((p) => p.id === shown),
+    )
     return true
   }
 

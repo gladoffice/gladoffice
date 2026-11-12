@@ -1241,6 +1241,10 @@ export const en = {
   'Slides per page': 'Slides per page',
   Current: 'Current',
   'Page range': 'Page range',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Enter slide numbers from 1 to {count}, such as 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Enter page numbers from 1 to {count}, such as 1-3, 5',
   Paper: 'Paper',
   Letter: 'Letter',
   'Black and white': 'Black and white',
@@ -2661,6 +2665,11 @@ export const en = {
   'Text colour': 'Text colour',
   'There is no room for a caption at the playhead.': 'There is no room for a caption at the playhead.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}': '{count, plural, one {Imported # caption} other {Imported # captions}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 }
 
 export type MessageKey = keyof typeof en

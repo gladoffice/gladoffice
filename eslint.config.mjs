@@ -31,6 +31,8 @@ export default tseslint.config(
       'dist-styles2/**',
       'dist-styles-thumb/**',
       'dist-styles-preview/**',
+      // the Knowledge site's output (docs/spec/knowledge-site.md)
+      'dist-knowledge/**',
       '**/test-results/**',
       '**/playwright-report/**',
       'scripts/drivers/**',

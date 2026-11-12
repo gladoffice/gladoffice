@@ -102,6 +102,7 @@ export default {
   confirmDeleteLines: 'Xóa hoặc thay thế dòng: {count}',
   confirmDeleteBars: 'Xóa hoặc làm trống ô nhịp: {count}',
   confirmDeleteElements: 'Xóa phần tử: {count}',
+  confirmDeleteSeconds: 'Xóa hoặc cắt số giây âm thanh: {count}',
   confirmReplaceDocument: 'Thay thế toàn bộ nội dung tài liệu',
   confirmRedact: 'Che giấu nội dung. Văn bản đã che giấu không thể khôi phục từ tệp đã lưu.',
   confirmDeletePagesNamed: 'Xóa trang: {name}',

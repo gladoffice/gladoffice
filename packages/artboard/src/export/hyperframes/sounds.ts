@@ -23,6 +23,8 @@ export interface CompositionSound {
   fadeIn?: number
   fadeOut?: number
   loop?: boolean
+  /** a video's clip played faster or slower (docs/spec/video.md, 11) */
+  rate?: number
   /** the editor lane it shows on (1 music, 2 effects, 3 voice) */
   track: number
 }
@@ -85,6 +87,7 @@ export function compositionSounds(doc: ArtboardDocument, plan: VideoPlan): Compo
       ...(s.fadeIn ? { fadeIn: s.fadeIn } : {}),
       ...(s.fadeOut ? { fadeOut: s.fadeOut } : {}),
       ...(s.loop ? { loop: true } : {}),
+      ...(s.rate && s.rate !== 1 ? { rate: s.rate } : {}),
       track,
     })
   }

@@ -2,7 +2,20 @@
 // The video document (docs/spec/video.md, 1): scenes and their lengths, element times and
 // audio clips. Pure helpers shared by the file reader, the export plan and the engine.
 import { isSfxId } from '@gladoffice/music-core/sfx-ids'
-import type { ArtboardDocument, AudioClip, CanvasElement, ElementTime, Page } from '../types'
+import { isFontFamilyName, isPlainColor } from '../text/runs'
+import type {
+  ArtboardDocument,
+  AudioClip,
+  CanvasElement,
+  CaptionCue,
+  Captions,
+  CaptionStyle,
+  ElementTime,
+  MediaClip,
+  MediaElement,
+  Page,
+} from '../types'
+import { uid } from '../utils/id'
 
 /** ms a scene without its own length lasts */
 export const SCENE_DEFAULT = 5000
@@ -125,4 +138,155 @@ export function sanitizeAudio(v: unknown): AudioClip[] | undefined {
   if (!Array.isArray(v)) return undefined
   const clips = v.filter(validAudioClip).slice(0, MAX_CLIPS)
   return clips.length ? clips : undefined
+}
+
+// ── captions as the document keeps them (video.md, 10): what every design's file reader
+// needs; the producers and the layout are in ./captions, loaded with a video's timeline
+
+/** the shortest cue, ms */
+export const CUE_MIN = 200
+/** the longest cue text, characters */
+export const CUE_TEXT_MAX = 500
+/** the most cues a video holds */
+export const MAX_CUES = 2000
+/** the text size's range and default, as a share of the frame's short side */
+export const CAPTION_SIZE_MIN = 0.02
+export const CAPTION_SIZE_MAX = 0.12
+
+export const CAPTION_BACKGROUNDS = ['plate', 'outline', 'none'] as const
+export const CAPTION_POSITIONS = ['bottom', 'top'] as const
+
+/** a cue without its id: what a subtitle file or the AI gives */
+export type CueInput = Omit<CaptionCue, 'id'> & { id?: string }
+
+/** a cue's text as kept: line breaks as \n, at most 500 characters */
+export const cueText = (text: string): string =>
+  [...text.replace(/\r\n?/g, '\n')].slice(0, CUE_TEXT_MAX).join('')
+
+/**
+ * Cues as the model keeps them: whole ms, from 0 to the 30-minute end, at least 200 ms,
+ * text at most 500 characters; sorted by start; a cue that would overlap the next one is
+ * cut at its start (one left shorter than 200 ms is dropped); at most 2000.
+ */
+export function fitCues(cues: readonly CueInput[]): CaptionCue[] {
+  const fitted: CaptionCue[] = []
+  for (const c of cues) {
+    if (!finite(c.start) || !finite(c.end)) continue
+    const start = Math.round(Math.min(Math.max(0, c.start), VIDEO_MAX - CUE_MIN))
+    const end = Math.round(Math.min(VIDEO_MAX, Math.max(start + CUE_MIN, c.end)))
+    fitted.push({ id: c.id || uid(), start, end, text: cueText(String(c.text ?? '')) })
+  }
+  fitted.sort((a, b) => a.start - b.start)
+  const out: CaptionCue[] = []
+  fitted.forEach((c, i) => {
+    const next = fitted[i + 1]
+    const end = next ? Math.min(c.end, next.start) : c.end
+    if (end - c.start >= CUE_MIN) out.push(end === c.end ? c : { ...c, end })
+  })
+  return out.slice(0, MAX_CUES)
+}
+
+/** a well-formed style from a file: the fields above in range, the rest dropped */
+export function sanitizeCaptionStyle(v: unknown): CaptionStyle | undefined {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return undefined
+  const o = v as Record<string, unknown>
+  const out: CaptionStyle = {}
+  if (isFontFamilyName(o.font)) out.font = o.font
+  if (finite(o.size) && o.size >= CAPTION_SIZE_MIN && o.size <= CAPTION_SIZE_MAX) out.size = o.size
+  if (isPlainColor(o.color)) out.color = o.color
+  if ((CAPTION_BACKGROUNDS as readonly unknown[]).includes(o.background))
+    out.background = o.background as CaptionStyle['background']
+  if ((CAPTION_POSITIONS as readonly unknown[]).includes(o.position))
+    out.position = o.position as CaptionStyle['position']
+  return Object.keys(out).length ? out : undefined
+}
+
+/** a file's captions: the well-formed cues, fitted; undefined when nothing is left */
+export function sanitizeCaptions(v: unknown): Captions | undefined {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return undefined
+  const o = v as Record<string, unknown>
+  const raw = Array.isArray(o.cues) ? o.cues : []
+  const cues = fitCues(
+    raw.filter(
+      (c): c is CaptionCue =>
+        typeof c === 'object' &&
+        c !== null &&
+        typeof (c as CaptionCue).id === 'string' &&
+        !!(c as CaptionCue).id &&
+        finite((c as CaptionCue).start) &&
+        finite((c as CaptionCue).end) &&
+        (c as CaptionCue).end > (c as CaptionCue).start &&
+        typeof (c as CaptionCue).text === 'string',
+    ),
+  )
+  const style = sanitizeCaptionStyle(o.style)
+  if (!cues.length && !style) return undefined
+  return style ? { cues, style } : { cues }
+}
+
+// ── media elements as clips (docs/spec/video.md, 11): what the file reader and the engine
+// need in every design's first open; the editing helpers are in media-clip.ts
+
+/** the slowest and fastest playback rate */
+export const RATE_MIN = 0.25
+export const RATE_MAX = 4
+
+/** a media element's clip settings, each in its range (absent fields at their defaults) */
+export interface ClipSettings {
+  offset: number
+  rate: number
+  muted: boolean
+  fadeIn: number
+  fadeOut: number
+}
+
+/** a playback rate in the allowed range (absent or malformed: 1) */
+export const clampRate = (rate: unknown): number =>
+  finite(rate) && rate > 0 ? Math.min(RATE_MAX, Math.max(RATE_MIN, rate)) : 1
+
+/** how a video document plays a media element: its clip with the defaults filled in */
+export function clipSettings(el: Pick<MediaElement, 'clip'>): ClipSettings {
+  const c = el.clip
+  const ms = (v: unknown) => (finite(v) && v > 0 ? v : 0)
+  return {
+    offset: ms(c?.offset),
+    rate: clampRate(c?.rate),
+    muted: c?.muted === true,
+    fadeIn: ms(c?.fadeIn),
+    fadeOut: ms(c?.fadeOut),
+  }
+}
+
+/**
+ * A file's media clip, cleaned: offset and fades non-negative ms, the rate 0.25 to 4,
+ * `muted` only as true; fields at their defaults and malformed ones left out (undefined
+ * when nothing is left).
+ */
+export function sanitizeMediaClip(v: unknown): MediaClip | undefined {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return undefined
+  const c = v as Record<string, unknown>
+  const out: MediaClip = {}
+  const ms = (k: 'offset' | 'fadeIn' | 'fadeOut') => {
+    const x = c[k]
+    if (finite(x) && x > 0) out[k] = Math.round(x)
+  }
+  ms('offset')
+  if (finite(c.rate) && c.rate > 0 && c.rate !== 1) out.rate = clampRate(c.rate)
+  if (c.muted === true) out.muted = true
+  ms('fadeIn')
+  ms('fadeOut')
+  return Object.keys(out).length ? out : undefined
+}
+
+const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
+
+/**
+ * Whether a media element plays by itself in a video (docs/spec/video.md, 11, Autoplay):
+ * one without media commands (Play, Pause, Stop) in the Animate panel; hidden ones never
+ * play.
+ */
+export function autoplays(el: CanvasElement): el is MediaElement {
+  if (el.type !== 'media' || el.hidden) return false
+  const effects = [...(el.animation ? [el.animation] : []), ...(el.animations ?? [])]
+  return !effects.some((a) => MEDIA_COMMANDS.has(a.effect))
 }

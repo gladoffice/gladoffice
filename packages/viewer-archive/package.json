@@ -6,7 +6,9 @@
   "type": "module",
   "description": "The Archive viewer: zip, 7z, tar and gzip listed as a tree, entries opened or extracted, Save As ZIP (docs/spec/viewers.md, Archive)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./archive": "./src/archive.ts",
+    "./extract": "./src/extract.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

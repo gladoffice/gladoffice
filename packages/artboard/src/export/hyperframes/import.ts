@@ -344,8 +344,8 @@ async function measure(
       const clip = el.closest('[data-start]')
       return clip && clip !== root ? times.get(idOf(clip)) : undefined
     }
-    const nameOf = (el: Element, fallback: string) =>
-      el.id || el.getAttribute('data-name') || fallback
+    /** the author's own name for a node (none: the editor shows it by its content) */
+    const nameOf = (el: Element) => el.id || el.getAttribute('data-name') || undefined
     const boxOf = (el: Element, style: CSSStyleDeclaration) => {
       const r = el.getBoundingClientRect()
       const m = /matrix\(([^,]+),\s*([^,]+)/.exec(style.transform)
@@ -378,7 +378,7 @@ async function measure(
       const own = animations.get(el)
       const anims = own ?? inherited
       const base = {
-        name: nameOf(el, tag),
+        name: nameOf(el),
         time: timeOf(el),
         animations: anims,
         box: boxOf(el, style),
@@ -386,11 +386,11 @@ async function measure(
       const opacity = Number(style.opacity)
       const common = { ...base, ...(opacity < 1 ? { opacity } : {}) }
       if (isLottie(el)) {
-        notes.push({ kind: 'lottie', name: base.name })
+        notes.push({ kind: 'lottie', name: base.name ?? tag })
         return
       }
       if (tag === 'canvas') {
-        notes.push({ kind: 'canvas', name: base.name })
+        notes.push({ kind: 'canvas', name: base.name ?? tag })
         return
       }
       if (tag === 'img') {
@@ -432,6 +432,8 @@ async function measure(
             ...(secs('data-fade-out') !== undefined ? { fadeOut: secs('data-fade-out') } : {}),
             sound: tag === 'audio' || el.getAttribute('data-has-audio') === 'true',
             ...(el.hasAttribute('loop') ? { loop: true } : {}),
+            ...(num('data-playback-rate') !== undefined ? { rate: num('data-playback-rate') } : {}),
+            ...(tag === 'video' && el.hasAttribute('muted') ? { muted: true } : {}),
           },
         })
         return
@@ -442,7 +444,7 @@ async function measure(
       const stroke =
         border > 0 && style.borderTopStyle !== 'none' ? hexColour(style.borderTopColor) : null
       if (style.backgroundImage && style.backgroundImage !== 'none')
-        notes.push({ kind: 'unsupported', name: base.name, what: 'background-image' })
+        notes.push({ kind: 'unsupported', name: base.name ?? tag, what: 'background-image' })
       if (fill || stroke)
         nodes.push({
           ...common,

@@ -16,10 +16,10 @@
   import { cardMove, expectCardMove } from '../home-card-move'
   import { htmlLang, platformShortcuts } from '@gladoffice/i18n'
   import type { OfficeFile } from '@gladoffice/platform'
-  import { routeFile } from '../unknown-file'
   import {
     homeCategories,
     editorChoiceFor,
+    kindForFile,
     formatBytes,
     gladKind,
     tileKind,
@@ -98,7 +98,9 @@
     new Intl.DateTimeFormat(htmlLang(currentLang()), { month: 'short', day: 'numeric' }),
   )
 
-  const kindOf = (file: OfficeFile) => routeFile(file)?.kind ?? 'code'
+  // by name and type only: a tile never reads magic bytes or decodes text (opening the
+  // file does, docs/spec/conversions.md, Unknown files)
+  const kindOf = (file: OfficeFile) => kindForFile(file) ?? 'hex'
   /** a website or app shows Website & App's tile (docs/spec/shell.md, Kind colours) */
   const tileOf = (file: OfficeFile) =>
     tileKind(kindOf(file), kindOf(file) === 'design' ? gladKind(file.bytes) : undefined)

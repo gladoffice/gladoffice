@@ -2,6 +2,7 @@
 import type { PdfDocument } from '../pdfium/document';
 import { renderPage, type RenderedBitmap } from '../pdfium/render';
 import { extractPageText } from '../pdfium/text';
+import { yieldToMain } from '@gladoffice/platform/yield-to-main';
 
 export interface PageComparison {
   page: number;
@@ -111,7 +112,7 @@ export async function compareDocuments(
     before.releasePage(page);
     after.releasePage(page);
     options.onProgress?.(page + 1, total);
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await yieldToMain();
   }
   return result;
 }

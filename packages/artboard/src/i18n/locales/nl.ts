@@ -846,6 +846,10 @@ export default {
   'Slides per page': 'Dia’s per pagina',
   Current: 'Huidige dia',
   'Page range': 'Paginabereik',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Voer dianummers in van 1 tot {count}, bijvoorbeeld 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Voer paginanummers in van 1 tot {count}, bijvoorbeeld 1-3, 5',
   Paper: 'Papier',
   Letter: 'Letter',
   'Black and white': 'Zwart-wit',
@@ -2677,4 +2681,9 @@ export default {
     'Er is geen ruimte voor een ondertitel bij de afspeelkop.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {# ondertitel geïmporteerd} other {# ondertitels geïmporteerd}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

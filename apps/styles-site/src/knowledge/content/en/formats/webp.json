@@ -85,26 +85,29 @@
     {
       "h2": "What the Image app does with WebP",
       "paragraphs": [
-        "The Image app opens WebP with the browser's own decoder and saves WebP at quality 92, with transparency. An animated WebP opens as its first frame. When you save a changed picture, EXIF and XMP metadata and the colour profile are not written.",
-        "WebP is saved with the browser's own encoder, which Chrome, Edge and Firefox have; the result can differ a little between them. Safari has no WebP encoder, so a picture saved as WebP there gets PNG data under the `.webp` name. Save as WebP in another browser. A quality slider is coming."
+        "The Image app opens WebP with the browser's own decoder and saves WebP with transparency, at the quality you choose in Save As (90 to start). An animated WebP opens as its first frame. When you save a changed picture, EXIF and XMP metadata and the colour profile are not written.",
+        "WebP is saved with the browser's own encoder, which Chrome, Edge and Firefox have; the result can differ a little between them. Safari has no WebP encoder, so a picture saved as WebP there gets PNG data under the `.webp` name. Save as WebP in another browser."
       ],
       "src": [
         "packages/picture-editor/src/codec.ts encode decode",
         "docs/spec/picture-editor.md › Formats",
         "docs/spec/picture-editor.md › Full picture editor › Formats Quality",
         "general: createImageBitmap takes the first frame of an animated image, HTML Living Standard",
-        "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
+        "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/formats/Quality.svelte"
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Opens and edits WebP and saves it at quality 92 with transparency. Saves a WebP as PNG, JPEG, AVIF, TIFF, PSD or GIF.",
+      "text": "Opens and edits WebP and saves it with transparency at the quality you choose. Saves a WebP as PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
         "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "packages/picture-editor/src/codec.ts encode"
+        "packages/picture-editor/src/codec.ts encode",
+        "packages/picture-editor/src/codec.ts QUALITY_START"
       ]
     }
   ],
@@ -178,11 +181,12 @@
     },
     {
       "q": "Is WebP lossy or lossless when the Image app saves it?",
-      "a": "Lossy, at quality 92, in browsers that can encode WebP (Chrome, Edge and Firefox). For a lossless copy, save as PNG.",
+      "a": "Lossy, at the quality you choose (90 to start), in browsers that can encode WebP (Chrome, Edge and Firefox). For a lossless copy, save as PNG.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode quality = 0.92",
+        "packages/picture-editor/src/codec.ts encode",
         "packages/picture-editor/src/shell.svelte.ts FORMATS lossy",
-        "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
+        "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data",
+        "packages/picture-editor/src/codec.ts QUALITY_START"
       ]
     },
     {

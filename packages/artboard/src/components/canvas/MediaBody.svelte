@@ -7,6 +7,7 @@
   import { ui } from '../uiState.svelte'
   import { mediaIsStill, mediaUi, players, showMedia } from '../../media/playing.svelte'
   import { editor } from '../../store/editorStore.svelte'
+  import { clipSettings, isVideo } from '../../video/model'
 
   /**
    * A video or audio clip (docs/spec/editors.md, Video and audio): its poster with a play
@@ -41,6 +42,13 @@
   const stop = () => {
     if (mediaUi.playing === el.id) mediaUi.playing = null
   }
+  // a video's clip (docs/spec/video.md, 11): it plays from its offset, at its rate
+  const clip = $derived(isVideo(editor.doc) && el.clip ? clipSettings(el) : null)
+  const fromOffset = () => {
+    if (!clip || !player) return
+    if (player.currentTime < clip.offset / 1000) player.currentTime = clip.offset / 1000
+    player.playbackRate = clip.rate
+  }
   // the player owns its clicks: they neither move the element nor advance a show
   const keep = (e: Event) => e.stopPropagation()
 </script>
@@ -54,7 +62,7 @@
         poster={el.poster}
         controls
         autoplay={playing}
-        muted={show?.muted ?? false}
+        muted={(show?.muted ?? false) || !!clip?.muted}
         loop={!!el.loop}
         playsinline
         style:width="100%"
@@ -63,6 +71,7 @@
         onpointerdown={keep}
         onclick={keep}
         onended={stop}
+        onplay={fromOffset}
       ></video>
     {:else}
       <audio
@@ -70,13 +79,14 @@
         src={el.src}
         controls
         autoplay={playing}
-        muted={show?.muted ?? false}
+        muted={(show?.muted ?? false) || !!clip?.muted}
         loop={!!el.loop}
         style:width="100%"
         style:height="100%"
         onpointerdown={keep}
         onclick={keep}
         onended={stop}
+        onplay={fromOffset}
       ></audio>
     {/if}
   {:else}

@@ -22,4 +22,8 @@ export default {
   editFrame: '画像でフレームを編集',
   cannotPlay: 'このブラウザーではこのビデオを再生できません',
   saveFailed: 'このビデオをこの形式で保存できませんでした',
+  noSound:
+    'このブラウザーでは{format}用の音声をエンコードできません。保存されたビデオには音声がありません',
+  scaledDown:
+    'このブラウザーではこのビデオサイズで{format}をエンコードできません。{width} × {height}で保存されました',
 } satisfies Record<keyof typeof en, string>

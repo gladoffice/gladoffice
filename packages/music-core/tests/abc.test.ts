@@ -468,6 +468,22 @@ describe('music ABC import', () => {
 })
 
 describe('music ABC export', () => {
+  it('music ABC spells black keys from the key signature: flats in flat keys', () => {
+    const doc = newScore('Spelling')
+    doc.tracks = doc.tracks.filter((t) => t.id === 'melody')
+    const q = (pitch: number): NoteEvent => ({ pitch, dur: { base: 4 } })
+    bars(doc).forEach((bar) => delete bar.chords)
+    bars(doc)[0]!.key = 'F major'
+    bars(doc)[0]!.notes.melody = [q(70), q(65), q(63), q(60)]
+    bars(doc)[1]!.key = 'D major'
+    bars(doc)[1]!.notes.melody = [q(66), q(73), q(70), q(62)]
+    const { text } = exportAbc(doc)
+    // Bb from the signature, Eb written; F# and C# from the signature, A# written
+    expect(text).toContain('K:F')
+    expect(text).toMatch(/B2 F2 _E2 C2/)
+    expect(text).toMatch(/F2 c2 \^A2 D2/)
+    expect(pitches(track(importAbc(text).doc, 0))).toEqual([70, 65, 63, 60])
+  })
   it('music ABC writes auto drum hits at their General MIDI keys so they read back as drums', () => {
     // the new score's band: kick, snare and hat auto tracks
     const doc = newScore()

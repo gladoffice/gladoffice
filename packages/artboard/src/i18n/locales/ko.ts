@@ -841,6 +841,10 @@ export default {
   'Slides per page': '페이지당 슬라이드 수',
   Current: '현재 슬라이드',
   'Page range': '페이지 범위',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    '슬라이드 번호를 1에서 {count} 사이로 입력하세요(예: 1-3, 5)',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    '페이지 번호를 1에서 {count} 사이로 입력하세요(예: 1-3, 5)',
   Paper: '용지',
   Letter: '레터',
   'Black and white': '흑백',
@@ -2639,4 +2643,9 @@ export default {
     '재생 헤드 위치에 자막을 넣을 공간이 없습니다.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {자막 #개를 가져왔습니다}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

@@ -844,6 +844,10 @@ export default {
   'Slides per page': 'Slaid setiap halaman',
   Current: 'Slaid semasa',
   'Page range': 'Julat halaman',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Masukkan nombor slaid dari 1 hingga {count}, contohnya 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Masukkan nombor halaman dari 1 hingga {count}, contohnya 1-3, 5',
   Paper: 'Kertas',
   Letter: 'Letter',
   'Black and white': 'Hitam putih',
@@ -2681,4 +2685,9 @@ export default {
     'Tiada ruang untuk sari kata pada kepala main.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {# sari kata diimport}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

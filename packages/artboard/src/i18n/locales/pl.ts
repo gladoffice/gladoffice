@@ -845,6 +845,10 @@ export default {
   'Slides per page': 'Slajdów na stronę',
   Current: 'Bieżący slajd',
   'Page range': 'Zakres stron',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Wpisz numery slajdów od 1 do {count}, na przykład 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Wpisz numery stron od 1 do {count}, na przykład 1-3, 5',
   Paper: 'Papier',
   Letter: 'Letter',
   'Black and white': 'Czarno-biały',
@@ -2678,4 +2682,9 @@ export default {
     'Przy głowicy odtwarzania nie ma miejsca na napis.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {Zaimportowano # napis} few {Zaimportowano # napisy} many {Zaimportowano # napisów} other {Zaimportowano # napisu}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

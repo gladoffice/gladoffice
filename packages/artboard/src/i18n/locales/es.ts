@@ -848,6 +848,10 @@ export default {
   'Slides per page': 'Diapositivas por página',
   Current: 'Diapositiva actual',
   'Page range': 'Intervalo de páginas',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Escribe números de diapositiva del 1 al {count}, por ejemplo 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Escribe números de página del 1 al {count}, por ejemplo 1-3, 5',
   Paper: 'Papel',
   Letter: 'Carta',
   'Black and white': 'Blanco y negro',
@@ -2690,4 +2694,9 @@ export default {
     'No hay espacio para un subtítulo en el cabezal de reproducción.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {Se importó # subtítulo} other {Se importaron # subtítulos}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

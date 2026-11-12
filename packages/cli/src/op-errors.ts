@@ -54,7 +54,9 @@ export function classifyOpError(index: number, op: string, error: string): OpFai
     f.valid_range = [0, Number(blocks[1]) - 1]
   } else if (
     available ||
-    /\bno (?:element|slide|group|master\/layout part|matching (?:blocks?|paragraphs?))\b/i.test(error)
+    /\bno (?:element|slide|group|master\/layout part|matching (?:blocks?|paragraphs?))\b/i.test(
+      error,
+    )
   ) {
     f.reason = 'target_not_found'
     if (available) {
@@ -75,7 +77,7 @@ export function classifyOpError(index: number, op: string, error: string): OpFai
 
 export function opSuggestion(
   f: OpFailure,
-  domain: 'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music' | '3d' | 'svg',
+  domain: 'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music' | '3d' | 'svg' | 'audio',
 ): string {
   // the command that reads the file: the 3D guide domain is `3d`, its command `model3d`
   const command = domain === '3d' ? 'model3d' : domain

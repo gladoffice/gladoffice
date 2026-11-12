@@ -5,6 +5,7 @@ import type {
   AgentRpcResponse,
   DesignBlank,
   EditorKind,
+  CompositionImportNote,
   ImportSummary,
   OfficeFile,
   SaveFormat,
@@ -157,6 +158,8 @@ export type EditorToShell =
   | { type: 'open-with'; kind: EditorKind }
   /** what opening a .pptx found, and which Slides editor shows it */
   | { type: 'import-report'; summary: ImportSummary }
+  /** what a HyperFrames composition's import left out (video.md, 5) */
+  | { type: 'composition-notes'; notes: CompositionImportNote[] }
   /** the formats Save As offers (`EditorHandle.saveFormats`), sent once mounted */
   | { type: 'save-formats'; formats: SaveFormat[] }
 
@@ -166,8 +169,13 @@ export function setAiAvailable(available: boolean): void {
 }
 
 export function setTheme(theme: string): void {
-  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+  const picked = theme === 'light' || theme === 'dark'
+  if (picked) document.documentElement.dataset.theme = theme
   else delete document.documentElement.dataset.theme
+  // the shell page's color-scheme meta (index.html): the browser's own parts (scroll bars,
+  // form controls, the canvas before CSS loads) follow the chosen scheme, or the system's
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')
+  if (meta) meta.content = picked ? theme : 'light dark'
 }
 
 /**

@@ -206,6 +206,7 @@ export default {
   navAbout: 'Over',
   navPrivacy: 'Privacy',
   navStyles: 'Stijlen',
+  navKnowledge: 'Knowledge',
   language: 'Taal',
   themeToLight: 'Naar het lichte thema schakelen',
   themeToDark: 'Naar het donkere thema schakelen',

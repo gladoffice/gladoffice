@@ -845,6 +845,10 @@ export default {
   'Slides per page': 'प्रति पेज स्लाइड',
   Current: 'वर्तमान स्लाइड',
   'Page range': 'पेज रेंज',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'स्लाइड संख्याएँ 1 से {count} के बीच दर्ज करें, जैसे 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'पेज नंबर 1 से {count} के बीच दर्ज करें, जैसे 1-3, 5',
   Paper: 'कागज़',
   Letter: 'Letter',
   'Black and white': 'काला और सफ़ेद',
@@ -2647,4 +2651,9 @@ export default {
   'There is no room for a caption at the playhead.': 'प्लेहेड पर कैप्शन के लिए जगह नहीं है।',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {# कैप्शन आयात किया गया} other {# कैप्शन आयात किए गए}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

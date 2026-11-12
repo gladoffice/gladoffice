@@ -24,7 +24,7 @@ import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
 import type { Picture } from './draw'
 import type { FromWorker, ToWorker } from './video.worker'
 import { planAudio, type PlannedSound } from './audio-plan'
-import { RATE, framesIn, readSources, type AudioJob, type Decoded } from './audio-mix'
+import { RATE, framesIn, readSources, sourceKey, type AudioJob, type Decoded } from './audio-mix'
 import { dataUrlBytes } from '../../sound/sounds'
 import { captionMeasurer, captionPicture, captionSpans } from './captions'
 
@@ -114,7 +114,7 @@ async function audioJob(
     decode: decodeAudio,
     sfx: (id, rate) => renderSfx(id, rate),
   })
-  const playing = sounds.filter((s) => sources.has(s.src))
+  const playing = sounds.filter((s) => sources.has(sourceKey(s)))
   if (!playing.length) return { job: null, skipped }
   return {
     job: { codec, sounds: playing, sources: [...sources], frames: framesIn(plan.duration) },

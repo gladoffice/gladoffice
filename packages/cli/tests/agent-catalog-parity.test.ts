@@ -15,6 +15,7 @@ import { sceneTools } from '../../scene3d-core/src/agent/index'
 import type { AgentContext } from '@gladoffice/platform'
 import { createSvgAgentSurface } from '../../../apps/svg/src/agent/surface'
 import { createBlankProject } from '../../../apps/svg/src/model/factories'
+import { audioTools } from '../../../apps/audio/src/agent/surface'
 import { defaultRegistry } from '../src/cli'
 import { designOpCatalog } from '../src/formats/design'
 import { textOpCatalog } from '../src/formats/text'
@@ -36,6 +37,7 @@ const MCP_ONLY = {
   music: ['create_music', 'music_render', 'music_library_search', 'music_library_open'],
   model3d: ['model3d_create'],
   svg: ['svg_create'],
+  audio: ['audio_render'],
 }
 const IN_APP_ONLY = {
   design: [
@@ -54,6 +56,7 @@ const IN_APP_ONLY = {
   // the render draws with the browser's WebGL; the command line renders nothing
   model3d: ['model3d_render'],
   svg: [] as string[],
+  audio: [] as string[],
 }
 /** shared tools without the domain's prefix: the template tools (docs/spec/ai.md) */
 const UNPREFIXED = {
@@ -62,6 +65,7 @@ const UNPREFIXED = {
   music: [] as string[],
   model3d: [] as string[],
   svg: [] as string[],
+  audio: [] as string[],
 }
 /** shared tools that read the catalogue, not a file */
 const NO_FILE = ['template_search', 'style_prompt', 'model3d_library_search']
@@ -124,6 +128,7 @@ describe('agent catalog parity', () => {
       music: { prefix: 'music_', tools: musicTools() },
       model3d: { prefix: 'model3d_', tools: sceneTools() },
       svg: { prefix: 'svg_', tools: await svgTools() },
+      audio: { prefix: 'audio_', tools: audioTools() },
     }
     for (const [domain, { prefix, tools }] of Object.entries(domains)) {
       const key = domain as keyof typeof IN_APP_ONLY

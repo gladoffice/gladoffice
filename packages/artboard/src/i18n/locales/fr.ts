@@ -846,6 +846,10 @@ export default {
   'Slides per page': 'Diapositives par page',
   Current: 'Diapositive active',
   'Page range': 'Plage de pages',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Saisissez des numéros de diapositive de 1 à {count}, par exemple 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Saisissez des numéros de page de 1 à {count}, par exemple 1-3, 5',
   Paper: 'Papier',
   Letter: 'Lettre US',
   'Black and white': 'Noir et blanc',
@@ -2696,4 +2700,9 @@ export default {
     'Il n’y a pas de place pour un sous-titre à la tête de lecture.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {# sous-titre importé} many {# sous-titres importés} other {# sous-titres importés}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

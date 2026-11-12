@@ -3,7 +3,18 @@
 // document; a drag wraps its changes in `editor.beginGesture()` / `endGesture()` so the
 // whole drag is one undo step. Loaded with the timeline only.
 import { editor, findElement } from '../store/editorStore.svelte'
-import type { ArtboardDocument, AudioClip, CaptionCue, CaptionStyle, ElementTime } from '../types'
+import type {
+  ArtboardDocument,
+  AudioClip,
+  CanvasElement,
+  CaptionCue,
+  CaptionStyle,
+  ElementTime,
+  MediaClip,
+  MediaElement,
+} from '../types'
+import { uid } from '../utils/id'
+import { splitClip, trimStart, withClip } from './media-clip'
 import { addClip, refusal, removeClip, updateClip } from './clips'
 import { clampSceneLength, clampTime, sceneLength } from './model'
 import { retime, type StepRef } from './retime'
@@ -136,4 +147,79 @@ export function setCaptionsStyle(patch: Partial<CaptionStyle>): void {
 /** remove every cue and the style */
 export function removeAllCaptions(): void {
   editor.mapDocument((d) => setCaptions(d, clearCaptions(d)))
+}
+
+// ── media elements as clips (docs/spec/video.md, 11): each change one undo step
+
+/** a media element on the selected scene and the list that holds it */
+function mediaIn(
+  els: CanvasElement[],
+  id: string,
+): { el: MediaElement; list: CanvasElement[] } | null {
+  for (const el of els) {
+    if (el.id === id) return el.type === 'media' ? { el, list: els } : null
+    if (el.type === 'group') {
+      const found = mediaIn(el.children, id)
+      if (found) return found
+    }
+  }
+  return null
+}
+
+/** what the bar's menu and the toolbar change of a clip */
+export type MediaClipPatch = Partial<MediaClip> & { volume?: number; loop?: boolean }
+
+/** change a clip's speed, mute, fades, volume or loop; a field set to undefined is removed */
+export function setMediaClip(id: string, patch: MediaClipPatch): void {
+  const index = editor.pageIndex
+  editor.mapDocument((d) => {
+    const found = d.pages[index] && mediaIn(d.pages[index].elements, id)
+    if (!found) return
+    const { volume, loop, ...clip } = patch
+    const el = found.el
+    if ('volume' in patch) {
+      if (volume === undefined || volume >= 1) delete el.volume
+      else el.volume = Math.max(0, volume)
+    }
+    if ('loop' in patch) {
+      if (loop) el.loop = true
+      else delete el.loop
+    }
+    const next = withClip(el.clip, clip)
+    if (next) el.clip = next
+    else delete el.clip
+  })
+}
+
+/** drag a clip's left edge to `start` (scene ms): a trim moves the offset too, a slip not */
+export function trimMedia(id: string, start: number, slip: boolean): void {
+  const index = editor.pageIndex
+  editor.mapDocument((d) => {
+    const page = d.pages[index]
+    const found = page && mediaIn(page.elements, id)
+    if (found) trimStart(found.el, start, sceneLength(page), slip)
+  })
+}
+
+/**
+ * split a clip at `at` (ms on the scene's clock) into two elements, the second right after
+ * the first in its list and selected; its id, or null when `at` is too near an edge
+ */
+export function splitMedia(id: string, at: number): string | null {
+  const index = editor.pageIndex
+  const page = editor.doc.pages[index]
+  const was = page && mediaIn(page.elements, id)
+  if (!was) return null
+  // the document is immutable: try the split on a copy first
+  if (!splitClip(JSON.parse(JSON.stringify(was.el)), at, sceneLength(page), 'probe')) return null
+  const next = uid()
+  editor.mapDocument((d) => {
+    const p = d.pages[index]
+    const found = p && mediaIn(p.elements, id)
+    if (!found) return
+    const second = splitClip(found.el, at, sceneLength(p), next)
+    if (second) found.list.splice(found.list.indexOf(found.el) + 1, 0, second)
+  })
+  editor.select([next])
+  return next
 }

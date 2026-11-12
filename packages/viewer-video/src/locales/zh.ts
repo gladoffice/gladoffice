@@ -22,4 +22,6 @@ export default {
   editFrame: '在图片中编辑当前帧',
   cannotPlay: '此浏览器无法播放这个视频',
   saveFailed: '无法将此视频保存为该格式',
+  noSound: '此浏览器无法对{format}的音频进行编码：保存的视频没有声音',
+  scaledDown: '此浏览器无法以此视频尺寸编码{format}：已保存为{width} × {height}',
 } satisfies Record<keyof typeof en, string>

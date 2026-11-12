@@ -191,16 +191,20 @@ export const editors: Record<
   // vector drawings and animations (docs/spec/svg-editor.md); Code & Text and Picture open
   // .svg too, Code & Text by default (editorChoices)
   svg: { extensions: ['svg'], typical: 1 },
-  // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC and Opus are
-  // decoded by the browser but not written back
+  // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC is decoded by
+  // the browser but not written back, Opus is (the Ogg Opus type)
   audio: {
     extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus'],
     typical: 3,
     saves: 'wav',
-    openOnly: ['aac', 'opus'],
+    openOnly: ['aac'],
   },
   // the viewers (docs/spec/viewers.md, Kinds), never on a Home card
-  ebook: { extensions: ['epub', 'mobi', 'azw3', 'azw', 'fb2', 'cbz'], typical: 1, viewer: true },
+  ebook: {
+    extensions: ['epub', 'mobi', 'azw3', 'azw', 'fb2', 'fbz', 'cbz'],
+    typical: 1,
+    viewer: true,
+  },
   archive: { extensions: ['zip', '7z', 'tar', 'gz', 'tgz'], typical: 1, viewer: true },
   font: { extensions: ['ttf', 'otf', 'woff', 'woff2'], typical: 1, viewer: true },
   email: { extensions: ['eml', 'msg'], typical: 1, viewer: true },
@@ -275,11 +279,13 @@ export const homeCategories: {
     exports: ['.docx', '.pptx', '.xlsx', '.png', '.txt'],
   },
   { id: 'code', kind: 'code', opensAndSaves: opensAndSaves('code'), exports: ['.docx'] },
+  // every format Music's Export menu writes: Ogg and M4A where the browser has the encoder
+  // (docs/spec/music.md, Audio); Music opens no audio file, Audio does
   {
     id: 'music',
     kind: 'music',
     opensAndSaves: opensAndSaves('music'),
-    exports: ['.mp3', '.wav', '.flac', '.m4a', '.pdf'],
+    exports: ['.mp3', '.wav', '.ogg', '.m4a', '.flac', '.pdf', '.svg', '.png'],
   },
   { id: 'picture', kind: 'picture', opensAndSaves: opensAndSaves('picture'), exports: [] },
   { id: 'svg', kind: 'svg', opensAndSaves: opensAndSaves('svg'), exports: [] },
@@ -397,6 +403,7 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'application/epub+zip': 'ebook',
     'application/x-mobipocket-ebook': 'ebook',
     'application/x-fictionbook+xml': 'ebook',
+    'application/x-zip-compressed-fb2': 'ebook',
     'application/vnd.comicbook+zip': 'ebook',
     'application/zip': 'archive',
     'application/x-zip-compressed': 'archive',

@@ -108,8 +108,8 @@ export function clipGain(clip: AudioClip, t: number): number {
 }
 
 /**
- * The preview's audio: `start(clips, from)` schedules what plays from the playhead,
- * `stop()` silences it. One AudioContext, made on the first Play (a user gesture).
+ * The preview's audio: `start(clips, playhead)` schedules what plays from the playhead (ms,
+ * moved on by the time decoding takes), `stop()` silences it. One AudioContext, made on the first Play (a user gesture).
  */
 export function previewAudio() {
   let ctx: AudioContext | null = null
@@ -139,10 +139,11 @@ export function previewAudio() {
     playing = []
   }
   return {
-    async start(clips: readonly AudioClip[], from: number) {
+    async start(clips: readonly AudioClip[], playhead: number) {
       stop()
       const mine = run
       if (!clips.length) return
+      const asked = performance.now()
       try {
         ctx ??= new AudioContext()
       } catch {
@@ -154,6 +155,8 @@ export function previewAudio() {
       for (const clip of clips) sources.set(clip.src, await clipSamples(clip.src))
       // stopped or started again while decoding
       if (mine !== run) return
+      // the playhead went on while the sources were decoded
+      const from = playhead + (performance.now() - asked)
       const length = (src: string) => {
         const s = sources.get(src)
         return s ? (s.channels[0]!.length / s.rate) * 1000 : undefined
