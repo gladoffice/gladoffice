@@ -518,6 +518,8 @@ export default {
   linkedMusicUpdated: 'Musik diperbarui dari tab pengeditannya',
   linkedPictureGone: 'Gambar tidak ada lagi di {document}',
   linkedMusicGone: 'Musik tidak ada lagi di {document}',
+  linkedModelUpdated: '3D model updated from its editing tab',
+  linkedModelGone: 'The 3D model is no longer in {document}',
   linkedHostClosed: '{document} ditutup: Simpan akan meminta file',
   linkedCloseHost: '{name} memiliki perubahan yang belum disimpan ke {document}.',
   linkedCloseAnyway: 'Tetap tutup',

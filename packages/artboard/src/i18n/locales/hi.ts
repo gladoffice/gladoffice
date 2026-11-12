@@ -2568,6 +2568,10 @@ export default {
   'Three-quarter|3D view': 'तीन-चौथाई',
   'Replace model': 'मॉडल बदलें',
   'Edit in 3D editor': '3D संपादक में संपादित करें',
+  'On the web|3D model': 'On the web',
+  'Interactive on the web': 'Interactive on the web',
+  'Turn by itself': 'Turn by itself',
+  'From the model library': 'From the model library',
   // ── video audio lanes (docs/spec/video.md, 3. Audio rows)
   'Add music to the video': 'वीडियो में संगीत जोड़ें',
   'Add a sound effect': 'ध्वनि प्रभाव जोड़ें',

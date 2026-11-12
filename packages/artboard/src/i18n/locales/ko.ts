@@ -2558,6 +2558,10 @@ export default {
   'Three-quarter|3D view': '3/4 뷰',
   'Replace model': '모델 바꾸기',
   'Edit in 3D editor': '3D 편집기에서 편집',
+  'On the web|3D model': 'On the web',
+  'Interactive on the web': 'Interactive on the web',
+  'Turn by itself': 'Turn by itself',
+  'From the model library': 'From the model library',
   // ── video audio lanes (docs/spec/video.md, 3. Audio rows)
   'Add music to the video': '비디오에 음악 추가',
   'Add a sound effect': '효과음 추가',

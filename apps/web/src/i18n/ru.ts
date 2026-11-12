@@ -528,6 +528,8 @@ export default {
   linkedMusicUpdated: 'Музыка обновлена из вкладки редактирования',
   linkedPictureGone: 'Изображения больше нет в {document}',
   linkedMusicGone: 'Музыки больше нет в {document}',
+  linkedModelUpdated: '3D model updated from its editing tab',
+  linkedModelGone: 'The 3D model is no longer in {document}',
   linkedHostClosed: '{document} закрыт: при сохранении будет запрошен файл',
   linkedCloseHost: 'В {name} есть изменения, не сохранённые в {document}.',
   linkedCloseAnyway: 'Всё равно закрыть',

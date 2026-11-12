@@ -521,6 +521,8 @@ export default {
   linkedMusicUpdated: 'Hudba aktualizována z karty, na které se upravovala',
   linkedPictureGone: 'Obrázek už není v {document}',
   linkedMusicGone: 'Hudba už není v {document}',
+  linkedModelUpdated: '3D model updated from its editing tab',
+  linkedModelGone: 'The 3D model is no longer in {document}',
   linkedHostClosed: '{document} byl zavřen: Uložit vyžádá soubor',
   linkedCloseHost: '{name} obsahuje změny, které nejsou uloženy do {document}.',
   linkedCloseAnyway: 'Přesto zavřít',

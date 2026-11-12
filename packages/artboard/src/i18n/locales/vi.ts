@@ -2562,6 +2562,10 @@ export default {
   'Three-quarter|3D view': 'Ba phần tư',
   'Replace model': 'Thay mô hình',
   'Edit in 3D editor': 'Chỉnh sửa trong trình chỉnh sửa 3D',
+  'On the web|3D model': 'On the web',
+  'Interactive on the web': 'Interactive on the web',
+  'Turn by itself': 'Turn by itself',
+  'From the model library': 'From the model library',
   // ── video audio lanes (docs/spec/video.md, 3. Audio rows)
   'Add music to the video': 'Thêm nhạc vào video',
   'Add a sound effect': 'Thêm hiệu ứng âm thanh',

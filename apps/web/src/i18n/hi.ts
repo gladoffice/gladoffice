@@ -513,6 +513,8 @@ export default {
   linkedMusicUpdated: 'संगीत उसके संपादन टैब से अपडेट हो गया',
   linkedPictureGone: 'चित्र अब {document} में नहीं है',
   linkedMusicGone: 'संगीत अब {document} में नहीं है',
+  linkedModelUpdated: '3D model updated from its editing tab',
+  linkedModelGone: 'The 3D model is no longer in {document}',
   linkedHostClosed: '{document} बंद हो गया: सहेजने पर फ़ाइल पूछी जाएगी',
   linkedCloseHost: '{name} में ऐसे बदलाव हैं जो {document} में सहेजे नहीं गए हैं।',
   linkedCloseAnyway: 'फिर भी बंद करें',

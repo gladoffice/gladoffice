@@ -479,6 +479,8 @@ export default {
   linkedMusicUpdated: '已根据编辑标签页更新音乐',
   linkedPictureGone: '图片已不在{document}中',
   linkedMusicGone: '音乐已不在{document}中',
+  linkedModelUpdated: '3D model updated from its editing tab',
+  linkedModelGone: 'The 3D model is no longer in {document}',
   linkedHostClosed: '{document}已关闭：保存时将询问文件',
   linkedCloseHost: '{name}有尚未保存到{document}的更改。',
   linkedCloseAnyway: '仍然关闭',

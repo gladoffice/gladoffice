@@ -509,6 +509,8 @@ export default {
   linkedMusicUpdated: '편집 탭에서 음악이 업데이트되었습니다',
   linkedPictureGone: '그림이 더 이상 {document}에 없습니다',
   linkedMusicGone: '음악이 더 이상 {document}에 없습니다',
+  linkedModelUpdated: '3D model updated from its editing tab',
+  linkedModelGone: 'The 3D model is no longer in {document}',
   linkedHostClosed: '{document}이(가) 닫혔습니다. 저장하면 파일을 묻습니다',
   linkedCloseHost: '{name}에 {document}에 저장되지 않은 변경 내용이 있습니다.',
   linkedCloseAnyway: '그래도 닫기',

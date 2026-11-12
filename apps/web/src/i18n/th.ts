@@ -504,6 +504,8 @@ export default {
   linkedMusicUpdated: 'อัปเดตดนตรีจากแท็บแก้ไขแล้ว',
   linkedPictureGone: 'รูปภาพไม่อยู่ใน {document} แล้ว',
   linkedMusicGone: 'ดนตรีไม่อยู่ใน {document} แล้ว',
+  linkedModelUpdated: '3D model updated from its editing tab',
+  linkedModelGone: 'The 3D model is no longer in {document}',
   linkedHostClosed: '{document} ถูกปิดแล้ว: การบันทึกจะขอไฟล์',
   linkedCloseHost: '{name} มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึกลงใน {document}',
   linkedCloseAnyway: 'ปิดต่อไป',

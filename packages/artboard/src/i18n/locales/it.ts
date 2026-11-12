@@ -2610,6 +2610,10 @@ export default {
   'Three-quarter|3D view': 'Tre quarti',
   'Replace model': 'Sostituisci modello',
   'Edit in 3D editor': "Modifica nell'editor 3D",
+  'On the web|3D model': 'On the web',
+  'Interactive on the web': 'Interactive on the web',
+  'Turn by itself': 'Turn by itself',
+  'From the model library': 'From the model library',
   // ── video audio lanes (docs/spec/video.md, 3. Audio rows)
   'Add music to the video': 'Aggiungi musica al video',
   'Add a sound effect': 'Aggiungi un effetto sonoro',

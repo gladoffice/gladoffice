@@ -521,6 +521,8 @@ export default {
   linkedMusicUpdated: '編集用タブから音楽を更新しました',
   linkedPictureGone: '画像は{document}にもうありません',
   linkedMusicGone: '音楽は{document}にもうありません',
+  linkedModelUpdated: '3D model updated from its editing tab',
+  linkedModelGone: 'The 3D model is no longer in {document}',
   linkedHostClosed: '{document}が閉じられました。保存するとファイルを選択します',
   linkedCloseHost: '{name}に、{document}に保存されていない変更があります。',
   linkedCloseAnyway: 'このまま閉じる',

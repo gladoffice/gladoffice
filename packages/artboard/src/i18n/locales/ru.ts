@@ -2585,6 +2585,10 @@ export default {
   'Three-quarter|3D view': 'Три четверти',
   'Replace model': 'Заменить модель',
   'Edit in 3D editor': 'Редактировать в 3D-редакторе',
+  'On the web|3D model': 'On the web',
+  'Interactive on the web': 'Interactive on the web',
+  'Turn by itself': 'Turn by itself',
+  'From the model library': 'From the model library',
   // ── video audio lanes (docs/spec/video.md, 3. Audio rows)
   'Add music to the video': 'Добавить музыку в видео',
   'Add a sound effect': 'Добавить звуковой эффект',

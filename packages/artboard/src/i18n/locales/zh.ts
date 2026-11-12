@@ -2470,6 +2470,10 @@ export default {
   'Three-quarter|3D view': '斜视图',
   'Replace model': '替换模型',
   'Edit in 3D editor': '在3D编辑器中编辑',
+  'On the web|3D model': 'On the web',
+  'Interactive on the web': 'Interactive on the web',
+  'Turn by itself': 'Turn by itself',
+  'From the model library': 'From the model library',
   // ── video audio lanes (docs/spec/video.md, 3. Audio rows)
   'Add music to the video': '为视频添加音乐',
   'Add a sound effect': '添加音效',
