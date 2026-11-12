@@ -21,14 +21,14 @@
     },
     {
       "title": "Open your JSON file",
-      "text": "Choose File › Open and pick the `.json` file, or drop it on the window.",
+      "text": "Choose File › Open… and pick the `.json` file, or drop it on the window.",
       "src": [
         "apps/web/src/file-kind.ts code json"
       ]
     },
     {
       "title": "Save as XML",
-      "text": "Choose File › Save As, then **XML (.xml)** in the Save as type list.",
+      "text": "Choose File › Save As…, then **XML (.xml)** in the Save as type list.",
       "src": [
         "apps/code/src/save-formats.ts targets json",
         "apps/web/src/i18n/en.ts saveFormat_xml"
@@ -78,7 +78,7 @@
   ],
   "changes": [
     {
-      "text": "An object with one key becomes the root element. Anything else is wrapped in a `<root>` element.",
+      "text": "An object with one key becomes the root element, unless that key holds a list. Anything else is wrapped in a `<root>` element.",
       "src": [
         "apps/code/src/convert/xml.ts valueToXml",
         "docs/spec/conversions.md › 5 XML mapping"

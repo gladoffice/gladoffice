@@ -21,14 +21,14 @@
     },
     {
       "title": "Open your YAML file",
-      "text": "Choose File › Open and pick the `.yaml` or `.yml` file, or drop it on the window.",
+      "text": "Choose File › Open… and pick the `.yaml` or `.yml` file, or drop it on the window.",
       "src": [
         "apps/web/src/file-kind.ts code yaml yml"
       ]
     },
     {
       "title": "Save as TOML",
-      "text": "Choose File › Save As, then **TOML (.toml)** in the Save as type list.",
+      "text": "Choose File › Save As…, then **TOML (.toml)** in the Save as type list.",
       "src": [
         "apps/code/src/save-formats.ts targets yaml",
         "apps/web/src/i18n/en.ts saveFormat_toml"
@@ -134,7 +134,7 @@
     },
     {
       "q": "Can I convert TOML back to YAML?",
-      "a": "Yes. Open the `.toml` file and choose File › Save As, then YAML. TOML dates and times are then written as plain YAML values, and times gain milliseconds.",
+      "a": "Yes. Open the `.toml` file and choose File › Save As…, then YAML. TOML dates and times are then written as plain YAML values, and times gain milliseconds.",
       "src": [
         "apps/code/src/save-formats.ts targets toml",
         "apps/code/src/convert/data.ts (checked)"
