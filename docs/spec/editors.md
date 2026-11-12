@@ -2399,7 +2399,9 @@ its webm clip and comes back`, `a recorder that cannot start stops the shared sc
   2026-11-03). The canvas and the Uploads panel are file drop zones
   ([shell.md](shell.md), File drop zones): pictures and clips dropped there go into the
   design, and any other file dropped on the canvas goes on to the window, which opens it
-  as a document as before. Acceptance: `a webm and a wav dropped on the canvas become two media
+  as a document as before. An `.svg` picture (kept as it is, animation and all) and a
+  Lottie `.json` go in as [svg-editor.md](svg-editor.md), Artwork in Design and Video,
+  says. Acceptance: `a webm and a wav dropped on the canvas become two media
 elements` (E2E), `uploads list a clip with its badge and insert it as media` (E2E). The element shows its poster with a play button: clicking the button selects
   the clip and plays it in place with the browser's controls (it stops when another
   element is selected); clicking elsewhere selects it. Thumbnails (the rail, the sorter,
@@ -6084,7 +6086,8 @@ grows the frame as you type`.
     preview).
   - `.html`, `.htm`: Code & Text, then Docs, which opens the page's semantic content as a
     document and saves it back as semantic HTML (docs-format-entry.md).
-  - `.svg`: Code & Text, then Picture, which rasterises it (the future SVG editor joins here).
+  - `.svg`: Code & Text, then SVG, which edits it as a drawing, then Picture, which
+    rasterises it ([svg-editor.md](svg-editor.md), Editor choice).
 
   For Markdown and CSV/TSV a strip above the tab names the current editor and reopens the
   file in the other in the same place (asking about unsaved changes first); for every
