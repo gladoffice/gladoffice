@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import { t } from '../../i18n'
 
   let {
@@ -24,7 +25,8 @@
   const headingId = $props.id()
   let dialog = $state<HTMLDialogElement>()
 
-  // A named modal <dialog> in the top layer: Tab stays inside it and the page behind is
+  // A named modal <dialog> in the top layer: Tab stays inside it (wrapping by hand at its
+  // edges, which the browser does not do in the editor's frame) and the page behind is
   // inert. It takes focus on open (its first control, not the close button) and hands it
   // back to whatever had it on close. Escape arrives as the dialog's `cancel` event.
   $effect(() => {
@@ -69,6 +71,7 @@
       event.preventDefault()
       onClose()
     }}
+    onkeydown={(event) => wrapTab(event.currentTarget, event)}
     onpointerdown={(event) => {
       if (outside(event)) onClose()
     }}

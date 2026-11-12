@@ -987,7 +987,14 @@ Native browser features over hand-written ones, from the Modern Web Guidance sca
   of Export and Print) is a modal `<dialog>` of its own, so it opens above; a toast is a
   manual popover, so it shows over a modal. The artboard's `Modal.svelte` and
   `OverlayHost.svelte` and the PDF editor's `Modal.svelte` do this; the Docs and Sheets
-  dialogs still trap focus by script (TODO.md, Beta). Acceptance: `the artboard modal is
+  dialogs still trap focus by script (TODO.md, Beta). The browser keeps Tab inside a modal
+  dialog only within its own document, so in an editor's frame (Slides and Design run in
+  one) Tab at the dialog's last control, or Shift+Tab at its first, wraps to the other end
+  by hand (`wrapTab`, `@gladoffice/ui/dialog-tab`) instead of leaving the frame for the
+  page around it; the artboard's `Modal.svelte` and its choice dialog do this. Acceptance:
+  `Tab wraps at the edges of a modal dialog in an editor frame instead of leaving the
+frame` (`packages/ui/tests/dialog-tab.test.ts`), `an artboard modal keeps Tab inside the
+editor frame` (`e2e/web/artboard-modal-frame.spec.ts`), `the artboard modal is
 a native modal dialog, so Tab stays inside and the page behind is inert`, `the artboard
 modal closes on Escape (cancel), the close button and a backdrop press, not on its
 padding`, `a choice dialog is a native modal dialog, so it opens above an artboard modal
