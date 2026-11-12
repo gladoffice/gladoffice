@@ -47,7 +47,7 @@
       "h2": "What an AAC file is",
       "paragraphs": [
         "AAC was designed to follow MP3 and gives better sound at the same bit rate. Most AAC sound is stored inside an M4A or MP4 file. A bare `.aac` file is the stream on its own: a series of ADTS frames, each with a short header.",
-        "Bare AAC files come from some recorders, radio streams and tools that extract sound from video. They play in most players, but they have little room for a title or cover picture."
+        "Bare AAC files come from some recorders, radio streams and tools that extract sound from video. They play in most players, but they have little room for a title or cover image."
       ],
       "src": [
         "general: ISO/IEC 13818-7 and ISO/IEC 14496-3 ADTS"

@@ -2,7 +2,7 @@
   "title": "Convert PDF to JPG free, pages to images, no upload | GladOffice",
   "description": "Save PDF pages as JPG images at 72, 150 or 300 dpi on your own device. Pick all pages, one page or a range; many pages come as a ZIP. Free, no upload.",
   "h1": "Convert PDF to JPG",
-  "lead": "Turn PDF pages into JPG pictures you can post, send in a chat or put in a slide. The pages are drawn in your browser, so the PDF stays on your device.",
+  "lead": "Turn PDF pages into JPG images you can post, send in a chat or put in a slide. The pages are drawn in your browser, so the PDF stays on your device.",
   "app": "pdf",
   "why": {
     "h2": "Why convert PDF to JPG",
@@ -46,7 +46,7 @@
   ],
   "kept": [
     {
-      "text": "Everything you see on the page: text, pictures, drawings, comments, stamps and filled form fields.",
+      "text": "Everything you see on the page: text, images, drawings, comments, stamps and filled form fields.",
       "src": [
         "apps/pdf/src/engine/convert/pdfToImages.ts renderPages (annotations, forms)"
       ]
@@ -66,7 +66,7 @@
   ],
   "changes": [
     {
-      "text": "Text becomes pixels: you can no longer select, search or edit it in the picture.",
+      "text": "Text becomes pixels: you can no longer select, search or edit it in the image.",
       "src": [
         "general: JPEG stores pixels only, ISO/IEC 10918"
       ]
@@ -79,7 +79,7 @@
       ]
     },
     {
-      "text": "Links and bookmarks do not work in a picture.",
+      "text": "Links and bookmarks do not work in an image.",
       "src": [
         "general: JPEG stores pixels only, ISO/IEC 10918"
       ]
@@ -96,7 +96,7 @@
       "h2": "Which resolution to choose",
       "paragraphs": [
         "**72 dpi** gives small files for a preview or a thumbnail. **150 dpi**, the default, is sharp on most screens and fine for chat and email. **300 dpi** is for printing and for zooming into small text; the files are four times the pixels of 150 dpi.",
-        "To get the photos that are inside a PDF at their original quality, use Convert › Extract images instead. It saves each picture as it is stored, with JPEG photos unchanged."
+        "To get the photos that are inside a PDF at their original quality, use Convert › Extract images instead. It saves each image as it is stored, with JPEG photos unchanged."
       ],
       "src": [
         "apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte (72, 150, 300; default 150)",
@@ -129,7 +129,7 @@
       ]
     },
     {
-      "q": "Are comments and form entries in the picture?",
+      "q": "Are comments and form entries in the image?",
       "a": "Yes. The page is drawn with its comments, stamps and filled form fields, as it would print.",
       "src": [
         "apps/pdf/src/engine/convert/pdfToImages.ts renderPages (annotations, forms, printing)"

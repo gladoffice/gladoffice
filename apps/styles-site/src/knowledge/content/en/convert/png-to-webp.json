@@ -2,11 +2,11 @@
   "title": "Convert PNG to WebP free, with transparency | GladOffice",
   "description": "Convert PNG graphics to smaller WebP files on your own device. Transparency kept, lossy at quality 92. Free, no account. What changes, steps and answers.",
   "h1": "Convert PNG to WebP",
-  "lead": "Shrink PNG pictures for the web and keep their transparent background. The Image app converts them in your browser, on your device.",
+  "lead": "Shrink PNG images for the web and keep their transparent background. The Image app converts them in your browser, on your device.",
   "app": "image",
   "why": {
     "h2": "Why convert PNG to WebP",
-    "text": "PNG files of photos and large graphics are heavy. WebP keeps transparency like PNG but usually makes a much smaller file, so a page with many pictures loads faster.",
+    "text": "PNG files of photos and large graphics are heavy. WebP keeps transparency like PNG but usually makes a much smaller file, so a page with many images loads faster.",
     "src": [
       "general: WebP transparency and compression compared with PNG, Google WebP documentation"
     ]
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -29,7 +29,7 @@
     },
     {
       "title": "Save as WebP",
-      "text": "Choose File › Save As…, pick **WebP Picture (.webp)** under **Save as type**, and choose where to save it. The PNG is not changed.",
+      "text": "Choose File › Save As…, pick **WebP Image (.webp)** under **Save as type**, and choose where to save it. The PNG is not changed.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_webp",
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "text": "All visible layers, flattened into one picture.",
+      "text": "All visible layers, flattened into one image.",
       "src": [
         "packages/picture-editor/src/codec.ts encodeLayers",
         "packages/picture-editor/src/pixels.ts flatten"
@@ -124,7 +124,7 @@
       ]
     },
     {
-      "q": "Can I make the picture smaller in pixels before converting?",
+      "q": "Can I make the image smaller in pixels before converting?",
       "a": "You can crop it today. An Image size dialog with width, height and percent is coming.",
       "src": [
         "packages/picture-editor/src/locales/en.ts crop",

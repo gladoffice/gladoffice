@@ -39,7 +39,7 @@ export async function blobOf(src: string): Promise<Blob> {
 
 /** A file name for the picture: its element's name, as JPEG or PNG. */
 function pictureFileName(name: string | undefined, mimeType: string): string {
-  const stem = (name ?? '').replace(/[/\\?%*:|"<>]/g, '').trim() || t('Picture')
+  const stem = (name ?? '').replace(/[/\\?%*:|"<>]/g, '').trim() || t('Image')
   return `${stem}.${mimeType === 'image/jpeg' ? 'jpg' : 'png'}`
 }
 

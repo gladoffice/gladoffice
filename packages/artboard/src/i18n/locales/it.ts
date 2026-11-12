@@ -2563,6 +2563,6 @@ export default {
     'La musica parte con la pagina in «Presenta» e nel sito esportato.',
   'Rendering…': 'Rendering…',
   'The music could not be added.': 'Impossibile aggiungere la musica.',
-  'Edit picture in a new tab': 'Modifica immagine in una nuova scheda',
+  'Edit image in a new tab': 'Modifica immagine in una nuova scheda',
   'Edit in the Music editor': 'Modifica nell’editor musicale',
 } satisfies Record<MessageKey, string>

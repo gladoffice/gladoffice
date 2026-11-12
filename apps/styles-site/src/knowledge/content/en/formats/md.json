@@ -105,7 +105,7 @@
     {
       "h2": "What Word export keeps",
       "paragraphs": [
-        "Display and inline formulas become Word equations you can edit. Mermaid and WaveDrom diagrams become pictures, with an SVG and a PNG fallback. Pictures stored inside the file as `data:` addresses are embedded; a picture linked from another site becomes its alternative text, because nothing is downloaded. Formula code the converter cannot read stays as its LaTeX source."
+        "Display and inline formulas become Word equations you can edit. Mermaid and WaveDrom diagrams become images, with an SVG and a PNG fallback. Images stored inside the file as `data:` addresses are embedded; an image linked from another site becomes its alternative text, because nothing is downloaded. Formula code the converter cannot read stays as its LaTeX source."
       ],
       "src": [
         "docs/spec/editors.md › Code & Text › Export as Word",
@@ -207,7 +207,7 @@
     },
     {
       "q": "How do I convert Markdown to Word?",
-      "a": "Choose File › Export as Word… in Code & Text. Formulas become Word equations and diagrams become pictures. See [Markdown to Word](convert/md-to-docx).",
+      "a": "Choose File › Export as Word… in Code & Text. Formulas become Word equations and diagrams become images. See [Markdown to Word](convert/md-to-docx).",
       "src": [
         "docs/spec/editors.md › Code & Text › Export as Word"
       ]

@@ -926,6 +926,6 @@ export const en = {
   ribbonSelectCell: 'Select Cell',
   ribbonRowHeightIs: 'Row height is',
   ribbonReadOnlyEdit: 'The document is read-only; tables cannot be changed',
-  ribbonEditPictureInTab: 'Edit picture in a new tab',
+  ribbonEditPictureInTab: 'Edit image in a new tab',
   ribbonOpenInNewTab: 'Open in a new tab',
 } satisfies Record<keyof typeof zh, string>

@@ -6,7 +6,7 @@
   "app": "image",
   "why": {
     "h2": "Why convert PSD to JPG",
-    "text": "A PSD can be hundreds of megabytes and opens only in a few programs. A JPG of the finished picture is small, opens on any phone or computer, and is what clients, print shops and social sites usually ask for.",
+    "text": "A PSD can be hundreds of megabytes and opens only in a few programs. A JPG of the finished image is small, opens on any phone or computer, and is what clients, print shops and social sites usually ask for.",
     "src": [
       "general: PSD file sizes and program support, Adobe Photoshop File Format Specification"
     ]
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -30,7 +30,7 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As…, pick **JPEG Picture (.jpg)** under **Save as type**, and choose where to save it. The PSD is not changed.",
+      "text": "Choose File › Save As…, pick **JPEG Image (.jpg)** under **Save as type**, and choose where to save it. The PSD is not changed.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
@@ -67,7 +67,7 @@
       ]
     },
     {
-      "text": "All layers are flattened into one picture at JPEG quality 92 out of 100.",
+      "text": "All layers are flattened into one image at JPEG quality 92 out of 100.",
       "src": [
         "packages/picture-editor/src/codec.ts encodeLayers",
         "packages/picture-editor/src/codec.ts encode quality = 0.92"
@@ -123,7 +123,7 @@
     },
     {
       "q": "Are hidden layers included in the JPG?",
-      "a": "No. Only layers that are visible go into the picture. Turn a layer on or off in the layer list before saving.",
+      "a": "No. Only layers that are visible go into the image. Turn a layer on or off in the layer list before saving.",
       "src": [
         "packages/picture-editor/src/pixels.ts flatten (visible layers only)"
       ]

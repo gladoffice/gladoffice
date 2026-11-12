@@ -1,8 +1,8 @@
 {
   "title": "Convert PowerPoint slides to PNG free, up to 3x size | GladOffice",
-  "description": "Save PowerPoint PPTX slides as PNG pictures in your browser, at 1x, 2x or 3x and with a transparent background if you like. Free, no upload, no account.",
+  "description": "Save PowerPoint PPTX slides as PNG images in your browser, at 1x, 2x or 3x and with a transparent background if you like. Free, no upload, no account.",
   "h1": "Convert PowerPoint slides to PNG",
-  "lead": "Save one slide or every slide of a deck as sharp PNG pictures. The slides are drawn in your browser, so the deck stays on your computer.",
+  "lead": "Save one slide or every slide of a deck as sharp PNG images. The slides are drawn in your browser, so the deck stays on your computer.",
   "app": "slides",
   "why": {
     "h2": "Why save slides as PNG",
@@ -67,7 +67,7 @@
   ],
   "changes": [
     {
-      "text": "A PNG is a flat picture: text can no longer be edited or selected.",
+      "text": "A PNG is a flat image: text can no longer be edited or selected.",
       "src": [
         "general: raster image formats"
       ]
@@ -79,7 +79,7 @@
       ]
     },
     {
-      "text": "One ZIP with all the slides' pictures is coming.",
+      "text": "One ZIP with all the slides' images is coming.",
       "src": [
         "docs/spec/conversions.md §7 All pages as one ZIP"
       ],
@@ -113,7 +113,7 @@
       ]
     },
     {
-      "q": "What resolution are the pictures?",
+      "q": "What resolution are the images?",
       "a": "The slide size times the Quality setting. For a 16:9 deck that is 1920 × 1080 px at 1x, up to 5760 × 3240 px at 3x.",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality",
@@ -128,8 +128,8 @@
       ]
     },
     {
-      "q": "Will my fonts look right in the picture?",
-      "a": "Yes for fonts the app has: the export carries the font slices the slide needs into the picture. Fonts the app lacks are drawn in a similar font, as in the editor.",
+      "q": "Will my fonts look right in the image?",
+      "a": "Yes for fonts the app has: the export carries the font slices the slide needs into the image. Fonts the app lacks are drawn in a similar font, as in the editor.",
       "src": [
         "docs/spec/fonts.md › Exports (Page pictures)",
         "docs/spec/editors.md › Presentation › Opening PowerPoint files"

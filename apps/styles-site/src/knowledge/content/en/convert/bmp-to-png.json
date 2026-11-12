@@ -6,7 +6,7 @@
   "app": "image",
   "why": {
     "h2": "Why convert BMP to PNG",
-    "text": "BMP files are usually stored without compression, so they are large. PNG is lossless too, compresses well, and is accepted by websites, email and office programs. Converting makes the file much smaller without changing the picture.",
+    "text": "BMP files are usually stored without compression, so they are large. PNG is lossless too, compresses well, and is accepted by websites, email and office programs. Converting makes the file much smaller without changing the image.",
     "src": [
       "general: BMP is usually uncompressed, Microsoft Windows bitmap documentation; PNG lossless compression, W3C PNG specification"
     ]
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -31,7 +31,7 @@
     },
     {
       "title": "Save it",
-      "text": "Choose File › Save. A BMP opened in the Image app is always saved as PNG. File › Save As… with **PNG Picture (.png)** does the same.",
+      "text": "Choose File › Save. A BMP opened in the Image app is always saved as PNG. File › Save As… with **PNG Image (.png)** does the same.",
       "src": [
         "docs/spec/picture-editor.md › Package (a BMP saves as PNG)",
         "packages/picture-editor/src/shell.svelte.ts typeFor",
@@ -76,7 +76,7 @@
       ]
     },
     {
-      "text": "Pictures larger than 4096 pixels on the longer side are scaled down to 4096.",
+      "text": "Images larger than 4096 pixels on the longer side are scaled down to 4096.",
       "src": [
         "docs/spec/picture-editor.md › Document"
       ]
@@ -106,7 +106,7 @@
   "faq": [
     {
       "q": "Is BMP to PNG lossless?",
-      "a": "Yes. PNG stores every pixel exactly, so the picture is identical. Only the file is smaller.",
+      "a": "Yes. PNG stores every pixel exactly, so the image is identical. Only the file is smaller.",
       "src": [
         "packages/picture-editor/src/codec.ts encode (image/png)",
         "general: PNG lossless compression"
@@ -122,14 +122,14 @@
     },
     {
       "q": "How much smaller will the PNG be?",
-      "a": "It depends on the picture. Screenshots and graphics with large flat areas shrink the most; photos shrink less.",
+      "a": "It depends on the image. Screenshots and graphics with large flat areas shrink the most; photos shrink less.",
       "src": [
         "general: PNG compression of flat and photographic content"
       ]
     },
     {
       "q": "Can I convert BMP to JPG instead?",
-      "a": "Yes, with File › Save As… and **JPEG Picture (.jpg)**. See [BMP to JPG](convert/bmp-to-jpg).",
+      "a": "Yes, with File › Save As… and **JPEG Image (.jpg)**. See [BMP to JPG](convert/bmp-to-jpg).",
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_jpeg"
       ]

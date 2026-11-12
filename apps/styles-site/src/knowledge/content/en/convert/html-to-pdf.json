@@ -61,13 +61,13 @@
       ]
     },
     {
-      "text": "PNG and JPEG pictures that are embedded in the file as data.",
+      "text": "PNG and JPEG images that are embedded in the file as data.",
       "src": [
         "apps/pdf/src/engine/convert/html/sanitize.ts safeImage (data:image/png, jpeg)"
       ]
     },
     {
-      "text": "Page breaks that the CSS asks for, and lines, pictures and table rows kept whole instead of cut across two pages.",
+      "text": "Page breaks that the CSS asks for, and lines, images and table rows kept whole instead of cut across two pages.",
       "src": [
         "apps/pdf/src/engine/convert/html/index.ts pageSlices (avoid, breaks)",
         "docs/spec/parity/pdf.md › Convert HTML → PDF keeps lines together and respects explicit page breaks"
@@ -76,7 +76,7 @@
   ],
   "changes": [
     {
-      "text": "Each PDF page is a picture of the laid-out HTML, drawn at 144 dpi. The text cannot be selected or searched until you run Convert › Recognize text.",
+      "text": "Each PDF page is an image of the laid-out HTML, drawn at 144 dpi. The text cannot be selected or searched until you run Convert › Recognize text.",
       "src": [
         "apps/pdf/src/engine/convert/html/index.ts htmlToPdf (scale 1.5, createImageObject)",
         "apps/pdf/src/locales/en.json ribbon.convert.ocr"
@@ -89,7 +89,7 @@
       ]
     },
     {
-      "text": "Scripts never run. Linked stylesheets, web fonts and pictures loaded from a path or web address are left out, so a saved web page can look plainer than online.",
+      "text": "Scripts never run. Linked stylesheets, web fonts and images loaded from a path or web address are left out, so a saved web page can look plainer than online.",
       "src": [
         "apps/pdf/src/engine/convert/html/sanitize.ts htmlDocument (Content-Security-Policy)",
         "docs/spec/editors.md › PDF Browser parity (Sanitization and a content security policy prohibit input scripts and external requests)"
@@ -137,8 +137,8 @@
       ]
     },
     {
-      "q": "Why are the pictures missing?",
-      "a": "Pictures the HTML loads from a file path or a web address are not fetched. Only PNG and JPEG pictures embedded in the file itself appear.",
+      "q": "Why are the images missing?",
+      "a": "Images the HTML loads from a file path or a web address are not fetched. Only PNG and JPEG images embedded in the file itself appear.",
       "src": [
         "apps/pdf/src/engine/convert/html/sanitize.ts safeImage, htmlDocument (img-src data:)"
       ]
@@ -153,14 +153,14 @@
     },
     {
       "q": "Can I combine several HTML files into one PDF?",
-      "a": "Yes. Add them all to the Combine files dialog, together with PDFs or pictures if you like, and put them in order.",
+      "a": "Yes. Add them all to the Combine files dialog, together with PDFs or images if you like, and put them in order.",
       "src": [
         "docs/spec/editors.md › PDF ribbon (Add files dialog)"
       ]
     },
     {
       "q": "Why can't I select the text in the PDF?",
-      "a": "This conversion draws each page as a picture. Run Convert › Recognize text on the PDF, or use the Print way described above for real text.",
+      "a": "This conversion draws each page as an image. Run Convert › Recognize text on the PDF, or use the Print way described above for real text.",
       "src": [
         "apps/pdf/src/engine/convert/html/index.ts htmlToPdf",
         "docs/spec/editors.md › Code & Text (Print)"

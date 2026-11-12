@@ -64,7 +64,7 @@
   ],
   "changes": [
     {
-      "text": "All formatting, pictures, headers and footers are gone.",
+      "text": "All formatting, images, headers and footers are gone.",
       "src": [
         "apps/docs/src/web/save-as.ts plainText",
         "docs/spec/conversions.md §1",
@@ -128,7 +128,7 @@
     },
     {
       "q": "Why does Save As warn me before saving as text?",
-      "a": "Plain text cannot hold formatting, pictures or layout, so the dialog says that only the text and basic structure are kept. The Word file itself is not changed.",
+      "a": "Plain text cannot hold formatting, images or layout, so the dialog says that only the text and basic structure are kept. The Word file itself is not changed.",
       "src": [
         "apps/web/src/i18n/en.ts saveFormatNoticeLossy",
         "docs/spec/docs-format-entry.md"

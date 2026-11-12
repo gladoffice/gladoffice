@@ -1,6 +1,6 @@
 {
   "title": "Convert AZW3 to EPUB free, no upload, no account | GladOffice",
-  "description": "Convert Kindle AZW3 and AZW books without DRM to EPUB in your browser. Chapters, contents, cover, pictures and embedded fonts kept. Free, no upload.",
+  "description": "Convert Kindle AZW3 and AZW books without DRM to EPUB in your browser. Chapters, contents, cover, images and embedded fonts kept. Free, no upload.",
   "h1": "Convert AZW3 to EPUB",
   "lead": "Turn a Kindle AZW3 or AZW book into an EPUB for any other e-reader. The book is read and written in your browser and never uploaded.",
   "app": "ebook",
@@ -45,7 +45,7 @@
   ],
   "kept": [
     {
-      "text": "The chapters with their text, styles and pictures.",
+      "text": "The chapters with their text, styles and images.",
       "src": [
         "packages/ebook/src/convert/model.ts toModel",
         "packages/ebook/src/epub-write.ts"
@@ -74,7 +74,7 @@
   ],
   "changes": [
     {
-      "text": "Kindle's internal links and picture references become ordinary EPUB file paths.",
+      "text": "Kindle's internal links and image references become ordinary EPUB file paths.",
       "src": [
         "packages/ebook/src/convert/model.ts toModel",
         "packages/ebook/src/vendor/foliate-js/mobi.js KF8"

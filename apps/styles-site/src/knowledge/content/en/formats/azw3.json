@@ -46,7 +46,7 @@
     {
       "h2": "What an AZW3 file is",
       "paragraphs": [
-        "AZW3 keeps the Palm database shell of MOBI but holds a newer book inside: HTML and CSS split into chapters, indexes for the table of contents, and the pictures as separate records. That gives Kindles fonts, tables and layouts that MOBI cannot hold.",
+        "AZW3 keeps the Palm database shell of MOBI but holds a newer book inside: HTML and CSS split into chapters, indexes for the table of contents, and the images as separate records. That gives Kindles fonts, tables and layouts that MOBI cannot hold.",
         "`.azw` is an older name for Kindle store books. Such files are MOBI or KF8 inside and usually carry DRM. Newer Kindle store books come as KFX, a different format."
       ],
       "src": [
@@ -57,7 +57,7 @@
     {
       "h2": "How GladOffice makes AZW3",
       "paragraphs": [
-        "Save As AZW3 in the [E-book app](apps/ebook) uses GladOffice's own KF8 writer, which loads only when you choose it. It writes the Palm database header; MOBI and EXTH headers with the title, authors, publisher, description, date, language and cover; the text in PalmDOC-compressed records; the chapter, fragment and contents indexes; the pictures; and the closing records.",
+        "Save As AZW3 in the [E-book app](apps/ebook) uses GladOffice's own KF8 writer, which loads only when you choose it. It writes the Palm database header; MOBI and EXTH headers with the title, authors, publisher, description, date, language and cover; the text in PalmDOC-compressed records; the chapter, fragment and contents indexes; the images; and the closing records.",
         "The book is marked with the document type `EBOK`, so a Kindle lists it under Books rather than Documents, and it gets an ASIN from the book's identifier, so the Kindle can keep its cover thumbnail."
       ],
       "src": [
@@ -70,7 +70,7 @@
       "h2": "What the AZW3 writer changes",
       "list": [
         {
-          "text": "WebP, AVIF and BMP pictures, which a Kindle cannot show, are redrawn as PNG. JPEG, PNG, GIF and SVG stay as they are.",
+          "text": "WebP, AVIF and BMP images, which a Kindle cannot show, are redrawn as PNG. JPEG, PNG, GIF and SVG stay as they are.",
           "src": [
             "packages/ebook/src/convert/azw3.ts KINDLE_PICTURES, asPng"
           ]

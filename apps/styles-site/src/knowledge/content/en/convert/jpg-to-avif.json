@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -29,7 +29,7 @@
     },
     {
       "title": "Save as AVIF",
-      "text": "Choose File › Save As…, pick **AVIF Picture (.avif)** under **Save as type**, and choose where to save it. The first AVIF save loads the encoder; a large photo takes a few seconds.",
+      "text": "Choose File › Save As…, pick **AVIF Image (.avif)** under **Save as type**, and choose where to save it. The first AVIF save loads the encoder; a large photo takes a few seconds.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_avif",
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "text": "Any edits you made, flattened into one picture.",
+      "text": "Any edits you made, flattened into one image.",
       "src": [
         "packages/picture-editor/src/codec.ts encodeLayers (encode-avif of the flattened picture)"
       ]

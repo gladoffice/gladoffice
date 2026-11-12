@@ -28,7 +28,7 @@
     },
     {
       "label": "Kind of file",
-      "value": "A Palm database of compressed HTML text records and pictures",
+      "value": "A Palm database of compressed HTML text records and images",
       "src": [
         "general: MOBI format, MobileRead wiki",
         "packages/ebook/src/vendor/foliate-js/mobi.js"
@@ -46,7 +46,7 @@
     {
       "h2": "What a MOBI file is",
       "paragraphs": [
-        "A MOBI file is a Palm database: a header record with the title and other details, then the book's HTML text in small compressed records, then the pictures. Its HTML is old and simple, so layout options are few compared with EPUB or AZW3.",
+        "A MOBI file is a Palm database: a header record with the title and other details, then the book's HTML text in small compressed records, then the images. Its HTML is old and simple, so layout options are few compared with EPUB or AZW3.",
         "Amazon based the Kindle on MOBI. Later Kindle books use AZW3 (KF8), and many MOBI files made by tools hold both an old MOBI part and a KF8 part."
       ],
       "src": [
@@ -164,7 +164,7 @@
     },
     {
       "q": "Is MOBI or AZW3 better for a Kindle?",
-      "a": "AZW3. It is the newer Kindle format and keeps more styling, such as font sizes, tables and the placement of pictures. Both open on a Kindle when you copy them by cable.",
+      "a": "AZW3. It is the newer Kindle format and keeps more styling, such as font sizes, tables and the placement of images. Both open on a Kindle when you copy them by cable.",
       "src": [
         "general: Kindle Format 8 features, Amazon Kindle Publishing Guidelines"
       ]

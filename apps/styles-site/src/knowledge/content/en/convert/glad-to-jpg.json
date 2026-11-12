@@ -1,8 +1,8 @@
 {
   "title": "Export a GladOffice design to JPG, small and sharp | GladOffice",
-  "description": "Save a .glad design, flyer or social post as a JPG picture at 1x, 2x or 3x its size. Smaller than PNG and accepted everywhere. Free, no upload.",
+  "description": "Save a .glad design, flyer or social post as a JPG image at 1x, 2x or 3x its size. Smaller than PNG and accepted everywhere. Free, no upload.",
   "h1": "Export a design as JPG",
-  "lead": "Save a `.glad` design as a JPG picture, the smallest picture file that every site and device accepts.",
+  "lead": "Save a `.glad` design as a JPG image, the smallest image file that every site and device accepts.",
   "app": "design",
   "why": {
     "h2": "Why export a design as JPG",
@@ -44,7 +44,7 @@
   ],
   "kept": [
     {
-      "text": "The page's own background colour, gradient or picture.",
+      "text": "The page's own background colour, gradient or image.",
       "src": [
         "docs/spec/editors.md › Design › Exports (A JPG shows the page's own background)"
       ]
@@ -56,7 +56,7 @@
       ]
     },
     {
-      "text": "Text in GladOffice fonts and device fonts, drawn into the picture.",
+      "text": "Text in GladOffice fonts and device fonts, drawn into the image.",
       "src": [
         "docs/spec/fonts.md › Exports (PNG/JPG)"
       ]
@@ -64,7 +64,7 @@
   ],
   "changes": [
     {
-      "text": "JPG is lossy: the picture is written at quality 0.92, which is hard to tell from the original but not identical.",
+      "text": "JPG is lossy: the image is written at quality 0.92, which is hard to tell from the original but not identical.",
       "src": [
         "packages/artboard/src/export/rasterize.ts quality default 0.92",
         "general: JPEG lossy compression, ITU T.81"
@@ -95,7 +95,7 @@
     },
     {
       "q": "Can I set the JPG compression?",
-      "a": "Not yet. The quality is fixed at 0.92; the Quality buttons choose the picture size.",
+      "a": "Not yet. The quality is fixed at 0.92; the Quality buttons choose the image size.",
       "src": [
         "packages/artboard/src/export/rasterize.ts quality",
         "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
@@ -110,7 +110,7 @@
       ]
     },
     {
-      "q": "Can I copy the design as a picture?",
+      "q": "Can I copy the design as an image?",
       "a": "Yes. With JPG or PNG selected, press **Copy this page as an image**. The clipboard gets a PNG.",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte copyToClipboard"

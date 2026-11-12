@@ -22,7 +22,7 @@
     },
     {
       "title": "Mark the chapters",
-      "text": "Give each chapter title the Heading 1 style, and sections inside chapters Heading 2. Put the cover picture at the very top, before any text.",
+      "text": "Give each chapter title the Heading 1 style, and sections inside chapters Heading 2. Put the cover image at the very top, before any text.",
       "src": [
         "docs/spec/viewers.md › Docs and Markdown export to EPUB"
       ]
@@ -59,13 +59,13 @@
       ]
     },
     {
-      "text": "The first picture as the cover, when it comes before any text.",
+      "text": "The first image as the cover, when it comes before any text.",
       "src": [
         "docs/spec/viewers.md › Docs and Markdown export to EPUB"
       ]
     },
     {
-      "text": "Paragraphs, lists, tables, emphasis, pictures and web links.",
+      "text": "Paragraphs, lists, tables, emphasis, images and web links.",
       "src": [
         "packages/ebook/src/html-epub.ts htmlToBook"
       ]
@@ -127,7 +127,7 @@
     },
     {
       "q": "How do I add a cover?",
-      "a": "Put the cover picture at the very start of the document, before any text. The export takes it as the cover.",
+      "a": "Put the cover image at the very start of the document, before any text. The export takes it as the cover.",
       "src": [
         "docs/spec/viewers.md › Docs and Markdown export to EPUB"
       ]

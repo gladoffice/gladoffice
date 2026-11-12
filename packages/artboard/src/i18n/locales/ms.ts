@@ -2552,6 +2552,6 @@ export default {
     'Muzik bermula bersama halaman dalam “Bentang” dan dalam laman yang dieksport.',
   'Rendering…': 'Merender…',
   'The music could not be added.': 'Muzik tidak dapat ditambah.',
-  'Edit picture in a new tab': 'Sunting imej dalam tab baharu',
+  'Edit image in a new tab': 'Sunting imej dalam tab baharu',
   'Edit in the Music editor': 'Sunting dalam editor muzik',
 } satisfies Record<MessageKey, string>

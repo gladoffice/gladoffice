@@ -1,6 +1,6 @@
 {
   "title": "Open EML and MSG email files free, in your browser | GladOffice",
-  "description": "Read saved emails (.eml) and Outlook messages (.msg) without a mail program. Open attachments, save as PDF or EML. No upload, remote pictures blocked.",
+  "description": "Read saved emails (.eml) and Outlook messages (.msg) without a mail program. Open attachments, save as PDF or EML. No upload, remote images blocked.",
   "h1": "Read EML and Outlook MSG files without a mail program",
   "lead": "Open a saved email or an Outlook message to read its headers and body and open its attachments. Save it as a PDF, or turn an Outlook `.msg` into an `.eml` any mail program reads.",
   "fan": [
@@ -28,8 +28,8 @@
       ]
     },
     {
-      "label": "Remote pictures",
-      "text": "Never loaded. Pictures carried inside the message are shown.",
+      "label": "Remote images",
+      "text": "Never loaded. Images carried inside the message are shown.",
       "src": [
         "docs/spec/viewers.md › Rules for every viewer",
         "packages/viewer-email/src/sanitize.ts sanitizeHtml"
@@ -59,13 +59,13 @@
     },
     {
       "glyph": "image-off",
-      "title": "No remote pictures",
-      "text": "Pictures, styles and frames the message would fetch from the internet are left out, so opening a message does not tell the sender that you read it. Pictures sent inside the message still show.",
+      "title": "No remote images",
+      "text": "Images, styles and frames the message would fetch from the internet are left out, so opening a message does not tell the sender that you read it. Images sent inside the message still show.",
       "src": [
         "docs/spec/viewers.md › Rules for every viewer",
         "packages/viewer-email/src/sanitize.ts cid",
         "packages/viewer-email/tests/email.test.ts HTML bodies lose scripts and remote pictures",
-        "general: remote pictures as read tracking in email"
+        "general: remote images as read tracking in email"
       ]
     },
     {
@@ -144,7 +144,7 @@
           ]
         },
         {
-          "text": "The PDF holds the text of the message, not a picture of its HTML layout: colours, columns and pictures in the body are not in the PDF.",
+          "text": "The PDF holds the text of the message, not an image of its HTML layout: colours, columns and images in the body are not in the PDF.",
           "src": [
             "docs/spec/viewers.md › Email",
             "packages/viewer-email/src/email-pdf.ts"
@@ -161,7 +161,7 @@
   ],
   "privacy": {
     "h2": "Your mail stays on your device",
-    "text": "The message is read in your browser. GladOffice makes no request for anything the message names: no tracking pixels, no remote pictures, no remote styles. Online email viewers upload your message to their server.",
+    "text": "The message is read in your browser. GladOffice makes no request for anything the message names: no tracking pixels, no remote images, no remote styles. Online email viewers upload your message to their server.",
     "src": [
       "docs/spec/viewers.md › Rules for every viewer",
       "packages/viewer-email/src/sanitize.ts bodyDocument",
@@ -178,8 +178,8 @@
       ]
     },
     {
-      "q": "Why are some pictures missing from the email?",
-      "a": "Pictures that the sender links from the internet are never loaded, because loading them would tell the sender that you opened the message. Pictures carried inside the message are shown.",
+      "q": "Why are some images missing from the email?",
+      "a": "Images that the sender links from the internet are never loaded, because loading them would tell the sender that you opened the message. Images carried inside the message are shown.",
       "src": [
         "docs/spec/viewers.md › Rules for every viewer",
         "packages/viewer-email/src/sanitize.ts"
@@ -195,7 +195,7 @@
     },
     {
       "q": "Which attachments can I open?",
-      "a": "Any attachment in a format GladOffice opens, such as a Word document, a spreadsheet, a PDF, a picture or a calendar invitation. It opens in that app in a new tab. Other attachments show only **Save**.",
+      "a": "Any attachment in a format GladOffice opens, such as a Word document, a spreadsheet, a PDF, an image or a calendar invitation. It opens in that app in a new tab. Other attachments show only **Save**.",
       "src": [
         "docs/spec/viewers.md › Shell Opening from inside a viewer",
         "packages/viewer-email/src/viewer.svelte.ts canOpen"

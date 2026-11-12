@@ -1,8 +1,8 @@
 {
   "title": "Convert CBZ comics to AZW3 for Kindle, no upload | GladOffice",
-  "description": "Convert CBZ comics and manga to AZW3 in your browser and copy them to your Kindle by cable. One page per picture, cover kept. Free, no upload.",
+  "description": "Convert CBZ comics and manga to AZW3 in your browser and copy them to your Kindle by cable. One page per image, cover kept. Free, no upload.",
   "h1": "Convert CBZ to AZW3 for Kindle",
-  "lead": "Turn a CBZ comic into an AZW3 file that a Kindle opens when you copy it over by cable. Each picture becomes one page.",
+  "lead": "Turn a CBZ comic into an AZW3 file that a Kindle opens when you copy it over by cable. Each image becomes one page.",
   "app": "ebook",
   "why": {
     "h2": "Why convert CBZ to AZW3",
@@ -45,7 +45,7 @@
   ],
   "kept": [
     {
-      "text": "Every page picture, in file-name order, one per page.",
+      "text": "Every page image, in file-name order, one per page.",
       "src": [
         "docs/spec/viewers.md › E-book › Save As",
         "packages/ebook/src/vendor/foliate-js/comic-book.js sort"
@@ -73,7 +73,7 @@
       ]
     },
     {
-      "text": "The AZW3 is not marked as a fixed-layout comic: the Kindle treats it as a regular book with one picture per page.",
+      "text": "The AZW3 is not marked as a fixed-layout comic: the Kindle treats it as a regular book with one image per page.",
       "src": [
         "packages/ebook/src/kf8-write.ts writeKf8"
       ]
@@ -88,14 +88,14 @@
   "faq": [
     {
       "q": "Will the comic fill the Kindle screen?",
-      "a": "Each picture is a page of its own, but the file is not marked as fixed layout, so the Kindle lays it out like a book page.",
+      "a": "Each image is a page of its own, but the file is not marked as fixed layout, so the Kindle lays it out like a book page.",
       "src": [
         "packages/ebook/src/kf8-write.ts writeKf8"
       ]
     },
     {
       "q": "Why are some pages missing?",
-      "a": "Only pictures with a lower-case extension are used. A page named `PAGE01.JPG` is skipped.",
+      "a": "Only images with a lower-case extension are used. A page named `PAGE01.JPG` is skipped.",
       "src": [
         "packages/ebook/src/vendor/foliate-js/comic-book.js exts"
       ]
@@ -108,7 +108,7 @@
       ]
     },
     {
-      "q": "Are the pictures recompressed?",
+      "q": "Are the images recompressed?",
       "a": "JPEG, PNG and GIF pages go into the AZW3 unchanged, so they keep their quality. Only WebP, AVIF and BMP pages are redrawn, as lossless PNG.",
       "src": [
         "packages/ebook/src/convert/azw3.ts toAzw3, asPng"

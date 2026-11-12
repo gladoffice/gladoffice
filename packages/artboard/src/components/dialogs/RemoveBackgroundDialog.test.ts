@@ -119,9 +119,9 @@ it('Edit picture opens the picture in a linked tab from the menu and from the mo
   withPicture()
   render(RemoveBackgroundDialog)
   // without linked tabs in the host: no entry, and the modal shows no button
-  expect(menuItem('Edit picture in a new tab')).toBeUndefined()
+  expect(menuItem('Edit image in a new tab')).toBeUndefined()
   pictureEditor.openPictureEditor.mockResolvedValueOnce(null)
-  menuItem('Edit picture')!.onClick()
+  menuItem('Edit image')!.onClick()
   flushSync()
   await vi.waitFor(() => expect(ui.dialog).toBe(null))
   expect(pictureEditor.openPictureEditor.mock.calls[0]![0]).not.toHaveProperty('openInTab')
@@ -130,7 +130,7 @@ it('Edit picture opens the picture in a linked tab from the menu and from the mo
   linkHost.openLinked = openLinked
   try {
     // the menu entry: the picture as it is in the design
-    menuItem('Edit picture in a new tab')!.onClick()
+    menuItem('Edit image in a new tab')!.onClick()
     await vi.waitFor(() => expect(openLinked).toHaveBeenCalledTimes(1))
     expect(openLinked.mock.calls[0]![1]).toMatchObject({ label: 'Picture.png' })
     // the modal's Open in a new tab: its picture and changes, and the design is unchanged
@@ -141,7 +141,7 @@ it('Edit picture opens the picture in a linked tab from the menu and from the mo
       newTab: true,
       unsaved: true,
     })
-    menuItem('Edit picture')!.onClick()
+    menuItem('Edit image')!.onClick()
     flushSync()
     await vi.waitFor(() => expect(openLinked).toHaveBeenCalledTimes(2))
     expect(pictureEditor.openPictureEditor).toHaveBeenLastCalledWith(

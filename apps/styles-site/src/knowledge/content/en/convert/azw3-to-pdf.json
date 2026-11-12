@@ -58,7 +58,7 @@
       ]
     },
     {
-      "text": "Pictures, headings, lists, tables, bold and italic.",
+      "text": "Images, headings, lists, tables, bold and italic.",
       "src": [
         "packages/ebook/src/convert/pdf.ts toPdf, PAGE_CSS"
       ]
@@ -79,7 +79,7 @@
       ]
     },
     {
-      "text": "Each page is also stored as a picture of about 192 dpi, which makes the file larger.",
+      "text": "Each page is also stored as an image of about 192 dpi, which makes the file larger.",
       "src": [
         "packages/pdf-text/src/picture.ts pagePicture"
       ]

@@ -1,9 +1,9 @@
 {
   "title": "GIF file: what it is and how to make or convert it | GladOffice",
-  "description": "GIF is the old picture format for small animations, limited to 256 colours. Learn its limits and make or convert GIF free in your browser, no upload.",
+  "description": "GIF is the old image format for small animations, limited to 256 colours. Learn its limits and make or convert GIF free in your browser, no upload.",
   "h1": "GIF",
   "name": "Graphics Interchange Format",
-  "lead": "GIF is a picture format from the 1980s that is still used for short, looping animations. Each frame has at most 256 colours.",
+  "lead": "GIF is an image format from the 1980s that is still used for short, looping animations. Each frame has at most 256 colours.",
   "facts": [
     {
       "label": "Extension",
@@ -35,7 +35,7 @@
     },
     {
       "label": "Kind of file",
-      "value": "Lossless palette picture with LZW compression, one or more frames",
+      "value": "Lossless palette image with LZW compression, one or more frames",
       "src": [
         "general: GIF89a specification"
       ]
@@ -52,7 +52,7 @@
     {
       "h2": "What a GIF file is",
       "paragraphs": [
-        "A GIF stores each pixel as a number into a palette of up to 256 colours, and compresses those numbers without loss. Pictures with few flat colours stay sharp and small. Photos lose colours and show banding or dots (dithering).",
+        "A GIF stores each pixel as a number into a palette of up to 256 colours, and compresses those numbers without loss. Images with few flat colours stay sharp and small. Photos lose colours and show banding or dots (dithering).",
         "GIF89a added frames with a delay, a loop count and one transparent palette colour. That is why GIF became the format for short animations, although video formats and animated WebP make far smaller files today."
       ],
       "src": [
@@ -85,8 +85,8 @@
     {
       "h2": "What the Image app does with GIF",
       "paragraphs": [
-        "The Image app opens a GIF as one picture: an animated GIF opens as its first frame only. Opening each frame as a layer is coming.",
-        "Saving as GIF turns layers into frames. One visible layer makes a still picture. Several visible layers make an animation, one frame a layer from the bottom up, each drawn over the frames before it, 100 ms apart, looping forever. Each frame gets its own palette of up to 256 colours, and transparency is on or off for each pixel."
+        "The Image app opens a GIF as one image: an animated GIF opens as its first frame only. Opening each frame as a layer is coming.",
+        "Saving as GIF turns layers into frames. One visible layer makes a still image. Several visible layers make an animation, one frame a layer from the bottom up, each drawn over the frames before it, 100 ms apart, looping forever. Each frame gets its own palette of up to 256 colours, and transparency is on or off for each pixel."
       ],
       "src": [
         "docs/spec/picture-editor.md › Formats In",
@@ -177,7 +177,7 @@
     },
     {
       "q": "How do I turn a GIF into a PNG?",
-      "a": "Open it in the Image app and save as PNG. You get the first frame as a picture with full transparency support. See [GIF to PNG](convert/gif-to-png).",
+      "a": "Open it in the Image app and save as PNG. You get the first frame as an image with full transparency support. See [GIF to PNG](convert/gif-to-png).",
       "src": [
         "packages/picture-editor/src/shell.svelte.ts FORMATS",
         "docs/spec/picture-editor.md › Formats In"

@@ -1,8 +1,8 @@
 {
   "title": "Convert PowerPoint slides to JPG free, no upload | GladOffice",
-  "description": "Save PPTX slides as JPG pictures in your browser. Smaller files than PNG, at 1x, 2x or 3x the slide size. Free, no upload, no account. Steps and answers.",
+  "description": "Save PPTX slides as JPG images in your browser. Smaller files than PNG, at 1x, 2x or 3x the slide size. Free, no upload, no account. Steps and answers.",
   "h1": "Convert PowerPoint slides to JPG",
-  "lead": "Turn slides into JPG pictures that are small enough to email or post. Each slide is drawn and saved on your own computer.",
+  "lead": "Turn slides into JPG images that are small enough to email or post. Each slide is drawn and saved on your own computer.",
   "app": "slides",
   "why": {
     "h2": "Why save slides as JPG",
@@ -52,13 +52,13 @@
       ]
     },
     {
-      "text": "The slide's own background colour or picture.",
+      "text": "The slide's own background colour or image.",
       "src": [
         "docs/spec/editors.md › Design › Exports (A JPG shows the page's own background)"
       ]
     },
     {
-      "text": "Text drawn in the slide's fonts, which the export carries into the picture.",
+      "text": "Text drawn in the slide's fonts, which the export carries into the image.",
       "src": [
         "docs/spec/fonts.md › Exports (Page pictures)"
       ]
@@ -66,7 +66,7 @@
   ],
   "changes": [
     {
-      "text": "JPG compression is lossy. The picture is written at quality 0.92, so fine text edges can show slight blur.",
+      "text": "JPG compression is lossy. The image is written at quality 0.92, so fine text edges can show slight blur.",
       "src": [
         "packages/artboard/src/export/rasterize.ts RasterizeOptions quality default 0.92",
         "general: JPEG lossy compression, ITU T.81"
@@ -85,7 +85,7 @@
       ]
     },
     {
-      "text": "One ZIP with all the slides' pictures is coming.",
+      "text": "One ZIP with all the slides' images is coming.",
       "src": [
         "docs/spec/conversions.md §7 All pages as one ZIP"
       ],
@@ -95,7 +95,7 @@
   "faq": [
     {
       "q": "Can I choose the JPG quality?",
-      "a": "Not yet. The quality is fixed at 0.92. The Quality setting in the dialog sets the picture size, 1x to 3x.",
+      "a": "Not yet. The quality is fixed at 0.92. The Quality setting in the dialog sets the image size, 1x to 3x.",
       "src": [
         "packages/artboard/src/export/rasterize.ts quality",
         "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
@@ -117,8 +117,8 @@
       ]
     },
     {
-      "q": "Can I put the JPG pictures into a PDF later?",
-      "a": "Yes. The [PDF app](apps/pdf) makes a PDF from pictures. To make a PDF of the deck directly, see [PowerPoint to PDF](convert/pptx-to-pdf).",
+      "q": "Can I put the JPG images into a PDF later?",
+      "a": "Yes. The [PDF app](apps/pdf) makes a PDF from images. To make a PDF of the deck directly, see [PowerPoint to PDF](convert/pptx-to-pdf).",
       "src": [
         "docs/spec/editors.md › PDF ribbon and adding pages › Add files dialog"
       ]

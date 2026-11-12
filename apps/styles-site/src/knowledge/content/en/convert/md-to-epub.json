@@ -67,7 +67,7 @@
       ]
     },
     {
-      "text": "A cover, when the file starts with a picture before any text.",
+      "text": "A cover, when the file starts with an image before any text.",
       "src": [
         "packages/ebook/src/html-epub.ts htmlToBook cover",
         "docs/spec/viewers.md › E-book"
@@ -82,7 +82,7 @@
   ],
   "changes": [
     {
-      "text": "Only pictures stored inside the Markdown as `data:` addresses go into the book. A picture linked by a file path or a web address becomes its alt text.",
+      "text": "Only images stored inside the Markdown as `data:` addresses go into the book. An image linked by a file path or a web address becomes its alt text.",
       "src": [
         "packages/ebook/src/html-epub.ts picture"
       ]
@@ -123,15 +123,15 @@
   ],
   "faq": [
     {
-      "q": "Why are my pictures missing from the EPUB?",
-      "a": "The export loads nothing from your disk or the web, so pictures linked by a path such as `images/cover.png` are replaced by their alt text. Pictures written into the Markdown as `data:` addresses are kept.",
+      "q": "Why are my images missing from the EPUB?",
+      "a": "The export loads nothing from your disk or the web, so images linked by a path such as `images/cover.png` are replaced by their alt text. Images written into the Markdown as `data:` addresses are kept.",
       "src": [
         "packages/ebook/src/html-epub.ts picture"
       ]
     },
     {
       "q": "How do I add a cover?",
-      "a": "Put a picture at the very start of the file, before any text. The export takes it as the cover.",
+      "a": "Put an image at the very start of the file, before any text. The export takes it as the cover.",
       "src": [
         "packages/ebook/src/html-epub.ts htmlToBook cover",
         "packages/ebook/tests/html-epub.test.ts"

@@ -1,6 +1,6 @@
 {
   "title": "Convert MOBI to EPUB free in your browser, no upload | GladOffice",
-  "description": "Convert MOBI e-books to EPUB on your own device for Kobo, Apple Books and other readers. Chapters, contents, cover and pictures kept. Free, no account.",
+  "description": "Convert MOBI e-books to EPUB on your own device for Kobo, Apple Books and other readers. Chapters, contents, cover and images kept. Free, no account.",
   "h1": "Convert MOBI to EPUB",
   "lead": "Turn an old Kindle MOBI book into an EPUB that almost every other e-reader and reading app opens. The conversion runs in your browser.",
   "app": "ebook",
@@ -45,7 +45,7 @@
   ],
   "kept": [
     {
-      "text": "The chapters with their text, pictures and styles.",
+      "text": "The chapters with their text, images and styles.",
       "src": [
         "packages/ebook/src/convert/model.ts toModel",
         "packages/ebook/src/epub-write.ts"
@@ -135,8 +135,8 @@
       ]
     },
     {
-      "q": "Are pictures from the internet kept?",
-      "a": "No. GladOffice never fetches anything a book points to on the web. Pictures inside the MOBI are kept; pictures it links to online are left out.",
+      "q": "Are images from the internet kept?",
+      "a": "No. GladOffice never fetches anything a book points to on the web. Images inside the MOBI are kept; images it links to online are left out.",
       "src": [
         "docs/spec/viewers.md › Rules for every viewer",
         "packages/ebook/src/convert/model.ts bytesOf"

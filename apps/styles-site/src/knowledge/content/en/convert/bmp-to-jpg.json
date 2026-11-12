@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -30,7 +30,7 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As… and pick **JPEG Picture (.jpg)** under **Save as type**. A plain File › Save would write a PNG, because the Image app does not write BMP.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A plain File › Save would write a PNG, because the Image app does not write BMP.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
@@ -53,7 +53,7 @@
       ]
     },
     {
-      "text": "The look of the picture, at JPEG quality 92 out of 100.",
+      "text": "The look of the image, at JPEG quality 92 out of 100.",
       "src": [
         "packages/picture-editor/src/codec.ts encode quality = 0.92"
       ]
@@ -87,7 +87,7 @@
       ]
     },
     {
-      "text": "Pictures larger than 4096 pixels on the longer side are scaled down to 4096.",
+      "text": "Images larger than 4096 pixels on the longer side are scaled down to 4096.",
       "src": [
         "docs/spec/picture-editor.md › Document"
       ]
@@ -116,7 +116,7 @@
     },
     {
       "q": "What quality does the JPG have?",
-      "a": "Quality 92 out of 100, the same for every picture. A quality slider is coming.",
+      "a": "Quality 92 out of 100, the same for every image. A quality slider is coming.",
       "src": [
         "packages/picture-editor/src/codec.ts encode quality = 0.92",
         "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"

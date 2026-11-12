@@ -1,6 +1,6 @@
 {
   "title": "Convert PNG to AVIF free, with transparency | GladOffice",
-  "description": "Convert PNG pictures to small AVIF files on your own device, with transparency kept. Works in any browser, quality 80. Free, no account. Steps and answers.",
+  "description": "Convert PNG images to small AVIF files on your own device, with transparency kept. Works in any browser, quality 80. Free, no account. Steps and answers.",
   "h1": "Convert PNG to AVIF",
   "lead": "Shrink PNG graphics and screenshots into AVIF and keep their transparent background. The encoder comes with GladOffice and runs in your browser.",
   "app": "image",
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -29,7 +29,7 @@
     },
     {
       "title": "Save as AVIF",
-      "text": "Choose File › Save As…, pick **AVIF Picture (.avif)** under **Save as type**, and choose where to save it. The encoder loads on the first AVIF save and a large picture takes a few seconds.",
+      "text": "Choose File › Save As…, pick **AVIF Image (.avif)** under **Save as type**, and choose where to save it. The encoder loads on the first AVIF save and a large image takes a few seconds.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_avif",
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "text": "All visible layers, flattened into one picture.",
+      "text": "All visible layers, flattened into one image.",
       "src": [
         "packages/picture-editor/src/codec.ts encodeLayers"
       ]

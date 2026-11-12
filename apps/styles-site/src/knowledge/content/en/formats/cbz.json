@@ -1,9 +1,9 @@
 {
   "title": "CBZ file: what it is and how to read or convert it | GladOffice",
-  "description": "A CBZ is a comic book: a ZIP of page pictures. Read CBZ comics page by page in your browser and convert them to PDF, EPUB or AZW3. Free, no upload.",
+  "description": "A CBZ is a comic book: a ZIP of page images. Read CBZ comics page by page in your browser and convert them to PDF, EPUB or AZW3. Free, no upload.",
   "h1": "CBZ",
   "name": "Comic book ZIP archive",
-  "lead": "A CBZ file is a comic or manga: a ZIP archive of page pictures, read in the order of their file names.",
+  "lead": "A CBZ file is a comic or manga: a ZIP archive of page images, read in the order of their file names.",
   "facts": [
     {
       "label": "Extension",
@@ -21,7 +21,7 @@
     },
     {
       "label": "Kind of file",
-      "value": "A ZIP of JPEG, PNG or other pictures, one per page",
+      "value": "A ZIP of JPEG, PNG or other images, one per page",
       "src": [
         "general: comic book archive format"
       ]
@@ -38,7 +38,7 @@
     {
       "h2": "What a CBZ file is",
       "paragraphs": [
-        "A CBZ is an ordinary ZIP file with a different extension. Each page is one picture, and readers show them in the order of their names, so pages are usually named `001.jpg`, `002.jpg` and so on. Some CBZ files add a `ComicInfo.xml` with the series, number and writers.",
+        "A CBZ is an ordinary ZIP file with a different extension. Each page is one image, and readers show them in the order of their names, so pages are usually named `001.jpg`, `002.jpg` and so on. Some CBZ files add a `ComicInfo.xml` with the series, number and writers.",
         "The other letters name other archive types: CBR is a RAR archive, CB7 a 7z archive and CBT a TAR archive."
       ],
       "src": [
@@ -49,14 +49,14 @@
       "h2": "How GladOffice reads a CBZ",
       "list": [
         {
-          "text": "The [E-book app](apps/ebook) shows one picture per page, in name order with numbers counted as numbers, so `page2` comes before `page10`.",
+          "text": "The [E-book app](apps/ebook) shows one image per page, in name order with numbers counted as numbers, so `page2` comes before `page10`.",
           "src": [
             "packages/ebook/src/vendor/foliate-js/comic-book.js makeComicBook",
             "docs/spec/viewers.md › E-book"
           ]
         },
         {
-          "text": "Pages can be JPEG, PNG, GIF, BMP, WebP, SVG or AVIF. Extensions are matched in lower case, so a picture named `PAGE01.JPG` is skipped.",
+          "text": "Pages can be JPEG, PNG, GIF, BMP, WebP, SVG or AVIF. Extensions are matched in lower case, so an image named `PAGE01.JPG` is skipped.",
           "src": [
             "packages/ebook/src/vendor/foliate-js/comic-book.js exts"
           ]
@@ -79,7 +79,7 @@
     {
       "h2": "Converting a comic",
       "paragraphs": [
-        "File › Save As turns a CBZ into a PDF, a fixed-layout EPUB or an AZW3, each with one picture per page. There is no Word option and no **Edit as a document** for comics, since a comic has no text to edit."
+        "File › Save As turns a CBZ into a PDF, a fixed-layout EPUB or an AZW3, each with one image per page. There is no Word option and no **Edit as a document** for comics, since a comic has no text to edit."
       ],
       "src": [
         "docs/spec/viewers.md › E-book › Save As",
@@ -91,7 +91,7 @@
   "apps": [
     {
       "app": "ebook",
-      "text": "Shows the comic page by page and saves it as PDF, EPUB or AZW3, one picture per page.",
+      "text": "Shows the comic page by page and saves it as PDF, EPUB or AZW3, one image per page.",
       "src": [
         "docs/spec/viewers.md › E-book",
         "packages/ebook/src/convert/index.ts bookConverters"
@@ -156,21 +156,21 @@
     },
     {
       "q": "Why are some pages missing or in the wrong order?",
-      "a": "Pages are taken in the order of their file names, and only pictures whose extension is in lower case are used. Rename `PAGE01.JPG` to `page01.jpg`, for example.",
+      "a": "Pages are taken in the order of their file names, and only images whose extension is in lower case are used. Rename `PAGE01.JPG` to `page01.jpg`, for example.",
       "src": [
         "packages/ebook/src/vendor/foliate-js/comic-book.js exts, sort"
       ]
     },
     {
       "q": "How do I read a comic on a Kindle?",
-      "a": "Open the CBZ and choose File › Save As › AZW3, then copy the file to the Kindle by cable. Each picture becomes one page.",
+      "a": "Open the CBZ and choose File › Save As › AZW3, then copy the file to the Kindle by cable. Each image becomes one page.",
       "src": [
         "docs/spec/viewers.md › E-book › Save As"
       ]
     },
     {
       "q": "How do I see the files inside a CBZ?",
-      "a": "A `.cbz` always opens in the E-book app. To look at its pictures as files, rename a copy to end in `.zip` and open it in the [Archive app](apps/archive).",
+      "a": "A `.cbz` always opens in the E-book app. To look at its images as files, rename a copy to end in `.zip` and open it in the [Archive app](apps/archive).",
       "src": [
         "docs/spec/viewers.md › Kinds",
         "apps/web/tests/file-kind.test.ts an OOXML, EPUB or CBZ file is never routed to the archive viewer"

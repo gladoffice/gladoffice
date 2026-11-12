@@ -53,7 +53,7 @@
       ]
     },
     {
-      "text": "Pictures with crop, flips and rotation; an SVG goes in as a picture with the SVG itself beside it.",
+      "text": "Images with crop, flips and rotation; an SVG goes in as an image with the SVG itself beside it.",
       "src": [
         "docs/spec/editors.md › Presentation › PPTX export"
       ]
@@ -92,7 +92,7 @@
       ]
     },
     {
-      "text": "Library shapes outside PowerPoint's presets become freeform shapes, and picture filters other than brightness and contrast are baked into the picture.",
+      "text": "Library shapes outside PowerPoint's presets become freeform shapes, and image filters other than brightness and contrast are baked into the image.",
       "src": [
         "docs/spec/pptx-mapping.md › Lossy on export (Editable shape presets, Images)"
       ]

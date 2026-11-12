@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -29,7 +29,7 @@
     },
     {
       "title": "Save as TIFF",
-      "text": "Choose File › Save As…, pick **TIFF Picture (.tif)** under **Save as type**, and choose where to save it. The TIFF module loads the first time. The PNG is not changed.",
+      "text": "Choose File › Save As…, pick **TIFF Image (.tif)** under **Save as type**, and choose where to save it. The TIFF module loads the first time. The PNG is not changed.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_tiff",
@@ -61,7 +61,7 @@
   ],
   "changes": [
     {
-      "text": "The TIFF is uncompressed, at 4 bytes a pixel, so it is much larger than the PNG. A 3000 × 2000 picture becomes about 24 MB.",
+      "text": "The TIFF is uncompressed, at 4 bytes a pixel, so it is much larger than the PNG. A 3000 × 2000 image becomes about 24 MB.",
       "src": [
         "packages/picture-editor/src/formats/tiff.ts encodeTiff (uncompressed RGBA)"
       ]
@@ -73,7 +73,7 @@
       ]
     },
     {
-      "text": "Layers are flattened into one picture. Use PSD to keep them.",
+      "text": "Layers are flattened into one image. Use PSD to keep them.",
       "src": [
         "packages/picture-editor/src/codec.ts encodeLayers (encode-tiff of the flattened picture)"
       ]
@@ -100,7 +100,7 @@
   "faq": [
     {
       "q": "Why is the TIFF so much bigger than the PNG?",
-      "a": "The Image app writes uncompressed TIFF, 4 bytes for every pixel. PNG compresses without loss. Both hold exactly the same picture.",
+      "a": "The Image app writes uncompressed TIFF, 4 bytes for every pixel. PNG compresses without loss. Both hold exactly the same image.",
       "src": [
         "docs/spec/picture-editor.md › Formats (TIFF uncompressed RGBA)",
         "general: PNG lossless compression"

@@ -2,7 +2,7 @@
   "title": "Convert AVIF to PNG free and keep transparency | GladOffice",
   "description": "Convert AVIF to lossless PNG on your own device and keep the transparent background. Free, no account. Browser support, HDR and what else changes.",
   "h1": "Convert AVIF to PNG",
-  "lead": "Turn an AVIF picture into a PNG that keeps its transparency and opens almost everywhere. The conversion runs in your browser, on your device.",
+  "lead": "Turn an AVIF image into a PNG that keeps its transparency and opens almost everywhere. The conversion runs in your browser, on your device.",
   "app": "image",
   "why": {
     "h2": "Why convert AVIF to PNG",
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -30,7 +30,7 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Picture (.png)** under **Save as type**, and choose where to save it. The AVIF is not changed.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it. The AVIF is not changed.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
@@ -118,7 +118,7 @@
     },
     {
       "q": "Why is the PNG so large?",
-      "a": "AVIF is one of the most compact picture formats, and PNG stores every pixel without loss. A photo can become many times larger.",
+      "a": "AVIF is one of the most compact image formats, and PNG stores every pixel without loss. A photo can become many times larger.",
       "src": [
         "general: AVIF and PNG compression efficiency"
       ]

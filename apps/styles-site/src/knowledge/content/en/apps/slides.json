@@ -2,7 +2,7 @@
   "title": "Edit PowerPoint files free in your browser, offline | GladOffice",
   "description": "Open, edit and present PPTX, PPT, ODP and Keynote files in your browser. Speaker notes, presenter view, animations, PDF and video export. No upload.",
   "h1": "Make, edit and present slides in your browser",
-  "lead": "Open PowerPoint, OpenDocument and Keynote files, edit them, present with your notes, and export PDF, pictures, video or a web page. Your files stay on your device.",
+  "lead": "Open PowerPoint, OpenDocument and Keynote files, edit them, present with your notes, and export PDF, images, video or a web page. Your files stay on your device.",
   "fan": [
     "key",
     "ppt",
@@ -143,7 +143,7 @@
       "h2": "Opening a PowerPoint file",
       "paragraphs": [
         "A `.pptx` opens straight into the editor. When something looks a little different after import, a strip above the slides says so, and **Details** lists what changed, by slide. Fonts the app has no face for are named there too. Calibri, Cambria, Arial, Times New Roman and Courier New draw in faces with the same measurements.",
-        "Objects the editor cannot edit yet, such as some charts, SmartArt without a stored drawing and embedded objects, show as their stored picture and are kept byte for byte when you save."
+        "Objects the editor cannot edit yet, such as some charts, SmartArt without a stored drawing and embedded objects, show as their stored image and are kept byte for byte when you save."
       ],
       "src": [
         "docs/spec/editors.md › Presentation › Opening PowerPoint files",
@@ -165,7 +165,7 @@
   ],
   "comingConversions": [
     {
-      "text": "Handouts as a Word file (each slide's picture beside its notes) and all slides as one ZIP of pictures are coming.",
+      "text": "Handouts as a Word file (each slide's image beside its notes) and all slides as one ZIP of images are coming.",
       "src": [
         "docs/spec/conversions.md §7"
       ],
@@ -174,7 +174,7 @@
   ],
   "privacy": {
     "h2": "Your presentations stay on your device",
-    "text": "Online converters upload your file to a server. GladOffice opens and saves your deck in your browser. Opening a deck requests nothing from another site, not even linked pictures or videos in it.",
+    "text": "Online converters upload your file to a server. GladOffice opens and saves your deck in your browser. Opening a deck requests nothing from another site, not even linked images or videos in it.",
     "src": [
       "docs/spec/editors.md › Presentation › Opening PowerPoint files (an opened presentation requests nothing from another origin)",
       "AGENTS.md › No third-party requests at runtime"
@@ -212,7 +212,7 @@
     },
     {
       "q": "Does a video export have sound?",
-      "a": "Not yet. Video export writes the picture only, and the notice says so when the deck has clips.",
+      "a": "Not yet. Video export writes the image only, and the notice says so when the deck has clips.",
       "src": [
         "docs/spec/editors.md › Video and animated GIF export",
         "packages/artboard/src/i18n/en.ts 'The video has no sound: audio is not exported yet.'"

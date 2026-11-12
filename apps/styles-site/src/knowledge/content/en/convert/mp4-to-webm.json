@@ -47,7 +47,7 @@
   ],
   "kept": [
     {
-      "text": "The picture size of the video.",
+      "text": "The image size of the video.",
       "src": [
         "packages/viewer-video/src/encode.ts convert (no size option)",
         "node_modules/mediabunny/src/conversion.ts needsTranscode width, height"
@@ -69,7 +69,7 @@
   ],
   "changes": [
     {
-      "text": "WebM cannot hold H.264 or H.265, so the picture is always re-encoded: as VP9 where your browser encodes it, else AV1, else VP8. Some quality is lost.",
+      "text": "WebM cannot hold H.264 or H.265, so the image is always re-encoded: as VP9 where your browser encodes it, else AV1, else VP8. Some quality is lost.",
       "src": [
         "node_modules/mediabunny/src/output-format.ts WebMOutputFormat getSupportedCodecs",
         "packages/viewer-video/src/formats.ts CONTAINERS webm codecs",

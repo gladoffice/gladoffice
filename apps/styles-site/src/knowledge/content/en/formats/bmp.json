@@ -28,7 +28,7 @@
     },
     {
       "label": "Kind of file",
-      "value": "Raster picture, usually uncompressed",
+      "value": "Raster image, usually uncompressed",
       "src": [
         "general: BITMAPFILEHEADER and BITMAPINFOHEADER, Microsoft documentation"
       ]
@@ -46,7 +46,7 @@
       "h2": "What a BMP file is",
       "paragraphs": [
         "A BMP starts with a short file header and an information header that give the size and the number of bits a pixel, followed by the pixel rows, usually from the bottom up. Pixels can use 1, 4 or 8 bits with a colour table, or 16, 24 or 32 bits of direct colour. Simple run-length compression exists but is rarely used.",
-        "Because nothing is compressed, a 1920 × 1080 px BMP at 24 bits is about 6 MB, where the same picture as PNG is usually far smaller. BMP is still produced by some older Windows programs, scanners and machines."
+        "Because nothing is compressed, a 1920 × 1080 px BMP at 24 bits is about 6 MB, where the same image as PNG is usually far smaller. BMP is still produced by some older Windows programs, scanners and machines."
       ],
       "src": [
         "general: BMP file structure, Microsoft documentation",
@@ -56,7 +56,7 @@
     {
       "h2": "What the Image app does with BMP",
       "paragraphs": [
-        "The Image app opens BMP with the browser's own decoder, which every current browser has, and you can edit it like any other picture. It does not write BMP yet: Save writes a PNG with the same name beside the original, and File › Save As offers PNG, JPEG, WebP, AVIF, TIFF, PSD and GIF.",
+        "The Image app opens BMP with the browser's own decoder, which every current browser has, and you can edit it like any other image. It does not write BMP yet: Save writes a PNG with the same name beside the original, and File › Save As offers PNG, JPEG, WebP, AVIF, TIFF, PSD and GIF.",
         "PNG keeps every pixel of the BMP without loss and is much smaller. Saving as BMP is coming."
       ],
       "src": [
@@ -136,7 +136,7 @@
     },
     {
       "q": "Why are BMP files so large?",
-      "a": "Most BMP files store every pixel without compression: three or four bytes a pixel. PNG and JPG compress the same picture.",
+      "a": "Most BMP files store every pixel without compression: three or four bytes a pixel. PNG and JPG compress the same image.",
       "src": [
         "general: BMP file structure, Microsoft documentation"
       ]

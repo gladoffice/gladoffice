@@ -195,7 +195,7 @@ it('Sheets replaces the linked picture as one undoable change', async () => {
   const links: { file: OfficeFile; link: EditorLink }[] = []
   linkHost.openLinked = (file, link) => void links.push({ file, link })
   try {
-    await rightClickReplacesPicture('Edit picture in a new tab', async () => {
+    await rightClickReplacesPicture('Edit image in a new tab', async () => {
       await vi.waitFor(() => expect(links).toHaveLength(1))
       const { file, link } = links.pop()!
       expect(file).toMatchObject({ name: 'Picture.png', mimeType: 'image/png' })

@@ -2563,6 +2563,6 @@ export default {
     'Die Musik startet mit der Seite in „Präsentieren“ und auf der exportierten Website.',
   'Rendering…': 'Wird gerendert…',
   'The music could not be added.': 'Die Musik konnte nicht hinzugefügt werden.',
-  'Edit picture in a new tab': 'Bild in neuem Tab bearbeiten',
+  'Edit image in a new tab': 'Bild in neuem Tab bearbeiten',
   'Edit in the Music editor': 'Im Musik-Editor bearbeiten',
 } satisfies Record<MessageKey, string>

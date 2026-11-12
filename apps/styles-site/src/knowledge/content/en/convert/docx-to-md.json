@@ -90,7 +90,7 @@
       ]
     },
     {
-      "text": "A picture the Markdown cannot embed becomes its alt text, and the notes say so.",
+      "text": "An image the Markdown cannot embed becomes its alt text, and the notes say so.",
       "src": [
         "apps/docs/src/renderer/markdown-files.ts exportBlock unsupported-image-source"
       ]
@@ -124,8 +124,8 @@
       ]
     },
     {
-      "q": "What happens to my pictures?",
-      "a": "A picture the app can write into the file is embedded as data. One it cannot becomes its alt text, and the notice after saving lists it.",
+      "q": "What happens to my images?",
+      "a": "An image the app can write into the file is embedded as data. One it cannot becomes its alt text, and the notice after saving lists it.",
       "src": [
         "apps/docs/src/renderer/markdown-files.ts exportBlock"
       ]

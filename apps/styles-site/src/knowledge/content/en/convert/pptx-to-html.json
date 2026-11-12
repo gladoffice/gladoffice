@@ -52,7 +52,7 @@
       ]
     },
     {
-      "text": "Fonts, pictures and video clips, carried inside the single file, so it works offline and on another computer.",
+      "text": "Fonts, images and video clips, carried inside the single file, so it works offline and on another computer.",
       "src": [
         "docs/spec/editors.md › Design › HTML export formats (The single file carries all styles, scripts, fonts, pictures, clips and slide sounds inline)"
       ]
@@ -131,7 +131,7 @@
   "faq": [
     {
       "q": "Does the HTML file need an internet connection?",
-      "a": "No, not for the single file: fonts, pictures and clips are inside it. Embedded content from other sites, such as a video player, still loads from its own site.",
+      "a": "No, not for the single file: fonts, images and clips are inside it. Embedded content from other sites, such as a video player, still loads from its own site.",
       "src": [
         "docs/spec/editors.md › Design › HTML export formats (keeping live embeds as exports do)",
         "docs/spec/editors.md › Embeds"
@@ -146,7 +146,7 @@
     },
     {
       "q": "What is the difference between a single file and a website folder?",
-      "a": "The single file holds everything in one `.html`. The folder is a ZIP with `index.html`, CSS, scripts, fonts and pictures as separate files, which is easier to edit.",
+      "a": "The single file holds everything in one `.html`. The folder is a ZIP with `index.html`, CSS, scripts, fonts and images as separate files, which is easier to edit.",
       "src": [
         "docs/spec/editors.md › Design › HTML export formats"
       ]

@@ -1,12 +1,12 @@
 {
   "title": "Convert WebP to JPG free, in your browser, no upload | GladOffice",
-  "description": "Turn WebP pictures saved from websites into JPG files that every program opens. Free, on your own device, no account. Transparency, animation and quality.",
+  "description": "Turn WebP images saved from websites into JPG files that every program opens. Free, on your own device, no account. Transparency, animation and quality.",
   "h1": "Convert WebP to JPG",
-  "lead": "Pictures saved from websites often come as WebP. Convert them to JPG for programs and upload forms that do not take WebP, in your browser and on your device.",
+  "lead": "Images saved from websites often come as WebP. Convert them to JPG for programs and upload forms that do not take WebP, in your browser and on your device.",
   "app": "image",
   "why": {
     "h2": "Why convert WebP to JPG",
-    "text": "Websites serve WebP because it is small, so a picture you save from a page is often a `.webp` file. Every current browser shows it, but some photo programs, print services and upload forms accept only JPG or PNG.",
+    "text": "Websites serve WebP because it is small, so an image you save from a page is often a `.webp` file. Every current browser shows it, but some photo programs, print services and upload forms accept only JPG or PNG.",
     "src": [
       "general: WebP use on websites and support in browsers and desktop programs, Google WebP documentation"
     ]
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -31,7 +31,7 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As…, pick **JPEG Picture (.jpg)** under **Save as type**, and choose where to save it. The WebP file is not changed.",
+      "text": "Choose File › Save As…, pick **JPEG Image (.jpg)** under **Save as type**, and choose where to save it. The WebP file is not changed.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
@@ -47,7 +47,7 @@
       ]
     },
     {
-      "text": "The picture as it looks, whether the WebP was lossy or lossless.",
+      "text": "The image as it looks, whether the WebP was lossy or lossless.",
       "src": [
         "packages/picture-editor/src/codec.ts decode",
         "general: WebP lossy and lossless modes, Google WebP documentation"
@@ -69,17 +69,17 @@
       ]
     },
     {
-      "text": "An animated WebP opens as its first frame only, so the JPG is a still picture.",
+      "text": "An animated WebP opens as its first frame only, so the JPG is a still image.",
       "src": [
         "packages/picture-editor/src/codec.ts decode (createImageBitmap)",
         "general: createImageBitmap uses the first frame of an animated image, HTML Standard"
       ]
     },
     {
-      "text": "The picture is compressed a second time, at quality 92 out of 100. A lossy WebP has already lost some detail, and the JPG adds a little more loss.",
+      "text": "The image is compressed a second time, at quality 92 out of 100. A lossy WebP has already lost some detail, and the JPG adds a little more loss.",
       "src": [
         "packages/picture-editor/src/codec.ts encode quality = 0.92",
-        "general: generation loss when re-encoding lossy pictures"
+        "general: generation loss when re-encoding lossy images"
       ]
     },
     {
@@ -109,8 +109,8 @@
   ],
   "faq": [
     {
-      "q": "Why does my saved picture from a website end in .webp?",
-      "a": "The website served it as WebP to make the page load faster. The picture is the same; only the file format differs.",
+      "q": "Why does my saved image from a website end in .webp?",
+      "a": "The website served it as WebP to make the page load faster. The image is the same; only the file format differs.",
       "src": [
         "general: WebP use on websites, Google WebP documentation"
       ]

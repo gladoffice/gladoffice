@@ -1,8 +1,8 @@
 {
   "title": "Convert PNG to JPG free, in your browser, no upload | GladOffice",
-  "description": "Convert PNG pictures to smaller JPG files on your own device. Transparent areas turn white, quality 92. Free, no upload, no account. Steps and answers.",
+  "description": "Convert PNG images to smaller JPG files on your own device. Transparent areas turn white, quality 92. Free, no upload, no account. Steps and answers.",
   "h1": "Convert PNG to JPG",
-  "lead": "Make a smaller JPG from a PNG screenshot, scan or photo. The Image app converts it in your browser, so the picture never leaves your device.",
+  "lead": "Make a smaller JPG from a PNG screenshot, scan or photo. The Image app converts it in your browser, so the image never leaves your device.",
   "app": "image",
   "why": {
     "h2": "Why convert PNG to JPG",
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -31,7 +31,7 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As…, pick **JPEG Picture (.jpg)** under **Save as type**, and choose where to save it.",
+      "text": "Choose File › Save As…, pick **JPEG Image (.jpg)** under **Save as type**, and choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel saveFormat_jpeg",
@@ -62,7 +62,7 @@
       ]
     },
     {
-      "text": "Everything you changed in the Image app before saving: a crop, painting, text, other layers. Visible layers are flattened into the one JPG picture.",
+      "text": "Everything you changed in the Image app before saving: a crop, painting, text, other layers. Visible layers are flattened into the one JPG image.",
       "src": [
         "packages/picture-editor/src/codec.ts encodeLayers (flattened)",
         "packages/picture-editor/src/pixels.ts flatten (visible layers)"
@@ -109,10 +109,10 @@
     {
       "h2": "When PNG is the better choice",
       "paragraphs": [
-        "A screenshot of text, a chart or a logo is often smaller as PNG than as JPG, and stays perfectly sharp. A picture with a transparent background loses its transparency in JPG. For those, keep the PNG, or try WebP, which is smaller and keeps transparency: see [PNG to WebP](convert/png-to-webp)."
+        "A screenshot of text, a chart or a logo is often smaller as PNG than as JPG, and stays perfectly sharp. An image with a transparent background loses its transparency in JPG. For those, keep the PNG, or try WebP, which is smaller and keeps transparency: see [PNG to WebP](convert/png-to-webp)."
       ],
       "src": [
-        "general: PNG and JPEG suited to different picture content",
+        "general: PNG and JPEG suited to different image content",
         "packages/picture-editor/src/codec.ts encode (image/webp keeps alpha)"
       ]
     }
@@ -120,7 +120,7 @@
   "faq": [
     {
       "q": "Why is my transparent background white in the JPG?",
-      "a": "JPEG cannot store transparency, so the Image app puts the picture on white before it writes the JPG. Save as PNG or WebP to keep the transparency.",
+      "a": "JPEG cannot store transparency, so the Image app puts the image on white before it writes the JPG. Save as PNG or WebP to keep the transparency.",
       "src": [
         "packages/picture-editor/src/codec.ts encode",
         "docs/spec/picture-editor.md › Formats (Out)"
@@ -128,21 +128,21 @@
     },
     {
       "q": "Can I rename the file from .png to .jpg instead?",
-      "a": "Renaming does not convert the picture. GladOffice will not save a picture under another format's extension; choose the format under **Save as type** instead.",
+      "a": "Renaming does not convert the image. GladOffice will not save an image under another format's extension; choose the format under **Save as type** instead.",
       "src": [
         "docs/spec/shell.md › Files, Saving (renaming is not converting)"
       ]
     },
     {
       "q": "What quality does the JPG have?",
-      "a": "Quality 92 out of 100, the same for every picture. That keeps photos close to the original while making the file much smaller than a PNG. A quality slider is coming.",
+      "a": "Quality 92 out of 100, the same for every image. That keeps photos close to the original while making the file much smaller than a PNG. A quality slider is coming.",
       "src": [
         "packages/picture-editor/src/codec.ts encode quality = 0.92",
         "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
       ]
     },
     {
-      "q": "Can I make the picture smaller in pixels too?",
+      "q": "Can I make the image smaller in pixels too?",
       "a": "You can crop it today. An Image size dialog with width, height and percent is coming.",
       "src": [
         "packages/picture-editor/src/locales/en.ts crop",
@@ -151,7 +151,7 @@
     },
     {
       "q": "Can I convert a folder of PNG files at once?",
-      "a": "Not yet: one picture at a time. Batch convert into one ZIP is coming.",
+      "a": "Not yet: one image at a time. Batch convert into one ZIP is coming.",
       "src": [
         "docs/spec/conversions.md §4"
       ]

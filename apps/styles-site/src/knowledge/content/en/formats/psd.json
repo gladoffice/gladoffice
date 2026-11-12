@@ -3,7 +3,7 @@
   "description": "PSD is Photoshop's layered file format. Open and edit PSD layers, masks and blend modes free in your browser, save back to PSD or convert it to PNG.",
   "h1": "PSD",
   "name": "Photoshop Document",
-  "lead": "PSD is the file Adobe Photoshop saves its work in. It keeps every layer, mask and setting so the picture can be edited again later.",
+  "lead": "PSD is the file Adobe Photoshop saves its work in. It keeps every layer, mask and setting so the image can be edited again later.",
   "facts": [
     {
       "label": "Extension",
@@ -28,14 +28,14 @@
     },
     {
       "label": "Kind of file",
-      "value": "Layered raster picture with a flattened copy",
+      "value": "Layered raster image with a flattened copy",
       "src": [
         "general: Adobe Photoshop File Formats Specification"
       ]
     },
     {
       "label": "Largest size",
-      "value": "30,000 × 30,000 px; larger pictures use PSB",
+      "value": "30,000 × 30,000 px; larger images use PSB",
       "src": [
         "general: Adobe Photoshop File Formats Specification, PSD and PSB size limits"
       ]
@@ -52,8 +52,8 @@
     {
       "h2": "What a PSD file is",
       "paragraphs": [
-        "A PSD holds the picture as layers: pixel layers, text, shapes, groups, masks, adjustment layers and layer effects such as shadows. It also stores a flattened copy of the whole picture, which programs that do not understand layers can show.",
-        "Designers send PSD files when the other side needs to change the parts. If you only need to look at the picture or put it on a page, convert it to PNG or JPG."
+        "A PSD holds the image as layers: pixel layers, text, shapes, groups, masks, adjustment layers and layer effects such as shadows. It also stores a flattened copy of the whole image, which programs that do not understand layers can show.",
+        "Designers send PSD files when the other side needs to change the parts. If you only need to look at the image or put it on a page, convert it to PNG or JPG."
       ],
       "src": [
         "general: Adobe Photoshop File Formats Specification, layer and mask information and image data sections"
@@ -91,7 +91,7 @@
           ]
         },
         {
-          "text": "The flattened picture, written into every PSD the Image app saves, for programs that read only that.",
+          "text": "The flattened image, written into every PSD the Image app saves, for programs that read only that.",
           "src": [
             "packages/picture-editor/src/formats/psd.ts encodePsd",
             "docs/spec/picture-editor.md › Formats PSD"
@@ -121,7 +121,7 @@
           ]
         },
         {
-          "text": "16-bit and 32-bit files open at 8 bits a channel, and a picture larger than 4096 px on the longer side is scaled down.",
+          "text": "16-bit and 32-bit files open at 8 bits a channel, and an image larger than 4096 px on the longer side is scaled down.",
           "src": [
             "packages/picture-editor/src/formats/psd.ts bytes",
             "packages/picture-editor/src/codec.ts decode MAX_SIDE"
@@ -169,7 +169,7 @@
         "cells": [
           "Only with Photoshop extensions",
           "Yes",
-          "Most picture programs"
+          "Most image programs"
         ]
       },
       {
@@ -196,7 +196,7 @@
     },
     {
       "q": "Can I save my changes back to PSD?",
-      "a": "Yes. Save writes a PSD with every layer, group, mask and blend mode, plus the flattened picture. Effects and editable text from the original are not written back.",
+      "a": "Yes. Save writes a PSD with every layer, group, mask and blend mode, plus the flattened image. Effects and editable text from the original are not written back.",
       "src": [
         "packages/picture-editor/src/formats/psd.ts encodePsd",
         "e2e/web/picture-editor-layers.spec.ts a masked layer in a group with a blend mode saves as PSD and opens again the same"
@@ -212,15 +212,15 @@
     },
     {
       "q": "How do I convert PSD to PNG?",
-      "a": "Open the PSD and choose File › Save As, then PNG. The visible layers are flattened into one picture with transparency. See [PSD to PNG](convert/psd-to-png).",
+      "a": "Open the PSD and choose File › Save As, then PNG. The visible layers are flattened into one image with transparency. See [PSD to PNG](convert/psd-to-png).",
       "src": [
         "packages/picture-editor/src/codec.ts encodeLayers",
         "packages/picture-editor/src/shell.svelte.ts FORMATS"
       ]
     },
     {
-      "q": "Can I save my own layered picture as PSD?",
-      "a": "Yes. Any picture with layers can be saved as **Photoshop Image with Layers**, so it opens in Photoshop with its layers.",
+      "q": "Can I save my own layered image as PSD?",
+      "a": "Yes. Any image with layers can be saved as **Photoshop Image with Layers**, so it opens in Photoshop with its layers.",
       "src": [
         "packages/picture-editor/src/shell.svelte.ts FORMATS",
         "apps/web/src/i18n/en.ts saveFormat_psd"

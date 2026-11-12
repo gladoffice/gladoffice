@@ -6,7 +6,7 @@
   "app": "image",
   "why": {
     "h2": "Why convert ICO to PNG",
-    "text": "An ICO file holds one or more small pictures of an icon, used by Windows and as website favicons. Most image programs, document editors and websites take PNG instead, so you need a PNG to reuse the icon in a document or a design.",
+    "text": "An ICO file holds one or more small images of an icon, used by Windows and as website favicons. Most image programs, document editors and websites take PNG instead, so you need a PNG to reuse the icon in a document or a design.",
     "src": [
       "general: ICO icon file format, Microsoft Windows icon documentation"
     ]
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -31,7 +31,7 @@
     },
     {
       "title": "Save it",
-      "text": "Choose File › Save, or File › Save As… with **PNG Picture (.png)**. Both write a PNG. The ICO file is not changed.",
+      "text": "Choose File › Save, or File › Save As… with **PNG Image (.png)**. Both write a PNG. The ICO file is not changed.",
       "src": [
         "docs/spec/picture-editor.md › Package (an ICO saves as PNG)",
         "packages/picture-editor/src/shell.svelte.ts typeFor",
@@ -47,14 +47,14 @@
       ]
     },
     {
-      "text": "The pixels of the icon picture your browser opens, without loss.",
+      "text": "The pixels of the icon image your browser opens, without loss.",
       "src": [
         "packages/picture-editor/src/codec.ts decode (createImageBitmap)",
         "packages/picture-editor/src/codec.ts encode (image/png)"
       ]
     },
     {
-      "text": "Its pixel size: the PNG is as large as that picture in the icon, not enlarged.",
+      "text": "Its pixel size: the PNG is as large as that image in the icon, not enlarged.",
       "src": [
         "packages/picture-editor/src/codec.ts decode (drawn at the source size)"
       ]
@@ -62,7 +62,7 @@
   ],
   "changes": [
     {
-      "text": "The PNG holds one picture. An ICO with several sizes (for example 16, 32 and 256 pixels) gives only the one your browser chooses to decode.",
+      "text": "The PNG holds one image. An ICO with several sizes (for example 16, 32 and 256 pixels) gives only the one your browser chooses to decode.",
       "src": [
         "packages/picture-editor/src/codec.ts decode (one picture per file)",
         "docs/spec/picture-editor.md › Formats (In: ICO, what the browser decodes)"
@@ -81,7 +81,7 @@
     {
       "h2": "Small icons",
       "paragraphs": [
-        "Many favicons are only 16 or 32 pixels wide. The PNG has the same size, which is too small for print or large buttons. The Image app does not enlarge pictures today; an Image size dialog is coming."
+        "Many favicons are only 16 or 32 pixels wide. The PNG has the same size, which is too small for print or large buttons. The Image app does not enlarge images today; an Image size dialog is coming."
       ],
       "src": [
         "general: favicon sizes, Microsoft Windows icon documentation",
@@ -92,7 +92,7 @@
   "faq": [
     {
       "q": "Which size of the icon do I get?",
-      "a": "The one your browser decodes from the ICO. The Image app opens a single picture and does not let you pick among the sizes inside.",
+      "a": "The one your browser decodes from the ICO. The Image app opens a single image and does not let you pick among the sizes inside.",
       "src": [
         "packages/picture-editor/src/codec.ts decode",
         "docs/spec/picture-editor.md › Formats (In: ICO)"

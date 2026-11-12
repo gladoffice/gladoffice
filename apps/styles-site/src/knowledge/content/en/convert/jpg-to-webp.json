@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -30,7 +30,7 @@
     },
     {
       "title": "Save as WebP",
-      "text": "Choose File › Save As…, pick **WebP Picture (.webp)** under **Save as type**, and choose where to save it. The JPG is not changed.",
+      "text": "Choose File › Save As…, pick **WebP Image (.webp)** under **Save as type**, and choose where to save it. The JPG is not changed.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_webp",
@@ -124,7 +124,7 @@
     },
     {
       "q": "Can I convert all the photos of my website at once?",
-      "a": "Not yet. Batch convert, with a target format, quality and size for many pictures at once, is coming.",
+      "a": "Not yet. Batch convert, with a target format, quality and size for many images at once, is coming.",
       "src": [
         "docs/spec/conversions.md §4"
       ]

@@ -64,7 +64,7 @@
       ]
     },
     {
-      "text": "PNG and JPEG output pictures, such as most Matplotlib charts.",
+      "text": "PNG and JPEG output images, such as most Matplotlib charts.",
       "src": [
         "packages/viewer-notebook/src/pdf.ts notebookBlocks picture",
         "general: Matplotlib's inline backend draws PNG by default, IPython documentation"
@@ -98,7 +98,7 @@
       ]
     },
     {
-      "text": "SVG and GIF outputs and pictures in Markdown cells are left out.",
+      "text": "SVG and GIF outputs and images in Markdown cells are left out.",
       "src": [
         "packages/viewer-notebook/src/pdf.ts notebookBlocks"
       ]
@@ -133,21 +133,21 @@
     },
     {
       "q": "Why are my tables plain text in the PDF?",
-      "a": "Tables such as pandas DataFrames are HTML outputs. The PDF writer lays out text and pictures only, so it keeps the table's text. Save as [HTML](convert/ipynb-to-html) to keep the table.",
+      "a": "Tables such as pandas DataFrames are HTML outputs. The PDF writer lays out text and images only, so it keeps the table's text. Save as [HTML](convert/ipynb-to-html) to keep the table.",
       "src": [
         "packages/viewer-notebook/src/pdf.ts htmlText"
       ]
     },
     {
       "q": "Why is a chart missing from the PDF?",
-      "a": "Only PNG and JPEG pictures go into the PDF. A chart saved as SVG, or an interactive chart, has no PNG or JPEG form to use.",
+      "a": "Only PNG and JPEG images go into the PDF. A chart saved as SVG, or an interactive chart, has no PNG or JPEG form to use.",
       "src": [
         "packages/viewer-notebook/src/pdf.ts notebookBlocks picture"
       ]
     },
     {
       "q": "Is the text in the PDF searchable?",
-      "a": "Yes. The text is written as real text, not as a picture, so you can search and copy it.",
+      "a": "Yes. The text is written as real text, not as an image, so you can search and copy it.",
       "src": [
         "packages/viewer-email/src/text-pdf.ts drawText"
       ]

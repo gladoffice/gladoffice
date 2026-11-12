@@ -153,7 +153,7 @@ export function openCanvasMenu(
     // a linked tab (docs/spec/picture-editor.md, Linked tab), its code loaded on use
     if (single.src && openLinked)
       items.push({
-        label: t('Edit picture in a new tab'),
+        label: t('Edit image in a new tab'),
         onClick: () =>
           void import('../../media/linked').then(({ openLinkedPicture }) =>
             openLinkedPicture(openLinked, single.id),
