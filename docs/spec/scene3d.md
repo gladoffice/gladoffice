@@ -87,6 +87,9 @@ tokens for background and grid. The editor adds through options, not a second cl
 - `SceneView` shows any `Object3D` root and never owns it (the document does).
 - `setCamera(camera | null)`: look through a scene camera, or the free orbit camera.
 - `pick(x, y)`: the id of the nearest selectable node under a canvas point, or `null`.
+- `groundCenter()`: the view's centre on the ground, where the camera's centre ray meets
+  y = 0 (the point under the orbit target when the camera looks level or up); a library
+  model is added there (pure part: `groundCenterOf(camera, fallback)`).
 - `select(ids)`: outlines the selected nodes (a `BoxHelper` per node in the accent
   colour; no post-processing pass).
 - `gizmo(mode)`: `'move' | 'rotate' | 'scale' | null` with three.js `TransformControls`
@@ -257,6 +260,24 @@ ambientColor, activeCamera }`. A primitive or a recipe is written as its mesh, s
   `model` node, a glTF light or camera a `light` or `camera` node. Ids missing in the
   file are minted.
 - Outside files are never fetched ([viewers.md](viewers.md), 3D model).
+- **Textures** (`src/io/pictures.ts`, two plugins on three.js's own `GLTFLoader` and
+  `GLTFExporter`, no other dependency). A picture inside the file (a buffer view or a
+  `data:` URI) is kept as its encoded bytes and MIME type, and a GLB written from the
+  scene writes those bytes back unchanged (with `EXT_texture_webp` for WebP and
+  `KHR_texture_basisu` for KTX2), so a JPEG is not re-encoded as a larger PNG and nothing
+  is lost. Where nothing decodes pictures (no `createImageBitmap`: Node, i.e. the CLI and
+  the unit tests) a picture is not decoded at all: its texture's `image` is only its size,
+  read from the PNG, JPEG, WebP or KTX2 header, and the texture keeps the file's sampler
+  and transform settings. In a browser the picture is decoded as before and its bytes
+  are kept beside it; a picture changed or made in the app (`addAsset`, flipped) has no
+  known bytes and is drawn and encoded by three as before. `data:` buffers are decoded by
+  the reader itself. The writer puts the GLB together itself, so saving needs no canvas
+  and no `FileReader` (jsdom's, installed by other CLI tools, does not matter). Acceptance:
+  `a textured GLB opens and saves in Node with the same picture bytes`, `a glTF with data:
+buffers opens in Node`, `a KTX2 picture without a renderer is written back unchanged`
+  (`packages/scene3d-core/tests/io-node.test.ts`), `a textured GLB opened as a document
+saves with the same picture bytes` (`tests/doc-textures.test.ts`), `a model3d apply on a
+textured library-style model keeps its textures` (`packages/cli/tests/model3d-textures.test.ts`).
 - **Decoders.** `./io` reads the glTF's JSON first and loads exactly the decoders its
   `extensionsUsed` and `extensionsRequired` list; a file without compression loads none.
   Each is three.js's own (`three` 0.187.0, unmodified) and its own lazy chunk; their files
@@ -272,7 +293,14 @@ ambientColor, activeCamera }`. A primitive or a recipe is written as its mesh, s
     Apache-2.0; `DRACO_GLTF_CONFIG`). In the browser it decodes in three's `blob:`
     worker (the app's CSP allows `worker-src blob:` and `'wasm-unsafe-eval'`); where there
     is no `Worker` (Node: the CLI and the unit tests) the same worker code runs in the
-    calling thread, reading the decoder files from disk.
+    calling thread, reading the decoder files from disk. **CLI packaging:** the bundled
+    CLI's chunks are not where three's relative `new URL(…)` references point, so
+    `packages/cli/build.mjs` copies the two files to `dist/draco/` as it copies its other
+    WebAssembly files, and the CLI sets `dracoFiles` of `./io` to them (`dist/draco/`
+    beside the bundle, three's own in a checkout) before it opens a scene. Acceptance:
+    `a Draco-compressed GLB reads through the CLI source entry`
+    (`packages/cli/tests/model3d-textures.test.ts`) and `a Draco-compressed GLB reads
+through the bundled CLI` (`packages/cli/tests/startup.test.ts`).
   - **KTX2/Basis** (`KHR_texture_basisu`): `KTX2Loader` with the Basis Universal
     transcoder (`libs/basis/`, Binomial, Apache-2.0), which needs a renderer to pick the
     GPU format: `loadModel(bytes, name, { renderer })` takes the view's `WebGLRenderer`.
@@ -402,6 +430,18 @@ floor ceil round sqrt pow sin cos tan atan2 clamp lerp` with the constant `pi`
 - **CSG** uses `three-bvh-csg` with `three-mesh-bvh` (both MIT), imported only when a
   recipe has a `csg` part, so they are in nobody's first open. The result's T-junctions
   (vertices on a neighbour's edge) are split so it is a closed mesh.
+  `three-bvh-csg` 0.0.18 has no `exports`, so Node would load its UMD `main`, which
+  requires three's deprecated CommonJS entry (a `THREE_CJS_DEPRECATED` warning, and in
+  the CLI bundle a CommonJS-wrapped three that esbuild cannot tree-shake: the `model3d`
+  chunks were 3.3 MB instead of 2.1 MB). The CLI's esbuild options and the vitest
+  configs of `packages/scene3d-core` and `packages/cli` alias it to its ES source
+  (`three-bvh-csg/src/index.js`, its `module` entry), so it imports the one three the
+  core uses. Acceptance: `CSG runs on the same three module as the document`
+  (`packages/scene3d-core/tests/io-node-three.test.ts`), `CSG is bundled on the same three
+module as the document` (`packages/cli/tests/model3d-bundle.test.ts`). Every CSG still
+  logs three-mesh-bvh's deprecation of `maxLeafSize`, which `three-bvh-csg`'s own `Brush`
+  passes (not an option of ours); it goes when an upstream release passes
+  `targetLeafSize`.
 - **Limits and errors:** 2,000 parts after repeats, repeat count 500, nesting depth 16,
   200,000 triangles, expression length 200 characters. An error names the path of the
   part (`parts[1].part.size[0]`) and the reason, so the AI can fix its recipe. A value
@@ -647,8 +687,29 @@ without the files of a pack not published yet` (`apps/web/tests/packed-files.tes
   the checkout); the original archives are kept there.
   The packer's tests: `node --test tools/model-library/tests/glb.test.mjs`.
 - **Browser** (`apps/scene3d/src/library/`, loaded on first use): search by name and
-  tag, filter by category and source, 60 thumbnails at a time and more on scroll; a click
-  adds the model at the view's centre on the ground as one undo step.
+  tag, filter by category and source (each choice with its count for the other filters
+  and the query), 60 thumbnails at a time and more on scroll; a click adds the model at
+  the view's centre on the ground as one undo step.
+  - `browser.ts` exports `openLibrary(controller, { at?, target? })` (the toolbar's
+    Model library…; `at()` is the view's `groundCenter()`, the origin without a view),
+    `openLibraryBrowser({ target, strings, lang, onPick(entry, bytes), onClose })` and
+    `addLibraryModel(doc, entry, bytes, at, { id?, name?, label? })`: `doc.addAsset`, then
+    one `add` of a `model` node named after the entry whose lowest point (the GLB's
+    accessor bounds through its node transforms) rests on the ground at `at`; `addAsset`
+    is no undo step, so this is one.
+  - Each tile: the thumbnail (lazy), the name, and a screen tip with the source, "CC0",
+    the triangles and the size in metres. CC0 needs no credit: nothing is written into
+    the user's file.
+  - Keys: the search box first; in the grid one tile is in the tab order, arrow keys move
+    (Up and Down by a row), Home and End jump, Enter adds; Escape closes.
+  - A click fetches the GLB from `modelUrl(entry)` (never another host) with a progress
+    bar; a failed fetch says so and the browser stays open.
+  - The files not served (the models pack not published: the first model's thumbnail or
+    GLB does not answer) → one plain sentence that the library is not available, no
+    tiles. A single missing thumbnail shows an empty tile picture, never a broken image.
+- **Agents:** `searchForAgent(query, limit = 20)` (`src/agent.ts`; DOM-free) answers
+  the agent's library search (`model3d_library_search`, through the editor's `library`
+  hook): the same search, at most 100 hits of `{ id, name, category, size, triangles }`.
 - Phase 1 target: about 300 models (Kenney kits first, then Poly Haven models whose 1k
   GLB fits the size limit), chosen for slides, websites and product scenes.
 
@@ -656,7 +717,9 @@ Acceptance (`packages/model-library/tests/`): `every catalogue entry is CC0 with
 URL and an existing pack in SOURCES.md`, `search finds models by name, tag and category`,
 `every catalogue file path and thumbnail path is unique and well formed`;
 (`apps/scene3d/tests/library.test.ts`) `a library model is added on the ground as one
-undo step`, `the library browser stays out of the editor's first open`.
+undo step`, `the library browser stays out of the editor's first open`;
+(`packages/model-library/tests/search.test.ts`) `an agent search answers id, name,
+category, size and triangles, best first, within the limit`.
 
 ## AI and outside agents
 

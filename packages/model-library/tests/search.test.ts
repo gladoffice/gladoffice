@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { search, type ModelCatalogue, type ModelEntry } from '../src/index'
+import {
+  search,
+  searchCatalogueForAgent,
+  searchForAgent,
+  type ModelCatalogue,
+  type ModelEntry,
+} from '../src/index'
 
 function model(id: string, fields: Partial<ModelEntry>): ModelEntry {
   return {
@@ -112,5 +118,36 @@ describe('search', () => {
     ])
     // an empty query lists everything in catalogue order
     expect(ids(search(catalogue, { query: '  ' }))).toEqual(ids(catalogue.models))
+  })
+})
+
+describe('search for agents', () => {
+  it('an agent search answers id, name, category, size and triangles, best first, within the limit', async () => {
+    expect(searchCatalogueForAgent(catalogue, 'chair', 2)).toEqual([
+      {
+        id: 'kenney-furniture-desk-chair',
+        name: 'Desk chair',
+        category: 'furniture',
+        size: [1, 1, 1],
+        triangles: 1,
+      },
+      {
+        id: 'polyhaven-arm-chair-01',
+        name: 'Arm Chair 01',
+        category: 'furniture',
+        size: [1, 1, 1],
+        triangles: 1,
+      },
+    ])
+    expect(
+      searchCatalogueForAgent(catalogue, { query: 'chair', source: 'polyhaven' }).map((h) => h.id),
+    ).toEqual(['polyhaven-arm-chair-01', 'polyhaven-seat-cushion'])
+    expect(searchCatalogueForAgent(catalogue, 'nothing like this')).toEqual([])
+    expect(searchCatalogueForAgent(catalogue, '', 1000)).toHaveLength(catalogue.models.length)
+    // the real catalogue, loaded on use
+    const hits = await searchForAgent('chair', 5)
+    expect(hits.length).toBeGreaterThan(0)
+    expect(hits.length).toBeLessThanOrEqual(5)
+    expect(Object.keys(hits[0]!).sort()).toEqual(['category', 'id', 'name', 'size', 'triangles'])
   })
 })

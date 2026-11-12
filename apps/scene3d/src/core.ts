@@ -95,6 +95,8 @@ export interface SceneViewLike {
   refresh(): void
   render(): void
   focus(): void
+  /** the view's centre on the ground: where a library model is added */
+  groundCenter(): [number, number, number]
   dispose(): void
 }
 

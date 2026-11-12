@@ -23,45 +23,11 @@ export async function writeGlb(
   object: Object3D | Object3D[],
   options: Record<string, unknown> = {},
 ): Promise<Uint8Array> {
-  readerForNode()
   const { GLTFExporter } = await import('three/examples/jsm/exporters/GLTFExporter.js')
-  const glb = await new GLTFExporter().parseAsync(object, { ...options, binary: true })
+  const { writePictures } = await import('./pictures')
+  // pictures with known bytes are written unchanged and the GLB is put together without
+  // canvas or FileReader, so this runs in Node too (pictures.ts)
+  const exporter = new GLTFExporter().register(writePictures as never)
+  const glb = await exporter.parseAsync(object, { ...options, binary: true })
   return new Uint8Array(glb as ArrayBuffer)
-}
-
-/**
- * GLTFExporter reads its blobs with FileReader, which Node (the CLI, unit tests) lacks: the
- * smallest stand-in, on Blob.arrayBuffer, installed only where FileReader is missing.
- */
-function readerForNode() {
-  if (typeof globalThis.FileReader !== 'undefined') return
-  class NodeReader {
-    result: ArrayBuffer | string | null = null
-    onload: ((event: { target: NodeReader }) => void) | null = null
-    onloadend: ((event: { target: NodeReader }) => void) | null = null
-    onerror: ((error: unknown) => void) | null = null
-    private done(result: ArrayBuffer | string) {
-      this.result = result
-      this.onload?.({ target: this })
-      this.onloadend?.({ target: this })
-    }
-    readAsArrayBuffer(blob: Blob) {
-      blob.arrayBuffer().then(
-        (b) => this.done(b),
-        (e: unknown) => this.onerror?.(e),
-      )
-    }
-    readAsDataURL(blob: Blob) {
-      blob.arrayBuffer().then(
-        (b) =>
-          this.done(
-            `data:${blob.type || 'application/octet-stream'};base64,${btoa(
-              Array.from(new Uint8Array(b), (c) => String.fromCharCode(c)).join(''),
-            )}`,
-          ),
-        (e: unknown) => this.onerror?.(e),
-      )
-    }
-  }
-  ;(globalThis as { FileReader?: unknown }).FileReader = NodeReader
 }
