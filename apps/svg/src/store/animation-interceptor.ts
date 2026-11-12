@@ -157,10 +157,11 @@ function boneAwareCommand(
     if (hasTrack(project, { boneId }, property))
       writes.push({ target: { boneId }, property, value })
     else if (autoKey)
-      writes.push(
-        ...startKey({ boneId }, property, shown[property], currentTime),
-        { target: { boneId }, property, value },
-      )
+      writes.push(...startKey({ boneId }, property, shown[property], currentTime), {
+        target: { boneId },
+        property,
+        value,
+      })
     else preview[property] = value
   }
   const commands = keyframeCommands(writes, currentTime)
@@ -317,7 +318,9 @@ export function prepareAnimationAwareCommand(
       const animated = hasTrack(project, nodeId, property)
       if (!animated && !autoKey) continue
       if (!animated)
-        writes.push(...startKey(nodeId, property, valueOnNode(displayedNode, property), currentTime))
+        writes.push(
+          ...startKey(nodeId, property, valueOnNode(displayedNode, property), currentTime),
+        )
       writes.push({ target: nodeId, property, value })
       if (animated) tracked.add(property)
     }

@@ -259,7 +259,8 @@ function declarations(selector: string): Record<string, string> {
     if (!selectors!.split(',').some((item) => item.trim() === selector)) continue
     for (const declaration of body!.split(';')) {
       const colon = declaration.indexOf(':')
-      if (colon > 0) result[declaration.slice(0, colon).trim()] = declaration.slice(colon + 1).trim()
+      if (colon > 0)
+        result[declaration.slice(0, colon).trim()] = declaration.slice(colon + 1).trim()
     }
   }
   return result
