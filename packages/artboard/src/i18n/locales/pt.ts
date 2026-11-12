@@ -2085,8 +2085,11 @@ export default {
   'Morph plays as a fade.': 'A transformação é reproduzida como um esmaecimento.',
   'Videos in the pages show their poster frame.':
     'Os vídeos nas páginas mostram o quadro de pôster.',
-  'The video has no sound: audio is not exported yet.':
-    'O vídeo não tem som: o áudio ainda não é exportado.',
+  'This browser cannot write sound into a video, so this one has none.':
+    'This browser cannot write sound into a video, so this one has none.',
+  'An animated GIF has no sound.': 'An animated GIF has no sound.',
+  'Some sounds could not be read and are left out: {names}':
+    'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}':
     'Parte do movimento é simplificada no vídeo: {effects}',
   'Exported. {notes}': 'Exportado. {notes}',

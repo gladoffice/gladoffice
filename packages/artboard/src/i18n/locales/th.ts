@@ -2035,8 +2035,11 @@ export default {
     'เบราว์เซอร์นี้เขียนไฟล์ {format} ไม่ได้ จึงบันทึกวิดีโอเป็น {other} แทน',
   'Morph plays as a fade.': 'มอร์ฟจะเล่นเป็นแบบค่อยๆ ปรากฏ',
   'Videos in the pages show their poster frame.': 'วิดีโอในหน้าจะแสดงเฟรมโปสเตอร์',
-  'The video has no sound: audio is not exported yet.':
-    'วิดีโอไม่มีเสียง: ยังไม่รองรับการส่งออกเสียง',
+  'This browser cannot write sound into a video, so this one has none.':
+    'This browser cannot write sound into a video, so this one has none.',
+  'An animated GIF has no sound.': 'An animated GIF has no sound.',
+  'Some sounds could not be read and are left out: {names}':
+    'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}':
     'การเคลื่อนไหวบางอย่างถูกทำให้ง่ายลงในวิดีโอ: {effects}',
   'Exported. {notes}': 'ส่งออกแล้ว {notes}',

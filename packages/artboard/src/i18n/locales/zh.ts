@@ -2003,7 +2003,11 @@ export default {
     '此浏览器无法写入{format}，因此视频已保存为{other}。',
   'Morph plays as a fade.': '“平滑”转场将以淡入淡出的方式播放。',
   'Videos in the pages show their poster frame.': '页面中的视频将显示封面帧。',
-  'The video has no sound: audio is not exported yet.': '视频没有声音：尚不支持导出音频。',
+  'This browser cannot write sound into a video, so this one has none.':
+    'This browser cannot write sound into a video, so this one has none.',
+  'An animated GIF has no sound.': 'An animated GIF has no sound.',
+  'Some sounds could not be read and are left out: {names}':
+    'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}': '视频中部分动效已简化：{effects}',
   'Exported. {notes}': '已导出。{notes}',
   'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.':

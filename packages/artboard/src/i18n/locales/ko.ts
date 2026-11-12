@@ -2053,8 +2053,11 @@ export default {
     '이 브라우저는 {format} 형식으로 쓸 수 없어 비디오를 {other} 형식으로 저장했습니다.',
   'Morph plays as a fade.': '변형은 페이드로 재생됩니다.',
   'Videos in the pages show their poster frame.': '페이지의 비디오에는 포스터 프레임이 표시됩니다.',
-  'The video has no sound: audio is not exported yet.':
-    '비디오에 소리가 없습니다. 오디오는 아직 내보내지 않습니다.',
+  'This browser cannot write sound into a video, so this one has none.':
+    'This browser cannot write sound into a video, so this one has none.',
+  'An animated GIF has no sound.': 'An animated GIF has no sound.',
+  'Some sounds could not be read and are left out: {names}':
+    'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}': '비디오에서 일부 모션이 단순화됩니다: {effects}',
   'Exported. {notes}': '내보냈습니다. {notes}',
   'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.':

@@ -2018,8 +2018,11 @@ export default {
     'הדפדפן הזה לא יכול לכתוב {format}, ולכן הווידאו נשמר כ-{other}.',
   'Morph plays as a fade.': 'מורף מופעל כעמעום.',
   'Videos in the pages show their poster frame.': 'וידאו בעמודים מציג את תמונת השער שלו.',
-  'The video has no sound: audio is not exported yet.':
-    'אין קול בווידאו: ייצוא אודיו עדיין לא נתמך.',
+  'This browser cannot write sound into a video, so this one has none.':
+    'This browser cannot write sound into a video, so this one has none.',
+  'An animated GIF has no sound.': 'An animated GIF has no sound.',
+  'Some sounds could not be read and are left out: {names}':
+    'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}': 'חלק מהתנועות מפושטות בווידאו: {effects}',
   'Exported. {notes}': 'הייצוא הושלם. {notes}',
   'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.':

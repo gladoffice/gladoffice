@@ -2053,8 +2053,11 @@ export default {
   'Morph plays as a fade.': 'Biến hình được phát dưới dạng mờ dần.',
   'Videos in the pages show their poster frame.':
     'Video trong các trang hiển thị khung hình đại diện.',
-  'The video has no sound: audio is not exported yet.':
-    'Video không có âm thanh: chưa xuất được âm thanh.',
+  'This browser cannot write sound into a video, so this one has none.':
+    'This browser cannot write sound into a video, so this one has none.',
+  'An animated GIF has no sound.': 'An animated GIF has no sound.',
+  'Some sounds could not be read and are left out: {names}':
+    'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}':
     'Một số chuyển động được đơn giản hóa trong video: {effects}',
   'Exported. {notes}': 'Đã xuất. {notes}',
