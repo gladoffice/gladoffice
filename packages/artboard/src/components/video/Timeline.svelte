@@ -13,6 +13,7 @@
   import Splitter from '../panels/Splitter.svelte'
   import { CANVAS_MIN_HEIGHT, shownSize } from '../panels/paneSize'
   import AudioLanes from './AudioLanes.svelte'
+  import CaptionRow from './CaptionRow.svelte'
   import ElementRows from './ElementRows.svelte'
   import SceneStrip from './SceneStrip.svelte'
   import { addClipMenu } from './addClip'
@@ -57,7 +58,8 @@
   const clipEnd = $derived(
     lanes.reduce((n, l) => l.clips.reduce((m, c) => Math.max(m, c.start + c.duration), n), 0),
   )
-  const width = $derived(px(Math.max(length, clipEnd)) + 240)
+  const cueEnd = $derived(editor.doc.captions?.cues.at(-1)?.end ?? 0)
+  const width = $derived(px(Math.max(length, clipEnd, cueEnd)) + 240)
 
   // ── the ruler: a labelled tick every `major` ms (at least 64 px apart), minor ones between
   const STEPS = [100, 200, 500, 1000, 2000, 5000, 10_000, 15_000, 30_000, 60_000, 120_000, 300_000]
@@ -355,6 +357,7 @@
             </div>
           </div>
         {/if}
+        <CaptionRow {px} label={LABEL} {ends} />
         <AudioLanes {lanes} {px} label={LABEL} {ends} {onAddClip} />
         <!-- the selected scene's span, and the playhead over every row -->
         {#if current}
