@@ -320,4 +320,16 @@ export default {
   preserveDetails: 'Preserve details',
   pixelate: 'Pixelate',
   cellSize: 'Cell size',
+  // formats and size
+  imageSize: 'Image size',
+  percent: 'Percent',
+  keepProportions: 'Keep proportions',
+  quality: 'Quality',
+  fileSize: 'File size: {size}',
+  exportFrames: 'Export frames',
+  pdfPage: 'Page',
+  pageOf: 'of {count}',
+  jxlUnsupported: 'This browser cannot open JPEG XL pictures. Open the picture in Safari.',
+  rawPreview: "This is the camera's preview picture, not the full RAW data.",
+  rawNoPreview: 'This camera RAW file has no preview picture to open.',
 } satisfies Record<keyof typeof en, string>

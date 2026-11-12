@@ -14,6 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@embedpdf/pdfium": "^2.15.1",
     "@gladoffice/cutout": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
@@ -21,7 +22,9 @@
     "@gladoffice/ui": "*",
     "@jsquash/avif": "2.1.1",
     "ag-psd": "34.1.0",
+    "fflate": "^0.8.3",
     "gifenc": "1.0.3",
+    "gifuct-js": "2.1.2",
     "svelte": "^5.57.1",
     "utif2": "4.1.0"
   },
