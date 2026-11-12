@@ -121,12 +121,13 @@
   </section>
 
   <section class="property-section" aria-labelledby="bone-ik-heading">
-    <h2 id="bone-ik-heading">{t('bones.ikHeading')}</h2>
+    <h2 id="bone-ik-heading" title={t('bones.ikHint')}>{t('bones.ikHeading')}</h2>
     {#if constraint}
       <div class="bone-ik-actions">
         <span>{constraint.name}</span>
         <button
           type="button"
+          title={t('bones.flipBendHint')}
           disabled={constraint.boneIds.length < 2}
           onclick={() => editor.document.execute(FlipIkBendCommand(constraint.id))}
           >{t('bones.flipBend')}</button
@@ -134,7 +135,7 @@
       </div>
     {:else}
       <div class="bone-ik-actions">
-        <label class="bone-ik-one">
+        <label class="bone-ik-one" title={t('bones.oneBoneHint')}>
           <input
             type="checkbox"
             bind:checked={oneBone}
@@ -144,6 +145,7 @@
         </label>
         <button
           type="button"
+          title={t('bones.ikHint')}
           disabled={!design || isTarget}
           onclick={() => addIkToBone(editor, bone.id, oneBone || !bone.parentId)}
           >{t('bones.addIk')}</button
