@@ -22,7 +22,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # the web build alone took 26 min on a loaded 16-core machine
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,7 +56,8 @@ jobs:
   e2e:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # shard 1 of 8 took 38.5 min locally (163 tests, a loaded machine, 2026-11-12)
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

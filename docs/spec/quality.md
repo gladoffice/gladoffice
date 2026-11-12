@@ -494,6 +494,8 @@ the local machine keeps focused runs during development.
   - `ci.yml`: formatting, licences, theme, skill-version, hygiene and binary checks, lint,
     `typecheck:all`, fixtures, the WASM build, dead code, `test:all` (both also for
     `cutout`, which only `typecheck` and `test` list) and the sheets compatibility gate.
+    The dead-code check (knip) runs with `NODE_OPTIONS=--max-old-space-size=8192`: on a full
+    checkout it runs out of the default 4 GB heap.
   - `web.yml`: one build job (`GLADOFFICE_SPARSE_BUILD=1 bun run build:web`, the hosted
     fonts fetched alone with `packs.mjs fetch --only fonts`, no template pictures;
     `check-web-build`) uploads `dist/` and the sheets fixtures; eight Chromium shards
@@ -507,7 +509,7 @@ the local machine keeps focused runs during development.
 - **Nightly (02:00 UTC) and on demand** (`e2e-nightly.yml`): one build with every pack, then
   `GLADOFFICE_E2E_SET=full` (all specs but those that need another server) on Chromium,
   Firefox and WebKit on Linux in eight shards each, and on Chromium and WebKit on macOS and
-  Chromium on Windows in four shards each, all against the Linux build; one merged HTML
+  Chromium on Windows in eight shards each, all against the Linux build; one merged HTML
   report per OS. Each of the template-site, picture-site and font-site modes and
   flow-export (with the artboard render harness) has its own job with its own build and
   servers (AGENTS.md, Commands), and the style site its own build and run, each with its
@@ -515,8 +517,11 @@ the local machine keeps focused runs during development.
 - **Reports and retries.** Every browser job keeps its traces of failed tests (`traces-*`).
   `retries` is 1 on CI (`CI` set) and 0 locally, so a test that passes on its retry shows as
   flaky in the report.
-- **Timeouts.** Push: build 30 min, shards 40, report 15, Lighthouse 20. Nightly: build 45,
-  Linux shards 60, macOS and Windows shards 75, mode jobs 75, style site 45.
+- **Timeouts.** Measured locally on 2026-11-12 (a 16-core machine under other load): the
+  sparse web build took 26 min, and Chromium shard 1 of 8 of the push set 38.5 min (163
+  tests). Push: build 45 min, shards 60, report 15, Lighthouse 20. Nightly: build 60, Linux
+  and macOS/Windows shards 90, mode jobs (each with its own build) 90, style site 45. Tune
+  the shard counts after the first runs on GitHub.
 - **Packs cache.** The packs are cached under one key per `packs.json` and shared by every
   OS (`enableCrossOsArchive`): `build-packs-*` (all packs, 5.8 GB) and `fonts-packs-*` (the
   fonts, 0.4 GB), about 6.2 GB of the repository's 10 GB, with the Rust caches of `ci.yml`

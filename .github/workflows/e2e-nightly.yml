@@ -2,7 +2,7 @@
 # The full browser run, nightly and on demand (docs/spec/quality.md, CI): one build with the
 # picture packs, then every e2e/web spec but the ones needing other servers (e2e/web/ci-specs.ts,
 # set `full`) on Chromium, Firefox and WebKit on Linux in eight shards each, on Chromium and
-# WebKit on macOS and Chromium on Windows in four; the template-site, picture-site and
+# WebKit on macOS and Chromium on Windows in eight; the template-site, picture-site and
 # font-site modes and flow-export with the artboard render harness, each with its own build
 # and servers (AGENTS.md, Commands); and the style site. One merged HTML report per OS.
 name: Nightly browser round trips
@@ -18,11 +18,11 @@ concurrency:
   cancel-in-progress: false
 env:
   LINUX_SHARDS: 8
-  OS_SHARDS: 4
+  OS_SHARDS: 8
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,7 +51,8 @@ jobs:
   linux:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # a Chromium shard of 8 took 38.5 min locally; Firefox and WebKit are slower
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -103,7 +104,7 @@ jobs:
   other-os:
     needs: build
     runs-on: ${{ matrix.target.os }}
-    timeout-minutes: 75
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -111,7 +112,7 @@ jobs:
           - { os: macos-latest, name: macos, browser: chromium }
           - { os: macos-latest, name: macos, browser: webkit }
           - { os: windows-latest, name: windows, browser: chromium }
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -185,7 +186,7 @@ jobs:
   # each mode needs its own build and servers (AGENTS.md, Commands)
   modes:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

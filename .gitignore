@@ -34,6 +34,8 @@ release/
 # Playwright artifacts
 /test-results/
 /playwright-report/
+/blob-report/
+/all-blob-reports/
 /apps/docs/test-results/
 
 # Local agent state and handoff copies (status page, plans, archived handoffs)

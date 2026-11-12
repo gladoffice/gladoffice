@@ -42,7 +42,7 @@ test('the nightly workflow runs set full in its shards and every server spec in 
   assert.equal(nightly.match(/GLADOFFICE_E2E_SET: full/g)?.length, 2)
   for (const [name, count] of [
     ['LINUX_SHARDS', 8],
-    ['OS_SHARDS', 4],
+    ['OS_SHARDS', 8],
   ]) {
     assert.equal(Number(nightly.match(new RegExp(`^ {2}${name}: (\\d+)$`, 'm'))?.[1]), count)
     const list = [...Array(count).keys()].map((n) => n + 1).join(', ')
