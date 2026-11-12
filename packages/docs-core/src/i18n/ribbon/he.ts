@@ -934,9 +934,8 @@ export const he = {
   ribbon3dDone: 'סיום',
   ribbon3dImportFailed: 'לא ניתן לייבא את {name}',
   // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
-  importDesignMd: 'Import DESIGN.md…',
-  designMdApplied:
-    'Applied {name}: theme colors, fonts and heading sizes; written to the document on save',
-  designMdFontMissing: '{family} not available: kept {current}',
-  designMdNoTokens: 'This DESIGN.md has no color tokens.',
+  importDesignMd: 'ייבוא DESIGN.md…',
+  designMdApplied: 'הוחל {name}: צבעי ערכת הנושא, גופנים וגדלי כותרות; ייכתבו למסמך בעת השמירה',
+  designMdFontMissing: '{family} אינו זמין: נשאר {current}',
+  designMdNoTokens: 'ל-DESIGN.md הזה אין אסימוני צבע.',
 } satisfies Record<keyof typeof zh, string>

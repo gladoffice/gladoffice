@@ -951,9 +951,9 @@ export const id = {
   ribbon3dDone: 'Selesai',
   ribbon3dImportFailed: 'Tidak dapat mengimpor {name}',
   // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
-  importDesignMd: 'Import DESIGN.md…',
+  importDesignMd: 'Impor DESIGN.md…',
   designMdApplied:
-    'Applied {name}: theme colors, fonts and heading sizes; written to the document on save',
-  designMdFontMissing: '{family} not available: kept {current}',
-  designMdNoTokens: 'This DESIGN.md has no color tokens.',
+    '{name} diterapkan: warna tema, font, dan ukuran judul; ditulis ke dokumen saat disimpan',
+  designMdFontMissing: '{family} tidak tersedia: {current} dipertahankan',
+  designMdNoTokens: 'DESIGN.md ini tidak memiliki token warna.',
 } satisfies Record<keyof typeof zh, string>

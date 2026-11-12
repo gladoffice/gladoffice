@@ -944,9 +944,9 @@ export const vi = {
   ribbon3dDone: 'Xong',
   ribbon3dImportFailed: 'Không thể nhập {name}',
   // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
-  importDesignMd: 'Import DESIGN.md…',
+  importDesignMd: 'Nhập DESIGN.md…',
   designMdApplied:
-    'Applied {name}: theme colors, fonts and heading sizes; written to the document on save',
-  designMdFontMissing: '{family} not available: kept {current}',
-  designMdNoTokens: 'This DESIGN.md has no color tokens.',
+    'Đã áp dụng {name}: màu chủ đề, phông chữ và cỡ tiêu đề; được ghi vào tài liệu khi lưu',
+  designMdFontMissing: '{family} không có sẵn: giữ nguyên {current}',
+  designMdNoTokens: 'DESIGN.md này không có biến màu.',
 } satisfies Record<keyof typeof zh, string>

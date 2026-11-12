@@ -960,9 +960,8 @@ export const ko = {
   ribbon3dDone: '완료',
   ribbon3dImportFailed: '{name}을(를) 가져올 수 없습니다',
   // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
-  importDesignMd: 'Import DESIGN.md…',
-  designMdApplied:
-    'Applied {name}: theme colors, fonts and heading sizes; written to the document on save',
-  designMdFontMissing: '{family} not available: kept {current}',
-  designMdNoTokens: 'This DESIGN.md has no color tokens.',
+  importDesignMd: 'DESIGN.md 가져오기…',
+  designMdApplied: '{name} 적용됨: 테마 색, 글꼴, 제목 크기. 저장 시 문서에 기록됨',
+  designMdFontMissing: '{family} 사용 불가: {current} 유지',
+  designMdNoTokens: '이 DESIGN.md에는 색상 토큰이 없습니다.',
 } satisfies Record<keyof typeof zh, string>
