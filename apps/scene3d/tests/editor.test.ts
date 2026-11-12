@@ -312,6 +312,13 @@ describe('3D editor', () => {
       { op: 'set', id: table!.id, params: { width: doc.describe()[0]!.params!.width } },
     ])
     expect(doc.builds.get(table!.id)).toBe(builds! + 1)
+    // the panel shows the document's value after the edit and after its undo
+    const number = () => host.querySelector<HTMLInputElement>('.s3-props .s3-slider + input')!
+    expect(Number(number().value)).toBe(doc.describe()[0]!.params!.width)
+    button('Undo')!.click()
+    await settle()
+    expect(number().value).toBe('1.2')
+    expect(host.querySelector<HTMLInputElement>('.s3-props input[type="range"]')!.value).toBe('1.2')
   })
 
   it('a gizmo drag is one undo step', async () => {
