@@ -1,0 +1,68 @@
+{
+  "name": "Table",
+  "params": [
+    { "id": "width", "label": "Width", "value": 1.2, "min": 0.4, "max": 3, "step": 0.05 },
+    { "id": "depth", "label": "Depth", "value": 0.7, "min": 0.3, "max": 2, "step": 0.05 },
+    { "id": "height", "label": "Height", "value": 0.74, "min": 0.3, "max": 1.2, "step": 0.01 },
+    {
+      "id": "leg",
+      "label": "Leg thickness",
+      "value": 0.05,
+      "min": 0.03,
+      "max": 0.12,
+      "step": 0.005
+    }
+  ],
+  "materials": {
+    "wood": { "color": "#b5894f", "roughness": 0.65 },
+    "legs": { "color": "#8a6038", "roughness": 0.7 }
+  },
+  "parts": [
+    {
+      "name": "Top",
+      "shape": "box",
+      "size": ["width", 0.04, "depth"],
+      "position": [0, "height - 0.02", 0],
+      "material": "wood"
+    },
+    {
+      "name": "Legs",
+      "repeat": 4,
+      "as": "i",
+      "part": {
+        "shape": "box",
+        "size": ["leg", "height - 0.04", "leg"],
+        "position": [
+          "(i % 2 * 2 - 1) * (width / 2 - leg)",
+          "(height - 0.04) / 2",
+          "(floor(i / 2) * 2 - 1) * (depth / 2 - leg)"
+        ],
+        "material": "legs"
+      }
+    },
+    {
+      "name": "Apron",
+      "material": "legs",
+      "group": [
+        {
+          "repeat": 2,
+          "as": "i",
+          "part": {
+            "shape": "box",
+            "size": ["width - 3 * leg", 0.08, 0.02],
+            "position": [0, "height - 0.08", "(i * 2 - 1) * (depth / 2 - leg)"]
+          }
+        },
+        {
+          "repeat": 2,
+          "as": "i",
+          "part": {
+            "shape": "box",
+            "size": [0.02, 0.08, "depth - 3 * leg"],
+            "position": ["(i * 2 - 1) * (width / 2 - leg)", "height - 0.08", 0]
+          }
+        }
+      ]
+    }
+  ]
+}
