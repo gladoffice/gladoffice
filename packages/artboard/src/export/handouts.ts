@@ -8,6 +8,7 @@
  */
 import type { CellBorder, SaveBlock, TableCell, TableParagraph } from '@gladoffice/docx-engine'
 import type { ArtboardDocument, Page } from '../types'
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { pageHeight } from '../utils/pages'
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -41,7 +42,11 @@ export async function exportHandouts(doc: ArtboardDocument, opts: HandoutsOption
       slideCell(opts.label(i + 1), new Uint8Array(await png.arrayBuffer()), shown),
       notesCell(page.notes),
     ])
-    opts.onProgress?.(i + 1, doc.pages.length)
+    // each slide's progress paints before the next slide is drawn
+    if (opts.onProgress) {
+      opts.onProgress(i + 1, doc.pages.length)
+      await nextPaint()
+    }
   }
   const { buildBlankDocx, parseDocx, saveDocx } = await import('@gladoffice/docx-engine')
   const blocks: SaveBlock[] = [

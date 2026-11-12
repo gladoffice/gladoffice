@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0
+# The setup the web build and the browser tests share (docs/spec/quality.md, CI): Node, Bun,
+# the dependencies without desktop lifecycle scripts, the generated zh-TW dictionaries; for
+# a build also the spreadsheet engine's WASM, the MP3 wrapper's notice sources and the
+# sheets fixtures; and the packed files: the hosted fonts alone (0.4 GB, for a sparse
+# build) or every pack (5.8 GB with the template pictures). One cache entry per packs.json,
+# shared by every OS, so the full packs take about 6 GB of the repository's 10 GB cache.
+name: Web setup
+description: Node, Bun, dependencies, and optionally the WASM build and the packed files
+inputs:
+  build:
+    description: "'true' to prepare a web build: Rust, the spreadsheet engine's WASM, notice sources, sheets fixtures"
+    default: 'false'
+  packs:
+    description: "'none', 'fonts' (the hosted fonts only) or 'all' (fonts and template pictures)"
+    default: 'none'
+runs:
+  using: composite
+  steps:
+    - name: Node
+      uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      with:
+        node-version: 22
+    - name: Setup Bun
+      uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      with:
+        bun-version-file: package.json
+    - name: Install dependencies without desktop lifecycle scripts
+      shell: bash
+      run: bun install --frozen-lockfile --ignore-scripts
+    - name: Generated Traditional Chinese dictionaries
+      shell: bash
+      run: node tools/zh-tw.mjs
+
+    - name: Rust and WASM target
+      if: inputs.build == 'true'
+      uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable branch, 2026-07
+      with:
+        toolchain: stable
+        targets: wasm32-unknown-unknown
+    - name: Install matching WASM bindings generator
+      if: inputs.build == 'true'
+      shell: bash
+      run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
+    - name: Build spreadsheet engine
+      if: inputs.build == 'true'
+      shell: bash
+      run: bun run --filter @gladoffice/xlsx-wasm build
+    - name: Test Music MP3 wrapper and fetch its locked notice sources
+      if: inputs.build == 'true'
+      shell: bash
+      run: cargo test --locked --manifest-path tools/mp3-wasm/Cargo.toml -j 2 -- --test-threads=2
+    # Generated, not committed: the browser fixture corpus reads them.
+    - name: Generate sheets fixtures
+      if: inputs.build == 'true'
+      shell: bash
+      run: bun run --filter @gladoffice/sheets fixtures
+
+    - name: Packed fonts cache
+      if: inputs.packs == 'fonts'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .cache/packs-fonts
+        key: fonts-packs-${{ hashFiles('packs.json') }}
+        restore-keys: fonts-packs-
+        enableCrossOsArchive: true
+    - name: Fetch hosted fonts
+      if: inputs.packs == 'fonts'
+      shell: bash
+      run: node tools/packs/packs.mjs fetch --only fonts --cache .cache/packs-fonts
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+    # the same key as ci.yml, cross-platform.yml and desktop-release.yml: one entry
+    - name: Packed files cache
+      if: inputs.packs == 'all'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .cache/packs
+        key: build-packs-${{ hashFiles('packs.json') }}
+        restore-keys: build-packs-
+        enableCrossOsArchive: true
+    - name: Fetch template pictures and hosted fonts
+      if: inputs.packs == 'all'
+      shell: bash
+      run: node tools/packs/packs.mjs fetch --cache .cache/packs
+      env:
+        GITHUB_TOKEN: ${{ github.token }}

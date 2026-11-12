@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
-import { yieldToMain } from '../src/yield-to-main'
+import { nextPaint, yieldToMain } from '../src/yield-to-main'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -22,5 +22,36 @@ it('yieldToMain falls back to a new task without scheduler.yield', async () => {
   await Promise.resolve()
   expect(done).toBe(false)
   await vi.advanceTimersByTimeAsync(0)
+  expect(done).toBe(true)
+})
+
+it('nextPaint resolves in a task after the next animation frame', async () => {
+  vi.useFakeTimers()
+  let frame: FrameRequestCallback | undefined
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    frame = callback
+    return 1
+  })
+  let done = false
+  void nextPaint().then(() => (done = true))
+  await vi.advanceTimersByTimeAsync(0)
+  // nothing before the frame: the busy state set before the call has not painted yet
+  expect(done).toBe(false)
+  frame!(0)
+  await Promise.resolve()
+  expect(done).toBe(false)
+  // the task after the frame runs once the frame has painted
+  await vi.advanceTimersByTimeAsync(0)
+  expect(done).toBe(true)
+})
+
+it('nextPaint falls back to a timer where no frame comes (hidden page)', async () => {
+  vi.useFakeTimers()
+  vi.stubGlobal('requestAnimationFrame', () => 1)
+  let done = false
+  void nextPaint().then(() => (done = true))
+  await vi.advanceTimersByTimeAsync(99)
+  expect(done).toBe(false)
+  await vi.advanceTimersByTimeAsync(1)
   expect(done).toBe(true)
 })

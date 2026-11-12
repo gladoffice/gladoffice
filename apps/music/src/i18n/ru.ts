@@ -29,6 +29,7 @@ export default {
     'Не удалось импортировать «{name}»: {reason}. Попробуйте другой файл MusicXML или MIDI.',
   exportFailed:
     'Не удалось экспортировать эту композицию: {reason}. Попробуйте другой формат экспорта.',
+  exporting: 'Экспорт в {format}…',
   interchangeReport: 'Отчёт о преобразовании',
   reportDropped: 'Пропущено',
   reportApproximated: 'Преобразовано приближённо',

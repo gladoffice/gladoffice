@@ -109,9 +109,9 @@ export const en = {
   discard: 'Discard changes',
   save: 'Save',
   saveReadyTitle: 'Your file is ready',
-  saveReadyMessage:
-    '“{name}” is ready. Continue to let your browser choose a location or confirm file access.',
-  continueSaving: 'Continue saving',
+  saveReadyPrompt:
+    '“{name}” took a moment to prepare. Your browser needs one more click to save it.',
+  saveReadyAction: 'Save file',
   saveFormatTitle: 'Save As',
   saveFormatLabel: 'Save as type',
   saveFormatNoticeMacros: 'Macros are not saved in this format.',

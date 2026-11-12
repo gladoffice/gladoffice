@@ -332,6 +332,7 @@ export default {
   quality: 'Qualité',
   fileSize: 'Taille du fichier : {size}',
   exportFrames: 'Exporter les images',
+  exportingFrames: 'Exportation des images…',
   pdfPage: 'Page',
   pageOf: 'sur {count}',
   jxlUnsupported:

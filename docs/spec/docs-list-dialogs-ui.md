@@ -99,7 +99,7 @@ Acceptance criteria:
 - `Svelte list dialogs still close after an OK the host did not close`
 - `the list preview quotes a bullet font whose name needs quoting`
 - `the marker font field picks through the shared picker and Automatic clears it`
-- `the marker font field lists the document's fonts and no uninstalled Office font`
+- `the marker font field lists the document's fonts and the Office families with their faces`
 - `Svelte list dialogs reject stale editors, selections and late permission changes`
 - `Svelte list dialogs apply only to their captured list-capable target`
 - `Svelte list dialogs preserve drafts and focus in all 21 languages`

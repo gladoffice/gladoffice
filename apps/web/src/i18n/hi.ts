@@ -110,9 +110,9 @@ export default {
   discard: 'बदलाव छोड़ें',
   save: 'सहेजें',
   saveReadyTitle: 'आपकी फ़ाइल तैयार है',
-  saveReadyMessage:
-    '“{name}” तैयार है। जारी रखें ताकि आपका ब्राउज़र जगह चुन सके या फ़ाइल ऐक्सेस की पुष्टि कर सके।',
-  continueSaving: 'सहेजना जारी रखें',
+  saveReadyPrompt:
+    '“{name}” को तैयार होने में थोड़ा समय लगा। फ़ाइल सहेजने के लिए आपके ब्राउज़र को एक और क्लिक चाहिए।',
+  saveReadyAction: 'फ़ाइल सहेजें',
   saveFormatTitle: 'इस रूप में सहेजें',
   saveFormatLabel: 'इस प्रकार सहेजें',
   saveFormatNoticeMacros: 'इस फ़ॉर्मेट में मैक्रो नहीं सहेजे जाते।',

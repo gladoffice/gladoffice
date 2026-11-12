@@ -51,6 +51,11 @@ export type ShellToEditor =
   /** `format`: the type a user Save As chose (docs/spec/shell.md, Save as type) */
   | { type: 'serialize'; requestId: string; background?: boolean; format?: string }
   | { type: 'saved'; file: OfficeFile; result?: SaveResult; clean: boolean }
+  /**
+   * A save running past 1 s: `status` ("Saving…" in the user's language) for the editor's
+   * status line, then no `status` when it ends (docs/spec/shell.md, Saving shows on the tab)
+   */
+  | { type: 'saving'; status?: string }
   /** the shell's answer to an editor's `export` */
   | {
       type: 'exported'

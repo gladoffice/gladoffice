@@ -110,9 +110,9 @@ export default {
   discard: 'Buang perubahan',
   save: 'Simpan',
   saveReadyTitle: 'File Anda siap',
-  saveReadyMessage:
-    '“{name}” sudah siap. Lanjutkan agar browser memilih lokasi atau mengonfirmasi akses file.',
-  continueSaving: 'Lanjutkan menyimpan',
+  saveReadyPrompt:
+    '“{name}” membutuhkan waktu sejenak untuk disiapkan. Browser Anda memerlukan satu klik lagi untuk menyimpan file.',
+  saveReadyAction: 'Simpan file',
   saveFormatTitle: 'Simpan Sebagai',
   saveFormatLabel: 'Simpan sebagai jenis',
   saveFormatNoticeMacros: 'Makro tidak disimpan dalam format ini.',

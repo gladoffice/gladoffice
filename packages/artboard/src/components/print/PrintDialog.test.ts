@@ -2,11 +2,29 @@
 // @vitest-environment jsdom
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createText } from '../../utils/factory'
 import { ui } from '../uiState.svelte'
 import PrintDialog from './PrintDialog.svelte'
+
+// the order of a print: each wait for a painted frame, the sheets laid out, the dialog closed
+const steps = vi.hoisted(() => [] as string[])
+vi.mock('@gladoffice/platform/yield-to-main', async (original) => ({
+  ...(await original<object>()),
+  nextPaint: () => {
+    steps.push('paint')
+    return new Promise<void>((resolve) => setTimeout(resolve, 0))
+  },
+}))
+vi.mock('./run', () => ({
+  printSheets: async (_doc: unknown, _o: unknown, _sheets: unknown, beforePrint?: () => void) => {
+    const go = document.querySelector('[data-print-go]')
+    steps.push(`lay out: ${go?.textContent?.trim()} busy=${go?.getAttribute('aria-busy')}`)
+    beforePrint?.()
+    steps.push(`print: dialog ${ui.dialog ?? 'closed'}`)
+  },
+}))
 
 afterEach(() => {
   ui.dialog = null
@@ -50,5 +68,17 @@ it('the page range is marked invalid only while its error shows, and the field n
   await fireEvent.input(field, { target: { value: '1' } })
   expect(field.getAttribute('aria-invalid')).not.toBe('true')
   expect(field.hasAttribute('aria-describedby')).toBe(false)
+  pane.unmount()
+})
+
+it('Print paints its busy button before the sheets are laid out', async () => {
+  editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const })
+  ui.dialog = 'print'
+  const pane = render(PrintDialog)
+  flushSync()
+  steps.length = 0
+  await fireEvent.click(pane.container.ownerDocument.querySelector('[data-print-go]')!)
+  await vi.waitFor(() => expect(steps).toHaveLength(3))
+  expect(steps).toEqual(['paint', 'lay out: Working… busy=true', 'print: dialog closed'])
   pane.unmount()
 })
