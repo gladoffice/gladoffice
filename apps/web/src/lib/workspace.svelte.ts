@@ -64,6 +64,7 @@ import { captureEditor } from '../capture-editor'
 import { currentLang, t } from '../i18n/runtime.svelte'
 import { notify } from './notices.svelte'
 import { theme } from './theme.svelte'
+import { routeFile } from '../unknown-file'
 import { askClose, askConfirm, askGesture, askSaveFormat, askSaveGesture } from './dialogs.svelte'
 import { ui } from './ui.svelte'
 import { openMusicLibrary } from './music-library.svelte'
@@ -498,6 +499,8 @@ export async function saveTab(
   // a viewer's Save is Save As: it only converts (docs/spec/viewers.md, The viewer frame)
   const viewer = isViewer(tab.kind)
   if (viewer) saveAs = true
+  // a viewer with no format to convert to (the hex viewer) has nothing to save
+  if (viewer && !tab.saveFormats?.length) return false
   tab.saving = true
   let reopen: OfficeFile | undefined
   try {
@@ -1431,11 +1434,15 @@ export async function openFile(
     if (show) activate(existing.id)
     return existing
   }
-  const kind = kindForFile(file)
-  if (!kind) {
+  const route = routeFile(file)
+  if (!route) {
     notify(() => t('unsupportedType', { name: file.name }), true)
     return
   }
+  const { kind, sniffed } = route
+  // the bytes, not the name, chose the editor (docs/spec/conversions.md, Unknown files)
+  if (sniffed)
+    notify(() => t('looksLike', { name: file.name, format: sniffed.label, app: t(`label_${kind}`) }))
   try {
     const recovery = await platform.autosave.get(file.id)
     if (hasRecoveryChanges(file, recovery)) {
@@ -1515,7 +1522,7 @@ export async function acceptDroppedFiles(files: File[]): Promise<void> {
     let kind = fileKind(file.name, file.type)
     if (!kind) {
       const bytes = new Uint8Array(await file.arrayBuffer().catch(() => new ArrayBuffer(1)))
-      kind = kindForFile({ name: file.name, mimeType: file.type, bytes })
+      kind = routeFile({ name: file.name, mimeType: file.type, bytes })?.kind
     }
     if (!kind) {
       notify(() => t('unsupportedType', { name: file.name }), true)

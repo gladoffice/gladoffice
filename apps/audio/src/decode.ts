@@ -6,7 +6,7 @@
  */
 import { isWav, readWav, sniffRate, type Channels } from '@gladoffice/audio-core'
 
-export interface Decoded {
+interface Decoded {
   channels: Channels
   sampleRate: number
   /** 24 for a 24-bit or float WAV, else 16: the bits it saves with */

@@ -2,7 +2,7 @@
 /** The browser's AudioEncoder over planar float channels, one `frame`-sized AudioData at a time. */
 import type { Channels } from '@gladoffice/audio-core'
 
-export interface Encoded {
+interface Encoded {
   packets: { data: Uint8Array; timestamp: number }[]
   /** the decoder configuration the encoder gave (AudioSpecificConfig, OpusHead) */
   description?: Uint8Array

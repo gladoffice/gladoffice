@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
 import {
   documentText,
@@ -9,7 +9,9 @@ import {
   imagePlacements,
   imagesToPdf,
   jpegSize,
+  pictureToImage,
   renderPagesToPng,
+  type PictureDecoder,
 } from '@/engine/convert';
 import { extractPageText, FPDF_PAGEOBJ_IMAGE } from '@/engine/pdfium/text';
 import { makeFixture } from './helpers/fixtures';
@@ -187,5 +189,54 @@ describe('extract images', () => {
       await extractImages(doc, [2], undefined, { objects: [placement!.objectIndex + 1] }),
     ).toEqual([]);
     doc.dispose();
+  });
+});
+
+describe('pictures the browser cannot draw (docs/spec/conversions.md, 8. PDF)', () => {
+  const browser = async (file: { name: string }) => {
+    throw new Error(`the browser path got ${file.name}`);
+  };
+
+  it('AVIF, TIFF, HEIC and PSD pictures are decoded before they become PDF pages', async () => {
+    const seen: string[] = [];
+    const decoder: PictureDecoder = async (blob) => {
+      seen.push(blob.type);
+      return { width: 40, height: 20, data: new Uint8ClampedArray(solidRgba(40, 20, [9, 9, 9])) };
+    };
+    const load = vi.fn(async () => decoder);
+    const names = ['a.avif', 'b.tiff', 'c.TIF', 'd.heic', 'e.heif', 'f.psd'];
+    const images = [];
+    for (const name of names)
+      images.push(await pictureToImage({ name, bytes: new Uint8Array([1, 2, 3]) }, browser, load));
+    expect(seen).toEqual([
+      'image/avif',
+      'image/tiff',
+      'image/tiff',
+      'image/heic',
+      'image/heif',
+      'image/vnd.adobe.photoshop',
+    ]);
+    expect(images.map((i) => [i.name, i.width, i.height])).toEqual(
+      names.map((name) => [name, 40, 20]),
+    );
+    const doc = await PdfDocument.open(await imagesToPdf(images, { pageSize: 'fit' }));
+    expect(doc.pageCount).toBe(6);
+    expect(doc.m.FPDFPage_CountObjects(doc.page(5))).toBe(1);
+    doc.dispose();
+  });
+
+  it('the picture decoder loads only for those formats', async () => {
+    const load = vi.fn(async (): Promise<PictureDecoder> => {
+      throw new Error('not for these');
+    });
+    const plain = vi.fn(async (file: { name: string }) => ({
+      name: file.name,
+      width: 1,
+      height: 1,
+    }));
+    for (const name of ['a.png', 'b.jpg', 'c.jpeg', 'd.gif', 'e.bmp', 'f.webp'])
+      await pictureToImage({ name, bytes: new Uint8Array([1]) }, plain, load);
+    expect(plain).toHaveBeenCalledTimes(6);
+    expect(load).not.toHaveBeenCalled();
   });
 });

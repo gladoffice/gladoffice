@@ -1,0 +1,166 @@
+{
+  "title": "Convert M4A to MP3 free, in your browser, no upload | GladOffice",
+  "description": "Convert M4A from iPhone, iTunes or Voice Memos to MP3 on your own device, at 192 kbit/s. Free, no upload, no account. What changes and answers.",
+  "h1": "Convert M4A to MP3",
+  "lead": "Turn an M4A from an iPhone, a voice recorder or a music library into an MP3 that plays everywhere. The conversion runs in your browser.",
+  "app": "audio",
+  "why": {
+    "h2": "Why convert M4A to MP3",
+    "text": "Apple devices save music and Voice Memos as M4A. Some older players, car stereos, websites and programs accept MP3 but not M4A, so an MP3 copy is easier to share.",
+    "src": [
+      "general: M4A as the default of Apple Music, iTunes and Voice Memos"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Audio app",
+      "text": "Press **Open Audio** on this page. It opens an empty audio document.",
+      "src": [
+        "docs/spec/shell.md › Home, Create (#/new/audio)"
+      ]
+    },
+    {
+      "title": "Open your M4A file",
+      "text": "Choose File › Open… and pick the `.m4a` file. Its waveform appears in a track. The Audio app decodes it with your browser.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.open",
+        "apps/audio/src/formats.ts ACCEPT",
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode"
+      ]
+    },
+    {
+      "title": "Edit it if you like",
+      "text": "Trim the start and end of a recording, or use Effects › Noise reduction on background noise.",
+      "src": [
+        "docs/spec/audio.md › Editor",
+        "apps/audio/src/locales/en.ts trim, effects"
+      ]
+    },
+    {
+      "title": "Save as MP3",
+      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type, and save. The new file keeps the name with the new extension.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.saveAs",
+        "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_mp3",
+        "apps/audio/src/mount.svelte.ts save name"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The full length of the sound.",
+      "src": [
+        "apps/audio/src/mount.svelte.ts save mix(doc)",
+        "packages/audio-core/src/mix.ts mix",
+        "tools/mp3-wasm/README.md Info frame, encoder delay 528 and end padding"
+      ]
+    },
+    {
+      "text": "A sample rate of 44.1 or 48 kHz.",
+      "src": [
+        "apps/audio/src/decode.ts sniffRate",
+        "packages/audio-core/src/sniff.ts sniffRate",
+        "apps/audio/src/encode/pcm.ts mp3 rates [32000, 44100, 48000]",
+        "apps/audio/src/encode/stereo.ts stereo"
+      ]
+    },
+    {
+      "text": "Stereo channels.",
+      "src": [
+        "apps/audio/src/encode/stereo.ts stereo",
+        "packages/audio-core/src/resample.ts remap"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "An AAC M4A is decoded and encoded again as MP3 at 192 kbit/s: a second lossy step, which loses a little more detail.",
+      "src": [
+        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
+        "apps/audio/src/encode/pcm.ts mp3 rates",
+        "apps/audio/src/encode/stereo.ts stereo",
+        "general: generation loss in lossy codecs"
+      ]
+    },
+    {
+      "text": "A mono recording, such as a voice memo, becomes a stereo MP3 with the same sound in both channels.",
+      "src": [
+        "apps/audio/src/encode/stereo.ts stereo",
+        "packages/audio-core/src/resample.ts remap"
+      ]
+    },
+    {
+      "text": "The title, artist and cover picture are not copied.",
+      "src": [
+        "tools/mp3-wasm/README.md rewrites no metadata",
+        "apps/audio/src/decode.ts decodeAudio"
+      ]
+    },
+    {
+      "text": "Chapters in an audiobook M4A are not kept.",
+      "src": [
+        "apps/audio/src/decode.ts decodeAudio",
+        "tools/mp3-wasm/README.md rewrites no metadata"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Which M4A files open",
+      "paragraphs": [
+        "The Audio app opens M4A with your browser's decoder. M4A files with AAC open in current browsers. Files bought with copy protection (`.m4p`) do not open.",
+        "If a file does not open, the tab says \"This browser cannot decode\" with the file name."
+      ],
+      "src": [
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode",
+        "apps/web/src/file-kind.ts editors.audio extensions",
+        "general: AAC decoding in browsers, MDN media codec guide"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is MP3 or M4A better quality?",
+      "a": "At the same bit rate, AAC in M4A usually sounds better. Converting M4A to MP3 does not improve anything; do it when a device or site needs MP3.",
+      "src": [
+        "general: AAC and MP3 codec comparisons"
+      ]
+    },
+    {
+      "q": "Can I convert iPhone Voice Memos to MP3?",
+      "a": "Yes. Voice Memos are M4A files. Copy one to your computer, open it in the Audio app and save it as MP3.",
+      "src": [
+        "general: Voice Memos save M4A, Apple documentation",
+        "apps/web/src/i18n/en.ts saveFormat_mp3"
+      ]
+    },
+    {
+      "q": "Does the MP3 keep the album cover?",
+      "a": "No. The Audio app writes MP3 without tags or cover pictures.",
+      "src": [
+        "tools/mp3-wasm/README.md rewrites no metadata",
+        "apps/audio/src/decode.ts decodeAudio"
+      ]
+    },
+    {
+      "q": "What bit rate is the MP3?",
+      "a": "192 kbit/s, constant, in stereo. That is higher than many voice memos, so the MP3 may be larger than the M4A.",
+      "src": [
+        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/m4a-to-wav",
+    "convert/mp3-to-m4a",
+    "convert/aac-to-mp3",
+    "convert/mp4-to-mp3",
+    "formats/m4a",
+    "formats/mp3"
+  ]
+}

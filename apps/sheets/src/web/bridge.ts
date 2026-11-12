@@ -13,7 +13,7 @@ import { selectWorkbookSnapshot } from './snapshot-bytes'
 import { captureDisplayFrame } from './screen-capture'
 import { showConversionProgress } from './convert-progress'
 import { getLang, t } from '../renderer/i18n/locale'
-import { CSV_CHARSET_BY_LANG } from '../shared/csv-charset'
+import { LEGACY_ENCODING_BY_LANG } from '@gladoffice/platform/text'
 import type { DelimitedFormat } from '../renderer/csv-export'
 import {
   CONVERTED_TYPES,
@@ -104,7 +104,7 @@ async function importable(
         .slice(0, 31)
         .trim() || t('appDefaultSheet', { n: 1 })
     const { blankXlsxBuffer, decodeCsvBuffer } = await csvImport()
-    let text: string | null = decodeCsvBuffer(file.bytes, CSV_CHARSET_BY_LANG[getLang()])
+    let text: string | null = decodeCsvBuffer(file.bytes, LEGACY_ENCODING_BY_LANG[getLang()])
     // a JSON list opens as the CSV of its records (docs/spec/conversions.md, 6)
     if (extension === 'json') text = (await import('../shared/json-table')).jsonTableCsv(text)
     if (text === null) throw new Error(t('appJsonNotTable'))

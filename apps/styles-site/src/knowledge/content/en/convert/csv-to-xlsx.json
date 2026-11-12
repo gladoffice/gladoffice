@@ -1,0 +1,158 @@
+{
+  "title": "Convert CSV to Excel XLSX free, leading zeros kept | GladOffice",
+  "description": "Turn a CSV file into an Excel workbook in your browser. Detects the delimiter and character set, keeps codes with leading zeros, opens a million rows.",
+  "h1": "Convert CSV to XLSX",
+  "lead": "Open a CSV file as a sheet, add formulas, formatting and charts, and save it as an Excel workbook. Nothing leaves your device.",
+  "app": "sheet",
+  "why": {
+    "h2": "Why convert CSV to XLSX",
+    "text": "A CSV file holds only values. Once you add formulas, column widths, colours, filters, charts or a second sheet, you need a workbook format to keep them. XLSX is the format Excel and most spreadsheet programs use.",
+    "src": [
+      "general: RFC 4180; ECMA-376",
+      "apps/sheets/src/renderer/i18n/app/en.ts appDelimitedSaveBody"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Spreadsheet app",
+      "text": "Press **Open Spreadsheet** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Open your CSV",
+      "text": "Choose File › Open… or drop the `.csv` file on the window. The delimiter and the character set are detected for you.",
+      "src": [
+        "docs/spec/shell.md › Files › Opening",
+        "docs/spec/editors.md › Spreadsheet › Large CSVs"
+      ]
+    },
+    {
+      "title": "Choose Save As",
+      "text": "Choose File › Save As…. In the **Save as type** list, pick Excel Workbook (.xlsx).",
+      "src": [
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
+        "apps/web/src/i18n/en.ts saveFormatLabel saveFormat_xlsx"
+      ]
+    },
+    {
+      "title": "Save the workbook",
+      "text": "Pick where to save. The tab reopens on the new `.xlsx`, and later saves go there. The CSV file is not changed.",
+      "src": [
+        "docs/spec/shell.md › Save as type"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every row up to 1,048,576 and every column up to 16,384, as in Excel.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Large CSVs"
+      ]
+    },
+    {
+      "text": "Codes with leading zeros (`007`), values with a `+` sign and integers longer than 15 digits, which stay text instead of becoming numbers.",
+      "src": [
+        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
+      ]
+    },
+    {
+      "text": "Plain numbers, including decimals and exponents such as `1.5e3`, which become numbers you can calculate with.",
+      "src": [
+        "packages/xlsx-gateway/src/gateway/csv-import.ts isNumericCell"
+      ]
+    },
+    {
+      "text": "Text in Chinese, Japanese, Korean and Western European legacy character sets, read into Unicode.",
+      "src": [
+        "packages/platform/src/text.ts LegacyEncodingName"
+      ]
+    },
+    {
+      "text": "Quoted fields with commas or line breaks inside them.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Large CSVs",
+        "apps/sheets/native/xlsx-engine/src/csv_import.rs"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Dates are read as text, not as dates, so they keep the exact form they had in the file.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Large CSVs",
+        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
+      ]
+    },
+    {
+      "text": "Rows past 1,048,576 and columns past 16,384 are not opened; the app says so when it opens the file.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Large CSVs"
+      ]
+    },
+    {
+      "text": "Number formats in other locales, such as `1.234,5`, stay text.",
+      "src": [
+        "packages/xlsx-gateway/src/gateway/csv-import.ts isNumericCell"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "When you save a CSV that now holds more",
+      "paragraphs": [
+        "If you edit a `.csv` and press Save, the app writes CSV again. When the sheet has formulas, formatting or more sheets, a dialog asks first: **Save as CSV** keeps only the values, **Save as .xlsx** saves a workbook and reopens the tab on it.",
+        "If you always want CSV, tick **Don't ask again** in that dialog."
+      ],
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › CSV and TSV Save",
+        "apps/sheets/src/renderer/i18n/app/en.ts appDelimitedSaveKeep appDelimitedSaveXlsx appDelimitedSaveDontAsk"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why do Excel and other programs drop the leading zeros of my codes?",
+      "a": "They turn anything that looks like a number into a number, and `007` becomes 7. GladOffice keeps such values as text, so the workbook still shows `007`.",
+      "src": [
+        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
+      ]
+    },
+    {
+      "q": "My CSV uses semicolons. Will it open in columns?",
+      "a": "Yes. The app looks at the first 20 lines and picks the comma, the semicolon or the tab. A first line `sep=;` decides it outright.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Large CSVs",
+        "packages/xlsx-gateway/src/gateway/csv-import.ts DELIMITERS SEP_DECLARATION"
+      ]
+    },
+    {
+      "q": "How large a CSV can I convert?",
+      "a": "Up to 1,048,576 rows per sheet. As a guide, a 45 MB CSV with a million rows showed its first cells after 6 to 8 seconds in Chrome, and it saved and reopened.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Large CSVs"
+      ]
+    },
+    {
+      "q": "Can I add a CSV to an existing workbook instead?",
+      "a": "Yes. In the workbook, select a cell and choose Data › From Text/CSV. It imports up to 50,000 cells at the selection.",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appFromTextCsv appFromTextCsvTitle appCsvTooLarge"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-csv",
+    "convert/tsv-to-xlsx",
+    "convert/csv-to-pdf",
+    "convert/csv-to-tsv",
+    "formats/csv"
+  ]
+}

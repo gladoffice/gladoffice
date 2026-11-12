@@ -1831,7 +1831,9 @@ extension of its own file`.
     - `a hostile font family cannot break out of tokens.css`
     - `every colour from a .glad file is a plain colour: a url() never reaches a style`
     - `crafted text metrics, alignment and picture corners in a .glad file cannot break out of a style`
-- **Exports:** PNG, JPG, SVG, PDF and HTML. A JPG (and every other export without
+- **Exports:** PNG, JPG, SVG, PDF and HTML; a design also PowerPoint and Word, a deck
+  PowerPoint and handouts (Word); PNG or JPG of all pages is one ZIP
+  ([conversions.md](conversions.md), 7. Slides and Design). A JPG (and every other export without
   transparency: thumbnails, PDF page pictures) shows the page's own background; only
   what the page leaves see-through is flattened onto white. Acceptance: `a JPG export
 shows the page's own background colour` (E2E, `e2e/web/design.spec.ts`). An export

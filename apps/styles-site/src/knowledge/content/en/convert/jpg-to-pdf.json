@@ -1,0 +1,159 @@
+{
+  "title": "Convert JPG to PDF free, no quality loss, no upload | GladOffice",
+  "description": "Combine JPG photos into one PDF on your own device. The photos go in unchanged, one per page, sized to the picture or fitted on A4 or Letter. Free, no upload.",
+  "h1": "Convert JPG to PDF",
+  "lead": "Put one or many JPG photos into a single PDF, one photo per page. The photos are not compressed again, and nothing leaves your device.",
+  "app": "pdf",
+  "why": {
+    "h2": "Why convert JPG to PDF",
+    "text": "Forms, offices and schools often ask for one PDF instead of a pile of photos: receipts, a signed page you photographed, ID documents or homework. A PDF keeps the pages in order and opens the same everywhere.",
+    "src": [
+      "general: PDF as the usual format for submitted documents, ISO 32000"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the PDF app",
+      "text": "Press **Open PDF** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links (PDF)"
+      ]
+    },
+    {
+      "title": "Choose Home › Combine files",
+      "text": "The Combine files into a PDF dialog opens. If a PDF is already open, it is the first row; press its Remove button if you do not want it.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.home.combine, addFiles.titleCreate, addFiles.remove",
+        "docs/spec/editors.md › PDF ribbon (Add files dialog, Create mode)"
+      ]
+    },
+    {
+      "title": "Add your photos",
+      "text": "Press **Add files…** or drop the `.jpg` files on the dialog. Drag the rows into the order you want, or use Alt+Up and Alt+Down.",
+      "src": [
+        "apps/pdf/src/locales/en.json addFiles.addFiles, addFiles.reorder",
+        "docs/spec/editors.md › PDF ribbon (Add files dialog)"
+      ]
+    },
+    {
+      "title": "Choose the page size",
+      "text": "Under Pictures, choose **Fit the picture**, **A4** or **Letter**. For A4 and Letter you can set the margin in millimetres.",
+      "src": [
+        "apps/pdf/src/locales/en.json addFiles.pictures, addFiles.imagePage, addFiles.imageFit, addFiles.sizeA4, addFiles.sizeLetter, addFiles.margin"
+      ]
+    },
+    {
+      "title": "Create and save",
+      "text": "Press **Create PDF**. The new PDF opens in a new tab; choose File › Save to keep it.",
+      "src": [
+        "apps/pdf/src/locales/en.json addFiles.create",
+        "docs/spec/editors.md › PDF ribbon (Create mode opens it in a new tab)",
+        "apps/web/src/i18n/en.ts save"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The JPG data itself: each photo is placed in the PDF as it is, without being compressed again, so it loses no quality.",
+      "src": [
+        "apps/pdf/src/engine/convert/imagesToPdf.ts (JPEG passthrough)",
+        "apps/pdf/src/engine/text/util/imagePicking.ts decodeImageForEmbed (jpegBytes)",
+        "apps/pdf/src/engine/pdfium/objects.ts createImageObject (EPDFImageObj_SetJpeg)"
+      ]
+    },
+    {
+      "text": "The full pixel size of every photo.",
+      "src": [
+        "apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"
+      ]
+    },
+    {
+      "text": "The order of the rows in the dialog, one page per photo.",
+      "src": [
+        "docs/spec/editors.md › PDF Acceptance PDF add-files build keeps the list order, ranges and blank pages in a new PDF"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "With **Fit the picture**, each page is the size of its photo, using the photo's own resolution when the file records one and 96 pixels per inch otherwise. A 3000-pixel-wide photo without a resolution makes a page over 30 inches wide.",
+      "src": [
+        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor (JFIF density, else 96)"
+      ]
+    },
+    {
+      "text": "With **A4** or **Letter**, the photo is scaled to fit inside the margin and centred. A photo wider than tall gets a landscape page.",
+      "src": [
+        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor (autoOrient), imagesToPdf (centred inside the margin)"
+      ]
+    },
+    {
+      "text": "The PDF has no text, only pictures. Run Convert › Recognize text on it to make photographed documents searchable.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.convert.ocr, ribbon.hints.ocr"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Other ways to add photos",
+      "paragraphs": [
+        "On the GladOffice Home page, drop the photos on the **PDF** card to open a new PDF made from them in one step, with the default options (each page the size of its photo).",
+        "To add photos to a PDF you already have, open it and choose Pages › Insert. You choose where the new pages go: at the start, at the end, or before or after a page."
+      ],
+      "src": [
+        "docs/spec/editors.md › PDF ribbon (Files dropped on Home's PDF card open a new PDF tab)",
+        "apps/pdf/src/app/add-files/model.ts DEFAULT_OPTIONS (imagePage 'fit')",
+        "docs/spec/editors.md › PDF ribbon (Insert mode)",
+        "apps/pdf/src/locales/en.json addFiles.atStart, addFiles.atEnd, addFiles.before, addFiles.after"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I combine several JPGs into one PDF?",
+      "a": "Add them all in the Combine files dialog and press Create PDF. Each photo becomes one page, in the order of the list.",
+      "src": [
+        "docs/spec/editors.md › PDF ribbon (Add files dialog)",
+        "apps/pdf/src/locales/en.json addFiles.create"
+      ]
+    },
+    {
+      "q": "Does converting JPG to PDF reduce the quality?",
+      "a": "No. The JPG data goes into the PDF unchanged. If the PDF is too large to send, use Home › Compress afterwards.",
+      "src": [
+        "apps/pdf/src/engine/convert/imagesToPdf.ts (JPEG passthrough)",
+        "apps/pdf/src/locales/en.json ribbon.hints.compress, dialogs.compress.medium"
+      ]
+    },
+    {
+      "q": "Can I mix photos with other files?",
+      "a": "Yes. The same dialog takes PDFs, PNG, GIF, BMP and WebP pictures, Word, Excel and PowerPoint files, HTML, Markdown and blank pages, in any order.",
+      "src": [
+        "docs/spec/editors.md › PDF ribbon (Add files dialog)",
+        "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS"
+      ]
+    },
+    {
+      "q": "Why is my page so large?",
+      "a": "With Fit the picture, the page takes the photo's size. Choose A4 or Letter in the dialog to get a normal paper size.",
+      "src": [
+        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/heic-to-jpg",
+    "convert/pdf-to-jpg",
+    "convert/webp-to-pdf",
+    "formats/jpg",
+    "formats/pdf"
+  ]
+}

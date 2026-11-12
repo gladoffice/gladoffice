@@ -1,0 +1,51 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The text pack's Text options (docs/spec/picture-editor.md, Full picture editor → Text):
+     orientation, stroke and shadow; loaded when the Text tool is first chosen. -->
+<script lang="ts">
+  import type { ExtraOptionsProps } from '../tools/context'
+  import { textDefaults, VERTICAL_CSS, type TextExtra } from './extra'
+
+  let { ctx, text }: ExtraOptionsProps = $props()
+  // the settings stay in the editor's text box from one choice of the tool to the next
+  $effect.pre(() => {
+    for (const [key, value] of Object.entries(textDefaults)) if (!(key in text.extra)) text.extra[key] = value
+  })
+  const extra = $derived(text.extra as unknown as TextExtra)
+
+  function orient(vertical: boolean) {
+    text.extra.vertical = vertical
+    text.css = vertical ? VERTICAL_CSS : ''
+  }
+</script>
+
+<label
+  >{ctx.t('textOrientation')}
+  <select value={extra.vertical ? 'vertical' : 'horizontal'} onchange={(e) => orient(e.currentTarget.value === 'vertical')} data-pe-text-orientation>
+    <option value="horizontal">{ctx.t('horizontal')}</option>
+    <option value="vertical">{ctx.t('vertical')}</option>
+  </select></label
+>
+<label>{ctx.t('stroke')} <input type="number" min="0" max="50" class="pe-number" bind:value={extra.strokeWidth} data-pe-text-stroke /></label>
+<input type="color" class="pe-text-color" title={ctx.t('strokeColor')} aria-label={ctx.t('strokeColor')} bind:value={extra.strokeColor} />
+<label><input type="checkbox" bind:checked={extra.shadow} data-pe-text-shadow /> {ctx.t('shadow')}</label>
+{#if extra.shadow}
+  <label>{ctx.t('offsetX')} <input type="number" min="-1000" max="1000" class="pe-number" bind:value={extra.shadowX} data-pe-text-shadow-x /></label>
+  <label>{ctx.t('offsetY')} <input type="number" min="-1000" max="1000" class="pe-number" bind:value={extra.shadowY} /></label>
+  <label>{ctx.t('blur')} <input type="number" min="0" max="250" class="pe-number" bind:value={extra.shadowBlur} /></label>
+  <input type="color" class="pe-text-color" title={ctx.t('shadowColor')} aria-label={ctx.t('shadowColor')} bind:value={extra.shadowColor} />
+  <label
+    >{ctx.t('opacity')} <input type="range" min="0" max="100" bind:value={extra.shadowOpacity} /><span class="pe-num">{extra.shadowOpacity}</span></label
+  >
+{/if}
+
+<style>
+  .pe-text-color {
+    width: 28px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-6, 6px);
+    background: none;
+    cursor: pointer;
+  }
+</style>
