@@ -143,7 +143,9 @@ test("Export PDF prints fixture 02's overflowing text on a second page across", 
     expect(await text(1)).toContain('Brand style guide')
     // the second page holds no cell of its own, only the tails of the long rows
     const second = await text(2)
-    expect(second).toContain('dog')
+    // the 20 pt row's whole tail, as on Excel's page 2 across (Georgia's "zy dog" alone
+    // passed while that tail lost "og": the print frame laid Calibri out in Arial)
+    expect(second).toMatch(/lazy\s*dog/)
     expect(second).not.toContain('Calibri')
   } finally {
     await task.destroy()

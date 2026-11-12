@@ -35,11 +35,13 @@
       ;(first ?? dialog).focus({ preventScroll: true })
     }
     return () => {
-      const inside = dialog.contains(document.activeElement)
+      // decided before close(): WebKit's close() of the dialog Svelte has already taken
+      // off the page hands focus back to the element focused before showModal()
+      const active = document.activeElement
+      const restore = dialog.contains(active) || active === document.body
       closing = true
       if (dialog.open) dialog.close()
-      if (opener?.isConnected && (inside || document.activeElement === document.body))
-        opener.focus({ preventScroll: true })
+      if (restore && opener?.isConnected) opener.focus({ preventScroll: true })
     }
   })
 
