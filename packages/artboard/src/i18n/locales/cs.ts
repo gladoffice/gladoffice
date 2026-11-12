@@ -2653,4 +2653,9 @@ export default {
   'There is no room for a caption at the playhead.': 'U přehrávací hlavy není místo pro titulek.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {Importován # titulek} few {Importovány # titulky} many {Importováno # titulku} other {Importováno # titulků}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

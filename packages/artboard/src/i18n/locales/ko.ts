@@ -2639,4 +2639,9 @@ export default {
     '재생 헤드 위치에 자막을 넣을 공간이 없습니다.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {자막 #개를 가져왔습니다}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

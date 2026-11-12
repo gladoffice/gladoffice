@@ -38,7 +38,7 @@ import { messageForError } from './error-message'
 import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../doc-name'
 import { errorDetails } from '@gladoffice/platform/error-report'
 import { fromTemplate, isTemplate } from '../templates'
-import { fromComposition, isComposition, type CompositionNote } from '../hyperframes'
+import { asComposition, isComposition, type CompositionNote } from '../hyperframes'
 import { downloadEditor, prefetchEditor, watchActivity } from '../prefetch'
 import { recordEditorUse } from '../editor-use'
 import {
@@ -1150,6 +1150,10 @@ function receive(tab: Tab, data: EditorToShell): void {
     void linkedTabs().then((linked) => linked.receive(tab, data))
   } else if (data.type === 'save-formats') {
     tab.saveFormats = saveFormatList(data.formats)
+  } else if (data.type === 'composition-notes') {
+    const id = tab.file?.id ?? ''
+    notifyComposition(compositionNames.get(id) ?? tab.title, data.notes)
+    compositionNames.delete(id)
   } else if (data.type === 'import-report') {
     tab.importSummary = data.summary
     // Slides rebuilds the file: the first save never overwrites it unasked, unless the
@@ -1360,6 +1364,7 @@ export async function mountInPage(
       onOpeningProgress: (shown) => receiveMounted({ type: 'opening-progress', shown }),
       onOpenFailed: (message) => receiveMounted({ type: 'failed', message }),
       onImportReport: (summary) => receiveMounted({ type: 'import-report', summary }),
+      onCompositionNotes: (notes) => receiveMounted({ type: 'composition-notes', notes }),
       request: (command) => receiveMounted({ type: 'command', command }),
       // a derived or example document opens in its own tab, as from an island
       openNew: (file, options) =>
@@ -1416,6 +1421,9 @@ async function findOpenTab(file: OfficeFile): Promise<Tab | undefined> {
 }
 
 /** what a composition's import left out, in a notice (docs/spec/video.md, 5, Import) */
+/** the name a composition had, by the id of the video file it opened as (its notice names it) */
+const compositionNames = new Map<string, string>()
+
 function notifyComposition(name: string, notes: CompositionNote[]): void {
   const text = (n: CompositionNote): string =>
     n.kind === 'script'
@@ -1451,9 +1459,9 @@ export async function openFile(
     if (template) file = await fromTemplate(opened)
     else if (await isComposition(opened)) {
       template = true
-      const { file: video, notes } = await fromComposition(opened)
-      file = video
-      notifyComposition(opened.name, notes)
+      // the design editor imports it as it opens and reports what it left out
+      file = asComposition(opened)
+      compositionNames.set(file.id, opened.name)
     }
   } catch (error) {
     notify(() => t('openNamedFailed', { name: opened.name, error: messageForError(error) }), true)
@@ -1472,7 +1480,9 @@ export async function openFile(
   const { kind, sniffed } = route
   // the bytes, not the name, chose the editor (docs/spec/conversions.md, Unknown files)
   if (sniffed)
-    notify(() => t('looksLike', { name: file.name, format: sniffed.label, app: t(`label_${kind}`) }))
+    notify(() =>
+      t('looksLike', { name: file.name, format: sniffed.label, app: t(`label_${kind}`) }),
+    )
   try {
     const recovery = await platform.autosave.get(file.id)
     if (hasRecoveryChanges(file, recovery)) {
@@ -1501,6 +1511,8 @@ export async function openFile(
       tab.named = false
       tab.saveAsFirst = true
     }
+    // a composition is a video before the editor has imported it (its tile and colour)
+    if (compositionNames.has(file.id)) tab.docKind = 'video'
     return tab
   } catch (error) {
     notify(() => t('openNamedFailed', { name: file.name, error: messageForError(error) }), true)

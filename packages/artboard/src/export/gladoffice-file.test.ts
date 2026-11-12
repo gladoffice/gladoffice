@@ -15,7 +15,15 @@ import {
 import { takeTemplate } from '../utils/take-template'
 import { createTable } from '../utils/table'
 import { styleRange } from '../text/runs'
-import type { ImageElement, LineElement, ShapeElement, TableElement, TextElement } from '../types'
+import { createMedia } from '../media/media'
+import type {
+  ImageElement,
+  LineElement,
+  MediaElement,
+  ShapeElement,
+  TableElement,
+  TextElement,
+} from '../types'
 
 describe('.glad round trip', () => {
   it('serializes and parses back an equivalent document', () => {
@@ -95,6 +103,33 @@ describe('.glad round trip', () => {
     expect(parseGladOfficeFile(serializeDoc({ ...doc, kind: 'design' })).captions).toEqual(
       doc.captions,
     )
+  })
+
+  it('a video document round-trips its media clips; malformed fields are dropped', () => {
+    const doc = createDocument({ name: 'Clip', width: 1920, height: 1080 })
+    doc.kind = 'video'
+    const media = {
+      ...createMedia({ kind: 'video', src: 'data:video/mp4;base64,AAAA', mimeType: 'video/mp4' }),
+      duration: 8000,
+      time: { start: 500, end: 3000 },
+      clip: { offset: 1200, rate: 1.5, muted: true as const, fadeIn: 200, fadeOut: 400 },
+    }
+    doc.pages[0].elements.push(media)
+    const parsed = parseGladOfficeFile(serializeDoc(doc))
+    expect(parsed.pages[0].elements[0]).toMatchObject({
+      duration: 8000,
+      time: { start: 500, end: 3000 },
+      clip: media.clip,
+    })
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.pages[0].elements[0].clip = { rate: 'fast', offset: -5, muted: 'yes' }
+    raw.pages[0].elements[0].duration = -1
+    const bad = parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements[0] as MediaElement
+    expect(bad.clip).toBeUndefined()
+    expect(bad.duration).toBeUndefined()
+    // a design keeps the clip it carries
+    const design = parseGladOfficeFile(serializeDoc({ ...doc, kind: 'design' }))
+    expect((design.pages[0].elements[0] as MediaElement).clip).toEqual(media.clip)
   })
 
   it('every page transition, Morph included, survives saving and reopening', () => {

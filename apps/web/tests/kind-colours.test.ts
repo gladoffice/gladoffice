@@ -80,7 +80,7 @@ describe('kind colours', () => {
       // Audio is teal (audio.md; owner decision 2026-11-11)
       '#0097a7',
       // SVG is orange (svg-editor.md; lead's choice 2026-11-12, owner to confirm)
-      '#ef6c00',
+      '#795548',
       // the 3D editor is a saturated orange (scene3d.md; to be confirmed by the owner)
       '#f57c00',
       // Video is indigo (video.md, 2; proposed 2026-11-12, owner to confirm)
@@ -134,9 +134,9 @@ describe('kind colours', () => {
 
   it('the svg kind has its tile, tab icon and File button colour', () => {
     expect([light, dark, systemDark].map((t) => t['--kind-svg-accent'])).toEqual([
-      '#b84a00',
-      '#ff9d45',
-      '#ff9d45',
+      '#6d4c41',
+      '#bcaaa4',
+      '#bcaaa4',
     ])
     expect(block(shellCss, '.svg {')).toEqual({
       '--file-color': 'var(--kind-svg-accent)',

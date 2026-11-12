@@ -2641,4 +2641,9 @@ export default {
     '再生ヘッドの位置に字幕を入れる空きがありません。',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {字幕を#件読み込みました}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

@@ -309,6 +309,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       ...(design ? { design } : {}),
       ...(stylePicker ? { stylePicker } : {}),
       ...(slides ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
+      ...(design
+        ? { onCompositionNotes: (notes) => send({ type: 'composition-notes', notes }) }
+        : {}),
       onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
       onTitle: (title: string) => send({ type: 'title', title }),
       onDocKind: (kind) => send({ type: 'doc-kind', kind }),

@@ -10,6 +10,7 @@
   import IconBtn from '../ui/IconBtn.svelte'
   import NumberField from '../ui/NumberField.svelte'
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
+  import { isVideo } from '../../video/model'
 
   /**
    * The media toolbar (docs/spec/editors.md, Video and audio): play here, loop, start
@@ -74,4 +75,11 @@
   >
     <Icon icon={ImagePlus} size={15} />
   </IconBtn>
+{/if}
+{#if isVideo(editor.doc)}
+  <!-- a video's clip settings (docs/spec/video.md, 11), loaded only in a video document -->
+  {#await import('../video/ClipFields.svelte') then fields}
+    <ToolbarDivider />
+    <fields.default {el} />
+  {/await}
 {/if}

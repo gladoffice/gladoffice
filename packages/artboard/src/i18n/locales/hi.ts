@@ -2647,4 +2647,9 @@ export default {
   'There is no room for a caption at the playhead.': 'प्लेहेड पर कैप्शन के लिए जगह नहीं है।',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {# कैप्शन आयात किया गया} other {# कैप्शन आयात किए गए}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

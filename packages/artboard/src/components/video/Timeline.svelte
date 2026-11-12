@@ -2,11 +2,12 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte'
   import { ChevronDown, ChevronUp, Magnet, Pause, Play, SkipBack, ZoomIn, ZoomOut } from 'lucide'
-  import { editor } from '../../store/editorStore.svelte'
+  import { editor, findElement } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import type { AudioClip } from '../../types'
-  import { SCENE_MAX, SCENE_MIN, sceneLength } from '../../video/model'
-  import { setSceneLength } from '../../video/ops'
+  import { SCENE_MAX, SCENE_MIN, sceneLength, videoLength } from '../../video/model'
+  import { setSceneLength, splitMedia } from '../../video/ops'
+  import { placeMedia } from '../../video/media-clip'
   import { audioLanes, sceneBlocks, sceneRows } from '../../video/rows'
   import NumberField from '../ui/NumberField.svelte'
   import Icon from '../ui/Icon.svelte'
@@ -145,6 +146,28 @@
   }
   const toggle = () => (timeline.playing ? timeline.pause() : timeline.play())
 
+  // a video or audio element added to the scene takes its time from the playhead (video.md, 11)
+  $effect(() => {
+    editor.placeAdded = (page, added, d) => {
+      const block = sceneBlocks(d).find((b) => b.page.id === page.id)
+      const local = block ? timeline.playhead - block.start : 0
+      placeMedia(page, added, {
+        playhead: local >= 0 && block && local < block.length ? local : 0,
+        total: videoLength(d),
+      })
+    }
+    return () => {
+      editor.placeAdded = null
+    }
+  })
+
+  /** S: split the selected video or audio element at the playhead (video.md, 11) */
+  function splitSelected(): boolean {
+    const [id, more] = editor.selection
+    if (!id || more || findElement(editor.page, id)?.type !== 'media') return false
+    return splitMedia(id, timeline.playhead - offset) !== null
+  }
+
   // Space plays and pauses (never while a text caret is in the canvas); Esc leaves the preview
   $effect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -157,6 +180,15 @@
         e.preventDefault()
         e.stopPropagation()
         toggle()
+      } else if (
+        (e.key === 's' || e.key === 'S') &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        splitSelected()
+      ) {
+        e.preventDefault()
+        e.stopPropagation()
       } else if (e.key === 'Escape' && timeline.previewing) {
         e.preventDefault()
         e.stopPropagation()

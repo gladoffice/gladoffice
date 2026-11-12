@@ -28,7 +28,7 @@
   import { ensureDocumentFonts, fontsSettled } from '../../fonts/loader'
   import { kindFamily, pageHeight } from '../../utils/pages'
   import { frameCount, gifEstimate, outputSize, planVideo } from '../../export/video/plan'
-  import { planAudio } from '../../export/video/audio-plan'
+  import { isVideo } from '../../video/model'
   import type { DocKind, Page } from '../../types'
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, errorToast, toast } from '../overlays.svelte'
@@ -194,7 +194,15 @@
   const plan = $derived(
     animated ? planVideo(doc, { pages: videoPages, perPage: Number(perPage) * 1000 }) : null,
   )
-  const soundOn = $derived(soundChoice ?? (!!plan && planAudio(doc, plan).length > 0))
+  /** the sound planner, loaded with Video or GIF (never in an editor's first open: video.md, 2) */
+  let audioPlan = $state.raw<typeof import('../../export/video/audio-plan') | null>(null)
+  const loadAudioPlan = async () => (audioPlan ??= await import('../../export/video/audio-plan'))
+  $effect(() => {
+    if (animated && !audioPlan) void loadAudioPlan().catch(() => undefined)
+  })
+  const soundOn = $derived(
+    soundChoice ?? (!!plan && !!audioPlan && audioPlan.planAudio(doc, plan).length > 0),
+  )
   const videoOptions = $derived({
     format: format === 'gif' ? ('gif' as const) : container,
     resolution:
@@ -343,8 +351,10 @@
     if (exporting) return
     format = f
     failure = null
-    // PDFs and Word files are usually the whole document
-    if ((f === 'pdf' || f === 'docx') && multiPage) range = 'all'
+    // PDFs and Word files are usually the whole document, and a video document's video is all
+    // its scenes (its audio clips are on the whole video's clock: docs/spec/video.md, 4)
+    const whole = f === 'pdf' || f === 'docx' || (isVideo(doc) && (f === 'video' || f === 'gif'))
+    if (whole && multiPage) range = 'all'
   }
 
   /** hand an export to the host to save; false when the user closed the save dialog */
@@ -432,7 +442,11 @@
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'video' || format === 'gif') {
         // the encoder and its worker load on demand
-        const { exportVideo } = await import('../../export/video')
+        const [{ exportVideo }] = await Promise.all([
+          import('../../export/video'),
+          // Sound's default reads the planner: an export started before it loaded keeps it
+          loadAudioPlan(),
+        ])
         videoAbort = new AbortController()
         frames = { done: 0, total: summary?.frames ?? 0, realtime: false }
         const out = await exportVideo(doc, videoOptions, {

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // HyperFrames compositions opened from the shell (docs/spec/video.md, 5, Import): an `.html`
-// or `.zip` with a composition root opens as a new video document; every other file keeps
-// its routing and never loads the import.
+// or `.zip` with a composition root opens as a new video document, which the design editor
+// imports as it opens (the shell loads none of the import); every other file keeps its
+// routing.
 import { strToU8, zipSync } from 'fflate'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { OfficeFile } from '@gladoffice/platform'
@@ -27,25 +28,10 @@ const f = vi.hoisted(() => ({
     get: vi.fn(async () => undefined),
   },
   notify: vi.fn(),
-  importHyperFrames: vi.fn(async (file: Blob & { name?: string }) => ({
-    doc: {
-      id: 'doc',
-      name: file.name,
-      kind: 'video',
-      width: 1920,
-      height: 1080,
-      pages: [{ id: 'p', elements: [] }],
-    },
-    notes: [{ kind: 'script', gsap: true }],
-  })),
 }))
 vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
   platform: { settings: f.settings, autosave: f.autosave, files: f.files },
-}))
-vi.mock('@gladoffice/artboard/hyperframes', () => ({ importHyperFrames: f.importHyperFrames }))
-vi.mock('@gladoffice/artboard/model', () => ({
-  serializeDoc: (doc: object) => JSON.stringify({ ...doc, schema: 3 }),
 }))
 vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
 vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
@@ -94,22 +80,28 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-/** a new, unnamed video document whose first save asks where */
-function expectNewVideo(tab: Awaited<ReturnType<typeof workspace.openFile>>, name: string) {
+/**
+ * A new, unnamed video document whose first save asks where: the design editor gets the
+ * composition's own bytes and type, and imports it as it opens
+ */
+function expectNewVideo(
+  tab: Awaited<ReturnType<typeof workspace.openFile>>,
+  name: string,
+  bytes: Uint8Array,
+  mimeType: string,
+) {
   expect(tab).toMatchObject({ kind: 'design', docKind: 'video', named: false, saveAsFirst: true })
-  expect(tab!.file?.name).toBe(name)
-  expect(JSON.parse(new TextDecoder().decode(tab!.file!.bytes))).toMatchObject({ kind: 'video' })
+  expect(tab!.file).toMatchObject({ name, mimeType })
+  expect([...tab!.file!.bytes]).toEqual([...bytes])
 }
 
 it('an html file with a composition root opens as a video document', async () => {
   const tab = await workspace.openFile(
     file('harbour-title.html', strToU8(composition), 'text/html'),
   )
-  expectNewVideo(tab, 'harbour-title.glad')
-  expect(f.importHyperFrames).toHaveBeenCalledTimes(1)
-  // what the import left out is named in a notice
-  const message = f.notify.mock.calls.at(-1)![0] as () => string
-  expect(message()).toBe('compositionLeftOut harbour-title.html compositionScriptedMotion')
+  expectNewVideo(tab, 'harbour-title.glad', strToU8(composition), 'text/html')
+  // the notice of what the import left out follows the editor's report (E2E)
+  expect(f.notify).not.toHaveBeenCalled()
 })
 
 it('an ordinary html file opens as before', async () => {
@@ -120,7 +112,6 @@ it('an ordinary html file opens as before', async () => {
   expect((await workspace.openFile(file('late.htm', strToU8(late))))?.kind).toBe('code')
   // a composition's markup in another kind of file is not looked at
   expect((await workspace.openFile(file('notes.md', strToU8(composition))))?.kind).toBe('code')
-  expect(f.importHyperFrames).not.toHaveBeenCalled()
 })
 
 it('a zip with a composition index opens as a video document', async () => {
@@ -132,9 +123,10 @@ it('a zip with a composition index opens as a video document', async () => {
     expectNewVideo(
       await workspace.openFile(file(`harbour-${level}.zip`, zip)),
       `harbour-${level}.glad`,
+      zip,
+      'application/zip',
     )
   }
-  expect(f.importHyperFrames).toHaveBeenCalledTimes(2)
   // an ordinary zip keeps its routing: no index page, or an index without a root
   for (const parts of [
     { 'notes.txt': strToU8(composition) },
@@ -144,5 +136,4 @@ it('a zip with a composition index opens as a video document', async () => {
     const tab = await workspace.openFile(file(`plain-${Object.keys(parts)[0]}.zip`, zipSync(parts)))
     expect(tab?.kind).toBe('archive')
   }
-  expect(f.importHyperFrames).toHaveBeenCalledTimes(2)
 })

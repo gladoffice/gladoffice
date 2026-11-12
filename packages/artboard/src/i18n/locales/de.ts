@@ -2690,4 +2690,9 @@ export default {
     'An der Abspielposition ist kein Platz für einen Untertitel.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {# Untertitel importiert} other {# Untertitel importiert}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

@@ -7,6 +7,7 @@ import { samplePage } from '../../animation/sample'
 import { buildTimeline } from '../../animation/timeline'
 import { documentSeed } from '../../animation/random'
 import { frameTime, frameCount, pageTexts, planVideo } from './plan'
+import { splitLayers } from './split'
 import {
   IDENTITY,
   clipTime,
@@ -132,6 +133,37 @@ describe('clipTime', () => {
     expect(clipTime(t, clicks, 'v', 1500)).toBe(1)
     expect(clipTime(t, clicks, 'v', 3000)).toBe(2)
     expect(clipTime(t, clicks, 'v', 4100)).toBeNull()
+  })
+})
+
+describe('clips in a video', () => {
+  it("the export draws the clip's frame for each time", () => {
+    const page: Page = {
+      ...createPage(),
+      elements: [
+        {
+          id: 'v',
+          type: 'media',
+          kind: 'video',
+          src: 'data:video/webm;base64,',
+          mimeType: 'video/webm',
+          x: 0,
+          y: 0,
+          width: 100,
+          height: 100,
+          rotation: 0,
+          time: { start: 1000, end: 4000 },
+          clip: { offset: 2000, rate: 0.5 },
+        } as never,
+      ],
+    }
+    const t = buildTimeline(page, { width: 1920, height: 1080, seed: '', video: true })
+    expect(clipTime(t, [], 'v', 500)).toBeNull()
+    expect(clipTime(t, [], 'v', 1000)).toBe(2)
+    expect(clipTime(t, [], 'v', 3000)).toBe(3)
+    // held at its end (the element is not drawn from then on)
+    expect(clipTime(t, [], 'v', 5000)).toBe(3.5)
+    expect(splitLayers(page, 1920, 1080, t, []).meta.layers.some((l) => l.media === 'v')).toBe(true)
   })
 })
 

@@ -2605,4 +2605,9 @@ export default {
   'There is no room for a caption at the playhead.': 'ไม่มีที่ว่างสำหรับคำบรรยายที่หัวเล่น',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {นำเข้าคำบรรยาย # รายการแล้ว}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>
