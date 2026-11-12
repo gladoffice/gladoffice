@@ -65,12 +65,6 @@
     sounds.muted = muted
     if (!muted) sounds.prepare(nearSounds(show.doc, show.index))
   }
-  // the slide shown and the next are readied in idle time, not the whole deck at the start
-  // (docs/spec/sound-effects.md, Ready before they play)
-  $effect(() => {
-    const near = nearSounds(show.doc, show.index)
-    untrack(() => sounds.prepare(near))
-  })
   const soundByKey = $derived(documentSounds(show.doc))
   const effects = showSounds(sounds, motion, () => soundByKey)
   /** a page comes in: going forward, its own sound and its automatic steps' sounds */
@@ -211,6 +205,13 @@
       audience = null
       win.close()
     }
+  })
+  // the slide shown and the next are readied in idle time, not the whole deck at the start
+  // (docs/spec/sound-effects.md, Ready before they play); after the audience window opened,
+  // so the sounds' AudioContext is made in it while it is open
+  $effect(() => {
+    const near = nearSounds(show.doc, show.index)
+    untrack(() => sounds.prepare(near))
   })
   $effect(() => () => {
     effects.quiet()

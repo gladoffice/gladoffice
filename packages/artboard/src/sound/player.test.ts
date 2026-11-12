@@ -129,8 +129,9 @@ describe('sound player', () => {
     const { ctx, started } = fakeAudio()
     const renderSfx = vi.fn((_id: string) => new Float32Array(10))
     const idle: (() => void)[] = []
+    const made = vi.fn(() => ctx)
     const player = createSoundPlayer({
-      context: () => ctx,
+      context: made,
       sfx: async () => ({ renderSfx }) as never,
       idle: (f) => idle.push(f),
     })
@@ -141,6 +142,8 @@ describe('sound player', () => {
     // shown: page 0; it readies pop and coin in idle time, never the chime two pages on
     player.prepare(nearSounds(doc, 0))
     await settle()
+    // its AudioContext at once, in the window of the moment (the presenter's audience window)
+    expect(made).toHaveBeenCalledTimes(1)
     expect(renderSfx).not.toHaveBeenCalled()
     while (idle.length) idle.shift()!()
     await settle()

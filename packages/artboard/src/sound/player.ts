@@ -127,6 +127,10 @@ export function createSoundPlayer(options: SoundPlayerOptions = {}): SoundPlayer
     prepare(sounds) {
       if (player.muted) return
       const list = [...sounds]
+      if (!list.length) return
+      // the context now, in the window of the moment (the presenter's audience window); only
+      // the rendering and decoding wait for idle time
+      audio()
       idle(() => {
         if (!player.muted) for (const s of list) if (isEffectSound(s)) void buffer(s)
       })
