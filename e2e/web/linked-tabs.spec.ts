@@ -280,7 +280,7 @@ test('a voice clip edited in a linked Audio tab plays the shorter sound on the p
   await page.mouse.up()
   await root.getByRole('button', { name: 'Cut', exact: true }).click()
   await page.keyboard.press('Control+s')
-  await expect(page.locator('#notices')).toContainText('Sound updated from its editing tab')
+  await expect(page.locator('#notices')).toContainText('Audio updated from its editing tab')
   await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute('title', /Unsaved/)
 
   // back on the page: the same clip plays about one second

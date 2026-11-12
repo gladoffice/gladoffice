@@ -152,9 +152,9 @@ its code loads on the first click, so nothing of it is in the design editor's fi
 - **Save** in the linked tab writes the sound back into the clip as one undoable change
   there: the clip's bytes and type become the saved file's (Save writes the file's own
   format, Formats above), and everything else stays: its name, place, volume, Loop, its
-  Play effect and its `music` record. The host's notice says "Sound updated from its
+  Play effect and its `music` record. The host's notice says "Audio updated from its
   editing tab", with Undo.
-- **The clip is gone** (deleted, or its page): Save says "The sound is no longer in
+- **The clip is gone** (deleted, or its page): Save says "The audio is no longer in
   <document>" and offers Save As; undoing the deletion makes Save work again (the link
   is to the element's id).
 - **The host is closed**, **Save As**, the chip and the title are the shell's (shell.md,
