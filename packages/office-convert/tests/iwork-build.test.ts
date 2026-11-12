@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A packaged converter (tools/lo-wasm/package.mjs, the folder GLADOFFICE_CONVERT_DIR names)
-// lists in `reads` only the Apple formats its modules can open: the module's WebAssembly
+// lists in `reads` only the open-only formats (Apple, Visio, Publisher) its modules can open: the module's WebAssembly
 // holds that format's import filter (docs/spec/viewers.md, More formats). Skipped without
 // a packaged converter.
 import { readFileSync } from 'node:fs'
@@ -14,9 +14,12 @@ const FILTERS: Record<OpenOnlyFormat, [ConvertModule, string]> = {
   pages: ['writer', 'PagesImportFilter'],
   numbers: ['calc', 'NumbersImportFilter'],
   key: ['impress', 'KeynoteImportFilter'],
+  vsdx: ['impress', 'VisioImportFilter'],
+  vsd: ['impress', 'VisioImportFilter'],
+  pub: ['impress', 'MSPUBImportFilter'],
 }
 
-it.skipIf(!dir)('the packaged converter reads each Apple format it lists', () => {
+it.skipIf(!dir)('the packaged converter reads each open-only format it lists', () => {
   const manifest = JSON.parse(readFileSync(join(dir!, 'manifest.json'), 'utf8')) as Manifest
   for (const format of manifest.reads ?? []) {
     const [module, filter] = FILTERS[format]
