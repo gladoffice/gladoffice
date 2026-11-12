@@ -541,8 +541,8 @@ export default {
   'bones.ikDrivenTrack':
     'Řešeno pomocí IK: tato rotační stopa je ignorována, dokud omezení existuje',
   'bones.showBones': 'Zobrazit kosti',
-  'bones.load.malformedBones': 'Ignored malformed “project.bones”.',
-  'bones.load.malformedBone': 'Ignored malformed bone “{id}”.',
-  'bones.load.malformedIk': 'Ignored malformed “project.ik”.',
-  'bones.load.malformedIkConstraint': 'Ignored malformed IK constraint {index}.',
+  'bones.load.malformedBones': 'Chybně utvořené „project.bones“ bylo ignorováno.',
+  'bones.load.malformedBone': 'Chybně utvořená kost „{id}“ byla ignorována.',
+  'bones.load.malformedIk': 'Chybně utvořené „project.ik“ bylo ignorováno.',
+  'bones.load.malformedIkConstraint': 'Chybně utvořené omezení IK {index} bylo ignorováno.',
 } satisfies Record<EnglishKey, string>
