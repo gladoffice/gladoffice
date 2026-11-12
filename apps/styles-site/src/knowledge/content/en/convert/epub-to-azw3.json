@@ -1,0 +1,69 @@
+{
+  "title": "Convert EPUB to AZW3 for Kindle free, no upload | GladOffice",
+  "description": "Convert EPUB books to AZW3 in your browser and copy them to your Kindle by cable. Free, no upload, no account. Chapters, contents and cover kept.",
+  "h1": "Convert EPUB to AZW3 for Kindle",
+  "lead": "Turn an EPUB into an AZW3 file that a Kindle opens when you copy it over by cable. The conversion runs in your browser, so the book stays on your device.",
+  "app": "ebook",
+  "why": {
+    "h2": "Why convert EPUB to AZW3",
+    "text": "Kindle devices do not read EPUB files copied to them by cable, but they do read AZW3. Amazon's Send to Kindle service accepts EPUB, but it sends your book to Amazon and converts it there.",
+    "src": ["docs/spec/viewers.md › E-book › Save As › AZW3", "general: Amazon Send to Kindle supported file types"]
+  },
+  "steps": [
+    { "title": "Open the E-book app", "text": "Press **Open E-book** on this page. GladOffice asks for a book.", "src": ["docs/spec/viewers.md › The viewer frame"] },
+    { "title": "Choose your EPUB", "text": "Pick the `.epub` file, or drop it on the GladOffice window. The book opens for reading.", "src": ["docs/spec/viewers.md › Shell", "apps/web/src/file-kind.ts ebook"] },
+    { "title": "Save as AZW3", "text": "Choose File › Save As and pick **Kindle E-book (.azw3)**.", "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormat_azw3"] },
+    { "title": "Copy it to the Kindle", "text": "Save the file, connect the Kindle by USB and copy the `.azw3` into its `documents` folder. The EPUB stays open and unchanged.", "src": ["docs/spec/viewers.md › The viewer frame", "general: Kindle USB file transfer, documents folder"] }
+  ],
+  "kept": [
+    { "text": "The chapters with their text, headings and the book's stylesheets.", "src": ["packages/ebook/src/kf8-write.ts", "packages/ebook/tests/kf8-write.test.ts the text records decompress to the chapters"] },
+    { "text": "The table of contents, and links from one chapter to another.", "src": ["packages/ebook/src/kf8-write.ts", "packages/ebook/tests/kf8-write.test.ts our AZW3 reads back with the same chapters, contents and cover"] },
+    { "text": "The cover, so the Kindle shows it in the library.", "src": ["packages/ebook/src/kf8-write.ts exthRecords", "docs/spec/viewers.md › E-book › Save As › AZW3"] },
+    { "text": "Title, authors, publisher, description, date and language.", "src": ["packages/ebook/src/kf8-write.ts exthRecords"] },
+    { "text": "JPEG, PNG, GIF and SVG pictures as they are.", "src": ["packages/ebook/src/convert/azw3.ts KINDLE_PICTURES"] }
+  ],
+  "changes": [
+    { "text": "WebP, AVIF and BMP pictures are redrawn as PNG, because Kindles do not show them.", "src": ["packages/ebook/src/convert/azw3.ts asPng"] },
+    { "text": "Fonts embedded in the EPUB are left out; the Kindle uses its own fonts.", "src": ["packages/ebook/src/kf8-write.ts writeKf8"] },
+    { "text": "Scripts, forms, audio, video and embedded frames are removed, and pictures the book loads from the web are left out.", "src": ["packages/ebook/src/convert/model.ts DROP, toModel", "docs/spec/viewers.md › Rules for every viewer"] },
+    { "text": "The book is marked as an e-book (`EBOK`), so a Kindle lists it under Books, not Documents.", "src": ["packages/ebook/src/kf8-write.ts exthRecords 501"] }
+  ],
+  "sections": [
+    {
+      "h2": "How the AZW3 is made",
+      "paragraphs": [
+        "GladOffice has its own KF8 writer, which loads only when you choose AZW3. It writes the format Kindles read from their `documents` folder: a Palm database with MOBI and EXTH headers, compressed text records, indexes for the chapters and the contents, and the pictures. The tests check its output by reading it back with the reader's own MOBI reader. A check on a real Kindle device is still open."
+      ],
+      "src": ["docs/spec/viewers.md › E-book › Save As › AZW3", "packages/ebook/tests/kf8-write.test.ts", "TODO.md Kindle check"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I convert an EPUB I bought in a store?",
+      "a": "Not when it has DRM. GladOffice refuses protected books with \"This book is protected (DRM) and cannot be opened\". An EPUB whose only protection is font obfuscation opens normally.",
+      "src": ["packages/ebook/src/drm.ts refusal", "packages/ebook/tests/drm.test.ts an EPUB with only obfuscated fonts opens"]
+    },
+    {
+      "q": "Will the book show under Books on my Kindle?",
+      "a": "Yes, that is the intent: the AZW3 carries the document type `EBOK`, which Kindles list under Books, and an ASIN made from the book's identifier so the cover thumbnail stays.",
+      "src": ["packages/ebook/src/kf8-write.ts exthRecords", "docs/spec/viewers.md › E-book › Save As › AZW3"]
+    },
+    {
+      "q": "Why not use Send to Kindle?",
+      "a": "You can, if you are happy for the book to go to Amazon: the service accepts EPUB and converts it on Amazon's servers. Converting to AZW3 here and copying by cable keeps the book between your computer and your Kindle.",
+      "src": ["general: Amazon Send to Kindle", "docs/spec/viewers.md › Rules for every viewer"]
+    },
+    {
+      "q": "Are my highlights and notes in the AZW3?",
+      "a": "No. Bookmarks, highlights and notes you make in the E-book app are kept in your browser, not in the book file, so they are not part of any converted file.",
+      "src": ["docs/spec/viewers.md › The viewer frame", "docs/spec/viewers.md › E-book"]
+    },
+    {
+      "q": "Can I convert MOBI or FB2 to AZW3 the same way?",
+      "a": "Yes. Any book the E-book app opens can be saved as AZW3; see [MOBI to AZW3](convert/mobi-to-azw3) and [CBZ to AZW3](convert/cbz-to-azw3).",
+      "src": ["packages/ebook/src/convert/index.ts bookConverters"]
+    },
+    { "shared": "uploaded" }
+  ],
+  "related": ["convert/mobi-to-azw3", "convert/azw3-to-epub", "convert/epub-to-pdf", "convert/epub-to-docx", "formats/azw3", "formats/epub"]
+}
