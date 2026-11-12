@@ -19,12 +19,14 @@ import type {
 } from '../model/types'
 import {
   createSvgSerializationContext,
+  fontStyle,
   formatSvgNumber,
   serializeAttributes,
   serializeGradientDefinitions,
   serializeNodeElement,
   serializeSvgRoot,
   type SvgSerializationContext,
+  type SvgText,
 } from './svg-serialization'
 
 const TRANSFORM_PROPERTIES = ['x', 'y', 'rotation', 'scaleX', 'scaleY'] as const
@@ -565,9 +567,10 @@ function renderNode(
 
 export function exportAnimatedSvg(
   project: Project,
-  opts: { loop: boolean; metadata?: string },
+  /** `text`: fonts embedded or text as outlines (io/svg-text-export.ts) */
+  opts: { loop: boolean; metadata?: string; text?: SvgText },
 ): string {
-  const context = createSvgSerializationContext(project)
+  const context = createSvgSerializationContext(project, { outlines: opts.text?.outlines })
   const reachableIds = new Set(context.reachable.map((node) => node.id))
   const tracksByNode = new Map<string, Map<AnimatableProperty, AnimTrack>>()
   for (const sourceTrack of project.tracks) {
@@ -652,5 +655,10 @@ export function exportAnimatedSvg(
   const content = project.rootIds
     .map((id) => renderNode(id, context, animatedNodes, boneGroups, new Set()))
     .join('')
-  return serializeSvgRoot(project, `${style}${gradients}`, content, opts.metadata)
+  return serializeSvgRoot(
+    project,
+    `${fontStyle(opts.text)}${style}${gradients}`,
+    content,
+    opts.metadata,
+  )
 }

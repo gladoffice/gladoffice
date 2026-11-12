@@ -340,6 +340,17 @@ export default {
     'Ce navigateur ne peut pas écrire de MP4 ; la vidéo a donc été enregistrée au format WebM.',
   'export.video.fallbackMp4':
     'Ce navigateur ne peut pas écrire de WebM ; la vidéo a donc été enregistrée au format MP4.',
+  'export.text': 'Texte',
+  'export.text.embed': 'Intégrer les polices',
+  'export.text.embedHint': 'Le texte reste du texte et s’affiche correctement partout.',
+  'export.text.outline': 'Convertir en contours',
+  'export.text.outlineHint':
+    'S’affiche correctement partout, mais n’est plus modifiable en tant que texte.',
+  'export.text.names': 'Noms de polices uniquement',
+  'export.text.namesHint':
+    'Fichier le plus léger. Peut s’afficher différemment là où la police est absente.',
+  'export.text.notCarried':
+    'Conservées sous forme de noms de polices, donc d’autres appareils peuvent afficher une autre police : {fonts}',
 
   'toast.notifications': 'Notifications',
   'toast.dismiss': 'Fermer la notification',

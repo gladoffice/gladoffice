@@ -338,6 +338,16 @@ export default {
     'Trình duyệt này không thể ghi MP4 nên video đã được lưu dưới dạng WebM.',
   'export.video.fallbackMp4':
     'Trình duyệt này không thể ghi WebM nên video đã được lưu dưới dạng MP4.',
+  'export.text': 'Văn bản',
+  'export.text.embed': 'Nhúng phông chữ',
+  'export.text.embedHint': 'Văn bản vẫn là văn bản và hiển thị đúng ở mọi nơi.',
+  'export.text.outline': 'Chuyển thành đường viền',
+  'export.text.outlineHint':
+    'Hiển thị đúng ở mọi nơi, nhưng không còn chỉnh sửa được dưới dạng văn bản.',
+  'export.text.names': 'Chỉ tên phông chữ',
+  'export.text.namesHint': 'Tệp nhỏ nhất. Có thể trông khác ở nơi thiếu phông chữ.',
+  'export.text.notCarried':
+    'Giữ dưới dạng tên phông chữ, nên thiết bị khác có thể hiển thị phông chữ khác: {fonts}',
 
   'toast.notifications': 'Thông báo',
   'toast.dismiss': 'Đóng thông báo',

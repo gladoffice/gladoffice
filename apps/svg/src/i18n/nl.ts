@@ -339,6 +339,15 @@ export default {
     'Deze browser kan geen MP4 schrijven, dus de video is opgeslagen als WebM.',
   'export.video.fallbackMp4':
     'Deze browser kan geen WebM schrijven, dus de video is opgeslagen als MP4.',
+  'export.text': 'Tekst',
+  'export.text.embed': 'Lettertypen insluiten',
+  'export.text.embedHint': 'Tekst blijft tekst en ziet er overal goed uit.',
+  'export.text.outline': 'Omzetten naar contouren',
+  'export.text.outlineHint': 'Ziet er overal goed uit, maar is niet meer als tekst te bewerken.',
+  'export.text.names': 'Alleen lettertypenamen',
+  'export.text.namesHint': 'Kleinste bestand. Kan er anders uitzien waar het lettertype ontbreekt.',
+  'export.text.notCarried':
+    'Bewaard als lettertypenamen, dus andere apparaten tonen mogelijk een ander lettertype: {fonts}',
 
   'toast.notifications': 'Meldingen',
   'toast.dismiss': 'Melding sluiten',

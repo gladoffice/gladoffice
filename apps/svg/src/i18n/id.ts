@@ -336,6 +336,16 @@ export default {
     'Browser ini tidak dapat menulis MP4, sehingga video disimpan sebagai WebM.',
   'export.video.fallbackMp4':
     'Browser ini tidak dapat menulis WebM, sehingga video disimpan sebagai MP4.',
+  'export.text': 'Teks',
+  'export.text.embed': 'Sematkan font',
+  'export.text.embedHint': 'Teks tetap berupa teks dan tampil benar di mana saja.',
+  'export.text.outline': 'Ubah menjadi kontur',
+  'export.text.outlineHint':
+    'Tampil benar di mana saja, tetapi tidak lagi dapat diedit sebagai teks.',
+  'export.text.names': 'Nama font saja',
+  'export.text.namesHint': 'File terkecil. Bisa tampak berbeda jika font tidak ada.',
+  'export.text.notCarried':
+    'Disimpan sebagai nama font, sehingga perangkat lain mungkin menampilkan font yang berbeda: {fonts}',
 
   'toast.notifications': 'Notifikasi',
   'toast.dismiss': 'Tutup notifikasi',

@@ -340,6 +340,16 @@ export default {
     'Ta przeglądarka nie może zapisać MP4, więc wideo zapisano jako WebM.',
   'export.video.fallbackMp4':
     'Ta przeglądarka nie może zapisać WebM, więc wideo zapisano jako MP4.',
+  'export.text': 'Tekst',
+  'export.text.embed': 'Osadź czcionki',
+  'export.text.embedHint': 'Tekst pozostaje tekstem i wszędzie wygląda poprawnie.',
+  'export.text.outline': 'Zamień na kontury',
+  'export.text.outlineHint':
+    'Wszędzie wygląda poprawnie, ale nie można go już edytować jako tekstu.',
+  'export.text.names': 'Tylko nazwy czcionek',
+  'export.text.namesHint': 'Najmniejszy plik. Tam, gdzie brakuje czcionki, może wyglądać inaczej.',
+  'export.text.notCarried':
+    'Zachowano jako nazwy czcionek, więc inne urządzenia mogą wyświetlać inną czcionkę: {fonts}',
 
   'toast.notifications': 'Powiadomienia',
   'toast.dismiss': 'Zamknij powiadomienie',

@@ -67,6 +67,7 @@ export default {
   editor_code: 'Kód a text',
   editor_music: 'Hudba',
   editor_svg: 'SVG',
+  editor_scene3d: '3D',
   rememberDesktop: 'Zapamatovat klíče v systémové klíčence',
   rememberNoteDesktop:
     'Nezaškrtnuto: jen v paměti, smaže se při zavření GladOffice nebo obnovení tohoto okna. Zaškrtnuto: uložen v systémové klíčence (Keychain v macOS, Správce pověření ve Windows, Secret Service v Linuxu), dokud ho nezapomenete. Nikdy nepoužívejte sdílený klíč.',

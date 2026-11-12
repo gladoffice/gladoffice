@@ -12,6 +12,8 @@ import { documentLanguage } from '../../../../templates/scripts/detect-lang.mjs'
 import { inlineBlobImages } from '../html/bundle'
 import { renderPageMarkup } from '../html/render'
 import { writeComposition, zipComposition, type LossyItem } from './write'
+import { strToU8 } from 'fflate'
+import { forEachElement } from '../../utils/pages'
 
 interface HyperFramesExport {
   blob: Blob
@@ -53,10 +55,41 @@ export async function exportHyperFrames(
         }
       : {}),
   })
+  await withLiveModelClips(doc, c)
   const zip = zipComposition(c, fonts)
   return {
     blob: new Blob([zip as BlobPart], { type: 'application/zip' }),
     lossy: c.lossy,
     missingFonts: embedded.missing,
   }
+}
+
+/**
+ * A video's moving 3D models play live in the composition (docs/spec/video.md, 12): the
+ * exported website viewer (`js/model-viewer.js`) and each GLB (`media/model-n.glb`) join
+ * the zip only then. Inside a clip HyperFrames' times are the clip's own, so each model's
+ * clock starts with its clip (delay 0).
+ */
+export async function withLiveModelClips(
+  doc: ArtboardDocument,
+  c: { html: string; media: Map<string, Uint8Array> },
+) {
+  if (doc.kind !== 'video') return
+  let any = false
+  for (const page of doc.pages) forEachElement(page, (el) => void (any ||= el.type === 'model3d'))
+  if (!any) return
+  const clips = await import('../../model3d/site/clips')
+  const moving = clips.movingClips(doc).flat()
+  if (!moving.length) return
+  const glbs = clips.glbFiles(moving, 'media')
+  const html = clips.withModelClips(c.html, moving, {
+    src: glbs.src,
+    delay: () => 0,
+    script: { src: 'js/model-viewer.js' },
+  })
+  if (!html) return
+  const { viewerScript } = await import('../../model3d/site/asset')
+  c.html = html
+  for (const [path, bytes] of glbs.files) c.media.set(path, bytes)
+  c.media.set('js/model-viewer.js', strToU8(await viewerScript()))
 }

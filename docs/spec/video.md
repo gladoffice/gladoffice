@@ -292,7 +292,8 @@ export is described (no licence text needed for a format).
 
 - **Export** (Export dialog, video documents, decks and designs: "HyperFrames (HTML)",
   `export/hyperframes/write.ts`): one `index.html` in a zip with its media files
-  (`media/…`), no script and no remote URL:
+  (`media/…`), no remote URL and no script except the 3D viewer of a video with a moving 3D
+  model (section 12):
   - the root composition with the document's size and the planned duration;
   - each scene a clip `div` (`data-start`, `data-duration`, track 0, `z-index` by order),
     its background and elements as absolutely placed HTML from the HTML export's
@@ -779,8 +780,32 @@ its model's animation plays and its camera turns while it is shown.
   frame loop (`run.ts`) draws `openModelClip`'s frame at the element's size in output
   pixels in its box, in the worker (WebGL on an OffscreenCanvas) or on the page. A clip
   that cannot open draws its poster and the export's notice says so (`poster`, as for a
-  video clip that cannot be decoded). The GIF export draws it too; HyperFrames and the
-  HTML export show the poster.
+  video clip that cannot be decoded). The GIF export draws it too.
+- **HTML and HyperFrames exports** (decided 2026-11-12): a moving 3D model plays live there
+  too, with the exported websites' own viewer (`js/model-viewer.js`, the same file as
+  scene3d-embed.md's Live 3D on exported websites, `model3d/site/viewer.ts`; three.js
+  inside, no outside request). Only an export with a moving 3D model carries the viewer and
+  the GLBs (`model3d/site/clips.ts`, loaded on use): the HTML folder as `js/model-viewer.js`
+  and `assets/model-n.glb`, the single HTML file with the viewer inlined and the GLB as its
+  data URL, the HyperFrames zip as `js/model-viewer.js` and `media/model-n.glb` (the
+  composition's only script). The model's box keeps its poster, which shows before the
+  clock starts and without WebGL or script; the page's layout is unchanged (CSS).
+  - **Clock.** The box carries a CSS animation, `artboard-model3d-clock` (600 s, linear,
+    `both`), and the viewer reads its time: no clock of its own. In the HTML export the
+    deck runtime shows a scene by making its slide visible, which starts the animation, so
+    its time is the scene's; its delay is the model's clock start (`time.start`, else its
+    group's, else 0), as in the preview. In HyperFrames, which seeks CSS animations at the
+    time local to the closest `data-start` ancestor (the element's clip, else the scene's),
+    the delay is 0. Pausing the page's motion pauses it too. The clock runs 600 s (`CLOCK_MS`): a 3D
+    clip on a scene longer than 10 minutes holds its last pose after that.
+  - **Pose.** For `s` seconds on the clock the viewer plays what the 3D editor plays,
+    planned from the GLB (`model3d/site/clip-plan.ts`, checked against core's
+    `openModelClip`): the scene clip when it has keys, else the playing model clips (a plain
+    GLB its first), each trimmed, at its speed, looped or held, at `s` modulo the loop; the
+    camera is the element's turned by `turn` · `s` degrees (`turnedCamera`). The clip takes
+    no pointer input (a deck's click still turns the slide).
+  - HyperFrames' renderer must load the GLB from the zip's folder; where it cannot (or has
+    no WebGL), the frame shows the poster, as before.
 - **Budgets.** Nothing of three.js or of core (`./embed` included) is in a video's first
   open (Design's first open and the timeline's chunks): `tools/check-web-build.mjs`,
   `model3dLazyErrors`. Whether a 3D model moves is asked of artboard's at-rest copy
@@ -792,4 +817,12 @@ own with its clock`, `a still 3D model and a 3D model in a deck stay in their la
 `a 3D clip's frame is drawn at its seconds on its clock and its poster before`,
 `a 3D clip that cannot open draws its poster with the notice`, `the preview stage draws
 a moving 3D model's frame at the stage's time over its poster`, `three.js and the 3D clip
-stay out of a video's first open`.
+stay out of a video's first open`, `the exported viewer plays what the 3D editor plays, with
+the same loop`, `a model clip's time follows its trim, speed and loop`, `the clip's clock is its box's CSS
+animation, less its delay` (`model3d/site/clip-plan.test.ts`), `a moving 3D model plays in the HTML export on the
+scene's clock and a still one stays its poster` (`model3d/site/clips.test.ts`), `the
+HyperFrames export carries the viewer and the GLB only for a moving 3D model`
+(`export/hyperframes/model3d.test.ts`); in the browser (`e2e/web/video-model3d.spec.ts`): `a 3D
+model in a video plays its animation and the exported MP4's frames change`;
+(`e2e/web/video-model3d-html.spec.ts`): `a 3D model in a video plays live in the exported HTML
+file`.

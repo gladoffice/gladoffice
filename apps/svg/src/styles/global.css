@@ -2819,6 +2819,12 @@
   line-height: 1.35;
 }
 
+/* Text in exported SVGs: one choice per row, the whole row picks it */
+.gladoffice-svg .export-text-option,
+.gladoffice-svg .export-text-option input {
+  cursor: pointer;
+}
+
 /* Video tab (desktop only) */
 .gladoffice-svg .export-video-field {
   display: grid;

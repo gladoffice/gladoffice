@@ -111,16 +111,20 @@ export function sceneSphere(root: Object3D, box = bounds(root)): Sphere {
 }
 
 /** a copy of `camera` in world space with the picture's aspect, or a framing of the scene */
-function renderCamera(camera: Camera | null | undefined, sphere: Sphere, aspect: number): Camera {
+export function renderCamera(
+  camera: Camera | null | undefined,
+  sphere: Sphere,
+  aspect: number,
+): Camera {
   if (!camera) {
     const r = sphere.radius
+    // the sphere fits the narrower field of view with a tenth to spare, as the 3D model
+    // element frames its model (embed's fitCamera)
+    const vertical = (45 * Math.PI) / 180
+    const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * (aspect > 0 ? aspect : 1))
+    const distance = (r / Math.sin(Math.min(vertical, horizontal) / 2)) * 1.1
     const view = new PerspectiveCamera(45, aspect, r / 100, r * 100)
-    view.position.copy(sphere.center).add(
-      RIG.view
-        .clone()
-        .normalize()
-        .multiplyScalar(r * 2.6),
-    )
+    view.position.copy(sphere.center).add(RIG.view.clone().normalize().multiplyScalar(distance))
     view.lookAt(sphere.center)
     view.updateMatrixWorld(true)
     return view

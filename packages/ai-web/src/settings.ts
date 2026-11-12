@@ -334,6 +334,7 @@ export const INSTRUCTION_EDITORS = [
   'code',
   'music',
   'svg',
+  'scene3d',
 ] as const
 export type InstructionEditor = (typeof INSTRUCTION_EDITORS)[number]
 /** The longest instructions one editor keeps. */

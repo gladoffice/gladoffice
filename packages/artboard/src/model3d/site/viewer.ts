@@ -6,8 +6,14 @@
  * once it comes near the window: the GLB from the site itself, a transparent canvas over
  * the poster, the element's camera as the start, the editor's neutral rig. The box's size
  * is the page's CSS; the canvas only follows it.
+ *
+ * A `[data-model3d-clip]` box is a video's 3D clip (docs/spec/video.md, 12): it plays the
+ * model's animation and turn on the page's own clock, the box's `artboard-model3d-clock`
+ * CSS animation, which the deck runtime starts with the scene and HyperFrames seeks; before
+ * the clock starts, without WebGL or without script, the poster shows.
  */
 import {
+  AnimationMixer,
   DirectionalLight,
   Group,
   HemisphereLight,
@@ -21,6 +27,8 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { Model3dCamera } from '../../types'
 import { orbitEye } from '../camera'
+import { turnedCamera } from '@gladoffice/scene3d-core/embed'
+import { actionTime, clipPlan, clockSeconds, loopTime } from './clip-plan'
 import { createOrbit, drag, key, rest, spread, step, zoom } from './orbit'
 
 interface ViewConfig {
@@ -28,11 +36,13 @@ interface ViewConfig {
   radius: number
   matrix?: number[]
   autoRotate?: boolean
+  /** a video's 3D clip: degrees a second about the target */
+  turn?: number
 }
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-async function start(box: HTMLElement, src: string, config: ViewConfig) {
+async function start(box: HTMLElement, src: string, config: ViewConfig, clip = false) {
   let renderer: WebGLRenderer
   try {
     renderer = new WebGLRenderer({ alpha: true, antialias: true })
@@ -67,6 +77,7 @@ async function start(box: HTMLElement, src: string, config: ViewConfig) {
     'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab'
   box.append(canvas)
   const poster = box.querySelector('img')
+  if (clip) return playClip(box, canvas, poster, gltf, root, renderer, scene, view, config)
   const orbit = createOrbit(config.camera, config.radius)
 
   let visible = true
@@ -164,6 +175,76 @@ async function start(box: HTMLElement, src: string, config: ViewConfig) {
   }
 }
 
+/**
+ * A video's 3D clip on its page: the planned animations posed and the camera turned for the
+ * clock's seconds every frame while it is shown (the same mapping as the video's preview
+ * and MP4: `clip-plan.ts`, core's `turnedCamera`); no orbit by hand.
+ */
+function playClip(
+  box: HTMLElement,
+  canvas: HTMLCanvasElement,
+  poster: HTMLImageElement | null,
+  gltf: { animations: import('three').AnimationClip[]; scene: import('three').Object3D },
+  root: Group,
+  renderer: WebGLRenderer,
+  scene: Scene,
+  view: PerspectiveCamera,
+  config: ViewConfig,
+) {
+  // the clip only plays: clicks and touches go to the page (a deck's next slide)
+  canvas.style.pointerEvents = 'none'
+  canvas.style.touchAction = 'auto'
+  canvas.style.visibility = 'hidden'
+  const plan = clipPlan(gltf.scene.userData.gladoffice, gltf.animations)
+  const mixer = new AnimationMixer(root)
+  const actions = plan.actions.map((a) => {
+    const action = mixer.clipAction(gltf.animations[a.index]!)
+    action.play()
+    return { action, a }
+  })
+  let visible = true
+  let frame = 0
+  const draw = () => {
+    frame = 0
+    const seconds = clockSeconds(box)
+    if (seconds === null) {
+      canvas.style.visibility = 'hidden'
+      if (poster) poster.style.opacity = ''
+    } else {
+      const t = loopTime(plan, seconds)
+      for (const { action, a } of actions) action.time = actionTime(a, t)
+      mixer.update(0)
+      const w = Math.max(1, box.clientWidth)
+      const h = Math.max(1, box.clientHeight)
+      renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1))
+      renderer.setSize(w, h, false)
+      const c = turnedCamera(config.camera, config.turn, seconds)
+      view.fov = c.fov
+      view.aspect = w / h
+      view.near = Math.max(1e-4, c.distance / 100)
+      view.far = c.distance * 100 + config.radius * 2
+      view.updateProjectionMatrix()
+      view.position.set(...orbitEye(c))
+      view.lookAt(...c.target)
+      renderer.render(scene, view)
+      canvas.style.visibility = ''
+      if (poster) poster.style.opacity = '0'
+    }
+    if (visible) frame = requestAnimationFrame(draw)
+  }
+  frame = requestAnimationFrame(draw)
+  return {
+    show(shown: boolean) {
+      visible = shown
+      if (shown) frame ||= requestAnimationFrame(draw)
+      else if (frame) {
+        cancelAnimationFrame(frame)
+        frame = 0
+      }
+    },
+  }
+}
+
 type Viewer = Awaited<ReturnType<typeof start>>
 const viewers = new Map<Element, Promise<Viewer>>()
 const observer = new IntersectionObserver(
@@ -173,7 +254,13 @@ const observer = new IntersectionObserver(
       let viewer = viewers.get(box)
       if (!viewer && entry.isIntersecting) {
         const src = box.dataset.model3dSrc!
-        viewer = start(box, src, JSON.parse(box.dataset.model3dView ?? '{}') as ViewConfig).catch(
+        const clip = box.dataset.model3dClip !== undefined
+        viewer = start(
+          box,
+          src,
+          JSON.parse(box.dataset.model3dView ?? '{}') as ViewConfig,
+          clip,
+        ).catch(
           () => null, // the poster stays
         )
         viewers.set(box, viewer)

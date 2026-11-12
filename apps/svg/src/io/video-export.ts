@@ -5,6 +5,7 @@
 // when a video or GIF is exported.
 import type { EncoderChoice, FrameSink } from '@gladoffice/artboard/video-encoder'
 import type { Project } from '../model/types'
+import type { SvgText } from './svg-serialization'
 import { frameSize, frameSvg } from './png-export'
 
 export type VideoFormat = 'mp4' | 'webm' | 'gif'
@@ -57,6 +58,8 @@ export interface VideoExportOptions {
   /** frames done of total; `realtime` while MediaRecorder records on the wall clock */
   onProgress?: (frame: number, total: number, realtime: boolean) => void
   draw?: FramePainter
+  /** the embedded fonts: a frame is an SVG image, which sees no page fonts */
+  text?: SvgText
 }
 
 export interface VideoExportResult {
@@ -112,7 +115,7 @@ export async function exportVideo(
     let since = performance.now()
     for (let n = 0; n < plan.count; n++) {
       if (signal?.aborted) throw abortError()
-      await draw(frameSvg(project, plan.timeMs(n), background), canvas)
+      await draw(frameSvg(project, plan.timeMs(n), background, false, options.text), canvas)
       if (signal?.aborted) throw abortError()
       await sink.add(n)
       options.onProgress?.(n + 1, plan.count, realtime)
