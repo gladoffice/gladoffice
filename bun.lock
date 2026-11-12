@@ -1298,6 +1298,7 @@
       "name": "@gladoffice/viewer-paged",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/djvu": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/picture-editor": "*",
         "@gladoffice/platform": "*",

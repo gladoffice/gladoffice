@@ -3,7 +3,7 @@
  * The DjVu decoder's side of the worker protocol (docs/spec/viewers.md, Fixed-page
  * documents › DjVu), shared by the worker and the in-thread channel.
  */
-import type { DjvuBitmap, OpenDjvu } from './djvu-decoder'
+import type { DjvuBitmap, DjvuErrorCode, OpenDjvu } from './djvu-decoder'
 
 export type Request =
   | { op: 'open'; bytes: Uint8Array }
@@ -18,7 +18,7 @@ export interface Opened {
 export type Message = Request & { id: number }
 export type Answer =
   | { id: number; result: Opened | DjvuBitmap | string }
-  | { id: number; error: { name: string; message: string } }
+  | { id: number; error: { name: string; message: string; code?: DjvuErrorCode } }
 
 /**
  * The decoder's side, in the worker (or in-process in tests): opens the document once and
@@ -49,8 +49,12 @@ export function djvuServer(load: () => Promise<OpenDjvu>) {
         return { answer: { id: message.id, result }, transfer }
       } catch (error) {
         const e = error instanceof Error ? error : new Error(String(error))
+        const { code } = e as { code?: DjvuErrorCode }
         return {
-          answer: { id: message.id, error: { name: e.name, message: e.message } },
+          answer: {
+            id: message.id,
+            error: { name: e.name, message: e.message, ...(code ? { code } : {}) },
+          },
           transfer: [],
         }
       }

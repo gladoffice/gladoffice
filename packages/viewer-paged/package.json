@@ -15,6 +15,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/djvu": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/picture-editor": "*",
     "@gladoffice/platform": "*",

@@ -43,19 +43,19 @@ Each viewer is an `EditorKind` (`@gladoffice/platform`) and an entry of `editors
 recovery of open tabs and the prefetch treat it like any editor. It mounts in the shell
 page (`pageEditors`), like Code & Text.
 
-| Kind       | Package                             | Opens (extensions)                                         | Save As                                    |
-| ---------- | ----------------------------------- | ---------------------------------------------------------- | ------------------------------------------ |
-| `ebook`    | `packages/ebook`                    | epub, mobi, azw3, azw, fb2, fbz, cbz                       | EPUB, AZW3, PDF, DOCX                      |
-| `archive`  | `packages/viewer-archive`           | zip, 7z, tar, gz, tgz                                      | ZIP                                        |
-| `font`     | `packages/viewer-font`              | ttf, otf, woff, woff2                                      | TTF, WOFF2                                 |
-| `email`    | `packages/viewer-email`             | eml, msg                                                   | PDF, EML                                   |
-| `calendar` | `packages/viewer-calendar`          | ics, vcf                                                   | CSV, XLSX                                  |
-| `notebook` | `packages/viewer-notebook`          | ipynb                                                      | HTML, PDF, PY                              |
-| `video`    | `packages/viewer-video`             | mp4, webm, mov, m4v                                        | WebM, MP4 (where the browser encodes), GIF |
-| `model`    | `packages/viewer-model`             | glb, gltf, obj, stl                                        | GLB, OBJ, STL                              |
-| `paged`    | `packages/viewer-paged`, `packages/djvu` | djvu, djv, xps, oxps (Beta)                           | PDF, PNG                                   |
-| `cad`      | `packages/viewer-cad`               | dxf (Beta)                                                 | SVG, PNG, PDF                              |
-| `audio`    | `apps/audio`, `packages/audio-core` | mp3, wav, m4a, aac, flac, ogg, opus ([audio.md](audio.md)) | WAV, MP3, M4A, FLAC, OGG                   |
+| Kind       | Package                                  | Opens (extensions)                                         | Save As                                    |
+| ---------- | ---------------------------------------- | ---------------------------------------------------------- | ------------------------------------------ |
+| `ebook`    | `packages/ebook`                         | epub, mobi, azw3, azw, fb2, fbz, cbz                       | EPUB, AZW3, PDF, DOCX                      |
+| `archive`  | `packages/viewer-archive`                | zip, 7z, tar, gz, tgz                                      | ZIP                                        |
+| `font`     | `packages/viewer-font`                   | ttf, otf, woff, woff2                                      | TTF, WOFF2                                 |
+| `email`    | `packages/viewer-email`                  | eml, msg                                                   | PDF, EML                                   |
+| `calendar` | `packages/viewer-calendar`               | ics, vcf                                                   | CSV, XLSX                                  |
+| `notebook` | `packages/viewer-notebook`               | ipynb                                                      | HTML, PDF, PY                              |
+| `video`    | `packages/viewer-video`                  | mp4, webm, mov, m4v                                        | WebM, MP4 (where the browser encodes), GIF |
+| `model`    | `packages/viewer-model`                  | glb, gltf, obj, stl                                        | GLB, OBJ, STL                              |
+| `paged`    | `packages/viewer-paged`, `packages/djvu` | djvu, djv, xps, oxps (Beta)                                | PDF, PNG                                   |
+| `cad`      | `packages/viewer-cad`                    | dxf (Beta)                                                 | SVG, PNG, PDF                              |
+| `audio`    | `apps/audio`, `packages/audio-core`      | mp3, wav, m4a, aac, flac, ogg, opus ([audio.md](audio.md)) | WAV, MP3, M4A, FLAC, OGG                   |
 
 All but `audio` are viewers. Never opened: DRM-protected books, KFX, CBR, RAR. Such a file
 gets the tab's failure panel with a plain reason ("This book is protected (DRM) and cannot
@@ -637,7 +637,7 @@ DjVu.js) and the rule is no new WASM.
   (`createImageBitmap`); in Node such a page reports them as not decoded. Decoding runs in a
   worker, one page at a time; the API is
   `openDjvu(bytes) → { pageCount, page(i) → { width, height, dpi }, render(i, scale?) →
-  { width, height, rgba }, text(i) → string }`.
+{ width, height, rgba }, text(i) → string }`.
   As built (2026-11-12): `packages/djvu` holds the decoder, written from the DjVu 3
   specification (Lizardtech, November 2005) and the Z-Coder paper (Bottou, Howard and Bengio,
   DCC 1998), with DjVuLibre's command-line programs used only as an output oracle. Where the
@@ -690,8 +690,13 @@ page box with a cleanup that frees its pixels, `raster` for Save As, `text`). Th
 told by the first bytes (`AT&TFORM` DjVu; a zip, or an OLE file, XPS), else by the extension.
 An XPS page is inline SVG in its box (a far page's SVG is removed); a DjVu page is a canvas.
 The DjVu decoder is loaded in its worker by `loadDecoder()` in `src/djvu-decoder.ts`, the only
-place that names `@gladoffice/djvu`; an error whose name or message says "indirect" becomes
-the indirect-document reason. A protected XPS is one wrapped in an OLE file (how rights
+place that names `@gladoffice/djvu`. There the decoder's typed errors get a `code`
+(`format`, `indirect`, `page`) that crosses the worker boundary with the name and message;
+`indirect` becomes the indirect-document reason. The view asks for a fraction of the page's
+resolution and the adapter takes the decoder's whole reduction that is at least that large;
+before a page renders, its JPEG layers (`jpegs(i)`) are decoded in the worker with
+`createImageBitmap` and handed to the decoder's synchronous `decodeJpeg` (left out where the
+worker has no `createImageBitmap` or `OffscreenCanvas`). A protected XPS is one wrapped in an OLE file (how rights
 management stores it). `ImageBrush` flip tile modes are drawn as plain tiling; an untiled
 picture is clipped to its path. PNG files (Save As PNG, two-colour PDF pages) are written by a
 small writer of our own on `fflate`; JPEG pages use `OffscreenCanvas`. The DOM-free subpaths
@@ -702,28 +707,28 @@ Acceptance:
 
 - `packages/djvu/tests/zp.test.ts`, `bzz.test.ts`, `jb2.test.ts`, `iw44.test.ts`,
   `document.test.ts`: `the ZP coder decodes what the reference encoder wrote`, `BZZ gives
-  back the text it packed`, `a JB2 mask decodes to the reference bitmap`, `a JB2 page uses
-  a shared dictionary`, `an IW44 picture decodes within one level of the reference per
-  channel`, `a compound page composes mask, foreground and background`, `a bundled
-  document lists its pages and reads each`, `an indirect document says its pages are in
-  other files`, `hidden text reads per page`, `a damaged chunk fails that page, not the
-  document`. Fixtures are tiny files we made ourselves with DjVuLibre's encoders from our
+back the text it packed`, `a JB2 mask decodes to the reference bitmap`, `a JB2 page uses
+a shared dictionary`, `an IW44 picture decodes within one level of the reference per
+channel`, `a compound page composes mask, foreground and background`, `a bundled
+document lists its pages and reads each`, `an indirect document says its pages are in
+other files`, `hidden text reads per page`, `a damaged chunk fails that page, not the
+document`. Fixtures are tiny files we made ourselves with DjVuLibre's encoders from our
   own pictures (a build tool, not shipped; `ASSET-MODIFICATIONS.md`), with reference
   bitmaps from its decoder stored beside them.
 - `packages/viewer-paged/tests/xps.test.ts`: `the package lists its pages in order`,
   `interleaved parts are joined`, `a path and its brush become SVG`, `glyphs are placed by
-  origin, size and advances`, `an obfuscated font is restored from its GUID`, `a picture
-  outside the package is never fetched`, `page markup never becomes live HTML`.
+origin, size and advances`, `an obfuscated font is restored from its GUID`, `a picture
+outside the package is never fetched`, `page markup never becomes live HTML`.
 - `packages/viewer-paged/tests/view.test.ts`: `pages far from the viewport hold no
-  pixels`, `the page field goes to that page`, `Fit width follows the tab's width`.
+pixels`, `the page field goes to that page`, `Fit width follows the tab's width`.
 - `packages/viewer-paged/tests/convert.test.ts`: `Save As PDF writes one picture page per
-  page and says the text is not selectable`, `Save As PNG writes the current page`.
+page and says the text is not selectable`, `Save As PNG writes the current page`.
 - `packages/viewer-paged/tests/reader.test.ts`: `the reader describes the file and reads
-  each part`.
+each part`.
 - `packages/cli/tests/viewers.test.ts`: `paged_read gives the pages and a page's text of a
-  DjVu and an XPS file`.
+DjVu and an XPS file`.
 - E2E (`e2e/web/viewer-paged.spec.ts`): `a DjVu file opens and shows its first page`, `an
-  XPS file opens, turns pages and saves as PDF`.
+XPS file opens, turns pages and saves as PDF`.
 
 ## CAD drawing (`cad`): DXF (Beta; owner, 2026-11-11)
 
@@ -772,20 +777,20 @@ stays unknown.
 Acceptance:
 
 - `packages/viewer-cad/tests/parse.test.ts`: `group codes and values pair up in ASCII and
-  binary files`, `layers carry colour and visibility`, `a polyline bulge becomes an arc`,
+binary files`, `layers carry colour and visibility`, `a polyline bulge becomes an arc`,
   `nested inserts place their blocks with scale and rotation`, `MTEXT codes are removed
-  and line breaks kept`, `text in a legacy code page is read`, `unsupported entities are
-  counted, not drawn`, `a drawing over the limit is refused`.
+and line breaks kept`, `text in a legacy code page is read`, `unsupported entities are
+counted, not drawn`, `a drawing over the limit is refused`.
 - `packages/viewer-cad/tests/render.test.ts`: `entities become SVG in the drawing's
-  extent with Y up`, `colour comes from the entity, its layer or its block`, `colour 7
-  contrasts with the ground`, `a hidden layer draws nothing`, `an arc with a mirrored
-  extrusion turns the other way`.
+extent with Y up`, `colour comes from the entity, its layer or its block`, `colour 7
+contrasts with the ground`, `a hidden layer draws nothing`, `an arc with a mirrored
+extrusion turns the other way`.
 - `packages/viewer-cad/tests/view.test.ts`: `the wheel zooms about the pointer`, `Fit
-  shows the whole extent`, `unticking a layer hides its entities`.
+shows the whole extent`, `unticking a layer hides its entities`.
 - `packages/viewer-cad/tests/convert.test.ts`: `Save As SVG holds the visible layers`,
   `Save As PDF writes one vector page`, `Save As PNG is the extent at 4096 px`.
 - `packages/viewer-cad/tests/reader.test.ts`: `the reader describes the file and reads
-  each part`.
+each part`.
 - `packages/cli/tests/viewers.test.ts`: `cad_read gives the layers and texts of a DXF`,
   `convert makes an SVG from a DXF`.
 - E2E (`e2e/web/viewer-cad.spec.ts`): `a DXF file opens, hides a layer and saves as SVG`.
