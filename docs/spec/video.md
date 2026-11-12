@@ -97,13 +97,34 @@ theme tokens only; a pointer cursor on every control; no third-party request.
   Taking a template keeps a design a design and a video a video (as a deck stays a deck),
   and keeping content works between the two. The AI's template search for kind `video`
   finds the video categories only; for kind `design` it finds both.
+- **Templates with sound and captions** (2026-11-12). A video template may carry
+  `audio` (`AudioClip[]`, section 3) and `captions` (`Captions`, section 10) at the top
+  level, as a document does; the file format and its checks are in
+  template-semantics.md, Sound and captions. A sound effect is named by its built-in id
+  (`src`, `@gladoffice/music-core/sfx-ids`); library music by its `piece` id with `src`
+  `""`, never as bytes. Every element keeps its `time` (section 1, element times).
+  - **New from template**, and taking a template whole (Templates panel, Design) into a
+    video document without audio or captions of its own: the template's clips and cues come
+    with fresh ids (`video/template-sound.ts`, `templateSound`). A library piece is
+    rendered on use as the background music picker renders it (the music library's
+    preview synthesizer, MP3, `agent/video-audio.ts`), loaded only when the template has
+    one; until it is ready the clip is not in the document, and when it cannot be
+    rendered it stays out and the editor says "The music could not be added." The
+    rendered clip is added without an undo step (it is part of what the template made).
+  - **Keeping content**, and a video that already has audio or captions: the document's
+    own audio and captions stay; the template's are not added.
+  - The CLI and the in-app agent take a template's sound effects and captions; its library
+    music only where they can render it (the agent), else it is left out.
 
 Acceptance (`packages/artboard/src/video/model.test.ts`, `export/gladoffice-file.test.ts`):
 `a video document round-trips kind, element times and audio clips`, `a scene lasts its
 length exactly and a scene without one lasts five seconds`, `an element outside its time is
 not in the frame`, `an element's entrance counts from its start`, `the other kinds ignore
 element times`, `a video template opens as a video document`, `a click step plays as an
-automatic step in a video`.
+automatic step in a video`; `a video template brings its sound and captions to a new
+video`, `a template's library music is rendered when the template is used`, `element times
+survive using a template`, `taking a template keeps a video's own sound and captions`
+(`packages/artboard/src/video/template-sound.test.ts`).
 
 ## 2. The shell
 
