@@ -326,8 +326,6 @@ Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
   (`apps/web/tests/kind-colours.test.ts`, `e2e/web/kind-colours.spec.ts`)
 - `the SVG editor stays out of the initial shell` (`tools/check-web-build.mjs`)
 - `a disabled control takes the suite's disabled look`
-- `an animation exports to MP4, WebM, GIF and a frame sequence with the planned frame
-count`
 - `entering Animate turns auto-key on and Design turns it off`
 - `auto-key writes a start key at 0 with the old value when it creates a track later`
 - `a mode change fits the artboard into the view`
@@ -335,6 +333,8 @@ count`
 - `dragging the timeline edge resizes it`
 - `the tool rail scrolls when the window is short`
 - `the export dialog fits the window with its footer in sight`
+- `an animation exports to MP4, WebM, GIF and a frame sequence with the planned frame
+count`
 - Artwork in Design and Video (that section names the rest): `an svg file becomes a
   picture with its own bytes and aspect`, `artworkStill takes CSS and SMIL animation out
   of an svg picture`, `a video export draws an SVG editor picture at its clock for every
