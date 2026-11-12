@@ -21,6 +21,9 @@ export default {
   'Copy prompt': 'Copier l’instruction',
   // ── animation
   none: 'aucune',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'Paste data',
+  'No table on the clipboard': 'No table on the clipboard',
   // ── canvas
   'Your page is empty': 'Votre page est vide',
   'Press T for text, R for a rectangle — or drop an image here':
