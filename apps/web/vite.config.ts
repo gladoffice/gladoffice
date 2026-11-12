@@ -54,14 +54,27 @@ const outDir = resolve(repoRoot, 'dist')
 /** The chunk of a library Rollup would otherwise cut into many tiny shared chunks. */
 function sharedLibraryChunk(id: string): string | undefined {
   const path = id.replaceAll('\\', '/')
-  // client/ only: the feature flags (internal/flags/) switch a mode on when imported,
-  // so they stay with their importers
-  if (path.includes('/node_modules/svelte/src/internal/client/')) return 'svelte'
-  // the quick-access group's icons: every editor's opening loads them with the runtime
-  return quickAccessIcons.test(path) ? 'svelte' : undefined
+  // Svelte's client runtime and what it imports (not the mode flags, internal/flags/ but
+  // its index, which switch a mode on when imported, so they stay with their importers),
+  // with the shell's language helpers and Vite's preload helper: the shell and every
+  // first open load them all
+  if (svelteRuntime.test(path) || shellLanguage.test(path) || path === preloadHelper)
+    return 'svelte'
+  // what Docs and Code & Text load for work off the main thread: the Markdown converters
+  // they and the e-book viewer load on use share the diagram languages with it
+  if (offThread.test(path)) return 'off-thread'
+  // the File menu, the quick-access group beside it with its icons and the icon component
+  // they draw with: every editor's opening loads them all, so one request instead of several
+  return fileMenuParts.test(path) ? 'FileMenu' : undefined
 }
-const quickAccessIcons =
-  /\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs(?:\?lucide-for=ui)?$/
+const svelteRuntime =
+  /\/node_modules\/(?:svelte\/src\/(?:internal\/(?:client|shared)\/|internal\/flags\/index\.js|attachments\/|store\/|legacy\/legacy-client\.js|reactivity\/create-subscriber\.js|(?:constants|utils|escaping|index-client)\.js)|esm-env\/|clsx\/)/
+const preloadHelper = '\0vite/preload-helper.js'
+const shellLanguage = /\/packages\/i18n\/src\/(?:index|key-names)\.ts$/
+const offThread =
+  /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/timed-worker\.ts$|\/node_modules\/w3c-keyname\//
+const fileMenuParts =
+  /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|svelte\/Icon\.svelte|strings-file-menu\.ts|file-menu\.css)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/
 // The template site, built beside dist (docs/spec/architecture.md, Templates).
 const templateSiteDir = resolve(repoRoot, 'dist-tmpl')
 const templatesUrl = process.env.GLADOFFICE_TEMPLATES_URL
@@ -972,6 +985,9 @@ export default defineConfig(({ command }) => ({
         // quality.md, Budgets: requests per first open): Svelte's client runtime is one
         // chunk, loaded once by whatever needs it.
         manualChunks: sharedLibraryChunk,
+        // only the modules named there: a named chunk would otherwise take in everything
+        // its modules import (the File menu the shell's i18n and platform code)
+        onlyExplicitManualChunks: true,
       },
     },
   },

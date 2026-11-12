@@ -532,12 +532,23 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   The means:
   - Svelte's client runtime (`svelte/src/internal/client/`; not the mode flags in
     `internal/flags/`, which switch a mode on when imported) is one chunk
-    (`output.manualChunks`, `apps/web/vite.config.ts`), not a dozen tiny ones per editor.
-    The quick-access group's icons (`lucide`'s Save, Undo 2 and Redo 2, 470 bytes) join
-    that chunk: every editor's opening loads both, and on their own they were one more
-    request each (PDF 43, Music 26 on 2026-11-11). The Background music dialog draws its
-    upload button from its own copy of `lucide`'s Upload (`packages/artboard/src/vendor/lucide/`):
-    importing lucide's module there split that icon out of the chunk PDF already loads (PDF 42);
+    (`output.manualChunks`, `apps/web/vite.config.ts`), not a dozen tiny ones per editor;
+    the shell's language helpers (`@gladoffice/i18n`'s index) and Vite's preload helper
+    join it, since the shell and every first open load them all. Only the modules named
+    there go into these chunks (`output.onlyExplicitManualChunks`): a named chunk otherwise
+    takes in everything its modules import. The File menu, the quick-access group with its
+    icons (`lucide`'s Save, Undo 2 and Redo 2) and the icon component they draw with are one
+    chunk (`FileMenu`): every editor's opening loads all of them, and once the viewers used
+    the File menu alone they became three (2026-11-12). Docs' and Code & Text's off-thread
+    helpers stay one chunk with the diagram languages (`off-thread`), which the Markdown
+    converters they and the e-book viewer load on use share.
+  - Each package draws with its own copy of the `lucide` icons it imports (the build's
+    `ownLucideIcons`, `?lucide-for=<package>`): an icon shared between two packages became
+    a chunk of a few dozen bytes, one more request in every first open that needs it, each
+    time another editor or viewer started using it (Audio and the video and 3D viewers took
+    Slides and Design from 126 to 138 files and PDF from 41 to 48 on 2026-11-12). The
+    Background music dialog's vendored Upload (`packages/artboard/src/vendor/lucide/`) and
+    the picture editor's vendored icons did this by hand;
     Tried and rejected: Rollup's global merge of small chunks
     (`output.experimentalMinChunkSize`, 20 KiB) moved 185 KB Brotli of lazy code (music
     library data, Sheets helpers) into the shell's initial JavaScript; one chunk for the
