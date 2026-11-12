@@ -466,6 +466,22 @@ artboard's first chunk; no new dependency.
   PowerPoint an animated SVG picture is its still PNG only, with no `asvg:svgBlip` (whether
   PowerPoint honours the file's `<style>` rules is unknown); a still SVG keeps both. Live
   thumbnails stay `<img>` as now.
+- **Text in placed artwork:** an SVG picture drawn as an image sees none of the page's
+  fonts, so where Design, Slides and Video draw one into a picture (`mountRenderedPage`:
+  PNG, JPG, PDF and Word page pictures, thumbnails, the video's still layers; the video's
+  artwork frames, `layers.ts`; PowerPoint's PNG of an SVG picture, `island.ts`) its text's
+  fonts go into its markup first: `artworkFonts(src)` (`media/artwork.ts`) reads each
+  `<text>` and `<tspan>` (the first family of its `font-family`, its `font-weight` and
+  `font-style`, as attributes or inline `style`, inherited from its parents; rules in the
+  file's own `<style>` are not read) and embeds them with the SVG export's own code
+  (`@gladoffice/artboard/export-fonts`: `collectFonts`, `embeddedFontCss`, `fontDataUrl`;
+  fonts.md, Exports) as an `@font-face` `<style>` in the picture's `<defs>`. Device fonts
+  follow fonts.md (bytes only with access and a license that allows it; otherwise the
+  name stays and the machine draws it). A picture without text, or one that already
+  carries `@font-face` rules (the SVG editor's export with Embed fonts), is left as it is,
+  and the font code loads only for a picture with text. Each picture's result is kept
+  per `src`, so the pages and frames of one export embed it once. The document is not
+  changed; the website and SVG exports keep the file as it is.
 - **Website export:** unchanged: the file is its own asset in an `<img>` and plays from
   page load, looping as the file says (no script added).
 - **Video export:** an animated, `sampled` picture is a layer of its own, as a playing
@@ -511,7 +527,11 @@ paste`, `svgArtworkOf tells a still, an animated and an SVG editor file apart`,
   `an animated picture from another app is still in the video export with a notice`,
   `the svg artwork code loads only when a document needs it`,
   `an animated SVG from the SVG editor plays in a design and moves in its video export`
-  (E2E), `an animated svg picture goes to PowerPoint as its still PNG only`.
+  (E2E), `an animated svg picture goes to PowerPoint as its still PNG only`,
+  `artworkFonts embeds the fonts an svg picture's text names`,
+  `an svg picture without text loads no font code`,
+  `a page picture hands the rasteriser svg pictures carrying their text's fonts`,
+  `a text artwork placed in a design exports to PNG in its own font` (E2E).
 
 ## Owner decisions from the usability review (2026-11-12)
 
