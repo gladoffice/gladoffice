@@ -908,6 +908,10 @@ describe('op registry contract', () => {
       expect(guide).toContain(`{ op: "${name}"`)
     }
     for (const signature of opSignatures()) expect(guide).toContain(signature)
+    // the host-run importDesignMd (stylepick.md 8.1) is listed with them
+    const { DESIGN_MD_OP_SIGNATURE } = await import('@gladoffice/docs-core/ai/design-tool')
+    expect(tool!.description).toContain('importDesignMd')
+    expect(guide).toContain(DESIGN_MD_OP_SIGNATURE)
     // the prompt says to read it instead of carrying it
     expect(AGENT_SYSTEM_PROMPT).toContain('read guide ops')
     expect(AGENT_SYSTEM_PROMPT).not.toContain(opSignatures()[0]!)
@@ -1109,7 +1113,11 @@ describe('UI ops: the ribbon issues the same ops as the model', () => {
       { op: 'setMatchedFont', text: 'A1', bold: true, target: { blockIndexes: [1] } },
     ])
     expect(styled.results[0]).toMatchObject({ matched: 1, changed: 1 })
-    expect(cellPara(editor, 0).child(0).marks.map((m) => m.type.name)).toContain('bold')
+    expect(
+      cellPara(editor, 0)
+        .child(0)
+        .marks.map((m) => m.type.name),
+    ).toContain('bold')
     expect(editor.state.doc.child(0).child(0).marks).toEqual([])
   })
 

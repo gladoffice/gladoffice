@@ -109,6 +109,11 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   Color and theme presets (by English name) through the same document stores, so Undo
   run reverts them with the body. `set_page_setup` takes `pageBorder` (Design › Page
   Borders on/off).
+- `importDesignMd {markdown}` (apply_ops, alone in its call): Design › Themes › Import
+  DESIGN.md… ([stylepick.md](stylepick.md), Importing a DESIGN.md as a theme). Docs-core
+  hands it to the host's `AiDesignAccess.importDesignMd`, which loads the parser on use and
+  writes the theme colours, fonts and heading sizes to the same document stores, so it is
+  one undo step and Undo run reverts it. Only the file's tokens are read.
 - `setParagraphFormat.dropCap {type: drop|margin, lines?}|null`: Insert › Drop Cap.
 
 Captions and cross-references are already covered by `insertField` (SEQ, REF) and
@@ -337,6 +342,7 @@ Acceptance:
   `a partial selection changes only the selected characters`
 - `runs the Breaks commands at a spot in a paragraph, and Undo run restores`
 - `set_design and set_page_setup pageBorder write the Design tab state in the run undo`
+- `importDesignMd applies a theme to a document through the Docs agent in one undo step`
 - `setParagraphFormat dropCap stores what Insert › Drop Cap stores`
 - `one shared batch run keeps ordered display text separate from canonical execution instructions`
 

@@ -1446,8 +1446,12 @@ imported DESIGN.md and undo restores it`.
   the design service, one undo step). The CLI applies it in a batch through `OpContext.designMd`
   without reading recorded options' files (imported ones are known). For a `.pptx` the CLI turns
   it into `applyTheme` (the docx theme's colours, served heading and body fonts); for a `.docx`
-  it writes the theme part and the heading sizes. The in-app Docs agent has no such op yet (its
-  `set_design` keeps the presets); Docs imports from the Themes menu.
+  it writes the theme part and the heading sizes. The in-app Docs agent takes it in `apply_ops`,
+  alone in its call: docs-core sends it to the host's `AiDesignAccess.importDesignMd`
+  (`apps/docs/src/renderer/ai/store-access.ts`), which loads `designmd-theme` on use and writes
+  the theme colours, fonts and heading sizes to the run's staged document stores, one undo
+  step as from the Themes menu. Its test (`apps/docs/tests/shared-agent-stores.test.ts`):
+  `importDesignMd applies a theme to a document through the Docs agent in one undo step`.
 
 Acceptance (`tests/prompt-strings-parity.test.ts`): `every prompt strings file matches
 English structure, function contracts and tokens`. Every translated text is non-empty;
