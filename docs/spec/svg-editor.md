@@ -133,7 +133,8 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   distribute, shown from two selected layers. They run the AI op's own `agent/boolean.ts`
   (loaded with its clipper on first use, never in the editor's first chunk) as one undo
   step (`store/boolean-actions.ts`). Rectangles, ellipses, polygons and paths take part;
-  lines, groups, text, images and kept markup do not and stay as they are. The shapes
+  lines, groups, text, images and kept markup do not and stay as they are (one list,
+  `model/boolean.ts`, which the menu and the AI op both read). The shapes
   are taken in layer order, the bottom-most first, which is the AI op's "first shape":
   Subtract takes every shape above it from the bottom-most one, and the result is one path
   with the bottom-most shape's style, bone and place in the layer order (in its group);
@@ -619,6 +620,7 @@ drag copies nothing`
 one path with the bottom-most shape's style and place, as one undo step`, `subtract takes
 the upper shapes from the bottom-most one`, `text and images do not take part and stay`,
   `the result alone is selected`, `an empty intersection changes nothing and says so`;
+  (`agent/boolean.test.ts`): `the menu and the AI op combine the same layer types`;
   (`PropertiesPanel.test.ts`): `the boolean buttons are disabled with fewer than two shapes
 and say why`; (`MenuBar.svelte.test.ts`): `Edit offers Union, Subtract, Intersect and
 Exclude for two shapes`

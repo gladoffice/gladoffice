@@ -1,8 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { createBlankProject } from '../model/factories'
+import { isCombinable } from '../model/boolean'
+import {
+  createBlankProject,
+  createEllipse,
+  createForeign,
+  createGroup,
+  createImage,
+  createLine,
+  createPath,
+  createPolygon,
+  createRect,
+  createText,
+} from '../model/factories'
 import type { PathNode, Project } from '../model/types'
-import { FLATTEN_TOLERANCE, flattenPathData } from './boolean'
+import { booleanShapeIds } from '../store/boolean-actions'
+import { booleanRefusal, FLATTEN_TOLERANCE, flattenPathData } from './boolean'
 import { applySvgOps, applySvgOpsWith } from './svg-ops'
 
 const IDENTITY = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
@@ -25,6 +38,36 @@ function samples(node: PathNode): { x: number; y: number }[] {
 }
 
 describe('boolean ops', () => {
+  it('the menu and the AI op combine the same layer types', () => {
+    const nodes = [
+      createRect(),
+      createEllipse(),
+      createPolygon(),
+      createPath(),
+      createLine(),
+      createGroup(),
+      createText(),
+      createImage(),
+      createForeign({ tag: 'foreignObject' }),
+    ]
+    const project: Project = {
+      ...createBlankProject(),
+      nodes: Object.fromEntries(nodes.map((node) => [node.id, node])),
+      rootIds: nodes.map((node) => node.id),
+    }
+    const menu = booleanShapeIds(project, project.rootIds)
+    expect(menu.map((id) => project.nodes[id]!.type)).toEqual([
+      'rect',
+      'ellipse',
+      'polygon',
+      'path',
+    ])
+    for (const node of nodes) {
+      expect(booleanRefusal(node) === null, node.type).toBe(isCombinable(node))
+      expect(menu.includes(node.id), node.type).toBe(isCombinable(node))
+    }
+  })
+
   it('a boolean union of two overlapping circles is one path', async () => {
     const base = createBlankProject()
     const project = await apply(base, [
