@@ -83,17 +83,6 @@ describe('3D model', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
-  test('a model needing a decoder that is not included says so', async () => {
-    const gltf = {
-      asset: { version: '2.0' },
-      extensionsRequired: ['KHR_draco_mesh_compression'],
-      extensionsUsed: ['KHR_draco_mesh_compression'],
-    }
-    const error = await loadModel(utf8(JSON.stringify(gltf)), 'draco.gltf').catch((e: unknown) => e)
-    expect((error as ModelError).code).toBe('decoder')
-    expect((error as ModelError).names).toEqual(['Draco'])
-  })
-
   test('a GLB opens with its triangles', async () => {
     const box = new Mesh(new BoxGeometry(1, 2, 3), new MeshStandardMaterial())
     const glb = await saveModel(box, 'glb')

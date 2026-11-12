@@ -44,6 +44,7 @@ import {
   musicLibraryErrors,
   viewerChecks,
   VIEWER_FIRST_OPEN_BROTLI,
+  decoderErrors,
 } from '../check-web-build.mjs'
 import { LIBRARY_BUDGETS } from '../../packages/music-library/scripts/budgets.mjs'
 import { CATALOGUE_BUDGETS } from '../../packages/templates/scripts/catalog-files.mjs'
@@ -1085,6 +1086,46 @@ test("a viewer's lazy parts stay out of its first open", () => {
     assert.match(
       viewerChecks(broken).errors.join('\n'),
       new RegExp(`loaded on use entered ${kind}'s first open: .*${found.source}`),
+      `${file} in ${kind}`,
+    )
+  }
+})
+
+test('the glTF decoders stay out of every first open and the shell', () => {
+  const decoders = () => {
+    const report = viewerReport()
+    report.modules['assets/decoders.js'] = ['/r/packages/scene3d-core/src/io/decoders.ts']
+    report.modules['assets/DRACOLoader.js'] = [
+      '/r/node_modules/three/examples/jsm/loaders/DRACOLoader.js',
+    ]
+    report.modules['assets/KTX2Loader.js'] = [
+      '/r/node_modules/three/examples/jsm/loaders/KTX2Loader.js',
+      '/r/node_modules/three/examples/jsm/libs/zstddec.module.js',
+    ]
+    report.modules['assets/meshopt_decoder.module.js'] = [
+      '/r/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js',
+    ]
+    return report
+  }
+  // loaded on use: nowhere in a first open
+  assert.deepEqual(decoderErrors(decoders()), [])
+  for (const [kind, file, found] of [
+    ['model', 'assets/decoders.js', /io\/decoders\.ts/],
+    ['scene3d', 'assets/DRACOLoader.js', /DRACOLoader/],
+    ['scene3d', 'assets/KTX2Loader.js', /KTX2Loader/],
+    ['model', 'assets/meshopt_decoder.module.js', /meshopt_decoder/],
+    ['model', 'assets/draco_decoder-AbCd1234.wasm', /draco_decoder/],
+    ['scene3d', 'assets/draco_wasm_wrapper-AbCd1234.js', /draco_wasm_wrapper/],
+    ['model', 'assets/basis_transcoder-AbCd1234.wasm', /basis_transcoder/],
+    ['initial', 'assets/decoders.js', /io\/decoders\.ts/],
+  ]) {
+    const broken = decoders()
+    if (kind === 'initial') broken.initialJavaScript.push({ file })
+    else broken.firstOpen[kind].push(file)
+    const where = kind === 'initial' ? 'the initial shell' : `${kind}'s first open`
+    assert.match(
+      decoderErrors(broken).join('\n'),
+      new RegExp(`glTF decoder.* entered ${where}: .*${found.source}`),
       `${file} in ${kind}`,
     )
   }

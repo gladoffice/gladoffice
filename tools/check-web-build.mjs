@@ -505,6 +505,36 @@ const viewerLazyModule = new RegExp(
 )
 
 /**
+ * The glTF decoders (scene3d.md, Budgets): Draco, meshopt and KTX2/Basis, loaded only for a
+ * file that lists them; their modules and their emitted files are in no first open (the 3D
+ * viewer and the 3D editor included) and not in the initial shell.
+ */
+const decoderModule =
+  /packages\/scene3d-core\/src\/io\/decoders\.ts$|node_modules\/three\/examples\/jsm\/(?:loaders\/(?:DRACOLoader|KTX2Loader)\.js|libs\/(?:meshopt_decoder|ktx-parse|zstddec)\.module\.js)$/
+const decoderFile =
+  /(?:^|\/)(?:draco_decoder|draco_wasm_wrapper|basis_transcoder)[^/]*\.(?:js|wasm)$/
+
+/** Errors for any glTF decoder in the initial shell or in a first open */
+export function decoderErrors(report) {
+  const errors = []
+  const opens = [
+    ['the initial shell', (report.initialJavaScript ?? []).map(({ file }) => file)],
+    ...Object.entries(report.firstOpen ?? {}).map(([kind, files]) => [
+      `${kind}'s first open`,
+      files,
+    ]),
+  ]
+  for (const [where, files] of opens)
+    for (const file of new Set(files)) {
+      if (decoderFile.test(file)) errors.push(`A glTF decoder file entered ${where}: ${file}`)
+      for (const id of report.modules?.[file] ?? [])
+        if (decoderModule.test(id.replaceAll('\\', '/')))
+          errors.push(`A glTF decoder entered ${where}: ${id}`)
+    }
+  return errors
+}
+
+/**
  * The viewers and Audio (viewers.md, Budgets): none of their code in the initial shell or
  * in another kind's first open, each kind's own first-open code within its Brotli budget,
  * and the parts loaded on use out of its first open. `sizes`: each kind's own first-open
@@ -1006,6 +1036,14 @@ async function main() {
     )
   const viewers = viewerChecks(report)
   errors.push(...viewers.errors)
+  errors.push(...decoderErrors(report))
+  const decoders = (report.sizes ?? []).filter(({ file }) => decoderFile.test(file))
+  if (decoders.length)
+    console.log(
+      `glTF decoder files (loaded on use): ${decoders
+        .map(({ file, brotli }) => `${file} ${(brotli / 1024).toFixed(1)} KiB`)
+        .join(', ')} Brotli.`,
+    )
   console.log(
     `Viewers and Audio, own first-open code: ${Object.entries(viewers.sizes)
       .map(([kind, size]) => `${kind} ${(size / 1024).toFixed(1)} KiB`)
