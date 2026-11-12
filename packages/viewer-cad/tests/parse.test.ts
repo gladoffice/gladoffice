@@ -219,7 +219,7 @@ describe('parse', () => {
       '0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1015\n9\n$DWGCODEPAGE\n3\nANSI_936\n0\nENDSEC\n' +
         '0\nSECTION\n2\nENTITIES\n0\nTEXT\n8\n0\n10\n0\n20\n0\n40\n1\n1\n',
     )
-    // 中文 in GBK
+    // U+4E2D U+6587 (the word "Chinese") in GBK
     const text = new Uint8Array([0xd6, 0xd0, 0xce, 0xc4])
     const tail = new TextEncoder().encode('\n0\nENDSEC\n0\nEOF\n')
     const bytes = new Uint8Array([...head, ...text, ...tail])
