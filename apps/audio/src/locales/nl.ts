@@ -70,7 +70,7 @@ export default {
   cancel: 'Annuleren',
   working: 'Bezig…',
   cannotDecode: 'Deze browser kan {name} niet decoderen.',
-  cannotWrite: '{codec} cannot be written; the file is saved as {format}.',
+  cannotWrite: '{codec} kan niet worden geschreven; het bestand wordt opgeslagen als {format}.',
   noMicrophone: 'De microfoon is niet beschikbaar.',
   aiEdited: 'Audio bewerkt (bewerkingen: {count})',
   aiEditRejected: 'Audiobewerking afgewezen',

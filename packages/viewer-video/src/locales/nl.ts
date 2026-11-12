@@ -22,7 +22,8 @@ export default {
   editFrame: 'Frame bewerken in Afbeelding',
   cannotPlay: 'Deze video kan niet in deze browser worden afgespeeld',
   saveFailed: 'Deze video kan niet in dit formaat worden opgeslagen',
-  noSound: 'This browser cannot encode the sound for {format}: the saved video has no sound',
+  noSound:
+    'Deze browser kan het geluid voor {format} niet coderen: de opgeslagen video heeft geen geluid',
   scaledDown:
-    'This browser cannot encode {format} at this video size: it was saved at {width} × {height}',
+    'Deze browser kan {format} niet coderen bij deze videogrootte: opgeslagen als {width} × {height}',
 } satisfies Record<keyof typeof en, string>

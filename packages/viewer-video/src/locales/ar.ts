@@ -22,7 +22,7 @@ export default {
   editFrame: 'تحرير الإطار في محرر الصور',
   cannotPlay: 'لا يمكن تشغيل هذا الفيديو في هذا المتصفح',
   saveFailed: 'تعذّر حفظ هذا الفيديو بهذه الصيغة',
-  noSound: 'This browser cannot encode the sound for {format}: the saved video has no sound',
+  noSound: 'لا يستطيع هذا المتصفح ترميز الصوت لتنسيق {format}: الفيديو المحفوظ بلا صوت',
   scaledDown:
-    'This browser cannot encode {format} at this video size: it was saved at {width} × {height}',
+    'لا يستطيع هذا المتصفح ترميز {format} بحجم الفيديو هذا: تم الحفظ بحجم {width} × {height}',
 } satisfies Record<keyof typeof en, string>

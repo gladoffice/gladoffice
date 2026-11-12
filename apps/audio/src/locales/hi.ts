@@ -70,7 +70,7 @@ export default {
   cancel: 'रद्द करें',
   working: 'काम जारी है…',
   cannotDecode: 'यह ब्राउज़र {name} को डिकोड नहीं कर सकता।',
-  cannotWrite: '{codec} cannot be written; the file is saved as {format}.',
+  cannotWrite: '{codec} नहीं लिखा जा सकता; फ़ाइल {format} के रूप में सहेजी जाती है।',
   noMicrophone: 'माइक्रोफ़ोन उपलब्ध नहीं है।',
   aiEdited: 'ध्वनि संपादित की गई (क्रियाएँ: {count})',
   aiEditRejected: 'ध्वनि संपादन अस्वीकृत',

@@ -22,7 +22,8 @@ export default {
   editFrame: 'फ़्रेम को चित्र में संपादित करें',
   cannotPlay: 'यह वीडियो इस ब्राउज़र में नहीं चलाया जा सकता',
   saveFailed: 'यह वीडियो इस फ़ॉर्मैट में सहेजा नहीं जा सका',
-  noSound: 'This browser cannot encode the sound for {format}: the saved video has no sound',
+  noSound:
+    'यह ब्राउज़र {format} के लिए ऑडियो एन्कोड नहीं कर सकता: सहेजे गए वीडियो में ऑडियो नहीं है',
   scaledDown:
-    'This browser cannot encode {format} at this video size: it was saved at {width} × {height}',
+    'यह ब्राउज़र इस वीडियो आकार पर {format} एन्कोड नहीं कर सकता: इसे {width} × {height} पर सहेजा गया',
 } satisfies Record<keyof typeof en, string>

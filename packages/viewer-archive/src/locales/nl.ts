@@ -23,5 +23,5 @@ export default {
   tooLargeEntry: 'Dit item is te groot om uit te pakken.',
   tooLargeArchive: 'Dit archief is te groot om te openen.',
   skipped:
-    '{count, plural, one {# entry could not be unpacked and was left out:} other {# entries could not be unpacked and were left out:}} {names}',
+    '{count, plural, one {# item kon niet worden uitgepakt en is overgeslagen:} other {# items konden niet worden uitgepakt en zijn overgeslagen:}} {names}',
 } satisfies Record<keyof typeof en, string>

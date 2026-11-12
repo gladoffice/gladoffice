@@ -24,5 +24,5 @@ export default {
   tooLargeEntry: 'Этот элемент слишком большой для распаковки.',
   tooLargeArchive: 'Этот архив слишком большой для открытия.',
   skipped:
-    '{count, plural, one {# entry could not be unpacked and was left out:} other {# entries could not be unpacked and were left out:}} {names}',
+    '{count, plural, one {Не удалось распаковать # элемент, он пропущен:} few {Не удалось распаковать # элемента, они пропущены:} many {Не удалось распаковать # элементов, они пропущены:} other {Не удалось распаковать # элемента, они пропущены:}} {names}',
 } satisfies Record<keyof typeof en, string>

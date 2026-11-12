@@ -70,7 +70,7 @@ export default {
   cancel: 'Anuluj',
   working: 'Trwa przetwarzanie…',
   cannotDecode: 'Ta przeglądarka nie może zdekodować pliku {name}.',
-  cannotWrite: '{codec} cannot be written; the file is saved as {format}.',
+  cannotWrite: 'Nie można zapisać formatu {codec}; plik zostanie zapisany jako {format}.',
   noMicrophone: 'Mikrofon jest niedostępny.',
   aiEdited: 'Edytowano dźwięk (operacji: {count})',
   aiEditRejected: 'Odrzucono edycję dźwięku',

@@ -24,5 +24,5 @@ export default {
   tooLargeEntry: 'Cet élément est trop volumineux pour être décompressé.',
   tooLargeArchive: 'Cette archive est trop volumineuse pour être ouverte.',
   skipped:
-    '{count, plural, one {# entry could not be unpacked and was left out:} other {# entries could not be unpacked and were left out:}} {names}',
+    '{count, plural, one {# élément n’a pas pu être extrait et a été ignoré :} many {# d’éléments n’ont pas pu être extraits et ont été ignorés :} other {# éléments n’ont pas pu être extraits et ont été ignorés :}} {names}',
 } satisfies Record<keyof typeof en, string>
