@@ -851,9 +851,14 @@ sheet's text box keeps editing; a plain Enter commits` (`e2e/web/sheets-shape-te
 - **Form errors** are announced and named: a field is `aria-invalid` only while its error
   is visible (an empty field that is merely incomplete shows none), and then
   `aria-describedby` points at the error text (`role="alert"`), as in the PDF editor's
-  page tools. The artboard's Print page range follows it. Acceptance: `the page range is
-marked invalid only while its error shows, and the field names that error`
-  (`packages/artboard/src/components/print/PrintDialog.test.ts`).
+  page tools. The artboard's Print page range, Docs' Print range, page-number start and
+  Find/Go To fields follow it. Acceptance: `the page range is marked invalid only while its
+error shows, and the field names that error`
+  (`packages/artboard/src/components/print/PrintDialog.test.ts`), `Docs Svelte print names
+the error of a custom range once something is typed`, `Docs page-number format names the
+error of an invalid start, and only while it shows`, `Docs Svelte Find refreshes options,
+validates patterns and navigates capped results`, `Docs Svelte Find routes every Go To
+target and relative movement` (`apps/docs/tests`).
 
 ## Release process
 

@@ -91,6 +91,10 @@ it('Docs Svelte Find refreshes options, validates patterns and navigates capped 
   await ui.enter(input)
   expect(input.getAttribute('aria-invalid')).toBe('true')
   expect(ui.target.querySelector('[role=alert]')).not.toBeNull()
+  // the field names its error (docs/spec/quality.md, Web platform: form errors)
+  expect(document.getElementById(input.getAttribute('aria-describedby')!)).toBe(
+    ui.target.querySelector('[role=alert]'),
+  )
 })
 it('Docs Svelte Find replaces fresh matches, groups and paragraph marks with undo', async () => {
   const ui = setup()
@@ -301,6 +305,11 @@ it('Docs Svelte Find routes every Go To target and relative movement', async () 
   await go('wrong')
   expect(ui.target.querySelector('.find-hint-miss')!.textContent).toBe(
     translate('en', 'appGoToNotFound'),
+  )
+  const field = ui.target.querySelector<HTMLInputElement>('.find-goto-input')!
+  expect(field.getAttribute('aria-invalid')).toBe('true')
+  expect(document.getElementById(field.getAttribute('aria-describedby')!)).toBe(
+    ui.target.querySelector('.find-hint-miss'),
   )
   ui.props.layout = () => null
   await selectTarget('page')
