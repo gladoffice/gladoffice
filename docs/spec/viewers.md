@@ -941,6 +941,8 @@ all: every first-open file. Each budget is the count plus two, at most 12.
 | 3D model | 8 (10)            | 0.4 KiB  | 34.8 KiB             |
 | Hex      | 10 (20)           | 2.4 KiB  | 39.0 KiB             |
 | Audio    | 9 (12)            | 19.9 KiB | 55.9 KiB             |
+| DjVu/XPS | 8 (10)            | 0.4 KiB  | 35.0 KiB             |
+| CAD      | 8 (10)            | 0.4 KiB  | 35.0 KiB             |
 
 The E-book, Video and 3D viewers' first open is their small entry: the reader, the player
 and the scene load from it on open. Loaded on use, Brotli: the 7z reader 4.0 KiB; the KF8
@@ -950,7 +952,14 @@ its exporters 11.5 KiB (glTF 9.8, OBJ 0.9, STL 0.8); mediabunny about 212 KiB in
 chunks; the GIF writer 3.1 KiB with gifenc 2.8 KiB and the video worker 16.9 KiB; the MP3
 encoder 0.4 KiB with its WASM 57.8 KiB; FLAC 3.8 KiB; the M4A and Ogg muxers 1.1 and
 1.7 KiB; the WOFF2 writer 2.7 KiB; pdf-lib about 147 KiB; the viewers' agent surface
-1.6 KiB and each viewer's reader 0.3 to 0.8 KiB; the Audio agent surface 3.0 KiB. The
+1.6 KiB and each viewer's reader 0.3 to 0.8 KiB; the Audio agent surface 3.0 KiB.
+DjVu & XPS and CAD drawing (Beta, measured 2026-11-12 on a build of `beta-formats/lead`): the
+first open is the small entry, like the E-book's; on open the DjVu & XPS viewer loads 3.7 KiB,
+then the XPS reader 7.2 KiB or the DjVu adapter 0.9 KiB with its worker 0.9 KiB and the
+decoder 8.7 KiB; Save As loads its converter 0.7 KiB and PNG writer 0.6 KiB. The CAD viewer
+loads 11.5 KiB on open and its parsing worker 6.7 KiB; its PNG writer 0.5 KiB and PDF writer
+0.9 KiB on Save As. The DESIGN.md parser (`@gladoffice/stylepick/designmd`) is 4.6 KiB with
+its 0.9 KiB import step, loaded on Import DESIGN.md… only. The
 shell's initial JavaScript is 110.9 KiB Brotli, against 106.9 KiB before the viewers were
 wired in (2026-11-11); none of the viewers' or Audio's code is in it.
 
