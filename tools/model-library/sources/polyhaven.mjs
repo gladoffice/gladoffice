@@ -9,7 +9,7 @@ import { join, normalize, sep } from 'node:path'
 import { download, getJson, getText } from '../lib/net.mjs'
 
 const API = 'https://api.polyhaven.com'
-export const LICENCE_URL = 'https://polyhaven.com/license'
+const LICENCE_URL = 'https://polyhaven.com/license'
 export const assetUrl = (id) => `https://polyhaven.com/a/${id}`
 
 /** Every model's metadata, by asset id. */

@@ -44,7 +44,7 @@ const LOADERS = {
   bookcase: () => import('./gallery/bookcase.json'),
 } satisfies Record<string, () => Promise<{ default: unknown }>>
 
-export type GalleryId = keyof typeof LOADERS
+type GalleryId = keyof typeof LOADERS
 
 /** `door-frame` → `recipeDoorFrame`. */
 const nameKey = (id: string) =>

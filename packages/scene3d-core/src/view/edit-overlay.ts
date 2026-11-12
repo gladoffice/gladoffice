@@ -137,7 +137,7 @@ export function frontVertices(mesh: EditMesh, front: ArrayLike<number>): Uint8Ar
 }
 
 /** the edges of the faces in `front`, each once, smaller vertex first */
-export function frontEdges(mesh: EditMesh, front: ArrayLike<number>): [number, number][] {
+function frontEdges(mesh: EditMesh, front: ArrayLike<number>): [number, number][] {
   const seen = new Set<string>()
   const out: [number, number][] = []
   mesh.faces.forEach((f, i) => {

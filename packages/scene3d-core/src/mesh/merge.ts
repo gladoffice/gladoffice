@@ -96,7 +96,7 @@ function weldByDistance(mesh: EditMesh, verts: number[], d: number, rep: Int32Ar
  * now passes a vertex twice splits in two, faces left without area go, and two faces on
  * the same vertices facing each other (an inner wall) both go.
  */
-export function collapse(mesh: EditMesh, rep: Int32Array): void {
+function collapse(mesh: EditMesh, rep: Int32Array): void {
   const faces: Face[] = []
   for (const f of mesh.faces) {
     const v: number[] = []

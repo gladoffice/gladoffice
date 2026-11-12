@@ -1133,7 +1133,7 @@ const viewerReport = () => ({
     { file: 'assets/video.js', brotli: 20 * 1024 },
     { file: 'assets/audio.js', brotli: 140 * 1024 },
     { file: 'assets/three.js', brotli: 150 * 1024 },
-    { file: 'assets/scene3d.js', brotli: 100 * 1024 },
+    { file: 'assets/scene3d.js', brotli: 30 * 1024 },
   ],
   initialJavaScript: [{ file: 'assets/index.js' }],
   firstOpen: {
@@ -1157,7 +1157,7 @@ test('the viewers and Audio stay out of the shell and every other first open', (
     model: 240 * 1024,
     video: 20 * 1024,
     audio: 140 * 1024,
-    scene3d: 250 * 1024,
+    scene3d: 180 * 1024,
   })
   // the EPUB export Docs and Code & Text load on use is never in their first open
   for (const [kind, file, found] of [
@@ -1296,7 +1296,7 @@ test("each viewer's first open stays within its Brotli budget", () => {
   assert.equal(VIEWER_FIRST_OPEN_BROTLI.ebook, 250 * 1024)
   assert.equal(VIEWER_FIRST_OPEN_BROTLI.model, 250 * 1024)
   assert.equal(VIEWER_FIRST_OPEN_BROTLI.audio, 150 * 1024)
-  assert.equal(VIEWER_FIRST_OPEN_BROTLI.scene3d, 400 * 1024)
+  assert.equal(VIEWER_FIRST_OPEN_BROTLI.scene3d, 200 * 1024)
   const report = viewerReport()
   report.sizes.find((entry) => entry.file === 'assets/archive.js').brotli = 61 * 1024
   report.sizes.find((entry) => entry.file === 'assets/audio.js').brotli = 151 * 1024
@@ -1306,7 +1306,7 @@ test("each viewer's first open stays within its Brotli budget", () => {
   assert.equal(errors.length, 3)
   assert.match(errors[0], /archive's own first-open code is 61\.0 KiB Brotli, over 60 KiB/)
   assert.match(errors[1], /audio's own first-open code is 151\.0 KiB Brotli, over 150 KiB/)
-  assert.match(errors[2], /scene3d's own first-open code is 401\.0 KiB Brotli, over 400 KiB/)
+  assert.match(errors[2], /scene3d's own first-open code is 401\.0 KiB Brotli, over 200 KiB/)
   // every new kind has a request budget of at most 12
   for (const kind of [
     'ebook',

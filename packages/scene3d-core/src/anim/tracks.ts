@@ -235,7 +235,7 @@ function tangentsOf(times: ArrayLike<number>, values: ArrayLike<number>, size: n
  * interpolates (slerp for rotations), smooth is a cubic Hermite with automatic tangents,
  * as glTF CUBICSPLINE evaluates it.
  */
-export class KeyInterpolant extends Interpolant {
+class KeyInterpolant extends Interpolant {
   private readonly tangents: Float32Array | null
   constructor(
     times: TypedArray,

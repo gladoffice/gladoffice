@@ -47,7 +47,7 @@ export function applyCsg(op: CsgOperation, geometries: BufferGeometry[]): Buffer
  * from b to a along the same line and splits the edge at the chain's vertices. Works on
  * non-indexed arrays (three corners per triangle).
  */
-export function closeTJunctions(
+function closeTJunctions(
   position: number[],
   normal: number[],
   uv: number[],

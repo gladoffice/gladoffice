@@ -49,7 +49,7 @@ export const FIRST_OPEN_REQUESTS = {
   notebook: 12,
   video: 12,
   model: 12,
-  // the 3D editor (scene3d.md, Budgets): at most 12 until first measured
+  // the 3D editor (scene3d.md, Budgets): measured 12 on 2026-11-12
   scene3d: 12,
   // the hex viewer (conversions.md, Budgets)
   hex: 20,
@@ -545,7 +545,8 @@ export const VIEWER_FIRST_OPEN_BROTLI = {
   video: 60 * 1024,
   model: 250 * 1024,
   audio: 150 * 1024,
-  scene3d: 400 * 1024,
+  // measured 189.8 KiB on 2026-11-12 (scene3d.md, Budgets)
+  scene3d: 200 * 1024,
   hex: 20 * 1024,
 }
 /**

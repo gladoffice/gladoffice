@@ -9,11 +9,11 @@ import { fileURLToPath } from 'node:url'
 import { measureGlb } from './glb.mjs'
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
-export const PACKAGE = join(REPO_ROOT, 'packages', 'model-library')
+const PACKAGE = join(REPO_ROOT, 'packages', 'model-library')
 export const FILES = join(PACKAGE, 'files')
 const CATALOGUE = join(PACKAGE, 'catalogue.json')
 
-export const CATEGORIES = [
+const CATEGORIES = [
   'furniture',
   'office',
   'electronics',
@@ -31,10 +31,10 @@ export const CATEGORIES = [
 ]
 /** phase 1 limits: bytes per GLB, pixels per picture side */
 export const MAX_BYTES = 2_000_000
-export const MAX_PICTURE = 1024
+const MAX_PICTURE = 1024
 
 /** Packs looked at and left out, with the reason (SOURCES.md) */
-export const LEFT_OUT = [
+const LEFT_OUT = [
   {
     name: 'Quaternius (every pack)',
     url: 'https://quaternius.com/',

@@ -38,10 +38,16 @@
     })
   })
 
+  /**
+   * a press on the 3D view itself: not on the panels over it (edit mode's tool strip and
+   * panel), whose clicks must not pick in the view behind them
+   */
+  const onView = (event: Event) => event.target instanceof HTMLCanvasElement
+
   /** a press and release in about the same place is a click, not an orbit */
   let down: { x: number; y: number } | null = null
   function pointerdown(event: PointerEvent) {
-    if (event.button === 0) down = { x: event.clientX, y: event.clientY }
+    if (event.button === 0 && onView(event)) down = { x: event.clientX, y: event.clientY }
   }
   function pointerup(event: PointerEvent) {
     const start = down
@@ -93,7 +99,7 @@
   bind:this={host}
   aria-label={c.t('viewport')}
   role="region"
-  onpointerdowncapture={(event) => host && c.editMode?.pointerdown(event, host)}
+  onpointerdowncapture={(event) => host && onView(event) && c.editMode?.pointerdown(event, host)}
   onpointerdown={pointerdown}
   onpointerup={pointerup}
   ondragover={dragover}

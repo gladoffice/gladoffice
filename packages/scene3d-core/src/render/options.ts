@@ -20,12 +20,12 @@ export interface RenderOptions {
   ground?: boolean
 }
 
-export type CheckedOptions = Required<RenderOptions>
+type CheckedOptions = Required<RenderOptions>
 
 /** the smallest and largest side of a picture, in pixels */
 export const MIN_SIZE = 16
 export const MAX_SIZE = 8192
-export const DEFAULT_SAMPLES = 4
+const DEFAULT_SAMPLES = 4
 const MAX_SAMPLES = 16
 
 export type RenderErrorCode =
@@ -55,7 +55,7 @@ export const PICTURE_TYPES: Record<PictureFormat, { mimeType: string; extension:
   webp: { mimeType: 'image/webp', extension: 'webp' },
 }
 
-export const isPictureFormat = (value: unknown): value is PictureFormat =>
+const isPictureFormat = (value: unknown): value is PictureFormat =>
   typeof value === 'string' && Object.hasOwn(PICTURE_TYPES, value)
 
 /** whether a format keeps an alpha channel */

@@ -116,10 +116,18 @@ function key(key: string, options: { mod?: boolean; shift?: boolean } = {}) {
 function click(id: string | null, pick: EditPick | null = null, shift = false) {
   FakeView.last!.nextPick = id
   if (EditView.overlay) EditView.overlay.nextPick = pick
-  viewport().dispatchEvent(
-    new MouseEvent('pointerdown', { bubbles: true, button: 0, shiftKey: shift }),
-  )
-  viewport().dispatchEvent(new MouseEvent('pointerup', { bubbles: true, shiftKey: shift }))
+  const view = viewport().querySelector('canvas')!
+  view.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, shiftKey: shift }))
+  view.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, shiftKey: shift }))
+  flushSync()
+}
+/** a mouse click on a control: its press and release bubble through the viewport first */
+function press(control: HTMLElement) {
+  // nothing of the mesh is under the control
+  if (EditView.overlay) EditView.overlay.nextPick = null
+  control.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }))
+  control.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }))
+  control.click()
   flushSync()
 }
 /** edit mode on the cube `id`, past the notice */
@@ -194,8 +202,8 @@ describe('edit mode', () => {
     await enter('c')
     click(null, { kind: 'face', face: 2 })
     expect(status()).toContain('Faces 1/6')
-    button('Extrude')!.click()
-    flushSync()
+    // the tool strip is over the view: its click keeps the selection (no pick behind it)
+    press(button('Extrude')!)
     const panel = host.querySelector('.s3-edit-panel')!
     expect(panel.textContent).toContain('Distance (m)')
     // the preview is on the mesh, not in the history
