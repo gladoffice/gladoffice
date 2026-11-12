@@ -2547,6 +2547,8 @@ export default {
   'The music could not be added.': 'Musik tidak dapat ditambahkan.',
   'Handouts (Word)': 'Handouts (Word)',
   'Slides with their notes': 'Slides with their notes',
-  'Word': 'Word',
+  Word: 'Word',
   'Editable document (.docx)': 'Editable document (.docx)',
+  'Edit picture in a new tab': 'Edit gambar di tab baru',
+  'Edit in the Music editor': 'Edit di editor musik',
 } satisfies Record<MessageKey, string>

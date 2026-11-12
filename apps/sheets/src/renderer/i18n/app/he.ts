@@ -505,6 +505,15 @@ export const he = {
   appTsvExportedActiveOnly:
     'קובצי TSV מכילים גיליון אחד בלבד — הגיליון הפעיל "{name}" יוצא אל {path}.',
   appTsvExportFailed: 'לא ניתן לייצא את ה-TSV.',
+  appJsonNotTable: 'This JSON is not a table.',
+  appJsonExportNeedsFullLoad:
+    'JSON export needs the fully loaded workbook — wait for loading to finish.',
+  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+  appHtmlExportNeedsFullLoad:
+    'HTML export needs the fully loaded workbook — wait for loading to finish.',
+  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
+  appHtmlExportCanceled: 'HTML export canceled.',
+  appHtmlExportFailed: 'Unable to export the HTML.',
   appFilterSnapshotFailed: 'לא ניתן לצלם את מצב המסננים.',
   appColorFiltersUnsaveable: 'מסנני צבע אינם ניתנים לשמירה כ-XLSX עדיין — נקה אותם לפני השמירה.',
   appSheetOrderReadFailed: 'לא ניתן לקרוא את סדר הגיליונות — נסה שוב.',
@@ -1171,6 +1180,7 @@ export const he = {
   appMenuExportPdf: 'ייצוא PDF…',
   appMenuExportCsv: 'ייצוא CSV…',
   appMenuExportTsv: 'ייצוא TSV…',
+  appMenuExportHtml: 'Export HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',
@@ -1185,4 +1195,7 @@ export const he = {
   appSheetTabs: 'לשוניות גיליונות',
   appCopyErrorDetails: 'העתקת פרטי השגיאה',
   appRemotePictureNotLoaded: 'תמונה מרוחקת לא נטענה',
+  appEditPictureInTab: 'עריכת תמונה בכרטיסייה חדשה',
+  appOpenInNewTab: 'פתיחה בכרטיסייה חדשה',
+  appPicture: 'תמונה',
 } satisfies Record<keyof typeof zh, string>

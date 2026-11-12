@@ -115,8 +115,8 @@ export default {
   promptFontsDownload: 'Stáhnout soubory písem',
   promptNote:
     'Zkopírovaný prompt vložte do libovolného AI chatu, aplikace nebo pracovního prostředí (programovacího nástroje/agenta), kde ho chcete použít.',
-  promptSize: '{size} KB · ≈ {tokens} tokens',
-  promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
+  promptSize: '{size} KB · ≈ {tokens} tokenů',
+  promptSizeNote: 'Počet tokenů je jen odhad; přesná hodnota se liší podle modelu AI.',
   filtersButton: 'Filtry',
   subcategoriesLabel: 'Podkategorie',
   showSubcategories: 'Zobrazit podkategorie skupiny {family}',

@@ -1,0 +1,161 @@
+{
+  "title": "Convert OBJ to GLB free, in your browser, no upload | GladOffice",
+  "description": "Pack an OBJ model into one GLB file for the web, AR or a game engine, on your own device. Shapes, names and vertex colours kept. Free, no upload, no account.",
+  "h1": "Convert OBJ to GLB",
+  "lead": "Turn a Wavefront OBJ into a single GLB file that web viewers and game engines load. The conversion runs in your browser.",
+  "app": "model",
+  "why": {
+    "h2": "Why convert OBJ to GLB",
+    "text": "An OBJ is text, and its materials live in a separate `.mtl` file with pictures beside it. A GLB is one compact binary file that web pages, AR viewers and game engines load directly.",
+    "src": [
+      "general: Wavefront OBJ and MTL formats",
+      "general: glTF 2.0 and GLB, Khronos Group"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the 3D Model app",
+      "text": "Press **Open 3D Model** on this page. GladOffice asks you for a model file.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/src/new-links.ts viewerKinds"
+      ]
+    },
+    {
+      "title": "Choose your OBJ",
+      "text": "Pick the `.obj` file. If it names an `.mtl` file, the viewer lists it under the model as not loaded.",
+      "src": [
+        "packages/viewer-model/src/load.ts mtllib",
+        "packages/viewer-model/src/locales/en.ts missing"
+      ]
+    },
+    {
+      "title": "Save as GLB",
+      "text": "Choose File › Save As, pick **glTF Binary 3D Model (.glb)** under Save as type, and choose where to save.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_glb",
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every face, split into triangles where it had more corners.",
+      "src": [
+        "node_modules/three/examples/jsm/loaders/OBJLoader.js addFace triangulation",
+        "packages/viewer-model/tests/model.test.ts Save As STL reads back with the same triangles"
+      ]
+    },
+    {
+      "text": "Texture coordinates and normals.",
+      "src": [
+        "node_modules/three/examples/jsm/loaders/OBJLoader.js uv, normal",
+        "node_modules/three/examples/jsm/exporters/GLTFExporter.js TEXCOORD_0, NORMAL"
+      ]
+    },
+    {
+      "text": "Object names and material names.",
+      "src": [
+        "node_modules/three/examples/jsm/loaders/OBJLoader.js mesh.name, material.name",
+        "node_modules/three/examples/jsm/exporters/GLTFExporter.js"
+      ]
+    },
+    {
+      "text": "Vertex colours, when the OBJ has them.",
+      "src": [
+        "node_modules/three/examples/jsm/loaders/OBJLoader.js vertexColors",
+        "node_modules/three/examples/jsm/exporters/GLTFExporter.js COLOR_0"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The `.mtl` file is not read, so its colours, shininess and textures do not reach the GLB. Each material is a plain white one under its old name.",
+      "src": [
+        "packages/viewer-model/src/load.ts mtllib (named, not read)",
+        "node_modules/three/examples/jsm/loaders/OBJLoader.js new MeshPhongMaterial"
+      ]
+    },
+    {
+      "text": "OBJ has no units, and glTF reads numbers as metres. The numbers are not changed, so a model made in centimetres is 100 times too large.",
+      "src": [
+        "packages/viewer-model/src/save.ts saveModel (no scaling)",
+        "general: glTF 2.0 specification, units in metres"
+      ]
+    },
+    {
+      "text": "Lines and points in the OBJ are written as lines and points, not as surfaces.",
+      "src": [
+        "node_modules/three/examples/jsm/loaders/OBJLoader.js LineSegments, Points",
+        "node_modules/three/examples/jsm/exporters/GLTFExporter.js mode"
+      ]
+    },
+    {
+      "text": "Turn **Wireframe** off before you save: while it is on, the GLB is written as lines instead of surfaces.",
+      "src": [
+        "packages/viewer-model/src/scene.ts setWireframe (sets wireframe on the model's materials)",
+        "node_modules/three/examples/jsm/exporters/GLTFExporter.js mode = material.wireframe ? LINES : TRIANGLES",
+        "packages/viewer-model/src/save.ts saveModel(loaded.object)"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "To keep the OBJ's materials",
+      "paragraphs": [
+        "The 3D Model app opens only the file you choose, so it cannot bring in the `.mtl` file or the textures beside the OBJ. If you need them in the GLB, export the GLB from the 3D program the model came from, or add the materials in that program after the conversion."
+      ],
+      "src": [
+        "docs/spec/viewers.md › Rules for every viewer (never fetches what a file names)",
+        "packages/viewer-model/src/load.ts mtllib"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why is my GLB white?",
+      "a": "The colours of an OBJ are in its `.mtl` file, which the 3D Model app does not read. Each part gets a plain white material that keeps the material's name.",
+      "src": [
+        "packages/viewer-model/src/load.ts mtllib",
+        "node_modules/three/examples/jsm/loaders/OBJLoader.js MeshPhongMaterial, material.name"
+      ]
+    },
+    {
+      "q": "Are the parts of my OBJ kept separate?",
+      "a": "Yes. Each object of the OBJ becomes its own mesh in the GLB, under its name, and its material groups stay separate parts of that mesh.",
+      "src": [
+        "node_modules/three/examples/jsm/loaders/OBJLoader.js mesh.name, addGroup",
+        "node_modules/three/examples/jsm/exporters/GLTFExporter.js processMesh primitives"
+      ]
+    },
+    {
+      "q": "Can I open the OBJ's textures in the viewer?",
+      "a": "No. The app never opens a second file, so pictures named by the `.mtl` file are not shown or packed into the GLB.",
+      "src": [
+        "docs/spec/viewers.md › 3D model",
+        "packages/viewer-model/src/load.ts mtllib"
+      ]
+    },
+    {
+      "q": "Will the GLB work in a web page or AR?",
+      "a": "Yes, GLB is the format web 3D viewers and AR apps load. Check the scale there: the OBJ's numbers are read as metres.",
+      "src": [
+        "general: glTF 2.0 and GLB, Khronos Group",
+        "packages/viewer-model/src/save.ts saveModel (no scaling)"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "convert/obj-to-stl",
+    "formats/obj",
+    "formats/glb"
+  ]
+}

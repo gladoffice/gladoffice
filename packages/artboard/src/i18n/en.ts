@@ -2539,8 +2539,10 @@ export const en = {
   'The music could not be added.': 'The music could not be added.',
   'Handouts (Word)': 'Handouts (Word)',
   'Slides with their notes': 'Slides with their notes',
-  'Word': 'Word',
+  Word: 'Word',
   'Editable document (.docx)': 'Editable document (.docx)',
+  'Edit picture in a new tab': 'Edit picture in a new tab',
+  'Edit in the Music editor': 'Edit in the Music editor',
 }
 
 export type MessageKey = keyof typeof en

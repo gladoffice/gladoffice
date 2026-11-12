@@ -542,8 +542,8 @@ export const vi = {
     'Tệp quá phức tạp để mở: lồng nhau quá sâu, quá nhiều phần tử hoặc đọc quá lâu.',
   appDocsPartTooLarge: 'Không thể mở tệp: một phần của tệp vượt quá {limit} MB.',
   appExportEpub: 'EPUB (.epub)',
-  appExportingEpub: 'Exporting EPUB…',
-  appExportedEpub: 'EPUB exported: {path}',
-  appExportEpubCanceled: 'EPUB export canceled',
-  appExportEpubFailed: 'EPUB export failed: {error}',
+  appExportingEpub: 'Đang xuất EPUB…',
+  appExportedEpub: 'Đã xuất EPUB: {path}',
+  appExportEpubCanceled: 'Đã hủy xuất EPUB',
+  appExportEpubFailed: 'Xuất EPUB thất bại: {error}',
 } satisfies Record<keyof typeof zh, string>

@@ -9,7 +9,7 @@ import { A4, LETTER, createBlankDocument } from '@/engine/pdfium/create';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { deletePages, importPages, insertBlankPage } from '@/engine/pdfium/pages';
 import { isPdfError } from '@/engine/errors';
-import { imagesToPdf, jpegSize, type ImageInput } from '@/engine/convert';
+import { imagesToPdf, jpegSize, pictureToImage, type ImageInput } from '@/engine/convert';
 import { decodeImageForEmbed } from '@/engine/text/util/imagePicking';
 import { getPlatform } from '@/platform';
 import { UserFacingError, errorMessage } from '@/app/error-message';
@@ -52,6 +52,16 @@ async function decodeImageInput(file: { name: string; bytes: Uint8Array }): Prom
   };
 }
 
+/**
+ * The picture editor's decoder (docs/spec/conversions.md, 8. PDF), loaded only for the
+ * pictures the browser does not draw. The package exports no `decode`, so its codec
+ * module is imported by path.
+ */
+async function loadPictureDecoder() {
+  const { decode } = await import('../../../../../packages/picture-editor/src/codec');
+  return async (picture: Blob) => (await decode(picture)).pixels;
+}
+
 function text(entry: FileEntry): string {
   if (entry.bytes.length > MAX_TEXT_BYTES) throw new UserFacingError(t('html.tooLarge'));
   return new TextDecoder('utf-8').decode(entry.bytes);
@@ -68,7 +78,7 @@ async function toPdf(
     case 'pdf':
       return entry.bytes;
     case 'image':
-      return imagesToPdf([await decodeImageInput(entry)], {
+      return imagesToPdf([await pictureToImage(entry, decodeImageInput, loadPictureDecoder)], {
         pageSize: options.imagePage,
         margin: options.imageMargin * MM,
       });

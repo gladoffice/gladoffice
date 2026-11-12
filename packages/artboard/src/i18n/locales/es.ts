@@ -2563,6 +2563,8 @@ export default {
   'The music could not be added.': 'No se pudo añadir la música.',
   'Handouts (Word)': 'Handouts (Word)',
   'Slides with their notes': 'Slides with their notes',
-  'Word': 'Word',
+  Word: 'Word',
   'Editable document (.docx)': 'Editable document (.docx)',
+  'Edit picture in a new tab': 'Editar imagen en una pestaña nueva',
+  'Edit in the Music editor': 'Editar en el editor de música',
 } satisfies Record<MessageKey, string>

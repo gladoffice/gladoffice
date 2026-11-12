@@ -19,6 +19,7 @@ import {
   pictureFormatChecks,
   pictureLazyErrors,
   slidesConversionErrors,
+  pdfPictureDecoderErrors,
   pictureFirstOpen,
   pictureEditorChecks,
   PICTURE_FIRST_OPEN_BROTLI,
@@ -127,6 +128,21 @@ test('Sheets first open excludes the print layout', () => {
   for (const module of [
     'apps/sheets/src/renderer/print-html.ts',
     'apps/sheets/src/renderer/print-visuals.ts',
+  ]) {
+    const build = {
+      ...report([]),
+      firstOpen: { sheets: ['assets/sheets.js'] },
+      sizes: [{ file: 'assets/sheets.js', brotli: 1024 }],
+      modules: { 'assets/sheets.js': [module] },
+    }
+    assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
+  }
+})
+
+test('Sheets first open excludes the JSON and HTML writers', () => {
+  for (const module of [
+    'apps/sheets/src/renderer/table-export.ts',
+    'apps/sheets/src/shared/json-table.ts',
   ]) {
     const build = {
       ...report([]),
@@ -1086,6 +1102,29 @@ test("each viewer's first open stays within its Brotli budget", () => {
     assert.ok(FIRST_OPEN_REQUESTS[kind] <= 12, kind)
 })
 
+test('the hex viewer stays out of the shell and every other first open', () => {
+  const report = viewerReport()
+  report.modules['assets/hex.js'] = ['/r/packages/viewer-hex/src/index.ts']
+  report.sizes.push({ file: 'assets/hex.js', brotli: 4 * 1024 })
+  report.firstOpen.hex = ['assets/kit.js', 'assets/hex.js']
+  const ok = viewerChecks(report)
+  assert.deepEqual(ok.errors, [])
+  assert.equal(ok.sizes.hex, 4 * 1024)
+  assert.ok(FIRST_OPEN_REQUESTS.hex <= 20)
+  for (const [kind, found] of [
+    ['initial', /initial shell: .*viewer-hex/],
+    ['docs', /docs's first open: .*viewer-hex/],
+    ['archive', /archive's first open: .*viewer-hex/],
+  ]) {
+    const broken = structuredClone(report)
+    if (kind === 'initial') broken.initialJavaScript.push({ file: 'assets/hex.js' })
+    else broken.firstOpen[kind].push('assets/hex.js')
+    assert.match(viewerChecks(broken).errors.join('\n'), found, kind)
+  }
+  report.sizes.find((entry) => entry.file === 'assets/hex.js').brotli = 21 * 1024
+  assert.match(viewerChecks(report).errors.join('\n'), /hex's own first-open code is 21\.0 KiB/)
+})
+
 test("the full picture editor's lazy parts stay out of the first open", () => {
   const parts = [
     'layers/composite.ts',
@@ -1171,4 +1210,27 @@ test('the handouts writer and the Word exporter stay out of the shell and the Sl
     }).join('\n'),
     /initial shell: packages\/pdf2docx\/src\/convert-pages\.ts/,
   )
+})
+
+test("the picture decoder stays out of the PDF editor's first open", () => {
+  const report = {
+    modules: {
+      'assets/pdf.js': ['/repo/apps/pdf/src/web/index.ts'],
+      'assets/codec.js': ['/repo/packages/picture-editor/src/codec.ts'],
+      'worker:assets/formats.worker.js': [
+        '/repo/packages/picture-editor/src/formats/formats.worker.ts',
+        '/repo/node_modules/utif2/UTIF.js',
+      ],
+    },
+    firstOpen: { pdf: ['assets/pdf.js'], picture: ['assets/codec.js'] },
+  }
+  assert.deepEqual(pdfPictureDecoderErrors(report), [])
+  for (const file of ['assets/codec.js', 'assets/formats.worker.js']) {
+    const errors = pdfPictureDecoderErrors({
+      ...report,
+      firstOpen: { pdf: ['assets/pdf.js', file] },
+    })
+    assert.ok(errors.length >= 1)
+    assert.match(errors.join(), /PDF editor's first open: .*picture-editor\/src\//)
+  }
 })

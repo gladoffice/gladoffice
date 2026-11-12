@@ -2460,6 +2460,8 @@ export default {
   'The music could not be added.': 'לא ניתן להוסיף את המוזיקה.',
   'Handouts (Word)': 'Handouts (Word)',
   'Slides with their notes': 'Slides with their notes',
-  'Word': 'Word',
+  Word: 'Word',
   'Editable document (.docx)': 'Editable document (.docx)',
+  'Edit picture in a new tab': 'עריכת תמונה בכרטיסייה חדשה',
+  'Edit in the Music editor': 'עריכה בעורך המוזיקה',
 } satisfies Record<MessageKey, string>

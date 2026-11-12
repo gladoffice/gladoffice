@@ -35,6 +35,7 @@ import { inlineTemplateImages } from './utils/inlineImages'
 import { createLazyArtboardAgentSurface } from './agent/lazy'
 import { showConversionProgress, type ConversionProgress } from './pptx/conversionProgress'
 import { watchSound } from './media/audible'
+import { linkHost } from './media/link-host'
 import { ensureDocumentFonts } from './fonts/loader'
 import { loadTextFonts } from './keep/measure'
 
@@ -429,6 +430,7 @@ export async function mountEditor(
   editor.setDesignService(context.design ?? null)
   editor.setStylePicker(context.stylePicker ?? null)
   editor.setPictureLibrary(context.templates?.pictures ?? null)
+  linkHost.openLinked = context.openLinked
   const app = mount(Editor, { target: container, props: { doc, config } })
   flushSync()
   // a template, a style or a converted deck is content no file holds yet (shell.md, Quick access)
@@ -457,6 +459,7 @@ export async function mountEditor(
     editor.loadDoc(createDocument(DEFAULT_BLANK))
     editor.setDesignService(null)
     editor.setStylePicker(null)
+    linkHost.openLinked = undefined
     container.replaceChildren()
   }
   const entry = { dispose }

@@ -117,7 +117,8 @@ export default {
   promptNote:
     'Depois de copiar o prompt, cole-o em qualquer chat de IA, aplicativo ou harness (ferramenta de programação/agente) para usá-lo.',
   promptSize: '{size} KB · ≈ {tokens} tokens',
-  promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
+  promptSizeNote:
+    'A contagem de tokens é uma estimativa; o número exato varia conforme o modelo de IA.',
   filtersButton: 'Filtros',
   subcategoriesLabel: 'Subcategorias',
   showSubcategories: 'Mostrar as subcategorias da família “{family}”',

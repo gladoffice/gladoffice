@@ -2480,6 +2480,8 @@ export default {
   'The music could not be added.': 'ไม่สามารถเพิ่มเพลงได้',
   'Handouts (Word)': 'Handouts (Word)',
   'Slides with their notes': 'Slides with their notes',
-  'Word': 'Word',
+  Word: 'Word',
   'Editable document (.docx)': 'Editable document (.docx)',
+  'Edit picture in a new tab': 'แก้ไขรูปภาพในแท็บใหม่',
+  'Edit in the Music editor': 'แก้ไขในโปรแกรมแก้ไขดนตรี',
 } satisfies Record<MessageKey, string>

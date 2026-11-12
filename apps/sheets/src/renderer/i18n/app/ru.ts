@@ -565,6 +565,15 @@ export const ru = {
   appTsvExportedActiveOnly:
     'Файлы TSV содержат только один лист — активный лист «{name}» экспортирован в {path}.',
   appTsvExportFailed: 'Не удаётся экспортировать TSV.',
+  appJsonNotTable: 'This JSON is not a table.',
+  appJsonExportNeedsFullLoad:
+    'JSON export needs the fully loaded workbook — wait for loading to finish.',
+  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+  appHtmlExportNeedsFullLoad:
+    'HTML export needs the fully loaded workbook — wait for loading to finish.',
+  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
+  appHtmlExportCanceled: 'HTML export canceled.',
+  appHtmlExportFailed: 'Unable to export the HTML.',
   appFilterSnapshotFailed: 'Не удаётся сделать снимок состояния фильтров.',
   appColorFiltersUnsaveable:
     'Фильтры по цвету пока нельзя сохранить в XLSX — очистите их перед сохранением.',
@@ -1247,6 +1256,7 @@ export const ru = {
   appMenuExportPdf: 'Экспорт в PDF…',
   appMenuExportCsv: 'Экспорт в CSV…',
   appMenuExportTsv: 'Экспорт в TSV…',
+  appMenuExportHtml: 'Export HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',
@@ -1261,4 +1271,7 @@ export const ru = {
   appSheetTabs: 'Ярлыки листов',
   appCopyErrorDetails: 'Копировать сведения об ошибке',
   appRemotePictureNotLoaded: 'Внешний рисунок не загружен',
+  appEditPictureInTab: 'Редактировать рисунок в новой вкладке',
+  appOpenInNewTab: 'Открыть в новой вкладке',
+  appPicture: 'Рисунок',
 } satisfies Record<keyof typeof zh, string>

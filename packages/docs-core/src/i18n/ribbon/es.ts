@@ -942,4 +942,6 @@ export const es = {
   ribbonSelectCell: 'Seleccionar celda',
   ribbonRowHeightIs: 'El alto es',
   ribbonReadOnlyEdit: 'El documento es de solo lectura; las tablas no se pueden cambiar',
+  ribbonEditPictureInTab: 'Editar imagen en una pestaña nueva',
+  ribbonOpenInNewTab: 'Abrir en una pestaña nueva',
 } satisfies Record<keyof typeof zh, string>

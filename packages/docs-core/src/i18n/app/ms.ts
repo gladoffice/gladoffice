@@ -550,8 +550,8 @@ export const ms = {
     'Fail terlalu rumit untuk dibuka: sarang terlalu dalam, terlalu banyak unsur atau bacaan terlalu lama.',
   appDocsPartTooLarge: 'Fail ini tidak dapat dibuka: salah satu bahagiannya melebihi {limit} MB.',
   appExportEpub: 'EPUB (.epub)',
-  appExportingEpub: 'Exporting EPUB…',
-  appExportedEpub: 'EPUB exported: {path}',
-  appExportEpubCanceled: 'EPUB export canceled',
-  appExportEpubFailed: 'EPUB export failed: {error}',
+  appExportingEpub: 'Mengeksport EPUB…',
+  appExportedEpub: 'EPUB dieksport: {path}',
+  appExportEpubCanceled: 'Eksport EPUB dibatalkan',
+  appExportEpubFailed: 'Eksport EPUB gagal: {error}',
 } satisfies Record<keyof typeof zh, string>
