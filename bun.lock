@@ -92,7 +92,9 @@
         "katex": "^0.18.2",
         "marked": "^17.0.6",
         "modern-screenshot": "^4.7.0",
+        "smol-toml": "1.9.1",
         "svelte": "^5.57.2",
+        "yaml": "2.9.1",
         "zod": "^4.6.7",
       },
       "devDependencies": {
@@ -362,6 +364,7 @@
         "@gladoffice/viewer-calendar": "*",
         "@gladoffice/viewer-email": "*",
         "@gladoffice/viewer-font": "*",
+        "@gladoffice/viewer-hex": "*",
         "@gladoffice/viewer-model": "*",
         "@gladoffice/viewer-notebook": "*",
         "@gladoffice/viewer-video": "*",
@@ -1014,7 +1017,6 @@
       "dependencies": {
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
-        "@gladoffice/ui": "*",
         "@gladoffice/viewer-kit": "*",
         "fflate": "^0.8.3",
         "svelte": "^5.57.1",
@@ -1037,9 +1039,7 @@
         "@gladoffice/i18n": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/platform": "*",
-        "@gladoffice/ui": "*",
         "@gladoffice/viewer-kit": "*",
-        "@pdf-lib/fontkit": "^1.1.1",
         "cfb": "^1.2.2",
         "dompurify": "^3.4.17",
         "pdf-lib": "^1.17.1",
@@ -1143,7 +1143,6 @@
       "dependencies": {
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
-        "@gladoffice/ui": "*",
         "@gladoffice/viewer-email": "*",
         "@gladoffice/viewer-kit": "*",
         "@lezer/common": "^1.5.2",
@@ -1191,6 +1190,7 @@
       "name": "@gladoffice/xlsx-gateway",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/platform": "*",
         "@noble/hashes": "^2.0.1",
         "buffer": "^6.0.3",
         "jszip": "^3.10.1",

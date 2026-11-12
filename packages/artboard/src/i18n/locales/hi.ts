@@ -2522,6 +2522,10 @@ export default {
     'संगीत “प्रस्तुत करें” में और एक्सपोर्ट की गई साइट में पेज के साथ शुरू होता है।',
   'Rendering…': 'रेंडर हो रहा है…',
   'The music could not be added.': 'संगीत जोड़ा नहीं जा सका।',
+  'Handouts (Word)': 'Handouts (Word)',
+  'Slides with their notes': 'Slides with their notes',
+  Word: 'Word',
+  'Editable document (.docx)': 'Editable document (.docx)',
   'Edit picture in a new tab': 'इमेज को नए टैब में संपादित करें',
   'Edit in the Music editor': 'संगीत संपादक में संपादित करें',
 } satisfies Record<MessageKey, string>

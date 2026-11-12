@@ -42,7 +42,15 @@ is one package of work with its acceptance criteria as test names.
   (`apps/sheets/src/shared/csv-charset.ts` and the scorer in
   `packages/xlsx-gateway/src/gateway/csv-import.ts`, an engine file already marked
   `Modified by GladOffice.`; when the gateway cannot import the platform package without
-  a cycle, it keeps a thin copy and the reason is recorded here).
+  a cycle, it keeps a thin copy and the reason is recorded here). As built: there is no
+  cycle; the gateway imports `@gladoffice/platform/text` (a subpath with no browser-only
+  code, so the CLI bundles it too) and `decodeCsvBuffer` is a thin wrapper that still
+  decodes bytes the reader calls binary, with the best-scoring encoding.
+- As built, "a few" control bytes is more than 8 and more than 0.1 % of the first MiB;
+  text read as UTF-16 without a BOM may have none beyond that 0.1 %. The CLI's text
+  commands keep editing UTF-8 only (they write UTF-8) and refuse other encodings, as
+  before. Docs' Markdown, text and HTML sessions read legacy files through the same
+  reader and write UTF-8 when the encoding cannot hold an edit.
 - `decodeTextAs(bytes, encoding)` reads the bytes in a named encoding (never fatal).
 - `encodeText(text, encoding, bom)` writes every encoding. The legacy ones go through a
   reverse table built once per encoding from `TextDecoder` (no encoder library); it
@@ -56,7 +64,9 @@ Code & Text (`apps/code`):
 - **Encoding picker.** Two groups: _Reopen with encoding_ (reads the file's bytes again
   in the chosen encoding; disabled once the text is edited or for a new file) and _Save
   with encoding_ (the encoding the next Save writes). The label shows the read encoding,
-  and "GBK → UTF-8" when Save writes another one.
+  and "GBK → UTF-8" when Save writes another one (the short name: the part before a
+  parenthesis). The agent surface reports the file as read and, when it differs, the
+  encoding Save writes.
 - **Save writes UTF-8 by default**: a file read in a legacy encoding or in UTF-16 without
   a BOM saves as UTF-8 (no BOM) unless the user picks its original encoding under _Save
   with encoding_. UTF-8 and UTF-16 files with a BOM keep theirs. An unedited file whose
@@ -126,9 +136,10 @@ A file no editor or viewer claims is never just refused.
   nothing), no editing (an editable hex editor is Beta), no Home card, not on
   the Other viewers page, and no New link. It is an `EditorKind` so tabs, recent files and
   recovery of open tabs work; its tile has its own colour (owner-delegated, 2026-11-12):
-  base `#f0b7cf` with the lucide `binary` glyph in `#651537` (the one tile whose glyph is
-  not white), accent light `#c22869` (hover `#a01f56`), accent dark `#f0b7cf` (hover
-  `#f6d3e2`); tokens `--kind-hex*`. The viewer's own chrome stays the viewers' neutral.
+  base `#f0b7cf` with the lucide `binary` glyph in `#651537` (a dark glyph on a soft tile,
+  like every viewer's), accent light `#c22869` (hover `#a01f56`), accent dark `#f0b7cf` (hover
+  `#f6d3e2`); tokens `--kind-hex*`. Its File button and accents take its accent, as every
+  viewer's do (shell.md, Kind colours).
 - The old "cannot open this type of file" notice stays only for an empty file and for a
   file over the size limit (the shell has no size limit of its own today).
 - An outside agent's `openBytes` (control path) opens what an editor or viewer reads,
@@ -220,7 +231,14 @@ Code & Text gets `saveFormats()`: the file's own format, plus:
   inside an array at the top). Comments and processing instructions are not kept.
 - **Subtitles.** SRT ↔ WebVTT: the header, cue numbers, `,` ↔ `.` in times, cue
   settings and `NOTE` blocks dropped towards SRT; text and basic tags (`<i>`, `<b>`,
-  `<u>`) kept.
+  `<u>`) kept. As built: towards WebVTT the cue numbers are dropped too (they are
+  optional there); towards SRT, cue identifiers, `STYLE` and `REGION` blocks go as well,
+  times gain their hours, and `&amp;`, `&lt;`, `&gt;` and `&nbsp;` become characters;
+  other tags (voices, classes, `<font>`) are dropped both ways.
+- As built: the file's own format is first and stays the default (a `.yml` file keeps
+  `.yml`); a file outside the table offers no Save As formats. Converted files are UTF-8
+  without a BOM with LF line endings; CSV out uses commas. The status line reads "Not
+  saved as {format}: {reason}"; the shell's save-failed message says the same.
 - A source that does not parse, or data the target cannot hold, writes nothing and shows
   the parser's message with its line in the status line.
 - After a Save As in another format the shell reopens the tab on the saved file, as for
@@ -315,7 +333,31 @@ exports as an HTML page`.
   with no table, leaves the data as it is and says "No table on the clipboard"; a single
   value pasted into a field stays in that field.
 
+As built (2026-11-12):
+
+- Handouts are written with `docx-engine`'s save path directly (a heading with the deck's
+  name, then the table; each picture is a run of its cell), not through `markdown-docx`,
+  whose tables cannot hold pictures. The slide's number ("Slide 3") and its picture are
+  in the left cell, the picture three inches wide; the file is `<name>-handouts.docx`.
+  Handouts are offered for decks only.
+- The ZIP of all pages is `<name>-png.zip` (or `-jpg.zip`), its pictures stored, not
+  deflated (they are compressed already); numbers are padded to at least two digits, more
+  past 99 pages.
+- A presentation has one slide size: Design → PowerPoint gives every slide the first
+  page's size, and a page of another height is fitted to it with the layout-aware resize
+  (`slidesOfOneSize`, `packages/artboard/src/export/pptx-pages.ts`). PowerPoint is offered
+  for designs (not websites and apps) when the host can write it, as for decks.
+- Word is offered for designs (not decks, websites and apps); see
+  [design-docx-export.md](design-docx-export.md), Status.
+- The editor control's `exportFormats` and `exportAs` (`packages/artboard/src/mount.ts`)
+  add `zip` (every page as PNG), `handouts` (a deck), `pptx` (a deck or a design, when the
+  host can write PowerPoint) and `docx` (a design).
+- `fflate` already ships in the Slides and Design first open (procedural textures), so the
+  ZIP adds no download; the handouts writer (`export/handouts.ts`) and the Word exporter
+  (`export/docx.ts`, `pdf2docx`) load on their export.
+
 Acceptance (`packages/artboard/src/export/handouts.test.ts`, `images.test.ts`,
+`pptx-pages.test.ts`, `components/panels/panels.test.ts`,
 `packages/artboard/src/slides/paste-table.test.ts`, `packages/artboard/src/chart/data.test.ts`):
 
 - `handouts hold one table row per slide with its picture and notes`
@@ -326,9 +368,10 @@ Acceptance (`packages/artboard/src/export/handouts.test.ts`, `images.test.ts`,
 - `text pasted inside a text box stays text`
 - `Paste data fills the chart grid from TSV and from an HTML table`
 
-E2E (`e2e/web/slides-convert.spec.ts`): `a deck exports handouts as a Word file`, `a deck
-exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`; (`e2e/web/slides-paste.spec.ts`):
-`a table copied from a web page pastes as a table`.
+E2E (`e2e/web/slides-conversions.spec.ts`, as built: `slides-convert.spec.ts` already holds
+the office converter's Slides tests): `a deck exports handouts as a Word file`, `a deck
+exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
+(`e2e/web/slides-paste.spec.ts`): `a table copied from a web page pastes as a table`.
 
 ## 8. PDF
 

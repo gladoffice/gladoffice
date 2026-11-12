@@ -2475,6 +2475,10 @@ export default {
     'تبدأ الموسيقى مع الصفحة في «عرض تقديمي» وفي الموقع المُصدَّر.',
   'Rendering…': 'جارٍ توليد الصوت…',
   'The music could not be added.': 'تعذرت إضافة الموسيقى.',
+  'Handouts (Word)': 'Handouts (Word)',
+  'Slides with their notes': 'Slides with their notes',
+  Word: 'Word',
+  'Editable document (.docx)': 'Editable document (.docx)',
   'Edit picture in a new tab': 'تحرير الصورة في علامة تبويب جديدة',
   'Edit in the Music editor': 'التحرير في محرر الموسيقى',
 } satisfies Record<MessageKey, string>

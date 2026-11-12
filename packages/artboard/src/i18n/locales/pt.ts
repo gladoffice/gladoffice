@@ -2556,6 +2556,10 @@ export default {
     'A música começa com a página em “Apresentar” e no site exportado.',
   'Rendering…': 'Renderizando…',
   'The music could not be added.': 'Não foi possível adicionar a música.',
+  'Handouts (Word)': 'Handouts (Word)',
+  'Slides with their notes': 'Slides with their notes',
+  Word: 'Word',
+  'Editable document (.docx)': 'Editable document (.docx)',
   'Edit picture in a new tab': 'Editar imagem em uma nova guia',
   'Edit in the Music editor': 'Editar no editor de música',
 } satisfies Record<MessageKey, string>

@@ -48,4 +48,13 @@ export default {
   aiReadLines: '读取第{from}–{to}行',
   aiReadPastEnd: '读取超出末尾',
   aiRenderedPreview: '已渲染预览',
+  encodingPicker: 'Encoding',
+  reopenWithEncoding: 'Reopen with encoding',
+  saveWithEncoding: 'Save with encoding',
+  lineEndingPicker: 'Line endings',
+  notInEncoding: 'Some characters do not exist in {encoding}; saved as UTF-8',
+  convertFailed: 'Not saved as {format}: {reason}',
+  convertCsvRecords: 'CSV needs a list of records (an array of objects or of arrays).',
+  convertTomlObject: 'TOML needs an object at the top level.',
+  convertXmlName: '“{name}” cannot be an XML name.',
 } satisfies CodeStrings

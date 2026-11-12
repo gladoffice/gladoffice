@@ -167,6 +167,8 @@ const config: KnipConfig = {
     'apps/extension/src/popup.css',
     'packages/artboard/src/{editor,theme}.css',
     'packages/artboard/tools/tailwind.css',
+    // foliate-js, vendored as published (ASSET-MODIFICATIONS.md): its exports are its API.
+    'packages/ebook/src/vendor/foliate-js/**',
   ],
 }
 

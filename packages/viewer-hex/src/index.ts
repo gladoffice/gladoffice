@@ -8,5 +8,5 @@ import { mountViewer } from '@gladoffice/viewer-kit'
 import { openHex } from './viewer.svelte'
 
 export function mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle> {
-  return mountViewer(container, context, openHex)
+  return mountViewer(container, context, 'hex', openHex)
 }
