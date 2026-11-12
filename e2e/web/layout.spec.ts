@@ -93,7 +93,8 @@ test.describe('Home on a desktop', () => {
     const cards = await page
       .locator('.create-card')
       .evaluateAll((all) => all.map((card) => Math.round(card.getBoundingClientRect().top)))
-    expect(new Set(cards).size, 'eleven cards in one row').toBe(1)
+    // at most seven a row (shell.md, Balanced create rows): eleven cards make 6 + 5
+    expect(new Set(cards).size, 'eleven cards in two rows').toBe(2)
   })
 
   test('Templates show without scrolling on a laptop window', async ({ page }) => {
@@ -104,6 +105,35 @@ test.describe('Home on a desktop', () => {
     await expect(heading).toBeVisible()
     const top = (await heading.boundingBox())!
     expect(top.y + top.height).toBeLessThan(657)
+  })
+
+  // shell.md, Home › Compact create cards on short windows
+  test('create cards are compact on a short desktop window and full on a tall one', async ({
+    page,
+  }) => {
+    await fallbackFileApis(page)
+    await page.goto('/')
+    const card = page.locator('.create-card.docs')
+    const description = card.locator('.card-description')
+    const measure = async (width: number, height: number) => {
+      await page.setViewportSize({ width, height })
+      return {
+        card: (await card.boundingBox())!.height,
+        description: (await description.boundingBox())!.height,
+      }
+    }
+    const tall = await measure(1366, 1000)
+    const short = await measure(1366, 657)
+    // a visually hidden description is a 1 px box, still in the accessibility tree
+    expect(tall.description).toBeGreaterThan(10)
+    expect(short.description).toBeLessThanOrEqual(1)
+    await expect(description).toHaveText(/\S/)
+    expect(short.card).toBeLessThan(tall.card - 20)
+    // phone width: the same card at any height
+    const phoneTall = await measure(390, 844)
+    const phoneShort = await measure(390, 640)
+    expect(phoneTall.description).toBeGreaterThan(10)
+    expect(phoneShort).toEqual(phoneTall)
   })
 })
 

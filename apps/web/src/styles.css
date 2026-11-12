@@ -371,7 +371,7 @@ h2 {
   letter-spacing: -0.1px;
   margin: 0;
 }
-/* The create section is the container whose width says how many 212 px cards fit. */
+/* The create section is the container whose width says how many 199 px cards fit. */
 .create-section {
   container: create / inline-size;
 }
@@ -379,10 +379,11 @@ h2 {
   /* room for half a single-line format bubble */
   --bubble-reach: 12px;
   --column-gap: 12px;
-  /* --cards (set by Home.svelte) shown cards; --room the most columns that fit */
-  --room: 1;
+  /* --columns-m (set by Home.svelte, src/home-rows.ts): the balanced column count with
+     room for m columns; the container queries below pick m */
+  --columns: var(--columns-1, 1);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(212px, 100%), 1fr));
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   /* rows leave room for the format bubbles below a card and the template count above
      the next one */
   gap: calc(var(--bubble-reach) + 20px) var(--column-gap);
@@ -390,73 +391,37 @@ h2 {
   padding-top: 9px;
   padding-bottom: var(--bubble-reach);
 }
-/* Balanced rows (docs/spec/shell.md, Home › Balanced create rows): with room for m
-   columns the grid takes c = ceil(n / ceil(n / m)), so rows differ by at most one card
-   and the fuller rows come first. Room for m columns: m × 212 px + (m - 1) × 12 px. */
-@container create (min-width: 436px) {
+/* Balanced rows (docs/spec/shell.md, Home › Balanced create rows): room for m columns
+   is m × 199 px + (m - 1) × 12 px (src/home-rows.ts, cardMinimum); at most seven a row,
+   so no query past seven. */
+@container create (min-width: 410px) {
   .create-grid {
-    --room: 2;
+    --columns: var(--columns-2);
   }
 }
-@container create (min-width: 660px) {
+@container create (min-width: 621px) {
   .create-grid {
-    --room: 3;
+    --columns: var(--columns-3);
   }
 }
-@container create (min-width: 884px) {
+@container create (min-width: 832px) {
   .create-grid {
-    --room: 4;
+    --columns: var(--columns-4);
   }
 }
-@container create (min-width: 1108px) {
+@container create (min-width: 1043px) {
   .create-grid {
-    --room: 5;
+    --columns: var(--columns-5);
   }
 }
-@container create (min-width: 1332px) {
+@container create (min-width: 1254px) {
   .create-grid {
-    --room: 6;
+    --columns: var(--columns-6);
   }
 }
-@container create (min-width: 1556px) {
+@container create (min-width: 1465px) {
   .create-grid {
-    --room: 7;
-  }
-}
-@container create (min-width: 1780px) {
-  .create-grid {
-    --room: 8;
-  }
-}
-@container create (min-width: 2004px) {
-  .create-grid {
-    --room: 9;
-  }
-}
-@container create (min-width: 2228px) {
-  .create-grid {
-    --room: 10;
-  }
-}
-@container create (min-width: 2452px) {
-  .create-grid {
-    --room: 11;
-  }
-}
-@container create (min-width: 2676px) {
-  .create-grid {
-    --room: 12;
-  }
-}
-@supports (width: round(up, 1px, 1px)) {
-  .create-grid {
-    --rows: max(1, round(up, var(--cards, 1) / var(--room), 1));
-    --columns: max(1, round(up, var(--cards, 1) / var(--rows), 1));
-    /* every column exactly 1 / c of the row; half a pixel spare against rounding */
-    grid-template-columns: repeat(
-      auto-fill,
-      minmax(calc((100% - (var(--columns) - 1) * var(--column-gap)) / var(--columns) - 0.5px), 1fr)
-    );
+    --columns: var(--columns-7);
   }
 }
 .docs {
@@ -719,6 +684,27 @@ a.create-card.drop-target {
   font-size: 13px;
   color: var(--text-tertiary);
   line-height: 1.45;
+}
+/* Compact cards on a short desktop window, so the Templates heading stays above the fold
+   (docs/spec/shell.md, Home › Compact create cards on short windows): the description is
+   visually hidden but stays in the accessibility tree; the format bubbles and the
+   template counts keep their room (the row gap still exceeds half a bubble plus half a
+   count). */
+@media (min-width: 1051px) and (max-height: 760px) {
+  .create-grid {
+    row-gap: calc(var(--bubble-reach) + 14px);
+  }
+  .create-card {
+    --card-padding: 10px;
+  }
+  .card-description {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 /* The library count button, on the card's top edge. On hover the pill turns vivid yellow
    (the colour flows in with a light sheen), lifts with a yellow glow and ripples a yellow
@@ -1770,6 +1756,7 @@ a.card-templates {
   z-index: 60;
 }
 .hidden-items-trigger {
+  position: relative;
   width: auto;
   height: 30px;
   display: inline-flex;
@@ -1782,6 +1769,14 @@ a.card-templates {
   font-size: 12px;
   font-weight: 550;
   cursor: pointer;
+}
+/* The hover bridge keeps the pointer inside the control across the 4 px gap to the
+   open menu (docs/spec/shell.md, Home choices), as under the language button. */
+.hidden-items-trigger[aria-expanded='true']::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 8px;
 }
 .hidden-items-trigger .icon {
   width: 16px;
