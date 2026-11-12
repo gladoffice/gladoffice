@@ -41,7 +41,7 @@ test('a TGA and a page of a PDF open in the Picture tab and the picture saves as
     ]),
   )
   const chooser = page.waitForEvent('filechooser')
-  await root.getByRole('button', { name: 'Add picture as layer' }).click()
+  await root.getByRole('button', { name: 'Add image as layer' }).click()
   await (await chooser).setFiles(pdfPath)
   const dialog = root.locator('[data-pe-dialog] [data-pe-pdf-page]')
   await expect(dialog).toBeVisible({ timeout: 30_000 })
