@@ -1968,6 +1968,12 @@
   box-shadow: var(--shadow-menu);
 }
 
+/* Above the button when there is more room there (FontField.svelte sets it) */
+.gladoffice-svg .font-field-drop.is-above {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
 /* A labelled segmented control (point type, text alignment), drawn as the paint tabs:
    icon and word side by side */
 .gladoffice-svg .segmented-control {

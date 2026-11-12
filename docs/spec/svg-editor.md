@@ -203,7 +203,8 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   change as one undo step; Escape, or an empty input, keeps the old text. Properties › Text
   holds Content, **Font** (a button with the family's name that opens the suite's shared
   font picker, fonts.md: On this device, GladOffice fonts, then the document's other
-  fonts, loaded on first open; a GladOffice font is loaded from the font base for the
+  fonts, loaded on first open; it opens below the button, or above it when there is more
+  room there, as the colour popover; a GladOffice font is loaded from the font base for the
   canvas when it is picked and when a document that names it opens), Size, **Weight**
   (Regular 400 or Bold 700; another weight, from an imported file, shows as its number
   until changed) and **Alignment** (Left, Center, Right, for `text-anchor` start, middle
@@ -665,6 +666,7 @@ converts text to outlines or keeps font names`
 - `a double-click on text edits it in place as one undo step`
 - `Escape or an empty input keeps the old text`
 - `the font button opens the shared font picker and picks a family`
+- `the font picker opens above its button when there is more room there`
 - `weight is Regular or Bold and alignment is Left, Center or Right`
 - `the gradient angle sets from and to across the shape's box`
 - `a gradient angle preset turns the line`
