@@ -128,10 +128,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Look at the 2026-11-10 template colour changes: accents restored (../tmp/template-fix3/accents/crops/), larger ground changes (Fujian, Lima Club, Lamai Sukha, Tamarind Court: ../tmp/template-fix3/grounds/b1-ba/), last 72 (../tmp/template-fix4/crops/), style-site occasion themes (../tmp/occasion-themes/contact-after.html) (2026-11-10)
 
 - [ ] Publish the `gladoffice` npm package under the `alpha` dist-tag, needed for `npx gladoffice setup` (2026-10-28) — spec: docs/spec/architecture.md#releases-and-version-numbers
-- [ ] Listen to classical batch 2 (87 ready encodings now imported; owner verdicts can follow, the 26 with note differences first) and export the verdicts: `../music-library/classical/top500/listen/index.html` (2026-10-25)
-- [ ] Listen to classical batch 1 (144 ready encodings now imported; owner verdicts can follow; 3 cross-checked OMR pieces still excluded pending listening) and export the verdicts: `../music-library/classical/top200/listen/index.html` (2026-10-25)
 - [ ] Try the music editor's touch note dragging and long press on a real phone (2026-10-25)
-- [ ] Listen to the percussion of the 7 changed passages (owner overrides of 2026-11-10; after and before renders, WAV and MP3): ../tmp/perc-decisions/ (before/ holds the old versions) (2026-11-10)
 - [ ] Create the empty public repository `gladoffice/gladoffice`, check `gh auth status`, then ask for the push (2026-10-18)
 - [ ] Cloudflare for the style site: the pages deploy with the main site in its static-assets Worker (`bun run build:site`, i.e. `build:web`, `build:styles-site`, `tools/add-styles-site.mjs`, then `check-web-build`); `thumb0` (`dist-styles-thumb/`) and `preview0` (`dist-styles-preview/`) as Pages projects of their own, built with `GLADOFFICE_STYLES_THUMBS_URL=https://thumb0.gladoffice.com/` and `GLADOFFICE_STYLES_PREVIEWS_URL=https://preview0.gladoffice.com/`, after the picture and font sites (2026-10-28; preview0 and the move to gladoffice.com/styles 2026-10-31) — spec: docs/spec/styles-site.md#build-and-hosting
 - [x] Style site: full re-render (per-language previews etc.) waits for the owner's go: `node apps/styles-site/scripts/render.mjs` (about 6,700 translated previews, roughly 40-60 minutes, then `build.mjs`) (2026-10-31) — spec: docs/spec/styles-site.md#renders — done 2026-11-06 (owner go: everything before Alpha): deploy-mode `bun run build:site` 25.5 min, check-web-build clean; files per site: dist 18,237 (style site 16,403), dist-styles2 11,206, dist-styles-thumb 11,689 (129 MB), dist-styles-preview 9,152 (7,949 previews 1,746 MB + 1,202 share pictures 167 MB), dist-tmpl 19,461, dist-img 19,587, dist-img1 14,927, dist-font 17,156; 10 previews checked at 390 px (swipe rows reach both edges, no page overflow) and 5 thumbnails
@@ -147,7 +144,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Manual checks: native saving in Chrome/Edge, Safari (macOS, iOS) (2026-10-15)
 - [ ] Check the top-bar language menus' open/close motion by hand in real Safari; headless WebKit skips `topbar-motion.spec.ts` (2026-10-27)
 - [ ] Check in PowerPoint: hand-drawn lines, SVG fills, empty picture frames, new transitions and animations (2026-10-22)
-- [ ] When there is time, listen to the comparison page of all synthesized sounds and mark each OK or redo (2026-10-24)
 
 ### Waiting on Codex quota
 
@@ -677,6 +673,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ## Stable
 
 ### Not started
+
+- [ ] A professional musician reviews every classical piece in the music library against its score before Stable (owner decision, 2026-11-13; replaces the owner listening rounds below, which stay as inputs): classical batch 1 `../music-library/classical/top200/listen/index.html` (144 pieces, 3 cross-checked OMR pieces excluded pending this review), batch 2 `../music-library/classical/top500/listen/index.html` (87, the 26 with note differences first), the 7 changed percussion passages `../tmp/perc-decisions/` (before/ holds the old versions), and the comparison page of all synthesized sounds
 
 ### In progress
 
