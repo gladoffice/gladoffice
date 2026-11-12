@@ -36,10 +36,7 @@ export async function importSubtitles(file: File): Promise<boolean> {
   if (editor.doc.captions?.cues.length) {
     const ok = await choiceDialog({
       title: t('Import subtitles'),
-      message: t('Replace the {count} captions of this video with those in {name}?', {
-        count: editor.doc.captions.cues.length,
-        name: file.name,
-      }),
+      message: t('Replace the captions of this video with those in {name}?', { name: file.name }),
       choices: [
         { id: 'cancel', label: t('Cancel') },
         { id: 'replace', label: t('Replace'), primary: true },
@@ -48,7 +45,11 @@ export async function importSubtitles(file: File): Promise<boolean> {
     if (ok !== 'replace') return false
   }
   replaceCaptions(cues)
-  toast(t('Imported {count} captions', { count: editor.doc.captions?.cues.length ?? 0 }))
+  toast(
+    t('{count, plural, one {Imported # caption} other {Imported # captions}}', {
+      count: editor.doc.captions?.cues.length ?? 0,
+    }),
+  )
   return true
 }
 
