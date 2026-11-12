@@ -494,7 +494,11 @@ export function pdfPictureDecoderErrors(report) {
   const errors = []
   for (const file of new Set(report.firstOpen?.pdf ?? []))
     for (const id of [...(report.modules[file] ?? []), ...(report.modules[`worker:${file}`] ?? [])])
-      if (pictureModule.test(id.replaceAll('\\', '/')) || pictureFormatModule.test(id))
+      // PDFium is the PDF editor's own renderer (the picture editor borrows it for a PDF page)
+      if (
+        pictureModule.test(id.replaceAll('\\', '/')) ||
+        (pictureFormatModule.test(id) && !/node_modules\/@embedpdf\/pdfium\//.test(id))
+      )
         errors.push(`The picture decoder entered the PDF editor's first open: ${id}`)
   return errors
 }
