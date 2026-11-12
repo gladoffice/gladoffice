@@ -261,6 +261,8 @@ sounds.ts`), a video element's own sound staying on its clip.
   the video is written without sound and the notice says so. The MediaRecorder fallback
   and GIF have no sound; the notice says so. The Export dialog has **Sound** (on by
   default when the document has any sound).
+- **Pages:** a video document's Export dialog starts with all its scenes (All); Current
+  page exports only the scene on screen (`components/dialogs/ExportDialog.test.ts`).
 - A sound that cannot be decoded is skipped and named in the notice.
 
 Acceptance (`export/video/audio-plan.test.ts`, `audio-mix.test.ts`, `encoder.test.ts`, E2E

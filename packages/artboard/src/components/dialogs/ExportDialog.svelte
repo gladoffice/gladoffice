@@ -86,7 +86,8 @@
 
   let format = $state<Format>('png')
   let scale = $state<Scale>('2')
-  let range = $state<Range>('current')
+  /** the pages the user picked; until then a video exports whole, anything else its page */
+  let rangeChoice = $state<Range | null>(null)
   let transparent = $state(false)
   /** HTML: the fixed export even where pages have auto layout (docs/spec/auto-layout.md) */
   let exactLayout = $state(false)
@@ -104,6 +105,7 @@
 
   const doc = $derived(editor.doc)
   const multiPage = $derived(doc.pages.length > 1)
+  const range = $derived<Range>(rangeChoice ?? (doc.kind === 'video' ? 'all' : 'current'))
   const currentH = $derived(pageHeight(doc, editor.page))
 
   // the export is closed (Escape, the backdrop) while a video is being made: stop it
@@ -272,7 +274,7 @@
     untrack(() => {
       ui.exportPreset = null
       failure = null
-      range = 'all'
+      rangeChoice = 'all'
       if (preset.format === 'hyperframes') format = 'hyperframes'
       else if (preset.format === 'gif') {
         format = 'gif'
@@ -344,7 +346,7 @@
     format = f
     failure = null
     // PDFs and Word files are usually the whole document
-    if ((f === 'pdf' || f === 'docx') && multiPage) range = 'all'
+    if ((f === 'pdf' || f === 'docx') && multiPage) rangeChoice = 'all'
   }
 
   /** hand an export to the host to save; false when the user closed the save dialog */
@@ -836,7 +838,7 @@
           { value: 'all', label: t('All ({count})', { count: doc.pages.length }) },
         ]}
         value={range}
-        onChange={(r) => (range = r)}
+        onChange={(r) => (rangeChoice = r)}
       />
     </div>
   {/if}
