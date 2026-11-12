@@ -2549,6 +2549,7 @@ export const en = {
   'Editable document (.docx)': 'Editable document (.docx)',
   'Edit image in a new tab': 'Edit image in a new tab',
   'Edit in the Music editor': 'Edit in the Music editor',
+  'Edit in the Audio editor': 'Edit in the Audio editor',
 }
 
 export type MessageKey = keyof typeof en

@@ -2537,4 +2537,5 @@ export default {
   'Editable document (.docx)': 'Upravitelný dokument (.docx)',
   'Edit image in a new tab': 'Upravit obrázek na nové kartě',
   'Edit in the Music editor': 'Upravit v editoru hudby',
+  'Edit in the Audio editor': 'Edit in the Audio editor',
 } satisfies Record<MessageKey, string>

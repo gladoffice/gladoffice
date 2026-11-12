@@ -225,3 +225,29 @@ it('closing a host with an unsaved linked tab asks first', async () => {
   expect(workspace.findTab(host.id)).toBeUndefined()
   await vi.waitFor(() => expect(tab.link).toBeUndefined())
 })
+
+it("a linked Audio tab's notices name the sound", async () => {
+  let answer: 'saved' | 'gone' = 'saved'
+  const host = workspace.createTab('design', { ...docx, name: 'Talk.glad' })
+  const { context } = await mount(host, () => docx)
+  const sound = (bytes: number[]): OfficeFile => ({
+    id: 'voice-copy',
+    name: 'Greeting.mp3',
+    bytes: new Uint8Array(bytes),
+    mimeType: 'audio/mpeg',
+    lastModified: 3,
+  })
+  context.openLinked!(sound([1]), { label: 'Greeting', save: async () => answer })
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(2))
+  const tab = workspace.workspace.tabs[1]!
+  expect(tab.kind).toBe('audio')
+  const audio = await mount(tab, () => sound([2]))
+  audio.context.onDirty(true)
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.notify.mock.calls.some((c) => noticeText(c).startsWith('linkedAudioUpdated'))).toBe(true)
+  answer = 'gone'
+  audio.context.onDirty(true)
+  expect(await workspace.saveTab(tab)).toBe(false)
+  const gone = f.notify.mock.calls.find((c) => noticeText(c).startsWith('linkedAudioGone'))!
+  expect(noticeText(gone)).toContain('Talk.glad')
+})

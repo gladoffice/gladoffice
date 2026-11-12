@@ -1808,8 +1808,8 @@ the other editor after Discard opens the saved file, not the discarded edit`.
 ## Linked tabs (owner, 2026-11-11)
 
 A tab may be linked to a part of another tab's document: a picture (picture-editor.md,
-Linked tab) or a page's background music. The editor of the host asks the shell through
-its context:
+Linked tab), a page's background music in the Music editor, or a sound clip in the Audio
+editor (audio.md, Linked tabs). The editor of the host asks the shell through its context:
 
 ```ts
 openLinked?(file: OfficeFile, link: {

@@ -2490,4 +2490,5 @@ export default {
   'Editable document (.docx)': 'เอกสารที่แก้ไขได้ (.docx)',
   'Edit image in a new tab': 'แก้ไขรูปภาพในแท็บใหม่',
   'Edit in the Music editor': 'แก้ไขในโปรแกรมแก้ไขดนตรี',
+  'Edit in the Audio editor': 'Edit in the Audio editor',
 } satisfies Record<MessageKey, string>
