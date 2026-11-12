@@ -823,6 +823,26 @@ library controls are links to the library route that handle only a plain click`
   build-source review is in `tools/web-notices/README.md`. Acceptance:
   `the PDFium wasm package brings in the licenses of the libraries it links`.
 
+## Web platform
+
+Native browser features over hand-written ones, from the Modern Web Guidance scan of
+2026-11-12 (report `../tmp/mwg-scan/REPORT.md`, not in git).
+
+- **Modal dialogs** are `<dialog>` elements opened with `showModal()`: Tab stays inside, the
+  page behind is inert, and Escape arrives as the dialog's `cancel` event (no window key
+  listeners). A press on the backdrop (the dialog itself, outside its box) closes it; one
+  on its padding does not. It focuses its first control and gives focus back on close. A
+  choice asked from inside a modal (the artboard's `choiceDialog`, e.g. the font warning
+  of Export and Print) is a modal `<dialog>` of its own, so it opens above; a toast is a
+  manual popover, so it shows over a modal. The artboard's `Modal.svelte` and
+  `OverlayHost.svelte` and the PDF editor's `Modal.svelte` do this; the Docs and Sheets
+  dialogs still trap focus by script (TODO.md, Beta). Acceptance: `the artboard modal is
+a native modal dialog, so Tab stays inside and the page behind is inert`, `the artboard
+modal closes on Escape (cancel), the close button and a backdrop press, not on its
+padding`, `a choice dialog is a native modal dialog, so it opens above an artboard modal
+and takes the input`, `a toast shows in the top layer, so it stays visible over an
+artboard modal`.
+
 ## Release process
 
 1. Before the release: the release checks below, the language layout matrix (above),

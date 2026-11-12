@@ -26,6 +26,19 @@
     return () => window.removeEventListener('keydown', onKey, true)
   })
 
+  /** a press on the choice dialog's backdrop: the dialog itself, outside its box */
+  function outside(event: PointerEvent): boolean {
+    const node = event.currentTarget as HTMLElement
+    if (event.target !== node) return false
+    const box = node.getBoundingClientRect()
+    return (
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom
+    )
+  }
+
   $effect(() => {
     const menu = overlays.menu
     if (!menu || !menuNode) return
@@ -59,9 +72,12 @@
 {#if overlays.toast}
   {@const { action } = overlays.toast}
   {#key overlays.toast.id}
+    <!-- a manual popover: in the top layer, so it shows over an open modal -->
     <div
       role="status"
-      class="artboard-pop fixed bottom-20 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-3 rounded-full bg-scrim/90 py-2 pl-4 text-sm font-medium text-on-scrim shadow-lg"
+      popover="manual"
+      {@attach (node) => node.showPopover()}
+      class="artboard-toast artboard-pop fixed bottom-20 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-3 rounded-full bg-scrim/90 py-2 pl-4 text-sm font-medium text-on-scrim shadow-lg"
       style:padding-right={action ? '6px' : '16px'}
       style:pointer-events={action ? 'auto' : 'none'}
     >
@@ -86,90 +102,98 @@
 
 {#if overlays.dialog}
   {@const dialog = overlays.dialog}
-  <div
-    role="presentation"
-    class="fixed inset-0 z-[95] flex items-center justify-center bg-scrim/40 p-4"
+  <!-- a modal <dialog>: asked from inside an artboard modal (Export, Print), it opens
+       above that one and takes the input -->
+  <dialog
+    role="alertdialog"
+    aria-modal="true"
+    aria-label={dialog.title}
+    class="artboard-choice artboard-pop rounded-2xl bg-surface p-5 shadow-2xl"
+    {@attach (node) => {
+      node.showModal()
+      // showModal focuses the first control; the default choice takes it back
+      node.querySelector<HTMLElement>('[data-primary]')?.focus()
+      return () => node.close()
+    }}
+    oncancel={(e) => {
+      e.preventDefault()
+      finishDialog(null)
+    }}
     onpointerdown={(e) => {
-      if (e.target === e.currentTarget) finishDialog(null)
+      if (outside(e)) finishDialog(null)
     }}
   >
-    <div
-      role="alertdialog"
-      aria-modal="true"
-      aria-label={dialog.title}
-      class="artboard-pop w-full max-w-[420px] rounded-2xl bg-surface p-5 shadow-2xl"
-    >
-      <h2 class="text-base font-bold text-ink-900">{dialog.title}</h2>
-      {#if dialog.message}
-        <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink-500">
-          {dialog.message}
-        </p>
-      {/if}
-      <div class="mt-5 flex gap-2 {stacked ? 'flex-col' : 'justify-end'}">
-        {#each dialog.choices as c, i (c.id)}
-          {#if dialog.picker && dialog.picker.before === c.id}
-            {@const picker = dialog.picker}
-            {#if i > 0}
-              <div class="my-1 h-px bg-ink-100" role="separator"></div>
-            {/if}
-            <div class="flex items-center justify-between gap-3 text-sm" data-dialog-picker>
-              {#if picker.options.length > 1}
-                <label for={pickerId} class="text-ink-500">{picker.label}</label>
-                <!-- its keys are the list's own: Escape still closes the dialog -->
-                <select
-                  id={pickerId}
-                  value={picker.value}
-                  onchange={(e) => pickInDialog(e.currentTarget.value)}
-                  class="min-w-0 max-w-[60%] cursor-pointer rounded-md border border-ink-200 bg-surface px-1.5 py-1 font-medium text-ink-800 outline-none focus:border-brand-400 focus-visible:ring-2 focus-visible:ring-brand-500"
-                >
-                  {#each picker.options as option (option.value)}
-                    <option value={option.value}>{option.label}</option>
-                  {/each}
-                </select>
-              {:else}
-                <span class="text-ink-500">{picker.label}</span>
-                <span class="font-medium text-ink-800">{picker.options[0]?.label}</span>
-              {/if}
-            </div>
+    <h2 class="text-base font-bold text-ink-900">{dialog.title}</h2>
+    {#if dialog.message}
+      <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink-500">
+        {dialog.message}
+      </p>
+    {/if}
+    <div class="mt-5 flex gap-2 {stacked ? 'flex-col' : 'justify-end'}">
+      {#each dialog.choices as c, i (c.id)}
+        {#if dialog.picker && dialog.picker.before === c.id}
+          {@const picker = dialog.picker}
+          {#if i > 0}
+            <div class="my-1 h-px bg-ink-100" role="separator"></div>
           {/if}
-          <button
-            type="button"
-            {@attach c.primary && ((node) => node.focus())}
-            onclick={() => finishDialog(c.id)}
-            class="rounded-xl px-4 py-2 text-sm font-semibold transition-colors {stacked
-              ? 'text-left'
-              : ''} {c.primary
-              ? c.danger
-                ? 'bg-danger-strong text-on-danger hover:bg-danger-strong/90'
-                : 'bg-brand-600 text-on-brand hover:bg-brand-700'
-              : c.danger
-                ? 'border border-danger/40 text-danger hover:bg-danger/5'
-                : 'border border-ink-200 text-ink-700 hover:bg-ink-50'}"
-          >
-            {c.label}
-            {#if c.hint}
-              <span
-                class="mt-0.5 block text-xs font-normal {c.primary
-                  ? c.danger
-                    ? 'text-on-danger/80'
-                    : 'text-on-brand/80'
-                  : 'text-ink-400'}">{c.hint}</span
+          <div class="flex items-center justify-between gap-3 text-sm" data-dialog-picker>
+            {#if picker.options.length > 1}
+              <label for={pickerId} class="text-ink-500">{picker.label}</label>
+              <!-- its keys are the list's own: Escape still closes the dialog -->
+              <select
+                id={pickerId}
+                value={picker.value}
+                onchange={(e) => pickInDialog(e.currentTarget.value)}
+                class="min-w-0 max-w-[60%] cursor-pointer rounded-md border border-ink-200 bg-surface px-1.5 py-1 font-medium text-ink-800 outline-none focus:border-brand-400 focus-visible:ring-2 focus-visible:ring-brand-500"
               >
+                {#each picker.options as option (option.value)}
+                  <option value={option.value}>{option.label}</option>
+                {/each}
+              </select>
+            {:else}
+              <span class="text-ink-500">{picker.label}</span>
+              <span class="font-medium text-ink-800">{picker.options[0]?.label}</span>
             {/if}
-          </button>
-        {/each}
-        {#if stacked}
-          <button
-            type="button"
-            onclick={() => finishDialog(null)}
-            class="mt-1 self-center text-xs font-medium text-ink-400 hover:text-ink-700"
-          >
-            {t('Cancel')}
-          </button>
+          </div>
         {/if}
-      </div>
+        <button
+          type="button"
+          data-primary={c.primary || undefined}
+          {@attach c.primary && ((node) => node.focus())}
+          onclick={() => finishDialog(c.id)}
+          class="rounded-xl px-4 py-2 text-sm font-semibold transition-colors {stacked
+            ? 'text-left'
+            : ''} {c.primary
+            ? c.danger
+              ? 'bg-danger-strong text-on-danger hover:bg-danger-strong/90'
+              : 'bg-brand-600 text-on-brand hover:bg-brand-700'
+            : c.danger
+              ? 'border border-danger/40 text-danger hover:bg-danger/5'
+              : 'border border-ink-200 text-ink-700 hover:bg-ink-50'}"
+        >
+          {c.label}
+          {#if c.hint}
+            <span
+              class="mt-0.5 block text-xs font-normal {c.primary
+                ? c.danger
+                  ? 'text-on-danger/80'
+                  : 'text-on-brand/80'
+                : 'text-ink-400'}">{c.hint}</span
+            >
+          {/if}
+        </button>
+      {/each}
+      {#if stacked}
+        <button
+          type="button"
+          onclick={() => finishDialog(null)}
+          class="mt-1 self-center text-xs font-medium text-ink-400 hover:text-ink-700"
+        >
+          {t('Cancel')}
+        </button>
+      {/if}
     </div>
-  </div>
+  </dialog>
 {/if}
 
 {#if overlays.menu}
@@ -224,3 +248,24 @@
     {/each}
   </div>
 {/if}
+
+<style>
+  /* the browser's popover and dialog boxes, reset to what the editor draws */
+  .artboard-toast {
+    top: auto;
+    right: auto;
+    margin: 0;
+    border: 0;
+    overflow: visible;
+  }
+  .artboard-choice {
+    width: calc(100vw - 32px);
+    max-width: 420px;
+    margin: auto;
+    border: 0;
+    color: inherit;
+  }
+  .artboard-choice::backdrop {
+    background-color: color-mix(in oklab, var(--color-scrim) 40%, transparent);
+  }
+</style>
