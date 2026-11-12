@@ -223,7 +223,8 @@ file and may run the viewer's Save As conversions; it never changes the file.
   - Archive: the listing (`entries`, with sizes), a text entry's content
     (`entry:<path>`, text entries up to the cap only; never unpacks an oversized entry).
   - Font: the info (`info`), the covered Unicode blocks and axes (`coverage`).
-  - Email: headers (`headers`), the body as text (`body`), the attachment list
+  - Email: headers (`headers`), the body as text (`body`, with `\n` line breaks and no
+    trailing ones), the attachment list
     (`attachments`: names, types, sizes; not their bytes).
   - Calendar and contacts: events or contacts as JSON (`entries`, with `offset`).
   - Notebook: cells with source and text outputs (`cells`, with `offset`; pictures are
