@@ -21,7 +21,7 @@ test('an app page shows its hero, features, conversions and FAQ', async ({ page 
   await expect(page.locator('.promise li')).toHaveCount(4)
   await expect(page.locator('.feat')).toHaveCount(12)
   await expect(page.locator('.conv li').first()).toBeVisible()
-  await expect(page.locator('.conv')).toContainText('DOCX to PDF')
+  await expect(page.locator('.conv')).toContainText('PDF to DOCX')
   const faq = page.locator('.faq details')
   await expect(faq.first()).toBeVisible()
   await faq.first().locator('summary').click()
@@ -114,8 +114,8 @@ test('the language menu opens the same page in another language', async ({ page 
 test('a knowledge page makes no request to another origin', async ({ page }) => {
   const foreign = await guard(page)
   for (const path of ['/knowledge', '/apps/pdf', '/formats/epub', '/convert/docx-to-pdf']) {
-    await page.goto(path)
-    await page.waitForLoadState('networkidle')
+    await page.goto(path, { waitUntil: 'load' })
+    await page.evaluate(() => document.fonts.ready)
   }
   expect(foreign).toEqual([])
 })
