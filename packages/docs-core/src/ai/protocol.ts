@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { TextSelection } from '@tiptap/pm/state'
@@ -1089,7 +1090,7 @@ export function parseHtmlFragment(raw: string, numIds: NumIds): PmNode[] {
       .filter((n) => n.content?.[0]?.text)
   }
 
-  const parsed = new DOMParser().parseFromString(text, 'text/html')
+  const parsed = new DOMParser().parseFromString(trustedHtml(text), 'text/html')
   const out: PmNode[] = []
   const pushFormula = (el: Element) => {
     const latex = (el.textContent ?? '').trim()
@@ -1157,7 +1158,7 @@ export function parseInlineFragment(raw: string): PmNode[] {
       'replace_selection takes inline content for the selected span only; block tags (p/h*/ul/table…) mean a rewrite of whole blocks — use replace_blocks',
     )
   }
-  const parsed = new DOMParser().parseFromString(`<p>${text}</p>`, 'text/html')
+  const parsed = new DOMParser().parseFromString(trustedHtml(`<p>${text}</p>`), 'text/html')
   const p = parsed.body.firstElementChild
   return p ? parseInline(p, []) : []
 }

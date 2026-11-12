@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { tick } from 'svelte'
   import { version } from '../brand'
   import { fileTile, icon } from '../icons'
@@ -304,15 +305,15 @@
             }
           }}
           onkeydown={(event) => tabKeydown(event, tab)}
-          >{@html fileTile(tileKind(tab.kind, tab.docKind))}<span class="tab-title"
+          >{@html trustedHtml(fileTile(tileKind(tab.kind, tab.docKind)))}<span class="tab-title"
             >{tab.title}</span
           >{#if tab.playing}<span class="tab-playing" role="img" aria-label={t('playingAudio')}
-              >{@html icon('playing')}</span
+              >{@html trustedHtml(icon('playing'))}</span
             >{/if}<span class="dirty-dot" aria-label={t('unsavedChanges')}></span><span
             class="tab-close"
             role="button"
             tabindex="-1"
-            aria-label={t('closeTab', { name: tab.title })}>{@html icon('close')}</span
+            aria-label={t('closeTab', { name: tab.title })}>{@html trustedHtml(icon('close'))}</span
           >{#if tab.download !== undefined}<span
               class="download-track tab-download"
               aria-hidden="true"
@@ -333,14 +334,16 @@
     >
     {#if pageBridge.clients.length}
       <div class="bridge-status" id="bridge-status" title={bridgeStatus}>
-        {@html icon('ai')}<span class="bridge-status-text" role="status">{bridgeStatus}</span>
+        {@html trustedHtml(icon('ai'))}<span class="bridge-status-text" role="status"
+          >{bridgeStatus}</span
+        >
         <button
           class="quiet-button"
           id="bridge-disconnect"
           aria-label={t('bridgeDisconnect')}
           title={t('bridgeDisconnect')}
           onclick={disconnectPageBridge}
-          >{@html icon('close')}<span>{t('bridgeDisconnect')}</span></button
+          >{@html trustedHtml(icon('close'))}<span>{t('bridgeDisconnect')}</span></button
         >
       </div>
     {/if}

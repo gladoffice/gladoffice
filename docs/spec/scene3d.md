@@ -1515,3 +1515,5 @@ turn does not move`, `a 3D clip frame is drawn on one stage and copied to the cl
 canvas`.
   - **In the Video editor** ([video.md](video.md), 12): the clip is added, timed, previewed
     and exported as any element of a scene.
+    In the browser (`e2e/web/video-model3d.spec.ts`): `a 3D model in a video plays its
+    animation and the exported MP4's frames change`.

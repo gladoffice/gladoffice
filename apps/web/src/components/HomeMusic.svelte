@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   // Home's Music strip (docs/spec/shell.md, Home › Music): ten classical pieces drawn by
   // popularity, each with Play in place and a link that opens a copy in the music editor.
   // Loaded after first paint; the preview player loads on the first Play.
@@ -227,7 +228,7 @@
             type="submit"
             class="icon-button"
             aria-label={t('searchMusic')}
-            title={t('searchMusic')}>{@html icon('search')}</button
+            title={t('searchMusic')}>{@html trustedHtml(icon('search'))}</button
           >
         </div>
       </form>

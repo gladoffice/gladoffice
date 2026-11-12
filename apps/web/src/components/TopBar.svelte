@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { gladofficeLogo } from '../logo'
   import { githubMark, icon } from '../icons'
   import type { TopBarProps } from '../topbar'
@@ -51,7 +52,7 @@
       data-file-href={section.fileHref}
       aria-label={section.name}
       aria-current={section.current ? 'page' : undefined}
-      ><span class="brand-logo">{@html gladofficeLogo}</span><span
+      ><span class="brand-logo">{@html trustedHtml(gladofficeLogo)}</span><span
         class="shell-section-slash"
         aria-hidden="true">/</span
       ><span class="shell-section">{section.label}</span></a
@@ -71,7 +72,8 @@
       aria-label={labels.brandHome}
       title="GladOffice {version}"
       aria-current={homeActive ? 'page' : undefined}
-      onclick={(event) => plainClick(event) && onHome?.(event)}>{@html gladofficeLogo}</a
+      onclick={(event) => plainClick(event) && onHome?.(event)}
+      >{@html trustedHtml(gladofficeLogo)}</a
     >
   {/if}
   {#if search}
@@ -120,12 +122,15 @@
           href={aboutHref}
           data-file-href={aboutFileHref}
           data-about
-          aria-haspopup="dialog">{@html icon('info')}<span>{labels.aboutGladOffice}</span></a
+          aria-haspopup="dialog"
+          >{@html trustedHtml(icon('info'))}<span>{labels.aboutGladOffice}</span></a
         >
         <button class="site-nav-tool" type="button" data-theme-item hidden={staticPage}
-          >{@html icon('moon', 'theme-to-dark')}{@html icon('sun', 'theme-to-light')}<span
-            class="theme-to-dark">{labels.switchToDark}</span
-          ><span class="theme-to-light">{labels.switchToLight}</span></button
+          >{@html trustedHtml(icon('moon', 'theme-to-dark'))}{@html trustedHtml(
+            icon('sun', 'theme-to-light'),
+          )}<span class="theme-to-dark">{labels.switchToDark}</span><span class="theme-to-light"
+            >{labels.switchToLight}</span
+          ></button
         >
         <a
           class="site-nav-tool"
@@ -133,7 +138,7 @@
           target="_blank"
           rel="noopener noreferrer"
           aria-describedby={staticPage ? 'site-external-link-hint' : undefined}
-          data-github>{@html githubMark()}<span>{labels.github}</span></a
+          data-github>{@html trustedHtml(githubMark())}<span>{labels.github}</span></a
         >
       </nav>
     {/if}
@@ -150,7 +155,7 @@
       data-dark-title={labels.switchToLight}
       aria-label={effectiveTheme === 'dark' ? labels.themeIsDark : labels.themeIsLight}
       title={effectiveTheme === 'dark' ? labels.switchToLight : labels.switchToDark}
-      onclick={onTheme}>{@html icon('sun')}{@html icon('moon')}</button
+      onclick={onTheme}>{@html trustedHtml(icon('sun'))}{@html trustedHtml(icon('moon'))}</button
     >
     {@render agent?.()}
     {#if !staticPage}
@@ -167,7 +172,8 @@
         href={aiHref}
         aria-label={labels.aiSettings}
         title={labels.aiSettingsTip}
-        onclick={(event) => plainClick(event) && onAiSettings?.(event)}>{@html icon('ai')}</a
+        onclick={(event) => plainClick(event) && onAiSettings?.(event)}
+        >{@html trustedHtml(icon('ai'))}</a
       >
     {/if}
     <a
@@ -185,7 +191,8 @@
       aria-label={labels.aboutGladOffice}
       title={labels.aboutGladOffice}
       aria-haspopup="dialog"
-      onclick={(event) => plainClick(event) && onAbout?.(event)}>{@html icon('info')}</a
+      onclick={(event) => plainClick(event) && onAbout?.(event)}
+      >{@html trustedHtml(icon('info'))}</a
     >
     <a
       class="icon-button"
@@ -195,7 +202,7 @@
       rel="noopener noreferrer"
       aria-describedby={staticPage ? 'site-external-link-hint' : undefined}
       aria-label={labels.github}
-      title={labels.github}>{@html githubMark()}</a
+      title={labels.github}>{@html trustedHtml(githubMark())}</a
     >
   </div>
   {@render windowControls?.()}

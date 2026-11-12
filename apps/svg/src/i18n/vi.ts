@@ -338,6 +338,14 @@ export default {
     'Trình duyệt này không thể ghi MP4 nên video đã được lưu dưới dạng WebM.',
   'export.video.fallbackMp4':
     'Trình duyệt này không thể ghi WebM nên video đã được lưu dưới dạng MP4.',
+  'export.text': 'Text',
+  'export.text.embed': 'Embed fonts',
+  'export.text.embedHint': 'Text stays text and looks right everywhere.',
+  'export.text.outline': 'Convert to outlines',
+  'export.text.outlineHint': 'Looks right everywhere, but is no longer editable as text.',
+  'export.text.names': 'Font names only',
+  'export.text.namesHint': 'Smallest file. May look different where the font is missing.',
+  'export.text.notCarried': 'Kept as font names, so other devices may show another font: {fonts}',
 
   'toast.notifications': 'Thông báo',
   'toast.dismiss': 'Đóng thông báo',

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { readDocxPartBase64 } from '@gladoffice/docx-engine'
 import { PartTooLargeError, assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
@@ -82,7 +83,10 @@ export async function validateDocsFamily(bytes: Uint8Array, format: DocsFamily):
       { cause: error },
     )
   }
-  const xml = new DOMParser().parseFromString(part ? atob(part) : '', 'application/xml')
+  const xml = new DOMParser().parseFromString(
+    trustedHtml(part ? atob(part) : ''),
+    'application/xml',
+  )
   const main = [...xml.getElementsByTagNameNS('*', 'Override')].find(
     (node) => node.getAttribute('PartName') === '/word/document.xml',
   )

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Docs' and Code & Text's EPUB export (docs/spec/viewers.md, E-book › Docs and Markdown
  * export to EPUB): an HTML body as an EPUB. The cover is the first picture if it stands
@@ -43,7 +44,10 @@ async function picture(src: string): Promise<{ bytes: Uint8Array; mediaType: str
 
 /** The book an HTML body makes. */
 export async function htmlToBook(html: string, options: HtmlEpubOptions): Promise<Book> {
-  const doc = new DOMParser().parseFromString(`<!doctype html><body>${html}</body>`, 'text/html')
+  const doc = new DOMParser().parseFromString(
+    trustedHtml(`<!doctype html><body>${html}</body>`),
+    'text/html',
+  )
   const body = doc.body
   for (const el of body.querySelectorAll(DROP)) el.remove()
   for (const el of body.querySelectorAll('*'))

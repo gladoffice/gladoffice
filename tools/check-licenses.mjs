@@ -41,7 +41,9 @@ const EXCEPTIONS = {
 /** Licences outside the allowlist that were reviewed for one package and version (a new
  * version of the package fails until it is reviewed again). */
 const REVIEWED = {
-  // MPL-2.0 is file-level copyleft; used unmodified, source offered in NOTICE (Mediabunny)
+  // MPL-2.0 is file-level copyleft: only changes to its own files must be published, and we
+  // make none. One unmodified copy serves the video export of Slides and Design, the Video
+  // viewer and Music's M4A export; source offered in NOTICE (owner decision, 2026-11-12).
   'mediabunny@1.61.6': 'MPL-2.0',
 }
 

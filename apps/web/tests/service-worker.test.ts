@@ -69,11 +69,12 @@ it('registers the sites-only worker in the mobile app and none in the desktop ap
   // the mobile app serves its own files from its package; the worker keeps the sites' files
   registerServiceWorker(vi.fn(), vi.fn(), 'mobile')
   expect(register).toHaveBeenCalledOnce()
-  const [url] = register.mock.calls[0] as unknown as [URL]
+  // a string through the Trusted Types policy (docs/spec/architecture.md, Trusted Types)
+  const url = new URL(String((register.mock.calls[0] as unknown as [string])[0]))
   expect(url.pathname.endsWith('/sw.js')).toBe(true)
   expect(url.search).toBe('?sites')
   registerServiceWorker(vi.fn(), vi.fn())
-  const [browser] = register.mock.calls[1] as unknown as [URL]
+  const browser = new URL(String((register.mock.calls[1] as unknown as [string])[0]))
   expect(browser.search).toBe('')
 })
 

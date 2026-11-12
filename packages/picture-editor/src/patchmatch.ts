@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Content-aware fill (docs/spec/picture-editor.md, Tools): PatchMatch (Barnes,
 // Shechtman, Finkelstein and Goldman, 2009) with Wexler-style voting, coarse to fine. Each
-// pixel of the hole takes the average of the patches from the rest of the picture that
-// best match the patches around it. Runs in a worker (patch.worker.ts).
+// pixel of the hole takes the weighted average of the patches from the rest of the picture
+// that best match the patches around it, each shifted by the small difference of mean
+// colour between the two; the last pass at full size copies each pixel's own match
+// instead, so texture stays sharp. Runs in a worker (patch.worker.ts); tuned by
+// bench/patch-quality.ts.
 
 export interface Picture {
   width: number
@@ -11,6 +14,17 @@ export interface Picture {
 }
 
 const R = 3 // 7 × 7 patches
+/** how far a patch's mean colour may differ from its match's, per channel (0–255) */
+const BIAS = 12
+/**
+ * a shift costs SHIFT_COST × its square in a textured patch (detail ≫ FLAT) and next to
+ * nothing in a smooth one: shading may carry on, but a dark patch never stands in for light
+ * texture
+ */
+const SHIFT_COST = 8
+const FLAT = 300
+/** vote weight: exp(−(cost − best cost) / SIGMA), cost a mean squared RGB difference */
+const SIGMA = 500
 
 /** a deterministic random source, so a fill is the same every time */
 function rng(seed: number) {
@@ -107,8 +121,9 @@ function solve(
   sharp = false,
 ) {
   const { w, h, img, hole } = l
+  // the patches that touch the hole: they are filled, and never a source
   const target = dilate(hole, w, h, R)
-  const invalid = dilate(hole, w, h, R)
+  const invalid = target
   const sources: number[] = []
   for (let y = R; y < h - R; y++)
     for (let x = R; x < w - R; x++) if (!invalid[y * w + x]) sources.push(y * w + x)
@@ -120,13 +135,76 @@ function solve(
   }
   const map = new Int32Array(w * h).fill(-1)
   const cost = new Float64Array(w * h)
+  // the mean colour of the patch round each pixel (pixels inside the picture)
+  const mean = new Float32Array(w * h * 3)
+  // how textured the patch round each pixel is: the mean squared step between neighbours
+  const detail = new Float32Array(w * h)
+  // a summed-area table of the colours and of the squared steps to the right and down
+  // neighbours (a smooth ramp has next to none, texture a lot), for the box being updated
+  const sat = new Float64Array((w + 1) * (h + 1) * 4)
+  /** the means of the pixels in [x0, x1) × [y0, y1) */
+  const means = (x0: number, y0: number, x1: number, y1: number) => {
+    const ax = Math.max(0, x0 - R)
+    const ay = Math.max(0, y0 - R)
+    const bx = Math.min(w, x1 + R)
+    const by = Math.min(h, y1 + R)
+    const sw = bx - ax + 1
+    sat.fill(0, 0, sw * 4)
+    for (let y = ay; y < by; y++)
+      for (let x = ax; x < bx; x++) {
+        if (x === ax) sat.fill(0, (y - ay + 1) * sw * 4, ((y - ay + 1) * sw + 1) * 4)
+        const a = (y * w + x) * 3
+        const r = x + 1 < w ? a + 3 : a
+        const d = y + 1 < h ? a + 3 * w : a
+        const at = ((y - ay + 1) * sw + x - ax + 1) * 4
+        const up = at - sw * 4
+        let e = 0
+        for (let c = 0; c < 3; c++) {
+          e += (img[r + c]! - img[a + c]!) ** 2 + (img[d + c]! - img[a + c]!) ** 2
+          sat[at + c] = img[a + c]! + sat[up + c]! + sat[at - 4 + c]! - sat[up - 4 + c]!
+        }
+        sat[at + 3] = e + sat[up + 3]! + sat[at - 1]! - sat[up - 1]!
+      }
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const lx = Math.max(0, x - R) - ax
+        const hx = Math.min(w, x + R + 1) - ax
+        const ly = Math.max(0, y - R) - ay
+        const hy = Math.min(h, y + R + 1) - ay
+        const n = (hx - lx) * (hy - ly)
+        const q = y * w + x
+        const i = (hy * sw + hx) * 4
+        const j = (ly * sw + hx) * 4
+        const k = (hy * sw + lx) * 4
+        const l = (ly * sw + lx) * 4
+        for (let c = 0; c < 3; c++) mean[q * 3 + c] = (sat[i + c]! - sat[j + c]! - sat[k + c]! + sat[l + c]!) / n
+        detail[q] = (sat[i + 3]! - sat[j + 3]! - sat[k + 3]! + sat[l + 3]!) / n
+      }
+  }
+  means(0, 0, w, h)
+  // after a vote only the patches that touch the hole change
+  let [tx0, ty0, tx1, ty1] = [w, h, 0, 0]
+  for (let q = 0; q < w * h; q++)
+    if (target[q]) {
+      const x = q % w
+      const y = (q / w) | 0
+      ;[tx0, ty0, tx1, ty1] = [Math.min(tx0, x), Math.min(ty0, y), Math.max(tx1, x + 1), Math.max(ty1, y + 1)]
+    }
   const distance = (p: number, q: number, best: number) => {
     const px = p % w
     const py = (p / w) | 0
     const qx = q % w
     const qy = (q / w) | 0
-    let d = 0
-    let n = 0
+    const b0 = Math.max(-BIAS, Math.min(BIAS, mean[p * 3]! - mean[q * 3]!))
+    const b1 = Math.max(-BIAS, Math.min(BIAS, mean[p * 3 + 1]! - mean[q * 3 + 1]!))
+    const b2 = Math.max(-BIAS, Math.min(BIAS, mean[p * 3 + 2]! - mean[q * 3 + 2]!))
+    const nx = Math.min(w - 1, px + R) - Math.max(0, px - R) + 1
+    const ny = Math.min(h - 1, py + R) - Math.max(0, py - R) + 1
+    const limit = best * nx * ny
+    const v = detail[p]!
+    let d = ((SHIFT_COST * v) / (v + FLAT)) * (b0 * b0 + b1 * b1 + b2 * b2) * nx * ny
+    // a large shift alone rules most candidates out before any pixel is compared
+    if (d > limit) return Infinity
     for (let j = -R; j <= R; j++) {
       const ty = py + j
       if (ty < 0 || ty >= h) continue
@@ -135,15 +213,14 @@ function solve(
         if (tx < 0 || tx >= w) continue
         const a = (ty * w + tx) * 3
         const b = ((qy + j) * w + qx + i) * 3
-        const d0 = img[a]! - img[b]!
-        const d1 = img[a + 1]! - img[b + 1]!
-        const d2 = img[a + 2]! - img[b + 2]!
+        const d0 = img[a]! - img[b]! - b0
+        const d1 = img[a + 1]! - img[b + 1]! - b1
+        const d2 = img[a + 2]! - img[b + 2]! - b2
         d += d0 * d0 + d1 * d1 + d2 * d2
-        n++
       }
-      if (d / Math.max(n, 1) > best) return Infinity
+      if (d > limit) return Infinity
     }
-    return d / Math.max(n, 1)
+    return d / (nx * ny)
   }
   const targets: number[] = []
   for (let q = 0; q < w * h; q++) {
@@ -162,6 +239,62 @@ function solve(
       map[p] = q
     }
   }
+  // vote: each hole pixel averages what the matches around it say
+  const holes: number[] = []
+  for (let q = 0; q < w * h; q++) if (hole[q]) holes.push(q)
+  /** the shift of channel `c` from the patch at `q` to the one at `p` */
+  const shift = (p: number, q: number, c: number) =>
+    Math.max(-BIAS, Math.min(BIAS, mean[p * 3 + c]! - mean[q * 3 + c]!))
+  const vote = (last: boolean) => {
+    const next = new Float32Array(img)
+    for (const q of holes) {
+      const m = map[q]!
+      if (last && m >= 0) {
+        // the last pass copies the pixel its own patch matched, keeping the texture sharp
+        for (let c = 0; c < 3; c++) next[q * 3 + c] = img[m * 3 + c]! + shift(q, m, c)
+        continue
+      }
+      const x = q % w
+      const y = (q / w) | 0
+      const lx = Math.max(0, x - R)
+      const hx = Math.min(w - 1, x + R)
+      const ly = Math.max(0, y - R)
+      const hy = Math.min(h - 1, y + R)
+      let d0 = Infinity
+      for (let py = ly; py <= hy; py++)
+        for (let px = lx; px <= hx; px++) {
+          const p = py * w + px
+          if (map[p]! >= 0 && cost[p]! < d0) d0 = cost[p]!
+        }
+      let s0 = 0
+      let s1 = 0
+      let s2 = 0
+      let weight = 0
+      for (let py = ly; py <= hy; py++)
+        for (let px = lx; px <= hx; px++) {
+          const p = py * w + px
+          const s = map[p]!
+          if (s < 0) continue
+          const src = (s + q - p) * 3
+          const wt = Math.exp(-(cost[p]! - d0) / SIGMA)
+          s0 += (img[src]! + shift(p, s, 0)) * wt
+          s1 += (img[src + 1]! + shift(p, s, 1)) * wt
+          s2 += (img[src + 2]! + shift(p, s, 2)) * wt
+          weight += wt
+        }
+      if (weight > 0) {
+        next[q * 3] = s0 / weight
+        next[q * 3 + 1] = s1 / weight
+        next[q * 3 + 2] = s2 / weight
+      }
+    }
+    img.set(next)
+    means(tx0, ty0, tx1, ty1)
+    for (const p of targets) cost[p] = distance(p, map[p]!, Infinity)
+  }
+  // a level started from the coarser one's matches takes its first colours from them,
+  // copied from this level's pixels, rather than the coarser level's blurred colours
+  if (nnf) vote(false)
   for (let it = 0; it < iterations; it++) {
     const forward = it % 2 === 0
     const step = forward ? 1 : -1
@@ -184,34 +317,7 @@ function solve(
         tryMatch(p, ry * w + rx)
       }
     }
-    // vote: each hole pixel averages what the matches around it say
-    const next = new Float32Array(img)
-    for (let q = 0; q < w * h; q++) {
-      if (!hole[q]) continue
-      const x = q % w
-      const y = (q / w) | 0
-      const sum = [0, 0, 0]
-      let weight = 0
-      for (let j = -R; j <= R; j++)
-        for (let i = -R; i <= R; i++) {
-          const px = x - i
-          const py = y - j
-          if (px < 0 || py < 0 || px >= w || py >= h) continue
-          const p = py * w + px
-          const s = map[p]!
-          if (s < 0) continue
-          const src = s + j * w + i
-          const wt = Math.exp(-cost[p]! / 2000)
-          for (let c = 0; c < 3; c++) sum[c]! += img[src * 3 + c]! * wt
-          weight += wt
-        }
-      if (weight > 0) for (let c = 0; c < 3; c++) next[q * 3 + c] = sum[c]! / weight
-      // the last pass copies the pixel its own patch matched, keeping the texture sharp
-      if (sharp && it === iterations - 1 && map[q]! >= 0)
-        next.set(img.subarray(map[q]! * 3, map[q]! * 3 + 3), q * 3)
-    }
-    img.set(next)
-    for (const p of targets) cost[p] = distance(p, map[p]!, Infinity)
+    vote(sharp && it === iterations - 1)
   }
   return map
 }

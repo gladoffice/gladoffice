@@ -243,3 +243,72 @@ test("the exported animated SVG's computed part matrices match the sampler at se
   }
   await viewer.close()
 })
+
+/** One text layer in a GladOffice font (docs/spec/svg-editor.md, Text in exported SVGs). */
+const textFixture = (() => {
+  const words: Project = {
+    ...project,
+    id: 'svg-text-fixture',
+    name: 'words',
+    nodes: {
+      title: {
+        id: 'title',
+        name: 'title',
+        visible: true,
+        locked: false,
+        opacity: 1,
+        transform: { x: 10, y: 50, ...TRANSFORM, anchorX: 0, anchorY: 0 },
+        fill: { kind: 'solid', color: '#172033' },
+        stroke: null,
+        type: 'text',
+        text: 'Hello',
+        fontFamily: 'Inter',
+        fontSize: 32,
+        fontWeight: 400,
+        textAnchor: 'start',
+      },
+    },
+    rootIds: ['title'],
+    tracks: [],
+    bones: {},
+    boneOrder: [],
+  }
+  return Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80">' +
+      '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1">' +
+      JSON.stringify(words) +
+      '</gladoffice:svg></metadata>' +
+      '<text x="10" y="50" font-family="Inter" font-size="32">Hello</text></svg>',
+  )
+})()
+
+test('an SVG export embeds fonts, converts text to outlines or keeps font names', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  await dropFile(page, 'words.svg', textFixture, 'image/svg+xml')
+  const svg = await editor(page, 'svg')
+  await svg.getByRole('button', { name: 'Export…', exact: true }).first().click()
+  const dialog = svg.getByRole('dialog', { name: 'Export' })
+  await dialog.getByRole('tab', { name: 'Static SVG', exact: true }).click()
+  const choice = (name: string) => dialog.getByRole('radio', { name: new RegExp(`^${name}`) })
+  // Embed fonts is the default
+  await expect(choice('Embed fonts')).toBeChecked()
+
+  const embedded = (await exportAs(page, dialog, 'Static SVG', testInfo)).bytes.toString('utf8')
+  expect(embedded).toContain('@font-face{font-family:"Inter"')
+  expect(embedded).toContain('data:font/woff2;base64,')
+  expect(embedded).toContain('<text')
+
+  await choice('Convert to outlines').check()
+  const outlined = (await exportAs(page, dialog, 'Static SVG', testInfo)).bytes.toString('utf8')
+  expect(outlined).not.toContain('<text')
+  expect(outlined).not.toContain('@font-face')
+  expect(outlined).toMatch(/<path[^>]* d="M/)
+
+  await choice('Font names only').check()
+  const named = (await exportAs(page, dialog, 'Static SVG', testInfo)).bytes.toString('utf8')
+  expect(named).toContain('font-family="Inter"')
+  expect(named).not.toContain('@font-face')
+  expect(named).toContain('<text')
+})

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Save As › Save as type (docs/spec/docs-format-entry.md): the formats Docs writes and
 // the encoders that turn the current document into each of them.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import JSZip from 'jszip'
 import type { JSONContent } from '@tiptap/core'
 import type { SaveFormat } from '@gladoffice/platform'
@@ -230,7 +231,7 @@ async function repackage(bytes: Uint8Array, target: DocsFamily): Promise<DocsEnc
 
 async function xmlPart(zip: JSZip, path: string) {
   const text = (await zip.file(path)?.async('string')) ?? ''
-  const document = new DOMParser().parseFromString(text, 'application/xml')
+  const document = new DOMParser().parseFromString(trustedHtml(text), 'application/xml')
   if (document.getElementsByTagName('parsererror').length)
     throw new DocsFormatError(
       `The document part ${path} is not valid XML.`,

@@ -340,6 +340,14 @@ export default {
     'Ce navigateur ne peut pas écrire de MP4 ; la vidéo a donc été enregistrée au format WebM.',
   'export.video.fallbackMp4':
     'Ce navigateur ne peut pas écrire de WebM ; la vidéo a donc été enregistrée au format MP4.',
+  'export.text': 'Text',
+  'export.text.embed': 'Embed fonts',
+  'export.text.embedHint': 'Text stays text and looks right everywhere.',
+  'export.text.outline': 'Convert to outlines',
+  'export.text.outlineHint': 'Looks right everywhere, but is no longer editable as text.',
+  'export.text.names': 'Font names only',
+  'export.text.namesHint': 'Smallest file. May look different where the font is missing.',
+  'export.text.notCarried': 'Kept as font names, so other devices may show another font: {fonts}',
 
   'toast.notifications': 'Notifications',
   'toast.dismiss': 'Fermer la notification',

@@ -22,6 +22,7 @@
     "./thumbnail": "./src/thumbnail.ts",
     "./motion-showcase": "./src/animation/showcase/index.ts",
     "./video-encoder": "./src/export/video/encoder.ts",
+    "./export-fonts": "./src/fonts/embed.ts",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {

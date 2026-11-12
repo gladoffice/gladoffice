@@ -2,6 +2,8 @@
 // Linked tabs (docs/spec/shell.md, Linked tabs; docs/spec/picture-editor.md, Linked tab): a
 // picture of a design edited in its own tab, saved back into the design.
 import { expect, test, type Page } from '@playwright/test'
+import { newScore, serializeText } from '@gladoffice/music-core'
+import { createMedia } from '../../packages/artboard/src/media/media'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
@@ -149,4 +151,50 @@ test('background music edited in a linked Music tab plays the new piece on the p
   expect(after.src).not.toBe(before.src)
   expect(after.seconds).toBeGreaterThan(Math.max(2.5, lengths[shortest]! - 2))
   expect(after.loop).toBe(true)
+})
+
+test('reopening the design keeps the edited background-music score', async ({ page }) => {
+  // a saved design whose background music came from a library piece and was then edited
+  await page.goto('/')
+  const doc = createDocument({ width: 800, height: 600 })
+  doc.name = 'Party'
+  const score = Buffer.from(serializeText(newScore('Edited theme'))).toString('base64')
+  const clip = {
+    ...createMedia({
+      kind: 'audio',
+      src: 'data:audio/mpeg;base64,AA==',
+      mimeType: 'audio/mpeg',
+      x: 720,
+      y: 16,
+      width: 64,
+      height: 64,
+      name: 'Air',
+    }),
+    loop: true,
+    music: {
+      piece: 'classical-bach-air',
+      name: 'Air',
+      score: `data:application/vnd.gladoffice.music+json;base64,${score}`,
+    },
+  }
+  doc.pages[0]!.elements.push(clip)
+  await dropFile(
+    page,
+    'Party.glad',
+    Buffer.from(JSON.stringify(doc)),
+    'application/vnd.gladoffice+json',
+  )
+  const frame = await editor(page, 'design')
+  const element = frame.locator(`.artboard-page-shell [data-el-id="${clip.id}"]`)
+  await expect(element).toBeVisible()
+
+  // the Music editor opens the stored score, not the library piece
+  await element.click()
+  await element.click({ button: 'right' })
+  await frame.getByRole('menuitem', { name: 'Edit in the Music editor' }).click()
+  const root = await editor(page, 'music')
+  await expect(root.locator('.music-title')).toHaveText('Edited theme')
+  await expect(page.locator('.editor-panel:not([hidden]) [data-linked-chip]')).toHaveText(
+    'Linked to Party',
+  )
 })

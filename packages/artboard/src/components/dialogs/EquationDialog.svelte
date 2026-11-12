@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
   import { useMathFont } from '@gladoffice/fonts'
   import { editor, findElement } from '../../store/editorStore.svelte'
@@ -94,7 +95,7 @@
           style:font-family={MATH_FONT}
           onclick={() => (latex = p.latex)}
         >
-          {#if p.rendered && 'mathml' in p.rendered}{@html p.rendered.mathml}{/if}
+          {#if p.rendered && 'mathml' in p.rendered}{@html trustedHtml(p.rendered.mathml)}{/if}
         </button>
       {/each}
     </div>
@@ -122,7 +123,7 @@
           class="text-ink-900"
           style:font-family={MATH_FONT}
           style:font-size="{MATH_PX}px"
-          style:display="inline-block">{@html preview.mathml}</span
+          style:display="inline-block">{@html trustedHtml(preview.mathml)}</span
         >
       {/if}
     </div>

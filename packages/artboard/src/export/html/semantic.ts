@@ -4,7 +4,17 @@
 // the export of a page laid out by CSS writes them as the web writes buttons and cards: plain
 // shapes and straight lines are CSS on a `div`, a frame draws its own ground, a button is one
 // `<a>` whose hover effects listen on it, and every link has a hover of its own or its kind's.
-import type { AutoLayout, CanvasElement, GradientFill, GroupElement, LayoutOverride, MotionPolicy, Page, ShapeElement } from '../../types'
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import type {
+  AutoLayout,
+  CanvasElement,
+  GradientFill,
+  GroupElement,
+  LayoutOverride,
+  MotionPolicy,
+  Page,
+  ShapeElement,
+} from '../../types'
 import type { Step, Timeline } from '../../animation/timeline'
 import { groundOf } from '../../components/responsive/frame'
 import { roundedRectRadius } from '../../data/adjust'
@@ -37,7 +47,8 @@ function plainRadius(s: ShapeElement): string | null {
   if (s.shapeId === 'rounded-rect') return `${r2(roundedRectRadius(s.width, s.height, s))}px`
   if (s.adjust) return null
   // a semicircle is the box's upper half-ellipse, its flat side at the bottom (shapes.ts)
-  if (s.shapeId === 'semicircle') return s.flipV ? '0 0 50% 50% / 0 0 100% 100%' : '50% 50% 0 0 / 100% 100% 0 0'
+  if (s.shapeId === 'semicircle')
+    return s.flipV ? '0 0 50% 50% / 0 0 100% 100%' : '50% 50% 0 0 / 100% 100% 0 0'
   return ({ rect: '', pill: '9999px', circle: '50%' } as Record<string, string>)[s.shapeId] ?? null
 }
 
@@ -86,7 +97,10 @@ function plainLook(s: ShapeElement, tiles = false, alpha = 1): Decls | null {
   if (s.strokeWidth > 0 && strokeDash(s)) return null
   if (s.shadow && !isPlainShadow(s.shadow)) return null
   if (shaderLook(s)) return null
-  if (s.fillImage && !(tiles && s.fillImage.mode === 'tile' && s.fillImage.tile && !(s.strokeWidth > 0)))
+  if (
+    s.fillImage &&
+    !(tiles && s.fillImage.mode === 'tile' && s.fillImage.tile && !(s.strokeWidth > 0))
+  )
     return null
   if (alpha < 1 && (isGradient(s.fill) || s.shadow || s.fillImage)) return null
   const tint = (c: string) =>
@@ -234,7 +248,7 @@ const reshaped = (f: CanvasElement) =>
  */
 export function semanticMarkup(page: Page, markup: string, timeline: Timeline): Semantic {
   const tpl = document.createElement('template')
-  tpl.innerHTML = markup
+  tpl.innerHTML = trustedHtml(markup)
   const root = tpl.content
   const nodes = new Map<string, HTMLElement>()
   for (const n of Array.from(root.querySelectorAll<HTMLElement>('[data-el-id]'))) {
@@ -260,11 +274,19 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (nodes.get(f.id)?.hasAttribute('data-ground') || groundOf(f)) return true
     const firstFlow = f.children.findIndex((c) => !c.layout?.absolute)
     const inset = (firstFlow < 0 ? f.children : f.children.slice(0, firstFlow)).some(
-      (c) => c.type === 'shape' && !c.hidden && c.width * c.height >= 0.8 * f.width * f.height &&
-        c.x <= 8 && c.y <= 8 && f.width - c.x - c.width <= 8 && f.height - c.y - c.height <= 8,
+      (c) =>
+        c.type === 'shape' &&
+        !c.hidden &&
+        c.width * c.height >= 0.8 * f.width * f.height &&
+        c.x <= 8 &&
+        c.y <= 8 &&
+        f.width - c.x - c.width <= 8 &&
+        f.height - c.y - c.height <= 8,
     )
     const only = f.children.length === 1 ? f.children[0]! : null
-    return inset || (only?.type === 'group' && !!only.autoLayout && !reshaped(only) && grounded(only))
+    return (
+      inset || (only?.type === 'group' && !!only.autoLayout && !reshaped(only) && grounded(only))
+    )
   }
   const moved = new Map<string, string>()
   const listen = new Map<string, string>()
@@ -282,7 +304,9 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     const others = Array.from(fn.querySelectorAll(LINK)).filter((x) => x !== gn)
     // a link on the ground is the frame's, when nothing else in the frame links elsewhere (a
     // label linking to the same place makes the frame the link below)
-    const same = others.every((x) => x.tagName === 'A' && x.getAttribute('href') === gn.getAttribute('href'))
+    const same = others.every(
+      (x) => x.tagName === 'A' && x.getAttribute('href') === gn.getAttribute('href'),
+    )
     if (isLink(gn) && (isLink(fn) || fn.parentElement?.closest(LINK) || !same)) return
     // the hover fill it drew for its label: inside the frame, under the content
     const parts = Array.from(gn.querySelectorAll<HTMLElement>('[data-for]'))
@@ -309,7 +333,8 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     [...(timeline.scroll ?? []), ...(timeline.scrub ?? [])].some(
       (s) => s.id === id && (s.kf ?? []).some((f) => f.opacity !== undefined && f.opacity < 1),
     )
-  const behind = typeof page.background === 'string' && !isNone(page.background) ? page.background : null
+  const behind =
+    typeof page.background === 'string' && !isNone(page.background) ? page.background : null
   if (behind)
     walk(page.elements, (f) => {
       if (f.type !== 'group' || !f.autoLayout) return
@@ -319,7 +344,12 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
       // picture among them with no shape painted behind it
       const near = (a: number, b: number) => Math.abs(a - b) <= 1
       const covers = (c: CanvasElement) =>
-        !c.hidden && !!c.layout?.absolute && near(c.x, 0) && near(c.y, 0) && near(c.width, f.width) && near(c.height, f.height)
+        !c.hidden &&
+        !!c.layout?.absolute &&
+        near(c.x, 0) &&
+        near(c.y, 0) &&
+        near(c.width, f.width) &&
+        near(c.height, f.height)
       const firstFlow = f.children.findIndex((c) => !c.layout?.absolute)
       const back = (firstFlow < 0 ? f.children : f.children.slice(0, firstFlow)).filter(covers)
       const at = back.findIndex((c) => c.type === 'image' && fades(c.id))
@@ -342,7 +372,9 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (new Set(links.map((x) => x.getAttribute('href'))).size !== 1) return
     const l = links[0]!
     const inside = new Set(
-      links.flatMap((x) => [x, ...Array.from(x.querySelectorAll('[data-el-id]'))]).map((n) => n.getAttribute('data-el-id')),
+      links
+        .flatMap((x) => [x, ...Array.from(x.querySelectorAll('[data-el-id]'))])
+        .map((n) => n.getAttribute('data-el-id')),
     )
     const texts: string[] = []
     walk((f as GroupElement).children, (c) => {
@@ -406,17 +438,27 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     // its destinations: element links on a text or a picture (not a button, not a run)
     const dest = active.filter((x) => {
       const el = byId.get(x.getAttribute('data-el-id') ?? '')
-      return x.tagName === 'A' && !x.hasAttribute('data-run') && !own(x) && (el?.type === 'text' || el?.type === 'image')
+      return (
+        x.tagName === 'A' &&
+        !x.hasAttribute('data-run') &&
+        !own(x) &&
+        (el?.type === 'text' || el?.type === 'image')
+      )
     })
     if (!dest.length || new Set(dest.map((x) => x.getAttribute('href'))).size !== 1) return
     if (active.some((x) => x.matches('[data-href]'))) return
-    const main = dest.find((x) => byId.get(x.getAttribute('data-el-id')!)?.type === 'text') ?? dest[0]!
+    const main =
+      dest.find((x) => byId.get(x.getAttribute('data-el-id')!)?.type === 'text') ?? dest[0]!
     // what lies between the link and the card leaves the card as the stretched link's box: no
     // frame on the way holds pieces placed on it, unless it covers the card (a card's frame
     // holding its ground inside an outer one): the link is stretched over that frame
     const between: HTMLElement[] = []
     let box: GroupElement = f as GroupElement
-    for (let n = main.parentElement?.closest<HTMLElement>('[data-el-id]'); n && n !== fn; n = n.parentElement?.closest<HTMLElement>('[data-el-id]') ?? null) {
+    for (
+      let n = main.parentElement?.closest<HTMLElement>('[data-el-id]');
+      n && n !== fn;
+      n = n.parentElement?.closest<HTMLElement>('[data-el-id]') ?? null
+    ) {
       const g = byId.get(n.getAttribute('data-el-id')!)
       if (g?.type !== 'group') return
       if (g.children.some((c) => c.layout?.absolute)) {
@@ -426,7 +468,8 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
       }
       between.push(n)
     }
-    if (box.children.some((c) => c.layout?.absolute && c.type !== 'shape' && c.type !== 'image')) return
+    if (box.children.some((c) => c.layout?.absolute && c.type !== 'shape' && c.type !== 'image'))
+      return
     fn.setAttribute('data-gl-card', '')
     main.classList.add('gl-stretch')
     for (const n of between) n.classList.add('gl-thru')
@@ -460,7 +503,14 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (card) return cards.get(card.getAttribute('data-el-id')!) ?? null
     // a frame round one destination (a nav item, a card whose link is its button): the link
     const inner = n ? Array.from(n.querySelectorAll<HTMLElement>(ACTIVE)) : []
-    const one = inner.length && inner.every((x) => x.tagName === 'A' && !x.hasAttribute('data-run') && x.getAttribute('href') === inner[0]!.getAttribute('href'))
+    const one =
+      inner.length &&
+      inner.every(
+        (x) =>
+          x.tagName === 'A' &&
+          !x.hasAttribute('data-run') &&
+          x.getAttribute('href') === inner[0]!.getAttribute('href'),
+      )
     return one ? inner[0]!.getAttribute('data-el-id') : null
   }
   // a press on a box holding links to one place (a list row, a card) plays on its link: what
@@ -480,7 +530,8 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
       if (l && l !== to(id)) listen.set(to(id), l)
       const own = nodes.get(to(s.id))
       const ln = l ? nodes.get(l) : null
-      if (pressed && own && ln && !ln.contains(own) && !own.contains(ln)) apart.add(`${to(s.id)}|${to(id)}`)
+      if (pressed && own && ln && !ln.contains(own) && !own.contains(ln))
+        apart.add(`${to(s.id)}|${to(id)}`)
     }
 
   // every link without a hover of its own gets its kind's; a press (`tap-press`) plays on
@@ -502,7 +553,8 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (!id) continue
     // a nav state's hover (the active page's link has none) is CSS: it shows at every level;
     // a weight or colour state may change nothing on hover (its colour the link's own)
-    if (a.querySelector('[data-nav]:not([data-nav-on],[data-nav=weight],[data-nav=color])')) continue
+    if (a.querySelector('[data-nav]:not([data-nav-on],[data-nav=weight],[data-nav=color])'))
+      continue
     // a hover of its own plays only with motion; its kind's still default waits behind it
     const own = hovered.some((h) => {
       const n = nodes.get(h)
@@ -516,11 +568,12 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     const el = byId.get(id)
     let leaves = 0
     let words = 0
-    if (el) walk([el], (c) => {
-      if (c.type === 'group') return
-      leaves++
-      if (c.type === 'text') words++
-    })
+    if (el)
+      walk([el], (c) => {
+        if (c.type === 'group') return
+        leaves++
+        if (c.type === 'text') words++
+      })
     mark(a.hasAttribute('data-ground') ? 'hb' : leaves && words === leaves ? 'ht' : 'hc')
   }
 
@@ -531,8 +584,13 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     for (const f of els) {
       if (f.type !== 'group') continue
       const n = nodes.get(f.id)
-      if (f.autoLayout && n?.tagName === 'DIV' && !pointed.has(f.id) && !groundOf(f) &&
-        !n.matches('[data-ground],[data-fade-ground],[data-gl-card],[data-href]'))
+      if (
+        f.autoLayout &&
+        n?.tagName === 'DIV' &&
+        !pointed.has(f.id) &&
+        !groundOf(f) &&
+        !n.matches('[data-ground],[data-fade-ground],[data-gl-card],[data-href]')
+      )
         n.classList.add('gl-pass')
       pass(f.children)
     }
@@ -555,7 +613,13 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     }
     if (el.type === 'line') {
       const sw = el.strokeWidth
-      if (el.connector || el.strokeKind || el.strokeCompound || (el.strokeStyle ?? 'solid') !== 'solid') return
+      if (
+        el.connector ||
+        el.strokeKind ||
+        el.strokeCompound ||
+        (el.strokeStyle ?? 'solid') !== 'solid'
+      )
+        return
       if (el.startCap !== 'none' || el.endCap !== 'none' || !(sw > 0) || isNone(el.stroke)) return
       const svg = n.querySelector(':scope > svg')
       if (!svg || svg.querySelectorAll('line').length !== 1 || svg.children.length !== 1) return
@@ -588,7 +652,14 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     link.classList.remove('gl-hc', 'gl-ohc')
   }
 
-  return { markup: tpl.innerHTML, moved, listen, press, apart, page: buttons.size ? centreLabels(page, buttons) : page }
+  return {
+    markup: tpl.innerHTML,
+    moved,
+    listen,
+    press,
+    apart,
+    page: buttons.size ? centreLabels(page, buttons) : page,
+  }
 }
 
 /** shown at some width (hidden on desktop and shown below it counts) */
@@ -607,11 +678,15 @@ function centreLabel(f: GroupElement): GroupElement {
   const flow = f.children.filter((c) => !c.layout?.absolute)
   const one = flow.length === 1 ? flow[0]! : null
   const across =
-    !!one && one.layout?.width !== 'fill' && (
-      (one.type === 'text' && one.align === 'center') ||
-      Math.abs(one.x - (f.width - one.x - one.width)) <= 2
-    )
-  const fix = <T extends Partial<AutoLayout>>(al: T, dir: AutoLayout['direction'], all: boolean): T => {
+    !!one &&
+    one.layout?.width !== 'fill' &&
+    ((one.type === 'text' && one.align === 'center') ||
+      Math.abs(one.x - (f.width - one.x - one.width)) <= 2)
+  const fix = <T extends Partial<AutoLayout>>(
+    al: T,
+    dir: AutoLayout['direction'],
+    all: boolean,
+  ): T => {
     const out: Partial<AutoLayout> = { ...al }
     if (al.padding) {
       const v = (al.padding.t + al.padding.b) / 2
@@ -670,11 +745,12 @@ export function paintGrounds(
   const byId = new Map<string, CanvasElement>()
   walk(page.elements, (el) => byId.set(el.id, el))
   const tpl = document.createElement('template')
-  tpl.innerHTML = markup
+  tpl.innerHTML = trustedHtml(markup)
   for (const n of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-ground]'))) {
     const g = byId.get(n.getAttribute('data-ground')!)
     const look = g?.type === 'shape' ? plainLook(g, false, g.opacity ?? 1) : null
-    if (g && look) n.setAttribute('style', `${n.getAttribute('style') ?? ''};${paint(css(look), g.id)}`)
+    if (g && look)
+      n.setAttribute('style', `${n.getAttribute('style') ?? ''};${paint(css(look), g.id)}`)
   }
   // as designed in both schemes, as the picture over it is
   for (const n of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-fade-ground]')))
@@ -704,9 +780,14 @@ export function retargetTimeline(
   const own = new Set(allSteps(t).map((s) => s.id))
   const drop = new Set([...moved].filter(([, f]) => own.has(f)).map(([g]) => g))
   const to = (id: string) => moved.get(id) ?? id
-  const map = (s: Step): Step[] => (drop.has(s.id) ? [] : [moved.has(s.id) ? { ...s, id: to(s.id) } : s])
+  const map = (s: Step): Step[] =>
+    drop.has(s.id) ? [] : [moved.has(s.id) ? { ...s, id: to(s.id) } : s]
   const list = (l?: Step[]) => l?.flatMap(map)
-  const out: Timeline = { ...t, auto: t.auto.flatMap(map), clicks: t.clicks.map((c) => c.flatMap(map)) }
+  const out: Timeline = {
+    ...t,
+    auto: t.auto.flatMap(map),
+    clicks: t.clicks.map((c) => c.flatMap(map)),
+  }
   for (const k of ['camera', 'loops', 'scroll', 'scrub'] as const) if (t[k]) out[k] = list(t[k])
   if (t.hover)
     out.hover = t.hover.flatMap(map).map((s) => {

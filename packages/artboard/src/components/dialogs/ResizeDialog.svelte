@@ -189,8 +189,9 @@
     <button
       type="button"
       disabled={!picked.size || busy}
+      aria-busy={busy}
       onclick={() => void createCopies()}
-      class="{PRIMARY} disabled:cursor-default"
+      class={PRIMARY}
     >
       {picked.size
         ? t('Create copies ({count})', { count: picked.size })

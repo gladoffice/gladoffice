@@ -7,6 +7,7 @@
      through the list (ArrowDown or ArrowUp on the trigger opens it), Enter picks the
      focused entry and Escape closes the list, both returning focus to the trigger. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { tick, type Snippet } from 'svelte'
   import { closeOnEscape, dismissPopover } from '../popover-dismiss'
   import { CARET_SVG, nextEnabledIndex, type MenuOption } from './menu'
@@ -104,7 +105,7 @@
   >
     {#if !cover}
       <span class="menu-select-value">{@render children?.()}</span>
-      {@html CARET_SVG}
+      {@html trustedHtml(CARET_SVG)}
     {/if}
   </button>
   {#if open}
@@ -123,7 +124,8 @@
             onPick(option.value)
           }}
         >
-          {#if option.icon}<span class="menu-option-icon">{@html option.icon}</span>{/if}
+          {#if option.icon}<span class="menu-option-icon">{@html trustedHtml(option.icon)}</span
+            >{/if}
           {option.label}
         </button>
       {/each}

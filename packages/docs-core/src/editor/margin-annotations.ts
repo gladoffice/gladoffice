@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Word-style margin annotations, drawn as an absolute overlay on the page wrap
  * (same pattern as .page-cut-overlays: zero layout height, rebuilt after each
@@ -73,8 +74,9 @@ function makeBalloonIcon(c: CommentInfo, onJump: () => void): HTMLElement {
   btn.className = 'comment-balloon'
   btn.title = `${c.author}\n${c.text.split('\n')[0] ?? ''}`
   btn.dataset.commentId = c.id
-  btn.innerHTML =
-    '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M 2.99 3.91 h 10.01 v 6.83 h -5.46 L 4.81 13.46 v -2.73 h -1.82 z"/><path d="M 5.27 6.18 h 5.46 M 5.27 8.46 h 3.64"/></svg>'
+  btn.innerHTML = trustedHtml(
+    '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M 2.99 3.91 h 10.01 v 6.83 h -5.46 L 4.81 13.46 v -2.73 h -1.82 z"/><path d="M 5.27 6.18 h 5.46 M 5.27 8.46 h 3.64"/></svg>',
+  )
   btn.addEventListener('click', onJump)
   return btn
 }

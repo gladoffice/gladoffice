@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   // Loaded after first paint: the template catalogue and gallery never weigh on
   // the shell's initial bundle.
   import type { Snippet } from 'svelte'
@@ -249,7 +250,7 @@
         type="submit"
         class="icon-button"
         aria-label={t('searchTemplates')}
-        title={t('searchTemplates')}>{@html icon('search')}</button
+        title={t('searchTemplates')}>{@html trustedHtml(icon('search'))}</button
       >
     </div>
   </form>
@@ -305,7 +306,7 @@
   <button
     class="icon-button template-dialog-close"
     aria-label={t('close')}
-    onclick={() => dialog?.close()}>{@html icon('close')}</button
+    onclick={() => dialog?.close()}>{@html trustedHtml(icon('close'))}</button
   >
   {#if galleryOpen}
     <div class="gladoffice-artboard template-gallery-body">

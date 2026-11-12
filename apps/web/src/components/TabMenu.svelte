@@ -144,9 +144,6 @@
     background: var(--hover);
     outline: none;
   }
-  .tab-menu-panel > button:disabled {
-    cursor: not-allowed;
-  }
   .tab-menu-separator {
     height: 1px;
     margin: 4px 6px;

@@ -94,8 +94,7 @@ export default {
   loadingFiles: 'आपकी फ़ाइलें लोड हो रही हैं…',
   noMatches: 'कोई मिलती-जुलती फ़ाइल नहीं',
   tryAnotherName: 'कोई और नाम आज़माएँ।',
-  emptyTitle: 'आपका अगला प्रोजेक्ट यहाँ से शुरू होता है',
-  emptyText: 'कुछ नया बनाएँ या कोई फ़ाइल खोलें। आपका हाल का काम यहाँ दिखेगा।',
+  recentEmpty: 'आप जो फ़ाइलें खोलेंगे, वे यहाँ दिखाई देंगी।',
   recentUnavailable: 'हाल की फ़ाइलें उपलब्ध नहीं हैं। आप अब भी फ़ाइल बना या खोल सकते हैं।',
   clearHistory: 'इतिहास साफ़ करें',
   clearHistoryTitle: 'हाल की फ़ाइलें साफ़ करें?',
@@ -378,6 +377,7 @@ export default {
   footerAbout: 'परिचय',
   footerLicenses: 'लाइसेंस',
   footerStyles: 'स्टाइल',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: 'नए टैब में खुलता है',
   offlineFiles:
     'पुराने फ़ॉर्मेट, टेक्स्ट की पहचान और बैकग्राउंड हटाने के लिए ऑफ़लाइन फ़ाइलें: {size}',
