@@ -359,10 +359,6 @@
   justify-content: space-between;
 }
 
-.gladoffice-svg .section-toggle {
-  font-size: 9px;
-}
-
 .gladoffice-svg .selection-summary {
   flex-direction: column;
 }
@@ -428,21 +424,6 @@
 
 .gladoffice-svg .animatable-property-row .color-picker {
   min-width: 0;
-}
-
-.gladoffice-svg .keyframe-toggle {
-  display: grid;
-  padding: 0;
-  place-items: center;
-  font-size: 9px;
-}
-
-.gladoffice-svg .keyframe-toggle:hover:where(:not(:disabled)) {
-  border-color: var(--border);
-}
-
-.gladoffice-svg .keyframe-toggle.is-active {
-  color: var(--svg-accent);
 }
 
 .gladoffice-svg .path-data-field {
@@ -609,7 +590,6 @@
 }
 
 .gladoffice-svg .paint-kind-tabs button {
-  min-height: 25px;
   border: 0;
   background: transparent;
 }
@@ -651,9 +631,11 @@
 
 .gladoffice-svg .color-slider-row input {
   width: 100%;
-  height: 10px;
+  height: 24px;
   margin: 0;
-  border-radius: 5px;
+  padding: 7px 0;
+  border-radius: 5px / 12px;
+  background-clip: content-box;
   appearance: none;
 }
 
@@ -706,14 +688,15 @@
 
 .gladoffice-svg .color-swatches {
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 3px;
+  grid-template-columns: repeat(5, 24px);
+  justify-content: space-between;
+  gap: var(--space-2);
   margin-top: 9px;
 }
 
 .gladoffice-svg .color-swatches button {
-  width: 100%;
-  aspect-ratio: 1;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 1px solid var(--border-strong);
   border-radius: 3px;
@@ -735,16 +718,25 @@
 
 .gladoffice-svg .gradient-ramp button {
   position: absolute;
-  bottom: -11px;
-  width: 11px;
-  height: 13px;
+  bottom: -13px;
+  display: grid;
+  width: 24px;
+  height: 24px;
   padding: 0;
-  border: 2px solid var(--svg-thumb);
-  border-radius: 2px 2px 5px 5px;
+  place-items: end center;
+  border: 0;
+  background: transparent;
   transform: translateX(-50%);
 }
 
-.gladoffice-svg .gradient-ramp button.is-active {
+.gladoffice-svg .gradient-stop-marker {
+  width: 12px;
+  height: 16px;
+  border: 2px solid var(--svg-thumb);
+  border-radius: 2px 2px 6px 6px;
+}
+
+.gladoffice-svg .gradient-ramp button.is-active .gradient-stop-marker {
   border-color: var(--svg-accent);
   box-shadow: 0 0 0 1px var(--svg-thumb-ring);
 }
@@ -824,7 +816,6 @@
 .gladoffice-svg .layer-disclosure,
 .gladoffice-svg .layer-toggle {
   display: grid;
-  height: 25px;
   padding: 0;
   border: 0;
   place-items: center;
@@ -1057,17 +1048,6 @@
   cursor: default;
 }
 
-.gladoffice-svg .timeline-disclosure {
-  display: grid;
-  width: 17px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  place-items: center;
-  background: transparent;
-  font-size: var(--text-xs);
-}
-
 .gladoffice-svg span.timeline-disclosure {
   pointer-events: none;
 }
@@ -1106,16 +1086,6 @@
 
 .gladoffice-svg .timeline-row.is-property .timeline-time-cell {
   background-color: var(--surface-subtle);
-}
-
-.gladoffice-svg .timeline-keyframe {
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  padding: 0;
-  cursor: ew-resize;
-  transform: translate(-50%, -50%) rotate(45deg);
-  touch-action: none;
 }
 
 .gladoffice-svg .timeline-playhead {
@@ -1666,7 +1636,7 @@
 }
 
 .gladoffice-svg .zoom-divider {
-  height: 100%;
+  align-self: stretch;
   background: var(--border);
 }
 
@@ -1831,8 +1801,11 @@
 
 .gladoffice-svg .keyframe-toggle {
   position: relative;
-  width: 16px;
-  height: 16px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  place-items: center;
   border: 0;
   border-radius: 3px;
   color: var(--text-tertiary);
@@ -1885,8 +1858,8 @@
 
 .gladoffice-svg .section-toggle {
   display: grid;
-  width: 16px;
-  min-height: 16px;
+  width: var(--control-height);
+  height: var(--control-height);
   padding: 0;
   border: 0;
   color: var(--text-tertiary);
@@ -1964,7 +1937,7 @@
 }
 
 .gladoffice-svg .animatable-property-row {
-  grid-template-columns: minmax(0, 1fr) 16px;
+  grid-template-columns: minmax(0, 1fr) 24px;
   gap: var(--space-2);
 }
 
@@ -2059,7 +2032,7 @@
 }
 
 .gladoffice-svg .layer-row {
-  grid-template-columns: 16px 20px minmax(0, 1fr) 25px 25px;
+  grid-template-columns: 24px 20px minmax(0, 1fr) var(--control-height) var(--control-height);
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -2304,7 +2277,7 @@
 }
 
 .gladoffice-svg .timeline-row-label {
-  grid-template-columns: 17px 18px minmax(0, 1fr) auto;
+  grid-template-columns: 24px 18px minmax(0, 1fr) auto;
   padding: 0 var(--space-3) 0 calc(7px + var(--svg-timeline-depth, 0) * 13px);
   border-right-color: var(--border);
   border-bottom-color: var(--border-subtle);
@@ -2323,7 +2296,15 @@
 }
 
 .gladoffice-svg .timeline-disclosure {
+  display: grid;
+  width: 24px;
+  height: var(--control-height);
+  padding: 0;
+  border: 0;
+  place-items: center;
   color: var(--text-tertiary);
+  background: transparent;
+  font-size: var(--text-xs);
 }
 
 .gladoffice-svg .timeline-disclosure .ui-icon {
@@ -2448,31 +2429,48 @@
 }
 
 .gladoffice-svg .timeline-keyframe {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  cursor: ew-resize;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+}
+
+.gladoffice-svg .timeline-keyframe::before {
+  box-sizing: border-box;
   width: 10px;
   height: 10px;
   border: 1.5px solid var(--svg-accent);
   border-radius: 1px;
   background: var(--surface-subtle);
+  content: '';
+  transform: rotate(45deg);
 }
 
-.gladoffice-svg .timeline-keyframe:hover:where(:not(:disabled)) {
-  border-color: var(--svg-accent);
+.gladoffice-svg .timeline-keyframe:hover:where(:not(:disabled))::before {
   background: var(--svg-accent-soft);
 }
 
-.gladoffice-svg .timeline-keyframe.is-selected {
-  border-color: var(--svg-accent);
+.gladoffice-svg .timeline-keyframe.is-selected::before {
   background: var(--svg-accent);
   box-shadow:
     0 0 0 1px var(--surface-subtle),
     0 0 0 2.5px var(--svg-accent);
 }
 
-.gladoffice-svg .timeline-keyframe.is-hold {
+.gladoffice-svg .timeline-keyframe.is-hold::before {
   width: 9px;
   height: 9px;
   border-radius: 0;
-  transform: translate(-50%, -50%);
+  transform: none;
 }
 
 .gladoffice-svg .timeline-playhead {
@@ -2481,9 +2479,9 @@
 }
 
 .gladoffice-svg .timeline-playhead::before {
-  left: -6px;
-  width: 13px;
-  height: 14px;
+  left: -7.5px;
+  width: 16px;
+  height: 16px;
   clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
   background: var(--svg-accent);
 }
@@ -2589,6 +2587,7 @@
 }
 
 .gladoffice-svg .export-dialog-close {
+  min-height: var(--control-height);
   padding: 5px var(--space-3);
   border: 0;
   border-radius: var(--radius-sm);
@@ -2676,6 +2675,7 @@
 
 .gladoffice-svg .export-loop-option {
   display: grid;
+  min-height: var(--control-height);
   grid-template-columns: 16px minmax(0, 1fr);
   align-items: start;
   gap: var(--space-3);
@@ -3337,7 +3337,6 @@
 }
 
 .gladoffice-svg .zoom-controls {
-  height: var(--control-height);
   border: 1px solid var(--border);
   border-radius: var(--radius-8);
   background: var(--surface);
@@ -3345,6 +3344,7 @@
 }
 
 .gladoffice-svg .zoom-controls button {
+  height: var(--control-height);
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }
@@ -3539,6 +3539,7 @@
 }
 
 .gladoffice-svg .paint-kind-tabs button {
+  min-height: var(--control-height);
   border-radius: var(--radius-md);
   color: var(--text-secondary);
 }
@@ -3615,7 +3616,14 @@
   font-size: var(--text-sm);
 }
 
+.gladoffice-svg .layer-disclosure {
+  width: 24px;
+  height: var(--control-height);
+}
+
 .gladoffice-svg .layer-toggle {
+  width: var(--control-height);
+  height: var(--control-height);
   border-radius: var(--radius-md);
 }
 
@@ -3874,7 +3882,7 @@
   display: grid;
   height: var(--control-height);
   align-items: center;
-  grid-template-columns: minmax(0, 1fr) 25px 25px;
+  grid-template-columns: minmax(0, 1fr) var(--control-height) var(--control-height);
   padding-inline: var(--space-4) var(--space-3);
 }
 
@@ -3889,13 +3897,14 @@
 
 .gladoffice-svg .bone-ik-one {
   display: flex;
+  min-height: var(--control-height);
   align-items: center;
   gap: var(--space-1);
 }
 
 /* Layers: the bone an attached layer moves with */
 .gladoffice-svg .layer-row.is-attached {
-  grid-template-columns: 16px 20px minmax(0, 1fr) 18px 25px 25px;
+  grid-template-columns: 24px 20px minmax(0, 1fr) 18px var(--control-height) var(--control-height);
 }
 
 .gladoffice-svg .layer-bone {
@@ -3929,4 +3938,68 @@
 .gladoffice-svg .timeline-row.is-ik-driven :is(.timeline-property-name, .timeline-keyframe) {
   color: var(--text-dim);
   filter: grayscale(1);
+}
+
+/* Touch (docs/spec/svg-editor.md, Look: Hit areas): buttons and rows are 44 px. Keep this
+   block last so it wins over every size above. The File row keeps the suite's 28 px. */
+@media (pointer: coarse) {
+  .gladoffice-svg {
+    --svg-tool-rail-width: 56px;
+  }
+
+  .gladoffice-svg .tool-button,
+  .gladoffice-svg .tool-separator-wrap,
+  .gladoffice-svg .transport-buttons > button,
+  .gladoffice-svg .transport-buttons .auto-key-button,
+  .gladoffice-svg .layer-toggle,
+  .gladoffice-svg .keyframe-toggle,
+  .gladoffice-svg .section-toggle {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .gladoffice-svg .layer-disclosure,
+  .gladoffice-svg .timeline-disclosure {
+    width: 44px;
+    height: 44px;
+  }
+
+  .gladoffice-svg .menu-popover button,
+  .gladoffice-svg .layer-context-menu button,
+  .gladoffice-svg .timeline-context-menu button,
+  .gladoffice-svg .timeline-easing-submenu button {
+    min-height: 44px;
+  }
+
+  .gladoffice-svg .layer-row,
+  .gladoffice-svg .bones-ik-row,
+  .gladoffice-svg .timeline-row {
+    height: 44px;
+  }
+
+  .gladoffice-svg .layer-row {
+    grid-template-columns: 44px 20px minmax(0, 1fr) 44px 44px;
+  }
+
+  .gladoffice-svg .layer-row.is-attached {
+    grid-template-columns: 44px 20px minmax(0, 1fr) 18px 44px 44px;
+  }
+
+  .gladoffice-svg .bones-ik-row {
+    grid-template-columns: minmax(0, 1fr) 44px 44px;
+  }
+
+  .gladoffice-svg .animatable-property-row {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+
+  .gladoffice-svg .timeline-row-label {
+    grid-template-columns: 44px 18px minmax(0, 1fr) auto;
+  }
+
+  .gladoffice-svg .timeline-summary-segment,
+  .gladoffice-svg .timeline-keyframe-segment {
+    top: calc(50% - 1px);
+  }
 }

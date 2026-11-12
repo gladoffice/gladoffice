@@ -20,6 +20,7 @@
     RemoveKeyframesCommand,
     SetKeyframeEasingCommand,
   } from '../../store/track-commands'
+  import { coarsePointer } from '../../hooks/coarse-pointer'
   import { isEditableTarget } from '../../utils/dom'
   import { boneEntries } from '../BonesPanel/tree'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
@@ -29,7 +30,9 @@
 
   const LABEL_WIDTH = 264
   const RULER_HEIGHT = 24
-  const ROW_HEIGHT = 30
+  // the rows' CSS height: 28 px, 44 px with a coarse pointer (docs/spec/svg-editor.md, Look)
+  const pointer = coarsePointer()
+  const rowHeight = $derived(pointer.current ? 44 : 28)
   const TIME_ORIGIN = 12
   const MIN_PIXELS_PER_SECOND = 40
   const MAX_PIXELS_PER_SECOND = 1200
@@ -221,7 +224,7 @@
   const timeWidth = $derived(
     Math.max(timeViewportWidth, TIME_ORIGIN + (project.duration * pixelsPerSecond) / 1000),
   )
-  const contentHeight = $derived(RULER_HEIGHT + rows.length * ROW_HEIGHT)
+  const contentHeight = $derived(RULER_HEIGHT + rows.length * rowHeight)
   const minorTickPixels = $derived(
     (getTimelineTickSpacing(pixelsPerSecond).minorMs * pixelsPerSecond) / 1000,
   )
@@ -399,7 +402,7 @@
       for (const keyframe of row.track.keyframes) {
         const keyframeBox = {
           x: timeX(keyframe.time) - 6,
-          y: rowIndex * ROW_HEIGHT + ROW_HEIGHT / 2 - 6,
+          y: rowIndex * rowHeight + rowHeight / 2 - 6,
           width: 12,
           height: 12,
         }
