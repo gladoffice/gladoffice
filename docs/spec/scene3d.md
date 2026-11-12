@@ -946,13 +946,12 @@ cut through a cube ring adds four vertices per cut`, `merge by distance welds a 
 
 ## Phase 2: 3D in the other editors
 
-- **Slides and Design:** a **3D model** element (`type: 'model3d'`) holding a GLB (a
-  document resource like a picture), a camera and a size; drawn on the canvas with
-  `./view` when the element is on screen (one shared renderer for all 3D elements of a
-  page; a rendered picture stands in while it loads, in thumbnails and in exports that
-  are pictures or PDF). Double click opens **Edit in 3D editor** (a linked tab, like Edit
-  picture); orbit inside the element sets its camera. PowerPoint: written and read as
-  `am3d:model3d` with the rendered fallback picture ([pptx-3d.md](pptx-3d.md)).
+- **Slides and Design:** a **3D model** element (`type: 'model3d'`) holding a GLB, an
+  orbit camera and a poster picture drawn with `./render`; the poster stands wherever WebGL
+  is not running, one shared live view runs only while the model is turned (double click,
+  like cropping a picture); **Edit in 3D editor** opens the GLB in a linked tab, like Edit
+  picture. PowerPoint: written and read as `am3d:model3d` with the poster as the fallback
+  picture ([pptx-3d.md](pptx-3d.md)). The full section: [scene3d-embed.md](scene3d-embed.md).
 - **Docs:** a rendered picture whose scene is kept beside it (the GLB as an embedded
   part named by the picture's extension data), so **Edit in 3D editor** opens the scene
   again; Word and other programs see the picture.
