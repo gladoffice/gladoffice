@@ -109,10 +109,6 @@
   .pa-btn:hover:not(:disabled) {
     background: var(--bg-hover);
   }
-  .pa-btn:disabled {
-    color: var(--text-muted);
-    cursor: default;
-  }
   .pa-btn[aria-pressed='true'] {
     background: var(--active-bg);
     border-color: var(--border);
