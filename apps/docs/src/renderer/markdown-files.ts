@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { t } from '@gladoffice/docs-core/i18n/locale'
 import type { JSONContent } from '@tiptap/core'
 import {
   decodeText,
@@ -257,7 +258,9 @@ function importInline(
       }
     }
     if (node.type === 'image') {
-      const placeholder = `[${node.attrs?.alt || node.attrs?.src || ''}]`
+      // the alt text, else the word for a picture: never a data: URL as text (owner decision
+      // under delegation, 2026-11-12; docs/spec/docs-markdown-ui.md)
+      const placeholder = `[${node.attrs?.alt || t('ribbonPicture')}]`
       diagnostics.push(diagnostic('image-not-embedded', path, 'warning'))
       return [
         {
@@ -444,6 +447,15 @@ function exportInline(
       if (node.attrs?.latex) return [{ type: 'inlineMath', attrs: { latex: node.attrs.latex } }]
       diagnostics.push(diagnostic('unsupported-formula', path))
       return []
+    }
+    // a picture inline in a line or in a table cell: an image, as a block picture is
+    if (node.type === 'docInlineImage' && node.attrs?.dataUrl && !node.attrs.rule) {
+      const src = String(node.attrs.dataUrl)
+      if (!src.startsWith('data:image/')) {
+        diagnostics.push(diagnostic('unsupported-image-source', path))
+        return []
+      }
+      return [{ type: 'image', attrs: { src, alt: '', title: null } }]
     }
     if (node.type !== 'text') {
       diagnostics.push(diagnostic('unsupported-node', path))

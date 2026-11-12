@@ -77,6 +77,22 @@ it('PDF add-files build names the file that fails and sends Office files to the 
   expect(await preparePieces(opened, DEFAULT_OPTIONS)).toHaveLength(1);
 });
 
+it('PDF add-files build says a HEIC needs a browser that decodes HEVC', async () => {
+  setPlatform(platform());
+  const { readFileSync, existsSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  // the picture editor's own fixture, from the app's folder or the repository's
+  const path = ['../../packages', 'packages']
+    .map((root) => join(process.cwd(), root, 'picture-editor/tests/fixtures/tiny.heic'))
+    .find((candidate) => existsSync(candidate))!;
+  const heic = new Uint8Array(readFileSync(path));
+  const entries = addFiles([], [{ name: 'photo.heic', bytes: heic }]).entries;
+  // no VideoDecoder here, as in a browser without HEVC: the reason names HEIC, not a generic failure
+  await expect(preparePieces(entries, DEFAULT_OPTIONS)).rejects.toThrow(
+    "Couldn't add photo.heic. This browser cannot open HEIC images.",
+  );
+});
+
 it("PDF Insert adds other files' pages to a password-protected document and keeps its password", async () => {
   setPlatform(platform());
   const bytes = await encryptFixture(await makeFixture('two-pages'), 'reader', 'owner');

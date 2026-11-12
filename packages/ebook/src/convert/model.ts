@@ -226,7 +226,9 @@ export async function toModel(
   }
 
   const m = book.metadata ?? {}
-  const title = text(m.title).trim() || fileName.replace(/\.[^.]+$/, '')
+  // a comic book's reader names it after its file, extension and all
+  const named = text(m.title).trim()
+  const title = (named !== fileName && named) || fileName.replace(/\.[^.]+$/, '')
   const identifier =
     text(m.identifier).trim() || (bytes ? await hashId(bytes) : `urn:uuid:${crypto.randomUUID()}`)
   return {

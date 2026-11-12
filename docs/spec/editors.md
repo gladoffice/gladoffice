@@ -512,6 +512,11 @@ durations display negatives and rounded zero`.
     macros never run), `.xls`, `.ods`, `.csv` and `.tsv` (the active sheet; Save As
     asks before writing a format that keeps only values). xls and ods go through a
     format converter; what it cannot carry is listed, as with PowerPoint import.
+    As built (2026-11-12): every workbook's Save as type lists its package format, then
+    JSON, CSV and TSV (a text file's own format first), each with the lossy caution, then
+    xls and ods where the converter writes them; Save as CSV/TSV/JSON asks first with the
+    loss warning below. Acceptance (`apps/sheets/tests/web-bridge.test.ts`): `a workbook
+saves as CSV and TSV through Save As, asking first what the format loses`.
   - Export CSV, TSV and PDF; Print with the Page Layout settings (print area, titles,
     scaling, headers and footers, gridlines, headings), built from the existing
     `print-html.ts` page.

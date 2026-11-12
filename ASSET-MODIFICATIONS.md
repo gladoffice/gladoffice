@@ -90,8 +90,9 @@ fonts never carry an upstream family or Reserved Font Name.
 
 Owner decision, 2026-11-10: browsers draw the bundled Carlito GO, Caladea and Liberation
 Sans, Serif and Mono faces from WOFF2 files (docs/spec/fonts.md, Bundled
-metric-compatible faces). Each `.woff2` beside a `.ttf` in `packages/ui/src/fonts/` and
-`apps/docs/src/renderer/fonts/` is that TrueType file encoded by
+metric-compatible faces). Each `.woff2` beside a `.ttf` in `packages/ui/src/fonts/` (where
+the Caladea and Liberation files moved from `apps/docs/src/renderer/fonts/` on 2026-11-12,
+unchanged) is that TrueType file encoded by
 `node packages/fonts/tools/woff2.mjs` (woff2-encoder 2.0.0, MIT: Google's WOFF2 encoder
 with Brotli). The encoding is lossless: every glyph outline and advance, the line metrics
 and every table except `glyf`, `loca` and `head` (re-encoded by WOFF2; `head` differs only

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/fonts.md, Bundled metric-compatible faces: WOFF2 to draw, TrueType to embed
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { loadFontkit } from '@gladoffice/pdf-text'
 import { decompress } from 'woff2-encoder'
 import { describe, expect, it } from 'vitest'
@@ -9,7 +9,7 @@ import { woff2ToSfnt } from '../src/woff2'
 import { tables } from './helpers'
 
 const REPO = join(__dirname, '..', '..', '..')
-const FOLDERS = ['packages/ui/src/fonts', 'apps/docs/src/renderer/fonts']
+const FOLDERS = ['packages/ui/src/fonts']
 /** every bundled TrueType face, by its repository path without the extension */
 const FACES = FOLDERS.flatMap((folder) =>
   readdirSync(join(REPO, folder))
@@ -37,14 +37,14 @@ type Font = {
 describe('bundled WOFF2 faces', { timeout: 300_000 }, () => {
   it('are the 20 metric-compatible faces', () => {
     expect(FACES.map((face) => face.split('/').pop())).toEqual([
-      'Carlito-Bold',
-      'Carlito-BoldItalic',
-      'Carlito-Italic',
-      'Carlito-Regular',
       'Caladea-Bold',
       'Caladea-BoldItalic',
       'Caladea-Italic',
       'Caladea-Regular',
+      'Carlito-Bold',
+      'Carlito-BoldItalic',
+      'Carlito-Italic',
+      'Carlito-Regular',
       ...['Mono', 'Sans', 'Serif'].flatMap((kind) =>
         ['Bold', 'BoldItalic', 'Italic', 'Regular'].map((style) => `Liberation${kind}-${style}`),
       ),
@@ -111,6 +111,7 @@ describe('bundled WOFF2 faces', { timeout: 300_000 }, () => {
   it('the bundled metric faces draw from WOFF2 and embed from TrueType', () => {
     // what the browser draws: every url() of these stylesheets is a WOFF2 file that exists
     for (const css of [
+      'packages/ui/src/fonts/office.css',
       'apps/docs/src/renderer/fonts/fonts.css',
       'apps/sheets/src/renderer/styles.css',
     ]) {
@@ -119,6 +120,12 @@ describe('bundled WOFF2 faces', { timeout: 300_000 }, () => {
       const fonts = urls.filter((url) => /\.(ttf|otf|woff2?)$/i.test(url))
       expect(fonts.length, css).toBeGreaterThan(0)
       for (const url of fonts) expect(url, css).toMatch(/\.woff2$/)
+      for (const url of fonts) {
+        const file = url.startsWith('@gladoffice/ui/fonts/')
+          ? join('packages/ui/src/fonts', url.slice('@gladoffice/ui/fonts/'.length))
+          : join(dirname(css), url)
+        expect(existsSync(join(REPO, file)), url).toBe(true)
+      }
       expect(text, css).not.toMatch(/format\(['"]?truetype/)
     }
     for (const source of [
@@ -128,6 +135,14 @@ describe('bundled WOFF2 faces', { timeout: 300_000 }, () => {
       const text = readFileSync(join(REPO, source), 'utf8')
       expect(text, source).not.toMatch(/\.ttf\?url|format\("truetype"\)/)
     }
+    // the shared sheet is the package export both editors import; Sheets reaches into no Docs file
+    for (const entry of ['apps/docs/src/web/mount.ts', 'apps/sheets/src/web/index.ts'])
+      expect(readFileSync(join(REPO, entry), 'utf8'), entry).toContain(
+        "import '@gladoffice/ui/fonts/office.css'",
+      )
+    expect(readFileSync(join(REPO, 'apps/sheets/src/web/index.ts'), 'utf8')).not.toMatch(
+      /docs\/src\//,
+    )
     // what the PDF exports embed: the TrueType files
     for (const source of [
       'apps/docs/src/web/pdf-export/faces.ts',

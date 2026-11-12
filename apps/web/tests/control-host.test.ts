@@ -57,6 +57,8 @@ vi.mock('../src/prefetch', () => ({
   downloadEditor: vi.fn(async () => {}),
 }))
 
+/** the save's phase reports to the tab (docs/spec/shell.md, Saving shows on the tab) */
+const phases = { onPick: expect.any(Function), onWrite: expect.any(Function) }
 let workspace: typeof import('../src/lib/workspace.svelte')
 let host: typeof import('../src/lib/control-host.svelte')
 const formats: SaveFormat[] = [
@@ -119,6 +121,7 @@ it('the shell control saves in the chosen format without the type dialog', async
   expect(reply).toMatchObject({ ok: true, value: { saved: true, name: 'Report.md' } })
   expect(f.askSaveFormat).not.toHaveBeenCalled()
   expect(f.files.save).toHaveBeenCalledWith(expect.objectContaining({ name: 'Report.md' }), {
+    ...phases,
     saveAs: true,
     extensions: ['md'],
   })

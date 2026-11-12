@@ -26,7 +26,7 @@ import '@gladoffice/ui/ai-scope-quote.css'
 import '@univerjs/preset-sheets-core/lib/index.css'
 import { linkHost } from '../renderer/link-host'
 import '../renderer/styles.css'
-import '../../../docs/src/renderer/fonts/fonts.css'
+import '@gladoffice/ui/fonts/office.css'
 
 /** Executed in the shell's per-tab iframe; no global styles/API leak to another tab. */
 export async function mountEditor(

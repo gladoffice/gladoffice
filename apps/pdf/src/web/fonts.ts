@@ -8,14 +8,14 @@
 import carlito from '@gladoffice/ui/fonts/Carlito-Regular.ttf?url';
 import carlitoBold from '@gladoffice/ui/fonts/Carlito-Bold.ttf?url';
 // the same files the Docs and Sheets PDF output use (one copy in the build)
-import caladea from '@gladoffice/docs/src/renderer/fonts/Caladea-Regular.ttf?url';
-import caladeaBold from '@gladoffice/docs/src/renderer/fonts/Caladea-Bold.ttf?url';
-import sans from '@gladoffice/docs/src/renderer/fonts/LiberationSans-Regular.ttf?url';
-import sansBold from '@gladoffice/docs/src/renderer/fonts/LiberationSans-Bold.ttf?url';
-import serif from '@gladoffice/docs/src/renderer/fonts/LiberationSerif-Regular.ttf?url';
-import serifBold from '@gladoffice/docs/src/renderer/fonts/LiberationSerif-Bold.ttf?url';
-import mono from '@gladoffice/docs/src/renderer/fonts/LiberationMono-Regular.ttf?url';
-import monoBold from '@gladoffice/docs/src/renderer/fonts/LiberationMono-Bold.ttf?url';
+import caladea from '@gladoffice/ui/fonts/Caladea-Regular.ttf?url';
+import caladeaBold from '@gladoffice/ui/fonts/Caladea-Bold.ttf?url';
+import sans from '@gladoffice/ui/fonts/LiberationSans-Regular.ttf?url';
+import sansBold from '@gladoffice/ui/fonts/LiberationSans-Bold.ttf?url';
+import serif from '@gladoffice/ui/fonts/LiberationSerif-Regular.ttf?url';
+import serifBold from '@gladoffice/ui/fonts/LiberationSerif-Bold.ttf?url';
+import mono from '@gladoffice/ui/fonts/LiberationMono-Regular.ttf?url';
+import monoBold from '@gladoffice/ui/fonts/LiberationMono-Bold.ttf?url';
 import latin from '../../assets/fonts/NotoSans-Regular.ttf?url';
 import rareHan from '../../assets/fonts/RareHan.ttf.gz?url';
 import {

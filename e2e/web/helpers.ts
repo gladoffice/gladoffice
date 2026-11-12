@@ -80,9 +80,9 @@ export async function withoutHostCsp(page: Page, baseURL: string): Promise<void>
 // The editor shown in the active tab.
 async function activeEditor(page: Page): Promise<EditorRoot> {
   const panel = page.locator('.editor-panel:not([hidden])')
-  if (await panel.locator('iframe').count())
-    return page.frameLocator('.editor-panel:not([hidden]) iframe').last()
-  return panel.locator('.editor-page')
+  // a page editor may hold frames of its own (an email's body, a book's pages)
+  if (await panel.locator('.editor-page').count()) return panel.locator('.editor-page')
+  return page.frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind]').last()
 }
 
 export async function fileMenuItem(page: Page, name: RegExp): Promise<void> {

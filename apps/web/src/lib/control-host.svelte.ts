@@ -214,7 +214,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
     },
     async save(tabId, { saveAs, format, signal }) {
       const tab = tabOf(tabId)
-      if (tab.saving) throw new ControlError('busy', 'This tab is saving already.')
+      if (tab.saveRunning) throw new ControlError('busy', 'This tab is saving already.')
       const saved = await saveTab(tab, saveAs, {
         ...(format ? { format } : {}),
         ...(signal ? { signal } : {}),
@@ -228,7 +228,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
     revision: (tabId) => tabOf(tabId).generation,
     async markSaved(tabId, file, revision, path) {
       const tab = tabOf(tabId)
-      if (tab.saving) throw new ControlError('busy', 'This tab is saving already.')
+      if (tab.saveRunning) throw new ControlError('busy', 'This tab is saving already.')
       await markTabSaved(tab, file, revision)
       if (path !== undefined) tab.agentPath = path
       return { dirty: tab.dirty }

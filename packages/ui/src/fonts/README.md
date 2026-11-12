@@ -8,12 +8,17 @@ and one place for the build-time patch to write to.
 
 | Font       | Files           | License | Used by              |
 | ---------- | --------------- | ------- | -------------------- |
-| Carlito GO | `Carlito-*.ttf`, `Carlito-*.woff2` | OFL 1.1 | docs, sheets, slides |
+| Carlito GO | `Carlito-*.ttf`, `Carlito-*.woff2` | OFL 1.1 | docs, sheets, pdf, slides |
+| Caladea | `Caladea-*.ttf`, `Caladea-*.woff2` | Apache-2.0 | docs, sheets, pdf, slides |
+| Liberation Sans, Serif, Mono | `Liberation{Sans,Serif,Mono}-*.ttf`, `-*.woff2` | OFL 1.1 | docs, sheets, pdf, slides |
+| Noto Sans CJK SC (GB2312 subset) | `NotoSansCJKsc-Regular-subset.woff2` | OFL 1.1 | docs, sheets |
+| Noto Sans Arabic (subset) | `NotoSansArabic-Regular-subset.woff2` | OFL 1.1 | docs, sheets |
 
 "Carlito GO" is Carlito 1.103 (LibreOffice's metric-compatible Calibri
 substitute) with Vietnamese stacked diacritics rebuilt by
 `tools/patch-carlito-vi.py`, renamed per OFL 1.1 §2 ("Carlito" is a Reserved
-Font Name). The full OFL text lives in `apps/docs/src/renderer/fonts/LICENSE-OFL.txt`
+Font Name). Caladea and Liberation are the unchanged LibreOffice files. The full OFL
+text lives in `apps/docs/src/renderer/fonts/LICENSE-OFL.txt`
 and the per-font notes in `apps/docs/src/renderer/fonts/README.md`.
 
 Each `.woff2` file is the lossless WOFF2 encoding of the `.ttf` beside it
@@ -21,6 +26,12 @@ Each `.woff2` file is the lossless WOFF2 encoding of the `.ttf` beside it
 Browsers draw the WOFF2 file; code that needs TrueType bytes (the PDF exports'
 embedded faces, metric tests) reads the `.ttf` (docs/spec/fonts.md, Bundled
 metric-compatible faces).
+
+`office.css` registers the faces Docs and Sheets both draw: the Office faces above
+and the two script subsets (`Noto Sans CJK GO`, the CJK-range view of the CJK subset,
+and `Noto Sans Arabic`). Both apps import it as `@gladoffice/ui/fonts/office.css`;
+the Docs-only aliases stay in `apps/docs/src/renderer/fonts/fonts.css`. The subsets
+are described in `apps/docs/src/renderer/fonts/README.md` (CJK and Arabic fallback).
 
 Reference the files through the package export, from CSS or from an asset import:
 
