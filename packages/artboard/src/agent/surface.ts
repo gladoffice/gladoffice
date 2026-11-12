@@ -29,7 +29,13 @@ import {
   type Template,
   type TemplateMeta,
 } from '../types'
-import { docKindFor, forEachElement, pageHeight } from '../utils/pages'
+import {
+  categoryOfKind,
+  docKindFor,
+  forEachElement,
+  kindFamily,
+  pageHeight,
+} from '../utils/pages'
 import { uid } from '../utils/id'
 import { imageSlot, picturesShown } from '../utils/pictureSlots'
 import { sameAspect } from '../utils/lang'
@@ -495,7 +501,7 @@ export function createArtboardAgentSurface(
     query ? await searchCatalog(library!, query, locale.current, scope) : null
   const scopeFor = (category?: string, kind?: DocKind) =>
     catalogCategories(library!).filter(
-      (c) => (!category || c === category) && (!kind || docKindFor(c) === kind),
+      (c) => (!category || c === category) && (!kind || categoryOfKind(c, kind)),
     )
   /** Keeping content with measured text, or null when Slide Master view opened meanwhile. */
   const fitted = <R extends KeepResult>(run: (measurer?: LineMeasurer) => R) =>
@@ -1170,7 +1176,7 @@ export function createArtboardAgentSurface(
           const wantedMeta = wanted ? library!.index.find((m) => m.id === wanted) : undefined
           if (wanted && !wantedMeta)
             return rejected({ error: `no template "${wanted}": use template_search` }, 'Rejected')
-          if (wantedMeta && docKindFor(wantedMeta.category) !== kind)
+          if (wantedMeta && kindFamily(docKindFor(wantedMeta.category)) !== kindFamily(kind))
             return rejected(
               { error: `"${wanted}" is not a template of this document's kind (${kind})` },
               'Rejected',
@@ -1184,7 +1190,7 @@ export function createArtboardAgentSurface(
             // every hit of the kind, a design's own shape first
             const kindQuery = { query: topic, kind, limit: library!.index.length }
             const shaped = (metas: TemplateMeta[]) =>
-              kind === 'design'
+              kindFamily(kind) === 'design'
                 ? [
                     ...metas.filter((m) => sameAspect(m, store.doc)),
                     ...metas.filter((m) => !sameAspect(m, store.doc)),

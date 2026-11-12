@@ -32,17 +32,26 @@ const SIZE_PRESETS: SizePreset[] = [
   { name: 'Desktop Wallpaper', width: 1920, height: 1080, category: 'marketing' },
   { name: 'Infographic', width: 800, height: 2000, category: 'marketing' },
   { name: 'Zoom Background', width: 1920, height: 1080, category: 'marketing' },
+  // a video's sizes (docs/spec/video.md, 1)
+  { name: 'Video 16:9', width: 1920, height: 1080, category: 'video' },
+  { name: 'Video 9:16', width: 1080, height: 1920, category: 'video' },
+  { name: 'Video 1:1', width: 1080, height: 1080, category: 'video' },
+  { name: 'Video 4:5', width: 1080, height: 1350, category: 'video' },
+  { name: 'Video 4:3', width: 1440, height: 1080, category: 'video' },
+  { name: 'Video 21:9', width: 2560, height: 1080, category: 'video' },
   { name: 'Custom', width: 1080, height: 1080, category: 'custom' },
 ]
 
 /**
  * The sizes Resize offers a document of this kind (docs/spec/editors.md, Resize by kind):
- * every size in a design, slide sizes in a deck, none on a website or app.
+ * every size in a design, slide sizes in a deck, video sizes in a video
+ * (docs/spec/video.md, 1), none on a website or app.
  */
 export function resizePresets(kind: string): SizePreset[] {
   if (kind === 'site' || kind === 'app') return []
+  const only = kind === 'deck' ? 'presentation' : kind === 'video' ? 'video' : null
   return SIZE_PRESETS.filter(
-    (p) => p.category !== 'custom' && (kind !== 'deck' || p.category === 'presentation'),
+    (p) => p.category !== 'custom' && (only === null || p.category === only),
   )
 }
 

@@ -16,7 +16,7 @@ import {
 import { copyPages } from '../../utils/resize'
 import { resolveKind } from '../../export/html/kind'
 import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../../utils/take-template'
-import { docKindFor } from '../../utils/pages'
+import { docKindFor, kindFamily } from '../../utils/pages'
 
 // ───────────────────────────── apply template
 
@@ -245,7 +245,7 @@ export function previewsContent(
   const page = doc.pages[index]
   if (!page || !holdsContent(page.elements)) return false
   const kind = resolveKind(doc)
-  return categories.some((category) => docKindFor(category) === kind)
+  return categories.some((category) => kindFamily(docKindFor(category)) === kindFamily(kind))
 }
 
 /**
