@@ -1,0 +1,65 @@
+{
+  "title": "Convert PNG to JPG free, in your browser, no upload | GladOffice",
+  "description": "Convert PNG pictures to smaller JPG files on your own device. Transparent areas turn white, quality 92. Free, no upload, no account. Steps and answers.",
+  "h1": "Convert PNG to JPG",
+  "lead": "Make a smaller JPG from a PNG screenshot, scan or photo. The Image app converts it in your browser, so the picture never leaves your device.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert PNG to JPG",
+    "text": "PNG keeps every pixel exactly, which makes photos and scans large. JPG compresses photos much more, and some forms and upload pages accept only JPG. Keep PNG for screenshots with text, logos and anything with transparent areas.",
+    "src": ["general: PNG lossless and JPEG lossy compression, W3C PNG specification and ITU-T T.81"]
+  },
+  "steps": [
+    {
+      "title": "Open the Image app",
+      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "src": ["docs/spec/shell.md › New links", "apps/web/src/new-links.ts picture (aliases image, photo)"]
+    },
+    {
+      "title": "Open the PNG",
+      "text": "Choose File › Open… and pick the `.png` file. You can crop it or paint over parts before you convert.",
+      "src": ["packages/ui/src/strings-file-menu.ts open", "packages/picture-editor/src/locales/en.ts crop", "docs/spec/picture-editor.md › Tools"]
+    },
+    {
+      "title": "Save as JPEG",
+      "text": "Choose File › Save As…, pick **JPEG Picture (.jpg)** under **Save as type**, and choose where to save it.",
+      "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormatLabel saveFormat_jpeg", "docs/spec/shell.md › Files, Save as type"]
+    },
+    {
+      "title": "Keep working on the JPG",
+      "text": "The tab now shows the new `.jpg` file, and its next Save writes there. Your PNG is not changed.",
+      "src": ["docs/spec/shell.md › Files, Save as type (a save in another format reopens the tab on the saved file)"]
+    }
+  ],
+  "kept": [
+    { "text": "The pixel size, up to 4096 pixels on the longer side.", "src": ["packages/picture-editor/src/doc.ts MAX_SIDE", "packages/picture-editor/src/codec.ts decode"] },
+    { "text": "The colours of every opaque pixel, apart from the small changes JPEG compression makes.", "src": ["packages/picture-editor/src/codec.ts encode (image/jpeg)", "general: JPEG lossy compression, ITU-T T.81"] },
+    { "text": "Everything you changed in the Image app before saving: a crop, painting, text, other layers. Visible layers are flattened into the one JPG picture.", "src": ["packages/picture-editor/src/codec.ts encodeLayers (flattened)", "packages/picture-editor/src/pixels.ts flatten (visible layers)"] }
+  ],
+  "changes": [
+    { "text": "Transparent and half-transparent areas are filled with white, because JPEG has no transparency.", "src": ["docs/spec/picture-editor.md › Formats (JPEG on white)", "packages/picture-editor/src/codec.ts encode"] },
+    { "text": "The JPG is written at quality 92 out of 100. Sharp edges of text and lines may show faint blocks or halos.", "src": ["packages/picture-editor/src/codec.ts encode quality = 0.92", "general: JPEG compression artefacts around sharp edges"] },
+    { "text": "A PNG with 16 bits per channel is saved with 8, which is all JPEG holds.", "src": ["packages/picture-editor/src/codec.ts decode (getImageData)", "general: baseline JPEG is 8 bits per channel, ITU-T T.81"] },
+    { "text": "Text stored in the PNG (title, author, software) is not copied into the JPG.", "src": ["packages/picture-editor/src/codec.ts encode (pixels only)"] },
+    { "text": "A quality slider with the resulting file size is coming. Today the quality is fixed at 92.", "src": ["docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"], "coming": true }
+  ],
+  "sections": [
+    {
+      "h2": "When PNG is the better choice",
+      "paragraphs": [
+        "A screenshot of text, a chart or a logo is often smaller as PNG than as JPG, and stays perfectly sharp. A picture with a transparent background loses its transparency in JPG. For those, keep the PNG, or try WebP, which is smaller and keeps transparency: see [PNG to WebP](convert/png-to-webp)."
+      ],
+      "src": ["general: PNG and JPEG suited to different picture content", "packages/picture-editor/src/codec.ts encode (image/webp keeps alpha)"]
+    }
+  ],
+  "faq": [
+    { "q": "Why is my transparent background white in the JPG?", "a": "JPEG cannot store transparency, so the Image app puts the picture on white before it writes the JPG. Save as PNG or WebP to keep the transparency.", "src": ["packages/picture-editor/src/codec.ts encode", "docs/spec/picture-editor.md › Formats (Out)"] },
+    { "q": "Can I rename the file from .png to .jpg instead?", "a": "Renaming does not convert the picture. GladOffice will not save a picture under another format's extension; choose the format under **Save as type** instead.", "src": ["docs/spec/shell.md › Files, Saving (renaming is not converting)"] },
+    { "q": "What quality does the JPG have?", "a": "Quality 92 out of 100, the same for every picture. That keeps photos close to the original while making the file much smaller than a PNG. A quality slider is coming.", "src": ["packages/picture-editor/src/codec.ts encode quality = 0.92", "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"] },
+    { "q": "Can I make the picture smaller in pixels too?", "a": "You can crop it today. An Image size dialog with width, height and percent is coming.", "src": ["packages/picture-editor/src/locales/en.ts crop", "docs/spec/picture-editor.md › Full picture editor › Formats (Image size…)"] },
+    { "q": "Can I convert a folder of PNG files at once?", "a": "Not yet: one picture at a time. Batch convert into one ZIP is coming.", "src": ["docs/spec/conversions.md §4"] },
+    { "shared": "uploaded" },
+    { "shared": "free" }
+  ],
+  "related": ["convert/jpg-to-png", "convert/png-to-webp", "convert/heic-to-jpg", "convert/jpg-to-pdf", "formats/png", "formats/jpg"]
+}
