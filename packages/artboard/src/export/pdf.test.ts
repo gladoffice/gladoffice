@@ -68,7 +68,27 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-const { exportPdf } = await import('./pdf')
+const { exportPdf, coveredLeaves } = await import('./pdf')
+
+describe('coveredLeaves', () => {
+  const box = (left: number, top: number, width: number, height: number) =>
+    new DOMRect(left, top, width, height)
+  it('a text box that overlaps a later element only below its lines keeps its text real', () => {
+    // a slide title placeholder (y 43–223) reaches 7 px into the tables below it (y 216),
+    // but its one line of text ends well above them
+    const title = { rect: box(96, 43, 1728, 180), lines: [box(500, 150, 900, 60)], text: true }
+    const table = { rect: box(72, 216, 864, 346), lines: [], text: false }
+    const caption = { rect: box(72, 547, 576, 58), lines: [box(72, 560, 300, 30)], text: true }
+    const picture = { rect: box(60, 540, 600, 40), lines: [], text: false }
+    expect(coveredLeaves([title, table, caption, picture])).toEqual([caption])
+  })
+  it('text without measured lines falls back to its box', () => {
+    const text = { rect: box(0, 0, 100, 30), lines: [], text: true }
+    const shape = { rect: box(0, 0, 200, 100), lines: [], text: false }
+    expect(coveredLeaves([text, shape])).toEqual([text])
+    expect(coveredLeaves([shape, text])).toEqual([])
+  })
+})
 
 describe('exportPdf', () => {
   it('covered text stays in the PDF picture while uncovered text remains real text', async () => {

@@ -13,7 +13,7 @@ const repo = resolve(import.meta.dirname, '../../..')
 /** faces from the repository's files, by the file name in the URL */
 const files: Record<string, string> = {
   'Carlito-Regular': 'packages/ui/src/fonts/Carlito-Regular.ttf',
-  'LiberationSans-Regular': 'apps/docs/src/renderer/fonts/LiberationSans-Regular.ttf',
+  'LiberationSans-Regular': 'packages/ui/src/fonts/LiberationSans-Regular.ttf',
   'NotoSansSC-Test': 'apps/pdf/tests/fixtures/fonts/NotoSansSC-Test.ttf',
 }
 const localLoader = faceLoader(async (url) => {

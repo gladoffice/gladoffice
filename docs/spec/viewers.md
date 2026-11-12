@@ -276,7 +276,8 @@ file and may run the viewer's Save As conversions; it never changes the file.
   `XMLSerializer` and `document`, so `.mobi`, `.azw3` and `.azw` answer `unsupported`. An
   archive entry over 4 MB is never unpacked for reading. EML → EML is a copy, so `convert`
   offers MSG → EML only; MSG reads with `cfb`, the HTML export of a notebook and the EPUB
-  export of Markdown and DOCX run under the CLI's jsdom; an EPUB's WebP and AVIF pictures
+  export of Markdown and DOCX run under the CLI's jsdom (a picture beside the source file is
+  embedded, one that cannot be read warns `pictures_dropped`; conversions.md, CLI matrix); an EPUB's WebP and AVIF pictures
   are left out of the AZW3 with a warning (no canvas to redraw them).
 
 Acceptance:
@@ -588,6 +589,10 @@ model opens.
   transcoded for the view's renderer; without one (Node, the CLI) it is left blank and
   named, as an outside picture is. A decoder that cannot load (offline before it was ever
   fetched) stops the file with that decoder's name.
+- A self-contained glTF (its buffers, and perhaps pictures, inside it as `data:` URLs) is
+  repacked as a GLB before three.js reads it (`inlineAsGlb` in
+  `packages/scene3d-core/src/io/gltf.ts`): three.js would fetch those URLs, and the web CSP
+  keeps `data:` out of `connect-src`, which is not loosened for this.
 - Orbit, pan and zoom with mouse, touch and keys (arrows pan, with Shift, Ctrl or ⌘ they
   orbit, + and - zoom); Reset view; wireframe on and off; a neutral light rig; the grid
   (on) and axes (off) on and off; the model's size, triangles and vertices (distinct
@@ -604,11 +609,11 @@ model opens.
 Format ids: `glb`, `obj`, `stl`.
 
 Acceptance (`packages/scene3d-core/tests/io.test.ts`): `an STL and an OBJ give their
-triangle counts`, `a glTF naming outside files reports them and fetches nothing`, `Save As
-STL reads back with the same triangles`, `Save As with the wireframe on writes the model as
-loaded`, and the decoder tests of
-[scene3d.md](scene3d.md) (Saving and opening); (`packages/viewer-model/tests/`) `the viewer
-reads and saves through core as before`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
+triangle counts`, `a glTF naming outside files reports them and fetches nothing`, `a
+self-contained glTF opens without fetching data: URLs`, `Save As STL reads back with the
+same triangles`, `Save As with the wireframe on writes the model as loaded`, and the
+decoder tests of [scene3d.md](scene3d.md) (Saving and opening); (`packages/viewer-model/tests/`)
+`the viewer reads and saves through core as before`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
 and saves as STL`.
 
 ## Fixed-page documents (`paged`): DjVu and XPS (Beta; owner, 2026-11-11)

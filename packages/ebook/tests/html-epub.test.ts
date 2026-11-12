@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { strFromU8, unzipSync } from 'fflate'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { htmlToBook, htmlToEpub } from '../src/html-epub'
 import { PNG } from './fixtures'
+
+afterEach(() => vi.unstubAllGlobals())
 
 const dataUrl = `data:image/png;base64,${btoa(String.fromCharCode(...PNG))}`
 
@@ -33,6 +35,29 @@ describe('html-epub', () => {
     })
     expect(book.cover).toBeUndefined()
     expect(book.chapters.map((c) => c.title)).toEqual(['Doc', 'One'])
+  })
+
+  it('keeps data: pictures where the page may not fetch them (the app CSP has no data: in connect-src)', async () => {
+    // the app's connect-src refuses data: URLs, so fetch fails for them
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (String(url).startsWith('data:')) throw new TypeError('Failed to fetch')
+        return new Response(new Uint8Array(PNG))
+      }),
+    )
+    const svg = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"/>')}`
+    const book = await htmlToBook(
+      `<p>Text <img src="${dataUrl}" alt="inline"> more</p>` +
+        `<table><tr><td><img src="${dataUrl}" alt="cell"></td></tr></table>` +
+        `<p><img src="${svg}" alt="drawing"></p>`,
+      { title: 'Pictures', language: 'en' },
+    )
+    expect(book.files.map((f) => f.mediaType)).toEqual(['image/png', 'image/png', 'image/svg+xml'])
+    expect([...book.files[0]!.bytes]).toEqual([...PNG])
+    const xhtml = book.chapters.map((c) => c.xhtml).join('')
+    expect(xhtml.match(/<img /g)).toHaveLength(3)
+    expect(xhtml).not.toContain('data:')
   })
 
   it('writes an EPUB', async () => {

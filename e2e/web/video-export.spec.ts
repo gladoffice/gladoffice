@@ -336,7 +336,7 @@ test('an effect one picture cannot carry is captured as the player shows it', as
   doc.kind = 'deck'
   const one = createPage(WHITE)
   one.elements = [
-    // text segments rising in their lines: the player's own picture, frame by frame
+    // text segments rising in their lines: cut from pictures of the text (glyphs.ts)
     createText({
       id: 'title',
       text: 'Segments rise',

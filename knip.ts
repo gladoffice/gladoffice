@@ -23,8 +23,11 @@ const ENGINES = [
 // the default Svelte compiler does not see: keep the scripts and add those imports.
 function svelte(text: string): string {
   // An instance script's exports are the component's API (bind:this), not module exports.
-  const scripts = [...text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].map(([, attrs, code]) =>
-    /\bmodule\b/.test(attrs) ? code : code.replace(/\bexport\s+(?=(?:async\s+)?function|const|let|class)/g, ''),
+  const scripts = [...text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].map(
+    ([, attrs, code]) =>
+      /\bmodule\b/.test(attrs)
+        ? code
+        : code.replace(/\bexport\s+(?=(?:async\s+)?function|const|let|class)/g, ''),
   )
   const lazy = [...text.matchAll(/import\(\s*(['"])([^'"]+)\1\s*\)/g)].map(
     (m) => `import('${m[2]}')`,
@@ -35,7 +38,9 @@ function svelte(text: string): string {
   const awaited = [
     ...markup.matchAll(/\{#await\s+([\w.]+|import\(\s*(['"])[^'"]+\2\s*\))\s+then\s+(\w+)\s*\}/g),
   ].map(([, promise, , name]) => {
-    const members = new Set([...markup.matchAll(new RegExp(`\\b${name}\\.(\\w+)`, 'g'))].map((m) => m[1]))
+    const members = new Set(
+      [...markup.matchAll(new RegExp(`\\b${name}\\.(\\w+)`, 'g'))].map((m) => m[1]),
+    )
     return `${promise}.then((${name}) => [${[...members].map((m) => `${name}.${m}`).join(', ')}])`
   })
   return [...scripts, ...lazy, ...awaited].join(';\n')
@@ -63,6 +68,8 @@ const config: KnipConfig = {
         'e2e/web/scripts/*.ts',
         // The HyperFrames fidelity harness's page and its Vite config (run.mjs builds them).
         'tools/hyperframes-fidelity/{page,vite.config}.ts',
+        // fixture generators, run by hand (e2e/fixtures/conversion-matrix/README.md)
+        'e2e/fixtures/conversion-matrix/make/*.ts',
       ],
       project: ['tools/**/*.{mjs,ts}', 'e2e/**/*.{ts,mjs}', '*.{ts,mjs}'],
     },

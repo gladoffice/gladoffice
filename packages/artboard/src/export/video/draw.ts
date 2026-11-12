@@ -163,7 +163,7 @@ function paintMask(ctx: Ctx2D, m: SoftMask, at: Mat) {
 /** the picture a draw op shows: a sample, a boil frame, a count up's number, or its own */
 function pictureOf(op: DrawOp, page: DrawnPage): Picture | null | undefined {
   const layer = page.layers[op.layer]
-  if (op.sample !== undefined) return page.samples?.get(op.layer)
+  if (op.sample !== undefined || op.glyphs !== undefined) return page.samples?.get(op.layer)
   if (op.boil !== undefined && layer?.boil?.has(op.boil)) return layer.boil.get(op.boil)
   if (op.text !== undefined && layer?.texts?.has(op.text)) return layer.texts.get(op.text)
   return layer?.picture

@@ -140,3 +140,15 @@ it('Docs status bar fit buttons fit the page width and the whole page', () => {
   ui.named('ribbonFitWidthHeight').click()
   expect(ui.fit).toHaveBeenLastCalledWith('page')
 })
+
+it('the status message is a live region that is there before any message', async () => {
+  const { props, target } = setup()
+  // a live region announces and paints changes only when it exists before them
+  const region = target.querySelector('[role="status"]')
+  expect(region).not.toBeNull()
+  expect(region!.textContent).toBe('')
+  props.status = 'Exporting HTML…'
+  await tick()
+  expect(target.querySelector('[role="status"]')).toBe(region)
+  expect(region!.textContent).toContain('Exporting HTML…')
+})

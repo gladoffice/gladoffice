@@ -82,21 +82,37 @@ function sniffUtf16WithoutBom(bytes: Uint8Array): 'utf-16le' | 'utf-16be' | null
   return null
 }
 
-/** How plausible a decoding is: CJK and ASCII good, replacement and control characters bad. */
+// The most frequent hangul syllables of Korean text. Chinese text read as EUC-KR also
+// turns into hangul (GB2312's first rows sit where EUC-KR keeps it), but spread over all
+// 2 350 syllables and mixed with hanja; real Korean is mostly these.
+const COMMON_HANGUL = new Set(
+  '이다는의에가을를하고지서기사한로어수도인나자리게대해들으은적시그정있요것보일전부상주마비만우무과니면라여내제아오구소장동성신경중위원생방화문학연모때까던습데었았겠할했합입당저말같많알없되된될더또용점번째명년월간안업실결관계회국세거운발물체개공행미본분후각터반식단'.split(
+    '',
+  ),
+)
+
+/**
+ * How plausible a decoding is: CJK and ASCII good, replacement and control characters
+ * bad. Kana and common hangul count more than an ideograph: GB18030 reads the bytes of
+ * Shift-JIS and EUC-KR text as ideographs too, and without these the tie went to GBK
+ * whatever the text was (docs/spec/conversions.md, Text encodings).
+ */
 function score(text: string): number {
   let value = 0
   for (const character of text) {
     const code = character.codePointAt(0) ?? 0
-    if (character === '�') value -= 20
+    if (character === '\uFFFD') value -= 20
     else if (code < 0x20 && character !== '\n' && character !== '\r' && character !== '\t')
       value -= 10
     else if (code < 0x7f) value += 1
     // half-width katakana is the signature of double-byte text misread as
     // Shift_JIS, and near-absent from real text: never a good sign
     else if (code >= 0xff61 && code <= 0xff9f) value -= 2
+    // hiragana and katakana: Japanese text, which GB18030 reads as rare ideographs
+    else if (code >= 0x3041 && code <= 0x30ff) value += 3
+    else if (code >= 0xac00 && code <= 0xd7af) value += COMMON_HANGUL.has(character) ? 3 : 1
     else if (
-      (code >= 0x3000 && code <= 0x9fff) || // CJK punctuation, kana, unified ideographs
-      (code >= 0xac00 && code <= 0xd7af) || // hangul
+      (code >= 0x3000 && code <= 0x9fff) || // CJK punctuation, unified ideographs
       (code >= 0xff00 && code <= 0xffef) // full-width forms
     )
       value += 2

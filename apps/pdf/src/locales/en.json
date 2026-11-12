@@ -1008,6 +1008,7 @@
     "error": {
       "file": "Couldn't add {{name}}. {{reason}}",
       "noOffice": "Word, Excel and PowerPoint files can't be converted here.",
+      "heic": "This browser cannot open HEIC images. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.",
       "outside": "The page range goes past the last page.",
       "unreadable": "The file is damaged, or it isn't a PDF.",
       "password": "It is protected with a password: add it with Insert and type the password there.",

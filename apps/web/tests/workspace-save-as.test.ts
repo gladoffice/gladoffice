@@ -53,6 +53,8 @@ vi.mock('../src/prefetch', () => ({
   downloadEditor: vi.fn(async () => {}),
 }))
 
+/** the save's phase reports to the tab (docs/spec/shell.md, Saving shows on the tab) */
+const phases = { onPick: expect.any(Function), onWrite: expect.any(Function) }
 let workspace: typeof import('../src/lib/workspace.svelte')
 const formats: SaveFormat[] = [
   { id: 'docx', extensions: ['docx'], mimeType: 'application/docx' },
@@ -127,7 +129,7 @@ it('a cross-format Save As reopens the tab on the saved file', async () => {
   })
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ name: 'Report.md' }),
-    { saveAs: true, extensions: ['md', 'markdown'] },
+    { ...phases, saveAs: true, extensions: ['md', 'markdown'] },
   )
   await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
   const reopened = workspace.workspace.tabs.find((other) => other.file?.id === source.id)!
@@ -157,14 +159,23 @@ it('the notes a cross-format capture carries are shown once the file is written'
 it('a Save As in an export format writes the file and leaves the tab as it was', async () => {
   const tab = await mounted()
   tab.dirty = true
-  const icon: SaveFormat = { id: 'ico', extensions: ['ico'], mimeType: 'image/x-icon', export: true }
+  const icon: SaveFormat = {
+    id: 'ico',
+    extensions: ['ico'],
+    mimeType: 'image/x-icon',
+    export: true,
+  }
   f.askSaveFormat.mockResolvedValueOnce(icon)
   tab.saveFormats = [...formats, icon]
   expect(await workspace.saveTab(tab, true)).toBe(true)
-  expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ name: 'Report.ico' }), {
-    saveAs: true,
-    extensions: ['ico'],
-  })
+  expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ name: 'Report.ico' }),
+    {
+      ...phases,
+      saveAs: true,
+      extensions: ['ico'],
+    },
+  )
   // no reopen; the tab keeps its file, name and unsaved state
   expect(workspace.workspace.tabs.includes(tab)).toBe(true)
   expect(tab.mounted).toBe(true)
@@ -183,6 +194,7 @@ it('a same-format Save As keeps the mounted editor', async () => {
     onProgress: expect.any(Function),
   })
   expect(f.files.save).toHaveBeenCalledWith(expect.anything(), {
+    ...phases,
     saveAs: true,
     extensions: ['docx'],
   })
@@ -198,7 +210,7 @@ it('Save never asks for a type and a closed chooser cancels without serializing'
     background: false,
     onProgress: expect.any(Function),
   })
-  expect(f.files.save).toHaveBeenCalledWith(expect.anything(), { saveAs: false })
+  expect(f.files.save).toHaveBeenCalledWith(expect.anything(), { ...phases, saveAs: false })
   save.mockClear()
   f.askSaveFormat.mockRejectedValueOnce(new DOMException('Save canceled', 'AbortError'))
   expect(await workspace.saveTab(tab, true)).toBe(false)
@@ -307,7 +319,10 @@ it('a tab reopened after a cross-format Save As saves in place', async () => {
   expect(reopened.saveAsFirst).toBe(false)
   f.files.save.mockClear()
   expect(await workspace.saveTab(reopened)).toBe(true)
-  expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), { saveAs: false })
+  expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
+    ...phases,
+    saveAs: false,
+  })
 })
 
 it('an editor-selected format uses Save As and reopens the saved tab', async () => {
@@ -322,7 +337,7 @@ it('an editor-selected format uses Save As and reopens the saved tab', async () 
   expect(f.askSaveFormat).not.toHaveBeenCalled()
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ name: 'Report.md' }),
-    { saveAs: true, extensions: ['md', 'markdown'] },
+    { ...phases, saveAs: true, extensions: ['md', 'markdown'] },
   )
   await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
   expect(workspace.workspace.tabs.find((other) => other.file?.id === source.id)?.title).toBe(

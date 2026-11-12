@@ -36,7 +36,6 @@
     "@gladoffice/ai-web": "*",
     "@gladoffice/audio-core": "*",
     "@gladoffice/cutout": "*",
-    "@gladoffice/docs": "*",
     "@gladoffice/picture-editor": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/fonts": "*",

@@ -36,7 +36,10 @@ extension. Choosing the current format is the same-format Save As above.
   (unsupported marks, nodes, merged cells, images) appear as format conversion notes
   after saving. Unlike a same-format text session, a cross-format conversion never
   refuses: what a format cannot hold is dropped or reduced to its text, never
-  silently. Markdown reuses the native session exporter; html is that Markdown as a
+  silently. Every picture with its bytes in the document (a `data:` image) is kept as a
+  Markdown image, and so as an `<img>` in html: block pictures, pictures inline in a line
+  of text and pictures in table cells (until 2026-11-12 the inline and cell pictures were
+  dropped as unsupported nodes). Markdown reuses the native session exporter; html is that Markdown as a
   standalone semantic page; txt is the text of each block (table cells separated by
   tabs), UTF-8, without tracked deletions.
 - doc, odt and rtf go through the converter from the current DOCX.
@@ -153,6 +156,11 @@ Acceptance (shell and platform):
 - `asks for a type only on Save As with more than one format`
 - `a cross-format Save As reopens the tab on the saved file`
 - `doc, odt and rtf open in Docs`
+
+Unit: `Docs Save As Markdown and Web Page keep pictures inline in a line and in table cells`
+(`apps/docs/tests/docs-save-as.test.ts`). Browser (`e2e/web/docs-picture-exports.spec.ts`):
+`Docs Save As Markdown keeps every picture and opens with all of them`, `Docs Save As Web
+Page keeps every picture and opens with all of them`.
 
 Browser acceptance (`e2e/web/docs-save-as-formats.spec.ts`):
 

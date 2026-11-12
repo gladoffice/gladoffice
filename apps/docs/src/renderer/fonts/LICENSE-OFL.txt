@@ -13,7 +13,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 

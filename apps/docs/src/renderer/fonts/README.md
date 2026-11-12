@@ -20,9 +20,9 @@ freely redistributable with the app. Licenses: Carlito and Liberation are
 "Carlito GO" (`Carlito-*.ttf`) is a derivative of Carlito 1.103: a build-time patch
 (`tools/patch-carlito-vi.py`) rebuilds Vietnamese precomposed glyphs whose above mark
 (circumflex/breve) was dropped (Ậ/Ệ/Ộ in Regular/Bold); advance widths are unchanged.
-Renamed per OFL 1.1 §2 — "Carlito" is a Reserved Font Name. The files live in
-`packages/ui/src/fonts/` (shared with sheets and slides, which alias Calibri/Aptos
-to the same faces) and are referenced here as `@gladoffice/ui/fonts/Carlito-*.ttf`.
+Renamed per OFL 1.1 §2 — "Carlito" is a Reserved Font Name. The Carlito GO, Caladea
+and Liberation files live in `packages/ui/src/fonts/` (shared with sheets, the PDF
+editor and slides) and are referenced here as `@gladoffice/ui/fonts/<file>`.
 
 Purpose: when a Word font declared by the document is missing on this machine, the
 browser's silent fallback (Helvetica etc.) changes glyph widths, so line-break points
@@ -30,9 +30,10 @@ and pagination diverge from Word. Falling back to a metric-compatible font keeps
 canvas line breaking aligned with Word, and stays consistent with the offline
 pagination model (`tests/helpers/lo-fonts.ts` measures the same set of files).
 
-Registration lives in `fonts.css`; family-name mapping in `cssFontFamily()` of `line-metrics.ts`.
+Registration lives in `@gladoffice/ui/fonts/office.css` (shared with Sheets) and `fonts.css`
+(Docs-only aliases); family-name mapping in `cssFontFamily()` of `line-metrics.ts`.
 
-Each Carlito, Caladea and Liberation `.ttf` has a `.woff2` sibling, its lossless WOFF2
+Each of those `.ttf` files has a `.woff2` sibling, its lossless WOFF2
 encoding (`node packages/fonts/tools/woff2.mjs`; same glyphs, advances and tables,
 checked by `packages/fonts/tests/bundled-woff2.test.ts`). `fonts.css` and every other
 `@font-face` draw from the WOFF2 file; the PDF exports embed the TrueType file, and the
@@ -60,7 +61,9 @@ subset with fonttools to all 7,445 GB2312 Han characters + CJK punctuation/fullw
 forms + basic Latin
 (`pyftsubset --text-file=gb2312 --unicodes="U+0020-024F,U+2000-206F,U+3000-303F,U+FF00-FFEF" --flavor=woff2`).
 Rare characters outside the subset still fall through to system fonts (shown as
-missing glyphs in minimal environments); bold is synthesized by the browser.
+missing glyphs in minimal environments); bold is synthesized by the browser. The sans
+subset, `NotoSansCJKsc-Regular-subset.woff2`, lives in `packages/ui/src/fonts/` because
+Sheets draws it too (`Noto Sans CJK GO`, registered in `@gladoffice/ui/fonts/office.css`).
 
 The serif subset also backs the `GladOffice Fullwidth TC` face (`fonts.css`), a
 unicode-range shim (U+FF0D/FF0F/FF3C/FF3F/FF5E) slotted before Songti TC in the
@@ -192,7 +195,9 @@ Names are kept ("Noto ..."): glyphs and advances are unmodified, so the OFL
 Reserved Font Name clause does not apply. The upstream fonts carry no Latin
 letters (only digits/punctuation); Latin text in a cs-font run falls through to
 the rest of the chain. Word substitutes a missing Arabic font with a naskh-style
-serif, so unknown Arabic families default to the Naskh chain.
+serif, so unknown Arabic families default to the Naskh chain. The Sans subset,
+`NotoSansArabic-Regular-subset.woff2`, lives in `packages/ui/src/fonts/` and is registered
+in `@gladoffice/ui/fonts/office.css`, because Sheets draws it too.
 
 ## PUA blanker
 

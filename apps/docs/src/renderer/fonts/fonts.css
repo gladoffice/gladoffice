@@ -1,164 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. */
 /*
- * Metric-compatible fallback fonts (bundled from LibreOffice, SIL OFL 1.1):
- *   Carlito ↔ Calibri, Caladea ↔ Cambria, Liberation Serif/Sans/Mono ↔
- *   Times New Roman/Arial/Courier New.
- * When a Word font the document declares is missing locally, the browser's
- * silent fallback (Helvetica etc.) changes character widths → line breaks and
- * pagination all shift. With metric-compatible fallbacks, canvas line breaking
- * reproduces the original document's layout and shares its font source with
- * the offline pagination model (lo-fonts measures the same set of files).
- * Browsers draw the WOFF2 siblings of the TrueType files (same glyphs and
- * advances; docs/spec/fonts.md, Bundled metric-compatible faces); the TrueType
- * files are fetched only by the PDF export, which embeds them.
+ * Docs-only faces and metric aliases. The bundled Office faces (Carlito GO, Caladea,
+ * Liberation) and the subsets Sheets shares (Noto Sans CJK GO, Noto Sans Arabic) are
+ * registered by @gladoffice/ui/fonts/office.css, which mount.ts loads first.
  */
-
-/* "Carlito GO": Carlito with Vietnamese stacked diacritics fixed at build time
-   (tools/patch-carlito-vi.py); renamed per OFL Reserved Font Name clause */
-@font-face {
-  font-family: 'Carlito GO';
-  src: url('@gladoffice/ui/fonts/Carlito-Regular.woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Carlito GO';
-  src: url('@gladoffice/ui/fonts/Carlito-Bold.woff2');
-  font-weight: bold;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Carlito GO';
-  src: url('@gladoffice/ui/fonts/Carlito-Italic.woff2');
-  font-weight: normal;
-  font-style: italic;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Carlito GO';
-  src: url('@gladoffice/ui/fonts/Carlito-BoldItalic.woff2');
-  font-weight: bold;
-  font-style: italic;
-  font-display: block;
-}
-
-@font-face {
-  font-family: 'Caladea';
-  src: url('./Caladea-Regular.woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Caladea';
-  src: url('./Caladea-Bold.woff2');
-  font-weight: bold;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Caladea';
-  src: url('./Caladea-Italic.woff2');
-  font-weight: normal;
-  font-style: italic;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Caladea';
-  src: url('./Caladea-BoldItalic.woff2');
-  font-weight: bold;
-  font-style: italic;
-  font-display: block;
-}
-
-@font-face {
-  font-family: 'Liberation Serif';
-  src: url('./LiberationSerif-Regular.woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Serif';
-  src: url('./LiberationSerif-Bold.woff2');
-  font-weight: bold;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Serif';
-  src: url('./LiberationSerif-Italic.woff2');
-  font-weight: normal;
-  font-style: italic;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Serif';
-  src: url('./LiberationSerif-BoldItalic.woff2');
-  font-weight: bold;
-  font-style: italic;
-  font-display: block;
-}
-
-@font-face {
-  font-family: 'Liberation Sans';
-  src: url('./LiberationSans-Regular.woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Sans';
-  src: url('./LiberationSans-Bold.woff2');
-  font-weight: bold;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Sans';
-  src: url('./LiberationSans-Italic.woff2');
-  font-weight: normal;
-  font-style: italic;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Sans';
-  src: url('./LiberationSans-BoldItalic.woff2');
-  font-weight: bold;
-  font-style: italic;
-  font-display: block;
-}
-
-@font-face {
-  font-family: 'Liberation Mono';
-  src: url('./LiberationMono-Regular.woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Mono';
-  src: url('./LiberationMono-Bold.woff2');
-  font-weight: bold;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Mono';
-  src: url('./LiberationMono-Italic.woff2');
-  font-weight: normal;
-  font-style: italic;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Mono';
-  src: url('./LiberationMono-BoldItalic.woff2');
-  font-weight: bold;
-  font-style: italic;
-  font-display: block;
-}
 
 /*
  * CJK fallback (Noto Sans/Serif CJK SC, SIL OFL): environments with no Chinese
@@ -168,7 +13,7 @@
  */
 @font-face {
   font-family: 'Noto Sans CJK SC';
-  src: url('./NotoSansCJKsc-Regular-subset.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/NotoSansCJKsc-Regular-subset.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -196,22 +41,8 @@
   font-display: block;
 }
 
-/* CJK-range-only views of the same subsets, for unknown *Latin-named* fonts
- * (Aptos-era cloud faces etc.): the full subsets cover U+2018/2019/201C/201D
- * at a 1em advance and would swallow Latin punctuation ahead of the generic
- * face, shifting every wrap. CJK-named unknown fonts keep the full subsets
- * (fullwidth quotes are correct inside CJK body text). Same ranges as the
- * 'GladOffice Hiragino/Batang…' local() aliases below. */
-@font-face {
-  font-family: 'Noto Sans CJK GO';
-  src: url('./NotoSansCJKsc-Regular-subset.woff2') format('woff2');
-  unicode-range:
-    U+2E80-303F, U+3041-33FF, U+3400-4DBF, U+4E00-9FFF, U+AC00-D7A3, U+F900-FAFF, U+FE30-FE4F,
-    U+FF00-FFEF, U+20000-2FA1F;
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
+/* CJK-range-only view of the serif subset, for unknown *Latin-named* serif fonts;
+ * the sans view, 'Noto Sans CJK GO', is in @gladoffice/ui/fonts/office.css. */
 @font-face {
   font-family: 'Noto Serif CJK GO';
   src: url('./NotoSerifCJKsc-Regular-subset.woff2') format('woff2');
@@ -252,7 +83,7 @@
  * always Batang-ward (cssFontFamily). */
 @font-face {
   font-family: 'KR Theme Latin GO';
-  src: local('Cambria'), url('./Caladea-Regular.woff2');
+  src: local('Cambria'), url('@gladoffice/ui/fonts/Caladea-Regular.woff2');
   unicode-range: U+0021-007E;
   font-weight: normal;
   font-style: normal;
@@ -317,7 +148,7 @@
  * precedes it in the chain. */
 @font-face {
   font-family: 'GladOffice YaHei Latin';
-  src: local('Helvetica'), local('ArialMT'), url('./LiberationSans-Regular.woff2');
+  src: local('Helvetica'), local('ArialMT'), url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
   size-adjust: 106%;
   unicode-range: U+0020-007E;
   font-weight: normal;
@@ -326,7 +157,7 @@
 }
 @font-face {
   font-family: 'GladOffice YaHei Latin';
-  src: local('Helvetica-Bold'), local('Arial-BoldMT'), url('./LiberationSans-Bold.woff2');
+  src: local('Helvetica-Bold'), local('Arial-BoldMT'), url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
   size-adjust: 108%;
   unicode-range: U+0020-007E;
   font-weight: bold;
@@ -338,18 +169,12 @@
  * Arabic fallback: unmodified Noto Naskh/Sans Arabic subsets (Arabic blocks +
  * presentation forms + digits/punctuation). Without them, missing Arabic fonts
  * fall through to the CJK/generic tail and Chromium picks a Geeza Pro-style UI
- * face — larger and heavier than the naskh serif Word substitutes.
+ * face — larger and heavier than the naskh serif Word substitutes. Noto Sans
+ * Arabic is registered in @gladoffice/ui/fonts/office.css (shared with Sheets).
  */
 @font-face {
   font-family: 'Noto Naskh Arabic';
   src: url('./NotoNaskhArabic-Regular-subset.woff2') format('woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Noto Sans Arabic';
-  src: url('./NotoSansArabic-Regular-subset.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -391,7 +216,7 @@
 }
 @font-face {
   font-family: 'Noto Sans Arabic W';
-  src: url('./NotoSansArabic-Regular-subset.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/NotoSansArabic-Regular-subset.woff2') format('woff2');
   size-adjust: 87%;
   font-weight: normal;
   font-style: normal;
@@ -430,7 +255,7 @@
  * backstops hosts without a system Times. */
 @font-face {
   font-family: 'Times Punct GO';
-  src: local('TimesNewRomanPSMT'), local('Times New Roman'), url('./LiberationSerif-Regular.woff2');
+  src: local('TimesNewRomanPSMT'), local('Times New Roman'), url('@gladoffice/ui/fonts/LiberationSerif-Regular.woff2');
   unicode-range: U+0020-0040, U+005B-0060, U+007B-007E;
   font-weight: normal;
   font-style: normal;
@@ -444,7 +269,7 @@
  * installed Nunito still precedes this alias in the chain. */
 @font-face {
   font-family: 'Nunito Sans GO';
-  src: local('Helvetica'), local('ArialMT'), url('./LiberationSans-Regular.woff2');
+  src: local('Helvetica'), local('ArialMT'), url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
   size-adjust: 104.4%;
   font-weight: normal;
   font-style: normal;
@@ -452,7 +277,7 @@
 }
 @font-face {
   font-family: 'Nunito Sans GO';
-  src: local('Helvetica-Bold'), local('Arial-BoldMT'), url('./LiberationSans-Bold.woff2');
+  src: local('Helvetica-Bold'), local('Arial-BoldMT'), url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
   size-adjust: 104.4%;
   font-weight: bold;
   font-style: normal;
@@ -460,7 +285,7 @@
 }
 @font-face {
   font-family: 'Nunito Sans GO';
-  src: local('Helvetica-Oblique'), local('Arial-ItalicMT'), url('./LiberationSans-Italic.woff2');
+  src: local('Helvetica-Oblique'), local('Arial-ItalicMT'), url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   size-adjust: 104.4%;
   font-weight: normal;
   font-style: italic;
@@ -475,7 +300,7 @@
  * 1.034 bold. An installed Segoe UI precedes this alias in the chain. */
 @font-face {
   font-family: 'Segoe UI GO';
-  src: local('Helvetica'), local('ArialMT'), url('./LiberationSans-Regular.woff2');
+  src: local('Helvetica'), local('ArialMT'), url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
   size-adjust: 98.6%;
   font-weight: normal;
   font-style: normal;
@@ -483,7 +308,7 @@
 }
 @font-face {
   font-family: 'Segoe UI GO';
-  src: local('Helvetica-Bold'), local('Arial-BoldMT'), url('./LiberationSans-Bold.woff2');
+  src: local('Helvetica-Bold'), local('Arial-BoldMT'), url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
   size-adjust: 98.7%;
   font-weight: bold;
   font-style: normal;
@@ -491,7 +316,7 @@
 }
 @font-face {
   font-family: 'Segoe UI GO';
-  src: local('Helvetica-Oblique'), local('Arial-ItalicMT'), url('./LiberationSans-Italic.woff2');
+  src: local('Helvetica-Oblique'), local('Arial-ItalicMT'), url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   size-adjust: 97.5%;
   font-weight: normal;
   font-style: italic;
@@ -501,7 +326,7 @@
   font-family: 'Segoe UI GO';
   src:
     local('Helvetica-BoldOblique'), local('Arial-BoldItalicMT'),
-    url('./LiberationSans-BoldItalic.woff2');
+    url('@gladoffice/ui/fonts/LiberationSans-BoldItalic.woff2');
   size-adjust: 99.5%;
   font-weight: bold;
   font-style: italic;
@@ -509,7 +334,7 @@
 }
 @font-face {
   font-family: 'Segoe UI GO';
-  src: local('Helvetica'), local('ArialMT'), url('./LiberationSans-Regular.woff2');
+  src: local('Helvetica'), local('ArialMT'), url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
   size-adjust: 96.9%;
   unicode-range: U+0030-0039;
   font-weight: normal;
@@ -518,7 +343,7 @@
 }
 @font-face {
   font-family: 'Segoe UI GO';
-  src: local('Helvetica-Bold'), local('Arial-BoldMT'), url('./LiberationSans-Bold.woff2');
+  src: local('Helvetica-Bold'), local('Arial-BoldMT'), url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
   size-adjust: 103.4%;
   unicode-range: U+0030-0039;
   font-weight: bold;
@@ -533,7 +358,7 @@
  * a locally installed Consolas still precedes it in the chain. */
 @font-face {
   font-family: 'Consolas GO';
-  src: local('Menlo-Regular'), local('CourierNewPSMT'), url('./LiberationMono-Regular.woff2');
+  src: local('Menlo-Regular'), local('CourierNewPSMT'), url('@gladoffice/ui/fonts/LiberationMono-Regular.woff2');
   size-adjust: 91.3%;
   font-weight: normal;
   font-style: normal;
@@ -541,7 +366,7 @@
 }
 @font-face {
   font-family: 'Consolas GO';
-  src: local('Menlo-Bold'), local('CourierNewPS-BoldMT'), url('./LiberationMono-Bold.woff2');
+  src: local('Menlo-Bold'), local('CourierNewPS-BoldMT'), url('@gladoffice/ui/fonts/LiberationMono-Bold.woff2');
   size-adjust: 91.3%;
   font-weight: bold;
   font-style: normal;
@@ -549,7 +374,7 @@
 }
 @font-face {
   font-family: 'Consolas GO';
-  src: local('Menlo-Italic'), local('CourierNewPS-ItalicMT'), url('./LiberationMono-Italic.woff2');
+  src: local('Menlo-Italic'), local('CourierNewPS-ItalicMT'), url('@gladoffice/ui/fonts/LiberationMono-Italic.woff2');
   size-adjust: 91.3%;
   font-weight: normal;
   font-style: italic;
@@ -559,7 +384,7 @@
   font-family: 'Consolas GO';
   src:
     local('Menlo-BoldItalic'), local('CourierNewPS-BoldItalicMT'),
-    url('./LiberationMono-BoldItalic.woff2');
+    url('@gladoffice/ui/fonts/LiberationMono-BoldItalic.woff2');
   size-adjust: 91.3%;
   font-weight: bold;
   font-style: italic;
@@ -576,14 +401,14 @@
  * (`lineHeightFactor`). */
 @font-face {
   font-family: 'Century Gothic GO';
-  src: url('./LiberationSans-Regular.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
   font-weight: normal;
   font-style: normal;
   font-display: block;
 }
 @font-face {
   font-family: 'Century Gothic GO';
-  src: url('./LiberationSans-Regular.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
   size-adjust: 110.6%;
   unicode-range: U+0061-007A, U+00DF-00F6, U+00F8-00FF;
   font-weight: normal;
@@ -592,7 +417,7 @@
 }
 @font-face {
   font-family: 'Century Gothic GO';
-  src: url('./LiberationSans-Regular.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
   size-adjust: 95%;
   unicode-range: U+0041-005A, U+00C0-00D6, U+00D8-00DE;
   font-weight: normal;
@@ -601,14 +426,14 @@
 }
 @font-face {
   font-family: 'Century Gothic GO';
-  src: url('./LiberationSans-Bold.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
   font-weight: bold;
   font-style: normal;
   font-display: block;
 }
 @font-face {
   font-family: 'Century Gothic GO';
-  src: url('./LiberationSans-Bold.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
   size-adjust: 101.7%;
   unicode-range: U+0061-007A, U+00DF-00F6, U+00F8-00FF;
   font-weight: bold;
@@ -617,7 +442,7 @@
 }
 @font-face {
   font-family: 'Century Gothic GO';
-  src: url('./LiberationSans-Bold.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
   size-adjust: 92.7%;
   unicode-range: U+0041-005A, U+00C0-00D6, U+00D8-00DE;
   font-weight: bold;
@@ -626,14 +451,14 @@
 }
 @font-face {
   font-family: 'Century Gothic GO';
-  src: url('./LiberationSans-Italic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   font-weight: normal;
   font-style: italic;
   font-display: block;
 }
 @font-face {
   font-family: 'Century Gothic GO';
-  src: url('./LiberationSans-Italic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   size-adjust: 110.6%;
   unicode-range: U+0061-007A, U+00DF-00F6, U+00F8-00FF;
   font-weight: normal;
@@ -642,7 +467,7 @@
 }
 @font-face {
   font-family: 'Century Gothic GO';
-  src: url('./LiberationSans-Italic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   size-adjust: 95%;
   unicode-range: U+0041-005A, U+00C0-00D6, U+00D8-00DE;
   font-weight: normal;
@@ -651,14 +476,14 @@
 }
 @font-face {
   font-family: 'Century Gothic GO';
-  src: url('./LiberationSans-BoldItalic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-BoldItalic.woff2');
   font-weight: bold;
   font-style: italic;
   font-display: block;
 }
 @font-face {
   font-family: 'Century Gothic GO';
-  src: url('./LiberationSans-BoldItalic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-BoldItalic.woff2');
   size-adjust: 101.7%;
   unicode-range: U+0061-007A, U+00DF-00F6, U+00F8-00FF;
   font-weight: bold;
@@ -667,7 +492,7 @@
 }
 @font-face {
   font-family: 'Century Gothic GO';
-  src: url('./LiberationSans-BoldItalic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-BoldItalic.woff2');
   size-adjust: 92.7%;
   unicode-range: U+0041-005A, U+00C0-00D6, U+00D8-00DE;
   font-weight: bold;
@@ -685,7 +510,7 @@
  * advances. */
 @font-face {
   font-family: 'Lucida Handwriting GO';
-  src: url('./LiberationSans-Italic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   size-adjust: 122.5%;
   font-weight: normal;
   font-style: normal;
@@ -693,7 +518,7 @@
 }
 @font-face {
   font-family: 'Lucida Handwriting GO';
-  src: url('./LiberationSans-Italic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   size-adjust: 130.7%;
   unicode-range: U+0061-007A, U+00DF-00F6, U+00F8-00FF;
   font-weight: normal;
@@ -702,7 +527,7 @@
 }
 @font-face {
   font-family: 'Lucida Handwriting GO';
-  src: url('./LiberationSans-Italic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   size-adjust: 108.2%;
   unicode-range: U+0041-005A, U+00C0-00D6, U+00D8-00DE;
   font-weight: normal;
@@ -711,7 +536,7 @@
 }
 @font-face {
   font-family: 'Lucida Handwriting GO';
-  src: url('./LiberationSans-Italic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   size-adjust: 121.3%;
   unicode-range: U+0030-0039;
   font-weight: normal;
@@ -733,7 +558,7 @@
 
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Regular.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
   size-adjust: 111.5%;
   font-weight: normal;
   font-style: normal;
@@ -741,7 +566,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Regular.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
   size-adjust: 117.3%;
   unicode-range: U+0061-007A;
   font-weight: normal;
@@ -750,7 +575,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Regular.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
   size-adjust: 110%;
   unicode-range: U+00DF-00F6, U+00F8-00FF;
   font-weight: normal;
@@ -759,7 +584,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Regular.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
   size-adjust: 105.8%;
   unicode-range: U+0041-005A, U+00C0-00D6, U+00D8-00DE;
   font-weight: normal;
@@ -768,7 +593,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Regular.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
   size-adjust: 104.8%;
   unicode-range: U+0030-0039;
   font-weight: normal;
@@ -777,7 +602,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Regular.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
   size-adjust: 94.3%;
   unicode-range: U+0020, U+00A0;
   font-weight: normal;
@@ -786,7 +611,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Regular.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
   size-adjust: 113.9%;
   unicode-range: U+0430-044F;
   font-weight: normal;
@@ -795,7 +620,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Regular.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
   size-adjust: 110%;
   unicode-range: U+0410-042F;
   font-weight: normal;
@@ -804,7 +629,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Bold.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
   size-adjust: 113%;
   font-weight: bold;
   font-style: normal;
@@ -812,7 +637,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Bold.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
   size-adjust: 112.1%;
   unicode-range: U+0061-007A;
   font-weight: bold;
@@ -821,7 +646,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Bold.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
   size-adjust: 111.3%;
   unicode-range: U+00DF-00F6, U+00F8-00FF;
   font-weight: bold;
@@ -830,7 +655,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Bold.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
   size-adjust: 106.9%;
   unicode-range: U+0041-005A, U+00C0-00D6, U+00D8-00DE;
   font-weight: bold;
@@ -839,7 +664,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Bold.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
   size-adjust: 109.5%;
   unicode-range: U+0030-0039;
   font-weight: bold;
@@ -848,7 +673,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Bold.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
   size-adjust: 101.9%;
   unicode-range: U+0020, U+00A0;
   font-weight: bold;
@@ -857,7 +682,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Bold.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
   size-adjust: 109.9%;
   unicode-range: U+0430-044F;
   font-weight: bold;
@@ -866,7 +691,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Bold.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
   size-adjust: 108.8%;
   unicode-range: U+0410-042F;
   font-weight: bold;
@@ -875,7 +700,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Italic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   size-adjust: 112%;
   font-weight: normal;
   font-style: italic;
@@ -883,7 +708,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Italic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   size-adjust: 117.9%;
   unicode-range: U+0061-007A;
   font-weight: normal;
@@ -892,7 +717,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Italic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   size-adjust: 113.9%;
   unicode-range: U+00DF-00F6, U+00F8-00FF;
   font-weight: normal;
@@ -901,7 +726,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Italic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   size-adjust: 105.8%;
   unicode-range: U+0041-005A, U+00C0-00D6, U+00D8-00DE;
   font-weight: normal;
@@ -910,7 +735,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Italic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   size-adjust: 104.8%;
   unicode-range: U+0030-0039;
   font-weight: normal;
@@ -919,7 +744,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Italic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   size-adjust: 94.3%;
   unicode-range: U+0020, U+00A0;
   font-weight: normal;
@@ -928,7 +753,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Italic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   size-adjust: 111.4%;
   unicode-range: U+0430-044F;
   font-weight: normal;
@@ -937,7 +762,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-Italic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   size-adjust: 110%;
   unicode-range: U+0410-042F;
   font-weight: normal;
@@ -946,7 +771,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-BoldItalic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-BoldItalic.woff2');
   size-adjust: 110%;
   font-weight: bold;
   font-style: italic;
@@ -954,7 +779,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-BoldItalic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-BoldItalic.woff2');
   size-adjust: 112.5%;
   unicode-range: U+0061-007A;
   font-weight: bold;
@@ -963,7 +788,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-BoldItalic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-BoldItalic.woff2');
   size-adjust: 114.2%;
   unicode-range: U+00DF-00F6, U+00F8-00FF;
   font-weight: bold;
@@ -972,7 +797,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-BoldItalic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-BoldItalic.woff2');
   size-adjust: 106.9%;
   unicode-range: U+0041-005A, U+00C0-00D6, U+00D8-00DE;
   font-weight: bold;
@@ -981,7 +806,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-BoldItalic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-BoldItalic.woff2');
   size-adjust: 109.5%;
   unicode-range: U+0030-0039;
   font-weight: bold;
@@ -990,7 +815,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-BoldItalic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-BoldItalic.woff2');
   size-adjust: 101.9%;
   unicode-range: U+0020, U+00A0;
   font-weight: bold;
@@ -999,7 +824,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-BoldItalic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-BoldItalic.woff2');
   size-adjust: 106.9%;
   unicode-range: U+0430-044F;
   font-weight: bold;
@@ -1008,7 +833,7 @@
 }
 @font-face {
   font-family: 'Montserrat GO';
-  src: url('./LiberationSans-BoldItalic.woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-BoldItalic.woff2');
   size-adjust: 109.1%;
   unicode-range: U+0410-042F;
   font-weight: bold;
@@ -1238,7 +1063,7 @@
   font-family: 'Nunito Sans GO';
   src:
     local('Helvetica-BoldOblique'), local('Arial-BoldItalicMT'),
-    url('./LiberationSans-BoldItalic.woff2');
+    url('@gladoffice/ui/fonts/LiberationSans-BoldItalic.woff2');
   size-adjust: 104.4%;
   font-weight: bold;
   font-style: italic;
@@ -1274,7 +1099,7 @@
  * Chromium; the bundled Liberation files backstop other hosts. */
 @font-face {
   font-family: 'Latin Serif GO';
-  src: local('TimesNewRomanPSMT'), local('Times New Roman'), url('./LiberationSerif-Regular.woff2');
+  src: local('TimesNewRomanPSMT'), local('Times New Roman'), url('@gladoffice/ui/fonts/LiberationSerif-Regular.woff2');
   unicode-range: U+0020-007E, U+00C0-00D6, U+00D8-00F6, U+00F8-024F, U+1E00-1EFF, U+FB00-FB06;
   font-weight: normal;
   font-style: normal;
@@ -1284,7 +1109,7 @@
   font-family: 'Latin Serif GO';
   src:
     local('TimesNewRomanPS-BoldMT'), local('Times New Roman Bold'),
-    url('./LiberationSerif-Bold.woff2');
+    url('@gladoffice/ui/fonts/LiberationSerif-Bold.woff2');
   unicode-range: U+0020-007E, U+00C0-00D6, U+00D8-00F6, U+00F8-024F, U+1E00-1EFF, U+FB00-FB06;
   font-weight: bold;
   font-style: normal;
@@ -1294,7 +1119,7 @@
   font-family: 'Latin Serif GO';
   src:
     local('TimesNewRomanPS-ItalicMT'), local('Times New Roman Italic'),
-    url('./LiberationSerif-Italic.woff2');
+    url('@gladoffice/ui/fonts/LiberationSerif-Italic.woff2');
   unicode-range: U+0020-007E, U+00C0-00D6, U+00D8-00F6, U+00F8-024F, U+1E00-1EFF, U+FB00-FB06;
   font-weight: normal;
   font-style: italic;
@@ -1304,7 +1129,7 @@
   font-family: 'Latin Serif GO';
   src:
     local('TimesNewRomanPS-BoldItalicMT'), local('Times New Roman Bold Italic'),
-    url('./LiberationSerif-BoldItalic.woff2');
+    url('@gladoffice/ui/fonts/LiberationSerif-BoldItalic.woff2');
   unicode-range: U+0020-007E, U+00C0-00D6, U+00D8-00F6, U+00F8-024F, U+1E00-1EFF, U+FB00-FB06;
   font-weight: bold;
   font-style: italic;
@@ -1312,7 +1137,7 @@
 }
 @font-face {
   font-family: 'Latin Sans GO';
-  src: local('Helvetica'), local('ArialMT'), url('./LiberationSans-Regular.woff2');
+  src: local('Helvetica'), local('ArialMT'), url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
   unicode-range: U+0020-007E, U+00C0-00D6, U+00D8-00F6, U+00F8-024F, U+1E00-1EFF, U+FB00-FB06;
   font-weight: normal;
   font-style: normal;
@@ -1320,7 +1145,7 @@
 }
 @font-face {
   font-family: 'Latin Sans GO';
-  src: local('Helvetica-Bold'), local('Arial-BoldMT'), url('./LiberationSans-Bold.woff2');
+  src: local('Helvetica-Bold'), local('Arial-BoldMT'), url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
   unicode-range: U+0020-007E, U+00C0-00D6, U+00D8-00F6, U+00F8-024F, U+1E00-1EFF, U+FB00-FB06;
   font-weight: bold;
   font-style: normal;
@@ -1328,7 +1153,7 @@
 }
 @font-face {
   font-family: 'Latin Sans GO';
-  src: local('Helvetica-Oblique'), local('Arial-ItalicMT'), url('./LiberationSans-Italic.woff2');
+  src: local('Helvetica-Oblique'), local('Arial-ItalicMT'), url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
   unicode-range: U+0020-007E, U+00C0-00D6, U+00D8-00F6, U+00F8-024F, U+1E00-1EFF, U+FB00-FB06;
   font-weight: normal;
   font-style: italic;
@@ -1338,7 +1163,7 @@
   font-family: 'Latin Sans GO';
   src:
     local('Helvetica-BoldOblique'), local('Arial-BoldItalicMT'),
-    url('./LiberationSans-BoldItalic.woff2');
+    url('@gladoffice/ui/fonts/LiberationSans-BoldItalic.woff2');
   unicode-range: U+0020-007E, U+00C0-00D6, U+00D8-00F6, U+00F8-024F, U+1E00-1EFF, U+FB00-FB06;
   font-weight: bold;
   font-style: italic;
@@ -1526,7 +1351,7 @@
   src:
     local('Arial-BoldMT'),
     local('Arial Bold'),
-    url('./LiberationSans-Bold.woff2') format('woff2');
+    url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2') format('woff2');
   size-adjust: 95.3%;
   font-weight: normal;
   font-style: normal;
@@ -1537,7 +1362,7 @@
   src:
     local('Arial-BoldMT'),
     local('Arial Bold'),
-    url('./LiberationSans-Bold.woff2') format('woff2');
+    url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2') format('woff2');
   size-adjust: 95.3%;
   font-weight: bold;
   font-style: normal;
@@ -1560,7 +1385,7 @@
  * the kana. Real faces (Windows) precede these aliases in the chain. */
 @font-face {
   font-family: 'MS Gothic GO';
-  src: url('./LiberationMono-Regular.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/LiberationMono-Regular.woff2') format('woff2');
   unicode-range:
     U+0020-007E, U+00A0-00A6, U+00A9-00AF, U+00B2-00B3, U+00B5, U+00B7-00D6, U+00D8-00F6,
     U+00F8-00FF;
@@ -1571,7 +1396,7 @@
 }
 @font-face {
   font-family: 'MS Gothic GO';
-  src: url('./NotoSansCJKsc-Regular-subset.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/NotoSansCJKsc-Regular-subset.woff2') format('woff2');
   unicode-range: U+00A7, U+00B1, U+00B6, U+00D7, U+00F7;
   font-weight: normal;
   font-style: normal;
@@ -1579,7 +1404,7 @@
 }
 @font-face {
   font-family: 'MS Gothic GO';
-  src: url('./LiberationMono-Regular.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/LiberationMono-Regular.woff2') format('woff2');
   unicode-range: U+00A8, U+00B0, U+00B4;
   size-adjust: 166.667%;
   font-weight: normal;
@@ -1589,7 +1414,7 @@
 /* MS Mincho: the same fixed-pitch half-width Latin as MS Gothic (Word probe 2026-09-17) */
 @font-face {
   font-family: 'MS Mincho GO';
-  src: url('./LiberationMono-Regular.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/LiberationMono-Regular.woff2') format('woff2');
   unicode-range:
     U+0020-007E, U+00A0-00A6, U+00A9-00AF, U+00B2-00B3, U+00B5, U+00B7-00D6, U+00D8-00F6,
     U+00F8-00FF;
@@ -1600,7 +1425,7 @@
 }
 @font-face {
   font-family: 'MS Mincho GO';
-  src: url('./NotoSansCJKsc-Regular-subset.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/NotoSansCJKsc-Regular-subset.woff2') format('woff2');
   unicode-range: U+00A7, U+00B1, U+00B6, U+00D7, U+00F7;
   font-weight: normal;
   font-style: normal;
@@ -1608,7 +1433,7 @@
 }
 @font-face {
   font-family: 'MS Mincho GO';
-  src: url('./LiberationMono-Regular.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/LiberationMono-Regular.woff2') format('woff2');
   unicode-range: U+00A8, U+00B0, U+00B4;
   size-adjust: 166.667%;
   font-weight: normal;
@@ -1617,7 +1442,7 @@
 }
 @font-face {
   font-family: 'MS PGothic GO';
-  src: url('./LiberationSans-Regular.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2') format('woff2');
   unicode-range: U+0021-007E, U+00A1-00A6, U+00A8-00AF, U+00B2-00D6, U+00D8-00F6, U+00F8-00FF;
   size-adjust: 91.37%;
   font-weight: normal;
@@ -1626,7 +1451,7 @@
 }
 @font-face {
   font-family: 'MS PGothic GO';
-  src: url('./LiberationSans-Regular.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2') format('woff2');
   unicode-range: U+0020, U+00A0;
   size-adjust: 109.67%;
   font-weight: normal;
@@ -1635,7 +1460,7 @@
 }
 @font-face {
   font-family: 'MS PGothic GO';
-  src: url('./NotoSansCJKsc-Regular-subset.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/NotoSansCJKsc-Regular-subset.woff2') format('woff2');
   unicode-range: U+00A7, U+00B1, U+00D7, U+00F7;
   font-weight: normal;
   font-style: normal;
@@ -1643,7 +1468,7 @@
 }
 @font-face {
   font-family: 'MS PGothic GO';
-  src: url('./LiberationMono-Regular.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/LiberationMono-Regular.woff2') format('woff2');
   unicode-range: U+00B0;
   size-adjust: 166.667%;
   font-weight: normal;
@@ -1694,7 +1519,7 @@
 }
 @font-face {
   font-family: 'MS UI Gothic GO';
-  src: url('./LiberationSans-Regular.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2') format('woff2');
   unicode-range: U+0021-007E, U+00A1-00A6, U+00A8-00AF, U+00B2-00D6, U+00D8-00F6, U+00F8-00FF;
   size-adjust: 91.37%;
   font-weight: normal;
@@ -1703,7 +1528,7 @@
 }
 @font-face {
   font-family: 'MS UI Gothic GO';
-  src: url('./LiberationSans-Regular.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2') format('woff2');
   unicode-range: U+0020, U+00A0;
   size-adjust: 109.67%;
   font-weight: normal;
@@ -1712,7 +1537,7 @@
 }
 @font-face {
   font-family: 'MS UI Gothic GO';
-  src: url('./NotoSansCJKsc-Regular-subset.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/NotoSansCJKsc-Regular-subset.woff2') format('woff2');
   unicode-range: U+00A7, U+00B1, U+00D7, U+00F7;
   font-weight: normal;
   font-style: normal;
@@ -1720,7 +1545,7 @@
 }
 @font-face {
   font-family: 'MS UI Gothic GO';
-  src: url('./LiberationMono-Regular.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/LiberationMono-Regular.woff2') format('woff2');
   unicode-range: U+00B0;
   size-adjust: 166.667%;
   font-weight: normal;
@@ -1893,7 +1718,7 @@
  * match), Carlito for the sans one. Normal weight only, like the KR fix. */
 @font-face {
   font-family: 'Caladea';
-  src: url('./LiberationSerif-Regular.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSerif-Regular.woff2') format('woff2');
   unicode-range: U+2074-2079, U+2080-2094;
   font-weight: normal;
   font-style: normal;
@@ -1901,7 +1726,7 @@
 }
 @font-face {
   font-family: 'Noto Serif CJK SC';
-  src: url('./LiberationSerif-Regular.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/LiberationSerif-Regular.woff2') format('woff2');
   unicode-range: U+2074-2079, U+207F, U+2080-2094;
   font-weight: normal;
   font-style: normal;

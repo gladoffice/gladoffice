@@ -116,6 +116,11 @@ stable codes; any later user-facing strings follow the delegated translation rul
   with an `image-not-embedded` display warning. Inline images inside lists or
   cells use a marked alt-text placeholder; editing that placeholder returns
   `edited-image-placeholder`. The image reference can never silently disappear.
+  A picture without alt text shows the word for a picture in the interface language
+  (`ribbonPicture`, "Image"), never its URL: a `data:` URL showed as a line of base64
+  (decided under the owner's delegation, 2026-11-12); the file keeps the picture as it was.
+  Test: `a cell picture shows its alt text or the word Image, never its data: URL, and saves
+unchanged` (`apps/docs/tests/markdown-files.test.ts`).
   Raster decoding requires browser `createImageBitmap`; failure uses the same
   inert reference fallback. Top-level replacement images export their new bytes.
 - The temporary DOCX is an editing substrate, not the Markdown source. Serializing
