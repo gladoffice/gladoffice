@@ -70,6 +70,7 @@ export const en = {
   cancel: 'Cancel',
   working: 'Working…',
   cannotDecode: 'This browser cannot decode {name}.',
+  cannotWrite: '{codec} cannot be written; the file is saved as {format}.',
   noMicrophone: 'The microphone is not available.',
   aiEdited: 'Edited the sound ({count} operations)',
   aiEditRejected: 'Sound edit rejected',

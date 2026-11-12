@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, test } from 'vitest'
+import { fitWithin, planAudio, planVideo, saveNotices, type PlanEnv } from '../src/plan'
+
+/** a browser that encodes `video` codecs up to `max` pixels on a side and `audio` codecs */
+const env = (video: string[], audio: string[], max = 4096): PlanEnv => ({
+  video: async (codec, width, height) => video.includes(codec) && Math.max(width, height) <= max,
+  audio: async (codec) => audio.includes(codec),
+})
+const everything = env(['avc', 'vp9', 'vp8'], ['aac', 'opus', 'vorbis'])
+
+const hd = { width: 1280, height: 720 }
+
+describe('Save As codecs', () => {
+  test('an MP4 holds H.264 and AAC, a WebM VP9 or VP8 and Opus or Vorbis', async () => {
+    // a VP9 or AV1 stream from a WebM is encoded as H.264 for MP4, never copied
+    expect(await planVideo('mp4', { codec: 'vp9', ...hd }, true, everything)).toEqual({
+      codec: 'avc',
+    })
+    expect(await planVideo('mp4', { codec: 'av1', ...hd }, true, everything)).toEqual({
+      codec: 'avc',
+    })
+    // Opus becomes AAC in an MP4, AAC becomes Opus in a WebM
+    expect(
+      await planAudio('mp4', { codec: 'opus', sampleRate: 48000, channels: 2 }, everything),
+    ).toEqual({ codec: 'aac' })
+    expect(
+      await planAudio('webm', { codec: 'aac', sampleRate: 44100, channels: 2 }, everything),
+    ).toEqual({ codec: 'opus' })
+    // H.264 or HEVC from an MP4 or MOV becomes VP9 in a WebM (VP8 where VP9 is not encoded)
+    expect(await planVideo('webm', { codec: 'hevc', ...hd }, true, everything)).toEqual({
+      codec: 'vp9',
+    })
+    expect(await planVideo('webm', { codec: 'avc', ...hd }, true, env(['vp8'], ['opus']))).toEqual({
+      codec: 'vp8',
+    })
+    expect(
+      await planAudio(
+        'webm',
+        { codec: 'aac', sampleRate: 44100, channels: 2 },
+        env([], ['vorbis']),
+      ),
+    ).toEqual({ codec: 'vorbis' })
+  })
+
+  test('a stream already right for the container is kept (copied where the cut allows)', async () => {
+    // the source's codec stays, so the writer copies it; no encoder is needed for the whole video
+    const none = env([], [])
+    expect(await planVideo('mp4', { codec: 'avc', ...hd }, true, none)).toEqual({ codec: 'avc' })
+    expect(await planVideo('webm', { codec: 'vp8', ...hd }, true, none)).toEqual({ codec: 'vp8' })
+    expect(await planAudio('mp4', { codec: 'aac', sampleRate: 48000, channels: 2 }, none)).toEqual({
+      codec: 'aac',
+    })
+    // a cut is re-encoded where it does not start on a key frame: the same codec, if encoded
+    expect(await planVideo('webm', { codec: 'vp8', ...hd }, false, everything)).toEqual({
+      codec: 'vp8',
+    })
+    // a cut of a codec this browser cannot encode: another one of the container
+    expect(await planVideo('webm', { codec: 'vp8', ...hd }, false, env(['vp9'], []))).toEqual({
+      codec: 'vp9',
+    })
+  })
+
+  test('sound the browser cannot encode is dropped and said', async () => {
+    const noAac = env(['avc'], ['opus'])
+    expect(await planAudio('mp4', { codec: 'opus', sampleRate: 48000, channels: 2 }, noAac)).toBe(
+      null,
+    )
+    expect(saveNotices('mp4', { scaled: null, soundDropped: true })).toEqual([
+      { key: 'noSound', params: { format: 'MP4' } },
+    ])
+    expect(saveNotices('webm', { scaled: null, soundDropped: false })).toEqual([])
+  })
+
+  test('a video larger than the encoder takes is scaled down to fit 1920 × 1080', async () => {
+    expect(fitWithin(3840, 2160)).toEqual({ width: 1920, height: 1080 })
+    // portrait and odd sizes: inside the box, aspect kept, even sides
+    expect(fitWithin(2160, 3840)).toEqual({ width: 608, height: 1080 })
+    expect(fitWithin(4001, 1999)).toEqual({ width: 1920, height: 960 })
+    expect(fitWithin(1280, 720)).toEqual({ width: 1280, height: 720 })
+    const upTo1080 = env(['avc', 'vp9'], ['aac'], 1920)
+    // 4K the encoder takes: kept
+    expect(
+      await planVideo('mp4', { codec: 'vp9', width: 3840, height: 2160 }, true, everything),
+    ).toEqual({ codec: 'avc' })
+    // 4K it does not take: scaled
+    expect(
+      await planVideo('mp4', { codec: 'vp9', width: 3840, height: 2160 }, true, upTo1080),
+    ).toEqual({ codec: 'avc', width: 1920, height: 1080 })
+    // a 4K cut of the container's own codec: re-encoded, so scaled too
+    expect(
+      await planVideo('webm', { codec: 'vp9', width: 3840, height: 2160 }, false, upTo1080),
+    ).toEqual({ codec: 'vp9', width: 1920, height: 1080 })
+    // nothing encodes even 1080p: no plan
+    expect(
+      await planVideo(
+        'mp4',
+        { codec: 'vp9', width: 3840, height: 2160 },
+        true,
+        env(['avc'], [], 1000),
+      ),
+    ).toBe(null)
+    expect(
+      saveNotices('mp4', { scaled: { width: 1920, height: 1080 }, soundDropped: true }),
+    ).toEqual([
+      { key: 'scaledDown', params: { format: 'MP4', width: '1920', height: '1080' } },
+      { key: 'noSound', params: { format: 'MP4' } },
+    ])
+  })
+
+  test('a probe that throws counts as no', async () => {
+    const throwing: PlanEnv = {
+      video: async () => Promise.reject(new Error('no')),
+      audio: async () => Promise.reject(new Error('no')),
+    }
+    expect(await planVideo('mp4', { codec: 'vp9', ...hd }, true, throwing)).toBe(null)
+    expect(
+      await planAudio('mp4', { codec: 'opus', sampleRate: 48000, channels: 2 }, throwing),
+    ).toBe(null)
+  })
+})

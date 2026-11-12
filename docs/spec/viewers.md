@@ -81,8 +81,10 @@ its content and its converters.
 ```ts
 // @gladoffice/viewer-kit
 interface Converter extends SaveFormat {
-  /** the converted file's bytes; loads its own writer on first use */
-  convert(options: { onProgress?(done: number, total: number): void }): Promise<Uint8Array>
+  /** the converted file's bytes, perhaps with notices; loads its own writer on first use */
+  convert(options: {
+    onProgress?(done: number, total: number): void
+  }): Promise<Uint8Array | { bytes: Uint8Array; notices?: string[] }>
 }
 interface Viewer {
   /** shown under the File row; the viewer mounts its own Svelte component there */
@@ -109,7 +111,10 @@ function mountViewer(
   format's first extension. Save As therefore goes through the shell's "Save as type"
   dialog and picker (shell.md, Files); after a conversion the tab **stays on the original
   file** (the shell does not reopen a viewer's tab on the converted file) and the shell
-  says where it was saved. `save()` without a format returns the original file unchanged.
+  says where it was saved. A converter's `notices` (what the conversion changed, already
+  in the UI language) become the capture's `EditorCapture.notices`, which the shell shows
+  once the file is written (shell.md, Save as type). `save()` without a format returns the
+  original file unchanged.
 - A viewer's tab is never unsaved (`onDirty` is never called with `true`, apart from the
   e-book reader's notes, which live in browser storage, not in the file) and gets no
   recovery copy.
@@ -123,6 +128,7 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
 
 - `a viewer's File menu has Open and Save As and no Save`
 - `Save As runs the chosen converter and names the file after the original`
+- `a converter can say what the conversion changed`
 - `a save without a format returns the original file untouched`
 - `a viewer never reports unsaved changes`
 - `a file the viewer cannot read reports the failure to the shell`
@@ -520,13 +526,32 @@ the tab closes); a file the browser cannot decode says so.
   real time; a format the browser cannot encode is not listed (probed when the video
   opens). GIF: frames taken by seeking, drawn to a canvas, `gifenc` (already in the
   repository), at most 15 fps and 480 px wide. Each writer loads on its own Save As.
+- What a WebM or MP4 holds (`plan.ts`, DOM-free): an MP4 H.264 video and AAC sound (what
+  players expect), a WebM VP9 or VP8 and Opus or Vorbis. A stream already in a codec of
+  the container keeps it and is copied where the cut allows (a part from the video's start;
+  else it is re-encoded in that codec where the browser encodes it); any other stream is
+  re-encoded (a WebM's VP9 or AV1 becomes H.264 in an MP4, never copied). MediaRecorder
+  writes an MP4 only as `video/mp4;codecs=avc1,mp4a.40.2`.
+- Encoder limits: the video codec is probed (`VideoEncoder.isConfigSupported`, through
+  Mediabunny) at the video's own size; where the encoder does not take it, the video is
+  scaled down to fit 1920 × 1080 (aspect kept, even sides) and a notice says so ("This
+  browser cannot encode MP4 at this video size: it was saved at 1920 × 1080"). A format the
+  encoder does not take even at that size is not listed (the probe when the video opens is
+  at the size fitting 1920 × 1080).
+- Sound the browser cannot encode for the container (or cannot decode) is dropped and a
+  notice says so after saving ("This browser cannot encode the sound for MP4: the saved
+  video has no sound"). Notices go back with the converted file (the viewer frame's
+  converter `notices`) and the shell shows them once the file is written.
 - The tab reports playing sound to the shell (`onPlaying`).
 
 Format ids: `webm`, `mp4`, `gif`.
 
 Acceptance (`packages/viewer-video/tests/`): `the cut range clamps to the video and keeps
 start before end`, `Save As lists only the formats this browser encodes`, `a GIF of a cut
-has the frames of that range`. E2E (`e2e/web/video.spec.ts`): `a WebM plays, grabs a
+has the frames of that range`, `an MP4 holds H.264 and AAC, a WebM VP9 or VP8 and Opus or
+Vorbis`, `a stream already right for the container is kept (copied where the cut allows)`,
+`sound the browser cannot encode is dropped and said`, `a video larger than the encoder
+takes is scaled down to fit 1920 × 1080`. E2E (`e2e/web/video.spec.ts`): `a WebM plays, grabs a
 frame as a PNG and saves a cut`.
 
 ## 3D model (`model`)
@@ -546,13 +571,17 @@ model opens.
   (on) and axes (off) on and off; the model's size, triangles and vertices (distinct
   positions). These buttons sit in the File row. The background and grid take the
   theme's tokens and follow a theme change.
-- **Save As** GLB, OBJ and STL (three.js exporters, each loaded on its Save As).
+- **Save As** GLB, OBJ and STL (three.js exporters, each loaded on its Save As). The
+  model is written as loaded, with its own materials, whatever the view shows: the
+  wireframe, grid, axes, light rig and helpers belong to the view and never reach a saved
+  file (a wireframe material would make the GLB exporter write lines).
 
 Format ids: `glb`, `obj`, `stl`.
 
 Acceptance (`packages/viewer-model/tests/`): `an STL and an OBJ give their triangle
 counts`, `a glTF naming outside files reports them and fetches nothing`, `Save As STL
-reads back with the same triangles`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
+reads back with the same triangles`, `Save As with the wireframe on writes the model as
+loaded`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
 and saves as STL`.
 
 ## More formats in the existing editors

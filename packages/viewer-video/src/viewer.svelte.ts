@@ -69,7 +69,7 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
     async convert({ onProgress }) {
       try {
         const { encodeRange } = await import('./encode')
-        return await encodeRange(
+        const { bytes, notices } = await encodeRange(
           blob,
           url,
           format.id,
@@ -77,6 +77,8 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
           rangeOf(ui.cut, video.duration),
           onProgress,
         )
+        // no sound, scaled down: the shell shows these once the file is written
+        return { bytes, notices: notices.map((n) => text(ui.strings, ui.lang, n.key, n.params)) }
       } catch (error) {
         throw new Error(text(ui.strings, ui.lang, 'saveFailed'), { cause: error })
       }
