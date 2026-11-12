@@ -151,7 +151,7 @@
           ]
         },
         {
-          "text": "When you save the whole video and the new format can hold its codec, the picture and sound are copied without re-encoding.",
+          "text": "With WebCodecs, when you save the whole video and the new format can hold its codec, the picture and sound are copied without re-encoding.",
           "src": [
             "packages/viewer-video/src/encode.ts copy boundaryTolerance 0",
             "node_modules/mediabunny/src/conversion.ts needsTranscode",

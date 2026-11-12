@@ -105,11 +105,13 @@
     {
       "glyph": "shield-check",
       "title": "Nothing outside the file is fetched",
-      "text": "Pictures or buffers a model names outside itself, and an OBJ's `.mtl` material file, are never downloaded. The viewer lists them under the model as not loaded.",
+      "text": "Files a model names outside itself are never downloaded. Outside pictures and an OBJ's `.mtl` material file are listed under the model as not loaded. A glTF whose geometry is in an outside file does not open, and the message names that file.",
       "src": [
         "docs/spec/viewers.md › 3D model",
         "packages/viewer-model/src/load.ts setURLModifier, mtllib",
-        "packages/viewer-model/src/locales/en.ts missing"
+        "packages/viewer-model/src/locales/en.ts missing",
+        "packages/viewer-model/src/load.ts loadGltf outside",
+        "packages/viewer-model/src/locales/en.ts errorOutside"
       ]
     }
   ],
@@ -224,7 +226,7 @@
     },
     {
       "q": "Does the viewer play animations?",
-      "a": "No. An animated model is shown in its rest pose, and animations are not saved when you convert it.",
+      "a": "No. An animated model is shown still, in the pose stored in the file, and animations are not saved when you convert it.",
       "src": [
         "packages/viewer-model/src/scene.ts (no animation mixer)",
         "packages/viewer-model/src/save.ts GLTFExporter without animations"

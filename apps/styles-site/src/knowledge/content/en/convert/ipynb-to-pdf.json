@@ -36,7 +36,7 @@
     },
     {
       "title": "Pick where to save",
-      "text": "The PDF is named after the notebook, and the notebook's title is the PDF's title. The notebook is not changed.",
+      "text": "The PDF is named after the notebook, and the notebook's file name becomes the PDF's document title. The notebook is not changed.",
       "src": [
         "packages/viewer-notebook/src/pdf.ts notebookPdf",
         "packages/viewer-notebook/tests/notebook.test.ts Save As PDF writes the cells"
