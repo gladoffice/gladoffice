@@ -121,6 +121,43 @@ export function defaultGradient(color: string): Paint {
   }
 }
 
+type LinearGradient = Extract<Paint, { kind: 'linear-gradient' }>
+
+/** The gradient's direction in whole degrees, 0 to 359: 0 runs left to right, 90 top to bottom. */
+export function gradientAngle(paint: LinearGradient): number {
+  const degrees = (Math.atan2(paint.to.y - paint.from.y, paint.to.x - paint.from.x) * 180) / Math.PI
+  return ((Math.round(degrees) % 360) + 360) % 360
+}
+
+// + 0 turns -0 into 0
+const round = (value: number) => Math.round(value * 100) / 100 + 0
+
+/**
+ * The gradient turned to `angle` degrees (docs/spec/svg-editor.md, Gradient direction):
+ * its line runs through the centre of `box` (the shape's own box) and is as long as the
+ * box's extent in that direction; without a box the current line turns about its middle.
+ */
+export function gradientAtAngle(
+  paint: LinearGradient,
+  angle: number,
+  box?: { x: number; y: number; width: number; height: number },
+): LinearGradient {
+  const radians = (angle * Math.PI) / 180
+  const dx = Math.cos(radians)
+  const dy = Math.sin(radians)
+  const centre = box
+    ? { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    : { x: (paint.from.x + paint.to.x) / 2, y: (paint.from.y + paint.to.y) / 2 }
+  const half = box
+    ? (Math.abs(box.width * dx) + Math.abs(box.height * dy)) / 2
+    : Math.hypot(paint.to.x - paint.from.x, paint.to.y - paint.from.y) / 2 || 50
+  return {
+    ...paint,
+    from: { x: round(centre.x - dx * half), y: round(centre.y - dy * half) },
+    to: { x: round(centre.x + dx * half), y: round(centre.y + dy * half) },
+  }
+}
+
 /** `#rrggbb` of a colour, alpha dropped. */
 export function hexColor(color: RGBA): string {
   return `#${byte(color.r)}${byte(color.g)}${byte(color.b)}`

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { createPath, createText } from '../../model/factories'
 import type { Project, SceneNode } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
+import Icon from '../Icon.svelte'
 import PathSection from './PathSection.svelte'
 
 function projectWith(nodes: SceneNode[]): Project {
@@ -70,5 +71,29 @@ describe('PathSection hints', () => {
     expect(add.disabled).toBe(true)
     expect(add.title).toBe('Double-click the path to add a point')
     unmount()
+  })
+
+  it('the Node tool wears the spline pointer and point types are labelled', () => {
+    // the rail icon is an arrow on a curve, not the Pen's nib
+    const icon = renderComponent(Icon, { props: { name: 'node' } })
+    const svg = icon.container.querySelector('svg')!
+    expect(svg.querySelectorAll('path')).toHaveLength(2)
+    expect(svg.querySelectorAll('circle')).toHaveLength(2)
+    expect(svg.innerHTML).toContain('M5 17A12 12 0 0 1 17 5')
+    icon.unmount()
+
+    const nodes = [createPath({ id: 'curve', d: 'M0 0 L10 0 L10 10' })]
+    const view = renderComponent(PathSection, {
+      props: { project: projectWith(nodes), nodes },
+      context: editorContext(new Editor()),
+    })
+    const kinds = view.getByRole('group', { name: 'Point type' })
+    expect(kinds.classList.contains('segmented-control')).toBe(true)
+    expect([...kinds.querySelectorAll('button')].map((button) => button.textContent)).toEqual([
+      'Corner',
+      'Smooth',
+      'Symmetric',
+    ])
+    view.unmount()
   })
 })

@@ -67,6 +67,7 @@
   /** Lucide icons, as the other GladOffice editors use; the rest are drawn below. */
   const LUCIDE: Partial<Record<IconName, IconNode>> = {
     select: lucide.MousePointer2,
+    node: lucide.SplinePointer,
     rect: lucide.Square,
     ellipse: lucide.Circle,
     line: lucide.Slash,
@@ -127,12 +128,6 @@
     {#each shape as [tag, attrs], index (index)}
       <svelte:element this={tag} {...attrs} />
     {/each}
-  {:else if name === 'node'}<path d="M4 19C9 19 15 14 20 5" /><rect
-      x="2"
-      y="17"
-      width="4"
-      height="4"
-    /><rect x="18" y="3" width="4" height="4" />
   {:else if name === 'anchorCorner'}<rect x="6" y="6" width="12" height="12" />
   {:else if name === 'anchorSmooth'}<circle cx="12" cy="12" r="6" />
   {:else if name === 'anchorSymmetric'}<circle cx="12" cy="12" r="6" /><circle

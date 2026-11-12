@@ -49,4 +49,40 @@ describe('the menu bar', () => {
       stop()
     }
   })
+
+  it('View shows Shift+A once', () => {
+    const editor = new Editor()
+    const view = render(MenuBar, {
+      context: editorContext(editor),
+      props: { onImportLottie: () => {} },
+    })
+    view.getByRole('button', { name: 'View' }).click()
+    flushSync()
+    const shortcuts = () =>
+      view.getAllByRole('menuitemradio').map((item) => item.querySelector('kbd')?.textContent)
+    // the mode that is on has no shortcut: Shift+A switches to the other one
+    expect(shortcuts()).toEqual([
+      editor.mode.mode === 'design' ? undefined : 'Shift+A',
+      editor.mode.mode === 'animate' ? undefined : 'Shift+A',
+    ])
+    expect(shortcuts().filter(Boolean)).toHaveLength(1)
+  })
+
+  it('menu shortcuts name the platform modifier, never Ctrl/Cmd', () => {
+    const editor = new Editor()
+    editor.document.replaceProject(makeProject({ bones: [], nodes: [rect('card', {})] }), true)
+    editor.selection.select(['card'])
+    const view = render(MenuBar, {
+      context: editorContext(editor),
+      props: { onImportLottie: () => {} },
+    })
+    view.getByRole('button', { name: 'Edit' }).click()
+    flushSync()
+    const labels = [...view.container.querySelectorAll('[role="menu"] kbd')].map(
+      (kbd) => kbd.textContent,
+    )
+    expect(labels.length).toBeGreaterThan(5)
+    expect(labels.join(' ')).not.toContain('/Cmd')
+    expect(labels).toContain(navigator.platform.includes('Mac') ? '⌘Z' : 'Ctrl+Z')
+  })
 })

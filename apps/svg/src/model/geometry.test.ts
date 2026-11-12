@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { createForeign, createGroup, createRect } from './factories'
+import { createEllipse, createForeign, createGroup, createRect } from './factories'
 import {
   compensateTransformForAnchor,
   decomposeMatrix,
+  getNodeLocalBBox,
   getNodeWorldBBox,
   isIdentityTransform,
   matrixForTransform,
@@ -360,5 +361,20 @@ describe('getNodeWorldBBox for foreign nodes', () => {
     const project = projectWith([foreign], [foreign.id])
 
     expect(getNodeWorldBBox(project, foreign.id)).toEqual({ x: 7, y: 9, width: 0, height: 0 })
+  })
+})
+
+describe('getNodeLocalBBox', () => {
+  it("is the shape's own box, without its transform", () => {
+    expect(
+      getNodeLocalBBox(createRect({ width: 40, height: 20, transform: { x: 100, rotation: 30 } })),
+    ).toEqual({ x: 0, y: 0, width: 40, height: 20 })
+    expect(getNodeLocalBBox(createEllipse({ rx: 30, ry: 10 }))).toEqual({
+      x: -30,
+      y: -10,
+      width: 60,
+      height: 20,
+    })
+    expect(getNodeLocalBBox(createGroup())).toBeNull()
   })
 })

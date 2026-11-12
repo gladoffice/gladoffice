@@ -3,7 +3,11 @@
   import { alignNodes, distributeNodes } from '../../model/align'
   import type { AlignMode, DistributionAxis } from '../../model/align'
   import { DEFAULT_STROKE } from '../../model/factories'
-  import { compensateTransformForAnchor, getNodeWorldBBox } from '../../model/geometry'
+  import {
+    compensateTransformForAnchor,
+    getNodeLocalBBox,
+    getNodeWorldBBox,
+  } from '../../model/geometry'
   import type {
     AnimatableProperty,
     KeyframeValue,
@@ -24,10 +28,18 @@
   import Icon, { NODE_ICONS } from '../Icon.svelte'
   import { nextMergeKey } from './fields'
   import type { KeyframeControl } from './fields'
+  import FontField from './FontField.svelte'
   import ForeignSection from './ForeignSection.svelte'
   import KeyframeButton from './KeyframeButton.svelte'
   import NumericProperty from './NumericProperty.svelte'
   import PathSection from './PathSection.svelte'
+  import { familyValue, loadTextFonts, textFaces } from '../../utils/text-fonts'
+
+  const TEXT_ALIGNMENTS = [
+    { anchor: 'start', labelKey: 'props.alignText.left' },
+    { anchor: 'middle', labelKey: 'props.alignText.center' },
+    { anchor: 'end', labelKey: 'props.alignText.right' },
+  ] as const
 
   type FieldName =
     'x' | 'y' | 'width' | 'height' | 'rotation' | 'skewX' | 'scaleX' | 'scaleY' | 'opacity'
@@ -205,6 +217,8 @@
   )
   const first = $derived(nodes[0])
   const stroke = $derived(first?.stroke)
+  // a gradient angle spans the shape's own box (docs/spec/svg-editor.md, Gradient direction)
+  const paintBox = $derived(first ? (getNodeLocalBBox(first) ?? undefined) : undefined)
   // Foreign nodes paint themselves through their own markup.
   const paintable = $derived(nodes.some((node) => node.type !== 'foreign'))
   const anchorMergeKeys = { x: '', y: '' }
@@ -473,15 +487,18 @@
           aria-label={t('props.alignBottom')}
           onclick={() => align('bottom')}><Icon name="alignBottom" /></button
         >
-        {#if nodes.length >= 3}
+        <!-- shown from two layers, so it is found; it acts from three -->
+        {#if nodes.length >= 2}
           <button
             type="button"
+            disabled={nodes.length < 3}
             title={t('props.distributeHorizontally')}
             aria-label={t('props.distributeHorizontally')}
             onclick={() => distribute('horizontal')}><Icon name="distributeHorizontal" /></button
           >
           <button
             type="button"
+            disabled={nodes.length < 3}
             title={t('props.distributeVertically')}
             aria-label={t('props.distributeVertically')}
             onclick={() => distribute('vertical')}><Icon name="distributeVertical" /></button
@@ -548,6 +565,7 @@
           <ColorPicker
             label={t('props.fill')}
             paint={first.fill}
+            box={paintBox}
             animated={hasAnimatedTrack('fillColor')}
             onChange={(paint: Paint, mergeKey) =>
               executePatches({ fill: paint }, 'Change fill', mergeKey)}
@@ -581,6 +599,7 @@
             <ColorPicker
               label={t('props.stroke')}
               paint={stroke.paint}
+              box={paintBox}
               animated={hasAnimatedTrack('strokeColor')}
               onChange={(paint, mergeKey) =>
                 changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}
@@ -780,6 +799,7 @@
     {/if}
 
     {#if sameType(nodes, 'text')}
+      {@const fontWeight = sharedValue(nodes.map((node) => node.fontWeight))}
       <section class="property-section shape-property-section text-properties">
         <h2>{t('props.text')}</h2>
         <label class="wide-property-field is-stacked">
@@ -794,18 +814,17 @@
                 'property-text-content',
               )}></textarea>
         </label>
-        <label class="wide-property-field">
+        <div class="wide-property-field">
           <span>{t('props.font')}</span>
-          <input
+          <FontField
             value={nodes[0].fontFamily}
-            oninput={(event) =>
-              executePatches(
-                { fontFamily: event.currentTarget.value },
-                'Set font family',
-                'property-font-family',
-              )}
+            documentFamilies={textFaces(project).map((face) => face.family)}
+            onPick={(family) => {
+              executePatches({ fontFamily: familyValue(family) }, 'Set font family')
+              void loadTextFonts(editor.document.project)
+            }}
           />
-        </label>
+        </div>
         <div class="property-grid property-grid-wide-labels">
           <NumericProperty
             fieldKey="font-size"
@@ -815,31 +834,37 @@
             onChange={(value, mergeKey) =>
               executePatches({ fontSize: Math.max(1, value) }, 'Set font size', mergeKey)}
           />
-          <NumericProperty
-            fieldKey="font-weight"
-            label={t('props.weight')}
-            value={sharedValue(nodes.map((node) => node.fontWeight))}
-            min={1}
-            max={1000}
-            onChange={(value, mergeKey) =>
-              executePatches({ fontWeight: Math.round(value) }, 'Set font weight', mergeKey)}
-          />
         </div>
         <label class="wide-property-field">
-          <span>{t('props.anchor')}</span>
+          <span>{t('props.weight')}</span>
           <select
-            value={nodes[0].textAnchor}
+            value={String(fontWeight)}
             onchange={(event) =>
-              executePatches(
-                { textAnchor: event.currentTarget.value as 'start' | 'middle' | 'end' },
-                'Set text anchor',
-              )}
+              executePatches({ fontWeight: Number(event.currentTarget.value) }, 'Set font weight')}
           >
-            <option value="start">{t('props.textAnchor.start')}</option><option value="middle"
-              >{t('props.textAnchor.middle')}</option
-            ><option value="end">{t('props.textAnchor.end')}</option>
+            {#if fontWeight === ''}<option value="" disabled>{t('props.mixed')}</option>{/if}
+            <option value="400">{t('props.weight.regular')}</option>
+            <option value="700">{t('props.weight.bold')}</option>
+            {#if fontWeight !== '' && fontWeight !== 400 && fontWeight !== 700}
+              <option value={String(fontWeight)}>{fontWeight}</option>
+            {/if}
           </select>
         </label>
+        <div class="wide-property-field">
+          <span id="{uid}-alignment">{t('props.alignment')}</span>
+          <div class="segmented-control" role="group" aria-labelledby="{uid}-alignment">
+            {#each TEXT_ALIGNMENTS as { anchor, labelKey } (anchor)}
+              {@const active = nodes.every((node) => node.textAnchor === anchor)}
+              <button
+                type="button"
+                class={active ? 'is-active' : undefined}
+                aria-pressed={active}
+                onclick={() => executePatches({ textAnchor: anchor }, 'Set text alignment')}
+                >{t(labelKey)}</button
+              >
+            {/each}
+          </div>
+        </div>
       </section>
     {/if}
   </div>
