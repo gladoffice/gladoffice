@@ -356,22 +356,64 @@ Acceptance (`packages/scene3d-core/tests/recipe*.test.ts`):
 
 ## Rendering a picture (`./render`)
 
-`renderPicture(doc, { camera?, width, height, format: 'png' | 'jpeg' | 'webp',
-background: 'scene' | 'transparent', samples? })` draws the scene from the active (or
-named) camera, or from the current view when the scene has none, on an off-screen
-`WebGLRenderer`, and returns the picture's bytes. Width and height are 16 to 8192 pixels
-and are limited by the device (`MAX_RENDERBUFFER_SIZE`); a larger request is an error
-that names the limit. Antialiasing is the renderer's multisampling. Shadows are on for
-the render (soft shadow maps) and for the editor's "Rendered" shading. Transparent
-backgrounds are PNG or WebP only.
+```ts
+renderPicture(source: RenderSource, {
+  width, height, format: 'png' | 'jpeg' | 'webp',
+  background?: 'scene' | 'transparent', samples?, ground?
+}): Promise<Picture> // { bytes, mimeType, extension, width, height }
 
-In the editor: **Render picture** opens a small dialog (size presets 1920 × 1080,
-1080 × 1080, 1080 × 1920, 3840 × 2160 and custom; format; transparent background) and
-exports the picture through the shell (`exportFile`).
+interface RenderSource { // SceneDoc satisfies it
+  root: Scene | Object3D
+  camera?: Camera | null // the active scene camera, or the current view camera
+  background?: string // #rrggbb
+  ambient?: number
+  ambientColor?: string
+}
+```
+
+It draws the scene from the camera the caller passes (the editor passes the render
+camera, or its current view camera when the scene has none; without any, the scene is
+framed as the viewer's Reset view does) on an off-screen `WebGLRenderer` with its own
+canvas, and returns the picture's bytes, read with `toBlob` or `convertToBlob` in the
+same task as the draw. Width and height are 16 to 8192 pixels and are limited by the
+device (`MAX_RENDERBUFFER_SIZE`, `MAX_VIEWPORT_DIMS`, and the drawing buffer the browser
+really gives); a larger request is a `RenderError` with the code `size` and the `limit`.
+Other codes: `transparent-jpeg`, `format` (unknown, or the browser cannot write it),
+`samples`, `webgl` (no WebGL).
+
+- **Antialiasing** is the context's multisampling: `samples` 0 turns it off; any other
+  value (default 4, at most 16) turns it on and the browser picks the count.
+- **Shadows** are on for the render and for the editor's "Rendered" shading: PCF shadow
+  maps with a blur radius (three.js 0.187 removed `PCFSoftShadowMap`). Every mesh casts and
+  receives shadows during the render; a light casts them when its own `castShadow` is on
+  (the Light panel's "Casts shadows"); a directional light's shadow camera is fitted to
+  the scene for the render.
+- **Lights:** the scene's own lights, plus the scene's ambient light; a scene without a
+  light gets the neutral rig (sky and ground light, a key light over the camera's
+  shoulder that casts a soft shadow).
+- **Look:** Neutral tone mapping (Khronos PBR Neutral) and sRGB output. Neutral keeps base
+  colours as the user picked them, so a product's colour matches its swatch, and only
+  rolls off highlights; ACES shifts and darkens colours.
+- **Background:** the scene's background colour (or white); `transparent` clears to
+  nothing. Transparent backgrounds are PNG or WebP only.
+- **Ground shadow** (`ground: true`): an invisible plane at the scene's floor that shows
+  only the shadows falling on it, for pictures placed on slides and pages.
+- Helpers (grid, axes, light and camera helpers, the gizmo, selection boxes, and anything
+  with `userData.gdHelper`) are never drawn.
+- The document is not changed: shadow flags, helpers' visibility, the background and the
+  temporary rig and ground are set and restored around the draw.
+
+In the editor: **Render picture** opens a small dialog (`apps/scene3d/src/render/`,
+loaded on use; size presets 1920 × 1080, 1080 × 1080, 1080 × 1920, 3840 × 2160 and
+custom; format; transparent background, off and disabled for JPEG; shadow on the ground;
+Render shows "Rendering…" and a failure's reason) and exports the picture through the
+shell (`exportFile`). `openRenderDialog({ target, strings, source, onPicture(bytes,
+mimeType, extension), onClose })` mounts it.
 
 Acceptance: `the render size is checked against the limits`, `a transparent JPEG is
 refused` (unit); `a render of the default scene is a PNG of the asked size with the cube
-in the middle` (E2E).
+in the middle` (E2E; `packages/scene3d-core/dev/render.html` renders a cube with
+`renderPicture` without the app build).
 
 ## The editor (`apps/scene3d`)
 
