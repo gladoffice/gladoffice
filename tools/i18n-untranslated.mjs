@@ -172,9 +172,14 @@ function glossary() {
     )
 }
 
-/** `{name}` and i18next `{{name}}` placeholders, sorted. */
+/** An ICU plural argument (`{n, plural, one {week} other {# weeks}}`, @gladoffice/i18n). */
+const PLURAL = /\{(\w+), plural,(?:[^{}]|\{[^{}]*\})*\}/g
+
+/** `{name}` and i18next `{{name}}` placeholders, sorted; a plural counts as its argument. */
 export function placeholders(text) {
-  return [...text.matchAll(/\{\{?\s*([\w.]+)\s*\}?\}/g)].map((m) => m[1]).sort()
+  return [...text.replace(PLURAL, '{$1}').matchAll(/\{\{?\s*([\w.]+)\s*\}?\}/g)]
+    .map((m) => m[1])
+    .sort()
 }
 
 /** True when the text has letters outside its placeholders. */
