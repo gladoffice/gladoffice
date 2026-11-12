@@ -20,7 +20,6 @@
     "@gladoffice/scene3d-core": "*",
     "@gladoffice/ui": "*",
     "@gladoffice/viewer-video": "*",
-    "lucide": "^1.48.0",
     "svelte": "^5.57.2",
     "three": "0.187.0"
   },

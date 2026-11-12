@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { ChevronDown, ChevronRight } from 'lucide'
+  import { ChevronDown, ChevronRight } from '../vendor/lucide/icons'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import ClipRow from './ClipRow.svelte'
   import KeyMenu from './KeyMenu.svelte'

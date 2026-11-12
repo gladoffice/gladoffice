@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { Play, Repeat } from 'lucide'
+  import { Play, Repeat } from '../vendor/lucide/icons'
   import { ANIM_LIMITS, type ClipInfo } from '@gladoffice/scene3d-core/anim'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import type { TimelineState } from './model.svelte'

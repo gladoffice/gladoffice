@@ -11,7 +11,7 @@
     Lightbulb,
     Package,
     Shapes,
-  } from 'lucide'
+  } from './vendor/lucide/icons'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import type { DropPlace, SceneController } from './controller.svelte'
   import type { NodeKind, SceneNode } from './core'
