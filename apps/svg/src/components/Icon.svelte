@@ -15,6 +15,10 @@
     | 'anchorSmooth'
     | 'anchorSymmetric'
     | 'bone'
+    | 'booleanExclude'
+    | 'booleanIntersect'
+    | 'booleanSubtract'
+    | 'booleanUnion'
     | 'chevronDown'
     | 'chevronRight'
     | 'close'
@@ -108,6 +112,10 @@
     error: lucide.CircleX,
     info: lucide.Info,
     bone: lucide.Bone,
+    booleanUnion: lucide.SquaresUnite,
+    booleanSubtract: lucide.SquaresSubtract,
+    booleanIntersect: lucide.SquaresIntersect,
+    booleanExclude: lucide.SquaresExclude,
   }
 </script>
 

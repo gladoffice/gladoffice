@@ -121,6 +121,32 @@ describe('Properties', () => {
     expect(distribute().map((button) => button.disabled)).toEqual([false, false])
   })
 
+  it('the boolean buttons are disabled with fewer than two shapes and say why', () => {
+    const editor = new Editor()
+    const label = createText({ id: 'label', text: 'Hi' })
+    const shapes = makeProject({ bones: [], nodes: [rect('a', {}), rect('b', { x: 50 })] })
+    editor.document.replaceProject(
+      { ...shapes, nodes: { ...shapes.nodes, label }, rootIds: ['a', 'b', 'label'] },
+      true,
+    )
+    const view = render(PropertiesPanel, { context: editorContext(editor) })
+    const buttons = () =>
+      ['Union', 'Subtract', 'Intersect', 'Exclude'].map(
+        (name) => view.getByRole('button', { name }) as HTMLButtonElement,
+      )
+    // a shape and a text: shown, disabled, with the reason
+    editor.selection.select(['a', 'label'])
+    flushSync()
+    for (const button of buttons()) {
+      expect(button.disabled).toBe(true)
+      expect(button.title).toContain('text, images, lines and groups cannot be combined')
+    }
+    editor.selection.select(['a', 'b', 'label'])
+    flushSync()
+    expect(buttons().map((button) => button.disabled)).toEqual([false, false, false, false])
+    expect(buttons()[1]!.title).toBe('Subtract: cut the upper shapes from the bottom one')
+  })
+
   it('weight is Regular or Bold and alignment is Left, Center or Right', () => {
     const { editor, view } = textSetup()
     const weight = view.getByRole('combobox', { name: 'Weight' }) as HTMLSelectElement

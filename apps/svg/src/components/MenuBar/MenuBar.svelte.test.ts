@@ -85,4 +85,33 @@ describe('the menu bar', () => {
     expect(labels.join(' ')).not.toContain('/Cmd')
     expect(labels).toContain(navigator.platform.includes('Mac') ? '⌘Z' : 'Ctrl+Z')
   })
+
+  it('Edit offers Union, Subtract, Intersect and Exclude for two shapes', () => {
+    const editor = new Editor()
+    editor.document.replaceProject(
+      makeProject({ bones: [], nodes: [rect('a', {}), rect('b', { x: 20 })] }),
+      true,
+    )
+    editor.selection.select(['a'])
+    const view = render(MenuBar, {
+      context: editorContext(editor),
+      props: { onImportLottie: () => {} },
+    })
+    // by text: role queries over the whole Edit menu are slow under load
+    const item = (name: string) =>
+      [...view.container.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(
+        (button) => button.textContent?.trim() === name,
+      )!
+    const names = ['Union', 'Subtract', 'Intersect', 'Exclude']
+    view.getByRole('button', { name: 'Edit' }).click()
+    flushSync()
+    // one shape is not enough
+    for (const name of names) expect(item(name).disabled).toBe(true)
+    view.getByRole('button', { name: 'Edit' }).click()
+    editor.selection.select(['a', 'b'])
+    flushSync()
+    view.getByRole('button', { name: 'Edit' }).click()
+    flushSync()
+    for (const name of names) expect(item(name).disabled).toBe(false)
+  })
 })

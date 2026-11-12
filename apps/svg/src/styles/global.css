@@ -328,10 +328,6 @@
   overflow: auto;
 }
 
-.gladoffice-svg .arrange-buttons {
-  grid-template-columns: repeat(4, 1fr);
-}
-
 .gladoffice-svg .arrange-buttons button,
 .gladoffice-svg .section-toggle,
 .gladoffice-svg .gradient-stop-controls button {
@@ -1894,6 +1890,7 @@
 
 .gladoffice-svg .arrange-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
 }
 

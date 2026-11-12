@@ -22,6 +22,7 @@
   import type { Command, NodePropsPatch } from '../../store/commands'
   import { SetKeyframeCommand } from '../../store/track-commands'
   import { setNodesBone } from '../../store/bone-actions'
+  import { BOOLEAN_MODES, booleanSelection, booleanShapeIds } from '../../store/boolean-actions'
   import { boneEntries, indentedName } from '../BonesPanel/tree'
   import ColorPicker from '../ColorPicker/ColorPicker.svelte'
   import BoneSection from './BoneSection.svelte'
@@ -225,6 +226,14 @@
   /** The Bone dropdown's value when the selected parts are on different bones. */
   const MIXED_BONE = 'mixed:'
   const bones = $derived(boneEntries(project))
+  // Union, Subtract, Intersect, Exclude need two shapes (docs/spec/svg-editor.md, Editing)
+  const canCombine = $derived(booleanShapeIds(project, selectedIds).length >= 2)
+  const BOOLEAN_KEYS = {
+    union: 'Union',
+    subtract: 'Subtract',
+    intersect: 'Intersect',
+    exclude: 'Exclude',
+  } as const
   // the Bone dropdown reads the document, where `boneId` lives
   const attachedBone = $derived.by(() => {
     const ids = selectedIds.map((id) => project.nodes[id]?.boneId ?? '')
@@ -503,6 +512,18 @@
             aria-label={t('props.distributeVertically')}
             onclick={() => distribute('vertical')}><Icon name="distributeVertical" /></button
           >
+          {#each BOOLEAN_MODES as mode (mode)}
+            <button
+              type="button"
+              disabled={!canCombine}
+              title={canCombine
+                ? t(`props.boolean${BOOLEAN_KEYS[mode]}`)
+                : t('props.booleanDisabled')}
+              aria-label={t(`menu.edit.${mode}`)}
+              onclick={() => void booleanSelection(editor, mode)}
+              ><Icon name={`boolean${BOOLEAN_KEYS[mode]}`} /></button
+            >
+          {/each}
         {/if}
       </div>
     </section>
