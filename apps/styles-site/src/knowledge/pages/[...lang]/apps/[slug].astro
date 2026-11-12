@@ -50,7 +50,8 @@ const glance = [
 ]
 const mid = (data.fan.length - 1) / 2
 const fan = data.fan
-  .map((ext, i) => `<span style="--a:${(i - mid) * 14}deg;--i:${i}">${formatIconUse({ ext, size: 96 })}</span>`)
+  // a wider spread for a smaller hand, so three or four cards fill the same arc
+  .map((ext, i) => `<span style="--a:${(i - mid) * ({ 3: 20, 4: 16 }[data.fan.length] ?? 14)}deg;--i:${i}">${formatIconUse({ ext, size: 96 })}</span>`)
   .join('')
 const conversions = MODEL.conversionsBy(slug)
 const faq = faqItems(data.faq, lang, from)

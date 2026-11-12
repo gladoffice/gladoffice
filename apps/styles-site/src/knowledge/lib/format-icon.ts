@@ -356,7 +356,8 @@ export function formatIconUse(o: FormatIconOptions = {}): string {
 }
 export const appTileUse = ({ kind, size = 64, title, className = '' }: TileOptions) =>
   use(`tile ${className}`.trim(), size, title, `ki-t-${kind}`)
-export const glyphUse = (name: string, size = 24) => use('gl', size, undefined, `ki-g-${name}`, GLYPH_PAINT)
+// the glyph's paint is on its symbol
+export const glyphUse = (name: string, size = 24) => use('gl', size, undefined, `ki-g-${name}`)
 
 /** the symbol an id names, or undefined for an id no icon has */
 function symbolOf(id: string): string | undefined {
@@ -368,7 +369,7 @@ function symbolOf(id: string): string | undefined {
   const t = /^ki-t-([a-z0-9]+)$/.exec(id)
   if (t) return `<symbol id="${id}" viewBox="0 0 24 24">${appTileBody(t[1]!)}</symbol>`
   const g = /^ki-g-([a-z0-9-]+)$/.exec(id)
-  if (g && GLYPHS[g[1]!]) return `<symbol id="${id}" viewBox="0 0 24 24">${GLYPHS[g[1]!]}</symbol>`
+  if (g && GLYPHS[g[1]!]) return `<symbol id="${id}" viewBox="0 0 24 24" ${GLYPH_PAINT}>${GLYPHS[g[1]!]}</symbol>`
   return undefined
 }
 

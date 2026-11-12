@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The Knowledge site's page weight (docs/spec/knowledge-site.md, Build and hosting › Page
- * weight): a format or conversion page's HTML under 60 KB, the conversions index under
- * 400 KB, dist-knowledge/ under 250 MB. Used by scripts/build-knowledge.mjs and the tests.
+ * weight): the typical (median) English format or conversion page's HTML under 60 KB and none
+ * over 100 KB (a format that is a hub, such as PDF, lists dozens of conversions), the conversions index under 400 KB, dist-knowledge/ under 400 MB (the shared
+ * chrome alone is about 38 KB a page; the spec says why the site is not under 250 MB yet).
+ * Used by scripts/build-knowledge.mjs and the tests.
  */
 import { lstatSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
-export const WEIGHT_BUDGET = { page: 60_000, convertIndex: 400_000, site: 250_000_000 }
+export const WEIGHT_BUDGET = { typical: 60_000, page: 100_000, convertIndex: 400_000, site: 400_000_000 }
 
 /** the sizes of the built site, its largest pages and every page over its budget */
 export function pageWeights(out) {
@@ -35,6 +37,12 @@ export function pageWeights(out) {
     if (limit && p.size > limit) over.push(`${p.file}: ${p.size} bytes (budget ${limit})`)
   }
   if (site > WEIGHT_BUDGET.site) over.push(`dist-knowledge: ${site} bytes (budget ${WEIGHT_BUDGET.site})`)
+  // the typical page: the median English format and conversion page
+  for (const kind of ['formats/', 'convert/']) {
+    const sizes = pages.filter((p) => p.file.startsWith(kind)).map((p) => p.size).sort((a, b) => a - b)
+    const median = sizes[sizes.length >> 1]
+    if (median > WEIGHT_BUDGET.typical) over.push(`the typical ${kind} page: ${median} bytes (budget ${WEIGHT_BUDGET.typical})`)
+  }
   const largest = [...pages].sort((a, b) => b.size - a.size).slice(0, 5)
   const typical = (prefix) => {
     const sizes = pages.filter((p) => p.file.startsWith(prefix)).map((p) => p.size).sort((a, b) => a - b)

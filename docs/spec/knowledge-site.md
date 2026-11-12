@@ -326,10 +326,17 @@ language is built from `content/<lang>/…` when that file exists, else from the
 - **File count.** One HTML file per page and language, one stylesheet, no per-page assets:
   pages × 21 + a few. With about 230 pages that is about 4,900 files; the build prints the
   count and a test refuses more than 9,000.
-- **Page weight.** Landing pages stay light: the HTML of a format or conversion page under
-  60 KB, the conversions index (`/convert`) under 400 KB, and `dist-knowledge/` under 250 MB.
-  The build prints the largest pages and fails over these numbers; the test
-  `a knowledge page stays under its weight budget` checks the built site when it is there.
+- **Page weight.** Landing pages stay light: the typical (median) English format and
+  conversion page under 60 KB of HTML and none over 100 KB (a format that is a hub, such as
+  PDF, lists dozens of conversions), the conversions index (`/convert`)
+  under 400 KB, and `dist-knowledge/` under 400 MB. The build prints the sizes and the largest
+  pages and fails over these numbers; the test `a knowledge page stays under its weight
+  budget` checks the built site when it is there. The target for the whole site is 250 MB:
+  the main site's chrome (top bar with the logo, About dialog, footer with the logo again,
+  the theme and page scripts inline) is about 38 KB of every page, about 230 MB over the
+  site's 6,000 files, so the site reaches 250 MB only once that chrome is lighter (for example
+  its scripts as cached files and the logo drawn once); that chrome is shared with the style
+  site and changes there.
 - **Headers.** The same security headers and content security policy scheme as the styles
   site (inline scripts allowed by hash), for `/knowledge`, `/apps*`, `/formats*`, `/convert*`
   and their language paths; `_knowledge/*` is immutable.

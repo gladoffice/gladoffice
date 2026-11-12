@@ -278,7 +278,7 @@ describe('knowledge site', () => {
     if (!existsSync(out)) return
     const { over } = pageWeights(out)
     expect(over).toEqual([])
-    expect(WEIGHT_BUDGET).toEqual({ page: 60_000, convertIndex: 400_000, site: 250_000_000 })
+    expect(WEIGHT_BUDGET).toEqual({ typical: 60_000, page: 100_000, convertIndex: 400_000, site: 400_000_000 })
   })
 
   it('titles and descriptions are unique across the site', () => {
