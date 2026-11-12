@@ -1,0 +1,168 @@
+{
+  "title": "Free sheet music and notation editor, no upload | GladOffice",
+  "description": "Write and play sheet music in your browser. Open MusicXML, MIDI and ABC, add chords and accompaniment, and export MP3, WAV, FLAC or a PDF score.",
+  "h1": "Write, play and convert sheet music in your browser",
+  "lead": "Write notes on a staff, add chord symbols and a backing band, and hear the result at once. Open MusicXML, MIDI and ABC files and export audio or a printable score, all on your device.",
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
+  "glance": [
+    {
+      "label": "Exports through File",
+      "text": "MusicXML, MIDI, ABC, WAV (16 or 24-bit), MP3, FLAC, a PDF score and SVG or PNG score images. Ogg (Opus) and M4A (AAC) appear where the browser can encode them.",
+      "src": ["apps/music/src/MusicEditor.svelte FileMenu extraItems", "apps/music/src/audio-encode.ts audioExportFormats", "apps/music/src/strings.ts exportGroup"]
+    },
+    {
+      "label": "Your own files",
+      "text": "Songs save as `.gladmusic`. An opened MusicXML, MIDI or ABC file becomes a new `.gladmusic` song with the same name, so the original is never overwritten.",
+      "src": ["apps/music/src/mount.svelte.ts SAVE_FORMATS", "docs/spec/music.md › Editor wiring"]
+    },
+    {
+      "label": "Instruments",
+      "text": "85 voices, from grand piano and strings to guitars, winds, world instruments, synthesizers and drums.",
+      "src": ["apps/music/src/strings.ts preset_*", "packages/music-core/src/model.ts PRESETS"]
+    },
+    {
+      "label": "Music library",
+      "text": "More than 1,300 ready pieces to open as a copy, including classical works from public-domain sources.",
+      "src": ["docs/spec/music-library.md › Music library", "packages/music-library/library/catalog.json"]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pencil-line",
+      "title": "Write notes on the staff",
+      "text": "Click on the staff or type A to G to write a note, and choose its length with the keys 1 to 7. Ties, triplets, dots, chords on one stem and up to eight voices on a staff are supported.",
+      "src": ["apps/music/src/strings.ts keyboardShortcuts", "docs/spec/music.md › Editor", "docs/spec/music.md › Schema 4: import fidelity and master compression"]
+    },
+    {
+      "glyph": "layers",
+      "title": "Chords with a backing band",
+      "text": "Type chord symbols such as Am7 or D/F# above the bars. Pad, arpeggio, bass line and drum tracks play from those chords, and you can turn any of them into notes to edit them.",
+      "src": ["docs/spec/music.md › One score", "docs/spec/music.md › Tracks in the panel", "apps/music/src/strings.ts convertToNotes"]
+    },
+    {
+      "glyph": "lightbulb",
+      "title": "Suggest chords from the melody",
+      "text": "**Suggest chords** proposes chords for the selected bars or the whole song. It works by rules, without AI, and nothing changes until you press **Accept**.",
+      "src": ["docs/spec/music.md › Suggest chords", "apps/music/src/strings.ts suggestChords"]
+    },
+    {
+      "glyph": "piano",
+      "title": "85 instruments, played in the browser",
+      "text": "Every track picks an instrument and can change its sound, level, pan and reverb. The grand piano and many acoustic voices are rebuilt from analysed recordings; no audio files are downloaded to play them.",
+      "src": ["docs/spec/music.md › Instrument families", "docs/spec/music.md › Realism", "apps/music/src/strings.ts soundParameters"]
+    },
+    {
+      "glyph": "repeat",
+      "title": "Repeats, endings and jumps",
+      "text": "The score keeps repeat signs, first and second endings, D.C., D.S., segno and coda as written. Playback follows them, and **Loop** repeats the selected bars.",
+      "src": ["docs/spec/music.md › One score", "docs/spec/music.md › Editor", "apps/music/src/strings.ts loopTooltip"]
+    },
+    {
+      "glyph": "music-4",
+      "title": "Dynamics, slurs and ornaments",
+      "text": "The **Marks** tab adds slurs, dynamics, hairpins, trills, turns, mordents, tremolo, octave lines, pizz. and arco, and expression words. Lyrics are shown under the staff.",
+      "src": ["docs/spec/music.md › Editing marks", "apps/music/src/strings.ts marksTooltip"]
+    },
+    {
+      "glyph": "arrow-up-down",
+      "title": "Transpose and change the key",
+      "text": "**Transpose** moves the whole song or the selection by any interval up to an octave. Song settings change the key, time signature, pickup and tempo, also from a given bar on.",
+      "src": ["docs/spec/music.md › Transpose", "docs/spec/music.md › Song settings: key, time, pickup and tempo"]
+    },
+    {
+      "glyph": "metronome",
+      "title": "Metronome and count-in",
+      "text": "A metronome clicks every beat while the song plays, and a count-in of one or two bars plays before it starts.",
+      "src": ["docs/spec/music.md › Metronome in the transport", "apps/music/src/strings.ts countInOne"]
+    },
+    {
+      "glyph": "keyboard",
+      "title": "On-screen piano keyboard",
+      "text": "Show a keyboard under the score and click a key to write that note. Shift and click adds the note to a chord.",
+      "src": ["docs/spec/music.md › Piano keyboard"]
+    },
+    {
+      "glyph": "library",
+      "title": "A library of ready pieces",
+      "text": "Search the music library by words or tags, listen to a piece, and open a copy to change it. The score files are CC0, free for any use.",
+      "src": ["docs/spec/music-library.md › Music library", "docs/spec/music-library.md › Package"]
+    },
+    {
+      "glyph": "printer",
+      "title": "Print the score",
+      "text": "**PDF score…** lays the music out on A4 or Letter pages with the title, composer and page numbers. You choose whether the accompaniment tracks are printed.",
+      "src": ["docs/spec/music.md › Score PDF and image", "apps/music/src/strings.ts exportPdf"]
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI edits with your own key",
+      "text": "With an AI provider configured, the assistant can read, write and check the score. Each AI change is one step you can undo.",
+      "src": ["docs/spec/music.md › Agent surface", "AGENTS.md › UI rules AI"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What the app does not do yet",
+      "paragraphs": [
+        "The app does not open audio files: MP3, WAV and the other audio formats open in the [Audio app](apps/audio). It does not turn a recording into notes.",
+        "Lyrics are kept and printed, but the voices do not sing them yet. A singing voice and opening MuseScore `.mscz` files are planned. Until then, export MusicXML from MuseScore and open that."
+      ],
+      "src": ["docs/spec/music.md › Audio", "docs/spec/music.md › Beta release"]
+    },
+    {
+      "h2": "How opening other notation files works",
+      "paragraphs": [
+        "When you open a MusicXML, MIDI or ABC file, the app converts it into its own score and shows a **Conversion report** of everything it could not carry over exactly, by part and measure. Notes are never invented or corrected.",
+        "A plain `.xml` file opens in the Code & Text app from Home. To open a MusicXML file saved as `.xml`, use File › Import… in the Music & Scores app."
+      ],
+      "src": ["docs/spec/music.md › Interchange", "docs/spec/music.md › Editor wiring", "apps/music/src/strings.ts interchangeReport"]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Opening MuseScore `.mscz` files is coming.",
+      "src": ["docs/spec/music.md › Beta release"],
+      "coming": true
+    }
+  ],
+  "privacy": {
+    "h2": "Your music stays on your device",
+    "text": "Notation, playback and every export run in your browser. The synthesizer and the encoders run in workers on your device, and the music font, the instrument models and library pieces come from GladOffice's own site. Nothing you write is uploaded.",
+    "src": ["AGENTS.md › No third-party requests at runtime", "docs/spec/music.md › Audio", "docs/spec/music.md › Editor Bravura", "docs/spec/music.md › New song"]
+  },
+  "faq": [
+    {
+      "q": "Can I open a MIDI file and see it as sheet music?",
+      "a": "Yes. The app reads standard MIDI files of type 0 and 1 and writes the notes on staves. It places notes on a 16th-note or triplet grid, so a recorded performance looks tidier than it sounded. See [MIDI to MusicXML](convert/mid-to-musicxml).",
+      "src": ["docs/spec/music.md › MIDI"]
+    },
+    {
+      "q": "Which instruments does it play?",
+      "a": "It has 85 voices: keyboards and mallets, plucked and bowed strings, winds and brass, synthesizers, drums and percussion. All sound is made by the app's own synthesizer in your browser, not by a General MIDI sound bank.",
+      "src": ["apps/music/src/strings.ts group_*", "docs/spec/music.md › Synthesizer", "docs/spec/music.md › Out of scope for phase 1"]
+    },
+    {
+      "q": "Can I export my song as MP3?",
+      "a": "Yes. Choose File › Export › MP3…. The file is stereo at 192 kbit/s. WAV and FLAC are there too if you want no loss; see [MIDI to MP3](convert/mid-to-mp3).",
+      "src": ["docs/spec/music.md › Audio", "apps/music/src/strings.ts exportMp3"]
+    },
+    {
+      "q": "Can I print the score?",
+      "a": "Yes. File › Export › PDF score… makes vector pages on A4, or Letter where your region uses it. Print that PDF.",
+      "src": ["docs/spec/music.md › Score PDF and image"]
+    },
+    {
+      "q": "Does it have accompaniment like a backing track?",
+      "a": "Yes. A new song starts with eight bars of chords and a pad, arpeggio, bass and drum band already playing, so you only write the melody. Change the chord symbols and the band follows.",
+      "src": ["docs/spec/music.md › New song", "docs/spec/music.md › One score"]
+    },
+    {
+      "q": "Can I open an MP3 or WAV file in it?",
+      "a": "No. The app writes and plays notation and opens no audio file. MP3, WAV and other audio files open in the [Audio app](apps/audio).",
+      "src": ["docs/spec/music.md › Audio", "apps/music/src/MusicEditor.svelte FileMenu extraItems"]
+    },
+    { "shared": "offline" },
+    { "shared": "free" }
+  ],
+  "related": ["apps/audio", "formats/musicxml", "formats/mid", "formats/abc", "formats/gladmusic"]
+}
