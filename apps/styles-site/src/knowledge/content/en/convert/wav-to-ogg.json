@@ -1,0 +1,156 @@
+{
+  "title": "Convert WAV to OGG (Opus) free, no upload | GladOffice",
+  "description": "Convert WAV to Ogg Opus on your own device: stereo, 48 kHz, 160 kbit/s. Free, no upload. Good for games and web pages. What is kept and what changes.",
+  "h1": "Convert WAV to OGG",
+  "lead": "Compress a WAV into a small Ogg Opus file for a game, a web page or an app. Your browser does the encoding, so the file stays on your device.",
+  "app": "audio",
+  "why": {
+    "h2": "Why convert WAV to OGG",
+    "text": "Ogg Opus is open, free of licence fees and sounds good at modest bit rates. Game engines and web projects use Ogg to keep downloads small, and a WAV becomes about a ninth of its size.",
+    "src": [
+      "general: Opus codec, RFC 6716; PCM data rate 1,411 kbit/s against 160 kbit/s"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Audio app",
+      "text": "Press **Open Audio** on this page. It opens an empty audio document.",
+      "src": [
+        "docs/spec/shell.md › Home, Create (#/new/audio)"
+      ]
+    },
+    {
+      "title": "Open your WAV file",
+      "text": "Choose File › Open… and pick the `.wav` file. Its waveform appears in a track.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.open",
+        "apps/audio/src/formats.ts ACCEPT",
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode"
+      ]
+    },
+    {
+      "title": "Edit it if you like",
+      "text": "Trim the sound to its start and end, and use Effects › Normalize so short sounds play at the same level.",
+      "src": [
+        "docs/spec/audio.md › Editor",
+        "apps/audio/src/locales/en.ts trim, effects"
+      ]
+    },
+    {
+      "title": "Save as Ogg Opus",
+      "text": "Choose File › Save As, pick **Ogg Opus Audio (.ogg)** under Save as type, and save. The new file keeps the name with the new extension. If it is not in the list, your browser cannot encode Opus.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.saveAs",
+        "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_ogg",
+        "apps/audio/src/mount.svelte.ts save name"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The full length, with the encoder's start-up samples recorded in the header so players skip them.",
+      "src": [
+        "packages/audio-core/src/encoders/ogg-mux.ts muxOpus pre-skip"
+      ]
+    },
+    {
+      "text": "Stereo sound.",
+      "src": [
+        "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG"
+      ]
+    },
+    {
+      "text": "Your edits and the mix of all tracks.",
+      "src": [
+        "apps/audio/src/mount.svelte.ts save mix(doc)",
+        "packages/audio-core/src/mix.ts mix"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Opus is lossy. The WAV is encoded at 160 kbit/s.",
+      "src": [
+        "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG"
+      ]
+    },
+    {
+      "text": "The sound is resampled to 48 kHz.",
+      "src": [
+        "packages/audio-core/src/encoders/opus.ts resampleStereo 48000"
+      ]
+    },
+    {
+      "text": "A mono WAV becomes stereo; a WAV with more than two channels keeps the first two.",
+      "src": [
+        "apps/audio/src/encode/stereo.ts stereo",
+        "packages/audio-core/src/resample.ts remap"
+      ]
+    },
+    {
+      "text": "The sound inside is Opus, not Vorbis: check that your game engine or player plays Ogg Opus.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_ogg",
+        "general: Ogg Vorbis and Opus are different codecs"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Short sounds and loops",
+      "paragraphs": [
+        "Opus adds a few milliseconds of start-up samples. The Audio app writes their count into the file's header, as the Ogg Opus standard asks, and cuts the last page at the true end, so players that follow the standard play the exact length."
+      ],
+      "src": [
+        "packages/audio-core/src/encoders/ogg-mux.ts muxOpus",
+        "docs/spec/music.md › Audio, OpusHead with encoder pre-skip and EOS trimming",
+        "general: RFC 7845 pre-skip and end trimming"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "How small is the Ogg file?",
+      "a": "At 160 kbit/s it is about a ninth of a 16-bit stereo WAV at 44.1 kHz.",
+      "src": [
+        "general: PCM data rate",
+        "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG"
+      ]
+    },
+    {
+      "q": "Can I make Ogg Vorbis instead?",
+      "a": "No. The Audio app writes Ogg files with Opus inside.",
+      "src": [
+        "apps/audio/src/formats.ts FORMATS ogg"
+      ]
+    },
+    {
+      "q": "Why is Ogg Opus missing from Save As?",
+      "a": "Your browser has no Opus encoder that a web page can use. Save as MP3 or FLAC instead.",
+      "src": [
+        "apps/audio/src/formats.ts availableFormats, opusConfig",
+        "packages/audio-core/src/encoders/opus.ts supportsOpus"
+      ]
+    },
+    {
+      "q": "Can I keep a mono sound mono?",
+      "a": "Not as Ogg Opus: the Audio app writes it in stereo. WAV and FLAC keep mono.",
+      "src": [
+        "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG",
+        "packages/audio-core/src/wav.ts writeWav",
+        "packages/music-core/src/flac.ts encodeFlac 1 to 8 channels"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/ogg-to-wav",
+    "formats/wav",
+    "formats/ogg"
+  ]
+}
