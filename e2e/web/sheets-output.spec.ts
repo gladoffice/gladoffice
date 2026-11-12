@@ -4,9 +4,10 @@
 // dialog because the tests turn the File System Access API off.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import JSZip from 'jszip'
 import { PDFDocument } from 'pdf-lib'
-import { editor, fallbackFileApis, openFile, saveDownload } from './helpers'
+import { editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 
 type Prints = Window & { __prints?: string[] }
@@ -112,6 +113,41 @@ test('File › Export PDF saves one PDF page per print page', async ({ page }, t
   expect(text).toContain('Item 1')
   expect(text).toContain('Item 120')
   await expect(frame.locator('.status-msg')).toContainText('ledger.pdf')
+})
+
+test("Export PDF prints fixture 02's overflowing text on a second page across", async ({
+  page,
+}, testInfo) => {
+  // docs/spec/editors.md, Text running past the last column: the Fonts sheet has text in
+  // A and B only, but its long rows run on past B, so the printed range covers them and
+  // A4 cuts it in two pages across: A to C, then the columns with the rows' tails.
+  await openFile(page, resolve(repoRoot, 'fixtures/sheets/02-fonts-fills-borders.xlsx'))
+  const frame = await editor(page, 'sheets')
+  await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
+  await expect(frame.locator('.status-msg')).toContainText(/Workbook fully loaded|rows available/)
+  const next = page.waitForEvent('download')
+  await fileMenu(frame, /^Export PDF/)
+  const download = await next
+  const path = testInfo.outputPath('fonts.pdf')
+  await download.saveAs(path)
+  const bytes = await readFile(path)
+  expect((await PDFDocument.load(bytes)).getPageCount()).toBe(2)
+  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
+  const task = getDocument({ data: new Uint8Array(bytes), useSystemFonts: true, verbosity: 0 })
+  try {
+    const doc = await task.promise
+    const text = async (number: number) =>
+      (await (await doc.getPage(number)).getTextContent()).items
+        .map((item) => ('str' in item ? item.str : ''))
+        .join(' ')
+    expect(await text(1)).toContain('Brand style guide')
+    // the second page holds no cell of its own, only the tails of the long rows
+    const second = await text(2)
+    expect(second).toContain('dog')
+    expect(second).not.toContain('Calibri')
+  } finally {
+    await task.destroy()
+  }
 })
 
 test('Insert › Screenshot inserts the captured screen as a picture', async ({

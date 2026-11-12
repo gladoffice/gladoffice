@@ -2,7 +2,8 @@
 // @vitest-environment jsdom
 // The browser print pages (src/web/print-pages.ts): the print-html layout cut into
 // paper-size pages with their headers and footers, for Print and Export PDF.
-import { describe, expect, it } from 'vitest'
+import { FontCache } from '@univerjs/engine-render'
+import { beforeAll, describe, expect, it } from 'vitest'
 
 import {
   buildSheetPrintPayload,
@@ -105,6 +106,21 @@ function render(rows: number, overrides: Partial<EffectivePageSetup> = {}, merge
   const source = new DOMParser().parseFromString(request.html, 'text/html')
   return { request, pages: pages(buildPrintPages(source, request, measure)) }
 }
+
+// jsdom has no canvas: text measures 5.3px a character
+beforeAll(() => {
+  ;(FontCache as unknown as { _context: unknown })._context = {
+    font: '',
+    textBaseline: 'alphabetic',
+    measureText: (text: string) => ({
+      width: text.length * 5.3,
+      fontBoundingBoxAscent: 12,
+      fontBoundingBoxDescent: 3,
+      actualBoundingBoxAscent: 12,
+      actualBoundingBoxDescent: 3,
+    }),
+  }
+})
 
 describe('pageStarts', () => {
   it('pageStarts breaks pages where countPages counts them', () => {
@@ -212,6 +228,50 @@ describe('buildPrintPages', () => {
       null,
       null,
     ])
+  })
+
+  it('text running past the page prints its tail on the page to the right', () => {
+    // A and B are 300px; B1's 100 characters (530px) end at 300 + 4 + 530 = 834px, so the
+    // range runs on over C to F (64px each, to 856px). A4 portrait between 0.7in margins
+    // is 659px wide: A and B on the first page, C to F on the second.
+    const text = 'a'.repeat(100)
+    const sheet: PrintWorksheet = {
+      getLastRow: () => 0,
+      getLastColumn: () => 1,
+      getRowHeight: () => 20,
+      getColumnWidth: (column) => (column < 2 ? 300 : 64),
+      getMergedRanges: () => [],
+      getRange: ((row: number, column: number, numRows: number = 1, numColumns: number = 1) => {
+        const grid = Array.from({ length: numRows }, (_, r) =>
+          Array.from({ length: numColumns }, (_, c) =>
+            row + r === 0 && column + c === 1 ? text : '',
+          ),
+        )
+        return {
+          getDisplayValues: () => grid,
+          getValues: () => grid,
+          getCellStyleData: () => null,
+          getCellData: () => null,
+        }
+      }) as PrintWorksheet['getRange'],
+    }
+    const request = buildSheetPrintPayload(sheet, setup(), 'Book.pdf', 'Data')
+    const source = new DOMParser().parseFromString(request.html, 'text/html')
+    const printed = pages(buildPrintPages(source, request, measure))
+    expect(printed.length).toBe(2)
+    const window = (page: HTMLElement) => {
+      const box = page.querySelector<HTMLElement>('.sheet-page-window')!
+      return {
+        width: box.style.width,
+        shift: box.querySelector<HTMLElement>('.sheet-page-shift')?.style.marginLeft ?? '',
+      }
+    }
+    expect(window(printed[0]!)).toEqual({ width: '600px', shift: '' })
+    expect(window(printed[1]!)).toEqual({ width: '256px', shift: '-600px' })
+    // B1's text box reaches over C to F, so the second page shows its tail
+    const tail = printed[1]!.querySelector<HTMLElement>('.ov')!
+    expect(tail.textContent).toBe(text)
+    expect(tail.style.right).toBe(`${-round(256 * 0.75)}pt`)
   })
 
   it('paper size follows the orientation', () => {
