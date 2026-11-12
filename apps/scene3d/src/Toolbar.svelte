@@ -34,10 +34,9 @@
   let rendering = false
   let galleryLoaded = false
 
-  /** a gallery recipe's name: its key in the editor's strings, else as the gallery gives it */
+  /** a gallery recipe's name: its key in the editor's strings, else its id */
   function recipeName(entry: GalleryEntry): string {
-    const key = `recipe_${entry.id.replace(/[^a-z0-9]+/gi, '_')}`
-    return key in c.strings ? c.t(key as Key) : entry.name
+    return entry.nameKey in c.strings ? c.t(entry.nameKey as Key) : entry.id
   }
 
   function loadGallery() {

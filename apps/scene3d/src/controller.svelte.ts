@@ -76,6 +76,8 @@ export class SceneController {
   /** the outliner row being renamed */
   renaming = $state<string | null>(null)
   message = $state('')
+  /** recipe rebuilds under way */
+  building = $state(0)
   strings = $state.raw<Strings>(en)
   lang = $state('en')
   /** the document's name without its extension (pictures are named after it) */
@@ -498,6 +500,19 @@ export class SceneController {
       this.t('opChange'),
       drag ? `${id}:set:${Object.keys(params).join()}` : undefined,
     )
+  }
+
+  /**
+   * A recipe's parameter values: one rebuild, which may take a second or two (CSG), so a
+   * slider applies its value on release only and the panel shows it is building.
+   */
+  async setRecipeParams(id: string, params: Record<string, number>) {
+    this.building++
+    try {
+      await this.edit([{ op: 'set', id, params }], this.t('opChange'))
+    } finally {
+      this.building--
+    }
   }
 
   setMaterial(id: string, material: MaterialSpec, drag?: boolean) {

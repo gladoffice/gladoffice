@@ -16,7 +16,6 @@ import type {
   SceneSettings,
 } from '@gladoffice/scene3d-core/doc'
 import { saveModel } from '@gladoffice/scene3d-core/io'
-import * as recipeModule from '@gladoffice/scene3d-core/recipe'
 import { SceneView } from '@gladoffice/scene3d-core/view'
 import type { GizmoMode, OnTransform, ViewDirection } from '@gladoffice/scene3d-core/view'
 
@@ -91,11 +90,7 @@ export interface ViewOptions {
   onTransform: OnTransform
 }
 
-export interface GalleryEntry {
-  id: string
-  /** the English name */
-  name: string
-}
+export type { GalleryEntry } from '@gladoffice/scene3d-core/recipe'
 
 /* ---------- the calls into core ---------- */
 
@@ -127,20 +122,11 @@ export function recipeOf(doc: SceneDocLike, id: string): Recipe | undefined {
   return object?.userData?.gd?.recipe
 }
 
-/* the gallery (`./recipe`, implementer D): read by name until it lands */
-interface RecipeExports {
-  galleryList(): GalleryEntry[] | Promise<GalleryEntry[]>
-  loadGalleryRecipe(id: string): Promise<Recipe>
-}
-const recipes = recipeModule as unknown as Partial<RecipeExports>
-
-export const galleryList = async (): Promise<GalleryEntry[]> =>
-  (await recipes.galleryList?.()) ?? []
-export function loadGalleryRecipe(id: string): Promise<Recipe> {
-  if (!recipes.loadGalleryRecipe)
-    return Promise.reject(new Error('@gladoffice/scene3d-core/recipe has no gallery yet'))
-  return recipes.loadGalleryRecipe(id)
-}
+/* the gallery (`./recipe`), loaded when the Add menu first opens */
+const recipeModule = () => import('@gladoffice/scene3d-core/recipe')
+export const galleryList = async () => (await recipeModule()).galleryList()
+export const loadGalleryRecipe = async (id: string): Promise<Recipe> =>
+  (await recipeModule()).loadGalleryRecipe(id) as unknown as Promise<Recipe>
 
 /** OBJ or STL of the whole scene, through `./io`'s writers (each loaded on use) */
 export const exportModel = (doc: SceneDocLike, format: 'obj' | 'stl'): Promise<Uint8Array> =>

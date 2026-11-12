@@ -15,6 +15,8 @@
   const c = $derived(controller)
   const node = $derived(c.selected)
   const end = () => void c.endLive()
+  /** a recipe slider's value while it is dragged, applied on release */
+  let dragged = $state<{ id: string; param: string; value: number } | null>(null)
 
   const parts = [
     { part: 'position', key: 'position', step: 0.1 },
@@ -48,7 +50,7 @@
   }
 </script>
 
-<div class="s3-props">
+<div class="s3-props" aria-busy={c.building > 0}>
   <h2 class="s3-heading">{c.t('properties')}</h2>
   {#if c.selection.length > 1}
     <p class="s3-note">{c.t('manySelected', { n: c.selection.length })}</p>
@@ -106,17 +108,28 @@
       {@const recipe = c.recipe(n.id)!}
       <section aria-labelledby="s3-object">
         <h3 id="s3-object">{recipe.name || c.t('object')}</h3>
+        {#if c.building}<p class="s3-note" role="status">{c.t('building')}</p>{/if}
         {#each recipe.params ?? [] as param (param.id)}
           <NumberField
             label={param.label ?? param.id}
-            value={n.params?.[param.id] ?? param.value}
+            value={dragged?.id === n.id && dragged.param === param.id
+              ? dragged.value
+              : (n.params?.[param.id] ?? param.value)}
             min={param.min}
             max={param.max}
             step={param.step ?? (param.integer ? 1 : (param.max - param.min) / 100)}
             integer={param.integer}
             slider
-            onChange={(v, drag) => void c.setParams(n.id, { [param.id]: v }, drag)}
-            onEnd={end}
+            onChange={(v, drag) => {
+              // a rebuild can take seconds: a drag shows its value and builds on release
+              if (drag) dragged = { id: n.id, param: param.id, value: v }
+              else void c.setRecipeParams(n.id, { [param.id]: v })
+            }}
+            onEnd={() => {
+              const last = dragged
+              dragged = null
+              if (last) void c.setRecipeParams(last.id, { [last.param]: last.value })
+            }}
           />
         {/each}
       </section>

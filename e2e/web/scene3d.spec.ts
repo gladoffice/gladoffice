@@ -67,7 +67,6 @@ test('a GLB opens in the viewer and Edit in 3D editor opens it in the editor', a
 })
 
 test('a parametric table follows its width slider', async ({ page }) => {
-  test.fixme(true, 'needs the recipe gallery of ./recipe (feat/3d-recipe) merged into beta')
   const root = await newScene(page)
   await add(root, 'Table')
   const width = root.getByRole('slider', { name: 'Width', exact: true })
@@ -75,7 +74,9 @@ test('a parametric table follows its width slider', async ({ page }) => {
   await expect(width).toHaveAttribute('max', '3')
   const canvas = root.locator('.s3-viewport canvas')
   const before = await canvas.screenshot()
+  // the table rebuilds when the slider is released
   await width.fill('2.5')
+  await expect(root.locator('.s3-props')).toHaveAttribute('aria-busy', 'false')
   await expect.poll(async () => (await canvas.screenshot()).equals(before)).toBe(false)
   await expect(root.locator('.s3-props input[type="number"]').first()).toBeVisible()
   // one undo step brings the table back to its default width

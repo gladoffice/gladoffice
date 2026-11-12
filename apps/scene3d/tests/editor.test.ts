@@ -17,7 +17,7 @@ vi.mock('../src/core', async (importOriginal) => {
     createView: (_root: unknown, options: import('../src/core').ViewOptions) =>
       new FakeView(options),
     primitiveDefaults: (shape: string) => DEFAULTS[shape] ?? {},
-    galleryList: async () => [{ id: 'table', name: 'Table' }],
+    galleryList: async () => [{ id: 'table', nameKey: 'recipeTable' }],
     loadGalleryRecipe: async () => TABLE,
   }
 })
@@ -294,11 +294,15 @@ describe('3D editor', () => {
       ['Height', '0.3', '1.2', '0.01'],
     ])
     const steps = doc.steps
+    const builds = doc.builds.get(table!.id)
     for (const v of ['1.5', '2', '9']) {
       sliders[0]!.value = v
       sliders[0]!.dispatchEvent(new Event('input', { bubbles: true }))
       await settle()
     }
+    // a drag rebuilds nothing until it is released
+    expect(doc.builds.get(table!.id)).toBe(builds)
+    expect(doc.steps).toBe(steps)
     sliders[0]!.dispatchEvent(new Event('change', { bubbles: true }))
     await settle()
     expect(doc.steps).toBe(steps + 1)
@@ -307,7 +311,7 @@ describe('3D editor', () => {
     expect(doc.log.at(-1)!.ops).toEqual([
       { op: 'set', id: table!.id, params: { width: doc.describe()[0]!.params!.width } },
     ])
-    expect(doc.builds.get(table!.id)).toBeGreaterThan(1)
+    expect(doc.builds.get(table!.id)).toBe(builds! + 1)
   })
 
   it('a gizmo drag is one undo step', async () => {
