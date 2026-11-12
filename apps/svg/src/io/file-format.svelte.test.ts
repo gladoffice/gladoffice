@@ -123,13 +123,10 @@ describe('a circle stays a circle', () => {
     for (const [from, to] of drags) drawEllipse(editor, from, to, true)
     drawEllipse(editor, [20.5, 30.25], [90.5, 60.25], false)
 
+    // a Shift-drag sets ry to rx exactly, whatever the rounding of the drag
     const drawn = Object.values(editor.document.project.nodes)
-    expect(
-      drawn.some(
-        (node) =>
-          node.type === 'ellipse' && node.rx !== node.ry && Math.abs(node.rx - node.ry) < 1e-9,
-      ),
-    ).toBe(true)
+    const circles = drawn.filter((node) => node.type === 'ellipse' && node.rx === node.ry)
+    expect(circles).toHaveLength(drags.length)
     const saved = artwork(editor.document.project)
     expect(saved.match(/<circle /g)).toHaveLength(drags.length)
     expect(saved.match(/<ellipse /g)).toHaveLength(1)
