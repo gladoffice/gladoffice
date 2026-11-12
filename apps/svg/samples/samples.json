@@ -1,4 +1,437 @@
 {
   "version": 1,
-  "samples": []
+  "samples": [
+    {
+      "id": "svg-character-walker",
+      "name": "Walker in a scarf",
+      "tags": ["walk cycle", "character", "bones", "rig", "person", "scarf", "coat", "animation"],
+      "width": 600,
+      "height": 800,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["walking-club", "app-launch"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-reading-nook",
+      "name": "Reading nook",
+      "tags": ["armchair", "lamp", "reading", "books", "evening", "interior", "cozy"],
+      "width": 800,
+      "height": 600,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["book-club", "bookshop", "library-programme"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-logo-reveal-draw",
+      "name": "Logo reveal: line draw",
+      "tags": ["logo reveal", "monogram", "line drawing", "intro", "brand", "animation"],
+      "width": 800,
+      "height": 600,
+      "thumbTime": 2000,
+      "author": "Opus 5.5 medium",
+      "uses": ["brand-guidelines", "video-production", "product-launch"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-icons-interface",
+      "name": "Interface icons",
+      "tags": ["icons", "interface", "ui", "line icons", "app", "web"],
+      "width": 800,
+      "height": 544,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["saas-product", "app-launch", "developer-tools"],
+      "styles": ["monoline"]
+    },
+    {
+      "id": "svg-weather-loop",
+      "name": "Sun, cloud and rain",
+      "tags": ["weather", "sun", "cloud", "rain", "forecast", "loop"],
+      "width": 800,
+      "height": 600,
+      "thumbTime": 2700,
+      "author": "Opus 5.5 medium",
+      "uses": ["kids-app", "classroom-lesson", "travel-itinerary"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-pattern-grid-play",
+      "name": "Geometric grid pattern",
+      "tags": ["geometric", "pattern", "seamless", "circles", "squares", "modular"],
+      "width": 512,
+      "height": 512,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["design-studio", "brand-guidelines", "packaging-label"],
+      "styles": ["bauhaus", "geo-abstract"]
+    },
+    {
+      "id": "svg-character-dog-trot",
+      "name": "Trotting dog",
+      "tags": ["dog", "trot", "pet", "walk cycle", "character", "bones", "rig", "animation"],
+      "width": 800,
+      "height": 600,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["pet-shop", "veterinary-clinic", "pet-care"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-chart-kit",
+      "name": "Chart kit",
+      "tags": ["chart", "donut", "bar chart", "line chart", "progress", "infographic", "data"],
+      "width": 1200,
+      "height": 800,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["data-dashboard", "quarterly-review", "annual-report"]
+    },
+    {
+      "id": "svg-cargo-bike",
+      "name": "Cargo bike",
+      "tags": ["bicycle", "delivery", "parcels", "courier", "transport", "bike"],
+      "width": 800,
+      "height": 600,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["food-delivery", "transport-service", "bike-shop"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-bouncing-ball",
+      "name": "Bouncing ball",
+      "tags": ["ball", "bounce", "squash and stretch", "animation", "physics", "classic"],
+      "width": 1000,
+      "height": 500,
+      "thumbTime": 1000,
+      "author": "Opus 5.5 medium",
+      "uses": ["online-course", "classroom-lesson", "video-production"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-badge-stickers",
+      "name": "Price stickers",
+      "tags": ["sticker", "label", "price", "sale", "new", "tag", "badge"],
+      "width": 1200,
+      "height": 800,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["sale-promotion", "online-shop", "grand-opening"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-map-island-trail",
+      "name": "Island trail map",
+      "tags": ["map", "island", "trail", "hiking", "contours", "compass"],
+      "width": 1000,
+      "height": 1000,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["adventure-tours", "walking-club", "travel-itinerary"],
+      "styles": ["cartographic", "contour-lines"]
+    },
+    {
+      "id": "svg-character-robot-wave",
+      "name": "Waving robot",
+      "tags": ["robot", "wave", "hello", "character", "bones", "rig", "animation"],
+      "width": 600,
+      "height": 700,
+      "thumbTime": 1000,
+      "author": "Opus 5.5 medium",
+      "uses": ["kids-app", "customer-onboarding", "tech-conference"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-plant-shelf",
+      "name": "Plant shelf",
+      "tags": ["plants", "houseplants", "pots", "shelf", "garden", "green"],
+      "width": 800,
+      "height": 600,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["florist", "gardening", "homeware-store"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-loader-ring",
+      "name": "Ring spinner",
+      "tags": ["loader", "loading", "spinner", "ring", "progress", "wait"],
+      "width": 400,
+      "height": 400,
+      "thumbTime": 600,
+      "author": "Opus 5.5 medium",
+      "uses": ["saas-product", "app-launch", "developer-tools"],
+      "styles": ["minimalism"]
+    },
+    {
+      "id": "svg-icons-weather",
+      "name": "Weather icons",
+      "tags": ["icons", "weather", "line icons", "cloud", "sun", "rain", "forecast"],
+      "width": 544,
+      "height": 544,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "styles": ["monoline"]
+    },
+    {
+      "id": "svg-blossom-branch",
+      "name": "Blossom branch",
+      "tags": ["blossom", "cherry", "flowers", "spring", "branch", "petals"],
+      "width": 1000,
+      "height": 700,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["florist", "wedding-invitation", "cultural-festival"],
+      "styles": ["botanical"]
+    },
+    {
+      "id": "svg-icon-bell",
+      "name": "Ringing bell",
+      "tags": ["bell", "notification", "alert", "icon", "reminder", "animation"],
+      "width": 400,
+      "height": 400,
+      "thumbTime": 600,
+      "author": "Opus 5.5 medium",
+      "uses": ["social-app", "productivity-app", "app-launch"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-steps-path",
+      "name": "Five-step path",
+      "tags": ["steps", "process", "timeline", "roadmap", "infographic", "path"],
+      "width": 1200,
+      "height": 600,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["process-flow", "product-roadmap", "employee-onboarding"]
+    },
+    {
+      "id": "svg-pattern-terrazzo",
+      "name": "Terrazzo pattern",
+      "tags": ["terrazzo", "pattern", "seamless", "chips", "stone", "tile"],
+      "width": 512,
+      "height": 512,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["interior-design", "homeware-store", "packaging-label"],
+      "styles": ["terrazzo"]
+    },
+    {
+      "id": "svg-character-bear-hello",
+      "name": "Bear cub says hello",
+      "tags": ["bear", "wave", "hello", "cub", "character", "bones", "rig", "animation"],
+      "width": 600,
+      "height": 800,
+      "thumbTime": 1100,
+      "author": "Opus 5.5 medium",
+      "uses": ["preschool-daycare", "kids-app", "toy-shop"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-night-camp",
+      "name": "Night camp",
+      "tags": ["tent", "camping", "moon", "night", "outdoors", "hills"],
+      "width": 800,
+      "height": 600,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["campsite", "adventure-tours", "summer-camp"],
+      "styles": ["minimalism"]
+    },
+    {
+      "id": "svg-logo-reveal-blocks",
+      "name": "Logo reveal: pinwheel",
+      "tags": ["logo reveal", "logo", "pinwheel", "intro", "brand", "animation"],
+      "width": 800,
+      "height": 600,
+      "thumbTime": 1900,
+      "author": "Opus 5.5 medium",
+      "uses": ["brand-guidelines", "video-production", "grand-opening"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-icons-travel",
+      "name": "Travel icons",
+      "tags": ["icons", "travel", "line icons", "trip", "holiday", "transport"],
+      "width": 544,
+      "height": 416,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["travel-agency", "travel-itinerary", "hotel"],
+      "styles": ["monoline"]
+    },
+    {
+      "id": "svg-snowflakes",
+      "name": "Snowflakes",
+      "tags": ["snowflake", "winter", "snow", "christmas", "holiday", "frost"],
+      "width": 900,
+      "height": 900,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["holiday-greetings", "holiday-party", "seasonal-market"]
+    },
+    {
+      "id": "svg-icon-heart-pop",
+      "name": "Heart like",
+      "tags": ["heart", "like", "love", "favourite", "icon", "animation"],
+      "width": 400,
+      "height": 400,
+      "thumbTime": 900,
+      "author": "Opus 5.5 medium",
+      "uses": ["social-app", "dating-and-friendship", "creator-channel"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-badge-medals",
+      "name": "Achievement medals",
+      "tags": ["medal", "award", "gold", "silver", "bronze", "badge", "achievement"],
+      "width": 1200,
+      "height": 900,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["sports-awards", "reward-chart", "fitness-challenge"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-pour-over",
+      "name": "Pour-over coffee",
+      "tags": ["coffee", "pour over", "kettle", "brewing", "cafe", "drink"],
+      "width": 800,
+      "height": 600,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["cafe", "recipe", "food-blog"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-character-bird-flap",
+      "name": "Flapping songbird",
+      "tags": ["bird", "flying", "wings", "flap", "character", "bones", "rig", "animation"],
+      "width": 700,
+      "height": 600,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["nature-observation", "kids-app"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-map-city",
+      "name": "City district map",
+      "tags": ["map", "city", "streets", "river", "park", "pins"],
+      "width": 1200,
+      "height": 900,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["city-guide", "event-venue", "property-listing"],
+      "styles": ["cartographic"]
+    },
+    {
+      "id": "svg-loader-dots",
+      "name": "Bouncing dots loader",
+      "tags": ["loader", "loading", "spinner", "dots", "progress", "wait"],
+      "width": 400,
+      "height": 200,
+      "thumbTime": 300,
+      "author": "Opus 5.5 medium",
+      "uses": ["saas-product", "app-launch", "kids-app"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-icons-kitchen",
+      "name": "Kitchen icons",
+      "tags": ["icons", "kitchen", "cooking", "duotone", "utensils", "food"],
+      "width": 544,
+      "height": 544,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["recipe", "cooking-class", "restaurant"]
+    },
+    {
+      "id": "svg-pattern-scallop-waves",
+      "name": "Scallop waves pattern",
+      "tags": ["waves", "scales", "pattern", "seamless", "indigo", "japanese"],
+      "width": 512,
+      "height": 512,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["tea-house", "packaging-label", "heritage-culture"]
+    },
+    {
+      "id": "svg-icon-check-success",
+      "name": "Success check",
+      "tags": ["check mark", "success", "done", "confirm", "icon", "animation"],
+      "width": 400,
+      "height": 400,
+      "thumbTime": 1150,
+      "author": "Opus 5.5 medium",
+      "uses": ["saas-product", "order-booking-form", "customer-onboarding"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-funnel-pyramid",
+      "name": "Funnel and pyramid",
+      "tags": ["funnel", "pyramid", "levels", "percent", "infographic", "chart"],
+      "width": 1200,
+      "height": 700,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["marketing-plan", "sales-proposal", "market-research"]
+    },
+    {
+      "id": "svg-empty-box",
+      "name": "Empty box",
+      "tags": ["empty state", "box", "paper plane", "isometric", "interface", "nothing here"],
+      "width": 640,
+      "height": 480,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["saas-product", "app-launch", "productivity-app"],
+      "styles": ["isometric"]
+    },
+    {
+      "id": "svg-loader-shape-shift",
+      "name": "Shape-shifting loader",
+      "tags": ["loader", "loading", "morph", "shapes", "geometry", "progress"],
+      "width": 400,
+      "height": 400,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["saas-product", "app-launch", "kids-app"],
+      "styles": ["flat-vector"]
+    },
+    {
+      "id": "svg-pictogram-grid",
+      "name": "Pictogram grid",
+      "tags": ["pictogram", "isotype", "people", "percent", "infographic", "icons"],
+      "width": 1200,
+      "height": 900,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["impact-report", "market-research", "public-health"],
+      "styles": ["isotype"]
+    },
+    {
+      "id": "svg-badge-rosette",
+      "name": "Prize rosette",
+      "tags": ["rosette", "award", "prize", "winner", "ribbon", "badge"],
+      "width": 600,
+      "height": 720,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["student-award", "sports-awards", "employee-recognition"]
+    },
+    {
+      "id": "svg-pattern-leaf-toss",
+      "name": "Leaf toss pattern",
+      "tags": ["leaves", "pattern", "seamless", "autumn", "botanical", "nature"],
+      "width": 512,
+      "height": 512,
+      "thumbTime": 0,
+      "author": "Opus 5.5 medium",
+      "uses": ["gardening", "florist", "packaging-label"],
+      "styles": ["botanical"]
+    }
+  ]
 }
