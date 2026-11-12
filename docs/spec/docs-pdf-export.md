@@ -33,8 +33,8 @@ visible progress:
   ready" dialog asks for one click (shell.md, Long actions); its Save file button is
   focused.
 
-Acceptance (`e2e/web/docs-export-progress.spec.ts`, Chromium with CPU throttling; the
-first three in Firefox without it): the tests listed in shell.md, Long actions, and
+Acceptance (`e2e/web/docs-export-progress.spec.ts`; the progress tests need CPU
+throttling and run in Chromium only, the others in every engine): the tests listed in shell.md, Long actions, and
 `Docs File menu exports each write a file of their own type` (PDF, page images, both
 HTML formats, EPUB). Unit (`apps/docs/tests/docs-pdf-export.test.ts`):
 `a second export request joins the running one and starts nothing new`,
