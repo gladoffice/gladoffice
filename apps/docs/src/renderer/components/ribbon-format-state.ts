@@ -42,6 +42,8 @@ export interface RibbonFormatState {
   imageHeightPx: number | null
   imageFlipH: boolean
   imageFlipV: boolean
+  /** the selected picture is a 3D picture (docs/spec/docs-model3d.md) */
+  imageModel3d: boolean
   imageHasDocxIndex: boolean
   /** document position of the selected picture: per-picture UI state keys on it */
   imageKey: number | null
@@ -118,6 +120,7 @@ export const EMPTY_FORMAT_STATE: RibbonFormatState = {
   imageHeightPx: null,
   imageFlipH: false,
   imageFlipV: false,
+  imageModel3d: false,
   imageHasDocxIndex: false,
   imageKey: null,
   textboxSelected: false,
@@ -315,6 +318,7 @@ export function computeFormatState(
     imageHeightPx: num(protAttrs.imageHeightPx),
     imageFlipH: !!protAttrs.imageFlipH,
     imageFlipV: !!protAttrs.imageFlipV,
+    imageModel3d: imageSelected && !!protAttrs.model3d,
     imageHasDocxIndex: protAttrs.docxIndex != null,
     imageKey: imageSelected ? editor.state.selection.from : null,
     textboxSelected: Array.isArray(protAttrs.textboxes) && protAttrs.textboxes.length > 0,

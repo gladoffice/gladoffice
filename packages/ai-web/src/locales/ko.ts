@@ -65,6 +65,7 @@ export default {
   editor_design: '디자인, 웹사이트, 앱',
   editor_code: '코드 및 텍스트',
   editor_music: '음악',
+  editor_svg: 'SVG',
   rememberDesktop: '시스템 키체인에 내 키 기억하기',
   rememberNoteDesktop:
     '선택 안 함: 메모리에만 보관되며 GladOffice를 닫거나 이 창을 새로고침하면 지워집니다. 선택함: 키를 지울 때까지 시스템 키체인(macOS는 Keychain, Windows는 자격 증명 관리자, Linux는 Secret Service)에 저장됩니다. 공유 키는 절대 사용하지 마세요.',

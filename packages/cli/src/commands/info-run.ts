@@ -67,6 +67,8 @@ async function describe(path: string, ext: string, password?: string): Promise<D
       return describeMusic(path)
     case 'glad':
       return describeGlad(path)
+    case 'svg':
+      return describeSvg(path)
     default:
       throw new CliError(EXIT.usage, `unsupported file type: .${ext}`, undefined, {
         reason: 'unsupported',
@@ -180,5 +182,16 @@ async function describeGlad(path: string): Promise<Description> {
       height: doc.height,
       pages: doc.pages.length,
     },
+  }
+}
+
+/** An `.svg` as the SVG editor opens it (docs/spec/svg-editor.md, AI: Outside agents). */
+async function describeSvg(path: string): Promise<Description> {
+  const { drawingSummary, openDrawing } = await import('../formats/svg')
+  const drawing = await openDrawing(readInput(path), path)
+  const s = drawingSummary(drawing.project)
+  return {
+    headline: `SVG drawing, ${s.width}×${s.height} px, ${s.layers} layer(s), ${s.bones} bone(s), ${s.tracks} track(s)`,
+    fields: { ...s, editor_model: drawing.fromMetadata },
   }
 }

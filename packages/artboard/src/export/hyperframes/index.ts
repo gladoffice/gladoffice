@@ -5,7 +5,9 @@
 import { hasChart, loadChartRenderer } from '../../chart/render'
 import { collectFonts, embeddedFontCss } from '../../fonts/embed'
 import { documentText } from '../../layout/direction'
-import type { ArtboardDocument } from '../../types'
+import type { ArtboardDocument, Page } from '../../types'
+import { captionMeasurer } from '../video/captions'
+import { captionFontPage } from './captions'
 import { documentLanguage } from '../../../../templates/scripts/detect-lang.mjs'
 import { inlineBlobImages } from '../html/bundle'
 import { renderPageMarkup } from '../html/render'
@@ -25,7 +27,9 @@ export async function exportHyperFrames(
 ): Promise<HyperFramesExport> {
   if (source.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
   const doc = await inlineBlobImages(source)
-  const embedded = await collectFonts(doc.pages)
+  // the caption font, with the glyphs the captions draw (docs/spec/video.md, 10)
+  const captionFonts = captionFontPage(doc)
+  const embedded = await collectFonts(captionFonts ? [...doc.pages, captionFonts] : doc.pages)
   const fonts = new Map<string, Uint8Array>()
   for (const f of embedded.fonts) fonts.set(`fonts/${f.path}`, f.bytes)
   for (const l of embedded.licenses) fonts.set(`fonts/${l.path}`, l.bytes)
@@ -34,6 +38,20 @@ export async function exportHyperFrames(
     fontCss: embeddedFontCss(embedded.fonts, (f) => `fonts/${f.path}`),
     lang: documentLanguage(documentText(doc), uiLang).lang,
     ...(perPage ? { perPage } : {}),
+    ...(captionFonts
+      ? {
+          caption: {
+            markup: (page: Page) =>
+              renderPageMarkup(
+                { ...doc, pages: [page] },
+                0,
+                () => null,
+                (u) => u,
+              ),
+            measurer: await captionMeasurer(doc),
+          },
+        }
+      : {}),
   })
   const zip = zipComposition(c, fonts)
   return {

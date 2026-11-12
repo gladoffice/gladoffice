@@ -15,6 +15,8 @@ import { planVideo, pageTexts, type PlannedPage, type VideoPlan } from '../video
 import { decodeDataUrl, extractAssets } from '../html/assets'
 import { sceneMotion, seconds, transitionCss, type ElementWindow, type Lossy } from './motion'
 import { compositionSounds, mediaWindow, stepStarts } from './sounds'
+import { captionClips, captionsVtt, cueClips } from './captions'
+import type { LineMeasurer } from '../../keep/fit'
 
 /** ms a page of a deck or design without its own time stays (the Export dialog's default) */
 const PER_PAGE = 5000
@@ -43,6 +45,8 @@ export interface Composition {
   /** what CSS keyframes could not carry, exported at its end state (for the notice) */
   lossy: LossyItem[]
   plan: VideoPlan
+  /** the captions as WebVTT on the composition's clock (`captions.vtt`; docs/spec/video.md, 10) */
+  vtt?: string
 }
 
 export interface CompositionOptions {
@@ -57,6 +61,8 @@ export interface CompositionOptions {
   lang?: string
   /** ms a page without its own time stays (decks and designs) */
   perPage?: number
+  /** a video's captions: a page drawn as the HTML export draws it, the measurer laying them out */
+  caption?: { markup: (page: Page) => string; measurer?: LineMeasurer }
 }
 
 /** each element's nearest timed ancestor or itself, by id */
@@ -238,6 +244,12 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
     ]
     clips.push(`<audio ${attrs.join(' ')}></audio>`)
   })
+  // the captions, one clip per cue above the scenes (docs/spec/video.md, 10)
+  const cues = cueClips(doc, plan)
+  if (opts.caption)
+    clips.push(
+      ...captionClips(doc, cues, opts.caption.markup, plan.pages.length + 1, opts.caption.measurer),
+    )
   const html = `<!doctype html>
 <html lang="${esc(opts.lang ?? 'en')}">
 <head>
@@ -263,15 +275,17 @@ ${clips.join('\n')}
 </body>
 </html>
 `
-  return { html, media, lossy, plan }
+  const vtt = captionsVtt(cues)
+  return { html, media, lossy, plan, ...(vtt ? { vtt } : {}) }
 }
 
 /** the composition and its files as a zip */
 export function zipComposition(
-  c: Pick<Composition, 'html' | 'media'>,
+  c: Pick<Composition, 'html' | 'media' | 'vtt'>,
   fonts = new Map<string, Uint8Array>(),
 ): Uint8Array {
   const entries: Record<string, Uint8Array> = { 'index.html': strToU8(c.html) }
+  if (c.vtt) entries['captions.vtt'] = strToU8(c.vtt)
   for (const [path, bytes] of c.media) entries[path] = bytes
   for (const [path, bytes] of fonts) entries[path] = bytes
   return zipSync(entries, { level: 6 })

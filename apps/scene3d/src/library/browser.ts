@@ -20,13 +20,16 @@ export interface LibraryBrowserOptions {
   /** the element the browser covers (positioned: the browser is `position: absolute`) */
   target: HTMLElement
   strings: LibraryStrings
-  /** the interface language (numbers; model names once translated) */
+  /**
+   * the interface language (numbers, model names and tags); read again when it changes
+   * (a getter over reactive state follows a live switch, with `strings`)
+   */
   lang: string
   /** the chosen model and its GLB; the browser closes once this returns or resolves */
   onPick: (entry: ModelEntry, bytes: Uint8Array) => void | Promise<void>
   onClose: () => void
-  /** the catalogue (tests pass their own); `loadCatalogue` by default */
-  load?: () => Promise<ModelCatalogue>
+  /** the catalogue in a language (tests pass their own); `loadCatalogue` by default */
+  load?: (lang: string) => Promise<ModelCatalogue>
   /** the GLB and probe requests (tests pass their own); `fetch` by default */
   fetcher?: Fetcher
 }
@@ -39,12 +42,16 @@ export function openLibraryBrowser(options: LibraryBrowserOptions): { close: () 
     void unmount(component)
     options.onClose()
   }
-  const lang: Lang = isLang(options.lang) ? options.lang : normalizeLang(options.lang)
   const component = mount(LibraryBrowser, {
     target: options.target,
     props: {
-      strings: options.strings,
-      lang,
+      // getters, so a live language switch reaches the open browser
+      get strings() {
+        return options.strings
+      },
+      get lang(): Lang {
+        return isLang(options.lang) ? options.lang : normalizeLang(options.lang)
+      },
       load: options.load ?? loadCatalogue,
       ...(options.fetcher ? { fetcher: options.fetcher } : {}),
       onPick: options.onPick,
@@ -89,8 +96,13 @@ export function openLibrary(controller: LibraryHost, options: OpenLibraryOptions
   if (!target || opened) return
   opened = openLibraryBrowser({
     target,
-    strings: controller.strings,
-    lang: controller.lang,
+    // the editor's state: a live language switch reloads the names
+    get strings() {
+      return controller.strings
+    },
+    get lang() {
+      return controller.lang
+    },
     onPick: async (entry, bytes) => {
       await controller.idle()
       const id = await addLibraryModel(controller.doc, entry, bytes, options.at?.() ?? [0, 0, 0], {

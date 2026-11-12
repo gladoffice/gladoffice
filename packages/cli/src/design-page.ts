@@ -133,6 +133,8 @@ async function composition(
     scene: (i, fileFor) => renderPageMarkup(doc, i, () => null, fileFor),
     fontCss,
     lang: documentLanguage(documentText(doc), 'en').lang,
+    // a video's captions, a clip per cue (docs/spec/video.md, 10)
+    caption: { markup: (page) => renderPageMarkup({ ...doc, pages: [page] }, 0, () => null) },
   })
   return { zip: toBase64(zipComposition(c)), lossy: c.lossy }
 }

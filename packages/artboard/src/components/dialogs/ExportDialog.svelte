@@ -175,6 +175,14 @@
   let perPage = $state<'3' | '5' | '8' | '10'>('5')
   /** Sound (docs/spec/video.md, 4): null follows the document (on when it has any sound) */
   let soundChoice = $state<boolean | null>(null)
+  /** Captions (docs/spec/video.md, 10): null follows the document (on when it has any) */
+  let captionsChoice = $state<boolean | null>(null)
+  /** Subtitle file: also save the captions as an .srt beside the video (off by default) */
+  let subtitleFile = $state(false)
+  const hasCaptions = $derived(
+    doc.kind === 'video' && !!doc.captions?.cues.some((c) => c.text.trim()),
+  )
+  const captionsOn = $derived(hasCaptions && (captionsChoice ?? true))
   let videoAbort: AbortController | null = null
   /** frames done while a video is made */
   let frames = $state<{ done: number; total: number; realtime: boolean } | null>(null)
@@ -207,6 +215,7 @@
     perPage: Number(perPage) * 1000,
     pages: videoPages,
     sound: format === 'video' && soundOn,
+    captions: captionsOn,
   })
   /** the video's length, frames and size, as the options stand */
   const summary = $derived.by(() => {
@@ -445,6 +454,12 @@
           onProgress: (done, total, realtime) => (frames = { done, total, realtime }),
         })
         saved = await save(out.blob, `${name}.${out.ext}`)
+        // the captions as a subtitle file beside it (docs/spec/video.md, 10)
+        if (saved && format === 'video' && hasCaptions && subtitleFile) {
+          const { captionsFile, SUBTITLE_TYPES } = await import('../../video/subtitles')
+          const srt = new Blob([captionsFile(doc, 'srt')], { type: SUBTITLE_TYPES.srt })
+          await save(srt, `${name}.srt`)
+        }
         if (saved) {
           toast(videoNotice(out.notes, out.simplified, out.skipped, out.ext), { duration: 8000 })
           close()
@@ -720,6 +735,45 @@
             <Icon icon={Check} size={12} strokeWidth={3} />
           </span>
         </label>
+      {/if}
+      {#if hasCaptions}
+        <label class="flex cursor-pointer select-none items-center justify-between">
+          <span class={LABEL}>{t('Captions')}</span>
+          <input
+            type="checkbox"
+            class="sr-only"
+            checked={captionsOn}
+            onchange={(e) => (captionsChoice = e.currentTarget.checked)}
+            data-testid="export-captions"
+          />
+          <span
+            aria-hidden="true"
+            class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {captionsOn
+              ? 'border-brand-600 bg-brand-600 text-on-brand'
+              : 'border-ink-300 bg-surface text-transparent'}"
+          >
+            <Icon icon={Check} size={12} strokeWidth={3} />
+          </span>
+        </label>
+        {#if format === 'video'}
+          <label class="flex cursor-pointer select-none items-center justify-between">
+            <span class={LABEL}>{t('Subtitle file (.srt)')}</span>
+            <input
+              type="checkbox"
+              class="sr-only"
+              bind:checked={subtitleFile}
+              data-testid="export-subtitles"
+            />
+            <span
+              aria-hidden="true"
+              class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {subtitleFile
+                ? 'border-brand-600 bg-brand-600 text-on-brand'
+                : 'border-ink-300 bg-surface text-transparent'}"
+            >
+              <Icon icon={Check} size={12} strokeWidth={3} />
+            </span>
+          </label>
+        {/if}
       {/if}
       {#if summary}
         <p class="text-[11px] leading-relaxed text-ink-400" data-video-summary>

@@ -29,10 +29,14 @@ function renderNode(
 export function exportStaticSvg(
   project: Project,
   timeMs?: number,
-  options: { metadata?: string } = {},
+  options: { metadata?: string; setupPose?: boolean } = {},
 ): string {
-  // The pose at the playhead: tracks sampled and bone matrices folded in, as on the canvas.
-  const sampledProject = timeMs === undefined ? project : displayProjectAt(project, timeMs)
+  // The pose at the playhead: tracks sampled and bone matrices folded in, as on the canvas
+  // (`setupPose`: Design mode, bones in the setup pose).
+  const sampledProject =
+    timeMs === undefined
+      ? project
+      : displayProjectAt(project, timeMs, undefined, { setupPose: options.setupPose })
   const context = createSvgSerializationContext(sampledProject, { includeHidden: true })
   const definitions = serializeGradientDefinitions(context)
   const content = sampledProject.rootIds.map((id) => renderNode(id, context, new Set())).join('')

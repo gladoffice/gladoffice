@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The 3D model ops of the design catalog (docs/spec/scene3d-embed.md, AI and outside
- * agents): add a GLB as a 3D model, and set its camera. DOM-free: the model is framed from
+ * agents): add a GLB as a 3D model, set its camera, and make it turn on the web. DOM-free: the model is framed from
  * its GLB's bounds; the editor draws the poster when it shows the element.
  */
 import { z } from 'zod'
@@ -58,6 +58,19 @@ export const MODEL3D_OP_SCHEMAS = {
     .describe(
       "Set a 3D model's orbit camera: a view frames the model, then the numbers given change it (one undo step)",
     ),
+  setModel3dInteractive: z
+    .object({
+      op: z.literal('setModel3dInteractive'),
+      id: elementId,
+      interactive: z.boolean().describe('Interactive on the web: the exported website turns it'),
+      autoRotate: z
+        .boolean()
+        .optional()
+        .describe('with interactive: it turns by itself on the web (default false)'),
+    })
+    .describe(
+      'Make a 3D model turn in the exported website (drag, pinch, arrow keys) or be its picture only; the website folder carries the model and a small viewer (one undo step)',
+    ),
 } as const
 
 type Model3dOp = {
@@ -92,6 +105,13 @@ export function applyModel3dOp(doc: ArtboardDocument, op: Model3dOp): OpRecord {
   }
   const { el } = element(doc, op.id)
   if (el.type !== 'model3d') throw new OpError(`"${op.id}" is a ${el.type}, not a 3D model`)
+  if (op.op === 'setModel3dInteractive') {
+    if (op.interactive) el.interactive = true
+    else delete el.interactive
+    if (op.interactive && op.autoRotate) el.autoRotate = true
+    else if (!op.interactive || op.autoRotate === false) delete el.autoRotate
+    return { op: op.op, id: el.id }
+  }
   const { view, azimuth, elevation, distance, fov, target } = op
   let camera = view
     ? fitCamera(el.bounds, el.width / el.height, view === 'reset' ? 'threeQuarter' : view)

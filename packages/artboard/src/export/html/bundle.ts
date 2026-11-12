@@ -491,10 +491,27 @@ export async function exportHtml(
     return new Blob([singleHtmlFile(files, htmlPageFiles(doc, kind))], { type: 'text/html' })
   }
   const entries: Record<string, Uint8Array> = {}
-  for (const [path, data] of folderHtmlFiles(files))
+  for (const [path, data] of folderHtmlFiles(await withLiveModels(files, doc)))
     entries[path] = typeof data === 'string' ? strToU8(data) : data
   const zip = zipSync(entries, { level: 6 })
   return new Blob([zip as BlobPart], { type: 'application/zip' })
+}
+
+/**
+ * The folder's interactive 3D models turn (docs/spec/scene3d-embed.md, Live 3D on exported
+ * websites); the viewer and its exporter load only when there is one.
+ */
+async function withLiveModels(
+  files: Map<string, string | Uint8Array>,
+  doc: ArtboardDocument,
+): Promise<Map<string, string | Uint8Array>> {
+  const { interactiveModels, withModelViewer } = await import('../../model3d/site/export')
+  if (!interactiveModels(doc).length) return files
+  const { viewerScript } = await import('../../model3d/site/asset')
+  return withModelViewer(files, doc, {
+    script: await viewerScript(),
+    label: (lang) => textIn(lang, '3D model'),
+  })
 }
 
 /** External styles and scripts for the downloadable website folder. */

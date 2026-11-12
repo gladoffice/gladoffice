@@ -16,6 +16,7 @@ import { frameCount, frameTime, videoAt, type VideoPlan } from './plan'
 import { frameScene, type PageInput } from './scene'
 import type { FrameSink } from './encoder'
 import type { AudioJob } from './audio-mix'
+import { captionFrames, drawCaption, type CaptionSpan } from './caption-frames'
 
 export interface VideoJob {
   plan: VideoPlan
@@ -29,6 +30,8 @@ export interface VideoJob {
   texts: [string, string][][]
   /** the sound track (docs/spec/video.md, 4); absent: a video without sound */
   audio?: AudioJob
+  /** captions burned in over the scenes (docs/spec/video.md, 10), on the export's clock */
+  captions?: CaptionSpan[]
 }
 
 /** where pages come from: rendered on the page's main thread, kept until released */
@@ -37,6 +40,8 @@ export interface PageSource {
   /** a sampled layer of a page as the player shows it `local` ms into the page */
   sample(planIndex: number, layer: number, local: number): Promise<Picture | null>
   release(planIndex: number): void
+  /** a caption's picture over the whole frame, output px (docs/spec/video.md, 10) */
+  caption?(cue: number): Promise<Picture | null>
 }
 
 /** a playing clip's frames by time (Mediabunny's decoder), or none when it cannot decode */
@@ -180,6 +185,10 @@ export async function runFrames(
     source.release(i)
   }
 
+  const captions =
+    job.captions?.length && source.caption
+      ? captionFrames(job.captions, (cue) => source.caption!(cue))
+      : null
   const total = frameCount(job.plan, job.fps)
   let since = performance.now()
   try {
@@ -214,6 +223,8 @@ export async function runFrames(
         }
       }
       drawFrame(ctx, scene, (i) => loaded.get(i)!.drawn, scratch)
+      const caption = await captions?.at(t)
+      if (caption) drawCaption(ctx, caption)
       await sink.add(n)
       hooks.onProgress(n + 1, total)
       if (hooks.yieldEvery && performance.now() - since > hooks.yieldEvery) {
@@ -222,6 +233,7 @@ export async function runFrames(
       }
     }
   } finally {
+    captions?.close()
     for (const i of [...loaded.keys()]) release(i)
     // pages still on their way are let go when they arrive
     for (const [i, p] of loading) void p.then(() => release(i)).catch(() => undefined)

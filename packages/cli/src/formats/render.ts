@@ -65,7 +65,9 @@ export async function renderToPngs(
         suggestion:
           ext === 'docx' || ext === 'xlsx'
             ? 'Word and Excel pages are laid out by the GladOffice app: export the document to PDF there, then render the PDF; for the content run `gladoffice docs read` or `gladoffice sheet read`'
-            : 'export the document to PDF in the GladOffice app, then render the PDF',
+            : ext === 'svg'
+              ? 'an SVG is already a picture: open it in a browser, or run `gladoffice svg read` for its layers'
+              : 'export the document to PDF in the GladOffice app, then render the PDF',
       },
     )
   }

@@ -67,6 +67,7 @@ export default {
   editor_design: 'Designs, Websites und Apps',
   editor_code: 'Code und Text',
   editor_music: 'Musik',
+  editor_svg: 'SVG',
   rememberDesktop: 'Schlüssel im System-Schlüsselbund merken',
   rememberNoteDesktop:
     'Nicht aktiviert: nur im Arbeitsspeicher, gelöscht beim Schließen von GladOffice oder Neuladen dieses Fensters. Aktiviert: im System-Schlüsselbund gespeichert (Keychain unter macOS, Anmeldeinformationsverwaltung unter Windows, Secret Service unter Linux), bis Sie den Schlüssel löschen. Verwenden Sie niemals einen gemeinsam genutzten Schlüssel.',

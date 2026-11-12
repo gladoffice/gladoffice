@@ -552,4 +552,8 @@ export default {
   'bones.ikDrivenTrack':
     'Risolto dall’IK: questa traccia di rotazione viene ignorata finché il vincolo esiste',
   'bones.showBones': 'Mostra ossa',
+  'bones.load.malformedBones': '“project.bones” non valido ignorato.',
+  'bones.load.malformedBone': 'Osso “{id}” non valido ignorato.',
+  'bones.load.malformedIk': '“project.ik” non valido ignorato.',
+  'bones.load.malformedIkConstraint': 'Vincolo IK {index} non valido ignorato.',
 } satisfies Record<EnglishKey, string>

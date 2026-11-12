@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { Box, Check, Replace, Rotate3d, ScanEye } from 'lucide'
+  import { Box, Check, Globe, Replace, Rotate3d, ScanEye } from 'lucide'
   import type { Model3dElement } from '../types'
   import { t } from '../i18n'
   import type { MessageKey } from '../i18n/en'
@@ -16,7 +16,7 @@
 
   /**
    * The 3D model toolbar (docs/spec/scene3d-embed.md, Insert and properties): Turn, the
-   * views, Replace model and Edit in 3D editor.
+   * views, On the web (Live 3D on exported websites), Replace model and Edit in 3D editor.
    */
   let { el }: { el: Model3dElement } = $props()
 
@@ -35,6 +35,15 @@
         e.camera = fitCamera(e.bounds, e.width / e.height, view === 'reset' ? 'threeQuarter' : view)
     })
   }
+
+  /** Interactive on the web and Turn by itself: one undo step each */
+  const setWeb = (field: 'interactive' | 'autoRotate', on: boolean) =>
+    editor.updateElements([el.id], (e) => {
+      if (e.type !== 'model3d') return
+      if (on) e[field] = true
+      else delete e[field]
+      if (field === 'interactive' && !on) delete e.autoRotate
+    })
 
   let input = $state<HTMLInputElement>()
   const replace = async (file: File) => {
@@ -88,6 +97,37 @@
           }}>{t(label)}</button
         >
       {/each}
+    </div>
+  {/snippet}
+</Popover>
+<Popover width={240}>
+  {#snippet trigger(open)}
+    <IconBtn label={t('On the web|3D model')} active={open || !!el.interactive} data-model3d-web>
+      <Icon icon={Globe} size={15} />
+    </IconBtn>
+  {/snippet}
+  {#snippet children()}
+    <div class="flex flex-col gap-2 p-3 text-sm text-ink-700">
+      <label class="flex cursor-pointer items-center gap-2">
+        <input
+          type="checkbox"
+          class="cursor-pointer"
+          data-model3d-interactive
+          checked={!!el.interactive}
+          onchange={(e) => setWeb('interactive', e.currentTarget.checked)}
+        />{t('Interactive on the web')}</label
+      >
+      {#if el.interactive}
+        <label class="flex cursor-pointer items-center gap-2">
+          <input
+            type="checkbox"
+            class="cursor-pointer"
+            data-model3d-autorotate
+            checked={!!el.autoRotate}
+            onchange={(e) => setWeb('autoRotate', e.currentTarget.checked)}
+          />{t('Turn by itself')}</label
+        >
+      {/if}
     </div>
   {/snippet}
 </Popover>

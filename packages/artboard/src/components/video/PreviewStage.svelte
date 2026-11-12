@@ -12,6 +12,7 @@
   import { pageHeight } from '../../utils/pages'
   import { previewAudio } from '../../video/preview-audio'
   import StageScene from './StageScene.svelte'
+  import CaptionLayer from './CaptionLayer.svelte'
   import { timeline } from './state.svelte'
 
   /**
@@ -142,6 +143,7 @@
           {animation}
         />
       {/key}
+      <CaptionLayer {doc} time={timeline.playhead} {scale} />
     </div>
   {/if}
 </div>
