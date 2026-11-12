@@ -208,6 +208,7 @@ needs to undo itself (inverse operations, or the detached object for a removal).
 
 The animation operations (`key`, `unkey`, `retime`, `clip`, `clipRemove`, `duration`) are
 in Phase 2: animation.
+The modelling operations (`mesh`, `boolean`) are in Phase 2: modelling.
 
 `add`'s `node` is one of:
 
@@ -1003,16 +1004,33 @@ stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpa
   | Recalculate normals (`recalcNormals`) | turns each linked part (of the selection, or every part) that encloses a negative volume inside out                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
   | Shading (`shade`)                     | `smooth: true` or `false` for the whole mesh                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
-- **Boolean** is an object-mode command between two mesh nodes: union, subtract or
-  intersect through the CSG module (`./recipe`'s), giving one mesh node. It belongs to
-  `./recipe` (its acceptance test stays a `test.todo` in `tests/mesh.test.ts` until it
-  is wired there).
+- **Plain mesh nodes.** There is no node kind of its own for an edited mesh: a plain mesh
+  is a `model` node, and its meshes are its **parts**, numbered depth first from 0 (the
+  node itself when it is a mesh, then the meshes under it, never those of another node;
+  `meshParts(object)` of `./doc`). A primitive is one part; a recipe becomes one mesh
+  before it is edited: its parts are merged in the node's space, a material group per
+  part (one material when they share it), and the node keeps its object, name, transform
+  and id. The node's sizes or recipe parameters stop applying, which the editor says in a
+  notice before edit mode opens. Skinned, morphing and instanced meshes are not edited.
+- **Boolean** is an object-mode command between two mesh nodes (primitives, recipes or
+  models), the operation `boolean` (`a`, `b`, `mode`: `union`, `subtract` (b from a) or
+  `intersect`): both are taken into `a`'s space (every part, with its transform), joined
+  by `./recipe`'s CSG module (`src/recipe/csg.ts`, `applyCsg`, imported only by the first
+  boolean), read back as polygons when the edit mesh can hold the result, and `a`
+  becomes a plain mesh node holding it with `a`'s first material; `b` is removed. One undo
+  step; an empty result (no overlap for intersect) is refused.
 - **Operations.** Edit mode's changes reach the document as one operation, `mesh`
-  (`id`, `edit`), with `edit = { tool, params?, selection }` (plain JSON), applied
-  by `applyMeshEdit(geometry, edit) → { geometry, mesh, selection }` of `./mesh` (loaded
-  on use by `./doc`): it reads the edit mesh, runs the tool and writes a new geometry,
-  leaving the old one untouched, so undo puts the old geometry back. A refused edit
-  throws `MeshEditRejected` (`code`, the reason, and the tool's `usage` for the AI).
+  (`id`, `part?`, `edit?`), with `edit = { tool, params?, selection }` (plain JSON), applied
+  by `applyMeshEdit(geometry, edit) → { geometry, mesh, selection }` of `./mesh`: it reads
+  the edit mesh, runs the tool and writes a new geometry, leaving the old one untouched,
+  so undo puts the old geometry back. On a primitive or a recipe the operation first makes
+  it a plain mesh, in the same step (so one undo gives the primitive back); without
+  `edit` it does only that (the editor's way into edit mode on a recipe). `./doc` imports
+  `src/doc/mesh-node.ts` (and with it `./mesh`) when a `mesh` or `boolean` operation first
+  runs. A refused edit throws `MeshEditRejected` (`code`, the reason, and the tool's
+  `usage` for the AI); the document rejects the batch with the reason and the tool's
+  usage in the `SceneOpError`, whose usage is the `mesh` operation's. The edit counts
+  towards the document's triangle limit like every operation.
   `describeMesh(mesh)` (`describeGeometry(geometry)`) gives the counts, faces by corner
   count, bounds, whether it is closed, the boundary edges and V − E + F, for the AI. The
   AI can use the same tools.
@@ -1026,6 +1044,11 @@ closed`, `a bevel of one cube edge gives the expected vertex and face counts`, `
 cut through a cube ring adds four vertices per cut`, `merge by distance welds a seam`,
 `dissolving an edge joins its two faces`, `every tool undoes to the same geometry`,
 `a boolean subtract of two boxes is one closed mesh`, `a mesh past the limit is refused`.
+
+Acceptance (`packages/scene3d-core/tests/doc-mesh.test.ts`): `a mesh operation is one undo
+step and undo restores geometry and node data`, `entering edit on a primitive makes it a
+plain mesh in the same step`, `a refused edit rejects the batch naming the usage`; the
+boolean in `tests/mesh-boolean.test.ts`.
 
 ## Phase 2: 3D in the other editors
 
