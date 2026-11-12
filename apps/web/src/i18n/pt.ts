@@ -87,8 +87,7 @@ export default {
   loadingFiles: 'Carregando seus arquivos…',
   noMatches: 'Nenhum arquivo correspondente',
   tryAnotherName: 'Tente outro nome.',
-  emptyTitle: 'Seu próximo projeto começa aqui',
-  emptyText: 'Crie algo novo ou abra um arquivo. Seu trabalho recente aparecerá aqui.',
+  recentEmpty: 'Os arquivos que você abrir aparecerão aqui.',
   recentUnavailable:
     'Os arquivos recentes não estão disponíveis. Você ainda pode criar ou abrir um arquivo.',
   clearHistory: 'Limpar histórico',

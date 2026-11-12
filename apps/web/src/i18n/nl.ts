@@ -88,8 +88,7 @@ export default {
   loadingFiles: 'Je bestanden worden geladen…',
   noMatches: 'Geen overeenkomende bestanden',
   tryAnotherName: 'Probeer een andere naam.',
-  emptyTitle: 'Je volgende project begint hier',
-  emptyText: 'Maak iets nieuws of open een bestand. Je recente werk verschijnt hier.',
+  recentEmpty: 'Bestanden die je opent, verschijnen hier.',
   recentUnavailable:
     'Recente bestanden zijn niet beschikbaar. Je kunt nog steeds een bestand maken of openen.',
   clearHistory: 'Geschiedenis wissen',

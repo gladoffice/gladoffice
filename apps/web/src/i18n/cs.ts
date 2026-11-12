@@ -86,8 +86,7 @@ export default {
   loadingFiles: 'Načítání souborů…',
   noMatches: 'Žádné odpovídající soubory',
   tryAnotherName: 'Zkuste jiný název.',
-  emptyTitle: 'Váš další projekt začíná tady',
-  emptyText: 'Vytvořte něco nového nebo otevřete soubor. Zde se zobrazí vaše nedávná práce.',
+  recentEmpty: 'Soubory, které otevřete, se zobrazí tady.',
   recentUnavailable:
     'Nedávné soubory nejsou k dispozici. Soubor můžete stále vytvořit nebo otevřít.',
   clearHistory: 'Vymazat historii',

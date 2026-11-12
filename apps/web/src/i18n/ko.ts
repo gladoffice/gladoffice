@@ -85,8 +85,7 @@ export default {
   loadingFiles: '파일을 불러오는 중…',
   noMatches: '일치하는 파일이 없습니다',
   tryAnotherName: '다른 이름으로 찾아 보세요.',
-  emptyTitle: '다음 프로젝트는 여기서 시작됩니다',
-  emptyText: '새로 만들거나 파일을 여세요. 최근 작업이 여기에 표시됩니다.',
+  recentEmpty: '연 파일이 여기에 표시됩니다.',
   recentUnavailable:
     '최근 파일을 사용할 수 없습니다. 파일을 만들거나 여는 것은 계속할 수 있습니다.',
   clearHistory: '기록 지우기',
