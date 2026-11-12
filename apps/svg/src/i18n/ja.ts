@@ -532,4 +532,8 @@ export default {
   'bones.attachedTo': '{name}にアタッチ済み',
   'bones.ikDrivenTrack': 'IKで解決：コンストレイントがある間、この回転トラックは無視されます',
   'bones.showBones': 'ボーンを表示',
+  'bones.load.malformedBones': '不正な「project.bones」を無視しました。',
+  'bones.load.malformedBone': '不正なボーン「{id}」を無視しました。',
+  'bones.load.malformedIk': '不正な「project.ik」を無視しました。',
+  'bones.load.malformedIkConstraint': '不正なIK制約{index}を無視しました。',
 } satisfies Record<EnglishKey, string>

@@ -75,6 +75,7 @@ packages/templates/.render/
 # (docs/spec/i18n.md → Traditional Chinese)
 /apps/code/src/i18n/zh-TW.ts
 /apps/music/src/i18n/zh-TW.ts
+/apps/scene3d/src/locales/zh-TW.ts
 /apps/svg/src/i18n/zh-TW.ts
 /packages/music-library/src/i18n/zh-TW.ts
 /packages/viewer-model/src/locales/zh-TW.ts
@@ -112,6 +113,7 @@ packages/templates/.render/
 /packages/docs-core/src/i18n/table/zh-TW.ts
 /packages/stylepick/src/prompt/strings-zh-TW.ts
 /apps/styles-site/src/guides/zh-TW.json
+/packages/model-library/translations/zh-TW.json
 # Template translation shards, zh-TW included (scripts/build-translations.mjs)
 packages/templates/generated/
 

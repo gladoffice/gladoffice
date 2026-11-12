@@ -343,3 +343,28 @@ test('prompt functions and template literals keep code and use Taiwan terms', ()
   assert.match(converted, /composition: '版面配置'/)
   assert.equal(ascii(converted), ascii(text))
 })
+
+test('the model library names get zh-TW once translated, git-ignored, without interface word fixes', () => {
+  const source = 'packages/model-library/translations/zh.json'
+  const target = 'packages/model-library/translations/zh-TW.json'
+  assert.ok(OPTIONAL_SOURCES.includes(source))
+  assert.equal(
+    generated().some(([path]) => path === target),
+    existsSync(join(ROOT, source)),
+  )
+  assert.ok(readFileSync(join(ROOT, '.gitignore'), 'utf8').includes(`/${target}`))
+  const out = JSON.parse(
+    convertJson(
+      JSON.stringify({
+        names: { 'kenney-x': '台灯' },
+        source: { 'kenney-x': 'ab12cd34ef56' },
+        tags: { advanced: '高级' },
+      }),
+      source,
+    ),
+  )
+  assert.deepEqual(out.names, { 'kenney-x': '檯燈' })
+  assert.deepEqual(out.source, { 'kenney-x': 'ab12cd34ef56' })
+  // names and search words keep OpenCC's word, not the interface's
+  assert.notEqual(out.tags.advanced, toTraditional('高级', 'apps/web/src/i18n/zh.ts'))
+})

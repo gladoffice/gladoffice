@@ -272,6 +272,13 @@
         "source": "npm meshoptimizer@1.1.1 LICENSE.md (Git blob 468827f4b86ef754465396a9e163db25af406626); the meshopt decoder three ships as examples/jsm/libs/meshopt_decoder.module.js, whose header names the same MIT licence and copyright",
         "sha256": "f03037ca7bad1e3eb7f4a63fa6084a8baabd5ba30d3c239a9a7f35705d873e26"
       }
+    ],
+    "splaytree@3.2.3": [
+      {
+        "file": "licenses/splaytree-README-LICENSE.txt",
+        "source": "node_modules/splaytree/Readme.md in npm splaytree@3.2.3 (a dependency of polygon-clipping, the SVG editor's boolean ops); README sha256 ba6a09ed78a28536852d504086e7dd0e1f9c090a27c460bc9f301ee5783927dd",
+        "sha256": "18b65eb99645589005889cdc3cd1307a79e3e29569ab0be8d406d7ccdc79b341"
+      }
     ]
   }
 }

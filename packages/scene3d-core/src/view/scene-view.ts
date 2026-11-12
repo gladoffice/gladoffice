@@ -45,7 +45,14 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { materialsOf } from '../io/dispose'
 import type { EditOverlay } from './edit-overlay'
 import type { Gizmo, GizmoMode, OnTransform } from './gizmo'
-import { findNode, lightAndCameraNodes, pickAt, selectionChange, shown } from './pick'
+import {
+  findNode,
+  groundCenterOf,
+  lightAndCameraNodes,
+  pickAt,
+  selectionChange,
+  shown,
+} from './pick'
 import { RIG, shadowFit } from './rig'
 
 export interface SceneViewOptions {
@@ -513,6 +520,11 @@ export class SceneView {
 
   focus() {
     this.canvas.focus()
+  }
+
+  /** the view's centre on the ground (y = 0): where a library model is added */
+  groundCenter(): [number, number, number] {
+    return groundCenterOf(this.viewCamera(), this.looking ? undefined : this.controls.target)
   }
 
   /** the camera the frame is drawn from: the scene camera looked through, fitted to the canvas */

@@ -36,6 +36,7 @@ import { createLazyArtboardAgentSurface } from './agent/lazy'
 import { showConversionProgress, type ConversionProgress } from './pptx/conversionProgress'
 import { watchSound } from './media/audible'
 import { linkHost } from './media/link-host'
+import { model3dHost } from './model3d/host'
 import { ensureDocumentFonts } from './fonts/loader'
 import { loadTextFonts } from './keep/measure'
 
@@ -145,6 +146,12 @@ export interface ArtboardEditorContext extends EditorContext {
    * Its images are copied into the document, so the saved file is self-contained.
    */
   template?: string
+  /**
+   * the 3D editor's model library browser, loaded by the host on use (docs/spec/scene3d-embed.md,
+   * Insert and properties): the model the user picked, or null; "From the model library" is
+   * hidden without it
+   */
+  pickLibraryModel?: () => Promise<{ name: string; bytes: Uint8Array } | null>
   /** When `file` and `template` are absent: size, name and kind of the blank design */
   /** a new blank's size, name and kind, and the style it starts in (editors.md, Start blank in a style) */
   blank?: { width: number; height: number; name?: string; kind?: DocKind; style?: string }
@@ -431,6 +438,7 @@ export async function mountEditor(
   editor.setStylePicker(context.stylePicker ?? null)
   editor.setPictureLibrary(context.templates?.pictures ?? null)
   linkHost.openLinked = context.openLinked
+  model3dHost.pickLibraryModel = context.pickLibraryModel
   const app = mount(Editor, { target: container, props: { doc, config } })
   flushSync()
   // a template, a style or a converted deck is content no file holds yet (shell.md, Quick access)
@@ -460,6 +468,7 @@ export async function mountEditor(
     editor.setDesignService(null)
     editor.setStylePicker(null)
     linkHost.openLinked = undefined
+    model3dHost.pickLibraryModel = undefined
     container.replaceChildren()
   }
   const entry = { dispose }

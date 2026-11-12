@@ -549,4 +549,8 @@ export default {
   'bones.ikDrivenTrack':
     'Rozwiązywane przez IK: ta ścieżka obrotu jest ignorowana, dopóki istnieje ograniczenie',
   'bones.showBones': 'Pokaż kości',
+  'bones.load.malformedBones': 'Pominięto nieprawidłowy „project.bones”.',
+  'bones.load.malformedBone': 'Pominięto nieprawidłową kość „{id}”.',
+  'bones.load.malformedIk': 'Pominięto nieprawidłowy „project.ik”.',
+  'bones.load.malformedIkConstraint': 'Pominięto nieprawidłowe ograniczenie IK {index}.',
 } satisfies Record<EnglishKey, string>

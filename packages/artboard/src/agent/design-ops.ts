@@ -803,6 +803,7 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
       'addEmbed',
       'addModel3d',
       'setModel3dCamera',
+      'setModel3dInteractive',
       'updateElement',
       'removeElement',
       'setText',
@@ -987,7 +988,7 @@ export const DESIGN_ELEMENT_FIELDS = [
   `  ${SHAPE_ID_NOTE}. Everyday names (rectangle, square, oval, ellipse, roundRect, star) mean the closest of these.`,
   '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',
   '  Effects, animations, links, picture fills, table cells and chart data have ops of their own.',
-  '  model3d: the fields of any element; its model comes with addModel3d and its camera with setModel3dCamera.',
+  '  model3d: the fields of any element; its model comes with addModel3d, its camera with setModel3dCamera, and setModel3dInteractive makes it turn in the exported website (off: its picture only).',
 ]
 
 const FACTORY = { text: createText, shape: createShape, image: createImage, line: createLine }

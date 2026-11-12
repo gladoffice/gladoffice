@@ -105,7 +105,14 @@ test('an SVG opens in the SVG editor from Open with', async ({ page }) => {
   await expect(page.locator('[data-editor-strip]')).toHaveCount(0)
   await code.locator('.gladoffice-file-menu-trigger').click()
   await code.getByRole('menuitem', { name: 'Open with' }).click()
-  await expect(code.getByRole('menuitemcheckbox')).toHaveText(['Code & Text', 'SVG', 'Picture'])
+  // accessible names, not raw text: the items also render a check mark (aria-hidden)
+  const choices = code.getByRole('menuitemcheckbox')
+  await expect(choices).toHaveCount(3)
+  for (const [index, name] of ['Code & Text', 'SVG', 'Picture'].entries()) {
+    await expect(choices.nth(index)).toHaveAccessibleName(name)
+  }
+  await expect(choices.nth(0)).toHaveAttribute('aria-checked', 'true')
+  await expect(choices.nth(1)).toHaveAttribute('aria-checked', 'false')
   await code.getByRole('menuitemcheckbox', { name: 'SVG', exact: true }).click()
   const svg = await editor(page, 'svg')
   await expect(page.locator('.tab')).toHaveCount(1)
