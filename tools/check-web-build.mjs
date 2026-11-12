@@ -538,15 +538,18 @@ export const VIEWER_FIRST_OPEN_BROTLI = {
  * the parts each loads on the action that needs it: the 7z reader, the KF8, EPUB and PDF
  * writers and the other converters, the three.js exporters, the video muxers and GIF
  * encoder, the audio encoders, noise reduction and the tempo and pitch code, the Audio agent,
- * and the viewers' agent surface and readers (viewers.md, AI)
+ * the email sanitizer and the Notebook's highlighter, and the viewers' agent surface and
+ * readers (viewers.md, AI)
  */
 const viewerLazyModule = new RegExp(
   [
     /packages\/viewer-archive\/src\/(?:sevenzip|lzma)\.ts/,
     /packages\/ebook\/src\/(?:kf8-write|epub-write|html-epub|convert\/(?:azw3|pdf|docx))\.ts/,
-    /packages\/viewer-email\/src\/(?:text-pdf|email-pdf|eml-write)\.ts/,
+    // the sanitizer loads for an HTML body and with the Notebook's Markdown tools
+    /packages\/viewer-email\/src\/(?:text-pdf|email-pdf|eml-write|sanitize)\.ts/,
     /packages\/viewer-calendar\/src\/xlsx\.ts/,
-    /packages\/viewer-notebook\/src\/(?:pdf|py)\.ts/,
+    // the Notebook's highlighter loads with a parser for the notebook's language
+    /packages\/viewer-notebook\/src\/(?:pdf|py)\.ts|node_modules\/@lezer\/highlight\//,
     /packages\/viewer-font\/src\/woff2-write\.ts/,
     /node_modules\/three\/examples\/jsm\/exporters\//,
     /packages\/viewer-video\/src\/(?:encode|gif|media)\.ts|node_modules\/(?:mediabunny|gifenc)\//,

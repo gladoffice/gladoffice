@@ -574,8 +574,10 @@ Word document` (`packages/office-convert/tests/`, skipped without the converter)
   foliate-js 250 KiB; the 3D viewer with three.js 250 KiB; the Audio editor 150 KiB);
 - lazy modules stay out of their viewer's first open: the 7z decoder (our own reader,
   `sevenzip.ts` and `lzma.ts`), the KF8 writer, the EPUB writer, the PDF writers
-  (pdf-lib), the three.js exporters, the video muxers and GIF encoder, the audio encoders;
-  the EPUB export Docs and Code & Text load on use (`@gladoffice/ebook/epub-write`,
+  (pdf-lib), the three.js exporters, the video muxers and GIF encoder, the audio encoders,
+  the email sanitizer (`@gladoffice/viewer-email/sanitize`: for an HTML body only, and in
+  the Notebook with its Markdown tools) and the Notebook's highlighter (with a parser for
+  the notebook's language); the EPUB export Docs and Code & Text load on use (`@gladoffice/ebook/epub-write`,
   `/html-epub`) is never in their first open.
 
 Until measured, every new kind's request budget is 12. Tests

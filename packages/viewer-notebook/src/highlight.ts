@@ -2,9 +2,8 @@
 /**
  * Static code highlighting with the Lezer parsers Code & Text's CodeMirror uses: Python,
  * and JavaScript or TypeScript kernels; any other language shows as plain text. Spans carry
- * `tok-*` classes (`classHighlighter`). Loaded with the notebook, each parser on use.
+ * `tok-*` classes (`classHighlighter`). Each parser, and the highlighter with it, loads on use.
  */
-import { classHighlighter, highlightCode } from '@lezer/highlight'
 import type { Parser } from '@lezer/common'
 import { escapeHtml } from './ansi'
 
@@ -20,8 +19,9 @@ async function parserFor(language: string): Promise<Parser | null> {
 /** code as highlighted HTML in the notebook's language */
 export async function highlighter(language: string): Promise<(code: string) => string> {
   const parser = await parserFor(language)
+  if (!parser) return escapeHtml
+  const { classHighlighter, highlightCode } = await import('@lezer/highlight')
   return (code) => {
-    if (!parser) return escapeHtml(code)
     let out = ''
     highlightCode(
       code,

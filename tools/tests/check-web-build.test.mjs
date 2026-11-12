@@ -1026,6 +1026,11 @@ const viewerReport = () => ({
     'assets/viewer-agent.js': ['/r/packages/viewer-kit/src/agent.ts'],
     'assets/archive-reader.js': ['/r/packages/viewer-archive/src/reader.ts'],
     'assets/ebook-reader.js': ['/r/packages/ebook/src/reader.ts'],
+    'assets/sanitize.js': [
+      '/r/packages/viewer-email/src/message.ts',
+      '/r/packages/viewer-email/src/sanitize.ts',
+    ],
+    'assets/lezer.js': ['/r/node_modules/@lezer/highlight/dist/index.js'],
   },
   sizes: [
     { file: 'assets/kit.js', brotli: 8 * 1024 },
@@ -1086,9 +1091,12 @@ test("a viewer's lazy parts stay out of its first open", () => {
     ['video', 'assets/viewer-agent.js', /viewer-kit\/src\/agent\.ts/],
     ['archive', 'assets/archive-reader.js', /viewer-archive\/src\/reader\.ts/],
     ['ebook', 'assets/ebook-reader.js', /ebook\/src\/reader\.ts/],
+    // the sanitizer only for an HTML body, the highlighter only with a parser
+    ['email', 'assets/sanitize.js', /viewer-email\/src\/sanitize\.ts/],
+    ['notebook', 'assets/lezer.js', /@lezer\/highlight/],
   ]) {
     const broken = viewerReport()
-    broken.firstOpen[kind].push(file)
+    ;(broken.firstOpen[kind] ??= ['assets/kit.js']).push(file)
     assert.match(
       viewerChecks(broken).errors.join('\n'),
       new RegExp(`loaded on use entered ${kind}'s first open: .*${found.source}`),
