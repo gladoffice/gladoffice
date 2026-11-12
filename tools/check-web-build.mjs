@@ -1325,7 +1325,10 @@ async function main() {
         '\n',
       )}\nTemplate library: catalogue ${kib(sizes.all.catalogue)}, search ${kib(sizes.all.search)}; ${sizes.shards.count} lexicon shards, ${(sizes.shards.brotli / 1024).toFixed(1)} KiB Brotli together, largest ${(sizes.shards.largest / 1024).toFixed(1)}.`,
   )
-  const musicFolder = resolve(templateRoot, 'music')
+  // the music library: on its own origin (dist-music/, an R2 bucket), else with the templates
+  const musicFolder = report.musicSite
+    ? resolve(dist, '..', 'dist-music')
+    : resolve(templateRoot, 'music')
   const musicCatalog = resolve(musicFolder, 'catalog.json')
   const musicPieces = existsSync(musicCatalog)
     ? JSON.parse(readFileSync(musicCatalog, 'utf8')).pieces.map((piece) => piece.id)

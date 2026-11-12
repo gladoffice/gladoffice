@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { writeMusicLibrary } from '../config/music-library'
+import { musicLibraryOut, writeMusicLibrary } from '../config/music-library'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 import {
   allowTemplateImages,
@@ -40,6 +40,23 @@ describe('template site build', () => {
         'search.json',
       ])
     }
+  })
+
+  it('writes the music library for its own origin into dist-music, else beside the template files', () => {
+    // GLADOFFICE_MUSIC_URL: the folder to upload to the R2 bucket, beside dist/
+    expect(musicLibraryOut('/repo', '/repo/dist-tmpl', 'https://music0.gladoffice.com/')).toBe(
+      join('/repo', 'dist-music'),
+    )
+    expect(musicLibraryOut('/repo', '/repo/dist/templates', 'https://music0.gladoffice.com/')).toBe(
+      join('/repo', 'dist-music'),
+    )
+    // without it, the template files' music/ folder, as before
+    expect(musicLibraryOut('/repo', '/repo/dist-tmpl', undefined)).toBe(
+      join('/repo', 'dist-tmpl', 'music'),
+    )
+    expect(musicLibraryOut('/repo', '/repo/dist/templates', undefined)).toBe(
+      join('/repo', 'dist', 'templates', 'music'),
+    )
   })
 
   it('ends the template site address with one slash', () => {

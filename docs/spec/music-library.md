@@ -297,14 +297,36 @@ Korea).
   (the template text languages, template-semantics.md, Translations); zh-TW is generated
   from zh with `tools/zh-tw.mjs`'s converter, never translated.
 
-Every build writes `library/` beside the template files, in their `music/` folder:
-`dist-tmpl/music/` on the template site (`https://tmpl0.gladoffice.com/music/`) with
-`GLADOFFICE_TEMPLATES_URL`, else `dist/templates/music/`. The template site's headers,
-its file limit and the service worker's template cache (stale-while-revalidate, so a
-piece played once plays again offline) apply as for templates (architecture.md,
-Templates). Dev servers and unit tests read the package's own `library/` (a `/@fs/` URL
-under a dev server). `musicLibraryUrl(path)` (`src/files.ts`) is the one place a build
-turns a library file into a URL.
+A build with `GLADOFFICE_MUSIC_URL` (the deploy: the library's own origin, an R2 bucket
+with a custom domain; architecture.md, Build and hosting, Hosting) serves the library
+from that origin, at its root (`<url>catalog.json`, `<url>pieces/<id>.gladmusic`), and
+writes `library/` as it is to `dist-music/` beside `dist/`, the folder uploaded to the
+bucket. Without it every build writes `library/` beside the template files, in their
+`music/` folder, as before: `dist-tmpl/music/` on the template site
+(`https://tmpl0.gladoffice.com/music/`) with `GLADOFFICE_TEMPLATES_URL`, else
+`dist/templates/music/`, under the template site's headers and file limit. Either way the
+service worker keeps the files in its template cache (stale-while-revalidate, so a piece
+played once plays again offline; architecture.md, Templates). The CSP needs no change: the
+library is read with `fetch`, and `connect-src` already allows `https:`. Dev servers and
+unit tests read the package's own `library/` (a `/@fs/` URL under a dev server).
+`musicLibraryUrl(path)` (`src/files.ts`) is the one place a build turns a library file into
+a URL (`library URLs follow the template files in a build and the package otherwise`,
+`tests/catalog.test.ts`); `musicLibraryOut` (`apps/web/config/music-library.ts`) is the
+one place it picks the output folder (`writes the music library for its own origin into
+dist-music, else beside the template files`, `apps/web/tests/template-site.test.ts`).
+
+- **The bucket (owner step; no code can set it).** R2 has no `_headers` file: the bucket's
+  custom domain and its CORS policy give the headers. The page fetches across origins
+  under `Cross-Origin-Embedder-Policy: require-corp`, so every response needs
+  `Access-Control-Allow-Origin: https://gladoffice.com` (the CORS policy: that origin,
+  methods `GET` and `HEAD`, and `Range` among the allowed request headers for later media),
+  `Cross-Origin-Resource-Policy: cross-origin` (a Transform Rule on the custom domain), and
+  `Cache-Control: no-cache` as the template site sends now (the file names are not named
+  by their content, so they are revalidated by ETag; a catalogue that lists a new piece must
+  not be served stale). R2 answers Range requests by itself. The deploy uploads
+  `dist-music/` with its folders kept (`pieces/`, `i18n/`), `.gladmusic` as
+  `text/plain; charset=utf-8` or `application/json`, and the JSON files as
+  `application/json`.
 
 - The catalogue loads when the library opens; `search.json` and the reader's names file
   load with the first non-empty search (the names file also when the interface language
@@ -314,9 +336,9 @@ turns a library file into a URL.
   `i18n/<lang>.json` below 128 KiB. Sized for about 2,000 pieces; never raised to fit
   growth.
 - `check-web-build` fails when a chunk of either build holds library content (anything
-  under `packages/music-library/library/` or `translations/`), when the built site has
-  no `music/catalog.json`, or when a catalogue piece's file is missing, and prints the
-  sizes.
+  under `packages/music-library/library/` or `translations/`), when the built library
+  (`dist-music/`, or the template files' `music/`) has no `catalog.json`, or when a
+  catalogue piece's file is missing, and prints the sizes.
 
 ## Library view
 

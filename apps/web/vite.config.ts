@@ -19,7 +19,7 @@ import type { OutputBundle, OutputChunk } from 'rollup'
 import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
 import { precomputedCjkRegex } from './config/cjk-regex'
 import { headersForPath, missingFile, staticHeadersFile } from './config/static-headers'
-import { writeMusicLibrary } from './config/music-library'
+import { musicLibraryOut, writeMusicLibrary } from './config/music-library'
 import {
   allowTemplateImages,
   templateSiteBase,
@@ -99,8 +99,12 @@ const pictureSiteDirs = (imagesUrls ?? []).map((_, n) =>
   resolve(repoRoot, n ? `dist-img${n}` : 'dist-img'),
 )
 const templatePictures = resolve(repoRoot, 'packages/templates/assets/img')
-// the music library's served files (docs/spec/music-library.md, Served files)
+// the music library's served files (docs/spec/music-library.md, Served files), from their
+// own origin (an R2 bucket, written to dist-music/) when set, else beside the template files
 const musicLibrary = resolve(repoRoot, 'packages/music-library/library')
+const musicUrl = process.env.GLADOFFICE_MUSIC_URL
+  ? templateSiteBase(process.env.GLADOFFICE_MUSIC_URL)
+  : undefined
 // The font site, built beside dist (docs/spec/architecture.md, Fonts site); without it a
 // build serves the font files from dist/fonts/, and dev servers read the package's own.
 const fontSiteDir = resolve(repoRoot, 'dist-font')
@@ -646,8 +650,11 @@ function staticOutput(): Plugin {
           pictures: !imagesUrls,
         })
         const styles = writeStylepickData(styleData.data(), templateSiteDir)
-        // the music library beside the templates (docs/spec/music-library.md, Served files)
-        const music = writeMusicLibrary(musicLibrary, resolve(templateSiteDir, 'music'))
+        // the music library beside the templates, or on its own origin (music-library.md)
+        const music = writeMusicLibrary(
+          musicLibrary,
+          musicLibraryOut(repoRoot, templateSiteDir, musicUrl),
+        )
         console.log(
           `\nTemplate site for ${templatesUrl}: ${count + styles + music} files in ${templateSiteDir}`,
         )
@@ -801,7 +808,8 @@ function staticOutput(): Plugin {
           allAssets,
           templatesUrl ?? ownTemplates,
           fontsUrl ?? ownFonts,
-          imagesUrls,
+          // the music library's own origin shares the template cache with the picture sites
+          [...(imagesUrls ?? []), ...(musicUrl ? [musicUrl] : [])],
           {
             converter: converterFolders(process.env.GLADOFFICE_CONVERT_DIR),
             ocr: tessdataFolder(),
@@ -835,6 +843,7 @@ function staticOutput(): Plugin {
         templateSite: templatesUrl ?? null,
         fontSite: fontsUrl ?? null,
         pictureSites: imagesUrls ?? null,
+        musicSite: musicUrl ?? null,
         initialJavaScript,
         initialJavaScriptBrotli: initialJavaScript.reduce(
           (total, entry) => total + entry.brotli,
@@ -863,7 +872,10 @@ function staticOutput(): Plugin {
           { pictures: !imagesUrls },
         )
         const styles = writeStylepickData(styleData.data(), resolve(outDir, ownTemplates))
-        const music = writeMusicLibrary(musicLibrary, resolve(outDir, ownTemplates, 'music'))
+        const music = writeMusicLibrary(
+          musicLibrary,
+          musicLibraryOut(repoRoot, resolve(outDir, ownTemplates), musicUrl),
+        )
         console.log(
           `Templates: ${count + styles} files and the music library's ${music} in ${resolve(outDir, ownTemplates)}`,
         )
@@ -956,6 +968,8 @@ export default defineConfig(({ command }) => ({
     ),
     // the picture sites, comma-separated; empty: the pictures are with the template files
     'import.meta.env.GLADOFFICE_IMAGES_URL': JSON.stringify(imagesUrls?.join(',') ?? ''),
+    // the music library's own origin; empty: it is with the template files
+    'import.meta.env.GLADOFFICE_MUSIC_URL': JSON.stringify(musicUrl ?? ''),
     'import.meta.env.GLADOFFICE_FONTS_URL': JSON.stringify(
       fontsUrl ?? (command === 'build' ? ownFonts : ''),
     ),

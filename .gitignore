@@ -5,6 +5,7 @@ dist-tmpl/
 dist-font/
 dist-img/
 dist-img[0-9]*/
+dist-music/
 release/
 *.log
 .DS_Store
