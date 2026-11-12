@@ -30,6 +30,7 @@
 {"id":"landscape-illustration","group":"medium","en":"Landscape illustration","zh":"风景插画"},
 {"id":"long-scroll","group":"layout","en":"Long scroll","zh":"长页滚动"},
 {"id":"manuscript-inspired","group":"visual","en":"Manuscript-inspired","zh":"手稿风"},
+{"id":"masonry-layout","group":"layout","en":"Masonry layout","zh":"瀑布流布局"},
 {"id":"material-study","group":"visual","en":"Material study","zh":"材质研究"},
 {"id":"modular-grid","group":"layout","en":"Modular grid","zh":"模块网格"},
 {"id":"negative-space","group":"layout","en":"Negative space","zh":"大留白"},
