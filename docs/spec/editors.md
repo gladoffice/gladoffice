@@ -791,6 +791,18 @@ passes the strict metadata check`.
       `File › Export TSV writes the active sheet tab-separated as <stem>.tsv`
       (`csv-export.test.ts`), `the workspace control exports the active sheet as TSV`
       (`control-hooks.test.ts`).
+    - Export CSV, Export TSV and Export HTML put "Exporting CSV…" ("TSV…", "HTML…") in
+      the status bar at once and let it paint before the sheet is read, as Export PDF and
+      Print do with "Rendering the PDF…" and "Preparing to print…" (shell.md, Long
+      actions give immediate, visible progress); the outcome message replaces it, and an
+      export with no active sheet clears it. Save As CSV, TSV or JSON does the same with
+      "Saving as CSV…" (after the loss warning, so no dialog hides it) and clears it once
+      the text is made; Save As xlsx already shows "Saving N edit(s)…" before it writes.
+      Acceptance (unit, `apps/sheets/tests/export-busy-status.test.ts`):
+      `File › Export CSV shows its status and paints it before the sheet is read`,
+      `File › Export TSV shows its status and paints it before the sheet is read`,
+      `File › Export HTML shows its status and paints it before the sheet is read`,
+      `Save As CSV, TSV or JSON shows its status and paints it before the sheet is read`.
     - File › Print and Ctrl/⌘P lay the active sheet out with `print-html.ts` (print
       area, print titles, scaling and fit-to-page, headers and footers with their
       pictures, gridlines, headings, charts and pictures), then cut it into fixed

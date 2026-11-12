@@ -326,6 +326,7 @@ import {
 } from './page-layout-actions'
 import {
   activeSheetCsvRequest,
+  withSaveStatus,
   handleExportCsv as handleExportCsvImpl,
   type CsvExportContext,
 } from './csv-export'
@@ -2837,8 +2838,11 @@ export function App({
       handlePrint: () => handlePrintImpl(pageLayoutContext()),
       handleExportCsv: (format) => handleExportCsvImpl(csvExportContext(), format),
       // the HTML writer loads on use (docs/spec/conversions.md, Budgets)
-      handleExportHtml: async () =>
-        (await import('./table-export')).handleExportHtml(csvExportContext()),
+      handleExportHtml: async () => {
+        // the status shows while the writer loads; handleExportHtml sets it again
+        setMessage(t('appHtmlExporting'))
+        await (await import('./table-export')).handleExportHtml(csvExportContext())
+      },
     }
   }
 
@@ -3622,8 +3626,12 @@ export function App({
     redo: handleRedo,
     pdfExportRequest: () => activeSheetPdfRequest(pageLayoutContext()),
     csvExportRequest: (format) => activeSheetCsvRequest(csvExportContext(), format),
-    jsonExportRequest: async () =>
-      (await import('./table-export')).activeSheetJsonRequest(csvExportContext()),
+    textSaveRequest: (format) =>
+      withSaveStatus(csvExportContext(), format, async () =>
+        format === 'json'
+          ? (await import('./table-export')).activeSheetJsonRequest(csvExportContext())
+          : activeSheetCsvRequest(csvExportContext(), format),
+      ),
     htmlExportRequest: async () =>
       (await import('./table-export')).workbookHtmlRequest(csvExportContext()),
     prepareDelimitedSave: async () => {
