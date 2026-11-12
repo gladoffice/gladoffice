@@ -445,6 +445,20 @@ export function pictureLazyErrors(report) {
 }
 
 /**
+ * The picture editor's decoder (conversions.md, 8. PDF, and Budgets): the PDF editor loads
+ * it only when an AVIF, TIFF, HEIC/HEIF or PSD picture becomes a page, so none of the
+ * picture editor's code or format libraries is in the PDF editor's first open.
+ */
+export function pdfPictureDecoderErrors(report) {
+  const errors = []
+  for (const file of new Set(report.firstOpen?.pdf ?? []))
+    for (const id of [...(report.modules[file] ?? []), ...(report.modules[`worker:${file}`] ?? [])])
+      if (pictureModule.test(id.replaceAll('\\', '/')) || pictureFormatModule.test(id))
+        errors.push(`The picture decoder entered the PDF editor's first open: ${id}`)
+  return errors
+}
+
+/**
  * The viewers and Audio (viewers.md and audio.md, Budgets): each kind's own code, three.js
  * and foliate-js with theirs; the frame every viewer shares.
  */
@@ -981,6 +995,7 @@ async function main() {
   const formats = pictureFormatChecks(report)
   errors.push(...formats.errors)
   errors.push(...pictureLazyErrors(report))
+  errors.push(...pdfPictureDecoderErrors(report))
   console.log(
     `Picture formats (loaded on use): ${Object.entries(formats.sizes)
       .map(([name, brotli]) => `${name} ${(brotli / 1024).toFixed(1)} KiB`)
