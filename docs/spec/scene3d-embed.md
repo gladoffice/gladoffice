@@ -97,16 +97,18 @@ fov) / 2) · 1.1`, the field of view 45°. **Reset view** is `threeQuarter`.
   new tab, `linkHost.openLinked`) with the GLB as `<name>.glb` (`model/gltf-binary`); a Save
   in that tab puts the new GLB back by the element's id in one undo step, keeping the camera,
   with new bounds and a stale poster. Which editor the shell opens for a `.glb` is the editor
-  lane's. Without `openLinked` the entry is hidden. The right-click menu has the same entries.
+  lane's. Without `openLinked` the entry is hidden. The right-click menu has Turn and Edit in 3D
+  editor.
 - Picture commands (crop, recolour, effects, mask, flip) do not apply to a 3D model.
 
 ## Files
 
-- **`.glad`** (schema 3): `model3d` is an element type. The reader keeps an element whose
-  `src` is a GLB data URL and whose camera has finite numbers (clamped into its ranges);
-  `bounds` that are not a finite centre and a positive radius become `{ [0, 0, 0], 1 }`; a
-  `poster` that is not a PNG, JPEG or WebP data URL, a `matrix` that is not 16 finite
-  numbers and a `pptx` that is not a plain object are dropped.
+- **`.glad`** (schema 3): `model3d` is an element type. A file whose 3D model has no GLB
+  data URL as `src` or no camera of finite numbers does not open (as a clip that plays from
+  outside the file); the camera is clamped into its ranges; `bounds` that are not a finite
+  centre and a positive radius become `{ [0, 0, 0], 1 }`; a `poster` that is not a PNG, JPEG
+  or WebP data URL, a `matrix` that is not 16 finite numbers and a `pptx` that is not a plain
+  object are dropped.
 - **HTML and website export:** the poster as an `<img>` (written as a file under `assets/`
   like every picture); the GLB is not written. A live `<canvas>` viewer for exported sites is
   a later lane ([scene3d.md](scene3d.md), Websites).
@@ -172,7 +174,7 @@ Unit (`packages/artboard/src/model3d/*.test.ts`):
 - `a stale poster is replaced without an undo step`
 - `orbit mode changes the camera in one undo step`
 - `a 3D model saves to .glad and opens with its model, camera, bounds and poster`
-- `the .glad reader drops a 3D model whose src is not a GLB and cleans its other fields`
+- `the .glad reader refuses a 3D model whose src is not a GLB and cleans its other fields`
 - `Model3dBody shows the poster, and a stand-in without one`
 - `the model3d modules are imported only on use` (no static import of three.js, core,
   `draw.ts`, `live.ts`, `insert.ts` or `linked.ts` from the editor's eager modules)

@@ -2430,4 +2430,17 @@ export default {
   'The music could not be added.': '无法添加音乐。',
   'Edit picture in a new tab': 'Edit picture in a new tab',
   'Edit in the Music editor': 'Edit in the Music editor',
+  // ── 3D models (English until translated)
+  '3D models': '3D models',
+  '3D model': '3D model',
+  'Insert 3D model': 'Insert 3D model',
+  'Turn|3D model': 'Turn',
+  'View|3D model': 'View',
+  'Reset view': 'Reset view',
+  'Front|3D view': 'Front',
+  'Left|3D view': 'Left',
+  'Top|3D view': 'Top',
+  'Three-quarter|3D view': 'Three-quarter',
+  'Replace model': 'Replace model',
+  'Edit in 3D editor': 'Edit in 3D editor',
 } satisfies Record<MessageKey, string>

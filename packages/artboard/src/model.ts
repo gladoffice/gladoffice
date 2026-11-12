@@ -91,3 +91,15 @@ export {
   useScheme,
   type Placed,
 } from './utils/scheme'
+export {
+  createModel3d,
+  fitCamera,
+  isPosterStale,
+  MODEL3D_MIME,
+  MODEL3D_VIEWS,
+  orbitEye,
+  orbitOf,
+  posterKey,
+  type Model3dView,
+} from './model3d/camera'
+export { glbBounds, glbBytes, glbJson } from './model3d/glb'

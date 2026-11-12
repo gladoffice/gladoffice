@@ -491,6 +491,7 @@ const TYPE_KEYS: Record<CanvasElement['type'], SettableKey[]> = {
   table: [...TEXT_STYLE_KEYS, 'padding', 'borderColor', 'borderWidth', 'rtl'],
   media: ['loop', 'volume'],
   embed: [],
+  model3d: [],
   form: [],
   chart: [],
   group: [],

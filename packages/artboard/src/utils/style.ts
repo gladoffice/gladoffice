@@ -28,6 +28,8 @@ const STYLE_KEYS: Record<Exclude<ElementType, 'group'>, string[]> = {
   ],
   // a chart's look lives with its data; copy style carries its opacity only
   chart: [],
+  // a 3D model has no look of its own beside its camera (its content)
+  model3d: [],
   embed: [],
   form: [
     'fontFamily',

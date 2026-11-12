@@ -2545,6 +2545,19 @@ export const en = {
   'The music could not be added.': 'The music could not be added.',
   'Edit picture in a new tab': 'Edit picture in a new tab',
   'Edit in the Music editor': 'Edit in the Music editor',
+  // ── 3D models (docs/spec/scene3d-embed.md)
+  '3D models': '3D models',
+  '3D model': '3D model',
+  'Insert 3D model': 'Insert 3D model',
+  'Turn|3D model': 'Turn|3D model',
+  'View|3D model': 'View|3D model',
+  'Reset view': 'Reset view',
+  'Front|3D view': 'Front|3D view',
+  'Left|3D view': 'Left|3D view',
+  'Top|3D view': 'Top|3D view',
+  'Three-quarter|3D view': 'Three-quarter|3D view',
+  'Replace model': 'Replace model',
+  'Edit in 3D editor': 'Edit in 3D editor',
 }
 
 export type MessageKey = keyof typeof en

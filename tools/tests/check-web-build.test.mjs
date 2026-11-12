@@ -45,6 +45,7 @@ import {
   viewerChecks,
   VIEWER_FIRST_OPEN_BROTLI,
   decoderErrors,
+  model3dLazyErrors,
 } from '../check-web-build.mjs'
 import { LIBRARY_BUDGETS } from '../../packages/music-library/scripts/budgets.mjs'
 import { CATALOGUE_BUDGETS } from '../../packages/templates/scripts/catalog-files.mjs'
@@ -1215,4 +1216,41 @@ test("the picture editor's first open keeps its cap and the whole editor 260 KiB
     sizes: [...sizes.slice(0, 2), { file: 'assets/layers.js', brotli: 250 * 1024 }],
   })
   assert.match(big.errors.join(), /over its budget of 260 KiB/)
+})
+
+test("three.js and the 3D model element's lazy parts stay out of Design's and Slides' first open", () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/shell.js' }],
+    modules: {
+      'assets/shell.js': ['/r/apps/web/src/main.ts'],
+      'assets/artboard.js': [
+        '/r/packages/artboard/src/model3d/Model3dBody.svelte',
+        '/r/packages/artboard/src/model3d/camera.ts',
+        '/r/packages/artboard/src/model3d/poster.ts',
+      ],
+      'assets/draw.js': [
+        '/r/packages/artboard/src/model3d/draw.ts',
+        '/r/node_modules/three/build/three.module.js',
+        '/r/packages/scene3d-core/src/render/picture.ts',
+      ],
+      'assets/live.js': ['/r/packages/artboard/src/model3d/live.ts'],
+    },
+    firstOpen: { design: ['assets/artboard.js'], slides: ['assets/artboard.js'] },
+  }
+  assert.deepEqual(model3dLazyErrors(report), [])
+  for (const kind of ['design', 'slides']) {
+    const errors = model3dLazyErrors({
+      ...report,
+      firstOpen: { ...report.firstOpen, [kind]: ['assets/artboard.js', 'assets/draw.js'] },
+    })
+    assert.equal(errors.length, 3)
+    assert.match(errors.join(), new RegExp(`entered ${kind}: .*three\\.module\\.js`))
+  }
+  const shell = model3dLazyErrors({
+    ...report,
+    initialJavaScript: [{ file: 'assets/shell.js' }, { file: 'assets/live.js' }],
+  })
+  assert.deepEqual(shell, [
+    'A part of the 3D model element loaded on use entered the initial shell: /r/packages/artboard/src/model3d/live.ts',
+  ])
 })
