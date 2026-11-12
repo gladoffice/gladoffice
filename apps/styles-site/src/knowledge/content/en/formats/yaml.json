@@ -192,6 +192,7 @@
     "formats/toml",
     "formats/xml",
     "formats/ini",
-    "apps/text"
+    "apps/text",
+    "convert/toml-to-yaml"
   ]
 }
