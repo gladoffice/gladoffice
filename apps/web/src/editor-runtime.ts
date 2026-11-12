@@ -245,14 +245,6 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         }),
       )
       handle?.saved?.(data.file)
-    } else if (data.type === 'saving') {
-      // a long save: editors with a status line show it (docs/spec/shell.md, Saving shows
-      // on the tab)
-      window.dispatchEvent(
-        new CustomEvent('gladoffice-saving', {
-          detail: data.status ? { status: data.status } : {},
-        }),
-      )
     } else if (data.type === 'rename') {
       handle?.rename?.(data.name)
     } else if (data.type === 'theme') {

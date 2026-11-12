@@ -333,7 +333,6 @@ export default {
   quality: 'Qualität',
   fileSize: 'Dateigröße: {size}',
   exportFrames: 'Einzelbilder exportieren',
-  exportingFrames: 'Einzelbilder werden exportiert…',
   pdfPage: 'Seite',
   pageOf: 'von {count}',
   jxlUnsupported: 'Dieser Browser kann JPEG-XL-Bilder nicht öffnen. Öffne das Bild in Safari.',

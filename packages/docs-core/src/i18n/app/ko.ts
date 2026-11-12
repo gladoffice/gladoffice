@@ -86,7 +86,6 @@ export const ko = {
   // Export PDF
   appExport: '내보내기',
   appExportingPdf: 'PDF 내보내는 중…',
-  appExportingPdfPage: 'PDF 내보내는 중… {n}/{total} 페이지',
   appExportingHtml: 'HTML 내보내는 중…',
   appExportPdf: 'PDF 내보내기',
   appExportHtml: 'HTML 내보내기…',
@@ -117,7 +116,6 @@ export const ko = {
   appExportPdfFontsSubstituted: '포함되지 않아 비슷한 글꼴로 그렸습니다: {fonts}',
   appExportHtmlCanceled: 'HTML 내보내기를 취소했습니다',
   appExportingImages: '이미지 내보내는 중…',
-  appExportingImagesPage: '이미지 내보내는 중… {n}/{total} 페이지',
   appExportImagesProgress: '이미지 {count}장 내보내는 중…',
   appExportImagesDone: '이미지 {count}장을 {dir}에 내보냈습니다',
   appExportImagesFailed: '이미지 내보내기 실패: {error}',

@@ -595,7 +595,6 @@ export const fr = {
     "L'export CSV nécessite un classeur entièrement chargé — attendez la fin du chargement.",
   appCsvExportTooLarge: 'La feuille est trop grande pour être exportée en CSV.',
   appCsvExportCanceled: 'Export CSV annulé.',
-  appCsvExporting: 'Export CSV en cours…',
   appCsvExported: '{path} exporté.',
   appCsvExportedActiveOnly:
     "Les fichiers CSV ne contiennent qu'une seule feuille — la feuille active « {name} » a été exportée vers {path}.",
@@ -604,7 +603,6 @@ export const fr = {
     "L'export TSV nécessite un classeur entièrement chargé — attendez la fin du chargement.",
   appTsvExportTooLarge: 'La feuille est trop grande pour être exportée en TSV.',
   appTsvExportCanceled: 'Export TSV annulé.',
-  appTsvExporting: 'Export TSV en cours…',
   appTsvExportedActiveOnly:
     "Les fichiers TSV ne contiennent qu'une seule feuille — la feuille active « {name} » a été exportée vers {path}.",
   appTsvExportFailed: "Impossible d'exporter le TSV.",
@@ -616,7 +614,6 @@ export const fr = {
     'L’export HTML nécessite un classeur entièrement chargé — attendez la fin du chargement.',
   appHtmlExportTooLarge: 'Une feuille est trop grande pour être exportée en HTML.',
   appHtmlExportCanceled: 'Export HTML annulé.',
-  appHtmlExporting: 'Export HTML en cours…',
   appHtmlExportFailed: 'Impossible d’exporter le HTML.',
   appFilterSnapshotFailed: 'Impossible de prendre un instantané des filtres.',
   appColorFiltersUnsaveable:
@@ -624,7 +621,6 @@ export const fr = {
   appSheetOrderReadFailed: "Impossible de lire l'ordre des feuilles — réessayez.",
   appSavingEdits: 'Enregistrement de {count} modification(s)…',
   appSaved: 'Enregistré.',
-  appSavingAs: 'Enregistrement en {format}…',
   appSaveFailed: "Impossible d'enregistrer le classeur.",
   appCfRuleUnsaveable:
     'Cette règle de mise en forme conditionnelle ne peut pas être enregistrée en xlsx — utilisez un autre type de règle.',

@@ -10,7 +10,7 @@ import { join, relative, resolve } from 'node:path'
 import { compress } from 'woff2-encoder'
 
 const REPO = resolve(import.meta.dirname, '..', '..', '..')
-const FOLDERS = ['packages/ui/src/fonts', 'apps/docs/src/renderer/fonts']
+const FOLDERS = ['packages/ui/src/fonts']
 
 for (const folder of FOLDERS) {
   for (const file of readdirSync(join(REPO, folder))

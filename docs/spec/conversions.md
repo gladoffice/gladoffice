@@ -244,8 +244,7 @@ in the app), `BatchDialog.svelte`, and `open.ts` with `BatchModal.svelte`
   TIFF, BMP, ICO; WebP only where the browser writes it), Quality 1–100 for JPEG, WebP and
   AVIF (starting at the editor's Save As values) and for Keep, Resize (None; Percent,
   1–400; Fit within width × height px), the progress line, Close, Convert, and Cancel while
-  it runs. Each file's progress ("1 of 3") paints before that file is read (`nextPaint`
-  after each progress report in `convertPictures`; owner rule, 2026-11-12). After a run the skipped files are listed with their reasons (the editor's own
+  it runs. After a run the skipped files are listed with their reasons (the editor's own
   message for HEIC, JPEG XL and a RAW without preview; else "This file cannot be read as
   an image."); with nothing skipped the dialog closes once the file is exported.
 - Keep writes each file in its own format when the editor writes it (by the decoded type,
@@ -270,7 +269,7 @@ Acceptance (`packages/picture-editor/tests/batch.test.ts`):
 The dialog (`packages/picture-editor/tests/batch-dialog.test.ts`): `the batch dialog lists
 the chosen files and hands one ZIP to the export`, `WebP is not offered where the browser
 cannot write it`, `the batch dialog opens outside the editor in a modal and closes on
-Escape`, `the batch Convert shows each file's progress before that file is read`; the page's tool (`apps/web/tests/components/viewers-page.test.ts`): `Batch convert
+Escape`; the page's tool (`apps/web/tests/components/viewers-page.test.ts`): `Batch convert
 images opens the picture batch dialog without a Picture tab`.
 
 E2E (`e2e/web/picture-batch.spec.ts`): `Batch convert turns two PNG files into a ZIP of

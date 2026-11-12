@@ -540,7 +540,6 @@ export const id = {
     'Ekspor CSV memerlukan buku kerja termuat penuh — tunggu pemuatan selesai.',
   appCsvExportTooLarge: 'Lembar terlalu besar untuk diekspor sebagai CSV.',
   appCsvExportCanceled: 'Ekspor CSV dibatalkan.',
-  appCsvExporting: 'Mengekspor CSV…',
   appCsvExported: '{path} diekspor.',
   appCsvExportedActiveOnly:
     'File CSV hanya memuat satu lembar — lembar aktif “{name}” diekspor ke {path}.',
@@ -549,7 +548,6 @@ export const id = {
     'Ekspor TSV memerlukan buku kerja termuat penuh — tunggu pemuatan selesai.',
   appTsvExportTooLarge: 'Lembar terlalu besar untuk diekspor sebagai TSV.',
   appTsvExportCanceled: 'Ekspor TSV dibatalkan.',
-  appTsvExporting: 'Mengekspor TSV…',
   appTsvExportedActiveOnly:
     'File TSV hanya memuat satu lembar — lembar aktif “{name}” diekspor ke {path}.',
   appTsvExportFailed: 'Tidak dapat mengekspor TSV.',
@@ -561,7 +559,6 @@ export const id = {
     'Ekspor HTML memerlukan buku kerja yang dimuat penuh — tunggu hingga pemuatan selesai.',
   appHtmlExportTooLarge: 'Lembar terlalu besar untuk diekspor sebagai HTML.',
   appHtmlExportCanceled: 'Ekspor HTML dibatalkan.',
-  appHtmlExporting: 'Mengekspor HTML…',
   appHtmlExportFailed: 'Tidak dapat mengekspor HTML.',
   appFilterSnapshotFailed: 'Tidak dapat mengambil cuplikan status filter.',
   appColorFiltersUnsaveable:
@@ -569,7 +566,6 @@ export const id = {
   appSheetOrderReadFailed: 'Tidak dapat membaca urutan lembar — coba lagi.',
   appSavingEdits: 'Menyimpan {count} pengeditan…',
   appSaved: 'Disimpan.',
-  appSavingAs: 'Menyimpan sebagai {format}…',
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Aturan pemformatan bersyarat ini tidak dapat disimpan ke xlsx — gunakan jenis aturan lain.',

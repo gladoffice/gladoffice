@@ -18,31 +18,14 @@ vi.mock('../../export/images', async (original) => ({
   importImageFile: async () => ({ src: 'data:image/png;base64,iVBORw0KGgo=', aspect: 1.5 }),
 }))
 
-// a long action's paint before its work (docs/spec/editors.md, Design, Exports): each wait
-// for a painted frame is a step, and the frame comes in a later task
-const painted = vi.hoisted(() => ({ steps: [] as string[] }))
-vi.mock('@gladoffice/platform/yield-to-main', async (original) => ({
-  ...(await original<object>()),
-  nextPaint: () => {
-    painted.steps.push('paint')
-    return new Promise<void>((resolve) => setTimeout(resolve, 0))
-  },
-}))
-
-// jsdom draws no pictures: a page picture export records the fonts it was given, and what
-// the Export button showed when the page was drawn.
-const rasterized = vi.hoisted(() => ({ on: false, fonts: [] as unknown[], shown: [] as string[] }))
+// jsdom draws no pictures: a page picture export records the fonts it was given.
+const rasterized = vi.hoisted(() => ({ on: false, fonts: [] as unknown[] }))
 vi.mock('../../export/rasterize', async (original) => {
   const real = await original<typeof import('../../export/rasterize')>()
   return {
     ...real,
     rasterizePage: (...args: Parameters<typeof real.rasterizePage>) => {
       if (!rasterized.on) return real.rasterizePage(...args)
-      const button = document.querySelector('dialog button[aria-busy]')
-      rasterized.shown.push(
-        `${button?.textContent?.trim()} busy=${button?.getAttribute('aria-busy')}`,
-      )
-      painted.steps.push('draw')
       rasterized.fonts.push(args[3]?.fonts)
       return Promise.resolve(new Blob(['png'], { type: 'image/png' }))
     },
@@ -97,8 +80,6 @@ let dispose: (() => void) | undefined
 afterEach(() => {
   rasterized.on = false
   rasterized.fonts.length = 0
-  rasterized.shown.length = 0
-  painted.steps.length = 0
   exportFile = undefined
   stored.clear()
   dispose?.()
@@ -599,60 +580,6 @@ describe('design panels', () => {
     expect(rasterized.fonts).toHaveLength(3)
     expect(rasterized.fonts[0]).toBeTypeOf('function')
     expect(new Set(rasterized.fonts).size).toBe(1)
-  })
-
-  it('Export design paints Exporting… before the page is drawn', async () => {
-    exportFile = vi.fn(async () => true)
-    rasterized.on = true
-    await open()
-    ui.dialog = 'export'
-    flushSync()
-    const dialog = () => document.body.querySelector('dialog')!
-    const buttons = () => [...dialog().querySelectorAll<HTMLButtonElement>('button')]
-    buttons()
-      .find((b) => b.title === 'Export as PNG')!
-      .click()
-    flushSync()
-    painted.steps.length = 0
-    buttons()
-      .find((b) => b.textContent?.trim() === 'Export')!
-      .click()
-    await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1), { timeout: 3000 })
-    expect(painted.steps).toEqual(['paint', 'draw'])
-    expect(rasterized.shown).toEqual(['Exporting… busy=true'])
-    // and the button is free again once the file is out
-    expect(ui.dialog).toBeNull()
-  })
-
-  it("Export design paints each page's progress before that page is drawn", async () => {
-    exportFile = vi.fn(async () => true)
-    rasterized.on = true
-    await open()
-    editor.addPage()
-    editor.addPage()
-    ui.dialog = 'export'
-    flushSync()
-    const dialog = () => document.body.querySelector('dialog')!
-    const buttons = () => [...dialog().querySelectorAll<HTMLButtonElement>('button')]
-    buttons()
-      .find((b) => b.title === 'Export as PNG')!
-      .click()
-    flushSync()
-    buttons()
-      .find((b) => b.textContent?.trim() === 'All (3)')!
-      .click()
-    flushSync()
-    painted.steps.length = 0
-    buttons()
-      .find((b) => b.textContent?.trim() === 'Export')!
-      .click()
-    await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1), { timeout: 3000 })
-    expect(painted.steps).toEqual(['paint', 'paint', 'draw', 'paint', 'draw', 'paint', 'draw'])
-    expect(rasterized.shown).toEqual([
-      'Exporting page 1/3… busy=true',
-      'Exporting page 2/3… busy=true',
-      'Exporting page 3/3… busy=true',
-    ])
   })
 
   it('Design exports Word from the Export dialog after loading its fonts', async () => {

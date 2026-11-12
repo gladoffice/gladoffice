@@ -542,7 +542,6 @@ export const hi = {
     'CSV निर्यात के लिए पूरी तरह लोड की गई कार्यपुस्तिका चाहिए — लोडिंग पूरी होने तक प्रतीक्षा करें।',
   appCsvExportTooLarge: 'शीट बहुत बड़ी है, CSV के रूप में निर्यात नहीं की जा सकती।',
   appCsvExportCanceled: 'CSV निर्यात रद्द किया गया।',
-  appCsvExporting: 'CSV निर्यात किया जा रहा है…',
   appCsvExported: '{path} निर्यात किया गया।',
   appCsvExportedActiveOnly:
     'CSV फ़ाइलों में केवल एक शीट होती है — सक्रिय शीट “{name}” को {path} पर निर्यात किया गया।',
@@ -551,7 +550,6 @@ export const hi = {
     'TSV निर्यात के लिए पूरी तरह लोड की गई कार्यपुस्तिका चाहिए — लोडिंग पूरी होने तक प्रतीक्षा करें।',
   appTsvExportTooLarge: 'शीट बहुत बड़ी है, TSV के रूप में निर्यात नहीं की जा सकती।',
   appTsvExportCanceled: 'TSV निर्यात रद्द किया गया।',
-  appTsvExporting: 'TSV निर्यात किया जा रहा है…',
   appTsvExportedActiveOnly:
     'TSV फ़ाइलों में केवल एक शीट होती है — सक्रिय शीट “{name}” को {path} पर निर्यात किया गया।',
   appTsvExportFailed: 'TSV निर्यात नहीं किया जा सका।',
@@ -563,7 +561,6 @@ export const hi = {
     'HTML निर्यात के लिए पूरी तरह लोड की गई वर्कबुक चाहिए — लोडिंग पूरी होने तक प्रतीक्षा करें।',
   appHtmlExportTooLarge: 'शीट बहुत बड़ी है, HTML के रूप में निर्यात नहीं की जा सकती।',
   appHtmlExportCanceled: 'HTML निर्यात रद्द किया गया।',
-  appHtmlExporting: 'HTML निर्यात किया जा रहा है…',
   appHtmlExportFailed: 'HTML निर्यात नहीं किया जा सका।',
   appFilterSnapshotFailed: 'फ़िल्टर की स्थिति का स्नैपशॉट नहीं लिया जा सका।',
   appColorFiltersUnsaveable:
@@ -571,7 +568,6 @@ export const hi = {
   appSheetOrderReadFailed: 'शीट क्रम पढ़ा नहीं जा सका — फिर प्रयास करें।',
   appSavingEdits: '{count} संपादन सहेजे जा रहे हैं…',
   appSaved: 'सहेजा गया।',
-  appSavingAs: '{format} के रूप में सहेजा जा रहा है…',
   appSaveFailed: 'कार्यपुस्तिका सहेजी नहीं जा सकी।',
   appCfRuleUnsaveable:
     'यह सशर्त स्वरूपण नियम xlsx में सहेजा नहीं जा सकता — कृपया दूसरा नियम प्रकार चुनें।',

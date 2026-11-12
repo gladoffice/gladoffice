@@ -100,9 +100,9 @@ export default {
   discard: 'Buang perubahan',
   save: 'Simpan',
   saveReadyTitle: 'Fail anda sudah sedia',
-  saveReadyPrompt:
-    '“{name}” mengambil sedikit masa untuk disediakan. Pelayar anda memerlukan satu klik lagi untuk menyimpan fail.',
-  saveReadyAction: 'Simpan fail',
+  saveReadyMessage:
+    '“{name}” sudah sedia. Teruskan supaya pelayar memilih lokasi atau mengesahkan akses fail.',
+  continueSaving: 'Teruskan menyimpan',
   saveFormatTitle: 'Simpan Sebagai',
   saveFormatLabel: 'Simpan sebagai jenis',
   saveFormatNoticeMacros: 'Makro tidak disimpan dalam format ini.',

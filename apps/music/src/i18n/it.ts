@@ -29,7 +29,6 @@ export default {
     'Impossibile importare “{name}”: {reason}. Prova con un altro file MusicXML o MIDI.',
   exportFailed:
     'Impossibile esportare questo brano: {reason}. Prova con un altro formato di esportazione.',
-  exporting: 'Esportazione {format} in corso…',
   interchangeReport: 'Rapporto di conversione',
   reportDropped: 'Omesso',
   reportApproximated: 'Approssimato',

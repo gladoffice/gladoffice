@@ -2,7 +2,6 @@
 // From the design editor (same author as GladOffice); see NOTICE.
 import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import { withRenderedPage } from './rasterize'
-import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { pageHeight } from '../utils/pages'
 import { pdfFonts } from '../fonts/pdf-faces'
 import { pictureFonts } from '@gladoffice/fonts/picture'
@@ -107,11 +106,7 @@ export async function exportPdf(
       out.node.addAnnot(annot)
     }
     drawn.push({ out, words })
-    // each page's progress paints before the next page is drawn
-    if (opts.onProgress) {
-      opts.onProgress(++done, indexes.length)
-      await nextPaint()
-    }
+    opts.onProgress?.(++done, indexes.length)
   }
   // each face embedded once, cut to the characters of the whole document
   const faces = await text.embedFaces(

@@ -10,7 +10,6 @@ import { withoutFormulaView, type CsvExportContext } from './csv-export'
 import { formulaViewSheets } from './formula-view'
 import { getLang, t } from './i18n/locale'
 import { showToast } from './toast-bus'
-import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { sheetRecordsJson } from '../shared/json-table'
 import { MAX_CSV_EXPORT_CHARS } from '../shared/ipc-channels'
 import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
@@ -144,14 +143,8 @@ export function workbookHtmlRequest(ctx: ExportContext): WorkbookExportCsvReques
 /** File › Export HTML: the page written through the shell, the outcome in the status line. */
 export async function handleExportHtml(ctx: CsvExportContext): Promise<void> {
   try {
-    // the status shows before the page is laid out; every outcome below replaces it
-    ctx.setMessage(t('appHtmlExporting'))
-    await nextPaint()
     const request = workbookHtmlRequest(ctx)
-    if (request === null) {
-      ctx.setMessage('')
-      return
-    }
+    if (request === null) return
     if (typeof request === 'string') {
       ctx.setMessage(request)
       return

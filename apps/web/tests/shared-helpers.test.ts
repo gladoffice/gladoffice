@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { sharedHelpers, uiShapes } from '../config/shared-helpers'
+import { sharedHelpers } from '../config/shared-helpers'
 
 const repo = resolve(__dirname, '../../..')
 
@@ -19,15 +19,5 @@ describe('shared helpers in the svelte chunk', () => {
     }
     expect(sharedHelpers.test('/repo/packages/platform/src/trusted-types.test.ts')).toBe(false)
     expect(sharedHelpers.test('/repo/packages/platform/src/timed-worker.ts')).toBe(false)
-  })
-})
-
-describe('the shapes chunk', () => {
-  it('the shape gallery and its clip paths are one chunk, and nothing else joins it', () => {
-    expect(uiShapes.test('/repo/packages/ui/src/shape-clip.ts')).toBe(true)
-    expect(uiShapes.test('/repo/packages/ui/src/shape-library.ts')).toBe(true)
-    expect(uiShapes.test('/repo/packages/ui/src/shape-library.test.ts')).toBe(false)
-    expect(uiShapes.test('/repo/packages/pptx-render/src/preset-geometry.ts')).toBe(false)
-    expect(sharedHelpers.test('/repo/packages/ui/src/shape-clip.ts')).toBe(false)
   })
 })

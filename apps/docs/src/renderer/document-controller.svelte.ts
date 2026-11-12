@@ -246,7 +246,7 @@ import {
   exportPdf as exportPdfImpl,
   exportHtml as exportHtmlImpl,
   exportEpub as exportEpubImpl,
-  runUserExport,
+  exportImages as exportImagesImpl,
   loadFile as loadFileImpl,
   newFile as newFileImpl,
   printDoc as printDocImpl,
@@ -254,6 +254,7 @@ import {
   type DocsExportFormat,
   type ExportProgress,
   type PendingPdfExport,
+  type PdfTake,
 } from './file-actions'
 import { cancelPhasedContent, waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { sameSectionInfos } from '@gladoffice/docs-core/pagination-sections'
@@ -1146,25 +1147,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
       typeof value === 'function'
         ? (value as (previous: typeof showPagePreview) => typeof showPagePreview)(showPagePreview)
         : value
-    // opened again (or closed for good) while hidden for an export: it shows as asked
-    previewHidden = false
-  }
-
-  // a PDF or page-image export of the user's runs; closing the preview meanwhile only
-  // hides it until the export ends (docs/spec/docs-pdf-export.md, Progress)
-  let exportBusy = $state.raw(false)
-  let previewHidden = $state.raw(false)
-  const setExportBusy = (busy: boolean): void => {
-    exportBusy = busy
-    if (!busy && previewHidden) {
-      previewHidden = false
-      showPagePreview = false
-    }
-  }
-  /** The preview's Close and Esc: an export it feeds keeps going, so the preview only hides. */
-  const closePagePreview = (): void => {
-    if (exportBusy) previewHidden = true
-    else showPagePreview = false
   }
 
   let splitHtml = $state.raw('')
@@ -2871,7 +2853,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
         printAutoOpenedPreviewRef,
         setShowPrintDialog,
         setStatus,
-        setExportBusy,
         setDoc,
         setAiPanelKey,
         setDocCss,
@@ -3482,25 +3463,26 @@ export function createDocumentController(options: DocumentControllerOptions) {
     }
   })
 
+  const exportPdf = (take?: PdfTake, onPage?: ExportProgress) =>
+    exportPdfImpl(fileCtxRef.current, take, onPage)
+
   const exportHtml = (format: 'single' | 'folder' = 'single') =>
     exportHtmlImpl(fileCtxRef.current, undefined, format)
 
-  /** the user's PDF and page-image exports: busy at once, a second request joins */
-  const exportPdfForUser = () => runUserExport(fileCtxRef.current, 'pdf')
-  const exportImages = () => runUserExport(fileCtxRef.current, 'images')
+  const exportImages = () => exportImagesImpl(fileCtxRef.current)
 
   const exportEpub = () => exportEpubImpl(fileCtxRef.current)
 
   const printDoc = () => printDocImpl(fileCtxRef.current)
 
   const documentCommands = $derived.by(() => {
-    void [exportHtml, printDoc, exportPdfForUser, exportImages, exportEpub]
+    void [exportHtml, printDoc, exportPdf, exportImages, exportEpub]
     return (() =>
       createDocumentCommands({
         hasDocument: () => !!fileCtxRef.current.doc,
         print: printDoc,
-        exportPdf: exportPdfForUser,
-        exportImages,
+        exportPdf: () => exportPdf(),
+        exportImages: () => exportImages(),
         exportHtml: (format) => exportHtml(format),
         exportEpub: () => exportEpub(),
         preferences: () => setShowPreferences(true),
@@ -3533,7 +3515,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
   })
 
   $effect(() => {
-    void [showPagePreview, pendingExportTick]
+    void [showPagePreview, pendingExportTick, exportPdf]
     return untrack(() => {
       const pending = pendingMixedExportRef.current
       if (pending === false) return
@@ -3578,9 +3560,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
           setStatus(t('appExportPdfFailed', { error: t('appExportNoPages') }))
           return
         }
-        void exportPdfImpl(fileCtxRef.current, pending.take, pending.onPage, pending.kind).then(
-          pending.resolve,
-          () => pending.resolve(false),
+        void exportPdf(pending.take, pending.onPage).then(pending.resolve, () =>
+          pending.resolve(false),
         )
       }, 0)
       return () => window.clearTimeout(timer)
@@ -6421,16 +6402,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
       return applyPgNumFormat
     },
     get exportPdf() {
-      return exportPdfForUser
-    },
-    get exportBusy() {
-      return exportBusy
-    },
-    get previewHidden() {
-      return previewHidden
-    },
-    get closePagePreview() {
-      return closePagePreview
+      return exportPdf
     },
     get documentCommands() {
       return documentCommands

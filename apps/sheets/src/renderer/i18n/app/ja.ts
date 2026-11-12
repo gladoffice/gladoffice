@@ -565,7 +565,6 @@ export const ja = {
     'CSVエクスポートにはブックの完全読み込みが必要です — 読み込みの完了をお待ちください。',
   appCsvExportTooLarge: 'シートが大きすぎるため、CSVをエクスポートできません。',
   appCsvExportCanceled: 'CSVエクスポートをキャンセルしました。',
-  appCsvExporting: 'CSVをエクスポート中…',
   appCsvExported: '{path}をエクスポートしました。',
   appCsvExportedActiveOnly:
     'CSVファイルには1枚のシートしか含められません — アクティブなシート「{name}」を{path}にエクスポートしました。',
@@ -574,7 +573,6 @@ export const ja = {
     'TSVエクスポートにはブックの完全読み込みが必要です — 読み込みの完了をお待ちください。',
   appTsvExportTooLarge: 'シートが大きすぎるため、TSVをエクスポートできません。',
   appTsvExportCanceled: 'TSVエクスポートをキャンセルしました。',
-  appTsvExporting: 'TSVをエクスポート中…',
   appTsvExportedActiveOnly:
     'TSVファイルには1枚のシートしか含められません — アクティブなシート「{name}」を{path}にエクスポートしました。',
   appTsvExportFailed: 'TSVをエクスポートできません。',
@@ -586,7 +584,6 @@ export const ja = {
     'HTMLエクスポートにはブックの完全読み込みが必要です — 読み込みの完了をお待ちください。',
   appHtmlExportTooLarge: 'シートが大きすぎるため、HTMLをエクスポートできません。',
   appHtmlExportCanceled: 'HTMLエクスポートをキャンセルしました。',
-  appHtmlExporting: 'HTMLをエクスポート中…',
   appHtmlExportFailed: 'HTMLをエクスポートできません。',
   appFilterSnapshotFailed: 'フィルターの状態をスナップショットできません。',
   appColorFiltersUnsaveable:
@@ -594,7 +591,6 @@ export const ja = {
   appSheetOrderReadFailed: 'シートの順序を読み取れません — もう一度お試しください。',
   appSavingEdits: '{count}件の編集を保存中…',
   appSaved: '保存しました。',
-  appSavingAs: '{format}形式で保存中…',
   appSaveFailed: 'ブックを保存できません。',
   appCfRuleUnsaveable:
     'この条件付き書式ルールはxlsxに保存できません — 別のルールの種類をお使いください。',

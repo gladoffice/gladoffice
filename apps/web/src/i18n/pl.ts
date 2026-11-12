@@ -101,9 +101,9 @@ export default {
   discard: 'Odrzuć zmiany',
   save: 'Zapisz',
   saveReadyTitle: 'Plik jest gotowy',
-  saveReadyPrompt:
-    'Przygotowanie pliku „{name}” chwilę potrwało. Przeglądarka potrzebuje jeszcze jednego kliknięcia, aby zapisać plik.',
-  saveReadyAction: 'Zapisz plik',
+  saveReadyMessage:
+    '„{name}” jest gotowy. Kontynuuj, aby przeglądarka wybrała lokalizację lub potwierdziła dostęp do pliku.',
+  continueSaving: 'Kontynuuj zapisywanie',
   saveFormatTitle: 'Zapisz jako',
   saveFormatLabel: 'Zapisz jako typ',
   saveFormatNoticeMacros: 'Makra nie są zapisywane w tym formacie.',

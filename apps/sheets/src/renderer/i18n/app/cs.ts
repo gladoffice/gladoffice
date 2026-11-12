@@ -545,7 +545,6 @@ export const cs = {
     'Export do CSV vyžaduje plně načtený sešit — počkejte na dokončení načítání.',
   appCsvExportTooLarge: 'List je příliš velký na export do CSV.',
   appCsvExportCanceled: 'Export do CSV zrušen.',
-  appCsvExporting: 'Exportování do CSV…',
   appCsvExported: 'Exportováno {path}.',
   appCsvExportedActiveOnly:
     'CSV obsahuje jediný list — aktivní list „{name}“ byl exportován do {path}.',
@@ -554,7 +553,6 @@ export const cs = {
     'Export do TSV vyžaduje plně načtený sešit — počkejte na dokončení načítání.',
   appTsvExportTooLarge: 'List je příliš velký na export do TSV.',
   appTsvExportCanceled: 'Export do TSV zrušen.',
-  appTsvExporting: 'Exportování do TSV…',
   appTsvExportedActiveOnly:
     'TSV obsahuje jediný list — aktivní list „{name}“ byl exportován do {path}.',
   appTsvExportFailed: 'TSV nelze exportovat.',
@@ -566,7 +564,6 @@ export const cs = {
     'Export do HTML vyžaduje plně načtený sešit — počkejte na dokončení načítání.',
   appHtmlExportTooLarge: 'List je příliš velký na export do HTML.',
   appHtmlExportCanceled: 'Export do HTML byl zrušen.',
-  appHtmlExporting: 'Exportování do HTML…',
   appHtmlExportFailed: 'HTML se nepodařilo exportovat.',
   appFilterSnapshotFailed: 'Nelze vytvořit snímek filtrů.',
   appColorFiltersUnsaveable:
@@ -574,7 +571,6 @@ export const cs = {
   appSheetOrderReadFailed: 'Nelze načíst pořadí listů — zkuste to znovu.',
   appSavingEdits: 'Ukládání úprav: {count}…',
   appSaved: 'Uloženo.',
-  appSavingAs: 'Ukládání jako {format}…',
   appSaveFailed: 'Sešit nelze uložit.',
   appCfRuleUnsaveable:
     'Toto pravidlo podmíněného formátování nelze uložit do xlsx — přepněte na jiný typ pravidla.',

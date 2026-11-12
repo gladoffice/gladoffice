@@ -33,7 +33,6 @@
     "@chenglou/pretext": "1.0.0",
     "@gladoffice/ai-web": "*",
     "@gladoffice/cutout": "*",
-    "@gladoffice/docs": "*",
     "@gladoffice/picture-editor": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/fonts": "*",

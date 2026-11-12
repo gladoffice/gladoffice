@@ -15,7 +15,6 @@ import type {
 } from '@gladoffice/pdf2docx/convert-pages'
 import type { Options } from 'modern-screenshot'
 import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
-import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { pageHeight } from '../utils/pages'
 import { isGradient } from '../utils/fills'
 import { withRenderedPage } from './rasterize'
@@ -123,11 +122,7 @@ export async function readDocxPages(
     )
     pages.push(read.page)
     renders.push(read.render)
-    // each page's progress paints before the next page is drawn
-    if (opts.onProgress) {
-      opts.onProgress(++done, indexes.length)
-      await nextPaint()
-    }
+    opts.onProgress?.(++done, indexes.length)
   }
   return { pages, renders }
 }
