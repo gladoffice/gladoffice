@@ -198,7 +198,7 @@ it('Sheets replaces the linked picture as one undoable change', async () => {
     await rightClickReplacesPicture('Edit image in a new tab', async () => {
       await vi.waitFor(() => expect(links).toHaveLength(1))
       const { file, link } = links.pop()!
-      expect(file).toMatchObject({ name: 'Picture.png', mimeType: 'image/png' })
+      expect(file).toMatchObject({ name: 'Image.png', mimeType: 'image/png' })
       expect(Buffer.from(file.bytes).toString()).toBe('original')
       const bytes = new Uint8Array(Buffer.from(cutoutPng.split(',')[1]!, 'base64'))
       expect(await link.save({ ...file, bytes })).toBe('saved')

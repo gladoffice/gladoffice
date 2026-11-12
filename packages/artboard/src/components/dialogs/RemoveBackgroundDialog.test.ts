@@ -132,7 +132,7 @@ it('Edit picture opens the picture in a linked tab from the menu and from the mo
     // the menu entry: the picture as it is in the design
     menuItem('Edit image in a new tab')!.onClick()
     await vi.waitFor(() => expect(openLinked).toHaveBeenCalledTimes(1))
-    expect(openLinked.mock.calls[0]![1]).toMatchObject({ label: 'Picture.png' })
+    expect(openLinked.mock.calls[0]![1]).toMatchObject({ label: 'Image.png' })
     // the modal's Open in a new tab: its picture and changes, and the design is unchanged
     pictureEditor.openPictureEditor.mockResolvedValueOnce({
       blob: new Blob([new Uint8Array([7])], { type: 'image/png' }),
