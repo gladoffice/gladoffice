@@ -943,6 +943,7 @@
       "name": "@gladoffice/scene3d-core",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/platform": "*",
         "three": "0.187.0",
         "three-bvh-csg": "0.0.18",
         "three-mesh-bvh": "0.9.18",

@@ -40,8 +40,9 @@ what it needs:
 | `./doc`    | `src/doc/`    | the scene document, node kinds, operations, undo, saving and opening with GladOffice extras      | no           |
 | `./recipe` | `src/recipe/` | parametric objects: the recipe format, expressions, building geometry, CSG (on use), the gallery | no           |
 | `./render` | `src/render/` | rendering a picture of a scene from a camera                                                     | yes          |
+| `./agent`  | `src/agent/`  | the operation catalog, guide, read, apply and check for models; the editor's agent surface       | no           |
 
-`./io`, `./doc` and `./recipe` run in Node (unit tests, the CLI). The viewer imports only
+`./io`, `./doc`, `./recipe` and `./agent` run in Node (unit tests, the CLI). The viewer imports only
 `./io` and `./view`; nothing of `./doc`, `./recipe` or `./render` is in its first open.
 
 ## Kind, files and the shell
@@ -155,7 +156,8 @@ class SceneDoc {
 }
 ```
 
-`./doc` also exports `SceneOpError` (`index`, `op`, `reason`, `usage`), `LIMITS` and
+`./doc` also exports `SceneOpError` (`index`, `op`, `reason`, `usage`), `OP_USAGE` (each
+operation's usage line, which `SceneOpError` names and `./agent`'s catalog shows), `LIMITS` and
 `primitiveDefaults` (each shape's parameters and defaults, for the editor's size fields),
 and the types `SceneOp`, `SceneNode`, `NodeSpec`, `NodeData`, `NodeKind`,
 `PrimitiveShape`, `MaterialSpec`, `LightProps`, `CameraProps`, `SceneSettings`,
@@ -459,16 +461,140 @@ undo step`, `the library browser stays out of the editor's first open`.
 
 ## AI and outside agents
 
-- Every AI control is hidden until a provider is configured ([ai.md](ai.md)). The AI
-  panel's tools for a 3D scene: `scene_read` (`describe()`), `scene_apply` (operations),
-  `scene_recipe_guide` (the recipe guide and a gallery example), `scene_library_search`.
-  An object the user asks for ("a bookshelf, five shelves") becomes one `add` of a
-  `recipe` node; the user then adjusts its sliders.
-- The CLI and MCP server (`packages/cli`) get `scene_read`, `scene_apply` and
-  `scene_create` on `.glb` files through `./doc` in Node (no rendering in Node in
-  phase 1).
-- Realistic or organic models through a 3D generation provider the user configures are
-  later work (TODO.md).
+Every AI control is hidden until a provider is configured ([ai.md](ai.md)). The in-app
+AI, the command line and the MCP server share one catalog, one guide and one way to read,
+edit and check a scene, as Music and Design do ([agent-editors.md](agent-editors.md),
+Shared catalogs; [music.md](music.md), Command line and MCP).
+
+### The shared part (`./agent`)
+
+`packages/scene3d-core/src/agent/` (subpath `./agent`) is DOM-free and runs in Node:
+
+- **Catalog:** `sceneOpCatalogBody()` (domain `scene`, the `GuideDomain` of
+  `@gladoffice/platform/op-catalog`) has one group, `ops`, with the ten operations of
+  `SceneDoc.apply` in their table order. Each entry's signature is the operation's usage
+  line that `SceneOpError` names (`OP_USAGE` of `./doc`, one source), its note says what
+  it does, and its fields are a JSON schema (`sceneOpSchema(op)`) for the guide and the
+  field check below. The tools advertise the operations by name only (`opNamesArray`).
+- **`readScene(doc, { node?, limit? })`:** the scene for a model, as compact JSON:
+  `{ scene, nodes, triangles, tree, more?, note? }`. `scene` is `SceneSettings`; `nodes`
+  and `triangles` count the scene (or the node read); `tree` is `describe()` with numbers
+  rounded to 3 decimals and defaults left out: `position` and `rotation` at `[0, 0, 0]`,
+  `scale` at `[1, 1, 1]`, `hidden: true` only for a hidden node, `children` only when not
+  empty, a material without its off values (no emission, opaque, one-sided, no picture,
+  metalness 0), a light without the fields its type does not use (and `castShadow` only
+  when on). `node` reads one node and its children (an unknown id throws `no node "…"`).
+  Past `limit` nodes (default 200, depth first) the rest are counted in `more` with a
+  `note` that says to read one group with `node`.
+- **`applyOps(doc, ops, { recipes?, readModel?, label? })`:** one `doc.apply`, so one undo
+  step. Before the document sees the batch, each operation's name and fields are checked
+  against the catalog: an unknown operation is `unknown_op` with `supported` and a
+  `did_you_mean`; an unknown field (also inside `add`'s `node`) is `op_rejected` with a
+  `did_you_mean` and the usage. Two conveniences resolve first: a `recipe` node whose
+  `recipe` is a string is the gallery recipe of that id (`target_not_found` with the
+  `available` ids otherwise), and with `readModel` (the command line only) a `model`
+  node whose `asset` is a `.glb`, `.gltf`, `.obj` or `.stl` path is read with
+  `doc.addAsset`. A `SceneOpError` becomes `{ index, op, error, reason, usage }`
+  (`target_not_found` with the ids there are and a `did_you_mean` for a missing node).
+  The result is `{ applied: true, ops, created, removed }` (node ids, by diffing the
+  tree) or `{ applied: false, failure }` in the shape of every other `*_apply`
+  (`OpFailure`); a rejected batch changes nothing.
+- **`checkScene(doc)`:** findings `{ code, level, message, id?, ids? }`, kept small:
+  `below_ground` (warning: a visible primitive, recipe or model whose world bounds go
+  more than 1 cm below y = 0), `overlap` (warning: visible objects of the same kind,
+  shape or recipe, parameters and world transform to the millimetre: stacked copies),
+  `no_light` (warning: a picture is lit by the neutral rig), `no_camera` (info: a
+  picture is rendered from the current view), `triangles` (warning past 1,000,000, a
+  fifth of the document's limit: the editor gets slow). `SCENE_CHECKS` lists the codes.
+- **Guide:** topics `ops` (an intro on units, ids and batches, every operation's usage
+  line, then each operation's note, fields and examples), `recipe` (the authoring guide,
+  `recipeGuide()` of `./recipe`, with how to add and adjust one) and `gallery` (each
+  built-in recipe's id, name and parameters with their ranges, and how to add one by
+  id). `recipe` and `gallery` import `./recipe` on use; every function that needs it
+  takes a `RecipeLoader` (`{ recipeGuide, galleryList, loadGalleryRecipe }`), so tests
+  and the CLI's tests inject a stand-in. `sceneGuide(topic, recipes?)` answers a topic or
+  a refusal that lists the topics with a did-you-mean.
+- **In-app surface:** `createSceneAgentSurface(doc, hooks)` returns the
+  `HostedAgentSurface` the shell's agent host needs (`createAgentSurface` of
+  `@gladoffice/platform/agent-surface`, domain `scene3d`); the editor only passes it from
+  `mountEditor` as `EditorHandle.agent` when the mount has an `agentSessionId`, and
+  disposes it with the editor. Hooks: `selection()` (the selected ids), `editable()`,
+  `summary(result)` (a step's line in the interface language; English by default: "Added
+  2 object(s)", "Removed 1 object(s)", else "Changed the scene") and `recipes`. Tools
+  (`sceneTools()`): `scene_read {node?}`, `scene_apply {ops}` (each call one undo step;
+  the result adds the checker's count), `scene_check {}` and `guide {topic}`. The
+  opening context is `readScene` with 60 nodes and the selected ids. A batch that removes
+  8 nodes or more, or every node, is confirmed first (`delete-content`, unit
+  `elements`). Run undo undoes the run's steps while no other change came between or
+  after them, else answers `not-latest`, as Music does. The prompt
+  (`SCENE_SYSTEM_PROMPT`) says: read first, the guide before the first operation, an
+  object the user asks for ("a bookshelf, five shelves") is one `add` of a recipe node
+  (a gallery id with the values asked, or a recipe written from the recipe guide) whose
+  sliders the user then adjusts, objects on the ground and apart, a light and a camera
+  for a picture. Auto thinking is on for `scene3d` ([ai.md](ai.md), Thinking: recipes
+  are expressions and geometry).
+
+### Command line and MCP
+
+`packages/cli` gets a `scene` command and one MCP tool per verb, on `.glb` files through
+`./doc` and `./agent` in the CLI process. Nothing is rendered in Node.
+
+| MCP tool       | Command                                                                       | What                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scene_read`   | `scene read <file> [--node id] [--limit n]`                                   | A summary line (nodes, triangles, background, ambient, render camera) and an outline of the tree; `--json` (and MCP) carry `readScene` as `detail`. Reads `glb`, `gltf`, `obj` and `stl`                                                                                                                                                                                                |
+| `scene_apply`  | `scene apply <file> --ops <file\|-> [--dry-run] [--out <file.glb>] [--force]` | Opens the file, runs `applyOps` (a model may be a file path), saves GLB in place or to `--out` (a file that is not GLB needs a `.glb` `--out`). A rejected op answers the shared envelope (`op N (name) rejected: …`, `detail.failures`, `detail.batch`, `reason`, `suggestion`) and writes nothing; `detail` has `created`, `removed` and `check` (counts and the first five findings) |
+| `scene_check`  | `scene check <file>`                                                          | `checkScene` as the shared check envelope (`issues[]` with `code`, `level`, `path` "node n3", `ids`, `message`; `counts`; `checks`); a file that does not open is one `parse` error                                                                                                                                                                                                     |
+| `scene_create` | `scene create --out <file.glb> [--ops <file\|->] [--force]`                   | A new scene, empty or with a first batch (a rejected op writes nothing)                                                                                                                                                                                                                                                                                                                 |
+| `guide`        | `guide scene [ops\|recipe\|gallery\|<op>]`                                    | The topics; `ops` every operation; `recipe` and `gallery` from `./recipe`; one operation with its JSON schema (`--json`)                                                                                                                                                                                                                                                                |
+
+- `scene_apply` and `scene_create` advertise their ops by name (`scene-ops`, from the
+  same catalog); `GuideDomain` lists `scene`; the resource `gladoffice://guide/scene` is
+  `guide scene ops`. The server's instructions name the loop: `scene_read →
+guide("scene", "ops") → scene_apply → scene_check`, a new scene is `scene_create`, an
+  asked-for object is a recipe node (`guide("scene", "gallery")`, `guide("scene",
+"recipe")`).
+- `scene_read`, `scene_apply` and `scene_check` share their names and `ops` schema with
+  the in-app tools; `scene_create` is MCP-only (it writes a new file)
+  (`agent-catalog-parity.test.ts`).
+- **Recipes in the CLI:** recipe nodes build with `./recipe`'s `buildRecipe`, the core's
+  default, imported on use. `packages/cli/src/formats/scene.ts` exports `sceneRecipes`
+  (`build`, `source`), which the CLI's tests set to stand-ins
+  (`packages/cli/tests/scene-helpers.ts`), so the recipe paths are tested without
+  skipping before `./recipe` lands.
+- **Packaging:** the npm bundle bundles `scene3d-core` and three.js (MIT, in
+  `THIRD-PARTY-LICENSES.txt`) into chunks loaded only by the `scene` command and its
+  guide, as `music-core` is; three.js is no runtime dependency of the `gladoffice`
+  package, and `tests/startup.test.ts` counts `scene3d-core` and three.js as engine
+  inputs that the entry chunk must not hold.
+- **Later:** model-library search (`scene_library_search`, then an `add` of a `model`
+  node) once `packages/model-library` is merged, in the app and over MCP; realistic or
+  organic models through a 3D generation provider the user configures (TODO.md).
+
+Acceptance (`packages/scene3d-core/tests/agent.test.ts`):
+
+- `the scene guide lists every operation of the catalog`
+- `the recipe and gallery guides come from ./recipe`
+- `scene_read lists ids, kinds, transforms and parameters compactly`
+- `scene_read summarises a scene past the node limit with a note`
+- `scene_apply rejects a bad batch naming its index, reason and usage and changes nothing`
+- `scene_apply names an unknown op or field with a did-you-mean`
+- `scene_apply is one undo step and returns the ids it created`
+- `scene_apply adds a gallery recipe by its id`
+- `scene_check finds objects below the ground, stacked duplicates, no light, no camera and a heavy scene`
+- `the scene agent surface reads, applies one undo step per call and undoes a run while it is the latest`
+- `removing many nodes asks the user first`
+
+(`packages/cli/tests/scene.test.ts`):
+
+- `scene_create writes a GLB that scene_read reads back`
+- `scene apply writes the batch and rejects a bad op with its index, reason and usage, writing nothing`
+- `scene check lists the findings in the shared check envelope`
+- `guide scene lists the topics and prints ops, recipe and gallery`
+- `mcp scene tools: create, read, apply, check and guide over the protocol`
+  (`packages/cli/tests/mcp-workflows-scene.test.ts`), and the scene tools in
+  `the MCP server lists the same tools as the in-app catalog`
+  (`agent-catalog-parity.test.ts`) and `every registered tool is called through the
+server by a test` (`mcp-coverage.test.ts`)
 
 ## Budgets
 

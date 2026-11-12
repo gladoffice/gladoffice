@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { textTools } from '../../../apps/code/src/agent/tools'
 import { artboardTools } from '../../artboard/src/agent/tools'
 import { musicTools } from '../../../apps/music/src/agent/surface'
+import { sceneTools } from '../../scene3d-core/src/agent/index'
 import { defaultRegistry } from '../src/cli'
 import { designOpCatalog } from '../src/formats/design'
 import { textOpCatalog } from '../src/formats/text'
@@ -30,6 +31,7 @@ const MCP_ONLY = {
   text: [] as string[],
   // the library tools are the workspace control's in the app (apps/web/src/control.ts)
   music: ['create_music', 'music_render', 'music_library_search', 'music_library_open'],
+  scene: ['scene_create'],
 }
 const IN_APP_ONLY = {
   design: [
@@ -43,12 +45,14 @@ const IN_APP_ONLY = {
   ],
   text: [] as string[],
   music: [] as string[],
+  scene: [] as string[],
 }
 /** shared tools without the domain's prefix: the template tools (docs/spec/ai.md) */
 const UNPREFIXED = {
   design: ['template_search', 'apply_template', 'write_content', 'style_prompt'],
   text: [] as string[],
   music: [] as string[],
+  scene: [] as string[],
 }
 /** shared tools that read the catalogue, not a file */
 const NO_FILE = ['template_search', 'style_prompt']
@@ -96,6 +100,7 @@ describe('agent catalog parity', () => {
         tools: Object.values(artboardTools()).flat(),
       },
       music: { prefix: 'music_', tools: musicTools() },
+      scene: { prefix: 'scene_', tools: sceneTools() },
     }
     for (const [domain, { prefix, tools }] of Object.entries(domains)) {
       const key = domain as keyof typeof IN_APP_ONLY

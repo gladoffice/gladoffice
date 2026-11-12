@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The scene guide (docs/spec/scene3d.md, AI and outside agents): the topics `ops` (every
+ * operation of the catalog with its usage and fields), `recipe` (the recipe authoring guide
+ * of `./recipe`) and `gallery` (the built-in recipes and their parameters).
+ */
+import { didYouMean, opGroupTopics, type GuideTopic } from '@gladoffice/platform/op-catalog'
+import type { Recipe } from '../doc/types'
+import { sceneOpCatalogBody } from './catalog'
+
+/** what the agent needs of `./recipe`; tests and the CLI may inject one */
+export interface RecipeSource {
+  recipeGuide(): Promise<string>
+  galleryList(): { id: string }[]
+  loadGalleryRecipe(id: string): Promise<Recipe>
+}
+export type RecipeLoader = () => Promise<RecipeSource>
+
+/** `./recipe`, imported on first use */
+export const defaultRecipes: RecipeLoader = async () => {
+  const module = (await import('../recipe/index')) as unknown as Partial<RecipeSource>
+  if (!module.recipeGuide || !module.galleryList || !module.loadGalleryRecipe)
+    throw new Error('recipes are not available')
+  return module as RecipeSource
+}
+
+/** the guide's topics with one line each (the guide tool lists them) */
+export const SCENE_GUIDE_TOPICS = [
+  {
+    name: 'ops',
+    summary: 'every scene operation with its usage and fields',
+  },
+  {
+    name: 'recipe',
+    summary: 'the recipe format for parametric objects: parameters, parts, expressions, CSG',
+  },
+  {
+    name: 'gallery',
+    summary: 'the built-in recipes and their parameters; add one by its id',
+  },
+] as const
+
+export type SceneGuideTopic = (typeof SCENE_GUIDE_TOPICS)[number]['name']
+
+const INTRO = [
+  'Scene operations (scene_apply ops): a JSON array; every entry has "op". A batch is atomic and one undo step: a rejected operation names its index, reason and usage, and nothing changes.',
+  'Units are metres, Y is up, right-handed (glTF); angles are degrees, Euler XYZ; colours are #rrggbb. Primitives rest on the ground (y = 0 at their origin). Lights and cameras face -Z; one added without rotation faces the origin.',
+  'Nodes are addressed by the ids scene_read lists; an add may name its own id to use it later in the batch. A parent is the scene (left out or null) or a group.',
+  'A parametric object is an add of a recipe node: a recipe object (guide recipe), or a gallery id such as "table" (guide gallery). Its params change with set.',
+]
+
+/** `ops`: the intro, then each operation with its usage line, note, fields and examples */
+export function sceneOpsGuide(): string {
+  const catalog = sceneOpCatalogBody()
+  const usage = catalog.ops.map((e) => `  ${e.op} ${e.signature}`)
+  return [...INTRO, '', 'Usage:', ...usage, '', opGroupTopics(catalog)[0]!.text()].join('\n')
+}
+
+/** the guide's index: the topics */
+export function sceneGuideIndex(): string {
+  return [
+    'The scene guide (`.glb` scenes). Topics:',
+    ...SCENE_GUIDE_TOPICS.map((t) => `  ${t.name}: ${t.summary}`),
+    `Operations: ${sceneOpCatalogBody()
+      .ops.map((e) => e.op)
+      .join(', ')}.`,
+  ].join('\n')
+}
+
+/** `recipe`: the authoring guide of `./recipe` */
+export async function recipeGuideText(recipes: RecipeLoader = defaultRecipes): Promise<string> {
+  const guide = await (await recipes()).recipeGuide()
+  return [
+    guide.trim(),
+    '',
+    'Add one: {"op":"add","node":{"kind":"recipe","recipe":{…the recipe…},"params":{…values…}}}; change its values with {"op":"set","id":"<id>","params":{…}}.',
+  ].join('\n')
+}
+
+const range = (p: NonNullable<Recipe['params']>[number]) =>
+  `${p.id} ${p.value} (${p.min} to ${p.max}${p.integer ? ', whole' : ''})`
+
+/** `gallery`: each built-in recipe's id, name and parameters */
+export async function galleryGuideText(recipes: RecipeLoader = defaultRecipes): Promise<string> {
+  const source = await recipes()
+  const lines = await Promise.all(
+    source.galleryList().map(async ({ id }) => {
+      const recipe = await source.loadGalleryRecipe(id)
+      const params = (recipe.params ?? []).map(range).join(', ')
+      return `  ${id}: "${recipe.name}"${params ? `; ${params}` : ''}`
+    }),
+  )
+  return [
+    'The gallery: built-in recipes, by id. Add one with its id as the recipe and the values you want; the rest keep their defaults:',
+    '  {"op":"add","node":{"kind":"recipe","recipe":"table","params":{"width":1.6}}}',
+    'A changed design is a recipe object of its own (guide recipe).',
+    '',
+    ...lines,
+  ].join('\n')
+}
+
+/** the guide tool's topics (the texts of recipe and gallery load on use: see `sceneGuide`) */
+export function sceneGuideTopics(): GuideTopic[] {
+  return SCENE_GUIDE_TOPICS.map((t) => ({
+    ...t,
+    text: t.name === 'ops' ? sceneOpsGuide : () => `Read with guide {"topic": "${t.name}"}.`,
+  }))
+}
+
+/** a topic's text, or a refusal that lists the topics */
+export async function sceneGuide(
+  topic: unknown,
+  recipes: RecipeLoader = defaultRecipes,
+): Promise<{ output: string; isError?: true }> {
+  const name = typeof topic === 'string' ? topic.trim() : ''
+  try {
+    if (name === 'ops') return { output: sceneOpsGuide() }
+    if (name === 'recipe') return { output: await recipeGuideText(recipes) }
+    if (name === 'gallery') return { output: await galleryGuideText(recipes) }
+  } catch (error) {
+    return { output: error instanceof Error ? error.message : String(error), isError: true }
+  }
+  const names = SCENE_GUIDE_TOPICS.map((t) => t.name)
+  const guess = name ? didYouMean(name, names) : undefined
+  return {
+    output: `${name ? `Unknown topic "${name}"` : 'topic is required'}${guess ? ` (did you mean "${guess}"?)` : ''}. Topics: ${names.join(', ')}.`,
+    isError: true,
+  }
+}
