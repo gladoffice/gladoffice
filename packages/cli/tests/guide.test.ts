@@ -143,7 +143,7 @@ describe('op catalogs', () => {
       'design',
       'text',
       'music',
-      'scene',
+      '3d',
     ])
     for (const v of Object.values(fingerprints)) expect(v).toMatch(/^[0-9a-f]{12}$/)
     const typo = await run(['guide', 'sheet', '--fingerprint', '--json'])

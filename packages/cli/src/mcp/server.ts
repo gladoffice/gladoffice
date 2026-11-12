@@ -32,7 +32,7 @@ const ABOUT =
 const WORKFLOW = [
   'Editing: read the file with the *_read tool; the *_apply tools list their ops by name only, so read guide(<domain>, <group>) for the fields of a group before its first op (guide(<domain>) lists the groups; also the gladoffice://guide/* resources); then *_apply. A rejected op names its index, reason and usage; fix that op and resend the whole batch.',
   'Music (.gladmusic): music_read → guide("music", <group>) → music_apply → music_check → music_render (WAV, MP3 or FLAC; the score as PDF, SVG or PNG). A new song is create_music (a starter with chords and a band, the melody left to write) or music_library_search + music_library_open (a copy of a ready-made piece); music_harmonize suggests chords from a melody; convert turns MusicXML, MIDI and ABC notation into .gladmusic and back; a score from a music model the user runs locally (e.g. YuE2 writes ABC) comes in the same way.',
-  '3D scenes (.glb): scene_read → guide("scene", "ops") → scene_apply → scene_check; a new scene is scene_create. An object the user asks for (a table, a bookshelf with five shelves) is one add of a recipe node: a gallery recipe by its id with the values asked (guide("scene", "gallery")), or a recipe you write (guide("scene", "recipe")). Animation: guide("scene", "animation") (keys of the scene clip, model clips). Nothing is rendered here.',
+  '3D scenes (.glb): model3d_read → guide("3d", "ops") → model3d_apply → model3d_check; a new scene is model3d_create. An object the user asks for (a table, a bookshelf with five shelves) is one add of a recipe node: a gallery recipe by its id with the values asked (guide("3d", "gallery")), or a recipe you write (guide("3d", "recipe")). Animation: guide("3d", "animation") (keys of the scene clip, model clips). Nothing is rendered here.',
   'A new presentation: a short deck (up to about 5 slides, or concrete content without a design brief) is one create_pptx call with ops or a spec, then slides_audit. Longer or design-sensitive decks a person will present: deck_start (style sheet + outline), deck_page once per page in order, deck_build, then slides_audit for geometry and slides_read to confirm, deck_replace to fix a page. Edits to an existing deck: slides_read + slides_apply, keeping its design.',
 ]
 
@@ -168,10 +168,10 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     description: 'every music_apply op for .gladmusic scores with its fields',
   },
   {
-    uri: 'gladoffice://guide/scene',
+    uri: 'gladoffice://guide/3d',
     name: '3D scene ops reference',
-    argv: ['guide', 'scene', 'ops'],
-    description: 'every scene_apply operation for .glb scenes with its usage and fields',
+    argv: ['guide', '3d', 'ops'],
+    description: 'every model3d_apply operation for .glb scenes with its usage and fields',
   },
   {
     uri: 'gladoffice://guide/slides/design',

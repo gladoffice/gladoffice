@@ -36,6 +36,14 @@ export {
   type SceneGuideTopic,
 } from './guide'
 export {
+  LIBRARY_NOT_INSTALLED,
+  LIBRARY_SEARCH_LIMIT,
+  LIBRARY_SEARCH_SCHEMA,
+  librarySearch,
+  type ModelLibrary,
+  type ModelLibraryHit,
+} from './library'
+export {
   READ_NODE_LIMIT,
   readScene,
   type ReadAnimation,
@@ -48,8 +56,10 @@ export {
 export {
   createSceneAgentSurface,
   removedNodes,
+  renderRequest,
   SCENE_SYSTEM_PROMPT,
   sceneTools,
   stepSummary,
+  type RenderRequest,
   type SceneAgentHooks,
 } from './surface'

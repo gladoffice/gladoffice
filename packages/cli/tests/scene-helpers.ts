@@ -3,7 +3,31 @@
 // AI and outside agents): until its branch is merged, recipes build as a box of their sizes.
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three'
 import type { Recipe } from '../../scene3d-core/src/doc/index'
-import { sceneRecipes } from '../src/formats/scene'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { newScene, saveScene, sceneLibrary, sceneRecipes } from '../src/formats/scene'
+import { tempDir } from './helpers'
+
+/** a real catalogue id whose file the stand-in library holds */
+export const LIBRARY_CHAIR = 'kenney-furniture-chair'
+
+/**
+ * A stand-in for the fetched model library: the real catalogue, and one file, a saved box,
+ * for LIBRARY_CHAIR. `missing()` points at a folder without files (not installed).
+ */
+export async function injectLibrary() {
+  const dir = tempDir()
+  mkdirSync(join(dir, 'models'))
+  const doc = newScene()
+  await doc.apply([{ op: 'add', node: { kind: 'primitive', shape: 'box' } }])
+  writeFileSync(join(dir, 'models', `${LIBRARY_CHAIR}.glb`), await saveScene(doc))
+  doc.dispose()
+  sceneLibrary.dir = dir
+  return {
+    missing: () => (sceneLibrary.dir = tempDir()),
+    restore: () => (sceneLibrary.dir = dir),
+  }
+}
 
 const TABLE: Recipe = {
   name: 'Table',

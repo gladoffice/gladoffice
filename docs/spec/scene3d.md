@@ -659,16 +659,13 @@ kinds. Every AI control is hidden until a provider is configured, and the agent'
 (catalog, guide, surface) loads only when the agent is first used: it is never in the
 editor's first open.
 
-Names: the tools were first written as `scene_read`, `scene_apply`, `scene_check`,
-`scene_create` and the guide domain as `scene`; they are renamed to `model3d_*` and `3d`
-(the text below still uses the old names until the rename lands). Additions to the first
-version: the animation operations in their own guide group (`guide("3d", "animation")`);
-a library model as `add` of `{ kind: 'model', library: '<catalogue id>' }` with
+The animation operations have their own guide group (`guide("3d", "animation")`); a
+library model is an `add` of `{ kind: 'model', library: '<catalogue id>' }` found with
 `model3d_library_search { query, category?, limit? }` (in the app the file comes from our
 own host; in the CLI from the fetched library files, else the tool says the library is
 not installed); and, in the app only, `model3d_render { width?, height?, format?,
-transparent? }`, which renders the picture and opens it as a new background tab
-(`openNew`), like other AI outputs.
+transparent? }` renders the picture and opens it as a new background tab (`openNew`),
+like other AI outputs.
 
 Every AI control is hidden until a provider is configured ([ai.md](ai.md)). The in-app
 AI, the command line and the MCP server share one catalog, one guide and one way to read,
@@ -679,14 +676,14 @@ Shared catalogs; [music.md](music.md), Command line and MCP).
 
 `packages/scene3d-core/src/agent/` (subpath `./agent`) is DOM-free and runs in Node:
 
-- **Catalog:** `sceneOpCatalogBody()` (domain `scene`, the `GuideDomain` of
+- **Catalog:** `sceneOpCatalogBody()` (domain `3d`, the `GuideDomain` of
   `@gladoffice/platform/op-catalog`) has every operation of `SceneDoc.apply` in two groups:
   `ops` (the ten scene operations in their table order) and `animation` (`key`, `unkey`,
   `retime`, `clip`, `clipRemove`, `duration`; Phase 2: animation). Each entry's signature is the operation's usage
   line that `SceneOpError` names (`OP_USAGE` of `./doc`, one source), its note says what
   it does, and its fields are a JSON schema (`sceneOpSchema(op)`) for the guide and the
   field check below. The tools advertise the operations by name only (`opNamesArray`).
-- **`readScene(doc, { node?, limit? })`:** the scene for a model, as compact JSON:
+- **`readScene(doc, { node?, keys?, limit? })`:** the scene for a model, as compact JSON:
   `{ scene, nodes, triangles, tree, more?, note?, animation? }`. `scene` is `SceneSettings`; `nodes`
   and `triangles` count the scene (or the node read); `tree` is `describe()` with numbers
   rounded to 3 decimals and defaults left out: `position` and `rotation` at `[0, 0, 0]`,
@@ -704,15 +701,18 @@ to }` with `keys` the key count and `from` and `to` its first and last time. Wit
   only that subtree's tracks and models' clips are listed; `keys: id` gives that node's
   tracks with every key (`{ time, value, ease }`, rounded) in place of the count (an unknown
   id throws `no node "…"`).
-- **`applyOps(doc, ops, { recipes?, readModel?, label? })`:** one `doc.apply`, so one undo
-  step. Before the document sees the batch, each operation's name and fields are checked
-  against the catalog: an unknown operation is `unknown_op` with `supported` and a
-  `did_you_mean`; an unknown field (also inside `add`'s `node`) is `op_rejected` with a
-  `did_you_mean` and the usage. Two conveniences resolve first: a `recipe` node whose
+- **`applyOps(doc, ops, { recipes?, readModel?, library?, label? })`:** one `doc.apply`,
+  so one undo step. Before the document sees the batch, each operation's name and fields
+  are checked against the catalog: an unknown operation is `unknown_op` with `supported`
+  and a `did_you_mean`; an unknown field (also inside `add`'s `node`) is `op_rejected` with
+  a `did_you_mean` and the usage. Three conveniences resolve first: a `recipe` node whose
   `recipe` is a string is the gallery recipe of that id (`target_not_found` with the
-  `available` ids otherwise), and with `readModel` (the command line only) a `model`
-  node whose `asset` is a `.glb`, `.gltf`, `.obj` or `.stl` path is read with
-  `doc.addAsset`. A `SceneOpError` becomes `{ index, op, error, reason, usage }`
+  `available` ids otherwise); a `model` node with `library` (an id of the model library,
+  in place of `asset`) is read with `doc.addAsset` from `library.bytes(id)`
+  (`target_not_found` when the library has no such model; without a `library`, refused
+  with "the model library is not installed"); and with `readModel` (the command line
+  only) a `model` node whose `asset` is a `.glb`, `.gltf`, `.obj` or `.stl` path is read
+  with `doc.addAsset`. A `SceneOpError` becomes `{ index, op, error, reason, usage }`
   (`target_not_found` with the ids there are and a `did_you_mean` for a missing node).
   The result is `{ applied: true, ops, created, removed }` (node ids, by diffing the
   tree) or `{ applied: false, failure }` in the shape of every other `*_apply`
@@ -724,6 +724,13 @@ to }` with `keys` the key count and `from` and `to` its first and last time. Wit
   `no_light` (warning: a picture is lit by the neutral rig), `no_camera` (info: a
   picture is rendered from the current view), `triangles` (warning past 1,000,000, a
   fifth of the document's limit: the editor gets slow). `SCENE_CHECKS` lists the codes.
+- **Model library:** `ModelLibrary` is `{ search(query, { category?, limit? }), bytes(id) }`
+  (`src/agent/library.ts`); a search answers `ModelLibraryHit`s `{ id, name, category,
+size, triangles }`. The core never reaches the library itself: the editor passes a
+  library that reads `packages/model-library`'s catalogue and fetches the GLB from our own
+  host; the CLI one that reads the catalogue and the package's fetched `files/models/`.
+  `librarySearch(library, input)` is the search tool's answer for both (`{ results, note
+}`, at most 20 unless `limit` says otherwise, at most 100).
 - **Guide:** topics `ops` (an intro on units, ids and batches, the `ops` group's usage
   lines, then each operation's note, fields and examples), `animation` (an intro on the
   scene clip, tracks, keys, eases and model clips, then the `animation` group as `ops`
@@ -740,9 +747,14 @@ to }` with `keys` the key count and `from` and `to` its first and last time. Wit
   `mountEditor` as `EditorHandle.agent` when the mount has an `agentSessionId`, and
   disposes it with the editor. Hooks: `selection()` (the selected ids), `editable()`,
   `summary(result)` (a step's line in the interface language; English by default: "Added
-  2 object(s)", "Removed 1 object(s)", else "Changed the scene") and `recipes`. Tools
-  (`sceneTools()`): `scene_read {node?, keys?}`, `scene_apply {ops}` (each call one undo step;
-  the result adds the checker's count), `scene_check {}` and `guide {topic}`. The
+  2 object(s)", "Removed 1 object(s)", else "Changed the scene"), `recipes`, `library`
+  (a `ModelLibrary`) and `render(request)` (the editor renders with `renderPicture` and
+  opens the picture with `openNew`, and resolves to a line for the model). Tools
+  (`sceneTools()`): `model3d_read {node?, keys?}`, `model3d_apply {ops}` (each call one
+  undo step; the result adds the checker's count), `model3d_library_search {query,
+category?, limit?}` (only with `library`), `model3d_render {width?, height?, format?,
+transparent?}` (only with `render`; 1920 × 1080 PNG by default, 16 to 8192 pixels, no
+  transparent JPEG), `model3d_check {}` and `guide {topic}`. The
   opening context is `readScene` with 60 nodes and the selected ids. A batch that removes
   8 nodes or more, or every node, is confirmed first (`delete-content`, unit
   `elements`). Run undo undoes the run's steps while no other change came between or
@@ -750,72 +762,89 @@ to }` with `keys` the key count and `from` and `to` its first and last time. Wit
   (`SCENE_SYSTEM_PROMPT`) says: read first, the guide before the first operation, an
   object the user asks for ("a bookshelf, five shelves") is one `add` of a recipe node
   (a gallery id with the values asked, or a recipe written from the recipe guide) whose
-  sliders the user then adjusts, objects on the ground and apart, a light and a camera
-  for a picture, and to animate: the animation guide first, then a key at the start and
-  the end of each motion. Auto thinking is on for `scene3d` ([ai.md](ai.md), Thinking: recipes
+  sliders the user then adjusts, a library model for a real-world object the user names
+  when the search tool is there, objects on the ground and apart, a light and a camera
+  for a picture, the render tool when the user asks for a picture, and to animate: the
+  animation guide first, then a key at the start and the end of each motion. Auto thinking is on for `scene3d` ([ai.md](ai.md), Thinking: recipes
   are expressions and geometry).
+- **Loading:** nothing in `./agent` is imported statically by the other parts of core or
+  by the editor (`import type` aside): the editor imports it when the agent is first
+  used (`the agent stays out of the document, the view and the editor's first open`).
 
 ### Command line and MCP
 
-`packages/cli` gets a `scene` command and one MCP tool per verb, on `.glb` files through
-`./doc` and `./agent` in the CLI process. Nothing is rendered in Node.
+`packages/cli` gets a `model3d` command and one MCP tool per verb, on `.glb` files through
+`./doc` and `./agent` in the CLI process. Nothing is rendered in Node. The guide domain is
+`3d` (`GuideDomain` takes it as it is; the read hint of an op error names the `model3d`
+command).
 
-| MCP tool       | Command                                                                       | What                                                                                                                                                                                                                                                                                                                                                                                    |
-| -------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scene_read`   | `scene read <file> [--node id] [--keys id] [--limit n]`                       | A summary line (nodes, triangles, background, ambient, render camera), an outline of the tree and the animation (a line per track, or `--keys` one node's keys); `--json` (and MCP) carry `readScene` as `detail`. Reads `glb`, `gltf`, `obj` and `stl`                                                                                                                                 |
-| `scene_apply`  | `scene apply <file> --ops <file\|-> [--dry-run] [--out <file.glb>] [--force]` | Opens the file, runs `applyOps` (a model may be a file path), saves GLB in place or to `--out` (a file that is not GLB needs a `.glb` `--out`). A rejected op answers the shared envelope (`op N (name) rejected: …`, `detail.failures`, `detail.batch`, `reason`, `suggestion`) and writes nothing; `detail` has `created`, `removed` and `check` (counts and the first five findings) |
-| `scene_check`  | `scene check <file>`                                                          | `checkScene` as the shared check envelope (`issues[]` with `code`, `level`, `path` "node n3", `ids`, `message`; `counts`; `checks`); a file that does not open is one `parse` error                                                                                                                                                                                                     |
-| `scene_create` | `scene create --out <file.glb> [--ops <file\|->] [--force]`                   | A new scene, empty or with a first batch (a rejected op writes nothing)                                                                                                                                                                                                                                                                                                                 |
-| `guide`        | `guide scene [ops\|animation\|recipe\|gallery\|<op>]`                         | The topics; `ops` and `animation` their group's operations; `recipe` and `gallery` from `./recipe`; one operation with its JSON schema (`--json`)                                                                                                                                                                                                                                       |
+| MCP tool                 | Command                                                                         | What                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `model3d_read`           | `model3d read <file> [--node id] [--keys id] [--limit n]`                       | A summary line (nodes, triangles, background, ambient, render camera), an outline of the tree and the animation (a line per track, or `--keys` one node's keys); `--json` (and MCP) carry `readScene` as `detail`. Reads `glb`, `gltf`, `obj` and `stl`                                                                                                                                                 |
+| `model3d_apply`          | `model3d apply <file> --ops <file\|-> [--dry-run] [--out <file.glb>] [--force]` | Opens the file, runs `applyOps` (a model may be a file path or a library id), saves GLB in place or to `--out` (a file that is not GLB needs a `.glb` `--out`). A rejected op answers the shared envelope (`op N (name) rejected: …`, `detail.failures`, `detail.batch`, `reason`, `suggestion`) and writes nothing; `detail` has `created`, `removed` and `check` (counts and the first five findings) |
+| `model3d_check`          | `model3d check <file>`                                                          | `checkScene` as the shared check envelope (`issues[]` with `code`, `level`, `path` "node n3", `ids`, `message`; `counts`; `checks`); a file that does not open is one `parse` error                                                                                                                                                                                                                     |
+| `model3d_create`         | `model3d create --out <file.glb> [--ops <file\|->] [--force]`                   | A new scene, empty or with a first batch (a rejected op writes nothing)                                                                                                                                                                                                                                                                                                                                 |
+| `model3d_library_search` | `model3d search <query> [--category c] [--limit n]`                             | Models of the library (`librarySearch`) as `detail.results`, a line each in the human form; "the model library is not installed" (`unsupported`) when `packages/model-library/files/models/` is missing, as in the npm package                                                                                                                                                                          |
+| `guide`                  | `guide 3d [ops\|animation\|recipe\|gallery\|<op>]`                              | The topics; `ops` and `animation` their group's operations; `recipe` and `gallery` from `./recipe`; one operation with its JSON schema (`--json`)                                                                                                                                                                                                                                                       |
 
-- `scene_apply` and `scene_create` advertise their ops by name (`scene-ops`, from the
-  same catalog); `GuideDomain` lists `scene`; the resource `gladoffice://guide/scene` is
-  `guide scene ops`. The server's instructions name the loop: `scene_read →
-guide("scene", "ops") → scene_apply → scene_check`, a new scene is `scene_create`, an
-  asked-for object is a recipe node (`guide("scene", "gallery")`, `guide("scene",
-"recipe")`).
-- `scene_read`, `scene_apply` and `scene_check` share their names and `ops` schema with
-  the in-app tools; `scene_create` is MCP-only (it writes a new file)
+- `model3d_apply` and `model3d_create` advertise their ops by name (`model3d-ops`, from
+  the same catalog); `GuideDomain` lists `3d`; the resource `gladoffice://guide/3d` is
+  `guide 3d ops`. The server's instructions name the loop: `model3d_read →
+guide("3d", "ops") → model3d_apply → model3d_check`, a new scene is `model3d_create`,
+  an asked-for object is a recipe node (`guide("3d", "gallery")`, `guide("3d",
+"recipe")`), animation is `guide("3d", "animation")`.
+- `model3d_read`, `model3d_apply`, `model3d_check` and `model3d_library_search` share
+  their names (and `ops` schema) with the in-app tools; `model3d_create` is MCP-only (it
+  writes a new file) and `model3d_render` in-app only (it draws with the browser's WebGL)
   (`agent-catalog-parity.test.ts`).
+- **The library in the CLI:** `packages/cli/src/formats/scene.ts` exports `cliLibrary()`
+  (the catalogue and search of `packages/model-library`, imported on use, and the GLB
+  from its `files/models/`) and `sceneLibrary` (`dir`), which the CLI's tests point at a
+  folder with one stand-in file for a real catalogue id.
 - **Recipes in the CLI:** recipe nodes build with `./recipe`'s `buildRecipe`, the core's
   default, imported on use. `packages/cli/src/formats/scene.ts` exports `sceneRecipes`
   (`build`, `source`), which the CLI's tests set to stand-ins
   (`packages/cli/tests/scene-helpers.ts`). The core's agent tests run the guides and a
   gallery recipe both against injected stand-ins and against the real `./recipe`.
 - **Packaging:** the npm bundle bundles `scene3d-core` and three.js (MIT, in
-  `THIRD-PARTY-LICENSES.txt`) into chunks loaded only by the `scene` command and its
+  `THIRD-PARTY-LICENSES.txt`) into chunks loaded only by the `model3d` command and its
   guide, as `music-core` is; three.js is no runtime dependency of the `gladoffice`
   package, and `tests/startup.test.ts` counts `scene3d-core` and three.js as engine
   inputs that the entry chunk must not hold.
-- **Later:** model-library search (`scene_library_search`, then an `add` of a `model`
-  node) once `packages/model-library` is merged, in the app and over MCP; realistic or
-  organic models through a 3D generation provider the user configures (TODO.md).
+- **Later:** realistic or organic models through a 3D generation provider the user
+  configures (TODO.md).
 
 Acceptance (`packages/scene3d-core/tests/agent.test.ts`):
 
 - `the scene guide lists every operation of the catalog`
 - `the recipe and gallery guides come from ./recipe` (with a stand-in, and again with the
   real `./recipe`)
-- `scene_read lists ids, kinds, transforms and parameters compactly`
-- `scene_read summarises a scene past the node limit with a note`
-- `scene_read reports the animation compactly and one node's keys in full`
-- `scene_apply rejects a bad batch naming its index, reason and usage and changes nothing`
-- `scene_apply names an unknown op or field with a did-you-mean`
-- `scene_apply is one undo step and returns the ids it created`
-- `scene_apply adds a gallery recipe by its id` (with a stand-in, and again with the real
-  `./recipe`)
-- `scene_check finds objects below the ground, stacked duplicates, no light, no camera and a heavy scene`
+- `model3d_read lists ids, kinds, transforms and parameters compactly`
+- `model3d_read summarises a scene past the node limit with a note`
+- `model3d_read reports the animation compactly and one node's keys in full`
+- `model3d_apply rejects a bad batch naming its index, reason and usage and changes nothing`
+- `model3d_apply names an unknown op or field with a did-you-mean`
+- `model3d_apply is one undo step and returns the ids it created`
+- `model3d_apply adds a gallery recipe by its id` (with a stand-in, and again with the
+  real `./recipe`)
+- `model3d_check finds objects below the ground, stacked duplicates, no light, no camera and a heavy scene`
 - `the scene agent surface reads, applies one undo step per call and undoes a run while it is the latest`
 - `removing many nodes asks the user first`
+- `model3d_apply adds a library model by its id`
+- `model3d_library_search lists library models, and says when the library is not installed`
+- `model3d_render renders through the editor's hook and is absent without it`
+- `the agent stays out of the document, the view and the editor's first open`
 
-(`packages/cli/tests/scene.test.ts`):
+(`packages/cli/tests/model3d.test.ts`):
 
-- `scene_create writes a GLB that scene_read reads back`
-- `scene apply writes the batch and rejects a bad op with its index, reason and usage, writing nothing`
-- `scene check lists the findings in the shared check envelope`
-- `guide scene lists the topics and prints ops, recipe and gallery`
+- `model3d_create writes a GLB that model3d_read reads back`
+- `model3d apply writes the batch and rejects a bad op with its index, reason and usage, writing nothing`
+- `model3d check lists the findings in the shared check envelope`
+- `model3d search finds library models and apply adds one; without the files the library is not installed`
+- `guide 3d lists the topics and prints ops, recipe and gallery`
 - `mcp scene tools: create, read, apply, check and guide over the protocol`
-  (`packages/cli/tests/mcp-workflows-scene.test.ts`), and the scene tools in
+  (`packages/cli/tests/mcp-workflows-model3d.test.ts`, with the library search), and the
+  3D tools in
   `the MCP server lists the same tools as the in-app catalog`
   (`agent-catalog-parity.test.ts`) and `every registered tool is called through the
 server by a test` (`mcp-coverage.test.ts`)

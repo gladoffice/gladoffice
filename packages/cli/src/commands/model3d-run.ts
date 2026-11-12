@@ -10,12 +10,16 @@ import {
   SCENE_INPUTS,
   sceneIssueDrafts,
   sceneRecipes,
+  cliLibrary,
 } from '../formats/scene'
 import type { SceneDoc } from '../../../scene3d-core/src/doc/index'
 import {
   applyOps,
+  LIBRARY_NOT_INSTALLED,
+  librarySearch,
   readScene,
   type ApplyResult,
+  type ModelLibraryHit,
   type ReadAnimation,
   type ReadNode,
   type SceneRead,
@@ -26,7 +30,7 @@ import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 
-const VERBS = ['read', 'apply', 'check', 'create']
+const VERBS = ['read', 'apply', 'check', 'create', 'search']
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -39,14 +43,16 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       return check(file, ctx)
     case 'create':
       return create(args, ctx)
+    case 'search':
+      return searchLibrary(args)
     default:
       throw new CliError(
         EXIT.usage,
-        `expected "scene ${VERBS.join('|')}"`,
+        `expected "model3d ${VERBS.join('|')}"`,
         { supported: VERBS },
         {
           reason: verb === undefined ? 'missing_argument' : 'invalid_argument',
-          suggestion: 'run `gladoffice help scene`',
+          suggestion: 'run `gladoffice help model3d`',
         },
       )
   }
@@ -76,7 +82,7 @@ function head(name: string, read: SceneRead): string {
 
 const v = (x: number[]) => x.join(',')
 
-/** one line per node, indented by depth: the human form of `scene read` */
+/** one line per node, indented by depth: the human form of `model3d read` */
 function outline(nodes: ReadNode[], depth = 1): string[] {
   return nodes.flatMap((n) => {
     const parts = [
@@ -95,7 +101,7 @@ function outline(nodes: ReadNode[], depth = 1): string[] {
   })
 }
 
-/** the animation lines of `scene read`: length and rate, model clips, then a line per track */
+/** the animation lines of `model3d read`: length and rate, model clips, then a line per track */
 function animationLines(a: ReadAnimation): string[] {
   const lines = [`  animation ${a.duration} s at ${a.fps} fps${a.name ? ` "${a.name}"` : ''}`]
   for (const c of a.clips ?? [])
@@ -142,7 +148,7 @@ async function read(
     } catch (err) {
       throw new CliError(EXIT.usage, (err as Error).message, undefined, {
         reason: 'target_not_found',
-        suggestion: 'run `gladoffice scene read <file>` for the node ids',
+        suggestion: 'run `gladoffice model3d read <file>` for the node ids',
       })
     }
     const summary = head(basename(path), scene)
@@ -163,8 +169,10 @@ async function read(
 
 /** applies `ops`, or throws the shared op-batch error; nothing is written on a failure */
 async function applyBatch(doc: SceneDoc, ops: unknown[], ctx: CommandContext) {
+  const library = cliLibrary()
   const result: ApplyResult = await applyOps(doc, ops, {
     ...(sceneRecipes.source ? { recipes: sceneRecipes.source } : {}),
+    ...(library ? { library } : {}),
     // a model by file path (the command line only), read relative to the working directory
     readModel: async (file) => {
       const abs = resolveInput(file, ctx)
@@ -180,10 +188,44 @@ async function applyBatch(doc: SceneDoc, ops: unknown[], ctx: CommandContext) {
         failures: [f],
         batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
       },
-      { reason: f.reason, suggestion: opSuggestion(f, 'scene') },
+      { reason: f.reason, suggestion: opSuggestion(f, '3d') },
     )
   }
   return result
+}
+
+/** `model3d search <query>`: models of the fetched library, for an add of `{ kind: 'model', library: id }` */
+async function searchLibrary(args: ParsedArgs): Promise<CommandResult> {
+  const query = args.positionals.slice(1).join(' ')
+  const library = cliLibrary()
+  if (!library)
+    throw new CliError(EXIT.file, LIBRARY_NOT_INSTALLED, undefined, {
+      reason: 'unsupported',
+      suggestion:
+        'add an object as a recipe instead (`gladoffice guide 3d gallery`, `gladoffice guide 3d recipe`)',
+    })
+  const category = flagString(args, 'category')
+  const limit = intFlag(args, 'limit')
+  const answer = await librarySearch(library, {
+    query,
+    ...(category !== undefined ? { category } : {}),
+    ...(limit !== undefined ? { limit } : {}),
+  })
+  if (answer.isError)
+    throw new CliError(EXIT.usage, answer.output, undefined, { reason: 'invalid_argument' })
+  const { results } = JSON.parse(answer.output) as { results: ModelLibraryHit[] }
+  return {
+    summary: results.length
+      ? [
+          `${results.length} model(s); add one with {"op":"add","node":{"kind":"model","library":"<id>"}}`,
+          ...results.map(
+            (r) =>
+              `  ${r.id}  "${r.name}"  ${r.category}  ${r.size.join(' × ')} m  ${r.triangles} triangles`,
+          ),
+        ].join('\n')
+      : `no model found for "${query}"`,
+    detail: { results },
+  }
 }
 
 function checkSummary(doc: SceneDoc) {
@@ -231,7 +273,7 @@ async function apply(
       outputPath: output,
       detail: {
         ...detail,
-        next: 'run `gladoffice scene read` to confirm and `gladoffice scene check` for what is left',
+        next: 'run `gladoffice model3d read` to confirm and `gladoffice model3d check` for what is left',
       },
     }
   } finally {
@@ -283,7 +325,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
         nodes: scene.nodes,
         created,
         check: checkSummary(doc),
-        next: 'read `gladoffice guide scene ops`, then `gladoffice scene apply`',
+        next: 'read `gladoffice guide 3d ops`, then `gladoffice model3d apply`',
       },
     }
   } finally {

@@ -11,7 +11,7 @@ import { OP_USAGE, primitiveDefaults, type SceneOp } from '../doc/index'
 import { FRAME_RATES } from '../anim/types'
 
 export type SceneOpName = SceneOp['op']
-/** the catalog's groups, as `guide("scene", <group>)` names them */
+/** the catalog's groups, as `guide("3d", <group>)` names them */
 export type SceneOpGroup = 'ops' | 'animation'
 
 const vec3 = (description: string): JsonSchema => ({
@@ -19,7 +19,7 @@ const vec3 = (description: string): JsonSchema => ({
   items: { type: 'number' },
   description,
 })
-const id = (description = 'a node id from scene_read'): JsonSchema => ({
+const id = (description = 'a node id from model3d_read'): JsonSchema => ({
   type: 'string',
   description,
 })
@@ -47,7 +47,7 @@ const SHAPE_PARAMS = Object.entries(primitiveDefaults)
 
 const NODE: JsonSchema = {
   type: 'object',
-  description: `one of: {kind: "group"}; {kind: "primitive", shape, params?, material?}, shapes and params ${SHAPE_PARAMS}, segments 8 to 128; {kind: "recipe", recipe, params?} where recipe is a recipe object (guide recipe) or a gallery id (guide gallery); {kind: "model", asset}; {kind: "light", light, color?, intensity?, range?, angle?, penumbra?, castShadow?}; {kind: "camera", camera, fov?, size?, near?, far?}. Every kind takes name?, position?, rotation?, scale?`,
+  description: `one of: {kind: "group"}; {kind: "primitive", shape, params?, material?}, shapes and params ${SHAPE_PARAMS}, segments 8 to 128; {kind: "recipe", recipe, params?} where recipe is a recipe object (guide recipe) or a gallery id (guide gallery); {kind: "model", asset} or {kind: "model", library} (an id of model3d_library_search); {kind: "light", light, color?, intensity?, range?, angle?, penumbra?, castShadow?}; {kind: "camera", camera, fov?, size?, near?, far?}. Every kind takes name?, position?, rotation?, scale?`,
   properties: {
     kind: { enum: ['group', 'primitive', 'recipe', 'model', 'light', 'camera'] },
     name: { type: 'string' },
@@ -65,6 +65,11 @@ const NODE: JsonSchema = {
     asset: {
       type: 'string',
       description: 'a model asset id; on the command line, a .glb, .gltf, .obj or .stl file path',
+    },
+    library: {
+      type: 'string',
+      description:
+        'a model of the model library by its id (model3d_library_search), in place of asset',
     },
     light: { enum: ['directional', 'point', 'spot'] },
     camera: { enum: ['perspective', 'orthographic'] },
@@ -168,7 +173,7 @@ const DEFS: Record<SceneOpName, OpDef> = {
   },
   material: {
     group: 'ops',
-    note: 'the material of a primitive; on a model, of the slot named (scene_read lists slots) or of all',
+    note: 'the material of a primitive; on a model, of the slot named (model3d_read lists slots) or of all',
     properties: { id: id(), material: MATERIAL, slot: { type: 'string' } },
     required: ['id', 'material'],
     examples: ['{"op":"material","id":"n1","material":{"color":"#c92a2a","roughness":0.4}}'],
@@ -227,7 +232,7 @@ const DEFS: Record<SceneOpName, OpDef> = {
     properties: {
       clip: {
         type: 'string',
-        description: '"scene", or a model clip id (c1, c2, …) from scene_read',
+        description: '"scene", or a model clip id (c1, c2, …) from model3d_read',
       },
       name: { type: 'string' },
       start: { type: 'number', description: 'seconds' },
@@ -292,7 +297,7 @@ let cached: OpCatalogBody | undefined
 /** the catalog the guide, the CLI, the MCP server and the in-app agent share */
 export function sceneOpCatalogBody(): OpCatalogBody {
   cached ??= {
-    domain: 'scene',
+    domain: '3d',
     groups: GROUPS.map((g) => ({ ...g, ops: sceneGroupOps(g.name) })),
     ops: SCENE_OP_NAMES.map((op): OpEntry => ({
       op,
