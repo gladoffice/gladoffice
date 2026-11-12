@@ -54,7 +54,8 @@ on import.
 
 - The File row (File menu: Open, Save, Save As; Quick access: Save, Undo, Redo), then a
   toolbar, the tracks with their waveforms (peaks drawn on a canvas, zoom and scroll, a
-  time ruler), and a transport (play, pause, stop, loop the selection, the time).
+  time ruler), and a transport (play, pause, stop, loop the selection, the time). A file
+  opens with the whole sound fitting the width; an empty document shows ten seconds.
 - **Selection**: drag on a track to select a time range; click to place the cursor;
   Shift extends; Ctrl/⌘A selects all.
 - **Edit**: Cut, Copy, Paste, Delete, Trim (keep only the selection), Split at the
