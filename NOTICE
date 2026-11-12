@@ -53,12 +53,13 @@ dependency and is not shipped.
 
 Mediabunny
 
-The video export writes MP4 and WebM files with Mediabunny 1.61.6
-(https://github.com/Vanilagy/mediabunny), Copyright (c) 2026-present Vanilagy and
-contributors, under the Mozilla Public License 2.0. It is used unmodified; its
-Source Code Form is available at that address and from the npm package
-mediabunny@1.61.6. Its separately licensed encoder packages (LGPL MP3 and AAC) are
-not used. Animated GIFs are written with gifenc 1.0.3
+The video export of Slides and Design (packages/artboard) and the Video viewer
+(packages/viewer-video) write MP4 and WebM files, and Music (apps/music) writes M4A
+files, with Mediabunny 1.61.6 (https://github.com/Vanilagy/mediabunny), Copyright (c)
+2026-present Vanilagy and contributors, under the Mozilla Public License 2.0 (MPL-2.0).
+All three use the same copy, unmodified; its Source Code Form is available at that
+address and from the npm package mediabunny@1.61.6. Its separately licensed encoder
+packages (LGPL MP3 and AAC) are not used. Animated GIFs are written with gifenc 1.0.3
 (https://github.com/mattdesl/gifenc, MIT). Both are listed with their full
 licenses in licenses/THIRD-PARTY-NOTICES.txt.
 

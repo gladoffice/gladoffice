@@ -361,7 +361,11 @@ export class FakeView implements SceneViewLike {
     this.shading = shading
   }
   setView() {}
-  frame() {}
+  /** what each frame() call framed */
+  framed: string[][] = []
+  frame(ids: readonly string[]) {
+    this.framed.push([...ids])
+  }
   snap(move: number | null, rotate: number | null) {
     this.snapping = [move, rotate]
   }

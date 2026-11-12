@@ -2,7 +2,12 @@
 <script module lang="ts">
   import { alignNodes, distributeNodes } from '../../model/align'
   import type { AlignMode, DistributionAxis } from '../../model/align'
-  import { compensateTransformForAnchor, getNodeWorldBBox } from '../../model/geometry'
+  import { DEFAULT_STROKE } from '../../model/factories'
+  import {
+    compensateTransformForAnchor,
+    getNodeLocalBBox,
+    getNodeWorldBBox,
+  } from '../../model/geometry'
   import type {
     AnimatableProperty,
     KeyframeValue,
@@ -11,20 +16,31 @@
     SceneNode,
     Stroke,
   } from '../../model/types'
+  import { hasBackground, NEW_BACKGROUND, NO_BACKGROUND } from '../../model/background'
   import { SetNodePropsCommand } from '../../store/commands'
+  import { SetArtboardCommand } from '../../store/project-commands'
   import type { Command, NodePropsPatch } from '../../store/commands'
   import { SetKeyframeCommand } from '../../store/track-commands'
   import { setNodesBone } from '../../store/bone-actions'
+  import { BOOLEAN_MODES, booleanSelection, booleanShapeIds } from '../../store/boolean-actions'
   import { boneEntries, indentedName } from '../BonesPanel/tree'
   import ColorPicker from '../ColorPicker/ColorPicker.svelte'
   import BoneSection from './BoneSection.svelte'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
   import { nextMergeKey } from './fields'
   import type { KeyframeControl } from './fields'
+  import FontField from './FontField.svelte'
   import ForeignSection from './ForeignSection.svelte'
   import KeyframeButton from './KeyframeButton.svelte'
   import NumericProperty from './NumericProperty.svelte'
   import PathSection from './PathSection.svelte'
+  import { familyValue, loadTextFonts, textFaces } from '../../utils/text-fonts'
+
+  const TEXT_ALIGNMENTS = [
+    { anchor: 'start', labelKey: 'props.alignText.left' },
+    { anchor: 'middle', labelKey: 'props.alignText.center' },
+    { anchor: 'end', labelKey: 'props.alignText.right' },
+  ] as const
 
   type FieldName =
     'x' | 'y' | 'width' | 'height' | 'rotation' | 'skewX' | 'scaleX' | 'scaleY' | 'opacity'
@@ -49,21 +65,21 @@
     { name: 'height', labelKey: 'props.heightShort', step: 1, min: 0.01 },
     {
       name: 'rotation',
-      labelKey: 'props.rotationShort',
+      labelKey: 'props.rotation',
       step: 1,
       suffix: '°',
       animationProperty: 'rotation',
     },
     {
       name: 'skewX',
-      labelKey: 'props.skewXShort',
+      labelKey: 'props.skew',
       step: 1,
       min: -SKEW_LIMIT,
       max: SKEW_LIMIT,
       suffix: '°',
     },
-    { name: 'scaleX', labelKey: 'props.scaleXShort', step: 0.01, animationProperty: 'scaleX' },
-    { name: 'scaleY', labelKey: 'props.scaleYShort', step: 0.01, animationProperty: 'scaleY' },
+    { name: 'scaleX', labelKey: 'props.scaleX', step: 0.01, animationProperty: 'scaleX' },
+    { name: 'scaleY', labelKey: 'props.scaleY', step: 0.01, animationProperty: 'scaleY' },
   ]
 
   const OPACITY_FIELD: FieldDefinition = {
@@ -73,15 +89,6 @@
     min: 0,
     suffix: '%',
     animationProperty: 'opacity',
-  }
-
-  const DEFAULT_STROKE: Stroke = {
-    paint: { kind: 'solid', color: '#4f8cff' },
-    width: 2,
-    cap: 'round',
-    join: 'round',
-    dash: [],
-    dashOffset: 0,
   }
 
   function rounded(value: number): number {
@@ -198,6 +205,8 @@
   import { getEditor } from '../../store/editor.svelte'
   const editor = getEditor()
   const { t } = editor
+  // several tabs share one page: the headings' ids are this tab's own
+  const uid = $props.id()
   const project = $derived(editor.document.project)
   const currentTime = $derived(editor.playback.currentTime)
   const selectedIds = $derived(editor.selection.selectedIds)
@@ -209,12 +218,22 @@
   )
   const first = $derived(nodes[0])
   const stroke = $derived(first?.stroke)
+  // a gradient angle spans the shape's own box (docs/spec/svg-editor.md, Gradient direction)
+  const paintBox = $derived(first ? (getNodeLocalBBox(first) ?? undefined) : undefined)
   // Foreign nodes paint themselves through their own markup.
   const paintable = $derived(nodes.some((node) => node.type !== 'foreign'))
   const anchorMergeKeys = { x: '', y: '' }
   /** The Bone dropdown's value when the selected parts are on different bones. */
   const MIXED_BONE = 'mixed:'
   const bones = $derived(boneEntries(project))
+  // Union, Subtract, Intersect, Exclude need two shapes (docs/spec/svg-editor.md, Editing)
+  const canCombine = $derived(booleanShapeIds(project, selectedIds).length >= 2)
+  const BOOLEAN_KEYS = {
+    union: 'Union',
+    subtract: 'Subtract',
+    intersect: 'Intersect',
+    exclude: 'Exclude',
+  } as const
   // the Bone dropdown reads the document, where `boneId` lives
   const attachedBone = $derived.by(() => {
     const ids = selectedIds.map((id) => project.nodes[id]?.boneId ?? '')
@@ -375,9 +394,53 @@
 {#if nodes.length === 0 && editor.selectedBone}
   <BoneSection bone={editor.selectedBone} />
 {:else if nodes.length === 0}
-  <div class="empty-panel">
-    <p>{t('props.noSelection')}</p>
-    <span>{t('props.noSelectionHint')}</span>
+  <!-- Nothing selected: the artboard (docs/spec/svg-editor.md, Artboard settings). -->
+  <div class="properties-panel">
+    <section class="property-section" aria-labelledby="{uid}-artboard">
+      <h2 id="{uid}-artboard">{t('props.artboard')}</h2>
+      <div class="property-grid property-grid-single transform-rows">
+        <NumericProperty
+          fieldKey="artboard-width"
+          label={t('props.width')}
+          value={project.width}
+          min={1}
+          onChange={(value, mergeKey) =>
+            editor.document.execute(SetArtboardCommand({ width: value }, mergeKey))}
+        />
+        <NumericProperty
+          fieldKey="artboard-height"
+          label={t('props.height')}
+          value={project.height}
+          min={1}
+          onChange={(value, mergeKey) =>
+            editor.document.execute(SetArtboardCommand({ height: value }, mergeKey))}
+        />
+      </div>
+    </section>
+    <section class="property-section paint-section" aria-labelledby="{uid}-background">
+      <h2 id="{uid}-background">{t('props.background')}</h2>
+      <ColorPicker
+        label={t('props.background')}
+        kinds={['none', 'solid']}
+        paint={hasBackground(project.background)
+          ? { kind: 'solid', color: project.background }
+          : { kind: 'none' }}
+        onChange={(paint, mergeKey) =>
+          editor.document.execute(
+            SetArtboardCommand(
+              {
+                background:
+                  paint.kind === 'solid'
+                    ? paint.color
+                    : paint.kind === 'none'
+                      ? NO_BACKGROUND
+                      : NEW_BACKGROUND,
+              },
+              mergeKey,
+            ),
+          )}
+      />
+    </section>
   </div>
 {:else}
   <div class="properties-panel">
@@ -393,85 +456,109 @@
       >
     </div>
 
-    {#if nodes.length >= 2}
-      <section class="property-section" aria-labelledby="arrange-properties-heading">
-        <h2 id="arrange-properties-heading">{t('props.alignDistribute')}</h2>
-        <div class="arrange-buttons">
+    <!-- One layer aligns to the artboard, two or more to each other. -->
+    <section class="property-section" aria-labelledby="arrange-properties-heading">
+      <h2 id="arrange-properties-heading">{t('props.alignDistribute')}</h2>
+      <div class="arrange-buttons">
+        <button
+          type="button"
+          title={t('props.alignLeft')}
+          aria-label={t('props.alignLeft')}
+          onclick={() => align('left')}><Icon name="alignLeft" /></button
+        >
+        <button
+          type="button"
+          title={t('props.alignHorizontalCenters')}
+          aria-label={t('props.alignHorizontalCenters')}
+          onclick={() => align('centerX')}><Icon name="alignCenterX" /></button
+        >
+        <button
+          type="button"
+          title={t('props.alignRight')}
+          aria-label={t('props.alignRight')}
+          onclick={() => align('right')}><Icon name="alignRight" /></button
+        >
+        <button
+          type="button"
+          title={t('props.alignTop')}
+          aria-label={t('props.alignTop')}
+          onclick={() => align('top')}><Icon name="alignTop" /></button
+        >
+        <button
+          type="button"
+          title={t('props.alignVerticalCenters')}
+          aria-label={t('props.alignVerticalCenters')}
+          onclick={() => align('centerY')}><Icon name="alignCenterY" /></button
+        >
+        <button
+          type="button"
+          title={t('props.alignBottom')}
+          aria-label={t('props.alignBottom')}
+          onclick={() => align('bottom')}><Icon name="alignBottom" /></button
+        >
+        <!-- shown from two layers, so it is found; it acts from three -->
+        {#if nodes.length >= 2}
           <button
             type="button"
-            title={t('props.alignLeft')}
-            aria-label={t('props.alignLeft')}
-            onclick={() => align('left')}><Icon name="alignLeft" /></button
+            disabled={nodes.length < 3}
+            title={t('props.distributeHorizontally')}
+            aria-label={t('props.distributeHorizontally')}
+            onclick={() => distribute('horizontal')}><Icon name="distributeHorizontal" /></button
           >
           <button
             type="button"
-            title={t('props.alignHorizontalCenters')}
-            aria-label={t('props.alignHorizontalCenters')}
-            onclick={() => align('centerX')}><Icon name="alignCenterX" /></button
+            disabled={nodes.length < 3}
+            title={t('props.distributeVertically')}
+            aria-label={t('props.distributeVertically')}
+            onclick={() => distribute('vertical')}><Icon name="distributeVertical" /></button
           >
-          <button
-            type="button"
-            title={t('props.alignRight')}
-            aria-label={t('props.alignRight')}
-            onclick={() => align('right')}><Icon name="alignRight" /></button
-          >
-          <button
-            type="button"
-            title={t('props.alignTop')}
-            aria-label={t('props.alignTop')}
-            onclick={() => align('top')}><Icon name="alignTop" /></button
-          >
-          <button
-            type="button"
-            title={t('props.alignVerticalCenters')}
-            aria-label={t('props.alignVerticalCenters')}
-            onclick={() => align('centerY')}><Icon name="alignCenterY" /></button
-          >
-          <button
-            type="button"
-            title={t('props.alignBottom')}
-            aria-label={t('props.alignBottom')}
-            onclick={() => align('bottom')}><Icon name="alignBottom" /></button
-          >
-          {#if nodes.length >= 3}
+          {#each BOOLEAN_MODES as mode (mode)}
             <button
               type="button"
-              title={t('props.distributeHorizontally')}
-              aria-label={t('props.distributeHorizontally')}
-              onclick={() => distribute('horizontal')}><Icon name="distributeHorizontal" /></button
+              disabled={!canCombine}
+              title={canCombine
+                ? t(`props.boolean${BOOLEAN_KEYS[mode]}`)
+                : t('props.booleanDisabled')}
+              aria-label={t(`menu.edit.${mode}`)}
+              onclick={() => void booleanSelection(editor, mode)}
+              ><Icon name={`boolean${BOOLEAN_KEYS[mode]}`} /></button
             >
-            <button
-              type="button"
-              title={t('props.distributeVertically')}
-              aria-label={t('props.distributeVertically')}
-              onclick={() => distribute('vertical')}><Icon name="distributeVertical" /></button
-            >
-          {/if}
-        </div>
-      </section>
-    {/if}
+          {/each}
+        {/if}
+      </div>
+    </section>
 
     {#if nodeTool}
       <PathSection project={sampledProject} {nodes} />
     {:else}
       <section class="property-section" aria-labelledby="transform-properties-heading">
         <h2 id="transform-properties-heading">{t('props.transform')}</h2>
-        <div class="property-grid">
-          {#each TRANSFORM_FIELDS.slice(0, 6) as definition (definition.name)}
-            {@render transformField(definition)}
-          {/each}
-          <div class="property-field anchor-property-field">
-            <span>{t('props.anchor')}</span>
-            <span class="anchor-input-pair">
-              {@render anchorInput('x', sharedValue(nodes.map((node) => node.transform.anchorX)))}
-              <span aria-hidden="true">×</span>
-              {@render anchorInput('y', sharedValue(nodes.map((node) => node.transform.anchorY)))}
-            </span>
-          </div>
-          {#each TRANSFORM_FIELDS.slice(6) as definition (definition.name)}
+        <!-- X Y, W H in two equal columns, Rotation on its own row; the rarely used
+             fields wait under More (docs/spec/svg-editor.md, Properties layout). -->
+        <div class="property-grid transform-grid">
+          {#each TRANSFORM_FIELDS.slice(0, 4) as definition (definition.name)}
             {@render transformField(definition)}
           {/each}
         </div>
+        <div class="property-grid property-grid-single transform-rows">
+          {@render transformField(TRANSFORM_FIELDS[4])}
+        </div>
+        <details class="transform-more">
+          <summary>{t('props.more')}</summary>
+          <div class="property-grid property-grid-single transform-rows">
+            {#each TRANSFORM_FIELDS.slice(5) as definition (definition.name)}
+              {@render transformField(definition)}
+            {/each}
+            <div class="property-field anchor-property-field">
+              <span>{t('props.anchor')}</span>
+              <span class="anchor-input-pair">
+                {@render anchorInput('x', sharedValue(nodes.map((node) => node.transform.anchorX)))}
+                <span aria-hidden="true">×</span>
+                {@render anchorInput('y', sharedValue(nodes.map((node) => node.transform.anchorY)))}
+              </span>
+            </div>
+          </div>
+        </details>
       </section>
     {/if}
 
@@ -499,6 +586,7 @@
           <ColorPicker
             label={t('props.fill')}
             paint={first.fill}
+            box={paintBox}
             animated={hasAnimatedTrack('fillColor')}
             onChange={(paint: Paint, mergeKey) =>
               executePatches({ fill: paint }, 'Change fill', mergeKey)}
@@ -532,6 +620,7 @@
             <ColorPicker
               label={t('props.stroke')}
               paint={stroke.paint}
+              box={paintBox}
               animated={hasAnimatedTrack('strokeColor')}
               onChange={(paint, mergeKey) =>
                 changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}
@@ -731,6 +820,7 @@
     {/if}
 
     {#if sameType(nodes, 'text')}
+      {@const fontWeight = sharedValue(nodes.map((node) => node.fontWeight))}
       <section class="property-section shape-property-section text-properties">
         <h2>{t('props.text')}</h2>
         <label class="wide-property-field is-stacked">
@@ -745,18 +835,17 @@
                 'property-text-content',
               )}></textarea>
         </label>
-        <label class="wide-property-field">
+        <div class="wide-property-field">
           <span>{t('props.font')}</span>
-          <input
+          <FontField
             value={nodes[0].fontFamily}
-            oninput={(event) =>
-              executePatches(
-                { fontFamily: event.currentTarget.value },
-                'Set font family',
-                'property-font-family',
-              )}
+            documentFamilies={textFaces(project).map((face) => face.family)}
+            onPick={(family) => {
+              executePatches({ fontFamily: familyValue(family) }, 'Set font family')
+              void loadTextFonts(editor.document.project)
+            }}
           />
-        </label>
+        </div>
         <div class="property-grid property-grid-wide-labels">
           <NumericProperty
             fieldKey="font-size"
@@ -766,31 +855,37 @@
             onChange={(value, mergeKey) =>
               executePatches({ fontSize: Math.max(1, value) }, 'Set font size', mergeKey)}
           />
-          <NumericProperty
-            fieldKey="font-weight"
-            label={t('props.weight')}
-            value={sharedValue(nodes.map((node) => node.fontWeight))}
-            min={1}
-            max={1000}
-            onChange={(value, mergeKey) =>
-              executePatches({ fontWeight: Math.round(value) }, 'Set font weight', mergeKey)}
-          />
         </div>
         <label class="wide-property-field">
-          <span>{t('props.anchor')}</span>
+          <span>{t('props.weight')}</span>
           <select
-            value={nodes[0].textAnchor}
+            value={String(fontWeight)}
             onchange={(event) =>
-              executePatches(
-                { textAnchor: event.currentTarget.value as 'start' | 'middle' | 'end' },
-                'Set text anchor',
-              )}
+              executePatches({ fontWeight: Number(event.currentTarget.value) }, 'Set font weight')}
           >
-            <option value="start">{t('props.textAnchor.start')}</option><option value="middle"
-              >{t('props.textAnchor.middle')}</option
-            ><option value="end">{t('props.textAnchor.end')}</option>
+            {#if fontWeight === ''}<option value="" disabled>{t('props.mixed')}</option>{/if}
+            <option value="400">{t('props.weight.regular')}</option>
+            <option value="700">{t('props.weight.bold')}</option>
+            {#if fontWeight !== '' && fontWeight !== 400 && fontWeight !== 700}
+              <option value={String(fontWeight)}>{fontWeight}</option>
+            {/if}
           </select>
         </label>
+        <div class="wide-property-field">
+          <span id="{uid}-alignment">{t('props.alignment')}</span>
+          <div class="segmented-control" role="group" aria-labelledby="{uid}-alignment">
+            {#each TEXT_ALIGNMENTS as { anchor, labelKey } (anchor)}
+              {@const active = nodes.every((node) => node.textAnchor === anchor)}
+              <button
+                type="button"
+                class={active ? 'is-active' : undefined}
+                aria-pressed={active}
+                onclick={() => executePatches({ textAnchor: anchor }, 'Set text alignment')}
+                >{t(labelKey)}</button
+              >
+            {/each}
+          </div>
+        </div>
       </section>
     {/if}
   </div>

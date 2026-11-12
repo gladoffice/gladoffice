@@ -256,6 +256,8 @@
       else if (n === 'no-sound')
         lines.push(t('This browser cannot write sound into a video, so this one has none.'))
       else if (n === 'gif-no-sound') lines.push(t('An animated GIF has no sound.'))
+      else if (n === 'artwork-still')
+        lines.push(t('An animated picture from another app is shown still in the video.'))
       else if (n === 'sound-skipped')
         lines.push(
           t('Some sounds could not be read and are left out: {names}', {
@@ -886,8 +888,9 @@
     <button
       type="button"
       disabled={exporting}
+      aria-busy={exporting}
       onclick={handleExport}
-      class="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:cursor-default"
+      class="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700"
     >
       {exporting ? (progress ?? t('Exporting…')) : t('Export')}
     </button>

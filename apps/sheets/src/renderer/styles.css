@@ -334,11 +334,6 @@ button:active:not(:disabled) {
   filter: brightness(0.92);
 }
 
-button:disabled,
-textarea:disabled {
-  cursor: not-allowed;
-}
-
 .app-shell {
   display: grid;
   /* minmax(0, 1fr) column: the ribbon's min-content width must clip at the
@@ -1047,10 +1042,6 @@ textarea:disabled {
   background: var(--ribbon-active);
 }
 
-.ribbon-tool.as-button:disabled {
-  cursor: default;
-}
-
 .ribbon-tool.as-button:disabled:hover {
   background: transparent;
 }
@@ -1188,10 +1179,6 @@ textarea:disabled {
   border: 1px solid var(--border-strong);
   border-radius: 4px;
   cursor: pointer;
-}
-
-.color-well:disabled {
-  cursor: default;
 }
 
 /* invisible trigger stretched over the host tool (old cover-select markup) */
@@ -1803,10 +1790,6 @@ button.check-item:hover {
 
 .ai-ask-confirm:hover:not(:disabled) {
   background: var(--color-ai-action-hover);
-}
-
-.ai-ask-confirm:disabled {
-  cursor: default;
 }
 
 .copilot {
@@ -3486,11 +3469,6 @@ textarea:focus {
 .select-data-actions button:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px var(--sheets-focus-ring);
-}
-
-.dialog-actions button:disabled,
-.select-data-actions button:disabled {
-  cursor: not-allowed;
 }
 
 .dialog-actions button.primary,
@@ -5244,10 +5222,6 @@ textarea:focus {
   padding: 2px 4px;
   cursor: pointer;
   border-radius: 4px;
-}
-
-.slicer-clear:disabled {
-  cursor: default;
 }
 
 .slicer-clear:hover:not(:disabled),

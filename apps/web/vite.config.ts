@@ -19,7 +19,8 @@ import type { OutputBundle, OutputChunk } from 'rollup'
 import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
 import { precomputedCjkRegex } from './config/cjk-regex'
 import { headersForPath, missingFile, staticHeadersFile } from './config/static-headers'
-import { writeMusicLibrary } from './config/music-library'
+import { ttReportCollector } from './config/tt-report'
+import { musicLibraryOut, writeMusicLibrary } from './config/music-library'
 import {
   allowTemplateImages,
   templateSiteBase,
@@ -38,8 +39,9 @@ import { newLinks } from './config/new-links'
 import { localStyleSite } from './config/local-style-site'
 import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 import { siteMeta } from './config/site-meta'
-import { assertPackedFiles } from './config/packed-files'
+import { assertPackedFiles, sparseBuild } from './config/packed-files'
 import { scene3dChunk } from './config/scene3d-chunks'
+import { trimPreloads } from './config/preload-deps'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own Tailwind and engine resolution.
@@ -50,6 +52,8 @@ const require = createRequire(import.meta.url)
 const browserBuffer = require.resolve('buffer/')
 const CFB_NO_FS = '\0gladoffice-cfb-no-fs'
 const appRoot = dirname(fileURLToPath(import.meta.url))
+// a dynamic import's preload list without what its importer already loaded (config/preload-deps.ts)
+const preloads = trimPreloads()
 const repoRoot = resolve(appRoot, '../..')
 const outDir = resolve(repoRoot, 'dist')
 /** The chunk of a library Rollup would otherwise cut into many tiny shared chunks. */
@@ -102,8 +106,16 @@ const pictureSiteDirs = (imagesUrls ?? []).map((_, n) =>
   resolve(repoRoot, n ? `dist-img${n}` : 'dist-img'),
 )
 const templatePictures = resolve(repoRoot, 'packages/templates/assets/img')
-// the music library's served files (docs/spec/music-library.md, Served files)
+// A sparse worktree has no template pictures (docs/spec/architecture.md, Sparse worktrees):
+// with GLADOFFICE_SPARSE_BUILD=1 the build leaves them out and marks gladoffice-build.json,
+// so check-web-build skips their checks and every deploy step refuses the build.
+const sparse = sparseBuild(process.env)
+// the music library's served files (docs/spec/music-library.md, Served files), from their
+// own origin (an R2 bucket, written to dist-music/) when set, else beside the template files
 const musicLibrary = resolve(repoRoot, 'packages/music-library/library')
+const musicUrl = process.env.GLADOFFICE_MUSIC_URL
+  ? templateSiteBase(process.env.GLADOFFICE_MUSIC_URL)
+  : undefined
 // the model library's GLBs and thumbnails, copied the same way into the template files'
 // models/ folder (docs/spec/scene3d.md, Model library); absent until fetched
 const modelLibrary = resolve(repoRoot, 'packages/model-library/files')
@@ -477,6 +489,9 @@ function productionPreviewHeaders(): Plugin {
         }
         next()
       })
+      // Trusted Types collection (docs/spec/architecture.md, Trusted Types, step 2)
+      const ttReport = process.env.GLADOFFICE_TT_REPORT
+      if (ttReport) server.middlewares.use(ttReportCollector(ttReport))
     },
   }
 }
@@ -677,11 +692,14 @@ function staticOutput(): Plugin {
         if (!imagesUrls)
           writeFileSync(headers, allowTemplateImages(readFileSync(headers, 'utf8'), templatesUrl))
         const count = writeTemplateSite(resolve(repoRoot, 'packages/templates'), templateSiteDir, {
-          pictures: !imagesUrls,
+          pictures: !imagesUrls && !sparse,
         })
         const styles = writeStylepickData(styleData.data(), templateSiteDir)
-        // the music library beside the templates (docs/spec/music-library.md, Served files)
-        const music = writeMusicLibrary(musicLibrary, resolve(templateSiteDir, 'music'))
+        // the music library beside the templates, or on its own origin (music-library.md)
+        const music = writeMusicLibrary(
+          musicLibrary,
+          musicLibraryOut(repoRoot, templateSiteDir, musicUrl),
+        )
         const models = writeModelLibrary(resolve(templateSiteDir, 'models'))
         console.log(
           `\nTemplate site for ${templatesUrl}: ${count + styles + music + models} files in ${templateSiteDir}`,
@@ -692,7 +710,7 @@ function staticOutput(): Plugin {
         let next = readFileSync(headers, 'utf8')
         for (const url of imagesUrls) next = allowPictureSite(next, url)
         writeFileSync(headers, next)
-        const counts = writePictureSites(templatePictures, pictureSiteDirs)
+        const counts = sparse ? [] : writePictureSites(templatePictures, pictureSiteDirs)
         counts.forEach((count, n) =>
           console.log(
             `\nPicture site for ${imagesUrls[n]}: ${count} files in ${pictureSiteDirs[n]}`,
@@ -836,7 +854,8 @@ function staticOutput(): Plugin {
           allAssets,
           templatesUrl ?? ownTemplates,
           fontsUrl ?? ownFonts,
-          imagesUrls,
+          // the music library's own origin shares the template cache with the picture sites
+          [...(imagesUrls ?? []), ...(musicUrl ? [musicUrl] : [])],
           {
             converter: converterFolders(process.env.GLADOFFICE_CONVERT_DIR),
             ocr: tessdataFolder(),
@@ -870,6 +889,8 @@ function staticOutput(): Plugin {
         templateSite: templatesUrl ?? null,
         fontSite: fontsUrl ?? null,
         pictureSites: imagesUrls ?? null,
+        sparse,
+        musicSite: musicUrl ?? null,
         initialJavaScript,
         initialJavaScriptBrotli: initialJavaScript.reduce(
           (total, entry) => total + entry.brotli,
@@ -895,10 +916,13 @@ function staticOutput(): Plugin {
         const count = writeTemplateFiles(
           resolve(repoRoot, 'packages/templates'),
           resolve(outDir, ownTemplates),
-          { pictures: !imagesUrls },
+          { pictures: !imagesUrls && !sparse },
         )
         const styles = writeStylepickData(styleData.data(), resolve(outDir, ownTemplates))
-        const music = writeMusicLibrary(musicLibrary, resolve(outDir, ownTemplates, 'music'))
+        const music = writeMusicLibrary(
+          musicLibrary,
+          musicLibraryOut(repoRoot, resolve(outDir, ownTemplates), musicUrl),
+        )
         const models = writeModelLibrary(resolve(outDir, ownTemplates, 'models'))
         console.log(
           `Templates: ${count + styles} files, the music library's ${music} and the model library's ${models} in ${resolve(outDir, ownTemplates)}`,
@@ -946,7 +970,13 @@ export default defineConfig(({ command }) => ({
     {
       name: 'gladoffice-packed-files',
       apply: 'build',
-      buildStart: () => assertPackedFiles(repoRoot),
+      buildStart: () => {
+        assertPackedFiles(repoRoot, { sparse })
+        if (sparse)
+          console.warn(
+            'GLADOFFICE_SPARSE_BUILD=1: a build without the template pictures, marked sparse in gladoffice-build.json; never deploy it.',
+          )
+      },
     },
     // /styles/ from dist-styles/ on the local servers (docs/spec/styles-site.md, Local review)
     localStyleSite(resolve(repoRoot, 'dist-styles')),
@@ -975,6 +1005,7 @@ export default defineConfig(({ command }) => ({
     productionPreviewHeaders(),
     retireServiceWorkerInDev(),
     styleData,
+    preloads.plugin,
   ],
   resolve: {
     alias: [
@@ -993,6 +1024,8 @@ export default defineConfig(({ command }) => ({
     ),
     // the picture sites, comma-separated; empty: the pictures are with the template files
     'import.meta.env.GLADOFFICE_IMAGES_URL': JSON.stringify(imagesUrls?.join(',') ?? ''),
+    // the music library's own origin; empty: it is with the template files
+    'import.meta.env.GLADOFFICE_MUSIC_URL': JSON.stringify(musicUrl ?? ''),
     'import.meta.env.GLADOFFICE_FONTS_URL': JSON.stringify(
       fontsUrl ?? (command === 'build' ? ownFonts : ''),
     ),
@@ -1024,6 +1057,7 @@ export default defineConfig(({ command }) => ({
     assetsInlineLimit: 0,
     sourcemap: false,
     manifest: true,
+    modulePreload: { resolveDependencies: preloads.resolveDependencies },
     rollupOptions: {
       input: {
         home: resolve(appRoot, 'index.html'),

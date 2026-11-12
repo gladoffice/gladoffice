@@ -4,7 +4,7 @@
 
 Owner decisions, 2026-11-11 (`TODO.md`, Beta, 3D editor). The 3D editor is a scene and
 animation editor. It is not a modelling program like Blender: the user places models,
-gives them materials, lights and cameras, and renders pictures. It lives on the `beta`
+gives them materials, lights and cameras, and renders images. It lives on the `beta`
 branch and never reaches `next` or `main` before the owner says so.
 
 - **Phase 1:** the scene editor (models, materials, lights, cameras), primitives,
@@ -77,7 +77,7 @@ what it needs:
   after Audio (`laterCards`); New links; a tile icon (lucide `box`); the build's
   first-open budget (Budgets below).
 - **Save As and Export:** Save writes GLB. Export: GLB, OBJ, STL (the writers of `./io`,
-  each loaded on use) and Picture (Render below).
+  each loaded on use) and Image (Render below).
 
 ## The view (`./view`)
 
@@ -98,7 +98,7 @@ tokens for background and grid. The editor adds through options, not a second cl
   on the selection (loaded with the editor, not with the viewer); a drag reports
   `onTransform(id, { position, rotation, scale }, done)`.
 - `lights: 'rig' | 'scene'`: the neutral rig, or only the scene's own lights; the editor
-  uses the rig until the scene has a light, the Render picture always uses `'scene'`
+  uses the rig until the scene has a light, the Render image always uses `'scene'`
   with the rig as the fallback for a scene without lights.
 - Helpers for lights and cameras (three.js helpers) are drawn in the editor only and are
   never exported or rendered.
@@ -243,7 +243,7 @@ recipe's `min` and `max`, whole for an `integer` parameter); for a light `color`
 
 `material`: `{ color?, metalness?, roughness?, emissive?, emissiveIntensity?, opacity?,
 doubleSided?, map? }`. It is a `MeshStandardMaterial` (glTF's metallic-roughness model).
-`map` is an asset id of a picture (`doc.addAsset`), or `null` to remove it. Phase 1 has
+`map` is an asset id of an image (`doc.addAsset`), or `null` to remove it. Phase 1 has
 the base colour texture only.
 
 Limits: 10,000 nodes; 5,000,000 triangles in a document (the operation that would pass
@@ -503,7 +503,12 @@ Other codes: `transparent-jpeg`, `format` (unknown, or the browser cannot write 
   maps with a blur radius (three.js 0.187 removed `PCFSoftShadowMap`). Every mesh casts and
   receives shadows during the render; a light casts them when its own `castShadow` is on
   (the Light panel's "Casts shadows"); a directional light's shadow camera is fitted to
-  the scene for the render.
+  the scene for the render. The blur radius is 1.5 texels of the 2048-texel map, with a
+  depth bias of −0.0005 and a normal bias of the scene radius / 400 (`shadowFit`,
+  `src/view/rig.ts`, shared by the view and the render): three.js's PCF takes five samples
+  rotated by per-pixel noise, so a radius of 4 drew a speckled band where a shadow meets
+  the object casting it (a cube on a plane, the final browser check, 2026-11-12); at 1.5
+  the contact edge is clean and the shadow stays soft, with no gap under the object.
 - **Lights:** the scene's own lights, plus the scene's ambient light; a scene without a
   light gets the neutral rig (sky and ground light, a key light over the camera's
   shoulder that casts a soft shadow).
@@ -519,7 +524,7 @@ Other codes: `transparent-jpeg`, `format` (unknown, or the browser cannot write 
 - The document is not changed: shadow flags, helpers' visibility, the background and the
   temporary rig and ground are set and restored around the draw.
 
-In the editor: **Render picture** opens a small dialog (`apps/scene3d/src/render/`,
+In the editor: **Render image** opens a small dialog (`apps/scene3d/src/render/`,
 loaded on use; size presets 1920 × 1080, 1080 × 1080, 1080 × 1920, 3840 × 2160 and
 custom; format; transparent background, off and disabled for JPEG; shadow on the ground;
 Render shows "Rendering…" and a failure's reason) and exports the picture through the
@@ -542,7 +547,12 @@ two panels become drawers opened from the toolbar.
   object: the gallery; Model from file; Model library); the tools Select (`Q`), Move
   (`W`), Rotate (`E`), Scale (`R`); snapping on and off (0.1 m, 15°); shading: Solid,
   Wireframe, Rendered; grid; views: Front, Right, Top, Camera; Frame selection (`F`);
-  Render picture.
+  Render image.
+- **Add frames what it adds** (owner decision, 2026-11-12): after any Add (a primitive, a
+  light, a camera, a parametric object, a model from a file, dropped on the viewport or
+  from the model library) the new object is selected and the view frames it exactly as
+  Frame selection does (leaving a camera's view), so a small object such as the 8 cm Mug
+  is not tiny. Undo removes the object and leaves the view where it is.
 - **Viewport:** click selects, Shift+click adds to the selection, a click on nothing
   clears it; the gizmo follows the tool; orbit, pan and zoom as in the viewer; Delete
   removes; `Ctrl/⌘+D` duplicates; `Ctrl/⌘+Z`, `Ctrl/⌘+Shift+Z` and `Ctrl/⌘+Y` undo and
@@ -552,9 +562,11 @@ two panels become drawers opened from the toolbar.
   eye shows and hides; drag changes order and parent; a context menu with Duplicate,
   Delete, Group, Rename.
 - **Properties:** for the selection: name; Transform (position, rotation, scale; number
-  fields that accept dragging); Object (a primitive's sizes, or a recipe's parameters as
+  fields that accept dragging; X, Y and Z share one row, shown to two decimals for metres
+  and the scale and one for degrees, without spin buttons, so every value is readable;
+  the value keeps its full precision until the field is edited); Object (a primitive's sizes, or a recipe's parameters as
   sliders with number fields, from `min`, `max` and `step`); Material (colour, metalness,
-  roughness, emissive colour and strength, opacity, double-sided, picture); Light
+  roughness, emissive colour and strength, opacity, double-sided, image); Light
   (colour, intensity, range, angle, softness; casts shadows); Camera (kind, field of view
   or size, near, far; **Look through**; **Use as render camera**). With nothing selected:
   Scene (background colour, ambient light). A slider drag is one undo step.
@@ -576,6 +588,8 @@ two panels become drawers opened from the toolbar.
 Acceptance (`apps/scene3d/tests/`):
 
 - `adding a cube from the toolbar selects it and is one undo step`
+- `Properties shows every X, Y and Z value whole`
+- `adding an object frames it as Frame selection does, and undo leaves the view`
 - `the outliner lists the scene and renames, hides, reorders and reparents through operations`
 - `the properties panel edits transform, sizes and material as operations`
 - `a recipe's parameters show as sliders within their limits and rebuild the object`
@@ -586,7 +600,8 @@ Acceptance (`apps/scene3d/tests/`):
 
 E2E (`e2e/web/scene3d.spec.ts`): `a new 3D scene gets a cube and a light, saves as GLB
 and opens again`, `a GLB opens in the viewer and Edit in 3D editor opens it in the
-editor`, `a parametric table follows its width slider`, `Render picture exports a PNG`.
+editor`, `a parametric table follows its width slider`, `Render image exports a PNG`,
+`adding the small Mug frames it`.
 
 ## Model library (`packages/model-library`)
 
@@ -847,8 +862,8 @@ to }` with `keys` the key count and `from` and `to` its first and last time. Wit
   `below_ground` (warning: a visible primitive, recipe or model whose world bounds go
   more than 1 cm below y = 0), `overlap` (warning: visible objects of the same kind,
   shape or recipe, parameters and world transform to the millimetre: stacked copies),
-  `no_light` (warning: a picture is lit by the neutral rig), `no_camera` (info: a
-  picture is rendered from the current view), `triangles` (warning past 1,000,000, a
+  `no_light` (warning: an image is lit by the neutral rig), `no_camera` (info: an
+  image is rendered from the current view), `triangles` (warning past 1,000,000, a
   fifth of the document's limit: the editor gets slow). `SCENE_CHECKS` lists the codes.
 - **Model library:** `ModelLibrary` is `{ search(query, { category?, limit? }), bytes(id) }`
   (`src/agent/library.ts`); a search answers `ModelLibraryHit`s `{ id, name, category,
@@ -881,7 +896,7 @@ size, triangles }`. The core never reaches the library itself: the editor passes
   its dictionary (`aiAdded`, `aiRemoved`, `aiChanged`), `./recipe` loaded on use, the
   model library (`ownLibrary`: `@gladoffice/model-library`'s catalogue and search, each
   GLB fetched from our own host by `modelUrl`) and, where the shell opens tabs, the render
-  tool (`renderPicture` of `./render`, loaded on use, on the Render picture dialog's
+  tool (`renderPicture` of `./render`, loaded on use, on the Render image dialog's
   source; the picture opens with `openNew(file, { background: true })`).
   Acceptance (`apps/scene3d/tests/agent.test.ts`): `the agent surface is created only for
 a mount with an agent session and never imported statically`, `an agent apply is one
@@ -905,7 +920,7 @@ transparent?}` (only with `render`; 1920 × 1080 PNG by default, 16 to 8192 pixe
   (a gallery id with the values asked, or a recipe written from the recipe guide) whose
   sliders the user then adjusts, a library model for a real-world object the user names
   when the search tool is there, objects on the ground and apart, a light and a camera
-  for a picture, the render tool when the user asks for a picture, and to animate: the
+  for an image, the render tool when the user asks for an image, and to animate: the
   animation guide first, then a key at the start and the end of each motion. Auto thinking is on for `scene3d` ([ai.md](ai.md), Thinking: recipes
   are expressions and geometry).
 - **Loading:** nothing in `./agent` is imported statically by the other parts of core or
@@ -1001,19 +1016,20 @@ server by a test` (`mcp-coverage.test.ts`)
 - the 3D viewer's first open stays within its 250 KiB Brotli;
 - the 3D editor's first open: at most 12 requests, and its own code (the editor, core and
   three.js) at most 200 KiB Brotli. First measured 2026-11-12 (beta after next's sync 2):
-  12 files, 227.6 KiB Brotli in all, own code 189.8 KiB; measured ~237 KiB in all after
-  the `fonts` pin below, to be confirmed by the next build. three.js with the loaders, the
-  orbit controls and core's opening `./io` and `./view` modules are one chunk (`three`,
-  `apps/web/config/scene3d-chunks.ts`), shared with the 3D viewer; the icons are the
-  editor's own copies (`ownLucideIcons`). The 12: the 5 files every editor opens with, the
-  editor's chunk and stylesheet, `three`, the dictionary (shared with the model library
-  picker, which Design and Slides load on use), `@gladoffice/ui`'s colour dropdown and the
-  `fonts` chunk with its stylesheet (shared with Docs and Sheets);
-- the colour fields' palette and stylesheet (`@gladoffice/ui`'s `color-palette.ts` and
-  `color-picker.css`) stay in the chunk Docs and Sheets open with (`fonts`), pinned with
-  that group in `apps/web/config/scene3d-chunks.ts`: the 3D editor loads that chunk rather
-  than splitting the two into a chunk of their own, which would cost Docs and Sheets two
-  requests (`apps/web/tests/scene3d-chunks.test.ts`);
+  12 files, 227.6 KiB Brotli in all, own code 189.8 KiB. three.js with the loaders, the
+  orbit controls, core's opening `./io` and `./view` modules and core's scene document
+  (`./doc`'s `doc`, `file`, `material`, `nodes` and `primitives`, with `./anim`'s
+  `model`, `tracks` and `types`) are one chunk (`three`, `apps/web/config/scene3d-chunks.ts`):
+  the document is also what the 3D clip of Design, Slides and Video opens with, after
+  three.js, and on its own it would be one more file in the editor's first open. The 3D
+  viewer loads `three` on use, not in its first open. The icons are the editor's own copies
+  (`ownLucideIcons`). The 12: the 5 files every editor opens with, the editor's chunk and
+  stylesheet, `three`, the dictionary (shared with the model library picker, which Design
+  and Slides load on use) and `@gladoffice/ui`'s colour picker (two scripts and a
+  stylesheet, shared with other editors: Rollup cuts the palette and its stylesheet out of
+  the chunk Docs and Sheets open with, a file more for each; pinning them back there would
+  bring that chunk's React and shape code into the 3D editor's first open, three files
+  more);
 - out of the editor's first open: the CSG modules, the OBJ and STL writers, the decoders,
   the library browser and catalogue, the render dialog, the gallery recipes, `renderFrames`,
   the Video viewer's muxers and GIF writer, and
@@ -1170,7 +1186,11 @@ the same undo step`.
   written model clip's `{ name, start, end, loop, speed, playing }`, in file order); a
   document without animation writes none of them. Opening takes the scene clip from
   `tracks` (the glTF animation named `sceneClip` is then skipped, it is only for other
-  programs) and every other animation as a model clip with its settings. `./io`'s
+  programs) and every other animation as a model clip with its settings. A clip the file
+  gives no `playing` for plays only when it is the first of its model in the file, as when
+  a model is added: a plain GLB with several clips on one skeleton opens playing its first
+  clip, the others kept and selectable, never all blended together; a file the 3D editor
+  saved keeps its saved choice. A video's 3D clip opens its GLB the same way. `./io`'s
   `loadModel` returns the file's `animations`.
 
 Acceptance (`packages/scene3d-core/tests/anim*.test.ts`): `a key at the playhead is one
@@ -1178,7 +1198,7 @@ undo step and reads back at that time`, `seek poses position, rotation, scale an
 visibility between keys by their interpolation`, `removing the last key removes the
 track`, `a model's skinned and morph clips play and are kept on save`, `the scene clip
 saves as a glTF animation and opens with the same keys`, `auto key adds the key in the
-edit's undo step`. Editor (`apps/scene3d/tests/timeline*.test.ts`): `the timeline lists
+edit's undo step`, `a plain GLB with two clips on one skeleton opens playing only the first`. Editor (`apps/scene3d/tests/timeline*.test.ts`): `the timeline lists
 animated nodes and drags a key in time`, `space plays and pauses`, `the timeline stays
 out of the editor's first open`.
 
@@ -1228,7 +1248,7 @@ schedule, options)` over a `FrameRenderer` (`frame(timestamp, duration)`, `dispo
   (`@gladoffice/viewer-video/gif`: at most 15 frames a second and 480 px wide).
 - **Dialog** (`apps/scene3d/src/video/`, loaded on use): `openVideoDialog({ target,
 strings, source, player, fps?, onVideo(bytes, mimeType, extension), onClose })`. Size
-  presets and custom size as for a picture (the Render picture dialog's strings), frame
+  presets and custom size as for a picture (the Render image dialog's strings), frame
   rate 24, 25, 30 or 60 (default the document's), part (the whole animation or from–to
   seconds), format (only what the browser writes, probed again when the size or the length
   changes; a notice when there is none), shadow on the ground; Export shows a progress bar

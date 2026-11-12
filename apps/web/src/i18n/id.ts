@@ -96,8 +96,7 @@ export default {
   loadingFiles: 'Memuat file Anda…',
   noMatches: 'Tidak ada file yang cocok',
   tryAnotherName: 'Coba nama lain.',
-  emptyTitle: 'Proyek Anda berikutnya dimulai di sini',
-  emptyText: 'Buat sesuatu yang baru atau buka file. Pekerjaan terbaru Anda akan muncul di sini.',
+  recentEmpty: 'File yang Anda buka akan muncul di sini.',
   recentUnavailable: 'File terbaru tidak tersedia. Anda tetap dapat membuat atau membuka file.',
   clearHistory: 'Hapus riwayat',
   clearHistoryTitle: 'Hapus file terbaru?',
@@ -385,6 +384,7 @@ export default {
   footerAbout: 'Tentang',
   footerLicenses: 'Lisensi',
   footerStyles: 'Gaya',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: 'terbuka di tab baru',
   offlineFiles:
     'File offline untuk format lama, pengenalan teks, dan penghapusan latar belakang: {size}',

@@ -9,7 +9,7 @@ import type { ArtboardDocument, MediaElement } from '../../types'
 import { planAudio } from '../video/audio-plan'
 import type { VideoPlan } from '../video/plan'
 
-export interface CompositionSound {
+interface CompositionSound {
   /** a built-in sound's id, or audio bytes as a data URL */
   src: string
   name: string

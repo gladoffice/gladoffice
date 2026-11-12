@@ -20,9 +20,21 @@ interface ModelReader {
   close(): void
 }
 
+/** each element's GLB decoded once per export: split asks whether it moves, layers sends it */
+const decoded = new WeakMap<Model3dElement, { src: string; bytes: Uint8Array | null }>()
+
+/** the element's GLB bytes, decoded from its data URL once while its source stays */
+export function modelBytes(el: Model3dElement): Uint8Array | null {
+  const hit = decoded.get(el)
+  if (hit?.src === el.src) return hit.bytes
+  const bytes = glbBytes(el.src)
+  decoded.set(el, { src: el.src, bytes })
+  return bytes
+}
+
 /** whether a 3D model plays as a clip: its GLB has animations or its camera turns */
 export function movingModel(el: Model3dElement): boolean {
-  const bytes = glbBytes(el.src)
+  const bytes = modelBytes(el)
   return !!bytes && modelMoves(bytes, el.turn)
 }
 

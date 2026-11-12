@@ -322,3 +322,66 @@ export function UngroupCommand(groupIds: NodeId[] | NodeId): Command {
     },
   }
 }
+
+export type ArrangeDirection = 'forward' | 'backward' | 'front' | 'back'
+
+const ARRANGE_LABELS: Record<ArrangeDirection, string> = {
+  forward: 'Bring forward',
+  backward: 'Send backward',
+  front: 'Bring to front',
+  back: 'Send to back',
+}
+
+/** One sibling list in the new stacking order; index 0 is drawn first (at the back). */
+function arrangeSiblings(
+  siblings: NodeId[],
+  selected: Set<NodeId>,
+  direction: ArrangeDirection,
+): NodeId[] {
+  if (direction === 'front' || direction === 'back') {
+    const moved = siblings.filter((id) => selected.has(id))
+    const rest = siblings.filter((id) => !selected.has(id))
+    return direction === 'front' ? [...rest, ...moved] : [...moved, ...rest]
+  }
+  const next = [...siblings]
+  // A run of selected neighbours steps past the next unselected sibling together.
+  if (direction === 'forward') {
+    for (let index = next.length - 2; index >= 0; index -= 1) {
+      if (selected.has(next[index]) && !selected.has(next[index + 1]))
+        [next[index], next[index + 1]] = [next[index + 1], next[index]]
+    }
+  } else {
+    for (let index = 1; index < next.length; index += 1) {
+      if (selected.has(next[index]) && !selected.has(next[index - 1]))
+        [next[index], next[index - 1]] = [next[index - 1], next[index]]
+    }
+  }
+  return next
+}
+
+/** Bring forward, send backward, to front or to back, each layer within its own parent. */
+export function ArrangeCommand(nodeIds: NodeId[], direction: ArrangeDirection): Command {
+  return {
+    label: ARRANGE_LABELS[direction],
+    apply(project) {
+      const ids = topLevelSelection(project, nodeIds)
+      const parents = new Map<NodeId | null, Set<NodeId>>()
+      for (const id of ids) {
+        const parentId = findParentId(project, id)
+        parents.set(parentId, (parents.get(parentId) ?? new Set()).add(id))
+      }
+      let next = project
+      for (const [parentId, selected] of parents) {
+        const siblings = childrenOf(next, parentId)
+        if (!siblings) continue
+        const arranged = arrangeSiblings(siblings, selected, direction)
+        if (arranged.some((id, index) => id !== siblings[index]))
+          next = replaceChildren(next, parentId, arranged)
+      }
+      return next
+    },
+    invert(preApplyProject) {
+      return preApplyProject
+    },
+  }
+}

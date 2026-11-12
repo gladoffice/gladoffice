@@ -6,6 +6,7 @@
 // the scene's own), the elements as the HTML export draws them, an element's time as a clip
 // of its own, motion as finite CSS keyframes, the sounds as `<audio>` clips. No script and
 // no remote address.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { strToU8, zipSync } from 'fflate'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { isSfxId } from '@gladoffice/music-core/sfx-ids'
@@ -38,7 +39,7 @@ export interface LossyItem {
   what: Lossy
 }
 
-export interface Composition {
+interface Composition {
   /** the composition */
   html: string
   /** its media files by path (`media/…`) */
@@ -50,7 +51,7 @@ export interface Composition {
   vtt?: string
 }
 
-export interface CompositionOptions {
+interface CompositionOptions {
   /**
    * the static markup of a page (the HTML export's renderer, `renderPageMarkup`) with its
    * pictures and clips at `fileFor(url)`
@@ -108,7 +109,7 @@ function sceneMarkup(
   video = false,
 ): string {
   const tpl = document.createElement('template')
-  tpl.innerHTML = markup
+  tpl.innerHTML = trustedHtml(markup)
   const nodeOf = (id: string) =>
     Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]')).find(
       (n) => n.getAttribute('data-el-id') === id,

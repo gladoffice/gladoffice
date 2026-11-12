@@ -60,6 +60,7 @@ import {
   GLAD_EMBED_KINDS,
   GLAD_MEDIA_KINDS,
   GLAD_MEDIA_SRC,
+  GLAD_MUSIC_SCORE,
   GLAD_SCHEMA_VERSION,
 } from './glad-schema'
 
@@ -190,10 +191,16 @@ function sanitizeMedia(el: MediaElement) {
   }
   const music = el.music as unknown
   if (music !== undefined) {
-    const m = music as { piece?: unknown; name?: unknown }
+    const m = music as { piece?: unknown; name?: unknown; score?: unknown }
     if (!music || typeof music !== 'object' || typeof m.name !== 'string') delete el.music
     else
-      el.music = typeof m.piece === 'string' ? { piece: m.piece, name: m.name } : { name: m.name }
+      el.music = {
+        ...(typeof m.piece === 'string' ? { piece: m.piece } : {}),
+        name: m.name,
+        ...(typeof m.score === 'string' && GLAD_MUSIC_SCORE.test(m.score)
+          ? { score: m.score }
+          : {}),
+      }
   }
 }
 

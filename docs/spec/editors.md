@@ -825,6 +825,30 @@ passes the strict metadata check`.
       (one step is `INDENT_STEP_PX`, as on screen). A rich-text cell prints its runs
       with their colour, weight, slant, size, family, underline, strike-through and
       superscript or subscript.
+    - **Text running past the last column** (2026-11-12, checked against Excel 2024's
+      PDF of `fixtures/sheets/02`): with no print area, the printed range does not stop
+      at the last column with content. When a row's last text cell runs on to the right
+      (the run-on rule above: not wrapped, not a number, not fill, justify or
+      distributed, not rotated, in a row without merges; left-aligned, general or centred), the range's last
+      column moves right until it covers that text: the text's right end is the cell's
+      left edge plus the left padding (3pt), the indent and the text's width, or for
+      centred text the cell's centre plus half the width; widths come from the grid's
+      own measure (`FontCache`, each rich-text run in its own font). The added columns
+      are ordinary print columns: they paginate down then over like the others, so the
+      text is clipped at the page's last whole column and its tail prints at the same
+      place on the page to the right (02's 20 pt row: `lazy dog` on Excel's second page
+      across). Fit-to-width scales the extended range. The used range always starts at
+      column A, so text running on to the left (right-aligned or centred) never extends
+      it. A print area is printed as set: text is clipped at its edge. Excel 2024
+      itself drops the tails of 02's Georgia and Note rows from its second page while
+      printing the 20 pt row's; we print every tail.
+      Acceptance (unit, `apps/sheets/tests/print-cells.test.ts`):
+      `text running past the last column extends the printed columns to cover it`,
+      `a print area is not extended for text running past it`;
+      (`apps/sheets/tests/print-pages.test.ts`)
+      `text running past the page prints its tail on the page to the right`;
+      (E2E Chromium, `e2e/web/sheets-output.spec.ts`)
+      `Export PDF prints fixture 02's overflowing text on a second page across`.
     - Horizontal `fill` repeats complete copies of the displayed text within the cell;
       horizontal `justify` wraps even without `wrapText` and justifies all but the last
       line. Empty list-validation cells permit neighbouring text to overflow, as Excel
@@ -2449,15 +2473,40 @@ page settings) opens a dialog that gives the page a piece of music to play under
   about 6 MB (WAV would be about 42 MB). MP3 plays in every browser, in the exported
   site and in PowerPoint. Applying again on a page that has
   background music replaces that clip. The element keeps `music`
-  (`{ piece?: string; name: string }`: the library piece's id, or the file's name),
-  which marks it as background music; nothing else reads it yet.
+  (`{ piece?: string; name: string; score?: string }`: the library piece's id, or the
+  file's name, and the edited score below), which marks it as background music.
 - **Playing and export** are the existing audio rules (Video and audio above): it plays
   in Present and the show with the page and stops when the page changes, a website
   export has its `<audio>` player (looping, at its volume), PowerPoint export embeds the
   clip with its Play effect, loop and volume (`p:cMediaNode vol`, 100,000 = 100 %).
   Moving the icon off the page hides it in the show, as in PowerPoint.
-- **Beta extension point.** Editing the piece in the Music editor in a linked tab reads
-  `music.piece`; a later Apply from there replaces the clip as above.
+- **Edit in the Music editor** (owner decision, 2026-11-12: the edited score is stored
+  with the document). The page's music opens in a linked Music tab (picture-editor.md,
+  Linked tab) when it has a score: a stored one or a library piece. Its Save renders the
+  score into the clip as Apply does and stores the score itself in `music.score`, a
+  `data:application/vnd.gladoffice.music+json;base64,…` URL (the `.gladmusic` file's
+  bytes), carried inside the element the way the clip's own bytes are; both change in one
+  undo step, so Undo brings back the previous clip and score together.
+  - **Precedence.** One resolver, `backgroundMusicScore` (`media/linkedMusic.ts`), gives
+    the score: the stored one when there is one, else the library piece `music.piece`
+    names, which then stays only as provenance. Nothing else reads a score: playing,
+    Present, the show, the website, video and PowerPoint exports play the clip, which
+    Save rendered from the stored score, and never call the synthesizer for the page.
+  - **Replacement.** Apply in the dialog (another piece or an upload) makes a new
+    element, so the stored score goes with the old clip; deleting the clip deletes it.
+    Nothing else in the file points at it.
+  - **Files.** `.glad` keeps `music.score` (optional and additive like the other schema 3
+    fields, so the schema stays 3: older files open unchanged); a malformed one is dropped on reading
+    and the music falls back to its library piece. `gladoffice design read/apply` and
+    `convert` load and save through the same reader and writer, so they keep it. A deck
+    saved as `.pptx` keeps the clip, its loop and volume only: the `music` record, and
+    with it the score, are not written to PowerPoint (yet).
+  - **Acceptance:** `an edited background-music score is stored in the document and used
+    after reopening`, `saving back the score is one undoable change`, `choosing another
+    piece removes the stored score`, `a malformed stored score is dropped and the library
+    piece is used`, `export uses the stored score` (the clip Save rendered from it), and
+    E2E `background music edited in a linked Music tab plays the new piece on the page`
+    and `reopening the design keeps the edited background-music score`.
 - **Acceptance:** `trim and fades shape the samples`, `fades never overlap and trim stays
 inside the piece`, `background music is a looping audio clip that starts with the page`,
   `applying background music again replaces the page's clip in one undo step`,
@@ -6086,8 +6135,9 @@ grows the frame as you type`.
     preview).
   - `.html`, `.htm`: Code & Text, then Docs, which opens the page's semantic content as a
     document and saves it back as semantic HTML (docs-format-entry.md).
-  - `.svg`: Code & Text, then SVG, which edits it as a drawing, then Image, which
-    rasterises it ([svg-editor.md](svg-editor.md), Editor choice).
+  - `.svg`: SVG, which edits it as a drawing (on beta; `next` keeps Code & Text first),
+    then Code & Text, then Image, which rasterises it ([svg-editor.md](svg-editor.md),
+    Editor choice).
 
   For Markdown and CSV/TSV a strip above the tab names the current editor and reopens the
   file in the other in the same place (asking about unsaved changes first); for every

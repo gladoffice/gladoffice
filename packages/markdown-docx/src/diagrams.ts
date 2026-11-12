@@ -5,7 +5,8 @@
 // SVG labels); WaveDrom draws from its JSON5 source, parsed as data and never run.
 // Every drawing is sanitised. Diagrams are document content: they keep their own
 // default palette in both themes.
-import DOMPurify from 'dompurify'
+import { htmlPolicy } from '@gladoffice/platform/trusted-types'
+import DOMPurify, { type Config } from 'dompurify'
 import type { NewImage } from '@gladoffice/docx-engine'
 import type { DiagramBlock, DiagramRenderer } from './diagrams-core'
 import { toBase64 } from '@gladoffice/platform/base64'
@@ -78,6 +79,8 @@ export function sanitizeSvg(svg: string): string {
     })
   }
   return purifier.sanitize(svg, {
+    // our one policy, not a second 'dompurify' policy beside the shared instance's
+    TRUSTED_TYPES_POLICY: htmlPolicy() as Config['TRUSTED_TYPES_POLICY'],
     USE_PROFILES: { svg: true, svgFilters: true },
     ADD_TAGS: ['use'],
   })
@@ -87,7 +90,6 @@ export function sanitizeSvg(svg: string): string {
 export const DIAGRAM_MAX_WIDTH_PX = 620
 /** The PNG has twice the picture's pixels, at most this many on a side. */
 const MAX_CANVAS_SIDE = 4096
-
 
 /**
  * A drawn diagram as a Word picture: its viewBox decides the size (at most the page

@@ -44,7 +44,7 @@ describe('mode store', () => {
     expect(editor.timeline.autoKey).toBe(false)
   })
 
-  it('enterMode("animate") only sets the mode and leaves auto-key off', () => {
+  it('entering Animate turns auto-key on and Design turns it off', () => {
     Object.assign(editor.mode, { mode: 'design' })
     Object.assign(editor.playback, { currentTime: 300, playing: true })
 
@@ -53,6 +53,19 @@ describe('mode store', () => {
     expect(editor.mode.mode).toBe('animate')
     expect(editor.playback.playing).toBe(true)
     expect(editor.playback.currentTime).toBe(300)
+    expect(editor.timeline.autoKey).toBe(true)
+
+    enterMode(editor, 'design')
+    expect(editor.timeline.autoKey).toBe(false)
+  })
+
+  it('a new tab records by default, and Animate again keeps a choice made in Animate', () => {
+    expect(new Editor().timeline.autoKey).toBe(true)
+    Object.assign(editor.mode, { mode: 'animate' })
+    editor.timeline.setAutoKey(false)
+
+    enterMode(editor, 'animate')
+
     expect(editor.timeline.autoKey).toBe(false)
   })
 
@@ -73,6 +86,7 @@ describe('mode store', () => {
     expect(editor.mode.mode).toBe('animate')
     expect(editor.playback.playing).toBe(true)
     expect(editor.playback.currentTime).toBe(450)
+    expect(editor.timeline.autoKey).toBe(true)
   })
 
   it('defaultModeForProject picks animate only for projects that carry tracks', () => {

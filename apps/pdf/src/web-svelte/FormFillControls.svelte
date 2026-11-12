@@ -111,9 +111,6 @@
     outline: 2px solid var(--color-border-brand);
     outline-offset: 2px;
   }
-  button:disabled {
-    cursor: default;
-  }
   [role='status'] {
     text-align: center;
     white-space: nowrap;

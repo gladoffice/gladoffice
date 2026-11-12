@@ -2,33 +2,34 @@
 
 ## Direction
 
-Esports, with a little Cybersecurity; From the illustration; Humanist sans; Full bleed layout, medium density; Sharp; overall dark.
+Ashcan school, with a little Literary naturalism; From the illustration; Retro display; Full bleed layout, medium density; Neo-brutal; overall nostalgic, mature.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Dark** (-1): Most of the frame sits in shadow, lit by one source. Darks are never pure black: they carry a little of the ground hue. Highlights are small and precious. Use the dark ground for panels too, separating them by small steps of lightness. The subject is cut out of the dark by light. Empty space is dark too, and text sits on it in light colours with generous spacing. Glow is allowed only on the one light source in a scene.
+- **Nostalgic** (-1.67): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Mature** (-1): Measured light and a sophisticated palette: deep tones, muted accents, nothing candy-bright. Shadows and textures are subtle and well crafted. Classical proportion, steady rhythm and quiet confidence. Detail rewards a second look. Prefer classic typefaces and steady spacing over novelty.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Esports
+### Ashcan school
 
-**How it works.** Use black and graphite grounds with white type and the two team colours, one of them bright enough to read as neon. Set headings in a heavy condensed sans, uppercase and tightly spaced; scores and stats in tabular figures. Build layouts on sharp diagonals and cut corners. Imagery is arena light, stage haze and players' hands on gear. Glow is allowed on accents and live states only.
+**How it works.** Paint the everyday city fast in oils: tenement fronts, fire escapes, washing lines, wet cobbles, an elevated railway, a crowded street seen from a distance. Use dark, loose, dragged brushwork with visible strokes, and let thick paint catch the light. Keep to umber, soot grey, dirty ochre and black-brown, with a few warm highlights from lamps or a shop window. Leave detail rough; the mood comes from light on wet surfaces.
 
-**As an accent.** Borrow only one cut-corner diagonal shape in a team colour.
+**As an accent.** Borrow only the dark umber palette with one warm lamp-lit highlight.
 
-**Avoid.** Cyan neon on black by default, lightning bolts, flaming logos, chrome text, every element slanted at once.
+**Avoid.** Clean modern streets, saturated colour, tight detail, sentimental poverty scenes, close-up faces.
 
 Image prompt template (replace {subject}):
 
-`Esports visual style showing {subject}: dark arena atmosphere with sharp stage lighting, angular cut shapes and diagonal light streaks, black and graphite palette with one hot pink-red and one yellow accent, aggressive diagonal composition. No text, no logos, no real team marks, no faces.`
+`Ashcan-school painting of {subject}: gritty city streets, tenement fronts, fire escapes, washing lines, wet cobbles and an elevated railway, dark loose oil brushwork with thick dragged strokes, umber, soot grey and dirty ochre with a few warm lamp-lit highlights, overcast or night light. No text, no logos, no faces.`
 
-### Accent style: Cybersecurity
+### Accent style: Literary naturalism
 
-Borrow only this from the accent style: Borrow only a dark navy panel with one amber warning marker.
+Borrow only this from the accent style: Borrow only coal-dust grey air and heavy charcoal blacks.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -36,7 +37,7 @@ Do not draw illustrations in SVG; use raster images in the chosen style.
 
 **From the illustration.** Use the illustration's own colours: the largest low-chroma area becomes the ground, its deepest tone becomes text, and its most saturated colour becomes the accent. The page then looks like it belongs with the image. Re-check contrast after sampling and adjust lightness, not hue, where needed. Avoid: Adding colours that do not appear in the image, using the most saturated colour as a full background, sampling noise or texture colours.
 
-Default mode: dark. Ship both sets.
+Default mode: light. Ship both sets.
 
 ### Light
 
@@ -47,7 +48,7 @@ Default mode: dark. Ship both sets.
 | Text | `#1E1C1A` | `oklch(0.228 0.005 68)` | — |
 | Secondary text | `#696765` | `oklch(0.515 0.004 68)` | — |
 | Accent | `#6B3FA0` | `oklch(0.469 0.152 302)` | 10% |
-| Second accent | `#2F6DB8` | `oklch(0.533 0.134 255)` | 5% |
+| Second accent | `#3F8F4A` | `oklch(0.583 0.129 146)` | 5% |
 
 ### Dark
 
@@ -58,7 +59,7 @@ Default mode: dark. Ship both sets.
 | Text | `#EDE9F4` | `oklch(0.94 0.015 303)` | — |
 | Secondary text | `#827F87` | `oklch(0.602 0.012 303)` | — |
 | Accent | `#AA7FE6` | `oklch(0.68 0.152 302)` | 10% |
-| Second accent | `#5C9AE9` | `oklch(0.679 0.134 255)` | 5% |
+| Second accent | `#5EAD67` | `oklch(0.679 0.128 146)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
@@ -66,9 +67,7 @@ Default mode: dark. Ship both sets.
 | ink / panel | 12.92 | 13.50 |
 | ink2 / ground | 4.83 | 4.70 |
 | accent / ground | 6.33 | 6.07 |
-| accent2 / ground | 4.50 | 6.40 |
-
-**Finish: Fluorescent.** Use one or two fluorescent colours for accents, illustrations and key shapes, ideally on dark grounds or with overprinting. Keep body text in a calm colour. On light grounds, use fluorescent colour only for shapes and illustration, never for small text.
+| accent2 / ground | 3.44 | 6.74 |
 
 ### Status colours
 
@@ -87,14 +86,14 @@ Colour-vision check: neighbouring categorical colours stay distinct for protanop
 
 ## Typography
 
-**Humanist sans.** Use Alegreya Sans for headings and Source Sans 3 for text, with Source Han Sans for Chinese. It reads naturally at small sizes and feels friendly without being childish. Use medium weights for headings and keep line length comfortable. Avoid: Condensed or extreme weights, setting long text in all caps, pairing with another humanist face.
+**Retro display.** Use Shrikhand for short, punchy headings and Hanken Grotesk for text, with ZCOOL QingKe HuangYou for Chinese display. Retro faces carry a lot of personality, so use them for one or two headings per view and let a neutral sans do the rest. Avoid: Retro display for long headings or paragraphs, several retro faces together, distorting the letters.
 
-- Display: Alegreya Sans
-- Body: Source Sans 3
-- Chinese pairing: Source Han Sans SC Medium / Source Han Sans SC
+- Display: Shrikhand
+- Body: Hanken Grotesk
+- Chinese pairing: ZCOOL QingKe HuangYou / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Retro display may appear in one supporting role.
+A little of Rounded may appear in one supporting role.
 
 Type scale (base 16 px, ratio 1.333):
 
@@ -112,7 +111,7 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Sharp.** Use zero radius on cards, buttons and inputs, one-pixel borders in the ink colour and no shadows. Separation comes from lines and spacing. The look is precise, editorial and architectural. Focus states use a solid two-pixel outline in the accent, and dividers replace cards wherever grouping by spacing is not enough. Avoid: Mixing in rounded buttons, soft shadows, thick borders.
+**Neo-brutal.** Use 3 px dark borders, little or no radius and a hard 4 px offset shadow in the ink colour. Fill blocks with flat saturated colour. Keep the offset direction and size identical everywhere so it reads as a system. Avoid: Blurred shadows, inconsistent offsets, pastel softness that weakens the impact.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -131,7 +130,9 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Short, restrained sentences. No exclamation marks, no emoji. Let one image or line do the talking.
+- Plain, heavy sentences in the third person, piling up physical facts: heat, weight, hunger, hours. The narrator observes like a scientist and does not console. Avoid sentimentality and moralising. Example: By the tenth hour the steam had soaked through his shirt, and the shirt was the only one he owned.
+- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
+- Composed and knowledgeable. Complete sentences, precise vocabulary, no baby talk or slang.
 
 ## Baseline rules
 
@@ -216,13 +217,13 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Rotated vertical side text and decorative word strips
 - Pills or tags laid over images, and fake photo credits as decoration
 - Rows of coloured blocks with nothing in them
-- Hard, zero-blur offset shadows
 - A thick coloured stripe down one side of a card or callout
 - Emoji or Unicode glyphs standing in for icons
 - Cards inside cards
 - Three or more identical icon + heading + text cards as the main structure
 - Empty grid cells left to fill a row
 - Gradient text
+- Glowing halos and zero-offset coloured rings
 - The default purple-to-blue gradient (does not apply to the colours chosen above)
 - Cyan or neon on a near-black ground (does not apply to the colours chosen above)
 - Frosted glass as decoration
@@ -246,10 +247,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/point-cloud--scene.webp` https://byeskills.com/design/stimuli/img/point-cloud--scene.webp: Point-cloud scan (scene)
-- `refs/gothic-stopmotion--scene.webp` https://byeskills.com/design/stimuli/img/gothic-stopmotion--scene.webp: Gothic stop-motion (scene)
-- `refs/prof-cybersecurity--still.webp` https://byeskills.com/design/stimuli/img/prof-cybersecurity--still.webp: Cybersecurity (still)
-- `refs/pixacao--still.webp` https://byeskills.com/design/stimuli/img/pixacao--still.webp: Pixação (still)
+- `refs/baroque--scene.webp` https://byeskills.com/design/stimuli/img/baroque--scene.webp: Baroque tenebrism (scene)
+- `refs/lit-i-novel--scene.webp` https://byeskills.com/design/stimuli/img/lit-i-novel--scene.webp: I-novel (scene)
+- `refs/lit-naturalism--still.webp` https://byeskills.com/design/stimuli/img/lit-naturalism--still.webp: Literary naturalism (still)
+- `refs/irish-pub--still.webp` https://byeskills.com/design/stimuli/img/irish-pub--still.webp: Irish pub (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

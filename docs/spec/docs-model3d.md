@@ -156,16 +156,18 @@ programs the poster:
   cleaning on paste, the `Model3dPictures` plugin's cheap test whether the document holds
   a 3D picture), the op catalog's entries for the 3D ops (`ai/model3d-op-catalog.ts`:
   names, signatures, keys) and the Insert tab's 3D model button. They import nothing of
-  core: the camera clamp and the GLB data URL pattern are repeated in `picture.ts` and the
-  view names in `ai/model3d-op-catalog.ts` (a test checks they agree with core's).
-- On use: the stale check and the poster drawing (`docs-core/src/model3d/poster.ts`, with
-  core's `./embed`: `camera.ts`, `glb.ts`), loaded when a document holding a 3D picture
-  is shown or one is inserted; the 3D ops' checks and changes (`ai/model3d-ops.ts`, with
-  core's `./embed`), loaded by `executeTool` before an `apply_ops` call that holds a 3D op
-  runs; the Picture tab's 3D model group (`PictureTab3d.svelte`), loaded when a 3D picture
-  is first selected; `docs-core/src/model3d/docx.ts`, core's `./embed/{draw,live,file}`
-  and `./am3d`, three.js, `apps/docs/src/web-svelte/model3d-actions.ts` (through the one
-  loader `model3d-load.ts`) and `Model3dTurn.svelte`.
+  core: the camera clamp and the GLB data URL pattern are repeated in `picture.ts` (a test
+  checks they agree with core's).
+- On use, docs-core's 3D code as one chunk (`docs-core/src/model3d/lazy.ts`, loaded by
+  `loadModel3dCode`): the stale check and the poster drawing (`poster.ts`), the 3D ops'
+  checks and changes (`ai/model3d-ops.ts`) and the DOCX passes (`docx.ts`), with core's
+  `./embed` and `./am3d`. It loads when a document holding a 3D picture is shown, a file
+  whose package names a `.glb` part opens, a document with a 3D picture is saved, or
+  `executeTool` runs an `apply_ops` call that holds a 3D op. Also on use: the Picture
+  tab's 3D model group (`PictureTab3d.svelte`), loaded when a 3D picture is first
+  selected; core's `./embed/{draw,live,file}`, three.js,
+  `apps/docs/src/web-svelte/model3d-actions.ts` (through the one loader
+  `model3d-load.ts`) and `Model3dTurn.svelte`.
 - `tools/check-web-build.mjs` (`model3dLazyErrors`) checks Docs' first open as well as
   Design's, Slides' and a video's, and allows no module of `scene3d-core/src/` in any of
   them (`./embed` included). A video asks whether a 3D model moves through artboard's
@@ -214,7 +216,7 @@ Unit (`packages/docs-core/tests/model3d*.test.ts`):
 - `setModel3dCamera sets a view and numbers and marks the poster stale`
 - `Docs loads no 3D code until a model is inserted or turned`
 - `Docs' 3D picture at rest imports nothing of core`
-- `the at-rest copies of the camera clamp, the GLB pattern and the view names agree with core`
+- `the at-rest copies of the camera clamp and the GLB pattern agree with core`
 - `an apply_ops call with a 3D op loads the 3D ops before it runs`
 
 Core (`packages/scene3d-core/tests/embed.test.ts`, `am3d.test.ts`):

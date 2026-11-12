@@ -20,17 +20,30 @@
     RemoveKeyframesCommand,
     SetKeyframeEasingCommand,
   } from '../../store/track-commands'
+  import { coarsePointer } from '../../hooks/coarse-pointer'
   import { isEditableTarget } from '../../utils/dom'
   import { boneEntries } from '../BonesPanel/tree'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
-  import { findKeyframe, getTimelineTickSpacing, snapKeyframeDelta } from './helpers'
+  import {
+    findKeyframe,
+    getTimelineTickSpacing,
+    snapKeyframeDelta,
+    TIMELINE_MIN_HEIGHT,
+    timelineHeight,
+  } from './helpers'
   import TimeRuler from './TimeRuler.svelte'
   import TransportBar from './TransportBar.svelte'
 
   const LABEL_WIDTH = 264
   const RULER_HEIGHT = 24
-  const ROW_HEIGHT = 30
+  // the rows' CSS height: 28 px, 44 px with a coarse pointer (docs/spec/svg-editor.md, Look)
+  const pointer = coarsePointer()
+  const rowHeight = $derived(pointer.current ? 44 : 28)
   const TIME_ORIGIN = 12
+  /** The transport bar (--toolbar-height), the dock's top border and a sideways scrollbar */
+  const DOCK_CHROME_HEIGHT = 40 + 1 + 10
+  /** One arrow-key step on the resize edge */
+  const RESIZE_STEP = 16
   const MIN_PIXELS_PER_SECOND = 40
   const MAX_PIXELS_PER_SECOND = 1200
   const PRESET_NAMES = Object.keys(EASING_PRESETS) as EasingPresetName[]
@@ -212,6 +225,17 @@
     ].sort((a, b) => a - b)
   }
 
+  // "No keyframes yet" shows once, in the first layer or bone row without keys
+  const firstUnkeyedRow = $derived.by(() => {
+    if (project.tracks.length === 0) return null
+    const row = rows.find((candidate) =>
+      candidate.kind === 'layer'
+        ? animationTimes(project, candidate.node).length === 0
+        : candidate.kind === 'bone' && boneTimes(candidate.bone.id).length === 0,
+    )
+    return row ? rowKey(row) : null
+  })
+
   function rowKey(row: TimelineRow): string {
     if (row.kind === 'layer') return `node-${row.node.id}`
     if (row.kind === 'bone') return `bone-${row.bone.id}`
@@ -221,7 +245,7 @@
   const timeWidth = $derived(
     Math.max(timeViewportWidth, TIME_ORIGIN + (project.duration * pixelsPerSecond) / 1000),
   )
-  const contentHeight = $derived(RULER_HEIGHT + rows.length * ROW_HEIGHT)
+  const contentHeight = $derived(RULER_HEIGHT + rows.length * rowHeight)
   const minorTickPixels = $derived(
     (getTimelineTickSpacing(pixelsPerSecond).minorMs * pixelsPerSecond) / 1000,
   )
@@ -233,6 +257,33 @@
       : [],
   )
   const marqueeBox = $derived(marquee ? normalizedBox(marquee) : null)
+
+  // The dock is as tall as its rows, within a third of the editor, or as the user dragged
+  // it (docs/spec/svg-editor.md, Editing and animation: Fits a laptop).
+  let dock = $state<HTMLElement>()
+  let editorHeight = $state(0)
+  const dockHeight = $derived(
+    timelineHeight(DOCK_CHROME_HEIGHT + contentHeight, editorHeight, editor.timeline.height),
+  )
+  const maxDockHeight = $derived(timelineHeight(0, editorHeight, Number.POSITIVE_INFINITY))
+  let resize: { pointerId: number; startY: number; startHeight: number } | null = null
+
+  $effect(() => {
+    const root = dock?.parentElement
+    if (!root) return
+    const update = () => {
+      editorHeight = root.clientHeight
+    }
+    update()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(update)
+    observer.observe(root)
+    return () => observer.disconnect()
+  })
+
+  function resizeTo(height: number): void {
+    editor.timeline.setHeight(timelineHeight(0, editorHeight, height))
+  }
 
   $effect(() => {
     if (!scroll) return
@@ -298,6 +349,15 @@
     editor.document.execute(SetKeyframeEasingCommand(ids, easing))
     contextMenu = null
     easingSubmenuOpen = false
+  }
+
+  /** The easing name on a segment opens the key's menu at its Easing list, as a right-click. */
+  function openEasingMenu(event: MouseEvent & { currentTarget: HTMLElement }, keyframeId: string) {
+    event.stopPropagation()
+    if (!selectedKeyframeIds.includes(keyframeId)) editor.timeline.selectKeyframes([keyframeId])
+    const bounds = event.currentTarget.getBoundingClientRect()
+    contextMenu = { x: bounds.left, y: bounds.bottom, keyframeId }
+    easingSubmenuOpen = true
   }
 
   function beginKeyframeDrag(
@@ -399,7 +459,7 @@
       for (const keyframe of row.track.keyframes) {
         const keyframeBox = {
           x: timeX(keyframe.time) - 6,
-          y: rowIndex * ROW_HEIGHT + ROW_HEIGHT / 2 - 6,
+          y: rowIndex * rowHeight + rowHeight / 2 - 6,
           width: 12,
           height: 12,
         }
@@ -485,7 +545,7 @@
   }
 </script>
 
-{#snippet summaryCell(summaryTimes: number[], selected: boolean)}
+{#snippet summaryCell(summaryTimes: number[], selected: boolean, showEmpty: boolean)}
   <div class={['timeline-time-cell', 'is-layer-time', selected && 'is-selected']}>
     {#if summaryTimes.length > 1}
       <span
@@ -497,7 +557,7 @@
     {#each summaryTimes as time (time)}
       <span class="timeline-summary-keyframe" style:left="{timeX(time)}px"></span>
     {/each}
-    {#if summaryTimes.length === 0 && project.tracks.length > 0}
+    {#if showEmpty}
       <span class="timeline-empty-track">{t('timeline.noKeyframes')}</span>
     {/if}
   </div>
@@ -511,7 +571,15 @@
         class={['timeline-keyframe-segment', keyframe.easing.kind === 'hold' && 'is-hold']}
         style:left="{timeX(keyframe.time)}px"
         style:width="{((sortedKeyframes[index + 1].time - keyframe.time) * pixelsPerSecond) /
-          1000}px"><span class="timeline-easing-label">{easingLabel(keyframe.easing)}</span></span
+          1000}px"
+        ><button
+          class="timeline-easing-label"
+          type="button"
+          title={t('timeline.chooseEasing')}
+          onpointerdown={(event) => event.stopPropagation()}
+          onclick={(event) => openEasingMenu(event, keyframe.id)}
+          >{easingLabel(keyframe.easing)}</button
+        ></span
       >
     {/each}
     {#each track.keyframes as keyframe (keyframe.id)}
@@ -526,7 +594,7 @@
         type="button"
         aria-label={t('timeline.keyframeAria', {
           property: propertyName,
-          time: keyframe.time,
+          time: Math.round(keyframe.time),
         })}
         aria-pressed={keyframeSelected}
         title={t('timeline.keyframeTitle', {
@@ -554,7 +622,9 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <section
+  bind:this={dock}
   class={['timeline-dock', pointerFocused && 'is-pointer-focused']}
+  style:height="{dockHeight}px"
   aria-label={t('timeline.label')}
   tabindex="0"
   onkeydown={(event) => {
@@ -571,6 +641,43 @@
     }
   }}
 >
+  <div
+    class="timeline-resize"
+    role="separator"
+    aria-orientation="horizontal"
+    aria-label={t('timeline.resize')}
+    aria-valuemin={TIMELINE_MIN_HEIGHT}
+    aria-valuemax={maxDockHeight}
+    aria-valuenow={dockHeight}
+    tabindex="0"
+    onpointerdown={(event) => {
+      if (event.button !== 0) return
+      event.preventDefault()
+      resize = { pointerId: event.pointerId, startY: event.clientY, startHeight: dockHeight }
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }}
+    onpointermove={(event) => {
+      if (!resize || resize.pointerId !== event.pointerId) return
+      resizeTo(resize.startHeight + resize.startY - event.clientY)
+    }}
+    onpointerup={(event) => {
+      if (!resize || resize.pointerId !== event.pointerId) return
+      resize = null
+      if (event.currentTarget.hasPointerCapture(event.pointerId))
+        event.currentTarget.releasePointerCapture(event.pointerId)
+    }}
+    onpointercancel={() => {
+      resize = null
+    }}
+    onkeydown={(event) => {
+      const step =
+        event.key === 'ArrowUp' ? RESIZE_STEP : event.key === 'ArrowDown' ? -RESIZE_STEP : 0
+      if (!step) return
+      event.preventDefault()
+      event.stopPropagation()
+      resizeTo(dockHeight + step)
+    }}
+  ></div>
   <TransportBar />
   <div
     class="timeline-scroll"
@@ -677,7 +784,7 @@
                   >
                 {/if}
               </div>
-              {@render summaryCell(summaryTimes, selected)}
+              {@render summaryCell(summaryTimes, selected, firstUnkeyedRow === rowKey(row))}
             </div>
           {:else if row.kind === 'track'}
             {@const selected = selectedNodeIds.includes(row.node.id)}
@@ -733,7 +840,7 @@
                   >
                 {/if}
               </div>
-              {@render summaryCell(summaryTimes, selected)}
+              {@render summaryCell(summaryTimes, selected, firstUnkeyedRow === rowKey(row))}
             </div>
           {:else}
             {@const selected = selectedBoneId === row.bone.id}

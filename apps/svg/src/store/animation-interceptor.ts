@@ -30,6 +30,29 @@ interface KeyframeWrite {
   target: TrackTarget
   property: AnimatableProperty
   value: KeyframeValue
+  /** at the playhead when absent */
+  time?: number
+}
+
+/**
+ * Auto-key creating a track after time 0 also keys the value before the edit at 0, so the
+ * change animates from the start (docs/spec/svg-editor.md, Editing and animation).
+ */
+function startKey(
+  target: TrackTarget,
+  property: AnimatableProperty,
+  oldValue: KeyframeValue | undefined,
+  currentTime: number,
+): KeyframeWrite[] {
+  return currentTime > 0 && oldValue !== undefined
+    ? [{ target, property, value: oldValue, time: 0 }]
+    : []
+}
+
+function keyframeCommands(writes: KeyframeWrite[], currentTime: number): Command[] {
+  return writes.map((write) =>
+    SetKeyframeCommand(write.target, write.property, write.time ?? currentTime, write.value),
+  )
 }
 
 const TRANSFORM_KEYS = [
@@ -131,13 +154,17 @@ function boneAwareCommand(
     if (typeof value !== 'number' || !Number.isFinite(value) || value === shown[property]) continue
     // A rotation solved by IK cannot be keyed or previewed: the target drives it.
     if (property === 'rotation' && driven) continue
-    if (autoKey || hasTrack(project, { boneId }, property))
+    if (hasTrack(project, { boneId }, property))
       writes.push({ target: { boneId }, property, value })
+    else if (autoKey)
+      writes.push(...startKey({ boneId }, property, shown[property], currentTime), {
+        target: { boneId },
+        property,
+        value,
+      })
     else preview[property] = value
   }
-  const keyframeCommands = writes.map((write) =>
-    SetKeyframeCommand(write.target, write.property, currentTime, write.value),
-  )
+  const commands = keyframeCommands(writes, currentTime)
   const bonePreview: PosePatch | undefined =
     Object.keys(preview).length > 0 ? { [boneId as BoneId]: preview } : undefined
   return {
@@ -146,7 +173,7 @@ function boneAwareCommand(
     ...(bonePreview ? { bonePreview } : {}),
     apply(currentProject) {
       let next = currentProject
-      for (const keyframeCommand of keyframeCommands) next = keyframeCommand.apply(next)
+      for (const keyframeCommand of commands) next = keyframeCommand.apply(next)
       return next
     },
     invert(preApplyProject) {
@@ -290,6 +317,10 @@ export function prepareAnimationAwareCommand(
     >) {
       const animated = hasTrack(project, nodeId, property)
       if (!animated && !autoKey) continue
+      if (!animated)
+        writes.push(
+          ...startKey(nodeId, property, valueOnNode(displayedNode, property), currentTime),
+        )
       writes.push({ target: nodeId, property, value })
       if (animated) tracked.add(property)
     }
@@ -315,16 +346,14 @@ export function prepareAnimationAwareCommand(
 
   if (writes.length === 0 && !protectsAnimatedBase && !unfolded) return command
   const baseCommand = SetNodePropsCommand(change.nodeIds, basePatches)
-  const keyframeCommands = writes.map((write) =>
-    SetKeyframeCommand(write.target, write.property, currentTime, write.value),
-  )
+  const commands = keyframeCommands(writes, currentTime)
 
   return {
     label: command.label,
     mergeKey: command.mergeKey,
     apply(currentProject) {
       let next = baseCommand.apply(currentProject)
-      for (const keyframeCommand of keyframeCommands) next = keyframeCommand.apply(next)
+      for (const keyframeCommand of commands) next = keyframeCommand.apply(next)
       return next
     },
     invert(preApplyProject) {

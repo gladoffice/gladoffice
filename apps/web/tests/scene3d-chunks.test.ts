@@ -19,24 +19,21 @@ describe('the three.js chunk (scene3d.md, Budgets)', () => {
     expect(scene3dChunk('/r/node_modules/lucide/dist/esm/icons/magnet.mjs')).toBeUndefined()
   })
 
-  it("keeps the colour palette in Docs' and Sheets' shared chunk, which the 3D editor loads", () => {
+  it("puts core's scene document with three.js, which the 3D editor and the 3D clip load", () => {
     for (const id of [
-      '/r/packages/ui/src/color-palette.ts',
-      '/r/packages/ui/src/color-picker.css',
-      '/r/packages/ui/src/shell-language.ts',
-      '/r/packages/ui/src/dropdown.css',
-      '/r/apps/docs/src/renderer/fonts/fonts.css',
-      '\0/r/node_modules/react/index.js?commonjs-module',
-      '/r/node_modules/react/cjs/react-jsx-runtime.production.js',
+      '/r/packages/scene3d-core/src/doc/doc.ts',
+      '/r/packages/scene3d-core/src/doc/nodes.ts',
+      '/r/packages/scene3d-core/src/anim/model.ts',
     ])
-      expect(scene3dChunk(id), id).toBe('fonts')
+      expect(scene3dChunk(id), id).toBe('three')
     for (const id of [
-      '/r/packages/ui/src/svelte/ColorDropdown.svelte',
-      '/r/packages/ui/src/svelte/ColorPicker.svelte',
-      '/r/packages/ui/src/tokens.css',
-      '/r/packages/ui/src/FileMenu.svelte',
-      '/r/node_modules/react-dom/index.js',
-      '/r/node_modules/react/cjs/react.development.js',
+      '/r/packages/scene3d-core/src/doc/mesh-node.ts',
+      // the facade, which also re-exports the editor's mesh parts
+      '/r/packages/scene3d-core/src/doc/index.ts',
+      '/r/packages/scene3d-core/src/anim/index.ts',
+      '/r/packages/scene3d-core/src/anim/player.ts',
+      '/r/packages/scene3d-core/src/embed/clip.ts',
+      '/r/packages/ui/src/color-palette.ts',
     ])
       expect(scene3dChunk(id), id).toBeUndefined()
   })

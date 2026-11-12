@@ -5,18 +5,24 @@
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { getEditor } from '../../store/editor.svelte'
   import {
+    arrangeSelection,
     canConvertSelectionToPath,
     convertSelectionToPath,
     copySelection,
+    cutSelection,
     deleteSelection,
     duplicateSelection,
     groupSelection,
     hasClipboardContent,
     pasteClipboard,
+    selectAll,
     ungroupSelection,
   } from '../../store/editor-actions'
+  import { BOOLEAN_MODES, booleanSelection, canBooleanSelection } from '../../store/boolean-actions'
   import { enterMode } from '../../store/mode'
+  import { placeImageFromPicker } from '../../store/place-image'
   import { isEditableTarget } from '../../utils/dom'
+  import { platformKeys } from '../../utils/platform-keys'
 
   let { onImportLottie }: { onImportLottie(): void } = $props()
 
@@ -58,6 +64,26 @@
     })
   })
 
+  // Escape closes the open menu and nothing else: the editor's Escape (clear the
+  // selection) never sees it; focus goes back to the menu's button.
+  const menuButtons: Partial<Record<MenuName, HTMLButtonElement>> = {}
+  $effect(() => {
+    const menu = openMenu
+    if (!menu) return
+    return on(
+      window,
+      'keydown',
+      (event) => {
+        if (event.key !== 'Escape') return
+        event.preventDefault()
+        event.stopPropagation()
+        openMenu = null
+        menuButtons[menu]?.focus()
+      },
+      { capture: true },
+    )
+  })
+
   $effect(() =>
     on(editor.keyTarget, 'keydown', (event) => {
       if (!(event instanceof KeyboardEvent) || event.key !== '?' || isEditableTarget(event.target))
@@ -91,6 +117,12 @@
           },
           'separator',
           {
+            label: t('menu.edit.cut'),
+            shortcut: t('shortcuts.keys.cut'),
+            disabled: !hasSelection,
+            run: () => cutSelection(editor),
+          },
+          {
             label: t('menu.edit.copy'),
             shortcut: t('shortcuts.keys.copy'),
             disabled: !hasSelection,
@@ -115,6 +147,12 @@
             danger: true,
             run: () => deleteSelection(editor),
           },
+          {
+            label: t('menu.edit.selectAll'),
+            shortcut: t('shortcuts.keys.selectAll'),
+            disabled: project.rootIds.length === 0,
+            run: () => selectAll(editor),
+          },
           'separator',
           {
             label: t('menu.edit.group'),
@@ -130,23 +168,55 @@
           },
           'separator',
           {
+            label: t('menu.edit.bringForward'),
+            shortcut: t('shortcuts.keys.bringForward'),
+            disabled: !hasSelection,
+            run: () => arrangeSelection(editor, 'forward'),
+          },
+          {
+            label: t('menu.edit.sendBackward'),
+            shortcut: t('shortcuts.keys.sendBackward'),
+            disabled: !hasSelection,
+            run: () => arrangeSelection(editor, 'backward'),
+          },
+          {
+            label: t('menu.edit.bringToFront'),
+            shortcut: t('shortcuts.keys.bringToFront'),
+            disabled: !hasSelection,
+            run: () => arrangeSelection(editor, 'front'),
+          },
+          {
+            label: t('menu.edit.sendToBack'),
+            shortcut: t('shortcuts.keys.sendToBack'),
+            disabled: !hasSelection,
+            run: () => arrangeSelection(editor, 'back'),
+          },
+          'separator',
+          {
             label: t('menu.edit.convertToPath'),
             shortcut: t('shortcuts.keys.convertToPath'),
             disabled: !canConvertSelectionToPath(editor),
             run: () => convertSelectionToPath(editor),
           },
+          'separator',
+          ...BOOLEAN_MODES.map((mode) => ({
+            label: t(`menu.edit.${mode}`),
+            disabled: !canBooleanSelection(editor),
+            run: () => void booleanSelection(editor, mode),
+          })),
         ]
       case 'view':
         return [
           {
             label: t('menu.view.designMode'),
-            shortcut: t('shortcuts.keys.toggleMode'),
+            // Shift+A toggles: shown once, on the mode it switches to
+            shortcut: mode === 'design' ? undefined : t('shortcuts.keys.toggleMode'),
             checked: mode === 'design',
             run: () => enterMode(editor, 'design'),
           },
           {
             label: t('menu.view.animateMode'),
-            shortcut: t('shortcuts.keys.toggleMode'),
+            shortcut: mode === 'animate' ? undefined : t('shortcuts.keys.toggleMode'),
             checked: mode === 'animate',
             run: () => enterMode(editor, 'animate'),
           },
@@ -157,6 +227,12 @@
             checked: editor.view.showBones,
             disabled: Object.keys(project.bones ?? {}).length === 0,
             run: () => editor.view.setShowBones(!editor.view.showBones),
+          },
+          {
+            label: t('menu.view.snap'),
+            checkbox: true,
+            checked: editor.view.snap,
+            run: () => editor.view.setSnap(!editor.view.snap),
           },
         ]
       case 'help':
@@ -183,7 +259,12 @@
     onSave={save}
     onSaveAs={() => editor.host.request('save-as')}
     extraItems={[
-      { label: t('menu.file.importLottie'), separatorBefore: true, onSelect: onImportLottie },
+      {
+        label: t('menu.file.placeImage'),
+        separatorBefore: true,
+        onSelect: () => void placeImageFromPicker(editor),
+      },
+      { label: t('menu.file.importLottie'), onSelect: onImportLottie },
       {
         label: t('menu.file.export'),
         onSelect: () => {
@@ -209,8 +290,13 @@
           type="button"
           aria-haspopup="menu"
           aria-expanded={openMenu === menu}
+          bind:this={menuButtons[menu]}
           onclick={() => {
             openMenu = openMenu === menu ? null : menu
+          }}
+          onpointerenter={() => {
+            // while a menu is open, pointing at another opens that one
+            if (openMenu && openMenu !== menu) openMenu = menu
           }}>{t(`menu.${menu}`)}</button
         >
         {#if openMenu === menu}
@@ -240,7 +326,7 @@
                         aria-hidden="true">{action.checked ? '✓' : ''}</span
                       >{/if}{action.label}</span
                   >
-                  {#if action.shortcut}<kbd>{action.shortcut}</kbd>{/if}
+                  {#if action.shortcut}<kbd>{platformKeys(action.shortcut)}</kbd>{/if}
                 </button>
               {/if}
             {/each}

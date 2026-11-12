@@ -2032,6 +2032,8 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     '此浏览器无法把声音写入视频，因此这个视频没有声音。',
   'An animated GIF has no sound.': '动画 GIF 没有声音。',
+  'An animated picture from another app is shown still in the video.':
+    '来自其他应用的动画图片在视频中以静态形式显示。',
   'Some sounds could not be read and are left out: {names}': '部分声音无法读取，已略过：{names}',
   'Some motion is simplified in video: {effects}': '视频中部分动效已简化：{effects}',
   'Exported. {notes}': '已导出。{notes}',

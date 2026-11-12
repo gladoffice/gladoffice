@@ -7,7 +7,7 @@ import type { AudioClip } from '../../../types'
 import type { AudioLane } from '../../../video/clips'
 import AddClipMenu from './AddClipMenu.svelte'
 
-export interface AddClipOptions {
+interface AddClipOptions {
   /** the playhead, ms on the video's clock: where the new clip starts */
   at: number
   /** adds the clip to the document as one undo step (`addClip` of video/clips.ts) */

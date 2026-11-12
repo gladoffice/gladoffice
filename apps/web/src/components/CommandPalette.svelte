@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { LANGS } from '@gladoffice/i18n'
   import { editorKinds, isViewer, type DocumentKind } from '../file-kind'
   import { nativeLanguageNames } from '../language'
@@ -153,7 +154,7 @@
         onkeydown={keydown}
       />
       <button class="icon-button" aria-label={t('close')} onclick={() => dialog?.close()}
-        >{@html icon('close')}</button
+        >{@html trustedHtml(icon('close'))}</button
       >
     </div>
     <ul id="command-list" role="listbox" aria-label={t('commandPalette')}>

@@ -2084,6 +2084,8 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'Trình duyệt này không thể ghi âm thanh vào video, nên video này không có âm thanh.',
   'An animated GIF has no sound.': 'GIF động không có âm thanh.',
+  'An animated picture from another app is shown still in the video.':
+    'Hình ảnh động từ ứng dụng khác được hiển thị dưới dạng hình tĩnh trong video.',
   'Some sounds could not be read and are left out: {names}':
     'Một số âm thanh không đọc được và đã bị bỏ qua: {names}',
   'Some motion is simplified in video: {effects}':

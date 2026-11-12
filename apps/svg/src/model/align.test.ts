@@ -49,6 +49,22 @@ describe('alignNodes', () => {
   })
 })
 
+describe('alignNodes with one layer', () => {
+  it('one layer aligns to the artboard', () => {
+    const a = createRect({ id: 'a', width: 20, height: 40, transform: { x: 10, y: 30 } })
+    const project = projectWith([a], ['a'])
+    const box = (mode: Parameters<typeof alignNodes>[2]) =>
+      getNodeWorldBBox(alignNodes(project, ['a'], mode), 'a')
+
+    expect(box('left').x).toBe(0)
+    expect(box('centerX').x).toBe(390)
+    expect(box('right').x).toBe(780)
+    expect(box('top').y).toBe(0)
+    expect(box('centerY').y).toBe(280)
+    expect(box('bottom').y).toBe(560)
+  })
+})
+
 describe('distributeNodes', () => {
   it('spaces three or more centers evenly on either axis', () => {
     const nodes = [0, 1, 2, 3].map((index) =>

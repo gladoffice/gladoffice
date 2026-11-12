@@ -68,3 +68,48 @@ export async function animatedModel(): Promise<Uint8Array> {
   ])
   return writeGlb(root, { animations: [wave, growing] })
 }
+
+/**
+ * `Arm` alone with two clips on its one skeleton, as a plain GLB (not written by the
+ * editor): `Wave` turns `Elbow` about Z, `Bend` about X.
+ */
+export async function twoClipArm(): Promise<Uint8Array> {
+  const geometry = new BoxGeometry(0.2, 2, 0.2, 1, 4, 1).translate(0, 1, 0)
+  const position = geometry.getAttribute('position')
+  const index: number[] = []
+  const weight: number[] = []
+  for (let i = 0; i < position.count; i++) {
+    index.push(position.getY(i) > 1 ? 1 : 0, 0, 0, 0)
+    weight.push(1, 0, 0, 0)
+  }
+  geometry.setAttribute('skinIndex', new Uint16BufferAttribute(index, 4))
+  geometry.setAttribute('skinWeight', new Float32BufferAttribute(weight, 4))
+  const shoulder = new Bone()
+  shoulder.name = 'Shoulder'
+  const elbow = new Bone()
+  elbow.name = 'Elbow'
+  elbow.position.y = 1
+  shoulder.add(elbow)
+  const arm = new SkinnedMesh(geometry, new MeshStandardMaterial({ color: 0x3366cc }))
+  arm.name = 'Arm'
+  arm.add(shoulder)
+  arm.bind(new Skeleton([shoulder, elbow]))
+  const root = new Group()
+  root.add(arm)
+  const turn = (axis: Vector3) => new Quaternion().setFromAxisAngle(axis, Math.PI / 2).toArray()
+  const wave = new AnimationClip('Wave', 1, [
+    new QuaternionKeyframeTrack(
+      'Elbow.quaternion',
+      [0, 1],
+      [0, 0, 0, 1, ...turn(new Vector3(0, 0, 1))],
+    ),
+  ])
+  const bend = new AnimationClip('Bend', 1, [
+    new QuaternionKeyframeTrack(
+      'Elbow.quaternion',
+      [0, 1],
+      [0, 0, 0, 1, ...turn(new Vector3(1, 0, 0))],
+    ),
+  ])
+  return writeGlb(root, { animations: [wave, bend] })
+}

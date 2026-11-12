@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { Editor } from '@tiptap/core'
   import type { Lang } from '@gladoffice/i18n'
   import { translate } from '@gladoffice/docs-core/i18n/locale'
@@ -50,7 +51,7 @@
     >
       <span class="equation-gallery-name">{translate(lang, equation.nameKey)}</span>
       {#if preview && 'mathml' in preview}<span class="equation-gallery-preview"
-          >{@html preview.mathml}</span
+          >{@html trustedHtml(preview.mathml)}</span
         >{/if}
     </button>
   {/each}

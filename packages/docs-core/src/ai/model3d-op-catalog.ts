@@ -3,9 +3,10 @@
  * The 3D picture's ops in the op catalog (docs/spec/docs-model3d.md, AI and outside agents;
  * Laziness and budgets): their names, signatures and keys, which the catalog lists from
  * Docs' first open. Their checks and changes (`./model3d-ops`, with core's `./embed`) load
- * on use: `executeTool` calls `loadModel3dOps` before an `apply_ops` call that holds one.
+ * on use (`../model3d/lazy`): `executeTool` calls `loadModel3dOps` before an `apply_ops` call that holds one.
  */
 import type { Node as PmNode } from '@tiptap/pm/model'
+import { loadModel3dCode } from '../model3d/picture'
 import type { Op, OpDef, RunEnv, Target, TopBlock } from './ops'
 
 export interface Model3dOpHelpers {
@@ -18,8 +19,6 @@ export interface Model3dOpHelpers {
 /** what the catalog lists of an op */
 type Model3dOpInfo = Pick<OpDef, 'name' | 'signature' | 'keys' | 'target'>
 
-/** core's `MODEL3D_VIEWS` names (model3d-picture.test.ts checks they agree) */
-export const MODEL3D_VIEW_NAMES = ['front', 'left', 'top', 'threeQuarter']
 const NUMBERS = ['azimuth', 'elevation', 'distance', 'fov'] as const
 
 export const MODEL3D_OP_INFO = {
@@ -49,10 +48,10 @@ export const needsModel3dOps = (ops: unknown): boolean =>
   Array.isArray(ops) &&
   ops.some((op) => !!op && typeof op === 'object' && Object.hasOwn(MODEL3D_OP_INFO, (op as Op).op))
 
-/** the 3D ops' checks and changes, with core's `./embed` */
+/** the 3D ops' checks and changes, with core's `./embed` (docs-core's 3D code on use) */
 export async function loadModel3dOps(): Promise<void> {
   if (runs || !helpers) return
-  const { model3dOpRuns } = await import('./model3d-ops')
+  const { model3dOpRuns } = await loadModel3dCode()
   runs ??= model3dOpRuns(helpers)
 }
 

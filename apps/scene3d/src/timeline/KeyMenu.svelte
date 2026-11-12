@@ -147,7 +147,6 @@
   }
   button:disabled {
     opacity: var(--disabled-opacity);
-    cursor: not-allowed;
   }
   button[aria-checked='true']::before {
     content: '';

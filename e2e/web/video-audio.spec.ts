@@ -7,12 +7,21 @@
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
-// a fake microphone for Record (Chromium flags; a launch option, so for the whole file)
+// a fake microphone for Record: Chromium flags, a launch option, so for the whole file and
+// for Chromium only (WebKit will not launch with them)
 test.use({
-  launchOptions: {
-    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
-    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
-  },
+  launchOptions: [
+    async ({ browserName }, use) =>
+      use(
+        browserName === 'chromium'
+          ? {
+              executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+              args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
+            }
+          : {},
+      ),
+    { scope: 'worker' },
+  ],
 })
 
 const lane = (frame: FrameLocator, id: 'music' | 'sfx' | 'voice') =>

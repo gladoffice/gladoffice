@@ -30,7 +30,7 @@ describe('file routing', () => {
     ['Deck.ODP', 'slides'],
     ['Notes.MD', 'code'],
     ['page.htm', 'code'],
-    ['logo.svg', 'code'],
+    ['logo.svg', 'svg'],
     // spreadsheets Excel opens (docs/spec/architecture.md, File formats)
     ['data.csv', 'sheets'],
     ['data.TSV', 'sheets'],
@@ -336,7 +336,7 @@ describe('Open with', () => {
     expect(editorsOf('notes.markdown')).toEqual(['code', 'docs'])
     expect(editorsOf('page.html')).toEqual(['code', 'docs'])
     expect(editorsOf('page.HTM')).toEqual(['code', 'docs'])
-    expect(editorsOf('logo.svg')).toEqual(['code', 'svg', 'picture'])
+    expect(editorsOf('logo.svg')).toEqual(['svg', 'code', 'picture'])
     expect(editorsOf('data.json')).toEqual(['code', 'sheets'])
     // one editor: no choice (binary pictures never open as text; no PDF-to-Docs path)
     for (const name of ['photo.png', 'photo.jpg', 'a.webp', 'a.gif', 'a.bmp', 'a.avif', 'a.pdf'])
@@ -358,7 +358,7 @@ describe('Open with', () => {
       const page = { name: 'page.html', mimeType: 'text/html', bytes: new Uint8Array([60]) }
       const logo = { name: 'logo.svg', mimeType: 'image/svg+xml', bytes: new Uint8Array([60]) }
       expect(kindForFile(page)).toBe('code')
-      expect(kindForFile(logo)).toBe('code')
+      expect(kindForFile(logo)).toBe('svg')
       rememberEditor(editorChoiceFor('page.htm')!, 'docs')
       rememberEditor(editorChoiceFor('logo.svg')!, 'picture')
       expect(store.get('gladoffice-html-editor')).toBe('docs')
@@ -378,27 +378,28 @@ describe('Open with', () => {
   })
 })
 
-it('an svg opens in Code & Text by default and File › Open with offers SVG and Picture', async () => {
+it('an svg opens in the SVG editor by default and File › Open with offers Code & Text and Picture', async () => {
   const { rememberEditor } = await import('../src/file-kind')
   const markup = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>')
   const logo = { name: 'Logo.SVG', mimeType: 'image/svg+xml', bytes: markup }
   // a file with no name follows the same choice (docs/spec/svg-editor.md, Shell)
   const nameless = { name: 'download', mimeType: 'image/svg+xml', bytes: markup }
   expect(editorChoiceFor(logo.name)?.id).toBe('svg')
-  expect(editorChoiceFor(logo.name)?.editors).toEqual(['code', 'svg', 'picture'])
-  expect(fileKind('drawing', 'image/svg+xml')).toBe('code')
+  expect(editorChoiceFor(logo.name)?.editors).toEqual(['svg', 'code', 'picture'])
+  expect(fileKind('drawing', 'image/svg+xml')).toBe('svg')
+  expect(fileKind(logo.name)).toBe('svg')
   const store = new Map<string, string>()
   vi.stubGlobal('localStorage', {
     getItem: (k: string) => store.get(k) ?? null,
     setItem: (k: string, v: string) => store.set(k, v),
   })
   try {
-    expect(kindForFile(logo)).toBe('code')
-    expect(kindForFile(nameless)).toBe('code')
-    rememberEditor(editorChoiceFor(logo.name)!, 'svg')
-    expect(store.get('gladoffice-svg-editor')).toBe('svg')
     expect(kindForFile(logo)).toBe('svg')
     expect(kindForFile(nameless)).toBe('svg')
+    rememberEditor(editorChoiceFor(logo.name)!, 'code')
+    expect(store.get('gladoffice-svg-editor')).toBe('code')
+    expect(kindForFile(logo)).toBe('code')
+    expect(kindForFile(nameless)).toBe('code')
     // the other formats keep their own choices
     expect(kindForFile({ ...logo, name: 'a.csv', mimeType: 'text/csv' })).toBe('sheets')
   } finally {

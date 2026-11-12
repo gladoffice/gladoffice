@@ -5,6 +5,7 @@
      into #univer-container; the AI assistant is the shell's agent dock. The floating
      panels follow the frame. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { tick, untrack } from 'svelte'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
@@ -261,7 +262,7 @@
                 aria-haspopup="true"
                 aria-expanded={openGroup === index}
                 onclick={(event) => toggleGroup(index, event.currentTarget)}
-                >{label}{@html ICONS.caret}</button
+                >{label}{@html trustedHtml(ICONS.caret)}</button
               >
             </div>
             {#if openGroup === index}

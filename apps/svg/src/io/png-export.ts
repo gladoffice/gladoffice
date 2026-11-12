@@ -48,7 +48,8 @@ export function frameSvg(
   background: string | null,
   setupPose = false,
 ): string {
-  const svgText = exportStaticSvg(project, timeMs, { setupPose })
+  // the frame's own ground: the project colour, another one or none (transparent)
+  const svgText = exportStaticSvg(project, timeMs, { setupPose, background: false })
   return background === null ? svgText : withBackground(svgText, project, background)
 }
 

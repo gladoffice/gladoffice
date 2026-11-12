@@ -6767,6 +6767,36 @@
       ],
       "extra": []
     },
+    "liquid-chrome": {
+      "tr": [
+        "krom cair",
+        "logam leleh",
+        "tetesan merkuri",
+        "logam mengilap seperti cermin",
+        "cipratan krom",
+        "krom menetes",
+        "logam cair 3d",
+        "tonjolan tegangan permukaan",
+        "genangan logam reflektif",
+        "render logam monokrom"
+      ],
+      "extra": []
+    },
+    "liquid-glass": {
+      "tr": [
+        "kaca cair",
+        "refraksi kaca",
+        "distorsi lensa",
+        "kapsul kaca bening",
+        "sorot cahaya di tepi",
+        "tepi kaca yang memperbesar",
+        "lensa tetesan air",
+        "kontrol transparan mengilap",
+        "tombol kaca yang berubah bentuk",
+        "desain antarmuka 2025"
+      ],
+      "extra": []
+    },
     "lit-absurdism": {
       "tr": [
         "teater absurd",
@@ -8937,6 +8967,21 @@
         "anyaman daun warna jerami pucat",
         "anyaman bilah sempit",
         "anyaman pulau berhiaskan kerang"
+      ],
+      "extra": []
+    },
+    "midcentury-graphic": {
+      "tr": [
+        "desain grafis mid-century modern",
+        "ilustrasi mid-century",
+        "desain grafis 1950-an",
+        "bentuk geometris datar",
+        "kuning mustard dan teal",
+        "seni sampul piringan hitam",
+        "desain sampul buku",
+        "huruf potongan tangan",
+        "tekstur kuas kering",
+        "modernisme pascaperang"
       ],
       "extra": []
     },
@@ -11295,6 +11340,21 @@
       ],
       "extra": []
     },
+    "plush": {
+      "tr": [
+        "boneka plush",
+        "kain minky",
+        "bulu plush beludru",
+        "panel kain jahit",
+        "jahitan terlihat",
+        "detail bordir",
+        "aplikasi felt",
+        "bentuk isian empuk",
+        "bulu boneka beruang",
+        "fotografi boneka lembut"
+      ],
+      "extra": []
+    },
     "pocai": {
       "tr": [
         "warna percik",
@@ -11384,6 +11444,21 @@
         "Henryk Tomaszewski",
         "Jan Lenica",
         "poster teater Polandia"
+      ],
+      "extra": []
+    },
+    "pop-art": {
+      "tr": [
+        "pop art",
+        "titik Ben-Day",
+        "garis luar hitam tebal",
+        "warna primer datar",
+        "balon ucapan komik",
+        "panel komik yang diperbesar",
+        "potret berulang",
+        "kombinasi warna sablon",
+        "Andy Warhol",
+        "Roy Lichtenstein"
       ],
       "extra": []
     },

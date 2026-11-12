@@ -98,8 +98,7 @@ export default {
   loadingFiles: 'Je bestanden worden geladen…',
   noMatches: 'Geen overeenkomende bestanden',
   tryAnotherName: 'Probeer een andere naam.',
-  emptyTitle: 'Je volgende project begint hier',
-  emptyText: 'Maak iets nieuws of open een bestand. Je recente werk verschijnt hier.',
+  recentEmpty: 'Bestanden die je opent, verschijnen hier.',
   recentUnavailable:
     'Recente bestanden zijn niet beschikbaar. Je kunt nog steeds een bestand maken of openen.',
   clearHistory: 'Geschiedenis wissen',
@@ -391,6 +390,7 @@ export default {
   footerAbout: 'Over',
   footerLicenses: 'Licenties',
   footerStyles: 'Stijlen',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: 'opent in een nieuw tabblad',
   offlineFiles:
     'Offlinebestanden voor oudere indelingen, tekstherkenning en het verwijderen van achtergronden: {size}',

@@ -55,6 +55,9 @@ export function appSites(env) {
  * ships without the converter by accident.
  */
 export function appBuildEnv(env, { desktop = false } = {}) {
+  // the apps ship their build: never one without the template pictures (docs/spec/architecture.md, Sparse worktrees)
+  if (env.GLADOFFICE_SPARSE_BUILD)
+    throw new Error('The apps are never built sparse: unset GLADOFFICE_SPARSE_BUILD and build in a full checkout.')
   const result = { ...env }
   for (const [key, name] of Object.entries(VARIABLES)) result[name] ??= OWN_SITES[key]
   if (desktop) {

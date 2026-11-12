@@ -174,6 +174,38 @@ describe('3D editor', () => {
     expect(host.querySelector('[role="treeitem"]')).toBeNull()
   })
 
+  it('adding an object frames it as Frame selection does, and undo leaves the view', async () => {
+    // owner decision 2026-11-12: a small object (the 8 cm mug) is not left tiny
+    await open()
+    const view = FakeView.last!
+    for (const [label, kind] of [
+      ['Cube', 'primitive'],
+      ['Sunlight', 'light'],
+      ['Camera', 'camera'],
+      ['Table', 'recipe'],
+    ] as const) {
+      button('Add')!.click()
+      flushSync()
+      menuItem(label)!.click()
+      await vi.waitFor(() => expect(doc.describe().at(-1)?.kind).toBe(kind))
+      await settle()
+      expect(view.framed.at(-1)).toEqual([doc.describe().at(-1)!.id])
+    }
+    const viewport = host.querySelector<HTMLElement>('.s3-viewport')!
+    const event = new Event('drop', { bubbles: true, cancelable: true })
+    Object.assign(event, {
+      dataTransfer: { types: ['Files'], files: [new File([new Uint8Array([1])], 'mug.glb')] },
+    })
+    viewport.dispatchEvent(event)
+    await vi.waitFor(() => expect(doc.describe().at(-1)?.kind).toBe('model'))
+    await settle()
+    expect(view.framed.at(-1)).toEqual([doc.describe().at(-1)!.id])
+    const framings = view.framed.length
+    expect(await handle!.undo!()).toBe(true)
+    await settle()
+    expect(view.framed).toHaveLength(framings)
+  })
+
   it('a light makes the view use the scene lights instead of the rig', async () => {
     await open()
     button('Add')!.click()
@@ -234,6 +266,41 @@ describe('3D editor', () => {
     await settle()
     expect(doc.log.at(-1)!.ops[0]).toMatchObject({ op: 'duplicate', id: 'b' })
     expect(doc.steps).toBe(5)
+  })
+
+  it('Properties shows every X, Y and Z value whole', async () => {
+    // the rotation of a light aimed at the origin from (2, 4, 3): long decimals in a narrow row
+    await open([
+      node('a', 'primitive', {
+        name: 'Box',
+        shape: 'box',
+        params: { width: 1, height: 1, depth: 1 },
+        material: { color: '#cccccc', metalness: 0, roughness: 0.5 },
+        position: [2.345678, 4, 3],
+        rotation: [-53.130102, 21.801409, 26.565051],
+      }),
+    ])
+    row('a').click()
+    flushSync()
+    const inputs = [...host.querySelectorAll<HTMLInputElement>('.s3-vec input.s3-input')]
+    // metres to two decimals, degrees to one, the scale to two
+    expect(inputs.map((i) => i.value)).toEqual([
+      '2.35',
+      '4',
+      '3',
+      '-53.1',
+      '21.8',
+      '26.6',
+      '1',
+      '1',
+      '1',
+    ])
+    // the full value stays: leaving a field unchanged writes nothing
+    inputs[3]!.dispatchEvent(new Event('change', { bubbles: true }))
+    await settle()
+    expect(doc.steps).toBe(0)
+    // the row's fields leave their room to the number (no spin buttons in the X, Y, Z rows)
+    expect(inputs.every((i) => i.closest('.s3-vec'))).toBe(true)
   })
 
   it('the properties panel edits transform, sizes and material as operations', async () => {

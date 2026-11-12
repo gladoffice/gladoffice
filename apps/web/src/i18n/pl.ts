@@ -97,8 +97,7 @@ export default {
   loadingFiles: 'Wczytywanie plików…',
   noMatches: 'Brak pasujących plików',
   tryAnotherName: 'Spróbuj innej nazwy.',
-  emptyTitle: 'Twój następny projekt zaczyna się tutaj',
-  emptyText: 'Utwórz coś nowego lub otwórz plik. Tutaj pojawią się Twoje ostatnie prace.',
+  recentEmpty: 'Pliki, które otworzysz, pojawią się tutaj.',
   recentUnavailable: 'Ostatnie pliki są niedostępne. Nadal możesz utworzyć lub otworzyć plik.',
   clearHistory: 'Wyczyść historię',
   clearHistoryTitle: 'Wyczyścić ostatnie pliki?',
@@ -387,6 +386,7 @@ export default {
   footerAbout: 'O aplikacji',
   footerLicenses: 'Licencje',
   footerStyles: 'Style',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: 'otwiera się w nowej karcie',
   offlineFiles:
     'Pliki offline do obsługi starszych formatów, rozpoznawania tekstu i usuwania tła: {size}',

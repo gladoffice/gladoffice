@@ -133,3 +133,35 @@ describe("applying background music again replaces the page's clip in one undo s
     expect(editor.page.elements).toHaveLength(1)
   })
 })
+
+describe('a malformed stored score is dropped and the library piece is used', () => {
+  it('keeps a score data URL and drops anything else', () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    const score = `data:application/vnd.gladoffice.music+json;base64,${btoa('{"title":"x"}')}`
+    const clip = (value: unknown) => {
+      const el = backgroundMusicElement({
+        src: WAV,
+        mimeType: 'audio/wav',
+        source: { piece: 'canon', name: 'Canon' },
+        options: { volume: 1, loop: true },
+        pageWidth: 800,
+        page: [],
+      })
+      ;(el.music as Record<string, unknown>).score = value
+      return el
+    }
+    doc.pages[0]!.elements.push(
+      clip(score),
+      clip('https://example.com/x.gladmusic'),
+      clip('data:audio/mpeg;base64,AA=='),
+      clip(42),
+    )
+    const back = parseGladOfficeFile(serializeDoc(doc)).pages[0]!.elements as MediaElement[]
+    expect(back.map((e) => e.music)).toEqual([
+      { piece: 'canon', name: 'Canon', score },
+      { piece: 'canon', name: 'Canon' },
+      { piece: 'canon', name: 'Canon' },
+      { piece: 'canon', name: 'Canon' },
+    ])
+  })
+})

@@ -60,7 +60,19 @@
     paths,
     selected,
     zoom,
-  }: { paths: EditedPath[]; selected: AnchorSelection[]; zoom: number } = $props()
+    coarse = false,
+  }: {
+    paths: EditedPath[]
+    selected: AnchorSelection[]
+    zoom: number
+    /** a coarse pointer: every hit target is 44 px (docs/spec/svg-editor.md, Look) */
+    coarse?: boolean
+  } = $props()
+
+  // transparent targets in screen px: anchors r 11, handles r 10, segments 16 wide
+  const anchorHit = $derived((coarse ? 22 : 11) / zoom)
+  const handleHit = $derived((coarse ? 22 : 10) / zoom)
+  const segmentHit = $derived((coarse ? 44 : 16) / zoom)
 </script>
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
@@ -81,9 +93,19 @@
             {#each { length: segmentCount(subpath) }, index (index)}
               {@const d = segmentData(subpath, index, matrix)}
               <g data-segment="{nodeId}:{subpathIndex}:{index}">
-                <path class="node-edit-hit" {d} stroke-width={8 / zoom} />
+                <path class="node-edit-hit" {d} stroke-width={segmentHit} />
                 <path class="node-edit-outline" {d} stroke-width={1 / zoom} />
               </g>
+            {/each}
+            <!-- anchor targets under the handles, drawn anchors above both -->
+            {#each points as point, index (index)}
+              <circle
+                class="canvas-hit"
+                cx={point.x}
+                cy={point.y}
+                r={anchorHit}
+                data-anchor="{nodeId}:{subpathIndex}:{index}"
+              />
             {/each}
             {#each subpath.anchors as anchor, index (index)}
               {#if withHandles.has(index)}
@@ -101,10 +123,17 @@
                         stroke-width={1 / zoom}
                       />
                       <circle
+                        class="canvas-hit"
+                        cx={end.x}
+                        cy={end.y}
+                        r={handleHit}
+                        data-handle="{nodeId}:{subpathIndex}:{index}:{side}"
+                      />
+                      <circle
                         class="node-edit-handle"
                         cx={end.x}
                         cy={end.y}
-                        r={2.5 / zoom}
+                        r={3.5 / zoom}
                         stroke-width={1 / zoom}
                         data-handle="{nodeId}:{subpathIndex}:{index}:{side}"
                       />
@@ -114,7 +143,7 @@
               {/if}
             {/each}
             {#each subpath.anchors as anchor, index (index)}
-              {@const size = 7 / zoom}
+              {@const size = 9 / zoom}
               <g
                 class={['node-edit-anchor', selectedIndices.has(index) && 'is-selected']}
                 data-anchor="{nodeId}:{subpathIndex}:{index}"

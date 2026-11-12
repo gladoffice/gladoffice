@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { NO_BACKGROUND } from '../model/background'
 import { describe, expect, it } from 'vitest'
 import { createForeign, createPath, createRect, createText } from '../model/factories'
 import type { AnimTrack, Project, SceneNode } from '../model/types'
@@ -11,7 +12,7 @@ function project(nodes: SceneNode[], tracks: AnimTrack[] = []): Project {
     name: 'Lottie export',
     width: 640,
     height: 360,
-    background: '#ffffff',
+    background: NO_BACKGROUND,
     fps: 24,
     duration: 2500,
     nodes: Object.fromEntries(nodes.map((node) => [node.id, node])),

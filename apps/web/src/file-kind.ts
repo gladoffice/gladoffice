@@ -205,7 +205,7 @@ export const editors: Record<
     aliases: ['jpeg', 'tiff'],
   },
   // vector drawings and animations (docs/spec/svg-editor.md); Code & Text and Picture open
-  // .svg too, Code & Text by default (editorChoices)
+  // .svg too, the SVG editor by default (editorChoices)
   svg: { extensions: ['svg'], typical: 1 },
   // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC is decoded by
   // the browser but not written back, Opus is (the Ogg Opus type)
@@ -363,6 +363,9 @@ const codeNames = new Set(['dockerfile', 'makefile'])
 
 export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
   if (codeNames.has(name.split(/[\\/]/).pop()!.toLowerCase())) return 'code'
+  // a format several editors open: its default (an .svg is a drawing, not its source)
+  const choice = editorChoiceFor(name)
+  if (choice) return choice.editors[0]
   const extension = name.split('.').pop()?.toLowerCase() ?? ''
   const kind = editorKinds.find((candidate) => editors[candidate].extensions.includes(extension))
   if (kind) return kind
@@ -408,7 +411,7 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'image/heic': 'picture',
     'image/heif': 'picture',
     // the default of the .svg choice; kindForFile applies the remembered one
-    'image/svg+xml': 'code',
+    'image/svg+xml': 'svg',
     'image/x-tga': 'picture',
     'image/x-targa': 'picture',
     'image/jxl': 'picture',
@@ -478,7 +481,7 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
  * - CSV and TSV: Sheets edits them as a spreadsheet, Code & Text as text with a table
  *   preview.
  * - HTML: Code & Text edits the source, Docs converts the page into a document.
- * - SVG: Code & Text edits the source, the SVG editor edits it as a drawing, Picture
+ * - SVG: the SVG editor edits it as a drawing, Code & Text edits the source, Picture
  *   rasterises it (docs/spec/svg-editor.md, Shell).
  * - Video (mp4, webm, mov, m4v): the Video viewer plays it, the Audio editor opens its sound.
  * - 3D models (glb, gltf, obj, stl): the 3D model viewer shows it, the 3D editor edits it.
@@ -498,7 +501,7 @@ const editorChoices: EditorChoice[] = [
   { id: 'markdown', test: isMarkdown, editors: markdownEditors },
   { id: 'delimited', test: (name) => /\.[ct]sv$/i.test(name), editors: ['sheets', 'code'] },
   { id: 'html', test: (name) => /\.html?$/i.test(name), editors: ['code', 'docs'] },
-  { id: 'svg', test: (name) => /\.svg$/i.test(name), editors: ['code', 'svg', 'picture'] },
+  { id: 'svg', test: (name) => /\.svg$/i.test(name), editors: ['svg', 'code', 'picture'] },
   // Docs reads plain text (docs/spec/conversions.md, 8. PDF)
   { id: 'text', test: (name) => /\.txt$/i.test(name), editors: ['code', 'docs'] },
   // the Video viewer plays it; Audio opens its sound (docs/spec/audio.md, Formats)

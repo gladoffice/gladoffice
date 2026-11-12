@@ -99,14 +99,10 @@ test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
 
-/** drops the fixture, then File › Open with › SVG; returns the Export dialog */
+/** drops the fixture, which opens in the SVG editor (the default); returns the Export dialog */
 async function openExport(page: Page) {
   await page.goto('/')
   await dropFile(page, 'rig.svg', fixture, 'image/svg+xml')
-  const code = await editor(page, 'code')
-  await code.locator('.gladoffice-file-menu-trigger').click()
-  await code.getByRole('menuitem', { name: 'Open with' }).click()
-  await code.getByRole('menuitemcheckbox', { name: 'SVG', exact: true }).click()
   const svg = await editor(page, 'svg')
   await svg.getByRole('button', { name: 'Export…', exact: true }).first().click()
   return svg.getByRole('dialog', { name: 'Export' })
@@ -196,7 +192,7 @@ test("the exported animated SVG's computed part matrices match the sampler at se
 }, testInfo) => {
   const dialog = await openExport(page)
   const exported = await exportAs(page, dialog, 'Animated SVG', testInfo)
-  expect(exported.name).toBe('rig.svg')
+  expect(exported.name).toBe('rig-animated.svg')
   const markup = exported.bytes.toString('utf8')
   expect(markup).toContain('data-gladoffice-bone')
   expect(markup).not.toContain('<metadata>')

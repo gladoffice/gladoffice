@@ -53,6 +53,21 @@ export function snapKeyframeDelta(
   return result
 }
 
+/** A ruler label: minutes, then seconds with two digits and only the decimals needed (0:00.5). */
+export function formatRulerTime(timeMs: number): string {
+  const totalSeconds = Math.round(timeMs) / 1000
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = Number((totalSeconds - minutes * 60).toFixed(3))
+  const [whole, fraction] = String(seconds).split('.')
+  return `${minutes}:${whole!.padStart(2, '0')}${fraction ? `.${fraction}` : ''}`
+}
+
+/** The time of the frame nearest `timeMs`, within the animation (the ruler's seek). */
+export function nearestFrame(timeMs: number, fps: number, duration: number): number {
+  const frame = 1000 / Math.max(1, fps)
+  return Math.min(duration, Math.max(0, Math.round(timeMs / frame) * frame))
+}
+
 export function formatTimecode(timeMs: number, fps: number): string {
   void fps
   const totalMilliseconds = Math.max(0, Math.floor(timeMs + 1e-7))
@@ -71,4 +86,24 @@ export function findKeyframe(
     if (keyframe) return { track, keyframe }
   }
   return null
+}
+
+/** The timeline is never shorter (docs/spec/svg-editor.md, Editing and animation). */
+export const TIMELINE_MIN_HEIGHT = 120
+/** A dragged timeline leaves the editor at least this much for the rest. */
+const TIMELINE_ROOM_LEFT = 240
+
+/**
+ * The timeline dock's height: as tall as its rows (`natural`), at most a third of the
+ * editor; a height the user dragged to wins, up to the editor's height less 240 px.
+ * Never below 120 px.
+ */
+export function timelineHeight(
+  natural: number,
+  editorHeight: number,
+  userHeight: number | null,
+): number {
+  const max = userHeight === null ? editorHeight / 3 : editorHeight - TIMELINE_ROOM_LEFT
+  const wanted = userHeight ?? natural
+  return Math.round(Math.max(TIMELINE_MIN_HEIGHT, Math.min(wanted, max)))
 }

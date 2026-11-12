@@ -54,7 +54,8 @@
       aria-label={t('timeline.autoKey')}
       aria-pressed={autoKey}
       title={t('timeline.autoKeyHint')}
-      onclick={() => editor.timeline.setAutoKey(!autoKey)}><Icon name="record" /></button
+      onclick={() => editor.timeline.setAutoKey(!autoKey)}
+      ><Icon name="record" /><span>{t('timeline.autoKey')}</span></button
     >
   </div>
 
@@ -63,6 +64,15 @@
       <span>{formatTimecode(currentTime, fps)}</span>
       <span class="timeline-time-total">/ {formatTimecode(duration, fps)}</span>
     </output>
+
+    <!-- the playback shortcuts, here rather than over the artboard -->
+    <div class="timeline-shortcut-hint" aria-label={t('canvas.shortcuts')}>
+      <span><kbd>{t('shortcuts.keys.playPause')}</kbd> {t('canvas.play')}</span>
+      <span
+        ><kbd>{t('shortcuts.keys.previousFrame')}</kbd> <kbd>{t('shortcuts.keys.nextFrame')}</kbd>
+        {t('canvas.stepFrame')}</span
+      >
+    </div>
 
     <div class="timeline-settings">
       <TimingField

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { plainClick } from '@gladoffice/ui/plain-click'
@@ -1005,7 +1006,7 @@
         title={t('libraryTooltip')}
         onclick={openMusicLibrary}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">{@html LIBRARY_ICON}</svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true">{@html trustedHtml(LIBRARY_ICON)}</svg>
         <span class="music-tool-label">{t('libraryShort')}</span>
       </a>
     {/if}

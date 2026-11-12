@@ -41,8 +41,9 @@ test('Home has a Video card that opens a 16:9 video document', async ({ page }) 
 
 for (const scheme of ['light', 'dark'] as const)
   test(`a video tab takes the video tile and colour (${scheme})`, async ({ page }) => {
+    // it loads Home first (Firefox drops a scheme emulated on about:blank); a second load
+    // races the first in Firefox
     await keepColorScheme(page, scheme)
-    await page.goto('/')
     await page.locator('.create-card[data-kind="movie"]').click()
     const frame = await editor(page, 'design')
     const tile = videoTab(page).locator('.file-tile')

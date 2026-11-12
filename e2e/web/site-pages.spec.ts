@@ -941,6 +941,7 @@ test('the site footer is the same on Home, About and a style page, and GitHub op
   const expected = [
     ['/', null, about.links[0]![2]],
     ['/styles/zh/', SITE_DICTIONARIES.zh!.navStyles, null],
+    ['/zh/knowledge', SITE_DICTIONARIES.zh!.navKnowledge, null],
     ['/zh/about', SITE_DICTIONARIES.zh!.navAbout, null],
     ['/zh/privacy', SITE_DICTIONARIES.zh!.navPrivacy, null],
     ['/zh/licenses', SITE_DICTIONARIES.zh!.navLicenses, null],

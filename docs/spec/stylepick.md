@@ -88,7 +88,8 @@ moved to the templates' `looks` field, with their old aliases in `look-aliases.j
 labels in `look-labels.json`), the 25 per-language label lists
 (`names/<lang>.json`, moved verbatim, plus the 28 styles added on 2026-10-19; `names/en.json`,
 since 2026-10-28, holds English search terms beyond the name, for the styles that have any;
-since 2026-11-10 these are real everyday English aliases for 468 of the 1,106 styles, the
+since 2026-11-10 these are real everyday English aliases for 468 of the 1,106 styles (473 of
+1,111 since 2026-11-12), the
 names English speakers use for the same style, never its name or keywords again, none where
 none is in use; test `English aliases repeat no name or keyword and belong to one style`), the 261
 aliases (moved verbatim) plus `post-impressionism` → `postimpressionism` (2026-10-20: the
@@ -114,6 +115,29 @@ occasion's primary when they fit its theme. On the look side, the joke looks
 (`joke-certificate`, `joke-flowchart`, `joke-venn`, `popup-ad-parody`) are the equivalent and
 follow the same rule. Test: `marks the novelty styles, and only those (owner, 2026-10-29)`
 (`packages/stylepick/tests/vocabulary.test.ts`).
+
+**Five more styles and the Masonry layout** (owner, 2026-11-11; Beta). The catalogue grows to
+1,111 styles. Each new style states what it is and which neighbour it is not, in its definition
+(`How it works`, `Avoid`), keywords and description:
+
+| id                   | English name                | Category                            | Not to be confused with                                                   |
+| -------------------- | --------------------------- | ----------------------------------- | ------------------------------------------------------------------------- |
+| `plush`              | Plush toy                   | crafts-folk/toys-play               | `felt` (needle felt), `clay`, `blind-box`, `crochet`, `knit`, `soft-3d`   |
+| `liquid-chrome`      | Liquid chrome               | digital-internet/vector-3d          | `y2k` (glossy chrome alone, bubbles, sparkles), `holographic`             |
+| `liquid-glass`       | Liquid glass                | graphic-design/interface-styles     | `glassmorphism` (frosted blurred cards), `neumorphism`, `skeuomorphic`    |
+| `pop-art`            | Pop art                     | art-movements/pop-to-contemporary   | `halftone-pop` (halftone alone), `acrylic-pop`, `us-comic`                |
+| `midcentury-graphic` | Mid-century modern graphics | graphic-design/modernist-graphic    | `midcentury-modern-house` (architecture), `atomic`, `swiss`               |
+
+Their everyday names are aliases (`names/en.json`: "plushie", "liquid metal", "Liquid Glass UI",
+"Warhol style", "mid-century modern"…). They carry stimulus plans (batch 5, still and scene) with
+final picture prompts in `stimuli/plan.json` and no pictures yet: until the owner's pictures are
+imported, the picker lists them without pictures (7.1, browse pack `2`), the duel leaves them out,
+and their colours come from the definition's swatch. No template lists them yet: an owner-reviewed
+search assigns templates later. **Masonry** is a layout, not a style: an archetype in
+`data/layouts.json` with its prompt text in `ai/prompts/<lang>/layout/masonry.md`, the layout
+option `masonry` in `data/items/layout.json` (4.2; it leans to the `masonry` archetype in the style
+prompts), and the template look `masonry-layout` (group `layout`, template-semantics.md, Styles and
+looks) with names in every language in `data/look-labels.json` and `packages/templates/looks/`.
 
 ## 4. Item libraries
 
@@ -1449,7 +1473,7 @@ up to date`, `prompt functions and template literals keep code and use Taiwan te
 - **Avoid:** the definition's avoid list.
 
 **Style data translations** (owner decision, 2026-11-08: translate everything in the style
-prompts). Every site language has its own prompt data for all 1,106 styles.
+prompts). Every site language has its own prompt data for all 1,111 styles.
 
 - **Storage: the fragments.** The six authored languages (en, zh, fr, es, ja, ko; `ai/prompts/
   <lang>/`, written in the earlier milestones) keep their files; their image pattern (the

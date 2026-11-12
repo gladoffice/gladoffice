@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * An open book (foliate-js) as the writers' `Book`: each section's document, cleaned
  * (no scripts, no handlers, nothing a file names elsewhere), with its pictures and
@@ -49,9 +50,9 @@ async function bytesOf(url: string): Promise<Uint8Array | null> {
 
 function parse(markup: string): Document {
   const parser = new DOMParser()
-  const doc = parser.parseFromString(markup, 'application/xhtml+xml')
+  const doc = parser.parseFromString(trustedHtml(markup), 'application/xhtml+xml')
   if (!doc.querySelector('parsererror') && doc.documentElement?.namespaceURI === XHTML) return doc
-  return parser.parseFromString(markup, 'text/html')
+  return parser.parseFromString(trustedHtml(markup), 'text/html')
 }
 
 /** The book, read through foliate, as a `Book` the writers take. */
@@ -255,7 +256,7 @@ function fontType(head: string): string {
 
 /** a description's text without its markup */
 const plain = (html: string) =>
-  new DOMParser().parseFromString(html, 'text/html').body.textContent?.trim() ?? ''
+  new DOMParser().parseFromString(trustedHtml(html), 'text/html').body.textContent?.trim() ?? ''
 
 /** a stable identifier from the bytes, for books without one */
 async function hashId(bytes: Uint8Array): Promise<string> {

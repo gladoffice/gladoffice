@@ -38,7 +38,7 @@ describe('bone properties', () => {
     flushSync()
     expect(view.getByRole('textbox', { name: 'Bone name' })).toHaveProperty('value', 'hand')
     expect(number(view, 'X').value).toBe('80')
-    expect(number(view, '∠').value).toBe('10')
+    expect(number(view, 'Rotation').value).toBe('10')
     expect(number(view, 'Length').value).toBe('40')
     // no keyframe buttons in Design mode
     expect(view.queryByRole('button', { name: /keyframe/i })).toBeNull()
@@ -53,6 +53,14 @@ describe('bone properties', () => {
     fireEvent.blur(name)
     flushSync()
     expect(editor.document.project.bones!.hand.name).toBe('wrist')
+  })
+
+  it('the bone properties are labelled Rotation and Length', () => {
+    const { editor, view } = setup(rig())
+    editor.selection.selectBone('hand')
+    flushSync()
+    const labels = [...view.container.querySelectorAll('.property-field > span:first-child')]
+    expect(labels.map((label) => label.textContent)).toEqual(['X', 'Y', 'Rotation', 'Length'])
   })
 
   it('keys X, Y and rotation with the keyframe buttons in Animate mode', () => {
@@ -100,6 +108,22 @@ describe('bone properties', () => {
     editor.selection.selectBone('hand')
     flushSync()
     expect(view.getByRole('button', { name: 'Add IK' })).toHaveProperty('disabled', true)
+  })
+
+  it('the IK controls explain themselves in tooltips', () => {
+    const { editor, view } = setup(rig())
+    editor.selection.selectBone('hand')
+    flushSync()
+    const ik = 'IK: drag the hand and the arm follows'
+    expect(view.getByRole('heading', { name: 'IK' }).getAttribute('title')).toBe(ik)
+    expect(view.getByRole('button', { name: 'Add IK' }).getAttribute('title')).toBe(ik)
+    const oneBone = view.getByRole('checkbox', { name: 'One bone' }).closest('label')!
+    expect(oneBone.getAttribute('title')).toMatch(/^One bone: /)
+    view.getByRole('button', { name: 'Add IK' }).click()
+    flushSync()
+    expect(view.getByRole('button', { name: 'Flip bend' }).getAttribute('title')).toMatch(
+      /^Flip bend: /,
+    )
   })
 })
 

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { NO_BACKGROUND } from '../model/background'
 import { describe, expect, it } from 'vitest'
 import { boneAnimation } from '../bones/bake'
 import { partMatrices } from '../bones/pose'
@@ -78,7 +79,7 @@ function plainProject(): Project {
     name: 'Plain',
     width: 640,
     height: 360,
-    background: '#ffffff',
+    background: NO_BACKGROUND,
     fps: 24,
     duration: 2500,
     nodes: Object.fromEntries([card, dot, curve, inner, outer].map((node) => [node.id, node])),

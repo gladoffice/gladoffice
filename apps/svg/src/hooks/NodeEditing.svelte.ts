@@ -12,6 +12,7 @@ import { applyMatrix, getNodeWorldMatrix, invertMatrix, normalizedBox } from '..
 import type { BBox, Matrix } from '../model/geometry'
 import type { NodeId, Project, Vec2 } from '../model/types'
 import { SetNodePropsCommand } from '../store/commands'
+import { coarsePointer } from './coarse-pointer'
 import type { AnchorSelection, Editor } from '../store/editor.svelte'
 import { insertAnchorOnSegment, isEditableNode } from '../store/node-edit-actions'
 import {
@@ -32,8 +33,12 @@ export interface EditedPath {
 
 export type CanvasPointerEvent = PointerEvent & { currentTarget: HTMLDivElement }
 
-/** How far from a segment a double click still inserts an anchor, in screen px. */
-const SEGMENT_HIT_RADIUS = 6
+/**
+ * How far from a segment a double click still inserts an anchor, in screen px: half the
+ * segment's hit stroke (docs/spec/svg-editor.md, Look: Hit areas), 22 with a coarse pointer.
+ */
+const SEGMENT_HIT_RADIUS = 8
+const COARSE_SEGMENT_HIT_RADIUS = 22
 
 interface AnchorDragTarget {
   nodeId: NodeId
@@ -103,6 +108,7 @@ export class NodeEditing {
   marquee = $state.raw<BBox | null>(null)
   readonly #editor: Editor
   #gesture: Gesture | null = null
+  #coarse = coarsePointer()
   // Pointer moves rebuild the display project on every frame; parsing the same
   // `d` again is the expensive part, so the edited paths keep their parse.
   #parsed = new Map<string, EditablePath>()
@@ -345,8 +351,8 @@ export class NodeEditing {
     if (!nearest) return false
     const world = applyMatrix(edited.matrix, nearest.point)
     const zoom = this.#editor.viewport.zoom
-    if (Math.hypot(world.x - pointer.x, world.y - pointer.y) * zoom > SEGMENT_HIT_RADIUS)
-      return false
+    const radius = this.#coarse.current ? COARSE_SEGMENT_HIT_RADIUS : SEGMENT_HIT_RADIUS
+    if (Math.hypot(world.x - pointer.x, world.y - pointer.y) * zoom > radius) return false
 
     insertAnchorOnSegment(this.#editor, segment.nodeId, nearest.subpath, nearest.segment, nearest.t)
     return true

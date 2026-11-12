@@ -83,8 +83,57 @@ describe('animation-aware node property commands', () => {
       {
         nodeId,
         property: 'opacity',
-        keyframes: [{ time: 250, value: 0.4 }],
+        keyframes: [
+          { time: 0, value: initial.nodes[nodeId].opacity },
+          { time: 250, value: 0.4 },
+        ],
       },
+    ])
+    editor.document.undo()
+    expect(editor.document.project).toBe(initial)
+  })
+
+  it('auto-key writes a start key at 0 with the old value when it creates a track later', () => {
+    const initial = createDefaultProject()
+    const nodeId = initial.rootIds[0]
+    const oldX = initial.nodes[nodeId].transform.x
+    editor.document.replaceProject(initial, true)
+    editor.timeline.setAutoKey(true)
+    editor.playback.seek(600)
+    const first = SetNodePropsCommand([nodeId], { transform: { x: oldX + 40 } })
+    first.mergeKey = 'canvas-move-start-key'
+    const second = SetNodePropsCommand([nodeId], { transform: { x: oldX + 90 } })
+    second.mergeKey = 'canvas-move-start-key'
+
+    editor.document.execute(first)
+    editor.document.execute(second)
+
+    const track = editor.document.project.tracks.find((item) => item.property === 'x')!
+    expect(track.keyframes.map((key) => [key.time, key.value])).toEqual([
+      [0, oldX],
+      [600, oldX + 90],
+    ])
+    editor.playback.seek(0)
+    expect(editor.displayProject.nodes[nodeId].transform.x).toBe(oldX)
+    editor.document.undo()
+    expect(editor.document.project).toBe(initial)
+  })
+
+  it('auto-key at time 0 or on an existing track writes no start key', () => {
+    const base = createDefaultProject()
+    const nodeId = base.rootIds[0]
+    editor.document.replaceProject(base, true)
+    editor.timeline.setAutoKey(true)
+
+    editor.document.execute(SetNodePropsCommand([nodeId], { opacity: 0.5 }))
+    expect(editor.document.project.tracks[0].keyframes).toMatchObject([{ time: 0, value: 0.5 }])
+
+    const initial = { ...base, tracks: [xTrack(base, nodeId)] }
+    editor.document.replaceProject(initial, true)
+    editor.playback.seek(500)
+    editor.document.execute(SetNodePropsCommand([nodeId], { transform: { x: 75 } }))
+    expect(editor.document.project.tracks[0].keyframes.map((key) => key.time)).toEqual([
+      0, 500, 1000,
     ])
   })
 
