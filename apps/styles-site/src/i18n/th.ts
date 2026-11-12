@@ -113,8 +113,8 @@ export default {
   promptFontsDownload: 'ดาวน์โหลดไฟล์แบบอักษร',
   promptNote:
     'เมื่อคัดลอกพรอมต์แล้ว ให้วางลงในแชต AI แอป หรือสภาพแวดล้อมการทำงาน (เครื่องมือเขียนโค้ด/เอเจนต์) ใดก็ได้เพื่อใช้งาน',
-  promptSize: '{size} KB · ≈ {tokens} tokens',
-  promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
+  promptSize: '{size} KB · ≈ {tokens} โทเคน',
+  promptSizeNote: 'จำนวนโทเคนเป็นเพียงค่าประมาณ ตัวเลขที่แน่นอนจะแตกต่างกันไปตามโมเดล AI',
   filtersButton: 'ตัวกรอง',
   subcategoriesLabel: 'หมวดหมู่ย่อย',
   showSubcategories: 'แสดงหมวดหมู่ย่อยของ {family}',

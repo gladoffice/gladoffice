@@ -114,8 +114,9 @@ export default {
   promptFontsDownload: 'Скачать файлы шрифтов',
   promptNote:
     'Скопируйте промпт и вставьте его в любой чат с ИИ, приложение или среду для работы с ИИ (инструмент программирования или агент).',
-  promptSize: '{size} KB · ≈ {tokens} tokens',
-  promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
+  promptSize: '{size} КБ · ≈ {tokens} токенов',
+  promptSizeNote:
+    'Количество токенов указано приблизительно; точное значение зависит от модели ИИ.',
   filtersButton: 'Фильтры',
   subcategoriesLabel: 'Подкатегории',
   showSubcategories: 'Показать подкатегории семейства «{family}»',
