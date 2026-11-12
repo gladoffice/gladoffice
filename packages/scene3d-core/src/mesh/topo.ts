@@ -9,6 +9,7 @@ import {
   next,
   pos,
   topology,
+  unkey,
   type EditMesh,
   type Face,
   type Topology,
@@ -184,7 +185,7 @@ export function dissolve(mesh: EditMesh, sel: MeshSelection, p: DissolveParams):
       throw new MeshEditError('selection', 'no selected edge lies between two faces')
     const faces = new Set<number>()
     for (const k of chosen) {
-      const h = halfEdge(t, Math.floor(k / 67108864), k % 67108864)
+      const h = halfEdge(t, ...unkey(k))
       faces.add(t.face[h])
       faces.add(t.face[t.twin[h]])
     }

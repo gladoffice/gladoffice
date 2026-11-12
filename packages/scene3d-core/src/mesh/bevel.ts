@@ -23,6 +23,7 @@ import {
   prev,
   halfEdge,
   topology,
+  unkey,
   uvAt,
   type EditMesh,
   type Face,
@@ -202,8 +203,7 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
   }
   const strips: Strip[] = []
   for (const k of chosen) {
-    const a = Math.floor(k / 67108864)
-    const b = k % 67108864
+    const [a, b] = unkey(k)
     const hl = halfEdge(t, a, b)
     const hr = halfEdge(t, b, a)
     const xl1 = repl.get(hl)!.at(-1)!

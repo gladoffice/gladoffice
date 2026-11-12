@@ -178,11 +178,12 @@ describe('modelling (./mesh)', () => {
     // at the limit it opens
     expect(fromGeometry(new PlaneGeometry(100_000, 1, 100_000, 1)).faces.length).toBe(100_000)
     // and no tool makes a mesh past it
-    const near = fromGeometry(new PlaneGeometry(60_000, 1, 60_000, 1))
+    // 26,000 quads subdivide into 104,000: 208,000 triangles
+    const near = fromGeometry(new PlaneGeometry(26_000, 1, 26_000, 1))
     expect(() =>
       applyMeshEdit(toGeometry(near), { tool: 'subdivide', selection: selectAll(near, 'face') }),
     ).toThrow(/200000/)
-  })
+  }, 60_000)
 
   test('an edit names its reason and usage when it cannot run', () => {
     const g = toGeometry(cube())

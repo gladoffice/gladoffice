@@ -266,21 +266,6 @@ export function outgoing(t: Topology, v: number): Int32Array {
   return t.star.subarray(t.starAt[v], t.starAt[v + 1])
 }
 
-/** the undirected edges of a mesh as keys, in order of first use */
-export function edgeKeys(mesh: EditMesh): number[] {
-  const seen = new Set<number>()
-  const result: number[] = []
-  for (const f of mesh.faces)
-    for (let i = 0; i < f.v.length; i++) {
-      const k = ekey(f.v[i], f.v[(i + 1) % f.v.length])
-      if (!seen.has(k)) {
-        seen.add(k)
-        result.push(k)
-      }
-    }
-  return result
-}
-
 /**
  * Removes vertices no face uses and renumbers the rest in their old order. Returns the
  * old → new map (-1 for a removed vertex). Changes `mesh` in place.
