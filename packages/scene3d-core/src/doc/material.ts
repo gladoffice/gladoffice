@@ -42,7 +42,7 @@ export function materialError(spec: unknown, hasAsset: (id: string) => boolean):
         break
       case 'map':
         if (value !== null && (typeof value !== 'string' || !hasAsset(value)))
-          error = 'map must be the id of a picture from addAsset, or null'
+          error = 'map must be the id of an image from addAsset, or null'
         break
       default:
         error = `material has no field "${key}"`

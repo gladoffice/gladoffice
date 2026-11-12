@@ -2,7 +2,7 @@
 /**
  * The Export video dialog's strings: the `video…` keys of the editor's dictionary
  * (`../locales/en.ts`, the one English source). The dialog takes them, together with the
- * Render picture dialog's size and format keys it shares (`VIDEO_SHARED_KEYS`), as its
+ * Render image dialog's size and format keys it shares (`VIDEO_SHARED_KEYS`), as its
  * `strings`; the editor passes its whole dictionary.
  */
 import { en } from '../locales/en'
@@ -14,7 +14,7 @@ export const videoStrings = Object.fromEntries(
   Object.entries(en).filter(([key]) => /^video[A-Z]/.test(key)),
 ) as Record<VideoKey, string>
 
-/** the Render picture dialog's keys the video dialog uses as they are */
+/** the Render image dialog's keys the video dialog uses as they are */
 export const VIDEO_SHARED_KEYS = [
   'renderSize',
   'renderPresetHd',

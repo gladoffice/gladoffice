@@ -66,7 +66,7 @@ export const en = {
   untitled_audio: 'Untitled audio',
   label_scene3d: '3D',
   action_scene3d: 'New 3D scene',
-  description_scene3d: 'Place models, shapes, lights and cameras, and render pictures',
+  description_scene3d: 'Place models, shapes, lights and cameras, and render images',
   untitled_scene3d: 'Untitled 3D scene',
   label_ebook: 'E-book',
   label_archive: 'Archive',

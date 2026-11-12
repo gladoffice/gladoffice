@@ -55,11 +55,11 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-describe('Render picture dialog', () => {
+describe('Render image dialog', () => {
   it('renders the chosen preset and format and hands the bytes over', async () => {
     const render = vi.fn(async (_s: RenderSource, o: RenderOptions) => picture(o))
     const { target, el, choose, onPicture, onClose, settle } = setup(render)
-    expect(target.querySelector('h2')?.textContent).toBe('Render picture')
+    expect(target.querySelector('h2')?.textContent).toBe('Render image')
     choose('render-preset', 'portrait')
     expect(el<HTMLInputElement>('render-width').value).toBe('1080')
     expect(el<HTMLInputElement>('render-height').value).toBe('1920')
