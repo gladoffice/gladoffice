@@ -82,3 +82,12 @@ export function sampleBook(): Book {
 export function sampleCbz(): Uint8Array {
   return zipSync({ 'page-01.png': PNG, 'page-02.png': PNG2 })
 }
+
+/** a small FB2 book of two sections */
+export const FB2 = `<?xml version="1.0" encoding="utf-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">
+<description><title-info><author><first-name>Lev</first-name><last-name>Test</last-name></author>
+<book-title>A Short Tale</book-title><lang>en</lang></title-info></description>
+<body><section><title><p>First</p></title><p>The fox ran.</p></section>
+<section><title><p>Second</p></title><p>The fox &amp; the hound slept.</p></section></body>
+</FictionBook>`

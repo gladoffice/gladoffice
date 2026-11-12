@@ -45,7 +45,7 @@ page (`pageEditors`), like Code & Text.
 
 | Kind       | Package                             | Opens (extensions)                                         | Save As                                    |
 | ---------- | ----------------------------------- | ---------------------------------------------------------- | ------------------------------------------ |
-| `ebook`    | `packages/ebook`                    | epub, mobi, azw3, azw, fb2, cbz                            | EPUB, AZW3, PDF, DOCX                      |
+| `ebook`    | `packages/ebook`                    | epub, mobi, azw3, azw, fb2, fbz, cbz                       | EPUB, AZW3, PDF, DOCX                      |
 | `archive`  | `packages/viewer-archive`           | zip, 7z, tar, gz, tgz                                      | ZIP                                        |
 | `font`     | `packages/viewer-font`              | ttf, otf, woff, woff2                                      | TTF, WOFF2                                 |
 | `email`    | `packages/viewer-email`             | eml, msg                                                   | PDF, EML                                   |
@@ -248,10 +248,12 @@ file and may run the viewer's Save As conversions; it never changes the file.
   `email_read`, `notebook_read`, `calendar_read`, `archive_list` and `font_info`, each on a
   file path, using the viewers' DOM-free parsers (subpath exports of their packages); the
   e-book reader in Node reads EPUB (our own minimal reader on the zip library: metadata,
-  spine, chapter text) and FB2; MOBI/AZW3 are read where foliate-js's MOBI module runs
+  spine, chapter text), FB2 and FBZ; MOBI/AZW3 are read where foliate-js's MOBI module runs
   without a DOM, else the tool says the format needs the app. `convert` gains the
   viewers' DOM-free conversions: EPUB → AZW3, EML/MSG → EML, ICS/VCF → CSV, IPYNB → PY and
-  HTML, archives → ZIP, Markdown and DOCX → EPUB. `guide("viewers")` lists the tools.
+  HTML, archives → ZIP (an entry that cannot be unpacked is left out with an
+  `entries_skipped` warning naming it), Markdown and DOCX → EPUB. `guide("viewers")` lists
+  the tools.
   Video and 3D have no CLI tool in Alpha.
   As built (2026-11-12): the commands are `gladoffice ebook read`, `email read`,
   `notebook read`, `calendar read`, `archive list` and `font info`, each with `--part`,
@@ -285,11 +287,19 @@ configured`, `a viewer answers viewer_read over the browser bridge`.
 
 ## E-book (`ebook`)
 
-Reader first. Opens EPUB 2 and 3, MOBI, AZW3 (KF8), FB2 and CBZ with **foliate-js** (MIT,
+Reader first. Opens EPUB 2 and 3, MOBI, AZW3 (KF8), FB2, FBZ and CBZ with **foliate-js** (MIT,
 vendored at commit `78914ae` under `packages/ebook/src/vendor/foliate-js` (the repository's
 place for vendored source), recorded in `ASSET-MODIFICATIONS.md`; only the modules these
 formats need, no PDF.js part; its frames are sandboxed without `allow-scripts`), loaded when
 a book opens.
+
+- File types are told by extension in any case (`BOOK.CBZ`, `Tale.FB2`). A CBZ's pages
+  are its pictures by extension in any case (`PAGE01.JPG`, `.Png`), in natural order
+  (`page2` before `page10`).
+- An **FBZ** is a zip holding one FB2: the viewer unpacks the first `.fb2` inside (fflate,
+  at most 256 MB) and from then on works on that FB2, so the protection check, the reader,
+  Save As (EPUB, AZW3, PDF, DOCX) and the remembered state (a hash of the FB2's bytes when
+  it has no identifier) are the FB2's. An FBZ without an FB2 is unreadable.
 
 - Paginated or scrolled reading; previous and next page by buttons, arrow keys, Page Up
   and Down, and swipes; a progress slider with the chapter's name.
@@ -348,6 +358,8 @@ same chapters, contents and cover`
 oldest book's notes are dropped past 200 books`
 - `convert.test.ts`: `a book becomes a DOCX with its chapters as headings`, `a CBZ becomes
 an EPUB with a page per picture`
+- `formats.test.ts`: `comic pages with upper-case extensions are read in natural order`,
+  `an FBZ opens as the FB2 inside it`, `an FBZ saves as EPUB with its chapters`
 - `html-epub.test.ts`: `the first picture before any text is the cover; chapters split at
 Heading 1`
 - E2E (`e2e/web/ebook.spec.ts`): `an EPUB opens, turns pages and remembers its place`,
@@ -375,7 +387,12 @@ with a plain reason.
 - **Extract** the chosen entries or **Extract all**: with the File System Access API into
   a folder the user picks, keeping paths; otherwise one entry downloads as itself and
   several download as one zip. Entry paths are sanitized: no absolute paths, no `..`.
-- **Save As ZIP** writes the whole archive as a zip.
+- **Save As ZIP** writes the whole archive as a zip. An entry that cannot be unpacked (an
+  unsupported method, damaged data, blocked by the limits below) is left out and the rest
+  are written; the converter returns the notice "N entries could not be unpacked and were
+  left out: a, b, c, …" (the first three names) and the shell shows it once the file is
+  written (`EditorCapture.notices`). **Extract** and **Extract all** do the same: such
+  entries are skipped and named in the viewer's status line, never stopping the rest.
 - Limits: an archive whose entries would unpack to more than 2 GB in total or 500 MB for
   one entry is listed but those entries are not opened or extracted (zip-bomb guard): an
   entry over 500 MB, and, in archive order, every entry that would take the total past
@@ -385,7 +402,10 @@ with a plain reason.
 Acceptance (`packages/viewer-archive/tests/`): `a zip lists its entries as a tree with
 sizes`, `a tar and a tar.gz list their entries`, `a 7z lists and unpacks its entries`,
 `an entry path can never leave the chosen folder`, `an encrypted archive is refused`, `an
-oversized entry is listed but never unpacked`, `Save As ZIP holds every entry`. E2E
+oversized entry is listed but never unpacked`, `Save As ZIP holds every entry`, `Save As ZIP
+leaves out a bad entry and keeps the rest`, `Extract all writes every entry it can unpack
+and names the others`, `Save As ZIP leaves out what cannot be unpacked and says so`,
+`Extract all downloads the entries it can unpack and names the others`. E2E
 (`e2e/web/archive.spec.ts`): `a zip's text entry opens in Code & Text from the Archive
 viewer`.
 

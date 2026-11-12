@@ -23,4 +23,6 @@ export default {
   method: 'Этот элемент сжат способом, который GladOffice не может распаковать.',
   tooLargeEntry: 'Этот элемент слишком большой для распаковки.',
   tooLargeArchive: 'Этот архив слишком большой для открытия.',
+  skipped:
+    '{count, plural, one {# entry could not be unpacked and was left out:} other {# entries could not be unpacked and were left out:}} {names}',
 } satisfies Record<keyof typeof en, string>

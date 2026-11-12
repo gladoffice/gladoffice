@@ -22,4 +22,6 @@ export default {
   method: '이 항목은 GladOffice에서 압축을 풀 수 없는 방식으로 압축되어 있습니다.',
   tooLargeEntry: '이 항목은 너무 커서 압축을 풀 수 없습니다.',
   tooLargeArchive: '이 압축 파일은 너무 커서 열 수 없습니다.',
+  skipped:
+    '{count, plural, one {# entry could not be unpacked and was left out:} other {# entries could not be unpacked and were left out:}} {names}',
 } satisfies Record<keyof typeof en, string>

@@ -22,4 +22,6 @@ export default {
   method: '此条目的压缩方式GladOffice无法解压。',
   tooLargeEntry: '此条目太大，无法解压。',
   tooLargeArchive: '此压缩包太大，无法打开。',
+  skipped:
+    '{count, plural, one {# entry could not be unpacked and was left out:} other {# entries could not be unpacked and were left out:}} {names}',
 } satisfies Record<keyof typeof en, string>
