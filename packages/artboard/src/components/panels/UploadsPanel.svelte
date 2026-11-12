@@ -8,6 +8,7 @@
   import { t } from '../../i18n'
   import { createImage } from '../../utils/factory'
   import { importImageFile } from '../../export/images'
+  import { isSvgFile } from '../../media/artwork'
   import { uid } from '../../utils/id'
   import { designScale, insertElements } from '../actions'
   import { IMAGE_DRAG_MIME, selectedPlaceholderId } from '../canvas/placeholders'
@@ -118,7 +119,7 @@
         else errorToast(t('Could not import {name}', { name: file.name }))
         continue
       }
-      if (!file.type.startsWith('image/')) continue
+      if (!file.type.startsWith('image/') && !isSvgFile(file)) continue
       try {
         const { src, aspect } = await importImageFile(file)
         imported.push({ id: uid(), src, aspect, addedAt: Date.now() })

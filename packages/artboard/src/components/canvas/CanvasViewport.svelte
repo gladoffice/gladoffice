@@ -13,6 +13,7 @@
   import { IS_MAC } from '@gladoffice/i18n'
   import { cancelAllDrags, startDrag } from '../../utils/drag'
   import { importImageFile } from '../../export/images'
+  import { isSvgFile } from '../../media/artwork'
   import type { CanvasElement } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import { setRenderBridge } from './bridge'
@@ -720,6 +721,30 @@
     dropTargetId = carriesImage ? placeholderAt(e.target) : null
   }
 
+  /** a picture file: an image type, or an SVG known by its name */
+  const isPicture = (file: File) => file.type.startsWith('image/') || isSvgFile(file)
+
+  /** the file as a picture, or null after the could-not-import toast */
+  const pictureOf = async (file: File) => {
+    try {
+      return await importImageFile(file)
+    } catch (error) {
+      errorToast(t('Could not import {name}', { name: file.name }), error)
+      return null
+    }
+  }
+
+  /** the placeholder filled with the file; false after the could-not-import toast */
+  const fillPlaceholder = async (id: string, file: File) => {
+    try {
+      await fillImageFromFile(id, file)
+      return true
+    } catch (error) {
+      errorToast(t('Could not import {name}', { name: file.name }), error)
+      return false
+    }
+  }
+
   const onDrop = async (e: DragEvent) => {
     e.preventDefault()
     dropTargetId = null
@@ -767,7 +792,7 @@
     }
     // the canvas is a file drop zone for pictures and clips (docs/spec/shell.md, File drop
     // zones); any other file goes on to the window, which opens it as a document
-    const others = dropped.filter((f) => !f.type.startsWith('image/') && !mediaTypeOf(f))
+    const others = dropped.filter((f) => !isPicture(f) && !mediaTypeOf(f))
     if (others.length) {
       const rest = new DataTransfer()
       for (const f of others) rest.items.add(f)
@@ -786,14 +811,15 @@
       media.y = Math.round(point.y - media.height / 2)
       editor.addElements([media])
     }
-    const files = dropped.filter((f) => f.type.startsWith('image/') && !mediaTypeOf(f))
+    const files = dropped.filter((f) => isPicture(f) && !mediaTypeOf(f))
     if (placeholderId && files.length) {
       // the first image fills the frame; any extras land as new images
-      await fillImageFromFile(placeholderId, files.shift()!)
-      editor.select([placeholderId])
+      if (await fillPlaceholder(placeholderId, files.shift()!)) editor.select([placeholderId])
     }
     for (const file of files) {
-      const { src, aspect } = await importImageFile(file)
+      const picture = await pictureOf(file)
+      if (!picture) continue
+      const { src, aspect } = picture
       const width = 480
       editor.addElements([
         createImage({
@@ -849,12 +875,14 @@
           else errorToast(t('Could not import {name}', { name: clip.name }))
           return
         }
-        const file = clip?.type.startsWith('image/') ? clip : null
+        const file = clip && isPicture(clip) ? clip : null
         if (!file) continue
         e?.preventDefault()
         const placeholderId = selectedPlaceholderId()
-        if (placeholderId) return fillImageFromFile(placeholderId, file)
-        const { src, aspect } = await importImageFile(file)
+        if (placeholderId) return void (await fillPlaceholder(placeholderId, file))
+        const picture = await pictureOf(file)
+        if (!picture) return
+        const { src, aspect } = picture
         editor.addElements([
           createImage({
             src,
