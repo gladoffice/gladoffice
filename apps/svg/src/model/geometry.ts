@@ -1,0 +1,427 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { NodeId, Project, SceneNode, Transform, Vec2 } from './types'
+
+export interface BBox {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export interface Matrix {
+  a: number
+  b: number
+  c: number
+  d: number
+  e: number
+  f: number
+}
+
+const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
+
+export function multiplyMatrices(left: Matrix, right: Matrix): Matrix {
+  return {
+    a: left.a * right.a + left.c * right.b,
+    b: left.b * right.a + left.d * right.b,
+    c: left.a * right.c + left.c * right.d,
+    d: left.b * right.c + left.d * right.d,
+    e: left.a * right.e + left.c * right.f + left.e,
+    f: left.b * right.e + left.d * right.f + left.f,
+  }
+}
+
+function translation(x: number, y: number): Matrix {
+  return { a: 1, b: 0, c: 0, d: 1, e: x, f: y }
+}
+
+function rotation(degrees: number): Matrix {
+  const radians = (degrees * Math.PI) / 180
+  const cosine = Math.cos(radians)
+  const sine = Math.sin(radians)
+  return { a: cosine, b: sine, c: -sine, d: cosine, e: 0, f: 0 }
+}
+
+function scaling(x: number, y: number): Matrix {
+  return { a: x, b: 0, c: 0, d: y, e: 0, f: 0 }
+}
+
+function skewingX(degrees: number): Matrix {
+  return { a: 1, b: 0, c: Math.tan((degrees * Math.PI) / 180), d: 1, e: 0, f: 0 }
+}
+
+function toDegrees(radians: number): number {
+  return (radians * 180) / Math.PI
+}
+
+function cleanNumber(value: number): number {
+  if (Math.abs(value) < 1e-10) return 0
+  return Number(value.toFixed(8))
+}
+
+function around(matrix: Matrix, x: number, y: number): Matrix {
+  return multiplyMatrices(
+    multiplyMatrices(translation(x, y), matrix),
+    translation(-x, -y),
+  )
+}
+
+export function matrixForTransform(transform: Transform): Matrix {
+  const rotated = around(
+    rotation(transform.rotation),
+    transform.anchorX,
+    transform.anchorY,
+  )
+  const scaled = around(
+    scaling(transform.scaleX, transform.scaleY),
+    transform.anchorX,
+    transform.anchorY,
+  )
+  const placed = multiplyMatrices(
+    multiplyMatrices(translation(transform.x, transform.y), rotated),
+    scaled,
+  )
+  const skewX = transform.skewX ?? 0
+  if (skewX === 0) return placed
+  return multiplyMatrices(placed, around(skewingX(skewX), transform.anchorX, transform.anchorY))
+}
+
+/** Translate, rotate and scale approximation used when a matrix carries no skew. */
+function decomposeWithoutSkew(matrix: Matrix): Transform {
+  const scaleX = Math.hypot(matrix.a, matrix.b)
+  const determinant = matrix.a * matrix.d - matrix.b * matrix.c
+  const scaleY = scaleX > 1e-10 ? determinant / scaleX : Math.hypot(matrix.c, matrix.d)
+  const rotationDegrees = scaleX > 1e-10 ? toDegrees(Math.atan2(matrix.b, matrix.a)) : 0
+  return {
+    x: cleanNumber(matrix.e),
+    y: cleanNumber(matrix.f),
+    rotation: cleanNumber(rotationDegrees),
+    scaleX: cleanNumber(scaleX),
+    scaleY: cleanNumber(scaleY),
+    anchorX: 0,
+    anchorY: 0,
+  }
+}
+
+/**
+ * Split an affine matrix into the editor transform (anchor at the origin).
+ * `exact` is false for singular matrices, where the translate/rotate/scale
+ * approximation is returned instead.
+ */
+export function decomposeMatrix(matrix: Matrix): { transform: Transform; exact: boolean } {
+  const scaleX = Math.hypot(matrix.a, matrix.b)
+  if (scaleX < 1e-12) return { transform: decomposeWithoutSkew(matrix), exact: false }
+  const shear = matrix.a * matrix.c + matrix.b * matrix.d
+  if (Math.abs(shear) < 1e-9) return { transform: decomposeWithoutSkew(matrix), exact: true }
+  const determinant = matrix.a * matrix.d - matrix.b * matrix.c
+  return {
+    transform: {
+      x: cleanNumber(matrix.e),
+      y: cleanNumber(matrix.f),
+      rotation: cleanNumber(toDegrees(Math.atan2(matrix.b, matrix.a))),
+      scaleX: cleanNumber(scaleX),
+      scaleY: cleanNumber(determinant / scaleX),
+      anchorX: 0,
+      anchorY: 0,
+      skewX: cleanNumber(toDegrees(Math.atan2(shear, matrix.a * matrix.a + matrix.b * matrix.b))),
+    },
+    exact: true,
+  }
+}
+
+/** True when the transform has no visible effect; the anchor is irrelevant. */
+export function isIdentityTransform(transform: Transform): boolean {
+  return transform.x === 0 && transform.y === 0 && transform.rotation === 0
+    && transform.scaleX === 1 && transform.scaleY === 1 && (transform.skewX ?? 0) === 0
+}
+
+export function compensateTransformForAnchor(
+  transform: Transform,
+  anchorX: number,
+  anchorY: number,
+): Transform {
+  const before = matrixForTransform(transform)
+  const anchored = { ...transform, anchorX, anchorY }
+  const after = matrixForTransform(anchored)
+  return {
+    ...anchored,
+    x: transform.x + before.e - after.e,
+    y: transform.y + before.f - after.f,
+  }
+}
+
+export function applyMatrix(matrix: Matrix, point: Vec2): Vec2 {
+  return {
+    x: matrix.a * point.x + matrix.c * point.y + matrix.e,
+    y: matrix.b * point.x + matrix.d * point.y + matrix.f,
+  }
+}
+
+export function invertMatrix(matrix: Matrix): Matrix | null {
+  const determinant = matrix.a * matrix.d - matrix.b * matrix.c
+  if (Math.abs(determinant) < Number.EPSILON) return null
+
+  return {
+    a: matrix.d / determinant,
+    b: -matrix.b / determinant,
+    c: -matrix.c / determinant,
+    d: matrix.a / determinant,
+    e: (matrix.c * matrix.f - matrix.d * matrix.e) / determinant,
+    f: (matrix.b * matrix.e - matrix.a * matrix.f) / determinant,
+  }
+}
+
+export function findParentId(project: Project, id: NodeId): NodeId | null {
+  for (const node of Object.values(project.nodes)) {
+    if (node.type === 'group' && node.children.includes(id)) return node.id
+  }
+  return null
+}
+
+export function getNodeParentWorldMatrix(project: Project, id: NodeId): Matrix {
+  const chain: SceneNode[] = []
+  const visited = new Set<NodeId>([id])
+  let parentId = findParentId(project, id)
+
+  while (parentId && !visited.has(parentId)) {
+    const parent = project.nodes[parentId]
+    if (!parent) break
+    chain.unshift(parent)
+    visited.add(parentId)
+    parentId = findParentId(project, parentId)
+  }
+
+  return chain.reduce(
+    (matrix, node) => multiplyMatrices(matrix, matrixForTransform(node.transform)),
+    IDENTITY,
+  )
+}
+
+export function getNodeWorldMatrix(project: Project, id: NodeId): Matrix {
+  const node = project.nodes[id]
+  if (!node) return IDENTITY
+  return multiplyMatrices(getNodeParentWorldMatrix(project, id), matrixForTransform(node.transform))
+}
+
+function boundsFromPoints(points: Vec2[]): BBox {
+  if (points.length === 0) return { x: 0, y: 0, width: 0, height: 0 }
+  const xs = points.map((point) => point.x)
+  const ys = points.map((point) => point.y)
+  const minX = Math.min(...xs)
+  const minY = Math.min(...ys)
+  return {
+    x: minX,
+    y: minY,
+    width: Math.max(...xs) - minX,
+    height: Math.max(...ys) - minY,
+  }
+}
+
+function pathPoints(path: string): Vec2[] {
+  const tokens = path.match(/[a-zA-Z]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g)
+  if (!tokens) return []
+
+  const points: Vec2[] = []
+  let command = ''
+  let cursor = { x: 0, y: 0 }
+  let subpathStart = { x: 0, y: 0 }
+  let index = 0
+  const isCommand = (token: string) => /^[a-zA-Z]$/.test(token)
+  const read = () => Number(tokens[index++])
+  const hasNumbers = (count: number) => (
+    index + count <= tokens.length
+    && tokens.slice(index, index + count).every((token) => !isCommand(token))
+  )
+  const resolve = (x: number, y: number, relative: boolean, base = cursor): Vec2 => (
+    relative ? { x: base.x + x, y: base.y + y } : { x, y }
+  )
+  const readPoint = (relative: boolean, base = cursor) => {
+    const point = resolve(read(), read(), relative, base)
+    points.push(point)
+    return point
+  }
+
+  while (index < tokens.length) {
+    if (isCommand(tokens[index])) command = tokens[index++]
+    if (!command) break
+    const relative = command === command.toLowerCase()
+    const upper = command.toUpperCase()
+
+    if (upper === 'Z') {
+      cursor = subpathStart
+      points.push(cursor)
+      command = ''
+      continue
+    }
+    if (index >= tokens.length || isCommand(tokens[index])) continue
+
+    if (upper === 'M' || upper === 'L' || upper === 'T') {
+      if (!hasNumbers(2)) break
+      cursor = readPoint(relative)
+      if (upper === 'M') {
+        subpathStart = cursor
+        command = relative ? 'l' : 'L'
+      }
+      continue
+    }
+    if (upper === 'H') {
+      if (!hasNumbers(1)) break
+      const x = read()
+      cursor = relative ? { x: cursor.x + x, y: cursor.y } : { x, y: cursor.y }
+      points.push(cursor)
+      continue
+    }
+    if (upper === 'V') {
+      if (!hasNumbers(1)) break
+      const y = read()
+      cursor = relative ? { x: cursor.x, y: cursor.y + y } : { x: cursor.x, y }
+      points.push(cursor)
+      continue
+    }
+
+    if (upper === 'C') {
+      if (!hasNumbers(6)) break
+      const base = cursor
+      readPoint(relative, base)
+      readPoint(relative, base)
+      cursor = readPoint(relative, base)
+      continue
+    }
+    if (upper === 'S' || upper === 'Q') {
+      if (!hasNumbers(4)) break
+      const base = cursor
+      readPoint(relative, base)
+      cursor = readPoint(relative, base)
+      continue
+    }
+    if (upper === 'A') {
+      if (!hasNumbers(7)) break
+      const base = cursor
+      const radiusX = Math.abs(read())
+      const radiusY = Math.abs(read())
+      read()
+      read()
+      read()
+      cursor = readPoint(relative, base)
+      points.push(
+        { x: base.x - radiusX, y: base.y - radiusY },
+        { x: base.x + radiusX, y: base.y + radiusY },
+        { x: cursor.x - radiusX, y: cursor.y - radiusY },
+        { x: cursor.x + radiusX, y: cursor.y + radiusY },
+      )
+      continue
+    }
+
+    index += 1
+  }
+
+  return points
+}
+
+function localPoints(node: SceneNode): Vec2[] {
+  switch (node.type) {
+    case 'rect':
+    case 'image':
+      return [
+        { x: 0, y: 0 },
+        { x: node.width, y: 0 },
+        { x: node.width, y: node.height },
+        { x: 0, y: node.height },
+      ]
+    case 'line':
+      return [{ x: 0, y: 0 }, { x: node.x2, y: node.y2 }]
+    case 'polygon':
+      return node.points
+    case 'path':
+      return pathPoints(node.d)
+    case 'text': {
+      const width = node.text.length * node.fontSize * 0.6
+      const startX = node.textAnchor === 'middle' ? -width / 2 : node.textAnchor === 'end' ? -width : 0
+      return [
+        { x: startX, y: -node.fontSize * 0.8 },
+        { x: startX + width, y: -node.fontSize * 0.8 },
+        { x: startX + width, y: node.fontSize * 0.2 },
+        { x: startX, y: node.fontSize * 0.2 },
+      ]
+    }
+    case 'foreign': {
+      const box = node.bbox ?? { x: 0, y: 0, width: 0, height: 0 }
+      return [
+        { x: box.x, y: box.y },
+        { x: box.x + box.width, y: box.y },
+        { x: box.x + box.width, y: box.y + box.height },
+        { x: box.x, y: box.y + box.height },
+      ]
+    }
+    case 'ellipse':
+    case 'group':
+      return []
+  }
+}
+
+function unionBounds(boxes: BBox[]): BBox {
+  if (boxes.length === 0) return { x: 0, y: 0, width: 0, height: 0 }
+  const minX = Math.min(...boxes.map((box) => box.x))
+  const minY = Math.min(...boxes.map((box) => box.y))
+  const maxX = Math.max(...boxes.map((box) => box.x + box.width))
+  const maxY = Math.max(...boxes.map((box) => box.y + box.height))
+  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY }
+}
+
+function bboxWithParent(
+  project: Project,
+  id: NodeId,
+  parentMatrix: Matrix,
+  visited: Set<NodeId>,
+): BBox {
+  const node = project.nodes[id]
+  if (!node || visited.has(id)) return { x: 0, y: 0, width: 0, height: 0 }
+  visited.add(id)
+  const matrix = multiplyMatrices(parentMatrix, matrixForTransform(node.transform))
+
+  if (node.type === 'group') {
+    const childBoxes = node.children
+      .filter((childId) => project.nodes[childId])
+      .map((childId) => bboxWithParent(project, childId, matrix, new Set(visited)))
+    if (childBoxes.length > 0) return unionBounds(childBoxes)
+    const anchor = applyMatrix(matrix, {
+      x: node.transform.anchorX,
+      y: node.transform.anchorY,
+    })
+    return { x: anchor.x, y: anchor.y, width: 0, height: 0 }
+  }
+
+  if (node.type === 'ellipse') {
+    const center = applyMatrix(matrix, { x: 0, y: 0 })
+    const extentX = Math.hypot(matrix.a * node.rx, matrix.c * node.ry)
+    const extentY = Math.hypot(matrix.b * node.rx, matrix.d * node.ry)
+    return {
+      x: center.x - extentX,
+      y: center.y - extentY,
+      width: extentX * 2,
+      height: extentY * 2,
+    }
+  }
+
+  return boundsFromPoints(localPoints(node).map((point) => applyMatrix(matrix, point)))
+}
+
+export function getNodeWorldBBox(project: Project, id: NodeId): BBox {
+  const node = project.nodes[id]
+  if (!node) return { x: 0, y: 0, width: 0, height: 0 }
+  return bboxWithParent(project, id, getNodeParentWorldMatrix(project, id), new Set())
+}
+
+export function unionBBoxes(boxes: BBox[]): BBox | null {
+  if (boxes.length === 0) return null
+  return unionBounds(boxes)
+}
+
+/** The box spanned by two corners, whichever way it was dragged. */
+export function normalizedBox(start: Vec2, end: Vec2): BBox {
+  return {
+    x: Math.min(start.x, end.x),
+    y: Math.min(start.y, end.y),
+    width: Math.abs(end.x - start.x),
+    height: Math.abs(end.y - start.y),
+  }
+}
