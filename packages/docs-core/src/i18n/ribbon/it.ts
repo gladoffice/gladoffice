@@ -959,4 +959,10 @@ export const it = {
   ribbon3dEdit: "Modifica nell'editor 3D",
   ribbon3dDone: 'Fine',
   ribbon3dImportFailed: 'Impossibile importare {name}',
+  // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
+  importDesignMd: 'Importa DESIGN.md…',
+  designMdApplied:
+    '{name} applicato: colori del tema, tipi di carattere e dimensioni dei titoli; scritto nel documento al salvataggio',
+  designMdFontMissing: '{family} non disponibile: mantenuto {current}',
+  designMdNoTokens: 'Questo DESIGN.md non contiene token di colore.',
 } satisfies Record<keyof typeof zh, string>

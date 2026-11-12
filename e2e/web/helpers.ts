@@ -26,6 +26,8 @@ export type PageKind =
   | 'notebook'
   | 'video'
   | 'model'
+  | 'paged'
+  | 'cad'
   | 'scene3d'
   | 'hex'
 export type Kind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | PageKind
@@ -33,7 +35,7 @@ export type Kind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | PageKind
 export type EditorRoot = FrameLocator | Locator
 const pageKinds: Kind[] = [
   ...['code', 'music', 'picture', 'svg', 'audio', 'ebook', 'archive', 'font'],
-  ...['email', 'calendar', 'notebook', 'video', 'model', 'scene3d', 'hex'],
+  ...['email', 'calendar', 'notebook', 'video', 'model', 'paged', 'cad', 'scene3d', 'hex'],
 ] as PageKind[]
 export const repoRoot = resolve(__dirname, '../..')
 

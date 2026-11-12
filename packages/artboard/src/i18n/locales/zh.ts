@@ -2558,6 +2558,17 @@ export default {
   Mute: '静音',
   'Split at the playhead': '在播放头处分割',
   'Split at the playhead (S)': '在播放头处分割 (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': '导入DESIGN.md…',
+  'Applied {name}: {parts}': '已应用{name}：{parts}',
+  'colors|DESIGN.md import': '颜色',
+  'fonts|DESIGN.md import': '字体',
+  'corners|DESIGN.md import': '圆角',
+  '{family} not available: kept {current}': '{family}不可用，已保留{current}',
+  'text color adjusted for contrast|DESIGN.md import': '已按对比度调整文字颜色',
+  'This DESIGN.md has no color tokens.': '此DESIGN.md不含颜色令牌。',
+  'The DESIGN.md could not be applied.': '无法应用此DESIGN.md。',
+  'From DESIGN.md': '来自DESIGN.md',
   '{name} (edited)': '{name}（已编辑）',
   'Edit in the Audio editor': '在音频编辑器中编辑',
 } satisfies Record<MessageKey, string>

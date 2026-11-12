@@ -1,17 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { sampledProjectAt } from '../engine/apply'
 import { isConvertibleToPath } from '../engine/to-path'
 import { createGroup } from '../model/factories'
-import {
-  applyMatrix,
-  findParentId,
-  getNodeParentWorldMatrix,
-  invertMatrix,
-} from '../model/geometry'
+import { findParentId } from '../model/geometry'
 import type { NodeId, Project, SceneNode, Vec2 } from '../model/types'
 import { SetNodePropsCommand } from './commands'
 import type { Command, NodePropsPatch } from './commands'
 import type { ClipboardSnapshot, Editor } from './editor.svelte'
+import { movePatches, transformSnapshots } from './move'
 import { ConvertToPathCommand } from './path-commands'
 import {
   ArrangeCommand,
@@ -215,28 +210,19 @@ export function arrangeSelection(editor: Editor, direction: ArrangeDirection): v
 
 /**
  * Moves the selected unlocked layers by a distance on the artboard, as shown at the
- * playhead (Animate mode keys it like a drag). One call is one undo step.
+ * playhead, as a drag does (store/move.ts; Animate mode keys it like a drag). One call is
+ * one undo step.
  */
 export function nudgeSelection(editor: Editor, delta: Vec2): void {
-  // Sampled values, without the bone pose folded in: a part keeps its own transform.
-  const project = sampledProjectAt(editor.document.project, editor.playback.currentTime)
-  const patches: Record<NodeId, NodePropsPatch> = {}
-  for (const id of topLevelIds(project, editor.selection.selectedIds)) {
-    const node = project.nodes[id]
-    const inverse = node && !node.locked && invertMatrix(getNodeParentWorldMatrix(project, id))
-    if (!node || !inverse) continue
-    const origin = applyMatrix(inverse, { x: 0, y: 0 })
-    const point = applyMatrix(inverse, delta)
-    patches[id] = {
-      transform: {
-        x: node.transform.x + point.x - origin.x,
-        y: node.transform.y + point.y - origin.y,
-      },
-    }
-  }
-  const ids = Object.keys(patches)
-  if (ids.length === 0) return
-  const command = SetNodePropsCommand(ids, patches)
+  const project = editor.displayProject
+  const snapshots = transformSnapshots(project, editor.selection.selectedIds).filter(
+    (snapshot) => !project.nodes[snapshot.id]!.locked,
+  )
+  if (snapshots.length === 0) return
+  const command = SetNodePropsCommand(
+    snapshots.map((snapshot) => snapshot.id),
+    movePatches(snapshots, delta),
+  )
   command.label = 'Nudge selection'
   editor.document.execute(command)
 }

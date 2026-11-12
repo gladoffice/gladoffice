@@ -942,4 +942,10 @@ export const cs = {
   ribbon3dEdit: 'Upravit v 3D editoru',
   ribbon3dDone: 'Hotovo',
   ribbon3dImportFailed: 'Soubor {name} se nepodařilo importovat',
+  // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
+  importDesignMd: 'Importovat DESIGN.md…',
+  designMdApplied:
+    'Použito {name}: barvy motivu, písma a velikosti nadpisů; při uložení se zapíše do dokumentu',
+  designMdFontMissing: '{family} není k dispozici: ponecháno {current}',
+  designMdNoTokens: 'Tento soubor DESIGN.md neobsahuje žádné barevné tokeny.',
 } satisfies Record<keyof typeof zh, string>

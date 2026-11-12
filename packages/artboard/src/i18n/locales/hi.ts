@@ -2659,6 +2659,18 @@ export default {
   Mute: 'म्यूट करें',
   'Split at the playhead': 'प्लेहेड पर विभाजित करें',
   'Split at the playhead (S)': 'प्लेहेड पर विभाजित करें (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'DESIGN.md इम्पोर्ट करें…',
+  'Applied {name}: {parts}': '{name} लागू किया गया: {parts}',
+  'colors|DESIGN.md import': 'रंग',
+  'fonts|DESIGN.md import': 'फ़ॉन्ट',
+  'corners|DESIGN.md import': 'कोने',
+  '{family} not available: kept {current}': '{family} उपलब्ध नहीं: {current} रखा गया',
+  'text color adjusted for contrast|DESIGN.md import':
+    'कंट्रास्ट के लिए टेक्स्ट का रंग समायोजित किया गया',
+  'This DESIGN.md has no color tokens.': 'इस DESIGN.md में कोई रंग टोकन नहीं है।',
+  'The DESIGN.md could not be applied.': 'DESIGN.md लागू नहीं किया जा सका।',
+  'From DESIGN.md': 'DESIGN.md से',
   '{name} (edited)': '{name} (संपादित)',
   'Edit in the Audio editor': 'ऑडियो संपादक में संपादित करें',
 } satisfies Record<MessageKey, string>

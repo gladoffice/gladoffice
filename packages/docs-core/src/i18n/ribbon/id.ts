@@ -950,4 +950,10 @@ export const id = {
   ribbon3dEdit: 'Edit di editor 3D',
   ribbon3dDone: 'Selesai',
   ribbon3dImportFailed: 'Tidak dapat mengimpor {name}',
+  // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
+  importDesignMd: 'Impor DESIGN.md…',
+  designMdApplied:
+    '{name} diterapkan: warna tema, font, dan ukuran judul; ditulis ke dokumen saat disimpan',
+  designMdFontMissing: '{family} tidak tersedia: {current} dipertahankan',
+  designMdNoTokens: 'DESIGN.md ini tidak memiliki token warna.',
 } satisfies Record<keyof typeof zh, string>

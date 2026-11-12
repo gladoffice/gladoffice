@@ -2653,6 +2653,17 @@ export default {
   Mute: 'ミュート',
   'Split at the playhead': '再生ヘッドの位置で分割',
   'Split at the playhead (S)': '再生ヘッドの位置で分割 (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'DESIGN.mdを読み込む…',
+  'Applied {name}: {parts}': '{name}を適用しました：{parts}',
+  'colors|DESIGN.md import': '色',
+  'fonts|DESIGN.md import': 'フォント',
+  'corners|DESIGN.md import': '角の丸み',
+  '{family} not available: kept {current}': '{family}は利用できません：{current}のまま',
+  'text color adjusted for contrast|DESIGN.md import': 'コントラストに合わせて文字色を調整',
+  'This DESIGN.md has no color tokens.': 'このDESIGN.mdにはカラートークンがありません。',
+  'The DESIGN.md could not be applied.': 'DESIGN.mdを適用できませんでした。',
+  'From DESIGN.md': 'DESIGN.mdから',
   '{name} (edited)': '{name}（編集済み）',
   'Edit in the Audio editor': 'オーディオエディターで編集',
 } satisfies Record<MessageKey, string>

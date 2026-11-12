@@ -2702,6 +2702,17 @@ export default {
   Mute: 'Disattiva audio',
   'Split at the playhead': 'Dividi all’indicatore di riproduzione',
   'Split at the playhead (S)': 'Dividi all’indicatore di riproduzione (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'Importa DESIGN.md…',
+  'Applied {name}: {parts}': '{name} applicato: {parts}',
+  'colors|DESIGN.md import': 'colori',
+  'fonts|DESIGN.md import': 'font',
+  'corners|DESIGN.md import': 'angoli',
+  '{family} not available: kept {current}': '{family} non disponibile: mantenuto {current}',
+  'text color adjusted for contrast|DESIGN.md import': 'colore del testo regolato per il contrasto',
+  'This DESIGN.md has no color tokens.': 'Questo DESIGN.md non contiene token di colore.',
+  'The DESIGN.md could not be applied.': 'Impossibile applicare il DESIGN.md.',
+  'From DESIGN.md': 'Da DESIGN.md',
   '{name} (edited)': '{name} (modificato)',
   'Edit in the Audio editor': 'Modifica nell’editor audio',
 } satisfies Record<MessageKey, string>

@@ -90,6 +90,8 @@ const COVERED: Record<string, string> = {
   calendar_read: 'viewers.test.ts',
   archive_list: 'viewers.test.ts',
   font_info: 'viewers.test.ts',
+  paged_read: 'viewers.test.ts',
+  cad_read: 'viewers.test.ts',
 }
 
 /** The mirrored live tools (one per control tool of the fake app), and where each is called. */

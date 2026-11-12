@@ -10,15 +10,12 @@ import {
 } from '../model/factories'
 import {
   applyMatrix,
-  findParentId,
-  getNodeParentWorldMatrix,
   getNodeWorldBBox,
   getNodeWorldMatrix,
-  invertMatrix,
   normalizedBox,
   unionBBoxes,
 } from '../model/geometry'
-import type { BBox, Matrix } from '../model/geometry'
+import type { BBox } from '../model/geometry'
 import { SNAP_PX, snapBox, snapGuides, snapOffset, snapTargets } from '../model/snap'
 import type { SnapGuide, SnapTargets } from '../model/snap'
 import type { BoneId, NodeId, PathNode, Project, Transform, Vec2 } from '../model/types'
@@ -32,6 +29,8 @@ import {
 import { SetNodePropsCommand } from '../store/commands'
 import type { NodePropsPatch } from '../store/commands'
 import { duplicateSelection } from '../store/editor-actions'
+import { movePatches, transformSnapshots } from '../store/move'
+import type { TransformSnapshot } from '../store/move'
 import type { Editor, ToolName } from '../store/editor.svelte'
 import { isEditableNode } from '../store/node-edit-actions'
 import { pictureFileOf, placeDomFile } from '../store/place-image'
@@ -42,13 +41,6 @@ import type { CanvasPointerEvent } from './NodeEditing.svelte'
 
 export type ScaleHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
 type TransformHandle = ScaleHandle | 'rotate'
-
-interface TransformSnapshot {
-  id: NodeId
-  transform: Transform
-  parentInverse: Matrix
-  anchorWorld: Vec2
-}
 
 interface ShapeDraft {
   tool: 'rect' | 'ellipse' | 'line'
@@ -175,46 +167,6 @@ function visibleLeafIds(
   }
   project.rootIds.forEach((id) => visit(id, false, false, new Set()))
   return result
-}
-
-function withoutSelectedAncestors(project: Project, selectedIds: NodeId[]): NodeId[] {
-  const selected = new Set(selectedIds)
-  return selectedIds.filter((id) => {
-    const visited = new Set<NodeId>([id])
-    let parentId = findParentId(project, id)
-    while (parentId && !visited.has(parentId)) {
-      if (selected.has(parentId)) return false
-      visited.add(parentId)
-      parentId = findParentId(project, parentId)
-    }
-    return true
-  })
-}
-
-function snapshotsFor(project: Project, ids: NodeId[]): TransformSnapshot[] {
-  return withoutSelectedAncestors(project, ids).flatMap((id) => {
-    const node = project.nodes[id]
-    if (!node) return []
-    const parentInverse = invertMatrix(getNodeParentWorldMatrix(project, id))
-    if (!parentInverse) return []
-    return [
-      {
-        id,
-        transform: { ...node.transform },
-        parentInverse,
-        anchorWorld: applyMatrix(getNodeWorldMatrix(project, id), {
-          x: node.transform.anchorX,
-          y: node.transform.anchorY,
-        }),
-      },
-    ]
-  })
-}
-
-function parentVector(inverse: Matrix, delta: Vec2): Vec2 {
-  const origin = applyMatrix(inverse, { x: 0, y: 0 })
-  const point = applyMatrix(inverse, delta)
-  return { x: point.x - origin.x, y: point.y - origin.y }
 }
 
 function positionFromWorldAnchor(
@@ -719,7 +671,7 @@ export class CanvasInteraction {
       event.preventDefault()
       event.stopPropagation()
       event.currentTarget.setPointerCapture(event.pointerId)
-      const nodes = snapshotsFor(displayProject, currentSelection)
+      const nodes = transformSnapshots(displayProject, currentSelection)
       if (handle === 'rotate') {
         const pivot = {
           x: selectionBox.x + selectionBox.width / 2,
@@ -761,7 +713,7 @@ export class CanvasInteraction {
           : [nodeId]
       this.#editor.selection.select(nextSelection)
       event.currentTarget.setPointerCapture(event.pointerId)
-      const nodes = snapshotsFor(displayProject, nextSelection)
+      const nodes = transformSnapshots(displayProject, nextSelection)
       this.#gesture = {
         kind: 'move',
         pointerId: event.pointerId,
@@ -858,7 +810,10 @@ export class CanvasInteraction {
         if (Math.hypot(worldDelta.x, worldDelta.y) < threshold / 3) return
         current.duplicate = false
         duplicateSelection(this.#editor, { offset: 0, mergeKey: current.mergeKey })
-        current.nodes = snapshotsFor(this.#displayProject(), this.#editor.selection.selectedIds)
+        current.nodes = transformSnapshots(
+          this.#displayProject(),
+          this.#editor.selection.selectedIds,
+        )
       }
       // Shift keeps to the axis moved along most.
       const axis = !event.shiftKey
@@ -884,12 +839,7 @@ export class CanvasInteraction {
         worldDelta.y += snap.dy
         this.snapGuides = snap.guides
       }
-      current.nodes.forEach((snapshot) => {
-        const delta = parentVector(snapshot.parentInverse, worldDelta)
-        patches[snapshot.id] = {
-          transform: { x: snapshot.transform.x + delta.x, y: snapshot.transform.y + delta.y },
-        }
-      })
+      Object.assign(patches, movePatches(current.nodes, worldDelta))
     } else if (current.kind === 'scale') {
       const { handle, bbox } = current
       const horizontal = handle.includes('w') || handle.includes('e')

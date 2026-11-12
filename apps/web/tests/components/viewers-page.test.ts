@@ -38,7 +38,7 @@ function show(): HTMLElement {
   return target
 }
 
-it('the Other viewers page lists the eight viewers with their names and extensions', () => {
+it('the Other viewers page lists the ten viewers with their names and extensions', () => {
   const target = show()
   expect(within(target).getByRole('heading', { name: 'Other viewers' })).toBeTruthy()
   const back = within(target).getByRole('link', { name: 'Back to Home' })
@@ -53,10 +53,12 @@ it('the Other viewers page lists the eight viewers with their names and extensio
     'Notebook .ipynb',
     'Video .mp4 .webm .mov .m4v',
     '3D Model .glb .gltf .obj .stl',
+    'DjVu & XPS .djvu .djv .xps .oxps',
+    'CAD drawing .dxf',
   ])
   // each with its tile; nothing else on the page but the Batch convert images tool
   for (const button of buttons) expect(button.querySelector('svg.file-tile')).not.toBeNull()
-  expect(target.querySelectorAll('a, button, input, select, textarea')).toHaveLength(10)
+  expect(target.querySelectorAll('a, button, input, select, textarea')).toHaveLength(12)
   expect(within(target).getAllByRole('button').at(-1)!.textContent!.trim()).toBe(
     'Batch convert images',
   )

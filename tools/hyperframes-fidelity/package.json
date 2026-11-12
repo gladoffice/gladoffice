@@ -1,0 +1,10 @@
+{
+  "name": "gladoffice-hyperframes-fidelity",
+  "private": true,
+  "description": "Test-only: the HyperFrames CLI for the fidelity harness (run.mjs). Not a workspace member; nothing in apps/ or packages/ imports it.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "hyperframes": "0.9.39"
+  }
+}

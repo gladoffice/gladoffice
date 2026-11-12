@@ -22,6 +22,8 @@ export const pageEditors: Partial<Record<EditorKind, () => Promise<EditorModule>
   notebook: () => import('@gladoffice/viewer-notebook'),
   video: () => import('@gladoffice/viewer-video'),
   model: () => import('@gladoffice/viewer-model'),
+  paged: () => import('@gladoffice/viewer-paged'),
+  cad: () => import('@gladoffice/viewer-cad'),
   // a file nothing else opens (docs/spec/conversions.md, Unknown files)
   hex: () => import('@gladoffice/viewer-hex'),
 }

@@ -40,6 +40,21 @@ it("a viewer's GIF is an animated GIF; other formats keep the shared labels", as
   expect(options()).toEqual(['GIF Image, Layers as Frames (.gif)'])
 })
 
+it("the Beta viewers' formats have labels: SVG, PNG and PDF", async () => {
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(Dialogs, { target })
+  const formats = [
+    { id: 'svg', extensions: ['svg'], mimeType: 'image/svg+xml' },
+    { id: 'png', extensions: ['png'], mimeType: 'image/png' },
+    { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
+  ]
+  void askSaveFormat('plan.dxf', formats, undefined, 'cad').catch(() => {})
+  flushSync()
+  expect(
+    [...target.querySelectorAll('#save-format-dialog option')].map((o) => o.textContent),
+  ).toEqual(['SVG Image (.svg)', 'PNG Image (.png)', 'PDF Document (.pdf)'])
+})
+
 it("a lossy type's notice names what it loses: text, picture, sound or video", async () => {
   const target = document.body.appendChild(document.createElement('div'))
   component = mount(Dialogs, { target })

@@ -4,7 +4,9 @@
  * 3): doc, rtf and odt through LibreOffice's Writer, ppt and odp through Impress, xls and
  * ods (with their styles) through Calc, each built for WebAssembly and served from our
  * own origin. Apple Pages, Numbers and Keynote only open, each through its family's module,
- * where the deployed build has the import filter (`Manifest.reads`). A module downloads only when a file needs it (about 26 MB brotli each).
+ * and Visio and Publisher through Impress (as a presentation), where the deployed build has
+ * the import filter (`Manifest.reads`). A module downloads only when a file needs it (about
+ * 26 MB brotli each).
  *
  * Until the modules are deployed (`convert/manifest.json`) or where the page is not
  * cross-origin isolated (the build uses threads), `convert` rejects with
@@ -17,10 +19,13 @@ export type ConvertFormat = WritableFormat | OpenOnlyFormat
 /** The formats the converter reads and writes. */
 export type WritableFormat =
   'doc' | 'docx' | 'odt' | 'rtf' | 'ppt' | 'pptx' | 'odp' | 'xls' | 'xlsx' | 'ods'
-/** Apple iWork: the converter reads them (libetonyek's filters) and never writes them. */
-export type OpenOnlyFormat = 'pages' | 'numbers' | 'key'
+/**
+ * Formats the converter reads and never writes: Apple iWork (libetonyek's filters), Visio
+ * (`vsdx`, `vsd`: libvisio) and Publisher (`pub`: libmspub).
+ */
+export type OpenOnlyFormat = 'pages' | 'numbers' | 'key' | 'vsdx' | 'vsd' | 'pub'
 
-const OPEN_ONLY: readonly ConvertFormat[] = ['pages', 'numbers', 'key']
+const OPEN_ONLY: readonly ConvertFormat[] = ['pages', 'numbers', 'key', 'vsdx', 'vsd', 'pub']
 export const isOpenOnly = (format: ConvertFormat): format is OpenOnlyFormat =>
   OPEN_ONLY.includes(format)
 
@@ -52,7 +57,8 @@ export type ConvertModule = 'writer' | 'impress' | 'calc'
 
 const FAMILIES: Record<ConvertModule, ConvertFormat[]> = {
   writer: ['doc', 'docx', 'odt', 'rtf', 'pages'],
-  impress: ['ppt', 'pptx', 'odp', 'key'],
+  // Visio and Publisher load as drawings; the native entry hands them to Impress as slides
+  impress: ['ppt', 'pptx', 'odp', 'key', 'vsdx', 'vsd', 'pub'],
   calc: ['xls', 'xlsx', 'ods', 'numbers'],
 }
 
@@ -93,7 +99,8 @@ export interface Manifest {
   /**
    * The open-only formats the deployed modules read. The stock WebAssembly configuration
    * strips the Writer and Calc extras (`ENABLE_WASM_STRIP_SWEXPORTS`, `…_SCEXPORTS`) and
-   * with them the Pages and Numbers filters; only a build verified to read one lists it.
+   * with them the Pages and Numbers filters (tools/lo-wasm/patches/iwork-filters.patch keeps
+   * them); only a build whose wasm holds a format's filter lists it.
    */
   reads?: OpenOnlyFormat[]
 }

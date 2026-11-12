@@ -5646,6 +5646,31 @@ export function createDocumentController(options: DocumentControllerOptions) {
       })
       setStatus(t('appThemeColorsApplied', { name: colors.name ?? '' }))
     },
+    // Themes › Import DESIGN.md… (docs/spec/stylepick.md 8.1): colours, fonts and heading
+    // sizes as one undo step, saved in the theme part like a built-in theme
+    onImportDesignMd: (markdown: string) => {
+      void (async () => {
+        const { designMdDocTheme, noTokens } = await import('./designmd-theme')
+        let theme: Awaited<ReturnType<typeof designMdDocTheme>>
+        try {
+          theme = await designMdDocTheme(markdown, themeFonts, ribbonStylesRef.current)
+        } catch (error) {
+          setStatus(noTokens(error) ? t('designMdNoTokens') : String(error))
+          return
+        }
+        withStoreUndo(() => {
+          setThemeFonts(theme.fonts)
+          setThemeFontsDirty(true)
+          setThemeColors(theme.colors)
+          setThemeColorsDirty(true)
+          for (const up of theme.styles) upsertStyleDef(up)
+        })
+        const missing = theme.missing.map((m) =>
+          t('designMdFontMissing', { family: m.family, current: m.kept }),
+        )
+        setStatus([t('designMdApplied', { name: theme.name }), ...missing].join(' · '))
+      })()
+    },
     onInkTool: setInkTool,
     onInkPen: setInkPen,
     onInkHighlighter: setInkHighlighter,
