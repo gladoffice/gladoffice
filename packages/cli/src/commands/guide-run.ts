@@ -8,6 +8,7 @@ import { designGuideText, designOpCatalog } from '../formats/design'
 import { docsCatalog } from '../formats/docx'
 import { musicGuideText, musicOpCatalog } from '../formats/music'
 import { sceneGuideText, sceneOpCatalog, sceneRecipeGuide } from '../formats/scene'
+import { svgGuideText, svgOpCatalog } from '../formats/svg'
 import { textGuideText, textOpCatalog } from '../formats/text'
 import { sheetCatalog, sheetGuideText } from '../formats/xlsx-catalog'
 import {
@@ -35,6 +36,7 @@ const DOMAINS: readonly GuideDomain[] = [
   'text',
   'music',
   '3d',
+  'svg',
 ]
 
 /**
@@ -65,11 +67,11 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   if (!isDomain(domain)) {
     throw new CliError(
       EXIT.usage,
-      'guides available for: slides, docs, sheets, design, text, music, 3d',
-      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|3d' },
+      'guides available for: slides, docs, sheets, design, text, music, 3d, svg',
+      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|3d|svg' },
       {
         reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
-        suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music|3d`',
+        suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music|3d|svg`',
       },
     )
   }
@@ -147,6 +149,7 @@ async function load(
   if (domain === 'text') return { catalog: textOpCatalog(), text: () => textGuideText() }
   if (domain === 'music') return { catalog: musicOpCatalog(), text: musicGuideText }
   if (domain === '3d') return { catalog: sceneOpCatalog(), text: sceneGuideText }
+  if (domain === 'svg') return { catalog: svgOpCatalog(), text: svgGuideText }
   if (domain === 'docs') {
     const { catalog, htmlRules } = await docsCatalog()
     return { catalog, text: (group) => docsGuideText(catalog, htmlRules, group) }

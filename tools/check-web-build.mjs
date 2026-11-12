@@ -37,8 +37,8 @@ export const FIRST_OPEN_REQUESTS = {
   code: 21,
   music: 25,
   picture: 20,
-  // the SVG editor (svg-editor.md, Shell): at most 12 until first measured
-  svg: 12,
+  // the SVG editor (svg-editor.md, Shell): measured 13 on 2026-11-12, plus one
+  svg: 14,
   // the viewers and Audio (viewers.md, Budgets): at most 12 until first measured
   audio: 12,
   ebook: 12,
@@ -597,12 +597,13 @@ const decoderFile =
   /(?:^|\/)(?:draco_decoder|draco_wasm_wrapper|basis_transcoder)[^/]*\.(?:js|wasm)$/
 
 /**
- * The 3D model element of Design and Slides (scene3d-embed.md, Budgets): three.js, core and
- * the element's drawing, live view, insert and linked-tab modules load on use, so none is in
+ * The 3D model element of Design and Slides (scene3d-embed.md, Budgets): three.js, core,
+ * the 3D editor's model library (apps/scene3d, its catalogue) and the element's drawing,
+ * live view, insert, linked-tab and website modules load on use, so none is in
  * the initial shell or in Design's or Slides' first open.
  */
 const model3dLazyModule =
-  /node_modules\/three\/|packages\/scene3d-core\/src\/|packages\/artboard\/src\/model3d\/(?:draw|live|insert|linked)\.ts$/
+  /node_modules\/three\/|packages\/scene3d-core\/src\/|apps\/scene3d\/src\/|packages\/model-library\/|packages\/artboard\/src\/model3d\/(?:(?:draw|live|insert|linked)\.ts$|site\/)/
 
 /** Errors for any lazy part of the 3D model element in the shell or a design kind's first open */
 export function model3dLazyErrors(report) {
@@ -618,6 +619,38 @@ export function model3dLazyErrors(report) {
         if (model3dLazyModule.test(id.replaceAll('\\', '/')))
           errors.push(`A part of the 3D model element loaded on use entered ${where}: ${id}`)
   return errors
+}
+
+/** docs/spec/scene3d-embed.md (Live 3D on exported websites): the website viewer, Brotli */
+export const MODEL3D_VIEWER_BROTLI = 200 * 1024
+const model3dViewerModule = /packages\/artboard\/src\/model3d\/site\/viewer\.ts$/
+
+/**
+ * The exported website's 3D viewer (scene3d-embed.md, Budgets): one chunk of the worker
+ * pipeline (`?worker&url`), never a page chunk, within 200 KiB Brotli; `bytes` for the summary.
+ */
+export function model3dViewerChecks(report) {
+  const errors = []
+  const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli ?? 0]))
+  const chunks = Object.entries(report.modules ?? {}).filter(([, modules]) =>
+    modules.some((id) => model3dViewerModule.test(id.replaceAll('\\', '/'))),
+  )
+  let bytes = 0
+  for (const [chunk] of chunks) {
+    if (!chunk.startsWith('worker:')) {
+      errors.push(`${chunk} bundles the website 3D viewer; it must be a file of its own`)
+      continue
+    }
+    bytes += size.get(chunk.replace(/^worker:/, '')) ?? 0
+  }
+  if (!chunks.length) errors.push('No chunk of the website 3D viewer was built')
+  if (chunks.length > 1)
+    errors.push(`The website 3D viewer is in ${chunks.length} chunks; it must be one file`)
+  if (bytes > MODEL3D_VIEWER_BROTLI)
+    errors.push(
+      `The website 3D viewer is ${(bytes / 1024).toFixed(1)} KiB Brotli, over its budget of ${MODEL3D_VIEWER_BROTLI / 1024} KiB.`,
+    )
+  return { errors, bytes }
 }
 
 /** Errors for any glTF decoder in the initial shell or in a first open */
@@ -1195,6 +1228,11 @@ async function main() {
   errors.push(...viewers.errors)
   errors.push(...decoderErrors(report))
   errors.push(...model3dLazyErrors(report))
+  const viewer3d = model3dViewerChecks(report)
+  errors.push(...viewer3d.errors)
+  console.log(
+    `Website 3D viewer (exported sites only): ${(viewer3d.bytes / 1024).toFixed(1)} KiB Brotli (budget ${MODEL3D_VIEWER_BROTLI / 1024} KiB).`,
+  )
   const decoders = (report.sizes ?? []).filter(({ file }) => decoderFile.test(file))
   if (decoders.length)
     console.log(

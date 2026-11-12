@@ -545,4 +545,8 @@ export default {
   'bones.attachedTo': 'Dilekatkan pada {name}',
   'bones.ikDrivenTrack': 'Diselesaikan oleh IK: trek putaran ini diabaikan selagi kekangan wujud',
   'bones.showBones': 'Tunjukkan tulang',
+  'bones.load.malformedBones': '“project.bones” yang cacat diabaikan.',
+  'bones.load.malformedBone': 'Tulang “{id}” yang cacat diabaikan.',
+  'bones.load.malformedIk': '“project.ik” yang cacat diabaikan.',
+  'bones.load.malformedIkConstraint': 'Kekangan IK {index} yang cacat diabaikan.',
 } satisfies Record<EnglishKey, string>

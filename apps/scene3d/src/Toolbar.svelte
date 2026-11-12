@@ -80,7 +80,7 @@
 
   async function openLibrary() {
     const { openLibrary } = await import('./library/browser')
-    openLibrary(c)
+    openLibrary(c, { at: () => c.view?.groundCenter() ?? [0, 0, 0] })
   }
 
   /** Render picture: the dialog over the editor, its picture exported through the shell */

@@ -51,8 +51,8 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
 - **Lazy:** the editor is a lazy chunk (`pageEditors.svg`, `editorSources.svg`); nothing of
   it enters the shell's initial JS (`tools/check-web-build.mjs`). It is not in the idle
   prefetch of the main editors; it is prefetched like Picture (when used before, or on
-  intent). First-open request budget `FIRST_OPEN_REQUESTS.svg`: 12 until measured, then
-  the measured count plus one. Exporters (Lottie, animated SVG, PNG, video, GIF, frame
+  intent). First-open request budget `FIRST_OPEN_REQUESTS.svg`: 14 (measured 13 on
+  2026-11-12, plus one). Exporters (Lottie, animated SVG, PNG, video, GIF, frame
   sequence), the Lottie importer, the export dialog, the easing editor and the shortcuts
   list load on first use.
 - **Editor contract:** `mountEditor(container, context)` returns the `EditorHandle`. The
@@ -148,11 +148,18 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   and the catalog are a lazy chunk loaded when the dock first asks; every AI control is
   hidden until a provider is configured (the shell's rule; the editor adds none of its
   own).
-- **Outside agents** (`packages/cli`): MCP tools `svg_read {file}`, `svg_apply {file,
-ops}` and `svg_create {file, width, height}`; `guide {domain: "svg", group}`; the same
-  as `gladoffice svg read|apply|create` and `gladoffice guide svg [group]`. They read and
-  write the editor's own file format (the project in `<metadata>`, the artwork playable
-  in any browser), importing plain SVG files as the editor does (the CLI's DOM).
+- **Outside agents** (`packages/cli`): MCP tools
+  `svg_read {file, ids?, time?}`, `svg_apply {file, ops, dry_run?, out?, force?}` and
+  `svg_create {out, width, height, background?, force?}` (`out`, as every create tool
+  names its output; `<domain>_create`, as `design_create` and `model3d_create`);
+  `guide {domain: "svg", topic}`; the same as `gladoffice svg read|apply|create` and
+  `gladoffice guide svg [group]`. They read and write the editor's own file format (the
+  project in `<metadata>`, the artwork playable in any browser), importing plain SVG
+  files as the editor does (the CLI's DOM). `svg_read` returns `describeSvg` (path data
+  in full for the `ids` asked); a rejected op names its index, reason and usage and
+  leaves the file's bytes alone. `info` describes an `.svg` (size, layers, bones,
+  tracks, and whether the editor's model was in it); `render` and `convert` take no
+  `.svg` and say to open it in a browser or edit it with `svg_apply`.
 - **Acceptance** (`apps/svg/src/agent/*.test.ts`, `packages/cli/tests/svg.test.ts`,
   `apps/web/tests`): `every svg op has a schema, a description and a guide group`,
   `svg_apply adds, styles, aligns and animates shapes in one undo step`,
@@ -161,6 +168,9 @@ ops}` and `svg_create {file, width, height}`; `guide {domain: "svg", group}`; th
   `a boolean union of two overlapping circles is one path`,
   `svg_read describes shapes, bones and keyframes within the token budget`,
   `the CLI and the app apply the same ops to the same result`,
+  `svg create writes a blank drawing that the editor opens`,
+  `guide svg lists the op groups and a group's fields`,
+  `a plain SVG from another tool is imported, edited and saved`,
   `the svg agent surface loads on first use and stays out of the editor's first chunk`,
   `the dock is available in an SVG tab once AI is configured` (E2E).
 

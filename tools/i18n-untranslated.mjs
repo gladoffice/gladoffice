@@ -56,7 +56,7 @@ export const TARGETS = [
   'ms',
 ]
 
-const NAMES = {
+export const NAMES = {
   zh: 'Simplified Chinese',
   ja: 'Japanese',
   ko: 'Korean',
@@ -160,7 +160,7 @@ function newFileText(set, english) {
 export const ALLOW_FILE = 'tools/i18n-same-as-english.json'
 const readAllow = () => JSON.parse(readFileSync(join(ROOT, ALLOW_FILE), 'utf8'))
 
-const RULES = [
+export const RULES = [
   'Each entry is a UI string whose value in this language is still the English text.',
   "Set `translation` to the text for this language. If the English text is already the right one in this language (a brand or product name, a file format, a unit, or a word the language's usual office software keeps in English), set `translation` to exactly the English text; it is then recorded as correct.",
   'Keep every placeholder exactly: `{name}` (and `{{name}}` in PDF strings), same names, no translation inside the braces. You may move them.',
@@ -175,7 +175,7 @@ const RULES = [
 ]
 
 /** The glossary table of docs/spec/i18n.md, as [English, notes] rows. */
-function glossary() {
+export function glossary() {
   const text = readFileSync(join(ROOT, 'docs/spec/i18n.md'), 'utf8')
   const part = text.slice(
     text.indexOf('## Glossary'),

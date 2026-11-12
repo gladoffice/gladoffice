@@ -514,4 +514,8 @@ export default {
   'bones.attachedTo': 'מחובר אל {name}',
   'bones.ikDrivenTrack': 'נפתר על ידי IK: מתעלמים מרצועת הסיבוב הזו כל עוד האילוץ קיים',
   'bones.showBones': 'הצג עצמות',
+  'bones.load.malformedBones': 'התעלמות מ-“project.bones” פגום.',
+  'bones.load.malformedBone': 'התעלמות מעצם פגומה “{id}”.',
+  'bones.load.malformedIk': 'התעלמות מ-“project.ik” פגום.',
+  'bones.load.malformedIkConstraint': 'התעלמות מאילוץ IK פגום {index}.',
 } satisfies Record<EnglishKey, string>

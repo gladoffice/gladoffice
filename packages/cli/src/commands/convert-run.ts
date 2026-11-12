@@ -57,7 +57,9 @@ export const run: CommandDef['run'] = async (args, ctx) => {
         suggestion:
           to === 'pdf'
             ? 'export to PDF from the GladOffice app (https://gladoffice.com)'
-            : 'pick a route from detail.supported',
+            : from === 'svg'
+              ? "an SVG is edited in place: `gladoffice svg read` and `gladoffice svg apply`; the SVG editor's exports (PNG, video, Lottie) are in the GladOffice app"
+              : 'pick a route from detail.supported',
       },
     )
   }

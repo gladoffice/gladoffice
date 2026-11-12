@@ -796,10 +796,12 @@ export class CanvasInteraction {
             }),
           )
         } else {
+          const rx = Math.max(0.5, box.width / 2)
           this.#addAndSelect(
             createEllipse({
-              rx: Math.max(0.5, box.width / 2),
-              ry: Math.max(0.5, box.height / 2),
+              rx,
+              // Shift makes a circle: the box's sides can differ by a rounding step
+              ry: event.shiftKey ? rx : Math.max(0.5, box.height / 2),
               transform: { x: box.x + box.width / 2, y: box.y + box.height / 2 },
             }),
           )

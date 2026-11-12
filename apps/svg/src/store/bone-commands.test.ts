@@ -344,6 +344,62 @@ describe('bone commands', () => {
   })
 })
 
+describe('the displayed pose', () => {
+  it('Design mode shows the setup pose and Animate mode the pose at the playhead', () => {
+    // arm points at the target by one-bone IK; the hand and the target have keys at 0
+    const dot = rect('dot', { x: 10, y: 10 })
+    const project = rig({
+      bones: [
+        bone('arm', null, 100, 100, 0, 50),
+        bone('hand', 'arm', 50, 0, 0, 20),
+        bone('target', null, 100, 200),
+      ],
+      nodes: [
+        rect('upper', { x: 100, y: 90 }, 'arm'),
+        rect('palm', { x: 150, y: 95 }, 'hand'),
+        dot,
+      ],
+      ik: [{ id: 'ik', name: 'ik', boneIds: ['arm'], targetId: 'target', bend: 1 }],
+      tracks: [
+        boneTrack('hand', 'rotation', [[0, 90]]),
+        boneTrack('target', 'x', [[0, 200]]),
+        {
+          id: 'dot-opacity',
+          nodeId: 'dot',
+          property: 'opacity',
+          keyframes: [{ id: 'k', time: 0, value: 0.5, easing: { kind: 'linear' } }],
+        },
+      ],
+    })
+    load(project, 'design')
+    // bone tracks are not sampled; IK is solved from the target's setup place
+    expect(editor.displayedPose.target.x).toBe(100)
+    expect(editor.displayedPose.hand.rotation).toBe(0)
+    expect(editor.displayedPose.arm.rotation).toBeCloseTo(90, 9)
+    const shown = (id: BoneId) => editor.displayedBones.find((item) => item.id === id)!
+    expectPoint(shown('hand').origin, { x: 100, y: 150 })
+    expectPoint(shown('target').origin, { x: 100, y: 200 })
+    expectPoint(
+      nodePoint(editor.displayProject, 'palm'),
+      rotateAbout({ x: 150, y: 95 }, { x: 100, y: 100 }, 90),
+    )
+    // shape tracks are sampled as before
+    expect(editor.displayProject.nodes.dot.opacity).toBe(0.5)
+
+    enterMode(editor, 'animate')
+    expect(editor.displayedPose.target.x).toBe(200)
+    expect(editor.displayedPose.hand.rotation).toBe(90)
+    expect(editor.displayedPose.arm.rotation).toBeCloseTo(45, 9)
+    expectPoint(shown('target').origin, { x: 200, y: 200 })
+    expect(editor.displayProject.nodes.dot.opacity).toBe(0.5)
+
+    // a Design-mode edit of a keyed bone is what the canvas shows
+    enterMode(editor, 'design')
+    editBone(editor, 'hand', { rotation: 30 })
+    expect(editor.displayedPose.hand.rotation).toBe(30)
+  })
+})
+
 describe('bone selection', () => {
   beforeEach(() => load(rig()))
 
@@ -390,7 +446,7 @@ describe('bones and layers', () => {
 })
 
 describe('bone tracks in the timeline commands', () => {
-  beforeEach(() => load(rig()))
+  beforeEach(() => load(rig(), 'animate'))
 
   it('adds, moves, eases, deletes and pastes keys of a bone track', () => {
     const start = editor.document.project

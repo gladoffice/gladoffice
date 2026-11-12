@@ -541,4 +541,8 @@ export default {
   'bones.attachedTo': 'Đã gắn vào {name}',
   'bones.ikDrivenTrack': 'Do IK giải: track xoay này bị bỏ qua khi ràng buộc còn tồn tại',
   'bones.showBones': 'Hiện xương',
+  'bones.load.malformedBones': 'Đã bỏ qua “project.bones” sai định dạng.',
+  'bones.load.malformedBone': 'Đã bỏ qua xương “{id}” sai định dạng.',
+  'bones.load.malformedIk': 'Đã bỏ qua “project.ik” sai định dạng.',
+  'bones.load.malformedIkConstraint': 'Đã bỏ qua ràng buộc IK {index} sai định dạng.',
 } satisfies Record<EnglishKey, string>

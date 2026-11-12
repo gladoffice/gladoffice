@@ -5,6 +5,7 @@ import { CanvasInteraction } from '../hooks/CanvasInteraction.svelte'
 import {
   createBlankProject,
   createEllipse,
+  createForeign,
   createGroup,
   createImage,
   createLine,
@@ -123,13 +124,10 @@ describe('a circle stays a circle', () => {
     for (const [from, to] of drags) drawEllipse(editor, from, to, true)
     drawEllipse(editor, [20.5, 30.25], [90.5, 60.25], false)
 
+    // a Shift-drag sets ry to rx exactly, whatever the rounding of the drag
     const drawn = Object.values(editor.document.project.nodes)
-    expect(
-      drawn.some(
-        (node) =>
-          node.type === 'ellipse' && node.rx !== node.ry && Math.abs(node.rx - node.ry) < 1e-9,
-      ),
-    ).toBe(true)
+    const circles = drawn.filter((node) => node.type === 'ellipse' && node.rx === node.ry)
+    expect(circles).toHaveLength(drags.length)
     const saved = artwork(editor.document.project)
     expect(saved.match(/<circle /g)).toHaveLength(drags.length)
     expect(saved.match(/<ellipse /g)).toHaveLength(1)
@@ -206,6 +204,28 @@ describe('a circle stays a circle', () => {
       transform: { x: 5, y: 5 },
     })
     expect(artwork(projectOf(nearly))).toMatch(/<circle [^>]*cx="5" cy="5" r="0\.3"\/>/)
+  })
+})
+
+describe('groups the editor makes', () => {
+  it('a new group leaves the fill its contents inherit as a bare <g> would', () => {
+    // markup the editor keeps as is paints with the fill it inherits
+    const kept = createForeign({ id: 'kept', tag: 'path', markup: '<path d="M0 0H10V10Z"/>' })
+    const editor = new Editor({ project: projectOf(kept) })
+    editor.document.execute(GroupCommand([kept.id]))
+    const group = Object.values(editor.document.project.nodes).find(
+      (node) => node.type === 'group',
+    )!
+    const bare = readSvgFile(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><g/></svg>',
+      'bare.svg',
+    ).project
+    const imported = Object.values(bare.nodes).find((node) => node.type === 'group')!
+    expect(group.fill).toEqual(imported.fill)
+    // neither the old blue nor `none`, which would hide the kept markup
+    const saved = artwork(editor.document.project)
+    expect(saved).not.toContain('#4f8cff')
+    expect(saved).not.toContain('fill="none"')
   })
 })
 

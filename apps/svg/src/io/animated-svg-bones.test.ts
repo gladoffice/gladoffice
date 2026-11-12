@@ -43,7 +43,13 @@ function boneless(): Project {
   })
   const wave = createPath({ id: 'wave', name: 'Wave', d: 'M0 0 L10 10' })
   const still = createRect({ id: 'still', name: 'Still', width: 5, height: 5 })
-  const group = createGroup({ id: 'group', name: 'Group', children: ['wave', 'still'] })
+  // the blue fill new groups carried when these bytes were written
+  const group = createGroup({
+    id: 'group',
+    name: 'Group',
+    children: ['wave', 'still'],
+    fill: { kind: 'solid', color: '#4f8cff' },
+  })
   const nodes: SceneNode[] = [box, wave, still, group]
   return {
     version: 1,

@@ -287,8 +287,15 @@ describe('3D models', () => {
 
   it('the model3d modules are imported only on use', () => {
     const root = join(__dirname, '..')
-    const lazy = /^(three|@gladoffice\/scene3d-core)|^model3d\/(draw|live|insert|linked)(\.ts)?$/
-    const allowed = new Set(['model3d/draw.ts', 'model3d/live.ts', 'model3d/insert.ts'])
+    const lazy =
+      /^(three|@gladoffice\/(scene3d|scene3d-core|model-library))(\/|$)|^model3d\/(draw|live|insert|linked)(\.ts)?$/
+    // the website viewer is a file of its own, imported only as `?worker&url` (site/asset.ts)
+    const allowed = new Set([
+      'model3d/draw.ts',
+      'model3d/live.ts',
+      'model3d/insert.ts',
+      'model3d/site/viewer.ts',
+    ])
     const files: string[] = []
     const walk = (dir: string) => {
       for (const name of readdirSync(dir)) {
@@ -307,7 +314,7 @@ describe('3D models', () => {
         /^\s*import\s+(?!type\b)(?:[^'";]*?\sfrom\s+)?['"]([^'"]+)['"]/gm,
       )) {
         const spec = m[1]!
-        const target = /^(three|@gladoffice\/scene3d-core)/.test(spec)
+        const target = /^(three|@gladoffice\/(scene3d|model-library))/.test(spec)
           ? spec
           : rel.startsWith('model3d/') && spec.startsWith('./')
             ? `model3d/${spec.slice(2)}`

@@ -3,7 +3,7 @@ import type { en } from './en'
 
 export default {
   model: 'מודל תלת-ממדי',
-  editIn3d: 'Edit in 3D editor',
+  editIn3d: 'עריכה בעורך 3D',
   resetView: 'איפוס התצוגה',
   wireframe: 'מסגרת תיל',
   grid: 'רשת',
@@ -13,7 +13,7 @@ export default {
   vertices: 'קודקודים: {count}',
   missing: 'לא נטען, מחוץ לקובץ זה: {names}',
   errorOutside: 'המודל זקוק לקבצים שאינם כלולים בו: {names}',
-  errorDecoder: 'המודל זקוק למפענח שאינו כלול: {names}',
+  errorDecoder: 'לא ניתן היה לטעון את מפענח {names}.',
   errorUnreadable: 'לא ניתן לקרוא את המודל הזה',
   errorWebgl: 'דפדפן זה אינו יכול להציג מודלים תלת-ממדיים (WebGL אינו זמין)',
   saveFailed: 'לא ניתן היה לשמור את המודל בפורמט זה',

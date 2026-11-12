@@ -534,4 +534,8 @@ export default {
   'bones.ikDrivenTrack':
     'IK द्वारा हल किया गया: जब तक कंस्ट्रेंट मौजूद है, यह रोटेशन ट्रैक अनदेखा किया जाता है',
   'bones.showBones': 'बोन दिखाएँ',
+  'bones.load.malformedBones': 'गलत ढंग से बना “project.bones” अनदेखा किया गया।',
+  'bones.load.malformedBone': 'गलत ढंग से बना बोन “{id}” अनदेखा किया गया।',
+  'bones.load.malformedIk': 'गलत ढंग से बना “project.ik” अनदेखा किया गया।',
+  'bones.load.malformedIkConstraint': 'गलत ढंग से बना IK कंस्ट्रेंट {index} अनदेखा किया गया।',
 } satisfies Record<EnglishKey, string>
