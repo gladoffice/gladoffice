@@ -20,6 +20,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [viewers.md](viewers.md)                       | Viewers (e-book, archive, font, email, calendar, notebook, video, 3D), the Other viewers page, more formats     |
 | [conversions.md](conversions.md)               | Conversion gaps: text encodings, unknown files and hex, data and subtitle formats, picture, Sheets, Slides, PDF |
 | [audio.md](audio.md)                           | The audio editor: waveform edits, effects, tracks, recording, formats                                           |
+| [video.md](video.md)                           | The Video kind (Beta): scenes, element times, audio tracks, timeline, sound, HyperFrames                        |
 | [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view                                          |
 | [motion.md](motion.md)                         | Motion language: effects, style signatures, choreographies, auto-animate                                        |
 | [sound-effects.md](sound-effects.md)           | Synthesized sounds on slide transitions and effects; PPTX, HTML, AI                                             |
