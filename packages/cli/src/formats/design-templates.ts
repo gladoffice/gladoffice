@@ -31,7 +31,7 @@ import {
 } from '../../../artboard/src/gallery/catalogSearch'
 import type { TemplateCatalog } from '../../../artboard/src/components/config'
 import type { ArtboardDocument, AudioClip } from '../../../artboard/src/types'
-import { templateMusicFor } from '../../../artboard/src/video/template-sound'
+import { templateMusicFor } from '../../../artboard/src/utils/template-sound'
 import { categoryOfKind, docKindFor, kindFamily } from '../../../artboard/src/utils/pages'
 import {
   holdsContent,

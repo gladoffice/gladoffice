@@ -35,7 +35,7 @@ import {
 } from '../formats/pictures'
 import { outputDirectory } from '../formats/render'
 import { AudioSourceError, addTemplateMusic, readAudioSources } from '../formats/design-audio'
-import { templateMusic } from '../../../artboard/src/video/template-sound'
+import { templateMusic } from '../../../artboard/src/utils/template-sound'
 import type { AudioClip } from '../../../artboard/src/types'
 import { SubtitleSourceError, readSubtitleFiles } from '../formats/design-captions'
 import { videoHints, videoOutline, videoSize } from '../formats/design-video'

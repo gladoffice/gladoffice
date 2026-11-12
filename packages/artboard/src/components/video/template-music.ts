@@ -6,7 +6,7 @@
 import type { AudioClip } from '../../types'
 import { t } from '../../i18n'
 import { editor } from '../../store/editorStore.svelte'
-import { renderTemplateMusic } from '../../video/template-sound'
+import { renderTemplateMusic } from '../../video/template-music'
 import { toast } from '../overlays.svelte'
 
 export async function addTemplateMusic(music: readonly AudioClip[]): Promise<void> {
