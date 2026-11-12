@@ -18,7 +18,7 @@ export const homeCards: HomeCard[] = [...homeCategories.map(({ id }) => id), 'vi
 const itemIds = [...homeCards, ...sectionIds, 'install']
 const cardIds = homeCards
 /** cards added after layouts were first saved: one saved without them gets them (shell.md) */
-const laterCards: HomeCard[] = ['audio', 'viewers']
+const laterCards: HomeCard[] = ['audio', 'svg', 'viewers']
 const defaults = (): HomeLayout => ({
   version: 1,
   hidden: [],
@@ -27,8 +27,8 @@ const defaults = (): HomeLayout => ({
 })
 
 /**
- * every card once; a layout saved before Audio and Other viewers existed lacks only those
- * (`withLaterCards` puts them in)
+ * every card once; a layout saved before Audio, SVG and Other viewers existed lacks only
+ * those (`withLaterCards` puts them in)
  */
 const validCards = (cards: unknown[]) =>
   new Set(cards).size === cards.length &&

@@ -58,6 +58,10 @@ export default {
   description_picture:
     'Fotos und Bilder bearbeiten: Ebenen, Pinsel, Text, Freistellen und Ausbessern',
   untitled_picture: 'Unbenanntes Bild',
+  label_svg: 'SVG',
+  action_svg: 'New SVG',
+  description_svg: 'Vector drawings and animations',
+  untitled_svg: 'Untitled SVG',
   label_audio: 'Audio',
   action_audio: 'Neue Audiodatei',
   description_audio: 'Ton aufnehmen, schneiden, bereinigen und mischen, mit Effekten und Spuren',
