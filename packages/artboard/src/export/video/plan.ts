@@ -7,6 +7,7 @@ import type { ArtboardDocument, Page } from '../../types'
 import { buildTimeline, groupEnd, pageContext, type Timeline } from '../../animation/timeline'
 import { playedTransition } from '../../animation/transition-frame'
 import { documentSeed } from '../../animation/random'
+import { VIDEO_MAX, isVideo, sceneLength } from '../../video/model'
 
 /** ms between the end of a click build and the next one on a page without its own time */
 export const CLICK_GAP = 1000
@@ -88,7 +89,12 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
     const page = doc.pages[index]
     if (!page || page.hidden) continue
     const timeline = buildTimeline(page, pageContext(doc, page))
-    const { duration, clicks } = pageTiming(timeline, page.advanceAfter, settings.perPage)
+    // a video's scene lasts its length exactly, its clicks played as automatic steps, and
+    // the video stops at 30 minutes (docs/spec/video.md, 1)
+    const { duration, clicks } = isVideo(doc)
+      ? { duration: Math.min(sceneLength(page), VIDEO_MAX - start), clicks: [] }
+      : pageTiming(timeline, page.advanceAfter, settings.perPage)
+    if (isVideo(doc) && duration <= 0) break
     const planned: PlannedPage = { index, start, duration, clicks, timeline }
     const tr = page.transition
     if (pages.length && tr && tr.duration > 0) {

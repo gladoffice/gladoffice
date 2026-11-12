@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # Video (`.glad`, kind `video`) — Beta
 
 Owner request, 2026-11-11 (TODO.md, "Video, a new kind on the artboard editor like Website
@@ -23,13 +25,26 @@ theme tokens only; a pointer cursor on every control; no third-party request.
   5000 ms. Limits: 500 ms to 600 000 ms; the whole video at most 30 minutes.
 - **No clicks.** Triggers offered are With the page and Loop (the Animate panel's `video`
   category, which a video document always takes whatever template it came from). A click
-  step in an opened file plays as an automatic step in its place in the order.
+  step in an opened file plays as an automatic step in its place in the order, with its
+  own delay after the step before it starts.
 - **Element time.** `ElementBase.time?: { start?: number; end?: number }`, ms on the
   scene's clock: the element is shown from `start` (absent: 0) until `end` (absent: the
   scene's end). Outside it the element is not drawn and makes no sound; its entrance
   effects count from `start` (the element's automatic steps play on a clock that starts at
   `start`), and an exit effect is unchanged. Only video documents read `time`; the other
   kinds ignore and keep it. `0 ≤ start < end`, at least 100 ms apart.
+  - The clock that starts at `start`: each of the element's automatic steps starts `start`
+    ms after the moment the page's chain of delays gives it (motion.md, 1.9); every other
+    step keeps its own start (the timeline builder places the steps by start and chains
+    their delays again). A group's time holds for its children unless a child has its own.
+    `end` does not move an exit; the element is simply not drawn from `end` on.
+  - The engine: `buildTimeline` with `TimelineContext.video` (set by `pageContext` for a
+    video document) plays clicks as automatic steps, moves the timed elements' steps and
+    lists the timed elements in `Timeline.times`; the sampler (`sampleTimeline`) marks an
+    element outside its time not drawn (`ElementState.out`), so the video export's frames
+    leave it out. The camera and loops still start after the page's own sequence (a loop's
+    element is simply not drawn outside its time).
+  - A file's malformed `time` is dropped, the element kept.
 - **Audio tracks.** `ArtboardDocument.audio?: AudioClip[]`, on the video's clock (across
   scenes):
 
@@ -68,10 +83,14 @@ theme tokens only; a pointer cursor on every control; no third-party request.
   fields (`export/glad-schema.ts`). An older build opens a video document as a design.
 - **Sizes.** New video: 16:9 (1920 × 1080). The size presets (`data/presets.ts`, category
   `Video`): 16:9 1920 × 1080, 9:16 1080 × 1920, 1:1 1080 × 1080, 4:5 1080 × 1350, 4:3
-  1440 × 1080, 21:9 2560 × 1080. Resize uses the editor's existing Resize.
+  1440 × 1080, 21:9 2560 × 1080. Resize uses the editor's existing Resize, which offers a
+  video these six sizes (a design keeps every size, the video sizes among them).
 - **Templates.** A template of the gallery categories `video`, `mobile-video` and
   `social-story` opens as a video document; the Templates panel of a video document lists
-  those categories first.
+  those categories first, then the design templates; a design lists both as before.
+  Taking a template keeps a design a design and a video a video (as a deck stays a deck),
+  and keeping content works between the two. The AI's template search for kind `video`
+  finds the video categories only; for kind `design` it finds both.
 
 Acceptance (`packages/artboard/src/video/model.test.ts`, `export/gladoffice-file.test.ts`):
 `a video document round-trips kind, element times and audio clips`, `a scene lasts its

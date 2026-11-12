@@ -6,6 +6,7 @@ import type {
   ArtboardDocument,
   CanvasElement,
   ElementAnimation,
+  ElementTime,
   Page,
   PageCamera,
 } from '../types'
@@ -162,6 +163,11 @@ export interface Timeline {
   /** the steps the scroll module plays (docs/spec/motion.md, 9.11) and the page's pins */
   scrub?: Step[]
   pins?: Pin[]
+  /**
+   * a video's timed elements (docs/spec/video.md, 1), by id: each is drawn only from
+   * `start` (absent: 0) until `end` (absent: the scene's end), ms on the page's clock
+   */
+  times?: Record<string, ElementTime>
 }
 
 /** the page's size and the document's motion seed, which effects are computed from */
@@ -169,6 +175,11 @@ export interface TimelineContext {
   width: number
   height: number
   seed: string
+  /**
+   * a scene of a video document (docs/spec/video.md, 1): click steps play as automatic
+   * steps, and timed elements show in their time with their automatic steps from its start
+   */
+  video?: boolean
 }
 
 const DEFAULT_CONTEXT: TimelineContext = { width: 1920, height: 1080, seed: '' }
@@ -618,11 +629,30 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   const size = { width: ctx.width, height: ctx.height }
   const found: { id: string; a: ElementAnimation; n: number; index: number; el: CanvasElement }[] =
     []
-  const walk = (els: CanvasElement[]) => {
+  // a video (docs/spec/video.md, 1): the timed elements, and the start each element's
+  // automatic steps count from (its own time's, else its group's)
+  const times: Record<string, ElementTime> = {}
+  const startOf = new Map<string, number>()
+  const walk = (els: CanvasElement[], from = 0) => {
     for (const el of els) {
       if (el.hidden) continue
-      effectsOf(el).forEach((a, n) => found.push({ id: el.id, a, n, index: found.length, el }))
-      if (el.type === 'group') walk(el.children)
+      let start = from
+      if (ctx.video && (el.time?.start !== undefined || el.time?.end !== undefined)) {
+        times[el.id] = { ...el.time }
+        start = el.time.start ?? from
+      }
+      if (start > 0) startOf.set(el.id, start)
+      effectsOf(el).forEach((a, n) =>
+        found.push({
+          id: el.id,
+          // a click step plays as an automatic step in its place in the order
+          a: ctx.video && a.trigger === 'click' ? { ...a, trigger: 'auto' } : a,
+          n,
+          index: found.length,
+          el,
+        }),
+      )
+      if (el.type === 'group') walk(el.children, start)
     }
   }
   walk(page.elements)
@@ -701,6 +731,10 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   }
   flushClicks()
   timeline.auto = placeMembers(synced(autoInTurn(timeline.auto), source, page), members)
+  // the camera moves with the page's own sequence, before a timed element's steps move
+  const autoEnd = groupEnd(timeline.auto)
+  if (startOf.size) timeline.auto = fromStarts(timeline.auto, startOf)
+  if (Object.keys(times).length) timeline.times = times
   timeline.clicks = timeline.clicks.map((group) =>
     placeMembers(synced(group, source, page), members),
   )
@@ -767,10 +801,7 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   // an effect sounds once: never again on its later paragraphs, members or chart parts
   for (const s of [...timeline.auto, ...timeline.clicks.flat()])
     if (s.more || s.member || s.chartPart) delete s.sound
-  const camera = [
-    ...cameraSteps(page, ctx, groupEnd(timeline.auto), clipped),
-    ...transitionSteps(page, ctx),
-  ]
+  const camera = [...cameraSteps(page, ctx, autoEnd, clipped), ...transitionSteps(page, ctx)]
   if (camera.length) timeline.camera = camera
   return timeline
 }
@@ -1031,6 +1062,23 @@ function paragraphSteps(el: CanvasElement, a: ElementAnimation, step: Step): Ste
   return rest.map((i) => ({ ...step, delay: 0, paragraph: i, more: true }))
 }
 
+/**
+ * A video's automatic steps with each timed element's steps `startOf` its element later
+ * (docs/spec/video.md, 1), every other step at its own start: the steps in their new order
+ * of starts, their delays chained again.
+ */
+function fromStarts(steps: Step[], startOf: Map<string, number>): Step[] {
+  let at = 0
+  const placed = steps.map((s, i) => ({ s, i, at: (at += s.delay) + (startOf.get(s.id) ?? 0) }))
+  placed.sort((x, y) => x.at - y.at || x.i - y.i)
+  let prev = 0
+  return placed.map(({ s, at: start }) => {
+    s.delay = start - prev
+    prev = start
+    return s
+  })
+}
+
 /** auto steps with each later paragraph after everything before it has finished */
 function autoInTurn(steps: Step[]): Step[] {
   const firsts = steps.filter((s) => !s.more)
@@ -1100,10 +1148,16 @@ export function moveStep(page: Page, i: number, dir: -1 | 1): void {
 
 /** the context a document's page plays in: its size and the document's motion seed */
 export function pageContext(
-  doc: Pick<ArtboardDocument, 'id' | 'template' | 'motion' | 'width' | 'height'>,
+  doc: Pick<ArtboardDocument, 'id' | 'template' | 'motion' | 'width' | 'height' | 'kind'>,
   page: Page | undefined,
 ): TimelineContext {
-  return { width: doc.width, height: pageHeight(doc, page), seed: documentSeed(doc) }
+  const ctx: TimelineContext = {
+    width: doc.width,
+    height: pageHeight(doc, page),
+    seed: documentSeed(doc),
+  }
+  if (doc.kind === 'video') ctx.video = true
+  return ctx
 }
 
 /**
