@@ -45,6 +45,11 @@
       event.preventDefault()
       void fn()
     }
+    // edit mode's keys first; Tab on the viewport or the editor enters it (scene3d.md, Phase 2: modelling)
+    if (c.editMode?.keydown(event)) return
+    if (key === 'tab' && !mod && !event.shiftKey && !event.altKey)
+      if (target === event.currentTarget || target.tagName === 'CANVAS')
+        return run(() => c.toggleEditMode())
     if (mod) {
       if (key === 'z' && event.shiftKey) run(() => c.redo())
       else if (key === 'z') run(() => c.undo())

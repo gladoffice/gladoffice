@@ -7,6 +7,7 @@
  * one (`endLive`). A gizmo drag moves the node live in the view, which puts it back on
  * release, and becomes one `transform` operation.
  */
+import type { Component } from 'svelte'
 import type { Params } from '@gladoffice/i18n'
 import type { OfficeFile } from '@gladoffice/platform'
 import {
@@ -29,6 +30,7 @@ import {
   type Vec3,
   type ViewDirection,
 } from './core'
+import type { EditSession } from './editmode/session.svelte'
 import { en, text, uiLang, type Key, type Strings } from './i18n'
 
 export type Tool = 'select' | 'move' | 'rotate' | 'scale'
@@ -82,6 +84,9 @@ export class SceneController {
   lang = $state('en')
   /** the document's name without its extension (pictures are named after it) */
   title = 'Untitled'
+  /** edit mode and its overlay UI (editmode/, imported when first entered; scene3d.md, Phase 2: modelling) */
+  editMode = $state.raw<EditSession | null>(null)
+  editModeUi = $state.raw<Component<{ session: EditSession }> | null>(null)
   /** the shell's export (`EditorContext.exportFile`) */
   exportFile: (file: OfficeFile) => Promise<boolean> = async () => false
 
@@ -120,6 +125,7 @@ export class SceneController {
     if (kept.length !== this.selection.length) this.selection = kept
     if (this.lookingThrough && !this.nodes.has(this.lookingThrough)) this.lookThrough(null)
     this.syncView()
+    this.editMode?.refresh()
     this.onState()
   }
 
@@ -556,7 +562,40 @@ export class SceneController {
     return this.edit(ops, this.t('opTransform'))
   }
 
+  /* ---------- modelling (scene3d.md, Phase 2: modelling) ---------- */
+
+  /** Tab, or Edit mesh: edit mode on the selected mesh node, or back to objects */
+  async toggleEditMode() {
+    if (this.editMode) return this.leaveEditMode()
+    const { enterEditMode } = await import('./editmode')
+    await enterEditMode(this)
+  }
+
+  leaveEditMode() {
+    this.editMode?.close()
+    this.editMode = null
+  }
+
+  /** two mesh nodes selected: Boolean can join, cut or intersect them */
+  get canBoolean(): boolean {
+    return (
+      this.selection.length === 2 &&
+      this.selection.every((id) =>
+        ['primitive', 'recipe', 'model'].includes(this.find(id)?.kind ?? ''),
+      )
+    )
+  }
+
+  /** the second selected node joined to, cut from or intersected with the first, which keeps the result */
+  async boolean(mode: 'union' | 'subtract' | 'intersect') {
+    const [a, b] = this.selection
+    if (!a || !b || !this.canBoolean) return
+    await this.edit([{ op: 'boolean', a, b, mode }], this.t('opBoolean'))
+    if (this.nodes.has(a)) this.select([a])
+  }
+
   dispose() {
+    this.leaveEditMode()
     this.stop()
   }
 }

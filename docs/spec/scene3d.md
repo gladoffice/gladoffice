@@ -979,7 +979,7 @@ stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpa
   `edge` or `face`) with the elements of that mode (`verts`, `edges` or `faces`); the
   other modes' elements are derived (a vertex selection holds the edges and faces whose
   vertices are all selected).
-  Vertex, edge and face modes (`1`, `2`, `3`); click, Shift+click (`combineSelection`,
+  Vertex, edge and face modes (`1`, `2`, `3`; edit mode opens in face mode); click, Shift+click (`combineSelection`,
   keeping the order of picking), box select (`boxSelect`, on vertex positions the editor
   projects; NaN for a hidden vertex; in face mode a face with every vertex in the box);
   select all, none, linked; edge loop by Alt+click (straight through vertices with four
@@ -1034,6 +1034,60 @@ stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpa
   `describeMesh(mesh)` (`describeGeometry(geometry)`) gives the counts, faces by corner
   count, bounds, whether it is closed, the boundary edges and V − E + F, for the AI. The
   AI can use the same tools.
+- **Edit mode in the editor** (`apps/scene3d/src/editmode/`, imported by the controller the
+  first time edit mode is entered; nothing of it or of `./mesh` is in the editor's first
+  open). **Edit mesh** in the toolbar (the `box` icon, pressed while edit mode is on) or
+  `Tab` on the viewport or the editor enters it on the one selected primitive, recipe or
+  model; with another selection a note says what to select. On a primitive or a recipe a
+  notice says that it becomes a plain mesh and that undo turns it back (**Edit mesh**,
+  Enter, or **Cancel**, Escape, Tab). A primitive becomes a plain mesh with its first edit,
+  in that edit's undo step, since its geometry is already the mesh; a recipe becomes one
+  (`{ op: 'mesh', id }`, its own undo step) when the notice is accepted, since its parts
+  are merged first. A model with several parts edits part 1, and a Part list in the status
+  line chooses another. `Tab`, Escape or **Done** leave it; leaving changes nothing.
+  Over the viewport: a tool strip (Vertices, Edges, Faces; Extrude, Inset, Bevel, Loop
+  cut, Merge, Fill, Subdivide, Flip normals, Recalculate normals, Smooth shading, Flat
+  shading; Delete or dissolve, a small menu: Delete vertices, Delete edges, Delete faces,
+  Dissolve; Done), a tool's panel, and the status line (`Vertices 2/8 · Edges 1/12 · Faces
+0/6`: selected and all; during a preview, of the preview). A click selects the element
+  of the mode under it (Shift adds or removes, Alt on an edge takes its loop); a click on
+  nothing clears the selection; a drag that starts on empty space (no element and no face
+  of the mesh under it) is box select (Shift adds), and the orbit does not see it; a drag
+  that starts on the mesh orbits. The toolbar's Move, Rotate and Scale put the view's gizmo
+  on the selection's centre: a drag shows live and is one `transform` edit. A tool with
+  parameters opens its panel (number fields that take dragging, a choice, a check box)
+  and previews live on the mesh without history; **Apply** (Enter) is one `mesh`
+  operation, so one undo step, and keeps what the tool made selected; **Cancel** (Escape)
+  puts the mesh back. A refused value shows the tool's reason in the panel and turns
+  Apply off. A tool without parameters runs at once, or shows its reason in the panel.
+  The panels' parameters: Extrude `distance` (0.2 m) and Each face on its own; Inset
+  `distance` (0.05 m) and Each face on its own; Bevel `width` (0.05 m) and `segments`
+  (1 to 8); Loop cut `cuts` (1 to 16) and `slide`; Merge at Center, Last selected or By
+  distance (`distance`). Undo and redo while a panel is open cancel it first.
+- **Key map in edit mode** (it replaces the object-mode keys that clash; the others keep
+  working: Q, W and R choose Select, Move and Scale, undo and redo):
+
+  | Key                    | Edit mode                                                   | Object mode       |
+  | ---------------------- | ----------------------------------------------------------- | ----------------- |
+  | `Tab`                  | leave (enter, from object mode)                             | enter edit mode   |
+  | Escape                 | cancel the panel, close the Delete menu, or leave           | close a drawer    |
+  | Enter                  | apply the panel                                             |                   |
+  | `1`, `2`, `3`          | vertex, edge, face mode                                     |                   |
+  | `Ctrl/⌘+A`             | select all, or none when all is selected                    |                   |
+  | `L`                    | select linked                                               |                   |
+  | `E`                    | Extrude                                                     | Rotate            |
+  | `I`                    | Inset                                                       |                   |
+  | `Ctrl/⌘+B`             | Bevel                                                       |                   |
+  | `Ctrl/⌘+R`             | Loop cut                                                    |                   |
+  | `M`                    | Merge                                                       |                   |
+  | `F`                    | Fill                                                        | Frame selection   |
+  | `X`, Delete, Backspace | the Delete or dissolve menu                                 | delete the object |
+  | `Ctrl/⌘+D`, arrows     | nothing (no duplicating or nudging the object being edited) | duplicate, nudge  |
+
+- **Boolean in the editor:** with exactly two mesh nodes selected (and not in edit mode)
+  the toolbar shows **Boolean** (the `blend` icon), a menu of Union, Subtract the second
+  from the first, and Intersect: one `boolean` operation, the first selected node keeps
+  the result and stays selected. (The outliner's context menu does not have it yet.)
 - **Overlay** (`src/view/edit-overlay.ts`, `EditOverlay`; `SceneView.editOverlay()` imports it
   the first time edit mode opens, so neither the viewer nor the editor's first open holds
   it): over the document it draws the edited part's vertices (points, in vertex mode),
@@ -1061,6 +1115,12 @@ closed`, `a bevel of one cube edge gives the expected vertex and face counts`, `
 cut through a cube ring adds four vertices per cut`, `merge by distance welds a seam`,
 `dissolving an edge joins its two faces`, `every tool undoes to the same geometry`,
 `a boolean subtract of two boxes is one closed mesh`, `a mesh past the limit is refused`.
+
+Acceptance (`apps/scene3d/tests/editmode.test.ts`, the real `SceneDoc` and a view without
+WebGL): `tab enters and leaves edit mode`, `extrude from the tool strip is one undo step`,
+`a refused bevel shows its reason`, `edit mode stays out of the editor's first open`,
+`boolean of two cubes leaves one node`. E2E (`e2e/web/scene3d-editmode.spec.ts`): `a cube's
+top face is extruded and the scene saves`.
 
 Acceptance (`packages/scene3d-core/tests/doc-mesh.test.ts`): `a mesh operation is one undo
 step and undo restores geometry and node data`, `entering edit on a primitive makes it a

@@ -364,6 +364,11 @@ export class EditOverlay {
     return pickElement(this.mesh, this.projected, this.front, mode, x, y, threshold)
   }
 
+  /** a pick as a selection of its mode; with `loop` an edge gives its edge loop (Alt+click) */
+  selectionOf(pick: EditPick, loop = false): MeshSelection | null {
+    return this.mesh ? pickSelection(this.mesh, pick, loop) : null
+  }
+
   /** each vertex's canvas point, two numbers per vertex (NaN for one the camera cannot see), for box select */
   projectedPoints(): Float32Array {
     if (!this.mesh) return new Float32Array(0)
