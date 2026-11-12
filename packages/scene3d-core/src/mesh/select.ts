@@ -48,7 +48,8 @@ export function selectedEdges(mesh: EditMesh, sel: MeshSelection): [number, numb
   if (sel.mode === 'face') {
     for (const fi of sel.faces ?? []) {
       const f = mesh.faces[fi]
-      if (f) for (let i = 0; i < f.v.length; i++) keys.push(ekey(f.v[i], f.v[(i + 1) % f.v.length]))
+      if (f)
+        for (let i = 0; i < f.v.length; i++) keys.push(ekey(f.v[i]!, f.v[(i + 1) % f.v.length]!))
     }
     return pairs(keys)
   }
@@ -74,7 +75,7 @@ export function selectedFaces(mesh: EditMesh, sel: MeshSelection): number[] {
   }
   const on = new Set((sel.edges ?? []).map(([a, b]) => ekey(a, b)))
   mesh.faces.forEach((f, fi) => {
-    if (f.v.every((v, i) => on.has(ekey(v, f.v[(i + 1) % f.v.length])))) result.push(fi)
+    if (f.v.every((v, i) => on.has(ekey(v, f.v[(i + 1) % f.v.length]!)))) result.push(fi)
   })
   return result
 }
@@ -82,7 +83,7 @@ export function selectedFaces(mesh: EditMesh, sel: MeshSelection): number[] {
 function meshEdgeKeys(mesh: EditMesh): number[] {
   const keys = new Set<number>()
   for (const f of mesh.faces)
-    for (let i = 0; i < f.v.length; i++) keys.add(ekey(f.v[i], f.v[(i + 1) % f.v.length]))
+    for (let i = 0; i < f.v.length; i++) keys.add(ekey(f.v[i]!, f.v[(i + 1) % f.v.length]!))
   return [...keys]
 }
 
@@ -149,11 +150,11 @@ export function selectLinked(mesh: EditMesh, sel: MeshSelection): MeshSelection 
   const n = vertexCount(mesh)
   const parent = new Int32Array(n).map((_, i) => i)
   const find = (x: number): number => {
-    while (parent[x] !== x) x = parent[x] = parent[parent[x]]
+    while (parent[x] !== x) x = parent[x] = parent[parent[x]!]!
     return x
   }
   for (const f of mesh.faces)
-    for (let i = 1; i < f.v.length; i++) parent[find(f.v[i])] = find(f.v[0])
+    for (let i = 1; i < f.v.length; i++) parent[find(f.v[i]!)] = find(f.v[0]!)
   const roots = new Set(selectedVerts(mesh, sel).map(find))
   const verts: number[] = []
   for (let v = 0; v < n; v++) if (roots.has(find(v))) verts.push(v)
@@ -173,24 +174,24 @@ export function edgeLoop(
   const h0 = edgeHalf(t, a, b)
   if (h0 < 0) return []
   const keys = new Set<number>([ekey(a, b)])
-  if (t.twin[h0] < 0) {
+  if (t.twin[h0]! < 0) {
     // a boundary edge: walk the boundary forwards
     let h = h0
     for (let guard = 0; guard < t.from.length; guard++) {
       const nb = nextBoundary(t, h)
-      if (nb < 0 || keys.has(ekey(t.from[nb], t.to[nb]))) break
-      keys.add(ekey(t.from[nb], t.to[nb]))
+      if (nb < 0 || keys.has(ekey(t.from[nb]!, t.to[nb]!))) break
+      keys.add(ekey(t.from[nb]!, t.to[nb]!))
       h = nb
     }
     return pairs(keys)
   }
   // walk both ways through four-edge vertices
-  for (const start of [h0, t.twin[h0]]) {
+  for (const start of [h0, t.twin[h0]!]) {
     let h = start
     for (let guard = 0; guard < t.from.length; guard++) {
       const o = straightAhead(t, h)
       if (o < 0) break
-      const k = ekey(t.from[o], t.to[o])
+      const k = ekey(t.from[o]!, t.to[o]!)
       if (keys.has(k)) break
       keys.add(k)
       h = o
@@ -204,8 +205,8 @@ function nextBoundary(t: Topology, h: number): number {
   // rotate around to[h] through the faces until a half-edge without twin leaves it
   let o = next(t, h)
   for (let guard = 0; guard < 4096; guard++) {
-    if (t.twin[o] < 0) return o
-    o = next(t, t.twin[o])
+    if (t.twin[o]! < 0) return o
+    o = next(t, t.twin[o]!)
   }
   return -1
 }
@@ -213,13 +214,13 @@ function nextBoundary(t: Topology, h: number): number {
 /** for half-edge u→v, the half-edge leaving v straight ahead when v has exactly four edges, or -1 */
 function straightAhead(t: Topology, h: number): number {
   const o1 = next(t, h)
-  const t1 = t.twin[o1]
+  const t1 = t.twin[o1]!
   if (t1 < 0) return -1
   const o2 = next(t, t1)
-  const t2 = t.twin[o2]
+  const t2 = t.twin[o2]!
   if (t2 < 0) return -1
   const o3 = next(t, t2)
-  const t3 = t.twin[o3]
+  const t3 = t.twin[o3]!
   if (t3 < 0) return -1
   // the fourth edge must lead back to h's own edge
   if (next(t, t3) !== t.twin[h]) return -1
@@ -249,7 +250,7 @@ export function ringWalk(t: Topology, mesh: EditMesh, a: number, b: number): Rin
   const h0 = edgeHalf(t, a, b)
   if (h0 < 0) return { edges: [], faces: [], closed: false }
   const start = ekey(a, b)
-  const isQuad = (h: number) => mesh.faces[t.face[h]].v.length === 4
+  const isQuad = (h: number) => mesh.faces[t.face[h]!]!.v.length === 4
   const seen = new Set<number>([start])
   // forwards: h runs from side A to side B; in quad x→y→z→w the opposite is z→w, w on side A
   const fe: [number, number][] = []
@@ -257,32 +258,32 @@ export function ringWalk(t: Topology, mesh: EditMesh, a: number, b: number): Rin
   let h = h0
   while (h >= 0 && isQuad(h)) {
     const o = next(t, next(t, h))
-    const k = ekey(t.from[o], t.to[o])
+    const k = ekey(t.from[o]!, t.to[o]!)
     if (k === start) {
-      ff.push(t.face[h])
-      return { edges: [[t.from[h0], t.to[h0]], ...fe], faces: ff, closed: true }
+      ff.push(t.face[h]!)
+      return { edges: [[t.from[h0]!, t.to[h0]!], ...fe], faces: ff, closed: true }
     }
     if (seen.has(k)) break
     seen.add(k)
-    ff.push(t.face[h])
-    fe.push([t.to[o], t.from[o]])
-    h = t.twin[o]
+    ff.push(t.face[h]!)
+    fe.push([t.to[o]!, t.from[o]!])
+    h = t.twin[o]!
   }
   // backwards: h runs from side B to side A; in quad y→x→p→q the opposite is p→q, p on side A
   const be: [number, number][] = []
   const bf: number[] = []
-  h = t.twin[h0]
+  h = t.twin[h0]!
   while (h >= 0 && isQuad(h)) {
     const o = next(t, next(t, h))
-    const k = ekey(t.from[o], t.to[o])
+    const k = ekey(t.from[o]!, t.to[o]!)
     if (seen.has(k)) break
     seen.add(k)
-    bf.push(t.face[h])
-    be.push([t.from[o], t.to[o]])
-    h = t.twin[o]
+    bf.push(t.face[h]!)
+    be.push([t.from[o]!, t.to[o]!])
+    h = t.twin[o]!
   }
   return {
-    edges: [...be.reverse(), [t.from[h0], t.to[h0]], ...fe],
+    edges: [...be.reverse(), [t.from[h0]!, t.to[h0]!], ...fe],
     faces: [...bf.reverse(), ...ff],
     closed: false,
   }
@@ -313,8 +314,8 @@ export function boxSelect(
   const y1 = Math.max(rect.y0, rect.y1)
   const verts: number[] = []
   for (let v = 0; v < vertexCount(mesh); v++) {
-    const x = points[2 * v]
-    const y = points[2 * v + 1]
+    const x = points[2 * v]!
+    const y = points[2 * v + 1]!
     if (x >= x0 && x <= x1 && y >= y0 && y <= y1) verts.push(v)
   }
   return convertSelection(mesh, { mode: 'vertex', verts }, mode)

@@ -5,7 +5,6 @@ import { checkResult } from '../check'
 import {
   newScene,
   openScene,
-  saveScene,
   SCENE_CHECK_CODES,
   SCENE_INPUTS,
   sceneIssueDrafts,
@@ -267,7 +266,7 @@ async function apply(
         reason: 'invalid_argument',
         suggestion: 'pass --out <file.glb>',
       })
-    await writeChecked(output, await saveScene(doc))
+    await writeChecked(output, await doc.save())
     return {
       summary: `applied ${ops.length} op(s) to ${basename(output)}${result.created.length ? `; created ${result.created.join(', ')}` : ''}`,
       outputPath: output,
@@ -316,7 +315,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
       const { text, source } = readOpsInput(args, ctx)
       created = (await applyBatch(doc, parseOpsArray(text, source), ctx)).created
     }
-    await writeChecked(output, await saveScene(doc))
+    await writeChecked(output, await doc.save())
     const scene = readScene(doc, { limit: 1 })
     return {
       summary: `created ${basename(output)} (${scene.nodes} node(s))`,

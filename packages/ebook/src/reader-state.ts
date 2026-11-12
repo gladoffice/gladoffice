@@ -6,7 +6,7 @@
  * book. All in `localStorage['gladoffice-ebook']`; without storage nothing is kept.
  */
 
-export const STORAGE_KEY = 'gladoffice-ebook'
+const STORAGE_KEY = 'gladoffice-ebook'
 export const MAX_BOOKS = 200
 
 export interface Bookmark {

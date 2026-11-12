@@ -1,0 +1,168 @@
+{
+  "title": "Convert SRT to VTT subtitles free, no upload | GladOffice",
+  "description": "Turn SubRip .srt subtitles into WebVTT .vtt for HTML5 video players. Free, in your browser, no upload. Times, italics and line breaks are kept.",
+  "h1": "Convert SRT to VTT",
+  "lead": "Turn SubRip subtitles into WebVTT, the subtitle format web browsers play with the HTML `<track>` element. The timing and the text stay the same.",
+  "app": "text",
+  "why": {
+    "h2": "Why convert SRT to VTT",
+    "text": "SRT is the most common subtitle file, but browsers do not play it in a web page. The HTML `<track>` element reads WebVTT, so a video on a website needs its subtitles as `.vtt`.",
+    "src": [
+      "general: HTML track element and WebVTT, WHATWG HTML and W3C WebVTT specifications"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Code & Text app",
+      "text": "Press **Open Code & Text** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Open your SRT file",
+      "text": "Choose File › Open… and pick the `.srt` file, or drop it on the window.",
+      "src": [
+        "apps/web/src/file-kind.ts code srt",
+        "docs/spec/viewers.md › More formats in the existing editors"
+      ]
+    },
+    {
+      "title": "Save as VTT",
+      "text": "Choose File › Save As…, then **WebVTT Subtitles (.vtt)** in the Save as type list.",
+      "src": [
+        "apps/code/src/save-formats.ts targets srt",
+        "apps/web/src/i18n/en.ts saveFormat_vtt"
+      ]
+    },
+    {
+      "title": "Pick where to save",
+      "text": "The tab then shows the new VTT file. Your SRT file is not changed.",
+      "src": [
+        "docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every cue with its start and end time, to the millisecond.",
+      "src": [
+        "apps/code/src/convert/subtitles.ts srtToVtt",
+        "apps/code/tests/convert.test.ts SRT becomes WebVTT and back"
+      ]
+    },
+    {
+      "text": "The text, including line breaks inside a cue.",
+      "src": [
+        "apps/code/src/convert/subtitles.ts cues",
+        "apps/code/tests/convert.test.ts SRT becomes WebVTT and back"
+      ]
+    },
+    {
+      "text": "Italic, bold and underline: `<i>`, `<b>` and `<u>`.",
+      "src": [
+        "apps/code/src/convert/subtitles.ts basicTags"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The file starts with the `WEBVTT` line that WebVTT requires.",
+      "src": [
+        "apps/code/src/convert/subtitles.ts srtToVtt"
+      ]
+    },
+    {
+      "text": "Times use a dot before the milliseconds: `00:00:01,000` becomes `00:00:01.000`.",
+      "src": [
+        "apps/code/src/convert/subtitles.ts time",
+        "docs/spec/conversions.md › 5 Subtitles"
+      ]
+    },
+    {
+      "text": "Cue numbers are dropped. They are optional in WebVTT.",
+      "src": [
+        "docs/spec/conversions.md › 5 Subtitles \"towards WebVTT the cue numbers are dropped too\"",
+        "apps/code/src/convert/subtitles.ts srtToVtt"
+      ]
+    },
+    {
+      "text": "`<font color>` and other tags are removed, so colours are lost. The text inside them stays.",
+      "src": [
+        "apps/code/src/convert/subtitles.ts basicTags",
+        "apps/code/tests/convert.test.ts SRT becomes WebVTT and back"
+      ]
+    },
+    {
+      "text": "Position codes such as `{\\an8}` are not converted and stay in the text. Remove them, or set a `line:` position on the cue by hand.",
+      "src": [
+        "apps/code/src/convert/subtitles.ts basicTags",
+        "general: WebVTT cue settings, W3C WebVTT specification"
+      ]
+    },
+    {
+      "text": "The file is written as UTF-8, whatever encoding the SRT used.",
+      "src": [
+        "docs/spec/conversions.md › 5 \"Converted files are UTF-8 without a BOM with LF line endings\""
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Old SRT files in other encodings",
+      "paragraphs": [
+        "Many SRT files were saved in an older encoding such as Windows-1252, GB18030 or Big5. The Code & Text app detects the encoding when it opens the file, and the status bar shows it. If the letters look wrong, use the encoding picker in the status bar to reopen the file in the right encoding before you convert. The VTT file is always UTF-8, which browsers expect."
+      ],
+      "src": [
+        "docs/spec/conversions.md › 1 Text encodings and line endings",
+        "apps/code/src/strings.ts reopenWithEncoding",
+        "general: WebVTT files are UTF-8, W3C WebVTT specification"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I use the VTT file on a web page?",
+      "a": "Add a `<track kind=\"subtitles\" src=\"subtitles.vtt\" srclang=\"en\">` element inside your `<video>` element. The browser shows the cues at their times.",
+      "src": [
+        "general: HTML track element, WHATWG HTML specification"
+      ]
+    },
+    {
+      "q": "Are the subtitle times changed?",
+      "a": "No. Only the separator before the milliseconds changes from a comma to a dot.",
+      "src": [
+        "apps/code/src/convert/subtitles.ts time"
+      ]
+    },
+    {
+      "q": "Why did my subtitle colours disappear?",
+      "a": "SRT colours are `<font color>` tags, which WebVTT does not have. Only `<i>`, `<b>` and `<u>` are kept. WebVTT colours are set with CSS classes instead.",
+      "src": [
+        "apps/code/src/convert/subtitles.ts basicTags",
+        "general: WebVTT styling with ::cue, W3C WebVTT specification"
+      ]
+    },
+    {
+      "q": "What if my SRT file has a broken cue?",
+      "a": "A block without a valid time line is skipped. The other cues are converted.",
+      "src": [
+        "apps/code/src/convert/subtitles.ts cues"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "convert/vtt-to-srt",
+    "formats/srt",
+    "formats/vtt",
+    "formats/mp4",
+    "apps/video",
+    "apps/text"
+  ]
+}

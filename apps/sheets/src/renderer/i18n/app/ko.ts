@@ -555,15 +555,15 @@ export const ko = {
   appTsvExportedActiveOnly:
     'TSV는 시트 하나만 포함합니다 — 활성 시트 "{name}"을(를) {path}(으)로 내보냈습니다.',
   appTsvExportFailed: 'TSV를 내보낼 수 없습니다.',
-  appJsonNotTable: 'This JSON is not a table.',
+  appJsonNotTable: '이 JSON은 표가 아닙니다.',
   appJsonExportNeedsFullLoad:
-    'JSON export needs the fully loaded workbook — wait for loading to finish.',
-  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+    'JSON 내보내기에는 통합 문서 전체 로드가 필요합니다 — 로드가 완료될 때까지 기다리십시오.',
+  appJsonExportTooLarge: '시트가 너무 커서 JSON으로 저장할 수 없습니다.',
   appHtmlExportNeedsFullLoad:
-    'HTML export needs the fully loaded workbook — wait for loading to finish.',
-  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
-  appHtmlExportCanceled: 'HTML export canceled.',
-  appHtmlExportFailed: 'Unable to export the HTML.',
+    'HTML 내보내기에는 통합 문서 전체 로드가 필요합니다 — 로드가 완료될 때까지 기다리십시오.',
+  appHtmlExportTooLarge: '시트가 너무 커서 HTML로 내보낼 수 없습니다.',
+  appHtmlExportCanceled: 'HTML 내보내기를 취소했습니다.',
+  appHtmlExportFailed: 'HTML을 내보낼 수 없습니다.',
   appFilterSnapshotFailed: '필터 상태의 스냅숏을 만들 수 없습니다.',
   appColorFiltersUnsaveable:
     '색 필터는 아직 XLSX로 저장할 수 없습니다 — 먼저 해제한 후 저장하십시오.',
@@ -1256,7 +1256,7 @@ export const ko = {
   appMenuExportPdf: 'PDF 내보내기…',
   appMenuExportCsv: 'CSV 내보내기…',
   appMenuExportTsv: 'TSV 내보내기…',
-  appMenuExportHtml: 'Export HTML…',
+  appMenuExportHtml: 'HTML 내보내기…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',
@@ -1271,7 +1271,7 @@ export const ko = {
   appSheetTabs: '시트 탭',
   appCopyErrorDetails: '오류 세부 정보 복사',
   appRemotePictureNotLoaded: '원격 그림 로드 안 됨',
-  appEditPictureInTab: 'Edit picture in a new tab',
-  appOpenInNewTab: 'Open in a new tab',
-  appPicture: 'Picture',
+  appEditPictureInTab: '그림을 새 탭에서 편집',
+  appOpenInNewTab: '새 탭에서 열기',
+  appPicture: '그림',
 } satisfies Record<keyof typeof zh, string>

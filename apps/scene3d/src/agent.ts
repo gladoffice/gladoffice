@@ -11,7 +11,6 @@ import {
   loadAgent,
   loadRender,
   type ModelLibrary,
-  type ModelLibraryHit,
   type RenderRequest,
   type SceneAgentHooks,
   type SceneDocLike,
@@ -64,18 +63,11 @@ export function editorAgent(doc: SceneDocLike, hooks: SceneAgentHooks): EditorAg
  */
 export const ownLibrary: ModelLibrary = {
   async search(query, options = {}) {
-    const { loadCatalogue, search, MODEL_CATEGORIES } = await import('@gladoffice/model-library')
+    const { MODEL_CATEGORIES, searchForAgent } = await import('@gladoffice/model-library')
     const category = options.category as (typeof MODEL_CATEGORIES)[number] | undefined
     if (category !== undefined && !MODEL_CATEGORIES.includes(category))
       throw new Error(`no category "${category}"; the categories: ${MODEL_CATEGORIES.join(', ')}`)
-    const found = search(await loadCatalogue(), { query, ...(category ? { category } : {}) })
-    return found.slice(0, options.limit ?? 20).map((entry): ModelLibraryHit => ({
-      id: entry.id,
-      name: entry.name,
-      category: entry.category,
-      size: entry.size,
-      triangles: entry.triangles,
-    }))
+    return searchForAgent({ query, ...(category ? { category } : {}) }, options.limit ?? 20)
   },
   async bytes(id) {
     const { loadCatalogue, modelUrl } = await import('@gladoffice/model-library')

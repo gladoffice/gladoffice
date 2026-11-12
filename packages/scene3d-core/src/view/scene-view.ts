@@ -43,8 +43,16 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { materialsOf } from '../io/dispose'
+import type { EditOverlay } from './edit-overlay'
 import type { Gizmo, GizmoMode, OnTransform } from './gizmo'
-import { findNode, lightAndCameraNodes, pickAt, selectionChange, shown } from './pick'
+import {
+  findNode,
+  groundCenterOf,
+  lightAndCameraNodes,
+  pickAt,
+  selectionChange,
+  shown,
+} from './pick'
 import { RIG, shadowFit } from './rig'
 
 export interface SceneViewOptions {
@@ -75,6 +83,9 @@ const DIRECTIONS: Record<ViewDirection, Vector3> = {
 }
 
 type Helper = Object3D & { update?: () => void; dispose(): void }
+
+/** the gizmo's id while it holds edit mode's selection */
+const EDIT_GIZMO = '\u0000edit'
 
 /**
  * A renderer of its own for a model's KTX2 textures where no view exists yet (the editor
@@ -121,6 +132,9 @@ export class SceneView {
   private gizmoMode: GizmoMode | null = null
   private gizmoTool: Gizmo | null = null
   private gizmoLoad: Promise<Gizmo> | null = null
+  /** edit mode (Phase 2: modelling): the gizmo's handle and the overlay's frame hook */
+  private editGizmo: { object: Object3D; onTransform: OnTransform } | null = null
+  private frameHook: ((camera: Camera) => void) | null = null
 
   /**
    * Throws when the browser has no WebGL. Without a root the view shows an empty group of
@@ -431,7 +445,10 @@ export class SceneView {
             this.viewCamera(),
             this.canvas,
             this.scene,
-            (id, transform, done) => this.options.onTransform?.(id, transform, done),
+            (id, transform, done) =>
+              id === EDIT_GIZMO
+                ? this.editGizmo?.onTransform(id, transform, done)
+                : this.options.onTransform?.(id, transform, done),
             (dragging) => (this.controls.enabled = !dragging && !this.looking),
             () => this.render(),
           ),
@@ -451,6 +468,10 @@ export class SceneView {
 
   private updateGizmo() {
     if (!this.gizmoTool) return
+    if (this.editGizmo) {
+      const target = { id: EDIT_GIZMO, object: this.editGizmo.object }
+      return this.gizmoTool.set(this.gizmoMode ?? 'move', this.gizmoMode ? target : null)
+    }
     const id = this.selected[0]
     const object = id ? findNode(this.model, id) : undefined
     this.gizmoTool.set(
@@ -501,6 +522,11 @@ export class SceneView {
     this.canvas.focus()
   }
 
+  /** the view's centre on the ground (y = 0): where a library model is added */
+  groundCenter(): [number, number, number] {
+    return groundCenterOf(this.viewCamera(), this.looking ? undefined : this.controls.target)
+  }
+
   /** the camera the frame is drawn from: the scene camera looked through, fitted to the canvas */
   private viewCamera(): Camera {
     const source = this.looking
@@ -536,8 +562,43 @@ export class SceneView {
         const object = findNode(this.model, id)
         if (object) box.setFromObject(object)
       }
-      this.renderer.render(this.scene, this.viewCamera())
+      const camera = this.viewCamera()
+      this.frameHook?.(camera)
+      this.renderer.render(this.scene, camera)
     })
+  }
+
+  /** edit mode's overlay (scene3d.md, Phase 2: modelling): its module loads on first use */
+  async editOverlay(): Promise<EditOverlay> {
+    const { EditOverlay } = await import('./edit-overlay')
+    return new EditOverlay(
+      {
+        scene: this.scene,
+        canvas: this.canvas,
+        camera: () => this.viewCamera(),
+        render: () => this.render(),
+        color: (token) => this.color(token),
+        setEditGizmo: (target) => {
+          this.editGizmo = target
+          this.updateGizmo()
+          this.render()
+        },
+        onFrame: (hook) => (this.frameHook = hook),
+      },
+      this.options.accent ?? '--accent',
+    )
+  }
+
+  /** a colour token as the canvas's host shows it */
+  private color(token: string): Color {
+    const host = this.canvas.parentElement
+    if (!host) return new Color(0x888888)
+    const probe = document.createElement('span')
+    probe.style.color = `var(${token}, var(--text))`
+    host.append(probe)
+    const color = new Color().setStyle(getComputedStyle(probe).color)
+    probe.remove()
+    return color
   }
 
   dispose() {

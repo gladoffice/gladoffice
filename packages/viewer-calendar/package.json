@@ -15,7 +15,6 @@
   "dependencies": {
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
-    "@gladoffice/ui": "*",
     "@gladoffice/viewer-kit": "*",
     "fflate": "^0.8.3",
     "svelte": "^5.57.1"

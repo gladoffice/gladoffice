@@ -174,6 +174,15 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | SVG           | `#EF6C00`   | `#B84A00`     | `#963C00`    | `#FF9D45`    | `#FFB870`   |
   | Video         | `#4F52E5`   | `#4347D9`     | `#3337B8`    | `#9FA5FF`    | `#B9BDFF`   |
   | 3D            | `#F57C00`   | `#B34A00`     | `#8F3B00`    | `#FFA94D`    | `#FFC078`   |
+  | E-book        | `#DBB48F`   | `#8F5D2E`     | `#704924`    | `#DDB997`    | `#E7CEB6`   |
+  | Archive       | `#C2CAD6`   | `#586983`     | `#48556B`    | `#C2CAD6`    | `#DADFE6`   |
+  | Font          | `#9DBFE0`   | `#336BA2`     | `#295783`    | `#A5C4E2`    | `#C4D8EC`   |
+  | Email         | `#A3DEEA`   | `#1D6F80`     | `#15525F`    | `#A3DEEA`    | `#C4EAF2`   |
+  | Calendar      | `#EFDC8C`   | `#7A6611`     | `#56480C`    | `#EFDC8C`    | `#F4E7B0`   |
+  | Notebook      | `#A8DCBF`   | `#2F754E`     | `#23583B`    | `#A8DCBF`    | `#C5E8D4`   |
+  | Video viewer  | `#BCBDF3`   | `#5457E0`     | `#3135DA`    | `#BCBDF3`    | `#DFDFF9`   |
+  | 3D model      | `#F6BF8C`   | `#9F530C`     | `#793F09`    | `#F6BF8C`    | `#F9D4B2`   |
+  | Hex           | `#F0B7CF`   | `#C22869`     | `#A01F56`    | `#F0B7CF`    | `#F6D3E2`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
@@ -192,15 +201,19 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   Video is indigo (proposed 2026-11-12, for the owner to confirm; [video.md](video.md), 2),
   the saturated sibling of the viewers' soft indigo video tile (`#BCBDF3`): the light accent
   `#4347D9` takes white text at 6.68:1 and reads 6.24:1 as text on `#F6F7F9`; the dark accent
-  `#9FA5FF` takes `#18191D` text at 7.78:1 (tokens `--kind-video*`, `data-kind="video"` on
+  `#9FA5FF` takes `#18191D` text at 7.78:1 (tokens `--kind-movie*`, `data-kind="video"` on
   the editor root).
   The 3D editor ([scene3d.md](scene3d.md)) is a saturated orange, the strong sibling of
   the 3D viewer's soft tile, to be confirmed by the owner. Its values pass as given:
   white on `#B34A00` 5.39:1 (as text on `#F6F7F9` 5.03:1) and on its hover `#8F3B00`
   7.52:1; `#18191D` on `#FFA94D` 9.23:1 and on `#FFC078` 10.93:1. The
-  viewers have no hue of their own: their tiles, the Other viewers card and their File
-  button use the neutral chrome tokens (`--text-secondary` with `--surface` on it;
-  [viewers.md](viewers.md), Kinds).
+  viewers (owner decision 2026-11-12): each has a soft base tile with a dark glyph instead
+  of a white one (`--kind-<kind>-ink`: E-book `#3E2814`, Archive `#2F3846`, Font `#173048`, Email `#12444E`, Calendar `#4E410B`, Notebook `#1C452E`, Video `#1B1D95`, 3D model `#582E07`, Hex `#651537`; every glyph at least 7:1 on its
+  tile), and its accent on its File button and accents ([viewers.md](viewers.md), Kinds);
+  the Other viewers card stays neutral (`--text-secondary`). Every owner-given accent
+  passes as given (as text on `#F6F7F9` at least 5.1:1, white on it at least 5.5:1); the
+  hovers, not given, are the same hue 8 lightness points darker (light) or lighter (dark).
+  The hex viewer (conversions.md, Unknown files) has its own hovers, `#A01F56` and `#F6D3E2`.
   Docs, Sheets and PDF keep their colours. Text on an accent is white in the light theme
   and `#18191D` in the dark one; the shared File button instead keeps Docs' surface-colour
   text (Shared editor File menu below). The rule: the base colour is for tiles and graphics with
@@ -209,7 +222,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   base colour falls below 3:1 on white the indicator takes the accent shade. Slides' light
   accent is a shade darker than its base, because the base (4.80:1 with white text) falls
   just short of 4.5:1 as text on the editor's grey panel (`#F6F7F9`, 4.47:1). Tile glyphs
-  are white on every tile, even where white falls below 3:1 on the base (Design 1.85:1,
+  are white on every editor's tile, even where white falls below 3:1 on the base (Design 1.85:1,
   Code 2.73:1; owner decision 2026-10-20). A Design tab holding a
   website or an app shows Website & App's tile, and one holding a deck Slides' (the
   editor reports its kind, `EditorContext.onDocKind`). Tests
@@ -488,7 +501,7 @@ lonely card` (`e2e/web/home-layout.spec.ts`).
   that go nowhere (Hide, Move, the format bubbles) stay buttons. Links look like
   the controls they replace, with a hover state and `cursor: pointer`. On Home and the
   templates side these are links: each create card (to its New link, `#/new/<type>`), the
-  template count on Presentation, Design and Website & App (to the gallery on its
+  template count on Presentation, Design, Website & App and Video (to the gallery on its
   category), the category chips and See all (to the gallery's addresses), every template
   card (to `#/templates/<id>`), the gallery's category list, and the preview's size,
   author and tags (Links, below). Acceptance: `a plain primary click is the only click an
@@ -610,9 +623,10 @@ extension after resizing and in right-to-left`,
     address on its category (`#/templates?category=presentation`, `#/templates`,
     `#/templates?category=website`), separate from the card's own link; Music's is a
     native button. Counts follow the editor each
-    template opens in: presentations; websites and app screens; every other category.
-    Presentation opens the Presentation category, Design opens the Template library,
-    and Website & App opens Website. Music's piece count opens the Music library.
+    template opens in: presentations; websites and app screens; videos (Landscape Video,
+    Mobile Video and Story, which open as video documents; [video.md](video.md), 2); every
+    other category. Presentation opens the Presentation category, Design opens the Template
+    library, Website & App opens Website and Video opens Landscape Video. Music's piece count opens the Music library.
     Enter and pointer activation open the library without creating a document;
     Back returns to Home. Native titles are "Open the template library" and "Open the
     music library". Buttons have a pointer cursor, a smooth token-based hover underline
@@ -1903,15 +1917,15 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   per feature group; the model (`apps/web/src/install-offer.ts`) also has a **Phone app**
   column, hidden until a phone app ships.
 
-  |                                                                                  | Desktop app                                  | Web app · full         | Web app · light       |
-  | -------------------------------------------------------------------------------- | -------------------------------------------- | ---------------------- | --------------------- |
-  | (action row)                                                                     | Linux, Windows, macOS downloads              | Install (about 190 MB) | Install (about 50 MB) |
-  | All editors (music's instrument sounds included: they are synthesised in code)   | ✓                                            | ✓                      | ✓                     |
-  | Open and save old formats (.doc .ppt .xls .odt …)                                | ✓                                            | ✓                      | ○                     |
-  | Scanned-text recognition (OCR)                                                   | ✓                                            | ✓                      | ○                     |
-  | Remove background                                                                | ✓                                            | ✓                      | ○                     |
-  | Fonts, templates, picture library, music library                                 | ○                                            | ○                      | ○                     |
-  | AI                                                                               | needs internet (one cell across the columns) |                        |                       |
+  |                                                                                | Desktop app                                  | Web app · full         | Web app · light       |
+  | ------------------------------------------------------------------------------ | -------------------------------------------- | ---------------------- | --------------------- |
+  | (action row)                                                                   | Linux, Windows, macOS downloads              | Install (about 190 MB) | Install (about 50 MB) |
+  | All editors (music's instrument sounds included: they are synthesised in code) | ✓                                            | ✓                      | ✓                     |
+  | Open and save old formats (.doc .ppt .xls .odt …)                              | ✓                                            | ✓                      | ○                     |
+  | Scanned-text recognition (OCR)                                                 | ✓                                            | ✓                      | ○                     |
+  | Remove background                                                              | ✓                                            | ✓                      | ○                     |
+  | Fonts, templates, picture library, music library                               | ○                                            | ○                      | ○                     |
+  | AI                                                                             | needs internet (one cell across the columns) |                        |                       |
 
   The legend under it: ✓ works offline after install; ○ downloads on first use, then
   works offline. The music library's pieces (about 120 MB in all) load when opened and
@@ -2238,8 +2252,8 @@ Design, Website & App, PDF, Code & Text, Music, Picture) starts with:
    blank page, only while nothing is loading); it is the shared item, not a second one.
    Its key, Ctrl+N (⌘N on a Mac), is listed and works only in a GladOffice app
    (`Platform.app`), never in a browser (Keys a browser keeps).
-2. **New from template…**, in the three editors with a template library (Slides, Design,
-   Website & App): the template gallery over Home, on that editor's category, as the
+2. **New from template…**, in the editors with a template library (Slides, Design,
+   Website & App, Video): the template gallery over Home, on that editor's category, as the
    template count on its Home card opens it (`categoryGalleryRoute`).
 3. **Open…**, then **Open with**, a submenu, for a document whose format more than one
    editor opens: each of those editors by its kind name (`label_<kind>`), the current one
@@ -2251,12 +2265,19 @@ Design, Website & App, PDF, Code & Text, Music, Picture) starts with:
 The editors per format, the first being the default, are one list,
 `editorChoices` in `apps/web/src/file-kind.ts` (editors.md, Code & Text › Editor choice):
 
-| Format | Editors |
-| --- | --- |
-| `.csv`, `.tsv` | Sheets, Code & Text |
-| `.md`, `.markdown` | Code & Text, Docs |
-| `.html`, `.htm` | Code & Text, Docs (Docs converts the page into a document) |
-| `.svg` | Code & Text, SVG (edits it as a drawing), Picture (rasterised) |
+| Format             | Editors                                                        |
+| ------------------ | -------------------------------------------------------------- |
+| `.csv`, `.tsv`     | Sheets, Code & Text                                            |
+| `.md`, `.markdown` | Code & Text, Docs                                              |
+| `.html`, `.htm`    | Code & Text, Docs (Docs converts the page into a document)     |
+| `.svg`             | Code & Text, SVG (edits it as a drawing), Picture (rasterised) |
+
+A HyperFrames composition is not an editor choice: an `.html`/`.htm` file with a
+`data-composition-id` root in its first 256 KiB, or a `.zip` whose index page (`index.html`
+at its top or one folder down, read from the zip's central directory) has one, opens as a
+new video document named after it, whose first save asks where, as a template does
+([video.md](video.md), 5, Import; `apps/web/src/hyperframes.ts`). Every other `.html` and
+`.zip` keeps the routing above and loads none of the import's code.
 
 Pictures (`.png`, `.jpg`, `.webp`, `.gif`, `.bmp`, `.avif`…) open in Picture only: Code &
 Text is never offered for a binary format. Plain text (`.txt`, `.json`…) opens in Code &

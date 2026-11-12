@@ -114,7 +114,8 @@ describe('3D model decoders', () => {
       if (node instanceof Mesh) map = (node.material as MeshStandardMaterial).map
     })
     expect(map).not.toBeNull()
-    expect(map!.image ?? null).toBeNull()
+    // blank: no pixels, only the picture's size; its bytes are kept for saving (pictures.ts)
+    expect(Object.keys(map!.image as object).sort()).toEqual(['height', 'width'])
     expect(useDecoders).not.toHaveBeenCalled()
   })
 

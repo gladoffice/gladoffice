@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
-  import { Compartment, EditorState } from '@codemirror/state'
+  import { Compartment, EditorState, Transaction } from '@codemirror/state'
   import {
     EditorView,
     drawSelection,
@@ -32,7 +32,7 @@
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
-  import type { TextEncodingName } from '@gladoffice/platform'
+  import { TEXT_ENCODING_LABELS, TEXT_ENCODINGS, type TextEncodingName } from '@gladoffice/platform'
   import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
   import { loadSyntax, syntaxFor, syntaxNames, type Syntax } from './languages'
   import type { Token } from 'marked'
@@ -62,6 +62,11 @@
     name,
     encoding,
     bom,
+    saveEncoding,
+    canReopen,
+    notice = null,
+    onReopenEncoding,
+    onSaveEncoding,
     lang,
     strings,
     onEdit,
@@ -77,8 +82,18 @@
     printTarget: HTMLElement
     text: string
     name: string
+    /** what the file was read as */
     encoding: TextEncodingName
     bom: boolean
+    /** what the next Save writes */
+    saveEncoding: TextEncodingName
+    /** Reopen with encoding: only for an unedited file from disk */
+    canReopen: boolean
+    /** what the last Save did differently from what was asked */
+    notice?: string | null
+    /** the file's text read in another encoding, or null when that is not possible */
+    onReopenEncoding: (encoding: TextEncodingName) => string | null
+    onSaveEncoding: (encoding: TextEncodingName) => void
     lang: string
     strings: CodeStrings
     onEdit: (text: string) => void
@@ -124,12 +139,18 @@
   let canRedo = $state(false)
   let line = $state(1)
   let column = $state(1)
-  const lineEndings = /\r\n/.test(initialText) ? 'CRLF' : 'LF'
-  const encodingName = untrack(
-    () =>
-      ({ 'utf-8': 'UTF-8', 'utf-16le': 'UTF-16 LE', 'utf-16be': 'UTF-16 BE' })[encoding] +
-      (bom ? ' BOM' : ''),
+  // CRLF when any line ends so; the picker converts every line ending
+  let lineEnding = $state<'LF' | 'CRLF'>(/\r\n/.test(initialText) ? 'CRLF' : 'LF')
+  // the status bar's names: GBK, not GBK (GB18030)
+  const shortName = (name: TextEncodingName) => TEXT_ENCODING_LABELS[name].replace(/ \(.*\)$/, '')
+  const encodingName = $derived(
+    shortName(encoding) +
+      (bom && saveEncoding === encoding ? ' BOM' : '') +
+      (saveEncoding === encoding ? '' : ` → ${shortName(saveEncoding)}`),
   )
+  let statusMenu = $state<'encoding' | 'eol' | null>(null)
+  // a reopen replaces the text without counting as an edit
+  let reopening = false
   let host: HTMLDivElement
   let view: EditorView | undefined
   const wrapping = new Compartment()
@@ -141,6 +162,9 @@
     EditorState.phrases.of(searchPhrases(strings)),
   ]
   const spellcheck = new Compartment()
+  const separator = new Compartment()
+  const separatorFor = (ending: 'LF' | 'CRLF') =>
+    ending === 'CRLF' ? EditorState.lineSeparator.of('\r\n') : []
 
   /** Markdown headings (not inside code fences), for the outline */
   const headings = $derived.by(() => {
@@ -258,7 +282,7 @@
             indentWithTab,
           ]),
           // Keep Windows line endings when the file has them.
-          /\r\n/.test(initialText) ? EditorState.lineSeparator.of('\r\n') : [],
+          separator.of(separatorFor(untrack(() => lineEnding))),
           wrapping.of([]),
           language.of([]),
           labels.of(interfaceText()),
@@ -275,7 +299,7 @@
             if (!update.docChanged) return
             // sliceDoc joins lines with the document's own line separator.
             current = update.state.sliceDoc()
-            onEdit(current)
+            if (!reopening) onEdit(current)
           }),
         ],
       }),
@@ -338,6 +362,63 @@
             ...(markdown && 'tokens' in markdown ? { tokens: markdown.tokens } : {}),
           })
     document.body.append(frame)
+  }
+
+  /**
+   * Every line ending becomes the chosen one. CodeMirror keeps lines, not breaks: the
+   * separator decides how the text is joined, so this is the edit Save writes.
+   */
+  function setLineEnding(ending: 'LF' | 'CRLF'): void {
+    statusMenu = null
+    if (!view || ending === lineEnding) return
+    lineEnding = ending
+    view.dispatch({ effects: separator.reconfigure(separatorFor(ending)) })
+    current = view.state.sliceDoc()
+    onEdit(current)
+  }
+
+  function reopenWith(next: TextEncodingName): void {
+    statusMenu = null
+    const reread = onReopenEncoding(next)
+    if (reread === null || !view) return
+    lineEnding = /\r\n/.test(reread) ? 'CRLF' : 'LF'
+    reopening = true
+    try {
+      view.dispatch({ effects: separator.reconfigure(separatorFor(lineEnding)) })
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: reread },
+        annotations: Transaction.addToHistory.of(false),
+      })
+    } finally {
+      reopening = false
+    }
+  }
+
+  function saveWith(next: TextEncodingName): void {
+    statusMenu = null
+    onSaveEncoding(next)
+  }
+
+  // the status menus close on Escape or a press elsewhere; the first item takes focus
+  $effect(() => {
+    if (!statusMenu) return
+    const close = (event: Event) => {
+      if (
+        event instanceof KeyboardEvent
+          ? event.key === 'Escape'
+          : !(event.target as Element).closest('.code-status-menu, .code-status-picker')
+      )
+        statusMenu = null
+    }
+    window.addEventListener('keydown', close, true)
+    window.addEventListener('pointerdown', close, true)
+    return () => {
+      window.removeEventListener('keydown', close, true)
+      window.removeEventListener('pointerdown', close, true)
+    }
+  })
+  const focusFirst = (menu: HTMLElement) => {
+    menu.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()
   }
 
   $effect(() => {
@@ -532,13 +613,64 @@
             onclick={() => copyEditorError(failed.error, 'code')}>{t('copyErrorDetails')}</button
           >{/if}</span
       >
+    {:else if notice}
+      <span class="code-notice" role="status">{notice}</span>
     {:else}
       <span>{t('position', { line, col: column })}</span>
     {/if}
     <span class="code-status-end">
       <span>{syntax === 'plain' ? t('plainText') : syntaxNames[syntax]}</span>
-      <span>{encodingName}</span>
-      <span>{lineEndings}</span>
+      <button
+        type="button"
+        class="code-status-picker code-encoding-picker"
+        title={t('encodingPicker')}
+        aria-haspopup="menu"
+        aria-expanded={statusMenu === 'encoding'}
+        onclick={() => (statusMenu = statusMenu === 'encoding' ? null : 'encoding')}
+        >{encodingName}</button
+      >
+      <button
+        type="button"
+        class="code-status-picker code-eol-picker"
+        title={t('lineEndingPicker')}
+        aria-haspopup="menu"
+        aria-expanded={statusMenu === 'eol'}
+        onclick={() => (statusMenu = statusMenu === 'eol' ? null : 'eol')}>{lineEnding}</button
+      >
     </span>
+    {#if statusMenu === 'encoding'}
+      <div class="code-status-menu" role="menu" aria-label={t('encodingPicker')} use:focusFirst>
+        {#each [['reopen', t('reopenWithEncoding')], ['save', t('saveWithEncoding')]] as [group, label] (group)}
+          <div role="group" aria-label={label} data-group={group}>
+            <span class="code-status-menu-heading" aria-hidden="true">{label}</span>
+            {#each TEXT_ENCODINGS as name (name)}
+              <button
+                type="button"
+                role="menuitemradio"
+                data-value={name}
+                aria-checked={(group === 'reopen' ? encoding : saveEncoding) === name}
+                disabled={group === 'reopen' && !canReopen}
+                onclick={() => (group === 'reopen' ? reopenWith(name) : saveWith(name))}
+                >{TEXT_ENCODING_LABELS[name]}</button
+              >
+            {/each}
+          </div>
+        {/each}
+      </div>
+    {:else if statusMenu === 'eol'}
+      <div class="code-status-menu" role="menu" aria-label={t('lineEndingPicker')} use:focusFirst>
+        <div role="group" aria-label={t('lineEndingPicker')} data-group="eol">
+          {#each ['LF', 'CRLF'] as const as ending (ending)}
+            <button
+              type="button"
+              role="menuitemradio"
+              data-value={ending}
+              aria-checked={lineEnding === ending}
+              onclick={() => setLineEnding(ending)}>{ending}</button
+            >
+          {/each}
+        </div>
+      </div>
+    {/if}
   </div>
 </div>

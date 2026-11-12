@@ -369,7 +369,8 @@ test('drag and drop, recent reopen, persistent tabs, and dirty close cancel', as
 
 test('unsupported drops are reported without opening an empty editor', async ({ page }) => {
   await page.goto('/')
-  await dropFile(page, 'archive.zip', Buffer.from([0x50, 0x4b]), 'application/zip')
+  // only an empty file is refused (docs/spec/conversions.md, Unknown files)
+  await dropFile(page, 'empty.bin', Buffer.alloc(0), '')
   await expect(page.getByRole('alert')).toContainText('not a supported file type')
   await expect(page.locator('iframe')).toHaveCount(0)
 })
@@ -417,6 +418,7 @@ test('Home count buttons open their libraries and return with Back', async ({ pa
       ['slides', /templates$/, 'Presentation', '#/templates?category=presentation'],
       ['design', /templates$/, 'Template library', '#/templates'],
       ['web', /templates$/, 'Website', '#/templates?category=website'],
+      ['movie', /templates$/, 'Landscape Video', '#/templates?category=video'],
       ['music', /pieces$/, 'Music library', '#/music-library'],
     ] as const) {
       const slot = page.locator(`.create-slot:has(.create-card.${id})`)

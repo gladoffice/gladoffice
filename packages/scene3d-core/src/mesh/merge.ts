@@ -34,12 +34,12 @@ export function merge(mesh: EditMesh, sel: MeshSelection, p: MergeParams): ToolR
   const out = cloneMesh(mesh)
   const rep = Int32Array.from({ length: n }, (_, i) => i)
   if (at === 'center' || at === 'last') {
-    const target = at === 'last' ? verts[verts.length - 1] : Math.min(...verts)
+    const target = at === 'last' ? verts[verts.length - 1]! : Math.min(...verts)
     if (at === 'center') {
       const c = [0, 0, 0]
       for (const v of verts)
-        for (let k = 0; k < 3; k++) c[k] += mesh.positions[3 * v + k] / verts.length
-      setPos(out, target, [c[0], c[1], c[2]])
+        for (let k = 0; k < 3; k++) c[k]! += mesh.positions[3 * v + k]! / verts.length
+      setPos(out, target, [c[0]!, c[1]!, c[2]!])
     }
     for (const v of verts) rep[v] = target
   } else if (at === 'distance') {
@@ -49,7 +49,7 @@ export function merge(mesh: EditMesh, sel: MeshSelection, p: MergeParams): ToolR
     weldByDistance(mesh, verts, d, rep)
   } else throw new MeshEditError('params', 'at must be center, last or distance')
   collapse(out, rep)
-  const kept = [...new Set(verts.map((v) => rep[v]))]
+  const kept = [...new Set(verts.map((v) => rep[v]!))]
   return finish(out, { mode: 'vertex', verts: kept }, 'the merge')
 }
 
@@ -67,16 +67,16 @@ function weldByDistance(mesh: EditMesh, verts: number[], d: number, rep: Int32Ar
   const p = mesh.positions
   for (const v of [...verts].sort((a, b) => a - b)) {
     parent.set(v, v)
-    const ix = Math.floor(p[3 * v] / cell)
-    const iy = Math.floor(p[3 * v + 1] / cell)
-    const iz = Math.floor(p[3 * v + 2] / cell)
+    const ix = Math.floor(p[3 * v]! / cell)
+    const iy = Math.floor(p[3 * v + 1]! / cell)
+    const iz = Math.floor(p[3 * v + 2]! / cell)
     for (let dx = -1; dx <= 1; dx++)
       for (let dy = -1; dy <= 1; dy++)
         for (let dz = -1; dz <= 1; dz++)
           for (const w of grid.get(`${ix + dx},${iy + dy},${iz + dz}`) ?? []) {
-            const ex = p[3 * w] - p[3 * v]
-            const ey = p[3 * w + 1] - p[3 * v + 1]
-            const ez = p[3 * w + 2] - p[3 * v + 2]
+            const ex = p[3 * w]! - p[3 * v]!
+            const ey = p[3 * w + 1]! - p[3 * v + 1]!
+            const ez = p[3 * w + 2]! - p[3 * v + 2]!
             if (ex * ex + ey * ey + ez * ez <= d * d) {
               const a = find(v)
               const b = find(w)
@@ -102,10 +102,10 @@ export function collapse(mesh: EditMesh, rep: Int32Array): void {
     const v: number[] = []
     const uv: number[] = []
     f.v.forEach((x, i) => {
-      const r = rep[x]
+      const r = rep[x]!
       if (v.length && v[v.length - 1] === r) return
       v.push(r)
-      if (f.uv) uv.push(f.uv[2 * i], f.uv[2 * i + 1])
+      if (f.uv) uv.push(f.uv[2 * i]!, f.uv[2 * i + 1]!)
     })
     while (v.length > 1 && v[0] === v[v.length - 1]) {
       v.pop()
@@ -129,11 +129,11 @@ export function collapse(mesh: EditMesh, rep: Int32Array): void {
     if (list.length < 2) continue
     for (let i = 0; i < list.length; i++)
       for (let j = i + 1; j < list.length; j++) {
-        if (drop.has(list[i]) || drop.has(list[j])) continue
-        if (reversed(faces[list[i]].v, faces[list[j]].v)) {
-          drop.add(list[i])
-          drop.add(list[j])
-        } else drop.add(list[j])
+        if (drop.has(list[i]!) || drop.has(list[j]!)) continue
+        if (reversed(faces[list[i]!]!.v, faces[list[j]!]!.v)) {
+          drop.add(list[i]!)
+          drop.add(list[j]!)
+        } else drop.add(list[j]!)
       }
   }
   mesh.faces = faces.filter((_, i) => !drop.has(i))
@@ -143,7 +143,7 @@ export function collapse(mesh: EditMesh, rep: Int32Array): void {
 function reversed(a: number[], b: number[]): boolean {
   const n = a.length
   if (b.length !== n) return false
-  const s = b.indexOf(a[0])
+  const s = b.indexOf(a[0]!)
   if (s < 0) return false
   for (let i = 0; i < n; i++) if (a[i] !== b[(s - i + n) % n]) return false
   return true
@@ -167,7 +167,7 @@ function loops(v: number[], uv: number[]): { v: number[]; uv: number[] }[] {
     }
     at.set(x, path.length)
     path.push(x)
-    if (uv.length) puv.push(uv[2 * i], uv[2 * i + 1])
+    if (uv.length) puv.push(uv[2 * i]!, uv[2 * i + 1]!)
   })
   result.push({ v: path, uv: puv })
   return result

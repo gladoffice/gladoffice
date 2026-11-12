@@ -30,6 +30,7 @@ import { editor } from './store/editorStore.svelte'
 import type { ArtboardDocument, DocKind } from './types'
 import { createDocument, docFromTemplate, UNTITLED_DESIGN } from './utils/factory'
 import { pageHeight } from './utils/pages'
+import { resolveKind } from './export/html/kind'
 import { inlineTemplateImages } from './utils/inlineImages'
 import { createLazyArtboardAgentSurface } from './agent/lazy'
 import { showConversionProgress, type ConversionProgress } from './pptx/conversionProgress'
@@ -42,6 +43,9 @@ import { loadTextFonts } from './keep/measure'
 /** Media type of `.glad` files (a JSON snapshot of the design). */
 export const GLADOFFICE_MIME = 'application/vnd.gladoffice+json'
 const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+/** decks and designs export to PowerPoint; websites and apps do not */
+const toSlides = (doc: ArtboardDocument) => ['deck', 'design'].includes(resolveKind(doc))
 
 /** What `fromPptx` returns: the deck, what its import found, and how to save it onto
  * the file it came from (pptx-mapping.md, Saving onto the original). */
@@ -566,24 +570,34 @@ export async function mountEditor(
       editor.setPageIndex(page - 1)
       return true
     },
-    // the Export dialog's PDF (all pages) and PNG (the current page), written nowhere
+    // the Export dialog's formats, written nowhere: PDF (all pages), PNG (the current
+    // page), ZIP (every page as PNG), a deck's handouts (Word), PowerPoint (a deck or a
+    // design, when the host can write it), Word (a design)
     exportFormats: () => [
       { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
       { id: 'png', extensions: ['png'], mimeType: 'image/png' },
+      { id: 'zip', extensions: ['zip'], mimeType: 'application/zip' },
+      ...(resolveKind(editor.documentNow) === 'deck'
+        ? [{ id: 'handouts', extensions: ['docx'], mimeType: DOCX_MIME }]
+        : []),
+      ...(context.toPptx && toSlides(editor.documentNow)
+        ? [{ id: 'pptx', extensions: ['pptx'], mimeType: PPTX_MIME }]
+        : []),
+      ...(resolveKind(editor.documentNow) === 'design'
+        ? [{ id: 'docx', extensions: ['docx'], mimeType: DOCX_MIME }]
+        : []),
     ],
     async exportAs(format, options) {
       const doc = editor.documentNow
       const name = safeFileName(doc.name)
       let blob: Blob
-      if ((format === 'pdf' || format === 'png') && !(await confirmExportFonts(doc)))
+      let file = `${name}.${format}`
+      if (['pdf', 'png', 'zip', 'handouts'].includes(format) && !(await confirmExportFonts(doc)))
         throw new DOMException('Export cancelled', 'AbortError')
       // a long deck reports each page, which keeps the workspace control's request alive
+      const onProgress = (done: number, total: number) => options?.onProgress?.({ done, total })
       if (format === 'pdf')
-        blob = await (
-          await import('./export/pdf')
-        ).exportPdf(doc, {
-          onProgress: (done, total) => options?.onProgress?.({ done, total }),
-        })
+        blob = await (await import('./export/pdf')).exportPdf(doc, { onProgress })
       else if (format === 'png') {
         const page = doc.pages[editor.pageIndex]!
         blob = await (
@@ -592,12 +606,44 @@ export async function mountEditor(
           format: 'png',
           number: editor.pageIndex + 1,
         })
+      } else if (format === 'zip') {
+        const [{ rasterizePage, pictureFonts }, { zipPictures }] = await Promise.all([
+          import('./export/rasterize'),
+          import('./export/images'),
+        ])
+        const fonts = pictureFonts()
+        const pictures: Blob[] = []
+        for (const [i, page] of doc.pages.entries()) {
+          pictures.push(
+            await rasterizePage(page, doc.width, pageHeight(doc, page), {
+              format: 'png',
+              number: i + 1,
+              fonts,
+            }),
+          )
+          onProgress(i + 1, doc.pages.length)
+        }
+        blob = await zipPictures(name, 'png', pictures)
+        file = `${name}-png.zip`
+      } else if (format === 'handouts' && resolveKind(doc) === 'deck') {
+        blob = await (
+          await import('./export/handouts')
+        ).exportHandouts(doc, { label: (n) => t('Slide {n}', { n }), onProgress })
+        file = `${name}-handouts.docx`
+      } else if (format === 'pptx' && context.toPptx && toSlides(doc)) {
+        const { slidesOfOneSize } = await import('./export/pptx-pages')
+        const { bytes } = await context.toPptx(slidesOfOneSize(doc))
+        blob = new Blob([bytes.slice()], { type: PPTX_MIME })
+      } else if (format === 'docx' && resolveKind(doc) === 'design') {
+        // the document's fonts first (docs/spec/design-docx-export.md)
+        await ensureDocumentFonts(doc)
+        blob = await (await import('./export/docx')).exportDocx(doc, { onProgress })
       } else throw new Error(`Unknown export format: ${format}`)
       return {
         id: crypto.randomUUID(),
-        name: `${name}.${format}`,
+        name: file,
         bytes: new Uint8Array(await blob.arrayBuffer()),
-        mimeType: format === 'pdf' ? 'application/pdf' : 'image/png',
+        mimeType: blob.type || 'application/octet-stream',
         lastModified: Date.now(),
       }
     },

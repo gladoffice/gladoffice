@@ -16,14 +16,17 @@ import {
   SCENE_CHECKS,
   sceneGuideIndex,
   sceneOpCatalogBody,
+  sceneModellingGuide,
   sceneOpsGuide,
   type ModelLibrary,
   type ModelLibraryHit,
   type RecipeLoader,
   type SceneIssue,
 } from '../../../scene3d-core/src/agent/index'
+import { dracoFiles } from '../../../scene3d-core/src/io/decoders'
 import type { IssueDraft } from '../check'
 import { withFingerprint, type OpCatalog } from '../op-catalog'
+import { dracoDecoderFiles } from '../resources'
 import { CliError, EXIT } from '../result'
 
 /** the files `model3d read` and `model3d check` open; `apply` and `create` write GLB */
@@ -74,6 +77,8 @@ export function cliLibrary(): ModelLibrary | undefined {
 }
 
 export async function openScene(bytes: Uint8Array, path: string): Promise<SceneDoc> {
+  // three's own relative URLs do not reach the decoder from a bundled chunk
+  Object.assign(dracoFiles, dracoDecoderFiles())
   try {
     return await SceneDoc.open(
       bytes,
@@ -90,24 +95,6 @@ export async function openScene(bytes: Uint8Array, path: string): Promise<SceneD
   }
 }
 
-/**
- * The scene as GLB. three.js's exporter reads its blobs with the global FileReader; once
- * another command has installed jsdom (src/dom.ts), that is jsdom's, which refuses Node's
- * Blob. For the save, the global is taken away so the core puts its Node reader there, and
- * then jsdom's is put back.
- */
-export async function saveScene(doc: SceneDoc): Promise<Uint8Array> {
-  const g = globalThis as { FileReader?: unknown }
-  const dom = Object.getOwnPropertyDescriptor(g, 'FileReader')
-  if (!dom?.configurable) return doc.save()
-  delete g.FileReader
-  try {
-    return await doc.save()
-  } finally {
-    Object.defineProperty(g, 'FileReader', dom)
-  }
-}
-
 export function newScene(): SceneDoc {
   return SceneDoc.create(sceneRecipes.build ? { buildRecipe: sceneRecipes.build } : {})
 }
@@ -118,10 +105,11 @@ export function sceneOpCatalog(): OpCatalog {
   return catalog
 }
 
-/** `guide 3d` (the topics), `guide 3d ops` or `guide 3d animation` (a group's operations) */
+/** `guide 3d` (the topics), `guide 3d ops`, `animation` or `modelling` (a group's operations) */
 export function sceneGuideText(group?: string): string {
   if (!group) return sceneGuideIndex()
-  return group === 'animation' ? sceneAnimationGuide() : sceneOpsGuide()
+  if (group === 'animation') return sceneAnimationGuide()
+  return group === 'modelling' ? sceneModellingGuide() : sceneOpsGuide()
 }
 
 /** `guide 3d recipe|gallery`: the texts of `./recipe`, loaded on use */

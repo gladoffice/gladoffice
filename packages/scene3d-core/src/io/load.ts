@@ -30,6 +30,7 @@ import {
   outsideFiles,
   requires,
 } from './gltf'
+import { filePicture, pictureTexture, readPictures } from './pictures'
 
 export interface LoadedModel {
   object: Object3D
@@ -82,16 +83,24 @@ export async function loadModel(
   return loadGltf(bytes, buffer, options)
 }
 
-/** in place of three's KTX2 reader where nothing transcodes: each KTX2 texture blank */
+/**
+ * in place of three's KTX2 reader where nothing transcodes: each KTX2 texture blank, its
+ * picture kept as bytes when it is inside the file (written back unchanged, pictures.ts)
+ */
 const blankKtx2 = (parser: GLTFParser) => ({
   name: 'KHR_texture_basisu',
   loadTexture(index: number) {
     const json = parser.json as GltfJson
-    if (json.textures?.[index]?.extensions?.KHR_texture_basisu?.source === undefined) return null
-    const texture = new Texture()
-    texture.flipY = false
-    parser.associations.set(texture, { textures: index })
-    return Promise.resolve(texture)
+    const source = json.textures?.[index]?.extensions?.KHR_texture_basisu?.source
+    if (source === undefined) return null
+    return filePicture(parser, source).then((picture) => {
+      const texture = picture
+        ? pictureTexture({ ...picture, mimeType: 'image/ktx2' })
+        : new Texture()
+      texture.flipY = false
+      parser.associations.set(texture, { textures: index })
+      return texture
+    })
   },
 })
 
@@ -112,7 +121,7 @@ async function loadGltf(
     if (!missing.includes(url)) missing.push(url)
     return BLANK
   })
-  const loader = new GLTFLoader(manager)
+  const loader = new GLTFLoader(manager).register(readPictures)
   const { renderer } = options
   // KTX2 is transcoded for a renderer; without one its pictures are left blank and named
   const names = neededDecoders(json).filter((decoder) => decoder !== 'KTX2' || renderer)

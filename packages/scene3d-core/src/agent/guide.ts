@@ -2,11 +2,12 @@
 /**
  * The scene guide (docs/spec/scene3d.md, AI and outside agents): the topics `ops` (the
  * scene's operations with their usage and fields), `animation` (the keys, clips and
- * duration), `recipe` (the recipe authoring guide
+ * duration), `modelling` (`mesh` and `boolean`, with the mesh tools' usage), `recipe` (the recipe authoring guide
  * of `./recipe`) and `gallery` (the built-in recipes and their parameters).
  */
 import { didYouMean, opGroupTopics, type GuideTopic } from '@gladoffice/platform/op-catalog'
 import type { Recipe } from '../doc/types'
+import { MESH_USAGE } from '../mesh/usage'
 import { sceneOpCatalogBody, type SceneOpGroup } from './catalog'
 
 /** what the agent needs of `./recipe`; tests and the CLI may inject one */
@@ -37,6 +38,10 @@ export const SCENE_GUIDE_TOPICS = [
     summary: 'animation: keys of the scene clip, model clips, duration and frame rate',
   },
   {
+    name: 'modelling',
+    summary: "modelling: edits of a node's mesh (extrude, bevel, loop cut…) and boolean",
+  },
+  {
     name: 'recipe',
     summary: 'the recipe format for parametric objects: parameters, parts, expressions, CSG',
   },
@@ -61,6 +66,21 @@ const ANIMATION_INTRO = [
   "A model file's own clips (c1, c2, …) play as they are: trim, loop, speed, play or remove them with clip and clipRemove; their keys are not edited.",
   'model3d_read reports the animation compactly (duration, fps, model clips, tracks with their key counts); model3d_read with keys "<node id>" gives that node\'s keys in full.',
 ]
+
+const MODELLING_INTRO = [
+  "Modelling edits a node's polygon mesh: one mesh operation is one tool on the selection it names, one undo step. A primitive or a recipe becomes a plain mesh (a model node) first, in the same step: its sizes or parameters no longer apply. A model's meshes are its parts, numbered from 0.",
+  'A selection is { mode: "vertex", verts: [...] }, { mode: "edge", edges: [[a, b], ...] } or { mode: "face", faces: [...] }, by the vertex and face numbers of the mesh as it is now; a tool\'s new elements are numbered after the old ones. A refused edit names the reason and the tool\'s usage.',
+  'boolean joins b to a, cuts it from a or intersects them; a keeps the result as one mesh and b is removed.',
+]
+
+/** `modelling`: how mesh edits work, the mesh tools' usage, then each modelling operation */
+export const sceneModellingGuide = (): string =>
+  groupGuide('modelling', [
+    ...MODELLING_INTRO,
+    '',
+    'Mesh tools (edit):',
+    ...Object.values(MESH_USAGE).map((usage) => `  ${usage}`),
+  ])
 
 /** one group's text: the intro, its usage lines, then each operation's note, fields and examples */
 function groupGuide(group: SceneOpGroup, intro: string[]): string {
@@ -130,7 +150,9 @@ export function sceneGuideTopics(): GuideTopic[] {
         ? sceneOpsGuide
         : t.name === 'animation'
           ? sceneAnimationGuide
-          : () => `Read with guide {"topic": "${t.name}"}.`,
+          : t.name === 'modelling'
+            ? sceneModellingGuide
+            : () => `Read with guide {"topic": "${t.name}"}.`,
   }))
 }
 
@@ -143,6 +165,7 @@ export async function sceneGuide(
   try {
     if (name === 'ops') return { output: sceneOpsGuide() }
     if (name === 'animation') return { output: sceneAnimationGuide() }
+    if (name === 'modelling') return { output: sceneModellingGuide() }
     if (name === 'recipe') return { output: await recipeGuideText(recipes) }
     if (name === 'gallery') return { output: await galleryGuideText(recipes) }
   } catch (error) {

@@ -26,6 +26,7 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 export const SOURCES = [
   'apps/code/src/i18n/zh.ts',
   'apps/music/src/i18n/zh.ts',
+  'apps/scene3d/src/locales/zh.ts',
   'apps/svg/src/i18n/zh.ts',
   'packages/music-library/src/i18n/zh.ts',
   'apps/pdf/src/locales/zh.json',
@@ -60,10 +61,30 @@ export const SOURCES = [
  */
 export const OPTIONAL_SOURCES = ['apps/styles-site/src/guides/zh.json']
 
+/**
+ * Interface dictionaries whose zh file comes with their first translation (the viewers
+ * and the Audio editor, docs/spec/viewers.md): generated like OPTIONAL_SOURCES once
+ * there, with the interface word fixes of SOURCES
+ */
+export const OPTIONAL_UI_SOURCES = [
+  'packages/ebook/src/locales/zh.ts',
+  'packages/viewer-archive/src/locales/zh.ts',
+  'packages/viewer-font/src/locales/zh.ts',
+  'packages/viewer-hex/src/locales/zh.ts',
+  'packages/viewer-email/src/locales/zh.ts',
+  'packages/viewer-calendar/src/locales/zh.ts',
+  'packages/viewer-notebook/src/locales/zh.ts',
+  'packages/viewer-video/src/locales/zh.ts',
+  'packages/viewer-model/src/locales/zh.ts',
+  'apps/audio/src/locales/zh.ts',
+]
+
 export const README = ['docs/i18n/README.zh-CN.md', 'docs/i18n/README.zh-TW.md']
 
 /** Limits an override to the interface dictionaries: never template text, names or search terms */
-const UI = { test: (path) => SOURCES.includes(path) }
+const UI = {
+  test: (path) => SOURCES.includes(path) || OPTIONAL_UI_SOURCES.includes(path),
+}
 
 /**
  * Keys whose word for a slide names the whole presentation, which Taiwan calls by another
@@ -498,7 +519,9 @@ const targetOf = (source) => source.replace(/zh\.(ts|json)$/, 'zh-TW.$1')
 
 /** [target path, generated text] for every generated file */
 export function generated() {
-  const present = OPTIONAL_SOURCES.filter((source) => existsSync(join(ROOT, source)))
+  const present = [...OPTIONAL_UI_SOURCES, ...OPTIONAL_SOURCES].filter((source) =>
+    existsSync(join(ROOT, source)),
+  )
   const out = [...SOURCES, ...present].map((source) => {
     const text = readFileSync(join(ROOT, source), 'utf8')
     return [

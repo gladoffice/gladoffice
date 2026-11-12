@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// docs/spec/editors.md, PDF ribbon and adding pages: Extract images and Select picking images.
+// docs/spec/editors.md, PDF ribbon and adding pages: Extract images and Select picking images;
+// docs/spec/conversions.md, 8. PDF: pictures the browser does not draw become pages.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { imagesToPdf } from '../../apps/pdf/src/engine/convert'
-import { fallbackFileApis } from './helpers'
-import { openPdf } from './pdf-helpers'
+import { editor, fallbackFileApis, saveDownload } from './helpers'
+import { inspectPdf, openPdf } from './pdf-helpers'
 
 const PNG_SIG = [0x89, 0x50, 0x4e, 0x47]
 
@@ -123,4 +124,65 @@ test('PDF Save image as saves a picture whose menu item lies over empty paper', 
     .poll(() => page.evaluate(() => (window as Window & { __saved?: unknown[] }).__saved))
     .toEqual([{ name: 'page1-image1.png', size: expect.any(Number) }])
   await expect(outline).toBeVisible()
+})
+
+/** An uncompressed RGB baseline TIFF of one colour (little-endian, one strip). */
+function solidTiff(w: number, h: number, rgb: [number, number, number]): Buffer {
+  const entries: [number, number, number, number][] = [
+    // tag, type (3 SHORT, 4 LONG), count, value or offset
+    [256, 3, 1, w],
+    [257, 3, 1, h],
+    [258, 3, 3, 122],
+    [259, 3, 1, 1],
+    [262, 3, 1, 2],
+    [273, 4, 1, 128],
+    [277, 3, 1, 3],
+    [278, 3, 1, h],
+    [279, 4, 1, w * h * 3],
+  ]
+  const bytes = Buffer.alloc(128 + w * h * 3)
+  bytes.write('II*\0', 0, 'latin1')
+  bytes.writeUInt32LE(8, 4)
+  bytes.writeUInt16LE(entries.length, 8)
+  entries.forEach(([tag, type, count, value], i) => {
+    const at = 10 + i * 12
+    bytes.writeUInt16LE(tag, at)
+    bytes.writeUInt16LE(type, at + 2)
+    bytes.writeUInt32LE(count, at + 4)
+    if (type === 3 && count === 1) bytes.writeUInt16LE(value, at + 8)
+    else bytes.writeUInt32LE(value, at + 8)
+  })
+  for (let i = 0; i < 3; i++) bytes.writeUInt16LE(8, 122 + i * 2)
+  for (let i = 0; i < w * h; i++) bytes.set(rgb, 128 + i * 3)
+  return bytes
+}
+
+test('a TIFF picture becomes a PDF page', async ({ page }, info) => {
+  const original = await openPdf(page)
+  await original.getByTestId('home-combine').click()
+  const dialog = original.getByTestId('add-files-dialog')
+  await dialog.getByTestId('add-files-remove').click()
+  const chooser = page.waitForEvent('filechooser')
+  await dialog.getByTestId('add-files-choose').click()
+  await (
+    await chooser
+  ).setFiles({
+    name: 'scan.tiff',
+    mimeType: 'image/tiff',
+    buffer: solidTiff(60, 30, [200, 30, 30]),
+  })
+  await expect(dialog.getByTestId('add-files-row')).toHaveCount(1)
+  await dialog.getByTestId('add-files-submit').click()
+  await expect(page.locator('.tab')).toHaveCount(2)
+  const made = await editor(page, 'pdf')
+  await expect(made.getByTestId('page-count')).toContainText('1')
+  const saved = await saveDownload(page, info, 'scan.pdf')
+  await inspectPdf(saved.bytes, (doc) => {
+    expect(doc.pageCount).toBe(1)
+    // the picture's own shape, at 96 dpi: 60 × 30 pixels are 45 × 22.5 points
+    expect(doc.pageInfo(0).width).toBeCloseTo(45, 0)
+    expect(doc.pageInfo(0).height).toBeCloseTo(22.5, 0)
+    const page0 = doc.page(0)
+    expect(doc.m.FPDFPage_CountObjects(page0)).toBe(1)
+  })
 })

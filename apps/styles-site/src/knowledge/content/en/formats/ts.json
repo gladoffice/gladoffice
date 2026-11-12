@@ -1,0 +1,134 @@
+{
+  "title": "TS file: TypeScript code or a video, and how to tell | GladOffice",
+  "description": "A .ts file is usually TypeScript source code, but it can also be an MPEG transport stream video. Learn which one you have and open TypeScript in your browser.",
+  "h1": "TS",
+  "name": "TypeScript",
+  "lead": "TypeScript is JavaScript with types. A `.ts` file is its source code as text, and a compiler turns it into JavaScript.",
+  "facts": [
+    {
+      "label": "Extensions",
+      "value": "`.ts`, `.tsx`",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Microsoft, first released in 2012",
+      "src": [
+        "general: TypeScript history, typescriptlang.org"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Source code as plain text",
+      "src": [
+        "general: TypeScript documentation"
+      ]
+    },
+    {
+      "label": "Same extension",
+      "value": "MPEG transport stream video (`.ts`), a binary file",
+      "src": [
+        "general: ISO/IEC 13818-1 (MPEG-2 Systems)"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a TS file is",
+      "paragraphs": [
+        "TypeScript adds type annotations, interfaces and enums to JavaScript. Tools such as `tsc` check the types and remove them, so the result runs wherever JavaScript runs. `.tsx` files hold TypeScript with JSX tags, as React components use.",
+        "The same extension is used for MPEG transport stream video, the format of TV broadcasts and of many recorders and streaming downloads. A video `.ts` file is binary, often hundreds of megabytes, while a TypeScript file is short readable text."
+      ],
+      "src": [
+        "general: TypeScript documentation, typescriptlang.org; ISO/IEC 13818-1"
+      ]
+    },
+    {
+      "h2": "What Code & Text does with TypeScript",
+      "list": [
+        {
+          "text": "Shows the code with TypeScript highlighting; `.tsx` files get JSX highlighting too. The code is not compiled or run.",
+          "src": [
+            "apps/code/src/languages.ts loadSyntax typescript jsx"
+          ]
+        },
+        {
+          "text": "Matches and closes brackets, indents with the Tab key, and offers Find and Replace with regular expressions and Go to line.",
+          "src": [
+            "apps/code/src/CodeEditor.svelte bracketMatching, closeBrackets, indentWithTab",
+            "apps/code/src/strings.ts searchRegexp, goToLine"
+          ]
+        },
+        {
+          "text": "Keeps the line endings and the encoding of a UTF-8 or UTF-16 file; a file in an older encoding is saved as UTF-8 unless you pick its encoding under Save with encoding. An unchanged file is saved byte for byte.",
+          "src": [
+            "docs/spec/conversions.md §1",
+            "docs/spec/editors.md › Code & Text › Saving"
+          ]
+        },
+        {
+          "text": "Refuses a `.ts` file that is not text, such as a transport stream video, with the message that it is not a text file.",
+          "src": [
+            "apps/code/src/strings.ts notText",
+            "docs/spec/editors.md › Code & Text › Acceptance binary files are refused"
+          ]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Opens and saves TypeScript source with highlighting. Video `.ts` files are refused.",
+      "src": [
+        "apps/web/src/file-kind.ts editors code",
+        "apps/code/src/strings.ts notText"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why does my .ts video not open?",
+      "a": "GladOffice treats `.ts` as TypeScript. A transport stream video is binary, so Code & Text says it is not a text file. The [Video app](apps/video) does not open `.ts` video; convert it to MP4 with a video tool first.",
+      "src": [
+        "apps/web/src/file-kind.ts editors code, video",
+        "apps/code/src/strings.ts notText"
+      ]
+    },
+    {
+      "q": "How can I tell whether a .ts file is code or video?",
+      "a": "Look at its size and contents. TypeScript is small text with words such as `import`, `function` or `interface`; a video is usually large and looks like random bytes in a text editor.",
+      "src": [
+        "general: TypeScript documentation; ISO/IEC 13818-1"
+      ]
+    },
+    {
+      "q": "Can I compile TypeScript in GladOffice?",
+      "a": "No. Code & Text edits and highlights the source but does not compile or run it.",
+      "src": [
+        "apps/code/src/languages.ts",
+        "apps/code/src/CodeEditor.svelte"
+      ]
+    },
+    {
+      "q": "What is a .tsx file?",
+      "a": "TypeScript with JSX, the HTML-like tags of React components. Code & Text opens it with TypeScript and JSX highlighting.",
+      "src": [
+        "apps/code/src/languages.ts loadSyntax jsx",
+        "general: TypeScript handbook, JSX"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "formats/js",
+    "formats/json",
+    "formats/html",
+    "formats/mp4",
+    "apps/text"
+  ]
+}

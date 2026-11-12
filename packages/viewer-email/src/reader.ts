@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The message as the agent reads it (docs/spec/viewers.md, AI): its headers, its body as
+ * text and its attachments by name, type and size, never their bytes. DOM-free but for a
+ * message with only an HTML body, whose text the browser takes out. Loaded with the first
+ * agent call.
+ */
+import type { ViewerReader } from '@gladoffice/viewer-kit'
+import type { Message } from './message'
+
+const PARTS = ['headers', 'body', 'attachments']
+
+export function emailReader(message: Message): ViewerReader {
+  const headers = {
+    subject: message.subject,
+    from: message.from,
+    to: message.to,
+    ...(message.cc ? { cc: message.cc } : {}),
+    date: message.date,
+    ...(message.sent ? { sent: message.sent.toISOString() } : {}),
+  }
+  return {
+    async info() {
+      return {
+        subject: message.subject,
+        from: message.from,
+        date: message.date,
+        attachments: message.attachments.length,
+        parts: PARTS,
+      }
+    },
+    async read({ part = 'body' }) {
+      if (part === 'headers') return { data: headers }
+      if (part === 'attachments')
+        return {
+          data: message.attachments.map(({ name, mimeType, bytes }) => ({
+            name,
+            type: mimeType,
+            size: bytes.byteLength,
+          })),
+        }
+      if (part === 'body') {
+        if (message.text !== undefined || !message.html) return { text: message.text ?? '' }
+        const { htmlText } = await import('./sanitize')
+        return { text: htmlText(message.html) }
+      }
+      throw new Error(`Unknown part "${part}"; the parts are ${PARTS.join(', ')}.`)
+    },
+  }
+}

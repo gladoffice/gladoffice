@@ -36,6 +36,7 @@
     "@gladoffice/viewer-calendar": "*",
     "@gladoffice/viewer-email": "*",
     "@gladoffice/viewer-font": "*",
+    "@gladoffice/viewer-hex": "*",
     "@gladoffice/viewer-model": "*",
     "@gladoffice/viewer-notebook": "*",
     "@gladoffice/viewer-video": "*",

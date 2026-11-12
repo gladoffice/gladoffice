@@ -139,7 +139,7 @@ it("File New opens a blank document of the tab's kind; Open with reopens and rem
   expect(workspace.workspace.tabs.at(-1)).toMatchObject({ kind: 'sheets', file: undefined })
 })
 
-it('File New in a video tab makes a new blank video', async () => {
+it('File New in a video tab makes a new blank video, and New from template opens video templates', async () => {
   // a video is a design document; New makes another 16:9 video (video.md, 2)
   const video = workspace.createTab('design', undefined, undefined, true, undefined, {
     kind: 'video',
@@ -147,7 +147,7 @@ it('File New in a video tab makes a new blank video', async () => {
     height: 1080,
   })
   const context = await mount(video)
-  expect(workspace.fileMenuState(video)).toEqual({ fromTemplate: false, openWith: [] })
+  expect(workspace.fileMenuState(video)).toEqual({ fromTemplate: true, openWith: [] })
   context.request!('new')
   await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(2))
   expect(workspace.workspace.tabs[1]).toMatchObject({
@@ -157,6 +157,9 @@ it('File New in a video tab makes a new blank video', async () => {
     title: 'untitled_movie',
     blank: { kind: 'video', width: 1920, height: 1080 },
   })
+  // New from template: the gallery on the video category, over Home
+  context.request!('new-from-template')
+  await vi.waitFor(() => expect(ui.templateLink).toEqual({ params: 'category=video' }))
 })
 
 it("Home's Open with opens a recent file in the chosen editor and remembers it", async () => {
