@@ -1034,6 +1034,23 @@ stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpa
   `describeMesh(mesh)` (`describeGeometry(geometry)`) gives the counts, faces by corner
   count, bounds, whether it is closed, the boundary edges and V − E + F, for the AI. The
   AI can use the same tools.
+- **Overlay** (`src/view/edit-overlay.ts`, `EditOverlay`; `SceneView.editOverlay()` imports it
+  the first time edit mode opens, so neither the viewer nor the editor's first open holds
+  it): over the document it draws the edited part's vertices (points, in vertex mode),
+  edges (line segments) and selected faces (tinted), in the accent colour (the view's
+  `accent` token) when selected and `--text-muted` otherwise. What the camera cannot see
+  is left out: faces turned away, and the vertices and edges only they use; the overlay
+  draws without the depth test, so lines never fight with the surface. `show(object,
+mesh, selection)` shows a mesh (null hides it); `pick(x, y, mode)` gives the vertex or
+  edge nearest a canvas point within 8 pixels, or the nearest face under it;
+  `projectedPoints()` gives what `boxSelect` takes; `onDrag(listener)` puts the view's
+  own gizmo (the editor's Move, Rotate or Scale tool) on a handle at the selection's
+  centre, and reports each drag as the 16 numbers of one matrix in the part's space
+  (`done` at its end); the view routes that handle's drags to the overlay and not to
+  `onTransform`. The parts without a renderer (`projectVertices`, `frontFaces`,
+  `frontVertices`, `frontEdges`, `nearestVertex`, `nearestEdge`, `faceAt`,
+  `pickElement`, `pickSelection`, `dragMatrix`) are exported and tested in Node
+  (`tests/view-edit.test.ts`).
 - **Limits.** Edit mode opens meshes up to 200,000 triangles; a larger one says so, and
   no tool makes a mesh larger than that. Loop cut, extrude and bevel on a 50,000-face
   mesh take well under a second.
