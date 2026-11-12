@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Batch pictures (docs/spec/conversions.md, 4): several picture files converted, resized
+ * Batch images (docs/spec/conversions.md, 4): several picture files converted, resized
  * and compressed one at a time, then packed into one ZIP. The codecs are passed in (the
  * editor's own, from `../convert`, in the app), so this runs without a canvas in tests.
  */
@@ -166,7 +166,7 @@ export async function convertPictures(
   return result
 }
 
-/** what is exported: one ZIP `pictures.zip` (stored: pictures are compressed already), one file as itself, or nothing */
+/** what is exported: one ZIP `images.zip` (stored: images are compressed already), one file as itself, or nothing */
 export async function batchOutput(files: readonly BatchFile[]): Promise<BatchFile | null> {
   if (files.length === 0) return null
   if (files.length === 1) return files[0]!
@@ -174,7 +174,7 @@ export async function batchOutput(files: readonly BatchFile[]): Promise<BatchFil
   const entries: Record<string, Uint8Array> = {}
   for (const f of files) entries[f.name] = f.bytes
   return {
-    name: 'pictures.zip',
+    name: 'images.zip',
     bytes: zipSync(entries, { level: 0 }),
     mimeType: 'application/zip',
   }

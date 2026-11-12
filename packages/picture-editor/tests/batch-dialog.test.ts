@@ -102,7 +102,7 @@ describe('batch dialog', () => {
     const [file] = exportFile.mock.calls[0] as unknown as [
       { name: string; bytes: Uint8Array; mimeType: string },
     ]
-    expect(file.name).toBe('pictures.zip')
+    expect(file.name).toBe('images.zip')
     expect(file.mimeType).toBe('application/zip')
     const entries = unzipSync(file.bytes)
     expect(Object.keys(entries)).toEqual(['a.webp', 'b.webp'])

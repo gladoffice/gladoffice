@@ -65,7 +65,7 @@ test('Batch convert turns two PNG files into a ZIP of WebP files', async ({
   const next = page.waitForEvent('download')
   await dialog.locator('[data-pe-batch-run]').click()
   const download = await next
-  expect(download.suggestedFilename()).toBe('pictures.zip')
+  expect(download.suggestedFilename()).toBe('images.zip')
   const entries = unzipSync(new Uint8Array(readFileSync((await download.path())!)))
   expect(Object.keys(entries)).toEqual([`red.${target}`, `blue.${target}`])
   for (const bytes of Object.values(entries)) {

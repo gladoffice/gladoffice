@@ -472,7 +472,7 @@ such a file is first opened or saved; the first bytes decide, not the name.
   name and its format; it is not reopened on the icon (which is at most 256 px). The same
   holds for any Save As target that cannot hold the picture at its size; Export frames is
   an export already. Acceptance: `Save As ICO writes the icon and leaves the picture and
-  its tab as they were`. **BMP out:** 32-bit BGRA
+its tab as they were`. **BMP out:** 32-bit BGRA
   (`BITMAPV4HEADER`), uncompressed. Our own code (`formats/ico.ts`, `formats/bmp.ts`); a BMP
   or ICO file now saves in its own format.
 - **GIF in as frames:** an animated GIF opens with each frame as a layer (the frames
@@ -488,7 +488,7 @@ such a file is first opened or saved; the first bytes decide, not the name.
   stepped halving when shrinking below half) through the step that changes the picture's
   size. One undo step. The dialog loads on use.
 - OpenEXR and Radiance HDR come later. Batch convert, resize and compress is the conversions
-  work (conversions.md, Batch pictures), built on these exports.
+  work (conversions.md, Batch images), built on these exports.
 - The Image kind's file pickers and the system file handlers list the new types (shell.md,
   Files; the manifest).
 
@@ -688,7 +688,7 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
   `irot` and `imir` in the order the file lists them, a camera RAW preview's EXIF
   orientation; where the browser decodes (JPEG, Safari's HEIC) it already does.
   Acceptance: `a TIFF is turned as its Orientation tag says`, `a HEIC is rotated and
-  mirrored as its irot and imir say, once`.
+mirrored as its irot and imir say, once`.
 - **PSD** (ag-psd, MIT) opens as its layers with their names, visibility and opacity, each
   placed at its offset on a layer the size of the picture; a group's layers open in its
   place. Since the full picture editor (2026-11-12; Full picture editor, Layer model)
