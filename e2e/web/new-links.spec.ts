@@ -64,17 +64,17 @@ test('a new link typed in the address bar opens a document in the open app', asy
 
 test('an unknown /new type opens Home', async ({ page }) => {
   await page.goto('/new/nothing')
-  await expect(page.locator('.create-card')).toHaveCount(9)
+  await expect(page.locator('.create-card')).toHaveCount(11)
   await expect(page).toHaveURL(/\/#\/home$/)
   await expect(page.locator('.tab')).toHaveCount(0)
   // html is no alias any more
   await page.goto('/new/html')
-  await expect(page.locator('.create-card')).toHaveCount(9)
+  await expect(page.locator('.create-card')).toHaveCount(11)
   await expect(page.locator('.tab')).toHaveCount(0)
 })
 
 test('/new opens Home', async ({ page }) => {
   await page.goto('/new')
-  await expect(page.locator('.create-card')).toHaveCount(9)
+  await expect(page.locator('.create-card')).toHaveCount(11)
   await expect(page.locator('.tab')).toHaveCount(0)
 })
