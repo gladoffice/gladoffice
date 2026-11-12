@@ -212,6 +212,20 @@ function stalePictures(state: EditorState): { pos: number; node: PmNode; job: st
   return out
 }
 
+/** the position of the 3D picture whose DOM holds `target`, or null */
+function model3dPictureAt(view: EditorView, target: EventTarget | null): number | null {
+  if (!(target instanceof Element)) return null
+  let found: number | null = null
+  view.state.doc.descendants((node, pos) => {
+    if (found !== null) return false
+    if (!isModel3dPicture(node)) return true
+    const dom = view.nodeDOM(pos)
+    if (dom && dom.contains(target)) found = pos
+    return false
+  })
+  return found
+}
+
 /**
  * Stale posters drawn again (docs/spec/docs-model3d.md, The 3D picture): after a resize, a
  * camera set by the AI or the CLI, a new model. The new poster makes no undo step. Without
@@ -258,20 +272,26 @@ export const Model3dPictures = Extension.create<{
     return [
       new Plugin({
         key: refreshKey,
-        props: {
-          handleDoubleClickOn(view, _pos, node, nodePos) {
-            if (!onTurn || !view.editable || !isModel3dPicture(node)) return false
-            onTurn(nodePos)
-            return true
-          },
-        },
         view(view) {
           queueMicrotask(() => {
             if (!view.isDestroyed) refresh(view)
           })
+          // a double click on the picture: the picture's own node view keeps mouse presses
+          // from ProseMirror (its handles), so the double click is read from the DOM
+          const dblclick = (event: MouseEvent) => {
+            if (!onTurn || !view.editable) return
+            const pos = model3dPictureAt(view, event.target)
+            if (pos === null) return
+            event.preventDefault()
+            onTurn(pos)
+          }
+          view.dom.addEventListener('dblclick', dblclick)
           return {
             update(next, prev) {
               if (next.state.doc !== prev.doc) refresh(next)
+            },
+            destroy() {
+              view.dom.removeEventListener('dblclick', dblclick)
             },
           }
         },
