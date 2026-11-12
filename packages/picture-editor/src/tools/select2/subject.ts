@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: Apache-2.0
+// Select subject (docs/spec/picture-editor.md, More selection tools): the Remove background
+// model (the shared cut-out's worker, loaded on first use as Remove background loads it)
+// finds the subject in the visible picture, and its mask becomes the selection. The picture
+// does not change. Like Remove background's dialog, the model sees at most 2048 px on the
+// longer side; the mask is scaled back up to the picture.
+import { fitInto, type Pixels } from '../../pixels'
+import type { ToolContext } from '../context'
+
+/** the longest side the model is given, as Remove background's dialog does */
+const MAX_SIDE = 2048
+
+/** a `width` × `height` mask scaled (bilinear) to `toWidth` × `toHeight` */
+function scaleMask(mask: Uint8ClampedArray, width: number, height: number, toWidth: number, toHeight: number) {
+  if (width === toWidth && height === toHeight) return Uint8Array.from(mask)
+  const out = new Uint8Array(toWidth * toHeight)
+  const kx = width / toWidth
+  const ky = height / toHeight
+  for (let y = 0; y < toHeight; y++) {
+    const sy = Math.min(height - 1, Math.max(0, (y + 0.5) * ky - 0.5))
+    const y0 = Math.floor(sy)
+    const y1 = Math.min(height - 1, y0 + 1)
+    const fy = sy - y0
+    for (let x = 0; x < toWidth; x++) {
+      const sx = Math.min(width - 1, Math.max(0, (x + 0.5) * kx - 0.5))
+      const x0 = Math.floor(sx)
+      const x1 = Math.min(width - 1, x0 + 1)
+      const fx = sx - x0
+      const top = mask[y0 * width + x0]! * (1 - fx) + mask[y0 * width + x1]! * fx
+      const bottom = mask[y1 * width + x0]! * (1 - fx) + mask[y1 * width + x1]! * fx
+      out[y * toWidth + x] = Math.round(top * (1 - fy) + bottom * fy)
+    }
+  }
+  return out
+}
+
+export async function selectSubject(ctx: ToolContext): Promise<void> {
+  if (ctx.busy) return
+  const { doc } = ctx
+  const { width, height } = doc
+  ctx.busy = true
+  ctx.notice(ctx.t('selectSubjectBusy'))
+  try {
+    const k = Math.min(1, MAX_SIDE / Math.max(width, height))
+    const picture: Pixels =
+      k < 1
+        ? fitInto(ctx.snapshot(), Math.max(1, Math.round(width * k)), Math.max(1, Math.round(height * k)))
+        : ctx.snapshot()
+    const { findSubject } = await import('@gladoffice/cutout/subject')
+    const found = await findSubject(picture)
+    // the picture's size changed meanwhile (an undone crop): the mask no longer fits
+    if (doc.width !== width || doc.height !== height) return ctx.notice('')
+    ctx.select(scaleMask(found, picture.width, picture.height, width, height), 'replace')
+    ctx.notice('')
+  } catch {
+    ctx.notice(ctx.t('selectSubjectFailed'))
+  } finally {
+    ctx.busy = false
+  }
+}

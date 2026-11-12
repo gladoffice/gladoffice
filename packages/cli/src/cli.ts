@@ -13,7 +13,8 @@ import { designCommand } from './commands/design'
 import { guideCommand } from './commands/guide'
 import { mergeCommand } from './commands/merge'
 import { musicCommand } from './commands/music'
-import { sceneCommand } from './commands/scene'
+import { model3dCommand } from './commands/model3d'
+import { svgCommand } from './commands/svg'
 import { infoCommand } from './commands/info'
 import { mcpCommand } from './commands/mcp'
 import { liveCommand } from './commands/live'
@@ -64,7 +65,8 @@ export function defaultRegistry(): CommandRegistry {
     .register(designCommand)
     .register(textCommand)
     .register(musicCommand)
-    .register(sceneCommand)
+    .register(model3dCommand)
+    .register(svgCommand)
     .register(mergeCommand)
     .register(pdfCommand)
     .register(renderCommand)

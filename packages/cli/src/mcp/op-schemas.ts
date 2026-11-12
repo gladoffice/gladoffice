@@ -19,7 +19,7 @@ import { mcpSchemasPath } from '../resources'
  */
 
 // The compaction is shared with the in-app agent catalogs (packages/platform/src/op-catalog.ts).
-export { compactSchema, DESCRIPTION_CHARS,  shortDescription }
+export { compactSchema, DESCRIPTION_CHARS, shortDescription }
 
 const SCALAR: JsonSchema = {
   anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }, { type: 'null' }],
@@ -75,7 +75,8 @@ export type TypedKey =
   | 'design-ops'
   | 'text-ops'
   | 'music-ops'
-  | 'scene-ops'
+  | 'model3d-ops'
+  | 'svg-ops'
   | 'cells'
   | 'xlsx-data'
   | 'content-pages'
@@ -100,8 +101,10 @@ export async function computeTypedSchemas(): Promise<TypedSchemas> {
     import('../commands/guide-run'),
     import('../../../artboard/src/agent/content'),
   ])
-  const [docs, sheets, slides, design, text, music, scene] = await Promise.all(
-    (['docs', 'sheets', 'slides', 'design', 'text', 'music', 'scene'] as const).map(loadCatalog),
+  const [docs, sheets, slides, design, text, music, scene, svg] = await Promise.all(
+    (['docs', 'sheets', 'slides', 'design', 'text', 'music', '3d', 'svg'] as const).map(
+      loadCatalog,
+    ),
   )
   return {
     'docs-ops': opNamesArray(docs!),
@@ -110,7 +113,8 @@ export async function computeTypedSchemas(): Promise<TypedSchemas> {
     'design-ops': opNamesArray(design!),
     'text-ops': schemaOpsArray(text!),
     'music-ops': opNamesArray(music!),
-    'scene-ops': opNamesArray(scene!),
+    'model3d-ops': opNamesArray(scene!),
+    'svg-ops': opNamesArray(svg!),
     cells: cellsSchema(),
     'xlsx-data': xlsxDataSchema(),
     'content-pages': WRITE_CONTENT_INPUT.properties.pages as unknown as JsonSchema,

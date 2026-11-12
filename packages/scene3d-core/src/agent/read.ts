@@ -2,8 +2,10 @@
 /**
  * `readScene` (docs/spec/scene3d.md, AI and outside agents): the described tree and the
  * scene settings for a model, compact: numbers rounded to 3 decimals, default transforms
- * left out, and past a node limit the rest counted with a note.
+ * left out, and past a node limit the rest counted with a note. Animation comes as the
+ * model clips and each track's key count; one node's keys in full on request.
  */
+import type { AnimKey, AnimProperty, AnimationInfo } from '../anim/types'
 import type { SceneDoc } from '../doc/doc'
 import type {
   CameraProps,
@@ -46,6 +48,40 @@ export interface ReadNode {
   children?: ReadNode[]
 }
 
+/** a model clip, without its settings at their defaults (start 0, end its length, looped, speed 1) */
+export interface ReadClip {
+  id: string
+  name: string
+  model: string | null
+  duration: number
+  start?: number
+  end?: number
+  loop?: false
+  speed?: number
+  playing: boolean
+}
+
+/** a track of the scene clip: its key count and first and last time, or its keys in full */
+export interface ReadTrack {
+  id: string
+  property: AnimProperty
+  keys: number | AnimKey[]
+  from?: number
+  to?: number
+}
+
+export interface ReadAnimation {
+  /** the scene clip's length, seconds */
+  duration: number
+  fps: number
+  /** the scene clip's name, when not "Scene" */
+  name?: string
+  /** the model clips; left out when none */
+  clips?: ReadClip[]
+  /** the scene clip's tracks; left out when none */
+  tracks?: ReadTrack[]
+}
+
 export interface SceneRead {
   scene: SceneSettings
   /** every node of the scene (or of the node read) */
@@ -55,11 +91,15 @@ export interface SceneRead {
   /** nodes past the limit, not listed */
   more?: number
   note?: string
+  /** left out for a scene without animation (no track, no model clip, the default length and rate) */
+  animation?: ReadAnimation
 }
 
 export interface ReadOptions {
   /** only this node and its children */
   node?: string
+  /** this node's tracks with every key (an unknown id throws) */
+  keys?: string
   /** nodes listed at most (default READ_NODE_LIMIT) */
   limit?: number
 }
@@ -111,7 +151,81 @@ function find(nodes: SceneNode[], id: string): SceneNode | undefined {
   return undefined
 }
 
-/** the scene for a model; throws `no node "<id>"` for an unknown `node` */
+const roundValue = (v: AnimKey['value']): AnimKey['value'] =>
+  Array.isArray(v) ? vec(v) : typeof v === 'number' ? r3(v) : v
+
+/**
+ * The animation part: the clips of the models in `ids` (all when undefined), and the tracks
+ * of those nodes with their key counts, or every key for the node `keys`.
+ */
+function animation(
+  info: AnimationInfo,
+  ids: Set<string> | undefined,
+  keys: string | undefined,
+): ReadAnimation | undefined {
+  const clips = info.clips.filter(
+    (c) => !c.scene && (!ids || (c.model !== null && ids.has(c.model))),
+  )
+  const tracks = info.tracks.filter((t) => !ids || ids.has(t.id) || t.id === keys)
+  const scene = info.clips[0]!
+  if (
+    !clips.length &&
+    !tracks.length &&
+    keys === undefined &&
+    info.duration === 5 &&
+    info.fps === 30 &&
+    scene.name === 'Scene'
+  )
+    return undefined
+  const out: ReadAnimation = { duration: r3(info.duration), fps: info.fps }
+  if (scene.name !== 'Scene') out.name = scene.name
+  if (clips.length)
+    out.clips = clips.map((c) => {
+      const clip: ReadClip = {
+        id: c.id,
+        name: c.name,
+        model: c.model,
+        duration: r3(c.duration),
+        playing: c.playing,
+      }
+      if (c.start !== 0) clip.start = r3(c.start)
+      if (Math.abs(c.end - c.duration) > 1e-6) clip.end = r3(c.end)
+      if (!c.loop) clip.loop = false
+      if (c.speed !== 1) clip.speed = r3(c.speed)
+      return clip
+    })
+  if (tracks.length)
+    out.tracks = tracks.map((t) =>
+      t.id === keys
+        ? {
+            id: t.id,
+            property: t.property,
+            keys: t.keys.map((k) => ({
+              time: r3(k.time),
+              value: roundValue(k.value),
+              ease: k.ease,
+            })),
+          }
+        : {
+            id: t.id,
+            property: t.property,
+            keys: t.keys.length,
+            from: r3(t.keys[0]!.time),
+            to: r3(t.keys[t.keys.length - 1]!.time),
+          },
+    )
+  return out
+}
+
+const subtreeIds = (nodes: SceneNode[], into = new Set<string>()): Set<string> => {
+  for (const n of nodes) {
+    into.add(n.id)
+    subtreeIds(n.children, into)
+  }
+  return into
+}
+
+/** the scene for a model; throws `no node "<id>"` for an unknown `node` or `keys` */
 export function readScene(doc: SceneDoc, options: ReadOptions = {}): SceneRead {
   const limit = Math.max(1, options.limit ?? READ_NODE_LIMIT)
   let roots = doc.describe()
@@ -159,5 +273,13 @@ export function readScene(doc: SceneDoc, options: ReadOptions = {}): SceneRead {
     read.more = nodes - listed
     read.note = `${read.more} more node(s) not listed: read one group with node "<id>"`
   }
+  if (options.keys !== undefined && !doc.node(options.keys))
+    throw new Error(`no node "${options.keys}"`)
+  const anim = animation(
+    doc.describeAnimation(),
+    options.node !== undefined ? subtreeIds(roots) : undefined,
+    options.keys,
+  )
+  if (anim) read.animation = anim
   return read
 }

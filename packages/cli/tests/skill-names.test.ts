@@ -21,11 +21,11 @@ import { tempDir } from './helpers'
 
 const REPO = resolve(__dirname, '../../..')
 const SKILL = readFileSync(join(REPO, 'skills/gladoffice/SKILL.md'), 'utf8')
-const DOMAINS: GuideDomain[] = ['docs', 'sheets', 'slides', 'design', 'text', 'music', 'scene']
+const DOMAINS: GuideDomain[] = ['docs', 'sheets', 'slides', 'design', 'text', 'music', '3d', 'svg']
 
 /** A word shaped like a tool name (as in mcp-wording.test.ts). */
 const TOOLISH =
-  /\b(?:docs|sheets?|slides|design|text|music|scene|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web|tab)_[a-z_]+\b/g
+  /\b(?:docs|sheets?|slides|design|text|music|model3d|svg|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web|tab)_[a-z_]+\b/g
 
 /** The Sheets assistant's tool names, read from its source (its module needs the app's window types). */
 function sheetsAppTools(): string[] {
@@ -109,7 +109,7 @@ describe('the skill', () => {
 
     // commands, and the subcommand word after them when the usage line has it
     for (const [, name, sub] of SKILL.matchAll(
-      /`gladoffice ([a-z][a-z-]*)(?: ([a-z][a-z-]*)(?=[\s`|\\]))?/g,
+      /`gladoffice ([a-z][a-z0-9-]*)(?: ([a-z][a-z-]*)(?=[\s`|\\]))?/g,
     )) {
       if (name === 'help') continue
       const def = registry.get(name!)

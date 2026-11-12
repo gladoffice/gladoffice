@@ -35,7 +35,8 @@ export function decodeText(bytes: Uint8Array, file: string): TextFile {
     })
   }
   const decoded = decodeBytes(bytes)
-  if (!decoded) {
+  // the reader also detects legacy encodings; the CLI writes UTF-8 only, so it edits UTF-8 only
+  if (!decoded || decoded.encoding !== 'utf-8') {
     throw new CliError(EXIT.file, `${file} is not UTF-8 text`, undefined, {
       reason: 'unsupported',
       suggestion: 'convert it to UTF-8 first (for example with iconv), then edit it',

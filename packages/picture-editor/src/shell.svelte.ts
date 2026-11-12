@@ -5,7 +5,7 @@
  */
 import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
-import { decode, encodeLayers, typeFor, type Decoded, type SaveType } from './codec'
+import { decode, encode, encodeLayers, QUALITY_START, typeFor, type Decoded, type DecodeOptions, type SaveType } from './codec'
 import { docFrom, PictureDoc } from './doc'
 import { en, stringsFor, text, uiLang } from './i18n'
 import PictureTab from './PictureTab.svelte'
@@ -21,19 +21,37 @@ const FORMATS: SaveFormat[] = [
   { id: 'tiff', extensions: ['tif', 'tiff'], mimeType: 'image/tiff' },
   { id: 'psd', extensions: ['psd'], mimeType: 'image/vnd.adobe.photoshop' },
   { id: 'gif', extensions: ['gif'], mimeType: 'image/gif', notice: 'lossy' },
+  // our own small writers (docs/spec/picture-editor.md, Full picture editor → Formats)
+  { id: 'tga', extensions: ['tga'], mimeType: 'image/x-tga' },
+  { id: 'bmp', extensions: ['bmp'], mimeType: 'image/bmp' },
+  { id: 'ico', extensions: ['ico'], mimeType: 'image/x-icon', notice: 'lossy' },
 ]
-const SAVES = /\.(png|jpe?g|webp|avif|tiff?|psd|gif)$/i
+const SAVES = /\.(png|jpe?g|webp|avif|tiff?|psd|gif|tga|bmp|ico)$/i
 /** what the file pickers offer: the browser's formats and those loaded on use */
-export const ACCEPT = 'image/*,.heic,.heif,.tif,.tiff,.psd'
+export const ACCEPT =
+  'image/*,.heic,.heif,.tif,.tiff,.psd,.tga,.jxl,.pdf,.dng,.cr2,.cr3,.nef,.arw,.orf,.rw2,.raf'
 
-/** a picture file, decoded; a HEIC the browser cannot decode says so in the UI language */
-async function open(blob: Blob, lang: string): Promise<Decoded> {
+/** the dictionary message of a format the browser or the file cannot give */
+const MESSAGES = { HeicUnsupported: 'heicUnsupported', JxlUnsupported: 'jxlUnsupported', RawNoPreview: 'rawNoPreview' } as const
+
+/** a picture file, decoded; a format that cannot open here says why in the UI language */
+async function open(blob: Blob, lang: string, options?: DecodeOptions): Promise<Decoded> {
   try {
-    return await decode(blob)
+    return await decode(blob, options)
   } catch (error) {
-    if ((error as Error)?.name !== 'HeicUnsupported') throw error
+    const key = MESSAGES[(error as Error)?.name as keyof typeof MESSAGES]
+    if (!key) throw error
     const code = uiLang(lang)
-    throw new Error(text(await stringsFor(code), code, 'heicUnsupported'), { cause: error })
+    throw new Error(text(await stringsFor(code), code, key), { cause: error })
+  }
+}
+
+/** a PDF's page, asked in the editor's own dialog with its number and thumbnail */
+function pageChooser(openDialog: ToolContext['dialog'] | undefined): DecodeOptions['choosePage'] {
+  if (!openDialog) return undefined
+  return async (pages) => {
+    const { default: PdfPage } = await import('./formats/PdfPage.svelte')
+    return new Promise((done) => openDialog(PdfPage, { pages, done }))
   }
 }
 
@@ -48,7 +66,7 @@ function blankDoc(): PictureDoc {
   })
 }
 
-function pickPicture() {
+function pickPicture(options: DecodeOptions) {
   return new Promise<Awaited<ReturnType<typeof decode>>['pixels'] | null>((resolve) => {
     const input = document.createElement('input')
     input.type = 'file'
@@ -57,7 +75,7 @@ function pickPicture() {
       const file = input.files?.[0]
       if (!file) return resolve(null)
       try {
-        resolve((await decode(file)).pixels)
+        resolve((await decode(file, options)).pixels)
       } catch {
         resolve(null)
       }
@@ -72,19 +90,17 @@ export async function mountEditor(
   context: EditorContext,
 ): Promise<EditorHandle> {
   let original = context.file
-  // formats it only opens (BMP, ICO, SVG, HEIC) save as PNG beside the original
+  // formats it only opens (SVG, HEIC, JPEG XL, camera RAW, a PDF page) save as PNG beside the original
   let name = original
     ? SAVES.test(original.name)
       ? original.name
       : `${original.name.replace(/\.[^.]+$/, '')}.png`
     : 'Untitled.png'
   const untitledId = crypto.randomUUID()
-  const doc = original
-    ? docFrom(
-        await open(new Blob([original.bytes.slice()], { type: original.mimeType }), context.lang),
-        en.background,
-      )
-    : blankDoc()
+  const decoded = original
+    ? await open(new File([original.bytes.slice()], original.name, { type: original.mimeType }), context.lang)
+    : null
+  const doc = decoded ? docFrom(decoded, en.background) : blankDoc()
   // a file that only opens here is unsaved until it is saved as PNG
   let converted = Boolean(original && !SAVES.test(original.name))
   const props = $state({
@@ -110,7 +126,7 @@ export async function mountEditor(
       props.unsaved = doc.dirty || converted
       context.onDirty(props.unsaved)
     },
-    openPicture: pickPicture,
+    openPicture: () => pickPicture({ choosePage: pageChooser(props.editor?.openDialog) }),
     fileItems: [] as FileMenuItem[],
   })
   // Open from picture library (docs/spec/picture-editor.md, Picture library): the library
@@ -121,23 +137,75 @@ export async function mountEditor(
     const { openFromLibrary: browse } = await import('./library/actions')
     browse(editor.openDialog, (file) => context.openNew?.(file))
   }
+  // Export frames… (docs/spec/picture-editor.md, Full picture editor → Formats): the layers
+  // as PNGs in one ZIP, through the shell's export; the module and fflate load on use
+  async function exportFrames() {
+    props.editor?.finishPending()
+    const { framesZip } = await import('./formats/frames')
+    const bytes = await framesZip(doc.layers, async (p) => new Uint8Array(await (await encode(p)).arrayBuffer()))
+    await context.exportFile({
+      id: crypto.randomUUID(),
+      name: `${name.replace(/\.[^.]+$/, '')}-frames.zip`,
+      bytes,
+      mimeType: 'application/zip',
+      lastModified: Date.now(),
+    })
+  }
   async function fileItems(lang: string) {
     const code = uiLang(lang)
     const strings = await stringsFor(code)
     if (props.lang !== lang) return
     props.fileItems = [
-      { label: text(strings, code, 'libraryOpen'), onSelect: () => void openFromLibrary() },
+      ...(context.openNew
+        ? [{ label: text(strings, code, 'libraryOpen'), onSelect: () => void openFromLibrary() }]
+        : []),
+      { label: `${text(strings, code, 'exportFrames')}…`, onSelect: () => void exportFrames() },
     ]
   }
-  if (context.openNew) void fileItems(context.lang)
+  void fileItems(context.lang)
   const app = mount(PictureTab, { target: container, props })
   context.onTitle(name)
   if (converted) context.onDirty(true)
+  // a camera RAW opens as its preview: said once (docs/spec/picture-editor.md)
+  if (decoded?.rawPreview) void sayRawPreview()
+  async function sayRawPreview() {
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const code = uiLang(props.lang)
+    const message = text(await stringsFor(code), code, 'rawPreview')
+    const { default: Notice } = await import('./formats/Notice.svelte')
+    props.editor?.openDialog(Notice, { message })
+  }
+
+  // the quality chosen last on Save As, kept for Save (docs/spec/picture-editor.md, Full
+  // picture editor → Formats)
+  let quality: number | undefined
+  /** Save As JPEG, WebP or AVIF: the quality, asked with the file size it makes; null on Cancel */
+  async function askQuality(type: SaveType, onProgress?: () => void): Promise<number | null> {
+    const editor = props.editor
+    const start = QUALITY_START[type]
+    if (start === undefined) return null
+    if (!editor) return quality ?? start
+    props.editor?.finishPending()
+    const { default: Quality } = await import('./formats/Quality.svelte')
+    // the shell's capture waits for an answer: the dialog keeps it alive
+    const alive = setInterval(() => onProgress?.(), 20_000)
+    try {
+      return await new Promise<number | null>((done) =>
+        editor.openDialog(Quality, {
+          start: typeFor(name) === type && quality !== undefined ? quality : start,
+          measure: async (q: number) => (await encodeLayers(doc.layers, doc.width, doc.height, type, q)).size,
+          done,
+        }),
+      )
+    } finally {
+      clearInterval(alive)
+    }
+  }
 
   async function capture(type: SaveType): Promise<OfficeFile> {
     props.editor?.finishPending()
     await new Promise((resolve) => setTimeout(resolve, 0))
-    const blob = await encodeLayers(doc.layers, doc.width, doc.height, type)
+    const blob = await encodeLayers(doc.layers, doc.width, doc.height, type, QUALITY_START[type] ? quality : undefined)
     return {
       id: original?.id ?? untitledId,
       name,
@@ -150,6 +218,11 @@ export async function mountEditor(
   return {
     async save(options) {
       const format = FORMATS.find((f) => f.id === options?.format)
+      if (format && !options?.background && QUALITY_START[format.mimeType as SaveType] !== undefined) {
+        const chosen = await askQuality(format.mimeType as SaveType, options?.onProgress)
+        if (chosen === null) throw new DOMException('Save canceled', 'AbortError')
+        quality = chosen
+      }
       if (format && !format.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`)))
         name = `${name.replace(/\.[^.]+$/, '')}.${format.extensions[0]}`
       if (original && !doc.dirty && !converted && !format) return original
@@ -177,7 +250,7 @@ export async function mountEditor(
     },
     setLang(lang) {
       props.lang = lang
-      if (context.openNew) void fileItems(lang)
+      void fileItems(lang)
     },
     dispose: () => void unmount(app),
   }

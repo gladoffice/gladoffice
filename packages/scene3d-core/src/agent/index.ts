@@ -6,9 +6,11 @@
  */
 export {
   SCENE_OP_NAMES,
+  sceneGroupOps,
   sceneOpCatalogBody,
   sceneOpSchema,
   sceneUsage,
+  type SceneOpGroup,
   type SceneOpName,
 } from './catalog'
 export { applyOps, type ApplyOptions, type ApplyResult } from './apply'
@@ -24,6 +26,8 @@ export {
   galleryGuideText,
   recipeGuideText,
   SCENE_GUIDE_TOPICS,
+  sceneAnimationGuide,
+  sceneModellingGuide,
   sceneGuide,
   sceneGuideIndex,
   sceneGuideTopics,
@@ -32,12 +36,31 @@ export {
   type RecipeSource,
   type SceneGuideTopic,
 } from './guide'
-export { READ_NODE_LIMIT, readScene, type ReadNode, type ReadOptions, type SceneRead } from './read'
+export {
+  LIBRARY_NOT_INSTALLED,
+  LIBRARY_SEARCH_LIMIT,
+  LIBRARY_SEARCH_SCHEMA,
+  librarySearch,
+  type ModelLibrary,
+  type ModelLibraryHit,
+} from './library'
+export {
+  READ_NODE_LIMIT,
+  readScene,
+  type ReadAnimation,
+  type ReadClip,
+  type ReadNode,
+  type ReadOptions,
+  type ReadTrack,
+  type SceneRead,
+} from './read'
 export {
   createSceneAgentSurface,
   removedNodes,
+  renderRequest,
   SCENE_SYSTEM_PROMPT,
   sceneTools,
   stepSummary,
+  type RenderRequest,
   type SceneAgentHooks,
 } from './surface'

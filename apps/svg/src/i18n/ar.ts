@@ -522,4 +522,8 @@ export default {
   'bones.attachedTo': 'مرتبط بـ{name}',
   'bones.ikDrivenTrack': 'محلول بواسطة IK: يتم تجاهل قناة الدوران هذه ما دام القيد موجودًا',
   'bones.showBones': 'إظهار العظام',
+  'bones.load.malformedBones': 'Ignored malformed “project.bones”.',
+  'bones.load.malformedBone': 'Ignored malformed bone “{id}”.',
+  'bones.load.malformedIk': 'Ignored malformed “project.ik”.',
+  'bones.load.malformedIkConstraint': 'Ignored malformed IK constraint {index}.',
 } satisfies Record<EnglishKey, string>

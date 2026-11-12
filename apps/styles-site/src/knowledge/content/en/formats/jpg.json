@@ -1,0 +1,222 @@
+{
+  "title": "JPG (JPEG) file: what it is and how to convert it | GladOffice",
+  "description": "JPG is the standard format for photos. Learn how its lossy compression works, what it cannot hold, and edit or convert JPG free in your browser.",
+  "h1": "JPG",
+  "name": "JPEG picture",
+  "lead": "JPG, also written JPEG, is the most common format for photos. It makes files small by dropping detail the eye hardly sees.",
+  "facts": [
+    {
+      "label": "Extensions",
+      "value": "`.jpg`, `.jpeg`",
+      "src": [
+        "apps/web/src/file-kind.ts picture aliases"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`image/jpeg`",
+      "src": [
+        "general: IANA media types, image/jpeg"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "The Joint Photographic Experts Group",
+      "src": [
+        "general: JPEG committee, ISO/IEC JTC 1/SC 29"
+      ]
+    },
+    {
+      "label": "First released",
+      "value": "1992",
+      "src": [
+        "general: ITU-T T.81 and ISO/IEC 10918-1, 1992"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Lossy raster picture, no transparency",
+      "src": [
+        "general: ISO/IEC 10918-1"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 10918-1, ITU-T T.81",
+      "src": [
+        "general: ISO/IEC 10918-1"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a JPG file is",
+      "paragraphs": [
+        "JPEG splits a picture into small blocks and stores each block's colours in a compact form, keeping less of the fine detail as the quality goes down. Photos with soft gradients compress very well. Sharp edges and text show blurry fringes, called artefacts.",
+        "Each time a JPG is opened, changed and saved again, a little more detail is lost. Keep an original, and save your working copy as PNG or PSD if you edit it many times."
+      ],
+      "src": [
+        "general: JPEG baseline compression and generation loss, ISO/IEC 10918-1"
+      ]
+    },
+    {
+      "h2": "What is inside",
+      "list": [
+        {
+          "text": "Colour at 8 bits a channel, usually stored as brightness plus two colour channels at lower resolution.",
+          "src": [
+            "general: JPEG baseline, YCbCr and chroma subsampling, ISO/IEC 10918-1"
+          ]
+        },
+        {
+          "text": "No transparency and no layers.",
+          "src": [
+            "general: ISO/IEC 10918-1"
+          ]
+        },
+        {
+          "text": "Camera data in EXIF: date, camera, exposure, orientation and often the GPS location.",
+          "src": [
+            "general: Exif specification, CIPA DC-008"
+          ]
+        },
+        {
+          "text": "Optionally an embedded colour profile.",
+          "src": [
+            "general: ICC profiles in JPEG APP2 segments, ICC specification"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "What the Image app does with JPG",
+      "paragraphs": [
+        "The Image app opens JPG with the browser's own decoder and saves JPG at quality 92. JPEG has no transparency, so transparent areas are saved on white. A quality slider is coming.",
+        "When you save a changed picture, only the pixels are written: EXIF data such as the date, camera and location is removed. If you have not changed the picture, Save keeps the original file. Pictures larger than 4096 px on the longer side are scaled down when they open."
+      ],
+      "src": [
+        "packages/picture-editor/src/codec.ts encode quality = 0.92",
+        "docs/spec/picture-editor.md › Formats",
+        "docs/spec/picture-editor.md › Full picture editor › Formats Quality",
+        "packages/picture-editor/src/shell.svelte.ts save",
+        "packages/picture-editor/src/doc.ts MAX_SIDE"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opens and edits JPG with layers and saves it at quality 92. Saves a JPG as PNG, WebP, AVIF, TIFF, PSD or GIF.",
+      "src": [
+        "apps/web/src/file-kind.ts picture",
+        "packages/picture-editor/src/shell.svelte.ts FORMATS",
+        "packages/picture-editor/src/codec.ts encode"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Compression",
+      "Transparency",
+      "Opens in"
+    ],
+    "rows": [
+      {
+        "label": "JPG",
+        "cells": [
+          "Lossy",
+          "No",
+          "Every browser and program"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "Lossless",
+          "Yes",
+          "Every browser and program"
+        ]
+      },
+      {
+        "label": "WebP",
+        "cells": [
+          "Lossy or lossless",
+          "Yes",
+          "Current browsers, most programs"
+        ]
+      },
+      {
+        "label": "AVIF",
+        "cells": [
+          "Lossy or lossless",
+          "Yes",
+          "Current browsers, fewer programs"
+        ]
+      },
+      {
+        "label": "HEIC",
+        "cells": [
+          "Lossy",
+          "Yes",
+          "Apple devices, some other systems"
+        ]
+      }
+    ],
+    "src": [
+      "general: JPEG, PNG, WebP, AVIF and HEIF feature and support comparison, format specifications"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Is JPG the same as JPEG?",
+      "a": "Yes. `.jpg` and `.jpeg` are two spellings of the same format. Older Windows versions allowed only three letters, so `.jpg` became common.",
+      "src": [
+        "apps/web/src/file-kind.ts picture aliases",
+        "general: three-letter extensions in MS-DOS and early Windows"
+      ]
+    },
+    {
+      "q": "Does editing a JPG lose quality?",
+      "a": "A little, every time it is saved as JPG again. The Image app saves at quality 92. If you only open the file and save without changes, the original file is kept.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode quality = 0.92",
+        "packages/picture-editor/src/shell.svelte.ts save"
+      ]
+    },
+    {
+      "q": "How do I remove the location from a photo?",
+      "a": "Open the JPG in the Image app, make any change, and save it. The saved file holds the pixels only, without EXIF data such as the GPS location.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode",
+        "packages/picture-editor/src/shell.svelte.ts save"
+      ]
+    },
+    {
+      "q": "Can a JPG have a transparent background?",
+      "a": "No. Save as PNG or WebP to keep transparency; see [JPG to PNG](convert/jpg-to-png).",
+      "src": [
+        "general: ISO/IEC 10918-1 has no alpha channel"
+      ]
+    },
+    {
+      "q": "How do I make a JPG smaller?",
+      "a": "Save it as WebP or AVIF; both are usually smaller at similar quality. See [JPG to WebP](convert/jpg-to-webp). Resizing and a quality slider are coming.",
+      "src": [
+        "general: WebP and AVIF compression efficiency compared with JPEG",
+        "docs/spec/picture-editor.md › Full picture editor › Formats"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "formats/png",
+    "formats/webp",
+    "formats/heic",
+    "convert/jpg-to-png",
+    "convert/jpg-to-webp",
+    "convert/jpg-to-pdf"
+  ]
+}

@@ -22,21 +22,9 @@ import { recalcNormals, shade, subdivide, flip } from './subdivide'
 import type { ToolResult } from './tool'
 import { deleteElements, dissolve, fill } from './topo'
 import { transform } from './transform'
+import { MESH_USAGE, type MeshTool } from './usage'
 
-export type MeshTool =
-  | 'transform'
-  | 'extrude'
-  | 'inset'
-  | 'bevel'
-  | 'loopCut'
-  | 'merge'
-  | 'delete'
-  | 'dissolve'
-  | 'fill'
-  | 'subdivide'
-  | 'flip'
-  | 'recalcNormals'
-  | 'shade'
+export type { MeshTool }
 
 export interface MeshEdit {
   tool: MeshTool
@@ -48,52 +36,19 @@ type Run = (mesh: EditMesh, sel: MeshSelection, params: never) => ToolResult
 
 /** each tool, and its usage for error messages (the AI reads them) */
 export const MESH_TOOLS: Record<MeshTool, { run: Run; usage: string }> = {
-  transform: {
-    run: transform,
-    usage:
-      '{ tool: "transform", params: { matrix?: number[16] } or { translate?: [x,y,z], rotate?: [x°,y°,z°], scale?: [x,y,z], pivot?: [x,y,z] }, selection }',
-  },
-  extrude: {
-    run: extrude,
-    usage:
-      '{ tool: "extrude", params: { distance: metres, individual?: boolean } with faces, or { distance } / { offset: [x,y,z] } with boundary edges or vertices, selection }',
-  },
-  inset: {
-    run: inset,
-    usage:
-      '{ tool: "inset", params: { distance: metres > 0, individual?: boolean }, selection: faces }',
-  },
-  bevel: {
-    run: bevel,
-    usage:
-      '{ tool: "bevel", params: { width: metres > 0, segments?: 1-8 }, selection: edges (between two faces) or vertices (one segment) }',
-  },
-  loopCut: {
-    run: loopCut,
-    usage:
-      '{ tool: "loopCut", params: { cuts?: 1-16, slide?: -1 < s < 1 }, selection: { mode: "edge", edges: [[a, b]] } }',
-  },
-  merge: {
-    run: merge,
-    usage:
-      '{ tool: "merge", params: { at?: "center" | "last" | "distance", distance?: metres }, selection: vertices (the last is "last") }',
-  },
-  delete: {
-    run: deleteElements,
-    usage: '{ tool: "delete", params: { what?: "vertex" | "edge" | "face" }, selection }',
-  },
-  dissolve: {
-    run: dissolve,
-    usage: '{ tool: "dissolve", params: { what?: "vertex" | "edge" | "face" }, selection }',
-  },
-  fill: { run: fill, usage: '{ tool: "fill", selection: a closed loop of boundary edges }' },
-  subdivide: { run: subdivide, usage: '{ tool: "subdivide", selection: faces }' },
-  flip: { run: flip, usage: '{ tool: "flip", selection: faces }' },
-  recalcNormals: {
-    run: recalcNormals,
-    usage: '{ tool: "recalcNormals", selection: faces (or none for every part) }',
-  },
-  shade: { run: shade, usage: '{ tool: "shade", params: { smooth: boolean }, selection }' },
+  transform: { run: transform, usage: MESH_USAGE.transform },
+  extrude: { run: extrude, usage: MESH_USAGE.extrude },
+  inset: { run: inset, usage: MESH_USAGE.inset },
+  bevel: { run: bevel, usage: MESH_USAGE.bevel },
+  loopCut: { run: loopCut, usage: MESH_USAGE.loopCut },
+  merge: { run: merge, usage: MESH_USAGE.merge },
+  delete: { run: deleteElements, usage: MESH_USAGE.delete },
+  dissolve: { run: dissolve, usage: MESH_USAGE.dissolve },
+  fill: { run: fill, usage: MESH_USAGE.fill },
+  subdivide: { run: subdivide, usage: MESH_USAGE.subdivide },
+  flip: { run: flip, usage: MESH_USAGE.flip },
+  recalcNormals: { run: recalcNormals, usage: MESH_USAGE.recalcNormals },
+  shade: { run: shade, usage: MESH_USAGE.shade },
 }
 
 /** An edit that cannot run: the reason and the tool's usage. */

@@ -142,6 +142,10 @@ export const EDITOR_THINKS: Readonly<Record<AgentDomain, boolean>> = Object.free
   music: false,
   // recipes are expressions and geometry: accuracy matters (docs/spec/scene3d.md)
   scene3d: true,
+  // path data, coordinates and keyframes are numbers, like code (docs/spec/svg-editor.md)
+  svg: true,
+  // answers from a file's facts (docs/spec/viewers.md, AI)
+  viewer: true,
 })
 
 /** DeepSeek's own API: it thinks unless told not to (docs/spec/ai.md, Thinking). */
@@ -327,6 +331,7 @@ export const INSTRUCTION_EDITORS = [
   'design',
   'code',
   'music',
+  'svg',
 ] as const
 export type InstructionEditor = (typeof INSTRUCTION_EDITORS)[number]
 /** The longest instructions one editor keeps. */

@@ -47,6 +47,14 @@ export async function useDecoders(
   return dispose
 }
 
+/**
+ * Where the Draco decoder's two files are (URLs). Left empty, three's own
+ * `DRACO_GLTF_CONFIG`, which the web build emits; the bundled CLI, whose chunks are not
+ * where three's relative URLs point, sets the copies it ships (docs/spec/scene3d.md, CLI
+ * packaging).
+ */
+export const dracoFiles: { js?: string; wasm?: string } = {}
+
 /** DRACOLoader's private parts this module drives (three 0.187.0) */
 interface DracoInternals {
   decoderConfig: object
@@ -75,7 +83,8 @@ interface DracoMessage {
 async function dracoLoader(): Promise<DRACOLoader> {
   const { DRACOLoader, DRACO_GLTF_CONFIG } =
     await import('three/examples/jsm/loaders/DRACOLoader.js')
-  const loader = new DRACOLoader().setDecoderPath(DRACO_GLTF_CONFIG)
+  const { js, wasm } = dracoFiles
+  const loader = new DRACOLoader().setDecoderPath(js && wasm ? { js, wasm } : DRACO_GLTF_CONFIG)
   const internal = loader as unknown as DracoInternals
   if (typeof Worker === 'undefined') inThread(internal)
   await internal._initDecoder()
@@ -92,9 +101,22 @@ const node = <T>(id: string) =>
  * Where there is no Worker: the decoder files are read from disk, and the worker's code
  * (three's decoder wrapper and its message handler) runs in this thread.
  */
+/** the parts of `node:fs` and `node:buffer` used here (typed here: browser builds have no Node types) */
+interface NodeFs {
+  readFileSync(url: URL): {
+    toString(encoding: 'utf8'): string
+    buffer: ArrayBuffer
+    byteOffset: number
+    byteLength: number
+  }
+}
+interface NodeBuffer {
+  resolveObjectURL(id: string): Blob | undefined
+}
+
 function inThread(internal: DracoInternals) {
-  const fs = node<typeof import('node:fs')>('node:fs')
-  const buffer = node<typeof import('node:buffer')>('node:buffer')
+  const fs = node<NodeFs>('node:fs')
+  const buffer = node<NodeBuffer>('node:buffer')
   if (!fs || !buffer) throw new Error('No Worker and no file system to decode Draco with')
   internal._loadLibrary = async (url, type) => {
     const bytes = fs.readFileSync(new URL(url))

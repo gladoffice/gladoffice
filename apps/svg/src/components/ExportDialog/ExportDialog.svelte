@@ -124,6 +124,8 @@
 
   // Design mode has no animation on screen, so it opens on the static export.
   let format = $state<ExportFormat>(editor.mode.mode === 'design' ? 'static-svg' : 'animated-svg')
+  // static SVG and PNG show what the canvas shows: Design mode keeps the setup pose
+  const setupPose = $derived(editor.mode.mode === 'design')
   let loop = $state(true)
   let filename = $state(untrack(() => `${filenameStem(project.name, t('export.untitled'))}.svg`))
   let pngScale = $state(1)
@@ -155,8 +157,8 @@
     if (format === 'animated-svg' || isMediaFormat(format)) {
       return exportAnimatedSvg(project, { loop: format === 'animated-svg' ? loop : true })
     }
-    if (format === 'static-svg') return exportStaticSvg(project, currentTime)
-    if (format === 'png') return frameSvg(project, currentTime, pngBackground)
+    if (format === 'static-svg') return exportStaticSvg(project, currentTime, { setupPose })
+    if (format === 'png') return frameSvg(project, currentTime, pngBackground, setupPose)
     return JSON.stringify(lottieExport.lottie, null, 2)
   })
   // A status message stays until the exported contents change.
@@ -271,6 +273,7 @@
         format === 'png'
           ? await exportPng(project, {
               timeMs: currentTime,
+              setupPose,
               scale: pngScale,
               background: pngBackground,
             })

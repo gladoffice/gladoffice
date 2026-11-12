@@ -13,7 +13,7 @@ import {
   createText,
 } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
-import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+import { dropFile, editor, fallbackFileApis, openFile, repoRoot } from './helpers'
 
 test.setTimeout(120_000)
 
@@ -167,4 +167,20 @@ test('a composition imports as a new scene without running its script', async ({
     ),
   )
   expect(ran).toBe(false)
+})
+
+test('File › Open of a composition opens a new video document', async ({ page }) => {
+  // the shell routes an .html composition to a new video (video.md, 5, Import); an
+  // ordinary .html file still opens in Code & Text
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await openFile(page, join(repoRoot, 'fixtures/hyperframes/harbour-title.html'))
+  const frame = await editor(page, 'design')
+  await expect(frame.locator('.gladoffice-artboard[data-kind="video"]').first()).toBeAttached()
+  await expect(frame.getByText('Morning at the harbour').first()).toBeVisible()
+  const tab = page.locator('.tab[aria-selected="true"]')
+  await expect(tab.locator('.file-tile')).toHaveClass(/\bmovie\b/)
+  await expect(tab.locator('.tab-title')).toHaveText(/^harbour-title/)
+  // what the import left out is named in the shell's notice
+  await expect(page.getByText(/as a new video\. Left out: .*Scripts/).first()).toBeVisible()
 })

@@ -8,6 +8,7 @@ import { designGuideText, designOpCatalog } from '../formats/design'
 import { docsCatalog } from '../formats/docx'
 import { musicGuideText, musicOpCatalog } from '../formats/music'
 import { sceneGuideText, sceneOpCatalog, sceneRecipeGuide } from '../formats/scene'
+import { svgGuideText, svgOpCatalog } from '../formats/svg'
 import { textGuideText, textOpCatalog } from '../formats/text'
 import { sheetCatalog, sheetGuideText } from '../formats/xlsx-catalog'
 import {
@@ -34,7 +35,8 @@ const DOMAINS: readonly GuideDomain[] = [
   'design',
   'text',
   'music',
-  'scene',
+  '3d',
+  'svg',
 ]
 
 /**
@@ -65,11 +67,11 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   if (!isDomain(domain)) {
     throw new CliError(
       EXIT.usage,
-      'guides available for: slides, docs, sheets, design, text, music, scene',
-      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|scene' },
+      'guides available for: slides, docs, sheets, design, text, music, 3d, svg',
+      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|3d|svg' },
       {
         reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
-        suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music|scene`',
+        suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music|3d|svg`',
       },
     )
   }
@@ -81,7 +83,7 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
     const { CRITIC_GUIDE } = await import('../../../artboard/src/agent/critic')
     return { summary: CRITIC_GUIDE.replace(/overlay: true/, '--overlay <dir> (MCP overlay)') }
   }
-  if (domain === 'scene' && (topic === 'recipe' || topic === 'gallery')) {
+  if (domain === '3d' && (topic === 'recipe' || topic === 'gallery')) {
     return { summary: await sceneRecipeGuide(topic) }
   }
   if (domain === 'slides' && (topic === 'design' || topic === 'spec')) {
@@ -146,7 +148,8 @@ async function load(
   if (domain === 'design') return { catalog: designOpCatalog(), text: designGuideText }
   if (domain === 'text') return { catalog: textOpCatalog(), text: () => textGuideText() }
   if (domain === 'music') return { catalog: musicOpCatalog(), text: musicGuideText }
-  if (domain === 'scene') return { catalog: sceneOpCatalog(), text: sceneGuideText }
+  if (domain === '3d') return { catalog: sceneOpCatalog(), text: sceneGuideText }
+  if (domain === 'svg') return { catalog: svgOpCatalog(), text: svgGuideText }
   if (domain === 'docs') {
     const { catalog, htmlRules } = await docsCatalog()
     return { catalog, text: (group) => docsGuideText(catalog, htmlRules, group) }

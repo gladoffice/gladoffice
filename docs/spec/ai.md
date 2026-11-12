@@ -21,6 +21,7 @@ Both use the same operation catalogs, so anything one can do the other can do.
 | PPTX                          | Slide ops and page specs                                                                        | `packages/pptx-ops`, `packages/pipelines`                                                            |
 | Design, Website & App, Slides | Artboard ops: add/update/remove element, restyle, recolour, fill template fields, set text runs | `packages/artboard/src/agent` ([agent-editors.md](agent-editors.md))                                 |
 | Text                          | Replace a range, insert, apply a unified diff                                                   | `apps/code/src/agent` ([agent-editors.md](agent-editors.md))                                         |
+| SVG                           | Shapes, style, arrange, path (boolean too), keyframes, bones and IK, artboard                   | `apps/svg/src/agent` ([svg-editor.md](svg-editor.md), AI)                                            |
 
 Every op has a JSON schema and a short description. Tools advertise op names and short
 descriptions; the fields of each op group are read on demand with a `guide` tool, in
@@ -55,8 +56,10 @@ Inputs are still validated against the full schema when they run.
     56,660.65) and a cleaning step was claimed verified when it was not; with it on both
     were right. Auto therefore thinks where accuracy matters and answers fast where it
     does not, by the editor's agent domain (`EDITOR_THINKS`):
-    - on: Sheets, Docs, PDF, Code & Text (code and data edits need the same care) and 3D
-      (`scene3d`: recipes are expressions and geometry, like code);
+    - on: Sheets, Docs, PDF, Code & Text (code and data edits need the same care), 3D
+      (`scene3d`: recipes are expressions and geometry, like code), SVG (`svg`: path
+      data, coordinates and keyframes are numbers) and the viewers (the `viewer` domain:
+      answers from a file's facts);
     - off: Design, Website & App and Slides (the `artboard` domain: quality was as good
       with it off) and Music (composition works either way, so the faster setting).
 
@@ -120,6 +123,10 @@ panel language, never as host text`.
   - the editor's catalog as tools;
   - the document's structured summary and the current selection as context;
   - document text treated as untrusted data.
+- **Viewers.** Every viewer's tab gets the same panel, hidden until a provider is
+  configured, over the `viewer` domain: `viewer_info`, `viewer_read`, `viewer_formats`
+  and `viewer_convert`, read-only but for writing a converted copy through the shell's
+  export ([viewers.md](viewers.md#ai-owner-delegated-decision-2026-11-12)).
 - **Transcript.** The dock keeps its own transcript, apart from the model's history
   (`AgentDisplayEntry`; compaction, markers and repeated instructions never reach it).
   - The user's words show at once on Send and stay whatever happens to the run, with
@@ -193,7 +200,7 @@ Discard`).
   panel (never from the editor). The transcript is a polite live region of additions
   only: a streaming answer is busy and announced once, when it is finished. On a phone
   the dock is a bottom sheet of 85% of the screen with the conversation first; on a
-  touch screen every control is at least 44 px. Music and Code & Text docks have no OCR
+  touch screen every control is at least 44 px. Music, Code & Text and SVG docks have no OCR
   toggle.
 - **Edits.**
   - Each tool call applies an edit through the editor's own undoable operations and
@@ -303,7 +310,7 @@ refuses anyway`; Music a batch the score rejects, such as deleting its only sect
   prompt.
 - **Instructions.** The settings dialog has an Instructions section (once a provider is
   configured): one text per editor (Documents, Spreadsheets, Presentations, PDF, Designs
-  with websites and apps, Code and text), at most 4,000 characters, such as number
+  with websites and apps, Code and text, Music, SVG), at most 4,000 characters, such as number
   formats or brand rules. It opens on the active tab's editor. They are stored like the
   other settings (`platform.settings`, IndexedDB key `gladoffice.ai.instructions.v1`,
   never with the key, whether or not Remember is ticked) and each Send of that editor's
@@ -1303,6 +1310,10 @@ finds pictures for a topic in another language`).
     and reads it only inside `GLADOFFICE_ALLOWED_ROOTS`. A `src` that is neither a data URL,
     empty, a file nor a library picture is refused with the op's index (`a library picture
 path goes into a deck with addPicture and into a design as an image src`).
+  - `svg read|apply|create` for `.svg` drawings of the SVG editor; MCP `svg_read`,
+    `svg_apply`, `svg_create` and `guide("svg", <group>)` ([svg-editor.md](svg-editor.md),
+    AI: Outside agents). `info` describes an `.svg`; `render` and `convert` refuse it
+    with a hint.
   - `music read|apply|check|create|render|harmonize|search|open` for `.gladmusic` and
     the music library, and `convert` between `.gladmusic`, MusicXML and MIDI; MCP
     `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,
@@ -1580,6 +1591,7 @@ user`, `a long answer without visible text reports thinking and the tool being w
 - `instructions are stored per editor apart from the key and empty text removes them`
 - `the settings dialog edits the active editor's instructions`
 - `each Send carries the editor's instructions in its system prompt`
+- `the SVG editor keeps its own instructions, listed in the settings dialog`
 - `a long conversation is summarized by the model at a Send, not cut`
 - `a conversation over the size budget is summarized by the model, not digested`
 - `a history over maxMessages folds its older half into the model summary at the run start`

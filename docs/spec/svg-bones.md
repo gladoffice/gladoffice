@@ -116,7 +116,7 @@ interface AnimTrack {
   a zero-length bone (a pivot or an IK target). Escape ends the tool.
 - **Design mode shows the setup pose:** bone tracks and IK targets' tracks are not
   sampled there, so what a Design-mode drag changes is what the canvas shows; Animate mode
-  shows the pose at the playhead.
+  shows the pose at the playhead. Static SVG and PNG export show the same pose.
 - **Bones on the canvas:** an overlay above the artwork, never part of the file's artwork
   or any export: each bone a tapered shape from pivot to tip with a round joint; the
   selected bone and its IK target in the accent colour. **View › Show bones** hides and

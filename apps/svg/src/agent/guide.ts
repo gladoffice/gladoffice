@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The SVG guide (docs/spec/svg-editor.md, AI): one topic per op group, generated from the
+ * catalog (each op with its fields as compact JSON schema) plus a few lines of how-to.
+ * The CLI's `gladoffice guide svg [group]` and the in-app `guide {topic}` read the same.
+ */
+import { opGroupTopics, type GuideTopic, type OpCatalogBody } from '@gladoffice/platform/op-catalog'
+
+/** The introduction of `guide svg`, before the groups. */
+export const SVG_GUIDE_INTRO = [
+  'SVG ops: a JSON array; every entry has "op". The batch is atomic: one rejected op changes nothing.',
+  'Coordinates are artboard px, x to the right and y down; angles are degrees, clockwise; times are ms; colours #rrggbb or #rrggbbaa.',
+  'Layers and bones are named by id (from svg_read); names are for people. A new layer or bone takes the id you give, else a free one the result lists.',
+]
+
+const HOW_TO: Record<string, string[]> = {
+  shapes: [
+    'How to: x, y of a layer is its position in its parent group (the artboard at the top level): a rectangle’s or image’s top-left, an ellipse’s centre, a line’s start, a path’s origin (0,0 of its d), a text’s baseline start. A polygon’s points are in the parent’s space; it is placed at their box.',
+    'Layers are drawn in order: later layers are on top. index counts from the back (0 = bottom).',
+    'Rotation and scale turn about the anchor: a rectangle’s or image’s centre, else the layer’s origin (an ellipse’s centre); svg_read shows any other anchor as ax, ay (a polygon added here turns about the centre of its box).',
+  ],
+  style: [
+    'How to: fill is "none", a colour or a linear gradient {from:{x,y}, to:{x,y}, stops:[{offset, color, opacity?}]} in the shape’s own coordinates. A stroke given as fields changes only those fields; "none" removes it.',
+  ],
+  arrange: [
+    'How to: transform sets the base values. A property with keyframes shows its keys, not the base value: animate it with setKeys instead.',
+    'align and distribute move layers by their boxes on the artboard; layers inside a selected group move with it.',
+  ],
+  path: [
+    'How to: d is SVG path data in the path’s own coordinates (M, L, H, V, C, S, Q, T, A, Z, absolute or relative).',
+    'boolean flattens curves within 0.1 px and writes one path with the first shape’s style, at its place in the layer order; the shapes it used are removed. Text, images, lines and groups are refused.',
+  ],
+  animate: [
+    'How to: the timeline runs from 0 to duration (ms). setKeys writes a key per time (replacing a key at the same time); a key’s easing shapes the move to the next key. Properties: x, y (position), rotation, scaleX, scaleY, opacity, fillColor, strokeColor (solid paints only), strokeWidth, dashOffset (line drawing: dash the stroke first) and pathD (morph: the same commands as the path’s d).',
+    'A loop: give the last key the same value as the first. Keys of a bone move it relative to its parent bone, like setBone.',
+  ],
+  bones: [
+    'How to rig: add a root bone at the hip, then child bones from each pivot to the next (thigh from the hip to the knee, shin from the knee to the ankle); attach each part to its bone (attach), which moves it rigidly about the pivot. Draw order stays the layers’ order.',
+    'How to animate a limb with IK: addIk on the shin (its parent, the thigh, joins the chain) makes a target bone at the ankle; key the target’s x and y with setKeys {bone: target}, and the two bones follow. Rotation keys of bones in an IK chain are ignored. flipBend turns the knee the other way.',
+    'A walk cycle: duration about 1000 ms; key each foot target’s x and y at 0, 250, 500, 750 and 1000 ms (lift the foot by a negative y while it moves forward, the last key equal to the first), the second foot half a cycle later, and the hip’s y down a little at each step.',
+  ],
+  document: [
+    'How to: the artboard is the exported picture; its background colour is the page behind it.',
+  ],
+}
+
+/** The guide topics of a catalog: one per group, with the how-to lines after its ops. */
+export function svgGuideTopics(catalog: Pick<OpCatalogBody, 'groups' | 'ops'>): GuideTopic[] {
+  return opGroupTopics(catalog, HOW_TO)
+}

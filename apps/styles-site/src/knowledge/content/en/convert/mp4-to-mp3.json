@@ -1,0 +1,182 @@
+{
+  "title": "Convert MP4 to MP3 free, in your browser, no upload | GladOffice",
+  "description": "Take the sound out of an MP4 video and save it as an MP3 on your own device. Trim it first if you like. 192 kbit/s stereo. Free, no upload, no account.",
+  "h1": "Convert MP4 to MP3",
+  "lead": "Save the sound of a video, a recorded talk or a clip as an MP3. The Audio app decodes and encodes it in your browser, so the file stays on your device.",
+  "app": "audio",
+  "why": {
+    "h2": "Why convert MP4 to MP3",
+    "text": "You may only need the sound of a video: a lecture to listen to on the way, an interview to transcribe, or a song from your own recording. MP3 plays on almost every device and is much smaller than the video.",
+    "src": [
+      "general: MP3 (MPEG-1 Audio Layer III), ISO/IEC 11172-3; device support"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Audio app",
+      "text": "Press **Open Audio** on this page. A new, empty audio document opens.",
+      "src": [
+        "docs/spec/audio.md › Formats (a new document is empty stereo at 48 kHz)",
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Import the video's sound",
+      "text": "Press **Import audio** and choose your `.mp4`. Its sound becomes a track with a waveform.",
+      "src": [
+        "apps/audio/src/locales/en.ts importAudio",
+        "apps/audio/src/formats.ts ACCEPT .mp4",
+        "apps/audio/src/controller.svelte.ts importAudio"
+      ]
+    },
+    {
+      "title": "Trim it if you want",
+      "text": "Select a stretch on the waveform and use **Trim** to keep only it, or **Delete** to remove it.",
+      "src": [
+        "apps/audio/src/locales/en.ts trim, delete",
+        "docs/spec/audio.md › Editor"
+      ]
+    },
+    {
+      "title": "Save as MP3",
+      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type, and choose where to save.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_mp3",
+        "apps/audio/src/formats.ts FORMATS mp3"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The full length of the sound, or the part you kept.",
+      "src": [
+        "apps/audio/src/controller.svelte.ts importAudio",
+        "docs/spec/audio.md › Editor"
+      ]
+    },
+    {
+      "text": "Stereo sound as stereo; a mono track is written to both channels.",
+      "src": [
+        "apps/audio/src/encode/stereo.ts stereo",
+        "packages/audio-core/src/resample.ts remap"
+      ]
+    },
+    {
+      "text": "A sample rate of 32, 44.1 or 48 kHz. An imported sound takes the new document's 48 kHz.",
+      "src": [
+        "apps/audio/src/encode/pcm.ts mp3 rates",
+        "apps/audio/src/controller.svelte.ts #load resample(this.rate)"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The picture is left out: an MP3 holds only sound.",
+      "src": [
+        "general: MPEG-1 Audio Layer III, ISO/IEC 11172-3"
+      ]
+    },
+    {
+      "text": "The MP3 is encoded at a constant 192 kbit/s. The sound in a video is already compressed, so this second compression loses a little more.",
+      "src": [
+        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
+        "general: lossy-to-lossy transcoding"
+      ]
+    },
+    {
+      "text": "Surround sound keeps only its first two channels, front left and right. Speech in the centre channel of a 5.1 film is lost.",
+      "src": [
+        "packages/audio-core/src/resample.ts remap",
+        "general: Web Audio API channel order (L, R, C, LFE, SL, SR), W3C"
+      ]
+    },
+    {
+      "text": "Title, artist and cover picture are not written into the MP3.",
+      "src": [
+        "tools/mp3-wasm/README.md rewrites no metadata",
+        "apps/audio/src/decode.ts decodeAudio (samples only)"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Already watching the video?",
+      "paragraphs": [
+        "An `.mp4` you open in GladOffice plays in the [Video app](apps/video). Choose File › Open with › Audio there, and the same file opens in the Audio app with its own sample rate. Save it as MP3 from there; opened this way, the MP3 takes the video's file name. This also works for `.mov` and `.m4v` files, which Import audio does not list."
+      ],
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices video",
+        "docs/spec/shell.md › New and Open with",
+        "apps/audio/src/formats.ts ACCEPT"
+      ]
+    },
+    {
+      "h2": "Your browser decodes the sound",
+      "paragraphs": [
+        "The Audio app uses your browser's own decoder to read the sound of a video. A file whose sound it cannot decode shows \"This browser cannot decode\" with the file name. The MP3 encoder comes with GladOffice and works in every browser with WebAssembly."
+      ],
+      "src": [
+        "apps/audio/src/decode.ts decodeAudioData",
+        "apps/audio/src/locales/en.ts cannotDecode",
+        "apps/audio/src/formats.ts availableFormats WebAssembly",
+        "packages/audio-core/src/encoders/mp3.ts rusty_mp3"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "What quality is the MP3?",
+      "a": "Stereo at a constant 192 kbit/s, at 32, 44.1 or 48 kHz. Other sample rates are resampled to 48 kHz. There is no bit rate setting.",
+      "src": [
+        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
+        "apps/audio/src/encode/pcm.ts mp3 rates"
+      ]
+    },
+    {
+      "q": "Can I save the sound without any loss?",
+      "a": "Yes. Choose WAV or FLAC in Save As instead of MP3. They add no second compression to the decoded sound, but the files are much larger.",
+      "src": [
+        "apps/audio/src/formats.ts FORMATS wav, flac",
+        "docs/spec/audio.md › Formats"
+      ]
+    },
+    {
+      "q": "Can I get the sound of a WebM or MOV file?",
+      "a": "Yes. Import audio also takes `.webm`. For `.mov` and `.m4v`, open the video and choose File › Open with › Audio. Either way, your browser must be able to decode the sound.",
+      "src": [
+        "apps/audio/src/formats.ts ACCEPT",
+        "apps/web/src/file-kind.ts editorChoices video",
+        "docs/spec/audio.md › Formats"
+      ]
+    },
+    {
+      "q": "Does this download a video from a website?",
+      "a": "No. It works only on video files already on your device. GladOffice makes no requests to other sites.",
+      "src": [
+        "AGENTS.md › No third-party requests at runtime",
+        "apps/audio/src/controller.svelte.ts pickFile"
+      ]
+    },
+    {
+      "q": "Can I cut out a song from the middle of a video?",
+      "a": "Yes. After the import, select that stretch on the waveform, press **Trim**, then save as MP3. Only the selection is kept.",
+      "src": [
+        "apps/audio/src/locales/en.ts trim",
+        "packages/audio-core/tests/edit.test.ts trim"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/mp3",
+    "apps/video"
+  ]
+}

@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: Apache-2.0
+// Save As in another format (docs/spec/conversions.md, Data and subtitle conversions):
+// text → value → text for JSON, YAML, TOML, XML and CSV, and SRT ↔ WebVTT. This module
+// and the YAML and TOML libraries load only when a conversion runs.
+import { csvToValue, isObject, valueToCsv } from './csv'
+import { ConvertError } from './error'
+import { srtToVtt, vttToSrt } from './subtitles'
+import { valueToXml, xmlToValue } from './xml'
+
+/** The open file's text in another format; throws a ConvertError when it cannot be made. */
+export async function convertText(text: string, from: string, to: string): Promise<string> {
+  if (from === 'srt' && to === 'vtt') return srtToVtt(text)
+  if (from === 'vtt' && to === 'srt') return vttToSrt(text)
+  return write(await read(text, from), to)
+}
+
+async function read(text: string, format: string): Promise<unknown> {
+  try {
+    switch (format) {
+      case 'json':
+        return JSON.parse(text.replace(/^\ufeff/, ''))
+      case 'yaml':
+        return (await import('yaml')).parse(text)
+      case 'toml':
+        return (await import('smol-toml')).parse(text)
+      case 'xml':
+        return xmlToValue(text)
+      case 'csv':
+      case 'tsv':
+        return csvToValue(text, format === 'tsv' ? '\t' : ',')
+    }
+  } catch (error) {
+    if (error instanceof ConvertError) throw error
+    // the parser's own message, which names the line
+    throw new ConvertError('parse', {
+      reason: error instanceof Error ? error.message : String(error),
+    })
+  }
+  throw new Error(`No conversion from ${format}`)
+}
+
+async function write(value: unknown, format: string): Promise<string> {
+  switch (format) {
+    case 'json':
+      return `${JSON.stringify(value, null, 2)}\n`
+    case 'yaml':
+      return (await import('yaml')).stringify(value)
+    case 'toml': {
+      if (!isObject(value)) throw new ConvertError('tomlObject')
+      return (await import('smol-toml')).stringify(withoutNull(value))
+    }
+    case 'xml':
+      return valueToXml(value)
+    case 'csv':
+      return valueToCsv(value)
+  }
+  throw new Error(`No conversion to ${format}`)
+}
+
+/** TOML has no null: such keys and array items are left out. */
+function withoutNull(value: unknown): unknown {
+  if (Array.isArray(value))
+    return value.filter((item) => item !== null && item !== undefined).map(withoutNull)
+  if (!isObject(value)) return value
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([, item]) => item !== null && item !== undefined)
+      .map(([key, item]) => [key, withoutNull(item)]),
+  )
+}

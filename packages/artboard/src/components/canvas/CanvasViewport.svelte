@@ -18,6 +18,7 @@
   import { setRenderBridge } from './bridge'
   import { providePrompts } from './prompts'
   import { provideEmbedLive } from '../../embed/preview.svelte'
+  import { startOrbit } from '../../model3d/ui.svelte'
   import { alignText, indentText, stepFont, toggleText } from '../toolbar/textStyle'
   import { clickToolbar, openCanvasMenu, openTextMenu } from './contextMenu'
   import { insertElements, nextPlaceholder, withDefaultShape } from '../actions'
@@ -43,6 +44,7 @@
   import { beginFlowMove, flowMove, reordersOnDrag } from './flowMove.svelte'
   import { inAutoLayout } from '../responsive/ops'
   import { guardMiddlePaste, isEditableTarget } from './middlePaste'
+  import { GLAD_CLIPBOARD, pasteRoute } from '../../slides/paste-route'
   import {
     IMAGE_DRAG_MIME,
     fillImageFromFile,
@@ -695,6 +697,7 @@
       editor.select([el.id])
       ui.chartData = el.id
     } else if (el.type === 'image' && el.src) editor.startCrop(el.id)
+    else if (el.type === 'model3d') startOrbit(el.id)
     else if (isImagePlaceholder(el)) void pickAndFillImage(el.id)
   }
 
@@ -800,19 +803,48 @@
 
   $effect(() => {
     const onPaste = async (e: ClipboardEvent) => {
-      if (isTyping(e.target)) return
-      for (const item of e.clipboardData?.items ?? []) {
-        const clip = item.kind === 'file' ? item.getAsFile() : null
+      const data = e.clipboardData
+      // the clipboard can only be read now, before the first await
+      const html = data?.getData('text/html') ?? ''
+      const text = data?.getData('text/plain') ?? ''
+      const route = pasteRoute({ typing: isTyping(e.target), types: data?.types ?? [], html, text })
+      if (route === 'text') return
+      if (route === 'own' && editor.paste()) {
+        e.preventDefault()
+        return
+      }
+      // a table before a picture: Excel also puts a picture of the cells on the clipboard
+      if (route === 'table') {
+        e.preventDefault()
+        const files = [...(data?.items ?? [])].map((item) => item.getAsFile())
+        if (await pasteTable(html, text)) return
+        return pasteRest(files, text)
+      }
+      return pasteRest(
+        [...(data?.items ?? [])].map((item) => item.getAsFile()),
+        text,
+        e,
+      )
+    }
+    const pasteTable = async (html: string, text: string) => {
+      const { createPastedTable, tableFromClipboard } = await import('../../slides/paste-table')
+      const cells = tableFromClipboard(html, text)
+      if (cells) insertElements([createPastedTable(cells, editor.doc)])
+      return !!cells
+    }
+    /** pictures, media, the editor's own elements, plain text; `e` while it can be cancelled */
+    const pasteRest = async (files: (File | null)[], text: string, e?: ClipboardEvent) => {
+      for (const clip of files) {
         if (clip && mediaTypeOf(clip)) {
-          e.preventDefault()
+          e?.preventDefault()
           const media = await mediaFromFile(clip, editor.doc.width).catch(() => null)
           if (media) insertElements([media])
           else errorToast(t('Could not import {name}', { name: clip.name }))
           return
         }
-        const file = item.type.startsWith('image/') ? item.getAsFile() : null
+        const file = clip?.type.startsWith('image/') ? clip : null
         if (!file) continue
-        e.preventDefault()
+        e?.preventDefault()
         const placeholderId = selectedPlaceholderId()
         if (placeholderId) return fillImageFromFile(placeholderId, file)
         const { src, aspect } = await importImageFile(file)
@@ -830,14 +862,21 @@
       }
       // priority: image file (handled above) > internal clipboard > plain text
       if (editor.paste()) {
-        e.preventDefault()
+        e?.preventDefault()
         return
       }
-      const text = e.clipboardData?.getData('text/plain')
       if (text) {
         editor.addElements([createText({ text, x: 120, y: 120, width: 420 })])
-        e.preventDefault()
+        e?.preventDefault()
       }
+    }
+    // elements copied on the canvas mark the system clipboard, so a later paste takes them
+    // rather than whatever another app copied before
+    const onCopy = (e: ClipboardEvent) => {
+      if (isTyping(e.target) || !e.clipboardData) return
+      if (document.getSelection()?.toString()) return
+      e.clipboardData.setData(GLAD_CLIPBOARD, '1')
+      e.preventDefault()
     }
     const down = (e: KeyboardEvent) => {
       if (e.code !== 'Space' || isTyping(e.target)) return
@@ -848,10 +887,14 @@
       if (e.code === 'Space') spaceDown = false
     }
     document.addEventListener('paste', onPaste)
+    document.addEventListener('copy', onCopy)
+    document.addEventListener('cut', onCopy)
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     return () => {
       document.removeEventListener('paste', onPaste)
+      document.removeEventListener('copy', onCopy)
+      document.removeEventListener('cut', onCopy)
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
     }

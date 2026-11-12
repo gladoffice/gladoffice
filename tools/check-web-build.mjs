@@ -37,8 +37,8 @@ export const FIRST_OPEN_REQUESTS = {
   code: 21,
   music: 25,
   picture: 20,
-  // the SVG editor (svg-editor.md, Shell): at most 12 until first measured
-  svg: 12,
+  // the SVG editor (svg-editor.md, Shell): measured 13 on 2026-11-12, plus one
+  svg: 14,
   // the viewers and Audio (viewers.md, Budgets): at most 12 until first measured
   audio: 12,
   ebook: 12,
@@ -51,6 +51,8 @@ export const FIRST_OPEN_REQUESTS = {
   model: 12,
   // the 3D editor (scene3d.md, Budgets): at most 12 until first measured
   scene3d: 12,
+  // the hex viewer (conversions.md, Budgets)
+  hex: 20,
 }
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
@@ -384,9 +386,12 @@ export function pictureFirstOpen(preload, report, cap = PICTURE_FIRST_OPEN_BROTL
   return { errors, bytes }
 }
 
-/** the picture formats loaded on use (picture-editor.md, Formats) and their libraries */
+/**
+ * the picture formats loaded on use (picture-editor.md, Formats) and their libraries, and
+ * the PDF editor's renderer, which draws a PDF page as a picture
+ */
 const pictureFormatModule =
-  /packages\/picture-editor\/src\/formats\/|node_modules\/(?:ag-psd|utif2|gifenc|@jsquash\/avif)\//
+  /packages\/picture-editor\/src\/formats\/|node_modules\/(?:ag-psd|utif2|gifenc|gifuct-js|js-binary-schema-parser|@jsquash\/avif|@embedpdf\/pdfium)\//
 
 /**
  * The picture formats loaded on use (picture-editor.md, Budgets): none of their code is in
@@ -408,7 +413,7 @@ export function pictureFormatChecks(report) {
       errors.push(`A picture format entered the picture editor's first open: ${found}`)
     if (initial.has(file)) errors.push(`A picture format entered the initial shell: ${found}`)
     const own = ids
-      .map((id) => /packages\/picture-editor\/src\/formats\/(\w+)/.exec(id)?.[1])
+      .map((id) => /packages\/picture-editor\/src\/formats\/([\w-]+)/.exec(id)?.[1])
       .find(Boolean)
     if (!own) continue
     const name = own.startsWith('avif')
@@ -433,12 +438,12 @@ export function pictureFormatChecks(report) {
  * templates package's picture library module, which only its library browser loads
  */
 const pictureLazyModule =
-  /packages\/picture-editor\/src\/(?:adjust\/|library\/|layers\/|filters\/|warp\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
+  /packages\/picture-editor\/src\/(?:adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
 
 /**
  * The adjustments, the magnetic lasso, the Keyboard shortcuts list, the library browser
  * with the picture library module and the full editor's parts (the layer model, filters,
- * warps, quick selection and the pen; picture-editor.md, Budgets) load on use: none of
+ * warps, quick selection, the pen and Image size; picture-editor.md, Budgets) load on use: none of
  * their modules is in the picture editor's first open.
  */
 export function pictureLazyErrors(report) {
@@ -450,6 +455,51 @@ export function pictureLazyErrors(report) {
       if (pictureLazyModule.test(id))
         errors.push(`A part loaded on use entered the picture editor's first open: ${id}`)
   }
+  return errors
+}
+
+/**
+ * Slides and Design conversions (conversions.md, Budgets): the handouts writer and the
+ * Design → Word exporter (with pdf2docx) load on their export, never in the initial
+ * shell or in the Slides or Design first open (the build's first-open list and the
+ * preload's opening list).
+ */
+const slidesConversion =
+  /packages\/artboard\/src\/export\/(?:handouts|docx)\.ts$|packages\/pdf2docx\/src\//
+export function slidesConversionErrors(report, preload = {}) {
+  const errors = []
+  const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
+  const opening = new Set(
+    ['slides', 'design'].flatMap((kind) => [
+      ...(report.firstOpen?.[kind] ?? []),
+      ...(preload.opening?.[kind] ?? []),
+    ]),
+  )
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const file = chunk.replace(/^worker:/, '')
+    if (!initial.has(file) && !opening.has(file)) continue
+    for (const id of modules.map((m) => m.replaceAll('\\', '/')))
+      if (slidesConversion.test(id))
+        errors.push(
+          initial.has(file)
+            ? `A Slides or Design conversion entered the initial shell: ${id}`
+            : `A Slides or Design conversion entered the Slides or Design first open: ${id}`,
+        )
+  }
+  return errors
+}
+
+/**
+ * The picture editor's decoder (conversions.md, 8. PDF, and Budgets): the PDF editor loads
+ * it only when an AVIF, TIFF, HEIC/HEIF or PSD picture becomes a page, so none of the
+ * picture editor's code or format libraries is in the PDF editor's first open.
+ */
+export function pdfPictureDecoderErrors(report) {
+  const errors = []
+  for (const file of new Set(report.firstOpen?.pdf ?? []))
+    for (const id of [...(report.modules[file] ?? []), ...(report.modules[`worker:${file}`] ?? [])])
+      if (pictureModule.test(id.replaceAll('\\', '/')) || pictureFormatModule.test(id))
+        errors.push(`The picture decoder entered the PDF editor's first open: ${id}`)
   return errors
 }
 
@@ -468,7 +518,9 @@ const viewerCode = {
   model: /packages\/viewer-model\/src\//,
   audio: /apps\/audio\/src\/|packages\/audio-core\/src\//,
   scene3d:
-    /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
+    /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
+  // the hex viewer (conversions.md, Budgets)
+  hex: /packages\/viewer-hex\/src\//,
 }
 const viewerKit = /packages\/viewer-kit\/src\//
 /**
@@ -489,12 +541,14 @@ export const VIEWER_FIRST_OPEN_BROTLI = {
   model: 250 * 1024,
   audio: 150 * 1024,
   scene3d: 400 * 1024,
+  hex: 20 * 1024,
 }
 /**
  * the parts each loads on the action that needs it: the 7z reader, the KF8, EPUB and PDF
  * writers and the other converters, the three.js exporters, the video muxers and GIF
- * encoder, the audio encoders, noise reduction and the tempo and pitch code; the 3D
- * editor's parts of scene3d-core (the document, recipes, rendering, the gizmo)
+ * encoder, the audio encoders, noise reduction and the tempo and pitch code, the 3D
+ * editor's parts of scene3d-core (the document, recipes, rendering, the gizmo), and the
+ * viewers' agent surface and readers (viewers.md, AI)
  */
 const viewerLazyModule = new RegExp(
   [
@@ -505,25 +559,28 @@ const viewerLazyModule = new RegExp(
     /packages\/viewer-notebook\/src\/(?:pdf|py)\.ts/,
     /packages\/viewer-font\/src\/woff2-write\.ts/,
     /node_modules\/three\/examples\/jsm\/exporters\//,
-    /packages\/scene3d-core\/src\/(?:doc|recipe|render)\/|packages\/scene3d-core\/src\/view\/gizmo\.ts|node_modules\/three\/examples\/jsm\/controls\/TransformControls/,
+    /packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/scene3d-core\/src\/view\/(?:gizmo|edit-overlay)\.ts|node_modules\/three\/examples\/jsm\/controls\/TransformControls/,
     /packages\/viewer-video\/src\/(?:encode|gif|media)\.ts|node_modules\/(?:mediabunny|gifenc)\//,
     /packages\/audio-core\/src\/(?:encoders\/|flac\.ts|noise\.ts|stretch\.ts)|apps\/audio\/src\/encode\//,
     /node_modules\/pdf-lib\//,
+    /packages\/viewer-kit\/src\/agent\.ts|packages\/(?:ebook|viewer-[a-z]+)\/src\/reader\.ts/,
   ]
     .map((pattern) => pattern.source)
     .join('|'),
 )
 /**
  * the 3D editor's parts loaded on use (scene3d.md, Budgets): CSG, the OBJ and STL writers,
- * the decoders, the library browser and catalogue, the render dialog and rendering, and the
- * gallery recipes
+ * the decoders, the library browser and catalogue, the render dialog and rendering, the
+ * gallery recipes, the timeline and the player, the video export with the Video viewer's
+ * muxers and GIF writer, edit mode and the polygon tools, and the agent
  */
 const scene3dLazyModule = new RegExp(
   [
     /node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
     /node_modules\/three\/examples\/jsm\/(?:exporters\/(?:OBJ|STL)Exporter|loaders\/(?:DRACO|KTX2)Loader|libs\/(?:draco|basis|meshopt))/,
-    /apps\/scene3d\/src\/(?:library|render)\/|packages\/model-library\//,
-    /packages\/scene3d-core\/src\/(?:render\/|recipe\/gallery\/)/,
+    /apps\/scene3d\/src\/(?:library|render|timeline|video|editmode)\/|packages\/model-library\//,
+    /packages\/viewer-video\/src\/(?:formats|gif|media)\.ts|node_modules\/(?:mediabunny|gifenc)\//,
+    /packages\/scene3d-core\/src\/(?:render\/|recipe\/gallery\/|agent\/|mesh\/|anim\/(?:index|player)\.ts|doc\/mesh-node\.ts|view\/edit-overlay\.ts)/,
   ]
     .map((pattern) => pattern.source)
     .join('|'),
@@ -538,6 +595,63 @@ const decoderModule =
   /packages\/scene3d-core\/src\/io\/decoders\.ts$|node_modules\/three\/examples\/jsm\/(?:loaders\/(?:DRACOLoader|KTX2Loader)\.js|libs\/(?:meshopt_decoder|ktx-parse|zstddec)\.module\.js)$/
 const decoderFile =
   /(?:^|\/)(?:draco_decoder|draco_wasm_wrapper|basis_transcoder)[^/]*\.(?:js|wasm)$/
+
+/**
+ * The 3D model element of Design and Slides (scene3d-embed.md, Budgets): three.js, core,
+ * the 3D editor's model library (apps/scene3d, its catalogue) and the element's drawing,
+ * live view, insert, linked-tab and website modules load on use, so none is in
+ * the initial shell or in Design's or Slides' first open.
+ */
+const model3dLazyModule =
+  /node_modules\/three\/|packages\/scene3d-core\/src\/|apps\/scene3d\/src\/|packages\/model-library\/|packages\/artboard\/src\/model3d\/(?:(?:draw|live|insert|linked)\.ts$|site\/)/
+
+/** Errors for any lazy part of the 3D model element in the shell or a design kind's first open */
+export function model3dLazyErrors(report) {
+  const errors = []
+  const opens = [
+    ['the initial shell', (report.initialJavaScript ?? []).map(({ file }) => file)],
+    ['design', report.firstOpen?.design ?? []],
+    ['slides', report.firstOpen?.slides ?? []],
+  ]
+  for (const [where, files] of opens)
+    for (const file of new Set(files))
+      for (const id of report.modules?.[file] ?? [])
+        if (model3dLazyModule.test(id.replaceAll('\\', '/')))
+          errors.push(`A part of the 3D model element loaded on use entered ${where}: ${id}`)
+  return errors
+}
+
+/** docs/spec/scene3d-embed.md (Live 3D on exported websites): the website viewer, Brotli */
+export const MODEL3D_VIEWER_BROTLI = 200 * 1024
+const model3dViewerModule = /packages\/artboard\/src\/model3d\/site\/viewer\.ts$/
+
+/**
+ * The exported website's 3D viewer (scene3d-embed.md, Budgets): one chunk of the worker
+ * pipeline (`?worker&url`), never a page chunk, within 200 KiB Brotli; `bytes` for the summary.
+ */
+export function model3dViewerChecks(report) {
+  const errors = []
+  const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli ?? 0]))
+  const chunks = Object.entries(report.modules ?? {}).filter(([, modules]) =>
+    modules.some((id) => model3dViewerModule.test(id.replaceAll('\\', '/'))),
+  )
+  let bytes = 0
+  for (const [chunk] of chunks) {
+    if (!chunk.startsWith('worker:')) {
+      errors.push(`${chunk} bundles the website 3D viewer; it must be a file of its own`)
+      continue
+    }
+    bytes += size.get(chunk.replace(/^worker:/, '')) ?? 0
+  }
+  if (!chunks.length) errors.push('No chunk of the website 3D viewer was built')
+  if (chunks.length > 1)
+    errors.push(`The website 3D viewer is in ${chunks.length} chunks; it must be one file`)
+  if (bytes > MODEL3D_VIEWER_BROTLI)
+    errors.push(
+      `The website 3D viewer is ${(bytes / 1024).toFixed(1)} KiB Brotli, over its budget of ${MODEL3D_VIEWER_BROTLI / 1024} KiB.`,
+    )
+  return { errors, bytes }
+}
 
 /** Errors for any glTF decoder in the initial shell or in a first open */
 export function decoderErrors(report) {
@@ -629,6 +743,32 @@ export function videoFirstOpenErrors(report) {
         if (videoOnlyModule.test(path))
           errors.push(`Video code entered ${kind}'s first open: ${path}`)
       }
+  return errors
+}
+
+/** Code & Text's Save As conversions and their libraries (conversions.md, Budgets) */
+const codeConvertModule = /apps\/code\/src\/convert\/|node_modules\/(?:yaml|smol-toml)\//
+
+/**
+ * The data and subtitle conversions load on a Save As (conversions.md, Budgets): none of
+ * their modules, `yaml` or `smol-toml` is in the initial shell or any editor's first open.
+ */
+export function codeConvertErrors(report) {
+  const errors = []
+  const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
+  const firstOpen = new Map()
+  for (const [kind, files] of Object.entries(report.firstOpen ?? {}))
+    for (const file of files) firstOpen.set(file, [...(firstOpen.get(file) ?? []), kind])
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const found = modules
+      .map((id) => id.replaceAll('\\', '/'))
+      .find((id) => codeConvertModule.test(id))
+    if (!found) continue
+    const file = chunk.replace(/^worker:/, '')
+    if (initial.has(file)) errors.push(`A Save As conversion entered the initial shell: ${found}`)
+    for (const kind of firstOpen.get(file) ?? [])
+      errors.push(`A Save As conversion entered the ${kind} first open: ${found}`)
+  }
   return errors
 }
 
@@ -1072,6 +1212,9 @@ async function main() {
   const formats = pictureFormatChecks(report)
   errors.push(...formats.errors)
   errors.push(...pictureLazyErrors(report))
+  errors.push(...slidesConversionErrors(report, previewPreload))
+  errors.push(...codeConvertErrors(report))
+  errors.push(...pdfPictureDecoderErrors(report))
   console.log(
     `Picture formats (loaded on use): ${Object.entries(formats.sizes)
       .map(([name, brotli]) => `${name} ${(brotli / 1024).toFixed(1)} KiB`)
@@ -1084,6 +1227,12 @@ async function main() {
   const viewers = viewerChecks(report)
   errors.push(...viewers.errors)
   errors.push(...decoderErrors(report))
+  errors.push(...model3dLazyErrors(report))
+  const viewer3d = model3dViewerChecks(report)
+  errors.push(...viewer3d.errors)
+  console.log(
+    `Website 3D viewer (exported sites only): ${(viewer3d.bytes / 1024).toFixed(1)} KiB Brotli (budget ${MODEL3D_VIEWER_BROTLI / 1024} KiB).`,
+  )
   const decoders = (report.sizes ?? []).filter(({ file }) => decoderFile.test(file))
   if (decoders.length)
     console.log(

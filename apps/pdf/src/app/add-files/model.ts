@@ -5,13 +5,14 @@
  * per-kind options and where inserted pages go.
  */
 import { parsePageRanges } from '@/engine/pdfium/pages';
+import { DECODED_PICTURE_EXTENSIONS } from '@/engine/convert/pictures';
 
 export type SourceKind = 'pdf' | 'image' | 'word' | 'excel' | 'powerpoint' | 'html' | 'markdown';
 
 /** Extensions per kind, in the order the empty state lists the kinds. */
 export const SOURCE_EXTENSIONS: Record<SourceKind, readonly string[]> = {
   pdf: ['pdf'],
-  image: ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp'],
+  image: ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', ...DECODED_PICTURE_EXTENSIONS],
   word: ['docx', 'docm', 'doc', 'odt', 'rtf'],
   excel: ['xlsx', 'xlsm', 'xls', 'ods', 'csv'],
   powerpoint: ['pptx', 'pptm', 'ppsx', 'ppt', 'odp'],

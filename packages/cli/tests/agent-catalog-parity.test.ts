@@ -12,6 +12,9 @@ import { textTools } from '../../../apps/code/src/agent/tools'
 import { artboardTools } from '../../artboard/src/agent/tools'
 import { musicTools } from '../../../apps/music/src/agent/surface'
 import { sceneTools } from '../../scene3d-core/src/agent/index'
+import type { AgentContext } from '@gladoffice/platform'
+import { createSvgAgentSurface } from '../../../apps/svg/src/agent/surface'
+import { createBlankProject } from '../../../apps/svg/src/model/factories'
 import { defaultRegistry } from '../src/cli'
 import { designOpCatalog } from '../src/formats/design'
 import { textOpCatalog } from '../src/formats/text'
@@ -31,7 +34,8 @@ const MCP_ONLY = {
   text: [] as string[],
   // the library tools are the workspace control's in the app (apps/web/src/control.ts)
   music: ['create_music', 'music_render', 'music_library_search', 'music_library_open'],
-  scene: ['scene_create'],
+  model3d: ['model3d_create'],
+  svg: ['svg_create'],
 }
 const IN_APP_ONLY = {
   design: [
@@ -42,26 +46,44 @@ const IN_APP_ONLY = {
     // measured with the browser's fonts; a picture goes into a file with its path instead
     'measure_text',
     'picture_replace',
+    // the app's Export dialog; the CLI converts and renders instead (docs/spec/video.md, 6)
+    'export_video',
   ],
   text: [] as string[],
   music: [] as string[],
-  scene: [] as string[],
+  // the render draws with the browser's WebGL; the command line renders nothing
+  model3d: ['model3d_render'],
+  svg: [] as string[],
 }
 /** shared tools without the domain's prefix: the template tools (docs/spec/ai.md) */
 const UNPREFIXED = {
   design: ['template_search', 'apply_template', 'write_content', 'style_prompt'],
   text: [] as string[],
   music: [] as string[],
-  scene: [] as string[],
+  model3d: [] as string[],
+  svg: [] as string[],
 }
 /** shared tools that read the catalogue, not a file */
-const NO_FILE = ['template_search', 'style_prompt']
+const NO_FILE = ['template_search', 'style_prompt', 'model3d_library_search']
 /**
  * same name, own input: the in-app guide reads the open editor's topics, the MCP guide takes a
  * domain; the in-app picture_search ranks for a frame of the open document, the MCP one keeps an
  * orientation and returns file paths (docs/spec/ai.md, Outside agents, Library pictures)
  */
 const OWN_INPUT = ['guide', 'picture_search']
+
+/** The SVG editor's tools, from its surface over a blank drawing (the tools need no live editor). */
+async function svgTools(): Promise<{ tool: { name: string; inputSchema: unknown } }[]> {
+  const editor = {
+    document: { project: createBlankProject() },
+    selection: { selectedIds: [], selectedBoneId: null },
+    playback: { currentTime: 0 },
+  }
+  const surface = createSvgAgentSurface({ editor: editor as never })
+  const reply = await surface.inspect({})
+  if (!reply.ok) throw new Error(reply.message)
+  return (reply.value as AgentContext).manifest.tools.map((tool) => ({ tool }))
+}
 
 describe('agent catalog parity', () => {
   let ctx: McpContext
@@ -92,7 +114,7 @@ describe('agent catalog parity', () => {
     disposeContext(ctx)
   })
 
-  it('the MCP server lists the same tools as the in-app catalog', () => {
+  it('the MCP server lists the same tools as the in-app catalog', async () => {
     const domains = {
       text: { prefix: 'text_', tools: textTools() },
       design: {
@@ -100,7 +122,8 @@ describe('agent catalog parity', () => {
         tools: Object.values(artboardTools()).flat(),
       },
       music: { prefix: 'music_', tools: musicTools() },
-      scene: { prefix: 'scene_', tools: sceneTools() },
+      model3d: { prefix: 'model3d_', tools: sceneTools() },
+      svg: { prefix: 'svg_', tools: await svgTools() },
     }
     for (const [domain, { prefix, tools }] of Object.entries(domains)) {
       const key = domain as keyof typeof IN_APP_ONLY

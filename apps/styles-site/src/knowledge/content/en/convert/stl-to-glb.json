@@ -1,0 +1,156 @@
+{
+  "title": "Convert STL to GLB free, in your browser, no upload | GladOffice",
+  "description": "Turn an STL mesh into a GLB for the web, AR or a game engine, on your own device. See the model first, keep every triangle. Free, no upload, no account.",
+  "h1": "Convert STL to GLB",
+  "lead": "Make a GLB from a 3D printing file so web pages, AR viewers and game engines can show it. The model stays on your device.",
+  "app": "model",
+  "why": {
+    "h2": "Why convert STL to GLB",
+    "text": "STL is made for 3D printers. Web 3D viewers, AR on phones and game engines load glTF, and GLB is its one-file form. Converting lets you show a printable part on a web page or in a scene.",
+    "src": [
+      "general: STL format, 3D Systems",
+      "general: glTF 2.0 and GLB, Khronos Group"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the 3D Model app",
+      "text": "Press **Open 3D Model** on this page. GladOffice asks you for a model file.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/src/new-links.ts viewerKinds"
+      ]
+    },
+    {
+      "title": "Choose your STL",
+      "text": "Pick the `.stl` file, binary or text. Turn it around and check the size and triangle count under it.",
+      "src": [
+        "packages/viewer-model/src/load.ts STLLoader",
+        "packages/viewer-model/src/stats.ts modelStats"
+      ]
+    },
+    {
+      "title": "Save as GLB",
+      "text": "Choose File › Save As, pick **glTF Binary 3D Model (.glb)** under Save as type, and choose where to save. The tab stays on your STL.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_glb",
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every triangle, at exactly the same coordinates.",
+      "src": [
+        "packages/viewer-model/src/save.ts GLTFExporter",
+        "packages/viewer-model/tests/model.test.ts Save As STL reads back with the same triangles"
+      ]
+    },
+    {
+      "text": "The normals that say which way each face points.",
+      "src": [
+        "node_modules/three/examples/jsm/loaders/STLLoader.js normal attribute",
+        "node_modules/three/examples/jsm/exporters/GLTFExporter.js NORMAL"
+      ]
+    },
+    {
+      "text": "Colours, when a binary STL carries them, as vertex colours.",
+      "src": [
+        "packages/viewer-model/src/load.ts vertexColors",
+        "node_modules/three/examples/jsm/exporters/GLTFExporter.js COLOR_0"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The size is not converted. STL numbers are usually millimetres and glTF reads metres, so a 120 mm part is 120 m long in the GLB. Scale it by 0.001 in the program that uses it.",
+      "src": [
+        "packages/viewer-model/src/save.ts saveModel (no scaling)",
+        "general: glTF 2.0 specification, units in metres"
+      ]
+    },
+    {
+      "text": "The GLB gets the plain grey material the viewer shows: light grey, matte, visible from both sides.",
+      "src": [
+        "packages/viewer-model/src/load.ts plain 0xb0b0b0 roughness 0.6 DoubleSide",
+        "node_modules/three/examples/jsm/exporters/GLTFExporter.js processMaterial"
+      ]
+    },
+    {
+      "text": "The whole STL becomes one mesh. STL has no parts or names to keep.",
+      "src": [
+        "packages/viewer-model/src/load.ts new Group().add(new Mesh)",
+        "general: STL format, 3D Systems"
+      ]
+    },
+    {
+      "text": "Turn **Wireframe** off before you save: while it is on, the GLB is written as lines instead of surfaces.",
+      "src": [
+        "packages/viewer-model/src/scene.ts setWireframe (sets wireframe on the model's materials)",
+        "node_modules/three/examples/jsm/exporters/GLTFExporter.js mode = material.wireframe ? LINES : TRIANGLES",
+        "packages/viewer-model/src/save.ts saveModel(loaded.object)"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Fix the scale where you use the GLB",
+      "paragraphs": [
+        "The 3D Model app writes the numbers as they are. In a web viewer, AR app or game engine, set the model's scale to 0.001 if the STL was in millimetres, or 0.01 if it was in centimetres. The size line in the 3D Model app shows the numbers the file holds, so you can tell which it is."
+      ],
+      "src": [
+        "packages/viewer-model/src/stats.ts modelStats",
+        "packages/viewer-model/src/locales/en.ts size",
+        "general: glTF 2.0 units in metres"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why is my GLB so huge in the AR viewer?",
+      "a": "STL numbers are usually millimetres and glTF counts in metres. The app keeps the numbers, so the model is 1,000 times too large. Scale it by 0.001 where you use it.",
+      "src": [
+        "packages/viewer-model/src/save.ts saveModel (no scaling)",
+        "general: glTF 2.0 specification, units in metres"
+      ]
+    },
+    {
+      "q": "Can I add colours or textures during the conversion?",
+      "a": "No. The 3D Model app does not edit materials. The GLB gets a plain grey material, or the vertex colours a binary STL already has.",
+      "src": [
+        "packages/viewer-model/src/load.ts plain, vertexColors",
+        "docs/spec/viewers.md › 3D model"
+      ]
+    },
+    {
+      "q": "Is the GLB smaller than the STL?",
+      "a": "Compared with a text STL, yes: GLB stores numbers in binary. Compared with a binary STL, it is somewhat larger, because it stores a normal for each corner of a triangle where STL stores one per triangle.",
+      "src": [
+        "general: binary STL layout (50 bytes per triangle), 3D Systems",
+        "node_modules/three/examples/jsm/loaders/STLLoader.js normal per vertex",
+        "node_modules/three/examples/jsm/exporters/GLTFExporter.js NORMAL accessor"
+      ]
+    },
+    {
+      "q": "Can I convert the GLB back to STL later?",
+      "a": "Yes. Open the GLB and save it as STL. The triangles stay the same. See [GLB to STL](convert/glb-to-stl).",
+      "src": [
+        "packages/viewer-model/src/save.ts STLExporter",
+        "packages/viewer-model/tests/model.test.ts Save As STL reads back with the same triangles"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/stl",
+    "formats/glb"
+  ]
+}

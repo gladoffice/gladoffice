@@ -53,9 +53,11 @@ import {
   pageRef,
   paragraphs,
   styleValue,
+  type OpContext,
   type OpRecord,
 } from './op-common'
 import { SLIDE_OP_SCHEMAS, applySlideOp } from './slide-ops'
+import { MODEL3D_OP_SCHEMAS, applyModel3dOp } from './model3d-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
 import {
   createEmbed,
@@ -126,6 +128,8 @@ export interface ElementSummary {
   pictureFill?: string
   table?: { rows: number; cols: number; style?: string; cells: string[][] }
   chart?: unknown
+  /** a 3D model's orbit camera */
+  camera?: unknown
   children?: ElementSummary[]
 }
 
@@ -212,6 +216,10 @@ function summarize(el: CanvasElement): ElementSummary {
     case 'image':
       out.src = srcSummary(el.src)
       break
+    case 'model3d':
+      out.src = srcSummary(el.src)
+      out.camera = el.camera
+      break
     case 'group':
       out.children = el.children.map(summarize)
       break
@@ -253,6 +261,8 @@ interface DesignSummary {
   /** a deck's theme (or a document's own) */
   theme?: DocTheme
   sections?: { id: string; name: string; firstPage: number }[]
+  /** a video's timeline (video-ops.ts), and what other loaded op groups add */
+  video?: unknown
 }
 
 export function describeDesign(doc: ArtboardDocument, only?: number): DesignSummary {
@@ -304,6 +314,7 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
           })),
         }
       : {}),
+    ...Object.assign({}, ...loadedGroups(doc).map((g) => g.describe?.(doc, only) ?? {})),
   }
 }
 
@@ -491,6 +502,7 @@ const TYPE_KEYS: Record<CanvasElement['type'], SettableKey[]> = {
   table: [...TEXT_STYLE_KEYS, 'padding', 'borderColor', 'borderWidth', 'rtl'],
   media: ['loop', 'volume'],
   embed: [],
+  model3d: [],
   form: [],
   chart: [],
   group: [],
@@ -774,6 +786,7 @@ const OP_SCHEMAS = {
       "Shades of a colour (cool darks, warm lights) added to the document's palette; the record's colors, darkest first, are the steps",
     ),
   ...ARRANGE_OP_SCHEMAS,
+  ...MODEL3D_OP_SCHEMAS,
   ...TABLE_OP_SCHEMAS,
   ...SLIDE_OP_SCHEMAS,
 } as const
@@ -788,6 +801,9 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
     ops: [
       'addElement',
       'addEmbed',
+      'addModel3d',
+      'setModel3dCamera',
+      'setModel3dInteractive',
       'updateElement',
       'removeElement',
       'setText',
@@ -855,20 +871,86 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
   { name: 'content', summary: 'template placeholders', ops: ['fillFields'] },
 ]
 
+/**
+ * An op group a document kind loads on use (docs/spec/video.md, 6: the video ops,
+ * agent/video-ops.ts): the in-app agent registers it when such a document is open
+ * (agent/lazy.ts), the CLI on start. Its ops refuse other documents.
+ */
+export interface DesignOpGroup {
+  name: string
+  summary: string
+  schemas: Record<string, z.ZodType>
+  /** whether `doc` takes the group's ops (and its read and prompt apply) */
+  accepts(doc: Pick<ArtboardDocument, 'kind'>): boolean
+  /** why another document refuses them */
+  refusal: string
+  apply(
+    doc: ArtboardDocument,
+    op: { op: string } & Record<string, unknown>,
+    context: OpContext,
+  ): OpRecord
+  /** what `design read` adds for an accepted document */
+  describe?(doc: ArtboardDocument, only?: number): Record<string, unknown>
+  /** guide lines after the group's ops */
+  notes?: string[]
+  /** the in-app system prompt's lines for an accepted document */
+  prompt?: string
+}
+
+const loaded: DesignOpGroup[] = []
+
+/** Adds an op group to the catalog (once; later calls with the same name do nothing). */
+export function registerDesignOpGroup(group: DesignOpGroup): void {
+  if (loaded.some((g) => g.name === group.name)) return
+  loaded.push(group)
+  catalogCache = undefined
+  topicsCache = undefined
+}
+
+/** Removes a registered op group from the catalog (nothing when it is not there). */
+export function dropDesignOpGroup(name: string): void {
+  const at = loaded.findIndex((g) => g.name === name)
+  if (at < 0) return
+  loaded.splice(at, 1)
+  catalogCache = undefined
+  topicsCache = undefined
+}
+
+/** the registered op groups `doc` takes */
+export function loadedGroups(doc: Pick<ArtboardDocument, 'kind'>): DesignOpGroup[] {
+  return loaded.filter((g) => g.accepts(doc))
+}
+
+/** every op's schema: the built-in ops and the registered groups' */
+function schemaOf(name: string): z.ZodType | undefined {
+  if (name in OP_SCHEMAS) return OP_SCHEMAS[name as DesignOpName]
+  return loaded.find((g) => name in g.schemas)?.schemas[name]
+}
+
+const opNames = (): string[] => [...OP_NAMES, ...loaded.flatMap((g) => Object.keys(g.schemas))]
+
+const allGroups = () => [
+  ...GROUPS,
+  ...loaded.map((g) => ({ name: g.name, summary: g.summary, ops: Object.keys(g.schemas) })),
+]
+
 let catalogCache: OpCatalogBody | undefined
 
 /** The design catalog without the CLI's fingerprint: one entry per op with its JSON schema. */
 export function designOpCatalogBody(): OpCatalogBody {
-  catalogCache ??= {
+  if (catalogCache) return catalogCache
+  const groups = allGroups()
+  catalogCache = {
     domain: 'design',
-    groups: GROUPS.map((g) => ({ name: g.name, summary: g.summary, ops: [...g.ops] })),
-    ops: OP_NAMES.map((op) => {
-      const schema = z.toJSONSchema(OP_SCHEMAS[op], { io: 'input' }) as JsonSchema
+    groups: groups.map((g) => ({ name: g.name, summary: g.summary, ops: [...g.ops] })),
+    ops: opNames().map((op) => {
+      const zod = schemaOf(op)!
+      const schema = z.toJSONSchema(zod, { io: 'input' }) as JsonSchema
       return {
         op,
-        group: GROUPS.find((g) => g.ops.includes(op))!.name,
+        group: groups.find((g) => (g.ops as readonly string[]).includes(op))!.name,
         signature: signatureOf(schema),
-        note: OP_SCHEMAS[op].description,
+        note: zod.description,
         schema,
       }
     }),
@@ -880,7 +962,10 @@ let topicsCache: GuideTopic[] | undefined
 
 /** The `guide` topics of the ops: one per op group, the element fields with the elements. */
 export function designGuideTopics(): GuideTopic[] {
-  topicsCache ??= opGroupTopics(designOpCatalogBody(), { elements: DESIGN_ELEMENT_FIELDS })
+  topicsCache ??= opGroupTopics(designOpCatalogBody(), {
+    elements: DESIGN_ELEMENT_FIELDS,
+    ...Object.fromEntries(loaded.map((g) => [g.name, g.notes ?? []])),
+  })
   return topicsCache
 }
 
@@ -903,42 +988,50 @@ export const DESIGN_ELEMENT_FIELDS = [
   `  ${SHAPE_ID_NOTE}. Everyday names (rectangle, square, oval, ellipse, roundRect, star) mean the closest of these.`,
   '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',
   '  Effects, animations, links, picture fills, table cells and chart data have ops of their own.',
+  '  model3d: the fields of any element; its model comes with addModel3d, its camera with setModel3dCamera, and setModel3dInteractive makes it turn in the exported website (off: its picture only).',
 ]
 
 const FACTORY = { text: createText, shape: createShape, image: createImage, line: createLine }
 
-type DesignOpRecord = OpRecord & { op: DesignOpName }
+type DesignOpRecord = OpRecord & { op: string }
 
 type Op = { [K in DesignOpName]: z.infer<(typeof OP_SCHEMAS)[K]> }[DesignOpName]
 
 function parseOp(raw: unknown, index: number): Op {
   const name = (raw as { op?: unknown } | null)?.op
-  if (typeof name !== 'string' || !(name in OP_SCHEMAS)) {
-    const guess = typeof name === 'string' ? didYouMean(name, OP_NAMES) : undefined
+  const names = opNames()
+  const schema = typeof name === 'string' ? schemaOf(name) : undefined
+  if (typeof name !== 'string' || !schema) {
+    const guess = typeof name === 'string' ? didYouMean(name, names) : undefined
     throw Object.assign(
       new OpError(
-        `unknown op "${String(name)}". Supported ops: [${OP_NAMES.join(', ')}]`,
+        `unknown op "${String(name)}". Supported ops: [${names.join(', ')}]`,
         'unknown_op',
         {
-          supported: [...OP_NAMES],
+          supported: names,
           ...(guess ? { did_you_mean: guess } : {}),
         },
       ),
       { index },
     )
   }
-  const parsed = OP_SCHEMAS[name as DesignOpName].safeParse(raw)
+  const parsed = schema.safeParse(raw)
   if (!parsed.success) {
     const issue = parsed.error.issues[0]!
     const where = issue.path.length ? issue.path.join('.') : name
     throw new OpError(`${where}: ${issueMessage(issue)}`, 'op_rejected', {
-      usage: `Usage: ${name} ${signatureOf(z.toJSONSchema(OP_SCHEMAS[name as DesignOpName], { io: 'input' }) as JsonSchema)} (fields: guide ${GROUPS.find((g) => g.ops.includes(name as DesignOpName))!.name})`,
+      usage: `Usage: ${name} ${signatureOf(z.toJSONSchema(schema, { io: 'input' }) as JsonSchema)} (fields: guide ${allGroups().find((g) => (g.ops as readonly string[]).includes(name))!.name})`,
     })
   }
   return parsed.data as Op
 }
 
-function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
+function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRecord {
+  const group = loaded.find((g) => op.op in g.schemas)
+  if (group) {
+    if (!group.accepts(doc)) throw new OpError(group.refusal)
+    return group.apply(doc, op as never, context) as DesignOpRecord
+  }
   switch (op.op) {
     case 'addElement': {
       const page = doc.pages[pageIndex(doc, op.page)]!
@@ -1101,6 +1194,7 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
       return { op: op.op, colors: addRamp(doc, op.color, op.steps) }
     default:
       if (op.op in ARRANGE_OP_SCHEMAS) return applyArrangeOp(doc, op as never) as DesignOpRecord
+      if (op.op in MODEL3D_OP_SCHEMAS) return applyModel3dOp(doc, op as never) as DesignOpRecord
       if (op.op in TABLE_OP_SCHEMAS) return applyTableOp(doc, op as never) as DesignOpRecord
       return applySlideOp(doc, op as never) as DesignOpRecord
   }
@@ -1124,6 +1218,7 @@ function targetsOf(doc: ArtboardDocument, op: Op): [string, ReturnType<typeof lo
 export function applyDesignOpsInPlace(
   doc: ArtboardDocument,
   rawOps: unknown[],
+  context: OpContext = {},
 ): { records: DesignOpRecord[] } | { failure: OpFailure } {
   const records: DesignOpRecord[] = []
   for (let index = 0; index < rawOps.length; index++) {
@@ -1133,7 +1228,7 @@ export function applyDesignOpsInPlace(
       const op = parseOp(raw, index)
       // the look an op sets on an element is the user's own, as if set by hand (utils/custom.ts)
       const targets = targetsOf(doc, op)
-      records.push(applyOne(doc, op))
+      records.push(applyOne(doc, op, context))
       for (const [id, before] of targets) {
         const el = locate(doc, id)?.el
         if (el) markChanges(el, before)
@@ -1172,8 +1267,9 @@ export function newErrors(before: string[], after: string[]): string[] {
 export function applyDesignOps(
   doc: ArtboardDocument,
   rawOps: unknown[],
+  context: OpContext = {},
 ): { doc: ArtboardDocument; records: DesignOpRecord[] } | { failure: OpFailure } {
   const copy = JSON.parse(JSON.stringify(doc)) as ArtboardDocument
-  const result = applyDesignOpsInPlace(copy, rawOps)
+  const result = applyDesignOpsInPlace(copy, rawOps, context)
   return 'failure' in result ? result : { doc: copy, records: result.records }
 }

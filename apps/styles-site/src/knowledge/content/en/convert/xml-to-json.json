@@ -1,0 +1,166 @@
+{
+  "title": "Convert XML to JSON free in your browser, no upload | GladOffice",
+  "description": "Turn XML into JSON with attributes as @name keys and repeated elements as arrays. Free, no upload. The exact mapping rules and what is dropped.",
+  "h1": "Convert XML to JSON",
+  "lead": "Turn an XML file, a feed or an export into JSON you can use in a script or a web app. The mapping follows fixed rules, shown below, and the file stays on your device.",
+  "app": "text",
+  "why": {
+    "h2": "Why convert XML to JSON",
+    "text": "Many older systems, feeds and exports produce XML, while most web APIs and JavaScript code work with JSON. Converting saves you from walking the XML tree in code.",
+    "src": [
+      "general: XML and JSON as data interchange formats, W3C XML 1.0 and RFC 8259"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Code & Text app",
+      "text": "Press **Open Code & Text** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Open your XML file",
+      "text": "Choose File › Open… and pick the `.xml` file, or drop it on the window.",
+      "src": [
+        "apps/web/src/file-kind.ts code xml"
+      ]
+    },
+    {
+      "title": "Save as JSON",
+      "text": "Choose File › Save As…, then **JSON (.json)** in the Save as type list.",
+      "src": [
+        "apps/code/src/save-formats.ts targets xml",
+        "apps/web/src/i18n/en.ts saveFormat_json"
+      ]
+    },
+    {
+      "title": "Pick where to save",
+      "text": "The tab then shows the new JSON file. Your XML file is not changed.",
+      "src": [
+        "docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The root element, as the one key of the JSON object.",
+      "src": [
+        "apps/code/src/convert/xml.ts xmlToValue"
+      ]
+    },
+    {
+      "text": "Attributes, as keys that start with `@`: `id=\"1\"` becomes `\"@id\": \"1\"`.",
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue",
+        "apps/code/tests/convert.test.ts XML maps attributes, text and repeated elements, and back"
+      ]
+    },
+    {
+      "text": "Child elements by name. Elements with the same name become an array.",
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue"
+      ]
+    },
+    {
+      "text": "Text, as a plain string for an element with only text, or as `#text` next to attributes and children.",
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue"
+      ]
+    },
+    {
+      "text": "CDATA sections, as part of the element's text.",
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue nodeType 4"
+      ]
+    },
+    {
+      "text": "Namespace prefixes in names, such as `dc:title`, and `xmlns` attributes as `@xmlns` keys.",
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue tagName"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Every value is a string. `<count>3</count>` becomes `\"3\"`, not the number 3.",
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue"
+      ]
+    },
+    {
+      "text": "Comments, processing instructions and the document type declaration are dropped.",
+      "src": [
+        "docs/spec/conversions.md › 5 \"Comments and processing instructions are not kept\"",
+        "apps/code/tests/convert.test.ts XML maps attributes, text and repeated elements, and back"
+      ]
+    },
+    {
+      "text": "Spaces and line breaks around text are trimmed.",
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue trim"
+      ]
+    },
+    {
+      "text": "In mixed content, such as a paragraph with `<b>` inside, the text pieces are joined into one `#text` and their position among the child elements is lost.",
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "One element or an array",
+      "paragraphs": [
+        "An element that appears once becomes an object or a string. When the same name appears two or more times under one parent, it becomes an array. So two XML files with the same structure can give different JSON: a list with one `<book>` gives an object, a list with two gives an array. Code that reads the JSON should accept both."
+      ],
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue",
+        "apps/code/tests/convert.test.ts XML maps attributes, text and repeated elements, and back"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "How are XML attributes written in JSON?",
+      "a": "As keys with an `@` in front of the attribute name, next to the element's children. The element's own text then goes under `#text`.",
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue"
+      ]
+    },
+    {
+      "q": "Why are my numbers in quotes?",
+      "a": "XML has no number type: all text in XML is text. The converter does not guess, so every value stays a string.",
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue",
+        "general: XML 1.0 character data, W3C"
+      ]
+    },
+    {
+      "q": "What happens if the XML is not well formed?",
+      "a": "Nothing is written. The status line reads `Not saved as JSON:` with the browser's parser message, which names the line and column.",
+      "src": [
+        "apps/code/src/convert/xml.ts xmlToValue parsererror",
+        "apps/code/src/strings.ts convertFailed"
+      ]
+    },
+    {
+      "q": "Can I convert the JSON back to XML?",
+      "a": "Yes, with the same rules. See [JSON to XML](convert/json-to-xml). Comments and the order of mixed text do not come back.",
+      "src": [
+        "apps/code/tests/convert.test.ts XML maps attributes, text and repeated elements, and back"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/json-to-xml",
+    "convert/yaml-to-json",
+    "convert/json-to-yaml",
+    "formats/xml",
+    "formats/json",
+    "apps/text"
+  ]
+}

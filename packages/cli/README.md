@@ -40,6 +40,7 @@ gladoffice convert data.csv --to xlsx --out out/data.xlsx --force
 gladoffice convert book.xlsx --to csv --sheet Data          # one sheet, cell text as displayed, UTF-8 BOM, CRLF
 gladoffice convert notes.md --to docx|html                  # Mermaid/WaveDrom drawn in a local Chrome (below)
 gladoffice convert report.docx --to md                      # GFM; images are dropped and counted
+gladoffice convert clip.glad --to zip                       # a HyperFrames composition, drawn in a local Chrome
 
 gladoffice guide slides                                     # op groups; `guide slides setText` for one op
 gladoffice guide style ukiyo-e --lang fr                   # a visual style's brief: tone of copy, layout tendency, what to avoid
@@ -65,6 +66,7 @@ gladoffice docs apply report.docx --ops ops.json [--dry-run]
 gladoffice docs check report.docx --json
 
 gladoffice design create --blank 1080x1080 --name Launch --kind design --out launch.glad
+gladoffice design create --kind video --blank 9:16 --out clip.glad   # a video (default 16:9); guide design video
 gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --out app.glad   # a library id (repository checkout) or a template .json
 gladoffice design read launch.glad [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}
 gladoffice design apply launch.glad --ops ops.json [--dry-run] [--out copy.glad]
@@ -88,11 +90,16 @@ gladoffice music search "irish jig" [--style world] [--mood happy] [--use video]
 gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a library piece (repository checkout or GLADOFFICE_MUSIC_LIBRARY)
 gladoffice convert song.gladmusic --to musicxml|mid|abc      # and score.musicxml|.mxl|.mid|.abc --to gladmusic
 
-gladoffice scene create --out room.glb [--ops ops.json] [--force]   # a new 3D scene, empty or with a first batch
-gladoffice scene read room.glb [--node n3] [--limit 200] --json     # settings and the node tree: ids, transforms, params, materials
-gladoffice scene apply room.glb --ops ops.json [--dry-run] [--out copy.glb]   # every op of the 3D editor (`gladoffice guide scene ops`)
-gladoffice scene check room.glb --json                               # below the ground, stacked copies, no light or camera, too heavy
-gladoffice guide scene recipe                                        # parametric objects; `guide scene gallery` for the built-in ones
+gladoffice model3d create --out room.glb [--ops ops.json] [--force]   # a new 3D scene, empty or with a first batch
+gladoffice model3d read room.glb [--node n3] [--keys n3] [--limit 200] --json   # settings, the node tree and the animation (--keys: one node's keys)
+gladoffice model3d apply room.glb --ops ops.json [--dry-run] [--out copy.glb]   # every op of the 3D editor (`gladoffice guide 3d ops`)
+gladoffice model3d check room.glb --json                               # below the ground, stacked copies, no light or camera, too heavy
+gladoffice guide 3d recipe                                        # parametric objects; `guide 3d gallery` for the built-in ones
+gladoffice guide 3d animation                                     # keys of the scene clip, model clips, duration and frame rate
+
+gladoffice svg create --out walk.svg --width 800 --height 600 [--background '#ffffff'] [--force]   # a blank drawing of the SVG editor
+gladoffice svg read walk.svg [--ids leg,arm] [--time 500] --json   # artboard, layers, bones, IK and tracks (--ids: path data in full)
+gladoffice svg apply walk.svg --ops ops.json [--dry-run] [--out copy.svg]   # every op of the SVG editor (`gladoffice guide svg bones`); a plain SVG is imported
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
@@ -102,6 +109,7 @@ gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)
 gladoffice render deck.pptx --out shots/   # slides or .glad pages, drawn in a local Chrome
 gladoffice render scan.pdf --out shots/ --rulers [--ruler-grid]   # coordinate rulers in points for an AI
+gladoffice render clip.glad --out shots/ --time 2500   # one frame of a video at 2.5 s, its motion sampled
 
 gladoffice skill list
 gladoffice skill install --dir ./skills --force

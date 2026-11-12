@@ -1,0 +1,135 @@
+{
+  "title": "Convert Word DOCX to PNG images, one per page, free | GladOffice",
+  "description": "Save every page of a Word document as a sharp PNG picture at 192 dpi, in your browser. One page gives a PNG, more pages a ZIP. No upload.",
+  "h1": "Convert DOCX to PNG",
+  "lead": "Turn each page of a Word document into a PNG picture for slides, websites, chat or a preview. The pages are drawn in your browser.",
+  "app": "doc",
+  "why": {
+    "h2": "Why convert DOCX to PNG",
+    "text": "A picture of a page shows exactly what the page looks like, in any app that shows images: a chat, a slide, a social post or a web page. PNG keeps text edges sharp without the blur JPEG adds.",
+    "src": [
+      "general: PNG lossless compression, W3C PNG specification"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Document app",
+      "text": "Press **Open Document** on this page, then open your `.docx` with File › Open… or by dropping it on the window.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "docs/spec/shell.md › Dropping files anywhere opens them"
+      ]
+    },
+    {
+      "title": "Export the pages",
+      "text": "Choose File › Export Pages as Images…. The app lays out the pages and draws each one.",
+      "src": [
+        "packages/docs-core/src/i18n/app/en.ts appExportImages",
+        "apps/docs/src/renderer/file-actions.ts exportImages"
+      ]
+    },
+    {
+      "title": "Save the result",
+      "text": "Pick where to save. A one-page document gives one `.png`; a longer one gives a ZIP named `<document>-pages.zip`.",
+      "src": [
+        "apps/docs/src/renderer/file-actions.ts exportImages"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every page as laid out in the page preview, with headers, footers, page numbers, pictures and page colour.",
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages",
+        "apps/docs/src/renderer/file-actions.ts exportImages (renders the PDF export)"
+      ]
+    },
+    {
+      "text": "Each page's own paper size and orientation, at 192 dpi: an A4 page becomes about 1587 × 2245 pixels.",
+      "src": [
+        "apps/docs/src/renderer/file-actions.ts IMAGE_EXPORT_DPI = 192",
+        "general: A4 is 210 × 297 mm"
+      ]
+    },
+    {
+      "text": "Pages in order, numbered in the file names: `<document>-01.png`, `<document>-02.png` and so on.",
+      "src": [
+        "apps/docs/src/renderer/file-actions.ts exportImages (padded page numbers)"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The text becomes part of the picture: you cannot select, search or edit it.",
+      "src": [
+        "apps/docs/src/renderer/file-actions.ts exportImages (canvas toBlob image/png)"
+      ]
+    },
+    {
+      "text": "Links are no longer clickable.",
+      "src": [
+        "apps/docs/src/renderer/file-actions.ts exportImages"
+      ]
+    },
+    {
+      "text": "You cannot pick single pages or another resolution; every page is written at 192 dpi.",
+      "src": [
+        "apps/docs/src/renderer/file-actions.ts exportImages, IMAGE_EXPORT_DPI"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Other picture formats",
+      "paragraphs": [
+        "To get JPG pages or only some pages, export a PDF first with File › Export PDF, then open it in the [PDF app](apps/pdf) and convert the pages you want to pictures there. See [PDF to JPG](convert/pdf-to-jpg)."
+      ],
+      "src": [
+        "docs/spec/docs-pdf-export.md",
+        "docs/spec/editors.md › PDF (Convert to images)"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "What resolution are the PNG files?",
+      "a": "192 dpi, twice the 96 dpi screen size of the page. A US Letter page becomes 1632 × 2112 pixels.",
+      "src": [
+        "apps/docs/src/renderer/file-actions.ts IMAGE_EXPORT_DPI",
+        "general: US Letter is 8.5 × 11 inches"
+      ]
+    },
+    {
+      "q": "Why did I get a ZIP file?",
+      "a": "A document with more than one page is saved as one ZIP with a PNG per page, so you save once instead of once per page.",
+      "src": [
+        "apps/docs/src/renderer/file-actions.ts exportImages"
+      ]
+    },
+    {
+      "q": "Are the backgrounds transparent?",
+      "a": "No. Each picture shows the whole page, including its paper colour, which is white unless the document sets another.",
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages (page picture on white, page colour painted)"
+      ]
+    },
+    {
+      "q": "Does it look the same in light and dark theme?",
+      "a": "Yes. Document content and exports do not depend on the app's theme.",
+      "src": [
+        "docs/spec/editors.md › Docs UI (exports independent of the chrome theme)",
+        "AGENTS.md › UI rules › Theme"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/pdf-to-jpg",
+    "convert/docx-to-html",
+    "formats/png",
+    "formats/docx"
+  ]
+}

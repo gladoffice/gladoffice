@@ -21,6 +21,7 @@
   import { dragPayload } from './dragData'
   import { AppWindow, Film, ListMusic, MonitorUp, Music, Table } from 'lucide'
   import EmbedDialog from './EmbedDialog.svelte'
+  import InsertModel3d from '../../model3d/InsertModel3d.svelte'
   import { createEmbed, embedSize, type ParsedEmbed } from '../../embed/embed'
   import { canRecordScreen, startScreenRecording } from '../../media/screenRecording'
   import { insertSummaryZoom } from '../dialogs/zoom'
@@ -233,6 +234,8 @@
       }}
     />
   </div>
+  {@render sectionLabel(t('3D models'))}
+  <InsertModel3d />
   {@render sectionLabel(t('SmartArt'))}
   <div class="grid grid-cols-2 gap-2 px-3" data-insert-smartart>
     {#each SMARTART_LAYOUTS as layout (layout.id)}

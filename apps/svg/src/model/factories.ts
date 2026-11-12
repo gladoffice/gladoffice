@@ -55,9 +55,16 @@ function createBase(
   }
 }
 
+/**
+ * A group's fill is not painted on the canvas, but the saved `<g>` writes it and kept
+ * markup inside inherits it, so a new group carries SVG's initial fill: what the importer
+ * gives a bare `<g>`, and what its contents showed before they were grouped.
+ */
+const GROUP_FILL: Paint = { kind: 'solid', color: '#000000' }
+
 export function createGroup(partial: FactoryPartial<GroupNode> = {}): GroupNode {
   return {
-    ...createBase('Group', partial),
+    ...createBase('Group', { ...partial, fill: partial.fill ?? GROUP_FILL }),
     type: 'group',
     children: partial.children ?? [],
   }

@@ -514,4 +514,8 @@ export default {
   'bones.attachedTo': 'ยึดกับ {name}',
   'bones.ikDrivenTrack': 'คำนวณโดย IK: แทร็กการหมุนนี้จะถูกละเว้นขณะที่ยังมีข้อจำกัดอยู่',
   'bones.showBones': 'แสดงกระดูก',
+  'bones.load.malformedBones': 'Ignored malformed “project.bones”.',
+  'bones.load.malformedBone': 'Ignored malformed bone “{id}”.',
+  'bones.load.malformedIk': 'Ignored malformed “project.ik”.',
+  'bones.load.malformedIkConstraint': 'Ignored malformed IK constraint {index}.',
 } satisfies Record<EnglishKey, string>

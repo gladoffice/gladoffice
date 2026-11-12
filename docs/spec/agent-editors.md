@@ -92,7 +92,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
 - **Prompts.** Each editor's system prompt tells the model to read the topic before the
   first op or tool of it.
 - **The CLI and MCP.** The MCP `docs_apply`, `sheet_apply`, `slides_apply`,
-  `design_apply`, `music_apply` and `create_pptx` advertise their ops by name; the MCP `guide` tool and
+  `design_apply`, `music_apply`, `model3d_apply`, `svg_apply` and `create_pptx` advertise their ops by name; the MCP `guide` tool and
   `gladoffice guide <domain> [group|op]` return each group's fields (design prints its
   typed signatures), and `guide <domain> --json` keeps each op's JSON schema. The
   `--compact-schemas` option is gone: the default is smaller than it was.
@@ -103,6 +103,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   | ----------------------------------------------- | -------- | ------- | ---------- |
   | MCP tool list (35 tools)                        | 113.6 KB | 45.9 KB | 48 KiB     |
   | MCP tool list with music (2026-10-25, +8 tools) |          | 55.0 KB | 56 KiB     |
+  | MCP tool list with SVG (2026-11-12, +3 tools)   |          | 68.6 KB | 68 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
   | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 15,250     |
@@ -169,7 +170,7 @@ gets only names it can call (2026-10-28, MCP test pass: the MCP guides named
   `gladoffice …` command the CLI sources write into a hint (each must turn into a tool
   call; a command outside backticks is not rewritten, so it fails). The text must not name
   a `gladoffice` command, a tool of an app assistant that no MCP tool or op shares (the
-  Docs, Sheets, Code & Text, artboard and music catalogs, plus the slides list above:
+  Docs, Sheets, Code & Text, artboard, music and SVG catalogs, plus the slides list above:
   `read_revisions` and `read_notes` read as `docs_read` with revisions or notes,
   `measure_text` is dropped), a tool-shaped name that is no tool or op, or an
   `"op": "…"` that no domain has (2026-10-28: the docs op schemas named `read_revisions`
@@ -198,7 +199,8 @@ too: `live_pages` and `live_connect` without an app, and the mirrored tools agai
 fake app of `tests/live-helpers.ts` (each tool `live.ts` handles itself must be listed).
 
 - **Op batches**: every op-batch tool (`docs_apply`, `sheet_apply`, `slides_apply`,
-  `design_apply`, `text_apply`, `music_apply`, and `create_pptx` with ops) refuses an
+  `design_apply`, `text_apply`, `music_apply`, `model3d_apply`, `svg_apply`, and
+  `create_pptx` with ops) refuses an
   unknown op and a misspelt field with the op's index, a reason and a did-you-mean or
   usage hint on the failure itself, and writes nothing.
 - **Render outputs**: `render` (PDF; `.pptx` and `.glad` when a local browser is found) and
@@ -248,6 +250,8 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   plus `pageIndex` (each page's index, name, role and element count) and a note to read
   another page with `page` (`gives the page in view in full and an index of the others`);
   only a single page over the bound is refused. Decks add each slide's layout, notes and hidden state and the layout list.
+  A video adds its timeline (`video`), and its op group `video`, prompt line and
+  `export_video` tool load only while a video is open ([video.md](video.md), 6).
   Each page shows its page role and each element its role (`title`, `subtitle`,
   `body`, …; template-semantics.md) when it has one, so the model can write the text of
   a role with `setText` without touching its look.

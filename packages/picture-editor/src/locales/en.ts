@@ -263,6 +263,7 @@ export const en = {
   strokePath: 'Stroke path',
   penHint: 'Click to add points, drag for smooth ones; click the first point to close',
   selectSubjectBusy: 'Finding the subject…',
+  selectSubjectFailed: 'The subject could not be found.',
   // warps
   warp: 'Warp',
   meshWarp: 'Mesh warp',
@@ -320,4 +321,16 @@ export const en = {
   preserveDetails: 'Preserve details',
   pixelate: 'Pixelate',
   cellSize: 'Cell size',
+  // formats and size
+  imageSize: 'Image size',
+  percent: 'Percent',
+  keepProportions: 'Keep proportions',
+  quality: 'Quality',
+  fileSize: 'File size: {size}',
+  exportFrames: 'Export frames',
+  pdfPage: 'Page',
+  pageOf: 'of {count}',
+  jxlUnsupported: 'This browser cannot open JPEG XL pictures. Open the picture in Safari.',
+  rawPreview: "This is the camera's preview picture, not the full RAW data.",
+  rawNoPreview: 'This camera RAW file has no preview picture to open.',
 }

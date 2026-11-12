@@ -1,0 +1,177 @@
+// SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushSync } from 'svelte'
+import { encodeText, type EditorContext, type OfficeFile } from '@gladoffice/platform'
+import { convertText } from '../src/convert/data'
+import { srtToVtt, vttToSrt } from '../src/convert/subtitles'
+import { codeSaveFormats } from '../src/save-formats'
+import { mountEditor } from '../src/index'
+
+const value = {
+  name: 'GladOffice',
+  version: 1.5,
+  tags: ['docs', 'sheets'],
+  owner: { name: 'Tom', active: true },
+}
+
+describe('data conversions', () => {
+  it('JSON, YAML and TOML convert into each other and back', async () => {
+    const json = `${JSON.stringify(value, null, 2)}\n`
+    const yaml = await convertText(json, 'json', 'yaml')
+    expect(yaml).toContain('name: GladOffice')
+    expect(yaml).toContain('  - docs')
+    const toml = await convertText(yaml, 'yaml', 'toml')
+    expect(toml).toContain('name = "GladOffice"')
+    expect(toml).toContain('[owner]')
+    expect(JSON.parse(await convertText(toml, 'toml', 'json'))).toEqual(value)
+    expect(await convertText(await convertText(json, 'json', 'toml'), 'toml', 'json')).toBe(json)
+    // JSON out is indented by two spaces; TOML leaves null out
+    expect(await convertText('{"a":null,"b":[1,null]}', 'json', 'toml')).toBe('b = [ 1 ]\n')
+  })
+
+  it('XML maps attributes, text and repeated elements, and back', async () => {
+    const xml =
+      '<?xml version="1.0"?><!-- dropped --><library open="yes"><book id="1">Alpha</book>' +
+      '<book id="2"><title>Beta</title></book><city>Paris</city></library>'
+    const json = JSON.parse(await convertText(xml, 'xml', 'json'))
+    expect(json).toEqual({
+      library: {
+        '@open': 'yes',
+        book: [
+          { '@id': '1', '#text': 'Alpha' },
+          { '@id': '2', title: 'Beta' },
+        ],
+        city: 'Paris',
+      },
+    })
+    const back = await convertText(JSON.stringify(json), 'json', 'xml')
+    expect(back).toBe(
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<library open="yes">\n' +
+        '  <book id="1">Alpha</book>\n' +
+        '  <book id="2">\n    <title>Beta</title>\n  </book>\n' +
+        '  <city>Paris</city>\n' +
+        '</library>\n',
+    )
+    // anything but one key is wrapped in <root>; array items repeat (item at the top)
+    expect(await convertText('[1, "a & b"]', 'json', 'xml')).toBe(
+      '<?xml version="1.0" encoding="UTF-8"?>\n<root>\n  <item>1</item>\n  <item>a &amp; b</item>\n</root>\n',
+    )
+    await expect(convertText('<a><b></a>', 'xml', 'json')).rejects.toMatchObject({ code: 'parse' })
+  })
+
+  it('a list of records becomes CSV with the union of keys, and CSV becomes typed records', async () => {
+    const records = [
+      { id: 1, name: 'Ann' },
+      { id: 2, city: 'Oslo, Norway', tags: ['x'] },
+    ]
+    expect(await convertText(JSON.stringify(records), 'json', 'csv')).toBe(
+      'id,name,city,tags\n1,Ann,,\n2,,"Oslo, Norway","[""x""]"\n',
+    )
+    // an object whose only list is the records
+    expect(await convertText('{"total":2,"rows":[{"a":1},{"a":2}]}', 'json', 'csv')).toBe(
+      'a\n1\n2\n',
+    )
+    const csv = 'id,name,active,zip,note\n1,"Ann ""A""",true,007,\n2.5,Bob,false,123,"two\nlines"\n'
+    expect(JSON.parse(await convertText(csv, 'csv', 'json'))).toEqual([
+      { id: 1, name: 'Ann "A"', active: true, zip: '007', note: null },
+      { id: 2.5, name: 'Bob', active: false, zip: 123, note: 'two\nlines' },
+    ])
+    expect(JSON.parse(await convertText('a\tb\n1\tx\n', 'tsv', 'json'))).toEqual([{ a: 1, b: 'x' }])
+  })
+
+  it('data that does not fit CSV or TOML is refused with a reason', async () => {
+    await expect(convertText('{"a":1}', 'json', 'csv')).rejects.toMatchObject({
+      code: 'csvRecords',
+    })
+    await expect(convertText('[1,2]', 'json', 'csv')).rejects.toMatchObject({ code: 'csvRecords' })
+    await expect(convertText('[1,2]', 'json', 'toml')).rejects.toMatchObject({ code: 'tomlObject' })
+    await expect(convertText('{"a b":1}', 'json', 'xml')).rejects.toMatchObject({ code: 'xmlName' })
+    // the parser's message names the line
+    const broken = await convertText('a: [1,\nb: : x', 'yaml', 'json').catch((error) => error)
+    expect(broken).toMatchObject({ code: 'parse' })
+    expect(String(broken.message)).toMatch(/line/i)
+  })
+
+  it('SRT becomes WebVTT and back', () => {
+    const srt =
+      '1\r\n00:00:01,000 --> 00:00:02,500\r\n<i>Hello</i> <font color="red">there</font>\r\n\r\n' +
+      '2\r\n00:00:03,000 --> 00:00:04,000\r\nTwo\r\nlines\r\n'
+    const vtt = srtToVtt(srt)
+    expect(vtt).toBe(
+      'WEBVTT\n\n00:00:01.000 --> 00:00:02.500\n<i>Hello</i> there\n\n00:00:03.000 --> 00:00:04.000\nTwo\nlines\n',
+    )
+    expect(vttToSrt(vtt)).toBe(
+      '1\n00:00:01,000 --> 00:00:02,500\n<i>Hello</i> there\n\n2\n00:00:03,000 --> 00:00:04,000\nTwo\nlines\n',
+    )
+    const withExtras =
+      'WEBVTT - title\n\nNOTE a comment\n\nintro\n01:02.000 --> 01:03.000 align:start line:0\n<v Ann>Hi <b>you</b> &amp; me\n'
+    expect(vttToSrt(withExtras)).toBe('1\n00:01:02,000 --> 00:01:03,000\nHi <b>you</b> & me\n')
+  })
+})
+
+function context(file: OfficeFile): EditorContext {
+  return {
+    file,
+    lang: 'en',
+    platform: {} as EditorContext['platform'],
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    request: vi.fn(),
+    exportFile: vi.fn(async () => true),
+  }
+}
+const file = (name: string, text: string): OfficeFile => ({
+  id: 'f1',
+  name,
+  bytes: encodeText(text, 'utf-8', false),
+  mimeType: 'text/plain',
+  lastModified: 1,
+})
+
+afterEach(() => document.body.replaceChildren())
+
+describe('Save As in Code & Text', () => {
+  it("Save As offers the conversions of the open file's format", async () => {
+    const ids = (name: string) => codeSaveFormats(name)?.map((format) => format.id)
+    expect(ids('a.json')).toEqual(['json', 'yaml', 'toml', 'xml', 'csv'])
+    expect(ids('a.yml')).toEqual(['yaml', 'json', 'toml', 'xml', 'csv'])
+    expect(codeSaveFormats('a.yml')![0]!.extensions[0]).toBe('yml')
+    expect(ids('a.toml')).toEqual(['toml', 'json', 'yaml', 'xml'])
+    expect(ids('a.xml')).toEqual(['xml', 'json', 'yaml'])
+    expect(ids('a.CSV')).toEqual(['csv', 'json', 'yaml', 'xml'])
+    expect(ids('a.tsv')).toEqual(['tsv', 'json', 'yaml', 'xml'])
+    expect(ids('a.srt')).toEqual(['srt', 'vtt'])
+    expect(ids('a.vtt')).toEqual(['vtt', 'srt'])
+    expect(ids('a.txt')).toBeUndefined()
+
+    const host = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(host, context(file('data.json', '{"a": [1, 2]}')))
+    expect(handle.saveFormats?.().map((format) => format.id)).toEqual(ids('data.json'))
+    const yaml = await handle.save({ format: 'yaml' })
+    expect(yaml.name).toBe('data.yaml')
+    expect(new TextDecoder().decode(yaml.bytes)).toBe('a:\n  - 1\n  - 2\n')
+    // the own format saves as before
+    expect((await handle.save({ format: 'json' })).name).toBe('data.json')
+    // nothing is written when it cannot be made, and the status line says why
+    await expect(handle.save({ format: 'csv' })).rejects.toThrow(/Not saved as CSV/)
+    flushSync()
+    expect(host.querySelector('.code-failure')?.textContent).toContain('CSV needs a list')
+    handle.dispose()
+  })
+
+  it('the YAML and TOML libraries load only on a conversion', () => {
+    const source = (path: string) =>
+      readFileSync(resolve(import.meta.dirname, '../src', path), 'utf8')
+    const staticImport = /^\s*import\b[^(]*from\s+'(yaml|smol-toml|\.\/convert[^']*)'/m
+    for (const path of ['mount.svelte.ts', 'save-formats.ts', 'CodeEditor.svelte', 'index.ts'])
+      expect(source(path), path).not.toMatch(staticImport)
+    expect(source('mount.svelte.ts')).toContain("import('./convert/data')")
+    const data = source('convert/data.ts')
+    expect(data).not.toMatch(/^import .* from '(yaml|smol-toml)'/m)
+    expect(data).toContain("import('yaml')")
+    expect(data).toContain("import('smol-toml')")
+  })
+})
