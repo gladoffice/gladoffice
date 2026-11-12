@@ -1,0 +1,19 @@
+<svg width="240" height="160" viewBox="0 0 240 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_12_7)">
+<rect width="240" height="160" fill="white"/>
+<mask id="mask0_12_7" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="20" y="20" width="80" height="80">
+<circle cx="60" cy="60" r="40" fill="#D9D9D9"/>
+</mask>
+<g mask="url(#mask0_12_7)">
+<rect x="20" y="20" width="80" height="80" fill="#FF5C00"/>
+</g>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M140 30H200V90H140V30ZM150 40V80H190V40H150Z" fill="#1E1E1E"/>
+<circle id="Dot" cx="170" cy="125" r="15" fill="#0D99FF"/>
+<rect id="Card" x="20" y="115" width="90" height="30" rx="6" fill="#F5F5F5" stroke="#E6E6E6"/>
+</g>
+<defs>
+<clipPath id="clip0_12_7">
+<rect width="240" height="160" fill="white"/>
+</clipPath>
+</defs>
+</svg>
