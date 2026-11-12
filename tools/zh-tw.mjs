@@ -47,8 +47,6 @@ export const SOURCES = [
   'packages/cutout/src/locales/zh.ts',
   'packages/picture-editor/src/locales/zh.ts',
   'packages/viewer-model/src/locales/zh.ts',
-  'packages/viewer-paged/src/locales/zh.ts',
-  'packages/viewer-cad/src/locales/zh.ts',
   'packages/docs-core/src/i18n/ai/zh.ts',
   'packages/docs-core/src/i18n/app/zh.ts',
   'packages/docs-core/src/i18n/editor/zh.ts',
@@ -82,6 +80,8 @@ export const OPTIONAL_UI_SOURCES = [
   'packages/viewer-notebook/src/locales/zh.ts',
   'packages/viewer-video/src/locales/zh.ts',
   'packages/viewer-model/src/locales/zh.ts',
+  'packages/viewer-paged/src/locales/zh.ts',
+  'packages/viewer-cad/src/locales/zh.ts',
   'apps/audio/src/locales/zh.ts',
 ]
 
