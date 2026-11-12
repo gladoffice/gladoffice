@@ -1354,15 +1354,16 @@ interface language or else in English` (`apps/web/tests/site-links.test.ts`), `t
 in the interface language` (`e2e/web/site-pages.spec.ts`).
 - Dropping files anywhere opens them. Supported types and the editor that opens each:
 
-  | Types                                                              | Editor      |
-  | ------------------------------------------------------------------ | ----------- |
-  | docx, docm, dotx, dotm, doc, odt, rtf                              | Docs        |
-  | xlsx                                                               | Sheets      |
-  | pptx, pptm, ppsx, potx, ppt, odp                                   | Slides      |
-  | pdf                                                                | PDF         |
-  | gladoffice (`kind` deck)                                           | Slides      |
-  | gladoffice (any other kind: design, site, app)                     | Design      |
-  | md, txt, html, htm, svg, json, css, js, ts, xml, yaml, csv-as-text | Code & Text |
+  | Types                                                         | Editor      |
+  | ------------------------------------------------------------- | ----------- |
+  | docx, docm, dotx, dotm, doc, odt, rtf                         | Docs        |
+  | xlsx                                                          | Sheets      |
+  | pptx, pptm, ppsx, potx, ppt, odp                              | Slides      |
+  | pdf                                                           | PDF         |
+  | gladoffice (`kind` deck)                                      | Slides      |
+  | gladoffice (any other kind: design, site, app)                | Design      |
+  | md, txt, html, htm, json, css, js, ts, xml, yaml, csv-as-text | Code & Text |
+  | svg (the default of its editor choice)                        | SVG         |
 
   Any other text file opens in Code & Text. Binary files that no editor supports are
   rejected with a message.
@@ -2318,7 +2319,7 @@ The editors per format, the first being the default, are one list,
 | `.csv`, `.tsv`                  | Sheets, Code & Text                                           |
 | `.md`, `.markdown`              | Code & Text, Docs                                             |
 | `.html`, `.htm`                 | Code & Text, Docs (Docs converts the page into a document)    |
-| `.svg`                          | Code & Text, SVG (edits it as a drawing), Image (rasterised)  |
+| `.svg`                          | SVG (edits it as a drawing), Code & Text, Image (rasterised)  |
 | `.txt`                          | Code & Text, Docs (conversions.md, 8. PDF)                    |
 | `.json`                         | Code & Text, Sheets (a JSON table; conversions.md, 6. Sheets) |
 | `.mp4`, `.webm`, `.mov`, `.m4v` | the Video viewer, Audio (its sound; viewers.md, Video)        |

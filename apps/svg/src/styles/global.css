@@ -1498,6 +1498,15 @@
     0 2px 8px color-mix(in srgb, var(--svg-shadow) 8%, transparent);
 }
 
+/* A background of None is transparent, as in every export (Artboard settings). */
+.gladoffice-svg .artboard.is-transparent {
+  background: repeating-conic-gradient(
+      var(--svg-checker-dark) 0 25%,
+      var(--svg-checker-light) 0 50%
+    )
+    0 0 / 16px 16px;
+}
+
 .gladoffice-svg .artboard-border {
   stroke: color-mix(in srgb, var(--svg-shadow) 10%, transparent);
   stroke-width: 1;
@@ -3266,6 +3275,27 @@
   box-shadow: var(--shadow-menu);
 }
 
+/* The colour popover stays in the window and the panel: above its swatch when there is
+   more room there, scrolling inside itself when it is still too tall (ColorPicker.svelte
+   sets the side and the max-height). */
+.gladoffice-svg .color-popover {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.gladoffice-svg .color-popover.is-above {
+  top: auto;
+  bottom: 35px;
+}
+
+/* Each section row animates in, which makes it a stacking context of its own: the row
+   holding an open popover goes above the later rows, so their fields never show through. */
+.gladoffice-svg .property-section:has(.color-popover),
+.gladoffice-svg .property-section > :has(.color-popover) {
+  position: relative;
+  z-index: 12;
+}
+
 /* Tool rail: scrolls when the window is short, so no tool is hidden */
 .gladoffice-svg .toolbar {
   grid-area: toolbar;
@@ -3363,6 +3393,11 @@
   background: var(--surface);
 }
 
+/* the Inspector button shows only in the phone layout (the 720 px block below) */
+.gladoffice-svg .side-panel-toggle {
+  display: none;
+}
+
 .gladoffice-svg .panel-tab {
   color: var(--text-secondary);
   font-size: var(--text-sm);
@@ -3412,6 +3447,47 @@
   height: var(--control-height);
   color: var(--text-secondary);
   font-size: var(--text-sm);
+}
+
+/* Transform (docs/spec/svg-editor.md, Properties layout): X Y and W H in two equal
+   columns, every field with the same label and keyframe slots so the inputs line up;
+   Rotation, the fields under More, the artboard and bone rows share one label column
+   wide enough for full words. */
+.gladoffice-svg .transform-grid :is(.property-field, .property-field.is-animatable) {
+  grid-template-columns: minmax(16px, max-content) minmax(0, 1fr) 16px;
+}
+
+.gladoffice-svg .transform-rows {
+  grid-template-columns: max-content minmax(0, 1fr) 16px;
+}
+
+.gladoffice-svg .transform-rows > :is(.property-field, .property-field.is-animatable) {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.gladoffice-svg :is(.transform-grid, .transform-rows) .property-field:not(.is-animatable)::after {
+  content: '';
+}
+
+.gladoffice-svg .transform-grid + .transform-rows,
+.gladoffice-svg .transform-more {
+  margin-top: var(--space-2);
+}
+
+.gladoffice-svg .transform-more > summary {
+  width: max-content;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.gladoffice-svg .transform-more > summary:hover {
+  color: var(--text);
+}
+
+.gladoffice-svg .transform-more[open] > summary {
+  margin-bottom: var(--space-2);
 }
 
 .gladoffice-svg .wide-property-field {
@@ -3805,17 +3881,90 @@
   }
 }
 
+/* Phone layout (docs/spec/svg-editor.md, Look): the inspector is a band under the canvas,
+   opened and closed by the Inspector button, so the canvas keeps the width. Before the
+   coarse-pointer block, which stays last. */
+@media (max-width: 720px) {
+  .gladoffice-svg {
+    grid-template-areas:
+      'menu menu'
+      'toolbar canvas'
+      'side side'
+      'timeline timeline';
+    grid-template-columns: var(--svg-tool-rail-width) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    overflow: clip;
+  }
+
+  .gladoffice-svg .menu-bar {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .gladoffice-svg .side-panel {
+    grid-template-rows: auto;
+    border-top: 1px solid var(--border);
+    border-inline-start: 0;
+  }
+
+  .gladoffice-svg .side-panel.is-open {
+    height: 40dvh;
+    grid-template-rows: auto 36px minmax(0, 1fr);
+  }
+
+  .gladoffice-svg .side-panel:not(.is-open) > :not(.side-panel-toggle) {
+    display: none;
+  }
+
+  .gladoffice-svg .side-panel-toggle {
+    display: flex;
+    min-height: var(--toolbar-height);
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--space-4);
+    border: 0;
+    color: var(--text);
+    background: transparent;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .gladoffice-svg .side-panel-toggle:hover {
+    background: var(--hover);
+  }
+
+  .gladoffice-svg .side-panel.is-open .side-panel-toggle {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .gladoffice-svg .side-panel.is-open .side-panel-toggle .ui-icon {
+    transform: rotate(180deg);
+  }
+
+  .gladoffice-svg .timeline-transport {
+    grid-template-columns: auto auto;
+    overflow-x: auto;
+  }
+
+  .gladoffice-svg .timeline-shortcut-hint {
+    display: none;
+  }
+}
+
 /* The root takes focus only to keep keyboard shortcuts with its tab. */
 .gladoffice-svg:focus {
   outline: none;
 }
 
 /* Bones (docs/spec/svg-bones.md, Editing): the canvas overlay draws in the selection
-   colour, the selected bone and its IK target in the accent. */
+   colour, the selected bone and its IK target in the accent; a light halo under the
+   stroke keeps a bone visible on the default blue fill. */
 .gladoffice-svg .bone-body {
   fill: color-mix(in srgb, var(--svg-select) 35%, transparent);
   stroke: var(--svg-select);
   stroke-width: 1.25;
+  filter: drop-shadow(0 0 1px var(--svg-handle)) drop-shadow(0 0 1px var(--svg-handle));
 }
 
 .gladoffice-svg .bone-joint {
@@ -4071,5 +4220,12 @@
   .gladoffice-svg .timeline-summary-segment,
   .gladoffice-svg .timeline-keyframe-segment {
     top: calc(50% - 1px);
+  }
+
+  /* eye and lock always show on touch, as the shell's hover controls */
+  .gladoffice-svg
+    .layer-row:not(:hover, :focus-within)
+    .layer-toggle:has(.ui-icon-eye, .ui-icon-unlock) {
+    opacity: 1;
   }
 }

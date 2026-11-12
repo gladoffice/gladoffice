@@ -2,6 +2,7 @@
 <script module lang="ts">
   import { alignNodes, distributeNodes } from '../../model/align'
   import type { AlignMode, DistributionAxis } from '../../model/align'
+  import { DEFAULT_STROKE } from '../../model/factories'
   import { compensateTransformForAnchor, getNodeWorldBBox } from '../../model/geometry'
   import type {
     AnimatableProperty,
@@ -11,7 +12,9 @@
     SceneNode,
     Stroke,
   } from '../../model/types'
+  import { hasBackground, NEW_BACKGROUND, NO_BACKGROUND } from '../../model/background'
   import { SetNodePropsCommand } from '../../store/commands'
+  import { SetArtboardCommand } from '../../store/project-commands'
   import type { Command, NodePropsPatch } from '../../store/commands'
   import { SetKeyframeCommand } from '../../store/track-commands'
   import { setNodesBone } from '../../store/bone-actions'
@@ -49,21 +52,21 @@
     { name: 'height', labelKey: 'props.heightShort', step: 1, min: 0.01 },
     {
       name: 'rotation',
-      labelKey: 'props.rotationShort',
+      labelKey: 'props.rotation',
       step: 1,
       suffix: '°',
       animationProperty: 'rotation',
     },
     {
       name: 'skewX',
-      labelKey: 'props.skewXShort',
+      labelKey: 'props.skew',
       step: 1,
       min: -SKEW_LIMIT,
       max: SKEW_LIMIT,
       suffix: '°',
     },
-    { name: 'scaleX', labelKey: 'props.scaleXShort', step: 0.01, animationProperty: 'scaleX' },
-    { name: 'scaleY', labelKey: 'props.scaleYShort', step: 0.01, animationProperty: 'scaleY' },
+    { name: 'scaleX', labelKey: 'props.scaleX', step: 0.01, animationProperty: 'scaleX' },
+    { name: 'scaleY', labelKey: 'props.scaleY', step: 0.01, animationProperty: 'scaleY' },
   ]
 
   const OPACITY_FIELD: FieldDefinition = {
@@ -73,15 +76,6 @@
     min: 0,
     suffix: '%',
     animationProperty: 'opacity',
-  }
-
-  const DEFAULT_STROKE: Stroke = {
-    paint: { kind: 'solid', color: '#4f8cff' },
-    width: 2,
-    cap: 'round',
-    join: 'round',
-    dash: [],
-    dashOffset: 0,
   }
 
   function rounded(value: number): number {
@@ -198,6 +192,8 @@
   import { getEditor } from '../../store/editor.svelte'
   const editor = getEditor()
   const { t } = editor
+  // several tabs share one page: the headings' ids are this tab's own
+  const uid = $props.id()
   const project = $derived(editor.document.project)
   const currentTime = $derived(editor.playback.currentTime)
   const selectedIds = $derived(editor.selection.selectedIds)
@@ -375,9 +371,53 @@
 {#if nodes.length === 0 && editor.selectedBone}
   <BoneSection bone={editor.selectedBone} />
 {:else if nodes.length === 0}
-  <div class="empty-panel">
-    <p>{t('props.noSelection')}</p>
-    <span>{t('props.noSelectionHint')}</span>
+  <!-- Nothing selected: the artboard (docs/spec/svg-editor.md, Artboard settings). -->
+  <div class="properties-panel">
+    <section class="property-section" aria-labelledby="{uid}-artboard">
+      <h2 id="{uid}-artboard">{t('props.artboard')}</h2>
+      <div class="property-grid property-grid-single transform-rows">
+        <NumericProperty
+          fieldKey="artboard-width"
+          label={t('props.width')}
+          value={project.width}
+          min={1}
+          onChange={(value, mergeKey) =>
+            editor.document.execute(SetArtboardCommand({ width: value }, mergeKey))}
+        />
+        <NumericProperty
+          fieldKey="artboard-height"
+          label={t('props.height')}
+          value={project.height}
+          min={1}
+          onChange={(value, mergeKey) =>
+            editor.document.execute(SetArtboardCommand({ height: value }, mergeKey))}
+        />
+      </div>
+    </section>
+    <section class="property-section paint-section" aria-labelledby="{uid}-background">
+      <h2 id="{uid}-background">{t('props.background')}</h2>
+      <ColorPicker
+        label={t('props.background')}
+        kinds={['none', 'solid']}
+        paint={hasBackground(project.background)
+          ? { kind: 'solid', color: project.background }
+          : { kind: 'none' }}
+        onChange={(paint, mergeKey) =>
+          editor.document.execute(
+            SetArtboardCommand(
+              {
+                background:
+                  paint.kind === 'solid'
+                    ? paint.color
+                    : paint.kind === 'none'
+                      ? NO_BACKGROUND
+                      : NEW_BACKGROUND,
+              },
+              mergeKey,
+            ),
+          )}
+      />
+    </section>
   </div>
 {:else}
   <div class="properties-panel">
@@ -455,22 +495,32 @@
     {:else}
       <section class="property-section" aria-labelledby="transform-properties-heading">
         <h2 id="transform-properties-heading">{t('props.transform')}</h2>
-        <div class="property-grid">
-          {#each TRANSFORM_FIELDS.slice(0, 6) as definition (definition.name)}
-            {@render transformField(definition)}
-          {/each}
-          <div class="property-field anchor-property-field">
-            <span>{t('props.anchor')}</span>
-            <span class="anchor-input-pair">
-              {@render anchorInput('x', sharedValue(nodes.map((node) => node.transform.anchorX)))}
-              <span aria-hidden="true">×</span>
-              {@render anchorInput('y', sharedValue(nodes.map((node) => node.transform.anchorY)))}
-            </span>
-          </div>
-          {#each TRANSFORM_FIELDS.slice(6) as definition (definition.name)}
+        <!-- X Y, W H in two equal columns, Rotation on its own row; the rarely used
+             fields wait under More (docs/spec/svg-editor.md, Properties layout). -->
+        <div class="property-grid transform-grid">
+          {#each TRANSFORM_FIELDS.slice(0, 4) as definition (definition.name)}
             {@render transformField(definition)}
           {/each}
         </div>
+        <div class="property-grid property-grid-single transform-rows">
+          {@render transformField(TRANSFORM_FIELDS[4])}
+        </div>
+        <details class="transform-more">
+          <summary>{t('props.more')}</summary>
+          <div class="property-grid property-grid-single transform-rows">
+            {#each TRANSFORM_FIELDS.slice(5) as definition (definition.name)}
+              {@render transformField(definition)}
+            {/each}
+            <div class="property-field anchor-property-field">
+              <span>{t('props.anchor')}</span>
+              <span class="anchor-input-pair">
+                {@render anchorInput('x', sharedValue(nodes.map((node) => node.transform.anchorX)))}
+                <span aria-hidden="true">×</span>
+                {@render anchorInput('y', sharedValue(nodes.map((node) => node.transform.anchorY)))}
+              </span>
+            </div>
+          </div>
+        </details>
       </section>
     {/if}
 

@@ -119,8 +119,9 @@ interface AnimTrack {
   sampled there, so what a Design-mode drag changes is what the canvas shows; Animate mode
   shows the pose at the playhead. Static SVG and PNG export show the same pose.
 - **Bones on the canvas:** an overlay above the artwork, never part of the file's artwork
-  or any export: each bone a tapered shape from pivot to tip with a round joint; the
-  selected bone and its IK target in the accent colour. **View › Show bones** hides and
+  or any export: each bone a tapered shape from pivot to tip with a round joint, over a
+  light halo so it shows on the default blue fill; the selected bone and its IK target in
+  the accent colour. **View › Show bones** hides and
   shows the overlay (on by default when the document has bones). With the Select tool a
   bone is selected by clicking it; bones are above parts, and above the selection's
   handles, for hit-testing only while the overlay shows: dragging a bone's tip where a
@@ -167,8 +168,8 @@ interface AnimTrack {
   Removing a constraint keeps its target bone. The IK controls explain themselves in
   tooltips: the IK heading and Add IK "IK: drag the hand and the arm follows", One bone
   and Flip bend say what they do.
-- **Properties of a bone:** name, X, Y, rotation, length; in Animate mode X, Y and rotation
-  have the keyframe button like a shape's properties.
+- **Properties of a bone:** name, X, Y, Rotation, Length (full words, never cut); in
+  Animate mode X, Y and rotation have the keyframe button like a shape's properties.
 - **Timeline:** bone tracks are rows like node tracks, labelled with the bone's name and
   a bone glyph; selecting a bone shows its rows; keys move, copy, delete and ease as any
   other.
@@ -267,3 +268,4 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `Lottie export parents part layers to bone null layers and matches the sampler's matrices`
 - `static SVG and PNG export the pose at the playhead`
 - `a two-bone leg with IK is built, keyed, played and exported` (E2E)
+- `the bone properties are labelled Rotation and Length`

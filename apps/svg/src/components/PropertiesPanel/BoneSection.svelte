@@ -85,7 +85,7 @@
         />
       {/key}
     </label>
-    <div class="property-grid">
+    <div class="property-grid transform-grid">
       <NumericProperty
         fieldKey="bone-x"
         label={t('props.x')}
@@ -100,9 +100,12 @@
         keyframe={design ? undefined : keyframe('y')}
         onChange={(value, mergeKey) => editBone(editor, bone.id, { y: value }, { mergeKey })}
       />
+    </div>
+    <!-- full words, never cut (docs/spec/svg-bones.md, Properties of a bone) -->
+    <div class="property-grid property-grid-single transform-rows">
       <NumericProperty
         fieldKey="bone-rotation"
-        label={t('props.rotationShort')}
+        label={t('props.rotation')}
         value={rounded(local.rotation)}
         suffix="°"
         disabled={!design && driven}

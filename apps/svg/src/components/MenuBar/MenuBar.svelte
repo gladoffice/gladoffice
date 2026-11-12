@@ -62,6 +62,26 @@
     })
   })
 
+  // Escape closes the open menu and nothing else: the editor's Escape (clear the
+  // selection) never sees it; focus goes back to the menu's button.
+  const menuButtons: Partial<Record<MenuName, HTMLButtonElement>> = {}
+  $effect(() => {
+    const menu = openMenu
+    if (!menu) return
+    return on(
+      window,
+      'keydown',
+      (event) => {
+        if (event.key !== 'Escape') return
+        event.preventDefault()
+        event.stopPropagation()
+        openMenu = null
+        menuButtons[menu]?.focus()
+      },
+      { capture: true },
+    )
+  })
+
   $effect(() =>
     on(editor.keyTarget, 'keydown', (event) => {
       if (!(event instanceof KeyboardEvent) || event.key !== '?' || isEditableTarget(event.target))
@@ -261,8 +281,13 @@
           type="button"
           aria-haspopup="menu"
           aria-expanded={openMenu === menu}
+          bind:this={menuButtons[menu]}
           onclick={() => {
             openMenu = openMenu === menu ? null : menu
+          }}
+          onpointerenter={() => {
+            // while a menu is open, pointing at another opens that one
+            if (openMenu && openMenu !== menu) openMenu = menu
           }}>{t(`menu.${menu}`)}</button
         >
         {#if openMenu === menu}

@@ -1188,9 +1188,15 @@ export function importLottie(json: Record<string, unknown>): {
     if (typeof layer.ind === 'number' && !byIndex.has(layer.ind)) byIndex.set(layer.ind, index)
   })
   const importedLayers: SceneNode[] = []
+  let background = 'rgba(0,0,0,0)'
   layers.forEach((layer, index) => {
     // A null layer draws nothing; its transform reaches the layers parented to it.
     if (layer.ty === 3) return
+    // the editor's own background layer (docs/spec/svg-editor.md, Artboard settings)
+    if (layer.ty === 1 && layer.mn === 'gladoffice:background' && typeof layer.sc === 'string') {
+      background = layer.sc
+      return
+    }
     const node = importLayer(layer, index, context)
     if (node) importedLayers.push(parentedNode(node, layer, layers, byIndex, context))
   })
@@ -1201,7 +1207,7 @@ export function importLottie(json: Record<string, unknown>): {
     name: typeof root.nm === 'string' && root.nm.trim() ? root.nm : 'Imported Lottie',
     width,
     height,
-    background: 'rgba(0,0,0,0)',
+    background,
     fps,
     duration: ((outFrame - inFrame) * 1000) / fps,
     nodes: context.nodes,

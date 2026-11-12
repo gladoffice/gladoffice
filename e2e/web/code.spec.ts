@@ -256,6 +256,8 @@ test('html preview cannot run scripts', async ({ page }) => {
 })
 
 test('svg preview is sanitised', async ({ page }) => {
+  // .svg opens in the SVG editor by default on beta; Code & Text is chosen here
+  await page.evaluate(() => localStorage.setItem('gladoffice-svg-editor', 'code'))
   await dropFile(
     page,
     'logo.svg',

@@ -11,15 +11,27 @@ import type {
   PolygonNode,
   Project,
   RectNode,
+  Stroke,
   TextNode,
   Transform,
 } from './types'
+import { NEW_BACKGROUND } from './background'
 
 type FactoryPartial<T extends BaseNode> = Omit<Partial<T>, 'transform'> & {
   transform?: Partial<Transform>
 }
 
 const DEFAULT_FILL: Paint = { kind: 'solid', color: '#4f8cff' }
+
+/** What Add stroke gives: a dark neutral, so it shows on the default blue fill. */
+export const DEFAULT_STROKE: Stroke = {
+  paint: { kind: 'solid', color: '#171a21' },
+  width: 2,
+  cap: 'round',
+  join: 'round',
+  dash: [],
+  dashOffset: 0,
+}
 
 function createTransform(partial: Partial<Transform> | undefined): Transform {
   return {
@@ -225,6 +237,7 @@ export function createBlankProject(): Project {
   return {
     ...project,
     name: 'Untitled document',
+    background: NEW_BACKGROUND,
     nodes: {},
     rootIds: [],
     tracks: [],

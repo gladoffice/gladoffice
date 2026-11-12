@@ -6110,8 +6110,9 @@ grows the frame as you type`.
     preview).
   - `.html`, `.htm`: Code & Text, then Docs, which opens the page's semantic content as a
     document and saves it back as semantic HTML (docs-format-entry.md).
-  - `.svg`: Code & Text, then SVG, which edits it as a drawing, then Image, which
-    rasterises it ([svg-editor.md](svg-editor.md), Editor choice).
+  - `.svg`: SVG, which edits it as a drawing (on beta; `next` keeps Code & Text first),
+    then Code & Text, then Image, which rasterises it ([svg-editor.md](svg-editor.md),
+    Editor choice).
 
   For Markdown and CSV/TSV a strip above the tab names the current editor and reopens the
   file in the other in the same place (asking about unsaved changes first); for every
