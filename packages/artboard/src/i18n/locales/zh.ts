@@ -2572,5 +2572,5 @@ export default {
   'From DESIGN.md': '来自DESIGN.md',
   '{name} (edited)': '{name}（已编辑）',
   'Edit in the Audio editor': '在音频编辑器中编辑',
-  'Edit in SVG editor': 'Edit in SVG editor',
+  'Edit in SVG editor': '在SVG编辑器中编辑',
 } satisfies Record<MessageKey, string>

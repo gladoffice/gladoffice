@@ -2693,5 +2693,5 @@ export default {
   'From DESIGN.md': 'Из DESIGN.md',
   '{name} (edited)': '{name} (отредактировано)',
   'Edit in the Audio editor': 'Редактировать в редакторе аудио',
-  'Edit in SVG editor': 'Edit in SVG editor',
+  'Edit in SVG editor': 'Редактировать в редакторе SVG',
 } satisfies Record<MessageKey, string>

@@ -2703,5 +2703,5 @@ export default {
   'From DESIGN.md': 'Uit DESIGN.md',
   '{name} (edited)': '{name} (bewerkt)',
   'Edit in the Audio editor': 'Bewerken in de audio-editor',
-  'Edit in SVG editor': 'Edit in SVG editor',
+  'Edit in SVG editor': 'Bewerken in de SVG-editor',
 } satisfies Record<MessageKey, string>

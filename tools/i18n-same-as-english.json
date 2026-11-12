@@ -987,6 +987,7 @@
   "apps/svg/src/i18n|easing.keyframeCount.one": ["nl", "vi", "id"],
   "apps/svg/src/i18n|easing.keyframeCount.other": ["nl"],
   "apps/svg/src/i18n|easing.linear": ["de", "pt", "id", "ms"],
+  "apps/svg/src/i18n|export.dotLottie": "*",
   "apps/svg/src/i18n|export.live": ["de", "it", "nl"],
   "apps/svg/src/i18n|export.lottie": "*",
   "apps/svg/src/i18n|export.png.backgroundTransparent": ["fr", "de"],
