@@ -220,7 +220,18 @@ describe('site pages', () => {
               fileHref: 'styles/index.html',
               current: false,
             },
-            { label: en.openApp, href: page === '404' ? '/' : './', fileHref: 'index.html' },
+            {
+              label: en.navKnowledge,
+              href: `${page === '404' ? '/' : ''}knowledge`,
+              fileHref: 'knowledge.html',
+              current: false,
+            },
+            {
+              label: en.openApp,
+              href: page === '404' ? '/' : './',
+              fileHref: 'index.html',
+              className: 'site-nav-open',
+            },
           ],
         },
       })
@@ -260,14 +271,19 @@ describe('site pages', () => {
         strings.navPrivacy,
         strings.navLicenses,
         strings.navStyles,
+        strings.navKnowledge,
         strings.openApp,
       ])
-      // Styles: the style site in the page language (docs/spec/styles-site.md)
+      // Styles and Knowledge: the style site and the Knowledge hub in the page language
+      // (docs/spec/styles-site.md, docs/spec/knowledge-site.md)
       expect(links.map((a) => new URL(a.href).pathname)).toEqual([
         ...NAV_PAGES.map((page) => `/${sitePagePath(page, lang, siteLangs())}`),
         `/styles/${lang === 'en' ? '' : `${lang}/`}`,
+        `/${lang === 'en' ? '' : `${lang}/`}knowledge`,
         '/',
       ])
+      // "Open GladOffice" is the bar's pill (shell.md, Top bar)
+      expect(links.map((a) => a.className)).toEqual(['', '', '', '', '', 'site-nav-open'])
       const current = nav.querySelector('[aria-current="page"]')
       if (file.endsWith('404.html') || file.endsWith('connector.html')) expect(current).toBeNull()
       else

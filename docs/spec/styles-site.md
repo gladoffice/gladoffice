@@ -229,17 +229,19 @@ and sharing data of Search engines, below.
   `dialog.css` and the static pages' `site/chrome.css`.
   - _Site links:_ About, Privacy, Licenses (the short label, owner decision 2026-10-31; the
     page itself keeps its title Licences & credits), **Styles** (`aria-current="page"` on
-    every style page) and Open GladOffice, as on the static pages, which gain the same
-    Styles link (to `/styles/` in their language). Paths are absolute (`/about`,
+    every style page), **Knowledge** (the Knowledge site's hub in the page's language,
+    knowledge-site.md) and Open GladOffice (a pill, class `site-nav-open`; shell.md, Top bar),
+    as on the static pages, which gain the same Styles and Knowledge links (to `/styles/` and
+    `/knowledge` in their language). Paths are absolute (`/about`,
     `/zh/privacy`; a language without static pages links the English ones, as the About
     dialog does).
   - _Language menu:_ the style site's 21 languages, each a link to the same page in that
     language.
   - _Labels_ are the app's own strings: the shell's top-bar and About-dialog strings
     (`apps/web/src/i18n`, all 21 languages) and the static pages' link labels
-    (`apps/web/site`, `navStyles` new); languages without static pages
+    (`apps/web/site`, `navStyles` and `navKnowledge` new); languages without static pages
     take the link labels from the style site's own dictionaries (`navAbout`, `navPrivacy`,
-    `navStyles`, `licences`, `openGladOffice`).
+    `navStyles`, `navKnowledge`, `licences`, `openGladOffice`).
   - _The style site's section and search_ (owner decision, 2026-10-31: the style site's own
     bar is merged into the top bar). After the logo the bar names the section: a slash and
     **Styles**, from `TopBar.svelte`'s `section` prop. Logo, slash and **Styles** are one

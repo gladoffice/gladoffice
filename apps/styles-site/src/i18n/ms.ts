@@ -205,6 +205,7 @@ export default {
   navAbout: 'Perihal',
   navPrivacy: 'Privasi',
   navStyles: 'Gaya',
+  navKnowledge: 'Knowledge',
   language: 'Bahasa',
   themeToLight: 'Tukar kepada tema cerah',
   themeToDark: 'Tukar kepada tema gelap',

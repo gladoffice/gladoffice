@@ -1,0 +1,62 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// All conversions, `/convert` (docs/spec/knowledge-site.md, Page templates › Index pages): by
+// the source format's category, as icon pairs.
+import GladLine from '../../components/GladLine.astro'
+import KnowledgePage from '../../layouts/KnowledgePage.astro'
+import { LANGS, indexIn, indexLanguages, type KnowledgeLang } from '../../lib/content'
+import { collectionPage } from '../../lib/jsonld'
+import { conversionName, conversionRow } from '../../lib/parts'
+import { CONTENT, MODEL, SITE_URL, absolute, html, langParam, pathOf } from '../../lib/site'
+import { neutralTheme } from '../../lib/theme'
+import { fill, knowledgeStrings, type KnowledgeKey } from '../../i18n/strings'
+
+export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang: langParam(lang) }, props: { lang } }))
+const { lang } = Astro.props as { lang: KnowledgeLang }
+const s = knowledgeStrings(lang)
+const meta = indexIn(CONTENT, lang).data.convert
+const url = (id: string) => absolute(pathOf(id, lang))
+const groups = MODEL.conversionsByCategory()
+---
+
+<KnowledgePage
+  lang={lang}
+  id="convert"
+  title={meta.title}
+  description={meta.description}
+  languages={indexLanguages(CONTENT)}
+  crumbs={[
+    { name: s.crumbKnowledge, url: url('knowledge') },
+    { name: s.crumbConvert, url: url('convert') },
+  ]}
+  jsonLd={[
+    collectionPage({
+      name: meta.h1,
+      url: url('convert'),
+      description: meta.description,
+      lang,
+      site: SITE_URL,
+      items: MODEL.conversions.map((p) => ({ name: conversionName(p.key, lang), url: url(p.id) })),
+    }),
+  ]}
+  bodyClass="t-index t-hub"
+  bodyStyle={neutralTheme()}
+>
+  <div class="hero hero-hub">
+    <div class="hero-text">
+      <h1>{meta.h1}</h1>
+      <p class="lead" set:html={html(meta.lead, lang, 'convert')} />
+    </div>
+  </div>
+  <GladLine lang={lang} />
+  {
+    groups.map((g) => (
+      <section aria-labelledby={`c-${g.category}`} class="sec">
+        <h2 id={`c-${g.category}`}>
+          {fill(s.convertFrom, { category: s[`cat_${g.category}` as KnowledgeKey] ?? g.category })}
+        </h2>
+        <ul class="conv" set:html={g.pages.map((p) => conversionRow(p, lang)).join('')} />
+      </section>
+    ))
+  }
+</KnowledgePage>

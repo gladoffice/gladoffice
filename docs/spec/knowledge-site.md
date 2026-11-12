@@ -89,7 +89,9 @@ apps/styles-site/src/knowledge/content/<lang>/convert/<from>-to-<to>.json
 apps/styles-site/src/knowledge/content/<lang>/pages.json       hub and the three index pages
 ```
 
-A page exists when its English file exists. The shared words of the templates (section
+A page exists when its English file exists. Pages written ahead of the feature they describe wait in
+`apps/styles-site/src/knowledge/content-held/` (same layout); the build and the tests never read
+that folder, and a page moves to `content/` when its feature is merged. The shared words of the templates (section
 headings, the GladOffice line, the promises, the shared answers) are the site's own strings,
 `src/knowledge/i18n/<lang>.ts`, English the source.
 
@@ -139,7 +141,7 @@ type FaqItem = Faq | { shared: string }
 interface Section { h2: string; paragraphs?: T[]; list?: Fact[]; src?: string[] }
 
 interface AppPage extends Meta {
-  /** five format ids for the hero's fan of pages, the best known in the middle */
+  /** three to five format ids for the hero's fan of pages, the best known in the middle */
   fan: string[]
   /** rows of the "At a glance" box after the generated "Opens" and "Saves" rows */
   glance: { label: string; text: T; src: string[] }[]
@@ -228,14 +230,15 @@ page's kind or category colour (`kindTheme`), in light and dark; the bar and the
 take the daily palette.
 
 - **App** (`apps-pdf.html`, `apps-ebook.html`): breadcrumb; hero (h1, lead, "Open <App>"
-  button, fan of five format icons around the app tile; "At a glance" box with the generated
+  button, fan of three to five format icons around the app tile; "At a glance" box with the generated
   Opens and Saves rows and the page's own rows); the GladOffice line and the four promises;
   features grid; free sections; conversions (generated: every conversion page whose `app` is
   this app, as icon pairs; then the coming ones as text); privacy block; FAQ; related; end
   call with the button.
 - **Format** (`formats-epub.html`): breadcrumb; hero (icon pile, h1 the extension in capitals
   with the full name, lead, button into the first app that opens it; facts box); the
-  GladOffice line; sections; apps that open it (generated tiles with the page's line for
+  GladOffice line; sections; apps that open it (generated from `editors` and the File › Open with
+  choices, `editorChoiceFor`, the default app first; tiles with the page's line for
   each); conversions from and to it (generated from the conversion pages); comparison table;
   FAQ; related formats; end call.
 - **Conversion** (`convert-heic-to-jpg.html`, `convert-docx-to-pdf.html`): breadcrumb; hero
@@ -259,8 +262,18 @@ by `scripts/make-icon-data.mjs` from `node_modules/lucide` and the Barlow Semi C
 of the font site; Lucide ISC, Barlow OFL, both recorded in `ASSET-MODIFICATIONS.md`). One
 folded page per format in its category's colour, shaded per format inside the category; under
 48 px the small cut. App tiles are the app's kind tiles; viewer tiles have the soft colours
-of the samples' table (`APPS`). Icons are inlined in the page; no icon files are written, so
-the file count stays one HTML file per page.
+of the samples' table (`APPS`). No icon files are written, so the file count stays one HTML
+file per page.
+
+Each distinct icon is drawn once per page: the page refers to it with
+`<svg …><use href="#ki-…"/></svg>`, and a hidden `<svg>` sheet of `<symbol>`s at the top of
+`<body>` holds the drawing. The symbol id encodes the icon's inputs (`ki-fl-epub` a format
+icon of 48 px and up, `ki-fs-epub` the small cut, `ki-fsb-epub` the blank small page of a
+chip, `ki-t-pdf` an app tile, `ki-g-check` a glyph), so ids are unique per page by
+construction; the layout renders the page's body, collects the ids it refers to and writes
+their symbols (`iconSheet`). The icon module keeps its pure functions: `formatIcon`,
+`appTile` and `glyph` return a whole inline SVG (the hero art, drawn once, stays inline);
+`formatIconUse`, `appTileUse` and `glyphUse` return the reference.
 
 Every format id with a page is listed in the icon module's category table; a test checks it.
 The glyph data holds the category and app glyphs and every `glyph` a content file names
@@ -313,10 +326,31 @@ language is built from `content/<lang>/…` when that file exists, else from the
 - **File count.** One HTML file per page and language, one stylesheet, no per-page assets:
   pages × 21 + a few. With about 230 pages that is about 4,900 files; the build prints the
   count and a test refuses more than 9,000.
+- **Page weight.** Landing pages stay light: the typical (median) English format and
+  conversion page under 60 KB of HTML and none over 100 KB (a format that is a hub, such as
+  PDF, lists dozens of conversions), the conversions index (`/convert`)
+  under 400 KB, and `dist-knowledge/` under 400 MB. The build prints the sizes and the largest
+  pages and fails over these numbers; the test `a knowledge page stays under its weight
+  budget` checks the built site when it is there. The target for the whole site is 250 MB:
+  the main site's chrome (top bar with the logo, About dialog, footer with the logo again,
+  the theme and page scripts inline) is about 38 KB of every page, about 230 MB over the
+  site's 6,000 files, so the site reaches 250 MB only once that chrome is lighter (for example
+  its scripts as cached files and the logo drawn once); that chrome is shared with the style
+  site and changes there.
 - **Headers.** The same security headers and content security policy scheme as the styles
   site (inline scripts allowed by hash), for `/knowledge`, `/apps*`, `/formats*`, `/convert*`
   and their language paths; `_knowledge/*` is immutable.
-- Local review: `node tools/serve-static.mjs dist-knowledge <port> --pages`.
+- Local review: `node apps/styles-site/scripts/build-knowledge.mjs --local-assets` (the fonts
+  from the repository on the site's own origin) and
+  `node tools/serve-static.mjs dist-knowledge <port> --pages`; end-to-end tests:
+  `e2e/styles-site/knowledge.config.ts` (port 4900).
+- **Links to pages that do not exist** fail the build. `GLADOFFICE_KNOWLEDGE_ALLOW_MISSING=1`
+  shows such a link as its plain label and lists them at the end of the build (while content
+  is merged in parts). Generated links (format chips, a conversion page's format and app
+  links) are made only to pages that exist.
+- **Today's style.** The build takes today's head script from the style site's data of the
+  same build (`apps/styles-site/.cache/site-data.json`, `src/lib/today-build.ts`), so both sites
+  name the same theme sheets under `/styles/t/`; built alone, the pages keep the default look.
 - **Header look** (owner, 2026-11-12): the top bar's site links have a rounded hover
   background and "Open GladOffice" is a pill in the text colour. The rules live with the bar
   (`apps/web/src/topbar.css`, class `site-nav-open` from `apps/web/src/topbar.ts`), so the
@@ -359,6 +393,8 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `the format icon is the same SVG for the same input`
 - `titles and descriptions are unique across the site`
 - `the built site stays under the file budget`
+- `a knowledge page stays under its weight budget`
+- `each icon is drawn once per page and every reference has its symbol`
 - `the top bar has a Knowledge link after Styles`
 
 End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a port from

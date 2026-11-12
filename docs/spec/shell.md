@@ -88,8 +88,8 @@ desktop window buttons end the bar in both themes and text directions`.
 Home and the static About, Privacy, Licences and 404 pages use the same
 `TopBar.svelte` component and language-menu markup. Its props supply labels, theme,
 links and live actions; the app header supplies tabs and connection/agent controls.
-Static pages omit AI settings and place their five site links (About, Privacy, Licences,
-Styles, Open GladOffice) before the language
+Static pages omit AI settings and place their six site links (About, Privacy, Licences,
+Styles, Knowledge, Open GladOffice) before the language
 button, folding them into a compact disclosure on phones. The links' `nav` follows the
 disclosure's `summary` as a sibling, not inside the `details`: content of a closed
 `details` stays hidden (and out of the accessibility tree) wherever `::details-content`
@@ -97,7 +97,11 @@ is not supported, such as Safari before 18.4, so desktop shows the `nav` directl
 phones show it while the disclosure is open. The site links have no underline, also in
 the phone disclosure: hover turns them the wordmark blue, and the current page's link
 (`aria-current="page"`) is blue and bold, with the bold label's width reserved by a
-hidden bold copy so the bar never shifts (owner decision 2026-10-31). The static About icon opens the same
+hidden bold copy so the bar never shifts (owner decision 2026-10-31). Where the bar shows
+the links themselves (wider than 1050 px) they have a rounded hover background and the
+current link is in the text colour, and "Open GladOffice" (class `site-nav-open`) is a pill
+in the text colour with the ground's colour as its text (owner, 2026-11-12;
+`apps/web/src/topbar.css`; knowledge-site.md, Header look). The static About icon opens the same
 About dialog in place, without leaving the page (owner decision 2026-10-31): the build
 renders `AboutDialog.svelte` into each static page in the page language, with the
 build's version and links resolved from that page, and the page's own small script

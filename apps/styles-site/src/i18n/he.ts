@@ -203,6 +203,7 @@ export default {
   navAbout: 'אודות',
   navPrivacy: 'פרטיות',
   navStyles: 'סגנונות',
+  navKnowledge: 'Knowledge',
   language: 'שפה',
   themeToLight: 'מעבר לערכת הנושא הבהירה',
   themeToDark: 'מעבר לערכת הנושא הכהה',
