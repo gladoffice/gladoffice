@@ -134,8 +134,13 @@
       shelf = import('./TemplateShelf.svelte')
       musicStrip = import('./HomeMusic.svelte')
       // the catalogue the shelf loads also gives the cards their template counts
-      void import('@gladoffice/templates').then(
-        ({ templateLibrary }) => (counts = { ...counts, ...templateCounts(templateLibrary.index) }),
+      // with the SVG editor's samples (svg-editor.md, Samples)
+      void Promise.all([import('@gladoffice/templates'), import('../svg-samples')]).then(
+        ([{ templateLibrary }, { withSamples }]) =>
+          (counts = {
+            ...counts,
+            ...templateCounts(withSamples(templateLibrary, currentLang).index),
+          }),
       )
       // the 3D card's: the sample scenes (scene3d.md, New from template)
       void import('@gladoffice/model-library/scenes')
@@ -448,7 +453,7 @@
                 ></span
               ><span class="card-description">{t(`description_${id}`)}</span></a
             >
-            {#if id === 'slides' || id === 'design' || id === 'web' || id === 'movie' || (id === 'scene3d' && counts.scene3d)}
+            {#if id === 'slides' || id === 'design' || id === 'web' || id === 'movie' || (id === 'svg' && counts.svg) || (id === 'scene3d' && counts.scene3d)}
               <a
                 class="card-templates {id}"
                 href={libraryRoute(id)}

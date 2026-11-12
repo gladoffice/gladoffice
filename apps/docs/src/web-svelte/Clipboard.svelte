@@ -92,7 +92,7 @@
     node.ownerDocument.body.append(node)
     // Moving a modal <dialog> takes it out of the top layer (no Escape, no inert page):
     // make it modal again where it now lives. Removing `open` fires no close event.
-    for (const dialog of node.querySelectorAll('dialog[open]')) {
+    for (const dialog of node.querySelectorAll<HTMLDialogElement>('dialog[open]')) {
       dialog.removeAttribute('open')
       dialog.showModal()
     }

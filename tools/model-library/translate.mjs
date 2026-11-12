@@ -14,6 +14,9 @@
  *   node tools/model-library/translate.mjs check         exit 1 on a missing, stale or unknown
  *                                                        name or tag outside the pending list
  *
+ * With `--samples` each command works on the SVG editor's samples instead
+ * (`apps/svg/samples/`, docs/spec/svg-editor.md, Samples): the same files, rules and checks.
+ *
  * zh-TW is generated from zh (tools/zh-tw.mjs) and never exported, merged or checked here.
  */
 import { execFileSync } from 'node:child_process'
@@ -59,6 +62,30 @@ export function readCatalogue() {
   const catalogue = readJson('catalogue.json')
   return { ...catalogue, models: [...catalogue.models, ...readJson('scenes.json').scenes] }
 }
+
+/** The SVG editor's samples (docs/spec/svg-editor.md, Samples) */
+export const SAMPLES = join(ROOT, 'apps/svg/samples')
+export const SAMPLE_TRANSLATIONS = join(SAMPLES, 'translations')
+
+/** the samples' manifest in the catalogue's shape (`models`, each with its category) */
+export const readSamples = () => ({
+  models: JSON.parse(readFileSync(join(SAMPLES, 'samples.json'), 'utf8')).samples.map((sample) => ({
+    ...sample,
+    category: 'svg',
+  })),
+})
+
+/** The rules for the samples: an SVG drawing or animation in place of a 3D model */
+export const SAMPLE_RULES = [
+  'Each entry is the name of an SVG drawing or animation in a library of samples, or a search tag of the library. Set `translation` to the text in this language.',
+  '`kind: "name"` is what the gallery card shows under the sample\'s picture: a short noun phrase, like a product name in a catalogue, with the capitalisation the language uses for such names (most languages: only the first word).',
+  RULES[2]
+    .replace('models that carry the tag', 'samples that carry the tag')
+    .replace('such models', 'such samples'),
+  `Keep each text under ${MAX_LENGTH} characters. Keep numbers and brand names as they are.`,
+  ...RULES.slice(4, -1),
+  'When done, run: node tools/model-library/translate.mjs merge --samples <the folder of this file>',
+]
 
 /** `translations/pending.json`'s list */
 export const readPending = (dir = TRANSLATIONS) =>
@@ -113,13 +140,12 @@ export function todo(catalogue, translations) {
 }
 
 /** The batch of every target language with something to do: `{ [lang]: batch }`. */
-export function batches(catalogue, translationsByLang) {
+export function batches(catalogue, translationsByLang, rules = RULES) {
   const terms = glossary().map(([english, notes]) => ({ english, notes }))
   const out = {}
   for (const lang of TARGETS) {
     const entries = todo(catalogue, translationsByLang[lang] ?? empty())
-    if (entries.length)
-      out[lang] = { lang, language: NAMES[lang], rules: RULES, glossary: terms, entries }
+    if (entries.length) out[lang] = { lang, language: NAMES[lang], rules, glossary: terms, entries }
   }
   return out
 }
@@ -240,10 +266,13 @@ function writePending(pending, dir) {
 }
 
 /** `export <dir>`: the batches written; `{ [lang]: entries }` */
-export function exportTo(out, { catalogue = readCatalogue(), dir = TRANSLATIONS } = {}) {
+export function exportTo(
+  out,
+  { catalogue = readCatalogue(), dir = TRANSLATIONS, rules = RULES } = {},
+) {
   mkdirSync(out, { recursive: true })
   const counts = {}
-  for (const [lang, batch] of Object.entries(batches(catalogue, readTranslations(dir)))) {
+  for (const [lang, batch] of Object.entries(batches(catalogue, readTranslations(dir), rules))) {
     writeFileSync(join(out, `${lang}.json`), json(batch))
     counts[lang] = batch.entries.length
   }
@@ -279,15 +308,21 @@ export function mergeFrom(from, { catalogue = readCatalogue(), dir = TRANSLATION
   return { merged, problems }
 }
 
-function main([command, dir]) {
+function main(args) {
+  const samples = args.includes('--samples')
+  const [command, dir] = args.filter((arg) => arg !== '--samples')
+  const set = samples
+    ? { catalogue: readSamples(), dir: SAMPLE_TRANSLATIONS, rules: SAMPLE_RULES }
+    : { catalogue: readCatalogue(), dir: TRANSLATIONS, rules: RULES }
+  const what = samples ? 'SVG sample' : 'model library'
   if (command === 'export' && dir) {
-    const counts = exportTo(dir)
+    const counts = exportTo(dir, set)
     const list = Object.entries(counts)
     console.log(list.length ? list.map(([l, n]) => `${l} ${n}`).join(', ') : 'nothing to do')
     return
   }
   if (command === 'merge' && dir) {
-    const { merged, problems } = mergeFrom(dir)
+    const { merged, problems } = mergeFrom(dir, set)
     for (const problem of problems) console.error(problem)
     console.log(`merged: ${merged.join(', ') || 'none'}`)
     if (merged.includes('zh'))
@@ -296,13 +331,14 @@ function main([command, dir]) {
     return
   }
   if (command === 'check') {
-    const problems = checkProblems(readCatalogue(), readTranslations(), readPending())
+    const pending = readPending(set.dir)
+    const problems = checkProblems(set.catalogue, readTranslations(set.dir), pending)
     for (const problem of problems) console.error(problem)
     if (problems.length) process.exit(1)
-    console.log(`model library translations: complete except ${readPending().join(', ') || 'none'}`)
+    console.log(`${what} translations: complete except ${pending.join(', ') || 'none'}`)
     return
   }
-  console.error('usage: translate.mjs export <dir> | merge <dir> | check')
+  console.error('usage: translate.mjs [--samples] export <dir> | merge <dir> | check')
   process.exit(2)
 }
 

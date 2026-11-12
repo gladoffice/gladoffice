@@ -3,13 +3,16 @@
 // Templates panel, the agent's apply_template and the CLI (docs/spec/ai.md).
 import { resolveKind } from '../export/html/kind'
 import type { ArtboardDocument, CanvasElement, Page, Template } from '../types'
+import { takeTemplateSound } from '../video/template-sound'
 import { docKindFor, kindFamily } from './pages'
 import { UNTITLED_DESIGN } from './factory'
 import { copyPages } from './resize'
 
 /**
  * The template's pages, size and kind replace the design's (an immer draft). A design
- * still called `untitled`, the name it was made with, takes the template's name.
+ * still called `untitled`, the name it was made with, takes the template's name. A video
+ * without sound or captions of its own takes the template's (docs/spec/video.md, 1); its
+ * library music is rendered after (`templateMusicFor`).
  */
 export function takeTemplate(d: ArtboardDocument, template: Template, untitled = UNTITLED_DESIGN) {
   if (d.name === untitled) d.name = template.name
@@ -22,8 +25,9 @@ export function takeTemplate(d: ArtboardDocument, template: Template, untitled =
   // (docs/spec/video.md, 1)
   const kind = docKindFor(template.category)
   const was = resolveKind(d)
-  if (kindFamily(was) === 'design' && kindFamily(kind) === 'design') return
-  if ((was === 'deck') === (kind === 'deck')) d.kind = kind
+  if (!(kindFamily(was) === 'design' && kindFamily(kind) === 'design'))
+    if ((was === 'deck') === (kind === 'deck')) d.kind = kind
+  takeTemplateSound(d, template)
 }
 
 /**

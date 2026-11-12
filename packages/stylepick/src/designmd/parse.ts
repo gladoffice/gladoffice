@@ -8,17 +8,8 @@
  */
 import { oklchToHex, rgbToHex } from '../core/color'
 
-export const DESIGN_MD_COLOURS = [
-  'bg',
-  'surface',
-  'text',
-  'textMuted',
-  'primary',
-  'secondary',
-  'accent',
-  'border',
-] as const
-export type DesignMdColour = (typeof DESIGN_MD_COLOURS)[number]
+export type DesignMdColour =
+  'bg' | 'surface' | 'text' | 'textMuted' | 'primary' | 'secondary' | 'accent' | 'border'
 /** `#RRGGBB` per role */
 export type DesignMdColours = Record<DesignMdColour, string>
 export type DesignMdLevel = 'display' | 'h1' | 'h2' | 'h3' | 'h4' | 'body' | 'small'
@@ -78,7 +69,7 @@ const FILLER = new Set([
 ])
 
 /** a token name as lower-case words: `--color-textMuted` → color, text, muted */
-export function words(name: string): string[] {
+function words(name: string): string[] {
   return name
     .replace(/[`*"']/g, '')
     .replace(/^-+/, '')

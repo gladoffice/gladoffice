@@ -9,7 +9,7 @@ import { drawingToSvg, paddedExtent, type SvgOptions } from './svg'
 export const PNG_SIDE = 4096
 
 /** draws an SVG of this size in pixels and returns the PNG's bytes */
-export type Rasterize = (svg: string, width: number, height: number) => Promise<Uint8Array>
+type Rasterize = (svg: string, width: number, height: number) => Promise<Uint8Array>
 
 export function pngSize(drawing: Drawing): { width: number; height: number } {
   const [, , w, h] = paddedExtent(drawing)

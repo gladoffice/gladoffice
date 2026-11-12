@@ -60,11 +60,13 @@ export const SOURCES = [
 /**
  * zh files that exist only once translated; each one's zh-TW sibling is generated (and
  * git-ignored) when it is there: the styles site's design guide (styles-site.md, Prompt)
- * and the model library's names and tags (scene3d.md, Model library)
+ * the model library's names and tags (scene3d.md, Model library) and the SVG samples'
+ * (svg-editor.md, Samples)
  */
 export const OPTIONAL_SOURCES = [
   'apps/styles-site/src/guides/zh.json',
   'packages/model-library/translations/zh.json',
+  'apps/svg/samples/translations/zh.json',
 ]
 
 /**

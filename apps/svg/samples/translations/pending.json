@@ -1,0 +1,4 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0. Languages whose sample names and tags are not translated yet (docs/spec/svg-editor.md, Samples); tools/model-library/translate.mjs merge --samples takes a language off once it is complete.",
+  "pending": []
+}

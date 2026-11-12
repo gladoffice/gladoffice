@@ -676,7 +676,14 @@ export function galleryRoute(category?: string): string {
  * template… in its editor; docs/spec/shell.md, New and Open with); none for the others.
  */
 export function categoryGalleryRoute(id: string): string | undefined {
-  const category = { slides: 'presentation', design: undefined, web: 'website', movie: 'video' }
+  const category = {
+    slides: 'presentation',
+    design: undefined,
+    web: 'website',
+    movie: 'video',
+    // the SVG editor's samples (docs/spec/svg-editor.md, Samples)
+    svg: 'svg',
+  }
   if (!(id in category)) return undefined
   return galleryRoute(category[id as keyof typeof category])
 }

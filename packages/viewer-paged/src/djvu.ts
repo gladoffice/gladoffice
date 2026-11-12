@@ -12,7 +12,7 @@ import { PagedError, type PagedDocument, type Raster } from './paged'
 const MAX_RASTER_DPI = 300
 
 /** how the document talks to its decoder */
-export interface DjvuChannel {
+interface DjvuChannel {
   call(request: Request): Promise<unknown>
   close(): void
 }
