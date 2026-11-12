@@ -25,7 +25,7 @@ import type { Command } from './commands'
  */
 
 export type ToolName =
-  'select' | 'node' | 'hand' | 'rect' | 'ellipse' | 'line' | 'polygon' | 'pen' | 'text'
+  'select' | 'node' | 'hand' | 'rect' | 'ellipse' | 'line' | 'polygon' | 'pen' | 'text' | 'bone'
 export type EditorMode = 'design' | 'animate'
 type ToastTone = 'warning' | 'error' | 'info'
 
@@ -313,6 +313,30 @@ class TimelineState {
     if (!this.expandedNodeIds.includes(nodeId))
       this.expandedNodeIds = [...this.expandedNodeIds, nodeId]
   }
+
+  /** Bones whose track rows show (docs/spec/svg-bones.md, Editing: Timeline). */
+  expandedBoneIds = $state.raw<BoneId[]>([])
+
+  toggleBone(boneId: BoneId): void {
+    this.expandedBoneIds = this.expandedBoneIds.includes(boneId)
+      ? this.expandedBoneIds.filter((id) => id !== boneId)
+      : [...this.expandedBoneIds, boneId]
+  }
+
+  revealBone(boneId: BoneId): void {
+    if (!this.expandedBoneIds.includes(boneId))
+      this.expandedBoneIds = [...this.expandedBoneIds, boneId]
+  }
+}
+
+/** View options of one tab; never saved in the file. */
+class ViewState {
+  /** View › Show bones: the canvas bone overlay (on by default). */
+  showBones = $state(true)
+
+  setShowBones(show: boolean): void {
+    this.showBones = show
+  }
 }
 
 class ToolState {
@@ -417,6 +441,7 @@ export class Editor {
   readonly timeline = new TimelineState()
   readonly tool = new ToolState()
   readonly viewport = new ViewportState()
+  readonly view = new ViewState()
   readonly toasts = new ToastState()
   readonly nodeEdit = new NodeEditState()
   readonly host: EditorHost
