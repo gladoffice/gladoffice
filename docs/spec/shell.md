@@ -470,6 +470,18 @@ window` (`e2e/web/layout.spec.ts`).
   count as a custom property), so it holds for any number of shown cards.
   Acceptance: `Home create cards wrap into balanced rows (5 + 4 for nine), never a
 lonely card` (`e2e/web/home-layout.spec.ts`).
+- **Compact create cards on short windows** (owner, 2026-11-12). On a desktop-wide
+  window (wider than 1050 px) that is at most 760 px tall, the create cards are compact:
+  the description is visually hidden (it stays in the accessibility tree), the card
+  padding is 10 px instead of 14 px and the row gap is 6 px tighter, so that with all
+  eleven kinds (4 + 4 + 3 on a 1366 × 657 window) the Templates heading still shows
+  without scrolling. The format bubbles, the template counts and the balanced rows stay as
+  they are. Taller windows and the tablet and phone layouts are unchanged. Pure CSS
+  (a width and height media query).
+  Acceptance: `create cards are compact on a short desktop window and full on a tall one`
+  (`e2e/web/layout.spec.ts`), `the stylesheet makes the create cards compact on short
+desktop windows` (`apps/web/tests/home-compact-cards.test.ts`), `Templates show
+without scrolling on a laptop window` (`e2e/web/layout.spec.ts`).
 - **Heading:**
   - The slogan as the page heading: "Free office suite in your browser, no account,
     no tracking" (owner decision, 2026-11-09)
