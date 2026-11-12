@@ -30,7 +30,8 @@ and pagination diverge from Word. Falling back to a metric-compatible font keeps
 canvas line breaking aligned with Word, and stays consistent with the offline
 pagination model (`tests/helpers/lo-fonts.ts` measures the same set of files).
 
-Registration lives in `fonts.css`; family-name mapping in `cssFontFamily()` of `line-metrics.ts`.
+Registration lives in `@gladoffice/ui/fonts/office.css` (shared with Sheets) and `fonts.css`
+(Docs-only aliases); family-name mapping in `cssFontFamily()` of `line-metrics.ts`.
 
 Each of those `.ttf` files has a `.woff2` sibling, its lossless WOFF2
 encoding (`node packages/fonts/tools/woff2.mjs`; same glyphs, advances and tables,
@@ -60,7 +61,9 @@ subset with fonttools to all 7,445 GB2312 Han characters + CJK punctuation/fullw
 forms + basic Latin
 (`pyftsubset --text-file=gb2312 --unicodes="U+0020-024F,U+2000-206F,U+3000-303F,U+FF00-FFEF" --flavor=woff2`).
 Rare characters outside the subset still fall through to system fonts (shown as
-missing glyphs in minimal environments); bold is synthesized by the browser.
+missing glyphs in minimal environments); bold is synthesized by the browser. The sans
+subset, `NotoSansCJKsc-Regular-subset.woff2`, lives in `packages/ui/src/fonts/` because
+Sheets draws it too (`Noto Sans CJK GO`, registered in `@gladoffice/ui/fonts/office.css`).
 
 The serif subset also backs the `GladOffice Fullwidth TC` face (`fonts.css`), a
 unicode-range shim (U+FF0D/FF0F/FF3C/FF3F/FF5E) slotted before Songti TC in the
@@ -192,7 +195,9 @@ Names are kept ("Noto ..."): glyphs and advances are unmodified, so the OFL
 Reserved Font Name clause does not apply. The upstream fonts carry no Latin
 letters (only digits/punctuation); Latin text in a cs-font run falls through to
 the rest of the chain. Word substitutes a missing Arabic font with a naskh-style
-serif, so unknown Arabic families default to the Naskh chain.
+serif, so unknown Arabic families default to the Naskh chain. The Sans subset,
+`NotoSansArabic-Regular-subset.woff2`, lives in `packages/ui/src/fonts/` and is registered
+in `@gladoffice/ui/fonts/office.css`, because Sheets draws it too.
 
 ## PUA blanker
 

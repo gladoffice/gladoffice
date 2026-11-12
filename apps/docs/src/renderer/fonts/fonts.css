@@ -1,164 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. */
 /*
- * Metric-compatible fallback fonts (bundled from LibreOffice, SIL OFL 1.1):
- *   Carlito ↔ Calibri, Caladea ↔ Cambria, Liberation Serif/Sans/Mono ↔
- *   Times New Roman/Arial/Courier New.
- * When a Word font the document declares is missing locally, the browser's
- * silent fallback (Helvetica etc.) changes character widths → line breaks and
- * pagination all shift. With metric-compatible fallbacks, canvas line breaking
- * reproduces the original document's layout and shares its font source with
- * the offline pagination model (lo-fonts measures the same set of files).
- * Browsers draw the WOFF2 siblings of the TrueType files (same glyphs and
- * advances; docs/spec/fonts.md, Bundled metric-compatible faces); the TrueType
- * files are fetched only by the PDF export, which embeds them.
+ * Docs-only faces and metric aliases. The bundled Office faces (Carlito GO, Caladea,
+ * Liberation) and the subsets Sheets shares (Noto Sans CJK GO, Noto Sans Arabic) are
+ * registered by @gladoffice/ui/fonts/office.css, which mount.ts loads first.
  */
-
-/* "Carlito GO": Carlito with Vietnamese stacked diacritics fixed at build time
-   (tools/patch-carlito-vi.py); renamed per OFL Reserved Font Name clause */
-@font-face {
-  font-family: 'Carlito GO';
-  src: url('@gladoffice/ui/fonts/Carlito-Regular.woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Carlito GO';
-  src: url('@gladoffice/ui/fonts/Carlito-Bold.woff2');
-  font-weight: bold;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Carlito GO';
-  src: url('@gladoffice/ui/fonts/Carlito-Italic.woff2');
-  font-weight: normal;
-  font-style: italic;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Carlito GO';
-  src: url('@gladoffice/ui/fonts/Carlito-BoldItalic.woff2');
-  font-weight: bold;
-  font-style: italic;
-  font-display: block;
-}
-
-@font-face {
-  font-family: 'Caladea';
-  src: url('@gladoffice/ui/fonts/Caladea-Regular.woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Caladea';
-  src: url('@gladoffice/ui/fonts/Caladea-Bold.woff2');
-  font-weight: bold;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Caladea';
-  src: url('@gladoffice/ui/fonts/Caladea-Italic.woff2');
-  font-weight: normal;
-  font-style: italic;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Caladea';
-  src: url('@gladoffice/ui/fonts/Caladea-BoldItalic.woff2');
-  font-weight: bold;
-  font-style: italic;
-  font-display: block;
-}
-
-@font-face {
-  font-family: 'Liberation Serif';
-  src: url('@gladoffice/ui/fonts/LiberationSerif-Regular.woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Serif';
-  src: url('@gladoffice/ui/fonts/LiberationSerif-Bold.woff2');
-  font-weight: bold;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Serif';
-  src: url('@gladoffice/ui/fonts/LiberationSerif-Italic.woff2');
-  font-weight: normal;
-  font-style: italic;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Serif';
-  src: url('@gladoffice/ui/fonts/LiberationSerif-BoldItalic.woff2');
-  font-weight: bold;
-  font-style: italic;
-  font-display: block;
-}
-
-@font-face {
-  font-family: 'Liberation Sans';
-  src: url('@gladoffice/ui/fonts/LiberationSans-Regular.woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Sans';
-  src: url('@gladoffice/ui/fonts/LiberationSans-Bold.woff2');
-  font-weight: bold;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Sans';
-  src: url('@gladoffice/ui/fonts/LiberationSans-Italic.woff2');
-  font-weight: normal;
-  font-style: italic;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Sans';
-  src: url('@gladoffice/ui/fonts/LiberationSans-BoldItalic.woff2');
-  font-weight: bold;
-  font-style: italic;
-  font-display: block;
-}
-
-@font-face {
-  font-family: 'Liberation Mono';
-  src: url('@gladoffice/ui/fonts/LiberationMono-Regular.woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Mono';
-  src: url('@gladoffice/ui/fonts/LiberationMono-Bold.woff2');
-  font-weight: bold;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Mono';
-  src: url('@gladoffice/ui/fonts/LiberationMono-Italic.woff2');
-  font-weight: normal;
-  font-style: italic;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Liberation Mono';
-  src: url('@gladoffice/ui/fonts/LiberationMono-BoldItalic.woff2');
-  font-weight: bold;
-  font-style: italic;
-  font-display: block;
-}
 
 /*
  * CJK fallback (Noto Sans/Serif CJK SC, SIL OFL): environments with no Chinese
@@ -168,7 +13,7 @@
  */
 @font-face {
   font-family: 'Noto Sans CJK SC';
-  src: url('./NotoSansCJKsc-Regular-subset.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/NotoSansCJKsc-Regular-subset.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -196,22 +41,8 @@
   font-display: block;
 }
 
-/* CJK-range-only views of the same subsets, for unknown *Latin-named* fonts
- * (Aptos-era cloud faces etc.): the full subsets cover U+2018/2019/201C/201D
- * at a 1em advance and would swallow Latin punctuation ahead of the generic
- * face, shifting every wrap. CJK-named unknown fonts keep the full subsets
- * (fullwidth quotes are correct inside CJK body text). Same ranges as the
- * 'GladOffice Hiragino/Batang…' local() aliases below. */
-@font-face {
-  font-family: 'Noto Sans CJK GO';
-  src: url('./NotoSansCJKsc-Regular-subset.woff2') format('woff2');
-  unicode-range:
-    U+2E80-303F, U+3041-33FF, U+3400-4DBF, U+4E00-9FFF, U+AC00-D7A3, U+F900-FAFF, U+FE30-FE4F,
-    U+FF00-FFEF, U+20000-2FA1F;
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
+/* CJK-range-only view of the serif subset, for unknown *Latin-named* serif fonts;
+ * the sans view, 'Noto Sans CJK GO', is in @gladoffice/ui/fonts/office.css. */
 @font-face {
   font-family: 'Noto Serif CJK GO';
   src: url('./NotoSerifCJKsc-Regular-subset.woff2') format('woff2');
@@ -338,18 +169,12 @@
  * Arabic fallback: unmodified Noto Naskh/Sans Arabic subsets (Arabic blocks +
  * presentation forms + digits/punctuation). Without them, missing Arabic fonts
  * fall through to the CJK/generic tail and Chromium picks a Geeza Pro-style UI
- * face — larger and heavier than the naskh serif Word substitutes.
+ * face — larger and heavier than the naskh serif Word substitutes. Noto Sans
+ * Arabic is registered in @gladoffice/ui/fonts/office.css (shared with Sheets).
  */
 @font-face {
   font-family: 'Noto Naskh Arabic';
   src: url('./NotoNaskhArabic-Regular-subset.woff2') format('woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Noto Sans Arabic';
-  src: url('./NotoSansArabic-Regular-subset.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -391,7 +216,7 @@
 }
 @font-face {
   font-family: 'Noto Sans Arabic W';
-  src: url('./NotoSansArabic-Regular-subset.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/NotoSansArabic-Regular-subset.woff2') format('woff2');
   size-adjust: 87%;
   font-weight: normal;
   font-style: normal;
@@ -1571,7 +1396,7 @@
 }
 @font-face {
   font-family: 'MS Gothic GO';
-  src: url('./NotoSansCJKsc-Regular-subset.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/NotoSansCJKsc-Regular-subset.woff2') format('woff2');
   unicode-range: U+00A7, U+00B1, U+00B6, U+00D7, U+00F7;
   font-weight: normal;
   font-style: normal;
@@ -1600,7 +1425,7 @@
 }
 @font-face {
   font-family: 'MS Mincho GO';
-  src: url('./NotoSansCJKsc-Regular-subset.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/NotoSansCJKsc-Regular-subset.woff2') format('woff2');
   unicode-range: U+00A7, U+00B1, U+00B6, U+00D7, U+00F7;
   font-weight: normal;
   font-style: normal;
@@ -1635,7 +1460,7 @@
 }
 @font-face {
   font-family: 'MS PGothic GO';
-  src: url('./NotoSansCJKsc-Regular-subset.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/NotoSansCJKsc-Regular-subset.woff2') format('woff2');
   unicode-range: U+00A7, U+00B1, U+00D7, U+00F7;
   font-weight: normal;
   font-style: normal;
@@ -1712,7 +1537,7 @@
 }
 @font-face {
   font-family: 'MS UI Gothic GO';
-  src: url('./NotoSansCJKsc-Regular-subset.woff2') format('woff2');
+  src: url('@gladoffice/ui/fonts/NotoSansCJKsc-Regular-subset.woff2') format('woff2');
   unicode-range: U+00A7, U+00B1, U+00D7, U+00F7;
   font-weight: normal;
   font-style: normal;

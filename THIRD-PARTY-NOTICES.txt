@@ -35181,7 +35181,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: NotoSansArabic-Regular-subset.woff2
 License: OFL-1.1
-Source: apps/docs/src/renderer/fonts/NotoSansArabic-Regular-subset.woff2
+Source: packages/ui/src/fonts/NotoSansArabic-Regular-subset.woff2
 
 --- Embedded font copyright and license records ---
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
@@ -35307,7 +35307,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: NotoSansCJKsc-Regular-subset.woff2
 License: OFL-1.1
-Source: apps/docs/src/renderer/fonts/NotoSansCJKsc-Regular-subset.woff2
+Source: packages/ui/src/fonts/NotoSansCJKsc-Regular-subset.woff2
 
 --- Embedded font copyright and license records ---
 © 2014-2021 Adobe (http://www.adobe.com/).

@@ -455,9 +455,15 @@ as `@gladoffice/ui/fonts/<file>` (2026-11-12: Caladea and Liberation moved there
 2026-11-10 (owner decision, to cut download size) each has a WOFF2 sibling of the same
 name (`Carlito-Regular.woff2` beside `Carlito-Regular.ttf`), and **browsers draw from the
 WOFF2 file**: every `@font-face` rule and `FontFace` that draws one of them names the
-`.woff2` file with `format('woff2')` (Docs `fonts.css`, Sheets `styles.css` and its cell
-aliases in `cell-font-fallback.ts`, the Office faces of Design, Website & App and Slides
-in `packages/artboard/src/fonts/office.ts`). Opening a document downloads only WOFF2.
+`.woff2` file with `format('woff2')` (`@gladoffice/ui/fonts/office.css`, Docs `fonts.css`,
+Sheets `styles.css` and its cell aliases in `cell-font-fallback.ts`, the Office faces of
+Design, Website & App and Slides in `packages/artboard/src/fonts/office.ts`). Opening a document downloads only WOFF2.
+
+Docs and Sheets register these faces from one shared sheet, `packages/ui/src/fonts/office.css`,
+imported as `@gladoffice/ui/fonts/office.css` (2026-11-12; Sheets used to import the whole
+Docs `fonts.css` by a relative path). It also holds the two script subsets Sheets appends
+to its canvas fonts, `Noto Sans CJK GO` and `Noto Sans Arabic` (their files moved beside
+the Office faces); the Docs-only aliases stay in Docs `fonts.css`.
 
 The TrueType files stay for the code that needs sfnt bytes: the PDF exports' embedded
 faces (Docs `pdf-export/faces.ts`, Sheets `web/pdf-fonts.ts`, `pdf-faces.ts` of

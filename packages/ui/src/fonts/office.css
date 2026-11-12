@@ -1,0 +1,192 @@
+/* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. */
+/*
+ * The bundled faces Docs and Sheets share (docs/spec/fonts.md, Bundled metric-compatible
+ * faces). Each app imports this sheet as @gladoffice/ui/fonts/office.css; Docs-only
+ * aliases stay in apps/docs/src/renderer/fonts/fonts.css. Every face draws from WOFF2.
+ */
+/*
+ * Metric-compatible fallback fonts (bundled from LibreOffice, SIL OFL 1.1):
+ *   Carlito ↔ Calibri, Caladea ↔ Cambria, Liberation Serif/Sans/Mono ↔
+ *   Times New Roman/Arial/Courier New.
+ * When a Word font the document declares is missing locally, the browser's
+ * silent fallback (Helvetica etc.) changes character widths → line breaks and
+ * pagination all shift. With metric-compatible fallbacks, canvas line breaking
+ * reproduces the original document's layout and shares its font source with
+ * the offline pagination model (lo-fonts measures the same set of files).
+ * Browsers draw the WOFF2 siblings of the TrueType files (same glyphs and
+ * advances; docs/spec/fonts.md, Bundled metric-compatible faces); the TrueType
+ * files are fetched only by the PDF export, which embeds them.
+ */
+
+/* "Carlito GO": Carlito with Vietnamese stacked diacritics fixed at build time
+   (tools/patch-carlito-vi.py); renamed per OFL Reserved Font Name clause */
+@font-face {
+  font-family: 'Carlito GO';
+  src: url('./Carlito-Regular.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Carlito GO';
+  src: url('./Carlito-Bold.woff2') format('woff2');
+  font-weight: bold;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Carlito GO';
+  src: url('./Carlito-Italic.woff2') format('woff2');
+  font-weight: normal;
+  font-style: italic;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Carlito GO';
+  src: url('./Carlito-BoldItalic.woff2') format('woff2');
+  font-weight: bold;
+  font-style: italic;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Caladea';
+  src: url('./Caladea-Regular.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Caladea';
+  src: url('./Caladea-Bold.woff2') format('woff2');
+  font-weight: bold;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Caladea';
+  src: url('./Caladea-Italic.woff2') format('woff2');
+  font-weight: normal;
+  font-style: italic;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Caladea';
+  src: url('./Caladea-BoldItalic.woff2') format('woff2');
+  font-weight: bold;
+  font-style: italic;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Liberation Serif';
+  src: url('./LiberationSerif-Regular.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Liberation Serif';
+  src: url('./LiberationSerif-Bold.woff2') format('woff2');
+  font-weight: bold;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Liberation Serif';
+  src: url('./LiberationSerif-Italic.woff2') format('woff2');
+  font-weight: normal;
+  font-style: italic;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Liberation Serif';
+  src: url('./LiberationSerif-BoldItalic.woff2') format('woff2');
+  font-weight: bold;
+  font-style: italic;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Liberation Sans';
+  src: url('./LiberationSans-Regular.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Liberation Sans';
+  src: url('./LiberationSans-Bold.woff2') format('woff2');
+  font-weight: bold;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Liberation Sans';
+  src: url('./LiberationSans-Italic.woff2') format('woff2');
+  font-weight: normal;
+  font-style: italic;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Liberation Sans';
+  src: url('./LiberationSans-BoldItalic.woff2') format('woff2');
+  font-weight: bold;
+  font-style: italic;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Liberation Mono';
+  src: url('./LiberationMono-Regular.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Liberation Mono';
+  src: url('./LiberationMono-Bold.woff2') format('woff2');
+  font-weight: bold;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Liberation Mono';
+  src: url('./LiberationMono-Italic.woff2') format('woff2');
+  font-weight: normal;
+  font-style: italic;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Liberation Mono';
+  src: url('./LiberationMono-BoldItalic.woff2') format('woff2');
+  font-weight: bold;
+  font-style: italic;
+  font-display: block;
+}
+
+/* Script subsets (SIL OFL 1.1): Sheets appends these to its canvas fonts
+ * (apps/sheets/src/web/lazy-fonts.ts); Docs uses them in its fallback chains. */
+/* CJK-range-only view of the Noto Sans CJK SC subset, for unknown *Latin-named* fonts
+ * (Aptos-era cloud faces etc.): the full subsets cover U+2018/2019/201C/201D
+ * at a 1em advance and would swallow Latin punctuation ahead of the generic
+ * face, shifting every wrap. CJK-named unknown fonts keep the full subsets
+ * (fullwidth quotes are correct inside CJK body text). Same ranges as the
+ * 'GladOffice Hiragino/Batang…' local() aliases of the Docs fonts.css. */
+@font-face {
+  font-family: 'Noto Sans CJK GO';
+  src: url('./NotoSansCJKsc-Regular-subset.woff2') format('woff2');
+  unicode-range:
+    U+2E80-303F, U+3041-33FF, U+3400-4DBF, U+4E00-9FFF, U+AC00-D7A3, U+F900-FAFF, U+FE30-FE4F,
+    U+FF00-FFEF, U+20000-2FA1F;
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Noto Sans Arabic';
+  src: url('./NotoSansArabic-Regular-subset.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}

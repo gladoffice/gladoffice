@@ -217,13 +217,13 @@
       "notices": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/NotoSansArabic-Regular-subset.woff2",
+      "source": "packages/ui/src/fonts/NotoSansArabic-Regular-subset.woff2",
       "sha256": "3ae72fd620251f4c1da3f295ea49a4d949eadc08c16fc83b36d0959f09c72ed3",
       "license": "OFL-1.1",
       "notices": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/NotoSansCJKsc-Regular-subset.woff2",
+      "source": "packages/ui/src/fonts/NotoSansCJKsc-Regular-subset.woff2",
       "sha256": "e527a37d1025cd0e03dc42667582cbfdfc8ea35699dae51b722de5f91e58b0d8",
       "license": "OFL-1.1",
       "notices": "© 2014-2021 Adobe (http://www.adobe.com/)."
