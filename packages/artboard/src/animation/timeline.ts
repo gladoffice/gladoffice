@@ -49,7 +49,8 @@ import { isEffectSound, soundKey } from '../sound/sounds'
 
 export interface Step {
   id: string
-  effect: AnimationEffect | PageCamera['move'] | 'parallax-push'
+  /** `time`: a video's element shown only in its time (docs/spec/video.md, 1; timeSteps) */
+  effect: AnimationEffect | PageCamera['move'] | 'parallax-push' | 'time'
   duration: number
   /** ms after the previous step of the same group starts (the first: after the group starts) */
   delay: number
@@ -633,12 +634,15 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   // automatic steps count from (its own time's, else its group's)
   const times: Record<string, ElementTime> = {}
   const startOf = new Map<string, number>()
+  /** a timed element's own opacity, which its time's step keeps */
+  const opacities = new Map<string, number | undefined>()
   const walk = (els: CanvasElement[], from = 0) => {
     for (const el of els) {
       if (el.hidden) continue
       let start = from
       if (ctx.video && (el.time?.start !== undefined || el.time?.end !== undefined)) {
         times[el.id] = { ...el.time }
+        opacities.set(el.id, el.opacity)
         start = el.time.start ?? from
       }
       if (start > 0) startOf.set(el.id, start)
@@ -801,9 +805,58 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   // an effect sounds once: never again on its later paragraphs, members or chart parts
   for (const s of [...timeline.auto, ...timeline.clicks.flat()])
     if (s.more || s.member || s.chartPart) delete s.sound
-  const camera = [...cameraSteps(page, ctx, autoEnd, clipped), ...transitionSteps(page, ctx)]
+  const camera = [
+    ...cameraSteps(page, ctx, autoEnd, clipped),
+    ...transitionSteps(page, ctx),
+    ...timeSteps(times, opacities),
+  ]
   if (camera.length) timeline.camera = camera
   return timeline
+}
+
+/**
+ * A video's element times as steps the player already plays (docs/spec/video.md, 1): one
+ * step a timed element in the camera's group, which starts with the page and never holds
+ * up its sequence. Its opacity is 0 until `start` and from `end` on, held by a stepped
+ * easing; it plays under the element's own effects (an entrance's fade replaces it while
+ * it runs) and holds its last state. So the show, the exported HTML and the sampler hide
+ * the element outside its time with the code they have.
+ */
+function timeSteps(
+  times: Record<string, ElementTime>,
+  opacities: Map<string, number | undefined>,
+): Step[] {
+  return Object.entries(times).flatMap(([id, time]): Step[] => {
+    const start = time.start ?? 0
+    const until = time.end ?? start
+    if (!(until > 0)) return []
+    const kf: MotionKeyframe[] =
+      time.end === undefined
+        ? [
+            { o: 0, opacity: 0 },
+            { o: 1, opacity: 1 },
+          ]
+        : [
+            { o: 0, opacity: start > 0 ? 0 : 1 },
+            ...(start > 0 ? [{ o: start / until, opacity: 1 }] : []),
+            { o: 1, opacity: 0 },
+          ]
+    const base = opacities.get(id)
+    return [
+      {
+        id,
+        effect: 'time',
+        duration: until,
+        delay: 0,
+        kind: 'emphasis',
+        kf,
+        ease: 'steps(1,end)',
+        hold: true,
+        under: true,
+        ...(base !== undefined && base !== 1 ? { base } : {}),
+      },
+    ]
+  })
 }
 
 /**

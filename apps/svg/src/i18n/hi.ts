@@ -290,6 +290,18 @@ export default {
   'export.png.backgroundCustom': 'कस्टम रंग',
   'export.png.backgroundColorAria': 'कस्टम बैकग्राउंड रंग',
   'export.png.output': 'आउटपुट',
+  'export.video.mp4': 'Video (MP4)',
+  'export.video.webm': 'Video (WebM)',
+  'export.gif': 'Animated GIF',
+  'export.frames': 'Frame sequence (ZIP)',
+  'export.fps': 'Frames per second',
+  'export.progress': 'Frame {n} of {total}',
+  'export.progressRealtime': 'Recording in real time, frame {n} of {total}',
+  'export.cancel': 'Cancel',
+  'export.video.unsupported':
+    'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.',
+  'export.video.fallbackWebm': 'This browser cannot write MP4, so the video was saved as WebM.',
+  'export.video.fallbackMp4': 'This browser cannot write WebM, so the video was saved as MP4.',
 
   'toast.notifications': 'सूचनाएँ',
   'toast.dismiss': 'सूचना हटाएँ',
