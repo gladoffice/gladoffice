@@ -3,27 +3,46 @@
   "description": "Open, edit and save XLSX, XLS, ODS and CSV files in your browser. Formulas, charts, PivotTables and PDF export. No upload, no account, works offline.",
   "h1": "Edit Excel, ODS and CSV spreadsheets in your browser",
   "lead": "Work with formulas, charts, tables and PivotTables, then save back to the same file or export a PDF, CSV or TSV. The workbook stays on your device.",
-  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
+  "fan": [
+    "csv",
+    "xls",
+    "xlsx",
+    "ods",
+    "tsv"
+  ],
   "glance": [
     {
       "label": "Exports",
       "text": "PDF, CSV and TSV of the active sheet, from the File menu (Export PDF…, Export CSV…, Export TSV…). Print… prints the sheet's pages.",
-      "src": ["apps/sheets/src/chrome/Chrome.svelte extraItems", "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportPdf appMenuExportCsv appMenuExportTsv appMenuPrint"]
+      "src": [
+        "apps/sheets/src/chrome/Chrome.svelte extraItems",
+        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportPdf appMenuExportCsv appMenuExportTsv appMenuPrint"
+      ]
     },
     {
       "label": "Old formats",
       "text": "`.xls` and `.ods` open and save through the document converter, about 35 MB, downloaded on first use or with the full offline install.",
-      "src": ["docs/spec/editors.md › Spreadsheet › Through the office converter", "docs/spec/architecture.md › Heavy files on use", "docs/spec/shell.md › Install"]
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "docs/spec/architecture.md › Heavy files on use",
+        "docs/spec/shell.md › Install"
+      ]
     },
     {
       "label": "Sheet size",
       "text": "Up to 1,048,576 rows and 16,384 columns per sheet, as in Excel. A workbook file can be up to 128 MiB.",
-      "src": ["docs/spec/editors.md › Spreadsheet › Large CSVs", "docs/spec/editors.md › Spreadsheet › Engine", "apps/sheets/native/xlsx-engine/src/browser.rs MAX_WORKBOOK_BYTES"]
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Large CSVs",
+        "docs/spec/editors.md › Spreadsheet › Engine",
+        "apps/sheets/native/xlsx-engine/src/browser.rs MAX_WORKBOOK_BYTES"
+      ]
     },
     {
       "label": "First download",
       "text": "About 13 MB, the first time you open a spreadsheet. After that it opens from the browser's cache.",
-      "src": ["docs/spec/shell.md › Files › Download progress"]
+      "src": [
+        "docs/spec/shell.md › Files › Download progress"
+      ]
     }
   ],
   "features": [
@@ -31,61 +50,93 @@
       "glyph": "sigma",
       "title": "Formulas that recalculate",
       "text": "Type formulas as in Excel, including dynamic arrays such as FILTER, SORT and UNIQUE. The Formulas tab has Insert Function, AutoSum, Name Manager, Trace Precedents, Trace Dependents and a Watch Window.",
-      "src": ["docs/spec/editors.md › Spreadsheet › Dynamic-array marking on save", "apps/sheets/src/chrome/commands.ts FORMULAS", "apps/sheets/src/renderer/i18n/app/en.ts appInsertFunction appAutoSum appNameManager appTracePrecedents appWatchWindow"]
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Dynamic-array marking on save",
+        "apps/sheets/src/chrome/commands.ts FORMULAS",
+        "apps/sheets/src/renderer/i18n/app/en.ts appInsertFunction appAutoSum appNameManager appTracePrecedents appWatchWindow"
+      ]
     },
     {
       "glyph": "chart-column",
       "title": "Charts and sparklines",
       "text": "Insert column, bar, line, area, pie, scatter, radar, doughnut and combo charts, or Recommended Charts from the selection. Sparklines draw a small line, column or win/loss chart in a cell.",
-      "src": ["apps/sheets/src/chrome/commands.ts CHART_GRID INSERT", "apps/sheets/src/renderer/i18n/app/en.ts appRecommendedCharts appSparkLine"]
+      "src": [
+        "apps/sheets/src/chrome/commands.ts CHART_GRID INSERT",
+        "apps/sheets/src/renderer/i18n/app/en.ts appRecommendedCharts appSparkLine"
+      ]
     },
     {
       "glyph": "table",
       "title": "Tables and PivotTables",
       "text": "Format a range as an Excel table, build a PivotTable or PivotChart from the selection, and filter it with slicers and timelines.",
-      "src": ["apps/sheets/src/chrome/commands.ts INSERT appGroupTables appGroupFilters", "docs/spec/editors.md › Sheets chrome › Floating panels"]
+      "src": [
+        "apps/sheets/src/chrome/commands.ts INSERT appGroupTables appGroupFilters",
+        "docs/spec/editors.md › Sheets chrome › Floating panels"
+      ]
     },
     {
       "glyph": "paintbrush",
       "title": "Formatting like Excel",
       "text": "Number formats, cell styles, borders, fills, merged cells, Format Painter and Conditional Formatting. Format Cells has the same tabs as Excel: Number, Alignment, Font, Border, Fill and Protection.",
-      "src": ["apps/sheets/src/chrome/commands.ts HOME", "docs/spec/editors.md › Sheets chrome › Narrow windows"]
+      "src": [
+        "apps/sheets/src/chrome/commands.ts HOME",
+        "docs/spec/editors.md › Sheets chrome › Narrow windows"
+      ]
     },
     {
       "glyph": "funnel",
       "title": "Sort, filter and clean data",
       "text": "The Data tab has Sort, Custom Sort, Filter, Remove Duplicates, Text to Columns, Flash Fill, Data Validation, Consolidate, Subtotal and Goal Seek.",
-      "src": ["apps/sheets/src/chrome/commands.ts DATA", "apps/sheets/src/renderer/i18n/app/en.ts appRemoveDuplicates appTextToColumns appFlashFill appGoalSeek"]
+      "src": [
+        "apps/sheets/src/chrome/commands.ts DATA",
+        "apps/sheets/src/renderer/i18n/app/en.ts appRemoveDuplicates appTextToColumns appFlashFill appGoalSeek"
+      ]
     },
     {
       "glyph": "file-spreadsheet",
       "title": "Large CSV files",
       "text": "A CSV opens with up to 1,048,576 rows. The character set and the delimiter are detected for you, and codes with leading zeros stay as text.",
-      "src": ["docs/spec/editors.md › Spreadsheet › Large CSVs", "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"]
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Large CSVs",
+        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
+      ]
     },
     {
       "glyph": "printer",
       "title": "Print and export PDF",
       "text": "Set the print area, print titles, margins, paper size and Scale to Fit on the Page Layout tab. The PDF has real, selectable text in the fonts the sheet uses.",
-      "src": ["apps/sheets/src/chrome/commands.ts PAGE_LAYOUT", "docs/spec/editors.md › Spreadsheet › File › Export PDF"]
+      "src": [
+        "apps/sheets/src/chrome/commands.ts PAGE_LAYOUT",
+        "docs/spec/editors.md › Spreadsheet › File › Export PDF"
+      ]
     },
     {
       "glyph": "lock-keyhole",
       "title": "Protect sheets and workbooks",
       "text": "Protect Sheet, Protect Workbook and Allow Edit Ranges are on the Review tab, with notes and comments.",
-      "src": ["apps/sheets/src/chrome/commands.ts REVIEW", "apps/sheets/src/renderer/i18n/app/en.ts appProtectSheet appProtectWorkbook appAllowEditRanges"]
+      "src": [
+        "apps/sheets/src/chrome/commands.ts REVIEW",
+        "apps/sheets/src/renderer/i18n/app/en.ts appProtectSheet appProtectWorkbook appAllowEditRanges"
+      ]
     },
     {
       "glyph": "file-cog",
       "title": "Macros are kept",
       "text": "An `.xlsm` workbook opens and saves as `.xlsm` with its macros kept as they are. GladOffice never runs them.",
-      "src": ["docs/spec/editors.md › Spreadsheet › Formats and output", "e2e/web/sheets-formats.spec.ts xlsm opens and keeps its macros on save"]
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Formats and output",
+        "e2e/web/sheets-formats.spec.ts xlsm opens and keeps its macros on save"
+      ]
     },
     {
       "glyph": "sparkles",
       "title": "AI with your own key",
       "text": "AI Check and AI Analyze on the Home tab and Translate on the Review tab appear only after you add your own AI provider.",
-      "src": ["apps/sheets/src/chrome/commands.ts appGroupAiAssistant", "apps/sheets/src/renderer/i18n/ai/en.ts aiCheckBtn aiAnalyzeBtn", "AGENTS.md › UI rules › AI"]
+      "src": [
+        "apps/sheets/src/chrome/commands.ts appGroupAiAssistant",
+        "apps/sheets/src/renderer/i18n/ai/en.ts aiCheckBtn aiAnalyzeBtn",
+        "AGENTS.md › UI rules › AI"
+      ]
     }
   ],
   "sections": [
@@ -107,19 +158,36 @@
       "list": [
         {
           "text": "Macros are kept in `.xlsm` files but never run.",
-          "src": ["docs/spec/editors.md › Spreadsheet › Formats and output"]
+          "src": [
+            "docs/spec/editors.md › Spreadsheet › Formats and output"
+          ]
         },
         {
           "text": "An `.xlsb` file opens as a new `.xlsx` copy with values, formulas and date formats only. Its other formatting does not come along.",
-          "src": ["docs/spec/editors.md › Spreadsheet › Through the office converter", "apps/sheets/native/xlsx-engine/src/convert.rs"]
+          "src": [
+            "docs/spec/editors.md › Spreadsheet › Through the office converter",
+            "apps/sheets/native/xlsx-engine/src/convert.rs"
+          ]
         },
         {
           "text": "Export PDF, Export CSV and Export TSV write the active sheet. Export each sheet in turn when you need all of them.",
-          "src": ["apps/sheets/src/renderer/page-layout-actions.ts activeSheetPdfRequest", "apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest"]
+          "src": [
+            "apps/sheets/src/renderer/page-layout-actions.ts activeSheetPdfRequest",
+            "apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest"
+          ]
+        },
+        {
+          "text": "Print and Export PDF take up to 50,000 cells at a time; set a Print Area for larger sheets.",
+          "src": [
+            "apps/sheets/src/renderer/print-html.ts MAX_PRINT_CELLS",
+            "apps/sheets/src/renderer/i18n/app/en.ts appPrintTooLarge"
+          ]
         },
         {
           "text": "Apple Numbers files are coming in the Beta release.",
-          "src": ["docs/spec/viewers.md › More formats"],
+          "src": [
+            "docs/spec/viewers.md › More formats"
+          ],
           "coming": true
         }
       ]
@@ -128,48 +196,82 @@
   "comingConversions": [
     {
       "text": "Opening a JSON list as a sheet, Save As JSON, and saving a workbook as an HTML page are coming.",
-      "src": ["docs/spec/conversions.md §6"],
+      "src": [
+        "docs/spec/conversions.md §6"
+      ],
       "coming": true
     }
   ],
   "privacy": {
     "h2": "Your spreadsheets stay on your device",
     "text": "Online spreadsheet tools upload your file to their servers. GladOffice opens and saves the workbook in your browser, with no account and no analytics. A workbook never makes the app load anything from another site: an `IMAGE()` picture from another website shows a placeholder instead.",
-    "src": ["README.md", "AGENTS.md › No third-party requests at runtime", "docs/spec/editors.md › Spreadsheet › Pictures from other sites"]
+    "src": [
+      "README.md",
+      "AGENTS.md › No third-party requests at runtime",
+      "docs/spec/editors.md › Spreadsheet › Pictures from other sites"
+    ]
   },
   "faq": [
     {
       "q": "Can I open and save Excel files without Excel?",
       "a": "Yes. `.xlsx` and `.xlsm` files open and save in their own format, and `.xls` files open and save as `.xls` through the document converter. See [XLSX](formats/xlsx).",
-      "src": ["apps/web/src/file-kind.ts sheets", "docs/spec/editors.md › Spreadsheet › Through the office converter"]
+      "src": [
+        "apps/web/src/file-kind.ts sheets",
+        "docs/spec/editors.md › Spreadsheet › Through the office converter"
+      ]
     },
     {
       "q": "Will my formulas still work in Excel after saving?",
       "a": "Yes. Formulas are stored the way Excel writes them, and dynamic-array formulas are marked so that Excel spills them. Saving also runs a compatibility repair for anything Excel would refuse.",
-      "src": ["docs/spec/editors.md › Spreadsheet › Formula storage forms", "docs/spec/editors.md › Spreadsheet › Dynamic-array marking on save", "docs/spec/editors.md › Sheets chrome › Saving"]
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Formula storage forms",
+        "docs/spec/editors.md › Spreadsheet › Dynamic-array marking on save",
+        "docs/spec/editors.md › Sheets chrome › Saving"
+      ]
     },
     {
       "q": "How large a CSV file can I open?",
       "a": "The app opens up to 1,048,576 rows and 16,384 columns per sheet, as Excel does. Rows past that are not opened, and the app tells you so. In testing, a 45 MB CSV with a million rows showed its first cells after 6 to 8 seconds in Chrome.",
-      "src": ["docs/spec/editors.md › Spreadsheet › Large CSVs"]
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Large CSVs"
+      ]
     },
     {
       "q": "Can I export every sheet to one PDF?",
       "a": "Export PDF… writes the active sheet. To put several sheets in one PDF, export each one and join the files with Combine files in the [PDF app](apps/pdf).",
-      "src": ["apps/sheets/src/renderer/page-layout-actions.ts activeSheetPdfRequest", "docs/spec/editors.md › PDF ribbon › Add files dialog"]
+      "src": [
+        "apps/sheets/src/renderer/page-layout-actions.ts activeSheetPdfRequest",
+        "docs/spec/editors.md › PDF ribbon › Add files dialog"
+      ]
     },
     {
       "q": "Do macros run?",
       "a": "No. Macros in an `.xlsm` file are kept unchanged when you save, but the app never runs them.",
-      "src": ["docs/spec/editors.md › Spreadsheet › Formats and output"]
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Formats and output"
+      ]
     },
     {
       "q": "Can I see a CSV file as plain text?",
       "a": "Yes. A `.csv` or `.tsv` file opens in the Spreadsheet app by default. Choose File › Open with and pick [Code & Text](apps/text) to edit the raw text.",
-      "src": ["apps/web/src/file-kind.ts editorChoices delimited", "packages/ui/src/strings-file-menu.ts openWith"]
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices delimited",
+        "packages/ui/src/strings-file-menu.ts openWith"
+      ]
     },
-    { "shared": "offline" },
-    { "shared": "free" }
+    {
+      "shared": "offline"
+    },
+    {
+      "shared": "free"
+    }
   ],
-  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text", "formats/xlsx", "formats/csv"]
+  "related": [
+    "apps/doc",
+    "apps/slides",
+    "apps/pdf",
+    "apps/text",
+    "formats/xlsx",
+    "formats/csv"
+  ]
 }
