@@ -171,6 +171,15 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | Music         | `#C2185B`   | `#AD1457`     | `#880E4F`    | `#F06292`    | `#F48FB1`   |
   | Picture       | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
   | Audio         | `#0097A7`   | `#007E8A`     | `#006064`    | `#4DD0E1`    | `#80DEEA`   |
+  | E-book        | `#DBB48F`   | `#8F5D2E`     | `#704924`    | `#DDB997`    | `#E7CEB6`   |
+  | Archive       | `#C2CAD6`   | `#586983`     | `#48556B`    | `#C2CAD6`    | `#DADFE6`   |
+  | Font          | `#9DBFE0`   | `#336BA2`     | `#295783`    | `#A5C4E2`    | `#C4D8EC`   |
+  | Email         | `#A3DEEA`   | `#1D6F80`     | `#15525F`    | `#A3DEEA`    | `#C4EAF2`   |
+  | Calendar      | `#EFDC8C`   | `#7A6611`     | `#56480C`    | `#EFDC8C`    | `#F4E7B0`   |
+  | Notebook      | `#A8DCBF`   | `#2F754E`     | `#23583B`    | `#A8DCBF`    | `#C5E8D4`   |
+  | Video         | `#BCBDF3`   | `#5457E0`     | `#3135DA`    | `#BCBDF3`    | `#DFDFF9`   |
+  | 3D model      | `#F6BF8C`   | `#9F530C`     | `#793F09`    | `#F6BF8C`    | `#F9D4B2`   |
+  | Hex           | `#F0B7CF`   | `#C22869`     | `#A02157`    | `#F0B7CF`    | `#F7D9E6`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
@@ -182,9 +191,13 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   hue that passes, `#007E8A` (white text on it 4.83:1; as text on white 4.83:1, on
   `#F8FAFC` 4.61:1, on `#F6F7F9` 4.50:1); its hover `#006064` takes white text at 7.35:1;
   the dark accent `#4DD0E1` takes `#18191D` text at 9.56:1 and its hover at 11.34:1. The
-  viewers have no hue of their own: their tiles, the Other viewers card and their File
-  button use the neutral chrome tokens (`--text-secondary` with `--surface` on it;
-  [viewers.md](viewers.md), Kinds).
+  viewers (owner decision 2026-11-12): each has a soft base tile with a dark glyph instead
+  of a white one (`--kind-<kind>-tile-fill`: E-book `#3E2814`, Archive `#2F3846`, Font `#173048`, Email `#12444E`, Calendar `#4E410B`, Notebook `#1C452E`, Video `#1B1D95`, 3D model `#582E07`, Hex `#651537`; every glyph at least 7:1 on its
+  tile), and its accent on its File button and accents ([viewers.md](viewers.md), Kinds);
+  the Other viewers card stays neutral (`--text-secondary`). Every owner-given accent
+  passes as given (as text on `#F6F7F9` at least 5.1:1, white on it at least 5.5:1); the
+  hovers, not given, are the same hue 8 lightness points darker (light) or lighter (dark).
+  The hex viewer's tokens (`--kind-hex*`) are defined for its own line.
   Docs, Sheets and PDF keep their colours. Text on an accent is white in the light theme
   and `#18191D` in the dark one; the shared File button instead keeps Docs' surface-colour
   text (Shared editor File menu below). The rule: the base colour is for tiles and graphics with
@@ -193,7 +206,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   base colour falls below 3:1 on white the indicator takes the accent shade. Slides' light
   accent is a shade darker than its base, because the base (4.80:1 with white text) falls
   just short of 4.5:1 as text on the editor's grey panel (`#F6F7F9`, 4.47:1). Tile glyphs
-  are white on every tile, even where white falls below 3:1 on the base (Design 1.85:1,
+  are white on every editor's tile, even where white falls below 3:1 on the base (Design 1.85:1,
   Code 2.73:1; owner decision 2026-10-20). A Design tab holding a
   website or an app shows Website & App's tile, and one holding a deck Slides' (the
   editor reports its kind, `EditorContext.onDocKind`). Tests
@@ -1881,15 +1894,15 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   per feature group; the model (`apps/web/src/install-offer.ts`) also has a **Phone app**
   column, hidden until a phone app ships.
 
-  |                                                                                  | Desktop app                                  | Web app · full         | Web app · light       |
-  | -------------------------------------------------------------------------------- | -------------------------------------------- | ---------------------- | --------------------- |
-  | (action row)                                                                     | Linux, Windows, macOS downloads              | Install (about 190 MB) | Install (about 50 MB) |
-  | All editors (music's instrument sounds included: they are synthesised in code)   | ✓                                            | ✓                      | ✓                     |
-  | Open and save old formats (.doc .ppt .xls .odt …)                                | ✓                                            | ✓                      | ○                     |
-  | Scanned-text recognition (OCR)                                                   | ✓                                            | ✓                      | ○                     |
-  | Remove background                                                                | ✓                                            | ✓                      | ○                     |
-  | Fonts, templates, picture library, music library                                 | ○                                            | ○                      | ○                     |
-  | AI                                                                               | needs internet (one cell across the columns) |                        |                       |
+  |                                                                                | Desktop app                                  | Web app · full         | Web app · light       |
+  | ------------------------------------------------------------------------------ | -------------------------------------------- | ---------------------- | --------------------- |
+  | (action row)                                                                   | Linux, Windows, macOS downloads              | Install (about 190 MB) | Install (about 50 MB) |
+  | All editors (music's instrument sounds included: they are synthesised in code) | ✓                                            | ✓                      | ✓                     |
+  | Open and save old formats (.doc .ppt .xls .odt …)                              | ✓                                            | ✓                      | ○                     |
+  | Scanned-text recognition (OCR)                                                 | ✓                                            | ✓                      | ○                     |
+  | Remove background                                                              | ✓                                            | ✓                      | ○                     |
+  | Fonts, templates, picture library, music library                               | ○                                            | ○                      | ○                     |
+  | AI                                                                             | needs internet (one cell across the columns) |                        |                       |
 
   The legend under it: ✓ works offline after install; ○ downloads on first use, then
   works offline. The music library's pieces (about 120 MB in all) load when opened and
@@ -2229,12 +2242,12 @@ Design, Website & App, PDF, Code & Text, Music, Picture) starts with:
 The editors per format, the first being the default, are one list,
 `editorChoices` in `apps/web/src/file-kind.ts` (editors.md, Code & Text › Editor choice):
 
-| Format | Editors |
-| --- | --- |
-| `.csv`, `.tsv` | Sheets, Code & Text |
-| `.md`, `.markdown` | Code & Text, Docs |
-| `.html`, `.htm` | Code & Text, Docs (Docs converts the page into a document) |
-| `.svg` | Code & Text, Picture (rasterised); the future SVG editor joins this list |
+| Format             | Editors                                                                  |
+| ------------------ | ------------------------------------------------------------------------ |
+| `.csv`, `.tsv`     | Sheets, Code & Text                                                      |
+| `.md`, `.markdown` | Code & Text, Docs                                                        |
+| `.html`, `.htm`    | Code & Text, Docs (Docs converts the page into a document)               |
+| `.svg`             | Code & Text, Picture (rasterised); the future SVG editor joins this list |
 
 Pictures (`.png`, `.jpg`, `.webp`, `.gif`, `.bmp`, `.avif`…) open in Picture only: Code &
 Text is never offered for a binary format. Plain text (`.txt`, `.json`…) opens in Code &

@@ -5,10 +5,18 @@ import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platfo
 import { renameTo, type Viewer } from './index'
 import ViewerTab from './ViewerTab.svelte'
 
-/** a viewer's tab: `open` reads the file; a failure goes to the shell's failure panel */
+/** the viewers, each with its kind colour (docs/spec/shell.md, Kind colours) */
+type ViewerKind =
+  'ebook' | 'archive' | 'font' | 'email' | 'calendar' | 'notebook' | 'video' | 'model'
+
+/**
+ * a viewer's tab: `open` reads the file; a failure goes to the shell's failure panel; the
+ * File button and the viewer's accents take `kind`'s accent
+ */
 export async function mountViewer(
   container: HTMLElement,
   context: EditorContext,
+  kind: ViewerKind,
   open: (file: OfficeFile, context: EditorContext) => Promise<Viewer>,
 ): Promise<EditorHandle> {
   const original = context.file
@@ -22,6 +30,7 @@ export async function mountViewer(
     throw error
   }
   const props = $state({
+    kind,
     lang: context.lang,
     actions: Boolean(viewer.mountActions),
     onOpen: () => context.request?.('open'),

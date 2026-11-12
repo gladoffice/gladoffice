@@ -186,7 +186,8 @@ html {
      its tile, tab icon, Home card and editor accent. `--kind-<k>` is the base colour
      (tiles and graphics, no text on it); `-accent` is the shade for text, thin
      indicators and buttons, `-accent-hover` its hover, `-on-accent` the text on a
-     button (4.5:1 or more). Tile glyphs are always white (--gladoffice-tile-glyph). The
+     button (4.5:1 or more). Tile glyphs are white (--gladoffice-tile-glyph), except on
+     the viewers' soft tiles, which carry a dark `-tile-fill`. The
      artboard editor carries the same values in its own theme
      (packages/artboard/src/theme.css). */
   --kind-design: #f4b400;
@@ -217,6 +218,53 @@ html {
   --kind-audio-accent: #007e8a;
   --kind-audio-accent-hover: #006064;
   --kind-audio-on-accent: #ffffff;
+  /* the viewers: soft tiles with a dark glyph (`-tile-fill`) instead of white (viewers,
+     owner 2026-11-12) */
+  --kind-ebook: #dbb48f;
+  --kind-ebook-tile-fill: #3e2814;
+  --kind-ebook-accent: #8f5d2e;
+  --kind-ebook-accent-hover: #704924;
+  --kind-ebook-on-accent: #ffffff;
+  --kind-archive: #c2cad6;
+  --kind-archive-tile-fill: #2f3846;
+  --kind-archive-accent: #586983;
+  --kind-archive-accent-hover: #48556b;
+  --kind-archive-on-accent: #ffffff;
+  --kind-font: #9dbfe0;
+  --kind-font-tile-fill: #173048;
+  --kind-font-accent: #336ba2;
+  --kind-font-accent-hover: #295783;
+  --kind-font-on-accent: #ffffff;
+  --kind-email: #a3deea;
+  --kind-email-tile-fill: #12444e;
+  --kind-email-accent: #1d6f80;
+  --kind-email-accent-hover: #15525f;
+  --kind-email-on-accent: #ffffff;
+  --kind-calendar: #efdc8c;
+  --kind-calendar-tile-fill: #4e410b;
+  --kind-calendar-accent: #7a6611;
+  --kind-calendar-accent-hover: #56480c;
+  --kind-calendar-on-accent: #ffffff;
+  --kind-notebook: #a8dcbf;
+  --kind-notebook-tile-fill: #1c452e;
+  --kind-notebook-accent: #2f754e;
+  --kind-notebook-accent-hover: #23583b;
+  --kind-notebook-on-accent: #ffffff;
+  --kind-video: #bcbdf3;
+  --kind-video-tile-fill: #1b1d95;
+  --kind-video-accent: #5457e0;
+  --kind-video-accent-hover: #3135da;
+  --kind-video-on-accent: #ffffff;
+  --kind-model: #f6bf8c;
+  --kind-model-tile-fill: #582e07;
+  --kind-model-accent: #9f530c;
+  --kind-model-accent-hover: #793f09;
+  --kind-model-on-accent: #ffffff;
+  --kind-hex: #f0b7cf;
+  --kind-hex-tile-fill: #651537;
+  --kind-hex-accent: #c22869;
+  --kind-hex-accent-hover: #a02157;
+  --kind-hex-on-accent: #ffffff;
 
   /* Music feedback on its fixed white score paper. */
   --music-select: rgb(25 113 194 / 22%);
@@ -342,6 +390,33 @@ html {
   --kind-audio-accent: #4dd0e1;
   --kind-audio-accent-hover: #80deea;
   --kind-audio-on-accent: #18191d;
+  --kind-ebook-accent: #ddb997;
+  --kind-ebook-accent-hover: #e7ceb6;
+  --kind-ebook-on-accent: #18191d;
+  --kind-archive-accent: #c2cad6;
+  --kind-archive-accent-hover: #dadfe6;
+  --kind-archive-on-accent: #18191d;
+  --kind-font-accent: #a5c4e2;
+  --kind-font-accent-hover: #c4d8ec;
+  --kind-font-on-accent: #18191d;
+  --kind-email-accent: #a3deea;
+  --kind-email-accent-hover: #c4eaf2;
+  --kind-email-on-accent: #18191d;
+  --kind-calendar-accent: #efdc8c;
+  --kind-calendar-accent-hover: #f4e7b0;
+  --kind-calendar-on-accent: #18191d;
+  --kind-notebook-accent: #a8dcbf;
+  --kind-notebook-accent-hover: #c5e8d4;
+  --kind-notebook-on-accent: #18191d;
+  --kind-video-accent: #bcbdf3;
+  --kind-video-accent-hover: #dfdff9;
+  --kind-video-on-accent: #18191d;
+  --kind-model-accent: #f6bf8c;
+  --kind-model-accent-hover: #f9d4b2;
+  --kind-model-on-accent: #18191d;
+  --kind-hex-accent: #f0b7cf;
+  --kind-hex-accent-hover: #f7d9e6;
+  --kind-hex-on-accent: #18191d;
   --music-select: rgb(25 113 194 / 28%);
   --music-select-edge: #1864ab;
   --music-cursor: #c2410c;
@@ -448,6 +523,33 @@ html {
     --kind-audio-accent: #4dd0e1;
     --kind-audio-accent-hover: #80deea;
     --kind-audio-on-accent: #18191d;
+    --kind-ebook-accent: #ddb997;
+    --kind-ebook-accent-hover: #e7ceb6;
+    --kind-ebook-on-accent: #18191d;
+    --kind-archive-accent: #c2cad6;
+    --kind-archive-accent-hover: #dadfe6;
+    --kind-archive-on-accent: #18191d;
+    --kind-font-accent: #a5c4e2;
+    --kind-font-accent-hover: #c4d8ec;
+    --kind-font-on-accent: #18191d;
+    --kind-email-accent: #a3deea;
+    --kind-email-accent-hover: #c4eaf2;
+    --kind-email-on-accent: #18191d;
+    --kind-calendar-accent: #efdc8c;
+    --kind-calendar-accent-hover: #f4e7b0;
+    --kind-calendar-on-accent: #18191d;
+    --kind-notebook-accent: #a8dcbf;
+    --kind-notebook-accent-hover: #c5e8d4;
+    --kind-notebook-on-accent: #18191d;
+    --kind-video-accent: #bcbdf3;
+    --kind-video-accent-hover: #dfdff9;
+    --kind-video-on-accent: #18191d;
+    --kind-model-accent: #f6bf8c;
+    --kind-model-accent-hover: #f9d4b2;
+    --kind-model-on-accent: #18191d;
+    --kind-hex-accent: #f0b7cf;
+    --kind-hex-accent-hover: #f7d9e6;
+    --kind-hex-on-accent: #18191d;
     --music-select: rgb(25 113 194 / 28%);
     --music-select-edge: #1864ab;
     --music-cursor: #c2410c;

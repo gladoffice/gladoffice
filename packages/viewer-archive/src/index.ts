@@ -9,5 +9,5 @@ import { mountViewer } from '@gladoffice/viewer-kit'
 import { openArchive } from './viewer.svelte'
 
 export function mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle> {
-  return mountViewer(container, context, openArchive)
+  return mountViewer(container, context, 'archive', openArchive)
 }

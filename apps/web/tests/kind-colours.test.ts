@@ -44,11 +44,31 @@ const themes = [
   { name: 'light', tokens: light, surfaces: [light['--surface']!, '#f8fafc'] },
   { name: 'dark', tokens: { ...light, ...dark }, surfaces: [dark['--surface']!, '#191c23'] },
 ]
-const kinds = ['design', 'web', 'slides', 'code', 'music', 'audio'] as const
+/** the viewers' soft tiles, dark glyphs and accents (viewers, owner 2026-11-12); hex is another line's */
+const viewers = {
+  ebook: ['#dbb48f', '#3e2814'],
+  archive: ['#c2cad6', '#2f3846'],
+  font: ['#9dbfe0', '#173048'],
+  email: ['#a3deea', '#12444e'],
+  calendar: ['#efdc8c', '#4e410b'],
+  notebook: ['#a8dcbf', '#1c452e'],
+  video: ['#bcbdf3', '#1b1d95'],
+  model: ['#f6bf8c', '#582e07'],
+  hex: ['#f0b7cf', '#651537'],
+} as const
+const kinds = [
+  'design',
+  'web',
+  'slides',
+  'code',
+  'music',
+  'audio',
+  ...(Object.keys(viewers) as (keyof typeof viewers)[]),
+] as const
 
 describe('kind colours', () => {
   it('the owner-chosen base colours are the tiles', () => {
-    expect(kinds.map((k) => light[`--kind-${k}`])).toEqual([
+    expect(kinds.slice(0, 6).map((k) => light[`--kind-${k}`])).toEqual([
       '#f4b400',
       '#65af06',
       '#d33922',
@@ -78,14 +98,31 @@ describe('kind colours', () => {
         }
   })
 
+  it('every viewer has its soft tile and a dark glyph at 4.5:1 or more on it', () => {
+    for (const [kind, [tile, glyph]] of Object.entries(viewers)) {
+      expect(light[`--kind-${kind}`], kind).toBe(tile)
+      expect(light[`--kind-${kind}-tile-fill`], kind).toBe(glyph)
+      expect(contrast(glyph, tile), kind).toBeGreaterThanOrEqual(4.5)
+      // the accent reads as text on the editor's grey panel too
+      expect(contrast(light[`--kind-${kind}-accent`]!, '#f6f7f9'), kind).toBeGreaterThanOrEqual(4.5)
+    }
+    // the shell's tiles take the dark glyph; the Other viewers card stays neutral
+    for (const kind of Object.keys(viewers).filter((k) => k !== 'hex'))
+      expect(block(shellCss, `.${kind} {`)['--gladoffice-tile-glyph'], kind).toBe(
+        `var(--kind-${kind}-tile-fill)`,
+      )
+    expect(block(shellCss, '.viewers {')['--file-tile']).toBe('var(--text-secondary)')
+  })
+
   it("Audio's teal reads as text on the editor's grey panel", () => {
     // the light accent is #00838F darkened by the smallest step that passes (shell.md)
     expect(contrast(light['--kind-audio-accent']!, '#f6f7f9')).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('tile glyphs are white on every tile', () => {
+  it("tile glyphs are white on every editor's tile", () => {
     // Glyph colour is fixed white by owner decision (2026-10-20), even where it falls
-    // below 3:1 (Design's amber, Code's lime), so no glyph contrast is asserted.
+    // below 3:1 (Design's amber, Code's lime), so no glyph contrast is asserted; only the
+    // viewers' soft tiles take their dark `-tile-fill` (above).
     const shell = block(shellCss, ':root {')
     expect(shell['--gladoffice-tile-glyph']).toBe('#ffffff')
     expect(shellCss).toMatch(/\.file-tile \{[^}]*color: var\(--gladoffice-tile-glyph\);/)

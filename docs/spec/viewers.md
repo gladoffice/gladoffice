@@ -62,11 +62,13 @@ be opened", "RAR archives are not supported").
 only through the table above: an OOXML file, an EPUB or a CBZ is never routed to the
 archive viewer, because routing is by extension.
 
-Each kind's name (`label_<kind>`), tile glyph and New link are the shell's. The viewers
-have no hue of their own (owner decision, 2026-11-11): their tiles, the Other viewers card
-and page, and their File button and accents use the neutral chrome tokens that already
-exist (`--text-secondary`, with `--surface` on it; hover `--text`), and add no colour
-tokens. Audio has its own colour, teal (audio.md). Tile glyphs are lucide icons copied into `apps/web/src/vendor/lucide`:
+Each kind's name (`label_<kind>`), tile glyph and New link are the shell's. Each viewer
+has its own soft kind colour (owner decision, 2026-11-12, replacing the neutral chrome of
+2026-11-11): a soft base tile with a dark glyph (`--kind-<kind>`, `--kind-<kind>-tile-fill`)
+on Home, the viewers page, tabs and recent files, and its accent (`--kind-<kind>-accent`,
+`-accent-hover`, `-on-accent`) on its File button and accents, which `mountViewer` sets
+from the kind each viewer passes it; the values are in shell.md, Kind colours. The Other
+viewers card stays neutral (`--text-secondary`). Audio has its own colour, teal (audio.md). Tile glyphs are lucide icons copied into `apps/web/src/vendor/lucide`:
 `book-open`, `file-archive`, `type`, `mail`, `calendar-days`, `notebook-text`, `film`,
 `box`, and `audio-lines` for Audio.
 
