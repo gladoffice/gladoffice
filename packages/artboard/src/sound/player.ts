@@ -2,12 +2,12 @@
 /**
  * Plays transition and effect sounds (docs/spec/sound-effects.md, Playing in Present): one
  * `AudioContext`, made when a sound is first needed; built-in sounds rendered by the
- * synthesizer at the context's rate (loaded lazily, `@gladoffice/music-core/sfx`), imported
+ * synthesizer at 48 kHz (loaded lazily, `@gladoffice/music-core/sfx`), imported
  * ones decoded; each kept as an `AudioBuffer` by its key. Sounds overlap; nothing stops one
  * early. Muted, nothing is rendered or played.
  */
 import type { EffectSound } from '../types'
-import { dataUrlBytes, isEffectSound, soundKey } from './sounds'
+import { SFX_RATE, dataUrlBytes, idleSlice, isEffectSound, soundKey } from './sounds'
 import { effectSounding } from '../media/audible'
 
 /** what the player needs of Web Audio (a test gives its own) */
@@ -26,7 +26,10 @@ interface SoundPlayer {
   muted: boolean
   /** play a sound now (or as soon as it is ready, unless that is more than half a second late) */
   play(sound: EffectSound | undefined): void
-  /** render or decode sounds before they are played */
+  /**
+   * render or decode sounds before they are played, in idle time: a show passes the sounds
+   * of the page it shows and of the next (`nearSounds`), never the whole deck at once
+   */
   prepare(sounds: Iterable<EffectSound>): void
   /** stop using audio */
   close(): void
@@ -38,6 +41,8 @@ interface SoundPlayerOptions {
   context?: () => AudioLike
   sfx?: () => Promise<Pick<Sfx, 'renderSfx'>>
   now?: () => number
+  /** runs work when the browser is idle */
+  idle?: (f: () => void) => void
 }
 
 /** how late a sound may still start after it was asked for */
@@ -53,6 +58,7 @@ export function createSoundPlayer(options: SoundPlayerOptions = {}): SoundPlayer
       )() as AudioLike)
   const loadSfx = options.sfx ?? (() => import('@gladoffice/music-core/sfx'))
   const now = options.now ?? (() => Date.now())
+  const idle = options.idle ?? idleSlice
   let context: AudioLike | null = null
   let failed = false
   const buffers = new Map<string, Promise<AudioBuffer | null>>()
@@ -77,8 +83,9 @@ export function createSoundPlayer(options: SoundPlayerOptions = {}): SoundPlayer
         try {
           if (typeof sound === 'string') {
             const sfx = await loadSfx()
-            const samples = sfx.renderSfx(sound, ctx.sampleRate)
-            const out = ctx.createBuffer(1, samples.length, ctx.sampleRate)
+            // at one rate for every context, so what was rendered ahead (warmSounds) is reused
+            const samples = sfx.renderSfx(sound, SFX_RATE)
+            const out = ctx.createBuffer(1, samples.length, SFX_RATE)
             out.copyToChannel(samples as Float32Array<ArrayBuffer>, 0)
             return out
           }
@@ -118,7 +125,10 @@ export function createSoundPlayer(options: SoundPlayerOptions = {}): SoundPlayer
     },
     prepare(sounds) {
       if (player.muted) return
-      for (const s of sounds) if (isEffectSound(s)) void buffer(s)
+      const list = [...sounds]
+      idle(() => {
+        if (!player.muted) for (const s of list) if (isEffectSound(s)) void buffer(s)
+      })
     },
     close() {
       buffers.clear()

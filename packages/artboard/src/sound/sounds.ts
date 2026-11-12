@@ -71,9 +71,8 @@ export const soundKey = (sound: EffectSound): string =>
 export const soundSummary = (sound: EffectSound): SfxId | { name: string } =>
   typeof sound === 'string' ? sound : { name: sound.name }
 
-/** every sound the document plays, by key: transition sounds and effect sounds */
-export function documentSounds(doc: Pick<ArtboardDocument, 'pages'>): Map<string, EffectSound> {
-  const out = new Map<string, EffectSound>()
+/** the sounds a page plays, by key: its transition sound and its effects' sounds */
+function pageSounds(page: ArtboardDocument['pages'][number], out = new Map<string, EffectSound>()) {
   const add = (s: EffectSound | undefined) => {
     if (s !== undefined && isEffectSound(s)) out.set(soundKey(s), s)
   }
@@ -83,11 +82,56 @@ export function documentSounds(doc: Pick<ArtboardDocument, 'pages'>): Map<string
       if (el.type === 'group') visit(el.children)
     }
   }
-  for (const p of doc.pages) {
-    add(p.transitionSound)
-    visit(p.elements)
-  }
+  add(page.transitionSound)
+  visit(page.elements)
   return out
+}
+
+/** every sound the document plays, by key: transition sounds and effect sounds */
+export function documentSounds(doc: Pick<ArtboardDocument, 'pages'>): Map<string, EffectSound> {
+  const out = new Map<string, EffectSound>()
+  for (const p of doc.pages) pageSounds(p, out)
+  return out
+}
+
+/** the sounds of page `index` and of the next page, which a show readies as it shows the page */
+export function nearSounds(doc: Pick<ArtboardDocument, 'pages'>, index: number): EffectSound[] {
+  const out = new Map<string, EffectSound>()
+  for (const p of doc.pages.slice(Math.max(0, index), index + 2)) pageSounds(p, out)
+  return [...out.values()]
+}
+
+/** the rate built-in sounds are rendered at, whatever a context's rate (it resamples them) */
+export const SFX_RATE = 48_000
+
+/** runs `f` when the browser is idle (soon at the latest) */
+export const idleSlice = (f: () => void) =>
+  typeof requestIdleCallback === 'function'
+    ? void requestIdleCallback(f, { timeout: 1000 })
+    : void setTimeout(f, 0)
+
+/**
+ * Renders the built-in sounds among `sounds` ahead of their moment (docs/spec/sound-effects.md,
+ * Ready before they play): one a slice of idle time, into the sound code's cache, which the
+ * players read. The sound code loads only when there is a built-in sound.
+ */
+export function warmSounds(
+  sounds: Iterable<EffectSound>,
+  {
+    sfx = () => import('@gladoffice/music-core/sfx'),
+    idle = idleSlice,
+  }: {
+    sfx?: () => Promise<Pick<typeof import('@gladoffice/music-core/sfx'), 'renderSfx'>>
+    idle?: (f: () => void) => void
+  } = {},
+): void {
+  const ids = [...sounds].filter((s): s is SfxId => typeof s === 'string')
+  if (!ids.length) return
+  void sfx()
+    .then((m) => {
+      for (const id of ids) idle(() => void m.renderSfx(id, SFX_RATE))
+    })
+    .catch(() => undefined)
 }
 
 /** the bytes of a data URL (an imported sound's `src`) */

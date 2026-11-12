@@ -45,6 +45,7 @@
   import ContextToolbar from './components/toolbar/ContextToolbar.svelte'
   import TopBar from './components/toolbar/TopBar.svelte'
   import { resolveKind } from './export/html/kind'
+  import { nearSounds, warmSounds } from './sound/sounds'
 
   /**
    * The whole editor, filling its container. It edits a copy of `doc` (loaded on mount);
@@ -58,6 +59,11 @@
   ensureDocumentFonts(editor.doc)
 
   let root = $state<HTMLElement>()
+
+  // the sounds of the page on the canvas and the next are rendered in idle time, so a show
+  // started from here plays its first sound on time (docs/spec/sound-effects.md, Ready before
+  // they play); a document without sounds loads none of the sound code
+  $effect(() => warmSounds(nearSounds(editor.doc, editor.pageIndex)))
 
   /** phone-sized layout: bottom tabs + sheets instead of side rail + drawer */
   const narrow = new MediaQuery('(max-width: 639px)')

@@ -15,7 +15,7 @@
   import { documentSeed } from '../../animation/random'
   import { morphPairs, playMorph } from '../../animation/morph'
   import { createSoundPlayer } from '../../sound/player'
-  import { documentSounds } from '../../sound/sounds'
+  import { documentSounds, nearSounds } from '../../sound/sounds'
   import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { provideEmbedLive } from '../../embed/preview.svelte'
@@ -81,7 +81,7 @@
     muted = !muted
     showSession.muted = muted
     sounds.muted = muted
-    if (!muted) sounds.prepare(documentSounds(doc).values())
+    if (!muted) sounds.prepare(nearSounds(doc, index))
   }
   /** the deck's sounds by key, as the timeline names them */
   const soundByKey = $derived(documentSounds(doc))
@@ -90,9 +90,12 @@
   /** the click group the next forward plays */
   let clickAt = 0
   let shownTimeline: Timeline | null = null
+  $effect(() => () => sounds.close())
+  // the page shown and the next are readied in idle time, not the whole deck at the start
+  // (docs/spec/sound-effects.md, Ready before they play)
   $effect(() => {
-    untrack(() => sounds.prepare(documentSounds(editor.doc).values()))
-    return () => sounds.close()
+    const near = nearSounds(doc, index)
+    untrack(() => sounds.prepare(near))
   })
 
   const exit = () => {
@@ -487,7 +490,7 @@
       aria-label={t('Previous page')}
       onclick={back}
       disabled={prevIndex === index}
-      class="{ROUND_BTN}"
+      class={ROUND_BTN}
     >
       <Icon icon={ChevronLeft} size={18} />
     </button>
@@ -499,7 +502,7 @@
       aria-label={t('Next page')}
       onclick={forward}
       disabled={nextIndex === index && !hasBuilds}
-      class="{ROUND_BTN}"
+      class={ROUND_BTN}
     >
       <Icon icon={ChevronRight} size={18} />
     </button>
@@ -546,8 +549,7 @@
           role="menuitem"
           disabled={item.disabled}
           onclick={pick(item.run)}
-          class="block w-full px-4 py-1.5 text-left hover:bg-on-scrim/10"
-          >{item.label}</button
+          class="block w-full px-4 py-1.5 text-left hover:bg-on-scrim/10">{item.label}</button
         >
       {/each}
     </div>
