@@ -27,6 +27,7 @@
   import { kindFamily, pageHeight } from '../../utils/pages'
   import { frameCount, gifEstimate, outputSize, planVideo } from '../../export/video/plan'
   import { planAudio } from '../../export/video/audio-plan'
+  import { isVideo } from '../../video/model'
   import type { DocKind, Page } from '../../types'
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, errorToast, toast } from '../overlays.svelte'
@@ -277,8 +278,10 @@
     if (exporting) return
     format = f
     failure = null
-    // PDFs are usually the whole document
-    if (f === 'pdf' && multiPage) range = 'all'
+    // PDFs are usually the whole document, and a video document's video is all its scenes
+    // (its audio clips are on the whole video's clock: docs/spec/video.md, 4)
+    if (multiPage && (f === 'pdf' || (isVideo(doc) && (f === 'video' || f === 'gif'))))
+      range = 'all'
   }
 
   /** hand an export to the host to save; false when the user closed the save dialog */
