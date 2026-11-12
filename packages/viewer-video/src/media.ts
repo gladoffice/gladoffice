@@ -8,6 +8,8 @@ export {
   BufferTarget,
   Conversion,
   Input,
+  canEncodeAudio,
+  canEncodeVideo,
   MATROSKA,
   MP4,
   Mp4OutputFormat,
