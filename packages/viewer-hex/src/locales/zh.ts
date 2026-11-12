@@ -2,9 +2,9 @@
 import type { en } from './en'
 
 export default {
-  notice: 'This format cannot be opened; shown as hex',
-  size: 'Size: {size}',
-  type: 'Type: {type}',
-  unknown: 'Unknown',
-  dump: 'Hex dump',
+  notice: '无法打开此格式，已以十六进制显示',
+  size: '大小：{size}',
+  type: '类型：{type}',
+  unknown: '未知',
+  dump: '十六进制转储',
 } satisfies Record<keyof typeof en, string>

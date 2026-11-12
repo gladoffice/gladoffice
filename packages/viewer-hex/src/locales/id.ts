@@ -2,9 +2,9 @@
 import type { en } from './en'
 
 export default {
-  notice: 'This format cannot be opened; shown as hex',
-  size: 'Size: {size}',
-  type: 'Type: {type}',
-  unknown: 'Unknown',
-  dump: 'Hex dump',
+  notice: 'Format ini tidak dapat dibuka; ditampilkan sebagai hex',
+  size: 'Ukuran: {size}',
+  type: 'Jenis: {type}',
+  unknown: 'Tidak diketahui',
+  dump: 'Dump hex',
 } satisfies Record<keyof typeof en, string>

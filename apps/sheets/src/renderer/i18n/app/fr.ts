@@ -606,15 +606,15 @@ export const fr = {
   appTsvExportedActiveOnly:
     "Les fichiers TSV ne contiennent qu'une seule feuille — la feuille active « {name} » a été exportée vers {path}.",
   appTsvExportFailed: "Impossible d'exporter le TSV.",
-  appJsonNotTable: 'This JSON is not a table.',
+  appJsonNotTable: 'Ce JSON n’est pas un tableau.',
   appJsonExportNeedsFullLoad:
-    'JSON export needs the fully loaded workbook — wait for loading to finish.',
-  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+    'L’export JSON nécessite un classeur entièrement chargé — attendez la fin du chargement.',
+  appJsonExportTooLarge: 'La feuille est trop grande pour être enregistrée en JSON.',
   appHtmlExportNeedsFullLoad:
-    'HTML export needs the fully loaded workbook — wait for loading to finish.',
-  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
-  appHtmlExportCanceled: 'HTML export canceled.',
-  appHtmlExportFailed: 'Unable to export the HTML.',
+    'L’export HTML nécessite un classeur entièrement chargé — attendez la fin du chargement.',
+  appHtmlExportTooLarge: 'Une feuille est trop grande pour être exportée en HTML.',
+  appHtmlExportCanceled: 'Export HTML annulé.',
+  appHtmlExportFailed: 'Impossible d’exporter le HTML.',
   appFilterSnapshotFailed: 'Impossible de prendre un instantané des filtres.',
   appColorFiltersUnsaveable:
     "Les filtres par couleur ne peuvent pas encore être enregistrés en XLSX — effacez-les avant d'enregistrer.",
@@ -1300,7 +1300,7 @@ export const fr = {
   appMenuExportPdf: 'Exporter en PDF…',
   appMenuExportCsv: 'Exporter en CSV…',
   appMenuExportTsv: 'Exporter en TSV…',
-  appMenuExportHtml: 'Export HTML…',
+  appMenuExportHtml: 'Exporter en HTML…',
   appPaperLetter: 'Lettre US',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloïd',

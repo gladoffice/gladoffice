@@ -553,15 +553,15 @@ export const hi = {
   appTsvExportedActiveOnly:
     'TSV फ़ाइलों में केवल एक शीट होती है — सक्रिय शीट “{name}” को {path} पर निर्यात किया गया।',
   appTsvExportFailed: 'TSV निर्यात नहीं किया जा सका।',
-  appJsonNotTable: 'This JSON is not a table.',
+  appJsonNotTable: 'यह JSON तालिका नहीं है।',
   appJsonExportNeedsFullLoad:
-    'JSON export needs the fully loaded workbook — wait for loading to finish.',
-  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+    'JSON निर्यात के लिए पूरी तरह लोड की गई वर्कबुक चाहिए — लोडिंग पूरी होने तक प्रतीक्षा करें।',
+  appJsonExportTooLarge: 'शीट बहुत बड़ी है, JSON के रूप में सहेजी नहीं जा सकती।',
   appHtmlExportNeedsFullLoad:
-    'HTML export needs the fully loaded workbook — wait for loading to finish.',
-  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
-  appHtmlExportCanceled: 'HTML export canceled.',
-  appHtmlExportFailed: 'Unable to export the HTML.',
+    'HTML निर्यात के लिए पूरी तरह लोड की गई वर्कबुक चाहिए — लोडिंग पूरी होने तक प्रतीक्षा करें।',
+  appHtmlExportTooLarge: 'शीट बहुत बड़ी है, HTML के रूप में निर्यात नहीं की जा सकती।',
+  appHtmlExportCanceled: 'HTML निर्यात रद्द किया गया।',
+  appHtmlExportFailed: 'HTML निर्यात नहीं किया जा सका।',
   appFilterSnapshotFailed: 'फ़िल्टर की स्थिति का स्नैपशॉट नहीं लिया जा सका।',
   appColorFiltersUnsaveable:
     'रंग फ़िल्टर अभी XLSX के रूप में सहेजे नहीं जा सकते — सहेजने से पहले उन्हें साफ़ करें।',
@@ -1239,7 +1239,7 @@ export const hi = {
   appMenuExportPdf: 'PDF निर्यात करें…',
   appMenuExportCsv: 'CSV निर्यात करें…',
   appMenuExportTsv: 'TSV निर्यात करें…',
-  appMenuExportHtml: 'Export HTML…',
+  appMenuExportHtml: 'HTML निर्यात करें…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',
