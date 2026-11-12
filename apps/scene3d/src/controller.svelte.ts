@@ -412,7 +412,9 @@ export class SceneController {
   async addModels(files: ModelFile[]) {
     for (const file of files) {
       try {
-        const asset = await this.doc.addAsset(file.bytes, file.name)
+        // the view's renderer reads KTX2 textures
+        const renderer = this.view?.renderer
+        const asset = await this.doc.addAsset(file.bytes, file.name, renderer ? { renderer } : {})
         await this.add({ kind: 'model', asset, name: baseName(file.name) })
       } catch (error) {
         this.message = this.t('cannotOpenModel', {

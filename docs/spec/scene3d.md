@@ -277,6 +277,18 @@ ambientColor, activeCamera }`. A primitive or a recipe is written as its mesh, s
     GPU format: `loadModel(bytes, name, { renderer })` takes the view's `WebGLRenderer`.
     Without a renderer a required KTX2 texture is left blank and named in `missing`, as
     an outside picture is; an optional one falls back to the file's other picture.
+    `SceneView.renderer` is that renderer (public, read-only). The viewer makes its view
+    first (`new SceneView()` shows an empty `root`), reads the model with the view's
+    renderer, adds it to `root` and calls `resetView()`, which measures the scene again.
+    `SceneDoc.open(bytes, name, { renderer })` and `addAsset(bytes, name, { renderer })`
+    pass it to `loadModel`. The editor adds models with its view's renderer; it opens its
+    file before its view exists, so a file whose glTF lists KTX2 is read with a renderer
+    of its own (`transcoder()` of `./view`), disposed right after (without WebGL the
+    textures stay blank and named). Acceptance: `opening and adding a model pass the
+renderer to the reader` (`packages/scene3d-core/tests/doc-renderer.test.ts`), `reads the
+model with the view renderer and frames it` (`packages/viewer-model/tests/viewer.test.ts`),
+    `a file with KTX2 textures opens with a renderer made for it, then let go` and `a model
+added to the scene is read with the view's renderer` (`apps/scene3d/tests/ktx2.test.ts`).
   - A decoder that cannot load stops the file with `ModelError` code `decoder` and the
     decoder's name (`Draco`, `meshopt`, `KTX2`).
   - Licences: the decoders' texts are supplements of `three@0.187.0` in

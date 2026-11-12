@@ -19,8 +19,8 @@ import type {
   SceneSettings,
 } from '@gladoffice/scene3d-core/doc'
 import type { RecipeSource } from '@gladoffice/scene3d-core/agent'
-import { saveModel } from '@gladoffice/scene3d-core/io'
-import { SceneView } from '@gladoffice/scene3d-core/view'
+import { gltfJson, neededDecoders, saveModel, type LoadOptions } from '@gladoffice/scene3d-core/io'
+import { SceneView, transcoder } from '@gladoffice/scene3d-core/view'
 import type { GizmoMode, OnTransform, Shading, ViewDirection } from '@gladoffice/scene3d-core/view'
 
 export type {
@@ -69,7 +69,8 @@ export interface SceneDocLike {
   save(): Promise<Uint8Array>
   /** the three.js object of a node */
   node(id: string): unknown
-  addAsset(bytes: Uint8Array, name: string): Promise<string>
+  /** `options.renderer`: the view's, for a model's KTX2 textures */
+  addAsset(bytes: Uint8Array, name: string, options?: LoadOptions): Promise<string>
   onChange(listener: (change: SceneChange) => void): () => void
   dispose(): void
 }
@@ -77,6 +78,8 @@ export interface SceneDocLike {
 /** what the editor needs of `SceneView` */
 export interface SceneViewLike {
   readonly canvas: HTMLCanvasElement
+  /** the WebGL renderer, for KTX2 textures (`SceneView.renderer`; the tests' view has none) */
+  readonly renderer?: LoadOptions['renderer']
   attach(host: HTMLElement): void
   pick(x: number, y: number): string | null
   select(ids: readonly string[]): void
@@ -112,8 +115,36 @@ export const createDoc = (): SceneDocLike => SceneDoc.create()
  * mount those parts give the editor a real `SceneDoc`.
  */
 export const coreDoc = (doc: SceneDocLike): SceneDoc => doc as unknown as SceneDoc
-export const openDoc = (bytes: Uint8Array, name: string): Promise<SceneDocLike> =>
-  SceneDoc.open(bytes, name)
+
+/** a glTF or GLB whose KTX2 textures need a renderer to be read */
+function needsKtx2(bytes: Uint8Array, name: string): boolean {
+  if (!/\.(?:glb|gltf)$/i.test(name)) return false
+  try {
+    return neededDecoders(gltfJson(bytes)).includes('KTX2')
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The editor opens its file before its view exists: a file with KTX2 textures gets a
+ * renderer of its own while it is read (scene3d.md, Decoders); without WebGL they stay
+ * blank and named.
+ */
+export async function openDoc(bytes: Uint8Array, name: string): Promise<SceneDocLike> {
+  let gl: ReturnType<typeof transcoder> | undefined
+  if (needsKtx2(bytes, name))
+    try {
+      gl = transcoder()
+    } catch {
+      gl = undefined
+    }
+  try {
+    return await SceneDoc.open(bytes, name, gl ? { renderer: gl.renderer } : {})
+  } finally {
+    gl?.dispose()
+  }
+}
 
 /** a primitive's default sizes */
 export const primitiveDefaults = (shape: PrimitiveShape): Record<string, number> => ({
