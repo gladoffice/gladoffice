@@ -8,6 +8,8 @@ import {
   triangleCount,
   validate,
   faceArea,
+  faceNormal,
+  pos,
   type EditMesh,
 } from '../src/mesh/index'
 
@@ -74,3 +76,23 @@ export function volume(mesh: EditMesh): number {
 
 /** the number of faces with each corner count */
 export const sides = (mesh: EditMesh): Record<number, number> => describeMesh(mesh).sides
+
+/** the first face whose normal points along `n` */
+export function faceAlong(mesh: EditMesh, n: [number, number, number]): number {
+  const i = mesh.faces.findIndex((f) => {
+    const m = faceNormal(mesh, f)
+    return m[0] * n[0] + m[1] * n[1] + m[2] * n[2] > 0.999
+  })
+  if (i < 0) throw new Error(`no face along ${n}`)
+  return i
+}
+
+/** the vertex at a position */
+export function vertexAt(mesh: EditMesh, x: number, y: number, z: number): number {
+  for (let i = 0; i < mesh.positions.length / 3; i++) {
+    const p = pos(mesh, i)
+    if (Math.abs(p[0] - x) < 1e-6 && Math.abs(p[1] - y) < 1e-6 && Math.abs(p[2] - z) < 1e-6)
+      return i
+  }
+  throw new Error(`no vertex at ${x}, ${y}, ${z}`)
+}

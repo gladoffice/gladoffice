@@ -45,3 +45,4 @@ export {
 } from './select'
 export type { ToolResult } from './tool'
 export { transform, transformMatrix, type TransformParams } from './transform'
+export { extrude, inset, type ExtrudeParams, type InsetParams } from './extrude'
