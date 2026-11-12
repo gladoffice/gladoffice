@@ -540,8 +540,8 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
     policy (`@gladoffice/platform/trusted-types`; on its own one more request for the shell
     and eight first opens, 2026-11-12; no change to the shell's initial bytes, which already
     loaded it) join it (`apps/web/config/shared-helpers.ts`; acceptance: `the Trusted Types
-    policy joins the svelte chunk with the other shared helpers, and none of them imports
-    anything`), since the
+policy joins the svelte chunk with the other shared helpers, and none of them imports
+anything`), since the
     shell and every first open load them all. Only the modules named
     there go into these chunks (`output.onlyExplicitManualChunks`): a named chunk otherwise
     takes in everything its modules import. The File menu, the quick-access group with its
@@ -851,6 +851,19 @@ library controls are links to the library route that handle only a plain click`
   build-source review is in `tools/web-notices/README.md`. Acceptance:
   `the PDFium wasm package brings in the licenses of the libraries it links`.
 
+## Long actions
+
+Every editor follows shell.md, Long actions give immediate, visible progress (owner
+decision, 2026-11-12): feedback at once, above anything that covers the editor, progress
+that names the running action and its step, a second request joins, closing never
+cancels silently. The File-menu audit checks each editor's slow commands (exports, Save
+As, conversions, Print) against it. Browser tests of this rule assert the order of
+events, not wall time: they slow the work with CDP CPU throttling (Chromium), check that
+the busy or progress element is visible about a second after the click at most, before
+the result, and that it stays visible until the download, the written file or the
+shell's "Your file is ready" dialog. No test asserts a 100 ms bound; the shared machine
+runs at a load of about 40.
+
 ## Web platform
 
 Native browser features over hand-written ones, from the Modern Web Guidance scan of
@@ -899,6 +912,12 @@ reduced motion` (`packages/ui/tests/scroll-into-view.test.ts`).
   asynchronous commit keep their own timer. Acceptance: `yieldToMain uses scheduler.yield
 where the browser has it`, `yieldToMain falls back to a new task without scheduler.yield`
   (`packages/platform/tests/yield-to-main.test.ts`).
+- **Feedback paints before heavy work.** A long action sets its busy state or progress,
+  then awaits `nextPaint()` (same module: a task after the next animation frame, or 100 ms
+  where no frame comes), then starts the work; set in the same task as the work, nothing
+  paints until the work ends (shell.md, Long actions). Acceptance: `nextPaint resolves in a
+task after the next animation frame`, `nextPaint falls back to a timer where no frame comes
+(hidden page)`.
 - **Progress bars** are `<progress>` elements styled with theme tokens (the editor
   download bar in the shell's loading screen, the artboard's video export), not `div`s with
   `role="progressbar"`. Acceptance (E2E): `a slow first open shows a download bar that

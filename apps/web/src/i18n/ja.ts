@@ -100,9 +100,9 @@ export default {
   discard: '変更を破棄',
   save: '保存',
   saveReadyTitle: 'ファイルの準備ができました',
-  saveReadyMessage:
-    '「{name}」の準備ができました。続行すると、ブラウザーで保存場所を選ぶか、ファイルへのアクセスを確認します。',
-  continueSaving: '保存を続ける',
+  saveReadyPrompt:
+    '「{name}」の準備に少し時間がかかりました。保存するには、ブラウザーでもう一度クリックする必要があります。',
+  saveReadyAction: 'ファイルを保存',
   saveFormatTitle: '名前を付けて保存',
   saveFormatLabel: 'ファイルの種類',
   saveFormatNoticeMacros: 'この形式ではマクロは保存されません。',

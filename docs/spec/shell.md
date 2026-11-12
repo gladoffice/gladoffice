@@ -1847,6 +1847,43 @@ or the music's clip with its edited score (editors.md, Background music). Links
 live in memory only: after a reload the restored tab is an ordinary one. Everything stays
 in the page: no storage, no messages between windows.
 
+## Long actions give immediate, visible progress (owner decision, 2026-11-12)
+
+Any action that can take noticeable time (an export, a save, a conversion, an open, an AI
+run, a render) shows visible feedback at once and progress until it finishes, fails or
+is cancelled. A click never seems to do nothing. In every editor and in the shell:
+
+- **At once.** The click handler itself (or the next frame) shows the feedback, before any
+  heavy wait: a status line, a busy control (`aria-busy="true"`), a progress bar or an
+  opening overlay. Feedback that appears only after the work, or after loading the code
+  that does it, is too late.
+- **Where the user looks, never covered.** Feedback shows above whatever covers the
+  editor: an overlay that hides the status bar (a page preview, a full-screen view)
+  shows the same progress in its own bar.
+- **Progress, not just a spinner.** Work with countable steps names the step ("page 3 of
+  12"); the words name the action actually running (exporting images, not exporting PDF).
+- **A second request joins.** Starting an action that is already running joins it: it
+  shows the running action's progress and starts nothing new. It never returns silently.
+- **Closing never cancels silently.** Closing a view that a running action depends on
+  either keeps the action going with its progress still visible, or asks before
+  cancelling it. Each editor says which in its spec.
+- **One more click, made plain.** When the work outlasted the browser's user activation
+  and the browser needs a fresh click to choose where a file goes, the shell's "Your file
+  is ready" dialog says so in one sentence and offers **Save file** (focused, so Enter
+  saves) and Cancel.
+
+Acceptance tests observe the order of events, not wall time: the export is slowed with
+CPU throttling (CDP `Emulation.setCPUThrottlingRate`), the feedback is visible within
+about a second of the click, before the result, and stays visible until the download, the
+written file or the "Your file is ready" dialog (quality.md, Long actions). Docs:
+docs-pdf-export.md, Progress. Tests:
+
+- `Docs Export PDF shows its progress above the preview at once and keeps it until the file arrives`
+- `the preview's Export PDF joins the running export and shows its progress`
+- `Docs Export Pages as Images says it is exporting images, page by page`
+- `closing the preview during an export keeps it going with visible progress`
+- `an export that outlasts the click asks once with Save file and writes the file`
+
 ## Notices
 
 Status messages, errors and offers such as "Update ready · Reload" appear in one live

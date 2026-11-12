@@ -925,7 +925,10 @@
         }
       }}
       onExportPdf={() => void vm.exportPdf()}
-      onClose={() => vm.setShowPagePreview(false)}
+      exportBusy={vm.exportBusy}
+      exportStatus={vm.status}
+      hidden={vm.previewHidden}
+      onClose={vm.closePagePreview}
       suppressEscape={vm.showPrintDialog}
       {lang}
     />{/if}{#if vm.doc && vm.showPrintDialog}<Print

@@ -100,9 +100,9 @@ export default {
   discard: '변경 내용 버리기',
   save: '저장',
   saveReadyTitle: '파일이 준비되었습니다',
-  saveReadyMessage:
-    '“{name}” 준비가 끝났습니다. 계속하면 브라우저에서 저장 위치를 고르거나 파일 접근을 확인합니다.',
-  continueSaving: '계속 저장',
+  saveReadyPrompt:
+    '“{name}” 준비에 시간이 조금 걸렸습니다. 저장하려면 브라우저에서 한 번 더 클릭해야 합니다.',
+  saveReadyAction: '파일 저장',
   saveFormatTitle: '다른 이름으로 저장',
   saveFormatLabel: '파일 형식',
   saveFormatNoticeMacros: '이 형식에서는 매크로가 저장되지 않습니다.',

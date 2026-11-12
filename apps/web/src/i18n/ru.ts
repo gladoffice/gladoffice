@@ -101,9 +101,9 @@ export default {
   discard: 'Отменить изменения',
   save: 'Сохранить',
   saveReadyTitle: 'Файл готов',
-  saveReadyMessage:
-    '«{name}» готов. Продолжите, чтобы браузер выбрал место сохранения или подтвердил доступ к файлу.',
-  continueSaving: 'Продолжить сохранение',
+  saveReadyPrompt:
+    'Подготовка «{name}» заняла некоторое время. Браузеру нужно ещё одно нажатие, чтобы сохранить файл.',
+  saveReadyAction: 'Сохранить файл',
   saveFormatTitle: 'Сохранить как',
   saveFormatLabel: 'Тип файла',
   saveFormatNoticeMacros: 'В этом формате макросы не сохраняются.',
