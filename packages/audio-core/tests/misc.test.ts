@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { encodeFlacFile } from '../src/flac'
 import { peaks } from '../src/peaks'
 import { remap, resample } from '../src/resample'
-import { sniffBits, sniffCodec, sniffRate } from '../src/sniff'
+import { readFileSync } from 'node:fs'
+import { mp3Gapless, sniffBits, sniffCodec, sniffRate } from '../src/sniff'
 import { writeWav } from '../src/wav'
 import { frequency, sine } from './helpers'
 
@@ -36,6 +37,17 @@ describe('peaks, resampling and the header sniffer', () => {
     mp3.set([0xff, 0xfb, 0x94, 0x64], 12) // MPEG 1 layer III, 48 kHz
     expect(sniffRate(mp3)).toBe(48000)
     expect(sniffRate(new Uint8Array(64))).toBeUndefined()
+  })
+  it("the sniffer reads an MP3's encoder delay and padding from its LAME tag", () => {
+    // 1 s at 8 kHz from ffmpeg's LAME: 16 frames of 576 samples, 576 of delay, 640 of padding
+    const mp3 = new Uint8Array(
+      readFileSync(
+        new URL('../../../e2e/fixtures/conversion-matrix/viewers/tone.mp3', import.meta.url),
+      ),
+    )
+    expect(mp3Gapless(mp3)).toEqual({ total: 9216, skip: 576 + 529, keep: 8000, frameSamples: 576 })
+    expect(mp3Gapless(new Uint8Array(64))).toBeUndefined()
+    expect(mp3Gapless(writeWav([new Float32Array(100)], 8000))).toBeUndefined()
   })
   it('the sniffer reads the bit depth of FLAC and WAV and the codec of Ogg and MP4', () => {
     const one = [new Float32Array(100)]

@@ -26,7 +26,11 @@ hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on
 
 - **Opens** mp3, wav, m4a, aac, flac, ogg and opus, and the sound of an mp4 or webm
   chosen through the editor's Import (those extensions route to the Video viewer), as far
-  as the browser decodes them; a file it cannot decode says so.
+  as the browser decodes them; a file it cannot decode says so. An MP3 opens at its real
+  length in every browser: WebKit's decoder keeps the encoder's delay and padding that
+  Chromium's and Firefox's trim, so when the decoded sound is as long as all the frames,
+  the editor cuts it to what the Xing/Info and LAME tags name (`mp3Gapless` in
+  audio-core's sniffer; the samples FFmpeg keeps).
 - **Save** writes the opened file's own format when the editor encodes it, else the
   document becomes a WAV of the same name, unsaved, as the picture editor does with
   formats it only opens. It keeps the file's bit depth: 16 or 24 bits (more than 16
@@ -194,10 +198,12 @@ tracks while the voice sounds`
 - `flac.test.ts`: `the FLAC stream has a valid STREAMINFO and frame CRCs`, `a FLAC
 decodes to the same samples`
 - `misc.test.ts`: `the sniffer reads the bit depth of FLAC and WAV and the codec of Ogg
-and MP4`
+and MP4`, `the sniffer reads an MP3's encoder delay and padding from its LAME
+tag`
 - `opus-empty.test.ts`: `an empty recording saves as a valid Ogg Opus of zero length`
 
-`apps/audio/tests/`: `the File row has File and Quick access`, `Save As lists only the
+`apps/audio/tests/`: `an MP3 the decoder gives with its encoder delay and padding is
+trimmed to its length`, `the File row has File and Quick access`, `Save As lists only the
 formats this browser encodes`, `a selection plays as a loop`, `record adds a track`,
 `a 24-bit FLAC saves back at 24 bits`, `Save on an Ogg Vorbis file is Save As to Ogg
 Opus with a notice`, `an .opus file saves back as .opus`, `Save As offers Ogg Opus only
