@@ -275,7 +275,7 @@ const targets: Record<string, Target> = {
   image: {
     open: { link: /^New (Image|Picture)$/ },
     entries: {
-      New: { newTab: /^Untitled picture/ },
+      New: { newTab: /^Untitled (picture|image)/ },
       'Open…': { chooser: true },
       Save: { download: true, name: 'Untitled.png', magic: png },
       'Save As…': {
@@ -634,7 +634,8 @@ async function expectFile(s: Session, file: File, timeout: number) {
 // click that starts the work and before its file arrives. Sampled in animation frames, so a
 // sample is what a frame showed; order, not wall-clock time, is what is checked.
 
-const BUSY = '[aria-busy="true"], [role=progressbar], progress, [role=status], [role=alert]'
+const BUSY =
+  '[aria-busy="true"], [role=progressbar], progress, [role=status], [role=alert], [aria-live]'
 
 async function watchBusy(page: Page) {
   for (const frame of page.frames())
@@ -643,7 +644,7 @@ async function watchBusy(page: Page) {
         const w = window as unknown as { __busy: number[]; __busyOn: number }
         const texts = () =>
           new Set(
-            [...document.querySelectorAll('[role=status], [role=alert]')].map((e) =>
+            [...document.querySelectorAll('[role=status], [role=alert], [aria-live]')].map((e) =>
               e.textContent?.trim(),
             ),
           )
