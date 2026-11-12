@@ -20,11 +20,14 @@ test('each create card names its file types in two bubbles, and the template edi
   // every editor card; Other viewers has no bubbles
   await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(13)
   await expect(slot('viewers').locator('.card-formats')).toHaveCount(0)
-  // Picture, SVG and Audio export nothing they do not open: only the start bubble
-  await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(10)
-  for (const id of ['picture', 'svg', 'audio'])
-    await expect(bubble(id, 'exportsOnly')).toHaveCount(0)
+  // Picture and Audio export nothing they do not open: only the start bubble
+  await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(11)
+  for (const id of ['picture', 'audio']) await expect(bubble(id, 'exportsOnly')).toHaveCount(0)
   await expect(bubble('svg', 'opensAndSaves')).toHaveAttribute('aria-label', /\.svg/)
+  await expect(bubble('svg', 'exportsOnly')).toHaveAttribute(
+    'aria-label',
+    /\.png \.json \.mp4 \.webm \.gif/,
+  )
   await expect(bubble('movie', 'opensAndSaves')).toHaveAttribute('aria-label', /\.glad/)
   await expect(bubble('movie', 'exportsOnly')).toHaveAttribute(
     'aria-label',

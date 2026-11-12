@@ -420,7 +420,7 @@ it('end bubbles create the same new document as their cards', () => {
     fireEvent.click(bubble)
     expect(createTab).toHaveBeenLastCalledWith(...cardCall!)
   }
-  expect(createTab).toHaveBeenCalledTimes(20)
+  expect(createTab).toHaveBeenCalledTimes(22)
   expect(openFiles).not.toHaveBeenCalled()
 })
 

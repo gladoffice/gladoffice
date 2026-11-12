@@ -288,7 +288,14 @@ export const homeCategories: {
     exports: ['.mp3', '.wav', '.ogg', '.m4a', '.flac', '.pdf', '.svg', '.png'],
   },
   { id: 'picture', kind: 'picture', opensAndSaves: opensAndSaves('picture'), exports: [] },
-  { id: 'svg', kind: 'svg', opensAndSaves: opensAndSaves('svg'), exports: [] },
+  {
+    id: 'svg',
+    kind: 'svg',
+    opensAndSaves: opensAndSaves('svg'),
+    // File › Export: PNG, Lottie JSON, video, animated GIF (svg-editor.md); the frame
+    // sequence's .zip is a viewer's format, which no card shows
+    exports: ['.png', '.json', '.mp4', '.webm', '.gif'],
+  },
   // every format Audio writes it also opens (docs/spec/audio.md, Formats)
   { id: 'audio', kind: 'audio', opensAndSaves: opensAndSaves('audio'), exports: [] },
   {
