@@ -1240,7 +1240,10 @@ test("Code & Text's conversions and the YAML and TOML libraries load only on a S
     initialJavaScript: [{ file: 'assets/index.js' }],
     modules: {
       'assets/index.js': ['/r/apps/web/src/main.ts'],
-      'assets/code.js': ['/r/apps/code/src/mount.svelte.ts', '/r/node_modules/@lezer/yaml/dist/index.js'],
+      'assets/code.js': [
+        '/r/apps/code/src/mount.svelte.ts',
+        '/r/node_modules/@lezer/yaml/dist/index.js',
+      ],
       'assets/data.js': ['/r/apps/code/src/convert/data.ts', '/r/apps/code/src/convert/xml.ts'],
       'assets/yaml.js': ['/r/node_modules/yaml/browser/dist/index.js'],
       'assets/toml.js': ['/r/node_modules/smol-toml/dist/index.js'],

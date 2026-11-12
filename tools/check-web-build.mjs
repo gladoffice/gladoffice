@@ -621,7 +621,9 @@ export function codeConvertErrors(report) {
   for (const [kind, files] of Object.entries(report.firstOpen ?? {}))
     for (const file of files) firstOpen.set(file, [...(firstOpen.get(file) ?? []), kind])
   for (const [chunk, modules] of Object.entries(report.modules)) {
-    const found = modules.map((id) => id.replaceAll('\\', '/')).find((id) => codeConvertModule.test(id))
+    const found = modules
+      .map((id) => id.replaceAll('\\', '/'))
+      .find((id) => codeConvertModule.test(id))
     if (!found) continue
     const file = chunk.replace(/^worker:/, '')
     if (initial.has(file)) errors.push(`A Save As conversion entered the initial shell: ${found}`)
