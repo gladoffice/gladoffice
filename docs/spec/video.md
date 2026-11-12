@@ -633,3 +633,62 @@ export writes a clip per cue and a VTT file`, `the caption ops change the docume
 through undoable operations`, `adding, editing and trimming a cue on the Captions row`
 (E2E), `an imported SRT shows in the preview at its times` (E2E), `a video exports with
 burned-in captions and an SRT file` (E2E).
+
+## 11. Video and audio elements as clips
+
+Third step (2026-11-12). In a video document a video or audio element placed on a scene
+(Elements › Video and audio, Uploads, drop, a screen recording) behaves as a clip: it
+plays by itself while it is shown, and can be trimmed, slowed, sped up and muted. No
+Play command is needed (other kinds keep theirs, editors.md, Video and audio).
+
+- **Model.** `MediaElement` gains `clip?: { offset?: number; rate?: number; muted?: true;
+fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (absent
+  0), the playback rate (0.25 to 4, absent 1), no sound, and sound fades in ms. With the
+  element's `time` (section 1) this gives the part played: from `offset`, for the
+  element's shown time times `rate`; past the source's end a clip with `loop` starts
+  again, another holds its last frame and is silent. Only video documents read `clip`;
+  the other kinds ignore and keep it. `.glad` stays schema 3.
+- **Autoplay.** In a video document a media element without media commands in the Animate
+  panel plays from the moment it is shown (`time.start`, else the scene's start) until it
+  is hidden or the scene ends. One with media commands (Play, Pause, Stop) keeps them, as
+  a deck does.
+- **Adding.** A video or audio element added to a scene gets `time` from the playhead for
+  the source's length (cut at the scene's end; when the scene is shorter than a video
+  dropped on an empty scene, the scene takes the video's length, up to the limit). An
+  audio file dropped on the timeline's audio rows is an audio clip (section 3), on the
+  canvas an audio element.
+- **Timeline.** A media element's time bar shows the source's length as a lighter
+  extent behind it and, for video, thumbnails of frames along the bar (decoded lazily,
+  at most one per 80 px, cached). Dragging the bar's left edge moves `time.start` and
+  `offset` together (a trim, as video editors do); the right edge trims the end; with Alt
+  the left edge moves the start only (a slip). **Split** (S, or the bar's menu) at the
+  playhead makes two elements, the second starting where the first stops. The bar's menu
+  and the Format panel have Speed (0.25×, 0.5×, 1×, 1.5×, 2×, 4×, or a number), Mute,
+  Volume, Fade in, Fade out, Loop. Every change is one undo step.
+- **Preview and export.** The preview stage plays the element's own `<video>`/`<audio>`
+  at its rate, seeked to the frame for the time shown, muted when `muted`. The video
+  export decodes the clip's frames from `offset` at `rate` (WebCodecs; a clip that cannot
+  be decoded shows its poster, with the notice); the audio plan plays its sound from
+  `offset`, with the volume and fades, resampled for the rate (pitch follows the speed,
+  as in simple editors; no time-stretching in this step) and silent when muted. The
+  HyperFrames export writes `data-media-start`, `data-playback-rate`, `data-volume`,
+  `data-fade-in`/`-out` and `muted`/`data-has-audio`; its import reads them back.
+- **AI and CLI.** `design read` shows a media element's clip (offset, rate, muted, fades)
+  and its source length; ops `setMediaClip` (element, offset, rate, muted, fadeIn,
+  fadeOut, volume, loop) and `splitElement` (element, at). `design check` warns when a
+  clip plays past its source's end without `loop`.
+- Not here: transitions between two clips on one scene, time-stretching that keeps the
+  pitch, reverse playback, cropping and colour correction of video (the Format panel's
+  existing picture tools apply where they already do), proxies for large files.
+
+Acceptance (`video/media-clip.test.ts`, `export/video/audio-plan.test.ts`,
+`export/video/*.test.ts`, `export/hyperframes/*.test.ts`, `agent/video-ops.test.ts`, E2E
+`e2e/web/video-clips.spec.ts`): `a media element in a video plays from when it is shown
+without a Play command`, `the source time for a frame follows offset and rate and loops
+or holds at the end`, `trimming the left edge moves start and offset together and Alt
+slips`, `splitting at the playhead makes two elements that play on without a jump`, `a
+muted clip is silent and a faster clip's sound is resampled`, `the export draws the
+clip's frame for each time`, `HyperFrames keeps media start, rate, volume and fades both
+ways`, `the media clip ops change the document through undoable operations`, `a dropped
+video becomes a clip the scene's length` (E2E), `trimming and splitting a video on the
+timeline` (E2E), `a trimmed, sped-up clip exports with its sound` (E2E).
