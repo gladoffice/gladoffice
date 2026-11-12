@@ -913,6 +913,18 @@ it('Home uses its default layout when stored choices are invalid', async () => {
   }
 })
 
+it('an empty Recent files list shows one quiet line', () => {
+  recent.loaded = true
+  recent.files = []
+  const target = showHome()
+  const list = target.querySelector('#recent-list')!
+  const line = list.querySelector('.empty-recents')!
+  expect(line.tagName).toBe('P')
+  expect(line.textContent).toBe('Files you open will appear here.')
+  expect(line.children).toHaveLength(0)
+  expect(list.querySelector('svg, strong')).toBeNull()
+})
+
 it('Home recent search filters as typed with a plain inset magnifier', () => {
   recent.loaded = true
   recent.files = ['budget.txt', 'meeting.txt'].map((name) => ({

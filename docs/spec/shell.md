@@ -1159,6 +1159,11 @@ same seed and never repeats a piece`. Component (`apps/web/tests/components/home
 piece in place and opens it in the Music editor`.
 - **Recent files.** A list with search. Each entry shows its type, size and date, the
   size and date in the interface language (`Intl`).
+  - **Empty list** (owner, 2026-11-12). With no recent files the section shows one quiet
+    line of secondary text, "Files you open will appear here." (`recentEmpty`), with no
+    icon, no title and no second line. A search with no match keeps its own message.
+    Test: `an empty Recent files list shows one quiet line`
+    (`apps/web/tests/components/home.test.ts`).
   - **Clear history** (shown while the list has entries) asks first, then empties the
     list and the copies this browser keeps of those files; the files themselves are
     untouched. Files an open tab shows stay, since the tab reopens from them, and so do

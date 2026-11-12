@@ -597,11 +597,13 @@
             <p class="loading-recents">{t('loadingFiles')}</p>
           {:else if recent.unavailable}
             {t('recentUnavailable')}
+          {:else if !recent.files.length}
+            <p class="empty-recents">{t('recentEmpty')}</p>
           {:else if !filtered.length}
-            <div class="empty-recents">
-              {@html icon(query ? 'search' : 'docs')}<strong
-                >{t(query ? 'noMatches' : 'emptyTitle')}</strong
-              ><span>{t(query ? 'tryAnotherName' : 'emptyText')}</span>
+            <div class="no-recent-matches">
+              {@html icon('search')}<strong>{t('noMatches')}</strong><span
+                >{t('tryAnotherName')}</span
+              >
             </div>
           {:else}
             <ul class="recent-files">

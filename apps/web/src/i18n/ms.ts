@@ -86,9 +86,7 @@ export default {
   loadingFiles: 'Memuatkan fail anda…',
   noMatches: 'Tiada fail yang sepadan',
   tryAnotherName: 'Cuba nama lain.',
-  emptyTitle: 'Projek anda yang seterusnya bermula di sini',
-  emptyText:
-    'Cipta sesuatu yang baharu atau buka fail. Kerja terkini anda akan dipaparkan di sini.',
+  recentEmpty: 'Fail yang Anda buka akan dipaparkan di sini.',
   recentUnavailable: 'Fail terkini tidak tersedia. Anda masih boleh mencipta atau membuka fail.',
   clearHistory: 'Kosongkan sejarah',
   clearHistoryTitle: 'Kosongkan fail terkini?',
