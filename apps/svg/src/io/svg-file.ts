@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { msg, type TranslationMessage } from '../i18n'
 import type { Project } from '../model/types'
 import { measureMarkupBBox, releaseMarkupMeasurements } from '../utils/svg-measure'
@@ -93,7 +94,7 @@ interface OpenedSvg {
 }
 
 function parse(text: string): Document | null {
-  const document = new DOMParser().parseFromString(text, 'image/svg+xml')
+  const document = new DOMParser().parseFromString(trustedHtml(text), 'image/svg+xml')
   return document.querySelector('parsererror') ? null : document
 }
 

@@ -19,9 +19,10 @@
   let dragged = $state<{ id: string; param: string; value: number } | null>(null)
 
   const parts = [
-    { part: 'position', key: 'position', step: 0.1 },
-    { part: 'rotation', key: 'rotation', step: 1 },
-    { part: 'scale', key: 'scale', step: 0.01 },
+    // shown to what fits a third of the row: centimetres, tenths of a degree (Properties)
+    { part: 'position', key: 'position', step: 0.1, digits: 2 },
+    { part: 'rotation', key: 'rotation', step: 1, digits: 1 },
+    { part: 'scale', key: 'scale', step: 0.01, digits: 2 },
   ] as const
   const axes = ['X', 'Y', 'Z'] as const
 
@@ -72,7 +73,7 @@
 
     <section aria-labelledby="s3-transform">
       <h3 id="s3-transform">{c.t('transform')}</h3>
-      {#each parts as { part, key, step } (part)}
+      {#each parts as { part, key, step, digits } (part)}
         <div class="s3-vec" role="group" aria-label={c.t(key)}>
           <span class="s3-vec-label">{c.t(key)}</span>
           {#each axes as axis, i (axis)}
@@ -80,6 +81,7 @@
               label={axis}
               value={(n[part] as Vec3)[i]!}
               {step}
+              {digits}
               onChange={(v, drag) => void c.setTransform(n.id, part, i as 0 | 1 | 2, v, drag)}
               onEnd={end}
             />
@@ -424,8 +426,21 @@
   /* X, Y and Z share the row equally and shrink with the panel, never past its edge */
   .s3-vec :global(.s3-number) {
     flex: 1 1 0;
+    gap: 3px;
   }
   .s3-vec :global(.s3-input) {
+    min-width: 0;
+    padding-inline: 3px;
+    /* the number gets the whole field: no spin buttons in a third of the row */
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .s3-vec :global(.s3-input::-webkit-inner-spin-button),
+  .s3-vec :global(.s3-input::-webkit-outer-spin-button) {
+    margin: 0;
+    -webkit-appearance: none;
+  }
+  .s3-vec :global(.s3-scrub) {
     min-width: 0;
   }
   .s3-text-input,

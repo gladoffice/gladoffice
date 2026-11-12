@@ -2033,7 +2033,7 @@ export default {
     '此浏览器无法把声音写入视频，因此这个视频没有声音。',
   'An animated GIF has no sound.': '动画 GIF 没有声音。',
   'An animated picture from another app is shown still in the video.':
-    'An animated picture from another app is shown still in the video.',
+    '来自其他应用的动画图片在视频中以静态形式显示。',
   'Some sounds could not be read and are left out: {names}': '部分声音无法读取，已略过：{names}',
   'Some motion is simplified in video: {effects}': '视频中部分动效已简化：{effects}',
   'Exported. {notes}': '已导出。{notes}',
@@ -2554,7 +2554,7 @@ export default {
     '{count, plural, other {已导入 # 条字幕}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': '速度（×）',
-  'Mute': '静音',
+  Mute: '静音',
   'Split at the playhead': '在播放头处分割',
   'Split at the playhead (S)': '在播放头处分割 (S)',
 } satisfies Record<MessageKey, string>

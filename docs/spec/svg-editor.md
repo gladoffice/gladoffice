@@ -127,6 +127,21 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   nothing. Alt is the duplicate key and Ctrl/Cmd the snap-suspend key, so the two never
   clash. The "Artboard · 800 × 600" label above the artboard takes no pointer events,
   so a marquee can start on it.
+- **Boolean operations** (owner decision 1, below): Union, Subtract, Intersect and Exclude,
+  in the Edit menu (after Convert to Path) and as four icon buttons (Lucide
+  `squares-unite`, `squares-subtract`, `squares-intersect`, `squares-exclude`) in Align &
+  distribute, shown from two selected layers. They run the AI op's own `agent/boolean.ts`
+  (loaded with its clipper on first use, never in the editor's first chunk) as one undo
+  step (`store/boolean-actions.ts`). Rectangles, ellipses, polygons and paths take part;
+  lines, groups, text, images and kept markup do not and stay as they are. The shapes
+  are taken in layer order, the bottom-most first, which is the AI op's "first shape":
+  Subtract takes every shape above it from the bottom-most one, and the result is one path
+  with the bottom-most shape's style, bone and place in the layer order (in its group);
+  the shapes used are removed with their keyframes, and the result alone is selected.
+  With fewer than two such shapes the menu items and the buttons are disabled (the shared
+  disabled look) and the buttons' tooltip says why; an empty result (Intersect of shapes
+  that do not overlap) changes nothing and says so in a toast. No shortcuts: the other
+  editors have none.
 - **Place image** (owner decision 3, below): File › Place image… (the first of the
   editor's own entries in the shared File menu, before Import Lottie…), a picture file
   dropped on the canvas, and a picture pasted with Ctrl/Cmd+V each add an image node
@@ -154,7 +169,8 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   shape is selected first unless it is already part of the selection. The menu stays inside
   the window.
 - **Align** with two or more layers aligns them to each other; with one layer it aligns it
-  to the artboard.
+  to the artboard. Distribute horizontally and vertically show beside Align with two or
+  more layers and act from three; with two they are disabled.
 - **Navigation:** the wheel pans the canvas (Shift + wheel sideways), Ctrl/Cmd + wheel zooms
   at the pointer; Ctrl/Cmd+= and Ctrl/Cmd+- zoom in and out, Ctrl/Cmd+0 fits the artboard,
   Ctrl/Cmd+1 shows it at 100 %.
@@ -182,6 +198,30 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
 - **Menus:** Edit, View and Help close on Escape (focus back on the menu's button, the
   selection kept); while one is open, pointing at another opens that one.
 - **Layers:** renaming a layer (double-click) selects the old name, so typing replaces it.
+- **Text:** a double-click on a text layer with the Select tool edits it in place: an input
+  over the text on the canvas, its words selected. Enter or a click elsewhere keeps the
+  change as one undo step; Escape, or an empty input, keeps the old text. Properties › Text
+  holds Content, **Font** (a button with the family's name that opens the suite's shared
+  font picker, fonts.md: On this device, GladOffice fonts, then the document's other
+  fonts, loaded on first open; a GladOffice font is loaded from the font base for the
+  canvas when it is picked and when a document that names it opens), Size, **Weight**
+  (Regular 400 or Bold 700; another weight, from an imported file, shows as its number
+  until changed) and **Alignment** (Left, Center, Right, for `text-anchor` start, middle
+  and end) as a labelled segmented control.
+- **Gradient direction:** the gradient editor has an **Angle** field (degrees, 0 runs left
+  to right, 90 top to bottom) and presets every 45°, in place of From and To numbers. An
+  angle sets the gradient's line (`from`, `to`, the model is unchanged) through the
+  centre of the shape's own box, as long as the box's extent in that direction; without
+  a box (the artboard background) it turns the current line about its middle.
+- **Path points:** the Node tool's rail icon is Lucide `spline-pointer` (an arrow on a
+  curve), so it is not mistaken for the Pen. In Properties › Path the point type is a
+  labelled segmented control: Corner, Smooth, Symmetric.
+- **Shortcut labels:** menus and Help › Keyboard Shortcuts show the platform's modifier,
+  as the shared File menu does: Ctrl on Windows and Linux, ⌘ on macOS (`⇧⌘Z`), never
+  "Ctrl/Cmd". The dialog lists the shortcuts in groups: Tools, Edit, View, Timeline, Path;
+  Edit includes the move modifiers (Shift + drag constrains a move, Alt + drag duplicates,
+  Ctrl/Cmd + drag moves without snapping).
+  View shows Shift+A once, on the mode it would switch to.
 - **Drawing tools:** while a shape, text, polygon or pen tool is active, one hint line at the
   bottom of the canvas says how to use it. The pen and polygon tools draw a line from the
   last point to the pointer between clicks; while their draft has points, Ctrl/Cmd+Z and
@@ -296,6 +336,8 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   editor's own entries) above the editor, exactly as in Image and Code & Text
   (shell.md, Shared editor File menu). The editor draws no title bar, File menu, theme
   switch or language picker of its own.
+- **Canvas focus:** the canvas takes focus on a press so its keys work, and shows no focus
+  ring for a pointer focus (as the timeline); a keyboard focus (Tab) shows the ring.
 - **Disabled look:** a control that cannot act now is `disabled` (or `aria-disabled`) and
   takes the suite's shared disabled look (shell.md, Disabled controls), never hidden and
   with no disabled styling of its own.
@@ -514,6 +556,14 @@ ends`
 axis`, `Alt-drag duplicates and moves the copies as one undo step`, `an Alt-click without a
 drag copies nothing`
 - Place image: the seven tests listed under Editing (`store/place-image.test.ts`)
+- Boolean operations (`store/boolean-actions.test.ts`): `union of two overlapping shapes is
+one path with the bottom-most shape's style and place, as one undo step`, `subtract takes
+the upper shapes from the bottom-most one`, `text and images do not take part and stay`,
+  `the result alone is selected`, `an empty intersection changes nothing and says so`;
+  (`PropertiesPanel.test.ts`): `the boolean buttons are disabled with fewer than two shapes
+and say why`; (`MenuBar.svelte.test.ts`): `Edit offers Union, Subtract, Intersect and
+Exclude for two shapes`
+- `the shortcuts dialog lists the move modifiers`
 - `a right-click on a shape selects it and opens the layer menu`
 - `the context menu stays inside the window`
 - `one layer aligns to the artboard`
@@ -552,6 +602,18 @@ drag copies nothing`
 - `Escape in the colour picker closes it and keeps the selection`
 - `Escape closes the Edit menu and hovering another menu opens it`
 - `renaming a layer selects its old name`
+- `a double-click on text edits it in place as one undo step`
+- `Escape or an empty input keeps the old text`
+- `the font button opens the shared font picker and picks a family`
+- `weight is Regular or Bold and alignment is Left, Center or Right`
+- `the gradient angle sets from and to across the shape's box`
+- `a gradient angle preset turns the line`
+- `the canvas shows no focus ring after a press`
+- `the Node tool wears the spline pointer and point types are labelled`
+- `distribute shows disabled with two layers`
+- `shortcut labels show Ctrl or ⌘ for the platform`
+- `the shortcuts dialog is grouped`
+- `View shows Shift+A once`
 - `an animation exports to MP4, WebM, GIF and a frame sequence with the planned frame
 count`
 - Artwork in Design and Video (that section names the rest): `an svg file becomes a

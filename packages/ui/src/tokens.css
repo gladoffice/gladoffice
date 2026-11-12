@@ -18,9 +18,11 @@ html {
   text-autospace: no-autospace;
 }
 
-/* Every button and dropdown shows the pointer on hover; disabled ones show not-allowed
-   (docs/spec/shell.md, Pointer cursor). Zero specificity in the first cascade layer, so
-   any component cursor wins: resize and drag handles, canvas tools, the grid. */
+/* Every button and dropdown shows the pointer on hover (docs/spec/shell.md, Pointer
+   cursor). Zero specificity in the first cascade layer, so any component cursor wins:
+   resize and drag handles, canvas tools, the grid. A disabled control shows not-allowed,
+   a busy one wait (docs/spec/shell.md, Disabled controls): `!important` in the first
+   layer beats every other cursor, so components state no disabled cursor of their own. */
 @layer gladoffice-base {
   :where(
     button:not(:disabled),
@@ -41,8 +43,18 @@ html {
   ) {
     cursor: pointer;
   }
-  :where(button:disabled, [aria-disabled='true'], select:disabled, label:has(> input:disabled)) {
-    cursor: not-allowed;
+  :where(
+    button:disabled,
+    [aria-disabled='true'],
+    select:disabled,
+    input:disabled,
+    textarea:disabled,
+    label:has(> input:disabled)
+  ):not([aria-busy='true']) {
+    cursor: not-allowed !important;
+  }
+  :where(button:disabled, [aria-disabled='true'])[aria-busy='true'] {
+    cursor: wait !important;
   }
 }
 

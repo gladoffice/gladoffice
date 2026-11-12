@@ -2113,7 +2113,7 @@ export default {
     'Pelayar ini tidak dapat menulis bunyi ke dalam video, jadi video ini tiada bunyi.',
   'An animated GIF has no sound.': 'GIF animasi tidak mempunyai bunyi.',
   'An animated picture from another app is shown still in the video.':
-    'An animated picture from another app is shown still in the video.',
+    'Imej beranimasi daripada aplikasi lain dipaparkan pegun dalam video.',
   'Some sounds could not be read and are left out: {names}':
     'Sesetengah bunyi tidak dapat dibaca dan ditinggalkan: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2689,7 +2689,7 @@ export default {
     '{count, plural, other {# sari kata diimport}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Kelajuan (×)',
-  'Mute': 'Senyapkan',
+  Mute: 'Senyapkan',
   'Split at the playhead': 'Pisahkan pada kepala main',
   'Split at the playhead (S)': 'Pisahkan pada kepala main (S)',
 } satisfies Record<MessageKey, string>

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
   import { ChevronLeft, ChevronRight, Volume2, VolumeX, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
@@ -373,7 +374,7 @@
 </script>
 
 <svelte:head>
-  {@html `<style>${ANIMATION_CSS}</style>`}
+  {@html trustedHtml(`<style>${ANIMATION_CSS}</style>`)}
 </svelte:head>
 
 <div

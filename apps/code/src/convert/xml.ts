@@ -2,11 +2,12 @@
 // XML as data: an element is an object with its attributes as `@name`, its text as
 // `#text` and its child elements by name (repeated names as arrays); an element with only
 // text is its string. Comments and processing instructions are not kept.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { isObject } from './csv'
 import { ConvertError } from './error'
 
 export function xmlToValue(text: string): Record<string, unknown> {
-  const document = new DOMParser().parseFromString(text, 'application/xml')
+  const document = new DOMParser().parseFromString(trustedHtml(text), 'application/xml')
   const error = document.getElementsByTagName('parsererror')[0]
   if (error) {
     // Chromium wraps the message ("error on line 2 at column 5: …") in a div of its own

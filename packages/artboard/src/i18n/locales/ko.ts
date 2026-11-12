@@ -2084,7 +2084,7 @@ export default {
     '이 브라우저는 비디오에 소리를 쓸 수 없어 이 비디오에는 소리가 없습니다.',
   'An animated GIF has no sound.': '애니메이션 GIF에는 소리가 없습니다.',
   'An animated picture from another app is shown still in the video.':
-    'An animated picture from another app is shown still in the video.',
+    '다른 앱의 애니메이션 이미지는 비디오에서 정지 상태로 표시됩니다.',
   'Some sounds could not be read and are left out: {names}':
     '읽을 수 없는 소리는 제외되었습니다: {names}',
   'Some motion is simplified in video: {effects}': '비디오에서 일부 모션이 단순화됩니다: {effects}',
@@ -2647,7 +2647,7 @@ export default {
     '{count, plural, other {자막 #개를 가져왔습니다}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': '속도(×)',
-  'Mute': '음소거',
+  Mute: '음소거',
   'Split at the playhead': '재생 헤드 위치에서 분할',
   'Split at the playhead (S)': '재생 헤드 위치에서 분할 (S)',
 } satisfies Record<MessageKey, string>

@@ -19,9 +19,12 @@ export const RIG = {
   view: new Vector3(1, 0.7, 1.2),
   /** the background when the scene sets none */
   background: '#ffffff',
-  /** shadow map size and PCF blur radius in texels */
+  /**
+   * shadow map size and PCF blur radius in texels: three's PCF takes five noise-rotated
+   * taps, so a wider radius speckles where a shadow meets its object (scene3d.md, Shadows)
+   */
   shadowMap: 2048,
-  shadowRadius: 4,
+  shadowRadius: 1.5,
   /** opacity of the ground's shadow */
   groundShadow: 0.25,
 } as const

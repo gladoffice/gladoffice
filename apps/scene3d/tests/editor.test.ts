@@ -268,6 +268,41 @@ describe('3D editor', () => {
     expect(doc.steps).toBe(5)
   })
 
+  it('Properties shows every X, Y and Z value whole', async () => {
+    // the rotation of a light aimed at the origin from (2, 4, 3): long decimals in a narrow row
+    await open([
+      node('a', 'primitive', {
+        name: 'Box',
+        shape: 'box',
+        params: { width: 1, height: 1, depth: 1 },
+        material: { color: '#cccccc', metalness: 0, roughness: 0.5 },
+        position: [2.345678, 4, 3],
+        rotation: [-53.130102, 21.801409, 26.565051],
+      }),
+    ])
+    row('a').click()
+    flushSync()
+    const inputs = [...host.querySelectorAll<HTMLInputElement>('.s3-vec input.s3-input')]
+    // metres to two decimals, degrees to one, the scale to two
+    expect(inputs.map((i) => i.value)).toEqual([
+      '2.35',
+      '4',
+      '3',
+      '-53.1',
+      '21.8',
+      '26.6',
+      '1',
+      '1',
+      '1',
+    ])
+    // the full value stays: leaving a field unchanged writes nothing
+    inputs[3]!.dispatchEvent(new Event('change', { bubbles: true }))
+    await settle()
+    expect(doc.steps).toBe(0)
+    // the row's fields leave their room to the number (no spin buttons in the X, Y, Z rows)
+    expect(inputs.every((i) => i.closest('.s3-vec'))).toBe(true)
+  })
+
   it('the properties panel edits transform, sizes and material as operations', async () => {
     await open([
       node('a', 'primitive', {

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
   import { acceptDroppedFiles } from '../lib/workspace.svelte'
@@ -135,7 +136,7 @@
   hidden={(depth === 0 && frameDepth === 0) || (passThrough && overZone)}
 >
   <div>
-    {@html icon('open')}
+    {@html trustedHtml(icon('open'))}
     <h2>{t('dropOverlayTitle')}</h2>
     <p>{t('dropOverlayText')}</p>
   </div>

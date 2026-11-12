@@ -152,9 +152,6 @@
   filter: none;
   transform: none;
 }
-.gladoffice-file-menu > .gladoffice-file-menu-panel > button:disabled {
-  cursor: not-allowed;
-}
 .gladoffice-file-menu-key {
   flex: 0 0 auto;
   color: var(--text-dim);

@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts.svelte'
 import { makeProject, rect } from '../../bones/testing'
+import type { Paint } from '../../model/types'
+import { defaultGradient } from './color'
 import ColorPicker from './ColorPicker.svelte'
 
 afterEach(() => {
@@ -88,5 +90,40 @@ describe('the colour picker', () => {
     } finally {
       stop()
     }
+  })
+
+  it('the gradient has an Angle field with presets in place of From and To', () => {
+    const changes: Paint[] = []
+    const view = render(ColorPicker, {
+      context: editorContext(new Editor()),
+      props: {
+        label: 'Fill',
+        paint: defaultGradient('#4f8cff'),
+        box: { x: 0, y: 0, width: 200, height: 100 },
+        onChange: (paint: Paint) => changes.push(paint),
+      },
+    })
+    view.getByRole('button', { name: 'Edit Fill' }).click()
+    flushSync()
+    const angle = view.getByRole('spinbutton', { name: 'Angle' }) as HTMLInputElement
+    expect(angle.value).toBe('0')
+    expect(view.queryByText(/From X|To Y/)).toBeNull()
+    const presets = view.getByRole('group', { name: 'Angle presets' })
+    expect([...presets.querySelectorAll('button')].map((button) => button.textContent)).toEqual([
+      '0°',
+      '45°',
+      '90°',
+      '135°',
+      '180°',
+      '225°',
+      '270°',
+      '315°',
+    ])
+    view.getByRole('button', { name: '90°' }).click()
+    expect(changes.at(-1)).toMatchObject({ from: { x: 100, y: 0 }, to: { x: 100, y: 100 } })
+    fireEvent.focus(angle)
+    angle.value = '180'
+    fireEvent.input(angle)
+    expect(changes.at(-1)).toMatchObject({ from: { x: 200, y: 50 }, to: { x: 0, y: 50 } })
   })
 })

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Light and dark in the web export (docs/spec/editors.md, Light and dark colours): each role
  * colour of the shown set becomes a CSS variable, `:root` holds the light set and the dark one
@@ -128,7 +129,10 @@ export class SchemeVars {
     const other: SchemeName = shown === 'light' ? 'dark' : 'light'
     const roles = roleOfColour(this.scheme)
     return (kind, key) => {
-      const order: PaintKind[] = [kind, ...(['text', 'fill', 'panel'] as const).filter((k) => k !== kind)]
+      const order: PaintKind[] = [
+        kind,
+        ...(['text', 'fill', 'panel'] as const).filter((k) => k !== kind),
+      ]
       for (const k of order) {
         const to = own[k].get(key)
         if (!to) continue
@@ -156,9 +160,7 @@ export class SchemeVars {
     if (!this.#pairs.length) return ''
     const shown = shownSet(this.scheme)
     const of = (set: SchemeName) =>
-      this.#pairs
-        .map(([from, to], i) => `--gc-x${i}:${set === shown ? from : to}`)
-        .join(';')
+      this.#pairs.map(([from, to], i) => `--gc-x${i}:${set === shown ? from : to}`).join(';')
     const dark = of('dark')
     return (
       `:root{${of('light')}}` +
@@ -185,7 +187,7 @@ export function schemeMarkup(
   vars?: SchemeVars,
 ): string {
   const tpl = document.createElement('template')
-  tpl.innerHTML = html
+  tpl.innerHTML = trustedHtml(html)
   // a part moved out of its element (a ground's hover fill drawn by its frame, semantic.ts)
   // keeps its element's colours; a hover fill a button draws for its label (`data-for`) takes
   // the label's, whose effect sets the colour (motion.md, 9.32 and 9.33)
@@ -257,7 +259,7 @@ export function schemeTextures(html: string, page: Page, scheme: ColorScheme): s
     if (after.get(id) !== src) swaps.push({ scope: id, from: src, to: after.get(id) ?? '' })
   if (!swaps.length) return html
   const tpl = document.createElement('template')
-  tpl.innerHTML = html
+  tpl.innerHTML = trustedHtml(html)
   const owner = (el: Element) => el.closest('[data-el-id]')?.getAttribute('data-el-id') ?? null
   for (const node of Array.from(tpl.content.querySelectorAll('[style], image'))) {
     const style = node.getAttribute('style') ?? ''
@@ -341,14 +343,24 @@ export function schemeRowStyle(
   const fillKept = f ? kept.has(f.id) : !colorKey(fill) || !scheme.roles.panel.has(colorKey(fill)!)
   const background = fillKept
     ? `background:${fill}`
-    : schemeCss(`background:${fill}`, scheme.roles, undefined, f && !f.panel ? 'fill' : 'panel', vars?.lookup(f?.id ?? null))
+    : schemeCss(
+        `background:${fill}`,
+        scheme.roles,
+        undefined,
+        f && !f.panel ? 'fill' : 'panel',
+        vars?.lookup(f?.id ?? null),
+      )
   // the icon: a text that lies on the footer
   const text = f
-    ? all.find(({ el }, i) => el.type === 'text' && !el.hidden && el.text.trim() && backdropOf(all, i)?.id === f.id)?.el
+    ? all.find(
+        ({ el }, i) =>
+          el.type === 'text' && !el.hidden && el.text.trim() && backdropOf(all, i)?.id === f.id,
+      )?.el
     : undefined
   const ink = text?.type === 'text' && colorKey(text.color) ? text.color : null
   const solid = colorKey(fill) ?? '#ffffff'
-  const contrast = contrastRatio(solid, '#ffffff') >= contrastRatio(solid, '#000000') ? '#ffffff' : '#000000'
+  const contrast =
+    contrastRatio(solid, '#ffffff') >= contrastRatio(solid, '#000000') ? '#ffffff' : '#000000'
   const color =
     ink && text
       ? kept.has(text.id)

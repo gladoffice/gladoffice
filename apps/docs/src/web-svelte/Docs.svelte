@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
   import { EDIT_QUEUE_MAX } from '@gladoffice/docs-core/ai/edit-queue'
   import AiAskPopover from './AiAskPopover.svelte'
@@ -559,7 +560,7 @@
                     <!-- links follow the main editor's click rule: never navigate this frame -->
                     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
                     <div class="doc-page ProseMirror split-doc" onclick={vm.onDocClick}>
-                      {@html vm.splitHtml}
+                      {@html trustedHtml(vm.splitHtml)}
                     </div>
                   </div>
                 </div>

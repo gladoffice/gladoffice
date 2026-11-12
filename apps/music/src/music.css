@@ -27,9 +27,6 @@
 .gladoffice-music input[type='range'] {
   cursor: pointer;
 }
-.gladoffice-music button:disabled {
-  cursor: default;
-}
 
 /* geometry: .gladoffice-file-row (@gladoffice/ui file-menu.css) */
 .music-toolbar {
@@ -158,9 +155,6 @@
   width: 140px;
   accent-color: var(--accent);
   cursor: pointer;
-}
-.music-scrubber:disabled {
-  cursor: default;
 }
 .music-spinner {
   animation: music-spin 0.9s linear infinite;
@@ -779,9 +773,6 @@
   color: var(--text);
   font: inherit;
   font-size: var(--text-sm);
-}
-.music-chip-button:disabled {
-  cursor: default;
 }
 .music-chip-button:hover:not(:disabled) {
   border-color: var(--accent);

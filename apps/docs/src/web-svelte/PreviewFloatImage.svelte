@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { HfImage } from '@gladoffice/docx-engine'
   import {
     hfFloatTransform,
@@ -24,7 +25,7 @@
 
 {#if img.wordArt}
   <span class="pv-watermark-img" aria-hidden="true" style={previewStyle(base)}
-    >{@html wordArtSvgMarkup(img)}</span
+    >{@html trustedHtml(wordArtSvgMarkup(img))}</span
   >
 {:else if img.crop && img.widthPx && img.heightPx}
   {@const c = img.crop}

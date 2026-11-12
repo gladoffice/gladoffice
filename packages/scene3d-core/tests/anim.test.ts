@@ -18,7 +18,7 @@ import { Player } from '../src/anim/index'
 import { gltfJson } from '../src/io/gltf'
 import { loadModel } from '../src/io/load'
 import { SceneDoc, SceneOpError, type SceneOp } from '../src/doc/index'
-import { animatedModel } from './anim-helpers'
+import { animatedModel, twoClipArm } from './anim-helpers'
 
 /** the Y angle of a node, degrees */
 const yaw = (o: Object3D) => MathUtils.radToDeg(new Euler().setFromQuaternion(o.quaternion).y)
@@ -413,5 +413,43 @@ describe('animation', () => {
     expect(ticks.at(-1)).toBe(5)
     expect(new Vector3().copy(doc.node('m')!.position).length()).toBe(0)
     expect(new Quaternion().copy(elbow.quaternion).w).toBeCloseTo(Math.SQRT1_2, 4)
+  })
+})
+
+describe('a plain GLB with several clips', () => {
+  test('a plain GLB with two clips on one skeleton opens playing only the first', async () => {
+    const doc = await SceneDoc.open(await twoClipArm(), 'arm.glb')
+    const clips = doc.describeAnimation().clips.filter((c) => !c.scene)
+    expect(clips.map((c) => [c.name, c.playing])).toEqual([
+      ['Wave', true],
+      ['Bend', false],
+    ])
+    // as added: the same choice
+    const added = SceneDoc.create()
+    const asset = await added.addAsset(await twoClipArm(), 'arm.glb')
+    await added.apply([{ op: 'add', node: { kind: 'model', asset }, id: 'm' }])
+    expect(
+      added
+        .describeAnimation()
+        .clips.filter((c) => !c.scene)
+        .map((c) => c.playing),
+    ).toEqual([true, false])
+    // a file the editor saved keeps its choice: Bend playing, Wave not
+    const wave = clips[0]!.id
+    const bend = clips[1]!.id
+    await doc.apply([
+      { op: 'clip', clip: wave, playing: false },
+      { op: 'clip', clip: bend, playing: true },
+    ])
+    const again = await SceneDoc.open(await doc.save(), 'arm.glb')
+    expect(
+      again
+        .describeAnimation()
+        .clips.filter((c) => !c.scene)
+        .map((c) => [c.name, c.playing]),
+    ).toEqual([
+      ['Wave', false],
+      ['Bend', true],
+    ])
   })
 })

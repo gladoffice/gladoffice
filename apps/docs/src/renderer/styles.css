@@ -673,10 +673,6 @@ button {
   background: var(--hover);
 }
 
-.rb-big:disabled {
-  cursor: default;
-}
-
 /* Big split button (Home ▸ Paste): the icon half runs the default action,
    the label half opens the menu, like Word's Paste. */
 .rb-big-split {
@@ -707,10 +703,6 @@ button {
 .rb-big-split-caret:hover:not(:disabled),
 .rb-big-split-caret.active {
   background: var(--hover);
-}
-
-.rb-big-split-caret:disabled {
-  cursor: default;
 }
 
 .paste-menu {
@@ -796,10 +788,6 @@ button {
 
 .rb-small.active {
   background: var(--active-bg);
-}
-
-.rb-small:disabled {
-  cursor: default;
 }
 
 .rb-font-group {
@@ -899,10 +887,6 @@ button {
   background: var(--active-bg);
 }
 
-.rb-icon:disabled {
-  cursor: default;
-}
-
 .rb-mini-sep {
   width: 1px;
   height: 20px;
@@ -948,10 +932,6 @@ button {
 
 .rb-caret:hover:not(:disabled) {
   background: var(--hover);
-}
-
-.rb-caret:disabled {
-  cursor: default;
 }
 
 /* True split buttons (icon action + caret dropdown) read as one pill, matching
@@ -1328,10 +1308,6 @@ button {
 
 .cover-gallery-remove:not(:disabled):hover {
   background: var(--hover);
-}
-
-.cover-gallery-remove:disabled {
-  cursor: default;
 }
 
 .table-picker {
@@ -1743,10 +1719,6 @@ button {
   background: var(--hover);
 }
 
-.layout-menu button:disabled {
-  cursor: default;
-}
-
 .layout-menu button.active {
   background: var(--active-bg);
 }
@@ -2061,10 +2033,6 @@ th.cell-rev-del {
   background: var(--active-bg);
 }
 
-.style-card:disabled {
-  cursor: default;
-}
-
 .style-card-label {
   max-width: 100%;
   padding: 0 3px;
@@ -2197,10 +2165,6 @@ th.cell-rev-del {
 
 .styles-pane-new:hover:not(:disabled) {
   background: var(--hover);
-}
-
-.styles-pane-new:disabled {
-  cursor: default;
 }
 
 .styles-pane-menu-backdrop {
@@ -5292,10 +5256,6 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   background: var(--hover);
 }
 
-.table-tool-group button:disabled {
-  cursor: default;
-}
-
 .table-tool-group button.danger {
   color: var(--danger);
 }
@@ -7076,10 +7036,6 @@ body.docs-crop-active
   background: var(--word-blue-dark);
 }
 
-.btn-primary:disabled {
-  cursor: default;
-}
-
 .btn-ghost {
   border: none;
   background: none;
@@ -7344,10 +7300,6 @@ body.docs-crop-active
   background: var(--hover);
 }
 
-.ai-ask-cancel:disabled {
-  cursor: default;
-}
-
 .ai-ask-confirm {
   border: 1px solid transparent;
   background: var(--color-ai-action);
@@ -7356,10 +7308,6 @@ body.docs-crop-active
 
 .ai-ask-confirm:hover:not(:disabled) {
   background: var(--color-ai-action-hover);
-}
-
-.ai-ask-confirm:disabled {
-  cursor: default;
 }
 
 /* queue card above the composer */
@@ -7462,10 +7410,6 @@ body.docs-crop-active
   transform: scale(0.98);
 }
 
-.ai-send-btn:disabled {
-  cursor: default;
-}
-
 /* Stop button while generating: brand-supplied art (white square on black), transparent button chrome */
 .ai-send-btn.ai-stop-btn {
   background: transparent;
@@ -7520,7 +7464,6 @@ body.docs-crop-active
 }
 
 .status-btn:disabled {
-  cursor: default;
   color: var(--text-dim);
 }
 
@@ -7710,10 +7653,6 @@ body.docs-crop-active
 .modal-actions button:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px var(--docs-focus-ring);
-}
-
-.modal-actions button:disabled {
-  cursor: not-allowed;
 }
 
 .modal-actions button.primary,
@@ -8100,7 +8039,6 @@ body.docs-crop-active
 
 .protect-dialog label.protect-check:has(> input:disabled) {
   color: var(--color-text-tertiary);
-  cursor: default;
 }
 
 /* the four Word protection modes, indented under the enable checkbox */
@@ -8179,10 +8117,6 @@ body.docs-crop-active
   box-shadow: 0 0 0 3px var(--docs-focus-ring);
 }
 
-.pwd-eye:disabled {
-  cursor: default;
-}
-
 /* ---- print dialog (Word-style: page preview + range options) ---- */
 
 .modal.print-dialog {
@@ -8252,10 +8186,6 @@ body.docs-crop-active
 
 .print-preview-nav button:hover:not(:disabled) {
   background: var(--hover);
-}
-
-.print-preview-nav button:disabled {
-  cursor: default;
 }
 
 .print-preview-empty {
@@ -8484,7 +8414,6 @@ body.docs-crop-active
 
 .find-btn:disabled {
   color: var(--border-strong);
-  cursor: default;
 }
 
 .find-close {
@@ -8632,7 +8561,6 @@ body.docs-crop-active
 
 .find-action:disabled {
   color: var(--border-strong);
-  cursor: default;
 }
 
 .search-hit {
@@ -9341,10 +9269,6 @@ ruby.doc-ruby rt {
 
 .ctx-item:hover:not(:disabled) .ctx-key {
   color: var(--docs-on-accent-dim);
-}
-
-.ctx-item:disabled {
-  cursor: default;
 }
 
 .ctx-label {
@@ -10143,10 +10067,6 @@ tr > .page-gap-cut {
   background: var(--hover);
 }
 
-.list-gallery .list-gallery-level:disabled {
-  cursor: default;
-}
-
 .spacing-menu .spacing-menu-sep {
   height: 1px;
   margin: 4px 0;
@@ -10228,7 +10148,6 @@ tr > .page-gap-cut {
 
 .list-dialog-link:disabled {
   color: var(--text-dim);
-  cursor: default;
 }
 
 .list-dialog-font {
@@ -11166,10 +11085,6 @@ tr > .page-gap-cut {
 
 .table-properties-nav button:hover:not(:disabled) {
   background: var(--hover);
-}
-
-.table-properties-nav button:disabled {
-  cursor: default;
 }
 
 .table-alt-text label {

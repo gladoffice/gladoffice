@@ -3,7 +3,7 @@
     "untitled": "未命名.pdf",
     "largeFile": "“{{name}}”是大文件（{{size}} MB），打开和编辑可能较慢。",
     "saveFailed": "无法保存PDF。你的编辑仍保留在当前文档中。",
-    "signedSaveUndo": "已保存为已签名PDF的新修订版本。保存前对文本和图像所做的编辑已无法撤销。"
+    "signedSaveUndo": "已保存为已签名PDF的新修订版本。保存前对文本和图片所做的编辑已无法撤销。"
   },
   "welcome": {
     "open": "打开PDF",
@@ -78,10 +78,10 @@
       "toWord": "转Word",
       "toExcel": "转Excel",
       "toPowerPoint": "转PowerPoint",
-      "toImages": "转图像",
+      "toImages": "转图片",
       "toText": "转文本",
       "ocr": "识别文本",
-      "extractImages": "提取图像",
+      "extractImages": "提取图片",
       "extractText": "提取文本"
     },
     "review": {
@@ -299,7 +299,7 @@
     "compress": {
       "title": "压缩",
       "currentSize": "当前大小：{{size}}",
-      "high": "高质量（图像最高300 dpi）",
+      "high": "高质量（图片最高300 dpi）",
       "medium": "均衡（150 dpi）",
       "low": "文件最小（96 dpi）",
       "removeMetadata": "删除文档元数据",
@@ -343,9 +343,9 @@
     "watermark": {
       "title": "水印",
       "text": "文字",
-      "image": "图像",
+      "image": "图片",
       "textLabel": "水印文字",
-      "imageFile": "图像文件",
+      "imageFile": "图片文件",
       "scale": "宽度（占页面的%）",
       "opacity": "不透明度（%）",
       "rotation": "旋转角度（°）",
@@ -359,8 +359,8 @@
     "background": {
       "title": "背景",
       "useColor": "填充颜色",
-      "image": "背景图像",
-      "fit": "图像适合方式",
+      "image": "背景图片",
+      "fit": "图片适合方式",
       "fitKeep": "缩放以适合页面",
       "fitStretch": "拉伸至页面大小"
     },
@@ -406,7 +406,7 @@
         "modify": "修改内容",
         "annotate": "批注",
         "fillForms": "填写表单",
-        "copy": "复制文本和图像",
+        "copy": "复制文本和图片",
         "accessibility": "为辅助功能提取内容",
         "assemble": "组合页面"
       },
@@ -470,7 +470,7 @@
       "done": "文档已签名。"
     },
     "toImages": {
-      "title": "转换为图像",
+      "title": "转换为图片",
       "resolution": "分辨率",
       "dpi": "{{dpi}} dpi",
       "submit": "导出"
@@ -492,9 +492,9 @@
       "copied": "文本已复制到剪贴板。"
     },
     "extractImages": {
-      "title": "提取图像",
-      "skipSmall": "跳过微小图像（图标和装饰）",
-      "dedupe": "相同图像只保留一份",
+      "title": "提取图片",
+      "skipSmall": "跳过微小图片（图标和装饰）",
+      "dedupe": "相同图片只保留一份",
       "format": "格式",
       "original": "保留原始格式",
       "png": "全部转为PNG",
@@ -527,7 +527,7 @@
       "font": "字体",
       "paragraph": "段落",
       "insert": "插入",
-      "image": "图像",
+      "image": "图片",
       "arrange": "排列",
       "object": "对象"
     },
@@ -570,7 +570,7 @@
       "sentence": "句首字母大写"
     },
     "image": {
-      "insert": "图像",
+      "insert": "图片",
       "replace": "替换",
       "extract": "提取",
       "rotateCw": "向右旋转",
@@ -600,11 +600,11 @@
       "delete": "删除"
     },
     "properties": {
-      "nothing": "在页面上选择文本或图像即可查看其属性。",
+      "nothing": "在页面上选择文本或图片即可查看其属性。",
       "many": "已选择{{count}}个对象",
       "type": "类型",
       "text": "文本",
-      "image": "图像",
+      "image": "图片",
       "page": "页面",
       "font": "字体",
       "size": "字号",
@@ -649,7 +649,7 @@
     "noFill": "无填充",
     "width": "粗细",
     "opacity": "不透明度",
-    "customStamp": "从图像创建自定义图章…",
+    "customStamp": "从图片创建自定义图章…",
     "annotation": "批注"
   },
   "comments": {
@@ -681,7 +681,7 @@
     "hint": "创建签名，然后在页面上单击要放置的位置。",
     "draw": "手绘",
     "type": "键入",
-    "image": "图像",
+    "image": "图片",
     "typeLabel": "您的姓名",
     "preview": "签名预览",
     "clear": "清除",
@@ -878,18 +878,18 @@
   "convert": {
     "pageProgress": "第{{page}}页，共{{total}}页",
     "scannedNotice": "大部分页面是扫描图像，在新文件中仍会保留为图像。请先运行OCR以获得可编辑的文字。",
-    "noImages": "未找到图像"
+    "noImages": "未找到图片"
   },
   "imageTools": {
-    "crop": "裁剪图像",
+    "crop": "裁剪图片",
     "cutout": "移除背景",
-    "edit": "编辑图像",
-    "editInTab": "在新标签页中编辑图像",
+    "edit": "编辑图片",
+    "editInTab": "在新标签页中编辑图片",
     "openInTab": "在新标签页中打开",
     "picture": "图片",
-    "opacity": "图像不透明度",
+    "opacity": "图片不透明度",
     "cropHint": "拖动裁剪手柄或使用方向键。Enter应用；Esc取消。",
-    "preview": "图像预览",
+    "preview": "图片预览",
     "cropSelection": "裁剪选区",
     "topLeft": "左上裁剪手柄",
     "topRight": "右上裁剪手柄",
@@ -897,7 +897,7 @@
     "bottomRight": "右下裁剪手柄",
     "tolerance": "容差",
     "opacityValue": "不透明度",
-    "unavailable": "此图像已无法编辑。请重新选择后重试。"
+    "unavailable": "此图片已无法编辑。请重新选择后重试。"
   },
   "pageTools": {
     "paperHint": "将全部{{count}}页缩放至所选纸张尺寸。",
@@ -929,9 +929,9 @@
     "headingOutline": "标题",
     "subheadings": "子标题",
     "pageLabel": "第{{page}}页",
-    "copyImage": "复制图像",
-    "saveImageAs": "图像另存为…",
-    "imageCopied": "图像已复制到剪贴板。",
+    "copyImage": "复制图片",
+    "saveImageAs": "图片另存为…",
+    "imageCopied": "图片已复制到剪贴板。",
     "facingPagesNeedsTwo": "对页需要两页或更多页"
   },
   "ocrBar": {

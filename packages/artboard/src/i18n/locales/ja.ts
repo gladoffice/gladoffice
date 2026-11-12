@@ -2081,7 +2081,7 @@ export default {
     'このブラウザーは動画に音声を書き込めないため、この動画には音がありません。',
   'An animated GIF has no sound.': 'アニメーション GIF には音声がありません。',
   'An animated picture from another app is shown still in the video.':
-    'An animated picture from another app is shown still in the video.',
+    '他のアプリのアニメーション画像は、ビデオ内では静止画として表示されます。',
   'Some sounds could not be read and are left out: {names}':
     '読み取れなかったサウンドは省略されました：{names}',
   'Some motion is simplified in video: {effects}':
@@ -2649,7 +2649,7 @@ export default {
     '{count, plural, other {字幕を#件読み込みました}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': '速度（×）',
-  'Mute': 'ミュート',
+  Mute: 'ミュート',
   'Split at the playhead': '再生ヘッドの位置で分割',
   'Split at the playhead (S)': '再生ヘッドの位置で分割 (S)',
 } satisfies Record<MessageKey, string>

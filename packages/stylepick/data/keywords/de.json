@@ -6776,6 +6776,36 @@
       ],
       "extra": []
     },
+    "liquid-chrome": {
+      "tr": [
+        "Flüssigchrom",
+        "geschmolzenes Metall",
+        "Quecksilbertropfen",
+        "spiegelndes Metall",
+        "Chromspritzer",
+        "tropfendes Chrom",
+        "fließendes Metall in 3D",
+        "Oberflächenspannung",
+        "reflektierende Metallpfütze",
+        "monochrome Metalldarstellung"
+      ],
+      "extra": []
+    },
+    "liquid-glass": {
+      "tr": [
+        "Flüssigglas",
+        "Glasbrechung",
+        "Linsenverzerrung",
+        "klare Glaskapseln",
+        "glänzende Randlichter",
+        "vergrößerte Glaskanten",
+        "Wassertropfenlinsen",
+        "glänzende transparente Bedienelemente",
+        "sich verformende Glasschaltflächen",
+        "Oberflächendesign 2025"
+      ],
+      "extra": []
+    },
     "lit-absurdism": {
       "tr": [
         "Theater des Absurden",
@@ -8950,6 +8980,21 @@
         "hellstrohfarbene Blattflechterei",
         "Flechten schmaler Streifen",
         "Inselflechtwerk mit Muschelbesatz"
+      ],
+      "extra": []
+    },
+    "midcentury-graphic": {
+      "tr": [
+        "Mid-Century-Modern-Grafikdesign",
+        "Mid-Century-Illustration",
+        "Grafikdesign der 1950er",
+        "flache geometrische Formen",
+        "Senfgelb und Petrol",
+        "Plattencover-Gestaltung",
+        "Buchumschlag-Gestaltung",
+        "handgeschnittene Schrift",
+        "Trockenpinsel-Textur",
+        "Nachkriegsmoderne"
       ],
       "extra": []
     },
@@ -11308,6 +11353,21 @@
       ],
       "extra": []
     },
+    "plush": {
+      "tr": [
+        "Plüschtier",
+        "Minky-Stoff",
+        "samtiges Plüschfell",
+        "genähte Stoffteile",
+        "Nähte",
+        "gestickte Details",
+        "Filzapplikation",
+        "prall gefüllte Formen",
+        "Teddyfell",
+        "Kuscheltier-Fotografie"
+      ],
+      "extra": []
+    },
     "pocai": {
       "tr": [
         "gespritzte Farbe",
@@ -11397,6 +11457,21 @@
         "Henryk Tomaszewski",
         "Jan Lenica",
         "polnisches Theaterplakat"
+      ],
+      "extra": []
+    },
+    "pop-art": {
+      "tr": [
+        "Pop-Art",
+        "Ben-Day-Punkte",
+        "dicke schwarze Konturen",
+        "flächige Primärfarben",
+        "Comic-Sprechblasen",
+        "vergrößerte Comicpanels",
+        "wiederholte Porträts",
+        "Siebdruck-Farbvarianten",
+        "Andy Warhol",
+        "Roy Lichtenstein"
       ],
       "extra": []
     },

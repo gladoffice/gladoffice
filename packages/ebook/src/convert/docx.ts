@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Save As DOCX and Edit as a document (docs/spec/viewers.md, E-book): each chapter as a
  * Heading 1 with its headings, paragraphs, lists, tables and pictures, through the
@@ -19,7 +20,7 @@ function bookHtml(book: Book, pictures = true): string {
   const parts: string[] = []
   for (const chapter of book.chapters) {
     const body = /<body[^>]*>([\s\S]*)<\/body>/i.exec(chapter.xhtml)?.[1] ?? ''
-    const doc = new DOMParser().parseFromString(`<body>${body}</body>`, 'text/html')
+    const doc = new DOMParser().parseFromString(trustedHtml(`<body>${body}</body>`), 'text/html')
     for (const img of doc.querySelectorAll('img')) {
       const file = files.get(img.getAttribute('src') ?? '')
       if (pictures && file && /^image\/(png|jpeg|gif|webp|avif)$/.test(file.mediaType))
@@ -31,7 +32,7 @@ function bookHtml(book: Book, pictures = true): string {
     const first = doc.body.querySelector('h1,h2,h3,h4,h5,h6,p')
     if (first && /^H[1-6]$/.test(first.tagName) && first.textContent?.trim() === chapter.title) {
       const h1 = doc.createElement('h1')
-      h1.innerHTML = first.innerHTML
+      h1.replaceChildren(...first.childNodes)
       first.replaceWith(h1)
     } else {
       const h1 = doc.createElement('h1')
@@ -42,7 +43,7 @@ function bookHtml(book: Book, pictures = true): string {
     for (const h of doc.body.querySelectorAll('h1')) {
       if (h === doc.body.firstElementChild) continue
       const h2 = doc.createElement('h2')
-      h2.innerHTML = h.innerHTML
+      h2.replaceChildren(...h.childNodes)
       h.replaceWith(h2)
     }
     parts.push(doc.body.innerHTML)

@@ -2,6 +2,7 @@
 /// <reference types="vite/client" />
 /**
  * Where the music library's files are served (docs/spec/music-library.md, Served files):
+ * from its own origin when the build sets `GLADOFFICE_MUSIC_URL` (an R2 bucket), else
  * beside the template files, in their `music/` folder (the template site, or a build's
  * own `templates/`). Dev servers and unit tests read the package's own `library/` (a
  * `/@fs/` URL under a dev server). The one place a build turns a library file into a URL.
@@ -14,6 +15,8 @@ const PACKAGE_FILES = '../library/'
 
 /** The folder of the library's files, with a trailing slash. */
 export function musicLibraryBase(): string {
+  const own: string | undefined = import.meta.env.GLADOFFICE_MUSIC_URL
+  if (own) return new URL(own, globalThis.document?.baseURI).href
   const site: string | undefined = import.meta.env.GLADOFFICE_TEMPLATES_URL
   if (site) return new URL('music/', new URL(site, globalThis.document?.baseURI)).href
   return new URL(PACKAGE_FILES, import.meta.url).href

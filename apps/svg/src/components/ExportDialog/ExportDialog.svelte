@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
   import { on } from 'svelte/events'
   import { exportAnimatedSvg } from '../../io/animated-svg-export'
@@ -445,7 +446,7 @@
           <strong>{t('export.preview')}</strong>
           <span>{t(format === 'lottie' ? 'export.source' : 'export.live')}</span>
         </div>
-        <iframe title={t('export.previewAria')} sandbox="" srcdoc={preview}></iframe>
+        <iframe title={t('export.previewAria')} sandbox="" srcdoc={trustedHtml(preview)}></iframe>
       </div>
     </div>
 

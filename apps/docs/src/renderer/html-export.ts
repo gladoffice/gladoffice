@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /** Standalone HTML export: live editor DOM re-emitted with computed styles inlined, no app CSS needed. */
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { readImageBytes } from '../web/image-bytes'
@@ -11,7 +12,7 @@ export async function htmlExportFiles(
   fontCss: string,
   format: 'single' | 'folder',
 ): Promise<Map<string, string | Uint8Array>> {
-  const doc = new DOMParser().parseFromString(html, 'text/html')
+  const doc = new DOMParser().parseFromString(trustedHtml(html), 'text/html')
   const files = new Map<string, string | Uint8Array>()
   const paths = new Map<string, string>()
   const image = async (src: string): Promise<string> => {

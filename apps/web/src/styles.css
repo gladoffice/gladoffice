@@ -82,9 +82,6 @@ button {
   cursor: pointer;
   color: inherit;
 }
-button:disabled {
-  cursor: wait;
-}
 button,
 input {
   -webkit-tap-highlight-color: transparent;
@@ -1003,6 +1000,13 @@ a.card-templates {
   color: var(--text);
 }
 .empty-recents {
+  margin: 0;
+  padding: 12px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.no-recent-matches {
   min-height: 158px;
   display: flex;
   flex-direction: column;
@@ -1013,16 +1017,16 @@ a.card-templates {
   border: 1px solid var(--border);
   border-radius: 11px;
 }
-.empty-recents .icon {
+.no-recent-matches .icon {
   width: 25px;
   height: 25px;
   color: var(--icon-muted);
 }
-.empty-recents strong {
+.no-recent-matches strong {
   font-size: 15px;
   font-weight: 550;
 }
-.empty-recents span {
+.no-recent-matches span {
   font-size: 13.5px;
   color: var(--text-tertiary);
   text-align: center;
@@ -1912,9 +1916,6 @@ a.card-templates {
   width: 27px;
   height: 30px;
   color: var(--text-tertiary);
-}
-.home-section-tools .icon-button:disabled {
-  cursor: default;
 }
 @media (max-width: 650px), (pointer: coarse) {
   .card-actions .icon-button {

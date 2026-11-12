@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { mount, unmount, untrack } from 'svelte'
   import { ChevronLeft, ChevronRight, Minus, Plus, Volume2, VolumeX, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
@@ -233,7 +234,7 @@
 </script>
 
 <svelte:head>
-  {@html `<style>${ANIMATION_CSS}</style>`}
+  {@html trustedHtml(`<style>${ANIMATION_CSS}</style>`)}
 </svelte:head>
 
 <div

@@ -503,7 +503,12 @@ Other codes: `transparent-jpeg`, `format` (unknown, or the browser cannot write 
   maps with a blur radius (three.js 0.187 removed `PCFSoftShadowMap`). Every mesh casts and
   receives shadows during the render; a light casts them when its own `castShadow` is on
   (the Light panel's "Casts shadows"); a directional light's shadow camera is fitted to
-  the scene for the render.
+  the scene for the render. The blur radius is 1.5 texels of the 2048-texel map, with a
+  depth bias of −0.0005 and a normal bias of the scene radius / 400 (`shadowFit`,
+  `src/view/rig.ts`, shared by the view and the render): three.js's PCF takes five samples
+  rotated by per-pixel noise, so a radius of 4 drew a speckled band where a shadow meets
+  the object casting it (a cube on a plane, the final browser check, 2026-11-12); at 1.5
+  the contact edge is clean and the shadow stays soft, with no gap under the object.
 - **Lights:** the scene's own lights, plus the scene's ambient light; a scene without a
   light gets the neutral rig (sky and ground light, a key light over the camera's
   shoulder that casts a soft shadow).
@@ -557,7 +562,9 @@ two panels become drawers opened from the toolbar.
   eye shows and hides; drag changes order and parent; a context menu with Duplicate,
   Delete, Group, Rename.
 - **Properties:** for the selection: name; Transform (position, rotation, scale; number
-  fields that accept dragging); Object (a primitive's sizes, or a recipe's parameters as
+  fields that accept dragging; X, Y and Z share one row, shown to two decimals for metres
+  and the scale and one for degrees, without spin buttons, so every value is readable;
+  the value keeps its full precision until the field is edited); Object (a primitive's sizes, or a recipe's parameters as
   sliders with number fields, from `min`, `max` and `step`); Material (colour, metalness,
   roughness, emissive colour and strength, opacity, double-sided, image); Light
   (colour, intensity, range, angle, softness; casts shadows); Camera (kind, field of view
@@ -581,6 +588,7 @@ two panels become drawers opened from the toolbar.
 Acceptance (`apps/scene3d/tests/`):
 
 - `adding a cube from the toolbar selects it and is one undo step`
+- `Properties shows every X, Y and Z value whole`
 - `adding an object frames it as Frame selection does, and undo leaves the view`
 - `the outliner lists the scene and renames, hides, reorders and reparents through operations`
 - `the properties panel edits transform, sizes and material as operations`
@@ -1178,7 +1186,11 @@ the same undo step`.
   written model clip's `{ name, start, end, loop, speed, playing }`, in file order); a
   document without animation writes none of them. Opening takes the scene clip from
   `tracks` (the glTF animation named `sceneClip` is then skipped, it is only for other
-  programs) and every other animation as a model clip with its settings. `./io`'s
+  programs) and every other animation as a model clip with its settings. A clip the file
+  gives no `playing` for plays only when it is the first of its model in the file, as when
+  a model is added: a plain GLB with several clips on one skeleton opens playing its first
+  clip, the others kept and selectable, never all blended together; a file the 3D editor
+  saved keeps its saved choice. A video's 3D clip opens its GLB the same way. `./io`'s
   `loadModel` returns the file's `animations`.
 
 Acceptance (`packages/scene3d-core/tests/anim*.test.ts`): `a key at the playhead is one
@@ -1186,7 +1198,7 @@ undo step and reads back at that time`, `seek poses position, rotation, scale an
 visibility between keys by their interpolation`, `removing the last key removes the
 track`, `a model's skinned and morph clips play and are kept on save`, `the scene clip
 saves as a glTF animation and opens with the same keys`, `auto key adds the key in the
-edit's undo step`. Editor (`apps/scene3d/tests/timeline*.test.ts`): `the timeline lists
+edit's undo step`, `a plain GLB with two clips on one skeleton opens playing only the first`. Editor (`apps/scene3d/tests/timeline*.test.ts`): `the timeline lists
 animated nodes and drags a key in time`, `space plays and pauses`, `the timeline stays
 out of the editor's first open`.
 

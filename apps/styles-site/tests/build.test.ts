@@ -340,6 +340,7 @@ describe.skipIf(!full)('the built style site', () => {
         expect(links.map(href), file).toEqual([
           '/',
           `/styles/${prefix}`,
+          `/${prefix}knowledge`,
           expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?about$/),
           expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?privacy$/),
           expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?licenses$/),

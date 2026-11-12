@@ -102,6 +102,10 @@
   touch-action: none;
 }
 
+.gladoffice-svg .canvas-viewport.is-pointer-focused:focus-visible {
+  outline: none;
+}
+
 .gladoffice-svg .canvas-viewport.is-pan-ready {
   cursor: grab;
 }
@@ -322,10 +326,6 @@
 .gladoffice-svg .properties-panel {
   min-height: 0;
   overflow: auto;
-}
-
-.gladoffice-svg .arrange-buttons {
-  grid-template-columns: repeat(4, 1fr);
 }
 
 .gladoffice-svg .arrange-buttons button,
@@ -756,9 +756,38 @@
 
 .gladoffice-svg .gradient-vector-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: var(--space-2);
   margin-top: var(--space-3);
+}
+
+.gladoffice-svg .gradient-angle-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-1);
+}
+
+.gladoffice-svg .gradient-angle-presets button {
+  min-height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.gladoffice-svg .gradient-angle-presets button:hover:where(:not(:disabled)) {
+  border-color: var(--border-hover);
+  color: var(--text);
+  background: var(--hover);
+}
+
+.gladoffice-svg .gradient-angle-presets button[aria-pressed='true'] {
+  border-color: var(--svg-accent);
+  color: var(--text);
 }
 
 .gladoffice-svg .layers-panel {
@@ -1861,6 +1890,7 @@
 
 .gladoffice-svg .arrange-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
 }
 
@@ -1883,6 +1913,103 @@
 /* Path section of the Node tool: kind buttons, actions and the anchor hint. */
 .gladoffice-svg .path-node-kinds {
   margin-bottom: var(--space-3);
+}
+
+/* Properties › Text › Font: the family on a button over the shared font picker */
+.gladoffice-svg .font-field {
+  position: relative;
+  min-width: 0;
+}
+
+.gladoffice-svg .font-field-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 var(--space-1) 0 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  background: var(--surface);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.gladoffice-svg .font-field-button:hover:where(:not(:disabled)) {
+  border-color: var(--border-hover);
+}
+
+.gladoffice-svg .font-field-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gladoffice-svg .font-field-button .ui-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--text-secondary);
+}
+
+.gladoffice-svg .font-field-drop {
+  position: absolute;
+  z-index: 12;
+  top: calc(100% + 4px);
+  inset-inline-end: 0;
+  width: 260px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-menu);
+}
+
+/* A labelled segmented control (point type, text alignment), drawn as the paint tabs:
+   icon and word side by side */
+.gladoffice-svg .segmented-control {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 2px;
+  border-radius: var(--radius-8);
+  background: var(--bg-hover-strong);
+}
+
+.gladoffice-svg .segmented-control button {
+  min-height: var(--control-height);
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: 0 var(--space-1);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.gladoffice-svg .segmented-control button:hover:where(:not(:disabled)) {
+  color: var(--text);
+}
+
+.gladoffice-svg .segmented-control button.is-active {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.gladoffice-svg .segmented-control .ui-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
 }
 
 .gladoffice-svg .path-node-actions {
@@ -3070,6 +3197,14 @@
   overflow: auto;
 }
 
+.gladoffice-svg .shortcuts-modal h2 {
+  margin: 0;
+  padding: var(--space-4) 14px var(--space-2);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
 .gladoffice-svg .shortcuts-modal table {
   width: 100%;
   border-collapse: collapse;
@@ -4184,6 +4319,8 @@
     width: auto;
   }
 
+  .gladoffice-svg .segmented-control button,
+  .gladoffice-svg .gradient-angle-presets button,
   .gladoffice-svg .menu-popover button,
   .gladoffice-svg .layer-context-menu button,
   .gladoffice-svg .timeline-context-menu button,
