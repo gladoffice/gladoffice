@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The module graph rules tools/check-web-build.mjs applies to every web build.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import test from 'node:test'
 import {
   checkModuleGraph,
@@ -43,6 +43,7 @@ import {
   preloadErrors,
   SHEETS_FIRST_OPEN_BROTLI,
   siteLimitErrors,
+  templatePictureErrors,
   styleSiteOwnFolders,
   styleSiteHeaderErrors,
   withStyleSite,
@@ -281,6 +282,49 @@ test("the main site's _headers stays within the static-assets limits", () => {
   const long = `/*\n  Content-Security-Policy: ${'x'.repeat(2_001 - 27)}\n`
   assert.equal(long.split('\n')[1].length, 2_001)
   assert.match(headerFileErrors(long).join(), /dist\/_headers line 2 has 2,001 characters, over 2,000/)
+})
+
+test('missing template pictures fail the build check unless the build is marked sparse', () => {
+  // exists(site, path): `site` is dist or a site built beside it
+  const only = (...present) => (site, path) => present.includes(`${site}/${path}`)
+  const local = { templateSite: null, pictureSites: null }
+  const tmpl = { templateSite: 'https://tmpl0.gladoffice.com/', pictureSites: null }
+  const pictures = { ...tmpl, pictureSites: ['https://img0.gladoffice.com/', 'https://img1.gladoffice.com/'] }
+  // strict without the marker
+  assert.deepEqual(templatePictureErrors(local, only()), {
+    errors: ['Missing the pictures in dist/templates/img/'],
+    skipped: [],
+  })
+  assert.deepEqual(templatePictureErrors(local, only('dist/templates/img')).errors, [])
+  assert.deepEqual(templatePictureErrors(tmpl, only()).errors, ['Missing the pictures in dist-tmpl/img/'])
+  assert.deepEqual(templatePictureErrors(pictures, only('dist-img/_headers')).errors, [
+    'Missing picture site dist-img1/_headers',
+  ])
+  // a marked build skips exactly those checks and names them
+  for (const report of [local, tmpl, pictures]) {
+    const { errors, skipped } = templatePictureErrors({ ...report, sparse: true }, only())
+    assert.deepEqual(errors, [])
+    assert.ok(skipped.length > 0)
+  }
+  assert.deepEqual(templatePictureErrors({ ...local, sparse: true }, only()).skipped, [
+    'the template pictures in dist/templates/img/',
+  ])
+  assert.deepEqual(templatePictureErrors({ ...pictures, sparse: true }, only()).skipped, [
+    'the picture sites dist-img/, dist-img1/',
+  ])
+  // only `true` marks a build sparse
+  assert.equal(templatePictureErrors({ ...local, sparse: 'yes' }, only()).errors.length, 1)
+})
+
+test('no CI workflow builds sparse', () => {
+  const folder = new URL('../../.github/workflows/', import.meta.url)
+  const workflows = readdirSync(folder).filter((name) => /\.ya?ml$/.test(name))
+  assert.ok(workflows.length > 0)
+  for (const name of workflows)
+    assert.ok(
+      !readFileSync(new URL(name, folder), 'utf8').includes('GLADOFFICE_SPARSE_BUILD'),
+      name,
+    )
 })
 
 test('a converter piece that is missing or over 20 MiB fails the build check', () => {

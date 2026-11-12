@@ -38,7 +38,7 @@ import { newLinks } from './config/new-links'
 import { localStyleSite } from './config/local-style-site'
 import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 import { siteMeta } from './config/site-meta'
-import { assertPackedFiles } from './config/packed-files'
+import { assertPackedFiles, sparseBuild } from './config/packed-files'
 import { trimPreloads } from './config/preload-deps'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
@@ -102,6 +102,10 @@ const pictureSiteDirs = (imagesUrls ?? []).map((_, n) =>
   resolve(repoRoot, n ? `dist-img${n}` : 'dist-img'),
 )
 const templatePictures = resolve(repoRoot, 'packages/templates/assets/img')
+// A sparse worktree has no template pictures (docs/spec/architecture.md, Sparse worktrees):
+// with GLADOFFICE_SPARSE_BUILD=1 the build leaves them out and marks gladoffice-build.json,
+// so check-web-build skips their checks and every deploy step refuses the build.
+const sparse = sparseBuild(process.env)
 // the music library's served files (docs/spec/music-library.md, Served files), from their
 // own origin (an R2 bucket, written to dist-music/) when set, else beside the template files
 const musicLibrary = resolve(repoRoot, 'packages/music-library/library')
@@ -650,7 +654,7 @@ function staticOutput(): Plugin {
         if (!imagesUrls)
           writeFileSync(headers, allowTemplateImages(readFileSync(headers, 'utf8'), templatesUrl))
         const count = writeTemplateSite(resolve(repoRoot, 'packages/templates'), templateSiteDir, {
-          pictures: !imagesUrls,
+          pictures: !imagesUrls && !sparse,
         })
         const styles = writeStylepickData(styleData.data(), templateSiteDir)
         // the music library beside the templates, or on its own origin (music-library.md)
@@ -667,7 +671,7 @@ function staticOutput(): Plugin {
         let next = readFileSync(headers, 'utf8')
         for (const url of imagesUrls) next = allowPictureSite(next, url)
         writeFileSync(headers, next)
-        const counts = writePictureSites(templatePictures, pictureSiteDirs)
+        const counts = sparse ? [] : writePictureSites(templatePictures, pictureSiteDirs)
         counts.forEach((count, n) =>
           console.log(
             `\nPicture site for ${imagesUrls[n]}: ${count} files in ${pictureSiteDirs[n]}`,
@@ -846,6 +850,7 @@ function staticOutput(): Plugin {
         templateSite: templatesUrl ?? null,
         fontSite: fontsUrl ?? null,
         pictureSites: imagesUrls ?? null,
+        sparse,
         musicSite: musicUrl ?? null,
         initialJavaScript,
         initialJavaScriptBrotli: initialJavaScript.reduce(
@@ -872,7 +877,7 @@ function staticOutput(): Plugin {
         const count = writeTemplateFiles(
           resolve(repoRoot, 'packages/templates'),
           resolve(outDir, ownTemplates),
-          { pictures: !imagesUrls },
+          { pictures: !imagesUrls && !sparse },
         )
         const styles = writeStylepickData(styleData.data(), resolve(outDir, ownTemplates))
         const music = writeMusicLibrary(
@@ -925,7 +930,13 @@ export default defineConfig(({ command }) => ({
     {
       name: 'gladoffice-packed-files',
       apply: 'build',
-      buildStart: () => assertPackedFiles(repoRoot),
+      buildStart: () => {
+        assertPackedFiles(repoRoot, { sparse })
+        if (sparse)
+          console.warn(
+            'GLADOFFICE_SPARSE_BUILD=1: a build without the template pictures, marked sparse in gladoffice-build.json; never deploy it.',
+          )
+      },
     },
     // /styles/ from dist-styles/ on the local servers (docs/spec/styles-site.md, Local review)
     localStyleSite(resolve(repoRoot, 'dist-styles')),
