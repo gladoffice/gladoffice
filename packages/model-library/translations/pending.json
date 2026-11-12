@@ -1,24 +1,4 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0. Languages whose names and tags are not translated yet (docs/spec/scene3d.md, Model library); tools/model-library/translate.mjs merge takes a language off once it is complete.",
-  "pending": [
-    "ar",
-    "cs",
-    "de",
-    "es",
-    "fr",
-    "he",
-    "hi",
-    "id",
-    "it",
-    "ja",
-    "ko",
-    "ms",
-    "nl",
-    "pl",
-    "pt",
-    "ru",
-    "th",
-    "vi",
-    "zh"
-  ]
+  "pending": []
 }

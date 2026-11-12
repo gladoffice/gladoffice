@@ -287,8 +287,9 @@ describe('3D models', () => {
 
   it('the model3d modules are imported only on use', () => {
     const root = join(__dirname, '..')
+    // core's `./embed` is plain numbers (docs/spec/docs-model3d.md, Shared code)
     const lazy =
-      /^(three|@gladoffice\/(scene3d|scene3d-core|model-library))(\/|$)|^model3d\/(draw|live|insert|linked)(\.ts)?$/
+      /^(three|@gladoffice\/(scene3d|scene3d-core(?!\/embed$)|model-library))(\/|$)|^model3d\/(draw|live|insert|linked)(\.ts)?$/
     // the website viewer is a file of its own, imported only as `?worker&url` (site/asset.ts)
     const allowed = new Set([
       'model3d/draw.ts',

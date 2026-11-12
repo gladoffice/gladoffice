@@ -4,8 +4,7 @@
  * a glb, gltf (self-contained), obj or stl file read by core's `loadModel`; a GLB is kept
  * as it is, the others are written as GLB. Loaded on use.
  */
-import { Box3, Sphere } from 'three'
-import { disposeObject, loadModel, saveModel } from '@gladoffice/scene3d-core/io'
+import { readModelFile as readFile } from '@gladoffice/scene3d-core/embed/file'
 import { toBase64 } from '@gladoffice/platform/base64'
 import type { Model3dElement } from '../types'
 import { createModel3d, fitCamera, MODEL3D_MIME } from './camera'
@@ -15,21 +14,8 @@ import { renderPoster } from './poster'
 async function readModelFile(
   file: File,
 ): Promise<{ src: string; bounds: Model3dElement['bounds'] }> {
-  const bytes = new Uint8Array(await file.arrayBuffer())
-  const { object } = await loadModel(bytes, file.name)
-  try {
-    const glb = /\.glb$/i.test(file.name) ? bytes : await saveModel(object, 'glb')
-    const box = new Box3().setFromObject(object)
-    const sphere = box.isEmpty() ? null : box.getBoundingSphere(new Sphere())
-    return {
-      src: `data:${MODEL3D_MIME};base64,${toBase64(glb)}`,
-      bounds: sphere
-        ? { center: sphere.center.toArray(), radius: sphere.radius || 1 }
-        : { center: [0, 0, 0], radius: 1 },
-    }
-  } finally {
-    disposeObject(object)
-  }
+  const { glb, bounds } = await readFile(file)
+  return { src: `data:${MODEL3D_MIME};base64,${toBase64(glb)}`, bounds }
 }
 
 /** with its poster drawn, when this browser can draw it */
