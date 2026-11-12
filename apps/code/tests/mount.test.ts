@@ -114,15 +114,18 @@ describe('Code & Text editor', () => {
     host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
     flushSync()
     const items = [...host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]
+    // File starts with New (docs/spec/shell.md, New and Open with)
     expect(items.map((item) => item.textContent?.trim().split(/\s/)[0])).toEqual([
+      'New',
       'Open…',
       'Save',
       'Save',
       'Rename…',
       'Export',
+      'Export',
       'Print…',
     ])
-    items[2]!.click()
+    items[3]!.click()
     expect(ctx.request).toHaveBeenCalledWith('save-as')
     handle.dispose()
   })

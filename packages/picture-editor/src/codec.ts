@@ -3,7 +3,7 @@
 // codecs; TIFF, PSD, AVIF out and animated GIF out in a worker started the first time such a
 // file opens or saves; HEIC on the page (it needs the browser's video decoder).
 import { MAX_SIDE } from './doc'
-import { fitInto, flatten, type Layer, type Pixels } from './pixels'
+import { fitInto, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
 
 export type SaveType =
   | 'image/png'
@@ -14,8 +14,16 @@ export type SaveType =
   | 'image/vnd.adobe.photoshop'
   | 'image/gif'
 
-/** a layer as a file holds it, the size of the picture */
-export type LayerData = Pick<Layer, 'name' | 'visible' | 'opacity' | 'pixels'>
+/**
+ * A layer as a file holds it, the size of the picture, with the layer model's extras (PSD):
+ * `id` names a group for its layers' `parent`; `psd` is an adjustment layer's adjustment as
+ * ag-psd has it, turned into `adjustment` (and back) on the page by `src/adjust/registry.ts`.
+ */
+export type LayerData = Pick<Layer, 'name' | 'visible' | 'opacity' | 'pixels'> &
+  Partial<Pick<Layer, 'id' | 'blend' | 'kind' | 'parent' | 'folded' | 'adjustment'>> & {
+    mask?: Pick<Layer, 'visible' | 'pixels'>
+    psd?: { type: string }
+  }
 
 export interface Decoded {
   /** the picture as it looks (the layers flattened) */
@@ -86,12 +94,15 @@ export async function decode(src: string | Blob): Promise<Decoded> {
     const k = Math.min(1, MAX_SIDE / Math.max(width, height, 1))
     const w = Math.max(1, Math.round(width * k))
     const h = Math.max(1, Math.round(height * k))
-    const sized = layers.map((l) => ({ ...l, pixels: k < 1 ? fitInto(l.pixels, w, h) : l.pixels }))
-    return {
-      pixels: flatten(sized.map((l, id) => ({ ...l, id })), w, h),
-      type: 'image/vnd.adobe.photoshop',
-      layers: sized,
-    }
+    const fit = (p: Pixels) => (k < 1 && p.width ? fitInto(p, w, h) : p)
+    let sized = layers.map((l) => ({
+      ...l,
+      pixels: fit(l.pixels),
+      ...(l.mask ? { mask: { ...l.mask, pixels: fit(l.mask.pixels) } } : {}),
+    }))
+    // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
+    if (sized.some((l) => l.psd)) sized = (await import('./layers/psd')).fromPsd(sized)
+    return { pixels: await flatLayers(sized, w, h), type: 'image/vnd.adobe.photoshop', layers: sized }
   }
   let source: CanvasImageSource & { width: number; height: number }
   try {
@@ -127,6 +138,18 @@ export async function decode(src: string | Blob): Promise<Decoded> {
   }
 }
 
+/** layers as the doc holds them (with ids), for the compositing */
+export const asLayers = (layers: readonly LayerData[]): Layer[] =>
+  layers.map((l, i) => ({ ...l, id: l.id ?? -1 - i, mask: l.mask && { ...l.mask, id: 0, name: '', opacity: 1 } }))
+
+/** the layers flattened: Normal ones here, the layer model's (loaded on use) otherwise */
+async function flatLayers(layers: readonly LayerData[], width: number, height: number): Promise<Pixels> {
+  const list = asLayers(layers)
+  if (!isAdvanced(list)) return flatten(list, width, height)
+  const { composite } = await import('./layers/composite')
+  return composite(list, width, height)
+}
+
 /** encodes pixels in the browser's own formats; JPEG goes on white, as it has no transparency */
 export async function encode(p: Pixels, type: SaveType = 'image/png', quality = 0.92): Promise<Blob> {
   if (type !== 'image/png' && type !== 'image/jpeg' && type !== 'image/webp')
@@ -154,18 +177,22 @@ export async function encodeLayers(
   height: number,
   type: SaveType,
 ): Promise<Blob> {
-  const flat = () => flatten(layers.map((l, id) => ({ ...l, id })), width, height)
-  if (type === 'image/png' || type === 'image/jpeg' || type === 'image/webp') return encode(flat(), type)
+  const flat = () => flatLayers(layers, width, height)
+  if (type === 'image/png' || type === 'image/jpeg' || type === 'image/webp') return encode(await flat(), type)
   const { runFormat } = await import('./formats/run')
-  const plain = layers.map(({ name, visible, opacity, pixels }) => ({ name, visible, opacity, pixels }))
+  const plain = (list: readonly LayerData[]) =>
+    list.map(({ id, name, visible, opacity, pixels, blend, kind, parent, folded, mask, psd }) => ({
+      ...{ id, name, visible, opacity, pixels, blend, kind, parent, folded, psd },
+      ...(mask ? { mask: { visible: mask.visible, pixels: mask.pixels } } : {}),
+    }))
   const { bytes } = await runFormat<{ bytes: Uint8Array }>(
     type === 'image/tiff'
-      ? { op: 'encode-tiff', pixels: flat() }
+      ? { op: 'encode-tiff', pixels: await flat() }
       : type === 'image/avif'
-        ? { op: 'encode-avif', pixels: flat() }
+        ? { op: 'encode-avif', pixels: await flat() }
         : type === 'image/gif'
-          ? { op: 'encode-gif', layers: plain, width, height }
-          : { op: 'encode-psd', layers: plain, width, height, pixels: flat() },
+          ? { op: 'encode-gif', layers: plain(layers.filter((l) => !l.kind)), width, height }
+          : { op: 'encode-psd', layers: plain(await (await import('./layers/psd')).forPsd(layers, width, height)), width, height, pixels: await flat() },
   )
   return new Blob([bytes.slice()], { type })
 }

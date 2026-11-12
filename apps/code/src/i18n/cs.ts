@@ -10,6 +10,7 @@ export default {
   position: 'Řádek {line}, sl. {col}',
   print: 'Tisk…',
   exportWord: 'Exportovat jako Word…',
+  exportEpub: 'Exportovat jako EPUB…',
   checkSpelling: 'Kontrola pravopisu',
   outline: 'Osnova',
   noHeadings: 'Zatím žádné nadpisy',

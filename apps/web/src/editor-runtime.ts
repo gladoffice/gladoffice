@@ -131,6 +131,12 @@ function outsideNames(value: unknown): string[] {
 function send(message: EditorToShell): void {
   port?.postMessage(message)
 }
+// linked tabs (docs/spec/shell.md, Linked tabs): loaded when the editor first opens one
+let links: Promise<ReturnType<typeof import('./linked-bridge').createLinkBridge>> | undefined
+const linkBridge = () =>
+  (links ??= import('./linked-bridge').then(({ createLinkBridge }) =>
+    createLinkBridge({ send, undo: () => handle?.undo?.() }),
+  ))
 
 // Hidden from the first paint; the shell reports whether a provider is set up.
 setAiAvailable(false)
@@ -177,6 +183,10 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   })
   let outsideAi = outsideNames(message.outsideAi)
   port.onmessage = async ({ data }: MessageEvent<ShellToEditor>) => {
+    if (data.type === 'linked-save' || data.type === 'linked-undo') {
+      void linkBridge().then((bridge) => bridge.receive(data))
+      return
+    }
     if (
       files?.receive(data) ||
       agentHost?.receive(data) ||
@@ -307,6 +317,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       onOpenFailed: (message: string) => send({ type: 'failed', message }),
       request: (command) => send({ type: 'command', command }),
       openNew: files.openNew,
+      openLinked: (file, link) => void linkBridge().then((bridge) => bridge.open(file, link)),
       exportFile: files.exportFile,
       // Word, Excel or PowerPoint to PDF in a nested editor; its code loads on first use
       convertToPdf: (file, options) =>

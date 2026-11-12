@@ -116,6 +116,8 @@ export default {
   promptFontsDownload: 'Muat turun fail fon',
   promptNote:
     'Selepas menyalin prompt, tampalkannya dalam mana-mana sembang AI, aplikasi atau persekitaran kerja (alat pengekodan/ejen) untuk menggunakannya.',
+  promptSize: '{size} KB · ≈ {tokens} token',
+  promptSizeNote: 'Bilangan token ialah anggaran; angka sebenar berbeza mengikut model AI.',
   filtersButton: 'Penapis',
   subcategoriesLabel: 'Subkategori',
   showSubcategories: 'Papar subkategori {family}',

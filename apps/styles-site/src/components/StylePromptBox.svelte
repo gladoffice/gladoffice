@@ -2,10 +2,10 @@
 <script lang="ts">
   // A style's prompt for an AI (docs/spec/styles-site.md, Style page, Prompt): the page's
   // prompt in an editable textarea, readable without JavaScript. Once running: Copy, Restore,
-  // and the prompt in another language or made for a kind, ending with the full design guide
-  // (added when the box runs) or the short rules in the prompt's language where translated,
-  // composed here from the style's prompt data (one bucket per language, fetched on the first
-  // change).
+  // the text's size and estimated tokens, and the prompt in another language or made for a
+  // kind, ending with the full design guide (added when the box runs) or the short rules in the
+  // prompt's language where translated, composed here from the style's prompt data (one bucket
+  // per language, fetched on the first change).
   import { onMount } from 'svelte'
   import { briefBucket } from '../../../../packages/stylepick/src/picker/brief'
   import {
@@ -18,6 +18,7 @@
     type StylePromptData,
   } from '../../../../packages/stylepick/src/prompt/index'
   import { promptGuide } from '../lib/prompt-guide'
+  import { promptSizeLabel } from '../lib/prompt-size'
   import { SITE_LANGS } from '../lib/types'
 
   interface Props {
@@ -37,6 +38,10 @@
     strings: {
       copy: string
       copied: string
+      /** "{size} KB · ≈ {tokens} tokens" */
+      size: string
+      /** the size's tooltip: the token count is an estimate */
+      sizeNote: string
       selected: string
       restore: string
       /** the DESIGN.md choice's Download DESIGN.md */
@@ -112,6 +117,24 @@
   })
   let area: HTMLTextAreaElement | undefined = $state()
   const edited = $derived(value !== original)
+
+  // the text's size and estimated tokens as it now stands, recounted shortly after each input
+  let size = $state('')
+  let counted = false
+  $effect(() => {
+    const now = value
+    const textLang = promptLang
+    const count = () => {
+      size = promptSizeLabel(now, textLang, lang, strings.size)
+    }
+    if (!counted) {
+      counted = true
+      count()
+      return
+    }
+    const wait = setTimeout(count, 120)
+    return () => clearTimeout(wait)
+  })
 
   const files = new Map<string, Promise<Record<string, StylePromptData>>>()
   const file = (l: string) => {
@@ -231,6 +254,9 @@
     </label>
   {/if}
   <span class="prompt-actions">
+    <span class="prompt-size" title={strings.sizeNote}
+      >{size}<span class="sr">{` (${strings.sizeNote})`}</span></span
+    >
     {#if edited}
       <button class="prompt-restore" type="button" onclick={() => (value = original)}
         >{strings.restore}</button

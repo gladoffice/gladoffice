@@ -530,4 +530,9 @@ export const he = {
   appDocsFileTooComplex:
     'הקובץ מורכב מדי לפתיחה: קינון עמוק מדי, יותר מדי רכיבים או קריאה ממושכת מדי.',
   appDocsPartTooLarge: 'לא ניתן לפתוח את הקובץ: אחד מחלקיו גדול מ-{limit} MB.',
+  appExportEpub: 'EPUB (.epub)',
+  appExportingEpub: 'מייצא EPUB…',
+  appExportedEpub: 'EPUB יוצא: {path}',
+  appExportEpubCanceled: 'ייצוא ה-EPUB בוטל',
+  appExportEpubFailed: 'ייצוא EPUB נכשל: {error}',
 } satisfies Record<keyof typeof zh, string>

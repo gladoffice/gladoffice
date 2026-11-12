@@ -3,6 +3,7 @@
 // (docs/spec/picture-editor.md, Code layout). The packs (`src/packs/`) add tools, commands
 // and panels through these types without touching `PictureEditor.svelte`.
 import type { Component } from 'svelte'
+import type { TextBox } from '../text/commit'
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import type { Pixels } from '../pixels'
@@ -93,7 +94,7 @@ export interface ToolContext {
   t(key: Key, params?: Record<string, string | number>): string
   /** the visible picture, flattened */
   snapshot(): Pixels
-  /** a colour as [r, g, b], 0–255 */
+  /** a colour as [r, g, b], 0–255; grey (its luma) while a layer mask is the paint target */
   rgb(which: keyof Colors): [number, number, number]
   /** opens a dialog beside the canvas (one at a time); it gets `ctx`, `close` and `props` */
   dialog<P extends Record<string, unknown>>(component: Component<DialogProps & P, DialogExports>, props: P): void
@@ -103,6 +104,16 @@ export interface ToolContext {
   readonly lang?: string
   /** chooses a tool, as its rail button does (Insert from picture library chooses Move); the editor always gives it */
   chooseTool?(id: ToolId): void
+  /**
+   * Starts a mode (Liquify's full-canvas mode, Move's Warp): `handler` takes the canvas, the
+   * options bar and the keys until Enter (its `commit`) or Escape (its `cancel`) ends it, or
+   * it calls `exitMode`; meanwhile no other tool can be chosen. The editor always gives it.
+   */
+  enterMode?(handler: ToolHandler): void
+  /** ends the current mode (the active tool's handler takes over again) */
+  exitMode?(): void
+  /** remembers the filter just applied, with its values: Ctrl/⌘+Alt+F runs `run` again; the editor always gives it */
+  setLastFilter?(run: (ctx: ToolContext) => void | Promise<void>): void
 }
 
 /**
@@ -147,11 +158,17 @@ export interface ToolOptionsProps {
 /** makes a tool's handler for one editor (each editor has its own) */
 export type ToolFactory = (ctx: ToolContext) => ToolHandler
 
-/** a row in the Select or Image menu, with its shortcut in the key table */
+/**
+ * A row in the Select, Image or Filter menu (the Filter menu shows once it has one), with its
+ * shortcut in the key table; a 'layer' command has no menu row, only its keys (in the Layers
+ * section of the shortcuts list).
+ */
 export interface CommandDef {
   id: string
   name: Key
-  menu: 'select' | 'image'
+  menu: 'select' | 'image' | 'filter' | 'layer'
+  /** it opens a dialog: its menu row shows "…" after the name */
+  dialog?: boolean
   /** its keys (`src/keys.ts` notation, e.g. 'Mod+M'); the first one shows in the menu */
   shortcut?: readonly string[]
   /** false greys the row out (and the keys do nothing) */
@@ -166,9 +183,38 @@ export interface PanelDef {
   component: Component<{ ctx: ToolContext }>
 }
 
+/**
+ * A sub-mode of a tool (Move → Warp): a button with its name in that tool's options bar (and
+ * its keys) loads the mode's handler and starts it as `ToolContext.enterMode` does.
+ */
+export interface ModeDef {
+  id: string
+  name: Key
+  tool: ToolId
+  shortcut?: readonly string[]
+  load(): Promise<ToolFactory>
+}
+
+/** the props of a pack's extra options for a tool (`OptionsDef`) */
+export interface ExtraOptionsProps {
+  ctx: ToolContext
+  /** the tool's handler (null for the editor's own tools, such as Text) */
+  handler: ToolHandler | null
+  /** the Text tool's box (its extra settings and style), read by `src/text/commit.ts` */
+  text: TextBox
+}
+
+/** a pack's extra fields after a tool's own in the options bar, loaded when the tool is first chosen */
+export interface OptionsDef {
+  tool: ToolId
+  load(): Promise<Component<ExtraOptionsProps>>
+}
+
 /** what a pack adds */
 export interface Pack {
   tools: readonly ToolDef[]
   commands: readonly CommandDef[]
   panels: readonly PanelDef[]
+  modes?: readonly ModeDef[]
+  options?: readonly OptionsDef[]
 }

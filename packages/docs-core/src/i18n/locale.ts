@@ -3,7 +3,7 @@
 import { format, platformShortcuts, type Lang, type Params } from '@gladoffice/i18n'
 import { en as aiEn } from './ai/en'
 import type { zh as aiZh } from './ai/zh'
-import { en as appEn, englishOnly } from './app/en'
+import { en as appEn } from './app/en'
 import type { zh as appZh } from './app/zh'
 import { en as ribbonEn } from './ribbon/en'
 import type { zh as ribbonZh } from './ribbon/zh'
@@ -18,7 +18,6 @@ export type StringKey =
   | keyof typeof tableStrings.zh
   | keyof typeof editorStrings.zh
   | keyof typeof aiZh
-  | keyof typeof englishOnly
 export type TFunc = (key: StringKey, params?: Params) => string
 
 /**
@@ -27,7 +26,6 @@ export type TFunc = (key: StringKey, params?: Params) => string
  * table tables stay bundled in every language.
  */
 const english: Dictionary = {
-  ...englishOnly,
   ...appEn,
   ...ribbonEn,
   ...tableStrings.en,

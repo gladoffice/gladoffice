@@ -11,6 +11,7 @@ export const library: Pack = {
       id: 'libraryInsert',
       name: 'libraryInsert',
       menu: 'image',
+      dialog: true,
       run: async (ctx) => (await import('../library/actions')).insertFromLibrary(ctx),
     },
   ],

@@ -7,6 +7,7 @@
     ArrowLeftRight,
     ArrowUp,
     ChevronDown,
+    Contrast,
     Copy,
     Eye,
     EyeOff,
@@ -16,6 +17,7 @@
     Keyboard,
     Merge,
     Plus,
+    RectangleCircle,
     RotateCcw,
     RotateCw,
     Scissors,
@@ -29,7 +31,8 @@
   import { eventKey, findRow, formatCombo, keyTable, type KeyRow } from './keys'
   import { PACKS } from './packs'
   import { Smoother, Stroke } from './paint'
-  import { blank, fitInto, flattenBox, type Pixels } from './pixels'
+  import { BLEND_MODES, blank, fitInto, type BlendMode, type Pixels } from './pixels'
+  import type { TextBox } from './text/commit'
   import {
     bounds,
     clearSelected,
@@ -50,6 +53,9 @@
     CommandDef,
     DialogExports,
     DialogProps,
+    ExtraOptionsProps,
+    ModeDef,
+    OptionsDef,
     Pack,
     ToolContext,
     ToolHandler,
@@ -117,7 +123,10 @@
   const toolDefs = new Map<ToolId, ToolDef>(rail.flatMap((g) => g.tools.map((def) => [def.id, def] as const)))
   const commands: CommandDef[] = added.flatMap((pack) => pack.commands)
   const panels = added.flatMap((pack) => pack.panels)
-  const keyRows = keyTable(rail, commands)
+  const modes: ModeDef[] = added.flatMap((pack) => pack.modes ?? [])
+  const extraOptions: OptionsDef[] = added.flatMap((pack) => pack.options ?? [])
+  const hasFilters = commands.some((c) => c.menu === 'filter')
+  const keyRows = keyTable(rail, commands, modes)
   /** a row's first key as this platform writes it, for tooltips and menus */
   const keyHint = (id: string) => {
     const row = keyRows.find((r) => r.id === id)
@@ -168,7 +177,7 @@
     const x1 = Math.min(doc.width, Math.ceil(box[2]))
     const y1 = Math.min(doc.height, Math.ceil(box[3]))
     if (x0 >= x1 || y0 >= y1) return
-    const part = flattenBox(doc.layers, doc.width, [x0, y0, x1, y1])
+    const part = doc.flattenBox([x0, y0, x1, y1])
     compositeCtx.putImageData(new ImageData(part.data as Uint8ClampedArray<ArrayBuffer>, part.width, part.height), x0, y0)
     draw()
   }
@@ -426,7 +435,7 @@
   ]
   /** Alt+Backspace and Ctrl+Backspace: the selection (or the layer) filled with a colour */
   const fillWith = (which: 'foreground' | 'background') =>
-    doc.edit('stepFill', (p) => fillSelected(p, doc.selection, hexRgb(colors[which])))
+    doc.edit('stepFill', (p) => fillSelected(p, doc.selection, ctx.rgb(which)))
   const layerViaCopy = () =>
     doc.addLayer(copySelected(doc.layer.pixels, doc.selection), t('layerName', { n: doc.layers.length + 1 }), 'layerViaCopy')
 
@@ -459,7 +468,13 @@
     },
     t,
     snapshot: () => doc.flatten(),
-    rgb: (which) => hexRgb(colors[which]),
+    rgb: (which) => {
+      const c = hexRgb(colors[which])
+      if (doc.layer === doc.layers[doc.active]) return c
+      // a layer mask is painted in greys
+      const grey = Math.round(0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2])
+      return [grey, grey, grey]
+    },
     dialog: (component, props) => {
       dialog = { component: component as unknown as DialogComponent, props }
     },
@@ -469,6 +484,11 @@
       return code
     },
     chooseTool: (id) => void choose(id),
+    enterMode,
+    exitMode,
+    setLastFilter: (run) => {
+      lastFilter = run
+    },
   }
   /** opens a dialog beside the canvas from outside the editor (the Picture tab's File menu) */
   export const openDialog: ToolContext['dialog'] = (component, props) => ctx.dialog(component, props)
@@ -585,6 +605,10 @@
     }
     if (tool === 'picker') return pick(px, py, e.altKey ? 'background' : 'foreground')
     if (e.altKey && (tool === 'brush' || tool === 'eraser')) return pick(px, py)
+    if (doc.layer.kind && ['brush', 'eraser', 'smudge', 'move'].includes(tool)) {
+      notice = t('noPixels')
+      return
+    }
     if (tool === 'brush' || tool === 'eraser' || tool === 'smudge') {
       const edit = doc.begin(tool)
       const s = new Stroke(doc.layer.pixels, edit, {
@@ -592,7 +616,7 @@
         size: brush.size,
         opacity: brush.opacity / 100,
         hardness: brush.hardness / 100,
-        color: hexRgb(colors.foreground),
+        color: ctx.rgb('foreground'),
         strength: brush.strength / 100,
         mask: doc.selection,
       })
@@ -798,30 +822,21 @@
   // ---- text ----
   let text = $state<{ x: number; y: number; value: string } | null>(null)
   let textArea = $state<HTMLTextAreaElement>()
+  /** what a pack's Text options add (src/text/commit.ts) */
+  const textBox = $state<TextBox>({ extra: {}, css: '' })
+  const textCommit = () => import('./text/commit')
   function startText(px: number, py: number) {
     text = { x: px, y: py, value: '' }
+    // the commit's module is ready by the time the text is committed
+    void textCommit()
     requestAnimationFrame(() => textArea?.focus())
   }
   async function commitText() {
     const current = text
     text = null
     if (!current || !current.value.trim()) return
-    const css = `${bold ? 'bold ' : ''}${fontSize}px "${font}"`
-    try {
-      await document.fonts?.load(css, current.value)
-    } catch {
-      // the font is drawn with what the device has
-    }
-    const c = document.createElement('canvas')
-    c.width = doc.width
-    c.height = doc.height
-    const ctx2d = c.getContext('2d', { willReadFrequently: true })!
-    ctx2d.font = css
-    ctx2d.fillStyle = colors.foreground
-    ctx2d.textBaseline = 'top'
-    current.value.split('\n').forEach((line, i) => ctx2d.fillText(line, current.x, current.y + i * fontSize * 1.25))
-    const pixels = { width: doc.width, height: doc.height, data: ctx2d.getImageData(0, 0, doc.width, doc.height).data }
-    doc.addLayer(pixels, current.value.trim().split('\n')[0]!.slice(0, 32), 'text')
+    const spec = { ...current, font, size: fontSize, bold, color: colors.foreground, box: $state.snapshot(textBox) }
+    await (await textCommit()).commitText(ctx, spec)
   }
 
   // ---- transform (the Move tool) ----
@@ -890,20 +905,100 @@
     return true
   }
 
+  // ---- modes (Liquify's full-canvas mode, Move's Warp) ----
+  /** the mode under way, which has taken the canvas from the tool's own handler */
+  let mode = $state.raw<{ handler: ToolHandler; saved: ToolHandler | null } | null>(null)
+  function enterMode(next: ToolHandler) {
+    exitMode()
+    if (text) void commitText()
+    commitTransform()
+    mode = { handler: next, saved: handler }
+    handler = next
+    next.activate?.()
+    draw()
+  }
+  function exitMode() {
+    if (!mode) return
+    const { handler: ended, saved } = mode
+    mode = null
+    ended.deactivate?.()
+    handler = saved
+    draw()
+  }
+  /** a tool's mode button or keys: chooses the tool, then loads and starts the mode */
+  async function startMode(def: ModeDef) {
+    if (mode) return
+    if (tool !== def.tool) await choose(def.tool)
+    if (tool !== def.tool) return
+    commitTransform()
+    busy = true
+    try {
+      enterMode((await def.load())(ctx))
+    } finally {
+      busy = false
+    }
+  }
+  /** the last filter applied, which Ctrl/⌘+Alt+F runs again */
+  let lastFilter: ((ctx: ToolContext) => void | Promise<void>) | null = null
+
+  // ---- the layer model (src/layers/, loaded when a document first needs it) ----
+  type LayersPanelComponent = Component<{ ctx: ToolContext; onSelect: (index: number, target: 'pixels' | 'mask') => void }>
+  let LayersPanel = $state.raw<LayersPanelComponent | null>(null)
+  async function layersModel() {
+    const model = await import('./layers/model')
+    model.install(doc)
+    return model
+  }
+  $effect(() => {
+    void version
+    if (LayersPanel || !doc.advanced) return
+    void Promise.all([layersModel(), import('./layers/LayersPanel.svelte')]).then(([, panel]) => {
+      LayersPanel = panel.default as unknown as LayersPanelComponent
+      recomposite()
+    })
+  })
+  function selectLayer(index: number, target: 'pixels' | 'mask' = 'pixels') {
+    doc.active = index
+    doc.target = target
+    version++
+  }
+  /** Ctrl/⌘-click on a layer in the simple list: its alpha as the selection */
+  function layerSelection(index: number) {
+    const layer = doc.layers[index]
+    if (!layer || layer.kind) return
+    const mask = new Uint8Array(doc.width * doc.height)
+    for (let p = 0; p < mask.length; p++) mask[p] = layer.pixels.data[p * 4 + 3]!
+    setSelection(mask, true)
+  }
+  /** the adjustments for the New adjustment layer menu (loaded with it) */
+  let adjustments = $state.raw<readonly { id: string; name: Key }[]>([])
+  async function adjustmentMenu(button: HTMLElement) {
+    if (menu?.id === 'adjustment') return void (menu = null)
+    adjustments = (await import('./adjust/registry')).ADJUSTMENTS
+    openMenu('adjustment', button)
+  }
+  async function newAdjustmentLayer(id: string) {
+    await layersModel()
+    await (await import('./layers/adjustment.svelte')).newAdjustmentLayer(ctx, id)
+  }
+
   // ---- commands ----
   export function finishPending() {
     if (text) void commitText()
     commitTransform()
     handler?.commit?.()
+    exitMode()
   }
   export function undo() {
     cancelTransform()
     handler?.cancel?.()
+    exitMode()
     doc.undo()
   }
   export function redo() {
     cancelTransform()
     handler?.cancel?.()
+    exitMode()
     doc.redo()
   }
 
@@ -939,7 +1034,7 @@
   let leaving = false
   async function choose(next: ToolId) {
     const def = toolDefs.get(next)
-    if (!def || leaving) return
+    if (!def || leaving || mode) return
     if (next !== tool && handler?.canLeave) {
       leaving = true
       try {
@@ -1001,6 +1096,11 @@
 
   /** Enter: what is under way is finished */
   function commitKey(): boolean {
+    if (mode) {
+      mode.handler.commit?.()
+      exitMode()
+      return true
+    }
     if (handler?.commit?.()) return true
     if (moving) {
       commitTransform()
@@ -1062,6 +1162,10 @@
     undo,
     redo,
     stepBackward: undo,
+    repeatFilter: () => {
+      if (!lastFilter) return false
+      void lastFilter(ctx)
+    },
   }
 
   function act(row: KeyRow, e: KeyboardEvent): boolean {
@@ -1074,6 +1178,10 @@
       const g = rail.find((x) => x.group.letter === eventKey(e))!
       const tools = g.tools
       void choose(tools[(tools.indexOf(shownTool(g)) + 1) % tools.length]!.id)
+      return true
+    }
+    if (row.id.startsWith('mode:')) {
+      void startMode(modes.find((m) => `mode:${m.id}` === row.id)!)
       return true
     }
     if (row.id.startsWith('command:')) {
@@ -1147,6 +1255,11 @@
       closeDialog('cancel')
       return true
     }
+    if (mode) {
+      mode.handler.cancel?.()
+      exitMode()
+      return true
+    }
     if (handler?.cancel?.()) {
       draw()
       return true
@@ -1169,7 +1282,8 @@
 
   // ---- the rail's flyouts and the options bar's menus ----
   let flyout = $state.raw<{ group: RailGroup; x: number; y: number } | null>(null)
-  let menu = $state.raw<{ id: 'select' | 'image'; x: number; y: number } | null>(null)
+  type MenuId = 'select' | 'image' | 'filter' | 'adjustment'
+  let menu = $state.raw<{ id: MenuId; x: number; y: number } | null>(null)
   let popup = $state<HTMLDivElement>()
   let shortcutsOpen = $state(false)
   let press: { timer: ReturnType<typeof setTimeout>; fired: boolean } | null = null
@@ -1183,7 +1297,7 @@
     menu = null
     flyout = { group, x: r.right + 4, y: r.top }
   }
-  function openMenu(id: 'select' | 'image', button: HTMLElement) {
+  function openMenu(id: MenuId, button: HTMLElement) {
     if (menu?.id === id) return void (menu = null)
     const r = button.getBoundingClientRect()
     flyout = null
@@ -1249,6 +1363,23 @@
     void version
     return doc.active
   })
+  const advanced = $derived.by(() => {
+    void version
+    return doc.advanced
+  })
+  /** the active layer's fields (read here: the layers are plain objects) */
+  const activeLayer = $derived.by(() => {
+    void version
+    const layer = doc.layers[doc.active]
+    return { blend: layer?.blend, group: layer?.kind === 'group', mask: Boolean(layer?.mask) }
+  })
+  /** the extra options packs add to the active tool, loaded when it is first chosen */
+  let extras = $state.raw(new Map<OptionsDef, Component<ExtraOptionsProps>>())
+  $effect(() => {
+    for (const def of extraOptions)
+      if (def.tool === tool && !extras.has(def))
+        void def.load().then((component) => (extras = new Map(extras).set(def, component)))
+  })
   const activeOpacity = $derived.by(() => {
     void version
     return Math.round((doc.layers[doc.active]?.opacity ?? 1) * 100)
@@ -1268,7 +1399,7 @@
   const zoomPercent = $derived(Math.round(view.zoom * 100))
   const textStyle = $derived(
     text
-      ? `left:${view.x + text.x * view.zoom}px;top:${view.y + text.y * view.zoom}px;font:${bold ? 'bold ' : ''}${fontSize * view.zoom}px "${font}";color:${colors.foreground}`
+      ? `left:${view.x + text.x * view.zoom}px;top:${view.y + text.y * view.zoom}px;font:${bold ? 'bold ' : ''}${fontSize * view.zoom}px "${font}";color:${colors.foreground};${textBox.css}`
       : '',
   )
 </script>
@@ -1319,6 +1450,18 @@
     {:else if tool === 'contentAwareFill'}
       <button type="button" class="pe-text-button" onclick={() => contentAwareFill()} disabled={busy || !hasSelection} data-pe-fill>{t('fillSelection')}</button>
     {/if}
+    {#if !mode}
+      {#each extraOptions as def (def)}
+        {@const Extra = def.tool === tool ? extras.get(def) : undefined}
+        {#if Extra}<Extra {ctx} {handler} text={textBox} />{/if}
+      {/each}
+      {#each modes as def (def.id)}
+        {#if def.tool === tool}
+          {@const keys = def.shortcut?.[0] ? ` (${formatCombo(def.shortcut[0], IS_MAC)})` : ''}
+          <button type="button" class="pe-text-button" title={`${t(def.name)}${keys}`} onclick={() => void startMode(def)} data-pe-mode={def.id}>{t(def.name)}</button>
+        {/if}
+      {/each}
+    {/if}
     <span class="pe-spacer"></span>
     <button
       type="button"
@@ -1336,6 +1479,16 @@
       onclick={(e) => openMenu('image', e.currentTarget)}
       data-pe-image-menu>{t('imageMenu')} <Icon icon={ChevronDown} size={12} /></button
     >
+    {#if hasFilters}
+      <button
+        type="button"
+        class="pe-text-button"
+        aria-haspopup="menu"
+        aria-expanded={menu?.id === 'filter'}
+        onclick={(e) => openMenu('filter', e.currentTarget)}
+        data-pe-filter-menu>{t('filterMenu')} <Icon icon={ChevronDown} size={12} /></button
+      >
+    {/if}
   </div>
   <div class="pe-body">
     <div class="pe-rail" role="toolbar" aria-orientation="vertical" aria-label={t('tools')}>
@@ -1434,6 +1587,9 @@
     </div>
     <aside class="pe-layers" aria-label={t('layers')}>
       <h3>{t('layers')}</h3>
+      {#if LayersPanel && advanced}
+        <LayersPanel {ctx} onSelect={selectLayer} />
+      {:else}
       <ul>
         {#each layersTopFirst as { layer, index } (layer.id)}
           <li class:pe-active={index === active} data-pe-layer={index}>
@@ -1449,14 +1605,29 @@
               type="button"
               class="pe-layer-name"
               aria-pressed={index === active}
-              onclick={() => {
-                doc.active = index
-                version++
-              }}>{index === 0 && layer.name === 'Background' ? t('background') : layer.name}</button
+              onclick={(e) => (e.ctrlKey || e.metaKey ? layerSelection(index) : selectLayer(index))}
+              >{index === 0 && layer.name === 'Background' ? t('background') : layer.name}</button
             >
           </li>
         {/each}
       </ul>
+      {/if}
+      <label class="pe-layer-opacity"
+        >{t('blendMode')}
+        <select
+          value={activeLayer.blend ?? (activeLayer.group ? 'passThrough' : 'normal')}
+          onchange={async (e) => {
+            const value = (e.currentTarget as HTMLSelectElement).value as BlendMode | 'passThrough'
+            ;(await layersModel()).setBlend(doc, doc.active, value)
+          }}
+          data-pe-blend
+        >
+          {#if activeLayer.group}<option value="passThrough">{t('blendPassThrough')}</option>{/if}
+          {#each BLEND_MODES as blendMode (blendMode)}
+            <option value={blendMode}>{t(`blend${blendMode[0]!.toUpperCase()}${blendMode.slice(1)}` as Key)}</option>
+          {/each}
+        </select></label
+      >
       <label class="pe-layer-opacity"
         >{t('opacity')}
         <input
@@ -1476,6 +1647,8 @@
         <button type="button" aria-label={t('moveUp')} title={t('moveUp')} onclick={() => doc.moveLayer(doc.active, doc.active + 1)}><Icon icon={ArrowUp} size={14} /></button>
         <button type="button" aria-label={t('moveDown')} title={t('moveDown')} onclick={() => doc.moveLayer(doc.active, doc.active - 1)}><Icon icon={ArrowDown} size={14} /></button>
         <button type="button" aria-label={t('mergeDown')} title={`${t('mergeDown')} (${keyHint('mergeDown')})`} onclick={() => doc.mergeDown()} disabled={active < 1}><Icon icon={Merge} size={14} /></button>
+        <button type="button" aria-label={t('addMask')} title={t('addMask')} onclick={async () => (await layersModel()).addMask(doc)} disabled={activeLayer.mask} data-pe-add-mask><Icon icon={RectangleCircle} size={14} /></button>
+        <button type="button" aria-label={t('newAdjustmentLayer')} title={t('newAdjustmentLayer')} aria-haspopup="menu" aria-expanded={menu?.id === 'adjustment'} onclick={(e) => void adjustmentMenu(e.currentTarget)} data-pe-new-adjustment><Icon icon={Contrast} size={14} /></button>
         <button type="button" aria-label={t('deleteLayer')} title={t('deleteLayer')} onclick={() => doc.removeLayer()} disabled={layersTopFirst.length < 2}><Icon icon={Trash2} size={14} /></button>
       </div>
       {#each panels as panel (panel.id)}
@@ -1514,7 +1687,8 @@
     </div>
   {/if}
   {#if menu}
-    <div class="pe-popup" role="menu" aria-label={t(menu.id === 'select' ? 'selectMenu' : 'imageMenu')} style:left="{menu.x}px" style:top="{menu.y}px" bind:this={popup} data-pe-menu={menu.id}>
+    {@const menuName = ({ select: 'selectMenu', image: 'imageMenu', filter: 'filterMenu', adjustment: 'newAdjustmentLayer' } as const)[menu.id]}
+    <div class="pe-popup" role="menu" aria-label={t(menuName)} style:left="{menu.x}px" style:top="{menu.y}px" bind:this={popup} data-pe-menu={menu.id}>
       {#snippet row(label: string, keys: string, run: () => void, disabled = false, mark = '')}
         <button
           type="button"
@@ -1543,7 +1717,7 @@
       {/if}
       {#each commands.filter((c) => c.menu === menu!.id) as command (command.id)}
         {@render row(
-          t(command.name),
+          command.dialog ? `${t(command.name)}…` : t(command.name),
           command.shortcut?.[0] ? formatCombo(command.shortcut[0], IS_MAC) : '',
           () => runCommand(command),
           commandsOff.has(command.id),
@@ -1552,6 +1726,11 @@
       {/each}
       {#if menu.id === 'image'}
         {@render row(t('removeBackground'), '', () => void removeBackground(), busy, 'data-pe-remove-background')}
+      {/if}
+      {#if menu.id === 'adjustment'}
+        {#each adjustments as adjustment (adjustment.id)}
+          {@render row(t(adjustment.name), '', () => void newAdjustmentLayer(adjustment.id), false, `data-pe-adjustment-${adjustment.id}`)}
+        {/each}
       {/if}
     </div>
   {/if}

@@ -42,11 +42,15 @@
   const chosenFormat = $derived(
     dialogs.saveFormat?.formats.find((format) => format.id === dialogs.saveFormat?.selected),
   )
-  // Shell labels name the types editors write today; another type shows its extension.
-  const formatLabel = (format: SaveFormat) =>
-    `saveFormat_${format.id}` in en
+  // Shell labels name the types editors write today, a kind's own first (the Video viewer's
+  // animated GIF is not the picture editor's layered one); another type shows its extension.
+  const formatLabel = (format: SaveFormat) => {
+    const own = `saveFormat_${dialogs.saveFormat?.kind}_${format.id}`
+    if (own in en) return t(own as ShellKey)
+    return `saveFormat_${format.id}` in en
       ? t(`saveFormat_${format.id}` as ShellKey)
       : `.${format.extensions[0]}`
+  }
   const notices = {
     macros: 'saveFormatNoticeMacros',
     lossy: 'saveFormatNoticeLossy',

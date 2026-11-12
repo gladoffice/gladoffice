@@ -6,7 +6,7 @@
   import type { Snippet } from 'svelte'
   import type { Key } from '../i18n'
   import type { ToolContext } from '../tools/context'
-  import type { Session } from './session.svelte'
+  import type { AdjustSession } from './registry'
 
   let {
     ctx,
@@ -18,7 +18,7 @@
     children,
   }: {
     ctx: ToolContext
-    session: Session
+    session: AdjustSession
     title: Key
     reset: () => void
     ok: () => void

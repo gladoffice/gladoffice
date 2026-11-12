@@ -696,6 +696,7 @@
       onSaveImageAs={vm.saveImageAs}
       onRemoveBackground={() => vm.ribbonActionsRef.current.removeBackground?.()}
       onEditPicture={() => vm.ribbonActionsRef.current.editPicture?.()}
+      onEditPictureInTab={vm.ribbonActionsRef.current.editPictureInTab}
       onAiPreset={vm.ribbonActions.onAiPreset}
       onRestartNumbering={vm.restartNumbering}
       onContinueNumbering={vm.continueNumbering}

@@ -533,4 +533,9 @@ export const ar = {
   appDocsFileTooComplex:
     'الملف معقّد جدًا لفتحه: تداخل عميق جدًا أو عناصر كثيرة جدًا أو قراءة تستغرق وقتًا طويلًا.',
   appDocsPartTooLarge: 'لا يمكن فتح الملف: أحد أجزائه أكبر من {limit} م.ب.',
+  appExportEpub: 'EPUB (.epub)',
+  appExportingEpub: 'جارٍ تصدير EPUB…',
+  appExportedEpub: 'تم تصدير EPUB: {path}',
+  appExportEpubCanceled: 'تم إلغاء تصدير EPUB',
+  appExportEpubFailed: 'فشل تصدير EPUB: {error}',
 } satisfies Record<keyof typeof zh, string>
