@@ -426,6 +426,18 @@ floor ceil round sqrt pow sin cos tan atan2 clamp lerp` with the constant `pi`
 - **CSG** uses `three-bvh-csg` with `three-mesh-bvh` (both MIT), imported only when a
   recipe has a `csg` part, so they are in nobody's first open. The result's T-junctions
   (vertices on a neighbour's edge) are split so it is a closed mesh.
+  `three-bvh-csg` 0.0.18 has no `exports`, so Node would load its UMD `main`, which
+  requires three's deprecated CommonJS entry (a `THREE_CJS_DEPRECATED` warning, and in
+  the CLI bundle a CommonJS-wrapped three that esbuild cannot tree-shake: the `model3d`
+  chunks were 3.3 MB instead of 2.1 MB). The CLI's esbuild options and the vitest
+  configs of `packages/scene3d-core` and `packages/cli` alias it to its ES source
+  (`three-bvh-csg/src/index.js`, its `module` entry), so it imports the one three the
+  core uses. Acceptance: `CSG runs on the same three module as the document`
+  (`packages/scene3d-core/tests/io-node-three.test.ts`), `CSG is bundled on the same three
+module as the document` (`packages/cli/tests/model3d-bundle.test.ts`). Every CSG still
+  logs three-mesh-bvh's deprecation of `maxLeafSize`, which `three-bvh-csg`'s own `Brush`
+  passes (not an option of ours); it goes when an upstream release passes
+  `targetLeafSize`.
 - **Limits and errors:** 2,000 parts after repeats, repeat count 500, nesting depth 16,
   200,000 triangles, expression length 200 characters. An error names the path of the
   part (`parts[1].part.size[0]`) and the reason, so the AI can fix its recipe. A value
