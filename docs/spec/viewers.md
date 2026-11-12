@@ -145,8 +145,11 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
   "Other viewers", a Back to Home link, and a grid of the eight viewers in the table's
   order, each a button with its tile, its name and the extensions it opens (lower case,
   as on the format bubbles). Choosing one asks for a file with that viewer's extensions
-  and opens it in that viewer's tab. Nothing else is on the page. It is keyboard reachable
-  in order, works from 320 px wide, and follows the theme and the language live.
+  and opens it in that viewer's tab. After the grid one tool button, **Batch convert
+  pictures**, opens the Picture editor's Batch convert dialog in a modal over the page
+  (conversions.md, 4; loaded on the click, no Picture tab). Nothing else is on the page.
+  It is keyboard reachable in order, works from 320 px wide, and follows the theme and the
+  language live.
 - **Routing.** Open, a drop, a recent file, the PWA file handler and a deep link send a
   file straight to its viewer by extension (`kindForFile`), never through the Other
   viewers page. The viewers' extensions leave `binaryExtensions`' "not openable" set where

@@ -75,6 +75,7 @@ export default {
   description_viewers:
     'الكتب الإلكترونية والأرشيفات والخطوط والبريد الإلكتروني والتقاويم ودفاتر الملاحظات والفيديو والنماذج ثلاثية الأبعاد',
   backToHome: 'العودة إلى الرئيسية',
+  viewersBatchPictures: 'Batch convert pictures',
   musicLibrary: 'مكتبة الموسيقى',
   musicLibraryLoadFailed: 'تعذر تحميل مكتبة الموسيقى: {error}',
   untitled_docs: 'مستند بلا عنوان',
