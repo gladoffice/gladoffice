@@ -526,13 +526,17 @@ model opens.
   (on) and axes (off) on and off; the model's size, triangles and vertices (distinct
   positions). These buttons sit in the File row. The background and grid take the
   theme's tokens and follow a theme change.
-- **Save As** GLB, OBJ and STL (three.js exporters, each loaded on its Save As).
+- **Save As** GLB, OBJ and STL (three.js exporters, each loaded on its Save As). The
+  model is written as loaded, with its own materials, whatever the view shows: the
+  wireframe, grid, axes, light rig and helpers belong to the view and never reach a saved
+  file (a wireframe material would make the GLB exporter write lines).
 
 Format ids: `glb`, `obj`, `stl`.
 
 Acceptance (`packages/viewer-model/tests/`): `an STL and an OBJ give their triangle
 counts`, `a glTF naming outside files reports them and fetches nothing`, `Save As STL
-reads back with the same triangles`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
+reads back with the same triangles`, `Save As with the wireframe on writes the model as
+loaded`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
 and saves as STL`.
 
 ## More formats in the existing editors
