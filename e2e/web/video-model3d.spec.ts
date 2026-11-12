@@ -72,7 +72,10 @@ test("a 3D model in a video plays its animation and the exported MP4's frames ch
   const before = await model.screenshot()
   await timeline.getByRole('button', { name: 'Play', exact: true }).click()
   await expect.poll(async () => (await model.screenshot()).equals(before)).toBe(false)
-  await timeline.getByRole('button', { name: 'Pause', exact: true }).click()
+  // the 2 s scene plays to its end and stops by itself
+  await expect(timeline.getByRole('button', { name: 'Play', exact: true })).toBeVisible({
+    timeout: 10_000,
+  })
 
   // the export: MP4, 720p
   await frame.locator('.gladoffice-file-menu-trigger').click()
