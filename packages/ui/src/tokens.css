@@ -221,6 +221,11 @@ html {
   --kind-audio-accent: #007e8a;
   --kind-audio-accent-hover: #006064;
   --kind-audio-on-accent: #ffffff;
+  /* Video (video.md, 2): proposed 2026-11-12, for the owner to confirm */
+  --kind-video: #4f52e5;
+  --kind-video-accent: #4347d9;
+  --kind-video-accent-hover: #3337b8;
+  --kind-video-on-accent: #ffffff;
 
   /* Music feedback on its fixed white score paper. */
   --music-select: rgb(25 113 194 / 22%);
@@ -349,6 +354,9 @@ html {
   --kind-audio-accent: #4dd0e1;
   --kind-audio-accent-hover: #80deea;
   --kind-audio-on-accent: #18191d;
+  --kind-video-accent: #9fa5ff;
+  --kind-video-accent-hover: #b9bdff;
+  --kind-video-on-accent: #18191d;
   --music-select: rgb(25 113 194 / 28%);
   --music-select-edge: #1864ab;
   --music-cursor: #c2410c;
@@ -458,6 +466,9 @@ html {
     --kind-audio-accent: #4dd0e1;
     --kind-audio-accent-hover: #80deea;
     --kind-audio-on-accent: #18191d;
+    --kind-video-accent: #9fa5ff;
+    --kind-video-accent-hover: #b9bdff;
+    --kind-video-on-accent: #18191d;
     --music-select: rgb(25 113 194 / 28%);
     --music-select-edge: #1864ab;
     --music-cursor: #c2410c;
