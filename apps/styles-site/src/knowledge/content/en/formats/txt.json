@@ -105,6 +105,16 @@
         "apps/web/src/file-kind.ts editors code",
         "docs/spec/conversions.md §1"
       ]
+    },
+    {
+      "app": "doc",
+      "text": "Through File › Open with › Document: each line becomes a paragraph, and Save writes plain text again in the file's encoding and line endings. Formatting cannot be saved in a `.txt` file; File › Save As… can write `.docx` instead.",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices text",
+        "docs/spec/conversions.md › 8. PDF (.txt → Open with Docs)",
+        "apps/docs/src/web/text-format-adapter.ts createTextFormatAdapter (plain-text-formatting)",
+        "apps/docs/src/web/save-as.ts docsSaveFormats"
+      ]
     }
   ],
   "compare": {

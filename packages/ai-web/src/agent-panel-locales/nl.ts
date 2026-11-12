@@ -103,6 +103,7 @@ export default {
   confirmDeleteLines: 'Regels verwijderen of vervangen: {count}',
   confirmDeleteBars: 'Maten verwijderen of leegmaken: {count}',
   confirmDeleteElements: 'Elementen verwijderen: {count}',
+  confirmDeleteSeconds: 'Delete or cut seconds of sound: {count}',
   confirmReplaceDocument: 'Alle inhoud van het document vervangen',
   confirmRedact:
     'Inhoud weglakken. Weggelakte tekst kan niet worden hersteld uit het opgeslagen bestand.',

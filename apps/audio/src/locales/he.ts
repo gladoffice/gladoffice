@@ -71,4 +71,6 @@ export default {
   working: 'מעבד…',
   cannotDecode: 'דפדפן זה אינו יכול לפענח את {name}.',
   noMicrophone: 'המיקרופון אינו זמין.',
+  aiEdited: 'Edited the sound ({count} operations)',
+  aiEditRejected: 'Sound edit rejected',
 } satisfies Record<keyof typeof en, string>

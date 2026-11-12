@@ -100,6 +100,7 @@ export default {
   confirmDeleteLines: 'מחיקה או החלפה של שורות: {count}',
   confirmDeleteBars: 'מחיקה או ריקון של תיבות: {count}',
   confirmDeleteElements: 'מחיקת אלמנטים: {count}',
+  confirmDeleteSeconds: 'Delete or cut seconds of sound: {count}',
   confirmReplaceDocument: 'החלפת כל תוכן המסמך',
   confirmRedact: 'השחרת תוכן. אי אפשר לשחזר טקסט מושחר מהקובץ השמור.',
   confirmDeletePagesNamed: 'מחיקת עמודים: {name}',

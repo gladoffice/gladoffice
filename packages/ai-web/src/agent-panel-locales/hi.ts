@@ -102,6 +102,7 @@ export default {
   confirmDeleteLines: 'लाइनें हटाएँ या बदलें: {count}',
   confirmDeleteBars: 'बार हटाएँ या खाली करें: {count}',
   confirmDeleteElements: 'तत्व हटाएँ: {count}',
+  confirmDeleteSeconds: 'Delete or cut seconds of sound: {count}',
   confirmReplaceDocument: 'दस्तावेज़ की पूरी सामग्री बदलें',
   confirmRedact:
     'सामग्री का रिडैक्शन। रिडैक्ट किया गया टेक्स्ट सहेजी गई फ़ाइल से वापस नहीं पाया जा सकता।',

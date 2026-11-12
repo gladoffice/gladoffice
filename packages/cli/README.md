@@ -89,6 +89,10 @@ gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a libra
 gladoffice image read photo.png [--section layers|selection|history|pixels]   # the picture as the picture editor's AI reads it (PNG, PSD, TIFF, TGA)
 gladoffice image apply photo.png --ops ops.json [--out edited.psd]   # its ops (`gladoffice guide image`) as one batch
 gladoffice convert song.gladmusic --to musicxml|mid|abc      # and score.musicxml|.mxl|.mid|.abc --to gladmusic
+gladoffice audio read voice.wav --json                        # tracks, loudness, quiet stretches (WAV or FLAC)
+gladoffice audio apply voice.wav --ops ops.json [--dry-run] [--out voice.flac] [--bits 24]   # the Audio editor's ops (`gladoffice guide audio`)
+gladoffice audio check voice.wav [--target -16] --json
+gladoffice audio render voice.wav --out voice.mp3 [--format wav|flac|mp3] [--bits 24]
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
@@ -135,6 +139,17 @@ from a repository checkout or `GLADOFFICE_MUSIC_LIBRARY`. `music search --sort` 
 (localized A–Z), `author` (A–Z), `length` (short to long) and `tempo` (slow to fast).
 MCP `music_library_search` accepts the same `sort` values. Classical pieces have
 editorial popularity scores from 0 to 100; generated originals have 0.
+
+### Sound (`.wav`, `.flac`)
+
+`audio read|apply|check|render` work on WAV and FLAC files with the Audio editor's
+document and ops (`guide audio`: edit, level, repair, time, tracks; times in
+seconds). `audio read` lists the tracks with their loudness, peak and quiet
+stretches, never the samples; `audio apply` runs one atomic batch and writes the
+mix back (`--out` with `.wav` or `.flac`); `audio check` reports clipping,
+loudness against `--target`, silence at the ends and DC offset; `audio render`
+writes the mix as WAV, FLAC or MP3. Other formats need the browser's decoders:
+open them in the app. MCP: `audio_read`, `audio_apply`, `audio_check`, `audio_render`.
 
 #### Music with Claude Code or Codex
 
@@ -265,7 +280,7 @@ pictures of the GladOffice picture library (a checkout after `bun run assets:fet
 their local paths, for `slides_apply` `addPicture` or an image `src` in `design_apply`,
 which also takes a path or a picture id and embeds the file. The op
 references are also resources (`gladoffice://guide/docs`, `…/sheets`,
-`…/slides`, `…/design`, `…/music`, `…/text`, `…/slides/design`, `…/slides/spec`). A new
+`…/slides`, `…/design`, `…/music`, `…/audio`, `…/text`, `…/slides/design`, `…/slides/spec`). A new
 deck goes through `deck_start`, `deck_page`, `deck_build` and `deck_replace`
 (`src/mcp/deck.ts`). `template_search`, `apply_template` and `write_content`
 are the template tools: write a presentation as content by role and lay it out

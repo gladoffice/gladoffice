@@ -12,10 +12,14 @@ type Mp3Codec = WebAssembly.Exports & {
   free_mp3: (handle: number) => void
 }
 
-export async function encodeMp3(buffer: StereoBuffer): Promise<Uint8Array> {
-  const response = await fetch(new URL('./rusty_mp3.wasm', import.meta.url))
-  if (!response.ok) throw new Error('Could not load the MP3 encoder. Try WAV export instead.')
-  const { instance } = await WebAssembly.instantiate(await response.arrayBuffer())
+/** `wasm`: the encoder's bytes where there is no fetch of a module URL (the CLI reads its file) */
+export async function encodeMp3(buffer: StereoBuffer, wasm?: BufferSource): Promise<Uint8Array> {
+  if (!wasm) {
+    const response = await fetch(new URL('./rusty_mp3.wasm', import.meta.url))
+    if (!response.ok) throw new Error('Could not load the MP3 encoder. Try WAV export instead.')
+    wasm = await response.arrayBuffer()
+  }
+  const { instance } = await WebAssembly.instantiate(wasm)
   const codec = instance.exports as Mp3Codec
   const count = buffer.left.length * 2
   const pcm = codec.alloc_pcm(count)

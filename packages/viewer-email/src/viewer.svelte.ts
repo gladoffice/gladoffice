@@ -100,6 +100,7 @@ export async function openEmail(file: OfficeFile, context: EditorContext): Promi
       return () => void unmount(app)
     },
     converters,
+    reader: () => import('./reader').then((m) => m.emailReader(message)),
     setLang: (lang) => void setLang(lang),
   }
 }

@@ -103,6 +103,7 @@ export default {
   confirmDeleteLines: 'Eliminar o reemplazar líneas: {count}',
   confirmDeleteBars: 'Eliminar o vaciar compases: {count}',
   confirmDeleteElements: 'Eliminar elementos: {count}',
+  confirmDeleteSeconds: 'Delete or cut seconds of sound: {count}',
   confirmReplaceDocument: 'Reemplazar todo el contenido del documento',
   confirmRedact:
     'Censurar contenido. El texto censurado no se puede recuperar del archivo guardado.',

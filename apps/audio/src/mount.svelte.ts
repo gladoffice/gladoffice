@@ -7,6 +7,7 @@ import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import { AudioDoc, mix } from '@gladoffice/audio-core'
 import AudioEditor from './AudioEditor.svelte'
+import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
 import { decodeAudio } from './decode'
 import { ACCEPT, availableFormats, encode, FORMATS, formatOf, type FormatId } from './formats'
@@ -82,6 +83,34 @@ export async function mountEditor(
   const app = mount(AudioEditor, { target: container, props })
   context.onTitle(name)
   if (converted) context.onDirty(true)
+  // only for a shell-minted mount session; the surface loads with the first agent call
+  const agent = context.agentSessionId
+    ? createLazyAudioAgentSurface(
+        controller,
+        context.agentHost?.readAttachment?.bind(context.agentHost),
+      )
+    : undefined
+
+  /** the mix in a Save As format, for the agent's export (written nowhere) */
+  async function exportAs(id: string): Promise<OfficeFile> {
+    const chosen = formats.find((f) => f.id === id) as (typeof FORMATS)[number] | undefined
+    if (!chosen) throw new Error(`Cannot export as ${id}`)
+    const bytes = await encode(
+      chosen.id,
+      mix(doc),
+      doc.sampleRate,
+      chosen.id === 'wav24' ? 24 : chosen.id === 'wav' ? 16 : bits,
+    )
+    return {
+      id: original?.id ?? untitledId,
+      name: chosen.extensions.includes(/\.([^.]+)$/.exec(name)?.[1]?.toLowerCase() ?? '')
+        ? name
+        : `${base(name)}.${chosen.extensions[0]}`,
+      bytes,
+      mimeType: chosen.mimeType,
+      lastModified: Date.now(),
+    }
+  }
 
   return {
     async save(options) {
@@ -102,6 +131,12 @@ export async function mountEditor(
       return { id: original?.id ?? untitledId, name, bytes, mimeType, lastModified: Date.now() }
     },
     saveFormats: () => formats,
+    exportFormats: () => formats,
+    exportAs,
+    ...(agent ? { agent } : {}),
+    setAi() {
+      // no AI controls of its own: the shell's dock offers the agent
+    },
     saved(file: OfficeFile) {
       original = file
       name = file.name
@@ -126,6 +161,7 @@ export async function mountEditor(
       controller.lang = code
     },
     dispose() {
+      agent?.dispose()
       controller.dispose()
       void unmount(app)
     },
