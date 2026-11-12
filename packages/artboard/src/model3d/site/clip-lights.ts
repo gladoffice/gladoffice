@@ -24,7 +24,7 @@ import {
 } from '@gladoffice/scene3d-core/view/rig'
 
 interface ClipLights {
-  /** the rig the clip adds (none when the GLB has lights of its own) */
+  /** the rig the clip adds to its scene (none when the GLB has lights of its own) */
   rig: Light[]
   /** places the rig's key light and fits the casting lights' shadows for this frame's camera */
   update(camera: Camera): void
@@ -42,8 +42,11 @@ function ownLights(root: Object3D): Light[] {
   return out
 }
 
-/** Sets up `root` (the clip's model) for drawing as core's stage does; add `rig` beside it. */
-export function clipLights(root: Object3D): ClipLights {
+/**
+ * Sets up `root` (the clip's model) for drawing as core's stage does, the rig added to
+ * `scene` only when there is one (an empty `add()` makes three.js log an error).
+ */
+export function clipLights(root: Object3D, scene: Object3D): ClipLights {
   root.traverse((o) => {
     if ((o as Mesh).isMesh) o.castShadow = o.receiveShadow = true
   })
@@ -58,6 +61,7 @@ export function clipLights(root: Object3D): ClipLights {
   const rig: Light[] = own.length
     ? []
     : neutralRig(new PerspectiveCamera(), new Sphere(new Vector3(), 1))
+  if (rig.length) scene.add(...rig)
   return {
     rig,
     update(camera) {

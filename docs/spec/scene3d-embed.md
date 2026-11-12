@@ -255,7 +255,8 @@ key on `beta`: `3D models`, `3D model`, `Insert 3D model`, `Turn`, `View`, `Rese
 library browser and its catalogue), of `packages/artboard/src/model3d/{draw,live,insert,linked}.ts`
 or of `packages/artboard/src/model3d/site/` in the initial shell or in the first open of
 `design` or `slides`. `model3dViewerChecks`: the website viewer is a worker-pipeline chunk
-of its own (never a page chunk), within 200 KiB Brotli.
+of its own (never a page chunk), within 200 KiB Brotli, holding one three.js (a second
+copy's objects are refused by the first's scene).
 
 ## Acceptance
 

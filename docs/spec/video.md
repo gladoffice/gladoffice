@@ -461,7 +461,7 @@ loads only when a composition is opened`.
     the composition with the exported websites' viewer and lights of its own. The 3D line
     lit the viewer as the clip (ad6e041df1); the cube now matches (0.00 %, SSIM 0.9988).
   - Known differences: (1) HyperFrames' renderer logs `THREE.Object3D.add: object not an
-    instance of THREE.Object3D` three times while it renders a 3D clip (the viewer adds
+instance of THREE.Object3D` three times while it renders a 3D clip (the viewer adds
     something that is not a three.js object in its page); the frames match, so it is a
     note for the 3D line, not a failure. (2) Text antialiasing and colour conversion differ slightly (mean absolute
     difference ≤ 2.1 of 255). (3) The sound's edges: HyperFrames' AAC adds faint
@@ -894,7 +894,8 @@ its model's animation plays and its camera turns while it is shown.
     (`neutralRig`, `placeKeyLight`, `sceneSphere` of `@gladoffice/scene3d-core/view/rig`,
     the same code, not a copy; `model3d/site/clip-lights.ts`), every mesh casting and
     receiving the soft shadow, PCF shadow maps, Neutral tone mapping, no light of the
-    website viewer's own. The website's interactive mode keeps its own light. While the
+    website viewer's own (the rig joins the scene only when the GLB has no light: an empty
+    `add()` makes three.js log an error). The website's interactive mode keeps its own light. While the
     model is drawn, its poster picture, or the stand-in of a model without one, is hidden.
   - HyperFrames' renderer loads the GLB from the zip's folder (`media/model-n.glb`, checked
     with the folder served locally and its CSS animations seeked as the runtime seeks them);

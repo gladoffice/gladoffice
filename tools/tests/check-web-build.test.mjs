@@ -267,7 +267,10 @@ test('Docs first open holds none of the parts it loads on use', () => {
     'packages/pptx-engine/src/generate.ts',
     'packages/templates/scripts/detect-lang.mjs',
   ])
-    assert.match(checkModuleGraph(build(module)).join(), /Docs loads on use entered Docs first open/)
+    assert.match(
+      checkModuleGraph(build(module)).join(),
+      /Docs loads on use entered Docs first open/,
+    )
   for (const module of [
     'packages/docx-engine/src/image-decoders.ts',
     'apps/docs/src/web-svelte/Find.svelte',
@@ -1755,6 +1758,19 @@ test('the website model viewer is its own chunk within 200 KiB Brotli', () => {
   })
   assert.match(onPage.errors.join(), /assets\/artboard\.js bundles the website 3D viewer/)
   assert.match(model3dViewerChecks({ modules: {} }).errors.join(), /No chunk/)
+  // one three.js in the viewer
+  const twice = model3dViewerChecks({
+    ...report,
+    modules: {
+      ...report.modules,
+      'worker:assets/viewer-a1.js': [
+        viewer,
+        '/r/node_modules/three/build/three.core.js',
+        '/r/packages/scene3d-core/node_modules/three/build/three.core.js',
+      ],
+    },
+  })
+  assert.match(twice.errors.join(), /holds 2 copies of three\.js/)
   // the exporter and the viewer stay out of Design's first open
   const lazy = model3dLazyErrors({
     modules: { 'assets/artboard.js': ['/r/packages/artboard/src/model3d/site/export.ts'] },
