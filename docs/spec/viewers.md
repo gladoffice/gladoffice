@@ -658,6 +658,20 @@ DjVu.js) and the rule is no new WASM.
   Other viewers page (ten viewers with `cad`); its own soft kind colour (shell.md, Kind
   colours); the extensions join Open's picker and the PWA file handlers.
 
+As built (2026-11-12, `packages/viewer-paged`): every page view, converter and the reader see
+one internal `PagedDocument` (`src/paged.ts`: page count, page size in CSS px, `draw` into a
+page box with a cleanup that frees its pixels, `raster` for Save As, `text`). The format is
+told by the first bytes (`AT&TFORM` DjVu; a zip, or an OLE file, XPS), else by the extension.
+An XPS page is inline SVG in its box (a far page's SVG is removed); a DjVu page is a canvas.
+The DjVu decoder is loaded in its worker by `loadDecoder()` in `src/djvu-decoder.ts`, the only
+place that names `@gladoffice/djvu`; an error whose name or message says "indirect" becomes
+the indirect-document reason. A protected XPS is one wrapped in an OLE file (how rights
+management stores it). `ImageBrush` flip tile modes are drawn as plain tiling; an untiled
+picture is clipped to its path. PNG files (Save As PNG, two-colour PDF pages) are written by a
+small writer of our own on `fflate`; JPEG pages use `OffscreenCanvas`. The DOM-free subpaths
+for the CLI: `@gladoffice/viewer-paged/xps-read` (`xpsPages(bytes)`) and
+`@gladoffice/viewer-paged/reader` (`pagedReader`), whose parts are `info` and `page:<n>`.
+
 Acceptance:
 
 - `packages/djvu/tests/zp.test.ts`, `bzz.test.ts`, `jb2.test.ts`, `iw44.test.ts`,

@@ -1263,6 +1263,30 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/viewer-paged": {
+      "name": "@gladoffice/viewer-paged",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+        "@gladoffice/picture-editor": "*",
+        "@gladoffice/platform": "*",
+        "@gladoffice/ui": "*",
+        "@gladoffice/viewer-kit": "*",
+        "fflate": "0.8.3",
+        "lucide": "^1.48.0",
+        "pdf-lib": "^1.17.1",
+        "svelte": "^5.57.1",
+      },
+      "devDependencies": {
+        "@sveltejs/vite-plugin-svelte": "^6.2.4",
+        "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
+        "svelte-check": "^4.7.6",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.7",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/viewer-video": {
       "name": "@gladoffice/viewer-video",
       "version": "0.1.0",
@@ -1729,6 +1753,8 @@
     "@gladoffice/viewer-model": ["@gladoffice/viewer-model@workspace:packages/viewer-model"],
 
     "@gladoffice/viewer-notebook": ["@gladoffice/viewer-notebook@workspace:packages/viewer-notebook"],
+
+    "@gladoffice/viewer-paged": ["@gladoffice/viewer-paged@workspace:packages/viewer-paged"],
 
     "@gladoffice/viewer-video": ["@gladoffice/viewer-video@workspace:packages/viewer-video"],
 

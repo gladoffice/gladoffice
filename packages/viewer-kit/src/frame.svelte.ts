@@ -16,7 +16,7 @@ import ViewerTab from './ViewerTab.svelte'
 
 /** the viewers, each with its kind colour (docs/spec/shell.md, Kind colours) */
 type ViewerKind =
-  'ebook' | 'archive' | 'font' | 'email' | 'calendar' | 'notebook' | 'video' | 'model' | 'hex'
+  'ebook' | 'archive' | 'font' | 'email' | 'calendar' | 'notebook' | 'video' | 'model' | 'hex' | 'paged'
 
 /**
  * The agent surface, loaded with its first call (docs/spec/viewers.md, AI): the agent
