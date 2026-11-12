@@ -1,0 +1,59 @@
+{
+  "title": "Convert PSD to JPG free, without Photoshop, no upload | GladOffice",
+  "description": "Convert a Photoshop PSD to a JPG preview you can email or post, on your own device. Layers flattened on white, quality 92. Free, no account. Steps and answers.",
+  "h1": "Convert PSD to JPG",
+  "lead": "Make a small JPG from a Photoshop file to send for review or post online. The Image app opens the PSD in your browser, without Photoshop.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert PSD to JPG",
+    "text": "A PSD can be hundreds of megabytes and opens only in a few programs. A JPG of the finished picture is small, opens on any phone or computer, and is what clients, print shops and social sites usually ask for.",
+    "src": ["general: PSD file sizes and program support, Adobe Photoshop File Format Specification"]
+  },
+  "steps": [
+    {
+      "title": "Open the Image app",
+      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "src": ["docs/spec/shell.md › New links", "apps/web/src/new-links.ts picture (aliases image, photo)"]
+    },
+    {
+      "title": "Open the PSD",
+      "text": "Choose File › Open… and pick the `.psd` file. Its layers, groups and masks open in the layer list.",
+      "src": ["packages/ui/src/strings-file-menu.ts open", "packages/picture-editor/src/formats/psd.ts decodePsd"]
+    },
+    {
+      "title": "Save as JPEG",
+      "text": "Choose File › Save As…, pick **JPEG Picture (.jpg)** under **Save as type**, and choose where to save it. The PSD is not changed.",
+      "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormat_jpeg", "docs/spec/shell.md › Files, Save as type"]
+    }
+  ],
+  "kept": [
+    { "text": "The visible layers, combined with their opacity, blend modes, masks, groups and adjustment layers.", "src": ["packages/picture-editor/src/codec.ts flatLayers (composite)", "packages/picture-editor/tests/layers.test.ts PSD keeps blend modes, masks, groups and adjustment layers"] },
+    { "text": "The pixel size, up to 4096 pixels on the longer side.", "src": ["packages/picture-editor/src/doc.ts MAX_SIDE"] },
+    { "text": "Edits you make in the Image app before saving, such as a crop or added text.", "src": ["packages/picture-editor/src/codec.ts encodeLayers"] }
+  ],
+  "changes": [
+    { "text": "Transparent areas become white, because JPEG has no transparency. A design on a clear background gets a white one.", "src": ["packages/picture-editor/src/codec.ts encode (JPEG on white)"] },
+    { "text": "All layers are flattened into one picture at JPEG quality 92 out of 100.", "src": ["packages/picture-editor/src/codec.ts encodeLayers", "packages/picture-editor/src/codec.ts encode quality = 0.92"] },
+    { "text": "Layer effects (drop shadows, strokes, glows) are not kept.", "src": ["packages/picture-editor/src/formats/psd.ts (effects are not kept)"] },
+    { "text": "16-bit and 32-bit PSDs are reduced to 8 bits per channel.", "src": ["packages/picture-editor/src/formats/psd.ts bytes"] },
+    { "text": "Large documents are scaled down to 4096 pixels on the longer side.", "src": ["packages/picture-editor/src/codec.ts decode (PSD layers fitted)", "docs/spec/picture-editor.md › Document"] }
+  ],
+  "sections": [
+    {
+      "h2": "A white or a coloured background",
+      "paragraphs": [
+        "The Image app always puts a JPG on white. For another background colour, add a **New layer**, move it to the bottom, fill it with the colour, then save. For a transparent background, save as PNG instead: see [PSD to PNG](convert/psd-to-png)."
+      ],
+      "src": ["packages/picture-editor/src/codec.ts encode (JPEG on white)", "docs/spec/picture-editor.md › Document (the layer list adds and reorders)", "packages/picture-editor/src/locales/en.ts newLayer fillBackground"]
+    }
+  ],
+  "faq": [
+    { "q": "Do I need Photoshop to turn a PSD into a JPG?", "a": "No. The Image app reads PSD files itself, in your browser, and writes the JPG.", "src": ["docs/spec/picture-editor.md › Formats (PSD)"] },
+    { "q": "Why is the background white?", "a": "JPEG cannot store transparency, so transparent parts are placed on white. Save as PNG to keep them clear.", "src": ["packages/picture-editor/src/codec.ts encode"] },
+    { "q": "Are hidden layers included in the JPG?", "a": "No. Only layers that are visible go into the picture. Turn a layer on or off in the layer list before saving.", "src": ["packages/picture-editor/src/pixels.ts flatten (visible layers only)"] },
+    { "q": "Why are my drop shadows missing?", "a": "Layer effects are not kept when the PSD opens. The layer's own pixels, mask and blend mode are.", "src": ["packages/picture-editor/src/formats/psd.ts (effects are not kept)"] },
+    { "shared": "uploaded" },
+    { "shared": "offline" }
+  ],
+  "related": ["convert/psd-to-png", "convert/png-to-jpg", "convert/jpg-to-pdf", "formats/psd", "formats/jpg"]
+}
