@@ -25,7 +25,9 @@ const FORMATS: SaveFormat[] = [
   // our own small writers (docs/spec/picture-editor.md, Full picture editor → Formats)
   { id: 'tga', extensions: ['tga'], mimeType: 'image/x-tga' },
   { id: 'bmp', extensions: ['bmp'], mimeType: 'image/bmp' },
-  { id: 'ico', extensions: ['ico'], mimeType: 'image/x-icon', notice: 'lossy' },
+  // an export: an icon holds at most 256 px, so the tab keeps its picture and file
+  // (docs/spec/picture-editor.md, ICO out)
+  { id: 'ico', extensions: ['ico'], mimeType: 'image/x-icon', notice: 'lossy', export: true },
 ]
 /**
  * The formats Save As offers here: WebP only where the browser's canvas writes it (Safari's
@@ -241,13 +243,13 @@ export async function mountEditor(
     }
   }
 
-  async function capture(type: SaveType): Promise<OfficeFile> {
+  async function capture(type: SaveType, fileName = name): Promise<OfficeFile> {
     props.editor?.finishPending()
     await new Promise((resolve) => setTimeout(resolve, 0))
     const blob = await encodeLayers(doc.layers, doc.width, doc.height, type, QUALITY_START[type] ? quality : undefined)
     return {
       id: original?.id ?? untitledId,
-      name,
+      name: fileName,
       bytes: new Uint8Array(await blob.arrayBuffer()),
       mimeType: type,
       lastModified: Date.now(),
@@ -280,8 +282,13 @@ export async function mountEditor(
         if (chosen === null) throw new DOMException('Save canceled', 'AbortError')
         quality = chosen
       }
-      if (format && !format.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`)))
-        name = `${name.replace(/\.[^.]+$/, '')}.${format.extensions[0]}`
+      const named = (file: string) =>
+        format && !format.extensions.some((ext) => file.toLowerCase().endsWith(`.${ext}`))
+          ? `${file.replace(/\.[^.]+$/, '')}.${format.extensions[0]}`
+          : file
+      // an export is written under its own name; the picture's file and name stay
+      if (format?.export) return capture(format.mimeType as SaveType, named(name))
+      name = named(name)
       if (original && !doc.dirty && !converted && !format) return original
       return capture(format ? (format.mimeType as SaveType) : typeFor(name))
     },
