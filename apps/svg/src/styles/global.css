@@ -783,7 +783,7 @@
   cursor: pointer;
 }
 
-.gladoffice-svg .gradient-angle-presets button:hover {
+.gladoffice-svg .gradient-angle-presets button:hover:where(:not(:disabled)) {
   border-color: var(--border-hover);
   color: var(--text);
   background: var(--hover);
@@ -1936,7 +1936,7 @@
   cursor: pointer;
 }
 
-.gladoffice-svg .font-field-button:hover {
+.gladoffice-svg .font-field-button:hover:where(:not(:disabled)) {
   border-color: var(--border-hover);
 }
 

@@ -135,7 +135,11 @@
       {t(parsed.unparsable ? 'nodeEdit.hintUnparsable' : 'nodeEdit.hintSelectPath')}
     </p>
   {:else}
-    <div class="segmented-control path-node-kinds" role="group" aria-label={t('nodeEdit.pointType')}>
+    <div
+      class="segmented-control path-node-kinds"
+      role="group"
+      aria-label={t('nodeEdit.pointType')}
+    >
       {#each KINDS as { kind, icon, labelKey } (kind)}
         <button
           type="button"

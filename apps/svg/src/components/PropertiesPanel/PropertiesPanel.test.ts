@@ -179,7 +179,11 @@ function textSetup() {
   const project = makeProject({ bones: [], nodes: [] })
   const text = createText({ id: 'label', text: 'Hello' })
   editor.document.replaceProject(
-    { ...project, nodes: { ...project.nodes, label: text }, rootIds: [...project.rootIds, 'label'] },
+    {
+      ...project,
+      nodes: { ...project.nodes, label: text },
+      rootIds: [...project.rootIds, 'label'],
+    },
     true,
   )
   editor.selection.select(['label'])

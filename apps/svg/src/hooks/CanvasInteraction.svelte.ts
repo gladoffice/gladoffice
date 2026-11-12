@@ -478,9 +478,7 @@ export class CanvasInteraction {
     if (this.#editor.tool.active !== 'select') return false
     const hit = document.elementFromPoint?.(event.clientX, event.clientY) ?? event.target
     const nodeId =
-      hit instanceof Element
-        ? hit.closest<SVGElement>('[data-node-id]')?.dataset.nodeId
-        : undefined
+      hit instanceof Element ? hit.closest<SVGElement>('[data-node-id]')?.dataset.nodeId : undefined
     const project = this.#editor.document.project
     const node = nodeId ? project.nodes[nodeId] : undefined
     if (!nodeId || node?.type !== 'text' || !isEditableNode(project, nodeId)) return false
