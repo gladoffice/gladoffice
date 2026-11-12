@@ -336,14 +336,26 @@ export async function openPage(
     // which layer each node paints in
     const layerOfEl = new Map<HTMLElement, number>()
     const layerOfSub = new Map<HTMLElement, number>()
+    /** a picture's frame whose picture is a layer of its own: open while that layer is
+     *  captured, so the whole picture is in it (the compositor clips it to the frame) */
+    const frames = new Map<HTMLElement, { layer: number; overflow: string; clip: string }>()
     units.forEach((group, i) => {
       for (const u of group) {
         const node = elNodes.get(u.el.id)
         if (!node) continue
         if (typeof u.part === 'number')
           for (const p of paraNodes(u.el.id, u.part)) layerOfSub.set(p, i)
-        else if (u.piece) for (const p of partNodes(u.el.id, u.piece)) layerOfSub.set(p, i)
-        else layerOfEl.set(node, i)
+        else if (u.piece) {
+          for (const p of partNodes(u.el.id, u.piece)) layerOfSub.set(p, i)
+          const frame =
+            u.piece === 'picture' ? node.querySelector<HTMLElement>('[data-image-clip]') : null
+          if (frame)
+            frames.set(frame, {
+              layer: i,
+              overflow: frame.style.overflow,
+              clip: frame.style.clipPath,
+            })
+        } else layerOfEl.set(node, i)
       }
     })
     const groups = new Set(
@@ -361,6 +373,10 @@ export async function openPage(
         node.style.visibility =
           !groups.has(node) && layerOfEl.get(node) === layer ? 'visible' : 'hidden'
       for (const [p, i] of layerOfSub) p.style.visibility = i === layer ? 'visible' : 'hidden'
+      for (const [n, f] of frames) {
+        n.style.overflow = f.layer === layer ? 'visible' : f.overflow
+        n.style.clipPath = f.layer === layer ? 'none' : f.clip
+      }
       root.style.background = layer === 0 ? background : 'transparent'
       for (const n of bgNodes)
         if (n.isConnected) n.style.visibility = layer === 0 ? 'visible' : 'hidden'
