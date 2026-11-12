@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { isUnsafeAttribute } from '../io/svg-preserve'
 import type { SvgRect } from '../model/types'
 
@@ -86,7 +87,7 @@ function mountedRootFor(source: Document): Element | null {
   const host = createHost()
   const clone = source.documentElement.cloneNode(true) as Element
   neutralizeForMount(clone)
-  host.innerHTML = clone.outerHTML
+  host.innerHTML = trustedHtml(clone.outerHTML)
   const root = host.firstElementChild
   if (!root) {
     host.remove()
@@ -114,7 +115,7 @@ function measureStandalone(markup: string): SvgRect | null {
   try {
     const group = document.createElementNS(SVG_NAMESPACE, 'g')
     host.appendChild(group)
-    group.innerHTML = markup
+    group.innerHTML = trustedHtml(markup)
     return boxOf(group)
   } finally {
     host.remove()

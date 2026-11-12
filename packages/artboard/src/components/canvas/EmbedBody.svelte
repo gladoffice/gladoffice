@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { Eye, ExternalLink } from 'lucide'
   import type { EmbedElement } from '../../types'
   import { t } from '../../i18n'
@@ -91,9 +92,11 @@
       role="presentation"
     ></div>
   {:else}
-    {@html embedPlaceholderSvg(
-      el,
-      place && parsed ? t('Embedded content — press Preview to load') : undefined,
+    {@html trustedHtml(
+      embedPlaceholderSvg(
+        el,
+        place && parsed ? t('Embedded content — press Preview to load') : undefined,
+      ),
     )}
     {#if here && parsed && !previewing}
       <button

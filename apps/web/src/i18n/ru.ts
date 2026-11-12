@@ -95,8 +95,7 @@ export default {
   loadingFiles: 'Загрузка файлов…',
   noMatches: 'Нет подходящих файлов',
   tryAnotherName: 'Попробуйте другое название.',
-  emptyTitle: 'Ваш следующий проект начинается здесь',
-  emptyText: 'Создайте что-то новое или откройте файл. Здесь появится ваша недавняя работа.',
+  recentEmpty: 'Файлы, которые вы откроете, появятся здесь.',
   recentUnavailable: 'Недавние файлы недоступны. Вы по-прежнему можете создать или открыть файл.',
   clearHistory: 'Очистить историю',
   clearHistoryTitle: 'Очистить недавние файлы?',
@@ -384,6 +383,7 @@ export default {
   footerAbout: 'О программе',
   footerLicenses: 'Лицензии',
   footerStyles: 'Стили',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: 'откроется в новой вкладке',
   offlineFiles:
     'Файлы для старых форматов, распознавания текста и удаления фона без интернета: {size}',

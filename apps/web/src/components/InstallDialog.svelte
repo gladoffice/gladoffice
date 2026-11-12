@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   // Install GladOffice (docs/spec/shell.md, Install): the desktop app and the web app,
   // full or light, side by side; the browser's own prompt where it offers one, else the
   // reader's install steps. Loaded only when first opened.
@@ -132,7 +133,7 @@
   <div class="ai-dialog-heading">
     <h2 id="install-title">{t('installTitle')}</h2>
     <button class="icon-button" aria-label={t('close')} onclick={() => dialog?.close()}
-      >{@html icon('close')}</button
+      >{@html trustedHtml(icon('close'))}</button
     >
   </div>
   <div class="shell-dialog-body">
@@ -193,7 +194,7 @@
               <td data-column={mode}>
                 {#if install.installed && offline.mode === mode}
                   <span class="install-current" id="install-current-{mode}"
-                    >{@html icon('check')}{t('installCurrent')}</span
+                    >{@html trustedHtml(icon('check'))}{t('installCurrent')}</span
                   >
                 {:else if install.installed}
                   <button
@@ -214,7 +215,7 @@
                     class={mode === 'full' ? 'primary-button' : 'quiet-button'}
                     aria-describedby="install-col-{mode}"
                     onclick={() => void installAs(mode)}
-                    >{@html icon('install')}{sizeOf(mode)
+                    >{@html trustedHtml(icon('install'))}{sizeOf(mode)
                       ? t('installWithSize', { size: sizeOf(mode)! })
                       : t('installNow')}</button
                   >
@@ -230,7 +231,7 @@
                 {@const mark = row.marks[column]}
                 <td data-column={column} class="install-mark {mark}"
                   ><span role="img" aria-label={markLabel(mark)} title={markLabel(mark)}
-                    >{@html icon(markIcon[mark])}</span
+                    >{@html trustedHtml(icon(markIcon[mark]))}</span
                   ></td
                 >
               {/each}
@@ -246,7 +247,9 @@
     <p class="install-legend">
       {#each ['offline', 'onUse'] as const as mark (mark)}
         <span class="install-mark {mark}"
-          ><span title={markLabel(mark)}>{@html icon(markIcon[mark])}</span>{markLabel(mark)}</span
+          ><span title={markLabel(mark)}>{@html trustedHtml(icon(markIcon[mark]))}</span>{markLabel(
+            mark,
+          )}</span
         >
       {/each}
     </p>

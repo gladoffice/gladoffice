@@ -120,6 +120,11 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
     bunx playwright test -c e2e/web/playwright.config.ts e2e/web/template-site.spec.ts
   ```
 
+- A sparse worktree (template pictures under `packages/templates/assets/img/` and `src/`
+  not checked out) builds with `GLADOFFICE_SPARSE_BUILD=1 bun run build:web`; the build is
+  marked sparse, `check-web-build` skips only the template-picture checks, and `build:site`
+  refuses it. Never set it for a deploy or in CI; `bun run deploy` refuses a sparse dist/.
+
 - `e2e/web/flow-export*` needs the artboard render
   harness (`packages/artboard/dev/render.html`) at `GLADOFFICE_RENDER_URL`:
 

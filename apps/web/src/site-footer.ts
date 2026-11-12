@@ -7,8 +7,8 @@
 export const GITHUB_REPO = 'https://github.com/gladoffice/gladoffice'
 
 /** the footer's own site pages, in its order */
-export type FooterTarget = 'styles' | 'about' | 'privacy' | 'licenses'
-const TARGETS: readonly FooterTarget[] = ['styles', 'about', 'privacy', 'licenses']
+export type FooterTarget = 'styles' | 'knowledge' | 'about' | 'privacy' | 'licenses'
+const TARGETS: readonly FooterTarget[] = ['styles', 'knowledge', 'about', 'privacy', 'licenses']
 
 export interface FooterLink {
   id: FooterTarget | 'github'
@@ -31,7 +31,7 @@ export interface SiteFooterProps {
   onHome?: (event: MouseEvent) => void
 }
 
-/** The footer's links: Styles, About, Privacy, Licenses, then GitHub in a new tab. */
+/** The footer's links: Styles, Knowledge, About, Privacy, Licenses, then GitHub in a new tab. */
 export function siteFooterLinks(options: {
   labels: Record<FooterTarget, string>
   link: (target: FooterTarget) => { href: string; fileHref?: string }

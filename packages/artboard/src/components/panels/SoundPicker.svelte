@@ -69,7 +69,7 @@
       title={t('Play sound')}
       disabled={value === undefined}
       onclick={() => value !== undefined && previewSound(value)}
-      class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md bg-ink-100 text-ink-700 hover:bg-ink-200 disabled:cursor-not-allowed"
+      class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md bg-ink-100 text-ink-700 hover:bg-ink-200"
     >
       <Icon icon={Play} size={12} />
     </button>

@@ -3,6 +3,7 @@
 <!-- Insert > Icons: a categorised, searchable gallery. A pick goes in as a
      transparent PNG through the picture pipeline. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { FluentIcon } from '@fluentui/react-icons'
   import { ICON_CATALOG, iconMarkup, rasterizeIcon } from '../../renderer/icon-catalog'
   import { getChrome } from '../context'
@@ -95,7 +96,7 @@
           aria-label={entry.name}
           onclick={() => pick(entry.icon, entry.name)}
         >
-          {@html svgOf(entry.icon)}
+          {@html trustedHtml(svgOf(entry.icon))}
         </button>
       {/each}
     </div>

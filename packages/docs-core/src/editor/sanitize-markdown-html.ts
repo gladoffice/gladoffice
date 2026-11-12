@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Sanitiser for the HTML `marked` produced from a plain-text Markdown paste.
  *
@@ -86,7 +87,7 @@ function cleanAttributes(el: Element): void {
  * the pasted text stays in the document and only the destination is lost.
  */
 export function sanitizeMarkdownHtml(html: string): string {
-  const body = new DOMParser().parseFromString(html, 'text/html').body
+  const body = new DOMParser().parseFromString(trustedHtml(html), 'text/html').body
   for (const el of Array.from(body.querySelectorAll(DROPPED_TAGS.join(',')))) el.remove()
   for (const el of Array.from(body.querySelectorAll('*'))) cleanAttributes(el)
   return body.innerHTML

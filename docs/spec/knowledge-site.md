@@ -12,7 +12,8 @@ visual reference; this spec is what the built site must do.
 - **Name.** The section is "Knowledge". The top bar has a "Knowledge" link right after
   "Styles", on the app's static pages (About, Privacy, Licences & credits), on the styles site
   and on the Knowledge pages. On a Knowledge page the bar's section reads "/ Knowledge" and
-  links to the hub.
+  links to the hub. The site footer has a "Knowledge" link right after "Styles" too, wherever
+  it is shown (shell.md, Site footer; owner decision, 2026-11-12).
 - **One Astro project.** The site is built inside `apps/styles-site`: the same top bar, About
   dialog, footer, theme switch, language menu and daily palette as the styles site
   (`.cache/chrome.json`, `todayHeadScript`). It has its own Astro configuration
@@ -395,7 +396,7 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `the built site stays under the file budget`
 - `a knowledge page stays under its weight budget`
 - `each icon is drawn once per page and every reference has its symbol`
-- `the top bar has a Knowledge link after Styles`
+- `the top bar and the site footer have a Knowledge link after Styles`
 
 End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a port from
 4900 to 4929):

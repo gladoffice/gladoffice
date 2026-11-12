@@ -5,6 +5,7 @@
      list. Enter or clicking away commits the draft (Excel); Escape reverts it. Keys
      pressed while an IME composes are left to the IME. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { dismissPopover } from '../popover-dismiss'
   import { CARET_SVG, type EditableMenuOption } from './menu'
 
@@ -99,7 +100,7 @@
         open = !open
       }}
     >
-      {@html CARET_SVG}
+      {@html trustedHtml(CARET_SVG)}
     </button>
   </span>
   {#if open}

@@ -160,6 +160,15 @@ describe('library files', () => {
     expect(musicLibraryUrl('catalog.json')).toMatch(
       /\/packages\/music-library\/library\/catalog\.json$/,
     )
+    // a build with GLADOFFICE_MUSIC_URL: the library's own origin (an R2 bucket), at its root
+    vi.stubEnv('GLADOFFICE_MUSIC_URL', 'https://music0.gladoffice.com/')
+    for (const site of ['https://tmpl0.gladoffice.com/', 'templates/', '']) {
+      vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+      expect(musicLibraryUrl('pieces/a.gladmusic')).toBe(
+        'https://music0.gladoffice.com/pieces/a.gladmusic',
+      )
+    }
+    vi.stubEnv('GLADOFFICE_MUSIC_URL', '')
     // a failed fetch is tried again; a good one is kept
     let calls = 0
     const files = new LibraryFiles(async (url) => {

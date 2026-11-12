@@ -383,9 +383,6 @@
     color: var(--color-btn-primary-text);
     background: var(--color-btn-primary);
   }
-  button:disabled {
-    cursor: default;
-  }
   :is(button, input, select):focus-visible {
     outline: 2px solid var(--color-border-brand);
     outline-offset: 2px;

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { tick } from 'svelte'
   import {
     readHomeLayout,
@@ -37,7 +38,7 @@
   import { orderRecent } from '../recent-order'
   import { designThumbnails, hasThumbnail } from '../thumbnails'
   import { currentLang, t } from '../i18n/runtime.svelte'
-  import { sitePagePath, stylesSitePath } from '../site-links'
+  import { knowledgeSitePath, sitePagePath, stylesSitePath } from '../site-links'
   import {
     clearRecent,
     forgetRecent,
@@ -275,13 +276,18 @@
     siteFooterLinks({
       labels: {
         styles: t('footerStyles'),
+        knowledge: t('footerKnowledge'),
         about: t('footerAbout'),
         privacy: t('privacyLink'),
         licenses: t('footerLicenses'),
       },
       link: (target) => ({
         href:
-          target === 'styles' ? stylesSitePath(currentLang()) : sitePagePath(target, currentLang()),
+          target === 'styles'
+            ? stylesSitePath(currentLang())
+            : target === 'knowledge'
+              ? knowledgeSitePath(currentLang())
+              : sitePagePath(target, currentLang()),
       }),
       newTab: true,
     })
@@ -430,8 +436,8 @@
               onclick={(event) =>
                 follow(event, () => (category ? createNew(category) : openViewersPage()))}
               ><span class="card-heading"
-                ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"
-                  >{t(`label_${id}`)}</span
+                ><span class="file-icon">{@html trustedHtml(fileTile(id))}</span><span
+                  class="card-title">{t(`label_${id}`)}</span
                 ></span
               ><span class="card-description">{t(`description_${id}`)}</span></a
             >
@@ -479,7 +485,8 @@
                 class="icon-button card-hide"
                 aria-label={t('hideHomeItem', { name: t(`label_${id}`) })}
                 title={t('hideHomeItem', { name: t(`label_${id}`) })}
-                onclick={(event) => hideItem(id, event.detail === 0)}>{@html icon('close')}</button
+                onclick={(event) => hideItem(id, event.detail === 0)}
+                >{@html trustedHtml(icon('close'))}</button
               >
               {#if index > 0}
                 <button
@@ -487,7 +494,7 @@
                   aria-label={t('moveHomeCardLeft', { name: t(`label_${id}`) })}
                   title={t('moveHomeCardLeft', { name: t(`label_${id}`) })}
                   onclick={() => moveCard(id, -1)}
-                  >{@html icon('arrowLeft', 'directional-icon')}</button
+                  >{@html trustedHtml(icon('arrowLeft', 'directional-icon'))}</button
                 >
               {/if}
               {#if index < cards.length - 1}
@@ -496,7 +503,7 @@
                   aria-label={t('moveHomeCardRight', { name: t(`label_${id}`) })}
                   title={t('moveHomeCardRight', { name: t(`label_${id}`) })}
                   onclick={() => moveCard(id, 1)}
-                  >{@html icon('arrowRight', 'directional-icon')}</button
+                  >{@html trustedHtml(icon('arrowRight', 'directional-icon'))}</button
                 >
               {/if}
             </div>
@@ -568,7 +575,7 @@
                 placeholder={t('findRecent')}
                 aria-label={t('findRecent')}
                 bind:value={query}
-              />{@html icon('search')}</label
+              />{@html trustedHtml(icon('search'))}</label
             >
             <select
               class="recent-sort"
@@ -593,11 +600,13 @@
             <p class="loading-recents">{t('loadingFiles')}</p>
           {:else if recent.unavailable}
             {t('recentUnavailable')}
+          {:else if !recent.files.length}
+            <p class="empty-recents">{t('recentEmpty')}</p>
           {:else if !filtered.length}
-            <div class="empty-recents">
-              {@html icon(query ? 'search' : 'docs')}<strong
-                >{t(query ? 'noMatches' : 'emptyTitle')}</strong
-              ><span>{t(query ? 'tryAnotherName' : 'emptyText')}</span>
+            <div class="no-recent-matches">
+              {@html trustedHtml(icon('search'))}<strong>{t('noMatches')}</strong><span
+                >{t('tryAnotherName')}</span
+              >
             </div>
           {:else}
             <ul class="recent-files">
@@ -629,8 +638,8 @@
                         src={thumbs[file.id]}
                         alt=""
                         draggable="false"
-                      />{:else}{@html fileTile(tileOf(file))}{/if}<span class="recent-file-name"
-                      >{file.name}</span
+                      />{:else}{@html trustedHtml(fileTile(tileOf(file)))}{/if}<span
+                      class="recent-file-name">{file.name}</span
                     ><span class="recent-file-meta"
                       >{t(`label_${kindOf(file)}`)} · {formatBytes(
                         file.bytes.byteLength,
@@ -644,14 +653,15 @@
                       aria-pressed={starred}
                       aria-label={t(starred ? 'unstarFile' : 'starFile', { name: file.name })}
                       title={t(starred ? 'unstarFile' : 'starFile', { name: file.name })}
-                      onclick={() => void toggleStar(file)}>{@html starIcon}</button
+                      onclick={() => void toggleStar(file)}>{@html trustedHtml(starIcon)}</button
                     >
                     {#if !isOpen(file)}
                       <button
                         class="icon-button recent-remove"
                         aria-label={t('removeRecent', { name: file.name })}
                         title={t('removeRecent', { name: file.name })}
-                        onclick={() => void forgetRecent(file)}>{@html icon('close')}</button
+                        onclick={() => void forgetRecent(file)}
+                        >{@html trustedHtml(icon('close'))}</button
                       >
                     {/if}
                   </span>
@@ -665,7 +675,7 @@
   {/each}
   {#if installHintShown() && shown('install')}
     <div class="install-hint" id="install-hint">
-      {@html icon('install')}
+      {@html trustedHtml(icon('install'))}
       <span class="install-hint-text"
         >{t('installHint')}{#if install.copiesExpire}
           {t('safariKeepsCopies')}{/if}</span
@@ -678,7 +688,8 @@
         id="install-hint-dismiss"
         aria-label={t('installHintDismiss')}
         title={t('installHintDismiss')}
-        onclick={(event) => hideItem('install', event.detail === 0)}>{@html icon('close')}</button
+        onclick={(event) => hideItem('install', event.detail === 0)}
+        >{@html trustedHtml(icon('close'))}</button
       >
     </div>
   {/if}

@@ -274,10 +274,6 @@
     gap: 8px;
     font-size: var(--text-sm);
   }
-  .r3-field select:disabled,
-  .r3-check input:disabled {
-    cursor: default;
-  }
   .r3-failure {
     margin: 0;
     font-size: var(--text-sm);
@@ -301,9 +297,6 @@
   }
   .r3-button:hover:not(:disabled) {
     background: var(--bg-hover);
-  }
-  .r3-button:disabled {
-    cursor: default;
   }
   .r3-primary,
   .r3-primary:hover:not(:disabled) {

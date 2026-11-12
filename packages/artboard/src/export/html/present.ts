@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { ArtboardDocument, ColorScheme } from '../../types'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { exportHtmlFiles, htmlPageFiles } from './bundle'
@@ -128,7 +129,7 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
     page(file, anchor) {
       const html = pages.includes(file) ? files.get(file) : undefined
       if (typeof html !== 'string') return null
-      const doc = new DOMParser().parseFromString(html, 'text/html')
+      const doc = new DOMParser().parseFromString(trustedHtml(html), 'text/html')
       if (anchor) doc.documentElement.setAttribute('data-anchor', anchor)
       for (const style of Array.from(doc.querySelectorAll('style')))
         style.textContent = inlineCss(style.textContent ?? '', '')
@@ -181,7 +182,9 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
         : Array.from(doc.querySelectorAll('.artboard-embed-frame'))) {
         const box = frame.closest<HTMLElement>('[data-el-id]')
         const px = (v: string | undefined) => parseFloat(v ?? '') || 0
-        frame.outerHTML = presentEmbed(frame, px(box?.style.width), px(box?.style.height))
+        frame.outerHTML = trustedHtml(
+          presentEmbed(frame, px(box?.style.width), px(box?.style.height)),
+        )
       }
       return `<!doctype html>\n${doc.documentElement.outerHTML}`
     },
@@ -198,7 +201,9 @@ export function singleHtmlFile(files: ExportFiles, pageFiles: string[]): string 
   const pages = [...new Set(pageFiles)]
   const inline = inlinedExport(files, pages, true)
   if (pages.length === 1) return inline.page(pages[0]!)!
-  const docs = pages.map((file) => new DOMParser().parseFromString(inline.page(file)!, 'text/html'))
+  const docs = pages.map((file) =>
+    new DOMParser().parseFromString(trustedHtml(inline.page(file)!), 'text/html'),
+  )
   const output = docs[0]!.cloneNode(true) as Document
   const covered = docs
     .map((doc) => doc.querySelector<HTMLMetaElement>('meta[name="viewport"]')!)
@@ -277,15 +282,20 @@ export function singleHtmlFile(files: ExportFiles, pageFiles: string[]): string 
         if (match[2]) el.setAttribute('data-arrive', match[2])
       }
     }
+    // text nodes, not the textContent setter: these scripts run only in the exported file
     for (const script of doc.body.querySelectorAll('script'))
-      script.textContent = `(function(){\n${script.textContent}\n})();`
+      script.replaceChildren(doc.createTextNode(`(function(){\n${script.textContent}\n})();`))
     root.append(...doc.body.childNodes)
     output.body.appendChild(root)
   }
   // Theme variables are scoped per page; the existing toggle still controls the whole site.
   if (output.querySelector('[data-scheme-toggle]')) {
     const script = output.createElement('script')
-    script.textContent = `(function(){var r=document.documentElement;function sync(){document.querySelectorAll('[data-html-page]').forEach(function(p){var t=r.getAttribute('data-theme');if(t)p.setAttribute('data-theme',t);else p.removeAttribute('data-theme')})}sync();new MutationObserver(sync).observe(r,{attributes:true,attributeFilter:['data-theme']})})();`
+    script.append(
+      output.createTextNode(
+        `(function(){var r=document.documentElement;function sync(){document.querySelectorAll('[data-html-page]').forEach(function(p){var t=r.getAttribute('data-theme');if(t)p.setAttribute('data-theme',t);else p.removeAttribute('data-theme')})}sync();new MutationObserver(sync).observe(r,{attributes:true,attributeFilter:['data-theme']})})();`,
+      ),
+    )
     output.body.appendChild(script)
   }
   return `<!doctype html>\n${output.documentElement.outerHTML}`

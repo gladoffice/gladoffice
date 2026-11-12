@@ -385,7 +385,7 @@
         {#if rec.state === 'idle' || rec.state === 'asking'}
           <button
             type="button"
-            class="flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-600 px-3 py-2 font-semibold text-on-brand hover:bg-brand-700 disabled:cursor-default"
+            class="flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-600 px-3 py-2 font-semibold text-on-brand hover:bg-brand-700"
             disabled={rec.state === 'asking'}
             data-voice-record
             onclick={() => void record()}
@@ -423,7 +423,7 @@
           </div>
           <button
             type="button"
-            class="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-ink-200 px-3 py-2 font-semibold text-ink-700 hover:bg-ink-100 disabled:cursor-default"
+            class="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-ink-200 px-3 py-2 font-semibold text-ink-700 hover:bg-ink-100"
             disabled={rec.state === 'saving'}
             data-voice-stop
             onclick={() => void stop()}
@@ -441,7 +441,7 @@
     <div class="mt-1 border-t border-ink-100 pt-1">
       <button
         type="button"
-        class="{ROW} w-full text-ink-700 disabled:cursor-default"
+        class="{ROW} w-full text-ink-700"
         disabled={busy || rec.state !== 'idle'}
         data-add-clip-upload
         onclick={() => fileInput?.click()}

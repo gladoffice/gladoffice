@@ -1842,7 +1842,6 @@
     background: var(--bg-hover);
   }
   .pe-root :global(button:disabled) {
-    cursor: default;
     opacity: var(--disabled-opacity, 0.5);
   }
   .pe-root :global(.pe-text-button) {

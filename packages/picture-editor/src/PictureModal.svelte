@@ -184,9 +184,6 @@
     height: 28px;
     border-radius: var(--radius-8, 8px);
   }
-  button:disabled {
-    cursor: default;
-  }
   .pe-icon {
     width: 30px;
     display: inline-flex;

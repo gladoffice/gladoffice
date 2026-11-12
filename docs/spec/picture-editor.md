@@ -112,6 +112,20 @@ draws, takes input and calls it.
   current selection from the rest of the picture by PatchMatch (Barnes et al. 2009, coarse
   to fine, 7 × 7 patches) in a worker, loaded the first time it is used. A toolbar button
   next to Feather; disabled without a selection. One undo step.
+  Texture, not blur (owner, 2026-11-11: no AI model, no new dependency, no WASM; tuned by
+  `packages/picture-editor/bench/patch-quality.ts`, 2026-11-12): each finer level takes its
+  first colours from the coarser level's matches scaled up, copied from its own pixels
+  (not from the coarser level's blurred colours); a patch may match another whose mean
+  colour differs by up to 12 levels a channel and is copied shifted by that difference,
+  so light and shading carry on and a smooth gradient stays smooth; the shift costs extra
+  in proportion to how textured the patch is (its mean squared step between neighbouring
+  pixels, which a smooth ramp hardly has), so in texture an unshifted match wins and a
+  darker or lighter patch never stands in for it (and a large shift rules a candidate out
+  before its pixels are compared, which keeps the fill fast); votes are weighted by
+  how much worse a patch matches than the best one there, and the last pass at full size
+  copies the pixel of each pixel's own match instead of an average, so grass, gravel,
+  fabric and grain keep their detail. The same input always gives the same fill (a fixed
+  random seed).
 
 ## Tool rail (owner, 2026-11-11)
 
@@ -655,7 +669,9 @@ Save writes back into the host document (shell.md, Linked tabs).
 - **Edit in the Music editor** (Design, Website & App, Slides: on a page's background
   music, editors.md, Background music) opens the piece in a linked Music tab the same way;
   Save renders the piece and replaces the page's clip in one undo step, keeping the
-  element's `music` record.
+  element's `music` record and storing the edited score in it (`music.score`, so the next
+  Edit in the Music editor, also after reopening the file, starts from the edited score:
+  editors.md, Background music).
 
 Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
 `e2e/web/linked-tabs.spec.ts`):
@@ -666,8 +682,11 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
 - `closing a host with an unsaved linked tab asks first`
 - `Docs, Sheets, Slides, Design and PDF replace the linked picture as one undoable change`
 - `Edit in the Music editor replaces the page's clip and keeps its music record`
+- `an edited background-music score is stored in the document and used after reopening`
+- `saving back the score is one undoable change`
 - E2E: `Edit picture opens in a new tab, Save updates the picture in the design, and undo there restores it`
 - E2E: `background music edited in a linked Music tab plays the new piece on the page`
+- E2E: `reopening the design keeps the edited background-music score`
 
 ## Formats
 
@@ -767,6 +786,10 @@ open or the initial shell; the build prints each one's size.
 - `lasso select fills the closed outline into the mask`
 - `patch moves the source texture into the selection and blends the edge`
 - `content-aware fill fills the selection from the rest of the picture`
+- `content-aware fill keeps the texture energy of a textured surround` (`tests/patch-quality.test.ts`)
+- `content-aware fill keeps a smooth gradient smooth`
+- `a straight edge continues through the hole`
+- `content-aware fill is deterministic`
 - `fit and zoom about a point keep the point still`
 - `the modal hands back the edited picture on Apply and nothing on Cancel`
 - `the cut-out limits the layer alpha at full size`
