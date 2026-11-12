@@ -66,6 +66,7 @@ export default {
   editor_design: 'Thiết kế, trang web và ứng dụng',
   editor_code: 'Mã và văn bản',
   editor_music: 'Âm nhạc',
+  editor_svg: 'SVG',
   rememberDesktop: 'Ghi nhớ khóa của tôi trong chuỗi khóa hệ thống',
   rememberNoteDesktop:
     'Không chọn: chỉ trong bộ nhớ, bị xóa khi đóng GladOffice hoặc tải lại cửa sổ này. Có chọn: lưu trong chuỗi khóa hệ thống (Keychain trên macOS, Credential Manager trên Windows, Secret Service trên Linux) cho đến khi bạn xóa khóa. Đừng bao giờ dùng khóa dùng chung.',

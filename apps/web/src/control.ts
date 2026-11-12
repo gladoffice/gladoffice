@@ -87,7 +87,17 @@ export interface MusicLibraryRequest {
   limit: number
 }
 /** Home's create cards (docs/spec/shell.md, Create). */
-const NEW_KINDS = ['docs', 'sheets', 'slides', 'pdf', 'design', 'web', 'code', 'music'] as const
+const NEW_KINDS = [
+  'docs',
+  'sheets',
+  'slides',
+  'pdf',
+  'design',
+  'web',
+  'code',
+  'music',
+  'svg',
+] as const
 export type NewKind = (typeof NEW_KINDS)[number]
 export interface SaveOutcome {
   saved: boolean
@@ -384,7 +394,7 @@ const TOOLS: ToolSpec[] = [
     name: 'document_new',
     effect: 'edit',
     description:
-      'Create a new document in a new tab, as the Home page does, and wait until its editor has started. kind: docs (Word document), sheets (spreadsheet), slides (presentation), pdf (blank PDF), design (graphic design), web (website or app design), code (Markdown, text or HTML), music (a song score). Then use tab_inspect and tab_execute with the returned tabId to fill it.',
+      'Create a new document in a new tab, as the Home page does, and wait until its editor has started. kind: docs (Word document), sheets (spreadsheet), slides (presentation), pdf (blank PDF), design (graphic design), web (website or app design), code (Markdown, text or HTML), music (a song score), svg (an SVG drawing or animation). Then use tab_inspect and tab_execute with the returned tabId to fill it.',
     properties: {
       kind: { type: 'string', enum: NEW_KINDS, description: 'What to create.' },
       template: id('A template id from templates_search; starts a design from that template.'),

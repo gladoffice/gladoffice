@@ -67,6 +67,7 @@ export default {
   editor_design: 'Diseños, sitios web y apps',
   editor_code: 'Código y texto',
   editor_music: 'Música',
+  editor_svg: 'SVG',
   rememberDesktop: 'Recordar mis claves en el llavero del sistema',
   rememberNoteDesktop:
     'Sin marcar: solo en memoria; se borra al cerrar GladOffice o recargar esta ventana. Marcada: se guarda en el llavero del sistema (Keychain en macOS, Administrador de credenciales en Windows, Secret Service en Linux) hasta que la olvides. Nunca uses una clave compartida.',

@@ -63,6 +63,7 @@ export default {
   editor_design: 'עיצובים, אתרים ואפליקציות',
   editor_code: 'קוד וטקסט',
   editor_music: 'מוזיקה',
+  editor_svg: 'SVG',
   rememberDesktop: 'לזכור את המפתחות שלי במחזיק המפתחות של המערכת',
   rememberNoteDesktop:
     'לא מסומן: בזיכרון בלבד, נמחק כש-GladOffice נסגר או כשהחלון הזה נטען מחדש. מסומן: נשמר במחזיק המפתחות של המערכת (Keychain ב-macOS, Credential Manager ב-Windows, Secret Service ב-Linux) עד שתשכח אותו. לעולם אין להשתמש במפתח משותף.',
