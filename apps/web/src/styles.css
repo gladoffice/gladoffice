@@ -374,7 +374,7 @@ h2 {
   letter-spacing: -0.1px;
   margin: 0;
 }
-/* The create section is the container whose width says how many 212 px cards fit. */
+/* The create section is the container whose width says how many 199 px cards fit. */
 .create-section {
   container: create / inline-size;
 }
@@ -395,33 +395,34 @@ h2 {
   padding-bottom: var(--bubble-reach);
 }
 /* Balanced rows (docs/spec/shell.md, Home › Balanced create rows): room for m columns
-   is m × 212 px + (m - 1) × 12 px; at most seven a row, so no query past seven. */
-@container create (min-width: 436px) {
+   is m × 199 px + (m - 1) × 12 px (src/home-rows.ts, cardMinimum); at most seven a row,
+   so no query past seven. */
+@container create (min-width: 410px) {
   .create-grid {
     --columns: var(--columns-2);
   }
 }
-@container create (min-width: 660px) {
+@container create (min-width: 621px) {
   .create-grid {
     --columns: var(--columns-3);
   }
 }
-@container create (min-width: 884px) {
+@container create (min-width: 832px) {
   .create-grid {
     --columns: var(--columns-4);
   }
 }
-@container create (min-width: 1108px) {
+@container create (min-width: 1043px) {
   .create-grid {
     --columns: var(--columns-5);
   }
 }
-@container create (min-width: 1332px) {
+@container create (min-width: 1254px) {
   .create-grid {
     --columns: var(--columns-6);
   }
 }
-@container create (min-width: 1556px) {
+@container create (min-width: 1465px) {
   .create-grid {
     --columns: var(--columns-7);
   }

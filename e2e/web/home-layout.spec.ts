@@ -638,9 +638,9 @@ test('Home create cards wrap into two balanced rows of up to seven (6 + 5 for el
     [2560, [6, 5]],
     [1920, [6, 5]],
     [1440, [6, 5]],
-    [1366, [4, 4, 3]],
+    [1366, [6, 5]],
     [1100, [4, 4, 3]],
-    [900, [3, 3, 3, 2]],
+    [900, [4, 4, 3]],
     [600, [2, 2, 2, 2, 2, 1]],
     [390, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
   ]
@@ -648,10 +648,10 @@ test('Home create cards wrap into two balanced rows of up to seven (6 + 5 for el
   for (const [width, rows] of expected) {
     await page.setViewportSize({ width, height: 900 })
     await expect.poll(() => createRows(page), { message: `${width} px` }).toEqual(rows)
-    // the room at this width: as many 212 px columns as fit, never more than seven
+    // the room at this width: as many 199 px columns as fit, never more than seven
     const room = await page.locator('.create-grid').evaluate((grid) => {
       const gap = parseFloat(getComputedStyle(grid).columnGap)
-      return Math.max(1, Math.floor((grid.clientWidth + gap) / (212 + gap)))
+      return Math.max(1, Math.floor((grid.clientWidth + gap) / (199 + gap)))
     })
     expect(rows[0], `${width} px`).toBeLessThanOrEqual(Math.min(room, 7))
   }

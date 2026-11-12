@@ -3,7 +3,13 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
-import { balancedColumns, balancedRows, maxColumns, roomColumns } from '../src/home-rows'
+import {
+  balancedColumns,
+  balancedRows,
+  cardMinimum,
+  maxColumns,
+  roomColumns,
+} from '../src/home-rows'
 
 it('balanced rows differ by at most one card for every count', () => {
   for (let n = 1; n <= 40; n++) {
@@ -56,6 +62,17 @@ it('the spec table for nine, eleven and fourteen cards', () => {
   expect(balancedRows(7, 5)).toEqual([4, 3])
 })
 
+it('eleven cards make 6 + 5 on a 1366 px laptop window (owner, 2026-11-12)', () => {
+  // the largest card minimum that still fits six columns in a 1258 px create section
+  expect(cardMinimum).toBe(199)
+  const room = (container: number) => Math.floor((container + 12) / (cardMinimum + 12))
+  // window width minus the two 54 px gutters
+  expect(balancedRows(11, room(1366 - 108))).toEqual([6, 5])
+  expect(balancedRows(11, room(1362 - 108))).toEqual([6, 5])
+  expect(balancedRows(11, room(1361 - 108))).toEqual([4, 4, 3])
+  expect(balancedRows(11, room(1440 - 108))).toEqual([6, 5])
+})
+
 it('Home sets the column count for every room as custom properties', () => {
   expect(roomColumns(11)).toBe(
     '--columns-1: 1; --columns-2: 2; --columns-3: 3; --columns-4: 4; --columns-5: 4; ' +
@@ -65,7 +82,7 @@ it('Home sets the column count for every room as custom properties', () => {
 
 it('the stylesheet picks the columns for every room up to seven and no wider', () => {
   const css = readFileSync(fileURLToPath(new URL('../src/styles.css', import.meta.url)), 'utf8')
-  const query = (m: number) => `@container create (min-width: ${m * 212 + (m - 1) * 12}px)`
+  const query = (m: number) => `@container create (min-width: ${m * cardMinimum + (m - 1) * 12}px)`
   for (let m = 2; m <= maxColumns; m++) {
     const start = css.indexOf(query(m))
     expect(start, query(m)).toBeGreaterThan(0)

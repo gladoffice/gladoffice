@@ -2,6 +2,10 @@
 // Balanced create rows (docs/spec/shell.md, Home): the column count for n shown cards
 // with room for at most m columns. CSS picks m with a container query; this gives c.
 
+/** a create card's minimum width in px: the largest that fits six columns (and 12 px gaps)
+ * in the 1258 px create section of a 1366 px window (owner, 2026-11-12) */
+export const cardMinimum = 199
+
 /** at most seven cards a row: eight to fourteen make two rows where they fit */
 export const maxColumns = 7
 

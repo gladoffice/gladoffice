@@ -465,13 +465,17 @@ window` (`e2e/web/layout.spec.ts`).
   cards, so up to seven cards make one row and eight to fourteen make two (nine give
   5 + 4, eleven 6 + 5, fourteen 7 + 7) wherever the window has room for them. More rows
   come only when the window is too narrow for that at the cards' minimum width, and
-  then the fewest balanced rows that fit. With n shown cards and room for at most m
-  columns (cards at least 212 px wide, the usual column gap), let k = min(m, 7); the
+  then the fewest balanced rows that fit. A card is at least 199 px wide (owner,
+  2026-11-12: the largest minimum that still fits six columns with their 12 px gaps in
+  the 1258 px create section of a 1366 × 657 laptop window, so eleven cards make 6 + 5
+  there; it was 212 px). With n shown cards and room for at most m columns (cards at
+  least 199 px wide, the usual column gap), let k = min(m, 7); the
   grid takes the fewest rows r of at least ceil(n / k) for which c = ceil(n / r) leaves
   a last row of at least c - 1 cards (n - (r - 1) × c >= c - 1), and has c equal
-  columns. For eleven cards: room for six or more columns (a window from about 1440 px
-  wide) gives 6 + 5, 4 or 5 (a 1366 px laptop, a 1100 px window) gives 4 + 4 + 3,
-  3 gives 3 + 3 + 3 + 2, 2 gives 2 + 2 + 2 + 2 + 2 + 1 and 1 (phones) gives one column.
+  columns. For eleven cards: room for six or more columns (a window from 1362 px wide:
+  1366 and 1440 px windows and wider) gives 6 + 5, 4 or 5 (a 1100 px or a 900 px
+  window) gives 4 + 4 + 3, 3 gives 3 + 3 + 3 + 2, 2 gives 2 + 2 + 2 + 2 + 2 + 1 and 1
+  (phones) gives one column.
   For fourteen: room for seven or more gives 7 + 7, 5 or 6 gives 5 + 5 + 4, 3 or 4
   gives 3 + 3 + 3 + 3 + 2 (not 4 + 4 + 4 + 2). Cards still stretch to their column; a
   shorter last row starts at the inline start (mirrored right to left). The room m
@@ -480,13 +484,14 @@ window` (`e2e/web/layout.spec.ts`).
   `src/home-rows.ts`, no measuring), so it holds for any number of shown cards.
   Acceptance: `Home create cards wrap into two balanced rows of up to seven (6 + 5 for
 eleven), never a lonely card` (`e2e/web/home-layout.spec.ts`), `balanced rows differ by
-at most one card for every count`, `the spec table for nine, eleven and fourteen cards`
+at most one card for every count`, `the spec table for nine, eleven and fourteen cards`,
+  `eleven cards make 6 + 5 on a 1366 px laptop window (owner, 2026-11-12)`
   (`apps/web/tests/home-rows.test.ts`).
 - **Compact create cards on short windows** (owner, 2026-11-12). On a desktop-wide
   window (wider than 1050 px) that is at most 760 px tall, the create cards are compact:
   the description is visually hidden (it stays in the accessibility tree), the card
   padding is 10 px instead of 14 px and the row gap is 6 px tighter, so that with all
-  eleven kinds (4 + 4 + 3 on a 1366 × 657 window) the Templates heading still shows
+  eleven kinds (6 + 5 on a 1366 × 657 window) the Templates heading still shows
   without scrolling. The format bubbles, the template counts and the balanced rows stay as
   they are. Taller windows and the tablet and phone layouts are unchanged. Pure CSS
   (a width and height media query).
@@ -530,7 +535,7 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   PDF, Code & Text, Music ([music.md](music.md)), Image ([picture-editor.md](picture-editor.md);
   kind id `picture`; owner decisions, 2026-11-11), Audio ([audio.md](audio.md)) and, last, Other viewers
   ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11). All eleven are one
-  balanced grid (`--cards` counts every visible card). Cards wrap into fewer columns as the
+  balanced grid (every visible card counts; Balanced create rows above). Cards wrap into fewer columns as the
   window narrows, keeping room for both format bubbles. Each card is a link to its New
   link (`#/new/doc`, `#/new/sheet`, `#/new/slides`, `#/new/design`, `#/new/site`,
   `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/image` (with `#/new/picture` and
