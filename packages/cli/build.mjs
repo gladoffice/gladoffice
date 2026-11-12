@@ -291,10 +291,16 @@ function typedSchemas() {
   return JSON.parse(r.stdout)
 }
 
-/** Name, version, license and license text of every npm package the bundle contains. */
-function thirdPartyLicenses(metafile) {
+/**
+ * Name, version, license and license text of every npm package the bundle contains. Inputs
+ * outside esbuild's file namespace are left out: `(disabled):<path>` is a module a browser-field
+ * `false` mapping replaced with an empty one (its code is not in the bundle), and
+ * `<namespace>:<path>` is a plugin's virtual module. A one-letter prefix is a Windows drive.
+ */
+export function thirdPartyLicenses(metafile) {
   const dirs = new Set()
   for (const input of Object.keys(metafile.inputs)) {
+    if (/^(\([^)]*\)|[\w-]{2,}):/.test(input)) continue
     const m = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input)
     if (m) dirs.add(resolve(here, m[1]))
   }
