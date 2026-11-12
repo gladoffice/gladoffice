@@ -83,6 +83,7 @@ export default {
   description_viewers:
     'Электронные книги, архивы, шрифты, письма, календари, блокноты, видео и 3D-модели',
   backToHome: 'На главную',
+  viewersBatchPictures: 'Пакетное преобразование изображений',
   musicLibrary: 'Музыкальная библиотека',
   musicLibraryLoadFailed: 'Не удалось загрузить музыкальную библиотеку: {error}',
   untitled_docs: 'Документ без названия',

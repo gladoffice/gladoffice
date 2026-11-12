@@ -32,7 +32,8 @@ export default {
   selectRect: 'Rechthoekselectie',
   lasso: 'Lasso',
   selectHint: 'Shift voegt toe aan de selectie, Alt trekt af',
-  patchSourceHint: 'Omcirkel wat weg moet, of gebruik de selectie, en sleep die naar het gebied om van te kopiëren',
+  patchSourceHint:
+    'Omcirkel wat weg moet, of gebruik de selectie, en sleep die naar het gebied om van te kopiëren',
   contentAwareFill: 'Inhoudsbewust vullen',
   patching: 'Opvullen…',
   patchFailed: 'Het gebied kon niet worden opgevuld.',
@@ -246,7 +247,8 @@ export default {
   enableMask: 'Masker inschakelen',
   layerMask: 'Laagmasker',
   layerPixels: 'Laagpixels',
-  maskThumbHint: 'Klik om op het masker te schilderen. Shift+klik schakelt het uit of in, Alt+klik toont alleen het masker, Ctrl+klik selecteert het.',
+  maskThumbHint:
+    'Klik om op het masker te schilderen. Shift+klik schakelt het uit of in, Alt+klik toont alleen het masker, Ctrl+klik selecteert het.',
   groupLayers: 'Lagen groeperen',
   ungroupLayers: 'Groepering opheffen',
   groupName: 'Groep {n}',
@@ -262,7 +264,8 @@ export default {
   makeSelection: 'Selectie maken',
   fillPath: 'Pad vullen',
   strokePath: 'Pad omlijnen',
-  penHint: 'Klik om punten toe te voegen, sleep voor vloeiende punten; klik op het eerste punt om te sluiten',
+  penHint:
+    'Klik om punten toe te voegen, sleep voor vloeiende punten; klik op het eerste punt om te sluiten',
   selectSubjectBusy: 'Onderwerp zoeken…',
   selectSubjectFailed: 'Het onderwerp kon niet worden gevonden.',
   // warps
@@ -331,7 +334,23 @@ export default {
   exportFrames: 'Frames exporteren',
   pdfPage: 'Pagina',
   pageOf: 'van {count}',
-  jxlUnsupported: 'Deze browser kan JPEG XL-afbeeldingen niet openen. Open de afbeelding in Safari.',
+  jxlUnsupported:
+    'Deze browser kan JPEG XL-afbeeldingen niet openen. Open de afbeelding in Safari.',
   rawPreview: 'Dit is de voorbeeldafbeelding van de camera, niet de volledige RAW-gegevens.',
   rawNoPreview: 'Dit RAW-bestand van de camera bevat geen voorbeeldafbeelding om te openen.',
+  // Batch convert (docs/spec/conversions.md, 4)
+  batchConvert: 'Bulkconversie',
+  batchAdd: 'Afbeeldingen toevoegen',
+  batchRemove: '{name} verwijderen',
+  batchFormat: 'Indeling',
+  batchKeep: 'Behouden',
+  batchResize: 'Formaat wijzigen',
+  batchNone: 'Geen',
+  batchFit: 'Passend maken in',
+  batchRun: 'Converteren',
+  batchProgress: '{current} van {total}',
+  batchSkipped: 'Overgeslagen',
+  batchUnreadable: 'Dit bestand kan niet als afbeelding worden gelezen.',
+  batchCanceled: 'Geannuleerd',
+  batchFailed: 'De afbeeldingen konden niet worden geëxporteerd: {error}',
 } satisfies Record<keyof typeof en, string>

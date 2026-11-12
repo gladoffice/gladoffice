@@ -43,7 +43,7 @@
     },
     {
       "label": "Kind of file",
-      "value": "Fixed-layout pages with their fonts, pictures and drawings",
+      "value": "Fixed-layout pages with their fonts, images and drawings",
       "src": [
         "general: ISO 32000, document structure"
       ]
@@ -53,7 +53,7 @@
     {
       "h2": "What a PDF file is",
       "paragraphs": [
-        "A PDF describes finished pages. Each character, line and picture has a fixed place on its page, and the fonts are usually embedded in the file. That is why a PDF looks the same on a phone, a computer and a printer, and why it is the usual format for forms, contracts, invoices and anything sent to print.",
+        "A PDF describes finished pages. Each character, line and image has a fixed place on its page, and the fonts are usually embedded in the file. That is why a PDF looks the same on a phone, a computer and a printer, and why it is the usual format for forms, contracts, invoices and anything sent to print.",
         "A PDF stores where each glyph goes, not paragraphs, columns or tables. To make an editable Word or Excel file from it, a program has to work out that structure again from the positions on the page. The PDF app does this in your browser; see [PDF to Word](convert/pdf-to-docx).",
         "**PDF/A** is a stricter form of PDF for long-term archiving. It is used where files must stay readable for many years. It requires every font to be embedded and forbids encryption, scripts and content loaded from outside the file. The PDF app opens PDF/A files like any other PDF, but it does not convert files to PDF/A or check that a file meets the standard."
       ],
@@ -68,7 +68,7 @@
       "h2": "What is inside a PDF, and what the PDF app does with it",
       "list": [
         {
-          "text": "**Pages with text, pictures and drawings.** In the Edit tab you change existing text in place, and it keeps its embedded font when that font has the letters you type. You can also move, replace, crop and rotate pictures.",
+          "text": "**Pages with text, images and drawings.** In the Edit tab you change existing text in place, and it keeps its embedded font when that font has the letters you type. You can also move, replace, crop and rotate images.",
           "src": [
             "docs/spec/editors.md › PDF Browser parity",
             "apps/pdf/src/locales/en.json ribbon.hints.edit, edit.image.*, imageTools.crop"
@@ -114,8 +114,8 @@
     {
       "h2": "Text PDFs and scanned PDFs",
       "paragraphs": [
-        "A PDF made from a document holds real text: you can search it, copy it and convert it. A scanned PDF holds only pictures of pages, so there is no text to find or copy. When none of the first pages (up to five) has text and at least one has a picture, the PDF app shows a bar that says the PDF looks scanned and offers **Recognize text**.",
-        "Convert › Recognize text reads the page pictures and adds an invisible, searchable text layer over them. English is included; the other languages of the interface download from GladOffice's own site the first time you use them. Convert › To Word and To PowerPoint recognize scanned pages on their own; To Excel does not, so run Recognize text first."
+        "A PDF made from a document holds real text: you can search it, copy it and convert it. A scanned PDF holds only images of pages, so there is no text to find or copy. When none of the first pages (up to five) has text and at least one has an image, the PDF app shows a bar that says the PDF looks scanned and offers **Recognize text**.",
+        "Convert › Recognize text reads the page images and adds an invisible, searchable text layer over them. English is included; the other languages of the interface download from GladOffice's own site the first time you use them. Convert › To Word and To PowerPoint recognize scanned pages on their own; To Excel does not, so run Recognize text first."
       ],
       "src": [
         "docs/spec/editors.md › PDF ribbon (Scanned PDFs)",
@@ -129,7 +129,7 @@
       "h2": "Forms and signatures",
       "paragraphs": [
         "Most PDF forms use **AcroForm** fields: text fields, check boxes, radio buttons, lists and signature fields. The PDF app fills them, creates new ones, imports and exports form data, resets them and flattens them into plain page content. A form's calculation and validation scripts run only after you turn on Forms › Run scripts, in an isolated sandbox. Some older forms use **XFA** instead; the app warns you, because it supports AcroForm fields only and saving may lose XFA data.",
-        "A **visual signature** is a picture of your signature placed on the page: drawn, typed or from an image, with Home › Sign. A **digital signature** is a cryptographic seal made with a certificate (Protect › Sign or Certify). It shows whether the file changed after signing, and Protect › Validate checks it. You can make a self-signed digital ID and save it as a `.p12` file with Protect › New digital ID."
+        "A **visual signature** is an image of your signature placed on the page: drawn, typed or from an image, with Home › Sign. A **digital signature** is a cryptographic seal made with a certificate (Protect › Sign or Certify). It shows whether the file changed after signing, and Protect › Validate checks it. You can make a self-signed digital ID and save it as a `.p12` file with Protect › New digital ID."
       ],
       "src": [
         "apps/pdf/src/locales/en.json ribbon.forms.*, forms.scripts.hint, forms.xfa.openMessage, forms.xfa.saveMessage",
@@ -144,7 +144,7 @@
   "apps": [
     {
       "app": "pdf",
-      "text": "Reads, edits, comments on, fills and signs PDFs, recognizes scanned text, and converts PDFs to Word, Excel, PowerPoint, pictures and plain text.",
+      "text": "Reads, edits, comments on, fills and signs PDFs, recognizes scanned text, and converts PDFs to Word, Excel, PowerPoint, images and plain text.",
       "src": [
         "docs/spec/editors.md › PDF ribbon",
         "apps/pdf/src/locales/en.json ribbon.convert.*",
@@ -208,7 +208,7 @@
     },
     {
       "q": "Why can't I select or search the text in my PDF?",
-      "a": "The PDF is probably a scan: its pages are pictures. Choose Convert › Recognize text to add a searchable text layer.",
+      "a": "The PDF is probably a scan: its pages are images. Choose Convert › Recognize text to add a searchable text layer.",
       "src": [
         "docs/spec/editors.md › PDF ribbon (Scanned PDFs)",
         "apps/pdf/src/locales/en.json ribbon.convert.ocr, dialogs.ocr.body"
@@ -216,7 +216,7 @@
     },
     {
       "q": "Can I turn a PDF into a Word document?",
-      "a": "Yes. Choose Convert › To Word. The conversion runs in your browser and rebuilds paragraphs, tables, lists and pictures. See [PDF to Word](convert/pdf-to-docx).",
+      "a": "Yes. Choose Convert › To Word. The conversion runs in your browser and rebuilds paragraphs, tables, lists and images. See [PDF to Word](convert/pdf-to-docx).",
       "src": [
         "apps/pdf/src/locales/en.json ribbon.convert.toWord",
         "docs/spec/editors.md › PDF Conversion in the browser",
@@ -225,7 +225,7 @@
     },
     {
       "q": "Is a signature I draw the same as a digital signature?",
-      "a": "No. A drawn signature is a picture on the page. A digital signature is made with a certificate and shows whether the file changed after signing. The PDF app makes both.",
+      "a": "No. A drawn signature is an image on the page. A digital signature is made with a certificate and shows whether the file changed after signing. The PDF app makes both.",
       "src": [
         "apps/pdf/src/locales/en.json quickSign.hint, ribbon.protect.sign, ribbon.protect.validate",
         "general: ISO 32000, digital signatures"

@@ -386,11 +386,11 @@ Word, Excel and PowerPoint after one save in GladOffice, without their repair pr
     the local Chrome, Chromium or Edge it already uses for diagrams (`picture-convert.ts`).
     Without a decoder (no browser API, no local browser) the picture stays WebP and the
     CLI says so on stderr. Where a writer's own model holds only PNG, JPEG and GIF, the
-    picture is converted as it comes in, with the same decoder: Docs Insert picture, paste
+    picture is converted as it comes in, with the same decoder: Docs Insert image, paste
     and drop (`insertImageFromDataUrl`), the Code editor's Word export of Markdown, and the
     CLI's picture sources for Word, Excel and slide specs (`readImageSource`, `add_image`,
     Markdown images). PDF exports already embed only JPEG page pictures and decoded
-    bitmaps (Docs, Design, Sheets, the PDF editor's Insert picture); exported websites
+    bitmaps (Docs, Design, Sheets, the PDF editor's Insert image); exported websites
     keep WebP, which every browser shows. Acceptance
     (`packages/ooxml-repair/tests/pictures.test.ts`): `a WebP picture saves as PNG or
 JPEG with its relationships and content types`, `an opaque lossy WebP becomes a JPEG
@@ -943,7 +943,7 @@ templates in the template cache and serves them offline`). The files under
     sets only `GLADOFFICE_TEMPLATES_URL`) the pictures stay with the template files:
     `dist/templates/img/`, or `img/` on the template site, exactly as before the split,
     so a template-site deploy without a picture site keeps working.
-  - Style pictures and thumbnails (2026-10-20). The style pictures of the picture library
+  - Style pictures and thumbnails (2026-10-20). The style pictures of the image library
     (`packages/templates/IMAGES.md`, Style pictures) are template pictures like any
     other: `assets/img/<style>--<theme>.webp`, on `img0`, resolved with `pictureUrl`. A
     picture may have a thumbnail of the same name in `assets/img/thumb/` (the style

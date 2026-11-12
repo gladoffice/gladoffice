@@ -2,7 +2,7 @@
   "title": "Convert PNG to ICO free, favicon in your browser | GladOffice",
   "description": "Make a Windows icon or favicon (ICO) from a PNG on your own device, with 16, 32, 48 and 256 px sizes and transparency. Free, no upload, no account.",
   "h1": "Convert PNG to ICO",
-  "lead": "Turn a logo or a picture into an `.ico` file for a website favicon or a Windows icon. The Image app makes it in your browser, so the picture stays on your device.",
+  "lead": "Turn a logo or an image into an `.ico` file for a website favicon or a Windows icon. The Image app makes it in your browser, so the image stays on your device.",
   "app": "image",
   "why": {
     "h2": "Why convert PNG to ICO",
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -29,7 +29,7 @@
     },
     {
       "title": "Make it square if you like",
-      "text": "An icon is square. Use the Crop tool with the **Aspect ratio** 1:1 to choose the part you want; otherwise the whole picture is fitted into the square.",
+      "text": "An icon is square. Use the Crop tool with the **Aspect ratio** 1:1 to choose the part you want; otherwise the whole image is fitted into the square.",
       "src": [
         "packages/picture-editor/src/tools/crop.svelte.ts ASPECTS",
         "packages/picture-editor/src/locales/en.ts crop aspect",
@@ -67,7 +67,7 @@
       ]
     },
     {
-      "text": "The shape of the picture: it is scaled to fit each square, never stretched.",
+      "text": "The shape of the image: it is scaled to fit each square, never stretched.",
       "src": [
         "packages/picture-editor/src/codec.ts icoBytes (fitted into its square)"
       ]
@@ -81,20 +81,20 @@
   ],
   "changes": [
     {
-      "text": "A picture that is not square gets transparent bands above and below, or left and right.",
+      "text": "An image that is not square gets transparent bands above and below, or left and right.",
       "src": [
         "packages/picture-editor/src/codec.ts icoBytes (centred on a blank square)"
       ]
     },
     {
-      "text": "Each size is a high-quality resize of the picture. Fine detail and thin text are lost at 16 px, so a simple logo works best.",
+      "text": "Each size is a high-quality resize of the image. Fine detail and thin text are lost at 16 px, so a simple logo works best.",
       "src": [
         "packages/picture-editor/src/codec.ts icoBytes resizePixels",
         "packages/picture-editor/src/size/resize.ts resizePixels"
       ]
     },
     {
-      "text": "A picture smaller than 256 px is enlarged for the 256 px size and looks soft there.",
+      "text": "An image smaller than 256 px is enlarged for the 256 px size and looks soft there.",
       "src": [
         "packages/picture-editor/src/codec.ts icoBytes (k = size / longer side)"
       ]
@@ -140,7 +140,7 @@
     },
     {
       "q": "Does the ICO work on older Windows versions?",
-      "a": "The pictures are stored as PNG inside the ICO, which Windows Vista and later read. Windows XP and older programs that read only bitmap icons may not show it.",
+      "a": "The images are stored as PNG inside the ICO, which Windows Vista and later read. Windows XP and older programs that read only bitmap icons may not show it.",
       "src": [
         "packages/picture-editor/src/codec.ts icoBytes ICO_SIZES",
         "packages/picture-editor/src/formats/ico.ts encodeIco",
@@ -150,7 +150,7 @@
     },
     {
       "q": "Can I open the ICO again and change it?",
-      "a": "Yes. The Image app opens an ICO as one picture, the size your browser picks. For changes, keep your PNG and make a new ICO from it, so you start from the larger picture.",
+      "a": "Yes. The Image app opens an ICO as one image, the size your browser picks. For changes, keep your PNG and make a new ICO from it, so you start from the larger image.",
       "src": [
         "packages/picture-editor/src/codec.ts decode createImageBitmap",
         "apps/web/src/file-kind.ts picture (ico)"
@@ -158,7 +158,7 @@
     },
     {
       "q": "Can I make an ICO from a JPG or an SVG?",
-      "a": "Yes. Open the JPG or SVG in the Image app and save it as **Windows Icon (.ico)** the same way. A JPG has no transparency, so the picture itself has no clear parts.",
+      "a": "Yes. Open the JPG or SVG in the Image app and save it as **Windows Icon (.ico)** the same way. A JPG has no transparency, so the image itself has no clear parts.",
       "src": [
         "packages/picture-editor/src/shell.svelte.ts FORMATS",
         "apps/web/src/file-kind.ts picture",

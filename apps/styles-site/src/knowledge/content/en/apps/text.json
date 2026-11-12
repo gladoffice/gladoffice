@@ -95,7 +95,7 @@
     {
       "glyph": "file-down",
       "title": "Markdown to Word and EPUB",
-      "text": "File › Export as Word… turns Markdown into a `.docx` with editable equations, and diagrams as pictures. File › Export as EPUB… makes an e-book from the same file.",
+      "text": "File › Export as Word… turns Markdown into a `.docx` with editable equations, and diagrams as images. File › Export as EPUB… makes an e-book from the same file.",
       "src": [
         "docs/spec/editors.md › Code & Text › Export as Word, Export as EPUB",
         "apps/code/src/strings.ts exportWord, exportEpub",
@@ -192,7 +192,7 @@
           ]
         },
         {
-          "text": "Files that are not text, such as pictures or Office files, never open here.",
+          "text": "Files that are not text, such as images or Office files, never open here.",
           "src": [
             "docs/spec/editors.md › Code & Text › Fallback",
             "apps/code/src/strings.ts notText"
@@ -243,7 +243,7 @@
     },
     {
       "q": "Does the HTML preview run the page's scripts?",
-      "a": "No. Scripts are removed and the preview frame cannot run any. Links in the preview do not open, and pictures or styles from other sites are not loaded.",
+      "a": "No. Scripts are removed and the preview frame cannot run any. Links in the preview do not open, and images or styles from other sites are not loaded.",
       "src": [
         "docs/spec/editors.md › Code & Text › Remote content",
         "apps/code/tests/chrome.test.ts the preview frame never runs script"

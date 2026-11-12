@@ -62,7 +62,7 @@
       ]
     },
     {
-      "text": "Mermaid and WaveDrom diagrams as pictures, drawn as in the preview.",
+      "text": "Mermaid and WaveDrom diagrams as images, drawn as in the preview.",
       "src": [
         "docs/spec/editors.md › Code & Text › Export as Word"
       ]
@@ -70,7 +70,7 @@
   ],
   "changes": [
     {
-      "text": "Pictures linked by an address become their alt text; only pictures stored in the file as data are embedded. Nothing is fetched.",
+      "text": "Images linked by an address become their alt text; only images stored in the file as data are embedded. Nothing is fetched.",
       "src": [
         "docs/spec/editors.md › Code & Text › Export as Word"
       ]
@@ -118,14 +118,14 @@
     },
     {
       "q": "Do Mermaid diagrams work?",
-      "a": "Yes. Mermaid and WaveDrom code blocks become centred pictures, as sharp vector graphics with a PNG fallback for older Word versions.",
+      "a": "Yes. Mermaid and WaveDrom code blocks become centred images, as sharp vector graphics with a PNG fallback for older Word versions.",
       "src": [
         "docs/spec/editors.md › Code & Text › Export as Word"
       ]
     },
     {
-      "q": "Why are some pictures missing?",
-      "a": "Pictures linked by a web address or a file path are not loaded, so they become their alt text. Pictures stored in the Markdown as data URLs are embedded.",
+      "q": "Why are some images missing?",
+      "a": "Images linked by a web address or a file path are not loaded, so they become their alt text. Images stored in the Markdown as data URLs are embedded.",
       "src": [
         "docs/spec/editors.md › Code & Text › Export as Word"
       ]

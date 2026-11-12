@@ -87,7 +87,7 @@
       ]
     },
     {
-      "text": "Formulas become their results, and formatting, merged cells, charts and pictures are left out.",
+      "text": "Formulas become their results, and formatting, merged cells, charts and images are left out.",
       "src": [
         "apps/sheets/src/renderer/csv-export.ts",
         "apps/sheets/src/renderer/i18n/app/en.ts appDelimitedSaveBody"

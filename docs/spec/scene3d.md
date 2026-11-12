@@ -60,7 +60,7 @@ what it needs:
   editor and list the 3D editor second (`editors: ['model', 'scene3d']`,
   `apps/web/src/file-kind.ts`). The viewer's File row gets **Edit in 3D editor**, which
   opens the same file in a 3D editor tab.
-- **Kind colour** (to be confirmed by the owner): a saturated orange, the strong sibling
+- **Kind colour** (owner decision, 2026-11-12, Beta palette): a saturated orange, the strong sibling
   of the 3D viewer's soft orange tile `#F6BF8C`.
 
   | Kind | Base (tile) | Accent, light | Hover, light | Accent, dark | Hover, dark |
@@ -543,6 +543,11 @@ two panels become drawers opened from the toolbar.
   (`W`), Rotate (`E`), Scale (`R`); snapping on and off (0.1 m, 15°); shading: Solid,
   Wireframe, Rendered; grid; views: Front, Right, Top, Camera; Frame selection (`F`);
   Render picture.
+- **Add frames what it adds** (owner decision, 2026-11-12): after any Add (a primitive, a
+  light, a camera, a parametric object, a model from a file, dropped on the viewport or
+  from the model library) the new object is selected and the view frames it exactly as
+  Frame selection does (leaving a camera's view), so a small object such as the 8 cm Mug
+  is not tiny. Undo removes the object and leaves the view where it is.
 - **Viewport:** click selects, Shift+click adds to the selection, a click on nothing
   clears it; the gizmo follows the tool; orbit, pan and zoom as in the viewer; Delete
   removes; `Ctrl/⌘+D` duplicates; `Ctrl/⌘+Z`, `Ctrl/⌘+Shift+Z` and `Ctrl/⌘+Y` undo and
@@ -576,6 +581,7 @@ two panels become drawers opened from the toolbar.
 Acceptance (`apps/scene3d/tests/`):
 
 - `adding a cube from the toolbar selects it and is one undo step`
+- `adding an object frames it as Frame selection does, and undo leaves the view`
 - `the outliner lists the scene and renames, hides, reorders and reparents through operations`
 - `the properties panel edits transform, sizes and material as operations`
 - `a recipe's parameters show as sliders within their limits and rebuild the object`
@@ -586,7 +592,8 @@ Acceptance (`apps/scene3d/tests/`):
 
 E2E (`e2e/web/scene3d.spec.ts`): `a new 3D scene gets a cube and a light, saves as GLB
 and opens again`, `a GLB opens in the viewer and Edit in 3D editor opens it in the
-editor`, `a parametric table follows its width slider`, `Render picture exports a PNG`.
+editor`, `a parametric table follows its width slider`, `Render picture exports a PNG`,
+`adding the small Mug frames it`.
 
 ## Model library (`packages/model-library`)
 

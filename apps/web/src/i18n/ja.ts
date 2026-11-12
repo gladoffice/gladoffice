@@ -82,6 +82,7 @@ export default {
   description_viewers:
     '電子書籍、アーカイブ、フォント、メール、カレンダー、ノートブック、ビデオ、3Dモデル',
   backToHome: 'ホームに戻る',
+  viewersBatchPictures: '画像を一括変換',
   musicLibrary: '音楽ライブラリ',
   musicLibraryLoadFailed: '音楽ライブラリを読み込めませんでした：{error}',
   untitled_docs: '無題のドキュメント',

@@ -42,8 +42,8 @@ it('a linked workbook picture renders the remote placeholder without reading med
     })
     const picture = container.querySelector('img')!
     expect(picture).not.toBeNull()
-    expect(picture.src).toBe(remotePicturePlaceholder('Remote picture not loaded'))
-    expect(picture.alt).toBe('Remote picture not loaded')
+    expect(picture.src).toBe(remotePicturePlaceholder('Remote image not loaded'))
+    expect(picture.alt).toBe('Remote image not loaded')
     expect(picture.style.opacity).toBe('')
     expect(container.querySelector('.xlsx-image-crop')).toBeNull()
     expect(readWorkbookMedia).not.toHaveBeenCalled()

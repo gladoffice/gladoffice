@@ -67,7 +67,7 @@
   ],
   "changes": [
     {
-      "text": "Fonts, sizes, colours, pictures and links are gone; only the characters remain.",
+      "text": "Fonts, sizes, colours, images and links are gone; only the characters remain.",
       "src": [
         "general: plain text holds characters only"
       ]
@@ -102,7 +102,7 @@
   "faq": [
     {
       "q": "Why is my text file empty?",
-      "a": "The PDF is most likely a scan, so its pages are pictures with no text. Choose Convert › Recognize text first, then convert again.",
+      "a": "The PDF is most likely a scan, so its pages are images with no text. Choose Convert › Recognize text first, then convert again.",
       "src": [
         "docs/spec/editors.md › PDF ribbon (Scanned PDFs)",
         "apps/pdf/src/locales/en.json ocrBar.text, ribbon.convert.ocr"
@@ -126,7 +126,7 @@
     },
     {
       "q": "I want to keep the formatting. What should I use?",
-      "a": "Convert to Word instead. It keeps paragraphs, tables, lists and pictures; see [PDF to Word](convert/pdf-to-docx).",
+      "a": "Convert to Word instead. It keeps paragraphs, tables, lists and images; see [PDF to Word](convert/pdf-to-docx).",
       "src": [
         "apps/pdf/src/locales/en.json ribbon.convert.toWord",
         "packages/pdf2docx/src/index.ts"

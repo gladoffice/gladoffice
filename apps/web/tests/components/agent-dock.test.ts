@@ -174,7 +174,7 @@ describe('AgentDock', () => {
       // The registry's reason is shown for a file type it cannot read.
       expect(
         within(dock()).getByText(
-          'This file type cannot be attached. Attach text, Word, Excel, PowerPoint, PDF or picture files.',
+          'This file type cannot be attached. Attach text, Word, Excel, PowerPoint, PDF or image files.',
         ),
       ).toBeTruthy(),
     )

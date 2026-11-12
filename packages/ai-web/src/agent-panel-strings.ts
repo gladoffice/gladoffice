@@ -76,7 +76,7 @@ export const agentPanelEnglish = {
   attachmentHint:
     'Attached files can contain instructions aimed at the AI, so the AI asks you before risky actions.',
   picturesUnsupported:
-    'The model in your AI settings cannot read pictures, so it will not see the attached pictures. Choose a model that reads pictures, or tick “This model can read pictures” if it does.',
+    'The model in your AI settings cannot read images, so it will not see the attached images. Choose a model that reads images, or tick “This model can read images” if it does.',
   keyboardHint: 'Enter to send · Shift+Enter for a new line · Esc to stop',
   noSaveNote: 'AI changes are not saved automatically.',
   copyReply: 'Copy reply',

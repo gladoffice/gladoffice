@@ -68,7 +68,7 @@
   ],
   "changes": [
     {
-      "text": "Hidden sheets and chart sheets are left out, and so are pictures and charts.",
+      "text": "Hidden sheets and chart sheets are left out, and so are images and charts.",
       "src": [
         "apps/sheets/src/renderer/table-export.ts workbookHtmlRequest (isSheetHidden, chartSheets)",
         "apps/sheets/src/renderer/table-export.ts workbookHtml (no pictures)",

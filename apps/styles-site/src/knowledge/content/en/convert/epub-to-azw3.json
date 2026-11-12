@@ -74,7 +74,7 @@
       ]
     },
     {
-      "text": "JPEG, PNG, GIF and SVG pictures as they are.",
+      "text": "JPEG, PNG, GIF and SVG images as they are.",
       "src": [
         "packages/ebook/src/convert/azw3.ts KINDLE_PICTURES"
       ]
@@ -82,7 +82,7 @@
   ],
   "changes": [
     {
-      "text": "WebP, AVIF and BMP pictures are redrawn as PNG, so the AZW3 holds only JPEG, PNG, GIF and SVG pictures. A picture that cannot be redrawn is left out.",
+      "text": "WebP, AVIF and BMP images are redrawn as PNG, so the AZW3 holds only JPEG, PNG, GIF and SVG images. An image that cannot be redrawn is left out.",
       "src": [
         "packages/ebook/src/convert/azw3.ts asPng KINDLE_PICTURES"
       ]
@@ -94,7 +94,7 @@
       ]
     },
     {
-      "text": "Scripts, forms, audio, video and embedded frames are removed, and pictures the book loads from the web are left out.",
+      "text": "Scripts, forms, audio, video and embedded frames are removed, and images the book loads from the web are left out.",
       "src": [
         "packages/ebook/src/convert/model.ts DROP, toModel",
         "docs/spec/viewers.md › Rules for every viewer"
@@ -111,7 +111,7 @@
     {
       "h2": "How the AZW3 is made",
       "paragraphs": [
-        "GladOffice has its own KF8 writer, which loads only when you choose AZW3. It writes a Palm database with MOBI and EXTH headers, compressed text records, indexes for the chapters and the contents, and the pictures. An AZW3 it writes opens again in the E-book app with the same chapters, contents and cover."
+        "GladOffice has its own KF8 writer, which loads only when you choose AZW3. It writes a Palm database with MOBI and EXTH headers, compressed text records, indexes for the chapters and the contents, and the images. An AZW3 it writes opens again in the E-book app with the same chapters, contents and cover."
       ],
       "src": [
         "docs/spec/viewers.md › E-book › Save As › AZW3",

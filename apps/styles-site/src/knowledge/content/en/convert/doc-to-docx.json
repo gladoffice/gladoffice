@@ -46,7 +46,7 @@
   ],
   "kept": [
     {
-      "text": "The text, with the formatting, tables, pictures, headers and footers that LibreOffice reads from a DOC file. The converter is LibreOffice built for WebAssembly.",
+      "text": "The text, with the formatting, tables, images, headers and footers that LibreOffice reads from a DOC file. The converter is LibreOffice built for WebAssembly.",
       "src": [
         "docs/spec/architecture.md › The converter",
         "general: LibreOffice Writer's Word 97-2003 import"

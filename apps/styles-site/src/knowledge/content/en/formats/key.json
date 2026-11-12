@@ -28,7 +28,7 @@
     },
     {
       "label": "Kind of file",
-      "value": "A package of Apple's own data files and preview pictures",
+      "value": "A package of Apple's own data files and preview images",
       "src": [
         "general: iWork file packages, Apple"
       ]

@@ -58,7 +58,7 @@
       ]
     },
     {
-      "text": "Pictures stored in the MOBI, headings, lists, bold and italic.",
+      "text": "Images stored in the MOBI, headings, lists, bold and italic.",
       "src": [
         "packages/ebook/src/convert/pdf.ts toPdf, PAGE_CSS"
       ]
@@ -84,7 +84,7 @@
       ]
     },
     {
-      "text": "Each page is stored as a picture of about 192 dpi with the text over it, so the PDF is much larger than the MOBI.",
+      "text": "Each page is stored as an image of about 192 dpi with the text over it, so the PDF is much larger than the MOBI.",
       "src": [
         "packages/pdf-text/src/picture.ts pagePicture"
       ]

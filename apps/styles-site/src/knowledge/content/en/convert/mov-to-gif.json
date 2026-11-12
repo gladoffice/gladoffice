@@ -6,10 +6,10 @@
   "app": "video",
   "why": {
     "h2": "Why convert MOV to GIF",
-    "text": "The screen recorder on a Mac and the iPhone camera save MOV files. Issue trackers, chat apps and documentation pages show a GIF inline as a picture, with no player and no sound, so a short GIF is the easiest way to show a few steps on screen.",
+    "text": "The screen recorder on a Mac and the iPhone camera save MOV files. Issue trackers, chat apps and documentation pages show a GIF inline as an image, with no player and no sound, so a short GIF is the easiest way to show a few steps on screen.",
     "src": [
       "general: macOS Screenshot app and iPhone camera save QuickTime MOV, Apple Support",
-      "general: GIF89a, inline animated pictures"
+      "general: GIF89a, inline animated images"
     ]
   },
   "steps": [

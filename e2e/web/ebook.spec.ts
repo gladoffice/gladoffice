@@ -32,6 +32,18 @@ test('an EPUB opens, turns pages and remembers its place', async ({ page }) => {
   await dropFile(page, 'test-book.epub', epub, 'application/epub+zip')
   let root = await viewer(page)
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('test-book')
+  // selecting a word in the book's sandboxed page offers Highlight and Add note
+  await expect.poll(() => page.frames().some((f) => f.url().startsWith('blob:'))).toBe(true)
+  const text = page
+    .frames()
+    .find((f) => f.url().startsWith('blob:'))!
+    .locator('p')
+    .first()
+  await expect(text).toBeVisible()
+  const word = (await text.boundingBox())!
+  await page.mouse.dblclick(word.x + 20, word.y + word.height / 2)
+  await expect(root.getByRole('button', { name: 'Highlight', exact: true })).toBeVisible()
+  await expect(root.getByRole('button', { name: 'Add note', exact: true })).toBeVisible()
   const start = await progress(root)
   const next = root.getByRole('button', { name: 'Next page' })
   for (let i = 0; i < 4; i++) await next.click()
@@ -85,7 +97,7 @@ test('a Docs document exports to EPUB', async ({ page }) => {
   await page.keyboard.type('Its first paragraph.')
   const next = page.waitForEvent('download')
   await docs.locator('.gladoffice-file-menu-trigger').click()
-  await docs.getByRole('menuitem', { name: /^Export/ }).click()
+  await docs.getByRole('menuitem', { name: 'Export', exact: true }).click()
   await docs.getByRole('menuitem', { name: 'EPUB (.epub)' }).click()
   const download = await next
   expect(download.suggestedFilename()).toMatch(/\.epub$/)

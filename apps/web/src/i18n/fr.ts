@@ -85,6 +85,7 @@ export default {
   description_viewers:
     'Livres numériques, archives, polices, e-mails, calendriers, notebooks, vidéos et modèles 3D',
   backToHome: 'Retour à l’accueil',
+  viewersBatchPictures: 'Convertir des images par lot',
   musicLibrary: 'Bibliothèque musicale',
   musicLibraryLoadFailed: 'Impossible de charger la bibliothèque musicale : {error}',
   untitled_docs: 'Document sans titre',

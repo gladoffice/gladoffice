@@ -12,7 +12,7 @@
   "glance": [
     {
       "label": "glTF files",
-      "text": "Only self-contained ones: a `.gltf` whose `.bin` or pictures sit in other files opens without them or not at all",
+      "text": "Only self-contained ones: a `.gltf` whose `.bin` or images sit in other files opens without them or not at all",
       "src": [
         "docs/spec/viewers.md › 3D model",
         "packages/viewer-model/src/load.ts loadGltf",
@@ -105,7 +105,7 @@
     {
       "glyph": "shield-check",
       "title": "Nothing outside the file is fetched",
-      "text": "Files a model names outside itself are never downloaded. Outside pictures and an OBJ's `.mtl` material file are listed under the model as not loaded. A glTF whose geometry is in an outside file does not open, and the message names that file.",
+      "text": "Files a model names outside itself are never downloaded. Outside images and an OBJ's `.mtl` material file are listed under the model as not loaded. A glTF whose geometry is in an outside file does not open, and the message names that file.",
       "src": [
         "docs/spec/viewers.md › 3D model",
         "packages/viewer-model/src/load.ts setURLModifier, mtllib",
