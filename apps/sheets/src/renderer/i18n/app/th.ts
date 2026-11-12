@@ -1215,7 +1215,7 @@ export const th = {
   appSheetTabs: 'แท็บแผ่นงาน',
   appCopyErrorDetails: 'คัดลอกรายละเอียดข้อผิดพลาด',
   appRemotePictureNotLoaded: 'รูปภาพระยะไกลไม่ได้โหลด',
-  appEditPictureInTab: 'Edit picture in a new tab',
-  appOpenInNewTab: 'Open in a new tab',
-  appPicture: 'Picture',
+  appEditPictureInTab: 'แก้ไขรูปภาพในแท็บใหม่',
+  appOpenInNewTab: 'เปิดในแท็บใหม่',
+  appPicture: 'รูปภาพ',
 } satisfies Record<keyof typeof zh, string>

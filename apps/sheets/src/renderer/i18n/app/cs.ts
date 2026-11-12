@@ -1257,7 +1257,7 @@ export const cs = {
   appSheetTabs: 'Karty listů',
   appCopyErrorDetails: 'Kopírovat podrobnosti chyby',
   appRemotePictureNotLoaded: 'Vzdálený obrázek nenačten',
-  appEditPictureInTab: 'Edit picture in a new tab',
-  appOpenInNewTab: 'Open in a new tab',
-  appPicture: 'Picture',
+  appEditPictureInTab: 'Upravit obrázek na nové kartě',
+  appOpenInNewTab: 'Otevřít na nové kartě',
+  appPicture: 'Obrázek',
 } satisfies Record<keyof typeof zh, string>
