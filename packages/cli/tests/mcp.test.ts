@@ -404,8 +404,9 @@ describe('mcp server', () => {
     // the four audio tools about 3.4 KB (2026-11-12: 61.0 KB); the six viewer read tools about
     // 5.1 KB (2026-11-12: 66.0 KB without picture_search, about 67.3 KB with it); image_read and
     // image_apply 2.2 KB (2026-11-12); beta's 3D and SVG tools beside next's audio, viewer and
-    // picture tools (2026-11-12: 78.0 KB without picture_search, about 79.3 KB with it).
-    expect(bytes).toBeLessThanOrEqual(78 * 1024)
+    // picture tools (2026-11-12: 78.0 KB without picture_search; measured 80,208 bytes with
+    // the template, picture and music libraries).
+    expect(bytes).toBeLessThanOrEqual(79 * 1024)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })
 

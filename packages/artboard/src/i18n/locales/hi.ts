@@ -2652,8 +2652,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {# कैप्शन आयात किया गया} other {# कैप्शन आयात किए गए}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': 'गति (×)',
+  'Mute': 'म्यूट करें',
+  'Split at the playhead': 'प्लेहेड पर विभाजित करें',
+  'Split at the playhead (S)': 'प्लेहेड पर विभाजित करें (S)',
 } satisfies Record<MessageKey, string>

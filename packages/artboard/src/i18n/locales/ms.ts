@@ -2686,8 +2686,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {# sari kata diimport}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': 'Kelajuan (×)',
+  'Mute': 'Senyapkan',
+  'Split at the playhead': 'Pisahkan pada kepala main',
+  'Split at the playhead (S)': 'Pisahkan pada kepala main (S)',
 } satisfies Record<MessageKey, string>

@@ -2683,8 +2683,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {Zaimportowano # napis} few {Zaimportowano # napisy} many {Zaimportowano # napisów} other {Zaimportowano # napisu}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': 'Prędkość (×)',
+  'Mute': 'Wycisz',
+  'Split at the playhead': 'Podziel przy głowicy odtwarzania',
+  'Split at the playhead (S)': 'Podziel przy głowicy odtwarzania (S)',
 } satisfies Record<MessageKey, string>

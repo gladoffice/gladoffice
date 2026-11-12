@@ -2671,8 +2671,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {Импортирован # субтитр} few {Импортировано # субтитра} many {Импортировано # субтитров} other {Импортировано # субтитра}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': 'Скорость (×)',
+  'Mute': 'Отключить звук',
+  'Split at the playhead': 'Разделить на маркере воспроизведения',
+  'Split at the playhead (S)': 'Разделить на маркере воспроизведения (S)',
 } satisfies Record<MessageKey, string>
