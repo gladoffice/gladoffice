@@ -49,7 +49,6 @@ export const NAMES_AHEAD_OF_SHELL: Record<string, string> = {
 const SLUG_OF_KIND: Record<string, AppSlug> = Object.fromEntries(
   APP_SLUGS.filter((s) => s !== 'site').map((s) => [APP_TABLE[s].kind, s]),
 )
-export const slugOfKind = (kind: string): AppSlug | undefined => SLUG_OF_KIND[kind]
 /** a Home card's (or a viewer's) slug */
 const SLUG_OF_CARD: Record<string, AppSlug> = Object.fromEntries(APP_SLUGS.map((s) => [APP_TABLE[s].card, s]))
 

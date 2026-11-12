@@ -30,7 +30,7 @@ export function dataUrlOf(bytes: Uint8Array, mimeType: string): string {
 }
 
 /** a picture's bytes from its data, blob or same-origin URL (a data URL is read here, not fetched) */
-export async function blobOf(src: string): Promise<Blob> {
+async function blobOf(src: string): Promise<Blob> {
   const data = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(src)
   if (!data) return (await fetch(src)).blob()
   const text = data[2] ? atob(data[3]!) : decodeURIComponent(data[3]!)

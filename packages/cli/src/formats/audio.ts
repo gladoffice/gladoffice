@@ -39,7 +39,7 @@ const isFlac = (bytes: Uint8Array) =>
   bytes[0] === 0x66 && bytes[1] === 0x4c && bytes[2] === 0x61 && bytes[3] === 0x43
 
 /** The samples of a WAV or FLAC file; other formats are refused with the reason. */
-export function decodeAudioFile(
+function decodeAudioFile(
   bytes: Uint8Array,
   file: string,
 ): { channels: Channels; sampleRate: number; bits: 16 | 24; format: AudioFileFormat } {

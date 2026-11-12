@@ -21,9 +21,12 @@
     "@types/node": "^24.10.1",
     "astro": "7.4.2",
     "jsdom": "^28.1.0",
+    "lucide": "^1.48.0",
+    "opentype.js": "^2.0.0",
     "svelte-check": "^4.7.6",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "woff2-encoder": "2.0.0"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
 }
