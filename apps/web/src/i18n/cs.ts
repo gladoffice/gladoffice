@@ -111,6 +111,9 @@ export default {
     'Tento formát zachovává pouze text a základní strukturu. Ostatní formátování, rozložení a některé objekty se ztratí.',
   saveFormatNoticeConverter:
     'Tento formát zapisuje převodník dokumentů. Část formátování se může změnit.',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'Dokument Wordu (.docx)',
   saveFormat_docm: 'Dokument Wordu s podporou maker (.docm)',
   saveFormat_dotx: 'Šablona Wordu (.dotx)',

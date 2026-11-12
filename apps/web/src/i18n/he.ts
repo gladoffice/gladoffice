@@ -108,6 +108,9 @@ export default {
   saveFormatNoticeLossy:
     'פורמט זה שומר רק את הטקסט ואת המבנה הבסיסי. עיצוב אחר, פריסה וחלק מהאובייקטים יאבדו.',
   saveFormatNoticeConverter: 'ממיר המסמכים כותב פורמט זה. ייתכן שחלק מהעיצוב ישתנה.',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'מסמך Word (.docx)',
   saveFormat_docm: 'מסמך Word התומך במאקרו (.docm)',
   saveFormat_dotx: 'תבנית Word (.dotx)',

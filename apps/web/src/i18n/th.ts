@@ -109,6 +109,9 @@ export default {
     'รูปแบบนี้เก็บเฉพาะข้อความและโครงสร้างพื้นฐาน การจัดรูปแบบอื่น เค้าโครง และวัตถุบางอย่างจะสูญหาย',
   saveFormatNoticeConverter:
     'ใช้ตัวแปลงเอกสารเพื่อบันทึกในรูปแบบนี้ การจัดรูปแบบบางอย่างอาจเปลี่ยนไป',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'เอกสาร Word (.docx)',
   saveFormat_docm: 'เอกสาร Word ที่เปิดใช้งานแมโคร (.docm)',
   saveFormat_dotx: 'เทมเพลต Word (.dotx)',

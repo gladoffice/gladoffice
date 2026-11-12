@@ -109,6 +109,9 @@ export const en = {
     'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.',
   saveFormatNoticeConverter:
     'The document converter writes this format. Some formatting may change.',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'Word Document (.docx)',
   saveFormat_docm: 'Word Macro-Enabled Document (.docm)',
   saveFormat_dotx: 'Word Template (.dotx)',

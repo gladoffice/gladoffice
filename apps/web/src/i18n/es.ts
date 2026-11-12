@@ -112,6 +112,9 @@ export default {
     'Este formato conserva solo el texto y la estructura básica. Se pierden el resto del formato, el diseño y algunos objetos.',
   saveFormatNoticeConverter:
     'El convertidor de documentos escribe este formato. Es posible que cambie parte del formato.',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'Documento de Word (.docx)',
   saveFormat_docm: 'Documento de Word habilitado para macros (.docm)',
   saveFormat_dotx: 'Plantilla de Word (.dotx)',

@@ -109,6 +109,9 @@ export default {
   saveFormatNoticeLossy:
     'يحتفظ هذا التنسيق بالنص والبنية الأساسية فقط. يُفقد التنسيق الآخر والتخطيط وبعض العناصر.',
   saveFormatNoticeConverter: 'يكتب محوّل المستندات هذا التنسيق. قد يتغيّر بعض التنسيق.',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'مستند Word (.docx)',
   saveFormat_docm: 'مستند Word الممكّن بوحدات الماكرو (.docm)',
   saveFormat_dotx: 'قالب Word (.dotx)',

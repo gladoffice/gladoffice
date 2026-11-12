@@ -111,6 +111,9 @@ export default {
     'Этот формат сохраняет только текст и базовую структуру. Остальное форматирование, макет и некоторые объекты теряются.',
   saveFormatNoticeConverter:
     'Этот формат записывает конвертер документов. Часть форматирования может измениться.',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'Документ Word (.docx)',
   saveFormat_docm: 'Документ Word с поддержкой макросов (.docm)',
   saveFormat_dotx: 'Шаблон Word (.dotx)',

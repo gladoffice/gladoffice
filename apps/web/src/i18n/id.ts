@@ -110,6 +110,9 @@ export default {
     'Format ini hanya mempertahankan teks dan struktur dasar. Pemformatan lain, tata letak, dan beberapa objek akan hilang.',
   saveFormatNoticeConverter:
     'Konverter dokumen menulis format ini. Sebagian pemformatan mungkin berubah.',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'Dokumen Word (.docx)',
   saveFormat_docm: 'Dokumen Word Berkemampuan Makro (.docm)',
   saveFormat_dotx: 'Template Word (.dotx)',

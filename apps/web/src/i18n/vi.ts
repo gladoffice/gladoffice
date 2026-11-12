@@ -110,6 +110,9 @@ export default {
     'Định dạng này chỉ giữ lại văn bản và cấu trúc cơ bản. Các định dạng khác, bố cục và một số đối tượng sẽ bị mất.',
   saveFormatNoticeConverter:
     'Trình chuyển đổi tài liệu ghi định dạng này. Một số định dạng có thể thay đổi.',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'Tài liệu Word (.docx)',
   saveFormat_docm: 'Tài liệu Word có bật macro (.docm)',
   saveFormat_dotx: 'Mẫu Word (.dotx)',

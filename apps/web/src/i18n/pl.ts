@@ -111,6 +111,9 @@ export default {
     'Ten format zachowuje tylko tekst i podstawową strukturę. Pozostałe formatowanie, układ oraz niektóre obiekty zostaną utracone.',
   saveFormatNoticeConverter:
     'Konwerter dokumentów zapisuje ten format. Część formatowania może ulec zmianie.',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'Dokument programu Word (.docx)',
   saveFormat_docm: 'Dokument programu Word z obsługą makr (.docm)',
   saveFormat_dotx: 'Szablon programu Word (.dotx)',

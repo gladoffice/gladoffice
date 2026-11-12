@@ -113,6 +113,9 @@ export default {
     'Deze indeling bewaart alleen de tekst en de basisstructuur. Overige opmaak, lay-out en sommige objecten gaan verloren.',
   saveFormatNoticeConverter:
     'De documentconverter schrijft deze indeling. Een deel van de opmaak kan veranderen.',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'Word-document (.docx)',
   saveFormat_docm: 'Word-document met macro’s (.docm)',
   saveFormat_dotx: 'Word-sjabloon (.dotx)',

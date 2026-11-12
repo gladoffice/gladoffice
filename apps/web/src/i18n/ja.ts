@@ -110,6 +110,9 @@ export default {
     'この形式ではテキストと基本構造のみが保持されます。その他の書式、レイアウト、一部のオブジェクトは失われます。',
   saveFormatNoticeConverter:
     'この形式はドキュメントコンバーターで書き出されます。一部の書式が変わる場合があります。',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'Word文書(.docx)',
   saveFormat_docm: 'Wordマクロ有効文書(.docm)',
   saveFormat_dotx: 'Wordテンプレート(.dotx)',
