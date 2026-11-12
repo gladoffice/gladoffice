@@ -572,7 +572,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Music: accompaniment section overrides in the UI; voices 2–4 click editing (2026-10-24)
 - [ ] Ogg Opus in the CLI once Node has an Opus encoder (2026-10-25)
 - [ ] `node dist/gladoffice.cjs` run directly also runs `zh-tw.mjs` `main()` (2026-10-25)
-- [ ] Video export with an audio track and sound effects (2026-10-23) — spec: docs/spec/editors.md
+- [x] Video export with an audio track and sound effects (2026-10-23) — spec: docs/spec/video.md section 4; built 2026-11-12 (audio-plan, audio-mix, AAC/Opus track, Sound toggle)
 - [ ] Presenter view plays animations and sounds (2026-10-23)
 - [ ] Group applause sounds a little unlike the real thing (owner accepted) (2026-10-24)
 - [ ] Responsive v2: height Fill on a column's main axis; "Off" at a breakpoint (2026-10-24) — spec: docs/spec/auto-layout.md

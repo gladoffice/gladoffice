@@ -298,9 +298,27 @@ Mapping (ECMA-376 Part 1, 19.5.73 `snd`, 19.5.94 `sndAc`, 19.5.81 `subTnLst`, 19
 ## Video export
 
 The video export (WebCodecs through Mediabunny, docs/spec/editors.md, Video and animated GIF
-export) writes a video track only; it has no audio track. Sounds are therefore not in
-videos. Adding an audio track (mixing the sounds at their times and muxing AAC or Opus)
-is recorded in TODO.md and not built.
+export) writes the sounds into the video's sound track as the show plays them
+(docs/spec/video.md, section 4):
+
+- `export/video/audio-plan.ts` (pure) lists every sound on the video's clock: a page's
+  `transitionSound` at the page's start (the first page's too, as the show plays it going
+  forward), each effect sound at its step's start (automatic steps by their delays, click
+  builds at the plan's click times; a step after a scene's end plays nothing), clips with
+  a Play command while they play (a Pause keeps the place, a Stop goes back to the start,
+  the page's end stops them; a page's background music is such a clip, at its volume and
+  loop) and a video document's audio clips (only when every scene is exported, in order:
+  they are on the whole video's clock).
+- `export/video/audio-mix.ts` reads each source once (built-in sounds rendered by
+  `@gladoffice/music-core/sfx` at 48 kHz, files decoded by the browser at 48 kHz,
+  `@gladoffice/audio-core` resampling any other rate), places each sound with its volume,
+  linear fades, trim and loop, soft-limits the sum below 0 dBFS and cuts it at the
+  video's end. The mix is made a second at a time as the encoder takes it.
+- The encoder writes AAC in MP4 when `AudioEncoder.isConfigSupported` accepts it, else
+  Opus (MP4 or WebM); no audio encoder is bundled. Without either, with MediaRecorder and
+  for a GIF the file has no sound and the notice says so; a sound that cannot be decoded
+  is left out and named in the notice (a video clip without sound is not named).
+- The Export dialog's **Sound** (Video only) is on when the document has any sound.
 
 ## AI
 

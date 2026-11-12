@@ -5259,8 +5259,9 @@ the show plays.
 
 - **Video and audio elements:** a video clip with a Play command shows its own frames from
   that moment (decoded with WebCodecs; Pause holds the frame, Stop goes back to the
-  poster); a clip that cannot be decoded shows its poster and the notice says so. **No
-  sound** in this step: no audio track is written; a document with clips gets the notice.
+  poster); a clip that cannot be decoded shows its poster and the notice says so. Their
+  sound is in the video's sound track with every other sound of the document: see
+  docs/spec/video.md, section 4 (Sound in the preview and in the export).
 - **Encoding** (`export/video/encoder.ts`): WebCodecs through Mediabunny (MPL-2.0, used
   unmodified; its LGPL MP3 and AAC encoder packages are not used) writes MP4 with H.264
   when `VideoEncoder.isConfigSupported` accepts it, else WebM with VP9, AV1 or VP8; a

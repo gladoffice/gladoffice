@@ -2,7 +2,8 @@
 // Video and animated GIF export (docs/spec/editors.md, Video and animated GIF export): a
 // 3-slide animated deck and a mobile-video template export through the Export dialog;
 // the files are read back (Mediabunny demuxes them, the browser's WebCodecs decodes them)
-// and their length, frame count and sampled frames are checked against the sampler.
+// and their length, frame count and sampled frames are checked against the sampler; a deck
+// with sounds has a sound track of the planned length (docs/spec/video.md, 4).
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -537,4 +538,73 @@ test('Cancel stops a video export and saves nothing', async ({ page }) => {
   await expect(dialog.getByRole('button', { name: 'Export', exact: true })).toBeEnabled()
   await page.waitForTimeout(1500)
   expect(downloads).toBe(0)
+})
+
+test('a deck with sound effects exports to MP4 with an audio track of the planned length', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(240_000)
+  const doc = createDocument({ name: 'Sound deck', width: 1920, height: 1080 })
+  doc.kind = 'deck'
+  const one = createPage(WHITE)
+  one.transitionSound = 'chime'
+  one.elements = [
+    createShape({
+      id: 'red',
+      x: 160,
+      y: 140,
+      width: 600,
+      height: 600,
+      fill: RED,
+      animation: fx('fade', { sound: 'whoosh' }),
+    }),
+  ]
+  const two = createPage(GREEN)
+  two.transition = { effect: 'fade', duration: 500 }
+  two.transitionSound = 'pop'
+  two.advanceAfter = 2000
+  doc.pages = [one, two]
+  const dialog = await openExport(page, doc)
+  await dialog.getByTitle('Export as Video').click()
+  await choose(dialog, ['MP4', '720p', '30 fps', '3 s', 'All (2)'])
+  // a document with sound exports it by default
+  await expect(dialog.getByRole('checkbox', { name: 'Sound' })).toBeChecked()
+  const plan = planVideo(doc, { pages: [0, 1], perPage: 3000 })
+  const bytes = await exportFile(page, dialog, testInfo)
+
+  await page.addScriptTag({ content: MEDIABUNNY })
+  const got = await page.evaluate(async (b64) => {
+    const mb = (window as unknown as { Mediabunny: typeof import('mediabunny') }).Mediabunny
+    const bin = atob(b64)
+    const data = new Uint8Array(bin.length)
+    for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i)
+    const input = new mb.Input({ source: new mb.BufferSource(data), formats: mb.ALL_FORMATS })
+    const audio = await input.getPrimaryAudioTrack()
+    if (!audio) return null
+    // the loudest sample: the sounds are in it
+    let peak = 0
+    for await (const sample of new mb.AudioSampleSink(audio).samples()) {
+      const n = sample.numberOfFrames
+      const plane = new Float32Array(n)
+      sample.copyTo(plane, { planeIndex: 0, format: 'f32-planar' })
+      for (const v of plane) peak = Math.max(peak, Math.abs(v))
+      sample.close()
+    }
+    return {
+      codec: audio.codec,
+      channels: audio.numberOfChannels,
+      rate: audio.sampleRate,
+      duration: await audio.computeDuration(),
+      peak,
+    }
+  }, bytes.toString('base64'))
+
+  expect(got).not.toBeNull()
+  expect(got!.codec).toMatch(/^(aac|opus)$/)
+  expect(got!.channels).toBe(2)
+  expect(got!.rate).toBe(48_000)
+  // the planned length, give or take the codec's frame (AAC 1024, Opus 960 samples)
+  expect(Math.abs(got!.duration - plan.duration / 1000)).toBeLessThan(0.1)
+  expect(got!.peak).toBeGreaterThan(0.01)
+  expect(got!.peak).toBeLessThan(1)
 })
