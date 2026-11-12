@@ -20,7 +20,7 @@ export type OnTransform = (id: string, transform: Transform, done: boolean) => v
 
 const MODES = { move: 'translate', rotate: 'rotate', scale: 'scale' } as const
 
-export const transformOf = (o: Object3D): Transform => ({
+const transformOf = (o: Object3D): Transform => ({
   position: o.position.toArray() as Vec3,
   rotation: [o.rotation.x, o.rotation.y, o.rotation.z].map((r) => MathUtils.radToDeg(r)) as Vec3,
   scale: o.scale.toArray() as Vec3,

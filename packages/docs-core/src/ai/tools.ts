@@ -7,6 +7,7 @@ import type { ChartDisplay, CommentInfo, NewChart, NoteInfo } from '@gladoffice/
 import type { AgentToolCall, AgentToolDef } from '../shared/ipc'
 import { t } from '../i18n/locale'
 import { executeOps, opNames } from './ops'
+import { loadModel3dOps, needsModel3dOps } from './model3d-op-catalog'
 import { FIND_TEXT_TOOL, findText } from './find-tool'
 import { CROP_PICTURE_TOOL, REPLACE_PICTURE_TOOL, pictureBlock, resolveCrop } from './picture-tools'
 import { cropImageDataUrl, loadImage, replacedPictureAttrs } from '../editor/image-actions'
@@ -1084,6 +1085,24 @@ export function executeTool(
   extras?: AiDocExtras,
   notes?: AiNotesAccess,
 ): ToolExecution | Promise<ToolExecution> {
+  // a 3D op's checks and changes load on use (docs-model3d.md, Laziness and budgets)
+  if (call.name === 'apply_ops' && needsModel3dOps(call.input.ops))
+    return loadModel3dOps().then(() =>
+      executeTool(
+        editor,
+        call,
+        numIds,
+        track,
+        signal,
+        frozen,
+        comments,
+        hf,
+        writer,
+        pageSetup,
+        extras,
+        notes,
+      ),
+    )
   const scope = frozen && frozen.doc === editor.state.doc ? frozen.scope : null
   const staleSummary = staleSummaryOf(call)
   if (staleSummary && editedExternally(editor)) return fail(staleSummary(), STALE_DOC_ERROR)

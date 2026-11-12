@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 
-export const USER_AGENT = 'model-library-import'
+const USER_AGENT = 'model-library-import'
 /** pause between requests, ms */
 const PAUSE = 400
 
@@ -22,7 +22,7 @@ async function polite() {
 }
 
 /** A request; 403 and 429 throw StopError, any other failure an Error. */
-export async function request(url, { headers = {}, cookies } = {}) {
+async function request(url, { headers = {}, cookies } = {}) {
   await polite()
   const all = { 'User-Agent': USER_AGENT, ...headers }
   if (cookies?.size) all.Cookie = [...cookies].map(([k, v]) => `${k}=${v}`).join('; ')

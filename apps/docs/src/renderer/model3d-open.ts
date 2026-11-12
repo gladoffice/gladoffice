@@ -7,6 +7,9 @@
  */
 import { hasModel3dPictures, mayHoldModel3d } from '@gladoffice/docs-core/model3d/picture'
 
+/** docs-core's 3D passes, loaded for a package with a model or a document with a 3D picture */
+const passes = () => import('@gladoffice/docs-core/model3d/docx')
+
 type Json = { content?: { type?: string; attrs?: Record<string, unknown> }[] }
 
 /** the models found when a parsed document was opened, by the parsed document */
@@ -21,7 +24,7 @@ export async function openPass(
 ): Promise<{ bytes: Uint8Array; parsed(parsed: object): void }> {
   const none = { bytes, parsed: () => {} }
   if (!mayHoldModel3d(bytes)) return none
-  const docx = await import('@gladoffice/docs-core/model3d/docx')
+  const docx = await passes()
   const pass = (() => {
     try {
       return docx.openModel3dDocx(bytes)
@@ -50,6 +53,6 @@ export function withModel3d<T>(parsed: object, json: T): T {
 /** the saved bytes with every 3D picture written as Word's am3d:model3d */
 export async function savePass(bytes: Uint8Array, json: object): Promise<Uint8Array> {
   if (!hasModel3dPictures(json as Json)) return bytes
-  const { saveModel3dDocx } = await import('@gladoffice/docs-core/model3d/docx')
+  const { saveModel3dDocx } = await passes()
   return saveModel3dDocx(bytes, json as Json)
 }

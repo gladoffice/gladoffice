@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The 3D picture's ops (docs/spec/docs-model3d.md, AI and outside agents): insertModel3d
- * and setModel3dCamera. No rendering here (the CLI runs in Node): an op leaves the poster
- * stale, and the app draws it when it shows the document.
+ * The 3D picture's ops (docs/spec/docs-model3d.md, AI and outside agents): the checks and
+ * changes of insertModel3d and setModel3dCamera. Loaded on use, with core's `./embed`
+ * (`./model3d-op-catalog` lists the ops from Docs' first open). No rendering here (the CLI
+ * runs in Node): an op leaves the poster stale, and the app draws it when it shows the
+ * document.
  */
-import type { Node as PmNode } from '@tiptap/pm/model'
 import {
   clampCamera,
   fitCamera,
@@ -12,36 +13,28 @@ import {
   glbBounds,
   glbBytes,
   glbJson,
-  MODEL3D_VIEWS,
   type Model3dCamera,
   type Model3dView,
 } from '@gladoffice/scene3d-core/embed'
 import { model3dOf, type DocModel3d } from '../model3d/picture'
-import type { Op, OpDef, RunEnv, Target, TopBlock } from './ops'
-
-export interface Model3dOpHelpers {
-  validateShape(op: Op, def: OpDef, where: string): string | null
-  validateAfterBlockIndex(op: Op, where: string): string | null
-  matchTarget(doc: PmNode, target: Target, sel: RunEnv['sel']): TopBlock[]
-  topLevelBlocks(doc: PmNode): TopBlock[]
-}
+import { MODEL3D_OP_INFO, MODEL3D_VIEW_NAMES, type Model3dOpHelpers } from './model3d-op-catalog'
+import type { OpDef } from './ops'
 
 /** a transparent 1 × 1 PNG: the poster of a 3D picture until the app draws it */
 const BLANK_PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
-const VIEWS = ['reset', ...Object.keys(MODEL3D_VIEWS)]
+const VIEWS = ['reset', ...MODEL3D_VIEW_NAMES]
 const NUMBERS = ['azimuth', 'elevation', 'distance', 'fov'] as const
 
 const positive = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v > 0
 const viewOf = (v: unknown): Model3dView => (v === 'reset' ? 'threeQuarter' : (v as Model3dView))
 
-export function model3dOpDefs(h: Model3dOpHelpers): OpDef[] {
+/** the 3D ops' checks and changes, by name */
+export function model3dOpRuns(
+  h: Model3dOpHelpers,
+): Record<string, Pick<OpDef, 'validate' | 'apply'>> {
   const insertModel3d: OpDef = {
-    name: 'insertModel3d',
-    signature:
-      '{ op: "insertModel3d", afterBlockIndex, src: "data:model/gltf-binary;base64,…", view?: "front"|"left"|"top"|"threeQuarter", widthPx?, heightPx? }  // a 3D picture (a picture with its GLB model beside it; Word 365 shows the model, other programs the picture) after that block (-1 = start of document), framed from view (default threeQuarter), 480 × 360 px by default; its picture is drawn when the document opens in GladOffice',
-    keys: ['afterBlockIndex', 'src', 'view', 'widthPx', 'heightPx'],
-    target: 'none',
+    ...MODEL3D_OP_INFO.insertModel3d,
     validate(op, where) {
       const shape =
         h.validateShape(op, insertModel3d, where) ?? h.validateAfterBlockIndex(op, where)
@@ -49,7 +42,7 @@ export function model3dOpDefs(h: Model3dOpHelpers): OpDef[] {
       const bytes = typeof op.src === 'string' && GLB_DATA_URL.test(op.src) && glbBytes(op.src)
       if (!bytes || !glbJson(bytes)) return `${where}: src must be a GLB as a data URL`
       if (op.view !== undefined && (op.view === 'reset' || !VIEWS.includes(String(op.view))))
-        return `${where}: view must be one of ${Object.keys(MODEL3D_VIEWS).join(', ')}`
+        return `${where}: view must be one of ${MODEL3D_VIEW_NAMES.join(', ')}`
       for (const k of ['widthPx', 'heightPx'] as const)
         if (op[k] !== undefined && !positive(op[k]))
           return `${where}: ${k} must be a positive number`
@@ -88,11 +81,7 @@ export function model3dOpDefs(h: Model3dOpHelpers): OpDef[] {
   }
 
   const setModel3dCamera: OpDef = {
-    name: 'setModel3dCamera',
-    signature:
-      '{ op: "setModel3dCamera", target, view?: "reset"|"front"|"left"|"top"|"threeQuarter", azimuth?, elevation?, distance?, fov?, target3d?: [x, y, z] }  // 3D pictures only (target nodeType "image"): a view frames the model, then the numbers change the orbit camera (degrees: azimuth about +Y, 0 = front; elevation -89..89; fov 5..120; distance and target3d in metres); the picture is drawn again when GladOffice shows the document',
-    keys: ['view', ...NUMBERS, 'target3d'],
-    target: 'required',
+    ...MODEL3D_OP_INFO.setModel3dCamera,
     validate(op, where) {
       const shape = h.validateShape(op, setModel3dCamera, where)
       if (shape) return shape
@@ -139,5 +128,5 @@ export function model3dOpDefs(h: Model3dOpHelpers): OpDef[] {
       return { op: 'setModel3dCamera', matched: matched.length, changed, skippedProtected: 0 }
     },
   }
-  return [insertModel3d, setModel3dCamera]
+  return { insertModel3d, setModel3dCamera }
 }

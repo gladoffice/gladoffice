@@ -781,9 +781,10 @@ its model's animation plays and its camera turns while it is shown.
   that cannot open draws its poster and the export's notice says so (`poster`, as for a
   video clip that cannot be decoded). The GIF export draws it too; HyperFrames and the
   HTML export show the poster.
-- **Budgets.** Nothing of three.js or core's `./embed/clip` is in a video's first open
-  (Design's first open and the timeline's chunks): `tools/check-web-build.mjs`,
-  `model3dLazyErrors`.
+- **Budgets.** Nothing of three.js or of core (`./embed` included) is in a video's first
+  open (Design's first open and the timeline's chunks): `tools/check-web-build.mjs`,
+  `model3dLazyErrors`. Whether a 3D model moves is asked of artboard's at-rest copy
+  (`model3d/moves.ts`: `glbBytes`, `modelMoves`, checked against core's).
 
 Acceptance (`export/video/model3d.test.ts`, `components/video/stage-model3d.test.ts`,
 `tools/tests/check-web-build.test.mjs`): `a moving 3D model in a video is a layer of its

@@ -49,7 +49,7 @@ export const FIRST_OPEN_REQUESTS = {
   notebook: 12,
   video: 12,
   model: 12,
-  // the 3D editor (scene3d.md, Budgets): at most 12 until first measured
+  // the 3D editor (scene3d.md, Budgets): measured 12 on 2026-11-12
   scene3d: 12,
   // the hex viewer (conversions.md, Budgets)
   hex: 20,
@@ -545,7 +545,8 @@ export const VIEWER_FIRST_OPEN_BROTLI = {
   video: 60 * 1024,
   model: 250 * 1024,
   audio: 150 * 1024,
-  scene3d: 400 * 1024,
+  // measured 189.8 KiB on 2026-11-12 (scene3d.md, Budgets)
+  scene3d: 200 * 1024,
   hex: 20 * 1024,
 }
 /**
@@ -615,9 +616,6 @@ const decoderFile =
 const model3dLazyModule =
   /node_modules\/three\/|packages\/scene3d-core\/src\/|apps\/scene3d\/src\/|packages\/model-library\/|packages\/artboard\/src\/model3d\/(?:(?:draw|live|insert|linked)\.ts$|site\/)/
 
-/** core's plain-number parts of a 3D model on a page, eager in Docs, Design and Slides (docs-model3d.md) */
-const model3dEagerModule = /packages\/scene3d-core\/src\/embed\/(?:camera|glb|index)\.ts$/
-
 const isVideoPanel = (id) =>
   /packages\/artboard\/src\/components\/video\//.test(id.replaceAll('\\', '/'))
 
@@ -640,10 +638,7 @@ export function model3dLazyErrors(report) {
   for (const [where, files] of opens)
     for (const file of new Set(files))
       for (const id of report.modules?.[file] ?? [])
-        if (
-          model3dLazyModule.test(id.replaceAll('\\', '/')) &&
-          !model3dEagerModule.test(id.replaceAll('\\', '/'))
-        )
+        if (model3dLazyModule.test(id.replaceAll('\\', '/')))
           errors.push(`A part of the 3D model element loaded on use entered ${where}: ${id}`)
   return errors
 }
@@ -775,6 +770,36 @@ export function videoFirstOpenErrors(report, preload = {}) {
         if (videoOnlyModule.test(path))
           errors.push(`Video code entered ${kind}'s first open: ${path}`)
       }
+  return errors
+}
+
+/** the SVG editor's code: `@gladoffice/svg/artwork` and everything it imports */
+const svgEditorModule = /apps\/svg\/src\//
+
+/**
+ * The SVG artwork code (svg-editor.md, Artwork in Design and Video) loads only when a
+ * document needs it: `@gladoffice/svg/artwork` is a chunk the artboard loads with
+ * `import()`, never in the initial shell nor in Design's, Slides' or the PDF editor's first
+ * open (the build's first-open list and the preload's opening list). Runs against dist.
+ */
+export function svgArtworkErrors(report, preload = {}) {
+  const errors = []
+  const opens = [['the initial shell', (report.initialJavaScript ?? []).map(({ file }) => file)]]
+  for (const kind of ['design', 'slides', 'pdf'])
+    opens.push([
+      `${kind}'s first open`,
+      [...(report.firstOpen?.[kind] ?? []), ...(preload.opening?.[kind] ?? [])],
+    ])
+  for (const [where, files] of opens)
+    for (const file of new Set(files))
+      for (const id of report.modules?.[file] ?? []) {
+        const path = id.replaceAll('\\', '/')
+        if (svgEditorModule.test(path)) errors.push(`SVG artwork code entered ${where}: ${path}`)
+      }
+  const built = Object.values(report.modules ?? {}).some((modules) =>
+    modules.some((id) => id.replaceAll('\\', '/').endsWith('apps/svg/src/artwork.ts')),
+  )
+  if (!built) errors.push('No chunk carries @gladoffice/svg/artwork (apps/svg/src/artwork.ts)')
   return errors
 }
 
@@ -1305,6 +1330,7 @@ async function main() {
         .join(', ')} Brotli.`,
     )
   errors.push(...videoFirstOpenErrors(report, previewPreload))
+  errors.push(...svgArtworkErrors(report, previewPreload))
   console.log(
     `Viewers and Audio, own first-open code: ${Object.entries(viewers.sizes)
       .map(([kind, size]) => `${kind} ${(size / 1024).toFixed(1)} KiB`)

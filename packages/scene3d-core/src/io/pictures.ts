@@ -15,14 +15,14 @@
 import { Texture } from 'three'
 import type { GLTFParser } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
-export interface Picture {
+interface Picture {
   /** the encoded picture, as in the file */
   bytes: Uint8Array
   mimeType: string
 }
 
 /** the encoded picture behind a texture's `image`, by that image */
-export const pictures = new WeakMap<object, Picture>()
+const pictures = new WeakMap<object, Picture>()
 
 const u32be = (b: Uint8Array, at: number) =>
   ((b[at]! << 24) | (b[at + 1]! << 16) | (b[at + 2]! << 8) | b[at + 3]!) >>> 0

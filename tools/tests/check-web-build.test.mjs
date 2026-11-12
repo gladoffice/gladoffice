@@ -52,6 +52,7 @@ import {
   model3dLazyErrors,
   model3dViewerChecks,
   videoFirstOpenErrors,
+  svgArtworkErrors,
 } from '../check-web-build.mjs'
 import { LIBRARY_BUDGETS } from '../../packages/music-library/scripts/budgets.mjs'
 import { CATALOGUE_BUDGETS } from '../../packages/templates/scripts/catalog-files.mjs'
@@ -1133,7 +1134,7 @@ const viewerReport = () => ({
     { file: 'assets/video.js', brotli: 20 * 1024 },
     { file: 'assets/audio.js', brotli: 140 * 1024 },
     { file: 'assets/three.js', brotli: 150 * 1024 },
-    { file: 'assets/scene3d.js', brotli: 100 * 1024 },
+    { file: 'assets/scene3d.js', brotli: 30 * 1024 },
   ],
   initialJavaScript: [{ file: 'assets/index.js' }],
   firstOpen: {
@@ -1157,7 +1158,7 @@ test('the viewers and Audio stay out of the shell and every other first open', (
     model: 240 * 1024,
     video: 20 * 1024,
     audio: 140 * 1024,
-    scene3d: 250 * 1024,
+    scene3d: 180 * 1024,
   })
   // the EPUB export Docs and Code & Text load on use is never in their first open
   for (const [kind, file, found] of [
@@ -1296,7 +1297,7 @@ test("each viewer's first open stays within its Brotli budget", () => {
   assert.equal(VIEWER_FIRST_OPEN_BROTLI.ebook, 250 * 1024)
   assert.equal(VIEWER_FIRST_OPEN_BROTLI.model, 250 * 1024)
   assert.equal(VIEWER_FIRST_OPEN_BROTLI.audio, 150 * 1024)
-  assert.equal(VIEWER_FIRST_OPEN_BROTLI.scene3d, 400 * 1024)
+  assert.equal(VIEWER_FIRST_OPEN_BROTLI.scene3d, 200 * 1024)
   const report = viewerReport()
   report.sizes.find((entry) => entry.file === 'assets/archive.js').brotli = 61 * 1024
   report.sizes.find((entry) => entry.file === 'assets/audio.js').brotli = 151 * 1024
@@ -1306,7 +1307,7 @@ test("each viewer's first open stays within its Brotli budget", () => {
   assert.equal(errors.length, 3)
   assert.match(errors[0], /archive's own first-open code is 61\.0 KiB Brotli, over 60 KiB/)
   assert.match(errors[1], /audio's own first-open code is 151\.0 KiB Brotli, over 150 KiB/)
-  assert.match(errors[2], /scene3d's own first-open code is 401\.0 KiB Brotli, over 400 KiB/)
+  assert.match(errors[2], /scene3d's own first-open code is 401\.0 KiB Brotli, over 200 KiB/)
   // every new kind has a request budget of at most 12
   for (const kind of [
     'ebook',
@@ -1415,13 +1416,16 @@ test("three.js and the 3D model element's lazy parts stay out of Design's and Sl
         '/r/packages/artboard/src/model3d/Model3dBody.svelte',
         '/r/packages/artboard/src/model3d/camera.ts',
         '/r/packages/artboard/src/model3d/poster.ts',
-        // core's plain-number parts are eager (docs-model3d.md, Laziness and budgets)
-        '/r/packages/scene3d-core/src/embed/camera.ts',
-        '/r/packages/scene3d-core/src/embed/glb.ts',
       ],
       'assets/docs.js': [
         '/r/packages/docs-core/src/editor/extensions.ts',
+        '/r/packages/docs-core/src/model3d/picture.ts',
+      ],
+      // the stale check and core's plain-number parts load on use (docs-model3d.md)
+      'assets/embed.js': [
+        '/r/packages/docs-core/src/model3d/poster.ts',
         '/r/packages/scene3d-core/src/embed/camera.ts',
+        '/r/packages/scene3d-core/src/embed/glb.ts',
       ],
       'assets/draw.js': [
         '/r/packages/artboard/src/model3d/draw.ts',
@@ -1445,6 +1449,17 @@ test("three.js and the 3D model element's lazy parts stay out of Design's and Sl
     assert.equal(errors.length, 3)
     assert.match(errors.join(), new RegExp(`entered ${kind}: .*three\\.module\\.js`))
   }
+  for (const kind of ['design', 'slides', 'docs'])
+    assert.deepEqual(
+      model3dLazyErrors({
+        ...report,
+        firstOpen: { ...report.firstOpen, [kind]: [...report.firstOpen[kind], 'assets/embed.js'] },
+      }),
+      [
+        `A part of the 3D model element loaded on use entered ${kind}: /r/packages/scene3d-core/src/embed/camera.ts`,
+        `A part of the 3D model element loaded on use entered ${kind}: /r/packages/scene3d-core/src/embed/glb.ts`,
+      ],
+    )
   const shell = model3dLazyErrors({
     ...report,
     initialJavaScript: [{ file: 'assets/shell.js' }, { file: 'assets/live.js' }],
@@ -1462,7 +1477,8 @@ test("three.js and the 3D clip stay out of a video's first open", () => {
       'assets/timeline.js': [
         '/r/packages/artboard/src/components/video/Timeline.svelte',
         '/r/packages/artboard/src/components/video/stage-model3d.ts',
-        '/r/packages/scene3d-core/src/embed/glb.ts',
+        // the at-rest test whether a model moves (docs-model3d.md, Laziness and budgets)
+        '/r/packages/artboard/src/model3d/moves.ts',
       ],
       'assets/clip.js': [
         '/r/packages/scene3d-core/src/embed/clip.ts',
@@ -1489,6 +1505,20 @@ test("three.js and the 3D clip stay out of a video's first open", () => {
   })
   assert.equal(errors.length, 2)
   assert.match(errors.join(), /entered video: .*embed\/clip\.ts/)
+  // core's plain-number parts are no exception (docs-model3d.md, Laziness and budgets)
+  const embed = model3dLazyErrors({
+    ...report,
+    modules: {
+      ...report.modules,
+      'assets/timeline.js': [
+        ...report.modules['assets/timeline.js'],
+        '/r/packages/scene3d-core/src/embed/glb.ts',
+      ],
+    },
+  })
+  assert.deepEqual(embed, [
+    'A part of the 3D model element loaded on use entered video: /r/packages/scene3d-core/src/embed/glb.ts',
+  ])
 })
 
 test('the website model viewer is its own chunk within 200 KiB Brotli', () => {
@@ -1584,6 +1614,49 @@ test('the video modules load only for a video document', () => {
     videoFirstOpenErrors(...report([], ['assets/plan.js'])).join('\n'),
     /Video code entered pdf's first open: .*audio-plan\.ts/,
   )
+})
+
+test('the svg artwork code loads only when a document needs it', () => {
+  // docs/spec/svg-editor.md, Artwork in Design and Video: @gladoffice/svg/artwork is a
+  // lazy chunk of its own, neither in the shell nor in an artboard editor's first open
+  const report = (initial = [], firstOpen = []) => [
+    {
+      initialJavaScript: [{ file: 'assets/index.js' }, ...initial.map((file) => ({ file }))],
+      modules: {
+        'assets/index.js': ['/r/apps/web/src/main.ts'],
+        'assets/artboard.js': [
+          '/r/packages/artboard/src/mount.ts',
+          '/r/packages/artboard/src/media/artwork.ts',
+        ],
+        'assets/artwork.js': [
+          '/r/apps/svg/src/artwork.ts',
+          'C:\\r\\apps\\svg\\src\\io\\lottie-import.ts',
+        ],
+        'assets/svg.js': ['/r/apps/svg/src/mount.ts'],
+      },
+      firstOpen: { design: ['assets/artboard.js', ...firstOpen], svg: ['assets/svg.js'] },
+    },
+    { opening: { slides: ['assets/artboard.js'], svg: ['assets/artwork.js'] } },
+  ]
+  // the SVG editor itself opens with its own code; the artboard's string tests are eager
+  assert.deepEqual(svgArtworkErrors(...report()), [])
+  assert.match(
+    svgArtworkErrors(...report(['assets/artwork.js'])).join('\n'),
+    /SVG artwork code entered the initial shell: .*apps\/svg\/src\/artwork\.ts/,
+  )
+  assert.match(
+    svgArtworkErrors(...report([], ['assets/artwork.js'])).join('\n'),
+    /SVG artwork code entered design's first open: .*lottie-import\.ts/,
+  )
+  const [built, preload] = report()
+  preload.opening.slides.push('assets/svg.js')
+  assert.match(
+    svgArtworkErrors(built, preload).join('\n'),
+    /SVG artwork code entered slides's first open: .*apps\/svg\/src\/mount\.ts/,
+  )
+  // the chunk must be built at all: the artboard loads it with import()
+  delete built.modules['assets/artwork.js']
+  assert.match(svgArtworkErrors(built, {}).join('\n'), /No chunk carries @gladoffice\/svg\/artwork/)
 })
 
 test('the handouts writer and the Word exporter stay out of the shell and the Slides and Design first open', () => {

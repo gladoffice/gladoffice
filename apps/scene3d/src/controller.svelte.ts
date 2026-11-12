@@ -103,7 +103,11 @@ export class SceneController {
   /** the scene has keys or model clips: Export video has something to show */
   animated = $state(false)
 
-  private nodes = new Map<string, { node: SceneNode; parent: SceneNode | null }>()
+  /**
+   * every node by id, with its parent; a new map on each refresh, so what reads a node
+   * (the properties panel) follows the document's edits, undo included
+   */
+  private nodes = $state.raw(new Map<string, { node: SceneNode; parent: SceneNode | null }>())
   private chain: Promise<void> = Promise.resolve()
   private liveKey: string | null = null
   private pendingLive: { key: string; ops: SceneOp[]; label: string } | null = null
@@ -128,14 +132,15 @@ export class SceneController {
     this.settings = this.doc.scene
     const animation = this.doc.describeAnimation()
     this.animated = animation.tracks.length > 0 || animation.clips.some((clip) => !clip.scene)
-    this.nodes.clear()
+    const nodes = new Map<string, { node: SceneNode; parent: SceneNode | null }>()
     const walk = (list: SceneNode[], parent: SceneNode | null) => {
       for (const node of list) {
-        this.nodes.set(node.id, { node, parent })
+        nodes.set(node.id, { node, parent })
         walk(node.children, node)
       }
     }
     walk(this.tree, null)
+    this.nodes = nodes
     const kept = this.selection.filter((id) => this.nodes.has(id))
     if (kept.length !== this.selection.length) this.selection = kept
     if (this.lookingThrough && !this.nodes.has(this.lookingThrough)) this.lookThrough(null)

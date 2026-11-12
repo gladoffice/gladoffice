@@ -533,7 +533,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
     - [x] Model library `packages/model-library`: 324 CC0 models (Kenney 264, Poly Haven 60) with thumbnails, as an optional packed group.
     - [x] CLI and MCP: `model3d_read`, `model3d_apply`, `model3d_check`, `model3d_create`, `model3d_library_search`, `guide("3d", …)`.
     - [x] PowerPoint 3D (`am3d:model3d`) read and written; a 3D model element in Slides and Design with a poster picture and orbit.
-    - [ ] One build, `tools/check-web-build.mjs` (first measurement of the `scene3d` budget), and the Chromium E2E: `e2e/web/scene3d.spec.ts`, `scene3d-video.spec.ts`, `scene3d-editmode.spec.ts`, `slides-model3d.spec.ts`, `model.spec.ts`; the render harness (`packages/scene3d-core/dev/render.html`); the bundled-CLI Draco test.
+    - [x] First build and `tools/check-web-build.mjs` (2026-11-12, feat/3d-e2e after next's sync 2): 3D editor first open 12 files, 227.6 KiB Brotli (own code 189.8 KiB; budgets 12 files, 200 KiB); 3D viewer 8 files; Design and Slides 122 (next 121), Docs 68 (2 small `scene3d-core/embed` chunks from the eager 3D picture); three.js one chunk; the Design/Slides model library, the 3D element's stale-poster check, view fitting and turn clamp and PowerPoint's 3D model code load on use.
+    - [ ] The Chromium E2E: `e2e/web/scene3d.spec.ts`, `scene3d-video.spec.ts`, `scene3d-editmode.spec.ts`, `slides-model3d.spec.ts`, `model.spec.ts`; the render harness (`packages/scene3d-core/dev/render.html`); the bundled-CLI Draco test.
     - [ ] In work: Edit in 3D editor as a linked tab, live 3D in exported websites, the library in Slides' insert; 3D pictures in Docs.
     - [ ] Later: translated model names; 3D clips in the Video editor; a 3D generation provider; physics.
   - For the owner:

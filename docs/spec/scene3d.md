@@ -999,8 +999,21 @@ server by a test` (`mcp-coverage.test.ts`)
   kind's first open (the 3D viewer shares `./io` and `./view` with the editor and nothing
   else);
 - the 3D viewer's first open stays within its 250 KiB Brotli;
-- the 3D editor's first open (its own code, core and three.js) is at most 400 KiB Brotli
-  and 12 requests until first measured, then the measured size plus a small margin;
+- the 3D editor's first open: at most 12 requests, and its own code (the editor, core and
+  three.js) at most 200 KiB Brotli. First measured 2026-11-12 (beta after next's sync 2):
+  12 files, 227.6 KiB Brotli in all, own code 189.8 KiB; measured ~237 KiB in all after
+  the `fonts` pin below, to be confirmed by the next build. three.js with the loaders, the
+  orbit controls and core's opening `./io` and `./view` modules are one chunk (`three`,
+  `apps/web/config/scene3d-chunks.ts`), shared with the 3D viewer; the icons are the
+  editor's own copies (`ownLucideIcons`). The 12: the 5 files every editor opens with, the
+  editor's chunk and stylesheet, `three`, the dictionary (shared with the model library
+  picker, which Design and Slides load on use), `@gladoffice/ui`'s colour dropdown and the
+  `fonts` chunk with its stylesheet (shared with Docs and Sheets);
+- the colour fields' palette and stylesheet (`@gladoffice/ui`'s `color-palette.ts` and
+  `color-picker.css`) stay in the chunk Docs and Sheets open with (`fonts`), pinned with
+  that group in `apps/web/config/scene3d-chunks.ts`: the 3D editor loads that chunk rather
+  than splitting the two into a chunk of their own, which would cost Docs and Sheets two
+  requests (`apps/web/tests/scene3d-chunks.test.ts`);
 - out of the editor's first open: the CSG modules, the OBJ and STL writers, the decoders,
   the library browser and catalogue, the render dialog, the gallery recipes, `renderFrames`,
   the Video viewer's muxers and GIF writer, and
@@ -1471,7 +1484,9 @@ height })` opens the GLB as the 3D editor opens it (`SceneDoc.open`) with its
     another task. `loop` is the loop length, `dispose()` lets the WebGL context and the
     scene go. A browser without WebGL rejects with core's `RenderError` `'webgl'`, and the
     caller shows the poster. The pure parts are in `./embed`: `turnedCamera(camera, turn,
-seconds)`, `glbAnimated(bytes)` and `modelMoves(bytes, turn)`.
+seconds)`, `glbAnimated(bytes)` and `modelMoves(bytes, turn)`; a video's first open asks
+    artboard's at-rest copy of the last two (`packages/artboard/src/model3d/moves.ts`, checked
+    against core's), as it loads nothing of core.
   - Acceptance (`packages/scene3d-core/tests/embed-clip.test.ts`): `a 3D clip poses the
 GLB's playing clip at the element's time and loops it`, `a 3D clip plays what the 3D
 editor saved: its scene clip and only its playing model clips`, `a turning 3D clip moves

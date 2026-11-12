@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // The 3D editor's video export (docs/spec/scene3d.md, Phase 2: video export): a scene whose
 // cube moves for two seconds exports as a WebM of the asked size and length.
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { SceneDoc } from '../../packages/scene3d-core/src/doc/index'
 import { dropFile, fallbackFileApis, repoRoot } from './helpers'
 
 /** Mediabunny's browser bundle, put into the test page to read the file back */
@@ -23,21 +23,15 @@ test.beforeEach(async ({ page, browserName }) => {
   await fallbackFileApis(page)
 })
 
-/** a scene with a cube that moves 2 m in two seconds, a light and a camera, as GLB */
-async function movingCube(): Promise<Buffer> {
-  const doc = SceneDoc.create()
-  await doc.apply([
-    { op: 'add', id: 'cube', node: { kind: 'primitive', shape: 'box' } },
-    { op: 'add', node: { kind: 'light', light: 'directional', position: [3, 5, 4] } },
-    { op: 'add', id: 'cam', node: { kind: 'camera', camera: 'perspective', position: [0, 2, 6] } },
-    { op: 'scene', activeCamera: 'cam' },
-    { op: 'duration', seconds: 2, fps: 30 },
-    { op: 'key', id: 'cube', property: 'position', time: 0, value: [-1, 0, 0] },
-    { op: 'key', id: 'cube', property: 'position', time: 2, value: [1, 0, 0] },
-  ])
-  const bytes = Buffer.from(await doc.save())
-  doc.dispose()
-  return bytes
+/**
+ * a scene with a cube that moves 2 m in two seconds, a light and a camera, as GLB: made by
+ * the 3D core under Bun (scripts/moving-cube.ts), as Playwright's loader cannot run the
+ * core's dynamic imports
+ */
+function movingCube(): Buffer {
+  return execFileSync('bun', [join(repoRoot, 'e2e/web/scripts/moving-cube.ts')], {
+    maxBuffer: 16 * 1024 * 1024,
+  })
 }
 
 /** the 3D editor's page, once it shows its viewport */
@@ -73,7 +67,7 @@ test('a two-second animation exports as a WebM with the asked size and length', 
 }) => {
   await page.goto('/')
   await page.evaluate(() => localStorage.setItem('gladoffice-model-editor', 'scene3d'))
-  await dropFile(page, 'moving.glb', await movingCube(), 'model/gltf-binary')
+  await dropFile(page, 'moving.glb', movingCube(), 'model/gltf-binary')
   const root = await sceneEditor(page)
   await root.getByRole('button', { name: 'Export video', exact: true }).click()
   const dialog = root.getByRole('dialog')

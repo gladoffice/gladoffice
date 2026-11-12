@@ -185,14 +185,17 @@ function pictureTab(model3d: DocModel3d | null, linked = false) {
   return { target, onModel3d }
 }
 
-it('Picture Format shows the 3D model group only for a 3D picture', () => {
+it('Picture Format shows the 3D model group only for a 3D picture', async () => {
   const plain = pictureTab(null)
   expect(plain.target.querySelector('[data-testid="docs-picture-3d"]')).toBeNull()
   expect(buttonOf(plain.target, t('ribbonCrop'))?.disabled).toBe(false)
   document.body.replaceChildren()
 
   const three = pictureTab(model(), true)
-  expect(three.target.querySelector('[data-testid="docs-picture-3d"]')).not.toBeNull()
+  // the group loads with the first 3D picture selected (docs-model3d.md, Laziness and budgets)
+  await vi.waitFor(() =>
+    expect(three.target.querySelector('[data-testid="docs-picture-3d"]')).not.toBeNull(),
+  )
   // picture edits would not outlast the next poster
   for (const key of ['ribbonCrop', 'ribbonRemoveBg', 'ribbonReplacePicture'] as const)
     expect(buttonOf(three.target, t(key))?.disabled).toBe(true)
@@ -211,7 +214,9 @@ it('Picture Format shows the 3D model group only for a 3D picture', () => {
   }
   document.body.replaceChildren()
   // without linked tabs there is no Edit in 3D editor
-  expect(buttonOf(pictureTab(model()).target, t('ribbon3dEdit'))).toBeUndefined()
+  const unlinked = pictureTab(model())
+  await vi.waitFor(() => expect(buttonOf(unlinked.target, t('ribbon3dTurn'))).toBeDefined())
+  expect(buttonOf(unlinked.target, t('ribbon3dEdit'))).toBeUndefined()
 })
 
 it('Edit in 3D editor opens the GLB in a linked tab and its Save replaces the model', async () => {

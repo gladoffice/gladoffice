@@ -1,33 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * A 3D picture (docs/spec/docs-model3d.md, The 3D picture): a block picture whose `model3d`
- * attribute keeps the GLB, the orbit camera and what the poster was drawn for. Eager in
- * Docs and plain numbers only: the drawing function comes from the app, so neither three.js
- * nor the 3D core's drawing loads until a poster has to be drawn.
+ * attribute keeps the GLB, the orbit camera and what the poster was drawn for. At rest in
+ * Docs' first open, so it imports nothing of the 3D core (Laziness and budgets): the stale
+ * check and the drawing (`./poster`, with core's `./embed`) load when a document holding a
+ * 3D picture is shown; the drawing function comes from the app.
  */
-import { Extension, type Editor } from '@tiptap/core'
-import { closeHistory } from '@tiptap/pm/history'
+import { Extension } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
-import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state'
+import { Plugin, PluginKey } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
-import { toBase64 } from '@gladoffice/platform/base64'
-import {
-  clampCamera,
-  GLB_DATA_URL,
-  glbBytes,
-  posterKeyOf,
-  posterSize,
-  type DrawPoster,
-  type Model3dBounds,
-  type Model3dCamera,
-} from '@gladoffice/scene3d-core/embed'
+import type { DrawPoster, Model3dBounds, Model3dCamera } from '@gladoffice/scene3d-core/embed'
 
 export interface DocModel3d {
   /** the GLB, `data:model/gltf-binary;base64,…` */
   src: string
   camera: Model3dCamera
   bounds: Model3dBounds
-  /** posterKeyOf(camera, width / height) the picture was drawn for */
+  /** posterKeyOf(camera, width / height) the picture was drawn for (./poster) */
   posterOf?: string
   /** 16 numbers, column-major: the GLB's coordinates to the scene (Word's am3d:trans) */
   matrix?: number[]
@@ -47,26 +37,28 @@ export const model3dOf = (attrs: Attrs | null | undefined): DocModel3d | null =>
 export const isModel3dPicture = (node: PmNode | null | undefined): boolean =>
   node?.type.name === 'docProtected' && !!model3dOf(node.attrs)
 
-/** the picture's width / height */
-const aspectOf = (attrs: Attrs) => {
-  const w = Number(attrs.imageWidthPx) || 0
-  const h = Number(attrs.imageHeightPx) || 0
-  return w > 0 && h > 0 ? w / h : 1
-}
-
-/** the key a poster for these attributes is drawn for */
-export const model3dPosterKey = (attrs: Attrs, model = model3dOf(attrs)): string =>
-  model ? posterKeyOf(model.camera, aspectOf(attrs)) : ''
-
-/** the 3D picture's poster is missing or drawn for another view */
-export const isModel3dPosterStale = (attrs: Attrs): boolean => {
-  const model = model3dOf(attrs)
-  return !!model && model.posterOf !== model3dPosterKey(attrs, model)
-}
-
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 const vec3 = (v: unknown): v is [number, number, number] =>
   Array.isArray(v) && v.length === 3 && v.every(finite)
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+
+/**
+ * The data URL a 3D picture holds its GLB in and a camera within its ranges, as core's
+ * `GLB_DATA_URL` and `clampCamera` (`@gladoffice/scene3d-core/embed`;
+ * model3d-picture.test.ts checks they agree). Repeated here because reading a pasted 3D
+ * picture is on Docs' first open, which loads nothing of core.
+ */
+export const GLB_DATA_URL = /^data:model\/gltf-binary;base64,/
+export function clampCamera(c: Model3dCamera): Model3dCamera {
+  const azimuth = ((((c.azimuth + 180) % 360) + 360) % 360) - 180
+  return {
+    azimuth: Object.is(azimuth, -0) ? 0 : azimuth,
+    elevation: clamp(c.elevation, -89, 89),
+    distance: clamp(c.distance, 1e-4, 1e7),
+    fov: clamp(c.fov, 5, 120),
+    target: [...c.target],
+  }
+}
 
 /** a `model3d` value from outside (paste) checked and cleaned, or null */
 export function cleanModel3d(value: unknown): DocModel3d | null {
@@ -97,86 +89,6 @@ export function cleanModel3d(value: unknown): DocModel3d | null {
   return out
 }
 
-const cache = new Map<string, string>()
-const CACHE_SIZE = 32
-
-/** A poster of `model` for a picture of `widthPx` × `heightPx`: PNG, base64. */
-export async function drawModel3dPoster(
-  model: DocModel3d,
-  widthPx: number,
-  heightPx: number,
-  draw: DrawPoster,
-): Promise<string> {
-  const key = `${model.src.length}:${model.src.slice(-64)}:${model.matrix?.join(',') ?? ''}|${posterKeyOf(model.camera, widthPx / heightPx)}|${widthPx}x${heightPx}`
-  const hit = cache.get(key)
-  if (hit) return hit
-  const glb = glbBytes(model.src)
-  if (!glb) throw new Error('The 3D model is not a GLB.')
-  const png = await draw({
-    glb,
-    camera: model.camera,
-    ...(model.matrix ? { matrix: model.matrix } : {}),
-    ...posterSize({ width: widthPx, height: heightPx }),
-  })
-  const base64 = toBase64(png)
-  cache.set(key, base64)
-  if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value!)
-  return base64
-}
-
-/**
- * The attributes of a 3D picture with `model` and a poster drawn for it (`base64`, PNG): an
- * opened picture swaps its bytes on save (imageReplace), a new one writes them (genImage).
- */
-export function model3dPictureAttrs(attrs: Attrs, model: DocModel3d, base64: string): Attrs {
-  const width = Math.max(1, Math.round(Number(attrs.imageWidthPx) || 1))
-  const height = Math.max(1, Math.round(Number(attrs.imageHeightPx) || 1))
-  const next: DocModel3d = { ...model, posterOf: posterKeyOf(model.camera, width / height) }
-  delete next.posterPart
-  const original = attrs.docxIndex !== null && attrs.docxIndex !== undefined
-  return {
-    ...attrs,
-    model3d: next,
-    imageDataUrl: `data:image/png;base64,${base64}`,
-    imageCrop: null,
-    imageFillRect: null,
-    ...(original
-      ? { imageReplace: { base64, mime: 'image/png' } }
-      : { genImage: { base64, mime: 'image/png', widthPx: width, heightPx: height } }),
-  }
-}
-
-/**
- * A change to the 3D picture at `pos` (Turn, View, Replace model, Edit in 3D editor): the
- * poster is drawn for the new model first, then the model and the poster change in one
- * undo step. False when the picture changed meanwhile or the poster cannot be drawn.
- */
-export async function changeModel3d(
-  editor: Editor,
-  pos: number,
-  change: (model: DocModel3d) => DocModel3d,
-  draw: DrawPoster,
-): Promise<boolean> {
-  const node = editor.state.doc.nodeAt(pos)
-  const model = node && isModel3dPicture(node) ? model3dOf(node.attrs) : null
-  if (!node || !model) return false
-  const next = change(model)
-  const width = Number(node.attrs.imageWidthPx) || 1
-  const height = Number(node.attrs.imageHeightPx) || 1
-  const base64 = await drawModel3dPoster(next, width, height, draw)
-  if (editor.isDestroyed || !editor.isEditable || editor.state.doc.nodeAt(pos) !== node)
-    return false
-  // its own undo step, never merged with a typing burst before it
-  editor.view.dispatch(
-    closeHistory(editor.state.tr).setNodeMarkup(
-      pos,
-      undefined,
-      model3dPictureAttrs(node.attrs, next, base64),
-    ),
-  )
-  return true
-}
-
 /** a cheap test whether docx bytes may hold a 3D model: a `.glb` part name in the zip */
 export function mayHoldModel3d(bytes: Uint8Array): boolean {
   // ".glb" in the zip's (uncompressed) part names
@@ -197,25 +109,20 @@ export const hasModel3dPictures = (json: { content?: { attrs?: Attrs }[] }): boo
 
 const refreshKey = new PluginKey('model3dPosters')
 
-/** stale 3D pictures of the document: their place and the job that names them */
-function stalePictures(state: EditorState): { pos: number; node: PmNode; job: string }[] {
-  const out: { pos: number; node: PmNode; job: string }[] = []
-  state.doc.forEach((node, pos) => {
-    if (!isModel3dPicture(node) || !isModel3dPosterStale(node.attrs)) return
-    const model = model3dOf(node.attrs)!
-    out.push({
-      pos,
-      node,
-      job: `${model.src.length}:${model.src.slice(-64)}|${model3dPosterKey(node.attrs)}|${String(node.attrs.imageWidthPx)}x${String(node.attrs.imageHeightPx)}`,
-    })
+/** the document holds a 3D picture: a plain look at the attributes, nothing of core */
+const holdsModel3d = (view: EditorView): boolean => {
+  let found = false
+  view.state.doc.forEach((node) => {
+    found ||= isModel3dPicture(node)
   })
-  return out
+  return found
 }
 
 /**
  * Stale posters drawn again (docs/spec/docs-model3d.md, The 3D picture): after a resize, a
  * camera set by the AI or the CLI, a new model. The new poster makes no undo step. Without
- * a drawing function (the CLI) nothing is drawn. A double click on a 3D picture turns it.
+ * a drawing function (the CLI) nothing is drawn. The stale check (`./poster`) loads only
+ * for a document that holds a 3D picture. A double click on a 3D picture turns it.
  */
 export const Model3dPictures = Extension.create<{
   draw: DrawPoster | null
@@ -231,29 +138,10 @@ export const Model3dPictures = Extension.create<{
     if (!draw) return []
     const pending = new Set<string>()
     const refresh = (view: EditorView) => {
-      for (const { node, job } of stalePictures(view.state)) {
-        if (pending.has(job)) continue
-        pending.add(job)
-        const model = model3dOf(node.attrs)!
-        const width = Number(node.attrs.imageWidthPx) || 1
-        const height = Number(node.attrs.imageHeightPx) || 1
-        void drawModel3dPoster(model, width, height, draw)
-          .then((base64) => {
-            if (view.isDestroyed) return
-            // the picture as it is now, if it still waits for this poster
-            const found = stalePictures(view.state).find((p) => p.job === job)
-            if (!found) return
-            const tr = view.state.tr.setNodeMarkup(
-              found.pos,
-              undefined,
-              model3dPictureAttrs(found.node.attrs, model3dOf(found.node.attrs)!, base64),
-            )
-            view.dispatch(tr.setMeta('addToHistory', false))
-          })
-          // no WebGL, or a model core cannot read: the picture keeps its poster
-          .catch(() => {})
-          .finally(() => pending.delete(job))
-      }
+      if (!holdsModel3d(view)) return
+      void import('./poster').then(({ refreshStalePosters }) => {
+        if (!view.isDestroyed) refreshStalePosters(view, draw, pending)
+      })
     }
     return [
       new Plugin({

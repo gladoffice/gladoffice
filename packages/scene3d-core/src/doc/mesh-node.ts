@@ -31,7 +31,7 @@ import { meshParts } from './parts'
 import type { NodeData, SceneOp } from './types'
 
 /** what an operation did, and how to undo and redo it (`Ran` of `./doc`) */
-export interface Change {
+interface Change {
   ids: string[]
   structure?: boolean
   triangles?: number
@@ -121,7 +121,7 @@ function all(steps: (() => Change)[]): Change[] {
  * other attribute dropped, quantized ones read as numbers); a mirroring matrix keeps the
  * triangles facing out.
  */
-export function bake(source: BufferGeometry, matrix: Matrix4): BufferGeometry {
+function bake(source: BufferGeometry, matrix: Matrix4): BufferGeometry {
   const position = source.getAttribute('position')
   const normal = source.getAttribute('normal')
   const uv = source.getAttribute('uv')
