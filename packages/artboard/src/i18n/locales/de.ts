@@ -480,7 +480,8 @@ export default {
   'Add a supporting line of body text': 'Eine ergänzende Textzeile hinzufügen',
   'Font combinations': 'Schriftkombinationen',
   'Could not import {name}': '{name} konnte nicht importiert werden',
-  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
+  'Some parts of {name} could not be imported.':
+    'Einige Teile von {name} konnten nicht importiert werden.',
   Uploads: 'Uploads',
   'Upload images': 'Bilder hochladen',
   'or drop files here': 'oder Dateien hierher ziehen',

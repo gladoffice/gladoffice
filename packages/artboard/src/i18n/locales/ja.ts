@@ -479,7 +479,7 @@ export default {
   'Add a supporting line of body text': '補足の本文を1行追加',
   'Font combinations': 'フォントの組み合わせ',
   'Could not import {name}': '{name}を読み込めませんでした',
-  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
+  'Some parts of {name} could not be imported.': '{name}の一部を読み込めませんでした。',
   Uploads: 'アップロード',
   'Upload images': '画像をアップロード',
   'or drop files here': 'またはファイルをここにドロップ',

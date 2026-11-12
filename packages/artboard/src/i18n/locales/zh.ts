@@ -473,7 +473,7 @@ export default {
   'Add a supporting line of body text': '添加一行辅助正文',
   'Font combinations': '字体组合',
   'Could not import {name}': '无法导入{name}',
-  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
+  'Some parts of {name} could not be imported.': '{name}的部分内容无法导入。',
   Uploads: '上传',
   'Upload images': '上传图片',
   'or drop files here': '或将文件拖放到此处',

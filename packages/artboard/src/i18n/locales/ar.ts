@@ -477,7 +477,7 @@ export default {
   'Add a supporting line of body text': 'أضف سطرًا داعمًا من النص الأساسي',
   'Font combinations': 'تركيبات الخطوط',
   'Could not import {name}': 'تعذّر استيراد {name}',
-  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
+  'Some parts of {name} could not be imported.': 'تعذّر استيراد بعض أجزاء {name}.',
   Uploads: 'المرفوعات',
   'Upload images': 'رفع صور',
   'or drop files here': 'أو أفلت الملفات هنا',

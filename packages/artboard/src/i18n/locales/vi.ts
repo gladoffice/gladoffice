@@ -478,7 +478,7 @@ export default {
   'Add a supporting line of body text': 'Thêm một dòng văn bản nội dung bổ trợ',
   'Font combinations': 'Kết hợp phông chữ',
   'Could not import {name}': 'Không thể nhập {name}',
-  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
+  'Some parts of {name} could not be imported.': 'Không thể nhập một số phần của {name}.',
   Uploads: 'Tải lên',
   'Upload images': 'Tải ảnh lên',
   'or drop files here': 'hoặc thả tệp vào đây',

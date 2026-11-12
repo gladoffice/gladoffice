@@ -481,7 +481,7 @@ export default {
   'Add a supporting line of body text': 'Добавить строку основного текста',
   'Font combinations': 'Сочетания шрифтов',
   'Could not import {name}': 'Не удалось импортировать {name}',
-  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
+  'Some parts of {name} could not be imported.': 'Не удалось импортировать некоторые части {name}.',
   Uploads: 'Загрузки',
   'Upload images': 'Загрузить изображения',
   'or drop files here': 'или перетащите файлы сюда',
