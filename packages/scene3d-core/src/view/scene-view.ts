@@ -307,6 +307,9 @@ export class SceneView {
   }
 
   /** Solid, Wireframe, or Rendered: soft shadows from the key light and the scene's lights */
+  /** the view draws the model's materials as lines (setWireframe) */
+  private wireframe = false
+
   setShading(shading: Shading) {
     this.shading = shading
     this.setWireframe(shading === 'wireframe')
@@ -366,9 +369,13 @@ export class SceneView {
     if (this.shadowCatcher) this.shadowCatcher.position.y = box.isEmpty() ? 0 : box.min.y
   }
 
+  /**
+   * Wireframe is the view's: the materials show it only while this view draws, so a save,
+   * a render, an export or a snapshot made meanwhile sees them as they are (the GLB
+   * exporter would write lines)
+   */
   setWireframe(on: boolean) {
-    for (const m of materialsOf(this.model))
-      if ('wireframe' in m) (m as Material & { wireframe: boolean }).wireframe = on
+    this.wireframe = on
     this.render()
   }
 
@@ -564,7 +571,17 @@ export class SceneView {
       }
       const camera = this.viewCamera()
       this.frameHook?.(camera)
-      this.renderer.render(this.scene, camera)
+      const wire = this.wireframe
+        ? [...materialsOf(this.model)].filter(
+            (m): m is Material & { wireframe: boolean } => 'wireframe' in m && !m.wireframe,
+          )
+        : []
+      for (const m of wire) m.wireframe = true
+      try {
+        this.renderer.render(this.scene, camera)
+      } finally {
+        for (const m of wire) m.wireframe = false
+      }
     })
   }
 

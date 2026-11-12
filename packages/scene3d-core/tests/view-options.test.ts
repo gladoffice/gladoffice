@@ -115,10 +115,34 @@ describe('the view in the editor', () => {
     expect(renderer.shadowMap.enabled).toBe(false)
     expect(key.castShadow).toBe(false)
     expect(meshes(doc.root).some((m) => m.castShadow || m.receiveShadow)).toBe(false)
+    // wireframe only while the view draws: the document's materials stay solid
     const material = meshes(doc.root)[0]!.material as unknown as { wireframe: boolean }
-    expect(material.wireframe).toBe(true)
-    view.setShading('solid')
+    const drawn: boolean[] = []
+    vi.spyOn(renderer as unknown as { render(): void }, 'render').mockImplementation(() =>
+      drawn.push(material.wireframe),
+    )
+    view.render()
+    expect(drawn).toEqual([true])
     expect(material.wireframe).toBe(false)
+    view.setShading('solid')
+    expect(drawn.slice(1).length).toBeGreaterThan(0)
+    expect(drawn.slice(1).every((wire) => !wire)).toBe(true)
+    view.dispose()
+  })
+
+  test('a scene saved while the view shows wireframe is written solid', async () => {
+    const doc = await scene()
+    const view = new SceneView(doc.root, { ground: true })
+    view.setShading('wireframe')
+    const bytes = await doc.save()
+    const length = new DataView(bytes.buffer, bytes.byteOffset).getUint32(12, true)
+    const json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + length))) as {
+      meshes: { primitives: { mode?: number }[] }[]
+    }
+    const modes = json.meshes.flatMap((m) => m.primitives.map((p) => p.mode ?? 4))
+    expect(modes.length).toBeGreaterThan(0)
+    // 4: triangles (1 would be lines)
+    expect(modes.every((mode) => mode === 4)).toBe(true)
     view.dispose()
   })
 
