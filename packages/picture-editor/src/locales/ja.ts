@@ -195,7 +195,7 @@ export default {
   libraryColor: '色',
   libraryAll: 'すべて',
   libraryAny: '指定なし',
-  kindPicture: '写真',
+  kindPicture: '画像',
   kindTexture: 'テクスチャ',
   kindPattern: 'パターン',
   kindGraphic: 'グラフィック',
@@ -245,7 +245,8 @@ export default {
   enableMask: 'マスクを有効にする',
   layerMask: 'レイヤーマスク',
   layerPixels: 'レイヤーのピクセル',
-  maskThumbHint: 'クリックでマスク上に描画します。Shiftを押しながらクリックでオン/オフ、Altを押しながらクリックでマスクだけを表示、Ctrlを押しながらクリックで選択します。',
+  maskThumbHint:
+    'クリックでマスク上に描画します。Shiftを押しながらクリックでオン/オフ、Altを押しながらクリックでマスクだけを表示、Ctrlを押しながらクリックで選択します。',
   groupLayers: 'レイヤーをグループ化',
   ungroupLayers: 'レイヤーのグループ化を解除',
   groupName: 'グループ{n}',
@@ -261,7 +262,8 @@ export default {
   makeSelection: '選択範囲を作成',
   fillPath: 'パスを塗りつぶし',
   strokePath: 'パスの境界線',
-  penHint: 'クリックでポイントを追加、ドラッグでスムーズなポイントを作成、最初のポイントをクリックで閉じます',
+  penHint:
+    'クリックでポイントを追加、ドラッグでスムーズなポイントを作成、最初のポイントをクリックで閉じます',
   selectSubjectBusy: '被写体を検出中…',
   selectSubjectFailed: '被写体を検出できませんでした。',
   // warps
@@ -335,7 +337,7 @@ export default {
   rawNoPreview: 'このカメラRAWファイルには、開けるプレビュー画像がありません。',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Batch convert',
-  batchAdd: 'Add pictures',
+  batchAdd: '画像を追加',
   batchRemove: 'Remove {name}',
   batchFormat: 'Format',
   batchKeep: 'Keep',
@@ -345,7 +347,7 @@ export default {
   batchRun: 'Convert',
   batchProgress: '{current} of {total}',
   batchSkipped: 'Skipped',
-  batchUnreadable: 'This file cannot be read as a picture.',
+  batchUnreadable: 'このファイルは画像として読み取れません。',
   batchCanceled: 'Canceled',
-  batchFailed: 'The pictures could not be exported: {error}',
+  batchFailed: '画像をエクスポートできませんでした: {error}',
 } satisfies Record<keyof typeof en, string>

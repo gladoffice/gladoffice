@@ -1579,8 +1579,8 @@ export default {
   'Styles for you': 'สไตล์สำหรับคุณ',
   'Which do you like more?': 'คุณชอบรูปไหนมากกว่า?',
   'Round {n}': 'รอบที่ {n}',
-  'The first image': 'รูปแรก',
-  'The second image': 'รูปที่สอง',
+  'The first image': 'ภาพแรก',
+  'The second image': 'ภาพที่สอง',
   'Start again': 'เริ่มใหม่',
   'Back to the template’s design': 'กลับไปใช้ดีไซน์เดิมของเทมเพลต',
   'Another template’s layout; your content stays.':

@@ -198,7 +198,7 @@ export default {
   App: 'ऐप',
   Pages: 'पेज',
   'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
-    'HTML फ़ाइलों, तस्वीरों, डिज़ाइन टोकन और README वाली एक zip — index.html खोलें, या इसे किसी डेवलपर या AI एजेंट को सौंप दें ताकि वह इसके आधार पर बना सके।',
+    'HTML फ़ाइलों, इमेजों, डिज़ाइन टोकन और README वाली एक zip — index.html खोलें, या इसे किसी डेवलपर या AI एजेंट को सौंप दें ताकि वह इसके आधार पर बना सके।',
   Quality: 'गुणवत्ता',
   'Transparent background': 'पारदर्शी बैकग्राउंड',
   'Exact layout': 'सटीक लेआउट',
@@ -453,7 +453,7 @@ export default {
   'Fit width': 'चौड़ाई में फ़िट करें',
   'Could not load template': 'टेम्पलेट लोड नहीं हो सका',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
-    '{count} तस्वीरें डाउनलोड नहीं हो सकीं। कनेक्शन जाँचें और टेम्पलेट फिर से खोलें।',
+    '{count} इमेज डाउनलोड नहीं हो सकीं। कनेक्शन जाँचें और टेम्पलेट फिर से खोलें।',
   '{count} pages': '{count} पेज',
   'No templates available.': 'कोई टेम्पलेट उपलब्ध नहीं।',
   'Search templates': 'टेम्पलेट खोजें',
@@ -734,7 +734,7 @@ export default {
   'Click to add title': 'शीर्षक जोड़ने के लिए क्लिक करें',
   'Click to add subtitle': 'उपशीर्षक जोड़ने के लिए क्लिक करें',
   'Click to add text': 'पाठ जोड़ने के लिए क्लिक करें',
-  'Paste as image': 'चित्र के रूप में चिपकाएँ',
+  'Paste as image': 'इमेज के रूप में चिपकाएँ',
   'Slide Sorter': 'स्लाइड सॉर्टर',
   Normal: 'सामान्य',
   'Chart styles': 'चार्ट शैलियाँ',
@@ -885,7 +885,7 @@ export default {
   'Resume timer': 'टाइमर जारी रखें',
   Time: 'वर्तमान समय',
   // ── context menus
-  'Save as image…': 'चित्र के रूप में सहेजें…',
+  'Save as image…': 'इमेज के रूप में सहेजें…',
   'Press {key} to paste': 'पेस्ट करने के लिए {key} दबाएँ',
   // ── slide master
   'Slide Master': 'स्लाइड मास्टर',
@@ -1473,7 +1473,7 @@ export default {
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'निर्यात हो गया। फ़ॉन्ट एम्बेड नहीं है, इसलिए अन्य डिवाइस पर कोई दूसरा फ़ॉन्ट दिख सकता है: {fonts}',
   'Exported. Text in {fonts} is part of the page image, not selectable text':
-    'निर्यात हो गया। {fonts} में लिखा टेक्स्ट पेज की छवि का हिस्सा है, चुनने योग्य टेक्स्ट नहीं',
+    'निर्यात हो गया। {fonts} में लिखा टेक्स्ट पेज की इमेज का हिस्सा है, चुनने योग्य टेक्स्ट नहीं',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}':
     'प्रेज़ेंटेशन कनवर्टर डाउनलोड हो रहा है… {percent}',
@@ -1805,7 +1805,7 @@ export default {
   'Drawings per second': 'प्रति सेकंड चित्र',
   Drawings: 'चित्र',
   'Ken Burns': 'केन बर्न्स',
-  'Slowly pushes in and pans across an image.': 'धीरे-धीरे ज़ूम करता है और तस्वीर पर पैन करता है।',
+  'Slowly pushes in and pans across an image.': 'धीरे-धीरे ज़ूम करता है और इमेज पर पैन करता है।',
   Falling: 'गिरता हुआ',
   'Snow, petals, leaves or bubbles drift across it.':
     'बर्फ़, पंखुड़ियाँ, पत्ते या बुलबुले इस पर तैरते हैं।',
@@ -1873,7 +1873,7 @@ export default {
   'Its columns rise into place one after another.': 'इसके स्तंभ एक के बाद एक अपनी जगह पर उठते हैं।',
   Parts: 'हिस्से',
   'The parts of an image or group appear one by one.':
-    'चित्र या समूह के हिस्से एक-एक करके दिखते हैं।',
+    'इमेज या समूह के हिस्से एक-एक करके दिखते हैं।',
   'Each part': 'हर हिस्सा',
   Fan: 'पंखा',
   'Opens like a fan from its center, in mirrored pairs.':
@@ -1922,7 +1922,7 @@ export default {
   Speed: 'गति',
   Gap: 'अंतराल',
   'Deep fry': 'डीप फ्राई',
-  'Colors pulse and the image jitters.': 'रंग धड़कते हैं और तस्वीर काँपती है।',
+  'Colors pulse and the image jitters.': 'रंग धड़कते हैं और इमेज काँपती है।',
   Blink: 'ब्लिंक',
   'Blinks on and off, as on old web pages.': 'पुराने वेब पेजों की तरह जलता-बुझता है।',
   Rate: 'दर',
@@ -1953,7 +1953,7 @@ export default {
   'Rises and casts a deeper shadow under the pointer.':
     'पॉइंटर के नीचे उठता है और गहरी छाया डालता है।',
   'Zoom in frame': 'फ़्रेम में ज़ूम',
-  'The image grows a little inside its frame.': 'तस्वीर अपने फ़्रेम के भीतर थोड़ी बड़ी होती है।',
+  'The image grows a little inside its frame.': 'इमेज अपने फ़्रेम के भीतर थोड़ी बड़ी होती है।',
   Fill: 'भराव',
   'Fills with color from the side the pointer comes in.':
     'पॉइंटर जिस ओर से आता है, उस ओर से रंग भरता है।',
@@ -1972,7 +1972,7 @@ export default {
   'The camera starts close and pulls back.': 'कैमरा पास से शुरू होकर पीछे हटता है।',
   '2.5D parallax': '2.5D पैरेलैक्स',
   'Only the images move, cut-outs apart from their ground.':
-    'केवल चित्र हिलते हैं, कटआउट अपनी पृष्ठभूमि से अलग रहते हैं।',
+    'केवल इमेज हिलती हैं, कटआउट अपनी पृष्ठभूमि से अलग रहते हैं।',
   'The new page fades in.': 'नया पेज धीरे-धीरे उभरता है।',
   'The new page pushes the old one off.': 'नया पेज पुराने को धकेलकर बाहर कर देता है।',
   'A straight edge sweeps the new page in.': 'एक सीधा किनारा नए पेज को भीतर बहा लाता है।',
@@ -2153,7 +2153,7 @@ export default {
   'Row height': 'पंक्ति की ऊँचाई',
   'Slides in leaning, then kicks level.': 'तिरछा होकर सरकता है, फिर झटके से सीधा हो जाता है।',
   'A divider sweeps across to show the image after.':
-    'एक विभाजक आर-पार सरककर बाद वाली तस्वीर दिखाता है।',
+    'एक विभाजक आर-पार सरककर बाद वाली इमेज दिखाता है।',
   'Stops at': 'यहाँ रुकता है',
   'Handle color': 'हैंडल का रंग',
   'Swings from its pivot and slowly comes to rest.':
@@ -2286,7 +2286,7 @@ export default {
   Stencil: 'स्टेंसिल',
   'Pixel resolve': 'पिक्सेल स्पष्ट',
   'Blocky pixels halve in size until the image is sharp.':
-    'ब्लॉकनुमा पिक्सेल आधे होते जाते हैं जब तक चित्र स्पष्ट न हो जाए।',
+    'ब्लॉकनुमा पिक्सेल आधे होते जाते हैं जब तक इमेज स्पष्ट न हो जाए।',
   'Start block': 'आरंभिक ब्लॉक',
   Steps: 'चरण',
   'Key block': 'की ब्लॉक',
@@ -2304,7 +2304,7 @@ export default {
   Slices: 'टुकड़े',
   'CRT on': 'CRT चालू',
   'Switches on like an old screen: a line opens to the image.':
-    'पुरानी स्क्रीन की तरह चालू होता है: एक रेखा खुलकर चित्र बन जाती है।',
+    'पुरानी स्क्रीन की तरह चालू होता है: एक रेखा खुलकर इमेज बन जाती है।',
   Scanlines: 'स्कैन लाइनें',
   'Smear in': 'स्मियर इन',
   'Flies in fast with a smear and a tiny overshoot.':
@@ -2413,7 +2413,7 @@ export default {
   Original: 'मूल',
   'Focal point': 'फ़ोकल पॉइंट',
   'Set focal point': 'फ़ोकल पॉइंट सेट करें',
-  'Click the image where its subject is': 'चित्र में मुख्य विषय वाली जगह पर क्लिक करें',
+  'Click the image where its subject is': 'इमेज में मुख्य विषय वाली जगह पर क्लिक करें',
   'Sticky call to action': 'स्थिर कॉल टू एक्शन',
   '{name}: {width} × {height} px': '{name}: {width} × {height} पिक्सेल',
   Laptop: 'लैपटॉप',
@@ -2474,17 +2474,17 @@ export default {
   'Sent. Ask {name} to check your annotations.':
     'भेज दिया गया। {name} से अपने निशान और नोट देखने को कहें।',
   'The annotated image could not be made. Try again.':
-    'निशान वाली तस्वीर नहीं बन सकी। फिर कोशिश करें।',
+    'निशान वाली इमेज नहीं बन सकी। फिर कोशिश करें।',
   'Annotations on page {page}: marks {marks}, pins {pins}': 'पेज {page}: {marks} निशान, {pins} पिन',
   'Too many marks to send. Remove some and try again.':
     'भेजने के लिए बहुत ज़्यादा निशान हैं। कुछ हटाकर फिर कोशिश करें।',
   'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
-    'आपकी AI सेटिंग का मॉडल तस्वीरें नहीं पढ़ सकता: उसे आपके निशान और नोट केवल टेक्स्ट के रूप में मिलते हैं।',
+    'आपकी AI सेटिंग का मॉडल इमेज नहीं पढ़ सकता: उसे आपके निशान और नोट केवल टेक्स्ट के रूप में मिलते हैं।',
   'Measured text': 'टेक्स्ट का माप लिया गया',
-  'Found {count} images': '{count} चित्र मिले',
-  'Replaced an image': 'एक चित्र बदला गया',
+  'Found {count} images': '{count} इमेज मिलीं',
+  'Replaced an image': 'एक इमेज बदली गई',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
-    'चित्र में मुख्य विषय वाली जगह पर क्लिक करें, या तीर कुंजियों से बिंदु खिसकाएँ और Enter दबाएँ',
+    'इमेज में मुख्य विषय वाली जगह पर क्लिक करें, या तीर कुंजियों से बिंदु खिसकाएँ और Enter दबाएँ',
   'Copy error details': 'त्रुटि का विवरण कॉपी करें',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'फ़ाइल नहीं खुल सकती: इसका एक हिस्सा {limit} MB से बड़ा है।',
