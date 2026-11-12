@@ -3,7 +3,7 @@
  * A minimal M4A writer (ISO/IEC 14496-12 and -14): one AAC track, `moov` before `mdat`,
  * every packet in one chunk, and an edit list that skips the encoder's priming.
  */
-export interface Mp4Audio {
+interface Mp4Audio {
   packets: Uint8Array[]
   /** samples per packet (1024 for AAC-LC) */
   packetFrames: number

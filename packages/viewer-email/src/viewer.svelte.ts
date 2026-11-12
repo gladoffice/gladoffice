@@ -20,7 +20,7 @@ async function readMessage(file: OfficeFile): Promise<Message> {
 }
 
 /** the date as the reader's language writes it */
-export function formatDate(message: Message, lang: string): string {
+function formatDate(message: Message, lang: string): string {
   if (!message.sent) return message.date
   return new Intl.DateTimeFormat(lang, { dateStyle: 'full', timeStyle: 'short' }).format(
     message.sent,

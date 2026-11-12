@@ -74,7 +74,7 @@ async function hiddenVideo(url: string): Promise<HTMLVideoElement> {
 }
 
 /** `video` at `t`, its frame ready to draw */
-export function seek(video: HTMLVideoElement, t: number): Promise<void> {
+function seek(video: HTMLVideoElement, t: number): Promise<void> {
   return new Promise((resolve) => {
     if (Math.abs(video.currentTime - t) < 1e-6 && video.readyState >= 2) return resolve()
     video.addEventListener('seeked', () => resolve(), { once: true })

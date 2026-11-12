@@ -362,6 +362,7 @@
         "@gladoffice/viewer-calendar": "*",
         "@gladoffice/viewer-email": "*",
         "@gladoffice/viewer-font": "*",
+        "@gladoffice/viewer-hex": "*",
         "@gladoffice/viewer-model": "*",
         "@gladoffice/viewer-notebook": "*",
         "@gladoffice/viewer-video": "*",
@@ -1011,7 +1012,6 @@
       "dependencies": {
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
-        "@gladoffice/ui": "*",
         "@gladoffice/viewer-kit": "*",
         "fflate": "^0.8.3",
         "svelte": "^5.57.1",
@@ -1034,9 +1034,7 @@
         "@gladoffice/i18n": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/platform": "*",
-        "@gladoffice/ui": "*",
         "@gladoffice/viewer-kit": "*",
-        "@pdf-lib/fontkit": "^1.1.1",
         "cfb": "^1.2.2",
         "dompurify": "^3.4.17",
         "pdf-lib": "^1.17.1",
@@ -1140,7 +1138,6 @@
       "dependencies": {
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
-        "@gladoffice/ui": "*",
         "@gladoffice/viewer-email": "*",
         "@gladoffice/viewer-kit": "*",
         "@lezer/common": "^1.5.2",
