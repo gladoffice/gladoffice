@@ -2673,4 +2673,9 @@ export default {
     'Tidak ada ruang untuk takarir di kepala pemutar.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {# takarir diimpor}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

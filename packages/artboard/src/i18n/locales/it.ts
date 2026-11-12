@@ -2690,4 +2690,9 @@ export default {
     'Non c’è spazio per un sottotitolo all’indicatore di riproduzione.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {# sottotitolo importato} many {# sottotitoli importati} other {# sottotitoli importati}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

@@ -2682,4 +2682,9 @@ export default {
     'Não há espaço para uma legenda no cursor de reprodução.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {# legenda importada} many {# legendas importadas} other {# legendas importadas}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>

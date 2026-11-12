@@ -2690,4 +2690,9 @@ export default {
     'No hay espacio para un subtítulo en el cabezal de reproducción.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {Se importó # subtítulo} other {Se importaron # subtítulos}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 } satisfies Record<MessageKey, string>
