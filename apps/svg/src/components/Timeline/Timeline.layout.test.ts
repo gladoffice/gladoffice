@@ -1,21 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // The timeline and the tool rail fit a laptop (docs/spec/svg-editor.md, Editing and animation).
 import { fireEvent, render } from '@testing-library/svelte'
-import { readFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createDefaultProject } from '../../model/factories'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { enterMode } from '../../store/mode'
+import { editorCss, split } from '../../styles/testing'
 import { TIMELINE_MIN_HEIGHT, timelineHeight } from './helpers'
 import Timeline from './Timeline.svelte'
 
-/** The declarations a selector ends up with in the editor stylesheet (later blocks win). */
+/** The declarations a selector ends up with in the editor stylesheet outside media
+ *  queries (later blocks win). */
 function declarations(selector: string): Record<string, string> {
-  const file = resolve(dirname(fileURLToPath(import.meta.url)), '../../styles/global.css')
-  const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const css = split(editorCss()).plain
   const result: Record<string, string> = {}
   for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (!selectors!.split(',').some((item) => item.trim() === selector)) continue
