@@ -135,7 +135,7 @@ const creditDestinations = [
   ['Pretext', 'https://github.com/chenglou/pretext'],
   ['opentype.js', 'https://github.com/opentypejs/opentype.js'],
   ['HarfBuzz', 'https://harfbuzz.github.io/'],
-  ['Mediabunny', 'https://mediabunny.dev/'],
+  ['Mediabunny', 'https://github.com/Vanilagy/mediabunny'],
   ['ONNX Runtime', 'https://onnxruntime.ai/'],
   ['U²-Net', 'https://github.com/xuebinqin/U-2-Net'],
   ['LibreOffice', 'https://www.libreoffice.org/'],
