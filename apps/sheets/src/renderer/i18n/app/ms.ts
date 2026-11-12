@@ -541,7 +541,6 @@ export const ms = {
     'Eksport CSV memerlukan buku kerja dimuatkan sepenuhnya — tunggu pemuatan selesai.',
   appCsvExportTooLarge: 'Helaian terlalu besar untuk dieksport sebagai CSV.',
   appCsvExportCanceled: 'Eksport CSV dibatalkan.',
-  appCsvExporting: 'Mengeksport CSV…',
   appCsvExported: '{path} dieksport.',
   appCsvExportedActiveOnly:
     'Fail CSV hanya mengandungi satu helaian — helaian aktif “{name}” dieksport ke {path}.',
@@ -550,7 +549,6 @@ export const ms = {
     'Eksport TSV memerlukan buku kerja dimuatkan sepenuhnya — tunggu pemuatan selesai.',
   appTsvExportTooLarge: 'Helaian terlalu besar untuk dieksport sebagai TSV.',
   appTsvExportCanceled: 'Eksport TSV dibatalkan.',
-  appTsvExporting: 'Mengeksport TSV…',
   appTsvExportedActiveOnly:
     'Fail TSV hanya mengandungi satu helaian — helaian aktif “{name}” dieksport ke {path}.',
   appTsvExportFailed: 'Tidak dapat mengeksport TSV.',
@@ -562,7 +560,6 @@ export const ms = {
     'Eksport HTML memerlukan buku kerja yang dimuatkan sepenuhnya — tunggu sehingga pemuatan selesai.',
   appHtmlExportTooLarge: 'Helaian terlalu besar untuk dieksport sebagai HTML.',
   appHtmlExportCanceled: 'Eksport HTML dibatalkan.',
-  appHtmlExporting: 'Mengeksport HTML…',
   appHtmlExportFailed: 'Tidak dapat mengeksport HTML.',
   appFilterSnapshotFailed: 'Tidak dapat mengambil syot kilat penapis.',
   appColorFiltersUnsaveable:
@@ -570,7 +567,6 @@ export const ms = {
   appSheetOrderReadFailed: 'Tidak dapat membaca susunan helaian — cuba lagi.',
   appSavingEdits: 'Menyimpan {count} suntingan…',
   appSaved: 'Disimpan.',
-  appSavingAs: 'Menyimpan sebagai {format}…',
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Peraturan pemformatan bersyarat ini tidak boleh disimpan ke xlsx — gunakan jenis peraturan lain.',

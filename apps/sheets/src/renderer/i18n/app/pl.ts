@@ -563,7 +563,6 @@ export const pl = {
     'Eksport do CSV wymaga w pełni załadowanego skoroszytu — poczekaj na zakończenie ładowania.',
   appCsvExportTooLarge: 'Arkusz jest za duży, aby wyeksportować go do CSV.',
   appCsvExportCanceled: 'Anulowano eksport do CSV.',
-  appCsvExporting: 'Eksportowanie do CSV…',
   appCsvExported: 'Wyeksportowano {path}.',
   appCsvExportedActiveOnly:
     'Pliki CSV zawierają tylko jeden arkusz — aktywny arkusz „{name}” wyeksportowano do {path}.',
@@ -572,7 +571,6 @@ export const pl = {
     'Eksport do TSV wymaga w pełni załadowanego skoroszytu — poczekaj na zakończenie ładowania.',
   appTsvExportTooLarge: 'Arkusz jest za duży, aby wyeksportować go do TSV.',
   appTsvExportCanceled: 'Anulowano eksport do TSV.',
-  appTsvExporting: 'Eksportowanie do TSV…',
   appTsvExportedActiveOnly:
     'Pliki TSV zawierają tylko jeden arkusz — aktywny arkusz „{name}” wyeksportowano do {path}.',
   appTsvExportFailed: 'Nie można wyeksportować pliku TSV.',
@@ -584,7 +582,6 @@ export const pl = {
     'Eksport do HTML wymaga w pełni wczytanego skoroszytu — poczekaj na zakończenie wczytywania.',
   appHtmlExportTooLarge: 'Arkusz jest zbyt duży, aby wyeksportować go do HTML.',
   appHtmlExportCanceled: 'Anulowano eksport do HTML.',
-  appHtmlExporting: 'Eksportowanie do HTML…',
   appHtmlExportFailed: 'Nie można wyeksportować HTML.',
   appFilterSnapshotFailed: 'Nie można wykonać migawki stanu filtrów.',
   appColorFiltersUnsaveable:
@@ -592,7 +589,6 @@ export const pl = {
   appSheetOrderReadFailed: 'Nie można odczytać kolejności arkuszy — spróbuj ponownie.',
   appSavingEdits: 'Zapisywanie zmian: {count}…',
   appSaved: 'Zapisano.',
-  appSavingAs: 'Zapisywanie jako {format}…',
   appSaveFailed: 'Nie można zapisać skoroszytu.',
   appCfRuleUnsaveable:
     'Tej reguły formatowania warunkowego nie można zapisać w xlsx — użyj innego typu reguły.',

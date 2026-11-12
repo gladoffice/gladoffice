@@ -330,7 +330,6 @@ export default {
   quality: '画質',
   fileSize: 'ファイルサイズ: {size}',
   exportFrames: 'フレームを書き出し',
-  exportingFrames: 'フレームを書き出し中…',
   pdfPage: 'ページ',
   pageOf: '/{count}',
   jxlUnsupported: 'このブラウザーではJPEG XL画像を開けません。Safariで画像を開いてください。',

@@ -99,9 +99,9 @@ export default {
   discard: 'ละทิ้งการเปลี่ยนแปลง',
   save: 'บันทึก',
   saveReadyTitle: 'ไฟล์ของคุณพร้อมแล้ว',
-  saveReadyPrompt:
-    '“{name}” ใช้เวลาเตรียมสักครู่ เบราว์เซอร์ต้องการให้คุณคลิกอีกหนึ่งครั้งเพื่อบันทึกไฟล์',
-  saveReadyAction: 'บันทึกไฟล์',
+  saveReadyMessage:
+    '“{name}” พร้อมแล้ว ดำเนินการต่อเพื่อให้เบราว์เซอร์เลือกตำแหน่งหรือยืนยันสิทธิ์เข้าถึงไฟล์',
+  continueSaving: 'บันทึกต่อ',
   saveFormatTitle: 'บันทึกเป็น',
   saveFormatLabel: 'บันทึกเป็นชนิด',
   saveFormatNoticeMacros: 'รูปแบบนี้ไม่บันทึกแมโคร',

@@ -554,7 +554,6 @@ export const ru = {
     'Экспорт в CSV требует полностью загруженной книги — дождитесь завершения загрузки.',
   appCsvExportTooLarge: 'Лист слишком большой для экспорта в CSV.',
   appCsvExportCanceled: 'Экспорт в CSV отменён.',
-  appCsvExporting: 'Экспорт в CSV…',
   appCsvExported: 'Экспортировано: {path}.',
   appCsvExportedActiveOnly:
     'Файлы CSV содержат только один лист — активный лист «{name}» экспортирован в {path}.',
@@ -563,7 +562,6 @@ export const ru = {
     'Экспорт в TSV требует полностью загруженной книги — дождитесь завершения загрузки.',
   appTsvExportTooLarge: 'Лист слишком большой для экспорта в TSV.',
   appTsvExportCanceled: 'Экспорт в TSV отменён.',
-  appTsvExporting: 'Экспорт в TSV…',
   appTsvExportedActiveOnly:
     'Файлы TSV содержат только один лист — активный лист «{name}» экспортирован в {path}.',
   appTsvExportFailed: 'Не удаётся экспортировать TSV.',
@@ -575,7 +573,6 @@ export const ru = {
     'Для экспорта в HTML нужна полностью загруженная книга — дождитесь окончания загрузки.',
   appHtmlExportTooLarge: 'Лист слишком большой для экспорта в HTML.',
   appHtmlExportCanceled: 'Экспорт в HTML отменён.',
-  appHtmlExporting: 'Экспорт в HTML…',
   appHtmlExportFailed: 'Не удалось экспортировать HTML.',
   appFilterSnapshotFailed: 'Не удаётся сделать снимок состояния фильтров.',
   appColorFiltersUnsaveable:
@@ -583,7 +580,6 @@ export const ru = {
   appSheetOrderReadFailed: 'Не удаётся прочитать порядок листов — повторите попытку.',
   appSavingEdits: 'Сохранение изменений: {count}…',
   appSaved: 'Сохранено.',
-  appSavingAs: 'Сохранение как {format}…',
   appSaveFailed: 'Не удаётся сохранить книгу.',
   appCfRuleUnsaveable:
     'Это правило условного форматирования нельзя сохранить в xlsx — выберите другой тип правила.',

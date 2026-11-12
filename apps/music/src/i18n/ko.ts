@@ -26,7 +26,6 @@ export default {
   importFailed:
     '“{name}” 파일을 가져올 수 없습니다: {reason}. 다른 MusicXML 또는 MIDI 파일로 다시 시도하세요.',
   exportFailed: '이 곡을 내보낼 수 없습니다: {reason}. 다른 내보내기 형식으로 다시 시도하세요.',
-  exporting: '{format} 내보내는 중…',
   interchangeReport: '변환 보고서',
   reportDropped: '생략됨',
   reportApproximated: '근사 변환됨',

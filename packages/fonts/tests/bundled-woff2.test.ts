@@ -9,7 +9,7 @@ import { woff2ToSfnt } from '../src/woff2'
 import { tables } from './helpers'
 
 const REPO = join(__dirname, '..', '..', '..')
-const FOLDERS = ['packages/ui/src/fonts', 'apps/docs/src/renderer/fonts']
+const FOLDERS = ['packages/ui/src/fonts']
 /** every bundled TrueType face, by its repository path without the extension */
 const FACES = FOLDERS.flatMap((folder) =>
   readdirSync(join(REPO, folder))
@@ -37,14 +37,14 @@ type Font = {
 describe('bundled WOFF2 faces', { timeout: 300_000 }, () => {
   it('are the 20 metric-compatible faces', () => {
     expect(FACES.map((face) => face.split('/').pop())).toEqual([
-      'Carlito-Bold',
-      'Carlito-BoldItalic',
-      'Carlito-Italic',
-      'Carlito-Regular',
       'Caladea-Bold',
       'Caladea-BoldItalic',
       'Caladea-Italic',
       'Caladea-Regular',
+      'Carlito-Bold',
+      'Carlito-BoldItalic',
+      'Carlito-Italic',
+      'Carlito-Regular',
       ...['Mono', 'Sans', 'Serif'].flatMap((kind) =>
         ['Bold', 'BoldItalic', 'Italic', 'Regular'].map((style) => `Liberation${kind}-${style}`),
       ),

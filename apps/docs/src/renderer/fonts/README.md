@@ -20,9 +20,9 @@ freely redistributable with the app. Licenses: Carlito and Liberation are
 "Carlito GO" (`Carlito-*.ttf`) is a derivative of Carlito 1.103: a build-time patch
 (`tools/patch-carlito-vi.py`) rebuilds Vietnamese precomposed glyphs whose above mark
 (circumflex/breve) was dropped (Ậ/Ệ/Ộ in Regular/Bold); advance widths are unchanged.
-Renamed per OFL 1.1 §2 — "Carlito" is a Reserved Font Name. The files live in
-`packages/ui/src/fonts/` (shared with sheets and slides, which alias Calibri/Aptos
-to the same faces) and are referenced here as `@gladoffice/ui/fonts/Carlito-*.ttf`.
+Renamed per OFL 1.1 §2 — "Carlito" is a Reserved Font Name. The Carlito GO, Caladea
+and Liberation files live in `packages/ui/src/fonts/` (shared with sheets, the PDF
+editor and slides) and are referenced here as `@gladoffice/ui/fonts/<file>`.
 
 Purpose: when a Word font declared by the document is missing on this machine, the
 browser's silent fallback (Helvetica etc.) changes glyph widths, so line-break points
@@ -32,7 +32,7 @@ pagination model (`tests/helpers/lo-fonts.ts` measures the same set of files).
 
 Registration lives in `fonts.css`; family-name mapping in `cssFontFamily()` of `line-metrics.ts`.
 
-Each Carlito, Caladea and Liberation `.ttf` has a `.woff2` sibling, its lossless WOFF2
+Each of those `.ttf` files has a `.woff2` sibling, its lossless WOFF2
 encoding (`node packages/fonts/tools/woff2.mjs`; same glyphs, advances and tables,
 checked by `packages/fonts/tests/bundled-woff2.test.ts`). `fonts.css` and every other
 `@font-face` draw from the WOFF2 file; the PDF exports embed the TrueType file, and the

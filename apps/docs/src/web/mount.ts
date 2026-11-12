@@ -626,17 +626,6 @@ export async function mountEditor(
     }
     window.addEventListener('gladoffice-save-complete', saveComplete)
     cleanups.push(() => window.removeEventListener('gladoffice-save-complete', saveComplete))
-    // a save past 1 s: "Saving…" on the status bar until it ends (docs/spec/shell.md,
-    // Saving shows on the tab); a message set meanwhile stays
-    let savingStatus = ''
-    const saving = (event: Event) => {
-      const status = (event as CustomEvent<{ status?: string }>).detail?.status ?? ''
-      const shown = savingStatus
-      savingStatus = status
-      controller?.setStatus(status || ((previous) => (previous === shown ? '' : previous)))
-    }
-    window.addEventListener('gladoffice-saving', saving)
-    cleanups.push(() => window.removeEventListener('gladoffice-saving', saving))
     /**
      * Save As in another format (docs/spec/docs-format-entry.md): the current document
      * encoded as `target`. Nothing is remembered for adoption: the shell reopens the

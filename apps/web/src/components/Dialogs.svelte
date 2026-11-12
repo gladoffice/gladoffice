@@ -95,7 +95,7 @@
   <form method="dialog">
     <h2>{t('saveReadyTitle')}</h2>
     <p id="save-ready-message">
-      {dialogs.saveReady ? t('saveReadyPrompt', { name: dialogs.saveReady.name }) : ''}
+      {dialogs.saveReady ? t('saveReadyMessage', { name: dialogs.saveReady.name }) : ''}
     </p>
     <div class="dialog-actions">
       <button value="cancel" class="quiet-button">{t('cancel')}</button>
@@ -109,7 +109,7 @@
           // Start the save inside this trusted click, then close the dialog.
           dialogs.saveReady?.start()
           saveDialog?.close()
-        }}>{t('saveReadyAction')}</button
+        }}>{t('continueSaving')}</button
       >
     </div>
   </form>

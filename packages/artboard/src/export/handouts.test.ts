@@ -1,16 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Handouts (Word) from the Slides Export dialog (docs/spec/conversions.md, 7. Slides and Design).
 import { strFromU8, unzipSync } from 'fflate'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { createDocument } from '../utils/factory'
 import { exportHandouts } from './handouts'
-
-// each wait for a painted frame, in order with the slides drawn
-const steps = vi.hoisted(() => [] as string[])
-vi.mock('@gladoffice/platform/yield-to-main', async (original) => ({
-  ...(await original<object>()),
-  nextPaint: async () => void steps.push('paint'),
-}))
 
 /** a 1 × 1 PNG */
 const PNG = Uint8Array.from(
@@ -69,19 +62,4 @@ describe('handouts', () => {
     expect(xml).toContain('Quarterly review')
     // the first import of the Word writer is slow on a loaded machine
   }, 120_000)
-
-  it("each handout slide's progress paints before the next slide is drawn", async () => {
-    const doc = createDocument({ width: 1920, height: 1080 })
-    doc.pages = [0, 1].map((i) => ({ ...structuredClone(doc.pages[0]!), id: `p${i}` }))
-    steps.length = 0
-    await exportHandouts(doc, {
-      label: (n) => `Slide ${n}`,
-      render: async () => {
-        steps.push('draw')
-        return new Blob([PNG], { type: 'image/png' })
-      },
-      onProgress: (done, total) => steps.push(`${done}/${total}`),
-    })
-    expect(steps).toEqual(['draw', '1/2', 'paint', 'draw', '2/2', 'paint'])
-  })
 })

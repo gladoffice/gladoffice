@@ -24,7 +24,6 @@
   import { ui } from '../uiState.svelte'
   import PrintSheets from './PrintSheets.svelte'
   import { printSheets } from './run'
-  import { nextPaint } from '@gladoffice/platform/yield-to-main'
 
   /**
    * File › Print and Ctrl/⌘+P (docs/spec/editors.md, Print): what to print, a preview of
@@ -81,16 +80,13 @@
     if (!sheets.length || busy) return
     busy = true
     try {
-      // the busy Print button paints before the sheets are laid out (docs/spec/editors.md,
-      // Print); the dialog closes just before the browser's print, so the editor behind it
-      // is what stays on screen
-      await nextPaint()
-      await printSheets($state.snapshot(editor.doc), $state.snapshot(o), sheets, close)
+      // the dialog closes first, so the editor behind it is what stays on screen
+      close()
+      await printSheets($state.snapshot(editor.doc), $state.snapshot(o), sheets)
     } catch (error) {
       errorToast(t('Could not print'), error)
     } finally {
       busy = false
-      close()
     }
   }
 
@@ -284,12 +280,11 @@
         type="button"
         data-print-go
         disabled={!sheets.length || busy}
-        aria-busy={busy}
         onclick={print}
         class="mt-auto flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700"
       >
         <Icon icon={Printer} size={16} />
-        {busy ? t('Working…') : t('Print')}
+        {t('Print')}
       </button>
     </div>
   </div>

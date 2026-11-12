@@ -10,6 +10,8 @@ import { describe, expect, it } from 'vitest'
 import { advanceEm, readWoff2 } from './helpers/woff2-metrics'
 
 const FONTS = join(__dirname, '../src/renderer/fonts')
+/** the bundled metric-compatible faces (docs/spec/fonts.md) */
+const UI_FONTS = join(__dirname, '../../../packages/ui/src/fonts')
 const css = readFileSync(join(FONTS, 'fonts.css'), 'utf8')
 
 interface Face {
@@ -33,7 +35,7 @@ function faces(family: string): Face[] {
 }
 
 function advanceEmTtf(file: string, ch: string): number {
-  const buf = readFileSync(join(FONTS, file))
+  const buf = readFileSync(join(UI_FONTS, file))
   const font = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength))
   return font.charToGlyph(ch).advanceWidth! / font.unitsPerEm
 }
@@ -127,13 +129,13 @@ it('MS UI Gothic kana run narrower than MS PGothic kana', () => {
 
 /** advance the face yields for a codepoint served from a bundled file */
 function fullwidthAdvance(face: Face, cp: number): number {
-  const file = /url\('\.\/([^']+)'\)/.exec(face.src)![1]
+  const [, shared, file] = /url\('(\.\/|@gladoffice\/ui\/fonts\/)([^']+)'\)/.exec(face.src)!
   // a bundled metric face's WOFF2 has a TrueType sibling with the same advances
   // (packages/fonts/tests/bundled-woff2.test.ts)
   const ttf = file.replace(/\.woff2$/, '.ttf')
   const em =
-    file.endsWith('.woff2') && !existsSync(join(FONTS, ttf))
-      ? advanceEm(readWoff2(join(FONTS, file)), cp)
+    file.endsWith('.woff2') && !existsSync(join(UI_FONTS, ttf))
+      ? advanceEm(readWoff2(join(shared === './' ? FONTS : UI_FONTS, file)), cp)
       : advanceEmTtf(ttf, String.fromCodePoint(cp))
   return em * (face.sizeAdjust / 100)
 }

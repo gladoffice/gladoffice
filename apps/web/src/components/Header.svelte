@@ -279,7 +279,7 @@
           role="tab"
           aria-controls="panel-{tab.id}"
           aria-selected={workspace.active === tab.id}
-          aria-busy={(!tab.mounted && !tab.failure) || tab.saving}
+          aria-busy={!tab.mounted && !tab.failure}
           tabindex={workspace.active === tab.id ? 0 : -1}
           title={tabTooltip(tab.title, tab.status, t(kindKey(tab.kind, tab.docKind)))}
           aria-keyshortcuts="Control+Shift+ArrowLeft Control+Shift+ArrowRight"
@@ -309,9 +309,7 @@
             >{tab.title}</span
           >{#if tab.playing}<span class="tab-playing" role="img" aria-label={t('playingAudio')}
               >{@html trustedHtml(icon('playing'))}</span
-            >{/if}{#if tab.saving}<span class="tab-saving" role="img" aria-label={t('statusSaving')}
-            ></span>{:else}<span class="dirty-dot" aria-label={t('unsavedChanges')}
-            ></span>{/if}<span
+            >{/if}<span class="dirty-dot" aria-label={t('unsavedChanges')}></span><span
             class="tab-close"
             role="button"
             tabindex="-1"

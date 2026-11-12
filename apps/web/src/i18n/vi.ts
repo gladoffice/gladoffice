@@ -100,9 +100,9 @@ export default {
   discard: 'Bỏ thay đổi',
   save: 'Lưu',
   saveReadyTitle: 'Tệp của bạn đã sẵn sàng',
-  saveReadyPrompt:
-    '“{name}” cần một lúc để chuẩn bị. Trình duyệt của bạn cần thêm một lần nhấp để lưu tệp.',
-  saveReadyAction: 'Lưu tệp',
+  saveReadyMessage:
+    '“{name}” đã sẵn sàng. Tiếp tục để trình duyệt chọn vị trí hoặc xác nhận quyền truy cập tệp.',
+  continueSaving: 'Tiếp tục lưu',
   saveFormatTitle: 'Lưu dưới dạng',
   saveFormatLabel: 'Loại tệp',
   saveFormatNoticeMacros: 'Định dạng này không lưu macro.',

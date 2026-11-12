@@ -332,7 +332,6 @@ export default {
   quality: 'Calidad',
   fileSize: 'Tamaño del archivo: {size}',
   exportFrames: 'Exportar fotogramas',
-  exportingFrames: 'Exportando fotogramas…',
   pdfPage: 'Página',
   pageOf: 'de {count}',
   jxlUnsupported: 'Este navegador no puede abrir imágenes JPEG XL. Abre la imagen en Safari.',

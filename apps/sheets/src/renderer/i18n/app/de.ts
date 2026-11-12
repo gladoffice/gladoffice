@@ -580,7 +580,6 @@ export const de = {
     'Der CSV-Export erfordert die vollständig geladene Arbeitsmappe — warten Sie, bis das Laden abgeschlossen ist.',
   appCsvExportTooLarge: 'Das Blatt ist zu groß für den CSV-Export.',
   appCsvExportCanceled: 'CSV-Export abgebrochen.',
-  appCsvExporting: 'CSV wird exportiert…',
   appCsvExported: '{path} exportiert.',
   appCsvExportedActiveOnly:
     'CSV-Dateien enthalten nur ein Blatt — das aktive Blatt „{name}“ wurde nach {path} exportiert.',
@@ -589,7 +588,6 @@ export const de = {
     'Der TSV-Export erfordert die vollständig geladene Arbeitsmappe — warten Sie, bis das Laden abgeschlossen ist.',
   appTsvExportTooLarge: 'Das Blatt ist zu groß für den TSV-Export.',
   appTsvExportCanceled: 'TSV-Export abgebrochen.',
-  appTsvExporting: 'TSV wird exportiert…',
   appTsvExportedActiveOnly:
     'TSV-Dateien enthalten nur ein Blatt — das aktive Blatt „{name}“ wurde nach {path} exportiert.',
   appTsvExportFailed: 'TSV kann nicht exportiert werden.',
@@ -601,7 +599,6 @@ export const de = {
     'Der HTML-Export erfordert die vollständig geladene Arbeitsmappe — warten Sie, bis das Laden abgeschlossen ist.',
   appHtmlExportTooLarge: 'Ein Blatt ist zu groß für den HTML-Export.',
   appHtmlExportCanceled: 'HTML-Export abgebrochen.',
-  appHtmlExporting: 'HTML wird exportiert…',
   appHtmlExportFailed: 'HTML kann nicht exportiert werden.',
   appFilterSnapshotFailed: 'Momentaufnahme der Filter nicht möglich.',
   appColorFiltersUnsaveable:
@@ -610,7 +607,6 @@ export const de = {
     'Die Blattreihenfolge kann nicht gelesen werden — versuchen Sie es erneut.',
   appSavingEdits: '{count} Bearbeitung(en) werden gespeichert…',
   appSaved: 'Gespeichert.',
-  appSavingAs: 'Wird als {format} gespeichert…',
   appSaveFailed: 'Die Arbeitsmappe kann nicht gespeichert werden.',
   appCfRuleUnsaveable:
     'Diese Regel für bedingte Formatierung kann nicht in xlsx gespeichert werden — verwenden Sie einen anderen Regeltyp.',

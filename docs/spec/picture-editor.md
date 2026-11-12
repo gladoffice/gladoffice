@@ -494,11 +494,6 @@ its tab as they were`. **BMP out:** 32-bit BGRA
   `gifuct-js` (MIT, about 6 KB) in the format worker. A still GIF opens as before.
 - **Export frames…** (File menu, Image tab): the layers as `frame-001.png` … in one ZIP
   (`fflate`, already in the repository), handed to the shell's export.
-  It is a long job (owner rule, 2026-11-12; shell.md, Long actions give immediate,
-  visible progress): the canvas notice "Exporting frames…" shows and the editor is busy,
-  a painted frame (`nextPaint`) comes before the ZIP is made, and both clear once the ZIP
-  is handed over or the export fails. Acceptance: `Export frames paints its notice before
-the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
 - **Quality** on Save As JPEG, WebP and AVIF: a slider 1–100 (default 90, AVIF 60) in a
   small dialog before the file is written, with the resulting file size shown. Save keeps
   the quality chosen last for that file.

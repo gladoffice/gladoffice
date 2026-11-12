@@ -355,7 +355,7 @@ test("an export without a font's bytes names the font in its notice", async ({
   await exportDesign(page, frame, 'PDF', testInfo)
   await expect(
     frame.getByText(
-      'Exported. Text in GladOffice Missing Sans is part of the page image, not selectable text',
+      'Exported. Text in GladOffice Missing Sans is part of the page picture, not selectable text',
     ),
   ).toBeVisible()
   await exportDesign(page, frame, 'HTML', testInfo)
@@ -409,8 +409,7 @@ test('mixed Chinese and Arabic or Thai text draws in the fallback fonts', async 
   expect(await independentlyReadPdfText(bytes)).toContain('请给我一份米饭')
 })
 
-test('home lists the eleven categories in order', async ({ page }) => {
-  // docs/spec/shell.md, Home, Create
+test('home lists the nine categories in order', async ({ page }) => {
   await expect(page.locator('.create-card .card-title')).toHaveText([
     'Document',
     'Spreadsheet',
@@ -421,8 +420,6 @@ test('home lists the eleven categories in order', async ({ page }) => {
     'Code & Text',
     'Music & Scores',
     'Image',
-    'Audio',
-    'Other viewers',
   ])
 })
 

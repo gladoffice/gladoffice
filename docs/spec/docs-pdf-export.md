@@ -8,44 +8,12 @@ runs the same PDF export from the open preview. A browser has no `printToPDF`, s
 Docs builds the PDF bytes itself; `window.print()` stays the Print route
 and is never used for an export.
 
-## Progress (owner decision, 2026-11-12)
-
-Export PDF and Export Pages as Images follow shell.md, Long actions give immediate,
-visible progress:
-
-- The click sets the status at once ("Exporting PDF…" or "Exporting images…"), before
-  the export waits for the document's content or the preview, and marks the export busy.
-  While a PDF or page-image export runs, the preview's Export PDF button is
-  `aria-busy="true"` and the preview's toolbar shows the status line (`role="status"`) in
-  place of its hint, so the progress is never hidden under the preview. Each page drawn
-  updates it: "Exporting PDF… page {n} of {total}" or "Exporting images… page {n} of
-  {total}"; the images export then says "Exporting {count} images…" while it encodes them.
-- A request while one of these exports runs (the preview's Export PDF, File › Export PDF
-  or File › Export Pages as Images again) joins the running export: it starts nothing new
-  and settles with it. Before 2026-11-12 the preview's button returned silently while the
-  menu's export rendered.
-- Closing the preview (Close or Esc) while an export runs keeps the export going: the
-  preview hides at once but stays laid out (`visibility: hidden`) until the export ends,
-  then closes; the progress shows in the status bar, which the hidden preview no longer
-  covers. Opening the preview again meanwhile shows it again. Replacing or closing the
-  document still cancels the export (docs-export-lifecycle.md).
-- When the export outlasts the click's user activation, the shell's "Your file is
-  ready" dialog asks for one click (shell.md, Long actions); its Save file button is
-  focused.
-
-Acceptance (`e2e/web/docs-export-progress.spec.ts`; the progress tests need CPU
-throttling and run in Chromium only, the others in every engine): the tests listed in shell.md, Long actions, and
-`Docs File menu exports each write a file of their own type` (PDF, page images, both
-HTML formats, EPUB). Unit (`apps/docs/tests/docs-pdf-export.test.ts`):
-`a second export request joins the running one and starts nothing new`,
-`an export reports each page in the words of the running export`.
-
 ## Pages
 
 Every PDF comes from the pagination preview's sheets (`.pv-page`), the same pages
 Print uses. When the preview is closed, Export opens it (the existing deferred-export
 path), waits for its sheets and then renders them; closing the preview while the
-export waits or renders hides it until the export ends (Progress above).
+export waits or renders cancels it.
 
 - One PDF page per sheet, in document order. Each PDF page has that sheet's own paper
   size and orientation (CSS px × 0.75 pt), so sections with different paper sizes or
@@ -89,7 +57,7 @@ export waits or renders hides it until the export ends (Progress above).
   that are loading in the editor's document (each face's own `loaded`, at most 10 s),
   never for `document.fonts.ready`: WebKit keeps that font set "loading" with no face
   loading, which held one page 30 s to several minutes (`the PDF copy waits only for
-faces that are loading`, `the PDF copy stops waiting for a face that never settles`).
+  faces that are loading`, `the PDF copy stops waiting for a face that never settles`).
 - The page is a picture of everything but its text (a foreignObject SVG of the copy,
   drawn at 192 dpi into a JPEG, on white in either theme, by `@gladoffice/pdf-text`'s
   `pagePicture`, shared with Sheets: the SVG is decoded in the app's own document and
@@ -105,8 +73,8 @@ faces that are loading`, `the PDF copy stops waiting for a face that never settl
   holder. Pictures and CSS `url()`s go in as data URLs, each fetched once per export, and
   only from our own origin (blob: and data: included); any other URL is left out. No
   element's computed style is read for the picture (`a page picture reads no computed
-style per element: the stylesheets go in once`, `a page picture carries only the rules
-that can match its page`, `a page picture decides @media rules in the editor's window`,
+  style per element: the stylesheets go in once`, `a page picture carries only the rules
+  that can match its page`, `a page picture decides @media rules in the editor's window`,
   `a page picture fetches each picture once per export, as a data URL`). Until 2026-11-10
   `modern-screenshot` copied every element's computed standard properties into the SVG:
   hundreds of property reads per element of every page, most of the export's time.
@@ -114,7 +82,7 @@ that can match its page`, `a page picture decides @media rules in the editor's w
   every new format state: during the export each new format state re-measured it, a
   forced layout of the ribbon each time, about 2 s of the export in that document
   (`Style gallery does not measure the ribbon again when a new format state keeps its
-cards`). The text is drawn over it as real PDF text with
+  cards`). The text is drawn over it as real PDF text with
   `@gladoffice/pdf-text`: selectable, searchable and sharp at any zoom, each word placed
   and scaled to where the browser laid it out. The gap `text-autospace` adds between an
   ideograph and a Latin letter or digit (Chromium adds 1/8 em to the advance of the
@@ -236,7 +204,7 @@ sits a device pixel closer to the copy's own layout. The export:
 - reads the faces and characters the sheets draw (Faces, and the picture stylesheet)
   from each document block once: every sheet holds a clone of much of the document, all
   of it in that report, and the scans read every element of every sheet (`the font scan
-reads each document block once, not once per sheet`);
+  reads each document block once, not once per sheet`);
 - starts as soon as the preview it opened shows a sheet, polled every 50 ms (it waited a
   fixed 1.2 s first);
 - hides the text it read as PDF text in the picture's markup, not in the laid-out copy

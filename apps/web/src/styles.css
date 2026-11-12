@@ -178,23 +178,6 @@ input:focus-visible {
 .is-dirty .dirty-dot {
   display: block;
 }
-/* a save is running: a small ring where the dot sits (docs/spec/shell.md, Tabs › Saving
-   shows on the tab); it stands still with reduced motion */
-.tab-saving {
-  width: 9px;
-  height: 9px;
-  box-sizing: border-box;
-  border: 1.5px solid var(--border);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  flex-shrink: 0;
-  animation: spin 1s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .tab-saving {
-    animation: none;
-  }
-}
 .command-palette {
   width: min(560px, calc(100vw - 32px));
   padding: 0;

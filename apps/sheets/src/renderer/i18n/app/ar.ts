@@ -515,7 +515,6 @@ export const ar = {
   appCsvExportNeedsFullLoad: 'يتطلب تصدير CSV مصنفًا محمّلاً بالكامل — انتظر حتى ينتهي التحميل.',
   appCsvExportTooLarge: 'الورقة كبيرة جدًا ولا يمكن تصديرها بتنسيق CSV.',
   appCsvExportCanceled: 'أُلغي تصدير CSV.',
-  appCsvExporting: 'جارٍ تصدير CSV…',
   appCsvExported: 'تم التصدير: {path}.',
   appCsvExportedActiveOnly:
     'ملفات CSV تحتوي على ورقة واحدة فقط — تم تصدير الورقة النشطة «{name}» إلى {path}.',
@@ -523,7 +522,6 @@ export const ar = {
   appTsvExportNeedsFullLoad: 'يتطلب تصدير TSV مصنفًا محمّلاً بالكامل — انتظر حتى ينتهي التحميل.',
   appTsvExportTooLarge: 'الورقة كبيرة جدًا ولا يمكن تصديرها بتنسيق TSV.',
   appTsvExportCanceled: 'أُلغي تصدير TSV.',
-  appTsvExporting: 'جارٍ تصدير TSV…',
   appTsvExportedActiveOnly:
     'ملفات TSV تحتوي على ورقة واحدة فقط — تم تصدير الورقة النشطة «{name}» إلى {path}.',
   appTsvExportFailed: 'يتعذر تصدير TSV.',
@@ -533,14 +531,12 @@ export const ar = {
   appHtmlExportNeedsFullLoad: 'يتطلب تصدير HTML مصنفًا محمّلاً بالكامل — انتظر حتى ينتهي التحميل.',
   appHtmlExportTooLarge: 'الورقة كبيرة جدًا ولا يمكن تصديرها بتنسيق HTML.',
   appHtmlExportCanceled: 'أُلغي تصدير HTML.',
-  appHtmlExporting: 'جارٍ تصدير HTML…',
   appHtmlExportFailed: 'يتعذر تصدير HTML.',
   appFilterSnapshotFailed: 'يتعذر أخذ لقطة لحالة عوامل التصفية.',
   appColorFiltersUnsaveable: 'لا يمكن بعد حفظ عوامل التصفية حسب اللون في XLSX — امسحها قبل الحفظ.',
   appSheetOrderReadFailed: 'يتعذر قراءة ترتيب الأوراق — أعد المحاولة.',
   appSavingEdits: 'جارٍ حفظ {count} من التعديلات…',
   appSaved: 'تم الحفظ.',
-  appSavingAs: 'جارٍ الحفظ بتنسيق {format}…',
   appSaveFailed: 'يتعذر حفظ المصنف.',
   appCfRuleUnsaveable: 'لا يمكن حفظ قاعدة التنسيق الشرطي هذه في xlsx — استخدم نوع قاعدة آخر.',
   appSaveErrX14Dv:

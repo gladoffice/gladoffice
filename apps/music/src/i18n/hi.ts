@@ -27,7 +27,6 @@ export default {
   importFailed:
     '“{name}” आयात नहीं किया जा सका: {reason}। कोई दूसरी MusicXML या MIDI फ़ाइल आज़माएँ।',
   exportFailed: 'यह गीत निर्यात नहीं किया जा सका: {reason}। कोई दूसरा निर्यात प्रारूप आज़माएँ।',
-  exporting: '{format} निर्यात किया जा रहा है…',
   interchangeReport: 'रूपांतरण रिपोर्ट',
   reportDropped: 'छोड़ा गया',
   reportApproximated: 'सन्निकट किया गया',

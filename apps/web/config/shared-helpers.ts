@@ -8,10 +8,3 @@
  */
 export const sharedHelpers =
   /\/packages\/(?:ui\/src\/scroll-into-view|platform\/src\/(?:yield-to-main|trusted-types))\.ts$/
-
-/**
- * `@gladoffice/ui`'s shape gallery and shape clip paths as one chunk: Sheets opens with both
- * and Docs loads both on use (its Insert tab), so one request instead of two
- * (docs/spec/quality.md, Budgets). Only these two modules: what they import stays where it is.
- */
-export const uiShapes = /\/packages\/ui\/src\/shape-(?:clip|library)\.ts$/

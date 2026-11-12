@@ -25,7 +25,6 @@ import {
   type SaveFormat,
 } from '@gladoffice/platform'
 import { LibraryFiles } from '@gladoffice/music-library/files'
-import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import MusicEditor from './MusicEditor.svelte'
 import { audioExportFormats, encodeAudio, type AudioFormat } from './audio-encode'
 import { createMusicAgentSurface } from './agent/surface'
@@ -56,8 +55,6 @@ const AUDIO_EXPORTS = new Set(['mp3', 'ogg', 'm4a', 'flac'])
 const SCORE_EXPORTS = new Set(['pdf', 'svg', 'png'])
 const IMPORT_TYPES = ['.musicxml', '.xml', '.mxl', '.mid', '.midi', '.abc']
 const sourceBase = (name: string) => name.replace(/\.[^.]+$/, '')
-/** The format as the export status names it: the menu's own name, not translated. */
-const FORMAT_NAMES: Record<string, string> = { musicxml: 'MusicXML', mid: 'MIDI', ogg: 'Ogg' }
 
 async function importScore(file: OfficeFile): Promise<ImportResult> {
   const options = { title: sourceBase(file.name) }
@@ -255,8 +252,6 @@ export async function mountEditor(
     unsaved: edited || !original,
     /** a failed import, export or example: the status line shows it (docs/spec/quality.md) */
     failure: null as MusicMessage | null,
-    /** an export in progress: the status line shows it (docs/spec/music.md, Interchange) */
-    busy: null as MusicMessage | null,
     accompaniment: storedAccompaniment,
     showTempo: storedTempo,
     onShowTempo(show: boolean) {
@@ -331,14 +326,7 @@ export async function mountEditor(
       }
     },
     async onExport(format: string, bits?: 16 | 24) {
-      // a second export while one runs starts nothing: the running one's status shows
-      if (props.busy) return
-      const name = FORMAT_NAMES[format] ?? format.toUpperCase()
-      props.failure = null
-      props.busy = { key: 'exporting', params: { format: name } }
       try {
-        // the status paints before the score is rendered or encoded
-        await nextPaint()
         await context.exportFile(await exportAs(format, bits))
       } catch (error) {
         if (!isPlatformCancellation(error))
@@ -347,8 +335,6 @@ export async function mountEditor(
             params: { reason: error instanceof Error ? error.message : String(error) },
             error,
           }
-      } finally {
-        props.busy = null
       }
     },
     async onOpenExample() {

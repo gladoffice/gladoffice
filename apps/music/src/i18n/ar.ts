@@ -25,7 +25,6 @@ export default {
   exportAccompaniment: 'تضمين مسارات المرافقة',
   importFailed: 'تعذر استيراد «{name}»: {reason}. جرّب ملف MusicXML أو MIDI آخر.',
   exportFailed: 'تعذر تصدير هذه الأغنية: {reason}. جرّب صيغة تصدير أخرى.',
-  exporting: 'جارٍ تصدير {format}…',
   interchangeReport: 'تقرير التحويل',
   reportDropped: 'تم الاستبعاد',
   reportApproximated: 'تم التقريب',

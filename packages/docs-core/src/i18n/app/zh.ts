@@ -83,7 +83,6 @@ export const zh = {
   // Export PDF
   appExport: '导出',
   appExportingPdf: '正在导出PDF…',
-  appExportingPdfPage: '正在导出PDF…第{n}页，共{total}页',
   appExportingHtml: '正在导出HTML…',
   appExportPdf: '导出PDF',
   appExportHtml: '导出HTML…',
@@ -112,7 +111,6 @@ export const zh = {
   appExportPdfFontsSubstituted: '未嵌入，已用相近字体绘制：{fonts}',
   appExportHtmlCanceled: '已取消导出HTML',
   appExportingImages: '正在导出图片…',
-  appExportingImagesPage: '正在导出图片…第{n}页，共{total}页',
   appExportImagesProgress: '正在导出{count}张图片…',
   appExportImagesDone: '已导出{count}张图片到{dir}',
   appExportImagesFailed: '导出图片失败：{error}',

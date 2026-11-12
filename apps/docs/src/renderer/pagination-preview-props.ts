@@ -76,12 +76,6 @@ export type PreviewProps = {
   /** editor view while the canvas is in balloon mode (print view, All Markup): deletions / format changes print as margin balloons */
   revisionView?: EditorView | null
   onExportPdf: () => void
-  /** a PDF or page-image export runs: Export PDF is busy and joins it (docs-pdf-export.md, Progress) */
-  exportBusy?: boolean
-  /** the running export's status line, shown in the toolbar while `exportBusy` */
-  exportStatus?: string
-  /** closed while its export runs: laid out but not shown until the export ends */
-  hidden?: boolean
   onClose: () => void
   /** Ctrl/Cmd+click on a link in a page: the editor's Open Hyperlink (allowlisted targets only) */
   onOpenLink?: (href: string) => void

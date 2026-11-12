@@ -102,9 +102,9 @@ export default {
   discard: 'Descartar alterações',
   save: 'Salvar',
   saveReadyTitle: 'Seu arquivo está pronto',
-  saveReadyPrompt:
-    '“{name}” levou um momento para ficar pronto. Seu navegador precisa de mais um clique para salvar o arquivo.',
-  saveReadyAction: 'Salvar arquivo',
+  saveReadyMessage:
+    '“{name}” está pronto. Continue para que o navegador escolha um local ou confirme o acesso ao arquivo.',
+  continueSaving: 'Continuar salvando',
   saveFormatTitle: 'Salvar Como',
   saveFormatLabel: 'Salvar como tipo',
   saveFormatNoticeMacros: 'As macros não são salvas neste formato.',

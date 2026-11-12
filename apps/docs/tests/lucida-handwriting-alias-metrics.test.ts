@@ -10,7 +10,7 @@ import * as opentype from 'opentype.js'
 import { describe, expect, it } from 'vitest'
 
 const css = readFileSync(join(__dirname, '../src/renderer/fonts/fonts.css'), 'utf8')
-const FONT_DIR = join(__dirname, '../src/renderer/fonts')
+const FONT_DIR = join(__dirname, '../../../packages/ui/src/fonts')
 
 interface Face {
   adjust: number

@@ -525,7 +525,6 @@ export const en = {
     'CSV export needs the fully loaded workbook — wait for loading to finish.',
   appCsvExportTooLarge: 'The sheet is too large to export as CSV.',
   appCsvExportCanceled: 'CSV export canceled.',
-  appCsvExporting: 'Exporting CSV…',
   appCsvExported: 'Exported {path}.',
   appCsvExportedActiveOnly:
     'CSV holds a single sheet — exported the active sheet "{name}" to {path}.',
@@ -534,7 +533,6 @@ export const en = {
     'TSV export needs the fully loaded workbook — wait for loading to finish.',
   appTsvExportTooLarge: 'The sheet is too large to export as TSV.',
   appTsvExportCanceled: 'TSV export canceled.',
-  appTsvExporting: 'Exporting TSV…',
   appTsvExportedActiveOnly:
     'TSV holds a single sheet — exported the active sheet "{name}" to {path}.',
   appTsvExportFailed: 'Unable to export the TSV.',
@@ -546,7 +544,6 @@ export const en = {
     'HTML export needs the fully loaded workbook — wait for loading to finish.',
   appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
   appHtmlExportCanceled: 'HTML export canceled.',
-  appHtmlExporting: 'Exporting HTML…',
   appHtmlExportFailed: 'Unable to export the HTML.',
   appFilterSnapshotFailed: 'Unable to snapshot the filters.',
   appColorFiltersUnsaveable:
@@ -554,7 +551,6 @@ export const en = {
   appSheetOrderReadFailed: 'Unable to read the sheet order — try again.',
   appSavingEdits: 'Saving {count} edit(s)…',
   appSaved: 'Saved.',
-  appSavingAs: 'Saving as {format}…',
   appSaveFailed: 'Unable to save the workbook.',
   appCfRuleUnsaveable:
     'This conditional formatting rule cannot be saved to xlsx — switch to another rule type.',

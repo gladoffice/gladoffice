@@ -577,7 +577,6 @@ export const pt = {
     'A exportação de CSV requer a pasta de trabalho totalmente carregada — aguarde o carregamento terminar.',
   appCsvExportTooLarge: 'A planilha é grande demais para exportar como CSV.',
   appCsvExportCanceled: 'Exportação de CSV cancelada.',
-  appCsvExporting: 'Exportando CSV…',
   appCsvExported: '{path} exportado.',
   appCsvExportedActiveOnly:
     'Arquivos CSV contêm apenas uma planilha — a planilha ativa “{name}” foi exportada para {path}.',
@@ -586,7 +585,6 @@ export const pt = {
     'A exportação de TSV requer a pasta de trabalho totalmente carregada — aguarde o carregamento terminar.',
   appTsvExportTooLarge: 'A planilha é grande demais para exportar como TSV.',
   appTsvExportCanceled: 'Exportação de TSV cancelada.',
-  appTsvExporting: 'Exportando TSV…',
   appTsvExportedActiveOnly:
     'Arquivos TSV contêm apenas uma planilha — a planilha ativa “{name}” foi exportada para {path}.',
   appTsvExportFailed: 'Não foi possível exportar o TSV.',
@@ -598,7 +596,6 @@ export const pt = {
     'A exportação de HTML requer a pasta de trabalho totalmente carregada — aguarde o carregamento terminar.',
   appHtmlExportTooLarge: 'Uma planilha é grande demais para exportar como HTML.',
   appHtmlExportCanceled: 'Exportação de HTML cancelada.',
-  appHtmlExporting: 'Exportando HTML…',
   appHtmlExportFailed: 'Não foi possível exportar o HTML.',
   appFilterSnapshotFailed: 'Não foi possível capturar o estado dos filtros.',
   appColorFiltersUnsaveable:
@@ -606,7 +603,6 @@ export const pt = {
   appSheetOrderReadFailed: 'Não foi possível ler a ordem das planilhas — tente novamente.',
   appSavingEdits: 'Salvando {count} edição(ões)…',
   appSaved: 'Salvo.',
-  appSavingAs: 'Salvando como {format}…',
   appSaveFailed: 'Não foi possível salvar a pasta de trabalho.',
   appCfRuleUnsaveable:
     'Esta regra de formatação condicional não pode ser salva em xlsx — use outro tipo de regra.',

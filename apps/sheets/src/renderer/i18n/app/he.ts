@@ -495,7 +495,6 @@ export const he = {
   appCsvExportNeedsFullLoad: 'ייצוא CSV דורש חוברת עבודה טעונה במלואה — המתן לסיום הטעינה.',
   appCsvExportTooLarge: 'הגיליון גדול מדי לייצוא כ-CSV.',
   appCsvExportCanceled: 'ייצוא ה-CSV בוטל.',
-  appCsvExporting: 'מייצא את ה-CSV…',
   appCsvExported: '{path} יוצא.',
   appCsvExportedActiveOnly:
     'קובצי CSV מכילים גיליון אחד בלבד — הגיליון הפעיל "{name}" יוצא אל {path}.',
@@ -503,7 +502,6 @@ export const he = {
   appTsvExportNeedsFullLoad: 'ייצוא TSV דורש חוברת עבודה טעונה במלואה — המתן לסיום הטעינה.',
   appTsvExportTooLarge: 'הגיליון גדול מדי לייצוא כ-TSV.',
   appTsvExportCanceled: 'ייצוא ה-TSV בוטל.',
-  appTsvExporting: 'מייצא את ה-TSV…',
   appTsvExportedActiveOnly:
     'קובצי TSV מכילים גיליון אחד בלבד — הגיליון הפעיל "{name}" יוצא אל {path}.',
   appTsvExportFailed: 'לא ניתן לייצא את ה-TSV.',
@@ -513,14 +511,12 @@ export const he = {
   appHtmlExportNeedsFullLoad: 'ייצוא HTML דורש חוברת עבודה טעונה במלואה — המתן לסיום הטעינה.',
   appHtmlExportTooLarge: 'הגיליון גדול מדי לייצוא כ-HTML.',
   appHtmlExportCanceled: 'ייצוא ה-HTML בוטל.',
-  appHtmlExporting: 'מייצא את ה-HTML…',
   appHtmlExportFailed: 'לא ניתן לייצא את ה-HTML.',
   appFilterSnapshotFailed: 'לא ניתן לצלם את מצב המסננים.',
   appColorFiltersUnsaveable: 'מסנני צבע אינם ניתנים לשמירה כ-XLSX עדיין — נקה אותם לפני השמירה.',
   appSheetOrderReadFailed: 'לא ניתן לקרוא את סדר הגיליונות — נסה שוב.',
   appSavingEdits: 'שומר {count} עריכות…',
   appSaved: 'נשמר.',
-  appSavingAs: 'שומר בתבנית {format}…',
   appSaveFailed: 'לא ניתן לשמור את חוברת העבודה.',
   appCfRuleUnsaveable: 'לא ניתן לשמור כלל עיצוב מותנה זה בקובץ xlsx — השתמשו בסוג כלל אחר.',
   appSaveErrX14Dv:
