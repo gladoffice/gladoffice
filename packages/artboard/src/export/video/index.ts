@@ -8,7 +8,9 @@ import { pageHeight } from '../../utils/pages'
 import { pictureFonts } from '../rasterize'
 import {
   browserEncoders,
+  chooseAudioCodec,
   chooseEncoder,
+  soundNote,
   gifSink,
   recorderSink,
   webCodecsSink,
@@ -21,6 +23,9 @@ import { outputSize, pageTexts, placementIn, planVideo, type VideoPlan } from '.
 import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
 import type { Picture } from './draw'
 import type { FromWorker, ToWorker } from './video.worker'
+import { planAudio, type PlannedSound } from './audio-plan'
+import { RATE, framesIn, readSources, type AudioJob, type Decoded } from './audio-mix'
+import { dataUrlBytes } from '../../sound/sounds'
 
 type VideoFormat = 'mp4' | 'webm' | 'gif'
 
@@ -33,15 +38,26 @@ interface VideoExportOptions {
   perPage: number
   /** the document's page indexes, in order */
   pages: number[]
+  /** write its sound (a video; docs/spec/video.md, 4) */
+  sound?: boolean
 }
 
 /**
  * What the export notice says: `fallback` (the other container was written), `recorder`
  * (recorded in real time), `morph` (played as a fade), `poster` (a clip showed its poster),
- * `no-sound`, `simplified` (effects and transitions turning in 3-D, drawn flat, listed in
- * `simplified`).
+ * `no-sound` (the browser could not write the sound), `gif-no-sound` (a GIF of a document
+ * with sound), `sound-skipped` (sounds that could not be read, listed in `skipped`),
+ * `simplified` (effects and transitions turning in 3-D, drawn flat, listed in `simplified`).
  */
-type VideoNote = 'fallback' | 'recorder' | 'morph' | 'poster' | 'no-sound' | 'simplified'
+type VideoNote =
+  | 'fallback'
+  | 'recorder'
+  | 'morph'
+  | 'poster'
+  | 'no-sound'
+  | 'gif-no-sound'
+  | 'sound-skipped'
+  | 'simplified'
 
 interface VideoExportResult {
   blob: Blob
@@ -50,6 +66,8 @@ interface VideoExportResult {
   notes: VideoNote[]
   /** the effects `simplified` names */
   simplified: string[]
+  /** the sounds `sound-skipped` names */
+  skipped: string[]
 }
 
 interface VideoExportHooks {
@@ -66,12 +84,40 @@ class VideoUnsupportedError extends Error {
   }
 }
 
-const hasMedia = (doc: ArtboardDocument, plan: VideoPlan) =>
-  plan.pages.some((p) => {
-    const walk = (els: ArtboardDocument['pages'][number]['elements']): boolean =>
-      els.some((el) => el.type === 'media' || (el.type === 'group' && walk(el.children)))
-    return walk(doc.pages[p.index]!.elements)
+/** a file's sound decoded at 48 kHz by the browser (an OfflineAudioContext resamples) */
+async function decodeAudio(src: string): Promise<Decoded> {
+  // data URLs are read here: the page's CSP lets fetch read blob URLs only
+  const bytes = src.startsWith('data:')
+    ? dataUrlBytes(src)
+    : new Uint8Array(await (await fetch(src)).arrayBuffer())
+  const context = new OfflineAudioContext(2, 1, RATE)
+  const buffer = await context.decodeAudioData(bytes.slice().buffer)
+  return {
+    sampleRate: buffer.sampleRate,
+    channels: Array.from({ length: buffer.numberOfChannels }, (_, c) =>
+      buffer.getChannelData(c).slice(),
+    ),
+  }
+}
+
+/** the sound track of `sounds` over `plan`, read in the browser; null when nothing could be read */
+async function audioJob(
+  sounds: PlannedSound[],
+  plan: VideoPlan,
+  codec: AudioJob['codec'],
+): Promise<{ job: AudioJob | null; skipped: string[] }> {
+  const { renderSfx } = await import('@gladoffice/music-core/sfx')
+  const { sources, skipped } = await readSources(sounds, {
+    decode: decodeAudio,
+    sfx: (id, rate) => renderSfx(id, rate),
   })
+  const playing = sounds.filter((s) => sources.has(s.src))
+  if (!playing.length) return { job: null, skipped }
+  return {
+    job: { codec, sounds: playing, sources: [...sources], frames: framesIn(plan.duration) },
+    skipped,
+  }
+}
 
 /** the pictures a page's layers hand to a worker (moved, not copied) */
 function transfers(page: CapturedPage): Transferable[] {
@@ -98,19 +144,30 @@ export async function exportVideo(
   const plan = planVideo(doc, { pages: opts.pages, perPage: opts.perPage })
   if (!plan.pages.length) throw new Error('There are no pages to export')
   const size = outputSize(doc.width, doc.height, opts.resolution)
-  const choice = await chooseEncoder(
-    opts.format,
-    await browserEncoders(size.width, size.height, opts.fps),
-  )
+  const env = await browserEncoders(size.width, size.height, opts.fps)
+  const choice = await chooseEncoder(opts.format, env)
   if (!choice) throw new VideoUnsupportedError()
   if (hooks.signal?.aborted) throw abortError()
 
   const notes = new Set<VideoNote>(plan.notes as VideoNote[])
   if (choice.kind !== 'gif' && choice.fallback) notes.add('fallback')
   if (choice.kind === 'recorder') notes.add('recorder')
-  if (hasMedia(doc, plan)) notes.add('no-sound')
   const simplified = simplifiedEffects(plan)
   if (simplified.length) notes.add('simplified')
+  // the sound (docs/spec/video.md, 4): a GIF has none; a video has it when asked for
+  const sounds = opts.format === 'gif' || opts.sound ? planAudio(doc, plan) : []
+  let audio: AudioJob | null = null
+  let skipped: string[] = []
+  if (sounds.length) {
+    const codec = choice.kind === 'webcodecs' ? await chooseAudioCodec(choice.container, env) : null
+    const note = soundNote(choice, codec)
+    if (note) notes.add(note)
+    else if (codec) {
+      ;({ job: audio, skipped } = await audioJob(sounds, plan, codec))
+      if (skipped.length) notes.add('sound-skipped')
+    }
+  }
+  if (hooks.signal?.aborted) throw abortError()
 
   const job: VideoJob = {
     plan,
@@ -121,6 +178,7 @@ export async function exportVideo(
       placementIn(size, doc.width, pageHeight(doc, doc.pages[p.index])),
     ),
     texts: plan.pages.map((p) => [...pageTexts(doc.pages[p.index]!)]),
+    ...(audio ? { audio } : {}),
   }
   // one page at a time, sharing the page-picture fonts; each kept until the frames let go
   const fonts = pictureFonts()
@@ -165,6 +223,7 @@ export async function exportVideo(
     ...out,
     notes: [...notes],
     simplified,
+    skipped,
   })
 
   try {
@@ -200,7 +259,7 @@ async function onPage(
   let sink: FrameSink
   if (choice.kind === 'recorder') sink = recorderSink(canvas as HTMLCanvasElement, choice, job.fps)
   else if (choice.kind === 'gif') sink = gifSink(canvas, job.fps)
-  else sink = await webCodecsSink(canvas, choice, job.fps)
+  else sink = await webCodecsSink(canvas, choice, job.fps, job.audio)
   try {
     await runFrames(job, source, canvas, sink, {
       onProgress: (d, t) => hooks.onProgress(d, t, recorder),
@@ -301,6 +360,7 @@ function inWorker(
       if (!started) resolve(null)
       else reject(new Error(e.message || 'The video export stopped'))
     }
+    // the sound's sources are copied, not moved: the page exports if the worker cannot
     post({ type: 'start', job, choice })
   })
 }

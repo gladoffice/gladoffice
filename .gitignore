@@ -68,6 +68,8 @@ packages/templates/.render/
 /packages/templates/assets/img/
 /packages/templates/assets/src/
 /packages/fonts/hosted/
+# the model library's GLBs and thumbnails, packed the same way (docs/spec/scene3d.md)
+/packages/model-library/files/
 
 # Traditional Chinese dictionaries, generated from the zh ones by tools/zh-tw.mjs
 # (docs/spec/i18n.md → Traditional Chinese)

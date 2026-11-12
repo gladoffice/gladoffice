@@ -44,7 +44,7 @@ const themes = [
   { name: 'light', tokens: light, surfaces: [light['--surface']!, '#f8fafc'] },
   { name: 'dark', tokens: { ...light, ...dark }, surfaces: [dark['--surface']!, '#191c23'] },
 ]
-const kinds = ['design', 'web', 'slides', 'code', 'music', 'audio', 'svg'] as const
+const kinds = ['design', 'web', 'slides', 'code', 'music', 'audio', 'svg', 'scene3d'] as const
 
 describe('kind colours', () => {
   it('the owner-chosen base colours are the tiles', () => {
@@ -58,6 +58,8 @@ describe('kind colours', () => {
       '#0097a7',
       // SVG is orange (svg-editor.md; lead's choice 2026-11-12, owner to confirm)
       '#ef6c00',
+      // the 3D editor is a saturated orange (scene3d.md; to be confirmed by the owner)
+      '#f57c00',
     ])
     expect(light['--color-ai-action']).toBe('#7c4dff')
   })
@@ -83,6 +85,10 @@ describe('kind colours', () => {
   it("Audio's teal reads as text on the editor's grey panel", () => {
     // the light accent is #00838F darkened by the smallest step that passes (shell.md)
     expect(contrast(light['--kind-audio-accent']!, '#f6f7f9')).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it("the 3D editor's orange reads as text on the editor's grey panel", () => {
+    expect(contrast(light['--kind-scene3d-accent']!, '#f6f7f9')).toBeGreaterThanOrEqual(4.5)
   })
 
   it('the svg kind has its tile, tab icon and File button colour', () => {

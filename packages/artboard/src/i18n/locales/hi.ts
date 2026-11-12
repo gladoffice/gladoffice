@@ -2065,8 +2065,11 @@ export default {
     'यह ब्राउज़र {format} नहीं लिख सकता, इसलिए वीडियो {other} के रूप में सहेजा गया।',
   'Morph plays as a fade.': 'मॉर्फ़ फ़ेड की तरह चलता है।',
   'Videos in the pages show their poster frame.': 'पेजों में वीडियो अपना पोस्टर फ़्रेम दिखाते हैं।',
-  'The video has no sound: audio is not exported yet.':
-    'वीडियो में आवाज़ नहीं है: ऑडियो अभी निर्यात नहीं होता।',
+  'This browser cannot write sound into a video, so this one has none.':
+    'This browser cannot write sound into a video, so this one has none.',
+  'An animated GIF has no sound.': 'An animated GIF has no sound.',
+  'Some sounds could not be read and are left out: {names}':
+    'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}': 'वीडियो में कुछ गति सरल कर दी गई है: {effects}',
   'Exported. {notes}': 'निर्यात हो गया। {notes}',
   'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.':

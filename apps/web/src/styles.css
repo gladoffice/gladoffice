@@ -514,6 +514,11 @@ h2 {
   --file-tile: var(--kind-audio);
   --file-on: var(--kind-audio-on-accent);
 }
+.scene3d {
+  --file-color: var(--kind-scene3d-accent);
+  --file-tile: var(--kind-scene3d);
+  --file-on: var(--kind-scene3d-on-accent);
+}
 /* the viewers and the Other viewers card have no hue of their own: neutral chrome
    (docs/spec/viewers.md, Kinds) */
 .ebook,

@@ -33,6 +33,7 @@
   "dependencies": {
     "@chenglou/pretext": "1.0.0",
     "@gladoffice/ai-web": "*",
+    "@gladoffice/audio-core": "*",
     "@gladoffice/cutout": "*",
     "@gladoffice/docs": "*",
     "@gladoffice/picture-editor": "*",

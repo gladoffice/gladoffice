@@ -2034,8 +2034,11 @@ export default {
     'لا يستطيع هذا المتصفح كتابة {format}، لذلك حُفظ الفيديو بصيغة {other}.',
   'Morph plays as a fade.': 'يُشغَّل التحويل على هيئة تلاشٍ.',
   'Videos in the pages show their poster frame.': 'تعرض مقاطع الفيديو في الصفحات إطار الغلاف.',
-  'The video has no sound: audio is not exported yet.':
-    'لا صوت في الفيديو: تصدير الصوت غير متاح بعد.',
+  'This browser cannot write sound into a video, so this one has none.':
+    'This browser cannot write sound into a video, so this one has none.',
+  'An animated GIF has no sound.': 'An animated GIF has no sound.',
+  'Some sounds could not be read and are left out: {names}':
+    'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}': 'بعض الحركات مبسّطة في الفيديو: {effects}',
   'Exported. {notes}': 'تم التصدير. {notes}',
   'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.':

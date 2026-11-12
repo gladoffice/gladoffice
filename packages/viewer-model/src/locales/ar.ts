@@ -3,6 +3,7 @@ import type { en } from './en'
 
 export default {
   model: 'نموذج ثلاثي الأبعاد',
+  editIn3d: 'Edit in 3D editor',
   resetView: 'إعادة تعيين العرض',
   wireframe: 'الإطار السلكي',
   grid: 'الشبكة',
