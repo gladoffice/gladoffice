@@ -25,7 +25,7 @@ type CheckedOptions = Required<RenderOptions>
 /** the smallest and largest side of a picture, in pixels */
 export const MIN_SIZE = 16
 export const MAX_SIZE = 8192
-const DEFAULT_SAMPLES = 4
+export const DEFAULT_SAMPLES = 4
 const MAX_SAMPLES = 16
 
 export type RenderErrorCode =
