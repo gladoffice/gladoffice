@@ -190,6 +190,7 @@ export default {
   'layers.lock': 'Bloquear capa',
 
   'timeline.label': 'Línea de tiempo',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'Capas',
   'timeline.expandTracks': 'Expandir las pistas de animación de {name}',
   'timeline.collapseTracks': 'Contraer las pistas de animación de {name}',
@@ -520,6 +521,7 @@ export default {
   'bones.toolShortcut': 'Herramienta Hueso',
   'bones.toolDesignOnly': '{tool} ({shortcut}): solo en modo Diseño',
   'bones.panel': 'Huesos',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'Árbol de huesos',
   'bones.empty':
     'Aún no hay huesos. En modo Diseño, elige la herramienta Hueso (B) y arrastra desde una articulación hasta la punta.',

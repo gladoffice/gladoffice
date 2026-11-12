@@ -187,6 +187,7 @@ export default {
   'layers.lock': '레이어 잠금',
 
   'timeline.label': '타임라인',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': '레이어',
   'timeline.expandTracks': '{name} 애니메이션 트랙 펼치기',
   'timeline.collapseTracks': '{name} 애니메이션 트랙 접기',
@@ -505,6 +506,7 @@ export default {
   'bones.toolShortcut': '본 도구',
   'bones.toolDesignOnly': '{tool} ({shortcut}): 디자인 모드에서만 사용할 수 있습니다',
   'bones.panel': '본',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': '본 트리',
   'bones.empty':
     '아직 본이 없습니다. 디자인 모드에서 본 도구(B)를 선택하고 관절에서 끝점까지 드래그하세요.',

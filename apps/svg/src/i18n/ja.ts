@@ -187,6 +187,7 @@ export default {
   'layers.lock': 'レイヤーをロック',
 
   'timeline.label': 'タイムライン',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'レイヤー',
   'timeline.expandTracks': '{name}のアニメーショントラックを展開',
   'timeline.collapseTracks': '{name}のアニメーショントラックを折りたたむ',
@@ -508,6 +509,7 @@ export default {
   'bones.toolShortcut': 'ボーンツール',
   'bones.toolDesignOnly': '{tool}({shortcut})：デザインモードのみ',
   'bones.panel': 'ボーン',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'ボーンツリー',
   'bones.empty':
     'ボーンはまだありません。デザインモードでボーンツール(B)を選び、関節から先端までドラッグしてください。',

@@ -190,6 +190,7 @@ export default {
   'layers.lock': 'Blocca livello',
 
   'timeline.label': 'Timeline',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'Livelli',
   'timeline.expandTracks': 'Espandi le tracce di animazione di {name}',
   'timeline.collapseTracks': 'Comprimi le tracce di animazione di {name}',
@@ -527,6 +528,7 @@ export default {
   'bones.toolShortcut': 'Strumento Osso',
   'bones.toolDesignOnly': '{tool} ({shortcut}): solo in modalità Design',
   'bones.panel': 'Ossa',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'Albero delle ossa',
   'bones.empty':
     'Ancora nessun osso. In modalità Design, scegli lo strumento Osso (B) e trascina da un’articolazione fino alla punta.',

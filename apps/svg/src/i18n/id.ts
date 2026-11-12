@@ -188,6 +188,7 @@ export default {
   'layers.lock': 'Kunci layer',
 
   'timeline.label': 'Timeline',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'Layer',
   'timeline.expandTracks': 'Luaskan track animasi {name}',
   'timeline.collapseTracks': 'Ciutkan track animasi {name}',
@@ -510,6 +511,7 @@ export default {
   'bones.toolShortcut': 'Alat tulang',
   'bones.toolDesignOnly': '{tool} ({shortcut}): Hanya mode Desain',
   'bones.panel': 'Tulang',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'Pohon tulang',
   'bones.empty':
     'Belum ada tulang. Di mode Desain, pilih alat Tulang (B) lalu seret dari sendi ke ujung.',

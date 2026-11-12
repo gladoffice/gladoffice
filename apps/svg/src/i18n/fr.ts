@@ -190,6 +190,7 @@ export default {
   'layers.lock': 'Verrouiller le calque',
 
   'timeline.label': 'Chronologie',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'Calques',
   'timeline.expandTracks': 'Développer les pistes d’animation de {name}',
   'timeline.collapseTracks': 'Réduire les pistes d’animation de {name}',
@@ -527,6 +528,7 @@ export default {
   'bones.toolShortcut': 'Outil Os',
   'bones.toolDesignOnly': '{tool} ({shortcut}) : mode Design uniquement',
   'bones.panel': 'Os',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'Arborescence des os',
   'bones.empty':
     'Aucun os pour le moment. En mode Design, choisissez l’outil Os (B) et faites glisser d’une articulation vers une extrémité.',

@@ -188,6 +188,7 @@ export default {
   'layers.lock': 'लेयर लॉक करें',
 
   'timeline.label': 'टाइमलाइन',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'लेयर',
   'timeline.expandTracks': '{name} के ऐनिमेशन ट्रैक विस्तृत करें',
   'timeline.collapseTracks': '{name} के ऐनिमेशन ट्रैक संक्षिप्त करें',
@@ -509,6 +510,7 @@ export default {
   'bones.toolShortcut': 'बोन टूल',
   'bones.toolDesignOnly': '{tool} ({shortcut}): केवल डिज़ाइन मोड में',
   'bones.panel': 'बोन',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'बोन ट्री',
   'bones.empty':
     'अभी कोई बोन नहीं। डिज़ाइन मोड में बोन टूल (B) चुनें और जोड़ से सिरे तक ड्रैग करें।',

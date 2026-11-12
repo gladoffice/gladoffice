@@ -186,6 +186,7 @@ export const en = {
   'layers.lock': 'Lock layer',
 
   'timeline.label': 'Timeline',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'Layers',
   'timeline.expandTracks': 'Expand {name} animation tracks',
   'timeline.collapseTracks': 'Collapse {name} animation tracks',
@@ -500,6 +501,7 @@ export const en = {
   'bones.toolShortcut': 'Bone tool',
   'bones.toolDesignOnly': '{tool} ({shortcut}): Design mode only',
   'bones.panel': 'Bones',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'Bone tree',
   'bones.empty':
     'No bones yet. In Design mode, choose the Bone tool (B) and drag from a joint to a tip.',

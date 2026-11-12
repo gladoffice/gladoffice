@@ -187,6 +187,7 @@ export default {
   'layers.lock': 'ล็อกเลเยอร์',
 
   'timeline.label': 'ไทม์ไลน์',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'เลเยอร์',
   'timeline.expandTracks': 'ขยายแทร็กแอนิเมชันของ {name}',
   'timeline.collapseTracks': 'ยุบแทร็กแอนิเมชันของ {name}',
@@ -490,6 +491,7 @@ export default {
   'bones.toolShortcut': 'เครื่องมือกระดูก',
   'bones.toolDesignOnly': '{tool} ({shortcut}): ใช้ได้เฉพาะโหมดออกแบบ',
   'bones.panel': 'กระดูก',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'โครงสร้างกระดูก',
   'bones.empty':
     'ยังไม่มีกระดูก ในโหมดออกแบบ ให้เลือกเครื่องมือกระดูก (B) แล้วลากจากข้อต่อไปยังปลาย',

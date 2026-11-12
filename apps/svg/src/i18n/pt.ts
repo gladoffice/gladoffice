@@ -190,6 +190,7 @@ export default {
   'layers.lock': 'Bloquear camada',
 
   'timeline.label': 'Linha do tempo',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'Camadas',
   'timeline.expandTracks': 'Expandir faixas de animação de {name}',
   'timeline.collapseTracks': 'Recolher faixas de animação de {name}',
@@ -523,6 +524,7 @@ export default {
   'bones.toolShortcut': 'Ferramenta Osso',
   'bones.toolDesignOnly': '{tool} ({shortcut}): somente no modo Design',
   'bones.panel': 'Ossos',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'Árvore de ossos',
   'bones.empty':
     'Nenhum osso ainda. No modo Design, escolha a ferramenta Osso (B) e arraste de uma articulação até a ponta.',

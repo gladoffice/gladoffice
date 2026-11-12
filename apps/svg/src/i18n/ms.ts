@@ -189,6 +189,7 @@ export default {
   'layers.lock': 'Kunci lapisan',
 
   'timeline.label': 'Garis Masa',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'Lapisan',
   'timeline.expandTracks': 'Kembangkan trek animasi {name}',
   'timeline.collapseTracks': 'Runtuhkan trek animasi {name}',
@@ -521,6 +522,7 @@ export default {
   'bones.toolShortcut': 'Alat Tulang',
   'bones.toolDesignOnly': '{tool} ({shortcut}): Mod Reka Bentuk sahaja',
   'bones.panel': 'Tulang',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'Pepohon tulang',
   'bones.empty':
     'Belum ada tulang. Dalam mod Reka Bentuk, pilih alat Tulang (B) dan seret dari sendi ke hujung.',

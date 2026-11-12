@@ -189,6 +189,7 @@ export default {
   'layers.lock': 'Ebene sperren',
 
   'timeline.label': 'Zeitleiste',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'Ebenen',
   'timeline.expandTracks': 'Animationsspuren von {name} aufklappen',
   'timeline.collapseTracks': 'Animationsspuren von {name} zuklappen',
@@ -528,6 +529,7 @@ export default {
   'bones.toolShortcut': 'Knochenwerkzeug',
   'bones.toolDesignOnly': '{tool} ({shortcut}): nur im Gestaltungsmodus',
   'bones.panel': 'Knochen',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'Knochenhierarchie',
   'bones.empty':
     'Noch keine Knochen. Wählen Sie im Gestaltungsmodus das Knochenwerkzeug (B) und ziehen Sie von einem Gelenk zur Spitze.',

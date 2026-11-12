@@ -189,6 +189,7 @@ export default {
   'layers.lock': 'Khóa lớp',
 
   'timeline.label': 'Dòng thời gian',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'Lớp',
   'timeline.expandTracks': 'Mở rộng các track hoạt ảnh của {name}',
   'timeline.collapseTracks': 'Thu gọn các track hoạt ảnh của {name}',
@@ -517,6 +518,7 @@ export default {
   'bones.toolShortcut': 'Công cụ Xương',
   'bones.toolDesignOnly': '{tool} ({shortcut}): Chỉ dùng ở chế độ Thiết kế',
   'bones.panel': 'Xương',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'Cây xương',
   'bones.empty':
     'Chưa có xương nào. Ở chế độ Thiết kế, hãy chọn công cụ Xương (B) rồi kéo từ khớp đến đầu mút.',

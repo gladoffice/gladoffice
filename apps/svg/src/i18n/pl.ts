@@ -189,6 +189,7 @@ export default {
   'layers.lock': 'Zablokuj warstwę',
 
   'timeline.label': 'Oś czasu',
+  'timeline.resize': 'Resize timeline',
   'timeline.layers': 'Warstwy',
   'timeline.expandTracks': 'Rozwiń ścieżki animacji: {name}',
   'timeline.collapseTracks': 'Zwiń ścieżki animacji: {name}',
@@ -524,6 +525,7 @@ export default {
   'bones.toolShortcut': 'Narzędzie Kość',
   'bones.toolDesignOnly': '{tool} ({shortcut}): tylko w trybie projektowania',
   'bones.panel': 'Kości',
+  'bones.poseNotSaved': 'Auto-key is off: this pose is not saved.',
   'bones.treeLabel': 'Drzewo kości',
   'bones.empty':
     'Brak kości. W trybie projektowania wybierz narzędzie Kość (B) i przeciągnij od stawu do końca.',
