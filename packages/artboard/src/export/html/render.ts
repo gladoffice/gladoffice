@@ -148,6 +148,15 @@ export function renderPageMarkup(
       if (clip.offset) player.setAttribute('data-media-start', String(clip.offset / 1000))
       if (clip.rate !== 1) player.setAttribute('data-playback-rate', String(clip.rate))
       if (clip.muted) player.setAttribute('muted', '')
+      // its fades ramp the volume there; the fade out ends at the clip's end when it has one
+      if (clip.fadeIn) player.setAttribute('data-fade-in', String(clip.fadeIn / 1000))
+      if (clip.fadeOut) player.setAttribute('data-fade-out', String(clip.fadeOut / 1000))
+      const { start = 0, end } = el.time ?? {}
+      if ((clip.fadeIn || clip.fadeOut) && end !== undefined && end > start)
+        player.setAttribute(
+          'data-media-end',
+          String((clip.offset + (end - start) * clip.rate) / 1000),
+        )
     }
     if (el.kind === 'video') {
       player.setAttribute('playsinline', '')
