@@ -25,7 +25,7 @@ export type DrawPoster = (request: PosterRequest) => Promise<Uint8Array>
 const drawLazily: DrawPoster = (request) => import('./draw').then((m) => m.drawPoster(request))
 
 /** the poster's pixels: the frame times two, 16 to 2048 on each side, the aspect kept */
-export function posterSize(el: Pick<Model3dElement, 'width' | 'height'>): {
+function posterSize(el: Pick<Model3dElement, 'width' | 'height'>): {
   width: number
   height: number
 } {

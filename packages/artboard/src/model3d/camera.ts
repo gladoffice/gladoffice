@@ -19,7 +19,7 @@ export const MODEL3D_VIEWS = {
 export type Model3dView = keyof typeof MODEL3D_VIEWS
 
 /** the field of view a framed camera takes (the 3D viewer's and PowerPoint's) */
-export const DEFAULT_FOV = 45
+const DEFAULT_FOV = 45
 export const MODEL3D_MIME = 'model/gltf-binary'
 /** a GLB as the element keeps it */
 export const GLB_DATA_URL = /^data:model\/gltf-binary;base64,/

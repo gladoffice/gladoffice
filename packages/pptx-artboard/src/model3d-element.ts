@@ -136,7 +136,7 @@ const SDK_LIGHTS: Model3d['lights'] = [
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /** the am3d block of an element in a frame (EMU), its GLB and poster parts named in `names` */
-export function model3dOf(
+function model3dOf(
   el: Model3dElement,
   frame: Model3d['frame'],
   id: number,
@@ -189,7 +189,7 @@ const escAttr = (s: string) =>
  * Writes a 3D model's parts, relationships and content types into the package and returns
  * the slide fragment (the mc:AlternateContent block) to append to the slide.
  */
-export function writeModel3dParts(
+function writeModel3dParts(
   archive: PackageArchive,
   slidePath: string,
   model: Model3d,

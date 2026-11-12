@@ -18,7 +18,7 @@ const same = (a: Uint8Array, b: Uint8Array) =>
   a === b || (a.length === b.length && a.every((v, i) => v === b[i]))
 
 /** the model as a group in the element's scene (its matrix applied); kept until another is read */
-export async function modelRoot(glb: Uint8Array, matrix?: number[]): Promise<Object3D> {
+async function modelRoot(glb: Uint8Array, matrix?: number[]): Promise<Object3D> {
   const key = matrix?.join(',') ?? ''
   if (last && last.matrix === key && same(last.glb, glb)) return last.root
   const { object } = await loadModel(glb, 'model.glb')

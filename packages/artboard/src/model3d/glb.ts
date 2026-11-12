@@ -49,7 +49,7 @@ export function glbBytes(src: string): Uint8Array | null {
 }
 
 /** column-major a · b */
-export function multiply(a: Mat4, b: Mat4): Mat4 {
+function multiply(a: Mat4, b: Mat4): Mat4 {
   const out = new Array<number>(16).fill(0)
   for (let c = 0; c < 4; c++)
     for (let r = 0; r < 4; r++)
@@ -85,17 +85,14 @@ function local(node: GltfNode): Mat4 {
   ]
 }
 
-export const transformPoint = (m: Mat4, [x, y, z]: Vec3): Vec3 => [
+const transformPoint = (m: Mat4, [x, y, z]: Vec3): Vec3 => [
   m[0]! * x + m[4]! * y + m[8]! * z + m[12]!,
   m[1]! * x + m[5]! * y + m[9]! * z + m[13]!,
   m[2]! * x + m[6]! * y + m[10]! * z + m[14]!,
 ]
 
 /** the axis-aligned box of a GLB's meshes in its scene, or null when it has none */
-export function glbBox(
-  bytes: Uint8Array,
-  matrix: Mat4 = IDENTITY,
-): { min: Vec3; max: Vec3 } | null {
+function glbBox(bytes: Uint8Array, matrix: Mat4 = IDENTITY): { min: Vec3; max: Vec3 } | null {
   const gltf = glbJson(bytes)
   if (!gltf) return null
   const min: Vec3 = [Infinity, Infinity, Infinity]
@@ -134,7 +131,7 @@ export function glbBox(
 }
 
 /** a box's bounding sphere (a model without a box: a 1 m sphere at the origin) */
-export function sphereOf(box: { min: Vec3; max: Vec3 } | null): Bounds {
+function sphereOf(box: { min: Vec3; max: Vec3 } | null): Bounds {
   if (!box) return { center: [0, 0, 0], radius: 1 }
   const center: Vec3 = [0, 1, 2].map((k) => (box.min[k]! + box.max[k]!) / 2) as Vec3
   const radius = Math.hypot(...[0, 1, 2].map((k) => box.max[k]! - box.min[k]!)) / 2
