@@ -385,6 +385,10 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   dynamic `import()` only when such a file is added. As built, the package exports no
   `decode`, so the PDF editor imports `codec.ts` by its path; it moves to a public export
   once the picture editor has one. Other pictures keep the browser's own path.
+- **JPEG orientation**: a JPEG keeps its bytes in the PDF, and PDF viewers ignore EXIF, so
+  `imagesToPdf` reads the EXIF Orientation tag (IFD0, 0x0112, either byte order;
+  `apps/pdf/src/engine/convert/orientation.ts`) and turns or mirrors the picture on its
+  page, which takes the picture's seen size (sides swapped for 5 to 8).
 - **`.txt` → Open with Docs**: `.txt` joins the editor choices
   (`apps/web/src/file-kind.ts`, id `text`: Code & Text default, Docs second), since Docs
   already reads plain text (`apps/docs/src/web/text-format-adapter.ts`). Like HTML and
@@ -394,6 +398,7 @@ Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.t
 
 - `AVIF, TIFF, HEIC and PSD pictures are decoded before they become PDF pages`
 - `the picture decoder loads only for those formats`
+- `a JPEG's EXIF orientation is applied when it becomes a PDF page`
 - `a text file offers Docs under Open with`
 
 E2E (`e2e/web/pdf-images.spec.ts`): `a TIFF picture becomes a PDF page`.
