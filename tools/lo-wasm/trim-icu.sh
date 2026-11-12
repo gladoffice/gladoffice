@@ -19,14 +19,15 @@ DAT=$(cd $DATA/in && ls icudt*l.dat)
 # keep the untrimmed file once, and trim from it
 [ -f "$DATA/in/$DAT.full" ] || cp "$DATA/in/$DAT" "$DATA/in/$DAT.full"
 WORK=$(mktemp -d)
-$TOOLS/bin/icupkg -l "$DATA/in/$DAT.full" > $WORK/list.txt
+mkdir $WORK/in $WORK/out
+# icupkg only reads files named *.dat: list and trim a copy of the full file
+cp "$DATA/in/$DAT.full" "$WORK/in/$DAT"
+$TOOLS/bin/icupkg -l "$WORK/in/$DAT" > $WORK/list.txt
 {
   grep -E '^(zone|unit|lang|curr|region)/' $WORK/list.txt
   grep -E '^coll/' $WORK/list.txt | grep -vE '^coll/(root|ucadata|zh|ja|ko|de|en)'
   grep -E '\.cnv$' $WORK/list.txt
 } > $WORK/remove.txt
-mkdir $WORK/in $WORK/out
-cp "$DATA/in/$DAT.full" "$WORK/in/$DAT"
 $TOOLS/bin/icupkg -r $WORK/remove.txt "$WORK/in/$DAT" "$WORK/out/$DAT"
 cp "$WORK/out/$DAT" "$DATA/in/$DAT"
 rm -r $WORK "$DATA/out"
