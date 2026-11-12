@@ -647,6 +647,29 @@ undo step`, `the library browser stays out of the editor's first open`.
 
 ## AI and outside agents
 
+**Owner-delegated decision, 2026-11-12: the 3D editor integrates with AI like every
+editor.** Besides writing parametric and CSG objects as recipes, the in-app agent reads
+the scene (objects, materials, lights, cameras, animation) and changes it only through
+the document's undoable operations: it adds and transforms objects, sets materials and
+lights, inserts models of the model library, sets keyframes and clip settings, and
+renders a picture. Outside agents get the same through the CLI and MCP tools
+`model3d_read` and `model3d_apply` (with `model3d_check` and `model3d_create`) and
+`guide("3d", …)`, following the `*_read` / `*_apply` / `guide` conventions of the other
+kinds. Every AI control is hidden until a provider is configured, and the agent's code
+(catalog, guide, surface) loads only when the agent is first used: it is never in the
+editor's first open.
+
+Names: the tools were first written as `scene_read`, `scene_apply`, `scene_check`,
+`scene_create` and the guide domain as `scene`; they are renamed to `model3d_*` and `3d`
+(the text below still uses the old names until the rename lands). Additions to the first
+version: the animation operations in their own guide group (`guide("3d", "animation")`);
+a library model as `add` of `{ kind: 'model', library: '<catalogue id>' }` with
+`model3d_library_search { query, category?, limit? }` (in the app the file comes from our
+own host; in the CLI from the fetched library files, else the tool says the library is
+not installed); and, in the app only, `model3d_render { width?, height?, format?,
+transparent? }`, which renders the picture and opens it as a new background tab
+(`openNew`), like other AI outputs.
+
 Every AI control is hidden until a provider is configured ([ai.md](ai.md)). The in-app
 AI, the command line and the MCP server share one catalog, one guide and one way to read,
 edit and check a scene, as Music and Design do ([agent-editors.md](agent-editors.md),
