@@ -20,6 +20,7 @@ import {
   parseTransform,
   resolveClipTimes,
   unrollAnimation,
+  withImportedScene,
   type MeasuredComposition,
 } from './read'
 import { writeComposition } from './write'
@@ -336,5 +337,25 @@ describe('reading a HyperFrames composition', () => {
     }
     const back = compositionDocument(measured).doc.pages[0]!.elements
     expect(back.map((e) => e.time)).toEqual([{ start: 500, end: 2000 }, { start: 4200 }])
+  })
+
+  it('an imported scene goes after the last scene, fitted, its sounds at its start', () => {
+    const doc: ArtboardDocument = {
+      ...createDocument({ width: 1920, height: 1080 }),
+      kind: 'video',
+      pages: [{ ...createPage(), advanceAfter: 4000 }],
+    }
+    const imported: ArtboardDocument = {
+      ...createDocument({ width: 960, height: 540 }),
+      kind: 'video',
+      pages: [
+        { ...createPage(), elements: [{ ...createShape(), x: 10, y: 20, width: 100, height: 50 }] },
+      ],
+      audio: [{ id: 'a', track: 'music', src: 'pop', name: 'Pop', start: 500, duration: 1000 }],
+    }
+    const next = withImportedScene(doc, imported, 0)
+    expect(next.pages).toHaveLength(2)
+    expect(next.pages[1]!.elements[0]).toMatchObject({ x: 20, y: 40, width: 200, height: 100 })
+    expect(next.audio).toMatchObject([{ src: 'pop', start: 4500, duration: 1000 }])
   })
 })

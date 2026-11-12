@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { Film, ImageUp, Music, Trash2 } from 'lucide'
+  import { Clapperboard, Film, ImageUp, Music, Trash2 } from 'lucide'
   import type { MediaElement } from '../../types'
   import { mediaAccept } from '../../media/media'
   import { mediaFromFile, mediaTypeOf } from '../../media/import'
@@ -12,7 +12,9 @@
   import { designScale, insertElements } from '../actions'
   import { IMAGE_DRAG_MIME, selectedPlaceholderId } from '../canvas/placeholders'
   import { getEditorConfig } from '../config'
-  import { errorToast } from '../overlays.svelte'
+  import { errorToast, toast } from '../overlays.svelte'
+  import { isVideo } from '../../video/model'
+  import type { ImportNote } from '../../export/hyperframes/read'
   import Icon from '../ui/Icon.svelte'
   import { DRAG_MIME } from './dragData'
 
@@ -57,11 +59,52 @@
     storage?.set(UPLOADS_KEY, next).catch(() => undefined)
   }
 
+  // a HyperFrames composition (docs/spec/video.md, 5, Import): a video's new scene
+  let compositionInput = $state<HTMLInputElement>()
+  const isComposition = (file: File) => /\.(html?|zip)$/i.test(file.name)
+  const noteText = (n: ImportNote): string =>
+    n.kind === 'script'
+      ? t(n.gsap ? 'Scripted motion (GSAP and other scripts)' : 'Scripts')
+      : n.kind === 'lottie'
+        ? t('Lottie animation: {name}', { name: n.name })
+        : n.kind === 'canvas'
+          ? t('Canvas drawing: {name}', { name: n.name })
+          : n.kind === 'remote'
+            ? t('Files from other sites ({count})', { count: n.count })
+            : n.kind === 'cut'
+              ? t('Repeats of {name}', { name: n.name })
+              : `${n.name}: ${n.what}`
+  const importComposition = async (file: File) => {
+    try {
+      const [{ importHyperFrames }, { withImportedScene }] = await Promise.all([
+        import('../../export/hyperframes/import'),
+        import('../../export/hyperframes/read'),
+      ])
+      const { doc, notes } = await importHyperFrames(file)
+      const after = editor.doc.pages.length - 1
+      editor.replaceDocument(withImportedScene(editor.doc, doc, after))
+      editor.setPageIndex(after + 1)
+      const items = [...new Set(notes.map(noteText))]
+      toast(
+        items.length
+          ? t('Imported as a new scene. Left out: {items}', { items: items.join(', ') })
+          : t('Imported as a new scene.'),
+        { duration: items.length ? 8000 : 4000 },
+      )
+    } catch (error) {
+      errorToast(t('This file holds no HyperFrames composition.'), error)
+    }
+  }
+
   const importFiles = async (list: Iterable<File>) => {
     const imported: UploadItem[] = []
     // a copy: the input's own list empties when it is reset, while this still reads it
     const files = [...list]
     for (const file of files) {
+      if (isVideo(editor.doc) && isComposition(file)) {
+        await importComposition(file)
+        continue
+      }
       if (mediaTypeOf(file)) {
         const media = await mediaFromFile(file, editor.doc.width).catch(() => null)
         if (media)
@@ -146,6 +189,30 @@
         e.currentTarget.value = ''
       }}
     />
+    {#if isVideo(editor.doc)}
+      <button
+        type="button"
+        title={t('Import HyperFrames composition')}
+        onclick={() => compositionInput?.click()}
+        class="mt-2 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-ink-200 py-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+        data-import-hyperframes
+      >
+        <Icon icon={Clapperboard} size={14} />
+        {t('Import HyperFrames composition')}
+      </button>
+      <input
+        bind:this={compositionInput}
+        type="file"
+        accept=".html,.htm,.zip,text/html,application/zip"
+        data-hyperframes-input
+        class="hidden"
+        onchange={(e) => {
+          const file = e.currentTarget.files?.[0]
+          if (file) void importComposition(file)
+          e.currentTarget.value = ''
+        }}
+      />
+    {/if}
   </div>
 
   {#if items.length === 0}

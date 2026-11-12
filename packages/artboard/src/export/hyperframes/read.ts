@@ -15,7 +15,7 @@ import {
 } from '../../utils/factory'
 import { createMedia } from '../../media/media'
 import { uid } from '../../utils/id'
-import { clampSceneLength, clampTime, MAX_CLIPS, VIDEO_MAX } from '../../video/model'
+import { clampSceneLength, clampTime, MAX_CLIPS, sceneLength, VIDEO_MAX } from '../../video/model'
 import { MAX_KEYFRAMES, keyframesParam, type Keyframe } from '../../animation/effects/keyframes'
 
 /** a root of a composition: an element with `data-composition-id` */
@@ -569,4 +569,38 @@ export function compositionDocument(m: MeasuredComposition): {
     ...(audio.length ? { audio } : {}),
   }
   return { doc, notes }
+}
+
+/**
+ * `doc` with an imported composition's scene added after page `after` (one change): its
+ * elements fitted to the document's size, its audio clips moved to the scene's start on
+ * the video's clock (at most 64 clips in all)
+ */
+export function withImportedScene(
+  doc: ArtboardDocument,
+  imported: ArtboardDocument,
+  after: number,
+): ArtboardDocument {
+  const scene = structuredClone(imported.pages[0]!)
+  const k = Math.min(doc.width / imported.width, doc.height / imported.height)
+  if (Math.abs(k - 1) > 1e-6) {
+    const dx = (doc.width - imported.width * k) / 2
+    const dy = (doc.height - imported.height * k) / 2
+    for (const el of scene.elements) {
+      el.x = Math.round(el.x * k + dx)
+      el.y = Math.round(el.y * k + dy)
+      el.width = Math.max(1, Math.round(el.width * k))
+      el.height = Math.max(1, Math.round(el.height * k))
+      if (el.type === 'text') el.fontSize = Math.max(1, Math.round(el.fontSize * k * 10) / 10)
+    }
+  }
+  const at = Math.min(Math.max(-1, after), doc.pages.length - 1) + 1
+  const start = doc.pages.slice(0, at).reduce((sum, p) => sum + sceneLength(p), 0)
+  const clips = (imported.audio ?? []).map((c) => ({ ...c, id: uid(), start: c.start + start }))
+  const audio = [...(doc.audio ?? []), ...clips].slice(0, MAX_CLIPS)
+  return {
+    ...doc,
+    pages: [...doc.pages.slice(0, at), scene, ...doc.pages.slice(at)],
+    ...(audio.length ? { audio } : {}),
+  }
 }
