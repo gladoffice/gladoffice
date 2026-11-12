@@ -5,6 +5,7 @@ import type {
   AgentRpcResponse,
   DesignBlank,
   EditorKind,
+  CompositionImportNote,
   ImportSummary,
   OfficeFile,
   SaveFormat,
@@ -157,6 +158,8 @@ export type EditorToShell =
   | { type: 'open-with'; kind: EditorKind }
   /** what opening a .pptx found, and which Slides editor shows it */
   | { type: 'import-report'; summary: ImportSummary }
+  /** what a HyperFrames composition's import left out (video.md, 5) */
+  | { type: 'composition-notes'; notes: CompositionImportNote[] }
   /** the formats Save As offers (`EditorHandle.saveFormats`), sent once mounted */
   | { type: 'save-formats'; formats: SaveFormat[] }
 
