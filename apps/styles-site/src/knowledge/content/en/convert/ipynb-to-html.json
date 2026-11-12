@@ -51,7 +51,7 @@
       ]
     },
     {
-      "text": "Markdown cells as formatted text, with their attached pictures.",
+      "text": "Markdown cells as formatted text, with their attached images.",
       "src": [
         "packages/viewer-notebook/src/render.ts loadTools markdown"
       ]
@@ -92,7 +92,7 @@
       ]
     },
     {
-      "text": "The page runs no script and loads nothing from other sites. Pictures that Markdown cells link from the web are left out.",
+      "text": "The page runs no script and loads nothing from other sites. Images that Markdown cells link from the web are left out.",
       "src": [
         "packages/viewer-notebook/src/render.ts notebookPage policy",
         "packages/viewer-email/src/sanitize.ts"
@@ -116,7 +116,7 @@
     {
       "h2": "One file, safe to send",
       "paragraphs": [
-        "The page carries its pictures as data inside the HTML file, so there is no folder of images to keep next to it. It also contains a content policy that forbids scripts and outside requests. The person you send it to sees the results without running anything."
+        "The page carries its images as data inside the HTML file, so there is no folder of images to keep next to it. It also contains a content policy that forbids scripts and outside requests. The person you send it to sees the results without running anything."
       ],
       "src": [
         "packages/viewer-notebook/src/render.ts notebookPage",

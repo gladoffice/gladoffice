@@ -506,9 +506,10 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   after the shell and the editor bootstrap; `FIRST_OPEN_REQUESTS` in
   `tools/check-web-build.mjs`): Docs 70, Sheets 34, Slides and Design 128, PDF 42,
   Code 21 (the shared quick-access group, 2026-11-10), Music 25, Picture 20; Audio and
-  each viewer 12 until first measured ([viewers.md](viewers.md), Budgets, which also caps
-  their own first-open code and keeps their code out of the shell and every other first
-  open). A new chunk that pushes an editor over is merged or deferred, never
+  each viewer their count measured on 2026-11-12 plus two, at most 12: E-book, Video and
+  3D model 10, Archive, Font and Calendar 11, Audio, Email and Notebook 12
+  ([viewers.md](viewers.md), Budgets, which also caps their own first-open code, keeps
+  their code out of the shell and every other first open, and records the sizes). A new chunk that pushes an editor over is merged or deferred, never
   budgeted in. Measured 2026-11-10 on a blank document from its deep link, Chromium,
   cold profile, local preview, with Save-Data, until two seconds after the editor is
   ready (`requests`: every request of the page and its service worker, HTTP cache and
@@ -733,11 +734,11 @@ dialog stay out of the shell and the catalogue index`.
   (owner decision, 2026-11-04). Checks cover every language from the strings registry. Its bucket hash helper is shared outside the engine so prompting does not split or
   load engine code. It stays out of the initial JavaScript and the template catalogue index, covered by
   the same stylepick checks. Acceptance: `prompt chunks stay within their gzip budget`.
-- Picture library (editors.md › Library pictures; packages/templates/IMAGES.md §12): the
+- Image library (editors.md › Library pictures; packages/templates/IMAGES.md §12): the
   browser index is static files beside the template files (`library/index.json` and one shard
   per style group, plus the `extra-<n>` shards of the pictures that are not suggested and
   the `<shard>.text.json` sentence files, 2026-11-11), each at most **48 KB gzip** (level 9),
-  loaded only when Replace picture is opened (its Suggested list; never the extra shards)
+  loaded only when Replace image is opened (its Suggested list; never the extra shards)
   or the picture editor's library browser is opened (all shards; a sentence file at its
   first tooltip). The module that loads and ranks them (`packages/templates/src/picture-library.ts`)
   is a chunk of its own: never in the initial JavaScript or the chunk with the template

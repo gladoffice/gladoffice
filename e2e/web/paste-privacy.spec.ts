@@ -191,7 +191,7 @@ test('pasting HTML into a document requests nothing from another origin', async 
   await expect(content.locator('a[href$="/decorative.png"]')).toHaveCount(0)
   await expect(content.locator(`img[src="${GIF}"]`)).toHaveCount(1)
   await expect(frame.locator('.app-toast')).toHaveText(
-    'Pictures from other sites were pasted as links.',
+    'Images from other sites were pasted as links.',
   )
   await settle(page)
   nothingLeft()

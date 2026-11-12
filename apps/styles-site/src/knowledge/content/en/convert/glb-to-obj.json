@@ -65,7 +65,7 @@
   ],
   "changes": [
     {
-      "text": "No `.mtl` file and no textures are written, so colours, roughness and pictures of the materials are lost. Only their names remain.",
+      "text": "No `.mtl` file and no textures are written, so colours, roughness and images of the materials are lost. Only their names remain.",
       "src": [
         "packages/viewer-model/src/save.ts OBJExporter (one text file)",
         "node_modules/three/examples/jsm/exporters/OBJExporter.js usemtl without mtllib"
@@ -95,7 +95,7 @@
     {
       "h2": "Getting the textures back",
       "paragraphs": [
-        "The OBJ keeps the texture coordinates and the material names, so the model is ready for textures. In your 3D program, create materials with those names and assign the pictures again. The 3D Model app has no way to save the GLB's textures as separate files."
+        "The OBJ keeps the texture coordinates and the material names, so the model is ready for textures. In your 3D program, create materials with those names and assign the images again. The 3D Model app has no way to save the GLB's textures as separate files."
       ],
       "src": [
         "node_modules/three/examples/jsm/exporters/OBJExporter.js vt, usemtl",

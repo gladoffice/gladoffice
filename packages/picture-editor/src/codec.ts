@@ -219,14 +219,17 @@ export const QUALITY_START: Partial<Record<SaveType, number>> = { 'image/jpeg': 
 // writes a PNG when asked for WebP, and a file is never labelled as what it is not
 const written = new WeakMap<object, Map<string, Promise<boolean>>>()
 
-/** whether this browser's canvas writes `type` (checked once, on a 1 × 1 canvas) */
+/** whether this browser's canvas writes `type` (checked once, on a 1 × 1 canvas with a 2D context) */
 export function canvasWrites(type: 'image/png' | 'image/jpeg' | 'image/webp'): Promise<boolean> {
   if (typeof OffscreenCanvas === 'undefined') return Promise.resolve(false)
   let known = written.get(OffscreenCanvas)
   if (!known) written.set(OffscreenCanvas, (known = new Map()))
   let answer = known.get(type)
   if (!answer) {
-    answer = new OffscreenCanvas(1, 1).convertToBlob({ type }).then(
+    // Chromium refuses to encode a canvas that has no rendering context yet
+    const probe = new OffscreenCanvas(1, 1)
+    probe.getContext('2d')
+    answer = probe.convertToBlob({ type }).then(
       (blob) => blob.type === type,
       () => false,
     )

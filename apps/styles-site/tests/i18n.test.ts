@@ -15,7 +15,7 @@ const placeholders = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0])
 const markup = (s: string) => [...s.matchAll(/<[^>]+>/g)].map((m) => m[0])
 
 it('every site language names the Picture prompt choice', async () => {
-  expect(en.promptKindPicture).toBe('Picture')
+  expect(en.promptKindPicture).toBe('Image')
   for (const lang of LANGS) {
     const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
     expect(dictionary.promptKindPicture?.trim(), lang).toBeTruthy()

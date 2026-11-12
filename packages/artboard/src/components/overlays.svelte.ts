@@ -89,7 +89,7 @@ export function toast(message: string, opts: { action?: ToastAction; duration?: 
 export function missingPictures(urls: string[]): void {
   toast(
     t(
-      'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',
+      'Images that could not be downloaded: {count}. Check your connection and open the template again.',
       { count: urls.length },
     ),
     { duration: 8000 },

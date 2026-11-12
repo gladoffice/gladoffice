@@ -104,6 +104,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   | MCP tool list (35 tools)                        | 113.6 KB | 45.9 KB | 48 KiB     |
   | MCP tool list with music (2026-10-25, +8 tools) |          | 55.0 KB | 56 KiB     |
   | MCP tool list with SVG (2026-11-12, +3 tools)   |          | 68.6 KB | 68 KiB     |
+  | with audio, viewers and image (2026-11-12)      |          | 69.5 KB | 71 KiB     |
   | MCP tool list on beta after next (2026-11-12)   |          | 78.3 KB | 79 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
@@ -463,7 +464,7 @@ letterSpacing?}` (read): the size a text takes before it is placed, measured as 
 text's lines and height at a width`, `measure_text's natural width is the text's own
 advance, not the narrowest box`, `measure_text counts lines, not paragraph spacing or a
 larger run`).
-- **Library pictures** (with a template library that carries the picture library):
+- **Library pictures** (with a template library that carries the image library):
   `picture_search {query?, id?, limit?}` (read) lists library pictures: `query` words
   match the pictures' subjects (`business/finance`, `food/desserts-baking`, …) and styles
   (`watercolor`, `bauhaus`, …), `id` (an image element) ranks them for that frame as
@@ -529,7 +530,7 @@ layout line bring it to 14,186 bytes; the limit is 14,500. 2026-11-01: the `fixP
 op (Group and ungroup, editors.md) brings it to 14,527; the limit is 14,550. 2026-11-05:
 the prompt's sample-text rule (ai.md, Sample text is never the result) brings it to
 14,644; the limit is 14,700. The picture tools, offered only
-with a picture library, add about 0.8 KB. Prompt assertions are the acceptance for these instructions; no provider
+with a image library, add about 0.8 KB. Prompt assertions are the acceptance for these instructions; no provider
 output or E2E is required.
 
 ## Design items and the AI

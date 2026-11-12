@@ -22,6 +22,7 @@ import {
   pictureLazyErrors,
   slidesConversionErrors,
   pdfPictureDecoderErrors,
+  pictureBatchErrors,
   pictureFirstOpen,
   pictureEditorChecks,
   PICTURE_FIRST_OPEN_BROTLI,
@@ -1763,4 +1764,31 @@ test("the picture decoder stays out of the PDF editor's first open", () => {
     assert.ok(errors.length >= 1)
     assert.match(errors.join(), /PDF editor's first open: .*picture-editor\/src\//)
   }
+})
+
+test('the picture batch dialog loads only on Batch convert', () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    modules: {
+      'assets/index.js': ['/r/apps/web/src/main.ts'],
+      'assets/picture.js': ['/r/packages/picture-editor/src/shell.svelte.ts'],
+      'assets/viewers.js': ['/r/apps/web/src/components/ViewersPage.svelte'],
+      'assets/batch.js': [
+        '/r/packages/picture-editor/src/batch/BatchDialog.svelte',
+        '/r/packages/picture-editor/src/batch/batch.ts',
+      ],
+      'assets/batch-open.js': ['/r/packages/picture-editor/src/batch/open.ts'],
+    },
+    firstOpen: { picture: ['assets/picture.js'] },
+  }
+  assert.deepEqual(pictureBatchErrors(report, { opening: { picture: ['assets/picture.js'] } }), [])
+  const inPicture = pictureBatchErrors(report, {
+    opening: { picture: ['assets/picture.js', 'assets/batch.js'] },
+  })
+  assert.match(inPicture.join('\n'), /picture first open: .*src\/batch\/BatchDialog\.svelte/)
+  report.firstOpen.picture.push('assets/batch.js')
+  report.initialJavaScript.push({ file: 'assets/batch-open.js' })
+  const errors = pictureBatchErrors(report)
+  assert.equal(errors.length, 2)
+  assert.match(errors.join('\n'), /initial shell: .*src\/batch\/open\.ts/)
 })

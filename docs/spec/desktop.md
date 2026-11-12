@@ -25,7 +25,7 @@ The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
 | The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                                                      | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`          |
 | OCR language data, all 21 languages (`pdf/tessdata/`)                                                                      | in the app                                                            |
 | Remove Background's model and runtime (`cutout/`)                                                                          | in the app                                                            |
-| Templates, their pictures, the picture library                                                                             | on use, from `tmpl0`, `img0` and `img1.gladoffice.com`, as on the web |
+| Templates, their pictures, the image library                                                                             | on use, from `tmpl0`, `img0` and `img1.gladoffice.com`, as on the web |
 | GladOffice fonts                                                                                                           | on use, from `font0.gladoffice.com`, as on the web                    |
 
 - **Bundled, not downloaded on first launch** (decided 2026-11-10 by size): the

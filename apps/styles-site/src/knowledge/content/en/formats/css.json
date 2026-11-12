@@ -69,7 +69,7 @@
           ]
         },
         {
-          "text": "A `.css` file has no preview of its own. CSS inside an HTML file is shown in that page's preview, without fonts or pictures from other sites.",
+          "text": "A `.css` file has no preview of its own. CSS inside an HTML file is shown in that page's preview, without fonts or images from other sites.",
           "src": [
             "apps/code/src/preview.ts previewKindFor",
             "docs/spec/editors.md › Code & Text › Remote content"
@@ -112,7 +112,7 @@
       ]
     },
     {
-      "q": "Why are the fonts and background pictures of my CSS missing in the preview?",
+      "q": "Why are the fonts and background images of my CSS missing in the preview?",
       "a": "The preview loads nothing from other files or sites, so `url()` values and `@import` rules that name another file are removed. Values stored inline as `data:` addresses still work.",
       "src": [
         "docs/spec/editors.md › Code & Text › Remote content",

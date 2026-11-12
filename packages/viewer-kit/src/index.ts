@@ -55,7 +55,10 @@ export function baseName(name: string): string {
   return name.replace(/\.[^./]*$/, '')
 }
 
-/** the name with `ext` (without the dot) in place of its last extension */
+/**
+ * the name with `ext` (without the dot) in place of its last extension; a compressed tar's
+ * `.tar.gz` (or `.bz2`, `.xz`, `.zst`) counts as one
+ */
 export function renameTo(name: string, ext: string): string {
-  return `${baseName(name)}.${ext}`
+  return `${baseName(name.replace(/\.tar\.(?:gz|bz2|xz|zst)$/i, '.tar'))}.${ext}`
 }

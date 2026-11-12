@@ -118,7 +118,7 @@ it('clearing cached files asks the app and says how much it freed', async () => 
   const app = fakeApp(base)
   await open()
   const button = document.querySelector<HTMLButtonElement>('#install-clear-offline')!
-  expect(button.textContent).toContain('Clear cached templates, fonts, pictures and music')
+  expect(button.textContent).toContain('Clear cached templates, fonts, images and music')
   button.click()
   await settle()
   await settle()

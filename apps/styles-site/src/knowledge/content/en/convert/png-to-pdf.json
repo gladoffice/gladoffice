@@ -1,8 +1,8 @@
 {
   "title": "Convert PNG to PDF free, lossless, in your browser | GladOffice",
-  "description": "Turn PNG screenshots, scans and diagrams into one PDF on your own device, with no JPEG blur. One picture per page, fitted or on A4 or Letter. Free, no upload.",
+  "description": "Turn PNG screenshots, scans and diagrams into one PDF on your own device, with no JPEG blur. One image per page, fitted or on A4 or Letter. Free, no upload.",
   "h1": "Convert PNG to PDF",
-  "lead": "Collect PNG screenshots, diagrams or scanned pages into one PDF. The pictures stay lossless, and the work happens in your browser.",
+  "lead": "Collect PNG screenshots, diagrams or scanned pages into one PDF. The images stay lossless, and the work happens in your browser.",
   "app": "pdf",
   "why": {
     "h2": "Why convert PNG to PDF",
@@ -36,7 +36,7 @@
     },
     {
       "title": "Choose the page size",
-      "text": "Under Pictures, choose **Fit the picture**, **A4** or **Letter**, and a margin for A4 and Letter.",
+      "text": "Under Images, choose **Fit the image**, **A4** or **Letter**, and a margin for A4 and Letter.",
       "src": [
         "apps/pdf/src/locales/en.json addFiles.imagePage, addFiles.imageFit, addFiles.sizeA4, addFiles.sizeLetter, addFiles.margin"
       ]
@@ -52,20 +52,20 @@
   ],
   "kept": [
     {
-      "text": "Every pixel: the picture is stored from its pixels without JPEG compression, so text and lines in screenshots stay sharp.",
+      "text": "Every pixel: the image is stored from its pixels without JPEG compression, so text and lines in screenshots stay sharp.",
       "src": [
         "apps/pdf/src/engine/pdfium/objects.ts createImageObject (bitmap path for non-JPEG pictures)",
         "apps/pdf/src/engine/text/pdfiumBitmapUtils.ts createBitmapImageObject"
       ]
     },
     {
-      "text": "The full pixel size of every picture.",
+      "text": "The full pixel size of every image.",
       "src": [
         "apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"
       ]
     },
     {
-      "text": "The order of the list, one page per picture.",
+      "text": "The order of the list, one page per image.",
       "src": [
         "docs/spec/editors.md › PDF Acceptance PDF creates a two-page PDF from two pictures in a new tab"
       ]
@@ -73,26 +73,26 @@
   ],
   "changes": [
     {
-      "text": "With **Fit the picture**, the page size counts 96 pixels per inch. A resolution stored in the PNG file is not read.",
+      "text": "With **Fit the image**, the page size counts 96 pixels per inch. A resolution stored in the PNG file is not read.",
       "src": [
         "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor (96 unless JFIF density)",
         "apps/pdf/src/app/add-files/build.ts decodeImageInput (dpi from jpegSize only)"
       ]
     },
     {
-      "text": "With **A4** or **Letter**, a wide picture gets a landscape page and is scaled to fit inside the margin.",
+      "text": "With **A4** or **Letter**, a wide image gets a landscape page and is scaled to fit inside the margin.",
       "src": [
         "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor (autoOrient), imagesToPdf"
       ]
     },
     {
-      "text": "A PDF of large lossless pictures can be big. Home › Compress resamples pictures to 300, 150 or 96 dpi if you need a smaller file.",
+      "text": "A PDF of large lossless images can be big. Home › Compress resamples images to 300, 150 or 96 dpi if you need a smaller file.",
       "src": [
         "apps/pdf/src/locales/en.json ribbon.hints.compress, dialogs.compress.high, dialogs.compress.medium, dialogs.compress.low"
       ]
     },
     {
-      "text": "Text in a screenshot is part of the picture. Convert › Recognize text adds a searchable layer.",
+      "text": "Text in a screenshot is part of the image. Convert › Recognize text adds a searchable layer.",
       "src": [
         "apps/pdf/src/locales/en.json ribbon.convert.ocr, dialogs.ocr.body"
       ]
@@ -101,7 +101,7 @@
   "faq": [
     {
       "q": "Will my screenshots look blurry in the PDF?",
-      "a": "No. PNG pictures are stored without JPEG compression, so text in a screenshot stays as sharp as in the PNG file.",
+      "a": "No. PNG images are stored without JPEG compression, so text in a screenshot stays as sharp as in the PNG file.",
       "src": [
         "apps/pdf/src/engine/pdfium/objects.ts createImageObject (bitmap path for non-JPEG pictures)"
       ]
@@ -122,7 +122,7 @@
     },
     {
       "q": "Why is the PDF page so large?",
-      "a": "Fit the picture makes the page the picture's size at 96 pixels per inch, so a large screenshot gives a large page. Choose A4 or Letter for paper-sized pages.",
+      "a": "Fit the image makes the page the image's size at 96 pixels per inch, so a large screenshot gives a large page. Choose A4 or Letter for paper-sized pages.",
       "src": [
         "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"
       ]

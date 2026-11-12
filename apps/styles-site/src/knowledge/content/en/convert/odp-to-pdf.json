@@ -112,7 +112,7 @@
       ]
     },
     {
-      "q": "Can I get pictures of the slides instead?",
+      "q": "Can I get images of the slides instead?",
       "a": "Yes. In the Export dialog pick PNG or JPG instead of PDF.",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS"

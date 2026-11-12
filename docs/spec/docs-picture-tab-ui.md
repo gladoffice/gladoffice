@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Docs Picture Format tab in Svelte
+# Docs Image Format tab in Svelte
 
-The contextual Picture Format tab uses Svelte with a thin React mounting adapter.
+The contextual Image Format tab uses Svelte with a thin React mounting adapter.
 Its audited controls remain: Remove Background, Crop, Replace Picture, Rotate
 Right/Left 90 degrees, Flip Horizontal/Vertical, the six Wrap Text modes, left/center/
 right alignment, height, width, Lock aspect ratio and Reset Size. Position and

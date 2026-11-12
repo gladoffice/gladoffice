@@ -118,7 +118,7 @@ test('a pptx with features the editor cannot edit yet opens in Slides and lists 
   // the strip lists it, and offers no other editor
   const strip = page.locator('[data-import-strip]')
   await strip.getByRole('button', { name: 'Details' }).click()
-  await expect(strip.getByText('Charts (now pictures) and unsupported objects')).toBeVisible()
+  await expect(strip.getByText('Charts (now images) and unsupported objects')).toBeVisible()
   await expect(strip.getByRole('button', { name: /^Open in/ })).toHaveCount(0)
   await expect(page.locator('.tab')).toHaveCount(1)
   // left alone, the chart is saved as it was

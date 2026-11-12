@@ -527,8 +527,8 @@ test('a top picture opens the lightbox; next, previous, Esc, ✕ and a click out
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe(
     'hidden',
   )
-  const next = dialog.getByRole('button', { name: 'Next picture' })
-  const previous = dialog.getByRole('button', { name: 'Previous picture' })
+  const next = dialog.getByRole('button', { name: 'Next image' })
+  const previous = dialog.getByRole('button', { name: 'Previous image' })
   await next.click()
   expect(await shown()).toBe(hrefs[(a + 1) % count])
   await previous.click()
