@@ -21,7 +21,7 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   **New SVG**, description "Vector drawings and animations", untitled name "Untitled SVG";
   a new file is `Untitled.svg`, a blank 800 × 600 artboard.
 - **Home:** an SVG card with the `.svg` tag and the export bubble
-  `.png .json .mp4 .webm .gif` (shell.md, Format bubbles; owner decision,
+  `.png .json .lottie .mp4 .webm .gif` (shell.md, Format bubbles; owner decision,
   2026-11-12), placed after Image (before Audio) in the create cards and wherever the kinds are listed in that order (New menu, new-file links
   `/new/svg` with the aliases `svg`, `vector`, `drawing`). It follows whatever the Image
   card does on narrow screens.

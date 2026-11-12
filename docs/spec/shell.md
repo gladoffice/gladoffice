@@ -635,8 +635,8 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
       `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &
       App `.html .png .pdf`; Video `.mp4 .webm .gif .html` ([video.md](video.md), 2); PDF `.docx .pptx .xlsx .png .txt`; Code & Text `.docx`; Music
       `.mp3 .wav .ogg .m4a .flac .pdf .svg .png`, every format its Export menu writes
-      ([music.md](music.md)); SVG `.png .json .mp4 .webm .gif`, in the order of its
-      File › Export (PNG, Lottie JSON, MP4 or WebM video, animated GIF; the frame
+      ([music.md](music.md)); SVG `.png .json .lottie .mp4 .webm .gif`, in the order of its
+      File › Export (PNG, Lottie JSON, dotLottie, MP4 or WebM video, animated GIF; the frame
       sequence's `.zip` is a viewer's format, which no card shows; [svg-editor.md](svg-editor.md),
       Export; owner decision, 2026-11-12). Never one the start bubble names; the bubble shows those that
       fit and the tooltip all of them. A category without such formats shows

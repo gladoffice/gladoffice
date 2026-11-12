@@ -26,7 +26,7 @@ test('each create card names its file types in two bubbles, and the template edi
   await expect(bubble('svg', 'opensAndSaves')).toHaveAttribute('aria-label', /\.svg/)
   await expect(bubble('svg', 'exportsOnly')).toHaveAttribute(
     'aria-label',
-    /\.png \.json \.mp4 \.webm \.gif/,
+    /\.png \.json \.lottie \.mp4 \.webm \.gif/,
   )
   await expect(bubble('movie', 'opensAndSaves')).toHaveAttribute('aria-label', /\.glad/)
   await expect(bubble('movie', 'exportsOnly')).toHaveAttribute(

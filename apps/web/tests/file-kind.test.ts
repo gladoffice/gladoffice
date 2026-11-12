@@ -233,7 +233,7 @@ describe('Home categories', () => {
       code: '.docx',
       music: '.mp3 .wav .ogg .m4a .flac .pdf .svg .png',
       picture: '',
-      svg: '.png .json .mp4 .webm .gif',
+      svg: '.png .json .lottie .mp4 .webm .gif',
       audio: '',
       scene3d: '.obj .stl .png',
     })
