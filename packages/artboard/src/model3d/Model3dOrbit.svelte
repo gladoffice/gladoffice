@@ -3,7 +3,6 @@
   import { untrack } from 'svelte'
   import type { Model3dCamera, Model3dElement } from '../types'
   import { editor, findElement } from '../store/editorStore.svelte'
-  import { clampCamera } from './camera'
   import { stopOrbit } from './ui.svelte'
   import type { LiveView } from './live'
 
@@ -18,6 +17,8 @@
   let camera = $state.raw<Model3dCamera>(untrack(() => el.camera))
   let view = $state.raw<LiveView | null>(null)
   let host = $state<HTMLDivElement>()
+  // the camera's ranges come with the live view (core's maths load on use)
+  let clampCamera: ((c: Model3dCamera) => Model3dCamera) | null = null
 
   $effect(() => {
     const box = host
@@ -26,13 +27,14 @@
     let made: LiveView | null = null
     const ratio = (globalThis.devicePixelRatio || 1) * untrack(() => editor.zoom)
     void import('./live')
-      .then(({ liveView }) =>
-        liveView(
+      .then(({ liveView, clampCamera: clamp }) => {
+        clampCamera = clamp
+        return liveView(
           box,
           untrack(() => el),
           ratio,
-        ),
-      )
+        )
+      })
       .then((v) => {
         if (gone) v.dispose()
         else view = made = v
@@ -69,7 +71,7 @@
     ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
   }
   const move = (e: PointerEvent) => {
-    if (!drag) return
+    if (!drag || !clampCamera) return
     const dx = e.clientX - drag.x
     const dy = e.clientY - drag.y
     drag = { x: e.clientX, y: e.clientY }
@@ -83,6 +85,7 @@
   const wheel = (e: WheelEvent) => {
     e.preventDefault()
     e.stopPropagation()
+    if (!clampCamera) return
     camera = clampCamera({ ...camera, distance: camera.distance * Math.exp(e.deltaY * 0.001) })
   }
   const key = (e: KeyboardEvent) => {

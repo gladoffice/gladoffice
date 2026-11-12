@@ -102,7 +102,6 @@ import { writeTableImages } from './table-images'
 import { chartAreaXml, chartOptions, chartStyleXml, comboXml } from './chart'
 import { NATIVE_TRANSITIONS, P14, P15 } from './transitions'
 import { urlBytes } from './media'
-import { writeModel3dElement } from './model3d-element'
 import { patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { writeComments } from './comments'
 import type { PptxSource } from './import'
@@ -1357,6 +1356,8 @@ export async function writeElements(
         if (!added) notice.push({ page: index, kind: 'media', element: name })
       } else if (el.type === 'model3d') {
         // PowerPoint 365's 3D model with the poster as its picture (scene3d-embed.md)
+        // the writer loads only for a deck with a 3D model (scene3d-embed.md, Budgets)
+        const { writeModel3dElement } = await import('./model3d-element')
         const done = await writeModel3dElement(opened, index, el, load)
         if (!done.written) notice.push({ page: index, kind: 'model3d', element: name })
         else if (!done.poster) notice.push({ page: index, kind: 'image-source', element: name })

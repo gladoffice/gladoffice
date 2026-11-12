@@ -29,7 +29,8 @@ import Model3dBody from './Model3dBody.svelte'
 
 const live = vi.hoisted(() => ({ cameras: [] as unknown[], disposed: 0 }))
 vi.mock('./draw', () => ({ drawPoster: async () => new Uint8Array([0x89, 0x50]) }))
-vi.mock('./live', () => ({
+vi.mock('./live', async () => ({
+  clampCamera: (await import('./camera')).clampCamera,
   liveView: async () => ({
     setCamera: (c: unknown) => live.cameras.push(c),
     dispose: () => live.disposed++,

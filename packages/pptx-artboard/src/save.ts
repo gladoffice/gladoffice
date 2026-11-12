@@ -77,7 +77,6 @@ import {
   retargetMediaTiming,
 } from './media-timing'
 import { frameMarkers } from './frame'
-import { isModel3d, setModel3dFrame } from './model3d'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
 export interface PptxBase {
@@ -435,6 +434,10 @@ export async function savePptxOnto(
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
   const opened = await openPptx(base.bytes)
+  // a PowerPoint 365 3D model keeps its own frame; its code loads only for a deck with a
+  // GLB part (scene3d-embed.md, Budgets)
+  if (!model3dFrames && [...opened.archive.entries.keys()].some((path) => /\.glb$/i.test(path)))
+    model3dFrames = await import('./model3d')
   // a deck saved with no slides has none to insert new ones after: export afresh
   if (!opened.deck.slides.length) return exportPptx(doc, options)
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
@@ -796,6 +799,9 @@ const placementOf = (e: CanvasElement) => [e.x, e.y, e.width, e.height, e.rotati
  * (and its exact EMU values) stays as it was; the shape's XML is otherwise untouched.
  * True when the XML was rewritten here (a 3D model's two branches, docs/spec/pptx-3d.md),
  * so the slide must be written again. */
+/** the 3D model frame code, loaded by the first save of a deck with a GLB part */
+let model3dFrames: typeof import('./model3d') | null = null
+
 function moveFrame(live: SlideElement, el: CanvasElement, was: CanvasElement): boolean {
   const o = live.transform.offset
   live.transform = {
@@ -808,9 +814,12 @@ function moveFrame(live: SlideElement, el: CanvasElement, was: CanvasElement): b
     },
     rot: (live.transform.rot ?? 0) + Math.round((el.rotation - was.rotation) * 60000),
   }
-  if (isModel3d(live.anchor.originalXml)) {
+  if (model3dFrames?.isModel3d(live.anchor.originalXml)) {
     const { offset, rot } = live.transform
-    live.anchor.originalXml = setModel3dFrame(live.anchor.originalXml, { ...offset, rot })
+    live.anchor.originalXml = model3dFrames.setModel3dFrame(live.anchor.originalXml, {
+      ...offset,
+      rot,
+    })
     return true
   }
   live.dirtyTransform = true
