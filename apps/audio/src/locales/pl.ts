@@ -71,4 +71,6 @@ export default {
   working: 'Trwa przetwarzanie…',
   cannotDecode: 'Ta przeglądarka nie może zdekodować pliku {name}.',
   noMicrophone: 'Mikrofon jest niedostępny.',
+  aiEdited: 'Edited the sound ({count} operations)',
+  aiEditRejected: 'Sound edit rejected',
 } satisfies Record<keyof typeof en, string>

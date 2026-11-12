@@ -57,7 +57,8 @@ Inputs are still validated against the full schema when they run.
     does not, by the editor's agent domain (`EDITOR_THINKS`):
     - on: Sheets, Docs, PDF, and Code & Text (code and data edits need the same care);
     - off: Design, Website & App and Slides (the `artboard` domain: quality was as good
-      with it off) and Music (composition works either way, so the faster setting).
+      with it off), Music (composition works either way, so the faster setting) and
+      Audio (its ops take numbers the read gives).
 
     The dock passes its editor's domain to the transport (the Docs writer counts as
     Docs), which puts the Auto choice on the request; a request without one does not

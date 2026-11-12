@@ -71,4 +71,6 @@ export const en = {
   working: 'Working…',
   cannotDecode: 'This browser cannot decode {name}.',
   noMicrophone: 'The microphone is not available.',
+  aiEdited: 'Edited the sound ({count} operations)',
+  aiEditRejected: 'Sound edit rejected',
 } as const

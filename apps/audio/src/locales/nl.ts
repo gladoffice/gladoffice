@@ -71,4 +71,6 @@ export default {
   working: 'Bezig…',
   cannotDecode: 'Deze browser kan {name} niet decoderen.',
   noMicrophone: 'De microfoon is niet beschikbaar.',
+  aiEdited: 'Edited the sound ({count} operations)',
+  aiEditRejected: 'Sound edit rejected',
 } satisfies Record<keyof typeof en, string>

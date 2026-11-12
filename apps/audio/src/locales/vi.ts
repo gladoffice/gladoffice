@@ -71,4 +71,6 @@ export default {
   working: 'Đang xử lý…',
   cannotDecode: 'Trình duyệt này không thể giải mã {name}.',
   noMicrophone: 'Không có micrô.',
+  aiEdited: 'Edited the sound ({count} operations)',
+  aiEditRejected: 'Sound edit rejected',
 } satisfies Record<keyof typeof en, string>

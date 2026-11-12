@@ -71,4 +71,6 @@ export default {
   working: 'جارٍ التنفيذ…',
   cannotDecode: 'لا يستطيع هذا المتصفح فك ترميز {name}.',
   noMicrophone: 'الميكروفون غير متاح.',
+  aiEdited: 'Edited the sound ({count} operations)',
+  aiEditRejected: 'Sound edit rejected',
 } satisfies Record<keyof typeof en, string>

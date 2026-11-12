@@ -102,6 +102,7 @@ export default {
   confirmDeleteLines: 'حذف الأسطر أو استبدالها: {count}',
   confirmDeleteBars: 'حذف المازورات أو إفراغها: {count}',
   confirmDeleteElements: 'حذف العناصر: {count}',
+  confirmDeleteSeconds: 'Delete or cut seconds of sound: {count}',
   confirmReplaceDocument: 'استبدال كل محتوى المستند',
   confirmRedact: 'حجب المحتوى. لا يمكن استرداد النص المحجوب من الملف المحفوظ.',
   confirmDeletePagesNamed: 'حذف الصفحات: {name}',
