@@ -45,6 +45,7 @@ import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { KINDS } from './design'
 import { styleText } from './guide-run'
+import { designMdDesign, designMdError, readDesignMd } from '../formats/design-md'
 
 const VERBS = ['read', 'apply', 'check', 'create', 'search', 'pictures', 'apply-template', 'write']
 
@@ -201,7 +202,7 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
       },
     )
   }
-  const result = applyDesignOps(doc, ops, { audio })
+  const result = applyDesignOps(doc, ops, { audio, designMd: designMdDesign })
   if ('failure' in result) {
     const f = result.failure
     throw new CliError(
@@ -354,6 +355,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
           { prompt: true, lang: 'en', kind: kind === 'deck' ? 'deck' : undefined },
           ctx,
         )
+  const designMd = readDesignMd(args, ctx)
   const output = resolveOutput(flagString(args, 'out'), ctx, {
     force: flagBool(args, 'force'),
     fresh: true,
@@ -382,6 +384,17 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     }
   } else {
     doc = blankDesign(blank!, name, kind as ArtboardDocument['kind'] | undefined)
+  }
+  // a project's DESIGN.md as the design (docs/spec/stylepick.md 8.1)
+  if (designMd !== undefined) {
+    try {
+      doc = designMdDesign(doc, designMd)
+    } catch (err) {
+      throw new CliError(EXIT.usage, `--design-md: ${designMdError(err)}`, undefined, {
+        reason: 'invalid_argument',
+      })
+    }
+    detail.designMd = doc.design?.items
   }
   await writeChecked(output, serializeDesign(doc))
   const s = describeDesign(doc)

@@ -2594,6 +2594,17 @@ export default {
   Mute: 'השתקה',
   'Split at the playhead': 'פיצול בראש ההשמעה',
   'Split at the playhead (S)': 'פיצול בראש ההשמעה (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'ייבוא DESIGN.md…',
+  'Applied {name}: {parts}': 'הוחל {name}: {parts}',
+  'colors|DESIGN.md import': 'צבעים',
+  'fonts|DESIGN.md import': 'גופנים',
+  'corners|DESIGN.md import': 'פינות',
+  '{family} not available: kept {current}': '{family} אינו זמין: נשאר {current}',
+  'text color adjusted for contrast|DESIGN.md import': 'צבע הטקסט כוונן לניגודיות',
+  'This DESIGN.md has no color tokens.': 'ל-DESIGN.md הזה אין אסימוני צבע.',
+  'The DESIGN.md could not be applied.': 'לא ניתן היה להחיל את DESIGN.md.',
+  'From DESIGN.md': 'מתוך DESIGN.md',
   '{name} (edited)': '{name} (נערך)',
   'Edit in the Audio editor': 'עריכה בעורך האודיו',
 } satisfies Record<MessageKey, string>

@@ -1272,6 +1272,34 @@ const viewerReport = () => ({
       '/r/packages/viewer-email/src/sanitize.ts',
     ],
     'assets/lezer.js': ['/r/node_modules/@lezer/highlight/dist/index.js'],
+    // the Beta viewers (viewers.md, Budgets)
+    'assets/paged.js': [
+      '/r/packages/viewer-paged/src/index.ts',
+      '/r/packages/viewer-paged/src/paged.ts',
+      '/r/packages/viewer-paged/src/PagedView.svelte',
+    ],
+    'assets/cad.js': ['/r/packages/viewer-cad/src/index.ts', '/r/packages/viewer-cad/src/svg.ts'],
+    'assets/djvu.js': [
+      '/r/packages/viewer-paged/src/djvu.ts',
+      '/r/packages/viewer-paged/src/djvu-server.ts',
+    ],
+    'assets/djvu-worker.js': [
+      '/r/packages/viewer-paged/src/djvu-worker.ts',
+      '/r/packages/viewer-paged/src/djvu-decoder.ts',
+      '/r/packages/djvu/src/document.ts',
+    ],
+    'assets/xps.js': [
+      '/r/packages/viewer-paged/src/xps/document.ts',
+      '/r/packages/viewer-paged/src/xps/package.ts',
+    ],
+    'assets/paged-convert.js': [
+      '/r/packages/viewer-paged/src/convert.ts',
+      '/r/packages/viewer-paged/src/png.ts',
+    ],
+    'assets/paged-reader.js': ['/r/packages/viewer-paged/src/reader.ts'],
+    'assets/cad-png.js': ['/r/packages/viewer-cad/src/png.ts'],
+    'assets/cad-pdf.js': ['/r/packages/viewer-cad/src/pdf.ts'],
+    'assets/cad-reader.js': ['/r/packages/viewer-cad/src/reader.ts'],
   },
   sizes: [
     { file: 'assets/kit.js', brotli: 8 * 1024 },
@@ -1282,6 +1310,8 @@ const viewerReport = () => ({
     { file: 'assets/audio.js', brotli: 140 * 1024 },
     { file: 'assets/three.js', brotli: 150 * 1024 },
     { file: 'assets/scene3d.js', brotli: 30 * 1024 },
+    { file: 'assets/paged.js', brotli: 12 * 1024 },
+    { file: 'assets/cad.js', brotli: 14 * 1024 },
   ],
   initialJavaScript: [{ file: 'assets/index.js' }],
   firstOpen: {
@@ -1292,6 +1322,8 @@ const viewerReport = () => ({
     video: ['assets/kit.js', 'assets/video.js'],
     audio: ['assets/audio.js'],
     scene3d: ['assets/three.js', 'assets/scene3d.js'],
+    paged: ['assets/kit.js', 'assets/paged.js'],
+    cad: ['assets/kit.js', 'assets/cad.js'],
   },
 })
 
@@ -1306,6 +1338,8 @@ test('the viewers and Audio stay out of the shell and every other first open', (
     video: 20 * 1024,
     audio: 140 * 1024,
     scene3d: 180 * 1024,
+    paged: 12 * 1024,
+    cad: 14 * 1024,
   })
   // the EPUB export Docs and Code & Text load on use is never in their first open
   for (const [kind, file, found] of [
@@ -1321,6 +1355,11 @@ test('the viewers and Audio stay out of the shell and every other first open', (
     ['model', 'assets/scene3d.js', /model's first open: .*scene3d-core\/src\/doc/],
     ['scene3d', 'assets/kit.js', /scene3d's first open: .*viewer-kit/],
     ['scene3d', 'assets/model.js', /scene3d's first open: .*viewer-model/],
+    ['initial', 'assets/paged.js', /initial shell: .*viewer-paged/],
+    ['initial', 'assets/cad.js', /initial shell: .*viewer-cad/],
+    ['docs', 'assets/djvu-worker.js', /docs's first open: .*packages\/djvu/],
+    ['paged', 'assets/cad.js', /paged's first open: .*viewer-cad/],
+    ['cad', 'assets/paged.js', /cad's first open: .*viewer-paged/],
   ]) {
     const broken = viewerReport()
     if (kind === 'initial') broken.initialJavaScript.push({ file })
@@ -1388,6 +1427,18 @@ test("a viewer's lazy parts stay out of its first open", () => {
     // the sanitizer only for an HTML body, the highlighter only with a parser
     ['email', 'assets/sanitize.js', /viewer-email\/src\/sanitize\.ts/],
     ['notebook', 'assets/lezer.js', /@lezer\/highlight/],
+    // DjVu & XPS: each format's reader on its open, the writers on Save As (viewers.md, Budgets)
+    ['paged', 'assets/djvu.js', /viewer-paged\/src\/djvu\.ts/],
+    ['paged', 'assets/djvu-worker.js', /djvu-worker\.ts/],
+    ['paged', 'assets/djvu-worker.js', /packages\/djvu\/src\/document\.ts/],
+    ['paged', 'assets/xps.js', /viewer-paged\/src\/xps\//],
+    ['paged', 'assets/paged-convert.js', /viewer-paged\/src\/convert\.ts/],
+    ['paged', 'assets/paged-reader.js', /viewer-paged\/src\/reader\.ts/],
+    ['paged', 'assets/pdf-lib.js', /pdf-lib/],
+    // CAD drawing: the PNG and PDF writers on Save As, the reader with the agent
+    ['cad', 'assets/cad-png.js', /viewer-cad\/src\/png\.ts/],
+    ['cad', 'assets/cad-pdf.js', /viewer-cad\/src\/pdf\.ts/],
+    ['cad', 'assets/cad-reader.js', /viewer-cad\/src\/reader\.ts/],
   ]) {
     const broken = viewerReport()
     ;(broken.firstOpen[kind] ??= ['assets/kit.js']).push(file)
@@ -1445,6 +1496,8 @@ test("each viewer's first open stays within its Brotli budget", () => {
   assert.equal(VIEWER_FIRST_OPEN_BROTLI.model, 250 * 1024)
   assert.equal(VIEWER_FIRST_OPEN_BROTLI.audio, 150 * 1024)
   assert.equal(VIEWER_FIRST_OPEN_BROTLI.scene3d, 200 * 1024)
+  assert.equal(VIEWER_FIRST_OPEN_BROTLI.paged, 60 * 1024)
+  assert.equal(VIEWER_FIRST_OPEN_BROTLI.cad, 60 * 1024)
   const report = viewerReport()
   report.sizes.find((entry) => entry.file === 'assets/archive.js').brotli = 61 * 1024
   report.sizes.find((entry) => entry.file === 'assets/audio.js').brotli = 151 * 1024
@@ -1467,6 +1520,8 @@ test("each viewer's first open stays within its Brotli budget", () => {
     'model',
     'audio',
     'scene3d',
+    'paged',
+    'cad',
   ])
     assert.ok(FIRST_OPEN_REQUESTS[kind] <= 12, kind)
 })
@@ -1950,4 +2005,37 @@ test('the picture batch dialog loads only on Batch convert', () => {
   const errors = pictureBatchErrors(report)
   assert.equal(errors.length, 2)
   assert.match(errors.join('\n'), /initial shell: .*src\/batch\/open\.ts/)
+})
+
+test('the DESIGN.md parser stays out of every first open', async () => {
+  const { designMdErrors } = await import('../check-web-build.mjs')
+  const report = {
+    initialJavaScript: [{ file: 'assets/shell.js' }],
+    modules: {
+      'assets/shell.js': ['/r/apps/web/src/main.ts'],
+      'assets/artboard.js': ['/r/packages/artboard/src/index.ts'],
+      'assets/docs.js': ['/r/apps/docs/src/web/mount.ts'],
+      'assets/designmd.js': [
+        '/r/packages/stylepick/src/designmd/parse.ts',
+        '/r/packages/stylepick/src/designmd/theme.ts',
+      ],
+    },
+    firstOpen: { design: ['assets/artboard.js'], docs: ['assets/docs.js'] },
+  }
+  assert.deepEqual(designMdErrors(report), [])
+  for (const kind of ['design', 'docs']) {
+    const errors = designMdErrors({
+      ...report,
+      firstOpen: { ...report.firstOpen, [kind]: [...report.firstOpen[kind], 'assets/designmd.js'] },
+    })
+    assert.equal(errors.length, 2)
+    assert.match(errors[0], new RegExp(`entered ${kind}'s first open: .*designmd/parse\\.ts`))
+  }
+  assert.match(
+    designMdErrors({
+      ...report,
+      initialJavaScript: [{ file: 'assets/shell.js' }, { file: 'assets/designmd.js' }],
+    }).join(),
+    /entered the initial shell/,
+  )
 })

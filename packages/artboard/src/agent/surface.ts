@@ -90,6 +90,7 @@ import { artboardGuideTopics, artboardTools } from './tools'
 import { destructiveDesignCall } from './destructive'
 import { checkDesign, fontFamilies } from './validate'
 import { redesignDocument, shareUnchanged } from '../restyle/restyle'
+import { importDesignMdDocument, noTokens } from '../restyle/designmd'
 import {
   STYLE_PROMPT_KINDS,
   type StylePickerService,
@@ -909,6 +910,53 @@ export function createArtboardAgentSurface(
         case 'design_apply': {
           if (!Array.isArray(input.ops) || !input.ops.length)
             return rejected({ error: 'ops must be a non-empty array of design ops' }, 'Rejected')
+          // a DESIGN.md goes through the design engine, as the Design panel's import does
+          // (docs/spec/stylepick.md 8.1): one op in its batch, one undo step
+          const designMd = (input.ops as unknown[]).findIndex(
+            (op) => (op as { op?: unknown } | null)?.op === 'importDesignMd',
+          )
+          if (designMd >= 0) {
+            const op = input.ops[designMd] as { markdown?: unknown }
+            const failure = (error: string) =>
+              rejected(
+                {
+                  applied: false,
+                  failure: { index: designMd, op: 'importDesignMd', error, reason: 'op_rejected' },
+                },
+                'Design edit rejected',
+              )
+            if (input.ops.length > 1) return failure('send importDesignMd in a batch of its own')
+            if (typeof op.markdown !== 'string' || !op.markdown)
+              return failure("markdown must be the DESIGN.md file's text")
+            const service = store.designService
+            if (!service?.importDesignMd) return failure('design items are not available here')
+            if (store.masterView)
+              throw new AgentSurfaceError('forbidden', 'Close Slide Master view before editing.')
+            const before = store.doc
+            let applied
+            try {
+              applied = await importDesignMdDocument(before, service, op.markdown, store.designDeps)
+            } catch (error) {
+              return failure(
+                noTokens(error)
+                  ? 'the DESIGN.md names no colour tokens (CSS variables, YAML tokens or a table)'
+                  : error instanceof Error
+                    ? error.message
+                    : String(error),
+              )
+            }
+            if (store.doc !== before || store.masterView)
+              return failure('the design changed while importing; call again')
+            edit(run.id, () => install(shareUnchanged(before, applied.doc)))
+            return edited(
+              {
+                applied: true,
+                records: [{ op: 'importDesignMd', design: applied.doc.design?.items }],
+                report: applied.report,
+              },
+              'Imported a DESIGN.md',
+            )
+          }
           // a video's music pieces, rendered before the batch runs (docs/spec/video.md, 6)
           const audio = new Map<string, ResolvedAudio>()
           if (video()) {

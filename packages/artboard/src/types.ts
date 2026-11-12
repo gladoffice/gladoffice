@@ -1701,6 +1701,11 @@ export interface DocDesign {
   version: number
   /** photos take the palette's colour */
   photoColour?: true
+  /**
+   * options imported from a DESIGN.md, with their values, so the file carries them and later
+   * item changes still know them (docs/spec/stylepick.md 8.1)
+   */
+  imported?: Partial<Record<'colour' | 'fonts' | 'shapes', { id: string; values: unknown }>>
 }
 
 export interface ArtboardDocument {

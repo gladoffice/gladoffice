@@ -2689,6 +2689,17 @@ export default {
   Mute: 'Dempen',
   'Split at the playhead': 'Splitsen bij de afspeelkop',
   'Split at the playhead (S)': 'Splitsen bij de afspeelkop (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'DESIGN.md importeren…',
+  'Applied {name}: {parts}': '{name} toegepast: {parts}',
+  'colors|DESIGN.md import': 'kleuren',
+  'fonts|DESIGN.md import': 'lettertypen',
+  'corners|DESIGN.md import': 'hoeken',
+  '{family} not available: kept {current}': '{family} niet beschikbaar: {current} behouden',
+  'text color adjusted for contrast|DESIGN.md import': 'tekstkleur aangepast voor contrast',
+  'This DESIGN.md has no color tokens.': 'Dit DESIGN.md-bestand bevat geen kleurtokens.',
+  'The DESIGN.md could not be applied.': 'Het DESIGN.md-bestand kon niet worden toegepast.',
+  'From DESIGN.md': 'Uit DESIGN.md',
   '{name} (edited)': '{name} (bewerkt)',
   'Edit in the Audio editor': 'Bewerken in de audio-editor',
 } satisfies Record<MessageKey, string>

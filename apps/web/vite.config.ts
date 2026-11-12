@@ -164,6 +164,8 @@ const editorSources: Record<string, string> = {
   notebook: '/packages/viewer-notebook/src/index.ts',
   video: '/packages/viewer-video/src/index.ts',
   model: '/packages/viewer-model/src/index.ts',
+  paged: '/packages/viewer-paged/src/index.ts',
+  cad: '/packages/viewer-cad/src/index.ts',
   hex: '/packages/viewer-hex/src/index.ts',
 }
 /**

@@ -48,10 +48,12 @@ import {
   shareUnchanged,
   type RestyleDeps,
 } from '../restyle/restyle'
+import { importDesignMdDocument } from '../restyle/designmd'
 import type {
   DesignApplied,
   DesignApplyOptions,
   DesignItems,
+  DesignMdReport,
   DesignService,
 } from '../restyle/service'
 import type { StylePickerService } from '../stylepicker/types'
@@ -810,6 +812,23 @@ class EditorStore {
     const service = this.designService
     if (!service) return Promise.resolve(false)
     return this.#restyle((doc) => redesignDocument(doc, service, items, options, this.designDeps))
+  }
+
+  /**
+   * Import a DESIGN.md (docs/spec/stylepick.md 8.1): its colour, fonts and corners in one
+   * undo step. What changed, or null when nothing was applied; rejects for a file without
+   * colour tokens (`code: 'no-tokens'`).
+   */
+  async importDesignMd(markdown: string): Promise<DesignMdReport | null> {
+    const service = this.designService
+    if (!service?.importDesignMd) return null
+    let report: DesignMdReport | null = null
+    const done = await this.#restyle(async (doc) => {
+      const applied = await importDesignMdDocument(doc, service, markdown, this.designDeps)
+      report = applied.report
+      return applied
+    })
+    return done ? report : null
   }
 
   /** Reset design: the selected elements lose `custom` and take the recorded items. */

@@ -2652,6 +2652,17 @@ export default {
   Mute: 'Tắt tiếng',
   'Split at the playhead': 'Chia tại đầu phát',
   'Split at the playhead (S)': 'Chia tại đầu phát (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'Nhập DESIGN.md…',
+  'Applied {name}: {parts}': 'Đã áp dụng {name}: {parts}',
+  'colors|DESIGN.md import': 'màu sắc',
+  'fonts|DESIGN.md import': 'phông chữ',
+  'corners|DESIGN.md import': 'góc',
+  '{family} not available: kept {current}': '{family} không có sẵn: giữ nguyên {current}',
+  'text color adjusted for contrast|DESIGN.md import': 'màu chữ đã điều chỉnh theo độ tương phản',
+  'This DESIGN.md has no color tokens.': 'DESIGN.md này không có biến màu.',
+  'The DESIGN.md could not be applied.': 'Không thể áp dụng DESIGN.md.',
+  'From DESIGN.md': 'Từ DESIGN.md',
   '{name} (edited)': '{name} (đã chỉnh sửa)',
   'Edit in the Audio editor': 'Chỉnh sửa trong trình chỉnh sửa âm thanh',
 } satisfies Record<MessageKey, string>

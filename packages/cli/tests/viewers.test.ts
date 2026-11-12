@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The viewers' read tools and conversions in the CLI and MCP server (docs/spec/viewers.md, AI ›
-// CLI and MCP). Every fixture is made here; the font is one the repository ships.
+// CLI and MCP). Every fixture is made here; the font is one the repository ships, the DjVu
+// file one of the decoder's own fixtures.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
@@ -21,6 +22,90 @@ const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
   'base64',
 )
+
+const DJVU = join(REPO, 'packages/djvu/tests/fixtures/bundle.djvu')
+
+/** an XPS package of pages, each with its Glyphs' strings */
+function sampleXps(pages: string[][]): Uint8Array {
+  const ns = 'http://schemas.microsoft.com/xps/2005/06'
+  const files: Record<string, Uint8Array> = {
+    '_rels/.rels': strToU8(
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="R0" Type="${ns}/fixedrepresentation" Target="/FixedDocSeq.fdseq"/></Relationships>`,
+    ),
+    'FixedDocSeq.fdseq': strToU8(
+      `<FixedDocumentSequence xmlns="${ns}"><DocumentReference Source="Documents/1/FixedDoc.fdoc"/></FixedDocumentSequence>`,
+    ),
+    'Documents/1/FixedDoc.fdoc': strToU8(
+      `<FixedDocument xmlns="${ns}">${pages.map((_, i) => `<PageContent Source="Pages/${i + 1}.fpage"/>`).join('')}</FixedDocument>`,
+    ),
+  }
+  pages.forEach((lines, i) => {
+    const glyphs = lines
+      .map(
+        (text, n) =>
+          `<Glyphs Fill="#FF000000" FontRenderingEmSize="12" OriginX="96" OriginY="${100 + n * 20}" UnicodeString="${text}"/>`,
+      )
+      .join('')
+    files[`Documents/1/Pages/${i + 1}.fpage`] = strToU8(
+      `<FixedPage xmlns="${ns}" Width="816" Height="1056">${glyphs}</FixedPage>`,
+    )
+  })
+  return zipSync(files)
+}
+
+/** an ASCII DXF: two layers, a line, a circle and two texts */
+const DXF = [
+  [0, 'SECTION'],
+  [2, 'HEADER'],
+  [9, '$ACADVER'],
+  [1, 'AC1015'],
+  [9, '$INSUNITS'],
+  [70, 4],
+  [0, 'ENDSEC'],
+  [0, 'SECTION'],
+  [2, 'TABLES'],
+  [0, 'TABLE'],
+  [2, 'LAYER'],
+  [0, 'LAYER'],
+  [2, 'WALLS'],
+  [70, 0],
+  [62, 1],
+  [0, 'LAYER'],
+  [2, 'NOTES'],
+  [70, 0],
+  [62, 3],
+  [0, 'ENDTAB'],
+  [0, 'ENDSEC'],
+  [0, 'SECTION'],
+  [2, 'ENTITIES'],
+  [0, 'LINE'],
+  [8, 'WALLS'],
+  [10, 0],
+  [20, 0],
+  [11, 100],
+  [21, 50],
+  [0, 'CIRCLE'],
+  [8, 'WALLS'],
+  [10, 50],
+  [20, 25],
+  [40, 10],
+  [0, 'TEXT'],
+  [8, 'NOTES'],
+  [10, 10],
+  [20, 20],
+  [40, 5],
+  [1, 'Kitchen'],
+  [0, 'TEXT'],
+  [8, 'NOTES'],
+  [10, 60],
+  [20, 20],
+  [40, 5],
+  [1, 'Hall'],
+  [0, 'ENDSEC'],
+  [0, 'EOF'],
+]
+  .map(([code, value]) => `${code}\n${value}\n`)
+  .join('')
 
 const long = Array.from({ length: 400 }, (_, i) => `<p>Line ${i} of the long chapter.</p>`).join('')
 
@@ -351,6 +436,60 @@ describe('viewer read tools', () => {
   })
 })
 
+describe('Beta viewer read tools', () => {
+  it("paged_read gives the pages and a page's text of a DjVu and an XPS file", async () => {
+    const djvu = file('scan.djvu', readFileSync(DJVU))
+    const info = (await ok('paged_read', { file: djvu })).detail
+    expect(info).toMatchObject({ format: 'DjVu', pages: 2, hasText: true, part: 'page:1' })
+    expect(info.pageSizes).toEqual([
+      { pages: '1', width: 0.52, height: 0.31 },
+      { pages: '2', width: 0.31, height: 0.52 },
+    ])
+    expect(info.text).toBe('HELLO WORLD.\nAGAIN')
+    const second = (await ok('paged_read', { file: djvu, part: 'page:2' })).detail
+    expect(second.text).toBe('')
+
+    const xps = file('report.xps', sampleXps([['Title page'], ['Second', 'page text']]))
+    const pages = (await ok('paged_read', { file: xps, part: 'info' })).detail
+    expect(pages.data[0]).toMatchObject({ format: 'XPS', pages: 2, hasText: true })
+    const page = (await ok('paged_read', { file: xps, part: 'page:2', limit: 6 })).detail
+    expect(page.text).toBe('Second')
+    expect(page.next).toBe(6)
+    const missing = await call('paged_read', { file: xps, part: 'page:9' })
+    expect(missing.isError).toBe(true)
+    expect(missing.json().message).toContain('no page 9')
+    const indirect = await call('paged_read', {
+      file: file(
+        'indirect.djvu',
+        readFileSync(join(REPO, 'packages/djvu/tests/fixtures/indirect.djvu')),
+      ),
+    })
+    expect(indirect.json()).toMatchObject({ error: 'unsupported' })
+    expect(indirect.json().message).toContain('other files')
+  })
+
+  it('cad_read gives the layers and texts of a DXF', async () => {
+    const path = file('plan.dxf', DXF)
+    const detail = (await ok('cad_read', { file: path })).detail
+    expect(detail).toMatchObject({ format: 'DXF', release: '2000', layers: 2, texts: 2 })
+    expect(detail.data).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'WALLS', color: '#ff0000', visible: true }),
+        expect.objectContaining({ name: 'NOTES', color: '#00ff00' }),
+      ]),
+    )
+    const texts = (await ok('cad_read', { file: path, part: 'texts' })).detail
+    expect(texts.data).toEqual([
+      expect.objectContaining({ text: 'Kitchen', layer: 'NOTES', x: 10, y: 20 }),
+      expect.objectContaining({ text: 'Hall', layer: 'NOTES', x: 60, y: 20 }),
+    ])
+    const next = (await ok('cad_read', { file: path, part: 'texts', offset: 1 })).detail
+    expect(next.data.map((t: { text: string }) => t.text)).toEqual(['Hall'])
+    const bad = await call('cad_read', { file: file('bad.dxf', 'not a drawing') })
+    expect(bad.isError).toBe(true)
+  })
+})
+
 describe('viewer conversions', () => {
   it('convert makes an AZW3 from an EPUB', async () => {
     const epub = file('kindle.epub', writeEpub(sampleBook()))
@@ -383,6 +522,14 @@ describe('viewer conversions', () => {
       readFileSync((await ok('convert', { file: tgz, to: 'zip' })).output_path),
     )
     expect(new TextDecoder().decode(zipped['a.txt'])).toBe('alpha')
+  })
+
+  it('convert makes an SVG from a DXF', async () => {
+    const result = await ok('convert', { file: file('plan.dxf', DXF), to: 'svg' })
+    const svg = readFileSync(result.output_path, 'utf8')
+    expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true)
+    expect(svg).toContain('Kitchen')
+    expect(result.detail.layers).toBe(2)
   })
 
   it('convert to ZIP leaves out an entry it cannot unpack and warns', async () => {
@@ -429,6 +576,8 @@ describe('viewer conversions', () => {
       'calendar_read',
       'archive_list',
       'font_info',
+      'paged_read',
+      'cad_read',
     ])
       expect(r.text).toContain(tool)
     expect(r.text).not.toMatch(/`gladoffice /)

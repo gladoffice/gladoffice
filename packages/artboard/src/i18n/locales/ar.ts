@@ -2611,6 +2611,17 @@ export default {
   Mute: 'كتم الصوت',
   'Split at the playhead': 'تقسيم عند رأس التشغيل',
   'Split at the playhead (S)': 'تقسيم عند رأس التشغيل (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'استيراد DESIGN.md…',
+  'Applied {name}: {parts}': 'تم تطبيق {name}: {parts}',
+  'colors|DESIGN.md import': 'الألوان',
+  'fonts|DESIGN.md import': 'الخطوط',
+  'corners|DESIGN.md import': 'الزوايا',
+  '{family} not available: kept {current}': '{family} غير متوفر: تم الإبقاء على {current}',
+  'text color adjusted for contrast|DESIGN.md import': 'تم ضبط لون النص وفق التباين',
+  'This DESIGN.md has no color tokens.': 'لا يحتوي ملف DESIGN.md هذا على قيم ألوان.',
+  'The DESIGN.md could not be applied.': 'تعذّر تطبيق ملف DESIGN.md.',
+  'From DESIGN.md': 'من DESIGN.md',
   '{name} (edited)': '{name} (تم تحريره)',
   'Edit in the Audio editor': 'التحرير في محرر الصوت',
 } satisfies Record<MessageKey, string>

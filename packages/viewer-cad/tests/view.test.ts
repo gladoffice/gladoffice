@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: Apache-2.0
+// The CAD view (docs/spec/viewers.md, CAD drawing › View).
+import { flushSync, mount, unmount } from 'svelte'
+import { afterEach, describe, expect, it } from 'vitest'
+import CadActions from '../src/CadActions.svelte'
+import CadView from '../src/CadView.svelte'
+import { CadController } from '../src/controller.svelte'
+import { en } from '../src/locales/en'
+import { parseDxf } from '../src/parse'
+import { paddedExtent } from '../src/svg'
+import { ascii, dxfGroups, line } from './fixtures'
+
+const cleanups: (() => void)[] = []
+afterEach(() => cleanups.splice(0).forEach((cleanup) => cleanup()))
+
+async function setup() {
+  const drawing = await parseDxf(
+    ascii(
+      dxfGroups({
+        layers: [
+          [
+            [2, 'Walls'],
+            [62, 1],
+            [70, 0],
+          ],
+          [
+            [2, 'Notes'],
+            [62, 2],
+            [70, 0],
+          ],
+        ],
+        entities: [line(0, 0, 100, 50, [[8, 'Walls']]), line(0, 0, 10, 10, [[8, 'Notes']])],
+      }),
+    ),
+  )
+  const view = new CadController(drawing)
+  const ui = { strings: en, lang: 'en' as const }
+  const target = document.body.appendChild(document.createElement('div'))
+  const actions = document.body.appendChild(document.createElement('div'))
+  const apps = [
+    mount(CadView, { target, props: { ui, view } }),
+    mount(CadActions, { target: actions, props: { ui, view } }),
+  ]
+  cleanups.push(() => {
+    apps.forEach((app) => void unmount(app))
+    target.remove()
+    actions.remove()
+  })
+  view.resize(400, 300)
+  flushSync()
+  return { drawing, view, target, actions }
+}
+
+describe('view', () => {
+  it('the wheel zooms about the pointer', async () => {
+    const { view, target } = await setup()
+    const before = view.toDrawing(120, 80)
+    const scale = view.scale
+    const host = target.querySelector<HTMLElement>('[data-cad-view]')!
+    const wheel = new WheelEvent('wheel', {
+      deltaY: -200,
+      clientX: 120,
+      clientY: 80,
+      cancelable: true,
+    })
+    host.dispatchEvent(wheel)
+    flushSync()
+    expect(wheel.defaultPrevented).toBe(true)
+    expect(view.scale).toBeGreaterThan(scale)
+    const after = view.toDrawing(120, 80)
+    expect(after[0]).toBeCloseTo(before[0], 9)
+    expect(after[1]).toBeCloseTo(before[1], 9)
+    expect(target.querySelector('[data-cad-transform]')!.getAttribute('transform')).toBe(
+      `matrix(${view.scale} 0 0 ${view.scale} ${view.x} ${view.y})`,
+    )
+  })
+
+  it('Fit shows the whole extent', async () => {
+    const { drawing, view, actions } = await setup()
+    view.zoomBy(6, 30, 30)
+    view.panBy(500, -200)
+    actions.querySelector<HTMLButtonElement>('[data-cad-fit]')!.click()
+    flushSync()
+    const [x, y, w, h] = paddedExtent(drawing)
+    const screen = (px: number, py: number) => [px * view.scale + view.x, -py * view.scale + view.y]
+    const [left, top] = screen(x, y + h)
+    const [right, bottom] = screen(x + w, y)
+    for (const n of [left, right]) expect(n).toBeGreaterThanOrEqual(-1e-9)
+    for (const n of [left, right]) expect(n).toBeLessThanOrEqual(400 + 1e-9)
+    for (const n of [top, bottom]) expect(n).toBeGreaterThanOrEqual(-1e-9)
+    for (const n of [top, bottom]) expect(n).toBeLessThanOrEqual(300 + 1e-9)
+    // the wider side fills the view
+    expect(right! - left!).toBeCloseTo(400, 6)
+    // and `0` fits too
+    view.zoomBy(3)
+    const host = document.querySelector<HTMLElement>('[data-cad-view]')!
+    host.dispatchEvent(new KeyboardEvent('keydown', { key: '0', bubbles: true }))
+    expect(view.scale).toBeCloseTo(400 / w, 9)
+  })
+
+  it('unticking a layer hides its entities', async () => {
+    const { target, actions } = await setup()
+    const group = (index: number) => target.querySelector(`g[data-layer="${index}"]`)!
+    expect(group(1).getAttribute('display')).toBeNull()
+    actions.querySelector<HTMLButtonElement>('[data-cad-layers]')!.click()
+    flushSync()
+    const boxes = actions.querySelectorAll<HTMLInputElement>('[data-cad-layer]')
+    expect([...actions.querySelectorAll('.ca-name')].map((n) => n.textContent)).toEqual([
+      'Walls',
+      'Notes',
+    ])
+    expect([...boxes].map((box) => box.checked)).toEqual([true, true])
+    boxes[1]!.click()
+    flushSync()
+    expect(group(1).getAttribute('display')).toBe('none')
+    expect(group(0).getAttribute('display')).toBeNull()
+    // the ground button draws again; the layer stays hidden
+    actions.querySelector<HTMLButtonElement>('[data-cad-ground]')!.click()
+    flushSync()
+    expect(actions.querySelector('[data-cad-ground]')!.textContent).toContain('Dark background')
+    expect(group(1).getAttribute('display')).toBe('none')
+  })
+})

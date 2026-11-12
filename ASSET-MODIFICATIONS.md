@@ -35,6 +35,7 @@ the project's own mark, provided by the owner.
 - Music: Lucide `music` (ISC, lucide-static 1.41.0), vendored the same way.
 - SVG: Lucide `pen-tool` (ISC, lucide 1.53.0), vendored the same way.
 - Video: Lucide `clapperboard` (ISC, lucide 1.53.0), vendored the same way.
+- The DjVu & XPS and CAD drawing viewers' tiles: Lucide `book-copy` and `drafting-compass` (ISC, lucide 1.53.0), vendored the same way.
 - The tab's speaker while a document plays: Lucide `volume-2` (ISC, lucide 1.53.0), vendored the same way.
 - The style pages' table-of-contents button: Lucide `list` (ISC, lucide 1.53.0), vendored the same way.
 - The Install dialog's offline marks: Lucide `check` and `cloud-check` (ISC, lucide 1.53.0), vendored the same way.
@@ -725,3 +726,15 @@ converts each one, and changes nothing else:
   Furniture Kit, 0.4 for the Food Kit), so they come near real size in metres.
 - Poly Haven models are taken at their 1k texture resolution, as the API serves them.
 - Thumbnails (`files/thumbs/<id>.webp`, 256 px) are our own renders of the GLBs.
+
+## DjVu test fixtures (packages/djvu/tests/fixtures)
+
+Small DjVu files and reference bitmaps made by GladOffice on 2026-11-12 with
+`packages/djvu/tools/make-fixtures.ts`, which documents every step. The pictures are our own,
+drawn in code (`packages/djvu/tests/pictures.ts`: a bitmap font, shapes and gradients), and Apache-2.0.
+DjVuLibre 3.5.29's command-line programs (GPL; the Ubuntu packages djvulibre-bin and
+libdjvulibre21, unpacked without root and run as programs only, never read, linked or shipped)
+encoded them (`c44`, `cjb2`, `djvumake`, `djvused`, `djvm`, `djvmcvt`, `bzz`) and rendered the
+reference bitmaps (`ddjvu`; the larger ones BZZ-packed with `bzz`). The shared-dictionary
+document is encoded by our own fixture encoder (`packages/djvu/tools/jb2-encoder.ts`) and
+rendered by `ddjvu` like the others. No third-party content is in the files.

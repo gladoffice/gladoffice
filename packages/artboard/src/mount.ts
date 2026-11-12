@@ -75,6 +75,14 @@ const pptxType = (name: string) => PPTX_TYPES[name.split('.').pop()!.toLowerCase
 const legacyPresentation = (file: OfficeFile) =>
   /\.(ppt|odp|key)$/i.exec(file.name)?.[1]!.toLowerCase() as 'ppt' | 'odp' | 'key' | undefined
 
+/**
+ * Visio and Publisher, which open as a new design through the office converter
+ * (docs/spec/viewers.md, More formats): the drawing comes back as a presentation
+ */
+type DrawingFormat = 'vsdx' | 'vsd' | 'pub'
+const drawingFormat = (file: OfficeFile) =>
+  /\.(vsdx|vsd|pub)$/i.exec(file.name)?.[1]!.toLowerCase() as DrawingFormat | undefined
+
 /** The office converter cannot run here: not deployed, or the page is not isolated. */
 export class ConverterUnavailable extends Error {
   constructor(options?: ErrorOptions) {
@@ -118,7 +126,7 @@ export interface ArtboardEditorContext extends EditorContext {
    */
   convertToPptx?: (
     bytes: Uint8Array,
-    from: 'ppt' | 'odp' | 'key',
+    from: 'ppt' | 'odp' | 'key' | DrawingFormat,
     options: { signal?: AbortSignal; onProgress?: ConversionProgress['update'] },
   ) => Promise<Uint8Array>
   /** whether the office converter can write `to` here (the island asks it) */
@@ -212,6 +220,8 @@ async function openDocument(
   convertible: ConvertedFormat[]
 }> {
   let file = context.file
+  const drawing = file && drawingFormat(file)
+  if (file && drawing) return openDrawing(context, container, language, file, drawing)
   const legacy = file && legacyPresentation(file)
   // the formats Save as type lists besides .pptx, asked while the deck opens
   const probing = file && (legacy || isPptx(file)) ? writableFormats(context) : undefined
@@ -236,11 +246,7 @@ async function openDocument(
     if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
     const name = file.name.replace(/\.\w+$/, '')
     const [pptx, convertible] = await Promise.all([
-      context.fromPptx(file.bytes, name).catch((error: unknown) => {
-        if (!(error instanceof Error && error.name === 'PartTooLargeError')) throw error
-        const { limit } = error as Error & { limit: number }
-        throw new Error(t(PART_TOO_LARGE, { limit: limit / 1024 / 1024 }), { cause: error })
-      }),
+      context.fromPptx(file.bytes, name).catch(partTooLarge),
       probing ?? Promise.resolve([]),
     ])
     context.onImportReport?.(pptx.report)
@@ -258,6 +264,45 @@ async function openDocument(
     return { doc, convertible: [] }
   }
   return { doc: await openDesign(context), convertible: [] }
+}
+
+/** a part over the limit, said in the interface language */
+function partTooLarge(error: unknown): never {
+  if (!(error instanceof Error && error.name === 'PartTooLargeError')) throw error
+  const { limit } = error as Error & { limit: number }
+  throw new Error(t(PART_TOO_LARGE, { limit: limit / 1024 / 1024 }), { cause: error })
+}
+
+/**
+ * A Visio drawing or Publisher file as a new design (docs/spec/viewers.md, More formats):
+ * the converter turns it into a presentation, one slide per page at the slide size, which
+ * opens as a design, never a deck, and saves as a new .glad (the original stays).
+ */
+async function openDrawing(
+  context: ArtboardEditorContext,
+  container: HTMLElement,
+  language: Promise<void>,
+  file: OfficeFile,
+  format: DrawingFormat,
+): Promise<{ doc: ArtboardDocument; file: OfficeFile; convertible: ConvertedFormat[] }> {
+  await language
+  const bytes = await convertPresentation(context, container, file.bytes, format)
+  if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
+  const name = file.name.replace(/\.\w+$/, '')
+  const { doc, report } = await context.fromPptx(bytes, name).catch(partTooLarge)
+  context.onImportReport?.(report)
+  doc.kind = 'design'
+  return {
+    doc,
+    file: {
+      id: crypto.randomUUID(),
+      name: gladofficeFileName(name),
+      bytes: new Uint8Array(),
+      mimeType: GLADOFFICE_MIME,
+      lastModified: Date.now(),
+    },
+    convertible: [],
+  }
 }
 
 const ZIP_MIME = 'application/zip'
@@ -306,7 +351,7 @@ async function convertPresentation(
   context: ArtboardEditorContext,
   container: HTMLElement,
   bytes: Uint8Array,
-  from: 'ppt' | 'odp' | 'key',
+  from: 'ppt' | 'odp' | 'key' | DrawingFormat,
 ): Promise<Uint8Array> {
   if (!context.convertToPptx) throw new Error(t(CONVERTER_UNAVAILABLE))
   const operation = new AbortController()

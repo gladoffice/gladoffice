@@ -251,6 +251,8 @@ echo '[{"op":"setFill","page":0,"fill":"#101820"},{"op":"addElement","page":0,"e
 gladoffice design check launch.glad --json
 ```
 
+A project that keeps a DESIGN.md (its design-system file) starts in its colours, fonts and corners with `--design-md DESIGN.md` on `design create` and `create --type pptx|docx`; an open file takes it with the `importDesignMd {markdown}` op. Only the file's tokens are read.
+
 A one-line fix in a source file:
 
 ```

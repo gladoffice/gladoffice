@@ -940,4 +940,10 @@ export const ar = {
   ribbon3dEdit: 'تحرير في محرر ثلاثي الأبعاد',
   ribbon3dDone: 'تم',
   ribbon3dImportFailed: 'تعذر استيراد {name}',
+  // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
+  importDesignMd: 'استيراد DESIGN.md…',
+  designMdApplied:
+    'تم تطبيق {name}: ألوان النسق والخطوط وأحجام العناوين؛ تُكتب في المستند عند الحفظ',
+  designMdFontMissing: '{family} غير متوفر: تم الإبقاء على {current}',
+  designMdNoTokens: 'لا يحتوي ملف DESIGN.md هذا على قيم ألوان.',
 } satisfies Record<keyof typeof zh, string>

@@ -78,6 +78,8 @@ export default {
   label_video: 'فيديو',
   label_model: 'نموذج ثلاثي الأبعاد',
   label_hex: 'Hex',
+  label_paged: 'DjVu وXPS',
+  label_cad: 'رسم CAD',
   looksLike: 'يبدو أن {name} ملف {format}؛ فُتح باستخدام {app}',
   label_viewers: 'عارضات أخرى',
   description_viewers:
@@ -157,6 +159,7 @@ export default {
   saveFormat_glb: 'نموذج ثلاثي الأبعاد glTF ثنائي (.glb)',
   saveFormat_obj: 'نموذج ثلاثي الأبعاد Wavefront OBJ (.obj)',
   saveFormat_stl: 'نموذج ثلاثي الأبعاد STL (.stl)',
+  saveFormat_svg: 'صورة SVG (.svg)',
   saveFormat_wav: 'صوت WAV، 16 بت (.wav)',
   saveFormat_wav24: 'صوت WAV، 24 بت (.wav)',
   saveFormat_mp3: 'صوت MP3 (.mp3)',
