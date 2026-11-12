@@ -604,18 +604,25 @@ const decoderFile =
 const model3dLazyModule =
   /node_modules\/three\/|packages\/scene3d-core\/src\/|packages\/artboard\/src\/model3d\/(?:draw|live|insert|linked)\.ts$/
 
-/** Errors for any lazy part of the 3D model element in the shell or a design kind's first open */
+/** core's plain-number parts of a 3D model on a page, eager in Docs, Design and Slides (docs-model3d.md) */
+const model3dEagerModule = /packages\/scene3d-core\/src\/embed\/(?:camera|glb|index)\.ts$/
+
+/** Errors for any lazy part of the 3D model element in the shell or a design kind's or Docs' first open */
 export function model3dLazyErrors(report) {
   const errors = []
   const opens = [
     ['the initial shell', (report.initialJavaScript ?? []).map(({ file }) => file)],
     ['design', report.firstOpen?.design ?? []],
     ['slides', report.firstOpen?.slides ?? []],
+    ['docs', report.firstOpen?.docs ?? []],
   ]
   for (const [where, files] of opens)
     for (const file of new Set(files))
       for (const id of report.modules?.[file] ?? [])
-        if (model3dLazyModule.test(id.replaceAll('\\', '/')))
+        if (
+          model3dLazyModule.test(id.replaceAll('\\', '/')) &&
+          !model3dEagerModule.test(id.replaceAll('\\', '/'))
+        )
           errors.push(`A part of the 3D model element loaded on use entered ${where}: ${id}`)
   return errors
 }

@@ -9,7 +9,6 @@ import {
   glbBytes,
   MODEL3D_MIME,
   orbitEye,
-  orbitOf,
   posterKey,
   uid,
   type Model3dElement,
@@ -23,12 +22,14 @@ import {
 import { toBase64 } from '@gladoffice/platform/base64'
 import {
   nextMediaPath,
+  SDK_AMBIENT,
+  SDK_LIGHTS,
   writeModel3d,
   type Model3d,
   type Model3dCamera as Am3dCamera,
   type Vec3,
 } from './model3d'
-import { am3dCameraToThree, am3dModelMatrix, threeCameraToAm3d } from './model3d-camera'
+import { am3dModelMatrix, orbitOfAm3d, threeCameraToAm3d } from './model3d-camera'
 import type { LoadImage } from './export'
 import { emu } from './units'
 
@@ -46,17 +47,6 @@ interface PptxRecord {
   spPrExtra?: string
   attrSrcUrl?: string
   extLst?: string
-}
-
-/** an am3d camera as an orbit camera (+Y up); an orthographic one as 45° showing the same height */
-function orbitOfAm3d(camera: Am3dCamera, frame: { cx: number; cy: number }) {
-  const three = am3dCameraToThree(camera, frame)
-  if (three.type === 'perspective') return orbitOf(three.position, three.target, three.fov ?? 45)
-  const d = three.position.map((v, k) => v - three.target[k]!) as Vec3
-  const length = Math.hypot(...d) || 1
-  const distance = (three.height ?? 1) / 2 / Math.tan((22.5 * Math.PI) / 180)
-  const eye = three.target.map((v, k) => v + (d[k]! / length) * distance) as Vec3
-  return orbitOf(eye, three.target, 45)
 }
 
 /** An imported 3D model block as a 3D model element in `box` (px); its poster the file's picture. */
@@ -100,38 +90,6 @@ export function model3dElementOf(
   }
   return el
 }
-
-/**
- * The lighting of a new 3D model: the ambient light and the three point lights of
- * Microsoft's Open XML SDK sample (unverified as PowerPoint's own default).
- */
-const SDK_AMBIENT: NonNullable<Model3d['ambientLight']> = {
-  color: { type: 'scrgb', r: 50000, g: 50000, b: 50000 },
-  illuminance: { n: 500000, d: 1000000 },
-}
-const SDK_LIGHTS: Model3d['lights'] = [
-  {
-    type: 'point',
-    color: { type: 'scrgb', r: 100000, g: 75000, b: 50000 },
-    intensity: { n: 9765625, d: 1000000 },
-    pos: [21959998, 70920001, 16344003],
-    rad: 0,
-  },
-  {
-    type: 'point',
-    color: { type: 'scrgb', r: 40000, g: 60000, b: 95000 },
-    intensity: { n: 12250000, d: 1000000 },
-    pos: [-37964106, 51130435, 57631972],
-    rad: 0,
-  },
-  {
-    type: 'point',
-    color: { type: 'scrgb', r: 86837, g: 72700, b: 100000 },
-    intensity: { n: 3125000, d: 1000000 },
-    pos: [-37739122, 58056624, -34769649],
-    rad: 0,
-  },
-]
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 

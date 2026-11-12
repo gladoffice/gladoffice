@@ -287,7 +287,9 @@ describe('3D models', () => {
 
   it('the model3d modules are imported only on use', () => {
     const root = join(__dirname, '..')
-    const lazy = /^(three|@gladoffice\/scene3d-core)|^model3d\/(draw|live|insert|linked)(\.ts)?$/
+    // core's `./embed` is plain numbers (docs/spec/docs-model3d.md, Shared code)
+    const lazy =
+      /^(three|@gladoffice\/scene3d-core(?!\/embed$))|^model3d\/(draw|live|insert|linked)(\.ts)?$/
     const allowed = new Set(['model3d/draw.ts', 'model3d/live.ts', 'model3d/insert.ts'])
     const files: string[] = []
     const walk = (dir: string) => {

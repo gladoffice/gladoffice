@@ -1378,6 +1378,13 @@ test("three.js and the 3D model element's lazy parts stay out of Design's and Sl
         '/r/packages/artboard/src/model3d/Model3dBody.svelte',
         '/r/packages/artboard/src/model3d/camera.ts',
         '/r/packages/artboard/src/model3d/poster.ts',
+        // core's plain-number parts are eager (docs-model3d.md, Laziness and budgets)
+        '/r/packages/scene3d-core/src/embed/camera.ts',
+        '/r/packages/scene3d-core/src/embed/glb.ts',
+      ],
+      'assets/docs.js': [
+        '/r/packages/docs-core/src/editor/extensions.ts',
+        '/r/packages/scene3d-core/src/embed/camera.ts',
       ],
       'assets/draw.js': [
         '/r/packages/artboard/src/model3d/draw.ts',
@@ -1386,13 +1393,17 @@ test("three.js and the 3D model element's lazy parts stay out of Design's and Sl
       ],
       'assets/live.js': ['/r/packages/artboard/src/model3d/live.ts'],
     },
-    firstOpen: { design: ['assets/artboard.js'], slides: ['assets/artboard.js'] },
+    firstOpen: {
+      design: ['assets/artboard.js'],
+      slides: ['assets/artboard.js'],
+      docs: ['assets/docs.js'],
+    },
   }
   assert.deepEqual(model3dLazyErrors(report), [])
-  for (const kind of ['design', 'slides']) {
+  for (const kind of ['design', 'slides', 'docs']) {
     const errors = model3dLazyErrors({
       ...report,
-      firstOpen: { ...report.firstOpen, [kind]: ['assets/artboard.js', 'assets/draw.js'] },
+      firstOpen: { ...report.firstOpen, [kind]: [...report.firstOpen[kind], 'assets/draw.js'] },
     })
     assert.equal(errors.length, 3)
     assert.match(errors.join(), new RegExp(`entered ${kind}: .*three\\.module\\.js`))
