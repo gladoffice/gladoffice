@@ -21,7 +21,7 @@ import { tempDir } from './helpers'
 
 const REPO = resolve(__dirname, '../../..')
 const SKILL = readFileSync(join(REPO, 'skills/gladoffice/SKILL.md'), 'utf8')
-const DOMAINS: GuideDomain[] = ['docs', 'sheets', 'slides', 'design', 'text', 'music']
+const DOMAINS: GuideDomain[] = ['docs', 'sheets', 'slides', 'design', 'text', 'music', 'image']
 
 /** A word shaped like a tool name (as in mcp-wording.test.ts). */
 const TOOLISH =

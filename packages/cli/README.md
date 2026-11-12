@@ -86,6 +86,8 @@ gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [-
 gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--voice 1] --json   # chord suggestions, nothing written
 gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--sort popularity] [--limit 5] [--lang fr]
 gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a library piece (repository checkout or GLADOFFICE_MUSIC_LIBRARY)
+gladoffice image read photo.png [--section layers|selection|history|pixels]   # the picture as the picture editor's AI reads it (PNG, PSD, TIFF, TGA)
+gladoffice image apply photo.png --ops ops.json [--out edited.psd]   # its ops (`gladoffice guide image`) as one batch
 gladoffice convert song.gladmusic --to musicxml|mid|abc      # and score.musicxml|.mxl|.mid|.abc --to gladmusic
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]

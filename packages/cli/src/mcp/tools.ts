@@ -670,6 +670,36 @@ export const TOOLS: ToolSpec[] = [
     ],
   },
   {
+    name: 'image_read',
+    command: 'image',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'A picture (PNG, PSD, TIFF, TGA) as text: size, layers top first with their index from the bottom, the selection and history; section pixels: the main colours.',
+    positionals: [{ key: 'file', description: 'path of the picture' }],
+    options: [{ key: 'section', choices: ['layers', 'selection', 'history', 'pixels'] }],
+  },
+  {
+    name: 'image_apply',
+    command: 'image',
+    verb: 'apply',
+    description:
+      'Edit a picture with a batch of ops, advertised by name: read guide("image", <group>) for their fields first. Atomic: a rejected op comes back with its index, reason and usage. Ops needing a browser or a model are refused here.',
+    positionals: [{ key: 'file', description: 'path of the picture' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'image-ops',
+        description: 'JSON array of image ops',
+        required: true,
+      },
+      'dry-run',
+      'out',
+      'force',
+    ],
+  },
+  {
     name: 'music_check',
     command: 'music',
     verb: 'check',
@@ -799,9 +829,9 @@ export const TOOLS: ToolSpec[] = [
     plainText: true,
     fixed: ['--surface', 'mcp'],
     description:
-      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text") or guide("music") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck. Also gladoffice://guide/* resources.',
+      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text"), guide("music") or guide("image") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck. Also gladoffice://guide/* resources.',
     positionals: [
-      { key: 'domain', description: 'slides | docs | sheets | design | text | music' },
+      { key: 'domain', description: 'slides | docs | sheets | design | text | music | image' },
       {
         key: 'topic',
         description: 'a group, an op name, for slides: design | spec, for design: design | check',

@@ -26,7 +26,7 @@ import { createBriefs } from '../../../../apps/web/src/stylepick-brief'
 import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
 
-const DOMAINS: readonly GuideDomain[] = ['slides', 'docs', 'sheets', 'design', 'text', 'music']
+const DOMAINS: readonly GuideDomain[] = ['slides', 'docs', 'sheets', 'design', 'text', 'music', 'image']
 
 /**
  * Every op reference is generated from the definition the executor validates against (the pptx-ops
@@ -56,11 +56,11 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   if (!isDomain(domain)) {
     throw new CliError(
       EXIT.usage,
-      'guides available for: slides, docs, sheets, design, text, music',
-      { usage: 'gladoffice guide slides|docs|sheets|design|text|music' },
+      'guides available for: slides, docs, sheets, design, text, music, image',
+      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|image' },
       {
         reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
-        suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music`',
+        suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music|image`',
       },
     )
   }
@@ -134,6 +134,10 @@ async function load(
   if (domain === 'design') return { catalog: designOpCatalog(), text: designGuideText }
   if (domain === 'text') return { catalog: textOpCatalog(), text: () => textGuideText() }
   if (domain === 'music') return { catalog: musicOpCatalog(), text: musicGuideText }
+  if (domain === 'image') {
+    const { imageOpCatalog, imageGuideText } = await import('../formats/image')
+    return { catalog: await imageOpCatalog(), text: imageGuideText }
+  }
   if (domain === 'docs') {
     const { catalog, htmlRules } = await docsCatalog()
     return { catalog, text: (group) => docsGuideText(catalog, htmlRules, group) }

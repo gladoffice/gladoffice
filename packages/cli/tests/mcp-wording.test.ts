@@ -45,7 +45,7 @@ const GUIDES: [string, string?][] = [
 const inApp = (text: string) =>
   IN_APP_TOOLS.filter((name) => new RegExp(`\\b${name}\\b`).test(text))
 
-const DOMAINS: GuideDomain[] = ['docs', 'sheets', 'slides', 'design', 'text', 'music']
+const DOMAINS: GuideDomain[] = ['docs', 'sheets', 'slides', 'design', 'text', 'music', 'image']
 
 /** A gladoffice command named in prose (a URI such as gladoffice://guide/… is not one). */
 const COMMAND =
