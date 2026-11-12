@@ -110,7 +110,7 @@
     },
     {
       "q": "Can I change the tempo before I export?",
-      "a": "Yes. Set the tempo in the transport's BPM field or in **Song settings**; the MP3 follows it.",
+      "a": "Yes. Set the tempo in the transport's BPM field, or add a tempo change at a bar in **Song settings**; the MP3 follows it.",
       "src": [
         "docs/spec/music.md › Editor",
         "docs/spec/music.md › Song settings: key, time, pickup and tempo"

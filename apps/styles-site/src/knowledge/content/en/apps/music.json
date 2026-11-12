@@ -107,7 +107,7 @@
     {
       "glyph": "arrow-up-down",
       "title": "Transpose and change the key",
-      "text": "**Transpose** moves the whole song or the selection by any interval up to an octave. Song settings change the key, time signature, pickup and tempo, also from a given bar on.",
+      "text": "**Transpose** moves the whole song or the selection by any interval up to an octave. Song settings change the key, time signature and pickup, and add key, time and tempo changes at a given bar.",
       "src": [
         "docs/spec/music.md › Transpose",
         "docs/spec/music.md › Song settings: key, time, pickup and tempo"

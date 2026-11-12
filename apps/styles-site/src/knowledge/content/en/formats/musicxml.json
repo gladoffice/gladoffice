@@ -164,7 +164,7 @@
     },
     {
       "q": "Will the score look the same as in my notation program?",
-      "a": "The notes will be the same, but not the page. GladOffice ignores the file's layout, system breaks, stem directions and clefs, and lays the score out itself. Notes are spelled from the key, so an enharmonic spelling such as G flat in a sharp key may show as F sharp.",
+      "a": "The notes will be the same, but not the page. GladOffice ignores the file's layout, system breaks, stem directions and clefs, and lays the score out itself. Notes are spelled from the key, so an enharmonic spelling such as G flat in a sharp key shows as F sharp.",
       "src": [
         "docs/spec/music.md › MusicXML",
         "packages/music-core/src/theory.ts spell"

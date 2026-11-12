@@ -85,7 +85,7 @@
   ],
   "changes": [
     {
-      "text": "Notes are spelled from the key, so an enharmonic spelling such as G flat in a sharp key may come out as F sharp.",
+      "text": "Notes are spelled from the key, so an enharmonic spelling such as G flat in a sharp key comes out as F sharp.",
       "src": [
         "packages/music-core/src/interchange/abc-export.ts spell",
         "packages/music-core/src/theory.ts spell"
