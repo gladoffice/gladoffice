@@ -17,7 +17,7 @@ import { copyPages } from '../../utils/resize'
 import { resolveKind } from '../../export/html/kind'
 import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../../utils/take-template'
 import { docKindFor, kindFamily } from '../../utils/pages'
-import { templateMusicFor } from '../../video/template-sound'
+import { templateMusicFor } from '../../utils/template-sound'
 
 // ───────────────────────────── apply template
 

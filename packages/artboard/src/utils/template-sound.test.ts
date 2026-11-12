@@ -3,9 +3,10 @@
 // captions).
 import { describe, expect, it, vi } from 'vitest'
 import type { ArtboardDocument, AudioClip, Template } from '../types'
-import { createDocument, createPage, createText, docFromTemplate } from '../utils/factory'
-import { takeTemplate } from '../utils/take-template'
-import { renderTemplateMusic, templateMusic } from './template-sound'
+import { createDocument, createPage, createText, docFromTemplate } from './factory'
+import { takeTemplate } from './take-template'
+import { templateMusic } from './template-sound'
+import { renderTemplateMusic } from '../video/template-music'
 
 const MUSIC: AudioClip = {
   id: 'music',

@@ -44,6 +44,8 @@ import {
   SHRINK_STEPS,
   TRANSLATED_LANGS,
   applyTranslation,
+  captionCues,
+  CUE_PREFIX,
   fontsFor,
   canTurn,
   hasLanguage,
@@ -157,6 +159,20 @@ export function jobItem(key, el, targetLang) {
 /** The job item that holds the template's name; text keys always hold a `/`. */
 export const NAME_KEY = 'name'
 
+/**
+ * The job item for a caption cue: no box, it wraps at the frame (template-semantics.md,
+ * Translations, Storage).
+ */
+const cueItem = (key, cue) => ({
+  key,
+  role: 'caption',
+  text: cue.text,
+  lines: String(cue.text).split('\n').length,
+})
+
+/** Whether a job item is a caption cue (`cue:<cue id>`). */
+const isCueItem = (item) => item.key.startsWith(CUE_PREFIX)
+
 /** The job item for the template's name. */
 function nameItem(template, targetLang) {
   return {
@@ -185,14 +201,20 @@ const isI18nItem = (item) => item.key.startsWith(I18N_PREFIX)
  */
 function makeStaleJob(template, translation, sourceLang, targetLang) {
   const byKey = new Map(textElements(template).map(({ key, el }) => [key, el]))
+  const cues = new Map(captionCues(template).map(({ key, cue }) => [key, cue]))
   const items = []
   for (const { key, reason } of translation ? staleItems(template, translation) : []) {
     let item
     if (key === NAME_KEY) item = nameItem(template, targetLang)
     else if (META_KEYS.includes(key)) item = { key, text: metaSource(template, key) }
+    else if (cues.has(key)) item = cueItem(key, cues.get(key))
     else item = jobItem(key, byKey.get(key), targetLang)
     item.stale = reason
-    const previous = byKey.has(key) ? translation.texts?.[key] : translation[key]
+    const previous = byKey.has(key)
+      ? translation.texts?.[key]
+      : cues.has(key)
+        ? translation.captions?.[cues.get(key).id]
+        : translation[key]
     if (previous !== undefined)
       item.previous = Array.isArray(previous) ? previous.join('\n') : previous
     items.push(item)
@@ -225,6 +247,9 @@ export function makeJob(template, sourceLang, targetLang) {
   const items = textElements(template)
     .filter(({ el }) => hasLanguage(el.text))
     .map(({ key, el }) => jobItem(key, el, targetLang))
+  // a video template's caption cues with language, after the texts
+  for (const { key, cue } of captionCues(template))
+    if (hasLanguage(cue.text)) items.push(cueItem(key, cue))
   if (!items.length) return null
   // the template's name (the gallery's and the document's), where it has none in `lang`
   if (targetLang !== 'en' && !template.i18n?.[targetLang]?.name)
@@ -391,8 +416,10 @@ const metaValue = (key, text) =>
  */
 export function translationFromJob(job, template, families, previous = null) {
   const keys = new Set(textElements(template).map(({ key }) => key))
+  const cueIds = new Set(captionCues(template).map(({ cue }) => cue.id))
   const problems = []
   const texts = {}
+  const captions = {}
   const meta = {}
   const source = {}
   // metadata of the template's own `i18n`: written into the template (apply)
@@ -422,6 +449,15 @@ export function translationFromJob(job, template, families, previous = null) {
       source[item.key] = sourceHash(item.text)
       continue
     }
+    if (isCueItem(item)) {
+      const id = item.key.slice(CUE_PREFIX.length)
+      if (!cueIds.has(id)) problems.push(`${item.key}: no such caption cue in ${job.id}`)
+      problems.push(...itemProblems(item, job.targetLang))
+      source[item.key] = sourceHash(item.text)
+      const kept = typeof item.translation === 'string' ? keptOriginal(item, job.targetLang) : null
+      if (kept !== null && kept !== item.text) captions[id] = polish(kept, job.targetLang)
+      continue
+    }
     if (!keys.has(item.key)) problems.push(`${item.key}: no such text in ${job.id}`)
     problems.push(...itemProblems(item, job.targetLang))
     source[item.key] = sourceHash(item.text)
@@ -433,12 +469,13 @@ export function translationFromJob(job, template, families, previous = null) {
   if (job.mode === 'stale')
     return {
       problems,
-      translation: mergeStale(job, template, families, previous, texts, meta, source),
+      translation: mergeStale(job, template, families, previous, texts, meta, source, captions),
       i18n,
     }
   // every text kept as it is: `texts` stays empty, which records that it needs none
   const fonts = fontsFor(template, texts, job.targetLang, families)
   const translation = { texts }
+  if (Object.keys(captions).length) translation.captions = captions
   for (const key of META_KEYS) if (previous?.[key] !== undefined) translation[key] = previous[key]
   if (Object.keys(fonts).length) translation.fonts = fonts
   Object.assign(translation, meta)
@@ -460,12 +497,22 @@ export function translationFromJob(job, template, families, previous = null) {
  * A stale job merged into the stored translation: its texts replace or join the stored
  * ones (a text kept as it is leaves `texts`), fonts are chosen again for them only (a
  * stored font that still draws the text stays), their sizes and turns go, and their hashes are
- * recorded; every other text, font, size and the metadata stay. Keys of elements that
- * are gone are dropped. Texts, fonts and hashes follow the template's order.
+ * recorded; every other text, font, size and the metadata stay. Caption cues merge as texts
+ * do. Keys of elements and cues that are gone are dropped. Texts, cues, fonts and hashes
+ * follow the template's order.
  */
-function mergeStale(job, template, families, previous, jobTexts, meta, jobSource) {
+function mergeStale(job, template, families, previous, jobTexts, meta, jobSource, jobCaptions) {
   const order = textElements(template).map(({ key }) => key)
   const touched = new Set(job.items.map((item) => item.key))
+  // caption cues: the job's replace or join the stored ones, in the template's order
+  const cueKeys = captionCues(template).map(({ key }) => key)
+  const captions = {}
+  for (const key of cueKeys) {
+    const id = key.slice(CUE_PREFIX.length)
+    if (touched.has(key)) {
+      if (id in jobCaptions) captions[id] = jobCaptions[id]
+    } else if (typeof previous.captions?.[id] === 'string') captions[id] = previous.captions[id]
+  }
   const inOrder = (map) =>
     Object.fromEntries(order.filter((key) => key in map).map((key) => [key, map[key]]))
   const texts = {}
@@ -485,7 +532,10 @@ function mergeStale(job, template, families, previous, jobTexts, meta, jobSource
   for (const key of Object.keys(previous)) {
     if (key === 'texts') {
       out.texts = texts
+      if (!('captions' in previous) && Object.keys(captions).length) out.captions = captions
       if (!('fonts' in previous) && Object.keys(fonts).length) out.fonts = inOrder(fonts)
+    } else if (key === 'captions') {
+      if (Object.keys(captions).length) out.captions = captions
     } else if (key === 'fonts') {
       if (Object.keys(fonts).length) out.fonts = inOrder(fonts)
     } else if (key === 'sizes') {
@@ -498,6 +548,7 @@ function mergeStale(job, template, families, previous, jobTexts, meta, jobSource
   for (const key of META_KEYS) if (key in meta && !(key in out)) out[key] = meta[key]
   out.source = {
     ...inOrder(source),
+    ...Object.fromEntries(cueKeys.filter((key) => key in source).map((key) => [key, source[key]])),
     ...Object.fromEntries(
       META_KEYS.filter((key) => key in source).map((key) => [key, source[key]]),
     ),

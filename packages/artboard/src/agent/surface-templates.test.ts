@@ -11,6 +11,12 @@ import { takeTemplate } from '../utils/take-template'
 import { createArtboardAgentSurface, type Decider } from './surface'
 import { H, W, posterTemplate, rolesTemplate, siteTemplate, textsOf } from './test-deck'
 
+// a video template's library music is rendered by the editor's own path (template-music.ts)
+const music = vi.hoisted(() => ({ added: [] as unknown[] }))
+vi.mock('../components/video/template-music', () => ({
+  addTemplateMusic: async (clips: unknown[]) => void music.added.push(...clips),
+}))
+
 const sunrise = rolesTemplate('sunrise-pitch', 'Sunrise', '#ff7a00')
 const forest = rolesTemplate('forest-pitch', 'Forest', '#0b6e4f')
 const poster: Template = {
@@ -32,7 +38,36 @@ const poster: Template = {
 const jazz = posterTemplate('jazz-poster', 'Jazz poster', '#aa3300')
 const bakery = siteTemplate('bakery-site', 'Bakery website', '#7a4b00')
 const harbour = siteTemplate('harbour-site', 'Harbour website', '#003366')
-const all = [sunrise, forest, poster, jazz, bakery, harbour]
+const reel: Template = {
+  id: 'morning-reel',
+  name: 'Morning reel',
+  category: 'mobile-video',
+  tags: ['video'],
+  width: 1080,
+  height: 1920,
+  palette: ['#000000'],
+  pages: [
+    {
+      id: 'vp',
+      background: '#000000',
+      elements: [createText({ text: 'Good morning', role: 'title', time: { start: 500 } })],
+    },
+  ],
+  audio: [
+    {
+      id: 'm',
+      track: 'music',
+      src: '',
+      piece: 'game-jingles-08',
+      name: 'Jingle',
+      start: 0,
+      duration: 4000,
+    },
+    { id: 's', track: 'sfx', src: 'whoosh', name: 'Whoosh', start: 500, duration: 600 },
+  ],
+  captions: { cues: [{ id: 'c', start: 0, end: 2000, text: 'Good morning' }] },
+}
+const all = [sunrise, forest, poster, jazz, bakery, harbour, reel]
 const meta = ({ pages, ...m }: Template): TemplateMeta => ({ ...m, pageCount: pages.length })
 const library: TemplateLibrary = {
   index: all.map(meta),
@@ -293,6 +328,27 @@ describe('artboard agent template tools', () => {
     expect(typeof result.sampleText.texts[0].id).toBe('string')
     expect(result.next).toMatch(/write_content/)
     expect(result.next).toMatch(/one template/)
+  })
+
+  it("the agent's apply_template brings a video template's library music", async () => {
+    const video = createDocument({ name: 'Reel', width: 1080, height: 1920 })
+    video.kind = 'video'
+    const { begin, undo } = open(video)
+    const run = await begin('reel')
+    music.added.length = 0
+    expect(out(await run.call('apply_template', { id: 'morning-reel' }))).toMatchObject({
+      applied: true,
+      keptContent: false,
+    })
+    await run.end()
+    // the sound effect and the captions at once; the piece goes to the editor's renderer
+    expect(editor.doc.audio?.map((c) => c.src)).toEqual(['whoosh'])
+    expect(editor.doc.captions?.cues.map((c) => c.text)).toEqual(['Good morning'])
+    await vi.waitFor(() => expect(music.added).toHaveLength(1))
+    expect(music.added[0]).toMatchObject({ piece: 'game-jingles-08', src: '', start: 0 })
+    // the template is one undoable step, as before
+    await undo('reel')
+    expect(editor.doc.audio).toBeUndefined()
   })
 
   it('a second template on an untouched sample document replaces it', async () => {

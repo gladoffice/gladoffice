@@ -47,7 +47,7 @@ describe('the three.js chunk (scene3d.md, Budgets)', () => {
       '/r/packages/ui/src/color-picker.css',
       '/r/packages/ui/src/pasted-html.ts',
       '/r/packages/ui/src/shell-language.ts',
-      '/r/apps/docs/src/renderer/fonts/fonts.css',
+      '/r/packages/ui/src/fonts/office.css',
     ])
       expect(scene3dChunk(id), id).toBe('fonts')
     // never React, the shapes or the Sheets-only dropdowns

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { joinList } from '@gladoffice/i18n'
   import {
     Check,
     ChevronDown,
@@ -156,7 +157,7 @@
     if (!report.applied.includes('fonts') && missing.length) parts.push(`(${missing.join('; ')})`)
     return t('Applied {name}: {parts}', {
       name: report.name ?? 'DESIGN.md',
-      parts: parts.join(', '),
+      parts: joinList(parts, locale.current),
     })
   }
 

@@ -81,7 +81,7 @@ export default {
   label_model: 'Modèle 3D',
   label_hex: 'Hex',
   label_paged: 'DjVu et XPS',
-  label_cad: 'Dessin CAD',
+  label_cad: 'Dessin CAO',
   looksLike: '{name} ressemble à un fichier {format} ; ouvert avec {app}',
   label_viewers: 'Autres visionneuses',
   description_viewers:

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // New links (docs/spec/shell.md, New links).
 import { expect, it } from 'vitest'
-import { homeCategories, readHashRoute, viewerKinds } from '../src/file-kind'
+import { homeCategories, readHashRoute, SCENE_LIST_ROUTE, viewerKinds } from '../src/file-kind'
 import { musicPieceRoute, newCardRoute, newRoute } from '../src/new-links'
 
 const route = (hash: string) => newRoute(readHashRoute(hash))
@@ -111,4 +111,12 @@ it('a music new link may name a library piece', () => {
   // only music takes a piece; an empty one is a new song
   expect(route('#/new/doc?piece=x')).toEqual({ target: { category: 'docs' } })
   expect(route('#/new/music?piece=')).toEqual({ target: { category: 'music' } })
+})
+
+it('a 3D new link may ask for the sample scene list (scene3d.md, New from template)', () => {
+  expect(route(SCENE_LIST_ROUTE)).toEqual({ target: { category: 'scene3d', scenes: true } })
+  expect(route('#/new/scene?scenes=1')).toEqual({ target: { category: 'scene3d', scenes: true } })
+  // only 3D takes it
+  expect(route('#/new/doc?scenes')).toEqual({ target: { category: 'docs' } })
+  expect(route('#/new/3d')).toEqual({ target: { category: 'scene3d' } })
 })

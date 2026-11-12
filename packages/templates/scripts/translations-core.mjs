@@ -48,6 +48,28 @@ export function textElements(template) {
   return out
 }
 
+/** The key prefix of a caption cue in jobs and source hashes (`cue:<cue id>`). */
+export const CUE_PREFIX = 'cue:'
+
+/**
+ * A video template's caption cues (template-semantics.md, Sound and captions), each with
+ * its job and source key `cue:<cue id>`, in the template's order.
+ */
+export function captionCues(template) {
+  const cues = Array.isArray(template.captions?.cues) ? template.captions.cues : []
+  return cues
+    .filter((cue) => cue && typeof cue.id === 'string' && typeof cue.text === 'string')
+    .map((cue) => ({ key: CUE_PREFIX + cue.id, cue }))
+}
+
+/** A translation's `captions` that name no cue of the template (Translations, Storage). */
+export function captionProblems(template, translation) {
+  const ids = new Set(captionCues(template).map(({ cue }) => cue.id))
+  return Object.keys(translation.captions ?? {})
+    .filter((id) => !ids.has(id))
+    .map((id) => `captions: no cue "${id}" in the template`)
+}
+
 /**
  * A stacked vertical box (template-semantics.md, Stacked vertical boxes in Latin
  * languages): two lines or more, each a single character or blank (a gap), one at least
@@ -153,6 +175,10 @@ export function applyTranslation(template, translation, lang) {
     if (typeof fonts[key] === 'string') el.fontFamily = fonts[key]
     if (typeof sizes[key] === 'number') el.fontSize = sizes[key]
   }
+  // caption cues by id; a cue the translation lacks stays in English
+  const captions = translation.captions ?? {}
+  for (const { cue } of captionCues(copy))
+    if (typeof captions[cue.id] === 'string') cue.text = captions[cue.id]
   const name = translation.name ?? (lang === 'en' ? undefined : template.i18n?.[lang]?.name)
   if (name) copy.name = name
   if (lang) copy.lang = lang
@@ -550,6 +576,8 @@ function zhTwMeta(template, toTw) {
 export function zhTwFromZh(template, zh, toTw, families) {
   const texts = Object.fromEntries(Object.entries(zh.texts).map(([k, v]) => [k, toTw(v)]))
   const out = { texts }
+  if (zh.captions && Object.keys(zh.captions).length)
+    out.captions = Object.fromEntries(Object.entries(zh.captions).map(([k, v]) => [k, toTw(v)]))
   const fonts = fontsFor(template, texts, 'zh-TW', families, zh.fonts ?? {})
   if (Object.keys(fonts).length) out.fonts = fonts
   if (zh.sizes && Object.keys(zh.sizes).length) out.sizes = zh.sizes
@@ -571,8 +599,14 @@ export function zhTwFromTemplate(template, toTw, families) {
     if (HAN.test(converted) && needsFont(el.fontFamily, converted, 'zh-TW', families))
       fonts[key] = mapFont(el.fontFamily, 'zh-TW', families)
   }
-  if (!Object.keys(texts).length) return null
+  const captions = {}
+  for (const { cue } of captionCues(template)) {
+    const converted = toTw(cue.text)
+    if (converted !== cue.text) captions[cue.id] = converted
+  }
+  if (!Object.keys(texts).length && !Object.keys(captions).length) return null
   const out = { texts }
+  if (Object.keys(captions).length) out.captions = captions
   if (Object.keys(fonts).length) out.fonts = fonts
   return { ...out, ...zhTwMeta(template, toTw) }
 }

@@ -5,6 +5,7 @@
  * catalogue localised with them. A name or tag without a translation stays English. No DOM.
  */
 import type { ModelCatalogue, ModelEntry } from './catalogue'
+import type { SceneEntry, SceneList } from './scenes'
 
 /** one language's `translations/<lang>.json` */
 export interface ModelTranslations {
@@ -41,6 +42,21 @@ export function localise(
     en: { name: entry.name, tags: entry.tags },
   }))
   return { ...catalogue, models }
+}
+
+/** The sample scenes with each name and tags in the language of `translations` (a scene's name under `names`, keyed by its id). */
+export function localiseScenes(
+  list: SceneList,
+  translations: ModelTranslations | null | undefined,
+): SceneList {
+  if (!translations) return list
+  const scenes = list.scenes.map((entry): SceneEntry => ({
+    ...entry,
+    name: own(translations.names, entry.id) ?? entry.name,
+    tags: entry.tags.map((tag) => own(translations.tags, tag) ?? tag),
+    en: { name: entry.name, tags: entry.tags },
+  }))
+  return { ...list, scenes }
 }
 
 /**

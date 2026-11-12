@@ -3,7 +3,7 @@
 // Templates panel, the agent's apply_template and the CLI (docs/spec/ai.md).
 import { resolveKind } from '../export/html/kind'
 import type { ArtboardDocument, CanvasElement, Page, Template } from '../types'
-import { takeTemplateSound } from '../video/template-sound'
+import { takeTemplateSound } from './template-sound'
 import { docKindFor, kindFamily } from './pages'
 import { UNTITLED_DESIGN } from './factory'
 import { copyPages } from './resize'

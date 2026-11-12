@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Editor } from '@tiptap/core'
 import {
+  type StyleUpsert,
   applyPageNumType,
   applySectionSettings,
   applySectionStartType,
@@ -122,6 +123,21 @@ function accesses(
   })
   const hfIndex = (kind: 'header' | 'footer') =>
     kind === 'header' ? 0 : Math.max(0, (headerSections ?? file.sections).length - 1)
+  /** a style definition over the pending one, as define_style and the Styles pane write it */
+  const upsertStyle = (up: StyleUpsert) => {
+    const previous = file.styleUpserts[up.styleId]
+    file.setStyleUpserts({
+      ...file.styleUpserts,
+      [up.styleId]: previous
+        ? {
+            ...previous,
+            ...up,
+            pPr: up.pPr || previous.pPr ? { ...previous.pPr, ...up.pPr } : undefined,
+            rPr: up.rPr || previous.rPr ? { ...previous.rPr, ...up.rPr } : undefined,
+          }
+        : up,
+    })
+  }
   const hfValue = (kind: 'header' | 'footer', view: HfView) =>
     resolveHf(hfState(), hfIndex(kind), kind, view).value
   const effective = (index: number): string => {
@@ -253,6 +269,35 @@ function accesses(
           THEME_FONT_PRESETS.map((p) => ({ name: translate('en', p.nameKey), fonts: p.fonts })),
         colorPresets: () =>
           THEME_COLOR_PRESETS.map((p) => ({ name: translate('en', p.nameKey), colors: p.colors })),
+        // Themes › Import DESIGN.md…, as the controller's onImportDesignMd: theme colours and
+        // fonts and the heading sizes; the parser loads on use (stylepick.md 8.1)
+        async importDesignMd(markdown) {
+          const { designMdDocTheme, noTokens } = await import('../designmd-theme')
+          let theme: Awaited<ReturnType<typeof designMdDocTheme>>
+          try {
+            theme = await designMdDocTheme(markdown, file.themeFonts, file.doc?.parsed.styles)
+          } catch (error) {
+            return {
+              error: noTokens(error)
+                ? 'This DESIGN.md has no colour tokens; nothing changed.'
+                : `The DESIGN.md could not be applied: ${String(error)}`,
+            }
+          }
+          file.setThemeFonts(theme.fonts)
+          file.setThemeFontsDirty(true)
+          file.setThemeColors(theme.colors)
+          file.setThemeColorsDirty(true)
+          for (const up of theme.styles) upsertStyle(up)
+          const parts = [
+            // the file's own words go back to the model only as a short quoted name
+            `Applied ${JSON.stringify(theme.name.slice(0, 80))}: theme colors and fonts (headings ${theme.fonts.major}, body ${theme.fonts.minor})`,
+            ...(theme.styles.length
+              ? [`sizes of ${theme.styles.map((up) => up.styleId).join(', ')}`]
+              : []),
+            ...theme.missing.map((m) => `${m.family} is not served, kept ${m.kept}`),
+          ]
+          return { output: `${parts.join('; ')}.` }
+        },
         set(patch) {
           if (patch.pageColor !== undefined) {
             file.setPageColor(patch.pageColor)
@@ -305,18 +350,7 @@ function accesses(
           return [...styles.values()]
         },
         upsert(up) {
-          const previous = file.styleUpserts[up.styleId]
-          file.setStyleUpserts({
-            ...file.styleUpserts,
-            [up.styleId]: previous
-              ? {
-                  ...previous,
-                  ...up,
-                  pPr: up.pPr || previous.pPr ? { ...previous.pPr, ...up.pPr } : undefined,
-                  rPr: up.rPr || previous.rPr ? { ...previous.rPr, ...up.rPr } : undefined,
-                }
-              : up,
-          })
+          upsertStyle(up)
           return null
         },
       },
