@@ -1,0 +1,157 @@
+{
+  "title": "Convert WAV to FLAC free, lossless, no upload | GladOffice",
+  "description": "Compress WAV to lossless FLAC on your own device, about half the size, every sample kept. 16 or 24-bit, up to 8 channels. Free, no upload, no account.",
+  "h1": "Convert WAV to FLAC",
+  "lead": "Shrink WAV recordings to about half their size without losing a single sample. The Audio app has its own FLAC encoder and runs it in your browser.",
+  "app": "audio",
+  "why": {
+    "h2": "Why convert WAV to FLAC",
+    "text": "FLAC stores exactly the same samples as a WAV in roughly half the space, and has room for tags and a cover. It is the usual format for keeping recordings and music collections without loss.",
+    "src": [
+      "general: FLAC compression and use, RFC 9639 and Xiph.Org"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Audio app",
+      "text": "Press **Open Audio** on this page. It opens an empty audio document.",
+      "src": [
+        "docs/spec/shell.md › Home, Create (#/new/audio)"
+      ]
+    },
+    {
+      "title": "Open your WAV file",
+      "text": "Choose File › Open… and pick the `.wav` file. Its waveform appears in a track.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.open",
+        "apps/audio/src/formats.ts ACCEPT",
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode"
+      ]
+    },
+    {
+      "title": "Edit it if you like",
+      "text": "Select a part and press Trim to keep only that part, or use Effects › Normalize or Loudness match. Each change can be undone.",
+      "src": [
+        "docs/spec/audio.md › Editor",
+        "apps/audio/src/locales/en.ts trim, effects"
+      ]
+    },
+    {
+      "title": "Save as FLAC",
+      "text": "Choose File › Save As, pick **FLAC Audio, Lossless (.flac)** under Save as type, and save. The new file keeps the name with the new extension.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.saveAs",
+        "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_flac",
+        "apps/audio/src/mount.svelte.ts save name"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every sample of a 16-bit or 24-bit WAV, exactly.",
+      "src": [
+        "packages/audio-core/src/flac.ts encodeFlacFile",
+        "packages/music-core/src/flac.ts encodeFlac",
+        "packages/audio-core/tests/flac.test.ts a FLAC decodes to the same samples"
+      ]
+    },
+    {
+      "text": "The bit depth: a 16-bit WAV gives a 16-bit FLAC, a 24-bit WAV a 24-bit FLAC.",
+      "src": [
+        "apps/audio/src/decode.ts decodeAudio bits",
+        "apps/audio/src/mount.svelte.ts save bits"
+      ]
+    },
+    {
+      "text": "The sample rate, whatever it is.",
+      "src": [
+        "packages/music-core/src/flac.ts encodeFlac sampleRate",
+        "packages/audio-core/src/wav.ts readWav"
+      ]
+    },
+    {
+      "text": "Every channel, up to eight.",
+      "src": [
+        "packages/music-core/src/flac.ts encodeFlac 1 to 8 channels"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "A 32-bit or floating-point WAV is written as 24-bit FLAC, the most the encoder writes. Sound above full scale is clipped.",
+      "src": [
+        "apps/audio/src/decode.ts decodeAudio bits",
+        "packages/audio-core/src/flac.ts quantize"
+      ]
+    },
+    {
+      "text": "An 8-bit WAV is written as 16-bit FLAC.",
+      "src": [
+        "packages/audio-core/src/wav.ts readWav Math.max(16, bits)"
+      ]
+    },
+    {
+      "text": "The FLAC has no tags or cover; its only metadata block is `STREAMINFO` with an MD5 sum of the sound.",
+      "src": [
+        "packages/music-core/src/flac.ts STREAMINFO is the only metadata block"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "The FLAC encoder",
+      "paragraphs": [
+        "The encoder is GladOffice's own: it tries fixed and LPC predictors and Rice coding for each block, and its tests decode the output again to check that the samples match. It runs in a background worker and loads only when you first save a FLAC."
+      ],
+      "src": [
+        "docs/spec/audio.md › Formats, Budgets",
+        "packages/audio-core/tests/flac.test.ts",
+        "apps/audio/src/formats.ts encode Worker"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "How much smaller is the FLAC?",
+      "a": "Usually about half the size of the WAV. Quiet speech and silence compress more, loud and noisy music less.",
+      "src": [
+        "general: FLAC compression ratios, Xiph.Org"
+      ]
+    },
+    {
+      "q": "Is anything lost?",
+      "a": "No sound is lost from a 16-bit or 24-bit WAV. Only tags in the WAV are not copied.",
+      "src": [
+        "packages/audio-core/src/flac.ts encodeFlacFile",
+        "packages/music-core/src/flac.ts encodeFlac",
+        "packages/music-core/src/flac.ts STREAMINFO is the only metadata block"
+      ]
+    },
+    {
+      "q": "Can I get the WAV back later?",
+      "a": "Yes. Open the FLAC and save it as WAV with the same bit depth; see [FLAC to WAV](convert/flac-to-wav).",
+      "src": [
+        "packages/audio-core/src/wav.ts writeWav",
+        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
+      ]
+    },
+    {
+      "q": "Does the FLAC play everywhere?",
+      "a": "It plays in most music players and current browsers. Some older devices and car stereos need MP3 instead.",
+      "src": [
+        "general: FLAC player support"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/wav",
+    "formats/flac"
+  ]
+}
