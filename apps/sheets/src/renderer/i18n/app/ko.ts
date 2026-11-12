@@ -1261,7 +1261,7 @@ export const ko = {
   appSheetTabs: '시트 탭',
   appCopyErrorDetails: '오류 세부 정보 복사',
   appRemotePictureNotLoaded: '원격 그림 로드 안 됨',
-  appEditPictureInTab: 'Edit picture in a new tab',
-  appOpenInNewTab: 'Open in a new tab',
-  appPicture: 'Picture',
+  appEditPictureInTab: '그림을 새 탭에서 편집',
+  appOpenInNewTab: '새 탭에서 열기',
+  appPicture: '그림',
 } satisfies Record<keyof typeof zh, string>

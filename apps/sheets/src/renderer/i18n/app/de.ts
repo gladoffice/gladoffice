@@ -1290,7 +1290,7 @@ export const de = {
   appSheetTabs: 'Blattregister',
   appCopyErrorDetails: 'Fehlerdetails kopieren',
   appRemotePictureNotLoaded: 'Externes Bild nicht geladen',
-  appEditPictureInTab: 'Edit picture in a new tab',
-  appOpenInNewTab: 'Open in a new tab',
-  appPicture: 'Picture',
+  appEditPictureInTab: 'Bild in neuem Tab bearbeiten',
+  appOpenInNewTab: 'In neuem Tab öffnen',
+  appPicture: 'Bild',
 } satisfies Record<keyof typeof zh, string>

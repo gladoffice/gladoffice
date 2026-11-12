@@ -1284,7 +1284,7 @@ export const pt = {
   appSheetTabs: 'Guias de planilha',
   appCopyErrorDetails: 'Copiar detalhes do erro',
   appRemotePictureNotLoaded: 'Imagem remota não carregada',
-  appEditPictureInTab: 'Edit picture in a new tab',
-  appOpenInNewTab: 'Open in a new tab',
-  appPicture: 'Picture',
+  appEditPictureInTab: 'Editar imagem em uma nova guia',
+  appOpenInNewTab: 'Abrir em uma nova guia',
+  appPicture: 'Imagem',
 } satisfies Record<keyof typeof zh, string>
