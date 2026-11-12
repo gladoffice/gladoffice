@@ -2,6 +2,7 @@
 import type {
   AnimatableProperty,
   AnimTrack,
+  BoneId,
   Easing,
   Keyframe,
   KeyframeValue,
@@ -19,12 +20,29 @@ function sameEasing(a: Easing, b: Easing): boolean {
   return true
 }
 
+/** What a track animates: a node, or a bone (`{ boneId }`). */
+export type TrackTarget = NodeId | { boneId: BoneId }
+
+export function isTrackOf(track: AnimTrack, target: TrackTarget, property: AnimatableProperty) {
+  if (track.property !== property) return false
+  return typeof target === 'string'
+    ? track.boneId === undefined && track.nodeId === target
+    : track.boneId === target.boneId
+}
+
+/** A new, empty track for `target`. */
+export function newTrack(id: string, target: TrackTarget, property: AnimatableProperty): AnimTrack {
+  return typeof target === 'string'
+    ? { id, nodeId: target, property, keyframes: [] }
+    : { id, nodeId: '', boneId: target.boneId, property, keyframes: [] }
+}
+
 function withTracks(project: Project, tracks: AnimTrack[]): Project {
   return tracks === project.tracks ? project : { ...project, tracks }
 }
 
 export function SetKeyframeCommand(
-  nodeId: NodeId,
+  target: TrackTarget,
   property: AnimatableProperty,
   time: number,
   value: KeyframeValue,
@@ -35,14 +53,10 @@ export function SetKeyframeCommand(
   return {
     label: 'Set keyframe',
     apply(project) {
-      const trackIndex = project.tracks.findIndex(
-        (track) => track.nodeId === nodeId && track.property === property,
-      )
+      const trackIndex = project.tracks.findIndex((track) => isTrackOf(track, target, property))
       if (trackIndex < 0) {
         const track: AnimTrack = {
-          id: trackId,
-          nodeId,
-          property,
+          ...newTrack(trackId, target, property),
           keyframes: [
             {
               id: keyframeId,

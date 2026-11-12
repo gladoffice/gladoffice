@@ -110,13 +110,19 @@ export function hasClipboardContent(editor: Editor): boolean {
   return editor.clipboard !== null && editor.clipboard.roots.length > 0
 }
 
+/** Copied nodes leave their bones behind: the clipboard may be pasted into another document. */
+function withoutBones(nodes: Record<NodeId, SceneNode>): Record<NodeId, SceneNode> {
+  for (const node of Object.values(nodes)) delete node.boneId
+  return nodes
+}
+
 export function copySelection(editor: Editor): void {
   const project = editor.document.project
   const roots = topLevelIds(project, editor.selection.selectedIds)
   if (roots.length === 0) return
   editor.clipboard = {
     roots,
-    nodes: collectSubtrees(project, roots),
+    nodes: withoutBones(collectSubtrees(project, roots)),
     parents: Object.fromEntries(roots.map((id) => [id, findParentId(project, id)])),
   }
   editor.pasteCount = 0
