@@ -94,7 +94,8 @@
     const document = root.ownerDocument
     const window = document.defaultView!
     const documentKey = props.documentKey
-    const opener = props.returnFocus ?? (document.activeElement as HTMLElement | null)
+    const previous = document.activeElement
+    const opener = props.returnFocus ?? (previous as HTMLElement | null)
     // a native modal <dialog>: Tab stays inside and the page behind is inert
     root.showModal()
     root.querySelector<HTMLButtonElement>('[data-imgview-close]')?.focus({ preventScroll: true })
@@ -141,7 +142,11 @@
       const restore =
         documentKey === props.documentKey &&
         opener?.isConnected &&
-        (root.contains(document.activeElement) || document.activeElement === document.body)
+        (root.contains(document.activeElement) ||
+          document.activeElement === document.body ||
+          // WebKit hands focus back to the element focused before showModal() as soon as
+          // the open viewer leaves the page, before this runs
+          (previous !== null && document.activeElement === previous))
       if (root.open) root.close()
       if (restore) opener?.focus({ preventScroll: true })
     }

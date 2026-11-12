@@ -58,4 +58,25 @@ describe('Docs dialog shell', () => {
     expect(document.activeElement).toBe(opener)
     opener.remove()
   })
+
+  it('closing returns focus to the opener after WebKit moved it back to the element focused before', async () => {
+    // WebKit restores focus to the element focused at showModal() when the open dialog is
+    // removed, before the shell's cleanup runs; that is no choice of the user's
+    const editor = document.body.appendChild(document.createElement('div'))
+    editor.tabIndex = 0
+    editor.focus()
+    const opener = document.body.appendChild(document.createElement('button'))
+    const view = render(Dialog, {
+      label: 'Test modal',
+      onClose: vi.fn(),
+      returnFocus: opener,
+      children: createRawSnippet(() => ({ render: () => '<button>ok</button>' })),
+    })
+    expect(document.activeElement?.textContent).toBe('ok')
+    editor.focus()
+    await view.unmount()
+    expect(document.activeElement).toBe(opener)
+    editor.remove()
+    opener.remove()
+  })
 })

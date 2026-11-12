@@ -35,7 +35,10 @@
       ;(first ?? dialog).focus({ preventScroll: true })
     }
     return () => {
-      const inside = dialog.contains(document.activeElement)
+      const active = document.activeElement
+      // WebKit hands focus back to the element focused before showModal() as soon as the
+      // open dialog leaves the page, before this runs: that is no choice of the user's
+      const inside = dialog.contains(active) || (active !== null && active === chosen)
       closing = true
       if (dialog.open) dialog.close()
       if (opener?.isConnected && (inside || document.activeElement === document.body))

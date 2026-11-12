@@ -269,6 +269,15 @@ it('closing restores connected opener focus and explicit return target', async (
   await second.dispose()
   expect(document.activeElement).toBe(target)
 })
+it('closing returns focus after WebKit moved it back to the element focused before', async () => {
+  // WebKit restores focus to the element focused at showModal() when the open dialog is
+  // removed, before the viewer's cleanup runs
+  const target = document.body.appendChild(document.createElement('button'))
+  const { opener, dispose } = render({ returnFocus: target })
+  opener.focus()
+  await dispose()
+  expect(document.activeElement).toBe(target)
+})
 it.each(['document', 'surface', 'removed'] as const)(
   'closing does not steal focus after %s changes',
   async (reason) => {
