@@ -826,6 +826,10 @@ export default {
   'Slides per page': 'Slide per halaman',
   Current: 'Slide saat ini',
   'Page range': 'Rentang halaman',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Masukkan nomor slide dari 1 sampai {count}, misalnya 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Masukkan nomor halaman dari 1 sampai {count}, misalnya 1-3, 5',
   Paper: 'Kertas',
   Letter: 'Letter',
   'Black and white': 'Hitam putih',

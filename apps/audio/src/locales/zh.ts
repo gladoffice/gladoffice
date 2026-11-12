@@ -70,7 +70,8 @@ export default {
   cancel: '取消',
   working: '正在处理…',
   cannotDecode: '此浏览器无法解码{name}。',
+  cannotWrite: '{codec} cannot be written; the file is saved as {format}.',
   noMicrophone: '麦克风不可用。',
-  aiEdited: 'Edited the sound ({count} operations)',
-  aiEditRejected: 'Sound edit rejected',
+  aiEdited: '已编辑声音（操作数：{count}）',
+  aiEditRejected: '声音编辑已被拒绝',
 } satisfies Record<keyof typeof en, string>

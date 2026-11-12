@@ -87,9 +87,16 @@ export class PictureDoc {
     this.changed()
   }
 
+  /** the steps `group` is collecting, while it runs */
+  private grouped: Step[] | null = null
+
   /** records a step done already (a layer operation of `src/layers/`) */
   record(step: Step | null): void {
     if (!step) return
+    if (this.grouped) {
+      this.grouped.push(step)
+      return this.changed()
+    }
     this.history.push(step)
     this.stepCount++
     this.changed()
@@ -107,6 +114,43 @@ export class PictureDoc {
       this.active = Math.min(this.active, this.layers.length - 1)
       this.changed()
     }
+  }
+
+  /**
+   * Every step `change` records, as one step named `label` (shown as "`prefix`: name"): an
+   * AI batch (src/agent/). When `change` throws, its steps are undone, the selection and the
+   * active layer come back, and the error is thrown on. The selection is not part of the step,
+   * as for the editor's own selection tools.
+   */
+  async group(label: Key, change: () => void | Promise<void>, prefix?: string): Promise<Step | null> {
+    if (this.grouped) throw new Error('one group at a time')
+    const steps: Step[] = (this.grouped = [])
+    const before = { selection: this.selection, active: this.active, target: this.target }
+    try {
+      await change()
+    } catch (error) {
+      for (const step of [...steps].reverse()) step.undo()
+      Object.assign(this, before)
+      this.active = Math.min(this.active, this.layers.length - 1)
+      this.changed()
+      throw error
+    } finally {
+      this.grouped = null
+    }
+    if (!steps.length) return null
+    const step: Step = {
+      label,
+      ...(prefix ? { prefix } : {}),
+      bytes: steps.reduce((sum, s) => sum + s.bytes, 0),
+      undo: () => {
+        for (const s of [...steps].reverse()) s.undo()
+      },
+      redo: () => {
+        for (const s of steps) s.redo()
+      },
+    }
+    this.record(step)
+    return step
   }
 
   /** starts a pixel edit named `label` on a layer (the active one by default) */

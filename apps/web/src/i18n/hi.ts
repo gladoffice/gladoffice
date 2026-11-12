@@ -109,6 +109,9 @@ export default {
   saveFormatNoticeLossy:
     'यह फ़ॉर्मेट केवल टेक्स्ट और मूल संरचना को रखता है। अन्य फ़ॉर्मेटिंग, लेआउट और कुछ ऑब्जेक्ट खो जाते हैं।',
   saveFormatNoticeConverter: 'यह फ़ॉर्मेट दस्तावेज़ कनवर्टर लिखता है। कुछ फ़ॉर्मेटिंग बदल सकती है।',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'Word दस्तावेज़ (.docx)',
   saveFormat_docm: 'Word मैक्रो-सक्षम दस्तावेज़ (.docm)',
   saveFormat_dotx: 'Word टेम्पलेट (.dotx)',
@@ -151,6 +154,7 @@ export default {
   saveFormat_mp3: 'MP3 ऑडियो (.mp3)',
   saveFormat_m4a: 'M4A ऑडियो, AAC (.m4a)',
   saveFormat_flac: 'FLAC ऑडियो, लॉसलेस (.flac)',
+  saveFormat_flac24: 'FLAC Audio, 24-bit (.flac)',
   saveFormat_ogg: 'Ogg Opus ऑडियो (.ogg)',
   aiDialogTitle: 'अपनी कुंजी के साथ AI',
   closeAiSettings: 'AI सेटिंग बंद करें',

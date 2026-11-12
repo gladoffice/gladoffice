@@ -24,6 +24,7 @@ import type { InterchangeNote } from './report'
 import { escapeXml as x } from './musicxml-xml'
 import { fragments, TYPES } from './musicxml-notes'
 import { MAJOR_KEYS, MINOR_KEYS } from './musicxml-directions'
+import { midiOf, parseKey, spell, type KeyInfo } from '../theory'
 
 const tag = (name: string, content: string | number) => `<${name}>${content}</${name}>`
 const direction = (content: string, extra = '') =>
@@ -35,10 +36,13 @@ function denominator(n: number): number {
   for (let d = 1; d <= 768; d++) if (Math.abs(n * d - Math.round(n * d)) < 1e-7) return d
   throw new Error('MusicXML: duration has no exact MusicXML division')
 }
-function pitchXml(midi: number): string {
-  const steps = ['C', 'C', 'D', 'D', 'E', 'F', 'F', 'G', 'G', 'A', 'A', 'B']
-  const sharp = [1, 3, 6, 8, 10].includes(midi % 12)
-  return `<pitch><step>${steps[midi % 12]}</step>${sharp ? '<alter>1</alter>' : ''}<octave>${Math.floor(midi / 12) - 1}</octave></pitch>`
+const STEPS = 'CDEFGAB'
+/** A key's spelling rules; an unknown key spells as C major. */
+const keyInfo = (key: string): KeyInfo => parseKey(key) ?? parseKey('C major')!
+/** A pitch as the bar's key spells it: Bb in F major, A# in D major (docs/spec/music.md, MusicXML). */
+function pitchXml(midi: number, key: KeyInfo): string {
+  const s = spell(midi, key)
+  return `<pitch><step>${STEPS[s.letter]}</step>${s.alt ? tag('alter', s.alt) : ''}<octave>${s.octave}</octave></pitch>`
 }
 function keyXml(key: string, report: InterchangeNote[]): string {
   const [tonic, mode] = key.split(' ')
@@ -233,16 +237,13 @@ const ACCIDENTAL_NAMES: Record<number, string> = {
  * the note as we spell it: visible when the score shows one, else hidden, so a re-import
  * finds exactly the stored pitches.
  */
-function ornamentsXml(e: NoteEvent, report: InterchangeNote[]): string {
+function ornamentsXml(e: NoteEvent, key: KeyInfo, report: InterchangeNote[]): string {
   const orn = e.orn
   if (!orn || e.pitch === null) return ''
-  const letters = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6]
-  const naturals = [0, 2, 4, 5, 7, 9, 11]
-  const letter = letters[e.pitch % 12]!
-  const octave = Math.floor(e.pitch / 12) - 1
+  const { letter, octave } = spell(e.pitch, key)
   const natural = (direction: 1 | -1) => {
     const total = letter + direction
-    return (octave + 1 + Math.floor(total / 7)) * 12 + naturals[(total + 7) % 7]!
+    return midiOf({ letter: (total + 7) % 7, octave: octave + Math.floor(total / 7), alt: 0 })
   }
   let out = `<${ORNAMENT_TAGS[orn.type]}/>`
   if (orn.line) out += '<wavy-line type="start" number="1"/><wavy-line type="stop" number="1"/>'
@@ -341,6 +342,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
       .map(({ bar, key, timeSig, ticks }, bi) => {
         let content = '<attributes>' + (bi === 0 ? tag('divisions', divisions) : '')
         if (bi === 0 || bar.key || key !== bars[bi - 1]!.key) content += keyXml(key, report)
+        const spelling = keyInfo(key)
         if (
           bi === 0 ||
           bar.timeSig ||
@@ -401,7 +403,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
             for (const k of e.slur?.end ?? []) notations.push(`<slur type="stop" number="${k}"/>`)
             for (const k of e.slur?.start ?? [])
               notations.push(`<slur type="start" number="${k}"/>`)
-            const ornaments = ornamentsXml(e, report)
+            const ornaments = ornamentsXml(e, spelling, report)
             const tremolo = e.trem
               ? `<tremolo type="${e.trem.pair ? 'start' : e.trem.unmeasured ? 'unmeasured' : 'single'}">${e.trem.marks}</tremolo>`
               : pairs.has(e)
@@ -420,7 +422,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
               if (e.grace)
                 content += `<grace slash="${e.grace === 'acciaccatura' ? 'yes' : 'no'}"/>`
               if (pi) content += '<chord/>'
-              content += pitch === null ? '<rest/>' : pitchXml(pitch)
+              content += pitch === null ? '<rest/>' : pitchXml(pitch, spelling)
               if (!e.grace) content += tag('duration', units(duration))
               const stops = pitch !== null && stopping.includes(pitch)
               const starts = pitch !== null && starting.includes(pitch)

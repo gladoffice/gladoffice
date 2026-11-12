@@ -76,6 +76,7 @@ export type TypedKey =
   | 'text-ops'
   | 'music-ops'
   | 'audio-ops'
+  | 'image-ops'
   | 'cells'
   | 'xlsx-data'
   | 'content-pages'
@@ -100,8 +101,8 @@ export async function computeTypedSchemas(): Promise<TypedSchemas> {
     import('../commands/guide-run'),
     import('../../../artboard/src/agent/content'),
   ])
-  const [docs, sheets, slides, design, text, music, audio] = await Promise.all(
-    (['docs', 'sheets', 'slides', 'design', 'text', 'music', 'audio'] as const).map(loadCatalog),
+  const [docs, sheets, slides, design, text, music, audio, image] = await Promise.all(
+    (['docs', 'sheets', 'slides', 'design', 'text', 'music', 'audio', 'image'] as const).map(loadCatalog),
   )
   return {
     'docs-ops': opNamesArray(docs!),
@@ -111,6 +112,7 @@ export async function computeTypedSchemas(): Promise<TypedSchemas> {
     'text-ops': schemaOpsArray(text!),
     'music-ops': opNamesArray(music!),
     'audio-ops': opNamesArray(audio!),
+    'image-ops': opNamesArray(image!),
     cells: cellsSchema(),
     'xlsx-data': xlsxDataSchema(),
     'content-pages': WRITE_CONTENT_INPUT.properties.pages as unknown as JsonSchema,

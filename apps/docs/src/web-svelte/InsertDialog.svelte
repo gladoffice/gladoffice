@@ -22,6 +22,7 @@
   import { createInsertSession, type InsertDialogProps } from '../renderer/insert-session.svelte'
   import Dialog from './Dialog.svelte'
   import Icon from './InsertIcon.svelte'
+  import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   let {
     editor,
     lang,
@@ -181,7 +182,7 @@
         .run()
     else {
       const dom = target.view.nodeDOM(entry.pos) as HTMLElement | null
-      dom?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+      scrollIntoViewGently(dom, { block: 'center' })
     }
     onClose()
   }

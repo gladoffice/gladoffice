@@ -141,6 +141,7 @@ export const EDITOR_THINKS: Readonly<Record<AgentDomain, boolean>> = Object.free
   artboard: false,
   music: false,
   audio: false,
+  image: false,
   // answers from a file's facts (docs/spec/viewers.md, AI)
   viewer: true,
 })

@@ -15,6 +15,7 @@ import {
 import { frameCount, frameTime, videoAt, type VideoPlan } from './plan'
 import { frameScene, type PageInput } from './scene'
 import type { FrameSink } from './encoder'
+import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 
 export interface VideoJob {
   plan: VideoPlan
@@ -214,7 +215,7 @@ export async function runFrames(
       await sink.add(n)
       hooks.onProgress(n + 1, total)
       if (hooks.yieldEvery && performance.now() - since > hooks.yieldEvery) {
-        await new Promise((r) => setTimeout(r, 0))
+        await yieldToMain()
         since = performance.now()
       }
     }

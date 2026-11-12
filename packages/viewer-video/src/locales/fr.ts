@@ -22,4 +22,7 @@ export default {
   editFrame: 'Modifier le photogramme dans Image',
   cannotPlay: 'Cette vidéo ne peut pas être lue dans ce navigateur',
   saveFailed: 'Cette vidéo n’a pas pu être enregistrée dans ce format',
+  noSound: 'This browser cannot encode the sound for {format}: the saved video has no sound',
+  scaledDown:
+    'This browser cannot encode {format} at this video size: it was saved at {width} × {height}',
 } satisfies Record<keyof typeof en, string>

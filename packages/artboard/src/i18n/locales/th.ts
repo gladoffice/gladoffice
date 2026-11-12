@@ -820,6 +820,10 @@ export default {
   'Slides per page': 'สไลด์ต่อหน้า',
   Current: 'สไลด์ปัจจุบัน',
   'Page range': 'ช่วงหน้า',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'ป้อนหมายเลขสไลด์ตั้งแต่ 1 ถึง {count} เช่น 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'ป้อนหมายเลขหน้าตั้งแต่ 1 ถึง {count} เช่น 1-3, 5',
   Paper: 'กระดาษ',
   Letter: 'Letter',
   'Black and white': 'ขาวดำ',

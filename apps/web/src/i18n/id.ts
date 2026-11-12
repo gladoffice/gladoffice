@@ -110,6 +110,9 @@ export default {
     'Format ini hanya mempertahankan teks dan struktur dasar. Pemformatan lain, tata letak, dan beberapa objek akan hilang.',
   saveFormatNoticeConverter:
     'Konverter dokumen menulis format ini. Sebagian pemformatan mungkin berubah.',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'Dokumen Word (.docx)',
   saveFormat_docm: 'Dokumen Word Berkemampuan Makro (.docm)',
   saveFormat_dotx: 'Template Word (.dotx)',
@@ -152,6 +155,7 @@ export default {
   saveFormat_mp3: 'Audio MP3 (.mp3)',
   saveFormat_m4a: 'Audio M4A, AAC (.m4a)',
   saveFormat_flac: 'Audio FLAC, Lossless (.flac)',
+  saveFormat_flac24: 'FLAC Audio, 24-bit (.flac)',
   saveFormat_ogg: 'Audio Ogg Opus (.ogg)',
   aiDialogTitle: 'AI dengan kunci Anda sendiri',
   closeAiSettings: 'Tutup pengaturan AI',

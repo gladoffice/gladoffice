@@ -102,7 +102,7 @@ export default {
   confirmDeleteLines: '줄 삭제 또는 교체: {count}',
   confirmDeleteBars: '마디 삭제 또는 비우기: {count}',
   confirmDeleteElements: '요소 삭제: {count}',
-  confirmDeleteSeconds: 'Delete or cut seconds of sound: {count}',
+  confirmDeleteSeconds: '오디오 초 삭제 또는 잘라내기: {count}',
   confirmReplaceDocument: '문서의 모든 내용 교체',
   confirmRedact: '내용 가림 처리. 가림 처리된 텍스트는 저장된 파일에서 복구할 수 없습니다.',
   confirmDeletePagesNamed: '페이지 삭제: {name}',

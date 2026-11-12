@@ -48,6 +48,9 @@
         : parsePrintRange(customRange, pageCount),
   )
   const rangeInvalid = $derived(rangeMode === 'custom' && selected === null)
+  // an empty field is not an error yet: it is marked and explained once something is typed
+  const rangeError = $derived(rangeInvalid && ready && customRange.trim() !== '')
+  const rangeErrorId = $props.id()
 
   onMount(() => {
     let last = -1
@@ -179,14 +182,18 @@
         {/each}
         <input
           type="text"
-          class={`print-range-input ${rangeInvalid ? 'invalid' : ''}`}
+          class={`print-range-input ${rangeError ? 'invalid' : ''}`}
           placeholder={t('appPrintRangeHint')}
           aria-label={t('appPrintRangeHint')}
-          aria-invalid={rangeInvalid}
+          aria-invalid={rangeError}
+          aria-describedby={rangeError ? rangeErrorId : undefined}
           bind:value={customRange}
           disabled={rangeMode !== 'custom'}
           onfocus={() => (rangeMode = 'custom')}
         />
+        {#if rangeError}<p id={rangeErrorId} class="print-range-error" role="alert">
+            {t('appPrintRangeError', { n: pageCount })}
+          </p>{/if}
       </fieldset>
       <div class="print-page-count">
         {ready && selected?.length ? t('appPrintPageCount', { n: selected.length }) : ''}

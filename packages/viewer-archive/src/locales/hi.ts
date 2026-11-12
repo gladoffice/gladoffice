@@ -22,4 +22,6 @@ export default {
   method: 'यह प्रविष्टि ऐसे तरीके से संपीड़ित है जिसे GladOffice नहीं खोल सकता।',
   tooLargeEntry: 'यह प्रविष्टि निकालने के लिए बहुत बड़ी है।',
   tooLargeArchive: 'यह आर्काइव खोलने के लिए बहुत बड़ा है।',
+  skipped:
+    '{count, plural, one {# entry could not be unpacked and was left out:} other {# entries could not be unpacked and were left out:}} {names}',
 } satisfies Record<keyof typeof en, string>

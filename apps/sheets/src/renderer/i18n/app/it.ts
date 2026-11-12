@@ -683,8 +683,8 @@ export const it = {
     '{range} copiato solo come valori ({cells} celle): gli stili sono mantenuti solo fino a {max} celle.',
   appSheetStillIndexing: 'Il foglio è ancora in fase di indicizzazione — riprova tra poco.',
   appPrintNothing: 'Il foglio non ha nulla da stampare.',
-  appPrintTooLarge:
-    "L'intervallo di stampa è troppo grande — imposta un'area di stampa più piccola nella scheda Layout di pagina.",
+  appPrintTooManyCells:
+    'L’intervallo di stampa contiene {cells} celle; la stampa e l’esportazione del PDF ne gestiscono al massimo {max}. Imposta un’area di stampa più piccola nella scheda Layout di pagina.',
   appPrintBadArea: 'Area di stampa non valida "{area}".',
   appPrintBadTitles: 'Titoli di stampa non validi "{titles}".',
   appPrintTitlesLimit: 'I titoli di stampa ripetono al massimo 21 righe.',

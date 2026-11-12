@@ -828,6 +828,10 @@ export default {
   'Slides per page': 'Folien pro Seite',
   Current: 'Aktuelle Folie',
   'Page range': 'Seitenbereich',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Geben Sie Foliennummern von 1 bis {count} ein, z. B. 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Geben Sie Seitenzahlen von 1 bis {count} ein, z. B. 1-3, 5',
   Paper: 'Papier',
   Letter: 'Letter',
   'Black and white': 'Schwarzweiß',

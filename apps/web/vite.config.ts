@@ -57,10 +57,12 @@ function sharedLibraryChunk(id: string): string | undefined {
   // client/ only: the feature flags (internal/flags/) switch a mode on when imported,
   // so they stay with their importers
   if (path.includes('/node_modules/svelte/src/internal/client/')) return 'svelte'
-  // the quick-access group's icons: every editor's opening loads them with the runtime
-  return quickAccessIcons.test(path) ? 'svelte' : undefined
+  // the quick-access group's icons and the shared scroll and yield helpers: every editor's
+  // opening loads them with the runtime
+  return quickAccessIcons.test(path) || sharedHelpers.test(path) ? 'svelte' : undefined
 }
 const quickAccessIcons = /\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs$/
+const sharedHelpers = /\/packages\/(?:ui\/src\/scroll-into-view|platform\/src\/yield-to-main)\.ts$/
 // The template site, built beside dist (docs/spec/architecture.md, Templates).
 const templateSiteDir = resolve(repoRoot, 'dist-tmpl')
 const templatesUrl = process.env.GLADOFFICE_TEMPLATES_URL

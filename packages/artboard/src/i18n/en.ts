@@ -1225,6 +1225,10 @@ export const en = {
   'Slides per page': 'Slides per page',
   Current: 'Current',
   'Page range': 'Page range',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Enter slide numbers from 1 to {count}, such as 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Enter page numbers from 1 to {count}, such as 1-3, 5',
   Paper: 'Paper',
   Letter: 'Letter',
   'Black and white': 'Black and white',

@@ -4,7 +4,7 @@
 // reaches the threshold; alpha unchanged.
 import { blank } from '../pixels'
 import { gaussian, within } from './blur'
-import { defineFilter } from './filter'
+import { defineFilter } from './def'
 
 export default defineFilter({
   name: 'unsharpMask',

@@ -11,7 +11,7 @@
 // language table in docs/spec/i18n.md, which names each language in itself.
 // Music catalogue titles keep their original spelling; report prose stays English.
 // Modified by GladOffice.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
@@ -36,6 +36,8 @@ for (const file of git.stdout.trim().split('\n')) {
     !file.includes('/i18n/') &&
     file !== 'TODO.md'
   if (!isCode && !isHashCode && !isDoc) continue
+  // a sparse worktree leaves some tracked files out
+  if (!existsSync(join(root, file))) continue
   const lines = readFileSync(join(root, file), 'utf8').split('\n')
   lines.forEach((line, index) => {
     const docLine =

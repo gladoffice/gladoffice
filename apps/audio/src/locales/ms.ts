@@ -70,7 +70,8 @@ export default {
   cancel: 'Batal',
   working: 'Sedang memproses…',
   cannotDecode: 'Pelayar ini tidak dapat menyahkod {name}.',
+  cannotWrite: '{codec} cannot be written; the file is saved as {format}.',
   noMicrophone: 'Mikrofon tidak tersedia.',
-  aiEdited: 'Edited the sound ({count} operations)',
-  aiEditRejected: 'Sound edit rejected',
+  aiEdited: 'Audio disunting (operasi: {count})',
+  aiEditRejected: 'Suntingan audio ditolak',
 } satisfies Record<keyof typeof en, string>

@@ -250,6 +250,19 @@ describe('viewer read tools', () => {
     expect(r.json().message).toContain('GladOffice app')
   })
 
+  it('ebook_read reads the FB2 inside an FBZ', async () => {
+    const fbz = file('TALE.FBZ', zipSync({ 'tale.FB2': strToU8(FB2) }))
+    const info = (await ok('ebook_read', { file: fbz })).detail
+    expect(info).toMatchObject({ format: 'fb2', title: 'A Short Tale', chapters: 2 })
+    const first = (await ok('ebook_read', { file: fbz, part: 'chapter:1' })).detail
+    expect(first.text).toContain('The fox ran.')
+    const empty = await call('ebook_read', {
+      file: file('empty.fbz', zipSync({ 'a.txt': strToU8('x') })),
+    })
+    expect(empty.isError).toBe(true)
+    expect(empty.json().message).toContain('not a readable book')
+  })
+
   it('email_read gives headers, body and the attachment list', async () => {
     const path = file('report.eml', EML)
     const detail = (await ok('email_read', { file: path })).detail
@@ -370,6 +383,23 @@ describe('viewer conversions', () => {
       readFileSync((await ok('convert', { file: tgz, to: 'zip' })).output_path),
     )
     expect(new TextDecoder().decode(zipped['a.txt'])).toBe('alpha')
+  })
+
+  it('convert to ZIP leaves out an entry it cannot unpack and warns', async () => {
+    const seven = file(
+      'mixed.7z',
+      readFileSync(join(REPO, 'packages/viewer-archive/tests/fixtures/mixed.7z')),
+    )
+    const result = await ok('convert', { file: seven, to: 'zip' })
+    const zipped = unzipSync(readFileSync(result.output_path))
+    expect(Object.keys(zipped).filter((k) => !k.endsWith('/'))).toEqual(['docs/readme.txt'])
+    expect(result.detail.skipped).toEqual(['docs/ppmd.txt'])
+    expect(result.warnings).toEqual([
+      expect.objectContaining({
+        code: 'entries_skipped',
+        message: expect.stringContaining('docs/ppmd.txt'),
+      }),
+    ])
   })
 
   it('convert makes an EPUB from Markdown and from a Word document', async () => {

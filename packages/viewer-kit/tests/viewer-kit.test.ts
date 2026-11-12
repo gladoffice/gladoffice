@@ -143,6 +143,26 @@ test('Save As runs the chosen converter and names the file after the original', 
   handle.dispose()
 })
 
+test('a converter can say what the conversion changed', async () => {
+  const mp4: Converter = {
+    id: 'mp4',
+    extensions: ['mp4'],
+    mimeType: 'video/mp4',
+    convert: vi.fn(async () => ({ bytes: new Uint8Array([4]), notices: ['No sound.'] })),
+  }
+  const ctx = context()
+  const handle = await mountViewer(host(), ctx, 'video', async () =>
+    viewer({ converters: [mp4, pdf] }),
+  )
+  const file = await handle.save({ format: 'mp4' })
+  expect(file.name).toBe('Moby Dick.mp4')
+  expect([...file.bytes]).toEqual([4])
+  expect(file.notices).toEqual(['No sound.'])
+  // bytes alone still work, without notices
+  expect((await handle.save({ format: 'pdf' })).notices).toBeUndefined()
+  handle.dispose()
+})
+
 test('a save without a format returns the original file untouched', async () => {
   const handle = await mountViewer(host(), context(), 'archive', async () => viewer())
   expect(await handle.save()).toBe(original)

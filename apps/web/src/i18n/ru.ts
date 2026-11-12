@@ -111,6 +111,9 @@ export default {
     'Этот формат сохраняет только текст и базовую структуру. Остальное форматирование, макет и некоторые объекты теряются.',
   saveFormatNoticeConverter:
     'Этот формат записывает конвертер документов. Часть форматирования может измениться.',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'Документ Word (.docx)',
   saveFormat_docm: 'Документ Word с поддержкой макросов (.docm)',
   saveFormat_dotx: 'Шаблон Word (.dotx)',
@@ -153,6 +156,7 @@ export default {
   saveFormat_mp3: 'Аудио MP3 (.mp3)',
   saveFormat_m4a: 'Аудио M4A, AAC (.m4a)',
   saveFormat_flac: 'Аудио FLAC, без потерь (.flac)',
+  saveFormat_flac24: 'FLAC Audio, 24-bit (.flac)',
   saveFormat_ogg: 'Аудио Ogg Opus (.ogg)',
   aiDialogTitle: 'ИИ с вашим собственным ключом',
   closeAiSettings: 'Закрыть настройки ИИ',

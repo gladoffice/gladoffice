@@ -28,6 +28,7 @@
   import { translate, type MusicKey, type MusicStrings } from './strings'
   import { fitOverlay } from './overlay'
   import type { Params } from '@gladoffice/i18n'
+  import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
 
   let {
     controller,
@@ -813,7 +814,7 @@
     if (s >= 0 && s !== shownSystem) {
       shownSystem = s
       // the cursor also shows while Play waits for sound (jsdom has no scrollIntoView)
-      targets[s]?.parentElement?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+      scrollIntoViewGently(targets[s]?.parentElement, { block: 'nearest' })
     }
   })
 

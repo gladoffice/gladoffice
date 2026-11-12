@@ -70,7 +70,8 @@ export default {
   cancel: 'Hủy',
   working: 'Đang xử lý…',
   cannotDecode: 'Trình duyệt này không thể giải mã {name}.',
+  cannotWrite: '{codec} cannot be written; the file is saved as {format}.',
   noMicrophone: 'Không có micrô.',
-  aiEdited: 'Edited the sound ({count} operations)',
-  aiEditRejected: 'Sound edit rejected',
+  aiEdited: 'Đã chỉnh sửa âm thanh (số thao tác: {count})',
+  aiEditRejected: 'Chỉnh sửa âm thanh bị từ chối',
 } satisfies Record<keyof typeof en, string>

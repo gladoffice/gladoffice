@@ -4,7 +4,7 @@
 // Strength (1–10) widens the colours it counts as similar; Preserve details (0–100 %) narrows
 // them again. Colours are weighted by alpha.
 import { within } from './blur'
-import { defineFilter } from './filter'
+import { defineFilter } from './def'
 
 const R = 2
 
