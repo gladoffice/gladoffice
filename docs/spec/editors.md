@@ -2502,7 +2502,8 @@ page settings) opens a dialog that gives the page a piece of music to play under
   name reads "{name} (edited)" while the music has a stored score; choosing another piece
   or a file shows that one's plain name. Without a stored `trim` (an upload, whose clip
   is already cut, or a clip made before 2026-11-12) the dialog opens with nothing chosen,
-  as before.
+  as before. A video's Music lane opens it with nothing chosen too ([video.md](video.md),
+  Audio rows).
 - **Playing and export** are the existing audio rules (Video and audio above): it plays
   in Present and the show with the page and stops when the page changes, a website
   export has its `<audio>` player (looping, at its volume), PowerPoint export embeds the

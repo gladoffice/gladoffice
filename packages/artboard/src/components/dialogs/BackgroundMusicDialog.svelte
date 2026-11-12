@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { onDestroy } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
   import { LibraryFiles, queryLibrary, type LibraryResult } from '@gladoffice/music-library'
   import { PreviewPlayer } from '@gladoffice/music-library/view'
   import type { MusicDoc } from '@gladoffice/music-core'
@@ -92,8 +92,9 @@
     | { kind: 'library'; piece: LibraryResult }
     | { kind: 'upload'; name: string; file: File; buffer: AudioBuffer }
     | { kind: 'current'; music: MusicSource & { trim: MusicTrim } }
-  /** the page's own music when the dialog can render it again: a score and its trim */
-  const current = editor.page.elements.find(isBackgroundMusic)
+  /** the page's own music when the dialog can render it again: a score and its trim; the
+   * Music lane adds a clip, so it starts with nothing chosen */
+  const current = untrack(() => onclip) ? undefined : editor.page.elements.find(isBackgroundMusic)
   const music = current?.music
   const reopened =
     current && music?.trim && (music.score || music.piece)

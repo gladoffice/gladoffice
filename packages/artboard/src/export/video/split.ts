@@ -82,7 +82,7 @@ const noFrames: Framed = () => false
  * An image whose frame clips its picture to a plain rectangle: no rounding, circle or mask
  * shape, no shadow (which the frame casts from the picture), and a picture to show.
  */
-export const plainFrame = (el: CanvasElement): boolean =>
+const plainFrame = (el: CanvasElement): boolean =>
   el.type === 'image' && !!el.src && el.radius === 0 && !imageMask(el) && !el.shadow
 
 /** a step's parts the compositor draws as layers of their own */
