@@ -1,0 +1,71 @@
+{
+  "name": "Chair",
+  "params": [
+    { "id": "width", "label": "Width", "value": 0.46, "min": 0.36, "max": 0.7, "step": 0.01 },
+    { "id": "depth", "label": "Depth", "value": 0.46, "min": 0.36, "max": 0.7, "step": 0.01 },
+    { "id": "seat", "label": "Seat height", "value": 0.45, "min": 0.3, "max": 0.8, "step": 0.01 },
+    { "id": "back", "label": "Back height", "value": 0.45, "min": 0.2, "max": 0.8, "step": 0.01 },
+    {
+      "id": "slats",
+      "label": "Back slats",
+      "value": 3,
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "integer": true
+    }
+  ],
+  "materials": {
+    "wood": { "color": "#a8744a", "roughness": 0.65 },
+    "cushion": { "color": "#4f7184", "roughness": 0.9 }
+  },
+  "parts": [
+    {
+      "name": "Seat",
+      "shape": "box",
+      "size": ["width", 0.035, "depth"],
+      "position": [0, "seat - 0.0525", 0],
+      "material": "wood"
+    },
+    {
+      "name": "Cushion",
+      "shape": "box",
+      "size": ["width - 0.03", 0.035, "depth - 0.05"],
+      "position": [0, "seat - 0.0175", 0.01],
+      "material": "cushion"
+    },
+    {
+      "name": "Front legs",
+      "repeat": 2,
+      "as": "i",
+      "part": {
+        "shape": "box",
+        "size": [0.04, "seat - 0.07", 0.04],
+        "position": ["(i * 2 - 1) * (width / 2 - 0.02)", "(seat - 0.07) / 2", "depth / 2 - 0.02"],
+        "material": "wood"
+      }
+    },
+    {
+      "name": "Back legs",
+      "repeat": 2,
+      "as": "i",
+      "part": {
+        "shape": "box",
+        "size": [0.04, "seat + back", 0.04],
+        "position": ["(i * 2 - 1) * (width / 2 - 0.02)", "(seat + back) / 2", "0.02 - depth / 2"],
+        "material": "wood"
+      }
+    },
+    {
+      "name": "Back slats",
+      "repeat": "slats",
+      "as": "i",
+      "part": {
+        "shape": "box",
+        "size": ["width - 0.08", "min(0.06, back * 0.6 / slats)", 0.02],
+        "position": [0, "seat + back * (0.25 + 0.7 * (i + 0.5) / slats)", "0.02 - depth / 2"],
+        "material": "wood"
+      }
+    }
+  ]
+}

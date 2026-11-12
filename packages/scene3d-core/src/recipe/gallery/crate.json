@@ -1,0 +1,95 @@
+{
+  "name": "Crate",
+  "params": [
+    { "id": "width", "label": "Width", "value": 0.6, "min": 0.2, "max": 2, "step": 0.01 },
+    { "id": "height", "label": "Height", "value": 0.6, "min": 0.2, "max": 2, "step": 0.01 },
+    { "id": "depth", "label": "Depth", "value": 0.6, "min": 0.2, "max": 2, "step": 0.01 },
+    { "id": "beam", "label": "Beam width", "value": 0.06, "min": 0.02, "max": 0.1, "step": 0.005 },
+    {
+      "id": "braces",
+      "label": "Braces",
+      "value": 1,
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "integer": true
+    }
+  ],
+  "materials": {
+    "planks": { "color": "#c89b62", "roughness": 0.85 },
+    "beams": { "color": "#9c6d3c", "roughness": 0.8 }
+  },
+  "parts": [
+    {
+      "name": "Box",
+      "shape": "box",
+      "size": ["width - 0.02", "height - 0.02", "depth - 0.02"],
+      "position": [0, "height / 2", 0],
+      "material": "planks"
+    },
+    {
+      "name": "Edges",
+      "material": "beams",
+      "group": [
+        {
+          "repeat": 4,
+          "as": "i",
+          "part": {
+            "shape": "box",
+            "size": ["beam", "height", "beam"],
+            "position": [
+              "(i % 2 * 2 - 1) * (width - beam) / 2",
+              "height / 2",
+              "(floor(i / 2) * 2 - 1) * (depth - beam) / 2"
+            ]
+          }
+        },
+        {
+          "repeat": 4,
+          "as": "i",
+          "part": {
+            "shape": "box",
+            "size": ["width - 2 * beam", "beam", "beam"],
+            "position": [
+              0,
+              "beam / 2 + i % 2 * (height - beam)",
+              "(floor(i / 2) * 2 - 1) * (depth - beam) / 2"
+            ]
+          }
+        },
+        {
+          "repeat": 4,
+          "as": "i",
+          "part": {
+            "shape": "box",
+            "size": ["beam", "beam", "depth - 2 * beam"],
+            "position": [
+              "(i % 2 * 2 - 1) * (width - beam) / 2",
+              "beam / 2 + floor(i / 2) * (height - beam)",
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "if": "braces",
+      "part": {
+        "name": "Braces",
+        "repeat": 2,
+        "as": "i",
+        "part": {
+          "shape": "box",
+          "size": [
+            "sqrt(pow(width - 2 * beam, 2) + pow(height - 2 * beam, 2)) - beam",
+            "beam * 0.8",
+            "beam * 0.5"
+          ],
+          "rotation": [0, 0, "atan2(height - 2 * beam, width - 2 * beam) * (i * 2 - 1)"],
+          "position": [0, "height / 2", "(i * 2 - 1) * (depth / 2 - beam * 0.25)"],
+          "material": "beams"
+        }
+      }
+    }
+  ]
+}

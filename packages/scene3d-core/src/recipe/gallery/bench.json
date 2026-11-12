@@ -1,0 +1,83 @@
+{
+  "name": "Bench",
+  "params": [
+    { "id": "length", "label": "Length", "value": 1.6, "min": 0.8, "max": 4, "step": 0.05 },
+    { "id": "depth", "label": "Seat depth", "value": 0.45, "min": 0.3, "max": 0.7, "step": 0.01 },
+    { "id": "seat", "label": "Seat height", "value": 0.45, "min": 0.3, "max": 0.6, "step": 0.01 },
+    { "id": "slats", "label": "Slats", "value": 4, "min": 2, "max": 8, "step": 1, "integer": true },
+    {
+      "id": "back",
+      "label": "Backrest",
+      "value": 1,
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "integer": true
+    }
+  ],
+  "materials": {
+    "wood": { "color": "#b07a4a", "roughness": 0.7 },
+    "iron": { "color": "#2f3a35", "metalness": 0.6, "roughness": 0.45 }
+  },
+  "parts": [
+    {
+      "name": "Seat slats",
+      "repeat": "slats",
+      "as": "i",
+      "part": {
+        "shape": "box",
+        "size": ["length", 0.03, "depth / slats - 0.012"],
+        "position": [0, "seat - 0.015", "depth * ((i + 0.5) / slats - 0.5)"],
+        "material": "wood"
+      }
+    },
+    {
+      "name": "Frames",
+      "repeat": 2,
+      "as": "s",
+      "part": {
+        "position": ["(s * 2 - 1) * (length / 2 - 0.12)", 0, 0],
+        "material": "iron",
+        "group": [
+          {
+            "repeat": 2,
+            "as": "k",
+            "part": {
+              "shape": "box",
+              "size": [0.05, "seat - 0.03", 0.05],
+              "position": [0, "(seat - 0.03) / 2", "(k * 2 - 1) * (depth / 2 - 0.04)"]
+            }
+          },
+          {
+            "shape": "box",
+            "size": [0.05, 0.04, "depth - 0.02"],
+            "position": [0, "seat - 0.05", 0]
+          },
+          { "shape": "box", "size": [0.04, 0.03, "depth - 0.08"], "position": [0, 0.12, 0] },
+          {
+            "if": "back",
+            "part": {
+              "shape": "box",
+              "size": [0.05, 0.45, 0.05],
+              "position": [0, "seat + 0.2", "0.025 - depth / 2"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": "back",
+      "part": {
+        "name": "Back slats",
+        "repeat": 3,
+        "as": "i",
+        "part": {
+          "shape": "box",
+          "size": ["length - 0.04", 0.08, 0.025],
+          "position": [0, "seat + 0.1 + i * 0.12", "0.0625 - depth / 2"],
+          "material": "wood"
+        }
+      }
+    }
+  ]
+}

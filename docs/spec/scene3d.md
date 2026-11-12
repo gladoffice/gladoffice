@@ -275,7 +275,11 @@ JavaScript: nothing a model or a file provides is ever executed.
   - `{ "if": expression, "part": part }`: kept when the expression is not 0;
 
   and every part takes `position?`, `rotation?` (degrees), `scale?`, `material?` (a name
-  from `materials`, or a material object) and `name?`.
+  from `materials`, or a material object) and `name?`. A shape is centred on its
+  `position` (a torus lies flat, a capsule's `height` is overall, an extrude runs from
+  `-height/2` to `height/2`); a lathe profile's `y` is used as given. Parts inside a
+  group, repeat, if or csg take the material of the part around them unless they set
+  their own; a csg result takes the csg part's material. `as` defaults to `i`.
 
 - **Expressions:** every number may be a number or a string expression over the
   parameters and the enclosing repeat indices: `+ - * / %`, brackets, unary minus,
@@ -283,9 +287,14 @@ JavaScript: nothing a model or a file provides is ever executed.
 floor ceil round sqrt pow sin cos tan atan2 clamp lerp` with the constant `pi`
   (trigonometry in degrees). Our own small parser; no `eval`, no `Function`.
 - **Building:** `buildRecipe(recipe, values?)` gives an `Object3D` (a group of meshes;
-  parts that share a material are merged into one mesh). It is deterministic.
+  parts that share a material are merged into one mesh). It is deterministic. Values are
+  clamped to each parameter's range (integers rounded); missing ones take their default
+  (`recipeParamDefaults(recipe)`). `validateRecipe(recipe, values?)` returns the problems
+  (`{ path, message }[]`, empty when the recipe builds) without loading CSG, for the AI
+  tool to check a recipe before applying it.
 - **CSG** uses `three-bvh-csg` with `three-mesh-bvh` (both MIT), imported only when a
-  recipe has a `csg` part, so they are in nobody's first open.
+  recipe has a `csg` part, so they are in nobody's first open. The result's T-junctions
+  (vertices on a neighbour's edge) are split so it is a closed mesh.
 - **Limits and errors:** 2,000 parts after repeats, repeat count 500, nesting depth 16,
   200,000 triangles, expression length 200 characters. An error names the path of the
   part (`parts[1].part.size[0]`) and the reason, so the AI can fix its recipe. A value
@@ -293,9 +302,12 @@ floor ceil round sqrt pow sin cos tan atan2 clamp lerp` with the constant `pi`
 - **Gallery:** built-in recipes the Add menu offers and the AI reads as examples
   (`src/recipe/gallery/`, one JSON file each): table, chair, shelf, stairs, door frame,
   window wall, house, fence, gear, vase, bottle, mug, tree, rock pile, podium, arch,
-  picture frame, lamp, bench, pipe elbow. Each has a name key for translation.
+  picture frame, lamp, bench, pipe elbow, and for slides and websites laptop, phone, bar
+  chart, trophy, signpost, crate, barrel, street lamp, car, bookcase. Each has a name key
+  for translation (`recipeDoorFrame` for `door-frame`). `galleryList()` lists ids and name
+  keys without loading a recipe; `loadGalleryRecipe(id)` imports one file.
 - **Authoring guide** for the AI and the CLI: `packages/scene3d-core/src/recipe/GUIDE.md`
-  (the format, the rules, two worked examples), kept short.
+  (the format, the rules, two worked examples), kept short; `recipeGuide()` gives its text.
 
 Acceptance (`packages/scene3d-core/tests/recipe*.test.ts`):
 

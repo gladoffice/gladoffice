@@ -1,0 +1,102 @@
+{
+  "name": "Laptop",
+  "params": [
+    {
+      "id": "width",
+      "label": "Width",
+      "value": 0.32,
+      "min": 0.22,
+      "max": 0.42,
+      "step": 0.01
+    },
+    {
+      "id": "depth",
+      "label": "Depth",
+      "value": 0.22,
+      "min": 0.15,
+      "max": 0.3,
+      "step": 0.01
+    },
+    {
+      "id": "thick",
+      "label": "Thickness",
+      "value": 0.016,
+      "min": 0.01,
+      "max": 0.03,
+      "step": 0.001
+    },
+    {
+      "id": "open",
+      "label": "Open angle",
+      "value": 110,
+      "min": 60,
+      "max": 130,
+      "step": 1
+    }
+  ],
+  "materials": {
+    "aluminium": {
+      "color": "#c8ccd1",
+      "metalness": 0.6,
+      "roughness": 0.35
+    },
+    "keys": {
+      "color": "#2a2d31",
+      "roughness": 0.6
+    },
+    "screen": {
+      "color": "#1d2633",
+      "roughness": 0.15,
+      "emissive": "#2b4a6b",
+      "emissiveIntensity": 0.5
+    }
+  },
+  "parts": [
+    {
+      "name": "Laptop",
+      "position": [0, 0, "(0.6 * thick * sin(open) - min(0, depth * cos(open))) / 2"],
+      "group": [
+        {
+          "name": "Base",
+          "shape": "box",
+          "size": ["width", "thick * 0.6", "depth"],
+          "position": [0, "thick * 0.3", 0],
+          "material": "aluminium"
+        },
+        {
+          "name": "Keyboard",
+          "shape": "box",
+          "size": ["width - 0.03", 0.001, "depth * 0.45"],
+          "position": [0, "thick * 0.6 + 0.0003", "-depth * 0.17"],
+          "material": "keys"
+        },
+        {
+          "name": "Trackpad",
+          "shape": "box",
+          "size": ["width * 0.32", 0.001, "depth * 0.28"],
+          "position": [0, "thick * 0.6 + 0.0003", "depth * 0.29"],
+          "material": "keys"
+        },
+        {
+          "name": "Lid",
+          "position": [0, "thick * 0.6", "-depth / 2"],
+          "rotation": ["-open", 0, 0],
+          "group": [
+            {
+              "shape": "box",
+              "size": ["width", "thick * 0.4", "depth"],
+              "position": [0, "thick * 0.2", "depth / 2"],
+              "material": "aluminium"
+            },
+            {
+              "shape": "box",
+              "size": ["width - 0.02", 0.001, "depth - 0.025"],
+              "position": [0, -0.0003, "depth / 2 + 0.002"],
+              "material": "screen"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
