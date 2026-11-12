@@ -24,6 +24,7 @@ import {
   ekey,
   flipFace,
   newell,
+  topology,
   triangleCount,
   validate,
   vertexCount,
@@ -158,21 +159,21 @@ function weld(geometry: BufferGeometry): { map: Int32Array; positions: number[] 
     const sy = fy - iy < 0.5 ? -1 : 1
     const sz = fz - iz < 0.5 ? -1 : 1
     let found = -1
-    search: for (const dx of [0, sx])
-      for (const dy of [0, sy])
-        for (const dz of [0, sz]) {
-          const bucket = grid.get(hash(ix + dx, iy + dy, iz + dz))
-          if (!bucket) continue
-          for (const w of bucket) {
-            const ex = positions[3 * w] - x
-            const ey = positions[3 * w + 1] - y
-            const ez = positions[3 * w + 2] - z
-            if (ex * ex + ey * ey + ez * ez <= eps2) {
-              found = w
-              break search
-            }
-          }
+    search: for (let c = 0; c < 8; c++) {
+      const bucket = grid.get(
+        hash(ix + (c & 1 ? sx : 0), iy + (c & 2 ? sy : 0), iz + (c & 4 ? sz : 0)),
+      )
+      if (!bucket) continue
+      for (const w of bucket) {
+        const ex = positions[3 * w] - x
+        const ey = positions[3 * w + 1] - y
+        const ez = positions[3 * w + 2] - z
+        if (ex * ex + ey * ey + ez * ez <= eps2) {
+          found = w
+          break search
         }
+      }
+    }
     if (found < 0) {
       found = positions.length / 3
       positions.push(x, y, z)
@@ -229,20 +230,21 @@ function meshFromTriangles(geometry: BufferGeometry, triangles: number): EditMes
   const coplanar = (s: number, t: number) => tm[s] === tm[t] && dot(tn[s], tn[t]) > COPLANAR
 
   // undirected edge → triangles, vertex → triangles
-  const edgeTris = new Map<number, number[]>()
   const vOffset = new Int32Array(V + 1)
-  for (let t = 0; t < T; t++)
-    for (let i = 0; i < 3; i++) {
-      const k = ekey(tv[3 * t + i], tv[3 * t + ((i + 1) % 3)])
-      const list = edgeTris.get(k)
-      if (list) list.push(t)
-      else edgeTris.set(k, [t])
-      vOffset[tv[3 * t + i] + 1]++
-    }
+  for (let i = 0; i < 3 * T; i++) vOffset[tv[i] + 1]++
   for (let v = 0; v < V; v++) vOffset[v + 1] += vOffset[v]
   const vFill = vOffset.slice(0, V)
   const vTris = new Int32Array(3 * T)
   for (let t = 0; t < T; t++) for (let i = 0; i < 3; i++) vTris[vFill[tv[3 * t + i]]++] = t
+  /** the triangles on edge {a, b} */
+  const edgeTris = (a: number, b: number): number[] => {
+    const r: number[] = []
+    for (let i = vOffset[a]; i < vOffset[a + 1]; i++) {
+      const t = vTris[i]
+      if (tv[3 * t] === b || tv[3 * t + 1] === b || tv[3 * t + 2] === b) r.push(t)
+    }
+    return r
+  }
 
   const used = new Uint8Array(T)
   const groups: Group[] = []
@@ -263,11 +265,11 @@ function meshFromTriangles(geometry: BufferGeometry, triangles: number): EditMes
       const y = tv[3 * t + ((i + 2) % 3)]
       // closed around v: both spokes have exactly two triangles, both in the fan
       for (const s of [x, y]) {
-        const spoke = edgeTris.get(ekey(v, s))!
+        const spoke = edgeTris(v, s)
         if (spoke.length !== 2) ok = false
       }
       // the outer edge is a crease or a boundary
-      for (const u of edgeTris.get(ekey(x, y))!) if (u !== t && coplanar(t, u)) ok = false
+      for (const u of edgeTris(x, y)) if (u !== t && coplanar(t, u)) ok = false
       if (!ok || nextOf.has(x)) {
         ok = false
         break
@@ -352,7 +354,7 @@ function meshFromTriangles(geometry: BufferGeometry, triangles: number): EditMes
     for (let i = 0; i < 3 && !used[t]; i++) {
       const a = tv[3 * t + i]
       const b = tv[3 * t + ((i + 1) % 3)]
-      const list = edgeTris.get(ekey(a, b))!
+      const list = edgeTris(a, b)
       if (list.length !== 2) continue
       const u = list[0] === t ? list[1] : list[0]
       if (longest(t, a, b) && longest(u, a, b)) pairWith(t, u)
@@ -380,8 +382,11 @@ function meshFromTriangles(geometry: BufferGeometry, triangles: number): EditMes
     smooth: false,
     groups: geometry.groups.length > 0,
   }
-  orient(mesh)
-  splitConflicts(mesh)
+  // without a directed edge used twice, windings already agree and no edge has three faces
+  if (topology(mesh).duplicates) {
+    orient(mesh)
+    splitConflicts(mesh)
+  }
   compact(mesh)
   return mesh
 }

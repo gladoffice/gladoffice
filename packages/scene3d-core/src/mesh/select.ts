@@ -39,12 +39,11 @@ export function selectedVerts(mesh: EditMesh, sel: MeshSelection): number[] {
   return uniqueSorted((sel.faces ?? []).flatMap((f) => mesh.faces[f]?.v ?? []))
 }
 
-/** the selected edges as sorted pairs (only edges the mesh has) */
+/** the selected edges as sorted pairs */
 export function selectedEdges(mesh: EditMesh, sel: MeshSelection): [number, number][] {
-  if (sel.mode === 'edge') {
-    const all = new Set(meshEdgeKeys(mesh))
-    return pairs((sel.edges ?? []).map(([a, b]) => ekey(a, b)).filter((k) => all.has(k)))
-  }
+  // edges are taken as given (the tools check that each one exists)
+  if (sel.mode === 'edge')
+    return pairs((sel.edges ?? []).filter(([a, b]) => a !== b).map(([a, b]) => ekey(a, b)))
   const keys: number[] = []
   if (sel.mode === 'face') {
     for (const fi of sel.faces ?? []) {

@@ -5,7 +5,7 @@ import {
   addVertex,
   cloneMesh,
   cornerUv,
-  dkey,
+  halfEdge,
   flipFace,
   newell,
   pos,
@@ -215,10 +215,10 @@ function extrudeEdges(mesh: EditMesh, sel: MeshSelection, p: ExtrudeParams): Too
   const t = topology(out)
   const boundary: number[] = []
   for (const [a, b] of selectedEdges(out, sel)) {
-    const ab = t.index.get(dkey(a, b))
-    const ba = t.index.get(dkey(b, a))
-    if (ab !== undefined && ba === undefined) boundary.push(ab)
-    else if (ba !== undefined && ab === undefined) boundary.push(ba)
+    const ab = halfEdge(t, a, b)
+    const ba = halfEdge(t, b, a)
+    if (ab >= 0 && ba < 0) boundary.push(ab)
+    else if (ba >= 0 && ab < 0) boundary.push(ba)
   }
   if (!boundary.length)
     throw new MeshEditError(

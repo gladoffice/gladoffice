@@ -174,7 +174,10 @@ export function uvAt(mesh: EditMesh, f: Face, point: Vec3): [number, number] {
   ]
 }
 
-/** The half-edge view of a mesh. Half-edge `h` is corner `h - start[face]` of its face. */
+/**
+ * The half-edge view of a mesh. Half-edge `h` is corner `h - start[face]` of its face.
+ * The outgoing half-edges of vertex `v` are `star[starAt[v]]` to `star[starAt[v + 1] - 1]`.
+ */
 export interface Topology {
   /** first half-edge of each face; `start[faces.length]` is the half-edge count */
   start: Int32Array
@@ -183,16 +186,15 @@ export interface Topology {
   to: Int32Array
   /** the opposite half-edge, or -1 on a boundary */
   twin: Int32Array
-  /** one outgoing half-edge per vertex (one without a twin when the vertex is on a boundary), or -1 */
-  out: Int32Array
-  /** directed edge key → half-edge */
-  index: Map<number, number>
+  starAt: Int32Array
+  star: Int32Array
   /** directed edges used twice (an invalid mesh) */
   duplicates: number
 }
 
 export function topology(mesh: EditMesh): Topology {
   const F = mesh.faces.length
+  const V = vertexCount(mesh)
   const start = new Int32Array(F + 1)
   for (let f = 0; f < F; f++) start[f + 1] = start[f] + mesh.faces[f].v.length
   const H = start[F]
@@ -200,28 +202,40 @@ export function topology(mesh: EditMesh): Topology {
   const from = new Int32Array(H)
   const to = new Int32Array(H)
   const twin = new Int32Array(H).fill(-1)
-  const out = new Int32Array(vertexCount(mesh)).fill(-1)
-  const index = new Map<number, number>()
-  let duplicates = 0
+  const starAt = new Int32Array(V + 1)
   for (let f = 0; f < F; f++) {
     const v = mesh.faces[f].v
-    for (let i = 0; i < v.length; i++) {
+    const n = v.length
+    for (let i = 0; i < n; i++) {
       const h = start[f] + i
       face[h] = f
       from[h] = v[i]
-      to[h] = v[(i + 1) % v.length]
-      const k = dkey(from[h], to[h])
-      if (index.has(k)) duplicates++
-      else index.set(k, h)
+      to[h] = v[i + 1 < n ? i + 1 : 0]
+      starAt[v[i] + 1]++
     }
   }
+  for (let v = 0; v < V; v++) starAt[v + 1] += starAt[v]
+  const fill = starAt.slice(0, V)
+  const star = new Int32Array(H)
+  for (let h = 0; h < H; h++) star[fill[from[h]]++] = h
+  const t: Topology = { start, face, from, to, twin, starAt, star, duplicates: 0 }
   for (let h = 0; h < H; h++) {
-    const t = index.get(dkey(to[h], from[h]))
-    if (t !== undefined) twin[h] = t
-    const v = from[h]
-    if (v < out.length && (out[v] < 0 || twin[h] < 0)) out[v] = h
+    const a = from[h]
+    const b = to[h]
+    // a later half-edge a→b on the same vertex is a duplicate
+    for (let i = starAt[a]; i < starAt[a + 1]; i++) {
+      const g = star[i]
+      if (g > h && to[g] === b) t.duplicates++
+    }
+    for (let i = starAt[b]; i < starAt[b + 1]; i++) {
+      const g = star[i]
+      if (to[g] === a) {
+        twin[h] = g
+        break
+      }
+    }
   }
-  return { start, face, from, to, twin, out, index, duplicates }
+  return t
 }
 
 export function next(t: Topology, h: number): number {
@@ -235,7 +249,11 @@ export function prev(t: Topology, h: number): number {
 }
 
 /** the half-edge a→b, or -1 */
-export const halfEdge = (t: Topology, a: number, b: number): number => t.index.get(dkey(a, b)) ?? -1
+export function halfEdge(t: Topology, a: number, b: number): number {
+  if (a < 0 || a + 1 >= t.starAt.length) return -1
+  for (let i = t.starAt[a]; i < t.starAt[a + 1]; i++) if (t.to[t.star[i]] === b) return t.star[i]
+  return -1
+}
 
 /** a half-edge of the edge {a, b} (a→b when it exists), or -1 */
 export function edgeHalf(t: Topology, a: number, b: number): number {
@@ -243,25 +261,9 @@ export function edgeHalf(t: Topology, a: number, b: number): number {
   return h >= 0 ? h : halfEdge(t, b, a)
 }
 
-/** The outgoing half-edges of every vertex: those of `v` are `list[offset[v]]` to `list[offset[v + 1] - 1]`. */
-export interface Stars {
-  offset: Int32Array
-  list: Int32Array
-}
-
-export function stars(t: Topology, vertices: number): Stars {
-  const offset = new Int32Array(vertices + 1)
-  for (let h = 0; h < t.from.length; h++) offset[t.from[h] + 1]++
-  for (let v = 0; v < vertices; v++) offset[v + 1] += offset[v]
-  const fill = offset.slice(0, vertices)
-  const list = new Int32Array(t.from.length)
-  for (let h = 0; h < t.from.length; h++) list[fill[t.from[h]]++] = h
-  return { offset, list }
-}
-
 /** the outgoing half-edges of vertex `v` */
-export function outgoing(s: Stars, v: number): Int32Array {
-  return s.list.subarray(s.offset[v], s.offset[v + 1])
+export function outgoing(t: Topology, v: number): Int32Array {
+  return t.star.subarray(t.starAt[v], t.starAt[v + 1])
 }
 
 /** the undirected edges of a mesh as keys, in order of first use */
@@ -321,14 +323,21 @@ export function validate(mesh: EditMesh): string[] {
       break
     }
   const used = new Uint8Array(n)
-  const directed = new Set<number>()
+  let allInRange = true
   for (let fi = 0; fi < mesh.faces.length; fi++) {
     const f = mesh.faces[fi]
     if (f.v.length < 3) {
       problems.push(`face ${fi} has fewer than three vertices`)
       continue
     }
-    if (new Set(f.v).size !== f.v.length) problems.push(`face ${fi} repeats a vertex`)
+    let repeats = false
+    for (let i = 1; i < f.v.length && !repeats; i++)
+      for (let j = 0; j < i; j++)
+        if (f.v[i] === f.v[j]) {
+          repeats = true
+          break
+        }
+    if (repeats) problems.push(`face ${fi} repeats a vertex`)
     if (mesh.hasUv ? !f.uv || f.uv.length !== 2 * f.v.length : f.uv !== null)
       problems.push(`face ${fi} has UVs that do not match its corners`)
     let inRange = true
@@ -337,13 +346,8 @@ export function validate(mesh: EditMesh): string[] {
       else used[i] = 1
     if (!inRange) {
       problems.push(`face ${fi} has a vertex out of range`)
+      allInRange = false
       continue
-    }
-    for (let i = 0; i < f.v.length; i++) {
-      const k = dkey(f.v[i], f.v[(i + 1) % f.v.length])
-      if (directed.has(k))
-        problems.push(`edge ${f.v[i]}-${f.v[(i + 1) % f.v.length]} is used twice in one direction`)
-      directed.add(k)
     }
     if (faceArea(mesh, f) < MIN_AREA) problems.push(`face ${fi} is degenerate`)
   }
@@ -352,6 +356,15 @@ export function validate(mesh: EditMesh): string[] {
       problems.push(`vertex ${i} is not used by a face`)
       break
     }
+  if (allInRange && Number.isInteger(n) && mesh.faces.every((f) => f.v.length >= 3)) {
+    const t = topology(mesh)
+    if (t.duplicates)
+      for (let h = 0; h < t.from.length; h++)
+        if (halfEdge(t, t.from[h], t.to[h]) !== h) {
+          problems.push(`edge ${t.from[h]}-${t.to[h]} is used twice in one direction`)
+          break
+        }
+  }
   return problems
 }
 
@@ -364,15 +377,7 @@ export function assertValid(mesh: EditMesh, what = 'the edit'): void {
 
 /** whether every edge has two faces */
 export function isClosed(mesh: EditMesh): boolean {
-  const directed = new Set<number>()
-  for (const f of mesh.faces)
-    for (let i = 0; i < f.v.length; i++) directed.add(dkey(f.v[i], f.v[(i + 1) % f.v.length]))
-  for (const k of directed) {
-    const a = Math.floor(k / BIG)
-    const b = k % BIG
-    if (!directed.has(dkey(b, a))) return false
-  }
-  return true
+  return mesh.faces.length > 0 && topology(mesh).twin.every((x) => x >= 0)
 }
 
 export interface MeshDescription {
@@ -393,26 +398,20 @@ export interface MeshDescription {
 
 /** counts, bounds and whether the mesh is closed: a plain summary for the AI and the editor */
 export function describeMesh(mesh: EditMesh): MeshDescription {
-  const directed = new Set<number>()
   const sides: Record<number, number> = {}
   const materials = new Set<number>()
   for (const f of mesh.faces) {
     sides[f.v.length] = (sides[f.v.length] ?? 0) + 1
     materials.add(f.m)
-    for (let i = 0; i < f.v.length; i++) directed.add(dkey(f.v[i], f.v[(i + 1) % f.v.length]))
   }
+  const t = topology(mesh)
   let edges = 0
   let boundaryEdges = 0
-  for (const k of directed) {
-    const a = Math.floor(k / BIG)
-    const b = k % BIG
-    if (directed.has(dkey(b, a))) {
-      if (a < b) edges++
-    } else {
+  for (let h = 0; h < t.from.length; h++)
+    if (t.twin[h] < 0) {
       edges++
       boundaryEdges++
-    }
-  }
+    } else if (h < t.twin[h]) edges++
   const n = vertexCount(mesh)
   let bounds: MeshDescription['bounds'] = null
   if (n > 0) {

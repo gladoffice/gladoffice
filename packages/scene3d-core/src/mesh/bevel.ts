@@ -21,7 +21,7 @@ import {
   outgoing,
   pos,
   prev,
-  stars,
+  halfEdge,
   topology,
   uvAt,
   type EditMesh,
@@ -53,7 +53,6 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
 
   const out = cloneMesh(mesh)
   const t = topology(mesh)
-  const st = stars(t, mesh.positions.length / 3)
   const P = (i: number): Vec3 => pos(out, i)
 
   const chosen = new Set<number>()
@@ -61,7 +60,7 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
   if (vertexMode) for (const v of selectedVerts(mesh, sel)) involved.add(v)
   else
     for (const [a, b] of selectedEdges(mesh, sel)) {
-      if (t.index.get(dkey(a, b)) === undefined || t.index.get(dkey(b, a)) === undefined)
+      if (halfEdge(t, a, b) < 0 || halfEdge(t, b, a) < 0)
         throw new MeshEditError(
           'selection',
           `edge ${a}-${b} has one face; bevel takes edges between two faces`,
@@ -78,7 +77,7 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
   // distances asked for along unselected edges
   const demand = new Map<number, number[]>()
   for (const v of involved)
-    for (const h of outgoing(st, v)) {
+    for (const h of outgoing(t, v)) {
       const u = t.from[prev(t, h)]
       const b = t.to[h]
       const inSel = isSel(u, v)
@@ -122,7 +121,7 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
   // the points that replace each corner at an involved vertex
   const repl = new Map<number, number[]>()
   for (const v of involved)
-    for (const h of outgoing(st, v)) {
+    for (const h of outgoing(t, v)) {
       const u = t.from[prev(t, h)]
       const b = t.to[h]
       const inSel = isSel(u, v)
@@ -205,8 +204,8 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
   for (const k of chosen) {
     const a = Math.floor(k / 67108864)
     const b = k % 67108864
-    const hl = t.index.get(dkey(a, b))!
-    const hr = t.index.get(dkey(b, a))!
+    const hl = halfEdge(t, a, b)
+    const hr = halfEdge(t, b, a)
     const xl1 = repl.get(hl)!.at(-1)!
     const yl2 = repl.get(next(t, hl))![0]
     const xr2 = repl.get(hr)!.at(-1)!
@@ -232,7 +231,7 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
 
   // close each vertex: one patch per cycle, or into the single face the cycle borders
   const boundaryVertex = (v: number) =>
-    Array.from(outgoing(st, v)).some((h) => t.twin[h] < 0 || t.twin[prev(t, h)] < 0)
+    Array.from(outgoing(t, v)).some((h) => t.twin[h] < 0 || t.twin[prev(t, h)] < 0)
   const patches: { v: number[]; at: number }[] = []
   for (const v of involved) {
     const m = needs.get(v)
@@ -265,7 +264,7 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
         const path = [...cycle.slice(i + 1), ...cycle.slice(0, i)].map((x) => x.from)
         path.push(cuts[0].from)
         repl.set(cuts[0].corner, path)
-      } else patches.push({ v: cycle.map((x) => x.from), at: outgoing(st, v)[0] })
+      } else patches.push({ v: cycle.map((x) => x.from), at: outgoing(t, v)[0] })
     }
   }
 
