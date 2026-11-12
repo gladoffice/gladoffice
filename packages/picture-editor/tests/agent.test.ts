@@ -1,0 +1,252 @@
+// SPDX-License-Identifier: Apache-2.0
+// The picture editor's AI (docs/spec/picture-editor.md, AI): image_read, image_apply and the
+// guide, from the same op catalogue, without a browser; and the Picture tab's agent surface.
+import { describe, expect, it } from 'vitest'
+import { ADJUSTMENTS } from '../src/adjust/registry'
+import { PictureDoc } from '../src/doc'
+import { applyImageOps, imageOpCatalogBody, imageOps, readImage, type ApplyEnv } from '../src/agent'
+import { FILTERS } from '../src/agent/catalog'
+import { filters } from '../src/packs/filters'
+import { createPictureAgentSurface } from '../src/agent/surface'
+import { createLazyPictureAgentSurface } from '../src/agent/lazy'
+import { opGroupTopics, readGuide } from '@gladoffice/platform/op-catalog'
+import { at, solid } from './harness'
+
+/** a 40 × 30 picture: red left half, blue right half */
+function picture(): PictureDoc {
+  const p = solid(40, 30, [0, 0, 255, 255])
+  for (let y = 0; y < 30; y++) for (let x = 0; x < 20; x++) p.data.set([255, 0, 0, 255], (y * 40 + x) * 4)
+  return new PictureDoc(40, 30, p)
+}
+
+const ok = async (doc: PictureDoc, ops: unknown[], env?: ApplyEnv) => {
+  const result = await applyImageOps(doc, ops, env)
+  if ('failure' in result) throw new Error(JSON.stringify(result.failure))
+  return result
+}
+
+describe('picture agent ops', () => {
+  it('image_read lists the size, layers, selection and history', async () => {
+    const doc = picture()
+    await ok(doc, [{ op: 'addLayer', name: 'Top' }, { op: 'selectRect', x: 0, y: 0, width: 20, height: 30 }])
+    const text = readImage(doc, undefined, { colors: { foreground: '#000000', background: '#ffffff' } })
+    expect(text).toContain('picture 40 × 30 px, 2 layer(s)')
+    expect(text).toMatch(/#1 \* "Top", pixels/)
+    expect(text).toMatch(/#0 "Background", pixels/)
+    // top first
+    expect(text.indexOf('"Top"')).toBeLessThan(text.indexOf('"Background"'))
+    expect(text).toContain('selection: box [0, 0, 20, 30], 50% of the picture')
+    expect(text).toContain('history (1 of 1 steps done, [current]): Open, [AI: New layer]')
+    expect(text).toContain('foreground #000000')
+    const pixels = readImage(doc, 'pixels')
+    expect(pixels).toMatch(/main colours: #ff0000 50%, #0000ff 50%; opaque/)
+    expect(pixels).toMatch(/in the selection: #ff0000 100%/)
+  })
+
+  it('image_apply runs a batch as one undo step and rejects a bad op without changing the picture', async () => {
+    const doc = picture()
+    const result = await ok(doc, [
+      { op: 'levels', channels: [{ black: 0, white: 128 }] },
+      { op: 'crop', x: 10, y: 0, width: 20, height: 30 },
+    ])
+    expect(result.summary).toHaveLength(2)
+    expect(doc.width).toBe(20)
+    expect(doc.history.size).toBe(1)
+    const step = doc.history.steps[0]!
+    expect(`${step.prefix}: ${step.label}`).toBe('AI: levels')
+    doc.undo()
+    expect([doc.width, doc.height]).toEqual([40, 30])
+    expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([255, 0, 0, 255])
+    doc.redo()
+    expect(doc.width).toBe(20)
+
+    const before = [...doc.layers[0]!.pixels.data]
+    const steps = doc.history.size
+    // the second op is misspelt: nothing of the batch is applied
+    const rejected = await applyImageOps(doc, [{ op: 'invertColors' }, { op: 'gausianBlur', radius: 3 }])
+    expect(rejected).toMatchObject({ failure: { index: 1, op: 'gausianBlur', reason: 'unknown_op', did_you_mean: 'gaussianBlur' } })
+    const range = await applyImageOps(doc, [{ op: 'gaussianBlur', radius: 900 }])
+    expect(range).toMatchObject({ failure: { index: 0, reason: 'op_rejected' } })
+    expect('failure' in range && range.failure.usage).toMatch(/^Usage: gaussianBlur \{radius\?, layer\?\} \(fields: guide image filter\)/)
+    // a failure while applying (a layer that is not there) rolls back the ops before it
+    const late = await applyImageOps(doc, [{ op: 'invertColors' }, { op: 'deleteLayer', layer: 5 }])
+    expect(late).toMatchObject({ failure: { index: 1, reason: 'target_not_found' } })
+    expect(doc.history.size).toBe(steps)
+    expect([...doc.layers[0]!.pixels.data]).toEqual(before)
+  })
+
+  it('every adjustment and filter of the registry is an op with a guide entry', () => {
+    const body = imageOpCatalogBody()
+    const topics = opGroupTopics(body)
+    const guide = (topic: string) => readGuide(topics, { topic }).output
+    expect(ADJUSTMENTS.length).toBeGreaterThanOrEqual(10)
+    for (const def of ADJUSTMENTS) {
+      expect(body.ops.find((e) => e.op === def.id)?.group).toBe('adjust')
+      expect(guide('adjust')).toContain(`${def.id}:`)
+    }
+    // the Filter menu's commands are the filters the catalogue finds
+    expect(FILTERS.map((f) => f.name).sort()).toEqual(filters.commands.map((c) => c.id).sort())
+    for (const def of FILTERS) {
+      expect(body.ops.find((e) => e.op === def.name)?.group).toBe('filter')
+      expect(guide('filter')).toContain(`${def.name}:`)
+    }
+    // every op is in its group's guide, with its fields
+    for (const def of imageOps()) expect(guide(def.group)).toContain(`${def.op}`)
+    expect(guide('filter')).toMatch(/gaussianBlur: .*\n {2}fields \{"radius":\{"type":"number","description":"0.1 to 250"\}/)
+    expect(body.groups.map((g) => g.name)).toEqual(['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'picture'])
+    // the ops that need a browser or a model say so
+    for (const op of ['selectSubject', 'selectDescription', 'removeBackground', 'text'])
+      expect(body.ops.find((e) => e.op === op)?.note).toMatch(/needs/)
+  })
+
+  it('crop, image size, flip and rotate change the picture through the agent', async () => {
+    const doc = picture()
+    await ok(doc, [{ op: 'crop', x: 10, y: 5, width: 20, height: 10 }])
+    expect([doc.width, doc.height]).toEqual([20, 10])
+    expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([255, 0, 0, 255])
+    expect(at(doc.layers[0]!.pixels, 19, 0)).toEqual([0, 0, 255, 255])
+    await ok(doc, [{ op: 'flip', direction: 'horizontal' }])
+    expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([0, 0, 255, 255])
+    await ok(doc, [{ op: 'rotate', direction: 'right' }])
+    expect([doc.width, doc.height]).toEqual([10, 20])
+    // turned clockwise: the left column (blue at the top) is now the top row
+    expect(at(doc.layers[0]!.pixels, 9, 0)).toEqual([0, 0, 255, 255])
+    expect(at(doc.layers[0]!.pixels, 9, 19)).toEqual([255, 0, 0, 255])
+    await ok(doc, [{ op: 'imageSize', percent: 50 }])
+    expect([doc.width, doc.height]).toEqual([5, 10])
+    await ok(doc, [{ op: 'imageSize', width: 10 }])
+    expect([doc.width, doc.height]).toEqual([10, 20])
+    expect(doc.history.steps.map((s) => s.label)).toEqual(['crop', 'flipH', 'rotateRight', 'imageSize', 'imageSize'])
+    expect(await applyImageOps(doc, [{ op: 'crop', x: 100, y: 100, width: 5, height: 5 }])).toMatchObject({
+      failure: { index: 0, reason: 'out_of_range' },
+    })
+  })
+
+  it('select by colour and by rectangle set the selection through the agent', async () => {
+    const doc = picture()
+    await ok(doc, [{ op: 'selectColor', point: [5, 5], tolerance: 10 }])
+    expect(doc.selection![5 * 40 + 5]).toBe(255)
+    expect(doc.selection![5 * 40 + 30]).toBe(0)
+    await ok(doc, [{ op: 'selectColor', color: '#0000ff', tolerance: 5 }])
+    expect(doc.selection![30]).toBe(255)
+    expect(doc.selection![0]).toBe(0)
+    await ok(doc, [{ op: 'selectRect', x: 0, y: 0, width: 10, height: 10 }, { op: 'selectRect', x: 30, y: 20, width: 10, height: 10, mode: 'add' }])
+    expect(readImage(doc, 'selection')).toBe('selection: box [0, 0, 40, 30], 17% of the picture')
+    await ok(doc, [{ op: 'selectInvert' }])
+    expect(doc.selection![0]).toBe(0)
+    expect(doc.selection![15 * 40 + 20]).toBe(255)
+    // a fill keeps to the selection
+    await ok(doc, [{ op: 'selectRect', x: 0, y: 0, width: 5, height: 5 }, { op: 'fill', color: '#00ff00' }])
+    expect(at(doc.layers[0]!.pixels, 1, 1)).toEqual([0, 255, 0, 255])
+    expect(at(doc.layers[0]!.pixels, 6, 6)).toEqual([255, 0, 0, 255])
+    await ok(doc, [{ op: 'selectNone' }])
+    expect(doc.selection).toBeNull()
+  })
+
+  it('select by description is rejected without a model that reads pictures', async () => {
+    const doc = picture()
+    const subject = async (p: { width: number; height: number }) => new Uint8Array(p.width * p.height).fill(255)
+    const op = { op: 'selectDescription', box: [0, 0, 10, 10] }
+    const without = await applyImageOps(doc, [op], { subject })
+    expect(without).toMatchObject({ failure: { index: 0, reason: 'op_rejected' } })
+    expect('failure' in without && without.failure.error).toMatch(/needs a model that reads pictures/)
+    expect(doc.selection).toBeNull()
+    // the cut-out model alone is not enough; with a model that reads pictures it selects in the box
+    await ok(doc, [op], { subject, readsPictures: true })
+    expect(readImage(doc, 'selection')).toMatch(/box \[0, 0, 10, 10\]/)
+    // the other model ops are rejected where no model runs (the command line)
+    expect(await applyImageOps(doc, [{ op: 'selectSubject' }])).toMatchObject({ failure: { error: /needs the cut-out model/ } })
+  })
+
+  it('layer ops add, reorder, group and mask layers', async () => {
+    const doc = picture()
+    await ok(doc, [
+      { op: 'addLayer', name: 'Paint', fill: '#00ff00' },
+      { op: 'addLayer', name: 'Top' },
+      { op: 'moveLayer', layer: 2, by: -1 },
+      { op: 'selectRect', x: 0, y: 0, width: 20, height: 30 },
+      { op: 'addMask', layer: 2 },
+      { op: 'setLayer', layer: 2, opacity: 50, blend: 'multiply' },
+      { op: 'groupLayer', layer: 1, name: 'Group A' },
+      { op: 'renameLayer', layer: 0, name: 'Photo' },
+    ])
+    expect(doc.history.size).toBe(1)
+    const names = doc.layers.map((l) => l.name)
+    expect(names).toEqual(['Photo', 'Top', 'Group A', 'Paint'])
+    expect(doc.layers[1]!.parent).toBe(doc.layers[2]!.id)
+    expect(doc.layers[2]!.kind).toBe('group')
+    const paint = doc.layers[3]!
+    expect(paint.mask).toBeDefined()
+    expect(paint.blend).toBe('multiply')
+    expect(paint.opacity).toBe(0.5)
+    expect(readImage(doc, 'layers')).toMatch(/#3 "Paint", pixels, multiply, opacity 50%, mask/)
+    // one undo takes the whole batch back
+    doc.undo()
+    expect(doc.layers.map((l) => l.name)).toEqual(['Background'])
+    // an adjustment as an adjustment layer
+    await ok(doc, [{ op: 'hueSaturation', saturation: -100, asLayer: true }])
+    expect(doc.layers[1]).toMatchObject({ kind: 'adjustment', adjustment: { id: 'hueSaturation', values: { hue: 0, saturation: -100 } } })
+    expect(at(doc.flatten(), 0, 0)[0]).toBe(at(doc.flatten(), 0, 0)[1])
+    await ok(doc, [{ op: 'deleteLayer', layer: 1 }, { op: 'duplicateLayer', layer: 0 }, { op: 'mergeDown', layer: 1 }])
+    expect(doc.layers).toHaveLength(1)
+  })
+
+  it('a library picture is inserted as a layer by its name', async () => {
+    const doc = picture()
+    const library: ApplyEnv['library'] = async (name) =>
+      name === 'cat-001.webp' ? { pixels: solid(80, 60, [0, 255, 0, 255]), title: 'A cat' } : null
+    await ok(doc, [{ op: 'insertPicture', name: 'cat-001.webp' }], { library })
+    expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'A cat'])
+    // scaled down to fit the picture
+    expect(at(doc.layers[1]!.pixels, 20, 15)).toEqual([0, 255, 0, 255])
+    expect(doc.history.steps.at(-1)!.label).toBe('libraryInsert')
+    expect(await applyImageOps(doc, [{ op: 'insertPicture', name: 'nope.webp' }], { library })).toMatchObject({
+      failure: { reason: 'target_not_found', error: /use a name from picture_search/ },
+    })
+    // without the app's library (the command line) the op says why
+    expect(await applyImageOps(doc, [{ op: 'insertPicture', name: 'cat-001.webp' }])).toMatchObject({
+      failure: { error: /picture library/ },
+    })
+  })
+})
+
+describe('the Picture tab agent surface', () => {
+  const host = (doc = picture(), pictures = false) => ({
+    doc: () => doc,
+    colors: () => ({ foreground: '#000000', background: '#ffffff' }),
+    readsPictures: () => pictures,
+    selectionChanged: () => {},
+    finishPending: () => {},
+    undo: () => doc.undo(),
+  })
+
+  it('offers image_read, image_apply, picture_search and guide, and applies one undo step a call', async () => {
+    const doc = picture()
+    const surface = createPictureAgentSurface(host(doc))
+    const begun = await surface.beginRun({ runId: 'r1', attachmentIds: [] })
+    expect(begun.ok).toBe(true)
+    const inspected = await surface.inspect({})
+    expect(inspected.ok && inspected.value.manifest.tools.map((t) => t.name)).toEqual(['image_read', 'image_apply', 'picture_search', 'guide'])
+    const run = (name: string, input: Record<string, unknown>) =>
+      surface.execute({ runId: 'r1', call: { id: name, name, input } } as never)
+    const applied = await run('image_apply', { ops: [{ op: 'levels', channels: [{ white: 200 }] }] })
+    expect(applied).toMatchObject({ ok: true, value: { mutated: true } })
+    expect(doc.history.size).toBe(1)
+    const read = await run('image_read', {})
+    expect(read.ok && read.value.output).toContain('AI: Levels')
+    const guide = await run('guide', { topic: 'size' })
+    expect(guide.ok && guide.value.output).toContain('crop:')
+    await surface.endRun({ runId: 'r1' } as never)
+    expect(await surface.undoRun({ runId: 'r1' } as never)).toMatchObject({ ok: true, value: 'undone' })
+    expect(doc.history.position).toBe(0)
+    surface.dispose()
+  })
+
+  it('loads the surface on first use', async () => {
+    const lazy = createLazyPictureAgentSurface(host())
+    const inspected = await lazy.inspect({})
+    expect(inspected.ok).toBe(true)
+    lazy.dispose()
+    expect(await lazy.inspect({})).toMatchObject({ ok: false, code: 'disposed' })
+  })
+})

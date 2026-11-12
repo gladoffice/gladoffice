@@ -3,40 +3,13 @@
 // its fields, its defaults and its pixel map. The dialog previews it through the adjustments'
 // session (on the active layer or its mask, inside the selection, weighted by the mask); OK
 // is one undo step named after the filter and Ctrl/⌘+Alt+F repeats it with the same values.
-import type { Key } from '../i18n'
-import type { Render } from '../adjust/maths'
+import type { FilterDef, FilterValues } from './def'
 import { Session } from '../adjust/session.svelte'
 import type { AdjustSession } from '../adjust/registry'
 import type { ToolContext } from '../tools/context'
 import FilterDialog from './FilterDialog.svelte'
 
-/** a filter's values: numbers for sliders, an option's key for a choice, flags for boxes */
-export type FilterValues = Record<string, number | string | boolean>
-
-export type Field =
-  | { key: Key; kind: 'range'; min: number; max: number; step?: number }
-  | { key: Key; kind: 'choice'; options: readonly Key[] }
-  | { key: Key; kind: 'check' }
-
-export interface FilterDef {
-  /** its name, a dictionary key: the menu row and the undo step */
-  name: Key
-  defaults(): FilterValues
-  /** the dialog's fields, in order */
-  fields: readonly Field[]
-  /** the filter with these values: reads `src`, writes `dst` of the same size */
-  render(values: FilterValues): Render
-}
-
-/** types a filter's definition */
-export function defineFilter<V extends FilterValues>(def: {
-  name: Key
-  defaults(): V
-  fields: readonly Field[]
-  render(values: V): Render
-}): FilterDef {
-  return def as unknown as FilterDef
-}
+export { defineFilter, type Field, type FilterDef, type FilterValues } from './def'
 
 /** false (and a notice) when the active layer has no pixels: a group or an adjustment layer */
 function hasPixels(ctx: ToolContext): boolean {

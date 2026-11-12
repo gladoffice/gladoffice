@@ -140,6 +140,7 @@ export const EDITOR_THINKS: Readonly<Record<AgentDomain, boolean>> = Object.free
   text: true,
   artboard: false,
   music: false,
+  image: false,
 })
 
 /** DeepSeek's own API: it thinks unless told not to (docs/spec/ai.md, Thinking). */

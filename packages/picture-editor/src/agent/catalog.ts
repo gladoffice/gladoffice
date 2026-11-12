@@ -1,0 +1,581 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The picture editor's AI ops (docs/spec/picture-editor.md, AI; agent-editors.md, Shared
+ * catalogs): one definition per op (its group, fields with types and ranges, usage), from
+ * which the validator, the guide and the tool schemas of the app and the CLI are made. The
+ * adjustment and filter ops come from the editor's own registries: a new adjustment or
+ * filter is an op without a change here.
+ */
+import { ADJUSTMENTS, type AdjustmentDef } from '../adjust/registry'
+import type { FilterDef } from '../filters/def'
+import type { Key } from '../i18n'
+import { BLEND_MODES } from '../pixels'
+import {
+  didYouMean,
+  OpError,
+  signatureOf,
+  type JsonSchema,
+  type OpCatalogBody,
+  type OpEntry,
+} from '@gladoffice/platform/op-catalog'
+
+/** a field's type (a small JSON schema the validator, the guide and the tools share) */
+export type FieldType =
+  | { type: 'number'; min?: number; max?: number; integer?: boolean }
+  | { type: 'boolean' }
+  | { type: 'string'; maxLength?: number }
+  | { type: 'enum'; values: readonly string[] }
+  /** `#rrggbb`, or with `named` also "foreground" and "background" */
+  | { type: 'color'; named?: boolean }
+  | { type: 'array'; items: FieldType; minItems?: number; maxItems?: number }
+  | { type: 'object'; fields: Record<string, Field> }
+export type Field = FieldType & { required?: boolean; description?: string }
+
+export const GROUPS = ['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'picture'] as const
+export type Group = (typeof GROUPS)[number]
+
+/**
+ * What an op needs beyond the picture's pixels: the cut-out model (in the app's browser),
+ * a model that reads pictures, the browser's text drawing, or the app's picture library.
+ */
+export type Need = 'model' | 'vision' | 'browser' | 'library'
+
+export interface OpDef {
+  op: string
+  group: Group
+  /** the history step's name (also "AI: <name>" for a batch it starts) */
+  name: Key
+  note: string
+  fields: Record<string, Field>
+  needs?: Need
+  examples?: string[]
+}
+
+const GROUP_SUMMARY: Record<Group, string> = {
+  adjust: 'every adjustment of the Image menu, on the active layer or as an adjustment layer',
+  filter: 'the Filter menu: blur, sharpen, noise, pixelate',
+  size: 'crop, image size, flip, rotate',
+  select: 'the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description',
+  layer: 'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active',
+  paint: 'fill, gradient, shape, text',
+  picture: 'remove background, insert a library picture',
+}
+
+// ── fields ──────────────────────────────────────────────────────────
+
+const num = (min?: number, max?: number, description?: string, integer = false): Field => ({
+  type: 'number',
+  ...(min !== undefined ? { min } : {}),
+  ...(max !== undefined ? { max } : {}),
+  ...(integer ? { integer } : {}),
+  ...(description ? { description } : {}),
+})
+const int = (min?: number, max?: number, description?: string) => num(min, max, description, true)
+const req = (field: Field): Field => ({ ...field, required: true })
+const LAYER = int(0, undefined, 'layer index from image_read (0 is the bottom); default the active layer')
+const MODE: Field = {
+  type: 'enum',
+  values: ['replace', 'add', 'subtract'],
+  description: 'with the current selection (default replace)',
+}
+const BOX = {
+  x: req(num(undefined, undefined, 'left, picture pixels')),
+  y: req(num(undefined, undefined, 'top, picture pixels')),
+  width: req(num(1)),
+  height: req(num(1)),
+}
+const POINT: Field = { type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2, description: '[x, y] in picture pixels' }
+const COLOR = (description?: string): Field => ({ type: 'color', named: true, ...(description ? { description } : {}) })
+
+// ── the adjustments and filters, from their registries ─────────────
+
+/** ranges and choices the registry's slider list does not give, by adjustment and path (`*` an item) */
+const HINTS: Record<string, Partial<Field>> = {
+  'levels.channels': { description: 'RGB, then red, green and blue: given items change those channels' },
+  'levels.channels.*.black': { min: 0, max: 255, integer: true },
+  'levels.channels.*.white': { min: 0, max: 255, integer: true },
+  'levels.channels.*.gamma': { min: 0.1, max: 9.99 },
+  'levels.channels.*.low': { min: 0, max: 255, integer: true },
+  'levels.channels.*.high': { min: 0, max: 255, integer: true },
+  'curves.curves': { description: 'RGB, then red, green and blue: each a list of [input, output] points, 0-255' },
+  'curves.curves.*.*.*': { min: 0, max: 255 },
+  'colorBalance.shadows': { description: '[cyan-red, magenta-green, yellow-blue], each -100 to 100' },
+  'colorBalance.midtones': { description: '[cyan-red, magenta-green, yellow-blue], each -100 to 100' },
+  'colorBalance.highlights': { description: '[cyan-red, magenta-green, yellow-blue], each -100 to 100' },
+  'colorBalance.shadows.*': { min: -100, max: 100 },
+  'colorBalance.midtones.*': { min: -100, max: 100 },
+  'colorBalance.highlights.*': { min: -100, max: 100 },
+  'blackAndWhite.reds': { min: -200, max: 300 },
+  'blackAndWhite.yellows': { min: -200, max: 300 },
+  'blackAndWhite.greens': { min: -200, max: 300 },
+  'blackAndWhite.cyans': { min: -200, max: 300 },
+  'blackAndWhite.blues': { min: -200, max: 300 },
+  'blackAndWhite.magentas': { min: -200, max: 300 },
+  'threshold.level': { min: 1, max: 255, integer: true },
+  'gradientMap.colors': { values: ['foregroundToBackground', 'twoColors'] },
+}
+
+/** the field a default value stands for (its type from the value, its range from the hints) */
+function fieldOf(value: unknown, path: string): Field {
+  const hint = HINTS[path] ?? {}
+  if (typeof value === 'number') return { type: 'number', ...hint } as Field
+  if (typeof value === 'boolean') return { type: 'boolean', ...hint } as Field
+  if (typeof value === 'string')
+    return (/^#[0-9a-f]{6}$/i.test(value) ? { type: 'color', ...hint } : { type: 'enum', values: [value], ...hint }) as Field
+  if (Array.isArray(value)) {
+    const first: unknown = value[0] ?? 0
+    // numbers make a tuple of that length; a list of [x, y] points may be longer
+    const tuple = typeof first === 'number'
+    const points = Array.isArray(first) && typeof first[0] === 'number'
+    return {
+      type: 'array',
+      items: fieldOf(first, `${path}.*`),
+      ...(tuple ? { minItems: value.length } : {}),
+      maxItems: points ? 64 : value.length,
+      ...hint,
+    } as Field
+  }
+  return {
+    type: 'object',
+    fields: Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, fieldOf(v, `${path}.${k}`)]),
+    ),
+    ...hint,
+  } as Field
+}
+
+function adjustOp(def: AdjustmentDef): OpDef {
+  const defaults = def.defaults() as Record<string, unknown>
+  const ranges = new Map(def.sliders?.map((s) => [s.key as string, s]) ?? [])
+  const fields: Record<string, Field> = {}
+  for (const [key, value] of Object.entries(defaults)) {
+    const slider = ranges.get(key)
+    fields[key] = slider ? num(slider.min, slider.max) : fieldOf(value, `${def.id}.${key}`)
+  }
+  return {
+    op: def.id,
+    group: 'adjust',
+    name: def.name,
+    note: `${Object.keys(fields).length ? 'values left out keep their defaults; ' : ''}on the active layer inside the selection, or asLayer: an adjustment layer above it`,
+    fields: {
+      ...fields,
+      asLayer: { type: 'boolean', description: 'add an adjustment layer instead of changing pixels' },
+      layer: LAYER,
+    },
+  }
+}
+
+const found = import.meta.glob<{ default: FilterDef }>(
+  ['../filters/*.ts', '!../filters/filter.ts', '!../filters/def.ts', '!../filters/blur.ts'],
+  { eager: true },
+)
+/** every filter of the Filter menu (each `src/filters/<name>.ts` whose default export is a filter) */
+export const FILTERS: readonly FilterDef[] = Object.values(found)
+  .map((m) => m.default)
+  .filter((def) => typeof def?.render === 'function')
+
+function filterOp(def: FilterDef): OpDef {
+  const fields: Record<string, Field> = {}
+  for (const f of def.fields)
+    fields[f.key] =
+      f.kind === 'range'
+        ? num(f.min, f.max)
+        : f.kind === 'choice'
+          ? { type: 'enum', values: f.options }
+          : { type: 'boolean' }
+  return {
+    op: def.name,
+    group: 'filter',
+    name: def.name,
+    note: `defaults ${JSON.stringify(def.defaults())}; on the active layer inside the selection`,
+    fields: { ...fields, layer: LAYER },
+  }
+}
+
+// ── the other ops ───────────────────────────────────────────────────
+
+const OTHER: OpDef[] = [
+  {
+    op: 'crop',
+    group: 'size',
+    name: 'crop',
+    note: 'keeps the box; angle straightens the picture first (turned about its centre)',
+    fields: { ...BOX, angle: num(-45, 45, 'degrees') },
+    examples: ['{"op":"crop","x":40,"y":20,"width":800,"height":600}'],
+  },
+  {
+    op: 'imageSize',
+    group: 'size',
+    name: 'imageSize',
+    note: 'resamples every layer; one of width or height keeps the proportions; at most 4096 px a side',
+    fields: { width: int(1, 4096), height: int(1, 4096), percent: num(1, 1000) },
+  },
+  {
+    op: 'flip',
+    group: 'size',
+    name: 'flipH',
+    note: 'the whole picture, every layer',
+    fields: { direction: req({ type: 'enum', values: ['horizontal', 'vertical'] }) },
+  },
+  {
+    op: 'rotate',
+    group: 'size',
+    name: 'rotateRight',
+    note: 'the whole picture by 90 degrees',
+    fields: { direction: req({ type: 'enum', values: ['left', 'right'] }) },
+  },
+  { op: 'selectAll', group: 'select', name: 'selectAll', note: 'the whole picture', fields: {} },
+  { op: 'selectNone', group: 'select', name: 'deselect', note: 'no selection (everything is edited)', fields: {} },
+  { op: 'selectInvert', group: 'select', name: 'invert', note: 'what is not selected', fields: {} },
+  { op: 'feather', group: 'select', name: 'feather', note: 'softens the selection edge', fields: { radius: req(num(1, 200)) } },
+  { op: 'selectRect', group: 'select', name: 'selectRect', note: 'a rectangle', fields: { ...BOX, mode: MODE } },
+  { op: 'selectEllipse', group: 'select', name: 'selectEllipse', note: 'the ellipse in the box', fields: { ...BOX, mode: MODE } },
+  {
+    op: 'selectColor',
+    group: 'select',
+    name: 'selectColor',
+    note: 'pixels of the active layer near the colour at a point (contiguous: only those connected to it) or near a colour',
+    fields: {
+      point: POINT,
+      color: { type: 'color', description: '#rrggbb, instead of a point' },
+      tolerance: num(0, 100, 'percent, default 32'),
+      contiguous: { type: 'boolean', description: 'with a point; default true' },
+      mode: MODE,
+    },
+    examples: ['{"op":"selectColor","point":[10,10],"tolerance":20}'],
+  },
+  {
+    op: 'selectSubject',
+    group: 'select',
+    name: 'selectSubject',
+    note: 'the main subject, found by the cut-out model',
+    fields: { mode: MODE },
+    needs: 'model',
+  },
+  {
+    op: 'selectDescription',
+    group: 'select',
+    name: 'selectSubject',
+    note: 'the thing you saw in the preview (image_read section preview): a box or points around it seed Select subject there',
+    fields: {
+      box: { type: 'array', items: { type: 'number' }, minItems: 4, maxItems: 4, description: '[x0, y0, x1, y1] picture pixels' },
+      points: { type: 'array', items: POINT, minItems: 1, maxItems: 32 },
+      mode: MODE,
+    },
+    needs: 'vision',
+  },
+  {
+    op: 'addLayer',
+    group: 'layer',
+    name: 'newLayer',
+    note: 'a new layer above the active one, transparent or filled; it becomes active',
+    fields: { name: { type: 'string', maxLength: 255 }, fill: COLOR('fills the layer') },
+  },
+  { op: 'duplicateLayer', group: 'layer', name: 'duplicateLayer', note: 'a copy above it, active', fields: { layer: LAYER } },
+  { op: 'deleteLayer', group: 'layer', name: 'deleteLayer', note: 'a group goes with its layers; the last layer stays', fields: { layer: LAYER } },
+  {
+    op: 'renameLayer',
+    group: 'layer',
+    name: 'stepRename',
+    note: '',
+    fields: { layer: LAYER, name: req({ type: 'string', maxLength: 255 }) },
+  },
+  {
+    op: 'moveLayer',
+    group: 'layer',
+    name: 'stepMoveLayer',
+    note: 'up (by > 0) or down one place at a time, into and out of groups at their edges',
+    fields: { layer: LAYER, by: req(int(-100, 100)) },
+  },
+  {
+    op: 'setLayer',
+    group: 'layer',
+    name: 'stepLayerOpacity',
+    note: 'visibility, opacity (percent) and blend mode (passThrough: groups only)',
+    fields: {
+      layer: LAYER,
+      visible: { type: 'boolean' },
+      opacity: num(0, 100),
+      blend: { type: 'enum', values: [...BLEND_MODES, 'passThrough'] },
+    },
+  },
+  {
+    op: 'groupLayer',
+    group: 'layer',
+    name: 'groupLayers',
+    note: 'puts the layer into a new group, which becomes active',
+    fields: { layer: LAYER, name: { type: 'string', maxLength: 255 } },
+  },
+  {
+    op: 'addMask',
+    group: 'layer',
+    name: 'addMask',
+    note: 'a mask from the selection (white without one); the layer keeps its pixels',
+    fields: { layer: LAYER },
+  },
+  { op: 'mergeDown', group: 'layer', name: 'mergeDown', note: 'into the pixel layer below it', fields: { layer: LAYER } },
+  {
+    op: 'activeLayer',
+    group: 'layer',
+    name: 'layers',
+    note: 'the layer the next ops change',
+    fields: { layer: req(LAYER) },
+  },
+  {
+    op: 'fill',
+    group: 'paint',
+    name: 'stepFill',
+    note: 'the selection (or the layer) with a colour',
+    fields: { color: req(COLOR()), layer: LAYER },
+    examples: ['{"op":"fill","color":"#ffcc00"}'],
+  },
+  {
+    op: 'gradient',
+    group: 'paint',
+    name: 'gradient',
+    note: 'from one point to another, inside the selection; colours default to foreground to background',
+    fields: {
+      from: req(POINT),
+      to: req(POINT),
+      type: { type: 'enum', values: ['linear', 'radial'] },
+      colors: { type: 'array', items: COLOR(), minItems: 2, maxItems: 2 },
+      layer: LAYER,
+    },
+  },
+  {
+    op: 'shape',
+    group: 'paint',
+    name: 'shapes',
+    note: 'a filled rectangle or ellipse on the active layer',
+    fields: { shape: req({ type: 'enum', values: ['rectangle', 'ellipse'] }), ...BOX, color: COLOR('default foreground'), layer: LAYER },
+  },
+  {
+    op: 'text',
+    group: 'paint',
+    name: 'text',
+    note: 'a new text layer; (x, y) is the top-left corner of the text',
+    fields: {
+      text: req({ type: 'string', maxLength: 2000 }),
+      x: req(num()),
+      y: req(num()),
+      size: num(4, 1000, 'px, default 48'),
+      color: COLOR('default foreground'),
+      font: { type: 'string', maxLength: 100, description: 'a font family, default sans-serif' },
+      bold: { type: 'boolean' },
+      vertical: { type: 'boolean' },
+      strokeWidth: num(0, 50),
+      strokeColor: { type: 'color' },
+      shadow: { type: 'boolean' },
+    },
+    needs: 'browser',
+  },
+  {
+    op: 'removeBackground',
+    group: 'picture',
+    name: 'removeBackground',
+    note: 'the cut-out model makes the background of the layer transparent',
+    fields: { layer: LAYER },
+    needs: 'model',
+  },
+  {
+    op: 'insertPicture',
+    group: 'picture',
+    name: 'libraryInsert',
+    note: 'a library picture (a name from picture_search) as a new layer, scaled down to fit and centred',
+    fields: { name: req({ type: 'string', maxLength: 255 }) },
+    needs: 'library',
+  },
+]
+
+let ops: OpDef[] | undefined
+/** every op, in group order */
+export function imageOps(): OpDef[] {
+  ops ??= [...ADJUSTMENTS.map(adjustOp), ...FILTERS.map(filterOp), ...OTHER].sort(
+    (a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group),
+  )
+  return ops
+}
+export const opDef = (name: string): OpDef | undefined => imageOps().find((d) => d.op === name)
+
+// ── schemas ─────────────────────────────────────────────────────────
+
+/** a field as JSON schema (with ranges and descriptions; the tools compact it) */
+export function fieldSchema(field: Field): JsonSchema {
+  const out: JsonSchema = {}
+  switch (field.type) {
+    case 'number':
+      out.type = field.integer ? 'integer' : 'number'
+      if (field.min !== undefined) out.minimum = field.min
+      if (field.max !== undefined) out.maximum = field.max
+      break
+    case 'boolean':
+      out.type = 'boolean'
+      break
+    case 'string':
+      out.type = 'string'
+      if (field.maxLength) out.maxLength = field.maxLength
+      break
+    case 'enum':
+      out.enum = [...field.values]
+      break
+    case 'color':
+      out.type = 'string'
+      out.pattern = field.named ? '^(#[0-9a-fA-F]{6}|foreground|background)$' : '^#[0-9a-fA-F]{6}$'
+      break
+    case 'array':
+      out.type = 'array'
+      out.items = fieldSchema(field.items)
+      if (field.minItems !== undefined) out.minItems = field.minItems
+      if (field.maxItems !== undefined) out.maxItems = field.maxItems
+      break
+    case 'object':
+      Object.assign(out, objectSchema(field.fields))
+  }
+  // the guide keeps descriptions but not the limits: the range is said in words too
+  const range =
+    field.type === 'number' && (field.min !== undefined || field.max !== undefined)
+      ? `${field.min ?? 'any'} to ${field.max ?? 'any'}`
+      : field.type === 'color'
+        ? field.named
+          ? '#rrggbb, foreground or background'
+          : '#rrggbb'
+        : undefined
+  const description = [field.description, range].filter(Boolean).join('; ')
+  if (description) out.description = description
+  return out
+}
+
+function objectSchema(fields: Record<string, Field>): JsonSchema {
+  const required = Object.keys(fields).filter((k) => fields[k]!.required)
+  return {
+    type: 'object',
+    properties: Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, fieldSchema(f)])),
+    ...(required.length ? { required } : {}),
+  }
+}
+
+/** an op's input schema, with its `op` */
+export function opSchema(def: OpDef): JsonSchema {
+  const schema = objectSchema(def.fields)
+  return {
+    ...schema,
+    properties: { op: { const: def.op }, ...schema.properties },
+    required: ['op', ...(schema.required ?? [])],
+  }
+}
+
+const NEEDS: Record<Need, string> = {
+  model: 'needs the cut-out model, which runs in the GladOffice app',
+  vision: 'needs a model that reads pictures',
+  browser: "needs the browser's text drawing (the GladOffice app)",
+  library: 'needs the GladOffice picture library (the app)',
+}
+export const needText = (need: Need): string => NEEDS[need]
+
+let body: OpCatalogBody | undefined
+/** the catalogue as the guide and the CLI read it */
+export function imageOpCatalogBody(): OpCatalogBody {
+  body ??= {
+    domain: 'image',
+    groups: GROUPS.map((name) => ({
+      name,
+      summary: GROUP_SUMMARY[name],
+      ops: imageOps()
+        .filter((d) => d.group === name)
+        .map((d) => d.op),
+    })),
+    ops: imageOps().map((def): OpEntry => {
+      const schema = opSchema(def)
+      const note = [def.note, def.needs ? NEEDS[def.needs] : ''].filter(Boolean).join('; ')
+      return {
+        op: def.op,
+        group: def.group,
+        signature: signatureOf(schema),
+        ...(note ? { note } : {}),
+        schema,
+        ...(def.examples ? { examples: def.examples } : {}),
+      }
+    }),
+  }
+  return body
+}
+
+export const usageOf = (def: OpDef): string =>
+  `Usage: ${def.op} ${signatureOf(opSchema(def))} (fields: guide image ${def.group})`
+
+// ── validation ──────────────────────────────────────────────────────
+
+/** why `value` does not fit `field` at `path`, or null */
+function check(field: Field, value: unknown, path: string): string | null {
+  switch (field.type) {
+    case 'number': {
+      if (typeof value !== 'number' || !Number.isFinite(value)) return `${path}: expected a number`
+      if (field.integer && !Number.isInteger(value)) return `${path}: expected a whole number`
+      if ((field.min !== undefined && value < field.min) || (field.max !== undefined && value > field.max))
+        return `${path}: ${value} is out of range (${field.min ?? '-∞'} to ${field.max ?? '∞'})`
+      return null
+    }
+    case 'boolean':
+      return typeof value === 'boolean' ? null : `${path}: expected true or false`
+    case 'string':
+      if (typeof value !== 'string') return `${path}: expected text`
+      return field.maxLength && value.length > field.maxLength ? `${path}: at most ${field.maxLength} characters` : null
+    case 'enum':
+      return field.values.includes(value as string)
+        ? null
+        : `${path}: expected one of ${field.values.join(', ')}${typeof value === 'string' && didYouMean(value, field.values) ? ` (did you mean "${didYouMean(value, field.values)}"?)` : ''}`
+    case 'color':
+      return typeof value === 'string' &&
+        (/^#[0-9a-f]{6}$/i.test(value) || (field.named && (value === 'foreground' || value === 'background')))
+        ? null
+        : `${path}: expected a colour as #rrggbb${field.named ? ', foreground or background' : ''}`
+    case 'array': {
+      if (!Array.isArray(value)) return `${path}: expected a list`
+      if (field.minItems !== undefined && value.length < field.minItems) return `${path}: at least ${field.minItems} items`
+      if (field.maxItems !== undefined && value.length > field.maxItems) return `${path}: at most ${field.maxItems} items`
+      for (let i = 0; i < value.length; i++) {
+        const why = check(field.items, value[i], `${path}[${i}]`)
+        if (why) return why
+      }
+      return null
+    }
+    case 'object':
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return `${path}: expected an object`
+      return checkFields(field.fields, value as Record<string, unknown>, `${path}.`)
+  }
+}
+
+function checkFields(fields: Record<string, Field>, value: Record<string, unknown>, prefix: string): string | null {
+  for (const key of Object.keys(value)) {
+    if (prefix === '' && key === 'op') continue
+    const field = fields[key]
+    if (!field) {
+      const guess = didYouMean(key, Object.keys(fields))
+      return `${prefix}${key}: unknown field${guess ? ` (did you mean "${guess}"?)` : ''}; fields: ${Object.keys(fields).join(', ') || 'none'}`
+    }
+    if (value[key] === undefined) continue
+    const why = check(field, value[key], `${prefix}${key}`)
+    if (why) return why
+  }
+  for (const [key, field] of Object.entries(fields))
+    if (field.required && value[key] === undefined) return `${prefix}${key}: required`
+  return null
+}
+
+/** the op's definition when `raw` is a valid op; an OpError naming what is wrong otherwise */
+export function validateOp(raw: unknown): OpDef {
+  const name = (raw as { op?: unknown } | null)?.op
+  const def = typeof name === 'string' ? opDef(name) : undefined
+  if (!def) {
+    const names = imageOps().map((d) => d.op)
+    const guess = typeof name === 'string' ? didYouMean(name, names) : undefined
+    throw new OpError(`unknown op "${String(name)}"`, 'unknown_op', {
+      supported: names,
+      ...(guess ? { did_you_mean: guess } : {}),
+    })
+  }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new OpError('an op is an object', 'op_rejected', { usage: usageOf(def) })
+  const why = checkFields(def.fields, raw as Record<string, unknown>, '')
+  if (why) throw new OpError(why, 'op_rejected', { usage: usageOf(def) })
+  return def
+}
