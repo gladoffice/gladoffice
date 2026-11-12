@@ -2,6 +2,7 @@
 <script lang="ts">
   import { setContext } from 'svelte'
   import { createRenderIdScope } from '../../io/render-ids'
+  import { hasBackground } from '../../model/background'
   import { CanvasInteraction, penPath } from '../../hooks/CanvasInteraction.svelte'
   import { coarsePointer } from '../../hooks/coarse-pointer'
   import { getNodeWorldBBox } from '../../model/geometry'
@@ -97,6 +98,17 @@
     text: 'canvas.hint.text',
   }
   const toolHint = $derived(TOOL_HINTS[activeTool])
+  // The empty-canvas card steps aside as soon as a tool or a draft is in use, so it never
+  // covers what is being drawn (docs/spec/svg-editor.md, Empty canvas).
+  const showEmptyCard = $derived(
+    Object.keys(project.nodes).length === 0 &&
+      activeTool === 'select' &&
+      !interaction.shapeDraft &&
+      !interaction.textDraft &&
+      !interaction.boneDraft &&
+      interaction.polygonPoints.length === 0 &&
+      interaction.penAnchors.length === 0,
+  )
   const polygonPreview = $derived(
     interaction.polygonPointer
       ? [...interaction.polygonPoints, interaction.polygonPointer]
@@ -188,7 +200,7 @@
     </div>
     <svg
       bind:this={svg}
-      class="artboard"
+      class={['artboard', !hasBackground(project.background) && 'is-transparent']}
       aria-label={t('canvas.artboardAria', { width: project.width, height: project.height })}
       role="img"
       viewBox="0 0 {project.width} {project.height}"
@@ -361,7 +373,7 @@
       />
     {/if}
 
-    {#if Object.keys(project.nodes).length === 0}
+    {#if showEmptyCard}
       <div class="canvas-empty-state">
         <strong>{t('canvas.emptyTitle')}</strong>
         <span>{t('canvas.emptyHint')}</span>

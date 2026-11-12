@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import {
+  DEFAULT_STROKE,
+  createBlankProject,
   createDefaultProject,
   createEllipse,
   createForeign,
@@ -124,5 +126,12 @@ describe('createDefaultProject', () => {
     const group = nodes.find((node) => node.type === 'group')
     expect(group?.children).toHaveLength(2)
     expect(group?.children.every((id) => project.nodes[id])).toBe(true)
+  })
+
+  it('a new document is white and Add stroke gives a dark stroke', () => {
+    expect(createBlankProject().background).toBe('#ffffff')
+    // a dark neutral, never the fill's blue (docs/spec/svg-editor.md, New documents)
+    expect(DEFAULT_STROKE).toMatchObject({ paint: { kind: 'solid', color: '#171a21' }, width: 2 })
+    expect(createRect().fill).not.toEqual(DEFAULT_STROKE.paint)
   })
 })

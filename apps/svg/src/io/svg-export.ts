@@ -29,7 +29,8 @@ function renderNode(
 export function exportStaticSvg(
   project: Project,
   timeMs?: number,
-  options: { metadata?: string; setupPose?: boolean } = {},
+  /** `background: false` leaves the artboard background out (PNG and video paint their own). */
+  options: { metadata?: string; setupPose?: boolean; background?: boolean } = {},
 ): string {
   // The pose at the playhead: tracks sampled and bone matrices folded in, as on the canvas
   // (`setupPose`: Design mode, bones in the setup pose).
@@ -40,5 +41,11 @@ export function exportStaticSvg(
   const context = createSvgSerializationContext(sampledProject, { includeHidden: true })
   const definitions = serializeGradientDefinitions(context)
   const content = sampledProject.rootIds.map((id) => renderNode(id, context, new Set())).join('')
-  return serializeSvgRoot(sampledProject, definitions, content, options.metadata)
+  return serializeSvgRoot(
+    sampledProject,
+    definitions,
+    content,
+    options.metadata,
+    options.background ?? true,
+  )
 }

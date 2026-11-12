@@ -66,4 +66,13 @@ describe('Layers panel and bones', () => {
     flushSync()
     expect(view.getByRole('menuitem', { name: 'Attach to bone' })).toHaveProperty('disabled', true)
   })
+
+  it('renaming a layer selects its old name', () => {
+    const { view, row } = setup(false)
+    fireEvent.dblClick(row('cuff'))
+    flushSync()
+    const input = view.getByRole('textbox', { name: 'Layer name' }) as HTMLInputElement
+    expect(document.activeElement).toBe(input)
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 'cuff'.length])
+  })
 })

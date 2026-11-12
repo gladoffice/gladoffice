@@ -120,7 +120,7 @@ describe('describeSvg', () => {
     expect(outline.artboard).toEqual({
       width: 800,
       height: 600,
-      background: '#f2f4f8',
+      background: '#ffffff',
       fps: 30,
       duration: 1000,
     })

@@ -60,8 +60,7 @@ test('Home shows the SVG card and it creates a blank drawing', async ({ page }) 
 })
 
 test('svg opens, edits and saves', async ({ page }, testInfo) => {
-  // the SVG editor was chosen for .svg before (File › Open with remembers it)
-  await page.addInitScript(() => localStorage.setItem('gladoffice-svg-editor', 'svg'))
+  // the SVG editor is the default for .svg (svg-editor.md, Shell)
   await page.goto('/')
   const path = testInfo.outputPath('drawing.svg')
   await writeFile(path, drawing)
@@ -97,34 +96,36 @@ test('SVG editor follows language and theme live', async ({ page }) => {
   await expect(page.locator('.tab')).toHaveCount(1)
 })
 
-test('an SVG opens in the SVG editor from Open with', async ({ page }) => {
+test('an SVG opens in the SVG editor and Open with offers Code & Text and Image', async ({
+  page,
+}) => {
   await page.goto('/')
   await dropFile(page, 'logo.svg', drawing, 'image/svg+xml')
-  // Code & Text is the default (svg-editor.md, Shell), with no strip above the tab
-  const code = await editor(page, 'code')
+  // the SVG editor is the default on beta (svg-editor.md, Shell), with no strip above the tab
+  const svg = await editor(page, 'svg')
+  await expect(svg.getByRole('img', { name: /artboard/ })).toBeVisible()
   await expect(page.locator('[data-editor-strip]')).toHaveCount(0)
-  await code.locator('.gladoffice-file-menu-trigger').click()
-  await code.getByRole('menuitem', { name: 'Open with' }).click()
+  await svg.locator('.gladoffice-file-menu-trigger').click()
+  await svg.getByRole('menuitem', { name: 'Open with' }).click()
   // accessible names, not raw text: the items also render a check mark (aria-hidden)
-  const choices = code.getByRole('menuitemcheckbox')
+  const choices = svg.getByRole('menuitemcheckbox')
   await expect(choices).toHaveCount(3)
-  for (const [index, name] of ['Code & Text', 'SVG', 'Image'].entries()) {
+  for (const [index, name] of ['SVG', 'Code & Text', 'Image'].entries()) {
     await expect(choices.nth(index)).toHaveAccessibleName(name)
   }
   await expect(choices.nth(0)).toHaveAttribute('aria-checked', 'true')
   await expect(choices.nth(1)).toHaveAttribute('aria-checked', 'false')
-  await code.getByRole('menuitemcheckbox', { name: 'SVG', exact: true }).click()
-  const svg = await editor(page, 'svg')
+  await svg.getByRole('menuitemcheckbox', { name: 'Code & Text', exact: true }).click()
+  await editor(page, 'code')
   await expect(page.locator('.tab')).toHaveCount(1)
-  await expect(svg.getByRole('img', { name: /artboard/ })).toBeVisible()
-  expect(await page.evaluate(() => localStorage.getItem('gladoffice-svg-editor'))).toBe('svg')
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice-svg-editor'))).toBe('code')
   // Home's recent files offer the three editors too
   await page.getByRole('button', { name: 'GladOffice home' }).click()
   const file = page.locator('.recent-file', { hasText: 'logo.svg' })
   await file.click({ button: 'right' })
   await expect(page.getByRole('menu', { name: 'logo.svg' }).getByRole('menuitem')).toHaveText([
-    'Open with Code & Text',
     'Open with SVG',
+    'Open with Code & Text',
     'Open with Image',
   ])
 })
