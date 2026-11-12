@@ -1,22 +1,44 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment node
 // docs/spec/docs-model3d.md, Laziness and budgets: Docs' eager modules import nothing of
-// three.js or the 3D core's drawing; those load when a model is inserted, turned or drawn.
+// three.js or the 3D core (its plain-number `./embed` included); those load when a document
+// with a 3D picture is shown, or a model is inserted, turned or drawn.
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url))
-/** what loads on use: three.js, core but its plain-number `./embed`, the 3D passes and actions */
+/** what loads on use: three.js, core, the stale check, the 3D passes and actions */
 const LAZY =
-  /^(three|@gladoffice\/scene3d-core(?!\/embed$)|@gladoffice\/docs-core\/model3d\/docx)|model3d-actions|Model3dTurn|\/model3d\/docx/
+  /^(three|@gladoffice\/scene3d-core|@gladoffice\/docs-core\/model3d\/(?:docx|poster))|model3d-actions|Model3dTurn|\/model3d\/(?:docx|poster)|^\.\/(?:docx|poster)$/
+/** Docs' 3D modules at rest: in its first open, with the Picture tab and the op catalog */
+const AT_REST = [
+  'packages/docs-core/src/model3d/picture.ts',
+  'packages/docs-core/src/ai/model3d-ops.ts',
+  'packages/docs-core/src/ai/ops.ts',
+  'packages/docs-core/src/ai/tools.ts',
+  'packages/docs-core/src/editor/extensions.ts',
+  'apps/docs/src/renderer/model3d-open.ts',
+  'apps/docs/src/renderer/model3d-draw.ts',
+  'apps/docs/src/renderer/document-controller.svelte.ts',
+  'apps/docs/src/web-svelte/model3d-pick.ts',
+  'apps/docs/src/web-svelte/PictureTab.svelte',
+]
+
 /** the modules that are themselves loaded on use */
 const ON_USE = new Set([
   'packages/docs-core/src/model3d/docx.ts',
+  'packages/docs-core/src/model3d/poster.ts',
   'apps/docs/src/web-svelte/model3d-actions.ts',
   'apps/docs/src/web-svelte/Model3dTurn.svelte',
 ])
+
+/** static imports and re-exports of `text`, without type-only ones: `import(…)` is on use */
+const staticImports = (text: string) =>
+  [
+    ...text.matchAll(/^\s*(?:import|export)\s+(?!type\b)(?:[^'";]*?\sfrom\s+)?['"]([^'"]+)['"]/gm),
+  ].map((m) => m[1]!)
 
 function files(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -35,14 +57,18 @@ describe('3D pictures are lazy', () => {
     for (const file of all) {
       const rel = relative(repo, file).replaceAll('\\', '/')
       if (ON_USE.has(rel)) continue
-      const text = readFileSync(file, 'utf8')
-      // static imports and re-exports only: `import(…)` is on use
-      for (const m of text.matchAll(
-        /^\s*(?:import|export)\s+(?!type\b)(?:[^'";]*?\sfrom\s+)?['"]([^'"]+)['"]/gm,
-      ))
-        if (LAZY.test(m[1]!)) offenders.push(`${rel} imports ${m[1]}`)
+      for (const from of staticImports(readFileSync(file, 'utf8')))
+        if (LAZY.test(from)) offenders.push(`${rel} imports ${from}`)
     }
     expect(all.some((f) => f.endsWith(join('model3d', 'picture.ts')))).toBe(true)
     expect(offenders).toEqual([])
+  })
+
+  it("Docs' 3D picture at rest imports nothing of core", () => {
+    const found: string[] = []
+    for (const rel of AT_REST)
+      for (const from of staticImports(readFileSync(join(repo, rel), 'utf8')))
+        if (LAZY.test(from)) found.push(`${rel}: ${from}`)
+    expect(found).toEqual([])
   })
 })

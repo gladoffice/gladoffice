@@ -1415,13 +1415,16 @@ test("three.js and the 3D model element's lazy parts stay out of Design's and Sl
         '/r/packages/artboard/src/model3d/Model3dBody.svelte',
         '/r/packages/artboard/src/model3d/camera.ts',
         '/r/packages/artboard/src/model3d/poster.ts',
-        // core's plain-number parts are eager (docs-model3d.md, Laziness and budgets)
-        '/r/packages/scene3d-core/src/embed/camera.ts',
-        '/r/packages/scene3d-core/src/embed/glb.ts',
       ],
       'assets/docs.js': [
         '/r/packages/docs-core/src/editor/extensions.ts',
+        '/r/packages/docs-core/src/model3d/picture.ts',
+      ],
+      // the stale check and core's plain-number parts load on use (docs-model3d.md)
+      'assets/embed.js': [
+        '/r/packages/docs-core/src/model3d/poster.ts',
         '/r/packages/scene3d-core/src/embed/camera.ts',
+        '/r/packages/scene3d-core/src/embed/glb.ts',
       ],
       'assets/draw.js': [
         '/r/packages/artboard/src/model3d/draw.ts',
@@ -1445,6 +1448,17 @@ test("three.js and the 3D model element's lazy parts stay out of Design's and Sl
     assert.equal(errors.length, 3)
     assert.match(errors.join(), new RegExp(`entered ${kind}: .*three\\.module\\.js`))
   }
+  for (const kind of ['design', 'slides', 'docs'])
+    assert.deepEqual(
+      model3dLazyErrors({
+        ...report,
+        firstOpen: { ...report.firstOpen, [kind]: [...report.firstOpen[kind], 'assets/embed.js'] },
+      }),
+      [
+        `A part of the 3D model element loaded on use entered ${kind}: /r/packages/scene3d-core/src/embed/camera.ts`,
+        `A part of the 3D model element loaded on use entered ${kind}: /r/packages/scene3d-core/src/embed/glb.ts`,
+      ],
+    )
   const shell = model3dLazyErrors({
     ...report,
     initialJavaScript: [{ file: 'assets/shell.js' }, { file: 'assets/live.js' }],

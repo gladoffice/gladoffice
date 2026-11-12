@@ -4,12 +4,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { editorExtensions } from '../src/editor/extensions'
-import {
-  changeModel3d,
-  isModel3dPosterStale,
-  Model3dPictures,
-  type DocModel3d,
-} from '../src/model3d/picture'
+import { clampCamera, GLB_DATA_URL, Model3dPictures, type DocModel3d } from '../src/model3d/picture'
+import { MODEL3D_VIEW_NAMES } from '../src/ai/model3d-ops'
+import { changeModel3d, isModel3dPosterStale } from '../src/model3d/poster'
+import * as core from '@gladoffice/scene3d-core/embed'
 import type { PosterRequest } from '@gladoffice/scene3d-core/embed'
 import { editorWith, firstPicture, PNG_B, pictureNode } from './model3d-helpers'
 
@@ -70,5 +68,16 @@ describe('3D pictures', () => {
     expect((firstPicture(other).attrs.model3d as DocModel3d).camera).toEqual(model.camera)
     editor.destroy()
     other.destroy()
+  })
+
+  it('the at-rest copies of the camera clamp, the GLB pattern and the view names agree with core', () => {
+    expect(GLB_DATA_URL.source).toBe(core.GLB_DATA_URL.source)
+    expect(MODEL3D_VIEW_NAMES).toEqual(Object.keys(core.MODEL3D_VIEWS))
+    for (const camera of [
+      { azimuth: 200, elevation: 95, distance: 0, fov: 2, target: [1, 2, 3] },
+      { azimuth: -180, elevation: -95, distance: 1e9, fov: 200, target: [0, 0, 0] },
+      { azimuth: 30, elevation: 10, distance: 5, fov: 45, target: [0, 1, 0] },
+    ] as core.Model3dCamera[])
+      expect(clampCamera(camera)).toEqual(core.clampCamera(camera))
   })
 })

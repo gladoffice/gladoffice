@@ -10,13 +10,8 @@ import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { insertImageFromDataUrl } from '@gladoffice/docs-core/editor/image-actions'
 import { t } from '@gladoffice/docs-core/i18n/locale'
-import {
-  changeModel3d,
-  drawModel3dPoster,
-  isModel3dPicture,
-  model3dOf,
-  type DocModel3d,
-} from '@gladoffice/docs-core/model3d/picture'
+import { isModel3dPicture, model3dOf, type DocModel3d } from '@gladoffice/docs-core/model3d/picture'
+import { changeModel3d, drawModel3dPoster } from '@gladoffice/docs-core/model3d/poster'
 import {
   fitCamera,
   glbBounds,
