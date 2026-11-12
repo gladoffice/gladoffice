@@ -39,6 +39,7 @@ import { localStyleSite } from './config/local-style-site'
 import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 import { siteMeta } from './config/site-meta'
 import { assertPackedFiles } from './config/packed-files'
+import { scene3dChunks } from './config/scene3d-chunks'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own Tailwind and engine resolution.
@@ -51,6 +52,7 @@ const CFB_NO_FS = '\0gladoffice-cfb-no-fs'
 const appRoot = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(appRoot, '../..')
 const outDir = resolve(repoRoot, 'dist')
+const scene3dChunk = scene3dChunks(repoRoot)
 /** The chunk of a library Rollup would otherwise cut into many tiny shared chunks. */
 function sharedLibraryChunk(id: string): string | undefined {
   const path = id.replaceAll('\\', '/')
@@ -58,7 +60,9 @@ function sharedLibraryChunk(id: string): string | undefined {
   // so they stay with their importers
   if (path.includes('/node_modules/svelte/src/internal/client/')) return 'svelte'
   // the quick-access group's icons: every editor's opening loads them with the runtime
-  return quickAccessIcons.test(path) ? 'svelte' : undefined
+  if (quickAccessIcons.test(path)) return 'svelte'
+  // three.js and the 3D editor's icons (config/scene3d-chunks.ts)
+  return scene3dChunk(path)
 }
 const quickAccessIcons = /\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs$/
 // The template site, built beside dist (docs/spec/architecture.md, Templates).
@@ -976,7 +980,7 @@ export default defineConfig(({ command }) => ({
       output: {
         // A library split into dozens of tiny shared chunks costs a request each (docs/spec/
         // quality.md, Budgets: requests per first open): Svelte's client runtime is one
-        // chunk, loaded once by whatever needs it.
+        // chunk, loaded once by whatever needs it; so are three.js and the 3D editor's icons.
         manualChunks: sharedLibraryChunk,
       },
     },
