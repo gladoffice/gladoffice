@@ -34,7 +34,7 @@ const threeOpening = new RegExp(
  * count and the 3D editor loads that one chunk. A module added here enters all three
  * first opens.
  */
-export const uiColourGroup = new RegExp(
+const uiColourGroup = new RegExp(
   [
     /\/packages\/ui\/src\/(?:pasted-html|wheel-zoom|color-palette|ai-panel-prefs|ai-panel-prefs-store|shell-language)\.ts$/,
     /\/packages\/ui\/src\/(?:color-picker|dropdown|ribbon-collapse|ai-panel-prefs)\.css$/,
@@ -54,7 +54,7 @@ export const uiColourGroup = new RegExp(
  * cut the dismiss and the stamp into a file of their own in every first open; pinned here,
  * the chunk stays as it was, the stamp still loading before any component that needs it.
  */
-export const plainClickGroup = new RegExp(
+const plainClickGroup = new RegExp(
   [
     /\/packages\/ui\/src\/(?:tokens\.css|plain-click\.ts|popover-dismiss\.ts)$/,
     /\/node_modules\/svelte\/src\/(?:version|internal\/disclose-version)\.js$/,

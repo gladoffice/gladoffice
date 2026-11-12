@@ -39,7 +39,10 @@ export interface VideoJob {
 /** where pages come from: rendered on the page's main thread, kept until released */
 export interface PageSource {
   page(planIndex: number): Promise<CapturedPage>
-  /** a sampled layer of a page as the player shows it `local` ms into the page */
+  /**
+   * a sampled layer of a page as the player shows it `local` ms into the page, or a layer's
+   * text laid out from its glyphs then (LayerMeta.glyphs)
+   */
   sample(planIndex: number, layer: number, local: number): Promise<Picture | null>
   release(planIndex: number): void
   /** a caption's picture over the whole frame, output px (docs/spec/video.md, 10) */
@@ -268,11 +271,12 @@ export async function runFrames(
         const page = loaded.get(draw.page)!
         page.drawn.clips!.clear()
         for (const op of draw.ops) {
-          // a sampled layer: captured once for each moment it shows
-          if (op.sample !== undefined && page.sampledAt.get(op.layer) !== op.sample) {
+          // a sampled layer, or text laid out from its glyphs: once for each moment it shows
+          const moment = op.sample ?? op.glyphs
+          if (moment !== undefined && page.sampledAt.get(op.layer) !== moment) {
             close(page.drawn.samples!.get(op.layer)?.image)
-            page.drawn.samples!.set(op.layer, await source.sample(draw.page, op.layer, op.sample))
-            page.sampledAt.set(op.layer, op.sample)
+            page.drawn.samples!.set(op.layer, await source.sample(draw.page, op.layer, moment))
+            page.sampledAt.set(op.layer, moment)
           }
           const layer = page.drawn.meta.layers[op.layer]
           const id = layer?.media

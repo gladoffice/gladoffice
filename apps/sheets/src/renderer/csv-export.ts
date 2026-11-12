@@ -50,8 +50,10 @@ export type DelimitedFormat = 'csv' | 'tsv'
 const DELIMITERS: Record<DelimitedFormat, string> = { csv: ',', tsv: '\t' }
 
 /// A field quoted as Excel quotes it when it carries the delimiter, a quote or a newline.
+/// A rich-text cell's display text is its document's dataStream, closed by CR LF: that
+/// end is not part of the cell's text.
 export function csvField(text: string, delimiter = ','): string {
-  const normalized = text.replace(/\r\n|\r/g, '\n')
+  const normalized = text.replace(/\r\n$/, '').replace(/\r\n|\r/g, '\n')
   return normalized.includes(delimiter) || /["\n]/.test(normalized)
     ? `"${normalized.replace(/"/g, '""')}"`
     : normalized

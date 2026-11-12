@@ -3,208 +3,208 @@
   "description": "Metadata extracted verbatim from font name records 0, 13 and 14 with FontTools. Original font texts keep their stated licenses. SHA-256 binds records to shipped bytes. See README.md.",
   "fonts": [
     {
-      "source": "apps/docs/src/renderer/fonts/Caladea-Bold.ttf",
+      "source": "packages/ui/src/fonts/Caladea-Bold.ttf",
       "sha256": "74eda4fc5ffba0d8dc4aa76d41499f5ab76168d9ed6141c6417064c6244db9b6",
       "license": "Apache-2.0",
       "notices": "Copyright (c) 2012 Huerta Tipografia\n\nLicensed under the Apache License, Version 2.0\n\nhttp://www.apache.org/licenses/LICENSE-2.0"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/Caladea-Bold.woff2",
+      "source": "packages/ui/src/fonts/Caladea-Bold.woff2",
       "sha256": "22fa6b5e41bb9b6f9ccb7c718c6fec3647a9f73fb30e2ef771cd6d599280ca44",
       "license": "Apache-2.0",
       "notices": "Copyright (c) 2012 Huerta Tipografia\n\nLicensed under the Apache License, Version 2.0\n\nhttp://www.apache.org/licenses/LICENSE-2.0",
       "description": "Lossless WOFF2 encoding of Caladea-Bold.ttf (packages/fonts/tools/woff2.mjs); glyphs, metrics and names unchanged."
     },
     {
-      "source": "apps/docs/src/renderer/fonts/Caladea-BoldItalic.ttf",
+      "source": "packages/ui/src/fonts/Caladea-BoldItalic.ttf",
       "sha256": "f47a35ad6cd0efa9914d93f9d03c93e30c55da43674bccfabac73b3c0d522c01",
       "license": "Apache-2.0",
       "notices": "Copyright (c) 2012 Huerta Tipografia\n\nLicensed under the Apache License, Version 2.0\n\nhttp://www.apache.org/licenses/LICENSE-2.0"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/Caladea-BoldItalic.woff2",
+      "source": "packages/ui/src/fonts/Caladea-BoldItalic.woff2",
       "sha256": "069c133596a911079235a946353110c92bdc37ba7d62649c382c31dcac9d4986",
       "license": "Apache-2.0",
       "notices": "Copyright (c) 2012 Huerta Tipografia\n\nLicensed under the Apache License, Version 2.0\n\nhttp://www.apache.org/licenses/LICENSE-2.0",
       "description": "Lossless WOFF2 encoding of Caladea-BoldItalic.ttf (packages/fonts/tools/woff2.mjs); glyphs, metrics and names unchanged."
     },
     {
-      "source": "apps/docs/src/renderer/fonts/Caladea-Italic.ttf",
+      "source": "packages/ui/src/fonts/Caladea-Italic.ttf",
       "sha256": "9c968bf60ba1e851cdfea77c71e3540c57792f77482dd241acc29d1425569c4e",
       "license": "Apache-2.0",
       "notices": "Copyright (c) 2012 Huerta Tipografia\n\nLicensed under the Apache License, Version 2.0\n\nhttp://www.apache.org/licenses/LICENSE-2.0"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/Caladea-Italic.woff2",
+      "source": "packages/ui/src/fonts/Caladea-Italic.woff2",
       "sha256": "696323e6ff00f79ac5fbed444f02460da76d860cce060e1bcb72241e38d1aa71",
       "license": "Apache-2.0",
       "notices": "Copyright (c) 2012 Huerta Tipografia\n\nLicensed under the Apache License, Version 2.0\n\nhttp://www.apache.org/licenses/LICENSE-2.0",
       "description": "Lossless WOFF2 encoding of Caladea-Italic.ttf (packages/fonts/tools/woff2.mjs); glyphs, metrics and names unchanged."
     },
     {
-      "source": "apps/docs/src/renderer/fonts/Caladea-Regular.ttf",
+      "source": "packages/ui/src/fonts/Caladea-Regular.ttf",
       "sha256": "d2f6cad33f191e65b68bd74e6d4f7708080a41b32db635866109df3090265d91",
       "license": "Apache-2.0",
       "notices": "Copyright (c) 2012 Huerta Tipografia\n\nLicensed under the Apache License, Version 2.0\n\nhttp://www.apache.org/licenses/LICENSE-2.0"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/Caladea-Regular.woff2",
+      "source": "packages/ui/src/fonts/Caladea-Regular.woff2",
       "sha256": "7c9018e7a3538ff47033312e40e1c94e13117f0b468d6499409260657b708367",
       "license": "Apache-2.0",
       "notices": "Copyright (c) 2012 Huerta Tipografia\n\nLicensed under the Apache License, Version 2.0\n\nhttp://www.apache.org/licenses/LICENSE-2.0",
       "description": "Lossless WOFF2 encoding of Caladea-Regular.ttf (packages/fonts/tools/woff2.mjs); glyphs, metrics and names unchanged."
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationMono-Bold.ttf",
+      "source": "packages/ui/src/fonts/LiberationMono-Bold.ttf",
       "sha256": "bd62a0672d0b9b6710b01df434c80ad54fa5f0835207eb7b17b7a761463067bb",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationMono-Bold.woff2",
+      "source": "packages/ui/src/fonts/LiberationMono-Bold.woff2",
       "sha256": "b082b6e35faab2a5a95d08a165cccc297d655592633b01a0f0dc88ab64be7481",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL",
       "description": "Lossless WOFF2 encoding of LiberationMono-Bold.ttf (packages/fonts/tools/woff2.mjs); glyphs, metrics and names unchanged."
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationMono-BoldItalic.ttf",
+      "source": "packages/ui/src/fonts/LiberationMono-BoldItalic.ttf",
       "sha256": "79451f3c09fe25116098853b7a2ca6e2436220ccc11af022979adbcf195be130",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationMono-BoldItalic.woff2",
+      "source": "packages/ui/src/fonts/LiberationMono-BoldItalic.woff2",
       "sha256": "e9072b8357f8bb731f64a09b0d0ae866a602919f352486b825298539ab33d70a",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL",
       "description": "Lossless WOFF2 encoding of LiberationMono-BoldItalic.ttf (packages/fonts/tools/woff2.mjs); glyphs, metrics and names unchanged."
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationMono-Italic.ttf",
+      "source": "packages/ui/src/fonts/LiberationMono-Italic.ttf",
       "sha256": "605c01c711b44480a7508d349dfbf3264e81fa43d69e61cfa7d10b86e764c4d1",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationMono-Italic.woff2",
+      "source": "packages/ui/src/fonts/LiberationMono-Italic.woff2",
       "sha256": "49adbe6b97abb52dc954adb9c2ade02abf74b2231dcff1a89cb82b6186536bbb",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL",
       "description": "Lossless WOFF2 encoding of LiberationMono-Italic.ttf (packages/fonts/tools/woff2.mjs); glyphs, metrics and names unchanged."
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationMono-Regular.ttf",
+      "source": "packages/ui/src/fonts/LiberationMono-Regular.ttf",
       "sha256": "f2b83c763e8afd21709333370bed4774337fae82267937e2b5aea7e2fbd922c1",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationMono-Regular.woff2",
+      "source": "packages/ui/src/fonts/LiberationMono-Regular.woff2",
       "sha256": "6f07214fe4b412ba40eea4a0403765647c3581c83b41c5584819f54b55ccc14e",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL",
       "description": "Lossless WOFF2 encoding of LiberationMono-Regular.ttf (packages/fonts/tools/woff2.mjs); glyphs, metrics and names unchanged."
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationSans-Bold.ttf",
+      "source": "packages/ui/src/fonts/LiberationSans-Bold.ttf",
       "sha256": "788abee4c806d660e8aee46689dd8540cd4bb98da03dcc9d171ce3efd99a9173",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationSans-Bold.woff2",
+      "source": "packages/ui/src/fonts/LiberationSans-Bold.woff2",
       "sha256": "3d76b4fa411adb469b4aba15c4615b258078db44b2ca3818a46768cea36e02a9",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL",
       "description": "Lossless WOFF2 encoding of LiberationSans-Bold.ttf (packages/fonts/tools/woff2.mjs); glyphs, metrics and names unchanged."
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationSans-BoldItalic.ttf",
+      "source": "packages/ui/src/fonts/LiberationSans-BoldItalic.ttf",
       "sha256": "698da70fc191cc5f33ad4d6d3fe830fe4624b898ea2e3169955928b7c491f1ee",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationSans-BoldItalic.woff2",
+      "source": "packages/ui/src/fonts/LiberationSans-BoldItalic.woff2",
       "sha256": "90d86afcb286288eda87880ffb678e8e41fde79ac330f56d03a474ab59acc269",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL",
       "description": "Lossless WOFF2 encoding of LiberationSans-BoldItalic.ttf (packages/fonts/tools/woff2.mjs); glyphs, metrics and names unchanged."
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationSans-Italic.ttf",
+      "source": "packages/ui/src/fonts/LiberationSans-Italic.ttf",
       "sha256": "e5bae5c4cde31f22142753855f4f8fb86da6ff39955ed3c0a11248b0d16948b0",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationSans-Italic.woff2",
+      "source": "packages/ui/src/fonts/LiberationSans-Italic.woff2",
       "sha256": "4c99d43be3ca6a4f5e162c58e52c55725e3516a7133e80704e43e8e2fe7ae7bd",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL",
       "description": "Lossless WOFF2 encoding of LiberationSans-Italic.ttf (packages/fonts/tools/woff2.mjs); glyphs, metrics and names unchanged."
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationSans-Regular.ttf",
+      "source": "packages/ui/src/fonts/LiberationSans-Regular.ttf",
       "sha256": "76d04c18ea243f426b7de1f3ad208e927008f961dc5945e5aad352d0dfde8ee8",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation. \nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationSans-Regular.woff2",
+      "source": "packages/ui/src/fonts/LiberationSans-Regular.woff2",
       "sha256": "22ad4b057fa0a23b7ac5d55b08a2823b489fc0c7200edc1099a158e01498dd8b",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation. \nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL",
       "description": "Lossless WOFF2 encoding of LiberationSans-Regular.ttf (packages/fonts/tools/woff2.mjs); glyphs, metrics and names unchanged."
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationSerif-Bold.ttf",
+      "source": "packages/ui/src/fonts/LiberationSerif-Bold.ttf",
       "sha256": "d754ba427cfe0bca54ae052384baa8f842da5bd6550ad4da024ac441e7a7d5ce",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationSerif-Bold.woff2",
+      "source": "packages/ui/src/fonts/LiberationSerif-Bold.woff2",
       "sha256": "5ac1297c46dd2af44e82c2a567ba0d90133fc3160fa410e3b074c65e931699e7",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL",
       "description": "Lossless WOFF2 encoding of LiberationSerif-Bold.ttf (packages/fonts/tools/woff2.mjs); glyphs, metrics and names unchanged."
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationSerif-BoldItalic.ttf",
+      "source": "packages/ui/src/fonts/LiberationSerif-BoldItalic.ttf",
       "sha256": "f17db8af71e24d2066b587546021d4f0b296be389512b658dec3c09affeb11a7",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationSerif-BoldItalic.woff2",
+      "source": "packages/ui/src/fonts/LiberationSerif-BoldItalic.woff2",
       "sha256": "1d37b19a948d283b14d05e37971e4852d1026f644e15a4ac0f570d9b2c9fb6cd",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL",
       "description": "Lossless WOFF2 encoding of LiberationSerif-BoldItalic.ttf (packages/fonts/tools/woff2.mjs); glyphs, metrics and names unchanged."
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationSerif-Italic.ttf",
+      "source": "packages/ui/src/fonts/LiberationSerif-Italic.ttf",
       "sha256": "0e3dea9f8d613e006ccfa62201f33e265d19167bd0907725c3e145368b04fc2e",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationSerif-Italic.woff2",
+      "source": "packages/ui/src/fonts/LiberationSerif-Italic.woff2",
       "sha256": "5ad457961a8605c74b8b23e63a580a02d451940480db7e011aba45afe3705b48",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL",
       "description": "Lossless WOFF2 encoding of LiberationSerif-Italic.ttf (packages/fonts/tools/woff2.mjs); glyphs, metrics and names unchanged."
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationSerif-Regular.ttf",
+      "source": "packages/ui/src/fonts/LiberationSerif-Regular.ttf",
       "sha256": "058ea80864aef09a23f45cbec2bb5400bc3dfbdea01c3f10538a21fcb497fb74",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/LiberationSerif-Regular.woff2",
+      "source": "packages/ui/src/fonts/LiberationSerif-Regular.woff2",
       "sha256": "7e492e71a58452920f6ab6be52e14f50a8b5963c2097370231df205b71936d15",
       "license": "OFL-1.1",
       "notices": "Digitized data copyright (c) 2010 Google Corporation.\nCopyright (c) 2012 Red Hat, Inc.\n\nLicensed under the SIL Open Font License, Version 1.1\n\nhttp://scripts.sil.org/OFL",
@@ -217,13 +217,13 @@
       "notices": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/NotoSansArabic-Regular-subset.woff2",
+      "source": "packages/ui/src/fonts/NotoSansArabic-Regular-subset.woff2",
       "sha256": "3ae72fd620251f4c1da3f295ea49a4d949eadc08c16fc83b36d0959f09c72ed3",
       "license": "OFL-1.1",
       "notices": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)"
     },
     {
-      "source": "apps/docs/src/renderer/fonts/NotoSansCJKsc-Regular-subset.woff2",
+      "source": "packages/ui/src/fonts/NotoSansCJKsc-Regular-subset.woff2",
       "sha256": "e527a37d1025cd0e03dc42667582cbfdfc8ea35699dae51b722de5f91e58b0d8",
       "license": "OFL-1.1",
       "notices": "© 2014-2021 Adobe (http://www.adobe.com/)."

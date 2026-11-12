@@ -132,7 +132,7 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
   all three browsers and the site modes nightly. To repeat a push shard locally:
   `GLADOFFICE_E2E_SET=push GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --shard 1/8`.
 
-- `e2e/web/flow-export*` needs the artboard render
+- `e2e/web/flow-export*` and `e2e/web/video-glyphs.spec.ts` need the artboard render
   harness (`packages/artboard/dev/render.html`) at `GLADOFFICE_RENDER_URL`:
 
   ```bash

@@ -3,7 +3,7 @@
 // becomes the CSV the engine's text import opens, and the active sheet becomes records.
 import { describe, expect, it } from 'vitest'
 import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import { jsonTableCsv, sheetRecordsJson } from '../src/shared/json-table'
+import { cellModelValues, jsonTableCsv, sheetRecordsJson } from '../src/shared/json-table'
 
 /** The rows the CSV open path reads from the JSON text. */
 const rowsOf = (json: string) => {
@@ -99,6 +99,43 @@ describe('JSON as a table', () => {
       ['Ada', '0.955', 'x', 'Lovelace', 'TRUE'],
       ['', '', '', '', ''],
       ['Bob', '1200', '', '', 'FALSE'],
+    ])
+  })
+
+  it('a number shown through a number format saves as a number', () => {
+    // the grid's view values hold the formatted text; the cell model keeps the number
+    // (getCellDatas: t 1 string, 2 number, 3 boolean; a formula result has no t)
+    const cells = [
+      [
+        { v: 'Category', t: 1 },
+        { v: 'Q1', t: 1 },
+        { v: 'Ok', t: 1 },
+        { v: 'Code', t: 1 },
+      ],
+      [
+        { v: 'Rent', t: 1 },
+        { v: 25500, f: '=SUM(B2:D2)' },
+        { v: 1, t: 3 },
+        { v: '007', t: 4 },
+      ],
+      [{ v: 'Salaries', t: 1 }, { v: '192000', t: 2 }, { v: 0, t: 3 }, null],
+    ]
+    const display = [
+      ['Category', 'Q1', 'Ok', 'Code'],
+      ['Rent', '25,500', 'TRUE', '007'],
+      ['Salaries', '192,000', 'FALSE', ''],
+    ]
+    expect(JSON.parse(sheetRecordsJson(display, cellModelValues(cells)))).toEqual([
+      { Category: 'Rent', Q1: 25500, Ok: true, Code: '007' },
+      { Category: 'Salaries', Q1: 192000, Ok: false },
+    ])
+  })
+
+  it('a rich-text cell saves its text without the document end', () => {
+    const display = [['Name'], ['Ünïcode 中文\r\n'], ['one\rtwo\r\n']]
+    expect(JSON.parse(sheetRecordsJson(display, [[], [], []]))).toEqual([
+      { Name: 'Ünïcode 中文' },
+      { Name: 'one\ntwo' },
     ])
   })
 })

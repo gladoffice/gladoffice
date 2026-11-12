@@ -511,6 +511,13 @@ and master names, placeholders, header and footer switches, colours, pasted rela
 and offsets, content types. Acceptance: `comments, animations, layout and master names,
 colours and footers read the same in either quote style`.
 
+Export › PowerPoint (and the workspace control's `exportAs('pptx')`) of such a deck writes
+through the same save onto the package, so what the editor shows but cannot edit (a
+chart it draws as a picture, an OLE object) stays what it is in the exported file; only
+a deck or design with no `.pptx` behind it is written from scratch (`exportPptx`).
+Acceptance (`packages/artboard/src/mount.test.ts`): `a deck opened from PowerPoint exports
+PowerPoint onto its own file, keeping what it cannot edit`.
+
 - **Source map.** `importPptx` also returns, per page, the slide part it came from
   (`ppt/slides/slideN.xml`) and, per top-level element, the `p:cNvPr id` (spid) of its
   engine element, or `decoration` for master and layout shapes. One engine element is one top-level artboard element (a shape with

@@ -250,3 +250,58 @@ GLADOFFICE_TEST_CONVERT_ROUNDS=5 \
 Run the preview in a separate terminal; stop it after testing. Five stress rounds
 open 20 workbooks in fresh tabs. The baseline option is only for release comparison;
 the other converter tests run with any deployed package.
+
+## Pages, Numbers, Visio and Publisher (2026-11-12)
+
+Three patches widen what the modules read (docs/spec/viewers.md, More formats):
+
+- `iwork-filters.patch`: the stock WebAssembly configuration drops libetonyek from a
+  Writer-only or Calc-only build (`configure.ac` sets `test_libetonyek=no` with the other
+  drawing libraries), and `writerperfect/Library_wpftwriter.mk` / `Library_wpftcalc.mk` compile
+  and register `PagesImportFilter` and `NumbersImportFilter` only without
+  `ENABLE_WASM_STRIP_SWEXPORTS` / `…_SCEXPORTS`. The patch keeps libetonyek for Writer and
+  Calc and the two filters (Pages in its own component list,
+  `wpftwriter.component.pages`); the strip switches, which are also C++ defines, stay. Their
+  filter and type-detection configuration was never stripped.
+- `draw-filters.patch`: Impress already linked all of `wpftdraw`, so Visio
+  (`VisioImportFilter`, `vsdx` and `vsd`) and Publisher (`MSPUBImportFilter`) were there.
+  Under `ENABLE_WASM_STRIP_EXTRA` the patch leaves CorelDRAW (and CMX), FreeHand, PageMaker,
+  QuarkXPress and Zoner out: their sources, libraries, component entries and filter
+  configuration.
+- `native-converter.patch`: when the export filter writes presentations and the loaded
+  document is not one (a Visio or Publisher drawing), `gladoffice_convert` stores it as an
+  OpenDocument drawing (`draw8`) next to the output in the memory file system, loads that
+  with `impress8_draw` and exports the presentation, then removes the temporary file.
+
+`package.mjs` lists a format in `manifest.json` `reads` only when its module's wasm holds
+the import filter's name.
+
+Rebuilding an existing tree: `configure.ac` changes, so a top-level `make` in a checkout
+reruns `autogen.sh`. In `core` that turned into a full rebuild (56 minutes with
+`make PARALLELISM=10`, one compile error fixed in between): the build trees were moved to
+`/data` behind the `~/build` symlink, configure now records the resolved path, and every
+external tarball's recorded path changed. The out-of-tree Calc and Impress builds avoided it:
+add `ETONYEK` to `BUILD_TYPE` in `build-calc/config_host.mk` (exactly what the patched
+configure does) and touch `config_host.mk` in both, then `make PARALLELISM=10` (Calc 9 + 5
+minutes, Impress 5). gbuild does not notice a changed component list or filter list in a
+makefile: delete the built `workdir/ComponentTarget/writerperfect/source/{calc/wpftcalc,draw/wpftdraw}.component*`,
+`workdir/XcuFilter{Types,Filters}Target/fcfg_draw_*.xcu` and, after a `BUILD_TYPE` change,
+`workdir/CustomTarget/readlicense_oo/license/LICENSE*` so that they are generated again
+(the licence files then name libetonyek in Writer and Calc; Impress's already named
+libetonyek, libvisio, libmspub and librevenge). The re-unpacked ICU in `core` needed
+`trim-icu.sh core` again; `icupkg` from ICU 78 only reads files named `*.dat`, so the script
+now lists and trims a copy. A rebuilt `soffice.data` can list a font under its absolute build
+path; `trim-data.mjs` drops those as well, and the trimmed file lists are unchanged.
+
+Download per module, measured with `measure.mjs` (Brotli 11, per HTTP file), against the
+2026-10-15 package; the new package is `../convert-release-2026-11-12/convert`:
+
+| Module    | 2026-10-15 (bytes) | 2026-11-12 (bytes) | Change (bytes) | Change |
+| --------- | ------------------ | ------------------ | -------------- | ------ |
+| Writer    | 25,675,700         | 25,869,101         | +193,401       | +0.75% |
+| Impress   | 25,508,823         | 25,078,860         | −429,963       | −1.69% |
+| Calc      | 26,692,477         | 26,799,687         | +107,210       | +0.40% |
+| All three | 77,877,000         | 77,747,648         | −129,352       | −0.17% |
+
+Raw wasm: Writer 100,755,376 → 101,911,027 bytes, Calc 105,391,536 → 106,526,575, Impress
+101,317,923 → 100,118,677.

@@ -1,0 +1,19 @@
+From: Ada Sender <ada@example.org>
+To: Bo Receiver <bo@example.org>
+Subject: =?UTF-8?B?UXVhcnRlcmx5IGNhZsOpIHJlcG9ydA==?=
+Date: Wed, 11 Nov 2026 10:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="BOUND"
+
+--BOUND
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Hello Bo,=0D=0AThe numbers are in: revenue rose 12 percent.=0D=0A
+--BOUND
+Content-Type: text/plain; name="notes.txt"
+Content-Disposition: attachment; filename="notes.txt"
+Content-Transfer-Encoding: base64
+
+QXR0YWNobWVudCBib2R5IGxpbmUK
+--BOUND--

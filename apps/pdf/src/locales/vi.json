@@ -1008,6 +1008,7 @@
     "error": {
       "file": "Không thể thêm {{name}}. {{reason}}",
       "noOffice": "Không thể chuyển đổi các tệp Word, Excel và PowerPoint tại đây.",
+      "heic": "Trình duyệt này không thể mở ảnh HEIC. Hãy mở ảnh trong Safari, hoặc trong Chrome hoặc Edge trên Windows hoặc macOS.",
       "outside": "Khoảng trang vượt quá trang cuối.",
       "unreadable": "Tệp bị hỏng hoặc không phải là PDF.",
       "password": "Tệp được bảo vệ bằng mật khẩu: hãy thêm bằng Chèn và nhập mật khẩu tại đó.",

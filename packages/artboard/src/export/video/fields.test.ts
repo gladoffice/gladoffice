@@ -28,7 +28,10 @@ import {
   type Mat,
   type TargetGeom,
 } from './scene'
-import { NATIVE_FIELDS, sampledStep, simplifiedEffects, splitLayers } from './split'
+import { NATIVE_FIELDS, glyphStep, sampledStep, simplifiedEffects, splitLayers } from './split'
+import { captureGroups } from './glyphs'
+
+const noFrames = () => false
 
 const fx = (effect: string, over: Partial<ElementAnimation> = {}): ElementAnimation =>
   ({ effect, duration: 1000, delay: 0, trigger: 'auto', order: 0, ...over }) as ElementAnimation
@@ -211,9 +214,11 @@ describe('a frame draws filters, polygon clips, soft masks, pieces and squash as
 describe('the effects the player must show', () => {
   it('an effect one picture cannot carry is captured as the player shows it, while it plays', () => {
     const { meta, at } = planned([
+      // turned text: its segments are not cut from pictures of it
       createText({
         id: 'title',
         text: 'A title that rises',
+        rotation: 5,
         animation: fx('text-rise', { delay: 500 }),
       }),
       createShape({ id: 'still', x: 600 }),
@@ -237,7 +242,7 @@ describe('the effects the player must show', () => {
   })
 
   it('which steps the compositor draws itself', () => {
-    const steps = (effect: string, make = () => createShape()) => {
+    const steps = (effect: string, make: () => CanvasElement = () => createShape()) => {
       const el = make()
       el.animation = fx(effect)
       return buildTimeline({ ...createPage(), elements: [el] }).auto[0]!
@@ -256,6 +261,60 @@ describe('the effects the player must show', () => {
       expect(sampledStep(steps(id)), id).toBe(false)
     for (const id of ['text-rise', 'text-pop', 'track-in', 'light-sweep', 'draw-on'])
       expect(sampledStep(steps(id)), id).toBe(true)
+    // unturned text: its segments and tracking are laid out from its glyphs
+    const text = () => createText({ id: 'el', text: 'Some words' })
+    const lettered = (id: string) => id === 'el'
+    for (const id of ['text-rise', 'text-pop', 'track-in']) {
+      expect(sampledStep(steps(id, text), noFrames, lettered), id).toBe(false)
+      expect(glyphStep(steps(id, text)), id).toBe(true)
+    }
+    // where scaled text is not drawn from pictures (Gecko), a pop's segments stay captured
+    expect(sampledStep(steps('text-pop', text), noFrames, lettered, false)).toBe(true)
+    expect(sampledStep(steps('text-rise', text), noFrames, lettered, false)).toBe(false)
+    // a light sweep is an overlay, a typewriter's caret a piece of its own
+    const typed = createText({ id: 'el', text: 'Some words' })
+    typed.animation = fx('typewriter', { params: { caret: true } } as Partial<ElementAnimation>)
+    const caret = buildTimeline({ ...createPage(), elements: [typed] }).auto[0]!
+    expect(caret.seg?.caret).toBe(true)
+    for (const step of [steps('light-sweep', text), caret])
+      expect(sampledStep(step, noFrames, lettered), step.effect).toBe(true)
+  })
+
+  it('a text effect is drawn from its glyphs while it plays, not captured frame by frame', () => {
+    const { meta, at, sampled } = planned([
+      createText({
+        id: 'rise',
+        text: 'Lines rise',
+        animation: fx('text-rise', { delay: 300 }),
+      }),
+      createText({ id: 'track', text: 'Tracking', y: 300, animation: fx('track-in') }),
+    ])
+    const rise = meta.layers.findIndex((l) => l.chain.at(-1) === 'rise')
+    const track = meta.layers.findIndex((l) => l.chain.at(-1) === 'track')
+    expect(meta.layers[rise]!.sampled).toBeUndefined()
+    expect(meta.layers[track]!.sampled).toBeUndefined()
+    expect(meta.layers[rise]!.glyphs).toEqual([{ from: 300, to: 1300, step: expect.any(Number) }])
+    expect(meta.layers[track]!.glyphs).toEqual([{ from: 300, to: 1300, step: expect.any(Number) }])
+    // while they play the layers' pictures are their glyphs at that moment; the moves and
+    // the opacity are the compositor's (tracking in fades in)
+    const op = (layer: number, t: number) => at(t).ops.find((o) => o.layer === layer)
+    expect(op(rise, 800)!.glyphs).toBe(800)
+    expect(op(rise, 800)!.sample).toBeUndefined()
+    expect(op(track, 500)!.glyphs).toBe(500)
+    expect(op(track, 500)!.alpha).toBeCloseTo(sampled(500).get('track')!.opacity ?? 1, 6)
+    // before an entrance nothing shows; after it, the layer's own picture
+    expect(op(rise, 100)).toBeUndefined()
+    expect(op(rise, 1400)!.glyphs).toBeUndefined()
+  })
+
+  it('pieces of text are captured in groups whose pieces never meet', () => {
+    const r = (x: number, y = 0, w = 10, h = 10) => ({ x, y, w, h })
+    // neighbours overlap, every other one does not: two groups
+    expect(captureGroups([r(0), r(8), r(16), r(24)])).toEqual([0, 1, 0, 1])
+    // apart: one group
+    expect(captureGroups([r(0), r(20), r(40)])).toEqual([0, 0, 0])
+    // a wide one meets the two after it
+    expect(captureGroups([r(0, 0, 30), r(8), r(16), r(40)])).toEqual([0, 1, 2, 0])
   })
 
   it('a picture moving inside a plain frame is drawn from one picture, clipped to its frame', () => {

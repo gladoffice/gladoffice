@@ -276,7 +276,8 @@ file and may run the viewer's Save As conversions; it never changes the file.
   `XMLSerializer` and `document`, so `.mobi`, `.azw3` and `.azw` answer `unsupported`. An
   archive entry over 4 MB is never unpacked for reading. EML → EML is a copy, so `convert`
   offers MSG → EML only; MSG reads with `cfb`, the HTML export of a notebook and the EPUB
-  export of Markdown and DOCX run under the CLI's jsdom; an EPUB's WebP and AVIF pictures
+  export of Markdown and DOCX run under the CLI's jsdom (a picture beside the source file is
+  embedded, one that cannot be read warns `pictures_dropped`; conversions.md, CLI matrix); an EPUB's WebP and AVIF pictures
   are left out of the AZW3 with a warning (no canvas to redraw them).
 
 Acceptance:
@@ -588,6 +589,10 @@ model opens.
   transcoded for the view's renderer; without one (Node, the CLI) it is left blank and
   named, as an outside picture is. A decoder that cannot load (offline before it was ever
   fetched) stops the file with that decoder's name.
+- A self-contained glTF (its buffers, and perhaps pictures, inside it as `data:` URLs) is
+  repacked as a GLB before three.js reads it (`inlineAsGlb` in
+  `packages/scene3d-core/src/io/gltf.ts`): three.js would fetch those URLs, and the web CSP
+  keeps `data:` out of `connect-src`, which is not loosened for this.
 - Orbit, pan and zoom with mouse, touch and keys (arrows pan, with Shift, Ctrl or ⌘ they
   orbit, + and - zoom); Reset view; wireframe on and off; a neutral light rig; the grid
   (on) and axes (off) on and off; the model's size, triangles and vertices (distinct
@@ -604,11 +609,11 @@ model opens.
 Format ids: `glb`, `obj`, `stl`.
 
 Acceptance (`packages/scene3d-core/tests/io.test.ts`): `an STL and an OBJ give their
-triangle counts`, `a glTF naming outside files reports them and fetches nothing`, `Save As
-STL reads back with the same triangles`, `Save As with the wireframe on writes the model as
-loaded`, and the decoder tests of
-[scene3d.md](scene3d.md) (Saving and opening); (`packages/viewer-model/tests/`) `the viewer
-reads and saves through core as before`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
+triangle counts`, `a glTF naming outside files reports them and fetches nothing`, `a
+self-contained glTF opens without fetching data: URLs`, `Save As STL reads back with the
+same triangles`, `Save As with the wireframe on writes the model as loaded`, and the
+decoder tests of [scene3d.md](scene3d.md) (Saving and opening); (`packages/viewer-model/tests/`)
+`the viewer reads and saves through core as before`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
 and saves as STL`.
 
 ## Fixed-page documents (`paged`): DjVu and XPS (Beta; owner, 2026-11-11)
@@ -849,6 +854,14 @@ dark ground the viewer opens with (`@gladoffice/viewer-cad/svg`).
   `tools/lo-wasm/README.md` and `TODO.md`. The iWork formats of 2013 and later (IWA) and
   of '09 (XML) are whatever libetonyek reads; a file it cannot read fails with the
   converter's error.
+  As built (2026-11-12, converter): `iwork-filters.patch` keeps libetonyek in the Writer and
+  Calc builds (`configure.ac` dropped it there) and compiles and registers the two filters
+  outside the strip switches, which stay; the filter and type-detection configuration was
+  never stripped. Package `convert-release-2026-11-12` lists `pages` and `numbers` in `reads`.
+  Download per module (`tools/lo-wasm/README.md`): Writer +193 KB (25.87 MB brotli), Calc
+  +107 KB (26.80 MB). An owner's Pages file (2013+ format) opened in Docs in Chromium; no
+  Numbers file was available, so Numbers is checked only as far as the filter is in the
+  wasm and registered.
 - **Visio and Publisher into Design (Beta; owner, 2026-11-11).** `.vsdx`, `.vsd` (the same
   filter reads both) and `.pub` open as a **new design** (`openOnly`, saved as `.glad`):
   one design page per drawing or publication page, at the page's size, with shapes, text
@@ -882,6 +895,16 @@ dark ground the viewer opens with (`@gladoffice/viewer-cad/svg`).
   shown as for a deck). A pptx has one slide size, so pages that differed are already the
   first page's size when the converted file arrives: the app cannot see the difference and
   shows no notice of its own (the converter would have to report the page sizes).
+  As built (2026-11-12, converter): the Impress module already held libvisio and libmspub with
+  the rest of `wpftdraw`; `draw-filters.patch` drops CorelDRAW (with CMX), FreeHand, PageMaker,
+  QuarkXPress and Zoner (code and filter configuration) in a stripped build, so Impress is
+  430 KB smaller (25.08 MB brotli). The chain is as planned, in `native-converter.patch`: a
+  document that is not a presentation, asked for with a filter whose document service is a
+  presentation, is stored as `draw8` to `<output>.odg` in the memory file system, loaded with
+  `impress8_draw` and exported; the temporary file is removed. Verified with a Visio drawing
+  authored in `e2e/web/visio-sample.ts` (two shapes with text, which arrive in Design); no
+  Publisher file was available, so `.pub` is checked only as far as its filter is in the wasm
+  and registered.
 - **Code & Text** also opens `tex`, `sql`, `srt`, `vtt`, `c`, `cpp`, `cc`, `h`, `hpp`,
   `java`, `kt`, `go`, `rs`, `rb`, `php`, `swift`, `cs`, `lua`, `r`, `pl`, `bat`, `ps1`,
   and the files named `Dockerfile` and `Makefile` (by name, any case); syntax

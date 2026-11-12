@@ -8,6 +8,9 @@ addEventListener(
   async (event: MessageEvent<{ buffer: StereoBuffer; format: AudioFormat }>) => {
     try {
       const { buffer, format } = event.data
+      // an empty song: Music asks for notes (the shared Opus encoder writes a zero-length file)
+      if (format === 'ogg' && !buffer.left.length)
+        throw new Error('There is no audio to export. Add notes and try again.')
       const bytes =
         format === 'mp3'
           ? await (await import('@gladoffice/audio-core/encoders/mp3')).encodeMp3(buffer)

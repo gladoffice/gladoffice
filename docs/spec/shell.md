@@ -1416,10 +1416,17 @@ in the interface language` (`e2e/web/site-pages.spec.ts`).
   (`pointer-events: none`) and hides itself while the pointer is over a zone; a drop the
   zone handled (`defaultPrevented`) is not opened again by the window. The island
   runtime does not forward a drop whose target is inside a zone. With no zone the
-  overlay behaves as before, and drops anywhere else still open the files. Acceptance:
+  overlay behaves as before, and drops anywhere else still open the files. A zone may
+  name the types it takes (`data-file-drop="image/png image/jpeg"`): the island runtime
+  then leaves a drop to it only when every dropped file is of those types, and any other
+  drop opens as before. Docs' page is such a zone for the pictures it inserts at the drop
+  point (PNG, JPEG, GIF, WebP; editors.md, Docs); a document dropped on it still opens in
+  its own tab. Acceptance:
   `shell drop overlay lets a drop reach a file drop zone`
   (`apps/web/tests/components/drop-overlay.test.ts`), `the island runtime leaves a drop
-on a file drop zone to the zone` (`apps/web/tests/editor-runtime-drop-zone.test.ts`).
+on a file drop zone to the zone, a typed zone only its types` (`apps/web/tests/editor-runtime-drop-zone.test.ts`),
+  `a picture dropped on a Docs page is inserted where it lands; a document dropped there opens
+in its own tab` (`e2e/web/docs-picture-drop.spec.ts`).
 
 - The shell fetches an editor's code when a tab of that editor opens (Files, Opening),
   and its likely parts once it has mounted (No editor before the first
@@ -1946,6 +1953,9 @@ is cancelled. A click never seems to do nothing. In every editor and in the shel
   heavy wait: a status line, a busy control (`aria-busy="true"`), a progress bar or an
   opening overlay. Feedback that appears only after the work, or after loading the code
   that does it, is too late.
+- **A live region.** A status line that carries progress is a live region
+  (`role="status"`) that exists before its first message, so screen readers announce the
+  progress and tests can see it; Docs' status bar message is one.
 - **Where the user looks, never covered.** Feedback shows above whatever covers the
   editor: an overlay that hides the status bar (a page preview, a full-screen view)
   shows the same progress in its own bar.
@@ -1972,6 +1982,10 @@ docs-pdf-export.md, Progress. Tests:
 - `Docs Export Pages as Images says it is exporting images, page by page`
 - `closing the preview during an export keeps it going with visible progress`
 - `an export that outlasts the click asks once with Save file and writes the file`
+- `Docs Export HTML (single file) paints its progress in the status live region before the file arrives`,
+  the same for `HTML (website folder .zip)` and `EPUB (.epub)`
+- `the status message is a live region that is there before any message`
+  (`apps/docs/tests/svelte-status-bar.test.ts`)
 
 ### Saving shows on the tab
 
@@ -1984,10 +1998,18 @@ longer than 1 s also tells the editor (`{ type: 'saving', status }`, then
 `{ type: 'saving' }` when it ends; the `gladoffice-saving` event in an editor frame): Docs
 (its status bar) and Sheets (its status message) show "Saving…" until the save ends. The
 others (PDF, Slides, Design, Website & App, Code & Text, Music, the picture, sound and
-video editors, the viewers) show the ring alone. Tests:
+video editors, the viewers) show the ring alone. While the user chooses (the Save-as-type
+dialog, the "ready to save" prompt or the file picker is open: `Tab.saveOpen`, reported by
+`SaveOptions.onPick` and `onWrite`) the ring, `aria-busy` and "Saving…" are off, but
+another save, a close or a capture is still refused (`Tab.saveRunning`). Tests:
 
-- `a saving tab shows a busy mark in place of the unsaved dot and aria-busy`
+- `a saving tab shows a busy mark in place of the unsaved dot and aria-busy` and `the tab
+shows no busy ring while the save type or the file picker is open`
   (`apps/web/tests/components/tab-saving.test.ts`)
+- `a second save is refused while the save type or the file picker is open`
+  (`apps/web/tests/workspace-saving.test.ts`)
+- `save says when its picker opens and when it writes, in that order`
+  (`packages/platform/tests/platform.test.ts`)
 - `a save longer than 1 s shows Saving in the editor until it ends`
   (`apps/web/tests/workspace-saving.test.ts`)
 - `the saving message reaches the editor frame as an event`

@@ -1191,7 +1191,8 @@ the picture site`, `a picture's name gives its picture site`).
     files apart, and the build warns instead of refusing. `models` is optional until the
     owner uploads its pack.
   - Stay in git: the editor-bundled fonts (`apps/docs/src/renderer/fonts/`,
-    `apps/pdf/assets/fonts/`, `packages/ui/src/fonts/`, the PDF test fonts) and the OCR
+    `apps/pdf/assets/fonts/`, `packages/ui/src/fonts/` (the metric-compatible Office faces),
+    the PDF test fonts) and the OCR
     data (`apps/pdf/assets/tessdata/`), about 60 MB (owner decision, 2026-10-29).
   - Never published: the picture sources in `packages/templates/assets/src/` (PNG
     originals, source zips, code-art sources; about 18 GB). Git ignores the folder; they

@@ -11,7 +11,7 @@ import { formulaViewSheets } from './formula-view'
 import { getLang, t } from './i18n/locale'
 import { showToast } from './toast-bus'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import { sheetRecordsJson } from '../shared/json-table'
+import { cellModelValues, sheetRecordsJson } from '../shared/json-table'
 import { MAX_CSV_EXPORT_CHARS } from '../shared/ipc-channels'
 import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
 
@@ -90,10 +90,11 @@ export function activeSheetJsonRequest(
   const rows = Math.max(sheet.getLastRow(), 0) + 1
   const columns = Math.max(sheet.getLastColumn(), 0) + 1
   const range = sheet.getRange(0, 0, rows, columns)
-  // calculated values, as CSV: formula view shows the formula text instead
+  // calculated values, as CSV: formula view shows the formula text instead; the types
+  // come from the cell model, where a formatted number is still a number
   const [display, values] = withoutFormulaView(formulaViewSheets(state), sheet.getSheetId(), () => [
     range.getDisplayValues(),
-    range.getValues(),
+    cellModelValues(range.getCellDatas()),
   ])
   const content = sheetRecordsJson(display, values)
   if (content.length > MAX_CSV_EXPORT_CHARS) return t('appJsonExportTooLarge')

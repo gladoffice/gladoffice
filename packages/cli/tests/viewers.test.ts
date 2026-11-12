@@ -566,6 +566,25 @@ describe('viewer conversions', () => {
     expect(Object.keys(zip).some((name) => name.endsWith('.opf'))).toBe(true)
   })
 
+  it('convert md→epub embeds a picture beside the Markdown file and warns about one it cannot read', async () => {
+    file('dot.png', PNG)
+    const md = file('pictures.md', '# Pics\n\nText\n\n![A dot](dot.png)\n\n![Gone](missing.png)\n')
+    const r = (await run(['convert', md, '--to', 'epub', '--json', '--force'], { cwd: dir })).json()
+    expect(r.status).toBe('ok')
+    const zip = unzipSync(readFileSync(r.output_path))
+    const images = Object.keys(zip).filter((name) => name.includes('/images/'))
+    expect(images).toHaveLength(1)
+    expect(Buffer.from(zip[images[0]!]!)).toEqual(PNG)
+    expect(r.warnings).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: 'pictures_dropped',
+          message: expect.stringContaining('missing.png'),
+        }),
+      ]),
+    )
+  })
+
   it('the viewers guide lists every viewer tool', async () => {
     const r = await call('guide', { domain: 'viewers' })
     expect(r.isError).toBe(false)

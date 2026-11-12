@@ -97,6 +97,7 @@ import '@gladoffice/ui/ai-panel-prefs.css'
 import '@gladoffice/ui/image-viewer.css'
 import { linkHost } from '../web-svelte/link-host'
 import '../renderer/styles.css'
+import '@gladoffice/ui/fonts/office.css'
 import '../renderer/fonts/fonts.css'
 import './browser.css'
 
@@ -267,8 +268,9 @@ export async function mountEditor(
     // save of the Word family encrypts again with the key from opening.
     let encryption: DecryptedDocx | null = null
     if (context.file && isDocsFamily(sourceFormat) && isCompoundFile(context.file.bytes)) {
-      // the password prompt loads with the decryption, only for an encrypted file
-      const [docxCrypto, openPassword] = await Promise.all([
+      // the password prompt loads with the decryption, only for an encrypted file; a named
+      // binding lets the dead-code check (knip) see the export in use
+      const [docxCrypto, { askOpenPassword }] = await Promise.all([
         import('./docx-crypto'),
         import('./open-password'),
       ])
@@ -287,16 +289,16 @@ export async function mountEditor(
         )
       context.onOpeningProgress?.(true)
       try {
-        const prompt = openPassword.askOpenPassword(
+        const prompt = askOpenPassword(
           container,
           context.file.name,
           () => currentLanguage,
-          async (password) => {
+          async (password, wrongPassword) => {
             try {
               return await docxCrypto.decryptDocx(source, password)
             } catch (error) {
               if (error instanceof docxCrypto.DocxCryptoError && error.reason === 'wrong-password')
-                return openPassword.WRONG_PASSWORD
+                return wrongPassword
               throw failure(error)
             }
           },

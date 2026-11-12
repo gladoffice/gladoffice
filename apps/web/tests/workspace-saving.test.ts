@@ -127,3 +127,42 @@ it('a save under 1 s sends the editor no saving status', async () => {
   await vi.advanceTimersByTimeAsync(2000)
   expect(savingMessages(send)).toEqual([expect.objectContaining({ type: 'saved' })])
 })
+
+it('a second save is refused while the save type or the file picker is open', async () => {
+  const tab = await mounted()
+  tab.saveFormats = [
+    { id: 'docx', extensions: ['docx'], mimeType: 'application/docx' },
+    { id: 'md', extensions: ['md'], mimeType: 'text/markdown' },
+  ]
+  let chooseType!: (format: unknown) => void
+  f.askSaveFormat.mockImplementationOnce(() => new Promise((resolve) => (chooseType = resolve)))
+  let pick!: () => void
+  f.files.save.mockImplementationOnce(
+    async (file: unknown, options?: { onPick?(): void; onWrite?(): void }) => {
+      options?.onPick?.()
+      await new Promise<void>((resolve) => (pick = resolve))
+      options?.onWrite?.()
+      return file
+    },
+  )
+  const first = workspace.saveTab(tab, true)
+  await vi.waitFor(() => expect(f.askSaveFormat).toHaveBeenCalledOnce())
+  // the type dialog is open: no ring, but a save is running
+  expect(tab.saving).toBe(false)
+  expect(await workspace.saveTab(tab)).toBe(false)
+  await workspace.closeTab(tab)
+  expect(workspace.workspace.tabs).toContain(tab)
+  chooseType(tab.saveFormats[0])
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  finish!({ ...source })
+  await vi.waitFor(() => expect(pick).toBeDefined())
+  // the file picker is open
+  expect(tab.saving).toBe(false)
+  expect(await workspace.saveTab(tab, true)).toBe(false)
+  await workspace.closeTab(tab)
+  expect(workspace.workspace.tabs).toContain(tab)
+  pick()
+  expect(await first).toBe(true)
+  expect(f.askSaveFormat).toHaveBeenCalledOnce()
+  expect(f.files.save).toHaveBeenCalledOnce()
+})

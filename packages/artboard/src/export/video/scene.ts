@@ -93,6 +93,12 @@ export interface LayerMeta {
    * moment, or at `at` throughout (an entrance waiting at its first frame)
    */
   sampled?: { from: number; to: number; at?: number }[]
+  /**
+   * page-clock windows [from, to) in which the layer's picture is its text drawn from its
+   * glyphs as step `step` (split.ts `allSteps`) lays them out at that moment (layers.ts);
+   * its targets' moves, opacity and clips are drawn as usual
+   */
+  glyphs?: { from: number; to: number; step: number }[]
   /** a hand-drawn boil's frames, each captured once */
   boil?: number[]
 }
@@ -168,6 +174,8 @@ export interface DrawOp {
   masks?: SoftMask[]
   /** drawn as the player shows it at this page-clock time (LayerMeta.sampled) */
   sample?: number
+  /** its picture: its text's glyphs laid out at this page-clock time (LayerMeta.glyphs) */
+  glyphs?: number
   /** a hand-drawn boil's frame (LayerMeta.boil) */
   boil?: number
   /** pieces drawn right after the layer */
@@ -392,6 +400,7 @@ export function pageOps(
     if (pieces.length) op.pieces = pieces
     if (text !== undefined && layer.texts) op.text = text
     if (boil !== undefined && layer.boil?.includes(boil)) op.boil = boil
+    if (layer.glyphs?.some((w) => local >= w.from && local < w.to)) op.glyphs = local
     const clip = layer.media ? clips.get(layer.media) : undefined
     const g = layer.media ? meta.targets[layer.media] : undefined
     if (clip != null && g) {

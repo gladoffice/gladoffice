@@ -52,6 +52,33 @@ export async function markdownToDocx(
   }
 }
 
+/**
+ * The pictures of an HTML body that are files beside the Markdown file, as `data:` URLs (for
+ * writers that embed only those, such as the EPUB export); `dropped` names the pictures that
+ * are still not `data:` or `blob:` URLs (remote, missing or unreadable).
+ */
+export async function inlineLocalImages(
+  html: string,
+  images: MarkdownImageSource,
+): Promise<{ html: string; dropped: string[] }> {
+  await ensureDom()
+  const doc = new DOMParser().parseFromString(`<!doctype html><body>${html}</body>`, 'text/html')
+  const dropped: string[] = []
+  for (const img of doc.body.querySelectorAll('img')) {
+    const src = img.getAttribute('src') ?? ''
+    if (/^(data|blob):/i.test(src)) continue
+    let found: Awaited<ReturnType<typeof loadLocalImage>> = null
+    try {
+      found = await loadLocalImage(src, images)
+    } catch {
+      // outside the allowed roots or unreadable: left out like a remote picture
+    }
+    if (found) img.setAttribute('src', `data:${found.mime};base64,${found.base64}`)
+    else dropped.push(src || '(no source)')
+  }
+  return { html: doc.body.innerHTML, dropped }
+}
+
 async function loadLocalImage(src: string, images?: MarkdownImageSource) {
   if (!images || !src) return null
   // only real URL schemes are remote; a Windows drive letter (C:\...) is a path

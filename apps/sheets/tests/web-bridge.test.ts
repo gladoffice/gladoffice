@@ -299,7 +299,14 @@ describe('the office converter', () => {
     // the workbook is the file itself, holding the converter's xlsx
     expect(worker.files[0]!.name).toBe('Old.xls')
     expect(text(worker.files[0]!.bytes)).toBe('xls>xlsx')
-    expect(bridge.saveFormats().map((format) => format.id)).toEqual(['xlsx', 'json', 'xls', 'ods'])
+    expect(bridge.saveFormats().map((format) => format.id)).toEqual([
+      'xlsx',
+      'json',
+      'csv',
+      'tsv',
+      'xls',
+      'ods',
+    ])
     // Save writes it back as xls, in place
     const saved = await bridge.save()
     expect(saved).toMatchObject({ id: 'Old.xls', name: 'Old.xls' })
@@ -318,7 +325,7 @@ describe('the office converter', () => {
     const saved = await bridge.save()
     expect(saved.name).toBe('Old.xlsx')
     expect(saved.id).not.toBe('Old.xls')
-    expect(bridge.saveFormats().map((format) => format.id)).toEqual(['xlsx', 'json'])
+    expect(bridge.saveFormats().map((format) => format.id)).toEqual(['xlsx', 'json', 'csv', 'tsv'])
   })
 
   it('a cancelled conversion fails the opening in the interface language', async () => {
@@ -352,7 +359,12 @@ describe('the office converter', () => {
       const saved = await bridge.save()
       expect(saved.name).toBe('Old.xlsx')
       expect(saved.id).not.toBe(name)
-      expect(bridge.saveFormats().map((format) => format.id)).toEqual(['xlsx', 'json'])
+      expect(bridge.saveFormats().map((format) => format.id)).toEqual([
+        'xlsx',
+        'json',
+        'csv',
+        'tsv',
+      ])
       bridge.dispose()
     }
   })
@@ -450,10 +462,25 @@ describe('the office converter', () => {
   it('Save as type lists xls and ods only when the converter can write them', async () => {
     const ids = async (converter: Converter) =>
       (await mount({ converter })).bridge.saveFormats().map((format) => format.id)
-    expect(await ids(fakeConverter())).toEqual(['xlsx', 'json', 'xls', 'ods'])
-    expect(await ids(fakeConverter({ writes: ['ods'] }))).toEqual(['xlsx', 'json', 'ods'])
-    expect(await ids(noConverter())).toEqual(['xlsx', 'json'])
-    const [, , xls] = (await mount({ converter: fakeConverter() })).bridge.saveFormats()
+    expect(await ids(fakeConverter())).toEqual(['xlsx', 'json', 'csv', 'tsv', 'xls', 'ods'])
+    expect(await ids(fakeConverter({ writes: ['ods'] }))).toEqual([
+      'xlsx',
+      'json',
+      'csv',
+      'tsv',
+      'ods',
+    ])
+    expect(await ids(noConverter())).toEqual(['xlsx', 'json', 'csv', 'tsv'])
+    const [, json, csv, tsv, xls] = (
+      await mount({ converter: fakeConverter() })
+    ).bridge.saveFormats()
+    // the text types name what they lose in the chooser; Save still asks before writing
+    for (const [entry, mimeType] of [
+      [json, 'application/json'],
+      [csv, 'text/csv'],
+      [tsv, 'text/tab-separated-values'],
+    ] as const)
+      expect(entry).toEqual({ id: entry!.id, extensions: [entry!.id], mimeType, notice: 'lossy' })
     expect(xls).toEqual({
       id: 'xls',
       extensions: ['xls'],
@@ -602,7 +629,12 @@ describe('delimited saves', () => {
       expect(text(saved.bytes)).toBe(hooks.request.mock.results[0]!.value.content)
       expect(hooks.choose).not.toHaveBeenCalled()
       expect(requests).toEqual([])
-      expect(bridge.saveFormats().map((entry) => entry.id)).toEqual([format, 'xlsx', 'json'])
+      expect(bridge.saveFormats().map((entry) => entry.id)).toEqual([
+        format,
+        'xlsx',
+        'json',
+        format === 'csv' ? 'tsv' : 'csv',
+      ])
       bridge.dispose()
     }
   })
@@ -647,7 +679,7 @@ describe('delimited saves', () => {
       name: 'People.json',
       delimiter: ',',
     })
-    expect(bridge.saveFormats().map((entry) => entry.id)).toEqual(['json', 'xlsx'])
+    expect(bridge.saveFormats().map((entry) => entry.id)).toEqual(['json', 'xlsx', 'csv', 'tsv'])
     const saved = await bridge.save()
     expect(hooks.request).toHaveBeenCalledWith('json')
     expect(saved).toMatchObject({
@@ -658,6 +690,20 @@ describe('delimited saves', () => {
     // JSON has no byte-order mark
     expect(text(saved.bytes)).toBe('[]\n')
     bridge.dispose()
+  })
+
+  it('a workbook saves as CSV and TSV through Save As, asking first what the format loses', async () => {
+    for (const format of ['csv', 'tsv'] as const) {
+      const hooks = delimited(true)
+      const { bridge } = await mount({ delimited: hooks })
+      const saved = await bridge.save({ format })
+      expect(hooks.choose).toHaveBeenCalledWith(format)
+      expect(hooks.request).toHaveBeenCalledWith(format)
+      expect(saved).toMatchObject({ name: `Book.${format}` })
+      expect([...saved.bytes.slice(0, 3)]).toEqual([239, 187, 191])
+      expect(text(saved.bytes)).toBe(hooks.request.mock.results[0]!.value.content)
+      bridge.dispose()
+    }
   })
 
   it('a workbook saves as JSON through Save As; JSON that is not a table fails to open', async () => {

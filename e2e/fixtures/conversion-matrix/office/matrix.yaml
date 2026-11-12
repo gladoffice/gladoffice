@@ -1,0 +1,7 @@
+title: Matrix
+count: 3
+items:
+  - name: Apples
+    amount: 42
+  - name: Pears
+    amount: 17

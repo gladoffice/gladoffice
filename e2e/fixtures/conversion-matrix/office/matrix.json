@@ -1,0 +1,4 @@
+[
+  { "Item": "Apples", "Amount": 42, "Fresh": true },
+  { "Item": "Pears", "Amount": 17, "Fresh": false }
+]

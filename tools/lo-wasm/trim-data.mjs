@@ -9,8 +9,9 @@ import { readFileSync } from 'node:fs'
 
 const core = process.argv[2]
 const meta = JSON.parse(readFileSync(`${core}/instdir/program/soffice.data.js.metadata`, 'utf8'))
+// (a rebuilt tree can list a font file under its absolute build path: dropped as well)
 const drop =
-  /^\/instdir\/share\/fonts\/|images_colibre|^\/instdir\/share\/gallery\/|^\/android\/|intro(-highres)?\.png/
+  /\/instdir\/share\/fonts\/|images_colibre|^\/instdir\/share\/gallery\/|^\/android\/|intro(-highres)?\.png/
 const keep = /^\/instdir\/share\/fonts\/truetype\/LiberationSans-Regular\.ttf$/
 for (const f of meta.files)
   if (keep.test(f.filename) || !drop.test(f.filename))

@@ -317,7 +317,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   async function saveFile(input: OfficeFile, saveOptions: SaveOptions): Promise<OfficeFile> {
     let handle: BrowserFileHandle | undefined
     const picker = pickers().showSaveFilePicker
-    const selectTarget = () => chooseTarget(input.name, 'Save file', saveOptions.extensions)
+    const selectTarget = () => {
+      saveOptions.onPick?.()
+      return chooseTarget(input.name, 'Save file', saveOptions.extensions)
+    }
     // A new file or Save As must open the picker before any asynchronous storage access.
     if (saveOptions.saveAs && picker) {
       handle = await selectTarget()
@@ -332,6 +335,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       checkExtension(handle.name, requiredExtensions(input, saveOptions.extensions), 'Save file')
     const file: OfficeFile = { ...input, name: handle?.name ?? input.name, lastModified: now() }
     let method: SaveResult['method']
+    saveOptions.onWrite?.()
     if (handle) {
       await writeTarget(handle, file.bytes)
       handles.set(file.id, handle)

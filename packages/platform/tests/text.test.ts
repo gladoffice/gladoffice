@@ -65,6 +65,28 @@ describe('text files', () => {
     }
   })
 
+  it('Shift-JIS and EUC-KR text is told from GBK by its kana and hangul, without a hint', () => {
+    const samples = [
+      ['shift_jis', '東京の人口は約千四百万人です。\r\n二行目です。\r\n'],
+      ['shift_jis', 'これは日本語のテキストです。東京の人口はとても多いです。\n'],
+      ['shift_jis', '会議は明日の午前十時から始まります。資料を持ってきてください。\n'],
+      ['euc-kr', '서울의 인구는 약 천만 명입니다.\r\n둘째 줄입니다.\r\n'],
+      ['euc-kr', '이것은 한국어 텍스트입니다. 서울은 큰 도시입니다.\n'],
+      ['euc-kr', '회의는 내일 오전 열 시에 시작합니다. 자료를 가져오세요.\n'],
+      ['gb18030', '城市和人口：东京有三千七百万人。\r\n第二行文字。\r\n'],
+      ['gb18030', '城市和人口，东京有三千七百万人。这是简体中文的文本。\n'],
+      ['gb18030', '会议明天上午十点开始，请带上资料。我们讨论今年的计划和预算。\n'],
+      ['gb18030', '数据显示，这个地区的经济增长速度很快，主要来自工业和服务业。\n'],
+      ['big5', '臺北市的人口約兩百五十萬。\r\n第二行。\r\n'],
+      ['big5', '會議明天上午十點開始，請帶上資料。\n'],
+    ] as const
+    for (const [encoding, text] of samples) {
+      const encoded = encodeText(text, encoding, false)!
+      expect(detectLegacyEncoding(encoded), text).toBe(encoding)
+      expect(decodeText(encoded)?.text).toBe(text)
+    }
+  })
+
   it('the preferred encoding breaks a tie between legacy encodings', () => {
     // these bytes decode to plausible CJK in both GBK and Shift-JIS
     const text = '都市,人口\n東京,37\n'

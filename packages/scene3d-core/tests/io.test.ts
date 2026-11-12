@@ -93,6 +93,54 @@ describe('3D model', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
+  test('a self-contained glTF opens without fetching data: URLs', async () => {
+    // the web CSP keeps data: out of connect-src: a fetch of a data: URL fails there
+    const real = globalThis.fetch
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+      if (url.startsWith('data:')) return Promise.reject(new TypeError('blocked by CSP'))
+      return real(input, init)
+    })
+    // two triangles on four vertices, the buffer inside the file as base64
+    const positions = new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0])
+    const indices = new Uint16Array([0, 1, 2, 0, 2, 3])
+    const bytes = new Uint8Array(positions.byteLength + indices.byteLength)
+    bytes.set(new Uint8Array(positions.buffer), 0)
+    bytes.set(new Uint8Array(indices.buffer), positions.byteLength)
+    const gltf = {
+      asset: { version: '2.0' },
+      scene: 0,
+      scenes: [{ nodes: [0] }],
+      nodes: [{ mesh: 0 }],
+      meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1 }] }],
+      buffers: [
+        {
+          byteLength: bytes.length,
+          uri: `data:application/octet-stream;base64,${Buffer.from(bytes).toString('base64')}`,
+        },
+      ],
+      bufferViews: [
+        { buffer: 0, byteOffset: 0, byteLength: positions.byteLength },
+        { buffer: 0, byteOffset: positions.byteLength, byteLength: indices.byteLength },
+      ],
+      accessors: [
+        {
+          bufferView: 0,
+          componentType: 5126,
+          count: 4,
+          type: 'VEC3',
+          min: [0, 0, 0],
+          max: [1, 1, 0],
+        },
+        { bufferView: 1, componentType: 5123, count: 6, type: 'SCALAR' },
+      ],
+    }
+    const { object, missing } = await loadModel(utf8(JSON.stringify(gltf)), 'square.gltf')
+    expect(missing).toEqual([])
+    expect(triangles(object)).toBe(2)
+    for (const [input] of fetch.mock.calls) expect(String(input)).not.toMatch(/^data:/)
+  })
+
   test('a GLB opens with its triangles', async () => {
     const box = new Mesh(new BoxGeometry(1, 2, 3), new MeshStandardMaterial())
     const glb = await saveModel(box, 'glb')

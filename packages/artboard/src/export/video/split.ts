@@ -93,16 +93,49 @@ const nativeParts = (s: Step, framed: Framed = noFrames) =>
       fieldsOf(p.kf).every((k) => NATIVE_FIELDS.has(k)),
   )
 
+/** the frame fields a text segment is drawn with from its own picture (glyphs.ts) */
+const MOVE_FIELDS = new Set(['opacity', 'x', 'y', 'xp', 'yp'])
+const SEGMENT_FIELDS = new Set([...MOVE_FIELDS, 'scale', 'rotate'])
+
+/**
+ * A text effect drawn from pictures of the text taken once (layers.ts, `glyphs`): its
+ * segments (lines, words or graphemes) each moved by its own frame, or its graphemes set
+ * where the letter spacing of the moment lays them out (tracking in).
+ */
+export const glyphStep = (s: Step, scaled = true): boolean =>
+  s.paragraph == null &&
+  !s.ov &&
+  !s.parts?.length &&
+  !s.mask &&
+  fieldsOf(s.kf).every((k) => NATIVE_FIELDS.has(k)) &&
+  (s.seg
+    ? !s.sty &&
+      !!s.seg.kf &&
+      !s.seg.per &&
+      !s.seg.caret &&
+      !s.seg.co &&
+      s.seg.by !== 'parts' &&
+      fieldsOf(s.seg.kf).every((k) => (scaled ? SEGMENT_FIELDS : MOVE_FIELDS).has(k))
+    : s.sty?.p === 'letterSpacing')
+
 /**
  * A step canvas 2D cannot draw from its layer's picture: the player shows it, captured
  * frame by frame (text segments, overlays, a computed style, parts drawn along a stroke,
  * an outline, a text mark or a fill, a picture moving in a frame that is not plain).
- * `framed` says which elements' pictures sit in a plain frame (absent: none).
+ * `framed` says which elements' pictures sit in a plain frame, `lettered` which are
+ * unturned text whose `glyphStep`s are drawn from pictures of the text (absent: none),
+ * `scaled` whether segments that scale or turn are among them.
  */
-export const sampledStep = (s: Step, framed: Framed = noFrames): boolean =>
-  !!(s.seg || s.ov || s.sty) ||
-  (s.parts ?? []).length > nativeParts(s, framed).length ||
-  fieldsOf(s.kf).some((k) => !NATIVE_FIELDS.has(k) && k !== 'boil')
+export const sampledStep = (
+  s: Step,
+  framed: Framed = noFrames,
+  lettered: Framed = noFrames,
+  scaled = true,
+): boolean =>
+  !(lettered(s.id) && glyphStep(s, scaled)) &&
+  (!!(s.seg || s.ov || s.sty) ||
+    (s.parts ?? []).length > nativeParts(s, framed).length ||
+    fieldsOf(s.kf).some((k) => !NATIVE_FIELDS.has(k) && k !== 'boil'))
 
 /** what a page plays on: animated targets (`id` or `id#paragraph`) and clips that play */
 function animatedTargets(timeline: Timeline): { targets: Set<string>; clips: Set<string> } {
@@ -117,7 +150,7 @@ function animatedTargets(timeline: Timeline): { targets: Set<string>; clips: Set
   return { targets, clips }
 }
 
-const allSteps = (t: Timeline): Step[] => [
+export const allSteps = (t: Timeline): Step[] => [
   ...t.auto,
   ...t.clicks.flat(),
   ...(t.camera ?? []),
@@ -196,6 +229,11 @@ export function splitLayers(
   timeline: Timeline,
   clicks: number[] = [],
   video = false,
+  /**
+   * false: text effects are captured frame by frame (tests compare the two); 'moves': only
+   * segments that move and fade are drawn from glyphs (glyphs.ts, `scaledGlyphs`)
+   */
+  glyphs: boolean | 'moves' = true,
 ): {
   meta: PageMeta
   units: Unit[][]
@@ -213,6 +251,16 @@ export function splitLayers(
   }
   findPlain(page.elements)
   const framed: Framed = (id) => plain.has(id)
+  // the text drawn from pictures of its glyphs: a text element, it and its groups unturned
+  const letters = new Set<string>()
+  const findLetters = (els: CanvasElement[]) => {
+    for (const el of els)
+      if (el.rotation) continue
+      else if (el.type === 'group') findLetters(el.children)
+      else if (el.type === 'text') letters.add(el.id)
+  }
+  if (glyphs) findLetters(page.elements)
+  const lettered: Framed = (id) => letters.has(id)
   const geoms: Record<string, TargetGeom> = {}
   const measured = new Map<string, { id: string; index?: number; part?: string }>()
   for (const key of targets) {
@@ -331,7 +379,8 @@ export function splitLayers(
   // when a layer shows as the player plays it, and a boil's frames
   for (const { s, at } of stepTimes(timeline, clicks)) {
     const key = keyOf(s)
-    const sampled = sampledStep(s, framed)
+    const sampled = sampledStep(s, framed, lettered, glyphs === true)
+    const drawn = !sampled && lettered(s.id) && glyphStep(s, glyphs === true)
     const boil = [
       ...new Set(
         (s.kf ?? []).flatMap((f) =>
@@ -339,7 +388,7 @@ export function splitLayers(
         ),
       ),
     ]
-    if (!sampled && !boil.length) continue
+    if (!sampled && !drawn && !boil.length) continue
     const span = s.kind === 'loop' ? (s.reps ? s.reps * s.duration : Infinity) : s.duration
     // an entrance waits at its first frame (the player holds it), anything else shows it
     const entrance = (s.kind ?? 'entrance') === 'entrance'
@@ -350,6 +399,10 @@ export function splitLayers(
         if (at > 0) list.push(entrance ? { from: 0, to: at, at } : { from: 0, to: at })
         list.push({ from: at, to: at + span })
       }
+      // the text's own layer, drawn from its glyphs while the step plays (before an
+      // entrance it is not shown)
+      if (drawn && layer.chain.at(-1) === key)
+        (layer.glyphs ??= []).push({ from: at, to: at + span, step: steps.indexOf(s) })
       if (boil.length && layer.chain.at(-1) === key)
         layer.boil = [...new Set([...(layer.boil ?? []), ...boil])].sort((a, b) => a - b)
     }
