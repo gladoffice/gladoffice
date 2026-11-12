@@ -115,9 +115,9 @@ export function NormalizePathCommand(project: Project, nodeId: NodeId): Command 
 
   const base = normalizePathData(node.d)
   const baseChanged = base !== null && base !== node.d
-  const trackChanged = project.tracks.some((track) => (
-    isPathDTrack(track, nodeId) && normalizedTrack(track) !== track
-  ))
+  const trackChanged = project.tracks.some(
+    (track) => isPathDTrack(track, nodeId) && normalizedTrack(track) !== track,
+  )
   if (!baseChanged && !trackChanged) return null
 
   return {
@@ -130,9 +130,9 @@ export function NormalizePathCommand(project: Project, nodeId: NodeId): Command 
       if (normalized !== null && normalized !== target.d) {
         next = { ...next, nodes: { ...next.nodes, [nodeId]: { ...target, d: normalized } } }
       }
-      const tracks = next.tracks.map((track) => (
-        isPathDTrack(track, nodeId) ? normalizedTrack(track) : track
-      ))
+      const tracks = next.tracks.map((track) =>
+        isPathDTrack(track, nodeId) ? normalizedTrack(track) : track,
+      )
       if (tracks.some((track, index) => track !== next.tracks[index])) next = { ...next, tracks }
       return next
     },
@@ -163,7 +163,10 @@ function applyStructureOp(path: EditablePath, op: PathStructureOp): EditablePath
 }
 
 /** Structure signatures of the edited base value, before and after the op. */
-interface BaseStructure { before: string; after: string }
+interface BaseStructure {
+  before: string
+  after: string
+}
 
 function baseStructure(path: EditablePath, edited: EditablePath): BaseStructure {
   return { before: pathStructureSignature(path), after: pathStructureSignature(edited) }
@@ -212,9 +215,10 @@ function incompatibleKeyframes(
 ): number {
   return project.tracks.reduce((count, track) => {
     if (!isPathDTrack(track, nodeId)) return count
-    return count + track.keyframes.filter((keyframe) => (
-      followingValue(keyframe.value, base, op) === null
-    )).length
+    return (
+      count +
+      track.keyframes.filter((keyframe) => followingValue(keyframe.value, base, op) === null).length
+    )
   }, 0)
 }
 
@@ -258,9 +262,9 @@ export function ApplyPathStructureCommand(
       if (d !== target.d) {
         next = { ...next, nodes: { ...next.nodes, [nodeId]: { ...target, d } } }
       }
-      const tracks = next.tracks.map((track) => (
-        isPathDTrack(track, nodeId) ? structuredTrack(track, structure, op) : track
-      ))
+      const tracks = next.tracks.map((track) =>
+        isPathDTrack(track, nodeId) ? structuredTrack(track, structure, op) : track,
+      )
       if (tracks.some((track, index) => track !== next.tracks[index])) next = { ...next, tracks }
       return next
     },

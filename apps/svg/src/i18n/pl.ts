@@ -117,7 +117,8 @@ export default {
   'props.pathData': 'Ścieżka d',
 
   'nodeEdit.hintSelectPath': 'Zaznacz ścieżkę, aby edytować jej węzły',
-  'nodeEdit.hintUnparsable': 'Nie udało się przeanalizować danych tej ścieżki; pozostała bez zmian.',
+  'nodeEdit.hintUnparsable':
+    'Nie udało się przeanalizować danych tej ścieżki; pozostała bez zmian.',
   'nodeEdit.corner': 'Narożny',
   'nodeEdit.smooth': 'Gładki',
   'nodeEdit.symmetric': 'Symetryczny',
@@ -126,7 +127,8 @@ export default {
   'nodeEdit.closePath': 'Zamknij ścieżkę',
   'nodeEdit.openPath': 'Otwórz ścieżkę',
   'nodeEdit.keyframeSkipped': '1 klatka kluczowa ma inną strukturę ścieżki i nie została zmieniona',
-  'nodeEdit.keyframesSkipped': 'Liczba klatek kluczowych o innej strukturze ścieżki, które nie zostały zmienione: {count}',
+  'nodeEdit.keyframesSkipped':
+    'Liczba klatek kluczowych o innej strukturze ścieżki, które nie zostały zmienione: {count}',
   'props.text': 'Tekst',
   'props.content': 'Zawartość',
   'props.font': 'Czcionka',
@@ -191,7 +193,8 @@ export default {
   'timeline.expandTracks': 'Rozwiń ścieżki animacji: {name}',
   'timeline.collapseTracks': 'Zwiń ścieżki animacji: {name}',
   'timeline.keyframeCount': 'Liczba klatek kluczowych: {count}',
-  'timeline.noKeyframes': 'Brak klatek kluczowych. Użyj rombu przy właściwości lub automatycznych klatek kluczowych.',
+  'timeline.noKeyframes':
+    'Brak klatek kluczowych. Użyj rombu przy właściwości lub automatycznych klatek kluczowych.',
   'timeline.emptyHint': 'Naciśnij ◆ obok właściwości, aby dodać klatkę kluczową',
   'timeline.keyframeAria': '{property}: klatka kluczowa, {time} milisekund',
   'timeline.keyframeTitle': '{property} · {time} ms',
@@ -208,7 +211,8 @@ export default {
   'timeline.playShortcut': 'Odtwórz (spacja)',
   'timeline.loopPlayback': 'Odtwarzanie w pętli',
   'timeline.autoKey': 'Auto-klatki',
-  'timeline.autoKeyHint': 'Automatycznie dodawaj klatki kluczowe przy zmianach animowanych właściwości',
+  'timeline.autoKeyHint':
+    'Automatycznie dodawaj klatki kluczowe przy zmianach animowanych właściwości',
   'timeline.currentTimeDuration': 'Bieżący czas i czas trwania',
   'timeline.duration': 'Czas trwania',
   'timeline.frameRate': 'Liczba klatek na sekundę',
@@ -290,13 +294,10 @@ export default {
   'export.png.backgroundColorAria': 'Własny kolor tła',
   'export.png.output': 'Wynik',
 
-
   'toast.notifications': 'Powiadomienia',
   'toast.dismiss': 'Zamknij powiadomienie',
   'toast.openFailed': 'Nie udało się otworzyć tego pliku.',
   'toast.importLottieFailed': 'Nie udało się zaimportować tego pliku Lottie.',
-
-
 
   'io.importedLottieName': 'Zaimportowany Lottie',
 
@@ -329,8 +330,10 @@ export default {
   'shortcuts.nodeTool': 'Narzędzie Węzeł',
   'shortcuts.insertAnchor': 'Wstaw punkt kontrolny na segmencie ścieżki (narzędzie Węzeł)',
   'shortcuts.deleteAnchors': 'Usuń zaznaczone punkty kontrolne (narzędzie Węzeł)',
-  'shortcuts.nudgeAnchors': 'Przesuń zaznaczone punkty kontrolne o 1 jednostkę (10 z klawiszem Shift)',
-  'shortcuts.selectAllAnchors': 'Zaznacz wszystkie punkty kontrolne edytowanych ścieżek (narzędzie Węzeł)',
+  'shortcuts.nudgeAnchors':
+    'Przesuń zaznaczone punkty kontrolne o 1 jednostkę (10 z klawiszem Shift)',
+  'shortcuts.selectAllAnchors':
+    'Zaznacz wszystkie punkty kontrolne edytowanych ścieżek (narzędzie Węzeł)',
   'shortcuts.freeHandle': 'Przesuń tylko jeden uchwyt Béziera, rozdzielając parę (narzędzie Węzeł)',
   'shortcuts.rectangleTool': 'Narzędzie Prostokąt',
   'shortcuts.ellipseTool': 'Narzędzie Elipsa',
@@ -395,67 +398,108 @@ export default {
 
   'io.project.unknownField': 'Pominięto nieznane pole „{path}”.',
   'io.svg.malformedTransform': 'Pominięto nieprawidłowe przekształcenie w: {label}.',
-  'io.svg.unsupportedTransform': 'Pominięto nieobsługiwane lub nieprawidłowe przekształcenie {name} w: {label}.',
+  'io.svg.unsupportedTransform':
+    'Pominięto nieobsługiwane lub nieprawidłowe przekształcenie {name} w: {label}.',
   'io.svg.invalidNumber': 'Nieprawidłowa wartość liczbowa w: {label}; użyto {fallback}.',
   'io.svg.unsupportedColor': 'Nieobsługiwany kolor „{value}” w: {label}; użyto czarnego.',
   'io.svg.malformedStyle': 'Pominięto nieprawidłowy styl wbudowany w <{element}>.',
-  'io.svg.invalidDash': 'Nieprawidłowy atrybut stroke-dasharray w: {label}; użyto wartości odziedziczonej.',
+  'io.svg.invalidDash':
+    'Nieprawidłowy atrybut stroke-dasharray w: {label}; użyto wartości odziedziczonej.',
   'io.svg.invalidLineCap': 'Nieprawidłowy atrybut stroke-linecap w: {label}; użyto „{fallback}”.',
   'io.svg.invalidLineJoin': 'Nieprawidłowy atrybut stroke-linejoin w: {label}; użyto „{fallback}”.',
   'io.svg.invalidTextAnchor': 'Nieprawidłowy atrybut text-anchor w: {label}; użyto „{fallback}”.',
-  'io.svg.missingGradient': 'Brak gradientu liniowego #{id}, do którego odwołuje się {label}; użyto wartości brak.',
+  'io.svg.missingGradient':
+    'Brak gradientu liniowego #{id}, do którego odwołuje się {label}; użyto wartości brak.',
   'io.svg.unmatchedPoint': 'Pominięto niesparowaną współrzędną w punktach: {label}.',
   'io.svg.duplicateId': 'Zduplikowany identyfikator SVG „{id}” został zastąpiony.',
   'io.svg.unsupportedElement': 'Pominięto nieobsługiwany element <{element}>.',
   'io.svg.invalidViewBox': 'Nieprawidłowy viewBox SVG; zamiast niego użyto szerokości i wysokości.',
-  'io.svg.singularTransform': 'Macierz przekształcenia w: {label} jest osobliwa i została przybliżona.',
-  'io.svg.foreignPreserved': 'Elementy, których edytor nie potrafi zamodelować, zachowano jako warstwy obce (liczba: {count}).',
+  'io.svg.singularTransform':
+    'Macierz przekształcenia w: {label} jest osobliwa i została przybliżona.',
+  'io.svg.foreignPreserved':
+    'Elementy, których edytor nie potrafi zamodelować, zachowano jako warstwy obce (liczba: {count}).',
   'io.svg.definitionHoisted': 'Definicje przeniesiono do <defs> (liczba: {count}).',
   'io.svg.cssUnsupported': 'Nieobsługiwane reguły CSS zachowano jako arkusz stylów: {selectors}.',
-  'io.svg.scriptStripped': 'Z zaimportowanych znaczników usunięto skrypty i procedury obsługi zdarzeń.',
-  'io.svg.scriptPreserved': 'Element <script> na poziomie głównym zachowano w nagłówku dokumentu; nie jest uruchamiany w edytorze.',
-  'io.svg.changedOutside': 'Ten plik został zmieniony w innej aplikacji, więc otwarto go na podstawie rysunku, a animację na osi czasu pominięto.',
+  'io.svg.scriptStripped':
+    'Z zaimportowanych znaczników usunięto skrypty i procedury obsługi zdarzeń.',
+  'io.svg.scriptPreserved':
+    'Element <script> na poziomie głównym zachowano w nagłówku dokumentu; nie jest uruchamiany w edytorze.',
+  'io.svg.changedOutside':
+    'Ten plik został zmieniony w innej aplikacji, więc otwarto go na podstawie rysunku, a animację na osi czasu pominięto.',
 
-  'io.lottie.nonNumericAnimation': 'Animacja „{property}” w węźle „{node}” zawiera wartość nienumeryczną i została pominięta.',
-  'io.lottie.resampledTracks': 'Animacje „{first}” i „{second}” w węźle „{node}” używały różnych czasów klatek kluczowych i zostały ponownie spróbkowane na ich sumie.',
-  'io.lottie.combinedEasing': 'Animacje „{first}” i „{second}” w węźle „{node}” używały różnego wygładzania i zostały połączone z wygładzaniem „{first}”.',
-  'io.lottie.malformedPath': 'Dane ścieżki w węźle „{node}” są nieprawidłowe i zostały wyeksportowane jako pusta ścieżka.',
-  'io.lottie.multipleSubpaths': 'Węzeł ścieżki „{node}” zawiera wiele podścieżek; wyeksportowano tylko pierwszą podścieżkę.',
-  'io.lottie.nonPathAnimation': 'Animacja „pathD” w węźle „{node}” zawiera wartość niebędącą ścieżką i została pominięta.',
-  'io.lottie.incompatibleTopology': 'Animacja ścieżki w węźle „{node}” ma niezgodną topologię wierzchołków i została wyeksportowana jako klatki kluczowe typu przytrzymanie.',
-  'io.lottie.gradientApproximation': 'Gradient {target} w węźle „{node}” został przybliżony jego pierwszym punktem.',
-  'io.lottie.invalidGradientStop': 'Pierwszy punkt gradientu {target} w węźle „{node}” ma nieprawidłowy kolor i został pominięty.',
-  'io.lottie.invalidPaint': 'Kolor {target} „{color}” w węźle „{node}” jest nieprawidłowy i został pominięty.',
-  'io.lottie.nonColorAnimation': 'Animacja „{property}” w węźle „{node}” zawiera wartość niebędącą kolorem i została pominięta.',
-  'io.lottie.invalidColorAnimation': 'Animacja „{property}” w węźle „{node}” zawiera nieprawidłowy kolor i została pominięta.',
-  'io.lottie.fixedColorAlpha': 'Animowana alfa koloru w węźle „{node}” została przybliżona stałym kryciem wypełnienia.',
-  'io.lottie.unsupportedNode': 'Węzeł {type} „{node}” nie jest obsługiwany przez podzbiór Lottie i został pominięty.',
-  'io.lottie.foreignSkipped': 'Element obcy „{node}” nie jest obsługiwany przez podzbiór Lottie i został pominięty.',
-  'io.lottie.attrsIgnored': 'Atrybuty przycinania, maskowania i filtrów nie są obsługiwane przez podzbiór Lottie i zostały pominięte.',
+  'io.lottie.nonNumericAnimation':
+    'Animacja „{property}” w węźle „{node}” zawiera wartość nienumeryczną i została pominięta.',
+  'io.lottie.resampledTracks':
+    'Animacje „{first}” i „{second}” w węźle „{node}” używały różnych czasów klatek kluczowych i zostały ponownie spróbkowane na ich sumie.',
+  'io.lottie.combinedEasing':
+    'Animacje „{first}” i „{second}” w węźle „{node}” używały różnego wygładzania i zostały połączone z wygładzaniem „{first}”.',
+  'io.lottie.malformedPath':
+    'Dane ścieżki w węźle „{node}” są nieprawidłowe i zostały wyeksportowane jako pusta ścieżka.',
+  'io.lottie.multipleSubpaths':
+    'Węzeł ścieżki „{node}” zawiera wiele podścieżek; wyeksportowano tylko pierwszą podścieżkę.',
+  'io.lottie.nonPathAnimation':
+    'Animacja „pathD” w węźle „{node}” zawiera wartość niebędącą ścieżką i została pominięta.',
+  'io.lottie.incompatibleTopology':
+    'Animacja ścieżki w węźle „{node}” ma niezgodną topologię wierzchołków i została wyeksportowana jako klatki kluczowe typu przytrzymanie.',
+  'io.lottie.gradientApproximation':
+    'Gradient {target} w węźle „{node}” został przybliżony jego pierwszym punktem.',
+  'io.lottie.invalidGradientStop':
+    'Pierwszy punkt gradientu {target} w węźle „{node}” ma nieprawidłowy kolor i został pominięty.',
+  'io.lottie.invalidPaint':
+    'Kolor {target} „{color}” w węźle „{node}” jest nieprawidłowy i został pominięty.',
+  'io.lottie.nonColorAnimation':
+    'Animacja „{property}” w węźle „{node}” zawiera wartość niebędącą kolorem i została pominięta.',
+  'io.lottie.invalidColorAnimation':
+    'Animacja „{property}” w węźle „{node}” zawiera nieprawidłowy kolor i została pominięta.',
+  'io.lottie.fixedColorAlpha':
+    'Animowana alfa koloru w węźle „{node}” została przybliżona stałym kryciem wypełnienia.',
+  'io.lottie.unsupportedNode':
+    'Węzeł {type} „{node}” nie jest obsługiwany przez podzbiór Lottie i został pominięty.',
+  'io.lottie.foreignSkipped':
+    'Element obcy „{node}” nie jest obsługiwany przez podzbiór Lottie i został pominięty.',
+  'io.lottie.attrsIgnored':
+    'Atrybuty przycinania, maskowania i filtrów nie są obsługiwane przez podzbiór Lottie i zostały pominięte.',
   'io.lottie.expressionIgnored': 'Wyrażenie w {path} nie jest obsługiwane i zostało pominięte.',
-  'io.lottie.splitPosition': 'Położenie z rozdzielonymi wymiarami w {path}.p zostało połączone w ścieżki x/y.',
-  'io.lottie.animatedAnchor': 'Animowany punkt zakotwiczenia w {path}.a nie jest obsługiwany; użyto jego pierwszej wartości.',
+  'io.lottie.splitPosition':
+    'Położenie z rozdzielonymi wymiarami w {path}.p zostało połączone w ścieżki x/y.',
+  'io.lottie.animatedAnchor':
+    'Animowany punkt zakotwiczenia w {path}.a nie jest obsługiwany; użyto jego pierwszej wartości.',
   'io.lottie.skewIgnored': 'Pochylenie w {path} nie jest obsługiwane i zostało pominięte.',
   'io.lottie.duplicateId': 'Zduplikowany identyfikator węzła Lottie „{id}” został zastąpiony.',
-  'io.lottie.animatedFillOpacity': 'Animowane krycie wypełnienia w {path}.o nie jest obsługiwane; użyto jego pierwszej wartości.',
-  'io.lottie.animatedStrokeOpacity': 'Animowane krycie obrysu w {path}.o nie jest obsługiwane; użyto jego pierwszej wartości.',
-  'io.lottie.unknownLineCap': 'Nieznane zakończenie linii w {path}.lc zostało zastąpione zakończeniem płaskim.',
-  'io.lottie.unknownLineJoin': 'Nieznane łączenie linii w {path}.lj zostało zastąpione łączeniem ostrym.',
-  'io.lottie.animatedDashLengths': 'Animowane długości kresek w {path}.d nie są obsługiwane; użyto ich pierwszych wartości.',
+  'io.lottie.animatedFillOpacity':
+    'Animowane krycie wypełnienia w {path}.o nie jest obsługiwane; użyto jego pierwszej wartości.',
+  'io.lottie.animatedStrokeOpacity':
+    'Animowane krycie obrysu w {path}.o nie jest obsługiwane; użyto jego pierwszej wartości.',
+  'io.lottie.unknownLineCap':
+    'Nieznane zakończenie linii w {path}.lc zostało zastąpione zakończeniem płaskim.',
+  'io.lottie.unknownLineJoin':
+    'Nieznane łączenie linii w {path}.lj zostało zastąpione łączeniem ostrym.',
+  'io.lottie.animatedDashLengths':
+    'Animowane długości kresek w {path}.d nie są obsługiwane; użyto ich pierwszych wartości.',
   'io.lottie.unknownDashEntry': 'Nieznany wpis kreski „{name}” w {path}.d został pominięty.',
-  'io.lottie.unsupportedGradient': 'Kształt gradientu w {path} nie jest obsługiwany i został pominięty.',
-  'io.lottie.multipleFills': 'Wiele wypełnień w {path} ograniczono do pierwszego obsługiwanego wypełnienia.',
-  'io.lottie.multipleStrokes': 'Wiele obrysów w {path} ograniczono do pierwszego obsługiwanego obrysu.',
-  'io.lottie.animatedGeometry': 'Animowana geometria kształtu {shape} w {path} nie jest obsługiwana; użyto jej pierwszych wartości.',
+  'io.lottie.unsupportedGradient':
+    'Kształt gradientu w {path} nie jest obsługiwany i został pominięty.',
+  'io.lottie.multipleFills':
+    'Wiele wypełnień w {path} ograniczono do pierwszego obsługiwanego wypełnienia.',
+  'io.lottie.multipleStrokes':
+    'Wiele obrysów w {path} ograniczono do pierwszego obsługiwanego obrysu.',
+  'io.lottie.animatedGeometry':
+    'Animowana geometria kształtu {shape} w {path} nie jest obsługiwana; użyto jej pierwszych wartości.',
   'io.lottie.unsupportedShape': 'Nieobsługiwany typ kształtu „{type}” w {path} został pominięty.',
   'io.lottie.unsupportedLayer': 'Nieobsługiwana warstwa {type} „{name}” została pominięta.',
   'io.lottie.masksIgnored': 'Maski na warstwie „{name}” nie są obsługiwane i zostały pominięte.',
-  'io.lottie.matteIgnored': 'Maska przezroczystości (matte) na warstwie „{name}” nie jest obsługiwana i została pominięta.',
-  'io.lottie.matteSourceIgnored': 'Źródło maski przezroczystości (matte) na warstwie „{name}” nie jest obsługiwane i zostało pominięte.',
+  'io.lottie.matteIgnored':
+    'Maska przezroczystości (matte) na warstwie „{name}” nie jest obsługiwana i została pominięta.',
+  'io.lottie.matteSourceIgnored':
+    'Źródło maski przezroczystości (matte) na warstwie „{name}” nie jest obsługiwane i zostało pominięte.',
   'io.lottie.threeDLayer': 'Przekształcenie 3D na warstwie „{name}” zostało zaimportowane jako 2D.',
-  'io.lottie.expressionsIgnored': 'Wyrażenia na warstwie „{name}” nie są obsługiwane i zostały pominięte.',
-  'io.lottie.version': 'Wersja Lottie „{version}” wykracza poza docelowy podzbiór 5.7.x; obsługiwane kształty zaimportowano, o ile było to możliwe.',
-  'io.lottie.document3d': 'Dokument Lottie używa warstw 3D; obsługiwaną zawartość kształtów zaimportowano jako 2D.',
+  'io.lottie.expressionsIgnored':
+    'Wyrażenia na warstwie „{name}” nie są obsługiwane i zostały pominięte.',
+  'io.lottie.version':
+    'Wersja Lottie „{version}” wykracza poza docelowy podzbiór 5.7.x; obsługiwane kształty zaimportowano, o ile było to możliwe.',
+  'io.lottie.document3d':
+    'Dokument Lottie używa warstw 3D; obsługiwaną zawartość kształtów zaimportowano jako 2D.',
   'io.lottie.unsupportedAsset': 'Nieobsługiwany zasób {type} „{id}” został pominięty.',
-  'io.lottie.fontsSkipped': 'Czcionki i glify tekstu Lottie nie są obsługiwane i zostały pominięte.',
+  'io.lottie.fontsSkipped':
+    'Czcionki i glify tekstu Lottie nie są obsługiwane i zostały pominięte.',
 } satisfies Record<EnglishKey, string>

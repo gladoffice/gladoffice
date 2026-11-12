@@ -5,16 +5,17 @@ import type { Command } from './commands'
 type TimingPatch = Partial<Pick<Project, 'fps' | 'duration'>>
 
 export function SetProjectTimingCommand(patch: TimingPatch): Command {
-  const fps = patch.fps === undefined
-    ? undefined
-    : Math.min(240, Math.max(1, Math.round(patch.fps)))
-  const duration = patch.duration === undefined
-    ? undefined
-    : Math.max(1, Math.round(patch.duration))
+  const fps =
+    patch.fps === undefined ? undefined : Math.min(240, Math.max(1, Math.round(patch.fps)))
+  const duration =
+    patch.duration === undefined ? undefined : Math.max(1, Math.round(patch.duration))
   return {
-    label: fps !== undefined && duration !== undefined
-      ? 'Change animation timing'
-      : fps !== undefined ? 'Change frame rate' : 'Change duration',
+    label:
+      fps !== undefined && duration !== undefined
+        ? 'Change animation timing'
+        : fps !== undefined
+          ? 'Change frame rate'
+          : 'Change duration',
     apply(project) {
       const nextFps = fps ?? project.fps
       const nextDuration = duration ?? project.duration

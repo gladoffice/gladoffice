@@ -5,7 +5,11 @@ import { sampleProject } from '../engine/sample'
 import { shapeToPathData } from '../engine/to-path'
 import { createPath, createRect, createText } from '../model/factories'
 import type { AnimTrack, PathNode, Project, SceneNode } from '../model/types'
-import { ApplyPathStructureCommand, ConvertToPathCommand, NormalizePathCommand } from './path-commands'
+import {
+  ApplyPathStructureCommand,
+  ConvertToPathCommand,
+  NormalizePathCommand,
+} from './path-commands'
 import { Editor } from './editor.svelte'
 
 let editor = new Editor()
@@ -93,7 +97,9 @@ describe('ConvertToPathCommand', () => {
     const path = createPath({ id: 'curve', d: 'M0 0 L10 10' })
     editor.document.replaceProject(projectWith([rect, text, path]), true)
 
-    editor.document.execute(ConvertToPathCommand(editor.document.project, ['box', 'label', 'curve'])!)
+    editor.document.execute(
+      ConvertToPathCommand(editor.document.project, ['box', 'label', 'curve'])!,
+    )
 
     const project = editor.document.project
     expect(project.nodes.box.type).toBe('path')
@@ -206,7 +212,12 @@ describe('ApplyPathStructureCommand', () => {
   })
 
   it('inserts an anchor into the base value and every compatible keyframe', () => {
-    const result = ApplyPathStructureCommand(editor.document.project, 'curve', { kind: 'insert', subpath: 0, segment: 0, t: 0.5 })
+    const result = ApplyPathStructureCommand(editor.document.project, 'curve', {
+      kind: 'insert',
+      subpath: 0,
+      segment: 0,
+      t: 0.5,
+    })
     expect(result).not.toBeNull()
     expect(result!.skippedKeyframes).toBe(0)
 
@@ -226,21 +237,30 @@ describe('ApplyPathStructureCommand', () => {
   it('leaves keyframes with a different structure untouched and counts them', () => {
     morphingPath([compatible, 'M0 0 L10 0 L20 0 L30 30'])
 
-    const result = ApplyPathStructureCommand(editor.document.project, 'curve', { kind: 'delete', refs: [{ subpath: 0, index: 1 }] })
+    const result = ApplyPathStructureCommand(editor.document.project, 'curve', {
+      kind: 'delete',
+      refs: [{ subpath: 0, index: 1 }],
+    })
     expect(result!.skippedKeyframes).toBe(1)
 
     editor.document.execute(result!.command)
 
     const project = editor.document.project
     expect((project.nodes.curve as PathNode).d).toBe('M0 0 L100 100')
-    expect(project.tracks[0].keyframes.map((keyframe) => String(keyframe.value)))
-      .toEqual(['M0 0 L100 100', 'M0 0 L10 0 L20 0 L30 30'])
+    expect(project.tracks[0].keyframes.map((keyframe) => String(keyframe.value))).toEqual([
+      'M0 0 L100 100',
+      'M0 0 L10 0 L20 0 L30 30',
+    ])
   })
 
   it('removes the node when a delete empties the path', () => {
     const result = ApplyPathStructureCommand(editor.document.project, 'curve', {
       kind: 'delete',
-      refs: [{ subpath: 0, index: 0 }, { subpath: 0, index: 1 }, { subpath: 0, index: 2 }],
+      refs: [
+        { subpath: 0, index: 0 },
+        { subpath: 0, index: 1 },
+        { subpath: 0, index: 2 },
+      ],
     })
     expect(result!.skippedKeyframes).toBe(0)
 
@@ -255,16 +275,28 @@ describe('ApplyPathStructureCommand', () => {
   })
 
   it('closes a subpath in the base value and every compatible keyframe', () => {
-    const result = ApplyPathStructureCommand(editor.document.project, 'curve', { kind: 'setClosed', subpath: 0, closed: true })
+    const result = ApplyPathStructureCommand(editor.document.project, 'curve', {
+      kind: 'setClosed',
+      subpath: 0,
+      closed: true,
+    })
 
     editor.document.execute(result!.command)
 
     const project = editor.document.project
     const base = (project.nodes.curve as PathNode).d
     expect(base).toBe('M0 0 L100 0 L100 100 Z')
-    expect(project.tracks[0].keyframes.map((keyframe) => String(keyframe.value)))
-      .toEqual(['M0 0 L100 0 L100 100 Z', 'M0 0 L200 0 L200 200 Z'])
-    expect(new Set([base, ...project.tracks[0].keyframes.map((keyframe) => String(keyframe.value))].map(signatureOf)).size).toBe(1)
+    expect(project.tracks[0].keyframes.map((keyframe) => String(keyframe.value))).toEqual([
+      'M0 0 L100 0 L100 100 Z',
+      'M0 0 L200 0 L200 200 Z',
+    ])
+    expect(
+      new Set(
+        [base, ...project.tracks[0].keyframes.map((keyframe) => String(keyframe.value))].map(
+          signatureOf,
+        ),
+      ).size,
+    ).toBe(1)
   })
 
   it('turns corner anchors into smooth ones on the base value and the keyframes', () => {
@@ -280,39 +312,50 @@ describe('ApplyPathStructureCommand', () => {
     const project = editor.document.project
     const base = (project.nodes.curve as PathNode).d
     expect(signatureOf(base)).toBe('MCC')
-    expect(project.tracks[0].keyframes.map((keyframe) => signatureOf(String(keyframe.value))))
-      .toEqual(['MCC', 'MCC'])
+    expect(
+      project.tracks[0].keyframes.map((keyframe) => signatureOf(String(keyframe.value))),
+    ).toEqual(['MCC', 'MCC'])
   })
 
   it('propagates a compatible delete to every keyframe', () => {
-    const result = ApplyPathStructureCommand(editor.document.project, 'curve', { kind: 'delete', refs: [{ subpath: 0, index: 1 }] })
+    const result = ApplyPathStructureCommand(editor.document.project, 'curve', {
+      kind: 'delete',
+      refs: [{ subpath: 0, index: 1 }],
+    })
     expect(result!.skippedKeyframes).toBe(0)
 
     editor.document.execute(result!.command)
 
     const project = editor.document.project
     expect((project.nodes.curve as PathNode).d).toBe('M0 0 L100 100')
-    expect(project.tracks[0].keyframes.map((keyframe) => String(keyframe.value)))
-      .toEqual(['M0 0 L100 100', 'M0 0 L200 200'])
+    expect(project.tracks[0].keyframes.map((keyframe) => String(keyframe.value))).toEqual([
+      'M0 0 L100 100',
+      'M0 0 L200 200',
+    ])
   })
 
   it('skips a keyframe whose deleted join keeps a different handle than the base', () => {
     // Both start as "MCL", but the surviving outer handles differ: joining the
     // neighbours leaves the base straight and the keyframe curved.
-    morphingPathFrom(
+    morphingPathFrom('M0 0 C0 0 50 0 100 0 L100 100', [
       'M0 0 C0 0 50 0 100 0 L100 100',
-      ['M0 0 C0 0 50 0 100 0 L100 100', 'M0 0 C30 0 100 0 100 0 L100 100'],
-    )
+      'M0 0 C30 0 100 0 100 0 L100 100',
+    ])
 
-    const result = ApplyPathStructureCommand(editor.document.project, 'curve', { kind: 'delete', refs: [{ subpath: 0, index: 1 }] })
+    const result = ApplyPathStructureCommand(editor.document.project, 'curve', {
+      kind: 'delete',
+      refs: [{ subpath: 0, index: 1 }],
+    })
     expect(result!.skippedKeyframes).toBe(1)
 
     editor.document.execute(result!.command)
 
     const project = editor.document.project
     expect(signatureOf((project.nodes.curve as PathNode).d)).toBe('ML')
-    expect(project.tracks[0].keyframes.map((keyframe) => String(keyframe.value)))
-      .toEqual(['M0 0 L100 100', 'M0 0 C30 0 100 0 100 0 L100 100'])
+    expect(project.tracks[0].keyframes.map((keyframe) => String(keyframe.value))).toEqual([
+      'M0 0 L100 100',
+      'M0 0 C30 0 100 0 100 0 L100 100',
+    ])
   })
 
   it('skips a keyframe where a smooth kind creates no handle', () => {
@@ -342,8 +385,14 @@ describe('ApplyPathStructureCommand', () => {
       true,
     )
 
-    expect(ApplyPathStructureCommand(editor.document.project, 'curve', { kind: 'delete', refs: [] })).toBeNull()
-    expect(ApplyPathStructureCommand(editor.document.project, 'box', { kind: 'delete', refs: [] })).toBeNull()
-    expect(ApplyPathStructureCommand(editor.document.project, 'missing', { kind: 'delete', refs: [] })).toBeNull()
+    expect(
+      ApplyPathStructureCommand(editor.document.project, 'curve', { kind: 'delete', refs: [] }),
+    ).toBeNull()
+    expect(
+      ApplyPathStructureCommand(editor.document.project, 'box', { kind: 'delete', refs: [] }),
+    ).toBeNull()
+    expect(
+      ApplyPathStructureCommand(editor.document.project, 'missing', { kind: 'delete', refs: [] }),
+    ).toBeNull()
   })
 })

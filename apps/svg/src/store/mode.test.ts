@@ -81,12 +81,14 @@ describe('mode store', () => {
     const nodeId = project.rootIds[0]
     const animated = {
       ...project,
-      tracks: [{
-        id: 'track',
-        nodeId,
-        property: 'x' as const,
-        keyframes: [{ id: 'k', time: 0, value: 0, easing: { kind: 'linear' as const } }],
-      }],
+      tracks: [
+        {
+          id: 'track',
+          nodeId,
+          property: 'x' as const,
+          keyframes: [{ id: 'k', time: 0, value: 0, easing: { kind: 'linear' as const } }],
+        },
+      ],
     }
     expect(defaultModeForProject(animated)).toBe('animate')
     expect(defaultModeForProject(project)).toBe('design')

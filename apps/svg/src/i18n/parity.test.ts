@@ -22,9 +22,11 @@ describe('locale parity', () => {
     it('every dictionary has every English key with the same placeholders', async () => {
       const map: Record<string, string> = (await DICTIONARIES[lang]()).default
       expect(Object.keys(map).sort()).toEqual(englishKeys)
-      const mismatched = englishKeys.filter((key) => (
-        placeholders(map[key] ?? '').join(',') !== placeholders(en[key as keyof typeof en]).join(',')
-      ))
+      const mismatched = englishKeys.filter(
+        (key) =>
+          placeholders(map[key] ?? '').join(',') !==
+          placeholders(en[key as keyof typeof en]).join(','),
+      )
       expect(mismatched).toEqual([])
       expect(englishKeys.filter((key) => (map[key] ?? '').trim() === '')).toEqual([])
     })

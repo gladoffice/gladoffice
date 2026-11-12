@@ -191,7 +191,8 @@ export default {
   'timeline.expandTracks': '{name}のアニメーショントラックを展開',
   'timeline.collapseTracks': '{name}のアニメーショントラックを折りたたむ',
   'timeline.keyframeCount': '{count}個のキーフレーム',
-  'timeline.noKeyframes': 'キーフレームはまだありません。プロパティのダイヤモンドまたは自動キーフレームを使用してください。',
+  'timeline.noKeyframes':
+    'キーフレームはまだありません。プロパティのダイヤモンドまたは自動キーフレームを使用してください。',
   'timeline.emptyHint': 'プロパティの横の◆を押すと、キーフレームを追加できます',
   'timeline.keyframeAria': '{time}ミリ秒の位置の{property}のキーフレーム',
   'timeline.keyframeTitle': '{property} · {time} ms',
@@ -290,13 +291,10 @@ export default {
   'export.png.backgroundColorAria': 'カスタム背景カラー',
   'export.png.output': '出力',
 
-
   'toast.notifications': '通知',
   'toast.dismiss': '通知を閉じる',
   'toast.openFailed': 'そのファイルを開けませんでした。',
   'toast.importLottieFailed': 'そのLottieファイルをインポートできませんでした。',
-
-
 
   'io.importedLottieName': 'インポートしたLottie',
 
@@ -403,59 +401,90 @@ export default {
   'io.svg.invalidLineCap': '{label}のstroke-linecapが無効です。「{fallback}」を使用しました。',
   'io.svg.invalidLineJoin': '{label}のstroke-linejoinが無効です。「{fallback}」を使用しました。',
   'io.svg.invalidTextAnchor': '{label}のtext-anchorが無効です。「{fallback}」を使用しました。',
-  'io.svg.missingGradient': '{label}が参照する線形グラデーション#{id}が見つかりません。「なし」を使用しました。',
+  'io.svg.missingGradient':
+    '{label}が参照する線形グラデーション#{id}が見つかりません。「なし」を使用しました。',
   'io.svg.unmatchedPoint': '{label}のpointsで対応する値のない座標を無視しました。',
   'io.svg.duplicateId': '重複していたSVGのid「{id}」を置き換えました。',
   'io.svg.unsupportedElement': '未対応の<{element}>要素を無視しました。',
   'io.svg.invalidViewBox': 'SVGのviewBoxが無効です。代わりに幅と高さを使用しました。',
   'io.svg.singularTransform': '{label}の変形行列は特異行列のため、近似しました。',
-  'io.svg.foreignPreserved': 'エディターで扱えない要素{count}個を、外部レイヤーとして保持しました。',
+  'io.svg.foreignPreserved':
+    'エディターで扱えない要素{count}個を、外部レイヤーとして保持しました。',
   'io.svg.definitionHoisted': '{count}個の定義を<defs>に移動しました。',
   'io.svg.cssUnsupported': '未対応のCSSルールをスタイルシートとして保持しました：{selectors}。',
-  'io.svg.scriptStripped': 'インポートしたマークアップからスクリプトとイベントハンドラーを削除しました。',
-  'io.svg.scriptPreserved': 'ルートレベルの<script>要素をドキュメントのヘッダーに保持しました。エディターでは実行されません。',
-  'io.svg.changedOutside': 'このファイルは別のアプリで変更されたため、描画内容から開かれ、タイムラインのアニメーションは破棄されました。',
+  'io.svg.scriptStripped':
+    'インポートしたマークアップからスクリプトとイベントハンドラーを削除しました。',
+  'io.svg.scriptPreserved':
+    'ルートレベルの<script>要素をドキュメントのヘッダーに保持しました。エディターでは実行されません。',
+  'io.svg.changedOutside':
+    'このファイルは別のアプリで変更されたため、描画内容から開かれ、タイムラインのアニメーションは破棄されました。',
 
-  'io.lottie.nonNumericAnimation': 'ノード「{node}」のアニメーション「{property}」に数値以外の値が含まれているため、スキップしました。',
-  'io.lottie.resampledTracks': 'ノード「{node}」のアニメーション「{first}」と「{second}」でキーフレームの時間が異なっていたため、両者の和集合に再サンプリングしました。',
-  'io.lottie.combinedEasing': 'ノード「{node}」のアニメーション「{first}」と「{second}」でイージングが異なっていたため、「{first}」のイージングで結合しました。',
-  'io.lottie.malformedPath': 'ノード「{node}」のパスデータが不正なため、空のパスとしてエクスポートしました。',
-  'io.lottie.multipleSubpaths': 'パスノード「{node}」に複数のサブパスが含まれているため、最初のサブパスのみをエクスポートしました。',
-  'io.lottie.nonPathAnimation': 'ノード「{node}」のアニメーション「pathD」にパス以外の値が含まれているため、スキップしました。',
-  'io.lottie.incompatibleTopology': 'ノード「{node}」のパスアニメーションは頂点のトポロジーに互換性がないため、ホールドキーフレームとしてエクスポートしました。',
-  'io.lottie.gradientApproximation': 'ノード「{node}」の{target}のグラデーションを、最初の分岐点で近似しました。',
-  'io.lottie.invalidGradientStop': 'ノード「{node}」の{target}のグラデーションの最初の分岐点のカラーが無効なため、スキップしました。',
-  'io.lottie.invalidPaint': 'ノード「{node}」の{target}のカラー「{color}」が無効なため、スキップしました。',
-  'io.lottie.nonColorAnimation': 'ノード「{node}」のアニメーション「{property}」にカラー以外の値が含まれているため、スキップしました。',
-  'io.lottie.invalidColorAnimation': 'ノード「{node}」のアニメーション「{property}」に無効なカラーが含まれているため、スキップしました。',
-  'io.lottie.fixedColorAlpha': 'ノード「{node}」のアニメーションするカラーのアルファを、固定のペイント不透明度で近似しました。',
-  'io.lottie.unsupportedNode': '{type}ノード「{node}」はLottieサブセットで未対応のため、スキップしました。',
-  'io.lottie.foreignSkipped': '外部要素「{node}」はLottieサブセットで未対応のため、スキップしました。',
-  'io.lottie.attrsIgnored': 'クリッピング、マスク、フィルターの属性はLottieサブセットで未対応のため、無視しました。',
+  'io.lottie.nonNumericAnimation':
+    'ノード「{node}」のアニメーション「{property}」に数値以外の値が含まれているため、スキップしました。',
+  'io.lottie.resampledTracks':
+    'ノード「{node}」のアニメーション「{first}」と「{second}」でキーフレームの時間が異なっていたため、両者の和集合に再サンプリングしました。',
+  'io.lottie.combinedEasing':
+    'ノード「{node}」のアニメーション「{first}」と「{second}」でイージングが異なっていたため、「{first}」のイージングで結合しました。',
+  'io.lottie.malformedPath':
+    'ノード「{node}」のパスデータが不正なため、空のパスとしてエクスポートしました。',
+  'io.lottie.multipleSubpaths':
+    'パスノード「{node}」に複数のサブパスが含まれているため、最初のサブパスのみをエクスポートしました。',
+  'io.lottie.nonPathAnimation':
+    'ノード「{node}」のアニメーション「pathD」にパス以外の値が含まれているため、スキップしました。',
+  'io.lottie.incompatibleTopology':
+    'ノード「{node}」のパスアニメーションは頂点のトポロジーに互換性がないため、ホールドキーフレームとしてエクスポートしました。',
+  'io.lottie.gradientApproximation':
+    'ノード「{node}」の{target}のグラデーションを、最初の分岐点で近似しました。',
+  'io.lottie.invalidGradientStop':
+    'ノード「{node}」の{target}のグラデーションの最初の分岐点のカラーが無効なため、スキップしました。',
+  'io.lottie.invalidPaint':
+    'ノード「{node}」の{target}のカラー「{color}」が無効なため、スキップしました。',
+  'io.lottie.nonColorAnimation':
+    'ノード「{node}」のアニメーション「{property}」にカラー以外の値が含まれているため、スキップしました。',
+  'io.lottie.invalidColorAnimation':
+    'ノード「{node}」のアニメーション「{property}」に無効なカラーが含まれているため、スキップしました。',
+  'io.lottie.fixedColorAlpha':
+    'ノード「{node}」のアニメーションするカラーのアルファを、固定のペイント不透明度で近似しました。',
+  'io.lottie.unsupportedNode':
+    '{type}ノード「{node}」はLottieサブセットで未対応のため、スキップしました。',
+  'io.lottie.foreignSkipped':
+    '外部要素「{node}」はLottieサブセットで未対応のため、スキップしました。',
+  'io.lottie.attrsIgnored':
+    'クリッピング、マスク、フィルターの属性はLottieサブセットで未対応のため、無視しました。',
   'io.lottie.expressionIgnored': '{path}のエクスプレッションは未対応のため、無視しました。',
   'io.lottie.splitPosition': '{path}.pの次元分割された位置を、x/yトラックに結合しました。',
-  'io.lottie.animatedAnchor': '{path}.aのアニメーションするアンカーポイントは未対応のため、最初の値を使用しました。',
+  'io.lottie.animatedAnchor':
+    '{path}.aのアニメーションするアンカーポイントは未対応のため、最初の値を使用しました。',
   'io.lottie.skewIgnored': '{path}のスキュー変形は未対応のため、無視しました。',
   'io.lottie.duplicateId': '重複していたLottieノードid「{id}」を置き換えました。',
-  'io.lottie.animatedFillOpacity': '{path}.oのアニメーションする塗りの不透明度は未対応のため、最初の値を使用しました。',
-  'io.lottie.animatedStrokeOpacity': '{path}.oのアニメーションする線の不透明度は未対応のため、最初の値を使用しました。',
+  'io.lottie.animatedFillOpacity':
+    '{path}.oのアニメーションする塗りの不透明度は未対応のため、最初の値を使用しました。',
+  'io.lottie.animatedStrokeOpacity':
+    '{path}.oのアニメーションする線の不透明度は未対応のため、最初の値を使用しました。',
   'io.lottie.unknownLineCap': '{path}.lcの不明な線端をbuttに置き換えました。',
   'io.lottie.unknownLineJoin': '{path}.ljの不明な角の形状をmiterに置き換えました。',
-  'io.lottie.animatedDashLengths': '{path}.dのアニメーションする破線の長さは未対応のため、最初の値を使用しました。',
+  'io.lottie.animatedDashLengths':
+    '{path}.dのアニメーションする破線の長さは未対応のため、最初の値を使用しました。',
   'io.lottie.unknownDashEntry': '{path}.dの不明な破線エントリー「{name}」を無視しました。',
-  'io.lottie.unsupportedGradient': '{path}のグラデーションシェイプは未対応のため、スキップしました。',
+  'io.lottie.unsupportedGradient':
+    '{path}のグラデーションシェイプは未対応のため、スキップしました。',
   'io.lottie.multipleFills': '{path}の複数の塗りを、最初の対応する塗りのみに絞りました。',
   'io.lottie.multipleStrokes': '{path}の複数の線を、最初の対応する線のみに絞りました。',
-  'io.lottie.animatedGeometry': '{path}のアニメーションする{shape}のジオメトリは未対応のため、最初の値を使用しました。',
+  'io.lottie.animatedGeometry':
+    '{path}のアニメーションする{shape}のジオメトリは未対応のため、最初の値を使用しました。',
   'io.lottie.unsupportedShape': '{path}の未対応のシェイプタイプ「{type}」をスキップしました。',
   'io.lottie.unsupportedLayer': '未対応の{type}レイヤー「{name}」をスキップしました。',
   'io.lottie.masksIgnored': 'レイヤー「{name}」のマスクは未対応のため、無視しました。',
   'io.lottie.matteIgnored': 'レイヤー「{name}」のトラックマットは未対応のため、無視しました。',
-  'io.lottie.matteSourceIgnored': 'レイヤー「{name}」のトラックマットのソースは未対応のため、無視しました。',
+  'io.lottie.matteSourceIgnored':
+    'レイヤー「{name}」のトラックマットのソースは未対応のため、無視しました。',
   'io.lottie.threeDLayer': 'レイヤー「{name}」の3D変形を2Dとしてインポートしました。',
-  'io.lottie.expressionsIgnored': 'レイヤー「{name}」のエクスプレッションは未対応のため、無視しました。',
-  'io.lottie.version': 'Lottieのバージョン「{version}」は対象の5.7.xサブセットの範囲外です。対応するシェイプは可能な限りインポートしました。',
-  'io.lottie.document3d': 'このLottieドキュメントは3Dレイヤーを使用しています。対応するシェイプの内容は2Dとしてインポートしました。',
+  'io.lottie.expressionsIgnored':
+    'レイヤー「{name}」のエクスプレッションは未対応のため、無視しました。',
+  'io.lottie.version':
+    'Lottieのバージョン「{version}」は対象の5.7.xサブセットの範囲外です。対応するシェイプは可能な限りインポートしました。',
+  'io.lottie.document3d':
+    'このLottieドキュメントは3Dレイヤーを使用しています。対応するシェイプの内容は2Dとしてインポートしました。',
   'io.lottie.unsupportedAsset': '未対応の{type}「{id}」をスキップしました。',
   'io.lottie.fontsSkipped': 'Lottieのフォントとテキストのグリフは未対応のため、スキップしました。',
 } satisfies Record<EnglishKey, string>

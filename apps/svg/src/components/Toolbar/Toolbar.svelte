@@ -8,12 +8,32 @@
   const { t } = editor
 
   const tools = [
-    { name: 'select', labelKey: 'tool.select', icon: 'select', shortcutKey: 'shortcuts.keys.select' },
+    {
+      name: 'select',
+      labelKey: 'tool.select',
+      icon: 'select',
+      shortcutKey: 'shortcuts.keys.select',
+    },
     { name: 'node', labelKey: 'tool.node', icon: 'node', shortcutKey: 'shortcuts.keys.node' },
-    { name: 'rect', labelKey: 'tool.rectangle', icon: 'rect', shortcutKey: 'shortcuts.keys.rectangle' },
-    { name: 'ellipse', labelKey: 'tool.ellipse', icon: 'ellipse', shortcutKey: 'shortcuts.keys.ellipse' },
+    {
+      name: 'rect',
+      labelKey: 'tool.rectangle',
+      icon: 'rect',
+      shortcutKey: 'shortcuts.keys.rectangle',
+    },
+    {
+      name: 'ellipse',
+      labelKey: 'tool.ellipse',
+      icon: 'ellipse',
+      shortcutKey: 'shortcuts.keys.ellipse',
+    },
     { name: 'line', labelKey: 'tool.line', icon: 'line', shortcutKey: 'shortcuts.keys.line' },
-    { name: 'polygon', labelKey: 'tool.polygon', icon: 'polygon', shortcutKey: 'shortcuts.keys.polygon' },
+    {
+      name: 'polygon',
+      labelKey: 'tool.polygon',
+      icon: 'polygon',
+      shortcutKey: 'shortcuts.keys.polygon',
+    },
     { name: 'pen', labelKey: 'tool.pen', icon: 'pen', shortcutKey: 'shortcuts.keys.pen' },
     { name: 'text', labelKey: 'tool.text', icon: 'text', shortcutKey: 'shortcuts.keys.text' },
     { name: 'hand', labelKey: 'tool.pan', icon: 'hand', shortcutKey: 'shortcuts.keys.hand' },
@@ -31,7 +51,10 @@
         aria-label={t(tool.labelKey)}
         title={t('tool.tooltip', { tool: t(tool.labelKey), shortcut: t(tool.shortcutKey) })}
         onclick={() => editor.tool.setTool(tool.name)}
-      ><Icon name={tool.icon} /><span class="tool-shortcut" aria-hidden="true">{t(tool.shortcutKey)}</span></button>
+        ><Icon name={tool.icon} /><span class="tool-shortcut" aria-hidden="true"
+          >{t(tool.shortcutKey)}</span
+        ></button
+      >
     </div>
   {/each}
 </aside>

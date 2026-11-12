@@ -22,7 +22,10 @@ function keyframe(id: string, time: number, value: number): Keyframe {
 function withTrack(keyframes: Keyframe[]): Project {
   const project = createDefaultProject()
   const track: AnimTrack = {
-    id: 'track', nodeId: project.rootIds[0], property: 'x', keyframes,
+    id: 'track',
+    nodeId: project.rootIds[0],
+    property: 'x',
+    keyframes,
   }
   return { ...project, tracks: [track] }
 }
@@ -47,7 +50,9 @@ describe('track commands', () => {
     editor.document.execute(SetKeyframeEasingCommand([existing.id], { kind: 'hold' }))
     editor.document.execute(SetKeyframeCommand(nodeId, 'x', 100, 99))
     expect(editor.document.project.tracks[0].keyframes[0]).toEqual({
-      ...existing, value: 99, easing: { kind: 'hold' },
+      ...existing,
+      value: 99,
+      easing: { kind: 'hold' },
     })
   })
 
@@ -63,9 +68,7 @@ describe('track commands', () => {
   })
 
   it('moves keyframes, clamps at zero, and replaces destination collisions', () => {
-    const initial = withTrack([
-      keyframe('a', 0, 0), keyframe('b', 50, 5), keyframe('c', 100, 10),
-    ])
+    const initial = withTrack([keyframe('a', 0, 0), keyframe('b', 50, 5), keyframe('c', 100, 10)])
     const moved = MoveKeyframesCommand(['a', 'b'], 100).apply(initial)
     expect(moved.tracks[0].keyframes).toMatchObject([
       { id: 'a', time: 100, value: 0 },
@@ -87,11 +90,16 @@ describe('track commands', () => {
   it('sets easing across tracks and restores it through undo', () => {
     const initial = withTrack([keyframe('a', 0, 0), keyframe('b', 100, 10)])
     editor.document.replaceProject(initial, true)
-    editor.document.execute(SetKeyframeEasingCommand(
-      ['a', 'b'],
-      { kind: 'bezier', p1: { x: 0.2, y: 0.3 }, p2: { x: 0.7, y: 0.8 } },
-    ))
-    expect(editor.document.project.tracks[0].keyframes.every((item) => item.easing.kind === 'bezier')).toBe(true)
+    editor.document.execute(
+      SetKeyframeEasingCommand(['a', 'b'], {
+        kind: 'bezier',
+        p1: { x: 0.2, y: 0.3 },
+        p2: { x: 0.7, y: 0.8 },
+      }),
+    )
+    expect(
+      editor.document.project.tracks[0].keyframes.every((item) => item.easing.kind === 'bezier'),
+    ).toBe(true)
     editor.document.undo()
     expect(editor.document.project).toBe(initial)
   })

@@ -117,7 +117,8 @@ export default {
   'props.pathData': 'पाथ d',
 
   'nodeEdit.hintSelectPath': 'नोड संपादित करने के लिए कोई पाथ चुनें',
-  'nodeEdit.hintUnparsable': 'इस पाथ का डेटा पार्स नहीं किया जा सका; उसे जैसा है वैसा छोड़ा गया है।',
+  'nodeEdit.hintUnparsable':
+    'इस पाथ का डेटा पार्स नहीं किया जा सका; उसे जैसा है वैसा छोड़ा गया है।',
   'nodeEdit.corner': 'कोना',
   'nodeEdit.smooth': 'स्मूद',
   'nodeEdit.symmetric': 'सममित',
@@ -290,13 +291,10 @@ export default {
   'export.png.backgroundColorAria': 'कस्टम बैकग्राउंड रंग',
   'export.png.output': 'आउटपुट',
 
-
   'toast.notifications': 'सूचनाएँ',
   'toast.dismiss': 'सूचना हटाएँ',
   'toast.openFailed': 'वह फ़ाइल खोली नहीं जा सकी।',
   'toast.importLottieFailed': 'वह Lottie फ़ाइल आयात नहीं की जा सकी।',
-
-
 
   'io.importedLottieName': 'आयातित Lottie',
 
@@ -395,67 +393,98 @@ export default {
 
   'io.project.unknownField': 'अज्ञात फ़ील्ड “{path}” को अनदेखा किया गया।',
   'io.svg.malformedTransform': '{label} पर गलत ढंग से बना transform अनदेखा किया गया।',
-  'io.svg.unsupportedTransform': '{label} पर असमर्थित या गलत ढंग से बना {name} transform अनदेखा किया गया।',
+  'io.svg.unsupportedTransform':
+    '{label} पर असमर्थित या गलत ढंग से बना {name} transform अनदेखा किया गया।',
   'io.svg.invalidNumber': '{label} के लिए अमान्य संख्यात्मक मान; {fallback} का उपयोग किया गया।',
   'io.svg.unsupportedColor': '{label} पर असमर्थित रंग “{value}”; काले का उपयोग किया गया।',
   'io.svg.malformedStyle': '<{element}> पर गलत ढंग से बनी इनलाइन स्टाइल अनदेखी की गई।',
-  'io.svg.invalidDash': '{label} पर अमान्य stroke-dasharray; विरासत में मिले मान का उपयोग किया गया।',
+  'io.svg.invalidDash':
+    '{label} पर अमान्य stroke-dasharray; विरासत में मिले मान का उपयोग किया गया।',
   'io.svg.invalidLineCap': '{label} पर अमान्य stroke-linecap; “{fallback}” का उपयोग किया गया।',
   'io.svg.invalidLineJoin': '{label} पर अमान्य stroke-linejoin; “{fallback}” का उपयोग किया गया।',
   'io.svg.invalidTextAnchor': '{label} पर अमान्य text-anchor; “{fallback}” का उपयोग किया गया।',
-  'io.svg.missingGradient': '{label} द्वारा संदर्भित रैखिक ग्रेडिएंट #{id} नहीं मिला; कोई नहीं का उपयोग किया गया।',
+  'io.svg.missingGradient':
+    '{label} द्वारा संदर्भित रैखिक ग्रेडिएंट #{id} नहीं मिला; कोई नहीं का उपयोग किया गया।',
   'io.svg.unmatchedPoint': '{label} के बिंदुओं में बिना जोड़ी का निर्देशांक अनदेखा किया गया।',
   'io.svg.duplicateId': 'डुप्लिकेट SVG id “{id}” बदल दी गई।',
   'io.svg.unsupportedElement': 'असमर्थित <{element}> एलिमेंट अनदेखा किया गया।',
   'io.svg.invalidViewBox': 'अमान्य SVG viewBox; उसकी जगह चौड़ाई और ऊँचाई का उपयोग किया गया।',
   'io.svg.singularTransform': '{label} पर transform मैट्रिक्स सिंगुलर है और उसे अनुमानित किया गया।',
-  'io.svg.foreignPreserved': '{count} एलिमेंट, जिन्हें एडिटर मॉडल नहीं कर सकता, बाहरी लेयर के रूप में सुरक्षित रखे गए।',
+  'io.svg.foreignPreserved':
+    '{count} एलिमेंट, जिन्हें एडिटर मॉडल नहीं कर सकता, बाहरी लेयर के रूप में सुरक्षित रखे गए।',
   'io.svg.definitionHoisted': '{count} परिभाषाएँ <defs> में ले जाई गईं।',
   'io.svg.cssUnsupported': 'असमर्थित CSS नियम स्टाइलशीट के रूप में रखे गए: {selectors}।',
   'io.svg.scriptStripped': 'आयात किए गए मार्कअप से स्क्रिप्ट और इवेंट हैंडलर हटा दिए गए।',
-  'io.svg.scriptPreserved': 'रूट-स्तर का <script> एलिमेंट दस्तावेज़ के हेडर में रखा गया; वह एडिटर में नहीं चलाया जाता।',
-  'io.svg.changedOutside': 'यह फ़ाइल किसी दूसरे एप्लिकेशन में बदली गई थी, इसलिए यह अपनी ड्रॉइंग से खोली गई और टाइमलाइन का ऐनिमेशन हटा दिया गया।',
+  'io.svg.scriptPreserved':
+    'रूट-स्तर का <script> एलिमेंट दस्तावेज़ के हेडर में रखा गया; वह एडिटर में नहीं चलाया जाता।',
+  'io.svg.changedOutside':
+    'यह फ़ाइल किसी दूसरे एप्लिकेशन में बदली गई थी, इसलिए यह अपनी ड्रॉइंग से खोली गई और टाइमलाइन का ऐनिमेशन हटा दिया गया।',
 
-  'io.lottie.nonNumericAnimation': 'नोड “{node}” पर ऐनिमेशन “{property}” में गैर-संख्यात्मक मान है और उसे छोड़ दिया गया।',
-  'io.lottie.resampledTracks': 'नोड “{node}” पर ऐनिमेशन “{first}” और “{second}” में कीफ़्रेम के समय अलग थे, इसलिए उन्हें दोनों के संयुक्त समय पर पुनः नमूनाकृत किया गया।',
-  'io.lottie.combinedEasing': 'नोड “{node}” पर ऐनिमेशन “{first}” और “{second}” में ईज़िंग अलग थी, इसलिए उन्हें “{first}” की ईज़िंग से मिलाया गया।',
-  'io.lottie.malformedPath': 'नोड “{node}” का पाथ डेटा गलत ढंग से बना है और खाली पाथ के रूप में निर्यात किया गया।',
-  'io.lottie.multipleSubpaths': 'पाथ नोड “{node}” में एक से अधिक सबपाथ हैं; केवल पहला सबपाथ निर्यात किया गया।',
-  'io.lottie.nonPathAnimation': 'नोड “{node}” पर ऐनिमेशन “pathD” में गैर-पाथ मान है और उसे छोड़ दिया गया।',
-  'io.lottie.incompatibleTopology': 'नोड “{node}” के पाथ ऐनिमेशन की वर्टेक्स टोपोलॉजी असंगत है और उसे होल्ड कीफ़्रेम के रूप में निर्यात किया गया।',
-  'io.lottie.gradientApproximation': 'नोड “{node}” के {target} ग्रेडिएंट को उसके पहले स्टॉप से अनुमानित किया गया।',
-  'io.lottie.invalidGradientStop': 'नोड “{node}” के {target} ग्रेडिएंट के पहले स्टॉप का रंग अमान्य है और उसे छोड़ दिया गया।',
-  'io.lottie.invalidPaint': 'नोड “{node}” का {target} रंग “{color}” अमान्य है और उसे छोड़ दिया गया।',
-  'io.lottie.nonColorAnimation': 'नोड “{node}” पर ऐनिमेशन “{property}” में गैर-रंग मान है और उसे छोड़ दिया गया।',
-  'io.lottie.invalidColorAnimation': 'नोड “{node}” पर ऐनिमेशन “{property}” में अमान्य रंग है और उसे छोड़ दिया गया।',
-  'io.lottie.fixedColorAlpha': 'नोड “{node}” पर ऐनिमेटेड रंग ऐल्फ़ा को स्थिर पेंट अपारदर्शिता से अनुमानित किया गया।',
-  'io.lottie.unsupportedNode': '{type} नोड “{node}” Lottie उपसमुच्चय में असमर्थित है और उसे छोड़ दिया गया।',
-  'io.lottie.foreignSkipped': 'बाहरी एलिमेंट “{node}” Lottie उपसमुच्चय में असमर्थित है और उसे छोड़ दिया गया।',
-  'io.lottie.attrsIgnored': 'क्लिपिंग, मास्किंग और फ़िल्टर एट्रिब्यूट Lottie उपसमुच्चय में असमर्थित हैं और उन्हें अनदेखा किया गया।',
+  'io.lottie.nonNumericAnimation':
+    'नोड “{node}” पर ऐनिमेशन “{property}” में गैर-संख्यात्मक मान है और उसे छोड़ दिया गया।',
+  'io.lottie.resampledTracks':
+    'नोड “{node}” पर ऐनिमेशन “{first}” और “{second}” में कीफ़्रेम के समय अलग थे, इसलिए उन्हें दोनों के संयुक्त समय पर पुनः नमूनाकृत किया गया।',
+  'io.lottie.combinedEasing':
+    'नोड “{node}” पर ऐनिमेशन “{first}” और “{second}” में ईज़िंग अलग थी, इसलिए उन्हें “{first}” की ईज़िंग से मिलाया गया।',
+  'io.lottie.malformedPath':
+    'नोड “{node}” का पाथ डेटा गलत ढंग से बना है और खाली पाथ के रूप में निर्यात किया गया।',
+  'io.lottie.multipleSubpaths':
+    'पाथ नोड “{node}” में एक से अधिक सबपाथ हैं; केवल पहला सबपाथ निर्यात किया गया।',
+  'io.lottie.nonPathAnimation':
+    'नोड “{node}” पर ऐनिमेशन “pathD” में गैर-पाथ मान है और उसे छोड़ दिया गया।',
+  'io.lottie.incompatibleTopology':
+    'नोड “{node}” के पाथ ऐनिमेशन की वर्टेक्स टोपोलॉजी असंगत है और उसे होल्ड कीफ़्रेम के रूप में निर्यात किया गया।',
+  'io.lottie.gradientApproximation':
+    'नोड “{node}” के {target} ग्रेडिएंट को उसके पहले स्टॉप से अनुमानित किया गया।',
+  'io.lottie.invalidGradientStop':
+    'नोड “{node}” के {target} ग्रेडिएंट के पहले स्टॉप का रंग अमान्य है और उसे छोड़ दिया गया।',
+  'io.lottie.invalidPaint':
+    'नोड “{node}” का {target} रंग “{color}” अमान्य है और उसे छोड़ दिया गया।',
+  'io.lottie.nonColorAnimation':
+    'नोड “{node}” पर ऐनिमेशन “{property}” में गैर-रंग मान है और उसे छोड़ दिया गया।',
+  'io.lottie.invalidColorAnimation':
+    'नोड “{node}” पर ऐनिमेशन “{property}” में अमान्य रंग है और उसे छोड़ दिया गया।',
+  'io.lottie.fixedColorAlpha':
+    'नोड “{node}” पर ऐनिमेटेड रंग ऐल्फ़ा को स्थिर पेंट अपारदर्शिता से अनुमानित किया गया।',
+  'io.lottie.unsupportedNode':
+    '{type} नोड “{node}” Lottie उपसमुच्चय में असमर्थित है और उसे छोड़ दिया गया।',
+  'io.lottie.foreignSkipped':
+    'बाहरी एलिमेंट “{node}” Lottie उपसमुच्चय में असमर्थित है और उसे छोड़ दिया गया।',
+  'io.lottie.attrsIgnored':
+    'क्लिपिंग, मास्किंग और फ़िल्टर एट्रिब्यूट Lottie उपसमुच्चय में असमर्थित हैं और उन्हें अनदेखा किया गया।',
   'io.lottie.expressionIgnored': '{path} पर एक्सप्रेशन असमर्थित है और उसे अनदेखा किया गया।',
   'io.lottie.splitPosition': '{path}.p पर विभाजित-आयाम स्थिति को x/y ट्रैक में मिला दिया गया।',
-  'io.lottie.animatedAnchor': '{path}.a पर ऐनिमेटेड ऐंकर असमर्थित है; उसके पहले मान का उपयोग किया गया।',
+  'io.lottie.animatedAnchor':
+    '{path}.a पर ऐनिमेटेड ऐंकर असमर्थित है; उसके पहले मान का उपयोग किया गया।',
   'io.lottie.skewIgnored': '{path} पर स्क्यू रूपांतरण असमर्थित है और उसे अनदेखा किया गया।',
   'io.lottie.duplicateId': 'डुप्लिकेट Lottie नोड id “{id}” बदल दी गई।',
-  'io.lottie.animatedFillOpacity': '{path}.o पर ऐनिमेटेड फ़िल अपारदर्शिता असमर्थित है; उसके पहले मान का उपयोग किया गया।',
-  'io.lottie.animatedStrokeOpacity': '{path}.o पर ऐनिमेटेड स्ट्रोक अपारदर्शिता असमर्थित है; उसके पहले मान का उपयोग किया गया।',
+  'io.lottie.animatedFillOpacity':
+    '{path}.o पर ऐनिमेटेड फ़िल अपारदर्शिता असमर्थित है; उसके पहले मान का उपयोग किया गया।',
+  'io.lottie.animatedStrokeOpacity':
+    '{path}.o पर ऐनिमेटेड स्ट्रोक अपारदर्शिता असमर्थित है; उसके पहले मान का उपयोग किया गया।',
   'io.lottie.unknownLineCap': '{path}.lc पर अज्ञात लाइन कैप को बट से बदल दिया गया।',
   'io.lottie.unknownLineJoin': '{path}.lj पर अज्ञात लाइन जॉइन को मिटर से बदल दिया गया।',
-  'io.lottie.animatedDashLengths': '{path}.d पर ऐनिमेटेड डैश लंबाइयाँ असमर्थित हैं; उनके पहले मानों का उपयोग किया गया।',
+  'io.lottie.animatedDashLengths':
+    '{path}.d पर ऐनिमेटेड डैश लंबाइयाँ असमर्थित हैं; उनके पहले मानों का उपयोग किया गया।',
   'io.lottie.unknownDashEntry': '{path}.d पर अज्ञात डैश प्रविष्टि “{name}” अनदेखी की गई।',
   'io.lottie.unsupportedGradient': '{path} पर ग्रेडिएंट आकृति असमर्थित है और उसे छोड़ दिया गया।',
   'io.lottie.multipleFills': '{path} पर एकाधिक फ़िल घटाकर पहले समर्थित फ़िल तक सीमित किए गए।',
-  'io.lottie.multipleStrokes': '{path} पर एकाधिक स्ट्रोक घटाकर पहले समर्थित स्ट्रोक तक सीमित किए गए।',
-  'io.lottie.animatedGeometry': '{path} पर ऐनिमेटेड {shape} ज्यामिति असमर्थित है; उसके पहले मानों का उपयोग किया गया।',
+  'io.lottie.multipleStrokes':
+    '{path} पर एकाधिक स्ट्रोक घटाकर पहले समर्थित स्ट्रोक तक सीमित किए गए।',
+  'io.lottie.animatedGeometry':
+    '{path} पर ऐनिमेटेड {shape} ज्यामिति असमर्थित है; उसके पहले मानों का उपयोग किया गया।',
   'io.lottie.unsupportedShape': '{path} पर असमर्थित आकृति प्रकार “{type}” छोड़ दिया गया।',
   'io.lottie.unsupportedLayer': 'असमर्थित {type} लेयर “{name}” छोड़ दी गई।',
   'io.lottie.masksIgnored': 'लेयर “{name}” पर मास्क असमर्थित हैं और उन्हें अनदेखा किया गया।',
   'io.lottie.matteIgnored': 'लेयर “{name}” पर मैट असमर्थित है और उसे अनदेखा किया गया।',
   'io.lottie.matteSourceIgnored': 'लेयर “{name}” पर मैट स्रोत असमर्थित है और उसे अनदेखा किया गया।',
   'io.lottie.threeDLayer': 'लेयर “{name}” पर 3D रूपांतरण को 2D के रूप में आयात किया गया।',
-  'io.lottie.expressionsIgnored': 'लेयर “{name}” पर एक्सप्रेशन असमर्थित हैं और उन्हें अनदेखा किया गया।',
-  'io.lottie.version': 'Lottie संस्करण “{version}” लक्षित 5.7.x उपसमुच्चय से बाहर है; जहाँ संभव था, समर्थित आकृतियाँ आयात की गईं।',
-  'io.lottie.document3d': 'Lottie दस्तावेज़ में 3D लेयर हैं; समर्थित आकृति सामग्री को 2D के रूप में आयात किया गया।',
+  'io.lottie.expressionsIgnored':
+    'लेयर “{name}” पर एक्सप्रेशन असमर्थित हैं और उन्हें अनदेखा किया गया।',
+  'io.lottie.version':
+    'Lottie संस्करण “{version}” लक्षित 5.7.x उपसमुच्चय से बाहर है; जहाँ संभव था, समर्थित आकृतियाँ आयात की गईं।',
+  'io.lottie.document3d':
+    'Lottie दस्तावेज़ में 3D लेयर हैं; समर्थित आकृति सामग्री को 2D के रूप में आयात किया गया।',
   'io.lottie.unsupportedAsset': 'असमर्थित {type} “{id}” छोड़ दिया गया।',
   'io.lottie.fontsSkipped': 'Lottie फ़ॉन्ट और टेक्स्ट ग्लिफ़ असमर्थित हैं और उन्हें छोड़ दिया गया।',
 } satisfies Record<EnglishKey, string>

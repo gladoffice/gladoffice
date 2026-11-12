@@ -7,15 +7,17 @@ import { GLADOFFICE_SVG_NAMESPACE, readSvgFile, serializeSvgFile } from './svg-f
 function animated(project: Project): Project {
   return {
     ...project,
-    tracks: [{
-      id: 'fade',
-      nodeId: project.rootIds[0]!,
-      property: 'opacity',
-      keyframes: [
-        { id: 'a', time: 0, value: 1, easing: { kind: 'linear' } },
-        { id: 'b', time: 1000, value: 0, easing: { kind: 'preset', name: 'easeInOutCubic' } },
-      ],
-    }],
+    tracks: [
+      {
+        id: 'fade',
+        nodeId: project.rootIds[0]!,
+        property: 'opacity',
+        keyframes: [
+          { id: 'a', time: 0, value: 1, easing: { kind: 'linear' } },
+          { id: 'b', time: 1000, value: 0, easing: { kind: 'preset', name: 'easeInOutCubic' } },
+        ],
+      },
+    ],
   }
 }
 
@@ -23,11 +25,14 @@ describe('SVG file format', () => {
   it('writes the model as metadata text that needs no XML escaping', () => {
     const project = { ...createDefaultProject(), name: 'A <b> & ]]> </gladoffice:svg>' }
     const text = serializeSvgFile(project)
-    const metadata = /<metadata><gladoffice:svg [^>]*>([^<]*)<\/gladoffice:svg><\/metadata>/.exec(text)
+    const metadata = /<metadata><gladoffice:svg [^>]*>([^<]*)<\/gladoffice:svg><\/metadata>/.exec(
+      text,
+    )
     expect(metadata).not.toBeNull()
     expect(metadata![1]).not.toMatch(/[<>&]/)
     expect(text.indexOf('<metadata>')).toBe(text.indexOf('>') + 1)
-    const element = new DOMParser().parseFromString(text, 'image/svg+xml')
+    const element = new DOMParser()
+      .parseFromString(text, 'image/svg+xml')
       .getElementsByTagNameNS(GLADOFFICE_SVG_NAMESPACE, 'svg')[0]
     expect(element?.getAttribute('version')).toBe('1')
     expect(readSvgFile(text, 'a.svg')).toMatchObject({ fromMetadata: true, project })
@@ -40,13 +45,16 @@ describe('SVG file format', () => {
   })
 
   it('imports the drawing when the metadata cannot be read, without keeping it', () => {
-    const text = serializeSvgFile(createDefaultProject())
-      .replace(/(<gladoffice:svg [^>]*>)[^<]*/, '$1{"not":"a project"}')
+    const text = serializeSvgFile(createDefaultProject()).replace(
+      /(<gladoffice:svg [^>]*>)[^<]*/,
+      '$1{"not":"a project"}',
+    )
     const opened = readSvgFile(text, 'broken.svg')
     expect(opened.fromMetadata).toBe(false)
     expect(Object.keys(opened.project.nodes).length).toBeGreaterThan(0)
-    expect(readSvgFile(serializeSvgFile(opened.project), 'broken.svg').project.preserved?.head.join(''))
-      .not.toContain(GLADOFFICE_SVG_NAMESPACE)
+    expect(
+      readSvgFile(serializeSvgFile(opened.project), 'broken.svg').project.preserved?.head.join(''),
+    ).not.toContain(GLADOFFICE_SVG_NAMESPACE)
   })
 
   it('imports an SVG from elsewhere', () => {
@@ -59,8 +67,9 @@ describe('SVG file format', () => {
   })
 
   it('a circle round-trips as a circle with no identity transforms', () => {
-    const source = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120">'
-      + '<circle cx="60" cy="60" r="40" fill="#ff0000"/></svg>'
+    const source =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120">' +
+      '<circle cx="60" cy="60" r="40" fill="#ff0000"/></svg>'
     const saved = serializeSvgFile(readSvgFile(source, 'dot.svg').project)
     const artwork = saved.replace(/<metadata>.*<\/metadata>/, '')
     expect(artwork).toContain('<circle fill="#ff0000" cx="60" cy="60" r="40"/>')
@@ -77,36 +86,64 @@ describe('SVG file format', () => {
 
   it('writes the shortest transform and reads its anchor back', () => {
     const rect = createRect({
-      id: 'r', name: 'Card', width: 20, height: 10,
+      id: 'r',
+      name: 'Card',
+      width: 20,
+      height: 10,
       transform: { x: 5, y: 6, rotation: 30, scaleX: 2, scaleY: 2, anchorX: 10, anchorY: 5 },
     })
-    const project: Project = { ...createDefaultProject(), nodes: { r: rect }, rootIds: ['r'], tracks: [] }
+    const project: Project = {
+      ...createDefaultProject(),
+      nodes: { r: rect },
+      rootIds: ['r'],
+      tracks: [],
+    }
     const artwork = serializeSvgFile(project).replace(/<metadata>.*<\/metadata>/, '')
-    expect(artwork).toContain('transform="translate(15 11) rotate(30) scale(2 2) translate(-10 -5)"')
+    expect(artwork).toContain(
+      'transform="translate(15 11) rotate(30) scale(2 2) translate(-10 -5)"',
+    )
     const [reopened] = Object.values(readSvgFile(artwork, 'card.svg').project.nodes)
     expect(reopened!.transform).toEqual(rect.transform)
 
     const nearlyPlain = createRect({
-      id: 'n', width: 20, height: 10,
-      transform: { x: 5, y: 6, rotation: 1e-9, scaleX: 0.9999999999, scaleY: 1, anchorX: 10, anchorY: 5 },
+      id: 'n',
+      width: 20,
+      height: 10,
+      transform: {
+        x: 5,
+        y: 6,
+        rotation: 1e-9,
+        scaleX: 0.9999999999,
+        scaleY: 1,
+        anchorX: 10,
+        anchorY: 5,
+      },
     })
     const plain = { ...project, nodes: { n: nearlyPlain }, rootIds: ['n'] }
     expect(serializeSvgFile(plain)).toContain('transform="translate(5 6)"')
   })
 
   it('keeps stroke="none" only where an ancestor sets a stroke', () => {
-    const source = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">'
-      + '<g stroke="#00ff00"><rect id="inner" width="5" height="5" stroke="none"/></g>'
-      + '<rect id="outer" width="5" height="5"/></svg>'
-    const artwork = serializeSvgFile(readSvgFile(source, 'strokes.svg').project)
-      .replace(/<metadata>.*<\/metadata>/, '')
+    const source =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">' +
+      '<g stroke="#00ff00"><rect id="inner" width="5" height="5" stroke="none"/></g>' +
+      '<rect id="outer" width="5" height="5"/></svg>'
+    const artwork = serializeSvgFile(readSvgFile(source, 'strokes.svg').project).replace(
+      /<metadata>.*<\/metadata>/,
+      '',
+    )
     expect(artwork).toMatch(/<rect fill="#000000" stroke="none"[^>]* id="inner"\/>/)
     expect(artwork).toMatch(/<rect fill="#000000" width="5" height="5" id="outer"\/>/)
   })
 
   it('an svg edited outside the editor opens from its markup, not stale metadata', () => {
     const rect = createRect({ id: 'r', name: 'Box', width: 20, height: 10 })
-    const project = animated({ ...createDefaultProject(), nodes: { r: rect }, rootIds: ['r'], tracks: [] })
+    const project = animated({
+      ...createDefaultProject(),
+      nodes: { r: rect },
+      rootIds: ['r'],
+      tracks: [],
+    })
     const saved = serializeSvgFile(project)
     expect(saved).toMatch(/<gladoffice:svg [^>]*hash="[0-9a-f]+"/)
 
@@ -118,7 +155,9 @@ describe('SVG file format', () => {
     expect(edited).not.toBe(saved)
     const opened = readSvgFile(edited, 'box.svg')
     expect(opened.fromMetadata).toBe(false)
-    expect(Object.values(opened.project.nodes).find((node) => node.type === 'rect')).toMatchObject({ width: 35 })
+    expect(Object.values(opened.project.nodes).find((node) => node.type === 'rect')).toMatchObject({
+      width: 35,
+    })
     expect(opened.project.tracks).toEqual([])
     expect(opened.warnings).toContainEqual({ key: 'io.svg.changedOutside' })
     // The stale model is gone: saving again does not bring it back.

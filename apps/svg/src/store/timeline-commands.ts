@@ -17,7 +17,7 @@ export interface KeyframeClipboardItem {
   easing: Easing
 }
 
-export interface PasteKeyframesResult extends Command {
+interface PasteKeyframesResult extends Command {
   pastedIds: string[]
 }
 
@@ -32,7 +32,10 @@ export function PasteKeyframesCommand(
   items: KeyframeClipboardItem[],
   playheadTime: number,
 ): PasteKeyframesResult {
-  const times = calculatePasteTimes(items.map((item) => item.time), playheadTime)
+  const times = calculatePasteTimes(
+    items.map((item) => item.time),
+    playheadTime,
+  )
   const records = items.map((item, index) => ({
     ...item,
     time: times[index],
@@ -40,7 +43,8 @@ export function PasteKeyframesCommand(
   }))
   const trackIds = new Map<string, string>()
   const trackKey = (nodeId: NodeId, property: AnimatableProperty) => `${nodeId}\u0000${property}`
-  for (const record of records) trackIds.set(trackKey(record.nodeId, record.property), crypto.randomUUID())
+  for (const record of records)
+    trackIds.set(trackKey(record.nodeId, record.property), crypto.randomUUID())
 
   return {
     label: records.length === 1 ? 'Paste keyframe' : 'Paste keyframes',
@@ -52,20 +56,22 @@ export function PasteKeyframesCommand(
 
       for (const record of records) {
         if (!project.nodes[record.nodeId]) continue
-        const index = tracks.findIndex((track) => (
-          track.nodeId === record.nodeId && track.property === record.property
-        ))
+        const index = tracks.findIndex(
+          (track) => track.nodeId === record.nodeId && track.property === record.property,
+        )
         if (index < 0) {
           const track: AnimTrack = {
             id: trackIds.get(trackKey(record.nodeId, record.property))!,
             nodeId: record.nodeId,
             property: record.property,
-            keyframes: [{
-              id: record.id,
-              time: record.time,
-              value: record.value,
-              easing: record.easing,
-            }],
+            keyframes: [
+              {
+                id: record.id,
+                time: record.time,
+                value: record.value,
+                easing: record.easing,
+              },
+            ],
           }
           tracks = [...tracks, track]
           changed = true
@@ -82,9 +88,9 @@ export function PasteKeyframesCommand(
             easing: record.easing,
           },
         ].sort((a, b) => a.time - b.time)
-        tracks = tracks.map((candidate, trackIndex) => (
-          trackIndex === index ? { ...track, keyframes } : candidate
-        ))
+        tracks = tracks.map((candidate, trackIndex) =>
+          trackIndex === index ? { ...track, keyframes } : candidate,
+        )
         changed = true
       }
       return changed ? { ...project, tracks } : project

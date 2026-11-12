@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import {
-  getTimelineTickSpacing,
-  snapKeyframeDelta,
-} from './helpers'
+import { getTimelineTickSpacing, snapKeyframeDelta } from './helpers'
 import { calculatePasteTimes } from '../../store/timeline-commands'
 
 describe('timeline helpers', () => {

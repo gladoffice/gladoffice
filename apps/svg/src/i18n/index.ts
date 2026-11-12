@@ -2,7 +2,7 @@
 import { isLang, normalizeLang, type Lang } from '@gladoffice/i18n'
 import { en, type EnglishKey } from './en'
 
-export type LocaleMap = Record<string, string>
+type LocaleMap = Record<string, string>
 export type TranslationVars = Record<string, string | number>
 
 export interface TranslationMessage {
@@ -43,10 +43,6 @@ export function registerLocale(code: string, map: LocaleMap): void {
   locales.set(code, map)
 }
 
-export function getRegisteredLocales(): string[] {
-  return [...locales.keys()]
-}
-
 export function getLocaleMap(code: string): LocaleMap | undefined {
   return locales.get(code)
 }
@@ -70,9 +66,9 @@ export async function loadLocale(lang: string): Promise<Lang> {
 
 export function translate(locale: string, key: string, vars: TranslationVars = {}): string {
   const template = locales.get(locale)?.[key] ?? locales.get('en')?.[key] ?? key
-  return template.replace(/\{([a-zA-Z][\w]*)\}/g, (placeholder, name: string) => (
-    Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : placeholder
-  ))
+  return template.replace(/\{([a-zA-Z][\w]*)\}/g, (placeholder, name: string) =>
+    Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : placeholder,
+  )
 }
 
 export function msg(key: string, vars?: TranslationVars): TranslationMessage {

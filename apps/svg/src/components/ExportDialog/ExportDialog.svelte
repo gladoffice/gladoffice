@@ -12,8 +12,15 @@
   type ExportFormat = 'animated-svg' | 'static-svg' | 'png' | 'lottie'
   type BackgroundMode = 'project' | 'transparent' | 'custom'
 
-  const FORMAT_DETAILS: Record<ExportFormat, { extension: string; mimeType: string; labelKey: string }> = {
-    'animated-svg': { extension: '.svg', mimeType: 'image/svg+xml', labelKey: 'export.animatedSvg' },
+  const FORMAT_DETAILS: Record<
+    ExportFormat,
+    { extension: string; mimeType: string; labelKey: string }
+  > = {
+    'animated-svg': {
+      extension: '.svg',
+      mimeType: 'image/svg+xml',
+      labelKey: 'export.animatedSvg',
+    },
     'static-svg': { extension: '.svg', mimeType: 'image/svg+xml', labelKey: 'export.staticSvg' },
     png: { extension: '.png', mimeType: 'image/png', labelKey: 'export.png' },
     lottie: { extension: '.json', mimeType: 'application/json', labelKey: 'export.lottie' },
@@ -24,7 +31,10 @@
   const PNG_SCALES = [1, 2, 3]
 
   function filenameStem(name: string, untitled: string): string {
-    const cleaned = name.trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ')
+    const cleaned = name
+      .trim()
+      .replace(/[\\/:*?"<>|]+/g, '-')
+      .replace(/\s+/g, ' ')
     return cleaned || untitled
   }
 
@@ -34,10 +44,7 @@
   }
 
   function escapeHtml(value: string): string {
-    return value
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
+    return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   }
 
   interface PreviewColors {
@@ -73,7 +80,11 @@
 </script>
 
 <script lang="ts">
-  let { project, currentTime, onClose }: { project: Project; currentTime: number; onClose(): void } = $props()
+  let {
+    project,
+    currentTime,
+    onClose,
+  }: { project: Project; currentTime: number; onClose(): void } = $props()
 
   const editor = getEditor()
   const { t, translateMessage } = editor
@@ -95,7 +106,11 @@
 
   const lottieExport = $derived(exportLottie(project))
   const pngBackground = $derived(
-    backgroundMode === 'transparent' ? null : backgroundMode === 'custom' ? customBackground : project.background,
+    backgroundMode === 'transparent'
+      ? null
+      : backgroundMode === 'custom'
+        ? customBackground
+        : project.background,
   )
   const contents = $derived.by(() => {
     if (format === 'animated-svg') return exportAnimatedSvg(project, { loop })
@@ -119,17 +134,25 @@
       background: style?.getPropertyValue('--surface-subtle').trim() || 'Canvas',
     }
   })
-  const preview = $derived(format === 'lottie' ? jsonPreview(contents, previewColors) : svgPreview(contents))
+  const preview = $derived(
+    format === 'lottie' ? jsonPreview(contents, previewColors) : svgPreview(contents),
+  )
   const size = $derived(new Blob([contents]).size)
   const pngSize = $derived(frameSize(project, pngScale))
 
-  $effect(() => on(window, 'keydown', (event) => {
-    if (event.key === 'Escape' && !busy) onClose()
-  }))
+  $effect(() =>
+    on(window, 'keydown', (event) => {
+      if (event.key === 'Escape' && !busy) onClose()
+    }),
+  )
 
   function chooseFormat(nextFormat: ExportFormat) {
     format = nextFormat
-    filename = filenameWithExtension(filename, FORMAT_DETAILS[nextFormat].extension, t('export.untitled'))
+    filename = filenameWithExtension(
+      filename,
+      FORMAT_DETAILS[nextFormat].extension,
+      t('export.untitled'),
+    )
   }
 
   /** Through the shell: its save picker, a download, or the desktop dialog. */
@@ -138,9 +161,14 @@
     busy = true
     const name = filenameWithExtension(filename, details.extension, t('export.untitled'))
     try {
-      const bytes = format === 'png'
-        ? await exportPng(project, { timeMs: currentTime, scale: pngScale, background: pngBackground })
-        : new TextEncoder().encode(contents)
+      const bytes =
+        format === 'png'
+          ? await exportPng(project, {
+              timeMs: currentTime,
+              scale: pngScale,
+              background: pngBackground,
+            })
+          : new TextEncoder().encode(contents)
       const written = await editor.host.exportFile({ name, bytes, mimeType: details.mimeType })
       status = written ? t('export.saved', { name }) : ''
     } catch {
@@ -159,7 +187,13 @@
   }}
 >
   <!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
-  <section class="export-dialog" bind:this={dialogElement} role="dialog" aria-modal="true" aria-labelledby="export-dialog-title">
+  <section
+    class="export-dialog"
+    bind:this={dialogElement}
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="export-dialog-title"
+  >
     <header class="export-dialog-header">
       <div>
         <h1 id="export-dialog-title">{t('export.title')}</h1>
@@ -170,8 +204,8 @@
         type="button"
         aria-label={t('export.close')}
         onclick={onClose}
-        {@attach (button) => button.focus()}
-      >{t('export.closeButton')}</button>
+        {@attach (button) => button.focus()}>{t('export.closeButton')}</button
+      >
     </header>
 
     <div class="export-dialog-tabs" role="tablist" aria-label={t('export.format')}>
@@ -182,8 +216,8 @@
           aria-selected={format === option}
           class={format === option ? 'is-active' : undefined}
           disabled={busy}
-          onclick={() => chooseFormat(option)}
-        >{t(FORMAT_DETAILS[option].labelKey)}</button>
+          onclick={() => chooseFormat(option)}>{t(FORMAT_DETAILS[option].labelKey)}</button
+        >
       {/each}
     </div>
 
@@ -205,8 +239,10 @@
                   aria-checked={pngScale === option}
                   class={pngScale === option ? 'is-active' : undefined}
                   disabled={busy}
-                  onclick={() => { pngScale = option }}
-                >{t('export.png.scaleOption', { scale: option })}</button>
+                  onclick={() => {
+                    pngScale = option
+                  }}>{t('export.png.scaleOption', { scale: option })}</button
+                >
               {/each}
             </div>
           </div>
@@ -220,14 +256,24 @@
                 <option value="custom">{t('export.png.backgroundCustom')}</option>
               </select>
               {#if backgroundMode === 'custom'}
-                <input type="color" aria-label={t('export.png.backgroundColorAria')} bind:value={customBackground} disabled={busy} />
+                <input
+                  type="color"
+                  aria-label={t('export.png.backgroundColorAria')}
+                  bind:value={customBackground}
+                  disabled={busy}
+                />
               {/if}
             </div>
           </div>
 
           <div class="export-file-meta">
             <span>{t('export.png.output')}</span>
-            <output>{t('export.png.outputSize', { width: pngSize.width, height: pngSize.height })}</output>
+            <output
+              >{t('export.png.outputSize', {
+                width: pngSize.width,
+                height: pngSize.height,
+              })}</output
+            >
           </div>
         {:else}
           <label class={['export-loop-option', format !== 'animated-svg' && 'is-disabled']}>
@@ -270,11 +316,20 @@
           disabled={format === 'png'}
           onclick={() => {
             void copyText(contents)
-              .then(() => { status = t('export.copied') })
-              .catch(() => { status = t('export.copyFailed') })
-          }}
-        >{t('export.copy')}</button>
-        <button class="export-action-primary" type="button" disabled={busy} onclick={() => void save()}>{t('export.download')}</button>
+              .then(() => {
+                status = t('export.copied')
+              })
+              .catch(() => {
+                status = t('export.copyFailed')
+              })
+          }}>{t('export.copy')}</button
+        >
+        <button
+          class="export-action-primary"
+          type="button"
+          disabled={busy}
+          onclick={() => void save()}>{t('export.download')}</button
+        >
       </div>
     </footer>
   </section>

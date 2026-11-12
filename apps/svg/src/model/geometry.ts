@@ -59,18 +59,11 @@ function cleanNumber(value: number): number {
 }
 
 function around(matrix: Matrix, x: number, y: number): Matrix {
-  return multiplyMatrices(
-    multiplyMatrices(translation(x, y), matrix),
-    translation(-x, -y),
-  )
+  return multiplyMatrices(multiplyMatrices(translation(x, y), matrix), translation(-x, -y))
 }
 
 export function matrixForTransform(transform: Transform): Matrix {
-  const rotated = around(
-    rotation(transform.rotation),
-    transform.anchorX,
-    transform.anchorY,
-  )
+  const rotated = around(rotation(transform.rotation), transform.anchorX, transform.anchorY)
   const scaled = around(
     scaling(transform.scaleX, transform.scaleY),
     transform.anchorX,
@@ -130,8 +123,14 @@ export function decomposeMatrix(matrix: Matrix): { transform: Transform; exact: 
 
 /** True when the transform has no visible effect; the anchor is irrelevant. */
 export function isIdentityTransform(transform: Transform): boolean {
-  return transform.x === 0 && transform.y === 0 && transform.rotation === 0
-    && transform.scaleX === 1 && transform.scaleY === 1 && (transform.skewX ?? 0) === 0
+  return (
+    transform.x === 0 &&
+    transform.y === 0 &&
+    transform.rotation === 0 &&
+    transform.scaleX === 1 &&
+    transform.scaleY === 1 &&
+    (transform.skewX ?? 0) === 0
+  )
 }
 
 export function compensateTransformForAnchor(
@@ -227,13 +226,11 @@ function pathPoints(path: string): Vec2[] {
   let index = 0
   const isCommand = (token: string) => /^[a-zA-Z]$/.test(token)
   const read = () => Number(tokens[index++])
-  const hasNumbers = (count: number) => (
-    index + count <= tokens.length
-    && tokens.slice(index, index + count).every((token) => !isCommand(token))
-  )
-  const resolve = (x: number, y: number, relative: boolean, base = cursor): Vec2 => (
+  const hasNumbers = (count: number) =>
+    index + count <= tokens.length &&
+    tokens.slice(index, index + count).every((token) => !isCommand(token))
+  const resolve = (x: number, y: number, relative: boolean, base = cursor): Vec2 =>
     relative ? { x: base.x + x, y: base.y + y } : { x, y }
-  )
   const readPoint = (relative: boolean, base = cursor) => {
     const point = resolve(read(), read(), relative, base)
     points.push(point)
@@ -328,14 +325,18 @@ function localPoints(node: SceneNode): Vec2[] {
         { x: 0, y: node.height },
       ]
     case 'line':
-      return [{ x: 0, y: 0 }, { x: node.x2, y: node.y2 }]
+      return [
+        { x: 0, y: 0 },
+        { x: node.x2, y: node.y2 },
+      ]
     case 'polygon':
       return node.points
     case 'path':
       return pathPoints(node.d)
     case 'text': {
       const width = node.text.length * node.fontSize * 0.6
-      const startX = node.textAnchor === 'middle' ? -width / 2 : node.textAnchor === 'end' ? -width : 0
+      const startX =
+        node.textAnchor === 'middle' ? -width / 2 : node.textAnchor === 'end' ? -width : 0
       return [
         { x: startX, y: -node.fontSize * 0.8 },
         { x: startX + width, y: -node.fontSize * 0.8 },

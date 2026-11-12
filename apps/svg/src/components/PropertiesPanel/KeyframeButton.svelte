@@ -18,7 +18,9 @@
     {disabled}
     aria-label={t('props.setKeyframe', { property: propertyLabel })}
     aria-pressed={active}
-    title={disabled ? t('props.solidPaintRequired') : t('props.setKeyframeAtTime', { property: propertyLabel })}
+    title={disabled
+      ? t('props.solidPaintRequired')
+      : t('props.setKeyframeAtTime', { property: propertyLabel })}
     onclick={onSet}
   >
     <svg viewBox="0 0 10 10" aria-hidden="true" focusable="false">

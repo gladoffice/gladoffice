@@ -32,7 +32,12 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
     editor.host.request(event.shiftKey ? 'save-as' : 'save')
     return
   }
-  if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'o') {
+  if (
+    (event.ctrlKey || event.metaKey) &&
+    !event.altKey &&
+    !event.shiftKey &&
+    event.key.toLowerCase() === 'o'
+  ) {
     event.preventDefault()
     editor.host.request('open')
     return
@@ -55,7 +60,13 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
   if (handleNodeEditKeyDown(editor, event)) return
 
   const designMode = editor.mode.mode === 'design'
-  if (event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && event.key.toLowerCase() === 'a') {
+  if (
+    event.shiftKey &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    event.key.toLowerCase() === 'a'
+  ) {
     event.preventDefault()
     toggleMode(editor)
     return
@@ -77,10 +88,12 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
     if (event.key === ',' || event.key === '.') {
       event.preventDefault()
       const direction = event.key === ',' ? -1 : 1
-      playback.seek(Math.min(
-        project.duration,
-        Math.max(0, playback.currentTime + direction * (1000 / Math.max(1, project.fps))),
-      ))
+      playback.seek(
+        Math.min(
+          project.duration,
+          Math.max(0, playback.currentTime + direction * (1000 / Math.max(1, project.fps))),
+        ),
+      )
       return
     }
     if (event.key === 'Home' || event.key === 'End') {
@@ -125,8 +138,15 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
 
   const toolKey = event.key.toLowerCase()
   const shortcuts = {
-    v: 'select', n: 'node', r: 'rect', e: 'ellipse', l: 'line',
-    g: 'polygon', p: 'pen', t: 'text', h: 'hand',
+    v: 'select',
+    n: 'node',
+    r: 'rect',
+    e: 'ellipse',
+    l: 'line',
+    g: 'polygon',
+    p: 'pen',
+    t: 'text',
+    h: 'hand',
   } as const
   const tool = shortcuts[toolKey as keyof typeof shortcuts]
   if (tool && !modifier && !event.altKey) editor.tool.setTool(tool)
@@ -134,5 +154,7 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
 
 /** The editor's shortcuts, on this tab's key target for as long as the caller lives. */
 export function useKeyboardShortcuts(editor: Editor): void {
-  $effect(() => on(editor.keyTarget, 'keydown', (event) => onKeyDown(editor, event as KeyboardEvent)))
+  $effect(() =>
+    on(editor.keyTarget, 'keydown', (event) => onKeyDown(editor, event as KeyboardEvent)),
+  )
 }

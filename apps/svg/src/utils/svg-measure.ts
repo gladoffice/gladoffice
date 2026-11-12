@@ -59,7 +59,8 @@ function elementAtPath(root: Element, path: number[]): Element | null {
 function neutralizeForMount(element: Element): void {
   for (const attribute of Array.from(element.attributes)) {
     const name = attribute.localName.toLowerCase()
-    const remote = (name === 'href' || name === 'src') && !LOCAL_REFERENCE.test(attribute.value.trim())
+    const remote =
+      (name === 'href' || name === 'src') && !LOCAL_REFERENCE.test(attribute.value.trim())
     if (remote || isUnsafeAttribute(attribute.name, attribute.value)) {
       element.removeAttributeNode(attribute)
     }

@@ -3,7 +3,13 @@ import { getContext, setContext } from 'svelte'
 import { nodeWithOverrides } from '../engine/apply'
 import type { AnchorRef } from '../engine/path-edit'
 import { sampleProject } from '../engine/sample'
-import { loadLocale, resolveLocale, translate, type TranslationMessage, type TranslationVars } from '../i18n'
+import {
+  loadLocale,
+  resolveLocale,
+  translate,
+  type TranslationMessage,
+  type TranslationVars,
+} from '../i18n'
 import { createBlankProject } from '../model/factories'
 import type { NodeId, Project, SceneNode } from '../model/types'
 import { prepareAnimationAwareCommand } from './animation-interceptor'
@@ -15,14 +21,17 @@ import type { Command } from './commands'
  * two tabs on one page never share a document, a selection or an undo history.
  */
 
-export type ToolName = 'select' | 'node' | 'hand' | 'rect' | 'ellipse' | 'line' | 'polygon' | 'pen' | 'text'
+export type ToolName =
+  'select' | 'node' | 'hand' | 'rect' | 'ellipse' | 'line' | 'polygon' | 'pen' | 'text'
 export type EditorMode = 'design' | 'animate'
-export type ToastTone = 'warning' | 'error' | 'info'
+type ToastTone = 'warning' | 'error' | 'info'
 
 /** One anchor of one path: the unit the Node tool selects. */
-export interface AnchorSelection extends AnchorRef { nodeId: NodeId }
+export interface AnchorSelection extends AnchorRef {
+  nodeId: NodeId
+}
 
-export interface ToastMessage {
+interface ToastMessage {
   id: number
   message: string | TranslationMessage
   tone: ToastTone
@@ -60,7 +69,7 @@ interface HistoryEntry {
   previousRevision: number
 }
 
-export class DocumentState {
+class DocumentState {
   readonly #editor: Editor
   project = $state.raw<Project>(createBlankProject())
   commandRevision = $state(0)
@@ -114,14 +123,17 @@ export class DocumentState {
         },
       ]
     } else {
-      this.#undoStack = [...this.#undoStack, {
-        command: effectiveCommand,
-        before,
-        after,
-        undoProject,
-        revision,
-        previousRevision: this.historyRevision,
-      }]
+      this.#undoStack = [
+        ...this.#undoStack,
+        {
+          command: effectiveCommand,
+          before,
+          after,
+          undoProject,
+          revision,
+          previousRevision: this.historyRevision,
+        },
+      ]
     }
     this.#redoStack = []
     this.project = after
@@ -182,7 +194,7 @@ export class DocumentState {
   }
 }
 
-export class SelectionState {
+class SelectionState {
   selectedIds = $state.raw<NodeId[]>([])
 
   select(ids: NodeId[], additive = false): void {
@@ -199,7 +211,7 @@ export class SelectionState {
  * project file, and the state never infers it — the action that loads a
  * document decides (see `defaultModeForProject`).
  */
-export class ModeState {
+class ModeState {
   mode = $state<EditorMode>('animate')
 
   setMode(mode: EditorMode): void {
@@ -207,7 +219,7 @@ export class ModeState {
   }
 }
 
-export class PlaybackState {
+class PlaybackState {
   currentTime = $state(0)
   playing = $state(false)
   loop = $state(false)
@@ -229,7 +241,7 @@ export class PlaybackState {
   }
 }
 
-export class TimelineState {
+class TimelineState {
   autoKey = $state(false)
   selectedKeyframeIds = $state.raw<string[]>([])
   expandedNodeIds = $state.raw<NodeId[]>([])
@@ -253,11 +265,12 @@ export class TimelineState {
   }
 
   revealNode(nodeId: NodeId): void {
-    if (!this.expandedNodeIds.includes(nodeId)) this.expandedNodeIds = [...this.expandedNodeIds, nodeId]
+    if (!this.expandedNodeIds.includes(nodeId))
+      this.expandedNodeIds = [...this.expandedNodeIds, nodeId]
   }
 }
 
-export class ToolState {
+class ToolState {
   active = $state<ToolName>('select')
 
   setTool(tool: ToolName): void {
@@ -267,7 +280,7 @@ export class ToolState {
 
 type FitViewport = () => { zoom: number; panX: number; panY: number } | null
 
-export class ViewportState {
+class ViewportState {
   zoom = $state(1)
   panX = $state(0)
   panY = $state(0)
@@ -290,7 +303,7 @@ export class ViewportState {
  * Transient notifications. Any layer can raise a toast without importing a
  * component; `components/Toasts` only renders them.
  */
-export class ToastState {
+class ToastState {
   messages = $state.raw<ToastMessage[]>([])
   #sequence = 0
 
@@ -326,7 +339,7 @@ function uniqueAnchors(refs: AnchorSelection[]): AnchorSelection[] {
  * holds layers): the two never replace each other, and leaving the Node tool
  * clears this one.
  */
-export class NodeEditState {
+class NodeEditState {
   selected = $state.raw<AnchorSelection[]>([])
 
   select(refs: AnchorSelection[], additive = false): void {
@@ -387,9 +400,12 @@ export class Editor {
     if (overrides.size === 0) return project
     return {
       ...project,
-      nodes: Object.fromEntries(Object.entries(project.nodes).map(([id, node]) => (
-        [id, nodeWithOverrides(node, overrides.get(id))]
-      ))),
+      nodes: Object.fromEntries(
+        Object.entries(project.nodes).map(([id, node]) => [
+          id,
+          nodeWithOverrides(node, overrides.get(id)),
+        ]),
+      ),
     }
   })
 
