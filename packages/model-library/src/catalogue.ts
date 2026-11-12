@@ -30,10 +30,12 @@ export type ModelSource = (typeof MODEL_SOURCES)[number]
 export interface ModelEntry {
   /** `<source>-<pack short name>-<name in kebab case>`; never changes */
   id: string
-  /** English; translations are keyed by id */
+  /** English in `catalogue.json`; in the interface language once localised (`localise`) */
   name: string
-  /** English, lower case */
+  /** English, lower case, in `catalogue.json`; in the interface language once localised */
   tags: string[]
+  /** a localised entry's English name and tags, which search matches too */
+  en?: { name: string; tags: string[] }
   category: ModelCategory
   source: ModelSource
   /** a pack id of `packs` (and of SOURCES.md) */

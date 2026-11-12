@@ -29,7 +29,8 @@
   }: {
     strings: LibraryStrings
     lang: Lang
-    load: () => Promise<ModelCatalogue>
+    /** the catalogue with its names and tags in a language */
+    load: (lang: Lang) => Promise<ModelCatalogue>
     fetcher?: Fetcher
     /** the chosen model and its GLB; the browser closes once this returns or resolves */
     onPick: (entry: ModelEntry, bytes: Uint8Array) => void | Promise<void>
@@ -62,17 +63,30 @@
   let grid: HTMLDivElement | undefined = $state()
   let aborter: AbortController | null = null
 
-  void untrack(() => load()).then(
-    async (loaded) => {
-      const ok = await filesAvailable(
-        loaded.models[0],
-        untrack(() => fetcher),
-      )
-      catalogue = loaded
-      phase = ok ? 'ready' : 'unavailable'
-    },
-    () => (phase = 'failed'),
-  )
+  // the catalogue in the interface language, again when the language changes; the files are
+  // probed once, with the first catalogue
+  let latest = 0
+  $effect(() => {
+    const want = lang
+    const mine = ++latest
+    void untrack(() => load(want)).then(
+      async (loaded) => {
+        const ok =
+          phase === 'loading'
+            ? await filesAvailable(
+                loaded.models[0],
+                untrack(() => fetcher),
+              )
+            : null
+        if (mine !== latest) return
+        catalogue = loaded
+        if (ok !== null) phase = ok ? 'ready' : 'unavailable'
+      },
+      () => {
+        if (mine === latest && phase === 'loading') phase = 'failed'
+      },
+    )
+  })
 
   let dialog: HTMLDivElement | undefined = $state()
   // the search box once the library is there; else the dialog, so Escape still closes it

@@ -522,8 +522,8 @@ export default {
   'bones.attachedTo': 'مرتبط بـ{name}',
   'bones.ikDrivenTrack': 'محلول بواسطة IK: يتم تجاهل قناة الدوران هذه ما دام القيد موجودًا',
   'bones.showBones': 'إظهار العظام',
-  'bones.load.malformedBones': 'Ignored malformed “project.bones”.',
-  'bones.load.malformedBone': 'Ignored malformed bone “{id}”.',
-  'bones.load.malformedIk': 'Ignored malformed “project.ik”.',
-  'bones.load.malformedIkConstraint': 'Ignored malformed IK constraint {index}.',
+  'bones.load.malformedBones': 'تم تجاهل “project.bones” غير صالح.',
+  'bones.load.malformedBone': 'تم تجاهل عظمة غير صالحة “{id}”.',
+  'bones.load.malformedIk': 'تم تجاهل “project.ik” غير صالح.',
+  'bones.load.malformedIkConstraint': 'تم تجاهل قيد IK غير صالح رقم {index}.',
 } satisfies Record<EnglishKey, string>

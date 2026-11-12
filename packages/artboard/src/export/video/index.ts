@@ -26,6 +26,7 @@ import type { FromWorker, ToWorker } from './video.worker'
 import { planAudio, type PlannedSound } from './audio-plan'
 import { RATE, framesIn, readSources, type AudioJob, type Decoded } from './audio-mix'
 import { dataUrlBytes } from '../../sound/sounds'
+import { captionMeasurer, captionPicture, captionSpans } from './captions'
 
 type VideoFormat = 'mp4' | 'webm' | 'gif'
 
@@ -40,6 +41,8 @@ interface VideoExportOptions {
   pages: number[]
   /** write its sound (a video; docs/spec/video.md, 4) */
   sound?: boolean
+  /** burn its captions into the frames (a video; docs/spec/video.md, 10) */
+  captions?: boolean
 }
 
 /**
@@ -180,6 +183,10 @@ export async function exportVideo(
     texts: plan.pages.map((p) => [...pageTexts(doc.pages[p.index]!)]),
     ...(audio ? { audio } : {}),
   }
+  // the captions (docs/spec/video.md, 10): drawn over the frames, each pictured on its turn
+  const spans = opts.captions ? captionSpans(doc, plan) : []
+  const measurer = spans.length ? await captionMeasurer(doc) : undefined
+  if (spans.length) job.captions = spans
   // one page at a time, sharing the page-picture fonts; each kept until the frames let go
   const fonts = pictureFonts()
   const sessions = new Map<number, Promise<PageSession>>()
@@ -207,6 +214,7 @@ export async function exportVideo(
     return s
   }
   const source: PageSource = {
+    caption: (cue) => serial(() => captionPicture(doc, cue, size, measurer, fonts)),
     page: async (i) => (await session(i)).page,
     sample: (i, layer, local) => session(i).then((s) => serial(() => s.sample(layer, local))),
     release: (i) => {
@@ -328,6 +336,21 @@ function inWorker(
         )
       else if (msg.type === 'sample')
         source.sample(msg.index, msg.layer, msg.local).then(
+          (picture) =>
+            post(
+              { type: 'sampled', id: msg.id, picture },
+              picture?.image instanceof ImageBitmap ? [picture.image] : [],
+            ),
+          (err) =>
+            post({
+              type: 'sampled',
+              id: msg.id,
+              picture: null,
+              message: err instanceof Error ? err.message : String(err),
+            }),
+        )
+      else if (msg.type === 'caption')
+        source.caption!(msg.cue).then(
           (picture) =>
             post(
               { type: 'sampled', id: msg.id, picture },

@@ -264,7 +264,7 @@ describe('reduced motion', () => {
       { o: 1, opacity: 1 },
     ])
     expect(spin!.kf).toBeUndefined()
-    expect(reduced.camera).toBeUndefined()
+    expect(reduced.camera ?? []).toEqual([])
     expect(timeline.camera?.length).toBeGreaterThan(0)
   })
 

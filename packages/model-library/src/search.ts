@@ -2,7 +2,8 @@
 /**
  * Searching the model library (docs/spec/scene3d.md, Model library): every word of the
  * query must match the start of a word of the name, a tag, the category or the pack name
- * (a word in a script without spaces matches anywhere). Ranked name first, then tags, then
+ * (a word in a script without spaces matches anywhere); a localised entry's English name
+ * and tags match as well as its own. Ranked name first, then tags, then
  * category and pack; ties keep the catalogue order. Filters by category and source.
  */
 import type { ModelCatalogue, ModelCategory, ModelEntry, ModelSource } from './catalogue'
@@ -28,9 +29,10 @@ const NO_SPACES =
 const WEIGHTS = [4, 2, 1] as const
 
 function fieldsOf(entry: ModelEntry, packNames: Map<string, string>): string[] {
+  const { en } = entry
   return [
-    normalize(entry.name),
-    normalize(entry.tags.join(' ')),
+    normalize(en ? `${entry.name} ${en.name}` : entry.name),
+    normalize([...entry.tags, ...(en?.tags ?? [])].join(' ')),
     normalize(`${entry.category} ${packNames.get(entry.pack) ?? ''}`),
   ]
 }

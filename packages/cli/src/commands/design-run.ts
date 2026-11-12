@@ -35,6 +35,7 @@ import {
 } from '../formats/pictures'
 import { outputDirectory } from '../formats/render'
 import { AudioSourceError, readAudioSources } from '../formats/design-audio'
+import { SubtitleSourceError, readSubtitleFiles } from '../formats/design-captions'
 import { videoHints, videoOutline, videoSize } from '../formats/design-video'
 import { assertAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
@@ -161,6 +162,22 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
         reason: 'file_not_found',
         suggestion: 'give the path of an image file, or an id from `gladoffice design pictures`',
       },
+    )
+  }
+  try {
+    // a video's subtitle files, read into their setCaptions ops (docs/spec/video.md, 10)
+    ops = readSubtitleFiles(ops, ctx)
+  } catch (err) {
+    if (!(err instanceof SubtitleSourceError)) throw err
+    const total = ops.length
+    throw new CliError(
+      EXIT.usage,
+      `op ${err.index} (setCaptions) rejected: ${err.message}`,
+      {
+        failures: [{ index: err.index, op: 'setCaptions', error: err.message, reason: 'file_not_found' }],
+        batch: { total, applied: 0, failed: 1, skipped: total - err.index - 1 },
+      },
+      { reason: 'file_not_found', suggestion: 'give the path of an .srt or .vtt file, or cues' },
     )
   }
   let audio

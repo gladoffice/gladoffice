@@ -99,6 +99,8 @@ export async function insertImageFromDataUrl(
   dataUrl: string,
   label = t('ribbonPicture'),
   isCurrent: () => boolean = () => true,
+  /** a picture of a given display size with more attributes (a 3D picture, docs-model3d.md) */
+  extra?: { widthPx: number; heightPx: number; attrs: Record<string, unknown> },
 ): Promise<boolean> {
   if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
   const m = /^data:([^;]+);base64,(.*)$/s.exec(dataUrl)
@@ -112,7 +114,9 @@ export async function insertImageFromDataUrl(
   }
   if (!/^image\/(png|jpeg|gif)$/.test(mime)) return false
   try {
-    const natural = await imageSizeOf(dataUrl)
+    const natural = extra
+      ? { width: extra.widthPx, height: extra.heightPx }
+      : await imageSizeOf(dataUrl)
     if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
     const scale = Math.min(1, MAX_IMAGE_WIDTH_PX / natural.width)
     editor
@@ -133,6 +137,7 @@ export async function insertImageFromDataUrl(
             widthPx: Math.round(natural.width * scale),
             heightPx: Math.round(natural.height * scale),
           },
+          ...extra?.attrs,
         },
       })
       .run()

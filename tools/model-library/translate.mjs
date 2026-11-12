@@ -1,0 +1,300 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The model library's names and tags in 21 languages (docs/spec/scene3d.md, Model library):
+ * translation batches for the delegated translators, merging their work into
+ * `packages/model-library/translations/<lang>.json`, and the check that every language not
+ * pending is complete. Run by a developer, never at runtime; nobody here writes a translation.
+ *
+ *   node tools/model-library/translate.mjs export <dir>  one <dir>/<lang>.json per language
+ *                                                        with names or tags missing or stale
+ *   node tools/model-library/translate.mjs merge <dir>   checks the finished batches, writes
+ *                                                        the translation files, updates the
+ *                                                        pending list, then tools/zh-tw.mjs
+ *   node tools/model-library/translate.mjs check         exit 1 on a missing, stale or unknown
+ *                                                        name or tag outside the pending list
+ *
+ * zh-TW is generated from zh (tools/zh-tw.mjs) and never exported, merged or checked here.
+ */
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { glossary, NAMES, RULES as UI_RULES, TARGETS } from '../i18n-untranslated.mjs'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+export const PACKAGE = join(ROOT, 'packages/model-library')
+export const TRANSLATIONS = join(PACKAGE, 'translations')
+const LICENSE = 'SPDX-License-Identifier: Apache-2.0'
+/** the longest name or tag a tile has room for */
+export const MAX_LENGTH = 60
+
+export { TARGETS }
+
+/** The first 12 hex digits of the SHA-256 of an English name: a translation's `source`. */
+export const sourceHash = (text) => createHash('sha256').update(text).digest('hex').slice(0, 12)
+
+export const RULES = [
+  'Each entry is the name of a 3D model in a library of free models, or a search tag of the library. Set `translation` to the text in this language.',
+  '`kind: "name"` is what the library tile shows under the model\'s picture: a short noun phrase, like a product name in a catalogue, with the capitalisation the language uses for such names (most languages: only the first word). `category` says what kind of thing it is.',
+  '`kind: "tag"` is a search word (lower case in English): give the word a user of this language would type to find such models, lower case where the language has case. `models` names a few models that carry the tag, for its sense.',
+  `Keep each text under ${MAX_LENGTH} characters. Keep numbers ("Arm Chair 01") and brand names (Kenney, Poly Haven) as they are.`,
+  'If the English text is already the word this language uses (an acronym such as SUV or UFO, a word the language borrows), set `translation` to exactly the English text.',
+  '`previous` (when present) is the translation of an older English text; translate the new `en`.',
+  ...UI_RULES.filter((rule) => /^(Chinese and Japanese|French:|Traditional Chinese)/.test(rule)),
+  'When done, run: node tools/model-library/translate.mjs merge <the folder of this file>',
+]
+
+/** languages written without Latin letters: an English text left there is a mistake */
+const NON_LATIN = new Set(['zh', 'ja', 'ko', 'ru', 'ar', 'he', 'hi', 'th'])
+
+export const readCatalogue = () => JSON.parse(readFileSync(join(PACKAGE, 'catalogue.json'), 'utf8'))
+
+/** `translations/pending.json`'s list */
+export const readPending = (dir = TRANSLATIONS) =>
+  JSON.parse(readFileSync(join(dir, 'pending.json'), 'utf8')).pending
+
+/** every target language's translations (an empty set where there is no file) */
+export function readTranslations(dir = TRANSLATIONS) {
+  return Object.fromEntries(
+    TARGETS.map((lang) => {
+      const path = join(dir, `${lang}.json`)
+      return [lang, existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : empty()]
+    }),
+  )
+}
+
+const empty = () => ({ license: LICENSE, names: {}, source: {}, tags: {} })
+const has = (record, key) => !!record && Object.hasOwn(record, key)
+
+/** each English tag with up to three names of models that carry it, in catalogue order */
+function tagsOf(catalogue) {
+  const tags = new Map()
+  for (const entry of catalogue.models)
+    for (const tag of entry.tags) {
+      const models = tags.get(tag) ?? []
+      if (models.length < 3) models.push(entry.name)
+      tags.set(tag, models)
+    }
+  return tags
+}
+
+/** the names and tags of `translations` that are missing or stale, as batch entries */
+export function todo(catalogue, translations) {
+  const entries = []
+  for (const entry of catalogue.models) {
+    const done = has(translations.names, entry.id) && translations.names[entry.id]
+    const fresh = done && translations.source?.[entry.id] === sourceHash(entry.name)
+    if (fresh) continue
+    entries.push({
+      kind: 'name',
+      id: entry.id,
+      en: entry.name,
+      category: entry.category,
+      ...(done ? { previous: translations.names[entry.id] } : {}),
+      translation: null,
+    })
+  }
+  for (const [tag, models] of tagsOf(catalogue)) {
+    if (has(translations.tags, tag) && translations.tags[tag]) continue
+    entries.push({ kind: 'tag', id: tag, en: tag, models, translation: null })
+  }
+  return entries
+}
+
+/** The batch of every target language with something to do: `{ [lang]: batch }`. */
+export function batches(catalogue, translationsByLang) {
+  const terms = glossary().map(([english, notes]) => ({ english, notes }))
+  const out = {}
+  for (const lang of TARGETS) {
+    const entries = todo(catalogue, translationsByLang[lang] ?? empty())
+    if (entries.length)
+      out[lang] = { lang, language: NAMES[lang], rules: RULES, glossary: terms, entries }
+  }
+  return out
+}
+
+/** Why the translation of one batch entry cannot be taken (empty when it can). */
+export function entryProblems(lang, entry) {
+  const where = `${lang} ${entry.kind} ${entry.id}`
+  const text = entry.translation
+  if (typeof text !== 'string') return [`${where}: not translated`]
+  if (!text.trim()) return [`${where}: empty`]
+  if (text !== text.trim()) return [`${where}: spaces around "${text}"`]
+  if ([...text].length > MAX_LENGTH) return [`${where}: longer than ${MAX_LENGTH} characters`]
+  if (text === entry.en && !sameIsPlausible(lang, text))
+    return [`${where}: left in English ("${text}")`]
+  return []
+}
+
+/**
+ * An English text kept as is can be right: an acronym or a code (no lower-case letter, or a
+ * digit), or a word or two a language written in Latin letters borrows.
+ */
+function sameIsPlausible(lang, text) {
+  if (!/\p{Ll}/u.test(text) || /\d/.test(text)) return true
+  return !NON_LATIN.has(lang) && text.split(/\s+/).length <= 2
+}
+
+/** `translations` with its keys sorted and without ids or tags the catalogue lacks */
+export function tidy(catalogue, translations) {
+  const ids = new Set(catalogue.models.map((entry) => entry.id))
+  const tags = tagsOf(catalogue)
+  const pick = (record, keep) =>
+    Object.fromEntries(
+      Object.entries(record ?? {})
+        .filter(([key, value]) => keep(key) && typeof value === 'string' && value)
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+    )
+  const names = pick(translations.names, (id) => ids.has(id))
+  return {
+    license: LICENSE,
+    names,
+    source: pick(translations.source, (id) => has(names, id)),
+    tags: pick(translations.tags, (tag) => tags.has(tag)),
+  }
+}
+
+/**
+ * One finished batch merged into the language's translations: `{ translations, problems }`;
+ * with a problem nothing of the batch is taken.
+ */
+export function mergeBatch(catalogue, translations, batch) {
+  const lang = batch.lang
+  const byId = new Map(catalogue.models.map((entry) => [entry.id, entry]))
+  const tags = tagsOf(catalogue)
+  const problems = []
+  for (const entry of batch.entries ?? []) {
+    if (entry.kind === 'name' && byId.get(entry.id)?.name !== entry.en)
+      problems.push(`${lang} name ${entry.id}: not in the catalogue as "${entry.en}"`)
+    else if (entry.kind === 'tag' && (!tags.has(entry.id) || entry.en !== entry.id))
+      problems.push(`${lang} tag ${entry.id}: not a tag of the catalogue`)
+    else if (entry.kind !== 'name' && entry.kind !== 'tag')
+      problems.push(`${lang} ${entry.id}: unknown kind ${entry.kind}`)
+    else problems.push(...entryProblems(lang, entry))
+  }
+  if (problems.length) return { translations, problems }
+  const next = {
+    names: { ...translations.names },
+    source: { ...translations.source },
+    tags: { ...translations.tags },
+  }
+  for (const entry of batch.entries) {
+    if (entry.kind === 'tag') next.tags[entry.id] = entry.translation
+    else {
+      next.names[entry.id] = entry.translation
+      next.source[entry.id] = sourceHash(entry.en)
+    }
+  }
+  return { translations: tidy(catalogue, next), problems }
+}
+
+/**
+ * What is wrong with the translations: in every language an id or tag the catalogue lacks,
+ * and in a language not pending a missing or stale name or tag; a pending language that is
+ * complete must leave the list.
+ */
+export function checkProblems(catalogue, translationsByLang, pending) {
+  const problems = []
+  const ids = new Set(catalogue.models.map((entry) => entry.id))
+  const tags = tagsOf(catalogue)
+  if (pending.join() !== [...new Set(pending)].sort().join())
+    problems.push('pending.json: the list must be sorted, each language once')
+  for (const lang of pending)
+    if (!TARGETS.includes(lang)) problems.push(`pending.json: ${lang} is not a translated language`)
+  for (const lang of TARGETS) {
+    const t = translationsByLang[lang] ?? empty()
+    for (const id of Object.keys(t.names ?? {}))
+      if (!ids.has(id)) problems.push(`${lang}: name of ${id}, which is not in the catalogue`)
+    for (const tag of Object.keys(t.tags ?? {}))
+      if (!tags.has(tag)) problems.push(`${lang}: tag "${tag}", which is not in the catalogue`)
+    const left = todo(catalogue, t)
+    if (pending.includes(lang)) {
+      if (!left.length) problems.push(`${lang}: complete, take it off pending.json`)
+      continue
+    }
+    for (const entry of left)
+      problems.push(
+        `${lang} ${entry.kind} ${entry.id}: ${'previous' in entry ? 'stale' : 'missing'}`,
+      )
+  }
+  return problems
+}
+
+const json = (value) => `${JSON.stringify(value, null, 2)}\n`
+
+function writePending(pending, dir) {
+  const path = join(dir, 'pending.json')
+  const file = JSON.parse(readFileSync(path, 'utf8'))
+  writeFileSync(path, json({ ...file, pending: [...pending].sort() }))
+}
+
+/** `export <dir>`: the batches written; `{ [lang]: entries }` */
+export function exportTo(out, { catalogue = readCatalogue(), dir = TRANSLATIONS } = {}) {
+  mkdirSync(out, { recursive: true })
+  const counts = {}
+  for (const [lang, batch] of Object.entries(batches(catalogue, readTranslations(dir)))) {
+    writeFileSync(join(out, `${lang}.json`), json(batch))
+    counts[lang] = batch.entries.length
+  }
+  return counts
+}
+
+/** `merge <dir>`: `{ merged: [lang…], problems }`; a batch with a problem is left out */
+export function mergeFrom(from, { catalogue = readCatalogue(), dir = TRANSLATIONS } = {}) {
+  const all = readTranslations(dir)
+  let pending = readPending(dir)
+  const merged = []
+  const problems = []
+  for (const name of readdirSync(from)
+    .filter((file) => file.endsWith('.json'))
+    .sort()) {
+    const batch = JSON.parse(readFileSync(join(from, name), 'utf8'))
+    if (!TARGETS.includes(batch.lang)) {
+      problems.push(`${name}: not a batch of a translated language`)
+      continue
+    }
+    const result = mergeBatch(catalogue, all[batch.lang], batch)
+    if (result.problems.length) {
+      problems.push(...result.problems)
+      continue
+    }
+    all[batch.lang] = result.translations
+    writeFileSync(join(dir, `${batch.lang}.json`), json(result.translations))
+    if (!todo(catalogue, result.translations).length)
+      pending = pending.filter((lang) => lang !== batch.lang)
+    merged.push(batch.lang)
+  }
+  writePending(pending, dir)
+  return { merged, problems }
+}
+
+function main([command, dir]) {
+  if (command === 'export' && dir) {
+    const counts = exportTo(dir)
+    const list = Object.entries(counts)
+    console.log(list.length ? list.map(([l, n]) => `${l} ${n}`).join(', ') : 'nothing to do')
+    return
+  }
+  if (command === 'merge' && dir) {
+    const { merged, problems } = mergeFrom(dir)
+    for (const problem of problems) console.error(problem)
+    console.log(`merged: ${merged.join(', ') || 'none'}`)
+    if (merged.includes('zh'))
+      execFileSync('node', [join(ROOT, 'tools/zh-tw.mjs')], { stdio: 'inherit' })
+    if (problems.length) process.exitCode = 1
+    return
+  }
+  if (command === 'check') {
+    const problems = checkProblems(readCatalogue(), readTranslations(), readPending())
+    for (const problem of problems) console.error(problem)
+    if (problems.length) process.exit(1)
+    console.log(`model library translations: complete except ${readPending().join(', ') || 'none'}`)
+    return
+  }
+  console.error('usage: translate.mjs export <dir> | merge <dir> | check')
+  process.exit(2)
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2))

@@ -192,16 +192,22 @@ function sideStateOf(parsed: Parsed): SideState {
   }
 }
 
+/** docs-core's 3D picture passes (docs/spec/docs-model3d.md), loaded for a file with a model */
+const model3dPasses = () => import('@gladoffice/docs-core/model3d/docx')
+
 export async function openDocument(bytes: Uint8Array): Promise<OpenDocument> {
   const mods = await docsModules()
-  const parsed = await parseDocx(bytes)
+  const { mayHoldModel3d } = await import('@gladoffice/docs-core/model3d/picture')
+  const passes = mayHoldModel3d(bytes) ? await model3dPasses() : null
+  const pass = passes?.openModel3dDocx(bytes) ?? null
+  const parsed = await parseDocx(pass?.bytes ?? bytes)
   const editor = new mods.Editor({
     element: document.createElement('div'),
     extensions: mods.extensions.editorExtensions,
   })
-  editor.commands.setContent(
-    mods.convert.blocksToPmDoc(parsed.blocks, readSections(parsed)) as never,
-  )
+  const json = mods.convert.blocksToPmDoc(parsed.blocks, readSections(parsed))
+  if (pass && passes) passes.attachModel3d(json as never, parsed.blocks, pass.found)
+  editor.commands.setContent(json as never)
   editor.storage.listNumbering.styles = parsed.styles
   const numIds = {
     bullet: mods.protocol.findNumId(parsed.blocks, 'bullet') ?? BLANK_BULLET_NUM_ID,
@@ -236,7 +242,12 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
     endnotes: side.notesDirty ? side.endnotes : undefined,
     ...(await chartPartPatches(doc, plan.chartPatches)),
   }
-  return saveDocx(doc.parsed, sectionEdits.saveBlocks, options)
+  const bytes = await saveDocx(doc.parsed, sectionEdits.saveBlocks, options)
+  // 3D pictures as Word 365's am3d:model3d; a camera set here is written stale (no rendering in Node)
+  const json = doc.editor.getJSON()
+  const { hasModel3dPictures } = await import('@gladoffice/docs-core/model3d/picture')
+  if (!hasModel3dPictures(json as never)) return bytes
+  return (await model3dPasses()).saveModel3dDocx(bytes, json as never)
 }
 
 /** edit_chart changes live in the chart's own part and its embedded workbook, not in the body XML */
@@ -290,6 +301,8 @@ interface BlockSummary {
   list?: { kind: string; level: number }
   /** the text was clipped to the preview length; `--full` or `--max-chars` returns the rest */
   truncated?: true
+  /** a 3D picture (docs/spec/docs-model3d.md): the GLB's size and the orbit camera */
+  model3d?: string
 }
 
 type PmNodeOf<T> = T extends { state: { doc: infer N } } ? N : never
@@ -362,6 +375,7 @@ export function describeDocument(
         : {}),
       ...(node.type.name === 'docProtected' ? { kind: protectedKind(node.attrs) } : {}),
       ...(node.type.name === 'docTable' ? { table: doc.mods.tableOps.describeTable(node) } : {}),
+      ...(node.attrs.model3d ? { model3d: model3dSummary(node.attrs) } : {}),
       text,
       ...(truncated ? { truncated } : {}),
     })
@@ -374,6 +388,18 @@ export function listTableStyles(doc: OpenDocument): Array<{ id: string; name: st
   return [...doc.parsed.styles.values()]
     .filter((s) => s.type === 'table')
     .map((s) => ({ id: s.styleId, name: s.name }))
+}
+
+/** a 3D picture for docs_read: its GLB's size and its camera (setModel3dCamera changes it) */
+function model3dSummary(attrs: Record<string, unknown>): string {
+  const m = attrs.model3d as {
+    src: string
+    camera: { azimuth: number; elevation: number; distance: number; fov: number }
+  }
+  const kb = Math.round((((m.src.length - m.src.indexOf(',') - 1) * 3) / 4 / 1024) * 10) / 10
+  const n = (v: number) => Math.round(v * 100) / 100
+  const c = m.camera
+  return `3D model (GLB, ${kb} KB; camera azimuth ${n(c.azimuth)}, elevation ${n(c.elevation)}, distance ${n(c.distance)}, fov ${n(c.fov)})`
 }
 
 /** native docx charts are passthrough blocks carrying chartDisplay; edit_chart targets them like AI-made ones */

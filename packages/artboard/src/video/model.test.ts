@@ -5,6 +5,7 @@ import type { ArtboardDocument, CanvasElement, ElementAnimation, Page, Template 
 import { createDocument, createPage, createShape, docFromTemplate } from '../utils/factory'
 import { buildTimeline, pageContext, type Step } from '../animation/timeline'
 import { sampleTimeline } from '../animation/sample'
+import { reduceTimeline } from '../animation/reduce'
 import { motionCategory } from '../animation/catalogue'
 import { modeForKind } from '../animation/auto'
 import { pageTexts, planVideo } from '../export/video/plan'
@@ -139,6 +140,21 @@ describe('element times', () => {
     const grouped = page([group])
     const g = buildTimeline(grouped, pageContext(docOf('video', [grouped]), grouped))
     expect(starts(g.auto)).toEqual([{ id: child.id, at: 1000 }])
+  })
+
+  it('a reduced-motion show still hides an element outside its time', () => {
+    const timed = createShape({ time: { start: 1000, end: 2000 }, animation: fx() })
+    const moving = { ...createShape(), depth: 1 } as CanvasElement
+    const scene = page([timed, moving], { advanceAfter: 3000, camera: { move: 'drift' } })
+    const full = buildTimeline(scene, pageContext(docOf('video', [scene]), scene))
+    const time = full.camera!.find((s) => s.effect === 'time')!
+    expect(time.id).toBe(timed.id)
+    expect(full.camera!.some((s) => s.effect !== 'time')).toBe(true)
+    for (const level of ['reduced', 'off'] as const) {
+      const reduced = reduceTimeline(full, level)
+      // the camera's own moves are off; the element's time plays as it is
+      expect(reduced.camera).toEqual([time])
+    }
   })
 
   it('the other kinds ignore element times', () => {

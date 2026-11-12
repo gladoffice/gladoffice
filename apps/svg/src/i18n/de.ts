@@ -553,8 +553,8 @@ export default {
   'bones.ikDrivenTrack':
     'Von IK gelöst: Diese Rotationsspur wird ignoriert, solange die Beschränkung besteht',
   'bones.showBones': 'Knochen anzeigen',
-  'bones.load.malformedBones': 'Ignored malformed “project.bones”.',
-  'bones.load.malformedBone': 'Ignored malformed bone “{id}”.',
-  'bones.load.malformedIk': 'Ignored malformed “project.ik”.',
-  'bones.load.malformedIkConstraint': 'Ignored malformed IK constraint {index}.',
+  'bones.load.malformedBones': 'Fehlerhaftes „project.bones“ ignoriert.',
+  'bones.load.malformedBone': 'Fehlerhafter Knochen „{id}“ ignoriert.',
+  'bones.load.malformedIk': 'Fehlerhaftes „project.ik“ ignoriert.',
+  'bones.load.malformedIkConstraint': 'Fehlerhafte IK-Beschränkung {index} ignoriert.',
 } satisfies Record<EnglishKey, string>

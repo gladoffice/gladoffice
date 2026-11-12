@@ -74,6 +74,29 @@ describe('.glad round trip', () => {
     expect(design.pages[0].elements[0]!.time).toEqual({ start: 1000, end: 2500 })
   })
 
+  it('a video document round-trips its captions; malformed cues are dropped', () => {
+    const doc = createDocument({ name: 'Clip', width: 1920, height: 1080 })
+    doc.kind = 'video'
+    doc.captions = {
+      cues: [
+        { id: 'a', start: 0, end: 1500, text: 'First\nline' },
+        { id: 'b', start: 1500, end: 4000, text: 'Second' },
+      ],
+      style: { size: 0.07, color: '#FFEE00', background: 'outline', position: 'top' },
+    }
+    expect(parseGladOfficeFile(serializeDoc(doc)).captions).toEqual(doc.captions)
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.captions.cues.push({ id: 'c', start: 'soon', end: 9, text: 'bad' })
+    raw.captions.style.position = 'middle'
+    const parsed = parseGladOfficeFile(JSON.stringify(raw))
+    expect(parsed.captions!.cues).toHaveLength(2)
+    expect(parsed.captions!.style).toEqual({ size: 0.07, color: '#FFEE00', background: 'outline' })
+    // other kinds keep the field
+    expect(parseGladOfficeFile(serializeDoc({ ...doc, kind: 'design' })).captions).toEqual(
+      doc.captions,
+    )
+  })
+
   it('every page transition, Morph included, survives saving and reopening', () => {
     const effects = [
       'fade',
