@@ -27,7 +27,8 @@ import { fillDeco } from './utils/deco'
 import type { SemanticRequest } from './export/semantic'
 import { setLang, t } from './i18n'
 import { editor } from './store/editorStore.svelte'
-import type { ArtboardDocument, DocKind } from './types'
+import type { ArtboardDocument, AudioClip, DocKind } from './types'
+import { templateMusic } from './video/template-sound'
 import { createDocument, docFromTemplate, UNTITLED_DESIGN } from './utils/factory'
 import { pageHeight } from './utils/pages'
 import { resolveKind } from './export/html/kind'
@@ -218,6 +219,8 @@ async function openDocument(
   pptx?: PptxImport
   file?: OfficeFile
   convertible: ConvertedFormat[]
+  /** a video template's library music, rendered once the editor is up */
+  music?: AudioClip[]
 }> {
   let file = context.file
   const drawing = file && drawingFormat(file)
@@ -263,7 +266,7 @@ async function openDocument(
     context.onCompositionNotes?.(notes)
     return { doc, convertible: [] }
   }
-  return { doc: await openDesign(context), convertible: [] }
+  return { ...(await openDesign(context)), convertible: [] }
 }
 
 /** a part over the limit, said in the interface language */
@@ -374,12 +377,14 @@ async function convertPresentation(
   }
 }
 
-async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocument> {
+async function openDesign(
+  context: ArtboardEditorContext,
+): Promise<{ doc: ArtboardDocument; music?: AudioClip[] }> {
   if (context.file) {
     const doc = parseGladOfficeFile(new TextDecoder().decode(context.file.bytes))
     // a file saved before decoration kinds existed gets the sure ones
     fillDeco(doc)
-    return doc
+    return { doc }
   }
   if (context.template) {
     if (!context.templates) throw new Error('A template id needs a template library')
@@ -388,7 +393,11 @@ async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocum
       context.template,
       context.templateLang ?? context.lang,
     )
-    return docFromTemplate(await inlineTemplateImages(template, fetch, missingPictures))
+    // a video template's library music is rendered once the editor is up (video.md, 1)
+    return {
+      doc: docFromTemplate(await inlineTemplateImages(template, fetch, missingPictures)),
+      music: templateMusic(template),
+    }
   }
   const blank = context.blank ?? DEFAULT_BLANK
   const doc = createDocument(blank)
@@ -405,9 +414,9 @@ async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocum
   if (blank.style && context.design?.startBlank) {
     // a style that cannot be applied leaves the plain blank
     const styled = await context.design.startBlank(doc, blank.style).catch(() => undefined)
-    if (styled) return styled.doc
+    if (styled) return { doc: styled.doc }
   }
-  return doc
+  return { doc }
 }
 
 /**
@@ -420,7 +429,7 @@ export async function mountEditor(
 ): Promise<ArtboardEditorHandle> {
   setTheme(context.theme ?? 'light')
   const language = setLang(context.lang)
-  const [{ doc, pptx: source, file: opened, convertible }] = await Promise.all([
+  const [{ doc, pptx: source, file: opened, convertible, music }] = await Promise.all([
     openDocument(context, container, language),
     language,
   ])
@@ -514,6 +523,8 @@ export async function mountEditor(
   const stopSound = watchSound(container, (playing) => context.onPlaying?.(playing))
   // compare later saves with the deck as the store holds it, not as the import made it
   source?.loaded(plain(editor.doc))
+  if (music?.length)
+    void import('./components/video/template-music').then((m) => m.addTemplateMusic(music))
 
   // the shared agent surface, for a shell-minted mount session (docs/spec/agent-editors.md)
   const agent = context.agentSessionId

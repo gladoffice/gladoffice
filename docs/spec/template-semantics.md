@@ -732,6 +732,46 @@ element ids` (`packages/artboard/src/utils/scheme.test.ts`); `a colour the writt
 not hold is worked out as before (an element added after it was written)`
 (`packages/artboard/src/export/html/scheme.test.ts`).
 
+### Sound and captions (video templates, 2026-11-12)
+
+A template of a video category (`video`, `mobile-video`, `social-story`) may carry the
+sound and captions a video document has (video.md, 1, Templates with sound and captions),
+top level, after `pages`:
+
+```json
+"audio": [
+  { "id": "music", "track": "music", "src": "", "piece": "classical-bach-air", "name": "Air",
+    "start": 0, "duration": 15000, "offset": 0, "volume": 0.6, "fadeIn": 500, "fadeOut": 1500,
+    "loop": true },
+  { "id": "whoosh", "track": "sfx", "src": "whoosh", "name": "Whoosh", "start": 2000,
+    "duration": 600 }
+],
+"captions": {
+  "cues": [{ "id": "cue1", "start": 0, "end": 2500, "text": "First line\nsecond line" }],
+  "style": { "font": "Inter", "size": 0.05, "color": "#ffffff", "background": "plate",
+    "position": "bottom" }
+}
+```
+
+- **`audio`**: at most 64 clips, each with a unique non-empty `id`, `track` `music`, `sfx`
+  or `voice`, a `name`, `start` (ms, ≥ 0) and `duration` (ms, > 0), and optional `offset`
+  (ms, ≥ 0), `volume` (0 to 1), `fadeIn` and `fadeOut` (ms, ≥ 0) and `loop`. Its source is
+  either a built-in sound's id in `src` (`packages/music-core/src/sfx/ids.ts`) or a music
+  library piece: `piece` its id (`packages/music-library/library/catalog.json`) and `src`
+  `""`. No bytes: a data URL, an `asset:` or any other address in `src` is an error.
+- **`captions`**: `cues`, each with a unique `id`, `start` and `end` (ms, `end` at least
+  200 ms after `start`, cues in order and not overlapping) and `text` (at most 500
+  characters, `\n` breaks a line); `style` optional, as video.md, 10 has it (`font` a
+  hosted family, `size` 0.02 to 0.12, `color` `#rrggbb`, `background` `plate`, `outline` or
+  `none`, `position` `bottom` or `top`).
+- **Validator** (`validate-core.mjs`, `soundProblems`): an error when a template of another
+  category has `audio` or `captions`, or when either is malformed as above.
+- **Translations** carry element texts only: caption cues are not translated yet.
+
+Acceptance (`packages/templates/src/sound-validate.test.ts`): `the validator accepts sound
+and captions on video templates only`, `the validator rejects bytes in a template's audio`,
+`the validator rejects malformed clips and cues`.
+
 ## Decoration inference
 
 Owner decision, 2026-10-20 (the stylepick plan, step 4): every decoration element of the
