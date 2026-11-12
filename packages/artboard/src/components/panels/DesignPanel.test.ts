@@ -216,7 +216,7 @@ describe("Back to the template's design", () => {
   it("back to the template's design re-applies the source template keeping content in one undo step", async () => {
     // opening loads the template at once; going back waits until released
     let release = () => {}
-    let hold: Promise<void> | undefined
+    let hold = Promise.resolve()
     const load = vi.fn(async () => (await hold, poster()))
     const { panel } = await open({
       template: 't1',
