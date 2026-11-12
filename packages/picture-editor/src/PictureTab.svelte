@@ -38,6 +38,7 @@
       undo(): void
       redo(): void
       finishPending(): void
+      editing(): boolean
       openDialog: ToolContext['dialog']
     }
   } = $props()
