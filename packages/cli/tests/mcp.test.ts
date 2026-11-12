@@ -376,8 +376,9 @@ describe('mcp server', () => {
     // additionalProperties: false adds 1.4 KB (2026-11-05: 44 tools, 56.6 KB);
     // picture_search, where there is a picture library, about 1.3 KB (2026-11-09: 58.3 KB);
     // the four audio tools about 3.4 KB (2026-11-12: 61.0 KB);
-    // image_read and image_apply 2.2 KB (2026-11-12: 61.3 KB without the picture library).
-    expect(bytes).toBeLessThanOrEqual(62 * 1024)
+    // image_read and image_apply 2.2 KB (2026-11-12, both: 64.6 KB without the libraries,
+    // 65.9 KB with the template, picture and music libraries).
+    expect(bytes).toBeLessThanOrEqual(65 * 1024)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })
 
