@@ -100,7 +100,7 @@
       ]
     },
     {
-      "text": "Kick, snare and hi-hat from the drum channel are written as a drum voice on `%%MIDI channel 10`; other drums are not brought in.",
+      "text": "Kick, snare and hi-hat from the drum channel are written as drum voices on `%%MIDI channel 10`; other drums are not brought in.",
       "src": [
         "docs/spec/music.md › MIDI",
         "docs/spec/music.md › ABC"
