@@ -5,24 +5,63 @@
  * and zoom (mouse, touch and keys), a neutral light rig, the grid and axes, wireframe and
  * Reset view. Its background and grid colours are the theme's tokens. It shows a root it
  * never owns: whoever made the root disposes it (`disposeObject` of `./io`).
+ *
+ * The editor's additions come through options and methods: looking through a scene camera,
+ * picking, the selection outline, the gizmo (its module loads on first use), the scene's
+ * own lights in place of the rig, and helpers for lights and cameras. Those parts that need
+ * no renderer are in `./pick` and tested there.
  */
 import {
   AxesHelper,
   Box3,
+  BoxHelper,
+  CameraHelper,
   Color,
   DirectionalLight,
+  DirectionalLightHelper,
   GridHelper,
   HemisphereLight,
+  OrthographicCamera,
   PerspectiveCamera,
+  PointLightHelper,
   Scene,
   Sphere,
+  SpotLightHelper,
   Vector3,
   WebGLRenderer,
+  type Camera,
+  type Light,
   type Material,
   type Object3D,
+  type PointLight,
+  type SpotLight,
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { materialsOf } from '../io/dispose'
+import type { Gizmo, GizmoMode, OnTransform } from './gizmo'
+import { findNode, lightAndCameraNodes, pickAt, selectionChange, shown } from './pick'
+
+export interface SceneViewOptions {
+  /** the neutral rig (default), or only the scene's own lights */
+  lights?: 'rig' | 'scene'
+  /** draw helpers for the scene's lights and cameras (the editor) */
+  helpers?: boolean
+  /** a fixed ground grid at y = 0 and framing of the whole scene (the editor) */
+  ground?: boolean
+  /** a gizmo drag: the node's local transform, `done` at its end */
+  onTransform?: OnTransform
+}
+
+export type ViewDirection = 'front' | 'right' | 'top'
+
+const DIRECTIONS: Record<ViewDirection, Vector3> = {
+  front: new Vector3(0, 0, 1),
+  right: new Vector3(1, 0, 0),
+  // a hair off the pole, where the orbit's up vector is undefined
+  top: new Vector3(0, 1, 1e-4).normalize(),
+}
+
+type Helper = Object3D & { update?: () => void; dispose(): void }
 
 export class SceneView {
   readonly canvas: HTMLCanvasElement
@@ -31,37 +70,46 @@ export class SceneView {
   private readonly camera = new PerspectiveCamera(45, 1, 0.01, 1000)
   private readonly controls: OrbitControls
   private readonly axes: AxesHelper
+  private readonly rig: Object3D[]
   private grid: GridHelper | null = null
   private readonly center = new Vector3()
   private radius = 1
   private floor = 0
   private showGrid = true
-  private frame = 0
+  private pending = 0
   private readonly cleanups: (() => void)[] = []
+  private looking: Camera | null = null
+  private selected: string[] = []
+  private readonly boxes = new Map<string, BoxHelper>()
+  private readonly helpers = new Map<string, { object: Object3D; helper: Helper }>()
+  private accent = new Color(0xff8800)
+  private gizmoMode: GizmoMode | null = null
+  private gizmoTool: Gizmo | null = null
+  private gizmoLoad: Promise<Gizmo> | null = null
 
   /** throws when the browser has no WebGL */
-  constructor(private readonly model: Object3D) {
+  constructor(
+    private readonly model: Object3D,
+    private readonly options: SceneViewOptions = {},
+  ) {
     this.renderer = new WebGLRenderer({ antialias: true })
     this.renderer.setPixelRatio(Math.min(2, globalThis.devicePixelRatio || 1))
     this.canvas = this.renderer.domElement
     this.canvas.tabIndex = 0
     this.scene.add(model)
     // neutral lights: sky and ground, and a key light from the camera
-    this.scene.add(new HemisphereLight(0xffffff, 0x808080, 1.6))
+    const sky = new HemisphereLight(0xffffff, 0x808080, 1.6)
     const key = new DirectionalLight(0xffffff, 1.4)
     key.position.set(1, 2, 3)
+    this.rig = [sky, key]
+    this.scene.add(sky)
     this.camera.add(key)
     this.scene.add(this.camera)
+    this.setLights(options.lights ?? 'rig')
 
-    const box = new Box3().setFromObject(model)
-    if (!box.isEmpty()) {
-      const sphere = box.getBoundingSphere(new Sphere())
-      this.center.copy(sphere.center)
-      this.radius = sphere.radius || 1
-      this.floor = box.min.y
-    }
-    this.axes = new AxesHelper(this.radius * 1.2)
-    this.axes.position.set(this.center.x, this.floor, this.center.z)
+    this.measure()
+    this.axes = new AxesHelper(options.ground ? 1 : this.radius * 1.2)
+    if (!options.ground) this.axes.position.set(this.center.x, this.floor, this.center.z)
     this.axes.visible = false
     this.scene.add(this.axes)
 
@@ -70,6 +118,7 @@ export class SceneView {
     // arrows pan (with Shift, Ctrl or ⌘ they orbit); + and - zoom
     this.controls.listenToKeyEvents(this.canvas)
     const zoomKeys = (e: KeyboardEvent) => {
+      if (this.looking) return
       const scale = e.key === '+' || e.key === '=' ? 0.9 : e.key === '-' || e.key === '_' ? 1.1 : 0
       if (!scale) return
       e.preventDefault()
@@ -79,7 +128,24 @@ export class SceneView {
     }
     this.canvas.addEventListener('keydown', zoomKeys)
     this.cleanups.push(() => this.canvas.removeEventListener('keydown', zoomKeys))
+    if (options.helpers) this.syncHelpers()
     this.resetView()
+  }
+
+  /** the centre, size and floor of the shown objects (or of `objects`) */
+  private measure(objects: Object3D[] = [this.model]) {
+    const box = new Box3()
+    for (const o of objects) box.expandByObject(o)
+    if (box.isEmpty()) {
+      this.center.set(0, 0, 0)
+      this.radius = this.options.ground ? 3 : 1
+      this.floor = 0
+      return
+    }
+    const sphere = box.getBoundingSphere(new Sphere())
+    this.center.copy(sphere.center)
+    this.radius = sphere.radius || 1
+    this.floor = box.min.y
   }
 
   /** the canvas fills `host`, which also gives the theme's colours */
@@ -113,41 +179,66 @@ export class SceneView {
     resize()
   }
 
-  /** the background and grid in the theme's colours, read from its tokens */
+  /** the background, grid and selection in the theme's colours, read from its tokens */
   private setColors(host: HTMLElement) {
     const probe = document.createElement('span')
     host.append(probe)
-    const read = (token: string) => {
-      probe.style.color = `var(${token})`
+    const read = (token: string, fallback = '--text') => {
+      probe.style.color = `var(${token}, var(${fallback}))`
       return new Color().setStyle(getComputedStyle(probe).color)
     }
     this.scene.background = read('--canvas')
     const line = read('--border-strong')
     const center = read('--text-muted')
+    this.accent = read('--accent')
     probe.remove()
+    for (const box of this.boxes.values())
+      (box.material as Material & { color: Color }).color.copy(this.accent)
     if (this.grid) {
       this.scene.remove(this.grid)
       this.grid.dispose()
     }
-    const size = this.radius * 4
-    this.grid = new GridHelper(size, 20, center, line)
-    this.grid.position.set(this.center.x, this.floor, this.center.z)
+    if (this.options.ground) {
+      this.grid = new GridHelper(20, 20, center, line)
+    } else {
+      this.grid = new GridHelper(this.radius * 4, 20, center, line)
+      this.grid.position.set(this.center.x, this.floor, this.center.z)
+    }
     this.grid.visible = this.showGrid
     this.scene.add(this.grid)
     this.render()
   }
 
   resetView() {
+    if (this.options.ground) this.measure()
+    this.place(new Vector3(1, 0.7, 1.2).normalize())
+  }
+
+  /** the orbit camera looking at the measured centre from `direction` */
+  private place(direction: Vector3) {
     const r = this.radius
     this.camera.near = r / 100
-    this.camera.far = r * 100
-    this.camera.position
-      .copy(this.center)
-      .add(new Vector3(1, 0.7, 1.2).normalize().multiplyScalar(r * 2.6))
+    this.camera.far = Math.max(r * 100, this.options.ground ? 1000 : 0)
+    this.camera.position.copy(this.center).add(direction.clone().multiplyScalar(r * 2.6))
     this.camera.updateProjectionMatrix()
     this.controls.target.copy(this.center)
     this.controls.update()
     this.render()
+  }
+
+  /** the free camera looking from the front, the right or the top */
+  setView(direction: ViewDirection) {
+    this.setCamera(null)
+    this.place(DIRECTIONS[direction])
+  }
+
+  /** the free camera framing the nodes `ids` (all of the scene when empty), from where it looks */
+  frame(ids: readonly string[] = this.selected) {
+    const objects = ids.map((id) => findNode(this.model, id)).filter((o): o is Object3D => !!o)
+    this.measure(objects.length ? objects : [this.model])
+    const direction = this.camera.position.clone().sub(this.controls.target).normalize()
+    this.setCamera(null)
+    this.place(direction.lengthSq() ? direction : new Vector3(0, 0, 1))
   }
 
   setWireframe(on: boolean) {
@@ -167,27 +258,201 @@ export class SceneView {
     this.render()
   }
 
+  /** the neutral rig, or only the scene's own lights */
+  setLights(mode: 'rig' | 'scene') {
+    for (const light of this.rig) light.visible = mode === 'rig'
+    this.render()
+  }
+
+  /** look through a scene camera, or (null) the free orbit camera */
+  setCamera(camera: Camera | null) {
+    this.looking = camera
+    this.controls.enabled = !camera
+    this.gizmoTool?.setCamera(this.viewCamera())
+    this.render()
+  }
+
+  /** the id of the nearest node under a canvas point (CSS pixels from its corner), or null */
+  pick(x: number, y: number): string | null {
+    const targets = [this.model, ...[...this.helpers.values()].map((h) => h.helper)]
+    this.scene.updateMatrixWorld()
+    return pickAt(
+      this.viewCamera(),
+      targets,
+      x,
+      y,
+      this.canvas.clientWidth,
+      this.canvas.clientHeight,
+    )
+  }
+
+  /** outlines the nodes `ids` and puts the gizmo on the first */
+  select(ids: readonly string[]) {
+    const { add, remove, ids: next } = selectionChange(this.selected, ids)
+    for (const id of remove) {
+      const box = this.boxes.get(id)
+      if (!box) continue
+      this.scene.remove(box)
+      box.dispose()
+      this.boxes.delete(id)
+    }
+    for (const id of add) {
+      const object = findNode(this.model, id)
+      if (!object) continue
+      const box = new BoxHelper(object, this.accent)
+      box.userData.gdHelperFor = id
+      box.raycast = () => {}
+      this.boxes.set(id, box)
+      this.scene.add(box)
+    }
+    this.selected = next
+    this.updateGizmo()
+    this.render()
+  }
+
+  /** the gizmo on the selection: move, rotate or scale, or none */
+  async gizmo(mode: GizmoMode | null): Promise<void> {
+    this.gizmoMode = mode
+    if (mode && !this.gizmoTool) {
+      this.gizmoLoad ??= import('./gizmo').then(
+        ({ Gizmo }) =>
+          new Gizmo(
+            this.viewCamera(),
+            this.canvas,
+            this.scene,
+            (id, transform, done) => this.options.onTransform?.(id, transform, done),
+            (dragging) => (this.controls.enabled = !dragging && !this.looking),
+            () => this.render(),
+          ),
+      )
+      this.gizmoTool = await this.gizmoLoad
+    }
+    this.updateGizmo()
+    this.render()
+  }
+
+  /** snapping for the gizmo: metres and degrees, or null for none */
+  snap(move: number | null, rotate: number | null) {
+    this.gizmoTool?.snap(move, rotate)
+  }
+
+  private updateGizmo() {
+    if (!this.gizmoTool) return
+    const id = this.selected[0]
+    const object = id ? findNode(this.model, id) : undefined
+    this.gizmoTool.set(
+      this.gizmoMode ?? 'move',
+      this.gizmoMode && id && object ? { id, object } : null,
+    )
+  }
+
+  /** after the document changed: outlines, helpers and the gizmo follow it; then a frame */
+  refresh() {
+    if (this.options.helpers) this.syncHelpers()
+    for (const [id, box] of this.boxes) {
+      const object = findNode(this.model, id)
+      if (object) box.setFromObject(object)
+      else {
+        this.scene.remove(box)
+        box.dispose()
+        this.boxes.delete(id)
+      }
+    }
+    this.selected = this.selected.filter((id) => this.boxes.has(id))
+    this.updateGizmo()
+    this.render()
+  }
+
+  /** a helper for each light and camera node of the scene, drawn in the editor only */
+  private syncHelpers() {
+    const nodes = new Map(
+      lightAndCameraNodes(this.model).map((o) => [o.userData.gd.id as string, o]),
+    )
+    for (const [id, { object, helper }] of this.helpers)
+      if (nodes.get(id) !== object) {
+        this.scene.remove(helper)
+        helper.dispose()
+        this.helpers.delete(id)
+      }
+    for (const [id, object] of nodes) {
+      if (this.helpers.has(id)) continue
+      const helper = makeHelper(object)
+      if (!helper) continue
+      helper.userData.gdHelperFor = id
+      this.helpers.set(id, { object, helper })
+      this.scene.add(helper)
+    }
+  }
+
   focus() {
     this.canvas.focus()
   }
 
+  /** the camera the frame is drawn from: the scene camera looked through, fitted to the canvas */
+  private viewCamera(): Camera {
+    const source = this.looking
+    if (!source) return this.camera
+    source.updateWorldMatrix(true, false)
+    const view = source.clone()
+    source.matrixWorld.decompose(view.position, view.quaternion, view.scale)
+    const aspect = this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight) || 1
+    if ((view as PerspectiveCamera).isPerspectiveCamera) (view as PerspectiveCamera).aspect = aspect
+    else {
+      const o = view as OrthographicCamera
+      const half = (o.top - o.bottom) / 2
+      o.left = -half * aspect
+      o.right = half * aspect
+    }
+    ;(view as PerspectiveCamera).updateProjectionMatrix()
+    view.updateMatrixWorld(true)
+    return view
+  }
+
   /** one frame, drawn at the next animation frame */
   render() {
-    if (this.frame) return
-    this.frame = requestAnimationFrame(() => {
-      this.frame = 0
-      this.renderer.render(this.scene, this.camera)
+    if (this.pending) return
+    this.pending = requestAnimationFrame(() => {
+      this.pending = 0
+      this.scene.updateMatrixWorld()
+      for (const { object, helper } of this.helpers.values()) {
+        helper.visible = shown(object, this.model.parent)
+        helper.update?.()
+      }
+      for (const [id, box] of this.boxes) {
+        const object = findNode(this.model, id)
+        if (object) box.setFromObject(object)
+      }
+      this.renderer.render(this.scene, this.viewCamera())
     })
   }
 
   dispose() {
-    cancelAnimationFrame(this.frame)
+    cancelAnimationFrame(this.pending)
     for (const cleanup of this.cleanups) cleanup()
+    this.gizmoTool?.dispose()
     this.controls.dispose()
     this.grid?.dispose()
     this.axes.dispose()
+    for (const box of this.boxes.values()) box.dispose()
+    for (const { helper } of this.helpers.values()) helper.dispose()
     this.scene.remove(this.model)
     this.renderer.dispose()
     this.renderer.forceContextLoss()
   }
+}
+
+/** the three.js helper drawing a light or a camera */
+function makeHelper(object: Object3D): Helper | null {
+  const light = object as Light & {
+    isSpotLight?: boolean
+    isPointLight?: boolean
+    isDirectionalLight?: boolean
+  }
+  let helper: Helper | null = null
+  if (light.isSpotLight) helper = new SpotLightHelper(object as SpotLight)
+  else if (light.isPointLight) helper = new PointLightHelper(object as PointLight, 0.15)
+  else if (light.isDirectionalLight)
+    helper = new DirectionalLightHelper(object as DirectionalLight, 0.4)
+  else if ((object as Camera).isCamera) helper = new CameraHelper(object as Camera)
+  return helper
 }

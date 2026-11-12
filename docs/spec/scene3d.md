@@ -96,6 +96,20 @@ tokens for background and grid. The editor adds through options, not a second cl
 - Helpers for lights and cameras (three.js helpers) are drawn in the editor only and are
   never exported or rendered.
 
+The API: `new SceneView(root, { lights?, helpers?, ground?, onTransform? })` (`ground`: a
+fixed 20 m grid at y = 0 and Reset view framing the whole scene, for the editor; the
+viewer passes no options), `attach(host)`, `resetView()`, `setView('front' | 'right' |
+'top')`, `frame(ids?)` (the selection, or the whole scene), `setWireframe`, `setGrid`,
+`setAxes`, `setLights(mode)`, `setCamera`, `pick(x, y)` (CSS pixels from the canvas's
+corner), `select(ids)`, `gizmo(mode): Promise<void>` (loads `./view/gizmo.ts` on first
+use), `snap(metres | null, degrees | null)`, `refresh()` (the editor calls it on every
+document change: outlines, helpers and the gizmo follow), `render()`, `focus()`,
+`dispose()`. While a gizmo drag runs the node follows it and `onTransform(…, false)`
+reports each change; at its end the node is put back where the drag started and
+`onTransform(…, true)` reports the end, so that the editor's `transform` operation
+records the start for undo. The parts without a renderer (`pickAt`, `pickId`, `nodeIdOf`,
+`findNode`, `selectionChange`) are exported and tested in Node.
+
 ## The document (`./doc`)
 
 The document is a three.js scene graph with our data in `userData.gd`. There is no second

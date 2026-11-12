@@ -4,3 +4,6 @@
  * editor share.
  */
 export { SceneView } from './scene-view'
+export type { SceneViewOptions, ViewDirection } from './scene-view'
+export type { GizmoMode, OnTransform, Transform } from './gizmo'
+export { findNode, nodeIdOf, pickAt, pickId, selectionChange } from './pick'
