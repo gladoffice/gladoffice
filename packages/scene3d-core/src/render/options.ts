@@ -28,7 +28,14 @@ export const MAX_SIZE = 8192
 export const DEFAULT_SAMPLES = 4
 const MAX_SAMPLES = 16
 
-export type RenderErrorCode = 'size' | 'transparent-jpeg' | 'format' | 'samples' | 'webgl'
+export type RenderErrorCode =
+  | 'size'
+  | 'transparent-jpeg'
+  | 'format'
+  | 'samples'
+  | 'webgl'
+  /** a frame sequence's frame rate or range */
+  | 'range'
 
 /** a render that cannot be made; `limit` is the largest side for a `'size'` error */
 export class RenderError extends Error {
