@@ -87,7 +87,7 @@ const INTEGER_OPTIONS = new Set([
   'block',
   'limit',
 ])
-const NUMBER_OPTIONS = new Set(['scale'])
+const NUMBER_OPTIONS = new Set(['scale', 'time'])
 
 const OPS_JSON = 'inline-json' as const
 
@@ -108,7 +108,7 @@ export const TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert a document to another format with the GladOffice engines (pdf, docx, xlsx, pptx, md, html, csv; the `to` description lists the routes). PDF output is not available outside the GladOffice app. Output defaults to the input name with the new extension.',
+      'Convert a document to another format with the GladOffice engines (pdf, docx, xlsx, pptx, md, html, csv, a .glad video to a HyperFrames composition zip; the `to` description lists the routes). PDF output is not available outside the GladOffice app. Output defaults to the input name with the new extension.',
     positionals: [{ key: 'file', description: 'path of the source document' }],
     options: ['to', 'out', 'force', 'password', 'sheet'],
   },
@@ -415,11 +415,12 @@ export const TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      "One PNG per page, written to a directory and returned as images, to look at your own output: a PDF rasterized with PDFium, a PowerPoint deck (.pptx) or a GladOffice design (.glad) drawn by the editor's renderer in a local Chrome, Chromium or Edge (the machine's fonts). Large pictures come back smaller than the PNGs on disk. Word and Excel files cannot be rendered outside the GladOffice app. page renders one page; grid adds a contact sheet of every page.",
+      "One PNG per page, written to a directory and returned as images, to look at your own output: a PDF rasterized with PDFium, a PowerPoint deck (.pptx) or a GladOffice design (.glad) drawn by the editor's renderer in a local Chrome, Chromium or Edge (the machine's fonts). Large pictures come back smaller than the PNGs on disk. Word and Excel files cannot be rendered outside the GladOffice app. page renders one page; time renders a .glad's frame at that moment (a video's clock); grid adds a contact sheet of every page.",
     positionals: [{ key: 'file', description: 'path of the .pdf, .pptx or .glad' }],
     options: [
       { key: 'out', description: 'directory for the PNGs (required)', required: true },
       'page',
+      'time',
       'scale',
       {
         key: 'rulers',
@@ -444,7 +445,7 @@ export const TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Pages and elements of a GladOffice design (.glad: Design, Website & App, Slides): element ids, type, geometry in page px, text with font and color, fills, image sources (data URLs summarized) and the {{field}} placeholders. The ids and page indexes are what design_apply ops target.',
+      'Pages and elements of a GladOffice design (.glad: Design, Website & App, Slides, Video): element ids, type, geometry in page px, text with font and color, fills, image sources (data URLs summarized) and the {{field}} placeholders; a video also its timeline (scene lengths, element times, motions, audio clips). The ids and page indexes are what design_apply ops target.',
     positionals: [{ key: 'file', description: 'path of the .glad' }],
     options: ['page'],
   },
@@ -453,7 +454,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'apply',
     description:
-      'Edit a .glad design with a batch of ops (elements, arrange, effects, tables and charts, animations, pages and slides, theme, sections, template fields), advertised by name: read guide("design", <group>) for their fields before the first use. ' +
+      'Edit a .glad design with a batch of ops (elements, arrange, effects, tables and charts, animations, pages and slides, theme, sections, template fields; a video\'s scene lengths, element times and audio clips: guide("design", "video")), advertised by name: read guide("design", <group>) for their fields before the first use. ' +
       READ_THEN_APPLY +
       'Atomic: one rejected op leaves the file untouched and comes back with its index and reason. The result reports the template validator verdict under detail.check; ops that add validator errors are refused and nothing is written. dry_run validates without writing.',
     positionals: [{ key: 'file', description: 'path of the .glad' }],
@@ -494,12 +495,12 @@ export const TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'create',
     description:
-      'Create a .glad design from a template (a library id in a checkout of the GladOffice repository, or a template .json path; images are inlined) or an empty page of a given size. With style, the result carries the prompt of that style (detail.stylePrompt) to design in. Then design_read for the ids and design_apply to fill it.',
+      'Create a .glad design from a template (a library id in a checkout of the GladOffice repository, or a template .json path; images are inlined) or an empty page of a given size (kind video: 16:9 unless blank gives 9:16, 1:1, 4:5, 4:3, 21:9 or WxH). With style, the result carries the prompt of that style (detail.stylePrompt) to design in. Then design_read for the ids and design_apply to fill it.',
     options: [
       'template',
       'blank',
       'name',
-      { key: 'kind', choices: ['design', 'deck', 'site', 'app'] },
+      { key: 'kind', choices: ['design', 'deck', 'site', 'app', 'video'] },
       'style',
       { key: 'out', description: 'output .glad path (required)', required: true },
       'force',
@@ -793,21 +794,21 @@ export const TOOLS: ToolSpec[] = [
     ],
   },
   {
-    name: 'scene_read',
-    command: 'scene',
+    name: 'model3d_read',
+    command: 'model3d',
     verb: 'read',
     readOnly: true,
     description:
-      'A 3D scene (.glb; also reads .gltf, .obj, .stl): scene settings, node count and triangles, then the node tree with id, kind, name, transform (metres, degrees; left out at defaults), shape or recipe and params, material, light or camera. scene_apply targets its ids.',
+      "A 3D scene (.glb; also reads .gltf, .obj, .stl): scene settings, node count and triangles, then the node tree with id, kind, name, transform (metres, degrees; left out at defaults), shape or recipe and params, material, light or camera; then the animation, if any (duration, fps, model clips, tracks with key counts; keys: one node's keys in full). model3d_apply targets its ids.",
     positionals: [{ key: 'file', description: 'path of the .glb' }],
-    options: ['node', 'limit'],
+    options: ['node', 'keys', 'limit'],
   },
   {
-    name: 'scene_apply',
-    command: 'scene',
+    name: 'model3d_apply',
+    command: 'model3d',
     verb: 'apply',
     description:
-      'Edit a 3D scene (.glb) with a batch of operations, advertised by name: read guide("scene", <group>) for their fields before the first use; guide("scene", "gallery") and guide("scene", "recipe") for parametric objects. ' +
+      'Edit a 3D scene (.glb) with a batch of operations, advertised by name: read guide("3d", <group>) for their fields before the first use; guide("3d", "gallery") and guide("3d", "recipe") for parametric objects, guide("3d", "animation") for keys and clips. ' +
       READ_THEN_APPLY +
       'Atomic: a rejected op comes back with its index, reason and usage; fix it and resend the whole batch. Writes GLB; detail.check counts the checker findings.',
     positionals: [{ key: 'file', description: 'path of the .glb' }],
@@ -815,7 +816,7 @@ export const TOOLS: ToolSpec[] = [
       {
         key: 'ops',
         kind: OPS_JSON,
-        typed: 'scene-ops',
+        typed: 'model3d-ops',
         description: 'JSON array of scene operations, every entry with "op"',
         required: true,
       },
@@ -825,8 +826,8 @@ export const TOOLS: ToolSpec[] = [
     ],
   },
   {
-    name: 'scene_check',
-    command: 'scene',
+    name: 'model3d_check',
+    command: 'model3d',
     verb: 'check',
     readOnly: true,
     description:
@@ -834,17 +835,36 @@ export const TOOLS: ToolSpec[] = [
     positionals: [{ key: 'file', description: 'path of the .glb' }],
   },
   {
-    name: 'scene_create',
-    command: 'scene',
+    name: 'model3d_library_search',
+    command: 'model3d',
+    verb: 'search',
+    readOnly: true,
+    description:
+      'Search the CC0 model library (furniture, buildings, vehicles, plants, props…): ids, names, categories, sizes in metres and triangles. Add a result with {"op":"add","node":{"kind":"model","library":"<id>"}} in model3d_apply. Says so when the library is not installed.',
+    positionals: [
+      { key: 'query', description: 'words of the name or tags, such as "office chair"' },
+    ],
+    options: [
+      {
+        key: 'category',
+        description:
+          'furniture, office, electronics, kitchen, food, buildings, street, nature, vehicles, space, people, animals, props or shapes',
+      },
+      { key: 'limit', kind: 'integer', description: 'results at most (default 20)' },
+    ],
+  },
+  {
+    name: 'model3d_create',
+    command: 'model3d',
     verb: 'create',
     description:
-      'Create a 3D scene (.glb), empty or with a first batch of operations (the same as scene_apply takes); a rejected op writes nothing.',
+      'Create a 3D scene (.glb), empty or with a first batch of operations (the same as model3d_apply takes); a rejected op writes nothing.',
     options: [
       { key: 'out', description: 'output .glb path (required)', required: true },
       {
         key: 'ops',
         kind: OPS_JSON,
-        typed: 'scene-ops',
+        typed: 'model3d-ops',
         description: 'JSON array of scene operations, every entry with "op"',
       },
       'force',
@@ -857,13 +877,13 @@ export const TOOLS: ToolSpec[] = [
     plainText: true,
     fixed: ['--surface', 'mcp'],
     description:
-      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text"), guide("music") or guide("scene") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck; guide("scene", "recipe") and guide("scene", "gallery") are the 3D parametric objects. Also gladoffice://guide/* resources.',
+      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text"), guide("music") or guide("3d") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck; guide("3d", "recipe") and guide("3d", "gallery") are the 3D parametric objects. Also gladoffice://guide/* resources.',
     positionals: [
-      { key: 'domain', description: 'slides | docs | sheets | design | text | music | scene' },
+      { key: 'domain', description: 'slides | docs | sheets | design | text | music | 3d' },
       {
         key: 'topic',
         description:
-          'a group, an op name, for slides: design | spec, for design: design | check, for scene: recipe | gallery',
+          'a group, an op name, for slides: design | spec, for design: design | check, for 3d: ops | animation | recipe | gallery',
         optional: true,
       },
     ],

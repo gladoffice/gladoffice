@@ -1,0 +1,148 @@
+{
+  "title": "Convert PPSX to PPTX free, edit a PowerPoint show | GladOffice",
+  "description": "Turn a PowerPoint slide show (PPSX) into an editable PPTX in your browser. Free, no upload, no account. Or edit the PPSX and keep it as a show.",
+  "h1": "Convert PPSX to PPTX",
+  "lead": "A PPSX starts as a slide show in PowerPoint. Open it in GladOffice to edit it, then export a PPTX that opens in the editor instead.",
+  "app": "slides",
+  "why": {
+    "h2": "Why convert PPSX to PPTX",
+    "text": "A PPSX opens straight into the show in PowerPoint, which gets in the way when you want to reuse or change the slides. A PPTX holds the same deck and opens for editing.",
+    "src": [
+      "general: PowerPoint Show file type, Microsoft documentation"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Presentation app",
+      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.ppsx` on Home.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts editors.slides"
+      ]
+    },
+    {
+      "title": "Open the PPSX",
+      "text": "Choose File › Open and pick the file. It opens in the editor, not as a show.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Opening PowerPoint files"
+      ]
+    },
+    {
+      "title": "Export PowerPoint",
+      "text": "Choose File › Export design. **PowerPoint** is the first format and is already selected.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte formats (a deck exports to PowerPoint first)"
+      ]
+    },
+    {
+      "title": "Save the PPTX",
+      "text": "Press **Export** and choose where to save. The `.ppsx` is not changed.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport",
+        "docs/spec/shell.md › Exports"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The slide size and order, backgrounds, and text boxes with every run's style.",
+      "src": [
+        "docs/spec/editors.md › Presentation › PPTX export"
+      ]
+    },
+    {
+      "text": "Pictures with their crop, flips and rotation, shapes, and lines with arrowheads.",
+      "src": [
+        "docs/spec/editors.md › Presentation › PPTX export"
+      ]
+    },
+    {
+      "text": "Links, entrance animations, transitions and speaker notes.",
+      "src": [
+        "docs/spec/editors.md › Presentation › PPTX export"
+      ]
+    },
+    {
+      "text": "The theme's colours and fonts.",
+      "src": [
+        "docs/spec/pptx-mapping.md › Decisions (the theme round-trips as doc.theme)"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Export writes a new package from the slides, so master and layout shapes become ordinary shapes on each slide.",
+      "src": [
+        "docs/spec/pptx-mapping.md › Decisions (Master and layout decorations; on export they become ordinary slide shapes)",
+        "docs/spec/pptx-mapping.md › Export › API path (createBlankPptx)"
+      ]
+    },
+    {
+      "text": "A shape with text becomes a group of a shape and a text box.",
+      "src": [
+        "docs/spec/pptx-mapping.md › Decisions (Shapes with text become two elements; export does not merge them back)"
+      ]
+    },
+    {
+      "text": "Anything the export cannot write is counted in a notice, for example \"3 elements could not be exported to PowerPoint\".",
+      "src": [
+        "docs/spec/editors.md › Presentation › PPTX export",
+        "packages/artboard/src/i18n/en.ts '{count} elements could not be exported to PowerPoint'"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Editing a PPSX and keeping it a show",
+      "paragraphs": [
+        "If you only want to change the show, you do not need a PPTX. Edit the slides and press Save: the file stays a `.ppsx`, so it still starts as a show in PowerPoint, and slides you did not touch keep their exact content."
+      ],
+      "src": [
+        "apps/web/src/file-kind.ts editors.slides (ppsx stays a show when saved)",
+        "docs/spec/editors.md › Presentation › Saving",
+        "packages/artboard/src/mount.ts saveFormats"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I rename .ppsx to .pptx instead?",
+      "a": "PowerPoint usually accepts that, because the contents are the same. GladOffice does not convert by renaming: a file saved there always keeps its format's extension.",
+      "src": [
+        "general: PowerPoint Show file type, Microsoft documentation",
+        "docs/spec/shell.md › Saving (Renaming is not converting)"
+      ]
+    },
+    {
+      "q": "Why is PPTX not in the Save As list for a PPSX?",
+      "a": "Save As keeps a PowerPoint file's own type, plus PPT and ODP through the converter. A new PPTX comes from File › Export design › PowerPoint.",
+      "src": [
+        "packages/artboard/src/mount.ts saveFormats"
+      ]
+    },
+    {
+      "q": "Can I play the PPSX in GladOffice?",
+      "a": "Yes. Press Present for the full-screen show, or open the presenter view with your notes.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Slides layout"
+      ]
+    },
+    {
+      "q": "Are the speaker notes kept?",
+      "a": "Yes. The notes are written into the PPTX.",
+      "src": [
+        "docs/spec/editors.md › Presentation › PPTX export"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/ppt-to-pptx",
+    "convert/glad-to-pptx",
+    "formats/ppsx",
+    "formats/pptx"
+  ]
+}

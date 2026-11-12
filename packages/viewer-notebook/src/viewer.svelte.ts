@@ -81,6 +81,7 @@ export async function openNotebook(file: OfficeFile, context: EditorContext): Pr
       return () => void unmount(app)
     },
     converters,
+    reader: () => import('./reader').then((m) => m.notebookReader(notebook)),
     setLang: (lang) => void setLang(lang),
   }
 }

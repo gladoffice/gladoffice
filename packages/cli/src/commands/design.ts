@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { CommandDef } from '../registry'
 
-export const KINDS = ['design', 'deck', 'site', 'app'] as const
+export const KINDS = ['design', 'deck', 'site', 'app', 'video'] as const
 
 export const designCommand: CommandDef = {
   name: 'design',
@@ -71,7 +71,8 @@ export const designCommand: CommandDef = {
     {
       name: 'blank',
       value: 'WxH',
-      description: 'create: an empty one-page design of this size in px',
+      description:
+        'create: an empty one-page design of this size in px; a video (--kind video, default 16:9) also takes 16:9, 9:16, 1:1, 4:5, 4:3 or 21:9',
     },
     { name: 'name', value: 'name', description: 'create: the document name' },
     {

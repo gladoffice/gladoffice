@@ -584,15 +584,15 @@ export const it = {
   appTsvExportedActiveOnly:
     'I file TSV contengono un solo foglio — il foglio attivo “{name}” è stato esportato in {path}.',
   appTsvExportFailed: 'Impossibile esportare il TSV.',
-  appJsonNotTable: 'This JSON is not a table.',
+  appJsonNotTable: 'Questo JSON non è una tabella.',
   appJsonExportNeedsFullLoad:
-    'JSON export needs the fully loaded workbook — wait for loading to finish.',
-  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+    "L'esportazione in JSON richiede la cartella di lavoro completamente caricata — attendi la fine del caricamento.",
+  appJsonExportTooLarge: 'Il foglio è troppo grande per essere salvato come JSON.',
   appHtmlExportNeedsFullLoad:
-    'HTML export needs the fully loaded workbook — wait for loading to finish.',
-  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
-  appHtmlExportCanceled: 'HTML export canceled.',
-  appHtmlExportFailed: 'Unable to export the HTML.',
+    "L'esportazione in HTML richiede la cartella di lavoro completamente caricata — attendi la fine del caricamento.",
+  appHtmlExportTooLarge: 'Un foglio è troppo grande per essere esportato come HTML.',
+  appHtmlExportCanceled: 'Esportazione HTML annullata.',
+  appHtmlExportFailed: "Impossibile esportare l'HTML.",
   appFilterSnapshotFailed: 'Impossibile acquisire lo stato dei filtri.',
   appColorFiltersUnsaveable:
     'I filtri per colore non possono ancora essere salvati come XLSX — cancellali prima di salvare.',
@@ -1279,7 +1279,7 @@ export const it = {
   appMenuExportPdf: 'Esporta PDF…',
   appMenuExportCsv: 'Esporta CSV…',
   appMenuExportTsv: 'Esporta TSV…',
-  appMenuExportHtml: 'Export HTML…',
+  appMenuExportHtml: 'Esporta HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',
@@ -1294,7 +1294,7 @@ export const it = {
   appSheetTabs: 'Schede dei fogli',
   appCopyErrorDetails: 'Copia dettagli dell’errore',
   appRemotePictureNotLoaded: 'Immagine remota non caricata',
-  appEditPictureInTab: 'Edit picture in a new tab',
-  appOpenInNewTab: 'Open in a new tab',
-  appPicture: 'Picture',
+  appEditPictureInTab: 'Modifica immagine in una nuova scheda',
+  appOpenInNewTab: 'Apri in una nuova scheda',
+  appPicture: 'Immagine',
 } satisfies Record<keyof typeof zh, string>

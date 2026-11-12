@@ -7,13 +7,15 @@
   "description": "The light picture editor: layers, brush, text, selection, transforms, smudge, patch and cut-out, as a full-screen modal for every editor's pictures and as the Picture tab (docs/spec/picture-editor.md)",
   "exports": {
     ".": "./src/index.ts",
-    "./shell": "./src/shell.svelte.ts"
+    "./shell": "./src/shell.svelte.ts",
+    "./codec": "./src/convert.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run"
   },
   "dependencies": {
+    "@embedpdf/pdfium": "^2.15.1",
     "@gladoffice/cutout": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
@@ -21,7 +23,9 @@
     "@gladoffice/ui": "*",
     "@jsquash/avif": "2.1.1",
     "ag-psd": "34.1.0",
+    "fflate": "^0.8.3",
     "gifenc": "1.0.3",
+    "gifuct-js": "2.1.2",
     "svelte": "^5.57.1",
     "utif2": "4.1.0"
   },

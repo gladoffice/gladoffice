@@ -3,6 +3,7 @@ import type { en } from './en'
 
 export default {
   model: 'Modelo 3D',
+  editIn3d: 'Edit in 3D editor',
   resetView: 'Restablecer vista',
   wireframe: 'Malla',
   grid: 'Cuadrícula',

@@ -1,0 +1,147 @@
+{
+  "title": "Convert PNG to AVIF free, with transparency | GladOffice",
+  "description": "Convert PNG pictures to small AVIF files on your own device, with transparency kept. Works in any browser, quality 80. Free, no account. Steps and answers.",
+  "h1": "Convert PNG to AVIF",
+  "lead": "Shrink PNG graphics and screenshots into AVIF and keep their transparent background. The encoder comes with GladOffice and runs in your browser.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert PNG to AVIF",
+    "text": "PNG files of photos, illustrations and large screenshots are heavy. AVIF keeps transparency and usually makes a far smaller file, which helps on websites and in apps.",
+    "src": [
+      "general: AVIF transparency and compression, AOMedia AV1 Image File Format"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Image app",
+      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/new-links.ts picture (aliases image, photo)"
+      ]
+    },
+    {
+      "title": "Open the PNG",
+      "text": "Choose File › Open… and pick the `.png` file.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open"
+      ]
+    },
+    {
+      "title": "Save as AVIF",
+      "text": "Choose File › Save As…, pick **AVIF Picture (.avif)** under **Save as type**, and choose where to save it. The encoder loads on the first AVIF save and a large picture takes a few seconds.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_avif",
+        "packages/picture-editor/src/formats/formats.worker.ts"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparency: the encoder receives every pixel with its alpha value.",
+      "src": [
+        "packages/picture-editor/src/formats/avif-encode.ts avifBytes (RGBA input)",
+        "general: AVIF alpha channel, AOMedia AV1 Image File Format"
+      ]
+    },
+    {
+      "text": "The pixel size, up to 4096 pixels on the longer side.",
+      "src": [
+        "packages/picture-editor/src/doc.ts MAX_SIDE"
+      ]
+    },
+    {
+      "text": "All visible layers, flattened into one picture.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encodeLayers"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The AVIF is lossy at quality 80 out of 100. Sharp text and fine lines may soften.",
+      "src": [
+        "packages/picture-editor/src/formats/avif-encode.ts avifBytes quality = 80",
+        "packages/picture-editor/tests/formats.test.ts AVIF export writes an AVIF the decoder reads back (lossy, but close)"
+      ]
+    },
+    {
+      "text": "A 16-bit PNG is written with 8 bits per channel.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (getImageData)",
+        "packages/picture-editor/src/formats/avif-encode.ts (bitDepth 8 in the encoder's default options)"
+      ]
+    },
+    {
+      "text": "Text stored in the PNG (title, author, software) is not copied.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encodeLayers (pixels only)"
+      ]
+    },
+    {
+      "text": "A quality slider with the resulting file size is coming.",
+      "src": [
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
+      ],
+      "coming": true
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Graphics, screenshots and photos",
+      "paragraphs": [
+        "AVIF gains the most on photos and soft illustrations. For pixel-exact screenshots, icons and pixel art, lossless PNG may be the better file to keep, because AVIF at quality 80 is not exact.",
+        "Programs that do not read AVIF yet can still use the PNG, so keep it as the original."
+      ],
+      "src": [
+        "packages/picture-editor/src/formats/avif-encode.ts avifBytes",
+        "general: lossy compression of flat graphics and AVIF program support"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does AVIF keep the transparent background?",
+      "a": "Yes. AVIF has an alpha channel, and the Image app passes the transparency to the encoder.",
+      "src": [
+        "packages/picture-editor/src/formats/avif-encode.ts avifBytes",
+        "general: AVIF alpha channel"
+      ]
+    },
+    {
+      "q": "Is the AVIF lossless?",
+      "a": "No. It is written lossy at quality 80. Keep the PNG if you need an exact copy.",
+      "src": [
+        "packages/picture-editor/src/formats/avif-encode.ts avifBytes (lossless false)"
+      ]
+    },
+    {
+      "q": "Do I need a special browser to make AVIF files?",
+      "a": "No. GladOffice brings its own AVIF encoder, so saving works in every browser that runs the app.",
+      "src": [
+        "docs/spec/picture-editor.md › Formats (AVIF out with jSquash's encoder)"
+      ]
+    },
+    {
+      "q": "Can I convert many PNG files to AVIF at once?",
+      "a": "Not yet. Batch convert, with a format, quality and size for many files at once, is coming.",
+      "src": [
+        "docs/spec/conversions.md §4"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "convert/jpg-to-avif",
+    "convert/png-to-webp",
+    "convert/avif-to-png",
+    "formats/png",
+    "formats/avif"
+  ]
+}

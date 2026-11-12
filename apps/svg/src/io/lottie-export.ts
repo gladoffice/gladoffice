@@ -238,6 +238,7 @@ function vectorProperty(
   context: ExportContext,
   scale: number,
   third: number,
+  offset: Vec2 = { x: 0, y: 0 },
 ): JsonObject {
   return vectorFromTracks(
     trackFor(node, firstProperty, context),
@@ -250,6 +251,7 @@ function vectorProperty(
     context,
     scale,
     third,
+    offset,
   )
 }
 
@@ -264,8 +266,10 @@ function vectorFromTracks(
   context: ExportContext,
   scale: number,
   third: number,
+  offset: Vec2 = { x: 0, y: 0 },
 ): JsonObject {
-  if (!first && !second) return { a: 0, k: [firstBase * scale, secondBase * scale, third] }
+  if (!first && !second)
+    return { a: 0, k: [firstBase * scale + offset.x, secondBase * scale + offset.y, third] }
 
   if (!sameTimes(first, second)) {
     warn(
@@ -295,8 +299,8 @@ function vectorFromTracks(
     return {
       time,
       value: [
-        (typeof firstValue === 'number' ? firstValue : firstBase) * scale,
-        (typeof secondValue === 'number' ? secondValue : secondBase) * scale,
+        (typeof firstValue === 'number' ? firstValue : firstBase) * scale + offset.x,
+        (typeof secondValue === 'number' ? secondValue : secondBase) * scale + offset.y,
         third,
       ],
       easing: firstEasing ?? secondEasing ?? { kind: 'linear' },
@@ -305,11 +309,103 @@ function vectorFromTracks(
   return animatedProperty(points, context, (value) => value)
 }
 
-function transformProperty(node: SceneNode, context: ExportContext): JsonObject {
+/** The times (ms) of every frame a player shows, for values baked per frame. */
+function frameTimes(context: ExportContext): number[] {
+  const { fps, duration } = context.project
+  const frames = Math.ceil((duration * fps) / 1000 - 1e-9)
+  return Array.from({ length: frames + 1 }, (_, frame) => Math.min(duration, (frame * 1000) / fps))
+}
+
+function numberAt(track: AnimTrack | undefined, base: number, time: number): number {
+  const value = track ? sampleTrack(track, time) : base
+  return typeof value === 'number' ? value : base
+}
+
+/*
+ * How players compose a transform. lottie-web's TransformPropertyFactory builds the matrix
+ * from `a`, `s`, `sk`/`sa`, `r` and `p` (angles in degrees, turned into radians) as
+ * `reset().translate(-a).scale(s).skewFromAxis(-sk, sa).rotate(-r).translate(p)`; its
+ * Matrix appends each step after the previous one and its `rotate(θ)` turns by -θ in SVG
+ * terms. In SVG matrix terms a layer or group is therefore drawn with
+ *
+ *   T(p) · R(r) · Sk · S(s) · T(-a)
+ *
+ * where R(r) turns clockwise like SVG `rotate(r)` and Sk, with `sa` 0, is SVG
+ * `skewX(-sk)`: `x' = x - tan(sk)·y`. The editor draws a node with
+ * `T(x + ax, y + ay) · R(r) · S(s) · skewX(k) · T(-a)` (`matrixForTransform`), so the
+ * anchor lands at `p = (x + ax, y + ay)`, `a`, `r` and `s` carry over, and
+ * `skewX(-sk) · S = S · skewX(k)` gives `tan(sk) = -tan(k) · sx / sy` — exact as long as
+ * `sy` is not 0 (a node squashed flat draws as a line either way).
+ */
+function lottieSkew(skewX: number, scaleX: number, scaleY: number): number {
+  if (skewX === 0 || scaleY === 0) return 0
+  const tangent = (Math.tan((skewX * Math.PI) / 180) * scaleX) / scaleY
+  return cleanNumber((-Math.atan(tangent) * 180) / Math.PI)
+}
+
+/** `sk` for the node; baked per frame when an animated scale changes `sx / sy`. */
+function skewProperty(node: SceneNode, context: ExportContext): JsonObject {
   const transform = node.transform
+  const skewX = transform.skewX ?? 0
+  const scaleX = trackFor(node, 'scaleX', context)
+  const scaleY = trackFor(node, 'scaleY', context)
+  const fixed = { a: 0, k: lottieSkew(skewX, transform.scaleX, transform.scaleY) }
+  if (skewX === 0 || (!scaleX && !scaleY)) return fixed
+  const linear: Easing = { kind: 'linear' }
+  const points = frameTimes(context).map((time) => ({
+    time,
+    value: lottieSkew(
+      skewX,
+      numberAt(scaleX, transform.scaleX, time),
+      numberAt(scaleY, transform.scaleY, time),
+    ),
+    easing: linear,
+  }))
+  if (points.every((point) => Math.abs(point.value - points[0].value) < 1e-9))
+    return { a: 0, k: points[0].value }
+  return animatedProperty(points, context, (value) => [value])
+}
+
+/**
+ * The opacity of a layer drawn for the last of `nodes`. Lottie parenting does not pass
+ * opacity down, so the split groups around it (the others) are multiplied in: a static
+ * factor scales the one animated track, and two or more animated tracks are baked per frame.
+ */
+function opacityProperty(nodes: SceneNode[], context: ExportContext): JsonObject {
+  const own = nodes.at(-1)!
+  if (nodes.length === 1) return scalarProperty(own, 'opacity', own.opacity, context, 100)
+  let factor = 1
+  const animated: Array<{ node: SceneNode; track: AnimTrack }> = []
+  for (const node of nodes) {
+    const track = trackFor(node, 'opacity', context)
+    if (track && numberTrackPoints(track, context)) animated.push({ node, track })
+    else factor *= node.opacity
+  }
+  if (animated.length === 0) return { a: 0, k: factor * 100 }
+  if (animated.length === 1)
+    return scalarFromTrack(animated[0].track, animated[0].node.opacity, context, factor * 100)
+  const linear: Easing = { kind: 'linear' }
+  const points = frameTimes(context).map((time) => ({
+    time,
+    value: animated.reduce(
+      (product, { node, track }) => product * numberAt(track, node.opacity, time),
+      factor * 100,
+    ),
+    easing: linear,
+  }))
+  return animatedProperty(points, context, (value) => [value])
+}
+
+function transformProperty(
+  node: SceneNode,
+  context: ExportContext,
+  opacity: JsonObject = opacityProperty([node], context),
+): JsonObject {
+  const transform = node.transform
+  const anchor = { x: transform.anchorX, y: transform.anchorY }
   return {
-    a: { a: 0, k: [transform.anchorX, transform.anchorY, 0] },
-    p: vectorProperty(node, 'x', 'y', transform.x, transform.y, context, 1, 0),
+    a: { a: 0, k: [anchor.x, anchor.y, 0] },
+    p: vectorProperty(node, 'x', 'y', transform.x, transform.y, context, 1, 0, anchor),
     s: vectorProperty(
       node,
       'scaleX',
@@ -321,8 +417,8 @@ function transformProperty(node: SceneNode, context: ExportContext): JsonObject 
       100,
     ),
     r: scalarProperty(node, 'rotation', transform.rotation, context),
-    o: scalarProperty(node, 'opacity', node.opacity, context, 100),
-    sk: { a: 0, k: transform.skewX ?? 0 },
+    o: opacity,
+    sk: skewProperty(node, context),
     sa: { a: 0, k: 0 },
   }
 }
@@ -699,7 +795,12 @@ function nestedNode(
   }
 }
 
-function rootLayer(node: SceneNode, index: number, context: ExportContext): JsonObject | null {
+function rootLayer(
+  node: SceneNode,
+  index: number,
+  context: ExportContext,
+  groups: SceneNode[] = [],
+): JsonObject | null {
   if (node.type === 'foreign') {
     warn(
       context,
@@ -744,7 +845,7 @@ function rootLayer(node: SceneNode, index: number, context: ExportContext): Json
     smId: node.id,
     hd: !node.visible,
     sr: 1,
-    ks: transformProperty(node, context),
+    ks: transformProperty(node, context, opacityProperty([...groups, node], context)),
     ao: 0,
     shapes,
     ip: 0,
@@ -758,7 +859,8 @@ function rootLayer(node: SceneNode, index: number, context: ExportContext): Json
 // to its parent bone's layer. An attached part's layer hangs below a null holding
 // `W(setup)⁻¹` (then one null per group around the part, replaying `P`), so the part's own
 // transform and tracks are written unchanged. A group holding attached parts becomes a null
-// layer and its children become layers, to keep the draw order.
+// layer and its children become layers, to keep the draw order; players do not pass a null
+// layer's opacity down, so each child layer carries the groups' opacity.
 
 function attachedBone(node: SceneNode, context: ExportContext): BoneId | null {
   const boneId = node.boneId
@@ -955,7 +1057,7 @@ function emitNode(
       chain = nullLayer(
         group.name,
         'gladoffice:group',
-        transformProperty(group, context),
+        transformProperty(group, context, { a: 0, k: 100 }),
         chain.ind as number,
         context,
       )
@@ -966,7 +1068,8 @@ function emitNode(
     const layer = nullLayer(
       node.name,
       'gladoffice:group',
-      transformProperty(node, context),
+      // Its opacity is multiplied into the child layers.
+      transformProperty(node, context, { a: 0, k: 100 }),
       parent,
       context,
     )
@@ -977,7 +1080,7 @@ function emitNode(
     }
     return
   }
-  const layer = rootLayer(node, ++context.layerIndex, context)
+  const layer = rootLayer(node, ++context.layerIndex, context, groups)
   if (!layer) return
   if (hidden) layer.hd = true
   out.push(parent === undefined ? layer : { ...layer, parent })

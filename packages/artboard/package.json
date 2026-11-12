@@ -22,6 +22,7 @@
     "./thumbnail": "./src/thumbnail.ts",
     "./motion-showcase": "./src/animation/showcase/index.ts",
     "./video-encoder": "./src/export/video/encoder.ts",
+    "./hyperframes": "./src/export/hyperframes/import.ts",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {
@@ -33,6 +34,7 @@
   "dependencies": {
     "@chenglou/pretext": "1.0.0",
     "@gladoffice/ai-web": "*",
+    "@gladoffice/audio-core": "*",
     "@gladoffice/cutout": "*",
     "@gladoffice/docs": "*",
     "@gladoffice/picture-editor": "*",
@@ -49,6 +51,7 @@
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-artboard": "*",
     "@gladoffice/pptx-ops": "*",
+    "@gladoffice/scene3d-core": "*",
     "@gladoffice/templates": "*",
     "@gladoffice/ui": "*",
     "@phosphor-icons/core": "2.1.1",
@@ -61,12 +64,14 @@
     "modern-screenshot": "^4.7.0",
     "qrcode-generator": "^1.5.2",
     "svelte": "^5.57.1",
+    "three": "0.187.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
     "@tailwindcss/cli": "^4.3.0",
     "@testing-library/svelte": "^5.4.2",
+    "@types/three": "0.187.0",
     "jsdom": "^28.1.0",
     "postcss": "^8.5.6",
     "svelte-check": "^4.7.6",

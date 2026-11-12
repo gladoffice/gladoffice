@@ -3,6 +3,7 @@ import type { JSONContent } from '@tiptap/core'
 import { decodeText, encodeText } from '@gladoffice/platform'
 import { markdownToHtml } from '@gladoffice/markdown-docx'
 import {
+  encodeSource,
   importMarkdownFile,
   exportMarkdownFile,
   type MarkdownDiagnostic,
@@ -45,7 +46,7 @@ export function createTextFormatAdapter(format: 'txt' | 'html'): MarkdownSession
         const html = (await markdownToHtml(exported.markdown, ''))
           .replace('charset="utf-8"', `charset="${source.encoding}"`)
           .replace(/\r\n|\r|\n/g, source.newline)
-        return { ...exported, bytes: encodeText(html, source.encoding, source.bom) }
+        return { ...exported, bytes: encodeSource(html, source) }
       }
       if (document.attrs?.markdownId !== source.id)
         return { ok: false, diagnostics: [error('missing-metadata')] }
@@ -84,7 +85,7 @@ export function createTextFormatAdapter(format: 'txt' | 'html'): MarkdownSession
       if (diagnostics.some((item) => item.severity === 'error')) return { ok: false, diagnostics }
       return {
         ok: true,
-        bytes: encodeText(text, source.encoding, source.bom),
+        bytes: encodeSource(text, source),
         markdown: text,
         diagnostics,
       }

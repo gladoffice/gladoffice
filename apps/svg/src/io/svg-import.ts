@@ -1011,12 +1011,27 @@ function hoistDefinition(element: Element, context: ImportContext): void {
   context.definitions.push(element)
 }
 
+/**
+ * A group this editor wraps a bone-attached part in (docs/spec/svg-bones.md, Save and
+ * export). In the setup pose the wrappers of a part compose to the identity, so a file
+ * imported without its metadata drops them and keeps their content where it is drawn.
+ */
+function isBoneWrapper(element: Element): boolean {
+  return isSvgElement(element, 'g') && element.hasAttribute('data-gladoffice-bone')
+}
+
+/** The element's node, or the nodes inside a bone wrapper group. */
+function importElements(element: Element, style: StyleState, context: ImportContext): string[] {
+  if (isBoneWrapper(element)) return importChildren(element, style, context)
+  const id = importElement(element, style, context)
+  return id ? [id] : []
+}
+
 function importChildren(parent: Element, style: StyleState, context: ImportContext): string[] {
   const ids: string[] = []
   for (const child of Array.from(parent.children)) {
     if (isNonRenderingChild(child)) continue
-    const id = importElement(child, style, context)
-    if (id) ids.push(id)
+    ids.push(...importElements(child, style, context))
   }
   return ids
 }
@@ -1431,8 +1446,7 @@ export function importSvg(
     } else if (isPreservedHeadElement(child)) {
       preserveHeadElement(preservation, child)
     } else {
-      const id = importElement(child, rootStyle, context)
-      if (id) rootIds.push(id)
+      rootIds.push(...importElements(child, rootStyle, context))
     }
   }
 

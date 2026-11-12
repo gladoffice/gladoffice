@@ -1,12 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, test } from 'vitest'
-import {
-  ModelError,
-  loadModel,
-  modelStats,
-  saveModel,
-  triangles,
-} from '@gladoffice/scene3d-core/io'
+import { loadModel, modelStats, saveModel, triangles } from '@gladoffice/scene3d-core/io'
 
 /** a quad (two triangles) and a triangle on five vertices, 2 × 1 × 1 */
 const OBJ = `mtllib house.mtl
@@ -30,11 +24,5 @@ describe('3D model', () => {
       const again = await loadModel(await saveModel(object, format), `house.${format}`)
       expect(triangles(again.object)).toBe(3)
     }
-    const draco = { asset: { version: '2.0' }, extensionsRequired: ['KHR_draco_mesh_compression'] }
-    const error = await loadModel(new TextEncoder().encode(JSON.stringify(draco)), 'a.gltf').catch(
-      (e: unknown) => e,
-    )
-    expect(error).toBeInstanceOf(ModelError)
-    expect((error as ModelError).names).toEqual(['Draco'])
   })
 })

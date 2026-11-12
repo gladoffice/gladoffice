@@ -26,7 +26,7 @@ import { AnimationState, bindToUuids, retarget, SCENE_CLIP } from '../anim/model
 import { keyable } from '../anim/tracks'
 import type { AnimProperty, AnimationInfo } from '../anim/types'
 import { disposeObject } from '../io/dispose'
-import { loadModel } from '../io/load'
+import { loadModel, type LoadOptions } from '../io/load'
 import { triangles } from '../io/stats'
 import { openInto, saveDoc } from './file'
 import { COLOR, defaultMaterial, materialError, specOf, withSpec } from './material'
@@ -88,6 +88,9 @@ export const USAGE: Record<SceneOp['op'], string> = {
   clip: `{ op: 'clip', clip: '${SCENE_CLIP}' | clip id, name?, start?, end?, loop?, speed?, playing? } (the scene clip takes only name)`,
   clipRemove: "{ op: 'clipRemove', clip: clip id }",
   duration: "{ op: 'duration', seconds? (1 to 600), fps?: 24 | 25 | 30 | 60 }",
+  mesh: "{ op: 'mesh', id, part?: n (a model's mesh, from 0), edit?: { tool, params?, selection } } (an edit of the node's mesh; a primitive or recipe becomes a plain mesh first, in the same step)",
+  boolean:
+    "{ op: 'boolean', a: id, b: id, mode: 'union' | 'subtract' | 'intersect' } (a becomes one mesh: b joined to it, cut from it or intersected with it; b is removed)",
 }
 
 /** a rejected batch: the operation's index, the reason and the operation's usage */
@@ -109,6 +112,8 @@ export class SceneOpError extends Error {
 export interface SceneDocOptions {
   /** builds recipe nodes; by default `buildRecipe` of `./recipe`, loaded on first use */
   buildRecipe?: RecipeBuilder
+  /** `open`: a renderer for the file's KTX2 textures (`./io`'s `loadModel`) */
+  renderer?: LoadOptions['renderer']
 }
 
 interface Undo {
@@ -231,7 +236,7 @@ export class SceneDoc {
   /** a document from a glb, gltf, obj or stl file */
   static async open(bytes: Uint8Array, name: string, options?: SceneDocOptions): Promise<SceneDoc> {
     const doc = new SceneDoc(options)
-    await openInto(doc, bytes, name, doc.buildRecipe)
+    await openInto(doc, bytes, name, doc.buildRecipe, options?.renderer)
     return doc
   }
 
@@ -323,8 +328,11 @@ export class SceneDoc {
     return `a${n}`
   }
 
-  /** reads a model (glb, gltf, obj, stl) or a picture (png, jpeg, webp, gif) for `add` or `map` */
-  async addAsset(bytes: Uint8Array, name: string): Promise<string> {
+  /**
+   * reads a model (glb, gltf, obj, stl) or a picture (png, jpeg, webp, gif) for `add` or
+   * `map`; `options.renderer` transcodes a model's KTX2 textures
+   */
+  async addAsset(bytes: Uint8Array, name: string, options: LoadOptions = {}): Promise<string> {
     const ext = extension(name)
     let asset: Asset
     if (PICTURES[ext]) {
@@ -339,7 +347,7 @@ export class SceneDoc {
       texture.needsUpdate = true
       asset = { kind: 'picture', texture }
     } else if (MODEL_EXTENSIONS.includes(ext)) {
-      const { object, animations } = await loadModel(bytes, name)
+      const { object, animations } = await loadModel(bytes, name, options)
       object.traverse((o) => {
         delete o.userData.gd
         delete o.userData.gladoffice
@@ -569,9 +577,19 @@ export class SceneDoc {
       case 'clipRemove':
       case 'duration':
         return { ...this.anim.run(op), animation: true }
+      case 'mesh':
+      case 'boolean':
+        return this.modelling(op)
       default:
         return fail(`unknown operation "${String((op as { op?: unknown }).op)}"`)
     }
+  }
+
+  /** `mesh` and `boolean` (Phase 2: modelling): their module loads on first use */
+  private async modelling(op: Extract<SceneOp, { op: 'mesh' | 'boolean' }>): Promise<Ran> {
+    const { booleanOp, meshOp } = await import('./mesh-node')
+    const need = (id: unknown) => this.need(id)
+    return op.op === 'mesh' ? meshOp(need, op) : booleanOp(need, op)
   }
 
   /** `ran` (the change `op` made) with the keys auto key sets at `time`, or null for none */

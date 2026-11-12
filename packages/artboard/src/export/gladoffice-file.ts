@@ -51,6 +51,7 @@ import { isViewBox } from '../utils/generated'
 import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 import { isEasingId } from '../animation/easing'
 import { refreshEmbed } from '../embed/embed'
+import { model3dProblem, sanitizeModel3d } from '../model3d/glad'
 import { sanitizeAudio, validTime } from '../video/model'
 import { isEffectSound } from '../sound/sounds'
 import {
@@ -134,6 +135,7 @@ function elementProblem(el: unknown, depth = 0): string | null {
     if (!EMBED_KINDS.has(e.kind)) return 'has no known kind'
     return typeof e.code === 'string' ? null : 'has no embed code'
   }
+  if (e.type === 'model3d') return model3dProblem(e)
   if (e.type === 'form')
     return FORM_KINDS.has(e.control) && typeof e.label === 'string'
       ? null
@@ -461,6 +463,7 @@ const EFFECTS = new Set([
   'wiggle',
   'shake',
   'glow-up',
+  'keyframes',
 ])
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])
@@ -1172,6 +1175,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'chart') sanitizeChart(el)
       if (el.type === 'media') sanitizeMedia(el)
       if (el.type === 'embed') sanitizeEmbed(el)
+      if (el.type === 'model3d') sanitizeModel3d(el)
       if (el.type === 'form') sanitizeForm(el)
       const e = el as unknown as Record<string, unknown>
       if (e.master !== undefined && typeof e.master !== 'boolean') delete e.master

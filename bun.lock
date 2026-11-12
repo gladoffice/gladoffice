@@ -92,7 +92,9 @@
         "katex": "^0.18.2",
         "marked": "^17.0.6",
         "modern-screenshot": "^4.7.0",
+        "smol-toml": "1.9.1",
         "svelte": "^5.57.2",
+        "yaml": "2.9.1",
         "zod": "^4.6.7",
       },
       "devDependencies": {
@@ -246,6 +248,29 @@
         "vitest": "^4.1.12",
       },
     },
+    "apps/scene3d": {
+      "name": "@gladoffice/scene3d",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+        "@gladoffice/model-library": "*",
+        "@gladoffice/platform": "*",
+        "@gladoffice/scene3d-core": "*",
+        "@gladoffice/ui": "*",
+        "@gladoffice/viewer-video": "*",
+        "lucide": "^1.48.0",
+        "svelte": "^5.57.2",
+        "three": "0.187.0",
+      },
+      "devDependencies": {
+        "@sveltejs/vite-plugin-svelte": "^6.2.4",
+        "jsdom": "^30.1.2",
+        "svelte-check": "^4.7.6",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.1",
+        "vitest": "^4.1.12",
+      },
+    },
     "apps/sheets": {
       "name": "@gladoffice/sheets",
       "version": "0.1.0",
@@ -346,6 +371,7 @@
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
         "fflate": "^0.8.3",
+        "polygon-clipping": "^0.15.7",
         "svelte": "^5.57.2",
       },
       "devDependencies": {
@@ -377,6 +403,7 @@
         "@gladoffice/picture-editor": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-engine": "*",
+        "@gladoffice/scene3d": "*",
         "@gladoffice/stylepick": "*",
         "@gladoffice/svg": "*",
         "@gladoffice/templates": "*",
@@ -385,6 +412,7 @@
         "@gladoffice/viewer-calendar": "*",
         "@gladoffice/viewer-email": "*",
         "@gladoffice/viewer-font": "*",
+        "@gladoffice/viewer-hex": "*",
         "@gladoffice/viewer-model": "*",
         "@gladoffice/viewer-notebook": "*",
         "@gladoffice/viewer-video": "*",
@@ -447,6 +475,7 @@
       "dependencies": {
         "@chenglou/pretext": "1.0.0",
         "@gladoffice/ai-web": "*",
+        "@gladoffice/audio-core": "*",
         "@gladoffice/cutout": "*",
         "@gladoffice/docs": "*",
         "@gladoffice/docx-engine": "*",
@@ -463,6 +492,7 @@
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-artboard": "*",
         "@gladoffice/pptx-ops": "*",
+        "@gladoffice/scene3d-core": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/ui": "*",
         "@phosphor-icons/core": "2.1.1",
@@ -475,12 +505,14 @@
         "modern-screenshot": "^4.7.0",
         "qrcode-generator": "^1.5.2",
         "svelte": "^5.57.1",
+        "three": "0.187.0",
         "zod": "^4.6.7",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "@tailwindcss/cli": "^4.3.0",
         "@testing-library/svelte": "^5.4.2",
+        "@types/three": "0.187.0",
         "jsdom": "^28.1.0",
         "postcss": "^8.5.6",
         "svelte-check": "^4.7.6",
@@ -835,6 +867,7 @@
       "name": "@gladoffice/picture-editor",
       "version": "0.1.0",
       "dependencies": {
+        "@embedpdf/pdfium": "^2.15.1",
         "@gladoffice/cutout": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
@@ -842,7 +875,9 @@
         "@gladoffice/ui": "*",
         "@jsquash/avif": "2.1.1",
         "ag-psd": "34.1.0",
+        "fflate": "^0.8.3",
         "gifenc": "1.0.3",
+        "gifuct-js": "2.1.2",
         "svelte": "^5.57.1",
         "utif2": "4.1.0",
       },
@@ -1062,7 +1097,6 @@
       "dependencies": {
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
-        "@gladoffice/ui": "*",
         "@gladoffice/viewer-kit": "*",
         "fflate": "^0.8.3",
         "svelte": "^5.57.1",
@@ -1085,9 +1119,7 @@
         "@gladoffice/i18n": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/platform": "*",
-        "@gladoffice/ui": "*",
         "@gladoffice/viewer-kit": "*",
-        "@pdf-lib/fontkit": "^1.1.1",
         "cfb": "^1.2.2",
         "dompurify": "^3.4.17",
         "pdf-lib": "^1.17.1",
@@ -1123,6 +1155,25 @@
         "vite": "^7.3.7",
         "vitest": "^4.1.12",
         "woff2-encoder": "2.0.0",
+      },
+    },
+    "packages/viewer-hex": {
+      "name": "@gladoffice/viewer-hex",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
+        "@gladoffice/viewer-kit": "*",
+        "svelte": "^5.57.1",
+      },
+      "devDependencies": {
+        "@sveltejs/vite-plugin-svelte": "^6.2.4",
+        "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
+        "svelte-check": "^4.7.6",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.7",
+        "vitest": "^4.1.12",
       },
     },
     "packages/viewer-kit": {
@@ -1171,7 +1222,6 @@
       "dependencies": {
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
-        "@gladoffice/ui": "*",
         "@gladoffice/viewer-email": "*",
         "@gladoffice/viewer-kit": "*",
         "@lezer/common": "^1.5.2",
@@ -1219,6 +1269,7 @@
       "name": "@gladoffice/xlsx-gateway",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/platform": "*",
         "@noble/hashes": "^2.0.1",
         "buffer": "^6.0.3",
         "jszip": "^3.10.1",
@@ -1626,6 +1677,8 @@
 
     "@gladoffice/pptx-render": ["@gladoffice/pptx-render@workspace:packages/pptx-render"],
 
+    "@gladoffice/scene3d": ["@gladoffice/scene3d@workspace:apps/scene3d"],
+
     "@gladoffice/scene3d-core": ["@gladoffice/scene3d-core@workspace:packages/scene3d-core"],
 
     "@gladoffice/sheets": ["@gladoffice/sheets@workspace:apps/sheets"],
@@ -1647,6 +1700,8 @@
     "@gladoffice/viewer-email": ["@gladoffice/viewer-email@workspace:packages/viewer-email"],
 
     "@gladoffice/viewer-font": ["@gladoffice/viewer-font@workspace:packages/viewer-font"],
+
+    "@gladoffice/viewer-hex": ["@gladoffice/viewer-hex@workspace:packages/viewer-hex"],
 
     "@gladoffice/viewer-kit": ["@gladoffice/viewer-kit@workspace:packages/viewer-kit"],
 
@@ -3006,6 +3061,8 @@
 
     "gifenc": ["gifenc@1.0.3", "", {}, "sha512-xdr6AdrfGBcfzncONUOlXMBuc5wJDtOueE3c5rdG0oNgtINLD+f2iFZltrBRZYzACRbKr+mSVU/x98zv2u3jmw=="],
 
+    "gifuct-js": ["gifuct-js@2.1.2", "", { "dependencies": { "js-binary-schema-parser": "^2.0.3" } }, "sha512-rI2asw77u0mGgwhV3qA+OEgYqaDn5UNqgs+Bx0FGwSpuqfYn+Ir6RQY5ENNQ8SbIiG/m5gVa7CD5RriO4f4Lsg=="],
+
     "github-slugger": ["github-slugger@2.0.0", "", {}, "sha512-IaOQ9puYtjrkq7Y0Ygl9KDZnrf/aiUJYUpVf89y8kyaxbRG7Y1SrX/jaumrv81vc61+kiMempujsM3Yw7w5qcw=="],
 
     "gladoffice": ["gladoffice@workspace:packages/cli"],
@@ -3135,6 +3192,8 @@
     "jose": ["jose@6.2.12", "", {}, "sha512-9NiFmJEex0sy2Dk58j2UGBSHgUs2ypF9eZSu4L6vjOX3Dp96Sw1F3uL+H+D1sx02jZZdzUT0HgvCy59CuvXcWw=="],
 
     "jpeg-js": ["jpeg-js@0.4.4", "", {}, "sha512-WZzeDOEtTOBK4Mdsar0IqEU5sMr3vSV2RqkAIzUEV2BHnUfKGyswWFPFwK5EeDo93K3FohSHbLAjj0s1Wzd+dg=="],
+
+    "js-binary-schema-parser": ["js-binary-schema-parser@2.0.3", "", {}, "sha512-xezGJmOb4lk/M1ZZLTR/jaBHQ4gG/lqQnJqdIv4721DMggsa1bDVlHXNeHYogaIEHD9vCRv0fcL4hMA+Coarkg=="],
 
     "js-library-detector": ["js-library-detector@6.7.0", "", {}, "sha512-c80Qupofp43y4cJ7+8TTDN/AsDwLi5oOm/plBrWI+iQt485vKXCco+yVmOwEgdo9VOdsYTuV0UlTeetVPTriXA=="],
 
@@ -3430,6 +3489,8 @@
 
     "points-on-path": ["points-on-path@0.2.1", "", { "dependencies": { "path-data-parser": "0.1.0", "points-on-curve": "0.2.0" } }, "sha512-25ClnWWuw7JbWZcgqY/gJ4FQWadKxGWk+3kR/7kD0tCaDtPPMj7oHu2ToLaVhfpnHrZzYby2w6tUA0eOIuUg8g=="],
 
+    "polygon-clipping": ["polygon-clipping@0.15.7", "", { "dependencies": { "robust-predicates": "^3.0.2", "splaytree": "^3.1.0" } }, "sha512-nhfdr83ECBg6xtqOAJab1tbksbBAOMUltN60bU+llHVOL0e5Onm1WpAXXWXVB39L8AJFssoIhEVuy/S90MmotA=="],
+
     "postcss": ["postcss@8.5.32", "", { "dependencies": { "nanoid": "^3.3.20", "picocolors": "^1.1.1", "source-map-js": "^1.2.2" } }, "sha512-LJlKCCAUFKOuZxipUdYw1NzIITEsPcgyOG9LkvRJvuKj/bRzbuRY0ARXvL0pWGpsZvn8jku+LMep2eU0seHp8g=="],
 
     "postcss-load-config": ["postcss-load-config@3.1.4", "", { "dependencies": { "lilconfig": "^2.0.5", "yaml": "^1.10.2" }, "peerDependencies": { "postcss": ">=8.0.9", "ts-node": ">=9.0.0" }, "optionalPeers": ["postcss", "ts-node"] }, "sha512-6DiM4E7v4coTE4uzA8U//WhtPwyhiim3eyjEMFCnUpzbrkK9wJHgKDT2mR+HbtSrd/NubVaYTOpSpjUl8NQeRg=="],
@@ -3637,6 +3698,8 @@
     "space-separated-tokens": ["space-separated-tokens@2.0.2", "", {}, "sha512-PEGlAwrG8yXGXRjW32fGbg66JAlOAwbObuqVoJpv/mRgoWDQfgH1wDPvtzWyUSNAXBGSk8h755YDbbcEy3SH2Q=="],
 
     "speedline-core": ["speedline-core@1.4.3", "", { "dependencies": { "@types/node": "*", "image-ssim": "^0.2.0", "jpeg-js": "^0.4.1" } }, "sha512-DI7/OuAUD+GMpR6dmu8lliO2Wg5zfeh+/xsdyJZCzd8o5JgFUjCeLsBDuZjIQJdwXS3J0L/uZYrELKYqx+PXog=="],
+
+    "splaytree": ["splaytree@3.2.3", "", {}, "sha512-7OXrNWzy6CK+r7Ch9OLPBDTKfB6XlWHjX4P0RU5B3IgFuWPeYN0XtRtlexGRjgbQxpfaUve6jTAwBGWuGntz/w=="],
 
     "stackback": ["stackback@0.0.2", "", {}, "sha512-1XMJE5fQo1jGH6Y/7ebnwPOBEkIEnT4QF32d5R1+VXdXveM0IBMJt8zfaxX1P3QhVwrYe+576+jkANtSS2mBbw=="],
 
@@ -3962,6 +4025,8 @@
 
     "@gladoffice/music-library/jsdom": ["jsdom@30.1.2", "", { "dependencies": { "@asamuzakjp/css-color": "^7.1.3", "@asamuzakjp/dom-selector": "^9.2.4", "@bramus/specificity": "^2.4.2", "@csstools/css-syntax-patches-for-csstree": "^1.1.15", "@exodus/bytes": "^1.16.0", "css-tree": "^3.2.1", "data-urls": "^8.0.0", "decimal.js": "^10.6.0", "html-encoding-sniffer": "^7.0.0", "is-potential-custom-element-name": "^1.0.1", "lru-cache": "^11.5.3", "parse5": "^8.0.1", "saxes": "^6.0.0", "tough-cookie": "^6.0.2", "undici": "^8.11.2", "w3c-xmlserializer": "^6.0.0", "webidl-conversions": "^8.0.1", "whatwg-mimetype": "^5.0.0", "whatwg-url": "^17.2.0", "xml-name-validator": "^5.0.0" }, "peerDependencies": { "canvas": "^3.2.3" }, "optionalPeers": ["canvas"] }, "sha512-0FFE/jE1rppmVfUrJUgxqXjcwolZYIGtAgj1pTussMhNZxIxi7W/PvfWaMNroGi2B36X1IKHbexpZ9DhkoOPiQ=="],
 
+    "@gladoffice/scene3d/jsdom": ["jsdom@30.1.2", "", { "dependencies": { "@asamuzakjp/css-color": "^7.1.3", "@asamuzakjp/dom-selector": "^9.2.4", "@bramus/specificity": "^2.4.2", "@csstools/css-syntax-patches-for-csstree": "^1.1.15", "@exodus/bytes": "^1.16.0", "css-tree": "^3.2.1", "data-urls": "^8.0.0", "decimal.js": "^10.6.0", "html-encoding-sniffer": "^7.0.0", "is-potential-custom-element-name": "^1.0.1", "lru-cache": "^11.5.3", "parse5": "^8.0.1", "saxes": "^6.0.0", "tough-cookie": "^6.0.2", "undici": "^8.11.2", "w3c-xmlserializer": "^6.0.0", "webidl-conversions": "^8.0.1", "whatwg-mimetype": "^5.0.0", "whatwg-url": "^17.2.0", "xml-name-validator": "^5.0.0" }, "peerDependencies": { "canvas": "^3.2.3" }, "optionalPeers": ["canvas"] }, "sha512-0FFE/jE1rppmVfUrJUgxqXjcwolZYIGtAgj1pTussMhNZxIxi7W/PvfWaMNroGi2B36X1IKHbexpZ9DhkoOPiQ=="],
+
     "@gladoffice/svg/jsdom": ["jsdom@30.1.2", "", { "dependencies": { "@asamuzakjp/css-color": "^7.1.3", "@asamuzakjp/dom-selector": "^9.2.4", "@bramus/specificity": "^2.4.2", "@csstools/css-syntax-patches-for-csstree": "^1.1.15", "@exodus/bytes": "^1.16.0", "css-tree": "^3.2.1", "data-urls": "^8.0.0", "decimal.js": "^10.6.0", "html-encoding-sniffer": "^7.0.0", "is-potential-custom-element-name": "^1.0.1", "lru-cache": "^11.5.3", "parse5": "^8.0.1", "saxes": "^6.0.0", "tough-cookie": "^6.0.2", "undici": "^8.11.2", "w3c-xmlserializer": "^6.0.0", "webidl-conversions": "^8.0.1", "whatwg-mimetype": "^5.0.0", "whatwg-url": "^17.2.0", "xml-name-validator": "^5.0.0" }, "peerDependencies": { "canvas": "^3.2.3" }, "optionalPeers": ["canvas"] }, "sha512-0FFE/jE1rppmVfUrJUgxqXjcwolZYIGtAgj1pTussMhNZxIxi7W/PvfWaMNroGi2B36X1IKHbexpZ9DhkoOPiQ=="],
 
     "@griffel/core/tslib": ["tslib@2.8.1", "", {}, "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="],
@@ -4196,6 +4261,16 @@
 
     "@gladoffice/music/jsdom/whatwg-url": ["whatwg-url@17.2.0", "", { "dependencies": { "@exodus/bytes": "^1.16.0", "tr46": "^7.0.0", "webidl-conversions": "^8.0.1" } }, "sha512-IhLIHNcBrzIixC5XXsbr4DxdjajyA5vQ5RwGZMtrUp+GbtE5Nrsge9QKau7jXrC0aTXLYGV0xiW7Tb4YS2aomw=="],
 
+    "@gladoffice/scene3d/jsdom/@asamuzakjp/dom-selector": ["@asamuzakjp/dom-selector@9.2.4", "", { "dependencies": { "bidi-js": "^1.1.0", "css-tree": "^3.2.1", "is-potential-custom-element-name": "^1.0.1", "lru-cache": "^11.5.3" } }, "sha512-YnVzxDxLaqL0t7Q4wfcgHZjg55Wm6y5EaO7Bhu3q9J7wq/8iw3PhsnWiOQhYekx4VexnbkgWpTT6n+QIV7kczw=="],
+
+    "@gladoffice/scene3d/jsdom/data-urls": ["data-urls@8.0.0", "", { "dependencies": { "whatwg-mimetype": "^5.0.0", "whatwg-url": "^17.1.2" } }, "sha512-JQUCCK+/CAGbGGx618PlFZMXH81Jtj7t73CHv9dd/zVWvxgGT2zLFRjnKb+Ng46GIwcy+f7f88qd4duqllK+WQ=="],
+
+    "@gladoffice/scene3d/jsdom/html-encoding-sniffer": ["html-encoding-sniffer@7.0.0", "", { "dependencies": { "@exodus/bytes": "^1.15.1" } }, "sha512-UikN5yr7xsCDAq87Or5or0PAlD3HJJOKVzM05az588WnpDJ4Ux7a2A53Qi6gofGg2/EtvF/H4hCi/TXfCW4Y6w=="],
+
+    "@gladoffice/scene3d/jsdom/w3c-xmlserializer": ["w3c-xmlserializer@6.0.0", "", { "dependencies": { "xml-name-validator": "^5.0.0" } }, "sha512-4Nsy8K5Tr6SPDH9jhKJOHf7ChDrc1zufZTVSF7x72hwuEXBqxqk9G6cK+K2NRUtB3iELRJqjXb4JPDMBjMTl2Q=="],
+
+    "@gladoffice/scene3d/jsdom/whatwg-url": ["whatwg-url@17.2.0", "", { "dependencies": { "@exodus/bytes": "^1.16.0", "tr46": "^7.0.0", "webidl-conversions": "^8.0.1" } }, "sha512-IhLIHNcBrzIixC5XXsbr4DxdjajyA5vQ5RwGZMtrUp+GbtE5Nrsge9QKau7jXrC0aTXLYGV0xiW7Tb4YS2aomw=="],
+
     "@gladoffice/svg/jsdom/@asamuzakjp/dom-selector": ["@asamuzakjp/dom-selector@9.2.4", "", { "dependencies": { "bidi-js": "^1.1.0", "css-tree": "^3.2.1", "is-potential-custom-element-name": "^1.0.1", "lru-cache": "^11.5.3" } }, "sha512-YnVzxDxLaqL0t7Q4wfcgHZjg55Wm6y5EaO7Bhu3q9J7wq/8iw3PhsnWiOQhYekx4VexnbkgWpTT6n+QIV7kczw=="],
 
     "@gladoffice/svg/jsdom/data-urls": ["data-urls@8.0.0", "", { "dependencies": { "whatwg-mimetype": "^5.0.0", "whatwg-url": "^17.1.2" } }, "sha512-JQUCCK+/CAGbGGx618PlFZMXH81Jtj7t73CHv9dd/zVWvxgGT2zLFRjnKb+Ng46GIwcy+f7f88qd4duqllK+WQ=="],
@@ -4377,6 +4452,8 @@
     "@gladoffice/music-library/jsdom/whatwg-url/tr46": ["tr46@7.0.0", "", { "dependencies": { "punycode": "^2.3.1" } }, "sha512-BcDSDW+SIGWVOns1Zm6Yg91q9AEj7eaID0QDY9oIqJD1A8dscNwMcl9Sms2DeuWCNov1X0/oXanHGYQBSLwZsg=="],
 
     "@gladoffice/music/jsdom/whatwg-url/tr46": ["tr46@7.0.0", "", { "dependencies": { "punycode": "^2.3.1" } }, "sha512-BcDSDW+SIGWVOns1Zm6Yg91q9AEj7eaID0QDY9oIqJD1A8dscNwMcl9Sms2DeuWCNov1X0/oXanHGYQBSLwZsg=="],
+
+    "@gladoffice/scene3d/jsdom/whatwg-url/tr46": ["tr46@7.0.0", "", { "dependencies": { "punycode": "^2.3.1" } }, "sha512-BcDSDW+SIGWVOns1Zm6Yg91q9AEj7eaID0QDY9oIqJD1A8dscNwMcl9Sms2DeuWCNov1X0/oXanHGYQBSLwZsg=="],
 
     "@gladoffice/svg/jsdom/whatwg-url/tr46": ["tr46@7.0.0", "", { "dependencies": { "punycode": "^2.3.1" } }, "sha512-BcDSDW+SIGWVOns1Zm6Yg91q9AEj7eaID0QDY9oIqJD1A8dscNwMcl9Sms2DeuWCNov1X0/oXanHGYQBSLwZsg=="],
 

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
   checkModuleGraph,
+  codeConvertErrors,
   converterErrors,
   DOCS_FIRST_OPEN_BROTLI,
   fontStylesheetErrors,
@@ -18,6 +19,8 @@ import {
   pictureLibraryErrors,
   pictureFormatChecks,
   pictureLazyErrors,
+  slidesConversionErrors,
+  pdfPictureDecoderErrors,
   pictureFirstOpen,
   pictureEditorChecks,
   PICTURE_FIRST_OPEN_BROTLI,
@@ -44,6 +47,9 @@ import {
   musicLibraryErrors,
   viewerChecks,
   VIEWER_FIRST_OPEN_BROTLI,
+  decoderErrors,
+  model3dLazyErrors,
+  videoFirstOpenErrors,
 } from '../check-web-build.mjs'
 import { LIBRARY_BUDGETS } from '../../packages/music-library/scripts/budgets.mjs'
 import { CATALOGUE_BUDGETS } from '../../packages/templates/scripts/catalog-files.mjs'
@@ -90,6 +96,16 @@ test('the SVG editor stays out of the initial shell', () => {
     assert.match(checkModuleGraph(report([id])).join(), /entered the initial shell/, id)
   // a first open of at most 12 requests until measured (svg-editor.md, Shell)
   assert.equal(FIRST_OPEN_REQUESTS.svg, 12)
+})
+
+test('the HyperFrames import loads only when a composition is opened', () => {
+  // video.md, 5 (Import): the shell's sniff is in the initial shell, the import is not
+  assert.deepEqual(checkModuleGraph(report(['/repo/apps/web/src/hyperframes.ts'])), [])
+  for (const id of [
+    '/repo/packages/artboard/src/export/hyperframes/import.ts',
+    'C:\\repo\\packages\\artboard\\src\\export\\hyperframes\\read.ts',
+  ])
+    assert.match(checkModuleGraph(report([id])).join(), /entered the initial shell/, id)
 })
 
 test('Sheets first open stays within its Brotli budget', () => {
@@ -901,20 +917,32 @@ test("the picture formats stay out of the picture editor's first open", () => {
         '/r/node_modules/utif2/UTIF.js',
       ],
       'worker:assets/avif.worker.js': ['/r/packages/picture-editor/src/formats/avif.worker.ts'],
+      'assets/gif-frames.js': [
+        '/r/packages/picture-editor/src/formats/gif-frames.ts',
+        '/r/node_modules/gifuct-js/lib/index.js',
+      ],
+      'assets/pdfium.js': ['/r/node_modules/@embedpdf/pdfium/dist/index.browser.js'],
     },
     sizes: [
       { file: 'assets/tiff.js', brotli: 9000 },
       { file: 'assets/avif.worker.js', brotli: 4000 },
       { file: 'assets/avif_enc-x.wasm', brotli: 1_000_000 },
+      { file: 'assets/gif-frames.js', brotli: 3000 },
     ],
     initialJavaScript: [],
     firstOpen: { picture: ['assets/picture.js'] },
   }
   const ok = pictureFormatChecks(report)
   assert.deepEqual(ok.errors, [])
-  assert.deepEqual(ok.sizes, { tiff: 9000, avif: 4000, 'avif wasm': 1_000_000 })
+  assert.deepEqual(ok.sizes, { tiff: 9000, avif: 4000, 'avif wasm': 1_000_000, 'gif-frames': 3000 })
   report.firstOpen.picture.push('assets/tiff.js')
   assert.match(pictureFormatChecks(report).errors.join(), /first open: .*formats\/tiff\.ts/)
+  // the GIF frame reader and the PDF renderer are formats too
+  report.firstOpen.picture.push('assets/gif-frames.js')
+  report.initialJavaScript.push({ file: 'assets/pdfium.js' })
+  const errors = pictureFormatChecks(report).errors.join()
+  assert.match(errors, /first open: .*formats\/gif-frames\.ts/)
+  assert.match(errors, /initial shell: .*@embedpdf\/pdfium/)
 })
 
 test("the library browser stays out of the picture editor's first open", () => {
@@ -1021,6 +1049,48 @@ const viewerReport = () => ({
     'assets/audio.js': ['/r/apps/audio/src/index.ts', '/r/packages/audio-core/src/wav.ts'],
     'assets/mp3.js': ['/r/packages/audio-core/src/encoders/mp3.ts'],
     'assets/pdf-lib.js': ['/r/node_modules/pdf-lib/es/index.js'],
+    'assets/three.js': [
+      '/r/node_modules/three/src/Three.Core.js',
+      '/r/packages/scene3d-core/src/view/scene-view.ts',
+      '/r/packages/scene3d-core/src/io/load.ts',
+    ],
+    'assets/scene3d.js': [
+      '/r/apps/scene3d/src/index.ts',
+      '/r/packages/scene3d-core/src/doc/index.ts',
+      '/r/packages/scene3d-core/src/recipe/index.ts',
+    ],
+    'assets/csg.js': ['/r/node_modules/three-bvh-csg/src/index.js'],
+    'assets/obj.js': ['/r/node_modules/three/examples/jsm/exporters/OBJExporter.js'],
+    'assets/library.js': [
+      '/r/apps/scene3d/src/library/browser.ts',
+      '/r/packages/model-library/catalogue.json',
+    ],
+    'assets/render.js': [
+      '/r/apps/scene3d/src/render/dialog.ts',
+      '/r/packages/scene3d-core/src/render/index.ts',
+    ],
+    'assets/gallery.js': ['/r/packages/scene3d-core/src/recipe/gallery/table.json'],
+    'assets/viewer-agent.js': ['/r/packages/viewer-kit/src/agent.ts'],
+    'assets/archive-reader.js': ['/r/packages/viewer-archive/src/reader.ts'],
+    'assets/ebook-reader.js': ['/r/packages/ebook/src/reader.ts'],
+    'assets/timeline.js': [
+      '/r/apps/scene3d/src/timeline/index.ts',
+      '/r/packages/scene3d-core/src/anim/player.ts',
+    ],
+    'assets/anim.js': ['/r/packages/scene3d-core/src/anim/index.ts'],
+    'assets/video3d.js': ['/r/apps/scene3d/src/video/dialog.ts'],
+    'assets/editmode.js': ['/r/apps/scene3d/src/editmode/index.ts'],
+    'assets/mesh.js': ['/r/packages/scene3d-core/src/mesh/edit.ts'],
+    'assets/agent.js': ['/r/packages/scene3d-core/src/agent/surface.ts'],
+    'assets/anim-model.js': ['/r/packages/scene3d-core/src/anim/model.ts'],
+    'assets/video-export.js': [
+      '/r/apps/scene3d/src/video/dialog.ts',
+      '/r/packages/viewer-video/src/formats.ts',
+    ],
+    'assets/gifenc.js': [
+      '/r/packages/viewer-video/src/gif.ts',
+      '/r/node_modules/gifenc/dist/gifenc.esm.js',
+    ],
   },
   sizes: [
     { file: 'assets/kit.js', brotli: 8 * 1024 },
@@ -1029,6 +1099,8 @@ const viewerReport = () => ({
     { file: 'assets/model.js', brotli: 240 * 1024 },
     { file: 'assets/video.js', brotli: 20 * 1024 },
     { file: 'assets/audio.js', brotli: 140 * 1024 },
+    { file: 'assets/three.js', brotli: 150 * 1024 },
+    { file: 'assets/scene3d.js', brotli: 100 * 1024 },
   ],
   initialJavaScript: [{ file: 'assets/index.js' }],
   firstOpen: {
@@ -1038,7 +1110,7 @@ const viewerReport = () => ({
     model: ['assets/kit.js', 'assets/model.js'],
     video: ['assets/kit.js', 'assets/video.js'],
     audio: ['assets/audio.js'],
-    scene3d: ['assets/model.js', 'assets/scene3d-doc.js', 'assets/gizmo.js'],
+    scene3d: ['assets/three.js', 'assets/scene3d.js'],
   },
 })
 
@@ -1052,6 +1124,7 @@ test('the viewers and Audio stay out of the shell and every other first open', (
     model: 240 * 1024,
     video: 20 * 1024,
     audio: 140 * 1024,
+    scene3d: 250 * 1024,
   })
   // the EPUB export Docs and Code & Text load on use is never in their first open
   for (const [kind, file, found] of [
@@ -1060,11 +1133,50 @@ test('the viewers and Audio stay out of the shell and every other first open', (
     ['docs', 'assets/kit.js', /docs's first open: .*viewer-kit/],
     ['video', 'assets/model.js', /video's first open: .*viewer-model/],
     ['ebook', 'assets/audio.js', /ebook's first open: .*apps\/audio/],
+    // the 3D editor shares only three.js and core's ./io and ./view (scene3d.md, Budgets)
+    ['initial', 'assets/scene3d.js', /initial shell: .*apps\/scene3d/],
+    ['initial', 'assets/three.js', /initial shell: .*three/],
+    ['docs', 'assets/three.js', /docs's first open: .*three/],
+    ['model', 'assets/scene3d.js', /model's first open: .*scene3d-core\/src\/doc/],
+    ['scene3d', 'assets/kit.js', /scene3d's first open: .*viewer-kit/],
+    ['scene3d', 'assets/model.js', /scene3d's first open: .*viewer-model/],
   ]) {
     const broken = viewerReport()
     if (kind === 'initial') broken.initialJavaScript.push({ file })
     else broken.firstOpen[kind].push(file)
     assert.match(viewerChecks(broken).errors.join('\n'), found, `${file} in ${kind}`)
+  }
+})
+
+test("the 3D editor's timeline, video, library, edit mode, render, player, agent, mesh and CSG stay out of its first open", () => {
+  for (const [file, found] of [
+    ['assets/timeline.js', /apps\/scene3d\/src\/timeline\//],
+    ['assets/anim.js', /scene3d-core\/src\/anim\/index\.ts/],
+    ['assets/video3d.js', /apps\/scene3d\/src\/video\//],
+    ['assets/editmode.js', /apps\/scene3d\/src\/editmode\//],
+    ['assets/mesh.js', /scene3d-core\/src\/mesh\//],
+    ['assets/agent.js', /scene3d-core\/src\/agent\//],
+    ['assets/library.js', /apps\/scene3d\/src\/library\//],
+    ['assets/render.js', /scene3d-core\/src\/render\//],
+    ['assets/csg.js', /three-bvh-csg/],
+  ]) {
+    const broken = viewerReport()
+    broken.firstOpen.scene3d.push(file)
+    assert.match(
+      viewerChecks(broken).errors.join('\n'),
+      new RegExp(`loaded on use entered scene3d's first open: .*${found.source}`),
+      file,
+    )
+  }
+  // the document's own animation model loads with it
+  const ok = viewerReport()
+  ok.firstOpen.scene3d.push('assets/anim-model.js')
+  assert.deepEqual(viewerChecks(ok).errors, [])
+  // and none of it in the 3D viewer's first open
+  for (const file of ['assets/timeline.js', 'assets/agent.js', 'assets/mesh.js']) {
+    const broken = viewerReport()
+    broken.firstOpen.model.push(file)
+    assert.match(viewerChecks(broken).errors.join('\n'), /model's first open/, file)
   }
 })
 
@@ -1079,6 +1191,18 @@ test("a viewer's lazy parts stay out of its first open", () => {
     ['video', 'assets/mux.js', /mediabunny/],
     ['audio', 'assets/mp3.js', /encoders\/mp3\.ts/],
     ['archive', 'assets/pdf-lib.js', /pdf-lib/],
+    ['scene3d', 'assets/csg.js', /three-bvh-csg/],
+    ['scene3d', 'assets/obj.js', /exporters\/OBJExporter/],
+    ['scene3d', 'assets/library.js', /library\/browser\.ts/],
+    ['scene3d', 'assets/render.js', /render\/dialog\.ts/],
+    ['scene3d', 'assets/gallery.js', /recipe\/gallery\//],
+    // the agent surface and the readers load with the first agent call (viewers.md, AI)
+    ['video', 'assets/viewer-agent.js', /viewer-kit\/src\/agent\.ts/],
+    ['archive', 'assets/archive-reader.js', /viewer-archive\/src\/reader\.ts/],
+    ['ebook', 'assets/ebook-reader.js', /ebook\/src\/reader\.ts/],
+    ['scene3d', 'assets/video-export.js', /video\/dialog\.ts/],
+    ['scene3d', 'assets/mux.js', /mediabunny/],
+    ['scene3d', 'assets/gifenc.js', /viewer-video\/src\/gif\.ts/],
   ]) {
     const broken = viewerReport()
     broken.firstOpen[kind].push(file)
@@ -1090,18 +1214,62 @@ test("a viewer's lazy parts stay out of its first open", () => {
   }
 })
 
+test('the glTF decoders stay out of every first open and the shell', () => {
+  const decoders = () => {
+    const report = viewerReport()
+    report.modules['assets/decoders.js'] = ['/r/packages/scene3d-core/src/io/decoders.ts']
+    report.modules['assets/DRACOLoader.js'] = [
+      '/r/node_modules/three/examples/jsm/loaders/DRACOLoader.js',
+    ]
+    report.modules['assets/KTX2Loader.js'] = [
+      '/r/node_modules/three/examples/jsm/loaders/KTX2Loader.js',
+      '/r/node_modules/three/examples/jsm/libs/zstddec.module.js',
+    ]
+    report.modules['assets/meshopt_decoder.module.js'] = [
+      '/r/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js',
+    ]
+    return report
+  }
+  // loaded on use: nowhere in a first open
+  assert.deepEqual(decoderErrors(decoders()), [])
+  for (const [kind, file, found] of [
+    ['model', 'assets/decoders.js', /io\/decoders\.ts/],
+    ['scene3d', 'assets/DRACOLoader.js', /DRACOLoader/],
+    ['scene3d', 'assets/KTX2Loader.js', /KTX2Loader/],
+    ['model', 'assets/meshopt_decoder.module.js', /meshopt_decoder/],
+    ['model', 'assets/draco_decoder-AbCd1234.wasm', /draco_decoder/],
+    ['scene3d', 'assets/draco_wasm_wrapper-AbCd1234.js', /draco_wasm_wrapper/],
+    ['model', 'assets/basis_transcoder-AbCd1234.wasm', /basis_transcoder/],
+    ['initial', 'assets/decoders.js', /io\/decoders\.ts/],
+  ]) {
+    const broken = decoders()
+    if (kind === 'initial') broken.initialJavaScript.push({ file })
+    else broken.firstOpen[kind].push(file)
+    const where = kind === 'initial' ? 'the initial shell' : `${kind}'s first open`
+    assert.match(
+      decoderErrors(broken).join('\n'),
+      new RegExp(`glTF decoder.* entered ${where}: .*${found.source}`),
+      `${file} in ${kind}`,
+    )
+  }
+})
+
 test("each viewer's first open stays within its Brotli budget", () => {
   assert.equal(VIEWER_FIRST_OPEN_BROTLI.archive, 60 * 1024)
   assert.equal(VIEWER_FIRST_OPEN_BROTLI.ebook, 250 * 1024)
   assert.equal(VIEWER_FIRST_OPEN_BROTLI.model, 250 * 1024)
   assert.equal(VIEWER_FIRST_OPEN_BROTLI.audio, 150 * 1024)
+  assert.equal(VIEWER_FIRST_OPEN_BROTLI.scene3d, 400 * 1024)
   const report = viewerReport()
   report.sizes.find((entry) => entry.file === 'assets/archive.js').brotli = 61 * 1024
   report.sizes.find((entry) => entry.file === 'assets/audio.js').brotli = 151 * 1024
+  // the 3D editor counts three.js and core with its own code
+  report.sizes.find((entry) => entry.file === 'assets/scene3d.js').brotli = 251 * 1024
   const { errors } = viewerChecks(report)
-  assert.equal(errors.length, 2)
+  assert.equal(errors.length, 3)
   assert.match(errors[0], /archive's own first-open code is 61\.0 KiB Brotli, over 60 KiB/)
   assert.match(errors[1], /audio's own first-open code is 151\.0 KiB Brotli, over 150 KiB/)
+  assert.match(errors[2], /scene3d's own first-open code is 401\.0 KiB Brotli, over 400 KiB/)
   // every new kind has a request budget of at most 12
   for (const kind of [
     'ebook',
@@ -1113,8 +1281,32 @@ test("each viewer's first open stays within its Brotli budget", () => {
     'video',
     'model',
     'audio',
+    'scene3d',
   ])
     assert.ok(FIRST_OPEN_REQUESTS[kind] <= 12, kind)
+})
+
+test('the hex viewer stays out of the shell and every other first open', () => {
+  const report = viewerReport()
+  report.modules['assets/hex.js'] = ['/r/packages/viewer-hex/src/index.ts']
+  report.sizes.push({ file: 'assets/hex.js', brotli: 4 * 1024 })
+  report.firstOpen.hex = ['assets/kit.js', 'assets/hex.js']
+  const ok = viewerChecks(report)
+  assert.deepEqual(ok.errors, [])
+  assert.equal(ok.sizes.hex, 4 * 1024)
+  assert.ok(FIRST_OPEN_REQUESTS.hex <= 20)
+  for (const [kind, found] of [
+    ['initial', /initial shell: .*viewer-hex/],
+    ['docs', /docs's first open: .*viewer-hex/],
+    ['archive', /archive's first open: .*viewer-hex/],
+  ]) {
+    const broken = structuredClone(report)
+    if (kind === 'initial') broken.initialJavaScript.push({ file: 'assets/hex.js' })
+    else broken.firstOpen[kind].push('assets/hex.js')
+    assert.match(viewerChecks(broken).errors.join('\n'), found, kind)
+  }
+  report.sizes.find((entry) => entry.file === 'assets/hex.js').brotli = 21 * 1024
+  assert.match(viewerChecks(report).errors.join('\n'), /hex's own first-open code is 21\.0 KiB/)
 })
 
 test("the full picture editor's lazy parts stay out of the first open", () => {
@@ -1126,6 +1318,7 @@ test("the full picture editor's lazy parts stay out of the first open", () => {
     'tools/pen.ts',
     'tools/pen-path.ts',
     'adjust/registry.ts',
+    'size/ImageSize.svelte',
   ]
   for (const part of parts) {
     const report = {
@@ -1174,4 +1367,150 @@ test("the picture editor's first open keeps its cap and the whole editor 260 KiB
     sizes: [...sizes.slice(0, 2), { file: 'assets/layers.js', brotli: 250 * 1024 }],
   })
   assert.match(big.errors.join(), /over its budget of 260 KiB/)
+})
+
+test("three.js and the 3D model element's lazy parts stay out of Design's and Slides' first open", () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/shell.js' }],
+    modules: {
+      'assets/shell.js': ['/r/apps/web/src/main.ts'],
+      'assets/artboard.js': [
+        '/r/packages/artboard/src/model3d/Model3dBody.svelte',
+        '/r/packages/artboard/src/model3d/camera.ts',
+        '/r/packages/artboard/src/model3d/poster.ts',
+      ],
+      'assets/draw.js': [
+        '/r/packages/artboard/src/model3d/draw.ts',
+        '/r/node_modules/three/build/three.module.js',
+        '/r/packages/scene3d-core/src/render/picture.ts',
+      ],
+      'assets/live.js': ['/r/packages/artboard/src/model3d/live.ts'],
+    },
+    firstOpen: { design: ['assets/artboard.js'], slides: ['assets/artboard.js'] },
+  }
+  assert.deepEqual(model3dLazyErrors(report), [])
+  for (const kind of ['design', 'slides']) {
+    const errors = model3dLazyErrors({
+      ...report,
+      firstOpen: { ...report.firstOpen, [kind]: ['assets/artboard.js', 'assets/draw.js'] },
+    })
+    assert.equal(errors.length, 3)
+    assert.match(errors.join(), new RegExp(`entered ${kind}: .*three\\.module\\.js`))
+  }
+  const shell = model3dLazyErrors({
+    ...report,
+    initialJavaScript: [{ file: 'assets/shell.js' }, { file: 'assets/live.js' }],
+  })
+  assert.deepEqual(shell, [
+    'A part of the 3D model element loaded on use entered the initial shell: /r/packages/artboard/src/model3d/live.ts',
+  ])
+})
+
+test('the video modules load only for a video document', () => {
+  // video.md, 2 (Budgets): the timeline, the audio mix, HyperFrames and anime.js are
+  // dynamic imports of a video document, never in Design's, Slides' or Website & App's
+  // first open; the document model (video/model.ts) is every design's
+  const report = (extra) => ({
+    modules: {
+      'assets/artboard.js': [
+        '/r/packages/artboard/src/mount.ts',
+        '/r/packages/artboard/src/video/model.ts',
+      ],
+      'assets/timeline.js': ['/r/packages/artboard/src/components/video/Timeline.svelte'],
+      'assets/retime.js': ['C:\\r\\packages\\artboard\\src\\video\\retime.ts'],
+      'assets/mix.js': ['/r/packages/artboard/src/export/video/audio-mix.ts'],
+      'assets/anime.js': ['/r/node_modules/animejs/dist/modules/index.js'],
+      'assets/hyperframes.js': ['/r/node_modules/@hyperframes/core/dist/index.js'],
+    },
+    firstOpen: { design: ['assets/artboard.js'], slides: ['assets/artboard.js', ...extra] },
+  })
+  assert.deepEqual(videoFirstOpenErrors(report([])), [])
+  for (const [file, found] of [
+    ['assets/timeline.js', /components\/video\/Timeline/],
+    ['assets/retime.js', /video\/retime\.ts/],
+    ['assets/mix.js', /audio-mix\.ts/],
+    ['assets/anime.js', /animejs/],
+    ['assets/hyperframes.js', /hyperframes/],
+  ])
+    assert.match(
+      videoFirstOpenErrors(report([file])).join('\n'),
+      new RegExp(`Video code entered slides's first open: .*${found.source}`),
+      file,
+    )
+})
+
+test('the handouts writer and the Word exporter stay out of the shell and the Slides and Design first open', () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    firstOpen: { slides: ['assets/island.js'] },
+    modules: {
+      'assets/index.js': ['apps/web/src/main.ts'],
+      'assets/island.js': ['packages/artboard/src/island.ts'],
+      'assets/handouts.js': ['packages/artboard/src/export/handouts.ts'],
+      'assets/docx.js': [
+        'packages/artboard/src/export/docx.ts',
+        'packages/pdf2docx/src/convert-pages.ts',
+      ],
+    },
+  }
+  assert.deepEqual(slidesConversionErrors(report, { opening: { design: ['assets/mount.js'] } }), [])
+  assert.match(
+    slidesConversionErrors(report, { opening: { design: ['assets/handouts.js'] } }).join('\n'),
+    /first open: packages\/artboard\/src\/export\/handouts\.ts/,
+  )
+  assert.match(
+    slidesConversionErrors({
+      ...report,
+      initialJavaScript: [{ file: 'assets/docx.js' }],
+    }).join('\n'),
+    /initial shell: packages\/pdf2docx\/src\/convert-pages\.ts/,
+  )
+})
+
+test("Code & Text's conversions and the YAML and TOML libraries load only on a Save As", () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    modules: {
+      'assets/index.js': ['/r/apps/web/src/main.ts'],
+      'assets/code.js': [
+        '/r/apps/code/src/mount.svelte.ts',
+        '/r/node_modules/@lezer/yaml/dist/index.js',
+      ],
+      'assets/data.js': ['/r/apps/code/src/convert/data.ts', '/r/apps/code/src/convert/xml.ts'],
+      'assets/yaml.js': ['/r/node_modules/yaml/browser/dist/index.js'],
+      'assets/toml.js': ['/r/node_modules/smol-toml/dist/index.js'],
+    },
+    firstOpen: { code: ['assets/code.js'], docs: ['assets/docs.js'] },
+  }
+  assert.deepEqual(codeConvertErrors(report), [])
+  report.firstOpen.code.push('assets/yaml.js')
+  report.firstOpen.docs.push('assets/data.js')
+  report.initialJavaScript.push({ file: 'assets/toml.js' })
+  const errors = codeConvertErrors(report).join('\n')
+  assert.match(errors, /code first open: .*node_modules\/yaml\//)
+  assert.match(errors, /docs first open: .*convert\/data\.ts/)
+  assert.match(errors, /initial shell: .*smol-toml/)
+})
+
+test("the picture decoder stays out of the PDF editor's first open", () => {
+  const report = {
+    modules: {
+      'assets/pdf.js': ['/repo/apps/pdf/src/web/index.ts'],
+      'assets/codec.js': ['/repo/packages/picture-editor/src/codec.ts'],
+      'worker:assets/formats.worker.js': [
+        '/repo/packages/picture-editor/src/formats/formats.worker.ts',
+        '/repo/node_modules/utif2/UTIF.js',
+      ],
+    },
+    firstOpen: { pdf: ['assets/pdf.js'], picture: ['assets/codec.js'] },
+  }
+  assert.deepEqual(pdfPictureDecoderErrors(report), [])
+  for (const file of ['assets/codec.js', 'assets/formats.worker.js']) {
+    const errors = pdfPictureDecoderErrors({
+      ...report,
+      firstOpen: { pdf: ['assets/pdf.js', file] },
+    })
+    assert.ok(errors.length >= 1)
+    assert.match(errors.join(), /PDF editor's first open: .*picture-editor\/src\//)
+  }
 })

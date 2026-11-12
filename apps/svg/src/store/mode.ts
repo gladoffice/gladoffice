@@ -17,6 +17,9 @@ export function enterMode(editor: Editor, mode: EditorMode): void {
     editor.playback.pause()
     editor.playback.seek(0)
     editor.timeline.setAutoKey(false)
+  } else if (editor.tool.active === 'bone') {
+    // The Bone tool draws the setup pose only (docs/spec/svg-bones.md, Editing).
+    editor.tool.setTool('select')
   }
   editor.mode.setMode(mode)
 }

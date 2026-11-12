@@ -290,6 +290,20 @@ export default {
   'export.png.backgroundCustom': 'कस्टम रंग',
   'export.png.backgroundColorAria': 'कस्टम बैकग्राउंड रंग',
   'export.png.output': 'आउटपुट',
+  'export.video.mp4': 'वीडियो (MP4)',
+  'export.video.webm': 'वीडियो (WebM)',
+  'export.gif': 'ऐनिमेटेड GIF',
+  'export.frames': 'फ़्रेम सीक्वेंस (ZIP)',
+  'export.fps': 'फ़्रेम प्रति सेकंड',
+  'export.progress': 'फ़्रेम {n} / {total}',
+  'export.progressRealtime': 'रीयल टाइम में रिकॉर्डिंग, फ़्रेम {n} / {total}',
+  'export.cancel': 'रद्द करें',
+  'export.video.unsupported':
+    'यह ब्राउज़र वीडियो निर्यात नहीं कर सकता। Chrome, Edge, Firefox या Safari का नया संस्करण उपयोग करें।',
+  'export.video.fallbackWebm':
+    'यह ब्राउज़र MP4 नहीं लिख सकता, इसलिए वीडियो WebM के रूप में सहेजा गया।',
+  'export.video.fallbackMp4':
+    'यह ब्राउज़र WebM नहीं लिख सकता, इसलिए वीडियो MP4 के रूप में सहेजा गया।',
 
   'toast.notifications': 'सूचनाएँ',
   'toast.dismiss': 'सूचना हटाएँ',
@@ -456,6 +470,8 @@ export default {
   'io.lottie.splitPosition': '{path}.p पर विभाजित-आयाम स्थिति को x/y ट्रैक में मिला दिया गया।',
   'io.lottie.animatedAnchor':
     '{path}.a पर ऐनिमेटेड ऐंकर असमर्थित है; उसके पहले मान का उपयोग किया गया।',
+  'io.lottie.animatedSkew':
+    '{path} पर ऐनिमेटेड स्क्यू समर्थित नहीं है; उसके पहले मान का उपयोग किया गया।',
   'io.lottie.skewIgnored': '{path} पर स्क्यू रूपांतरण असमर्थित है और उसे अनदेखा किया गया।',
   'io.lottie.duplicateId': 'डुप्लिकेट Lottie नोड id “{id}” बदल दी गई।',
   'io.lottie.animatedFillOpacity':
@@ -487,4 +503,35 @@ export default {
     'Lottie दस्तावेज़ में 3D लेयर हैं; समर्थित आकृति सामग्री को 2D के रूप में आयात किया गया।',
   'io.lottie.unsupportedAsset': 'असमर्थित {type} “{id}” छोड़ दिया गया।',
   'io.lottie.fontsSkipped': 'Lottie फ़ॉन्ट और टेक्स्ट ग्लिफ़ असमर्थित हैं और उन्हें छोड़ दिया गया।',
+  // Bones (docs/spec/svg-bones.md)
+  'bones.tool': 'बोन',
+  'bones.toolKey': 'B',
+  'bones.toolShortcut': 'बोन टूल',
+  'bones.toolDesignOnly': '{tool} ({shortcut}): केवल डिज़ाइन मोड में',
+  'bones.panel': 'बोन',
+  'bones.treeLabel': 'बोन ट्री',
+  'bones.empty':
+    'अभी कोई बोन नहीं। डिज़ाइन मोड में बोन टूल (B) चुनें और जोड़ से सिरे तक ड्रैग करें।',
+  'bones.kind': 'बोन',
+  'bones.section': 'बोन',
+  'bones.name': 'बोन का नाम',
+  'bones.nameShort': 'नाम',
+  'bones.length': 'लंबाई',
+  'bones.delete': 'बोन हटाएँ',
+  'bones.ikHeading': 'IK',
+  'bones.ikTarget': 'IK लक्ष्य',
+  'bones.addIk': 'IK जोड़ें',
+  'bones.oneBone': 'एक बोन',
+  'bones.flipBend': 'बेंड पलटें',
+  'bones.flipBendNamed': '{name} का बेंड पलटें',
+  'bones.removeIk': 'IK हटाएँ',
+  'bones.removeIkNamed': '{name} हटाएँ',
+  'bones.attachField': 'बोन',
+  'bones.none': 'कोई नहीं',
+  'bones.attachTo': 'बोन से जोड़ें',
+  'bones.detach': 'बोन से अलग करें',
+  'bones.attachedTo': '{name} से जुड़ा',
+  'bones.ikDrivenTrack':
+    'IK द्वारा हल किया गया: जब तक कंस्ट्रेंट मौजूद है, यह रोटेशन ट्रैक अनदेखा किया जाता है',
+  'bones.showBones': 'बोन दिखाएँ',
 } satisfies Record<EnglishKey, string>

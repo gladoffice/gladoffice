@@ -34,6 +34,8 @@ import {
   searchLibrary,
 } from '../formats/pictures'
 import { outputDirectory } from '../formats/render'
+import { AudioSourceError, readAudioSources } from '../formats/design-audio'
+import { videoHints, videoOutline, videoSize } from '../formats/design-video'
 import { assertAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
 import { pictureLibrary } from '../resources'
@@ -108,7 +110,7 @@ function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): 
   const head = `${basename(path)}: "${summary.name}", ${summary.kind}, ${summary.width}x${summary.height}, ${summary.pageCount} page(s), ${summary.elementCount} element(s)${summary.fields.length ? `, fields: ${summary.fields.join(', ')}` : ''}`
   // the outline is the human output; --json carries the same as detail
   if (flagBool(args, 'json')) return { summary: head, detail: { ...summary } }
-  return { summary: [head, ...outline(summary.pages)].join('\n') }
+  return { summary: [head, ...outline(summary.pages), ...videoOutline(summary)].join('\n') }
 }
 
 function outline(pages: PageSummary[]): string[] {
@@ -161,7 +163,28 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
       },
     )
   }
-  const result = applyDesignOps(doc, ops)
+  let audio
+  try {
+    // a video's audio files and library pieces, read before the batch runs
+    audio = await readAudioSources(ops, ctx)
+  } catch (err) {
+    if (!(err instanceof AudioSourceError)) throw err
+    const total = ops.length
+    throw new CliError(
+      EXIT.usage,
+      `op ${err.index} (addAudioClip) rejected: ${err.message}`,
+      {
+        failures: [{ index: err.index, op: 'addAudioClip', error: err.message, reason: 'file_not_found' }],
+        batch: { total, applied: 0, failed: 1, skipped: total - err.index - 1 },
+      },
+      {
+        reason: 'file_not_found',
+        suggestion:
+          'give the path of an audio file, a piece id from `gladoffice music search`, or a built-in sound',
+      },
+    )
+  }
+  const result = applyDesignOps(doc, ops, { audio })
   if ('failure' in result) {
     const f = result.failure
     throw new CliError(
@@ -236,6 +259,8 @@ async function check(file: string | undefined, args: ParsedArgs, ctx: CommandCon
     ...(only === undefined ? {} : { pages: [only] }),
   })
   const drafts = [
+    // a video's timeline (docs/spec/video.md, 6)
+    ...videoHints(doc).filter((i) => only === undefined || i.path === 'document' || i.path === `page ${only}`),
     // with a page, the validator's findings of other pages stay out
     ...checkDesign(doc).filter(
       (i) => only === undefined || i.path === 'document' || i.path === `page ${only}`,
@@ -286,13 +311,17 @@ const CRITIC_NOTE =
 
 async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const template = flagString(args, 'template')
-  const blank = flagString(args, 'blank')
+  const kind = flagString(args, 'kind')
+  // a new video without a size is 16:9 (docs/spec/video.md, 1)
+  const blank =
+    kind === 'video' && template === undefined
+      ? videoSize(flagString(args, 'blank') ?? '16:9')
+      : flagString(args, 'blank')
   if ((template === undefined) === (blank === undefined)) {
     throw new CliError(EXIT.usage, 'give exactly one of --template or --blank', undefined, {
       reason: template === undefined ? 'missing_argument' : 'invalid_argument',
     })
   }
-  const kind = flagString(args, 'kind')
   if (kind !== undefined && !(KINDS as readonly string[]).includes(kind)) {
     throw new CliError(EXIT.usage, `--kind must be one of ${KINDS.join(', ')}`, undefined, {
       reason: 'invalid_argument',

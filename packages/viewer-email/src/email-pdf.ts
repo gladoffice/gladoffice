@@ -8,7 +8,7 @@ import type { Message } from './message'
 import { htmlText } from './sanitize'
 import { textPdf, type PdfBlock } from './text-pdf'
 
-export interface PdfLabels {
+interface PdfLabels {
   from: string
   to: string
   cc: string
@@ -17,7 +17,7 @@ export interface PdfLabels {
   noSubject: string
 }
 
-export function messageBlocks(message: Message, labels: PdfLabels, date: string): PdfBlock[] {
+function messageBlocks(message: Message, labels: PdfLabels, date: string): PdfBlock[] {
   const blocks: PdfBlock[] = [{ kind: 'title', text: message.subject || labels.noSubject }]
   const rows: [string, string][] = [
     [labels.from, message.from],

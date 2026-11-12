@@ -1831,7 +1831,9 @@ extension of its own file`.
     - `a hostile font family cannot break out of tokens.css`
     - `every colour from a .glad file is a plain colour: a url() never reaches a style`
     - `crafted text metrics, alignment and picture corners in a .glad file cannot break out of a style`
-- **Exports:** PNG, JPG, SVG, PDF and HTML. A JPG (and every other export without
+- **Exports:** PNG, JPG, SVG, PDF and HTML; a design also PowerPoint and Word, a deck
+  PowerPoint and handouts (Word); PNG or JPG of all pages is one ZIP
+  ([conversions.md](conversions.md), 7. Slides and Design). A JPG (and every other export without
   transparency: thumbnails, PDF page pictures) shows the page's own background; only
   what the page leaves see-through is flattened onto white. Acceptance: `a JPG export
 shows the page's own background colour` (E2E, `e2e/web/design.spec.ts`). An export
@@ -5276,8 +5278,9 @@ the show plays.
 
 - **Video and audio elements:** a video clip with a Play command shows its own frames from
   that moment (decoded with WebCodecs; Pause holds the frame, Stop goes back to the
-  poster); a clip that cannot be decoded shows its poster and the notice says so. **No
-  sound** in this step: no audio track is written; a document with clips gets the notice.
+  poster); a clip that cannot be decoded shows its poster and the notice says so. Their
+  sound is in the video's sound track with every other sound of the document: see
+  docs/spec/video.md, section 4 (Sound in the preview and in the export).
 - **Encoding** (`export/video/encoder.ts`): WebCodecs through Mediabunny (MPL-2.0, used
   unmodified; its LGPL MP3 and AAC encoder packages are not used) writes MP4 with H.264
   when `VideoEncoder.isConfigSupported` accepts it, else WebM with VP9, AV1 or VP8; a

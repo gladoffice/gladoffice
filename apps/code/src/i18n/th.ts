@@ -18,7 +18,7 @@ export default {
   previewOf: 'ตัวอย่างของ {name}',
   remoteNotLoaded: 'ในการแสดงตัวอย่างนี้จะไม่โหลดเนื้อหาจากเว็บไซต์อื่น',
   editorLabel: 'ข้อความของ {name}',
-  notText: '“{name}” ไม่ใช่ไฟล์ข้อความแบบ UTF-8 หรือ UTF-16 จึงแก้ไขที่นี่ไม่ได้',
+  notText: '“{name}” ไม่ใช่ไฟล์ข้อความ จึงแก้ไขที่นี่ไม่ได้',
   copyErrorDetails: 'คัดลอกรายละเอียดข้อผิดพลาด',
   previewTooLarge: 'ไฟล์นี้ใหญ่เกินกว่าจะแสดงตัวอย่าง (จำกัด {limit} MB)',
   previewTooComplex:
@@ -49,4 +49,13 @@ export default {
   aiReadLines: 'อ่านบรรทัด {from}–{to}',
   aiReadPastEnd: 'อ่านเกินท้ายไฟล์',
   aiRenderedPreview: 'เรนเดอร์ตัวอย่างแล้ว',
+  encodingPicker: 'การเข้ารหัส',
+  reopenWithEncoding: 'เปิดใหม่ด้วยการเข้ารหัส',
+  saveWithEncoding: 'บันทึกด้วยการเข้ารหัส',
+  lineEndingPicker: 'ตัวสิ้นสุดบรรทัด',
+  notInEncoding: 'อักขระบางตัวไม่มีใน {encoding} จึงบันทึกเป็น UTF-8',
+  convertFailed: 'ไม่ได้บันทึกเป็น {format}: {reason}',
+  convertCsvRecords: 'CSV ต้องใช้รายการระเบียน (อาร์เรย์ของออบเจกต์หรืออาร์เรย์)',
+  convertTomlObject: 'TOML ต้องใช้ออบเจกต์ที่ระดับบนสุด',
+  convertXmlName: '“{name}” ใช้เป็นชื่อ XML ไม่ได้',
 } satisfies CodeStrings

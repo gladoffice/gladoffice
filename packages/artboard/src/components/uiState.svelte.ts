@@ -21,6 +21,15 @@ type EditorDialog =
   | 'edit-picture'
   | null
 
+/** how the AI's export_video sets the Export dialog (docs/spec/video.md, 6); the user presses Export */
+export interface ExportPreset {
+  format: 'mp4' | 'webm' | 'gif' | 'hyperframes'
+  /** a video's: 720, 1080 or the page's size; a GIF's: 360, 480 or 720 */
+  resolution?: '360' | '480' | '720' | '1080' | 'page'
+  fps?: 10 | 15 | 30 | 60
+  sound?: boolean
+}
+
 const PAGES_KEY = 'artboard:pages-collapsed'
 /** a deck's slide rail, folded on its own: open by default whatever the window's height */
 const RAIL_KEY = 'artboard:rail-collapsed'
@@ -76,6 +85,8 @@ class UiState {
   drawShape = $state<string | null>(null)
   /** Draw tab: the pen or highlighter drawing on the canvas, or the eraser */
   pen = $state<Pen | 'eraser' | null>(null)
+  /** the Export dialog's settings the AI asked for, taken when the dialog opens */
+  exportPreset = $state.raw<ExportPreset | null>(null)
   /** the chart whose Edit data dialog is open (its toolbar button, or a double-click) */
   chartData = $state<string | null>(null)
   /** bottom page strip collapsed (persisted per browser) */
@@ -127,6 +138,7 @@ class UiState {
     this.drawShape = null
     this.pen = null
     this.chartData = null
+    this.exportPreset = null
   }
 
   /** V, Esc or leaving the Draw panel: no pen, eraser or shape armed */

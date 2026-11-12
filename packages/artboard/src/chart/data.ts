@@ -104,6 +104,38 @@ export function resizeChartData(chart: ChartData, rows: number, cols: number): v
   })
 }
 
+/** A typed value: spaces are ignored; a comma is the decimal sign unless there is a dot. */
+export function parseChartNumber(text: string): number | null {
+  const v = text.trim().replace(/\s/g, '')
+  if (!v) return null
+  const n = Number(v.includes('.') ? v.replace(/,/g, '') : v.replace(',', '.'))
+  return Number.isFinite(n) ? n : null
+}
+
+/**
+ * Paste data (docs/spec/conversions.md, Slides and Design): a pasted grid replaces the
+ * data, its first row naming the series and its first column the categories. A series
+ * keeps its colour and plot by position; a pie keeps the first. False when the grid is
+ * smaller than two rows by two columns.
+ */
+export function fillChartData(chart: ChartData, grid: string[][]): boolean {
+  const cols = Math.max(0, ...grid.map((row) => row.length))
+  if (grid.length < 2 || cols < 2) return false
+  const body = grid.slice(1)
+  chart.categories = body.map((row) => row[0] ?? '')
+  const series = Array.from({ length: cols - 1 }, (_, j) => {
+    const { pointColors, ...kept } = chart.series[j] ?? { name: '', values: [] }
+    return {
+      ...kept,
+      ...(pointColors ? { pointColors: body.map((_, i) => pointColors[i] ?? null) } : {}),
+      name: grid[0]![j + 1] ?? '',
+      values: body.map((row) => parseChartNumber(row[j + 1] ?? '')),
+    }
+  })
+  chart.series = isPie(chart.type) ? series.slice(0, 1) : series
+  return true
+}
+
 /** Switch Row/Column: categories become series and series become categories. */
 export function switchRowColumn(chart: ChartData): void {
   if (isPie(chart.type) || chart.type === 'scatter') return

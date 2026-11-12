@@ -60,9 +60,20 @@ export function openCanvasMenu(
       label: t('Cut'),
       shortcut: `${MOD}X`,
       disabled: locked,
-      onClick: () => editor.cutSelection(),
+      // the copy event marks the system clipboard as holding the editor's elements
+      onClick: () => {
+        document.execCommand('copy')
+        editor.cutSelection()
+      },
     },
-    { label: t('Copy'), shortcut: `${MOD}C`, onClick: () => editor.copySelection() },
+    {
+      label: t('Copy'),
+      shortcut: `${MOD}C`,
+      onClick: () => {
+        editor.copySelection()
+        document.execCommand('copy')
+      },
+    },
     { label: t('Paste'), shortcut: `${MOD}V`, onClick: () => editor.paste() },
     'divider',
   ]
@@ -159,6 +170,21 @@ export function openCanvasMenu(
           openLinkedMusic(openLinked, single.id),
         ),
     })
+  // a 3D model: turn it, or open it in a linked tab (docs/spec/scene3d-embed.md)
+  if (single?.type === 'model3d' && !locked) {
+    items.push({
+      label: t('Turn|3D model'),
+      onClick: () => void import('../../model3d/ui.svelte').then((m) => m.startOrbit(single.id)),
+    })
+    if (openLinked)
+      items.push({
+        label: t('Edit in 3D editor'),
+        onClick: () =>
+          void import('../../model3d/linked').then(({ openLinkedModel3d }) =>
+            openLinkedModel3d(openLinked, single.id),
+          ),
+      })
+  }
   if (single?.type === 'shape')
     items.push({ label: t('Set as default shape'), onClick: () => setDefaultShape(single) })
   if (single && !locked)

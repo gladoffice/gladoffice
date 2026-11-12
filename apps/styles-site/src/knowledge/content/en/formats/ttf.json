@@ -1,0 +1,195 @@
+{
+  "title": "TTF file: what a TrueType font is and how to open it | GladOffice",
+  "description": "TTF is the TrueType font format used on Windows, macOS and Linux. See what is inside, preview every glyph free in your browser and convert TTF to WOFF2.",
+  "h1": "TTF",
+  "name": "TrueType font",
+  "lead": "A TTF file is a desktop font with TrueType outlines. Every common operating system installs it, and browsers can draw it too.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.ttf`",
+      "src": [
+        "apps/web/src/file-kind.ts font"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`font/ttf`",
+      "src": [
+        "general: RFC 8081, the font top-level media type",
+        "apps/web/src/file-kind.ts font/ttf"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Apple, later also developed by Microsoft",
+      "src": [
+        "general: TrueType history, Apple TrueType Reference Manual"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "An sfnt font: a directory of tables, with glyph outlines drawn from quadratic curves",
+      "src": [
+        "general: OpenType specification, glyf table",
+        "packages/viewer-font/src/sfnt.ts tables"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "Part of OpenType and of ISO/IEC 14496-22 (Open Font Format)",
+      "src": [
+        "general: ISO/IEC 14496-22"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a TTF file is",
+      "paragraphs": [
+        "TrueType is the outline font format Apple created and shipped on the Mac in the early 1990s, and Microsoft adopted for Windows. A TTF file holds the shapes of the letters as curves, so the text stays sharp at any size.",
+        "Most fonts installed on Windows and many free fonts you download are TTF files. They also work on macOS, Linux, Android and iOS."
+      ],
+      "src": [
+        "general: TrueType history, Apple TrueType Reference Manual and Microsoft Typography documentation"
+      ]
+    },
+    {
+      "h2": "What is inside",
+      "list": [
+        {
+          "text": "`glyf` and `loca`: the outline of each glyph and where it starts.",
+          "src": [
+            "general: OpenType specification, glyf and loca tables"
+          ]
+        },
+        {
+          "text": "`cmap`: which character maps to which glyph.",
+          "src": [
+            "general: OpenType specification, cmap table",
+            "packages/viewer-font/src/sfnt.ts mappedChars"
+          ]
+        },
+        {
+          "text": "`name`: the family, style, version, designer and licence texts.",
+          "src": [
+            "general: OpenType specification, name table",
+            "packages/viewer-font/src/sfnt.ts names"
+          ]
+        },
+        {
+          "text": "`head`, `hhea`, `hmtx`, `maxp`, `OS/2`, `post`: sizes, spacing and the number of glyphs.",
+          "src": [
+            "general: OpenType specification, required tables"
+          ]
+        },
+        {
+          "text": "Optional tables such as `GSUB` and `GPOS` for ligatures and kerning, and `fvar` and `gvar` in a variable font.",
+          "src": [
+            "general: OpenType specification, GSUB GPOS fvar gvar tables"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "TTF on the web",
+      "paragraphs": [
+        "Browsers can load a TTF with `@font-face`, but the file is not compressed. For a website, convert it to WOFF2, which every current browser reads and which is much smaller. See [TTF to WOFF2](convert/ttf-to-woff2)."
+      ],
+      "src": [
+        "general: CSS Fonts Module, WOFF2 browser support",
+        "docs/spec/viewers.md › Font"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Shows the font's names, licence, glyphs and variable axes, draws a sample at seven sizes, and saves it as WOFF2.",
+      "src": [
+        "docs/spec/viewers.md › Font",
+        "packages/viewer-font/src/viewer.svelte.ts converters"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Outlines",
+      "Compressed",
+      "Best for"
+    ],
+    "rows": [
+      {
+        "label": "TTF",
+        "cells": [
+          "TrueType (quadratic curves)",
+          "No",
+          "Installing on a computer"
+        ]
+      },
+      {
+        "label": "OTF",
+        "cells": [
+          "CFF (cubic curves) or TrueType",
+          "No",
+          "Installing on a computer, print work"
+        ]
+      },
+      {
+        "label": "WOFF2",
+        "cells": [
+          "Either, inside a web wrapper",
+          "Yes, Brotli",
+          "Websites"
+        ]
+      }
+    ],
+    "src": [
+      "general: OpenType specification; W3C WOFF 2.0 Recommendation"
+    ]
+  },
+  "faq": [
+    {
+      "q": "How do I see all the characters in a TTF font?",
+      "a": "Open the file in the [Font app](apps/font) and choose Glyphs. Every character the font maps is shown, grouped by Unicode block, with its code point on hover.",
+      "src": [
+        "docs/spec/viewers.md › Font",
+        "packages/viewer-font/src/FontView.svelte"
+      ]
+    },
+    {
+      "q": "What is the difference between TTF and OTF?",
+      "a": "Both are sfnt fonts with the same tables. A TTF has TrueType outlines; an OTF usually has CFF outlines from PostScript. Operating systems and browsers handle both. See [OTF](formats/otf).",
+      "src": [
+        "general: OpenType specification, glyf and CFF tables"
+      ]
+    },
+    {
+      "q": "Can I use a TTF font on my website?",
+      "a": "Yes, but convert it to WOFF2 first so pages load faster, and check that the licence allows web use. The Font app shows the licence text on its Info view.",
+      "src": [
+        "general: CSS Fonts Module @font-face",
+        "packages/viewer-font/src/FontView.svelte vf-license"
+      ]
+    },
+    {
+      "q": "Why does my TTF file not open?",
+      "a": "The Font app refuses a font collection, which holds several fonts in one file and usually ends in `.ttc`. A damaged file shows \"The font is damaged and cannot be read.\"",
+      "src": [
+        "packages/viewer-font/src/locales/en.ts collection corrupt",
+        "packages/viewer-font/src/sfnt.ts formatOf"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "formats/otf",
+    "formats/woff2",
+    "formats/woff",
+    "convert/ttf-to-woff2",
+    "apps/font"
+  ]
+}

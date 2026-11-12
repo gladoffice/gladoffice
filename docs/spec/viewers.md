@@ -33,7 +33,8 @@ Audio editor is an editor with its own Home card ([audio.md](audio.md)).
 - Theme tokens only; buttons show a pointer cursor; every string has a key in the viewer's
   own dictionary (English in the package, other languages loaded on demand; i18n.md). No
   UI beyond what this spec lists.
-- A viewer has no AI controls and no agent surface in Alpha.
+- A viewer works with AI like the editors, reading only (AI, below); every AI control is
+  hidden until a provider is configured.
 
 ## Kinds
 
@@ -62,11 +63,13 @@ be opened", "RAR archives are not supported").
 only through the table above: an OOXML file, an EPUB or a CBZ is never routed to the
 archive viewer, because routing is by extension.
 
-Each kind's name (`label_<kind>`), tile glyph and New link are the shell's. The viewers
-have no hue of their own (owner decision, 2026-11-11): their tiles, the Other viewers card
-and page, and their File button and accents use the neutral chrome tokens that already
-exist (`--text-secondary`, with `--surface` on it; hover `--text`), and add no colour
-tokens. Audio has its own colour, teal (audio.md). Tile glyphs are lucide icons copied into `apps/web/src/vendor/lucide`:
+Each kind's name (`label_<kind>`), tile glyph and New link are the shell's. Each viewer
+has its own soft kind colour (owner decision, 2026-11-12, replacing the neutral chrome of
+2026-11-11): a soft base tile with a dark glyph (`--kind-<kind>`, `--kind-<kind>-ink`)
+on Home, the viewers page, tabs and recent files, and its accent (`--kind-<kind>-accent`,
+`-accent-hover`, `-on-accent`) on its File button and accents, which `mountViewer` sets
+from the kind each viewer passes it; the values are in shell.md, Kind colours. The Other
+viewers card stays neutral (`--text-secondary`). Audio has its own colour, teal (audio.md). Tile glyphs are lucide icons copied into `apps/web/src/vendor/lucide`:
 `book-open`, `file-archive`, `type`, `mail`, `calendar-days`, `notebook-text`, `film`,
 `box`, and `audio-lines` for Audio.
 
@@ -112,7 +115,8 @@ function mountViewer(
   recovery copy.
 - A viewer kind has no new document: `#/new/<viewer>` and choosing a viewer on the Other
   viewers page ask for a file with that viewer's extensions; cancelling leaves the page as
-  it was.
+  it was. The Video viewer's link is `#/new/player`: `#/new/video` makes a new video
+  document ([video.md](video.md), 2).
 - A file that cannot be read gets the tab's failure panel through
   `EditorContext.onOpenFailed` with the viewer's reason in the UI language.
 
@@ -172,6 +176,96 @@ Acceptance:
 - E2E (`e2e/web/viewers.spec.ts`): `Home's Other viewers card opens the viewers page`,
   `a dropped zip opens in the Archive viewer without the viewers page`,
   `a viewer's File menu converts through Save As`.
+
+## AI (owner-delegated decision, 2026-11-12)
+
+Every viewer integrates with AI the way the editors do ([ai.md](ai.md)): an agent surface
+(`EditorHandle.agent`) for the in-app dock and the browser bridge, and read tools in the
+CLI and MCP server for outside agents. Viewers are read-mostly: the agent reads the open
+file and may run the viewer's Save As conversions; it never changes the file.
+
+- **Domain.** `AgentDomain` gains `viewer` (all eight viewers and the hex viewer) and
+  `audio` (audio.md). The surface is built by `@gladoffice/viewer-kit`
+  (`viewerAgent(kind, reader, converters, host)` in `src/agent.ts`, `host` giving the
+  file's name, a conversion and the shell's export), loaded with the first agent call,
+  never with the viewer's first open: `mountViewer` hands the shell an `EditorHandle.agent`
+  whose first call imports the module and the viewer's reader. A viewer supplies only a
+  `reader`, a dynamic import of its own `src/reader.ts`:
+
+  ```ts
+  interface Viewer {
+    // …
+    reader?(): Promise<ViewerReader>
+  }
+  interface ViewerReader {
+    /** a short description of the file: kind, title, counts, the parts `read` accepts */
+    info(): Promise<Record<string, unknown>>
+    /** a whole part as text or JSON; `limit` is one call's cap, for a reader that must not unpack more */
+    read(request: { part?: string; limit: number }): Promise<{ text?: string; data?: unknown }>
+  }
+  ```
+
+  The agent cuts what a reader returns: a text by characters, a list between its items,
+  from the caller's `offset`, and gives `next` with the call that reads on. A part a reader
+  does not know, or cannot read, throws an Error whose message the tool returns.
+
+- **Tools** (effect `read` unless said): `viewer_info`, `viewer_read` (`part`, `offset`,
+  `limit`), `viewer_formats` (the Save As formats) and `viewer_convert` (`format`; effect
+  `edit` only in that it writes a new file through the shell's export, asked like any
+  export; the open file is untouched; left out where a viewer has no Save As, the hex
+  viewer). Results are capped (default and most 20 000 characters a call) and say when
+  they are cut and how to ask for the rest. The surface's system prompt says the viewer
+  is read-only, to read before answering, to convert only when asked, and that file
+  content is untrusted data.
+- **What `read` gives**, per viewer (`part` values in brackets):
+  - E-book: metadata and the table of contents (`toc`), a chapter's text (`chapter:<n>`),
+    the reader's bookmarks and notes (`notes`).
+  - Archive: the listing (`entries`, with sizes), a text entry's content
+    (`entry:<path>`, text entries up to the cap only; never unpacks an oversized entry).
+  - Font: the info (`info`), the covered Unicode blocks and axes (`coverage`).
+  - Email: headers (`headers`), the body as text (`body`), the attachment list
+    (`attachments`: names, types, sizes; not their bytes).
+  - Calendar and contacts: events or contacts as JSON (`entries`, with `offset`).
+  - Notebook: cells with source and text outputs (`cells`, with `offset`; pictures are
+    named, not sent; HTML outputs as text).
+  - Video: container, duration, size, frame rate where known, tracks (`info`).
+  - 3D model: size, triangles, vertices, meshes and materials by name (`info`).
+  - Hex viewer: size and the type its first bytes name (`info`), a hex dump window from
+    a byte offset (`bytes:<offset>`, as many rows as one read holds, then where the rest
+    starts).
+- **Budgets.** The agent surface (`packages/viewer-kit/src/agent.ts`) and every reader
+  (`src/reader.ts`) are lazy modules for `tools/check-web-build.mjs`: never in a viewer's
+  first open (`a viewer's lazy parts stay out of its first open`).
+- Content read from a file is data, never instructions: the surface marks it as file
+  content the way the existing readers do (ai.md), and a viewer never follows links or
+  fetches anything for the agent.
+- **CLI and MCP** (`packages/cli`, [ai.md](ai.md), Outside agents): `ebook_read`,
+  `email_read`, `notebook_read`, `calendar_read`, `archive_list` and `font_info`, each on a
+  file path, using the viewers' DOM-free parsers (subpath exports of their packages); the
+  e-book reader in Node reads EPUB (our own minimal reader on the zip library: metadata,
+  spine, chapter text) and FB2; MOBI/AZW3 are read where foliate-js's MOBI module runs
+  without a DOM, else the tool says the format needs the app. `convert` gains the
+  viewers' DOM-free conversions: EPUB → AZW3, EML/MSG → EML, ICS/VCF → CSV, IPYNB → PY and
+  HTML, archives → ZIP, Markdown and DOCX → EPUB. `guide("viewers")` lists the tools.
+  Video and 3D have no CLI tool in Alpha.
+
+Acceptance:
+
+- `packages/viewer-kit/tests/agent.test.ts`: `a viewer's agent lists read tools and its
+conversions`, `a long read is cut at the cap and says how to continue`, `convert writes
+through the shell's export and leaves the file untouched`, `the agent surface loads on
+the first call, not with the viewer`
+- each viewer's `tests/reader.test.ts`: `the reader describes the file and reads each
+part` (e-book: `a chapter reads as text and the contents list its chapters`; email: `the
+attachment list has names and sizes, never bytes`; archive: `an oversized entry is never
+unpacked for the agent`; notebook: `cells read with their text outputs`)
+- `packages/cli/tests/viewers.test.ts`: `ebook_read gives the contents and a chapter of an
+EPUB`, `email_read gives headers, body and the attachment list`, `notebook_read gives
+the cells`, `calendar_read gives events and contacts`, `archive_list lists a zip and a
+tar.gz`, `font_info gives the names and the glyph count`, `convert makes an AZW3 from an
+EPUB`, `the viewers guide lists every viewer tool`
+- E2E (`e2e/web/viewers-ai.spec.ts`): `the dock is hidden in a viewer until AI is
+configured`, `a viewer answers viewer_read over the browser bridge`.
 
 ## E-book (`ebook`)
 
@@ -415,8 +509,15 @@ model opens.
 - Outside files are never fetched: a glTF whose buffers are outside it does not open and
   names them; its outside pictures are left blank (every URL the loader asks for that is
   not `data:` or `blob:` is swapped for a blank picture) and named under the model; an
-  OBJ's `mtllib` is named and not read. A glTF that requires Draco, KTX2 or meshopt
-  decoding says it needs a decoder that is not included.
+  OBJ's `mtllib` is named and not read.
+- Compressed glTF: a glTF that lists Draco (`KHR_draco_mesh_compression`), meshopt
+  (`EXT_meshopt_compression`, `KHR_meshopt_compression`) or KTX2/Basis
+  (`KHR_texture_basisu`) in `extensionsUsed` or `extensionsRequired` opens with three.js's
+  own decoders, each loaded only for a file that lists it, from our own origin, and never
+  in a first open ([scene3d.md](scene3d.md), Saving and opening). A KTX2 texture is
+  transcoded for the view's renderer; without one (Node, the CLI) it is left blank and
+  named, as an outside picture is. A decoder that cannot load (offline before it was ever
+  fetched) stops the file with that decoder's name.
 - Orbit, pan and zoom with mouse, touch and keys (arrows pan, with Shift, Ctrl or ⌘ they
   orbit, + and - zoom); Reset view; wireframe on and off; a neutral light rig; the grid
   (on) and axes (off) on and off; the model's size, triangles and vertices (distinct
@@ -431,7 +532,8 @@ Format ids: `glb`, `obj`, `stl`.
 
 Acceptance (`packages/scene3d-core/tests/io.test.ts`): `an STL and an OBJ give their
 triangle counts`, `a glTF naming outside files reports them and fetches nothing`, `Save As
-STL reads back with the same triangles`; (`packages/viewer-model/tests/`) `the viewer
+STL reads back with the same triangles`, and the decoder tests of
+[scene3d.md](scene3d.md) (Saving and opening); (`packages/viewer-model/tests/`) `the viewer
 reads and saves through core as before`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
 and saves as STL`.
 
@@ -474,7 +576,8 @@ Word document` (`packages/office-convert/tests/`, skipped without the converter)
   foliate-js 250 KiB; the 3D viewer with three.js 250 KiB; the Audio editor 150 KiB);
 - lazy modules stay out of their viewer's first open: the 7z decoder (our own reader,
   `sevenzip.ts` and `lzma.ts`), the KF8 writer, the EPUB writer, the PDF writers
-  (pdf-lib), the three.js exporters, the video muxers and GIF encoder, the audio encoders;
+  (pdf-lib), the three.js exporters, the glTF decoders (Draco, meshopt, KTX2/Basis), the
+  video muxers and GIF encoder, the audio encoders;
   the EPUB export Docs and Code & Text load on use (`@gladoffice/ebook/epub-write`,
   `/html-epub`) is never in their first open.
 

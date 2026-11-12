@@ -18,8 +18,7 @@ export default {
   previewOf: 'Podgląd: {name}',
   remoteNotLoaded: 'W tym podglądzie treści z innych witryn nie są wczytywane.',
   editorLabel: 'Tekst: {name}',
-  notText:
-    '„{name}” nie jest plikiem tekstowym w UTF-8 ani UTF-16, więc nie można go tutaj edytować.',
+  notText: '„{name}” nie jest plikiem tekstowym, więc nie można go tu edytować.',
   copyErrorDetails: 'Kopiuj szczegóły błędu',
   previewTooLarge: 'Plik jest za duży do podglądu (limit: {limit} MB).',
   previewTooComplex:
@@ -50,4 +49,13 @@ export default {
   aiReadLines: 'Odczytano wiersze {from}–{to}',
   aiReadPastEnd: 'Odczyt poza końcem pliku',
   aiRenderedPreview: 'Wyrenderowano podgląd',
+  encodingPicker: 'Kodowanie',
+  reopenWithEncoding: 'Otwórz ponownie z kodowaniem',
+  saveWithEncoding: 'Zapisz z kodowaniem',
+  lineEndingPicker: 'Końce wierszy',
+  notInEncoding: 'Niektóre znaki nie istnieją w kodowaniu {encoding}; zapisano jako UTF-8',
+  convertFailed: 'Nie zapisano jako {format}: {reason}',
+  convertCsvRecords: 'CSV wymaga listy rekordów (tablicy obiektów lub tablic).',
+  convertTomlObject: 'TOML wymaga obiektu na najwyższym poziomie.',
+  convertXmlName: '„{name}” nie może być nazwą XML.',
 } satisfies CodeStrings

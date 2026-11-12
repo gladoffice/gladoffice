@@ -23,12 +23,13 @@ export interface EncodeEnv {
   recorder?: (mime: string) => boolean
 }
 
-export interface VideoFormat extends SaveFormat {
+interface VideoFormat extends SaveFormat {
   id: FormatId
   route: Route
 }
 
-const CONTAINERS: {
+/** WebM and MP4 with their codecs, preferred first (the 3D video export picks from these) */
+export const CONTAINERS: {
   id: 'webm' | 'mp4'
   mimeType: string
   codecs: VideoCodec[]

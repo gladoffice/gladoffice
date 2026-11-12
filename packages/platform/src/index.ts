@@ -39,5 +39,19 @@ import { isTauri, isTauriFrame, tauriFrameOptions, tauriPlatformOptions } from '
 export const platform = createPlatform(
   isTauri() ? tauriPlatformOptions() : isTauriFrame() ? tauriFrameOptions() : {},
 )
-export { decodeText, encodeText, isTextFile } from './text'
-export type { DecodedText, TextEncodingName } from './text'
+export {
+  decodeText,
+  decodeTextAs,
+  detectLegacyEncoding,
+  encodeText,
+  isTextFile,
+  LEGACY_ENCODING_BY_LANG,
+  TEXT_ENCODING_LABELS,
+  TEXT_ENCODINGS,
+} from './text'
+export type {
+  DecodedText,
+  LegacyEncodingName,
+  TextEncodingName,
+  UnicodeEncodingName,
+} from './text'

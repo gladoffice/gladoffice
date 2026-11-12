@@ -4,7 +4,7 @@
 // presentation, code-xml, folder-open, sun, moon, astroid), lucide 1.53.0
 // (app-window, arrow-left-right, arrow-up-right, volume-2, list, check, cloud-check, minus, square,
 // copy, book-open, file-archive, type, mail, calendar-days, notebook-text, film, box,
-// audio-lines, eye, pen-tool) and lucide-static 1.41.0
+// audio-lines, eye, pen-tool, clapperboard, binary) and lucide-static 1.41.0
 // (languages, palette, music); only these are vendored, not the package. moon derives
 // from Feather (MIT, also in ./LICENSE).
 
@@ -274,4 +274,20 @@ export const PenTool: IconNode = [
   ],
   ['path', { d: 'm3 3 6.586 6.586' }],
   ['circle', { cx: '11', cy: '11', r: '2' }],
+]
+
+export const Clapperboard: IconNode = [
+  ['path', { d: 'm12.296 3.464 3.02 3.956' }],
+  ['path', { d: 'M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z' }],
+  ['path', { d: 'M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' }],
+  ['path', { d: 'm6.18 5.276 3.1 3.899' }],
+]
+
+export const Binary: IconNode = [
+  ['rect', { x: '14', y: '14', width: '4', height: '6', rx: '2' }],
+  ['rect', { x: '6', y: '4', width: '4', height: '6', rx: '2' }],
+  ['path', { d: 'M6 20h4' }],
+  ['path', { d: 'M14 10h4' }],
+  ['path', { d: 'M6 14h2v6' }],
+  ['path', { d: 'M14 4h2v6' }],
 ]

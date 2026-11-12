@@ -17,6 +17,14 @@ import {
   isGenericFamily,
 } from '../../artboard/src/fonts/loader'
 import { probeDeviceFonts } from '../../fonts/src/device'
+import { buildTimeline, pageContext } from '../../artboard/src/animation/timeline'
+import { sampleTimeline } from '../../artboard/src/animation/sample'
+import { frameCss } from '../../artboard/src/animation/keyframes'
+import { renderPageMarkup } from '../../artboard/src/export/html/render'
+import { writeComposition, zipComposition } from '../../artboard/src/export/hyperframes/write'
+import { documentText } from '../../artboard/src/layout/direction'
+import { documentLanguage } from '../../templates/scripts/detect-lang.mjs'
+import { toBase64 } from '../../platform/src/base64'
 
 let shown: { app: ReturnType<typeof mount>; host: HTMLElement } | undefined
 
@@ -82,8 +90,57 @@ async function useFonts(css: string, probe: string[]): Promise<string[]> {
   return probeDeviceFonts(probe)
 }
 
+/**
+ * Page `index` as it shows `t` ms into its own clock (docs/spec/video.md, 6, render --time):
+ * the page's timeline sampled as the export samples it, each element's state written as the
+ * player writes it. Pieces, segments, count ups and transitions show at rest.
+ */
+async function renderFrame(
+  doc: ArtboardDocument,
+  index: number,
+  t: number,
+): Promise<{ width: number; height: number }> {
+  const size = await renderPage(doc, index)
+  const page = doc.pages[index]!
+  const states = sampleTimeline(buildTimeline(page, pageContext(doc, page)), t)
+  for (const [key, state] of states) {
+    if (key.includes('#')) continue
+    const node = shown?.host.querySelector<HTMLElement>(`[data-el-id="${CSS.escape(key)}"]`)
+    if (!node) continue
+    if (!state.visible) {
+      node.style.visibility = 'hidden'
+      continue
+    }
+    for (const [prop, value] of Object.entries(frameCss(state, state.base)))
+      node.style.setProperty(prop, value)
+  }
+  flushSync()
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  return size
+}
+
+/**
+ * A HyperFrames composition of `doc` as a zip in base64 (docs/spec/video.md, 5 and 6):
+ * the editor's writer with the HTML export's page markup; `fontCss` the CLI's @font-face
+ * rules (the fonts inline as data URLs).
+ */
+async function composition(
+  doc: ArtboardDocument,
+  fontCss: string,
+): Promise<{ zip: string; lossy: unknown[] }> {
+  if (doc.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
+  const c = writeComposition(doc, {
+    scene: (i, fileFor) => renderPageMarkup(doc, i, () => null, fileFor),
+    fontCss,
+    lang: documentLanguage(documentText(doc), 'en').lang,
+  })
+  return { zip: toBase64(zipComposition(c)), lossy: c.lossy }
+}
+
 Object.assign(globalThis, {
   gladofficeRenderPage: renderPage,
+  gladofficeRenderFrame: renderFrame,
+  gladofficeComposition: composition,
   gladofficeFontFamilies: fontFamilies,
   gladofficeUseFonts: useFonts,
 })

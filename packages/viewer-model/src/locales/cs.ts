@@ -3,6 +3,7 @@ import type { en } from './en'
 
 export default {
   model: '3D model',
+  editIn3d: 'Edit in 3D editor',
   resetView: 'Obnovit pohled',
   wireframe: 'Drátěný model',
   grid: 'Mřížka',

@@ -67,7 +67,14 @@ licenses in licenses/THIRD-PARTY-NOTICES.txt.
 The 3D model viewer (packages/viewer-model) reads and writes glTF, GLB, OBJ and STL with
 three.js 0.187.0 (https://github.com/mrdoob/three.js, MIT, Copyright © 2010-2026 three.js
 authors): the core, its GLTF, OBJ and STL loaders, OrbitControls and its GLTF, OBJ and STL
-exporters, used unmodified and loaded only when a model opens or is saved. The video
+exporters, used unmodified and loaded only when a model opens or is saved. A compressed
+glTF is read with the decoders three.js ships, each loaded only for a file that needs it
+and served unmodified from our own origin: the Draco decoder
+(https://github.com/google/draco, Apache License 2.0, Copyright The Draco Authors), the
+Basis Universal transcoder for KTX2 textures (https://github.com/BinomialLLC/basis_universal,
+Apache License 2.0, Copyright 2019-2026 Binomial LLC) and the meshopt decoder of
+meshoptimizer (https://github.com/zeux/meshoptimizer, MIT, Copyright (c) 2016-2026 Arseny
+Kapoulkine). The video
 viewer (packages/viewer-video) writes WebM and MP4 with Mediabunny and GIFs with the
 gifenc listed above. All are listed with their full licences in
 licenses/THIRD-PARTY-NOTICES.txt.
@@ -79,10 +86,14 @@ of that format is opened or saved, each served from our own origin: TIFF with UT
 (utif2 4.1.0, https://github.com/photopea/UTIF.js, MIT, Copyright (c) 2017 Photopea,
 with pako, MIT AND Zlib), PSD with ag-psd 34.1.0 (https://github.com/Agamnentzar/ag-psd,
 MIT, Copyright (c) 2016 Agamnentzar, with pako (MIT AND Zlib) and base64-js (MIT)), animated GIF with
-gifenc 1.0.3, and AVIF with the encoder of jSquash 2.1.1
+gifenc 1.0.3, the frames of an animated GIF with gifuct-js 2.1.2
+(https://github.com/matt-way/gifuct-js, MIT, Copyright (c) 2015 Matt Way, with
+js-binary-schema-parser 2.0.3, MIT, by the same author), and AVIF with the encoder of jSquash 2.1.1
 (https://github.com/jamsinclair/jSquash, Apache License 2.0), a WebAssembly build of
 libavif 1.0.1 (BSD-2-Clause) and libaom 3.7.0 (BSD-2-Clause, with the Alliance for Open
-Media Patent License 1.0). All are used unmodified. HEIC is read by GladOffice's own HEIF
+Media Patent License 1.0). A page of a PDF is drawn by the PDF editor's PDFium build
+(@embedpdf/pdfium 2.15.1, https://github.com/embedpdf/embed-pdf-viewer, MIT, with PDFium's own
+licence). All are used unmodified. HEIC is read by GladOffice's own HEIF
 reader (MIT) and decoded by the browser's own HEVC decoder; no HEVC decoder is shipped.
 All are listed with their full licences in licenses/THIRD-PARTY-NOTICES.txt.
 

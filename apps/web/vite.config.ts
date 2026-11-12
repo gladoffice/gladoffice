@@ -109,6 +109,7 @@ const editorSources: Record<string, string> = {
   picture: '/packages/picture-editor/src/shell.svelte.ts',
   svg: '/apps/svg/src/index.ts',
   audio: '/apps/audio/src/index.ts',
+  scene3d: '/apps/scene3d/src/index.ts',
   // the viewers (docs/spec/viewers.md, Kinds)
   ebook: '/packages/ebook/src/index.ts',
   archive: '/packages/viewer-archive/src/index.ts',
@@ -118,6 +119,7 @@ const editorSources: Record<string, string> = {
   notebook: '/packages/viewer-notebook/src/index.ts',
   video: '/packages/viewer-video/src/index.ts',
   model: '/packages/viewer-model/src/index.ts',
+  hex: '/packages/viewer-hex/src/index.ts',
 }
 /**
  * What an opened editor fetches while idle once it has loaded (docs/spec/shell.md, No editor
@@ -257,6 +259,28 @@ function mediabunnyWithoutNode(): Plugin {
     },
     load(id) {
       return id === empty ? 'export {}' : null
+    },
+  }
+}
+
+/**
+ * The glTF decoders (docs/spec/scene3d.md, Saving and opening): three's DRACOLoader also
+ * names its default, non-glTF decoder files, which the 3D model code never uses (it sets
+ * DRACO_GLTF_CONFIG); dropping those three references keeps the files out of the build.
+ * The glTF build's files and KTX2Loader's Basis transcoder stay: Vite emits them into
+ * assets/ from three's own `new URL(…, import.meta.url)`.
+ */
+function dracoGltfOnly(): Plugin {
+  const defaults =
+    /new URL\( '\.\.\/libs\/draco\/draco_\w+\.(?:js|wasm)', import\.meta\.url \)\.toString\(\)/g
+  return {
+    name: 'gladoffice-draco-gltf-only',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!/[\\/]three[\\/]examples[\\/]jsm[\\/]loaders[\\/]DRACOLoader\.js$/.test(id)) return null
+      if (code.match(defaults)?.length !== 3)
+        this.error('DRACOLoader no longer names its three default decoder files as expected')
+      return code.replace(defaults, "''")
     },
   }
 }
@@ -874,6 +898,7 @@ export default defineConfig(({ command }) => ({
     ...gladofficePdf(),
     cutoutDevFiles(),
     mediabunnyWithoutNode(),
+    dracoGltfOnly(),
     webBoundary(),
     precomputedCjkRegex(),
     html2docxExtractor(),
@@ -921,7 +946,15 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_SITE_LANGS': JSON.stringify(siteLangs()),
   },
   esbuild: { jsx: 'automatic' },
-  optimizeDeps: { include: ['buffer'] },
+  optimizeDeps: {
+    include: ['buffer'],
+    // three's decoder loaders find their files by `new URL(…, import.meta.url)`, which
+    // pre-bundling would point into .vite/deps
+    exclude: [
+      'three/examples/jsm/loaders/DRACOLoader.js',
+      'three/examples/jsm/loaders/KTX2Loader.js',
+    ],
+  },
   worker: {
     format: 'es',
     plugins: () => [pdfResolve(), mediabunnyWithoutNode(), webBoundary(), captureWorkerGraph()],

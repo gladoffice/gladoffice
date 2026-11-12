@@ -1,0 +1,160 @@
+{
+  "title": "Convert XML to YAML free in your browser, no upload | GladOffice",
+  "description": "Turn an XML file into YAML with attributes as @name keys and repeated elements as lists. Free, in your browser, no upload. The mapping rules and what is lost.",
+  "h1": "Convert XML to YAML",
+  "lead": "Turn XML into YAML that is easier to read and edit. Elements become keys, and the file never leaves your device.",
+  "app": "text",
+  "why": {
+    "h2": "Why convert XML to YAML",
+    "text": "Older systems export settings and data as XML, while newer tools read YAML. YAML shows the same tree with indentation instead of closing tags, so it is shorter and easier to read.",
+    "src": [
+      "general: XML 1.0 (W3C) and YAML 1.2 (yaml.org)"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Code & Text app",
+      "text": "Press **Open Code & Text** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Open your XML file",
+      "text": "Choose File › Open… and pick the `.xml` file, or drop it on the window.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open",
+        "apps/web/src/file-kind.ts code xml"
+      ]
+    },
+    {
+      "title": "Save as YAML",
+      "text": "Choose File › Save As…, then **YAML (.yaml)** in the Save as type list.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/code/src/save-formats.ts targets xml",
+        "apps/web/src/i18n/en.ts saveFormat_yaml"
+      ]
+    },
+    {
+      "title": "Pick where to save",
+      "text": "The tab then shows the new YAML file. Your XML file is not changed.",
+      "src": [
+        "docs/spec/shell.md › Save as type (a save in another format reopens the tab on the saved file)",
+        "docs/spec/conversions.md › 5. Data and subtitle conversions (Code & Text Save As)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The root element as the top key, and every child element under its parent by name.",
+      "src": [
+        "apps/code/src/convert/xml.ts xmlToValue elementValue",
+        "docs/spec/conversions.md › 5. Data and subtitle conversions (Code & Text Save As)"
+      ]
+    },
+    {
+      "text": "Attributes, as keys that start with `@`, such as `\"@id\": \"1\"`.",
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue",
+        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
+      ]
+    },
+    {
+      "text": "Repeated elements, such as several `<book>` elements, as one list.",
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue",
+        "apps/code/tests/convert.test.ts XML maps attributes, text and repeated elements, and back"
+      ]
+    },
+    {
+      "text": "Text and CDATA sections. An element with only text becomes a plain value; next to attributes or children, its text is kept under `#text`.",
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue (nodeType 3 and 4)"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Comments, processing instructions and the XML declaration are dropped.",
+      "src": [
+        "apps/code/src/convert/xml.ts",
+        "docs/spec/conversions.md › 5. Data and subtitle conversions (Code & Text Save As)"
+      ]
+    },
+    {
+      "text": "Every value is text. A number such as `1` is written as `\"1\"` in quotes, so YAML readers do not take it for a number.",
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue",
+        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
+      ]
+    },
+    {
+      "text": "Spaces around text are trimmed, and when an element mixes text and child elements, its text is joined into one `#text` value and its place among the children is lost.",
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue (text.trim)"
+      ]
+    },
+    {
+      "text": "Words such as `yes` and `no` are written without quotes. YAML 1.2 readers read them as text, but YAML 1.1 readers such as PyYAML read them as true and false.",
+      "src": [
+        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)",
+        "general: YAML 1.1 boolean type, yaml.org; PyYAML implements YAML 1.1"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "An example",
+      "paragraphs": [
+        "`<library><book id=\"1\">Alpha</book><book id=\"2\"><title>Beta</title></book></library>` becomes a `library` key with a `book` list of two items. The first item has `\"@id\": \"1\"` and `\"#text\": Alpha`, the second `\"@id\": \"2\"` and `title: Beta`."
+      ],
+      "src": [
+        "apps/code/tests/convert.test.ts XML maps attributes, text and repeated elements, and back",
+        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "What happens if the XML is not well formed?",
+      "a": "Nothing is written. The status line reads `Not saved as YAML:` with the browser's parser message, which names the line and column.",
+      "src": [
+        "apps/code/src/strings.ts convertFailed",
+        "apps/code/src/convert/xml.ts xmlToValue (parsererror)"
+      ]
+    },
+    {
+      "q": "Can I convert the YAML back to XML?",
+      "a": "Yes. Open the `.yaml` file and save it as XML. Keys starting with `@` become attributes again and `#text` becomes the element's text; comments do not come back.",
+      "src": [
+        "apps/code/src/save-formats.ts targets yaml",
+        "apps/code/src/convert/xml.ts valueToXml element"
+      ]
+    },
+    {
+      "q": "Are namespaces kept?",
+      "a": "The prefix stays part of the name, so `<dc:title>` becomes the key `dc:title`. Namespace declarations such as `xmlns:dc` become `@` keys like other attributes.",
+      "src": [
+        "apps/code/src/convert/xml.ts elementValue (tagName, attributes)"
+      ]
+    },
+    {
+      "q": "Can I convert XML to JSON instead?",
+      "a": "Yes, with the same mapping. Pick JSON in the Save as type list. See [XML to JSON](convert/xml-to-json).",
+      "src": [
+        "apps/code/src/save-formats.ts targets xml"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/yaml-to-json",
+    "formats/xml",
+    "formats/yaml"
+  ]
+}

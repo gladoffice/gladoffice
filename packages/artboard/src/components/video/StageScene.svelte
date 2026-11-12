@@ -1,0 +1,93 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import { artboardPlayer, type Player } from '../../animation/player'
+  import { livePieces } from '../../animation/pieces'
+  import type { Timeline } from '../../animation/timeline'
+  import { provideShowMedia } from '../../media/playing.svelte'
+  import type { Page } from '../../types'
+  import PageRenderer from '../canvas/PageRenderer.svelte'
+  import { timeline as view } from './state.svelte'
+
+  /**
+   * One scene on the preview stage: the show's renderer and player, at `local` ms on the
+   * scene's clock (the player's `seek`), or playing on from there. The timeline is the
+   * video plan's (export/video/plan.ts), so the stage shows the frames the export draws.
+   */
+  let {
+    page,
+    timeline,
+    width,
+    height,
+    scale,
+    local,
+    playing,
+    number,
+    animation,
+  }: {
+    page: Page
+    timeline: Timeline
+    width: number
+    height: number
+    scale: number
+    local: number
+    playing: boolean
+    number: number
+    /** the transition it comes in with, as a CSS animation placed at `local` */
+    animation?: string
+  } = $props()
+
+  provideShowMedia({
+    get muted() {
+      return view.muted
+    },
+  })
+
+  let node = $state<HTMLElement>()
+  let player: Player | null = null
+
+  $effect(() => {
+    const el = node
+    if (!el) return
+    return untrack(() => {
+      const p = artboardPlayer(el, timeline, livePieces)
+      player = p
+      p.reset()
+      void p.playAuto()
+      p.seek(Math.max(0, local))
+      if (playing) p.resume()
+      return () => {
+        player = null
+        p.cancel()
+      }
+    })
+  })
+  // paused: the frame at the playhead; playing: on from where it stands
+  $effect(() => {
+    const at = local
+    if (!playing) untrack(() => player?.seek(Math.max(0, at)))
+  })
+  $effect(() => {
+    if (!playing) return
+    untrack(() => {
+      player?.seek(Math.max(0, local))
+      player?.resume()
+    })
+  })
+</script>
+
+<div
+  class="absolute top-0 left-0"
+  style:width="{width * scale}px"
+  style:height="{height * scale}px"
+  style:animation
+>
+  <div
+    bind:this={node}
+    style:position="relative"
+    style:transform="scale({scale})"
+    style:transform-origin="0 0"
+  >
+    <PageRenderer {page} {width} {height} {number} />
+  </div>
+</div>

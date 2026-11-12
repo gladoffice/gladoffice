@@ -11,10 +11,16 @@ export const renderCommand: CommandDef = {
   summary:
     "One PNG per page or slide: the picture an agent looks at to check its work. A PDF is rasterized with PDFium; a PowerPoint deck (.pptx) or a GladOffice design (.glad) is drawn by the editor's renderer in a local Chrome, Chromium or Edge. Word and Excel files cannot be rendered outside the GladOffice app: export a PDF there.",
   usage:
-    'render <file.pdf|.pptx|.glad> --out <dir> [--page n] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]]',
+    'render <file.pdf|.pptx|.glad> --out <dir> [--page n] [--time ms] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]]',
   options: [
     { name: 'out', value: 'dir', description: 'directory for the PNGs (<stem>-NN.png; required)' },
     { name: 'page', value: 'n', description: 'only this 1-based page (default: every page)' },
+    {
+      name: 'time',
+      value: 'ms',
+      description:
+        ".glad: one frame at this moment, its motion sampled (<stem>-t<ms>.png): on a video's clock, or with --page on that page's",
+    },
     {
       name: 'scale',
       value: 'n',

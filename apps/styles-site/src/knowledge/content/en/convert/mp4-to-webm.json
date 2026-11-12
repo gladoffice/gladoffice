@@ -1,0 +1,150 @@
+{
+  "title": "Convert MP4 to WebM free, in your browser, no upload | GladOffice",
+  "description": "Re-encode an MP4 as a royalty-free WebM for your web page, on your own device. VP9, AV1 or VP8 video with Opus sound. Free, no upload, no account.",
+  "h1": "Convert MP4 to WebM",
+  "lead": "Make a WebM copy of an MP4 for a web page or a site that asks for WebM. Your browser does the encoding, so the video stays on your device.",
+  "app": "video",
+  "why": {
+    "h2": "Why convert MP4 to WebM",
+    "text": "WebM uses only royalty-free codecs and plays in browsers without plug-ins. Web developers often offer a WebM next to the MP4 in a page's video element, and some sites and tools accept only WebM.",
+    "src": [
+      "general: WebM Project, webmproject.org",
+      "general: HTML video element with several sources, WHATWG HTML"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Video app",
+      "text": "Press **Open Video** on this page. GladOffice asks you for a video file.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/src/new-links.ts viewerKinds"
+      ]
+    },
+    {
+      "title": "Choose your MP4",
+      "text": "Pick the `.mp4` file. It opens and plays in the Video app.",
+      "src": [
+        "apps/web/src/file-kind.ts video"
+      ]
+    },
+    {
+      "title": "Mark a part if you want one",
+      "text": "Press **Set start** and **Set end** to keep only a part. Shorter videos encode faster.",
+      "src": [
+        "packages/viewer-video/src/locales/en.ts markStart, markEnd",
+        "packages/viewer-video/src/encode.ts trim"
+      ]
+    },
+    {
+      "title": "Save as WebM",
+      "text": "Choose File › Save As, pick **WebM Video (.webm)** under Save as type, and choose where to save.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_webm",
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The picture size of the video.",
+      "src": [
+        "packages/viewer-video/src/encode.ts convert (no size option)",
+        "node_modules/mediabunny/src/conversion.ts needsTranscode width, height"
+      ]
+    },
+    {
+      "text": "The length of the video, or of the part you marked.",
+      "src": [
+        "packages/viewer-video/src/cut.ts rangeOf"
+      ]
+    },
+    {
+      "text": "The sound, re-encoded as Opus where your browser can encode it.",
+      "src": [
+        "node_modules/mediabunny/src/output-format.ts WebMOutputFormat opus, vorbis",
+        "node_modules/mediabunny/src/conversion.ts audio transcode"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebM cannot hold H.264 or H.265, so such a picture is always re-encoded: as VP9 where your browser encodes it, else AV1, else VP8. Some quality is lost.",
+      "src": [
+        "node_modules/mediabunny/src/output-format.ts WebMOutputFormat getSupportedCodecs",
+        "packages/viewer-video/src/formats.ts CONTAINERS webm codecs",
+        "packages/viewer-video/src/formats.ts notice lossy"
+      ]
+    },
+    {
+      "text": "AAC sound cannot go into WebM either. If your browser cannot encode Opus or Vorbis, the WebM is written without sound.",
+      "src": [
+        "node_modules/mediabunny/src/conversion.ts DiscardedTrack no_encodable_target_codec, isValid"
+      ]
+    },
+    {
+      "text": "Encoding takes time: as fast as your device allows with WebCodecs, or as long as the video plays in a browser without it.",
+      "src": [
+        "packages/viewer-video/src/formats.ts Route",
+        "packages/viewer-video/src/encode.ts convert, record"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Which browsers can write WebM",
+      "paragraphs": [
+        "The Video app asks your browser, when the video opens, whether it can encode VP9, VP8 or AV1 at the video's size (at most 1080p for this check), first through WebCodecs and then through its recorder. WebM is listed in Save As only when one of them works. Animated GIF is always listed."
+      ],
+      "src": [
+        "packages/viewer-video/src/formats.ts browserEnv, videoFormats (probe capped at 1920 × 1080)",
+        "packages/viewer-video/tests/formats.test.ts Save As lists only the formats this browser encodes"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is a WebM smaller than an MP4?",
+      "a": "It depends on the codec and the bit rate, not on the container. VP9 and AV1 often give a smaller file than H.264 at the same quality, but a re-encode also loses some quality.",
+      "src": [
+        "general: VP9 and AV1 compression compared with H.264, codec documentation"
+      ]
+    },
+    {
+      "q": "Why is WebM not offered in Save As?",
+      "a": "Your browser could not encode VP9, VP8 or AV1 at this video's size. Try another browser, or mark a part and save it as an animated GIF.",
+      "src": [
+        "packages/viewer-video/src/formats.ts browserEnv, videoFormats"
+      ]
+    },
+    {
+      "q": "Does the WebM keep the sound?",
+      "a": "Yes, when your browser can encode Opus or Vorbis: the MP4's AAC sound is re-encoded. Otherwise the WebM has no sound.",
+      "src": [
+        "node_modules/mediabunny/src/output-format.ts WebMOutputFormat",
+        "node_modules/mediabunny/src/conversion.ts DiscardedTrack"
+      ]
+    },
+    {
+      "q": "Can I pick the quality or the codec?",
+      "a": "No. The Video app has no quality or codec setting. It uses the first codec your browser encodes, in the order VP9, AV1, VP8.",
+      "src": [
+        "packages/viewer-video/src/encode.ts convert (no codec or quality option)",
+        "node_modules/mediabunny/src/codec.ts VIDEO_CODECS order"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "convert/webm-to-mp4",
+    "convert/mp4-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}

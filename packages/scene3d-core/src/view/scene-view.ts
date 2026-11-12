@@ -20,11 +20,16 @@ import {
   DirectionalLight,
   DirectionalLightHelper,
   GridHelper,
+  Group,
   HemisphereLight,
+  Mesh,
   OrthographicCamera,
+  PCFShadowMap,
   PerspectiveCamera,
+  PlaneGeometry,
   PointLightHelper,
   Scene,
+  ShadowMaterial,
   Sphere,
   SpotLightHelper,
   Vector3,
@@ -38,8 +43,10 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { materialsOf } from '../io/dispose'
+import type { EditOverlay } from './edit-overlay'
 import type { Gizmo, GizmoMode, OnTransform } from './gizmo'
 import { findNode, lightAndCameraNodes, pickAt, selectionChange, shown } from './pick'
+import { RIG, shadowFit } from './rig'
 
 export interface SceneViewOptions {
   /** the neutral rig (default), or only the scene's own lights */
@@ -50,7 +57,14 @@ export interface SceneViewOptions {
   ground?: boolean
   /** a gizmo drag: the node's local transform, `done` at its end */
   onTransform?: OnTransform
+  /** the CSS colour token of the selection outline, read with the theme (default `--accent`) */
+  accent?: string
+  /** the orbit's arrow keys on the canvas (default on; the editor turns them off) */
+  keys?: boolean
 }
+
+/** Solid, Wireframe, or Rendered: solid with soft shadows (scene3d.md, Toolbar) */
+export type Shading = 'solid' | 'wireframe' | 'rendered'
 
 export type ViewDirection = 'front' | 'right' | 'top'
 
@@ -63,9 +77,30 @@ const DIRECTIONS: Record<ViewDirection, Vector3> = {
 
 type Helper = Object3D & { update?: () => void; dispose(): void }
 
+/** the gizmo's id while it holds edit mode's selection */
+const EDIT_GIZMO = '\u0000edit'
+
+/**
+ * A renderer of its own for a model's KTX2 textures where no view exists yet (the editor
+ * opens its file before its view): `./io` picks the GPU format with it. The textures it
+ * transcodes suit every renderer of this device; `dispose` gives its context back. Throws
+ * without WebGL.
+ */
+export function transcoder(): { renderer: WebGLRenderer; dispose(): void } {
+  const renderer = new WebGLRenderer()
+  return {
+    renderer,
+    dispose() {
+      renderer.dispose()
+      renderer.forceContextLoss()
+    },
+  }
+}
+
 export class SceneView {
   readonly canvas: HTMLCanvasElement
-  private readonly renderer: WebGLRenderer
+  /** the view's renderer, read-only: `./io` transcodes KTX2 textures for it */
+  readonly renderer: WebGLRenderer
   private readonly scene = new Scene()
   private readonly camera = new PerspectiveCamera(45, 1, 0.01, 1000)
   private readonly controls: OrbitControls
@@ -82,14 +117,24 @@ export class SceneView {
   private selected: string[] = []
   private readonly boxes = new Map<string, BoxHelper>()
   private readonly helpers = new Map<string, { object: Object3D; helper: Helper }>()
-  private accent = new Color(0xff8800)
+  /** read from the theme's token when attached */
+  private accent = new Color()
+  private snapSteps: [number | null, number | null] = [null, null]
+  private shading: Shading = 'solid'
+  private shadowCatcher: Mesh | null = null
   private gizmoMode: GizmoMode | null = null
   private gizmoTool: Gizmo | null = null
   private gizmoLoad: Promise<Gizmo> | null = null
+  /** edit mode (Phase 2: modelling): the gizmo's handle and the overlay's frame hook */
+  private editGizmo: { object: Object3D; onTransform: OnTransform } | null = null
+  private frameHook: ((camera: Camera) => void) | null = null
 
-  /** throws when the browser has no WebGL */
+  /**
+   * Throws when the browser has no WebGL. Without a root the view shows an empty group of
+   * its own (`root`), which a model can join once it is read with the view's renderer.
+   */
   constructor(
-    private readonly model: Object3D,
+    private readonly model: Object3D = new Group(),
     private readonly options: SceneViewOptions = {},
   ) {
     this.renderer = new WebGLRenderer({ antialias: true })
@@ -98,25 +143,24 @@ export class SceneView {
     this.canvas.tabIndex = 0
     this.scene.add(model)
     // neutral lights: sky and ground, and a key light from the camera
-    const sky = new HemisphereLight(0xffffff, 0x808080, 1.6)
-    const key = new DirectionalLight(0xffffff, 1.4)
-    key.position.set(1, 2, 3)
+    const sky = new HemisphereLight(RIG.sky, RIG.groundColor, RIG.hemisphere)
+    const key = new DirectionalLight(0xffffff, RIG.key)
+    key.position.copy(RIG.keyOffset)
+    key.shadow.mapSize.set(RIG.shadowMap, RIG.shadowMap)
     this.rig = [sky, key]
     this.scene.add(sky)
     this.camera.add(key)
     this.scene.add(this.camera)
     this.setLights(options.lights ?? 'rig')
 
-    this.measure()
-    this.axes = new AxesHelper(options.ground ? 1 : this.radius * 1.2)
-    if (!options.ground) this.axes.position.set(this.center.x, this.floor, this.center.z)
+    this.axes = new AxesHelper(1)
     this.axes.visible = false
     this.scene.add(this.axes)
 
     this.controls = new OrbitControls(this.camera, this.canvas)
     this.controls.addEventListener('change', () => this.render())
-    // arrows pan (with Shift, Ctrl or ⌘ they orbit); + and - zoom
-    this.controls.listenToKeyEvents(this.canvas)
+    // arrows pan (with Shift, Ctrl or ⌘ they orbit), unless the editor uses them; + and - zoom
+    if (options.keys !== false) this.controls.listenToKeyEvents(this.canvas)
     const zoomKeys = (e: KeyboardEvent) => {
       if (this.looking) return
       const scale = e.key === '+' || e.key === '=' ? 0.9 : e.key === '-' || e.key === '_' ? 1.1 : 0
@@ -190,7 +234,7 @@ export class SceneView {
     this.scene.background = read('--canvas')
     const line = read('--border-strong')
     const center = read('--text-muted')
-    this.accent = read('--accent')
+    this.accent = read(this.options.accent ?? '--accent')
     probe.remove()
     for (const box of this.boxes.values())
       (box.material as Material & { color: Color }).color.copy(this.accent)
@@ -209,8 +253,22 @@ export class SceneView {
     this.render()
   }
 
+  /** what the view shows */
+  get root(): Object3D {
+    return this.model
+  }
+
+  /**
+   * The whole scene in view. It measures the scene again, so a model added to the root
+   * after the view was made (the viewer loads it with the view's renderer) is framed and
+   * gets axes of its size.
+   */
   resetView() {
-    if (this.options.ground) this.measure()
+    this.measure()
+    if (!this.options.ground) {
+      this.axes.scale.setScalar(this.radius * 1.2)
+      this.axes.position.set(this.center.x, this.floor, this.center.z)
+    }
     this.place(new Vector3(1, 0.7, 1.2).normalize())
   }
 
@@ -239,6 +297,66 @@ export class SceneView {
     const direction = this.camera.position.clone().sub(this.controls.target).normalize()
     this.setCamera(null)
     this.place(direction.lengthSq() ? direction : new Vector3(0, 0, 1))
+  }
+
+  /** Solid, Wireframe, or Rendered: soft shadows from the key light and the scene's lights */
+  setShading(shading: Shading) {
+    this.shading = shading
+    this.setWireframe(shading === 'wireframe')
+    const shadows = shading === 'rendered'
+    this.renderer.shadowMap.enabled = shadows
+    this.renderer.shadowMap.type = PCFShadowMap
+    const key = this.rig.find((o) => (o as DirectionalLight).isDirectionalLight)
+    if (key) key.castShadow = shadows
+    if (shadows && this.options.ground && !this.shadowCatcher) {
+      this.shadowCatcher = new Mesh(
+        new PlaneGeometry(200, 200),
+        new ShadowMaterial({ opacity: RIG.groundShadow }),
+      )
+      this.shadowCatcher.rotation.x = -Math.PI / 2
+      this.shadowCatcher.receiveShadow = true
+      this.shadowCatcher.raycast = () => {}
+      this.scene.add(this.shadowCatcher)
+    }
+    if (this.shadowCatcher) this.shadowCatcher.visible = shadows
+    if (!shadows)
+      this.model.traverse((o) => {
+        if ((o as Mesh).isMesh) o.castShadow = o.receiveShadow = false
+      })
+    // the materials compile again with or without shadow maps
+    for (const m of materialsOf(this.model)) m.needsUpdate = true
+    this.render()
+  }
+
+  /** before a Rendered frame: meshes cast and receive, shadow cameras fit the scene */
+  private prepareShadows() {
+    const box = new Box3().expandByObject(this.model)
+    const sphere = box.isEmpty()
+      ? new Sphere(new Vector3(), 1)
+      : box.getBoundingSphere(new Sphere())
+    if (!sphere.radius) sphere.radius = 1
+    const lights: DirectionalLight[] = []
+    this.model.traverse((o) => {
+      if ((o as Mesh).isMesh) o.castShadow = o.receiveShadow = true
+      if ((o as DirectionalLight).isDirectionalLight && (o as DirectionalLight).castShadow)
+        lights.push(o as DirectionalLight)
+    })
+    const key = this.rig.find((o) => (o as DirectionalLight).isDirectionalLight) as
+      DirectionalLight | undefined
+    if (key?.visible) {
+      // the camera's key light, aimed at the scene's centre
+      key.target.position.copy(sphere.center)
+      key.target.updateMatrixWorld()
+      lights.push(key)
+    }
+    for (const light of lights) {
+      light.updateMatrixWorld()
+      const fit = shadowFit(light, sphere)
+      Object.assign(light.shadow.camera, fit.camera)
+      Object.assign(light.shadow, fit.shadow)
+      light.shadow.camera.updateProjectionMatrix()
+    }
+    if (this.shadowCatcher) this.shadowCatcher.position.y = box.isEmpty() ? 0 : box.min.y
   }
 
   setWireframe(on: boolean) {
@@ -320,12 +438,16 @@ export class SceneView {
             this.viewCamera(),
             this.canvas,
             this.scene,
-            (id, transform, done) => this.options.onTransform?.(id, transform, done),
+            (id, transform, done) =>
+              id === EDIT_GIZMO
+                ? this.editGizmo?.onTransform(id, transform, done)
+                : this.options.onTransform?.(id, transform, done),
             (dragging) => (this.controls.enabled = !dragging && !this.looking),
             () => this.render(),
           ),
       )
       this.gizmoTool = await this.gizmoLoad
+      this.gizmoTool.snap(...this.snapSteps)
     }
     this.updateGizmo()
     this.render()
@@ -333,11 +455,16 @@ export class SceneView {
 
   /** snapping for the gizmo: metres and degrees, or null for none */
   snap(move: number | null, rotate: number | null) {
+    this.snapSteps = [move, rotate]
     this.gizmoTool?.snap(move, rotate)
   }
 
   private updateGizmo() {
     if (!this.gizmoTool) return
+    if (this.editGizmo) {
+      const target = { id: EDIT_GIZMO, object: this.editGizmo.object }
+      return this.gizmoTool.set(this.gizmoMode ?? 'move', this.gizmoMode ? target : null)
+    }
     const id = this.selected[0]
     const object = id ? findNode(this.model, id) : undefined
     this.gizmoTool.set(
@@ -414,6 +541,7 @@ export class SceneView {
     this.pending = requestAnimationFrame(() => {
       this.pending = 0
       this.scene.updateMatrixWorld()
+      if (this.shading === 'rendered') this.prepareShadows()
       for (const { object, helper } of this.helpers.values()) {
         helper.visible = shown(object, this.model.parent)
         helper.update?.()
@@ -422,8 +550,43 @@ export class SceneView {
         const object = findNode(this.model, id)
         if (object) box.setFromObject(object)
       }
-      this.renderer.render(this.scene, this.viewCamera())
+      const camera = this.viewCamera()
+      this.frameHook?.(camera)
+      this.renderer.render(this.scene, camera)
     })
+  }
+
+  /** edit mode's overlay (scene3d.md, Phase 2: modelling): its module loads on first use */
+  async editOverlay(): Promise<EditOverlay> {
+    const { EditOverlay } = await import('./edit-overlay')
+    return new EditOverlay(
+      {
+        scene: this.scene,
+        canvas: this.canvas,
+        camera: () => this.viewCamera(),
+        render: () => this.render(),
+        color: (token) => this.color(token),
+        setEditGizmo: (target) => {
+          this.editGizmo = target
+          this.updateGizmo()
+          this.render()
+        },
+        onFrame: (hook) => (this.frameHook = hook),
+      },
+      this.options.accent ?? '--accent',
+    )
+  }
+
+  /** a colour token as the canvas's host shows it */
+  private color(token: string): Color {
+    const host = this.canvas.parentElement
+    if (!host) return new Color(0x888888)
+    const probe = document.createElement('span')
+    probe.style.color = `var(${token}, var(--text))`
+    host.append(probe)
+    const color = new Color().setStyle(getComputedStyle(probe).color)
+    probe.remove()
+    return color
   }
 
   dispose() {
@@ -433,6 +596,10 @@ export class SceneView {
     this.controls.dispose()
     this.grid?.dispose()
     this.axes.dispose()
+    if (this.shadowCatcher) {
+      this.shadowCatcher.geometry.dispose()
+      ;(this.shadowCatcher.material as Material).dispose()
+    }
     for (const box of this.boxes.values()) box.dispose()
     for (const { helper } of this.helpers.values()) helper.dispose()
     this.scene.remove(this.model)

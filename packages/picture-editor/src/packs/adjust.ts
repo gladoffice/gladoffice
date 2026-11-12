@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The adjustments and history pack (package D): the Image menu's adjustments and the History panel
-// (docs/spec/picture-editor.md, Adjustments and History panel). The adjustments' definitions
+// (docs/spec/picture-editor.md, Adjustments, More adjustments and History panel). The adjustments' definitions
 // (`src/adjust/registry.ts`), dialogs and maths load when one is first used.
 import HistoryPanel from '../HistoryPanel.svelte'
 import type { CommandDef, Pack, ToolContext } from '../tools/context'
@@ -18,6 +18,12 @@ const commands: CommandDef[] = [
   { id: 'curves', name: 'curves', menu: 'image', dialog: true, shortcut: ['Mod+M'], run: runAdjustment('curves') },
   { id: 'invertColors', name: 'invertColors', menu: 'image', shortcut: ['Mod+I'], run: runAdjustment('invertColors') },
   { id: 'desaturate', name: 'desaturate', menu: 'image', shortcut: ['Mod+Shift+U'], run: runAdjustment('desaturate') },
+  // More adjustments (docs/spec/picture-editor.md, Full picture editor)
+  { id: 'levels', name: 'levels', menu: 'image', dialog: true, shortcut: ['Mod+L'], run: runAdjustment('levels') },
+  { id: 'colorBalance', name: 'colorBalance', menu: 'image', dialog: true, shortcut: ['Mod+B'], run: runAdjustment('colorBalance') },
+  { id: 'blackAndWhite', name: 'blackAndWhite', menu: 'image', dialog: true, run: runAdjustment('blackAndWhite') },
+  { id: 'threshold', name: 'threshold', menu: 'image', dialog: true, run: runAdjustment('threshold') },
+  { id: 'gradientMap', name: 'gradientMap', menu: 'image', dialog: true, run: runAdjustment('gradientMap') },
 ]
 
 export const adjust: Pack = {

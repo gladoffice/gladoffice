@@ -3,6 +3,7 @@ import type { en } from './en'
 
 export default {
   model: '3D मॉडल',
+  editIn3d: 'Edit in 3D editor',
   resetView: 'दृश्य रीसेट करें',
   wireframe: 'वायरफ़्रेम',
   grid: 'ग्रिड',

@@ -3,14 +3,17 @@
   import { untrack } from 'svelte'
   import {
     Check,
+    Clapperboard,
     ClipboardCopy,
     Code2,
     FileBox,
     FileImage,
     FileText,
+    FileType,
     Film,
     Image,
     ImagePlay,
+    NotebookText,
     PenTool,
     Presentation,
     Sparkles,
@@ -22,9 +25,10 @@
   import { exportPdf } from '../../export/pdf'
   import { safeFileName, serializeDoc } from '../../export/gladoffice-file'
   import { resolveKind } from '../../export/html/kind'
-  import { fontsSettled } from '../../fonts/loader'
+  import { ensureDocumentFonts, fontsSettled } from '../../fonts/loader'
   import { kindFamily, pageHeight } from '../../utils/pages'
   import { frameCount, gifEstimate, outputSize, planVideo } from '../../export/video/plan'
+  import { planAudio } from '../../export/video/audio-plan'
   import type { DocKind, Page } from '../../types'
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, errorToast, toast } from '../overlays.svelte'
@@ -34,7 +38,19 @@
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'
 
-  type Format = 'pptx' | 'png' | 'jpeg' | 'pdf' | 'video' | 'gif' | 'html' | 'svg' | 'gladoffice'
+  type Format =
+    | 'pptx'
+    | 'handouts'
+    | 'docx'
+    | 'png'
+    | 'jpeg'
+    | 'pdf'
+    | 'video'
+    | 'gif'
+    | 'hyperframes'
+    | 'html'
+    | 'svg'
+    | 'gladoffice'
   type Scale = '1' | '2' | '3'
   type Range = 'current' | 'all'
 
@@ -44,6 +60,13 @@
     { id: 'pdf', title: 'PDF', caption: 'Print & multi-page', icon: FileText },
     { id: 'video', title: 'Video', caption: 'MP4 or WebM, with motion', icon: Film },
     { id: 'gif', title: 'Animated GIF', caption: 'Loops anywhere, no sound', icon: ImagePlay },
+    // docs/spec/video.md, 5: an HTML composition HyperFrames renders to video
+    {
+      id: 'hyperframes',
+      title: 'HyperFrames (HTML)',
+      caption: 'A composition to render as video',
+      icon: Clapperboard,
+    },
     { id: 'html', title: 'HTML', caption: 'Web page', icon: Code2 },
     { id: 'svg', title: 'SVG', caption: 'Editable vector', icon: PenTool },
     { id: 'gladoffice', title: 'Project file', caption: 'Re-editable .glad', icon: FileBox },
@@ -106,21 +129,40 @@
   /** decks and designs play as video; websites and apps do not */
   const moving = $derived(resolveKind(doc) === 'deck' || kindFamily(resolveKind(doc)) === 'design')
   const shown = $derived(
-    moving ? FORMATS : FORMATS.filter((f) => f.id !== 'video' && f.id !== 'gif'),
+    moving ? FORMATS : FORMATS.filter((f) => !['video', 'gif', 'hyperframes'].includes(f.id)),
   )
-  // a deck exports to PowerPoint first, when the host can write it
+  const PPTX = {
+    id: 'pptx' as const,
+    title: 'PowerPoint',
+    caption: 'Editable slides (.pptx)',
+    icon: Presentation,
+  }
+  // a deck exports to PowerPoint first, when the host can write it, then handouts; a
+  // design also exports to PowerPoint, a slide a page (docs/spec/conversions.md, 7)
   const formats = $derived(
-    config.toPptx && resolveKind(doc) === 'deck'
+    resolveKind(doc) === 'deck'
       ? [
+          ...(config.toPptx ? [PPTX] : []),
           {
-            id: 'pptx' as const,
-            title: 'PowerPoint',
-            caption: 'Editable slides (.pptx)',
-            icon: Presentation,
+            id: 'handouts' as const,
+            title: 'Handouts (Word)',
+            caption: 'Slides with their notes',
+            icon: NotebookText,
           },
           ...shown,
         ]
-      : shown,
+      : resolveKind(doc) === 'design'
+        ? [
+            ...shown,
+            ...(config.toPptx ? [PPTX] : []),
+            {
+              id: 'docx' as const,
+              title: 'Word',
+              caption: 'Editable document (.docx)',
+              icon: FileType,
+            },
+          ]
+        : shown,
   )
 
   // Video and animated GIF (docs/spec/editors.md, Video and animated GIF export)
@@ -131,6 +173,8 @@
   let videoFps = $state<'30' | '60'>('30')
   let gifFps = $state<'10' | '15'>('10')
   let perPage = $state<'3' | '5' | '8' | '10'>('5')
+  /** Sound (docs/spec/video.md, 4): null follows the document (on when it has any sound) */
+  let soundChoice = $state<boolean | null>(null)
   let videoAbort: AbortController | null = null
   /** frames done while a video is made */
   let frames = $state<{ done: number; total: number; realtime: boolean } | null>(null)
@@ -138,6 +182,11 @@
   const videoPages = $derived(
     range === 'all' && multiPage ? doc.pages.map((_, i) => i) : [editor.pageIndex],
   )
+  /** what plays, as the options stand */
+  const plan = $derived(
+    animated ? planVideo(doc, { pages: videoPages, perPage: Number(perPage) * 1000 }) : null,
+  )
+  const soundOn = $derived(soundChoice ?? (!!plan && planAudio(doc, plan).length > 0))
   const videoOptions = $derived({
     format: format === 'gif' ? ('gif' as const) : container,
     resolution:
@@ -149,11 +198,11 @@
     fps: Number(format === 'gif' ? gifFps : videoFps),
     perPage: Number(perPage) * 1000,
     pages: videoPages,
+    sound: format === 'video' && soundOn,
   })
   /** the video's length, frames and size, as the options stand */
   const summary = $derived.by(() => {
-    if (!animated) return null
-    const plan = planVideo(doc, { pages: videoOptions.pages, perPage: videoOptions.perPage })
+    if (!plan) return null
     const n = frameCount(plan, videoOptions.fps)
     const size = outputSize(doc.width, doc.height, videoOptions.resolution)
     const secs = Math.round(plan.duration / 1000)
@@ -170,7 +219,12 @@
   }
 
   /** the notice after a video export: what it could not do as the show does */
-  const videoNotice = (notes: string[], simplified: string[], ext: string): string => {
+  const videoNotice = (
+    notes: string[],
+    simplified: string[],
+    skipped: string[],
+    ext: string,
+  ): string => {
     const lines: string[] = []
     for (const n of notes) {
       if (n === 'fallback')
@@ -182,7 +236,15 @@
         )
       else if (n === 'morph') lines.push(t('Morph plays as a fade.'))
       else if (n === 'poster') lines.push(t('Videos in the pages show their poster frame.'))
-      else if (n === 'no-sound') lines.push(t('The video has no sound: audio is not exported yet.'))
+      else if (n === 'no-sound')
+        lines.push(t('This browser cannot write sound into a video, so this one has none.'))
+      else if (n === 'gif-no-sound') lines.push(t('An animated GIF has no sound.'))
+      else if (n === 'sound-skipped')
+        lines.push(
+          t('Some sounds could not be read and are left out: {names}', {
+            names: skipped.join(', '),
+          }),
+        )
       else if (n === 'simplified')
         lines.push(
           t('Some motion is simplified in video: {effects}', { effects: simplified.join(', ') }),
@@ -192,6 +254,40 @@
   }
   // …and starts on it
   if (untrack(() => config.toPptx && resolveKind(editor.doc) === 'deck')) format = 'pptx'
+
+  // the AI's export_video (docs/spec/video.md, 6): the dialog opens set as it asked, the whole
+  // video chosen; the user presses Export
+  $effect(() => {
+    const preset = ui.exportPreset
+    if (!preset) return
+    untrack(() => {
+      ui.exportPreset = null
+      failure = null
+      range = 'all'
+      if (preset.format === 'hyperframes') format = 'hyperframes'
+      else if (preset.format === 'gif') {
+        format = 'gif'
+        if (
+          preset.resolution === '360' ||
+          preset.resolution === '480' ||
+          preset.resolution === '720'
+        )
+          gifRes = preset.resolution
+        if (preset.fps === 10 || preset.fps === 15) gifFps = String(preset.fps) as '10' | '15'
+      } else {
+        format = 'video'
+        container = preset.format
+        if (
+          preset.resolution === '720' ||
+          preset.resolution === '1080' ||
+          preset.resolution === 'page'
+        )
+          videoRes = preset.resolution
+        if (preset.fps === 30 || preset.fps === 60) videoFps = String(preset.fps) as '30' | '60'
+        if (preset.sound !== undefined) soundChoice = preset.sound
+      }
+    })
+  })
 
   // Website & App: the user's AI provider rebuilds the design as semantic, responsive code
   let generating = $state(false)
@@ -238,8 +334,8 @@
     if (exporting) return
     format = f
     failure = null
-    // PDFs are usually the whole document
-    if (f === 'pdf' && multiPage) range = 'all'
+    // PDFs and Word files are usually the whole document
+    if ((f === 'pdf' || f === 'docx') && multiPage) range = 'all'
   }
 
   /** hand an export to the host to save; false when the user closed the save dialog */
@@ -250,18 +346,21 @@
     exporting = true
     progress = null
     failure = null
-    let saved = true
+    let saved: boolean
     // the fonts the file does not carry (docs/spec/fonts.md, Exports), named in the notice
     let missingFonts: string[] = []
     let notice = ''
     const onMissingFonts = (families: string[]) => (missingFonts = families)
     try {
-      if (['pdf', 'png', 'jpeg'].includes(format) && !(await confirmExportFonts(doc))) return
+      if (['pdf', 'png', 'jpeg', 'handouts'].includes(format) && !(await confirmExportFonts(doc)))
+        return
       const name = safeFileName(doc.name)
       const pageIndex = editor.pageIndex
       if (format === 'pptx') {
         if (!config.toPptx) return
-        const { bytes, skipped } = await config.toPptx(doc)
+        // one slide size: a design's pages of other heights fit the first page's
+        const { slidesOfOneSize } = await import('../../export/pptx-pages')
+        const { bytes, skipped } = await config.toPptx(slidesOfOneSize(doc))
         saved = await save(
           new Blob([bytes.slice()], {
             type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -270,6 +369,27 @@
         )
         if (saved && skipped)
           toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
+      } else if (format === 'docx') {
+        // Design → Word (docs/spec/design-docx-export.md): the converter loads on this
+        // export; the document's fonts load first, or text is measured in fallback faces
+        await ensureDocumentFonts(doc)
+        await fontsSettled()
+        const { exportDocx } = await import('../../export/docx')
+        const blob = await exportDocx(doc, {
+          pageIndexes: range === 'all' && multiPage ? undefined : [pageIndex],
+          onProgress: (done, total) =>
+            (progress = t('Exporting page {n}/{total}…', { n: done, total })),
+        })
+        saved = await save(blob, `${name}.docx`)
+      } else if (format === 'handouts') {
+        // the Word writer loads on this export (docs/spec/conversions.md, Handouts)
+        const { exportHandouts } = await import('../../export/handouts')
+        const blob = await exportHandouts(doc, {
+          label: (n) => t('Slide {n}', { n }),
+          onProgress: (done, total) =>
+            (progress = t('Exporting page {n}/{total}…', { n: done, total })),
+        })
+        saved = await save(blob, `${name}-handouts.docx`)
       } else if (format === 'html') {
         const output = htmlChoice
         const selectedKind = kind
@@ -312,10 +432,27 @@
         })
         saved = await save(out.blob, `${name}.${out.ext}`)
         if (saved) {
-          toast(videoNotice(out.notes, out.simplified, out.ext), { duration: 8000 })
+          toast(videoNotice(out.notes, out.simplified, out.skipped, out.ext), { duration: 8000 })
           close()
           return
         }
+      } else if (format === 'hyperframes') {
+        const { exportHyperFrames } = await import('../../export/hyperframes')
+        const out = await exportHyperFrames(doc, { uiLang: htmlLang(locale.current) })
+        missingFonts = out.missingFonts
+        saved = await save(out.blob, `${name}-hyperframes.zip`)
+        const kept = [...new Set(out.lossy.map((l) => l.name))]
+        if (saved && kept.length) {
+          toast(
+            t('Exported. Some motion stays at its end state: {elements}', {
+              elements: kept.join(', '),
+            }),
+            { duration: 8000 },
+          )
+          close()
+          return
+        }
+        notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'gladoffice') {
         saved = await save(
           new Blob([serializeDoc(doc)], { type: 'application/vnd.gladoffice+json' }),
@@ -332,23 +469,21 @@
         saved = await save(blob, `${name}.pdf`)
         notice = 'Exported. Text in {fonts} is part of the page picture, not selectable text'
       } else {
-        const ext = format === 'jpeg' ? '.jpg' : '.png'
+        const ext = format === 'jpeg' ? 'jpg' : 'png'
         const clear = transparent && format === 'png'
         if (range === 'all' && multiPage) {
           // one set of picture fonts for every page: each font file is fetched once
           const fonts = pictureFonts()
+          const pictures: Blob[] = []
           for (let i = 0; i < doc.pages.length; i++) {
             progress = t('Exporting page {n}/{total}…', { n: i + 1, total: doc.pages.length })
-            saved = await save(
-              await rasterize(doc.pages[i], clear, format, fonts),
-              `${name}-${i + 1}${ext}`,
-            )
-            if (!saved) break
-            // give the browser room to start each download
-            if (i < doc.pages.length - 1) await new Promise((r) => setTimeout(r, 300))
+            pictures.push(await rasterize(doc.pages[i], clear, format, fonts))
           }
+          // every page in one ZIP (docs/spec/conversions.md, All pages as one ZIP)
+          const { zipPictures } = await import('../../export/images')
+          saved = await save(await zipPictures(name, ext, pictures), `${name}-${ext}.zip`)
         } else {
-          saved = await save(await rasterize(doc.pages[pageIndex], clear, format), `${name}${ext}`)
+          saved = await save(await rasterize(doc.pages[pageIndex], clear, format), `${name}.${ext}`)
         }
       }
       // a closed save dialog exports nothing: the dialog stays for another try
@@ -552,6 +687,26 @@
           onChange={(s) => (perPage = s)}
         />
       </div>
+      {#if format === 'video'}
+        <label class="flex cursor-pointer select-none items-center justify-between">
+          <span class={LABEL}>{t('Sound')}</span>
+          <input
+            type="checkbox"
+            class="sr-only"
+            checked={soundOn}
+            onchange={(e) => (soundChoice = e.currentTarget.checked)}
+            data-testid="export-sound"
+          />
+          <span
+            aria-hidden="true"
+            class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {soundOn
+              ? 'border-brand-600 bg-brand-600 text-on-brand'
+              : 'border-ink-300 bg-surface text-transparent'}"
+          >
+            <Icon icon={Check} size={12} strokeWidth={3} />
+          </span>
+        </label>
+      {/if}
       {#if summary}
         <p class="text-[11px] leading-relaxed text-ink-400" data-video-summary>
           {t('{time} long, {frames} frames', { time: summary.time, frames: summary.frames })}
@@ -568,7 +723,7 @@
     </div>
   {/if}
 
-  {#if format !== 'gladoffice' && format !== 'html' && format !== 'svg' && !animated}
+  {#if !['gladoffice', 'html', 'svg', 'handouts', 'docx', 'hyperframes'].includes(format) && !animated}
     <div class="mt-4 {ROW}">
       <span class={LABEL}>{t('Quality')}</span>
       <Segmented
@@ -618,7 +773,7 @@
     </label>
   {/if}
 
-  {#if format !== 'gladoffice' && format !== 'html' && multiPage}
+  {#if !['gladoffice', 'html', 'handouts', 'hyperframes'].includes(format) && multiPage}
     <div class="mt-3 {ROW}">
       <span class={LABEL}>{t('Pages')}</span>
       <Segmented

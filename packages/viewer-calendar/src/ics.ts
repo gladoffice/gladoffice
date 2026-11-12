@@ -118,7 +118,7 @@ function zoneOffset(name: string, instant: number): number {
 }
 
 /** the instant of a wall-clock time in a zone */
-export function toInstant(p: Parts, zone: Zone): number {
+function toInstant(p: Parts, zone: Zone): number {
   const wall = Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s)
   switch (zone.kind) {
     case 'utc':

@@ -3,6 +3,7 @@ import type { en } from './en'
 
 export default {
   model: '3D 모델',
+  editIn3d: 'Edit in 3D editor',
   resetView: '보기 초기화',
   wireframe: '와이어프레임',
   grid: '격자',

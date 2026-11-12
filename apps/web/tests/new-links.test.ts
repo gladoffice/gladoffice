@@ -39,6 +39,8 @@ it('new links name a document and its first format', () => {
     ]),
     // the SVG editor (svg-editor.md, Shell)
     ...['svg', 'vector', 'drawing'].map((a): [string, string, undefined] => [a, 'svg', undefined]),
+    // a new video document (video.md, 2)
+    ...['video', 'movie', 'clip'].map((a): [string, string, undefined] => [a, 'movie', undefined]),
   ]
   for (const [alias, category, format] of cases)
     expect(route(`#/new/${alias}`), alias).toEqual({
@@ -65,21 +67,32 @@ it('each Home card has a new link', () => {
     '#/new/slides',
     '#/new/design',
     '#/new/site',
+    '#/new/video',
     '#/new/pdf',
     '#/new/text',
     '#/new/music',
     '#/new/picture',
     '#/new/svg',
     '#/new/audio',
+    '#/new/3d',
   ])
   for (const { id } of homeCategories)
     expect(route(newCardRoute(id))).toEqual({ target: { category: id } })
 })
 
 it("a viewer's new link names its viewer", () => {
-  for (const kind of viewerKinds)
+  // the Video viewer is `player`: `video` makes a new video document (video.md, 2)
+  for (const kind of viewerKinds.filter((kind) => kind !== 'video'))
     expect(route(`#/new/${kind}`)).toEqual({ target: { category: kind } })
-  expect(route('#/new/Video')).toEqual({ target: { category: 'video' } })
+  expect(route('#/new/Player')).toEqual({ target: { category: 'video' } })
+  // the hex viewer has no new link: only a file nothing else opens lands there
+  expect(route('#/new/hex')).toEqual({})
+})
+
+it('/new/video opens a new video', () => {
+  expect(route('#/new/video')).toEqual({ target: { category: 'movie' } })
+  expect(route('#/new/Video/')).toEqual({ target: { category: 'movie' } })
+  expect(newCardRoute('movie')).toBe('#/new/video')
 })
 
 it('a music new link may name a library piece', () => {

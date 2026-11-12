@@ -104,7 +104,7 @@ for (const width of [320, 390, 650, 651, 1050, 1051, 1100, 1101, 1280, 1366, 192
   }) => {
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/')
-    await expect(page.locator('.card-formats')).toHaveCount(17)
+    await expect(page.locator('.card-formats')).toHaveCount(23)
     await expect(page.locator('.templates-section')).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     const problems = await bubbleProblems(page)
@@ -117,7 +117,7 @@ test('format bubble dots follow the last visible extension after resizing and in
 }) => {
   await page.setViewportSize({ width: 1366, height: 844 })
   await page.goto('/')
-  await expect(page.locator('.card-formats')).toHaveCount(17)
+  await expect(page.locator('.card-formats')).toHaveCount(23)
   await page.evaluate(() => document.fonts.ready)
   expect(await bubbleProblems(page)).toEqual([])
   for (const width of [700, 1920, 420]) {
@@ -127,7 +127,7 @@ test('format bubble dots follow the last visible extension after resizing and in
   await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'ar'))
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-  await expect(page.locator('.card-formats')).toHaveCount(17)
+  await expect(page.locator('.card-formats')).toHaveCount(23)
   await expect.poll(() => bubbleProblems(page)).toEqual([])
   await page.setViewportSize({ width: 1100, height: 844 })
   await expect.poll(() => bubbleProblems(page)).toEqual([])
@@ -369,7 +369,8 @@ test('drag and drop, recent reopen, persistent tabs, and dirty close cancel', as
 
 test('unsupported drops are reported without opening an empty editor', async ({ page }) => {
   await page.goto('/')
-  await dropFile(page, 'archive.zip', Buffer.from([0x50, 0x4b]), 'application/zip')
+  // only an empty file is refused (docs/spec/conversions.md, Unknown files)
+  await dropFile(page, 'empty.bin', Buffer.alloc(0), '')
   await expect(page.getByRole('alert')).toContainText('not a supported file type')
   await expect(page.locator('iframe')).toHaveCount(0)
 })
@@ -417,6 +418,7 @@ test('Home count buttons open their libraries and return with Back', async ({ pa
       ['slides', /templates$/, 'Presentation', '#/templates?category=presentation'],
       ['design', /templates$/, 'Template library', '#/templates'],
       ['web', /templates$/, 'Website', '#/templates?category=website'],
+      ['movie', /templates$/, 'Landscape Video', '#/templates?category=video'],
       ['music', /pieces$/, 'Music library', '#/music-library'],
     ] as const) {
       const slot = page.locator(`.create-slot:has(.create-card.${id})`)

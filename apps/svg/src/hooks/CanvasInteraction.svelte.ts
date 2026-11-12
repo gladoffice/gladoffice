@@ -19,7 +19,14 @@ import {
   unionBBoxes,
 } from '../model/geometry'
 import type { BBox, Matrix } from '../model/geometry'
-import type { NodeId, PathNode, Project, Transform, Vec2 } from '../model/types'
+import type { BoneId, NodeId, PathNode, Project, Transform, Vec2 } from '../model/types'
+import { boneTip } from '../bones/edit'
+import {
+  addBoneByDrag,
+  BONE_TIP_SNAP_PX,
+  moveBonePivot,
+  rotateBoneToward,
+} from '../store/bone-actions'
 import { SetNodePropsCommand } from '../store/commands'
 import type { NodePropsPatch } from '../store/commands'
 import type { Editor, ToolName } from '../store/editor.svelte'
@@ -77,6 +84,18 @@ type Gesture =
     }
   | { kind: 'draw'; pointerId: number; tool: ShapeDraft['tool']; start: Vec2; current: Vec2 }
   | { kind: 'pen'; pointerId: number; start: Vec2; current: Vec2 }
+  | { kind: 'bone-draw'; pointerId: number; start: Vec2; current: Vec2 }
+  | { kind: 'bone-rotate'; pointerId: number; boneId: BoneId; mergeKey: string }
+  | { kind: 'bone-move'; pointerId: number; boneId: BoneId; mergeKey: string }
+
+/** A Bone-tool drag in progress, from the pivot to the pointer. */
+interface BoneDraft {
+  start: Vec2
+  end: Vec2
+}
+
+/** Which part of a bone the overlay's hit areas name (`data-bone-part`). */
+type BonePart = 'body' | 'tip' | 'joint'
 
 let gestureSequence = 0
 
@@ -252,6 +271,7 @@ export class CanvasInteraction {
   penAnchors = $state.raw<PenAnchor[]>([])
   penPointer = $state.raw<Vec2 | null>(null)
   textDraft = $state.raw<TextDraft | null>(null)
+  boneDraft = $state.raw<BoneDraft | null>(null)
   spacePressed = $state(false)
   isPanning = $state(false)
   readonly nodeEditing: NodeEditing
@@ -424,6 +444,45 @@ export class CanvasInteraction {
     this.#editor.viewport.setViewport(clampedZoom, newPanX, newPanY)
   }
 
+  /** The Bone tool starts a drag at the selected bone's tip when it is this close to it. */
+  #boneStart(point: Vec2): Vec2 {
+    const parentId = this.#editor.selection.selectedBoneId
+    const tip = parentId ? boneTip(this.#editor.document.project, parentId) : null
+    const snap = BONE_TIP_SNAP_PX / (this.#editor.viewport.zoom || 1)
+    return tip && distance(point, tip) <= snap ? tip : point
+  }
+
+  /**
+   * A press on a bone of the overlay (docs/spec/svg-bones.md, Editing: posing): the joint
+   * moves the bone, the body and the tip turn it. With the Bone tool, the selected bone's
+   * tip starts a child bone instead.
+   */
+  #beginBoneGesture(event: CanvasPointerEvent): boolean {
+    if (!this.#editor.view.showBones) return false
+    const target = event.target instanceof Element ? event.target.closest('[data-bone-id]') : null
+    const boneId = target?.getAttribute('data-bone-id')
+    const part = target?.getAttribute('data-bone-part') as BonePart | null
+    if (!boneId || !part || !this.#editor.document.project.bones?.[boneId]) return false
+    const selection = this.#editor.selection
+    if (
+      this.#editor.tool.active === 'bone' &&
+      part === 'tip' &&
+      selection.selectedBoneId === boneId
+    )
+      return false
+    event.preventDefault()
+    event.stopPropagation()
+    selection.selectBone(boneId)
+    event.currentTarget.setPointerCapture(event.pointerId)
+    const kind = part === 'joint' ? 'bone-move' : 'bone-rotate'
+    const mergeKey = nextMergeKey(kind)
+    this.#gesture =
+      kind === 'bone-move'
+        ? { kind, pointerId: event.pointerId, boneId, mergeKey }
+        : { kind, pointerId: event.pointerId, boneId, mergeKey }
+    return true
+  }
+
   #onKeyDown(event: KeyboardEvent): void {
     const editable = isEditableTarget(event.target)
     if (event.code === 'Space' && !editable) {
@@ -465,6 +524,15 @@ export class CanvasInteraction {
     if (activeTool === 'node' && this.nodeEditing.onPointerDown(event)) return
 
     const start = this.toProjectPoint(event.clientX, event.clientY)
+    if ((activeTool === 'select' || activeTool === 'bone') && this.#beginBoneGesture(event)) return
+    if (activeTool === 'bone') {
+      event.preventDefault()
+      event.currentTarget.setPointerCapture(event.pointerId)
+      const from = this.#boneStart(start)
+      this.#gesture = { kind: 'bone-draw', pointerId: event.pointerId, start: from, current: from }
+      this.boneDraft = { start: from, end: from }
+      return
+    }
     if (activeTool === 'rect' || activeTool === 'ellipse' || activeTool === 'line') {
       event.preventDefault()
       event.currentTarget.setPointerCapture(event.pointerId)
@@ -614,6 +682,22 @@ export class CanvasInteraction {
       this.penPointer = point
       return
     }
+    if (current.kind === 'bone-draw') {
+      current.current = point
+      this.boneDraft = { start: current.start, end: point }
+      return
+    }
+    if (current.kind === 'bone-rotate' || current.kind === 'bone-move') {
+      // Alt in Design mode moves the bone alone; Shift turns in steps of 15°.
+      const options = { carry: !event.altKey, mergeKey: current.mergeKey }
+      if (current.kind === 'bone-move') moveBonePivot(this.#editor, current.boneId, point, options)
+      else
+        rotateBoneToward(this.#editor, current.boneId, point, {
+          ...options,
+          snapDegrees: event.shiftKey ? 15 : undefined,
+        })
+      return
+    }
 
     const patches: Record<NodeId, NodePropsPatch> = {}
     if (current.kind === 'move') {
@@ -736,6 +820,11 @@ export class CanvasInteraction {
         },
       ]
       this.penPointer = null
+    } else if (current.kind === 'bone-draw') {
+      const dragged = distance(current.start, current.current) >= 2 / this.#editor.viewport.zoom
+      addBoneByDrag(this.#editor, current.start, dragged ? current.current : current.start)
+      this.#editor.view.setShowBones(true)
+      this.boneDraft = null
     }
     if (current.kind === 'pan') this.isPanning = false
     this.#gesture = null

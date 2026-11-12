@@ -12,6 +12,7 @@ export const pageEditors: Partial<Record<EditorKind, () => Promise<EditorModule>
   picture: () => import('@gladoffice/picture-editor/shell'),
   svg: () => import('@gladoffice/svg'),
   audio: () => import('@gladoffice/audio'),
+  scene3d: () => import('@gladoffice/scene3d'),
   // the viewers (docs/spec/viewers.md, Kinds)
   ebook: () => import('@gladoffice/ebook'),
   archive: () => import('@gladoffice/viewer-archive'),
@@ -21,4 +22,6 @@ export const pageEditors: Partial<Record<EditorKind, () => Promise<EditorModule>
   notebook: () => import('@gladoffice/viewer-notebook'),
   video: () => import('@gladoffice/viewer-video'),
   model: () => import('@gladoffice/viewer-model'),
+  // a file nothing else opens (docs/spec/conversions.md, Unknown files)
+  hex: () => import('@gladoffice/viewer-hex'),
 }

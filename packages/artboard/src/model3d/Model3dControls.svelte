@@ -1,0 +1,113 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { Box, Check, Replace, Rotate3d, ScanEye } from 'lucide'
+  import type { Model3dElement } from '../types'
+  import { t } from '../i18n'
+  import type { MessageKey } from '../i18n/en'
+  import { editor } from '../store/editorStore.svelte'
+  import { linkHost } from '../media/link-host'
+  import { toast } from '../components/overlays.svelte'
+  import Icon from '../components/ui/Icon.svelte'
+  import IconBtn from '../components/ui/IconBtn.svelte'
+  import Popover from '../components/ui/Popover.svelte'
+  import ToolbarDivider from '../components/ui/ToolbarDivider.svelte'
+  import { fitCamera, type Model3dView } from './camera'
+  import { model3dUi, startOrbit, stopOrbit } from './ui.svelte'
+
+  /**
+   * The 3D model toolbar (docs/spec/scene3d-embed.md, Insert and properties): Turn, the
+   * views, Replace model and Edit in 3D editor.
+   */
+  let { el }: { el: Model3dElement } = $props()
+
+  const orbiting = $derived(model3dUi.orbiting === el.id)
+  const VIEWS: [Model3dView | 'reset', MessageKey][] = [
+    ['reset', 'Reset view'],
+    ['front', 'Front|3D view'],
+    ['left', 'Left|3D view'],
+    ['top', 'Top|3D view'],
+    ['threeQuarter', 'Three-quarter|3D view'],
+  ]
+  const setView = (view: Model3dView | 'reset') => {
+    stopOrbit()
+    editor.updateElements([el.id], (e) => {
+      if (e.type === 'model3d')
+        e.camera = fitCamera(e.bounds, e.width / e.height, view === 'reset' ? 'threeQuarter' : view)
+    })
+  }
+
+  let input = $state<HTMLInputElement>()
+  const replace = async (file: File) => {
+    stopOrbit()
+    try {
+      const { replacedModel } = await import('./insert')
+      const next = await replacedModel(el, file)
+      editor.updateElements([el.id], (e) => {
+        if (e.type !== 'model3d') return
+        Object.assign(e, next)
+        if (!next.poster) delete e.poster
+        if (!next.posterOf) delete e.posterOf
+        if (!next.matrix) delete e.matrix
+      })
+    } catch {
+      toast(t('Could not import {name}', { name: file.name }))
+    }
+  }
+  const openLinked = linkHost.openLinked
+  const editIn3d = () => {
+    if (!openLinked) return
+    stopOrbit()
+    void import('./linked').then(({ openLinkedModel3d }) => openLinkedModel3d(openLinked, el.id))
+  }
+</script>
+
+<IconBtn
+  label={orbiting ? t('Done') : t('Turn|3D model')}
+  active={orbiting}
+  data-model3d-turn
+  onclick={() => (orbiting ? stopOrbit() : startOrbit(el.id))}
+>
+  <Icon icon={orbiting ? Check : Rotate3d} size={15} />
+</IconBtn>
+<Popover width={180}>
+  {#snippet trigger(open)}
+    <IconBtn label={t('View|3D model')} active={open} data-model3d-views>
+      <Icon icon={ScanEye} size={15} />
+    </IconBtn>
+  {/snippet}
+  {#snippet children(close)}
+    <div class="flex flex-col p-1">
+      {#each VIEWS as [view, label] (view)}
+        <button
+          type="button"
+          data-model3d-view={view}
+          class="cursor-pointer rounded-md px-3 py-1.5 text-left text-sm text-ink-700 hover:bg-ink-100"
+          onclick={() => {
+            setView(view)
+            close()
+          }}>{t(label)}</button
+        >
+      {/each}
+    </div>
+  {/snippet}
+</Popover>
+<ToolbarDivider />
+<IconBtn label={t('Replace model')} data-model3d-replace onclick={() => input?.click()}>
+  <Icon icon={Replace} size={15} />
+</IconBtn>
+{#if openLinked}
+  <IconBtn label={t('Edit in 3D editor')} data-model3d-edit onclick={editIn3d}>
+    <Icon icon={Box} size={15} />
+  </IconBtn>
+{/if}
+<input
+  bind:this={input}
+  type="file"
+  accept=".glb,.gltf,.obj,.stl"
+  class="hidden"
+  onchange={(e) => {
+    const file = e.currentTarget.files?.[0]
+    e.currentTarget.value = ''
+    if (file) void replace(file)
+  }}
+/>

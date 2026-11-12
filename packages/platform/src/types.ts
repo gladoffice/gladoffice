@@ -28,6 +28,10 @@ export type EditorKind =
   | 'notebook'
   | 'video'
   | 'model'
+  // the 3D editor (docs/spec/scene3d.md)
+  | 'scene3d'
+  // a file nothing else opens, shown as hex (docs/spec/conversions.md, Unknown files)
+  | 'hex'
 
 /** IDs are opaque browser-local references. They are never operating-system paths. */
 export interface OfficeFile {

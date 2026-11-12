@@ -8,6 +8,8 @@ import {
   createPolygon,
   createRect,
 } from '../model/factories'
+import { applyMatrix, findParentId, matrixForTransform, multiplyMatrices } from '../model/geometry'
+import type { Matrix } from '../model/geometry'
 import type { AnimTrack, Project, SceneNode } from '../model/types'
 import { exportLottie } from './lottie-export'
 import { importLottie } from './lottie-import'
@@ -24,7 +26,177 @@ function keyframes(values: Array<[number, number | string]>): AnimTrack['keyfram
   }))
 }
 
+type Json = Record<string, unknown>
+
+/** A static Lottie transform as players compose it: `translate(p) · rotate(r) · skew(sk) · scale(s) · translate(-a)`. */
+function playerMatrix(ks: Json): Matrix {
+  const value = (key: string, fallback: number[]): number[] => {
+    const property = ks[key] as { k: number | number[] } | undefined
+    if (!property) return fallback
+    return Array.isArray(property.k) ? property.k : [property.k]
+  }
+  const [ax, ay] = value('a', [0, 0])
+  const [px, py] = value('p', [0, 0])
+  const [sx, sy] = value('s', [100, 100])
+  const radians = (value('r', [0])[0] * Math.PI) / 180
+  const skew = (value('sk', [0])[0] * Math.PI) / 180
+  const identity: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
+  return [
+    { ...identity, e: px, f: py },
+    {
+      a: Math.cos(radians),
+      b: Math.sin(radians),
+      c: -Math.sin(radians),
+      d: Math.cos(radians),
+      e: 0,
+      f: 0,
+    },
+    { ...identity, c: -Math.tan(skew) },
+    { ...identity, a: sx / 100, d: sy / 100 },
+    { ...identity, e: -ax, f: -ay },
+  ].reduce(multiplyMatrices)
+}
+
+/** The node's world matrix and opacity in the imported project. */
+function editorWorld(project: Project, id: string): { matrix: Matrix; opacity: number } {
+  let matrix = matrixForTransform(project.nodes[id].transform)
+  let opacity = project.nodes[id].opacity
+  for (let parent = findParentId(project, id); parent; parent = findParentId(project, parent)) {
+    matrix = multiplyMatrices(matrixForTransform(project.nodes[parent].transform), matrix)
+    opacity *= project.nodes[parent].opacity
+  }
+  return { matrix, opacity }
+}
+
 describe('importLottie', () => {
+  it('a Lottie file from another tool imports where a player draws it', () => {
+    const fill = { ty: 'fl', c: { a: 0, k: [1, 0, 0, 1] }, o: { a: 0, k: 100 } }
+    const rectangle = (p: number[], s: number[]) => ({
+      ty: 'rc',
+      p: { a: 0, k: p },
+      s: { a: 0, k: s },
+      r: { a: 0, k: 0 },
+    })
+    const shoulder: Json = {
+      a: { a: 0, k: [10, 5, 0] },
+      p: { a: 0, k: [100, 50, 0] },
+      r: { a: 0, k: 30 },
+      s: { a: 0, k: [200, 100, 100] },
+      o: { a: 0, k: 30 },
+    }
+    const arm: Json = {
+      a: { a: 0, k: [20, 10, 0] },
+      p: { a: 0, k: [5, 5, 0] },
+      r: { a: 0, k: -15 },
+      s: { a: 0, k: [100, 100, 100] },
+      o: { a: 0, k: 50 },
+    }
+    const armGroup: Json = {
+      ty: 'tr',
+      a: { a: 0, k: [3, 4] },
+      p: { a: 0, k: [6, 7] },
+      r: { a: 0, k: 10 },
+      s: { a: 0, k: [100, 150] },
+      o: { a: 0, k: 100 },
+    }
+    const hand: Json = {
+      a: { a: 0, k: [8, 4, 0] },
+      p: { a: 0, k: [60, 10, 0] },
+      r: { a: 0, k: 20 },
+      s: { a: 0, k: [100, 100, 100] },
+      o: { a: 0, k: 40 },
+    }
+    const skewed: Json = {
+      a: { a: 0, k: [5, 5, 0] },
+      p: { a: 0, k: [50, 150, 0] },
+      r: { a: 0, k: 15 },
+      s: { a: 0, k: [150, 80, 100] },
+      o: { a: 0, k: 100 },
+      sk: { a: 0, k: 25 },
+      sa: { a: 0, k: 0 },
+    }
+    const result = importLottie({
+      v: '5.7.0',
+      fr: 30,
+      ip: 0,
+      op: 30,
+      w: 400,
+      h: 300,
+      nm: 'Other tool',
+      layers: [
+        {
+          ind: 3,
+          ty: 4,
+          nm: 'Hand',
+          parent: 2,
+          ks: hand,
+          shapes: [rectangle([0, 0], [16, 8]), fill],
+        },
+        {
+          ind: 2,
+          ty: 4,
+          nm: 'Arm',
+          parent: 1,
+          ks: arm,
+          shapes: [
+            { ty: 'gr', nm: 'Arm shape', it: [rectangle([20, 10], [40, 20]), fill, armGroup] },
+          ],
+        },
+        { ind: 1, ty: 3, nm: 'Shoulder', ks: shoulder },
+        { ind: 4, ty: 4, nm: 'Skewed', ks: skewed, shapes: [rectangle([10, 0], [30, 12]), fill] },
+      ],
+    })
+    expect(result.warnings).toEqual([])
+    const project = result.project
+    // The null layer draws nothing: three drawn layers.
+    expect(project.rootIds).toHaveLength(3)
+    const rectOf = (width: number) =>
+      Object.values(project.nodes).find((node) => node.type === 'rect' && node.width === width)!
+    const cases: Array<{
+      width: number
+      height: number
+      center: number[]
+      player: Matrix
+      opacity: number
+    }> = [
+      {
+        width: 16,
+        height: 8,
+        center: [0, 0],
+        player: [shoulder, arm, hand].map(playerMatrix).reduce(multiplyMatrices),
+        // Parents do not pass their opacity down.
+        opacity: 0.4,
+      },
+      {
+        width: 40,
+        height: 20,
+        center: [20, 10],
+        player: [shoulder, arm, armGroup].map(playerMatrix).reduce(multiplyMatrices),
+        opacity: 0.5,
+      },
+      { width: 30, height: 12, center: [10, 0], player: playerMatrix(skewed), opacity: 1 },
+    ]
+    for (const { width, height, center, player, opacity } of cases) {
+      const node = rectOf(width)
+      expect(node).toBeDefined()
+      const editor = editorWorld(project, node.id)
+      expect(editor.opacity).toBeCloseTo(opacity, 9)
+      for (const [u, v] of [
+        [0, 0],
+        [width, 0],
+        [width, height],
+        [0, height],
+      ]) {
+        const drawn = applyMatrix(editor.matrix, { x: u, y: v })
+        const expected = applyMatrix(player, {
+          x: center[0] - width / 2 + u,
+          y: center[1] - height / 2 + v,
+        })
+        expect(Math.hypot(drawn.x - expected.x, drawn.y - expected.y)).toBeLessThan(1e-6)
+      }
+    }
+  })
+
   it('round-trips node types, hierarchy, transforms, colors, and animation values', () => {
     const rect = createRect({
       id: 'rect',
@@ -347,6 +519,82 @@ describe('importLottie', () => {
     expect(pathTrack.keyframes.map((keyframe) => keyframe.time)).toEqual([0, 1000])
   })
 
+  it('round-trips skew under an animated non-uniform scale and moves offset shapes with their keys', () => {
+    const skewed = createRect({
+      id: 'skewed',
+      name: 'Skewed',
+      width: 40,
+      height: 20,
+      transform: { x: 5, y: 6, rotation: 10, scaleX: 1, scaleY: 1, skewX: 25 },
+    })
+    const source: Project = {
+      version: 1,
+      id: 'skew-scale',
+      name: 'Skew and scale',
+      width: 100,
+      height: 100,
+      background: '#ffffff',
+      fps: 30,
+      duration: 1000,
+      nodes: { [skewed.id]: skewed },
+      rootIds: [skewed.id],
+      tracks: (['scaleX', 'scaleY'] as const).map((property) => ({
+        id: property,
+        nodeId: skewed.id,
+        property,
+        keyframes: keyframes([
+          [0, 1],
+          [1000, property === 'scaleX' ? 2 : 0.5],
+        ]),
+      })),
+    }
+    const exported = exportLottie(source)
+    const layer = (exported.lottie.layers as Array<Record<string, unknown>>)[0]
+    // The player's `sk` follows `sx / sy`, baked per frame.
+    expect(((layer.ks as Record<string, unknown>).sk as { a: number }).a).toBe(1)
+    const imported = importLottie(exported.lottie)
+    expect(imported.warnings).toEqual([])
+    expect(imported.project.nodes.skewed.transform).toEqual(skewed.transform)
+
+    // A rectangle off its layer's origin: the anchor stays the same point, x/y keys follow.
+    const moved = importLottie({
+      v: '5.7.0',
+      fr: 30,
+      ip: 0,
+      op: 30,
+      w: 100,
+      h: 100,
+      layers: [
+        {
+          ty: 4,
+          nm: 'Moved',
+          ks: {
+            a: { a: 0, k: [5, 5, 0] },
+            p: {
+              a: 1,
+              k: [
+                { t: 0, s: [50, 150, 0], o: { x: 0, y: 0 }, i: { x: 1, y: 1 } },
+                { t: 30, s: [80, 100, 0] },
+              ],
+            },
+          },
+          shapes: [
+            { ty: 'rc', p: { a: 0, k: [10, 0] }, s: { a: 0, k: [30, 12] }, r: { a: 0, k: 0 } },
+          ],
+        },
+      ],
+    }).project
+    const node = moved.nodes[moved.rootIds[0]]
+    // The rectangle's corner sits at (-5, -6) in layer space: anchor (5, 5) is (10, 11) from it.
+    expect(node.transform).toMatchObject({ x: 40, y: 139, anchorX: 10, anchorY: 11 })
+    const values = (property: string) =>
+      moved.tracks
+        .find((track) => track.property === property)!
+        .keyframes.map((keyframe) => keyframe.value)
+    expect(values('x')).toEqual([40, 70])
+    expect(values('y')).toEqual([139, 89])
+  })
+
   it('round-trips skewX through sk and warns for a skew axis it cannot map', () => {
     const skewed = createRect({
       id: 'skewed',
@@ -380,7 +628,8 @@ describe('importLottie', () => {
 
     const exported = exportLottie(source)
     const layer = (exported.lottie.layers as Array<Record<string, unknown>>)[0]
-    expect((layer.ks as Record<string, unknown>).sk).toEqual({ a: 0, k: 20 })
+    // Players skew by `x' = x - tan(sk)·y`: the editor's +20° is Lottie's -20°.
+    expect((layer.ks as Record<string, unknown>).sk).toEqual({ a: 0, k: -20 })
     const imported = importLottie(exported.lottie)
     expect(imported.warnings).toEqual([])
     expect(imported.project.nodes.skewed.transform).toEqual(skewed.transform)

@@ -1,0 +1,209 @@
+// SPDX-License-Identifier: Apache-2.0
+// The sounds of a video export (docs/spec/video.md, 4. Sound in the preview and in the
+// export): every sound with its time on the video's clock, as the show plays it. Pure: no
+// DOM and no Web Audio, so the tests and the mixer read the same list.
+import type {
+  ArtboardDocument,
+  AudioClip,
+  CanvasElement,
+  EffectSound,
+  ElementTime,
+  MediaElement,
+} from '../../types'
+import type { Step } from '../../animation/timeline'
+import { documentSounds, isEffectSound } from '../../sound/sounds'
+import { isVideo } from '../../video/model'
+import type { VideoPlan } from './plan'
+
+/** a sound on the video's clock */
+export interface PlannedSound {
+  /** effect and transition sounds, a page's background music, a clip's sound, an audio track's clip */
+  role: 'effect' | 'transition' | 'music' | 'media' | 'track'
+  /** what the notice calls it when it cannot be read */
+  name: string
+  /** a built-in sound's id (`@gladoffice/music-core/sfx`), or the audio as a data or blob URL */
+  src: string
+  /** ms on the video's clock when it starts */
+  start: number
+  /** ms played; absent: the source once, to its end */
+  duration?: number
+  /** ms into the source where it starts */
+  offset: number
+  /** 0 to 1 */
+  volume: number
+  /** ms */
+  fadeIn: number
+  fadeOut: number
+  /** the source repeats to fill `duration` */
+  loop: boolean
+  /** a video clip may have no sound at all: one that cannot be read is not named */
+  quiet?: true
+  /** an audio track's clip: the lane it sits on */
+  lane?: AudioClip['track']
+}
+
+const sound = (
+  s: Pick<PlannedSound, 'role' | 'name' | 'src' | 'start'> & Partial<PlannedSound>,
+): PlannedSound => ({ offset: 0, volume: 1, fadeIn: 0, fadeOut: 0, loop: false, ...s })
+
+/** a transition or effect sound's name and source */
+const named = (s: EffectSound) =>
+  typeof s === 'string' ? { name: s, src: s } : { name: s.name, src: s.src }
+
+/** each step of a group with its start (ms from the group's start), as the player sums delays */
+function starts(steps: readonly Step[]): { at: number; step: Step }[] {
+  let at = 0
+  return steps.map((step) => ({ at: (at += step.delay), step }))
+}
+
+/** the page's media elements, groups included, hidden ones left out (they do not play) */
+function mediaOf(els: readonly CanvasElement[], out: MediaElement[] = []): MediaElement[] {
+  for (const el of els) {
+    if (el.hidden) continue
+    if (el.type === 'media') out.push(el)
+    else if (el.type === 'group') mediaOf(el.children, out)
+  }
+  return out
+}
+
+/**
+ * Where each element of a video's scene shows on the scene's clock (spec section 1), by
+ * id: its own time, else its group's; elements shown the whole scene are left out.
+ */
+function windows(
+  els: readonly CanvasElement[],
+  out = new Map<string, { start: number; end: number }>(),
+  inherited?: ElementTime,
+): Map<string, { start: number; end: number }> {
+  for (const el of els) {
+    const time = el.time?.start !== undefined || el.time?.end !== undefined ? el.time : inherited
+    if (time) out.set(el.id, { start: time.start ?? 0, end: time.end ?? Infinity })
+    if (el.type === 'group') windows(el.children, out, time)
+  }
+  return out
+}
+
+/**
+ * When a clip is heard on its page's clock, as the show plays it: from a Play on (from
+ * where it was: a Pause keeps its place, a Stop goes back to its start) until a Pause or a
+ * Stop, the page's end or the end of its time (video documents).
+ */
+export function mediaSpans(
+  commands: readonly { at: number; effect: string }[],
+  end: number,
+): { from: number; to: number; offset: number }[] {
+  const spans: { from: number; to: number; offset: number }[] = []
+  let position = 0
+  let playing: number | null = null
+  const stop = (at: number) => {
+    if (playing === null) return
+    const to = Math.min(at, end)
+    if (to > playing) spans.push({ from: playing, to, offset: position })
+    position += Math.max(0, to - playing)
+    playing = null
+  }
+  for (const c of [...commands].sort((a, b) => a.at - b.at)) {
+    if (c.at >= end) break
+    if (c.effect === 'play') {
+      if (playing === null) playing = c.at
+    } else {
+      stop(c.at)
+      if (c.effect === 'stop') position = 0
+    }
+  }
+  stop(end)
+  return spans
+}
+
+/**
+ * Every sound of the video `plan` of `doc`: effect sounds at their steps' starts,
+ * transition sounds at their pages' starts, clips with a Play command (a page's
+ * background music among them) while they play, and a video document's audio clips.
+ */
+export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[] {
+  const out: PlannedSound[] = []
+  const byKey = documentSounds(doc)
+  const video = isVideo(doc)
+  for (const p of plan.pages) {
+    const page = doc.pages[p.index]!
+    // the page's own sound as it appears (the show plays it going forward, first page too)
+    if (isEffectSound(page.transitionSound))
+      out.push(sound({ role: 'transition', ...named(page.transitionSound), start: p.start }))
+    // the steps of each group at their times on the page's clock
+    const groups: { at: number; steps: Step[] }[] = [{ at: 0, steps: p.timeline.auto }]
+    p.timeline.clicks.forEach((steps, k) => {
+      const at = p.clicks[k]
+      if (at !== undefined) groups.push({ at, steps })
+    })
+    // outside its time an element makes no sound (video documents)
+    const shown = video ? windows(page.elements) : new Map<string, { start: number; end: number }>()
+    const commands = new Map<string, { at: number; effect: string }[]>()
+    for (const g of groups)
+      for (const { at, step } of starts(g.steps)) {
+        const local = g.at + at
+        // a scene is cut at its length: a step after it never plays
+        if (local >= p.duration) continue
+        const s = step.sound ? byKey.get(step.sound) : undefined
+        const w = shown.get(step.id)
+        if (s !== undefined && (!w || (local >= w.start && local < w.end)))
+          out.push(sound({ role: 'effect', ...named(s), start: p.start + local }))
+        if (step.kind === 'media') {
+          const list = commands.get(step.id) ?? []
+          list.push({ at: local, effect: String(step.effect) })
+          commands.set(step.id, list)
+        }
+      }
+    for (const el of mediaOf(page.elements)) {
+      const list = commands.get(el.id)
+      if (!list) continue
+      const from = shown.get(el.id)?.start ?? 0
+      const until = Math.min(p.duration, shown.get(el.id)?.end ?? Infinity)
+      for (const span of mediaSpans(list, until)) {
+        // outside its time an element makes no sound
+        const a = Math.max(span.from, from)
+        if (span.to <= a) continue
+        out.push(
+          sound({
+            role: el.music ? 'music' : 'media',
+            name: el.name ?? el.music?.name ?? el.kind,
+            src: el.src,
+            start: p.start + a,
+            duration: span.to - a,
+            offset: span.offset + (a - span.from),
+            volume: el.volume ?? 1,
+            loop: !!el.loop,
+            ...(el.kind === 'video' ? { quiet: true as const } : {}),
+          }),
+        )
+      }
+    }
+  }
+  const clips = doc.audio
+  // the tracks are on the whole video's clock: only a video of every scene in order has them
+  if (clips?.length && playsWholeDocument(doc, plan))
+    for (const c of clips) {
+      if (!(c.duration > 0) || c.start >= plan.duration) continue
+      out.push(
+        sound({
+          role: 'track',
+          name: c.name,
+          src: c.src,
+          start: c.start,
+          duration: c.duration,
+          offset: c.offset ?? 0,
+          volume: c.volume ?? 1,
+          fadeIn: c.fadeIn ?? 0,
+          fadeOut: c.fadeOut ?? 0,
+          loop: !!c.loop,
+          lane: c.track,
+        }),
+      )
+    }
+  return out.sort((a, b) => a.start - b.start)
+}
+
+/** the plan plays every shown page of the document, in order */
+function playsWholeDocument(doc: ArtboardDocument, plan: VideoPlan): boolean {
+  const shown = doc.pages.flatMap((page, i) => (page.hidden ? [] : [i]))
+  return shown.length === plan.pages.length && shown.every((i, k) => plan.pages[k]!.index === i)
+}
