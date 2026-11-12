@@ -29,9 +29,15 @@
     },
     {
       "title": "Save it as JPEG",
-      "text": "Choose **File › Save As** and pick **JPEG** as the type. A plain **Save** of a HEIC photo writes a PNG, so use Save As.",
+      "text": "Choose **File › Save As…** and pick **JPEG Picture (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes; press **OK**. A plain **Save** of a HEIC photo writes a PNG, so use Save As.",
       "src": [
-        "docs/spec/picture-editor.md › Formats Save As offers PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF"
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_jpeg",
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
+        "apps/web/src/file-kind.ts picture openOnly (heic)"
       ]
     },
     {
@@ -65,10 +71,12 @@
   ],
   "changes": [
     {
-      "text": "**Quality**: JPEG is lossy. Save As has a quality slider (default 90), close to invisible; lower it for a smaller file.",
+      "text": "**Quality**: JPEG is lossy. The Quality dialog starts at 90, where the loss is hard to see; lower it for a smaller file.",
       "src": [
-        "docs/spec/picture-editor.md › Full picture editor › Formats › Quality",
-        "packages/picture-editor/src/codec.ts encode"
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
       ]
     },
     {
@@ -112,7 +120,9 @@
       "q": "Will I lose quality?",
       "a": "JPEG is a lossy format, so a little detail is lost, but at the default quality of 90 the difference is very hard to see; the slider in Save As goes up to 100. The picture keeps its full size in pixels. If you need no loss at all, save as PNG instead (a much larger file).",
       "src": [
-        "docs/spec/picture-editor.md › Full picture editor › Formats › Quality"
+        "docs/spec/picture-editor.md › Full picture editor › Formats › Quality",
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START"
       ]
     },
     {
