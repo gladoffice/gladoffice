@@ -37,6 +37,8 @@ function pathData(): string {
 describe('handleNodeEditKeyDown', () => {
   beforeEach(() => {
     Object.assign(editor.playback, { currentTime: 0, playing: false })
+    // edits the drawing itself, not keys (a new tab records in Animate)
+    editor.timeline.setAutoKey(false)
     editor.document.replaceProject(
       projectWith([createPath({ id: 'curve', d: 'M0 0 L100 0 L100 100' })]),
       true,
