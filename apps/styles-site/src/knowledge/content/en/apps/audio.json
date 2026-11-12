@@ -1,0 +1,158 @@
+{
+  "title": "Free online audio editor, works offline, no upload | GladOffice",
+  "description": "Cut, trim, record, clean up and mix sound in your browser. Open MP3, WAV, M4A, FLAC and OGG, save as MP3, WAV, FLAC, M4A or Ogg Opus. No upload.",
+  "h1": "Edit, record and convert sound in your browser",
+  "lead": "Cut and trim recordings, remove noise, match loudness, mix tracks and save as MP3, WAV, FLAC, M4A or Ogg Opus. The sound never leaves your device.",
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
+  "glance": [
+    {
+      "label": "Saves as",
+      "text": "WAV (16-bit or 24-bit), FLAC, MP3, and M4A (AAC) and Ogg Opus where your browser encodes them",
+      "src": ["docs/spec/audio.md › Formats", "apps/audio/src/formats.ts FORMATS, availableFormats", "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"]
+    },
+    {
+      "label": "Opens video sound",
+      "text": "The sound of an `mp4`, `webm`, `mov` or `m4v` file, through File › Open with › Audio",
+      "src": ["apps/web/src/file-kind.ts editorChoices video", "docs/spec/viewers.md › Shell, Video and Audio"]
+    },
+    {
+      "label": "New document",
+      "text": "Empty stereo at 48 kHz, saved as WAV",
+      "src": ["docs/spec/audio.md › Formats", "apps/audio/src/mount.svelte.ts new AudioDoc(48000, 2)"]
+    },
+    {
+      "label": "Loads on use",
+      "text": "The MP3, FLAC, M4A and Ogg encoders load only when you save in that format",
+      "src": ["docs/spec/audio.md › Budgets", "apps/audio/src/formats.ts encode"]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scissors",
+      "title": "Cut, copy, paste and trim",
+      "text": "Drag on a track to select a stretch of time. Cut, Copy, Paste, Delete, Trim (keep only the selection), Split at the cursor and Silence work on it, and every edit can be undone.",
+      "src": ["docs/spec/audio.md › Editor", "apps/audio/src/locales/en.ts cut, trim, split, silence", "packages/audio-core/tests/edit.test.ts"]
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Waveform with zoom",
+      "text": "Each track shows its waveform under a time ruler. Zoom in and out, scroll, and play, pause or loop the selection from the transport bar.",
+      "src": ["docs/spec/audio.md › Editor", "apps/audio/src/locales/en.ts zoomIn, loop, ruler"]
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Effects with a preview",
+      "text": "Gain, Normalize, Fade in, Fade out, EQ with five bands and Reverse, on the selection or the whole track. Each effect has a Preview button and is one undo step.",
+      "src": ["docs/spec/audio.md › Editor › Effects", "apps/audio/src/effects.ts EFFECTS", "apps/audio/src/locales/en.ts preview, noSettings"]
+    },
+    {
+      "glyph": "volume-2",
+      "title": "Loudness match",
+      "text": "Bring a recording to a target loudness in LUFS, from -36 to -6, measured with ITU-R BS.1770 gating. The default target is -16 LUFS.",
+      "src": ["docs/spec/audio.md › Editor › Effects", "apps/audio/src/effects.ts loudness targetLufs", "packages/audio-core/tests/effects.test.ts loudness match lands within 0.5 LU of the target"]
+    },
+    {
+      "glyph": "eraser",
+      "title": "Noise reduction",
+      "text": "Select a stretch where only the background noise sounds, take the noise profile from it, then reduce that noise across the recording by 6 to 48 dB.",
+      "src": ["docs/spec/audio.md › Editor › Effects", "apps/audio/src/locales/en.ts takeProfile, noProfile, reductionDb", "apps/audio/src/effects.ts noise"]
+    },
+    {
+      "glyph": "timer",
+      "title": "Tempo, pitch and silence",
+      "text": "Change the speed from 50 to 200 percent without changing the pitch, move the pitch up to 12 semitones either way, and remove quiet stretches longer than a length you set.",
+      "src": ["docs/spec/audio.md › Editor › Effects", "apps/audio/src/effects.ts tempo, pitch, removeSilence"]
+    },
+    {
+      "glyph": "mic",
+      "title": "Record from the microphone",
+      "text": "Record puts a new track at the cursor and shows a level meter while you record. The browser asks for the microphone only when you press Record.",
+      "src": ["docs/spec/audio.md › Editor › Record", "apps/audio/src/recorder.ts startRecording", "apps/audio/tests/editor.test.ts record adds a track"]
+    },
+    {
+      "glyph": "layers",
+      "title": "Tracks and ducking",
+      "text": "Add tracks, import audio into a track, and set each track's volume, mute and solo. Ducking lowers the other tracks while a voice track sounds, with amount, attack and release.",
+      "src": ["docs/spec/audio.md › Editor › Tracks", "apps/audio/src/locales/en.ts ducking, duckAmount, importAudio", "packages/audio-core/tests/mix.test.ts"]
+    },
+    {
+      "glyph": "combine",
+      "title": "Join files",
+      "text": "Join adds another sound file after the end of the track. A file with a different sample rate is resampled to the document's rate.",
+      "src": ["docs/spec/audio.md › Editor, Document", "apps/audio/src/controller.svelte.ts join, #load resample"]
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Convert between formats",
+      "text": "Open a file and choose File › Save As to write it as WAV, FLAC, MP3, M4A or Ogg Opus. Save As lists only the formats your browser can write.",
+      "src": ["docs/spec/audio.md › Formats", "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What each format is saved with",
+      "list": [
+        { "text": "**WAV**: uncompressed PCM, 16-bit or 24-bit, every channel and the document's sample rate.", "src": ["packages/audio-core/src/wav.ts writeWav", "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"] },
+        { "text": "**FLAC**: lossless, 16-bit, or 24-bit when the file came from a 24-bit or floating-point WAV.", "src": ["packages/audio-core/src/flac.ts encodeFlacFile", "apps/audio/src/decode.ts bits", "apps/audio/src/mount.svelte.ts save"] },
+        { "text": "**MP3**: stereo, constant 192 kbit/s, at 32, 44.1 or 48 kHz; other rates are resampled to 48 kHz.", "src": ["tools/mp3-wasm/src/lib.rs bitrate_kbps: 192", "apps/audio/src/encode/pcm.ts mp3 rates"] },
+        { "text": "**M4A**: AAC-LC at 192 kbit/s, mono or stereo, at 44.1 or 48 kHz; other rates are resampled to 48 kHz.", "src": ["apps/audio/src/formats.ts aacConfig, AAC_BITRATE"] },
+        { "text": "**Ogg Opus**: stereo at 160 kbit/s and 48 kHz.", "src": ["packages/audio-core/src/encoders/opus.ts OPUS_CONFIG"] }
+      ]
+    },
+    {
+      "h2": "What your browser decides",
+      "paragraphs": [
+        "The Audio app opens a file with your browser's own decoder, except WAV, which it reads itself. A file the browser cannot decode shows the message \"This browser cannot decode\" with the file name.",
+        "M4A and Ogg Opus are written with the browser's WebCodecs audio encoder. Firefox has no AAC encoder, so it does not offer M4A. Where a format cannot be written, it is left out of the Save As list, and WAV, FLAC and MP3 stay available."
+      ],
+      "src": ["apps/audio/src/decode.ts decodeAudio", "apps/audio/src/locales/en.ts cannotDecode", "apps/audio/src/formats.ts availableFormats", "docs/spec/music.md › M4A (AAC)"]
+    },
+    {
+      "h2": "Tags and cover art",
+      "paragraphs": [
+        "The Audio app edits the sound only. When it writes a file, it writes no title, artist, album or cover picture, so these are not in the saved file. A file you open and save without changes is written back unchanged, with its tags."
+      ],
+      "src": ["apps/audio/src/decode.ts decodeAudio", "packages/audio-core/src/wav.ts writeWav", "packages/music-core/src/flac.ts STREAMINFO is the only metadata block", "tools/mp3-wasm/README.md rewrites no metadata", "packages/audio-core/src/encoders/ogg-mux.ts OpusTags", "apps/audio/src/mount.svelte.ts save returns original"]
+    }
+  ],
+  "privacy": {
+    "h2": "Your recordings stay on your device",
+    "text": "Online audio converters upload your file to a server. The Audio app decodes, edits and encodes the sound in your browser, and the encoders come from GladOffice's own site. Microphone recordings stay in the tab until you save them.",
+    "src": ["AGENTS.md › No third-party requests at runtime", "docs/spec/viewers.md › Rules for every viewer (and the Audio editor)", "apps/audio/src/recorder.ts startRecording"]
+  },
+  "faq": [
+    {
+      "q": "Can I convert WAV to MP3 with the Audio app?",
+      "a": "Yes. Open the WAV, choose File › Save As and pick **MP3 Audio (.mp3)**. The MP3 is stereo at a constant 192 kbit/s. See [WAV to MP3](convert/wav-to-mp3).",
+      "src": ["apps/web/src/i18n/en.ts saveFormat_mp3", "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192"]
+    },
+    {
+      "q": "Why is M4A missing from Save As?",
+      "a": "Your browser has no AAC encoder that GladOffice can use. Firefox has none. Save as MP3 or FLAC instead, or use a browser that encodes AAC.",
+      "src": ["apps/audio/src/formats.ts availableFormats", "docs/spec/music.md › M4A (AAC)"]
+    },
+    {
+      "q": "What happens when I save a file the app cannot write back?",
+      "a": "An AAC file, or a format your browser cannot encode, becomes a WAV of the same name. The tab shows it as unsaved, and the original file is not changed.",
+      "src": ["docs/spec/audio.md › Formats", "apps/audio/src/mount.svelte.ts converted"]
+    },
+    {
+      "q": "Can I take the sound out of a video?",
+      "a": "Yes. Open the video, choose File › Open with › Audio, then save the sound with File › Save As. See [MP4 to MP3](convert/mp4-to-mp3).",
+      "src": ["apps/web/src/file-kind.ts editorChoices video", "docs/spec/shell.md › New and Open with"]
+    },
+    {
+      "q": "Can I undo an effect?",
+      "a": "Yes. Every edit and every effect is one undo step. Undo and Redo are in Quick access, and Ctrl+Z (⌘Z on a Mac) works too.",
+      "src": ["docs/spec/audio.md › Editor", "apps/audio/src/AudioEditor.svelte keydown"]
+    },
+    {
+      "q": "Does the app keep surround sound?",
+      "a": "WAV and FLAC keep every channel; FLAC holds up to eight. MP3, M4A and Ogg Opus keep only the first two channels.",
+      "src": ["packages/audio-core/src/wav.ts writeWav", "packages/music-core/src/flac.ts encodeFlac", "packages/audio-core/src/resample.ts remap"]
+    },
+    { "shared": "offline" },
+    { "shared": "uploaded" }
+  ],
+  "related": ["apps/music", "apps/video", "formats/mp3", "formats/wav", "formats/flac"]
+}

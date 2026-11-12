@@ -1,0 +1,166 @@
+{
+  "title": "Convert MP4 to MP3 free, audio from video, no upload | GladOffice",
+  "description": "Take the sound out of an MP4, WebM, MOV or M4V video and save it as MP3 on your own device. Free, no upload, no account. Steps, limits and answers.",
+  "h1": "Convert MP4 to MP3",
+  "lead": "Save the soundtrack of a video as an MP3: a talk, a lesson, a song or an interview. The Audio app takes the sound out in your browser, without uploading the video.",
+  "app": "audio",
+  "why": {
+    "h2": "Why take the sound out of a video",
+    "text": "A talk, a lecture or a music video is often wanted as sound alone, to listen to on a phone, to transcribe or to edit. An MP3 of the soundtrack is far smaller than the video and plays on any device.",
+    "src": [
+      "general: audio extraction from video"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the video",
+      "text": "On GladOffice's Home, press **Open or drop a file** and pick the video. It opens in the Video app.",
+      "src": [
+        "docs/spec/shell.md › Home, Open or drop a file",
+        "apps/web/src/file-kind.ts editors.video"
+      ]
+    },
+    {
+      "title": "Reopen it in the Audio app",
+      "text": "Choose File › Open with › Audio. The Audio app opens the video's sound as a waveform.",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices video",
+        "docs/spec/shell.md › New and Open with",
+        "docs/spec/viewers.md › Shell, Video and Audio"
+      ]
+    },
+    {
+      "title": "Edit it if you like",
+      "text": "Select the part you want and press Trim, or use Effects › Loudness match to even out a quiet recording.",
+      "src": [
+        "docs/spec/audio.md › Editor",
+        "apps/audio/src/locales/en.ts trim, effects"
+      ]
+    },
+    {
+      "title": "Save as MP3",
+      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type, and save. The new file keeps the name with the new extension.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.saveAs",
+        "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_mp3",
+        "apps/audio/src/mount.svelte.ts save name"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The whole soundtrack, from start to end.",
+      "src": [
+        "apps/audio/src/mount.svelte.ts save mix(doc)",
+        "packages/audio-core/src/mix.ts mix",
+        "tools/mp3-wasm/README.md Info frame, encoder delay 528 and end padding"
+      ]
+    },
+    {
+      "text": "A sample rate of 44.1 or 48 kHz, the rates videos usually use.",
+      "src": [
+        "packages/audio-core/src/sniff.ts sniffRate mp4a",
+        "apps/audio/src/encode/pcm.ts mp3 rates [32000, 44100, 48000]",
+        "apps/audio/src/encode/stereo.ts stereo"
+      ]
+    },
+    {
+      "text": "Stereo sound.",
+      "src": [
+        "apps/audio/src/encode/stereo.ts stereo",
+        "packages/audio-core/src/resample.ts remap"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The picture is left out: the MP3 holds only the sound.",
+      "src": [
+        "apps/audio/src/decode.ts decodeAudio"
+      ]
+    },
+    {
+      "text": "The video's sound, usually AAC or Opus, is decoded and encoded again as MP3 at 192 kbit/s.",
+      "src": [
+        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
+        "apps/audio/src/encode/pcm.ts mp3 rates",
+        "apps/audio/src/encode/stereo.ts stereo",
+        "general: video soundtracks are usually AAC in MP4 and Opus in WebM"
+      ]
+    },
+    {
+      "text": "A surround soundtrack keeps only its first two channels.",
+      "src": [
+        "packages/audio-core/src/resample.ts remap"
+      ]
+    },
+    {
+      "text": "The video's title, chapters and subtitles are not carried over.",
+      "src": [
+        "tools/mp3-wasm/README.md rewrites no metadata",
+        "apps/audio/src/decode.ts decodeAudio"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Which videos work",
+      "paragraphs": [
+        "The Audio app opens the sound of `.mp4`, `.webm`, `.mov` and `.m4v` files with your browser's decoder. MP4 with AAC sound and WebM with Opus or Vorbis open in current browsers; a MOV with an unusual codec may not. If the sound cannot be decoded, the tab says \"This browser cannot decode\" with the file name.",
+        "You can also start in the Audio app and use **Import audio**, which takes the sound of an MP4 or WebM file into a new track."
+      ],
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices video",
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode",
+        "docs/spec/audio.md › Formats",
+        "apps/audio/src/formats.ts ACCEPT",
+        "general: browser codec support, MDN media codec guide"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is the video uploaded to extract the sound?",
+      "a": "No. Your browser decodes the video's sound and the Audio app encodes the MP3 on your device.",
+      "src": [
+        "AGENTS.md › No third-party requests at runtime",
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode"
+      ]
+    },
+    {
+      "q": "Can I save the sound as WAV or M4A instead?",
+      "a": "Yes. In the Save As list pick WAV, FLAC, M4A or Ogg Opus. M4A and Ogg Opus appear where your browser encodes them.",
+      "src": [
+        "apps/audio/src/formats.ts FORMATS, availableFormats"
+      ]
+    },
+    {
+      "q": "Can I keep only part of the soundtrack?",
+      "a": "Yes. Drag over the part you want on the waveform, press Trim, then save.",
+      "src": [
+        "docs/spec/audio.md › Editor",
+        "apps/audio/src/locales/en.ts trim"
+      ]
+    },
+    {
+      "q": "Does it work with a video from YouTube?",
+      "a": "The Audio app works on video files on your device. It does not download videos from websites.",
+      "src": [
+        "AGENTS.md › No third-party requests at runtime",
+        "apps/audio/src/mount.svelte.ts mountEditor context.file"
+      ]
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/wav-to-mp3",
+    "formats/mp4",
+    "formats/webm",
+    "apps/video"
+  ]
+}
