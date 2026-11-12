@@ -222,7 +222,7 @@ describe('video ops', () => {
       [{ op: 'setSceneLength', page: 0, length: 200 }, [500, 600_000]],
       [{ op: 'retimeAnimation', id: 'title', index: 0, start: 500 }, [1000, 4000]],
       [{ op: 'addAudioClip', sound: 'pop', start: 9000 }, [0, 8999]],
-      [{ op: 'addAudioClip', sound: 'pop', duration: 5000 }, [1, 150]],
+      [{ op: 'addAudioClip', sound: 'pop', duration: 5000 }, [100, 150]],
     ]
     for (const [op, range] of cases)
       expect(applyDesignOps(video(), [op]), JSON.stringify(op)).toMatchObject({

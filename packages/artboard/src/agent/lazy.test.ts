@@ -72,6 +72,11 @@ describe('lazy artboard agent surface', () => {
     expect(made.video).toBe(1)
     expect(video.value.manifest.systemPrompt).toContain('This document is a video')
     expect(JSON.stringify(video.value.manifest.tools)).toContain('setSceneLength')
+    // a design opened later lists no video ops
+    editor.loadDoc(createDocument({ name: 'Flyer', width: 1080, height: 1080 }))
+    const after = await agent.inspect({})
+    if (!after.ok) throw new Error(after.message)
+    expect(JSON.stringify(after.value.manifest.tools)).not.toContain('setSceneLength')
     agent.dispose()
   }, 30_000)
 

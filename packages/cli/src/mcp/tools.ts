@@ -794,21 +794,21 @@ export const TOOLS: ToolSpec[] = [
     ],
   },
   {
-    name: 'scene_read',
-    command: 'scene',
+    name: 'model3d_read',
+    command: 'model3d',
     verb: 'read',
     readOnly: true,
     description:
-      'A 3D scene (.glb; also reads .gltf, .obj, .stl): scene settings, node count and triangles, then the node tree with id, kind, name, transform (metres, degrees; left out at defaults), shape or recipe and params, material, light or camera. scene_apply targets its ids.',
+      "A 3D scene (.glb; also reads .gltf, .obj, .stl): scene settings, node count and triangles, then the node tree with id, kind, name, transform (metres, degrees; left out at defaults), shape or recipe and params, material, light or camera; then the animation, if any (duration, fps, model clips, tracks with key counts; keys: one node's keys in full). model3d_apply targets its ids.",
     positionals: [{ key: 'file', description: 'path of the .glb' }],
-    options: ['node', 'limit'],
+    options: ['node', 'keys', 'limit'],
   },
   {
-    name: 'scene_apply',
-    command: 'scene',
+    name: 'model3d_apply',
+    command: 'model3d',
     verb: 'apply',
     description:
-      'Edit a 3D scene (.glb) with a batch of operations, advertised by name: read guide("scene", <group>) for their fields before the first use; guide("scene", "gallery") and guide("scene", "recipe") for parametric objects. ' +
+      'Edit a 3D scene (.glb) with a batch of operations, advertised by name: read guide("3d", <group>) for their fields before the first use; guide("3d", "gallery") and guide("3d", "recipe") for parametric objects, guide("3d", "animation") for keys and clips. ' +
       READ_THEN_APPLY +
       'Atomic: a rejected op comes back with its index, reason and usage; fix it and resend the whole batch. Writes GLB; detail.check counts the checker findings.',
     positionals: [{ key: 'file', description: 'path of the .glb' }],
@@ -816,7 +816,7 @@ export const TOOLS: ToolSpec[] = [
       {
         key: 'ops',
         kind: OPS_JSON,
-        typed: 'scene-ops',
+        typed: 'model3d-ops',
         description: 'JSON array of scene operations, every entry with "op"',
         required: true,
       },
@@ -826,8 +826,8 @@ export const TOOLS: ToolSpec[] = [
     ],
   },
   {
-    name: 'scene_check',
-    command: 'scene',
+    name: 'model3d_check',
+    command: 'model3d',
     verb: 'check',
     readOnly: true,
     description:
@@ -835,17 +835,36 @@ export const TOOLS: ToolSpec[] = [
     positionals: [{ key: 'file', description: 'path of the .glb' }],
   },
   {
-    name: 'scene_create',
-    command: 'scene',
+    name: 'model3d_library_search',
+    command: 'model3d',
+    verb: 'search',
+    readOnly: true,
+    description:
+      'Search the CC0 model library (furniture, buildings, vehicles, plants, props…): ids, names, categories, sizes in metres and triangles. Add a result with {"op":"add","node":{"kind":"model","library":"<id>"}} in model3d_apply. Says so when the library is not installed.',
+    positionals: [
+      { key: 'query', description: 'words of the name or tags, such as "office chair"' },
+    ],
+    options: [
+      {
+        key: 'category',
+        description:
+          'furniture, office, electronics, kitchen, food, buildings, street, nature, vehicles, space, people, animals, props or shapes',
+      },
+      { key: 'limit', kind: 'integer', description: 'results at most (default 20)' },
+    ],
+  },
+  {
+    name: 'model3d_create',
+    command: 'model3d',
     verb: 'create',
     description:
-      'Create a 3D scene (.glb), empty or with a first batch of operations (the same as scene_apply takes); a rejected op writes nothing.',
+      'Create a 3D scene (.glb), empty or with a first batch of operations (the same as model3d_apply takes); a rejected op writes nothing.',
     options: [
       { key: 'out', description: 'output .glb path (required)', required: true },
       {
         key: 'ops',
         kind: OPS_JSON,
-        typed: 'scene-ops',
+        typed: 'model3d-ops',
         description: 'JSON array of scene operations, every entry with "op"',
       },
       'force',
@@ -858,13 +877,13 @@ export const TOOLS: ToolSpec[] = [
     plainText: true,
     fixed: ['--surface', 'mcp'],
     description:
-      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text"), guide("music") or guide("scene") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck; guide("scene", "recipe") and guide("scene", "gallery") are the 3D parametric objects. Also gladoffice://guide/* resources.',
+      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text"), guide("music") or guide("3d") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck; guide("3d", "recipe") and guide("3d", "gallery") are the 3D parametric objects. Also gladoffice://guide/* resources.',
     positionals: [
-      { key: 'domain', description: 'slides | docs | sheets | design | text | music | scene' },
+      { key: 'domain', description: 'slides | docs | sheets | design | text | music | 3d' },
       {
         key: 'topic',
         description:
-          'a group, an op name, for slides: design | spec, for design: design | check, for scene: recipe | gallery',
+          'a group, an op name, for slides: design | spec, for design: design | check, for 3d: ops | animation | recipe | gallery',
         optional: true,
       },
     ],

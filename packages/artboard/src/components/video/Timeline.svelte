@@ -15,7 +15,7 @@
   import AudioLanes from './AudioLanes.svelte'
   import ElementRows from './ElementRows.svelte'
   import SceneStrip from './SceneStrip.svelte'
-  import { uploadClip } from './addClip'
+  import { addClipMenu } from './addClip'
   import { drag } from './drag'
   import { clock, timeline, TIMELINE } from './state.svelte'
 
@@ -27,12 +27,12 @@
    */
   let {
     canvasHeight = 0,
-    onAddClip = uploadClip,
+    onAddClip = addClipMenu,
   }: {
     /** the canvas's height, px: the panel takes no more than leaves it CANVAS_MIN_HEIGHT */
     canvasHeight?: number
     /** `+` on an audio lane (the lanes' pickers come later; for now an upload) */
-    onAddClip?: (track: AudioClip['track']) => void
+    onAddClip?: (track: AudioClip['track'], anchor?: HTMLElement) => void
   } = $props()
 
   /** the sticky column of names, px */

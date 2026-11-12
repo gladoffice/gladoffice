@@ -19,17 +19,17 @@ export function createLazyArtboardAgentSurface(
   let loading: Promise<Surface> | undefined
   const closed = { ok: false, code: 'disposed', message: 'The editor was closed.' } as const
   const store = options.store ?? editor
-  let videoOps: Promise<void> | undefined
-  const loadVideoOps = () =>
-    store.documentNow.kind === 'video'
-      ? (videoOps ??= import('./video-ops').then(
-          (m) => m.registerVideoOps(),
-          (err: unknown) => {
-            videoOps = undefined
-            throw err
-          },
-        ))
-      : undefined
+  let videoOps: Promise<typeof import('./video-ops')> | undefined
+  /** the video ops in the catalog while a video is open, out of it for another kind */
+  const syncVideoOps = () => {
+    const video = store.documentNow.kind === 'video'
+    if (!video && !videoOps) return undefined
+    videoOps ??= import('./video-ops').catch((err: unknown) => {
+      videoOps = undefined
+      throw err
+    })
+    return videoOps.then((m) => (video ? m.registerVideoOps() : m.dropVideoOps()))
+  }
   const load = () =>
     (loading ??= import('./surface').then(
       ({ createArtboardAgentSurface }) => {
@@ -47,7 +47,7 @@ export function createLazyArtboardAgentSurface(
     <M extends Method>(method: M) =>
     async (request: Parameters<NonNullable<AgentSurface[M]>>[0]): Promise<Reply<never>> => {
       if (disposed) return closed
-      const [surface] = await Promise.all([load(), loadVideoOps()])
+      const [surface] = await Promise.all([load(), syncVideoOps()])
       const run = surface[method] as ((request: unknown) => Promise<Reply<never>>) | undefined
       if (disposed) return closed
       if (!run) return { ok: false, code: 'unsupported', message: `${method} is not supported.` }

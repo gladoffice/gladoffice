@@ -7,6 +7,7 @@
   import { provideShowMedia } from '../../media/playing.svelte'
   import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
+  import { timeline as view } from './state.svelte'
 
   /**
    * One scene on the preview stage: the show's renderer and player, at `local` ms on the
@@ -36,7 +37,11 @@
     animation?: string
   } = $props()
 
-  provideShowMedia({ muted: false })
+  provideShowMedia({
+    get muted() {
+      return view.muted
+    },
+  })
 
   let node = $state<HTMLElement>()
   let player: Player | null = null

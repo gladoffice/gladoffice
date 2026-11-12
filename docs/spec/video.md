@@ -106,13 +106,18 @@ automatic step in a video`.
 
 ## 2. The shell
 
-- **Home card** "Video" after Website & App (`homeCategories`, id `video`, kind `design`,
+- **Home card** "Video" after Website & App (`homeCategories`, id `movie`, kind `design`,
   blank `{ kind: 'video', width: 1920, height: 1080 }`), start bubble `.glad`, end bubble
   `.mp4`, `.webm`, `.gif`, `.html`. New link `/new/video` (aliases `video`, `movie`,
-  `clip`). The viewers' Video tile (playing a file) is a different thing and stays.
-- **Names.** Kind name "Video" (`kind_video`), card title "Video", description "Animated
-  videos with a timeline and sound". A design tab holding a video shows Video's tile
-  (`tileKind`), as a deck shows Slides'.
+  `clip`). The viewers' Video tile (playing a file) is a different thing and stays: the
+  shell's id `video` (its tile, CSS class, `label_video`, Open with) is the Video viewer's
+  kind, so the card, its tile and its strings use `movie`, and the viewer's New link is
+  `/new/player` (viewers.md). The card has no template count and a video tab no File ›
+  New from template… for now.
+- **Names.** Kind name and card title "Video" (`label_movie`), New "New Video"
+  (`action_movie`), description "Animated videos with a timeline and sound"
+  (`description_movie`), a new one "Untitled video" (`untitled_movie`). A design tab
+  holding a video shows Video's tile (`tileKind` gives `movie`), as a deck shows Slides'.
 - **Kind colour** (proposed, for the owner to confirm; recorded in shell.md, Kind
   colours): indigo, the saturated sibling of the viewers' soft indigo video tile
   (`#BCBDF3`). Base `#4F52E5`, light accent `#4347D9` (white text 6.68:1; as text on
@@ -121,7 +126,8 @@ automatic step in a video`.
 - **Budgets.** `tools/check-web-build.mjs` stays green: the shell's initial JS grows only
   by the card, its strings and its icon; the Design, Slides and Website & App first-open
   chunks do not contain the timeline, audio or HyperFrames modules (a test names the
-  chunks: `the video modules load only for a video document`).
+  chunks: `the video modules load only for a video document`,
+  `tools/tests/check-web-build.test.mjs`).
 
 Acceptance (`apps/web/tests/file-kind.test.ts`, `kind-colours.test.ts`, `new-links.test.ts`,
 E2E `e2e/web/video-kind.spec.ts`): `Home has a Video card that opens a 16:9 video
@@ -160,6 +166,30 @@ its transport bar.
   sounds (preview on hover button) and takes an upload, Voice records from the microphone
   (permission asked only on Record; MediaRecorder; a count-in of 3 while the video plays
   muted from the playhead) or takes an upload.
+  - **Adding a clip** (`components/video/audio/`, loaded on the first `+`; the timeline calls
+    `openAddClip(lane, { at, add, anchor, onRecordStart, onRecordStop })` from
+    `open.ts`): every new clip starts at the playhead at full volume and goes to `add`,
+    which the timeline applies as one undo step (`video/ops.ts` `addAudioClip`; it and
+    `setAudioClip`, `removeAudioClip` use the pure `addClip`, `updateClip`, `removeClip` of
+    `video/clips.ts`, which fit a clip to the limits: at least 100 ms, never past 30
+    minutes, fades within the clip). A clip that cannot be added says why inline
+    (over 50 MB, the 65th clip, not decodable audio, no room before 30 minutes).
+  - Music: the background music picker in its clip mode (`onclip`): the same library,
+    preview, upload, trim, fades, volume and loop; Apply adds the trimmed, faded MP3 as a
+    Music clip with the library piece's id. A looped piece fills the video from the playhead
+    to its end (at least once); one not looped plays once.
+  - Sound effects: a popover of the built-in sounds by the Animate panel's names, sorted in
+    the UI language, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
+    the sound. Upload audio adds the file as it is (any lane, as the file's audio type).
+  - Voice: Record asks for the microphone (only then), counts 3, 2, 1, then records with
+    MediaRecorder (WebM/Opus, else MP4) with a level meter and the elapsed time; the
+    timeline is told `onRecordStart(at)` when the recording starts (after the count-in, so
+    the take and the muted preview start together at the playhead) and `onRecordStop()`;
+    the timeline then plays the preview from there with `timeline.play({ muted: true })`
+    (no clips, effect sounds or media sound) and pauses it.
+    Stop (or Esc) adds the take at the playhead, named "Voice recording"; a denied
+    permission, no microphone or an empty take is said inline. While recording, a click
+    outside does not close the popover.
 - **Playhead and preview:** a click or drag on the ruler moves the playhead; the canvas
   area shows the frame at that time on a preview stage over the editing canvas (the show's
   renderer and the player's `seek`, the same frames the export draws); Play plays from
@@ -196,6 +226,13 @@ element` (E2E), `dragging a scene's edge sets its length` (E2E), `the playhead s
 frame the export draws` (E2E), `Play plays the scenes with their sound and stops at the
 end` (E2E), `one drag is one undo step` (E2E), `the timeline is not loaded in a design`
 (E2E).
+Audio rows (`video/clips.test.ts`, `components/video/audio/AddClipMenu.test.ts`, E2E
+`e2e/web/video-audio.spec.ts`): `an upload or a recording is a clip at the playhead as long
+as its audio`, `a clip over 50 MB, past the 64th or not audio is refused with a reason`,
+`a clip never runs past the 30-minute limit`, `a library piece keeps its id, volume and
+loop; a looped piece fills the video`, `a built-in sound added on the Sound effects lane is
+a clip at the playhead` (unit and E2E), `an uploaded file becomes a Music clip` (E2E),
+`Record asks for the microphone only when pressed` (unit and E2E).
 
 ## 4. Sound in the preview and in the export
 
@@ -207,6 +244,10 @@ and designs.
   transition sounds at their pages' starts, a page's background music from the page's
   start to its end (its volume, loop), media elements with a Play command (video and
   audio clips' sound; Pause and Stop as in the show), and a video document's audio clips.
+  In a video document an element outside its time (its own, else its group's) makes no
+  sound: its effect sounds are planned only inside it, its media only while it shows.
+  The HyperFrames export takes its sounds from this list too (`export/hyperframes/
+sounds.ts`), a video element's own sound staying on its clip.
 - **Mix** (`export/video/audio-mix.ts`): decoded with `decodeAudioData`, built-in sounds
   rendered by `@gladoffice/music-core/sfx`, mixed at 48 kHz stereo (resampled with
   `@gladoffice/audio-core`), gains and linear fades applied, the sum soft-limited at
@@ -221,7 +262,7 @@ and designs.
 
 Acceptance (`export/video/audio-plan.test.ts`, `audio-mix.test.ts`, `encoder.test.ts`, E2E
 `e2e/web/video-export.spec.ts`): `the audio plan lists effect, transition, music, media and
-track sounds at their times`, `the mix places a clip at its start with its gain and
+track sounds at their times`, `an element outside its time makes no sound in a video`, `the mix places a clip at its start with its gain and
 fades`, `the mix is cut at the video's end and never clips`, `the audio codec is AAC in MP4
 when supported, else Opus, else none with a notice`, `a deck with sound effects exports to
 MP4 with an audio track of the planned length` (E2E), `a video document's music clip is in
@@ -402,10 +443,11 @@ initial JS or another kind's first open.
   `packages/cli/src/formats/design-video.ts`, `design-audio.ts`):
   - The video ops are an op group (`video`) registered on use: `agent/lazy.ts` imports
     `video-ops.ts` while a video document is open, the CLI registers it on start. Other
-    kinds refuse its ops; once a video was opened in a session the catalog keeps listing
-    them. Each op runs on the batch's draft with the timeline's own helpers (`clampTime`,
-    `clampSceneLength`, `retime`, `patchClip`, now in `video/model.ts` and used by
-    `video/ops.ts` too), so a batch is one undo step.
+    kinds refuse its ops, and the in-app catalog drops them again when another kind is
+    open. Each op runs on the batch's draft with the timeline's own helpers (`clampTime`,
+    `clampSceneLength`, `retime`, and `clips.ts`: `clipFromSound`, `clipFromPiece`,
+    `clipFromAudio`, `fitClip`, `addClip`, `updateClip`, `removeClip`), so a batch is one
+    undo step.
   - Scenes use the existing `addPage`, `removePage` and `moveSlide` (no new names).
     `setElementTime {id, start?, end?}` sets the whole time (absent: 0 and the scene's
     end; the whole scene removes it). `retimeAnimation` takes With the page steps (and

@@ -293,18 +293,20 @@ export default {
   'export.png.backgroundCustom': 'Color personalizado',
   'export.png.backgroundColorAria': 'Color de fondo personalizado',
   'export.png.output': 'Salida',
-  'export.video.mp4': 'Video (MP4)',
-  'export.video.webm': 'Video (WebM)',
-  'export.gif': 'Animated GIF',
-  'export.frames': 'Frame sequence (ZIP)',
-  'export.fps': 'Frames per second',
-  'export.progress': 'Frame {n} of {total}',
-  'export.progressRealtime': 'Recording in real time, frame {n} of {total}',
-  'export.cancel': 'Cancel',
+  'export.video.mp4': 'Vídeo (MP4)',
+  'export.video.webm': 'Vídeo (WebM)',
+  'export.gif': 'GIF animado',
+  'export.frames': 'Secuencia de fotogramas (ZIP)',
+  'export.fps': 'Fotogramas por segundo',
+  'export.progress': 'Fotograma {n} de {total}',
+  'export.progressRealtime': 'Grabando en tiempo real, fotograma {n} de {total}',
+  'export.cancel': 'Cancelar',
   'export.video.unsupported':
-    'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.',
-  'export.video.fallbackWebm': 'This browser cannot write MP4, so the video was saved as WebM.',
-  'export.video.fallbackMp4': 'This browser cannot write WebM, so the video was saved as MP4.',
+    'Este navegador no puede exportar vídeo. Usa una versión reciente de Chrome, Edge, Firefox o Safari.',
+  'export.video.fallbackWebm':
+    'Este navegador no puede escribir MP4, así que el vídeo se guardó como WebM.',
+  'export.video.fallbackMp4':
+    'Este navegador no puede escribir WebM, así que el vídeo se guardó como MP4.',
 
   'toast.notifications': 'Notificaciones',
   'toast.dismiss': 'Cerrar notificación',
@@ -475,6 +477,8 @@ export default {
     'La posición con dimensiones separadas de {path}.p se combinó en pistas x/y.',
   'io.lottie.animatedAnchor':
     'El punto de anclaje animado de {path}.a no es compatible; se usó su primer valor.',
+  'io.lottie.animatedSkew':
+    'La inclinación animada en {path} no es compatible; se usó su primer valor.',
   'io.lottie.skewIgnored': 'La transformación de sesgo de {path} no es compatible y se ignoró.',
   'io.lottie.duplicateId': 'Se reemplazó el id de nodo de Lottie duplicado «{id}».',
   'io.lottie.animatedFillOpacity':
@@ -510,4 +514,35 @@ export default {
   'io.lottie.unsupportedAsset': 'Se omitió el recurso {type} no compatible «{id}».',
   'io.lottie.fontsSkipped':
     'Las fuentes y los glifos de texto de Lottie no son compatibles y se omitieron.',
+  // Bones (docs/spec/svg-bones.md)
+  'bones.tool': 'Hueso',
+  'bones.toolKey': 'B',
+  'bones.toolShortcut': 'Herramienta Hueso',
+  'bones.toolDesignOnly': '{tool} ({shortcut}): solo en modo Diseño',
+  'bones.panel': 'Huesos',
+  'bones.treeLabel': 'Árbol de huesos',
+  'bones.empty':
+    'Aún no hay huesos. En modo Diseño, elige la herramienta Hueso (B) y arrastra desde una articulación hasta la punta.',
+  'bones.kind': 'Hueso',
+  'bones.section': 'Hueso',
+  'bones.name': 'Nombre del hueso',
+  'bones.nameShort': 'Nombre',
+  'bones.length': 'Longitud',
+  'bones.delete': 'Eliminar hueso',
+  'bones.ikHeading': 'IK',
+  'bones.ikTarget': 'Objetivo de IK',
+  'bones.addIk': 'Añadir IK',
+  'bones.oneBone': 'Un hueso',
+  'bones.flipBend': 'Invertir flexión',
+  'bones.flipBendNamed': 'Invertir la flexión de {name}',
+  'bones.removeIk': 'Quitar IK',
+  'bones.removeIkNamed': 'Quitar {name}',
+  'bones.attachField': 'Hueso',
+  'bones.none': 'Ninguno',
+  'bones.attachTo': 'Asociar al hueso',
+  'bones.detach': 'Desasociar del hueso',
+  'bones.attachedTo': 'Asociado a {name}',
+  'bones.ikDrivenTrack':
+    'Resuelto por IK: esta pista de rotación se ignora mientras exista la restricción',
+  'bones.showBones': 'Mostrar huesos',
 } satisfies Record<EnglishKey, string>

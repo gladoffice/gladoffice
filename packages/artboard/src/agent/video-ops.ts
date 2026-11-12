@@ -3,8 +3,8 @@
  * The video ops of the design catalog (docs/spec/video.md, 6): scene lengths, element
  * times, retiming a step, the audio lanes, and the timeline `design read` shows of a video
  * document. Each op makes the change the timeline's own edit makes (video/ops.ts) with the
- * same pure helpers (video/model.ts, video/retime.ts) on the batch's draft, so a batch is one
- * undo step. Registered on use: by the in-app agent when a video document is open
+ * same pure helpers (video/model.ts, video/retime.ts, video/clips.ts) on the batch's draft,
+ * so a batch is one undo step. Registered on use: by the in-app agent when a video document is open
  * (agent/lazy.ts), by the CLI on start. DOM-free and Node-free.
  */
 import { z } from 'zod'
@@ -13,7 +13,6 @@ import { SFX_IDS, isSfxId, sfxInfo } from '@gladoffice/music-core/sfx-ids'
 import { effectsOf } from '../animation/effects'
 import { soundSummary } from '../sound/sounds'
 import type { ArtboardDocument, AudioClip, Page } from '../types'
-import { uid } from '../utils/id'
 import {
   AUDIO_TRACKS,
   MAX_CLIPS,
@@ -24,23 +23,25 @@ import {
   clampSceneLength,
   clampTime,
   isVideo,
-  patchClip,
   sceneLength,
-  validClipSrc,
   videoLength,
 } from '../video/model'
+import {
+  CLIP_MIN,
+  addClip,
+  clipFromAudio,
+  clipFromPiece,
+  clipFromSound,
+  fitClip,
+  removeClip,
+  updateClip,
+  type ClipRefusal,
+  type ClipResult,
+} from '../video/clips'
 import { autoSteps, retime } from '../video/retime'
 import { audioLanes, sceneBlocks, sceneRows } from '../video/rows'
-import { registerDesignOpGroup, type DesignOpGroup } from './design-ops'
-import {
-  element,
-  elementId,
-  pageIndex,
-  pageRef,
-  type OpContext,
-  type OpRecord,
-  type ResolvedAudio,
-} from './op-common'
+import { dropDesignOpGroup, registerDesignOpGroup, type DesignOpGroup } from './design-ops'
+import { element, elementId, pageIndex, pageRef, type OpContext, type OpRecord } from './op-common'
 
 const ms = (what: string) => z.number().describe(`${what}, ms`)
 const lane = z.enum(AUDIO_TRACKS).describe('music, sfx (sound effects) or voice')
@@ -150,13 +151,18 @@ export function audioRequests(
   })
 }
 
-/**
- * A built-in sound as a clip's source: its id and length.
- * TODO(video): use video/clips.ts once merged.
- */
-const sfxSource = (id: string): ResolvedAudio => {
-  const info = sfxInfo(id as never)
-  return { src: id, name: info.label, duration: Math.round(info.seconds * 1000) }
+/** why clips.ts refused a clip, as the op says it */
+const REFUSED: Record<ClipRefusal, string> = {
+  'too-big': 'the audio is over 50 MB',
+  'too-many': `a video holds at most ${MAX_CLIPS} audio clips`,
+  'not-audio': 'the source is not audio',
+  'past-end': 'the clip would start at the 30-minute end',
+}
+
+/** a clip made by clips.ts, or the op refused with its reason */
+function made(result: ClipResult): AudioClip {
+  if (!result.ok) throw new OpError(REFUSED[result.reason])
+  return result.clip
 }
 
 function addAudioClip(
@@ -166,66 +172,76 @@ function addAudioClip(
 ): OpRecord {
   const given = [op.sound, op.piece, op.file].filter((v) => v !== undefined).length
   if (given !== 1) throw new OpError('give exactly one of sound, piece or file')
-  let source: ResolvedAudio
-  if (op.sound !== undefined) {
-    if (!isSfxId(op.sound)) {
-      const guess = didYouMean(op.sound, SFX_IDS)
-      throw new OpError(`unknown sound "${op.sound}"`, 'target_not_found', {
-        available: [...SFX_IDS],
-        ...(guess ? { did_you_mean: guess } : {}),
-      })
-    }
-    source = sfxSource(op.sound)
-  } else {
-    const read = context.audio?.get(audioKey(op)!)
-    if (!read)
-      throw new OpError(
-        op.piece !== undefined
-          ? `music piece "${op.piece}" could not be read here`
-          : `the audio file "${op.file}" could not be read here (local files: the CLI only)`,
-        'target_not_found',
-      )
-    source = read
+  if (op.sound !== undefined && !isSfxId(op.sound)) {
+    const guess = didYouMean(op.sound, SFX_IDS)
+    throw new OpError(`unknown sound "${op.sound}"`, 'target_not_found', {
+      available: [...SFX_IDS],
+      ...(guess ? { did_you_mean: guess } : {}),
+    })
   }
-  const clips = doc.audio ?? []
-  if (clips.length >= MAX_CLIPS) throw new OpError(`a video holds at most ${MAX_CLIPS} audio clips`)
-  if (op.id !== undefined && clips.some((c) => c.id === op.id))
+  const read = op.sound === undefined ? context.audio?.get(audioKey(op)!) : undefined
+  if (op.sound === undefined && !read)
+    throw new OpError(
+      op.piece !== undefined
+        ? `music piece "${op.piece}" could not be read here`
+        : `the audio file "${op.file}" could not be read here (local files: the CLI only)`,
+      'target_not_found',
+    )
+  if (op.id !== undefined && doc.audio?.some((c) => c.id === op.id))
     throw new OpError(`clip id "${op.id}" is already used`)
-  if (!validClipSrc(source.src))
-    throw new OpError('the audio is not an audio file of at most 50 MB')
   const length = videoLength(doc)
   const start = op.start ?? 0
   inRange(start, 0, Math.max(0, length - 1), 'start')
   const offset = op.offset ?? 0
-  const known = source.duration
+  const known = op.sound !== undefined ? sfxInfo(op.sound).seconds * 1000 : read!.duration
   if (known !== undefined) inRange(offset, 0, Math.max(0, known - 1), 'offset')
   const playable = known === undefined ? undefined : known - offset
   if (op.duration !== undefined)
-    inRange(op.duration, 1, op.loop || playable === undefined ? VIDEO_MAX : playable, 'duration')
+    inRange(
+      op.duration,
+      CLIP_MIN,
+      op.loop || playable === undefined ? VIDEO_MAX : Math.max(CLIP_MIN, playable),
+      'duration',
+    )
   else if (playable === undefined && !op.loop)
     throw new OpError(
       'give duration (ms): the length of this audio is not known here (WAV files are measured)',
     )
-  const rest = Math.max(1, length - start)
+  const rest = Math.max(CLIP_MIN, length - start)
   const duration =
     op.duration ?? (op.loop || playable === undefined ? rest : Math.min(playable, rest))
-  const clip: AudioClip = {
-    id: op.id ?? uid(),
-    track: op.lane ?? (op.sound !== undefined ? 'sfx' : op.piece !== undefined ? 'music' : 'voice'),
-    src: source.src,
-    name: op.name ?? source.name,
-    start: Math.round(start),
-    duration: Math.max(1, Math.round(duration)),
-    ...(op.piece !== undefined ? { piece: op.piece } : {}),
-  }
-  patchClip(clip, {
+  const lane =
+    op.lane ?? (op.sound !== undefined ? 'sfx' : op.piece !== undefined ? 'music' : 'voice')
+  // the clip as the timeline's pickers make it (video/clips.ts), then the op's own fields
+  const seconds = (known ?? duration) / 1000
+  const base = made(
+    op.sound !== undefined
+      ? clipFromSound(doc, op.sound, start, lane)
+      : op.piece !== undefined
+        ? clipFromPiece(doc, {
+            src: read!.src,
+            name: read!.name,
+            piece: op.piece,
+            seconds,
+            volume: 1,
+            loop: false,
+            at: start,
+          })
+        : clipFromAudio(doc, { lane, name: read!.name, src: read!.src, seconds, at: start }),
+  )
+  const clip = fitClip({
+    ...base,
+    track: lane,
+    ...(op.id !== undefined ? { id: op.id } : {}),
+    ...(op.name !== undefined ? { name: op.name } : {}),
+    duration,
     offset: op.offset,
     volume: op.volume,
     fadeIn: op.fadeIn,
     fadeOut: op.fadeOut,
     loop: op.loop,
   })
-  doc.audio = [...clips, clip]
+  doc.audio = addClip(doc, clip).audio
   return { op: op.op, created: clip.id, duration: clip.duration }
 }
 
@@ -306,14 +322,15 @@ function applyVideoOp(doc: ArtboardDocument, op: VideoOp, context: OpContext): O
       if (!Object.keys(patch).length) throw new OpError('give a field to change')
       if (patch.start !== undefined)
         inRange(patch.start, 0, Math.max(0, videoLength(doc) - 1), 'start')
-      if (patch.duration !== undefined) inRange(patch.duration, 1, VIDEO_MAX, 'duration')
-      patchClip(clip, patch)
+      if (patch.duration !== undefined) inRange(patch.duration, CLIP_MIN, VIDEO_MAX, 'duration')
+      doc.audio = updateClip(doc, clip.id, patch).audio
       return { op: op.op, id: clip.id }
     }
     case 'removeAudioClip': {
       clipOf(doc, op.id)
-      doc.audio = doc.audio!.filter((c) => c.id !== op.id)
-      if (!doc.audio.length) delete doc.audio
+      const left = removeClip(doc, op.id).audio
+      if (left) doc.audio = left
+      else delete doc.audio
       return { op: op.op, id: op.id }
     }
   }
@@ -435,4 +452,9 @@ export const VIDEO_OPS: DesignOpGroup = {
 /** adds the video ops to the design catalog (once) */
 export function registerVideoOps(): void {
   registerDesignOpGroup(VIDEO_OPS)
+}
+
+/** takes them out again: the in-app agent's catalog of a document of another kind */
+export function dropVideoOps(): void {
+  dropDesignOpGroup(VIDEO_OPS.name)
 }

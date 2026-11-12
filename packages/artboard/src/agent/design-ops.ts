@@ -895,6 +895,15 @@ export function registerDesignOpGroup(group: DesignOpGroup): void {
   topicsCache = undefined
 }
 
+/** Removes a registered op group from the catalog (nothing when it is not there). */
+export function dropDesignOpGroup(name: string): void {
+  const at = loaded.findIndex((g) => g.name === name)
+  if (at < 0) return
+  loaded.splice(at, 1)
+  catalogCache = undefined
+  topicsCache = undefined
+}
+
 /** the registered op groups `doc` takes */
 export function loadedGroups(doc: Pick<ArtboardDocument, 'kind'>): DesignOpGroup[] {
   return loaded.filter((g) => g.accepts(doc))

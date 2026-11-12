@@ -66,7 +66,7 @@
     timers = []
   }
   $effect(() => {
-    if (!timeline.playing) {
+    if (!timeline.playing || timeline.muted) {
       audio.stop()
       return
     }
@@ -75,7 +75,7 @@
   // a scene's sounds as it plays: scheduled from where the playhead entered it
   $effect(() => {
     const i = currentScene
-    if (!timeline.playing || i === undefined) {
+    if (!timeline.playing || timeline.muted || i === undefined) {
       quiet()
       return
     }

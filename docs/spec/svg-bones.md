@@ -114,6 +114,9 @@ interface AnimTrack {
   child, and a drag that starts within 8 px of the selected bone's tip starts exactly at
   the tip (a chain). With nothing selected it is a root bone. A click without a drag makes
   a zero-length bone (a pivot or an IK target). Escape ends the tool.
+- **Design mode shows the setup pose:** bone tracks and IK targets' tracks are not
+  sampled there, so what a Design-mode drag changes is what the canvas shows; Animate mode
+  shows the pose at the playhead.
 - **Bones on the canvas:** an overlay above the artwork, never part of the file's artwork
   or any export: each bone a tapered shape from pivot to tip with a round joint; the
   selected bone and its IK target in the accent colour. **View › Show bones** hides and
@@ -189,7 +192,9 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
   keyframe per frame at the project's fps, dropping keys a linear interpolation reproduces
   within 0.05°. A part inside a group gets the `P⁻¹`/`P` matrices as static groups around
   the chain. Wrapper groups carry `data-gladoffice-bone` and are dropped when the file is
-  imported without its metadata. A document without bones writes exactly what it wrote
+  imported without its metadata (dropping them changes nothing: together they are the
+  identity in the setup pose). A document with bones but no tracks is saved the same way.
+  A document without bones writes exactly what it wrote
   before.
 
 - **Static SVG and PNG:** the pose at the playhead, each attached part with `D` folded
