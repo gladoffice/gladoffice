@@ -110,6 +110,35 @@ test.describe('Home on a desktop', () => {
     const top = (await heading.boundingBox())!
     expect(top.y + top.height).toBeLessThan(657)
   })
+
+  // shell.md, Home › Compact create cards on short windows
+  test('create cards are compact on a short desktop window and full on a tall one', async ({
+    page,
+  }) => {
+    await fallbackFileApis(page)
+    await page.goto('/')
+    const card = page.locator('.create-card.docs')
+    const description = card.locator('.card-description')
+    const measure = async (width: number, height: number) => {
+      await page.setViewportSize({ width, height })
+      return {
+        card: (await card.boundingBox())!.height,
+        description: (await description.boundingBox())!.height,
+      }
+    }
+    const tall = await measure(1366, 1000)
+    const short = await measure(1366, 657)
+    // a visually hidden description is a 1 px box, still in the accessibility tree
+    expect(tall.description).toBeGreaterThan(10)
+    expect(short.description).toBeLessThanOrEqual(1)
+    await expect(description).toHaveText(/\S/)
+    expect(short.card).toBeLessThan(tall.card - 20)
+    // phone width: the same card at any height
+    const phoneTall = await measure(390, 844)
+    const phoneShort = await measure(390, 640)
+    expect(phoneTall.description).toBeGreaterThan(10)
+    expect(phoneShort).toEqual(phoneTall)
+  })
 })
 
 test('the interface autospaces CJK and Latin; document content does not', async ({ page }) => {
