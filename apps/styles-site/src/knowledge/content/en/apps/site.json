@@ -29,10 +29,10 @@
     },
     {
       "label": "Templates",
-      "text": "About 2,500 website templates and 1,100 mobile app screens",
+      "text": "Ready-made website templates and mobile app screens; the Website & App card on Home shows how many",
       "src": [
-        "packages/templates/templates website-* (2,545 files), mobile-* (1,101 files)",
-        "apps/web/src/template-counts.ts templateCounts"
+        "apps/web/src/template-counts.ts templateCounts",
+        "docs/spec/editors.md › Design › Templates"
       ]
     }
   ],

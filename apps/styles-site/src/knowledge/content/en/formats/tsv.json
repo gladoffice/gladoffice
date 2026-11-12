@@ -90,11 +90,14 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Opens a TSV as a sheet and saves it back as TSV. Saves it as `.xlsx`, exports CSV or PDF, and File › Open with › Code & Text shows the raw text.",
+      "text": "Opens a TSV as a sheet and saves it back as TSV. Saves it as `.xlsx` or JSON, exports CSV, PDF or a web page, and File › Open with › Code & Text shows the raw text.",
       "src": [
         "apps/web/src/file-kind.ts editorChoices delimited",
         "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
-        "apps/sheets/src/chrome/Chrome.svelte extraItems"
+        "apps/sheets/src/chrome/Chrome.svelte extraItems",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats (JSON)",
+        "apps/sheets/src/chrome/Chrome.svelte appMenuExportHtml",
+        "docs/spec/conversions.md › 6. Sheets: JSON and HTML"
       ]
     }
   ],

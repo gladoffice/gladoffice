@@ -131,9 +131,8 @@
     },
     {
       "q": "Where do I find more templates?",
-      "a": "The Presentation app has about 2,900 presentation templates of its own in the Templates panel.",
+      "a": "The Presentation app has its own ready-made presentation templates in the Templates panel.",
       "src": [
-        "packages/templates/templates presentation-*",
         "docs/spec/editors.md › Design › Templates"
       ]
     },

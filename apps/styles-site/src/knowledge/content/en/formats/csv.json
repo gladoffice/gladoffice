@@ -68,7 +68,7 @@
         {
           "text": "The character set is detected from the first megabyte: a byte-order mark, UTF-8 or UTF-16, then GB18030, Shift_JIS, Big5, EUC-KR or Windows-1252.",
           "src": [
-            "packages/xlsx-gateway/src/gateway/csv-import.ts LEGACY_CHARSETS",
+            "packages/platform/src/text.ts LegacyEncodingName",
             "docs/spec/editors.md › Spreadsheet › Large CSVs"
           ]
         },
@@ -104,11 +104,14 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Opens a CSV as a sheet, saves it back as CSV, and saves it as `.xlsx`, `.xls` or `.ods` or exports a PDF or TSV. File › Open with › Code & Text shows the raw text.",
+      "text": "Opens a CSV as a sheet, saves it back as CSV, saves it as `.xlsx`, JSON, `.xls` or `.ods`, and exports a PDF, TSV or web page. File › Open with › Code & Text shows the raw text.",
       "src": [
         "apps/web/src/file-kind.ts editorChoices delimited",
         "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
-        "apps/sheets/src/chrome/Chrome.svelte extraItems"
+        "apps/sheets/src/chrome/Chrome.svelte extraItems",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats (JSON)",
+        "apps/sheets/src/chrome/Chrome.svelte appMenuExportHtml",
+        "docs/spec/conversions.md › 6. Sheets: JSON and HTML"
       ]
     }
   ],

@@ -66,7 +66,7 @@
     {
       "text": "Text in Chinese, Japanese, Korean and Western European legacy character sets, read into Unicode.",
       "src": [
-        "packages/xlsx-gateway/src/gateway/csv-import.ts LEGACY_CHARSETS"
+        "packages/platform/src/text.ts LegacyEncodingName"
       ]
     },
     {

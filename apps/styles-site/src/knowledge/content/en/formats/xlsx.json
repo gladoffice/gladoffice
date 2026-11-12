@@ -114,11 +114,14 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Opens, edits and saves the workbook as `.xlsx`. Exports the active sheet as PDF, CSV or TSV, and saves as `.xls` or `.ods` through the document converter.",
+      "text": "Opens, edits and saves the workbook as `.xlsx`. Exports the active sheet as PDF, CSV or TSV and the workbook as a web page, and saves the active sheet as JSON, or the workbook as `.xls` or `.ods` through the document converter.",
       "src": [
         "apps/web/src/file-kind.ts sheets",
         "apps/sheets/src/chrome/Chrome.svelte extraItems",
-        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats"
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats (JSON)",
+        "apps/sheets/src/chrome/Chrome.svelte appMenuExportHtml",
+        "docs/spec/conversions.md › 6. Sheets: JSON and HTML"
       ]
     }
   ],
