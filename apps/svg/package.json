@@ -7,7 +7,8 @@
   "description": "GladOffice SVG editor: static SVG artwork animated on a keyframe timeline",
   "exports": {
     ".": "./src/index.ts",
-    "./agent-ops": "./src/agent/svg-ops.ts"
+    "./agent-ops": "./src/agent/svg-ops.ts",
+    "./artwork": "./src/artwork.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
