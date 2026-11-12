@@ -1,0 +1,189 @@
+{
+  "title": "GZ and TGZ files: what they are and how to open them | GladOffice",
+  "description": "A .gz file is one file compressed with gzip; a .tar.gz or .tgz is a whole TAR archive. Open both in your browser, extract or save as ZIP. Free.",
+  "h1": "GZ",
+  "name": "gzip compressed file",
+  "lead": "gzip compresses one file. A `.gz` may hold a single log or data file, or, as `.tar.gz` and `.tgz`, a TAR archive with many files and folders.",
+  "facts": [
+    {
+      "label": "Extensions",
+      "value": "`.gz`, `.tgz` (also `.tar.gz`)",
+      "src": [
+        "apps/web/src/file-kind.ts archive"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/gzip`",
+      "src": [
+        "apps/web/src/file-kind.ts application/gzip",
+        "general: RFC 6713"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Jean-loup Gailly and Mark Adler, for the GNU project",
+      "src": [
+        "general: gzip history, GNU gzip manual"
+      ]
+    },
+    {
+      "label": "First released",
+      "value": "1992",
+      "src": [
+        "general: gzip history, GNU gzip manual"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 1952",
+      "src": [
+        "general: RFC 1952, GZIP file format specification"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "One Deflate-compressed stream with a short header",
+      "src": [
+        "general: RFC 1952"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a GZ file is",
+      "paragraphs": [
+        "gzip compresses a single stream of bytes with Deflate, the method ZIP uses too. The header can store the original file name and date. Since it holds one file, Unix tools first bundle files with TAR and then compress the TAR, which gives `.tar.gz`, often shortened to `.tgz`.",
+        "You meet `.gz` in software downloads, server logs (`access.log.gz`), data exports and backups."
+      ],
+      "src": [
+        "general: RFC 1952; GNU gzip and tar manuals"
+      ]
+    },
+    {
+      "h2": "How GladOffice opens a GZ",
+      "list": [
+        {
+          "text": "It unpacks the file with the browser's own gzip decoder.",
+          "src": [
+            "packages/viewer-archive/src/gzip.ts gunzip",
+            "docs/spec/viewers.md › Archive"
+          ]
+        },
+        {
+          "text": "When the unpacked data is a TAR, the archive is listed with all its files and folders, whatever the file is called.",
+          "src": [
+            "packages/viewer-archive/src/gzip.ts readGzip",
+            "packages/viewer-archive/tests/archive.test.ts a tar and a tar.gz list their entries"
+          ]
+        },
+        {
+          "text": "Any other `.gz` is listed as the one file it holds, named as the header stores it or as the file without `.gz`. Open it from there, for example a log file in [Code & Text](apps/text).",
+          "src": [
+            "packages/viewer-archive/src/gzip.ts storedName, readGzip",
+            "docs/spec/viewers.md › Archive"
+          ]
+        },
+        {
+          "text": "A `.tar.gz` or `.tgz` that unpacks to more than 2 GB is refused as too large. A single file over 500 MB is listed but not unpacked.",
+          "src": [
+            "packages/viewer-archive/src/gzip.ts readGzip",
+            "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT"
+          ]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Unpacks it, lists a `.tar.gz` as its files, opens and extracts them, and saves the content as a ZIP.",
+      "src": [
+        "docs/spec/viewers.md › Archive",
+        "packages/viewer-archive/src/extract.ts saveAsZip"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Holds",
+      "Compression"
+    ],
+    "rows": [
+      {
+        "label": "GZ",
+        "cells": [
+          "One file",
+          "Deflate"
+        ]
+      },
+      {
+        "label": "TAR.GZ / TGZ",
+        "cells": [
+          "A TAR with many files",
+          "Deflate over the whole TAR"
+        ]
+      },
+      {
+        "label": "ZIP",
+        "cells": [
+          "Many files",
+          "Deflate, each file on its own"
+        ]
+      },
+      {
+        "label": "TAR.BZ2, TAR.XZ",
+        "cells": [
+          "A TAR with many files",
+          "bzip2 or xz; not opened by GladOffice"
+        ]
+      }
+    ],
+    "src": [
+      "general: gzip, tar and ZIP documentation",
+      "apps/web/src/file-kind.ts binaryExtensions"
+    ]
+  },
+  "faq": [
+    {
+      "q": "How do I open a .tar.gz or .tgz file?",
+      "a": "Open it in the [Archive app](apps/archive). It unpacks the gzip and lists the TAR inside as files and folders that you can open or extract.",
+      "src": [
+        "packages/viewer-archive/src/gzip.ts readGzip"
+      ]
+    },
+    {
+      "q": "How do I convert a TAR.GZ to ZIP?",
+      "a": "Open it and choose File › Save As › ZIP. See [GZ to ZIP](convert/gz-to-zip).",
+      "src": [
+        "packages/viewer-archive/src/extract.ts saveAsZip"
+      ]
+    },
+    {
+      "q": "My .gz holds a single file. How do I get it out?",
+      "a": "Open the `.gz`, choose the one file in the list and press **Extract**, or double-click it to open it in its app.",
+      "src": [
+        "packages/viewer-archive/src/gzip.ts readGzip",
+        "packages/viewer-archive/src/locales/en.ts extract"
+      ]
+    },
+    {
+      "q": "Can GladOffice open .tar.bz2 or .tar.xz?",
+      "a": "No. Only gzip-compressed TARs open. Files ending in `.bz2` or `.xz` are not opened.",
+      "src": [
+        "apps/web/src/file-kind.ts binaryExtensions"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "formats/tar",
+    "formats/zip",
+    "formats/7z",
+    "convert/gz-to-zip",
+    "apps/archive"
+  ]
+}

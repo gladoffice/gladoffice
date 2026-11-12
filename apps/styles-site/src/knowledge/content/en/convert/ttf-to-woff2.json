@@ -1,0 +1,146 @@
+{
+  "title": "Convert TTF to WOFF2 free, in your browser | GladOffice",
+  "description": "Turn a TrueType font into a WOFF2 web font on your own device. Every font table is kept, the file is Brotli-compressed. Free, no upload, no account.",
+  "h1": "Convert TTF to WOFF2",
+  "lead": "Make a web font from a TrueType font for your website's `@font-face`. The conversion runs in your browser, so the font never leaves your device.",
+  "app": "font",
+  "why": {
+    "h2": "Why convert TTF to WOFF2",
+    "text": "A TTF file is not compressed. WOFF2 packs the same font with Brotli, so pages that use it load faster, and every current browser reads it. Font services serve WOFF2 for this reason.",
+    "src": [
+      "general: W3C WOFF File Format 2.0; browser support of WOFF2"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Font app",
+      "text": "Press **Open Font** on this page. The app asks for a font file.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/src/new-links.ts viewerKinds"
+      ]
+    },
+    {
+      "title": "Open your TTF",
+      "text": "Choose the `.ttf` file. It opens on the Info view with its family, style and glyph count.",
+      "src": [
+        "packages/viewer-font/src/FontView.svelte section info",
+        "apps/web/src/file-kind.ts font"
+      ]
+    },
+    {
+      "title": "Check the licence",
+      "text": "Read the Licence row on the Info view. Some desktop font licences do not allow use on a website.",
+      "src": [
+        "packages/viewer-font/src/FontView.svelte vf-license",
+        "general: font licences that restrict web embedding"
+      ]
+    },
+    {
+      "title": "Save as WOFF2",
+      "text": "Choose File › Save As, pick **Web Font (.woff2)** and choose where to save. The new file gets the font's name with `.woff2`; the tab stays on your TTF.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_woff2",
+        "docs/spec/viewers.md › The viewer frame",
+        "packages/viewer-font/tests/viewer.test.ts a font shows its info, its glyphs and saves as TTF and WOFF2"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every table of the font, byte for byte: outlines, hinting, kerning, OpenType features, names and licence.",
+      "src": [
+        "packages/viewer-font/src/woff2-write.ts sfntToWoff2",
+        "packages/viewer-font/tests/font.test.ts Save As WOFF2 decodes back to the same sfnt"
+      ]
+    },
+    {
+      "text": "Variable font data: the axes and variations still work in the WOFF2.",
+      "src": [
+        "packages/viewer-font/tests/font.test.ts Save As WOFF2 decodes back to the same sfnt variable"
+      ]
+    },
+    {
+      "text": "The file is standard WOFF2, which browsers read.",
+      "src": [
+        "packages/viewer-font/tests/font.test.ts Save As WOFF2 decodes back to the same sfnt"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The file is smaller, but less so than with Google's encoder: GladOffice's own Brotli compressor uses no context modelling and no built-in dictionary.",
+      "src": [
+        "packages/viewer-font/src/brotli.ts"
+      ]
+    },
+    {
+      "text": "The `glyf` and `loca` tables are stored without the WOFF2 glyph transform, which other encoders use to save more space.",
+      "src": [
+        "packages/viewer-font/src/woff2-write.ts null transform"
+      ]
+    },
+    {
+      "text": "No subsetting: every glyph stays in the file, so a large font stays large.",
+      "src": [
+        "packages/viewer-font/src/woff2-write.ts"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Use the WOFF2 on your website",
+      "paragraphs": [
+        "Put the `.woff2` file next to your stylesheet and point an `@font-face` rule at it with `format(\"woff2\")`. You no longer need a TTF fallback for current browsers."
+      ],
+      "src": [
+        "general: CSS Fonts Module Level 4, @font-face src format()"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does converting TTF to WOFF2 change how the font looks?",
+      "a": "No. The tables are stored unchanged and decode back to the same font, so glyphs, spacing and hinting are identical.",
+      "src": [
+        "packages/viewer-font/tests/font.test.ts Save As WOFF2 decodes back to the same sfnt"
+      ]
+    },
+    {
+      "q": "Why is my WOFF2 larger than the one a font service gives?",
+      "a": "Services use Google's encoder, with the glyph transform and a stronger Brotli. They also often remove glyphs you do not need. GladOffice keeps every glyph and uses a simpler compressor.",
+      "src": [
+        "packages/viewer-font/src/brotli.ts",
+        "packages/viewer-font/src/woff2-write.ts",
+        "general: font subsetting by web font services"
+      ]
+    },
+    {
+      "q": "Can I convert a TTC font collection?",
+      "a": "No. The Font app opens single fonts only and says \"Font collections are not supported.\"",
+      "src": [
+        "packages/viewer-font/src/locales/en.ts collection"
+      ]
+    },
+    {
+      "q": "Can I convert several fonts at once?",
+      "a": "No. Open each font and save it on its own.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "convert/otf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/ttf",
+    "formats/woff2"
+  ]
+}

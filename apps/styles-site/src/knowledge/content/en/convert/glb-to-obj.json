@@ -1,0 +1,153 @@
+{
+  "title": "Convert GLB to OBJ free, in your browser, no upload | GladOffice",
+  "description": "Turn a GLB or glTF model into a Wavefront OBJ that older 3D programs import, on your own device. Shapes, UVs and names kept. Free, no upload, no account.",
+  "h1": "Convert GLB to OBJ",
+  "lead": "Save a GLB model as OBJ for a 3D program or tool that does not read glTF. The conversion runs in your browser.",
+  "app": "model",
+  "why": {
+    "h2": "Why convert GLB to OBJ",
+    "text": "OBJ is one of the oldest 3D exchange formats, and almost every 3D program, CAD tool and many scripts read it. Some of them do not read glTF or GLB.",
+    "src": [
+      "general: Wavefront OBJ format, wide 3D software support"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the 3D Model app",
+      "text": "Press **Open 3D Model** on this page. GladOffice asks you for a model file.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/src/new-links.ts viewerKinds"
+      ]
+    },
+    {
+      "title": "Choose your GLB",
+      "text": "Pick the `.glb` file, or a self-contained `.gltf`, and check that it looks right.",
+      "src": [
+        "apps/web/src/file-kind.ts model",
+        "packages/viewer-model/src/load.ts loadGltf"
+      ]
+    },
+    {
+      "title": "Save as OBJ",
+      "text": "Choose File › Save As, pick **Wavefront OBJ 3D Model (.obj)** under Save as type, and choose where to save.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_obj",
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The geometry of every mesh, moved into the place the model's node tree puts it.",
+      "src": [
+        "node_modules/three/examples/jsm/exporters/OBJExporter.js vertex.applyMatrix4(mesh.matrixWorld)"
+      ]
+    },
+    {
+      "text": "Texture coordinates and normals.",
+      "src": [
+        "node_modules/three/examples/jsm/exporters/OBJExporter.js vt, vn"
+      ]
+    },
+    {
+      "text": "Mesh names as `o` lines and material names as `usemtl` lines.",
+      "src": [
+        "node_modules/three/examples/jsm/exporters/OBJExporter.js 'o ', usemtl"
+      ]
+    },
+    {
+      "text": "Vertex colours, written after each vertex position.",
+      "src": [
+        "node_modules/three/examples/jsm/exporters/OBJExporter.js colors"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "No `.mtl` file and no textures are written, so colours, roughness and pictures of the materials are lost. Only their names remain.",
+      "src": [
+        "packages/viewer-model/src/save.ts OBJExporter (one text file)",
+        "node_modules/three/examples/jsm/exporters/OBJExporter.js usemtl without mtllib"
+      ]
+    },
+    {
+      "text": "The node tree is flattened: every mesh becomes an object in place, without parents.",
+      "src": [
+        "node_modules/three/examples/jsm/exporters/OBJExporter.js traverse, matrixWorld"
+      ]
+    },
+    {
+      "text": "Animations, skins, cameras and lights are not saved.",
+      "src": [
+        "packages/viewer-model/src/save.ts OBJExporter",
+        "general: Wavefront OBJ has no animation"
+      ]
+    },
+    {
+      "text": "The file is text, so its geometry takes more space than in the binary GLB.",
+      "src": [
+        "general: text and binary number storage"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Getting the textures back",
+      "paragraphs": [
+        "The OBJ keeps the texture coordinates and the material names, so the model is ready for textures. In your 3D program, create materials with those names and assign the pictures again. The 3D Model app has no way to save the GLB's textures as separate files."
+      ],
+      "src": [
+        "node_modules/three/examples/jsm/exporters/OBJExporter.js vt, usemtl",
+        "packages/viewer-model/src/save.ts saveModel"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why does my OBJ have no colours?",
+      "a": "The 3D Model app writes no `.mtl` material file, so the materials' colours and textures are not in the OBJ. Vertex colours, when the GLB has them, are kept.",
+      "src": [
+        "node_modules/three/examples/jsm/exporters/OBJExporter.js usemtl, colors",
+        "packages/viewer-model/src/save.ts OBJExporter"
+      ]
+    },
+    {
+      "q": "Is the scale kept?",
+      "a": "The numbers are written as they are. glTF counts in metres and OBJ has no unit, so set the unit to metres when you import the OBJ.",
+      "src": [
+        "packages/viewer-model/src/save.ts saveModel (no scaling)",
+        "general: glTF 2.0 units in metres; OBJ has no units"
+      ]
+    },
+    {
+      "q": "Can I convert a .gltf with a .bin file?",
+      "a": "No. The 3D Model app opens one file, and such a `.gltf` needs its `.bin` file. Use the GLB version, or a `.gltf` with its data embedded.",
+      "src": [
+        "packages/viewer-model/src/load.ts loadGltf outside",
+        "packages/viewer-model/src/locales/en.ts errorOutside"
+      ]
+    },
+    {
+      "q": "Will my OBJ work in a slicer?",
+      "a": "Many slicers read OBJ. For 3D printing, STL is the safer choice. See [GLB to STL](convert/glb-to-stl).",
+      "src": [
+        "general: slicer input formats",
+        "packages/viewer-model/src/save.ts STLExporter"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/glb",
+    "formats/obj"
+  ]
+}

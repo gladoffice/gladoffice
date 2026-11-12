@@ -1,0 +1,138 @@
+{
+  "title": "Convert ICO to PNG free, in your browser, no upload | GladOffice",
+  "description": "Convert a Windows icon or favicon (ICO) to a PNG with transparency on your own device. Free, no upload, no account. Which size you get, steps and answers.",
+  "h1": "Convert ICO to PNG",
+  "lead": "Get a PNG out of a Windows icon or a website favicon. The Image app opens the `.ico` in your browser and saves it as PNG with its transparency.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert ICO to PNG",
+    "text": "An ICO file holds one or more small pictures of an icon, used by Windows and as website favicons. Most image programs, document editors and websites take PNG instead, so you need a PNG to reuse the icon in a document or a design.",
+    "src": [
+      "general: ICO icon file format, Microsoft Windows icon documentation"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Image app",
+      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/new-links.ts picture (aliases image, photo)"
+      ]
+    },
+    {
+      "title": "Open the icon",
+      "text": "Choose File › Open… and pick the `.ico` file. The tab's name ends in `.png` at once, because the Image app opens ICO but does not write it.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open",
+        "apps/web/src/file-kind.ts picture openOnly (ico)",
+        "packages/picture-editor/src/shell.svelte.ts mountEditor name"
+      ]
+    },
+    {
+      "title": "Save it",
+      "text": "Choose File › Save, or File › Save As… with **PNG Picture (.png)**. Both write a PNG. The ICO file is not changed.",
+      "src": [
+        "docs/spec/picture-editor.md › Package (an ICO saves as PNG)",
+        "packages/picture-editor/src/shell.svelte.ts typeFor",
+        "apps/web/src/i18n/en.ts saveFormat_png"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparency: the clear parts around the icon stay clear.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (image/png, no white fill)"
+      ]
+    },
+    {
+      "text": "The pixels of the icon picture your browser opens, without loss.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (createImageBitmap)",
+        "packages/picture-editor/src/codec.ts encode (image/png)"
+      ]
+    },
+    {
+      "text": "Its pixel size: the PNG is as large as that picture in the icon, not enlarged.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (drawn at the source size)"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The PNG holds one picture. An ICO with several sizes (for example 16, 32 and 256 pixels) gives only the one your browser chooses to decode.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (one picture per file)",
+        "docs/spec/picture-editor.md › Formats (In: ICO, what the browser decodes)"
+      ]
+    },
+    {
+      "text": "Saving back to ICO is not possible today. ICO as a save format, with sizes 16, 32, 48 and 256, is coming.",
+      "src": [
+        "apps/web/src/file-kind.ts picture openOnly",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (ICO out)"
+      ],
+      "coming": true
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Small icons",
+      "paragraphs": [
+        "Many favicons are only 16 or 32 pixels wide. The PNG has the same size, which is too small for print or large buttons. The Image app does not enlarge pictures today; an Image size dialog is coming."
+      ],
+      "src": [
+        "general: favicon sizes, Microsoft Windows icon documentation",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Image size…)"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Which size of the icon do I get?",
+      "a": "The one your browser decodes from the ICO. The Image app opens a single picture and does not let you pick among the sizes inside.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode",
+        "docs/spec/picture-editor.md › Formats (In: ICO)"
+      ]
+    },
+    {
+      "q": "Is the transparent background kept?",
+      "a": "Yes. PNG keeps transparency, so the icon stays on a clear background.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode"
+      ]
+    },
+    {
+      "q": "Can I make an ICO or a favicon from a PNG?",
+      "a": "Not yet. Saving as ICO with the sizes 16, 32, 48 and 256 is coming to the Image app.",
+      "src": [
+        "packages/picture-editor/src/shell.svelte.ts FORMATS",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (ICO out)"
+      ]
+    },
+    {
+      "q": "Why does File › Save write a PNG?",
+      "a": "The Image app does not write ICO, so an opened icon saves as PNG beside it, under the same name with `.png`.",
+      "src": [
+        "packages/picture-editor/src/shell.svelte.ts mountEditor",
+        "docs/spec/picture-editor.md › Package"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/svg-to-png",
+    "convert/gif-to-png",
+    "formats/ico",
+    "formats/png"
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "title": "Convert Markdown to HTML free, no upload, no account | GladOffice",
+  "description": "Turn a Markdown file into a plain, standalone HTML page with headings, lists, tables and links. Free, in your browser, no upload, no account.",
+  "h1": "Convert Markdown to HTML",
+  "lead": "Turn a `.md` file into an HTML page you can open in any browser or paste into a website. The page holds clean structure without styling, and your file stays on your device.",
+  "app": "doc",
+  "why": {
+    "h2": "Why convert Markdown to HTML",
+    "text": "Markdown is easy to write, but browsers, email tools and most content systems take HTML. Converting gives you the same headings, lists, links and tables as HTML elements.",
+    "src": [
+      "general: Markdown as a lightweight markup that converts to HTML, CommonMark specification"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open your Markdown file",
+      "text": "Drop the `.md` file on the GladOffice window, or choose File › Open. It opens in the Code & Text app, which shows the source.",
+      "src": [
+        "apps/web/src/file-kind.ts markdownEditors",
+        "docs/spec/editors.md › Code & Text \"Editor choice\""
+      ]
+    },
+    {
+      "title": "Switch to the Document app",
+      "text": "Press **Edit as a document** in the strip above the text. The file reopens in the Document app.",
+      "src": [
+        "apps/web/src/i18n/en.ts markdownEditDocument",
+        "docs/spec/editors.md › Code & Text \"Editor choice\""
+      ]
+    },
+    {
+      "title": "Save as a web page",
+      "text": "Choose File › Save As, then **Web Page (.html)** in the Save as type list. The list warns that this format keeps the text and basic structure only.",
+      "src": [
+        "apps/docs/src/web/save-as.ts docsSaveFormats",
+        "apps/web/src/i18n/en.ts saveFormat_html saveFormatNoticeLossy"
+      ]
+    },
+    {
+      "title": "Pick where to save",
+      "text": "The tab then shows the HTML file. Your Markdown file is not changed.",
+      "src": [
+        "docs/spec/docs-format-entry.md \"the shell reopens the tab on the saved file\""
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Headings, paragraphs, bold, italic and inline code.",
+      "src": [
+        "apps/docs/src/web/save-as.ts encodeDocsAs",
+        "packages/markdown-docx/src/index.ts markdownToHtml",
+        "packages/markdown-docx/src/editor.ts starter-kit"
+      ]
+    },
+    {
+      "text": "Bulleted, numbered and task lists.",
+      "src": [
+        "packages/markdown-docx/src/editor.ts extension-list"
+      ]
+    },
+    {
+      "text": "Tables, quotes and code blocks.",
+      "src": [
+        "packages/markdown-docx/src/editor.ts extension-table starter-kit"
+      ]
+    },
+    {
+      "text": "Links, with their addresses.",
+      "src": [
+        "packages/markdown-docx/src/editor.ts starter-kit"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The page has no stylesheet. It shows in the browser's default fonts, ready for your own CSS.",
+      "src": [
+        "packages/markdown-docx/src/index.ts markdownToHtml"
+      ]
+    },
+    {
+      "text": "The page title is the file name without `.md`.",
+      "src": [
+        "apps/docs/src/web/mount.ts encodeDocsAs title"
+      ]
+    },
+    {
+      "text": "Front matter at the top of the file (the block between `---` lines) is not written.",
+      "src": [
+        "apps/docs/src/web/save-as.ts lossyMarkdown frontmatter ''"
+      ]
+    },
+    {
+      "text": "What the Document app cannot hold in HTML is dropped or reduced to its text, and a note after saving lists it.",
+      "src": [
+        "docs/spec/docs-format-entry.md \"txt, md and html are lossy\""
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Other ways to share Markdown",
+      "paragraphs": [
+        "To keep the look of the preview, print it to PDF: in the Code & Text app, choose File › Print. For a Word file, use File › Export as Word ([Markdown to DOCX](convert/md-to-docx)). For an e-book, use File › Export as EPUB ([Markdown to EPUB](convert/md-to-epub))."
+      ],
+      "src": [
+        "docs/spec/editors.md › Code & Text \"Print\"",
+        "apps/code/src/strings.ts exportWord exportEpub"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does the HTML page include CSS?",
+      "a": "No. It is a plain page with a `<title>` and the content. Add your own stylesheet if you want a design.",
+      "src": [
+        "packages/markdown-docx/src/index.ts markdownToHtml"
+      ]
+    },
+    {
+      "q": "Why does it switch to the Document app?",
+      "a": "The Code & Text app edits the Markdown source and does not write HTML from it. The Document app reads the Markdown as a document and saves it in other formats, HTML among them.",
+      "src": [
+        "apps/code/src/save-formats.ts",
+        "apps/docs/src/web/save-as.ts docsSaveFormats"
+      ]
+    },
+    {
+      "q": "Is my front matter kept?",
+      "a": "No. The YAML block at the top of the file is not part of the page. Copy it by hand if your site generator needs it.",
+      "src": [
+        "apps/docs/src/web/save-as.ts lossyMarkdown frontmatter ''"
+      ]
+    },
+    {
+      "q": "Can I go back from HTML to Markdown?",
+      "a": "Yes. See [HTML to Markdown](convert/html-to-md).",
+      "src": [
+        "apps/docs/src/web/save-as.ts docsSaveFormats md"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/html-to-md",
+    "convert/md-to-docx",
+    "convert/md-to-epub",
+    "formats/md",
+    "formats/html",
+    "apps/text"
+  ]
+}
