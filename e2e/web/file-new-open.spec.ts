@@ -74,8 +74,8 @@ test('File Open with switches a Markdown tab to Docs', async ({ page }) => {
   await code.getByRole('menuitemcheckbox', { name: 'Document' }).click()
   await editor(page, 'docs')
   await expect(page.locator('.tab')).toHaveCount(1)
-  // a plain text file has one editor: no Open with
-  await dropFile(page, 'notes.txt', Buffer.from('notes'), 'text/plain')
+  // a Python file has one editor: no Open with (a .txt also opens in Docs)
+  await dropFile(page, 'notes.py', Buffer.from('notes = 1\n'), 'text/x-python')
   const text = await editor(page, 'code')
   await text.locator('.gladoffice-file-menu-trigger').click()
   await expect(text.getByRole('menuitem', { name: 'Open with' })).toHaveCount(0)

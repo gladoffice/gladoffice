@@ -23,6 +23,8 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
     'code',
     'music',
     'picture',
+    'audio',
+    'viewers',
   ]) {
     const slot = page.locator(`.create-card.${id}`).locator('../..')
     await slot.hover()
@@ -34,7 +36,7 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
   await page.reload()
   await expect(page.locator('.create-card')).toHaveCount(0)
   await trigger.hover()
-  await expect(menu.getByRole('group')).toHaveCount(10)
+  await expect(menu.getByRole('group')).toHaveCount(12)
   const code = menu.getByRole('group', { name: 'Code & Text', exact: true })
   await code.getByRole('button', { name: 'Open', exact: true }).click()
   await editor(page, 'code')
@@ -61,7 +63,7 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
   // two or more listed: Restore all returns them together
   await restoreAll.click()
   await expect(trigger).toHaveCount(0)
-  await expect(page.locator('.create-card')).toHaveCount(9)
+  await expect(page.locator('.create-card')).toHaveCount(11)
   await expect(page.locator('#install-hint')).toBeVisible()
 })
 
@@ -442,7 +444,7 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
   const order = () =>
     cards.evaluateAll((elements) => elements.map((element) => element.getAttribute('data-kind')))
   await expect(page.getByRole('button', { name: 'Move Document left' })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Move Picture right' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Move Other viewers right' })).toHaveCount(0)
   const move = page.getByRole('button', { name: 'Move Code & Text left' })
   await expect(move).toHaveCSS('opacity', '0')
   await page.locator('.create-card.code').hover()
@@ -468,12 +470,26 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
     'music',
     'pdf',
     'picture',
+    'audio',
+    'viewers',
   ])
   await page.getByRole('button', { name: 'Hidden (1)' }).hover()
   await page.getByRole('button', { name: 'Restore', exact: true }).click()
   await expect
     .poll(order)
-    .toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf', 'picture'])
+    .toEqual([
+      'docs',
+      'sheets',
+      'slides',
+      'design',
+      'web',
+      'code',
+      'music',
+      'pdf',
+      'picture',
+      'audio',
+      'viewers',
+    ])
   const left = page.getByRole('button', { name: 'Move Spreadsheet left' })
   await left.focus()
   await page.keyboard.press('Enter')
@@ -615,19 +631,19 @@ const createRows = (page: Page) =>
     return [...rows.entries()].sort(([a], [b]) => a - b).map(([, count]) => count)
   })
 
-test('Home create cards wrap into balanced rows (5 + 4 for nine), never a lonely card', async ({
+test('Home create cards wrap into balanced rows (6 + 5 for eleven), never a lonely card', async ({
   page,
 }) => {
   const expected: [number, number[]][] = [
-    [2560, [9]],
-    [1920, [5, 4]],
-    [1680, [5, 4]],
-    [1366, [5, 4]],
-    [900, [3, 3, 3]],
-    [600, [2, 2, 2, 2, 1]],
-    [390, [1, 1, 1, 1, 1, 1, 1, 1, 1]],
+    [2560, [11]],
+    [1920, [6, 5]],
+    [1680, [6, 5]],
+    [1366, [4, 4, 3]],
+    [900, [3, 3, 3, 2]],
+    [600, [2, 2, 2, 2, 2, 1]],
+    [390, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
   ]
-  await expect(page.locator('.create-slot')).toHaveCount(9)
+  await expect(page.locator('.create-slot')).toHaveCount(11)
   for (const [width, rows] of expected) {
     await page.setViewportSize({ width, height: 900 })
     await expect.poll(() => createRows(page), { message: `${width} px` }).toEqual(rows)
@@ -642,17 +658,20 @@ test('Home create cards wrap into balanced rows (5 + 4 for nine), never a lonely
           .length,
       }
     })
-    expect(columns, `${width} px`).toBe(Math.ceil(9 / Math.ceil(9 / room)))
+    expect(columns, `${width} px`).toBe(Math.ceil(11 / Math.ceil(11 / room)))
   }
   // any count: seven shown cards at 1366 px make 4 + 3
   await page.setViewportSize({ width: 1366, height: 900 })
   await page.evaluate((key) => {
-    const cards = ['docs', 'sheets', 'slides', 'design', 'web', 'pdf', 'code', 'music', 'picture']
+    const cards = [
+      ...['docs', 'sheets', 'slides', 'design', 'web', 'pdf', 'code', 'music', 'picture'],
+      ...['audio', 'viewers'],
+    ]
     localStorage.setItem(
       key,
       JSON.stringify({
         version: 1,
-        hidden: ['music', 'picture'],
+        hidden: ['music', 'picture', 'audio', 'viewers'],
         sections: ['templates', 'music', 'recent'],
         cards,
       }),
