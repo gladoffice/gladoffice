@@ -252,6 +252,33 @@ describe('browser platform', () => {
     expect(right.writer.write).toHaveBeenCalledWith(input.bytes)
   })
 
+  it('save says when its picker opens and when it writes, in that order', async () => {
+    const { storage } = fixture()
+    const events: string[] = []
+    const { handle, writer } = mockHandle('report.docx')
+    writer.write.mockImplementation(async () => void events.push('write'))
+    const platform = createPlatform({
+      storage,
+      pickers: () => ({
+        showSaveFilePicker: async () => {
+          events.push('picker')
+          return handle
+        },
+      }),
+    })
+    const options = {
+      saveAs: true,
+      onPick: () => events.push('onPick'),
+      onWrite: () => events.push('onWrite'),
+    }
+    await platform.files.save({ ...file(), name: 'report.docx' }, options)
+    expect(events).toEqual(['onPick', 'picker', 'onWrite', 'write'])
+    // a save to its known file opens no picker
+    events.length = 0
+    await platform.files.save({ ...file(), name: 'report.docx' }, { ...options, saveAs: false })
+    expect(events).toEqual(['onWrite', 'write'])
+  })
+
   it('a chosen format applies to plain text outputs too, and the download keeps the given name', async () => {
     const { storage, download, platform } = fixture()
     const input = { ...file(), name: 'notes.txt', mimeType: 'text/plain' }

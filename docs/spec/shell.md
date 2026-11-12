@@ -1936,10 +1936,18 @@ longer than 1 s also tells the editor (`{ type: 'saving', status }`, then
 `{ type: 'saving' }` when it ends; the `gladoffice-saving` event in an editor frame): Docs
 (its status bar) and Sheets (its status message) show "Saving…" until the save ends. The
 others (PDF, Slides, Design, Website & App, Code & Text, Music, the picture, sound and
-video editors, the viewers) show the ring alone. Tests:
+video editors, the viewers) show the ring alone. While the user chooses (the Save-as-type
+dialog, the "ready to save" prompt or the file picker is open: `Tab.saveOpen`, reported by
+`SaveOptions.onPick` and `onWrite`) the ring, `aria-busy` and "Saving…" are off, but
+another save, a close or a capture is still refused (`Tab.saveRunning`). Tests:
 
-- `a saving tab shows a busy mark in place of the unsaved dot and aria-busy`
+- `a saving tab shows a busy mark in place of the unsaved dot and aria-busy` and `the tab
+shows no busy ring while the save type or the file picker is open`
   (`apps/web/tests/components/tab-saving.test.ts`)
+- `a second save is refused while the save type or the file picker is open`
+  (`apps/web/tests/workspace-saving.test.ts`)
+- `save says when its picker opens and when it writes, in that order`
+  (`packages/platform/tests/platform.test.ts`)
 - `a save longer than 1 s shows Saving in the editor until it ends`
   (`apps/web/tests/workspace-saving.test.ts`)
 - `the saving message reaches the editor frame as an event`
