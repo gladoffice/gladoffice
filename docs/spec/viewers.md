@@ -106,7 +106,8 @@ function mountViewer(
   viewer's content below it, filling the tab.
 - `EditorHandle.saveFormats()` is the converters without `convert`; `save({ format })`
   runs that converter and returns the converted file named after the original with the
-  format's first extension. Save As therefore goes through the shell's "Save as type"
+  format's first extension in place of its last one (a compressed tar's `.tar.gz`, `.tgz`
+  and the like count as one: `notes.tar.gz` saves as `notes.zip`). Save As therefore goes through the shell's "Save as type"
   dialog and picker (shell.md, Files); after a conversion the tab **stays on the original
   file** (the shell does not reopen a viewer's tab on the converted file) and the shell
   says where it was saved. `save()` without a format returns the original file unchanged.

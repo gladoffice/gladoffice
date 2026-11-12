@@ -179,4 +179,9 @@ test('names: the base name and a new extension', () => {
   expect(baseName('README')).toBe('README')
   expect(renameTo('Moby Dick.mobi', 'epub')).toBe('Moby Dick.epub')
   expect(renameTo('notes', 'pdf')).toBe('notes.pdf')
+  // a compressed tar's two extensions are one
+  expect(renameTo('notes.tar.gz', 'zip')).toBe('notes.zip')
+  expect(renameTo('notes.tar.xz', 'zip')).toBe('notes.zip')
+  expect(renameTo('notes.tgz', 'zip')).toBe('notes.zip')
+  expect(renameTo('a.tar', 'zip')).toBe('a.zip')
 })
