@@ -369,11 +369,11 @@ export is described (no licence text needed for a format).
     new video. Left out: …"; the pptx import strip is per slide and does not fit). Every
     other `.html` and `.zip` keeps its routing (Code & Text, the archive viewer) and loads
     none of the import. Acceptance (`apps/web/tests/workspace-hyperframes.test.ts`): `an
-    html file with a composition root opens as a video document`, `an ordinary html file
-    opens as before`, `a zip with a composition index opens as a video document`; E2E
+html file with a composition root opens as a video document`, `an ordinary html file
+opens as before`, `a zip with a composition index opens as a video document`; E2E
     (`e2e/web/hyperframes.spec.ts`): `File › Open of a composition opens a new video
-    document`; budget (`tools/tests/check-web-build.test.mjs`): `the HyperFrames import
-    loads only when a composition is opened`.
+document`; budget (`tools/tests/check-web-build.test.mjs`): `the HyperFrames import
+loads only when a composition is opened`.
 - **Keyframes effect** (`animation/effects/keyframes.ts`, id `keyframes`, group
   `emphasis`, label "Custom motion"): plays a list of keyframes (`offset` 0–1, `x`, `y`
   px, `scale`, `rotate` deg, `opacity`, an easing id) kept in `params.kf` as JSON; shown
@@ -516,12 +516,70 @@ sound plays once whichever window is open`, `the next-slide preview stays still`
 - anime.js (MIT, v4): not needed yet. Shape morphs in a video use the engine's own
   `morph`; anime.js arrives with the SVG line and a video then plays that artwork's
   motion. Nothing of it is bundled before.
-- Video clips on a track of their own with cuts and speed; captions and subtitles
+- Video clips on a track of their own with cuts and speed; captions arrive in section 10;
   (SRT/VTT); keyframing arbitrary properties on the canvas; chroma key; multiple
   simultaneous scenes; importing GSAP compositions.
 - 3D scenes in a video (the 3D line).
 - The in-app agent using audio attached to the chat (`addAudioClip`): the artboard surface
   has no attachment port yet (the shell's `readAttachment` is not wired to it).
+
+## 10. Captions
+
+Second step (2026-11-12). A video has one caption track: lines of text shown at the
+bottom of the frame at their times, as subtitles are, burned into the exported video
+and also written as a subtitle file.
+
+- **Model.** `ArtboardDocument.captions?: { cues: CaptionCue[]; style?: CaptionStyle }`,
+  on the video's clock like the audio clips. `CaptionCue` is `{ id, start, end, text }`
+  (ms; `end > start`, at least 200 ms; text at most 500 characters, line breaks kept; at
+  most 2000 cues; cues are kept sorted by start and do not overlap: a cue that would
+  overlap the next one is cut at its start). `CaptionStyle` is `{ font?, size?, color?,
+background?, position? }`: the font family (absent: the document's body font), the size
+  as a share of the frame's short side (0.02 to 0.12, absent 0.05), the text colour
+  (absent `#FFFFFF`), the plate behind the text (`'plate'` a dark translucent plate,
+  `'outline'` a dark outline, `'none'`; absent `'plate'`), and `'bottom'` (absent) or
+  `'top'`. Captions are document content: they never take chrome tokens and look the same
+  in both themes. `.glad` stays schema 3; other kinds ignore and keep the field.
+- **Drawing.** One function lays a cue out for a frame size (`video/captions.ts`,
+  `captionAt(doc, t)` and `captionBox`): centred, at most 90 % of the frame's width,
+  wrapped with the editor's text measuring, a safe margin of 5 % from the edge. The
+  preview stage, the video export's frames (a layer over the scenes and their transitions,
+  never animated), and the HyperFrames export (one clip per cue on the root composition,
+  above the scenes) all use it. GIF export draws them too.
+- **Timeline.** A **Captions** row above the audio rows: each cue a block with its text;
+  drag to move, an edge to trim, double-click or Enter to edit the text in place, Delete
+  removes, `+` adds a two-second cue at the playhead (cut at the next cue). Snapping and
+  the keyboard as for clips. The row's menu: Import subtitles (`.srt`, `.vtt`), Export
+  subtitles (`.srt`, `.vtt`), Caption style (the fields above, in a small popover with a
+  live preview on the stage), Remove all captions. Every change is one undo step.
+- **Subtitle files** (`video/subtitles.ts`, pure): reads and writes SubRip (`.srt`) and
+  WebVTT (`.vtt`): times, text, line breaks; inline tags and cue settings are dropped on
+  reading; a byte-order mark, CRLF and comma or dot decimals are accepted. The conversion
+  spec's SRT↔VTT (conversions.md) may reuse it. Dropping an `.srt` or `.vtt` on a video
+  document imports it (replacing the captions after a confirmation when there are any).
+- **Export.** The Export dialog's Video format has **Captions** (on by default when the
+  video has any): burned into the frames. **Subtitle file** (off by default) also saves
+  an `.srt` beside the video. The HyperFrames export writes the cue clips and a
+  `captions.vtt` in the zip.
+- **AI and CLI.** `design read` shows the cues (start, end, text) and the style; ops
+  `setCaptions` (replace all cues: the natural way for the model to write or translate
+  them), `addCaption`, `setCaption`, `removeCaption`, `setCaptionStyle`; the CLI's
+  `design apply` also takes a subtitle file path in `setCaptions`. `design check` warns
+  about a cue past the video's end and a cue faster than 25 characters a second (hint).
+- Not here: speech recognition (a later step may fill captions from the Voice lane with
+  the user's own AI provider), several caption tracks or languages, karaoke-style word
+  highlighting, per-cue styles.
+
+Acceptance (`video/captions.test.ts`, `video/subtitles.test.ts`, `export/video/*.test.ts`,
+`export/hyperframes/write.test.ts`, `agent/video-ops.test.ts`, E2E
+`e2e/web/video-captions.spec.ts`): `cues stay sorted and never overlap`, `a cue is laid out
+centred within the safe margin and wraps`, `SRT and VTT read and write the same cues`, `a
+subtitle file with a byte-order mark, CRLF and tags reads cleanly`, `the caption at a time
+is drawn over the scene and its transition in the export's frame`, `the HyperFrames
+export writes a clip per cue and a VTT file`, `the caption ops change the document
+through undoable operations`, `adding, editing and trimming a cue on the Captions row`
+(E2E), `an imported SRT shows in the preview at its times` (E2E), `a video exports with
+burned-in captions and an SRT file` (E2E).
 
 ## 9. Order of work
 
