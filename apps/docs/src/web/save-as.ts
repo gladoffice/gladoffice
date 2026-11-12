@@ -4,7 +4,6 @@
 import JSZip from 'jszip'
 import type { JSONContent } from '@tiptap/core'
 import type { SaveFormat } from '@gladoffice/platform'
-import { markdownToHtml } from '@gladoffice/markdown-docx'
 import { exportMarkdownFile, type MarkdownDiagnostic } from '../renderer/markdown-files'
 import type { StyleMap } from '../renderer/style-gallery'
 import {
@@ -119,6 +118,7 @@ export async function encodeDocsAs(
   if (target === 'txt') return plainText(document)
   const markdown = await lossyMarkdown(document, input.styles?.())
   if (target === 'md') return markdown
+  const { markdownToHtml } = await import('@gladoffice/markdown-docx')
   const html = await markdownToHtml(new TextDecoder().decode(markdown.bytes), input.title)
   return { bytes: new TextEncoder().encode(html), diagnostics: markdown.diagnostics }
 }

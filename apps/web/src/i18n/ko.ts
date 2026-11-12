@@ -118,6 +118,9 @@ export default {
     '이 형식은 텍스트와 기본 구조만 유지합니다. 그 밖의 서식, 레이아웃 및 일부 개체는 손실됩니다.',
   saveFormatNoticeConverter:
     '문서 변환기가 이 형식으로 저장합니다. 일부 서식이 변경될 수 있습니다.',
+  saveFormatNoticeLossyPicture: '이 형식에서는 이미지 품질 일부가 손실됩니다.',
+  saveFormatNoticeLossySound: '이 형식에서는 음질 일부가 손실됩니다.',
+  saveFormatNoticeLossyVideo: '이 형식에서는 화질과 음질 일부가 손실됩니다.',
   saveFormat_docx: 'Word 문서 (.docx)',
   saveFormat_docm: 'Word 매크로 사용 문서 (.docm)',
   saveFormat_dotx: 'Word 서식 파일 (.dotx)',
@@ -160,6 +163,7 @@ export default {
   saveFormat_mp3: 'MP3 오디오 (.mp3)',
   saveFormat_m4a: 'M4A 오디오, AAC (.m4a)',
   saveFormat_flac: 'FLAC 오디오, 무손실 (.flac)',
+  saveFormat_flac24: 'FLAC 오디오, 24비트 (.flac)',
   saveFormat_ogg: 'Ogg Opus 오디오 (.ogg)',
   aiDialogTitle: '내 키로 쓰는 AI',
   closeAiSettings: 'AI 설정 닫기',

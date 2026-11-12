@@ -592,7 +592,8 @@ export const he = {
   appCopyValuesOnly: '{range} הועתק כערכים בלבד ({cells} תאים): העיצוב נשמר רק עד {max} תאים.',
   appSheetStillIndexing: 'הגיליון עדיין באינדוקס — נסה שוב בעוד רגע.',
   appPrintNothing: 'בגיליון אין מה להדפיס.',
-  appPrintTooLarge: 'טווח ההדפסה גדול מדי — הגדר אזור הדפסה קטן יותר בכרטיסייה פריסת עמוד.',
+  appPrintTooManyCells:
+    'טווח ההדפסה מכיל {cells} תאים; הדפסה וייצוא PDF מסדרים לכל היותר {max}. הגדר אזור הדפסה קטן יותר בכרטיסייה "פריסת עמוד".',
   appPrintBadArea: 'אזור הדפסה לא חוקי "{area}".',
   appPrintBadTitles: 'כותרות הדפסה לא חוקיות "{titles}".',
   appPrintTitlesLimit: 'כותרות הדפסה חוזרות על 21 שורות לכל היותר.',

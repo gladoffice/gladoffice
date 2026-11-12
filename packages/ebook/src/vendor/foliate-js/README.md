@@ -22,3 +22,5 @@ Modifications (GladOffice, 2026-11-11):
 - `paginator.js`, `fixed-layout.js`: the book's frames are sandboxed without
   `allow-scripts`, so a book's scripts never run (docs/spec/viewers.md, Untrusted
   content). Upstream adds `allow-scripts` only for a WebKit event bug (WebKit bug 218086).
+- `comic-book.js` (2026-11-12): a comic's pages are told by their extension in any case
+  (`PAGE01.JPG`, `.Png`); upstream compares lower-case extensions only.

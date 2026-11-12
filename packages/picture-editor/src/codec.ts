@@ -40,11 +40,11 @@ export interface Decoded {
 
 export interface DecodeOptions {
   /** a PDF with more than one page: the page to open (from 0), null to open none */
-  choosePage?(pages: import('./formats/pdf-page').PdfPages): Promise<number | null>
+  choosePage?: ((pages: import('./formats/pdf-page').PdfPages) => Promise<number | null>) | undefined
 }
 
 /** an error with a name the Picture tab tells apart (its message comes from the dictionary) */
-const named = (name: 'JxlUnsupported' | 'RawNoPreview') => Object.assign(new Error(name), { name })
+const named = (name: 'JxlUnsupported' | 'RawNoPreview' | 'WebpUnsupported') => Object.assign(new Error(name), { name })
 
 /** the format the first bytes name, for those the browser does not open (wholly) itself */
 export function sniff(head: Uint8Array): 'tiff' | 'psd' | 'heic' | 'gif' | null {
@@ -176,7 +176,10 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
       if (extra === 'jxl') throw named('JxlUnsupported')
       if (kind !== 'heic') throw error
       const { decodeHeic } = await import('./formats/heic')
-      source = await decodeHeic(new Uint8Array(await blob.arrayBuffer()))
+      const heic = await decodeHeic(new Uint8Array(await blob.arrayBuffer()))
+      source = heic.canvas
+      // our reader's irot and imir (the browser's own decoders return the picture upright)
+      turn = heic.orientation
     }
   }
   const k = Math.min(1, MAX_SIDE / Math.max(source.width, source.height, 1))
@@ -189,12 +192,17 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   const pixels = { width, height, data: ctx.getImageData(0, 0, width, height).data }
   if (extra === 'raw')
     return { pixels: (await import('./formats/orient')).orient(pixels, turn), type: 'image/x-raw', rawPreview: true }
+  if (turn !== 1) return { pixels: (await import('./formats/orient')).orient(pixels, turn), type: 'image/heic' }
   return { pixels, type: kind === 'heic' ? 'image/heic' : extra === 'jxl' ? 'image/jxl' : blob.type }
 }
 
 /** layers as the doc holds them (with ids), for the compositing */
 export const asLayers = (layers: readonly LayerData[]): Layer[] =>
-  layers.map((l, i) => ({ ...l, id: l.id ?? -1 - i, mask: l.mask && { ...l.mask, id: 0, name: '', opacity: 1 } }))
+  layers.map(({ mask, ...l }, i) => ({
+    ...l,
+    id: l.id ?? -1 - i,
+    ...(mask ? { mask: { ...mask, id: 0, name: '', opacity: 1 } } : {}),
+  }))
 
 /** the layers flattened: Normal ones here, the layer model's (loaded on use) otherwise */
 async function flatLayers(layers: readonly LayerData[], width: number, height: number): Promise<Pixels> {
@@ -207,9 +215,30 @@ async function flatLayers(layers: readonly LayerData[], width: number, height: n
 /** the formats with a quality (docs/spec/picture-editor.md, Full picture editor → Formats) and the Save As dialog's start */
 export const QUALITY_START: Partial<Record<SaveType, number>> = { 'image/jpeg': 90, 'image/webp': 90, 'image/avif': 60 }
 
+// what the browser's canvas really writes, per canvas class (a test stubs its own): Safari's
+// writes a PNG when asked for WebP, and a file is never labelled as what it is not
+const written = new WeakMap<object, Map<string, Promise<boolean>>>()
+
+/** whether this browser's canvas writes `type` (checked once, on a 1 × 1 canvas) */
+export function canvasWrites(type: 'image/png' | 'image/jpeg' | 'image/webp'): Promise<boolean> {
+  if (typeof OffscreenCanvas === 'undefined') return Promise.resolve(false)
+  let known = written.get(OffscreenCanvas)
+  if (!known) written.set(OffscreenCanvas, (known = new Map()))
+  let answer = known.get(type)
+  if (!answer) {
+    answer = new OffscreenCanvas(1, 1).convertToBlob({ type }).then(
+      (blob) => blob.type === type,
+      () => false,
+    )
+    known.set(type, answer)
+  }
+  return answer
+}
+
 /**
  * encodes pixels; JPEG goes on white, as it has no transparency. `quality` is 1–100 for
- * JPEG, WebP and AVIF (92, 92 and 80 when not given)
+ * JPEG, WebP and AVIF (92, 92 and 80 when not given). Rejects (WebpUnsupported for WebP)
+ * when the browser writes another type than the one asked for.
  */
 export async function encode(p: Pixels, type: SaveType = 'image/png', quality?: number): Promise<Blob> {
   if (type !== 'image/png' && type !== 'image/jpeg' && type !== 'image/webp')
@@ -224,7 +253,12 @@ export async function encode(p: Pixels, type: SaveType = 'image/png', quality?: 
     ctx.fillRect(0, 0, p.width, p.height)
     ctx.drawImage(layer, 0, 0)
   } else ctx.putImageData(image, 0, 0)
-  return canvas.convertToBlob({ type, quality: (quality ?? 92) / 100 })
+  const blob = await canvas.convertToBlob({ type, quality: (quality ?? 92) / 100 })
+  if (blob.type !== type) {
+    if (type === 'image/webp') throw named('WebpUnsupported')
+    throw new Error(`the browser wrote ${blob.type || 'no picture'} for ${type}`)
+  }
+  return blob
 }
 
 /**
@@ -246,10 +280,15 @@ export async function encodeLayers(
   if (type === 'image/x-icon') return new Blob([(await icoBytes(await flat())).slice()], { type })
   const { runFormat } = await import('./formats/run')
   const plain = (list: readonly LayerData[]) =>
-    list.map(({ id, name, visible, opacity, pixels, blend, kind, parent, folded, mask, psd }) => ({
-      ...{ id, name, visible, opacity, pixels, blend, kind, parent, folded, psd },
-      ...(mask ? { mask: { visible: mask.visible, pixels: mask.pixels } } : {}),
-    }))
+    list.map(({ mask, ...rest }) => {
+      // what the worker needs: no adjustment values, the mask as its pixels and visibility
+      const layer: LayerData = {
+        ...rest,
+        ...(mask ? { mask: { visible: mask.visible, pixels: mask.pixels } } : {}),
+      }
+      delete layer.adjustment
+      return layer
+    })
   const { bytes } = await runFormat<{ bytes: Uint8Array }>(
     type === 'image/tiff'
       ? { op: 'encode-tiff', pixels: await flat() }

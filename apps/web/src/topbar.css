@@ -161,6 +161,39 @@
     background: var(--hover);
   }
 }
+/* Where the bar shows the links themselves (owner, 2026-11-12; docs/spec/knowledge-site.md,
+   Header look): a rounded background on hover, and "Open GladOffice" (`site-nav-open`) a pill
+   in the text colour with the ground's colour as its text. */
+@media (min-width: 1050.02px) {
+  .site-nav {
+    gap: 4px;
+  }
+  .site-nav a:not(.site-nav-tool) {
+    padding: 8px 12px;
+    border-radius: 999px;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .site-nav a:not(.site-nav-tool):hover {
+    background: var(--hover);
+    color: var(--text);
+  }
+  .site-nav a[aria-current='page'] {
+    color: var(--text);
+  }
+  .site-nav a.site-nav-open {
+    margin-inline-start: 8px;
+    padding: 8px 16px;
+    background: var(--text);
+    color: var(--surface);
+    font-weight: 650;
+  }
+  .site-nav a.site-nav-open:hover {
+    background: color-mix(in srgb, var(--text) 84%, var(--surface));
+    color: var(--surface);
+  }
+}
 .icon-button {
   display: inline-grid;
   place-items: center;

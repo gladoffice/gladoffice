@@ -101,7 +101,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Opens a TIFF's largest page in every browser and saves uncompressed TIFF. Saves a TIFF as PNG, JPEG, WebP, AVIF, PSD or GIF.",
+      "text": "Opens a TIFF's largest page in every browser and saves uncompressed TIFF. Saves a TIFF as PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
         "packages/picture-editor/src/formats/tiff.ts",

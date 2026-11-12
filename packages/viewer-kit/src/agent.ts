@@ -32,7 +32,7 @@ export interface ViewerAgentHost {
   convert(
     converter: Converter,
     onProgress?: (done: number, total: number) => void,
-  ): Promise<OfficeFile>
+  ): Promise<OfficeFile & { notices?: string[] }>
   exportFile(file: OfficeFile): Promise<boolean>
 }
 
@@ -169,10 +169,10 @@ export function viewerAgent(
         isError: true,
         summary: 'Conversion refused',
       }
-    const file = await host.convert(converter, progress)
+    const { notices, ...file } = await host.convert(converter, progress)
     const saved = await host.exportFile(file)
     return {
-      output: JSON.stringify({ saved, name: file.name }),
+      output: JSON.stringify({ saved, name: file.name, ...(notices ? { notices } : {}) }),
       summary: saved ? `Saved ${file.name}` : 'The save was cancelled',
     }
   }

@@ -110,10 +110,14 @@
     },
     {
       "q": "Can I convert an animated WebP to PNG frames?",
-      "a": "Not today: only the first frame opens. Opening animated GIFs as one layer per frame, and saving the layers as numbered PNG files in a ZIP, is coming.",
+      "a": "Not today: only the first frame of an animated WebP opens. An animated GIF does open with one layer per frame, and File › Export frames… saves those as numbered PNG files in a ZIP.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (GIF in as frames, Export frames…)"
+        "packages/picture-editor/src/codec.ts decode createImageBitmap sniff",
+        "packages/picture-editor/src/formats/gif-frames.ts gifFrames",
+        "packages/picture-editor/tests/gif-frames.test.ts an animated GIF opens with one layer per frame",
+        "packages/picture-editor/src/shell.svelte.ts exportFrames",
+        "packages/picture-editor/src/formats/frames.ts framesZip",
+        "packages/picture-editor/src/locales/en.ts exportFrames"
       ]
     },
     {

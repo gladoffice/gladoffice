@@ -5,7 +5,7 @@ export default {
   model: 'Model 3D',
   editIn3d: 'Edit di editor 3D',
   resetView: 'Atur ulang tampilan',
-  wireframe: 'Wireframe',
+  wireframe: 'Kerangka kawat',
   grid: 'Kisi',
   axes: 'Sumbu',
   size: 'Ukuran {x} × {y} × {z}',

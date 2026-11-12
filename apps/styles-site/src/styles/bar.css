@@ -1,0 +1,279 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The style site's header and footer (docs/spec/styles-site.md, Top bar; Today's style): the
+   main site's top bar with the section ("/ Styles", "/ Knowledge") and search, and the footer,
+   in the page's or today's colours. Shared by the style site (layouts/Page.astro, after
+   site.css) and the Knowledge site (src/knowledge/layouts/KnowledgePage.astro); loaded before
+   the app's topbar.css. Reads the site's --t, --m, --hair, --gutter and the --s-* of a style
+   or an occasion. */
+/* --- header: the main site's top bar (apps/web/src/topbar.css) with the style site's
+   section ("/ Styles") and search (docs/spec/styles-site.md, Top bar) ---------------------- */
+body:not(.home) > .shell-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+/* the logo, "/" and "Styles": one link, one hover background, one focus ring */
+.brand-section {
+  gap: 7px;
+  text-decoration: none;
+}
+.brand-logo {
+  display: block;
+  flex: none;
+}
+.shell-section-slash {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 1;
+}
+.shell-section {
+  flex: none;
+  /* down to the wordmark's baseline, which sits below the logo's middle */
+  padding-top: 0.15em;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.shell-search {
+  flex: 0 1 360px;
+  min-width: 150px;
+}
+.search {
+  position: relative;
+  margin: 0;
+}
+.search-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.search-icon {
+  position: absolute;
+  inset-inline-start: 9px;
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+.search input {
+  display: block;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  padding-inline-start: 34px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--chrome-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  /* the native clear button would cover a folded field */
+  appearance: none;
+}
+.search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.search input::placeholder {
+  color: var(--text-secondary);
+}
+.search input:hover {
+  background: var(--hover);
+}
+.search input:focus {
+  border-color: var(--text);
+  background: var(--chrome-bg);
+  outline: none;
+}
+.search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-menu);
+  max-height: min(70vh, 520px);
+  overflow: auto;
+}
+.search-results a {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.search-results a.active,
+.search-results a:hover {
+  background: var(--hover);
+}
+.search-name {
+  font-weight: 650;
+}
+.search-also,
+.search-none {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.search-none {
+  padding: 8px 10px;
+}
+/* a phone: the field folds to its magnifier and spans the bar while focused */
+@media (max-width: 640px) {
+  .brand-section {
+    gap: 5px;
+  }
+  .shell-search {
+    flex: none;
+    min-width: 0;
+    width: 34px;
+  }
+  .shell-search input {
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    color: transparent;
+    cursor: pointer;
+  }
+  .shell-search input::placeholder {
+    color: transparent;
+  }
+  .shell-search:focus-within {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    width: auto;
+    padding: 0 12px;
+    background: var(--chrome-bg);
+  }
+  .shell-search:focus-within .search {
+    flex: 1;
+  }
+  .shell-search:focus-within input {
+    padding: 0 12px;
+    padding-inline-start: 34px;
+    border-color: var(--text);
+    color: var(--text);
+    cursor: text;
+  }
+  .shell-search:focus-within input::placeholder {
+    color: var(--text-secondary);
+  }
+}
+/* with the search in the bar the site links fold into their menu earlier than on the static
+   pages (topbar.css folds them at 1050 px) */
+@media (max-width: 1200px) {
+  .shell-bar:has(.shell-search) .site-navigation {
+    display: block;
+  }
+  .shell-bar:has(.shell-search) .site-navigation > .site-navigation-button {
+    display: inline-grid;
+  }
+  .shell-bar:has(.shell-search) .site-navigation:not([open]) + .site-nav {
+    display: none;
+  }
+  .shell-bar:has(.shell-search) .site-nav {
+    position: absolute;
+    top: calc(100% + 4px);
+    inset-inline-end: 12px;
+    z-index: 40;
+    display: grid;
+    min-width: 220px;
+    max-width: calc(100% - 24px);
+    margin: 0;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: var(--shadow-menu);
+    gap: 2px;
+  }
+  .shell-bar:has(.shell-search) .site-nav a {
+    padding: 8px 10px;
+    border-radius: 6px;
+  }
+  .shell-bar:has(.shell-search) .site-nav a:hover,
+  .shell-bar:has(.shell-search) .site-nav a:focus-visible {
+    background: var(--hover);
+  }
+}
+/* the narrowest phones: the logo shows its mark only, so the bar keeps every control */
+@media (max-width: 470px) {
+  .brand-section .brand-logo {
+    width: 28px;
+    overflow: hidden;
+  }
+  .brand-section .gladoffice-logo {
+    max-width: none;
+  }
+}
+@media (max-width: 380px) {
+  .brand-section {
+    gap: 3px;
+    margin-inline: -4px;
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 300px) {
+  .brand-section .shell-section {
+    font-size: 14px;
+  }
+  .brand-section .shell-section-slash {
+    font-size: 18px;
+  }
+}
+/* a style page's top bar wears the style (Top bar, The bar wears the style), and every other
+   page's the occasion's (Today's style) */
+.style-page .shell-bar,
+:root[data-today] .shell-bar {
+  --chrome-bg: var(--s-surface);
+  --text: var(--s-text);
+  --text-secondary: var(--s-muted);
+  --hover: color-mix(in srgb, var(--s-text) 12%, var(--s-surface));
+  --border: color-mix(in srgb, var(--s-text) 22%, var(--s-surface));
+  --brand-wordmark: var(--s-text);
+  --color-border-brand: var(--s-text);
+  --surface: var(--s-ground);
+  /* a 2 px rule laid out as the plain bar's 1 px border, so no control moves */
+  border-bottom-color: var(--s-primary);
+  box-shadow: inset 0 -1px 0 var(--s-primary);
+}
+.style-page .shell-bar :is(.icon-button, .brand):active,
+:root[data-today] .shell-bar :is(.icon-button, .brand):active {
+  background: color-mix(in srgb, var(--s-text) 20%, var(--s-surface));
+}
+.style-page .shell-bar .site-nav a[aria-current='page'],
+:root[data-today] .shell-bar .site-nav a[aria-current='page'] {
+  color: var(--s-text);
+}
+
+/* --- footer: the main site's (Pages, Footer; apps/web/src/site-footer.css) in the page's
+   colours: the style's on a style page, the occasion's under today's style; `body >` to
+   outrank the shared rules, which load after this file -------------------------------- */
+body > .site-footer {
+  --text: var(--t);
+  --text-secondary: var(--m);
+  --hover: color-mix(in srgb, var(--t) 12%, transparent);
+  margin-top: 40px;
+  padding: 28px var(--gutter) 40px;
+  border-top: 1px solid var(--hair);
+}
+.style-page .site-footer,
+:root[data-today] .site-footer {
+  --brand-wordmark: var(--s-text);
+  --color-border-brand: var(--s-text);
+}

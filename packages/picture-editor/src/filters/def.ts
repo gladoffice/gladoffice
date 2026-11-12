@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: Apache-2.0
+// A filter's definition (docs/spec/picture-editor.md, More adjustments and filters): its
+// fields, its defaults and its pixel map, with no dialog, so the AI's ops (`src/agent/`) and
+// the command line read the filters without the editor's UI. `filter.ts` adds the dialog.
+import type { Key } from '../i18n'
+import type { Render } from '../adjust/maths'
+
+/** a filter's values: numbers for sliders, an option's key for a choice, flags for boxes */
+export type FilterValues = Record<string, number | string | boolean>
+
+export type Field =
+  | { key: Key; kind: 'range'; min: number; max: number; step?: number }
+  | { key: Key; kind: 'choice'; options: readonly Key[] }
+  | { key: Key; kind: 'check' }
+
+export interface FilterDef {
+  /** its name, a dictionary key: the menu row and the undo step */
+  name: Key
+  defaults(): FilterValues
+  /** the dialog's fields, in order */
+  fields: readonly Field[]
+  /** the filter with these values: reads `src`, writes `dst` of the same size */
+  render(values: FilterValues): Render
+}
+
+/** types a filter's definition */
+export function defineFilter<V extends FilterValues>(def: {
+  name: Key
+  defaults(): V
+  fields: readonly Field[]
+  render(values: V): Render
+}): FilterDef {
+  return def as unknown as FilterDef
+}

@@ -646,8 +646,8 @@ export const id = {
     '{range} disalin sebagai nilai saja ({cells} sel): gaya hanya dipertahankan hingga {max} sel.',
   appSheetStillIndexing: 'Lembar masih diindeks — coba lagi sebentar lagi.',
   appPrintNothing: 'Lembar ini tidak memiliki apa pun untuk dicetak.',
-  appPrintTooLarge:
-    'Rentang cetak terlalu besar — tetapkan area cetak yang lebih kecil di tab Tata Letak Halaman.',
+  appPrintTooManyCells:
+    'Rentang cetak berisi {cells} sel; Cetak dan Ekspor PDF hanya dapat menata maksimal {max}. Tetapkan area cetak yang lebih kecil di tab Tata Letak Halaman.',
   appPrintBadArea: 'Area cetak "{area}" tidak valid.',
   appPrintBadTitles: 'Judul cetak "{titles}" tidak valid.',
   appPrintTitlesLimit: 'Judul cetak mengulang paling banyak 21 baris.',

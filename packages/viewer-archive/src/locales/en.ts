@@ -22,4 +22,6 @@ export const en = {
   method: 'This entry is compressed in a way GladOffice cannot unpack.',
   tooLargeEntry: 'This entry is too large to unpack.',
   tooLargeArchive: 'This archive is too large to open.',
+  skipped:
+    '{count, plural, one {# entry could not be unpacked and was left out:} other {# entries could not be unpacked and were left out:}} {names}',
 }

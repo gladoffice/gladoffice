@@ -3,20 +3,17 @@
 import type { Channels } from '@gladoffice/audio-core'
 import type { FormatId } from '../formats'
 
+const bitsOf = (id: FormatId): 16 | 24 => (id.endsWith('24') ? 24 : 16)
+
 export async function encodePcm(
   id: FormatId,
   channels: Channels,
   rate: number,
-  bits: 16 | 24,
 ): Promise<Uint8Array> {
   if (id === 'wav' || id === 'wav24')
-    return (await import('@gladoffice/audio-core')).writeWav(
-      channels,
-      rate,
-      id === 'wav24' ? 24 : 16,
-    )
-  if (id === 'flac')
-    return (await import('@gladoffice/audio-core/flac')).encodeFlacFile(channels, rate, bits)
+    return (await import('@gladoffice/audio-core')).writeWav(channels, rate, bitsOf(id))
+  if (id === 'flac' || id === 'flac24')
+    return (await import('@gladoffice/audio-core/flac')).encodeFlacFile(channels, rate, bitsOf(id))
   if (id === 'mp3') {
     // the MPEG-1 layer III rates; others are resampled to 48 kHz
     const { stereo } = await import('./stereo')

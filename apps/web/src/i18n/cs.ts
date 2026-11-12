@@ -119,6 +119,9 @@ export default {
     'Tento formát zachovává pouze text a základní strukturu. Ostatní formátování, rozložení a některé objekty se ztratí.',
   saveFormatNoticeConverter:
     'Tento formát zapisuje převodník dokumentů. Část formátování se může změnit.',
+  saveFormatNoticeLossyPicture: 'V tomto formátu se ztratí část kvality obrázku.',
+  saveFormatNoticeLossySound: 'V tomto formátu se ztratí část kvality zvuku.',
+  saveFormatNoticeLossyVideo: 'V tomto formátu se ztratí část kvality obrazu a zvuku.',
   saveFormat_docx: 'Dokument Wordu (.docx)',
   saveFormat_docm: 'Dokument Wordu s podporou maker (.docm)',
   saveFormat_dotx: 'Šablona Wordu (.dotx)',
@@ -161,6 +164,7 @@ export default {
   saveFormat_mp3: 'Zvuk MP3 (.mp3)',
   saveFormat_m4a: 'Zvuk M4A, AAC (.m4a)',
   saveFormat_flac: 'Zvuk FLAC, bezeztrátový (.flac)',
+  saveFormat_flac24: 'Zvuk FLAC, 24 bitů (.flac)',
   saveFormat_ogg: 'Zvuk Ogg Opus (.ogg)',
   aiDialogTitle: 'AI s vlastním klíčem',
   closeAiSettings: 'Zavřít nastavení AI',

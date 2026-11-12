@@ -192,7 +192,10 @@ describe('an entry path can never leave the chosen folder', () => {
         }),
       }),
     })
-    expect(await extractTo(folder('/chosen/'), archive.entries)).toBe(2)
+    expect(await extractTo(folder('/chosen/'), archive.entries)).toEqual({
+      written: 2,
+      skipped: [],
+    })
     expect(written).toEqual(['/chosen/outside.txt=a', '/chosen/root/x/b.txt=b'])
   })
 })
@@ -260,18 +263,18 @@ test('an oversized entry is listed but never unpacked', async () => {
       }),
     }),
   }
-  await extractTo(folder, archive.entries)
+  expect(await extractTo(folder, archive.entries)).toEqual({ written: 1, skipped: ['bomb.bin'] })
   expect(written).toEqual(['ok.txt'])
 })
 
 test('Save As ZIP holds every entry', async () => {
   const bytes = tar({ 'docs/': '', 'docs/readme.txt': 'Hello', 'b.txt': 'B' })
   const archive = await readArchive('pack.tar', bytes)
-  const zipped = unzipSync(await saveAsZip(archive, bytes))
+  const zipped = unzipSync((await saveAsZip(archive, bytes)).bytes)
   expect(Object.keys(zipped).sort()).toEqual(['b.txt', 'docs/', 'docs/readme.txt'])
   expect(text(zipped['docs/readme.txt']!)).toBe('Hello')
   const seven = await readArchive('lzma2.7z', fixture('lzma2.7z'))
-  const from7z = unzipSync(await saveAsZip(seven, fixture('lzma2.7z')))
+  const from7z = unzipSync((await saveAsZip(seven, fixture('lzma2.7z'))).bytes)
   expect(
     Object.keys(from7z)
       .filter((k) => !k.endsWith('/'))
@@ -279,5 +282,42 @@ test('Save As ZIP holds every entry', async () => {
   ).toEqual(['docs/code.bin', 'docs/empty.txt', 'docs/notes/long.txt', 'docs/readme.txt'])
   // a zip is already a zip
   const zip = zipSync({ 'a.txt': strToU8('a') })
-  expect(await saveAsZip(await readArchive('a.zip', zip), zip)).toBe(zip)
+  expect((await saveAsZip(await readArchive('a.zip', zip), zip)).bytes).toBe(zip)
+})
+
+describe('an entry that cannot be unpacked is skipped, never the whole job', () => {
+  test('Save As ZIP leaves out a bad entry and keeps the rest', async () => {
+    const mixed = fixture('mixed.7z')
+    const archive = await readArchive('mixed.7z', mixed)
+    // PPMd is listed but not unpacked
+    await expect(archive.entries.find((e) => e.path === 'docs/ppmd.txt')!.read()).rejects.toThrow(
+      ArchiveError,
+    )
+    const { bytes, skipped } = await saveAsZip(archive, mixed)
+    expect(skipped).toEqual(['docs/ppmd.txt'])
+    const zipped = unzipSync(bytes)
+    expect(Object.keys(zipped).filter((k) => !k.endsWith('/'))).toEqual(['docs/readme.txt'])
+    expect(text(zipped['docs/readme.txt']!)).toBe('Hello from GladOffice\n')
+  })
+
+  test('Extract all writes every entry it can unpack and names the others', async () => {
+    const archive = await readArchive('mixed.7z', fixture('mixed.7z'))
+    const written: string[] = []
+    const folder: Folder = {
+      getDirectoryHandle: async () => folder,
+      getFileHandle: async (name) => ({
+        createWritable: async () => ({
+          write: async () => void written.push(name),
+          close: async () => {},
+        }),
+      }),
+    }
+    const progress: number[] = []
+    expect(await extractTo(folder, archive.entries, (done) => progress.push(done))).toEqual({
+      written: 1,
+      skipped: ['docs/ppmd.txt'],
+    })
+    expect(written).toEqual(['readme.txt'])
+    expect(progress).toEqual([1, 2])
+  })
 })

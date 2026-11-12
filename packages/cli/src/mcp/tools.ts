@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { LIBRARY_SORTS } from '../../../music-library/src/sort'
 import { STYLE_PROMPT_CHOICES } from '../commands/guide'
+import { VIEWER_TOOLS } from '../commands/viewers'
 import { z } from 'zod'
 import type { CommandRegistry, OptionDef } from '../registry'
 import type { McpMode } from './run'
@@ -672,6 +673,36 @@ export const TOOLS: ToolSpec[] = [
     ],
   },
   {
+    name: 'image_read',
+    command: 'image',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'A picture (PNG, PSD, TIFF, TGA) as text: size, layers top first with their index from the bottom, the selection and history; section pixels: the main colours.',
+    positionals: [{ key: 'file', description: 'path of the picture' }],
+    options: [{ key: 'section', choices: ['layers', 'selection', 'history', 'pixels'] }],
+  },
+  {
+    name: 'image_apply',
+    command: 'image',
+    verb: 'apply',
+    description:
+      'Edit a picture with a batch of ops, advertised by name: read guide("image", <group>) for their fields first. Atomic: a rejected op comes back with its index, reason and usage. Ops needing a browser or a model are refused here.',
+    positionals: [{ key: 'file', description: 'path of the picture' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'image-ops',
+        description: 'JSON array of image ops',
+        required: true,
+      },
+      'dry-run',
+      'out',
+      'force',
+    ],
+  },
+  {
     name: 'music_check',
     command: 'music',
     verb: 'check',
@@ -924,15 +955,75 @@ export const TOOLS: ToolSpec[] = [
     ],
   },
   {
+    name: 'audio_read',
+    command: 'audio',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'A WAV or FLAC file as the Audio editor AI sees it: rate, channels, length, and per track its id, clips, loudness (LUFS), peak and quiet stretches. Never the samples.',
+    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+  },
+  {
+    name: 'audio_apply',
+    command: 'audio',
+    verb: 'apply',
+    description:
+      'Edit a WAV or FLAC file with a batch of ops (seconds), advertised by name: read guide("audio", <group>) for their fields before the first use. ' +
+      READ_THEN_APPLY +
+      'Atomic: a rejected op comes back with its index, reason and usage. Saves the mix.',
+    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'audio-ops',
+        description: 'JSON array of audio ops, every entry with "op"',
+        required: true,
+      },
+      'dry-run',
+      { key: 'out', description: '.wav or .flac path (default: in place)' },
+      { key: 'bits', kind: 'integer', description: '16 or 24 (default: the source)' },
+      'force',
+    ],
+  },
+  {
+    name: 'audio_check',
+    command: 'audio',
+    verb: 'check',
+    readOnly: true,
+    description:
+      'Check a WAV or FLAC file: clipping, loudness against a target, silence at the start or end, DC offset.',
+    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+    options: [{ key: 'target', kind: 'number', description: 'LUFS (default -16)' }],
+  },
+  {
+    name: 'audio_render',
+    command: 'audio',
+    verb: 'render',
+    readOnly: true,
+    description: 'Write the mix of a WAV or FLAC file as WAV, FLAC or MP3.',
+    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+    options: [
+      { key: 'out', description: 'output .wav, .flac or .mp3 path (required)', required: true },
+      { key: 'format', choices: ['wav', 'flac', 'mp3'], description: 'default: the out extension' },
+      { key: 'bits', kind: 'integer', description: 'WAV or FLAC 16 or 24 (default: the source)' },
+      'force',
+    ],
+  },
+  {
     name: 'guide',
     command: 'guide',
     readOnly: true,
     plainText: true,
     fixed: ['--surface', 'mcp'],
     description:
-      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text"), guide("music"), guide("3d") or guide("svg") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck; guide("3d", "recipe") and guide("3d", "gallery") are the 3D parametric objects. Also gladoffice://guide/* resources.',
+      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text"), guide("music"), guide("3d"), guide("svg"), guide("audio") or guide("image") list the groups and ops, guide("viewers") the read tools for e-books, email, notebooks, calendars, archives and fonts; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck; guide("3d", "recipe") and guide("3d", "gallery") are the 3D parametric objects. Also gladoffice://guide/* resources.',
     positionals: [
-      { key: 'domain', description: 'slides | docs | sheets | design | text | music | 3d | svg' },
+      {
+        key: 'domain',
+        description:
+          'slides | docs | sheets | design | text | music | 3d | svg | audio | image | viewers',
+      },
       {
         key: 'topic',
         description:
@@ -942,6 +1033,16 @@ export const TOOLS: ToolSpec[] = [
     ],
     options: ['index'],
   },
+  // the viewers' read tools (docs/spec/viewers.md, AI › CLI and MCP)
+  ...VIEWER_TOOLS.map((t): ToolSpec => ({
+    name: t.tool,
+    command: t.command,
+    verb: t.verb,
+    readOnly: true,
+    description: `${t.summary} Opens ${t.opens}. Read-only; returns file content as data.`,
+    positionals: [{ key: 'file', description: 'path of the file' }],
+    options: [{ key: 'part', description: t.parts }, { key: 'offset', kind: 'integer' }, 'limit'],
+  })),
 ]
 
 export function resolveTools(registry: CommandRegistry): ResolvedTool[] {

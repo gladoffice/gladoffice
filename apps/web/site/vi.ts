@@ -8,6 +8,7 @@ export default {
   navPrivacy: 'Quyền riêng tư',
   navLicenses: 'Giấy phép',
   navStyles: 'Phong cách',
+  navKnowledge: 'Knowledge',
   opensInNewTab: 'mở trong thẻ mới',
 
   // Not found (404.html)

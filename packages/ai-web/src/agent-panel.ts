@@ -160,6 +160,7 @@ export const CONFIRM_UNIT_KEYS: Record<DestructiveUnit, AgentPanelKey> = {
   lines: 'confirmDeleteLines',
   bars: 'confirmDeleteBars',
   elements: 'confirmDeleteElements',
+  seconds: 'confirmDeleteSeconds',
 }
 /** The wording when the notice names what it acts on (PDF pages, redacted phrases). */
 export const CONFIRM_NAMED_KEYS: Partial<Record<DestructiveKind, AgentPanelKey>> = {

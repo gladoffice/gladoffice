@@ -70,7 +70,7 @@
 >
   <button
     type="button"
-    class="flex items-center gap-1.5 self-start rounded px-1.5 py-1 text-ink-700 hover:bg-ink-50 disabled:opacity-50"
+    class="flex items-center gap-1.5 self-start rounded px-1.5 py-1 text-ink-700 hover:bg-ink-50"
     disabled={!canSplit}
     title={t('Split at the playhead (S)')}
     data-clip-split
