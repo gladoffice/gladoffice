@@ -5,6 +5,7 @@
   import { format, isLang } from '@gladoffice/i18n'
   import { dismissPopover } from '@gladoffice/ui/popover-dismiss'
   import { getEditor } from '../../store/editor.svelte'
+  import { popoverPlacement } from '../../utils/popover-placement'
   import { firstFamily, loadFontPicker, PICKER_KEYS } from '../../utils/text-fonts'
   import Icon from '../Icon.svelte'
 
@@ -27,6 +28,13 @@
   let wrap = $state<HTMLDivElement>()
   let button = $state<HTMLButtonElement>()
   let picker = $state<ReturnType<typeof loadFontPicker>>()
+  let drop = $state<HTMLDivElement>()
+  /** Above the button when there is more room there, as the colour popover. */
+  let above = $state(false)
+
+  /** The picker's list, and the whole picker with its search field before it has loaded. */
+  const LIST_HEIGHT = 280
+  const PICKER_HEIGHT = LIST_HEIGHT + 60
 
   const pickerT = (source: string, params?: Record<string, string | number>) => {
     const key = PICKER_KEYS[source]
@@ -39,6 +47,13 @@
       () => (open = false),
       () => [wrap],
     )
+  })
+
+  $effect.pre(() => {
+    above =
+      open && !!drop && !!button
+        ? popoverPlacement(button, drop, Math.max(drop.scrollHeight, PICKER_HEIGHT)).above
+        : false
   })
 
   function close() {
@@ -74,14 +89,14 @@
     <span class="font-field-name">{family}</span><Icon name="chevronDown" />
   </button>
   {#if open && picker}
-    <div class="font-field-drop">
+    <div bind:this={drop} class={['font-field-drop', above && 'is-above']}>
       {#await picker then { default: FontPicker }}
         <FontPicker
           value={family}
           t={pickerT}
           lang={isLang(editor.lang) ? editor.lang : 'en'}
           {documentFamilies}
-          height={280}
+          height={LIST_HEIGHT}
           onPick={(picked) => {
             close()
             onPick(picked)

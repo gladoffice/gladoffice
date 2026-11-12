@@ -150,7 +150,9 @@ interface AnimTrack {
   **Bone** dropdown (None and every bone, indented by depth); choosing sets `boneId`. The
   Layers panel context menu has the same as **Attach to bone ▸**. With a bone selected,
   the Bones panel's **Attach selection** is not needed: there is one selection. No
-  auto-binding by geometry in this version.
+  auto-binding by geometry in this version. A canvas drag and the arrow keys move a part
+  the same way: as shown, its bone pose folded in, by the same distance on the artboard
+  (one shared helper, `store/move.ts`).
 - **Bones panel** (a tab beside Layers): the bone tree (indent per depth), rename by
   double-click, drag to reparent (never under its own descendant; the bone keeps its world
   place), Delete (children move to the deleted bone's parent keeping their world place;
@@ -269,3 +271,4 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `static SVG and PNG export the pose at the playhead`
 - `a two-bone leg with IK is built, keyed, played and exported` (E2E)
 - `the bone properties are labelled Rotation and Length`
+- `the arrow keys move an attached part as a drag does`

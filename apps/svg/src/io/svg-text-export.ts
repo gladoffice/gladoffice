@@ -5,7 +5,8 @@
  * (`@gladoffice/artboard/export-fonts`, docs/spec/fonts.md, Exports); it and the outlines
  * load with `import()` only when chosen for a drawing with text.
  */
-import type { Project, TextNode } from '../model/types'
+import { findParentId } from '../model/geometry'
+import type { NodeId, Project, TextNode } from '../model/types'
 import { firstFamily } from '../utils/text-fonts'
 import type { SvgText } from './svg-serialization'
 
@@ -40,6 +41,17 @@ export function textNodes(project: Project): TextNode[] {
   return Object.values(project.nodes).filter((node): node is TextNode => node.type === 'text')
 }
 
+/** An inherited attribute kept from an imported file: the node's own, else its nearest group's. */
+function inheritedAttribute(project: Project, id: NodeId, name: string): string | undefined {
+  const seen = new Set<NodeId>()
+  for (let at: NodeId | null = id; at && !seen.has(at); at = findParentId(project, at)) {
+    seen.add(at)
+    const value = project.nodes[at]?.attrs?.[name]
+    if (value !== undefined) return value
+  }
+  return undefined
+}
+
 /** How the export writes its text, and the families it could not carry (for the notice). */
 export interface PreparedSvgText extends SvgText {
   missing: string[]
@@ -71,7 +83,9 @@ export async function prepareSvgText(
   if (mode === 'embed')
     return { fontCss: embeddedFontCss(carried.fonts, fontDataUrl), missing: carried.missing }
   const { textOutlines } = await import('./text-outlines')
-  const { outlines, missing } = await textOutlines(nodes, carried.fonts)
+  const { outlines, missing } = await textOutlines(nodes, carried.fonts, (node) =>
+    inheritedAttribute(project, node.id, 'letter-spacing'),
+  )
   const names = [...new Set([...carried.missing, ...missing])]
   return { outlines, missing: names.sort((a, b) => a.localeCompare(b)) }
 }

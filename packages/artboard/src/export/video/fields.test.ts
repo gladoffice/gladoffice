@@ -4,7 +4,13 @@
 // the page transitions, and the effects the player must show frame by frame.
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../../types'
-import { createDocument, createPage, createShape, createText } from '../../utils/factory'
+import {
+  createDocument,
+  createImage,
+  createPage,
+  createShape,
+  createText,
+} from '../../utils/factory'
 import { documentSeed } from '../../animation/random'
 import { samplePage } from '../../animation/sample'
 import { buildTimeline, pageContext } from '../../animation/timeline'
@@ -250,6 +256,61 @@ describe('the effects the player must show', () => {
       expect(sampledStep(steps(id)), id).toBe(false)
     for (const id of ['text-rise', 'text-pop', 'track-in', 'light-sweep', 'draw-on'])
       expect(sampledStep(steps(id)), id).toBe(true)
+  })
+
+  it('a picture moving inside a plain frame is drawn from one picture, clipped to its frame', () => {
+    const picture = (over: Parameters<typeof createImage>[0] = {}) =>
+      createImage({
+        id: 'pic',
+        x: 100,
+        y: 200,
+        width: 800,
+        height: 450,
+        radius: 0,
+        borderWidth: 4,
+        borderColor: '#000000',
+        src: 'data:image/png;base64,AA==',
+        animation: fx('ken-burns', { trigger: 'loop', duration: 4000 }),
+        ...over,
+      })
+    const { meta, at, sampled, plan } = planned([picture()])
+    const step = plan.pages[0]!.timeline.loops!.find((s) => s.effect === 'ken-burns')!
+    // a Ken Burns step moves only its picture part: no frame-by-frame capture in a plain frame
+    expect(sampledStep(step)).toBe(true)
+    expect(sampledStep(step, (id) => id === 'pic')).toBe(false)
+    const i = meta.layers.findIndex((l) => l.chain.at(-1) === 'pic@picture')
+    expect(i).toBeGreaterThan(0)
+    expect(meta.layers[i]!.sampled).toBeUndefined()
+    // the part is the frame's inside: the element's box less its border, clipped there
+    const g = meta.targets['pic@picture']!
+    expect([g.x, g.y, g.w, g.h]).toEqual([4, 4, 792, 442])
+    const op = at(1000).ops.find((o) => o.layer === i)!
+    expect(op.sample).toBeUndefined()
+    expect(op.clips).toEqual([
+      { matrix: [1, 0, 0, 1, 104, 204], shape: { rect: [0, 0, 792, 442] } },
+    ])
+    // the picture moves as the sampler says, about the frame's centre; the clip stays put
+    const st = sampled(1000).get('pic@picture')!
+    expect(st.scale).toBeGreaterThan(1)
+    close(op.matrix, motionMatrix(st, g))
+    close(apply(op.matrix, 104 + 396, 204 + 221), apply(motionMatrix(st, g), 500, 425))
+    // a rounded, circular or masked frame or a shadow: captured frame by frame as before
+    for (const over of [
+      { radius: 12 },
+      { radius: 'circle' as const },
+      { mask: 'heart' },
+      {
+        shadow: { x: 0, y: 4, blur: 8, color: '#00000055' },
+      },
+    ]) {
+      const other = planned([picture(over as never)])
+      const layer = other.meta.layers.find((l) => l.chain.includes('pic'))!
+      expect(
+        other.meta.layers.some((l) => l.chain.at(-1) === 'pic@picture'),
+        JSON.stringify(over),
+      ).toBe(false)
+      expect(layer.sampled?.length, JSON.stringify(over)).toBeGreaterThan(0)
+    }
   })
 
   it('a ghost is clipped and filtered in video (9.17)', () => {
