@@ -552,8 +552,8 @@ export default {
   'bones.ikDrivenTrack':
     'Résolu par IK : cette piste de rotation est ignorée tant que la contrainte existe',
   'bones.showBones': 'Afficher les os',
-  'bones.load.malformedBones': 'Ignored malformed “project.bones”.',
-  'bones.load.malformedBone': 'Ignored malformed bone “{id}”.',
-  'bones.load.malformedIk': 'Ignored malformed “project.ik”.',
-  'bones.load.malformedIkConstraint': 'Ignored malformed IK constraint {index}.',
+  'bones.load.malformedBones': 'Élément « project.bones » incorrect ignoré.',
+  'bones.load.malformedBone': 'Os « {id} » incorrect ignoré.',
+  'bones.load.malformedIk': 'Élément « project.ik » incorrect ignoré.',
+  'bones.load.malformedIkConstraint': 'Contrainte IK {index} incorrecte ignorée.',
 } satisfies Record<EnglishKey, string>

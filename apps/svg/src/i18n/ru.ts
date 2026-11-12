@@ -539,8 +539,8 @@ export default {
   'bones.ikDrivenTrack':
     'Решается через IK: эта дорожка поворота игнорируется, пока существует ограничение',
   'bones.showBones': 'Показать кости',
-  'bones.load.malformedBones': 'Ignored malformed “project.bones”.',
-  'bones.load.malformedBone': 'Ignored malformed bone “{id}”.',
-  'bones.load.malformedIk': 'Ignored malformed “project.ik”.',
-  'bones.load.malformedIkConstraint': 'Ignored malformed IK constraint {index}.',
+  'bones.load.malformedBones': 'Некорректный «project.bones» проигнорирован.',
+  'bones.load.malformedBone': 'Некорректная кость «{id}» проигнорирована.',
+  'bones.load.malformedIk': 'Некорректный «project.ik» проигнорирован.',
+  'bones.load.malformedIkConstraint': 'Некорректное ограничение IK {index} проигнорировано.',
 } satisfies Record<EnglishKey, string>

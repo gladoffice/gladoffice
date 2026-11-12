@@ -529,8 +529,8 @@ export default {
   'bones.attachedTo': '{name}에 연결됨',
   'bones.ikDrivenTrack': 'IK로 계산됨: 제약 조건이 있는 동안 이 회전 트랙은 무시됩니다',
   'bones.showBones': '본 표시',
-  'bones.load.malformedBones': 'Ignored malformed “project.bones”.',
-  'bones.load.malformedBone': 'Ignored malformed bone “{id}”.',
-  'bones.load.malformedIk': 'Ignored malformed “project.ik”.',
-  'bones.load.malformedIkConstraint': 'Ignored malformed IK constraint {index}.',
+  'bones.load.malformedBones': '“project.bones”: 잘못된 형식이어서 무시했습니다.',
+  'bones.load.malformedBone': '본 “{id}”: 잘못된 형식이어서 무시했습니다.',
+  'bones.load.malformedIk': '“project.ik”: 잘못된 형식이어서 무시했습니다.',
+  'bones.load.malformedIkConstraint': 'IK 제약 조건 {index}: 잘못된 형식이어서 무시했습니다.',
 } satisfies Record<EnglishKey, string>

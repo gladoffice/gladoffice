@@ -103,3 +103,21 @@ it("each Send carries the editor's instructions in its system prompt", async () 
   // the date stays last, after the instructions
   expect(system.trimEnd().endsWith('Write in British English.')).toBe(false)
 })
+
+it('the SVG editor keeps its own instructions, listed in the settings dialog', async () => {
+  await setConfiguration(config)
+  await setInstructions('svg', 'Name every layer.')
+  expect(await instructionsPrompt('svg')).toContain('Name every layer.')
+  const container = document.body.appendChild(document.createElement('div'))
+  const panel = await mountAiPanel(container, { editor: 'svg' })
+  disposers.push(() => panel.dispose())
+  const root = container.firstElementChild!.shadowRoot!
+  const select = root.getElementById('instructions-editor') as HTMLSelectElement
+  expect(select.value).toBe('svg')
+  expect([...select.options].find((option) => option.value === 'svg')?.textContent).toBe(
+    en.editor_svg,
+  )
+  expect((root.getElementById('instructions-text') as HTMLTextAreaElement).value).toBe(
+    'Name every layer.',
+  )
+})

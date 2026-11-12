@@ -446,6 +446,16 @@ describe('workspace control', () => {
     })
   })
 
+  it('document_new creates an SVG drawing, without a template or size', async () => {
+    const { host } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    expect(await bridge.call('document_new', { kind: 'svg' })).toMatchObject({ ok: true })
+    expect(host.create).toHaveBeenLastCalledWith({ kind: 'svg', activate: true })
+    expect(
+      await bridge.call('document_new', { kind: 'svg', width: 800, height: 600 }),
+    ).toMatchObject({ ok: false, code: 'invalid' })
+  })
+
   it('control saves through the shell flow with the chosen format and reports a closed prompt', async () => {
     const { host } = setup()
     const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
