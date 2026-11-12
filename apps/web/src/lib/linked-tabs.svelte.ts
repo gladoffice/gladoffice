@@ -6,6 +6,7 @@
  * Loaded when an editor first opens one; the links live in memory only.
  */
 import { isPlatformCancellation, type EditorCapture } from '@gladoffice/platform'
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { editorKinds, kindForFile } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
 import type { EditorToShell } from '../protocol'
@@ -60,6 +61,8 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
   tab.saving = true
   try {
     await tab.recovery.pause()
+    // the tab's busy ring paints before the editor starts its capture
+    await nextPaint()
     const generation = tab.generation
     const {
       notices: _notices,
