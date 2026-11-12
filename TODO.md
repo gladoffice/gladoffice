@@ -540,6 +540,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] 3D in the CLI and MCP, found making the owner's Office 365 check files (2026-11-13): (1) a Slides/Design op `addModel3d` for .pptx/.glad decks (the app has it; `slides_apply` has no 3D op); (2) `convert` from .glad to .pptx through the app's own PowerPoint export (today only the app's Export design › PowerPoint writes a deck with am3d:model3d); (3) a CLI-made .docx with a 3D picture gets its poster drawn headlessly (today the poster stays a blank 1×1 picture until the app opens and redraws it) — spec: docs/spec/scene3d-embed.md, docs/spec/docs-model3d.md, docs/spec/agent-editors.md
 - [x] Home: compact create cards on short windows (max-height 760 px) so Templates stay above the fold with 14 kinds — owner decision 2026-11-12 (merged on beta 11ff812230) — spec: docs/spec/shell.md
 - [x] Home: the SVG card shows an export bubble (`.png .json .mp4 .webm .gif`) — owner decision 2026-11-12 — spec: docs/spec/shell.md
 - [ ] PPTX and DOCX export embed the fonts they use (subset, like Office's "embed only the characters used"); XLSX cannot; the notice names fonts a licence forbids (owner, 2026-11-12)
@@ -681,6 +682,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on the owner
 
+- [ ] PowerPoint 3D export: Morph transitions between slides with the same 3D model, Turntable and the model's own animation timing in Slide Show (a3danim / embedAnim), and lighting presets; waiting on the owner's reference.pptx from Office 365 (moving-cube.glb inserted there with Morph, Turntable and a lighting preset; files and checklist in ../tmp/owner-checks/office-3d/), which settles the unverified facts in docs/spec/pptx-3d.md (2026-11-13)
 - [ ] Fill in `CHROME_STORE_EXTENSION_IDS` once the extension is in the Chrome/Edge stores (2026-10-17)
 - [ ] Decide: publish the npm package `gladoffice`; with or without the template library (2026-10-14)
 - [ ] Converter with Pages, Numbers, Visio and Publisher: upload and deploy the new package `../convert-release-2026-11-12/convert` (372 MB, built and checked 2026-11-12; like the 2026-10-15 one); until then these files show the converter-unavailable text. After confirming it, the old binaries' backup `../tmp/beta-formats/conv/backup` (294 MB) can go (2026-11-12) — spec: docs/spec/viewers.md (More formats)
