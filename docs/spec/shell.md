@@ -226,8 +226,9 @@ its accent and tells the host` (`packages/artboard/src/mount.test.ts`). Acceptan
 - **Pointer cursor** (owner decision 2026-10-23). Every button and dropdown, in the shell
   and in every editor, shows the pointer on hover (buttons, `role="button"`, selects,
   `summary`, menu items, options, tabs, switches, checkboxes, radios and their labels);
-  disabled ones show not-allowed. One zero-specificity rule in the first cascade layer
-  of `packages/ui/src/tokens.css` does it, so the exceptions keep their own cursor:
+  disabled ones show not-allowed (Disabled controls, below). One zero-specificity rule
+  in the first cascade layer of `packages/ui/src/tokens.css` does it, so the exceptions
+  keep their own cursor:
   resize handles and splitters, drag handles (`grab`, `move`), canvas and text tools,
   spreadsheet cells, and placeholder controls that do nothing yet. Libraries that set
   their own cursor get a targeted override in their app's stylesheet (Univer's menu
@@ -246,13 +247,21 @@ its accent and tells the host` (`packages/artboard/src/mount.test.ts`). Acceptan
   above Tailwind's reset). Hover and pressed backgrounds apply to enabled controls only
   (`:hover:not(:disabled)`). Disabled controls are exempt from WCAG contrast, but at 0.4
   the label stays legible in both themes. A control that does nothing in the current
-  state is marked disabled rather than left clickable. Tests: `a disabled control is
-dimmed by one shared rule` (`packages/ui/tests/disabled-look.test.ts`); acceptance
+  state is marked disabled rather than left clickable.
+  A disabled control shows the not-allowed cursor, by one shared rule in the first
+  cascade layer of `packages/ui/src/tokens.css` stated `!important`, so no component
+  cursor (an own `button { cursor: pointer }`, a ribbon class, a Tailwind utility) beats
+  it; components keep no disabled cursor of their own (owner report 2026-11-12: disabled
+  Save, Undo and Redo showed the hourglass). A control that is disabled because it is
+  busy (its work is running) is marked `aria-busy="true"` and shows `wait`, by the same
+  shared rules; that is the only other cursor a disabled control has. Tests: `a disabled
+control is dimmed by one shared rule` and `a disabled control shows not-allowed by one
+shared rule, a busy one wait` (`packages/ui/tests/disabled-look.test.ts`); acceptance
   (`e2e/web/disabled-look.spec.ts`): `<editor>: disabled ribbon controls look disabled`
   for PDF, Docs, Sheets, Slides, Design, Website & App and Music, and `Shell: disabled menu
 entries look disabled` (the tab menu; Code & Text has no control that can be unavailable)
   — a disabled control is painted at no more than half an enabled one's opacity, its
-  cursor is not the pointer, and hovering it does not change its background.
+  cursor is not-allowed, and hovering it does not change its background.
 
 - **Tabs.** Each tab shows the file-type icon, the title and a dot when the file has
   unsaved changes. The tooltip states the save status and the kind (Page title and

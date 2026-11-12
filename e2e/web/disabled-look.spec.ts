@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/shell.md, Disabled controls: a disabled control looks disabled (greyed label
-// and icon, no hover, no pointer cursor) in every editor and in the shell.
+// and icon, no hover, the not-allowed cursor) in every editor and in the shell.
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, openFile } from './helpers'
 import { samplePdf } from './pdf-helpers'
@@ -48,8 +48,8 @@ async function expectDisabledLook(page: Page, scope: Locator) {
     )
     expect(
       await control.evaluate((element) => getComputedStyle(element).cursor),
-      `${name} shows no pointer`,
-    ).not.toBe('pointer')
+      `${name} shows not-allowed`,
+    ).toBe('not-allowed')
   }
   const first = disabled.first()
   const background = () => first.evaluate((element) => getComputedStyle(element).backgroundColor)

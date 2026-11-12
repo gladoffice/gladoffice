@@ -2332,19 +2332,10 @@
 .gladoffice-artboard .disabled\:pointer-events-none:disabled {
     pointer-events: none;
   }
-.gladoffice-artboard .disabled\:cursor-default:disabled {
-    cursor: default;
-  }
-.gladoffice-artboard .disabled\:cursor-not-allowed:disabled {
-    cursor: not-allowed;
-  }
 @media (hover: hover) {
     .gladoffice-artboard .disabled\:hover\:bg-transparent:disabled:hover {
       background-color: transparent;
     }
-  }
-.gladoffice-artboard .aria-disabled\:cursor-not-allowed[aria-disabled="true"] {
-    cursor: not-allowed;
   }
 @media (prefers-reduced-motion: no-preference) {
     .gladoffice-artboard .motion-safe\:transition-opacity {

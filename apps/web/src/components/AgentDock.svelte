@@ -328,6 +328,7 @@
       <button
         class="agent-dock-new-chat"
         disabled={!canNewChat || clearing}
+        aria-busy={clearing}
         onclick={() => void newChat()}>{t('agentNewChat')}</button
       >
     {/if}
