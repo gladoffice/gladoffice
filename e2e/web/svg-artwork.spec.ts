@@ -219,7 +219,8 @@ async function saveInSvgEditor(page: Page, testInfo: TestInfo) {
   const svg = await editor(page, 'svg')
   await expect(svg.getByRole('img', { name: /artboard/ })).toBeVisible()
   // an unedited file saves its own bytes (File format); a harmless edit, a layer rename,
-  // makes the editor write its animated artwork
+  // makes the editor write its animated artwork; the inspector opens on Properties
+  await svg.getByRole('tab', { name: 'Layers' }).click()
   await svg.locator('.layer-row', { hasText: 'box' }).dblclick()
   const name = svg.getByRole('textbox', { name: 'Layer name' })
   await name.fill('moving box')
