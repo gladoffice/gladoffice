@@ -6,7 +6,7 @@
  */
 import { editor, findElement } from '../store/editorStore.svelte'
 import type { Model3dElement } from '../types'
-import { posterKey } from './camera'
+import { isPosterStale, posterKey } from './camera'
 import { renderPoster, type DrawPoster } from './poster'
 
 const pending = new Set<string>()
@@ -36,4 +36,9 @@ export async function refreshPoster(el: Model3dElement, draw?: DrawPoster): Prom
   } finally {
     pending.delete(job)
   }
+}
+
+/** Draw `el`'s poster again when it is missing or drawn for another view. */
+export function refreshIfStale(el: Model3dElement, draw?: DrawPoster): Promise<void> {
+  return isPosterStale(el) ? refreshPoster(el, draw) : Promise.resolve()
 }

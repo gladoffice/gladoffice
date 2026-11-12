@@ -618,7 +618,10 @@ const model3dLazyModule =
 /** core's plain-number parts of a 3D model on a page, eager in Docs, Design and Slides (docs-model3d.md) */
 const model3dEagerModule = /packages\/scene3d-core\/src\/embed\/(?:camera|glb|index)\.ts$/
 
-/** Errors for any lazy part of the 3D model element in the shell or a design kind's or Docs' first open */
+const isVideoPanel = (id) =>
+  /packages\/artboard\/src\/components\/video\//.test(id.replaceAll('\\', '/'))
+
+/** Errors for any lazy part of the 3D model element in the shell or a design kind's, a video's or Docs' first open */
 export function model3dLazyErrors(report) {
   const errors = []
   const opens = [
@@ -626,6 +629,13 @@ export function model3dLazyErrors(report) {
     ['design', report.firstOpen?.design ?? []],
     ['slides', report.firstOpen?.slides ?? []],
     ['docs', report.firstOpen?.docs ?? []],
+    // a video's first open (video.md, 12): Design's (above) and the timeline's and its stage's chunks
+    [
+      'video',
+      Object.entries(report.modules ?? {})
+        .filter(([file, ids]) => !file.startsWith('worker:') && ids.some(isVideoPanel))
+        .map(([file]) => file),
+    ],
   ]
   for (const [where, files] of opens)
     for (const file of new Set(files))

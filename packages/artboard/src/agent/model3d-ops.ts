@@ -54,9 +54,15 @@ export const MODEL3D_OP_SCHEMAS = {
       distance: z.number().positive().optional().describe('metres from the target'),
       fov: z.number().min(5).max(120).optional().describe('vertical field of view, degrees'),
       target: vec3.optional().describe('the point looked at, metres'),
+      turn: z
+        .number()
+        .min(-360)
+        .max(360)
+        .optional()
+        .describe('in a video: degrees a second the camera turns about the target (0: still)'),
     })
     .describe(
-      "Set a 3D model's orbit camera: a view frames the model, then the numbers given change it (one undo step)",
+      "Set a 3D model's orbit camera: a view frames the model, then the numbers given change it; in a video, turn makes it go round (one undo step)",
     ),
   setModel3dInteractive: z
     .object({
@@ -112,7 +118,11 @@ export function applyModel3dOp(doc: ArtboardDocument, op: Model3dOp): OpRecord {
     else if (!op.interactive || op.autoRotate === false) delete el.autoRotate
     return { op: op.op, id: el.id }
   }
-  const { view, azimuth, elevation, distance, fov, target } = op
+  const { view, azimuth, elevation, distance, fov, target, turn } = op
+  if (turn !== undefined) {
+    if (turn) el.turn = turn
+    else delete el.turn
+  }
   let camera = view
     ? fitCamera(el.bounds, el.width / el.height, view === 'reset' ? 'threeQuarter' : view)
     : el.camera

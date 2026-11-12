@@ -3,13 +3,31 @@
  * A 3D model in a `.glad` file (docs/spec/scene3d-embed.md, Files): the reader's gate and
  * its clean-up of the optional fields.
  */
-import type { Model3dElement } from '../types'
-import { clampCamera, GLB_DATA_URL } from './camera'
+import type { Model3dCamera, Model3dElement } from '../types'
+import { GLB_DATA_URL } from './glb-url'
 
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 const vec3 = (v: unknown): v is [number, number, number] =>
   Array.isArray(v) && v.length === 3 && v.every(finite)
 const POSTER = /^data:image\/(png|jpeg|webp);base64,/
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+
+/**
+ * A camera within its ranges, as core's `clampCamera` (`@gladoffice/scene3d-core/embed`;
+ * model3d.test.ts checks they agree). Repeated here because reading a `.glad` file is on
+ * every Design and Slides first open, which loads nothing of core (scene3d-embed.md,
+ * Budgets).
+ */
+export function clampCamera(c: Model3dCamera): Model3dCamera {
+  const azimuth = ((((c.azimuth + 180) % 360) + 360) % 360) - 180
+  return {
+    azimuth: Object.is(azimuth, -0) ? 0 : azimuth,
+    elevation: clamp(c.elevation, -89, 89),
+    distance: clamp(c.distance, 1e-4, 1e7),
+    fov: clamp(c.fov, 5, 120),
+    target: [...c.target],
+  }
+}
 
 /** why a 3D model cannot be read, or null when it can */
 export function model3dProblem(e: Record<string, unknown>): string | null {
@@ -51,4 +69,7 @@ export function sanitizeModel3d(el: Model3dElement): void {
     delete el.pptx
   if (el.interactive !== true) delete el.interactive
   if (el.autoRotate !== true) delete el.autoRotate
+  // a video's 3D clip (scene3d.md, Video): within ±360 degrees a second, 0 dropped
+  if (finite(el.turn) && el.turn !== 0) el.turn = clamp(el.turn, -360, 360)
+  else delete el.turn
 }

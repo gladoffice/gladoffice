@@ -19,13 +19,15 @@ import { decodeDataUrl } from '../html/assets'
 import type { LayerPictures, Picture } from './draw'
 import { IDENTITY, mul, translate, type Mat, type PageMeta } from './scene'
 import { boxOf, splitLayers } from './split'
+import { model3dClip, type Model3dClip } from './model3d'
+import { glbBytes } from '../../model3d/glb'
 
 /** a page ready to draw: its layers' pictures and the clips it plays */
 export interface CapturedPage {
   meta: PageMeta
   layers: LayerPictures[]
-  /** each playing clip's bytes, by element id */
-  clips: { id: string; blob: Blob; loop: boolean }[]
+  /** each playing clip's bytes, by element id; a 3D clip's GLB with its view (video.md, 12) */
+  clips: { id: string; blob: Blob; loop: boolean; model3d?: Model3dClip }[]
 }
 
 /** a page kept mounted while it plays: its layers, and a sampled layer at any moment */
@@ -141,10 +143,12 @@ export async function openPage(
     fonts?: ReturnType<typeof pictureFonts>
     /** the planned click times (when sampled layers play) */
     clicks?: number[]
+    /** a scene of a video document: its moving 3D models are clips (video.md, 12) */
+    video?: boolean
   },
 ): Promise<PageSession> {
   const clicks = opts.clicks ?? []
-  const { meta, units, measured } = splitLayers(page, width, height, timeline, clicks)
+  const { meta, units, measured } = splitLayers(page, width, height, timeline, clicks, opts.video)
   const counts = countsOf(timeline)
   const shot = await import('modern-screenshot')
   const { node: root, dispose } = await mountRenderedPage(page, width, height, opts.number)
@@ -298,6 +302,17 @@ export async function openPage(
     for (const layer of meta.layers) {
       if (!layer.media) continue
       const el = findElement(page.elements, layer.media)?.el
+      if (el?.type === 'model3d') {
+        const bytes = glbBytes(el.src)
+        if (bytes)
+          clipList.push({
+            id: el.id,
+            blob: new Blob([bytes.slice()], { type: 'model/gltf-binary' }),
+            loop: false,
+            model3d: model3dClip(el, opts.scale),
+          })
+        continue
+      }
       if (el?.type !== 'media') continue
       const blob = await clipBlob(el)
       if (blob) clipList.push({ id: el.id, blob, loop: !!el.loop })

@@ -8,6 +8,7 @@
   import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { syncStageMedia } from './stage-media'
+  import { stageModels } from './stage-model3d'
   import { timeline as view } from './state.svelte'
 
   /**
@@ -81,6 +82,14 @@
     const opts = { playing, muted: view.muted }
     untrack(() => node && syncStageMedia(node, page, timeline, at, opts))
   })
+  // the 3D clips (video.md, 12): drawn at the stage's time over their posters
+  const models = stageModels()
+  $effect(() => {
+    const at = Math.max(0, local)
+    const s = scale
+    untrack(() => node && models.sync(node, page, at, s))
+  })
+  $effect(() => () => models.close())
 </script>
 
 <div

@@ -38,8 +38,13 @@ interface Model3dElement extends ElementBase {
   pptx?: Record<string, unknown> // the PowerPoint block's other parts, written back as they came
   interactive?: boolean // Interactive on the web: the exported website turns it (off by default)
   autoRotate?: boolean // with `interactive`: it turns by itself on the web (off by default)
+  turn?: number // a video's 3D clip: degrees a second about the target, -360 to 360 (scene3d.md, Video)
 }
 ```
+
+- **In a video** (a video document's scene; [scene3d.md](scene3d.md), Phase 2: 3D in the
+  other editors › Video) the element is a **3D clip**: its GLB's animation plays and its
+  camera turns by `turn` on the element's clock; the other kinds ignore and keep `turn`.
 
 - **Resource.** The GLB is a data URL in the element, as a video's bytes are (Video and
   audio, [editors.md](editors.md)); a `.glad` file carries it inline. No background: the
@@ -138,7 +143,8 @@ fov) / 2) · 1.1`, the field of view 45°. **Reset view** is `threeQuarter`.
   outside the file); the camera is clamped into its ranges; `bounds` that are not a finite
   centre and a positive radius become `{ [0, 0, 0], 1 }`; a `poster` that is not a PNG, JPEG
   or WebP data URL, a `matrix` that is not 16 finite numbers and a `pptx` that is not a plain
-  object are dropped.
+  object are dropped; a `turn` that is not a finite number or is 0 is dropped, one past
+  ±360 is cut to it.
 - **HTML and website export:** the poster as an `<img>` (written as a file under `assets/`
   like every picture), always: it is the first paint and the fallback without JavaScript
   or WebGL, and it is sized by the page's CSS like any picture. A model whose
@@ -223,11 +229,11 @@ saved in `.glad` (`interactive`, `autoRotate`; a value that is not `true` is dro
 
 The design op catalog (`packages/artboard/src/agent/design-ops.ts`, group `elements`):
 
-| Op                      | Fields                                                                                                                    | Does                                                                                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `addModel3d`            | `page`, `src` (a GLB data URL), `view?`, `id?`, `x?`, `y?`, `width?`, `height?`, `index?`                                 | adds a 3D model framed from `view` (default `threeQuarter`); the editor draws its poster                                                   |
-| `setModel3dCamera`      | `id`, `view?` (`reset`, `front`, `left`, `top`, `threeQuarter`), `azimuth?`, `elevation?`, `distance?`, `fov?`, `target?` | sets the camera: a view frames the model, the numbers then change it                                                                       |
-| `setModel3dInteractive` | `id`, `interactive`, `autoRotate?`                                                                                        | Interactive on the web and Turn by itself (Live 3D on exported websites); `interactive: false` clears both, `autoRotate` left out keeps it |
+| Op                      | Fields                                                                                                                             | Does                                                                                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `addModel3d`            | `page`, `src` (a GLB data URL), `view?`, `id?`, `x?`, `y?`, `width?`, `height?`, `index?`                                          | adds a 3D model framed from `view` (default `threeQuarter`); the editor draws its poster                                                   |
+| `setModel3dCamera`      | `id`, `view?` (`reset`, `front`, `left`, `top`, `threeQuarter`), `azimuth?`, `elevation?`, `distance?`, `fov?`, `target?`, `turn?` | sets the camera: a view frames the model, the numbers then change it; `turn` (degrees a second, 0 clears it) turns it in a video           |
+| `setModel3dInteractive` | `id`, `interactive`, `autoRotate?`                                                                                                 | Interactive on the web and Turn by itself (Live 3D on exported websites); `interactive: false` clears both, `autoRotate` left out keeps it |
 
 `design read` shows a 3D model's `src` as its size (`model/gltf-binary data URL (… KB)`) and
 its `camera`. The guide's element field list says a 3D model takes the common fields only;
@@ -263,6 +269,7 @@ Unit (`packages/artboard/src/model3d/*.test.ts`):
 - `a stale poster is replaced without an undo step`
 - `orbit mode changes the camera in one undo step`
 - `a 3D model saves to .glad and opens with its model, camera, bounds and poster`
+- `a 3D clip's turn is saved in .glad, cut to ±360, and dropped when it is 0 or not a number`
 - `the .glad reader refuses a 3D model whose src is not a GLB and cleans its other fields`
 - `Model3dBody shows the poster, and a stand-in without one`
 - `the model3d modules are imported only on use` (no static import of three.js, core,
@@ -299,6 +306,7 @@ Ops (`packages/artboard/src/agent/model3d-ops.test.ts`):
 - `setModel3dCamera sets a view and numbers and marks the poster stale`
 - `addModel3d refuses a src that is not a GLB`
 - `setModel3dInteractive turns Interactive on the web and Turn by itself on and off`
+- `setModel3dCamera sets and clears a 3D clip's turn`
 
 PowerPoint (`packages/pptx-artboard/tests/model3d-element.test.ts`):
 

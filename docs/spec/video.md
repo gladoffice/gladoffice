@@ -524,11 +524,14 @@ sound plays once whichever window is open`, `the next-slide preview stays still`
 
 - anime.js (MIT, v4): not needed yet. Shape morphs in a video use the engine's own
   `morph`; anime.js arrives with the SVG line and a video then plays that artwork's
-  motion. Nothing of it is bundled before.
+  motion. Nothing of it is bundled before. As drafted on the SVG line (2026-11-12), a
+  video plays SVG editor artwork without anime.js: the picture's frames come from the SVG
+  editor's own sampler, loaded on export, and a Lottie file is placed through its Lottie
+  import ([svg-editor.md](svg-editor.md), Artwork in Design and Video).
 - Video clips on a track of their own with cuts and speed; keyframing arbitrary
   properties on the canvas; chroma key; multiple simultaneous scenes; importing GSAP
   compositions. (Captions, SRT/VTT, are section 10.)
-- 3D scenes in a video (the 3D line).
+- 3D scenes in a video beyond a 3D model element as a clip (section 12).
 - The in-app agent using audio attached to the chat (`addAudioClip`): the artboard surface
   has no attachment port yet (the shell's `readAttachment` is not wired to it).
 
@@ -625,7 +628,10 @@ background?, position? }`: the font family (absent: the document's body font), t
     `setCaption {id, start?, end?, text?}`, `removeCaption {id}`, `setCaptionStyle {font?,
 size?, color? (#RRGGBB), background?, position?}`; `design read` adds
     `video.captions: { cues, style? }`. `design check`: `video-caption` (warning) and
-    `video-caption-fast` (info). The CLI's `render --time` frame has no captions yet.
+    `video-caption-fast` (info). The CLI's `render --time` frame draws the cue showing at
+    that moment over the scene (`design-page.ts`, the caption page the preview stage
+    draws, laid out with Pretext in the CLI's browser); the caption font is declared with
+    the document's fonts.
 - Not here: speech recognition (a later step may fill captions from the Voice lane with
   the user's own AI provider), several caption tracks or languages, karaoke-style word
   highlighting, per-cue styles.
@@ -638,7 +644,8 @@ centred within the safe margin and wraps`, `SRT and VTT read and write the same 
 subtitle file with a byte-order mark, CRLF and tags reads cleanly`, `the caption at a time
 is drawn over the scene and its transition in the export's frame`, `the HyperFrames
 export writes a clip per cue and a VTT file`, `the caption ops change the document
-through undoable operations`, `adding, editing and trimming a cue on the Captions row`
+through undoable operations`, `render --time draws the caption showing at that moment`
+(CLI), `adding, editing and trimming a cue on the Captions row`
 (E2E), `an imported SRT shows in the preview at its times` (E2E), `a video exports with
 burned-in captions and an SRT file` (E2E).
 
@@ -701,7 +708,11 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
     times `rate` (`sourceKey` in `audio-mix.ts`). The show's player runtime is unchanged
     (its 14 KB budget): the show's `<video>`/`<audio>` (`MediaBody`) seeks to the offset
     when it starts playing, at the rate, muted when muted; the preview stage seeks every
-    clip to the moment the export draws (`stage-media.ts`).
+    clip to the moment the export draws (`stage-media.ts`). The HTML export does the same
+    outside the player: in a video document its players carry `data-media-start` (s),
+    `data-playback-rate` and `muted` (`export/html/render.ts`), and the page's media
+    runtime (`MEDIA_RUNTIME`, `shells.ts`, beside the volume) sets the rate and seeks a clip
+    that starts below its offset to it.
   - Adding: the timeline sets `editor.placeAdded` while it is open, so any video or audio
     element added without a time (Insert, Uploads, drop, paste, a recording) is placed in
     the same undo step. On an empty scene it starts at 0 (the scene took its length), else
@@ -720,8 +731,8 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
     and `splitElement {id, at, newId?}` (video and audio elements only; `at` at least
     100 ms inside the element's time); `design read` adds `kind`, `source` (the length)
     and `clip` to a media element's entry; `design check` warns `video-clip`.
-  - Not yet: the HTML export's runtime plays a clip from its start at 1× (the player is
-    unchanged); the CLI's `render --time` shows a video element's poster.
+  - Not yet: the HTML export plays no fades; the CLI's `render --time` shows a video
+    element's poster (it cannot decode video without new dependencies).
 - Not here: transitions between two clips on one scene, time-stretching that keeps the
   pitch, reverse playback, cropping and colour correction of video (the Format panel's
   existing picture tools apply where they already do), proxies for large files.
@@ -734,6 +745,50 @@ or holds at the end`, `trimming the left edge moves start and offset together an
 slips`, `splitting at the playhead makes two elements that play on without a jump`, `a
 muted clip is silent and a faster clip's sound is resampled`, `the export draws the
 clip's frame for each time`, `HyperFrames keeps media start, rate, volume and fades both
-ways`, `the media clip ops change the document through undoable operations`, `a dropped
+ways`, `the media clip ops change the document through undoable operations`, `a video's
+media clip is exported with its offset, rate and mute` and `a media clip plays from its
+offset at its rate` (`export/html/html.test.ts`, `runtime.test.ts`), `a dropped
 video becomes a clip the scene's length` (E2E), `trimming and splitting a video on the
 timeline` (E2E), `a trimmed, sped-up clip exports with its sound` (E2E).
+
+## 12. 3D clips
+
+Fourth step (2026-11-12, the 3D line; [scene3d.md](scene3d.md), Phase 2: 3D in the other
+editors › Video, which defines the clip and its drawing). A 3D model element
+([scene3d-embed.md](scene3d-embed.md)) on a scene of a video document is a **3D clip**:
+its model's animation plays and its camera turns while it is shown.
+
+- **Adding.** Elements › 3D models (Insert 3D model, From the model library), as in Design
+  and Slides; no new control. It takes no time of its own: it shows for the whole scene
+  until its time bar is trimmed (section 3). Which animation plays is chosen in the 3D
+  editor (Edit in 3D editor); `turn` is set by the AI (`setModel3dCamera`, `turn`).
+- **Clock.** Its motion runs from its `time.start` (else its group's, else the scene's
+  start); an entrance still plays over it, as over any element. A 3D model that neither
+  animates nor turns (`modelMoves`) is its poster, as in a deck.
+- **Timeline.** Its row is an element row (time bar and effects); nothing more.
+- **Preview** (`components/video/stage-model3d.ts`, used by `StageScene.svelte`): while
+  the stage shows a scene with a moving 3D model, the stage loads
+  `@gladoffice/scene3d-core/embed/clip` with `import()`, opens one clip per such element
+  at the element's size on the stage (times the device pixel ratio, at most 2048 pixels a
+  side) and puts the clip's canvas over the poster, drawn at the element's clock for the
+  stage's time on every seek and while it plays. The clips close when the stage closes or
+  the scene leaves it; a clip that cannot open (no WebGL) leaves the poster.
+- **Export** (`export/video/`): a moving 3D model is a layer of its own, as a playing
+  video clip is (`split.ts`, `LayerMeta.media`, with `LayerMeta.clock` its clock's start
+  in ms); `sampleAt` gives it its seconds on its clock (none before it starts), and the
+  frame loop (`run.ts`) draws `openModelClip`'s frame at the element's size in output
+  pixels in its box, in the worker (WebGL on an OffscreenCanvas) or on the page. A clip
+  that cannot open draws its poster and the export's notice says so (`poster`, as for a
+  video clip that cannot be decoded). The GIF export draws it too; HyperFrames and the
+  HTML export show the poster.
+- **Budgets.** Nothing of three.js or core's `./embed/clip` is in a video's first open
+  (Design's first open and the timeline's chunks): `tools/check-web-build.mjs`,
+  `model3dLazyErrors`.
+
+Acceptance (`export/video/model3d.test.ts`, `components/video/stage-model3d.test.ts`,
+`tools/tests/check-web-build.test.mjs`): `a moving 3D model in a video is a layer of its
+own with its clock`, `a still 3D model and a 3D model in a deck stay in their layer`,
+`a 3D clip's frame is drawn at its seconds on its clock and its poster before`,
+`a 3D clip that cannot open draws its poster with the notice`, `the preview stage draws
+a moving 3D model's frame at the stage's time over its poster`, `three.js and the 3D clip
+stay out of a video's first open`.

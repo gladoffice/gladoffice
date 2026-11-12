@@ -5,6 +5,7 @@
 // design-item service and picker data come from the host (apps/web/src/style-service.ts).
 import type { agentPanelErrorKey } from '@gladoffice/ai-web/agent-panel'
 import type { EditorContext } from '@gladoffice/platform'
+import { toBase64 } from '@gladoffice/platform/base64'
 import type { SemanticRequest } from './export/semantic'
 import type { ArtboardDocument } from './types'
 import type { ArtboardEditorContext, ArtboardEditorHandle, PptxImport } from './mount'
@@ -29,8 +30,8 @@ export async function mountEditor(
     convertFromPptx: (bytes, to, options) => convertPresentation(bytes, 'pptx', to, options),
     // the 3D editor's model library over the editor, in its theme (scene3d-embed.md)
     pickLibraryModel: () =>
-      import('@gladoffice/scene3d/library').then(({ pickModel }) =>
-        pickModel({
+      import('./mount').then(({ pickFromLibrary }) =>
+        pickFromLibrary({
           lang: context.lang,
           target: container.querySelector<HTMLElement>('.gladoffice-artboard') ?? container,
           accent: 'var(--color-brand-600)',
@@ -81,7 +82,7 @@ async function toPptx(doc: ArtboardDocument) {
   ])
   const previous = pictures
   pictures = new Map()
-  const { bytes, notice } = await exportPptx(withShaderStills(doc), {
+  const { bytes, notice } = await exportPptx(await withStills(withShaderStills(doc)), {
     loadImage: (src) => {
       const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src)
       pictures.set(src, picture)
@@ -89,6 +90,28 @@ async function toPptx(doc: ArtboardDocument) {
     },
   })
   return { bytes: await officeRepaired(bytes), skipped: notice.length }
+}
+
+/** Animated SVG pictures' still PNGs of earlier saves, by their still SVG. */
+const stillPngs = new Map<string, Promise<string | null>>()
+
+/**
+ * The deck with each animated SVG picture as its still PNG only, with no SVG beside it:
+ * whether PowerPoint honours the file's own style rules is unknown (docs/spec/svg-editor.md,
+ * Still media).
+ */
+async function withStills(doc: ArtboardDocument): Promise<ArtboardDocument> {
+  const { withArtworkStills } = await import('./media/artwork')
+  return withArtworkStills(doc, (still) => {
+    let png = stillPngs.get(still)
+    if (!png) {
+      png = rasterizeSvg(still).then((picture) =>
+        picture ? `data:image/png;base64,${toBase64(picture.bytes)}` : null,
+      )
+      stillPngs.set(still, png)
+    }
+    return png
+  })
 }
 
 /** The last step of every PowerPoint save (docs/spec/architecture.md, Office compatibility on save). */
@@ -144,7 +167,7 @@ async function fromPptx(bytes: Uint8Array, name: string): Promise<PptxImport> {
     doc,
     loaded: (loaded) => saver.loaded(loaded),
     save: async (current) => {
-      const saved = await saver.save(current)
+      const saved = await saver.save(await withStills(current))
       return { ...saved, bytes: await officeRepaired(saved.bytes) }
     },
     report: {

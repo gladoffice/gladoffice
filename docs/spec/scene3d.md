@@ -1440,5 +1440,43 @@ boolean in `tests/mesh-boolean.test.ts`.
   script and the GLB, both served from the exported site itself, with the rendered
   picture as the poster and the fallback without WebGL or JavaScript; the page stays
   CSS-responsive and makes no third-party request.
-- **Video:** a scene's animation rendered as a clip (Video export above) and placed on
-  the Video editor's track.
+- **Video** (decided 2026-11-12, KISS): a **3D clip** is the 3D model element (`model3d`,
+  [scene3d-embed.md](scene3d-embed.md)) on a scene of a video document
+  ([video.md](video.md)); no second element and no second renderer.
+  - **Stored:** the element as in Slides and Design: the GLB, the orbit camera, the poster.
+    The GLB carries its animation as the 3D editor saved it (the scene clip and which
+    model clips play, with their trims, speeds and loops); **which clip plays is chosen in
+    the 3D editor** (Edit in 3D editor, the timeline's clip toggles), so the video plays
+    what the 3D editor plays. A file never edited there plays as the 3D editor opens it.
+    One field more, read only in a video document: `turn` (degrees a second about the
+    camera's target, -360 to 360; absent or 0: the camera stands still), the camera keyed
+    by time in its simplest form.
+  - **Time:** the element's time ([video.md](video.md), 1) places it on the scene; its
+    motion runs on the element's own clock, from its `time.start` (else its group's, else
+    the scene's start). At `s` seconds on that clock the animation is posed at `s` modulo
+    the **loop length** (the scene clip's duration when it has keys, else the longest
+    played length of a playing model clip, `(end - start) / speed`; 0 when nothing plays:
+    the rest pose), and the camera is the element's with `azimuth + turn · s`.
+  - **Moving or still:** a 3D model whose GLB has animations or whose `turn` is not 0
+    moves; any other is its poster, as on every page (`modelMoves`).
+  - **Drawing a frame** (`@gladoffice/scene3d-core/embed/clip`, three.js, loaded only when
+    a video draws a moving 3D model): `openModelClip({ glb, matrix?, camera, turn?, width,
+height })` opens the GLB as the 3D editor opens it (`SceneDoc.open`) with its
+    `Player`, and draws on one stage of `./render` (`openStage`: transparent, the poster's
+    neutral rig, Neutral tone mapping and sRGB, no ground; the scene's ambient light is
+    left out, as the poster has none). The clip's `pose(seconds)` poses the scene
+    (`Player.seek`) and returns what a frame draws (`{ root, camera }`) without a
+    renderer; `frame(seconds)` poses, draws and copies the picture into a 2D canvas of the
+    clip's own, which holds it until the next frame, so the caller may read it later in
+    another task. `loop` is the loop length, `dispose()` lets the WebGL context and the
+    scene go. A browser without WebGL rejects with core's `RenderError` `'webgl'`, and the
+    caller shows the poster. The pure parts are in `./embed`: `turnedCamera(camera, turn,
+seconds)`, `glbAnimated(bytes)` and `modelMoves(bytes, turn)`.
+  - Acceptance (`packages/scene3d-core/tests/embed-clip.test.ts`): `a 3D clip poses the
+GLB's playing clip at the element's time and loops it`, `a 3D clip plays what the 3D
+editor saved: its scene clip and only its playing model clips`, `a turning 3D clip moves
+its camera about the target by turn degrees a second`, `a model without animation or
+turn does not move`, `a 3D clip frame is drawn on one stage and copied to the clip's own
+canvas`.
+  - **In the Video editor** ([video.md](video.md), 12): the clip is added, timed, previewed
+    and exported as any element of a scene.
