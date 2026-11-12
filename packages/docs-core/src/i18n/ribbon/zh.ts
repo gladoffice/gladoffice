@@ -947,9 +947,8 @@ export const zh = {
   ribbon3dDone: '完成',
   ribbon3dImportFailed: '无法导入{name}',
   // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
-  importDesignMd: 'Import DESIGN.md…',
-  designMdApplied:
-    'Applied {name}: theme colors, fonts and heading sizes; written to the document on save',
-  designMdFontMissing: '{family} not available: kept {current}',
-  designMdNoTokens: 'This DESIGN.md has no color tokens.',
+  importDesignMd: '导入DESIGN.md…',
+  designMdApplied: '已应用{name}：主题颜色、字体和标题字号；保存时写入文档',
+  designMdFontMissing: '{family}不可用，已保留{current}',
+  designMdNoTokens: '此DESIGN.md不含颜色令牌。',
 }

@@ -1571,6 +1571,7 @@
     "ms"
   ],
   "apps/web/src/i18n|label_notebook": ["fr", "de", "cs", "it", "id", "zh", "pt", "nl", "vi"],
+  "apps/web/src/i18n|label_paged": ["de", "id", "ms"],
   "apps/web/src/i18n|label_scene3d": [
     "zh",
     "ja",
@@ -1808,6 +1809,7 @@
   "packages/artboard/src/i18n/locales|Humor": ["de", "es", "pt", "nl", "pl", "cs", "id", "ms"],
   "packages/artboard/src/i18n/locales|Image": ["fr"],
   "packages/artboard/src/i18n/locales|Impasto": ["de", "it", "nl", "pl", "cs", "id", "ms"],
+  "packages/artboard/src/i18n/locales|Import DESIGN.md…": ["ms"],
   "packages/artboard/src/i18n/locales|Infographic": ["nl"],
   "packages/artboard/src/i18n/locales|Invitation": ["fr"],
   "packages/artboard/src/i18n/locales|Iris": ["fr", "es", "nl", "id", "ms"],
@@ -2122,6 +2124,7 @@
     "id",
     "ms"
   ],
+  "packages/docs-core/src/i18n/ribbon|importDesignMd": ["ms"],
   "packages/docs-core/src/i18n/ribbon|ribbon3dModel": ["cs"],
   "packages/docs-core/src/i18n/ribbon|ribbonAltDescription": ["fr"],
   "packages/docs-core/src/i18n/ribbon|ribbonAuto": ["fr", "de", "pt", "it", "nl", "pl", "ms"],
@@ -3238,6 +3241,7 @@
     "vi",
     "id"
   ],
+  "packages/viewer-paged/src/locales|pageLabel": ["fr"],
   "packages/viewer-video/src/locales|pause": ["fr", "de"],
   "packages/viewer-video/src/locales|position": ["fr", "de"],
   "packages/viewer-video/src/locales|video": ["de", "it", "nl", "cs", "vi", "id", "ms"],

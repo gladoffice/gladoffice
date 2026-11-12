@@ -957,9 +957,9 @@ export const de = {
   ribbon3dDone: 'Fertig',
   ribbon3dImportFailed: '{name} konnte nicht importiert werden',
   // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
-  importDesignMd: 'Import DESIGN.md…',
+  importDesignMd: 'DESIGN.md importieren…',
   designMdApplied:
-    'Applied {name}: theme colors, fonts and heading sizes; written to the document on save',
-  designMdFontMissing: '{family} not available: kept {current}',
-  designMdNoTokens: 'This DESIGN.md has no color tokens.',
+    '{name} angewendet: Designfarben, Schriftarten und Überschriftengrößen; beim Speichern ins Dokument geschrieben',
+  designMdFontMissing: '{family} nicht verfügbar: {current} beibehalten',
+  designMdNoTokens: 'Diese DESIGN.md enthält keine Farb-Tokens.',
 } satisfies Record<keyof typeof zh, string>

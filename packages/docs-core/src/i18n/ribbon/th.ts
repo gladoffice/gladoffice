@@ -936,9 +936,8 @@ export const th = {
   ribbon3dDone: 'เสร็จสิ้น',
   ribbon3dImportFailed: 'นำเข้า {name} ไม่ได้',
   // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
-  importDesignMd: 'Import DESIGN.md…',
-  designMdApplied:
-    'Applied {name}: theme colors, fonts and heading sizes; written to the document on save',
-  designMdFontMissing: '{family} not available: kept {current}',
-  designMdNoTokens: 'This DESIGN.md has no color tokens.',
+  importDesignMd: 'นำเข้า DESIGN.md…',
+  designMdApplied: 'ใช้ {name} แล้ว: สีของธีม ฟอนต์ และขนาดหัวเรื่อง จะเขียนลงในเอกสารเมื่อบันทึก',
+  designMdFontMissing: 'ไม่มี {family}: คง {current} ไว้',
+  designMdNoTokens: 'DESIGN.md นี้ไม่มีโทเคนสี',
 } satisfies Record<keyof typeof zh, string>

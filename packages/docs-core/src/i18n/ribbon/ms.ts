@@ -953,7 +953,7 @@ export const ms = {
   // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
   importDesignMd: 'Import DESIGN.md…',
   designMdApplied:
-    'Applied {name}: theme colors, fonts and heading sizes; written to the document on save',
-  designMdFontMissing: '{family} not available: kept {current}',
-  designMdNoTokens: 'This DESIGN.md has no color tokens.',
+    '{name} digunakan: warna tema, fon dan saiz tajuk; ditulis ke dalam dokumen semasa menyimpan',
+  designMdFontMissing: '{family} tidak tersedia: {current} dikekalkan',
+  designMdNoTokens: 'DESIGN.md ini tidak mempunyai token warna.',
 } satisfies Record<keyof typeof zh, string>
