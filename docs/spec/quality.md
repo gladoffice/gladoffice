@@ -890,8 +890,8 @@ export and saves nothing` (`e2e/web/video-export.spec.ts`).
    - `main-headers`: the main site's CSP (`form-action 'none'`, `object-src 'none'`,
      `base-uri`, `frame-ancestors`; the font site in `font-src`, each picture site in
      `img-src`), COOP `same-origin`, COEP `require-corp`, `nosniff`, `no-referrer`,
-     `Permissions-Policy`, `no-cache` on the page; a hashed `assets/` script cached for a
-     year as `immutable` without a joined `no-cache`; `sw.js` with `no-cache` and
+     `Strict-Transport-Security`, `Permissions-Policy`, `no-cache` on the page; a hashed
+     `assets/` script cached for a year as `immutable` without a joined `no-cache`; `sw.js` with `no-cache` and
      `Service-Worker-Allowed: /`.
    - `web-present-headers`: `/web-present.html` and `/web-present` carry
      `Cross-Origin-Resource-Policy: cross-origin` and Present's own CSP

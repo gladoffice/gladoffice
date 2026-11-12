@@ -618,8 +618,13 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
   template site, each picture site and the font site is its own project):
   - at most 20,000 files;
   - at most 25 MiB per file;
-  - `_headers` sets the CSP, COOP/COEP where needed, and long cache lifetimes for hashed
-    assets. The CSP allows no form submissions (`form-action 'none'`) and no code made
+  - `_headers` sets the CSP, COOP/COEP where needed, HSTS, and long cache lifetimes for
+    hashed assets. `Strict-Transport-Security: max-age=86400` (one day) starts short so a
+    hosting mistake cannot lock visitors out for long; raise it to a year
+    (`max-age=31536000`) once the site has run on HTTPS for some weeks after launch (no
+    `includeSubDomains` or `preload` until every subdomain is HTTPS-only). The CSP lets no
+    page set a base address (`base-uri 'none'`; nothing uses `<base href>`, and the embed
+    frames' `<base target>` has no address). The CSP allows no form submissions (`form-action 'none'`) and no code made
     from strings (no `'unsafe-eval'`): zod, which probes for `new Function` before it
     compiles its object parsers, runs `jitless` in the shell and the editor frame, set
     before anything else loads (`apps/web/src/zod-jitless.ts`;
