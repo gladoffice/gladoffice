@@ -176,7 +176,10 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
       if (extra === 'jxl') throw named('JxlUnsupported')
       if (kind !== 'heic') throw error
       const { decodeHeic } = await import('./formats/heic')
-      source = await decodeHeic(new Uint8Array(await blob.arrayBuffer()))
+      const heic = await decodeHeic(new Uint8Array(await blob.arrayBuffer()))
+      source = heic.canvas
+      // our reader's irot and imir (the browser's own decoders return the picture upright)
+      turn = heic.orientation
     }
   }
   const k = Math.min(1, MAX_SIDE / Math.max(source.width, source.height, 1))
@@ -189,6 +192,7 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   const pixels = { width, height, data: ctx.getImageData(0, 0, width, height).data }
   if (extra === 'raw')
     return { pixels: (await import('./formats/orient')).orient(pixels, turn), type: 'image/x-raw', rawPreview: true }
+  if (turn !== 1) return { pixels: (await import('./formats/orient')).orient(pixels, turn), type: 'image/heic' }
   return { pixels, type: kind === 'heic' ? 'image/heic' : extra === 'jxl' ? 'image/jxl' : blob.type }
 }
 

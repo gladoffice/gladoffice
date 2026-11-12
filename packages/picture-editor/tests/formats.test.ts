@@ -125,7 +125,7 @@ describe('formats', () => {
 })
 
 /** a HEIF file with a 2 × 1 grid of fake tiles (the reader does not decode them) */
-function gridHeif(hvcc: Uint8Array): Uint8Array {
+function gridHeif(hvcc: Uint8Array, turns = 1, mirror: 0 | 1 | null = null): Uint8Array {
   const u8 = (...n: number[]) => n
   const u16 = (n: number) => [n >> 8, n & 255]
   const u32 = (n: number) => [n >>> 24, (n >> 16) & 255, (n >> 8) & 255, n & 255]
@@ -146,8 +146,14 @@ function gridHeif(hvcc: Uint8Array): Uint8Array {
       full('iref', 0, 0, box('dimg', u16(1), u16(2), u16(2), u16(3))),
       box(
         'iprp',
-        box('ipco', box('hvcC', [...hvcc]), full('ispe', 0, 0, u32(100), u32(50)), box('irot', u8(1))),
-        full('ipma', 0, 0, u32(3), u16(1), [2, 2, 3], u16(2), [1, 1], u16(3), [1, 1]),
+        box(
+          'ipco',
+          box('hvcC', [...hvcc]),
+          full('ispe', 0, 0, u32(100), u32(50)),
+          box('irot', u8(turns)),
+          ...(mirror === null ? [] : [box('imir', u8(mirror))]),
+        ),
+        full('ipma', 0, 0, u32(3), u16(1), mirror === null ? [2, 2, 3] : [3, 2, 3, 4], u16(2), [1, 1], u16(3), [1, 1]),
       ),
       full(
         'iloc', 1, 0, u16(0x4400), u16(3),
@@ -302,6 +308,99 @@ describe('formats of the full editor', () => {
     expect(ICO_SIZES).toEqual([16, 32, 48, 256])
     expect([ico[2], ico[4]]).toEqual([1, 4])
     expect([0, 1, 2, 3].map((i) => ico[6 + i * 16])).toEqual([16, 32, 48, 0])
+  })
+
+  it('a TIFF is turned as its Orientation tag says', async () => {
+    const { decodeTiff } = await import('../src/formats/tiff')
+    const UTIF = (await import('utif2')).default
+    // 3 × 2, every pixel its own: red = x, green = y of the stored picture
+    const stored = blank(3, 2)
+    for (let y = 0; y < 2; y++) for (let x = 0; x < 3; x++) stored.data.set([x * 100 + 1, y * 100 + 1, 0, 255], (y * 3 + x) * 4)
+    // where the stored first row's two ends show (EXIF/TIFF Orientation: 0th row and column)
+    const corner = { tl: [0, 0], tr: [1, 0], br: [1, 1], bl: [0, 1] } as const
+    const ends: Record<number, [keyof typeof corner, keyof typeof corner]> = {
+      1: ['tl', 'tr'], 2: ['tr', 'tl'], 3: ['br', 'bl'], 4: ['bl', 'br'],
+      5: ['tl', 'bl'], 6: ['tr', 'br'], 7: ['br', 'tr'], 8: ['bl', 'tl'],
+    }
+    for (let o = 1; o <= 8; o++) {
+      const tiff = new Uint8Array(
+        UTIF.encodeImage(new Uint8Array(stored.data.buffer), 3, 2, { t274: [o] } as Parameters<typeof UTIF.encodeImage>[3]),
+      )
+      const p = decodeTiff(tiff)
+      expect([p.width, p.height], `${o}`).toEqual(o >= 5 ? [2, 3] : [3, 2])
+      const pixel = (c: keyof typeof corner) => {
+        const [cx, cy] = corner[c]
+        const i = (cy * (p.height - 1) * p.width + cx * (p.width - 1)) * 4
+        return [p.data[i], p.data[i + 1]]
+      }
+      expect(pixel(ends[o]![0]), `${o}: the first pixel`).toEqual([1, 1])
+      expect(pixel(ends[o]![1]), `${o}: the first row's end`).toEqual([201, 1])
+    }
+  })
+
+  it('a HEIC is rotated and mirrored as its irot and imir say, once', async () => {
+    const { heifOrientation, readHeif } = await import('../src/formats/heic')
+    // irot (quarter turns counter-clockwise), then imir (0: left-right, 1: top-bottom), as EXIF
+    const table = [0, 1, 2, 3].map((t) => [null, 0, 1].map((m) => heifOrientation(t, m as 0 | 1 | null)))
+    expect(table).toEqual([
+      [1, 2, 4],
+      [8, 7, 5],
+      [3, 4, 2],
+      [6, 5, 7],
+    ])
+    // the browser's HEVC decoder, faked: each 50 × 50 tile; the assembled 100 × 50 picture
+    // reads back with red = x, green = y
+    const description = readHeif(fixture('tiny.heic')).description
+    vi.stubGlobal('createImageBitmap', async () => {
+      throw new DOMException('no HEIC here', 'InvalidStateError')
+    })
+    vi.stubGlobal('EncodedVideoChunk', class {
+      constructor(public init: { timestamp: number }) {}
+    })
+    vi.stubGlobal(
+      'VideoDecoder',
+      class {
+        static isConfigSupported = async () => ({ supported: true })
+        constructor(private hooks: { output(frame: unknown): void }) {}
+        configure() {}
+        decode(chunk: { init: { timestamp: number } }) {
+          this.hooks.output({ timestamp: chunk.init.timestamp, displayWidth: 50, displayHeight: 50, close() {} })
+        }
+        async flush() {}
+        close() {}
+      },
+    )
+    let draws = 0
+    vi.stubGlobal(
+      'OffscreenCanvas',
+      class {
+        constructor(public width: number, public height: number) {}
+        getContext() {
+          return {
+            drawImage: () => draws++,
+            getImageData: (_x: number, _y: number, w: number, h: number) => {
+              const data = new Uint8ClampedArray(w * h * 4)
+              for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data.set([x, y, 0, 255], (y * w + x) * 4)
+              return { data }
+            },
+          }
+        }
+      },
+    )
+    const at = (p: Pixels, x: number, y: number) => [...p.data.subarray((y * p.width + x) * 4, (y * p.width + x) * 4 + 2)]
+    // a quarter turn counter-clockwise: the stored top-right corner (99, 0) comes to the top left
+    const turned = await decode(new Blob([gridHeif(description, 1).slice()]))
+    expect(turned.type).toBe('image/heic')
+    expect([turned.pixels.width, turned.pixels.height]).toEqual([50, 100])
+    expect(at(turned.pixels, 0, 0)).toEqual([99, 0])
+    expect(at(turned.pixels, 49, 99)).toEqual([0, 49])
+    // turned, then mirrored left-right: the stored first pixel ends at the bottom right
+    const both = await decode(new Blob([gridHeif(description, 1, 0).slice()]))
+    expect([both.pixels.width, both.pixels.height]).toEqual([50, 100])
+    expect(at(both.pixels, 49, 99)).toEqual([0, 0])
+    expect(at(both.pixels, 0, 0)).toEqual([99, 49])
+    // each picture: its two tiles, then one read; no canvas pass turns it a second time
+    expect(draws).toBe(6)
   })
 
   it('a PDF page opens as a picture at the chosen page', async () => {
