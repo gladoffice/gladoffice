@@ -536,7 +536,12 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
     (`output.manualChunks`, `apps/web/vite.config.ts`), not a dozen tiny ones per editor;
     the shell's language helpers (`@gladoffice/i18n`'s index), Vite's preload helper and
     the shared `scrollIntoViewGently` and `yieldToMain` helpers (Web platform, below; on
-    their own one more request for Docs, PDF and Music, 2026-11-12) join it, since the
+    their own one more request for Docs, PDF and Music, 2026-11-12) and the Trusted Types
+    policy (`@gladoffice/platform/trusted-types`; on its own one more request for the shell
+    and eight first opens, 2026-11-12; no change to the shell's initial bytes, which already
+    loaded it) join it (`apps/web/config/shared-helpers.ts`; acceptance: `the Trusted Types
+    policy joins the svelte chunk with the other shared helpers, and none of them imports
+    anything`), since the
     shell and every first open load them all. Only the modules named
     there go into these chunks (`output.onlyExplicitManualChunks`): a named chunk otherwise
     takes in everything its modules import. The File menu, the quick-access group with its

@@ -41,6 +41,7 @@ import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 import { siteMeta } from './config/site-meta'
 import { assertPackedFiles, sparseBuild } from './config/packed-files'
 import { trimPreloads } from './config/preload-deps'
+import { sharedHelpers } from './config/shared-helpers'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own Tailwind and engine resolution.
@@ -79,7 +80,6 @@ function sharedLibraryChunk(id: string): string | undefined {
 const svelteRuntime =
   /\/node_modules\/(?:svelte\/src\/(?:internal\/(?:client|shared)\/|internal\/flags\/index\.js|attachments\/|store\/|legacy\/legacy-client\.js|reactivity\/create-subscriber\.js|(?:constants|utils|escaping|index-client)\.js)|esm-env\/|clsx\/)/
 const preloadHelper = '\0vite/preload-helper.js'
-const sharedHelpers = /\/packages\/(?:ui\/src\/scroll-into-view|platform\/src\/yield-to-main)\.ts$/
 const shellLanguage = /\/packages\/i18n\/src\/(?:index|key-names)\.ts$/
 const offThread =
   /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/timed-worker\.ts$|\/node_modules\/w3c-keyname\//
