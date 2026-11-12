@@ -823,8 +823,9 @@ its model's animation plays and its camera turns while it is shown.
     GLB its first), each trimmed, at its speed, looped or held, at `s` modulo the loop; the
     camera is the element's turned by `turn` · `s` degrees (`turnedCamera`). The clip takes
     no pointer input (a deck's click still turns the slide).
-  - HyperFrames' renderer must load the GLB from the zip's folder; where it cannot (or has
-    no WebGL), the frame shows the poster, as before.
+  - HyperFrames' renderer loads the GLB from the zip's folder (`media/model-n.glb`, checked
+    with the folder served locally and its CSS animations seeked as the runtime seeks them);
+    where it cannot (or has no WebGL), the frame shows the poster, as before.
 - **Budgets.** Nothing of three.js or of core (`./embed` included) is in a video's first
   open (Design's first open and the timeline's chunks): `tools/check-web-build.mjs`,
   `model3dLazyErrors`. Whether a 3D model moves is asked of artboard's at-rest copy
@@ -846,4 +847,5 @@ HyperFrames export carries the viewer and the GLB only for a moving 3D model`
 (`export/hyperframes/model3d.test.ts`); in the browser (`e2e/web/video-model3d.spec.ts`): `a 3D
 model in a video plays its animation and the exported MP4's frames change`;
 (`e2e/web/video-model3d-html.spec.ts`): `a 3D model in a video plays live in the exported HTML
-file`.
+file`, `the HyperFrames export of a moving 3D model loads its GLB from its folder and draws the
+model after a seek`.
