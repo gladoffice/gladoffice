@@ -1435,6 +1435,15 @@ is fetched once`.
       no longer fetched at the click); Slides 1.15 → 0.7 to 0.85 s at 40 Mbit/s, 1.85 →
       1.5 s at 10 Mbit/s; Sheets (not preloaded without history) and Docs unchanged
       within the noise.
+    - The idle preload first fetches the on-use parts of the editors of open tabs: code
+      an editor loads on first use, never at its opening, that the user very likely
+      reaches soon (Docs' ribbon tabs other than Home, its dialogs and panels; editors.md,
+      Docs, First open). They are listed per editor with their reason (`onUseAfterOpen`
+      in `apps/web/vite.config.ts`, written to `editor-preload.json` → `onUse`), are kept
+      for offline use like the likely parts, and follow every rule of the idle preload:
+      unmetered only, low priority, after 10 s idle, paused by user activity (`the idle
+      preload fetches the on-use parts of open editors first`, `an editor's on-use files
+are prefetched for offline use and not part of its opening`).
     - Low priority, a few files at a time. Typing, clicking, scrolling or dragging, in
       the shell or in an editor's frame, restarts the 10 s; while it runs no further
       file starts. Opening an editor aborts the speculative fetches its opening does not

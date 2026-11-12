@@ -587,9 +587,26 @@ what the importing chunk already loaded and keeps the imported chunk's own`;
 budget` (`tools/tests/check-web-build.test.mjs`).
 
 - Docs first open: the JavaScript and CSS of `firstOpen.docs` (`gladoffice-build.json`) is
-  at most 1,152 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`). On 2026-11-10 loading other
-  languages' dictionaries on demand took it from 1,595,340 B to 1,173,083 B. Acceptance:
-  `Docs first open stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
+  at most 946 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`: the measured size plus about 3 %).
+  On 2026-11-10 loading other languages' dictionaries on demand took it from 1,595,340 B
+  to 1,173,083 B. On 2026-11-12 loading on use what the opening does not show took it
+  from 1,177,966 B (1,150.4 KiB, 64 requests) to 940,170 B (918.1 KiB, 57 requests).
+  Acceptance: `Docs first open stays within its Brotli budget`, `Docs first open holds
+none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
+  What Docs loads only on use, outside its first open:
+  - the EMF/WMF and TIFF picture decoders, on both the main thread and the parse
+    worker, for a document that has such pictures (`docx-engine/src/image-decoders.ts`).
+    Acceptance: `a document without EMF, WMF or TIFF pictures does not load the decoders`
+    (`packages/docx-engine/tests/lazy-image-decoders.test.ts`);
+  - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
+    First open), which the idle preload fetches for an open Docs tab (shell.md);
+  - React, which only the editors written in it load: its own chunk (`react` in
+    `sharedLibraryChunk`, `apps/web/vite.config.ts`), and Docs imports `@gladoffice/ui`
+    by subpath, never its index, which also re-exports React components;
+  - the pptx writer (`pptx-engine/src/generate.ts`), which the `@gladoffice/pptx-render`
+    index brought in: Docs takes `imageSizeFromBytes` from `@gladoffice/pptx-render/image-dpi`;
+  - the language detector of the HTML and EPUB exports (`@gladoffice/templates/detect-lang`).
+  The editor and table dictionaries of Chinese stay bundled (editors.md, Docs, First open).
 - Fonts the browser draws are WOFF2 (owner decision, 2026-11-10; fonts.md, Bundled
   metric-compatible faces): no `@font-face` rule in the built CSS names a TrueType or
   OpenType file. TrueType files are downloaded only by an export that embeds them.

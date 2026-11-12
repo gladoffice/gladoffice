@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import './lazy-parts'
 import { afterEach, expect, vi } from 'vitest'
 import { flushSync, mount, unmount, type Component } from 'svelte'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
