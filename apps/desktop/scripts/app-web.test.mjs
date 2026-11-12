@@ -58,6 +58,15 @@ test('a local run may name other sites and gets a CSP for them', () => {
   assert.ok(together['img-src'].includes('http://127.0.0.1:4175'))
 })
 
+test('e-book stylesheets and fonts load from object URLs, as on the web', () => {
+  // the e-book reader hands a book's CSS and fonts to its page as blob: URLs (viewers.md)
+  for (const csp of [BASE_CSP, tauri('tauri.conf.json').app.security.csp]) {
+    const parts = directives(csp)
+    assert.ok(parts['style-src'].includes('blob:'), csp)
+    assert.ok(parts['font-src'].includes('blob:'), csp)
+  }
+})
+
 test('the desktop build needs the converter package unless told to build without it', () => {
   assert.throws(() => appBuildEnv({}, { desktop: true }), /GLADOFFICE_CONVERT_DIR/)
   // the mobile app never carries it
