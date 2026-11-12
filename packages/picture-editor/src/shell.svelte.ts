@@ -4,8 +4,25 @@
  * a normal tab, with the shared File menu and Quick access.
  */
 import { mount, unmount } from 'svelte'
-import { EditorNotReadyError, type EditorContext, type EditorHandle, type OfficeFile, type SaveFormat } from '@gladoffice/platform'
-import { canvasWrites, decode, encode, encodeLayers, QUALITY_START, typeFor, type Decoded, type DecodeOptions, type SaveType } from './codec'
+import {
+  EditorNotReadyError,
+  type EditorContext,
+  type EditorHandle,
+  type OfficeFile,
+  type SaveFormat,
+} from '@gladoffice/platform'
+import {
+  canvasWrites,
+  decode,
+  encode,
+  encodeLayers,
+  QUALITY_START,
+  typeFor,
+  type Decoded,
+  type DecodeOptions,
+  type SaveType,
+} from './codec'
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { createLazyPictureAgentSurface } from './agent/lazy'
 import { docFrom, PictureDoc } from './doc'
 import { en, stringsFor, text, uiLang, type Strings } from './i18n'
@@ -42,7 +59,11 @@ export const ACCEPT =
   'image/*,.heic,.heif,.tif,.tiff,.psd,.tga,.jxl,.pdf,.dng,.cr2,.cr3,.nef,.arw,.orf,.rw2,.raf'
 
 /** the dictionary message of a format the browser or the file cannot give */
-const MESSAGES = { HeicUnsupported: 'heicUnsupported', JxlUnsupported: 'jxlUnsupported', RawNoPreview: 'rawNoPreview' } as const
+const MESSAGES = {
+  HeicUnsupported: 'heicUnsupported',
+  JxlUnsupported: 'jxlUnsupported',
+  RawNoPreview: 'rawNoPreview',
+} as const
 
 /** a picture file, decoded; a format that cannot open here says why in the UI language */
 async function open(blob: Blob, lang: string, options?: DecodeOptions): Promise<Decoded> {
@@ -113,7 +134,10 @@ export async function mountEditor(
     : 'Untitled.png'
   const untitledId = crypto.randomUUID()
   const decoded = original
-    ? await open(new File([original.bytes.slice()], original.name, { type: original.mimeType }), context.lang)
+    ? await open(
+        new File([original.bytes.slice()], original.name, { type: original.mimeType }),
+        context.lang,
+      )
     : null
   const doc = decoded ? docFrom(decoded, en.background) : blankDoc()
   // a file that only opens here is unsaved until it is saved as PNG
@@ -156,17 +180,35 @@ export async function mountEditor(
   }
   // Export frames… (docs/spec/picture-editor.md, Full picture editor → Formats): the layers
   // as PNGs in one ZIP, through the shell's export; the module and fflate load on use
+  // as a long job, its notice paints before the work starts and stays until the ZIP is out
   async function exportFrames() {
     props.editor?.finishPending()
-    const { framesZip } = await import('./formats/frames')
-    const bytes = await framesZip(doc.layers, async (p) => new Uint8Array(await (await encode(p)).arrayBuffer()))
-    await context.exportFile({
-      id: crypto.randomUUID(),
-      name: `${name.replace(/\.[^.]+$/, '')}-frames.zip`,
-      bytes,
-      mimeType: 'application/zip',
-      lastModified: Date.now(),
-    })
+    const ctx = props.editor?.context()
+    if (ctx?.busy) return
+    if (ctx) {
+      ctx.busy = true
+      ctx.notice(ctx.t('exportingFrames'))
+    }
+    try {
+      await nextPaint()
+      const { framesZip } = await import('./formats/frames')
+      const bytes = await framesZip(
+        doc.layers,
+        async (p) => new Uint8Array(await (await encode(p)).arrayBuffer()),
+      )
+      await context.exportFile({
+        id: crypto.randomUUID(),
+        name: `${name.replace(/\.[^.]+$/, '')}-frames.zip`,
+        bytes,
+        mimeType: 'application/zip',
+        lastModified: Date.now(),
+      })
+    } finally {
+      if (ctx) {
+        ctx.busy = false
+        ctx.notice('')
+      }
+    }
   }
   // Batch convert… (docs/spec/conversions.md, 4): the dialog, its module and fflate load on use
   async function batchConvert() {
@@ -197,7 +239,9 @@ export async function mountEditor(
         doc: () => doc,
         colors: () => {
           const colors = props.editor?.context().colors
-          return colors ? { foreground: colors.foreground, background: colors.background } : { foreground: '#000000', background: '#ffffff' }
+          return colors
+            ? { foreground: colors.foreground, background: colors.background }
+            : { foreground: '#000000', background: '#ffffff' }
         },
         readsPictures: () => readsPictures,
         selectionChanged: () => props.editor?.context().setSelection(doc.selection),
@@ -240,7 +284,8 @@ export async function mountEditor(
       return await new Promise<number | null>((done) =>
         editor.openDialog(Quality, {
           start: typeFor(name) === type && quality !== undefined ? quality : start,
-          measure: async (q: number) => (await encodeLayers(doc.layers, doc.width, doc.height, type, q)).size,
+          measure: async (q: number) =>
+            (await encodeLayers(doc.layers, doc.width, doc.height, type, q)).size,
           done,
         }),
       )
@@ -252,7 +297,13 @@ export async function mountEditor(
   async function capture(type: SaveType, fileName = name): Promise<OfficeFile> {
     props.editor?.finishPending()
     await new Promise((resolve) => setTimeout(resolve, 0))
-    const blob = await encodeLayers(doc.layers, doc.width, doc.height, type, QUALITY_START[type] ? quality : undefined)
+    const blob = await encodeLayers(
+      doc.layers,
+      doc.width,
+      doc.height,
+      type,
+      QUALITY_START[type] ? quality : undefined,
+    )
     return {
       id: original?.id ?? untitledId,
       name: fileName,
@@ -283,7 +334,11 @@ export async function mountEditor(
         throw new EditorNotReadyError()
       }
       const format = formats.find((f) => f.id === options?.format)
-      if (format && !options?.background && QUALITY_START[format.mimeType as SaveType] !== undefined) {
+      if (
+        format &&
+        !options?.background &&
+        QUALITY_START[format.mimeType as SaveType] !== undefined
+      ) {
         const chosen = await askQuality(format.mimeType as SaveType, options?.onProgress)
         if (chosen === null) throw new DOMException('Save canceled', 'AbortError')
         quality = chosen

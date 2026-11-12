@@ -2,6 +2,7 @@
 // Print (docs/spec/editors.md, Print): the sheets go into this document and the browser
 // prints them, so slides keep their vectors and text.
 import { flushSync, mount, unmount } from 'svelte'
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { hasChart, loadChartRenderer } from '../../chart/render'
 import { ensureDocumentFonts, fontsSettled } from '../../fonts/loader'
 import { sheetSize, type PrintOptions } from '../../export/print'
@@ -10,11 +11,15 @@ import PrintSheets from './PrintSheets.svelte'
 
 let active: (() => void) | null = null
 
-/** Render the sheets into a print root, wait for fonts, pictures and charts, print. */
+/**
+ * Render the sheets into a print root, wait for fonts, pictures and charts, print.
+ * `beforePrint` runs once they are ready, and its change paints before the browser's print.
+ */
 export async function printSheets(
   doc: ArtboardDocument,
   options: PrintOptions,
   sheets: number[][],
+  beforePrint?: () => void,
 ): Promise<void> {
   active?.()
   if (doc.pages.some((p) => hasChart(p.elements))) await loadChartRenderer()
@@ -63,6 +68,11 @@ export async function printSheets(
   // charts draw on the next tick once their renderer is there
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50)))
   if (active !== cleanup) return
+  if (beforePrint) {
+    beforePrint()
+    await nextPaint()
+    if (active !== cleanup) return
+  }
   window.addEventListener('afterprint', cleanup)
   window.print()
 }

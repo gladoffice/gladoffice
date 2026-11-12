@@ -329,6 +329,7 @@ export default {
   quality: 'Chất lượng',
   fileSize: 'Kích thước tệp: {size}',
   exportFrames: 'Xuất các khung hình',
+  exportingFrames: 'Exporting frames…',
   pdfPage: 'Trang',
   pageOf: 'trên {count}',
   jxlUnsupported: 'Trình duyệt này không thể mở hình ảnh JPEG XL. Hãy mở hình ảnh trong Safari.',

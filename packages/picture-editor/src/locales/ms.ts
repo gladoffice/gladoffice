@@ -331,6 +331,7 @@ export default {
   quality: 'Kualiti',
   fileSize: 'Saiz fail: {size}',
   exportFrames: 'Eksport bingkai',
+  exportingFrames: 'Exporting frames…',
   pdfPage: 'Halaman',
   pageOf: 'daripada {count}',
   jxlUnsupported: 'Pelayar ini tidak boleh membuka imej JPEG XL. Buka imej dalam Safari.',
