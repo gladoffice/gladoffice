@@ -52,7 +52,7 @@ import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 import { isEasingId } from '../animation/easing'
 import { refreshEmbed } from '../embed/embed'
 import { model3dProblem, sanitizeModel3d } from '../model3d/glad'
-import { sanitizeAudio, sanitizeCaptions, validTime } from '../video/model'
+import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '../video/model'
 import { isEffectSound } from '../sound/sounds'
 import {
   GLAD_DOC_KINDS,
@@ -181,6 +181,13 @@ function sanitizeMedia(el: MediaElement) {
   if (el.loop !== undefined && el.loop !== true) delete el.loop
   if (el.volume !== undefined && !(isFiniteNumber(el.volume) && el.volume >= 0 && el.volume <= 1))
     delete el.volume
+  if (el.duration !== undefined && !(isFiniteNumber(el.duration) && el.duration > 0))
+    delete el.duration
+  if (el.clip !== undefined) {
+    const clip = sanitizeMediaClip(el.clip)
+    if (clip) el.clip = clip
+    else delete el.clip
+  }
   const music = el.music as unknown
   if (music !== undefined) {
     const m = music as { piece?: unknown; name?: unknown }

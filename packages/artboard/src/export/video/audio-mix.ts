@@ -52,26 +52,36 @@ export async function readSources(
   const failed = new Set<string>()
   const skipped = new Set<string>()
   for (const s of sounds) {
-    if (!sources.has(s.src) && !failed.has(s.src)) {
+    const key = sourceKey(s)
+    if (!sources.has(key) && !failed.has(key)) {
       try {
-        if (isSfxId(s.src)) sources.set(s.src, [await options.sfx(s.src, RATE)])
-        else {
+        // played `rate` times as fast: read as if recorded at `rate` times its own rate
+        const rate = s.rate && s.rate > 0 ? s.rate : 1
+        if (isSfxId(s.src)) {
+          const mono = [await options.sfx(s.src, RATE)]
+          sources.set(key, rate === 1 ? mono : resample(mono, RATE * rate, RATE))
+        } else {
           const d = await options.decode(s.src)
           const channels = d.channels.slice(0, 2)
           if (!channels.length) throw new Error('no audio')
-          sources.set(
-            s.src,
-            d.sampleRate === RATE ? channels : resample(channels, d.sampleRate, RATE),
-          )
+          const from = d.sampleRate * rate
+          sources.set(key, from === RATE ? channels : resample(channels, from, RATE))
         }
       } catch {
-        failed.add(s.src)
+        failed.add(key)
       }
     }
-    if (failed.has(s.src) && !s.quiet) skipped.add(s.name)
+    if (failed.has(key) && !s.quiet) skipped.add(s.name)
   }
   return { sources, skipped: [...skipped] }
 }
+
+/**
+ * the key a sound's source is read under: its `src`, and its rate when it plays faster or
+ * slower (docs/spec/video.md, 11: resampled, so the pitch follows the speed)
+ */
+export const sourceKey = (s: Pick<PlannedSound, 'src' | 'rate'>): string =>
+  s.rate && s.rate !== 1 ? `${s.rate}x ${s.src}` : s.src
 
 /** frames at `RATE` in `ms` */
 export const framesIn = (ms: number) => Math.round((ms * RATE) / 1000)
@@ -105,12 +115,13 @@ export function mixWindow(
   const right = new Float32Array(length)
   const to = Math.min(from + length, total)
   for (const s of sounds) {
-    const src = sources.get(s.src)
+    const src = sources.get(sourceKey(s))
     const l = src?.[0]
     if (!src || !l || !l.length || s.volume <= 0) continue
     const r = src[1] ?? l
     const n = l.length
-    const offset = framesIn(s.offset)
+    // the offset is in the source's ms: a faster source reaches it sooner
+    const offset = framesIn(s.offset / (s.rate && s.rate > 0 ? s.rate : 1))
     const start = framesIn(s.start)
     // how long it plays: its duration, never past its source's end unless it loops
     const own = s.duration !== undefined ? framesIn(s.duration) : n - offset

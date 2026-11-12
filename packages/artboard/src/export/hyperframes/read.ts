@@ -15,7 +15,14 @@ import {
 } from '../../utils/factory'
 import { createMedia } from '../../media/media'
 import { uid } from '../../utils/id'
-import { clampSceneLength, clampTime, MAX_CLIPS, sceneLength, VIDEO_MAX } from '../../video/model'
+import {
+  clampSceneLength,
+  clampTime,
+  MAX_CLIPS,
+  sanitizeMediaClip,
+  sceneLength,
+  VIDEO_MAX,
+} from '../../video/model'
 import { MAX_KEYFRAMES, keyframesParam, type Keyframe } from '../../animation/effects/keyframes'
 
 /** a root of a composition: an element with `data-composition-id` */
@@ -407,6 +414,9 @@ export interface MeasuredNode {
     fadeOut?: number
     sound: boolean
     loop?: boolean
+    /** `data-playback-rate`; a video's `muted` (docs/spec/video.md, 11) */
+    rate?: number
+    muted?: boolean
   }
   animations: CssAnimation[]
 }
@@ -452,7 +462,9 @@ export function compositionDocument(m: MeasuredComposition): {
           length,
         )
       : undefined
-    if (n.kind === 'audio') {
+    // a sound played faster or slower is an audio element, which keeps its rate (video.md, 11)
+    const rated = n.media?.rate !== undefined && n.media.rate !== 1
+    if (n.kind === 'audio' && !rated) {
       if (!n.src || audio.length >= MAX_CLIPS) continue
       const start = n.time?.start ?? 0
       const duration = Math.max(100, (n.time?.duration ?? length - start) || 100)
@@ -496,13 +508,22 @@ export function compositionDocument(m: MeasuredComposition): {
         letterSpacing: n.font.letterSpacing,
       })
     else if (n.kind === 'image' && n.src) el = createImage({ ...box, ...named, src: n.src })
-    else if (n.kind === 'video' && n.src) {
+    else if ((n.kind === 'video' || n.kind === 'audio') && n.src) {
+      const audible = n.kind === 'audio'
+      const clip = sanitizeMediaClip({
+        offset: n.media?.mediaStart,
+        rate: n.media?.rate,
+        muted: n.media?.muted || undefined,
+        fadeIn: n.media?.fadeIn,
+        fadeOut: n.media?.fadeOut,
+      })
       el = {
         ...createMedia({
-          kind: 'video',
+          kind: n.kind,
           src: n.src,
-          mimeType: n.mime ?? 'video/mp4',
+          mimeType: n.mime ?? (audible ? 'audio/mpeg' : 'video/mp4'),
           ...box,
+          ...(audible ? { width: 128, height: 128 } : {}),
           ...named,
         }),
         rotation: box.rotation,
@@ -510,6 +531,7 @@ export function compositionDocument(m: MeasuredComposition): {
         ...(n.media?.volume !== undefined && n.media.volume < 1
           ? { volume: Math.max(0, n.media.volume) }
           : {}),
+        ...(clip ? { clip } : {}),
       }
     } else if (n.kind === 'box' && (n.fill || n.stroke))
       el = createShape({

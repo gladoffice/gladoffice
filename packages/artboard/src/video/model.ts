@@ -11,6 +11,8 @@ import type {
   Captions,
   CaptionStyle,
   ElementTime,
+  MediaClip,
+  MediaElement,
   Page,
 } from '../types'
 import { uid } from '../utils/id'
@@ -220,4 +222,71 @@ export function sanitizeCaptions(v: unknown): Captions | undefined {
   const style = sanitizeCaptionStyle(o.style)
   if (!cues.length && !style) return undefined
   return style ? { cues, style } : { cues }
+}
+
+// ── media elements as clips (docs/spec/video.md, 11): what the file reader and the engine
+// need in every design's first open; the editing helpers are in media-clip.ts
+
+/** the slowest and fastest playback rate */
+export const RATE_MIN = 0.25
+export const RATE_MAX = 4
+
+/** a media element's clip settings, each in its range (absent fields at their defaults) */
+export interface ClipSettings {
+  offset: number
+  rate: number
+  muted: boolean
+  fadeIn: number
+  fadeOut: number
+}
+
+/** a playback rate in the allowed range (absent or malformed: 1) */
+export const clampRate = (rate: unknown): number =>
+  finite(rate) && rate > 0 ? Math.min(RATE_MAX, Math.max(RATE_MIN, rate)) : 1
+
+/** how a video document plays a media element: its clip with the defaults filled in */
+export function clipSettings(el: Pick<MediaElement, 'clip'>): ClipSettings {
+  const c = el.clip
+  const ms = (v: unknown) => (finite(v) && v > 0 ? v : 0)
+  return {
+    offset: ms(c?.offset),
+    rate: clampRate(c?.rate),
+    muted: c?.muted === true,
+    fadeIn: ms(c?.fadeIn),
+    fadeOut: ms(c?.fadeOut),
+  }
+}
+
+/**
+ * A file's media clip, cleaned: offset and fades non-negative ms, the rate 0.25 to 4,
+ * `muted` only as true; fields at their defaults and malformed ones left out (undefined
+ * when nothing is left).
+ */
+export function sanitizeMediaClip(v: unknown): MediaClip | undefined {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return undefined
+  const c = v as Record<string, unknown>
+  const out: MediaClip = {}
+  const ms = (k: 'offset' | 'fadeIn' | 'fadeOut') => {
+    const x = c[k]
+    if (finite(x) && x > 0) out[k] = Math.round(x)
+  }
+  ms('offset')
+  if (finite(c.rate) && c.rate > 0 && c.rate !== 1) out.rate = clampRate(c.rate)
+  if (c.muted === true) out.muted = true
+  ms('fadeIn')
+  ms('fadeOut')
+  return Object.keys(out).length ? out : undefined
+}
+
+const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
+
+/**
+ * Whether a media element plays by itself in a video (docs/spec/video.md, 11, Autoplay):
+ * one without media commands (Play, Pause, Stop) in the Animate panel; hidden ones never
+ * play.
+ */
+export function autoplays(el: CanvasElement): el is MediaElement {
+  if (el.type !== 'media' || el.hidden) return false
+  const effects = [...(el.animation ? [el.animation] : []), ...(el.animations ?? [])]
+  return !effects.some((a) => MEDIA_COMMANDS.has(a.effect))
 }

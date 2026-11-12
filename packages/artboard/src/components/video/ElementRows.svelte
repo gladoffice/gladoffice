@@ -4,13 +4,16 @@
   import { t } from '../../i18n'
   import type { ElementTime } from '../../types'
   import { TIME_MIN } from '../../video/model'
-  import { retimeStep, setElementTimes } from '../../video/ops'
+  import { retimeStep, setElementTimes, splitMedia, trimMedia } from '../../video/ops'
+  import { sourceSpan } from '../../video/media-clip'
   import { snapBar, snapTime } from '../../video/retime'
   import { sceneEdges, type EffectSegment, type ElementRow } from '../../video/rows'
   import Icon from '../ui/Icon.svelte'
   import { drag } from './drag'
   import { iconOf, labelOf } from '../panels/elementLabel'
   import { timeline } from './state.svelte'
+  import ClipMenu from './ClipMenu.svelte'
+  import ClipThumbs from './ClipThumbs.svelte'
 
   /**
    * The selected scene's element rows (docs/spec/video.md, 3, Element rows): each with its
@@ -94,8 +97,10 @@
     pick(e, row.id)
     const { start, end } = row
     drag(e, {
-      move: (dx) => {
+      move: (dx, ev) => {
         const at = snapTime((side === 'start' ? start : end) + msOf(dx), snapping(row.id))
+        // a clip's left edge trims its source too; Alt slips (docs/spec/video.md, 11)
+        if (side === 'start' && row.el.type === 'media') return trimMedia(row.id, at, ev.altKey)
         const time =
           side === 'start'
             ? timeOf(Math.min(Math.max(0, at), end - TIME_MIN), end)
@@ -103,6 +108,26 @@
         setElementTimes([{ id: row.id, time }])
       },
     })
+  }
+
+  // ── a media clip's menu (docs/spec/video.md, 11): right-click or the menu key on its bar
+  let menu = $state<{ id: string; x: number; y: number } | null>(null)
+  const menuRow = $derived(menu ? rows.find((r) => r.id === menu!.id) : undefined)
+  /** the playhead on the scene's clock, when it leaves both parts of a split 100 ms */
+  const splitsAt = (row: ElementRow) => {
+    const at = timeline.playhead - offset
+    return at - row.start >= TIME_MIN && row.end - at >= TIME_MIN ? at : null
+  }
+  function openMenu(e: MouseEvent | KeyboardEvent, row: ElementRow) {
+    if (row.el.type !== 'media') return
+    e.preventDefault()
+    e.stopPropagation()
+    pick(e, row.id)
+    const box = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    menu =
+      e instanceof MouseEvent && e.clientX
+        ? { id: row.id, x: e.clientX, y: e.clientY }
+        : { id: row.id, x: box.left, y: box.bottom + 4 }
   }
 
   const segKey = (s: EffectSegment) => `${s.ref.id}:${s.ref.index}`
@@ -139,6 +164,7 @@
 
   /** arrows move the selected bars by 100 ms (Shift: 1 s); Alt+arrows trim their end */
   function onBarKey(e: KeyboardEvent, row: ElementRow) {
+    if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) return openMenu(e, row)
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
       e.stopPropagation()
@@ -199,6 +225,18 @@
       <span class="truncate">{labelOf(row.el)}</span>
     </button>
     <div class="relative flex-1 border-b border-ink-100">
+      {#if row.el.type === 'media'}
+        {@const span = sourceSpan(row.el, row.start)}
+        {#if span}
+          <div
+            class="extent absolute top-1 bottom-1 rounded"
+            style:left="{px(offset + span.from)}px"
+            style:width="{Math.max(2, px(span.to - span.from))}px"
+            aria-hidden="true"
+            data-source-extent={row.id}
+          ></div>
+        {/if}
+      {/if}
       <div
         class="bar absolute top-1 bottom-1 rounded {on ? 'on' : ''} {row.timed ? 'timed' : ''}"
         style:left="{px(offset + row.start)}px"
@@ -214,7 +252,11 @@
         data-time-bar={row.id}
         onpointerdown={(e) => onBarDown(e, row)}
         onkeydown={(e) => onBarKey(e, row)}
+        oncontextmenu={(e) => openMenu(e, row)}
       >
+        {#if row.el.type === 'media' && row.el.kind === 'video'}
+          <ClipThumbs el={row.el} width={px(row.end - row.start)} length={row.end - row.start} />
+        {/if}
         {#each row.segments as s (segKey(s))}
           {@const left = px(s.start - row.start)}
           <div
@@ -260,6 +302,18 @@
   </div>
 {/each}
 
+{#if menu && menuRow?.el.type === 'media'}
+  {@const at = splitsAt(menuRow)}
+  <ClipMenu
+    el={menuRow.el}
+    x={menu.x}
+    y={menu.y}
+    canSplit={at !== null}
+    onSplit={() => at !== null && splitMedia(menuRow.id, at)}
+    onClose={() => (menu = null)}
+  />
+{/if}
+
 <style>
   .name {
     cursor: pointer;
@@ -269,6 +323,11 @@
     touch-action: none;
     background: var(--color-ink-100);
     border: 1px solid var(--color-ink-200);
+  }
+  .extent {
+    pointer-events: none;
+    background: color-mix(in srgb, var(--color-ink-100) 55%, transparent);
+    border: 1px dashed var(--color-ink-200);
   }
   .bar.timed {
     background: color-mix(in srgb, var(--color-brand-500) 12%, var(--color-ink-100));

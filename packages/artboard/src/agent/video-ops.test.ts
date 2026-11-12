@@ -6,6 +6,7 @@ import { ui } from '../components/uiState.svelte'
 import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, ElementAnimation } from '../types'
 import { createDocument, createPage, createShape, createText } from '../utils/factory'
+import { createMedia } from '../media/media'
 import { autoSteps } from '../video/retime'
 import { applyDesignOps, describeDesign, designOpCatalogBody } from './design-ops'
 import { createArtboardAgentSurface } from './surface'
@@ -396,5 +397,65 @@ describe('video ops', () => {
     // other kinds refuse them
     const design = { ...video(), kind: 'design' as const }
     expect('failure' in applyDesignOps(design, ops.slice(0, 1))).toBe(true)
+  })
+
+  it('the media clip ops change the document through undoable operations', async () => {
+    const doc = video()
+    doc.pages[0]!.elements.push({
+      ...createMedia({ kind: 'video', src: 'data:video/mp4;base64,AAAA', mimeType: 'video/mp4' }),
+      id: 'v',
+      duration: 6000,
+      time: { start: 500, end: 3500 },
+    })
+    editor.loadDoc(doc)
+    const before = editor.doc
+    const agent = createArtboardAgentSurface({})
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const ops = [
+      { op: 'setMediaClip', id: 'v', offset: 1000, rate: 2, muted: true, fadeIn: 200, volume: 0.5 },
+      { op: 'splitElement', id: 'v', at: 1500, newId: 'v2' },
+    ]
+    const result = value(
+      await agent.execute({ runId: 'r', call: { id: 'c', name: 'design_apply', input: { ops } } }),
+    )
+    expect(result.isError).toBeFalsy()
+    value(await agent.endRun({ runId: 'r' }))
+    const els = editor.doc.pages[0]!.elements
+    const at = els.findIndex((e) => e.id === 'v')
+    expect(els[at]).toMatchObject({
+      time: { start: 500, end: 1500 },
+      clip: { offset: 1000, rate: 2, muted: true, fadeIn: 200 },
+      volume: 0.5,
+    })
+    expect(els[at + 1]).toMatchObject({
+      id: 'v2',
+      time: { start: 1500, end: 3500 },
+      clip: { offset: 3000, rate: 2, muted: true },
+    })
+    // design read shows each clip and its source's length
+    const read = describeDesign(editor.doc) as unknown as {
+      video: { scenes: { elements: { id: string; source?: number; clip?: unknown }[] }[] }
+    }
+    expect(read.video.scenes[0]!.elements.find((e) => e.id === 'v2')).toMatchObject({
+      source: 6000,
+      clip: { offset: 3000, rate: 2, muted: true },
+    })
+    // one batch is one undo step
+    expect(value(await agent.undoRun({ runId: 'r' }))).toBe('undone')
+    expect(editor.doc).toBe(before)
+    // out of range: a rate, an offset past the source, a split outside the time; not media
+    const cases: [unknown, [number, number]][] = [
+      [{ op: 'setMediaClip', id: 'v', rate: 8 }, [0.25, 4]],
+      [{ op: 'setMediaClip', id: 'v', offset: 7000 }, [0, 5999]],
+      [{ op: 'splitElement', id: 'v', at: 3450 }, [600, 3400]],
+    ]
+    for (const [op, range] of cases)
+      expect(applyDesignOps(doc, [op]), JSON.stringify(op)).toMatchObject({
+        failure: { reason: 'out_of_range', valid_range: range },
+      })
+    expect(applyDesignOps(doc, [{ op: 'setMediaClip', id: 'box', rate: 2 }])).toMatchObject({
+      failure: { error: expect.stringContaining('only video and audio elements') },
+    })
+    agent.dispose()
   })
 })

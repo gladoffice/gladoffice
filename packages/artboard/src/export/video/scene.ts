@@ -396,7 +396,8 @@ export function pageOps(
 /**
  * When a clip shows which of its seconds at `t` ms on its page's clock: from its Play
  * command on (PowerPoint's play from the start), held at a Pause, back to its poster
- * (null) at a Stop; null before it plays.
+ * (null) at a Stop; null before it plays. A video's clip (`Step.clip`, docs/spec/video.md,
+ * 11) plays on from where a Pause left it, from its offset at the earliest, at its rate.
  */
 export function clipTime(
   timeline: Pick<Timeline, 'auto' | 'clicks'>,
@@ -404,12 +405,22 @@ export function clipTime(
   id: string,
   t: number,
 ): number | null {
-  const commands: { at: number; effect: string }[] = []
+  return clipState(timeline, clicks, id, t)?.seconds ?? null
+}
+
+/** `clipTime`, and whether the clip is playing then (a preview's own players follow it) */
+export function clipState(
+  timeline: Pick<Timeline, 'auto' | 'clicks'>,
+  clicks: number[],
+  id: string,
+  t: number,
+): { seconds: number; running: boolean } | null {
+  const commands: { at: number; s: Step }[] = []
   const group = (steps: Step[], at: number) => {
     let start = 0
     for (const s of steps) {
       start += s.delay
-      if (s.id === id && s.kind === 'media') commands.push({ at: at + start, effect: s.effect })
+      if (s.id === id && s.kind === 'media') commands.push({ at: at + start, s })
     }
   }
   group(timeline.auto, 0)
@@ -418,20 +429,24 @@ export function clipTime(
     if (at !== undefined) group(steps, at)
   })
   commands.sort((a, b) => a.at - b.at)
+  /** ms of the source shown, and the play that runs */
   let shown: number | null = null
-  let playingFrom: number | null = null
-  for (const c of commands) {
-    if (c.at > t) break
-    if (playingFrom !== null) shown = (c.at - playingFrom) / 1000
-    if (c.effect === 'play') {
-      playingFrom = c.at
-      shown = 0
+  let playing: { at: number; from: number; rate: number } | null = null
+  const position = (at: number) => playing!.from + (at - playing!.at) * playing!.rate
+  for (const { at, s } of commands) {
+    if (at > t) break
+    if (playing) shown = position(at)
+    if (s.effect === 'play') {
+      const from: number = s.clip ? Math.max(shown ?? 0, s.clip.offset) : 0
+      if (!playing || !s.clip) playing = { at, from, rate: s.clip?.rate ?? 1 }
+      shown = from
     } else {
-      playingFrom = null
-      if (c.effect === 'stop') shown = null
+      playing = null
+      if (s.effect === 'stop') shown = null
     }
   }
-  return playingFrom !== null ? (t - playingFrom) / 1000 : shown
+  if (playing) return { seconds: position(t) / 1000, running: true }
+  return shown === null ? null : { seconds: shown / 1000, running: false }
 }
 
 /** a page drawn in a frame */

@@ -1496,6 +1496,23 @@ export interface MediaElement extends ElementBase {
    * piece's id, or none for an upload, and the name it was applied under
    */
   music?: { piece?: string; name: string }
+  /** the source's length, ms, measured when it was added (docs/spec/video.md, 11) */
+  duration?: number
+  /** a video document's clip settings (docs/spec/video.md, 11); other kinds keep and ignore it */
+  clip?: MediaClip
+}
+
+/** how a video document plays a media element (docs/spec/video.md, 11) */
+export interface MediaClip {
+  /** ms into the source where playing starts (absent: 0) */
+  offset?: number
+  /** the playback rate, 0.25 to 4 (absent: 1) */
+  rate?: number
+  /** no sound */
+  muted?: true
+  /** sound fades, ms */
+  fadeIn?: number
+  fadeOut?: number
 }
 
 /**

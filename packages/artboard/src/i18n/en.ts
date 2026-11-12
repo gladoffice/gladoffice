@@ -2661,6 +2661,11 @@ export const en = {
   'Text colour': 'Text colour',
   'There is no room for a caption at the playhead.': 'There is no room for a caption at the playhead.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}': '{count, plural, one {Imported # caption} other {Imported # captions}}',
+  // ── video clips (docs/spec/video.md, 11)
+  'Speed (×)': 'Speed (×)',
+  'Mute': 'Mute',
+  'Split at the playhead': 'Split at the playhead',
+  'Split at the playhead (S)': 'Split at the playhead (S)',
 }
 
 export type MessageKey = keyof typeof en

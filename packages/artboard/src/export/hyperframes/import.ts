@@ -432,6 +432,8 @@ async function measure(
             ...(secs('data-fade-out') !== undefined ? { fadeOut: secs('data-fade-out') } : {}),
             sound: tag === 'audio' || el.getAttribute('data-has-audio') === 'true',
             ...(el.hasAttribute('loop') ? { loop: true } : {}),
+            ...(num('data-playback-rate') !== undefined ? { rate: num('data-playback-rate') } : {}),
+            ...(tag === 'video' && el.hasAttribute('muted') ? { muted: true } : {}),
           },
         })
         return

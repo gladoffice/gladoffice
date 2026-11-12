@@ -2075,6 +2075,7 @@
     "id",
     "ms"
   ],
+  "packages/docs-core/src/i18n/ribbon|ribbon3dModel": ["cs"],
   "packages/docs-core/src/i18n/ribbon|ribbonAltDescription": ["fr"],
   "packages/docs-core/src/i18n/ribbon|ribbonAuto": ["fr", "de", "pt", "it", "nl", "pl", "ms"],
   "packages/docs-core/src/i18n/ribbon|ribbonBreakPage": ["fr"],
@@ -2099,6 +2100,7 @@
   "packages/docs-core/src/i18n/ribbon|ribbonFontFamilyTip": ["id"],
   "packages/docs-core/src/i18n/ribbon|ribbonFooter": ["id"],
   "packages/docs-core/src/i18n/ribbon|ribbonFooterTip": ["id"],
+  "packages/docs-core/src/i18n/ribbon|ribbonGroup3dModel": ["cs"],
   "packages/docs-core/src/i18n/ribbon|ribbonGroupData": ["cs", "id", "ms"],
   "packages/docs-core/src/i18n/ribbon|ribbonGroupHeaderFooter": ["id"],
   "packages/docs-core/src/i18n/ribbon|ribbonGroupHfNavigation": ["fr", "de"],

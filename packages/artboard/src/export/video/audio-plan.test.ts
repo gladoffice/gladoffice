@@ -230,3 +230,47 @@ describe('mediaSpans', () => {
     expect(mediaSpans([{ at: 5000, effect: 'play' }], 4000)).toEqual([])
   })
 })
+
+describe('clips in a video', () => {
+  it("a muted clip is silent and a faster clip's sound is resampled", () => {
+    const media = (over: Record<string, unknown>) => ({
+      ...createMedia({ kind: 'audio', src: WAV, mimeType: 'audio/wav', name: 'Talk' }),
+      ...over,
+    })
+    const page: Page = {
+      ...createPage(),
+      advanceAfter: 6000,
+      elements: [
+        media({
+          id: 'fast',
+          time: { start: 1000, end: 3000 },
+          clip: { offset: 500, rate: 2, fadeIn: 100 },
+        }),
+        media({ id: 'quiet', clip: { muted: true } }),
+      ],
+    }
+    const doc: ArtboardDocument = {
+      ...createDocument({ width: 1920, height: 1080 }),
+      kind: 'video',
+      pages: [page],
+    }
+    const sounds = planAudio(doc, planVideo(doc, { pages: [0], perPage: 5000 }))
+    expect(sounds).toHaveLength(1)
+    expect(sounds[0]).toMatchObject({
+      role: 'media',
+      start: 1000,
+      duration: 2000,
+      offset: 500,
+      rate: 2,
+      fadeIn: 100,
+      fadeOut: 0,
+    })
+    // a design plays no clip without a Play command
+    expect(
+      planAudio(
+        { ...doc, kind: 'design' },
+        planVideo({ ...doc, kind: 'design' }, { pages: [0], perPage: 5000 }),
+      ),
+    ).toEqual([])
+  })
+})

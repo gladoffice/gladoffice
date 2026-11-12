@@ -2,9 +2,11 @@
 /**
  * Video documents in `design` (docs/spec/video.md, 6): the size presets `design create
  * --kind video` takes, the timeline lines of `design read`, and the hints `design check`
- * adds: an element time outside its scene, clips past the video's end, a long silent video.
+ * adds: an element time outside its scene, clips past the video's end, a media clip past its
+ * source's end, a long silent video.
  */
 import { captionHints } from '../../../artboard/src/agent/video-captions'
+import { clipsPastSource } from '../../../artboard/src/agent/video-clips'
 import { resizePresets } from '../../../artboard/src/data/presets'
 import { isVideo, sceneLength, videoLength } from '../../../artboard/src/video/model'
 import { sceneBlocks } from '../../../artboard/src/video/rows'
@@ -109,6 +111,16 @@ export function videoHints(doc: ArtboardDocument): IssueDraft[] {
       }
     }
     walk(page.elements)
+    // a clip that plays past its source's end without loop holds its last frame, silent
+    for (const c of clipsPastSource(page))
+      out.push({
+        code: 'video-clip',
+        level: 'warning',
+        path: `page ${index}`,
+        message: `media ${c.id} shows for ${c.shows} ms but its source plays only ${c.plays} ms from its offset at its rate`,
+        ids: [c.id],
+        fix: `setElementTime { id: "${c.id}", end } earlier, or setMediaClip { id: "${c.id}", loop: true }`,
+      })
   })
   const length = videoLength(doc)
   for (const clip of doc.audio ?? [])

@@ -406,6 +406,9 @@
 .gladoffice-artboard .z-40 {
     z-index: 40;
   }
+.gladoffice-artboard .z-50 {
+    z-index: 50;
+  }
 .gladoffice-artboard .z-\[1\] {
     z-index: 1;
   }
@@ -875,6 +878,9 @@
   }
 .gladoffice-artboard .max-w-\[240px\] {
     max-width: 240px;
+  }
+.gladoffice-artboard .max-w-\[360px\] {
+    max-width: 360px;
   }
 .gladoffice-artboard .max-w-\[420px\] {
     max-width: 420px;
@@ -2403,6 +2409,9 @@
   }
 .gladoffice-artboard .disabled\:cursor-not-allowed:disabled {
     cursor: not-allowed;
+  }
+.gladoffice-artboard .disabled\:opacity-50:disabled {
+    opacity: 50%;
   }
 @media (hover: hover) {
     .gladoffice-artboard .disabled\:hover\:bg-transparent:disabled:hover {

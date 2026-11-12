@@ -7,6 +7,7 @@
   import { provideShowMedia } from '../../media/playing.svelte'
   import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
+  import { syncStageMedia } from './stage-media'
   import { timeline as view } from './state.svelte'
 
   /**
@@ -73,6 +74,12 @@
       player?.seek(Math.max(0, local))
       player?.resume()
     })
+  })
+  // the clips: seeked to the moment the export draws, playing while the preview does
+  $effect(() => {
+    const at = Math.max(0, local)
+    const opts = { playing, muted: view.muted }
+    untrack(() => node && syncStageMedia(node, page, timeline, at, opts))
   })
 </script>
 

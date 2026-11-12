@@ -101,3 +101,78 @@ describe('editor styles', () => {
     expect(unused).toEqual([])
   })
 })
+
+/** Every rule of a stylesheet in source order: its selectors and declarations. */
+function rules(css: string): { selectors: string[]; declarations: [string, string][] }[] {
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  return [...withoutComments.matchAll(/([^{};]+)\{([^{}]*)\}/g)].map((match) => ({
+    selectors: splitList(match[1]!.trim()).map((selector) => selector.replace(/\s+/g, ' ')),
+    declarations: match[2]!
+      .split(';')
+      .map((declaration) => declaration.split(/:(.*)/s).map((part) => part.trim()))
+      .filter(([name, value]) => name && value)
+      .map(([name, value]) => [name!, value!.replace(/\s+/g, ' ')] as [string, string]),
+  }))
+}
+
+/** The declarations of the rules for `selector` and its states (`:hover`, `.is-open`, ...). */
+function declarationsFor(css: string, selector: string, names: string[]): [string, string][] {
+  const states = new RegExp(`^${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([.:\\[].*)?$`)
+  return rules(css)
+    .filter((rule) =>
+      rule.selectors.some((one) => states.test(one) && !one.includes(' ', selector.length)),
+    )
+    .flatMap((rule) => rule.declarations)
+    .filter(([name]) => names.includes(name))
+}
+
+describe('the File row', () => {
+  // docs/spec/shell.md, The File row: every other button in the row is 28 px tall
+  const sizes = [
+    'height',
+    'min-height',
+    'max-height',
+    'block-size',
+    'min-block-size',
+    'max-block-size',
+  ]
+  const rowButtons = [
+    '.gladoffice-svg .menu-button',
+    '.gladoffice-svg .mode-switch button',
+    '.gladoffice-svg .export-button',
+  ]
+
+  it.each(rowButtons)('sizes %s to the control height', (selector) => {
+    expect(declarationsFor(globalCss, selector, sizes)).toEqual([
+      ['height', 'var(--control-height)'],
+    ])
+  })
+
+  it('wraps the mode switch around its buttons without padding', () => {
+    // a padded or fixed-height track would shrink the buttons below 28 px
+    expect(
+      declarationsFor(globalCss, '.gladoffice-svg .mode-switch', [
+        ...sizes,
+        'padding',
+        'padding-block',
+        'padding-top',
+        'padding-bottom',
+      ]),
+    ).toEqual([])
+  })
+
+  it('leaves the row geometry to the shared class', () => {
+    // packages/ui/src/file-menu.css owns it; no editor overrides it
+    const geometry =
+      /^(height|min-height|max-height|(min-|max-)?block-size|padding(-block|-top|-bottom)?|margin(-block|-top|-bottom)?|border(-width|-top|-bottom|-block)?(-width)?)$/
+    for (const css of [globalCss, themeCss])
+      for (const row of ['.gladoffice-svg .menu-bar', '.gladoffice-svg .gladoffice-file-row'])
+        expect(
+          rules(css)
+            .filter((rule) => rule.selectors.includes(row))
+            .flatMap((rule) => rule.declarations)
+            .filter(([name]) => geometry.test(name)),
+          row,
+        ).toEqual([])
+  })
+})
