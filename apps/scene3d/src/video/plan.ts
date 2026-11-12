@@ -16,7 +16,7 @@ export interface ExportFormat {
   extension: string
 }
 
-/** the size presets, as for a picture (their labels are the Render picture dialog's) */
+/** the size presets, as for a picture (their labels are the Render image dialog's) */
 export const VIDEO_PRESETS = [
   { id: 'hd', key: 'renderPresetHd', width: 1920, height: 1080 },
   { id: 'square', key: 'renderPresetSquare', width: 1080, height: 1080 },

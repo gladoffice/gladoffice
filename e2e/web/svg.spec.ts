@@ -108,7 +108,7 @@ test('an SVG opens in the SVG editor from Open with', async ({ page }) => {
   // accessible names, not raw text: the items also render a check mark (aria-hidden)
   const choices = code.getByRole('menuitemcheckbox')
   await expect(choices).toHaveCount(3)
-  for (const [index, name] of ['Code & Text', 'SVG', 'Picture'].entries()) {
+  for (const [index, name] of ['Code & Text', 'SVG', 'Image'].entries()) {
     await expect(choices.nth(index)).toHaveAccessibleName(name)
   }
   await expect(choices.nth(0)).toHaveAttribute('aria-checked', 'true')
@@ -125,6 +125,6 @@ test('an SVG opens in the SVG editor from Open with', async ({ page }) => {
   await expect(page.getByRole('menu', { name: 'logo.svg' }).getByRole('menuitem')).toHaveText([
     'Open with Code & Text',
     'Open with SVG',
-    'Open with Picture',
+    'Open with Image',
   ])
 })

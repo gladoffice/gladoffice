@@ -66,7 +66,7 @@ export default {
   untitled_audio: 'Âm thanh chưa đặt tên',
   label_scene3d: '3D',
   action_scene3d: 'Cảnh 3D mới',
-  description_scene3d: 'Đặt mô hình, hình khối, đèn và camera, rồi kết xuất ảnh',
+  description_scene3d: 'Đặt mô hình, hình khối, đèn và camera, rồi kết xuất hình ảnh',
   untitled_scene3d: 'Cảnh 3D chưa đặt tên',
   label_ebook: 'Sách điện tử',
   label_archive: 'Tệp nén',

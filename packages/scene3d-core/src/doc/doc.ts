@@ -336,7 +336,7 @@ export class SceneDoc {
     const ext = extension(name)
     let asset: Asset
     if (PICTURES[ext]) {
-      if (typeof createImageBitmap !== 'function') throw new Error('pictures need a browser')
+      if (typeof createImageBitmap !== 'function') throw new Error('images need a browser')
       const blob = new Blob([bytes.slice()], { type: PICTURES[ext] })
       // flipped here and not by WebGL, which cannot flip a bitmap; glTF stores it so too
       const bitmap = await createImageBitmap(blob, { imageOrientation: 'flipY' })
@@ -358,7 +358,7 @@ export class SceneDoc {
         name: name.replace(/\.[^.]+$/, ''),
         animations: bindToUuids(animations, object),
       }
-    } else throw new Error(`${name}: not a model or a picture`)
+    } else throw new Error(`${name}: not a model or an image`)
     const id = this.mintAsset()
     if (asset.kind === 'picture') asset.texture.userData.gdAsset = id
     this.assets.set(id, asset)
