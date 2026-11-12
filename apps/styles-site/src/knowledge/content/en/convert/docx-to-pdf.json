@@ -1,0 +1,112 @@
+{
+  "title": "Convert Word to PDF free, no upload, works offline | GladOffice",
+  "description": "Convert DOCX, DOC, ODT or RTF to PDF in your browser. Free, no upload, no account. Keeps page sizes, headers, tables and links, with real selectable text.",
+  "h1": "Convert Word to PDF",
+  "lead": "**Convert documents.** Turn a DOCX into a PDF that looks the same on every device, with selectable text and working links. The conversion runs in your browser; the document is never uploaded.",
+  "app": "doc",
+  "why": {
+    "h2": "Why send a PDF instead of a Word file?",
+    "text": "A Word document can look different on someone else's computer: a missing font, another version of Word, or a phone app moves lines and pages. A PDF fixes every page, so a CV, an invoice or a contract arrives exactly as you made it. PDFs also open everywhere without Word, are harder to change by accident, and are what many application forms, courts and print shops ask for.",
+    "src": ["general: PDF as a fixed-layout format, ISO 32000"]
+  },
+  "steps": [
+    {
+      "title": "Open the Document app",
+      "text": "Press **Open Document** on this page. It opens in your browser; there is nothing to install or sign up for.",
+      "src": ["docs/spec/shell.md › New links"]
+    },
+    {
+      "title": "Open your Word document",
+      "text": "Choose **File › Open**, or drop the `.docx` file onto the page. It opens laid out in pages as it will print. Make any last changes now.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+    },
+    {
+      "title": "Export as PDF",
+      "text": "Choose **File › Export PDF**. GladOffice lays out each page and writes the PDF; a 40-page document takes a few seconds on a recent computer.",
+      "src": ["docs/spec/docs-pdf-export.md › Speed"]
+    },
+    {
+      "title": "Save the PDF",
+      "text": "Pick where to save it. Your Word document stays as it was.",
+      "src": ["docs/spec/docs-pdf-export.md"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Page size and orientation**, per section: a landscape section stays landscape in the same file.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+    },
+    {
+      "text": "**Margins, columns, page colour and borders**, as laid out.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+    },
+    {
+      "text": "**Headers, footers and page numbers**, including different first and even pages.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+    },
+    {
+      "text": "**Tables, pictures, shapes and watermarks.**",
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+    },
+    {
+      "text": "**Equations**, drawn with a full math font.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages STIX Two Math"]
+    },
+    {
+      "text": "**Real text**, selectable and searchable, in the document's fonts or close equivalents (named in the export notice).",
+      "src": ["docs/spec/docs-pdf-export.md › Faces"]
+    },
+    {
+      "text": "**Web and email links** stay clickable.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages link annotations"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Artwork and shapes** are drawn into a page picture at 192 dpi under the real text: sharp on screen and in print, but not infinitely scalable.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages drawn at 192 dpi into a JPEG"]
+    },
+    {
+      "text": "**Pagination** can differ from Word: the Document app lays out the document itself, so a long document with unusual layout can break a line or a page in a different place.",
+      "src": ["docs/spec/docs-pdf-export.md Every PDF comes from the pagination preview's sheets"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Several documents into one PDF",
+      "paragraphs": [
+        "Use **Combine files** in the [PDF app](apps/pdf): add Word files, PDFs, pictures, spreadsheets and slides, put them in order, and create one PDF."
+      ],
+      "src": ["docs/spec/editors.md › PDF ribbon › Add files dialog"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is the text in the PDF selectable and searchable?",
+      "a": "Yes. Every page carries real text in the document's fonts, so you can search, select and copy it, and screen readers and search engines can read it.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages", "docs/spec/docs-pdf-export.md › Faces"]
+    },
+    {
+      "q": "Why is the PDF larger than the one Word makes?",
+      "a": "GladOffice draws each page as a high-resolution picture (192 dpi) with the real text laid over it. That keeps the page looking exactly like the layout on screen in every browser, but a page with lots of artwork takes more space than a pure vector PDF. If size matters, open the PDF in the [PDF app](apps/pdf) and use **Compress**.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages", "apps/pdf/src/locales/en.json ribbon hints Compress"]
+    },
+    {
+      "q": "Will my fonts look right?",
+      "a": "For common Microsoft fonts GladOffice uses free fonts with the same letter widths (Carlito for Calibri, for example), so lines and pages break in the same places. A font it has no copy of is replaced by a similar one, and the export tells you which. In Chrome and Edge you can let GladOffice use the fonts installed on your computer.",
+      "src": ["docs/spec/fonts.md metric-compatible Office faces", "docs/spec/docs-pdf-export.md › Faces Local Font Access"]
+    },
+    {
+      "q": "Can I convert .doc, .odt or .rtf files?",
+      "a": "Yes. Older Word files, OpenDocument text and RTF open through GladOffice's built-in office converter. It is about 35 MB and downloads the first time you open such a file (it is included in the full offline install); after that it works offline like the rest.",
+      "src": ["docs/spec/architecture.md › The converter", "docs/spec/shell.md install table"]
+    },
+    {
+      "q": "Can I put several Word files into one PDF?",
+      "a": "Yes. Open the [PDF app](apps/pdf), choose **Combine files**, add the Word documents (and any PDFs, pictures, spreadsheets or slides) in the order you want, then **Create**.",
+      "src": ["docs/spec/editors.md › PDF ribbon › Add files dialog"]
+    },
+    { "shared": "uploaded" }
+  ],
+  "related": ["convert/pdf-to-docx", "convert/xlsx-to-pdf", "convert/pptx-to-pdf", "convert/docx-to-epub", "convert/md-to-pdf", "apps/pdf"]
+}

@@ -139,7 +139,7 @@ type FaqItem = Faq | { shared: string }
 interface Section { h2: string; paragraphs?: T[]; list?: Fact[]; src?: string[] }
 
 interface AppPage extends Meta {
-  /** five format ids for the hero's fan of pages, the best known in the middle */
+  /** three to five format ids for the hero's fan of pages, the best known in the middle */
   fan: string[]
   /** rows of the "At a glance" box after the generated "Opens" and "Saves" rows */
   glance: { label: string; text: T; src: string[] }[]
@@ -228,14 +228,15 @@ page's kind or category colour (`kindTheme`), in light and dark; the bar and the
 take the daily palette.
 
 - **App** (`apps-pdf.html`, `apps-ebook.html`): breadcrumb; hero (h1, lead, "Open <App>"
-  button, fan of five format icons around the app tile; "At a glance" box with the generated
+  button, fan of three to five format icons around the app tile; "At a glance" box with the generated
   Opens and Saves rows and the page's own rows); the GladOffice line and the four promises;
   features grid; free sections; conversions (generated: every conversion page whose `app` is
   this app, as icon pairs; then the coming ones as text); privacy block; FAQ; related; end
   call with the button.
 - **Format** (`formats-epub.html`): breadcrumb; hero (icon pile, h1 the extension in capitals
   with the full name, lead, button into the first app that opens it; facts box); the
-  GladOffice line; sections; apps that open it (generated tiles with the page's line for
+  GladOffice line; sections; apps that open it (generated from `editors` and the File › Open with
+  choices, `editorChoiceFor`, the default app first; tiles with the page's line for
   each); conversions from and to it (generated from the conversion pages); comparison table;
   FAQ; related formats; end call.
 - **Conversion** (`convert-heic-to-jpg.html`, `convert-docx-to-pdf.html`): breadcrumb; hero

@@ -1,0 +1,154 @@
+{
+  "title": "Free PDF editor that works offline, no upload, no account | GladOffice",
+  "description": "Edit PDF text, fill and sign forms, merge, split, compress, recognize scanned text and convert to Word, Excel or PowerPoint. Runs in your browser.",
+  "h1": "Edit, sign and convert PDFs without uploading them",
+  "lead": "**Free PDF editor.** Change text, fill and sign forms, add comments, merge and split files, recognize scanned text and convert to Word, Excel or PowerPoint. All in your browser, on your device.",
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
+  "glance": [
+    {
+      "label": "Makes PDFs from",
+      "text": "`docx`, `xlsx`, `pptx`, `jpg`, `png`, `webp`, `html`, `md`",
+      "src": [
+        "docs/spec/editors.md › PDF ribbon › Add files dialog",
+        "apps/pdf/src/app/add-files/model.ts image"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Edit text and pictures",
+      "text": "Click into existing text and change it in place, keeping the PDF's own font where it has the letters. Move and resize pictures, or add new text anywhere.",
+      "src": [
+        "docs/spec/editors.md › PDF Browser parity",
+        "apps/pdf/src/locales/en.json ribbon hint Edit text and pictures on the page"
+      ]
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Comment and mark up",
+      "text": "Highlight, underline, strike out, pinned comments, text boxes, callouts, shapes, arrows, freehand pen and stamps such as Approved or Confidential.",
+      "src": ["apps/pdf/src/locales/en.json ribbon.review"]
+    },
+    {
+      "glyph": "signature",
+      "title": "Fill and sign",
+      "text": "Type into form fields, or anywhere on a page that has none. Draw or type your signature and place it. Add digital signatures with your own digital ID, certify a document and check existing signatures.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.protect",
+        "docs/spec/editors.md › PDF acceptance digital signatures survive save and validate"
+      ]
+    },
+    {
+      "glyph": "combine",
+      "title": "Merge and split",
+      "text": "**Combine files** makes one PDF from PDFs, pictures, Word, Excel, PowerPoint, HTML and Markdown files in the order you choose. **Split** cuts a PDF into several files; **Extract** saves chosen pages as a new one.",
+      "src": [
+        "docs/spec/editors.md › PDF ribbon › Add files dialog",
+        "apps/pdf/src/locales/en.json ribbon hints"
+      ]
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Organise pages",
+      "text": "Insert, delete, replace, rotate, crop and reverse pages; change the page size; print several pages per sheet (N-up) or cut each page into a grid.",
+      "src": ["docs/spec/editors.md › PDF ribbon › Pages"]
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Recognize scanned text (OCR)",
+      "text": "Make scans searchable and copyable. English is built in; the other 20 interface languages download from GladOffice's own site the first time you choose them.",
+      "src": ["docs/spec/editors.md › PDF OCR", "docs/spec/editors.md › Scanned PDFs"]
+    },
+    {
+      "glyph": "stamp",
+      "title": "Headers, numbers, watermarks",
+      "text": "Add headers and footers, page numbers, Bates numbering, a watermark or a background to every page or a range.",
+      "src": ["docs/spec/editors.md › PDF ribbon › Pages › Decorate"]
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Protect and redact",
+      "text": "Set or remove a password, permanently remove sensitive text or areas, and clear hidden metadata before you share.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.protect",
+        "docs/spec/editors.md › PDF Redaction removes the underlying content"
+      ]
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Make files smaller",
+      "text": "**Compress** shrinks a PDF for email. **Batch** applies page tools to many PDFs at once.",
+      "src": ["apps/pdf/src/locales/en.json ribbon hints Compress, Batch"]
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Build forms",
+      "text": "Add text fields, check boxes, radio buttons, lists, buttons and signature fields; import or export form data; flatten a filled form so it can no longer be changed.",
+      "src": ["apps/pdf/src/locales/en.json ribbon.forms", "docs/spec/editors.md › PDF Forms"]
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Navigate long documents",
+      "text": "Edit bookmarks, links and attachments; search the whole file; read two pages side by side or with a dark page background.",
+      "src": [
+        "docs/spec/editors.md › PDF ribbon › Pages › Navigation",
+        "docs/spec/editors.md › PDF status bar"
+      ]
+    },
+    {
+      "glyph": "image-down",
+      "title": "Extract",
+      "text": "Save all pictures from a PDF (skipping tiny icons and duplicates), or all its text, in one step.",
+      "src": ["docs/spec/editors.md › PDF Extract images"]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "HEIC, AVIF, TIFF and PSD pictures straight into a PDF are coming.",
+      "src": ["docs/spec/conversions.md §8"],
+      "coming": true
+    }
+  ],
+  "privacy": {
+    "h2": "Private by design",
+    "text": "Most online PDF tools upload your file to their server, process it there and send it back. GladOffice does not. The PDF app is a program your browser downloads once; after that, opening, editing, converting and recognizing text all happen on your computer or phone. Contracts, medical letters and tax forms never leave your device. There is no account, no tracking and no analytics.",
+    "src": [
+      "README.md No account, application server, advertising or analytics",
+      "AGENTS.md › No third-party requests at runtime"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Can I edit the text that is already in a PDF?",
+      "a": "Yes. Choose **Edit**, click the text and type. GladOffice keeps the PDF's own embedded font when that font contains the letters you typed; otherwise it uses a matching font. Pictures on the page can be moved and resized in the same mode.",
+      "src": ["docs/spec/editors.md › PDF Browser parity"]
+    },
+    {
+      "q": "Can it edit a scanned PDF?",
+      "a": "A scan is a picture of a page, so there is no text to edit at first. GladOffice notices scanned PDFs and offers **Recognize text**, which adds a searchable, copyable text layer. When you convert a scanned PDF to Word or PowerPoint, the text is recognized automatically.",
+      "src": ["docs/spec/editors.md › Scanned PDFs", "docs/spec/pdf-office-ocr.md"]
+    },
+    {
+      "q": "Is redaction safe?",
+      "a": "Yes. Redaction removes the text and pictures underneath the black box from the file itself, not just covers them. You can check by searching the saved PDF for the removed words. **Remove metadata** clears the author and other hidden document details.",
+      "src": [
+        "docs/spec/editors.md › PDF acceptance redaction removes content",
+        "apps/pdf/src/locales/en.json ribbon.protect"
+      ]
+    },
+    {
+      "q": "Does it open password-protected PDFs?",
+      "a": "Yes, after you type the password. The password stays on the file when you save, and you can add, change or remove a password under **Protect**.",
+      "src": ["docs/spec/editors.md › PDF acceptance", "apps/pdf/src/locales/en.json ribbon.protect"]
+    },
+    {
+      "q": "How good is the conversion to Word?",
+      "a": "Good for most text documents: paragraphs, headings, tables and pictures come across as editable content. PDFs are not built for editing, so complex layouts (magazines, forms with many boxes) may need some tidying in Word. The converter assumes common Windows and macOS fonts, since a browser cannot read the fonts installed on your computer.",
+      "src": ["docs/spec/editors.md › PDF Conversion in the browser"]
+    },
+    { "shared": "offline" },
+    { "shared": "free" }
+  ],
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
+}
