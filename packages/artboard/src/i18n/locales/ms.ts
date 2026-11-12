@@ -2550,4 +2550,6 @@ export default {
     'Muzik bermula bersama halaman dalam “Bentang” dan dalam laman yang dieksport.',
   'Rendering…': 'Merender…',
   'The music could not be added.': 'Muzik tidak dapat ditambah.',
+  'Handouts (Word)': 'Handouts (Word)',
+  'Slides with their notes': 'Slides with their notes',
 } satisfies Record<MessageKey, string>

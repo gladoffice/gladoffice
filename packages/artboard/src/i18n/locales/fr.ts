@@ -2567,4 +2567,6 @@ export default {
     'La musique démarre avec la page dans « Présenter » et sur le site exporté.',
   'Rendering…': 'Rendu en cours…',
   'The music could not be added.': 'Impossible d’ajouter la musique.',
+  'Handouts (Word)': 'Handouts (Word)',
+  'Slides with their notes': 'Slides with their notes',
 } satisfies Record<MessageKey, string>

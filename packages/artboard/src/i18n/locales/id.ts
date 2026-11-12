@@ -2545,4 +2545,6 @@ export default {
     'Musik mulai diputar bersama halaman di “Presentasikan” dan di situs yang diekspor.',
   'Rendering…': 'Merender…',
   'The music could not be added.': 'Musik tidak dapat ditambahkan.',
+  'Handouts (Word)': 'Handouts (Word)',
+  'Slides with their notes': 'Slides with their notes',
 } satisfies Record<MessageKey, string>

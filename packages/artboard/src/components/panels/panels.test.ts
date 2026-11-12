@@ -553,7 +553,9 @@ describe('design panels', () => {
     buttons()
       .find((b) => b.textContent?.trim() === 'Export')!
       .click()
-    await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(3), { timeout: 3000 })
+    // every page in one ZIP (docs/spec/conversions.md, All pages as one ZIP)
+    await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1), { timeout: 3000 })
+    expect((exportFile.mock.calls[0]![0] as { name: string }).name).toMatch(/-png\.zip$/)
     expect(rasterized.fonts).toHaveLength(3)
     expect(rasterized.fonts[0]).toBeTypeOf('function')
     expect(new Set(rasterized.fonts).size).toBe(1)

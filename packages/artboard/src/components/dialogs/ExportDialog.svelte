@@ -11,6 +11,7 @@
     Film,
     Image,
     ImagePlay,
+    NotebookText,
     PenTool,
     Presentation,
     Sparkles,
@@ -34,7 +35,8 @@
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'
 
-  type Format = 'pptx' | 'png' | 'jpeg' | 'pdf' | 'video' | 'gif' | 'html' | 'svg' | 'gladoffice'
+  type Format =
+    'pptx' | 'handouts' | 'png' | 'jpeg' | 'pdf' | 'video' | 'gif' | 'html' | 'svg' | 'gladoffice'
   type Scale = '1' | '2' | '3'
   type Range = 'current' | 'all'
 
@@ -107,15 +109,25 @@
   const shown = $derived(
     moving ? FORMATS : FORMATS.filter((f) => f.id !== 'video' && f.id !== 'gif'),
   )
-  // a deck exports to PowerPoint first, when the host can write it
+  // a deck exports to PowerPoint first, when the host can write it, then handouts
   const formats = $derived(
-    config.toPptx && resolveKind(doc) === 'deck'
+    resolveKind(doc) === 'deck'
       ? [
+          ...(config.toPptx
+            ? [
+                {
+                  id: 'pptx' as const,
+                  title: 'PowerPoint',
+                  caption: 'Editable slides (.pptx)',
+                  icon: Presentation,
+                },
+              ]
+            : []),
           {
-            id: 'pptx' as const,
-            title: 'PowerPoint',
-            caption: 'Editable slides (.pptx)',
-            icon: Presentation,
+            id: 'handouts' as const,
+            title: 'Handouts (Word)',
+            caption: 'Slides with their notes',
+            icon: NotebookText,
           },
           ...shown,
         ]
@@ -255,7 +267,8 @@
     let notice = ''
     const onMissingFonts = (families: string[]) => (missingFonts = families)
     try {
-      if (['pdf', 'png', 'jpeg'].includes(format) && !(await confirmExportFonts(doc))) return
+      if (['pdf', 'png', 'jpeg', 'handouts'].includes(format) && !(await confirmExportFonts(doc)))
+        return
       const name = safeFileName(doc.name)
       const pageIndex = editor.pageIndex
       if (format === 'pptx') {
@@ -269,6 +282,15 @@
         )
         if (saved && skipped)
           toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
+      } else if (format === 'handouts') {
+        // the Word writer loads on this export (docs/spec/conversions.md, Handouts)
+        const { exportHandouts } = await import('../../export/handouts')
+        const blob = await exportHandouts(doc, {
+          label: (n) => t('Slide {n}', { n }),
+          onProgress: (done, total) =>
+            (progress = t('Exporting page {n}/{total}…', { n: done, total })),
+        })
+        saved = await save(blob, `${name}-handouts.docx`)
       } else if (format === 'html') {
         const output = htmlChoice
         const selectedKind = kind
@@ -565,7 +587,7 @@
     </div>
   {/if}
 
-  {#if format !== 'gladoffice' && format !== 'html' && format !== 'svg' && !animated}
+  {#if !['gladoffice', 'html', 'svg', 'handouts'].includes(format) && !animated}
     <div class="mt-4 {ROW}">
       <span class={LABEL}>{t('Quality')}</span>
       <Segmented
@@ -615,7 +637,7 @@
     </label>
   {/if}
 
-  {#if format !== 'gladoffice' && format !== 'html' && multiPage}
+  {#if !['gladoffice', 'html', 'handouts'].includes(format) && multiPage}
     <div class="mt-3 {ROW}">
       <span class={LABEL}>{t('Pages')}</span>
       <Segmented

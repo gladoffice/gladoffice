@@ -2478,4 +2478,6 @@ export default {
     'เพลงจะเริ่มเล่นพร้อมกับหน้าใน “นำเสนอ” และในเว็บไซต์ที่ส่งออก',
   'Rendering…': 'กำลังเรนเดอร์…',
   'The music could not be added.': 'ไม่สามารถเพิ่มเพลงได้',
+  'Handouts (Word)': 'Handouts (Word)',
+  'Slides with their notes': 'Slides with their notes',
 } satisfies Record<MessageKey, string>

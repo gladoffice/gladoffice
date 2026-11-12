@@ -2510,4 +2510,6 @@ export default {
     '음악은 “발표”와 내보낸 사이트에서 페이지와 함께 시작됩니다.',
   'Rendering…': '렌더링 중…',
   'The music could not be added.': '음악을 추가할 수 없습니다.',
+  'Handouts (Word)': 'Handouts (Word)',
+  'Slides with their notes': 'Slides with their notes',
 } satisfies Record<MessageKey, string>

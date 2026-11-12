@@ -6,7 +6,9 @@ import { pictureName, zipPictures } from './images'
 
 describe('PNG and JPG export of several pages', () => {
   it('several pages export as one ZIP of numbered pictures', async () => {
-    const pictures = [1, 2, 3].map((n) => new Blob([new Uint8Array([n, n, n])], { type: 'image/png' }))
+    const pictures = [1, 2, 3].map(
+      (n) => new Blob([new Uint8Array([n, n, n])], { type: 'image/png' }),
+    )
     const zip = await zipPictures('Deck', 'png', pictures)
     expect(zip.type).toBe('application/zip')
     const files = unzipSync(new Uint8Array(await zip.arrayBuffer()))

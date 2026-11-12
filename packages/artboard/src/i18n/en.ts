@@ -2537,6 +2537,8 @@ export const en = {
     'The music starts with the page in Present and in the exported site.',
   'Rendering…': 'Rendering…',
   'The music could not be added.': 'The music could not be added.',
+  'Handouts (Word)': 'Handouts (Word)',
+  'Slides with their notes': 'Slides with their notes',
 }
 
 export type MessageKey = keyof typeof en

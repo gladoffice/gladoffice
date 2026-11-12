@@ -2458,4 +2458,6 @@ export default {
     'המוזיקה מתחילה עם העמוד ב״הצגה״ ובאתר המיוצא.',
   'Rendering…': 'מעבד…',
   'The music could not be added.': 'לא ניתן להוסיף את המוזיקה.',
+  'Handouts (Word)': 'Handouts (Word)',
+  'Slides with their notes': 'Slides with their notes',
 } satisfies Record<MessageKey, string>

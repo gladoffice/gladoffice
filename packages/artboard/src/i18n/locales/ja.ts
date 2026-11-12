@@ -2511,4 +2511,6 @@ export default {
     'BGMは、「プレゼン」とエクスポートしたサイトで、ページと同時に再生が始まります。',
   'Rendering…': 'レンダリング中…',
   'The music could not be added.': '音楽を追加できませんでした。',
+  'Handouts (Word)': 'Handouts (Word)',
+  'Slides with their notes': 'Slides with their notes',
 } satisfies Record<MessageKey, string>

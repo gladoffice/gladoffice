@@ -63,7 +63,11 @@ export function pictureName(name: string, ext: string, index: number, count: num
  * Several pages' pictures as one ZIP (docs/spec/conversions.md, All pages as one ZIP).
  * Stored, not deflated: PNG and JPG are compressed already. fflate loads on the export.
  */
-export async function zipPictures(name: string, ext: 'png' | 'jpg', pictures: Blob[]): Promise<Blob> {
+export async function zipPictures(
+  name: string,
+  ext: 'png' | 'jpg',
+  pictures: Blob[],
+): Promise<Blob> {
   const { zipSync } = await import('fflate')
   const files: Record<string, Uint8Array> = {}
   for (const [i, picture] of pictures.entries())

@@ -1,0 +1,113 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Handouts (Word) from the Slides Export dialog (docs/spec/conversions.md, 7. Slides and
+ * Design): a two-column table with one row per slide, the slide's number and thumbnail on
+ * the left and its speaker notes on the right. Written with docx-engine's own save path
+ * (a blank document, then a heading and a table whose pictures it embeds); loaded only
+ * on this export.
+ */
+import type { CellBorder, SaveBlock, TableCell, TableParagraph } from '@gladoffice/docx-engine'
+import type { ArtboardDocument, Page } from '../types'
+import { pageHeight } from '../utils/pages'
+
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+/** the thumbnail's width in pixels */
+const THUMBNAIL_PX = 960
+/** the thumbnail's width on paper (px at 96 to the inch): three inches, half a Letter or A4 column */
+const SHOWN_PX = 288
+const RULE: CellBorder = { style: 'single', szEighths: 4, color: 'BFBFBF' }
+
+/** One page's picture: `scale` device px per page px. */
+export type RenderPage = (page: Page, width: number, height: number, scale: number) => Promise<Blob>
+
+export interface HandoutsOptions {
+  /** the slide number's label, in the UI language ("Slide 3") */
+  label: (n: number) => string
+  onProgress?: (done: number, total: number) => void
+  /** draws a page; default: the editor's own renderer (`rasterizePage`) */
+  render?: RenderPage
+}
+
+/** The deck's handouts as a Word file. */
+export async function exportHandouts(doc: ArtboardDocument, opts: HandoutsOptions): Promise<Blob> {
+  const render = opts.render ?? (await defaultRender())
+  const scale = THUMBNAIL_PX / doc.width
+  const rows: TableCell[][] = []
+  for (const [i, page] of doc.pages.entries()) {
+    const height = pageHeight(doc, page)
+    const png = await render(page, doc.width, height, scale)
+    const shown = { widthPx: SHOWN_PX, heightPx: Math.round((SHOWN_PX * height) / doc.width) }
+    rows.push([
+      slideCell(opts.label(i + 1), new Uint8Array(await png.arrayBuffer()), shown),
+      notesCell(page.notes),
+    ])
+    opts.onProgress?.(i + 1, doc.pages.length)
+  }
+  const { buildBlankDocx, parseDocx, saveDocx } = await import('@gladoffice/docx-engine')
+  const blocks: SaveBlock[] = [
+    { kind: 'generated', block: { type: 'heading', level: 1, runs: [{ text: doc.name }] } },
+    {
+      kind: 'table',
+      table: {
+        rows,
+        colWidthsPct: [50, 50],
+        widthPct: 100,
+        borders: { top: RULE, left: RULE, bottom: RULE, right: RULE, insideH: RULE, insideV: RULE },
+      },
+    },
+  ]
+  const bytes = await saveDocx(await parseDocx(await buildBlankDocx()), blocks, {})
+  return new Blob([bytes as BlobPart], { type: DOCX_MIME })
+}
+
+async function defaultRender(): Promise<RenderPage> {
+  const { pictureFonts, rasterizePage } = await import('./rasterize')
+  // one set of picture fonts for every page: each font file is fetched once
+  const fonts = pictureFonts()
+  return (page, width, height, scale) =>
+    rasterizePage(page, width, height, { scale, format: 'png', fonts })
+}
+
+function cell(paragraphs: TableParagraph[]): TableCell {
+  return {
+    paras: paragraphs.map((p) => p.runs.map((r) => r.text).join('')),
+    richParas: paragraphs,
+    vAlign: 'top',
+  }
+}
+
+/** the slide's number above its picture */
+function slideCell(
+  label: string,
+  png: Uint8Array,
+  size: { widthPx: number; heightPx: number },
+): TableCell {
+  return cell([
+    { runs: [{ text: label, bold: true }] },
+    {
+      runs: [
+        {
+          text: '',
+          image: {
+            dataUrl: '',
+            xml: '',
+            newImage: { base64: toBase64(png), mime: 'image/png', altText: label, ...size },
+          },
+        },
+      ],
+    },
+  ])
+}
+
+/** the notes, a paragraph a line */
+function notesCell(notes: string | undefined): TableCell {
+  const lines = (notes ?? '').split(/\r?\n/)
+  return cell(lines.map((text) => ({ runs: text ? [{ text }] : [] })))
+}
+
+function toBase64(bytes: Uint8Array): string {
+  let binary = ''
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(binary)
+}
