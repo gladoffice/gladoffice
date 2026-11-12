@@ -271,9 +271,9 @@ describe('3D editor', () => {
     expect(doc.describe()[0]!.material!.metalness).toBe(0)
     // with nothing selected: Scene
     FakeView.last!.nextPick = null
-    const viewport = host.querySelector<HTMLElement>('.s3-viewport')!
-    viewport.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }))
-    viewport.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }))
+    const view = host.querySelector<HTMLElement>('.s3-viewport canvas')!
+    view.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }))
+    view.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }))
     flushSync()
     expect([...host.querySelectorAll('.s3-props h3')].map((h) => h.textContent)).toEqual(['Scene'])
   })
