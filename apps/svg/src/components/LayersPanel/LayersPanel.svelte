@@ -12,7 +12,9 @@
     groupSelection,
     ungroupSelection,
   } from '../../store/editor-actions'
+  import { setNodesBone } from '../../store/bone-actions'
   import { ReorderCommand } from '../../store/structure-commands'
+  import { boneEntries, indentedName } from '../BonesPanel/tree'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
 
   interface DropTarget {
@@ -57,11 +59,16 @@
   let draggedId = $state<NodeId | null>(null)
   let dropTarget = $state<DropTarget | null>(null)
   const contextNode = $derived(contextMenu ? project.nodes[contextMenu.nodeId] : null)
+  const bones = $derived(boneEntries(project))
+  let boneSubmenuOpen = $state(false)
 
   $effect(() => {
     if (!contextMenu) return
     return on(window, 'pointerdown', (event) => {
-      if (!contextMenuElement?.contains(event.target as Node)) contextMenu = null
+      if (!contextMenuElement?.contains(event.target as Node)) {
+        contextMenu = null
+        boneSubmenuOpen = false
+      }
     })
   })
 
@@ -116,6 +123,7 @@
   function runFromMenu(action: () => void) {
     action()
     contextMenu = null
+    boneSubmenuOpen = false
   }
 </script>
 
@@ -124,6 +132,7 @@
   {#if node && !ancestors.has(id)}
     {@const isCollapsed = collapsed.has(id)}
     {@const drop = dropTarget?.nodeId === id ? dropTarget.position : null}
+    {@const attachedBone = node.boneId ? project.bones?.[node.boneId] : undefined}
     <div class="layer-branch">
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div
@@ -132,6 +141,7 @@
           selectedIds.includes(id) && 'is-selected',
           drop && `is-drop-${drop}`,
           draggedId === id && 'is-dragging',
+          attachedBone && 'is-attached',
         ]}
         style:--svg-layer-depth={depth}
         draggable={renaming?.id !== id}
@@ -190,6 +200,14 @@
           <!-- Foreign layers show the preserved tag so they stay identifiable. -->
           <span class="layer-name" title={node.type === 'foreign' ? node.tag : undefined}
             >{node.name}</span
+          >
+        {/if}
+        {#if attachedBone}
+          <span
+            class="layer-bone"
+            role="img"
+            aria-label={t('bones.attachedTo', { name: attachedBone.name })}
+            title={attachedBone.name}><Icon name="bone" /></span
           >
         {/if}
         <button
@@ -296,6 +314,48 @@
         disabled={contextNode.type !== 'group' &&
           !selectedIds.some((id) => project.nodes[id]?.type === 'group')}
         onclick={() => runFromMenu(() => ungroupSelection(editor))}>{t('menu.edit.ungroup')}</button
+      >
+      <div role="separator"></div>
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div
+        class="layer-submenu-wrap"
+        onpointerenter={() => {
+          if (bones.length > 0) boneSubmenuOpen = true
+        }}
+      >
+        <button
+          type="button"
+          role="menuitem"
+          aria-haspopup="menu"
+          aria-expanded={boneSubmenuOpen}
+          disabled={bones.length === 0}
+          onclick={() => {
+            boneSubmenuOpen = true
+          }}><span>{t('bones.attachTo')}</span><Icon name="chevronRight" /></button
+        >
+        {#if boneSubmenuOpen}
+          <div
+            class="layer-context-menu layer-bone-submenu"
+            role="menu"
+            aria-label={t('bones.attachTo')}
+          >
+            {#each bones as entry (entry.bone.id)}
+              <button
+                type="button"
+                role="menuitem"
+                onclick={() => runFromMenu(() => setNodesBone(editor, selectedIds, entry.bone.id))}
+                >{indentedName(entry)}</button
+              >
+            {/each}
+          </div>
+        {/if}
+      </div>
+      <button
+        type="button"
+        role="menuitem"
+        disabled={!selectedIds.some((id) => project.nodes[id]?.boneId)}
+        onclick={() => runFromMenu(() => setNodesBone(editor, selectedIds, null))}
+        >{t('bones.detach')}</button
       >
     </div>
   {/if}
