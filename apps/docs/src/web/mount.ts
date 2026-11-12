@@ -93,6 +93,7 @@ import '@gladoffice/ui/dropdown.css'
 import '@gladoffice/ui/ribbon-collapse.css'
 import '@gladoffice/ui/ai-panel-prefs.css'
 import '@gladoffice/ui/image-viewer.css'
+import { linkHost } from '../web-svelte/link-host'
 import '../renderer/styles.css'
 import '../renderer/fonts/fonts.css'
 import './browser.css'
@@ -128,6 +129,11 @@ export async function mountEditor(
       : error
   let disposed = false
   const cleanups: Array<() => void> = []
+  // the shell's linked tabs (docs/spec/picture-editor.md, Linked tab)
+  linkHost.openLinked = context.openLinked
+  cleanups.push(() => {
+    if (linkHost.openLinked === context.openLinked) linkHost.openLinked = undefined
+  })
   let agent: ReturnType<typeof createDocsAgentMount>
   const dispose = () => {
     if (disposed) return

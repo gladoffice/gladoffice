@@ -553,6 +553,15 @@ export const hi = {
   appTsvExportedActiveOnly:
     'TSV फ़ाइलों में केवल एक शीट होती है — सक्रिय शीट “{name}” को {path} पर निर्यात किया गया।',
   appTsvExportFailed: 'TSV निर्यात नहीं किया जा सका।',
+  appJsonNotTable: 'This JSON is not a table.',
+  appJsonExportNeedsFullLoad:
+    'JSON export needs the fully loaded workbook — wait for loading to finish.',
+  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+  appHtmlExportNeedsFullLoad:
+    'HTML export needs the fully loaded workbook — wait for loading to finish.',
+  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
+  appHtmlExportCanceled: 'HTML export canceled.',
+  appHtmlExportFailed: 'Unable to export the HTML.',
   appFilterSnapshotFailed: 'फ़िल्टर की स्थिति का स्नैपशॉट नहीं लिया जा सका।',
   appColorFiltersUnsaveable:
     'रंग फ़िल्टर अभी XLSX के रूप में सहेजे नहीं जा सकते — सहेजने से पहले उन्हें साफ़ करें।',
@@ -1230,6 +1239,7 @@ export const hi = {
   appMenuExportPdf: 'PDF निर्यात करें…',
   appMenuExportCsv: 'CSV निर्यात करें…',
   appMenuExportTsv: 'TSV निर्यात करें…',
+  appMenuExportHtml: 'Export HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',
@@ -1244,4 +1254,7 @@ export const hi = {
   appSheetTabs: 'शीट टैब',
   appCopyErrorDetails: 'त्रुटि का विवरण कॉपी करें',
   appRemotePictureNotLoaded: 'रिमोट चित्र लोड नहीं हुआ',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>

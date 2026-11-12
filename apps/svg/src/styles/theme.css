@@ -1,0 +1,74 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SVG editor tokens. Chrome colours come from the suite tokens in
+   packages/ui/src/tokens.css and the shell's brand accent (--accent), which follow
+   <html data-theme> (light, dark, or the system when unset). The --svg-* names below
+   are this editor's own: aliases onto those tokens, the animation amber, and the
+   document colours (page, handles, picker ramps) that stay the same in both themes. */
+.gladoffice-svg {
+  /* Type */
+  --svg-ui-sans: var(--font-ui);
+  --svg-ui-mono: var(--font-ui);
+  --svg-code-font: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Chrome, mapped onto the suite tokens */
+  --svg-bg-0: var(--surface-subtle);
+  --svg-bg-1: var(--surface);
+  --svg-bg-2: var(--hover);
+  --svg-bg-3: var(--active-bg);
+  --svg-canvas: var(--canvas);
+  --svg-line: var(--border);
+  --svg-line-2: var(--border-strong);
+  --svg-fg-0: var(--text);
+  --svg-fg-1: var(--text-secondary);
+  --svg-fg-2: var(--text-tertiary);
+  --svg-blue: var(--accent);
+  --svg-blue-soft: var(--accent-soft);
+  --svg-red: var(--danger);
+  --svg-green: var(--success);
+  --svg-on-accent: #ffffff;
+
+  /* Animation: amber means "animated / keyframe" */
+  --svg-amber: #b45309;
+  --svg-amber-soft: color-mix(in srgb, var(--svg-amber) 14%, transparent);
+
+  /* Canvas overlays and document colours: identical in both themes */
+  --svg-select: #3276cd;
+  --svg-page: #ffffff;
+  --svg-handle: #ffffff;
+  --svg-shadow: #1f232d;
+  --svg-none-slash: #f25585;
+  --svg-text-edit-ink: #172033;
+  --svg-text-edit-bg: rgb(255 255 255 / 94%);
+  --svg-thumb: #ffffff;
+  --svg-thumb-ring: rgb(0 0 0 / 60%);
+  --svg-ramp-black: #000000;
+  --svg-ramp-white: #ffffff;
+  --svg-hue-ramp: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  --svg-checker-dark: #c9ced6;
+  --svg-checker-light: #ffffff;
+
+  /* Layout: bar and control sizes are the suite's (Code & Text); panels as Design */
+  --svg-top-height: var(--toolbar-height);
+  --svg-tool-rail-width: 40px;
+  --svg-inspector-width: 300px;
+  --svg-timeline-height: 292px;
+  --svg-timeline-label-width: 264px;
+  --svg-timeline-row-height: var(--control-height);
+  --svg-timeline-ruler-height: 24px;
+
+  /* Compatibility aliases for established component selectors. */
+  --svg-text-0: var(--svg-fg-0);
+  --svg-text-1: var(--svg-fg-1);
+  --svg-text-2: var(--svg-fg-2);
+  --svg-border: var(--svg-line);
+  --svg-accent: var(--svg-blue);
+  --svg-danger: var(--svg-red);
+  --svg-success: var(--svg-green);
+}
+
+/* Dark: setTheme mirrors the shell's effective theme onto the editor root. */
+.gladoffice-svg[data-theme='dark'] {
+  --svg-on-accent: #1e1e1e;
+  --svg-amber: #f5b740;
+  --svg-shadow: #000000;
+}

@@ -927,4 +927,6 @@ export const vi = {
   ribbonSelectCell: 'Chọn ô',
   ribbonRowHeightIs: 'Chiều cao hàng là',
   ribbonReadOnlyEdit: 'Tài liệu ở chế độ chỉ đọc; không thể thay đổi bảng',
+  ribbonEditPictureInTab: 'Edit picture in a new tab',
+  ribbonOpenInNewTab: 'Open in a new tab',
 } satisfies Record<keyof typeof zh, string>

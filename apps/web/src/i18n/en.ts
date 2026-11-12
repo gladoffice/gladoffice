@@ -117,6 +117,7 @@ export const en = {
   saveFormat_txt: 'Plain Text (.txt)',
   saveFormat_md: 'Markdown (.md)',
   saveFormat_html: 'Web Page (.html)',
+  saveFormat_json: 'JSON (.json)',
   saveFormat_pptx: 'PowerPoint Presentation (.pptx)',
   saveFormat_ppt: 'PowerPoint 97–2003 Presentation (.ppt)',
   saveFormat_odp: 'OpenDocument Presentation (.odp)',
@@ -467,6 +468,16 @@ export const en = {
   saveFormat_tiff: 'TIFF Picture (.tif)',
   saveFormat_psd: 'Photoshop Picture with Layers (.psd)',
   saveFormat_gif: 'GIF Picture, Layers as Frames (.gif)',
+  linkedTitle: '{document} – {name}',
+  linkedTo: 'Linked to {document}',
+  linkedPictureUpdated: 'Picture updated from its editing tab',
+  linkedMusicUpdated: 'Music updated from its editing tab',
+  linkedPictureGone: 'The picture is no longer in {document}',
+  linkedMusicGone: 'The music is no longer in {document}',
+  linkedHostClosed: '{document} was closed: Save will ask for a file',
+  linkedCloseHost: '{name} has changes that are not saved into {document}.',
+  linkedCloseAnyway: 'Close anyway',
+  linkedUndo: 'Undo',
 }
 
 export type ShellKey = keyof typeof en

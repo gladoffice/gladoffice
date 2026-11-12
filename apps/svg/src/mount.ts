@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: Apache-2.0
+import { mount, unmount } from 'svelte'
+import {
+  decodeText,
+  isPlatformCancellation,
+  type EditorContext,
+  type EditorHandle,
+  type OfficeFile,
+} from '@gladoffice/platform'
+import App from './App.svelte'
+import { serializeSvgFile } from './io/svg-file'
+import { createBlankProject } from './model/factories'
+import { Editor } from './store/editor.svelte'
+import { enterMode } from './store/mode'
+import { importLottieDocument, openSvgText } from './utils/file-operations'
+import './styles/theme.css'
+import './styles/global.css'
+
+const newFileName = 'Untitled.svg'
+const SVG_MIME = 'image/svg+xml'
+
+function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
+  if (left === right) return true
+  if (left.byteLength !== right.byteLength) return false
+  return left.every((byte, index) => byte === right[index])
+}
+
+/** The SVG editor, mounted directly in the shell page; one editor state per tab. */
+export async function mountEditor(
+  container: HTMLElement,
+  context: EditorContext,
+): Promise<EditorHandle> {
+  // what is on disk: replaced by each save, which may also rename the file
+  let original = context.file
+  let name = original?.name ?? newFileName
+  // an untitled file keeps one id, so each capture replaces the same recovery copy
+  const untitledId = crypto.randomUUID()
+
+  const editor = new Editor({
+    keyTarget: container,
+    host: {
+      request: (command) => context.request?.(command),
+      exportFile: (file) =>
+        context.exportFile({
+          id: crypto.randomUUID(),
+          name: file.name,
+          bytes: file.bytes,
+          mimeType: file.mimeType,
+          lastModified: Date.now(),
+        }),
+      ...(context.openNew
+        ? {
+            openNew: (file: { name: string; bytes: Uint8Array; mimeType: string }) =>
+              context.openNew!({
+                id: crypto.randomUUID(),
+                name: file.name,
+                bytes: file.bytes,
+                mimeType: file.mimeType,
+                lastModified: Date.now(),
+              }),
+          }
+        : {}),
+      async pickFile(accept) {
+        try {
+          const [picked] = await context.platform.files.open({ accept, record: false })
+          return picked ? { name: picked.name, bytes: picked.bytes } : null
+        } catch (error) {
+          if (isPlatformCancellation(error)) return null
+          throw error
+        }
+      },
+    },
+  })
+  await editor.setLang(context.lang)
+
+  if (original) {
+    const decoded = decodeText(original.bytes)
+    if (!decoded) throw new Error(editor.t('toast.openFailed'))
+    openSvgText(editor, decoded.text, name)
+  } else {
+    // A new document: a blank artboard, ready to draw on.
+    editor.document.replaceProject(createBlankProject(), true)
+    enterMode(editor, 'design')
+  }
+  editor.document.onDirty = (dirty) => context.onDirty(dirty)
+
+  const app = mount(App, {
+    target: container,
+    props: { editor, onImportLottie: () => void importLottieDocument(editor) },
+  })
+  context.onTitle(name)
+
+  // The bytes the last save produced, and the revision they hold.
+  let captured: { bytes: Uint8Array; revision: number } | null = null
+
+  return {
+    async save(options?: { background?: boolean }): Promise<OfficeFile> {
+      // An unedited file goes back byte for byte.
+      if (original && !editor.document.isDirty()) return original
+      const bytes = new TextEncoder().encode(serializeSvgFile(editor.document.project))
+      // A recovery capture is no save: it must not replace the receipt of a pending one.
+      if (!options?.background) captured = { bytes, revision: editor.document.historyRevision }
+      return {
+        id: original?.id ?? untitledId,
+        name,
+        bytes,
+        mimeType: SVG_MIME,
+        lastModified: Date.now(),
+      }
+    },
+    saved(file: OfficeFile) {
+      original = file
+      name = file.name
+      // Edits made while the shell wrote the file are not in it: they stay dirty.
+      if (captured && sameBytes(captured.bytes, file.bytes))
+        editor.document.markSaved(captured.revision)
+      captured = null
+    },
+    focus() {
+      container.querySelector<HTMLElement>('.canvas-viewport')?.focus({ preventScroll: true })
+    },
+    setLang(lang: string) {
+      void editor.setLang(lang)
+    },
+    setTheme(theme: 'light' | 'dark') {
+      editor.theme = theme
+    },
+    // No AI features yet.
+    setAi() {},
+    dispose() {
+      editor.document.onDirty = null
+      void unmount(app)
+    },
+  }
+}

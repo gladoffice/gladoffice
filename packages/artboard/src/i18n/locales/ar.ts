@@ -2478,4 +2478,6 @@ export default {
     'تبدأ الموسيقى مع الصفحة في «عرض تقديمي» وفي الموقع المُصدَّر.',
   'Rendering…': 'جارٍ توليد الصوت…',
   'The music could not be added.': 'تعذرت إضافة الموسيقى.',
+  'Edit picture in a new tab': 'Edit picture in a new tab',
+  'Edit in the Music editor': 'Edit in the Music editor',
 } satisfies Record<MessageKey, string>

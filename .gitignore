@@ -73,6 +73,7 @@ packages/templates/.render/
 # (docs/spec/i18n.md → Traditional Chinese)
 /apps/code/src/i18n/zh-TW.ts
 /apps/music/src/i18n/zh-TW.ts
+/apps/svg/src/i18n/zh-TW.ts
 /packages/music-library/src/i18n/zh-TW.ts
 /apps/pdf/src/locales/zh-TW.json
 /apps/sheets/src/chrome/i18n/zh-TW.ts

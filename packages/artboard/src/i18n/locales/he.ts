@@ -2464,4 +2464,6 @@ export default {
     'המוזיקה מתחילה עם העמוד ב״הצגה״ ובאתר המיוצא.',
   'Rendering…': 'מעבד…',
   'The music could not be added.': 'לא ניתן להוסיף את המוזיקה.',
+  'Edit picture in a new tab': 'Edit picture in a new tab',
+  'Edit in the Music editor': 'Edit in the Music editor',
 } satisfies Record<MessageKey, string>

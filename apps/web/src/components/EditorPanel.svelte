@@ -76,6 +76,12 @@
     <ImportStrip {tab} />
   {/if}
   <EditorChoiceStrip {tab} />
+  {#if tab.link}
+    <!-- loaded with the first linked tab (docs/spec/shell.md, Linked tabs) -->
+    {#await import('./LinkedChip.svelte') then chip}
+      <chip.default {tab} />
+    {/await}
+  {/if}
   {#if load}
     <div class="editor-page" data-editor-kind={tab.kind} bind:this={page}></div>
   {:else}

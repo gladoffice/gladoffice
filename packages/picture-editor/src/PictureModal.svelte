@@ -17,10 +17,13 @@
     src,
     lang,
     onDone,
+    openInTab,
   }: {
     src: string | Blob
     lang: () => string
     onDone: (result: PictureEditorResult | null) => void
+    /** the host's label for Open in a new tab; no button without it */
+    openInTab?: string
   } = $props()
 
   const code = $derived(uiLang(lang()))
@@ -70,7 +73,8 @@
     done = true
     onDone(result)
   }
-  async function apply() {
+  /** Apply, or Open in a new tab (`newTab`) with the changes made here (Linked tab) */
+  async function apply(newTab = false) {
     if (!doc) return
     editor?.finishPending()
     // the text box commits asynchronously (it waits for its font)
@@ -78,7 +82,12 @@
     const flat = doc.flatten()
     const jpeg = type === 'image/jpeg' && !hasTransparency(flat)
     const blob = await encode(flat, jpeg ? 'image/jpeg' : 'image/png')
-    finish({ blob, width: flat.width, height: flat.height })
+    finish({
+      blob,
+      width: flat.width,
+      height: flat.height,
+      ...(newTab ? { newTab, unsaved: doc.dirty } : {}),
+    })
   }
   const cancel = () => finish(null)
 
@@ -118,8 +127,9 @@
       <button type="button" class="pe-icon" aria-label={t('undo')} title={t('undo')} disabled={!canUndo} onclick={() => editor?.undo()} data-pe-undo><Icon icon={Undo2} size={16} /></button>
       <button type="button" class="pe-icon" aria-label={t('redo')} title={t('redo')} disabled={!canRedo} onclick={() => editor?.redo()} data-pe-redo><Icon icon={Redo2} size={16} /></button>
       <span class="pe-gap"></span>
+      {#if openInTab}<button type="button" class="pe-secondary" onclick={() => apply(true)} disabled={!doc} data-pe-new-tab>{openInTab}</button>{/if}
       <button type="button" class="pe-secondary" onclick={cancel} data-pe-cancel>{t('cancel')}</button>
-      <button type="button" class="pe-primary" onclick={apply} disabled={!doc} data-pe-apply>{t('apply')}</button>
+      <button type="button" class="pe-primary" onclick={() => apply()} disabled={!doc} data-pe-apply>{t('apply')}</button>
       <button type="button" class="pe-icon" aria-label={t('close')} title={t('close')} onclick={cancel}><Icon icon={X} size={16} /></button>
     </div>
   {/snippet}
@@ -195,7 +205,7 @@
     background: none;
     color: var(--color-text-primary);
   }
-  .pe-secondary:hover {
+  .pe-secondary:hover:not(:disabled) {
     background: var(--bg-hover);
   }
   .pe-primary {

@@ -2543,4 +2543,6 @@ export default {
     'Музыка начинает играть вместе со страницей в режиме «Начать показ» и на экспортированном сайте.',
   'Rendering…': 'Рендеринг…',
   'The music could not be added.': 'Не удалось добавить музыку.',
+  'Edit picture in a new tab': 'Edit picture in a new tab',
+  'Edit in the Music editor': 'Edit in the Music editor',
 } satisfies Record<MessageKey, string>

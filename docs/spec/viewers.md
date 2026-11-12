@@ -423,12 +423,16 @@ model opens.
   positions). These buttons sit in the File row. The background and grid take the
   theme's tokens and follow a theme change.
 - **Save As** GLB, OBJ and STL (three.js exporters, each loaded on its Save As).
+- Reading, saving, the statistics and the view live in `@gladoffice/scene3d-core`
+  (`./io` and `./view`, [scene3d.md](scene3d.md)), shared with the 3D editor;
+  `packages/viewer-model` keeps the viewer's interface and strings.
 
 Format ids: `glb`, `obj`, `stl`.
 
-Acceptance (`packages/viewer-model/tests/`): `an STL and an OBJ give their triangle
-counts`, `a glTF naming outside files reports them and fetches nothing`, `Save As STL
-reads back with the same triangles`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
+Acceptance (`packages/scene3d-core/tests/io.test.ts`): `an STL and an OBJ give their
+triangle counts`, `a glTF naming outside files reports them and fetches nothing`, `Save As
+STL reads back with the same triangles`; (`packages/viewer-model/tests/`) `the viewer
+reads and saves through core as before`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
 and saves as STL`.
 
 ## More formats in the existing editors

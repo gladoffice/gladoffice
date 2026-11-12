@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * @gladoffice/scene3d-core/doc (docs/spec/scene3d.md, The document): the scene document,
+ * its operations, undo, saving and opening. Runs in Node.
+ */
+export { LIMITS, SceneDoc, SceneOpError, type SceneDocOptions } from './doc'
+export { primitiveDefaults } from './primitives'
+export type {
+  CameraProps,
+  CameraType,
+  LightProps,
+  LightType,
+  MaterialSpec,
+  NodeData,
+  NodeKind,
+  NodeSpec,
+  PrimitiveShape,
+  Recipe,
+  RecipeBuilder,
+  RecipeParam,
+  SceneChange,
+  SceneNode,
+  SceneOp,
+  SceneSettings,
+  Vec3,
+} from './types'

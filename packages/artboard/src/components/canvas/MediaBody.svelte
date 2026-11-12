@@ -5,7 +5,7 @@
   import { t } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
   import { ui } from '../uiState.svelte'
-  import { mediaIsStill, mediaUi, players } from '../../media/playing.svelte'
+  import { mediaIsStill, mediaUi, players, showMedia } from '../../media/playing.svelte'
   import { editor } from '../../store/editorStore.svelte'
 
   /**
@@ -16,8 +16,10 @@
   let { el }: { el: MediaElement } = $props()
 
   const still = mediaIsStill()
+  /** a presenter view's slide (docs/spec/editors.md, Presenter view) */
+  const show = showMedia()
   const playing = $derived(!still && mediaUi.playing === el.id)
-  const live = $derived(!still && (playing || ui.presenting))
+  const live = $derived(!still && (playing || ui.presenting || !!show))
   let player = $state<HTMLMediaElement>()
 
   $effect(() => {
@@ -46,13 +48,13 @@
 <div class="artboard-media" style:width="100%" style:height="100%" data-media={el.kind}>
   {#if live}
     {#if el.kind === 'video'}
-      <!-- svelte-ignore a11y_media_has_caption -->
       <video
         bind:this={player}
         src={el.src}
         poster={el.poster}
         controls
         autoplay={playing}
+        muted={show?.muted ?? false}
         loop={!!el.loop}
         playsinline
         style:width="100%"
@@ -68,6 +70,7 @@
         src={el.src}
         controls
         autoplay={playing}
+        muted={show?.muted ?? false}
         loop={!!el.loop}
         style:width="100%"
         style:height="100%"

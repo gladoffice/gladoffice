@@ -187,6 +187,11 @@ export class Tab {
   /** the formats Save As offers, when the editor writes more than its own */
   saveFormats?: SaveFormat[]
   /**
+   * A linked tab (docs/spec/shell.md, Linked tabs): its Save writes back into the part
+   * `linkId` of the host tab's document. In memory only, never in the session.
+   */
+  link = $state<{ hostId: string; linkId: string; label: string }>()
+  /**
    * The recent-file copy of what an outside AI tool opened or saved in this tab
    * (`markTabSaved`): its next save replaces it, so the recent list keeps one.
    */
@@ -255,6 +260,9 @@ let sessionTimer: number | undefined
 let opening = false
 // Set once the reader has confirmed a reload, so the browser does not ask again.
 let reloading = false
+
+/** Linked tabs' shell part, loaded when an editor first opens one (shell.md, Linked tabs). */
+const linkedTabs = () => import('./linked-tabs.svelte')
 
 export const findTab = (id: string) => workspace.tabs.find((tab) => tab.id === id)
 export const activeTab = () => findTab(workspace.active)
@@ -341,7 +349,7 @@ function armCaptureTimeout(requestId: string): void {
 }
 
 /** One capture at a time per tab: recovery copies queue, and a save pauses that queue. */
-function serialize(tab: Tab, background = false, format?: string): Promise<OfficeFile> {
+export function serialize(tab: Tab, background = false, format?: string): Promise<OfficeFile> {
   if (!tab.mounted || !tab.channel || tab.closed)
     return Promise.reject(new Error(t('editorNotReady')))
   const requestId = crypto.randomUUID()
@@ -451,7 +459,7 @@ async function exportForTab(tab: Tab, requestId: string, file: OfficeFile): Prom
  * Remove the recovery copy this tab wrote or opened, only while it is still that copy:
  * another window may have replaced it with newer work. A failure is reported, never thrown.
  */
-async function removeOwnRecovery(tab: Tab): Promise<void> {
+export async function removeOwnRecovery(tab: Tab): Promise<void> {
   const own = tab.recoveryFile
   if (!own) return
   try {
@@ -485,6 +493,8 @@ export async function saveTab(
   options: { format?: string; signal?: AbortSignal } = {},
 ): Promise<boolean> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saving) return false
+  // a linked tab's Save writes back into its host (docs/spec/shell.md, Linked tabs)
+  if (tab.link && !saveAs) return (await linkedTabs()).saveLinked(tab)
   // a viewer's Save is Save As: it only converts (docs/spec/viewers.md, The viewer frame)
   const viewer = isViewer(tab.kind)
   if (viewer) saveAs = true
@@ -637,6 +647,19 @@ let closing = false
 /** Close a tab; `discard` drops unsaved changes without asking (an AI told to discard them). */
 export async function closeTab(tab: Tab, options: { discard?: boolean } = {}): Promise<void> {
   if (tab.closed || tab.closing || tab.saving || closing) return
+  // a host whose linked tabs have unsaved changes asks first (shell.md, Linked tabs)
+  const unsavedLinks = workspace.tabs.filter(
+    (other) => other.link?.hostId === tab.id && other.dirty,
+  )
+  if (unsavedLinks.length && !options.discard) {
+    closing = true
+    const close = await (
+      await linkedTabs()
+    )
+      .confirmCloseHost(tab, unsavedLinks)
+      .finally(() => (closing = false))
+    if (!close || tab.closed) return
+  }
   if (tab.dirty) {
     closing = true
     const answer = options.discard
@@ -711,6 +734,8 @@ function removeTab(tab: Tab): void {
   tab.closed = true
   workspace.tabs = workspace.tabs.filter((other) => other !== tab)
   finalizeRemovedTab(tab)
+  if (workspace.tabs.some((other) => other.link?.hostId === tab.id))
+    void linkedTabs().then((linked) => linked.hostClosed(tab))
   if (workspace.active === tab.id) activate(workspace.tabs.at(-1)?.id ?? 'home')
   scheduleSession()
 }
@@ -1076,7 +1101,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (tab.dirty && tab.generation !== tab.copiedGeneration)
       tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1200)
   } else if (data.type === 'title') {
-    if (tab.named && !tab.renamed && data.title.trim()) tab.title = data.title
+    if (tab.named && !tab.renamed && !tab.link && data.title.trim()) tab.title = data.title
   } else if (data.type === 'doc-kind') {
     tab.docKind = data.kind
   } else if (data.type === 'playing') {
@@ -1117,6 +1142,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     const created = createTab(kind, data.file, undefined, !data.background)
     // A derived copy exists nowhere yet: closing it asks to save (a viewer never edits it).
     if (data.file && !isViewer(kind)) created.dirty = true
+  } else if (data.type === 'open-linked' || data.type === 'linked-saved') {
+    void linkedTabs().then((linked) => linked.receive(tab, data))
   } else if (data.type === 'save-formats') {
     tab.saveFormats = saveFormatList(data.formats)
   } else if (data.type === 'import-report') {
@@ -1267,10 +1294,18 @@ export async function mountInPage(
     send: receiveMounted,
     setAvailability() {},
   })
+  // the editor's side of linked tabs, loaded when it first opens one
+  let links: Promise<ReturnType<typeof import('../linked-bridge').createLinkBridge>> | undefined
+  const linkBridge = () =>
+    (links ??= import('../linked-bridge').then(({ createLinkBridge }) =>
+      createLinkBridge({ send: receiveMounted, undo: () => handle?.undo?.() }),
+    ))
   tab.channel = {
     postMessage(message: ShellToEditor) {
       if (endpoint.receive(message)) return
-      if (message.type === 'serialize') {
+      if (message.type === 'linked-save' || message.type === 'linked-undo')
+        void linkBridge().then((bridge) => bridge.receive(message))
+      else if (message.type === 'serialize') {
         void (async () => {
           try {
             if (!handle) throw new Error(t('editorNotReady'))
@@ -1331,6 +1366,7 @@ export async function mountInPage(
           ...(options?.background ? { background: true } : {}),
         }),
       canOpen: (name, mimeType) => fileKind(name, mimeType) !== undefined,
+      openLinked: (file, link) => void linkBridge().then((bridge) => bridge.open(file, link)),
       exportFile: (file) =>
         disposed || tab.agentSessionId !== sessionId
           ? Promise.resolve(false)

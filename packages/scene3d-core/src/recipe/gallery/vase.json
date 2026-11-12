@@ -1,0 +1,41 @@
+{
+  "name": "Vase",
+  "params": [
+    { "id": "height", "label": "Height", "value": 0.36, "min": 0.15, "max": 1.2, "step": 0.01 },
+    {
+      "id": "belly",
+      "label": "Belly radius",
+      "value": 0.1,
+      "min": 0.04,
+      "max": 0.35,
+      "step": 0.005
+    },
+    { "id": "neck", "label": "Neck radius", "value": 0.04, "min": 0.02, "max": 0.2, "step": 0.005 },
+    { "id": "lip", "label": "Lip radius", "value": 0.06, "min": 0.025, "max": 0.3, "step": 0.005 }
+  ],
+  "materials": { "glaze": { "color": "#3d8c8a", "roughness": 0.25 } },
+  "parts": [
+    {
+      "name": "Body",
+      "shape": "lathe",
+      "segments": 48,
+      "material": "glaze",
+      "points": [
+        [0, 0],
+        ["belly * 0.55", 0],
+        ["belly * 0.62", "height * 0.01"],
+        ["belly * 0.85", "height * 0.12"],
+        ["belly", "height * 0.32"],
+        ["belly * 0.93", "height * 0.48"],
+        ["lerp(belly * 0.93, neck, 0.5) * 0.9 + neck * 0.1", "height * 0.62"],
+        ["neck", "height * 0.78"],
+        ["lerp(neck, lip, 0.4)", "height * 0.92"],
+        ["lip", "height"],
+        ["max(lip - 0.006, 0.004)", "height"],
+        ["max(lerp(neck, lip, 0.4) - 0.006, 0.004)", "height * 0.92"],
+        ["max(neck - 0.006, 0.004)", "height * 0.78"],
+        [0, "height * 0.7"]
+      ]
+    }
+  ]
+}

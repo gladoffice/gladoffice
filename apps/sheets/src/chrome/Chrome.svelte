@@ -208,6 +208,7 @@
           },
           { label: t('appMenuExportCsv'), onSelect: () => chrome.run('export-csv') },
           { label: t('appMenuExportTsv'), onSelect: () => chrome.run('export-tsv') },
+          { label: t('appMenuExportHtml'), onSelect: () => chrome.run('export-html') },
           { label: t('appMenuPrint'), shortcut: '⌘P', onSelect: () => chrome.run('print') },
         ]}
       />

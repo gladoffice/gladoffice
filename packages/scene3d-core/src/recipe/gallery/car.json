@@ -1,0 +1,113 @@
+{
+  "name": "Car",
+  "params": [
+    { "id": "length", "label": "Length", "value": 4.2, "min": 3, "max": 5.5, "step": 0.05 },
+    { "id": "width", "label": "Width", "value": 1.8, "min": 1.5, "max": 2.1, "step": 0.01 },
+    { "id": "height", "label": "Height", "value": 1.45, "min": 1.2, "max": 2, "step": 0.01 },
+    {
+      "id": "wheel",
+      "label": "Wheel radius",
+      "value": 0.33,
+      "min": 0.25,
+      "max": 0.45,
+      "step": 0.01
+    },
+    { "id": "cabin", "label": "Cabin length", "value": 0.5, "min": 0.35, "max": 0.7, "step": 0.01 }
+  ],
+  "materials": {
+    "paint": { "color": "#c8432f", "metalness": 0.3, "roughness": 0.35 },
+    "glass": { "color": "#27323d", "metalness": 0.2, "roughness": 0.1 },
+    "tyre": { "color": "#1f1f22", "roughness": 0.9 },
+    "rim": { "color": "#b8bcc2", "metalness": 0.8, "roughness": 0.3 },
+    "light": { "color": "#fff6dc", "emissive": "#fff1c2", "emissiveIntensity": 0.8 },
+    "tail": { "color": "#9e1b1b", "emissive": "#c21f1f", "emissiveIntensity": 0.5 }
+  },
+  "parts": [
+    {
+      "name": "Body",
+      "shape": "extrude",
+      "points": [
+        ["-length / 2", "-wheel * 0.45"],
+        ["length / 2", "-wheel * 0.45"],
+        ["length / 2", "-height * 0.48"],
+        ["length / 2 - 0.35", "-height * 0.58"],
+        ["-length / 2 + 0.2", "-height * 0.6"],
+        ["-length / 2", "-height * 0.52"]
+      ],
+      "height": "width",
+      "rotation": [90, 0, 0],
+      "material": "paint"
+    },
+    {
+      "name": "Cabin",
+      "shape": "extrude",
+      "points": [
+        ["length * (0.18 - cabin * 0.6)", "-height * 0.58"],
+        ["length * (0.18 + cabin * 0.4)", "-height * 0.58"],
+        ["length * (0.18 + cabin * 0.4) - height * 0.32", "-height"],
+        ["length * (0.18 - cabin * 0.6) + height * 0.14", "-height"]
+      ],
+      "height": "width - 0.16",
+      "rotation": [90, 0, 0],
+      "material": "glass"
+    },
+    {
+      "name": "Roof",
+      "shape": "box",
+      "size": ["length * cabin - height * 0.46 + 0.06", 0.04, "width - 0.14"],
+      "position": ["length * (0.18 - cabin * 0.1) - height * 0.09", "height", 0],
+      "material": "paint"
+    },
+    {
+      "name": "Wheels",
+      "repeat": 4,
+      "as": "i",
+      "part": {
+        "position": [
+          "(i % 2 * 2 - 1) * length * 0.32",
+          "wheel",
+          "(floor(i / 2) * 2 - 1) * (width / 2 - 0.12)"
+        ],
+        "rotation": [90, 0, 0],
+        "group": [
+          {
+            "shape": "cylinder",
+            "radius": "wheel",
+            "height": 0.22,
+            "segments": 20,
+            "material": "tyre"
+          },
+          {
+            "shape": "cylinder",
+            "radius": "wheel * 0.6",
+            "height": 0.23,
+            "segments": 12,
+            "material": "rim"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Lights",
+      "repeat": 2,
+      "as": "i",
+      "part": {
+        "group": [
+          {
+            "shape": "box",
+            "size": [0.02, 0.1, 0.3],
+            "position": ["length / 2 - 0.009", "height * 0.43", 0],
+            "material": "light"
+          },
+          {
+            "shape": "box",
+            "size": [0.02, 0.1, 0.25],
+            "position": ["0.009 - length / 2", "height * 0.45", 0],
+            "material": "tail"
+          }
+        ],
+        "position": [0, 0, "(i * 2 - 1) * (width / 2 - 0.25)"]
+      }
+    }
+  ]
+}

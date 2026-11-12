@@ -2,16 +2,19 @@
 <script lang="ts">
   import { openRemoveBackground } from '@gladoffice/cutout'
   import { untrack } from 'svelte'
-  import { locale } from '../../i18n'
+  import { locale, t } from '../../i18n'
   import { editor, findElement } from '../../store/editorStore.svelte'
   import { ui } from '../uiState.svelte'
+  import { linkHost } from '../../media/link-host'
 
   /**
    * Picture Tools › Remove Background (docs/spec/editors.md, Remove Background): the shared
    * dialog (@gladoffice/cutout) for the selected picture; Apply replaces its source with the
    * transparent PNG in one undoable change. Edit picture (docs/spec/picture-editor.md, Hosts)
-   * opens the picture editor the same way.
+   * opens the picture editor the same way; its Open in a new tab opens the picture, with the
+   * modal's changes, in a linked tab instead (docs/spec/picture-editor.md, Linked tab).
    */
+
   $effect(() => {
     const kind = ui.dialog
     if (kind !== 'remove-background' && kind !== 'edit-picture') return
@@ -23,11 +26,22 @@
     if (!picture) return void (ui.dialog = null)
     const closed = new AbortController()
     const options = { src: picture.src, lang: () => locale.current, signal: closed.signal }
+    const openLinked = linkHost.openLinked
     const edited =
       kind === 'edit-picture'
         ? import('@gladoffice/picture-editor')
-            .then(({ openPictureEditor }) => openPictureEditor(options))
-            .then(async (result) => result && { dataUrl: await blobToDataUrl(result.blob) })
+            .then(({ openPictureEditor }) =>
+              openPictureEditor(
+                openLinked ? { ...options, openInTab: t('Open in a new tab') } : options,
+              ),
+            )
+            .then(async (result) => {
+              if (!result?.newTab || !openLinked)
+                return result && { dataUrl: await blobToDataUrl(result.blob) }
+              const { openLinkedPicture } = await import('../../media/linked')
+              await openLinkedPicture(openLinked, picture.id, result)
+              return null
+            })
         : openRemoveBackground(options)
     void edited.then((result) => {
       if (closed.signal.aborted) return

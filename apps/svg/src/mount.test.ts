@@ -1,0 +1,326 @@
+// SPDX-License-Identifier: Apache-2.0
+import { flushSync } from 'svelte'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import { serializeSvgFile, readSvgFile } from './io/svg-file'
+import { createDefaultProject, createRect } from './model/factories'
+import type { Project } from './model/types'
+import { mountEditor } from './index'
+
+const SOURCE =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="80">' +
+  '<rect id="first" x="0" y="0" width="10" height="10" fill="#ff0000"/>' +
+  '<rect id="second" x="20" y="20" width="10" height="10" fill="#0000ff"/></svg>'
+
+function svgFile(text: string, name = 'drawing.svg'): OfficeFile {
+  return {
+    id: name,
+    name,
+    bytes: new TextEncoder().encode(text),
+    mimeType: 'image/svg+xml',
+    lastModified: 1,
+  }
+}
+
+function context(file?: OfficeFile): EditorContext {
+  return {
+    file,
+    lang: 'en',
+    platform: {} as EditorContext['platform'],
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    request: vi.fn(),
+    exportFile: vi.fn(async () => true),
+  }
+}
+
+interface Tab {
+  host: HTMLElement
+  handle: EditorHandle
+  context: EditorContext
+}
+
+async function open(file?: OfficeFile): Promise<Tab> {
+  const host = document.body.appendChild(document.createElement('div'))
+  const ctx = context(file)
+  const handle = await mountEditor(host, ctx)
+  flushSync()
+  return { host, handle, context: ctx }
+}
+
+function key(tab: Tab, init: KeyboardEventInit): KeyboardEvent {
+  const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init })
+  tab.host.querySelector('.gladoffice-svg')!.dispatchEvent(event)
+  flushSync()
+  return event
+}
+
+/** Selects the topmost layer in the Layers panel and deletes it with the Delete key. */
+function deleteTopLayer(tab: Tab): void {
+  const tabs = tab.host.querySelectorAll<HTMLButtonElement>('.panel-tab')
+  tabs[1]!.click()
+  flushSync()
+  tab.host.querySelector<HTMLElement>('.layer-row')!.click()
+  flushSync()
+  key(tab, { key: 'Delete' })
+}
+
+function undo(tab: Tab): void {
+  key(tab, { key: 'z', ctrlKey: true })
+}
+
+async function savedProject(tab: Tab): Promise<Project> {
+  const saved = await tab.handle.save()
+  return readSvgFile(new TextDecoder().decode(saved.bytes), saved.name).project
+}
+
+afterEach(() => document.body.replaceChildren())
+
+describe('SVG editor', () => {
+  it('svg opens, edits and saves', async () => {
+    const tab = await open(svgFile(SOURCE))
+    expect(tab.context.onTitle).toHaveBeenCalledWith('drawing.svg')
+    expect((await savedProject(tab)).rootIds).toHaveLength(2)
+
+    deleteTopLayer(tab)
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
+    const saved = await tab.handle.save()
+    expect(saved).toMatchObject({
+      id: 'drawing.svg',
+      name: 'drawing.svg',
+      mimeType: 'image/svg+xml',
+    })
+    const text = new TextDecoder().decode(saved.bytes)
+    expect(text).toMatch(/^<svg[\s>]/)
+    expect(text).toContain(
+      '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1" hash="',
+    )
+    expect(readSvgFile(text, saved.name).project.rootIds).toHaveLength(1)
+
+    // the shell wrote it: clean again, and the next save is the file on disk
+    tab.handle.saved?.(saved)
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(false)
+    expect(await tab.handle.save()).toBe(saved)
+    tab.handle.dispose()
+  })
+
+  it('an svg opened and saved without edits returns its original bytes', async () => {
+    const file = svgFile(SOURCE)
+    const tab = await open(file)
+    expect(await tab.handle.save()).toBe(file)
+    // an edit undone is no edit
+    deleteTopLayer(tab)
+    undo(tab)
+    expect(await tab.handle.save()).toBe(file)
+    tab.handle.dispose()
+  })
+
+  it('an animated svg round-trips through save and open', async () => {
+    const base = createDefaultProject()
+    const [backdrop, group] = base.rootIds
+    const scratch = createRect({ id: 'scratch', name: 'Scratch' })
+    const project: Project = {
+      ...base,
+      rootIds: [...base.rootIds, scratch.id],
+      nodes: {
+        ...base.nodes,
+        [scratch.id]: scratch,
+        [backdrop!]: {
+          ...base.nodes[backdrop!]!,
+          name: 'Sky </metadata> ]]> & co',
+          visible: false,
+        },
+        [group!]: { ...base.nodes[group!]!, name: 'Front', locked: true },
+      },
+      tracks: [
+        {
+          id: 'slide',
+          nodeId: group!,
+          property: 'x',
+          keyframes: [
+            { id: 'k0', time: 0, value: 0, easing: { kind: 'preset', name: 'easeOutBack' } },
+            {
+              id: 'k1',
+              time: 1500,
+              value: 120,
+              easing: { kind: 'bezier', p1: { x: 0.2, y: 0 }, p2: { x: 0.4, y: 1 } },
+            },
+          ],
+        },
+      ],
+    }
+    const tab = await open(svgFile(serializeSvgFile(project), 'motion.svg'))
+    // opened from its metadata, in Animate mode
+    expect(tab.host.querySelector('.timeline-dock')).not.toBeNull()
+
+    // deleting the scratch layer forces a fresh save
+    deleteTopLayer(tab)
+    const saved = new TextDecoder().decode((await tab.handle.save()).bytes)
+    // browsers play it through CSS animations
+    expect(saved).toContain('@keyframes')
+    const reopened = readSvgFile(saved, 'motion.svg')
+    expect(reopened.fromMetadata).toBe(true)
+    expect(reopened.project.tracks).toEqual(project.tracks)
+    expect(reopened.project.nodes[group!]).toMatchObject({ name: 'Front', locked: true })
+    expect(reopened.project.nodes[scratch.id]).toBeUndefined()
+    expect(reopened.project.rootIds).toEqual(base.rootIds)
+    tab.handle.dispose()
+
+    const again = await open(svgFile(serializeSvgFile(project), 'motion.svg'))
+    const restored = await savedProject(again)
+    expect(restored.nodes[backdrop!]).toMatchObject({
+      name: 'Sky </metadata> ]]> & co',
+      visible: false,
+    })
+    again.handle.dispose()
+  })
+
+  it('a background recovery capture does not replace the pending save receipt', async () => {
+    const tab = await open(svgFile(SOURCE))
+    deleteTopLayer(tab)
+    const saving = await tab.handle.save()
+    // typed while the shell writes, then captured for recovery
+    deleteTopLayer(tab)
+    await tab.handle.save({ background: true })
+    tab.handle.saved?.(saving)
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
+    // undoing the later edit returns to what is on disk
+    undo(tab)
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(false)
+    expect(await tab.handle.save()).toBe(saving)
+    tab.handle.dispose()
+  })
+
+  it('two svg tabs keep separate documents and undo histories', async () => {
+    const first = await open(svgFile(SOURCE, 'one.svg'))
+    const second = await open(svgFile(SOURCE, 'two.svg'))
+
+    deleteTopLayer(first)
+    expect((await savedProject(first)).rootIds).toHaveLength(1)
+    expect((await savedProject(second)).rootIds).toHaveLength(2)
+    expect(second.context.onDirty).not.toHaveBeenCalled()
+
+    deleteTopLayer(second)
+    deleteTopLayer(second)
+    expect((await savedProject(second)).rootIds).toHaveLength(0)
+
+    // undo in the first tab leaves the second alone
+    undo(first)
+    expect((await savedProject(first)).rootIds).toHaveLength(2)
+    expect((await savedProject(second)).rootIds).toHaveLength(0)
+    expect(await first.handle.save()).toBe(first.context.file)
+
+    undo(second)
+    expect((await savedProject(second)).rootIds).toHaveLength(1)
+    first.handle.dispose()
+    second.handle.dispose()
+  })
+
+  it('two svg tabs of one file render no shared ids', async () => {
+    const source =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50">' +
+      '<defs><linearGradient id="g"><stop offset="0" stop-color="#f00"/><stop offset="1" stop-color="#00f"/></linearGradient>' +
+      '<radialGradient id="r"><stop offset="0" stop-color="#0f0"/></radialGradient>' +
+      '<clipPath id="c"><rect width="20" height="20"/></clipPath></defs>' +
+      '<rect id="a" width="30" height="30" fill="url(#g)"/>' +
+      '<circle id="b" cx="25" cy="25" r="10" fill="url(#r)" clip-path="url(#c)"/></svg>'
+    const tabs = [await open(svgFile(source)), await open(svgFile(source))]
+
+    const ids = [...document.querySelectorAll('[id]')].map((element) => element.id)
+    expect(ids.length).toBeGreaterThan(0)
+    expect(new Set(ids).size).toBe(ids.length)
+    // Each tab's references resolve inside that tab.
+    for (const tab of tabs) {
+      const references = [...tab.host.querySelectorAll('[fill], [clip-path]')]
+        .flatMap((element) => [element.getAttribute('fill'), element.getAttribute('clip-path')])
+        .map((value) => /^url\(#([^)]+)\)$/.exec(value ?? '')?.[1])
+        .filter((id): id is string => Boolean(id))
+      expect(references.length).toBeGreaterThanOrEqual(3)
+      for (const id of references) expect(tab.host.querySelector(`[id="${id}"]`)).not.toBeNull()
+    }
+  })
+
+  it('a new document is a blank artboard in Design mode', async () => {
+    const tab = await open()
+    expect(tab.context.onTitle).toHaveBeenCalledWith('Untitled.svg')
+    expect(tab.host.querySelector('.timeline-dock')).toBeNull()
+    const saved = await tab.handle.save()
+    expect(saved.name).toBe('Untitled.svg')
+    expect((await savedProject(tab)).rootIds).toEqual([])
+    tab.handle.dispose()
+  })
+
+  it('asks the shell to save, save as and open, and keeps the key from the shell', async () => {
+    const tab = await open(svgFile(SOURCE))
+    expect(key(tab, { key: 's', ctrlKey: true }).defaultPrevented).toBe(true)
+    key(tab, { key: 'S', ctrlKey: true, shiftKey: true })
+    key(tab, { key: 'o', metaKey: true })
+    expect(vi.mocked(tab.context.request!).mock.calls).toEqual([['save'], ['save-as'], ['open']])
+    tab.handle.dispose()
+  })
+
+  it('follows language and theme live', async () => {
+    const tab = await open(svgFile(SOURCE))
+    const root = tab.host.querySelector<HTMLElement>('.gladoffice-svg')!
+    const panelTab = () => {
+      flushSync()
+      return tab.host.querySelector('.panel-tab')?.textContent
+    }
+    tab.handle.setTheme?.('dark')
+    tab.handle.setLang?.('zh')
+    flushSync()
+    expect(root.dataset.theme).toBe('dark')
+    await vi.waitFor(() => expect(panelTab()).toBe('属性'))
+    expect(root.lang).toBe('zh')
+    tab.handle.setLang?.('de')
+    tab.handle.setTheme?.('light')
+    flushSync()
+    expect(root.dataset.theme).toBe('light')
+    await vi.waitFor(() => expect(panelTab()).toBe('Eigenschaften'))
+    tab.handle.dispose()
+  })
+
+  it('a slower language fetch never overrides a later switch', async () => {
+    const tab = await open(svgFile(SOURCE))
+    tab.handle.setLang?.('ar')
+    tab.handle.setLang?.('en')
+    await vi.dynamicImportSettled()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    flushSync()
+    expect(tab.host.querySelector('.panel-tab')?.textContent).toBe('Properties')
+    tab.handle.dispose()
+  })
+
+  it('the export dialog and the shortcuts list load on first use', async () => {
+    const tab = await open(svgFile(SOURCE))
+    expect(tab.host.querySelector('.export-dialog-backdrop')).toBeNull()
+    tab.host.querySelector<HTMLButtonElement>('.export-button')!.click()
+    await vi.waitFor(() => {
+      flushSync()
+      expect(tab.host.querySelector('.export-dialog-backdrop')).not.toBeNull()
+    })
+    expect(tab.host.querySelector('.shortcuts-modal')).toBeNull()
+    key(tab, { key: '?' })
+    await vi.waitFor(() => {
+      flushSync()
+      expect(tab.host.querySelector('.shortcuts-modal')).not.toBeNull()
+    })
+    tab.handle.dispose()
+  })
+
+  it('leaves no listener behind once disposed', async () => {
+    const tab = await open(svgFile(SOURCE))
+    tab.handle.dispose()
+    flushSync()
+    expect(tab.host.querySelector('.gladoffice-svg')).toBeNull()
+    const event = new KeyboardEvent('keydown', {
+      key: 's',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    })
+    tab.host.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+    expect(tab.context.request).not.toHaveBeenCalled()
+  })
+})

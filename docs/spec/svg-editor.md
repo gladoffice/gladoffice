@@ -1,0 +1,145 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# SVG editor (Beta)
+
+Owner decisions, 2026-10-17 (first version), 2026-11-11 (Beta line) and 2026-11-12 (this
+file). A vector editor (Illustrator-like) that also animates its shapes on a keyframe
+timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into GladOffice.
+
+- **Beta only.** The work lives on the long-lived `beta` branch. `beta` is never merged
+  into `next` or `main`; `next` is merged into `beta` regularly. The old `feat/svg` branch
+  is an archive and is never merged: `apps/svg` was copied from it on 2026-11-12 and the
+  shell integration was redone on today's shell.
+- **Package:** `apps/svg`, `@gladoffice/svg`, Apache-2.0, Svelte 5 runes. A page editor like Code
+  & Text, Music and Picture: one mount per tab in the shell page, no iframe
+  (architecture.md, editor contract). Skeletal animation is in
+  [svg-bones.md](svg-bones.md).
+
+## Shell
+
+- The editor kind is `svg` (`EditorKind`, `editorKinds`). Label **SVG**, new-file action
+  **New SVG**, description "Vector drawings and animations", untitled name "Untitled SVG";
+  a new file is `Untitled.svg`, a blank 800 × 600 artboard.
+- **Home:** an SVG card with the `.svg` tag, placed after Picture (before Audio) in the
+  create cards and wherever the kinds are listed in that order (New menu, new-file links
+  `/new/svg` with the aliases `svg`, `vector`, `drawing`). It follows whatever the Picture
+  card does on narrow screens.
+- **Editor choice:** `.svg` is a three-editor format (`editorChoices`, id `svg`):
+  **Code & Text** stays the default (source with a preview), then **SVG** (edit as a
+  drawing), then **Picture** (rasterised). File › Open with and Home's recent files offer
+  the three, and the choice is remembered per format (`gladoffice-svg-editor`), like
+  Markdown and CSV. `image/svg+xml` files without a name follow the same choice. No strip
+  above the tab (the strip stays for Markdown and CSV only).
+  Owner to confirm: whether the SVG editor becomes the default for `.svg` once it is stable.
+- **Tabs, icon:** the tile glyph and the tab icon are Lucide's `PenTool` (vendored like the
+  shell's other glyphs, white on the tile).
+- **Kind colour: orange**, the only hue left between Slides' red and Design's amber
+  (owner to confirm; SVG's own logo is orange). Tokens `--kind-svg*` in
+  `packages/ui/src/tokens.css`, listed in shell.md (Kind colours):
+
+  | Kind | Base (tile) | Accent, light | Hover, light | Accent, dark | Hover, dark |
+  | ---- | ----------- | ------------- | ------------ | ------------ | ----------- |
+  | SVG  | `#EF6C00`   | `#B84A00`     | `#963C00`    | `#FF9D45`    | `#FFB870`   |
+
+  Text on the accent is white in the light theme and `#18191D` in the dark one; every pair
+  passes the checks of `apps/web/tests/kind-colours.test.ts` (the implementer may move a
+  shade one step darker or lighter within the hue to pass, and records the final values
+  here and in shell.md). Alternative, if the owner finds orange too close to Design and
+  Slides: brown, base `#795548`, accent `#6D4C41` / `#5D4037`, dark `#BCAAA4` / `#D7CCC8`.
+
+- **Lazy:** the editor is a lazy chunk (`pageEditors.svg`, `editorSources.svg`); nothing of
+  it enters the shell's initial JS (`tools/check-web-build.mjs`). It is not in the idle
+  prefetch of the main editors; it is prefetched like Picture (when used before, or on
+  intent). First-open request budget `FIRST_OPEN_REQUESTS.svg`: 12 until measured, then
+  the measured count plus one. Exporters (Lottie, animated SVG, PNG, video, GIF, frame
+  sequence), the Lottie importer, the export dialog, the easing editor and the shortcuts
+  list load on first use.
+- **Editor contract:** `mountEditor(container, context)` returns the `EditorHandle`. The
+  shell owns the File menu, Quick access, the title bar, autosave and recovery, the close
+  guard, theme and language. The editor reports dirty state and title through
+  `EditorContext`, serialises for Save and recovery through the handle, asks for Save with
+  `request('save')` on Mod+S, exports through `context.exportFile`, and opens a derived
+  document (an imported Lottie file) through `context.openNew`.
+- **State:** all editor state is per instance (several SVG tabs at once), created by
+  `mountEditor` and released by `dispose()`: no module-level stores, window listeners or
+  timers outlive a tab.
+
+## File format
+
+- A saved file is an ordinary `.svg` that every browser shows, and plays when it is
+  animated (CSS animations). It carries the editor's project model as JSON in `<metadata>`
+  in a GladOffice namespace, so keyframes, easing, layer names, locked or hidden layers
+  and bones survive save and reopen. The metadata holds a hash of the artwork (the file
+  without the metadata). Opening reads the metadata when the hash still matches; otherwise
+  it imports the markup, keeping what the editor does not model, so changes made in
+  another app win over a stale model (a notice says when timeline animation was dropped).
+  An opened file saved without edits returns its original bytes.
+- **Clean markup:** a circle stays a `<circle>` (an ellipse with equal radii that came from
+  a `<circle>`, or was drawn with the Ellipse tool as a circle, is written as `<circle>`
+  with `r`; it becomes `<ellipse>` only when its radii differ); a pure move folds into
+  `cx`/`cy` or `x`/`y` where nothing else depends on the local coordinates; other
+  transforms leave out identity parts; default attributes (`opacity="1"`, `rx="0"`, an
+  initial `stroke="none"`) are not written. Ids the canvas renders are scoped to the tab;
+  saved and exported files keep their own stable ids.
+
+## Editing and animation
+
+- Two modes: **Design** (the static artwork; no timeline) and **Animate** (timeline,
+  playhead, auto-key). A document with animation opens in Animate.
+- Shapes: rectangle, ellipse, line, polygon, path (pen and node editing), text, image,
+  groups; fill (solid, linear gradient), stroke, opacity, transforms; align; layers with
+  lock and hide; undo and redo per tab.
+- Animated properties: position, rotation, scale, opacity, fill and stroke colour, stroke
+  width, dash offset (line drawing) and the path itself (morph: the editor's own
+  resampling interpolator). The editor's own sampler (`engine/`) drives the canvas and
+  every export, so they show the same numbers. No GSAP, no Remotion, no animation library.
+- **Export** (File › Export, through `context.exportFile`): static SVG at the playhead,
+  animated SVG without the metadata, PNG, Lottie JSON; **Video** (MP4 or WebM), **Animated
+  GIF** and **Frame sequence** (PNG frames in a ZIP) from the same sampler, encoded with
+  the Design editor's encoder module (editors.md, Encoding: WebCodecs, MediaRecorder
+  fallback, gifenc; loaded on export only; no new dependency; `io/video-export.ts`,
+  `io/frames-export.ts`). Frames are painted and encoded on the page, yielding between
+  frames; the dialog shows "Frame n of total" with Cancel, which saves nothing. Video
+  frames have even pixel sizes and a white ground when no background is chosen; the frame
+  sequence keeps the exact size and transparency. Lottie JSON opens as a new SVG document.
+
+## Look
+
+- Chrome colours come from `packages/ui/src/tokens.css` and follow the theme live; the
+  editor's accent is the SVG kind colour (`--kind-svg-accent*`), as Picture uses its own.
+  Bar heights, control sizes, radii and type sizes are the suite's shared tokens. All
+  editor CSS is scoped to the editor's root and never overrides suite tokens. Artwork, the
+  artboard and exports are document content and are the same in both themes.
+- **File row:** the shared File button and Quick access (Save, Undo, Redo, and the
+  editor's own entries) above the editor, exactly as in Picture and Code & Text
+  (shell.md, Shared editor File menu). The editor draws no title bar, File menu, theme
+  switch or language picker of its own.
+- **Disabled look:** a control that cannot act now is `disabled` (or `aria-disabled`) and
+  takes the suite's disabled look (the shared tokens' disabled text colour, no hover, the
+  default cursor), never hidden and never an opacity of its own.
+- **Pointer cursor** on every button and dropdown.
+- **Language:** every string has a key in `apps/svg/src/i18n`, in all 21 languages; English
+  is in the editor chunk, the others load on demand, switching is live. zh-TW is generated.
+- **No third-party requests:** text uses GladOffice fonts and device fonts only.
+
+## Acceptance
+
+Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
+
+- `svg opens, edits and saves` (E2E)
+- `an svg opened and saved without edits returns its original bytes`
+- `an animated svg round-trips through save and open`
+- `two svg tabs keep separate documents and undo histories`
+- `a circle round-trips as a circle with no identity transforms`
+- `a drawn circle saves as a circle and a drawn ellipse as an ellipse`
+- `an svg edited outside the editor opens from its markup, not stale metadata`
+- `SVG editor follows language and theme live` (E2E)
+- `an svg opens in Code & Text by default and File › Open with offers SVG and Picture`
+  (`apps/web/tests/file-kind.test.ts`; E2E `an SVG opens in the SVG editor from Open with`)
+- `Home shows the SVG card and it creates a blank drawing` (E2E)
+- `the svg kind has its tile, tab icon and File button colour`
+  (`apps/web/tests/kind-colours.test.ts`, `e2e/web/kind-colours.spec.ts`)
+- `the SVG editor stays out of the initial shell` (`tools/check-web-build.mjs`)
+- `a disabled control takes the suite's disabled look`
+- `an animation exports to MP4, WebM, GIF and a frame sequence with the planned frame
+count`

@@ -1,0 +1,96 @@
+{
+  "name": "Stairs",
+  "params": [
+    {
+      "id": "steps",
+      "label": "Steps",
+      "value": 8,
+      "min": 2,
+      "max": 20,
+      "step": 1,
+      "integer": true
+    },
+    { "id": "width", "label": "Width", "value": 1, "min": 0.5, "max": 3, "step": 0.05 },
+    {
+      "id": "rise",
+      "label": "Step height",
+      "value": 0.18,
+      "min": 0.12,
+      "max": 0.24,
+      "step": 0.005
+    },
+    { "id": "run", "label": "Step depth", "value": 0.28, "min": 0.2, "max": 0.4, "step": 0.01 },
+    {
+      "id": "railing",
+      "label": "Railing",
+      "value": 1,
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "integer": true
+    }
+  ],
+  "materials": {
+    "stone": { "color": "#d8d2c8", "roughness": 0.85 },
+    "tread": { "color": "#a9774d", "roughness": 0.6 },
+    "metal": { "color": "#3a3f45", "metalness": 0.6, "roughness": 0.4 }
+  },
+  "parts": [
+    {
+      "name": "Steps",
+      "repeat": "steps",
+      "as": "i",
+      "part": {
+        "group": [
+          {
+            "shape": "box",
+            "size": ["width", "rise * (i + 1) - 0.03", "run"],
+            "position": [0, "(rise * (i + 1) - 0.03) / 2", "run * (i + 0.5 - steps / 2)"],
+            "material": "stone"
+          },
+          {
+            "shape": "box",
+            "size": ["width", 0.03, "run + 0.02"],
+            "position": [0, "rise * (i + 1) - 0.015", "run * (i + 0.5 - steps / 2) + 0.01"],
+            "material": "tread"
+          }
+        ]
+      }
+    },
+    {
+      "if": "railing",
+      "part": {
+        "name": "Railing",
+        "material": "metal",
+        "repeat": 2,
+        "as": "side",
+        "part": {
+          "group": [
+            {
+              "repeat": "steps",
+              "as": "i",
+              "part": {
+                "shape": "cylinder",
+                "radius": 0.015,
+                "height": 0.9,
+                "segments": 8,
+                "position": [0, "rise * (i + 1) + 0.45", "run * (i + 0.5 - steps / 2)"]
+              }
+            },
+            {
+              "shape": "box",
+              "size": [
+                0.05,
+                0.03,
+                "sqrt(pow(run * (steps - 1), 2) + pow(rise * (steps - 1), 2)) + 0.1"
+              ],
+              "rotation": ["-atan2(rise, run)", 0, 0],
+              "position": [0, "rise * (steps + 1) / 2 + 0.915", 0]
+            }
+          ],
+          "position": ["(side * 2 - 1) * (width / 2 - 0.04)", 0, 0]
+        }
+      }
+    }
+  ]
+}
