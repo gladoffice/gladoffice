@@ -20,7 +20,7 @@ test("Home's Other viewers card opens the viewers page", async ({ page }) => {
   await expect(page).toHaveURL(/#\/viewers$/)
   const heading = page.getByRole('heading', { name: 'Other viewers' })
   await expect(heading).toBeVisible()
-  await expect(page.locator('.viewer-choice')).toHaveCount(8)
+  await expect(page.locator('.viewer-choice')).toHaveCount(10)
   await expect(page.locator('.viewer-choice').first()).toContainText('.epub')
   // choosing a viewer asks for a file of its formats; cancelling leaves the page
   const chooser = page.waitForEvent('filechooser')

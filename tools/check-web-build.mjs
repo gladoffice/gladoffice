@@ -49,9 +49,9 @@ export const FIRST_OPEN_REQUESTS = {
   notebook: 12,
   video: 10,
   model: 10,
-  // the Beta viewers (viewers.md, Budgets): at the cap until a build measures them
-  paged: 12,
-  cad: 12,
+  // the Beta viewers (viewers.md, Budgets): measured 8 each on 2026-11-12, plus two
+  paged: 10,
+  cad: 10,
   // the 3D editor (scene3d.md, Budgets): measured 12 on 2026-11-12
   scene3d: 12,
   // the hex viewer (conversions.md, Budgets)

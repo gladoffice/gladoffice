@@ -16,6 +16,20 @@ const points = (path: number[]) => {
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-9
 
 describe('parse', () => {
+  it("the extent holds a capital text's whole width", async () => {
+    // "BOTTOM RIGHT" at 8 units drawn in Helvetica: about 84 units wide (found in a browser)
+    const text = await parseDxf(
+      entities([
+        [0, 'TEXT'],
+        [10, 0],
+        [20, 10],
+        [40, 8],
+        [1, 'BOTTOM RIGHT'],
+      ]),
+    )
+    expect(text.extent![2]).toBeGreaterThanOrEqual(84)
+  })
+
   it('group codes and values pair up in ASCII and binary files', async () => {
     const groups = dxfGroups({
       layers: [
