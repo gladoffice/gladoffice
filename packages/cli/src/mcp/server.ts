@@ -174,6 +174,12 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     description: 'every audio_apply op for .wav and .flac files with its fields',
   },
   {
+    uri: 'gladoffice://guide/image',
+    name: 'Picture ops reference',
+    argv: ['guide', 'image'],
+    description: 'every image_apply op for pictures with its fields',
+  },
+  {
     uri: 'gladoffice://guide/slides/design',
     name: 'Deck design guide',
     argv: ['guide', 'slides', 'design'],

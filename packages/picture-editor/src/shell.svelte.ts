@@ -6,8 +6,9 @@
 import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
 import { decode, encode, encodeLayers, QUALITY_START, typeFor, type Decoded, type DecodeOptions, type SaveType } from './codec'
+import { createLazyPictureAgentSurface } from './agent/lazy'
 import { docFrom, PictureDoc } from './doc'
-import { en, stringsFor, text, uiLang } from './i18n'
+import { en, stringsFor, text, uiLang, type Strings } from './i18n'
 import PictureTab from './PictureTab.svelte'
 import type { ToolContext } from './tools/context'
 import type { FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
@@ -115,6 +116,7 @@ export async function mountEditor(
           redo(): void
           finishPending(): void
           openDialog: ToolContext['dialog']
+          context(): ToolContext
         }
       | undefined,
     onOpen: () => context.request?.('open'),
@@ -164,6 +166,30 @@ export async function mountEditor(
   }
   void fileItems(context.lang)
   const app = mount(PictureTab, { target: container, props })
+
+  // The assistant (docs/spec/picture-editor.md, AI): only for a shell-minted mount session; the
+  // surface itself loads when the assistant first talks to the tab. Not in the Edit picture modal.
+  let readsPictures = true
+  let strings: Strings = en
+  const agent = context.agentSessionId
+    ? createLazyPictureAgentSurface({
+        doc: () => doc,
+        colors: () => {
+          const colors = props.editor?.context().colors
+          return colors ? { foreground: colors.foreground, background: colors.background } : { foreground: '#000000', background: '#ffffff' }
+        },
+        readsPictures: () => readsPictures,
+        selectionChanged: () => props.editor?.context().setSelection(doc.selection),
+        finishPending: () => props.editor?.finishPending(),
+        undo: () => (props.editor ? props.editor.undo() : doc.undo()),
+        name: (key) => text(strings, uiLang(props.lang), key),
+      })
+    : undefined
+  const loadStrings = async (lang: string) => {
+    const next = await stringsFor(uiLang(lang))
+    if (props.lang === lang) strings = next
+  }
+  if (agent) void loadStrings(context.lang)
   context.onTitle(name)
   if (converted) context.onDirty(true)
   // a camera RAW opens as its preview: said once (docs/spec/picture-editor.md)
@@ -251,7 +277,15 @@ export async function mountEditor(
     setLang(lang) {
       props.lang = lang
       void fileItems(lang)
+      if (agent) void loadStrings(lang)
     },
-    dispose: () => void unmount(app),
+    setAi(_available, pictures) {
+      readsPictures = pictures ?? true
+    },
+    ...(agent ? { agent } : {}),
+    dispose() {
+      agent?.dispose()
+      void unmount(app)
+    },
   }
 }

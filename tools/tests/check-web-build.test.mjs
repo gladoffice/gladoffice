@@ -954,6 +954,28 @@ test("the library browser stays out of the picture editor's first open", () => {
   }
 })
 
+test("the agent surface stays out of the picture editor's first open", () => {
+  const report = {
+    modules: {
+      // the small loader is in the first open: it makes the surface on the assistant's first call
+      'assets/picture.js': [
+        '/r/packages/picture-editor/src/shell.svelte.ts',
+        '/r/packages/picture-editor/src/agent/lazy.ts',
+      ],
+      'assets/surface.js': [
+        '/r/packages/picture-editor/src/agent/surface.ts',
+        '/r/packages/picture-editor/src/agent/catalog.ts',
+        '/r/packages/picture-editor/src/agent/apply.ts',
+      ],
+    },
+    firstOpen: { picture: ['assets/picture.js'] },
+  }
+  assert.deepEqual(pictureLazyErrors(report), [])
+  const errors = pictureLazyErrors({ ...report, firstOpen: { picture: ['assets/picture.js', 'assets/surface.js'] } })
+  assert.equal(errors.length, 3)
+  assert.match(errors.join(), /first open: .*agent\/surface\.ts/)
+})
+
 test("the adjustments, the magnetic lasso and the shortcuts list stay out of the picture editor's first open", () => {
   const report = {
     modules: {

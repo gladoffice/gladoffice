@@ -492,6 +492,8 @@
       lastFilter = run
     },
   }
+  /** what the tools get, for the Picture tab's AI (src/agent/): the colours and the selection's outline */
+  export const context = (): ToolContext => ctx
   /** opens a dialog beside the canvas from outside the editor (the Picture tab's File menu) */
   export const openDialog: ToolContext['dialog'] = (component, props) => ctx.dialog(component, props)
   /** Enter or Escape in a command's dialog: its `ok` or `cancel`, then it closes */
