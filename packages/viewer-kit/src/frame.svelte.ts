@@ -7,7 +7,7 @@ import ViewerTab from './ViewerTab.svelte'
 
 /** the viewers, each with its kind colour (docs/spec/shell.md, Kind colours) */
 type ViewerKind =
-  'ebook' | 'archive' | 'font' | 'email' | 'calendar' | 'notebook' | 'video' | 'model'
+  'ebook' | 'archive' | 'font' | 'email' | 'calendar' | 'notebook' | 'video' | 'model' | 'hex'
 
 /**
  * a viewer's tab: `open` reads the file; a failure goes to the shell's failure panel; the
@@ -33,6 +33,8 @@ export async function mountViewer(
     kind,
     lang: context.lang,
     actions: Boolean(viewer.mountActions),
+    // a viewer with no converters (the hex viewer) has nothing to save as
+    saveAs: viewer.converters.length > 0,
     onOpen: () => context.request?.('open'),
     onSaveAs: () => context.request?.('save-as'),
   })

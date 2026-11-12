@@ -47,6 +47,8 @@ export const FIRST_OPEN_REQUESTS = {
   notebook: 12,
   video: 12,
   model: 12,
+  // the hex viewer (conversions.md, Budgets)
+  hex: 20,
 }
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
@@ -54,7 +56,7 @@ const docsOtherLanguage =
   /packages\/docs-core\/src\/i18n\/(?:ai|app|ribbon)\/(?!en\.ts$)[\w-]+\.ts$/
 
 const sheetsDeferred =
-  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|op-executor|print-html|print-visuals|WorkbookVisuals|ai\/(?:app-agent|shared-agent|tools|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$/
+  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|op-executor|print-html|print-visuals|table-export|WorkbookVisuals|ai\/(?:app-agent|shared-agent|tools|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
 
 /** Cloudflare Pages, per project (quality.md, Budgets) */
 const HOST_FILES = 20_000
@@ -458,6 +460,8 @@ const viewerCode = {
   video: /packages\/viewer-video\/src\//,
   model: /packages\/viewer-model\/src\/|node_modules\/three\//,
   audio: /apps\/audio\/src\/|packages\/audio-core\/src\//,
+  // the hex viewer (conversions.md, Budgets)
+  hex: /packages\/viewer-hex\/src\//,
 }
 const viewerKit = /packages\/viewer-kit\/src\//
 /** first-open code of each kind, Brotli: its own chunks (viewers.md, Budgets) */
@@ -471,6 +475,7 @@ export const VIEWER_FIRST_OPEN_BROTLI = {
   video: 60 * 1024,
   model: 250 * 1024,
   audio: 150 * 1024,
+  hex: 20 * 1024,
 }
 /**
  * the parts each loads on the action that needs it: the 7z reader, the KF8, EPUB and PDF

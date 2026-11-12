@@ -1,0 +1,167 @@
+{
+  "title": "Convert MOV to MP4 free, in your browser, no upload | GladOffice",
+  "description": "Turn iPhone and Mac MOV videos into MP4 on your own device. When the whole video is saved, the picture is copied, not re-encoded. Free, no upload, no account.",
+  "h1": "Convert MOV to MP4",
+  "lead": "Save a QuickTime MOV as an MP4 that more apps and websites accept. The conversion runs in your browser, and the video never leaves your device.",
+  "app": "video",
+  "why": {
+    "h2": "Why convert MOV to MP4",
+    "text": "iPhones and the Mac screen recorder save video as MOV. MP4 holds the same kinds of video, but more programs, phones and upload forms accept the `.mp4` extension.",
+    "src": [
+      "general: QuickTime File Format and iPhone camera formats, Apple",
+      "general: ISO/IEC 14496-14 derived from QuickTime"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Video app",
+      "text": "Press **Open Video** on this page. GladOffice asks you for a video file.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/src/new-links.ts viewerKinds"
+      ]
+    },
+    {
+      "title": "Choose your MOV",
+      "text": "Pick the `.mov` file. It opens and plays in the Video app. You can also drop the file on the GladOffice window.",
+      "src": [
+        "apps/web/src/file-kind.ts video",
+        "docs/spec/viewers.md › Shell, Routing"
+      ]
+    },
+    {
+      "title": "Mark a part if you want one",
+      "text": "To keep only a part, press **Set start** and **Set end** at the right moments. Without a part, the whole video is saved.",
+      "src": [
+        "packages/viewer-video/src/locales/en.ts markStart, markEnd",
+        "packages/viewer-video/src/cut.ts rangeOf"
+      ]
+    },
+    {
+      "title": "Save as MP4",
+      "text": "Choose File › Save As, pick **MP4 Video (.mp4)** under Save as type, and choose where to save. The tab stays on your MOV.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_mp4",
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/tests/workspace-viewers.test.ts a viewer's Save As keeps the tab on the original file"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The picture size of the video.",
+      "src": [
+        "packages/viewer-video/src/encode.ts convert (no size option)",
+        "node_modules/mediabunny/src/conversion.ts needsTranscode width, height"
+      ]
+    },
+    {
+      "text": "When you save the whole video: the H.264 or H.265 picture and the AAC sound, copied as they are, with no loss.",
+      "src": [
+        "packages/viewer-video/src/encode.ts copy boundaryTolerance 0",
+        "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat getSupportedCodecs",
+        "node_modules/mediabunny/src/conversion.ts needsTranscode"
+      ]
+    },
+    {
+      "text": "The sound track, copied or re-encoded so it fits MP4.",
+      "src": [
+        "node_modules/mediabunny/src/conversion.ts audio tracks, DiscardedTrack",
+        "packages/viewer-video/src/encode.ts convert"
+      ]
+    },
+    {
+      "text": "The length of the video, or of the part you marked.",
+      "src": [
+        "packages/viewer-video/src/cut.ts rangeOf",
+        "packages/viewer-video/src/encode.ts trim"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "A part that does not start exactly on a key frame is re-encoded as H.264, which loses a little quality.",
+      "src": [
+        "packages/viewer-video/src/encode.ts copy boundaryTolerance 0",
+        "node_modules/mediabunny/src/codec.ts VIDEO_CODECS avc first"
+      ]
+    },
+    {
+      "text": "In a browser without WebCodecs, the video is recorded while it plays: saving takes as long as the video, and the picture is re-encoded.",
+      "src": [
+        "packages/viewer-video/src/formats.ts Route recorder",
+        "packages/viewer-video/src/encode.ts record"
+      ]
+    },
+    {
+      "text": "An H.265 (HEVC) MOV stays H.265 in the MP4, so it plays only where H.265 plays.",
+      "src": [
+        "node_modules/mediabunny/src/conversion.ts needsTranscode (copy when the container holds the codec)"
+      ]
+    },
+    {
+      "text": "MP4 is offered only when your browser can encode H.264, even when the picture is copied.",
+      "src": [
+        "packages/viewer-video/src/formats.ts CONTAINERS mp4 codecs avc, videoFormats"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "The MOV has to play first",
+      "paragraphs": [
+        "The Video app converts what your browser can play. A MOV with a codec your browser does not decode, such as H.265 in some browsers or Apple ProRes, shows \"This video cannot be played in this browser\" and cannot be converted there. Try the same file in another browser, or on the device that recorded it."
+      ],
+      "src": [
+        "docs/spec/viewers.md › Video",
+        "packages/viewer-video/src/viewer.svelte.ts loaded, cannotPlay"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does converting MOV to MP4 lose quality?",
+      "a": "Not when you save the whole video: the picture and sound are copied into the MP4 as they are. A part that starts between key frames, or a save in a browser without WebCodecs, is re-encoded and loses a little quality.",
+      "src": [
+        "packages/viewer-video/src/encode.ts convert, record",
+        "node_modules/mediabunny/src/conversion.ts needsTranscode"
+      ]
+    },
+    {
+      "q": "Why is MP4 not in the Save As list?",
+      "a": "Your browser has no H.264 encoder the page can use. The Video app checks this when the video opens and lists only what it can write. Try another browser, or save as WebM.",
+      "src": [
+        "packages/viewer-video/src/formats.ts videoFormats",
+        "packages/viewer-video/tests/formats.test.ts Save As lists only the formats this browser encodes"
+      ]
+    },
+    {
+      "q": "How long does the conversion take?",
+      "a": "Copying the whole video is fast, because nothing is re-encoded. Re-encoding takes longer, and in a browser without WebCodecs saving takes as long as the video plays.",
+      "src": [
+        "packages/viewer-video/src/encode.ts convert, record"
+      ]
+    },
+    {
+      "q": "Can I convert an iPhone video that is in HEVC?",
+      "a": "Yes, if your browser plays it. The MP4 then keeps the HEVC picture. If the browser cannot play the MOV, the Video app cannot convert it.",
+      "src": [
+        "packages/viewer-video/src/viewer.svelte.ts loaded",
+        "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat getSupportedCodecs hevc"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "convert/mp4-to-mp3",
+    "formats/mov",
+    "formats/mp4"
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "title": "Convert PowerPoint to HTML free, no upload, offline | GladOffice",
+  "description": "Turn a PPTX deck into one HTML file that plays the slides in any browser, with animations and transitions. Free, no upload, no account. Steps and keys.",
+  "h1": "Convert PowerPoint to HTML",
+  "lead": "Make a web page that presents your deck in any browser, with its animations and transitions, and needs no presentation software.",
+  "app": "slides",
+  "why": {
+    "h2": "Why turn a deck into HTML",
+    "text": "An HTML file opens in every browser on every device. You can put it on a website, an intranet or a learning platform, or send it as one file that presents itself.",
+    "src": [
+      "general: HTML support in web browsers, WHATWG HTML"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Presentation app",
+      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.pptx` on Home.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts editors.slides"
+      ]
+    },
+    {
+      "title": "Open your deck",
+      "text": "Choose File › Open and pick the deck.",
+      "src": [
+        "packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen"
+      ]
+    },
+    {
+      "title": "Choose HTML",
+      "text": "Choose File › Export design and pick **HTML** (Presentation with animations). For a deck, **Single HTML file** is chosen; pick **Website folder (.zip)** if you want separate files.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte HTML_CAPTION deck, htmlChoice",
+        "docs/spec/editors.md › Design › HTML export formats"
+      ]
+    },
+    {
+      "title": "Export",
+      "text": "Press **Export** and choose where to save. Open the file in a browser to present.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every slide with its animations, builds and transitions, and the sounds that play with them.",
+      "src": [
+        "packages/artboard/src/export/html/shells.ts DECK_RUNTIME",
+        "docs/spec/editors.md › Design › HTML export formats (slide sounds)"
+      ]
+    },
+    {
+      "text": "Fonts, pictures and video clips, carried inside the single file, so it works offline and on another computer.",
+      "src": [
+        "docs/spec/editors.md › Design › HTML export formats (The single file carries all styles, scripts, fonts, pictures, clips and slide sounds inline)"
+      ]
+    },
+    {
+      "text": "Links to other slides and to websites.",
+      "src": [
+        "packages/artboard/src/export/html/shells.ts DECK_RUNTIME click handler",
+        "docs/spec/editors.md › Design › HTML export formats"
+      ]
+    },
+    {
+      "text": "The language of the slides' text, declared for screen readers and search engines.",
+      "src": [
+        "docs/spec/editors.md › Design › HTML export language"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Morph plays as a fade outside the editor's own show.",
+      "src": [
+        "docs/spec/editors.md › Morph (outside the show, exported HTML, Morph is a fade)"
+      ]
+    },
+    {
+      "text": "The page shows one slide at a time on a black background, scaled to the window, with a thin progress bar.",
+      "src": [
+        "packages/artboard/src/export/html/shells.ts DECK_CSS"
+      ]
+    },
+    {
+      "text": "A single file with videos can be large, because everything is inside it.",
+      "src": [
+        "docs/spec/editors.md › Design › HTML export formats (including large files)"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Presenting the HTML file",
+      "list": [
+        {
+          "text": "Next slide: Right arrow, Space, Page Down, Enter, or a click on the right of the page.",
+          "src": [
+            "packages/artboard/src/export/html/shells.ts DECK_RUNTIME keydown, click"
+          ]
+        },
+        {
+          "text": "Previous slide: Left arrow, Page Up, Backspace, or a click on the left third.",
+          "src": [
+            "packages/artboard/src/export/html/shells.ts DECK_RUNTIME keydown, click"
+          ]
+        },
+        {
+          "text": "First and last slide: Home and End. Full screen: F.",
+          "src": [
+            "packages/artboard/src/export/html/shells.ts DECK_RUNTIME keydown"
+          ]
+        },
+        {
+          "text": "On a phone or tablet, swipe left or right.",
+          "src": [
+            "packages/artboard/src/export/html/shells.ts DECK_RUNTIME touchend"
+          ]
+        },
+        {
+          "text": "Add `#5` to the address to start at slide 5.",
+          "src": [
+            "packages/artboard/src/export/html/shells.ts DECK_RUNTIME location.hash"
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does the HTML file need an internet connection?",
+      "a": "No, not for the single file: fonts, pictures and clips are inside it. Embedded content from other sites, such as a video player, still loads from its own site.",
+      "src": [
+        "docs/spec/editors.md › Design › HTML export formats (keeping live embeds as exports do)",
+        "docs/spec/editors.md › Embeds"
+      ]
+    },
+    {
+      "q": "Can I put the presentation on my website?",
+      "a": "Yes. Upload the HTML file, or the extracted website folder, to your web host like any other page.",
+      "src": [
+        "docs/spec/editors.md › Design › HTML export formats (relative references work after extraction)"
+      ]
+    },
+    {
+      "q": "What is the difference between a single file and a website folder?",
+      "a": "The single file holds everything in one `.html`. The folder is a ZIP with `index.html`, CSS, scripts, fonts and pictures as separate files, which is easier to edit.",
+      "src": [
+        "docs/spec/editors.md › Design › HTML export formats"
+      ]
+    },
+    {
+      "q": "Do animations respect reduced motion?",
+      "a": "By default, yes. The exported page reads the viewer's motion setting and shows less motion when it asks for it.",
+      "src": [
+        "packages/artboard/src/export/html/shells.ts (The viewer's motion level as the exported page computes it)",
+        "docs/spec/motion.md 1.5"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/pptx-to-mp4",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-html",
+    "formats/html",
+    "formats/pptx"
+  ]
+}

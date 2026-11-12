@@ -64,7 +64,7 @@ archive viewer, because routing is by extension.
 
 Each kind's name (`label_<kind>`), tile glyph and New link are the shell's. Each viewer
 has its own soft kind colour (owner decision, 2026-11-12, replacing the neutral chrome of
-2026-11-11): a soft base tile with a dark glyph (`--kind-<kind>`, `--kind-<kind>-tile-fill`)
+2026-11-11): a soft base tile with a dark glyph (`--kind-<kind>`, `--kind-<kind>-ink`)
 on Home, the viewers page, tabs and recent files, and its accent (`--kind-<kind>-accent`,
 `-accent-hover`, `-on-accent`) on its File button and accents, which `mountViewer` sets
 from the kind each viewer passes it; the values are in shell.md, Kind colours. The Other

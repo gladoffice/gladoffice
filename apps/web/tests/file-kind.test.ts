@@ -118,8 +118,10 @@ describe('file routing', () => {
       'picture',
       'audio',
       ...viewerKinds,
+      'hex',
     ])
-    for (const kind of editorKinds) expect(editors[kind].extensions.length).toBeGreaterThan(0)
+    // the hex viewer has no extensions of its own (conversions.md, Unknown files)
+    for (const kind of editorKinds.filter((kind) => kind !== 'hex')) expect(editors[kind].extensions.length).toBeGreaterThan(0)
     expect(supportedExtensions).toContain('.docx')
     expect(supportedExtensions).toContain('.pdf')
     expect(supportedExtensions).toContain('.glad')
@@ -277,10 +279,11 @@ describe('Open with', () => {
     expect(editorsOf('page.html')).toEqual(['code', 'docs'])
     expect(editorsOf('page.HTM')).toEqual(['code', 'docs'])
     expect(editorsOf('logo.svg')).toEqual(['code', 'picture'])
+    expect(editorsOf('data.json')).toEqual(['code', 'sheets'])
     // one editor: no choice (binary pictures never open as text; no PDF-to-Docs path)
     for (const name of ['photo.png', 'photo.jpg', 'a.webp', 'a.gif', 'a.bmp', 'a.avif', 'a.pdf'])
       expect(editorsOf(name), name).toEqual([])
-    for (const name of ['readme.txt', 'data.json', 'report.docx', 'deck.pptx'])
+    for (const name of ['readme.txt', 'report.docx', 'deck.pptx'])
       expect(editorsOf(name), name).toEqual([])
     // Audio opens a video's sound (docs/spec/audio.md, Formats)
     for (const name of ['clip.mp4', 'clip.WEBM', 'clip.mov', 'clip.m4v'])

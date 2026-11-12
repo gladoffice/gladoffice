@@ -1,0 +1,146 @@
+{
+  "title": "Convert TIFF to PNG free, lossless, in any browser | GladOffice",
+  "description": "Convert TIFF to lossless PNG on your own device, with transparency kept. Works in every browser, largest page taken. Free, no upload, no account.",
+  "h1": "Convert TIFF to PNG",
+  "lead": "Turn a TIFF into a lossless PNG that browsers, office programs and websites accept. GladOffice reads the TIFF itself, so it works in any browser.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert TIFF to PNG",
+    "text": "TIFF and PNG are both lossless, but PNG is the one browsers, websites and most programs display. PNG files are usually smaller than uncompressed TIFF, and they keep transparency.",
+    "src": [
+      "general: TIFF and PNG lossless storage and support, TIFF 6.0 and W3C PNG specifications"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Image app",
+      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/new-links.ts picture (aliases image, photo)"
+      ]
+    },
+    {
+      "title": "Open the TIFF",
+      "text": "Choose File › Open… and pick the `.tif` or `.tiff` file. The TIFF module loads the first time.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open",
+        "docs/spec/picture-editor.md › Formats (loaded on use)"
+      ]
+    },
+    {
+      "title": "Save as PNG",
+      "text": "Choose File › Save As…, pick **PNG Picture (.png)** under **Save as type**, and choose where to save it. The TIFF is not changed.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_png",
+        "docs/spec/shell.md › Files, Save as type"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every pixel of the TIFF's largest page, without loss, at 8 bits per channel.",
+      "src": [
+        "packages/picture-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)",
+        "packages/picture-editor/src/codec.ts encode (image/png)"
+      ]
+    },
+    {
+      "text": "Transparency, when the TIFF has an alpha channel.",
+      "src": [
+        "packages/picture-editor/src/formats/tiff.ts decodeTiff (RGBA)",
+        "packages/picture-editor/src/codec.ts encode (image/png, no white fill)"
+      ]
+    },
+    {
+      "text": "The pixel size, up to 4096 pixels on the longer side.",
+      "src": [
+        "packages/picture-editor/src/doc.ts MAX_SIDE"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Only the largest page of a multi-page TIFF is converted.",
+      "src": [
+        "packages/picture-editor/src/formats/tiff.ts decodeTiff"
+      ]
+    },
+    {
+      "text": "A 16-bit TIFF becomes an 8-bit PNG, so the extra tonal depth for photo editing is lost.",
+      "src": [
+        "packages/picture-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)"
+      ]
+    },
+    {
+      "text": "Pictures larger than 4096 pixels on the longer side are scaled down to 4096.",
+      "src": [
+        "docs/spec/picture-editor.md › Document",
+        "packages/picture-editor/src/codec.ts decode (capSize)"
+      ]
+    },
+    {
+      "text": "TIFF tags such as resolution (dpi), EXIF and colour profiles are not copied.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (pixels only)"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG or JPG from a TIFF",
+      "paragraphs": [
+        "PNG is the right target for line art, text scans, screenshots and anything transparent, because it keeps every pixel. For colour photos and photo scans a JPG is many times smaller: see [TIFF to JPG](convert/tiff-to-jpg)."
+      ],
+      "src": [
+        "packages/picture-editor/src/codec.ts encode",
+        "general: choosing between PNG and JPEG"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is TIFF to PNG lossless?",
+      "a": "Yes for 8-bit TIFFs: the PNG has exactly the same pixels. A 16-bit TIFF is reduced to 8 bits per channel first.",
+      "src": [
+        "packages/picture-editor/tests/formats.test.ts TIFF round-trips the pixels",
+        "packages/picture-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)"
+      ]
+    },
+    {
+      "q": "Will the PNG be smaller than the TIFF?",
+      "a": "Usually, if the TIFF was uncompressed, because PNG compresses without loss. A TIFF that was already compressed may end up a similar size.",
+      "src": [
+        "general: PNG deflate compression versus uncompressed and LZW TIFF"
+      ]
+    },
+    {
+      "q": "Which page of a multi-page TIFF do I get?",
+      "a": "The largest one, by width times height. The other pages are not opened.",
+      "src": [
+        "packages/picture-editor/src/formats/tiff.ts decodeTiff"
+      ]
+    },
+    {
+      "q": "Do I need a browser that shows TIFF?",
+      "a": "No. GladOffice reads TIFF with its own module, so this works in Chrome, Edge, Firefox and Safari alike.",
+      "src": [
+        "docs/spec/picture-editor.md › Formats (TIFF with UTIF.js)"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "convert/tiff-to-jpg",
+    "convert/png-to-tiff",
+    "convert/psd-to-png",
+    "formats/tiff",
+    "formats/png"
+  ]
+}

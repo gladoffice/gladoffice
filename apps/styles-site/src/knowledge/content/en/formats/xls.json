@@ -1,0 +1,193 @@
+{
+  "title": "XLS file: open, edit and convert old Excel workbooks | GladOffice",
+  "description": "XLS is the binary workbook format of Excel 97 to 2003. Open and edit .xls files free in your browser, save them back as .xls, or convert them to XLSX.",
+  "h1": "XLS",
+  "name": "Excel 97–2003 workbook",
+  "lead": "XLS is the workbook format Excel used before 2007. Many old reports, exports and archives are still `.xls` files.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.xls`",
+      "src": [
+        "apps/web/src/file-kind.ts editors sheets"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.ms-excel`",
+      "src": [
+        "apps/web/src/file-kind.ts mime map",
+        "apps/sheets/src/web/sheets-converter.ts CONVERTED_TYPES"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Microsoft",
+      "src": [
+        "general: Excel binary file format (BIFF8), Microsoft Open Specifications [MS-XLS]"
+      ]
+    },
+    {
+      "label": "Used by",
+      "value": "Excel 97 to Excel 2003 as the default format",
+      "src": [
+        "general: Excel file formats, Microsoft documentation"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A binary file (BIFF8) inside an OLE2 compound file",
+      "src": [
+        "general: Microsoft Open Specifications [MS-XLS] and [MS-CFB]",
+        "apps/sheets/native/xlsx-engine/src/convert.rs open_by_content OLE2"
+      ]
+    },
+    {
+      "label": "Sheet size",
+      "value": "65,536 rows by 256 columns",
+      "src": [
+        "general: Excel 97-2003 specifications and limits, Microsoft documentation"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What an XLS file is",
+      "paragraphs": [
+        "XLS stores a workbook in the Binary Interchange File Format (BIFF), packed inside an OLE2 compound file, the same container old Word and PowerPoint files use. Microsoft published the format as the [MS-XLS] specification.",
+        "Excel 2007 replaced it with [XLSX](formats/xlsx), but every Excel version still opens `.xls` files, and some systems still export them."
+      ],
+      "src": [
+        "general: Microsoft Open Specifications [MS-XLS] and [MS-CFB]",
+        "general: Excel file formats, Microsoft documentation"
+      ]
+    },
+    {
+      "h2": "How GladOffice opens XLS",
+      "paragraphs": [
+        "The Spreadsheet app opens `.xls` through the document converter, a build of LibreOffice that runs in your browser. Styles, merged cells and column widths come along. The converter is about 35 MB; it downloads the first time you open such a file, or with the full offline install, and works offline after that. A box over the sheet shows the download and conversion with a Cancel button.",
+        "The workbook stays an `.xls`: Save writes it back as `.xls`. Where the converter cannot run, the file opens as a new `.xlsx` copy with values, formulas and date formats only."
+      ],
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "docs/spec/architecture.md › Heavy files on use",
+        "docs/spec/shell.md › Install",
+        "apps/sheets/src/renderer/i18n/app/en.ts appSheetsConverterDownload"
+      ]
+    },
+    {
+      "h2": "Limits of the format",
+      "list": [
+        {
+          "text": "A sheet holds at most 65,536 rows and 256 columns.",
+          "src": [
+            "general: Excel 97-2003 specifications and limits, Microsoft documentation"
+          ]
+        },
+        {
+          "text": "Newer Excel features, such as dynamic-array formulas, do not exist in the format.",
+          "src": [
+            "general: Excel file formats, Microsoft documentation"
+          ]
+        },
+        {
+          "text": "The converter does not yet list what did not carry over when it reads or writes an `.xls`.",
+          "src": [
+            "docs/spec/architecture.md › File formats › The converter"
+          ]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Opens and saves `.xls` through the document converter, saves it as `.xlsx` or `.ods` with File › Save As…, and exports the active sheet as PDF, CSV or TSV.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
+        "apps/sheets/src/chrome/Chrome.svelte extraItems"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Inside",
+      "Rows per sheet",
+      "Opened by"
+    ],
+    "rows": [
+      {
+        "label": "XLS",
+        "cells": [
+          "Binary BIFF8 file",
+          "65,536",
+          "Every Excel version, LibreOffice"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "ZIP of XML parts",
+          "1,048,576",
+          "Excel 2007 and later, most spreadsheet apps"
+        ]
+      },
+      {
+        "label": "XLSB",
+        "cells": [
+          "ZIP of binary parts",
+          "1,048,576",
+          "Excel 2007 and later"
+        ]
+      }
+    ],
+    "src": [
+      "general: Excel specifications and limits, Microsoft documentation"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Should I convert XLS to XLSX?",
+      "a": "If nobody needs the old format, yes: XLSX holds larger sheets and newer features, and more programs read it well. Choose File › Save As… and pick Excel Workbook (.xlsx). See [XLS to XLSX](convert/xls-to-xlsx).",
+      "src": [
+        "general: Excel file formats, Microsoft documentation",
+        "apps/web/src/i18n/en.ts saveFormat_xlsx"
+      ]
+    },
+    {
+      "q": "Why does an XLS file take longer to open the first time?",
+      "a": "The first `.xls` file downloads the document converter, about 35 MB. After that it comes from your browser's storage, offline too.",
+      "src": [
+        "docs/spec/architecture.md › Heavy files on use",
+        "docs/spec/editors.md › Spreadsheet › Through the office converter"
+      ]
+    },
+    {
+      "q": "Can I save a workbook as XLS for an old program?",
+      "a": "Yes. Choose File › Save As… and pick Excel 97–2003 Workbook (.xls). The choice appears where the document converter can write the format. See [XLSX to XLS](convert/xlsx-to-xls).",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_xls",
+        "docs/spec/editors.md › Spreadsheet › Through the office converter"
+      ]
+    },
+    {
+      "q": "Do macros in an XLS file run?",
+      "a": "No. GladOffice never runs macros.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Formats and output"
+      ]
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "formats/xlsx",
+    "formats/xlsb",
+    "formats/ods",
+    "convert/xls-to-xlsx",
+    "convert/xls-to-csv"
+  ]
+}

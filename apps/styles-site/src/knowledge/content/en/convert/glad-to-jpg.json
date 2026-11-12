@@ -1,0 +1,130 @@
+{
+  "title": "Export a GladOffice design to JPG, small and sharp | GladOffice",
+  "description": "Save a .glad design, flyer or social post as a JPG picture at 1x, 2x or 3x its size. Smaller than PNG and accepted everywhere. Free, no upload.",
+  "h1": "Export a design as JPG",
+  "lead": "Save a `.glad` design as a JPG picture, the smallest picture file that every site and device accepts.",
+  "app": "design",
+  "why": {
+    "h2": "Why export a design as JPG",
+    "text": "Some sites and forms accept only JPG, and a JPG of a photo-heavy design is much smaller than a PNG. It suits flyers, posters and posts with photographs.",
+    "src": [
+      "general: JPEG compression and support, ITU T.81"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Design app",
+      "text": "Press **Open Design** on this page, or open GladOffice and drop the `.glad` file on Home.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts editors.design"
+      ]
+    },
+    {
+      "title": "Open your design",
+      "text": "Choose File › Open and pick the file, then go to the page you want.",
+      "src": [
+        "packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen"
+      ]
+    },
+    {
+      "title": "Choose JPG",
+      "text": "Press **Export** and pick **JPG**. Set Quality to 1x, 2x or 3x, and Pages to **Current page** or **All**.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS jpeg, Quality, Pages"
+      ]
+    },
+    {
+      "title": "Export",
+      "text": "Press **Export** and choose where to save the `.jpg`.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The page's own background colour, gradient or picture.",
+      "src": [
+        "docs/spec/editors.md › Design › Exports (A JPG shows the page's own background)"
+      ]
+    },
+    {
+      "text": "The page's size times 1, 2 or 3.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
+      ]
+    },
+    {
+      "text": "Text in GladOffice fonts and device fonts, drawn into the picture.",
+      "src": [
+        "docs/spec/fonts.md › Exports (PNG/JPG)"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG is lossy: the picture is written at quality 0.92, which is hard to tell from the original but not identical.",
+      "src": [
+        "packages/artboard/src/export/rasterize.ts quality default 0.92",
+        "general: JPEG lossy compression, ITU T.81"
+      ]
+    },
+    {
+      "text": "JPG has no transparency. Anything the page leaves see-through becomes white.",
+      "src": [
+        "packages/artboard/src/export/rasterize.ts encode (flattened onto white paper)",
+        "docs/spec/editors.md › Design › Exports"
+      ]
+    },
+    {
+      "text": "Animations show their finished state.",
+      "src": [
+        "packages/artboard/src/export/rasterize.ts"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why is my transparent background white in the JPG?",
+      "a": "JPG cannot store transparency, so see-through parts are filled with white. Export PNG with **Transparent background** instead.",
+      "src": [
+        "packages/artboard/src/export/rasterize.ts encode",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Transparent background"
+      ]
+    },
+    {
+      "q": "Can I set the JPG compression?",
+      "a": "Not yet. The quality is fixed at 0.92; the Quality buttons choose the picture size.",
+      "src": [
+        "packages/artboard/src/export/rasterize.ts quality",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
+      ]
+    },
+    {
+      "q": "How do I make the file smaller?",
+      "a": "Choose Quality 1x, which writes the page at its own size. You can also make the design smaller with File › Resize design before you export.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality",
+        "packages/artboard/src/components/toolbar/TopBar.svelte 'Resize design'"
+      ]
+    },
+    {
+      "q": "Can I copy the design as a picture?",
+      "a": "Yes. With JPG or PNG selected, press **Copy this page as an image**. The clipboard gets a PNG.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte copyToClipboard"
+      ]
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/png-to-jpg",
+    "formats/glad",
+    "formats/jpg"
+  ]
+}

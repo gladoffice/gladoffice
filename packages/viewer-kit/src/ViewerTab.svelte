@@ -10,6 +10,7 @@
     kind,
     lang,
     actions,
+    saveAs = true,
     onOpen,
     onSaveAs,
   }: {
@@ -18,6 +19,8 @@
     lang: string
     /** the viewer puts its own buttons in the row */
     actions: boolean
+    /** Save As has a format to offer */
+    saveAs?: boolean
     onOpen: () => void
     onSaveAs: () => void
   } = $props()
@@ -30,7 +33,7 @@
 >
   <div class="gladoffice-file-row vk-file-row">
     <!-- a viewer never edits its file: no New, Save or Rename -->
-    <FileMenu {lang} {onOpen} onSave={() => {}} {onSaveAs} viewer />
+    <FileMenu {lang} {onOpen} onSave={() => {}} {onSaveAs} canSaveAs={saveAs} viewer />
     {#if actions}<div class="vk-actions" data-viewer-actions></div>{/if}
   </div>
   <div class="vk-content" data-viewer-content></div>

@@ -2836,6 +2836,9 @@ export function App({
       handleExportPdf: () => handleExportPdfImpl(pageLayoutContext()),
       handlePrint: () => handlePrintImpl(pageLayoutContext()),
       handleExportCsv: (format) => handleExportCsvImpl(csvExportContext(), format),
+      // the HTML writer loads on use (docs/spec/conversions.md, Budgets)
+      handleExportHtml: async () =>
+        (await import('./table-export')).handleExportHtml(csvExportContext()),
     }
   }
 
@@ -3619,6 +3622,10 @@ export function App({
     redo: handleRedo,
     pdfExportRequest: () => activeSheetPdfRequest(pageLayoutContext()),
     csvExportRequest: (format) => activeSheetCsvRequest(csvExportContext(), format),
+    jsonExportRequest: async () =>
+      (await import('./table-export')).activeSheetJsonRequest(csvExportContext()),
+    htmlExportRequest: async () =>
+      (await import('./table-export')).workbookHtmlRequest(csvExportContext()),
     prepareDelimitedSave: async () => {
       if (!(await commitActiveEditor())) throw new DOMException('', 'AbortError')
       const workbook = univerRef.current?.univerAPI.getActiveWorkbook()

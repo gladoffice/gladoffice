@@ -1,0 +1,130 @@
+{
+  "title": "Convert XLS to CSV free, old Excel files to CSV | GladOffice",
+  "description": "Export a sheet of an old Excel 97-2003 .xls workbook to CSV in your browser. Values as shown, UTF-8 with a byte-order mark. Free, no upload, no account.",
+  "h1": "Convert XLS to CSV",
+  "lead": "Get the data out of an old `.xls` workbook as a CSV file that current tools import. The workbook is read and exported in your browser.",
+  "app": "sheet",
+  "why": {
+    "h2": "Why convert XLS to CSV",
+    "text": "Older business software, banks and government systems often still export `.xls`. Databases, scripts and many web services do not read it, but they all read CSV.",
+    "src": [
+      "general: Excel file formats, Microsoft documentation; RFC 4180"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Spreadsheet app",
+      "text": "Press **Open Spreadsheet** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Open the XLS file",
+      "text": "Choose File › Open… or drop the `.xls` file on the window. The first time, the spreadsheet converter downloads (about 35 MB).",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    },
+    {
+      "title": "Pick the sheet",
+      "text": "Click the tab of the sheet you want to export. A CSV holds one sheet.",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest"
+      ]
+    },
+    {
+      "title": "Export CSV",
+      "text": "Choose File › Export CSV… and pick where to save. The `.xls` is not changed.",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportCsv",
+        "docs/spec/editors.md › Spreadsheet › File › Export CSV"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every value of the sheet as it shows, with number and date formats applied.",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv getDisplayValues"
+      ]
+    },
+    {
+      "text": "Formula results, recalculated by the Spreadsheet app.",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts withoutFormulaView"
+      ]
+    },
+    {
+      "text": "Text in any language: whatever code page the old file used, the CSV is UTF-8 with a byte-order mark.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › File › Export CSV",
+        "general: Excel 97-2003 code pages, Microsoft Open Specifications [MS-XLS]"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Only the active sheet goes into the CSV; export the other sheets one by one.",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest",
+        "apps/sheets/src/renderer/i18n/app/en.ts appCsvExportedActiveOnly"
+      ]
+    },
+    {
+      "text": "Formatting, merged cells, charts and macros are not part of a CSV.",
+      "src": [
+        "general: RFC 4180",
+        "apps/sheets/src/renderer/csv-export.ts"
+      ]
+    },
+    {
+      "text": "Where the converter cannot run, the file still opens through a simpler reader; values and formulas come along, and dates show in a standard format.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "apps/sheets/native/xlsx-engine/src/convert.rs STYLES_XML"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do I need Excel to get CSV out of an XLS file?",
+      "a": "No. The Spreadsheet app reads `.xls` with its own copy of the LibreOffice converter, in your browser.",
+      "src": [
+        "docs/spec/architecture.md › File formats › The converter"
+      ]
+    },
+    {
+      "q": "How do I export all sheets?",
+      "a": "Click each sheet's tab in turn and choose File › Export CSV… for each one. Give every file its own name.",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest"
+      ]
+    },
+    {
+      "q": "Why are my dates written differently in the CSV?",
+      "a": "The CSV holds what the cell shows. Change the date format of the column first, for example to `yyyy-mm-dd`, and the CSV follows it.",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv getDisplayValues"
+      ]
+    },
+    {
+      "q": "Should I convert to XLSX instead?",
+      "a": "Choose XLSX if you want to keep formatting and all sheets in one file. Choose CSV to load the data into another program. See [XLS to XLSX](convert/xls-to-xlsx).",
+      "src": [
+        "general: RFC 4180; ECMA-376"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/ods-to-csv",
+    "formats/xls",
+    "formats/csv"
+  ]
+}

@@ -581,6 +581,15 @@ export const nl = {
   appTsvExportedActiveOnly:
     'TSV-bestanden bevatten slechts één blad — het actieve blad “{name}” is geëxporteerd naar {path}.',
   appTsvExportFailed: 'Kan de TSV niet exporteren.',
+  appJsonNotTable: 'This JSON is not a table.',
+  appJsonExportNeedsFullLoad:
+    'JSON export needs the fully loaded workbook — wait for loading to finish.',
+  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+  appHtmlExportNeedsFullLoad:
+    'HTML export needs the fully loaded workbook — wait for loading to finish.',
+  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
+  appHtmlExportCanceled: 'HTML export canceled.',
+  appHtmlExportFailed: 'Unable to export the HTML.',
   appFilterSnapshotFailed: 'Kan geen momentopname van de filters maken.',
   appColorFiltersUnsaveable:
     'Kleurfilters kunnen nog niet als XLSX worden opgeslagen — wis ze voordat u opslaat.',
@@ -1263,6 +1272,7 @@ export const nl = {
   appMenuExportPdf: 'PDF exporteren…',
   appMenuExportCsv: 'CSV exporteren…',
   appMenuExportTsv: 'TSV exporteren…',
+  appMenuExportHtml: 'Export HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',
@@ -1277,4 +1287,7 @@ export const nl = {
   appSheetTabs: 'Bladtabs',
   appCopyErrorDetails: 'Foutdetails kopiëren',
   appRemotePictureNotLoaded: 'Externe afbeelding niet geladen',
+  appEditPictureInTab: 'Afbeelding in een nieuw tabblad bewerken',
+  appOpenInNewTab: 'Openen in een nieuw tabblad',
+  appPicture: 'Afbeelding',
 } satisfies Record<keyof typeof zh, string>
