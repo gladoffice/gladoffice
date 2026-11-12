@@ -2699,7 +2699,7 @@ export default {
     '{count, plural, one {# Untertitel importiert} other {# Untertitel importiert}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Geschwindigkeit (×)',
-  'Turn speed (°/s)': 'Turn speed (°/s)',
+  'Turn speed (°/s)': 'Drehgeschwindigkeit (°/s)',
   Mute: 'Stummschalten',
   'Split at the playhead': 'An der Abspielposition teilen',
   'Split at the playhead (S)': 'An der Abspielposition teilen (S)',

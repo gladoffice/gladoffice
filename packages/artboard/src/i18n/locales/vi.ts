@@ -2648,7 +2648,7 @@ export default {
     '{count, plural, other {Đã nhập # phụ đề}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Tốc độ (×)',
-  'Turn speed (°/s)': 'Turn speed (°/s)',
+  'Turn speed (°/s)': 'Tốc độ xoay (°/s)',
   Mute: 'Tắt tiếng',
   'Split at the playhead': 'Chia tại đầu phát',
   'Split at the playhead (S)': 'Chia tại đầu phát (S)',

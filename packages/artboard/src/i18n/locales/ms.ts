@@ -2689,7 +2689,7 @@ export default {
     '{count, plural, other {# sari kata diimport}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Kelajuan (×)',
-  'Turn speed (°/s)': 'Turn speed (°/s)',
+  'Turn speed (°/s)': 'Kelajuan putaran (°/s)',
   Mute: 'Senyapkan',
   'Split at the playhead': 'Pisahkan pada kepala main',
   'Split at the playhead (S)': 'Pisahkan pada kepala main (S)',
