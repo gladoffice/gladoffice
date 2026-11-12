@@ -56,6 +56,7 @@ import {
   type OpRecord,
 } from './op-common'
 import { SLIDE_OP_SCHEMAS, applySlideOp } from './slide-ops'
+import { MODEL3D_OP_SCHEMAS, applyModel3dOp } from './model3d-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
 import {
   createEmbed,
@@ -126,6 +127,8 @@ export interface ElementSummary {
   pictureFill?: string
   table?: { rows: number; cols: number; style?: string; cells: string[][] }
   chart?: unknown
+  /** a 3D model's orbit camera */
+  camera?: unknown
   children?: ElementSummary[]
 }
 
@@ -211,6 +214,10 @@ function summarize(el: CanvasElement): ElementSummary {
       break
     case 'image':
       out.src = srcSummary(el.src)
+      break
+    case 'model3d':
+      out.src = srcSummary(el.src)
+      out.camera = el.camera
       break
     case 'group':
       out.children = el.children.map(summarize)
@@ -775,6 +782,7 @@ const OP_SCHEMAS = {
       "Shades of a colour (cool darks, warm lights) added to the document's palette; the record's colors, darkest first, are the steps",
     ),
   ...ARRANGE_OP_SCHEMAS,
+  ...MODEL3D_OP_SCHEMAS,
   ...TABLE_OP_SCHEMAS,
   ...SLIDE_OP_SCHEMAS,
 } as const
@@ -789,6 +797,8 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
     ops: [
       'addElement',
       'addEmbed',
+      'addModel3d',
+      'setModel3dCamera',
       'updateElement',
       'removeElement',
       'setText',
@@ -904,6 +914,7 @@ export const DESIGN_ELEMENT_FIELDS = [
   `  ${SHAPE_ID_NOTE}. Everyday names (rectangle, square, oval, ellipse, roundRect, star) mean the closest of these.`,
   '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',
   '  Effects, animations, links, picture fills, table cells and chart data have ops of their own.',
+  '  model3d: the fields of any element; its model comes with addModel3d and its camera with setModel3dCamera.',
 ]
 
 const FACTORY = { text: createText, shape: createShape, image: createImage, line: createLine }
@@ -1102,6 +1113,7 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
       return { op: op.op, colors: addRamp(doc, op.color, op.steps) }
     default:
       if (op.op in ARRANGE_OP_SCHEMAS) return applyArrangeOp(doc, op as never) as DesignOpRecord
+      if (op.op in MODEL3D_OP_SCHEMAS) return applyModel3dOp(doc, op as never) as DesignOpRecord
       if (op.op in TABLE_OP_SCHEMAS) return applyTableOp(doc, op as never) as DesignOpRecord
       return applySlideOp(doc, op as never) as DesignOpRecord
   }
