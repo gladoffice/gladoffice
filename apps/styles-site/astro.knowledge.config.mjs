@@ -2,8 +2,8 @@
 // The Knowledge site (docs/spec/knowledge-site.md, Rules › One Astro project): the apps, formats
 // and conversions pages at the main site's root, built from src/knowledge into
 // dist-knowledge/ (assets in _knowledge/) by scripts/build-knowledge.mjs. The same switches as
-// astro.config.mjs, the style site's.
-import svelte from '@astrojs/svelte'
+// astro.config.mjs, the style site's, but no Svelte: the pages have no islands, and the
+// integration would emit a client script nothing loads.
 import { defineConfig } from 'astro/config'
 import { fileURLToPath } from 'node:url'
 
@@ -18,7 +18,6 @@ export default defineConfig({
   output: 'static',
   outDir: fileURLToPath(new URL('../../dist-knowledge/', import.meta.url)),
   build: { format: 'preserve', inlineStylesheets: 'never', assets: '_knowledge' },
-  integrations: [svelte()],
   // no telemetry, no prefetch script, no dev toolbar
   devToolbar: { enabled: false },
   prefetch: false,
