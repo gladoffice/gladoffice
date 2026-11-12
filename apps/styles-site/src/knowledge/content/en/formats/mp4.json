@@ -60,7 +60,7 @@
     },
     {
       "q": "How do I make a GIF from an MP4?",
-      "a": "Open the MP4 in the Video app, mark the part with **Set start** and **Set end**, and choose File › Save As › **Animated GIF**. See [MP4 to GIF](convert/mp4-to-gif).",
+      "a": "Open the MP4 in the Video app, mark the part with **Set start** and **Set end**, then choose File › Save As and pick **Animated GIF**. See [MP4 to GIF](convert/mp4-to-gif).",
       "src": ["packages/viewer-video/src/locales/en.ts markStart, markEnd", "apps/web/src/i18n/en.ts saveFormat_video_gif"]
     },
     {
