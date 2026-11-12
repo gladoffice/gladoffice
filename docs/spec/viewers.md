@@ -112,7 +112,8 @@ function mountViewer(
   recovery copy.
 - A viewer kind has no new document: `#/new/<viewer>` and choosing a viewer on the Other
   viewers page ask for a file with that viewer's extensions; cancelling leaves the page as
-  it was.
+  it was. The Video viewer's link is `#/new/player`: `#/new/video` makes a new video
+  document ([video.md](video.md), 2).
 - A file that cannot be read gets the tab's failure panel through
   `EditorContext.onOpenFailed` with the viewer's reason in the UI language.
 

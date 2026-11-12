@@ -101,13 +101,18 @@ automatic step in a video`.
 
 ## 2. The shell
 
-- **Home card** "Video" after Website & App (`homeCategories`, id `video`, kind `design`,
+- **Home card** "Video" after Website & App (`homeCategories`, id `movie`, kind `design`,
   blank `{ kind: 'video', width: 1920, height: 1080 }`), start bubble `.glad`, end bubble
   `.mp4`, `.webm`, `.gif`, `.html`. New link `/new/video` (aliases `video`, `movie`,
-  `clip`). The viewers' Video tile (playing a file) is a different thing and stays.
-- **Names.** Kind name "Video" (`kind_video`), card title "Video", description "Animated
-  videos with a timeline and sound". A design tab holding a video shows Video's tile
-  (`tileKind`), as a deck shows Slides'.
+  `clip`). The viewers' Video tile (playing a file) is a different thing and stays: the
+  shell's id `video` (its tile, CSS class, `label_video`, Open with) is the Video viewer's
+  kind, so the card, its tile and its strings use `movie`, and the viewer's New link is
+  `/new/player` (viewers.md). The card has no template count and a video tab no File ›
+  New from template… for now.
+- **Names.** Kind name and card title "Video" (`label_movie`), New "New Video"
+  (`action_movie`), description "Animated videos with a timeline and sound"
+  (`description_movie`), a new one "Untitled video" (`untitled_movie`). A design tab
+  holding a video shows Video's tile (`tileKind` gives `movie`), as a deck shows Slides'.
 - **Kind colour** (proposed, for the owner to confirm; recorded in shell.md, Kind
   colours): indigo, the saturated sibling of the viewers' soft indigo video tile
   (`#BCBDF3`). Base `#4F52E5`, light accent `#4347D9` (white text 6.68:1; as text on
@@ -116,7 +121,8 @@ automatic step in a video`.
 - **Budgets.** `tools/check-web-build.mjs` stays green: the shell's initial JS grows only
   by the card, its strings and its icon; the Design, Slides and Website & App first-open
   chunks do not contain the timeline, audio or HyperFrames modules (a test names the
-  chunks: `the video modules load only for a video document`).
+  chunks: `the video modules load only for a video document`,
+  `tools/tests/check-web-build.test.mjs`).
 
 Acceptance (`apps/web/tests/file-kind.test.ts`, `kind-colours.test.ts`, `new-links.test.ts`,
 E2E `e2e/web/video-kind.spec.ts`): `Home has a Video card that opens a 16:9 video

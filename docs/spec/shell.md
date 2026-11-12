@@ -159,7 +159,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   (File button, Export, primary buttons, badges, selection, focus rings). Tokens:
   `--kind-<kind>*` in `packages/ui/src/tokens.css`; the artboard editor repeats them as
   its accent scale in `packages/artboard/src/theme.css`, chosen by `data-kind` on the
-  editor root (`design`, `site` for websites and apps, `deck`), and template galleries
+  editor root (`design`, `site` for websites and apps, `deck`, `video`), and template galleries
   outside an editor keep the brand blue.
 
   | Kind          | Base (tile) | Accent, light | Hover, light | Accent, dark | Hover, dark |
@@ -328,7 +328,8 @@ closes`, `File › Rename renames the tab`, `Close tabs to the right closes only
     Spreadsheet, Presentation, PDF and Design are Home's card names (`label_*`); a
     website is Website (`kind_site`), an app App (`kind_app`), Code & Text Code
     (`kind_code`) and Music & Scores Music (`homeMusic`). A design or Slides tab follows
-    the kind of document it holds (a deck in Design is a Presentation). Tests: `the page
+    the kind of document it holds (a deck in Design is a Presentation, a video a Video,
+    `label_movie`). Tests: `the page
 title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc-name.test.ts`).
   - **Tab menu** (owner decisions, 2026-11-10). A right click on a tab, or the context
     menu key or Shift+F10 on a focused tab, opens its menu, in the shared File menu's
@@ -492,16 +493,20 @@ links to their routes` (`apps/web/tests/components/home.test.ts`), `each Home ca
 chip is a link to its category's address` (`apps/web/tests/components/template-shelf.test.ts`).
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
-  PDF, Code & Text, Music ([music.md](music.md)), Picture ([picture-editor.md](picture-editor.md);
+  Video ([video.md](video.md), 2; Beta), PDF, Code & Text, Music ([music.md](music.md)), Picture ([picture-editor.md](picture-editor.md);
   owner decision, 2026-11-11), Audio ([audio.md](audio.md)) and, last, Other viewers
   ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11). All eleven are one
   balanced grid (`--cards` counts every visible card). Cards wrap into fewer columns as the
   window narrows, keeping room for both format bubbles. Each card is a link to its New
   link (`#/new/doc`, `#/new/sheet`, `#/new/slides`, `#/new/design`, `#/new/site`,
-  `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/picture`, `#/new/audio`); a plain click
+  `#/new/video`, `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/picture`, `#/new/audio`); a plain click
   makes the document in place. Other viewers is a link to the viewers page (`#/viewers`)
   and has no format bubbles and no count; a viewer's extensions are on no card. A layout
-  saved before Audio and Other viewers existed gets them after Picture and last. The card's Hide and Move buttons, format bubbles and count
+  saved before Audio and Other viewers existed gets them after Picture and last; one saved
+  before Video gets it after Website & App. Video's card id is `movie` (its i18n keys
+  `label_movie`, `action_movie`, `description_movie`, `untitled_movie`, its tile and CSS
+  class), because `video` is the Video viewer's kind; a design tab holding a video
+  (`docKind` `video`) takes that tile (`tileKind`). The card's Hide and Move buttons, format bubbles and count
   are its siblings, never inside the link.
   - **PDF card drop** (owner decision, 2026-11-02; editors.md, PDF ribbon and adding
     pages). Files dropped on the PDF card open one new PDF tab made from them: the tab's
@@ -532,13 +537,13 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
       (`aliases`: `.midi`, which saves back as `.midi`, is `.mid`). Document
       `.docx .docm .dotx .dotm .doc .odt .rtf`; Spreadsheet `.xlsx .xlsm .csv .tsv .xls .ods`;
       Presentation `.pptx .glad .pptm .ppsx .ppt .odp` (a new deck saves as `.glad`);
-      Design and Website & App `.glad`; PDF `.pdf`; Code & Text `.md .txt .html` and the
+      Design, Website & App and Video `.glad`; PDF `.pdf`; Code & Text `.md .txt .html` and the
       other text formats it lists; Music `.musicxml .gladmusic .mid .mxl .abc` (owner
       decision, 2026-10-26).
     - **End bubble, exports only**: formats the editor writes but does not open, true to its export menus
       and Save As (`exports` on `homeCategories`): Document `.pdf .html .png`; Spreadsheet
       `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &
-      App `.html .png .pdf`; PDF `.docx .pptx .xlsx .png .txt`; Code & Text `.docx`; Music
+      App `.html .png .pdf`; Video `.mp4 .webm .gif .html` ([video.md](video.md), 2); PDF `.docx .pptx .xlsx .png .txt`; Code & Text `.docx`; Music
       `.mp3 .wav .flac .m4a .pdf` ([music.md](music.md)). At
       most five, never one the start bubble names. A category without such formats shows
       only the start bubble.
@@ -1452,6 +1457,7 @@ case-insensitively (`/new/DOCX` is `/new/docx`):
 | `pdf`    | PDF         |                                                        |
 | `design` | Design      |                                                        |
 | `site`   | Web & App   | `app`, `website`, `web`, `mobile`                      |
+| `video`  | Video       | `movie`, `clip` (the Video viewer is `player`)         |
 | `text`   | Code & Text | `txt`, `md`, `markdown`, `code` (no `html`)            |
 | `music`  | Music       | `sound`, `song`                                        |
 
@@ -2223,7 +2229,7 @@ Design, Website & App, PDF, Code & Text, Music, Picture) starts with:
 1. **New**: a new, blank document of the tab's own kind in a new tab, made exactly as
    Home's create card of that kind makes it (`createNew`, `apps/web/src/lib/new-link.svelte.ts`).
    The kind is the tab's tile kind (`tileKind`): a deck in the design editor makes a new
-   presentation, a website or app a new Website & App canvas. PDF keeps its own New (a
+   presentation, a website or app a new Website & App canvas, a video a new 16:9 video. PDF keeps its own New (a
    blank page, only while nothing is loading); it is the shared item, not a second one.
    Its key, Ctrl+N (⌘N on a Mac), is listed and works only in a GladOffice app
    (`Platform.app`), never in a browser (Keys a browser keeps).

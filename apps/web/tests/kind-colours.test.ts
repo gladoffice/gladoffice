@@ -44,7 +44,7 @@ const themes = [
   { name: 'light', tokens: light, surfaces: [light['--surface']!, '#f8fafc'] },
   { name: 'dark', tokens: { ...light, ...dark }, surfaces: [dark['--surface']!, '#191c23'] },
 ]
-const kinds = ['design', 'web', 'slides', 'code', 'music', 'audio', 'svg'] as const
+const kinds = ['design', 'web', 'slides', 'code', 'music', 'audio', 'svg', 'video'] as const
 
 describe('kind colours', () => {
   it('the owner-chosen base colours are the tiles', () => {
@@ -58,6 +58,8 @@ describe('kind colours', () => {
       '#0097a7',
       // SVG is orange (svg-editor.md; lead's choice 2026-11-12, owner to confirm)
       '#ef6c00',
+      // Video is indigo (video.md, 2; proposed 2026-11-12, owner to confirm)
+      '#4f52e5',
     ])
     expect(light['--color-ai-action']).toBe('#7c4dff')
   })
@@ -99,6 +101,27 @@ describe('kind colours', () => {
     expect(read('../src/icons.ts')).toMatch(/\bsvg: strokeGlyph\(PenTool\)/)
   })
 
+  it('text on the video accent reaches 4.5:1 in both themes', () => {
+    expect([light, dark, systemDark].map((t) => t['--kind-video-accent'])).toEqual([
+      '#4347d9',
+      '#9fa5ff',
+      '#9fa5ff',
+    ])
+    expect([light, dark].map((t) => t['--kind-video-accent-hover'])).toEqual(['#3337b8', '#b9bdff'])
+    // white on the light accent, #18191D on the dark one, and the light accent as text on
+    // the editor's grey panel (shell.md, Kind colours)
+    expect(contrast('#ffffff', light['--kind-video-accent']!)).toBeGreaterThanOrEqual(6.6)
+    expect(contrast('#18191d', dark['--kind-video-accent']!)).toBeGreaterThanOrEqual(7.7)
+    expect(contrast(light['--kind-video-accent']!, '#f6f7f9')).toBeGreaterThanOrEqual(4.5)
+    // a video tab's tile: the video document's own class, never the Video viewer's neutral one
+    expect(block(shellCss, '.movie {')).toEqual({
+      '--file-color': 'var(--kind-video-accent)',
+      '--file-tile': 'var(--kind-video)',
+      '--file-on': 'var(--kind-video-on-accent)',
+    })
+    expect(read('../src/icons.ts')).toMatch(/\bmovie: strokeGlyph\(Clapperboard\)/)
+  })
+
   it('tile glyphs are white on every tile', () => {
     // Glyph colour is fixed white by owner decision (2026-10-20), even where it falls
     // below 3:1 (Design's amber, Code's lime), so no glyph contrast is asserted.
@@ -138,6 +161,7 @@ describe('the artboard accent per kind', () => {
         ['design', 'design'],
         ['site', 'web'],
         ['deck', 'slides'],
+        ['video', 'video'],
       ] as const
     ).map(([kind, token]) => ({
       kind,

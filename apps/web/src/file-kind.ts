@@ -203,7 +203,8 @@ export const editors: Record<
  * (docs/spec/shell.md, Format bubbles).
  */
 export const homeCategories: {
-  id: DocumentKind | 'web'
+  /** `movie` is Video, the design editor on a video: `video` is the Video viewer's kind */
+  id: DocumentKind | 'web' | 'movie'
   kind: DocumentKind
   blank?: DesignBlank
   /** the formats its editor opens and writes back (`opensAndSaves`), on the start bubble */
@@ -236,6 +237,14 @@ export const homeCategories: {
     blank: { kind: 'site', width: 1440, height: 1024 },
     opensAndSaves: opensAndSaves('design'),
     exports: ['.html', '.png', '.pdf'],
+  },
+  // videos with a timeline and sound (docs/spec/video.md, 2)
+  {
+    id: 'movie',
+    kind: 'design',
+    blank: { kind: 'video', width: 1920, height: 1080 },
+    opensAndSaves: opensAndSaves('design'),
+    exports: ['.mp4', '.webm', '.gif', '.html'],
   },
   {
     id: 'pdf',
@@ -457,19 +466,24 @@ export function rememberEditor(choice: EditorChoice, kind: EditorKind): void {
  * `kind` takes these values; inside a text value the quotes would be escaped.
  */
 export function gladKind(bytes: Uint8Array): DesignBlank['kind'] {
-  const match = /"kind"\s*:\s*"(deck|site|app)"/.exec(new TextDecoder().decode(bytes))
+  const match = /"kind"\s*:\s*"(deck|site|app|video)"/.exec(new TextDecoder().decode(bytes))
   return match?.[1] as DesignBlank['kind']
 }
 const isDeck = (bytes: Uint8Array) => gladKind(bytes) === 'deck'
 
 /**
  * The tile a tab or file shows (docs/spec/shell.md, Kind colours): a design document
- * that is a website or an app shows Website & App's, a deck shows Slides'.
+ * that is a website or an app shows Website & App's, a deck shows Slides', a video Video's
+ * (`movie`; the Video viewer keeps `video`).
  */
-export function tileKind(kind: EditorKind, docKind?: DesignBlank['kind']): EditorKind | 'web' {
+export function tileKind(
+  kind: EditorKind,
+  docKind?: DesignBlank['kind'],
+): EditorKind | 'web' | 'movie' {
   if (kind !== 'design' && kind !== 'slides') return kind
   if (docKind === 'site' || docKind === 'app') return 'web'
   if (docKind === 'deck') return 'slides'
+  if (docKind === 'video') return 'movie'
   return docKind ?? kind
 }
 

@@ -43,6 +43,14 @@ const kinds: { id: string; editor: Kind; tile: string; light: string; dark: stri
     light: 'rgb(184, 74, 0)',
     dark: 'rgb(255, 157, 69)',
   },
+  // a video tab takes the video tile and colour (video.md, 2)
+  {
+    id: 'movie',
+    editor: 'design',
+    tile: 'movie',
+    light: 'rgb(67, 71, 217)',
+    dark: 'rgb(159, 165, 255)',
+  },
 ]
 
 for (const scheme of ['light', 'dark'] as const)

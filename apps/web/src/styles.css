@@ -499,6 +499,11 @@ h2 {
   --file-tile: var(--kind-web);
   --file-on: var(--kind-web-on-accent);
 }
+.movie {
+  --file-color: var(--kind-video-accent);
+  --file-tile: var(--kind-video);
+  --file-on: var(--kind-video-on-accent);
+}
 .picture {
   --file-color: var(--kind-picture-accent);
   --file-tile: var(--kind-picture);

@@ -34,6 +34,7 @@ the project's own mark, provided by the owner.
 - Design and Website & App: Lucide `palette` and `app-window` (ISC), vendored the same way.
 - Music: Lucide `music` (ISC, lucide-static 1.41.0), vendored the same way.
 - SVG: Lucide `pen-tool` (ISC, lucide 1.53.0), vendored the same way.
+- Video: Lucide `clapperboard` (ISC, lucide 1.53.0), vendored the same way.
 - The tab's speaker while a document plays: Lucide `volume-2` (ISC, lucide 1.53.0), vendored the same way.
 - The style pages' table-of-contents button: Lucide `list` (ISC, lucide 1.53.0), vendored the same way.
 - The Install dialog's offline marks: Lucide `check` and `cloud-check` (ISC, lucide 1.53.0), vendored the same way.
