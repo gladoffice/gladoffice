@@ -897,20 +897,32 @@ test("the picture formats stay out of the picture editor's first open", () => {
         '/r/node_modules/utif2/UTIF.js',
       ],
       'worker:assets/avif.worker.js': ['/r/packages/picture-editor/src/formats/avif.worker.ts'],
+      'assets/gif-frames.js': [
+        '/r/packages/picture-editor/src/formats/gif-frames.ts',
+        '/r/node_modules/gifuct-js/lib/index.js',
+      ],
+      'assets/pdfium.js': ['/r/node_modules/@embedpdf/pdfium/dist/index.browser.js'],
     },
     sizes: [
       { file: 'assets/tiff.js', brotli: 9000 },
       { file: 'assets/avif.worker.js', brotli: 4000 },
       { file: 'assets/avif_enc-x.wasm', brotli: 1_000_000 },
+      { file: 'assets/gif-frames.js', brotli: 3000 },
     ],
     initialJavaScript: [],
     firstOpen: { picture: ['assets/picture.js'] },
   }
   const ok = pictureFormatChecks(report)
   assert.deepEqual(ok.errors, [])
-  assert.deepEqual(ok.sizes, { tiff: 9000, avif: 4000, 'avif wasm': 1_000_000 })
+  assert.deepEqual(ok.sizes, { tiff: 9000, avif: 4000, 'avif wasm': 1_000_000, 'gif-frames': 3000 })
   report.firstOpen.picture.push('assets/tiff.js')
   assert.match(pictureFormatChecks(report).errors.join(), /first open: .*formats\/tiff\.ts/)
+  // the GIF frame reader and the PDF renderer are formats too
+  report.firstOpen.picture.push('assets/gif-frames.js')
+  report.initialJavaScript.push({ file: 'assets/pdfium.js' })
+  const errors = pictureFormatChecks(report).errors.join()
+  assert.match(errors, /first open: .*formats\/gif-frames\.ts/)
+  assert.match(errors, /initial shell: .*@embedpdf\/pdfium/)
 })
 
 test("the library browser stays out of the picture editor's first open", () => {
@@ -1135,6 +1147,7 @@ test("the full picture editor's lazy parts stay out of the first open", () => {
     'tools/pen.ts',
     'tools/pen-path.ts',
     'adjust/registry.ts',
+    'size/ImageSize.svelte',
   ]
   for (const part of parts) {
     const report = {

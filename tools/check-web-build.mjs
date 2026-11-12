@@ -382,9 +382,12 @@ export function pictureFirstOpen(preload, report, cap = PICTURE_FIRST_OPEN_BROTL
   return { errors, bytes }
 }
 
-/** the picture formats loaded on use (picture-editor.md, Formats) and their libraries */
+/**
+ * the picture formats loaded on use (picture-editor.md, Formats) and their libraries, and
+ * the PDF editor's renderer, which draws a PDF page as a picture
+ */
 const pictureFormatModule =
-  /packages\/picture-editor\/src\/formats\/|node_modules\/(?:ag-psd|utif2|gifenc|@jsquash\/avif)\//
+  /packages\/picture-editor\/src\/formats\/|node_modules\/(?:ag-psd|utif2|gifenc|gifuct-js|js-binary-schema-parser|@jsquash\/avif|@embedpdf\/pdfium)\//
 
 /**
  * The picture formats loaded on use (picture-editor.md, Budgets): none of their code is in
@@ -406,7 +409,7 @@ export function pictureFormatChecks(report) {
       errors.push(`A picture format entered the picture editor's first open: ${found}`)
     if (initial.has(file)) errors.push(`A picture format entered the initial shell: ${found}`)
     const own = ids
-      .map((id) => /packages\/picture-editor\/src\/formats\/(\w+)/.exec(id)?.[1])
+      .map((id) => /packages\/picture-editor\/src\/formats\/([\w-]+)/.exec(id)?.[1])
       .find(Boolean)
     if (!own) continue
     const name = own.startsWith('avif')
@@ -431,12 +434,12 @@ export function pictureFormatChecks(report) {
  * templates package's picture library module, which only its library browser loads
  */
 const pictureLazyModule =
-  /packages\/picture-editor\/src\/(?:adjust\/|library\/|layers\/|filters\/|warp\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
+  /packages\/picture-editor\/src\/(?:adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
 
 /**
  * The adjustments, the magnetic lasso, the Keyboard shortcuts list, the library browser
  * with the picture library module and the full editor's parts (the layer model, filters,
- * warps, quick selection and the pen; picture-editor.md, Budgets) load on use: none of
+ * warps, quick selection, the pen and Image size; picture-editor.md, Budgets) load on use: none of
  * their modules is in the picture editor's first open.
  */
 export function pictureLazyErrors(report) {
