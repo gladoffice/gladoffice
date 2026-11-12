@@ -287,7 +287,7 @@ describe('formats of the full editor', () => {
           }
         }
         async convertToBlob() {
-          return new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, this.width])])
+          return new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, this.width])], { type: 'image/png' })
         }
       },
     )

@@ -5,7 +5,7 @@
  */
 import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
-import { decode, encode, encodeLayers, QUALITY_START, typeFor, type Decoded, type DecodeOptions, type SaveType } from './codec'
+import { canvasWrites, decode, encode, encodeLayers, QUALITY_START, typeFor, type Decoded, type DecodeOptions, type SaveType } from './codec'
 import { docFrom, PictureDoc } from './doc'
 import { en, stringsFor, text, uiLang } from './i18n'
 import PictureTab from './PictureTab.svelte'
@@ -26,7 +26,14 @@ const FORMATS: SaveFormat[] = [
   { id: 'bmp', extensions: ['bmp'], mimeType: 'image/bmp' },
   { id: 'ico', extensions: ['ico'], mimeType: 'image/x-icon', notice: 'lossy' },
 ]
-const SAVES = /\.(png|jpe?g|webp|avif|tiff?|psd|gif|tga|bmp|ico)$/i
+/**
+ * The formats Save As offers here: WebP only where the browser's canvas writes it (Safari's
+ * writes PNG), so a file is never saved under a name it is not
+ */
+export async function offeredFormats(): Promise<SaveFormat[]> {
+  const webp = await canvasWrites('image/webp')
+  return FORMATS.filter((f) => webp || f.id !== 'webp')
+}
 /** what the file pickers offer: the browser's formats and those loaded on use */
 export const ACCEPT =
   'image/*,.heic,.heif,.tif,.tiff,.psd,.tga,.jxl,.pdf,.dng,.cr2,.cr3,.nef,.arw,.orf,.rw2,.raf'
@@ -90,9 +97,14 @@ export async function mountEditor(
   context: EditorContext,
 ): Promise<EditorHandle> {
   let original = context.file
-  // formats it only opens (SVG, HEIC, JPEG XL, camera RAW, a PDF page) save as PNG beside the original
+  const formats = await offeredFormats()
+  /** whether a file of this name saves in its own format here */
+  const saves = (file: string) =>
+    formats.some((f) => f.extensions.some((ext) => file.toLowerCase().endsWith(`.${ext}`)))
+  // formats it only opens (SVG, HEIC, JPEG XL, camera RAW, a PDF page; WebP where the
+  // browser cannot write it) save as PNG beside the original
   let name = original
-    ? SAVES.test(original.name)
+    ? saves(original.name)
       ? original.name
       : `${original.name.replace(/\.[^.]+$/, '')}.png`
     : 'Untitled.png'
@@ -102,7 +114,7 @@ export async function mountEditor(
     : null
   const doc = decoded ? docFrom(decoded, en.background) : blankDoc()
   // a file that only opens here is unsaved until it is saved as PNG
-  let converted = Boolean(original && !SAVES.test(original.name))
+  let converted = Boolean(original && !saves(original.name))
   const props = $state({
     doc,
     lang: context.lang,
@@ -217,7 +229,7 @@ export async function mountEditor(
 
   return {
     async save(options) {
-      const format = FORMATS.find((f) => f.id === options?.format)
+      const format = formats.find((f) => f.id === options?.format)
       if (format && !options?.background && QUALITY_START[format.mimeType as SaveType] !== undefined) {
         const chosen = await askQuality(format.mimeType as SaveType, options?.onProgress)
         if (chosen === null) throw new DOMException('Save canceled', 'AbortError')
@@ -228,7 +240,7 @@ export async function mountEditor(
       if (original && !doc.dirty && !converted && !format) return original
       return capture(format ? (format.mimeType as SaveType) : typeFor(name))
     },
-    saveFormats: () => FORMATS,
+    saveFormats: () => formats,
     saved(file) {
       original = file
       name = file.name
