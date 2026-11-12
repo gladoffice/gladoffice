@@ -100,7 +100,8 @@ the phone disclosure: hover turns them the wordmark blue, and the current page's
 hidden bold copy so the bar never shifts (owner decision 2026-10-31). Where the bar shows
 the links themselves (wider than 1050 px) they have a rounded hover background and the
 current link is in the text colour, and "Open GladOffice" (class `site-nav-open`) is a pill
-in the text colour with the ground's colour as its text (owner, 2026-11-12;
+in the text colour with the ground's colour as its text, in bold (weight 650): a button, not a
+plain link, so the plain links' weight rule (400, the current page 700) leaves it out (owner, 2026-11-12;
 `apps/web/src/topbar.css`; knowledge-site.md, Header look). The static About icon opens the same
 About dialog in place, without leaving the page (owner decision 2026-10-31): the build
 renders `AboutDialog.svelte` into each static page in the page language, with the
