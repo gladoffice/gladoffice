@@ -1,0 +1,190 @@
+{
+  "title": "WAV file: what it is and how to open or convert it | GladOffice",
+  "description": "WAV holds uncompressed audio for recording and editing. Learn what is inside, edit WAV free in your browser, and convert it to MP3, FLAC, M4A or OGG.",
+  "h1": "WAV",
+  "name": "Waveform Audio File Format",
+  "lead": "WAV is the plain, uncompressed audio file. Every sample is stored as it is, so nothing is lost, and the files are large.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.wav`",
+      "src": [
+        "apps/web/src/file-kind.ts editors.audio"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`audio/wav`, also `audio/x-wav` and `audio/wave`",
+      "src": [
+        "apps/web/src/file-kind.ts mimeKinds",
+        "general: WAVE media types, RFC 2361"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Microsoft and IBM",
+      "src": [
+        "general: WAVE format history, Microsoft Multimedia Programming Interface and Data Specifications 1.0"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A RIFF container, usually holding uncompressed PCM samples",
+      "src": [
+        "general: RIFF WAVE specification, Microsoft"
+      ]
+    },
+    {
+      "label": "Size",
+      "value": "About 10 MB a minute for stereo CD-quality sound",
+      "src": [
+        "general: 44,100 Hz × 2 channels × 2 bytes = 176,400 bytes per second"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a WAV file is",
+      "paragraphs": [
+        "A WAV file stores sound as a long list of numbers, one per sample and channel. CD-quality sound is 44,100 samples a second in two channels, 16 bits each. Studio recordings often use 24 bits and 48 kHz or more.",
+        "Because nothing is compressed, every program can read it and editing it loses nothing. That is why recorders and editors use WAV, and why a WAV is converted to MP3 or FLAC before it is shared."
+      ],
+      "src": [
+        "general: PCM audio and the Red Book CD standard, IEC 60908"
+      ]
+    },
+    {
+      "h2": "What is inside",
+      "list": [
+        {
+          "text": "A `RIFF` header, then a `fmt ` chunk that gives the encoding, channels, sample rate and bits per sample.",
+          "src": [
+            "general: RIFF WAVE specification, Microsoft"
+          ]
+        },
+        {
+          "text": "A `data` chunk with the samples, the channels interleaved.",
+          "src": [
+            "general: RIFF WAVE specification, Microsoft"
+          ]
+        },
+        {
+          "text": "Sometimes other chunks, such as `LIST` with a title and artist, or cue points.",
+          "src": [
+            "general: RIFF INFO list chunk, Microsoft"
+          ]
+        },
+        {
+          "text": "The sizes are 32-bit numbers, so a standard WAV file stops at 4 GB.",
+          "src": [
+            "general: RIFF chunk size field, Microsoft"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Which WAV files GladOffice reads and writes",
+      "paragraphs": [
+        "The Audio app reads WAV itself: 8, 16, 24 and 32-bit integer PCM, 32 and 64-bit floating point, and the extensible header. Other encodings, such as ADPCM or µ-law, go to the browser's decoder, which may or may not open them.",
+        "It writes 16-bit or 24-bit PCM with every channel at the file's own sample rate. A 24-bit, 32-bit or floating-point WAV saves as 24-bit, an 8-bit or 16-bit one as 16-bit. The file is the plain header and the samples, with no `LIST` chunk."
+      ],
+      "src": [
+        "packages/audio-core/src/wav.ts readWav, writeWav",
+        "apps/audio/src/decode.ts decodeAudio bits",
+        "apps/audio/src/formats.ts formatOf",
+        "packages/audio-core/tests/wav.test.ts"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Opens and saves WAV, and is the format a new recording or a file it cannot write back is saved in.",
+      "src": [
+        "docs/spec/audio.md › Formats",
+        "apps/web/src/file-kind.ts editors.audio saves wav"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Compression",
+      "Size of one stereo minute at CD quality",
+      "Best for"
+    ],
+    "rows": [
+      {
+        "label": "WAV",
+        "cells": [
+          "None",
+          "About 10 MB",
+          "Recording and editing"
+        ]
+      },
+      {
+        "label": "FLAC",
+        "cells": [
+          "Lossless",
+          "Often about half of WAV, depending on the sound",
+          "Keeping a perfect copy"
+        ]
+      },
+      {
+        "label": "MP3",
+        "cells": [
+          "Lossy",
+          "About 1.4 MB at 192 kbit/s",
+          "Sharing and playing everywhere"
+        ]
+      }
+    ],
+    "src": [
+      "general: PCM data rate 176,400 bytes per second; 192 kbit/s = 24,000 bytes per second; FLAC compression ratios, Xiph.Org"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Why are WAV files so big?",
+      "a": "They store every sample without compression. A minute of stereo sound at 44.1 kHz and 16 bits is about 10 MB. Save as FLAC to halve that without loss, or as MP3 for a much smaller file.",
+      "src": [
+        "general: PCM data rate",
+        "apps/audio/src/formats.ts FORMATS"
+      ]
+    },
+    {
+      "q": "Should I choose 16-bit or 24-bit WAV?",
+      "a": "16-bit is CD quality and plays everywhere. Choose 24-bit for recordings you will still process, or when the source was 24-bit. Save As offers both as **WAV Audio, 16-bit** and **WAV Audio, 24-bit**.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24",
+        "general: bit depth and dynamic range"
+      ]
+    },
+    {
+      "q": "Does GladOffice keep the title and artist in a WAV?",
+      "a": "No. The WAV the Audio app writes holds only the sound. A WAV you open and save without changes is written back as it was.",
+      "src": [
+        "packages/audio-core/src/wav.ts writeWav",
+        "apps/audio/src/mount.svelte.ts save returns original"
+      ]
+    },
+    {
+      "q": "Why does my WAV file not open?",
+      "a": "It may use an encoding the Audio app does not read itself, such as ADPCM, and that your browser cannot decode either. The tab then says \"This browser cannot decode\" with the file name.",
+      "src": [
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode"
+      ]
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "formats/flac",
+    "formats/mp3",
+    "convert/wav-to-mp3",
+    "convert/wav-to-flac",
+    "apps/audio"
+  ]
+}

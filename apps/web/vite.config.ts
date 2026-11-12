@@ -112,6 +112,7 @@ const editorSources: Record<string, string> = {
   notebook: '/packages/viewer-notebook/src/index.ts',
   video: '/packages/viewer-video/src/index.ts',
   model: '/packages/viewer-model/src/index.ts',
+  hex: '/packages/viewer-hex/src/index.ts',
 }
 /**
  * What an opened editor fetches while idle once it has loaded (docs/spec/shell.md, No editor

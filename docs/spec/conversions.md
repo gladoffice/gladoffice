@@ -103,7 +103,11 @@ A file no editor or viewer claims is never just refused.
   `{ id, label, kind? }`: `label` is the format's own name (not translated), `kind` the
   editor or viewer that opens such a file, when one is registered on this build
   (`fileKind` of a canonical name such as `x.zip`; the module has no list of kinds of its
-  own, so viewers that merge later are picked up without a change here).
+  own, so viewers that merge later are picked up without a change here). As built, the
+  byte table itself is `sniffMagic` in `@gladoffice/platform/magic` (no kinds, no
+  decompression), so the hex viewer names the type without importing the shell;
+  `routeFile(file)` in `unknown-file.ts` applies the order below and is what Open, a drop,
+  a recent file, Home's tiles and the agent's `openBytes` call.
 - **Routing**, in this order:
   1. the extension or MIME type names a kind (`kindForFile`, unchanged);
   2. the magic bytes name a format an editor or viewer opens: the file opens there, and
@@ -118,12 +122,17 @@ A file no editor or viewer claims is never just refused.
   The dump is the classic three columns (offset, 16 bytes in hex, the bytes as ASCII with
   `.` for the rest), monospace, **virtualised**: only the visible rows are in the DOM, so
   a 64 MiB file scrolls smoothly. Keyboard: arrow keys, Page Up/Down, Home/End scroll.
-  No Save As formats, no editing (an editable hex editor is Beta), no Home card, not on
+  No Save As formats (the File menu's Save As is disabled and the shell's Save As does
+  nothing), no editing (an editable hex editor is Beta), no Home card, not on
   the Other viewers page, and no New link. It is an `EditorKind` so tabs, recent files and
-  recovery of open tabs work; its tile uses the viewers' colour and the lucide `binary`
-  glyph.
+  recovery of open tabs work; its tile has its own colour (owner-delegated, 2026-11-12):
+  base `#f0b7cf` with the lucide `binary` glyph in `#651537` (the one tile whose glyph is
+  not white), accent light `#c22869` (hover `#a01f56`), accent dark `#f0b7cf` (hover
+  `#f6d3e2`); tokens `--kind-hex*`. The viewer's own chrome stays the viewers' neutral.
 - The old "cannot open this type of file" notice stays only for an empty file and for a
-  file over the size limit.
+  file over the size limit (the shell has no size limit of its own today).
+- An outside agent's `openBytes` (control path) opens what an editor or viewer reads,
+  sniffed or text, and still answers `unsupported` for a file that would only be hex.
 
 Acceptance (`apps/web/tests/unknown-file.test.ts`):
 
@@ -235,16 +244,32 @@ E2E (`e2e/web/code-convert.spec.ts`): `a JSON file saves as YAML and reopens as 
 ## 6. Sheets: JSON and HTML
 
 - **Open JSON as a sheet.** `.json` gets Sheets as a second editor (Open with; Code &
-  Text stays the default). An array of objects, an array of arrays, or an object with a
-  `rows` list (or whose only list is one) becomes one sheet: the header row is the union
-  of keys in first-seen order, nested values are JSON text. It goes through the existing
-  CSV open path (`openCsv`), so types are read as for CSV. Other JSON is refused with
-  "This JSON is not a table" and stays in Code & Text.
-- **Save As JSON** (`saveFormat_json`): the active sheet's used range as an array of
-  objects keyed by the first row (numbers and booleans typed, empty cells left out).
-- **Save As / Export HTML** (`saveFormat_html`): one standalone page with a table per
-  sheet (visible sheets, values as displayed, merged cells, basic cell formats), built by
-  `print-html.ts`; no scripts, no external requests.
+  Text stays the default; no strip above the editor). An array of objects, an array of
+  arrays, or an object with a `rows` list (or whose only list is one) becomes one sheet:
+  the header row is the union of keys in first-seen order, nested values are JSON text,
+  `true` and `false` become TRUE and FALSE. It goes through the existing CSV open path
+  (`openCsv`), so types are read as for CSV, and the file keeps its identity: Save
+  writes it back as JSON. Other JSON (an empty list, a list of plain values, an object
+  with no or several lists) fails to open with "This JSON is not a table" (the tab's
+  failure panel); Code & Text still opens it. `apps/sheets/src/shared/json-table.ts`
+  (own code) holds both directions and loads only when a `.json` file opens in Sheets
+  or a sheet saves as JSON.
+- **Save As JSON** (`saveFormat_json`, in every workbook's Save as type list, after its
+  package format): the active sheet's used range as an array of objects keyed by the
+  first row (a blank heading is named by its column letter, a repeated one numbered:
+  `Name 2`; numbers and booleans typed, other cells as displayed, empty cells left out),
+  indented by two spaces, UTF-8 without a byte-order mark. Like CSV it keeps only the
+  active sheet's values, so the CSV/TSV loss warning (Save as JSON? / Save as .xlsx)
+  asks first. A workbook saved as JSON reopens on the saved file in Sheets (shell.md,
+  Save as type); a recovery capture stays an xlsx.
+- **Export HTML** (File › Export HTML…, and `html` in the workspace control's exports):
+  one standalone page with a heading and a table per visible sheet (chart sheets left
+  out; values as displayed, merged cells, basic cell formats, gridlines), laid out by
+  `print-html.ts` over the used range; no scripts, no pictures, no external requests.
+  It is an export, like PDF, not a Save As type: Sheets does not open HTML, so a Save As
+  could not reopen the tab on it. A sheet over the print layout's 50,000 cells is
+  refused with a reason. The writer (`apps/sheets/src/renderer/table-export.ts`) loads
+  on the export.
 
 Acceptance (`apps/sheets/tests/json-table.test.ts`, `apps/sheets/tests/html-export.test.ts`):
 
@@ -256,7 +281,8 @@ Acceptance (`apps/sheets/tests/json-table.test.ts`, `apps/sheets/tests/html-expo
 - `the HTML export carries no script and no external address`
 
 E2E (`e2e/web/sheets-json-html.spec.ts`): `a JSON list opens in Sheets through Open with
-and saves back as JSON`, `a workbook saves as an HTML page`.
+and saves back as JSON`, `JSON that is not a table does not open in Sheets`, `a workbook
+exports as an HTML page`.
 
 ## 7. Slides and Design
 
@@ -272,11 +298,22 @@ and saves back as JSON`, `a workbook saves as an HTML page`.
   [design-docx-export.md](design-docx-export.md) (the menu entry, loading the document's
   fonts first, progress per page).
 - **Paste a table**: pasting HTML that holds a `<table>`, or tab-separated text of at
-  least two columns and two rows, onto a slide (no text being edited) adds a table
-  element with that text; inside a text box the paste stays text.
+  least two columns and two rows, onto a slide or design page (no text being edited) adds
+  a table element with that text, sized as Insert › Table sizes a new one, in one undo
+  step; inside a text box the paste stays text. As built: the HTML's first table wins over
+  the TSV and over the picture Excel also puts on the clipboard (one table, not two); the
+  HTML is parsed into an inert document and only cell text (`<br>` and blocks as line
+  breaks) and `colspan`/`rowspan` (as merged cells) are read. Elements copied on the canvas
+  mark the system clipboard (`application/x-gladoffice-elements`), so the editor's own
+  copy wins over an older table there. `slides/paste-route.ts` decides synchronously;
+  the parser `slides/paste-table.ts` loads on the paste that needs it.
 - **Paste data** in the chart data dialog: a button that reads the clipboard's HTML
   table or TSV into the chart's data grid (first row series names, first column
-  categories); also a paste into the grid itself does this.
+  categories); also a paste into the grid itself does this. As built: the button uses
+  `navigator.clipboard.read` (else `readText`); without permission it says to press
+  Ctrl/⌘+V, whose paste event needs none. A grid smaller than two by two, or a clipboard
+  with no table, leaves the data as it is and says "No table on the clipboard"; a single
+  value pasted into a field stays in that field.
 
 Acceptance (`packages/artboard/src/export/handouts.test.ts`, `images.test.ts`,
 `packages/artboard/src/slides/paste-table.test.ts`, `packages/artboard/src/chart/data.test.ts`):
@@ -290,16 +327,24 @@ Acceptance (`packages/artboard/src/export/handouts.test.ts`, `images.test.ts`,
 - `Paste data fills the chart grid from TSV and from an HTML table`
 
 E2E (`e2e/web/slides-convert.spec.ts`): `a deck exports handouts as a Word file`, `a deck
-exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`, `a table copied
-from a web page pastes as a table`.
+exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`; (`e2e/web/slides-paste.spec.ts`):
+`a table copied from a web page pastes as a table`.
 
 ## 8. PDF
 
-- **Images → PDF** also takes AVIF, TIFF, HEIC/HEIF and PSD: such a picture is decoded by
-  the picture editor's `decode` (its format worker) into PNG before `imagesToPdf`; the
-  decoder loads only when such a file is added.
-- **`.txt` → Open with Docs**: `.txt` joins the editor choices (Code & Text default, Docs
-  second), since Docs already reads plain text.
+- **Images → PDF** also takes AVIF, TIFF, HEIC/HEIF and PSD (Add files, Create PDF
+  and Combine: `apps/pdf/src/app/add-files/model.ts` lists them, so the file picker, drop
+  and the empty state follow). Such a picture is decoded by the picture editor's `decode`
+  (`packages/picture-editor/src/codec.ts`: TIFF and PSD in its format worker, HEIC on the
+  page, AVIF by the browser) into pixels, which `imagesToPdf` takes as they are
+  (`apps/pdf/src/engine/convert/pictures.ts`, `pictureToImage`). The decoder loads with a
+  dynamic `import()` only when such a file is added. As built, the package exports no
+  `decode`, so the PDF editor imports `codec.ts` by its path; it moves to a public export
+  once the picture editor has one. Other pictures keep the browser's own path.
+- **`.txt` → Open with Docs**: `.txt` joins the editor choices
+  (`apps/web/src/file-kind.ts`, id `text`: Code & Text default, Docs second), since Docs
+  already reads plain text (`apps/docs/src/web/text-format-adapter.ts`). Like HTML and
+  SVG, it has File › Open with and Home's menu, not the strip above the editor.
 
 Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.test.ts`):
 
@@ -311,13 +356,28 @@ E2E (`e2e/web/pdf-images.spec.ts`): `a TIFF picture becomes a PDF page`.
 
 ## 9. Docs and Markdown → EPUB
 
-Docs' Save As and Code & Text's Markdown export offer EPUB through
-`@gladoffice/ebook/epub-write` (viewers.md, E-book), loaded on that action: headings
-become the table of contents, pictures are embedded, the title and language come from the
-document. Waits for the e-book package to land on `next`.
+As built (viewers.md, E-book › Docs and Markdown export to EPUB):
+
+- **Docs**: File › Export › EPUB (.epub), after the two HTML formats
+  (`exportEpub` in `apps/docs/src/renderer/file-actions.ts`).
+- **Code & Text**: File › Export as EPUB… for Markdown files only (`onExportEpub` in
+  `apps/code/src/mount.svelte.ts`; the Markdown is made HTML by
+  `@gladoffice/markdown-docx` first).
+
+Both hand the HTML to `@gladoffice/ebook/html-epub` (which writes through
+`@gladoffice/ebook/epub-write`), loaded with a dynamic `import()` on that action. Heading 1
+starts a chapter, and Heading 1 and 2 make the table of contents; pictures from `data:`
+and `blob:` URLs are embedded (a picture before any text is the cover), others are left out
+with their alt text. The title is the file name without its extension. The language is the
+document's (Docs detects it from the text, falling back to the UI language); a Markdown
+file's is the UI language.
 
 Acceptance: `a document with headings saves as an EPUB with a table of contents`
-(`apps/docs/tests/`), `Markdown exports as EPUB` (`apps/code/tests/`).
+(`apps/docs/tests/epub-export.test.ts`), `Markdown exports as EPUB`
+(`apps/code/tests/chrome.test.ts`). The menu entries: `Docs File Export offers EPUB after
+the HTML formats and dispatches it` (`apps/docs/tests/document-commands.test.ts`); the
+module: `packages/ebook/tests/html-epub.test.ts`. E2E (`e2e/web/ebook.spec.ts`): `a Docs
+document exports to EPUB`.
 
 ## Budgets
 

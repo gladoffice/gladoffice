@@ -21,6 +21,9 @@ export default {
   'Copy prompt': 'Sao chép lời nhắc',
   // ── animation
   none: 'không có',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'Paste data',
+  'No table on the clipboard': 'No table on the clipboard',
   // ── canvas
   'Your page is empty': 'Trang của bạn đang trống',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2513,6 +2516,6 @@ export default {
     'Nhạc bắt đầu cùng trang trong chế độ “Trình chiếu” và trên trang web đã xuất.',
   'Rendering…': 'Đang kết xuất…',
   'The music could not be added.': 'Không thể thêm nhạc.',
-  'Edit picture in a new tab': 'Edit picture in a new tab',
-  'Edit in the Music editor': 'Edit in the Music editor',
+  'Edit picture in a new tab': 'Chỉnh sửa hình ảnh trong thẻ mới',
+  'Edit in the Music editor': 'Chỉnh sửa trong trình chỉnh sửa nhạc',
 } satisfies Record<MessageKey, string>

@@ -1,0 +1,205 @@
+{
+  "title": "WebP file: what it is and how to open or convert it | GladOffice",
+  "description": "WebP is Google's picture format for the web, smaller than JPG and PNG with transparency. Learn what it holds and edit or convert WebP in your browser.",
+  "h1": "WebP",
+  "name": "WebP picture",
+  "lead": "WebP is a picture format made for web pages. It is usually smaller than JPG or PNG at similar quality and can keep transparency and animation.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.webp`",
+      "src": [
+        "apps/web/src/file-kind.ts picture"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`image/webp`",
+      "src": [
+        "general: RFC 9649, WebP Image Format"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Google",
+      "src": [
+        "general: WebP history, Google developers documentation"
+      ]
+    },
+    {
+      "label": "First released",
+      "value": "2010",
+      "src": [
+        "general: WebP announcement by Google, 2010"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Lossy or lossless raster picture in a RIFF container",
+      "src": [
+        "general: RFC 9649, WebP Image Format"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 9649",
+      "src": [
+        "general: RFC 9649, WebP Image Format, IETF"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a WebP file is",
+      "paragraphs": [
+        "WebP has two modes. Lossy WebP is based on the VP8 video codec and replaces JPG for photos. Lossless WebP replaces PNG for graphics. Both can carry an alpha channel, and a WebP can hold an animation like a GIF.",
+        "Many websites serve pictures as WebP to load faster. When you save such a picture, you get a `.webp` file that some older programs and upload forms do not accept."
+      ],
+      "src": [
+        "general: RFC 9649, WebP lossy (VP8) and lossless bitstreams, alpha and animation"
+      ]
+    },
+    {
+      "h2": "What is inside",
+      "list": [
+        {
+          "text": "A RIFF header with the four letters `WEBP`.",
+          "src": [
+            "general: RFC 9649, RIFF container"
+          ]
+        },
+        {
+          "text": "A `VP8 ` chunk for lossy data or a `VP8L` chunk for lossless data, at 8 bits a channel.",
+          "src": [
+            "general: RFC 9649, chunk types"
+          ]
+        },
+        {
+          "text": "In the extended form (`VP8X`): alpha, animation frames, a colour profile, and EXIF or XMP metadata.",
+          "src": [
+            "general: RFC 9649, extended file format"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "What the Image app does with WebP",
+      "paragraphs": [
+        "The Image app opens WebP with the browser's own decoder and saves WebP at quality 92, with transparency. An animated WebP opens as its first frame. When you save a changed picture, EXIF and XMP metadata and the colour profile are not written.",
+        "WebP is saved with the browser's own encoder, so the result can differ a little between browsers. A quality slider is coming."
+      ],
+      "src": [
+        "packages/picture-editor/src/codec.ts encode decode",
+        "docs/spec/picture-editor.md › Formats",
+        "docs/spec/picture-editor.md › Full picture editor › Formats Quality",
+        "general: createImageBitmap takes the first frame of an animated image, HTML Living Standard"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opens and edits WebP and saves it at quality 92 with transparency. Saves a WebP as PNG, JPEG, AVIF, TIFF, PSD or GIF.",
+      "src": [
+        "apps/web/src/file-kind.ts picture",
+        "packages/picture-editor/src/shell.svelte.ts FORMATS",
+        "packages/picture-editor/src/codec.ts encode"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Compression",
+      "Transparency",
+      "Animation"
+    ],
+    "rows": [
+      {
+        "label": "WebP",
+        "cells": [
+          "Lossy or lossless",
+          "Yes",
+          "Yes"
+        ]
+      },
+      {
+        "label": "JPG",
+        "cells": [
+          "Lossy",
+          "No",
+          "No"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "Lossless",
+          "Yes",
+          "Only as APNG"
+        ]
+      },
+      {
+        "label": "AVIF",
+        "cells": [
+          "Lossy or lossless",
+          "Yes",
+          "Yes"
+        ]
+      }
+    ],
+    "src": [
+      "general: WebP, JPEG, PNG and AVIF feature comparison, format specifications"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Why do pictures I save from websites end up as WebP?",
+      "a": "Many sites send pictures as WebP because the files are smaller and load faster. Your browser saves what the site sent. Convert it to JPG or PNG if a program does not accept it; see [WebP to JPG](convert/webp-to-jpg).",
+      "src": [
+        "general: WebP use on websites for smaller downloads"
+      ]
+    },
+    {
+      "q": "Does converting WebP to PNG keep transparency?",
+      "a": "Yes. PNG keeps the alpha channel. JPG does not: transparent areas become white. See [WebP to PNG](convert/webp-to-png).",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode"
+      ]
+    },
+    {
+      "q": "Can I edit an animated WebP?",
+      "a": "Only its first frame. The Image app opens an animated WebP as one picture. To make an animation, save the layers as a GIF.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode",
+        "packages/picture-editor/src/formats/gif.ts encodeGif"
+      ]
+    },
+    {
+      "q": "Is WebP lossy or lossless when the Image app saves it?",
+      "a": "Lossy, at quality 92. For a lossless copy, save as PNG.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode quality = 0.92",
+        "packages/picture-editor/src/shell.svelte.ts FORMATS lossy"
+      ]
+    },
+    {
+      "q": "Can I turn my photos into WebP to save space?",
+      "a": "Yes. Open a JPG or PNG and save it as WebP. See [JPG to WebP](convert/jpg-to-webp) and [PNG to WebP](convert/png-to-webp).",
+      "src": [
+        "packages/picture-editor/src/shell.svelte.ts FORMATS"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "formats/jpg",
+    "formats/png",
+    "formats/avif",
+    "convert/webp-to-jpg",
+    "convert/webp-to-png",
+    "apps/image"
+  ]
+}

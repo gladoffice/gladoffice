@@ -1,0 +1,232 @@
+{
+  "title": "Open EML and MSG email files free, in your browser | GladOffice",
+  "description": "Read saved emails (.eml) and Outlook messages (.msg) without a mail program. Open attachments, save as PDF or EML. No upload, remote pictures blocked.",
+  "h1": "Read EML and Outlook MSG files without a mail program",
+  "lead": "Open a saved email or an Outlook message to read its headers and body and open its attachments. Save it as a PDF, or turn an Outlook `.msg` into an `.eml` any mail program reads.",
+  "fan": [
+    "docx",
+    "msg",
+    "eml",
+    "pdf",
+    "ics"
+  ],
+  "glance": [
+    {
+      "label": "Edits or sends mail",
+      "text": "No. The Email app is a viewer: it shows a saved message and converts it through File › Save As.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "docs/spec/shell.md › Shared editor File menu"
+      ]
+    },
+    {
+      "label": "Saves messages as",
+      "text": "PDF (headers and text) and EML (with the attachments)",
+      "src": [
+        "docs/spec/viewers.md › Email",
+        "packages/viewer-email/src/viewer.svelte.ts converters"
+      ]
+    },
+    {
+      "label": "Remote pictures",
+      "text": "Never loaded. Pictures carried inside the message are shown.",
+      "src": [
+        "docs/spec/viewers.md › Rules for every viewer",
+        "packages/viewer-email/src/sanitize.ts sanitizeHtml"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "mail",
+      "title": "Headers and body",
+      "text": "The message shows its subject, From, To, Cc and the date in your language, then the body.",
+      "src": [
+        "docs/spec/viewers.md › Email",
+        "packages/viewer-email/src/EmailView.svelte rows",
+        "packages/viewer-email/src/viewer.svelte.ts formatDate"
+      ]
+    },
+    {
+      "glyph": "shield-check",
+      "title": "HTML mail shown safely",
+      "text": "An HTML body is cleaned of scripts and shown in a sandboxed frame that runs no script. A plain-text body is shown as text.",
+      "src": [
+        "docs/spec/viewers.md › Rules for every viewer",
+        "packages/viewer-email/src/sanitize.ts bodyDocument",
+        "packages/viewer-email/tests/email.test.ts HTML bodies lose scripts and remote pictures"
+      ]
+    },
+    {
+      "glyph": "image-off",
+      "title": "No remote pictures",
+      "text": "Pictures, styles and frames the message would fetch from the internet are left out, so opening a message does not tell the sender that you read it. Pictures sent inside the message still show.",
+      "src": [
+        "docs/spec/viewers.md › Rules for every viewer",
+        "packages/viewer-email/src/sanitize.ts cid",
+        "packages/viewer-email/tests/email.test.ts HTML bodies lose scripts and remote pictures",
+        "general: remote pictures as read tracking in email"
+      ]
+    },
+    {
+      "glyph": "external-link",
+      "title": "Links on a click",
+      "text": "Web and mail links in the body open only when you click them, in a new browser tab.",
+      "src": [
+        "packages/viewer-email/src/sanitize.ts SAFE_LINK target _blank"
+      ]
+    },
+    {
+      "glyph": "paperclip",
+      "title": "Attachments",
+      "text": "Attachments are listed with their size. **Open** sends an attachment GladOffice can read to its app in a new tab; **Save** stores any attachment as a file.",
+      "src": [
+        "docs/spec/viewers.md › Email",
+        "packages/viewer-email/src/EmailView.svelte",
+        "packages/viewer-email/tests/viewer.test.ts an attachment the shell does not open can only be saved"
+      ]
+    },
+    {
+      "glyph": "inbox",
+      "title": "Outlook MSG files",
+      "text": "Outlook `.msg` files open with their headers, body and attachments. A message attached to a message becomes an `.eml` attachment.",
+      "src": [
+        "docs/spec/viewers.md › Email",
+        "packages/viewer-email/src/msg.ts parseMsg",
+        "packages/viewer-email/tests/email.test.ts a msg gives its headers, body and attachments"
+      ]
+    },
+    {
+      "glyph": "languages",
+      "title": "Any character set",
+      "text": "Encoded headers, quoted-printable and base64 bodies and the message's character set are decoded, so accents and non-Latin scripts read correctly.",
+      "src": [
+        "docs/spec/viewers.md › Email",
+        "packages/viewer-email/tests/email.test.ts encoded headers and a quoted-printable body decode"
+      ]
+    },
+    {
+      "glyph": "file-text",
+      "title": "Save as PDF",
+      "text": "File › Save As › PDF Document writes an A4 PDF with the subject, the headers, the names of the attachments and the text of the message.",
+      "src": [
+        "docs/spec/viewers.md › Email",
+        "packages/viewer-email/src/email-pdf.ts messageBlocks",
+        "packages/viewer-email/src/text-pdf.ts PAGE"
+      ]
+    },
+    {
+      "glyph": "file-output",
+      "title": "Turn MSG into EML",
+      "text": "File › Save As › Email Message (.eml) writes an Outlook message as a standard `.eml` file with its attachments.",
+      "src": [
+        "docs/spec/viewers.md › Email",
+        "packages/viewer-email/tests/email.test.ts a msg saves as an eml that parses to the same message"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Limits",
+      "list": [
+        {
+          "text": "Bcc recipients are not shown.",
+          "src": [
+            "packages/viewer-email/src/EmailView.svelte rows",
+            "packages/viewer-email/src/msg.ts recipient kinds"
+          ]
+        },
+        {
+          "text": "An Outlook message whose body is stored only as compressed RTF shows no text. Most messages also carry a plain-text body, which is shown.",
+          "src": [
+            "docs/spec/viewers.md › Email",
+            "packages/viewer-email/src/msg.ts"
+          ]
+        },
+        {
+          "text": "The PDF holds the text of the message, not a picture of its HTML layout: colours, columns and pictures in the body are not in the PDF.",
+          "src": [
+            "docs/spec/viewers.md › Email",
+            "packages/viewer-email/src/email-pdf.ts"
+          ]
+        },
+        {
+          "text": "You cannot reply, forward or send. The Email app reads saved message files only.",
+          "src": [
+            "docs/spec/viewers.md › The viewer frame"
+          ]
+        }
+      ]
+    }
+  ],
+  "privacy": {
+    "h2": "Your mail stays on your device",
+    "text": "The message is read in your browser. GladOffice makes no request for anything the message names: no tracking pixels, no remote pictures, no remote styles. Online email viewers upload your message to their server.",
+    "src": [
+      "docs/spec/viewers.md › Rules for every viewer",
+      "packages/viewer-email/src/sanitize.ts bodyDocument",
+      "AGENTS.md › No third-party requests at runtime"
+    ]
+  },
+  "faq": [
+    {
+      "q": "How do I open an EML file without Outlook?",
+      "a": "Press **Open Email** on this page and choose the `.eml` file, or drop it on GladOffice's window. The message opens in its own tab.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "docs/spec/viewers.md › Shell Routing"
+      ]
+    },
+    {
+      "q": "Why are some pictures missing from the email?",
+      "a": "Pictures that the sender links from the internet are never loaded, because loading them would tell the sender that you opened the message. Pictures carried inside the message are shown.",
+      "src": [
+        "docs/spec/viewers.md › Rules for every viewer",
+        "packages/viewer-email/src/sanitize.ts"
+      ]
+    },
+    {
+      "q": "Is it safe to open an email with GladOffice?",
+      "a": "The body is cleaned of scripts and shown in a frame that runs no script and loads nothing from outside. Links open only when you click them. An attachment is opened only when you press **Open**.",
+      "src": [
+        "packages/viewer-email/src/sanitize.ts",
+        "packages/viewer-email/src/EmailView.svelte"
+      ]
+    },
+    {
+      "q": "Which attachments can I open?",
+      "a": "Any attachment in a format GladOffice opens, such as a Word document, a spreadsheet, a PDF, a picture or a calendar invitation. It opens in that app in a new tab. Other attachments show only **Save**.",
+      "src": [
+        "docs/spec/viewers.md › Shell Opening from inside a viewer",
+        "packages/viewer-email/src/viewer.svelte.ts canOpen"
+      ]
+    },
+    {
+      "q": "Can I print an email?",
+      "a": "Save it as a PDF with File › Save As and print the PDF. The PDF has the subject, the headers, the attachment names and the text of the message.",
+      "src": [
+        "packages/viewer-email/src/email-pdf.ts messageBlocks"
+      ]
+    },
+    {
+      "q": "Does it open a whole mailbox (.mbox or .pst)?",
+      "a": "No. The Email app opens one message per file: `.eml` and `.msg`.",
+      "src": [
+        "apps/web/src/file-kind.ts email"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "formats/eml",
+    "formats/msg",
+    "convert/msg-to-eml",
+    "convert/eml-to-pdf",
+    "apps/calendar"
+  ]
+}

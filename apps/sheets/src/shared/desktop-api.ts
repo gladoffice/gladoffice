@@ -1956,6 +1956,8 @@ export interface DesktopApi {
   exportPdf(request: WorkbookExportPdfRequest): Promise<WorkbookExportPdfResult>
   printWorkbook(request: WorkbookExportPdfRequest): Promise<WorkbookPrintResult>
   exportCsv(request: WorkbookExportCsvRequest): Promise<WorkbookExportCsvResult>
+  /// File › Export HTML: the page's text written as UTF-8 (docs/spec/conversions.md, 6).
+  exportHtml(request: WorkbookExportCsvRequest): Promise<WorkbookExportCsvResult>
   closeWorkbook(sessionId: string): Promise<void>
   openExternal(url: string): Promise<void>
   /// Mirrors the pending-edit badge to the main process for the close guard.

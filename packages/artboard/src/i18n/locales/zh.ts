@@ -21,6 +21,9 @@ export default {
   'Copy prompt': '复制提示词',
   // ── animation
   none: '无',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'Paste data',
+  'No table on the clipboard': 'No table on the clipboard',
   // ── canvas
   'Your page is empty': '这一页还是空的',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2422,6 +2425,6 @@ export default {
     '音乐会在“演示”中和导出的网站里随页面一起开始播放。',
   'Rendering…': '正在渲染…',
   'The music could not be added.': '无法添加音乐。',
-  'Edit picture in a new tab': 'Edit picture in a new tab',
-  'Edit in the Music editor': 'Edit in the Music editor',
+  'Edit picture in a new tab': '在新标签页中编辑图片',
+  'Edit in the Music editor': '在音乐编辑器中编辑',
 } satisfies Record<MessageKey, string>

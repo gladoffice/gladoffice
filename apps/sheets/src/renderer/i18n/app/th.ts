@@ -523,6 +523,15 @@ export const th = {
   appTsvExportedActiveOnly:
     'ไฟล์ TSV มีได้เพียงชีตเดียว — ส่งออกชีตที่ใช้งานอยู่ “{name}” ไปยัง {path} แล้ว',
   appTsvExportFailed: 'ส่งออก TSV ไม่ได้',
+  appJsonNotTable: 'This JSON is not a table.',
+  appJsonExportNeedsFullLoad:
+    'JSON export needs the fully loaded workbook — wait for loading to finish.',
+  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+  appHtmlExportNeedsFullLoad:
+    'HTML export needs the fully loaded workbook — wait for loading to finish.',
+  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
+  appHtmlExportCanceled: 'HTML export canceled.',
+  appHtmlExportFailed: 'Unable to export the HTML.',
   appFilterSnapshotFailed: 'บันทึกภาพรวมสถานะตัวกรองไม่ได้',
   appColorFiltersUnsaveable: 'ตัวกรองสียังบันทึกเป็น XLSX ไม่ได้ — ล้างก่อนบันทึก',
   appSheetOrderReadFailed: 'อ่านลำดับแผ่นงานไม่ได้ — ลองอีกครั้ง',
@@ -1191,6 +1200,7 @@ export const th = {
   appMenuExportPdf: 'ส่งออก PDF…',
   appMenuExportCsv: 'ส่งออก CSV…',
   appMenuExportTsv: 'ส่งออก TSV…',
+  appMenuExportHtml: 'Export HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',
@@ -1205,7 +1215,7 @@ export const th = {
   appSheetTabs: 'แท็บแผ่นงาน',
   appCopyErrorDetails: 'คัดลอกรายละเอียดข้อผิดพลาด',
   appRemotePictureNotLoaded: 'รูปภาพระยะไกลไม่ได้โหลด',
-  appEditPictureInTab: 'Edit picture in a new tab',
-  appOpenInNewTab: 'Open in a new tab',
-  appPicture: 'Picture',
+  appEditPictureInTab: 'แก้ไขรูปภาพในแท็บใหม่',
+  appOpenInNewTab: 'เปิดในแท็บใหม่',
+  appPicture: 'รูปภาพ',
 } satisfies Record<keyof typeof zh, string>

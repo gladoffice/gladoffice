@@ -1,0 +1,164 @@
+{
+  "title": "Convert PowerPoint to MP4 video free, no upload | GladOffice",
+  "description": "Turn a PPTX deck into an MP4 or WebM video in your browser, with its animations and transitions, at 720p or 1080p. Free, no upload. Steps and limits.",
+  "h1": "Convert PowerPoint to MP4 video",
+  "lead": "Make a video of your deck that plays the animations and transitions as the slide show does. It is recorded and encoded in your browser.",
+  "app": "slides",
+  "why": {
+    "h2": "Why turn a deck into a video",
+    "text": "A video plays on any phone, TV or video site without presentation software, and it runs by itself. People use it for kiosk loops, social posts, course material and talks shared after the event.",
+    "src": [
+      "general: MP4 playback support, ISO/IEC 14496"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Presentation app",
+      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.pptx` on Home.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts editors.slides"
+      ]
+    },
+    {
+      "title": "Open your deck",
+      "text": "Choose File › Open and pick the deck. Set slide timings first if some slides should stay longer.",
+      "src": [
+        "packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen",
+        "docs/spec/editors.md › Slide timings"
+      ]
+    },
+    {
+      "title": "Choose Video",
+      "text": "Choose File › Export design and pick **Video**. Choose MP4 or WebM, 720p or 1080p, 30 or 60 fps, and the seconds per slide: 3, 5, 8 or 10.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte video options",
+        "docs/spec/editors.md › Video and animated GIF export"
+      ]
+    },
+    {
+      "title": "Export",
+      "text": "The dialog shows the length and the number of frames. Press **Export**; the button becomes a progress bar with Cancel. Then choose where to save.",
+      "src": [
+        "docs/spec/editors.md › Video and animated GIF export (Responsive and bounded)",
+        "packages/artboard/src/i18n/en.ts 'Frame {n} of {total}'"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Animations, builds and transitions, played as the show plays them. A slide with its own timing keeps it; the others last the seconds per slide you chose, longer if their animations need it.",
+      "src": [
+        "docs/spec/editors.md › Video and animated GIF export (What plays)"
+      ]
+    },
+    {
+      "text": "Video clips on the slides play their own frames when the browser can decode them.",
+      "src": [
+        "docs/spec/editors.md › Video and animated GIF export (Video and audio elements)"
+      ]
+    },
+    {
+      "text": "The slide's shape: 1080p of a 16:9 deck is 1920 × 1080.",
+      "src": [
+        "docs/spec/editors.md › Video and animated GIF export (resolution is the short side)"
+      ]
+    },
+    {
+      "text": "The same deck always gives the same frames.",
+      "src": [
+        "docs/spec/editors.md › Video and animated GIF export (the same document always gives the same frames)"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The video has no sound yet: no audio track is written, and the notice says so when the deck has clips.",
+      "src": [
+        "docs/spec/editors.md › Video and animated GIF export (No sound in this step)",
+        "packages/artboard/src/i18n/en.ts 'The video has no sound: audio is not exported yet.'"
+      ]
+    },
+    {
+      "text": "Hidden slides are skipped.",
+      "src": [
+        "docs/spec/editors.md › Video and animated GIF export (hidden slides skipped)"
+      ]
+    },
+    {
+      "text": "Morph plays as a fade, and 3-D turns are drawn flat; the notice names them.",
+      "src": [
+        "docs/spec/editors.md › Video and animated GIF export",
+        "packages/artboard/src/i18n/en.ts 'Morph plays as a fade.'"
+      ]
+    },
+    {
+      "text": "If the browser cannot write MP4, it writes WebM instead and tells you.",
+      "src": [
+        "docs/spec/editors.md › Video and animated GIF export (Encoding)",
+        "packages/artboard/src/i18n/en.ts 'This browser cannot write {format}, so the video was saved as {other}.'"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Which browsers can export video",
+      "paragraphs": [
+        "Chrome, Edge, Firefox on the desktop and Safari 26 encode the video with the browser's WebCodecs, faster than real time. Other browsers record it in real time with MediaRecorder, and the progress says so. A browser that can do neither says it cannot export video. No video encoder is downloaded; the browser's own is used."
+      ],
+      "src": [
+        "docs/spec/editors.md › Video and animated GIF export (Browsers, Encoding)",
+        "packages/artboard/src/i18n/en.ts 'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.'"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does the video include my narration or the deck's music?",
+      "a": "Not yet. The export writes picture only, with no audio track.",
+      "src": [
+        "docs/spec/editors.md › Video and animated GIF export (No sound in this step)"
+      ]
+    },
+    {
+      "q": "How long will the video be?",
+      "a": "The dialog shows the length before you export. It adds up each slide's own timing, or the seconds per slide you chose, plus the time its animations take.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte summary",
+        "docs/spec/editors.md › Video and animated GIF export"
+      ]
+    },
+    {
+      "q": "MP4 or WebM?",
+      "a": "MP4 with H.264 plays almost everywhere, including phones and video sites. WebM is an open format that browsers play well. MP4 is selected first.",
+      "src": [
+        "general: H.264 and WebM support",
+        "docs/spec/editors.md › Video and animated GIF export (MP4 first)"
+      ]
+    },
+    {
+      "q": "Can I stop an export that takes too long?",
+      "a": "Yes. Press Cancel under the progress bar. Nothing is saved.",
+      "src": [
+        "docs/spec/editors.md › Video and animated GIF export (Cancel stops the export and saves nothing)"
+      ]
+    },
+    {
+      "q": "Does reduced motion change the video?",
+      "a": "No. The video always has the full motion, whatever your motion setting, because the viewer's player is in charge of it.",
+      "src": [
+        "docs/spec/editors.md › Video and animated GIF export (Reduced motion does not apply)"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/pptx-to-gif",
+    "convert/pptx-to-html",
+    "convert/pptx-to-pdf",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}

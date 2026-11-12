@@ -934,6 +934,6 @@ export const pl = {
   ribbonSelectCell: 'Zaznacz komórkę',
   ribbonRowHeightIs: 'Wysokość wiersza to',
   ribbonReadOnlyEdit: 'Dokument jest tylko do odczytu; tabel nie można zmieniać',
-  ribbonEditPictureInTab: 'Edit picture in a new tab',
-  ribbonOpenInNewTab: 'Open in a new tab',
+  ribbonEditPictureInTab: 'Edytuj obraz w nowej karcie',
+  ribbonOpenInNewTab: 'Otwórz w nowej karcie',
 } satisfies Record<keyof typeof zh, string>

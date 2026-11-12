@@ -1,0 +1,158 @@
+{
+  "title": "Convert SVG to PNG free, with transparency | GladOffice",
+  "description": "Convert SVG vector graphics to PNG pictures on your own device, with a transparent background. Free, no account. Which size you get, fonts, steps and answers.",
+  "h1": "Convert SVG to PNG",
+  "lead": "Turn an SVG logo, icon or drawing into a PNG for documents, slides and sites that do not take SVG. The drawing is rendered by your browser, on your device.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert SVG to PNG",
+    "text": "SVG is a vector format: shapes described as text, sharp at any size. Many upload forms, social sites, email programs and older office programs accept only pictures made of pixels, such as PNG. PNG also keeps the SVG's transparent background.",
+    "src": [
+      "general: SVG is a W3C vector graphics format; PNG raster format and transparency, W3C PNG specification"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the SVG",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.svg` file. An SVG opens in the Code & Text app by default, to edit its source.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts editorChoices (svg: code, picture)",
+        "packages/ui/src/strings-file-menu.ts open"
+      ]
+    },
+    {
+      "title": "Switch to the Image app",
+      "text": "Choose File › Open with › Image. The drawing is rendered as a picture, and GladOffice remembers the choice for SVG files.",
+      "src": [
+        "docs/spec/shell.md › Shared editor File menu › New and Open with",
+        "packages/ui/src/strings-file-menu.ts openWith"
+      ]
+    },
+    {
+      "title": "Save as PNG",
+      "text": "Choose File › Save, or File › Save As… with **PNG Picture (.png)**. An SVG opened in the Image app is saved as PNG, under the same name with `.png`. The SVG is not changed.",
+      "src": [
+        "docs/spec/picture-editor.md › Package (an SVG saves as PNG beside it)",
+        "packages/picture-editor/src/shell.svelte.ts mountEditor name",
+        "apps/web/src/i18n/en.ts saveFormat_png"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparency: areas the drawing does not cover stay transparent.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (drawn on a transparent canvas)",
+        "packages/picture-editor/src/codec.ts encode (image/png, no white fill)"
+      ]
+    },
+    {
+      "text": "The look of the drawing as your browser renders it: shapes, colours, gradients and embedded pictures.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (image element)",
+        "general: SVG rendering by browsers, W3C SVG specification"
+      ]
+    },
+    {
+      "text": "The size the SVG states in its width and height, up to 4096 pixels on the longer side.",
+      "src": [
+        "docs/spec/picture-editor.md › Formats (SVG drawn at its size)",
+        "packages/picture-editor/src/doc.ts MAX_SIDE"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The PNG is made of pixels. It looks sharp at its own size and blurry when enlarged, unlike the SVG.",
+      "src": [
+        "general: raster versus vector graphics"
+      ]
+    },
+    {
+      "text": "An SVG without a stated size may come out at a size your browser picks; the Image app uses 512 pixels when the browser gives none.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (naturalWidth || 512)"
+      ]
+    },
+    {
+      "text": "Animation and interactive parts of the SVG are not kept; you get one still picture.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (one picture)",
+        "general: SVG used as an image is rendered static"
+      ]
+    },
+    {
+      "text": "Fonts and pictures the SVG links to outside the file are not loaded, so text uses fonts installed on your device.",
+      "src": [
+        "general: SVG used as an image does not load external resources, W3C SVG Integration"
+      ]
+    },
+    {
+      "text": "Choosing a larger output size is coming with the Image size dialog. Today the PNG has the SVG's own size.",
+      "src": [
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Image size…)"
+      ],
+      "coming": true
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Getting a larger PNG",
+      "paragraphs": [
+        "The PNG is as large as the width and height written in the SVG. To get a larger picture today, change those two values in the Code & Text app first (keep the `viewBox` as it is), save, and then open the SVG with the Image app."
+      ],
+      "src": [
+        "docs/spec/picture-editor.md › Formats (SVG drawn at its size)",
+        "apps/web/src/file-kind.ts editorChoices (svg)",
+        "general: SVG width, height and viewBox, W3C SVG specification"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "What size will the PNG be?",
+      "a": "The width and height the SVG states, in pixels, up to 4096 on the longer side. Edit those values in the SVG source for a larger PNG.",
+      "src": [
+        "docs/spec/picture-editor.md › Formats (SVG drawn at its size)",
+        "packages/picture-editor/src/doc.ts MAX_SIDE"
+      ]
+    },
+    {
+      "q": "Is the transparent background kept?",
+      "a": "Yes. Areas the drawing does not cover are transparent in the PNG. Save as JPG if you want white: see [SVG to JPG](convert/svg-to-jpg).",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode"
+      ]
+    },
+    {
+      "q": "Why does the text in my PNG use a different font?",
+      "a": "A browser rendering an SVG as a picture does not load fonts linked from outside the file. Text falls back to fonts installed on your device, unless the font is embedded in the SVG or the text is converted to paths.",
+      "src": [
+        "general: SVG used as an image does not load external resources, W3C SVG Integration"
+      ]
+    },
+    {
+      "q": "Why did my SVG open as code?",
+      "a": "SVG is text, so it opens in the Code & Text app by default. Choose File › Open with › Image to render it as a picture; the choice is remembered.",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices",
+        "docs/spec/shell.md › Shared editor File menu › New and Open with"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "convert/svg-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/svg",
+    "formats/png",
+    "apps/text"
+  ]
+}

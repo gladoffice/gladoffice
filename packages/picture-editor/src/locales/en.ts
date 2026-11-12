@@ -263,6 +263,7 @@ export const en = {
   strokePath: 'Stroke path',
   penHint: 'Click to add points, drag for smooth ones; click the first point to close',
   selectSubjectBusy: 'Finding the subject…',
+  selectSubjectFailed: 'The subject could not be found.',
   // warps
   warp: 'Warp',
   meshWarp: 'Mesh warp',

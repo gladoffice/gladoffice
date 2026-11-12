@@ -44,7 +44,7 @@ const themes = [
   { name: 'light', tokens: light, surfaces: [light['--surface']!, '#f8fafc'] },
   { name: 'dark', tokens: { ...light, ...dark }, surfaces: [dark['--surface']!, '#191c23'] },
 ]
-const kinds = ['design', 'web', 'slides', 'code', 'music', 'audio'] as const
+const kinds = ['design', 'web', 'slides', 'code', 'music', 'audio', 'hex'] as const
 
 describe('kind colours', () => {
   it('the owner-chosen base colours are the tiles', () => {
@@ -56,6 +56,8 @@ describe('kind colours', () => {
       '#c2185b',
       // Audio is teal (audio.md; owner decision 2026-11-11)
       '#0097a7',
+      // the hex viewer's own pink (conversions.md, Unknown files; owner-delegated 2026-11-12)
+      '#f0b7cf',
     ])
     expect(light['--color-ai-action']).toBe('#7c4dff')
   })
@@ -83,7 +85,7 @@ describe('kind colours', () => {
     expect(contrast(light['--kind-audio-accent']!, '#f6f7f9')).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('tile glyphs are white on every tile', () => {
+  it("tile glyphs are white on every tile but the hex viewer's", () => {
     // Glyph colour is fixed white by owner decision (2026-10-20), even where it falls
     // below 3:1 (Design's amber, Code's lime), so no glyph contrast is asserted.
     const shell = block(shellCss, ':root {')
@@ -91,6 +93,10 @@ describe('kind colours', () => {
     expect(shellCss).toMatch(/\.file-tile \{[^}]*color: var\(--gladoffice-tile-glyph\);/)
     expect(shellCss).not.toContain('--file-glyph')
     expect(Object.keys(light).filter((name) => name.endsWith('-glyph'))).toEqual([])
+    // the hex viewer's pale tile carries a dark glyph
+    expect(light['--kind-hex-ink']).toBe('#651537')
+    expect(shellCss).toMatch(/\.file-tile\.hex \{[^}]*color: var\(--kind-hex-ink\);/)
+    expect(contrast(light['--kind-hex-ink']!, light['--kind-hex']!)).toBeGreaterThanOrEqual(4.5)
   })
 
   it('AI controls: text on the violet and the violet as text reach 4.5:1', () => {

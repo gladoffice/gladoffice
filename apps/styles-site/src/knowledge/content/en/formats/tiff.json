@@ -1,0 +1,201 @@
+{
+  "title": "TIFF file: what it is and how to open or convert it | GladOffice",
+  "description": "TIFF is the flexible picture format of scanners, print and archives. Learn what it holds, and open, edit or convert TIFF free in any browser, no upload.",
+  "h1": "TIFF",
+  "name": "Tagged Image File Format",
+  "lead": "TIFF is a picture format used by scanners, printers, publishers and archives. One file can hold several pages and keep every detail.",
+  "facts": [
+    {
+      "label": "Extensions",
+      "value": "`.tif`, `.tiff`",
+      "src": [
+        "apps/web/src/file-kind.ts picture"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`image/tiff`",
+      "src": [
+        "general: RFC 3302, image/tiff"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Aldus, now Adobe",
+      "src": [
+        "general: TIFF 6.0 specification, Adobe"
+      ]
+    },
+    {
+      "label": "First released",
+      "value": "1986",
+      "src": [
+        "general: TIFF history, TIFF 6.0 specification"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Raster pictures described by tags, uncompressed or compressed",
+      "src": [
+        "general: TIFF 6.0 specification"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "TIFF 6.0 (1992); TIFF/EP and TIFF/IT build on it",
+      "src": [
+        "general: TIFF 6.0 specification, Adobe; ISO 12234-2; ISO 12639"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a TIFF file is",
+      "paragraphs": [
+        "A TIFF is a list of tags that describe one or more pictures: size, colour model, bit depth and compression. The flexibility made it the common format of scanners, fax, print and photo archives, and the base of camera RAW formats such as DNG.",
+        "Most web browsers do not display TIFF, so a TIFF sent by a scanner or a print shop often needs converting before you can share it."
+      ],
+      "src": [
+        "general: TIFF 6.0 specification; DNG specification, Adobe",
+        "general: browser image format support, MDN image format guide"
+      ]
+    },
+    {
+      "h2": "What is inside",
+      "list": [
+        {
+          "text": "One or more pages (image file directories), each with its own size and settings.",
+          "src": [
+            "general: TIFF 6.0 specification, IFDs"
+          ]
+        },
+        {
+          "text": "Bilevel, greyscale, palette, RGB or CMYK colour, at 1 to 32 bits a channel.",
+          "src": [
+            "general: TIFF 6.0 specification, photometric interpretation and bits per sample"
+          ]
+        },
+        {
+          "text": "No compression, or LZW, Deflate, PackBits, CCITT fax or JPEG compression.",
+          "src": [
+            "general: TIFF 6.0 specification, compression tag"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "What the Image app does with TIFF",
+      "paragraphs": [
+        "The Image app reads TIFF with its own reader, loaded from GladOffice's site the first time you open one, so TIFF opens in every browser, compressed or not. A file with several pages opens as its largest page; the other pages are not opened. The editor works at 8 bits a channel.",
+        "Saving as TIFF writes one uncompressed RGBA picture with transparency. That keeps every pixel but makes large files: a 4000 × 3000 px picture is about 48 MB. Save as PNG for a lossless file that is much smaller."
+      ],
+      "src": [
+        "packages/picture-editor/src/formats/tiff.ts decodeTiff encodeTiff",
+        "packages/picture-editor/src/codec.ts sniff",
+        "packages/picture-editor/tests/formats.test.ts TIFF round-trips the pixels",
+        "packages/picture-editor/src/pixels.ts Pixels",
+        "general: 4000 × 3000 px × 4 bytes = 48,000,000 bytes"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opens a TIFF's largest page in every browser and saves uncompressed TIFF. Saves a TIFF as PNG, JPEG, WebP, AVIF, PSD or GIF.",
+      "src": [
+        "apps/web/src/file-kind.ts picture",
+        "packages/picture-editor/src/formats/tiff.ts",
+        "packages/picture-editor/src/shell.svelte.ts FORMATS"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Pages",
+      "Compression",
+      "Opens in browsers"
+    ],
+    "rows": [
+      {
+        "label": "TIFF",
+        "cells": [
+          "One or more",
+          "None or lossless, or JPEG",
+          "Safari only"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "One",
+          "Lossless",
+          "All"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "Many",
+          "Varies",
+          "All, in the PDF viewer"
+        ]
+      }
+    ],
+    "src": [
+      "general: TIFF, PNG and PDF feature comparison, format specifications",
+      "general: browser image format support, MDN image format guide"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Is TIF the same as TIFF?",
+      "a": "Yes. `.tif` and `.tiff` are two spellings of the same format, and the Image app opens both. It saves with `.tif`.",
+      "src": [
+        "apps/web/src/file-kind.ts picture",
+        "apps/web/src/i18n/en.ts saveFormat_tiff",
+        "packages/picture-editor/src/shell.svelte.ts FORMATS"
+      ]
+    },
+    {
+      "q": "How do I open a multi-page TIFF?",
+      "a": "The Image app opens only the largest page of a TIFF. Other pages, such as fax pages or thumbnails, are not opened.",
+      "src": [
+        "packages/picture-editor/src/formats/tiff.ts decodeTiff"
+      ]
+    },
+    {
+      "q": "Why is the TIFF I saved so large?",
+      "a": "The Image app writes TIFF without compression. Save as PNG for a lossless file that is much smaller, or as JPG for a photo; see [TIFF to JPG](convert/tiff-to-jpg).",
+      "src": [
+        "packages/picture-editor/src/formats/tiff.ts encodeTiff"
+      ]
+    },
+    {
+      "q": "Does the Image app keep 16-bit or CMYK TIFFs?",
+      "a": "No. It works in RGB at 8 bits a channel, so a 16-bit or CMYK TIFF is converted when it opens and saved as 8-bit RGB.",
+      "src": [
+        "packages/picture-editor/src/formats/tiff.ts decodeTiff toRGBA8",
+        "packages/picture-editor/src/pixels.ts Pixels"
+      ]
+    },
+    {
+      "q": "Can I open TIFF files straight from my computer?",
+      "a": "Yes. When GladOffice is installed as a web app, `.tif` and `.tiff` files can be opened with it from your system's file manager.",
+      "src": [
+        "docs/spec/picture-editor.md › Formats From the system",
+        "apps/web/public/manifest.webmanifest file_handlers"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "formats/png",
+    "formats/jpg",
+    "formats/pdf",
+    "convert/tiff-to-jpg",
+    "apps/image"
+  ]
+}

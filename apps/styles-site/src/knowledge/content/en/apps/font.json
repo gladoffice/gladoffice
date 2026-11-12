@@ -1,0 +1,229 @@
+{
+  "title": "Free font viewer for TTF, OTF, WOFF and WOFF2 | GladOffice",
+  "description": "Look inside TTF, OTF, WOFF and WOFF2 fonts in your browser: name, licence, glyphs, variable axes. Convert to WOFF2 or TTF. No upload, no account.",
+  "h1": "View fonts and convert them to WOFF2 or TTF",
+  "lead": "Open a TrueType, OpenType, WOFF or WOFF2 font to read its names and licence, try it at seven sizes and see every character it has. Save it as WOFF2 for the web or as a desktop font.",
+  "fan": [
+    "woff",
+    "otf",
+    "ttf",
+    "woff2",
+    "css"
+  ],
+  "glance": [
+    {
+      "label": "Edits the font",
+      "text": "No. The Font app is a viewer: its File menu has Open and Save As, and Save As writes a converted copy.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "docs/spec/shell.md › Shared editor File menu"
+      ]
+    },
+    {
+      "label": "Saves fonts as",
+      "text": "TTF (OTF when the font has CFF outlines) and WOFF2",
+      "src": [
+        "packages/viewer-font/src/viewer.svelte.ts converters",
+        "apps/web/src/i18n/en.ts saveFormat_ttf saveFormat_otf saveFormat_woff2"
+      ]
+    },
+    {
+      "label": "Does not open",
+      "text": "Font collections (`.ttc`, `.otc`)",
+      "src": [
+        "packages/viewer-font/src/sfnt.ts formatOf ttcf",
+        "packages/viewer-font/src/locales/en.ts collection"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "info",
+      "title": "Font info",
+      "text": "The Info view shows the family, style, version, designer, number of glyphs, units per em and the scripts the font covers.",
+      "src": [
+        "docs/spec/viewers.md › Font",
+        "packages/viewer-font/src/FontView.svelte facts",
+        "packages/viewer-font/src/sfnt.ts readFont"
+      ]
+    },
+    {
+      "glyph": "scale",
+      "title": "Licence text",
+      "text": "Info shows the licence description the font carries in its name table, so you can check how you may use it before you put it on a website.",
+      "src": [
+        "packages/viewer-font/src/sfnt.ts readFont license",
+        "packages/viewer-font/src/locales/en.ts license"
+      ]
+    },
+    {
+      "glyph": "type",
+      "title": "Sample at seven sizes",
+      "text": "The Sample view draws one line you can edit at 12, 18, 24, 36, 48, 72 and 96 px, in the font itself.",
+      "src": [
+        "docs/spec/viewers.md › Font",
+        "packages/viewer-font/src/FontView.svelte SIZES"
+      ]
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Variable axes",
+      "text": "For a variable font, Info lists each axis with its range and default, and the Sample view has a slider per axis, such as weight or width.",
+      "src": [
+        "docs/spec/viewers.md › Font",
+        "packages/viewer-font/src/sfnt.ts axesOf",
+        "packages/viewer-font/tests/font.test.ts a variable font lists its axes"
+      ]
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Every character",
+      "text": "The Glyphs view shows every character the font maps, grouped by Unicode block. Hover a character to see its code point.",
+      "src": [
+        "docs/spec/viewers.md › Font",
+        "packages/viewer-font/src/blocks.ts groupByBlock",
+        "packages/viewer-font/tests/font.test.ts the cmap lists every mapped character"
+      ]
+    },
+    {
+      "glyph": "copy",
+      "title": "Copy a character",
+      "text": "Click a character in the grid to copy it, for example a symbol or a letter you cannot type.",
+      "src": [
+        "packages/viewer-font/src/FontView.svelte copy",
+        "packages/viewer-font/src/locales/en.ts copied"
+      ]
+    },
+    {
+      "glyph": "gauge",
+      "title": "Large fonts stay quick",
+      "text": "Only the rows of the grid in sight are drawn, so a Chinese or Japanese font with tens of thousands of characters scrolls smoothly.",
+      "src": [
+        "docs/spec/viewers.md › Font",
+        "packages/viewer-font/src/FontView.svelte OVERSCAN"
+      ]
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Save as WOFF2",
+      "text": "File › Save As › Web Font (.woff2) writes a compressed web font with GladOffice's own WOFF2 writer and Brotli compressor.",
+      "src": [
+        "docs/spec/viewers.md › Font",
+        "packages/viewer-font/src/woff2-write.ts sfntToWoff2",
+        "packages/viewer-font/tests/font.test.ts Save As WOFF2 decodes back to the same sfnt"
+      ]
+    },
+    {
+      "glyph": "download",
+      "title": "Save as TTF or OTF",
+      "text": "A WOFF or WOFF2 web font is unwrapped back to the desktop font inside it: TTF for TrueType outlines, OTF for CFF outlines.",
+      "src": [
+        "docs/spec/viewers.md › Font",
+        "packages/viewer-font/src/load.ts fontFile",
+        "packages/viewer-font/tests/font.test.ts a WOFF unwraps to the same tables"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What the Font app does not show",
+      "list": [
+        {
+          "text": "The font's OpenType features (such as ligatures or small capitals) and its kerning pairs are not listed. The app reads only the `name`, `head`, `maxp`, `cmap` and `fvar` tables.",
+          "src": [
+            "docs/spec/viewers.md › Font",
+            "packages/viewer-font/src/sfnt.ts readFont"
+          ]
+        },
+        {
+          "text": "Info shows the licence description, not the licence web address a font may also carry.",
+          "src": [
+            "packages/viewer-font/src/sfnt.ts readFont strings.get(13)"
+          ]
+        },
+        {
+          "text": "A WOFF2 file that uses the optional `hmtx` transform cannot be opened. Most WOFF2 files do not use it.",
+          "src": [
+            "packages/fonts/src/woff2.ts the hmtx transform is not read"
+          ]
+        },
+        {
+          "text": "You cannot change glyphs, names or metrics. Save As converts the file as it is.",
+          "src": [
+            "docs/spec/viewers.md › The viewer frame"
+          ]
+        }
+      ]
+    }
+  ],
+  "privacy": {
+    "h2": "Your fonts stay on your device",
+    "text": "The font is read and drawn in your browser tab. It is added to that tab's own font list while the tab is open and removed when you close it. Nothing is uploaded, and the font is not installed on your system.",
+    "src": [
+      "packages/viewer-font/src/viewer.svelte.ts document.fonts.add document.fonts.delete",
+      "AGENTS.md › No third-party requests at runtime"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Can I install a font with GladOffice?",
+      "a": "No. The Font app shows and converts fonts but does not install them. To install a font, open it with your operating system's font tool.",
+      "src": [
+        "packages/viewer-font/src/viewer.svelte.ts",
+        "docs/spec/viewers.md › Font",
+        "general: installing fonts through the operating system's font manager"
+      ]
+    },
+    {
+      "q": "Which font files can the Font app open?",
+      "a": "TrueType (`.ttf`), OpenType (`.otf`), WOFF and WOFF2. Font collections (`.ttc`) are refused with the message \"Font collections are not supported.\"",
+      "src": [
+        "apps/web/src/file-kind.ts font",
+        "packages/viewer-font/src/locales/en.ts collection"
+      ]
+    },
+    {
+      "q": "Why is my WOFF2 larger than one from a font service?",
+      "a": "GladOffice's own Brotli compressor uses no context modelling and no built-in dictionary, and the WOFF2 writer stores the outline tables without the WOFF2 glyph transform. The file is valid and every browser reads it, but it is less tightly packed than files made with Google's encoder.",
+      "src": [
+        "packages/viewer-font/src/brotli.ts",
+        "packages/viewer-font/src/woff2-write.ts null transform"
+      ]
+    },
+    {
+      "q": "How do I see a font's licence?",
+      "a": "Open the font and stay on the Info view. The Licence row shows the licence text from the font's name table, or a dash when the font has none.",
+      "src": [
+        "packages/viewer-font/src/FontView.svelte vf-license"
+      ]
+    },
+    {
+      "q": "Does it work with variable fonts?",
+      "a": "Yes. Info lists each variable axis with its tag, range and default, and the Sample view has a slider for each axis so you can see the font at any setting.",
+      "src": [
+        "packages/viewer-font/src/FontView.svelte vf-axis",
+        "packages/viewer-font/tests/font.test.ts a variable font lists its axes"
+      ]
+    },
+    {
+      "q": "Can I convert OTF to TTF?",
+      "a": "No. The Font app does not convert CFF outlines to TrueType outlines. Save As offers OTF for a font with CFF outlines and TTF for a font with TrueType outlines.",
+      "src": [
+        "packages/viewer-font/src/viewer.svelte.ts info.cff"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "formats/woff2",
+    "formats/ttf",
+    "formats/otf",
+    "convert/ttf-to-woff2",
+    "convert/woff2-to-ttf"
+  ]
+}

@@ -24,6 +24,8 @@ export async function mountViewer(
   const props = $state({
     lang: context.lang,
     actions: Boolean(viewer.mountActions),
+    // a viewer with no converters (the hex viewer) has nothing to save as
+    saveAs: viewer.converters.length > 0,
     onOpen: () => context.request?.('open'),
     onSaveAs: () => context.request?.('save-as'),
   })
