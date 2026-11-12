@@ -472,6 +472,7 @@ export default {
   'io.lottie.splitPosition': 'Vị trí tách theo chiều tại {path}.p đã được gộp thành các track x/y.',
   'io.lottie.animatedAnchor':
     'Điểm neo hoạt ảnh tại {path}.a không được hỗ trợ; đã dùng giá trị đầu tiên của nó.',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'Biến đổi nghiêng (skew) tại {path} không được hỗ trợ và đã bị bỏ qua.',
   'io.lottie.duplicateId': 'ID node Lottie “{id}” bị trùng nên đã được thay thế.',
   'io.lottie.animatedFillOpacity':

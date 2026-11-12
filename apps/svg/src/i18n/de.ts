@@ -477,6 +477,7 @@ export default {
     'Die Position mit getrennten Dimensionen bei {path}.p wurde in x/y-Spuren zusammengeführt.',
   'io.lottie.animatedAnchor':
     'Ein animierter Ankerpunkt bei {path}.a wird nicht unterstützt; sein erster Wert wurde verwendet.',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored':
     'Die Neigungstransformation bei {path} wird nicht unterstützt und wurde ignoriert.',
   'io.lottie.duplicateId': 'Doppelte Lottie-Knoten-ID „{id}“ wurde ersetzt.',

@@ -469,6 +469,7 @@ export default {
   'io.lottie.splitPosition': '{path}.p: 차원이 분리된 위치를 x/y 트랙으로 결합했습니다.',
   'io.lottie.animatedAnchor':
     '{path}.a: 애니메이션된 앵커 포인트는 지원되지 않아 첫 번째 값을 사용했습니다.',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': '{path}: 기울이기 변형은 지원되지 않아 무시했습니다.',
   'io.lottie.duplicateId': '중복된 Lottie 노드 id를 대체했습니다: “{id}”.',
   'io.lottie.animatedFillOpacity':

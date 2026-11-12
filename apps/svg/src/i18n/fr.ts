@@ -480,6 +480,7 @@ export default {
     'La position à dimensions séparées de {path}.p a été combinée en pistes x/y.',
   'io.lottie.animatedAnchor':
     'Le point d’ancrage animé de {path}.a n’est pas pris en charge ; sa première valeur a été utilisée.',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'La déformation de {path} n’est pas prise en charge et a été ignorée.',
   'io.lottie.duplicateId': 'L’id de nœud Lottie en double « {id} » a été remplacé.',
   'io.lottie.animatedFillOpacity':

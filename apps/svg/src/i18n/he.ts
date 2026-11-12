@@ -456,6 +456,7 @@ export default {
   'io.lottie.splitPosition': 'מיקום בממדים מפוצלים ב-{path}.p אוחד לרצועות x/y.',
   'io.lottie.animatedAnchor':
     'נקודת עיגון מונפשת ב-{path}.a אינה נתמכת; נעשה שימוש בערך הראשון שלה.',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'טרנספורם הטיה ב-{path} אינו נתמך והוזנח.',
   'io.lottie.duplicateId': 'מזהה צומת Lottie כפול “{id}” הוחלף.',
   'io.lottie.animatedFillOpacity':

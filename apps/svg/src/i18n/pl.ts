@@ -476,6 +476,7 @@ export default {
     'Położenie z rozdzielonymi wymiarami w {path}.p zostało połączone w ścieżki x/y.',
   'io.lottie.animatedAnchor':
     'Animowany punkt zakotwiczenia w {path}.a nie jest obsługiwany; użyto jego pierwszej wartości.',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'Pochylenie w {path} nie jest obsługiwane i zostało pominięte.',
   'io.lottie.duplicateId': 'Zduplikowany identyfikator węzła Lottie „{id}” został zastąpiony.',
   'io.lottie.animatedFillOpacity':

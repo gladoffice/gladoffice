@@ -475,6 +475,7 @@ export default {
     'La posición con dimensiones separadas de {path}.p se combinó en pistas x/y.',
   'io.lottie.animatedAnchor':
     'El punto de anclaje animado de {path}.a no es compatible; se usó su primer valor.',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'La transformación de sesgo de {path} no es compatible y se ignoró.',
   'io.lottie.duplicateId': 'Se reemplazó el id de nodo de Lottie duplicado «{id}».',
   'io.lottie.animatedFillOpacity':

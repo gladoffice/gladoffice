@@ -473,6 +473,7 @@ export default {
     'Kedudukan dimensi terpisah pada {path}.p telah digabungkan menjadi trek x/y.',
   'io.lottie.animatedAnchor':
     'Titik sauh teranimasi pada {path}.a tidak disokong; nilai pertamanya digunakan.',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'Transformasi condong pada {path} tidak disokong dan telah diabaikan.',
   'io.lottie.duplicateId': 'ID nod Lottie pendua “{id}” telah diganti.',
   'io.lottie.animatedFillOpacity':

@@ -476,6 +476,7 @@ export default {
     'La posizione a dimensioni separate in {path}.p è stata combinata in tracce x/y.',
   'io.lottie.animatedAnchor':
     'Il punto di ancoraggio animato in {path}.a non è supportato; è stato usato il suo primo valore.',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored':
     'La trasformazione di inclinazione in {path} non è supportata ed è stata ignorata.',
   'io.lottie.duplicateId': 'L’id nodo Lottie duplicato “{id}” è stato sostituito.',

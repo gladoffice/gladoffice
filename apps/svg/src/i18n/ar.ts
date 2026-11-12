@@ -463,6 +463,7 @@ export default {
   'io.lottie.splitPosition': 'تم دمج الموضع المنفصل الأبعاد في {path}.p في قناتي x/y.',
   'io.lottie.animatedAnchor':
     'نقطة الارتكاز المتحركة في {path}.a غير مدعومة؛ تم استخدام قيمتها الأولى.',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'تحويل الإمالة في {path} غير مدعوم وتم تجاهله.',
   'io.lottie.duplicateId': 'تم استبدال معرّف عقدة Lottie المكرر “{id}”.',
   'io.lottie.animatedFillOpacity':

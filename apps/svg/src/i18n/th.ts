@@ -456,6 +456,7 @@ export default {
   'io.lottie.expressionIgnored': 'ไม่รองรับนิพจน์ที่ {path} จึงถูกละเว้น',
   'io.lottie.splitPosition': 'ตำแหน่งแบบแยกมิติที่ {path}.p ถูกรวมเป็นแทร็ก x/y',
   'io.lottie.animatedAnchor': 'ไม่รองรับจุดยึดที่เคลื่อนไหวที่ {path}.a จึงใช้ค่าแรก',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'ไม่รองรับการเอียงที่ {path} จึงถูกละเว้น',
   'io.lottie.duplicateId': 'แทนที่ id ของโหนด Lottie “{id}” ที่ซ้ำกันแล้ว',
   'io.lottie.animatedFillOpacity':

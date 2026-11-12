@@ -476,6 +476,7 @@ export default {
   'io.lottie.splitPosition': 'Pozice s rozdělenými rozměry u {path}.p byla sloučena do stop x/y.',
   'io.lottie.animatedAnchor':
     'Animovaný kotevní bod u {path}.a není podporován; byla použita jeho první hodnota.',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'Transformace zkosení u {path} není podporována a byla ignorována.',
   'io.lottie.duplicateId': 'Duplicitní id uzlu Lottie „{id}“ bylo nahrazeno.',
   'io.lottie.animatedFillOpacity':

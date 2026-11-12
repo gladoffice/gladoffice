@@ -467,6 +467,7 @@ export default {
   'io.lottie.splitPosition': '{path}.pの次元分割された位置を、x/yトラックに結合しました。',
   'io.lottie.animatedAnchor':
     '{path}.aのアニメーションするアンカーポイントは未対応のため、最初の値を使用しました。',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': '{path}のスキュー変形は未対応のため、無視しました。',
   'io.lottie.duplicateId': '重複していたLottieノードid「{id}」を置き換えました。',
   'io.lottie.animatedFillOpacity':

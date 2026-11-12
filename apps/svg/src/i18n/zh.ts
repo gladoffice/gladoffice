@@ -446,6 +446,7 @@ export default {
   'io.lottie.expressionIgnored': '{path}上的表达式不受支持，已忽略。',
   'io.lottie.splitPosition': '{path}.p处的分离位置已合并为x/y轨道。',
   'io.lottie.animatedAnchor': '{path}.a处的锚点动画不受支持，已改用其第一个值。',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': '{path}处的斜切变换不受支持，已忽略。',
   'io.lottie.duplicateId': '重复的Lottie节点id“{id}”已被替换。',
   'io.lottie.animatedFillOpacity': '{path}.o处的填充不透明度动画不受支持，已改用其第一个值。',

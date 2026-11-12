@@ -473,6 +473,7 @@ export default {
   'io.lottie.splitPosition': 'Положение с раздельными осями в {path}.p объединено в дорожки x/y.',
   'io.lottie.animatedAnchor':
     'Анимированная опорная точка в {path}.a не поддерживается; использовано её первое значение.',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'Наклон в {path} не поддерживается и проигнорирован.',
   'io.lottie.duplicateId': 'Повторяющийся id объекта Lottie «{id}» заменён.',
   'io.lottie.animatedFillOpacity':

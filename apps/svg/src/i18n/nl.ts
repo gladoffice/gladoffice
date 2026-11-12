@@ -475,6 +475,7 @@ export default {
     'De positie met gesplitste dimensies op {path}.p is gecombineerd tot x/y-sporen.',
   'io.lottie.animatedAnchor':
     'Een geanimeerd ankerpunt op {path}.a wordt niet ondersteund; de eerste waarde is gebruikt.',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'De scheeftrekking op {path} wordt niet ondersteund en is genegeerd.',
   'io.lottie.duplicateId': 'Dubbele Lottie-knooppunt-id “{id}” is vervangen.',
   'io.lottie.animatedFillOpacity':

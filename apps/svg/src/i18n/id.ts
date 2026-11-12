@@ -469,6 +469,7 @@ export default {
   'io.lottie.splitPosition': 'Posisi dimensi terpisah pada {path}.p digabungkan menjadi track x/y.',
   'io.lottie.animatedAnchor':
     'Jangkar beranimasi pada {path}.a tidak didukung; nilai pertamanya digunakan.',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'Transformasi skew pada {path} tidak didukung dan diabaikan.',
   'io.lottie.duplicateId': 'ID node Lottie ganda “{id}” telah diganti.',
   'io.lottie.animatedFillOpacity':

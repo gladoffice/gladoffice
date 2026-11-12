@@ -468,6 +468,7 @@ export default {
   'io.lottie.splitPosition': '{path}.p पर विभाजित-आयाम स्थिति को x/y ट्रैक में मिला दिया गया।',
   'io.lottie.animatedAnchor':
     '{path}.a पर ऐनिमेटेड ऐंकर असमर्थित है; उसके पहले मान का उपयोग किया गया।',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': '{path} पर स्क्यू रूपांतरण असमर्थित है और उसे अनदेखा किया गया।',
   'io.lottie.duplicateId': 'डुप्लिकेट Lottie नोड id “{id}” बदल दी गई।',
   'io.lottie.animatedFillOpacity':

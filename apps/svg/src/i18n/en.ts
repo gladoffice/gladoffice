@@ -463,6 +463,7 @@ export const en = {
   'io.lottie.splitPosition': 'Split-dimension position at {path}.p was combined into x/y tracks.',
   'io.lottie.animatedAnchor':
     'Animated anchor at {path}.a is unsupported; its first value was used.',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'Skew transform at {path} is unsupported and was ignored.',
   'io.lottie.duplicateId': 'Duplicate Lottie node id “{id}” was replaced.',
   'io.lottie.animatedFillOpacity':
