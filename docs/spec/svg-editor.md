@@ -593,6 +593,12 @@ and acceptance tests when it is built.
   6. **Bones panel:** each bone lists its attached parts under it, and selecting a bone
      highlights its parts on the canvas ([svg-bones.md](svg-bones.md)).
   7. **`.svg` opens in the SVG editor by default** on beta (Shell, Editor choice).
+- **dotLottie** (owner decision, 2026-11-12): the SVG editor exports dotLottie (`.lottie`)
+  beside Lottie JSON; the SVG line owns Lottie and the container (`@gladoffice/svg/dotlottie`).
+  Design and Video get no dotLottie entry of their own, and a whole Design or Video document is
+  not exported as dotLottie. Open owner question: an "Edit in the SVG editor" command for a
+  placed picture (Artwork in Design and Video, Not in this step), the only way to reach that
+  export from artwork already placed.
 - **Later (not built now; TODO Beta):** gradient handles on the canvas (the gradient gets
   an angle field now); several artboards and export of the selection, for icon sets.
 
