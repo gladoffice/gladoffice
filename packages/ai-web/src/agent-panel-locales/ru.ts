@@ -102,7 +102,7 @@ export default {
   confirmDeleteLines: 'Удаление или замена строк: {count}',
   confirmDeleteBars: 'Удаление или очистка тактов: {count}',
   confirmDeleteElements: 'Удаление элементов: {count}',
-  confirmDeleteSeconds: 'Delete or cut seconds of sound: {count}',
+  confirmDeleteSeconds: 'Удаление или вырезание секунд звука: {count}',
   confirmReplaceDocument: 'Замена всего содержимого документа',
   confirmRedact: 'Скрытие содержимого. Скрытый текст нельзя восстановить из сохранённого файла.',
   confirmDeletePagesNamed: 'Удаление страниц: {name}',

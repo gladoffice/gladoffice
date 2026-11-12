@@ -71,6 +71,6 @@ export default {
   working: '処理中…',
   cannotDecode: 'このブラウザーでは{name}をデコードできません。',
   noMicrophone: 'マイクを利用できません。',
-  aiEdited: 'Edited the sound ({count} operations)',
-  aiEditRejected: 'Sound edit rejected',
+  aiEdited: '音声を編集しました（操作：{count}件）',
+  aiEditRejected: '音声の編集が拒否されました',
 } satisfies Record<keyof typeof en, string>

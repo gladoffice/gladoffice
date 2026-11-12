@@ -97,7 +97,7 @@ export default {
   confirmDeleteLines: '删除或替换行：{count}',
   confirmDeleteBars: '删除或清空小节：{count}',
   confirmDeleteElements: '删除元素：{count}',
-  confirmDeleteSeconds: 'Delete or cut seconds of sound: {count}',
+  confirmDeleteSeconds: '删除或剪切声音秒数：{count}',
   confirmReplaceDocument: '替换文档的全部内容',
   confirmRedact: '涂黑内容。涂黑的文字无法从保存的文件中恢复。',
   confirmDeletePagesNamed: '删除页面：{name}',

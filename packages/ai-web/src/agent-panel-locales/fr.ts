@@ -105,7 +105,7 @@ export default {
   confirmDeleteLines: 'Supprimer ou remplacer des lignes : {count}',
   confirmDeleteBars: 'Supprimer ou vider des mesures : {count}',
   confirmDeleteElements: 'Supprimer des éléments : {count}',
-  confirmDeleteSeconds: 'Delete or cut seconds of sound: {count}',
+  confirmDeleteSeconds: 'Supprimer ou couper des secondes d’audio : {count}',
   confirmReplaceDocument: 'Remplacer tout le contenu du document',
   confirmRedact:
     'Caviarder le contenu. Le texte caviardé est irrécupérable dans le fichier enregistré.',

@@ -71,6 +71,6 @@ export default {
   working: 'Wird bearbeitet…',
   cannotDecode: 'Dieser Browser kann {name} nicht dekodieren.',
   noMicrophone: 'Das Mikrofon ist nicht verfügbar.',
-  aiEdited: 'Edited the sound ({count} operations)',
-  aiEditRejected: 'Sound edit rejected',
+  aiEdited: 'Audio bearbeitet (Vorgänge: {count})',
+  aiEditRejected: 'Audiobearbeitung abgelehnt',
 } satisfies Record<keyof typeof en, string>

@@ -71,6 +71,6 @@ export default {
   working: 'Zpracování…',
   cannotDecode: 'Tento prohlížeč nedokáže dekódovat soubor {name}.',
   noMicrophone: 'Mikrofon není k dispozici.',
-  aiEdited: 'Edited the sound ({count} operations)',
-  aiEditRejected: 'Sound edit rejected',
+  aiEdited: 'Zvuk byl upraven (operací: {count})',
+  aiEditRejected: 'Úprava zvuku byla zamítnuta',
 } satisfies Record<keyof typeof en, string>
