@@ -64,7 +64,7 @@ async function dragBy(page: Page, handle: Locator, dx: number) {
 /** the playhead moved to `ms` by a click on the ruler (the default zoom: 80 px a second) */
 async function seek(page: Page, ruler: Locator, ms: number) {
   const box = (await ruler.boundingBox())!
-  await page.mouse.click(box.x + (ms * 80) / 1000 + 1, box.y + box.height / 2)
+  await page.mouse.click(box.x + (ms * 80) / 1000, box.y + box.height / 2)
 }
 
 test.describe('video captions', () => {
@@ -127,7 +127,8 @@ test.describe('video captions', () => {
       mimeType: 'text/vtt',
       buffer: Buffer.from('WEBVTT\n\n00:00.000 --> 00:01.000\nOnly one\n'),
     })
-    await page.getByRole('button', { name: 'Replace', exact: true }).click()
+    // the question is the editor's own, inside its frame
+    await frame.getByRole('button', { name: 'Replace', exact: true }).click()
     await expect(row.locator('[data-cue]')).toHaveCount(1)
   })
 
@@ -147,7 +148,7 @@ test.describe('video captions', () => {
       await dialog.getByRole('button', { name: label, exact: true }).click()
     // Captions are on by default; the subtitle file is asked for
     await expect(dialog.getByTestId('export-captions')).toBeChecked()
-    await dialog.locator('label', { has: dialog.getByTestId('export-subtitles') }).click()
+    await dialog.getByTestId('export-subtitles').locator('xpath=..').click()
     const downloads: string[] = []
     const saved = new Promise<void>((resolve) => {
       page.on('download', async (d) => {
