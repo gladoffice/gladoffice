@@ -242,6 +242,8 @@ export default {
   'timeline.pauseShortcut': 'Pause (Espace)',
   'timeline.playShortcut': 'Lecture (Espace)',
   'timeline.loopPlayback': 'Lecture en boucle',
+  'timeline.loop': 'Loop',
+  'timeline.loopHint': 'Off: the saved file plays once and stops on its last frame',
   'timeline.autoKey': 'Image clé auto',
   'timeline.autoKeyHint': 'Créer automatiquement des images clés quand une propriété animée change',
   'timeline.currentTimeDuration': 'Temps actuel et durée',

@@ -236,6 +236,8 @@ export const en = {
   'timeline.pauseShortcut': 'Pause (Space)',
   'timeline.playShortcut': 'Play (Space)',
   'timeline.loopPlayback': 'Loop playback',
+  'timeline.loop': 'Loop',
+  'timeline.loopHint': 'Off: the saved file plays once and stops on its last frame',
   'timeline.autoKey': 'Auto-key',
   'timeline.autoKeyHint': 'Auto-key animated property changes',
   'timeline.currentTimeDuration': 'Current time and duration',

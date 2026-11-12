@@ -75,6 +75,21 @@ describe('Timeline labels and controls', () => {
     ])
   })
 
+  it("Loop beside duration and fps toggles the document's loop as one undo step", async () => {
+    const { editor, view } = setup()
+    const settings = view.container.querySelector('.timeline-settings')!
+    const box = settings.querySelector<HTMLInputElement>('input[type="checkbox"]')!
+    expect(box.closest('label')?.textContent?.trim()).toBe('Loop')
+    expect(box.checked).toBe(true)
+    await fireEvent.click(box)
+    expect(editor.document.project.loop).toBe(false)
+    expect(box.checked).toBe(false)
+    editor.document.undo()
+    flushSync()
+    expect(editor.document.project.loop).not.toBe(false)
+    expect(box.checked).toBe(true)
+  })
+
   it('the auto-key button shows its label', () => {
     const { view } = setup()
     const button = view.container.querySelector('.auto-key-button')!

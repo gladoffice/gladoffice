@@ -88,6 +88,20 @@ describe('dotLottie', () => {
     expect(() => dotLottieAnimation(strToU8('{"v":"5.7.0"}'))).toThrow()
   })
 
+  it('the dotLottie manifest says whether the animation loops', () => {
+    const lottie = exportLottie(animated()).lottie
+    const manifest = (bytes: Uint8Array | null) => json(unzipSync(bytes!)['manifest.json'])
+    expect(manifest(toDotLottie([{ id: 'a', json: lottie, loop: false }]))).toMatchObject({
+      animations: [{ id: 'a', loop: false }],
+    })
+    expect(manifest(artworkToDotLottie(serializeSvgFile(animated())))).toMatchObject({
+      animations: [{ id: 'Logo-spin', loop: true }],
+    })
+    expect(
+      manifest(artworkToDotLottie(serializeSvgFile({ ...animated(), loop: false }))),
+    ).toMatchObject({ animations: [{ id: 'Logo-spin', loop: false }] })
+  })
+
   it('the id is the name in letters, digits, - and _', () => {
     expect(dotLottieId('Logo spin')).toBe('Logo-spin')
     expect(dotLottieId('标志')).toBe('animation')

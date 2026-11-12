@@ -237,6 +237,8 @@ export default {
   'timeline.pauseShortcut': '暂停（空格键）',
   'timeline.playShortcut': '播放（空格键）',
   'timeline.loopPlayback': '循环播放',
+  'timeline.loop': 'Loop',
+  'timeline.loopHint': 'Off: the saved file plays once and stops on its last frame',
   'timeline.autoKey': '自动关键帧',
   'timeline.autoKeyHint': '属性动画的更改自动创建关键帧',
   'timeline.currentTimeDuration': '当前时间与时长',

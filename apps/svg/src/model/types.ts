@@ -211,6 +211,8 @@ export interface Project {
   background: string
   fps: number
   duration: number
+  /** false: the animation plays once and holds its last frame; absent or true: it loops */
+  loop?: boolean
   nodes: Record<NodeId, SceneNode>
   rootIds: NodeId[]
   tracks: AnimTrack[]

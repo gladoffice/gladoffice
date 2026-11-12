@@ -45,6 +45,22 @@ describe('SVG file format', () => {
     expect(serializeSvgFile(animated(project))).toContain('@keyframes')
   })
 
+  it('a drawing with Loop off saves an animation that plays once and holds its end', () => {
+    const looping = serializeSvgFile(animated(createDefaultProject()))
+    expect(looping).toContain('animation-iteration-count:infinite;')
+    const once = { ...animated(createDefaultProject()), loop: false }
+    const text = serializeSvgFile(once)
+    expect(text).toContain('animation-iteration-count:1;')
+    expect(text).toContain('animation-fill-mode:forwards;')
+    expect(text).not.toContain('infinite')
+    // the setting is part of the model and round-trips; absent means loop
+    expect(readSvgFile(text, 'once.svg')).toMatchObject({
+      fromMetadata: true,
+      project: { loop: false },
+    })
+    expect(readSvgFile(looping, 'loop.svg').project.loop).toBeUndefined()
+  })
+
   it('imports the drawing when the metadata cannot be read, without keeping it', () => {
     const text = serializeSvgFile(createDefaultProject()).replace(
       /(<gladoffice:svg [^>]*>)[^<]*/,

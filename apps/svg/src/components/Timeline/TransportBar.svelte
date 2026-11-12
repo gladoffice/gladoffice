@@ -13,6 +13,8 @@
   const currentTime = $derived(editor.playback.currentTime)
   const playing = $derived(editor.playback.playing)
   const loop = $derived(editor.playback.loop)
+  // the document's Loop (saved in the file), not the preview's Loop playback above
+  const projectLoop = $derived(editor.document.project.loop !== false)
   const autoKey = $derived(editor.timeline.autoKey)
 
   function togglePlayback() {
@@ -92,6 +94,15 @@
         suffix={t('timeline.fpsShort')}
         onCommit={(nextFps) => editor.document.execute(SetProjectTimingCommand({ fps: nextFps }))}
       />
+      <label class="timeline-setting timeline-loop" title={t('timeline.loopHint')}>
+        <input
+          type="checkbox"
+          checked={projectLoop}
+          onchange={(event) =>
+            editor.document.execute(SetProjectTimingCommand({ loop: event.currentTarget.checked }))}
+        />
+        <span>{t('timeline.loop')}</span>
+      </label>
       <span
         class="timeline-snap-status"
         role="img"
