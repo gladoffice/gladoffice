@@ -581,6 +581,7 @@
         "@gladoffice/viewer-calendar": "*",
         "@gladoffice/viewer-email": "*",
         "@gladoffice/viewer-font": "*",
+        "@gladoffice/viewer-kit": "*",
         "@gladoffice/viewer-notebook": "*",
         "@gladoffice/viewer-paged": "*",
         "@gladoffice/xlsx-gateway": "*",

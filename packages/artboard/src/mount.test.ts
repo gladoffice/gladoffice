@@ -785,7 +785,7 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
         }),
       }
     })
-    const convertToPptx = vi.fn(async (bytes: Uint8Array, from: 'ppt' | 'odp' | 'key') => {
+    const convertToPptx = vi.fn(async (bytes: Uint8Array, from: string) => {
       const text = decode(bytes)
       expect(text.startsWith(`${from.toUpperCase()}:`)).toBe(true)
       return encode(text.slice(4))
@@ -890,7 +890,7 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
     for (const name of ['Plan.vsdx', 'Plan.vsd', 'Flyer.pub']) {
       const format = name.split('.').pop()!
       const encode = (value: string) => new TextEncoder().encode(value)
-      const convertToPptx = vi.fn(async () => encode('pptx'))
+      const convertToPptx = vi.fn(async (_bytes: Uint8Array, _from: string) => encode('pptx'))
       // two drawing pages become two slides, at the slide size
       const fromPptx = vi.fn(async (_bytes: Uint8Array, title: string) => {
         const doc = {
