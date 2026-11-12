@@ -50,13 +50,13 @@
       ]
     },
     {
-      "text": "What Word cannot express, such as gradients, icons and decorated boxes, as pictures in the right place.",
+      "text": "What Word cannot express, such as gradients, icons and decorated boxes, as images in the right place.",
       "src": [
         "docs/spec/editors.md › Code & Text › HTML to Word"
       ]
     },
     {
-      "text": "Pictures stored inside the page as data.",
+      "text": "Images stored inside the page as data.",
       "src": [
         "docs/spec/editors.md › Code & Text (inert preview keeps inline data)"
       ]
@@ -64,7 +64,7 @@
   ],
   "changes": [
     {
-      "text": "Nothing is loaded from the internet, so pictures, fonts and style sheets the page links to on other sites are missing.",
+      "text": "Nothing is loaded from the internet, so images, fonts and style sheets the page links to on other sites are missing.",
       "src": [
         "docs/spec/editors.md › Code & Text (Export as Word of an HTML page requests nothing from another origin)",
         "apps/code/tests/inert-html.test.ts keeps inline data and drops every remote reference"
@@ -94,7 +94,7 @@
     {
       "h2": "Editing the page as a document",
       "paragraphs": [
-        "You can also open the file with File › Open with › Document. The [Document app](apps/doc) then reads the page's text structure (headings, lists, tables, links) and drops its styling, scripts and linked pictures. A page whose tables have merged cells does not open this way; use Export as Word for it."
+        "You can also open the file with File › Open with › Document. The [Document app](apps/doc) then reads the page's text structure (headings, lists, tables, links) and drops its styling, scripts and linked images. A page whose tables have merged cells does not open this way; use Export as Word for it."
       ],
       "src": [
         "apps/web/src/file-kind.ts editorChoices html",
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "Does the Word file look like the web page?",
-      "a": "Close to it. Text, tables and lists become Word content, and parts Word cannot draw, such as gradients and icons, become pictures. Pictures and fonts from other sites are not loaded.",
+      "a": "Close to it. Text, tables and lists become Word content, and parts Word cannot draw, such as gradients and icons, become images. Images and fonts from other sites are not loaded.",
       "src": [
         "docs/spec/editors.md › Code & Text › HTML to Word"
       ]

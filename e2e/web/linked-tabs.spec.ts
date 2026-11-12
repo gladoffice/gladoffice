@@ -47,7 +47,7 @@ test('Edit picture opens in a new tab, Save updates the picture in the design, a
   expect(await shown()).toBe(src)
   await element.click()
   await element.click({ button: 'right' })
-  await frame.getByRole('menuitem', { name: 'Edit picture in a new tab' }).click()
+  await frame.getByRole('menuitem', { name: 'Edit image in a new tab' }).click()
 
   // a Picture tab named after the design and the picture, with the chip back to the design
   const root = await editor(page, 'picture')
@@ -67,7 +67,7 @@ test('Edit picture opens in a new tab, Save updates the picture in the design, a
   await page.mouse.up()
   await expect(page.locator('.tab[aria-selected="true"]')).toHaveAttribute('title', /Unsaved/)
   await page.keyboard.press('Control+s')
-  await expect(page.locator('#notices')).toContainText('Picture updated from its editing tab')
+  await expect(page.locator('#notices')).toContainText('Image updated from its editing tab')
   await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute('title', /Unsaved/)
   await expect.poll(shown).not.toBe(src)
   const edited = await shown()

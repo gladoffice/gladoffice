@@ -6,7 +6,7 @@
   "app": "video",
   "why": {
     "h2": "Why make a GIF from an MP4",
-    "text": "A GIF plays on its own, without a player or sound, and almost every chat app, forum and document editor shows it as a picture. That makes it the usual way to share a short clip, a reaction or a few steps on screen.",
+    "text": "A GIF plays on its own, without a player or sound, and almost every chat app, forum and document editor shows it as an image. That makes it the usual way to share a short clip, a reaction or a few steps on screen.",
     "src": [
       "general: GIF89a specification, CompuServe; animated GIF support in browsers and chat apps"
     ]
@@ -59,7 +59,7 @@
       ]
     },
     {
-      "text": "The shape of the picture. A video up to 480 px wide keeps its size.",
+      "text": "The shape of the image. A video up to 480 px wide keeps its size.",
       "src": [
         "packages/viewer-video/src/gif.ts gifSize"
       ]

@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -30,7 +30,7 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Picture (.png)** under **Save as type**, and choose where to save it. The WebP file is not changed.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it. The WebP file is not changed.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
@@ -61,7 +61,7 @@
   ],
   "changes": [
     {
-      "text": "An animated WebP opens as its first frame only, so the PNG is a still picture.",
+      "text": "An animated WebP opens as its first frame only, so the PNG is a still image.",
       "src": [
         "packages/picture-editor/src/codec.ts decode (createImageBitmap)",
         "general: createImageBitmap uses the first frame of an animated image, HTML Standard"
@@ -122,7 +122,7 @@
     },
     {
       "q": "Why is the PNG bigger than the WebP?",
-      "a": "WebP compresses much better than PNG, especially photos. The PNG holds the same picture in a format more programs read.",
+      "a": "WebP compresses much better than PNG, especially photos. The PNG holds the same image in a format more programs read.",
       "src": [
         "general: WebP and PNG compression efficiency, Google WebP documentation"
       ]

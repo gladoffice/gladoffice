@@ -48,14 +48,14 @@
   ],
   "kept": [
     {
-      "text": "The picture size of the recording.",
+      "text": "The image size of the recording.",
       "src": [
         "packages/viewer-video/src/encode.ts convert (no size option)",
         "node_modules/mediabunny/src/conversion.ts needsTranscode width, height"
       ]
     },
     {
-      "text": "When you save the whole video: the VP9, VP8 or AV1 picture, copied without re-encoding.",
+      "text": "When you save the whole video: the VP9, VP8 or AV1 image, copied without re-encoding.",
       "src": [
         "packages/viewer-video/src/encode.ts copy boundaryTolerance 0",
         "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat VIDEO_CODECS"
@@ -91,7 +91,7 @@
       ]
     },
     {
-      "text": "In a browser without WebCodecs, the video is recorded while it plays: saving takes as long as the video, and the picture is re-encoded.",
+      "text": "In a browser without WebCodecs, the video is recorded while it plays: saving takes as long as the video, and the image is re-encoded.",
       "src": [
         "packages/viewer-video/src/formats.ts Route recorder",
         "packages/viewer-video/src/encode.ts record"
@@ -102,7 +102,7 @@
     {
       "h2": "If the MP4 does not play somewhere",
       "paragraphs": [
-        "The Video app copies the WebM's picture into the MP4 and has no setting to re-encode the whole video as H.264 today. If a program needs H.264, the MP4 may not open there. Most browsers and many media players play the WebM itself."
+        "The Video app copies the WebM's image into the MP4 and has no setting to re-encode the whole video as H.264 today. If a program needs H.264, the MP4 may not open there. Most browsers and many media players play the WebM itself."
       ],
       "src": [
         "packages/viewer-video/src/encode.ts convert (no codec option)",
@@ -114,7 +114,7 @@
   "faq": [
     {
       "q": "Will the MP4 play on an iPhone or in Windows?",
-      "a": "It depends on the codec inside. The whole video keeps the WebM's VP9, VP8 or AV1 picture, and not every player plays those in an MP4. A player that needs H.264 may refuse it.",
+      "a": "It depends on the codec inside. The whole video keeps the WebM's VP9, VP8 or AV1 image, and not every player plays those in an MP4. A player that needs H.264 may refuse it.",
       "src": [
         "node_modules/mediabunny/src/conversion.ts needsTranscode",
         "general: VP9 and AV1 support varies by device"

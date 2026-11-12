@@ -5,15 +5,21 @@
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { editors, viewerKinds } from '../file-kind'
   import { fileTile } from '../icons'
-  import { t } from '../i18n/runtime.svelte'
+  import { currentLang, t } from '../i18n/runtime.svelte'
   import { ui } from '../lib/ui.svelte'
-  import { activate, openFilesIn } from '../lib/workspace.svelte'
+  import { activate, exportFromEditor, openFilesIn } from '../lib/workspace.svelte'
 
   function home(event: MouseEvent): void {
     if (!plainClick(event)) return
     event.preventDefault()
     ui.viewers = false
     activate('home')
+  }
+
+  // Batch convert images (conversions.md, 4): the Image editor's dialog, loaded on the click
+  async function batchPictures(): Promise<void> {
+    const { openBatch } = await import('@gladoffice/picture-editor/batch')
+    openBatch({ lang: currentLang, exportFile: exportFromEditor })
   }
 </script>
 
@@ -32,6 +38,9 @@
         </button>
       {/each}
     </div>
+    <button type="button" class="viewers-tool" onclick={() => void batchPictures()}
+      >{t('viewersBatchPictures')}</button
+    >
   </section>
 </div>
 
@@ -85,6 +94,24 @@
     background: var(--bg-hover-subtle);
   }
   .viewer-choice:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .viewers-tool {
+    margin-top: 20px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .viewers-tool:hover {
+    border-color: var(--border-hover);
+    background: var(--bg-hover-subtle);
+  }
+  .viewers-tool:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }

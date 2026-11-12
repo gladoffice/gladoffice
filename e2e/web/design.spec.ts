@@ -419,7 +419,7 @@ test('home lists the nine categories in order', async ({ page }) => {
     'PDF',
     'Code & Text',
     'Music & Scores',
-    'Picture',
+    'Image',
   ])
 })
 

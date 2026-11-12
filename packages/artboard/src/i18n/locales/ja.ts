@@ -203,7 +203,7 @@ export default {
   Website: 'ウェブサイト',
   App: 'アプリ',
   Pages: 'ページ',
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+  'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
     'HTMLファイル、画像、デザイントークン、READMEを収めたzipです。index.htmlを開いて確認するか、開発者やAIエージェントに渡して制作を進められます。',
   Quality: '品質',
   'Transparent background': '背景を透明にする',
@@ -458,7 +458,7 @@ export default {
   'Zoom level': 'ズームレベル',
   'Fit width': '幅に合わせる',
   'Could not load template': 'テンプレートを読み込めませんでした',
-  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+  'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count}枚の画像をダウンロードできませんでした。接続を確認し、テンプレートを開き直してください。',
   '{count} pages': '{count}ページ',
   'No templates available.': '利用できるテンプレートがありません。',
@@ -739,7 +739,7 @@ export default {
   'Click to add title': 'クリックしてタイトルを入力',
   'Click to add subtitle': 'クリックしてサブタイトルを入力',
   'Click to add text': 'テキストを入力',
-  'Paste as picture': '図として貼り付け',
+  'Paste as image': '画像として貼り付け',
   'Slide Sorter': 'スライド一覧',
   Normal: '標準',
   'Chart styles': 'グラフ スタイル',
@@ -856,17 +856,16 @@ export default {
     'テキスト付きのPDFとして保存するには、プリンターとして「PDFに保存」を選択してください。',
   // ── format background
   'Format background': '背景の書式設定',
-  Picture: '画像',
-  'Insert picture': '画像を挿入',
-  'Remove picture': '画像を削除',
-  'Background picture': '背景画像',
+  'Insert image': '画像を挿入',
+  'Remove image': '画像を削除',
+  'Background image': '背景画像',
   Stretch: '引き伸ばし',
   Tile: '並べて表示',
   Transparency: '透明度',
   'Hide background graphics': '背景グラフィックスを表示しない',
   'Reset background': '背景のリセット',
   'Background applied to all pages': '背景をすべてのページに適用しました',
-  'That file is not a picture': 'このファイルは画像ではありません',
+  'That file is not an image': 'このファイルは画像ではありません',
   // ── paragraph
   'Decrease list level': 'リストのレベルを下げる',
   'Increase list level': 'リストのレベルを上げる',
@@ -901,7 +900,7 @@ export default {
   'Resume timer': 'タイマーを再開',
   Time: '時刻',
   // ── context menus
-  'Save as picture…': '図として保存…',
+  'Save as image…': '画像として保存…',
   'Press {key} to paste': '貼り付けるには{key}を押してください',
   // ── slide master
   'Slide Master': 'スライド マスター',
@@ -1093,7 +1092,7 @@ export default {
   Recording: '録画中',
   'Stop recording': '録画を停止',
   'Remove background': '背景の削除',
-  'Edit picture': '画像を編集',
+  'Edit image': '画像を編集',
   SmartArt: 'SmartArt',
   'Vertical List': '縦方向リスト',
   'Basic Process': '基本プロセス',
@@ -1140,7 +1139,7 @@ export default {
   'By paragraph': '段落別',
   'Paste: keep source formatting': '貼り付け: 元の書式を保持',
   'Format background…': '背景の書式設定…',
-  'Change background picture…': '背景画像を変更…',
+  'Change background image…': '背景画像を変更…',
   'Text box options': 'テキストボックスのオプション',
   Autofit: '自動調整',
   'Do not Autofit': '自動調整なし',
@@ -1197,7 +1196,7 @@ export default {
   'Dark variation': '暗いバリエーション',
   down: '下',
   up: '上',
-  'Picture or texture fill': '図またはテクスチャの塗りつぶし',
+  'Image or texture fill': '画像またはテクスチャの塗りつぶし',
   'Shape styles': '図形のスタイル',
   'Colored outline': '色付きの枠線',
   'Colored fill': '色付きの塗りつぶし',
@@ -1488,7 +1487,7 @@ export default {
   // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'エクスポートしました。埋め込まれていないため、他のデバイスでは別のフォントで表示される場合があります: {fonts}',
-  'Exported. Text in {fonts} is part of the page picture, not selectable text':
+  'Exported. Text in {fonts} is part of the page image, not selectable text':
     'エクスポートしました。{fonts}のテキストはページ画像の一部で、選択できません',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}':
@@ -1505,15 +1504,15 @@ export default {
   'Replaces every slide': 'すべてのスライドを置き換えます',
   'Template applied. Moved to the notes: {count}.':
     'テンプレートを適用しました。ノートに移動：{count}。',
-  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+  'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'テンプレートを適用しました。枠がなく元のサイズのままにした画像・オブジェクト：{count}。',
-  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
     'テンプレートを適用しました。ノートに移動：{notes}。元のサイズのままにした画像・オブジェクト：{placed}。',
   'Apply to every page': 'すべてのページに適用',
   'Apply to this page': 'このページに適用',
   'Template applied. Text with no place in it is on new pages: {count}.':
     'テンプレートを適用しました。テンプレートに配置場所がないテキストは新しいページにあります：{count}。',
-  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.':
     'テンプレートを適用しました。テンプレートに配置場所がないテキストは新しいページにあります：{pages}。元のサイズのままにした画像・オブジェクト：{placed}。',
   // ── theme colours in the colour picker
   'Theme colors': 'テーマの色',
@@ -1607,8 +1606,8 @@ export default {
   'Styles for you': 'あなたに合うスタイル',
   'Which do you like more?': 'どちらの画像が好きですか？',
   'Round {n}': 'ラウンド{n}',
-  'The first picture': '1枚目の画像',
-  'The second picture': '2枚目の画像',
+  'The first image': '1枚目の画像',
+  'The second image': '2枚目の画像',
   'Start again': 'もう一度',
   'Back to the template’s design': 'テンプレートの元のデザインに戻す',
   'Another template’s layout; your content stays.':
@@ -1618,7 +1617,7 @@ export default {
   'The design could not be changed.': 'デザインを変更できませんでした。',
   'Reset design': 'デザインをリセット',
   Suggested: 'おすすめ',
-  'Suggested pictures could not be loaded.': 'おすすめの画像を読み込めませんでした。',
+  'Suggested images could not be loaded.': 'おすすめの画像を読み込めませんでした。',
   Looks: '構成・表現',
   'Search looks': '構成・表現を検索',
   'Loading looks…': '構成・表現を読み込み中…',
@@ -1817,7 +1816,7 @@ export default {
   'Drawings per second': '1秒あたりの絵の数',
   Drawings: '絵の数',
   'Ken Burns': 'ケン・バーンズ',
-  'Slowly pushes in and pans across a picture.': '写真をゆっくり拡大しながらパンします。',
+  'Slowly pushes in and pans across an image.': '画像をゆっくり拡大しながらパンします。',
   Falling: '降り注ぐ',
   'Snow, petals, leaves or bubbles drift across it.': '雪、花びら、葉、泡などが漂い落ちます。',
   'What falls': '降るもの',
@@ -1883,7 +1882,7 @@ export default {
   'Grid columns': 'グリッドの列',
   'Its columns rise into place one after another.': '各列が順番に立ち上がります。',
   Parts: 'パーツ',
-  'The parts of a picture or group appear one by one.': '画像やグループのパーツが1つずつ現れます。',
+  'The parts of an image or group appear one by one.': '画像やグループのパーツが1つずつ現れます。',
   'Each part': '各パーツ',
   Fan: '扇',
   'Opens like a fan from its center, in mirrored pairs.':
@@ -1930,7 +1929,7 @@ export default {
   Speed: '速度',
   Gap: '間隔',
   'Deep fry': 'ディープフライ',
-  'Colors pulse and the picture jitters.': '色が脈打ち、画像が震えます。',
+  'Colors pulse and the image jitters.': '色が脈打ち、画像が震えます。',
   Blink: '点滅',
   'Blinks on and off, as on old web pages.': '昔のWebページのように点いたり消えたりします。',
   Rate: 'レート',
@@ -1961,7 +1960,7 @@ export default {
   'Rises and casts a deeper shadow under the pointer.':
     'ポインターを乗せると浮き上がり、影が濃くなります。',
   'Zoom in frame': '枠内ズーム',
-  'The picture grows a little inside its frame.': '画像が枠の中で少し大きくなります。',
+  'The image grows a little inside its frame.': '画像が枠の中で少し大きくなります。',
   Fill: '塗りつぶし',
   'Fills with color from the side the pointer comes in.':
     'ポインターが入った側から色で塗りつぶされます。',
@@ -1979,7 +1978,7 @@ export default {
   'Pull out': 'プルアウト',
   'The camera starts close and pulls back.': 'カメラが寄った状態から引いていきます。',
   '2.5D parallax': '2.5D視差',
-  'Only the pictures move, cut-outs apart from their ground.':
+  'Only the images move, cut-outs apart from their ground.':
     '画像だけが動き、切り抜きは背景から分かれて動きます。',
   'The new page fades in.': '新しいページがフェードインします。',
   'The new page pushes the old one off.': '新しいページが古いページを押し出します。',
@@ -2169,7 +2168,7 @@ export default {
   'Appears row by row, as if woven.': '織り上げるように、1行ずつ現れます。',
   'Row height': '行の高さ',
   'Slides in leaning, then kicks level.': '傾いてスライドインし、その後ぴたりと水平になります。',
-  'A divider sweeps across to show the picture after.':
+  'A divider sweeps across to show the image after.':
     '区切り線が横切り、「あと」の画像を見せます。',
   'Stops at': '止まる位置',
   'Handle color': 'ハンドルの色',
@@ -2303,7 +2302,7 @@ export default {
   'Sprayed on, as with a spray can.': 'スプレー缶で吹き付けたように現れます。',
   Stencil: 'ステンシル',
   'Pixel resolve': 'ピクセル解像',
-  'Blocky pixels halve in size until the picture is sharp.':
+  'Blocky pixels halve in size until the image is sharp.':
     'ブロック状のピクセルが半分ずつ小さくなり、画像が鮮明になります。',
   'Start block': '開始ブロック',
   Steps: 'ステップ数',
@@ -2321,7 +2320,7 @@ export default {
     '色の分かれたスライスが跳ね、その後所定の位置に固定されます。',
   Slices: 'スライス数',
   'CRT on': 'CRT起動',
-  'Switches on like an old screen: a line opens to the picture.':
+  'Switches on like an old screen: a line opens to the image.':
     '古い画面のように点灯します。1本の線が開いて画像になります。',
   Scanlines: '走査線',
   'Smear in': 'スミアイン',
@@ -2433,7 +2432,7 @@ export default {
   Original: '元の比率',
   'Focal point': '焦点',
   'Set focal point': '焦点を設定',
-  'Click the picture where its subject is': '画像の被写体をクリック',
+  'Click the image where its subject is': '画像の被写体をクリック',
   'Sticky call to action': 'CTAを固定',
   '{name}: {width} × {height} px': '{name}：{width}×{height}px',
   Laptop: 'ノートパソコン',
@@ -2493,18 +2492,18 @@ export default {
   'Send to AI': 'AIに送信',
   'Sent. Ask {name} to check your annotations.':
     '送信しました。{name}に注釈の確認を依頼してください。',
-  'The annotated picture could not be made. Try again.':
+  'The annotated image could not be made. Try again.':
     '注釈付き画像を作成できませんでした。もう一度お試しください。',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     '{page}ページの注釈：マーク{marks}個、ピン{pins}個',
   'Too many marks to send. Remove some and try again.':
     'マークが多すぎて送信できません。いくつか削除して、もう一度お試しください。',
-  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+  'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
     'AI設定のモデルは画像を読み取れないため、マークとメモはテキストとしてのみ渡されます。',
   'Measured text': 'テキストを計測しました',
-  'Found {count} pictures': '{count}件の画像が見つかりました',
-  'Replaced a picture': '画像を置き換えました',
-  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+  'Found {count} images': '{count}件の画像が見つかりました',
+  'Replaced an image': '画像を置き換えました',
+  'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     '画像の被写体をクリックするか、矢印キーで点を移動してEnterキーを押してください',
   'Copy error details': 'エラーの詳細をコピー',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
@@ -2550,7 +2549,7 @@ export default {
   'Slides with their notes': 'スライドとそのノート',
   Word: 'Word',
   'Editable document (.docx)': '編集可能なドキュメント(.docx)',
-  'Edit picture in a new tab': '画像を新しいタブで編集',
+  'Edit image in a new tab': '画像を新しいタブで編集',
   'Edit in the Music editor': '音楽エディターで編集',
   // ── 3D models (English until translated)
   '3D models': '3Dモデル',

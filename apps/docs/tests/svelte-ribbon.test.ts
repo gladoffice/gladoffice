@@ -728,7 +728,7 @@ it('Docs picture right-click edits the picture and undo restores it', async () =
     )
     cleanups.push(() => unmount(menu))
     const item = host.querySelector<HTMLButtonElement>('[data-menu-id="editPicture"]')!
-    expect(item.textContent).toContain('Edit picture')
+    expect(item.textContent).toContain('Edit image')
     flushSync(() => item.click())
   }
   // Cancel changes nothing

@@ -54,11 +54,7 @@
 
 <Popover width={248}>
   {#snippet trigger(open)}
-    <IconBtn
-      data-toolbar-picture-fill
-      label={t('Picture or texture fill')}
-      active={open || !!image}
-    >
+    <IconBtn data-toolbar-picture-fill label={t('Image or texture fill')} active={open || !!image}>
       <Icon icon={ImagePlus} size={15} />
     </IconBtn>
   {/snippet}
@@ -67,14 +63,14 @@
       <div class="flex gap-2">
         <button type="button" class="{BUTTON} flex-1" onclick={() => input?.click()}>
           <Icon icon={ImagePlus} size={14} />
-          {t('Insert picture')}
+          {t('Insert image')}
         </button>
         {#if image}
           <button
             type="button"
             class={BUTTON}
-            title={t('Remove picture')}
-            aria-label={t('Remove picture')}
+            title={t('Remove image')}
+            aria-label={t('Remove image')}
             onclick={() => setImage(undefined)}
           >
             <Icon icon={Trash2} size={14} />
@@ -85,7 +81,7 @@
         bind:this={input}
         type="file"
         accept={PICTURE_TYPES}
-        aria-label={t('Insert picture')}
+        aria-label={t('Insert image')}
         data-picture-fill-file
         class="hidden"
         onchange={(e) => {

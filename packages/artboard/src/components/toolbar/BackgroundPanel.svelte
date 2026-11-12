@@ -50,18 +50,18 @@
 
 <div class="flex flex-col gap-3" data-background-panel>
   <div>
-    <span class="mb-1.5 block text-xs font-medium text-ink-500">{t('Picture')}</span>
+    <span class="mb-1.5 block text-xs font-medium text-ink-500">{t('Image')}</span>
     <div class="flex gap-2">
       <button type="button" class="{BUTTON} flex-1" onclick={() => input?.click()}>
         <Icon icon={ImagePlus} size={14} />
-        {image ? t('Replace image') : t('Insert picture')}
+        {image ? t('Replace image') : t('Insert image')}
       </button>
       {#if image}
         <button
           type="button"
           class={BUTTON}
-          title={t('Remove picture')}
-          aria-label={t('Remove picture')}
+          title={t('Remove image')}
+          aria-label={t('Remove image')}
           onclick={() => editor.setPageBackgroundImage(undefined)}
         >
           <Icon icon={Trash2} size={14} />
@@ -72,7 +72,7 @@
       bind:this={input}
       type="file"
       accept={PICTURE_TYPES}
-      aria-label={t('Background picture')}
+      aria-label={t('Background image')}
       data-background-file
       class="hidden"
       onchange={(e) => {

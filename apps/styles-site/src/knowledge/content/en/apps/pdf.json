@@ -24,11 +24,11 @@
   "features": [
     {
       "glyph": "pen-line",
-      "title": "Edit text and pictures",
-      "text": "Click into existing text and change it in place, keeping the PDF's own font where it has the letters. Move and resize pictures, or add new text anywhere.",
+      "title": "Edit text and images",
+      "text": "Click into existing text and change it in place, keeping the PDF's own font where it has the letters. Move and resize images, or add new text anywhere.",
       "src": [
         "docs/spec/editors.md › PDF Browser parity",
-        "apps/pdf/src/locales/en.json ribbon hint Edit text and pictures on the page"
+        "apps/pdf/src/locales/en.json ribbon hint Edit text and images on the page"
       ]
     },
     {
@@ -51,7 +51,7 @@
     {
       "glyph": "combine",
       "title": "Merge and split",
-      "text": "**Combine files** makes one PDF from PDFs, pictures (including HEIC, AVIF, TIFF and PSD), Word, Excel, PowerPoint, HTML and Markdown files in the order you choose. **Split** cuts a PDF into several files; **Extract** saves chosen pages as a new one.",
+      "text": "**Combine files** makes one PDF from PDFs, images (including HEIC, AVIF, TIFF and PSD), Word, Excel, PowerPoint, HTML and Markdown files in the order you choose. **Split** cuts a PDF into several files; **Extract** saves chosen pages as a new one.",
       "src": [
         "docs/spec/editors.md › PDF ribbon › Add files dialog",
         "apps/pdf/src/locales/en.json ribbon hints",
@@ -121,7 +121,7 @@
     {
       "glyph": "image-down",
       "title": "Extract",
-      "text": "Save all pictures from a PDF (skipping tiny icons and duplicates), or all its text, in one step.",
+      "text": "Save all images from a PDF (skipping tiny icons and duplicates), or all its text, in one step.",
       "src": [
         "docs/spec/editors.md › PDF Extract images"
       ]
@@ -138,14 +138,14 @@
   "faq": [
     {
       "q": "Can I edit the text that is already in a PDF?",
-      "a": "Yes. Choose **Edit**, click the text and type. GladOffice keeps the PDF's own embedded font when that font contains the letters you typed; otherwise it uses a matching font. Pictures on the page can be moved and resized in the same mode.",
+      "a": "Yes. Choose **Edit**, click the text and type. GladOffice keeps the PDF's own embedded font when that font contains the letters you typed; otherwise it uses a matching font. Images on the page can be moved and resized in the same mode.",
       "src": [
         "docs/spec/editors.md › PDF Browser parity"
       ]
     },
     {
       "q": "Can it edit a scanned PDF?",
-      "a": "A scan is a picture of a page, so there is no text to edit at first. GladOffice notices scanned PDFs and offers **Recognize text**, which adds a searchable, copyable text layer. When you convert a scanned PDF to Word or PowerPoint, the text is recognized automatically.",
+      "a": "A scan is an image of a page, so there is no text to edit at first. GladOffice notices scanned PDFs and offers **Recognize text**, which adds a searchable, copyable text layer. When you convert a scanned PDF to Word or PowerPoint, the text is recognized automatically.",
       "src": [
         "docs/spec/editors.md › Scanned PDFs",
         "docs/spec/pdf-office-ocr.md"
@@ -153,7 +153,7 @@
     },
     {
       "q": "Is redaction safe?",
-      "a": "Yes. Redaction removes the text and pictures underneath the black box from the file itself, not just covers them. You can check by searching the saved PDF for the removed words. **Remove metadata** clears the author and other hidden document details.",
+      "a": "Yes. Redaction removes the text and images underneath the black box from the file itself, not just covers them. You can check by searching the saved PDF for the removed words. **Remove metadata** clears the author and other hidden document details.",
       "src": [
         "docs/spec/editors.md › PDF acceptance redaction removes content",
         "apps/pdf/src/locales/en.json ribbon.protect"
@@ -169,7 +169,7 @@
     },
     {
       "q": "How good is the conversion to Word?",
-      "a": "Good for most text documents: paragraphs, headings, tables and pictures come across as editable content. PDFs are not built for editing, so complex layouts (magazines, forms with many boxes) may need some tidying in Word. The converter assumes common Windows and macOS fonts, since a browser cannot read the fonts installed on your computer.",
+      "a": "Good for most text documents: paragraphs, headings, tables and images come across as editable content. PDFs are not built for editing, so complex layouts (magazines, forms with many boxes) may need some tidying in Word. The converter assumes common Windows and macOS fonts, since a browser cannot read the fonts installed on your computer.",
       "src": [
         "docs/spec/editors.md › PDF Conversion in the browser"
       ]

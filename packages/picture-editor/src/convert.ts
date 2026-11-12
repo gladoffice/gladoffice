@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The picture codecs without the editor (`@gladoffice/picture-editor/codec`), for batch
- * conversion (docs/spec/conversions.md, Batch pictures) and the other editors: open any
+ * conversion (docs/spec/conversions.md, Batch images) and the other editors: open any
  * picture the editor opens, resize it as Image size does, and write it in a named format.
  * No editor UI is imported; each heavy format loads on its first use, as in the editor.
  */

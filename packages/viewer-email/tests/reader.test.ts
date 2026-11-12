@@ -37,6 +37,11 @@ test('the reader describes the file and reads each part', async () => {
   expect(await reader.read({ part: 'body', limit: 20_000 })).toEqual({
     text: 'Hello Bob,\nthe numbers are attached.',
   })
+  // a plain body reads with plain line breaks and without its trailing ones
+  const crlf = emailReader(message({ text: 'Hello Bob,\r\nthe numbers are in.\r\n' }))
+  expect((await crlf.read({ part: 'body', limit: 20_000 })).text).toBe(
+    'Hello Bob,\nthe numbers are in.',
+  )
   // an HTML-only body reads as its text
   const html = emailReader(message({ text: undefined, html: '<p>Hi <b>Bob</b></p><p>Bye</p>' }))
   expect((await html.read({ part: 'body', limit: 20_000 })).text).toBe('Hi Bob\nBye')

@@ -6,7 +6,7 @@
   "app": "image",
   "why": {
     "h2": "Why convert TIFF to JPG",
-    "text": "Scanners, cameras and print workflows save TIFF because it can store pictures without loss. The files are large, and most browsers, email services and upload forms do not display them. A JPG of the same picture is a fraction of the size and opens everywhere.",
+    "text": "Scanners, cameras and print workflows save TIFF because it can store images without loss. The files are large, and most browsers, email services and upload forms do not display them. A JPG of the same image is a fraction of the size and opens everywhere.",
     "src": [
       "general: TIFF use in scanning and print and browser support, TIFF 6.0 specification"
     ]
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -32,7 +32,7 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As… and pick **JPEG Picture (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. The TIFF is not changed.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. The TIFF is not changed.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
@@ -47,7 +47,7 @@
   ],
   "kept": [
     {
-      "text": "The picture of the TIFF's largest page.",
+      "text": "The image of the TIFF's largest page.",
       "src": [
         "packages/picture-editor/src/formats/tiff.ts decodeTiff (the largest page)",
         "docs/spec/picture-editor.md › Formats (TIFF, the largest page)"
@@ -155,7 +155,7 @@
     },
     {
       "q": "Should I choose JPG or PNG?",
-      "a": "JPG for photos and colour scans, where it is much smaller. PNG for line art, text scans and pictures with transparency: see [TIFF to PNG](convert/tiff-to-png).",
+      "a": "JPG for photos and colour scans, where it is much smaller. PNG for line art, text scans and images with transparency: see [TIFF to PNG](convert/tiff-to-png).",
       "src": [
         "packages/picture-editor/src/codec.ts encode",
         "general: choosing between JPEG and PNG"

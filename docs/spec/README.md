@@ -16,7 +16,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock                                                 |
 | [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance                                                                |
 | [music.md](music.md)                           | The music editor: score model, `.gladmusic`, ops, synthesizer, editor                                           |
-| [picture-editor.md](picture-editor.md)         | The picture editor: layers, tools, patch, Edit picture, the Picture kind                                        |
+| [picture-editor.md](picture-editor.md)         | The picture editor: layers, tools, patch, Edit image, the Image kind                                        |
 | [viewers.md](viewers.md)                       | Viewers (e-book, archive, font, email, calendar, notebook, video, 3D), the Other viewers page, more formats     |
 | [conversions.md](conversions.md)               | Conversion gaps: text encodings, unknown files and hex, data and subtitle formats, picture, Sheets, Slides, PDF |
 | [knowledge-site.md](knowledge-site.md)         | Knowledge site: pages for every app, format and common conversion, inside the styles site's Astro project       |

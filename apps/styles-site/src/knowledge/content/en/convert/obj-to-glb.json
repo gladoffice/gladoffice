@@ -6,7 +6,7 @@
   "app": "model",
   "why": {
     "h2": "Why convert OBJ to GLB",
-    "text": "An OBJ is text, and its materials live in a separate `.mtl` file with pictures beside it. A GLB is one compact binary file that web pages, AR viewers and game engines load directly.",
+    "text": "An OBJ is text, and its materials live in a separate `.mtl` file with images beside it. A GLB is one compact binary file that web pages, AR viewers and game engines load directly.",
     "src": [
       "general: Wavefront OBJ and MTL formats",
       "general: glTF 2.0 and GLB, Khronos Group"
@@ -130,7 +130,7 @@
     },
     {
       "q": "Can I open the OBJ's textures in the viewer?",
-      "a": "No. The app never opens a second file, so pictures named by the `.mtl` file are not shown or packed into the GLB.",
+      "a": "No. The app never opens a second file, so images named by the `.mtl` file are not shown or packed into the GLB.",
       "src": [
         "docs/spec/viewers.md › 3D model",
         "packages/viewer-model/src/load.ts mtllib"

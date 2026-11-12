@@ -39,16 +39,16 @@ export const FIRST_OPEN_REQUESTS = {
   picture: 20,
   // the SVG editor (svg-editor.md, Shell): measured 13 on 2026-11-12, plus one
   svg: 14,
-  // the viewers and Audio (viewers.md, Budgets): at most 12 until first measured
+  // the viewers and Audio (viewers.md, Budgets): measured 2026-11-12 plus two, at most 12
   audio: 12,
-  ebook: 12,
-  archive: 12,
-  font: 12,
+  ebook: 10,
+  archive: 11,
+  font: 11,
   email: 12,
-  calendar: 12,
+  calendar: 11,
   notebook: 12,
-  video: 12,
-  model: 12,
+  video: 10,
+  model: 10,
   // the 3D editor (scene3d.md, Budgets): measured 12 on 2026-11-12
   scene3d: 12,
   // the hex viewer (conversions.md, Budgets)
@@ -860,6 +860,35 @@ export function unknownFileErrors(report) {
   return errors
 }
 
+/** the picture batch dialog and its logic (conversions.md, 4 and Budgets) */
+const pictureBatchModule = /packages\/picture-editor\/src\/batch\//
+
+/**
+ * Batch convert loads on its menu item or the Other viewers page's tool (conversions.md,
+ * Budgets): none of `packages/picture-editor/src/batch/` is in the initial shell or any
+ * editor's first open (the build's first-open lists and the preload's opening lists).
+ */
+export function pictureBatchErrors(report, preload = {}) {
+  const errors = []
+  const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
+  const firstOpen = new Map()
+  for (const lists of [report.firstOpen ?? {}, preload.opening ?? {}])
+    for (const [kind, files] of Object.entries(lists))
+      for (const file of files)
+        firstOpen.set(file, [...new Set([...(firstOpen.get(file) ?? []), kind])])
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const found = modules
+      .map((id) => id.replaceAll('\\', '/'))
+      .find((id) => pictureBatchModule.test(id))
+    if (!found) continue
+    const file = chunk.replace(/^worker:/, '')
+    if (initial.has(file)) errors.push(`Batch convert entered the initial shell: ${found}`)
+    for (const kind of firstOpen.get(file) ?? [])
+      errors.push(`Batch convert entered the ${kind} first open: ${found}`)
+  }
+  return errors
+}
+
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
 export function hostLimitErrors(site, files) {
   const errors = []
@@ -1303,6 +1332,7 @@ async function main() {
   errors.push(...slidesConversionErrors(report, previewPreload))
   errors.push(...codeConvertErrors(report))
   errors.push(...unknownFileErrors(report))
+  errors.push(...pictureBatchErrors(report, previewPreload))
   errors.push(...pdfPictureDecoderErrors(report))
   console.log(
     `Picture formats (loaded on use): ${Object.entries(formats.sizes)

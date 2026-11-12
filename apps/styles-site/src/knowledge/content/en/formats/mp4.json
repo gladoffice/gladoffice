@@ -22,7 +22,7 @@
     },
     {
       "label": "Made by",
-      "value": "MPEG, the Moving Picture Experts Group of ISO and IEC",
+      "value": "MPEG, the Moving Image Experts Group of ISO and IEC",
       "src": [
         "general: ISO/IEC 14496-14, MPEG-4 file format"
       ]
@@ -148,7 +148,7 @@
       {
         "label": "GIF",
         "cells": [
-          "None (a picture format)",
+          "None (an image format)",
           "No",
           "Short silent loops in chats and documents"
         ]

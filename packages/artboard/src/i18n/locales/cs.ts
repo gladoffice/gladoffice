@@ -204,7 +204,7 @@ export default {
   Website: 'Web',
   App: 'Aplikace',
   Pages: 'Stránky',
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+  'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
     'Archiv ZIP se soubory HTML, obrázky, návrhovými tokeny a souborem README — otevřete index.html nebo jej předejte vývojáři či AI agentovi, aby podle něj web vytvořil.',
   Quality: 'Kvalita',
   'Transparent background': 'Průhledné pozadí',
@@ -458,7 +458,7 @@ export default {
   'Zoom level': 'Úroveň přiblížení',
   'Fit width': 'Přizpůsobit šířce',
   'Could not load template': 'Šablonu se nepodařilo načíst',
-  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+  'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'Nepodařilo se stáhnout obrázky: {count}. Zkontrolujte připojení a znovu otevřete šablonu.',
   '{count} pages': 'Stránek: {count}',
   'No templates available.': 'Nejsou k dispozici žádné šablony.',
@@ -739,7 +739,7 @@ export default {
   'Click to add title': 'Kliknutím přidáte nadpis',
   'Click to add subtitle': 'Kliknutím přidáte podnadpis',
   'Click to add text': 'Kliknutím přidáte text',
-  'Paste as picture': 'Vložit jako obrázek',
+  'Paste as image': 'Vložit jako obrázek',
   'Slide Sorter': 'Řazení snímků',
   Normal: 'Normální',
   'Chart styles': 'Styly grafů',
@@ -857,17 +857,16 @@ export default {
     'Chcete-li uložit PDF se skutečným textem, zvolte jako tiskárnu „Uložit jako PDF“.',
   // ── format background
   'Format background': 'Formát pozadí',
-  Picture: 'Obrázek',
-  'Insert picture': 'Vložit obrázek',
-  'Remove picture': 'Odebrat obrázek',
-  'Background picture': 'Obrázek na pozadí',
+  'Insert image': 'Vložit obrázek',
+  'Remove image': 'Odebrat obrázek',
+  'Background image': 'Obrázek na pozadí',
   Stretch: 'Roztáhnout',
   Tile: 'Dlaždicově',
   Transparency: 'Průhlednost',
   'Hide background graphics': 'Skrýt grafiku na pozadí',
   'Reset background': 'Obnovit pozadí',
   'Background applied to all pages': 'Pozadí bylo použito na všechny stránky',
-  'That file is not a picture': 'Tento soubor není obrázek',
+  'That file is not an image': 'Tento soubor není obrázek',
   // ── paragraph
   'Decrease list level': 'Snížit úroveň seznamu',
   'Increase list level': 'Zvýšit úroveň seznamu',
@@ -902,7 +901,7 @@ export default {
   'Resume timer': 'Pokračovat v časování',
   Time: 'Čas',
   // ── context menus
-  'Save as picture…': 'Uložit jako obrázek…',
+  'Save as image…': 'Uložit jako obrázek…',
   'Press {key} to paste': 'Vložte stisknutím {key}',
   // ── slide master
   'Slide Master': 'Předloha snímků',
@@ -1094,7 +1093,7 @@ export default {
   Recording: 'Nahrávání',
   'Stop recording': 'Zastavit nahrávání',
   'Remove background': 'Odstranit pozadí',
-  'Edit picture': 'Upravit obrázek',
+  'Edit image': 'Upravit obrázek',
   SmartArt: 'SmartArt',
   'Vertical List': 'Svislý seznam',
   'Basic Process': 'Základní proces',
@@ -1141,7 +1140,7 @@ export default {
   'By paragraph': 'Podle odstavce',
   'Paste: keep source formatting': 'Vložit: zachovat zdrojové formátování',
   'Format background…': 'Formát pozadí…',
-  'Change background picture…': 'Změnit obrázek na pozadí…',
+  'Change background image…': 'Změnit obrázek na pozadí…',
   'Text box options': 'Možnosti textového pole',
   Autofit: 'Automatické přizpůsobení',
   'Do not Autofit': 'Nepřizpůsobovat automaticky',
@@ -1198,7 +1197,7 @@ export default {
   'Dark variation': 'Tmavá variace',
   down: 'dolů',
   up: 'nahoru',
-  'Picture or texture fill': 'Výplň obrázkem nebo texturou',
+  'Image or texture fill': 'Výplň obrázkem nebo texturou',
   'Shape styles': 'Styly tvarů',
   'Colored outline': 'Barevný obrys',
   'Colored fill': 'Barevná výplň',
@@ -1491,7 +1490,7 @@ export default {
   // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Exportováno. Písmo není vloženo, jiná zařízení proto mohou zobrazit jiné písmo: {fonts}',
-  'Exported. Text in {fonts} is part of the page picture, not selectable text':
+  'Exported. Text in {fonts} is part of the page image, not selectable text':
     'Exportováno. Text v písmech {fonts} je součástí obrázku stránky, nelze jej vybrat',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}': 'Stahování převodníku prezentací… {percent}',
@@ -1507,15 +1506,15 @@ export default {
   'Replaces every slide': 'Nahradí všechny snímky',
   'Template applied. Moved to the notes: {count}.':
     'Šablona použita. Přesunuto do poznámek: {count}.',
-  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+  'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Šablona použita. Obrázky nebo objekty bez rámečku, ponechané ve své velikosti: {count}.',
-  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
     'Šablona použita. Přesunuto do poznámek: {notes}. Obrázky nebo objekty ponechané ve své velikosti: {placed}.',
   'Apply to every page': 'Použít na všechny stránky',
   'Apply to this page': 'Použít na tuto stránku',
   'Template applied. Text with no place in it is on new pages: {count}.':
     'Šablona použita. Text, pro který v šabloně není místo, je na nových stránkách: {count}.',
-  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.':
     'Šablona použita. Text, pro který v šabloně není místo, je na nových stránkách: {pages}. Obrázky nebo objekty ponechané ve své velikosti: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'Barvy motivu',
@@ -1608,8 +1607,8 @@ export default {
   'Styles for you': 'Styly pro vás',
   'Which do you like more?': 'Který se vám líbí více?',
   'Round {n}': 'Kolo {n}',
-  'The first picture': 'První obrázek',
-  'The second picture': 'Druhý obrázek',
+  'The first image': 'První obrázek',
+  'The second image': 'Druhý obrázek',
   'Start again': 'Začít znovu',
   'Back to the template’s design': 'Zpět k původnímu vzhledu šablony',
   'Another template’s layout; your content stays.':
@@ -1619,7 +1618,7 @@ export default {
   'The design could not be changed.': 'Vzhled se nepodařilo změnit.',
   'Reset design': 'Obnovit původní vzhled',
   Suggested: 'Doporučené',
-  'Suggested pictures could not be loaded.': 'Doporučené obrázky se nepodařilo načíst.',
+  'Suggested images could not be loaded.': 'Doporučené obrázky se nepodařilo načíst.',
   Looks: 'Vizuální rysy',
   'Search looks': 'Hledat vizuální rysy',
   'Loading looks…': 'Načítání vizuálních rysů…',
@@ -1826,7 +1825,7 @@ export default {
   'Drawings per second': 'Kreseb za sekundu',
   Drawings: 'Kresby',
   'Ken Burns': 'Ken Burns',
-  'Slowly pushes in and pans across a picture.': 'Pomalu přibližuje obrázek a posouvá se po něm.',
+  'Slowly pushes in and pans across an image.': 'Pomalu přibližuje obrázek a posouvá se po něm.',
   Falling: 'Padání',
   'Snow, petals, leaves or bubbles drift across it.':
     'Přes objekt se snášejí sníh, okvětní lístky, listy nebo bubliny.',
@@ -1894,7 +1893,7 @@ export default {
   'Its columns rise into place one after another.':
     'Jeho sloupce vystoupají na své místo jeden po druhém.',
   Parts: 'Části',
-  'The parts of a picture or group appear one by one.':
+  'The parts of an image or group appear one by one.':
     'Části obrázku nebo skupiny se objevují jedna po druhé.',
   'Each part': 'Každá část',
   Fan: 'Vějíř',
@@ -1943,7 +1942,7 @@ export default {
   Speed: 'Rychlost',
   Gap: 'Mezera',
   'Deep fry': 'Přesmažení',
-  'Colors pulse and the picture jitters.': 'Barvy pulzují a obrázek se chvěje.',
+  'Colors pulse and the image jitters.': 'Barvy pulzují a obrázek se chvěje.',
   Blink: 'Blikání',
   'Blinks on and off, as on old web pages.':
     'Bliká zapnuto a vypnuto jako na starých webových stránkách.',
@@ -1977,7 +1976,7 @@ export default {
   'Rises and casts a deeper shadow under the pointer.':
     'Zvedne se a pod ukazatelem vrhá hlubší stín.',
   'Zoom in frame': 'Přiblížení v rámečku',
-  'The picture grows a little inside its frame.': 'Obrázek se v rámečku trochu zvětší.',
+  'The image grows a little inside its frame.': 'Obrázek se v rámečku trochu zvětší.',
   Fill: 'Výplň',
   'Fills with color from the side the pointer comes in.':
     'Vyplní se barvou ze strany, odkud přijede ukazatel.',
@@ -1995,7 +1994,7 @@ export default {
   'Pull out': 'Odjetí',
   'The camera starts close and pulls back.': 'Kamera začíná zblízka a odjíždí.',
   '2.5D parallax': 'Paralaxa 2,5D',
-  'Only the pictures move, cut-outs apart from their ground.':
+  'Only the images move, cut-outs apart from their ground.':
     'Pohybují se jen obrázky, výřezy odděleně od svého pozadí.',
   'The new page fades in.': 'Nová stránka se plynule objeví.',
   'The new page pushes the old one off.': 'Nová stránka odtlačí starou.',
@@ -2184,8 +2183,7 @@ export default {
   'Appears row by row, as if woven.': 'Objevuje se řádek po řádku, jako by byl utkaný.',
   'Row height': 'Výška řádku',
   'Slides in leaning, then kicks level.': 'Vjede nakloněně a pak se rázně narovná.',
-  'A divider sweeps across to show the picture after.':
-    'Dělicí čára přejede a odhalí obrázek „po“.',
+  'A divider sweeps across to show the image after.': 'Dělicí čára přejede a odhalí obrázek „po“.',
   'Stops at': 'Zastaví se na',
   'Handle color': 'Barva úchytu',
   'Swings from its pivot and slowly comes to rest.':
@@ -2318,7 +2316,7 @@ export default {
   'Sprayed on, as with a spray can.': 'Nastříkáno jako ze sprejové plechovky.',
   Stencil: 'Šablona',
   'Pixel resolve': 'Zostření pixelů',
-  'Blocky pixels halve in size until the picture is sharp.':
+  'Blocky pixels halve in size until the image is sharp.':
     'Hrubé pixely se zmenšují na polovinu, dokud není obraz ostrý.',
   'Start block': 'Počáteční blok',
   Steps: 'Kroky',
@@ -2336,7 +2334,7 @@ export default {
     'Rozdělené barevné pruhy poskočí a pak zapadnou na místo.',
   Slices: 'Pruhy',
   'CRT on': 'Zapnutí CRT',
-  'Switches on like an old screen: a line opens to the picture.':
+  'Switches on like an old screen: a line opens to the image.':
     'Zapne se jako starý monitor: čára se rozevře v obraz.',
   Scanlines: 'Skenovací řádky',
   'Smear in': 'Nástup se šmouhou',
@@ -2449,7 +2447,7 @@ export default {
   Original: 'Původní',
   'Focal point': 'Bod zájmu',
   'Set focal point': 'Nastavit bod zájmu',
-  'Click the picture where its subject is': 'Klikněte v obrázku na hlavní motiv',
+  'Click the image where its subject is': 'Klikněte v obrázku na hlavní motiv',
   'Sticky call to action': 'Připnutá výzva k akci',
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Notebook',
@@ -2509,18 +2507,18 @@ export default {
   'Send to AI': 'Odeslat AI',
   'Sent. Ask {name} to check your annotations.':
     'Odesláno. Požádejte aplikaci {name}, aby si prohlédla vaše poznámky.',
-  'The annotated picture could not be made. Try again.':
+  'The annotated image could not be made. Try again.':
     'Obrázek s poznámkami se nepodařilo vytvořit. Zkuste to znovu.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Poznámky na stránce {page}: značky {marks}, špendlíky {pins}',
   'Too many marks to send. Remove some and try again.':
     'Příliš mnoho značek k odeslání. Některé odstraňte a zkuste to znovu.',
-  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+  'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
     'Model v nastavení AI neumí číst obrázky: vaše značky a poznámky dostane jen jako text.',
   'Measured text': 'Text změřen',
-  'Found {count} pictures': 'Nalezené obrázky: {count}',
-  'Replaced a picture': 'Obrázek nahrazen',
-  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+  'Found {count} images': 'Nalezené obrázky: {count}',
+  'Replaced an image': 'Obrázek nahrazen',
+  'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Klikněte v obrázku na hlavní motiv nebo přesuňte bod šipkami a stiskněte Enter',
   'Copy error details': 'Kopírovat podrobnosti chyby',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
@@ -2566,7 +2564,7 @@ export default {
   'Slides with their notes': 'Snímky včetně poznámek',
   Word: 'Word',
   'Editable document (.docx)': 'Upravitelný dokument (.docx)',
-  'Edit picture in a new tab': 'Upravit obrázek na nové kartě',
+  'Edit image in a new tab': 'Upravit obrázek na nové kartě',
   'Edit in the Music editor': 'Upravit v editoru hudby',
   // ── 3D models (English until translated)
   '3D models': '3D modely',

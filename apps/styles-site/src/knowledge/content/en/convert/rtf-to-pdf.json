@@ -53,7 +53,7 @@
       ]
     },
     {
-      "text": "Tables and pictures, placed as on the page preview.",
+      "text": "Tables and images, placed as on the page preview.",
       "src": [
         "docs/spec/docs-pdf-export.md › Pages"
       ]
@@ -79,7 +79,7 @@
       ]
     },
     {
-      "text": "Embedded OLE objects in the RTF may appear as a picture or not at all.",
+      "text": "Embedded OLE objects in the RTF may appear as an image or not at all.",
       "src": [
         "general: OLE objects in Rich Text Format"
       ]
@@ -95,7 +95,7 @@
     {
       "h2": "Other ways",
       "paragraphs": [
-        "To combine several RTF files, or RTF with PDFs and pictures, use the [PDF app](apps/pdf) and its Home › Combine files. To keep an editable copy in Word's format as well, see [RTF to DOCX](convert/rtf-to-docx)."
+        "To combine several RTF files, or RTF with PDFs and images, use the [PDF app](apps/pdf) and its Home › Combine files. To keep an editable copy in Word's format as well, see [RTF to DOCX](convert/rtf-to-docx)."
       ],
       "src": [
         "apps/pdf/src/locales/en.json ribbon.home.combine",

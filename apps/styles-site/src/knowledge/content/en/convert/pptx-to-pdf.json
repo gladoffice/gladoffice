@@ -68,7 +68,7 @@
       ]
     },
     {
-      "text": "Pictures, charts, tables and backgrounds, drawn by the same renderer as the editor.",
+      "text": "Images, charts, tables and backgrounds, drawn by the same renderer as the editor.",
       "src": [
         "packages/artboard/src/export/rasterize.ts mountRenderedPage (PageRenderer)"
       ]
@@ -76,17 +76,17 @@
   ],
   "changes": [
     {
-      "text": "Each page has a picture of the slide under the text. Quality 1x, 2x (the default) or 3x sets its resolution and the file size.",
+      "text": "Each page has an image of the slide under the text. Quality 1x, 2x (the default) or 3x sets its resolution and the file size.",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality",
         "packages/artboard/src/export/pdf.ts scale"
       ]
     },
     {
-      "text": "Text in a font that cannot be embedded, and text covered by a later element, stays part of the picture. The notice after the export names those fonts.",
+      "text": "Text in a font that cannot be embedded, and text covered by a later element, stays part of the image. The notice after the export names those fonts.",
       "src": [
         "packages/artboard/src/export/pdf.ts exportPdf (covered text, onMissingFonts)",
-        "packages/artboard/src/i18n/en.ts 'Exported. Text in {fonts} is part of the page picture, not selectable text'"
+        "packages/artboard/src/i18n/en.ts 'Exported. Text in {fonts} is part of the page image, not selectable text'"
       ]
     },
     {
@@ -108,7 +108,7 @@
     {
       "h2": "Several decks in one PDF",
       "paragraphs": [
-        "The [PDF app](apps/pdf) can make one PDF from several files at once. Choose Home › Create › Combine files and add your `.pptx`, `.ppt` or `.odp` decks, together with Word files, pictures or other PDFs. Each deck is converted with the same export as above."
+        "The [PDF app](apps/pdf) can make one PDF from several files at once. Choose Home › Create › Combine files and add your `.pptx`, `.ppt` or `.odp` decks, together with Word files, images or other PDFs. Each deck is converted with the same export as above."
       ],
       "src": [
         "docs/spec/editors.md › PDF ribbon and adding pages › Add files dialog"
@@ -127,7 +127,7 @@
   "faq": [
     {
       "q": "Can I select and copy the text in the PDF?",
-      "a": "Yes, for text in a font the PDF can embed. Text in other fonts is part of the slide picture, and the export notice names those fonts.",
+      "a": "Yes, for text in a font the PDF can embed. Text in other fonts is part of the slide image, and the export notice names those fonts.",
       "src": [
         "packages/artboard/src/export/pdf.ts exportPdf",
         "docs/spec/editors.md › Print (Export as PDF)"

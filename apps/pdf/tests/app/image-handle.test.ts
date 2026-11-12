@@ -119,7 +119,7 @@ it('PDF picture right-click waits for release before opening the menu', async ()
   await vi.waitFor(() => expect(screen.getAllByRole('menuitem')[0]).toBeVisible());
   expect(screen.getAllByRole('menuitem').map((item) => item.textContent?.trim())).toEqual([
     'Remove background',
-    'Edit picture',
+    'Edit image',
   ]);
 });
 it('PDF image selection at 10% zoom does not commit minimum hit-area padding', () => {

@@ -3099,6 +3099,7 @@
   ],
   "packages/picture-editor/src/locales|angle": ["fr"],
   "packages/picture-editor/src/locales|aspectOriginal": ["de", "es", "fr", "pt"],
+  "packages/picture-editor/src/locales|batchFormat": ["fr", "de", "pl", "id", "ms"],
   "packages/picture-editor/src/locales|blendColor": ["es"],
   "packages/picture-editor/src/locales|blendExclusion": ["fr"],
   "packages/picture-editor/src/locales|blendNormal": ["de", "es", "fr", "id", "ms", "pt"],

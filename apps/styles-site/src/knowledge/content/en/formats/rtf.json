@@ -64,7 +64,7 @@
           ]
         },
         {
-          "text": "Pictures are written as hexadecimal text, so an RTF with pictures is much larger than the same DOCX.",
+          "text": "Images are written as hexadecimal text, so an RTF with images is much larger than the same DOCX.",
           "src": [
             "general: Rich Text Format, Microsoft RTF specification \\pict"
           ]
@@ -105,7 +105,7 @@
       "Format",
       "Kind of file",
       "Formatting",
-      "Pictures"
+      "Images"
     ],
     "rows": [
       {
@@ -148,14 +148,14 @@
     },
     {
       "q": "Is RTF the same as a text file?",
-      "a": "No. RTF is text, but it carries fonts, bold, tables and pictures as control words. A [TXT](formats/txt) file holds only the characters.",
+      "a": "No. RTF is text, but it carries fonts, bold, tables and images as control words. A [TXT](formats/txt) file holds only the characters.",
       "src": [
         "general: Rich Text Format, Microsoft RTF specification"
       ]
     },
     {
       "q": "Should I use RTF or DOCX?",
-      "a": "Use DOCX for documents you keep editing; it holds more of Word's features and is smaller with pictures. Use RTF when an old or simple program needs it. See [RTF to DOCX](convert/rtf-to-docx).",
+      "a": "Use DOCX for documents you keep editing; it holds more of Word's features and is smaller with images. Use RTF when an old or simple program needs it. See [RTF to DOCX](convert/rtf-to-docx).",
       "src": [
         "general: Rich Text Format and Office Open XML"
       ]
