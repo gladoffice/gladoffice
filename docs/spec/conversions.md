@@ -502,6 +502,24 @@ the HTML formats and dispatches it` (`apps/docs/tests/document-commands.test.ts`
 module: `packages/ebook/tests/html-epub.test.ts`. E2E (`e2e/web/ebook.spec.ts`): `a Docs
 document exports to EPUB`.
 
+## CLI matrix
+
+`packages/cli/tests/conversion-matrix.test.ts` runs every route of `gladoffice convert`
+(`packages/cli/src/commands/convert.ts`, `ROUTES`, aliases included) on the files in
+`e2e/fixtures/conversion-matrix/` and checks the output without the CLI's own readers (zip
+and XML parse, EPUB layout, MOBI header, CSV rows, archive entries, the music file back as
+`.gladmusic` with all its bars). Markdown and Word → EPUB embed a picture that is a file
+beside the source (as Markdown → Word does) by handing it to the EPUB writer as a `data:`
+URL; a picture that cannot be read (missing, remote, outside the allowed roots) is left out
+with its alt text and a `pictures_dropped` warning naming it. A route the CLI refuses names
+the command that makes it in its suggestion: HTML → Word is `create --type docx --from`,
+`.gladmusic` → WAV, MP3, FLAC, PDF, SVG or PNG is `music render`; other PDF targets point to
+the app.
+
+Acceptance: `every ROUTES pair has a row`, one test per route named `<from>→<to>`, `a
+refused route names the command that makes it`; `convert md→epub embeds a picture beside
+the Markdown file and warns about one it cannot read` (`packages/cli/tests/viewers.test.ts`).
+
 ## Budgets
 
 `tools/check-web-build.mjs` checks that none of these is in the initial shell or in an

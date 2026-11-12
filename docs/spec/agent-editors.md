@@ -626,7 +626,8 @@ PDFium as before. A PowerPoint deck (`.pptx`, through the Slides editor's import
 as the diagram renderer is (`packages/cli/src/formats/design-render.ts`, the page script
 `src/design-page.ts`, bundled with its Svelte components and stylesheet by
 `design-page.mjs`), and captured with the browser's screenshot: one PNG per page at
-`--scale` device px a page px, rulers in page px. The page fetches nothing (the network
+`--scale` device px a page px (default 1; a deck's page px are the Slides import's, so a 16:9
+slide is 1920 px wide), rulers in page px. The page fetches nothing (the network
 goes to a dead proxy): pictures are the document's data URLs. Fonts (2026-11-10, MCP
 evaluation: a style's Anton was not installed, the title fell back and broke, and
 nothing said so): a GladOffice font is drawn from the checkout's own files
