@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Paste (docs/spec/picture-editor.md, Paste): Ctrl/⌘+V and Edit › Paste add the
-// clipboard's picture as a new layer.
+// Cut, copy and paste (docs/spec/picture-editor.md): Ctrl/⌘+V and Edit › Paste add the
+// clipboard's picture as a new layer; Ctrl/⌘+C and Ctrl/⌘+X put the selected pixels on it.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { selectedPixels } from '../src/clipboard'
 import { at, boxMask, mountEditor, solid, stubBrowser } from './harness'
 
 // the decoder stands in for the browser's: a blob 'W×H' is a red picture of that size
@@ -130,12 +131,12 @@ describe('paste', () => {
     expect(doc.layers).toHaveLength(1)
   })
 
-  it('the Edit menu lists Undo, Redo and Paste with their keys and disables what cannot run', async () => {
+  it('the Edit menu lists Undo, Redo, Cut, Copy and Paste with their keys and disables what cannot run', async () => {
     const { root, $ } = mountEditor()
     await fireEvent.click($('[data-pe-edit-menu]')!)
     const rows = [...root.querySelectorAll<HTMLButtonElement>('[data-pe-menu="edit"] [role="menuitem"]')]
-    expect(rows.map((r) => r.textContent)).toEqual(['UndoCtrl+Z', 'RedoCtrl+Y', 'PasteCtrl+V'])
-    expect(rows.map((r) => r.disabled)).toEqual([true, true, false])
+    expect(rows.map((r) => r.textContent)).toEqual(['UndoCtrl+Z', 'RedoCtrl+Y', 'CutCtrl+X', 'CopyCtrl+C', 'PasteCtrl+V'])
+    expect(rows.map((r) => r.disabled)).toEqual([true, true, false, false, false])
   })
 
   it('Edit › Undo and Edit › Redo step through the history', async () => {
@@ -155,5 +156,128 @@ describe('paste', () => {
     await fireEvent.click($('[data-pe-edit-menu]')!)
     await run('data-pe-redo')
     expect(doc.layers).toHaveLength(2)
+  })
+})
+
+/** the clipboard as the page sees it: what `write` got, as PNG blobs (their text is 'W×H') */
+function stubClipboard(write: (items: unknown[]) => Promise<void> = async () => {}) {
+  const written: Blob[] = []
+  const images: ImageData[] = []
+  vi.stubGlobal(
+    'ClipboardItem',
+    class {
+      constructor(public data: Record<string, Blob | Promise<Blob>>) {}
+      get types() {
+        return Object.keys(this.data)
+      }
+    },
+  )
+  const spy = vi.fn(async (items: { data: Record<string, Blob | Promise<Blob>> }[]) => {
+    await write(items)
+    for (const item of items) written.push(await item.data['image/png']!)
+  })
+  vi.stubGlobal('navigator', { ...navigator, clipboard: { write: spy } })
+  // the editor's own drawing does nothing (as in the harness); the PNG's pixels are kept
+  const context = new Proxy({}, { get: (_, key) => (key === 'putImageData' ? (d: ImageData) => images.push(d) : () => ({ data: new Uint8ClampedArray(4) })) })
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as never)
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (this: HTMLCanvasElement, done: BlobCallback) {
+    done(new Blob([`${this.width}x${this.height}`], { type: 'image/png' }))
+  })
+  return { written, images, write: spy }
+}
+
+function clip(target: Element, type: 'copy' | 'cut') {
+  const event = new Event(type, { bubbles: true, cancelable: true })
+  Object.defineProperty(event, 'clipboardData', { value: { setData: () => {}, types: [] } })
+  target.dispatchEvent(event)
+  return event
+}
+
+describe('cut and copy', () => {
+  it("the selected pixels are cropped to the selection's bounds with its edge as alpha", () => {
+    const p = solid(4, 4, [10, 20, 30, 255])
+    const mask = boxMask(4, 4, [1, 1, 3, 3])
+    mask[2 * 4 + 2] = 128
+    const out = selectedPixels(p, mask)!
+    expect([out.width, out.height]).toEqual([2, 2])
+    expect(at(out, 0, 0)).toEqual([10, 20, 30, 255])
+    expect(at(out, 1, 1)).toEqual([10, 20, 30, 128])
+    expect(selectedPixels(p, null)).toEqual(p)
+    expect(selectedPixels(p, new Uint8Array(16))).toBeNull()
+  })
+
+  it('Ctrl+C puts the selected pixels on the clipboard as a PNG and changes nothing', async () => {
+    const clipboard = stubClipboard()
+    const { doc, root } = mountEditor()
+    doc.selection = boxMask(40, 30, [2, 3, 6, 8])
+    expect(clip(root, 'copy').defaultPrevented).toBe(true)
+    await waitFor(() => expect(clipboard.written).toHaveLength(1))
+    expect(await clipboard.written[0]!.text()).toBe('4x5')
+    expect(at(clipboard.images[0]!, 0, 0)).toEqual([255, 255, 255, 255])
+    expect(doc.history.steps).toHaveLength(0)
+  })
+
+  it('Ctrl+C without a selection copies the whole layer', async () => {
+    const clipboard = stubClipboard()
+    const { root } = mountEditor()
+    clip(root, 'copy')
+    await waitFor(() => expect(clipboard.written).toHaveLength(1))
+    expect(await clipboard.written[0]!.text()).toBe('40x30')
+  })
+
+  it('Ctrl+X copies and clears the selected pixels in one undo step', async () => {
+    const clipboard = stubClipboard()
+    const { doc, root } = mountEditor()
+    doc.selection = boxMask(40, 30, [2, 3, 6, 8])
+    expect(clip(root, 'cut').defaultPrevented).toBe(true)
+    await waitFor(() => expect(doc.history.steps).toHaveLength(1))
+    expect(await clipboard.written[0]!.text()).toBe('4x5')
+    expect(doc.history.steps[0]!.label).toBe('cut')
+    expect(at(doc.layers[0]!.pixels, 3, 4)[3]).toBe(0)
+    expect(at(doc.layers[0]!.pixels, 10, 10)[3]).toBe(255)
+    doc.undo()
+    expect(at(doc.layers[0]!.pixels, 3, 4)[3]).toBe(255)
+    // nothing is cleared when the copy fails
+    stubClipboard(async () => {
+      throw new DOMException('denied', 'NotAllowedError')
+    })
+    clip(root, 'cut')
+    await waitFor(() => expect(root.querySelector('.pe-notice')?.textContent).toBe('The image could not be copied to the clipboard.'))
+    expect(at(doc.layers[0]!.pixels, 3, 4)[3]).toBe(255)
+  })
+
+  it("a copy in a text field or of selected text stays the browser's", async () => {
+    const clipboard = stubClipboard()
+    const { root } = mountEditor()
+    const field = document.createElement('input')
+    root.append(field)
+    expect(clip(field, 'copy').defaultPrevented).toBe(false)
+    const words = document.createElement('p')
+    words.textContent = 'some words'
+    root.append(words)
+    const range = document.createRange()
+    range.selectNodeContents(words)
+    window.getSelection()!.removeAllRanges()
+    window.getSelection()!.addRange(range)
+    expect(window.getSelection()!.isCollapsed).toBe(false)
+    expect(clip(root, 'copy').defaultPrevented).toBe(false)
+    window.getSelection()!.removeAllRanges()
+    await new Promise((r) => setTimeout(r, 20))
+    expect(clipboard.write).not.toHaveBeenCalled()
+  })
+
+  it('Edit › Copy says to press Ctrl+C when the clipboard cannot be written', async () => {
+    stubClipboard(async () => {
+      throw new DOMException('denied', 'NotAllowedError')
+    })
+    const { doc, root, $ } = mountEditor()
+    await fireEvent.click($('[data-pe-edit-menu]')!)
+    await fireEvent.click(root.querySelector('[data-pe-menu="edit"] [data-pe-copy]')!)
+    await waitFor(() => expect(root.querySelector('.pe-notice')?.textContent).toContain('Press Ctrl+C'))
+    // Edit › Cut likewise, and the pixels stay
+    await fireEvent.click($('[data-pe-edit-menu]')!)
+    await fireEvent.click(root.querySelector('[data-pe-menu="edit"] [data-pe-cut]')!)
+    await waitFor(() => expect(root.querySelector('.pe-notice')?.textContent).toContain('Press Ctrl+X'))
+    expect(doc.history.steps).toHaveLength(0)
   })
 })

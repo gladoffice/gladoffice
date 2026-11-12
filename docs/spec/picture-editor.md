@@ -305,7 +305,7 @@ form of the platform.
 | Space (held); Ctrl+Space (held)              | the hand; the zoom tool                                                                                                                   |
 | Enter; Escape                                | commit (transform, crop, text with Ctrl, outlines, a dialog's OK); cancel                                                                 |
 | Ctrl+S, Ctrl+Shift+S                         | Save, Save As (Image tab only; the shared File menu's own keys)                                                                           |
-| Ctrl+V                                       | paste a picture as a new layer (Paste, below)                                                                                             |
+| Ctrl+X, Ctrl+C, Ctrl+V                       | cut, copy; paste a picture as a new layer (Cut, copy and paste, below)                                                                    |
 | ?                                            | the Keyboard shortcuts list                                                                                                               |
 
 - **Keys a browser keeps:** a page in a normal browser tab never receives Ctrl+T, Ctrl+N,
@@ -320,7 +320,7 @@ form of the platform.
   loads when first opened. It is built from the same table the key handler reads
   (`src/keys.ts`), so the list and the keys cannot differ.
 
-## Paste (owner, 2026-11-12)
+## Cut, copy and paste (owner, 2026-11-12)
 
 Following the owner's decision on rich Photoshop-like shortcuts.
 
@@ -333,18 +333,32 @@ Following the owner's decision on rich Photoshop-like shortcuts.
   clipboardData, which needs no permission. A paste without a picture (text only, nothing)
   changes nothing and is left to whoever else handles it; a paste into a text field stays
   in the field.
-- **Edit menu** (owner, 2026-11-12): in the options bar, before Select: Undo, Redo, Paste,
-  each with its key in the platform's form (Ctrl+Z, or ⌘Z on macOS, from the key table as
+- **Ctrl/⌘+C** (Copy) puts the active layer's selected pixels on the clipboard as a PNG,
+  cropped to the selection's bounds (a soft selection's edge becomes transparency), or the
+  whole layer when nothing is selected; the picture does not change. **Ctrl/⌘+X** (Cut) is
+  Copy, then the Delete key's clearing of the selected pixels, as one undo step named Cut;
+  nothing is cleared when the copy fails. A layer without pixels (a group, an adjustment
+  layer) says so instead. Pasting the copy back with a selection still there puts it back
+  in place (Paste centres on the selection's bounds).
+- These keys are left to the browser too: the editor acts on the `copy` and `cut` events.
+  The event's own data cannot hold a picture, so the editor writes the PNG with
+  `navigator.clipboard.write` inside that event (a user gesture: no permission prompt). A
+  copy or cut in a text field, or with text selected on the page, stays the browser's.
+  When the write fails the status bar says the image could not be copied.
+- **Edit menu** (owner, 2026-11-12): in the options bar, before Select: Undo, Redo, Cut,
+  Copy, Paste, each with its key in the platform's form (Ctrl+Z, or ⌘Z on macOS, from the key table as
   every menu here). Undo and Redo run the editor's own undo and redo (the keys' and the
-  QuickAccess buttons') and are disabled when there is nothing to undo or redo.
+  QuickAccess buttons') and are disabled when there is nothing to undo or redo. Cut and
+  Copy write with `navigator.clipboard.write`; when the browser refuses, the status bar
+  says to press the key.
 - **Edit › Paste:** reads the clipboard with `navigator.clipboard.read` (the image/* types). When
   the browser refuses the read, or has no such API, the status bar says to press Ctrl/⌘+V;
   with no picture on the clipboard it says so. As in Slides' Paste data
   (docs/spec/conversions.md, 7).
-- The menu, the listener and the placement are a few lines in the editor
-  (`src/paste.ts`); nothing new loads at the first open.
+- The menu, the listeners, the cropping and the placement are a few lines in the editor
+  (`src/clipboard.ts`); nothing new loads at the first open.
 
-Acceptance (`packages/picture-editor/tests/paste.test.ts`):
+Acceptance (`packages/picture-editor/tests/clipboard.test.ts`):
 
 - `a pasted picture becomes a new layer centred on the canvas in one undo step`
 - `a pasted picture is centred in the selection's bounds`
@@ -353,11 +367,17 @@ Acceptance (`packages/picture-editor/tests/paste.test.ts`):
 - `a paste into a text field stays in the field`
 - `Edit › Paste adds the clipboard's picture as a layer`
 - `Edit › Paste says to press Ctrl+V when the clipboard cannot be read`
-- `the Edit menu lists Undo, Redo and Paste with their keys and disables what cannot run`
+- `the Edit menu lists Undo, Redo, Cut, Copy and Paste with their keys and disables what cannot run`
+- `the selected pixels are cropped to the selection's bounds with its edge as alpha`
+- `Ctrl+C puts the selected pixels on the clipboard as a PNG and changes nothing`
+- `Ctrl+C without a selection copies the whole layer`
+- `Ctrl+X copies and clears the selected pixels in one undo step`
+- `a copy in a text field or of selected text stays the browser's`
+- `Edit › Copy says to press Ctrl+C when the clipboard cannot be written`
 - `Edit › Undo and Edit › Redo step through the history`
 
 E2E Chromium (`e2e/web/picture-editor-paste.spec.ts`): `a PNG pasted with Ctrl+V becomes a
-new layer and undoes in one step`.
+new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back as a new layer`.
 
 ## Code layout
 
