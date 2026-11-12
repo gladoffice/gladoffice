@@ -1367,9 +1367,13 @@ class EditorStore {
     const { width: vw, height: vh } = this.viewportSize
     if (!vw || !vh) return
     const { width, height } = shown
+    // a long page is taller than wide: a landscape page (a video's frame under its timeline,
+    // a slide over the notes) is never fitted by its width alone
     const long =
       mode === 'width' ||
-      (mode === 'auto' && height / width > ((vh - FIT_MARGIN * 2) / (vw - FIT_MARGIN * 2)) * 1.6)
+      (mode === 'auto' &&
+        height > width &&
+        height / width > ((vh - FIT_MARGIN * 2) / (vw - FIT_MARGIN * 2)) * 1.6)
     const z = clamp(
       long
         ? (vw - FIT_MARGIN * 2) / width

@@ -79,6 +79,11 @@ describe('fit', () => {
     expect(store().zoom).toBeCloseTo(1000 / 4000)
     store().fit()
     expect(store().zoom).toBeCloseTo(1.6)
+    // a landscape page in a wide, short canvas (a video under its timeline) shows all of it
+    store().loadDoc(createDocument({ width: 1920, height: 1080 }))
+    store().viewportSize = { width: 1072, height: 352 }
+    store().fit()
+    expect(store().zoom).toBeCloseTo((352 - 112) / 1080)
     // the slider and the percentage zoom to a value, clamped to the editor's range
     store().zoomTo(1.5)
     expect(store().zoom).toBe(1.5)
