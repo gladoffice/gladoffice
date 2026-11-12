@@ -478,6 +478,24 @@ _headers stays within the static-assets limits`; `tools/tests/wrangler-config.te
   verify on a small project that path routes to a static-assets Worker are not billed,
   else use a subdomain.
 
+- **Sparse worktrees** (2026-11-12). A worktree without the template pictures
+  (`packages/templates/assets/img/` and `assets/src/` left out of a sparse checkout) builds
+  with `GLADOFFICE_SPARSE_BUILD=1 bun run build:web`. Only the exact value `1` counts. The
+  build then skips the pinned template pictures in the packed-files check (the fonts are
+  still checked), writes no pictures into the template files or the picture sites, warns
+  once, and marks `gladoffice-build.json` with `"sparse": true`. `check-web-build` reads the
+  marker, never the variable, so another build's `dist/` cannot be passed off as complete:
+  it skips only the template-picture checks (`dist/templates/img/`, `dist-tmpl/img/` or the
+  picture sites' folders), names them, and keeps every other check. A marked build is never
+  deployed: `tools/add-styles-site.mjs` (and so `bun run build:site`) refuses it, the
+  desktop and mobile apps' web step (`apps/desktop/scripts/app-web.mjs`) refuses the
+  variable, and no CI workflow sets it. Acceptance: `a sparse build skips only the template
+pictures, never the fonts` (`apps/web/tests/packed-files.test.ts`), `missing template
+pictures fail the build check unless the build is marked sparse` and `no CI workflow
+builds sparse` (`tools/tests/check-web-build.test.mjs`), `a sparse build is never
+deployed` (`tools/tests/add-styles-site.test.mjs`), `the apps are never built sparse`
+  (`apps/desktop/scripts/app-web.test.mjs`).
+
 - **Development watcher.** Template documents, pictures, translation sources and generated
   shards are served on demand without hot reload. Vite ignores those data directories,
   generated distributions and the music library, while watching application source and

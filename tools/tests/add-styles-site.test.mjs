@@ -87,3 +87,24 @@ test('a style site without its thumbnail or preview site is refused', () => {
     }
   }
 })
+
+test('a sparse build is never deployed', () => {
+  const root = mkdtempSync(join(tmpdir(), 'add-styles-'))
+  try {
+    const dist = join(root, 'dist')
+    const styles = join(root, 'dist-styles')
+    mkdirSync(join(styles, 'styles'), { recursive: true })
+    mkdirSync(dist, { recursive: true })
+    writeFileSync(join(dist, 'index.html'), 'app')
+    writeFileSync(join(dist, '_headers'), APP)
+    writeFileSync(join(dist, 'gladoffice-build.json'), JSON.stringify({ sparse: true }))
+    writeFileSync(join(styles, '_headers'), STYLES)
+    assert.throws(
+      () => addStyleSite({ dist, styles, siteUrl: 'https://gladoffice.com/' }),
+      /sparse.*GLADOFFICE_SPARSE_BUILD/,
+    )
+    assert.equal(existsSync(join(dist, 'styles')), false)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

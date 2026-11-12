@@ -28,6 +28,12 @@ export function mergeHeaders(app, styles) {
 export function addStyleSite({ dist, styles, siteUrl }) {
   for (const need of [join(dist, 'index.html'), join(dist, '_headers')])
     if (!existsSync(need)) throw new Error(`${need} is missing: run bun run build:web first`)
+  // a build without the template pictures is never deployed (docs/spec/architecture.md, Sparse worktrees)
+  const report = join(dist, 'gladoffice-build.json')
+  if (existsSync(report) && JSON.parse(readFileSync(report, 'utf8')).sparse === true)
+    throw new Error(
+      'dist/ is a sparse build (GLADOFFICE_SPARSE_BUILD=1, without the template pictures): never deploy it; build again in a full checkout without the variable',
+    )
   if (!existsSync(join(styles, 'styles')) || !existsSync(join(styles, '_headers')))
     throw new Error(`${styles} has no style site: run bun run build:styles-site first`)
   if (['_img', '_font'].some((name) => existsSync(join(styles, 'styles', name))))

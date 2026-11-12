@@ -839,6 +839,31 @@ export function styleSiteHeaderErrors(source, merged) {
 }
 
 /**
+ * The template pictures a build must hold (`report`, its `gladoffice-build.json`;
+ * `exists(site, path)` for `dist` or a site built beside it): in `dist/templates/img/` or
+ * `dist-tmpl/img/`, or the picture sites' folders. A build marked `sparse: true`, made in a
+ * worktree without the pictures (GLADOFFICE_SPARSE_BUILD=1; docs/spec/architecture.md,
+ * Sparse worktrees), skips these checks and names them in `skipped`; it is never deployed.
+ */
+export function templatePictureErrors(report, exists) {
+  const sparse = report.sparse === true
+  const errors = []
+  const skipped = []
+  const pictureSites = (report.pictureSites ?? []).map((_, n) => (n ? `dist-img${n}` : 'dist-img'))
+  if (pictureSites.length) {
+    if (sparse) skipped.push(`the picture sites ${pictureSites.map((name) => `${name}/`).join(', ')}`)
+    else
+      for (const name of pictureSites)
+        if (!exists(name, '_headers')) errors.push(`Missing picture site ${name}/_headers`)
+  } else {
+    const [site, path] = report.templateSite ? ['dist-tmpl', 'img'] : ['dist', 'templates/img']
+    if (sparse) skipped.push(`the template pictures in ${site}/${path}/`)
+    else if (!exists(site, path)) errors.push(`Missing the pictures in ${site}/${path}/`)
+  }
+  return { errors, skipped }
+}
+
+/**
  * Pictures in `site` (`files`: its paths) when picture sites serve them
  * (docs/spec/architecture.md, Pictures site): anything in its `folder` (`img/` of the
  * template site, `templates/img/` of the main site).
@@ -1228,19 +1253,23 @@ async function main() {
       const files = siteFiles(site)
       errors.push(...hostLimitErrors('dist-tmpl', files))
       if (pictureSites.length) errors.push(...picturesInSiteErrors('dist-tmpl', files, 'img/'))
-      else if (!existsSync(resolve(site, 'img')))
-        errors.push('Missing the pictures in dist-tmpl/img/')
     }
   } else if (!existsSync(resolve(dist, 'templates', 'catalog')))
     errors.push('Missing the template files in dist/templates/')
-  else if (!pictureSites.length && !existsSync(resolve(dist, 'templates', 'img')))
-    errors.push('Missing the pictures in dist/templates/img/')
-  // the picture sites (docs/spec/architecture.md, Pictures site): site N in dist-img<N>/
+  // the template pictures, or the picture sites (docs/spec/architecture.md, Pictures site):
+  // site N in dist-img<N>/; a sparse build has none
+  const pictureChecks = templatePictureErrors(report, (site, path) =>
+    existsSync(resolve(site === 'dist' ? dist : resolve(dist, '..', site), path)),
+  )
+  errors.push(...pictureChecks.errors)
+  if (pictureChecks.skipped.length)
+    console.warn(
+      `A sparse build (GLADOFFICE_SPARSE_BUILD=1, never deployed): skipped ${pictureChecks.skipped.join('; ')}.`,
+    )
   pictureSites.forEach((_, n) => {
     const name = n ? `dist-img${n}` : 'dist-img'
     const site = resolve(dist, '..', name)
-    if (!existsSync(resolve(site, '_headers'))) errors.push(`Missing picture site ${name}/_headers`)
-    else errors.push(...hostLimitErrors(name, siteFiles(site)))
+    if (existsSync(resolve(site, '_headers'))) errors.push(...hostLimitErrors(name, siteFiles(site)))
   })
   if (pictureSites.length) errors.push(...picturesInSiteErrors('dist', distFiles, 'templates/img/'))
   errors.push(
