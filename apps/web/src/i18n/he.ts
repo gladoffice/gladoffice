@@ -74,6 +74,7 @@ export default {
   description_viewers:
     'ספרים אלקטרוניים, ארכיונים, גופנים, אימייל, לוחות שנה, מחברות, וידאו ומודלים תלת-ממדיים',
   backToHome: 'חזרה לבית',
+  viewersBatchPictures: 'Batch convert pictures',
   musicLibrary: 'ספריית מוזיקה',
   musicLibraryLoadFailed: 'לא ניתן לטעון את ספריית המוזיקה: {error}',
   untitled_docs: 'מסמך ללא שם',
@@ -108,6 +109,9 @@ export default {
   saveFormatNoticeLossy:
     'פורמט זה שומר רק את הטקסט ואת המבנה הבסיסי. עיצוב אחר, פריסה וחלק מהאובייקטים יאבדו.',
   saveFormatNoticeConverter: 'ממיר המסמכים כותב פורמט זה. ייתכן שחלק מהעיצוב ישתנה.',
+  saveFormatNoticeLossyPicture: 'חלק מאיכות התמונה אובד בפורמט זה.',
+  saveFormatNoticeLossySound: 'חלק מאיכות האודיו אובד בפורמט זה.',
+  saveFormatNoticeLossyVideo: 'חלק מאיכות התמונה והאודיו אובד בפורמט זה.',
   saveFormat_docx: 'מסמך Word (.docx)',
   saveFormat_docm: 'מסמך Word התומך במאקרו (.docm)',
   saveFormat_dotx: 'תבנית Word (.dotx)',
@@ -150,6 +154,7 @@ export default {
   saveFormat_mp3: 'אודיו MP3 (.mp3)',
   saveFormat_m4a: 'אודיו M4A, AAC (.m4a)',
   saveFormat_flac: 'אודיו FLAC, ללא אובדן (.flac)',
+  saveFormat_flac24: 'אודיו FLAC, 24 ביט (.flac)',
   saveFormat_ogg: 'אודיו Ogg Opus (.ogg)',
   aiDialogTitle: 'AI עם מפתח משלך',
   closeAiSettings: 'סגירת הגדרות AI',

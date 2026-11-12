@@ -21,6 +21,7 @@ import {
 import type { EffectivePageSetup, HeaderFooterPair, PrintMargins } from './print-settings'
 import type { PrintVisual, PrintVisualSnapshot } from './print-visuals'
 import { getLang, t } from './i18n/locale'
+import { formatNumber } from './i18n/numbers'
 import { repeatCellText } from './long-text-render'
 import {
   distributedStyleOf,
@@ -240,7 +241,14 @@ export function buildSheetPrintPayload(
     if (rows < 1 || columns < 1) throw new PrintError(t('appPrintNothing'))
     totalCells += rows * columns
   }
-  if (totalCells > MAX_PRINT_CELLS) throw new PrintError(t('appPrintTooLarge'))
+  // the layout builds one HTML string and the PDF export a picture per page: a memory limit
+  if (totalCells > MAX_PRINT_CELLS)
+    throw new PrintError(
+      t('appPrintTooManyCells', {
+        cells: formatNumber(totalCells, getLang()),
+        max: formatNumber(MAX_PRINT_CELLS, getLang()),
+      }),
+    )
 
   let maxContentWidthPt = 0
   const tables: string[] = []

@@ -19,7 +19,10 @@ export default {
   clearPart: 'Kosongkan bahagian',
   part: 'Bahagian {start} – {end}',
   saveFrame: 'Simpan bingkai sebagai PNG',
-  editFrame: 'Edit bingkai dalam Gambar',
+  editFrame: 'Edit bingkai dalam Imej',
   cannotPlay: 'Video ini tidak dapat dimainkan dalam pelayar ini',
   saveFailed: 'Video ini tidak dapat disimpan dalam format ini',
+  noSound: 'Pelayar ini tidak dapat mengekod audio untuk {format}: video yang disimpan tiada audio',
+  scaledDown:
+    'Pelayar ini tidak dapat mengekod {format} pada saiz video ini: disimpan pada {width} × {height}',
 } satisfies Record<keyof typeof en, string>

@@ -70,6 +70,7 @@ export default {
   cancel: 'Batal',
   working: 'Memproses…',
   cannotDecode: 'Browser ini tidak dapat mendekode {name}.',
+  cannotWrite: '{codec} tidak dapat ditulis; file disimpan sebagai {format}.',
   noMicrophone: 'Mikrofon tidak tersedia.',
   aiEdited: 'Audio diedit (operasi: {count})',
   aiEditRejected: 'Pengeditan audio ditolak',

@@ -101,7 +101,7 @@ export default {
     'Untuk mana-mana perkhidmatan yang berfungsi seperti API sembang OpenAI. Masukkan URL asasnya, yang biasanya berakhir dengan /v1. http:// biasa hanya berfungsi untuk localhost.',
   // Presets, thinking and Test connection (docs/spec/ai.md, Settings).
   help_deepseek:
-    'Permintaan terus ke api.deepseek.com. Cipta kunci di platform.deepseek.com. deepseek-flash boleh membaca gambar, jadi ia boleh melihat halaman yang telah dirender; deepseek-v4-pro hanya membaca teks.',
+    'Permintaan terus ke api.deepseek.com. Cipta kunci di platform.deepseek.com. deepseek-flash boleh membaca imej, jadi ia boleh melihat halaman yang telah dirender; deepseek-v4-pro hanya membaca teks.',
   help_openrouter:
     'Permintaan terus ke openrouter.ai, yang meneruskannya kepada model pilihan anda. Cipta kunci di openrouter.ai; Uji sambungan menyenaraikan ID modelnya.',
   thinkingMode: 'Pemikiran',
@@ -110,17 +110,17 @@ export default {
   thinkingOff: 'Sentiasa mati',
   thinkingModeNote:
     'Pemikiran lebih perlahan tetapi mengurangkan kesilapan. Auto membolehkan model berfikir dalam dokumen, hamparan, PDF dan kod, yang mementingkan ketepatan, dan menjawab lebih pantas dalam reka bentuk, tapak web, apl, persembahan dan muzik.',
-  pictures: 'Model ini boleh membaca gambar',
+  pictures: 'Model ini boleh membaca imej',
   picturesNote:
-    'Tandakan jika model menerima gambar (halaman yang dirender, gambar yang dilampirkan, anotasi). Uji sambungan menandakannya apabila pembekal menyatakannya.',
-  modelReadsPictures: 'membaca gambar',
+    'Tandakan jika model menerima imej (halaman yang dirender, imej yang dilampirkan, anotasi). Uji sambungan menandakannya apabila pembekal menyatakannya.',
+  modelReadsPictures: 'membaca imej',
   modelTextOnly: 'teks sahaja',
   testConnection: 'Uji sambungan',
   testing: 'Menguji sambungan…',
   testOk: 'Disambungkan. Kunci berfungsi dan model “{model}” tersedia.',
-  testPictures: 'Ia boleh membaca gambar, jadi ia boleh melihat halaman yang telah dirender.',
+  testPictures: 'Ia boleh membaca imej, jadi ia boleh melihat halaman yang telah dirender.',
   testNoPictures:
-    'Ia tidak boleh membaca gambar, jadi ia tidak boleh melihat halaman yang telah dirender.',
+    'Ia tidak boleh membaca imej, jadi ia tidak boleh melihat halaman yang telah dirender.',
   testModelMissing:
     'Disambungkan dan kunci berfungsi, tetapi pembekal ini tidak menyenaraikan model “{model}”. Pilih salah satu ID modelnya.',
   // What went wrong with a provider request (docs/spec/ai.md, Provider problems).
@@ -134,7 +134,7 @@ export default {
   problem_tooLarge:
     'Permintaan terlalu besar untuk model. Mulakan perbualan baharu, atau lampirkan fail yang lebih sedikit atau lebih kecil.',
   problem_badRequest:
-    'Pembekal menolak permintaan. Semak ID model dalam Tetapan AI; sesetengah model tidak menerima gambar atau alat.',
+    'Pembekal menolak permintaan. Semak ID model dalam Tetapan AI; sesetengah model tidak menerima imej atau alat.',
   problem_server: 'Pembekal menghadapi masalah di pihaknya. Cuba lagi sebentar nanti.',
   problem_unreachable:
     'Pembekal tidak dapat dihubungi. Semak sambungan dan alamat anda. Sesetengah perkhidmatan tidak menerima permintaan daripada halaman web.',

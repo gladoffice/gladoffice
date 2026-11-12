@@ -132,9 +132,14 @@ async function ebookReader(ext: string, bytes: Uint8Array): Promise<ViewerReader
   if (['mobi', 'azw3', 'azw'].includes(ext)) throw needsApp(ext)
   let book: Ebook
   try {
-    book = ext === 'fb2' ? openFb2(xmlText(bytes)) : await openEpub(bytes)
+    // an FBZ is a zip holding one FB2
+    const fb2 =
+      ext === 'fbz'
+        ? (await import('@gladoffice/ebook/fbz')).unpackFbz(bytes)
+        : ext === 'fb2' && bytes
+    book = fb2 ? openFb2(xmlText(fb2)) : await openEpub(bytes)
   } catch (err) {
-    if (err instanceof EbookError) throw unreadable('book', err)
+    if (err instanceof EbookError || ext === 'fbz') throw unreadable('book', err)
     throw err
   }
   const count = book.chapters.length

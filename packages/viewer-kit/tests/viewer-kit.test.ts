@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The viewer frame (docs/spec/viewers.md, The viewer frame).
+import { runInNewContext } from 'node:vm'
 import type { EditorContext, OfficeFile, Platform } from '@gladoffice/platform'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 import type {} from '@gladoffice/ui/file-menu-host'
@@ -140,6 +141,46 @@ test('Save As runs the chosen converter and names the file after the original', 
   expect(file.name).toBe('Moby Dick.epub')
   expect(file.mimeType).toBe('application/epub+zip')
   expect([...file.bytes]).toEqual([9, 9])
+  handle.dispose()
+})
+
+test('a converter can say what the conversion changed', async () => {
+  const mp4: Converter = {
+    id: 'mp4',
+    extensions: ['mp4'],
+    mimeType: 'video/mp4',
+    convert: vi.fn(async () => ({ bytes: new Uint8Array([4]), notices: ['No sound.'] })),
+  }
+  const ctx = context()
+  const handle = await mountViewer(host(), ctx, 'video', async () =>
+    viewer({ converters: [mp4, pdf] }),
+  )
+  const file = await handle.save({ format: 'mp4' })
+  expect(file.name).toBe('Moby Dick.mp4')
+  expect([...file.bytes]).toEqual([4])
+  expect(file.notices).toEqual(['No sound.'])
+  // bytes alone still work, without notices
+  expect((await handle.save({ format: 'pdf' })).notices).toBeUndefined()
+  handle.dispose()
+})
+
+test('Save As keeps the bytes of a converter whose Uint8Array comes from another realm', async () => {
+  // a Uint8Array made in another realm (Node vs jsdom, an iframe) is not `instanceof Uint8Array`
+  const foreign = runInNewContext('new Uint8Array([1, 2, 3])') as Uint8Array
+  expect(foreign instanceof Uint8Array).toBe(false)
+  const eml: Converter = {
+    id: 'eml',
+    extensions: ['eml'],
+    mimeType: 'message/rfc822',
+    convert: vi.fn(async () => foreign),
+  }
+  const handle = await mountViewer(host(), context(), 'email', async () =>
+    viewer({ converters: [eml] }),
+  )
+  const file = await handle.save({ format: 'eml' })
+  expect(file.bytes).toBe(foreign)
+  expect([...file.bytes]).toEqual([1, 2, 3])
+  expect(file.notices).toBeUndefined()
   handle.dispose()
 })
 

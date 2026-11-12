@@ -4,7 +4,7 @@ import type { zh } from './zh'
 
 export const ko = {
   appRemoveBackground: '배경 제거',
-  appEditPicture: '그림 편집',
+  appEditPicture: '이미지 편집',
   appDelimitedSaveTitle: '{format} 형식으로 저장하시겠습니까?',
   appDelimitedSaveBody:
     '{format} 형식은 현재 시트의 값만 유지합니다. 수식 결과는 값으로 유지되지만 수식, 서식, 기타 기능과 다른 시트는 손실됩니다. 통합 문서 기능을 유지하려면 .xlsx 형식으로 저장하세요.',
@@ -352,10 +352,10 @@ export const ko = {
   appSelectCellFirst: '먼저 셀을 선택하십시오.',
   appTextBoxInserted: '텍스트 상자를 삽입했습니다 — 저장할 때 파일에 기록됩니다(⌘S).',
   appShapeInserted: '도형을 삽입했습니다 — 저장할 때 파일에 기록됩니다(⌘S).',
-  appPictureNeedsFile: '먼저 XLSX 파일을 여십시오. 삽입한 그림은 파일에 기록됩니다.',
-  appPictureTooLarge: '20MB를 초과하는 그림은 지원되지 않습니다.',
-  appPictureBadType: 'PNG, JPEG, GIF 그림만 지원됩니다.',
-  appPictureInserted: '그림을 삽입했습니다 — 저장할 때 파일에 기록됩니다(⌘S).',
+  appPictureNeedsFile: '먼저 XLSX 파일을 여십시오. 삽입한 이미지는 파일에 기록됩니다.',
+  appPictureTooLarge: '20MB를 초과하는 이미지는 지원되지 않습니다.',
+  appPictureBadType: 'PNG, JPEG, GIF 이미지만 지원됩니다.',
+  appPictureInserted: '이미지를 삽입했습니다 — 저장할 때 파일에 기록됩니다(⌘S).',
   // Tables
   appTableNeedsRows: '표에는 머리글 행과 데이터 행이 하나 이상 필요합니다.',
   appTableTooWide: '표는 최대 1,000개 열까지 지원합니다.',
@@ -652,8 +652,8 @@ export const ko = {
   appSheetStillIndexing: '시트의 인덱스를 만드는 중입니다 — 잠시 후 다시 시도하십시오.',
   // Print (export PDF)
   appPrintNothing: '이 시트에는 인쇄할 내용이 없습니다.',
-  appPrintTooLarge:
-    '인쇄 범위가 너무 큽니다 — 페이지 레이아웃 탭에서 더 작은 인쇄 영역을 설정하십시오.',
+  appPrintTooManyCells:
+    '인쇄 범위에 셀이 {cells}개 있습니다. 인쇄 및 PDF 내보내기는 최대 {max}개까지 배치할 수 있습니다. 페이지 레이아웃 탭에서 더 작은 인쇄 영역을 설정하십시오.',
   appPrintBadArea: '인쇄 영역 "{area}"이(가) 잘못되었습니다.',
   appPrintBadTitles: '인쇄 제목 "{titles}"이(가) 잘못되었습니다.',
   appPrintTitlesLimit: '인쇄 제목은 최대 21행까지 반복할 수 있습니다.',
@@ -771,7 +771,7 @@ export const ko = {
   appTableBtn: '표',
   appRealExcelTable: '실제 Excel 표',
   appGroupIllustrations: '일러스트레이션',
-  appPictures: '그림',
+  appPictures: '이미지',
   appPictureTypes: 'PNG, JPEG, GIF',
   appShapes: '도형',
   appInsertShapeTitle: '현재 선택 영역에 도형 삽입',
@@ -1270,8 +1270,8 @@ export const ko = {
   appDefaultSheet: '시트{n}',
   appSheetTabs: '시트 탭',
   appCopyErrorDetails: '오류 세부 정보 복사',
-  appRemotePictureNotLoaded: '원격 그림 로드 안 됨',
-  appEditPictureInTab: '그림을 새 탭에서 편집',
+  appRemotePictureNotLoaded: '원격 이미지 로드 안 됨',
+  appEditPictureInTab: '이미지를 새 탭에서 편집',
   appOpenInNewTab: '새 탭에서 열기',
-  appPicture: '그림',
+  appPicture: '이미지',
 } satisfies Record<keyof typeof zh, string>

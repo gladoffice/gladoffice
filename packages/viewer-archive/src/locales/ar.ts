@@ -23,4 +23,6 @@ export default {
   method: 'هذا العنصر مضغوط بطريقة لا يستطيع GladOffice فك ضغطها.',
   tooLargeEntry: 'هذا العنصر أكبر من أن يُفك ضغطه.',
   tooLargeArchive: 'هذا الأرشيف أكبر من أن يُفتح.',
+  skipped:
+    '{count, plural, zero {لم يتعذّر فك ضغط أي عنصر:} one {تعذّر فك ضغط عنصر واحد وتم تخطّيه:} two {تعذّر فك ضغط عنصرين وتم تخطّيهما:} few {تعذّر فك ضغط # عناصر وتم تخطّيها:} many {تعذّر فك ضغط # عنصرًا وتم تخطّيها:} other {تعذّر فك ضغط # عنصر وتم تخطّيها:}} {names}',
 } satisfies Record<keyof typeof en, string>

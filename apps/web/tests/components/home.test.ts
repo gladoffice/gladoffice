@@ -205,7 +205,7 @@ it('Home create cards and template counts are links to their routes', async () =
         'pdf',
         'text',
         'music',
-        'picture',
+        'image',
         'audio',
       ].map((type) => `#/new/${type}`),
       '#/viewers',

@@ -56,6 +56,17 @@
     lossy: 'saveFormatNoticeLossy',
     converter: 'saveFormatNoticeConverter',
   } as const
+  // a lossy type's caution names what it loses, by the type's media family
+  const lossyNotices: Record<string, ShellKey> = {
+    image: 'saveFormatNoticeLossyPicture',
+    audio: 'saveFormatNoticeLossySound',
+    video: 'saveFormatNoticeLossyVideo',
+  }
+  const noticeKey = (format: SaveFormat): ShellKey | undefined =>
+    format.notice === 'lossy'
+      ? (lossyNotices[format.mimeType.split('/')[0]!] ?? notices.lossy)
+      : format.notice && notices[format.notice]
+  const chosenNotice = $derived(chosenFormat && noticeKey(chosenFormat))
 </script>
 
 <dialog
@@ -163,7 +174,7 @@
         </select>
       </label>
       <p class="save-format-notice" role="status">
-        {chosenFormat?.notice ? t(notices[chosenFormat.notice]) : ''}
+        {chosenNotice ? t(chosenNotice) : ''}
       </p>
     {/if}
     <div class="dialog-actions">

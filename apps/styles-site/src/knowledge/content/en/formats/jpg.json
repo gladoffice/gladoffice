@@ -2,7 +2,7 @@
   "title": "JPG (JPEG) file: what it is and how to convert it | GladOffice",
   "description": "JPG is the standard format for photos. Learn how its lossy compression works, what it cannot hold, and edit or convert JPG free in your browser.",
   "h1": "JPG",
-  "name": "JPEG picture",
+  "name": "JPEG image",
   "lead": "JPG, also written JPEG, is the most common format for photos. It makes files small by dropping detail the eye hardly sees.",
   "facts": [
     {
@@ -35,7 +35,7 @@
     },
     {
       "label": "Kind of file",
-      "value": "Lossy raster picture, no transparency",
+      "value": "Lossy raster image, no transparency",
       "src": [
         "general: ISO/IEC 10918-1"
       ]
@@ -52,7 +52,7 @@
     {
       "h2": "What a JPG file is",
       "paragraphs": [
-        "JPEG splits a picture into small blocks and stores each block's colours in a compact form, keeping less of the fine detail as the quality goes down. Photos with soft gradients compress very well. Sharp edges and text show blurry fringes, called artefacts.",
+        "JPEG splits an image into small blocks and stores each block's colours in a compact form, keeping less of the fine detail as the quality goes down. Photos with soft gradients compress very well. Sharp edges and text show blurry fringes, called artefacts.",
         "Each time a JPG is opened, changed and saved again, a little more detail is lost. Keep an original, and save your working copy as PNG or PSD if you edit it many times."
       ],
       "src": [
@@ -91,13 +91,16 @@
     {
       "h2": "What the Image app does with JPG",
       "paragraphs": [
-        "The Image app opens JPG with the browser's own decoder and saves JPG at quality 92. JPEG has no transparency, so transparent areas are saved on white. A quality slider is coming.",
-        "When you save a changed picture, only the pixels are written: EXIF data such as the date, camera and location is removed. If you have not changed the picture, Save keeps the original file. Pictures larger than 4096 px on the longer side are scaled down when they open."
+        "The Image app opens JPG with the browser's own decoder. File › Save As JPEG asks for a quality from 1 to 100 and shows the size of the file it makes; it starts at 90. A plain Save of a JPG keeps the quality you chose last for it, or 92 if you have not chosen one. JPEG has no transparency, so transparent areas are saved on white.",
+        "When you save a changed image, only the pixels are written: EXIF data such as the date, camera and location is removed. If you have not changed the image, Save keeps the original file. Images larger than 4096 px on the longer side are scaled down when they open."
       ],
       "src": [
-        "packages/picture-editor/src/codec.ts encode quality = 0.92",
+        "packages/picture-editor/src/codec.ts encode QUALITY_START",
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "packages/picture-editor/src/shell.svelte.ts capture",
         "docs/spec/picture-editor.md › Formats",
-        "docs/spec/picture-editor.md › Full picture editor › Formats Quality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
         "packages/picture-editor/src/shell.svelte.ts save",
         "packages/picture-editor/src/doc.ts MAX_SIDE"
       ]
@@ -106,11 +109,12 @@
   "apps": [
     {
       "app": "image",
-      "text": "Opens and edits JPG with layers and saves it at quality 92. Saves a JPG as PNG, WebP, AVIF, TIFF, PSD or GIF.",
+      "text": "Opens and edits JPG with layers and saves it at the quality you choose. Saves a JPG as PNG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
         "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "packages/picture-editor/src/codec.ts encode"
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/formats/Quality.svelte"
       ]
     }
   ],
@@ -178,9 +182,14 @@
     },
     {
       "q": "Does editing a JPG lose quality?",
-      "a": "A little, every time it is saved as JPG again. The Image app saves at quality 92. If you only open the file and save without changes, the original file is kept.",
+      "a": "A little, every time it is saved as JPG again. Save As JPEG lets you pick the quality, 90 to start; a plain Save uses the quality you chose last, or 92. If you only open the file and save without changes, the original file is kept.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode quality = 0.92",
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
+        "packages/picture-editor/src/codec.ts encode (quality ?? 92)",
+        "packages/picture-editor/src/shell.svelte.ts capture",
         "packages/picture-editor/src/shell.svelte.ts save"
       ]
     },
@@ -201,10 +210,15 @@
     },
     {
       "q": "How do I make a JPG smaller?",
-      "a": "Save it as WebP or AVIF; both are usually smaller at similar quality. See [JPG to WebP](convert/jpg-to-webp). Resizing and a quality slider are coming.",
+      "a": "Save it again as JPEG at a lower quality: the Quality dialog shows the file size as you move the slider. Image › Image size… makes it smaller in pixels. WebP and AVIF are usually smaller at similar quality; see [JPG to WebP](convert/jpg-to-webp).",
       "src": [
-        "general: WebP and AVIF compression efficiency compared with JPEG",
-        "docs/spec/picture-editor.md › Full picture editor › Formats"
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
+        "packages/picture-editor/src/packs/size.ts",
+        "packages/picture-editor/src/locales/en.ts imageSize",
+        "general: WebP and AVIF compression efficiency compared with JPEG"
       ]
     },
     {

@@ -36,7 +36,7 @@
     },
     {
       "label": "Kind of file",
-      "value": "HEVC-compressed pictures in an ISO base media container",
+      "value": "HEVC-compressed images in an ISO base media container",
       "src": [
         "general: ISO/IEC 23008-12"
       ]
@@ -53,7 +53,7 @@
     {
       "h2": "What a HEIC file is",
       "paragraphs": [
-        "HEIF is a container for pictures, and HEIC is a HEIF whose pictures are compressed with HEVC, the codec of H.265 video. An iPhone photo is usually stored as a grid of tiles that together make the full picture, plus a thumbnail, EXIF data, and sometimes a depth map or other extra pictures.",
+        "HEIF is a container for images, and HEIC is a HEIF whose images are compressed with HEVC, the codec of H.265 video. An iPhone photo is usually stored as a grid of tiles that together make the full image, plus a thumbnail, EXIF data, and sometimes a depth map or other extra images.",
         "HEVC is covered by patents, so not every system includes a decoder. Apple devices open HEIC everywhere. Windows needs an extension for it, and most Linux systems and Firefox have none."
       ],
       "src": [
@@ -64,7 +64,7 @@
     {
       "h2": "Which browsers can open HEIC",
       "paragraphs": [
-        "Safari opens HEIC by itself. In Chrome and Edge on Windows and macOS, the Image app reads the HEIC container with its own reader and passes the tiles to the browser's video decoder, which uses the system's HEVC support. Firefox and most Linux browsers cannot open HEIC, and the Image app says so: \"Open the picture in Safari, or in Chrome or Edge on Windows or macOS.\"",
+        "Safari opens HEIC by itself. In Chrome and Edge on Windows and macOS, the Image app reads the HEIC container with its own reader and passes the tiles to the browser's video decoder, which uses the system's HEVC support. Firefox and most Linux browsers cannot open HEIC, and the Image app says so: \"Open the image in Safari, or in Chrome or Edge on Windows or macOS.\"",
         "GladOffice ships no HEVC decoder of its own. The available ones are under the LGPL licence, which the project does not include."
       ],
       "src": [
@@ -78,7 +78,7 @@
       "h2": "What the Image app does with HEIC",
       "list": [
         {
-          "text": "It opens the main picture at full size, up to 4096 px on the longer side, with the tiles joined and the photo's rotation, mirroring and crop applied.",
+          "text": "It opens the main image at full size, up to 4096 px on the longer side, with the tiles joined and the photo's rotation, mirroring and crop applied.",
           "src": [
             "packages/picture-editor/src/formats/heic.ts readHeif ispe clap irot imir",
             "packages/picture-editor/src/doc.ts MAX_SIDE"
@@ -99,13 +99,13 @@
           ]
         },
         {
-          "text": "Live Photo motion, depth maps and the other pictures in the file are not opened.",
+          "text": "Live Photo motion, depth maps and the other images in the file are not opened.",
           "src": [
             "packages/picture-editor/src/formats/heic.ts readHeif pitm"
           ]
         },
         {
-          "text": "The picture is edited at 8 bits a channel, so HDR and wide colour are not kept.",
+          "text": "The image is edited at 8 bits a channel, so HDR and wide colour are not kept.",
           "src": [
             "packages/picture-editor/src/pixels.ts Pixels"
           ]
@@ -116,7 +116,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Opens HEIC in Safari, and in Chrome or Edge on Windows or macOS, and saves it as PNG, JPEG, WebP, AVIF, TIFF, PSD or GIF.",
+      "text": "Opens HEIC in Safari, and in Chrome or Edge on Windows or macOS, and saves it as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
         "docs/spec/picture-editor.md › Formats HEIC in",
         "apps/web/src/file-kind.ts picture openOnly",

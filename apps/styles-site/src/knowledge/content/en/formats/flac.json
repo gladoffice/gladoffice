@@ -80,7 +80,7 @@
       "h2": "What GladOffice writes as FLAC",
       "paragraphs": [
         "The Audio app has its own FLAC encoder, with fixed and LPC predictors and Rice coding. It keeps every channel, up to eight, and the file's sample rate, and writes 16 or 24 bits. Decoding the file gives back every sample.",
-        "It writes 24 bits when the sound came from a 24-bit, 32-bit or floating-point WAV, and 16 bits otherwise. The only metadata block is `STREAMINFO` with the MD5 sum; there are no tags and no cover picture."
+        "It writes 24 bits when the sound came from a 24-bit, 32-bit or floating-point WAV, and 16 bits otherwise. The only metadata block is `STREAMINFO` with the MD5 sum; there are no tags and no cover image."
       ],
       "src": [
         "docs/spec/audio.md › Formats",
@@ -164,7 +164,7 @@
       ]
     },
     {
-      "q": "Are the tags and cover picture kept?",
+      "q": "Are the tags and cover image kept?",
       "a": "Not after an edit. The FLAC the Audio app writes has only the `STREAMINFO` block. Saving without changes writes the original file back.",
       "src": [
         "packages/music-core/src/flac.ts STREAMINFO is the only metadata block",

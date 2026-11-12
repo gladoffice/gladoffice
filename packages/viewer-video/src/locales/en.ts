@@ -19,7 +19,10 @@ export const en = {
   clearPart: 'Clear part',
   part: 'Part {start} – {end}',
   saveFrame: 'Save frame as PNG',
-  editFrame: 'Edit frame in Picture',
+  editFrame: 'Edit frame in Image',
   cannotPlay: 'This video cannot be played in this browser',
   saveFailed: 'This video could not be saved in this format',
+  noSound: 'This browser cannot encode the sound for {format}: the saved video has no sound',
+  scaledDown:
+    'This browser cannot encode {format} at this video size: it was saved at {width} × {height}',
 }

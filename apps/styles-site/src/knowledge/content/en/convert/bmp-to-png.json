@@ -1,12 +1,12 @@
 {
   "title": "Convert BMP to PNG free, lossless, in your browser | GladOffice",
-  "description": "Convert BMP bitmaps to much smaller lossless PNG files on your own device. One click on Save, no upload, no account. What is kept, what changes, answers.",
+  "description": "Convert BMP bitmaps to much smaller lossless PNG files on your own device. Free, no upload, no account. What is kept, what changes, and answers.",
   "h1": "Convert BMP to PNG",
   "lead": "Shrink old Windows bitmaps into PNG without losing a pixel. The Image app opens the BMP in your browser and saves it as PNG.",
   "app": "image",
   "why": {
     "h2": "Why convert BMP to PNG",
-    "text": "BMP files are usually stored without compression, so they are large. PNG is lossless too, compresses well, and is accepted by websites, email and office programs. Converting makes the file much smaller without changing the picture.",
+    "text": "BMP files are usually stored without compression, so they are large. PNG is lossless too, compresses well, and is accepted by websites, email and office programs. Converting makes the file much smaller without changing the image.",
     "src": [
       "general: BMP is usually uncompressed, Microsoft Windows bitmap documentation; PNG lossless compression, W3C PNG specification"
     ]
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -22,20 +22,20 @@
     },
     {
       "title": "Open the BMP",
-      "text": "Choose File › Open… and pick the `.bmp` file. The tab's name ends in `.png` at once, because the Image app opens BMP but does not write it.",
+      "text": "Choose File › Open… and pick the `.bmp` file. Your browser's own decoder reads it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts open",
-        "apps/web/src/file-kind.ts picture openOnly (bmp)",
-        "packages/picture-editor/src/shell.svelte.ts mountEditor name"
+        "docs/spec/picture-editor.md › Formats (In: BMP)",
+        "packages/picture-editor/src/codec.ts decode createImageBitmap"
       ]
     },
     {
       "title": "Save it",
-      "text": "Choose File › Save. A BMP opened in the Image app is always saved as PNG. File › Save As… with **PNG Picture (.png)** does the same.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**. A plain File › Save would write the BMP again.",
       "src": [
-        "docs/spec/picture-editor.md › Package (a BMP saves as PNG)",
-        "packages/picture-editor/src/shell.svelte.ts typeFor",
-        "apps/web/src/i18n/en.ts saveFormat_png"
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_png",
+        "packages/picture-editor/src/shell.svelte.ts SAVES typeFor"
       ]
     },
     {
@@ -76,18 +76,10 @@
       ]
     },
     {
-      "text": "Pictures larger than 4096 pixels on the longer side are scaled down to 4096.",
+      "text": "Images larger than 4096 pixels on the longer side are scaled down to 4096.",
       "src": [
         "docs/spec/picture-editor.md › Document"
       ]
-    },
-    {
-      "text": "Saving back to BMP is not possible today. BMP as a save format is coming.",
-      "src": [
-        "apps/web/src/file-kind.ts picture openOnly",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (BMP out)"
-      ],
-      "coming": true
     }
   ],
   "sections": [
@@ -106,30 +98,31 @@
   "faq": [
     {
       "q": "Is BMP to PNG lossless?",
-      "a": "Yes. PNG stores every pixel exactly, so the picture is identical. Only the file is smaller.",
+      "a": "Yes. PNG stores every pixel exactly, so the image is identical. Only the file is smaller.",
       "src": [
         "packages/picture-editor/src/codec.ts encode (image/png)",
         "general: PNG lossless compression"
       ]
     },
     {
-      "q": "Why does Save not offer BMP?",
-      "a": "The Image app opens BMP but writes only PNG, JPEG, WebP, AVIF, TIFF, PSD and GIF today. Saving as BMP is coming.",
+      "q": "Can I save the image back as BMP?",
+      "a": "Yes. File › Save of a BMP writes a BMP, and Save As offers **BMP Image (.bmp)** for any image. The Image app writes 32-bit uncompressed BMP, so the file is as large as before or larger.",
       "src": [
-        "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (BMP out)"
+        "packages/picture-editor/src/shell.svelte.ts FORMATS SAVES",
+        "apps/web/src/i18n/en.ts saveFormat_bmp",
+        "packages/picture-editor/src/formats/bmp.ts encodeBmp"
       ]
     },
     {
       "q": "How much smaller will the PNG be?",
-      "a": "It depends on the picture. Screenshots and graphics with large flat areas shrink the most; photos shrink less.",
+      "a": "It depends on the image. Screenshots and graphics with large flat areas shrink the most; photos shrink less.",
       "src": [
         "general: PNG compression of flat and photographic content"
       ]
     },
     {
       "q": "Can I convert BMP to JPG instead?",
-      "a": "Yes, with File › Save As… and **JPEG Picture (.jpg)**. See [BMP to JPG](convert/bmp-to-jpg).",
+      "a": "Yes, with File › Save As… and **JPEG Image (.jpg)**. See [BMP to JPG](convert/bmp-to-jpg).",
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_jpeg"
       ]
@@ -146,6 +139,7 @@
     "convert/ico-to-png",
     "convert/png-to-jpg",
     "formats/bmp",
-    "formats/png"
+    "formats/png",
+    "convert/png-to-bmp"
   ]
 }

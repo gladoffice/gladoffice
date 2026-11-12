@@ -46,7 +46,7 @@
     {
       "h2": "What a GLB file is",
       "paragraphs": [
-        "glTF describes 3D scenes for apps that show them: meshes, materials with physically based colours and roughness, textures, a tree of nodes, skins and animations. GLB is the binary container of glTF, so the description, the geometry and the pictures travel as one file."
+        "glTF describes 3D scenes for apps that show them: meshes, materials with physically based colours and roughness, textures, a tree of nodes, skins and animations. GLB is the binary container of glTF, so the description, the geometry and the images travel as one file."
       ],
       "src": [
         "general: glTF 2.0 specification, Khronos Group"
@@ -69,7 +69,7 @@
           ]
         },
         {
-          "text": "A binary chunk: vertex positions, normals, texture coordinates, and the textures as PNG or JPEG pictures.",
+          "text": "A binary chunk: vertex positions, normals, texture coordinates, and the textures as PNG or JPEG images.",
           "src": [
             "general: glTF 2.0 specification, buffers and images"
           ]
@@ -127,7 +127,7 @@
       {
         "label": "glTF",
         "cells": [
-          "JSON, often with `.bin` and pictures beside it",
+          "JSON, often with `.bin` and images beside it",
           "Yes",
           "Yes",
           "Web, AR, games"
@@ -167,7 +167,7 @@
     },
     {
       "q": "What is the difference between GLB and glTF?",
-      "a": "They hold the same model. A `.gltf` is JSON text, often with its geometry in a `.bin` file and its textures as separate pictures. A `.glb` packs all of that into one binary file.",
+      "a": "They hold the same model. A `.gltf` is JSON text, often with its geometry in a `.bin` file and its textures as separate images. A `.glb` packs all of that into one binary file.",
       "src": [
         "general: glTF 2.0 specification, Khronos Group"
       ]

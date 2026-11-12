@@ -876,9 +876,15 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
   `<head>` (`todayHead`, the same on every page, under 4 KB, 1.7 KB compressed): the sheets'
   folder and the movable occasions of the build's year and the next (`{ year: { MMDD: id } }`),
   and the code that picks the sheet (`pickToday`, The visitor's choice, below), sets
-  `data-today` on `<html>` and writes the sheet's `<link>` into the head with
-  `document.write`, so it is parser-inserted and render-blocking: the first frame already
-  wears the theme. It leaves what it picked in `window.gladofficeToday` (the folder, the
+  `data-today` on `<html>` and puts the sheet's `<link>` in the head before the body is
+  parsed, so the first frame already wears the theme: where the browser supports
+  `blocking="render"` (Chromium) a created `<link blocking="render">` is appended, with no
+  `document.write`; elsewhere (Firefox, Safari) a created `<link>` blocks nothing and the page
+  would flash the default look, so the script still writes a parser-inserted `<link>` with
+  `document.write` there (owner decision delegated, 2026-11-12; checked with `Home wears
+today's style before the first paint` in Chromium and Firefox). Acceptance: `the head script
+is small and adds the render-blocking theme stylesheet before the body`
+  (`apps/styles-site/tests/today.test.ts`). It leaves what it picked in `window.gladofficeToday` (the folder, the
   sheet, whether it was chosen and from which day, today's sheet and today's date) for the
   islands (`lib/occasion.svelte.ts`), which read the occasion's names and template from the
   sheets' text, set `data-today` to the occasion's id, swap sheets in place (the new sheet is

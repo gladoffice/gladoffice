@@ -240,15 +240,17 @@ describe('design panels', () => {
     opener.click()
     flushSync()
     await tick()
-    const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]')!
+    const dialog = document.body.querySelector<HTMLDialogElement>('dialog')!
+    expect(dialog.open).toBe(true)
     expect(dialog.getAttribute('aria-modal')).toBe('true')
     const name = document.getElementById(dialog.getAttribute('aria-labelledby')!)
     expect(name?.textContent).toBe('Resize design')
     expect(dialog.contains(document.activeElement)).toBe(true)
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    // browsers turn Escape in a modal dialog into its cancel event
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
     flushSync()
     await tick()
-    expect(document.body.querySelector('[role="dialog"]')).toBeNull()
+    expect(document.body.querySelector('dialog')).toBeNull()
     expect(document.activeElement).toBe(opener)
   })
 
@@ -398,8 +400,8 @@ describe('design panels', () => {
     const at = (name: string) => labels().findIndex((l) => l.startsWith(name))
     expect(at('Change shape')).toBeLessThan(at('Edit points'))
     expect(at('Edit points')).toBeLessThan(at('Bring to front'))
-    expect(at('Bring to front')).toBeLessThan(at('Save as picture…'))
-    expect(at('Save as picture…')).toBeLessThan(at('Set as default shape'))
+    expect(at('Bring to front')).toBeLessThan(at('Save as image…'))
+    expect(at('Save as image…')).toBeLessThan(at('Set as default shape'))
     expect(at('Set as default shape')).toBeLessThan(at('Size and position…'))
     expect(at('Size and position…')).toBeLessThan(at('Format…'))
     expect(at('Format…')).toBeLessThan(at('Flip horizontally'))
@@ -432,7 +434,7 @@ describe('design panels', () => {
     const { button } = await open()
     ui.dialog = 'export'
     flushSync()
-    const dialog = () => document.body.querySelector('[role="dialog"]')
+    const dialog = () => document.body.querySelector('dialog')
     ;[...dialog()!.querySelectorAll<HTMLButtonElement>('button')]
       .find((b) => b.title === 'Export as Project file')!
       .click()
@@ -464,7 +466,7 @@ describe('design panels', () => {
     await open()
     ui.dialog = 'export'
     flushSync()
-    const dialog = () => document.body.querySelector('[role="dialog"]')!
+    const dialog = () => document.body.querySelector('dialog')!
     const pick = (title: string) =>
       [...dialog().querySelectorAll<HTMLButtonElement>('button')]
         .find((b) => b.title === title)!
@@ -494,7 +496,7 @@ describe('design panels', () => {
       editor.addElements([createText({ text: 'A complete exported page', fontFamily: 'Arial' })])
       ui.dialog = 'export'
       flushSync()
-      const dialog = () => document.body.querySelector('[role="dialog"]')!
+      const dialog = () => document.body.querySelector('dialog')!
       const pick = (label: string) =>
         [...dialog().querySelectorAll<HTMLButtonElement>('button')].find(
           (b) => b.title === label || b.textContent?.trim() === label,
@@ -559,7 +561,7 @@ describe('design panels', () => {
     editor.addPage()
     ui.dialog = 'export'
     flushSync()
-    const dialog = () => document.body.querySelector('[role="dialog"]')!
+    const dialog = () => document.body.querySelector('dialog')!
     const buttons = () => [...dialog().querySelectorAll<HTMLButtonElement>('button')]
     buttons()
       .find((b) => b.title === 'Export as PNG')!

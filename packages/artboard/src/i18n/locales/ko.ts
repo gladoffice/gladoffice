@@ -197,8 +197,8 @@ export default {
   Website: '웹사이트',
   App: '앱',
   Pages: '페이지',
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
-    'HTML 파일, 그림, 디자인 토큰, README가 담긴 zip입니다. index.html을 열거나 개발자 또는 AI 에이전트에게 전달해 제작에 활용하세요.',
+  'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+    'HTML 파일, 이미지, 디자인 토큰, README가 담긴 zip입니다. index.html을 열거나 개발자 또는 AI 에이전트에게 전달해 제작에 활용하세요.',
   Quality: '품질',
   'Transparent background': '투명 배경',
   'Exact layout': '레이아웃 유지',
@@ -451,8 +451,8 @@ export default {
   'Zoom level': '확대/축소 수준',
   'Fit width': '너비에 맞추기',
   'Could not load template': '템플릿을 불러올 수 없습니다',
-  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    '사진 {count}개를 다운로드하지 못했습니다. 연결을 확인하고 템플릿을 다시 여세요.',
+  'Images that could not be downloaded: {count}. Check your connection and open the template again.':
+    '이미지 {count}개를 다운로드하지 못했습니다. 연결을 확인하고 템플릿을 다시 여세요.',
   '{count} pages': '페이지 {count}개',
   'No templates available.': '사용할 수 있는 템플릿이 없습니다.',
   'Search templates': '템플릿 검색',
@@ -732,7 +732,7 @@ export default {
   'Click to add title': '제목을 추가하려면 클릭',
   'Click to add subtitle': '부제목을 추가하려면 클릭',
   'Click to add text': '텍스트를 추가하려면 클릭',
-  'Paste as picture': '그림으로 붙여넣기',
+  'Paste as image': '이미지로 붙여넣기',
   'Slide Sorter': '여러 슬라이드',
   Normal: '기본',
   'Chart styles': '차트 스타일',
@@ -825,6 +825,10 @@ export default {
   'Slides per page': '페이지당 슬라이드 수',
   Current: '현재 슬라이드',
   'Page range': '페이지 범위',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    '슬라이드 번호를 1에서 {count} 사이로 입력하세요(예: 1-3, 5)',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    '페이지 번호를 1에서 {count} 사이로 입력하세요(예: 1-3, 5)',
   Paper: '용지',
   Letter: '레터',
   'Black and white': '흑백',
@@ -834,17 +838,16 @@ export default {
     '실제 텍스트가 포함된 PDF로 저장하려면 프린터로 “PDF로 저장”을 선택하세요.',
   // ── format background
   'Format background': '배경 서식',
-  Picture: '이미지',
-  'Insert picture': '이미지 삽입',
-  'Remove picture': '이미지 제거',
-  'Background picture': '배경 이미지',
+  'Insert image': '이미지 삽입',
+  'Remove image': '이미지 제거',
+  'Background image': '배경 이미지',
   Stretch: '늘이기',
   Tile: '바둑판식',
   Transparency: '투명도',
   'Hide background graphics': '배경 그래픽 숨기기',
   'Reset background': '배경 원래대로',
   'Background applied to all pages': '모든 페이지에 배경 적용됨',
-  'That file is not a picture': '이 파일은 이미지가 아닙니다',
+  'That file is not an image': '이 파일은 이미지가 아닙니다',
   // ── paragraph
   'Decrease list level': '목록 수준 줄이기',
   'Increase list level': '목록 수준 늘리기',
@@ -879,7 +882,7 @@ export default {
   'Resume timer': '타이머 계속',
   Time: '시각',
   // ── context menus
-  'Save as picture…': '그림으로 저장…',
+  'Save as image…': '이미지로 저장…',
   'Press {key} to paste': '붙여넣으려면 {key} 키를 누르세요',
   // ── slide master
   'Slide Master': '슬라이드 마스터',
@@ -1071,7 +1074,7 @@ export default {
   Recording: '녹화 중',
   'Stop recording': '녹화 중지',
   'Remove background': '배경 제거',
-  'Edit picture': '이미지 편집',
+  'Edit image': '이미지 편집',
   SmartArt: 'SmartArt',
   'Vertical List': '세로 목록',
   'Basic Process': '기본 프로세스',
@@ -1118,7 +1121,7 @@ export default {
   'By paragraph': '단락별',
   'Paste: keep source formatting': '붙여넣기: 원본 서식 유지',
   'Format background…': '배경 서식…',
-  'Change background picture…': '배경 이미지 변경…',
+  'Change background image…': '배경 이미지 변경…',
   'Text box options': '텍스트 상자 옵션',
   Autofit: '자동 맞춤',
   'Do not Autofit': '자동 맞춤 안 함',
@@ -1175,7 +1178,7 @@ export default {
   'Dark variation': '어두운 변형',
   down: '아래',
   up: '위',
-  'Picture or texture fill': '그림 또는 질감 채우기',
+  'Image or texture fill': '이미지 또는 질감 채우기',
   'Shape styles': '도형 스타일',
   'Colored outline': '색 윤곽선',
   'Colored fill': '색 채우기',
@@ -1467,7 +1470,7 @@ export default {
   // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     '내보냈습니다. 포함되지 않아 다른 기기에서는 다른 글꼴로 표시될 수 있습니다: {fonts}',
-  'Exported. Text in {fonts} is part of the page picture, not selectable text':
+  'Exported. Text in {fonts} is part of the page image, not selectable text':
     '내보냈습니다. {fonts} 텍스트는 페이지 이미지의 일부이며 선택할 수 없습니다',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}':
@@ -1484,15 +1487,15 @@ export default {
   'Replaces every slide': '모든 슬라이드 교체',
   'Template applied. Moved to the notes: {count}.':
     '템플릿을 적용했습니다. 노트로 이동됨: {count}.',
-  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+  'Template applied. Images or objects with no frame, kept at their size: {count}.':
     '템플릿을 적용했습니다. 프레임이 없어 원래 크기를 유지한 이미지 또는 개체: {count}.',
-  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
     '템플릿을 적용했습니다. 노트로 이동됨: {notes}. 원래 크기를 유지한 이미지 또는 개체: {placed}.',
   'Apply to every page': '모든 페이지에 적용',
   'Apply to this page': '이 페이지에 적용',
   'Template applied. Text with no place in it is on new pages: {count}.':
     '템플릿을 적용했습니다. 템플릿에 배치할 곳이 없는 텍스트는 새 페이지에 있습니다: {count}.',
-  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.':
     '템플릿을 적용했습니다. 템플릿에 배치할 곳이 없는 텍스트는 새 페이지에 있습니다: {pages}. 원래 크기를 유지한 이미지 또는 개체: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': '테마 색',
@@ -1586,8 +1589,8 @@ export default {
   'Styles for you': '나에게 맞는 스타일',
   'Which do you like more?': '어느 쪽이 더 마음에 드시나요?',
   'Round {n}': '{n}라운드',
-  'The first picture': '첫 번째 이미지',
-  'The second picture': '두 번째 이미지',
+  'The first image': '첫 번째 이미지',
+  'The second image': '두 번째 이미지',
   'Start again': '다시 시작',
   'Back to the template’s design': '템플릿 디자인으로 되돌리기',
   'Another template’s layout; your content stays.':
@@ -1597,7 +1600,7 @@ export default {
   'The design could not be changed.': '디자인을 변경할 수 없습니다.',
   'Reset design': '디자인 초기화',
   Suggested: '추천',
-  'Suggested pictures could not be loaded.': '추천 이미지를 불러올 수 없습니다.',
+  'Suggested images could not be loaded.': '추천 이미지를 불러올 수 없습니다.',
   Looks: '디자인 특징',
   'Search looks': '디자인 특징 검색',
   'Loading looks…': '디자인 특징 불러오는 중…',
@@ -1797,7 +1800,7 @@ export default {
   'Drawings per second': '초당 그림 수',
   Drawings: '그림 수',
   'Ken Burns': '켄 번스',
-  'Slowly pushes in and pans across a picture.': '사진을 천천히 확대하며 가로질러 이동합니다.',
+  'Slowly pushes in and pans across an image.': '이미지를 천천히 확대하며 가로질러 이동합니다.',
   Falling: '떨어지는 것들',
   'Snow, petals, leaves or bubbles drift across it.':
     '눈, 꽃잎, 나뭇잎 또는 거품이 그 위로 흩날립니다.',
@@ -1864,7 +1867,7 @@ export default {
   'Grid columns': '그리드 열',
   'Its columns rise into place one after another.': '열이 차례로 올라와 제자리에 놓입니다.',
   Parts: '부분',
-  'The parts of a picture or group appear one by one.': '그림이나 그룹의 부분이 하나씩 나타납니다.',
+  'The parts of an image or group appear one by one.': '이미지나 그룹의 부분이 하나씩 나타납니다.',
   'Each part': '각 부분',
   Fan: '부채',
   'Opens like a fan from its center, in mirrored pairs.':
@@ -1911,7 +1914,7 @@ export default {
   Speed: '속도',
   Gap: '간격',
   'Deep fry': '딥 프라이',
-  'Colors pulse and the picture jitters.': '색이 맥동하고 그림이 떨립니다.',
+  'Colors pulse and the image jitters.': '색이 맥동하고 이미지가 떨립니다.',
   Blink: '깜박임',
   'Blinks on and off, as on old web pages.': '옛날 웹 페이지처럼 켜졌다 꺼졌다 합니다.',
   Rate: '빈도',
@@ -1942,7 +1945,7 @@ export default {
   'Rises and casts a deeper shadow under the pointer.':
     '포인터를 올리면 떠오르며 더 짙은 그림자가 생깁니다.',
   'Zoom in frame': '프레임 안 확대',
-  'The picture grows a little inside its frame.': '그림이 프레임 안에서 조금 커집니다.',
+  'The image grows a little inside its frame.': '이미지가 프레임 안에서 조금 커집니다.',
   Fill: '채우기',
   'Fills with color from the side the pointer comes in.':
     '포인터가 들어온 쪽에서부터 색이 채워집니다.',
@@ -1960,8 +1963,8 @@ export default {
   'Pull out': '풀 아웃',
   'The camera starts close and pulls back.': '카메라가 가까이에서 시작해 뒤로 물러납니다.',
   '2.5D parallax': '2.5D 시차',
-  'Only the pictures move, cut-outs apart from their ground.':
-    '그림만 움직이며, 누끼 딴 부분은 배경과 따로 움직입니다.',
+  'Only the images move, cut-outs apart from their ground.':
+    '이미지만 움직이며, 누끼 딴 부분은 배경과 따로 움직입니다.',
   'The new page fades in.': '새 페이지가 페이드 인됩니다.',
   'The new page pushes the old one off.': '새 페이지가 이전 페이지를 밀어냅니다.',
   'A straight edge sweeps the new page in.':
@@ -2142,7 +2145,7 @@ export default {
   'Appears row by row, as if woven.': '짜듯이 한 행씩 나타납니다.',
   'Row height': '행 높이',
   'Slides in leaning, then kicks level.': '기울어진 채 미끄러져 들어온 뒤 바르게 섭니다.',
-  'A divider sweeps across to show the picture after.':
+  'A divider sweeps across to show the image after.':
     '구분선이 가로질러 이동하며 ‘후’ 이미지를 보여 줍니다.',
   'Stops at': '멈추는 위치',
   'Handle color': '핸들 색상',
@@ -2273,8 +2276,8 @@ export default {
   'Sprayed on, as with a spray can.': '스프레이 캔으로 뿌린 듯 나타납니다.',
   Stencil: '스텐실',
   'Pixel resolve': '픽셀 선명화',
-  'Blocky pixels halve in size until the picture is sharp.':
-    '네모난 픽셀이 절반씩 작아지며 그림이 선명해집니다.',
+  'Blocky pixels halve in size until the image is sharp.':
+    '네모난 픽셀이 절반씩 작아지며 이미지가 선명해집니다.',
   'Start block': '시작 블록',
   Steps: '단계 수',
   'Key block': '주판',
@@ -2290,8 +2293,8 @@ export default {
   'Split color slices jump, then lock in place.': '색이 갈라진 조각이 튀다가 제자리에 고정됩니다.',
   Slices: '조각 수',
   'CRT on': 'CRT 켜짐',
-  'Switches on like an old screen: a line opens to the picture.':
-    '오래된 화면처럼 켜집니다. 선 하나가 열리며 그림이 나타납니다.',
+  'Switches on like an old screen: a line opens to the image.':
+    '오래된 화면처럼 켜집니다. 선 하나가 열리며 이미지가 나타납니다.',
   Scanlines: '스캔 라인',
   'Smear in': '번짐 등장',
   'Flies in fast with a smear and a tiny overshoot.':
@@ -2400,7 +2403,7 @@ export default {
   Original: '원본',
   'Focal point': '초점',
   'Set focal point': '초점 설정',
-  'Click the picture where its subject is': '사진에서 피사체가 있는 곳을 클릭하세요',
+  'Click the image where its subject is': '이미지에서 피사체가 있는 곳을 클릭하세요',
   'Sticky call to action': '행동 유도 요소 고정',
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: '노트북',
@@ -2460,19 +2463,19 @@ export default {
   'Send to AI': 'AI에 보내기',
   'Sent. Ask {name} to check your annotations.':
     '전송했습니다. {name}에 주석을 확인해 달라고 요청하세요.',
-  'The annotated picture could not be made. Try again.':
+  'The annotated image could not be made. Try again.':
     '주석이 포함된 이미지를 만들지 못했습니다. 다시 시도하세요.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     '{page}페이지의 주석: 표시 {marks}개, 핀 {pins}개',
   'Too many marks to send. Remove some and try again.':
     '표시가 너무 많아 보낼 수 없습니다. 일부를 지우고 다시 시도하세요.',
-  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+  'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
     'AI 설정의 모델은 이미지를 읽을 수 없어 표시와 메모를 텍스트로만 받습니다.',
   'Measured text': '텍스트를 측정했습니다',
-  'Found {count} pictures': '사진 {count}개를 찾았습니다',
-  'Replaced a picture': '사진을 교체했습니다',
-  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
-    '사진에서 피사체가 있는 곳을 클릭하거나 방향키로 점을 이동한 뒤 Enter 키를 누르세요',
+  'Found {count} images': '이미지 {count}개를 찾았습니다',
+  'Replaced an image': '이미지를 교체했습니다',
+  'Click the image where its subject is, or move the point with the arrow keys and press Enter':
+    '이미지에서 피사체가 있는 곳을 클릭하거나 방향키로 점을 이동한 뒤 Enter 키를 누르세요',
   'Copy error details': '오류 세부 정보 복사',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     '파일을 열 수 없습니다. 파일의 일부가 {limit}MB를 초과합니다.',
@@ -2517,6 +2520,6 @@ export default {
   'Slides with their notes': '슬라이드와 노트',
   Word: 'Word',
   'Editable document (.docx)': '편집 가능한 문서 (.docx)',
-  'Edit picture in a new tab': '이미지를 새 탭에서 편집',
+  'Edit image in a new tab': '이미지를 새 탭에서 편집',
   'Edit in the Music editor': '음악 편집기에서 편집',
 } satisfies Record<MessageKey, string>

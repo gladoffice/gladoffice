@@ -70,6 +70,7 @@ export default {
   cancel: 'Hủy',
   working: 'Đang xử lý…',
   cannotDecode: 'Trình duyệt này không thể giải mã {name}.',
+  cannotWrite: 'Không thể ghi {codec}; tệp được lưu dưới dạng {format}.',
   noMicrophone: 'Không có micrô.',
   aiEdited: 'Đã chỉnh sửa âm thanh (số thao tác: {count})',
   aiEditRejected: 'Chỉnh sửa âm thanh bị từ chối',

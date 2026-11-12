@@ -533,12 +533,25 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   The means:
   - Svelte's client runtime (`svelte/src/internal/client/`; not the mode flags in
     `internal/flags/`, which switch a mode on when imported) is one chunk
-    (`output.manualChunks`, `apps/web/vite.config.ts`), not a dozen tiny ones per editor.
-    The quick-access group's icons (`lucide`'s Save, Undo 2 and Redo 2, 470 bytes) join
-    that chunk: every editor's opening loads both, and on their own they were one more
-    request each (PDF 43, Music 26 on 2026-11-11). The Background music dialog draws its
-    upload button from its own copy of `lucide`'s Upload (`packages/artboard/src/vendor/lucide/`):
-    importing lucide's module there split that icon out of the chunk PDF already loads (PDF 42);
+    (`output.manualChunks`, `apps/web/vite.config.ts`), not a dozen tiny ones per editor;
+    the shell's language helpers (`@gladoffice/i18n`'s index), Vite's preload helper and
+    the shared `scrollIntoViewGently` and `yieldToMain` helpers (Web platform, below; on
+    their own one more request for Docs, PDF and Music, 2026-11-12) join it, since the
+    shell and every first open load them all. Only the modules named
+    there go into these chunks (`output.onlyExplicitManualChunks`): a named chunk otherwise
+    takes in everything its modules import. The File menu, the quick-access group with its
+    icons (`lucide`'s Save, Undo 2 and Redo 2) and the icon component they draw with are one
+    chunk (`FileMenu`): every editor's opening loads all of them, and once the viewers used
+    the File menu alone they became three (2026-11-12). Docs' and Code & Text's off-thread
+    helpers stay one chunk with the diagram languages (`off-thread`), which the Markdown
+    converters they and the e-book viewer load on use share.
+  - Each package draws with its own copy of the `lucide` icons it imports (the build's
+    `ownLucideIcons`, `?lucide-for=<package>`): an icon shared between two packages became
+    a chunk of a few dozen bytes, one more request in every first open that needs it, each
+    time another editor or viewer started using it (Audio and the video and 3D viewers took
+    Slides and Design from 126 to 138 files and PDF from 41 to 48 on 2026-11-12). The
+    Background music dialog's vendored Upload (`packages/artboard/src/vendor/lucide/`) and
+    the picture editor's vendored icons did this by hand;
     Tried and rejected: Rollup's global merge of small chunks
     (`output.experimentalMinChunkSize`, 20 KiB) moved 185 KB Brotli of lazy code (music
     library data, Sheets helpers) into the shell's initial JavaScript; one chunk for the
@@ -721,11 +734,11 @@ dialog stay out of the shell and the catalogue index`.
   (owner decision, 2026-11-04). Checks cover every language from the strings registry. Its bucket hash helper is shared outside the engine so prompting does not split or
   load engine code. It stays out of the initial JavaScript and the template catalogue index, covered by
   the same stylepick checks. Acceptance: `prompt chunks stay within their gzip budget`.
-- Picture library (editors.md › Library pictures; packages/templates/IMAGES.md §12): the
+- Image library (editors.md › Library pictures; packages/templates/IMAGES.md §12): the
   browser index is static files beside the template files (`library/index.json` and one shard
   per style group, plus the `extra-<n>` shards of the pictures that are not suggested and
   the `<shard>.text.json` sentence files, 2026-11-11), each at most **48 KB gzip** (level 9),
-  loaded only when Replace picture is opened (its Suggested list; never the extra shards)
+  loaded only when Replace image is opened (its Suggested list; never the extra shards)
   or the picture editor's library browser is opened (all shards; a sentence file at its
   first tooltip). The module that loads and ranks them (`packages/templates/src/picture-library.ts`)
   is a chunk of its own: never in the initial JavaScript or the chunk with the template
@@ -824,6 +837,60 @@ library controls are links to the library route that handle only a plain click`
   build-source review is in `tools/web-notices/README.md`. Acceptance:
   `the PDFium wasm package brings in the licenses of the libraries it links`.
 
+## Web platform
+
+Native browser features over hand-written ones, from the Modern Web Guidance scan of
+2026-11-12 (report `../tmp/mwg-scan/REPORT.md`, not in git).
+
+- **Modal dialogs** are `<dialog>` elements opened with `showModal()`: Tab stays inside, the
+  page behind is inert, and Escape arrives as the dialog's `cancel` event (no window key
+  listeners). A press on the backdrop (the dialog itself, outside its box) closes it; one
+  on its padding does not. It focuses its first control and gives focus back on close. A
+  choice asked from inside a modal (the artboard's `choiceDialog`, e.g. the font warning
+  of Export and Print) is a modal `<dialog>` of its own, so it opens above; a toast is a
+  manual popover, so it shows over a modal. The artboard's `Modal.svelte` and
+  `OverlayHost.svelte` and the PDF editor's `Modal.svelte` do this; the Docs and Sheets
+  dialogs still trap focus by script (TODO.md, Beta). Acceptance: `the artboard modal is
+a native modal dialog, so Tab stays inside and the page behind is inert`, `the artboard
+modal closes on Escape (cancel), the close button and a backdrop press, not on its
+padding`, `a choice dialog is a native modal dialog, so it opens above an artboard modal
+and takes the input`, `a toast shows in the top layer, so it stays visible over an
+artboard modal`.
+- **Enter during IME composition** belongs to the input method: a key with `isComposing`
+  or `keyCode` 229 (Safari, older Chromium) never commits, submits or cancels. Sheets'
+  shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/WorkbookVisuals.tsx`) follows
+  it. Acceptance: `Enter during IME composition picks the candidate and does not commit the
+shape text` (`apps/sheets/tests/shape-text-ime.test.ts`), `Enter while composing in a
+sheet's text box keeps editing; a plain Enter commits` (`e2e/web/sheets-shape-text-ime.spec.ts`).
+- **Form errors** are announced and named: a field is `aria-invalid` only while its error
+  is visible (an empty field that is merely incomplete shows none), and then
+  `aria-describedby` points at the error text (`role="alert"`), as in the PDF editor's
+  page tools. The artboard's Print page range, Docs' Print range, page-number start and
+  Find/Go To fields follow it. Acceptance: `the page range is marked invalid only while its
+error shows, and the field names that error`
+  (`packages/artboard/src/components/print/PrintDialog.test.ts`), `Docs Svelte print names
+the error of a custom range once something is typed`, `Docs page-number format names the
+error of an invalid start, and only while it shows`, `Docs Svelte Find refreshes options,
+validates patterns and navigates capped results`, `Docs Svelte Find routes every Go To
+target and relative movement` (`apps/docs/tests`).
+- **Smooth scrolling respects reduced motion**: an element is scrolled into view smoothly
+  through `scrollIntoViewGently` (`@gladoffice/ui/scroll-into-view`), never with its own
+  `behavior: 'smooth'`; it jumps instead when the reader asks for reduced motion
+  (`prefers-reduced-motion: reduce`). Acceptance: `a smooth scroll into view jumps instead when the reader asks for
+reduced motion` (`packages/ui/tests/scroll-into-view.test.ts`).
+- **Long tasks yield** between chunks (a page, a batch of rows, a frame) with `yieldToMain`
+  (`@gladoffice/platform/yield-to-main`): `scheduler.yield()` where the browser has it, else
+  `setTimeout(0)`. Waits that must let a message from a worker or the shell in first (the
+  music render worker, the PDF page tools' checkpoint) and waits for an encoder queue or an
+  asynchronous commit keep their own timer. Acceptance: `yieldToMain uses scheduler.yield
+where the browser has it`, `yieldToMain falls back to a new task without scheduler.yield`
+  (`packages/platform/tests/yield-to-main.test.ts`).
+- **Progress bars** are `<progress>` elements styled with theme tokens (the editor
+  download bar in the shell's loading screen, the artboard's video export), not `div`s with
+  `role="progressbar"`. Acceptance (E2E): `a slow first open shows a download bar that
+advances and is gone at mount` (`e2e/web/editor-download.spec.ts`), `Cancel stops a video
+export and saves nothing` (`e2e/web/video-export.spec.ts`).
+
 ## Release process
 
 1. Before the release: the release checks below, the language layout matrix (above),
@@ -837,8 +904,8 @@ library controls are links to the library route that handle only a plain click`
    - `main-headers`: the main site's CSP (`form-action 'none'`, `object-src 'none'`,
      `base-uri`, `frame-ancestors`; the font site in `font-src`, each picture site in
      `img-src`), COOP `same-origin`, COEP `require-corp`, `nosniff`, `no-referrer`,
-     `Permissions-Policy`, `no-cache` on the page; a hashed `assets/` script cached for a
-     year as `immutable` without a joined `no-cache`; `sw.js` with `no-cache` and
+     `Strict-Transport-Security`, `Permissions-Policy`, `no-cache` on the page; a hashed
+     `assets/` script cached for a year as `immutable` without a joined `no-cache`; `sw.js` with `no-cache` and
      `Service-Worker-Allowed: /`.
    - `web-present-headers`: `/web-present.html` and `/web-present` carry
      `Cross-Origin-Resource-Policy: cross-origin` and Present's own CSP
@@ -963,7 +1030,9 @@ drafts of its own.
   notice. At most the last 1.2 s of edits (15 s in the cases below) are lost.
 - **Deferred captures.** A background capture waits while it would interrupt the user:
   Sheets while a cell is being edited or a pointer is down, Slides only while a pointer is
-  down (a drag), Docs while a header, footer or text box is edited in place. Design never
+  down (a drag), Docs while a header, footer or text box is edited in place, Picture while a
+  Mesh warp, Liquify, a Move frame or a text box is open (a capture would apply it; acceptance:
+  `a background capture waits while a picture warp is open`). Design never
   waits. A text box being typed in on a slide or a design is captured as typed and stays
   open (the capture reads `documentNow`, which holds the open edit), so a long text edit is
   never only in memory. Leaving the window or the edit lets it run; until then a crash

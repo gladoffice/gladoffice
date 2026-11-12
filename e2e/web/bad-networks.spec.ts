@@ -404,14 +404,14 @@ test.describe('a download cut half-way', () => {
       await expect.poll(() => net.sendingNow(pictureFile, 1_000), { timeout: 60_000 }).toBe(true)
       net.goDownFiles(pictureFile)
       const frame = await designReady(page)
-      await expect(frame.getByText(/Pictures that could not be downloaded: \d+\./)).toBeVisible({
+      await expect(frame.getByText(/Images that could not be downloaded: \d+\./)).toBeVisible({
         timeout: 60_000,
       })
       net.up()
       await closeActive(page)
       await openWebsiteTemplate(page)
       const again = await designReady(page)
-      await expect(again.getByText(/Pictures that could not be downloaded: \d+\./)).toHaveCount(0)
+      await expect(again.getByText(/Images that could not be downloaded: \d+\./)).toHaveCount(0)
     })
   })
 })
@@ -436,8 +436,8 @@ test.describe('slow and flapping connections', () => {
   }
   const fill = (page: Page) =>
     page
-      .locator('.editor-panel:not([hidden]) .download-fill')
-      .evaluate((element) => parseFloat((element as HTMLElement).style.inlineSize))
+      .locator('.editor-panel:not([hidden]) progress')
+      .evaluate((element) => (element as HTMLProgressElement).value)
 
   test('at a few KB/s the editor download keeps moving past the 15 s limit, then opens', async ({
     page,
@@ -447,7 +447,7 @@ test.describe('slow and flapping connections', () => {
     await network(false, 20_000)
     await page.goto('/')
     await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
-    await expect(page.locator('.editor-panel:not([hidden]) [role="progressbar"]')).toBeVisible()
+    await expect(page.locator('.editor-panel:not([hidden]) progress')).toBeVisible()
     // the editor's files wait behind the page's own, then come in: no failure meanwhile
     await page.waitForTimeout(20_000)
     await expect(failurePanel(page)).toHaveCount(0)

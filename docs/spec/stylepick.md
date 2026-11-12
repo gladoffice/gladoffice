@@ -40,7 +40,7 @@ Each step gets its own section in this file (or its own spec) and its own plan b
    pure apply function, new line renderers, export fallbacks.
 4. **Template annotation** (section 5.6): `deco` on the decoration of all 5,754 templates.
 5. **Picker and restyling UI** (section 7).
-6. **Picture library** (section 6): records for the existing pictures (no new picture
+6. **Image library** (section 6): records for the existing pictures (no new picture
    production) and the ranking; can run in parallel with steps 2–5. Until it lands,
    templates keep their own pictures.
 7. **AI** (section 8).
@@ -848,7 +848,7 @@ derived`, `the derived dark set reads at AA`, `a colour option is the document's
 either scheme and skips text on pictures`, `the contrast check reads a texture as part of
 its backdrop in both schemes`.
 
-## 6. Picture library
+## 6. Image library
 
 No new pictures are produced for the library (Tom, 2026-10-20), apart from the person
 pictures below, decided earlier for the style cards (byeskills B43). It is built from the
@@ -908,7 +908,7 @@ follow.
 - **After creation** (Tom, 2026-10-20) pictures that came from a template (`asset:` sources) follow
   the style: a change of style replaces them with ranked pictures for the new style, in the same
   undo step (on gallery cards, at creation and mid-edit; "Also change pictures", on by default).
-  The user's own pictures never change. "Replace picture" lists
+  The user's own pictures never change. "Replace image" lists
   candidates ranked for the current style and the slot's subject; with an image-capable AI
   configured by the user it also offers "Generate in this style", an extra, not the main
   path.
@@ -1426,7 +1426,7 @@ working repository), keeping only the paths below, dropping every `png`, `webp`,
 | design unit tests and profile snapshots                                                                       | `packages/stylepick/tests/*.test.ts`, snapshots in `tests/snapshots/i18n/` |
 
 The quiz, catalogue and palette pages (`src/design/app/`) do not move. The picture tools
-(`tools/images/*`) move with step 6, when the picture library needs them; the coverage
+(`tools/images/*`) move with step 6, when the image library needs them; the coverage
 report, palette check and simulation tools stay in byeskills. The small shared
 byeskills modules the core uses (language list, PRNG, share codes, paths) become local
 modules of the package; zh-Hant conversion is dropped (GladOffice generates zh-TW). Pictures are never committed. When the picker ships,

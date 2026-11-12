@@ -64,7 +64,7 @@ test('Docs picture bullets persist and cancelled pictures create no assets', asy
     await frame.locator('.rb-caret[aria-label="Bullets"]').click()
     await frame.getByRole('button', { name: 'Define New Bullet…', exact: true }).click()
     const dialog = frame.getByRole('dialog', { name: 'Define New Bullet', exact: true })
-    await dialog.getByRole('tab', { name: 'Picture', exact: true }).click()
+    await dialog.getByRole('tab', { name: 'Image', exact: true }).click()
     await dialog
       .locator('input[type="file"]')
       .setInputFiles({ name: 'bullet.png', mimeType: 'image/png', buffer: png })

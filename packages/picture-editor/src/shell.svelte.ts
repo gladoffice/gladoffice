@@ -4,8 +4,8 @@
  * a normal tab, with the shared File menu and Quick access.
  */
 import { mount, unmount } from 'svelte'
-import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
-import { decode, encode, encodeLayers, QUALITY_START, typeFor, type Decoded, type DecodeOptions, type SaveType } from './codec'
+import { EditorNotReadyError, type EditorContext, type EditorHandle, type OfficeFile, type SaveFormat } from '@gladoffice/platform'
+import { canvasWrites, decode, encode, encodeLayers, QUALITY_START, typeFor, type Decoded, type DecodeOptions, type SaveType } from './codec'
 import { createLazyPictureAgentSurface } from './agent/lazy'
 import { docFrom, PictureDoc } from './doc'
 import { en, stringsFor, text, uiLang, type Strings } from './i18n'
@@ -25,9 +25,18 @@ const FORMATS: SaveFormat[] = [
   // our own small writers (docs/spec/picture-editor.md, Full picture editor → Formats)
   { id: 'tga', extensions: ['tga'], mimeType: 'image/x-tga' },
   { id: 'bmp', extensions: ['bmp'], mimeType: 'image/bmp' },
-  { id: 'ico', extensions: ['ico'], mimeType: 'image/x-icon', notice: 'lossy' },
+  // an export: an icon holds at most 256 px, so the tab keeps its picture and file
+  // (docs/spec/picture-editor.md, ICO out)
+  { id: 'ico', extensions: ['ico'], mimeType: 'image/x-icon', notice: 'lossy', export: true },
 ]
-const SAVES = /\.(png|jpe?g|webp|avif|tiff?|psd|gif|tga|bmp|ico)$/i
+/**
+ * The formats Save As offers here: WebP only where the browser's canvas writes it (Safari's
+ * writes PNG), so a file is never saved under a name it is not
+ */
+export async function offeredFormats(): Promise<SaveFormat[]> {
+  const webp = await canvasWrites('image/webp')
+  return FORMATS.filter((f) => webp || f.id !== 'webp')
+}
 /** what the file pickers offer: the browser's formats and those loaded on use */
 export const ACCEPT =
   'image/*,.heic,.heif,.tif,.tiff,.psd,.tga,.jxl,.pdf,.dng,.cr2,.cr3,.nef,.arw,.orf,.rw2,.raf'
@@ -91,9 +100,14 @@ export async function mountEditor(
   context: EditorContext,
 ): Promise<EditorHandle> {
   let original = context.file
-  // formats it only opens (SVG, HEIC, JPEG XL, camera RAW, a PDF page) save as PNG beside the original
+  const formats = await offeredFormats()
+  /** whether a file of this name saves in its own format here */
+  const saves = (file: string) =>
+    formats.some((f) => f.extensions.some((ext) => file.toLowerCase().endsWith(`.${ext}`)))
+  // formats it only opens (SVG, HEIC, JPEG XL, camera RAW, a PDF page; WebP where the
+  // browser cannot write it) save as PNG beside the original
   let name = original
-    ? SAVES.test(original.name)
+    ? saves(original.name)
       ? original.name
       : `${original.name.replace(/\.[^.]+$/, '')}.png`
     : 'Untitled.png'
@@ -103,7 +117,7 @@ export async function mountEditor(
     : null
   const doc = decoded ? docFrom(decoded, en.background) : blankDoc()
   // a file that only opens here is unsaved until it is saved as PNG
-  let converted = Boolean(original && !SAVES.test(original.name))
+  let converted = Boolean(original && !saves(original.name))
   const props = $state({
     doc,
     lang: context.lang,
@@ -115,6 +129,7 @@ export async function mountEditor(
           undo(): void
           redo(): void
           finishPending(): void
+          editing(): boolean
           openDialog: ToolContext['dialog']
           context(): ToolContext
         }
@@ -153,6 +168,11 @@ export async function mountEditor(
       lastModified: Date.now(),
     })
   }
+  // Batch convert… (docs/spec/conversions.md, 4): the dialog, its module and fflate load on use
+  async function batchConvert() {
+    const { default: BatchDialog } = await import('./batch/BatchDialog.svelte')
+    props.editor?.openDialog(BatchDialog, { exportFile: context.exportFile })
+  }
   async function fileItems(lang: string) {
     const code = uiLang(lang)
     const strings = await stringsFor(code)
@@ -162,6 +182,7 @@ export async function mountEditor(
         ? [{ label: text(strings, code, 'libraryOpen'), onSelect: () => void openFromLibrary() }]
         : []),
       { label: `${text(strings, code, 'exportFrames')}…`, onSelect: () => void exportFrames() },
+      { label: `${text(strings, code, 'batchConvert')}…`, onSelect: () => void batchConvert() },
     ]
   }
   void fileItems(context.lang)
@@ -228,33 +249,56 @@ export async function mountEditor(
     }
   }
 
-  async function capture(type: SaveType): Promise<OfficeFile> {
+  async function capture(type: SaveType, fileName = name): Promise<OfficeFile> {
     props.editor?.finishPending()
     await new Promise((resolve) => setTimeout(resolve, 0))
     const blob = await encodeLayers(doc.layers, doc.width, doc.height, type, QUALITY_START[type] ? quality : undefined)
     return {
       id: original?.id ?? untitledId,
-      name,
+      name: fileName,
       bytes: new Uint8Array(await blob.arrayBuffer()),
       mimeType: type,
       lastModified: Date.now(),
     }
   }
 
+  // a recovery capture would apply an open warp, Move frame or text box: it waits while one is
+  // open in the focused window, and the end of the edit asks for it again (docs/spec/quality.md,
+  // Deferred captures)
+  let waiting: ReturnType<typeof setInterval> | undefined
+  const busy = () => !!props.editor?.editing() && document.hasFocus()
+  function captureAfterEdit() {
+    waiting ??= setInterval(() => {
+      if (busy()) return
+      clearInterval(waiting)
+      waiting = undefined
+      if (props.unsaved) context.onDirty(true)
+    }, 500)
+  }
+
   return {
     async save(options) {
-      const format = FORMATS.find((f) => f.id === options?.format)
+      if (options?.background && busy()) {
+        captureAfterEdit()
+        throw new EditorNotReadyError()
+      }
+      const format = formats.find((f) => f.id === options?.format)
       if (format && !options?.background && QUALITY_START[format.mimeType as SaveType] !== undefined) {
         const chosen = await askQuality(format.mimeType as SaveType, options?.onProgress)
         if (chosen === null) throw new DOMException('Save canceled', 'AbortError')
         quality = chosen
       }
-      if (format && !format.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`)))
-        name = `${name.replace(/\.[^.]+$/, '')}.${format.extensions[0]}`
+      const named = (file: string) =>
+        format && !format.extensions.some((ext) => file.toLowerCase().endsWith(`.${ext}`))
+          ? `${file.replace(/\.[^.]+$/, '')}.${format.extensions[0]}`
+          : file
+      // an export is written under its own name; the picture's file and name stay
+      if (format?.export) return capture(format.mimeType as SaveType, named(name))
+      name = named(name)
       if (original && !doc.dirty && !converted && !format) return original
       return capture(format ? (format.mimeType as SaveType) : typeFor(name))
     },
-    saveFormats: () => FORMATS,
+    saveFormats: () => formats,
     saved(file) {
       original = file
       name = file.name
@@ -285,6 +329,7 @@ export async function mountEditor(
     ...(agent ? { agent } : {}),
     dispose() {
       agent?.dispose()
+      clearInterval(waiting)
       void unmount(app)
     },
   }

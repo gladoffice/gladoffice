@@ -8,10 +8,13 @@ import { fireEvent, within } from '@testing-library/dom'
 vi.mock('../../src/lib/workspace.svelte', () => ({
   openFilesIn: vi.fn(async () => {}),
   activate: vi.fn(),
+  exportFromEditor: vi.fn(async () => true),
 }))
+vi.mock('@gladoffice/picture-editor/batch', () => ({ openBatch: vi.fn() }))
 
 import ViewersPage from '../../src/components/ViewersPage.svelte'
-import { activate, openFilesIn } from '../../src/lib/workspace.svelte'
+import { activate, exportFromEditor, openFilesIn } from '../../src/lib/workspace.svelte'
+import { openBatch } from '@gladoffice/picture-editor/batch'
 import { setLanguage } from '../../src/i18n/runtime.svelte'
 import { ui } from '../../src/lib/ui.svelte'
 
@@ -40,9 +43,9 @@ it('the Other viewers page lists the eight viewers with their names and extensio
   expect(within(target).getByRole('heading', { name: 'Other viewers' })).toBeTruthy()
   const back = within(target).getByRole('link', { name: 'Back to Home' })
   expect(back.getAttribute('href')).toBe('#/home')
-  const buttons = within(target).getAllByRole('button')
+  const buttons = [...target.querySelectorAll<HTMLElement>('.viewers-grid button')]
   expect(buttons.map((button) => button.textContent!.replace(/\s+/g, ' ').trim())).toEqual([
-    'E-book .epub .mobi .azw3 .azw .fb2 .cbz',
+    'E-book .epub .mobi .azw3 .azw .fb2 .fbz .cbz',
     'Archive .zip .7z .tar .gz .tgz',
     'Font .ttf .otf .woff .woff2',
     'Email .eml .msg',
@@ -51,9 +54,12 @@ it('the Other viewers page lists the eight viewers with their names and extensio
     'Video .mp4 .webm .mov .m4v',
     '3D Model .glb .gltf .obj .stl',
   ])
-  // each with its tile; nothing else on the page
+  // each with its tile; nothing else on the page but the Batch convert pictures tool
   for (const button of buttons) expect(button.querySelector('svg.file-tile')).not.toBeNull()
-  expect(target.querySelectorAll('a, button, input, select, textarea')).toHaveLength(9)
+  expect(target.querySelectorAll('a, button, input, select, textarea')).toHaveLength(10)
+  expect(within(target).getAllByRole('button').at(-1)!.textContent!.trim()).toBe(
+    'Batch convert pictures',
+  )
   // a modified click on Back is the browser's; a plain one goes Home
   const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
   back.dispatchEvent(ctrl)
@@ -71,5 +77,17 @@ it('choosing a viewer asks for a file of its formats and opens it in that viewer
   fireEvent.click(within(target).getByRole('button', { name: /^3D Model/ }))
   expect(openFilesIn).toHaveBeenLastCalledWith('model')
   // the page stays until a file opens (cancelling leaves it as it was)
+  expect(ui.viewers).toBe(true)
+})
+
+it('Batch convert pictures opens the picture batch dialog without a Picture tab', async () => {
+  const target = show()
+  fireEvent.click(within(target).getByRole('button', { name: 'Batch convert pictures' }))
+  await vi.waitFor(() => expect(openBatch).toHaveBeenCalledTimes(1))
+  const [options] = vi.mocked(openBatch).mock.calls[0]!
+  // the UI language, read live, and the shell's export, which picks the destination
+  expect(options.lang()).toBe('en')
+  expect(options.exportFile).toBe(exportFromEditor)
+  expect(openFilesIn).not.toHaveBeenCalled()
   expect(ui.viewers).toBe(true)
 })

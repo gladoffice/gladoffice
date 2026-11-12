@@ -105,9 +105,21 @@ async function produce(
   const { readArchive } = await import('@gladoffice/viewer-archive/archive')
   const { zipOf } = await import('@gladoffice/viewer-archive/extract')
   const archive = await readArchive(basename(input), bytes)
+  // an entry that cannot be unpacked is left out, never the whole zip
+  const zipped = await zipOf(archive.entries)
+  const { skipped } = zipped
+  if (skipped.length)
+    ctx.warn({
+      code: 'entries_skipped',
+      message: `${skipped.length} entr${skipped.length === 1 ? 'y' : 'ies'} could not be unpacked (blocked by the size guard, an unsupported method or damaged) and ${skipped.length === 1 ? 'was' : 'were'} left out: ${skipped.slice(0, 3).join(', ')}${skipped.length > 3 ? ', …' : ''}`,
+    })
   return {
-    bytes: await zipOf(archive.entries),
-    detail: { format: archive.format, entries: archive.entries.length },
+    bytes: zipped.bytes,
+    detail: {
+      format: archive.format,
+      entries: archive.entries.length,
+      ...(skipped.length ? { skipped } : {}),
+    },
   }
 }
 

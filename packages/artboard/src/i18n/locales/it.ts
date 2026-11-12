@@ -197,7 +197,7 @@ export default {
   Website: 'Sito web',
   App: 'App',
   Pages: 'Pagine',
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+  'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
     'Un file zip con file HTML, immagini, design token e un README — apri index.html oppure consegnalo a uno sviluppatore o a un agente AI come base di lavoro.',
   Quality: 'Qualità',
   'Transparent background': 'Sfondo trasparente',
@@ -453,7 +453,7 @@ export default {
   'Zoom level': 'Livello di zoom',
   'Fit width': 'Adatta alla larghezza',
   'Could not load template': 'Impossibile caricare il modello',
-  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+  'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'Impossibile scaricare {count} immagini. Controlla la connessione e riapri il modello.',
   '{count} pages': '{count} pagine',
   'No templates available.': 'Nessun modello disponibile.',
@@ -735,7 +735,7 @@ export default {
   'Click to add title': 'Fare clic per aggiungere il titolo',
   'Click to add subtitle': 'Fare clic per aggiungere un sottotitolo',
   'Click to add text': 'Fare clic per aggiungere testo',
-  'Paste as picture': 'Incolla come immagine',
+  'Paste as image': 'Incolla come immagine',
   'Slide Sorter': 'Sequenza diapositive',
   Normal: 'Normale',
   'Chart styles': 'Stili grafico',
@@ -829,6 +829,10 @@ export default {
   'Slides per page': 'Diapositive per pagina',
   Current: 'Diapositiva corrente',
   'Page range': 'Intervallo di pagine',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Inserisci numeri di diapositiva da 1 a {count}, ad esempio 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Inserisci numeri di pagina da 1 a {count}, ad esempio 1-3, 5',
   Paper: 'Carta',
   Letter: 'Lettera',
   'Black and white': 'Bianco e nero',
@@ -838,17 +842,16 @@ export default {
     'Per salvare un PDF con testo reale, scegli “Salva come PDF” come stampante.',
   // ── format background
   'Format background': 'Formato sfondo',
-  Picture: 'Immagine',
-  'Insert picture': 'Inserisci immagine',
-  'Remove picture': 'Rimuovi immagine',
-  'Background picture': 'Immagine di sfondo',
+  'Insert image': 'Inserisci immagine',
+  'Remove image': 'Rimuovi immagine',
+  'Background image': 'Immagine di sfondo',
   Stretch: 'Allunga',
   Tile: 'Affianca',
   Transparency: 'Trasparenza',
   'Hide background graphics': 'Nascondi grafica sfondo',
   'Reset background': 'Reimposta sfondo',
   'Background applied to all pages': 'Sfondo applicato a tutte le pagine',
-  'That file is not a picture': 'Quel file non è un’immagine',
+  'That file is not an image': 'Quel file non è un’immagine',
   // ── paragraph
   'Decrease list level': 'Riduci livello elenco',
   'Increase list level': 'Aumenta livello elenco',
@@ -883,7 +886,7 @@ export default {
   'Resume timer': 'Riprendi timer',
   Time: 'Ora',
   // ── context menus
-  'Save as picture…': 'Salva come immagine…',
+  'Save as image…': 'Salva come immagine…',
   'Press {key} to paste': 'Premi {key} per incollare',
   // ── slide master
   'Slide Master': 'Schema diapositiva',
@@ -1075,7 +1078,7 @@ export default {
   Recording: 'Registrazione',
   'Stop recording': 'Interrompi registrazione',
   'Remove background': 'Rimuovi sfondo',
-  'Edit picture': 'Modifica immagine',
+  'Edit image': 'Modifica immagine',
   SmartArt: 'SmartArt',
   'Vertical List': 'Elenco verticale',
   'Basic Process': 'Processo di base',
@@ -1122,7 +1125,7 @@ export default {
   'By paragraph': 'Per paragrafo',
   'Paste: keep source formatting': 'Incolla: mantieni formattazione originale',
   'Format background…': 'Formato sfondo…',
-  'Change background picture…': 'Cambia immagine di sfondo…',
+  'Change background image…': 'Cambia immagine di sfondo…',
   'Text box options': 'Opzioni casella di testo',
   Autofit: 'Adatta automaticamente',
   'Do not Autofit': 'Non adattare automaticamente',
@@ -1179,7 +1182,7 @@ export default {
   'Dark variation': 'Variazione scura',
   down: 'giù',
   up: 'su',
-  'Picture or texture fill': 'Riempimento immagine o texture',
+  'Image or texture fill': 'Riempimento immagine o texture',
   'Shape styles': 'Stili forma',
   'Colored outline': 'Contorno colorato',
   'Colored fill': 'Riempimento colorato',
@@ -1473,7 +1476,7 @@ export default {
   // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Esportato. Font non incorporati, che su altri dispositivi potrebbero essere sostituiti: {fonts}',
-  'Exported. Text in {fonts} is part of the page picture, not selectable text':
+  'Exported. Text in {fonts} is part of the page image, not selectable text':
     'Esportato. Il testo in {fonts} fa parte dell’immagine della pagina e non è selezionabile',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}':
@@ -1491,15 +1494,15 @@ export default {
   'Replaces every slide': 'Sostituisce tutte le diapositive',
   'Template applied. Moved to the notes: {count}.':
     'Modello applicato. Spostati nelle note: {count}.',
-  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+  'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Modello applicato. Immagini od oggetti senza cornice, mantenuti alla loro dimensione: {count}.',
-  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
     'Modello applicato. Spostati nelle note: {notes}. Immagini od oggetti mantenuti alla loro dimensione: {placed}.',
   'Apply to every page': 'Applica a tutte le pagine',
   'Apply to this page': 'Applica a questa pagina',
   'Template applied. Text with no place in it is on new pages: {count}.':
     'Modello applicato. Il testo senza spazio nel modello si trova su nuove pagine: {count}.',
-  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.':
     'Modello applicato. Il testo senza spazio nel modello si trova su nuove pagine: {pages}. Immagini od oggetti mantenuti alla loro dimensione: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'Colori tema',
@@ -1593,8 +1596,8 @@ export default {
   'Styles for you': 'Stili per te',
   'Which do you like more?': 'Quale ti piace di più?',
   'Round {n}': 'Turno {n}',
-  'The first picture': 'La prima immagine',
-  'The second picture': 'La seconda immagine',
+  'The first image': 'La prima immagine',
+  'The second image': 'La seconda immagine',
   'Start again': 'Ricomincia',
   'Back to the template’s design': 'Torna al design del modello',
   'Another template’s layout; your content stays.':
@@ -1604,7 +1607,7 @@ export default {
   'The design could not be changed.': 'Impossibile modificare il design.',
   'Reset design': 'Ripristina design',
   Suggested: 'Consigliate',
-  'Suggested pictures could not be loaded.': 'Impossibile caricare le immagini consigliate.',
+  'Suggested images could not be loaded.': 'Impossibile caricare le immagini consigliate.',
   Looks: 'Caratteristiche visive',
   'Search looks': 'Cerca caratteristiche visive',
   'Loading looks…': 'Caricamento delle caratteristiche visive…',
@@ -1813,7 +1816,7 @@ export default {
   'Drawings per second': 'Disegni al secondo',
   Drawings: 'Disegni',
   'Ken Burns': 'Ken Burns',
-  'Slowly pushes in and pans across a picture.':
+  'Slowly pushes in and pans across an image.':
     'Si avvicina lentamente e scorre in panoramica su un’immagine.',
   Falling: 'Elementi che cadono',
   'Snow, petals, leaves or bubbles drift across it.':
@@ -1885,7 +1888,7 @@ export default {
   'Its columns rise into place one after another.':
     'Le sue colonne salgono al loro posto una dopo l’altra.',
   Parts: 'Parti',
-  'The parts of a picture or group appear one by one.':
+  'The parts of an image or group appear one by one.':
     'Le parti di un’immagine o di un gruppo compaiono una alla volta.',
   'Each part': 'Ogni parte',
   Fan: 'Ventaglio',
@@ -1936,7 +1939,7 @@ export default {
   Speed: 'Velocità',
   Gap: 'Distanza',
   'Deep fry': 'Sovrafritto',
-  'Colors pulse and the picture jitters.': 'I colori pulsano e l’immagine vibra.',
+  'Colors pulse and the image jitters.': 'I colori pulsano e l’immagine vibra.',
   Blink: 'Lampeggio',
   'Blinks on and off, as on old web pages.': 'Lampeggia come nelle vecchie pagine web.',
   Rate: 'Frequenza',
@@ -1970,7 +1973,7 @@ export default {
   'Rises and casts a deeper shadow under the pointer.':
     'Si solleva e proietta un’ombra più profonda sotto il puntatore.',
   'Zoom in frame': 'Zoom nella cornice',
-  'The picture grows a little inside its frame.':
+  'The image grows a little inside its frame.':
     'L’immagine si ingrandisce un poco all’interno della cornice.',
   Fill: 'Riempimento',
   'Fills with color from the side the pointer comes in.':
@@ -1990,7 +1993,7 @@ export default {
   'Pull out': 'Allontanamento',
   'The camera starts close and pulls back.': 'La videocamera parte da vicino e si allontana.',
   '2.5D parallax': 'Parallasse 2,5D',
-  'Only the pictures move, cut-outs apart from their ground.':
+  'Only the images move, cut-outs apart from their ground.':
     'Si muovono solo le immagini, con i ritagli separati dallo sfondo.',
   'The new page fades in.': 'La nuova pagina appare in dissolvenza.',
   'The new page pushes the old one off.': 'La nuova pagina spinge fuori quella vecchia.',
@@ -2182,7 +2185,7 @@ export default {
   'Appears row by row, as if woven.': 'Compare riga per riga, come tessuto.',
   'Row height': 'Altezza riga',
   'Slides in leaning, then kicks level.': 'Entra inclinato, poi si raddrizza di scatto.',
-  'A divider sweeps across to show the picture after.':
+  'A divider sweeps across to show the image after.':
     'Un divisore attraversa l’immagine per mostrare il «dopo».',
   'Stops at': 'Si ferma a',
   'Handle color': 'Colore della maniglia',
@@ -2318,7 +2321,7 @@ export default {
   'Sprayed on, as with a spray can.': 'Spruzzato, come con una bomboletta.',
   Stencil: 'Stencil',
   'Pixel resolve': 'Risoluzione dei pixel',
-  'Blocky pixels halve in size until the picture is sharp.':
+  'Blocky pixels halve in size until the image is sharp.':
     'I pixel grossi dimezzano di dimensione finché l’immagine è nitida.',
   'Start block': 'Blocco iniziale',
   Steps: 'Passaggi',
@@ -2338,7 +2341,7 @@ export default {
     'Strisce di colore separate saltano, poi si fissano al loro posto.',
   Slices: 'Strisce',
   'CRT on': 'Accensione CRT',
-  'Switches on like an old screen: a line opens to the picture.':
+  'Switches on like an old screen: a line opens to the image.':
     'Si accende come un vecchio schermo: una linea si apre sull’immagine.',
   Scanlines: 'Linee di scansione',
   'Smear in': 'Entrata con scia',
@@ -2450,7 +2453,7 @@ export default {
   Original: 'Originale',
   'Focal point': 'Punto focale',
   'Set focal point': 'Imposta punto focale',
-  'Click the picture where its subject is':
+  'Click the image where its subject is':
     'Fai clic sull’immagine nel punto in cui si trova il soggetto',
   'Sticky call to action': 'Invito all’azione fisso',
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
@@ -2511,18 +2514,18 @@ export default {
   'Send to AI': "Invia all'AI",
   'Sent. Ask {name} to check your annotations.':
     'Inviato. Chiedi a {name} di controllare le tue annotazioni.',
-  'The annotated picture could not be made. Try again.':
+  'The annotated image could not be made. Try again.':
     "Impossibile creare l'immagine annotata. Riprova.",
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Annotazioni sulla pagina {page}: segni {marks}, segnaposti {pins}',
   'Too many marks to send. Remove some and try again.':
     'Troppi segni da inviare. Rimuovine alcuni e riprova.',
-  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+  'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
     'Il modello nelle tue impostazioni AI non sa leggere le immagini: riceve i tuoi segni e le tue note solo come testo.',
   'Measured text': 'Testo misurato',
-  'Found {count} pictures': '{count} immagini trovate',
-  'Replaced a picture': 'Un’immagine sostituita',
-  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+  'Found {count} images': '{count} immagini trovate',
+  'Replaced an image': 'Un’immagine sostituita',
+  'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Fai clic sull’immagine nel punto in cui si trova il soggetto, oppure sposta il punto con i tasti freccia e premi Invio',
   'Copy error details': 'Copia dettagli dell’errore',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
@@ -2568,6 +2571,6 @@ export default {
   'Slides with their notes': 'Diapositive con le relative note',
   Word: 'Word',
   'Editable document (.docx)': 'Documento modificabile (.docx)',
-  'Edit picture in a new tab': 'Modifica immagine in una nuova scheda',
+  'Edit image in a new tab': 'Modifica immagine in una nuova scheda',
   'Edit in the Music editor': 'Modifica nell’editor musicale',
 } satisfies Record<MessageKey, string>

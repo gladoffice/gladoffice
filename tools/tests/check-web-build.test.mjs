@@ -6,6 +6,7 @@ import test from 'node:test'
 import {
   checkModuleGraph,
   codeConvertErrors,
+  unknownFileErrors,
   converterErrors,
   DOCS_FIRST_OPEN_BROTLI,
   fontStylesheetErrors,
@@ -21,6 +22,7 @@ import {
   pictureLazyErrors,
   slidesConversionErrors,
   pdfPictureDecoderErrors,
+  pictureBatchErrors,
   pictureFirstOpen,
   pictureEditorChecks,
   PICTURE_FIRST_OPEN_BROTLI,
@@ -1048,6 +1050,11 @@ const viewerReport = () => ({
     'assets/viewer-agent.js': ['/r/packages/viewer-kit/src/agent.ts'],
     'assets/archive-reader.js': ['/r/packages/viewer-archive/src/reader.ts'],
     'assets/ebook-reader.js': ['/r/packages/ebook/src/reader.ts'],
+    'assets/sanitize.js': [
+      '/r/packages/viewer-email/src/message.ts',
+      '/r/packages/viewer-email/src/sanitize.ts',
+    ],
+    'assets/lezer.js': ['/r/node_modules/@lezer/highlight/dist/index.js'],
   },
   sizes: [
     { file: 'assets/kit.js', brotli: 8 * 1024 },
@@ -1108,9 +1115,12 @@ test("a viewer's lazy parts stay out of its first open", () => {
     ['video', 'assets/viewer-agent.js', /viewer-kit\/src\/agent\.ts/],
     ['archive', 'assets/archive-reader.js', /viewer-archive\/src\/reader\.ts/],
     ['ebook', 'assets/ebook-reader.js', /ebook\/src\/reader\.ts/],
+    // the sanitizer only for an HTML body, the highlighter only with a parser
+    ['email', 'assets/sanitize.js', /viewer-email\/src\/sanitize\.ts/],
+    ['notebook', 'assets/lezer.js', /@lezer\/highlight/],
   ]) {
     const broken = viewerReport()
-    broken.firstOpen[kind].push(file)
+    ;(broken.firstOpen[kind] ??= ['assets/kit.js']).push(file)
     assert.match(
       viewerChecks(broken).errors.join('\n'),
       new RegExp(`loaded on use entered ${kind}'s first open: .*${found.source}`),
@@ -1262,7 +1272,10 @@ test("Code & Text's conversions and the YAML and TOML libraries load only on a S
     initialJavaScript: [{ file: 'assets/index.js' }],
     modules: {
       'assets/index.js': ['/r/apps/web/src/main.ts'],
-      'assets/code.js': ['/r/apps/code/src/mount.svelte.ts', '/r/node_modules/@lezer/yaml/dist/index.js'],
+      'assets/code.js': [
+        '/r/apps/code/src/mount.svelte.ts',
+        '/r/node_modules/@lezer/yaml/dist/index.js',
+      ],
       'assets/data.js': ['/r/apps/code/src/convert/data.ts', '/r/apps/code/src/convert/xml.ts'],
       'assets/yaml.js': ['/r/node_modules/yaml/browser/dist/index.js'],
       'assets/toml.js': ['/r/node_modules/smol-toml/dist/index.js'],
@@ -1279,10 +1292,40 @@ test("Code & Text's conversions and the YAML and TOML libraries load only on a S
   assert.match(errors, /initial shell: .*smol-toml/)
 })
 
+test('the magic table, legacy text and unknown-file routing load only for a file its name does not place', () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    modules: {
+      'assets/index.js': ['/r/apps/web/src/main.ts', '/r/packages/platform/src/text.ts'],
+      'assets/hex.js': ['/r/packages/viewer-hex/src/index.ts'],
+      'assets/magic.js': ['/r/packages/platform/src/magic.ts'],
+      'assets/unknown-file.js': ['/r/apps/web/src/unknown-file.ts'],
+      'assets/text-legacy.js': ['/r/packages/platform/src/text-legacy.ts'],
+      'assets/code.js': ['/r/apps/code/src/mount.svelte.ts'],
+    },
+    // the hex viewer names the type with the magic table: its own code
+    firstOpen: { hex: ['assets/hex.js', 'assets/magic.js'], code: ['assets/code.js'] },
+  }
+  assert.deepEqual(unknownFileErrors(report), [])
+  report.firstOpen.code.push('assets/text-legacy.js', 'assets/magic.js')
+  report.firstOpen.docs = ['assets/unknown-file.js']
+  report.initialJavaScript.push({ file: 'assets/magic.js' })
+  const errors = unknownFileErrors(report).join('\n')
+  assert.match(errors, /legacy text reader entered the code first open: .*text-legacy\.ts/)
+  assert.match(errors, /magic-byte table entered the code first open: .*magic\.ts/)
+  assert.match(errors, /magic-byte table entered the initial shell: .*magic\.ts/)
+  assert.match(errors, /unknown-file routing entered the docs first open: .*unknown-file\.ts/)
+  assert.doesNotMatch(errors, /hex first open/)
+})
+
 test("the picture decoder stays out of the PDF editor's first open", () => {
   const report = {
     modules: {
-      'assets/pdf.js': ['/repo/apps/pdf/src/web/index.ts'],
+      // PDFium is the PDF editor's own engine, although the picture editor also loads it
+      'assets/pdf.js': [
+        '/repo/apps/pdf/src/web/index.ts',
+        '/repo/node_modules/@embedpdf/pdfium/dist/index.browser.js',
+      ],
       'assets/codec.js': ['/repo/packages/picture-editor/src/codec.ts'],
       'worker:assets/formats.worker.js': [
         '/repo/packages/picture-editor/src/formats/formats.worker.ts',
@@ -1300,4 +1343,31 @@ test("the picture decoder stays out of the PDF editor's first open", () => {
     assert.ok(errors.length >= 1)
     assert.match(errors.join(), /PDF editor's first open: .*picture-editor\/src\//)
   }
+})
+
+test('the picture batch dialog loads only on Batch convert', () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    modules: {
+      'assets/index.js': ['/r/apps/web/src/main.ts'],
+      'assets/picture.js': ['/r/packages/picture-editor/src/shell.svelte.ts'],
+      'assets/viewers.js': ['/r/apps/web/src/components/ViewersPage.svelte'],
+      'assets/batch.js': [
+        '/r/packages/picture-editor/src/batch/BatchDialog.svelte',
+        '/r/packages/picture-editor/src/batch/batch.ts',
+      ],
+      'assets/batch-open.js': ['/r/packages/picture-editor/src/batch/open.ts'],
+    },
+    firstOpen: { picture: ['assets/picture.js'] },
+  }
+  assert.deepEqual(pictureBatchErrors(report, { opening: { picture: ['assets/picture.js'] } }), [])
+  const inPicture = pictureBatchErrors(report, {
+    opening: { picture: ['assets/picture.js', 'assets/batch.js'] },
+  })
+  assert.match(inPicture.join('\n'), /picture first open: .*src\/batch\/BatchDialog\.svelte/)
+  report.firstOpen.picture.push('assets/batch.js')
+  report.initialJavaScript.push({ file: 'assets/batch-open.js' })
+  const errors = pictureBatchErrors(report)
+  assert.equal(errors.length, 2)
+  assert.match(errors.join('\n'), /initial shell: .*src\/batch\/open\.ts/)
 })

@@ -197,8 +197,8 @@ export default {
   Website: 'Tapak web',
   App: 'Aplikasi',
   Pages: 'Halaman',
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
-    'Fail zip berisi fail HTML, gambar, token reka bentuk dan README — buka index.html, atau serahkan kepada pembangun atau ejen AI untuk dijadikan asas pembinaan.',
+  'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+    'Fail zip berisi fail HTML, imej, token reka bentuk dan README — buka index.html, atau serahkan kepada pembangun atau ejen AI untuk dijadikan asas pembinaan.',
   Quality: 'Kualiti',
   'Transparent background': 'Latar belakang lut sinar',
   'Exact layout': 'Susun atur tepat',
@@ -450,8 +450,8 @@ export default {
   'Zoom level': 'Tahap zum',
   'Fit width': 'Muat pada lebar',
   'Could not load template': 'Tidak dapat memuatkan templat',
-  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
-    '{count} gambar tidak dapat dimuat turun. Semak sambungan dan buka semula templat.',
+  'Images that could not be downloaded: {count}. Check your connection and open the template again.':
+    '{count} imej tidak dapat dimuat turun. Semak sambungan dan buka semula templat.',
   '{count} pages': '{count} halaman',
   'No templates available.': 'Tiada templat tersedia.',
   'Search templates': 'Cari templat',
@@ -732,7 +732,7 @@ export default {
   'Click to add title': 'Klik untuk menambah tajuk',
   'Click to add subtitle': 'Klik untuk menambah subtajuk',
   'Click to add text': 'Klik untuk menambah teks',
-  'Paste as picture': 'Tampal sebagai gambar',
+  'Paste as image': 'Tampal sebagai imej',
   'Slide Sorter': 'Penyusun Slaid',
   Normal: 'Biasa',
   'Chart styles': 'Gaya carta',
@@ -826,6 +826,10 @@ export default {
   'Slides per page': 'Slaid setiap halaman',
   Current: 'Slaid semasa',
   'Page range': 'Julat halaman',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Masukkan nombor slaid dari 1 hingga {count}, contohnya 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Masukkan nombor halaman dari 1 hingga {count}, contohnya 1-3, 5',
   Paper: 'Kertas',
   Letter: 'Letter',
   'Black and white': 'Hitam putih',
@@ -835,17 +839,16 @@ export default {
     'Untuk menyimpan PDF dengan teks sebenar, pilih “Simpan sebagai PDF” sebagai pencetak.',
   // ── format background
   'Format background': 'Format latar belakang',
-  Picture: 'Imej',
-  'Insert picture': 'Sisip imej',
-  'Remove picture': 'Alih keluar imej',
-  'Background picture': 'Imej latar belakang',
+  'Insert image': 'Sisip imej',
+  'Remove image': 'Alih keluar imej',
+  'Background image': 'Imej latar belakang',
   Stretch: 'Regang',
   Tile: 'Jubin',
   Transparency: 'Kelutsinaran',
   'Hide background graphics': 'Sembunyikan grafik latar belakang',
   'Reset background': 'Tetapkan semula latar belakang',
   'Background applied to all pages': 'Latar belakang digunakan pada semua halaman',
-  'That file is not a picture': 'Fail itu bukan imej',
+  'That file is not an image': 'Fail itu bukan imej',
   // ── paragraph
   'Decrease list level': 'Kurangkan aras senarai',
   'Increase list level': 'Tambah aras senarai',
@@ -880,7 +883,7 @@ export default {
   'Resume timer': 'Sambung semula pemasa',
   Time: 'Masa',
   // ── context menus
-  'Save as picture…': 'Simpan sebagai Gambar…',
+  'Save as image…': 'Simpan sebagai imej…',
   'Press {key} to paste': 'Tekan {key} untuk menampal',
   // ── slide master
   'Slide Master': 'Induk Slaid',
@@ -1072,7 +1075,7 @@ export default {
   Recording: 'Merakam',
   'Stop recording': 'Henti rakaman',
   'Remove background': 'Alih keluar latar belakang',
-  'Edit picture': 'Sunting imej',
+  'Edit image': 'Sunting imej',
   SmartArt: 'SmartArt',
   'Vertical List': 'Senarai Menegak',
   'Basic Process': 'Proses Asas',
@@ -1119,7 +1122,7 @@ export default {
   'By paragraph': 'Mengikut perenggan',
   'Paste: keep source formatting': 'Tampal: kekalkan pemformatan sumber',
   'Format background…': 'Format latar belakang…',
-  'Change background picture…': 'Tukar imej latar belakang…',
+  'Change background image…': 'Tukar imej latar belakang…',
   'Text box options': 'Pilihan kotak teks',
   Autofit: 'Muat automatik',
   'Do not Autofit': 'Jangan muat automatik',
@@ -1176,7 +1179,7 @@ export default {
   'Dark variation': 'Variasi gelap',
   down: 'ke bawah',
   up: 'ke atas',
-  'Picture or texture fill': 'Isian imej atau tekstur',
+  'Image or texture fill': 'Isian imej atau tekstur',
   'Shape styles': 'Gaya bentuk',
   'Colored outline': 'Garis luar berwarna',
   'Colored fill': 'Isian berwarna',
@@ -1470,7 +1473,7 @@ export default {
   // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'Dieksport. Tidak dibenamkan, jadi peranti lain mungkin memaparkan fon lain: {fonts}',
-  'Exported. Text in {fonts} is part of the page picture, not selectable text':
+  'Exported. Text in {fonts} is part of the page image, not selectable text':
     'Dieksport. Teks dalam {fonts} ialah sebahagian daripada imej halaman, bukan teks yang boleh dipilih',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}':
@@ -1487,15 +1490,15 @@ export default {
   'Replaces every slide': 'Menggantikan semua slaid',
   'Template applied. Moved to the notes: {count}.':
     'Templat digunakan. Dialihkan ke nota: {count}.',
-  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+  'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'Templat digunakan. Imej atau objek tanpa bingkai, dikekalkan pada saiznya: {count}.',
-  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
     'Templat digunakan. Dialihkan ke nota: {notes}. Imej atau objek dikekalkan pada saiznya: {placed}.',
   'Apply to every page': 'Gunakan pada semua halaman',
   'Apply to this page': 'Gunakan pada halaman ini',
   'Template applied. Text with no place in it is on new pages: {count}.':
     'Templat digunakan. Teks yang tiada tempat dalam templat berada pada halaman baharu: {count}.',
-  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.':
     'Templat digunakan. Teks yang tiada tempat dalam templat berada pada halaman baharu: {pages}. Imej atau objek dikekalkan pada saiznya: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'Warna tema',
@@ -1589,8 +1592,8 @@ export default {
   'Styles for you': 'Gaya untuk anda',
   'Which do you like more?': 'Yang manakah lebih anda sukai?',
   'Round {n}': 'Pusingan {n}',
-  'The first picture': 'Imej pertama',
-  'The second picture': 'Imej kedua',
+  'The first image': 'Imej pertama',
+  'The second image': 'Imej kedua',
   'Start again': 'Mula semula',
   'Back to the template’s design': 'Kembali ke reka bentuk templat',
   'Another template’s layout; your content stays.':
@@ -1600,7 +1603,7 @@ export default {
   'The design could not be changed.': 'Reka bentuk tidak dapat diubah.',
   'Reset design': 'Tetapkan semula reka bentuk',
   Suggested: 'Disyorkan',
-  'Suggested pictures could not be loaded.': 'Imej yang disyorkan tidak dapat dimuatkan.',
+  'Suggested images could not be loaded.': 'Imej yang disyorkan tidak dapat dimuatkan.',
   Looks: 'Ciri visual',
   'Search looks': 'Cari ciri visual',
   'Loading looks…': 'Memuatkan ciri visual…',
@@ -1809,7 +1812,7 @@ export default {
   'Drawings per second': 'Lukisan sesaat',
   Drawings: 'Bilangan lukisan',
   'Ken Burns': 'Ken Burns',
-  'Slowly pushes in and pans across a picture.':
+  'Slowly pushes in and pans across an image.':
     'Perlahan-lahan menghampiri dan menyorot merentasi imej.',
   Falling: 'Berguguran',
   'Snow, petals, leaves or bubbles drift across it.':
@@ -1878,7 +1881,7 @@ export default {
   'Grid columns': 'Lajur grid',
   'Its columns rise into place one after another.': 'Lajurnya naik ke tempatnya satu demi satu.',
   Parts: 'Bahagian',
-  'The parts of a picture or group appear one by one.':
+  'The parts of an image or group appear one by one.':
     'Bahagian imej atau kumpulan muncul satu demi satu.',
   'Each part': 'Setiap bahagian',
   Fan: 'Kipas',
@@ -1931,7 +1934,7 @@ export default {
   Speed: 'Kelajuan',
   Gap: 'Jarak',
   'Deep fry': 'Deep fry',
-  'Colors pulse and the picture jitters.': 'Warna berdenyut dan imej bergetar.',
+  'Colors pulse and the image jitters.': 'Warna berdenyut dan imej bergetar.',
   Blink: 'Kerdip',
   'Blinks on and off, as on old web pages.':
     'Berkelip hidup dan mati, seperti pada halaman web lama.',
@@ -1965,7 +1968,7 @@ export default {
   'Rises and casts a deeper shadow under the pointer.':
     'Terangkat dan menghasilkan bayang lebih dalam di bawah penuding.',
   'Zoom in frame': 'Zum dalam bingkai',
-  'The picture grows a little inside its frame.': 'Imej membesar sedikit di dalam bingkainya.',
+  'The image grows a little inside its frame.': 'Imej membesar sedikit di dalam bingkainya.',
   Fill: 'Isian',
   'Fills with color from the side the pointer comes in.': 'Terisi warna dari sisi penuding masuk.',
   'An underline draws under a link.': 'Garis bawah dilukis di bawah pautan.',
@@ -1982,7 +1985,7 @@ export default {
   'Pull out': 'Tarik keluar',
   'The camera starts close and pulls back.': 'Kamera bermula dari dekat lalu menjauh.',
   '2.5D parallax': 'Paralaks 2.5D',
-  'Only the pictures move, cut-outs apart from their ground.':
+  'Only the images move, cut-outs apart from their ground.':
     'Hanya imej yang bergerak, keratan terpisah daripada latarnya.',
   'The new page fades in.': 'Halaman baharu muncul beransur-ansur.',
   'The new page pushes the old one off.': 'Halaman baharu menolak halaman lama keluar.',
@@ -2173,8 +2176,8 @@ export default {
   'Row height': 'Tinggi baris',
   'Slides in leaning, then kicks level.':
     'Meluncur masuk dalam keadaan condong, kemudian ditendang lurus.',
-  'A divider sweeps across to show the picture after.':
-    'Pembahagi menyapu melintas untuk menunjukkan gambar selepas.',
+  'A divider sweeps across to show the image after.':
+    'Pembahagi menyapu melintas untuk menunjukkan imej selepas.',
   'Stops at': 'Berhenti pada',
   'Handle color': 'Warna pemegang',
   'Swings from its pivot and slowly comes to rest.':
@@ -2309,8 +2312,8 @@ export default {
   'Sprayed on, as with a spray can.': 'Disembur seperti menggunakan tin semburan.',
   Stencil: 'Stensil',
   'Pixel resolve': 'Piksel menjadi tajam',
-  'Blocky pixels halve in size until the picture is sharp.':
-    'Piksel berblok mengecil separuh demi separuh sehingga gambar menjadi tajam.',
+  'Blocky pixels halve in size until the image is sharp.':
+    'Piksel berblok mengecil separuh demi separuh sehingga imej menjadi tajam.',
   'Start block': 'Blok permulaan',
   Steps: 'Langkah',
   'Key block': 'Blok utama',
@@ -2328,8 +2331,8 @@ export default {
     'Kepingan warna terpisah melompat, kemudian terkunci di tempatnya.',
   Slices: 'Bilangan kepingan',
   'CRT on': 'CRT hidup',
-  'Switches on like an old screen: a line opens to the picture.':
-    'Hidup seperti skrin lama: satu garisan terbuka menjadi gambar.',
+  'Switches on like an old screen: a line opens to the image.':
+    'Hidup seperti skrin lama: satu garisan terbuka menjadi imej.',
   Scanlines: 'Garis imbasan',
   'Smear in': 'Jejak masuk',
   'Flies in fast with a smear and a tiny overshoot.':
@@ -2440,7 +2443,7 @@ export default {
   Original: 'Asal',
   'Focal point': 'Titik fokus',
   'Set focal point': 'Tetapkan titik fokus',
-  'Click the picture where its subject is': 'Klik pada subjek dalam gambar',
+  'Click the image where its subject is': 'Klik pada subjek dalam imej',
   'Sticky call to action': 'Seruan tindakan tetap',
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Komputer riba',
@@ -2500,19 +2503,19 @@ export default {
   'Send to {name}': 'Hantar kepada {name}',
   'Send to AI': 'Hantar kepada AI',
   'Sent. Ask {name} to check your annotations.': 'Dihantar. Minta {name} menyemak anotasi anda.',
-  'The annotated picture could not be made. Try again.':
-    'Gambar beranotasi tidak dapat dihasilkan. Cuba lagi.',
+  'The annotated image could not be made. Try again.':
+    'Imej beranotasi tidak dapat dihasilkan. Cuba lagi.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Anotasi pada halaman {page}: {marks} tanda, {pins} pin',
   'Too many marks to send. Remove some and try again.':
     'Terlalu banyak tanda untuk dihantar. Padam sebahagiannya dan cuba lagi.',
-  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
-    'Model dalam Tetapan AI anda tidak boleh membaca gambar: ia hanya menerima tanda dan nota anda sebagai teks.',
+  'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
+    'Model dalam Tetapan AI anda tidak boleh membaca imej: ia hanya menerima tanda dan nota anda sebagai teks.',
   'Measured text': 'Teks telah diukur',
-  'Found {count} pictures': '{count} gambar ditemui',
-  'Replaced a picture': 'Satu gambar telah diganti',
-  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
-    'Klik pada subjek dalam gambar, atau gerakkan titik dengan kekunci anak panah dan tekan Enter',
+  'Found {count} images': '{count} imej ditemui',
+  'Replaced an image': 'Satu imej telah diganti',
+  'Click the image where its subject is, or move the point with the arrow keys and press Enter':
+    'Klik pada subjek dalam imej, atau gerakkan titik dengan kekunci anak panah dan tekan Enter',
   'Copy error details': 'Salin butiran ralat',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'Fail ini tidak dapat dibuka: salah satu bahagiannya melebihi {limit} MB.',
@@ -2557,6 +2560,6 @@ export default {
   'Slides with their notes': 'Slaid beserta nota',
   Word: 'Word',
   'Editable document (.docx)': 'Dokumen boleh diedit (.docx)',
-  'Edit picture in a new tab': 'Sunting imej dalam tab baharu',
+  'Edit image in a new tab': 'Sunting imej dalam tab baharu',
   'Edit in the Music editor': 'Sunting dalam editor muzik',
 } satisfies Record<MessageKey, string>

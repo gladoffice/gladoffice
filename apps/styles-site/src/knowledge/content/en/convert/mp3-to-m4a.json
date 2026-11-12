@@ -81,7 +81,7 @@
       ]
     },
     {
-      "text": "The ID3 tag and cover picture are not copied into the M4A.",
+      "text": "The ID3 tag and cover image are not copied into the M4A.",
       "src": [
         "apps/audio/src/encode/mp4-mux.ts",
         "apps/audio/src/decode.ts decodeAudio"

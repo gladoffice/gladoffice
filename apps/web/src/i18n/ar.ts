@@ -75,6 +75,7 @@ export default {
   description_viewers:
     'الكتب الإلكترونية والأرشيفات والخطوط والبريد الإلكتروني والتقاويم ودفاتر الملاحظات والفيديو والنماذج ثلاثية الأبعاد',
   backToHome: 'العودة إلى الرئيسية',
+  viewersBatchPictures: 'Batch convert pictures',
   musicLibrary: 'مكتبة الموسيقى',
   musicLibraryLoadFailed: 'تعذر تحميل مكتبة الموسيقى: {error}',
   untitled_docs: 'مستند بلا عنوان',
@@ -109,6 +110,9 @@ export default {
   saveFormatNoticeLossy:
     'يحتفظ هذا التنسيق بالنص والبنية الأساسية فقط. يُفقد التنسيق الآخر والتخطيط وبعض العناصر.',
   saveFormatNoticeConverter: 'يكتب محوّل المستندات هذا التنسيق. قد يتغيّر بعض التنسيق.',
+  saveFormatNoticeLossyPicture: 'يُفقد جزء من جودة الصورة في هذا التنسيق.',
+  saveFormatNoticeLossySound: 'يُفقد جزء من جودة الصوت في هذا التنسيق.',
+  saveFormatNoticeLossyVideo: 'يُفقد جزء من جودة الصورة والصوت في هذا التنسيق.',
   saveFormat_docx: 'مستند Word (.docx)',
   saveFormat_docm: 'مستند Word الممكّن بوحدات الماكرو (.docm)',
   saveFormat_dotx: 'قالب Word (.dotx)',
@@ -151,6 +155,7 @@ export default {
   saveFormat_mp3: 'صوت MP3 (.mp3)',
   saveFormat_m4a: 'صوت M4A، AAC (.m4a)',
   saveFormat_flac: 'صوت FLAC بلا فقدان (.flac)',
+  saveFormat_flac24: 'صوت FLAC، 24 بت (.flac)',
   saveFormat_ogg: 'صوت Ogg Opus (.ogg)',
   aiDialogTitle: 'ذكاء اصطناعي بمفتاحك الخاص',
   closeAiSettings: 'إغلاق إعدادات الذكاء الاصطناعي',

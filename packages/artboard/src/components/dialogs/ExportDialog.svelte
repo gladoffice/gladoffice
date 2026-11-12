@@ -385,7 +385,7 @@
           onMissingFonts,
         })
         saved = await save(blob, `${name}.pdf`)
-        notice = 'Exported. Text in {fonts} is part of the page picture, not selectable text'
+        notice = 'Exported. Text in {fonts} is part of the page image, not selectable text'
       } else {
         const ext = format === 'jpeg' ? 'jpg' : 'png'
         const clear = transparent && format === 'png'
@@ -511,7 +511,7 @@
       </div>
       {#if htmlChoice === 'folder'}<p class="text-[11px] leading-relaxed text-ink-400">
           {t(
-            'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.',
+            'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.',
           )}
         </p>{/if}
       {#if config.askAi && config.onOpenCode && (kind === 'site' || kind === 'app')}
@@ -688,19 +688,12 @@
   {#if frames}
     <!-- a video in the making: frames done of all, and Cancel -->
     <div class="mt-4 space-y-2" data-video-progress>
-      <div
-        class="h-2 w-full overflow-hidden rounded-full bg-ink-100"
-        role="progressbar"
+      <progress
+        class="video-progress h-2 w-full overflow-hidden rounded-full bg-ink-100"
         aria-label={t('Exporting…')}
-        aria-valuemin={0}
-        aria-valuemax={frames.total}
-        aria-valuenow={frames.done}
-      >
-        <div
-          class="h-full rounded-full bg-brand-600 transition-[width]"
-          style:width="{frames.total ? (frames.done / frames.total) * 100 : 0}%"
-        ></div>
-      </div>
+        max={frames.total || 1}
+        value={frames.done}
+      ></progress>
       <div class="{ROW} gap-3">
         <span class="text-xs text-ink-600">
           {frames.realtime
@@ -753,3 +746,30 @@
     </button>
   {/if}
 </Modal>
+
+<style>
+  /* the video's native progress bar, drawn in the editor's tokens */
+  .video-progress {
+    display: block;
+    border: 0;
+    appearance: none;
+    color: var(--color-brand-600);
+  }
+  .video-progress::-webkit-progress-bar {
+    background: var(--color-ink-100);
+  }
+  .video-progress::-webkit-progress-value {
+    border-radius: 9999px;
+    background: var(--color-brand-600);
+    transition: inline-size 0.15s;
+  }
+  .video-progress::-moz-progress-bar {
+    border-radius: 9999px;
+    background: var(--color-brand-600);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .video-progress::-webkit-progress-value {
+      transition: none;
+    }
+  }
+</style>

@@ -19,7 +19,9 @@
 
   /** the point the keyboard moves (fractions of the picture's box); null: not moved yet */
   let point = $state<{ x: number; y: number } | null>(null)
-  const ring = $derived(point ?? (img?.type === 'image' ? { x: img.cropX, y: img.cropY } : { x: 0.5, y: 0.5 }))
+  const ring = $derived(
+    point ?? (img?.type === 'image' ? { x: img.cropX, y: img.cropY } : { x: 0.5, y: 0.5 }),
+  )
   let el = $state<HTMLElement | null>(null)
 
   // the picker takes the focus while it is open and gives it back when it closes
@@ -37,7 +39,9 @@
 
   const onKeyDown = (e: KeyboardEvent) => {
     const d = e.shiftKey ? 0.01 : 0.05
-    const move = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[e.key]
+    const move = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[
+      e.key
+    ]
     if (move) {
       e.preventDefault()
       e.stopPropagation()
@@ -78,8 +82,10 @@
     role="button"
     tabindex="0"
     data-focal-picker
-    title={t('Click the picture where its subject is')}
-    aria-label={t('Click the picture where its subject is, or move the point with the arrow keys and press Enter')}
+    title={t('Click the image where its subject is')}
+    aria-label={t(
+      'Click the image where its subject is, or move the point with the arrow keys and press Enter',
+    )}
     style:left="{place.x}px"
     style:top="{place.y}px"
     style:width="{place.width}px"

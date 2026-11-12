@@ -12,14 +12,17 @@ test.beforeEach(async ({ page }) => {
 
 test('a picture saves as ICO and BMP', async ({ page }, testInfo) => {
   await page.goto('/#/new/picture')
-  await editor(page, 'picture')
+  const root = await editor(page, 'picture')
+  await expect(root.getByText('1200 × 800 px')).toBeVisible()
   const ico = await saveDownload(page, testInfo, 'Untitled.ico', 'ico')
   // an icon directory with four pictures: 16, 32, 48 and 256 (written as 0), each a PNG
   expect([...ico.bytes.subarray(0, 6)]).toEqual([0, 0, 1, 0, 4, 0])
   expect([0, 1, 2, 3].map((i) => ico.bytes[6 + i * 16])).toEqual([16, 32, 48, 0])
   const first = ico.bytes.readUInt32LE(6 + 12)
   expect([...ico.bytes.subarray(first, first + 4)]).toEqual([0x89, 0x50, 0x4e, 0x47])
-  await editor(page, 'picture')
+  // an export: the tab keeps the whole picture and its name (docs/spec/picture-editor.md, ICO out)
+  await expect(root.getByText('1200 × 800 px')).toBeVisible()
+  await expect(page.locator('.tab[aria-selected="true"]')).not.toContainText('.ico')
   const bmp = await saveDownload(page, testInfo, 'Untitled.bmp', 'bmp')
   expect(bmp.bytes.subarray(0, 2).toString('latin1')).toBe('BM')
   // 32 bits a pixel, 1200 × 800

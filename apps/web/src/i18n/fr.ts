@@ -76,6 +76,7 @@ export default {
   description_viewers:
     'Livres numériques, archives, polices, e-mails, calendriers, notebooks, vidéos et modèles 3D',
   backToHome: 'Retour à l’accueil',
+  viewersBatchPictures: 'Batch convert pictures',
   musicLibrary: 'Bibliothèque musicale',
   musicLibraryLoadFailed: 'Impossible de charger la bibliothèque musicale : {error}',
   untitled_docs: 'Document sans titre',
@@ -114,6 +115,10 @@ export default {
     'Ce format conserve uniquement le texte et la structure de base. Les autres mises en forme, la mise en page et certains objets sont perdus.',
   saveFormatNoticeConverter:
     'Le convertisseur de documents écrit ce format. Une partie de la mise en forme peut changer.',
+  saveFormatNoticeLossyPicture: 'Une partie de la qualité de l’image est perdue dans ce format.',
+  saveFormatNoticeLossySound: 'Une partie de la qualité du son est perdue dans ce format.',
+  saveFormatNoticeLossyVideo:
+    'Une partie de la qualité de l’image et du son est perdue dans ce format.',
   saveFormat_docx: 'Document Word (.docx)',
   saveFormat_docm: 'Document Word prenant en charge les macros (.docm)',
   saveFormat_dotx: 'Modèle Word (.dotx)',
@@ -156,6 +161,7 @@ export default {
   saveFormat_mp3: 'Audio MP3 (.mp3)',
   saveFormat_m4a: 'Audio M4A, AAC (.m4a)',
   saveFormat_flac: 'Audio FLAC, sans perte (.flac)',
+  saveFormat_flac24: 'Audio FLAC, 24 bits (.flac)',
   saveFormat_ogg: 'Audio Ogg Opus (.ogg)',
   aiDialogTitle: 'IA avec votre propre clé',
   closeAiSettings: 'Fermer les paramètres de l’IA',

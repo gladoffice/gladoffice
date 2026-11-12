@@ -63,7 +63,7 @@
       ]
     },
     {
-      "text": "The page's background and every picture and shape, as the canvas draws them.",
+      "text": "The page's background and every image and shape, as the canvas draws them.",
       "src": [
         "packages/artboard/src/export/rasterize.ts mountRenderedPage",
         "docs/spec/editors.md › Design › Exports"
@@ -72,14 +72,14 @@
   ],
   "changes": [
     {
-      "text": "Each page carries a picture of its design under the text; Quality 1x to 3x sets its resolution and the file size.",
+      "text": "Each page carries an image of its design under the text; Quality 1x to 3x sets its resolution and the file size.",
       "src": [
         "packages/artboard/src/export/pdf.ts scale",
         "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
       ]
     },
     {
-      "text": "Text in a font the PDF cannot embed, or covered by a later element, stays in the picture, and the notice names the font.",
+      "text": "Text in a font the PDF cannot embed, or covered by a later element, stays in the image, and the notice names the font.",
       "src": [
         "packages/artboard/src/export/pdf.ts exportPdf (covered text, onMissingFonts)"
       ]
@@ -111,7 +111,7 @@
   "faq": [
     {
       "q": "Is the text in the PDF selectable?",
-      "a": "Yes, for fonts the PDF can embed: the GladOffice fonts, device fonts you allowed and common Office fonts. Other text is part of the page picture.",
+      "a": "Yes, for fonts the PDF can embed: the GladOffice fonts, device fonts you allowed and common Office fonts. Other text is part of the page image.",
       "src": [
         "packages/artboard/src/export/pdf.ts (GladOffice fonts and granted device fonts, metric-compatible faces of Office families)"
       ]
@@ -133,7 +133,7 @@
     },
     {
       "q": "How do I combine the PDF with other files?",
-      "a": "Open it in the [PDF app](apps/pdf) and use Combine files to add more PDFs, pictures or Office files.",
+      "a": "Open it in the [PDF app](apps/pdf) and use Combine files to add more PDFs, images or Office files.",
       "src": [
         "docs/spec/editors.md › PDF ribbon and adding pages › Add files dialog"
       ]

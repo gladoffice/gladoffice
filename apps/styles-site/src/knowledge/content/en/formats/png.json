@@ -1,9 +1,9 @@
 {
   "title": "PNG file: what it is and how to open or convert it | GladOffice",
-  "description": "PNG is a lossless picture format with transparency. Learn what it keeps, when to use it instead of JPG, and edit or convert PNG free in your browser.",
+  "description": "PNG is a lossless image format with transparency. Learn what it keeps, when to use it instead of JPG, and edit or convert PNG free in your browser.",
   "h1": "PNG",
   "name": "Portable Network Graphics",
-  "lead": "PNG stores a picture without losing any detail and can keep transparent areas. It suits screenshots, logos, diagrams and anything with sharp edges or text.",
+  "lead": "PNG stores an image without losing any detail and can keep transparent areas. It suits screenshots, logos, diagrams and anything with sharp edges or text.",
   "facts": [
     {
       "label": "Extension",
@@ -35,7 +35,7 @@
     },
     {
       "label": "Kind of file",
-      "value": "Lossless raster picture, compressed with DEFLATE",
+      "value": "Lossless raster image, compressed with DEFLATE",
       "src": [
         "general: PNG specification, W3C"
       ]
@@ -81,7 +81,7 @@
           ]
         },
         {
-          "text": "Animated PNG (APNG) adds frames in extra chunks; programs that do not know them show the first picture.",
+          "text": "Animated PNG (APNG) adds frames in extra chunks; programs that do not know them show the first image.",
           "src": [
             "general: APNG, W3C PNG specification third edition"
           ]
@@ -91,22 +91,24 @@
     {
       "h2": "What the Image app does with PNG",
       "paragraphs": [
-        "The Image app opens PNG with the browser's own decoder and saves PNG without loss, transparency included. A new picture is saved as PNG unless you choose another format, and BMP, ICO and HEIC files are saved as PNG too.",
-        "The editor works at 8 bits a channel, so a 16-bit PNG opens at 8 bits. An animated PNG opens as its first picture. Text chunks and colour profiles are not written when you save a changed picture. Pictures larger than 4096 px on the longer side are scaled down when they open."
+        "The Image app opens PNG with the browser's own decoder and saves PNG without loss, transparency included. A new image is saved as PNG unless you choose another format, and SVG, HEIC, JPEG XL and camera RAW files, which the Image app opens but does not write, are saved as PNG too.",
+        "The editor works at 8 bits a channel, so a 16-bit PNG opens at 8 bits. An animated PNG opens as its first image. Text chunks and colour profiles are not written when you save a changed image. Images larger than 4096 px on the longer side are scaled down when they open."
       ],
       "src": [
         "packages/picture-editor/src/codec.ts encode decode",
         "packages/picture-editor/src/shell.svelte.ts mountEditor",
         "packages/picture-editor/src/pixels.ts Pixels",
         "packages/picture-editor/src/doc.ts MAX_SIDE",
-        "general: createImageBitmap takes the first frame of an animated image, HTML Living Standard"
+        "general: createImageBitmap takes the first frame of an animated image, HTML Living Standard",
+        "apps/web/src/file-kind.ts picture openOnly",
+        "packages/picture-editor/src/shell.svelte.ts SAVES"
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Opens and edits PNG with layers, and saves it without loss, transparency included. Saves a PNG as JPEG, WebP, AVIF, TIFF, PSD or GIF.",
+      "text": "Opens and edits PNG with layers, and saves it without loss, transparency included. Saves a PNG as JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
         "packages/picture-editor/src/shell.svelte.ts FORMATS",
@@ -143,7 +145,7 @@
         "cells": [
           "Lossy or lossless",
           "Yes, smooth",
-          "Pictures on web pages"
+          "Images on web pages"
         ]
       },
       {
@@ -162,7 +164,7 @@
   "faq": [
     {
       "q": "Does saving a PNG lose quality?",
-      "a": "No. PNG is lossless, so the Image app saves every pixel as it is. Only a picture larger than 4096 px is scaled down when it opens.",
+      "a": "No. PNG is lossless, so the Image app saves every pixel as it is. Only an image larger than 4096 px is scaled down when it opens.",
       "src": [
         "packages/picture-editor/src/codec.ts encode",
         "packages/picture-editor/src/doc.ts MAX_SIDE"
@@ -177,7 +179,7 @@
     },
     {
       "q": "What happens to transparency when I convert PNG to JPG?",
-      "a": "JPG has no transparency. The Image app puts the picture on white, so transparent areas become white. Save as WebP instead to keep them; see [PNG to WebP](convert/png-to-webp).",
+      "a": "JPG has no transparency. The Image app puts the image on white, so transparent areas become white. Save as WebP instead to keep them; see [PNG to WebP](convert/png-to-webp).",
       "src": [
         "packages/picture-editor/src/codec.ts encode",
         "docs/spec/picture-editor.md › Formats"
@@ -193,7 +195,7 @@
     },
     {
       "q": "Does the Image app keep animated PNG frames?",
-      "a": "No. An animated PNG opens as its first picture. To make an animation, save the layers as a GIF.",
+      "a": "No. An animated PNG opens as its first image. To make an animation, save the layers as a GIF.",
       "src": [
         "packages/picture-editor/src/codec.ts decode",
         "packages/picture-editor/src/formats/gif.ts encodeGif"

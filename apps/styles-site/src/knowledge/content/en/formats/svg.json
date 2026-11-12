@@ -3,7 +3,7 @@
   "description": "SVG is the web's vector image format, written as XML text. Edit its code with a live preview, turn it into PNG or JPG, or export designs as SVG, all offline.",
   "h1": "SVG",
   "name": "Scalable Vector Graphics",
-  "lead": "An SVG file describes a picture as shapes, paths and text in XML. It stays sharp at any size and every browser shows it.",
+  "lead": "An SVG file describes an image as shapes, paths and text in XML. It stays sharp at any size and every browser shows it.",
   "facts": [
     {
       "label": "Extension",
@@ -62,10 +62,11 @@
           ]
         },
         {
-          "text": "**Image** draws the SVG at its own size as a picture you can retouch. Save writes a PNG beside it, and Save As offers PNG, JPEG, WebP, AVIF, TIFF, PSD and GIF.",
+          "text": "**Image** draws the SVG at its own size as an image you can retouch. Save writes a PNG beside it, and Save As offers PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP and ICO.",
           "src": [
             "docs/spec/picture-editor.md › Formats",
-            "docs/spec/picture-editor.md (a BMP, ICO, SVG or HEIC saves as PNG beside it)"
+            "packages/picture-editor/src/shell.svelte.ts mountEditor name SAVES",
+            "packages/picture-editor/src/shell.svelte.ts FORMATS"
           ]
         },
         {
@@ -99,9 +100,10 @@
     },
     {
       "app": "image",
-      "text": "Draws the SVG as a picture to retouch and saves it as PNG, JPEG, WebP, AVIF, TIFF, PSD or GIF.",
+      "text": "Draws the SVG as an image to retouch and saves it as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
-        "docs/spec/picture-editor.md › Formats"
+        "docs/spec/picture-editor.md › Formats",
+        "packages/picture-editor/src/shell.svelte.ts FORMATS"
       ]
     }
   ],
@@ -153,7 +155,7 @@
   "faq": [
     {
       "q": "How do I convert an SVG to PNG?",
-      "a": "Open the SVG, choose File › Open with › Image, then File › Save As and pick PNG. The picture is drawn at the SVG's own size.",
+      "a": "Open the SVG, choose File › Open with › Image, then File › Save As and pick PNG. The image is drawn at the SVG's own size.",
       "src": [
         "docs/spec/editors.md › Code & Text › Editor choice",
         "docs/spec/picture-editor.md › Formats"
@@ -176,7 +178,7 @@
     },
     {
       "q": "Can I put an SVG into a design or a slide?",
-      "a": "Yes. Upload it as a picture. When the deck is exported to PowerPoint, the SVG goes with a PNG copy for programs that cannot draw SVG.",
+      "a": "Yes. Upload it as an image. When the deck is exported to PowerPoint, the SVG goes with a PNG copy for programs that cannot draw SVG.",
       "src": [
         "packages/artboard/src/components/panels/UploadsPanel.svelte accept image/*",
         "docs/spec/editors.md › Presentation › PPTX export (SVG rasterised by the browser, with the SVG itself beside it)"

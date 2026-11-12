@@ -5,7 +5,7 @@
  * itself, several as one zip. Paths are sanitized, so nothing lands outside the folder.
  */
 import type { OfficeFile } from '@gladoffice/platform'
-import { ArchiveError, safePath, type Archive, type Entry } from './archive'
+import { safePath, type Archive, type Entry } from './archive'
 
 /** the part of a directory handle extraction uses */
 export interface Folder {
@@ -29,33 +29,54 @@ export function folderPicker(): Picker | undefined {
 /** the files that may be unpacked */
 export const extractable = (entries: Entry[]) => entries.filter((e) => !e.dir && !e.blocked)
 
-/** writes each file under `folder` at its sanitized path */
+/** an entry's bytes, or null when it cannot be unpacked (blocked, unknown method, damaged) */
+async function bytesOf(entry: Entry): Promise<Uint8Array | null> {
+  if (entry.blocked) return null
+  try {
+    return await entry.read()
+  } catch {
+    return null
+  }
+}
+
+/**
+ * writes each file under `folder` at its sanitized path; an entry that cannot be unpacked
+ * is skipped and named in `skipped`, the rest are still written
+ */
 export async function extractTo(
   folder: Folder,
   entries: Entry[],
   onProgress?: (done: number, total: number) => void,
-): Promise<number> {
-  const files = extractable(entries)
+): Promise<{ written: number; skipped: string[] }> {
+  const files = entries.filter((e) => !e.dir)
+  const skipped: string[] = []
+  let written = 0
   let done = 0
   for (const entry of files) {
     const parts = safePath(entry.path)
     const name = parts.pop()
-    if (!name) continue
-    let dir = folder
-    for (const part of parts) dir = await dir.getDirectoryHandle(part, { create: true })
-    const writable = await (await dir.getFileHandle(name, { create: true })).createWritable()
-    await writable.write(await entry.read())
-    await writable.close()
-    done++
-    onProgress?.(done, files.length)
+    const bytes = name ? await bytesOf(entry) : null
+    if (name && bytes) {
+      let dir = folder
+      for (const part of parts) dir = await dir.getDirectoryHandle(part, { create: true })
+      const writable = await (await dir.getFileHandle(name, { create: true })).createWritable()
+      await writable.write(bytes)
+      await writable.close()
+      written++
+    } else if (name) skipped.push(entry.path)
+    onProgress?.(++done, files.length)
   }
-  return done
+  return { written, skipped }
 }
 
-/** a zip of the files (and folders), at their sanitized paths */
-export async function zipOf(entries: Entry[]): Promise<Uint8Array> {
+/**
+ * a zip of the files (and folders), at their sanitized paths; an entry that cannot be
+ * unpacked is left out and named in `skipped`
+ */
+export async function zipOf(entries: Entry[]): Promise<{ bytes: Uint8Array; skipped: string[] }> {
   const { zipSync } = await import('fflate')
   const tree: Record<string, Uint8Array | [Uint8Array, { mtime?: Date; level?: 0 }]> = {}
+  const skipped: string[] = []
   for (const entry of entries) {
     const path = safePath(entry.path).join('/')
     if (!path) continue
@@ -63,17 +84,24 @@ export async function zipOf(entries: Entry[]): Promise<Uint8Array> {
       tree[`${path}/`] = new Uint8Array(0)
       continue
     }
-    if (entry.blocked) throw new ArchiveError('tooLarge')
+    const bytes = await bytesOf(entry)
+    if (!bytes) {
+      skipped.push(entry.path)
+      continue
+    }
     const mtime =
       entry.modified && entry.modified.getFullYear() >= 1980 ? entry.modified : undefined
-    tree[path] = [await entry.read(), mtime ? { mtime } : {}]
+    tree[path] = [bytes, mtime ? { mtime } : {}]
   }
-  return zipSync(tree, { level: 6 })
+  return { bytes: zipSync(tree, { level: 6 }), skipped }
 }
 
 /** Save As ZIP: a zip stays as it is; any other archive is rewritten as one */
-export async function saveAsZip(archive: Archive, original: Uint8Array): Promise<Uint8Array> {
-  if (archive.format === 'zip') return original
+export async function saveAsZip(
+  archive: Archive,
+  original: Uint8Array,
+): Promise<{ bytes: Uint8Array; skipped: string[] }> {
+  if (archive.format === 'zip') return { bytes: original, skipped: [] }
   return zipOf(archive.entries)
 }
 
@@ -83,7 +111,7 @@ export function officeFile(name: string, bytes: Uint8Array, lastModified = Date.
     id: `archive-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     name,
     bytes,
-    mimeType: name.endsWith('.zip') ? 'application/zip' : 'application/octet-stream',
+    mimeType: /\.zip$/i.test(name) ? 'application/zip' : 'application/octet-stream',
     lastModified,
   }
 }

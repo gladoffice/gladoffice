@@ -14,6 +14,8 @@ const apps: ReturnType<typeof mount>[] = []
 afterEach(() => {
   for (const app of apps.splice(0)) void unmount(app)
   overlays.toast = null
+  overlays.dialog = null
+  vi.restoreAllMocks()
 })
 
 it("a toast's action button runs its action and closes the toast", () => {
@@ -92,4 +94,30 @@ it('a destructive choice that is not the default shows the danger colour without
     finishDialog(null)
     await applying
   }
+})
+
+it('a choice dialog is a native modal dialog, so it opens above an artboard modal and takes the input', () => {
+  const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
+  apps.push(mount(OverlayHost, { target: document.body }))
+  void choiceDialog({ title: 'Export', choices: [{ id: 'cancel', label: 'Cancel' }] })
+  flushSync()
+  const dialog = document.querySelector<HTMLDialogElement>('[role="alertdialog"]')!
+  expect(dialog.tagName).toBe('DIALOG')
+  expect(showModal).toHaveBeenCalledTimes(1)
+  // Escape arrives as the dialog's cancel event
+  const escape = new Event('cancel', { cancelable: true })
+  dialog.dispatchEvent(escape)
+  expect(escape.defaultPrevented).toBe(true)
+  flushSync()
+  expect(overlays.dialog).toBeNull()
+})
+
+it('a toast shows in the top layer, so it stays visible over an artboard modal', () => {
+  const showPopover = vi.spyOn(HTMLElement.prototype, 'showPopover')
+  apps.push(mount(OverlayHost, { target: document.body }))
+  toast('Exported')
+  flushSync()
+  const status = document.querySelector<HTMLElement>('[role="status"]')!
+  expect(status.getAttribute('popover')).toBe('manual')
+  expect(showPopover).toHaveBeenCalledTimes(1)
 })

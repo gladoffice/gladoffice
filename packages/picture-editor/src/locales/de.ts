@@ -32,7 +32,8 @@ export default {
   selectRect: 'Rechteckauswahl',
   lasso: 'Lasso',
   selectHint: 'Umschalt fügt zur Auswahl hinzu, Alt zieht ab',
-  patchSourceHint: 'Kreise ein, was entfernt werden soll, oder nutze die Auswahl, und ziehe sie dann auf den Bereich, der kopiert werden soll',
+  patchSourceHint:
+    'Kreise ein, was entfernt werden soll, oder nutze die Auswahl, und ziehe sie dann auf den Bereich, der kopiert werden soll',
   contentAwareFill: 'Inhaltsbasiert füllen',
   patching: 'Wird gefüllt…',
   patchFailed: 'Der Bereich konnte nicht gefüllt werden.',
@@ -111,7 +112,8 @@ export default {
   lassoPolygon: 'Polygon-Lasso',
   lassoMagnetic: 'Magnetisches Lasso',
   polygonHint: 'Klicken, um Ecken zu setzen; Doppelklick oder Eingabetaste schließt',
-  magneticHint: 'Klicken zum Starten, an der Kante entlangfahren; Doppelklick oder Eingabetaste schließt',
+  magneticHint:
+    'Klicken zum Starten, an der Kante entlangfahren; Doppelklick oder Eingabetaste schließt',
   width: 'Breite',
   contrast: 'Kontrast',
   frequency: 'Frequenz',
@@ -246,7 +248,8 @@ export default {
   enableMask: 'Maske aktivieren',
   layerMask: 'Ebenenmaske',
   layerPixels: 'Ebenenpixel',
-  maskThumbHint: 'Klicken, um auf der Maske zu malen. Umschalt+Klick schaltet sie aus oder ein, Alt+Klick zeigt nur sie an, Strg+Klick wählt sie aus.',
+  maskThumbHint:
+    'Klicken, um auf der Maske zu malen. Umschalt+Klick schaltet sie aus oder ein, Alt+Klick zeigt nur sie an, Strg+Klick wählt sie aus.',
   groupLayers: 'Ebenen gruppieren',
   ungroupLayers: 'Gruppierung aufheben',
   groupName: 'Gruppe {n}',
@@ -262,7 +265,8 @@ export default {
   makeSelection: 'Auswahl erstellen',
   fillPath: 'Pfad füllen',
   strokePath: 'Pfad nachzeichnen',
-  penHint: 'Klicken, um Punkte zu setzen; ziehen für weiche Punkte; zum Schließen auf den ersten Punkt klicken',
+  penHint:
+    'Klicken, um Punkte zu setzen; ziehen für weiche Punkte; zum Schließen auf den ersten Punkt klicken',
   selectSubjectBusy: 'Motiv wird gesucht…',
   selectSubjectFailed: 'Das Motiv konnte nicht gefunden werden.',
   // warps
@@ -334,4 +338,19 @@ export default {
   jxlUnsupported: 'Dieser Browser kann JPEG-XL-Bilder nicht öffnen. Öffne das Bild in Safari.',
   rawPreview: 'Dies ist das Vorschaubild der Kamera, nicht die vollständigen RAW-Daten.',
   rawNoPreview: 'Diese Kamera-RAW-Datei enthält kein Vorschaubild zum Öffnen.',
+  // Batch convert (docs/spec/conversions.md, 4)
+  batchConvert: 'Batch convert',
+  batchAdd: 'Bilder hinzufügen',
+  batchRemove: 'Remove {name}',
+  batchFormat: 'Format',
+  batchKeep: 'Keep',
+  batchResize: 'Resize',
+  batchNone: 'None',
+  batchFit: 'Fit within',
+  batchRun: 'Convert',
+  batchProgress: '{current} of {total}',
+  batchSkipped: 'Skipped',
+  batchUnreadable: 'Diese Datei kann nicht als Bild gelesen werden.',
+  batchCanceled: 'Canceled',
+  batchFailed: 'Die Bilder konnten nicht exportiert werden: {error}',
 } satisfies Record<keyof typeof en, string>

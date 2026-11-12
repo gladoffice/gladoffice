@@ -119,10 +119,11 @@ LibreOffice do.
   they are and never run). Each editor's engine reads and writes them directly.
   - Done (2026-10-10): pptm and ppsx open in Slides and save as themselves
     (onto the original package, so `vbaProject.bin` stays); xlsm in Sheets.
-  - Templates (potx, xltx, xltm; dotx and dotm with Docs) open as new documents, as
-    Office does: the shell (`apps/web/src/templates.ts`) rewrites the main part's
-    content type, names the copy `<stem>.pptx` (`.xlsx`, `.xlsm`) under a new id, and
-    the first save asks where. Acceptance: `templates open as new documents`, `a pptm
+  - Templates potx, xltx and xltm open as new documents, as Office does: the shell
+    (`apps/web/src/templates.ts`) rewrites the main part's content type, names the copy
+    `<stem>.pptx` (`.xlsx`, `.xlsm`) under a new id, and the first save asks where. Docs
+    opens dotx and dotm as themselves, as Word's File › Open does: the template keeps its
+    identity and content type and saves back as a template (docs-format-entry.md). Acceptance: `templates open as new documents`, `a pptm
 keeps its macros and its type when edited`, `a ppsx keeps its slideshow type when edited`,
     `a potx opens as a new presentation`.
     The package passes the engines' zip bomb limits (`@gladoffice/zip-gate`) before it
@@ -384,11 +385,11 @@ Word, Excel and PowerPoint after one save in GladOffice, without their repair pr
     the local Chrome, Chromium or Edge it already uses for diagrams (`picture-convert.ts`).
     Without a decoder (no browser API, no local browser) the picture stays WebP and the
     CLI says so on stderr. Where a writer's own model holds only PNG, JPEG and GIF, the
-    picture is converted as it comes in, with the same decoder: Docs Insert picture, paste
+    picture is converted as it comes in, with the same decoder: Docs Insert image, paste
     and drop (`insertImageFromDataUrl`), the Code editor's Word export of Markdown, and the
     CLI's picture sources for Word, Excel and slide specs (`readImageSource`, `add_image`,
     Markdown images). PDF exports already embed only JPEG page pictures and decoded
-    bitmaps (Docs, Design, Sheets, the PDF editor's Insert picture); exported websites
+    bitmaps (Docs, Design, Sheets, the PDF editor's Insert image); exported websites
     keep WebP, which every browser shows. Acceptance
     (`packages/ooxml-repair/tests/pictures.test.ts`): `a WebP picture saves as PNG or
 JPEG with its relationships and content types`, `an opaque lossy WebP becomes a JPEG
@@ -618,8 +619,13 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
   template site, each picture site and the font site is its own project):
   - at most 20,000 files;
   - at most 25 MiB per file;
-  - `_headers` sets the CSP, COOP/COEP where needed, and long cache lifetimes for hashed
-    assets. The CSP allows no form submissions (`form-action 'none'`) and no code made
+  - `_headers` sets the CSP, COOP/COEP where needed, HSTS, and long cache lifetimes for
+    hashed assets. `Strict-Transport-Security: max-age=86400` (one day) starts short so a
+    hosting mistake cannot lock visitors out for long; raise it to a year
+    (`max-age=31536000`) once the site has run on HTTPS for some weeks after launch (no
+    `includeSubDomains` or `preload` until every subdomain is HTTPS-only). The CSP lets no
+    page set a base address (`base-uri 'none'`; nothing uses `<base href>`, and the embed
+    frames' `<base target>` has no address). The CSP allows no form submissions (`form-action 'none'`) and no code made
     from strings (no `'unsafe-eval'`): zod, which probes for `new Function` before it
     compiles its object parsers, runs `jitless` in the shell and the editor frame, set
     before anything else loads (`apps/web/src/zod-jitless.ts`;
@@ -936,7 +942,7 @@ templates in the template cache and serves them offline`). The files under
     sets only `GLADOFFICE_TEMPLATES_URL`) the pictures stay with the template files:
     `dist/templates/img/`, or `img/` on the template site, exactly as before the split,
     so a template-site deploy without a picture site keeps working.
-  - Style pictures and thumbnails (2026-10-20). The style pictures of the picture library
+  - Style pictures and thumbnails (2026-10-20). The style pictures of the image library
     (`packages/templates/IMAGES.md`, Style pictures) are template pictures like any
     other: `assets/img/<style>--<theme>.webp`, on `img0`, resolved with `pictureUrl`. A
     picture may have a thumbnail of the same name in `assets/img/thumb/` (the style

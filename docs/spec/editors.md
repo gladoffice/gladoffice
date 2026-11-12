@@ -6,7 +6,7 @@ Every editor implements the contract in [architecture.md](architecture.md). It s
 shared File menu, follows the theme and language live, and hides AI controls until a
 provider is configured.
 
-The picture editor (the standalone Picture kind and **Edit picture** on any picture's
+The picture editor (the standalone Image kind and **Edit image** on any picture's
 right-click menu in every editor) is specified in [picture-editor.md](picture-editor.md).
 
 ## Document (Docs, `.docx`)
@@ -804,6 +804,14 @@ passes the strict metadata check`.
       to the GladOffice Noto Sans CJK families.
       Text no embedded face can draw, rotated or vertical text, and text in charts
       stays in the picture.
+    - Print and Export PDF lay out at most 50,000 cells (`MAX_PRINT_CELLS` in
+      `print-html.ts`, summed over the print areas, or the used range without one): the
+      layout is one HTML string and the PDF export a picture per page, so the limit
+      guards memory. A larger range prints nothing and the status names both numbers
+      ("The print range has 51,000 cells; Print and Export PDF lay out at most 50,000. Set
+      a smaller print area on the Page Layout tab."); nothing is cut silently. Acceptance
+      (unit, `apps/sheets/tests/print-cells.test.ts`):
+      `a print range over 50,000 cells is refused with its cell count`.
     - The print layout keeps Excel's cell geometry (checked against Excel 2024's PDFs of
       `fixtures/sheets/02` and `03`, 2026-11-03): every column is exactly its sheet
       width (the table is as wide as its columns, so long text never widens a column);
@@ -1867,7 +1875,8 @@ cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's lang
     (`packages/artboard/src/export/html/formats.test.ts`,
     `packages/artboard/src/export/html/runtime.test.ts` and
     `packages/artboard/src/components/panels/panels.test.ts`).
-- **Templates:** 3,490 templates in 31 categories, searchable from Home and inside the
+- **Templates:** 11,688 templates in 31 categories (2026-11-12; the current count is
+  `packages/templates/src/counts.json`), searchable from Home and inside the
   editor. Inside the editor, "Replace the whole design" never moves a document between
   editors: a deck stays a deck (Slides) and a design, website or app stays in Design.
   Acceptance: `replacing the whole design keeps a deck in Slides and a design out of
@@ -2762,16 +2771,16 @@ template's own design`.
 ### Slides rail and views (Slides P2)
 
 - **Cut, copy and paste slides:** the rail's right-click menu, PowerPoint's: Cut, Copy,
-  the three paste options (Paste, Paste: keep source formatting, Paste as picture); New
+  the three paste options (Paste, Paste: keep source formatting, Paste as image); New
   Slide (the next layout), Duplicate, Delete; Add Section; Reset Slide; Format
-  Background (the page toolbar's popover), Change Background Picture (a picture file,
+  Background (the page toolbar's popover), Change Background Image (a picture file,
   stretched); Hide or Show; New Comment. Ctrl/⌘+C, X, V work with the rail focused. A
   copied slide is shared with the app's other editor frames (`BroadcastChannel`), so it
   pastes into another deck, scaled to that deck's size with new ids. Paste (and Ctrl/⌘+V)
   uses the destination theme: the pasted slide takes the background and background
   picture of the slide it lands after, and the background graphics of its layout here
   (`masterGraphicsFor`; those of the slide it lands after when it is on none); Keep Source Formatting keeps its own;
-  Paste as picture puts the slide's image on the current slide. Layout ids belong to
+  Paste as image puts the slide's image on the current slide. Layout ids belong to
   their deck (an imported deck's are its part paths, which unrelated decks share), so a
   slide pasted into its own deck keeps its layout; from another deck, Paste puts it on
   the destination's layout of the same name (none when there is no such layout), and
@@ -3422,8 +3431,8 @@ replace across the slides` (E2E).
 
 - **Elements:** PowerPoint's order: Cut, Copy, Paste; the element's own commands (Edit
   Text, Change Shape, Edit Points, table commands); Group or Ungroup; the four order
-  commands; Save as Picture (the selection alone, cropped, as a PNG through the host's
-  save); Link; Replace and Crop Picture; Set as Default Shape; Size and Position (the
+  commands; Save as Image (the selection alone, cropped, as a PNG through the host's
+  save); Link; Replace and Crop Image; Set as Default Shape; Size and Position (the
   toolbar's Position popover); Format (the toolbar's Effects popover); Flip; Center; New
   Comment; then Copy and Paste Style, Duplicate, Lock and Delete.
 - **Edit Points (shapes):** the shape's outline becomes its own path
@@ -3459,7 +3468,7 @@ off` (E2E).
 - **Model (schema 3):** `ShapeElement.fillImage`, shaped like a page's background picture
   (`src`, `mode` stretch or tile, `tile` size in page px, `transparency` 0–1), drawn
   inside the shape's outline instead of `fill`.
-- **The Picture or texture menu** (shape toolbar): Insert picture (a file, stretched),
+- **The Image or texture menu** (shape toolbar): Insert image (a file, stretched),
   Stretch or Tile, Transparency, Remove. Textures are made in the fill picker's Texture
   tab (Shades and procedural textures, below); the eight fixed textures this menu had
   (canvas, denim, paper, sand, marble, granite, cork, wood) are gone, and documents that
@@ -4421,13 +4430,13 @@ scope first with counts, and Any style clears it`
 
 ### Library pictures (Design and Slides)
 
-The picture library (stylepick.md §6; the records and the browser index:
+The image library (stylepick.md §6; the records and the browser index:
 packages/templates/IMAGES.md §12). Owner decision, 2026-10-20: pictures no longer follow a
 style in the editors (there is no style to follow); the library ranks the **Suggested**
-pictures of Replace picture. The template gallery does not use it: its cards show the
+pictures of Replace image. The template gallery does not use it: its cards show the
 templates as designed.
 
-- **Service.** The template library carries the picture library (`TemplateLibrary.pictures`,
+- **Service.** The template library carries the image library (`TemplateLibrary.pictures`,
   `@gladoffice/templates` implements it over a module loaded on first use,
   `packages/templates/src/picture-library.ts`, never in the initial JavaScript, the
   editor's first load or the catalogue index):
@@ -4479,7 +4488,7 @@ templates as designed.
   that are not suggested too), and
   `browse({ query?, lang?, kinds?, orientation?, colour?, cutout?, offset, n })` pages
   through every picture for the picture editor's library browser (picture-editor.md,
-  Picture library): the query's words go through the template search lexicon of `lang`
+  Image library): the query's words go through the template search lexicon of `lang`
   to English concepts and match subject, style names and aliases, keywords, colour names
   and kind. Acceptance (`src/picture-library.test.ts`, `src/picture-rank.test.ts`):
   `Replace picture Suggested still excludes non-subject kinds`, `search takes kinds and
@@ -4515,7 +4524,7 @@ templates as designed.
   `picture` and adds `picture` to `custom`; Keeping content carries them with the picture.
   Both are saved in `.glad` (malformed ones are dropped on load), never in PPTX or
   templates. The old `ArtboardDocument.stylePictures` is dropped on load.
-- **Replace picture › Suggested.** With a picture library, the image toolbar's Replace
+- **Replace image › Suggested.** With a image library, the image toolbar's Replace
   opens a menu: Upload image, and **Suggested**: the 12 best `candidates` for the selected
   image as a slot (its `pictureOrigin` or `picture`, box and text side; pictures the
   document shows excluded), ranked by the slot's subject and the **template's real
@@ -4709,7 +4718,7 @@ round-trip through PowerPoint`.
   and Sheets use this dialog; the former `@gladoffice/ui/cutout` and Docs-only
   `CutoutDialog.svelte` are retired.
 - **Opening it:** Picture Tools › Remove Background (the picture toolbar and its menu)
-  and the picture's right-click menu in the artboard editors; the Docs Picture tab
+  and the picture's right-click menu in the artboard editors; the Docs Image tab
   and picture right-click menu; the PDF Edit-mode picture toolbar and right-click
   menu; and the Sheets picture right-click menu. Docs replaces the captured picture
   through its existing picture edit transaction; PDF uses its image replacement
@@ -5987,7 +5996,7 @@ opens inside the window`).
     **Corner radius** (a rectangle or rounded rectangle: px, written as `rect` at 0 and as
     `rounded-rect` with its adjust value otherwise; a picture: its `radius`), **Border**
     (colour and width: a shape's `stroke`/`strokeWidth`, a picture's
-    `borderColor`/`borderWidth`) and, for a picture ground, **Replace picture**. Each edit
+    `borderColor`/`borderWidth`) and, for a picture ground, **Replace image**. Each edit
     writes the ground, one undo step (a colour drag as one gesture). The ground
     (`groundOf`, `components/responsive/frame.ts`) is the frame's child that is a shape or a
     picture, shown, taken out of the flow (`layout.absolute`), covering the frame's whole
@@ -6055,8 +6064,9 @@ grows the frame as you type`.
     Docs for WYSIWYG editing (native Markdown sessions, `docs-format-entry.md`).
   - `.csv`, `.tsv` (`delimitedEditors`): Sheets, then Code & Text (text with a table
     preview).
-  - `.html`, `.htm`: Code & Text, then Docs, which converts the page into a document.
-  - `.svg`: Code & Text, then Picture, which rasterises it (the future SVG editor joins here).
+  - `.html`, `.htm`: Code & Text, then Docs, which opens the page's semantic content as a
+    document and saves it back as semantic HTML (docs-format-entry.md).
+  - `.svg`: Code & Text, then Image, which rasterises it (the future SVG editor joins here).
 
   For Markdown and CSV/TSV a strip above the tab names the current editor and reopens the
   file in the other in the same place (asking about unsaved changes first); for every
@@ -6170,8 +6180,13 @@ html2docx, loading nothing`; unit `assembles the same extractor and helpers html
 injects`.
   - **Decision (2026-10-14, revised 2026-11-11):** `.html` has two editors, Code & Text
     first, then Docs (Editor choice above; shell.md, New and Open with; owner approved
-    Open with for HTML). Docs converts the page into a document with html2docx, which is
-    one-way: the document it makes is not the page's own HTML. The CLI's
+    Open with for HTML). Docs opens the page through its HTML session
+    (`apps/docs/src/renderer/html-import.ts`, through the Markdown import; not html2docx):
+    headings, paragraphs, lists, tables, links and `data:` pictures become the document,
+    the page's styling and active content do not (reported as conversion notes; a page
+    with merged table cells is refused with a reason), and Save
+    writes standalone semantic HTML back, the clean file unchanged (docs-format-entry.md).
+    The page's layout reaches Word only through Code & Text's Export as Word. The CLI's
     `convert` still answers `unsupported` for HTML to Word (its `create docx --from
 page.html` reads HTML semantically); a layout conversion there would need a browser
     driven like the diagram renderer and is not built.

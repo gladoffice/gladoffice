@@ -45,7 +45,7 @@ export const ko = {
   // File / save status
   appUntitledDocx: '제목 없는 문서.docx',
   appOpenedFile: '{name}을(를) 열었습니다',
-  appLinkedPicturesNotLoaded: '연결된 그림은 로드되지 않습니다. 저장해도 링크는 유지됩니다.',
+  appLinkedPicturesNotLoaded: '연결된 이미지는 로드되지 않습니다. 저장해도 링크는 유지됩니다.',
   appOpenFailed: '열기 실패: {error}',
   appDocTooLargeBlocks: '{name}: 문서가 너무 커서 열 수 없습니다 ({blocks}개 단락, {chars}자)',
   appDocLargeReadOnly:
@@ -80,6 +80,7 @@ export const ko = {
   appNumberFormat: '번호 서식',
   appStartAt: '시작 번호',
   appContinueFromPrev: '이전 구역에 이어서',
+  appStartAtError: '정수를 입력하거나 비워 두어 계속하세요',
   appPgNumHintBlank: '시작 번호를 비워 두면 이전 구역에 이어서 매깁니다',
   appPgNumAppliesTo: '; {n}구역에 적용',
   // Export PDF
@@ -101,6 +102,7 @@ export const ko = {
   appPrintRangeCurrent: '현재 페이지',
   appPrintRangeCustom: '사용자 지정 범위',
   appPrintRangeHint: '예: 1,3,5-8',
+  appPrintRangeError: '1에서 {n} 사이의 페이지를 입력하세요(예: 1,3,5-8)',
   appPrintPageCount: '총 {n}페이지',
   appPrintRendering: '미리 보기 생성 중…',
   appPrintFailed: '인쇄 실패: {error}',
@@ -373,8 +375,8 @@ export const ko = {
   appRemoveHyperlink: '하이퍼링크 제거',
   appNewComment: '새 메모',
   appWrapInline: '텍스트 줄 안',
-  appWrapSquareLeft: '사각형 · 그림 왼쪽에 배치',
-  appWrapSquareRight: '사각형 · 그림 오른쪽에 배치',
+  appWrapSquareLeft: '사각형 · 이미지 왼쪽에 배치',
+  appWrapSquareRight: '사각형 · 이미지 오른쪽에 배치',
   appWrapTopBottom: '위/아래',
   appWrapBehind: '텍스트 뒤',
   appWrapFront: '텍스트 앞',

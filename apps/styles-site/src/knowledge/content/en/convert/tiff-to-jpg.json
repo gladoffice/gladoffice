@@ -1,12 +1,12 @@
 {
   "title": "Convert TIFF to JPG free, in your browser, no upload | GladOffice",
-  "description": "Convert TIFF scans and photos to JPG on your own device, in any browser. Largest page taken, quality 92, transparency on white. Free, no account. Steps.",
+  "description": "Convert TIFF scans and photos to JPG on your own device, in any browser. Largest page taken, quality you choose, transparency on white. Free, no account.",
   "h1": "Convert TIFF to JPG",
   "lead": "Turn large TIFF scans and photos into JPG files you can email and upload. GladOffice reads the TIFF itself, in your browser, on your device.",
   "app": "image",
   "why": {
     "h2": "Why convert TIFF to JPG",
-    "text": "Scanners, cameras and print workflows save TIFF because it can store pictures without loss. The files are large, and most browsers, email services and upload forms do not display them. A JPG of the same picture is a fraction of the size and opens everywhere.",
+    "text": "Scanners, cameras and print workflows save TIFF because it can store images without loss. The files are large, and most browsers, email services and upload forms do not display them. A JPG of the same image is a fraction of the size and opens everywhere.",
     "src": [
       "general: TIFF use in scanning and print and browser support, TIFF 6.0 specification"
     ]
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -32,17 +32,22 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As…, pick **JPEG Picture (.jpg)** under **Save as type**, and choose where to save it. The TIFF is not changed.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. The TIFF is not changed.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
-        "docs/spec/shell.md › Files, Save as type"
+        "docs/spec/shell.md › Files, Save as type",
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
+        "packages/picture-editor/src/locales/en.ts quality fileSize ok"
       ]
     }
   ],
   "kept": [
     {
-      "text": "The picture of the TIFF's largest page.",
+      "text": "The image of the TIFF's largest page.",
       "src": [
         "packages/picture-editor/src/formats/tiff.ts decodeTiff (the largest page)",
         "docs/spec/picture-editor.md › Formats (TIFF, the largest page)"
@@ -83,9 +88,13 @@
       ]
     },
     {
-      "text": "Transparent areas become white, and the JPG is lossy at quality 92 out of 100.",
+      "text": "Transparent areas become white, and the JPG is lossy at the quality you choose.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (JPEG on white, quality = 0.92)"
+        "packages/picture-editor/src/codec.ts encode (JPEG on white)",
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
       ]
     },
     {
@@ -146,7 +155,7 @@
     },
     {
       "q": "Should I choose JPG or PNG?",
-      "a": "JPG for photos and colour scans, where it is much smaller. PNG for line art, text scans and pictures with transparency: see [TIFF to PNG](convert/tiff-to-png).",
+      "a": "JPG for photos and colour scans, where it is much smaller. PNG for line art, text scans and images with transparency: see [TIFF to PNG](convert/tiff-to-png).",
       "src": [
         "packages/picture-editor/src/codec.ts encode",
         "general: choosing between JPEG and PNG"

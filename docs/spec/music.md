@@ -1584,7 +1584,10 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
 - Export writes MusicXML 4.0 partwise with DOCTYPE, one part per track and minimum
   integral divisions. Notes tracks retain repeats/navigation. Auto tracks use
   arrange(), quantized to the grid, with chords on stems and ties across barlines;
-  they become plain notes. Unrepresentable sound settings and section/form
+  they become plain notes. Pitches are spelled as the bar's key spells them (a
+  scale note by its scale name, others on the key's side: B♭ in F major, A♯ in D major,
+  C♯ in C major), the same spelling ABC export uses; ornament auxiliaries are measured
+  from that letter. Unrepresentable sound settings and section/form
   structure are reported. Import → export → import is deep-equal on feature fixtures
   and two unedited CC0 OpenScore scores (imported with `defaultMix: false`: MusicXML
   does not carry the mix, and its export reports a mix as lost). Schema 3 marks are written back as MusicXML
@@ -1899,6 +1902,7 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
 - `music ABC reports what it cannot keep and never invents notes`
 - `music ABC round-trips feature fixtures deep-equal`
 - `music ABC writes auto drum hits at their General MIDI keys so they read back as drums`
+- `music ABC spells black keys from the key signature: flats in flat keys`
 - `music ABC exports the Canon and reads back every note`
 - `music ABC exports the starter and reads back every note`
 - `music ABC exports chord symbols between notes on spacers`
@@ -1911,8 +1915,10 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
   (Apache-2.0), pinned in `tools/mp3-wasm/Cargo.lock`. Our Apache-2.0 Rust wrapper builds
   the committed `packages/audio-core/src/encoders/rusty_mp3.wasm`, shared with the
   Audio editor; the crate is unmodified. Export uses stereo CBR 192 kbit/s and the
-  rendered sample rate (44.1 or 48 kHz), loaded only on MP3 export. Home's Music card lists the audio it exports,
-  `.mp3 .wav .flac .m4a`, and `.pdf` (`exports` in `apps/web/src/file-kind.ts`). Audio
+  rendered sample rate (44.1 or 48 kHz), loaded only on MP3 export. Home's Music card lists every format its
+  Export menu writes that it does not open, `.mp3 .wav .ogg .m4a .flac .pdf .svg .png`
+  (`exports` in `apps/web/src/file-kind.ts`; Ogg and M4A appear in the menu only where
+  the browser has the encoder). Audio
   files (`mp3`, `wav`, `m4a`, `aac`, `flac`, `ogg`, `opus`) open in the Audio editor
   ([audio.md](audio.md)); Music keeps its own formats (notation and `.gladmusic`) and its
   audio exports, and opens no audio file.
@@ -3205,6 +3211,7 @@ Decided by the owner, not built yet:
 - `musicxml reads timewise scores and guarded MXL containers`
 - `musicxml refuses malformed XML and forged zip bombs`
 - `musicxml exports auto tracks as quantized notes with barline ties`
+- `musicxml spells pitches from the key signature: flats in flat keys, sharps in sharp keys`
 - `musicxml batch writes native files and JSON line reports`
 - `musicxml round-trips unedited CC0 OpenScore scores with every source note: lc6019054.mxl`
 - `musicxml round-trips unedited CC0 OpenScore scores with every source note: lc6486443.mxl`

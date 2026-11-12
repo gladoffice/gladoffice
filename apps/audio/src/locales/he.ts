@@ -70,6 +70,7 @@ export default {
   cancel: 'ביטול',
   working: 'מעבד…',
   cannotDecode: 'דפדפן זה אינו יכול לפענח את {name}.',
+  cannotWrite: 'לא ניתן לכתוב את {codec}; הקובץ נשמר בפורמט {format}.',
   noMicrophone: 'המיקרופון אינו זמין.',
   aiEdited: 'הצליל נערך (פעולות: {count})',
   aiEditRejected: 'עריכת הצליל נדחתה',

@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { JSONContent } from '@tiptap/core'
-import { decodeText, encodeText, type TextEncodingName } from '@gladoffice/platform'
+import {
+  decodeText,
+  encodeText,
+  isUnicodeEncoding,
+  type DecodedText,
+  type TextEncodingName,
+} from '@gladoffice/platform'
 import { buildBlankDocx, parseDocx, saveDocx, type NewImage } from '@gladoffice/docx-engine'
-import { mapDocToSaveBlocks, serializeMarkdown } from '@gladoffice/markdown-docx'
 import {
   MARKUP_LIMITS,
   isMarkupLimitError,
@@ -330,17 +335,27 @@ function enrich(node: PmNode, plan: Plan, diagnostics: MarkdownDiagnostic[], pat
  * The text in the source's encoding; a legacy encoding that cannot hold a character the
  * text now has writes UTF-8 instead (docs/spec/conversions.md, Text encodings).
  */
-export function encodeSource(
+export async function encodeSource(
   text: string,
   source: { encoding: TextEncodingName; bom: boolean },
-): Uint8Array {
-  return encodeText(text, source.encoding, source.bom) ?? encodeText(text, 'utf-8', false)
+): Promise<Uint8Array> {
+  if (isUnicodeEncoding(source.encoding)) return encodeText(text, source.encoding, source.bom)
+  const legacy = await import('@gladoffice/platform/text-legacy')
+  return legacy.encodeText(text, source.encoding, source.bom) ?? encodeText(text, 'utf-8', false)
+}
+
+/**
+ * The text in a file: UTF-8 and UTF-16 with a BOM here, other encodings by the platform's
+ * legacy reader, loaded only for such a file (docs/spec/conversions.md, Budgets).
+ */
+export async function decodeAnyText(bytes: Uint8Array): Promise<DecodedText | null> {
+  return decodeText(bytes) ?? (await import('@gladoffice/platform/text-legacy')).decodeText(bytes)
 }
 
 /** Import .md into the existing DOCX editing model, retaining the semantic document separately. */
 export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImportResult> {
   if (bytes.length > MARKUP_LIMITS.maxChars) return failed([diagnostic(FILE_TOO_LARGE, '')])
-  const decoded = decodeText(bytes)
+  const decoded = await decodeAnyText(bytes)
   if (!decoded) return failed([diagnostic('invalid-encoding', '')])
   const diagnostics: MarkdownDiagnostic[] = []
   const frontmatter =
@@ -371,6 +386,7 @@ export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImp
       diagnostics.push(warning)
       source.warnings.push(warning)
     }
+    const { mapDocToSaveBlocks } = await import('@gladoffice/markdown-docx')
     const mapping = await mapDocToSaveBlocks(document, inlineImage)
     // The shared DOCX exporter starts every ordered list at one. Preserve the authored
     // start in its existing numbering options before writing the temporary document.
@@ -698,6 +714,7 @@ export async function exportMarkdownFile(
     )
   } else if (hasErrors(diagnostics)) return failed(diagnostics)
   try {
+    const { serializeMarkdown } = await import('@gladoffice/markdown-docx')
     const body = await serializeMarkdown(root)
     const markdown =
       source.frontmatter +
@@ -706,7 +723,7 @@ export async function exportMarkdownFile(
     return {
       ok: true,
       markdown,
-      bytes: encodeSource(markdown, source),
+      bytes: await encodeSource(markdown, source),
       diagnostics,
     }
   } catch {

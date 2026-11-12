@@ -44,7 +44,7 @@ export const ru = {
   appUntitledDocx: 'Документ без названия.docx',
   appOpenedFile: 'Открыт файл {name}',
   appLinkedPicturesNotLoaded:
-    'Связанные рисунки не загружаются. При сохранении ссылки сохраняются.',
+    'Связанные изображения не загружаются. При сохранении ссылки сохраняются.',
   appOpenFailed: 'Не удалось открыть: {error}',
   appDocTooLargeBlocks:
     '{name}: документ слишком большой, чтобы его открыть ({blocks} абзацев, {chars} символов)',
@@ -77,6 +77,7 @@ export const ru = {
   appNumberFormat: 'Формат номера',
   appStartAt: 'Начать с',
   appContinueFromPrev: 'Продолжить с предыдущего раздела',
+  appStartAtError: 'Введите целое число или оставьте поле пустым, чтобы продолжить',
   appPgNumHintBlank:
     'Оставьте поле «Начать с» пустым, чтобы продолжить нумерацию предыдущего раздела',
   appPgNumAppliesTo: '; применяется к разделу {n}',
@@ -98,6 +99,7 @@ export const ru = {
   appPrintRangeCurrent: 'Текущая страница',
   appPrintRangeCustom: 'Настраиваемый диапазон',
   appPrintRangeHint: 'напр. 1,3,5-8',
+  appPrintRangeError: 'Введите страницы от 1 до {n}, напр. 1,3,5-8',
   appPrintPageCount: 'Страниц: {n}',
   appPrintRendering: 'Создание предварительного просмотра…',
   appPrintFailed: 'Сбой печати: {error}',
@@ -359,8 +361,8 @@ export const ru = {
   appRemoveHyperlink: 'Удалить гиперссылку',
   appNewComment: 'Создать примечание',
   appWrapInline: 'В тексте',
-  appWrapSquareLeft: 'Вокруг рамки · рисунок слева',
-  appWrapSquareRight: 'Вокруг рамки · рисунок справа',
+  appWrapSquareLeft: 'Вокруг рамки · изображение слева',
+  appWrapSquareRight: 'Вокруг рамки · изображение справа',
   appWrapTopBottom: 'Сверху и снизу',
   appWrapBehind: 'За текстом',
   appWrapFront: 'Перед текстом',

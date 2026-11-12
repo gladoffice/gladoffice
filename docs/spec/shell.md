@@ -173,7 +173,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | Slides        | `#D33922`   | `#CE3821`     | `#B02F1C`    | `#F66651`    | `#F88877`   |
   | Code & Text   | `#24292F`   | `#24292F`     | `#000000`    | `#D0D7DE`    | `#E6EDF3`   |
   | Music         | `#C2185B`   | `#AD1457`     | `#880E4F`    | `#F06292`    | `#F48FB1`   |
-  | Picture       | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
+  | Image         | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
   | Audio         | `#0097A7`   | `#007E8A`     | `#006064`    | `#4DD0E1`    | `#80DEEA`   |
   | E-book        | `#DBB48F`   | `#8F5D2E`     | `#704924`    | `#DDB997`    | `#E7CEB6`   |
   | Archive       | `#C2CAD6`   | `#586983`     | `#48556B`    | `#C2CAD6`    | `#DADFE6`   |
@@ -189,7 +189,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   Design's tile is amber with a white palette (no outline) and four dots in amber,
   red, green and blue (`--kind-design-tile-*`, `--kind-design-dot-*`; owner decision
   2026-10-20).
-  Picture is purple (owner decision 2026-11-11), redder than the AI violet so the two never read as one.
+  Image is purple (owner decision 2026-11-11), redder than the AI violet so the two never read as one.
   Audio is teal (owner decision 2026-11-11): the owner's `#00838F` light accent reads
   4.22:1 on the grey panel, so the light accent is the smallest darker step of the same
   hue that passes, `#007E8A` (white text on it 4.83:1; as text on white 4.83:1, on
@@ -387,6 +387,11 @@ title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc
 - **Theme toggle.** Two states. It shows a sun in light mode and a moon in dark mode.
   The first visit follows the system. A choice is stored in
   `localStorage['gladoffice-theme']`.
+  - The app page declares `<meta name="color-scheme" content="light dark">`; a chosen
+    theme narrows it to that scheme (`setTheme`, `apps/web/src/protocol.ts`), so the
+    browser's own parts (scroll bars, form controls, the canvas before the CSS) match.
+    Acceptance: `the page declares both color schemes and the theme toggle narrows it to
+the chosen one` (`apps/web/tests/components/color-scheme.test.ts`).
   - Home and static site pages share the circular reveal implementation and CSS:
     520 ms with `cubic-bezier(0.4, 0, 0.2, 1)`. Acceptance (`e2e/web/theme.spec.ts`):
     `static page themes spread from the toggle with Home timing`,
@@ -498,16 +503,17 @@ links to their routes` (`apps/web/tests/components/home.test.ts`), `each Home ca
 chip is a link to its category's address` (`apps/web/tests/components/template-shelf.test.ts`).
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
-  PDF, Code & Text, Music ([music.md](music.md)), Picture ([picture-editor.md](picture-editor.md);
-  owner decision, 2026-11-11), Audio ([audio.md](audio.md)) and, last, Other viewers
+  PDF, Code & Text, Music ([music.md](music.md)), Image ([picture-editor.md](picture-editor.md);
+  kind id `picture`; owner decisions, 2026-11-11), Audio ([audio.md](audio.md)) and, last, Other viewers
   ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11). All eleven are one
   balanced grid (`--cards` counts every visible card). Cards wrap into fewer columns as the
   window narrows, keeping room for both format bubbles. Each card is a link to its New
   link (`#/new/doc`, `#/new/sheet`, `#/new/slides`, `#/new/design`, `#/new/site`,
-  `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/picture`, `#/new/audio`); a plain click
+  `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/image` (with `#/new/picture` and
+  `#/new/photo` as aliases), `#/new/audio`); a plain click
   makes the document in place. Other viewers is a link to the viewers page (`#/viewers`)
   and has no format bubbles and no count; a viewer's extensions are on no card. A layout
-  saved before Audio and Other viewers existed gets them after Picture and last. The card's Hide and Move buttons, format bubbles and count
+  saved before Audio and Other viewers existed gets them after Image and last. The card's Hide and Move buttons, format bubbles and count
   are its siblings, never inside the link.
   - **PDF card drop** (owner decision, 2026-11-02; editors.md, PDF ribbon and adding
     pages). Files dropped on the PDF card open one new PDF tab made from them: the tab's
@@ -545,8 +551,9 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
       and Save As (`exports` on `homeCategories`): Document `.pdf .html .png`; Spreadsheet
       `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &
       App `.html .png .pdf`; PDF `.docx .pptx .xlsx .png .txt`; Code & Text `.docx`; Music
-      `.mp3 .wav .flac .m4a .pdf` ([music.md](music.md)). At
-      most five, never one the start bubble names. A category without such formats shows
+      `.mp3 .wav .ogg .m4a .flac .pdf .svg .png`, every format its Export menu writes
+      ([music.md](music.md)). Never one the start bubble names; the bubble shows those that
+      fit and the tooltip all of them. A category without such formats shows
       only the start bubble.
     - **Actions** (owner decision, 2026-10-29: both bubbles create, replacing
       2026-10-27's start bubble that opened the system file picker): clicking, pressing
@@ -1594,10 +1601,11 @@ saves`, `a late mounted report never clears an editor failure message`.
     (`editor-preload.json` → `opening`, each file's size in `sizes`), through the same
     deduplicated fetches as the prefetch, so a file is downloaded once and the editor
     then loads it from the browser's cache or the service worker. Meanwhile the
-    loading screen shows, under "Opening…", a determinate bar (`role="progressbar"`,
-    `aria-valuenow` 0–100, captioned "Downloading the Spreadsheet editor… 45%" in the
-    current language and number format) that grows as the bytes arrive, counted
-    against the sizes the build recorded. The bar appears only once a download has run
+    loading screen shows, under "Opening…", a determinate bar (a native
+    `<progress max="100">` drawn with theme tokens, so its role and value come from the
+    element; captioned "Downloading the Spreadsheet editor… 45%" in the current language
+    and number format) that grows as the bytes arrive, counted against the sizes the
+    build recorded. The bar appears only once a download has run
     for 300 ms and, at its pace since its first bytes, has more than a second to go
     (with no bytes yet, after a second), so an editor read from the browser's caches
     shows nothing extra, even when the service worker takes a few hundred
@@ -1658,8 +1666,11 @@ never shows a download bar`.
   current format (the one the editor's title names, else the tab's file's: an editor
   that opened a file as a new copy in another format, such as Sheets' `.xlsx` copy of
   an `.xlsb`, edits that copy), and the selected type's caution (macros removed, formatting lost,
-  converted). The chosen format travels in the capture request (`serialize.format`,
-  `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
+  converted). A lossy type's caution names what it loses by the type's MIME family: a
+  picture's quality (`image/*`), a sound's (`audio/*`), a video's picture and sound
+  (`video/*`), else a document's formatting. Acceptance: `a lossy type's notice names what
+it loses: text, picture, sound or video`. The chosen format travels in the capture
+  request (`serialize.format`, `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
   that format's extensions, and a picked name with another extension is rejected
   before anything is written (`SaveOptions.extensions`). A save in another format
   than the tab's reopens the tab on the saved file in the same place
@@ -1905,7 +1916,7 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   | Open and save old formats (.doc .ppt .xls .odt …)                              | ✓                                            | ✓                      | ○                     |
   | Scanned-text recognition (OCR)                                                 | ✓                                            | ✓                      | ○                     |
   | Remove background                                                              | ✓                                            | ✓                      | ○                     |
-  | Fonts, templates, picture library, music library                               | ○                                            | ○                      | ○                     |
+  | Fonts, templates, image library, music library                                 | ○                                            | ○                      | ○                     |
   | AI                                                                             | needs internet (one cell across the columns) |                        |                       |
 
   The legend under it: ✓ works offline after install; ○ downloads on first use, then
@@ -2183,7 +2194,7 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 ## Shared editor File menu
 
 Owner decision, 2026-10-27: Docs, Sheets, Slides, Design, Website & App, PDF,
-Code & Text, Music and Picture use `packages/ui/src/FileMenu.svelte` and its single
+Code & Text, Music and Image use `packages/ui/src/FileMenu.svelte` and its single
 `file-menu.css`. The reference is Docs' File menu
 (`apps/docs/src/web-svelte/DocumentMenu.svelte` and its styles): preserve its original
 look rather than redesigning Docs during unification. Every other editor matches
@@ -2224,7 +2235,7 @@ viewer never edits its file and has no new document. Save (Ctrl+S) in a viewer i
 ### New and Open with
 
 Owner decision, 2026-11-11. The shared File menu of every editor (Docs, Sheets, Slides,
-Design, Website & App, PDF, Code & Text, Music, Picture) starts with:
+Design, Website & App, PDF, Code & Text, Music, Image) starts with:
 
 1. **New**: a new, blank document of the tab's own kind in a new tab, made exactly as
    Home's create card of that kind makes it (`createNew`, `apps/web/src/lib/new-link.svelte.ts`).
@@ -2251,9 +2262,9 @@ The editors per format, the first being the default, are one list,
 | `.csv`, `.tsv`     | Sheets, Code & Text                                                      |
 | `.md`, `.markdown` | Code & Text, Docs                                                        |
 | `.html`, `.htm`    | Code & Text, Docs (Docs converts the page into a document)               |
-| `.svg`             | Code & Text, Picture (rasterised); the future SVG editor joins this list |
+| `.svg`             | Code & Text, Image (rasterised); the future SVG editor joins this list   |
 
-Pictures (`.png`, `.jpg`, `.webp`, `.gif`, `.bmp`, `.avif`…) open in Picture only: Code &
+Images (`.png`, `.jpg`, `.webp`, `.gif`, `.bmp`, `.avif`…) open in Image only: Code &
 Text is never offered for a binary format. Plain text (`.txt`, `.json`…) opens in Code &
 Text only. PDF opens in PDF only: the app has no path that opens a PDF in Docs (PDF's
 Export as Word writes a file, it opens nothing), so none is offered.

@@ -139,7 +139,7 @@
       ]
     },
     {
-      "q": "Can I get the score as a picture instead?",
+      "q": "Can I get the score as an image instead?",
       "a": "Yes. File › Export › Score image (SVG)… or Score image (PNG)… writes the whole score as one tall image on white paper.",
       "src": [
         "docs/spec/music.md › Score PDF and image",

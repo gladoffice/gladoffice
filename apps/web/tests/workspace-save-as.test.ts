@@ -154,6 +154,25 @@ it('the notes a cross-format capture carries are shown once the file is written'
   )
 })
 
+it('a Save As in an export format writes the file and leaves the tab as it was', async () => {
+  const tab = await mounted()
+  tab.dirty = true
+  const icon: SaveFormat = { id: 'ico', extensions: ['ico'], mimeType: 'image/x-icon', export: true }
+  f.askSaveFormat.mockResolvedValueOnce(icon)
+  tab.saveFormats = [...formats, icon]
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ name: 'Report.ico' }), {
+    saveAs: true,
+    extensions: ['ico'],
+  })
+  // no reopen; the tab keeps its file, name and unsaved state
+  expect(workspace.workspace.tabs.includes(tab)).toBe(true)
+  expect(tab.mounted).toBe(true)
+  expect(tab.file?.name).toBe('Report.docx')
+  expect(tab.title).toBe('Report.docx')
+  expect(tab.dirty).toBe(true)
+})
+
 it('a same-format Save As keeps the mounted editor', async () => {
   const tab = await mounted()
   f.askSaveFormat.mockResolvedValueOnce(formats[0])

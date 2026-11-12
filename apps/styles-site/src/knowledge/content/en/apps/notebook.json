@@ -48,7 +48,7 @@
     {
       "glyph": "file-text",
       "title": "Rendered Markdown cells",
-      "text": "Markdown cells show as formatted text with headings, lists, tables and links. Pictures attached to a cell show in place.",
+      "text": "Markdown cells show as formatted text with headings, lists, tables and links. Images attached to a cell show in place.",
       "src": [
         "packages/viewer-notebook/src/render.ts loadTools markdown",
         "docs/spec/viewers.md › Notebook"
@@ -65,8 +65,8 @@
     },
     {
       "glyph": "images",
-      "title": "Charts and pictures",
-      "text": "PNG, JPEG, GIF and SVG outputs, such as plots, show as pictures. An SVG output is shown as a picture, so a script inside it never runs.",
+      "title": "Charts and images",
+      "text": "PNG, JPEG, GIF and SVG outputs, such as plots, show as images. An SVG output is shown as an image, so a script inside it never runs.",
       "src": [
         "packages/viewer-notebook/src/render.ts dataHtml"
       ]
@@ -101,7 +101,7 @@
     {
       "glyph": "globe",
       "title": "Save as one web page",
-      "text": "File › Save As › Web Page writes one HTML file with the pictures inside it. It loads nothing from outside and runs no script.",
+      "text": "File › Save As › Web Page writes one HTML file with the images inside it. It loads nothing from outside and runs no script.",
       "src": [
         "packages/viewer-notebook/src/render.ts notebookPage",
         "packages/viewer-notebook/tests/notebook.test.ts Save As HTML is one page without outside references"
@@ -110,7 +110,7 @@
     {
       "glyph": "file-down",
       "title": "Save as PDF",
-      "text": "The cells are written as text on A4 pages, with PNG and JPEG output pictures.",
+      "text": "The cells are written as text on A4 pages, with PNG and JPEG output images.",
       "src": [
         "packages/viewer-notebook/src/pdf.ts notebookBlocks",
         "packages/viewer-email/src/text-pdf.ts PAGE"
@@ -157,7 +157,7 @@
           ]
         },
         {
-          "text": "Pictures that a Markdown cell links from the web are not loaded. Links open in a new tab when you click them.",
+          "text": "Images that a Markdown cell links from the web are not loaded. Links open in a new tab when you click them.",
           "src": [
             "docs/spec/viewers.md › Rules for every viewer",
             "packages/viewer-email/src/sanitize.ts"

@@ -29,16 +29,31 @@ hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on
   as the browser decodes them; a file it cannot decode says so.
 - **Save** writes the opened file's own format when the editor encodes it, else the
   document becomes a WAV of the same name, unsaved, as the picture editor does with
-  formats it only opens. **Save As**: WAV (16-bit or 24-bit PCM, own writer; ids `wav`
-  and `wav24`), FLAC (`flac`: the music editor's own encoder,
+  formats it only opens. It keeps the file's bit depth: 16 or 24 bits (more than 16
+  saves as 24), read from the file's own header (FLAC STREAMINFO, the WAV `fmt `
+  chunk), since the browser's decoder gives floats whatever the depth; WAV and FLAC are
+  written at that depth. A `.opus` file saves back in place as `.opus` (Ogg Opus, its
+  name kept), so only AAC is open-only in `apps/web/src/file-kind.ts` and the Audio card's
+  bubble lists `.opus`.
+- A codec the editor cannot write inside a container it does write (Ogg Vorbis, FLAC
+  or Speex in Ogg; ALAC, FLAC or Opus in M4A; told from the Ogg identification header or
+  the MP4 sample entry) is never rewritten in place silently: **Save** on such a file is
+  Save As, the type list preselected on that container's format (Ogg Opus, M4A), and the
+  written file comes with a notice (`EditorCapture.notices`), for example "Ogg Vorbis
+  cannot be written; the file is saved as Ogg Opus". No browser encodes Vorbis and we
+  add no library for it.
+- **Save As**: WAV (16-bit or 24-bit PCM, own writer; ids `wav`
+  and `wav24`), FLAC (16-bit or 24-bit, ids `flac` and `flac24`: the music editor's own encoder,
   `@gladoffice/music-core/flac`, fixed and LPC predictors and Rice coding, verified by
-  decoding in the browser), MP3 (`mp3`: the rusty_mp3 WASM, Apache-2.0, loaded on Save
+  decoding in the browser; each pair lists the opened file's depth first, so Save As
+  preselects it), MP3 (`mp3`: the rusty_mp3 WASM, Apache-2.0, loaded on Save
   As MP3; never an LGPL one), M4A/AAC (`m4a`) and OGG/Opus (`ogg`) where the browser
   encodes them (WebCodecs `AudioEncoder` with our own small MP4 writer and the Ogg
   muxer; a format the browser cannot encode is not listed; the Opus encoder takes the
   `ogg` bitstream format where the browser has it and the plain `opus` one otherwise, as
-  Chromium does). The MP3, Opus and Ogg code is
-  shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
+  Chromium does). MP3, M4A and OGG are `lossy`:
+  the chooser says some sound quality is lost (shell.md, Save as type). The MP3, Opus and
+  Ogg code is shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
   encode in a Worker.
 - A new document is empty stereo at 48 kHz, named "Untitled audio" (`untitled_audio`),
   and saves as WAV.
@@ -155,9 +170,13 @@ the noise floor and keeps the tone`, `the EQ boosts its band and leaves the othe
 tracks while the voice sounds`
 - `flac.test.ts`: `the FLAC stream has a valid STREAMINFO and frame CRCs`, `a FLAC
 decodes to the same samples`
+- `misc.test.ts`: `the sniffer reads the bit depth of FLAC and WAV and the codec of Ogg
+and MP4`
 
 `apps/audio/tests/`: `the File row has File and Quick access`, `Save As lists only the
-formats this browser encodes`, `a selection plays as a loop`, `record adds a track`.
+formats this browser encodes`, `a selection plays as a loop`, `record adds a track`,
+`a 24-bit FLAC saves back at 24 bits`, `Save on an Ogg Vorbis file is Save As to Ogg
+Opus with a notice`, `an .opus file saves back as .opus`.
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

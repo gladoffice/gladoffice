@@ -1,12 +1,12 @@
 {
   "title": "Convert PSD to JPG free, without Photoshop | GladOffice",
-  "description": "Convert a Photoshop PSD to a JPG preview you can email or post, on your own device. Layers flattened on white, quality 92. Free, no account. Steps and answers.",
+  "description": "Convert a Photoshop PSD to a JPG preview you can email or post, on your own device. Layers flattened on white, quality you choose. Free, no account. Answers.",
   "h1": "Convert PSD to JPG",
   "lead": "Make a small JPG from a Photoshop file to send for review or post online. The Image app opens the PSD in your browser, without Photoshop.",
   "app": "image",
   "why": {
     "h2": "Why convert PSD to JPG",
-    "text": "A PSD can be hundreds of megabytes and opens only in a few programs. A JPG of the finished picture is small, opens on any phone or computer, and is what clients, print shops and social sites usually ask for.",
+    "text": "A PSD can be hundreds of megabytes and opens only in a few programs. A JPG of the finished image is small, opens on any phone or computer, and is what clients, print shops and social sites usually ask for.",
     "src": [
       "general: PSD file sizes and program support, Adobe Photoshop File Format Specification"
     ]
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -30,11 +30,16 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As…, pick **JPEG Picture (.jpg)** under **Save as type**, and choose where to save it. The PSD is not changed.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. The PSD is not changed.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
-        "docs/spec/shell.md › Files, Save as type"
+        "docs/spec/shell.md › Files, Save as type",
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
+        "packages/picture-editor/src/locales/en.ts quality fileSize ok"
       ]
     }
   ],
@@ -67,10 +72,13 @@
       ]
     },
     {
-      "text": "All layers are flattened into one picture at JPEG quality 92 out of 100.",
+      "text": "All layers are flattened into one lossy JPEG image, at the quality you choose.",
       "src": [
         "packages/picture-editor/src/codec.ts encodeLayers",
-        "packages/picture-editor/src/codec.ts encode quality = 0.92"
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
       ]
     },
     {
@@ -123,7 +131,7 @@
     },
     {
       "q": "Are hidden layers included in the JPG?",
-      "a": "No. Only layers that are visible go into the picture. Turn a layer on or off in the layer list before saving.",
+      "a": "No. Only layers that are visible go into the image. Turn a layer on or off in the layer list before saving.",
       "src": [
         "packages/picture-editor/src/pixels.ts flatten (visible layers only)"
       ]

@@ -1,6 +1,6 @@
 {
   "title": "Convert SVG to JPG free, on a white background | GladOffice",
-  "description": "Convert SVG drawings and logos to JPG on your own device. Transparent areas turn white, quality 92. Free, no upload, no account. Size, fonts and answers.",
+  "description": "Convert SVG drawings and logos to JPG on your own device. Transparent areas turn white, quality you choose. Free, no upload, no account. Size, fonts, answers.",
   "h1": "Convert SVG to JPG",
   "lead": "Turn an SVG into a JPG for forms, print shops and programs that want a plain photo format. The browser renders the drawing on your device.",
   "app": "image",
@@ -23,7 +23,7 @@
     },
     {
       "title": "Switch to the Image app",
-      "text": "Choose File › Open with › Picture. The drawing is rendered as a picture.",
+      "text": "Choose File › Open with › Image. The drawing is rendered as an image.",
       "src": [
         "docs/spec/shell.md › Shared editor File menu › New and Open with",
         "packages/ui/src/strings-file-menu.ts openWith"
@@ -31,11 +31,16 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As… and pick **JPEG Picture (.jpg)** under **Save as type**. A plain File › Save would write a PNG.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. A plain File › Save would write a PNG.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
-        "packages/picture-editor/src/shell.svelte.ts mountEditor name (SVG saves as PNG)"
+        "packages/picture-editor/src/shell.svelte.ts mountEditor name (SVG saves as PNG)",
+        "packages/picture-editor/src/formats/Quality.svelte",
+        "packages/picture-editor/src/codec.ts QUALITY_START",
+        "packages/picture-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
+        "packages/picture-editor/src/locales/en.ts quality fileSize ok"
       ]
     }
   ],
@@ -69,20 +74,20 @@
       ]
     },
     {
-      "text": "The JPG is lossy at quality 92 out of 100. Sharp edges of shapes and text may show faint marks; PNG keeps them clean.",
+      "text": "The JPG is lossy at any quality. Sharp edges of shapes and text may show faint marks; PNG keeps them clean.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode quality = 0.92",
+        "packages/picture-editor/src/codec.ts encode",
         "general: JPEG artefacts around sharp edges"
       ]
     },
     {
-      "text": "The picture is made of pixels and blurs when enlarged.",
+      "text": "The image is made of pixels and blurs when enlarged.",
       "src": [
         "general: raster versus vector graphics"
       ]
     },
     {
-      "text": "Fonts and pictures linked from outside the SVG are not loaded.",
+      "text": "Fonts and images linked from outside the SVG are not loaded.",
       "src": [
         "general: SVG used as an image does not load external resources, W3C SVG Integration"
       ]
@@ -95,7 +100,7 @@
         "JPEG is made for photos. Flat colours and crisp edges, as in most SVG logos and icons, compress better and stay cleaner as PNG. Use JPG only when the place you send it to asks for JPG; otherwise see [SVG to PNG](convert/svg-to-png)."
       ],
       "src": [
-        "general: JPEG and PNG suited to different picture content"
+        "general: JPEG and PNG suited to different image content"
       ]
     }
   ],
@@ -110,17 +115,20 @@
     },
     {
       "q": "What size will the JPG be?",
-      "a": "The width and height the SVG states, up to 4096 pixels on the longer side. Choosing another size in the Image app is coming.",
+      "a": "The width and height the SVG states, up to 4096 pixels on the longer side. Image › Image size… can change it after the SVG opens, but enlarged pixels look soft; for a sharp larger JPG, raise the width and height in the SVG first.",
       "src": [
         "docs/spec/picture-editor.md › Formats (SVG drawn at its size)",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Image size…)"
+        "packages/picture-editor/src/packs/size.ts",
+        "packages/picture-editor/src/size/ImageSize.svelte",
+        "packages/picture-editor/src/locales/en.ts imageSize percent keepProportions",
+        "packages/picture-editor/src/size/resize.ts"
       ]
     },
     {
       "q": "Why are the edges of my logo fuzzy in the JPG?",
-      "a": "JPEG compression blurs sharp edges slightly, even at quality 92. A PNG of the same SVG keeps them crisp.",
+      "a": "JPEG compression blurs sharp edges slightly, even at a high quality. A PNG of the same SVG keeps them crisp.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode quality = 0.92",
+        "packages/picture-editor/src/codec.ts encode",
         "general: JPEG artefacts around sharp edges"
       ]
     },
