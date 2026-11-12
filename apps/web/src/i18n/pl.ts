@@ -75,7 +75,7 @@ export default {
   description_viewers:
     'E-booki, archiwa, czcionki, poczta, kalendarze, notatniki, wideo i modele 3D',
   backToHome: 'Wróć do strony głównej',
-  viewersBatchPictures: 'Batch convert pictures',
+  viewersBatchPictures: 'Konwertuj obrazy zbiorczo',
   musicLibrary: 'Biblioteka muzyki',
   musicLibraryLoadFailed: 'Nie udało się wczytać biblioteki muzyki: {error}',
   untitled_docs: 'Dokument bez tytułu',

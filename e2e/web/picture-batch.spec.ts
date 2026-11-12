@@ -38,13 +38,20 @@ function solidPng(width: number, height: number, [r, g, b]: [number, number, num
   ])
 }
 
-test('Batch convert turns two PNG files into a ZIP of WebP files', async ({
-  page,
-  browserName,
-}) => {
-  // Safari's canvas cannot write WebP, so the dialog does not offer it there: PNG instead
-  const target = browserName === 'webkit' ? 'png' : 'webp'
+test('Batch convert turns two PNG files into a ZIP of WebP files', async ({ page }) => {
   await page.goto('/#/new/picture')
+  // the dialog offers WebP only where the canvas writes it (Safari's writes a PNG instead):
+  // ask the page rather than assume by engine, and convert to PNG where it cannot
+  const writesWebp = await page.evaluate(async () => {
+    const canvas = new OffscreenCanvas(1, 1)
+    canvas.getContext('2d') // Chromium will not encode a canvas without a context
+    try {
+      return (await canvas.convertToBlob({ type: 'image/webp' })).type === 'image/webp'
+    } catch {
+      return false
+    }
+  })
+  const target = writesWebp ? 'webp' : 'png'
   const root = await editor(page, 'picture')
   await fileMenuItem(page, /^Batch convert…/)
   const dialog = root.locator('[data-pe-dialog] [data-pe-batch]')
@@ -54,8 +61,9 @@ test('Batch convert turns two PNG files into a ZIP of WebP files', async ({
     { name: 'blue.png', mimeType: 'image/png', buffer: solidPng(30, 60, [0, 0, 255]) },
   ])
   await expect(dialog.locator('[data-pe-batch-files] li')).toHaveCount(2)
-  if (browserName === 'webkit')
-    await expect(dialog.locator('[data-pe-batch-format] option[value="webp"]')).toHaveCount(0)
+  await expect(dialog.locator('[data-pe-batch-format] option[value="webp"]')).toHaveCount(
+    writesWebp ? 1 : 0,
+  )
   await dialog.locator('[data-pe-batch-format]').selectOption(target)
   // fit within 40 × 40: the first halves, the second shrinks to 20 × 40
   await dialog.locator('[data-pe-batch-resize]').selectOption('fit')
@@ -65,7 +73,7 @@ test('Batch convert turns two PNG files into a ZIP of WebP files', async ({
   const next = page.waitForEvent('download')
   await dialog.locator('[data-pe-batch-run]').click()
   const download = await next
-  expect(download.suggestedFilename()).toBe('pictures.zip')
+  expect(download.suggestedFilename()).toBe('images.zip')
   const entries = unzipSync(new Uint8Array(readFileSync((await download.path())!)))
   expect(Object.keys(entries)).toEqual([`red.${target}`, `blue.${target}`])
   for (const bytes of Object.values(entries)) {

@@ -74,7 +74,7 @@ export default {
   label_viewers: 'Pemapar lain',
   description_viewers: 'E-buku, arkib, fon, email, kalendar, buku nota, video dan model 3D',
   backToHome: 'Kembali ke Laman Utama',
-  viewersBatchPictures: 'Batch convert pictures',
+  viewersBatchPictures: 'Tukar imej secara kelompok',
   musicLibrary: 'Pustaka muzik',
   musicLibraryLoadFailed: 'Pustaka muzik tidak dapat dimuatkan: {error}',
   untitled_docs: 'Dokumen tanpa tajuk',

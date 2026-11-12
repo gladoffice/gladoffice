@@ -74,7 +74,7 @@ export default {
   label_viewers: 'Penampil lain',
   description_viewers: 'E-book, arsip, font, email, kalender, notebook, video, dan model 3D',
   backToHome: 'Kembali ke Beranda',
-  viewersBatchPictures: 'Batch convert pictures',
+  viewersBatchPictures: 'Konversi gambar secara massal',
   musicLibrary: 'Pustaka musik',
   musicLibraryLoadFailed: 'Pustaka musik gagal dimuat: {error}',
   untitled_docs: 'Dokumen tanpa judul',

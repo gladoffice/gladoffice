@@ -54,11 +54,11 @@ it('the Other viewers page lists the eight viewers with their names and extensio
     'Video .mp4 .webm .mov .m4v',
     '3D Model .glb .gltf .obj .stl',
   ])
-  // each with its tile; nothing else on the page but the Batch convert pictures tool
+  // each with its tile; nothing else on the page but the Batch convert images tool
   for (const button of buttons) expect(button.querySelector('svg.file-tile')).not.toBeNull()
   expect(target.querySelectorAll('a, button, input, select, textarea')).toHaveLength(10)
   expect(within(target).getAllByRole('button').at(-1)!.textContent!.trim()).toBe(
-    'Batch convert pictures',
+    'Batch convert images',
   )
   // a modified click on Back is the browser's; a plain one goes Home
   const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
@@ -80,9 +80,9 @@ it('choosing a viewer asks for a file of its formats and opens it in that viewer
   expect(ui.viewers).toBe(true)
 })
 
-it('Batch convert pictures opens the picture batch dialog without a Picture tab', async () => {
+it('Batch convert images opens the picture batch dialog without a Picture tab', async () => {
   const target = show()
-  fireEvent.click(within(target).getByRole('button', { name: 'Batch convert pictures' }))
+  fireEvent.click(within(target).getByRole('button', { name: 'Batch convert images' }))
   await vi.waitFor(() => expect(openBatch).toHaveBeenCalledTimes(1))
   const [options] = vi.mocked(openBatch).mock.calls[0]!
   // the UI language, read live, and the shell's export, which picks the destination

@@ -73,7 +73,7 @@ export default {
   label_viewers: 'ตัวแสดงอื่น ๆ',
   description_viewers: 'อีบุ๊ก ไฟล์เก็บถาวร แบบอักษร อีเมล ปฏิทิน สมุดบันทึก วิดีโอ และโมเดล 3D',
   backToHome: 'กลับไปหน้าแรก',
-  viewersBatchPictures: 'Batch convert pictures',
+  viewersBatchPictures: 'แปลงรูปภาพเป็นชุด',
   musicLibrary: 'คลังเพลง',
   musicLibraryLoadFailed: 'ไม่สามารถโหลดคลังเพลงได้: {error}',
   untitled_docs: 'เอกสารไม่มีชื่อ',

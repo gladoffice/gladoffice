@@ -73,7 +73,7 @@ export default {
   label_viewers: '기타 뷰어',
   description_viewers: '전자책, 압축 파일, 글꼴, 이메일, 캘린더, 노트북, 동영상, 3D 모델',
   backToHome: '홈으로 돌아가기',
-  viewersBatchPictures: 'Batch convert pictures',
+  viewersBatchPictures: '이미지 일괄 변환',
   musicLibrary: '음악 라이브러리',
   musicLibraryLoadFailed: '음악 라이브러리를 불러올 수 없습니다: {error}',
   untitled_docs: '제목 없는 문서',

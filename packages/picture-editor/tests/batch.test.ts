@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Batch pictures (docs/spec/conversions.md, 4): plan the size, convert one file at a time
+// Batch images (docs/spec/conversions.md, 4): plan the size, convert one file at a time
 // through injected codecs, name the outputs, skip what cannot be read, honour Cancel and
 // pack one ZIP (stored, the pictures are compressed already).
 import { unzipSync } from 'fflate'
@@ -72,7 +72,7 @@ describe('batch pictures', () => {
     expect(codec.resize).not.toHaveBeenCalled()
 
     const zip = (await batchOutput(result.files))!
-    expect(zip.name).toBe('pictures.zip')
+    expect(zip.name).toBe('images.zip')
     expect(zip.mimeType).toBe('application/zip')
     const entries = unzipSync(zip.bytes)
     expect(Object.keys(entries)).toEqual(['a.webp', 'b.webp', 'a-2.webp'])

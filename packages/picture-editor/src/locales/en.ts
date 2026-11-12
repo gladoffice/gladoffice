@@ -32,7 +32,8 @@ export const en = {
   selectRect: 'Rectangle select',
   lasso: 'Lasso',
   selectHint: 'Shift adds to the selection, Alt subtracts',
-  patchSourceHint: 'Draw round what should go, or use the selection, then drag it onto the area to copy from',
+  patchSourceHint:
+    'Draw round what should go, or use the selection, then drag it onto the area to copy from',
   contentAwareFill: 'Content-aware fill',
   patching: 'Filling…',
   patchFailed: 'The area could not be filled.',
@@ -245,7 +246,8 @@ export const en = {
   enableMask: 'Enable mask',
   layerMask: 'Layer mask',
   layerPixels: 'Layer pixels',
-  maskThumbHint: 'Click to paint on the mask. Shift-click turns it off or on, Alt-click shows it alone, Ctrl-click selects it.',
+  maskThumbHint:
+    'Click to paint on the mask. Shift-click turns it off or on, Alt-click shows it alone, Ctrl-click selects it.',
   groupLayers: 'Group layers',
   ungroupLayers: 'Ungroup layers',
   groupName: 'Group {n}',
