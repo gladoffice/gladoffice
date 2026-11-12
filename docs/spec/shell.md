@@ -229,7 +229,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   passes as given (as text on `#F6F7F9` at least 5.1:1, white on it at least 5.5:1); the
   hovers, not given, are the same hue 8 lightness points darker (light) or lighter (dark).
   The hex viewer (conversions.md, Unknown files) has its own hovers, `#A01F56` and `#F6D3E2`.
-  **Beta viewers (lead's choice, 2026-11-12; the owner confirms):** DjVu & XPS is a soft
+  **Beta viewers (owner decision, 2026-11-12: the lead's choice confirmed):** DjVu & XPS is a soft
   orchid and CAD drawing a soft coral, the two hues the viewers' soft tiles left apart
   (CIELAB distance of the tile to every other tile: orchid 17.1 to Hex and 18.5 to the Video
   viewer; coral 20.9 to E-book and 21.9 to 3D model; of the light accent to every other
