@@ -339,14 +339,15 @@ export default {
     'Deze browser kan geen MP4 schrijven, dus de video is opgeslagen als WebM.',
   'export.video.fallbackMp4':
     'Deze browser kan geen WebM schrijven, dus de video is opgeslagen als MP4.',
-  'export.text': 'Text',
-  'export.text.embed': 'Embed fonts',
-  'export.text.embedHint': 'Text stays text and looks right everywhere.',
-  'export.text.outline': 'Convert to outlines',
-  'export.text.outlineHint': 'Looks right everywhere, but is no longer editable as text.',
-  'export.text.names': 'Font names only',
-  'export.text.namesHint': 'Smallest file. May look different where the font is missing.',
-  'export.text.notCarried': 'Kept as font names, so other devices may show another font: {fonts}',
+  'export.text': 'Tekst',
+  'export.text.embed': 'Lettertypen insluiten',
+  'export.text.embedHint': 'Tekst blijft tekst en ziet er overal goed uit.',
+  'export.text.outline': 'Omzetten naar contouren',
+  'export.text.outlineHint': 'Ziet er overal goed uit, maar is niet meer als tekst te bewerken.',
+  'export.text.names': 'Alleen lettertypenamen',
+  'export.text.namesHint': 'Kleinste bestand. Kan er anders uitzien waar het lettertype ontbreekt.',
+  'export.text.notCarried':
+    'Bewaard als lettertypenamen, dus andere apparaten tonen mogelijk een ander lettertype: {fonts}',
 
   'toast.notifications': 'Meldingen',
   'toast.dismiss': 'Melding sluiten',

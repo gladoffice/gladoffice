@@ -339,13 +339,14 @@ export default {
   'export.video.fallbackMp4':
     'Tento prohlížeč neumí zapisovat WebM, proto bylo video uloženo jako MP4.',
   'export.text': 'Text',
-  'export.text.embed': 'Embed fonts',
-  'export.text.embedHint': 'Text stays text and looks right everywhere.',
-  'export.text.outline': 'Convert to outlines',
-  'export.text.outlineHint': 'Looks right everywhere, but is no longer editable as text.',
-  'export.text.names': 'Font names only',
-  'export.text.namesHint': 'Smallest file. May look different where the font is missing.',
-  'export.text.notCarried': 'Kept as font names, so other devices may show another font: {fonts}',
+  'export.text.embed': 'Vložit písma',
+  'export.text.embedHint': 'Text zůstane textem a všude vypadá správně.',
+  'export.text.outline': 'Převést na obrysy',
+  'export.text.outlineHint': 'Všude vypadá správně, ale už ho nelze upravovat jako text.',
+  'export.text.names': 'Pouze názvy písem',
+  'export.text.namesHint': 'Nejmenší soubor. Tam, kde písmo chybí, může vypadat jinak.',
+  'export.text.notCarried':
+    'Ponecháno jako názvy písem, jiná zařízení proto mohou zobrazit jiné písmo: {fonts}',
 
   'toast.notifications': 'Oznámení',
   'toast.dismiss': 'Zavřít oznámení',

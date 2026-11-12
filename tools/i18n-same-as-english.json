@@ -1046,6 +1046,7 @@
     "id",
     "ms"
   ],
+  "apps/svg/src/i18n|export.text": ["de", "cs"],
   "apps/svg/src/i18n|export.title": ["cs"],
   "apps/svg/src/i18n|export.video.mp4": ["de", "it", "nl", "cs", "vi", "id", "ms"],
   "apps/svg/src/i18n|export.video.webm": ["de", "it", "nl", "cs", "vi", "id", "ms"],
