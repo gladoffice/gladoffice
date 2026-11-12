@@ -531,6 +531,8 @@ export default {
   linkedMusicUpdated: 'Muziek bijgewerkt vanuit het bewerkingstabblad',
   linkedPictureGone: 'De afbeelding staat niet meer in {document}',
   linkedMusicGone: 'De muziek staat niet meer in {document}',
+  linkedModelUpdated: '3D-model bijgewerkt vanuit het bewerkingstabblad',
+  linkedModelGone: 'Het 3D-model staat niet meer in {document}',
   linkedHostClosed: '{document} is gesloten: Opslaan vraagt om een bestand',
   linkedCloseHost: '{name} heeft wijzigingen die niet in {document} zijn opgeslagen.',
   linkedCloseAnyway: 'Toch sluiten',

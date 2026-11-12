@@ -6,6 +6,12 @@ import { createDocument, createPage, createShape } from '../utils/factory'
 import type { AudioClip, ElementAnimation } from '../types'
 import {
   addAudioClip,
+  addCaption,
+  removeAllCaptions,
+  removeCaption,
+  replaceCaptions,
+  setCaption,
+  setCaptionsStyle,
   moveScene,
   removeAudioClip,
   retimeStep,
@@ -95,5 +101,29 @@ describe('timeline edits', () => {
     expect(editor.doc.audio).toBeUndefined()
     editor.undo()
     expect(editor.doc.audio).toHaveLength(1)
+  })
+
+  it('the caption edits are undoable, one step each', () => {
+    const steps = editor.past.length
+    const a = addCaption(1000, 'Hello')
+    if (!('id' in a)) throw new Error('refused')
+    expect(editor.doc.captions!.cues).toEqual([{ id: a.id, start: 1000, end: 3000, text: 'Hello' }])
+    setCaption(a.id, { text: 'Hi', end: 2500 })
+    setCaptionsStyle({ position: 'top' })
+    const b = addCaption(1500)
+    // inside a cue, the new one follows it
+    expect('id' in b && editor.doc.captions!.cues[1]).toMatchObject({ start: 2500, end: 4500 })
+    expect(editor.past.length - steps).toBe(4)
+    if ('id' in b) removeCaption(b.id)
+    expect(editor.doc.captions).toEqual({
+      cues: [{ id: a.id, start: 1000, end: 2500, text: 'Hi' }],
+      style: { position: 'top' },
+    })
+    replaceCaptions([{ start: 0, end: 500, text: 'One' }])
+    expect(editor.doc.captions!.cues.map((c) => c.text)).toEqual(['One'])
+    removeAllCaptions()
+    expect(editor.doc.captions).toBeUndefined()
+    editor.undo()
+    expect(editor.doc.captions!.cues).toHaveLength(1)
   })
 })

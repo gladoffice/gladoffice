@@ -4,7 +4,9 @@
 // progress, errors, and the files not published yet.
 import { flushSync, tick } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { SvelteMap } from 'svelte/reactivity'
 import {
+  localise,
   MODEL_CATEGORIES,
   modelUrl,
   type ModelCatalogue,
@@ -175,6 +177,60 @@ describe('model library browser', () => {
     ])
     await type('nothing like it')
     expect($('[data-library-empty]')?.textContent).toBe('No models match')
+  })
+
+  it('the library browser shows names in the interface language', async () => {
+    const target = document.createElement('div')
+    document.body.append(target)
+    const names: Record<string, Record<string, string>> = {
+      fr: { 'kenney-test-model-000': 'Chaise 0', 'kenney-test-model-001': 'Objet 1' },
+      de: { 'kenney-test-model-000': 'Stuhl 0' },
+    }
+    const load = vi.fn(async (lang: string) =>
+      names[lang]
+        ? localise(catalogue, { names: names[lang]!, tags: { wooden: 'en bois' } })
+        : catalogue,
+    )
+    // the host's language, reactive like the editor's state
+    const state = new SvelteMap([['lang', 'fr']])
+    openLibraryBrowser({
+      target,
+      strings: libraryStrings,
+      get lang() {
+        return state.get('lang')!
+      },
+      load,
+      fetcher: server(),
+      onPick: () => {},
+      onClose: () => {},
+    })
+    await settle()
+    const items = () => [...target.querySelectorAll<HTMLElement>('[data-library-item]')]
+    expect(load).toHaveBeenCalledWith('fr')
+    expect(items()[0]!.textContent?.trim()).toBe('Chaise 0')
+    expect(items()[1]!.title.split('\n')[0]).toBe('Objet 1')
+    // a name without a translation stays English
+    expect(items()[2]!.textContent?.trim()).toBe('Thing 2')
+    // search by the localised name and tag, and by the English name
+    const type = async (value: string) => {
+      const box = target.querySelector<HTMLInputElement>('[data-library-search]')!
+      box.value = value
+      box.dispatchEvent(new Event('input', { bubbles: true }))
+      await settle()
+    }
+    await type('chaise')
+    expect(items().map((item) => item.dataset.libraryItem)).toEqual(['kenney-test-model-000'])
+    await type('chair 0')
+    expect(items().map((item) => item.dataset.libraryItem)).toEqual(['kenney-test-model-000'])
+    await type('bois')
+    expect(items()).toHaveLength(50)
+    // a live language switch loads the names again
+    await type('')
+    state.set('lang', 'de')
+    await settle()
+    expect(load).toHaveBeenLastCalledWith('de')
+    expect(items()[0]!.textContent?.trim()).toBe('Stuhl 0')
+    expect(items()[1]!.textContent?.trim()).toBe('Thing 1')
   })
 
   it('shows 60 models and more as it scrolls, each with its source, CC0, triangles and size', async () => {

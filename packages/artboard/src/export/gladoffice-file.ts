@@ -53,6 +53,7 @@ import { isEasingId } from '../animation/easing'
 import { refreshEmbed } from '../embed/embed'
 import { model3dProblem, sanitizeModel3d } from '../model3d/glad'
 import { sanitizeAudio, validTime } from '../video/model'
+import { sanitizeCaptions } from '../video/captions'
 import { isEffectSound } from '../sound/sounds'
 import {
   GLAD_DOC_KINDS,
@@ -919,6 +920,12 @@ function sanitizeExtras(doc: ArtboardDocument) {
     const audio = sanitizeAudio(raw.audio)
     if (audio) raw.audio = audio
     else delete raw.audio
+  }
+  // a video's captions (docs/spec/video.md, 10): the well-formed cues, sorted, fitted
+  if (raw.captions !== undefined) {
+    const captions = sanitizeCaptions(raw.captions)
+    if (captions) raw.captions = captions
+    else delete raw.captions
   }
   if (raw.template !== undefined && (typeof raw.template !== 'string' || !raw.template))
     delete raw.template

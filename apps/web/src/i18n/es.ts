@@ -530,6 +530,8 @@ export default {
   linkedMusicUpdated: 'Música actualizada desde su pestaña de edición',
   linkedPictureGone: 'La imagen ya no está en {document}',
   linkedMusicGone: 'La música ya no está en {document}',
+  linkedModelUpdated: 'Modelo 3D actualizado desde su pestaña de edición',
+  linkedModelGone: 'El modelo 3D ya no está en {document}',
   linkedHostClosed: 'Se cerró {document}: Guardar pedirá un archivo',
   linkedCloseHost: '{name} tiene cambios que no se han guardado en {document}.',
   linkedCloseAnyway: 'Cerrar de todos modos',

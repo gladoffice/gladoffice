@@ -545,4 +545,8 @@ export default {
   'bones.ikDrivenTrack':
     'Opgelost door IK: dit rotatiespoor wordt genegeerd zolang de beperking bestaat',
   'bones.showBones': 'Botten tonen',
+  'bones.load.malformedBones': 'Onjuist opgemaakte “project.bones” is genegeerd.',
+  'bones.load.malformedBone': 'Onjuist opgemaakt bot “{id}” is genegeerd.',
+  'bones.load.malformedIk': 'Onjuist opgemaakte “project.ik” is genegeerd.',
+  'bones.load.malformedIkConstraint': 'Onjuist opgemaakte IK-beperking {index} is genegeerd.',
 } satisfies Record<EnglishKey, string>

@@ -2602,6 +2602,10 @@ export default {
   'Three-quarter|3D view': 'Três quartos',
   'Replace model': 'Substituir modelo',
   'Edit in 3D editor': 'Editar no editor 3D',
+  'On the web|3D model': 'Na web',
+  'Interactive on the web': 'Interativo na web',
+  'Turn by itself': 'Girar sozinho',
+  'From the model library': 'Da biblioteca de modelos',
   // ── video audio lanes (docs/spec/video.md, 3. Audio rows)
   'Add music to the video': 'Adicionar música ao vídeo',
   'Add a sound effect': 'Adicionar um efeito sonoro',
@@ -2651,4 +2655,31 @@ export default {
   '{kind} {effect} at {start} s': '{kind} {effect} em {start} s',
   '{name} from {start} s for {length} s': '{name} a partir de {start} s por {length} s',
   '{name}: shown from {start} s to {end} s': '{name}: visível de {start} s a {end} s',
+  'A caption cannot start past the 30-minute end.':
+    'Uma legenda não pode começar depois do fim dos 30 minutos.',
+  'A video holds at most 2000 captions.': 'Um vídeo comporta no máximo 2000 legendas.',
+  'Add a caption at the playhead': 'Adicionar uma legenda no cursor de reprodução',
+  'Behind the text': 'Atrás do texto',
+  'Caption from {start} s to {end} s: {text}': 'Legenda de {start} s a {end} s: {text}',
+  'Caption style': 'Estilo da legenda',
+  'Caption style…': 'Estilo da legenda…',
+  'Caption text': 'Texto da legenda',
+  Captions: 'Legendas',
+  'Captions menu': 'Menu de legendas',
+  'Export subtitles (.srt)': 'Exportar legendas (.srt)',
+  'Export subtitles (.vtt)': 'Exportar legendas (.vtt)',
+  Font: 'Fonte',
+  'Import subtitles': 'Importar legendas',
+  'Import subtitles…': 'Importar legendas…',
+  'No captions found in {name}': 'Nenhuma legenda encontrada em {name}',
+  Plate: 'Caixa',
+  'Remove all captions': 'Remover todas as legendas',
+  'Replace the captions of this video with those in {name}?':
+    'Substituir as legendas deste vídeo pelas de {name}?',
+  'Subtitle file (.srt)': 'Arquivo de legendas (.srt)',
+  'Text colour': 'Cor do texto',
+  'There is no room for a caption at the playhead.':
+    'Não há espaço para uma legenda no cursor de reprodução.',
+  '{count, plural, one {Imported # caption} other {Imported # captions}}':
+    '{count, plural, one {# legenda importada} many {# legendas importadas} other {# legendas importadas}}',
 } satisfies Record<MessageKey, string>

@@ -75,7 +75,7 @@ export function classifyOpError(index: number, op: string, error: string): OpFai
 
 export function opSuggestion(
   f: OpFailure,
-  domain: 'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music' | '3d',
+  domain: 'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music' | '3d' | 'svg',
 ): string {
   // the command that reads the file: the 3D guide domain is `3d`, its command `model3d`
   const command = domain === '3d' ? 'model3d' : domain

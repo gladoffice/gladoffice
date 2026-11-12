@@ -47,6 +47,7 @@
     "@gladoffice/ooxml-repair": "*",
     "@gladoffice/pdf-text": "*",
     "@gladoffice/platform": "*",
+    "@gladoffice/scene3d-core": "*",
     "@gladoffice/templates": "*",
     "cfb": "^1.2.2",
     "jszip": "^3.10.1",

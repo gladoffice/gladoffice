@@ -193,4 +193,50 @@ describe('the HyperFrames export', () => {
     expect(lossy.map((l) => l.name)).toEqual(['Headline'])
     expect(lossy[0]!.what).toBe('segments')
   })
+
+  it('the HyperFrames export writes a clip per cue and a VTT file', () => {
+    const doc = video(
+      [
+        page([createShape()], { advanceAfter: 2000 }),
+        page([createShape()], { advanceAfter: 2000 }),
+      ],
+      {
+        captions: {
+          cues: [
+            { id: 'a', start: 500, end: 1500, text: 'Hello & <welcome>' },
+            { id: 'b', start: 1500, end: 3000, text: 'Across the cut' },
+          ],
+        },
+      },
+    )
+    const c = writeComposition(doc, {
+      scene: (i, fileFor) => renderPageMarkup(doc, i, () => null, fileFor),
+      caption: {
+        markup: (p) => renderPageMarkup({ ...doc, pages: [p] }, 0, () => null),
+      },
+    })
+    const d = parse(c.html)
+    const root = d.querySelector('[data-composition-id="gladoffice"]')!
+    const cues = [...root.querySelectorAll(':scope > .caption')]
+    // one clip per cue, a cue across a cut as one, above both scenes
+    expect(
+      cues.map((q) => [q.getAttribute('data-start'), q.getAttribute('data-duration')]),
+    ).toEqual([
+      ['0.5', '1'],
+      ['1.5', '1.5'],
+    ])
+    expect(cues.every((q) => q.classList.contains('clip'))).toBe(true)
+    expect(cues.map((q) => (q as HTMLElement).style.zIndex)).toEqual(['3', '3'])
+    expect(cues[0]!.textContent).toContain('Hello & <welcome>')
+    expect(c.vtt).toBe(
+      'WEBVTT\n\n00:00:00.500 --> 00:00:01.500\nHello &amp; &lt;welcome&gt;\n\n' +
+        '00:00:01.500 --> 00:00:03.000\nAcross the cut\n',
+    )
+    const files = unzipSync(zipComposition(c))
+    expect(strFromU8(files['captions.vtt']!)).toBe(c.vtt)
+    // no captions: no clip and no file
+    const plain = write({ ...doc, captions: undefined })
+    expect(plain.vtt).toBeUndefined()
+    expect(Object.keys(unzipSync(zipComposition(plain)))).not.toContain('captions.vtt')
+  })
 })

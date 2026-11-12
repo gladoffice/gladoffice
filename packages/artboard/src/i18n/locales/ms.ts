@@ -2601,6 +2601,10 @@ export default {
   'Three-quarter|3D view': 'Tiga suku',
   'Replace model': 'Ganti model',
   'Edit in 3D editor': 'Edit dalam editor 3D',
+  'On the web|3D model': 'Di web',
+  'Interactive on the web': 'Interaktif di web',
+  'Turn by itself': 'Putar sendiri',
+  'From the model library': 'Daripada pustaka model',
   // ── video audio lanes (docs/spec/video.md, 3. Audio rows)
   'Add music to the video': 'Tambah muzik pada video',
   'Add a sound effect': 'Tambah kesan bunyi',
@@ -2650,4 +2654,31 @@ export default {
   '{kind} {effect} at {start} s': '{kind} {effect} pada {start} s',
   '{name} from {start} s for {length} s': '{name} dari {start} s selama {length} s',
   '{name}: shown from {start} s to {end} s': '{name}: dipaparkan dari {start} s hingga {end} s',
+  'A caption cannot start past the 30-minute end.':
+    'Sari kata tidak boleh bermula selepas penghujung minit ke-30.',
+  'A video holds at most 2000 captions.': 'Sebuah video memuatkan paling banyak 2000 sari kata.',
+  'Add a caption at the playhead': 'Tambah sari kata pada kepala main',
+  'Behind the text': 'Di belakang teks',
+  'Caption from {start} s to {end} s: {text}': 'Sari kata dari {start} s hingga {end} s: {text}',
+  'Caption style': 'Gaya sari kata',
+  'Caption style…': 'Gaya sari kata…',
+  'Caption text': 'Teks sari kata',
+  Captions: 'Sari kata',
+  'Captions menu': 'Menu sari kata',
+  'Export subtitles (.srt)': 'Eksport sari kata (.srt)',
+  'Export subtitles (.vtt)': 'Eksport sari kata (.vtt)',
+  Font: 'Fon',
+  'Import subtitles': 'Import sari kata',
+  'Import subtitles…': 'Import sari kata…',
+  'No captions found in {name}': 'Tiada sari kata ditemui dalam {name}',
+  Plate: 'Kotak',
+  'Remove all captions': 'Alih keluar semua sari kata',
+  'Replace the captions of this video with those in {name}?':
+    'Gantikan sari kata video ini dengan sari kata daripada {name}?',
+  'Subtitle file (.srt)': 'Fail sari kata (.srt)',
+  'Text colour': 'Warna teks',
+  'There is no room for a caption at the playhead.':
+    'Tiada ruang untuk sari kata pada kepala main.',
+  '{count, plural, one {Imported # caption} other {Imported # captions}}':
+    '{count, plural, other {# sari kata diimport}}',
 } satisfies Record<MessageKey, string>

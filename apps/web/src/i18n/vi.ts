@@ -515,6 +515,8 @@ export default {
   linkedMusicUpdated: 'Nhạc đã được cập nhật từ thẻ chỉnh sửa',
   linkedPictureGone: 'Hình ảnh không còn trong {document}',
   linkedMusicGone: 'Nhạc không còn trong {document}',
+  linkedModelUpdated: 'Đã cập nhật mô hình 3D từ thẻ chỉnh sửa',
+  linkedModelGone: 'Mô hình 3D không còn trong {document}',
   linkedHostClosed: '{document} đã đóng: Lưu sẽ yêu cầu chọn tệp',
   linkedCloseHost: '{name} có thay đổi chưa được lưu vào {document}.',
   linkedCloseAnyway: 'Vẫn đóng',

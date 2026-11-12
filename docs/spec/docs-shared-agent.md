@@ -88,6 +88,8 @@ harness call the same tools. Each addition runs the UI's own command or store se
   opened picture keeps its drawing (wrap, position) and swaps only its bytes on save.
   `replace_picture.url` follows the picture rule above: `attachment:ID` of the run only.
   Alt text of an existing picture has no UI command or save path yet and is not offered.
+- 3D pictures: `insertModel3d` and `setModel3dCamera` ([docs-model3d.md](docs-model3d.md),
+  AI and outside agents).
 - `setLink` (apply_ops): the link mark the link dialog writes (`href`, `tooltip`) on
   found text, a whole target or the selected characters; `linkedTo` addresses existing
   links by address; `url: null` removes the whole link run, as Remove Hyperlink does.
@@ -249,7 +251,7 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   text (`replace_blocks`) removes it. The prompt and the Resolve Comments preset have
   the model reply first, then edit (preferring `findReplace`, which keeps the anchor),
   then resolve; a reply whose anchor is gone says so and that resolving still works.
-- `docs read` shows table cells separated by ` | ` and rows by new lines, inline
+- `docs read` shows table cells separated by `|` and rows by new lines, inline
   equations as `$LaTeX$`, line breaks, a protected block's visible text (TOC lines,
   field results) and each list item's `list: {kind, level}`. `info` counts the same
   blocks.

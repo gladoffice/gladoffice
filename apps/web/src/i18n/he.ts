@@ -499,6 +499,8 @@ export default {
   linkedMusicUpdated: 'המוזיקה עודכנה מכרטיסיית העריכה שלה',
   linkedPictureGone: 'התמונה כבר אינה ב-{document}',
   linkedMusicGone: 'המוזיקה כבר אינה ב-{document}',
+  linkedModelUpdated: 'מודל 3D עודכן מלשונית העריכה שלו',
+  linkedModelGone: 'מודל 3D כבר אינו ב-{document}',
   linkedHostClosed: '{document} נסגר: השמירה תבקש קובץ',
   linkedCloseHost: 'ל-{name} יש שינויים שלא נשמרו ב-{document}.',
   linkedCloseAnyway: 'לסגור בכל זאת',

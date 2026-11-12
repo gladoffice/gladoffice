@@ -2560,6 +2560,10 @@ export default {
   'Three-quarter|3D view': '斜め',
   'Replace model': 'モデルを置き換え',
   'Edit in 3D editor': '3Dエディターで編集',
+  'On the web|3D model': 'Webでの動作',
+  'Interactive on the web': 'Webでインタラクティブ',
+  'Turn by itself': '自動で回転',
+  'From the model library': 'モデルライブラリから',
   // ── video audio lanes (docs/spec/video.md, 3. Audio rows)
   'Add music to the video': '動画に音楽を追加',
   'Add a sound effect': '効果音を追加',
@@ -2610,4 +2614,31 @@ export default {
   '{kind} {effect} at {start} s': '{kind} {effect}、{start}秒',
   '{name} from {start} s for {length} s': '{name}、{start}秒から {length}秒間',
   '{name}: shown from {start} s to {end} s': '{name}：{start}秒から {end}秒まで表示',
+  'A caption cannot start past the 30-minute end.':
+    '字幕は 30 分の終わりより後には開始できません。',
+  'A video holds at most 2000 captions.': '1 つの動画に入れられる字幕は最大 2000 件です。',
+  'Add a caption at the playhead': '再生ヘッドの位置に字幕を追加',
+  'Behind the text': '文字の背面',
+  'Caption from {start} s to {end} s: {text}': '{start}秒から{end}秒の字幕：{text}',
+  'Caption style': '字幕のスタイル',
+  'Caption style…': '字幕のスタイル…',
+  'Caption text': '字幕テキスト',
+  Captions: '字幕',
+  'Captions menu': '字幕メニュー',
+  'Export subtitles (.srt)': '字幕をエクスポート（.srt）',
+  'Export subtitles (.vtt)': '字幕をエクスポート（.vtt）',
+  Font: 'フォント',
+  'Import subtitles': '字幕を読み込む',
+  'Import subtitles…': '字幕を読み込む…',
+  'No captions found in {name}': '{name} に字幕が見つかりません',
+  Plate: 'ボックス',
+  'Remove all captions': 'すべての字幕を削除',
+  'Replace the captions of this video with those in {name}?':
+    'この動画の字幕を {name} の字幕に置き換えますか？',
+  'Subtitle file (.srt)': '字幕ファイル（.srt）',
+  'Text colour': '文字色',
+  'There is no room for a caption at the playhead.':
+    '再生ヘッドの位置に字幕を入れる空きがありません。',
+  '{count, plural, one {Imported # caption} other {Imported # captions}}':
+    '{count, plural, other {字幕を#件読み込みました}}',
 } satisfies Record<MessageKey, string>

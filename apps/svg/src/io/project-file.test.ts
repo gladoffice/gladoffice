@@ -329,6 +329,22 @@ describe('project files', () => {
     expect(() => deserializeProject(JSON.stringify({ ...value, bones: 5, ik: 'x' }))).not.toThrow()
   })
 
+  it('malformed bones and IK warn with translatable messages', () => {
+    const value = JSON.parse(serializeProject(rigged())) as Record<string, any>
+    value.bones.broken = { id: 'broken', name: 'x', parentId: null, x: 'no', y: 0, rotation: 0 }
+    value.ik.push({ id: 'bad', name: 'bad', boneIds: [], targetId: 'foot', bend: 1 })
+    const keyed = (text: string) =>
+      deserializeProject(text).warningMessages.filter((item) => item.key.startsWith('bones.'))
+    expect(keyed(JSON.stringify(value))).toEqual([
+      { key: 'bones.load.malformedBone', vars: { id: 'broken' } },
+      { key: 'bones.load.malformedIkConstraint', vars: { index: 1 } },
+    ])
+    expect(keyed(JSON.stringify({ ...value, bones: 5, ik: 'x' }))).toEqual([
+      { key: 'bones.load.malformedBones' },
+      { key: 'bones.load.malformedIk' },
+    ])
+  })
+
   it('throws friendly errors for corrupt JSON and wrong shapes', () => {
     expect(() => deserializeProject('{broken')).toThrow(
       'Unable to open project: the file is not valid JSON.',

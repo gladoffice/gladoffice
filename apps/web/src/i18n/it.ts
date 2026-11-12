@@ -527,6 +527,8 @@ export default {
   linkedMusicUpdated: 'Musica aggiornata dalla sua scheda di modifica',
   linkedPictureGone: 'L’immagine non è più in {document}',
   linkedMusicGone: 'La musica non è più in {document}',
+  linkedModelUpdated: 'Modello 3D aggiornato dalla sua scheda di modifica',
+  linkedModelGone: 'Il modello 3D non è più in {document}',
   linkedHostClosed: '{document} è stato chiuso: Salva chiederà un file',
   linkedCloseHost: '{name} ha modifiche non salvate in {document}.',
   linkedCloseAnyway: 'Chiudi comunque',

@@ -49,4 +49,6 @@ export function sanitizeModel3d(el: Model3dElement): void {
     delete el.matrix
   if (el.pptx !== undefined && !(el.pptx && typeof el.pptx === 'object' && !Array.isArray(el.pptx)))
     delete el.pptx
+  if (el.interactive !== true) delete el.interactive
+  if (el.autoRotate !== true) delete el.autoRotate
 }

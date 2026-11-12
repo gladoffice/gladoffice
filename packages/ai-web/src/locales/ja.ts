@@ -66,6 +66,7 @@ export default {
   editor_design: 'デザイン、Webサイト、アプリ',
   editor_code: 'コードとテキスト',
   editor_music: '音楽',
+  editor_svg: 'SVG',
   rememberDesktop: 'キーをシステムのキーチェーンに記憶する',
   rememberNoteDesktop:
     'オフ:メモリにのみ保持し、GladOfficeを閉じるかこのウィンドウを再読み込みすると消去されます。オン:消去するまで、システムのキーチェーン（macOSではKeychain、Windowsでは資格情報マネージャー、LinuxではSecret Service）に保存されます。共有キーは絶対に使わないでください。',

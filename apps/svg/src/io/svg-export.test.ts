@@ -319,5 +319,19 @@ describe('static export of a rigged project', () => {
       return new Uint8Array([1])
     })
     expect(frames).toEqual([turned])
+
+    // Design mode: the setup pose, whatever the bone tracks say at the playhead
+    const setup = exportStaticSvg(project, 1000, { setupPose: true })
+    expect(setup).toContain('x="100" y="100" width="40"')
+    expect(setup).not.toContain('rotate(90)')
+    await exportPng(
+      project,
+      { timeMs: 1000, scale: 1, background: null, setupPose: true },
+      async (svg) => {
+        frames.push(svg)
+        return new Uint8Array([1])
+      },
+    )
+    expect(frames).toEqual([turned, setup])
   })
 })

@@ -571,12 +571,14 @@ export function artboardPlayer(
     if (!raf) tick()
     return end
   }
-  function clips(pausing: boolean) {
+  /** back at rest: no element moved along its paths, every clip paused at its start */
+  function rest() {
+    pathEnds().forEach((_, el) => (el.style.translate = ''))
     for (const s of all)
       if (s.kind === 'media')
         for (const el of nodes(s)) {
           const media = el.querySelector('video, audio') as HTMLMediaElement | null
-          if (media && pausing) {
+          if (media) {
             media.pause()
             media.currentTime = 0
           }
@@ -600,8 +602,7 @@ export function artboardPlayer(
       runs = []
       clickIndex = 0
       pausedAt = null
-      pathEnds().forEach((_, el) => (el.style.translate = ''))
-      clips(true)
+      rest()
       hideAll()
     },
     playAuto() {
@@ -631,9 +632,8 @@ export function artboardPlayer(
       stop()
       settle()
       runs = []
-      pathEnds().forEach((_, el) => (el.style.translate = ''))
       for (const s of all) for (const el of nodes(s)) el.classList.remove(HIDDEN)
-      clips(true)
+      rest()
     },
     finish() {
       stop()

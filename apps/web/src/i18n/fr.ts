@@ -536,6 +536,8 @@ export default {
   linkedMusicUpdated: 'Musique mise à jour depuis son onglet de modification',
   linkedPictureGone: 'L’image n’est plus dans {document}',
   linkedMusicGone: 'La musique n’est plus dans {document}',
+  linkedModelUpdated: 'Modèle 3D mis à jour depuis son onglet d’édition',
+  linkedModelGone: 'Le modèle 3D n’est plus dans {document}',
   linkedHostClosed: '{document} a été fermé : Enregistrer demandera un fichier',
   linkedCloseHost: '{name} contient des modifications non enregistrées dans {document}.',
   linkedCloseAnyway: 'Fermer quand même',

@@ -2610,6 +2610,10 @@ export default {
   'Three-quarter|3D view': 'Dreiviertelansicht',
   'Replace model': 'Modell ersetzen',
   'Edit in 3D editor': 'Im 3D-Editor bearbeiten',
+  'On the web|3D model': 'Im Web',
+  'Interactive on the web': 'Interaktiv im Web',
+  'Turn by itself': 'Dreht sich automatisch',
+  'From the model library': 'Aus der Modellbibliothek',
   // ── video audio lanes (docs/spec/video.md, 3. Audio rows)
   'Add music to the video': 'Musik zum Video hinzufügen',
   'Add a sound effect': 'Soundeffekt hinzufügen',
@@ -2659,4 +2663,31 @@ export default {
   '{kind} {effect} at {start} s': '{kind} {effect} bei {start} s',
   '{name} from {start} s for {length} s': '{name} ab {start} s für {length} s',
   '{name}: shown from {start} s to {end} s': '{name}: sichtbar von {start} s bis {end} s',
+  'A caption cannot start past the 30-minute end.':
+    'Ein Untertitel kann nicht nach dem Ende der 30. Minute beginnen.',
+  'A video holds at most 2000 captions.': 'Ein Video enthält höchstens 2000 Untertitel.',
+  'Add a caption at the playhead': 'Untertitel an der Abspielposition hinzufügen',
+  'Behind the text': 'Hinter dem Text',
+  'Caption from {start} s to {end} s: {text}': 'Untertitel von {start} s bis {end} s: {text}',
+  'Caption style': 'Untertitelstil',
+  'Caption style…': 'Untertitelstil…',
+  'Caption text': 'Untertiteltext',
+  Captions: 'Untertitel',
+  'Captions menu': 'Untertitelmenü',
+  'Export subtitles (.srt)': 'Untertitel exportieren (.srt)',
+  'Export subtitles (.vtt)': 'Untertitel exportieren (.vtt)',
+  Font: 'Schriftart',
+  'Import subtitles': 'Untertitel importieren',
+  'Import subtitles…': 'Untertitel importieren…',
+  'No captions found in {name}': 'Keine Untertitel in {name} gefunden',
+  Plate: 'Box',
+  'Remove all captions': 'Alle Untertitel entfernen',
+  'Replace the captions of this video with those in {name}?':
+    'Untertitel dieses Videos durch die aus {name} ersetzen?',
+  'Subtitle file (.srt)': 'Untertiteldatei (.srt)',
+  'Text colour': 'Textfarbe',
+  'There is no room for a caption at the playhead.':
+    'An der Abspielposition ist kein Platz für einen Untertitel.',
+  '{count, plural, one {Imported # caption} other {Imported # captions}}':
+    '{count, plural, one {# Untertitel importiert} other {# Untertitel importiert}}',
 } satisfies Record<MessageKey, string>

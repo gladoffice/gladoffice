@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The Captions row of the timeline (docs/spec/video.md, 10).
+import { fireEvent, render } from '@testing-library/svelte'
+import { flushSync, tick } from 'svelte'
+import { afterEach, expect, it, vi } from 'vitest'
+import { editor } from '../../store/editorStore.svelte'
+import type { CaptionCue } from '../../types'
+import { createDocument } from '../../utils/factory'
+import CaptionRow from './CaptionRow.svelte'
+import { timeline } from './state.svelte'
+
+vi.mock('../config', () => ({ getEditorConfig: () => ({ saveExport: vi.fn() }) }))
+
+const loadVideo = (cues: CaptionCue[] = []) =>
+  editor.loadDoc({
+    ...createDocument({ width: 1920, height: 1080 }),
+    kind: 'video',
+    ...(cues.length ? { captions: { cues } } : {}),
+  })
+
+afterEach(() => document.body.replaceChildren())
+
+it('the Captions row adds, edits, moves and removes cues', async () => {
+  loadVideo([{ id: 'a', start: 3000, end: 4000, text: 'Later' }])
+  timeline.length = 10_000
+  timeline.playhead = 2000
+  const row = render(CaptionRow, { px: (ms: number) => ms / 10, label: 168, ends: [10_000] })
+  flushSync()
+  // + adds a cue at the playhead, cut at the next one, and opens its text
+  await fireEvent.click(row.container.querySelector('[data-add-caption]')!)
+  await tick()
+  const added = editor.doc.captions!.cues[0]!
+  expect([added.start, added.end]).toEqual([2000, 3000])
+  const box = row.container.querySelector<HTMLTextAreaElement>(`[data-cue-editor="${added.id}"]`)!
+  await fireEvent.input(box, { target: { value: 'Hello' } })
+  await fireEvent.keyDown(box, { key: 'Enter' })
+  await tick()
+  expect(editor.doc.captions!.cues[0]!.text).toBe('Hello')
+  // the keyboard: Shift+Left moves it a second, Alt+Right trims its end, Delete removes it
+  const block = () => row.container.querySelector<HTMLElement>(`[data-cue="${added.id}"]`)!
+  await fireEvent.keyDown(block(), { key: 'ArrowLeft', shiftKey: true })
+  expect(editor.doc.captions!.cues[0]).toMatchObject({ start: 1000, end: 2000 })
+  await fireEvent.keyDown(block(), { key: 'ArrowRight', altKey: true })
+  expect(editor.doc.captions!.cues[0]).toMatchObject({ start: 1000, end: 2100 })
+  // an edit ended empty removes the cue; Escape keeps the old text
+  await fireEvent.dblClick(row.container.querySelector('[data-cue="a"]')!)
+  await tick()
+  const other = row.container.querySelector<HTMLTextAreaElement>('[data-cue-editor="a"]')!
+  await fireEvent.input(other, { target: { value: 'Changed' } })
+  await fireEvent.keyDown(other, { key: 'Escape' })
+  expect(editor.doc.captions!.cues[1]!.text).toBe('Later')
+  await fireEvent.keyDown(block(), { key: 'Delete' })
+  expect(editor.doc.captions!.cues.map((c) => c.id)).toEqual(['a'])
+  editor.undo()
+  expect(editor.doc.captions!.cues).toHaveLength(2)
+  row.unmount()
+})

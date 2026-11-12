@@ -526,6 +526,8 @@ export default {
   linkedMusicUpdated: 'Muzykę zaktualizowano z karty edycji',
   linkedPictureGone: 'Obrazu nie ma już w {document}',
   linkedMusicGone: 'Muzyki nie ma już w {document}',
+  linkedModelUpdated: 'Model 3D zaktualizowany z karty edycji',
+  linkedModelGone: 'Model 3D nie znajduje się już w {document}',
   linkedHostClosed: 'Zamknięto {document}: Zapisz zapyta o plik',
   linkedCloseHost: '{name} ma zmiany niezapisane w {document}.',
   linkedCloseAnyway: 'Zamknij mimo to',

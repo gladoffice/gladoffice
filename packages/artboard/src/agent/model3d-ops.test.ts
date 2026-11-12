@@ -105,6 +105,36 @@ describe('3D model ops', () => {
     expect('failure' in bad && bad.failure.index).toBe(0)
   })
 
+  it('setModel3dInteractive turns Interactive on the web and Turn by itself on and off', () => {
+    const added = applyDesignOps(deck(), [
+      { op: 'addModel3d', page: 0, src: SRC, id: 'm' },
+      { op: 'setModel3dInteractive', id: 'm', interactive: true, autoRotate: true },
+    ])
+    if ('failure' in added) throw new Error(added.failure.error)
+    expect(added.doc.pages[0]!.elements[0]).toMatchObject({ interactive: true, autoRotate: true })
+    // a change of interactive alone keeps Turn by itself; off drops both
+    const kept = applyDesignOps(added.doc, [
+      { op: 'setModel3dInteractive', id: 'm', interactive: true },
+    ])
+    if ('failure' in kept) throw new Error(kept.failure.error)
+    expect(kept.doc.pages[0]!.elements[0]).toMatchObject({ autoRotate: true })
+    const off = applyDesignOps(kept.doc, [
+      { op: 'setModel3dInteractive', id: 'm', interactive: false, autoRotate: true },
+    ])
+    if ('failure' in off) throw new Error(off.failure.error)
+    const el = off.doc.pages[0]!.elements[0] as Model3dElement
+    expect(el.interactive).toBeUndefined()
+    expect(el.autoRotate).toBeUndefined()
+    // only a 3D model takes it, and the guide names it
+    const text = applyDesignOps({ ...deck(), pages: [{ ...deck().pages[0]!, elements: [] }] }, [
+      { op: 'setModel3dInteractive', id: 'nothing', interactive: true },
+    ])
+    expect('failure' in text && text.failure.index).toBe(0)
+    expect(DESIGN_ELEMENT_FIELDS.join('\n')).toContain('setModel3dInteractive')
+    const elements = designOpCatalogBody().groups.find((g) => g.name === 'elements')!
+    expect(elements.ops).toContain('setModel3dInteractive')
+  })
+
   it('addModel3d refuses a src that is not a GLB', () => {
     for (const src of ['https://example.com/a.glb', 'data:model/gltf-binary;base64,AAAA']) {
       const result = applyDesignOps(deck(), [{ op: 'addModel3d', page: 0, src }])

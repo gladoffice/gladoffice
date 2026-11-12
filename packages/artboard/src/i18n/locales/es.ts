@@ -2610,6 +2610,10 @@ export default {
   'Three-quarter|3D view': 'Tres cuartos',
   'Replace model': 'Reemplazar modelo',
   'Edit in 3D editor': 'Editar en el editor 3D',
+  'On the web|3D model': 'En la web',
+  'Interactive on the web': 'Interactivo en la web',
+  'Turn by itself': 'Girar solo',
+  'From the model library': 'Desde la biblioteca de modelos',
   // ── video audio lanes (docs/spec/video.md, 3. Audio rows)
   'Add music to the video': 'Añadir música al vídeo',
   'Add a sound effect': 'Añadir un efecto de sonido',
@@ -2659,4 +2663,31 @@ export default {
   '{kind} {effect} at {start} s': '{kind} {effect} en {start} s',
   '{name} from {start} s for {length} s': '{name} desde {start} s durante {length} s',
   '{name}: shown from {start} s to {end} s': '{name}: visible de {start} s a {end} s',
+  'A caption cannot start past the 30-minute end.':
+    'Un subtítulo no puede empezar después del minuto 30.',
+  'A video holds at most 2000 captions.': 'Un vídeo admite como máximo 2000 subtítulos.',
+  'Add a caption at the playhead': 'Añadir un subtítulo en el cabezal de reproducción',
+  'Behind the text': 'Detrás del texto',
+  'Caption from {start} s to {end} s: {text}': 'Subtítulo de {start} s a {end} s: {text}',
+  'Caption style': 'Estilo de subtítulos',
+  'Caption style…': 'Estilo de subtítulos…',
+  'Caption text': 'Texto del subtítulo',
+  Captions: 'Subtítulos',
+  'Captions menu': 'Menú de subtítulos',
+  'Export subtitles (.srt)': 'Exportar subtítulos (.srt)',
+  'Export subtitles (.vtt)': 'Exportar subtítulos (.vtt)',
+  Font: 'Fuente',
+  'Import subtitles': 'Importar subtítulos',
+  'Import subtitles…': 'Importar subtítulos…',
+  'No captions found in {name}': 'No se encontraron subtítulos en {name}',
+  Plate: 'Recuadro',
+  'Remove all captions': 'Quitar todos los subtítulos',
+  'Replace the captions of this video with those in {name}?':
+    '¿Reemplazar los subtítulos de este vídeo por los de {name}?',
+  'Subtitle file (.srt)': 'Archivo de subtítulos (.srt)',
+  'Text colour': 'Color del texto',
+  'There is no room for a caption at the playhead.':
+    'No hay espacio para un subtítulo en el cabezal de reproducción.',
+  '{count, plural, one {Imported # caption} other {Imported # captions}}':
+    '{count, plural, one {Se importó # subtítulo} other {Se importaron # subtítulos}}',
 } satisfies Record<MessageKey, string>

@@ -4,7 +4,8 @@
   "compilerOptions": {
     "types": ["vite/client", "node"],
     "verbatimModuleSyntax": true,
-    "noUncheckedIndexedAccess": true
+    "noUncheckedIndexedAccess": true,
+    "allowJs": true
   },
   "include": ["src", "tests", "vitest.config.ts"]
 }

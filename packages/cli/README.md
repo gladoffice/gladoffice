@@ -97,6 +97,10 @@ gladoffice model3d check room.glb --json                               # below t
 gladoffice guide 3d recipe                                        # parametric objects; `guide 3d gallery` for the built-in ones
 gladoffice guide 3d animation                                     # keys of the scene clip, model clips, duration and frame rate
 
+gladoffice svg create --out walk.svg --width 800 --height 600 [--background '#ffffff'] [--force]   # a blank drawing of the SVG editor
+gladoffice svg read walk.svg [--ids leg,arm] [--time 500] --json   # artboard, layers, bones, IK and tracks (--ids: path data in full)
+gladoffice svg apply walk.svg --ops ops.json [--dry-run] [--out copy.svg]   # every op of the SVG editor (`gladoffice guide svg bones`); a plain SVG is imported
+
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
 

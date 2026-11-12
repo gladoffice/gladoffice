@@ -3,10 +3,20 @@
 // document; a drag wraps its changes in `editor.beginGesture()` / `endGesture()` so the
 // whole drag is one undo step. Loaded with the timeline only.
 import { editor, findElement } from '../store/editorStore.svelte'
-import type { ArtboardDocument, AudioClip, ElementTime } from '../types'
+import type { ArtboardDocument, AudioClip, CaptionCue, CaptionStyle, ElementTime } from '../types'
 import { addClip, refusal, removeClip, updateClip } from './clips'
 import { clampSceneLength, clampTime, sceneLength } from './model'
 import { retime, type StepRef } from './retime'
+import {
+  addCue,
+  clearCaptions,
+  removeCue,
+  replaceCues,
+  setCaptionStyle,
+  setCue,
+  type CueInput,
+  type CueRefusal,
+} from './captions'
 
 /** a scene's length, ms (500 ms to 10 minutes) */
 export function setSceneLength(index: number, ms: number): void {
@@ -82,4 +92,48 @@ export function setAudioClip(id: string, patch: ClipPatch): void {
 /** remove a clip */
 export function removeAudioClip(id: string): void {
   editor.mapDocument((d) => setAudio(d, removeClip(d, id)))
+}
+
+// ── captions (docs/spec/video.md, 10): each change one undo step, through captions.ts
+
+/** the document's captions as `next` holds them (none: no `captions`) */
+function setCaptions(d: ArtboardDocument, next: Pick<ArtboardDocument, 'captions'>): void {
+  if (next.captions) d.captions = next.captions
+  else delete d.captions
+}
+
+/** a cue at `at` (ms on the video's clock), two seconds or up to the next; its id, or why not */
+export function addCaption(at: number, text = ''): { id: string } | { refusal: CueRefusal } {
+  const made = addCue(editor.doc, at, text)
+  if ('refusal' in made) return made
+  editor.mapDocument((d) => setCaptions(d, made.doc))
+  return { id: made.id }
+}
+
+/** move, trim or edit a cue (it stops at its neighbours) */
+export function setCaption(
+  id: string,
+  patch: Partial<Pick<CaptionCue, 'start' | 'end' | 'text'>>,
+): void {
+  editor.mapDocument((d) => setCaptions(d, setCue(d, id, patch)))
+}
+
+/** remove a cue */
+export function removeCaption(id: string): void {
+  editor.mapDocument((d) => setCaptions(d, removeCue(d, id)))
+}
+
+/** replace every cue (an imported subtitle file) */
+export function replaceCaptions(cues: CueInput[]): void {
+  editor.mapDocument((d) => setCaptions(d, replaceCues(d, cues)))
+}
+
+/** change the caption style; a field set to undefined goes back to its default */
+export function setCaptionsStyle(patch: Partial<CaptionStyle>): void {
+  editor.mapDocument((d) => setCaptions(d, setCaptionStyle(d, patch)))
+}
+
+/** remove every cue and the style */
+export function removeAllCaptions(): void {
+  editor.mapDocument((d) => setCaptions(d, clearCaptions(d)))
 }

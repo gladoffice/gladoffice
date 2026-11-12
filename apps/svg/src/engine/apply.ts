@@ -107,11 +107,17 @@ export function sampledProjectAt(project: Project, timeMs: number): Project {
  * The document as it looks at `timeMs`: every animated property sampled, then each attached
  * part's bone matrix (`P⁻¹ · D · P`, `P` from the sampled groups) folded into its transform.
  * The canvas and the static SVG and PNG exports all show this. `patch` is a pose preview.
+ * `setupPose` (Design mode) samples no bone track: the bones keep the setup pose, IK solved.
  * Without tracks and bones the same project object comes back.
  */
-export function displayProjectAt(project: Project, timeMs: number, patch?: PosePatch): Project {
+export function displayProjectAt(
+  project: Project,
+  timeMs: number,
+  patch?: PosePatch,
+  options: { setupPose?: boolean } = {},
+): Project {
   const sampled = sampledProjectAt(project, timeMs)
-  const matrices = partMatrices(sampled, timeMs, patch)
+  const matrices = partMatrices(sampled, options.setupPose ? null : timeMs, patch)
   if (matrices.size === 0) return sampled
   const nodes: Record<NodeId, SceneNode> = { ...sampled.nodes }
   for (const [id, matrix] of matrices) nodes[id] = nodeWithMatrix(nodes[id], matrix)
