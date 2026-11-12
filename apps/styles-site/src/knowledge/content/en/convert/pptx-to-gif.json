@@ -1,0 +1,37 @@
+{
+  "title": "Convert PowerPoint to animated GIF free, no upload | GladOffice",
+  "description": "Turn PPTX slides into a looping animated GIF in your browser, with animations and transitions. Choose size and frame rate. Free, no upload, no account.",
+  "h1": "Convert PowerPoint to an animated GIF",
+  "lead": "Make a looping GIF of your slides that plays anywhere a picture can go, with the slides' animations. It is made in your browser.",
+  "app": "slides",
+  "why": {
+    "h2": "Why make a GIF of slides",
+    "text": "An animated GIF plays by itself in emails, chats, documents and web pages that do not take video, and it loops forever. It suits a short sequence of a few slides.",
+    "src": ["general: GIF animation support, CompuServe GIF89a specification"]
+  },
+  "steps": [
+    { "title": "Open the Presentation app", "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.pptx` on Home.", "src": ["docs/spec/shell.md › New links", "apps/web/src/file-kind.ts editors.slides"] },
+    { "title": "Open your deck", "text": "Choose File › Open and pick the deck. For a short GIF, go to one slide, or hide the slides you do not need.", "src": ["packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen", "docs/spec/editors.md › Video and animated GIF export (hidden slides skipped)"] },
+    { "title": "Choose Animated GIF", "text": "Choose File › Export design and pick **Animated GIF**. Choose a resolution of 360, 480 or 720, 10 or 15 fps, the seconds per slide, and Pages.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte gif options", "docs/spec/editors.md › Video and animated GIF export"] },
+    { "title": "Export", "text": "Press **Export** and choose where to save the `.gif`.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"] }
+  ],
+  "kept": [
+    { "text": "Animations and transitions, played as in the show.", "src": ["docs/spec/editors.md › Video and animated GIF export (What plays)"] },
+    { "text": "The slide's shape at the resolution you choose for its short side.", "src": ["docs/spec/editors.md › Video and animated GIF export (resolution is the short side)"] },
+    { "text": "An endless loop, as GIFs usually play.", "src": ["docs/spec/editors.md › Video and animated GIF export (GIFs loop forever)"] }
+  ],
+  "changes": [
+    { "text": "A GIF has at most 256 colours per frame, so photos and gradients show banding.", "src": ["docs/spec/editors.md › Video and animated GIF export (palette-quantised per frame)", "general: GIF colour table limit, GIF89a specification"] },
+    { "text": "No sound: GIF cannot carry audio.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS gif caption 'Loops anywhere, no sound'"] },
+    { "text": "GIF files grow large fast. The dialog warns above about 15 MB and suggests a video instead.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte gifMb > 15", "packages/artboard/src/i18n/en.ts 'This GIF may be large (about {size} MB). A video is much smaller.'"] },
+    { "text": "Frames that do not change are merged into one longer frame, which keeps still slides small.", "src": ["docs/spec/editors.md › Video and animated GIF export (merge identical frames)"] }
+  ],
+  "faq": [
+    { "q": "How can I keep the GIF small?", "a": "Use 360 or 480 and 10 fps, export only the slides you need, and keep the seconds per slide short.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte gif options"] },
+    { "q": "Should I make a video instead?", "a": "For more than a few seconds, yes. A video is much smaller for the same length; see [PowerPoint to MP4](convert/pptx-to-mp4).", "src": ["packages/artboard/src/i18n/en.ts 'A video is much smaller.'"] },
+    { "q": "Can I make a GIF of one slide's animation?", "a": "Yes. Go to the slide and set Pages to **Current page**.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte Range current", "docs/spec/editors.md › Video and animated GIF export (Pages)"] },
+    { "q": "Does the GIF loop?", "a": "Yes, it loops forever.", "src": ["docs/spec/editors.md › Video and animated GIF export"] },
+    { "shared": "free" }
+  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"]
+}

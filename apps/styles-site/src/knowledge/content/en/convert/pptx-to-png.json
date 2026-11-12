@@ -1,0 +1,46 @@
+{
+  "title": "Convert PowerPoint slides to PNG free, up to 3x size | GladOffice",
+  "description": "Save PowerPoint PPTX slides as PNG pictures in your browser, at 1x, 2x or 3x and with a transparent background if you like. Free, no upload, no account.",
+  "h1": "Convert PowerPoint slides to PNG",
+  "lead": "Save one slide or every slide of a deck as sharp PNG pictures. The slides are drawn in your browser, so the deck stays on your computer.",
+  "app": "slides",
+  "why": {
+    "h2": "Why save slides as PNG",
+    "text": "A PNG of a slide drops into a document, a website, a chat or a social post where a deck cannot go. PNG is lossless, so text, lines and charts stay crisp, and it can keep transparency.",
+    "src": ["general: PNG lossless compression and alpha channel, W3C PNG specification"]
+  },
+  "steps": [
+    { "title": "Open the Presentation app", "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.pptx` on Home.", "src": ["docs/spec/shell.md › New links", "apps/web/src/file-kind.ts editors.slides"] },
+    { "title": "Open your deck and go to a slide", "text": "Choose File › Open and pick the deck. Click the slide you want in the slide rail.", "src": ["packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen", "docs/spec/editors.md › Presentation › Slides layout"] },
+    { "title": "Choose PNG and the size", "text": "Choose File › Export design and pick **PNG**. Set Quality to 1x, 2x or 3x, Pages to **Current page** or **All**, and tick **Transparent background** if you need it.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte Quality, Pages, Transparent background"] },
+    { "title": "Export", "text": "Press **Export**. Each slide is saved as its own PNG file.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"] }
+  ],
+  "kept": [
+    { "text": "Every pixel of the slide as the editor draws it, with no compression loss.", "src": ["packages/artboard/src/export/rasterize.ts encode (image/png)", "general: PNG is lossless, W3C PNG specification"] },
+    { "text": "The slide's shape. A 16:9 slide is 1920 × 1080 px at 1x, 3840 × 2160 at 2x and 5760 × 3240 at 3x.", "src": ["docs/spec/pptx-mapping.md › Decisions (16:9 becomes 1920 × 1080)", "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality title"] },
+    { "text": "With **Transparent background**, the slide's background is left out and only the content is drawn.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte rasterize (clear)"] }
+  ],
+  "changes": [
+    { "text": "A PNG is a flat picture: text can no longer be edited or selected.", "src": ["general: raster image formats"] },
+    { "text": "With **All**, the slides come as separate files named `deck-1.png`, `deck-2.png` and so on.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport (`${name}-${i + 1}${ext}`)"] },
+    { "text": "One ZIP with all the slides' pictures is coming.", "src": ["docs/spec/conversions.md §7 All pages as one ZIP"], "coming": true },
+    { "text": "Animations show in their finished state, and videos show a still frame.", "src": ["packages/artboard/src/export/rasterize.ts (pages drawn as pictures; clips never play)"] }
+  ],
+  "sections": [
+    {
+      "h2": "Copy a slide instead of saving it",
+      "paragraphs": [
+        "With PNG or JPG selected, the Export dialog also has **Copy this page as an image**. It puts the current slide on the clipboard, so you can paste it into another app without saving a file."
+      ],
+      "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte copyToClipboard", "packages/artboard/src/i18n/en.ts 'Copy this page as an image'"]
+    }
+  ],
+  "faq": [
+    { "q": "How do I export all slides as PNG at once?", "a": "Set Pages to **All** before you press Export. Each slide is saved as a numbered PNG file.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"] },
+    { "q": "What resolution are the pictures?", "a": "The slide size times the Quality setting. For a 16:9 deck that is 1920 × 1080 px at 1x, up to 5760 × 3240 px at 3x.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte Quality", "docs/spec/pptx-mapping.md › Decisions"] },
+    { "q": "PNG or JPG for slides?", "a": "PNG for slides with text, diagrams and flat colours, or when you need transparency. JPG for photo-heavy slides when the file should be small; see [PowerPoint to JPG](convert/pptx-to-jpg).", "src": ["general: PNG and JPEG compression, W3C PNG and ITU T.81"] },
+    { "q": "Will my fonts look right in the picture?", "a": "Yes for fonts the app has: the export carries the font slices the slide needs into the picture. Fonts the app lacks are drawn in a similar font, as in the editor.", "src": ["docs/spec/fonts.md › Exports (Page pictures)", "docs/spec/editors.md › Presentation › Opening PowerPoint files"] },
+    { "shared": "uploaded" }
+  ],
+  "related": ["convert/pptx-to-jpg", "convert/pptx-to-pdf", "convert/pptx-to-mp4", "convert/png-to-jpg", "formats/png"]
+}
