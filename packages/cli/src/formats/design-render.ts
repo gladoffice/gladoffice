@@ -175,7 +175,7 @@ async function useFonts(
   )) as string[]
   const dir = hostedFontsDir(env)
   const { css, declared } = dir
-    ? hostedFaceRules(dir, families, codePoints(JSON.stringify(doc.pages)))
+    ? hostedFaceRules(dir, families, codePoints(JSON.stringify([doc.pages, doc.captions])))
     : { css: '', declared: [] as string[] }
   const rest = families.filter((f) => !declared.includes(f))
   const installed = (await browser.evaluate(

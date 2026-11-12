@@ -293,4 +293,45 @@ describe('gladoffice design: video', () => {
     },
     120_000,
   )
+
+  it.skipIf(!findBrowser())(
+    'render --time draws the caption showing at that moment',
+    async () => {
+      const dir = tempDir()
+      const doc: ArtboardDocument = {
+        ...createDocument({ width: 400, height: 200 }),
+        kind: 'video',
+        captions: {
+          cues: [{ id: 'c1', start: 1200, end: 2000, text: 'Hello' }],
+          style: { size: 0.12 },
+        },
+      }
+      doc.pages[0]!.advanceAfter = 1000
+      doc.pages[0]!.background = '#ffffff'
+      doc.pages.push({ ...doc.pages[0]!, id: 'b', advanceAfter: 2000 })
+      const file = join(dir, 'captioned.glad')
+      writeFileSync(file, serializeDesign(doc))
+      const plate = async (time: number, page?: number) => {
+        const r = await run([
+          'render',
+          file,
+          '--out',
+          join(dir, 'frames'),
+          '--time',
+          String(time),
+          ...(page ? ['--page', String(page)] : []),
+          '--json',
+        ])
+        expect(r.code, r.stdout).toBe(0)
+        const png = PNG.sync.read(readFileSync(r.json().detail.files[0].path))
+        // inside the plate's bottom padding, below the text, at the centre
+        return png.data[(188 * png.width + 200) * 4]! < 128
+      }
+      expect(await plate(500)).toBe(false)
+      expect(await plate(1500)).toBe(true)
+      // on the second scene's clock: 500 ms into it is 1500 ms into the video
+      expect(await plate(500, 2)).toBe(true)
+    },
+    120_000,
+  )
 })
