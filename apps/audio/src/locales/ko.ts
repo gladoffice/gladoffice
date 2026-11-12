@@ -71,4 +71,6 @@ export default {
   working: '처리하는 중…',
   cannotDecode: '이 브라우저에서는 {name}을(를) 디코딩할 수 없습니다.',
   noMicrophone: '마이크를 사용할 수 없습니다.',
+  aiEdited: 'Edited the sound ({count} operations)',
+  aiEditRejected: 'Sound edit rejected',
 } satisfies Record<keyof typeof en, string>

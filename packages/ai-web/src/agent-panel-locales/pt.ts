@@ -103,6 +103,7 @@ export default {
   confirmDeleteLines: 'Excluir ou substituir linhas: {count}',
   confirmDeleteBars: 'Excluir ou esvaziar compassos: {count}',
   confirmDeleteElements: 'Excluir elementos: {count}',
+  confirmDeleteSeconds: 'Delete or cut seconds of sound: {count}',
   confirmReplaceDocument: 'Substituir todo o conteúdo do documento',
   confirmRedact: 'Tarjar o conteúdo. O texto tarjado não pode ser recuperado do arquivo salvo.',
   confirmDeletePagesNamed: 'Excluir páginas: {name}',

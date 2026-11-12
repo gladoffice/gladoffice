@@ -475,6 +475,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/music-core": "*",
+        "@gladoffice/platform": "*",
       },
       "devDependencies": {
         "@types/node": "^24.10.1",

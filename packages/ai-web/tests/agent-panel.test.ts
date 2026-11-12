@@ -816,6 +816,7 @@ it('a large deletion names what it counts', () => {
     lines: 'Delete or replace lines: 60',
     bars: 'Delete or empty bars: 8',
     elements: 'Delete elements: 11',
+    seconds: 'Delete or cut seconds of sound: 40',
   } as const
   for (const [unit, text] of Object.entries(units)) {
     const count = Number(text.split(': ')[1])

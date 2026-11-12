@@ -104,6 +104,7 @@ export default {
   confirmDeleteLines: 'Usuń lub zastąp wiersze: {count}',
   confirmDeleteBars: 'Usuń lub opróżnij takty: {count}',
   confirmDeleteElements: 'Usuń elementy: {count}',
+  confirmDeleteSeconds: 'Delete or cut seconds of sound: {count}',
   confirmReplaceDocument: 'Zastąp całą zawartość dokumentu',
   confirmRedact: 'Trwale usuń treść. Usuniętego tekstu nie można odzyskać z zapisanego pliku.',
   confirmDeletePagesNamed: 'Usuń strony: {name}',

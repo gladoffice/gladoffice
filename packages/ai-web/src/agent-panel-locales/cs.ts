@@ -102,6 +102,7 @@ export default {
   confirmDeleteLines: 'Odstranit nebo nahradit řádky: {count}',
   confirmDeleteBars: 'Odstranit nebo vyprázdnit takty: {count}',
   confirmDeleteElements: 'Odstranit prvky: {count}',
+  confirmDeleteSeconds: 'Delete or cut seconds of sound: {count}',
   confirmReplaceDocument: 'Nahradit veškerý obsah dokumentu',
   confirmRedact: 'Začernit obsah. Začerněný text nelze z uloženého souboru obnovit.',
   confirmDeletePagesNamed: 'Odstranit stránky: {name}',

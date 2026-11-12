@@ -71,4 +71,6 @@ export default {
   working: 'काम जारी है…',
   cannotDecode: 'यह ब्राउज़र {name} को डिकोड नहीं कर सकता।',
   noMicrophone: 'माइक्रोफ़ोन उपलब्ध नहीं है।',
+  aiEdited: 'Edited the sound ({count} operations)',
+  aiEditRejected: 'Sound edit rejected',
 } satisfies Record<keyof typeof en, string>

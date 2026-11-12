@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * A minimal FLAC decoder for the tests: STREAMINFO, then every frame with its CRC-8 and
- * CRC-16 checked; CONSTANT, VERBATIM, FIXED and LPC subframes, partitioned Rice residuals
- * and the stereo decorrelation modes.
+ * A minimal FLAC decoder (the CLI's FLAC input, where Node has no audio decoder, and the
+ * tests): STREAMINFO, then every frame with its CRC-8 and CRC-16 checked; CONSTANT,
+ * VERBATIM, FIXED and LPC subframes, partitioned Rice residuals and the stereo
+ * decorrelation modes. A stream must state its length in STREAMINFO.
  */
 
 class Bits {
@@ -51,7 +52,7 @@ function crc16(bytes: Uint8Array): number {
   return crc
 }
 
-interface StreamInfo {
+export interface StreamInfo {
   minBlock: number
   maxBlock: number
   minFrame: number
@@ -222,4 +223,19 @@ export function decodeFlac(file: Uint8Array): {
     frames++
   }
   return { info, channels, frames }
+}
+
+/** a FLAC file as float channels (-1 to 1), like `readWav` */
+export function readFlac(file: Uint8Array): {
+  channels: Float32Array[]
+  sampleRate: number
+  bits: number
+} {
+  const { info, channels } = decodeFlac(file)
+  const scale = 2 ** (info.bits - 1)
+  return {
+    channels: channels.map((c) => Float32Array.from(c, (v) => v / scale)),
+    sampleRate: info.sampleRate,
+    bits: info.bits,
+  }
 }
