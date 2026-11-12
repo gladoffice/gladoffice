@@ -7,6 +7,7 @@ export default {
   'menu.edit': 'Chỉnh sửa',
   'menu.view': 'Xem',
   'menu.help': 'Trợ giúp',
+  'menu.file.placeImage': 'Place image…',
   'menu.file.importLottie': 'Nhập Lottie…',
   'menu.file.export': 'Xuất…',
   'menu.edit.undo': 'Hoàn tác',
@@ -328,6 +329,7 @@ export default {
   'toast.dismiss': 'Đóng thông báo',
   'toast.openFailed': 'Không thể mở tệp đó.',
   'toast.importLottieFailed': 'Không thể nhập tệp Lottie đó.',
+  'toast.placeImageFailed': 'Unable to place that picture.',
 
   'io.importedLottieName': 'Lottie đã nhập',
 

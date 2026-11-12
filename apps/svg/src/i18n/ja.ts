@@ -7,6 +7,7 @@ export default {
   'menu.edit': '編集',
   'menu.view': '表示',
   'menu.help': 'ヘルプ',
+  'menu.file.placeImage': 'Place image…',
   'menu.file.importLottie': 'Lottieをインポート…',
   'menu.file.export': 'エクスポート…',
   'menu.edit.undo': '元に戻す',
@@ -325,6 +326,7 @@ export default {
   'toast.dismiss': '通知を閉じる',
   'toast.openFailed': 'そのファイルを開けませんでした。',
   'toast.importLottieFailed': 'そのLottieファイルをインポートできませんでした。',
+  'toast.placeImageFailed': 'Unable to place that picture.',
 
   'io.importedLottieName': 'インポートしたLottie',
 

@@ -5,6 +5,7 @@ export const en = {
   'menu.edit': 'Edit',
   'menu.view': 'View',
   'menu.help': 'Help',
+  'menu.file.placeImage': 'Place image…',
   'menu.file.importLottie': 'Import Lottie…',
   'menu.file.export': 'Export…',
   'menu.edit.undo': 'Undo',
@@ -322,6 +323,7 @@ export const en = {
   'toast.dismiss': 'Dismiss notification',
   'toast.openFailed': 'Unable to open that file.',
   'toast.importLottieFailed': 'Unable to import that Lottie file.',
+  'toast.placeImageFailed': 'Unable to place that picture.',
 
   'io.importedLottieName': 'Imported Lottie',
 

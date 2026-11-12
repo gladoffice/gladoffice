@@ -7,6 +7,7 @@ export default {
   'menu.edit': '编辑',
   'menu.view': '视图',
   'menu.help': '帮助',
+  'menu.file.placeImage': 'Place image…',
   'menu.file.importLottie': '导入Lottie…',
   'menu.file.export': '导出…',
   'menu.edit.undo': '撤销',
@@ -323,6 +324,7 @@ export default {
   'toast.dismiss': '关闭通知',
   'toast.openFailed': '无法打开该文件。',
   'toast.importLottieFailed': '无法导入该Lottie文件。',
+  'toast.placeImageFailed': 'Unable to place that picture.',
 
   'io.importedLottieName': '导入的Lottie',
 

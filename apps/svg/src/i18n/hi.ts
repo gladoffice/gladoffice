@@ -7,6 +7,7 @@ export default {
   'menu.edit': 'संपादन',
   'menu.view': 'देखें',
   'menu.help': 'सहायता',
+  'menu.file.placeImage': 'Place image…',
   'menu.file.importLottie': 'Lottie आयात करें…',
   'menu.file.export': 'निर्यात करें…',
   'menu.edit.undo': 'पूर्ववत करें',
@@ -326,6 +327,7 @@ export default {
   'toast.dismiss': 'सूचना हटाएँ',
   'toast.openFailed': 'वह फ़ाइल खोली नहीं जा सकी।',
   'toast.importLottieFailed': 'वह Lottie फ़ाइल आयात नहीं की जा सकी।',
+  'toast.placeImageFailed': 'Unable to place that picture.',
 
   'io.importedLottieName': 'आयातित Lottie',
 

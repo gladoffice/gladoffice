@@ -7,6 +7,7 @@ export default {
   'menu.edit': 'Editar',
   'menu.view': 'Exibir',
   'menu.help': 'Ajuda',
+  'menu.file.placeImage': 'Place image…',
   'menu.file.importLottie': 'Importar Lottie…',
   'menu.file.export': 'Exportar…',
   'menu.edit.undo': 'Desfazer',
@@ -329,6 +330,7 @@ export default {
   'toast.dismiss': 'Dispensar notificação',
   'toast.openFailed': 'Não foi possível abrir esse arquivo.',
   'toast.importLottieFailed': 'Não foi possível importar esse arquivo do Lottie.',
+  'toast.placeImageFailed': 'Unable to place that picture.',
 
   'io.importedLottieName': 'Lottie importado',
 

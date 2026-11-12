@@ -110,6 +110,28 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   Backward (Ctrl/Cmd+[), Bring to Front (Ctrl/Cmd+Shift+]), Send to Back (Ctrl/Cmd+Shift+[),
   each within the layer's own group. The arrow keys move the selected unlocked layers by 1
   unit, with Shift by 10; each press is one undo step.
+- **Place image** (owner decision 3, below): File › Place image… (the first of the
+  editor's own entries in the shared File menu, before Import Lottie…), a picture file
+  dropped on the canvas, and a picture pasted with Ctrl/Cmd+V each add an image node
+  (`createImage`, `store/place-image.ts`). PNG, JPEG, WebP, GIF and SVG are accepted; an
+  SVG is placed as a picture, not as editable shapes. The picture is kept in the node as
+  a `data:` URL, so the document stays one self-contained file and saves and opens
+  unchanged. It takes its natural size, scaled down (aspect kept) to fit the artboard; a
+  picture without a natural size (an SVG with no width or height) gets 300 × 150. It is
+  centred on the drop point, or on the artboard for the menu and paste, goes on top of
+  the root layers as one undo step, and is selected. The canvas is a file drop zone
+  (shell.md, File drop zones): any other file dropped on it opens in the shell as
+  before. Paste takes the picture only when the editor's own clipboard holds no shapes
+  (copied shapes keep pasting as before) and the system clipboard holds a picture file.
+  A file that cannot be read shows "Unable to place that picture." Acceptance
+  (`store/place-image.test.ts`):
+  - `a placed picture is a data URL image node fitted into the artboard`
+  - `a placed picture centres on the drop point and is one undo step`
+  - `a placed picture saves and opens unchanged`
+  - `File › Place image adds the picked picture`
+  - `a picture dropped on the canvas is placed at the drop point`
+  - `Ctrl+V pastes a picture when no shapes are copied`
+  - `a picture that cannot be read shows a toast`
 - **Context menu:** a right-click on a layer row or on a shape on the canvas opens the same
   menu (Duplicate, Delete, Group, Ungroup, the four stacking commands, the bone entries); a
   shape is selected first unless it is already part of the selection. The menu stays inside
@@ -422,6 +444,7 @@ Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
 - `Ctrl+A selects every visible unlocked top-level layer`
 - `the arrow keys nudge the selection by 1 and by 10 with Shift`
 - `Ctrl+Y redoes`
+- Place image: the seven tests listed under Editing (`store/place-image.test.ts`)
 - `a right-click on a shape selects it and opens the layer menu`
 - `the context menu stays inside the window`
 - `one layer aligns to the artboard`

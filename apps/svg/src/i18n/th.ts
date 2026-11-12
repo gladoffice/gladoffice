@@ -7,6 +7,7 @@ export default {
   'menu.edit': 'แก้ไข',
   'menu.view': 'มุมมอง',
   'menu.help': 'ช่วยเหลือ',
+  'menu.file.placeImage': 'Place image…',
   'menu.file.importLottie': 'นำเข้า Lottie…',
   'menu.file.export': 'ส่งออก…',
   'menu.edit.undo': 'เลิกทำ',
@@ -323,6 +324,7 @@ export default {
   'toast.dismiss': 'ปิดการแจ้งเตือน',
   'toast.openFailed': 'ไม่สามารถเปิดไฟล์นั้นได้',
   'toast.importLottieFailed': 'ไม่สามารถนำเข้าไฟล์ Lottie นั้นได้',
+  'toast.placeImageFailed': 'Unable to place that picture.',
 
   'io.importedLottieName': 'Lottie ที่นำเข้า',
 

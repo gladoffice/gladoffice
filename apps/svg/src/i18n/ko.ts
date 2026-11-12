@@ -7,6 +7,7 @@ export default {
   'menu.edit': '편집',
   'menu.view': '보기',
   'menu.help': '도움말',
+  'menu.file.placeImage': 'Place image…',
   'menu.file.importLottie': 'Lottie 가져오기…',
   'menu.file.export': '내보내기…',
   'menu.edit.undo': '실행 취소',
@@ -324,6 +325,7 @@ export default {
   'toast.dismiss': '알림 닫기',
   'toast.openFailed': '해당 파일을 열 수 없습니다.',
   'toast.importLottieFailed': '해당 Lottie 파일을 가져올 수 없습니다.',
+  'toast.placeImageFailed': 'Unable to place that picture.',
 
   'io.importedLottieName': '가져온 Lottie',
 
