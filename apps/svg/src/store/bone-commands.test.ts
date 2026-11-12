@@ -120,9 +120,11 @@ describe('bone commands', () => {
     expect(after.bones).toBe(before.bones)
     const track = after.tracks.find((item) => item.boneId === 'arm')!
     expect(track).toMatchObject({ nodeId: '', boneId: 'arm', property: 'rotation' })
-    expect(track.keyframes).toHaveLength(1)
-    expect(track.keyframes[0].time).toBe(500)
-    expect(track.keyframes[0].value).toBeCloseTo(90, 9)
+    // auto-key creating the track after 0 keys the start value too
+    expect(track.keyframes).toHaveLength(2)
+    expect(track.keyframes[0]).toMatchObject({ time: 0, value: 0 })
+    expect(track.keyframes[1].time).toBe(500)
+    expect(track.keyframes[1].value).toBeCloseTo(90, 9)
     // The canvas shows the part carried by the keyed pose.
     expectPoint(
       nodePoint(editor.displayProject, 'upper'),
@@ -134,6 +136,7 @@ describe('bone commands', () => {
 
   it('with auto-key off a bone edit in Animate mode is a preview the next seek discards', () => {
     load(rig(), 'animate')
+    editor.timeline.setAutoKey(false)
     const before = editor.document.project
     editor.playback.seek(250)
     rotateBoneToward(editor, 'arm', { x: 100, y: 200 })
@@ -151,8 +154,34 @@ describe('bone commands', () => {
     expect(editor.displayProject).toBe(before)
   })
 
+  it('a bone pose previewed with auto-key off shows a toast once', () => {
+    load(rig(), 'animate')
+    expect(editor.timeline.autoKey).toBe(true)
+    editor.playback.seek(250)
+    rotateBoneToward(editor, 'arm', { x: 100, y: 200 })
+    expect(editor.toasts.messages).toEqual([])
+
+    load(rig(), 'animate')
+    editor.timeline.setAutoKey(false)
+    editor.playback.seek(250)
+    rotateBoneToward(editor, 'arm', { x: 100, y: 200 })
+    editor.playback.seek(300)
+    rotateBoneToward(editor, 'arm', { x: 100, y: 0 })
+    expect(editor.toasts.messages).toMatchObject([
+      { message: { key: 'bones.poseNotSaved' }, tone: 'warning' },
+    ])
+
+    // switched on and off again, the next preview tells once more
+    editor.timeline.setAutoKey(true)
+    editor.timeline.setAutoKey(false)
+    editor.playback.seek(350)
+    rotateBoneToward(editor, 'arm', { x: 100, y: 200 })
+    expect(editor.toasts.messages).toHaveLength(2)
+  })
+
   it('an existing bone track is keyed even with auto-key off, as for shapes', () => {
     load(rig({ tracks: [boneTrack('arm', 'x', [[0, 100]])] }), 'animate')
+    editor.timeline.setAutoKey(false)
     editor.playback.seek(400)
     editBone(editor, 'arm', { x: 120, rotation: 10 })
     const track = editor.document.project.tracks.find((item) => item.property === 'x')!

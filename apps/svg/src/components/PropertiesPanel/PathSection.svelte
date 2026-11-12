@@ -149,8 +149,11 @@
       {/each}
     </div>
     <div class="path-node-actions">
-      <button type="button" disabled={!canAdd} onclick={() => addNodeBetweenSelectedAnchors(editor)}
-        >{t('nodeEdit.addNode')}</button
+      <button
+        type="button"
+        disabled={!canAdd}
+        title={canAdd ? undefined : t('nodeEdit.addNodeHint')}
+        onclick={() => addNodeBetweenSelectedAnchors(editor)}>{t('nodeEdit.addNode')}</button
       >
       <button
         type="button"

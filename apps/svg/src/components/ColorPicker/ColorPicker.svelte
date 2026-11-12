@@ -189,11 +189,10 @@
                 class={index === stopIndex ? 'is-active' : ''}
                 aria-label={t('color.selectStop', { number: index + 1 })}
                 style:left="{stop.offset * 100}%"
-                style:background={stop.color}
                 onclick={() => {
                   selectedStop = index
-                }}
-              ></button>
+                }}><span class="gradient-stop-marker" style:background={stop.color}></span></button
+              >
             {/each}
           </div>
           <div class="gradient-stop-controls">

@@ -102,10 +102,14 @@ test('a two-bone leg with IK is built, keyed, played and exported', async ({ pag
   await expect(svg.getByRole('button', { name: 'Flip bend of shin IK' })).toBeVisible()
   await expect(svg.locator('.bone-target')).toHaveCount(1)
 
-  // Animate: the Bone tool is design-only; key the target at two times with auto-key
+  // Animate: the Bone tool is design-only; Animate records by default, so dragging the
+  // target at two times keys it
   await svg.getByRole('radio', { name: 'Animate' }).click()
   await expect(svg.getByRole('button', { name: 'Bone', exact: true })).toBeDisabled()
-  await svg.getByRole('button', { name: 'Auto-key' }).click()
+  await expect(svg.getByRole('button', { name: 'Auto-key' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   await dragHandle(page, svg, svg.locator('.bone-target'), [0.42, 0.66])
   await svg.locator('.canvas-viewport').focus()
   await page.keyboard.press('End')

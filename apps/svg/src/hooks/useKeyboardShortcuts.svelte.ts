@@ -11,11 +11,13 @@ import {
   duplicateSelection,
   groupSelection,
   nudgeSelection,
+  hasClipboardContent,
   pasteClipboard,
   selectAll,
   ungroupSelection,
 } from '../store/editor-actions'
 import { toggleMode } from '../store/mode'
+import { pictureFileOf, placeDomFile } from '../store/place-image'
 import { isEditableTarget } from '../utils/dom'
 import { handleNodeEditKeyDown } from './useNodeEditing'
 
@@ -177,7 +179,9 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
     copySelection(editor)
     return
   }
+  // With no shapes copied the browser goes on to fire paste, which may hold a picture.
   if (modifier && event.key.toLowerCase() === 'v') {
+    if (!hasClipboardContent(editor)) return
     event.preventDefault()
     pasteClipboard(editor)
     return
@@ -233,9 +237,27 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
   if (toolKey === 'b' && designMode && !modifier && !event.altKey) editor.tool.setTool('bone')
 }
 
+/** A picture on the system clipboard, pasted when no shapes are copied (Place image). */
+function onPaste(editor: Editor, event: ClipboardEvent): void {
+  if (isEditableTarget(event.target) || hasClipboardContent(editor)) return
+  const file = pictureFileOf(event.clipboardData?.files)
+  if (!file) return
+  event.preventDefault()
+  void placeDomFile(editor, file)
+}
+
 /** The editor's shortcuts, on this tab's key target for as long as the caller lives. */
 export function useKeyboardShortcuts(editor: Editor): void {
-  $effect(() =>
-    on(editor.keyTarget, 'keydown', (event) => onKeyDown(editor, event as KeyboardEvent)),
-  )
+  $effect(() => {
+    const offKeyDown = on(editor.keyTarget, 'keydown', (event) =>
+      onKeyDown(editor, event as KeyboardEvent),
+    )
+    const offPaste = on(editor.keyTarget, 'paste', (event) =>
+      onPaste(editor, event as ClipboardEvent),
+    )
+    return () => {
+      offKeyDown()
+      offPaste()
+    }
+  })
 }

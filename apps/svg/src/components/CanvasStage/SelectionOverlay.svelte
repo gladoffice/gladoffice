@@ -18,9 +18,21 @@
 </script>
 
 <script lang="ts">
-  let { bbox, zoom }: { bbox: BBox; zoom: number } = $props()
+  let { bbox, zoom, coarse = false }: { bbox: BBox; zoom: number; coarse?: boolean } = $props()
 
   const handleSize = $derived(11 / zoom)
+  // the transparent target under each handle (docs/spec/svg-editor.md, Look: Hit areas)
+  const hitSize = $derived((coarse ? 44 : 24) / zoom)
+  // a side under 40 screen px drops its edge handles; the corners stay
+  const shown = $derived(
+    HANDLES.filter(
+      (handle) =>
+        !(
+          (handle.x === 0.5 && bbox.width * zoom < 40) ||
+          (handle.y === 0.5 && bbox.height * zoom < 40)
+        ),
+    ),
+  )
   const centerX = $derived(bbox.x + bbox.width / 2)
   const centerY = $derived(bbox.y + bbox.height / 2)
   const rotateY = $derived(bbox.y - 30 / zoom)
@@ -48,6 +60,24 @@
     vector-effect="non-scaling-stroke"
   />
   <circle
+    class="canvas-hit selection-rotate-handle"
+    cx={centerX}
+    cy={rotateY}
+    r={hitSize / 2}
+    data-transform-handle="rotate"
+  />
+  {#each shown as handle (handle.name)}
+    <rect
+      class="canvas-hit"
+      x={bbox.x + bbox.width * handle.x - hitSize / 2}
+      y={bbox.y + bbox.height * handle.y - hitSize / 2}
+      width={hitSize}
+      height={hitSize}
+      data-transform-handle={handle.name}
+      style:cursor={handle.cursor}
+    />
+  {/each}
+  <circle
     class="selection-handle selection-rotate-handle"
     cx={centerX}
     cy={rotateY}
@@ -55,7 +85,7 @@
     data-transform-handle="rotate"
     vector-effect="non-scaling-stroke"
   />
-  {#each HANDLES as handle (handle.name)}
+  {#each shown as handle (handle.name)}
     <rect
       class="selection-handle"
       x={bbox.x + bbox.width * handle.x - handleSize / 2}

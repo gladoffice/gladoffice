@@ -57,4 +57,18 @@ describe('PathSection hints', () => {
     expect(text).not.toContain('Select a path to edit its nodes')
     cleanup()
   })
+
+  it('a disabled Add node says how to add a point', () => {
+    const nodes = [createPath({ id: 'curve', d: 'M0 0 L10 0 L10 10' })]
+    const { container, unmount } = renderComponent(PathSection, {
+      props: { project: projectWith(nodes), nodes },
+      context: editorContext(new Editor()),
+    })
+    const add = [...container.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Add node',
+    )!
+    expect(add.disabled).toBe(true)
+    expect(add.title).toBe('Double-click the path to add a point')
+    unmount()
+  })
 })

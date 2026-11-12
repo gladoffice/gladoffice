@@ -3,7 +3,7 @@
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { bone, makeProject } from '../../bones/testing'
+import { bone, makeProject, rect } from '../../bones/testing'
 import type { Project } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { enterMode } from '../../store/mode'
@@ -49,6 +49,35 @@ describe('Bones panel', () => {
     const { view } = setup(makeProject({ bones: [] }))
     expect(view.container.textContent).toContain('choose the Bone tool (B)')
     expect(view.queryByRole('tree')).toBeNull()
+  })
+
+  it('the empty Bones tab in Animate says the Bone tool is Design mode only', () => {
+    const { editor, view } = setup(makeProject({ bones: [] }))
+    expect(view.container.textContent).not.toContain('Design mode only')
+    enterMode(editor, 'animate')
+    flushSync()
+    expect(view.container.textContent).toContain('Bone (B): Design mode only')
+  })
+
+  it("the Bones panel lists each bone's parts and a click selects the part", () => {
+    const project = leg()
+    const { editor, view, row } = setup(
+      makeProject({
+        bones: Object.values(project.bones!),
+        ik: project.ik,
+        nodes: [rect('calf', { x: 0, y: 0 }, 'shin'), rect('boot', { x: 0, y: 40 }, 'shin')],
+      }),
+    )
+    const parts = view.container.querySelectorAll<HTMLElement>('[data-part-row]')
+    // under its bone, one level deeper, top layer first
+    expect([...parts].map((part) => part.dataset.partRow)).toEqual(['boot', 'calf'])
+    expect(parts[0].getAttribute('aria-level')).toBe('4')
+    expect(row('shin').nextElementSibling).toBe(parts[0])
+    expect(parts[1].nextElementSibling).toBe(row('foot'))
+    parts[1].click()
+    flushSync()
+    expect(editor.selection.selectedIds).toEqual(['calf'])
+    expect(editor.selection.selectedBoneId).toBeNull()
   })
 
   it('lists the tree indented by depth, marks IK targets and selects on click', () => {

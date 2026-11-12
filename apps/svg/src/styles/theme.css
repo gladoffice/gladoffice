@@ -35,7 +35,6 @@
   /* Layout: the panels, as in Design; bars and controls are the suite's sizes */
   --svg-tool-rail-width: 40px;
   --svg-inspector-width: 300px;
-  --svg-timeline-height: 292px;
   --svg-timeline-label-width: 264px;
   --svg-timeline-ruler-height: 24px;
 }

@@ -43,7 +43,7 @@
   let editing = $state<string | null>(null)
   let draft = $state('')
   let styleOpen = $state(false)
-  /** where the style popover opens: above the menu button, in the window */
+  /** where the style popover opens: above the timeline panel, in the window */
   let styleAt = $state({ left: 0, bottom: 0 })
   let styleBox = $state<HTMLElement>()
   let picker = $state<HTMLInputElement>()
@@ -206,7 +206,10 @@
   function openMenu(e: MouseEvent) {
     const box = (e.currentTarget as HTMLElement).getBoundingClientRect()
     const none = !cues.length
-    styleAt = { left: Math.max(8, box.left - 40), bottom: window.innerHeight - box.top + 4 }
+    // above the timeline panel, so that its transport (Play, the clock) stays in view
+    const panel = (e.currentTarget as HTMLElement).closest('[data-video-timeline]')
+    const top = panel?.getBoundingClientRect().top ?? box.top
+    styleAt = { left: Math.max(8, box.left - 40), bottom: window.innerHeight - top + 4 }
     showContextMenu(box.left, box.bottom + 4, [
       { label: t('Import subtitles…'), onClick: () => picker?.click() },
       { label: t('Export subtitles (.srt)'), onClick: () => void save('srt'), disabled: none },

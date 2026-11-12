@@ -4,8 +4,11 @@
   import { createRenderIdScope } from '../../io/render-ids'
   import { hasBackground } from '../../model/background'
   import { CanvasInteraction, penPath } from '../../hooks/CanvasInteraction.svelte'
+  import { coarsePointer } from '../../hooks/coarse-pointer'
+  import { getNodeWorldBBox } from '../../model/geometry'
   import { getEditor, type ToolName } from '../../store/editor.svelte'
   import { ikTargetOf } from '../../store/bone-actions'
+  import { boneParts } from '../BonesPanel/tree'
   import Icon from '../Icon.svelte'
   import LayerContextMenu from '../LayersPanel/LayerContextMenu.svelte'
   import BoneOverlay from './BoneOverlay.svelte'
@@ -33,13 +36,20 @@
   const panX = $derived(editor.viewport.panX)
   const panY = $derived(editor.viewport.panY)
   const activeTool = $derived(editor.tool.active)
-  const designMode = $derived(editor.mode.mode === 'design')
+  // touch: the handles' hit targets grow to 44 px (docs/spec/svg-editor.md, Look)
+  const pointer = coarsePointer()
+  const coarse = $derived(pointer.current)
   const shownBones = $derived(editor.view.showBones ? editor.displayedBones : [])
   const accentBoneIds = $derived.by(() => {
     const id = editor.selection.selectedBoneId
     if (!id) return []
     const target = ikTargetOf(project, id)
     return target ? [id, target] : [id]
+  })
+  const selectedBoneParts = $derived.by(() => {
+    const id = editor.selection.selectedBoneId
+    const ids = id ? (boneParts(project).get(id) ?? []) : []
+    return ids.map((part) => ({ id: part, box: getNodeWorldBBox(displayProject, part) }))
   })
   let workspace = $state<HTMLDivElement>()
   let svg = $state<SVGSVGElement>()
@@ -143,6 +153,20 @@
     }
   })
 
+  // A mode change shows or hides the timeline: fit the artboard into the new view, once
+  // the layout has settled.
+  let fittedMode = editor.mode.mode
+  $effect(() => {
+    const mode = editor.mode.mode
+    if (mode === fittedMode) return
+    fittedMode = mode
+    const frame = requestAnimationFrame(() => {
+      const fitted = editor.viewport.fitHandler?.()
+      if (fitted) editor.viewport.setViewport(fitted.zoom, fitted.panX, fitted.panY)
+    })
+    return () => cancelAnimationFrame(frame)
+  })
+
   function zoomFromCenter(factor: number) {
     editor.viewport.zoomTo(zoom * factor)
   }
@@ -155,6 +179,7 @@
     class="canvas-viewport {cursorClass}"
     aria-label={t('canvas.viewport')}
     tabindex="0"
+    data-file-drop
     onpointerdowncapture={(event) => event.currentTarget.focus({ preventScroll: true })}
     onpointerdown={interaction.onPointerDown}
     onpointermove={interaction.onPointerMove}
@@ -163,6 +188,8 @@
     ondblclick={interaction.onDoubleClick}
     onwheel={interaction.onWheel}
     oncontextmenu={interaction.onContextMenu}
+    ondragover={interaction.onDragOver}
+    ondrop={interaction.onDrop}
   >
     <div
       class="artboard-label"
@@ -273,9 +300,6 @@
           vector-effect="non-scaling-stroke"
         />
       {/if}
-      {#if shownBones.length > 0}
-        <BoneOverlay bones={shownBones} accentIds={accentBoneIds} {zoom} />
-      {/if}
       {#if interaction.boneDraft}
         <g class="drawing-preview" pointer-events="none">
           <line
@@ -287,13 +311,24 @@
         </g>
       {/if}
       {#if interaction.selectionBBox}
-        <SelectionOverlay bbox={interaction.selectionBBox} {zoom} />
+        <SelectionOverlay bbox={interaction.selectionBBox} {zoom} {coarse} />
+      {/if}
+      <!-- above the selection handles: a bone's tip wins over a part's handle (svg-bones.md) -->
+      {#if shownBones.length > 0}
+        <BoneOverlay
+          bones={shownBones}
+          accentIds={accentBoneIds}
+          parts={selectedBoneParts}
+          {zoom}
+          {coarse}
+        />
       {/if}
       {#if activeTool === 'node'}
         <NodeEditOverlay
           paths={interaction.nodeEditing.editedPaths}
           selected={editor.nodeEdit.selected}
           {zoom}
+          {coarse}
         />
       {/if}
       <rect
@@ -351,14 +386,6 @@
 
     {#if toolHint}
       <div class="canvas-hints" role="status">{t(toolHint)}</div>
-    {:else if !designMode}
-      <div class="canvas-hints" aria-label={t('canvas.shortcuts')}>
-        <span><kbd>{t('shortcuts.keys.playPause')}</kbd> {t('canvas.play')}</span>
-        <span
-          ><kbd>{t('shortcuts.keys.previousFrame')}</kbd> <kbd>{t('shortcuts.keys.nextFrame')}</kbd>
-          {t('canvas.stepFrame')}</span
-        >
-      </div>
     {/if}
 
     {#if interaction.contextMenu}

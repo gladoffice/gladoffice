@@ -16,6 +16,9 @@ const MEDIABUNNY = readFileSync(
   'utf8',
 )
 
+// the bundle goes in as an inline script, which the app's own CSP (a production build) forbids
+test.use({ bypassCSP: true })
+
 const SRT =
   '1\r\n00:00:01,000 --> 00:00:02,000\r\nHello there\r\n\r\n' +
   '2\r\n00:00:02,500 --> 00:00:03,000\r\nSecond line\r\n'

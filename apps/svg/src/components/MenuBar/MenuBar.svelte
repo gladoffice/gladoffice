@@ -19,6 +19,7 @@
     ungroupSelection,
   } from '../../store/editor-actions'
   import { enterMode } from '../../store/mode'
+  import { placeImageFromPicker } from '../../store/place-image'
   import { isEditableTarget } from '../../utils/dom'
 
   let { onImportLottie }: { onImportLottie(): void } = $props()
@@ -243,7 +244,12 @@
     onSave={save}
     onSaveAs={() => editor.host.request('save-as')}
     extraItems={[
-      { label: t('menu.file.importLottie'), separatorBefore: true, onSelect: onImportLottie },
+      {
+        label: t('menu.file.placeImage'),
+        separatorBefore: true,
+        onSelect: () => void placeImageFromPicker(editor),
+      },
+      { label: t('menu.file.importLottie'), onSelect: onImportLottie },
       {
         label: t('menu.file.export'),
         onSelect: () => {
