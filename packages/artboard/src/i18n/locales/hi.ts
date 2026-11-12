@@ -2050,6 +2050,10 @@ export default {
   'MP4 or WebM, with motion': 'MP4 या WebM, गति के साथ',
   'Animated GIF': 'एनिमेटेड GIF',
   'Loops anywhere, no sound': 'कहीं भी लूप होता है, बिना आवाज़ के',
+  'HyperFrames (HTML)': 'HyperFrames (HTML)',
+  'A composition to render as video': 'A composition to render as video',
+  'Exported. Some motion stays at its end state: {elements}':
+    'Exported. Some motion stays at its end state: {elements}',
   Resolution: 'रिज़ॉल्यूशन',
   'Page size': 'पेज का आकार',
   'Frame rate': 'फ़्रेम दर',

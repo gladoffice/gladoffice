@@ -2070,6 +2070,10 @@ export default {
   'MP4 or WebM, with motion': 'MP4 atau WebM, dengan gerakan',
   'Animated GIF': 'GIF animasi',
   'Loops anywhere, no sound': 'Berulang di mana-mana, tanpa bunyi',
+  'HyperFrames (HTML)': 'HyperFrames (HTML)',
+  'A composition to render as video': 'A composition to render as video',
+  'Exported. Some motion stays at its end state: {elements}':
+    'Exported. Some motion stays at its end state: {elements}',
   Resolution: 'Resolusi',
   'Page size': 'Saiz halaman',
   'Frame rate': 'Kadar bingkai',

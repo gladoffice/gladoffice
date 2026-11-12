@@ -2084,6 +2084,10 @@ export default {
   'MP4 or WebM, with motion': 'MP4 ou WebM, avec animation',
   'Animated GIF': 'GIF animé',
   'Loops anywhere, no sound': 'Boucle partout, sans son',
+  'HyperFrames (HTML)': 'HyperFrames (HTML)',
+  'A composition to render as video': 'A composition to render as video',
+  'Exported. Some motion stays at its end state: {elements}':
+    'Exported. Some motion stays at its end state: {elements}',
   Resolution: 'Résolution',
   'Page size': 'Format de la page',
   'Frame rate': 'Fréquence d’images',

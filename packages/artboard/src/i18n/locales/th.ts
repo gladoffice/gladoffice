@@ -2026,6 +2026,10 @@ export default {
   'MP4 or WebM, with motion': 'MP4 หรือ WebM พร้อมการเคลื่อนไหว',
   'Animated GIF': 'GIF เคลื่อนไหว',
   'Loops anywhere, no sound': 'เล่นวนได้ทุกที่ ไม่มีเสียง',
+  'HyperFrames (HTML)': 'HyperFrames (HTML)',
+  'A composition to render as video': 'A composition to render as video',
+  'Exported. Some motion stays at its end state: {elements}':
+    'Exported. Some motion stays at its end state: {elements}',
   Resolution: 'ความละเอียด',
   'Page size': 'ขนาดหน้า',
   'Frame rate': 'อัตราเฟรม',

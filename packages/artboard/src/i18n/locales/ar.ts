@@ -2019,6 +2019,10 @@ export default {
   'MP4 or WebM, with motion': 'MP4 أو WebM، مع الحركة',
   'Animated GIF': 'GIF متحرك',
   'Loops anywhere, no sound': 'يتكرر في كل مكان، بلا صوت',
+  'HyperFrames (HTML)': 'HyperFrames (HTML)',
+  'A composition to render as video': 'A composition to render as video',
+  'Exported. Some motion stays at its end state: {elements}':
+    'Exported. Some motion stays at its end state: {elements}',
   Resolution: 'الدقة',
   'Page size': 'حجم الصفحة',
   'Frame rate': 'معدل الإطارات',

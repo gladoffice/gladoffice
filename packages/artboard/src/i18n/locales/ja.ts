@@ -2039,6 +2039,10 @@ export default {
   'MP4 or WebM, with motion': 'MP4またはWebM（動きあり）',
   'Animated GIF': 'アニメーションGIF',
   'Loops anywhere, no sound': 'どこでもループ再生、音声なし',
+  'HyperFrames (HTML)': 'HyperFrames (HTML)',
+  'A composition to render as video': 'A composition to render as video',
+  'Exported. Some motion stays at its end state: {elements}':
+    'Exported. Some motion stays at its end state: {elements}',
   Resolution: '解像度',
   'Page size': 'ページサイズ',
   'Frame rate': 'フレームレート',

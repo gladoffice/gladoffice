@@ -2044,6 +2044,10 @@ export default {
   'MP4 or WebM, with motion': '모션이 있는 MP4 또는 WebM',
   'Animated GIF': '애니메이션 GIF',
   'Loops anywhere, no sound': '어디서나 반복, 소리 없음',
+  'HyperFrames (HTML)': 'HyperFrames (HTML)',
+  'A composition to render as video': 'A composition to render as video',
+  'Exported. Some motion stays at its end state: {elements}':
+    'Exported. Some motion stays at its end state: {elements}',
   Resolution: '해상도',
   'Page size': '페이지 크기',
   'Frame rate': '프레임 속도',

@@ -1994,6 +1994,10 @@ export default {
   'MP4 or WebM, with motion': 'MP4或WebM，含动态效果',
   'Animated GIF': 'GIF动画',
   'Loops anywhere, no sound': '随处循环播放，无声音',
+  'HyperFrames (HTML)': 'HyperFrames (HTML)',
+  'A composition to render as video': 'A composition to render as video',
+  'Exported. Some motion stays at its end state: {elements}':
+    'Exported. Some motion stays at its end state: {elements}',
   Resolution: '分辨率',
   'Page size': '页面尺寸',
   'Frame rate': '帧率',

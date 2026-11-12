@@ -2009,6 +2009,10 @@ export default {
   'MP4 or WebM, with motion': 'MP4 או WebM, עם תנועה',
   'Animated GIF': 'GIF מונפש',
   'Loops anywhere, no sound': 'מתנגן בלולאה בכל מקום, ללא קול',
+  'HyperFrames (HTML)': 'HyperFrames (HTML)',
+  'A composition to render as video': 'A composition to render as video',
+  'Exported. Some motion stays at its end state: {elements}':
+    'Exported. Some motion stays at its end state: {elements}',
   Resolution: 'רזולוציה',
   'Page size': 'גודל עמוד',
   'Frame rate': 'קצב פריימים',

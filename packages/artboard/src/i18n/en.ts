@@ -2064,6 +2064,10 @@ export const en = {
   'MP4 or WebM, with motion': 'MP4 or WebM, with motion',
   'Animated GIF': 'Animated GIF',
   'Loops anywhere, no sound': 'Loops anywhere, no sound',
+  'HyperFrames (HTML)': 'HyperFrames (HTML)',
+  'A composition to render as video': 'A composition to render as video',
+  'Exported. Some motion stays at its end state: {elements}':
+    'Exported. Some motion stays at its end state: {elements}',
   Resolution: 'Resolution',
   'Page size': 'Page size',
   'Frame rate': 'Frame rate',

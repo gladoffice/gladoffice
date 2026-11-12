@@ -2042,6 +2042,10 @@ export default {
   'MP4 or WebM, with motion': 'MP4 hoặc WebM, có chuyển động',
   'Animated GIF': 'GIF động',
   'Loops anywhere, no sound': 'Lặp lại ở mọi nơi, không có âm thanh',
+  'HyperFrames (HTML)': 'HyperFrames (HTML)',
+  'A composition to render as video': 'A composition to render as video',
+  'Exported. Some motion stays at its end state: {elements}':
+    'Exported. Some motion stays at its end state: {elements}',
   Resolution: 'Độ phân giải',
   'Page size': 'Kích thước trang',
   'Frame rate': 'Tốc độ khung hình',

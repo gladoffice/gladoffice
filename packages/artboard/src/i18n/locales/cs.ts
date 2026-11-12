@@ -2055,6 +2055,10 @@ export default {
   'MP4 or WebM, with motion': 'MP4 nebo WebM, s pohybem',
   'Animated GIF': 'Animovaný GIF',
   'Loops anywhere, no sound': 'Opakuje se všude, bez zvuku',
+  'HyperFrames (HTML)': 'HyperFrames (HTML)',
+  'A composition to render as video': 'A composition to render as video',
+  'Exported. Some motion stays at its end state: {elements}':
+    'Exported. Some motion stays at its end state: {elements}',
   Resolution: 'Rozlišení',
   'Page size': 'Velikost stránky',
   'Frame rate': 'Snímková frekvence',
