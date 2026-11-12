@@ -8,7 +8,11 @@
   "exports": {
     ".": "./src/index.ts",
     "./text-pdf": "./src/text-pdf.ts",
-    "./sanitize": "./src/sanitize.ts"
+    "./sanitize": "./src/sanitize.ts",
+    "./message": "./src/message.ts",
+    "./mime": "./src/mime.ts",
+    "./msg": "./src/msg.ts",
+    "./eml-write": "./src/eml-write.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

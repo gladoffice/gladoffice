@@ -24,6 +24,7 @@ import { setupCommand } from './commands/setup'
 import { skillCommand } from './commands/skill'
 import { slidesCommand } from './commands/slides'
 import { textCommand } from './commands/text'
+import { viewerCommands } from './commands/viewers'
 import { CommandRegistry, commandHelp, type CommandContext } from './registry'
 import {
   CliError,
@@ -53,7 +54,7 @@ function devVersion(): string {
 }
 
 export function defaultRegistry(): CommandRegistry {
-  return new CommandRegistry()
+  const registry = new CommandRegistry()
     .register(infoCommand)
     .register(convertCommand)
     .register(createCommand)
@@ -72,6 +73,8 @@ export function defaultRegistry(): CommandRegistry {
     .register(bridgeHostCommand)
     .register(skillCommand)
     .register(setupCommand)
+  for (const command of viewerCommands) registry.register(command)
+  return registry
 }
 
 export interface RunIo {

@@ -28,7 +28,7 @@ import { rivalParameters, strictInput, unknownParameters } from './strict'
 import { mcpEnvelope, mcpErrorTerms, mcpWording } from './wording'
 
 const ABOUT =
-  'GladOffice: create, read, convert and edit documents locally (docx, xlsx, pptx, pdf, md, html, csv, GladOffice designs .glad, GladOffice music .gladmusic, plain text). Everything runs in this process; nothing is sent anywhere.'
+  'GladOffice: create, read, convert and edit documents locally (docx, xlsx, pptx, pdf, md, html, csv, GladOffice designs .glad, GladOffice music .gladmusic, plain text), and reads e-books, email, notebooks, calendars and contacts, archives and fonts (guide("viewers")). Everything runs in this process; nothing is sent anywhere.'
 const WORKFLOW = [
   'Editing: read the file with the *_read tool; the *_apply tools list their ops by name only, so read guide(<domain>, <group>) for the fields of a group before its first op (guide(<domain>) lists the groups; also the gladoffice://guide/* resources); then *_apply. A rejected op names its index, reason and usage; fix that op and resend the whole batch.',
   'Music (.gladmusic): music_read → guide("music", <group>) → music_apply → music_check → music_render (WAV, MP3 or FLAC; the score as PDF, SVG or PNG). A new song is create_music (a starter with chords and a band, the melody left to write) or music_library_search + music_library_open (a copy of a ready-made piece); music_harmonize suggests chords from a melody; convert turns MusicXML, MIDI and ABC notation into .gladmusic and back; a score from a music model the user runs locally (e.g. YuE2 writes ABC) comes in the same way.',
@@ -184,6 +184,13 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     name: 'Deck spec format',
     argv: ['guide', 'slides', 'spec'],
     description: 'the outline and one-page spec JSON the deck_* tools take',
+  },
+  {
+    uri: 'gladoffice://guide/viewers',
+    name: 'Viewer tools',
+    argv: ['guide', 'viewers'],
+    description:
+      'the read tools for e-books, email, notebooks, calendars and contacts, archives and fonts',
   },
 ]
 

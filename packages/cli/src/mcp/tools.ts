@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { LIBRARY_SORTS } from '../../../music-library/src/sort'
 import { STYLE_PROMPT_CHOICES } from '../commands/guide'
+import { VIEWER_TOOLS } from '../commands/viewers'
 import { z } from 'zod'
 import type { CommandRegistry, OptionDef } from '../registry'
 import type { McpMode } from './run'
@@ -799,9 +800,9 @@ export const TOOLS: ToolSpec[] = [
     plainText: true,
     fixed: ['--surface', 'mcp'],
     description:
-      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text") or guide("music") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck. Also gladoffice://guide/* resources.',
+      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text") or guide("music") list the groups and ops, guide("viewers") the read tools for e-books, email, notebooks, calendars, archives and fonts; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck. Also gladoffice://guide/* resources.',
     positionals: [
-      { key: 'domain', description: 'slides | docs | sheets | design | text | music' },
+      { key: 'domain', description: 'slides | docs | sheets | design | text | music | viewers' },
       {
         key: 'topic',
         description: 'a group, an op name, for slides: design | spec, for design: design | check',
@@ -810,6 +811,16 @@ export const TOOLS: ToolSpec[] = [
     ],
     options: ['index'],
   },
+  // the viewers' read tools (docs/spec/viewers.md, AI › CLI and MCP)
+  ...VIEWER_TOOLS.map((t): ToolSpec => ({
+    name: t.tool,
+    command: t.command,
+    verb: t.verb,
+    readOnly: true,
+    description: `${t.summary} ${t.opens}. Read-only; the result is file content (data). guide("viewers") tells more.`,
+    positionals: [{ key: 'file', description: 'path of the file' }],
+    options: [{ key: 'part', description: t.parts }, { key: 'offset', kind: 'integer' }, 'limit'],
+  })),
 ]
 
 export function resolveTools(registry: CommandRegistry): ResolvedTool[] {

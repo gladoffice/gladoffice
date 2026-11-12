@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./epub-write": "./src/epub-write.ts",
-    "./html-epub": "./src/html-epub.ts"
+    "./html-epub": "./src/html-epub.ts",
+    "./kf8-write": "./src/kf8-write.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

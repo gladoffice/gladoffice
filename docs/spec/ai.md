@@ -1307,6 +1307,13 @@ path goes into a deck with addPicture and into a design as an image src`).
     `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,
     `music_harmonize`, `music_library_search`, `music_library_open` and
     `guide("music", <group>)` (music.md › Command line and MCP).
+  - **Viewers** (read-only; [viewers.md](viewers.md), AI): `ebook read`, `email read`,
+    `notebook read`, `calendar read`, `archive list` and `font info` on a file path, with
+    `--part`, `--offset` and `--limit` (20 000 characters by default; a cut read gives
+    `next`); MCP `ebook_read`, `email_read`, `notebook_read`, `calendar_read`,
+    `archive_list`, `font_info` and `guide("viewers")`. `convert` adds `epub→azw3`,
+    `md/docx→epub`, `msg→eml`, `ics/vcf→csv`, `ipynb→py/html` and `7z/tar/tgz/gz→zip`
+    (`packages/cli/tests/viewers.test.ts`).
   - **Fonts for a script.** When `design apply` refuses ops because a font cannot draw a
     script ("cannot render Han text"), its suggestion names the GladOffice families that
     draw it: the script's fallback first, then by the script's first catalogue tag

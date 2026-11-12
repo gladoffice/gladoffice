@@ -11,7 +11,7 @@ export const guideCommand: CommandDef = {
   summary:
     "Print the op reference and design guides an agent needs before writing ops or specs; `guide style <style-id>` prints a visual style's brief or AI prompt.",
   usage:
-    'guide <slides|docs|sheets|design|text|music> [group|op|design|spec|check] [--index] [--fingerprint] | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]',
+    'guide <slides|docs|sheets|design|text|music|viewers> [group|op|design|spec|check] [--index] [--fingerprint] | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]',
   options: [
     {
       name: 'prompt',

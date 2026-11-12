@@ -231,6 +231,17 @@ file and may run the viewer's Save As conversions; it never changes the file.
   viewers' DOM-free conversions: EPUB → AZW3, EML/MSG → EML, ICS/VCF → CSV, IPYNB → PY and
   HTML, archives → ZIP, Markdown and DOCX → EPUB. `guide("viewers")` lists the tools.
   Video and 3D have no CLI tool in Alpha.
+  As built (2026-11-12): the commands are `gladoffice ebook read`, `email read`,
+  `notebook read`, `calendar read`, `archive list` and `font info`, each with `--part`,
+  `--offset` and `--limit` (MCP `part`, `offset`, `limit`); without a part a tool gives the
+  description and the first page of its main part (an email's body, a notebook's cells,
+  the entries of a calendar or an archive). Chapters are numbered from 1; a chapter reads
+  as Markdown (the CLI's headless editor). foliate-js's MOBI module needs `DOMParser`,
+  `XMLSerializer` and `document`, so `.mobi`, `.azw3` and `.azw` answer `unsupported`. An
+  archive entry over 4 MB is never unpacked for reading. EML → EML is a copy, so `convert`
+  offers MSG → EML only; MSG reads with `cfb`, the HTML export of a notebook and the EPUB
+  export of Markdown and DOCX run under the CLI's jsdom; an EPUB's WebP and AVIF pictures
+  are left out of the AZW3 with a warning (no canvas to redraw them).
 
 Acceptance:
 
