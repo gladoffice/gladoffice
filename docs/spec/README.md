@@ -21,6 +21,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [conversions.md](conversions.md)               | Conversion gaps: text encodings, unknown files and hex, data and subtitle formats, picture, Sheets, Slides, PDF |
 | [knowledge-site.md](knowledge-site.md)         | Knowledge site: pages for every app, format and common conversion, inside the styles site's Astro project       |
 | [audio.md](audio.md)                           | The audio editor: waveform edits, effects, tracks, recording, formats                                           |
+| [video.md](video.md)                           | The Video kind (Beta): scenes, element times, audio tracks, timeline, sound, HyperFrames                        |
 | [svg-editor.md](svg-editor.md)                 | The SVG editor (Beta, `beta` branch): shell, file format, animation, exports, look                              |
 | [svg-bones.md](svg-bones.md)                   | SVG editor: 2D bone animation (Beta): bones, binding, IK, exports                                               |
 | [scene3d.md](scene3d.md)                       | The 3D editor (Beta): scene document, operations, recipes, model library, rendering                             |

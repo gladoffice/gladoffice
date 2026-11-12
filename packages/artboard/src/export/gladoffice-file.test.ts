@@ -27,6 +27,53 @@ describe('.glad round trip', () => {
     expect(parsed.pages[0].elements).toHaveLength(2)
   })
 
+  it('a video document round-trips kind, element times and audio clips', () => {
+    const doc = createDocument({ name: 'Clip', width: 1920, height: 1080 })
+    doc.kind = 'video'
+    const timed = createShape({ time: { start: 1000, end: 2500 } })
+    const child = createShape({ time: { end: 800 } })
+    const group = { ...createShape(), type: 'group', children: [child] }
+    const bad = createShape({ time: { start: 900, end: 950 } })
+    doc.pages[0].elements.push(timed, group as never, bad)
+    doc.pages[0].advanceAfter = 4000
+    doc.audio = [
+      {
+        id: 'a',
+        track: 'music',
+        src: 'data:audio/ogg;base64,AAAA',
+        name: 'Theme',
+        start: 0,
+        duration: 8000,
+        volume: 0.6,
+        fadeOut: 500,
+        loop: true,
+        piece: 'satie-gymnopedie-1',
+      },
+      { id: 'b', track: 'sfx', src: 'arrow', name: 'Arrow', start: 1200, duration: 600 },
+      {
+        id: 'c',
+        track: 'voice',
+        src: 'https://example.com/v.mp3',
+        name: 'Remote',
+        start: 0,
+        duration: 100,
+      },
+    ]
+    const parsed = parseGladOfficeFile(serializeDoc(doc))
+    expect(parsed.kind).toBe('video')
+    const [a, g, b] = parsed.pages[0].elements
+    expect(a!.time).toEqual({ start: 1000, end: 2500 })
+    expect(g!.type === 'group' && g.children[0]!.time).toEqual({ end: 800 })
+    // a time shorter than 100 ms is dropped, the element kept
+    expect(b!.time).toBeUndefined()
+    expect(parsed.pages[0].advanceAfter).toBe(4000)
+    // a clip from elsewhere than the file or the built-in sounds is dropped
+    expect(parsed.audio).toEqual(doc.audio.slice(0, 2))
+    // a design keeps the times it carries
+    const design = parseGladOfficeFile(serializeDoc({ ...doc, kind: 'design' }))
+    expect(design.pages[0].elements[0]!.time).toEqual({ start: 1000, end: 2500 })
+  })
+
   it('every page transition, Morph included, survives saving and reopening', () => {
     const effects = [
       'fade',

@@ -88,6 +88,8 @@ function animatedTargets(timeline: Timeline): { targets: Set<string>; clips: Set
     if (s.kind === 'media') {
       if (s.effect === 'play') clips.add(s.id)
     } else targets.add(keyOf(s))
+  // a video's timed elements are hidden outside their time (docs/spec/video.md, 1)
+  for (const id of Object.keys(timeline.times ?? {})) targets.add(id)
   return { targets, clips }
 }
 

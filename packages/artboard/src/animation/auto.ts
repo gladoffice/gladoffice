@@ -22,7 +22,15 @@ export type AnimateMode = 'presentation' | 'video' | 'web' | 'app' | 'intro' | '
 
 /** the editor's mode for a document kind */
 export const modeForKind = (kind: DocKind | undefined): AnimateMode =>
-  kind === 'deck' ? 'presentation' : kind === 'site' ? 'web' : kind === 'app' ? 'app' : 'intro'
+  kind === 'deck'
+    ? 'presentation'
+    : kind === 'site'
+      ? 'web'
+      : kind === 'app'
+        ? 'app'
+        : kind === 'video'
+          ? 'video'
+          : 'intro'
 
 /** the longest automatic sequence a page gets (ms); a website plays each element as it
  * scrolls into view, so its sequence is never squeezed */

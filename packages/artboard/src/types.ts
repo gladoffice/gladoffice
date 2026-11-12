@@ -467,8 +467,38 @@ interface PageTransition {
   params?: Record<string, number | string | boolean>
 }
 
+/** when an element shows on its scene's clock, ms (docs/spec/video.md, 1) */
+export interface ElementTime {
+  start?: number
+  end?: number
+}
+
+/** a sound on a video's audio lanes, on the video's clock (docs/spec/video.md, Audio tracks) */
+export interface AudioClip {
+  id: string
+  /** the lane it sits on */
+  track: 'music' | 'sfx' | 'voice'
+  /** a built-in sound's id (`@gladoffice/music-core/sfx`), or audio bytes as a data URL */
+  src: SfxId | string
+  name: string
+  /** ms on the video's clock when it starts */
+  start: number
+  /** ms played (after `offset`); a looped clip repeats its source to fill it */
+  duration: number
+  /** ms into the source where playing starts (trim) */
+  offset?: number
+  /** 0 to 1, absent 1 */
+  volume?: number
+  /** ms */
+  fadeIn?: number
+  fadeOut?: number
+  loop?: boolean
+  /** background music from the library: the piece's id (as `MediaElement.music`) */
+  piece?: string
+}
+
 /** what the document is, which decides how it exports and presents */
-export type DocKind = 'deck' | 'site' | 'app' | 'design'
+export type DocKind = 'deck' | 'site' | 'app' | 'design' | 'video'
 
 /**
  * What a decoration element (one without a `role`) is, so a visual style can restyle it
@@ -657,6 +687,11 @@ interface ElementBase {
   custom?: string[]
   /** how it sits in its parent: sizing, margin, constraints (docs/spec/auto-layout.md) */
   layout?: LayoutChild
+  /**
+   * when it shows on its scene's clock, ms, in a video document (docs/spec/video.md, 1):
+   * from `start` (absent: 0) until `end` (absent: the scene's end); other kinds keep it
+   */
+  time?: ElementTime
   /** what the tablet and phone widths change (websites; docs/spec/auto-layout.md) */
   responsive?: Responsive
   /**
@@ -1593,6 +1628,8 @@ export interface ArtboardDocument {
   /** Custom Slide Shows: named runs of some of the slides, in an order of their own */
   customShows?: CustomShow[]
   kind?: DocKind
+  /** a video's audio clips, at most 64 (docs/spec/video.md, Audio tracks) */
+  audio?: AudioClip[]
   /**
    * the design items chosen (docs/spec/template-semantics.md, Visual styles): each
    * chosen item's option, the item data's version, and whether photos take the colour.

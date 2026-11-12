@@ -10,6 +10,7 @@ const KIND_LABEL: Record<DocKind, string> = {
   site: 'a multi-page website (one HTML file per page)',
   app: 'a clickable app prototype (one HTML file per screen)',
   design: 'static pages (one HTML file per page)',
+  video: 'static pages (one HTML file per scene)',
 }
 
 interface ReadmeInput {

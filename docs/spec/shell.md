@@ -172,6 +172,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | Picture       | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
   | Audio         | `#0097A7`   | `#007E8A`     | `#006064`    | `#4DD0E1`    | `#80DEEA`   |
   | SVG           | `#EF6C00`   | `#B84A00`     | `#963C00`    | `#FF9D45`    | `#FFB870`   |
+  | Video         | `#4F52E5`   | `#4347D9`     | `#3337B8`    | `#9FA5FF`    | `#B9BDFF`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
@@ -186,7 +187,12 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   4.22:1 on the grey panel, so the light accent is the smallest darker step of the same
   hue that passes, `#007E8A` (white text on it 4.83:1; as text on white 4.83:1, on
   `#F8FAFC` 4.61:1, on `#F6F7F9` 4.50:1); its hover `#006064` takes white text at 7.35:1;
-  the dark accent `#4DD0E1` takes `#18191D` text at 9.56:1 and its hover at 11.34:1. The
+  the dark accent `#4DD0E1` takes `#18191D` text at 9.56:1 and its hover at 11.34:1.
+  Video is indigo (proposed 2026-11-12, for the owner to confirm; [video.md](video.md), 2),
+  the saturated sibling of the viewers' soft indigo video tile (`#BCBDF3`): the light accent
+  `#4347D9` takes white text at 6.68:1 and reads 6.24:1 as text on `#F6F7F9`; the dark accent
+  `#9FA5FF` takes `#18191D` text at 7.78:1 (tokens `--kind-video*`, `data-kind="video"` on
+  the editor root). The
   viewers have no hue of their own: their tiles, the Other viewers card and their File
   button use the neutral chrome tokens (`--text-secondary` with `--surface` on it;
   [viewers.md](viewers.md), Kinds).

@@ -24,7 +24,7 @@ export const GLAD_ELEMENT_TYPES = [
   'embed',
   'form',
 ] as const
-export const GLAD_DOC_KINDS = ['deck', 'site', 'app', 'design'] as const
+export const GLAD_DOC_KINDS = ['deck', 'site', 'app', 'design', 'video'] as const
 export const GLAD_MEDIA_KINDS = ['video', 'audio'] as const
 export const GLAD_EMBED_KINDS = ['iframe', 'snippet'] as const
 /** media plays from the document itself: a data URL of audio or video, or a blob URL */
@@ -87,7 +87,7 @@ export function gladSchema(id?: string): Record<string, unknown> {
       width: positive,
       height: positive,
       kind: {
-        description: `${GLAD_DOC_KINDS.join(', ')}; deck opens in Slides, the others in Design. Another value is dropped.`,
+        description: `${GLAD_DOC_KINDS.join(', ')}; deck opens in Slides, video in Video, the others in Design. Another value is dropped.`,
         examples: [...GLAD_DOC_KINDS],
       },
       pages: { type: 'array', minItems: 1, items: { $ref: '#/$defs/page' } },
