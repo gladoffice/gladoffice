@@ -14,6 +14,12 @@
  *       [--only <id,...>]
  *       Renders the missing 256 px WebP thumbnails in headless Chromium (thumbs.mjs) on
  *       127.0.0.1:<p> (default 4890), waiting while the 1-minute load is over <l> (30).
+ *   node tools/model-library/import.mjs scene-thumbs [--force] [--port <p>] [--max-load <l>]
+ *       [--only <id,...>]
+ *       Renders the sample scenes' missing 480 × 270 WebP thumbnails with core's
+ *       renderPicture (scene-thumbs.mjs; scene3d.md, New from template), the same way.
+ *   node tools/model-library/import.mjs scene-sheet <out.webp> [--port <p>] [--max-load <l>]
+ *       Writes every scene thumbnail in one grid with its id, for a look over the samples.
  *   node tools/model-library/import.mjs sources
  *       Writes SOURCES.md from the catalogue again.
  *
@@ -201,10 +207,24 @@ try {
       maxLoad: Number(option('--max-load', '30')),
       only: option('--only', '') ? option('--only', '').split(',') : null,
     })
+  } else if (command === 'scene-thumbs') {
+    const { renderSceneThumbs } = await import('./scene-thumbs.mjs')
+    await renderSceneThumbs({
+      force: rest.includes('--force'),
+      port: Number(option('--port', '4890')),
+      maxLoad: Number(option('--max-load', '30')),
+      only: option('--only', '') ? option('--only', '').split(',') : null,
+    })
+  } else if (command === 'scene-sheet' && rest[0] && !rest[0].startsWith('--')) {
+    const { writeSceneSheet } = await import('./scene-thumbs.mjs')
+    await writeSceneSheet(resolve(rest[0]), {
+      port: Number(option('--port', '4890')),
+      maxLoad: Number(option('--max-load', '30')),
+    })
   } else if (command === 'sources') await writeSources(readCatalogue())
   else {
     console.error(
-      'Usage: import.mjs kenney [<kit>...] | polyhaven [--limit <n>] | thumbs [--limit <n>] [--force] [--port <p>] [--max-load <l>] [--only <id,...>] | sources',
+      'Usage: import.mjs kenney [<kit>...] | polyhaven [--limit <n>] | thumbs [--limit <n>] [--force] [--port <p>] [--max-load <l>] [--only <id,...>] | scene-thumbs [--force] [--port <p>] [--max-load <l>] [--only <id,...>] | scene-sheet <out.webp> | sources',
     )
     process.exit(2)
   }

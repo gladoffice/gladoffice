@@ -676,10 +676,30 @@ export function galleryRoute(category?: string): string {
  * template… in its editor; docs/spec/shell.md, New and Open with); none for the others.
  */
 export function categoryGalleryRoute(id: string): string | undefined {
-  const category = { slides: 'presentation', design: undefined, web: 'website', movie: 'video' }
+  const category = {
+    slides: 'presentation',
+    design: undefined,
+    web: 'website',
+    movie: 'video',
+    // the SVG editor's samples (docs/spec/svg-editor.md, Samples)
+    svg: 'svg',
+  }
   if (!(id in category)) return undefined
   return galleryRoute(category[id as keyof typeof category])
 }
+
+/**
+ * The template that opens a new 3D tab on its sample scene list (docs/spec/scene3d.md, New
+ * from template), and that tab's new link.
+ */
+export const SCENE_LIST = 'scenes'
+export const SCENE_LIST_ROUTE = '#/new/3d?scenes'
+
+/**
+ * Whether a Home card's editor has File › New from template…: a gallery, or the 3D editor's
+ * sample scenes.
+ */
+export const hasTemplates = (id: string): boolean => !!categoryGalleryRoute(id) || id === 'scene3d'
 
 /** The music library's address (docs/spec/music-library.md, Shell) */
 export const MUSIC_LIBRARY_ROUTE = '#/music-library'

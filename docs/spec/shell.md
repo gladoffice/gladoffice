@@ -2435,8 +2435,10 @@ it starts with Open and Open with.
    Its key, Ctrl+N (⌘N on a Mac), is listed and works only in a GladOffice app
    (`Platform.app`), never in a browser (Keys a browser keeps).
 2. **New from template…**, in the editors with a template library (Slides, Design,
-   Website & App, Video): the template gallery over Home, on that editor's category, as the
-   template count on its Home card opens it (`categoryGalleryRoute`).
+   Website & App, Video, and SVG on beta, whose samples are the gallery's `svg` category,
+   [svg-editor.md](svg-editor.md), Samples): the template gallery over Home, on that
+   editor's category, as the template count on its Home card opens it
+   (`categoryGalleryRoute`).
 3. **Open…**, then **Open with**, a submenu, for a document whose format more than one
    editor opens: each of those editors by its kind name (`label_<kind>`), the current one
    checked. Choosing another reopens the document there in the same place (asking about

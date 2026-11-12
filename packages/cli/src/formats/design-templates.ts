@@ -30,7 +30,8 @@ import {
   catalogCategories,
 } from '../../../artboard/src/gallery/catalogSearch'
 import type { TemplateCatalog } from '../../../artboard/src/components/config'
-import type { ArtboardDocument } from '../../../artboard/src/types'
+import type { ArtboardDocument, AudioClip } from '../../../artboard/src/types'
+import { templateMusicFor } from '../../../artboard/src/video/template-sound'
 import { categoryOfKind, docKindFor, kindFamily } from '../../../artboard/src/utils/pages'
 import {
   holdsContent,
@@ -122,12 +123,14 @@ export function applyTemplateTo(
   doc: ArtboardDocument,
   template: LoadedTemplate,
   sample: boolean,
-): { doc: ArtboardDocument; detail: Record<string, unknown> } {
+): { doc: ArtboardDocument; detail: Record<string, unknown>; music?: AudioClip[] } {
   const t = inlined(template)
   if (sample || !hasContent(doc)) {
     const next = structuredClone(doc)
+    // a video's library music from the template, still to be rendered (docs/spec/video.md, 1)
+    const music = templateMusicFor(next, template)
     takeTemplate(next, t)
-    return { doc: next, detail: { keptContent: false, pages: next.pages.length } }
+    return { doc: next, detail: { keptContent: false, pages: next.pages.length }, music }
   }
   if (!keepsContent(doc, template.category))
     throw new CliError(

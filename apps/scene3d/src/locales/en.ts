@@ -329,6 +329,24 @@ export const en = {
   libraryCategory_animals: 'Animals',
   libraryCategory_props: 'Props',
   libraryCategory_shapes: 'Shapes',
+  // New from template: the sample scene list (library/scenes.ts, loaded on use; it uses
+  // libraryClose, libraryCategory, libraryAll and libraryCount too)
+  scenesTitle: 'New from template',
+  scenesSearch: 'Search scenes',
+  scenesEmpty: 'No scenes match',
+  scenesLoading: 'Loading the sample scenes…',
+  scenesUnavailable:
+    'The sample scenes are not available here: their files have not been published yet.',
+  scenesFailed: 'The sample scenes could not be loaded.',
+  scenesOpening: 'Opening {name}… {percent}%',
+  scenesOpenFailed: '{name} could not be opened.',
+  scenesCategory_product: 'Products',
+  scenesCategory_interior: 'Interiors',
+  scenesCategory_outdoor: 'Outdoors',
+  scenesCategory_characters: 'Characters',
+  scenesCategory_vehicles: 'Vehicles',
+  scenesCategory_education: 'Education',
+  scenesCategory_abstract: 'Abstract',
   // the AI dock's line for one edit of the scene (agent.ts)
   aiAdded: 'Added {count} object(s)',
   aiRemoved: 'Removed {count} object(s)',

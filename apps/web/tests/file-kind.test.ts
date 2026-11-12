@@ -623,3 +623,9 @@ it('a linked svg opens in the SVG editor whatever editor svg files last used', a
     vi.unstubAllGlobals()
   }
 })
+
+it("the SVG editor's gallery is the svg category", async () => {
+  const { categoryGalleryRoute } = await import('../src/file-kind')
+  // File › New from template… and the SVG card's count (docs/spec/svg-editor.md, Samples)
+  expect(categoryGalleryRoute('svg')).toBe('#/templates?category=svg')
+})

@@ -7,7 +7,7 @@ import { HOSTED } from '@gladoffice/fonts'
 import type { StyleUpsert, ThemeColors, ThemeFonts } from '@gladoffice/docx-engine'
 import { defaultParagraphStyleId, headingStyleId, type StyleMap } from './style-gallery'
 
-export interface DesignMdDocTheme {
+interface DesignMdDocTheme {
   /** the system's name, from the file's first heading */
   name: string
   fonts: ThemeFonts

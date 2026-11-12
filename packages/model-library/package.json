@@ -6,7 +6,8 @@
   "license": "Apache-2.0",
   "description": "GladOffice CC0 model library for the 3D editor: catalogue, sources, search and file URLs (docs/spec/scene3d.md, Model library)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./scenes": "./src/scenes.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

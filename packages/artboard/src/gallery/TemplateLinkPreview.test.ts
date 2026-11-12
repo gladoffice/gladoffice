@@ -470,3 +470,31 @@ describe('TemplateLinkPreview', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 })
+
+describe('TemplateLinkPreview of an entry another editor opens', () => {
+  it('loads no template, shows no page count and can be used at once (svg-editor.md, Samples)', async () => {
+    const sample = {
+      ...meta,
+      id: 'svg-ball',
+      name: 'Bouncing ball',
+      category: 'svg',
+      thumb: 'https://x/svg/thumbs/svg-ball.webp',
+      artwork: 'https://x/svg/svg-ball.svg',
+    } as TemplateMeta
+    const load = vi.fn(async () => template)
+    const onOpen = vi.fn(async () => {})
+    render(TemplateLinkPreview, {
+      meta: sample,
+      library: { index: [sample], loadCategory: async () => [sample], load },
+      onOpen,
+      onClose: vi.fn(),
+    })
+    const dialog = screen.getByRole('dialog', { name: 'Bouncing ball' })
+    expect(dialog.textContent).not.toMatch(/Pages/)
+    const use = screen.getByRole('button', { name: 'Use this template' })
+    expect((use as HTMLButtonElement).disabled).toBe(false)
+    await fireEvent.click(use)
+    expect(onOpen).toHaveBeenCalledWith(sample, 'und')
+    expect(load).not.toHaveBeenCalled()
+  })
+})

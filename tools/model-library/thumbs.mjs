@@ -18,7 +18,12 @@ import { FILES, REPO_ROOT, readCatalogue } from './lib/catalogue.mjs'
 const require = createRequire(join(REPO_ROOT, 'packages', 'scene3d-core', 'package.json'))
 // three's exports hide package.json: its main build lives in <package>/build/
 const THREE_DIR = dirname(dirname(require.resolve('three')))
-const TYPES = { '.js': 'text/javascript', '.glb': 'model/gltf-binary', '.html': 'text/html' }
+const TYPES = {
+  '.js': 'text/javascript',
+  '.glb': 'model/gltf-binary',
+  '.html': 'text/html',
+  '.webp': 'image/webp',
+}
 
 const PAGE = `<!doctype html>
 <meta charset="utf-8">
@@ -124,14 +129,21 @@ window.render = async (url) => {
 window.ready = true
 </script>`
 
-/** Serves the page, three.js and the library's files on 127.0.0.1:<port>. */
-function serve(port) {
+/**
+ * Serves `page`, three.js, the library's files and `scripts` (path → text) on
+ * 127.0.0.1:<port>.
+ */
+function serve(port, page = PAGE, scripts = {}) {
   const roots = { '/three/': THREE_DIR, '/files/': FILES }
   const server = createServer((request, response) => {
     const path = decodeURIComponent(new URL(request.url, 'http://x').pathname)
     if (path === '/') {
       response.writeHead(200, { 'Content-Type': 'text/html' })
-      return response.end(PAGE)
+      return response.end(page)
+    }
+    if (Object.hasOwn(scripts, path)) {
+      response.writeHead(200, { 'Content-Type': 'text/javascript' })
+      return response.end(scripts[path])
     }
     const prefix = Object.keys(roots).find((p) => path.startsWith(p))
     const root = prefix && roots[prefix]
@@ -151,7 +163,30 @@ function serve(port) {
   })
 }
 
-async function waitForLoad(maxLoad) {
+/**
+ * Runs `run(page)` on `page` (the model thumbnail page by default) served on `port`, in
+ * headless Chromium with WebGL through SwiftShader, once the page says it is ready.
+ */
+export async function inBrowser({ port, page: html = PAGE, scripts = {} }, run) {
+  const { chromium } = await import('playwright')
+  const server = await serve(port, html, scripts)
+  const browser = await chromium.launch({
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  })
+  try {
+    const page = await browser.newPage()
+    page.on('pageerror', (error) => console.warn(`  page: ${error.message}`))
+    await page.goto(`http://127.0.0.1:${port}/`)
+    await page.waitForFunction(() => globalThis.ready === true)
+    return await run(page)
+  } finally {
+    await browser.close()
+    server.close()
+  }
+}
+
+/** Waits while the machine's 1-minute load is above `maxLoad`. */
+export async function waitForLoad(maxLoad) {
   for (;;) {
     const load = loadavg()[0]
     if (load <= maxLoad) return
@@ -175,17 +210,8 @@ export async function renderThumbs({
     .slice(0, limit)
   if (!todo.length) return console.log('Every model has its thumbnail.')
   await waitForLoad(maxLoad)
-  const { chromium } = await import('playwright')
-  const server = await serve(port)
-  const browser = await chromium.launch({
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  })
   let done = 0
-  try {
-    const page = await browser.newPage()
-    page.on('pageerror', (error) => console.warn(`  page: ${error.message}`))
-    await page.goto(`http://127.0.0.1:${port}/`)
-    await page.waitForFunction(() => globalThis.ready === true)
+  await inBrowser({ port }, async (page) => {
     for (const [index, entry] of todo.entries()) {
       if (index && index % 10 === 0) await waitForLoad(maxLoad)
       try {
@@ -200,10 +226,7 @@ export async function renderThumbs({
         console.warn(`  ${entry.id}: ${error.message}`)
       }
     }
-  } finally {
-    await browser.close()
-    server.close()
-  }
+  })
   const left = catalogue.models.filter((entry) => !existsSync(join(FILES, entry.thumb))).length
   console.log(`Rendered ${done} thumbnail(s); ${left} model(s) still have none.`)
 }

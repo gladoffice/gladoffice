@@ -6,7 +6,7 @@ import type { PagedDocument } from '../src/paged'
 const RELS = (target: string, ns = 'http://schemas.microsoft.com/xps/2005/06') =>
   `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="R0" Type="${ns}/fixedrepresentation" Target="${target}"/></Relationships>`
 
-export const XPS_NS = 'http://schemas.microsoft.com/xps/2005/06'
+const XPS_NS = 'http://schemas.microsoft.com/xps/2005/06'
 export const OXPS_NS = 'http://schemas.openxps.org/oxps/v1.0'
 
 /** a FixedPage of 816 × 1056 with `body` inside */

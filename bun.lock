@@ -405,6 +405,7 @@
         "@gladoffice/ebook": "*",
         "@gladoffice/html2docx": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/model-library": "*",
         "@gladoffice/music-library": "*",
         "@gladoffice/office-convert": "*",
         "@gladoffice/picture-editor": "*",

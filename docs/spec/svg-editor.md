@@ -582,6 +582,160 @@ tabs`, `a linked svg opens in the SVG editor whatever editor svg files last used
   (`apps/web/tests/file-kind.test.ts`),
   `Edit in SVG editor saves the artwork back into the design and undo restores it` (E2E).
 
+## Samples (File › New from template)
+
+File › New from template… is in every editor with a library (shell.md, New and Open
+with); the SVG editor's library is about 40 sample drawings and animations (some with
+bones), made on the Beta samples line (`feat/samples-svg`). Nothing new is built for
+them: they are one more category of the existing template gallery (`#/templates`), and
+their files are served beside the template files like the music and model libraries'.
+The contract below is what the samples line delivers and what the shell reads.
+
+- **Shell:** the gallery category id is `svg`, label **SVG** (the kind's label, the same in
+  every language: no dictionary key). `categoryGalleryRoute('svg')` is
+  `#/templates?category=svg`, so the SVG editor's File menu shows New from template… and
+  Home's SVG card shows the sample count, which leads there (`templateCounts` counts `svg`
+  for the SVG card, never for Design). The category is not in Home's template strip.
+  It is an ordinary category otherwise: listed in the sidebar by its count, its samples in
+  All, found by search in the reader's language (names and tags), by the Use and Made with
+  filters. A card shows the sample's thumbnail (`<img>`, lazy), never a live render; the
+  preview shows the sample file itself in an `<img>` (it plays: the saved file's own CSS
+  animation, no script) with its name and tags; **Use** fetches the file and opens it in a
+  new SVG tab, named `<name in the reader's language>.svg`, whose first save asks where
+  (as a template's document). Links `#/templates/<id>` work as for templates.
+- **(a) Where the files go.** Everything is in `apps/svg/samples/`, in git:
+  - `samples.json`, the manifest (c);
+  - `files/<id>.svg`, one per sample (b);
+  - `files/thumbs/<id>.webp`, one per sample (e) (`tools/check-binaries.mjs` allows this
+    folder, like the app's own pictures);
+  - `translations/<lang>.json` and `translations/pending.json` (d).
+
+  The manifest is bundled into the gallery's lazy chunk (`@gladoffice/svg/samples`,
+  `apps/svg/src/samples.ts`; it is small and the gallery's category list needs its ids at
+  once); a translations file is a dynamic import per language. Every build copies
+  `files/` as it is (`writeMusicLibrary`) into the template files' `svg/` folder:
+  `dist-tmpl/svg/` on the template site (`https://tmpl0.gladoffice.com/svg/`) with
+  `GLADOFFICE_TEMPLATES_URL`, else `dist/templates/svg/` (`writeSvgSamples`,
+  `apps/web/config/music-library.ts`; nothing while there are none). The template site's
+  headers and the service worker's template cache apply as for templates; a build with a
+  template site always allows it as an image source (the samples, their thumbnails and the
+  model library's), also when picture sites serve the template pictures. Dev servers and unit tests read `apps/svg/samples/files/`
+  (a `/@fs/` URL). `sampleUrl(id)` and `sampleThumbUrl(id)` (`src/samples.ts`) are the one
+  place a build turns a sample into a URL; nothing names a third-party host.
+
+- **(b) A sample file** is the SVG editor's own saved `.svg` (File format, above), written
+  by the editor's Save or by `gladoffice svg create` / `svg apply`, never edited by hand
+  afterwards (its metadata hash must still match: `artworkProject(text)` is not null).
+  Required:
+  - artboard: width and height whole px, each 64–2048, the longer side at most 3 times
+    the shorter; it equals the manifest's `width` and `height`;
+  - frame rate 24, 30 or 60 fps; an animated sample (one track or more) lasts
+    500–30,000 ms; static samples (no track) are allowed, as many as wanted (the owner's
+    scope, 2026-11-12: about 25 stills, 10 animations and 5 with bones);
+  - bones as svg-bones.md makes them; every sample exports to dotLottie, and to Lottie
+    with **no export warning** when animated; a still may carry the one warning that a
+    linear gradient is drawn in its first stop (`io.lottie.gradientApproximation`), so
+    stills can use linear gradients, and no other;
+  - **vector only: no text node and no image node.** The Lottie export skips both with a
+    warning (2026-11-12, found while building the check), so the rule above leaves them
+    out: a word, a number or a monogram is drawn as paths (the artwork is never
+    translated anyway), and a picture is drawn, not placed;
+  - self-contained and safe, checked in the file itself (not only through the Lottie
+    warnings): no `<script>`, no `on*` attribute, no `<foreignObject>` or other markup the
+    editor keeps without drawing it (a foreign node), no clip (`<clipPath>`, `clip-path`),
+    mask, filter, `<pattern>` or `<use>`, no `@import`, no `@font-face`; every `href` and
+    `url()` is a `#id` fragment;
+  - at most 300 KB (307,200 bytes) per file, all files together at most 6 MB;
+  - the artwork is GladOffice's own (Apache-2.0, like the repository): drawn for the library,
+    nothing copied from elsewhere.
+- **(c) The manifest** `apps/svg/samples/samples.json`:
+  `{ "version": 1, "samples": [ … ] }`, the samples in gallery order. A sample:
+  - `id`: `svg-` then lower-case letters, digits and single `-` (`svg-bouncing-ball`),
+    unique, never changed (translations are keyed by it); the file paths follow from it
+    (`files/<id>.svg`, `files/thumbs/<id>.webp`), so there is no path field;
+  - `name`: English, sentence case, at most 40 characters;
+  - `tags`: 3–8 English search words, lower case, each at most 24 characters, no
+    repeats (template-semantics.md's tag sense: what a user types to find it);
+  - `width`, `height`: the artboard's (cards and the size filter read them without
+    fetching the file);
+  - `thumbTime`: the moment the thumbnail shows, in ms, 0 to the duration (0 for a static
+    sample);
+  - `author`: the model and effort that made it, as templates' `author`
+    (`Opus 5.5 high`), for the gallery's Made with filter;
+  - `uses` (optional): use-case ids from `packages/templates/uses/uses.json`
+    (template-semantics.md, Uses), most fitting first, at most 3;
+  - `styles` (optional): style picker ids (template-semantics.md, Styles and looks), at
+    most 2.
+
+  No other field. The loader (`loadSampleMetas`) turns each into a `TemplateMeta`
+  (`category: 'svg'`, `palette: []`, `i18n` from the reader's translations, `thumb` and
+  `artwork` the thumbnail's and the file's URLs: a card with `thumb` shows that picture, a
+  preview with `artwork` that file). The shell adds the samples to the gallery's library
+  (`withSamples`, `apps/web/src/svg-samples.ts`), only in the gallery, previews, links and
+  Home's counts; agents' template search does not see them.
+
+- **(d) Names and tags in 21 languages**, exactly as the model library's (scene3d.md,
+  Model library): the manifest is English; `apps/svg/samples/translations/<lang>.json`
+  for the 19 translated interface languages (`ar cs de es fr he hi id it ja ko ms nl pl
+pt ru th vi zh`), each `{ "license", "names": { "<id>": "…" }, "source": { "<id>":
+"<first 12 hex digits of the SHA-256 of the English name>" }, "tags": { "<English
+tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` (an
+  optional source, git-ignored), never translated. `translations/pending.json`
+  (`{ "pending": [ … ] }`) lists the languages not done yet. A missing name or tag falls
+  back to English. The samples line writes English only; the translations are delegated
+  (AGENTS.md, Who does what) through the model library's tool, which takes the samples
+  with `--samples` (`node tools/model-library/translate.mjs export|merge|check --samples
+[<dir>]`; the same checks, "an SVG drawing or animation" in its rules).
+- **(e) The thumbnail** `files/thumbs/<id>.webp`: one still frame at `thumbTime`, the
+  pose the animation has then (bones included), drawn over the sample's background, or
+  over white when it has none (`--background #ffffff`); 480 px on its longer side, the
+  other in proportion; lossy WebP at quality 80, at most 32 KB (32,768 bytes). Made with
+  (f): `gladoffice svg export files/<id>.svg --format webp --time <thumbTime>
+--width 480 --out files/thumbs/<id>.webp` (`--height 480` for a portrait sample).
+- **(f) Headless render and export:** `gladoffice svg export` (run from a checkout as
+  `node packages/cli/bin/gladoffice svg export …`):
+
+  ```text
+  gladoffice svg export <file.svg> --format png|webp|lottie|dotlottie --out <file>
+    [--time <ms>] [--width <px> | --height <px> | --scale <n>]
+    [--background #rrggbb|none] [--force] [--json]
+  ```
+
+  - `png`, `webp`: one frame at `--time` (default 0) in the animation's pose at that
+    time (`frameSvg`, as the editor's PNG export; drawn as an image, so text, which no
+    sample has, takes the browser's fonts);
+    the size is the artboard's times `--scale` (0 < n ≤ 4, default 1), or `--width` or
+    `--height` px with the other side in proportion; the background is the project's
+    (none: transparent), or `--background`. Drawn in a local Chrome, Chromium or Edge,
+    as `gladoffice render` (no browser: exit code 1, reason `unsupported`, as there). WebP is lossy at
+    quality 80 with alpha.
+  - `lottie`: the editor's Lottie JSON (`exportLottie`); `dotlottie`: the `.lottie`
+    container (`toDotLottie`). Each export warning is a result warning (code
+    `lottie_export`), listed under `warnings` with `--json`; the exit code stays 0.
+  - The input must be an SVG editor file or an SVG the editor imports (a notice as for
+    `svg read`); the output's extension must match the format; an existing output needs
+    `--force`.
+  - `gladoffice svg read <file.svg>` already prints the size, layers, bones, tracks,
+    duration and fps.
+
+- **The check:** `bunx vitest run src/samples.test.ts` in `apps/svg` checks every sample
+  against (a)–(e) (the manifest's fields and limits, a file and a thumbnail per sample
+  and nothing else in `files/`, the metadata, the artboard, fps and duration, the
+  content rules, the Lottie warnings, the sizes, the thumbnail's WebP header and size,
+  the translations outside `pending.json` complete and fresh). It passes with an empty
+  manifest; the samples line runs it before every commit.
+- Acceptance: (`apps/svg/src/samples.test.ts`) `every sample keeps the samples
+contract`, `sample URLs follow the template files in a build and the package otherwise`,
+  `samples load as gallery entries with names and tags in the reader's language`;
+  (`packages/cli/tests/svg-export.test.ts`) `svg export writes Lottie and dotLottie with
+the export warnings`, `svg export draws a frame at a time as PNG and WebP` (skipped
+  without a browser), `svg export refuses a format its output name does not have`;
+  (`apps/web/tests/file-kind.test.ts`) `the SVG editor's gallery is the svg category`;
+  (`apps/web/tests/template-counts.test.ts`) `svg samples count for the SVG card`;
+  (`apps/web/tests/template-site.test.ts`) `writes the svg samples beside the template
+files`; E2E (`e2e/web/svg.spec.ts`) `File › New from template in the SVG editor shows
+the samples and opens one in a new SVG tab`.
+
 ## Owner decisions from the usability review (2026-11-12)
 
 The review (2026-11-12, Chromium, laptop and phone sizes) found the editor tidy but not

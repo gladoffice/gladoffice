@@ -30,6 +30,8 @@ const PICTURE_FOLDERS = [
   'apps/desktop/src-tauri/gen/android/',
   'apps/desktop/src-tauri/icons/',
   'apps/extension/icons/',
+  // the SVG editor's sample thumbnails (docs/spec/svg-editor.md, Samples)
+  'apps/svg/samples/files/thumbs/',
   'apps/web/public/',
   'docs/assets/readme/',
   'packages/pdf2docx/ocr-helper/fixtures/',
