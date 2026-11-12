@@ -49,6 +49,9 @@ export const FIRST_OPEN_REQUESTS = {
   notebook: 12,
   video: 10,
   model: 10,
+  // the Beta viewers (viewers.md, Budgets): at the cap until a build measures them
+  paged: 12,
+  cad: 12,
   // the 3D editor (scene3d.md, Budgets): measured 12 on 2026-11-12
   scene3d: 12,
   // the hex viewer (conversions.md, Budgets)
@@ -521,6 +524,9 @@ const viewerCode = {
   notebook: /packages\/viewer-notebook\/src\//,
   video: /packages\/viewer-video\/src\//,
   model: /packages\/viewer-model\/src\//,
+  // Beta: DjVu & XPS with the DjVu decoder, CAD drawing (viewers.md, Budgets)
+  paged: /packages\/viewer-paged\/src\/|packages\/djvu\/src\//,
+  cad: /packages\/viewer-cad\/src\//,
   audio: /apps\/audio\/src\/|packages\/audio-core\/src\//,
   scene3d:
     /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
@@ -544,6 +550,8 @@ export const VIEWER_FIRST_OPEN_BROTLI = {
   notebook: 60 * 1024,
   video: 60 * 1024,
   model: 250 * 1024,
+  paged: 60 * 1024,
+  cad: 60 * 1024,
   audio: 150 * 1024,
   // measured 189.8 KiB on 2026-11-12 (scene3d.md, Budgets)
   scene3d: 200 * 1024,
@@ -567,6 +575,10 @@ const viewerLazyModule = new RegExp(
     // the Notebook's highlighter loads with a parser for the notebook's language
     /packages\/viewer-notebook\/src\/(?:pdf|py)\.ts|node_modules\/@lezer\/highlight\//,
     /packages\/viewer-font\/src\/woff2-write\.ts/,
+    // DjVu & XPS: the DjVu decoder and its worker, the XPS reader (each for its format), the
+    // PDF and PNG writers; CAD drawing: its PNG and PDF writers (viewers.md, Budgets)
+    /packages\/djvu\/src\/|packages\/viewer-paged\/src\/(?:djvu(?:-decoder|-server|-worker)?|convert|png)\.ts|packages\/viewer-paged\/src\/xps\//,
+    /packages\/viewer-cad\/src\/(?:png|pdf)\.ts/,
     /node_modules\/three\/examples\/jsm\/exporters\//,
     /packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/scene3d-core\/src\/view\/(?:gizmo|edit-overlay)\.ts|node_modules\/three\/examples\/jsm\/controls\/TransformControls/,
     /packages\/viewer-video\/src\/(?:encode|gif|media)\.ts|node_modules\/(?:mediabunny|gifenc)\//,
@@ -1371,6 +1383,7 @@ async function main() {
     ...['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'picture', 'svg'],
     ...['audio', 'scene3d'],
     ...['ebook', 'archive', 'font', 'email', 'calendar', 'notebook', 'video', 'model'],
+    ...['paged', 'cad'],
   ]) {
     if (!report.editors[kind]?.some((file) => file.endsWith('.js')))
       errors.push(`No lazy bundle recorded for ${kind}`)

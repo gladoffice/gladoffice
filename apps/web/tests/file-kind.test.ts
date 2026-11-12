@@ -459,6 +459,8 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
     notebook: ['ipynb'],
     video: ['mp4', 'webm', 'mov', 'm4v'],
     model: ['glb', 'gltf', 'obj', 'stl'],
+    paged: ['djvu', 'djv', 'xps', 'oxps'],
+    cad: ['dxf'],
   }
 
   it("each viewer's extensions route to its kind", () => {
@@ -491,6 +493,10 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
       ['audio/flac', 'audio'],
       ['application/x-ipynb+json', 'notebook'],
       ['text/x-vcard', 'calendar'],
+      ['image/vnd.djvu', 'paged'],
+      ['application/vnd.ms-xpsdocument', 'paged'],
+      ['application/oxps', 'paged'],
+      ['image/vnd.dxf', 'cad'],
     ])
       expect(fileKind('download', mime), mime).toBe(kind)
     // audio is an editor, not a viewer
@@ -528,18 +534,57 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
 })
 
 describe('more formats (docs/spec/viewers.md, More formats)', () => {
-  it('Keynote files route to Slides as an open-only format; Pages and Numbers are not routed', () => {
+  it('Keynote files route to Slides as an open-only format', () => {
     expect(fileKind('talk.KEY')).toBe('slides')
     expect(fileKind('download', 'application/vnd.apple.keynote')).toBe('slides')
     expect(editors.slides.openOnly).toContain('key')
     expect(supportedExtensions).toContain('.key')
     for (const { opensAndSaves } of homeCategories) expect(opensAndSaves).not.toContain('.key')
+  })
+
+  it('Pages files route to Docs and Numbers files to Sheets as open-only formats', () => {
     const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04])
-    for (const name of ['letter.pages', 'budget.numbers']) {
-      expect(fileKind(name), name).toBeUndefined()
-      expect(kindForFile({ name, mimeType: '', bytes: zip }), name).toBeUndefined()
-      expect(supportedExtensions).not.toContain(`.${name.split('.')[1]}`)
+    for (const [name, kind, mime] of [
+      ['letter.Pages', 'docs', 'application/vnd.apple.pages'],
+      ['budget.numbers', 'sheets', 'application/vnd.apple.numbers'],
+    ] as const) {
+      const extension = name.split('.')[1]!.toLowerCase()
+      expect(fileKind(name), name).toBe(kind)
+      expect(fileKind('download', mime), mime).toBe(kind)
+      expect(kindForFile({ name, mimeType: '', bytes: zip }), name).toBe(kind)
+      expect(editors[kind].openOnly).toContain(extension)
+      expect(supportedExtensions).toContain(`.${extension}`)
+      for (const { opensAndSaves } of homeCategories)
+        expect(opensAndSaves).not.toContain(`.${extension}`)
     }
+  })
+
+  it('Visio and Publisher files route to Design as open-only formats', () => {
+    const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04])
+    const ole = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])
+    expect(kindForFile({ name: 'plan.VSDX', mimeType: '', bytes: zip })).toBe('design')
+    expect(kindForFile({ name: 'plan.vsd', mimeType: '', bytes: ole })).toBe('design')
+    expect(kindForFile({ name: 'flyer.pub', mimeType: '', bytes: ole })).toBe('design')
+    expect(fileKind('download', 'application/vnd.ms-visio.drawing')).toBe('design')
+    expect(fileKind('download', 'application/vnd.visio')).toBe('design')
+    for (const extension of ['vsdx', 'vsd', 'pub']) {
+      expect(editors.design.openOnly).toContain(extension)
+      expect(supportedExtensions).toContain(`.${extension}`)
+      for (const { opensAndSaves } of homeCategories)
+        expect(opensAndSaves).not.toContain(`.${extension}`)
+    }
+  })
+
+  it('a .pub file that is text opens in Code & Text', async () => {
+    const key = new TextEncoder().encode('ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI me@host\n')
+    expect(kindForFile({ name: 'id_ed25519.pub', mimeType: '', bytes: key })).toBe('code')
+    // whatever type the system declares for .pub, the bytes decide (conversions.md, 2)
+    const { routeFile } = await import('../src/route-file')
+    const declared = { name: 'id_ed25519.pub', mimeType: 'application/x-mspublisher', bytes: key }
+    expect(kindForFile(declared)).toBeUndefined()
+    expect(await routeFile(declared)).toEqual({ kind: 'code' })
+    const binary = new Uint8Array([0x00, 0x01, 0x02, 0xff, 0xfe, 0x00])
+    expect((await routeFile({ name: 'odd.pub', mimeType: '', bytes: binary }))?.kind).toBe('hex')
   })
 
   it('the new programming languages and Dockerfile and Makefile route to Code & Text', () => {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The DjVu & XPS viewer in the shell (docs/spec/viewers.md, Fixed-page documents).
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { strToU8, zipSync } from 'fflate'
 import { expect, test } from '@playwright/test'
@@ -32,21 +32,17 @@ function xps(count: number): Uint8Array {
   return zipSync(files)
 }
 
-/** a small DjVu file from the decoder's own fixtures, once they exist */
-function djvuFixture(): Buffer | null {
-  const dir = join(__dirname, '../../packages/djvu/tests/fixtures')
-  const name = existsSync(dir) ? readdirSync(dir).find((f) => /\.djvu?$/i.test(f)) : undefined
-  return name ? readFileSync(join(dir, name)) : null
-}
+/** a bundled two-page DjVu file from the decoder's own fixtures */
+const djvuFixture = () =>
+  readFileSync(join(__dirname, '../../packages/djvu/tests/fixtures/bundle.djvu'))
 
 test('a DjVu file opens and shows its first page', async ({ page }) => {
-  const bytes = djvuFixture()
-  test.skip(!bytes, 'no DjVu fixture in packages/djvu/tests/fixtures')
   await page.goto('./')
-  await dropFile(page, 'scan.djvu', bytes!, 'image/vnd.djvu')
+  await dropFile(page, 'scan.djvu', djvuFixture(), 'image/vnd.djvu')
   const root = await editor(page, 'paged')
   await expect(root.locator('.pv-page').first().locator('canvas')).toBeVisible()
   await expect(root.locator('[data-pv-page]')).toHaveValue('1')
+  await expect(root.locator('[data-pv-count]')).toHaveText('/ 2')
 })
 
 test('an XPS file opens, turns pages and saves as PDF', async ({ page }, testInfo) => {

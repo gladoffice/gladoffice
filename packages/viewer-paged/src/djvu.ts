@@ -4,7 +4,7 @@
  * the decoder runs in a worker, one page at a time; each page comes back as RGBA pixels and
  * is put on a canvas in its box.
  */
-import type { DjvuBitmap, OpenDjvu } from './djvu-decoder'
+import type { DjvuBitmap, DjvuErrorCode, OpenDjvu } from './djvu-decoder'
 import { djvuServer, type Answer, type Opened, type Request } from './djvu-server'
 import { PagedError, type PagedDocument, type Raster } from './paged'
 
@@ -28,7 +28,7 @@ function workerChannel(): DjvuChannel {
     waiting.delete(answer.id)
     if (!entry) return
     if ('error' in answer)
-      entry.reject(Object.assign(new Error(answer.error.message), { name: answer.error.name }))
+      entry.reject(Object.assign(new Error(answer.error.message), answer.error))
     else entry.resolve(answer.result)
   }
   worker.onerror = () => {
@@ -54,16 +54,16 @@ export function directChannel(load: () => Promise<OpenDjvu>): DjvuChannel {
   return {
     async call(request) {
       const { answer } = await serve({ ...request, id: next++ })
-      if ('error' in answer)
-        throw Object.assign(new Error(answer.error.message), { name: answer.error.name })
+      if ('error' in answer) throw Object.assign(new Error(answer.error.message), answer.error)
       return answer.result
     },
     close() {},
   }
 }
 
+/** the decoder's code survives the worker boundary, where `instanceof` does not */
 const isIndirect = (error: unknown) =>
-  error instanceof Error && (/indirect/i.test(error.name) || /indirect/i.test(error.message))
+  (error as { code?: DjvuErrorCode } | undefined)?.code === 'indirect'
 
 export async function openDjvuDocument(
   bytes: Uint8Array,

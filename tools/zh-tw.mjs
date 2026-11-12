@@ -80,6 +80,8 @@ export const OPTIONAL_UI_SOURCES = [
   'packages/viewer-notebook/src/locales/zh.ts',
   'packages/viewer-video/src/locales/zh.ts',
   'packages/viewer-model/src/locales/zh.ts',
+  'packages/viewer-paged/src/locales/zh.ts',
+  'packages/viewer-cad/src/locales/zh.ts',
   'apps/audio/src/locales/zh.ts',
 ]
 

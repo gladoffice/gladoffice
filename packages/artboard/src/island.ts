@@ -40,14 +40,17 @@ export async function mountEditor(
   })
 }
 
-/** A .ppt, .odp or .key as .pptx: the office converter loads only when such a file opens. */
+/**
+ * A .ppt, .odp or .key, or a Visio or Publisher file, as .pptx: the office converter loads
+ * only when such a file opens.
+ */
 const convertToPptx: NonNullable<ArtboardEditorContext['convertToPptx']> = (bytes, from, options) =>
   convertPresentation(bytes, from, 'pptx', options)
 
 /** One presentation format to another through the office converter, loaded on use. */
 async function convertPresentation(
   bytes: Uint8Array,
-  from: 'ppt' | 'odp' | 'key' | 'pptx',
+  from: 'ppt' | 'odp' | 'key' | 'vsdx' | 'vsd' | 'pub' | 'pptx',
   to: 'ppt' | 'odp' | 'pptx',
   options: Parameters<NonNullable<ArtboardEditorContext['convertToPptx']>>[2],
 ): Promise<Uint8Array> {

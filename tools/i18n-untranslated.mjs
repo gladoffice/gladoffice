@@ -129,6 +129,15 @@ export const SETS = [
   { en: 'packages/viewer-notebook/src/locales/en.ts', dir: 'packages/viewer-notebook/src/locales' },
   { en: 'packages/viewer-video/src/locales/en.ts', dir: 'packages/viewer-video/src/locales' },
   { en: 'packages/viewer-model/src/locales/en.ts', dir: 'packages/viewer-model/src/locales' },
+  // Beta viewers: no language has a file yet (`--apply` starts each from English)
+  ...['viewer-paged', 'viewer-cad'].map((name) => ({
+    en: `packages/${name}/src/locales/en.ts`,
+    dir: `packages/${name}/src/locales`,
+    newFile: {
+      head: "// SPDX-License-Identifier: Apache-2.0\nimport type { en } from './en'\n\nexport default ",
+      tail: ' satisfies Record<keyof typeof en, string>\n',
+    },
+  })),
   { en: 'apps/audio/src/locales/en.ts', dir: 'apps/audio/src/locales' },
   {
     en: 'apps/scene3d/src/locales/en.ts',

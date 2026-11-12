@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Native conversion entry; upstream file changes remain under MPL-2.0.
 diff --git a/desktop/CustomTarget_soffice_bin-emscripten-exports.mk b/desktop/CustomTarget_soffice_bin-emscripten-exports.mk
-index db7294430..b2bc50fd3 100644
+index db7294430..04035d3d2 100644
 --- a/desktop/CustomTarget_soffice_bin-emscripten-exports.mk
 +++ b/desktop/CustomTarget_soffice_bin-emscripten-exports.mk
 @@ -1,6 +1,7 @@
@@ -40,7 +40,7 @@ index db7294430..b2bc50fd3 100644
 +        $(gb_CustomTarget_workdir)/bridges/gcc3_wasm/exports
 +	sed 's/^_/--export-if-defined=/' $< >$@
 diff --git a/desktop/Executable_soffice_bin.mk b/desktop/Executable_soffice_bin.mk
-index 5987a9a4d..c39619f99 100644
+index 5987a9a4d..019954236 100644
 --- a/desktop/Executable_soffice_bin.mk
 +++ b/desktop/Executable_soffice_bin.mk
 @@ -1,6 +1,7 @@
@@ -87,7 +87,7 @@ index 5987a9a4d..c39619f99 100644
      $(foreach i,$(EMSCRIPTEN_EXTRA_SOFFICE_PRE_JS),--pre-js $(i)) \
  ))
 diff --git a/desktop/Library_sofficeapp.mk b/desktop/Library_sofficeapp.mk
-index 4e24628d9..b0da83a45 100644
+index 4e24628d9..e03bb5650 100644
 --- a/desktop/Library_sofficeapp.mk
 +++ b/desktop/Library_sofficeapp.mk
 @@ -1,6 +1,7 @@
@@ -112,7 +112,7 @@ index 4e24628d9..b0da83a45 100644
  	udkapi \
  	offapi \
 diff --git a/desktop/source/app/initjsunoscripting.cxx b/desktop/source/app/initjsunoscripting.cxx
-index ec11e725e..82218f563 100644
+index ec11e725e..71d74d1a7 100644
 --- a/desktop/source/app/initjsunoscripting.cxx
 +++ b/desktop/source/app/initjsunoscripting.cxx
 @@ -1,6 +1,7 @@
@@ -123,20 +123,24 @@ index ec11e725e..82218f563 100644
   *
   * This Source Code Form is subject to the terms of the Mozilla Public
   * License, v. 2.0. If a copy of the MPL was not distributed with this
-@@ -22,7 +23,11 @@
+@@ -22,7 +23,15 @@
  #include <emscripten/threading.h>
  #include <emscripten/val.h>
  
 -#include <bindings_uno.hxx>
++#include <com/sun/star/container/XNameAccess.hpp>
 +#include <com/sun/star/frame/Desktop.hpp>
 +#include <com/sun/star/frame/XStorable.hpp>
++#include <com/sun/star/lang/XServiceInfo.hpp>
 +#include <com/sun/star/util/XCloseable.hpp>
 +#include <comphelper/processfactory.hxx>
 +#include <comphelper/propertyvalue.hxx>
++#include <comphelper/sequenceashashmap.hxx>
++#include <osl/file.hxx>
  #include <config_emscripten.h>
  #include <rtl/uri.hxx>
  #include <rtl/ustring.hxx>
-@@ -101,7 +106,6 @@ extern "C" void resolveUnoMain(pthread_t id) {
+@@ -101,7 +110,6 @@ extern "C" void resolveUnoMain(pthread_t id) {
  }
  
  void initJsUnoScripting() {
@@ -144,29 +148,88 @@ index ec11e725e..82218f563 100644
      std::vector<std::u16string> urls;
      emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_VI, getUnoScriptUrls, &urls);
      runUnoScriptUrls(emscripten::val::array(urls).as_handle());
-@@ -109,6 +113,51 @@ void initJsUnoScripting() {
+@@ -109,6 +117,101 @@ void initJsUnoScripting() {
      emscripten_async_run_in_main_runtime_thread(EM_FUNC_SIG_VI, resolveUnoMain, pthread_self());
  }
  
++namespace {
++
++css::uno::Reference<css::lang::XComponent> loadHidden(OUString const& url, OUString const& filter)
++{
++    css::uno::Sequence<css::beans::PropertyValue> args{
++        comphelper::makePropertyValue(u"Hidden"_ustr, true) };
++    if (!filter.isEmpty())
++        args = { args[0], comphelper::makePropertyValue(u"FilterName"_ustr, filter) };
++    auto desktop = css::frame::Desktop::create(comphelper::getProcessComponentContext());
++    auto doc = desktop->loadComponentFromURL(url, u"_blank"_ustr, 0, args);
++    if (!doc.is())
++        throw css::uno::RuntimeException(u"LibreOffice could not open the input document."_ustr);
++    return doc;
++}
++
++void store(css::uno::Reference<css::lang::XComponent> const& doc, OUString const& url,
++           OUString const& filter)
++{
++    css::uno::Reference<css::frame::XStorable>(doc, css::uno::UNO_QUERY_THROW)->storeToURL(
++        url, { comphelper::makePropertyValue(u"FilterName"_ustr, filter) });
++}
++
++void closeDocument(css::uno::Reference<css::lang::XComponent>& doc)
++{
++    if (!doc.is())
++        return;
++    try
++    {
++        css::uno::Reference<css::util::XCloseable>(doc, css::uno::UNO_QUERY_THROW)->close(true);
++    }
++    catch (const css::uno::Exception&)
++    {
++        try { doc->dispose(); }
++        catch (const css::uno::Exception&) {}
++    }
++    doc.clear();
++}
++
++// Whether an export filter writes presentations (its document service).
++bool presentationFilter(OUString const& filter)
++{
++    css::uno::Reference<css::container::XNameAccess> filters(
++        comphelper::getProcessServiceFactory()->createInstance(
++            u"com.sun.star.document.FilterFactory"_ustr),
++        css::uno::UNO_QUERY_THROW);
++    return comphelper::SequenceAsHashMap(filters->getByName(filter))
++               .getUnpackedValueOrDefault(u"DocumentService"_ustr, OUString())
++           == "com.sun.star.presentation.PresentationDocument";
++}
++
++}
++
 +// The only document operation exposed to JS. All UNO references live on this thread
-+// and are released before the next job; JS never owns an embind handle.
++// and are released before the next job; JS never owns an embind handle. A drawing (Visio,
++// Publisher) asked for as a presentation goes through an OpenDocument drawing in the
++// memory file system, loaded again as a presentation (impress8_draw).
 +extern "C" EMSCRIPTEN_KEEPALIVE const char* gladoffice_convert(
 +    const char* input, const char* output, const char* filter)
 +{
 +    static OString error;
 +    error.clear();
 +    css::uno::Reference<css::lang::XComponent> doc;
++    OUString const target = OUString::fromUtf8(output);
++    OUString const exportFilter = OUString::fromUtf8(filter);
++    OUString drawing;
 +    try
 +    {
-+        auto desktop = css::frame::Desktop::create(comphelper::getProcessComponentContext());
-+        doc = desktop->loadComponentFromURL(
-+            OUString::fromUtf8(input), u"_blank"_ustr, 0,
-+            { comphelper::makePropertyValue(u"Hidden"_ustr, true) });
-+        if (!doc.is())
-+            throw css::uno::RuntimeException(u"LibreOffice could not open the input document."_ustr);
-+        css::uno::Reference<css::frame::XStorable>(doc, css::uno::UNO_QUERY_THROW)->storeToURL(
-+            OUString::fromUtf8(output),
-+            { comphelper::makePropertyValue(u"FilterName"_ustr, OUString::fromUtf8(filter)) });
++        doc = loadHidden(OUString::fromUtf8(input), OUString());
++        if (presentationFilter(exportFilter)
++            && !css::uno::Reference<css::lang::XServiceInfo>(doc, css::uno::UNO_QUERY_THROW)
++                    ->supportsService(u"com.sun.star.presentation.PresentationDocument"_ustr))
++        {
++            drawing = target + ".odg";
++            store(doc, drawing, u"draw8"_ustr);
++            closeDocument(doc);
++            doc = loadHidden(drawing, u"impress8_draw"_ustr);
++        }
++        store(doc, target, exportFilter);
 +    }
 +    catch (const css::uno::Exception& e)
 +    {
@@ -178,18 +241,9 @@ index ec11e725e..82218f563 100644
 +    {
 +        error = e.what();
 +    }
-+    if (doc.is())
-+    {
-+        try
-+        {
-+            css::uno::Reference<css::util::XCloseable>(doc, css::uno::UNO_QUERY_THROW)->close(true);
-+        }
-+        catch (const css::uno::Exception&)
-+        {
-+            try { doc->dispose(); }
-+            catch (const css::uno::Exception&) {}
-+        }
-+    }
++    closeDocument(doc);
++    if (!drawing.isEmpty())
++        osl::File::remove(drawing);
 +    return error.getStr();
 +}
 +
@@ -197,7 +251,7 @@ index ec11e725e..82218f563 100644
  
  /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */
 diff --git a/static/Module_static.mk b/static/Module_static.mk
-index 4c57b94d7..d43279904 100644
+index 4c57b94d7..623bf9eb5 100644
 --- a/static/Module_static.mk
 +++ b/static/Module_static.mk
 @@ -1,6 +1,7 @@
@@ -228,7 +282,7 @@ index 4c57b94d7..d43279904 100644
  ))
  endif
 diff --git a/static/emscripten/uno.js b/static/emscripten/uno.js
-index 714dbf20d..3e9d4a2ec 100644
+index 714dbf20d..f83d76508 100644
 --- a/static/emscripten/uno.js
 +++ b/static/emscripten/uno.js
 @@ -1,117 +1,19 @@

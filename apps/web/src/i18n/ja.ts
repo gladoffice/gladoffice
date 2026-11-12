@@ -77,6 +77,8 @@ export default {
   label_video: 'ビデオ',
   label_model: '3Dモデル',
   label_hex: '16進',
+  label_paged: 'DjVu & XPS',
+  label_cad: 'CAD drawing',
   looksLike: '{name}は{format}ファイルのようです。{app}で開きました',
   label_viewers: 'その他のビューアー',
   description_viewers:
@@ -159,6 +161,7 @@ export default {
   saveFormat_glb: 'glTFバイナリ3Dモデル(.glb)',
   saveFormat_obj: 'Wavefront OBJ 3Dモデル(.obj)',
   saveFormat_stl: 'STL 3Dモデル(.stl)',
+  saveFormat_svg: 'SVG Image (.svg)',
   saveFormat_wav: 'WAVオーディオ、16ビット(.wav)',
   saveFormat_wav24: 'WAVオーディオ、24ビット(.wav)',
   saveFormat_mp3: 'MP3オーディオ(.mp3)',

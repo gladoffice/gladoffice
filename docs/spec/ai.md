@@ -1328,12 +1328,13 @@ path goes into a deck with addPicture and into a design as an image src`).
     other inputs say so); MCP `audio_read`, `audio_apply`, `audio_check`,
     `audio_render` (WAV, FLAC, MP3) and `guide("audio", <group>)` (audio.md › AI).
   - **Viewers** (read-only; [viewers.md](viewers.md), AI): `ebook read`, `email read`,
-    `notebook read`, `calendar read`, `archive list` and `font info` on a file path, with
-    `--part`, `--offset` and `--limit` (20 000 characters by default; a cut read gives
-    `next`); MCP `ebook_read`, `email_read`, `notebook_read`, `calendar_read`,
-    `archive_list`, `font_info` and `guide("viewers")`. `convert` adds `epub→azw3`,
-    `md/docx→epub`, `msg→eml`, `ics/vcf→csv`, `ipynb→py/html` and `7z/tar/tgz/gz→zip`
-    (`packages/cli/tests/viewers.test.ts`).
+    `notebook read`, `calendar read`, `archive list`, `font info`, and in Beta `paged read`
+    (DjVu, XPS) and `cad read` (DXF) on a file path, with `--part`, `--offset` and
+    `--limit` (20 000 characters by default; a cut read gives `next`); MCP `ebook_read`,
+    `email_read`, `notebook_read`, `calendar_read`, `archive_list`, `font_info`,
+    `paged_read`, `cad_read` and `guide("viewers")`. `convert` adds `epub→azw3`,
+    `md/docx→epub`, `msg→eml`, `ics/vcf→csv`, `ipynb→py/html`, `7z/tar/tgz/gz→zip` and
+    `dxf→svg` (`packages/cli/tests/viewers.test.ts`).
   - **Fonts for a script.** When `design apply` refuses ops because a font cannot draw a
     script ("cannot render Han text"), its suggestion names the GladOffice families that
     draw it: the script's fallback first, then by the script's first catalogue tag
