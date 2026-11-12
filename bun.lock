@@ -92,7 +92,9 @@
         "katex": "^0.18.2",
         "marked": "^17.0.6",
         "modern-screenshot": "^4.7.0",
+        "smol-toml": "1.9.1",
         "svelte": "^5.57.2",
+        "yaml": "2.9.1",
         "zod": "^4.6.7",
       },
       "devDependencies": {
@@ -1185,6 +1187,7 @@
       "name": "@gladoffice/xlsx-gateway",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/platform": "*",
         "@noble/hashes": "^2.0.1",
         "buffer": "^6.0.3",
         "jszip": "^3.10.1",

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
   checkModuleGraph,
+  codeConvertErrors,
   converterErrors,
   DOCS_FIRST_OPEN_BROTLI,
   fontStylesheetErrors,
@@ -1210,6 +1211,28 @@ test('the handouts writer and the Word exporter stay out of the shell and the Sl
     }).join('\n'),
     /initial shell: packages\/pdf2docx\/src\/convert-pages\.ts/,
   )
+})
+
+test("Code & Text's conversions and the YAML and TOML libraries load only on a Save As", () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    modules: {
+      'assets/index.js': ['/r/apps/web/src/main.ts'],
+      'assets/code.js': ['/r/apps/code/src/mount.svelte.ts', '/r/node_modules/@lezer/yaml/dist/index.js'],
+      'assets/data.js': ['/r/apps/code/src/convert/data.ts', '/r/apps/code/src/convert/xml.ts'],
+      'assets/yaml.js': ['/r/node_modules/yaml/browser/dist/index.js'],
+      'assets/toml.js': ['/r/node_modules/smol-toml/dist/index.js'],
+    },
+    firstOpen: { code: ['assets/code.js'], docs: ['assets/docs.js'] },
+  }
+  assert.deepEqual(codeConvertErrors(report), [])
+  report.firstOpen.code.push('assets/yaml.js')
+  report.firstOpen.docs.push('assets/data.js')
+  report.initialJavaScript.push({ file: 'assets/toml.js' })
+  const errors = codeConvertErrors(report).join('\n')
+  assert.match(errors, /code first open: .*node_modules\/yaml\//)
+  assert.match(errors, /docs first open: .*convert\/data\.ts/)
+  assert.match(errors, /initial shell: .*smol-toml/)
 })
 
 test("the picture decoder stays out of the PDF editor's first open", () => {

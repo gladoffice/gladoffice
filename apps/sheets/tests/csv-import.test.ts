@@ -17,6 +17,12 @@ import {
   sniffDelimiter,
   splitSepDeclaration,
 } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import {
+  decodeText,
+  detectLegacyEncoding,
+  encodeText,
+  LEGACY_ENCODING_BY_LANG,
+} from '@gladoffice/platform/text'
 
 /** the worksheet with each shared-string cell's text inlined as `<c r="A1" t="s">text</c>` */
 async function sheetWithTexts(buffer: Buffer): Promise<string> {
@@ -78,6 +84,14 @@ describe('decodeCsvBuffer', () => {
     const text = decodeCsvBuffer(Buffer.concat([large, gbkBytes('末尾,1\n')]))
     expect(text.startsWith(rows)).toBe(true)
     expect(text.endsWith('末尾,1\n')).toBe(true)
+  })
+
+  it("CSV import detects legacy encodings through the platform's detector", () => {
+    const korean = '이름,도시\n김민수,서울\n'
+    const bytes = encodeText(korean, 'euc-kr', false)!
+    expect(detectLegacyEncoding(bytes, LEGACY_ENCODING_BY_LANG.ko)).toBe('euc-kr')
+    expect(decodeCsvBuffer(bytes, LEGACY_ENCODING_BY_LANG.ko)).toBe(korean)
+    expect(decodeCsvBuffer(bytes)).toBe(decodeText(bytes)!.text)
   })
 
   it('keeps plain ASCII untouched', () => {

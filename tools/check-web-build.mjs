@@ -596,6 +596,30 @@ export function viewerChecks(report) {
   return { errors, sizes }
 }
 
+/** Code & Text's Save As conversions and their libraries (conversions.md, Budgets) */
+const codeConvertModule = /apps\/code\/src\/convert\/|node_modules\/(?:yaml|smol-toml)\//
+
+/**
+ * The data and subtitle conversions load on a Save As (conversions.md, Budgets): none of
+ * their modules, `yaml` or `smol-toml` is in the initial shell or any editor's first open.
+ */
+export function codeConvertErrors(report) {
+  const errors = []
+  const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
+  const firstOpen = new Map()
+  for (const [kind, files] of Object.entries(report.firstOpen ?? {}))
+    for (const file of files) firstOpen.set(file, [...(firstOpen.get(file) ?? []), kind])
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const found = modules.map((id) => id.replaceAll('\\', '/')).find((id) => codeConvertModule.test(id))
+    if (!found) continue
+    const file = chunk.replace(/^worker:/, '')
+    if (initial.has(file)) errors.push(`A Save As conversion entered the initial shell: ${found}`)
+    for (const kind of firstOpen.get(file) ?? [])
+      errors.push(`A Save As conversion entered the ${kind} first open: ${found}`)
+  }
+  return errors
+}
+
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
 export function hostLimitErrors(site, files) {
   const errors = []
@@ -1037,6 +1061,7 @@ async function main() {
   errors.push(...formats.errors)
   errors.push(...pictureLazyErrors(report))
   errors.push(...slidesConversionErrors(report, previewPreload))
+  errors.push(...codeConvertErrors(report))
   errors.push(...pdfPictureDecoderErrors(report))
   console.log(
     `Picture formats (loaded on use): ${Object.entries(formats.sizes)
