@@ -1,0 +1,406 @@
+// SPDX-License-Identifier: Apache-2.0
+// The 3D editor (docs/spec/scene3d.md, The editor) with the in-memory document and view of
+// fake-doc.ts in place of core.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushSync, tick } from 'svelte'
+import { IS_MAC } from '@gladoffice/i18n'
+import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import { DEFAULTS, FakeDoc, FakeView, node, TABLE } from './fake-doc'
+
+let nextDoc: FakeDoc | undefined
+vi.mock('../src/core', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../src/core')>()
+  return {
+    ...real,
+    createDoc: () => nextDoc ?? new FakeDoc(),
+    openDoc: (bytes: Uint8Array, name: string) => FakeDoc.open(bytes, name),
+    createView: (_root: unknown, options: import('../src/core').ViewOptions) =>
+      new FakeView(options),
+    primitiveDefaults: (shape: string) => DEFAULTS[shape] ?? {},
+    galleryList: async () => [{ id: 'table', name: 'Table' }],
+    loadGalleryRecipe: async () => TABLE,
+  }
+})
+
+const { mountEditor } = await import('../src/index')
+
+function context(file?: OfficeFile): EditorContext {
+  return {
+    file,
+    lang: 'en',
+    platform: {} as EditorContext['platform'],
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    request: vi.fn(),
+    exportFile: vi.fn(async () => true),
+  }
+}
+
+let handle: EditorHandle | undefined
+let host: HTMLElement
+let doc: FakeDoc
+
+async function open(tree: SceneNode[] = [], file?: OfficeFile) {
+  host = document.body.appendChild(document.createElement('div'))
+  doc = new FakeDoc(tree)
+  nextDoc = doc
+  const ctx = context(file)
+  handle = await mountEditor(host, ctx)
+  flushSync()
+  return ctx
+}
+type SceneNode = import('../src/core').SceneNode
+
+/** every queued edit has run and the page shows it */
+async function settle() {
+  for (let i = 0; i < 3; i++) {
+    await Promise.resolve()
+    await tick()
+  }
+  flushSync()
+}
+
+const button = (name: string) =>
+  [...host.querySelectorAll<HTMLButtonElement>('button')].find(
+    (b) => b.getAttribute('aria-label') === name || b.textContent?.trim() === name,
+  )
+const menuItem = (name: string) =>
+  [...host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(
+    (b) => b.textContent?.trim() === name,
+  )
+const row = (id: string) => host.querySelector<HTMLElement>(`[role="treeitem"][data-id="${id}"]`)!
+const field = (section: string, label: string) => {
+  const box = [...host.querySelectorAll('section')].find(
+    (s) => s.querySelector('h3')?.textContent === section,
+  )!
+  const scrub = [...box.querySelectorAll('label')].find((l) => l.textContent?.trim() === label)!
+  return document.getElementById(scrub.htmlFor) as HTMLInputElement
+}
+function change(input: HTMLInputElement, value: string) {
+  input.value = value
+  input.dispatchEvent(new Event('change', { bubbles: true }))
+}
+function key(key: string, options: { mod?: boolean; shift?: boolean } = {}) {
+  host.querySelector('.s3-editor')!.dispatchEvent(
+    new KeyboardEvent('keydown', {
+      key,
+      bubbles: true,
+      shiftKey: options.shift ?? false,
+      ctrlKey: Boolean(options.mod && !IS_MAC),
+      metaKey: Boolean(options.mod && IS_MAC),
+    }),
+  )
+}
+function drag(type: string, target: HTMLElement, clientY = 0) {
+  const event = new Event(type, { bubbles: true, cancelable: true })
+  Object.assign(event, {
+    clientY,
+    dataTransfer: {
+      setData() {},
+      types: ['text/plain'],
+      effectAllowed: 'move',
+      dropEffect: 'move',
+    },
+  })
+  target.dispatchEvent(event)
+}
+
+beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+})
+
+afterEach(() => {
+  handle?.dispose()
+  handle = undefined
+  nextDoc = undefined
+  vi.unstubAllGlobals()
+  document.body.replaceChildren()
+})
+
+describe('3D editor', () => {
+  it('a new scene is Untitled.glb with the File row and an empty outliner', async () => {
+    const ctx = await open()
+    expect(ctx.onTitle).toHaveBeenCalledWith('Untitled.glb')
+    expect(host.querySelector('.gladoffice-file-row .gladoffice-file-menu-trigger')).not.toBeNull()
+    expect(host.querySelector('.s3-viewport canvas')).toBe(FakeView.last!.canvas)
+    expect(FakeView.last!.lights).toBe('rig')
+    expect(host.textContent).toContain('The scene is empty')
+    const file = await handle!.save()
+    expect(file.name).toBe('Untitled.glb')
+    expect(file.mimeType).toBe('model/gltf-binary')
+    expect(handle!.saveFormats!().map((f) => f.id)).toEqual(['glb', 'obj', 'stl'])
+  })
+
+  it('a file that is not GLB opens as a new scene that saves as GLB', async () => {
+    const bytes = new TextEncoder().encode('v 0 0 0')
+    const ctx = await open([], {
+      id: 'f',
+      name: 'chair.obj',
+      bytes,
+      mimeType: 'model/obj',
+      lastModified: 1,
+    })
+    expect(ctx.onTitle).toHaveBeenCalledWith('chair.glb')
+    expect(ctx.onDirty).toHaveBeenCalledWith(true)
+    expect(row('m1').textContent).toContain('chair')
+    const file = await handle!.save()
+    expect(file.name).toBe('chair.glb')
+    handle!.saved!(file)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
+  })
+
+  it('adding a cube from the toolbar selects it and is one undo step', async () => {
+    const ctx = await open()
+    button('Add')!.click()
+    flushSync()
+    menuItem('Cube')!.click()
+    await settle()
+    expect(doc.steps).toBe(1)
+    const [cube] = doc.describe()
+    expect(cube).toMatchObject({ kind: 'primitive', shape: 'box', name: 'Cube' })
+    expect(row(cube!.id).getAttribute('aria-selected')).toBe('true')
+    expect(FakeView.last!.selected).toEqual([cube!.id])
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    expect(await handle!.undo!()).toBe(true)
+    await settle()
+    expect(doc.describe()).toEqual([])
+    expect(host.querySelector('[role="treeitem"]')).toBeNull()
+  })
+
+  it('a light makes the view use the scene lights instead of the rig', async () => {
+    await open()
+    button('Add')!.click()
+    flushSync()
+    menuItem('Sunlight')!.click()
+    await settle()
+    expect(doc.describe()[0]!.light?.light).toBe('directional')
+    expect(FakeView.last!.lights).toBe('scene')
+  })
+
+  it('the outliner lists the scene and renames, hides, reorders and reparents through operations', async () => {
+    await open([
+      node('a', 'primitive', { name: 'Box A', shape: 'box' }),
+      node('b', 'primitive', { name: 'Box B', shape: 'box' }),
+      node('g', 'group', { name: 'Group', children: [node('c', 'light', { name: 'Lamp' })] }),
+    ])
+    expect(
+      [...host.querySelectorAll('[role="treeitem"]')].map((r) => r.getAttribute('aria-level')),
+    ).toEqual(['1', '1', '1', '2'])
+    // rename by double click
+    row('a').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    flushSync()
+    const input = row('a').querySelector('input')!
+    input.value = 'Table top'
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await settle()
+    expect(doc.log.at(-1)!.ops).toEqual([{ op: 'rename', id: 'a', name: 'Table top' }])
+    // hide
+    row('b').querySelector<HTMLButtonElement>('button[aria-label="Hide"]')!.click()
+    await settle()
+    expect(doc.log.at(-1)!.ops).toEqual([{ op: 'visible', id: 'b', visible: false }])
+    expect(row('b').querySelector('button[aria-label="Show"]')).not.toBeNull()
+    // reorder: B before A
+    drag('dragstart', row('b'))
+    drag('dragover', row('a'), 0)
+    drag('drop', row('a'), 0)
+    await settle()
+    expect(doc.log.at(-1)!.ops).toEqual([{ op: 'move', id: 'b', index: 0 }])
+    expect(doc.describe().map((n) => n.id)).toEqual(['b', 'a', 'g'])
+    // reparent: A into the group
+    drag('dragstart', row('a'))
+    drag('dragover', row('g'), 0.5)
+    drag('drop', row('g'), 0.5)
+    await settle()
+    expect(doc.log.at(-1)!.ops).toEqual([{ op: 'move', id: 'a', parent: 'g', index: 1 }])
+    expect(doc.describe()[1]!.children.map((n) => n.id)).toEqual(['c', 'a'])
+    // the context menu groups and duplicates
+    row('b').dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }),
+    )
+    flushSync()
+    await tick()
+    menuItem('Duplicate')!.click()
+    await settle()
+    expect(doc.log.at(-1)!.ops[0]).toMatchObject({ op: 'duplicate', id: 'b' })
+    expect(doc.steps).toBe(5)
+  })
+
+  it('the properties panel edits transform, sizes and material as operations', async () => {
+    await open([
+      node('a', 'primitive', {
+        name: 'Box',
+        shape: 'box',
+        params: { width: 1, height: 1, depth: 1 },
+        material: { color: '#cccccc', metalness: 0, roughness: 0.5 },
+      }),
+    ])
+    row('a').click()
+    flushSync()
+    const name = host.querySelector<HTMLInputElement>('.s3-props input.s3-text-input')!
+    expect(name.value).toBe('Box')
+    change(field('Transform', 'X'), '2.5')
+    await settle()
+    expect(doc.log.at(-1)!.ops).toEqual([{ op: 'transform', id: 'a', position: [2.5, 0, 0] }])
+    change(field('Object', 'Width (m)'), '3')
+    await settle()
+    expect(doc.log.at(-1)!.ops).toEqual([{ op: 'set', id: 'a', params: { width: 3 } }])
+    // a slider drag is one undo step
+    const steps = doc.steps
+    const metal = field('Material', 'Metalness').parentElement!.querySelector<HTMLInputElement>(
+      'input[type="range"]',
+    )!
+    for (const v of ['0.2', '0.5', '0.8']) {
+      metal.value = v
+      metal.dispatchEvent(new Event('input', { bubbles: true }))
+      await settle()
+    }
+    metal.dispatchEvent(new Event('change', { bubbles: true }))
+    await settle()
+    expect(doc.steps).toBe(steps + 1)
+    expect(doc.describe()[0]!.material!.metalness).toBe(0.8)
+    expect(doc.log.at(-1)!.ops).toEqual([{ op: 'material', id: 'a', material: { metalness: 0.8 } }])
+    await handle!.undo!()
+    await settle()
+    expect(doc.describe()[0]!.material!.metalness).toBe(0)
+    // with nothing selected: Scene
+    FakeView.last!.nextPick = null
+    const viewport = host.querySelector<HTMLElement>('.s3-viewport')!
+    viewport.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }))
+    viewport.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }))
+    flushSync()
+    expect([...host.querySelectorAll('.s3-props h3')].map((h) => h.textContent)).toEqual(['Scene'])
+  })
+
+  it("a recipe's parameters show as sliders within their limits and rebuild the object", async () => {
+    await open()
+    button('Add')!.click()
+    flushSync()
+    await settle()
+    menuItem('Table')!.click()
+    await settle()
+    const [table] = doc.describe()
+    expect(table).toMatchObject({ kind: 'recipe', name: 'Table' })
+    const sliders = [...host.querySelectorAll<HTMLInputElement>('.s3-props input[type="range"]')]
+    expect(sliders.map((s) => [s.getAttribute('aria-label'), s.min, s.max, s.step])).toEqual([
+      ['Width', '0.4', '3', '0.05'],
+      ['Depth', '0.3', '2', '0.05'],
+      ['Height', '0.3', '1.2', '0.01'],
+    ])
+    const steps = doc.steps
+    for (const v of ['1.5', '2', '9']) {
+      sliders[0]!.value = v
+      sliders[0]!.dispatchEvent(new Event('input', { bubbles: true }))
+      await settle()
+    }
+    sliders[0]!.dispatchEvent(new Event('change', { bubbles: true }))
+    await settle()
+    expect(doc.steps).toBe(steps + 1)
+    // within its limits
+    expect(doc.describe()[0]!.params!.width).toBeLessThanOrEqual(3)
+    expect(doc.log.at(-1)!.ops).toEqual([
+      { op: 'set', id: table!.id, params: { width: doc.describe()[0]!.params!.width } },
+    ])
+    expect(doc.builds.get(table!.id)).toBeGreaterThan(1)
+  })
+
+  it('a gizmo drag is one undo step', async () => {
+    await open([node('a', 'primitive', { shape: 'box', position: [1, 0, 0] })])
+    row('a').click()
+    key('w')
+    flushSync()
+    const view = FakeView.last!
+    expect(view.mode).toBe('move')
+    // the view moves the object while dragging, then reports the release
+    const object = doc.node('a')!
+    const steps = doc.steps
+    for (const x of [1.5, 2, 3]) {
+      object.position.set(x, 0, 0)
+      view.options.onTransform(
+        'a',
+        { position: [x, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+        x === 3,
+      )
+    }
+    await settle()
+    expect(doc.steps).toBe(steps + 1)
+    expect(doc.describe()[0]!.position).toEqual([3, 0, 0])
+    await handle!.undo!()
+    await settle()
+    expect(doc.describe()[0]!.position).toEqual([1, 0, 0])
+  })
+
+  it('keys choose tools, delete, duplicate, undo and redo', async () => {
+    await open([node('a', 'primitive', { shape: 'box' }), node('b', 'light', { name: 'Lamp' })])
+    const view = FakeView.last!
+    for (const [k, mode] of [
+      ['w', 'move'],
+      ['e', 'rotate'],
+      ['r', 'scale'],
+      ['q', null],
+    ] as const) {
+      key(k)
+      flushSync()
+      expect(view.mode).toBe(mode)
+    }
+    expect(host.querySelector('[data-tool="select"]')!.getAttribute('aria-pressed')).toBe('true')
+    row('a').click()
+    key('d', { mod: true })
+    await settle()
+    expect(doc.describe().map((n) => n.id)).toHaveLength(3)
+    const copy = doc.describe()[1]!.id
+    expect(view.selected).toEqual([copy])
+    key('Delete')
+    await settle()
+    expect(doc.describe().map((n) => n.id)).toEqual(['a', 'b'])
+    key('z', { mod: true })
+    await settle()
+    expect(doc.describe()).toHaveLength(3)
+    key('z', { mod: true, shift: true })
+    await settle()
+    expect(doc.describe()).toHaveLength(2)
+    key('z', { mod: true })
+    await settle()
+    key('y', { mod: true })
+    await settle()
+    expect(doc.describe()).toHaveLength(2)
+    // arrows nudge on the ground plane by the snap step
+    row('a').click()
+    key('ArrowRight')
+    await settle()
+    expect(doc.describe()[0]!.position).toEqual([0.1, 0, 0])
+  })
+
+  it('a model file dropped on the viewport joins the scene', async () => {
+    await open()
+    const viewport = host.querySelector<HTMLElement>('.s3-viewport')!
+    const file = new File([new Uint8Array([1, 2, 3])], 'robot.glb')
+    const event = new Event('drop', { bubbles: true, cancelable: true })
+    Object.assign(event, { dataTransfer: { types: ['Files'], files: [file] } })
+    viewport.dispatchEvent(event)
+    await vi.waitFor(() =>
+      expect(doc.log.at(-1)?.ops[0]).toMatchObject({
+        op: 'add',
+        node: { kind: 'model', asset: 'asset1', name: 'robot' },
+      }),
+    )
+  })
+
+  it('a narrow editor opens its panels as drawers', async () => {
+    await open([node('a', 'primitive', { shape: 'box' })])
+    const editor = host.querySelector('.s3-editor')!
+    expect(editor.classList.contains('s3-narrow')).toBe(true) // jsdom's width is 0
+    const left = host.querySelector<HTMLElement>('.s3-left')!
+    expect(left.hidden).toBe(true)
+    button('Outliner')!.click()
+    flushSync()
+    expect(left.hidden).toBe(false)
+    expect(host.querySelector<HTMLElement>('.s3-right')!.hidden).toBe(true)
+  })
+})
