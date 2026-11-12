@@ -1542,6 +1542,11 @@
   stroke-dasharray: none;
 }
 
+.gladoffice-svg .snap-guides line {
+  stroke: var(--svg-snap);
+  stroke-width: 1;
+}
+
 .gladoffice-svg .drawing-preview > :where(rect, ellipse),
 .gladoffice-svg .drawing-preview > line,
 .gladoffice-svg .path-draft > :where(path, polyline),

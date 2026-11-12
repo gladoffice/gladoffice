@@ -157,7 +157,14 @@ export function pasteClipboard(editor: Editor): void {
   editor.selection.select(cloned.roots)
 }
 
-export function duplicateSelection(editor: Editor): void {
+/**
+ * Copies the selected layers beside themselves and selects the copies. Alt-drag passes
+ * `offset: 0` and its move's `mergeKey`, so the copy and the move are one undo step.
+ */
+export function duplicateSelection(
+  editor: Editor,
+  { offset = 10, mergeKey }: { offset?: number; mergeKey?: string } = {},
+): void {
   const project = editor.document.project
   const roots = topLevelIds(project, editor.selection.selectedIds)
   if (roots.length === 0) return
@@ -166,13 +173,14 @@ export function duplicateSelection(editor: Editor): void {
     nodes: collectSubtrees(project, roots),
     parents: Object.fromEntries(roots.map((id) => [id, findParentId(project, id)])),
   }
-  const cloned = cloneSnapshot(source, 10)
+  const cloned = cloneSnapshot(source, offset)
   const placements = new Map<NodeId, { parentId: NodeId | null; afterId: NodeId }>()
   roots.forEach((oldId, index) => {
     placements.set(cloned.roots[index], { parentId: findParentId(project, oldId), afterId: oldId })
   })
   const command = AddSnapshotCommand(cloned, placements)
   command.label = roots.length === 1 ? 'Duplicate layer' : 'Duplicate layers'
+  if (mergeKey) command.mergeKey = mergeKey
   editor.document.execute(command)
   editor.selection.select(cloned.roots)
 }

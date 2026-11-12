@@ -27,6 +27,7 @@ export default {
   'menu.edit.sendToBack': 'Send to Back',
   'menu.view.designMode': '设计模式',
   'menu.view.animateMode': '动画模式',
+  'menu.view.snap': 'Snap',
   'menu.help.shortcuts': '键盘快捷键',
 
   'mode.switch': '编辑器模式',

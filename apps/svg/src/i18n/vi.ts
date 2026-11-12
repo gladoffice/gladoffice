@@ -27,6 +27,7 @@ export default {
   'menu.edit.sendToBack': 'Send to Back',
   'menu.view.designMode': 'Chế độ thiết kế',
   'menu.view.animateMode': 'Chế độ hoạt ảnh',
+  'menu.view.snap': 'Snap',
   'menu.help.shortcuts': 'Phím tắt',
 
   'mode.switch': 'Chế độ trình chỉnh sửa',

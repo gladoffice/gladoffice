@@ -109,6 +109,24 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   Backward (Ctrl/Cmd+[), Bring to Front (Ctrl/Cmd+Shift+]), Send to Back (Ctrl/Cmd+Shift+[),
   each within the layer's own group. The arrow keys move the selected unlocked layers by 1
   unit, with Shift by 10; each press is one undo step.
+- **Snapping** (owner decision 4, below): while a move or a resize drags, the selection's
+  left, centre and right snap to the left, centre and right of every other visible shape
+  (locked ones too; not the moving shapes or their own parts) and of the artboard, and
+  its top, middle and bottom the same way, within 6 screen pixels (6 / zoom units). A
+  move snaps its box; a resize snaps the dragged edge (the handle's sides only). Each
+  edge or centre that lines up is shown by a guide line across the shapes it lines up
+  with (the artboard's full side for an artboard line), drawn over the canvas in the
+  `--svg-snap` token colour, the same in both themes; the guides go when the drag ends.
+  View › Snap turns it on and off: on by default, kept per tab for the session (a view
+  option like Show bones, never saved in the file). Holding Ctrl (Cmd on a Mac)
+  suspends snapping for as long as it is held, as in Design.
+- **Move modifiers** (as in Design): Shift constrains a move to the axis it has moved
+  most along (snapping then works on that axis only). Alt held when a move starts
+  duplicates the selection in place and moves the copies, leaving the originals; the
+  duplicate and the move are one undo step, and an Alt-click without a drag copies
+  nothing. Alt is the duplicate key and Ctrl/Cmd the snap-suspend key, so the two never
+  clash. The "Artboard · 800 × 600" label above the artboard takes no pointer events,
+  so a marquee can start on it.
 - **Place image** (owner decision 3, below): File › Place image… (the first of the
   editor's own entries in the shared File menu, before Import Lottie…), a picture file
   dropped on the canvas, and a picture pasted with Ctrl/Cmd+V each add an image node
@@ -439,7 +457,8 @@ and acceptance tests when it is built.
      pasted picture become an image node (`createImage`).
   4. **Snapping with guide lines:** while moving or resizing, edges and centres snap to
      other objects' edges and centres and to the artboard's edges and centre, with guide
-     lines shown; View › Snap turns it on and off (on by default).
+     lines shown; View › Snap turns it on and off (on by default, per tab; Editing,
+     Snapping).
   5. **Phone layout:** below about 720 px the inspector (Properties, Layers, Bones) becomes
      a panel under the canvas, opened and closed by a button, so the canvas keeps the
      width.
@@ -485,6 +504,15 @@ under it` (E2E)
 - `Ctrl+A selects every visible unlocked top-level layer`
 - `the arrow keys nudge the selection by 1 and by 10 with Shift`
 - `Ctrl+Y redoes`
+- Snapping (`model/snap.test.ts`): `an edge or centre within the threshold snaps to the
+nearest target`, `nothing snaps beyond the threshold`, `a guide spans the shapes it lines
+up with`; (`hooks/CanvasInteraction.snap.svelte.test.ts`): `a move snaps to another shape's edge
+and shows a guide`, `a move snaps to the artboard centre`, `a resize snaps the dragged
+edge`, `Ctrl suspends snapping and View › Snap turns it off`, `the guides go when the drag
+ends`
+- Move modifiers (`hooks/CanvasInteraction.snap.svelte.test.ts`): `Shift constrains a move to its
+axis`, `Alt-drag duplicates and moves the copies as one undo step`, `an Alt-click without a
+drag copies nothing`
 - Place image: the seven tests listed under Editing (`store/place-image.test.ts`)
 - `a right-click on a shape selects it and opens the layer menu`
 - `the context menu stays inside the window`

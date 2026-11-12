@@ -350,6 +350,13 @@ class ViewState {
   setShowBones(show: boolean): void {
     this.showBones = show
   }
+
+  /** View › Snap: moves and resizes snap to shapes and the artboard (on by default). */
+  snap = $state(true)
+
+  setSnap(snap: boolean): void {
+    this.snap = snap
+  }
 }
 
 class ToolState {

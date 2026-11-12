@@ -27,6 +27,7 @@ export default {
   'menu.edit.sendToBack': 'Send to Back',
   'menu.view.designMode': 'Gestaltungsmodus',
   'menu.view.animateMode': 'Animationsmodus',
+  'menu.view.snap': 'Snap',
   'menu.help.shortcuts': 'Tastenkombinationen',
 
   'mode.switch': 'Editor-Modus',

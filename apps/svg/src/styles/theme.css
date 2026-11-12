@@ -18,6 +18,7 @@
 
   /* Canvas overlays and document colours: identical in both themes */
   --svg-select: #3276cd;
+  --svg-snap: #f25585;
   --svg-page: #ffffff;
   --svg-handle: #ffffff;
   --svg-shadow: #1f232d;
