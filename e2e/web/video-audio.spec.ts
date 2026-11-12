@@ -7,6 +7,14 @@
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
+// a fake microphone for Record (Chromium flags; a launch option, so for the whole file)
+test.use({
+  launchOptions: {
+    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
+  },
+})
+
 const lane = (frame: FrameLocator, id: 'music' | 'sfx' | 'voice') =>
   frame.locator(`[data-audio-lane="${id}"]`)
 
@@ -83,12 +91,6 @@ test('an uploaded file becomes a Music clip', async ({ page }) => {
 })
 
 test.describe('Record', () => {
-  test.use({
-    launchOptions: {
-      args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
-    },
-  })
-
   test('Record asks for the microphone only when pressed', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'a fake microphone is a Chromium flag')
     await page.addInitScript(() => {
