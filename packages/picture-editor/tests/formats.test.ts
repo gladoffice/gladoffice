@@ -324,7 +324,7 @@ describe('formats of the full editor', () => {
     }
     for (let o = 1; o <= 8; o++) {
       const tiff = new Uint8Array(
-        UTIF.encodeImage(new Uint8Array(stored.data.buffer), 3, 2, { t274: [o] } as Parameters<typeof UTIF.encodeImage>[3]),
+        UTIF.encodeImage(new Uint8Array(stored.data.buffer), 3, 2, { t274: [o] } as unknown as Parameters<typeof UTIF.encodeImage>[3]),
       )
       const p = decodeTiff(tiff)
       expect([p.width, p.height], `${o}`).toEqual(o >= 5 ? [2, 3] : [3, 2])
