@@ -92,6 +92,14 @@
       disabled: c.selection.length !== 1,
       run: () => (c.renaming = c.selection[0] ?? null),
     },
+    // Boolean of two selected mesh nodes (scene3d.md, Phase 2: modelling)
+    ...(c.canBoolean && !c.editMode
+      ? (['union', 'subtract', 'intersect'] as const).map((mode, i) => ({
+          heading: i === 0 ? c.t('boolean') : undefined,
+          label: c.t(`boolean_${mode}`),
+          run: () => void c.boolean(mode),
+        }))
+      : []),
   ]
 
   /** where a drop lands: the top or bottom quarter of a row, or inside a group */

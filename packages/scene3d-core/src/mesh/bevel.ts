@@ -79,8 +79,8 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
   const demand = new Map<number, number[]>()
   for (const v of involved)
     for (const h of outgoing(t, v)) {
-      const u = t.from[prev(t, h)]
-      const b = t.to[h]
+      const u = t.from[prev(t, h)]!
+      const b = t.to[h]!
       const inSel = isSel(u, v)
       if (inSel === isSel(v, b)) continue
       const along = inSel ? b : u
@@ -107,10 +107,10 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
     return id
   }
   const miter = (h: number): number => {
-    const v = t.from[h]
-    const u = t.from[prev(t, h)]
-    const b = t.to[h]
-    const n = faceNormal(mesh, mesh.faces[t.face[h]])
+    const v = t.from[h]!
+    const u = t.from[prev(t, h)]!
+    const b = t.to[h]!
+    const n = faceNormal(mesh, mesh.faces[t.face[h]!]!)
     const i0 = cross(n, normalize(sub(P(v), P(u))))
     const i1 = cross(n, normalize(sub(P(b), P(v))))
     const den = Math.max(0.05, 1 + dot(i0, i1))
@@ -123,8 +123,8 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
   const repl = new Map<number, number[]>()
   for (const v of involved)
     for (const h of outgoing(t, v)) {
-      const u = t.from[prev(t, h)]
-      const b = t.to[h]
+      const u = t.from[prev(t, h)]!
+      const b = t.to[h]!
       const inSel = isSel(u, v)
       const outSel = isSel(v, b)
       repl.set(
@@ -185,7 +185,7 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
     if (m.delete(dkey(to, from))) return
     m.set(dkey(from, to), { from, to, corner })
   }
-  for (const [h, list] of repl) if (list.length === 2) need(t.from[h], list[1], list[0], h)
+  for (const [h, list] of repl) if (list.length === 2) need(t.from[h]!, list[1]!, list[0]!, h)
 
   interface Strip {
     v: number[]
@@ -207,16 +207,16 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
     const hl = halfEdge(t, a, b)
     const hr = halfEdge(t, b, a)
     const xl1 = repl.get(hl)!.at(-1)!
-    const yl2 = repl.get(next(t, hl))![0]
+    const yl2 = repl.get(next(t, hl))![0]!
     const xr2 = repl.get(hr)!.at(-1)!
-    const yr1 = repl.get(next(t, hr))![0]
+    const yr1 = repl.get(next(t, hr))![0]!
     const a1 = arc(a, xl1, yr1, b)
     const a2 = arc(b, yl2, xr2, a)
     for (let j = 0; j < segments; j++) {
       strips.push({
-        v: [a1[j], a1[j + 1], a2[j + 1], a2[j]],
-        fl: t.face[hl],
-        fr: t.face[hr],
+        v: [a1[j]!, a1[j + 1]!, a2[j + 1]!, a2[j]!],
+        fl: t.face[hl]!,
+        fr: t.face[hr]!,
         l1: xl1,
         r1: yr1,
         l2: yl2,
@@ -224,14 +224,14 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
         t0: j / segments,
         t1: (j + 1) / segments,
       })
-      need(a, a1[j + 1], a1[j], -1)
-      need(b, a2[j], a2[j + 1], -1)
+      need(a, a1[j + 1]!, a1[j]!, -1)
+      need(b, a2[j]!, a2[j + 1]!, -1)
     }
   }
 
   // close each vertex: one patch per cycle, or into the single face the cycle borders
   const boundaryVertex = (v: number) =>
-    Array.from(outgoing(t, v)).some((h) => t.twin[h] < 0 || t.twin[prev(t, h)] < 0)
+    Array.from(outgoing(t, v)).some((h) => t.twin[h]! < 0 || t.twin[prev(t, h)]! < 0)
   const patches: { v: number[]; at: number }[] = []
   for (const v of involved) {
     const m = needs.get(v)
@@ -260,11 +260,11 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
       const cuts = cycle.filter((x) => x.corner >= 0)
       if (cuts.length === 1) {
         // the cut face takes the profile: Y→X closes X→…→Y
-        const i = cycle.indexOf(cuts[0])
+        const i = cycle.indexOf(cuts[0]!)
         const path = [...cycle.slice(i + 1), ...cycle.slice(0, i)].map((x) => x.from)
-        path.push(cuts[0].from)
-        repl.set(cuts[0].corner, path)
-      } else patches.push({ v: cycle.map((x) => x.from), at: outgoing(t, v)[0] })
+        path.push(cuts[0]!.from)
+        repl.set(cuts[0]!.corner, path)
+      } else patches.push({ v: cycle.map((x) => x.from), at: outgoing(t, v)[0]! })
     }
   }
 
@@ -272,15 +272,15 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
   const uvOf = new Map<number, Uv>()
   const faces: Face[] = mesh.faces.map((f, fi) => {
     let changed = false
-    for (let k = 0; k < f.v.length; k++) if (repl.has(t.start[fi] + k)) changed = true
+    for (let k = 0; k < f.v.length; k++) if (repl.has(t.start[fi]! + k)) changed = true
     if (!changed) return { v: f.v.slice(), uv: f.uv ? f.uv.slice() : null, m: f.m }
     const v: number[] = []
     const uv: number[] = []
     for (let k = 0; k < f.v.length; k++) {
-      const list = repl.get(t.start[fi] + k)
+      const list = repl.get(t.start[fi]! + k)
       if (!list) {
-        v.push(f.v[k])
-        if (f.uv) uv.push(f.uv[2 * k], f.uv[2 * k + 1])
+        v.push(f.v[k]!)
+        if (f.uv) uv.push(f.uv[2 * k]!, f.uv[2 * k + 1]!)
         continue
       }
       for (const id of list) {
@@ -299,8 +299,8 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
     made.push(faces.length)
     let uv: number[] | null = null
     if (out.hasUv) {
-      const fl = mesh.faces[s.fl]
-      const fr = mesh.faces[s.fr]
+      const fl = mesh.faces[s.fl]!
+      const fr = mesh.faces[s.fr]!
       const at = (l: number, r: number, w: number): number[] => {
         const ul = uvAt(mesh, fl, P(l))
         const ur = uvAt(mesh, fr, P(r))
@@ -313,14 +313,14 @@ export function bevel(mesh: EditMesh, sel: MeshSelection, p: BevelParams): ToolR
         ...at(s.l2, s.r2, s.t0),
       ]
     }
-    faces.push({ v: s.v, uv, m: mesh.faces[s.fl].m })
+    faces.push({ v: s.v, uv, m: mesh.faces[s.fl]!.m })
   }
   for (const pt of patches) {
     made.push(faces.length)
     faces.push({
       v: pt.v,
       uv: out.hasUv ? pt.v.flatMap((id) => uvOf.get(id) ?? [0, 0]) : null,
-      m: mesh.faces[t.face[pt.at]].m,
+      m: mesh.faces[t.face[pt.at]!]!.m,
     })
   }
   out.faces = faces

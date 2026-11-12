@@ -5,5 +5,6 @@
  */
 export { SceneView, transcoder } from './scene-view'
 export type { SceneViewOptions, Shading, ViewDirection } from './scene-view'
+export type { EditOverlay, EditPick, OnEditDrag } from './edit-overlay'
 export type { GizmoMode, OnTransform, Transform } from './gizmo'
 export { findNode, nodeIdOf, pickAt, pickId, selectionChange } from './pick'

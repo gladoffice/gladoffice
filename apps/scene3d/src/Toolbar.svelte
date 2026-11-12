@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import {
+    Blend,
+    Box,
     Clapperboard,
     Film,
     Focus,
@@ -174,6 +176,12 @@
     { label: c.t('viewCamera'), run: () => c.viewFrom('camera') },
   ]
   const tip = (key: Key, shortcut?: string) => (shortcut ? `${c.t(key)} (${shortcut})` : c.t(key))
+  // modelling (scene3d.md, Phase 2: modelling)
+  const booleanEntries = (): MenuEntry[] =>
+    (['union', 'subtract', 'intersect'] as const).map((mode) => ({
+      label: c.t(`boolean_${mode}`),
+      run: () => void c.boolean(mode),
+    }))
 </script>
 
 <div class="s3-toolbar" role="toolbar" aria-label={c.t('toolbar')}>
@@ -198,7 +206,7 @@
         type="button"
         class="s3-tool"
         aria-label={c.t(tool.key)}
-        title={tip(tool.key, tool.shortcut)}
+        title={tip(tool.key, c.editMode && tool.id === 'rotate' ? 'T' : tool.shortcut)}
         aria-pressed={c.tool === tool.id}
         data-tool={tool.id}
         onclick={() => c.setTool(tool.id)}><Icon icon={tool.icon} size={16} /></button
@@ -213,6 +221,19 @@
     aria-pressed={c.snapping}
     onclick={() => c.toggleSnapping()}><Icon icon={Magnet} size={16} /></button
   >
+  <button
+    type="button"
+    class="s3-tool"
+    aria-label={c.t('editMesh')}
+    title={tip('editMesh', 'Tab')}
+    aria-pressed={Boolean(c.editMode)}
+    onclick={() => void c.toggleEditMode()}><Icon icon={Box} size={16} /></button
+  >
+  {#if c.canBoolean && !c.editMode}
+    <Menu label={c.t('boolean')} tip={c.t('booleanTip')} entries={booleanEntries}>
+      {#snippet button()}<Icon icon={Blend} size={16} /><span>{c.t('boolean')}</span>{/snippet}
+    </Menu>
+  {/if}
   <span class="s3-sep"></span>
   <div class="s3-group" role="group" aria-label={c.t('shading')}>
     {#each shadings as shading (shading.id)}
