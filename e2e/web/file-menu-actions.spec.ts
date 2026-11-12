@@ -13,7 +13,7 @@ import { sampleBook } from '../../packages/ebook/tests/fixtures'
 import { dropFile, fallbackFileApis, repoRoot } from './helpers'
 
 /** a file the entry writes: its name and its first bytes (hex), any of several */
-type File = { name: string | RegExp; magic: string | string[] }
+type File = { name: string | RegExp; magic: string | string[]; slow?: boolean }
 type Outcome =
   | ({ download: true; slow?: boolean } & File)
   /** Save As: the shell's type chooser, a case per type (a browser may offer fewer) */
