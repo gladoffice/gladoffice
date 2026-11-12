@@ -7,6 +7,7 @@ import {
   decodeTextAs,
   encodeText,
   isPlatformCancellation,
+  isUnicodeEncoding,
   LEGACY_ENCODING_BY_LANG,
   TEXT_ENCODING_LABELS,
   mimeTypeForName,
@@ -68,6 +69,12 @@ async function markdownDocx(markdown: string): Promise<Uint8Array> {
   return markdownToDocx(markdown, inlineImage, renderDiagramImage)
 }
 
+/**
+ * Text in legacy encodings and UTF-16 without a BOM: loaded only for such a file or such
+ * a save (docs/spec/conversions.md, Budgets).
+ */
+const legacyText = () => import('@gladoffice/platform/text-legacy')
+
 /** The Code & Text editor, mounted directly in the shell page. */
 export async function mountEditor(
   container: HTMLElement,
@@ -81,7 +88,8 @@ export async function mountEditor(
   const strings = await loadStrings(context.lang)
   // the UI language breaks ties between legacy encodings (docs/spec/conversions.md)
   const decoded = original
-    ? decodeText(original.bytes, LEGACY_ENCODING_BY_LANG[context.lang])
+    ? (decodeText(original.bytes) ??
+      (await legacyText()).decodeText(original.bytes, LEGACY_ENCODING_BY_LANG[context.lang]))
     : { text: '', encoding: 'utf-8' as const, bom: false }
   if (!decoded) throw new Error(translate(strings, 'notText', { name }))
 
@@ -281,7 +289,9 @@ export async function mountEditor(
         return convertTo(options.format)
       // Unedited files go back byte for byte, whatever their encoding.
       if (original && keepsOriginal()) return original
-      let bytes = encodeText(text, write.encoding, write.bom)
+      let bytes = isUnicodeEncoding(write.encoding)
+        ? encodeText(text, write.encoding, write.bom)
+        : (await legacyText()).encodeText(text, write.encoding, write.bom)
       written = write
       props.notice = null
       if (!bytes) {

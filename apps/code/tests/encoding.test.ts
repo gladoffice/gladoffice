@@ -2,7 +2,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { EditorView } from '@codemirror/view'
-import { encodeText, type EditorContext, type OfficeFile } from '@gladoffice/platform'
+import { type EditorContext, type OfficeFile } from '@gladoffice/platform'
+import { encodeText } from '@gladoffice/platform/text-legacy'
 import { mountEditor } from '../src/index'
 
 function context(file?: OfficeFile, lang = 'zh'): EditorContext {

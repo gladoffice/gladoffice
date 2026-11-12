@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import {
-  decodeText,
   decodeTextAs,
-  detectLegacyEncoding,
-  encodeText,
-  isTextFile,
+  decodeText as decodeUnicodeText,
+  encodeText as encodeUnicodeText,
+  isTextFile as isUnicodeTextFile,
   LEGACY_ENCODING_BY_LANG,
 } from '../src/text'
+import { decodeText, detectLegacyEncoding, encodeText, isTextFile } from '../src/text-legacy'
 
 const bytes = (...values: number[]) => new Uint8Array(values)
 
@@ -127,6 +127,23 @@ describe('text files', () => {
       encoding: 'utf-8',
       bom: true,
     })
+  })
+})
+
+describe("the shell's text module (docs/spec/conversions.md, Budgets)", () => {
+  it('reads UTF-8 and UTF-16 with a BOM, and leaves every other encoding to text-legacy', () => {
+    const utf8 = new TextEncoder().encode('héllo')
+    expect(decodeUnicodeText(utf8)).toEqual({ text: 'héllo', encoding: 'utf-8', bom: false })
+    const le = encodeUnicodeText('AB', 'utf-16le', true)
+    expect(decodeUnicodeText(le)).toEqual(decodeText(le))
+    expect(isUnicodeTextFile(new Uint8Array())).toBe(true)
+    // legacy text and UTF-16 without a BOM: not for this module
+    const cafe = bytes(0x63, 0x61, 0x66, 0xe9)
+    expect(decodeUnicodeText(cafe)).toBeNull()
+    expect(isUnicodeTextFile(cafe)).toBe(false)
+    expect(decodeUnicodeText(encodeUnicodeText('name,城市', 'utf-16le', false))).toBeNull()
+    // binary is refused by both
+    expect(isUnicodeTextFile(bytes(0x00, 0x01, 0x02))).toBe(false)
   })
 })
 
