@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+# The main site (docs/spec/architecture.md, Build and hosting): the app, the style site and the
+# Knowledge pages as one Cloudflare Workers project with static assets only, no Worker script.
+# At the repository root because `bun run build:site` writes dist/ here (apps/web/vite.config.ts).
+name = "gladoffice"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./dist"
+# A missing path answers with the nearest 404.html and status 404 (dist/404.html,
+# dist/<lang>/404.html, dist/styles/404.html, dist/styles/<lang>/404.html). Never
+# "single-page-application": the app routes by hash (#/home, #/new/doc), so no path needs
+# index.html, and a missing build file must stay a 404 (stale-chunk reload).
+not_found_handling = "404-page"
+# html_handling stays at its default, "auto-trailing-slash", which serves our links as Pages
+# did: /about and /styles/woodcut from about.html and styles/woodcut.html, /styles/zh/ from
+# styles/zh/index.html. _headers and _redirects in dist/ apply as on Pages.

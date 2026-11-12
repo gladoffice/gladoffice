@@ -28,7 +28,6 @@ export default tseslint.config(
       'apps/styles-site/.astro/**',
       'apps/styles-site/.cache/**',
       'dist-styles/**',
-      'dist-styles2/**',
       'dist-styles-thumb/**',
       'dist-styles-preview/**',
       // the Knowledge site's output (docs/spec/knowledge-site.md)

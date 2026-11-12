@@ -9,8 +9,8 @@ each a link that opens the template in the app. It is built from the repository'
 
 Owner decision, 2026-10-31: the site moves from `styles.gladoffice.com` to
 `https://gladoffice.com/styles/` and is deployed **with the main site**, in the same
-origin (architecture.md, Build and hosting); the 2026-11-04 hosting decision below splits
-the files across two Cloudflare Pages projects. The thumbnails stay on their
+origin (architecture.md, Build and hosting), in the main site's one static-assets project
+(Hosting, below). The thumbnails stay on their
 own site (`thumb0`) and the live previews on theirs (`preview0`). Pages wear the main site's
 top bar (Pages, below), and the theme choice is shared with the app, being one origin now.
 
@@ -36,22 +36,12 @@ Skill that carries the guide for any harness is the GladOffice design skill
 - **Deploying with the main site.** A deploy runs `bun run build:web`, then `bun run
 build:styles-site`, then `node tools/add-styles-site.mjs`, then `node
 tools/check-web-build.mjs` (`bun run build:site` runs the first three). `add-styles-site`
-  splits `dist-styles/` by language between `dist/` (the app and the first group) and
-  `dist-styles2/` (the second group, under the same `styles/<lang>/` paths). The second
-  group is a fixed list (`SECOND_GROUP` in `tools/add-styles-site.mjs`; see Hosting
-  below): `it`, `nl`, `pl`, `cs`, `ms`, `he`, `th`, `vi`, `id`. Each language stays whole in
-  one project. The script counts the files of each project and refuses either above 19,000,
-  leaving 1,000 files below the 20,000 host limit, with a message that names the project
-  and the list to change. English has no language segment;
-  English pages, shared assets, `404.html` and every file outside a language directory
-  stay in `dist/` and are served directly by the main Pages project without the Worker.
-  The split generates two Worker routes per second-group language: the bare
-  `gladoffice.com/styles/<lang>` and `gladoffice.com/styles/<lang>/*`, both in the
-  `gladoffice.com` zone. Shared assets are never duplicated. `check-web-build` verifies
-  that second-project HTML references to unrouted `/styles/` paths resolve in `dist/`
-  as a file, `.html` or `/index.html`; second-project-only files need a language route.
-  Both projects get the app's headers followed by the style site's `/styles/*` rules.
-  All `sitemap-styles-<lang>.xml` stay at the first project's root; `dist/sitemap.xml`
+  copies all of `dist-styles/`, every language, into `dist/`, which deploys as the main
+  site's one static-assets project (architecture.md, Build and hosting, Hosting; owner
+  decision, 2026-11-11). Shared assets, `404.html` and every language's pages sit under the
+  same `styles/` paths as before. `dist/_headers` gets the app's rules followed by the style
+  site's `/styles/*` rules.
+  Every `sitemap-styles-<lang>.xml` goes to the root of `dist/`; `dist/sitemap.xml`
   lists them beside the app's sitemap. `build:web` alone stays as fast as before and never
   builds the style site; the style site's build reads nothing of `dist/`. Decided this way so
   the long style-site build (renders and all language pages) never slows the app's everyday
@@ -61,8 +51,8 @@ tools/check-web-build.mjs` (`bun run build:site` runs the first three). `add-sty
   `styles/thumb/` or `styles/preview/` and would put about 18,000 more files in the main
   project (`a style site without its thumbnail or preview site is refused`). Local review never
   merges: the app's own servers answer `/styles/` from `dist-styles/` (Local review, below).
-  - _Header rules._ Cloudflare Pages reads one `_headers` file and joins the values of every
-    rule that matches a path. The style site's rules are all under `/styles/*`: they detach
+  - _Header rules._ The host (Cloudflare static assets, as Pages before) reads one `_headers`
+    file and joins the values of every rule that matches a path. The style site's rules are all under `/styles/*`: they detach
     the app's `Content-Security-Policy` and `Cross-Origin-Embedder-Policy` (`! …`) and set the
     style site's own policy (our picture, font and thumbnail sites, `frame-src` the preview
     site, the inline scripts by hash). `require-corp` would refuse the preview site's frames,
@@ -73,22 +63,15 @@ tools/check-web-build.mjs` (`bun run build:site` runs the first three). `add-sty
     and `tools/serve-static.mjs` read `! Name` the same way: a rule first takes the header
     away from the rules matched before it (`apps/web/config/static-headers.ts`;
     `a rule detaches what other matching rules set, as Cloudflare Pages does`).
-  - _File count._ `check-web-build` counts `dist/` and `dist-styles2/` as separate Pages
-    projects, each at most 20,000 files and 25 MiB per file. Only the style files assigned
-    to the first project count with the app. Before splitting, an unsplit local
-    `dist-styles/` is still counted with the app; the full 21-language build must run
-    `add-styles-site` before the check. The check compares the generated routing table
-    with both projects: each language belongs to exactly one project, each second-project
-    file is reached through its language route, and English and shared files stay in the
-    first project. The prompt data buckets (`styles/prompt/<lang>/`, Style page, Prompt) are
-    shared files in the first project: 21 × 32 = 672 since every language has its own data
-    (2026-11-08; 6 × 64 = 384 before). By the local build of 2026-11-08 the first project held
-    about 18,170 files with the old buckets (the app about 1,770, the style site's first group
-    and shared files about 16,400), so about 18,460 with the new ones, under the 19,000 the
-    split allows; the second project held 11,206. A style site built without the thumbnail or preview site (Addresses, below)
+  - _File count._ `check-web-build` counts the style site with the app against the main
+    site's 99,000 files and 25 MiB a file; a local `dist-styles/` not yet added to `dist/`
+    is counted with the app all the same. The prompt data buckets (`styles/prompt/<lang>/`,
+    Style page, Prompt) are 21 × 32 = 672 files since every language has its own data
+    (2026-11-08). By the local build of 2026-11-08 the style site held about 27,900 files
+    (its shared files and every language), the app about 1,770. A style site built without the thumbnail or preview site (Addresses, below)
     keeps them in `styles/thumb/` and `styles/preview/`; the check counts each of these
     folders as the site it stands for, as it counts a local build's `templates/` and `fonts/`
-    (architecture.md, Cloudflare Pages limits), and counts `dist-styles-thumb/` and
+    (architecture.md, Host limits), and counts `dist-styles-thumb/` and
     `dist-styles-preview/` as sites of their own when they exist, failing either above 20,000
     (`a style site without its thumbnail and preview sites counts those folders as their own
 sites`). Thumbnails and previews remain on their existing projects.
@@ -108,8 +91,8 @@ sites`). Thumbnails and previews remain on their existing projects.
     and test builds), they are in the site's own `/styles/thumb/` folder. A deploy sets it to
     `https://thumb0.gladoffice.com/` and publishes `dist-styles-thumb/` there, with a
     `_headers` file like the picture site's (CORS for every file, `Cross-Origin-Resource-Policy:
-cross-origin`, `Cache-Control: no-cache`): the pages leave no room under the 20,000-file limit
-    of the main project for 10,000 thumbnails. When the thumbnail site fills, `thumb1` takes the
+cross-origin`, `Cache-Control: no-cache`), a Pages project like the picture sites (decided
+    when the main site had 20,000 files; kept by the 2026-11-11 hosting decision). When the thumbnail site fills, `thumb1` takes the
     next ones, as the template sites do.
   - `GLADOFFICE_STYLES_PREVIEWS_URL`: where the live previews are served (owner decision,
     2026-10-31). Unset (local and test builds), they are in the site's own `/styles/preview/`
@@ -134,7 +117,8 @@ cross-origin`, `Cache-Control: no-cache`): the pages leave no room under the 20,
   `/styles/_astro/…` and `/styles/f/<font>.css`. Every path the site builds comes from one
   module, `apps/styles-site/src/lib/urls.ts` (`SITE_BASE = '/styles/'`, `site`, `langRoot`,
   `pagePath`, `listPath`, `familyPath`, `subPath`, `browseUrl`, `familyLink`, `facetLink`) and Astro's `base`.
-  Cloudflare Pages serves `<id>.html` at `/<id>`; elsewhere add the extension
+  The host serves `<id>.html` at `/<id>` (static assets' default `html_handling`, as Pages
+  did); elsewhere add the extension
   (`apps/styles-site/STATIC-HOSTING.md`). A `404.html` per language (`/styles/404.html`,
   `/styles/zh/404.html`…) answers a missing path under `/styles/`.
 - **No third-party requests.** Pages load only their own origin, our picture sites, our
@@ -184,29 +168,11 @@ Live template previews use the page's language when available, then English, the
 template's original language. Share pictures have no text, so one picture serves every
 site language (Search engines, Share pictures).
 
-Hosting (owner decision, 2026-11-04): the 21-language site (26,145 pages, more files with
-assets) exceeds one Cloudflare Pages project's file limit, so it is split into two Pages
-projects with unchanged URLs. Workers Free allows 100,000 requests per day; static Pages
-asset requests are free and unlimited. The Worker is therefore routed only on the second
-group's language paths. English, the first group, shared assets, `404.html`, sitemaps and
-everything else are served directly by the main Pages project without the Worker.
-The second group is fixed (owner decision, 2026-11-04): `it`, `nl`, `pl`, `cs`, `ms`, `he`,
-`th`, `vi`, `id`. The Worker counts requests, so the second group holds the less-visited
-languages; `en`, `zh`, `zh-TW`, `ja`, `ko`, `fr`, `es`, `de`, `pt`, `ru`, `ar` and `hi` stay
-in the main project, where static asset requests cost nothing. The assignment does not
-follow file counts, so it stays stable when pages are added.
-The owner sets only `ORIGIN_B` in `workers/styles-router/wrangler.toml`.
-`add-styles-site` generates `wrangler.generated.toml` from the actual split, with two
-patterns per second-group language: `gladoffice.com/styles/<lang>` and
-`gladoffice.com/styles/<lang>/*`, both with `zone_name = "gladoffice.com"`. The source
-config has no routes; generated routes are a top-level key before `[vars]`. Never edit
-the generated routes. Deploy the two outputs and the Worker with that config together.
-The Worker proxies to `ORIGIN_B`, preserving the path, query and GET/HEAD request headers;
-response status, headers and body pass through without following redirects. Other
-methods return 405 with `Allow: GET, HEAD`. If traffic grows, use a Workers Paid plan
-for a higher request allowance, or a Pages paid plan (100,000 files per project) to
-remove the split and Worker. Cloudflare setup and actual deployment remain with the
-owner; repository work does not deploy them.
+Hosting (owner decision, 2026-11-11): the 21-language site (26,145 pages, more files with
+assets) deploys whole with the app as one Cloudflare static-assets Workers project, at
+unchanged URLs (architecture.md, Build and hosting, Hosting). The two-project split by
+language and its router Worker (owner decision, 2026-11-04) are gone. Cloudflare setup and
+actual deployment remain with the owner; repository work does not deploy them.
 
 ## Pages
 
@@ -1243,22 +1209,11 @@ above the value when their column is narrow (a container query).
 
 ## Acceptance (test names)
 
-Hosting unit tests (`tools/tests/styles-site-split.test.mjs`, synthetic files only):
+Hosting unit tests (`tools/tests/add-styles-site.test.mjs`, synthetic files only):
 
-- `the split keeps every style file in exactly one project and every old URL reaches it`
-- `the second project gets exactly the fixed group, whatever the file counts`
-- `an oversized split is refused before changing the output`
-- `both projects keep the style headers and all sitemaps stay in the first project`
-- `generated routes exactly cover the second group's languages with bare and subtree patterns`
-- `generated routes exclude English, the first group, assets and sitemaps`
-- `generated routes are top-level before vars and the config only needs ORIGIN_B`
-- `splitting again removes stale languages and regenerates the routes`
-- `the Worker proxies GET and HEAD to ORIGIN_B preserving path, query, headers, status and redirects`
-- `the Worker refuses methods other than GET and HEAD`
-- `the build check rejects either style project over the host limits`
-- `the build check rejects a routing table that disagrees with the folders`
-- `the shared-asset check resolves HTML references through the first project or a language route`
-- `the shared-asset check rejects missing assets and unrouted second-project-only files`
+- `the header rules keep the app's policy and give /styles/ its own, once`
+- `the style site is merged into dist, every language, with its sitemaps in the index`
+- `a style site without its thumbnail or preview site is refused`
 
 Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 

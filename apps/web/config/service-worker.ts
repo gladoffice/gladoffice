@@ -4,7 +4,8 @@
  * worker), generated from the exact build graph. `templates` is where the build serves
  * template files: the template site, or `templates/` under the worker's scope; `fonts`
  * likewise for the font files (the font site, or `fonts/`); `pictures` the picture
- * sites, when the template pictures are not with the template files. `onUse` names the
+ * sites, when the template pictures are not with the template files, and the music
+ * library's own origin, when it has one: they share the template cache. `onUse` names the
  * heavy files kept on first use (Heavy files on use): the converter's module folders
  * (`convert/<module>.<hash>/`), the OCR language folder (`pdf/tessdata/<hash>/`) and
  * Remove Background's model and runtime (`cutout/<hash>/`).
@@ -21,8 +22,8 @@ export function serviceWorkerSource(
   return `// SPDX-License-Identifier: Apache-2.0
 // Generated from the exact build graph. No user documents, API requests, tokens,
 // or URLs with query parameters are ever cached; the only cross-origin responses
-// cached are the public template, picture and font sites' (docs/spec/architecture.md,
-// Templates, Pictures site and Fonts site).
+// cached are the public template, picture, music library and font sites'
+// (docs/spec/architecture.md, Templates, Pictures site and Fonts site).
 const VERSION = ${JSON.stringify(version)};
 const SHELL_CACHE = 'gladoffice-shell-' + VERSION;
 const ASSET_CACHE = 'gladoffice-assets-' + VERSION;

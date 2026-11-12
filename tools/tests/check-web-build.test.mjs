@@ -13,7 +13,9 @@ import {
   fontsInSiteErrors,
   trueTypeFaceErrors,
   rasterFormatErrors,
+  headerFileErrors,
   hostLimitErrors,
+  MAIN_SITE_FILES,
   picturesInSiteErrors,
   pickerErrors,
   pictureIndexErrors,
@@ -244,12 +246,41 @@ test('Docs first open excludes the font subsetter and its WASM', () => {
 test("a site over the host's file limits fails the build check", () => {
   const files = (count, size = 10) =>
     Array.from({ length: count }, (_, i) => ({ path: `f${i}`, size }))
-  assert.deepEqual(hostLimitErrors('dist', files(20_000)), [])
-  assert.match(hostLimitErrors('dist', files(20_001)).join(), /20,001 files/)
+  // the main site, one static-assets Workers project: 99,000 files (100,000 a version)
+  assert.equal(MAIN_SITE_FILES, 99_000)
+  assert.deepEqual(hostLimitErrors('dist', files(99_000), MAIN_SITE_FILES), [])
   assert.match(
-    hostLimitErrors('dist-tmpl', [{ path: 'big.webp', size: 25 * 1024 * 1024 + 1 }]).join(),
-    /big\.webp is over 25 MiB/,
+    hostLimitErrors('dist', files(99_001), MAIN_SITE_FILES).join(),
+    /dist has 99,001 files, over 99,000/,
   )
+  // the asset sites, each a free Pages project: 20,000 files
+  assert.deepEqual(hostLimitErrors('dist-tmpl', files(20_000)), [])
+  assert.match(hostLimitErrors('dist-tmpl', files(20_001)).join(), /20,001 files/)
+  // 25 MiB a file on both
+  for (const site of ['dist', 'dist-tmpl'])
+    assert.match(
+      hostLimitErrors(site, [{ path: 'big.webp', size: 25 * 1024 * 1024 + 1 }]).join(),
+      /big\.webp is over 25 MiB/,
+    )
+  assert.deepEqual(hostLimitErrors('dist', [{ path: 'max.bin', size: 25 * 1024 * 1024 }]), [])
+})
+
+test("the main site's _headers stays within the static-assets limits", () => {
+  // the shipped file, and with the style site's rules and the deploy's origins it only grows
+  // by a few rules and a few hundred characters of policy (checked again on the build)
+  const shipped = readFileSync(new URL('../../apps/web/public/_headers', import.meta.url), 'utf8')
+  assert.deepEqual(headerFileErrors(shipped), [])
+  const rules = shipped.split('\n').filter((line) => line.startsWith('/'))
+  assert.ok(rules.length <= 80, `${rules.length} rules leave too little room for the style site's`)
+  assert.ok(shipped.split('\n').every((line) => line.length <= 1_500))
+  // at most 100 rules and 2,000 characters a line
+  const rule = (n) => `/r${n}/*\n  ! Cache-Control\n  Cache-Control: no-cache\n`
+  const hundred = Array.from({ length: 100 }, (_, n) => rule(n)).join('')
+  assert.deepEqual(headerFileErrors(`# a comment\n${hundred}`), [])
+  assert.match(headerFileErrors(hundred + rule(100)).join(), /dist\/_headers has 101 rules, over 100/)
+  const long = `/*\n  Content-Security-Policy: ${'x'.repeat(2_001 - 27)}\n`
+  assert.equal(long.split('\n')[1].length, 2_001)
+  assert.match(headerFileErrors(long).join(), /dist\/_headers line 2 has 2,001 characters, over 2,000/)
 })
 
 test('a converter piece that is missing or over 20 MiB fails the build check', () => {
@@ -368,12 +399,18 @@ test('a local build counts its templates, pictures and fonts folders as their ow
     siteLimitErrors([...local, ...files('fonts/x', 7_601)], own).join(),
     /dist\/fonts has 20,001 files/,
   )
+  // the main site is held to its own ceiling, not the asset sites'
+  assert.deepEqual(siteLimitErrors([...local, ...files('assets/x', 15_001)], own), [])
   assert.match(
-    siteLimitErrors([...local, ...files('assets/x', 15_001)], own).join(),
-    /dist has 20,001 files/,
+    siteLimitErrors([...local, ...files('assets/x', 94_001)], own).join(),
+    /^dist has 99,001 files/,
   )
   // a deploy build keeps nothing of the other sites: dist counts as it is
-  assert.match(siteLimitErrors(local, []).join(), /dist has 32,400 files/)
+  assert.deepEqual(siteLimitErrors(local, []), [])
+  assert.match(
+    siteLimitErrors([...local, ...files('assets/x', 66_601)], []).join(),
+    /^dist has 99,001 files/,
+  )
 })
 
 test('font files in the main site fail a build with a font site', () => {
@@ -785,8 +822,8 @@ test("the style site counts toward the main site's files", () => {
   assert.equal(withStyleSite(main, styles).length, 13_110)
   assert.equal(withStyleSite([...main, ...styles], styles).length, 13_110)
   assert.match(
-    siteLimitErrors(withStyleSite(main, [...styles, ...files('styles/x', 6_891)]), []).join(),
-    /^dist has 20,001 files/,
+    siteLimitErrors(withStyleSite(main, [...styles, ...files('styles/x', 85_891)]), []).join(),
+    /^dist has 99,001 files/,
   )
   // the style site's own header file is not deployed as a file of its own
   assert.equal(withStyleSite(main, [{ path: '_headers', size: 1 }]).length, 1_600)
@@ -802,7 +839,10 @@ test('a style site without its thumbnail and preview sites counts those folders 
   const local = withStyleSite(main, [...pages, ...thumbs, ...previews])
   assert.deepEqual(siteLimitErrors(local, styleSiteOwnFolders), [])
   // without them, the main site would hold every thumbnail and preview
-  assert.match(siteLimitErrors(local, []).join(), /^dist has 32,100 files/)
+  assert.match(
+    siteLimitErrors([...local, ...files('styles/y', 66_901)], []).join(),
+    /^dist has 99,001 files/,
+  )
   // each folder is still held to the host's limit, and so are the pages with the main site
   assert.match(
     siteLimitErrors([...local, ...files('styles/thumb/x', 9_301)], styleSiteOwnFolders).join(),
@@ -813,8 +853,8 @@ test('a style site without its thumbnail and preview sites counts those folders 
     /dist\/styles\/preview has 20,001 files/,
   )
   assert.match(
-    siteLimitErrors([...local, ...files('styles/x', 6_401)], styleSiteOwnFolders).join(),
-    /^dist has 20,001 files/,
+    siteLimitErrors([...local, ...files('styles/x', 85_401)], styleSiteOwnFolders).join(),
+    /^dist has 99,001 files/,
   )
 })
 
