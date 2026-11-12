@@ -17,6 +17,7 @@
     returnFocus?: HTMLElement | null
   } = $props()
   let dialog: HTMLDialogElement
+  let closing = false
 
   // A native modal <dialog> (quality.md, Web platform): Tab stays inside, the page behind
   // is inert and Escape arrives as `cancel`. A control the dialog focused itself keeps
@@ -35,6 +36,7 @@
     }
     return () => {
       const inside = dialog.contains(document.activeElement)
+      closing = true
       if (dialog.open) dialog.close()
       if (opener?.isConnected && (inside || document.activeElement === document.body))
         opener.focus({ preventScroll: true })
@@ -65,6 +67,10 @@
   oncancel={(event) => {
     event.preventDefault()
     onClose()
+  }}
+  onclose={() => {
+    // without user activation Chromium closes on Escape with no cancel event
+    if (!closing) onClose()
   }}
   onmousedown={(event) => {
     if (outside(event)) onClose()

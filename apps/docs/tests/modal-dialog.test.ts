@@ -48,9 +48,13 @@ describe('Docs dialog shell', () => {
       expect(onClose).toHaveBeenCalledTimes(1)
       press(dialog, 20, 20)
       expect(onClose).toHaveBeenCalledTimes(2)
+      // without user activation Chromium closes on Escape with no cancel event
+      act(() => dialog.dispatchEvent(new Event('close')))
+      expect(onClose).toHaveBeenCalledTimes(3)
     } finally {
       await cleanup()
     }
+    expect(onClose).toHaveBeenCalledTimes(3)
     expect(document.activeElement).toBe(opener)
     opener.remove()
   })

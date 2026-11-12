@@ -23,9 +23,14 @@ export function modal(card: HTMLDialogElement, onClose: () => void) {
     card.querySelector<HTMLElement>(FOCUSABLE) ??
     card
   target.focus()
+  let closing = false
   const onCancel = (event: Event): void => {
     event.preventDefault()
     close()
+  }
+  // without user activation Chromium closes on Escape with no cancel event
+  const onClosed = (): void => {
+    if (!closing) close()
   }
   // the sheet's own window shortcuts never see the Escape that closes a dialog; Tab
   // wraps at the edges instead of leaving the editor's frame
@@ -34,13 +39,16 @@ export function modal(card: HTMLDialogElement, onClose: () => void) {
     wrapTab(card, event)
   }
   card.addEventListener('cancel', onCancel)
+  card.addEventListener('close', onClosed)
   card.addEventListener('keydown', onKey)
   return {
     update(next: () => void) {
       close = next
     },
     destroy() {
+      closing = true
       card.removeEventListener('cancel', onCancel)
+      card.removeEventListener('close', onClosed)
       card.removeEventListener('keydown', onKey)
       if (card.open) card.close()
       if (opener && opener !== document.body && opener.isConnected) opener.focus()

@@ -178,6 +178,7 @@
   tabindex="-1"
   bind:this={root}
   onkeydown={(event) => alive && wrapTab(root, event)}
+  onclose={() => alive && close()}
   oncancel={(event) => {
     // Escape is the window key handler's; other close requests close the viewer too
     event.preventDefault()

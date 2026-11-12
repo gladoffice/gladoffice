@@ -858,8 +858,10 @@ Native browser features over hand-written ones, from the Modern Web Guidance sca
   within its own document, so in an editor's frame (Docs, Sheets) Tab at the first or
   last control wraps by hand (`wrapTab`, `@gladoffice/ui/dialog-tab`) instead of leaving
   the frame. Escape in a filled search field first clears the field (Chromium), as the
-  platform does. A list or palette open inside a dialog takes Escape
-  first and cancels it (`preventDefault`), so the dialog stays open. Acceptance: `the
+  platform does. Without user activation Chromium closes a dialog on Escape with no
+  `cancel` event, so the shells also hear its `close` event. A list or palette open
+  inside a dialog takes Escape first and cancels it (`preventDefault`), so the dialog
+  stays open. Acceptance: `the
 artboard modal is a native modal dialog, so Tab stays inside and the page behind is
 inert`, `the artboard modal closes on Escape (cancel), the close button and a backdrop
 press, not on its padding`, `a choice dialog is a native modal dialog, so it opens above

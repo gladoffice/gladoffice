@@ -52,6 +52,13 @@ describe('Sheets dialogs: native modal dialogs', () => {
     expect(mounted!.chrome.dialog).not.toBeNull()
     expect(cancel(first).defaultPrevented).toBe(true)
     expect(mounted!.chrome.dialog).toBeNull()
+    // without user activation Chromium closes on Escape with no cancel event
+    mounted!.chrome.run('goto-open')
+    flushSync()
+    const again = await dialogCard(mounted!.target)
+    again.dispatchEvent(new Event('close'))
+    flushSync()
+    expect(mounted!.chrome.dialog).toBeNull()
     expect(document.activeElement).toBe(opener)
     showModal.mockRestore()
   })
