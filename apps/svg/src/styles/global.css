@@ -1451,7 +1451,6 @@
 }
 
 .gladoffice-svg .mode-switch button {
-  height: 100%;
   border: 0;
   background: transparent;
   white-space: nowrap;
@@ -3195,16 +3194,16 @@
   margin-inline-start: auto;
 }
 
+/* the track wraps its buttons, each 28 px like every button in the File row */
 .gladoffice-svg .mode-switch {
-  height: var(--control-height);
   gap: 0;
-  padding: 2px;
   border: 0;
   border-radius: var(--radius-8);
   background: var(--bg-hover-strong);
 }
 
 .gladoffice-svg .mode-switch button {
+  height: var(--control-height);
   padding: 0 var(--space-4);
   border-radius: var(--radius-md);
   color: var(--text-secondary);
