@@ -7,6 +7,7 @@
  * early. Muted, nothing is rendered or played.
  */
 import type { EffectSound } from '../types'
+import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import { SFX_RATE, dataUrlBytes, idleSlice, isEffectSound, soundKey } from './sounds'
 import { effectSounding } from '../media/audible'
 
@@ -144,4 +145,28 @@ let preview: SoundPlayer | null = null
 export function previewSound(sound: EffectSound): void {
   preview ??= createSoundPlayer()
   preview.play(sound)
+}
+
+/**
+ * Renders the built-in sounds among `sounds` ahead of their moment (docs/spec/sound-effects.md,
+ * Ready before they play): one a slice of idle time, into the sound code's cache, which the
+ * players read. The sound code loads only when there is a built-in sound.
+ */
+export function warmSounds(
+  sounds: Iterable<EffectSound>,
+  {
+    sfx = () => import('@gladoffice/music-core/sfx'),
+    idle = idleSlice,
+  }: {
+    sfx?: () => Promise<Pick<Sfx, 'renderSfx'>>
+    idle?: (f: () => void) => void
+  } = {},
+): void {
+  const ids = [...sounds].filter((s): s is SfxId => typeof s === 'string' && isEffectSound(s))
+  if (!ids.length) return
+  void sfx()
+    .then((m) => {
+      for (const id of ids) idle(() => void m.renderSfx(id, SFX_RATE))
+    })
+    .catch(() => undefined)
 }

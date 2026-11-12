@@ -45,7 +45,8 @@
   import ContextToolbar from './components/toolbar/ContextToolbar.svelte'
   import TopBar from './components/toolbar/TopBar.svelte'
   import { resolveKind } from './export/html/kind'
-  import { nearSounds, warmSounds } from './sound/sounds'
+  import { nearSounds } from './sound/sounds'
+  import { warmSounds } from './sound/player'
 
   /**
    * The whole editor, filling its container. It edits a copy of `doc` (loaded on mount);

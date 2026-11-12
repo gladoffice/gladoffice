@@ -110,30 +110,6 @@ export const idleSlice = (f: () => void) =>
     ? void requestIdleCallback(f, { timeout: 1000 })
     : void setTimeout(f, 0)
 
-/**
- * Renders the built-in sounds among `sounds` ahead of their moment (docs/spec/sound-effects.md,
- * Ready before they play): one a slice of idle time, into the sound code's cache, which the
- * players read. The sound code loads only when there is a built-in sound.
- */
-export function warmSounds(
-  sounds: Iterable<EffectSound>,
-  {
-    sfx = () => import('@gladoffice/music-core/sfx'),
-    idle = idleSlice,
-  }: {
-    sfx?: () => Promise<Pick<typeof import('@gladoffice/music-core/sfx'), 'renderSfx'>>
-    idle?: (f: () => void) => void
-  } = {},
-): void {
-  const ids = [...sounds].filter((s): s is SfxId => typeof s === 'string')
-  if (!ids.length) return
-  void sfx()
-    .then((m) => {
-      for (const id of ids) idle(() => void m.renderSfx(id, SFX_RATE))
-    })
-    .catch(() => undefined)
-}
-
 /** the bytes of a data URL (an imported sound's `src`) */
 export function dataUrlBytes(src: string): Uint8Array {
   return fromBase64(src.slice(src.indexOf(',') + 1))

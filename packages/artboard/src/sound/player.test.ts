@@ -1,14 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
-import { createSoundPlayer, type AudioLike } from './player'
-import {
-  documentSounds,
-  isEffectSound,
-  nearSounds,
-  soundKey,
-  stepSounds,
-  warmSounds,
-} from './sounds'
+import { createSoundPlayer, warmSounds, type AudioLike } from './player'
+import { documentSounds, isEffectSound, nearSounds, soundKey, stepSounds } from './sounds'
 import { createDocument, createPage, createShape } from '../utils/factory'
 
 /** a Web Audio stand-in: what was started, from which buffer */
