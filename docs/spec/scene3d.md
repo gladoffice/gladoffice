@@ -946,33 +946,79 @@ a primitive or a recipe turns it into a plain mesh after a notice, since its par
 stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpath
 `./mesh`, DOM-free, loaded when edit mode is first entered).
 
-- **Mesh.** `EditMesh` from and to `BufferGeometry` (positions welded by distance 1e-5;
-  polygons kept as faces, triangulated on the way out; normals rebuilt, flat by default
-  with a smooth option per object; one UV set carried through and interpolated for new
-  vertices).
-- **Selection.** Vertex, edge and face modes (`1`, `2`, `3`); click, Shift+click, box
-  select; select all, none, linked; edge loop by Alt+click.
-- **Tools**, each one operation on the mesh and one undo step:
+- **Mesh.** `EditMesh` is a list of polygons over shared vertices (`positions`, `faces`
+  of `{ v, uv, m }`: vertex ids counter-clockwise from outside, two UV numbers per
+  corner, a material index); a half-edge view (`topology`) is built from it when a tool
+  needs one. A valid mesh (`validate`, run at the end of every tool) has finite
+  positions, faces of three or more distinct vertices, every directed edge used once (so
+  an edge has at most two faces and their normals agree), no vertex without a face and
+  no face without area. Loose edges and vertices are not held.
+- **From geometry** (`fromGeometry`): positions welded by distance 1e-5, degenerate
+  triangles dropped, and the triangles grouped back into polygons: a flat closed fan of
+  three or more triangles whose outer edges are creases or boundaries becomes one polygon
+  without its centre (a cylinder's or a disc's cap), then two flat triangles forming a
+  convex quad become a quad (a triangle with the next one first, then with the neighbour
+  across the longest edge of both). Triangles join only within one material group and
+  with matching UVs. Three.js boxes, planes, cylinders, cones, tori and spheres come back
+  as their quads, caps and pole triangles. Windings are made to agree, and a face that
+  would use an edge a third time gets its own copies of that edge's vertices.
+- **To geometry** (`toGeometry`): each face's corners become their own vertices,
+  polygons are ear-clipped (concave ones included), normals are flat, or angle-weighted
+  smooth when the mesh's `smooth` is on, UVs go per corner, and each run of faces with
+  one material is a group. The geometry keeps its polygons in a hidden (not enumerable,
+  so never exported) `userData.gdMesh`, so reading it back gives the same mesh with the
+  same numbers; tools round positions and UVs to 32-bit floats so that holds exactly.
+- **Numbering** (what an edit's indices refer to): the vertices and faces of
+  `fromGeometry(geometry)`. For a geometry a tool wrote, that is the mesh the tool
+  returned: vertices keep their order (removed ones close up), new ones follow; faces
+  keep their places, new ones follow (Delete and Dissolve close up the gaps). For any
+  other geometry, vertices in order of first appearance in the position attribute after
+  welding, and faces in order of their first triangle. Edges are vertex pairs.
+- **Selection** (`select.ts`, plain data): `MeshSelection` is a `mode` (`vertex`,
+  `edge` or `face`) with the elements of that mode (`verts`, `edges` or `faces`); the
+  other modes' elements are derived (a vertex selection holds the edges and faces whose
+  vertices are all selected).
+  Vertex, edge and face modes (`1`, `2`, `3`); click, Shift+click (`combineSelection`,
+  keeping the order of picking), box select (`boxSelect`, on vertex positions the editor
+  projects; NaN for a hidden vertex; in face mode a face with every vertex in the box);
+  select all, none, linked; edge loop by Alt+click (straight through vertices with four
+  edges, or along a boundary); `edgeRing`.
+- **Tools**, each one operation on the mesh and one undo step; each is a pure function
+  `tool(mesh, selection, params) → { mesh, selection }` (the new selection is what it
+  made) and refuses with a `MeshEditError` rather than leave an invalid mesh:
 
-  | Tool                | Does                                                                       |
-  | ------------------- | -------------------------------------------------------------------------- |
-  | Move, rotate, scale | the gizmo on the selected elements                                         |
-  | Extrude             | faces along their normal (or edges and vertices), with a distance          |
-  | Inset               | faces inward by a distance                                                 |
-  | Bevel               | edges (or vertices) with a width and 1 to 8 segments                       |
-  | Loop cut            | a loop of new edges across a ring of quads, 1 to 16 cuts, with a slide     |
-  | Merge               | selected vertices at their centre, at the last one, or by distance         |
-  | Delete              | vertices, edges or faces; Dissolve keeps the surface closed where possible |
-  | Fill                | a face from a closed edge loop                                             |
-  | Subdivide           | selected faces once (flat)                                                 |
-  | Flip                | face normals                                                               |
+  | Tool (`edit.tool`)                    | Does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+  | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Move, rotate, scale (`transform`)     | one matrix on the selected vertices: `matrix` (16 numbers, column-major), or `translate`, `rotate` (degrees, XYZ), `scale` about `pivot` (default their centre)                                                                                                                                                                                                                                                                                                                                                                                          |
+  | Extrude (`extrude`)                   | faces: each edge-connected region (or each face, `individual`) along its mean normal by `distance`, with a side quad on each boundary edge; a loose sheet (every boundary edge open) keeps a reversed copy as its bottom, so a lone face becomes a closed box; a whole closed part moves along its vertex normals. Edges: boundary edges only (an inner edge would get a third face), offset by `offset` or by `distance` along their face's normal. Vertices: the boundary edges between them (a lone vertex would make a loose edge, which is refused) |
+  | Inset (`inset`)                       | faces inward by `distance` along the surface, per region or `individual`; the inner faces stay selected and get UVs from the face they lie in                                                                                                                                                                                                                                                                                                                                                                                                            |
+  | Bevel (`bevel`)                       | edges between two faces with `width` and 1 to 8 `segments` along a round profile; where two bevelled edges meet they share the profile, where three or more meet the corner is closed by one flat polygon (not rounded); an end where one bevelled edge meets a corner puts its profile into the end face. Vertices: one segment, each vertex cut off by one flat polygon. A width that would pass the next vertex is refused                                                                                                                            |
+  | Loop cut (`loopCut`)                  | the ring of quads across the selected edge, 1 to 16 `cuts`; `slide` (−1 < s < 1) moves the cuts together by s times their spacing; a face that is not a quad at an open ring's end gets the new vertices in its edge                                                                                                                                                                                                                                                                                                                                     |
+  | Merge (`merge`)                       | `at: 'center'` (into the lowest-numbered vertex, placed at their centre), `'last'` (the last vertex of the selection) or `'distance'` (each cluster within `distance`, default 0.0001 m, into its lowest vertex); faces left without area go, a face that now passes a vertex twice splits, and two faces on the same vertices facing each other both go                                                                                                                                                                                                 |
+  | Delete (`delete`)                     | the faces that use a selected vertex, a selected edge, or the selected faces (`what` overrides the mode)                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+  | Dissolve (`dissolve`)                 | keeps the surface closed: selected faces join into one polygon per connected group; a selected edge between two faces goes and its faces join (an end left with two straight edges goes too); a selected vertex goes and its faces join (a vertex with two edges just leaves its faces). A group whose outline is not one simple loop is left as it is                                                                                                                                                                                                   |
+  | Fill (`fill`)                         | a face in each closed loop of selected boundary edges (or of boundary edges between selected vertices)                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+  | Subdivide (`subdivide`)               | selected faces once (flat): a triangle into four, a quad or larger polygon into a quad per corner around its centre; neighbours get the edge midpoints                                                                                                                                                                                                                                                                                                                                                                                                   |
+  | Flip (`flip`)                         | reverses the normals of the selected faces and of every face linked to them (a part's normals always agree)                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+  | Recalculate normals (`recalcNormals`) | turns each linked part (of the selection, or every part) that encloses a negative volume inside out                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+  | Shading (`shade`)                     | `smooth: true` or `false` for the whole mesh                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 - **Boolean** is an object-mode command between two mesh nodes: union, subtract or
-  intersect through the CSG module (`./recipe`'s), giving one mesh node.
+  intersect through the CSG module (`./recipe`'s), giving one mesh node. It belongs to
+  `./recipe` (its acceptance test stays a `test.todo` in `tests/mesh.test.ts` until it
+  is wired there).
 - **Operations.** Edit mode's changes reach the document as one operation, `mesh`
-  (`id`, `edit`: the tool's name and parameters with the selection it acted on), applied
-  by `./mesh`; undo restores the geometry before it. The AI can use the same tools.
-- **Limits.** Edit mode opens meshes up to 200,000 triangles; a larger one says so.
+  (`id`, `edit`), with `edit = { tool, params?, selection }` (plain JSON), applied
+  by `applyMeshEdit(geometry, edit) → { geometry, mesh, selection }` of `./mesh` (loaded
+  on use by `./doc`): it reads the edit mesh, runs the tool and writes a new geometry,
+  leaving the old one untouched, so undo puts the old geometry back. A refused edit
+  throws `MeshEditRejected` (`code`, the reason, and the tool's `usage` for the AI).
+  `describeMesh(mesh)` (`describeGeometry(geometry)`) gives the counts, faces by corner
+  count, bounds, whether it is closed, the boundary edges and V − E + F, for the AI. The
+  AI can use the same tools.
+- **Limits.** Edit mode opens meshes up to 200,000 triangles; a larger one says so, and
+  no tool makes a mesh larger than that. Loop cut, extrude and bevel on a 50,000-face
+  mesh take well under a second.
 
 Acceptance (`packages/scene3d-core/tests/mesh*.test.ts`): `a cube converts to six quads
 and back to twelve triangles`, `extruding a face adds its side faces and keeps the mesh

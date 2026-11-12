@@ -194,7 +194,8 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
 
 - **Static SVG and PNG:** the pose at the playhead, each attached part with `D` folded
   into its transform; no wrappers.
-- **Lottie:** each bone is a null layer (`ty: 3`) parented to its parent bone's layer,
+- **Lottie** (transforms follow the players' rules: the anchor lands at the position, skew
+  as lottie-web composes it; svg-editor.md, Export)**:** each bone is a null layer (`ty: 3`) parented to its parent bone's layer,
   with position and rotation from the bone's tracks (IK baked per frame as above). Each
   attached part's layer is parented to a null layer that holds `W(setup)⁻¹` and is
   parented to the bone's layer, so the part's own transform and tracks are written
@@ -206,7 +207,8 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
   between them.
 - **Video, GIF, frame sequence:** frames are rendered from the sampler at
   `frame / fps` (svg-editor.md, Export); bones need nothing special there.
-- **Lottie import** does not create bones (parented layers import as today).
+- **Lottie import** does not create bones: a parented layer imports inside one group per
+  parent, with the parent's transform and tracks; null layers draw nothing.
 
 ## Limits of this version
 
