@@ -354,7 +354,11 @@ describe('the displayed pose', () => {
         bone('hand', 'arm', 50, 0, 0, 20),
         bone('target', null, 100, 200),
       ],
-      nodes: [rect('upper', { x: 100, y: 90 }, 'arm'), rect('palm', { x: 150, y: 95 }, 'hand'), dot],
+      nodes: [
+        rect('upper', { x: 100, y: 90 }, 'arm'),
+        rect('palm', { x: 150, y: 95 }, 'hand'),
+        dot,
+      ],
       ik: [{ id: 'ik', name: 'ik', boneIds: ['arm'], targetId: 'target', bend: 1 }],
       tracks: [
         boneTrack('hand', 'rotation', [[0, 90]]),
@@ -375,7 +379,10 @@ describe('the displayed pose', () => {
     const shown = (id: BoneId) => editor.displayedBones.find((item) => item.id === id)!
     expectPoint(shown('hand').origin, { x: 100, y: 150 })
     expectPoint(shown('target').origin, { x: 100, y: 200 })
-    expectPoint(nodePoint(editor.displayProject, 'palm'), rotateAbout({ x: 150, y: 95 }, { x: 100, y: 100 }, 90))
+    expectPoint(
+      nodePoint(editor.displayProject, 'palm'),
+      rotateAbout({ x: 150, y: 95 }, { x: 100, y: 100 }, 90),
+    )
     // shape tracks are sampled as before
     expect(editor.displayProject.nodes.dot.opacity).toBe(0.5)
 

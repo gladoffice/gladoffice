@@ -157,14 +157,16 @@ export function poseAt(project: BoneProject, timeMs: number | null, patch?: Pose
   const bones = project.bones ?? {}
   const driven = ikBoneIds(project)
   const pose = setupPose(project)
-  for (const track of timeMs === null ? [] : project.tracks) {
-    const id = track.boneId
-    if (!id || !bones[id] || !BONE_PROPERTIES.has(track.property) || track.keyframes.length === 0)
-      continue
-    if (track.property === 'rotation' && driven.has(id)) continue
-    const value = sampleTrack(track, timeMs)
-    if (typeof value !== 'number' || !Number.isFinite(value)) continue
-    pose[id] = { ...pose[id], [track.property]: value }
+  if (timeMs !== null) {
+    for (const track of project.tracks) {
+      const id = track.boneId
+      if (!id || !bones[id] || !BONE_PROPERTIES.has(track.property) || track.keyframes.length === 0)
+        continue
+      if (track.property === 'rotation' && driven.has(id)) continue
+      const value = sampleTrack(track, timeMs)
+      if (typeof value !== 'number' || !Number.isFinite(value)) continue
+      pose[id] = { ...pose[id], [track.property]: value }
+    }
   }
   for (const [id, values] of Object.entries(patch ?? {})) {
     if (pose[id]) pose[id] = { ...pose[id], ...values }
