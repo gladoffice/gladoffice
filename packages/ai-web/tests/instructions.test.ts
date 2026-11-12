@@ -121,3 +121,21 @@ it('the SVG editor keeps its own instructions, listed in the settings dialog', a
     'Name every layer.',
   )
 })
+
+it('the 3D editor keeps its own instructions, listed in the settings dialog and sent by its dock', async () => {
+  await setConfiguration(config)
+  await setInstructions('scene3d', 'Model in metres; Y is up.')
+  expect(await instructionsPrompt('scene3d')).toContain('Model in metres; Y is up.')
+  const container = document.body.appendChild(document.createElement('div'))
+  const panel = await mountAiPanel(container, { editor: 'scene3d' })
+  disposers.push(() => panel.dispose())
+  const root = container.firstElementChild!.shadowRoot!
+  const select = root.getElementById('instructions-editor') as HTMLSelectElement
+  expect(select.value).toBe('scene3d')
+  expect([...select.options].find((option) => option.value === 'scene3d')?.textContent).toBe(
+    en.editor_scene3d,
+  )
+  expect((root.getElementById('instructions-text') as HTMLTextAreaElement).value).toBe(
+    'Model in metres; Y is up.',
+  )
+})

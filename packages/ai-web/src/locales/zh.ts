@@ -62,6 +62,7 @@ export default {
   editor_code: '代码与文本',
   editor_music: '音乐',
   editor_svg: 'SVG',
+  editor_scene3d: '3D',
   rememberDesktop: '在系统钥匙串中记住我的密钥',
   rememberNoteDesktop:
     '不勾选：仅保存在内存中，关闭GladOffice或刷新此窗口即清除。勾选：保存在系统钥匙串（macOS为Keychain，Windows为凭据管理器，Linux为Secret Service）中，直到你点击“忘记密钥”。切勿使用共享的密钥。',
