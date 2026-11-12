@@ -292,3 +292,55 @@ export const Bone: IconNode = [
     },
   ],
 ]
+
+export const SquaresUnite: IconNode = [
+  [
+    'path',
+    {
+      d: 'M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3a1 1 0 0 0 1 1h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-3a1 1 0 0 0-1-1z',
+    },
+  ],
+]
+
+export const SquaresSubtract: IconNode = [
+  ['path', { d: 'M10 22a2 2 0 0 1-2-2' }],
+  ['path', { d: 'M16 22h-2' }],
+  [
+    'path',
+    {
+      d: 'M16 4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-5a2 2 0 0 1 2-2h5a1 1 0 0 0 1-1z',
+    },
+  ],
+  ['path', { d: 'M20 8a2 2 0 0 1 2 2' }],
+  ['path', { d: 'M22 14v2' }],
+  ['path', { d: 'M22 20a2 2 0 0 1-2 2' }],
+]
+
+export const SquaresIntersect: IconNode = [
+  ['path', { d: 'M10 22a2 2 0 0 1-2-2' }],
+  ['path', { d: 'M14 2a2 2 0 0 1 2 2' }],
+  ['path', { d: 'M16 22h-2' }],
+  ['path', { d: 'M2 10V8' }],
+  ['path', { d: 'M2 4a2 2 0 0 1 2-2' }],
+  ['path', { d: 'M20 8a2 2 0 0 1 2 2' }],
+  ['path', { d: 'M22 14v2' }],
+  ['path', { d: 'M22 20a2 2 0 0 1-2 2' }],
+  ['path', { d: 'M4 16a2 2 0 0 1-2-2' }],
+  ['path', { d: 'M8 10a2 2 0 0 1 2-2h5a1 1 0 0 1 1 1v5a2 2 0 0 1-2 2H9a1 1 0 0 1-1-1z' }],
+  ['path', { d: 'M8 2h2' }],
+]
+
+export const SquaresExclude: IconNode = [
+  [
+    'path',
+    {
+      d: 'M16 12v2a2 2 0 0 1-2 2H9a1 1 0 0 0-1 1v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2h0',
+    },
+  ],
+  [
+    'path',
+    {
+      d: 'M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3a1 1 0 0 1-1 1h-5a2 2 0 0 0-2 2v2',
+    },
+  ],
+]

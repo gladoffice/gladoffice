@@ -597,6 +597,24 @@ export const en = {
   'bones.load.malformedBone': 'Ignored malformed bone “{id}”.',
   'bones.load.malformedIk': 'Ignored malformed “project.ik”.',
   'bones.load.malformedIkConstraint': 'Ignored malformed IK constraint {index}.',
+  'menu.edit.union': 'Union',
+  'menu.edit.subtract': 'Subtract',
+  'menu.edit.intersect': 'Intersect',
+  'menu.edit.exclude': 'Exclude',
+  'props.booleanUnion': 'Union: combine the shapes',
+  'props.booleanSubtract': 'Subtract: cut the upper shapes from the bottom one',
+  'props.booleanIntersect': 'Intersect: keep where the shapes overlap',
+  'props.booleanExclude': 'Exclude: keep where the shapes do not overlap',
+  'props.booleanDisabled':
+    'Select two or more rectangles, ellipses, polygons or paths; text, images, lines and groups cannot be combined',
+  'boolean.empty': 'The result is empty, so nothing changed.',
+  'boolean.loadFailed': 'Unable to load the shape combiner. Try again.',
+  'shortcuts.keys.constrainMove': 'Shift + drag',
+  'shortcuts.constrainMove': 'Constrain a move to one axis',
+  'shortcuts.keys.duplicateDrag': 'Alt + drag',
+  'shortcuts.duplicateDrag': 'Duplicate the selection and move the copies',
+  'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + drag',
+  'shortcuts.suspendSnap': 'Move without snapping',
 } as const
 
 export type EnglishKey = keyof typeof en

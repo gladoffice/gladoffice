@@ -24,4 +24,17 @@ describe('the shortcuts dialog', () => {
     // the platform's own modifier, never "Ctrl/Cmd"
     expect(view.container.textContent).not.toContain('/Cmd')
   })
+
+  it('the shortcuts dialog lists the move modifiers', () => {
+    const view = render(ShortcutsModal, {
+      context: editorContext(new Editor()),
+      props: { onClose: () => {} },
+    })
+    const edit = view.getByRole('table', { name: 'Edit' }).textContent
+    expect(edit).toContain('Constrain a move to one axis')
+    expect(edit).toContain('Duplicate the selection and move the copies')
+    expect(edit).toContain('Move without snapping')
+    // the platform's own modifier
+    expect(edit).toContain(navigator.platform.includes('Mac') ? '⌘ + drag' : 'Ctrl + drag')
+  })
 })

@@ -18,6 +18,7 @@
     selectAll,
     ungroupSelection,
   } from '../../store/editor-actions'
+  import { BOOLEAN_MODES, booleanSelection, canBooleanSelection } from '../../store/boolean-actions'
   import { enterMode } from '../../store/mode'
   import { placeImageFromPicker } from '../../store/place-image'
   import { isEditableTarget } from '../../utils/dom'
@@ -197,6 +198,12 @@
             disabled: !canConvertSelectionToPath(editor),
             run: () => convertSelectionToPath(editor),
           },
+          'separator',
+          ...BOOLEAN_MODES.map((mode) => ({
+            label: t(`menu.edit.${mode}`),
+            disabled: !canBooleanSelection(editor),
+            run: () => void booleanSelection(editor, mode),
+          })),
         ]
       case 'view':
         return [
