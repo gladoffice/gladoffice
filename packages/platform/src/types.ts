@@ -191,7 +191,8 @@ export interface SaveFormat {
   /** extensions without the dot; the first names the saved file */
   extensions: string[]
   mimeType: string
-  /** what the chooser says before saving: macros removed, formatting lost, converted */
+  /** what the chooser says before saving: macros removed, quality or formatting lost (by the
+   * MIME type's family: picture, sound, video, else a document's text), converted */
   notice?: 'macros' | 'lossy' | 'converter'
 }
 

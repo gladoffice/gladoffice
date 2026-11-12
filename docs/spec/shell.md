@@ -1665,8 +1665,11 @@ never shows a download bar`.
   current format (the one the editor's title names, else the tab's file's: an editor
   that opened a file as a new copy in another format, such as Sheets' `.xlsx` copy of
   an `.xlsb`, edits that copy), and the selected type's caution (macros removed, formatting lost,
-  converted). The chosen format travels in the capture request (`serialize.format`,
-  `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
+  converted). A lossy type's caution names what it loses by the type's MIME family: a
+  picture's quality (`image/*`), a sound's (`audio/*`), a video's picture and sound
+  (`video/*`), else a document's formatting. Acceptance: `a lossy type's notice names what
+it loses: text, picture, sound or video`. The chosen format travels in the capture
+  request (`serialize.format`, `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
   that format's extensions, and a picked name with another extension is rejected
   before anything is written (`SaveOptions.extensions`). A save in another format
   than the tab's reopens the tab on the saved file in the same place

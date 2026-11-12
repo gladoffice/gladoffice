@@ -109,6 +109,9 @@ export const en = {
     'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.',
   saveFormatNoticeConverter:
     'The document converter writes this format. Some formatting may change.',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'Word Document (.docx)',
   saveFormat_docm: 'Word Macro-Enabled Document (.docm)',
   saveFormat_dotx: 'Word Template (.dotx)',
@@ -151,6 +154,7 @@ export const en = {
   saveFormat_mp3: 'MP3 Audio (.mp3)',
   saveFormat_m4a: 'M4A Audio, AAC (.m4a)',
   saveFormat_flac: 'FLAC Audio, Lossless (.flac)',
+  saveFormat_flac24: 'FLAC Audio, 24-bit (.flac)',
   saveFormat_ogg: 'Ogg Opus Audio (.ogg)',
   aiDialogTitle: 'AI with your own key',
   closeAiSettings: 'Close AI settings',

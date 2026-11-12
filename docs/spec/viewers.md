@@ -60,8 +60,9 @@ gets the tab's failure panel with a plain reason ("This book is protected (DRM) 
 be opened", "RAR archives are not supported").
 
 `.zip` stays out of the PWA manifest's file handlers and out of `binaryExtensions`' reach
-only through the table above: an OOXML file, an EPUB or a CBZ is never routed to the
-archive viewer, because routing is by extension.
+only through the table above: an OOXML file, an EPUB, an FBZ (a zipped FB2, type
+`application/x-zip-compressed-fb2`, in the manifest's file handlers like the other e-book
+types) or a CBZ is never routed to the archive viewer, because routing is by extension.
 
 Each kind's name (`label_<kind>`), tile glyph and New link are the shell's. Each viewer
 has its own soft kind colour (owner decision, 2026-11-12, replacing the neutral chrome of
@@ -155,6 +156,9 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
   `saveFormat_<kind>_<id>` comes first (the Video viewer's `gif` is `saveFormat_video_gif`,
   an animated GIF, not Picture's layered one), and an id without a label shows its extension
   (`apps/web/tests/components/save-format-labels.test.ts`).
+  A converter's `notice` is the shared one: the Video viewer's WebM and MP4 are `lossy`
+  and say some picture and sound quality is lost, its GIF says some picture quality is
+  lost (shell.md, Save as type); the other viewers' conversions carry no notice.
 - The shell's "reopen on the saved file after a cross-format Save As" does not apply to a
   kind with `viewer: true`: the converted file is written like a cross-format Save As, the
   shell's notice says where, and the tab stays on the original. Save (Ctrl+S) in a viewer
@@ -171,7 +175,7 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
 Acceptance:
 
 - `each viewer's extensions route to its kind` (`apps/web/tests/file-kind.test.ts`)
-- `an OOXML, EPUB or CBZ file is never routed to the archive viewer` (same file)
+- `an OOXML, EPUB, FBZ or CBZ file is never routed to the archive viewer` (same file)
 - `Home shows Audio and one Other viewers card after Picture` (`apps/web/tests/components/home.test.ts`)
 - `the Other viewers card is a link to the viewers page and has no format bubbles` (same file)
 - `the Other viewers page lists the eight viewers with their names and extensions`

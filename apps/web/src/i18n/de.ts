@@ -114,6 +114,9 @@ export default {
     'Dieses Format behält nur den Text und die Grundstruktur. Andere Formatierungen, das Layout und einige Objekte gehen verloren.',
   saveFormatNoticeConverter:
     'Der Dokumentkonverter schreibt dieses Format. Einige Formatierungen können sich ändern.',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'Word-Dokument (.docx)',
   saveFormat_docm: 'Word-Dokument mit Makros (.docm)',
   saveFormat_dotx: 'Word-Vorlage (.dotx)',
@@ -156,6 +159,7 @@ export default {
   saveFormat_mp3: 'MP3-Audio (.mp3)',
   saveFormat_m4a: 'M4A-Audio, AAC (.m4a)',
   saveFormat_flac: 'FLAC-Audio, verlustfrei (.flac)',
+  saveFormat_flac24: 'FLAC Audio, 24-bit (.flac)',
   saveFormat_ogg: 'Ogg-Opus-Audio (.ogg)',
   aiDialogTitle: 'KI mit Ihrem eigenen Schlüssel',
   closeAiSettings: 'KI-Einstellungen schließen',

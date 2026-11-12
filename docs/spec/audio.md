@@ -33,7 +33,8 @@ hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on
   saves as 24), read from the file's own header (FLAC STREAMINFO, the WAV `fmt `
   chunk), since the browser's decoder gives floats whatever the depth; WAV and FLAC are
   written at that depth. A `.opus` file saves back in place as `.opus` (Ogg Opus, its
-  name kept).
+  name kept), so only AAC is open-only in `apps/web/src/file-kind.ts` and the Audio card's
+  bubble lists `.opus`.
 - A codec the editor cannot write inside a container it does write (Ogg Vorbis, FLAC
   or Speex in Ogg; ALAC, FLAC or Opus in M4A; told from the Ogg identification header or
   the MP4 sample entry) is never rewritten in place silently: **Save** on such a file is
@@ -48,8 +49,9 @@ hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on
   preselects it), MP3 (`mp3`: the rusty_mp3 WASM, Apache-2.0, loaded on Save
   As MP3; never an LGPL one), M4A/AAC (`m4a`) and OGG/Opus (`ogg`) where the browser
   encodes them (WebCodecs `AudioEncoder` with our own small MP4 writer and the Ogg
-  muxer; a format the browser cannot encode is not listed). The MP3, Opus and Ogg code is
-  shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
+  muxer; a format the browser cannot encode is not listed). MP3, M4A and OGG are `lossy`:
+  the chooser says some sound quality is lost (shell.md, Save as type). The MP3, Opus and
+  Ogg code is shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
   encode in a Worker.
 - A new document is empty stereo at 48 kHz, named "Untitled audio" (`untitled_audio`),
   and saves as WAV.

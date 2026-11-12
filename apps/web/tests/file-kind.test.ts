@@ -161,7 +161,7 @@ describe('Home categories', () => {
       web: '.glad',
       music: '.musicxml .gladmusic .mid .mxl .abc',
       picture: '.png .jpg .webp .gif .avif .tif .psd .bmp .ico .tga',
-      audio: '.mp3 .wav .m4a .flac .ogg',
+      audio: '.mp3 .wav .m4a .flac .ogg .opus',
     })
     expect(lists.code).toMatch(/^\.md \.txt \.html /)
     // a format on a card is one the app opens: from that card's editor, or a design
@@ -370,7 +370,7 @@ it('music kinds route notation files and keep generic XML as text', () => {
 
 describe('viewers (docs/spec/viewers.md, Shell)', () => {
   const table: Record<string, string[]> = {
-    ebook: ['epub', 'mobi', 'azw3', 'azw', 'fb2', 'cbz'],
+    ebook: ['epub', 'mobi', 'azw3', 'azw', 'fb2', 'fbz', 'cbz'],
     archive: ['zip', '7z', 'tar', 'gz', 'tgz'],
     font: ['ttf', 'otf', 'woff', 'woff2'],
     email: ['eml', 'msg'],
@@ -394,6 +394,7 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
     expect(fileKind('backup.tar.gz')).toBe('archive')
     for (const [mime, kind] of [
       ['application/epub+zip', 'ebook'],
+      ['application/x-zip-compressed-fb2', 'ebook'],
       ['application/zip', 'archive'],
       ['application/x-7z-compressed', 'archive'],
       ['font/woff2', 'font'],
@@ -416,6 +417,9 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
       expect(fileKind(`song.${extension}`), extension).toBe('audio')
     expect(editors.audio.viewer).toBeUndefined()
     expect(editors.audio.saves).toBe('wav')
+    // Ogg Opus is written back (the `ogg` Save As type has the .opus extension); AAC is not
+    expect(editors.audio.openOnly).toEqual(['aac'])
+    expect(homeCategories.find((card) => card.id === 'audio')?.opensAndSaves).toContain('.opus')
     // never on a Home card's start bubble (an editor may still export one: Slides' .mp4)
     for (const extensions of Object.values(table))
       for (const extension of extensions)
@@ -426,13 +430,14 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
       expect(kindForFile({ name, mimeType: '', bytes: sample }), name).toBeUndefined()
   })
 
-  it('an OOXML, EPUB or CBZ file is never routed to the archive viewer', () => {
+  it('an OOXML, EPUB, FBZ or CBZ file is never routed to the archive viewer', () => {
     const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04])
     for (const [name, kind] of [
       ['report.docx', 'docs'],
       ['budget.xlsx', 'sheets'],
       ['talk.pptx', 'slides'],
       ['book.epub', 'ebook'],
+      ['book.fbz', 'ebook'],
       ['comic.cbz', 'ebook'],
       ['letter.odt', 'docs'],
     ])

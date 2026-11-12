@@ -113,6 +113,9 @@ export default {
     'Deze indeling bewaart alleen de tekst en de basisstructuur. Overige opmaak, lay-out en sommige objecten gaan verloren.',
   saveFormatNoticeConverter:
     'De documentconverter schrijft deze indeling. Een deel van de opmaak kan veranderen.',
+  saveFormatNoticeLossyPicture: 'Some picture quality is lost in this format.',
+  saveFormatNoticeLossySound: 'Some sound quality is lost in this format.',
+  saveFormatNoticeLossyVideo: 'Some picture and sound quality is lost in this format.',
   saveFormat_docx: 'Word-document (.docx)',
   saveFormat_docm: 'Word-document met macro’s (.docm)',
   saveFormat_dotx: 'Word-sjabloon (.dotx)',
@@ -155,6 +158,7 @@ export default {
   saveFormat_mp3: 'MP3-audio (.mp3)',
   saveFormat_m4a: 'M4A-audio, AAC (.m4a)',
   saveFormat_flac: 'FLAC-audio, verliesvrij (.flac)',
+  saveFormat_flac24: 'FLAC Audio, 24-bit (.flac)',
   saveFormat_ogg: 'Ogg Opus-audio (.ogg)',
   aiDialogTitle: 'AI met je eigen sleutel',
   closeAiSettings: 'AI-instellingen sluiten',
