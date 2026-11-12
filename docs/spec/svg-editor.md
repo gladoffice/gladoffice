@@ -11,7 +11,7 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   is an archive and is never merged: `apps/svg` was copied from it on 2026-11-12 and the
   shell integration was redone on today's shell.
 - **Package:** `apps/svg`, `@gladoffice/svg`, Apache-2.0, Svelte 5 runes. A page editor like Code
-  & Text, Music and Picture: one mount per tab in the shell page, no iframe
+  & Text, Music and Image: one mount per tab in the shell page, no iframe
   (architecture.md, editor contract). Skeletal animation is in
   [svg-bones.md](svg-bones.md).
 
@@ -22,12 +22,12 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   a new file is `Untitled.svg`, a blank 800 × 600 artboard.
 - **Home:** an SVG card with the `.svg` tag and the export bubble
   `.png .json .mp4 .webm .gif` (shell.md, Format bubbles; owner decision,
-  2026-11-12), placed after Picture (before Audio) in the create cards and wherever the kinds are listed in that order (New menu, new-file links
-  `/new/svg` with the aliases `svg`, `vector`, `drawing`). It follows whatever the Picture
+  2026-11-12), placed after Image (before Audio) in the create cards and wherever the kinds are listed in that order (New menu, new-file links
+  `/new/svg` with the aliases `svg`, `vector`, `drawing`). It follows whatever the Image
   card does on narrow screens.
 - **Editor choice:** `.svg` is a three-editor format (`editorChoices`, id `svg`):
   **Code & Text** stays the default (source with a preview), then **SVG** (edit as a
-  drawing), then **Picture** (rasterised). File › Open with and Home's recent files offer
+  drawing), then **Image** (rasterised). File › Open with and Home's recent files offer
   the three, and the choice is remembered per format (`gladoffice-svg-editor`), like
   Markdown and CSV. `image/svg+xml` files without a `.svg` name follow the same choice
   (`fileKind` maps the type to Code & Text, the default). No strip
@@ -49,7 +49,7 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
 
 - **Lazy:** the editor is a lazy chunk (`pageEditors.svg`, `editorSources.svg`); nothing of
   it enters the shell's initial JS (`tools/check-web-build.mjs`). It is not in the idle
-  prefetch of the main editors; it is prefetched like Picture (when used before, or on
+  prefetch of the main editors; it is prefetched like Image (when used before, or on
   intent). First-open request budget `FIRST_OPEN_REQUESTS.svg`: 14 (measured 13 on
   2026-11-12, plus one). Exporters (Lottie, animated SVG, PNG, video, GIF, frame
   sequence), the Lottie importer, the export dialog, the easing editor and the shortcuts
@@ -176,12 +176,12 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
 ## Look
 
 - Chrome colours come from `packages/ui/src/tokens.css` and follow the theme live; the
-  editor's accent is the SVG kind colour (`--kind-svg-accent*`), as Picture uses its own.
+  editor's accent is the SVG kind colour (`--kind-svg-accent*`), as Image uses its own.
   Bar heights, control sizes, radii and type sizes are the suite's shared tokens. All
   editor CSS is scoped to the editor's root and never overrides suite tokens. Artwork, the
   artboard and exports are document content and are the same in both themes.
 - **File row:** the shared File button and Quick access (Save, Undo, Redo, and the
-  editor's own entries) above the editor, exactly as in Picture and Code & Text
+  editor's own entries) above the editor, exactly as in Image and Code & Text
   (shell.md, Shared editor File menu). The editor draws no title bar, File menu, theme
   switch or language picker of its own.
 - **Disabled look:** a control that cannot act now is `disabled` (or `aria-disabled`) and

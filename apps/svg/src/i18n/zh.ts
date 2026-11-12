@@ -142,7 +142,7 @@ export default {
   'props.type.polygon': '多边形',
   'props.type.path': '路径',
   'props.type.text': '文本',
-  'props.type.image': '图像',
+  'props.type.image': '图片',
   'props.type.foreign': '外部元素',
   'props.foreign': '外部',
   'props.foreign.tag': '标签',
