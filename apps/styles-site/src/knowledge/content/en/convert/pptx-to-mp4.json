@@ -115,7 +115,7 @@
   "faq": [
     {
       "q": "Does the video include my narration or the deck's music?",
-      "a": "Not yet. The export writes picture only, with no audio track.",
+      "a": "Not yet. The export writes image only, with no audio track.",
       "src": [
         "docs/spec/editors.md › Video and animated GIF export (No sound in this step)"
       ]

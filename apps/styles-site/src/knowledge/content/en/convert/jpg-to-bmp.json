@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "text": "Press **Open Image** on this page. A new, blank image opens.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)"
@@ -22,7 +22,7 @@
     },
     {
       "title": "Open the JPG",
-      "text": "Choose File › Open… and pick the `.jpg` or `.jpeg` file. If the device has a small screen, choose Image › Image size… to make the picture fit it.",
+      "text": "Choose File › Open… and pick the `.jpg` or `.jpeg` file. If the device has a small screen, choose Image › Image size… to make the image fit it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts open",
         "apps/web/src/file-kind.ts picture (jpg, jpeg)",
@@ -32,7 +32,7 @@
     },
     {
       "title": "Save as BMP",
-      "text": "Choose File › Save As…, pick **BMP Picture (.bmp)** under **Save as type**, and choose where to save it. The JPG is not changed.",
+      "text": "Choose File › Save As…, pick **BMP Image (.bmp)** under **Save as type**, and choose where to save it. The JPG is not changed.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_bmp",
@@ -100,7 +100,7 @@
     },
     {
       "q": "Why is the BMP so large?",
-      "a": "A BMP stores every pixel without compression, 4 bytes each. A JPG compresses a photo to a small part of that. Make the picture smaller first with Image › Image size… if the file is too large.",
+      "a": "A BMP stores every pixel without compression, 4 bytes each. A JPG compresses a photo to a small part of that. Make the image smaller first with Image › Image size… if the file is too large.",
       "src": [
         "packages/picture-editor/src/formats/bmp.ts encodeBmp",
         "packages/picture-editor/src/packs/size.ts"

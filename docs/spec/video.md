@@ -121,7 +121,7 @@ automatic step in a video`.
   (`action_movie`), description "Animated videos with a timeline and sound"
   (`description_movie`), a new one "Untitled video" (`untitled_movie`). A design tab
   holding a video shows Video's tile (`tileKind` gives `movie`), as a deck shows Slides'.
-- **Kind colour** (proposed, for the owner to confirm; recorded in shell.md, Kind
+- **Kind colour** (owner decision, 2026-11-12, Beta palette; recorded in shell.md, Kind
   colours): indigo, the saturated sibling of the viewers' soft indigo video tile
   (`#BCBDF3`). Base `#4F52E5`, light accent `#4347D9` (white text 6.68:1; as text on
   `#F6F7F9` 6.24:1), light hover `#3337B8`, dark accent `#9FA5FF` (`#18191D` text 7.78:1),

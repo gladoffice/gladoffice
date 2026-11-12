@@ -202,7 +202,7 @@ export default {
   Website: 'เว็บไซต์',
   App: 'แอป',
   Pages: 'หน้า',
-  'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
+  'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
     'ไฟล์ zip ที่มีไฟล์ HTML รูปภาพ design token และ README — เปิด index.html หรือส่งต่อให้นักพัฒนาหรือ AI เอเจนต์เพื่อสร้างต่อได้',
   Quality: 'คุณภาพ',
   'Transparent background': 'พื้นหลังโปร่งใส',
@@ -454,7 +454,7 @@ export default {
   'Zoom level': 'ระดับการซูม',
   'Fit width': 'พอดีความกว้าง',
   'Could not load template': 'ไม่สามารถโหลดเทมเพลตได้',
-  'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
+  'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'ดาวน์โหลดรูปภาพไม่ได้ {count} รูป ตรวจสอบการเชื่อมต่อแล้วเปิดแม่แบบอีกครั้ง',
   '{count} pages': '{count} หน้า',
   'No templates available.': 'ไม่มีเทมเพลตให้ใช้',
@@ -475,7 +475,7 @@ export default {
   'Add a supporting line of body text': 'เพิ่มข้อความเนื้อหาประกอบหนึ่งบรรทัด',
   'Font combinations': 'ชุดฟอนต์',
   'Could not import {name}': 'ไม่สามารถนำเข้า {name} ได้',
-  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
+  'Some parts of {name} could not be imported.': 'ไม่สามารถนำเข้าบางส่วนของ {name} ได้',
   Uploads: 'อัปโหลด',
   'Upload images': 'อัปโหลดรูปภาพ',
   'or drop files here': 'หรือวางไฟล์ที่นี่',
@@ -735,7 +735,7 @@ export default {
   'Click to add title': 'คลิกเพื่อเพิ่มชื่อเรื่อง',
   'Click to add subtitle': 'คลิกเพื่อเพิ่มชื่อเรื่องรอง',
   'Click to add text': 'คลิกเพื่อเพิ่มข้อความ',
-  'Paste as picture': 'วางเป็นรูปภาพ',
+  'Paste as image': 'วางเป็นรูปภาพ',
   'Slide Sorter': 'ตัวเรียงลำดับสไลด์',
   Normal: 'ปกติ',
   'Chart styles': 'ลักษณะแผนภูมิ',
@@ -850,17 +850,16 @@ export default {
     'หากต้องการบันทึก PDF ที่มีข้อความจริง ให้เลือก “บันทึกเป็น PDF” เป็นเครื่องพิมพ์',
   // ── format background
   'Format background': 'จัดรูปแบบพื้นหลัง',
-  Picture: 'รูปภาพ',
-  'Insert picture': 'แทรกรูปภาพ',
-  'Remove picture': 'ลบรูปภาพ',
-  'Background picture': 'รูปภาพพื้นหลัง',
+  'Insert image': 'แทรกรูปภาพ',
+  'Remove image': 'ลบรูปภาพ',
+  'Background image': 'รูปภาพพื้นหลัง',
   Stretch: 'ยืด',
   Tile: 'เรียงต่อกัน',
   Transparency: 'ความโปร่งใส',
   'Hide background graphics': 'ซ่อนกราฟิกพื้นหลัง',
   'Reset background': 'รีเซ็ตพื้นหลัง',
   'Background applied to all pages': 'ใช้พื้นหลังกับทุกหน้าแล้ว',
-  'That file is not a picture': 'ไฟล์นั้นไม่ใช่รูปภาพ',
+  'That file is not an image': 'ไฟล์นั้นไม่ใช่รูปภาพ',
   // ── paragraph
   'Decrease list level': 'ลดระดับรายการ',
   'Increase list level': 'เพิ่มระดับรายการ',
@@ -895,7 +894,7 @@ export default {
   'Resume timer': 'เดินตัวจับเวลาต่อ',
   Time: 'เวลา',
   // ── context menus
-  'Save as picture…': 'บันทึกเป็นรูปภาพ…',
+  'Save as image…': 'บันทึกเป็นรูปภาพ…',
   'Press {key} to paste': 'กด {key} เพื่อวาง',
   // ── slide master
   'Slide Master': 'ต้นแบบสไลด์',
@@ -1087,7 +1086,7 @@ export default {
   Recording: 'กำลังบันทึก',
   'Stop recording': 'หยุดบันทึก',
   'Remove background': 'เอาพื้นหลังออก',
-  'Edit picture': 'แก้ไขรูปภาพ',
+  'Edit image': 'แก้ไขรูปภาพ',
   SmartArt: 'SmartArt',
   'Vertical List': 'รายการแนวตั้ง',
   'Basic Process': 'กระบวนการพื้นฐาน',
@@ -1134,7 +1133,7 @@ export default {
   'By paragraph': 'ตามย่อหน้า',
   'Paste: keep source formatting': 'วาง: คงการจัดรูปแบบต้นฉบับ',
   'Format background…': 'จัดรูปแบบพื้นหลัง…',
-  'Change background picture…': 'เปลี่ยนรูปภาพพื้นหลัง…',
+  'Change background image…': 'เปลี่ยนรูปภาพพื้นหลัง…',
   'Text box options': 'ตัวเลือกกล่องข้อความ',
   Autofit: 'ปรับพอดีอัตโนมัติ',
   'Do not Autofit': 'ไม่ปรับพอดีอัตโนมัติ',
@@ -1191,7 +1190,7 @@ export default {
   'Dark variation': 'รูปแบบมืด',
   down: 'ลง',
   up: 'ขึ้น',
-  'Picture or texture fill': 'การเติมด้วยรูปภาพหรือพื้นผิว',
+  'Image or texture fill': 'การเติมด้วยรูปภาพหรือพื้นผิว',
   'Shape styles': 'ลักษณะรูปร่าง',
   'Colored outline': 'เส้นขอบสี',
   'Colored fill': 'การเติมสี',
@@ -1482,7 +1481,7 @@ export default {
   // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
     'ส่งออกแล้ว ฟอนต์ไม่ได้ฝังไว้ อุปกรณ์อื่นจึงอาจแสดงฟอนต์อื่น: {fonts}',
-  'Exported. Text in {fonts} is part of the page picture, not selectable text':
+  'Exported. Text in {fonts} is part of the page image, not selectable text':
     'ส่งออกแล้ว ข้อความในฟอนต์ {fonts} เป็นส่วนหนึ่งของภาพหน้า ไม่ใช่ข้อความที่เลือกได้',
   // ── opening .ppt and .odp through the office converter
   'Downloading the presentation converter… {percent}': 'กำลังดาวน์โหลดตัวแปลงงานนำเสนอ… {percent}',
@@ -1497,15 +1496,15 @@ export default {
   'Use the template’s sample content': 'ใช้เนื้อหาตัวอย่างของเทมเพลต',
   'Replaces every slide': 'แทนที่ทุกสไลด์',
   'Template applied. Moved to the notes: {count}.': 'ใช้เทมเพลตแล้ว ย้ายไปยังบันทึกย่อ: {count}',
-  'Template applied. Pictures or objects with no frame, kept at their size: {count}.':
+  'Template applied. Images or objects with no frame, kept at their size: {count}.':
     'ใช้เทมเพลตแล้ว รูปภาพหรือวัตถุที่ไม่มีกรอบ คงขนาดเดิมไว้: {count}',
-  'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Moved to the notes: {notes}. Images or objects kept at their size: {placed}.':
     'ใช้เทมเพลตแล้ว ย้ายไปยังบันทึกย่อ: {notes} รูปภาพหรือวัตถุที่คงขนาดเดิมไว้: {placed}',
   'Apply to every page': 'ใช้กับทุกหน้า',
   'Apply to this page': 'ใช้กับหน้านี้',
   'Template applied. Text with no place in it is on new pages: {count}.':
     'ใช้เทมเพลตแล้ว ข้อความที่ไม่มีที่วางในเทมเพลตอยู่ในหน้าใหม่: {count}',
-  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+  'Template applied. Text with no place in it is on new pages: {pages}. Images or objects kept at their size: {placed}.':
     'ใช้เทมเพลตแล้ว ข้อความที่ไม่มีที่วางในเทมเพลตอยู่ในหน้าใหม่: {pages} รูปภาพหรือวัตถุที่คงขนาดเดิมไว้: {placed}',
   // ── theme colours in the colour picker
   'Theme colors': 'สีของชุดรูปแบบ',
@@ -1597,8 +1596,8 @@ export default {
   'Styles for you': 'สไตล์สำหรับคุณ',
   'Which do you like more?': 'คุณชอบรูปไหนมากกว่า?',
   'Round {n}': 'รอบที่ {n}',
-  'The first picture': 'รูปแรก',
-  'The second picture': 'รูปที่สอง',
+  'The first image': 'ภาพแรก',
+  'The second image': 'ภาพที่สอง',
   'Start again': 'เริ่มใหม่',
   'Back to the template’s design': 'กลับไปใช้ดีไซน์เดิมของเทมเพลต',
   'Another template’s layout; your content stays.':
@@ -1608,7 +1607,7 @@ export default {
   'The design could not be changed.': 'เปลี่ยนดีไซน์ไม่ได้',
   'Reset design': 'รีเซ็ตดีไซน์',
   Suggested: 'แนะนำ',
-  'Suggested pictures could not be loaded.': 'โหลดรูปภาพแนะนำไม่ได้',
+  'Suggested images could not be loaded.': 'โหลดรูปภาพแนะนำไม่ได้',
   Looks: 'ลักษณะดีไซน์',
   'Search looks': 'ค้นหาลักษณะดีไซน์',
   'Loading looks…': 'กำลังโหลดลักษณะดีไซน์…',
@@ -1807,7 +1806,7 @@ export default {
   'Drawings per second': 'ภาพวาดต่อวินาที',
   Drawings: 'จำนวนภาพวาด',
   'Ken Burns': 'Ken Burns',
-  'Slowly pushes in and pans across a picture.': 'ค่อยๆ ซูมเข้าและแพนไปบนรูปภาพ',
+  'Slowly pushes in and pans across an image.': 'ค่อยๆ ซูมเข้าและแพนไปบนรูปภาพ',
   Falling: 'ร่วงหล่น',
   'Snow, petals, leaves or bubbles drift across it.':
     'หิมะ กลีบดอกไม้ ใบไม้ หรือฟองสบู่ลอยผ่านวัตถุ',
@@ -1872,7 +1871,7 @@ export default {
   'Grid columns': 'คอลัมน์ตาราง',
   'Its columns rise into place one after another.': 'คอลัมน์ลอยขึ้นเข้าที่ทีละคอลัมน์',
   Parts: 'ส่วนย่อย',
-  'The parts of a picture or group appear one by one.':
+  'The parts of an image or group appear one by one.':
     'ส่วนต่างๆ ของรูปภาพหรือกลุ่มปรากฏขึ้นทีละส่วน',
   'Each part': 'แต่ละส่วน',
   Fan: 'พัด',
@@ -1920,7 +1919,7 @@ export default {
   Speed: 'ความเร็ว',
   Gap: 'ระยะห่าง',
   'Deep fry': 'ดีปฟราย',
-  'Colors pulse and the picture jitters.': 'สีเต้นเป็นจังหวะและภาพสั่นกระตุก',
+  'Colors pulse and the image jitters.': 'สีเต้นเป็นจังหวะและภาพสั่นกระตุก',
   Blink: 'กะพริบ',
   'Blinks on and off, as on old web pages.': 'กะพริบติดดับเหมือนหน้าเว็บสมัยก่อน',
   Rate: 'อัตรา',
@@ -1951,7 +1950,7 @@ export default {
   'Rises and casts a deeper shadow under the pointer.':
     'ลอยขึ้นและทอดเงาเข้มขึ้นเมื่อตัวชี้เมาส์อยู่เหนือวัตถุ',
   'Zoom in frame': 'ซูมในกรอบ',
-  'The picture grows a little inside its frame.': 'รูปภาพขยายเล็กน้อยภายในกรอบ',
+  'The image grows a little inside its frame.': 'รูปภาพขยายเล็กน้อยภายในกรอบ',
   Fill: 'เติม',
   'Fills with color from the side the pointer comes in.': 'เติมสีจากด้านที่ตัวชี้เมาส์เข้ามา',
   'An underline draws under a link.': 'เส้นใต้ถูกวาดใต้ลิงก์',
@@ -1968,7 +1967,7 @@ export default {
   'Pull out': 'ถอยออก',
   'The camera starts close and pulls back.': 'กล้องเริ่มจากใกล้แล้วถอยออก',
   '2.5D parallax': 'พารัลแลกซ์ 2.5D',
-  'Only the pictures move, cut-outs apart from their ground.':
+  'Only the images move, cut-outs apart from their ground.':
     'เฉพาะรูปภาพที่เคลื่อนไหว ภาพตัดแยกออกจากพื้นหลัง',
   'The new page fades in.': 'หน้าใหม่ค่อยๆ ปรากฏ',
   'The new page pushes the old one off.': 'หน้าใหม่ผลักหน้าเก่าออกไป',
@@ -2147,7 +2146,7 @@ export default {
   'Appears row by row, as if woven.': 'ปรากฏทีละแถว เหมือนถูกทอ',
   'Row height': 'ความสูงแถว',
   'Slides in leaning, then kicks level.': 'เลื่อนเข้ามาในท่าเอียง แล้วดีดตัวตรง',
-  'A divider sweeps across to show the picture after.': 'เส้นแบ่งกวาดผ่านเพื่อเผยภาพหลัง',
+  'A divider sweeps across to show the image after.': 'เส้นแบ่งกวาดผ่านเพื่อเผยภาพหลัง',
   'Stops at': 'หยุดที่',
   'Handle color': 'สีของที่จับ',
   'Swings from its pivot and slowly comes to rest.': 'แกว่งจากจุดหมุนแล้วค่อยๆ หยุดนิ่ง',
@@ -2270,7 +2269,7 @@ export default {
   'Sprayed on, as with a spray can.': 'พ่นเข้ามาเหมือนใช้กระป๋องสเปรย์',
   Stencil: 'สเตนซิล',
   'Pixel resolve': 'พิกเซลคมชัด',
-  'Blocky pixels halve in size until the picture is sharp.':
+  'Blocky pixels halve in size until the image is sharp.':
     'พิกเซลเป็นบล็อกเล็กลงครึ่งหนึ่งทีละขั้นจนภาพคมชัด',
   'Start block': 'ขนาดบล็อกเริ่มต้น',
   Steps: 'จำนวนขั้น',
@@ -2287,7 +2286,7 @@ export default {
   'Split color slices jump, then lock in place.': 'แถบสีที่แยกออกกระโดดไปมา แล้วล็อกเข้าที่',
   Slices: 'จำนวนแถบ',
   'CRT on': 'เปิดจอ CRT',
-  'Switches on like an old screen: a line opens to the picture.':
+  'Switches on like an old screen: a line opens to the image.':
     'เปิดเหมือนจอรุ่นเก่า: เส้นหนึ่งเส้นเปิดออกเป็นภาพ',
   Scanlines: 'เส้นสแกน',
   'Smear in': 'ลากเข้า',
@@ -2399,7 +2398,7 @@ export default {
   Original: 'ต้นฉบับ',
   'Focal point': 'จุดโฟกัส',
   'Set focal point': 'กำหนดจุดโฟกัส',
-  'Click the picture where its subject is': 'คลิกตรงจุดที่เป็นตัวแบบหลักในภาพ',
+  'Click the image where its subject is': 'คลิกตรงจุดที่เป็นตัวแบบหลักในภาพ',
   'Sticky call to action': 'ตรึงปุ่มกระตุ้นการดำเนินการ',
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'แล็ปท็อป',
@@ -2459,18 +2458,18 @@ export default {
   'Send to AI': 'ส่งไปยัง AI',
   'Sent. Ask {name} to check your annotations.':
     'ส่งแล้ว บอกให้ {name} ตรวจดูเครื่องหมายและหมายเหตุของคุณ',
-  'The annotated picture could not be made. Try again.':
+  'The annotated image could not be made. Try again.':
     'สร้างรูปภาพพร้อมเครื่องหมายและหมายเหตุไม่ได้ ลองอีกครั้ง',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'คำอธิบายประกอบในหน้า {page}: เครื่องหมาย {marks}, หมุด {pins}',
   'Too many marks to send. Remove some and try again.':
     'มีเครื่องหมายมากเกินกว่าจะส่งได้ ลบบางส่วนแล้วลองอีกครั้ง',
-  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+  'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
     'โมเดลในการตั้งค่า AI ของคุณอ่านรูปภาพไม่ได้: จะได้รับเครื่องหมายและบันทึกของคุณเป็นข้อความเท่านั้น',
   'Measured text': 'วัดขนาดข้อความแล้ว',
-  'Found {count} pictures': 'พบ {count} ภาพ',
-  'Replaced a picture': 'แทนที่ภาพแล้ว',
-  'Click the picture where its subject is, or move the point with the arrow keys and press Enter':
+  'Found {count} images': 'พบ {count} ภาพ',
+  'Replaced an image': 'แทนที่ภาพแล้ว',
+  'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'คลิกตรงจุดที่เป็นตัวแบบหลักในภาพ หรือเลื่อนจุดด้วยปุ่มลูกศรแล้วกด Enter',
   'Copy error details': 'คัดลอกรายละเอียดข้อผิดพลาด',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
@@ -2516,7 +2515,7 @@ export default {
   'Slides with their notes': 'สไลด์พร้อมบันทึกย่อ',
   Word: 'Word',
   'Editable document (.docx)': 'เอกสารที่แก้ไขได้ (.docx)',
-  'Edit picture in a new tab': 'แก้ไขรูปภาพในแท็บใหม่',
+  'Edit image in a new tab': 'แก้ไขรูปภาพในแท็บใหม่',
   'Edit in the Music editor': 'แก้ไขในโปรแกรมแก้ไขดนตรี',
   // ── 3D models (English until translated)
   '3D models': 'โมเดล 3D',

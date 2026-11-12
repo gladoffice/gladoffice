@@ -28,7 +28,7 @@
     },
     {
       "label": "Kind of file",
-      "value": "Raster picture, usually uncompressed",
+      "value": "Raster image, usually uncompressed",
       "src": [
         "general: BITMAPFILEHEADER and BITMAPINFOHEADER, Microsoft documentation"
       ]
@@ -46,7 +46,7 @@
       "h2": "What a BMP file is",
       "paragraphs": [
         "A BMP starts with a short file header and an information header that give the size and the number of bits a pixel, followed by the pixel rows, usually from the bottom up. Pixels can use 1, 4 or 8 bits with a colour table, or 16, 24 or 32 bits of direct colour. Simple run-length compression exists but is rarely used.",
-        "Because nothing is compressed, a 1920 × 1080 px BMP at 24 bits is about 6 MB, where the same picture as PNG is usually far smaller. BMP is still produced by some older Windows programs, scanners and machines."
+        "Because nothing is compressed, a 1920 × 1080 px BMP at 24 bits is about 6 MB, where the same image as PNG is usually far smaller. BMP is still produced by some older Windows programs, scanners and machines."
       ],
       "src": [
         "general: BMP file structure, Microsoft documentation",
@@ -56,7 +56,7 @@
     {
       "h2": "What the Image app does with BMP",
       "paragraphs": [
-        "The Image app opens BMP with the browser's own decoder, which every current browser has, and you can edit it like any other picture. Save writes a BMP again, and File › Save As offers **BMP Picture (.bmp)** for any picture: see [PNG to BMP](convert/png-to-bmp) and [JPG to BMP](convert/jpg-to-bmp).",
+        "The Image app opens BMP with the browser's own decoder, which every current browser has, and you can edit it like any other image. Save writes a BMP again, and File › Save As offers **BMP Image (.bmp)** for any image: see [PNG to BMP](convert/png-to-bmp) and [JPG to BMP](convert/jpg-to-bmp).",
         "The BMP the Image app writes is 32-bit with an alpha channel and uncompressed, so it keeps transparency and every pixel but is large. Save as PNG for the same pixels in a much smaller file."
       ],
       "src": [
@@ -123,7 +123,7 @@
   "faq": [
     {
       "q": "Can I save a BMP as a BMP again?",
-      "a": "Yes. File › Save writes a 32-bit uncompressed BMP. Choose File › Save As and **PNG Picture (.png)** for a much smaller file with the same pixels.",
+      "a": "Yes. File › Save writes a 32-bit uncompressed BMP. Choose File › Save As and **PNG Image (.png)** for a much smaller file with the same pixels.",
       "src": [
         "packages/picture-editor/src/shell.svelte.ts SAVES typeFor",
         "packages/picture-editor/src/formats/bmp.ts encodeBmp",
@@ -140,14 +140,14 @@
     },
     {
       "q": "Why are BMP files so large?",
-      "a": "Most BMP files store every pixel without compression: three or four bytes a pixel. PNG and JPG compress the same picture.",
+      "a": "Most BMP files store every pixel without compression: three or four bytes a pixel. PNG and JPG compress the same image.",
       "src": [
         "general: BMP file structure, Microsoft documentation"
       ]
     },
     {
       "q": "Is my original BMP changed when I save?",
-      "a": "File › Save writes the changed picture back as a BMP. File › Save As with another format, such as PNG, writes a new file and leaves the BMP as it was.",
+      "a": "File › Save writes the changed image back as a BMP. File › Save As with another format, such as PNG, writes a new file and leaves the BMP as it was.",
       "src": [
         "packages/picture-editor/src/shell.svelte.ts SAVES typeFor",
         "docs/spec/shell.md › Files, Save as type"

@@ -1,8 +1,8 @@
 {
   "title": "Convert BMP to PDF free, in your browser, no upload | GladOffice",
-  "description": "Turn BMP bitmaps from Paint, old scanners or Windows tools into a PDF on your own device. One page per picture, no JPEG loss. Free, no upload, no account.",
+  "description": "Turn BMP bitmaps from Paint, old scanners or Windows tools into a PDF on your own device. One page per image, no JPEG loss. Free, no upload, no account.",
   "h1": "Convert BMP to PDF",
-  "lead": "Put BMP pictures into a PDF that is easy to send and print. Your browser reads the bitmaps, so the files stay on your device.",
+  "lead": "Put BMP images into a PDF that is easy to send and print. Your browser reads the bitmaps, so the files stay on your device.",
   "app": "pdf",
   "why": {
     "h2": "Why convert BMP to PDF",
@@ -36,7 +36,7 @@
     },
     {
       "title": "Create and save",
-      "text": "Choose **Fit the picture**, **A4** or **Letter** under Pictures, press **Create PDF**, then choose File › Save in the new tab.",
+      "text": "Choose **Fit the image**, **A4** or **Letter** under Images, press **Create PDF**, then choose File › Save in the new tab.",
       "src": [
         "apps/pdf/src/locales/en.json addFiles.imagePage, addFiles.imageFit, addFiles.create",
         "docs/spec/editors.md › PDF ribbon (Create mode opens it in a new tab)"
@@ -51,7 +51,7 @@
       ]
     },
     {
-      "text": "The full pixel size of each picture.",
+      "text": "The full pixel size of each image.",
       "src": [
         "apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"
       ]
@@ -65,7 +65,7 @@
   ],
   "changes": [
     {
-      "text": "With **Fit the picture**, the page size counts 96 pixels per inch. The print resolution stored in the BMP is not read.",
+      "text": "With **Fit the image**, the page size counts 96 pixels per inch. The print resolution stored in the BMP is not read.",
       "src": [
         "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor",
         "apps/pdf/src/app/add-files/build.ts decodeImageInput (dpi from jpegSize only)"
@@ -88,7 +88,7 @@
   "faq": [
     {
       "q": "Will the PDF be smaller than my BMP files?",
-      "a": "It depends on the picture. If you need a smaller file, use Home › Compress after creating the PDF; it resamples pictures to 300, 150 or 96 dpi.",
+      "a": "It depends on the image. If you need a smaller file, use Home › Compress after creating the PDF; it resamples images to 300, 150 or 96 dpi.",
       "src": [
         "apps/pdf/src/locales/en.json ribbon.hints.compress, dialogs.compress.high, dialogs.compress.medium, dialogs.compress.low"
       ]
@@ -110,7 +110,7 @@
     },
     {
       "q": "Can I combine BMP files with photos and PDFs?",
-      "a": "Yes. The Combine files dialog takes PDFs, PNG, JPEG, GIF, BMP and WebP pictures, Office files, HTML and Markdown in one list.",
+      "a": "Yes. The Combine files dialog takes PDFs, PNG, JPEG, GIF, BMP and WebP images, Office files, HTML and Markdown in one list.",
       "src": [
         "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS"
       ]

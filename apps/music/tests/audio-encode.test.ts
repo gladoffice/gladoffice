@@ -11,7 +11,7 @@ it('music audio exports only supported compressed formats', async () => {
   vi.stubGlobal('Worker', class {})
   vi.stubGlobal('AudioEncoder', undefined)
   expect(await audioExportFormats()).toEqual(['mp3', 'flac'])
-  const supported = vi.fn(async () => ({ supported: true }))
+  const supported = vi.fn(async (_config: { codec: string }) => ({ supported: true }))
   vi.stubGlobal('AudioEncoder', { isConfigSupported: supported })
   vi.stubGlobal('AudioData', class {})
   expect(await audioExportFormats()).toEqual(['mp3', 'ogg', 'm4a', 'flac'])
@@ -32,7 +32,7 @@ it('music audio exports only supported compressed formats', async () => {
 it("music probes Opus with the shared encoder's settings, without loading the encoder", async () => {
   vi.stubGlobal('Worker', class {})
   vi.stubGlobal('AudioData', class {})
-  const supported = vi.fn(async () => ({ supported: true }))
+  const supported = vi.fn(async (_config: { codec: string }) => ({ supported: true }))
   vi.stubGlobal('AudioEncoder', { isConfigSupported: supported })
   await audioExportFormats()
   const probed = supported.mock.calls.find(([config]) => config.codec === 'opus')?.[0]

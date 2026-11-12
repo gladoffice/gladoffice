@@ -400,8 +400,8 @@ describe('design panels', () => {
     const at = (name: string) => labels().findIndex((l) => l.startsWith(name))
     expect(at('Change shape')).toBeLessThan(at('Edit points'))
     expect(at('Edit points')).toBeLessThan(at('Bring to front'))
-    expect(at('Bring to front')).toBeLessThan(at('Save as picture…'))
-    expect(at('Save as picture…')).toBeLessThan(at('Set as default shape'))
+    expect(at('Bring to front')).toBeLessThan(at('Save as image…'))
+    expect(at('Save as image…')).toBeLessThan(at('Set as default shape'))
     expect(at('Set as default shape')).toBeLessThan(at('Size and position…'))
     expect(at('Size and position…')).toBeLessThan(at('Format…'))
     expect(at('Format…')).toBeLessThan(at('Flip horizontally'))
@@ -588,11 +588,9 @@ describe('design panels', () => {
     word.steps.length = 0
     ui.dialog = 'export'
     flushSync()
-    const buttons = () => [
-      ...document.body
-        .querySelector('[role="dialog"]')!
-        .querySelectorAll<HTMLButtonElement>('button'),
-    ]
+    // the Export dialog is a native modal <dialog> (docs/spec/quality.md, Modal dialogs)
+    const dialog = () => document.body.querySelector('dialog')!
+    const buttons = () => [...dialog().querySelectorAll<HTMLButtonElement>('button')]
     buttons()
       .find((b) => b.title === 'Export as Word')!
       .click()

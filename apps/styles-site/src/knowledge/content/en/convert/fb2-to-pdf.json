@@ -58,7 +58,7 @@
       ]
     },
     {
-      "text": "The pictures stored inside the FB2.",
+      "text": "The images stored inside the FB2.",
       "src": [
         "packages/ebook/src/vendor/foliate-js/fb2.js bins",
         "packages/ebook/src/convert/pdf.ts toPdf"
@@ -99,7 +99,7 @@
       ]
     },
     {
-      "text": "Each page is also a picture of about 192 dpi, so the PDF is much larger than the FB2.",
+      "text": "Each page is also an image of about 192 dpi, so the PDF is much larger than the FB2.",
       "src": [
         "packages/pdf-text/src/picture.ts pagePicture"
       ]
@@ -124,7 +124,7 @@
     },
     {
       "q": "Is the text in the PDF searchable?",
-      "a": "Yes. The words are real text over each page's picture, so you can search, select and copy them.",
+      "a": "Yes. The words are real text over each page's image, so you can search, select and copy them.",
       "src": [
         "packages/ebook/src/convert/pdf.ts toPdf"
       ]

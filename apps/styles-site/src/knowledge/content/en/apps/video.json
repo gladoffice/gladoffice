@@ -144,14 +144,14 @@
       "h2": "What a WebM or MP4 keeps",
       "list": [
         {
-          "text": "The picture size of the video.",
+          "text": "The image size of the video.",
           "src": [
             "packages/viewer-video/src/encode.ts convert (no size option)",
             "node_modules/mediabunny/src/conversion.ts needsTranscode width, height"
           ]
         },
         {
-          "text": "With WebCodecs, when you save the whole video and the new format can hold its codec, the picture and sound are copied without re-encoding.",
+          "text": "With WebCodecs, when you save the whole video and the new format can hold its codec, the image and sound are copied without re-encoding.",
           "src": [
             "packages/viewer-video/src/encode.ts copy boundaryTolerance 0",
             "node_modules/mediabunny/src/conversion.ts needsTranscode",
@@ -228,7 +228,7 @@
     },
     {
       "q": "Does converting a video lose quality?",
-      "a": "Not when the whole video is saved into a format that can hold its codec: the picture is copied. When it has to be re-encoded, or when the browser records it, some quality is lost, as with any lossy video codec.",
+      "a": "Not when the whole video is saved into a format that can hold its codec: the image is copied. When it has to be re-encoded, or when the browser records it, some quality is lost, as with any lossy video codec.",
       "src": [
         "packages/viewer-video/src/encode.ts convert copy",
         "packages/viewer-video/src/formats.ts notice lossy",

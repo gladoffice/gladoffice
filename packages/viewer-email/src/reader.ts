@@ -40,7 +40,9 @@ export function emailReader(message: Message): ViewerReader {
           })),
         }
       if (part === 'body') {
-        if (message.text !== undefined || !message.html) return { text: message.text ?? '' }
+        // plain line breaks, without the trailing ones a message body ends with
+        if (message.text !== undefined || !message.html)
+          return { text: (message.text ?? '').replace(/\r\n?/g, '\n').trimEnd() }
         const { htmlText } = await import('./sanitize')
         return { text: htmlText(message.html) }
       }

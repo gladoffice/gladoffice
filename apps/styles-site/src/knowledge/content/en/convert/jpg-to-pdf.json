@@ -1,6 +1,6 @@
 {
   "title": "Convert JPG to PDF free, no quality loss, no upload | GladOffice",
-  "description": "Combine JPG photos into one PDF on your own device. The photos go in unchanged, one per page, sized to the picture or fitted on A4 or Letter. Free, no upload.",
+  "description": "Combine JPG photos into one PDF on your own device. The photos go in unchanged, one per page, sized to the image or fitted on A4 or Letter. Free, no upload.",
   "h1": "Convert JPG to PDF",
   "lead": "Put one or many JPG photos into a single PDF, one photo per page. The photos are not compressed again, and nothing leaves your device.",
   "app": "pdf",
@@ -37,7 +37,7 @@
     },
     {
       "title": "Choose the page size",
-      "text": "Under Pictures, choose **Fit the picture**, **A4** or **Letter**. For A4 and Letter you can set the margin in millimetres.",
+      "text": "Under Images, choose **Fit the image**, **A4** or **Letter**. For A4 and Letter you can set the margin in millimetres.",
       "src": [
         "apps/pdf/src/locales/en.json addFiles.pictures, addFiles.imagePage, addFiles.imageFit, addFiles.sizeA4, addFiles.sizeLetter, addFiles.margin"
       ]
@@ -76,7 +76,7 @@
   ],
   "changes": [
     {
-      "text": "With **Fit the picture**, each page is the size of its photo, using the photo's own resolution when the file records one and 96 pixels per inch otherwise. A 3000-pixel-wide photo without a resolution makes a page over 30 inches wide.",
+      "text": "With **Fit the image**, each page is the size of its photo, using the photo's own resolution when the file records one and 96 pixels per inch otherwise. A 3000-pixel-wide photo without a resolution makes a page over 30 inches wide.",
       "src": [
         "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor (JFIF density, else 96)"
       ]
@@ -88,7 +88,7 @@
       ]
     },
     {
-      "text": "The PDF has no text, only pictures. Run Convert › Recognize text on it to make photographed documents searchable.",
+      "text": "The PDF has no text, only images. Run Convert › Recognize text on it to make photographed documents searchable.",
       "src": [
         "apps/pdf/src/locales/en.json ribbon.convert.ocr, ribbon.hints.ocr"
       ]
@@ -128,7 +128,7 @@
     },
     {
       "q": "Can I mix photos with other files?",
-      "a": "Yes. The same dialog takes PDFs, PNG, GIF, BMP and WebP pictures, Word, Excel and PowerPoint files, HTML, Markdown and blank pages, in any order.",
+      "a": "Yes. The same dialog takes PDFs, PNG, GIF, BMP and WebP images, Word, Excel and PowerPoint files, HTML, Markdown and blank pages, in any order.",
       "src": [
         "docs/spec/editors.md › PDF ribbon (Add files dialog)",
         "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS"
@@ -136,7 +136,7 @@
     },
     {
       "q": "Why is my page so large?",
-      "a": "With Fit the picture, the page takes the photo's size. Choose A4 or Letter in the dialog to get a normal paper size.",
+      "a": "With Fit the image, the page takes the photo's size. Choose A4 or Letter in the dialog to get a normal paper size.",
       "src": [
         "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"
       ]

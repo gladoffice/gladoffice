@@ -168,6 +168,11 @@ export async function mountEditor(
       lastModified: Date.now(),
     })
   }
+  // Batch convert… (docs/spec/conversions.md, 4): the dialog, its module and fflate load on use
+  async function batchConvert() {
+    const { default: BatchDialog } = await import('./batch/BatchDialog.svelte')
+    props.editor?.openDialog(BatchDialog, { exportFile: context.exportFile })
+  }
   async function fileItems(lang: string) {
     const code = uiLang(lang)
     const strings = await stringsFor(code)
@@ -177,6 +182,7 @@ export async function mountEditor(
         ? [{ label: text(strings, code, 'libraryOpen'), onSelect: () => void openFromLibrary() }]
         : []),
       { label: `${text(strings, code, 'exportFrames')}…`, onSelect: () => void exportFrames() },
+      { label: `${text(strings, code, 'batchConvert')}…`, onSelect: () => void batchConvert() },
     ]
   }
   void fileItems(context.lang)

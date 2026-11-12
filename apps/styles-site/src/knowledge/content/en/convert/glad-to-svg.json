@@ -59,7 +59,7 @@
       ]
     },
     {
-      "text": "Pictures, cropped as on the page, tables and charts.",
+      "text": "Images, cropped as on the page, tables and charts.",
       "src": [
         "packages/artboard/src/export/svg.ts elementSvg (image, table, chart)"
       ]
@@ -108,7 +108,7 @@
     },
     {
       "q": "Why is my SVG file large?",
-      "a": "It carries the font files its text needs and its pictures, so it stands alone. A design with photos is better as PNG or JPG.",
+      "a": "It carries the font files its text needs and its images, so it stands alone. A design with photos is better as PNG or JPG.",
       "src": [
         "packages/artboard/src/export/svg.ts exportSvg (fonts embedded as data URLs)"
       ]
@@ -121,8 +121,8 @@
       ]
     },
     {
-      "q": "Does the SVG keep my picture filters and rounded corners?",
-      "a": "Yes. Picture filters are written as numbers into the SVG, and pictures keep their corners and crop.",
+      "q": "Does the SVG keep my image filters and rounded corners?",
+      "a": "Yes. Image filters are written as numbers into the SVG, and images keep their corners and crop.",
       "src": [
         "docs/spec/editors.md › Design › Storage (The SVG export writes weights and filters as numbers)",
         "packages/artboard/src/export/svg.ts imageSvg"

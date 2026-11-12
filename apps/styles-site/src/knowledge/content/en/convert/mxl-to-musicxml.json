@@ -104,7 +104,7 @@
       ]
     },
     {
-      "text": "Pictures and other extra files in the archive are not kept.",
+      "text": "Images and other extra files in the archive are not kept.",
       "src": [
         "packages/music-core/src/interchange/musicxml-xml.ts musicXmlText"
       ]

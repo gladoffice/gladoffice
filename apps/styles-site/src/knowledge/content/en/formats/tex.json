@@ -38,7 +38,7 @@
     {
       "h2": "What a TEX file is",
       "paragraphs": [
-        "A LaTeX document starts with `\\documentclass`, loads packages with `\\usepackage`, and holds its text between `\\begin{document}` and `\\end{document}`. Formulas go between `$` signs or in environments such as `equation`. A project often has several `.tex` files, a `.bib` bibliography and pictures.",
+        "A LaTeX document starts with `\\documentclass`, loads packages with `\\usepackage`, and holds its text between `\\begin{document}` and `\\end{document}`. Formulas go between `$` signs or in environments such as `equation`. A project often has several `.tex` files, a `.bib` bibliography and images.",
         "Mathematicians, physicists, computer scientists and many journals write in LaTeX, and university thesis templates often come as `.tex` files."
       ],
       "src": [

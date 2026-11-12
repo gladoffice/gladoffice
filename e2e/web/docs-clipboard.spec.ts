@@ -88,7 +88,7 @@ test('Docs Paste Special pastes unformatted Unicode text and undoes', async ({ p
 
 test('Docs Paste Special inserts a picture and undoes', async ({ page }) => {
   const { frame, content, dialog } = await openPasteSpecial(page)
-  await dialog.getByText('Picture', { exact: true }).dblclick()
+  await dialog.getByText('Image', { exact: true }).dblclick()
   await expect(dialog).toHaveCount(0)
   const picture = content.locator('img[src^="data:image/png"]')
   await expect(picture).toHaveCount(1)

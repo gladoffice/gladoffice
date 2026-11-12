@@ -181,7 +181,7 @@ test('Insert › Screenshot inserts the captured screen as a picture', async ({
   })
   await frame.getByRole('button', { name: 'Insert', exact: true }).click()
   await frame.getByRole('button', { name: 'Screenshot' }).click()
-  await expect(frame.locator('.status-msg')).toContainText('Picture inserted')
+  await expect(frame.locator('.status-msg')).toContainText('Image inserted')
   const saved = await saveDownload(page, testInfo, 'shot.xlsx', 'xlsx')
   const zip = await JSZip.loadAsync(saved.bytes)
   const media = Object.keys(zip.files).filter((name) => name.startsWith('xl/media/'))
@@ -206,7 +206,7 @@ test('Insert › Screenshot does nothing when the picker is closed', async ({ pa
   await expect
     .poll(() => page.evaluate(() => (window as Window & { __asked?: number }).__asked))
     .toBe(1)
-  await expect(frame.locator('.status-msg')).not.toContainText(/Picture inserted|Capture failed/)
+  await expect(frame.locator('.status-msg')).not.toContainText(/Image inserted|Capture failed/)
   await expect(frame.locator('[data-print-visual]')).toHaveCount(0)
 })
 

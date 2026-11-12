@@ -20,8 +20,9 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
 - The editor kind is `svg` (`EditorKind`, `editorKinds`). Label **SVG**, new-file action
   **New SVG**, description "Vector drawings and animations", untitled name "Untitled SVG";
   a new file is `Untitled.svg`, a blank 800 × 600 artboard.
-- **Home:** an SVG card with the `.svg` tag, placed after Picture (before Audio) in the
-  create cards and wherever the kinds are listed in that order (New menu, new-file links
+- **Home:** an SVG card with the `.svg` tag and the export bubble
+  `.png .json .mp4 .webm .gif` (shell.md, Format bubbles; owner decision,
+  2026-11-12), placed after Picture (before Audio) in the create cards and wherever the kinds are listed in that order (New menu, new-file links
   `/new/svg` with the aliases `svg`, `vector`, `drawing`). It follows whatever the Picture
   card does on narrow screens.
 - **Editor choice:** `.svg` is a three-editor format (`editorChoices`, id `svg`):
@@ -34,7 +35,7 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   Owner to confirm: whether the SVG editor becomes the default for `.svg` once it is stable.
 - **Tabs, icon:** the tile glyph and the tab icon are Lucide's `PenTool` (vendored like the
   shell's other glyphs, white on the tile).
-- **Kind colour: brown** (Beta palette proposal, 2026-11-12; owner to confirm). The first
+- **Kind colour: brown** (owner decision, 2026-11-12, Beta palette). The first
   choice, orange `#EF6C00`, was nearly the 3D editor's `#F57C00`; brown is the one dark,
   warm tile in the suite (shell.md, Kind colours, Beta palette). Tokens `--kind-svg*` in
   `packages/ui/src/tokens.css`:

@@ -8,16 +8,23 @@ import { offeredFormats } from '../src/shell.svelte'
 
 afterEach(() => vi.unstubAllGlobals())
 
-/** a canvas whose encoder writes `writes(type)` for each type asked */
+/**
+ * a canvas whose encoder writes `writes(type)` for each type asked; like Chromium's, it
+ * refuses to encode before a rendering context was asked for
+ */
 function canvas(writes: (type: string) => string) {
   vi.stubGlobal('ImageData', class {})
   vi.stubGlobal(
     'OffscreenCanvas',
     class {
+      context = false
       getContext() {
+        this.context = true
         return { putImageData() {}, fillRect() {}, drawImage() {} }
       }
       async convertToBlob({ type = 'image/png' }: { type?: string } = {}) {
+        if (!this.context)
+          throw new DOMException('OffscreenCanvas has no rendering context', 'InvalidStateError')
         return new Blob([new Uint8Array([1])], { type: writes(type) })
       }
     },
@@ -41,6 +48,13 @@ describe('WebP', () => {
     expect((await offeredFormats()).map((f) => f.id)).toContain('webp')
     expect(await canEncode('webp')).toBe(true)
     expect((await encodeAs(p, 'webp', 80)).type).toBe('image/webp')
+  })
+
+  it('WebP is offered where a canvas encodes only after its context was asked for', async () => {
+    // Chromium: convertToBlob throws InvalidStateError on a canvas without a context
+    canvas((type) => type)
+    expect((await offeredFormats()).map((f) => f.id)).toContain('webp')
+    expect(await canEncode('webp')).toBe(true)
   })
 
   it('a JPEG the browser does not write is not labelled as one', async () => {
