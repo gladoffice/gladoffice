@@ -1,0 +1,74 @@
+{
+  "name": "Signpost",
+  "params": [
+    { "id": "height", "label": "Height", "value": 2.2, "min": 1, "max": 4, "step": 0.05 },
+    {
+      "id": "boards",
+      "label": "Signs",
+      "value": 3,
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "integer": true
+    },
+    { "id": "length", "label": "Sign length", "value": 0.75, "min": 0.3, "max": 1.5, "step": 0.05 },
+    { "id": "turn", "label": "Turn per sign", "value": 35, "min": 0, "max": 90, "step": 1 }
+  ],
+  "materials": {
+    "post": { "color": "#6b4a2f", "roughness": 0.85 },
+    "board": { "color": "#c08a4e", "roughness": 0.75 },
+    "stone": { "color": "#9a958c", "roughness": 0.9 }
+  },
+  "parts": [
+    {
+      "name": "Footing",
+      "shape": "prism",
+      "sides": 8,
+      "radius": 0.16,
+      "height": 0.08,
+      "position": [0, 0.04, 0],
+      "material": "stone"
+    },
+    {
+      "name": "Post",
+      "shape": "box",
+      "size": [0.08, "height", 0.08],
+      "position": [0, "height / 2", 0],
+      "material": "post"
+    },
+    {
+      "name": "Cap",
+      "shape": "cone",
+      "radius": 0.075,
+      "height": 0.08,
+      "segments": 4,
+      "rotation": [0, 45, 0],
+      "position": [0, "height + 0.04", 0],
+      "material": "post"
+    },
+    {
+      "name": "Signs",
+      "repeat": "boards",
+      "as": "i",
+      "part": {
+        "rotation": [0, "(i - (boards - 1) / 2) * turn + i % 2 * 180", 0],
+        "position": [0, "height - 0.15 - i * min(0.24, (height - 0.45) / boards)", 0],
+        "group": [
+          {
+            "shape": "extrude",
+            "points": [
+              ["-length / 2", -0.09],
+              ["length / 2 - 0.12", -0.09],
+              ["length / 2", 0],
+              ["length / 2 - 0.12", 0.09],
+              ["-length / 2", 0.09]
+            ],
+            "height": 0.025,
+            "rotation": [90, 0, 0],
+            "material": "board"
+          }
+        ]
+      }
+    }
+  ]
+}

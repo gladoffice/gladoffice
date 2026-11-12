@@ -24,10 +24,10 @@ import {
 
 /** One path the Node tool is editing, with the matrix that puts it on screen. */
 export interface EditedPath {
-  nodeId: NodeId;
-  path: EditablePath;
+  nodeId: NodeId
+  path: EditablePath
   /** World matrix of the node: anchors and handles are drawn through it. */
-  matrix: Matrix;
+  matrix: Matrix
 }
 
 export type CanvasPointerEvent = PointerEvent & { currentTarget: HTMLDivElement }
@@ -66,15 +66,27 @@ function nextMergeKey(kind: 'move' | 'handle'): string {
 }
 
 function containsPoint(box: BBox, point: Vec2): boolean {
-  return point.x >= box.x && point.x <= box.x + box.width
-    && point.y >= box.y && point.y <= box.y + box.height
+  return (
+    point.x >= box.x &&
+    point.x <= box.x + box.width &&
+    point.y >= box.y &&
+    point.y <= box.y + box.height
+  )
 }
 
 function sameAnchor(left: AnchorSelection, right: AnchorSelection): boolean {
-  return left.nodeId === right.nodeId && left.subpath === right.subpath && left.index === right.index
+  return (
+    left.nodeId === right.nodeId && left.subpath === right.subpath && left.index === right.index
+  )
 }
 
-function commitPathData(editor: Editor, nodeId: NodeId, path: EditablePath, mergeKey: string, label: string): void {
+function commitPathData(
+  editor: Editor,
+  nodeId: NodeId,
+  path: EditablePath,
+  mergeKey: string,
+  label: string,
+): void {
   const command = SetNodePropsCommand([nodeId], { d: serializeEditablePath(path) })
   command.mergeKey = mergeKey
   command.label = label
@@ -113,7 +125,9 @@ export class NodeEditing {
     return paths
   })
 
-  editedIds: ReadonlySet<NodeId> = $derived(new Set(this.editedPaths.map((edited) => edited.nodeId)))
+  editedIds: ReadonlySet<NodeId> = $derived(
+    new Set(this.editedPaths.map((edited) => edited.nodeId)),
+  )
 
   constructor(
     editor: Editor,
@@ -151,7 +165,8 @@ export class NodeEditing {
   #startAnchorDrag(event: CanvasPointerEvent, anchor: AnchorSelection): void {
     const store = this.#editor.nodeEdit
     if (event.shiftKey) store.toggle(anchor)
-    else if (!store.selected.some((candidate) => sameAnchor(candidate, anchor))) store.select([anchor])
+    else if (!store.selected.some((candidate) => sameAnchor(candidate, anchor)))
+      store.select([anchor])
     const selection = this.#editor.nodeEdit.selected
     if (!selection.some((candidate) => sameAnchor(candidate, anchor))) return
 
@@ -160,18 +175,25 @@ export class NodeEditing {
       if (refs.length === 0) return []
       const inverse = invertMatrix(edited.matrix)
       if (!inverse) return []
-      return [{
-        nodeId: edited.nodeId,
-        inverse,
-        path: edited.path,
-        refs: refs.map(({ subpath, index }) => ({ subpath, index })),
-        startLocal: this.#localPoint(inverse, event.clientX, event.clientY),
-      }]
+      return [
+        {
+          nodeId: edited.nodeId,
+          inverse,
+          path: edited.path,
+          refs: refs.map(({ subpath, index }) => ({ subpath, index })),
+          startLocal: this.#localPoint(inverse, event.clientX, event.clientY),
+        },
+      ]
     })
     if (targets.length === 0) return
 
     event.currentTarget.setPointerCapture(event.pointerId)
-    this.#gesture = { kind: 'anchors', pointerId: event.pointerId, mergeKey: nextMergeKey('move'), targets }
+    this.#gesture = {
+      kind: 'anchors',
+      pointerId: event.pointerId,
+      mergeKey: nextMergeKey('move'),
+      targets,
+    }
   }
 
   #startHandleDrag(event: CanvasPointerEvent, anchor: AnchorSelection, side: 'in' | 'out'): void {
@@ -198,13 +220,17 @@ export class NodeEditing {
     if (this.#editor.tool.active !== 'node' || event.button !== 0) return false
     const target = event.target instanceof Element ? event.target : null
 
-    const handle = parseHandleAttribute(target?.closest('[data-handle]')?.getAttribute('data-handle'))
+    const handle = parseHandleAttribute(
+      target?.closest('[data-handle]')?.getAttribute('data-handle'),
+    )
     if (handle) {
       this.#startHandleDrag(event, handle.anchor, handle.side)
       return true
     }
 
-    const anchor = parseAnchorAttribute(target?.closest('[data-anchor]')?.getAttribute('data-anchor'))
+    const anchor = parseAnchorAttribute(
+      target?.closest('[data-anchor]')?.getAttribute('data-anchor'),
+    )
     if (anchor) {
       this.#startAnchorDrag(event, anchor)
       return true
@@ -226,7 +252,13 @@ export class NodeEditing {
     if (!event.shiftKey) this.#editor.nodeEdit.clear()
     const start = this.#toProjectPoint(event.clientX, event.clientY)
     event.currentTarget.setPointerCapture(event.pointerId)
-    this.#gesture = { kind: 'marquee', pointerId: event.pointerId, start, current: start, additive: event.shiftKey }
+    this.#gesture = {
+      kind: 'marquee',
+      pointerId: event.pointerId,
+      start,
+      current: start,
+      additive: event.shiftKey,
+    }
     this.marquee = normalizedBox(start, start)
     return true
   }
@@ -245,7 +277,13 @@ export class NodeEditing {
       for (const target of current.targets) {
         const point = this.#localPoint(target.inverse, event.clientX, event.clientY)
         const delta = { x: point.x - target.startLocal.x, y: point.y - target.startLocal.y }
-        commitPathData(this.#editor, target.nodeId, moveAnchors(target.path, target.refs, delta), current.mergeKey, 'Move anchors')
+        commitPathData(
+          this.#editor,
+          target.nodeId,
+          moveAnchors(target.path, target.refs, delta),
+          current.mergeKey,
+          'Move anchors',
+        )
       }
       return true
     }
@@ -269,15 +307,15 @@ export class NodeEditing {
       const box = normalizedBox(current.start, current.current)
       const threshold = 2 / this.#editor.viewport.zoom
       if (box.width >= threshold || box.height >= threshold) {
-        const inside = this.editedPaths.flatMap((edited) => (
-          edited.path.subpaths.flatMap((subpath, subpathIndex) => (
-            subpath.anchors.flatMap((anchor, index) => (
+        const inside = this.editedPaths.flatMap((edited) =>
+          edited.path.subpaths.flatMap((subpath, subpathIndex) =>
+            subpath.anchors.flatMap((anchor, index) =>
               containsPoint(box, applyMatrix(edited.matrix, anchor.point))
                 ? [{ nodeId: edited.nodeId, subpath: subpathIndex, index }]
-                : []
-            ))
-          ))
-        ))
+                : [],
+            ),
+          ),
+        )
         this.#editor.nodeEdit.select(inside, current.additive)
       }
       this.marquee = null
@@ -293,7 +331,9 @@ export class NodeEditing {
   /** Double click on a path segment: insert an anchor at the nearest point. */
   #insertOnSegment(event: MouseEvent): boolean {
     const target = document.elementFromPoint(event.clientX, event.clientY)
-    const segment = parseSegmentAttribute(target?.closest('[data-segment]')?.getAttribute('data-segment'))
+    const segment = parseSegmentAttribute(
+      target?.closest('[data-segment]')?.getAttribute('data-segment'),
+    )
     if (!segment) return false
     const edited = this.editedPaths.find((candidate) => candidate.nodeId === segment.nodeId)
     if (!edited) return false
@@ -305,7 +345,8 @@ export class NodeEditing {
     if (!nearest) return false
     const world = applyMatrix(edited.matrix, nearest.point)
     const zoom = this.#editor.viewport.zoom
-    if (Math.hypot(world.x - pointer.x, world.y - pointer.y) * zoom > SEGMENT_HIT_RADIUS) return false
+    if (Math.hypot(world.x - pointer.x, world.y - pointer.y) * zoom > SEGMENT_HIT_RADIUS)
+      return false
 
     insertAnchorOnSegment(this.#editor, segment.nodeId, nearest.subpath, nearest.segment, nearest.t)
     return true

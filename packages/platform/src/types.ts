@@ -17,6 +17,7 @@ export type EditorKind =
   | 'code'
   | 'music'
   | 'picture'
+  | 'svg'
   | 'audio'
   // viewers (docs/spec/viewers.md, Kinds)
   | 'ebook'
@@ -35,6 +36,16 @@ export interface OfficeFile {
   bytes: Uint8Array
   mimeType: string
   lastModified: number
+}
+
+/** What a linked tab writes back to (docs/spec/shell.md, Linked tabs). */
+export interface EditorLink {
+  /** what the chip and the title name, e.g. the picture's name */
+  label: string
+  /** writes the saved file back; 'gone' when the target no longer exists */
+  save(file: OfficeFile): Promise<'saved' | 'gone'>
+  /** the file carries changes the document does not have yet: the tab opens unsaved */
+  unsaved?: boolean
 }
 
 export interface EditorContext {
@@ -90,6 +101,11 @@ export interface EditorContext {
    */
   canOpen?(name: string, mimeType?: string): boolean
   /**
+   * Open a part of this document (a picture, a page's music) in a new tab of its kind
+   * whose Save writes back here (docs/spec/shell.md, Linked tabs).
+   */
+  openLinked?(file: OfficeFile, link: EditorLink): void
+  /**
    * Save an export (a PNG, a zip…) through the shell: the save picker, a download or
    * the desktop dialog. True once written; false if the user closed the dialog.
    */
@@ -138,7 +154,7 @@ export interface DesignBlank {
   width: number
   height: number
   name?: string
-  kind?: 'deck' | 'site' | 'app' | 'design'
+  kind?: 'deck' | 'site' | 'app' | 'design' | 'video'
   /** a visual style the blank starts in (shell.md, Deep links: Start blank in a style) */
   style?: string
 }

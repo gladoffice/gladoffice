@@ -17,16 +17,12 @@ export const EASING_PRESETS: Record<EasingPresetName, { p1: Vec2; p2: Vec2 }> = 
 
 function cubicCoordinate(time: number, p1: number, p2: number): number {
   const inverse = 1 - time
-  return 3 * inverse * inverse * time * p1
-    + 3 * inverse * time * time * p2
-    + time * time * time
+  return 3 * inverse * inverse * time * p1 + 3 * inverse * time * time * p2 + time * time * time
 }
 
 function cubicDerivative(time: number, p1: number, p2: number): number {
   const inverse = 1 - time
-  return 3 * inverse * inverse * p1
-    + 6 * inverse * time * (p2 - p1)
-    + 3 * time * time * (1 - p2)
+  return 3 * inverse * inverse * p1 + 6 * inverse * time * (p2 - p1) + 3 * time * time * (1 - p2)
 }
 
 function evalBezier(p1: Vec2, p2: Vec2, x: number): number {

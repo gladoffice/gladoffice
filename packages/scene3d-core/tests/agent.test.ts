@@ -1,0 +1,418 @@
+// SPDX-License-Identifier: Apache-2.0
+// The scene's agent part (docs/spec/scene3d.md, AI and outside agents).
+import { describe, expect, test } from 'vitest'
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three'
+import { OP_USAGE, SceneDoc, type Recipe, type RecipeBuilder } from '../src/doc/index'
+import {
+  applyOps,
+  checkScene,
+  createSceneAgentSurface,
+  readScene,
+  SCENE_OP_NAMES,
+  sceneGuide,
+  sceneGuideIndex,
+  sceneOpCatalogBody,
+  sceneOpsGuide,
+  sceneTools,
+  type RecipeLoader,
+} from '../src/agent/index'
+
+/** a stand-in for `./recipe`'s buildRecipe: a box of the recipe's width, height and depth */
+const buildRecipe: RecipeBuilder = (_recipe, values = {}) => {
+  const group = new Group()
+  const { width = 1, height = 1, depth = 1 } = values
+  group.add(
+    new Mesh(
+      new BoxGeometry(width, height, depth).translate(0, height / 2, 0),
+      new MeshStandardMaterial(),
+    ),
+  )
+  return group
+}
+
+const TABLE: Recipe = {
+  name: 'Table',
+  params: [
+    { id: 'width', value: 1.2, min: 0.4, max: 3 },
+    { id: 'height', value: 0.72, min: 0.3, max: 1.2 },
+  ],
+  parts: [],
+}
+/** a stand-in for `./recipe`'s guide and gallery */
+const recipes: RecipeLoader = async () => ({
+  recipeGuide: async () => '# Recipes\n\nA recipe is plain JSON with params and parts.',
+  galleryList: () => [{ id: 'table' }],
+  loadGalleryRecipe: async (id) => {
+    if (id !== 'table') throw new Error(`no gallery recipe "${id}"`)
+    return structuredClone(TABLE)
+  },
+})
+
+const newDoc = () => SceneDoc.create({ buildRecipe })
+
+describe('scene guide', () => {
+  test('the scene guide lists every operation of the catalog', async () => {
+    const catalog = sceneOpCatalogBody()
+    expect(catalog.ops.map((e) => e.op)).toEqual(SCENE_OP_NAMES)
+    expect(SCENE_OP_NAMES).toEqual(Object.keys(OP_USAGE))
+    const ops = sceneOpsGuide()
+    for (const op of SCENE_OP_NAMES) {
+      // the usage line is the one a rejected operation names
+      expect(ops).toContain(`${op} ${OP_USAGE[op]}`)
+      expect(ops).toMatch(new RegExp(`^${op}: `, 'm'))
+    }
+    expect((await sceneGuide('ops')).output).toBe(ops)
+    const index = sceneGuideIndex()
+    for (const topic of ['ops', 'recipe', 'gallery']) expect(index).toContain(topic)
+    for (const op of SCENE_OP_NAMES) expect(index).toContain(op)
+    const guide = sceneTools().find((t) => t.tool.name === 'guide')!.tool
+    expect(JSON.stringify(guide.inputSchema)).toContain('"enum":["ops","recipe","gallery"]')
+    const unknown = await sceneGuide('opz')
+    expect(unknown.isError).toBe(true)
+    expect(unknown.output).toContain('did you mean "ops"')
+  })
+
+  test('the recipe and gallery guides come from ./recipe', async () => {
+    const recipe = await sceneGuide('recipe', recipes)
+    expect(recipe.output).toContain('A recipe is plain JSON')
+    expect(recipe.output).toContain('"kind":"recipe"')
+    const gallery = await sceneGuide('gallery', recipes)
+    expect(gallery.output).toContain(
+      'table: "Table"; width 1.2 (0.4 to 3), height 0.72 (0.3 to 1.2)',
+    )
+    const broken = await sceneGuide('gallery', async () => {
+      throw new Error('recipes are not available')
+    })
+    expect(broken).toEqual({ output: 'recipes are not available', isError: true })
+  })
+})
+
+describe('scene_read', () => {
+  test('scene_read lists ids, kinds, transforms and parameters compactly', async () => {
+    const doc = newDoc()
+    await doc.apply([
+      {
+        op: 'add',
+        id: 'box',
+        node: {
+          kind: 'primitive',
+          shape: 'box',
+          params: { width: 2 },
+          material: { color: '#ff0000' },
+          position: [1.23456, 0, -2],
+          rotation: [0, 33.33333, 0],
+        },
+      },
+      { op: 'add', id: 'g', node: { kind: 'group', name: 'Shelf' } },
+      { op: 'add', parent: 'g', node: { kind: 'primitive', shape: 'sphere' } },
+      { op: 'add', id: 'sun', node: { kind: 'light', light: 'directional' } },
+      { op: 'visible', id: 'sun', visible: false },
+    ])
+    const read = readScene(doc)
+    expect(read.scene).toEqual(doc.scene)
+    expect(read.nodes).toBe(4)
+    expect(read.triangles).toBeGreaterThan(0)
+    expect(read.more).toBeUndefined()
+    const [box, group, sun] = read.tree
+    expect(box).toEqual({
+      id: 'box',
+      kind: 'primitive',
+      name: 'Box',
+      position: [1.235, 0, -2],
+      rotation: [0, 33.333, 0],
+      shape: 'box',
+      params: { width: 2, height: 1, depth: 1 },
+      material: { color: '#ff0000', roughness: 0.5 },
+    })
+    // default transforms, visibility and empty children are left out
+    expect(group).toEqual({
+      id: 'g',
+      kind: 'group',
+      name: 'Shelf',
+      children: [expect.objectContaining({ kind: 'primitive', shape: 'sphere' })],
+    })
+    expect(group!.children![0]).not.toHaveProperty('position')
+    expect(group!.children![0]).not.toHaveProperty('scale')
+    expect(sun).toMatchObject({
+      id: 'sun',
+      kind: 'light',
+      hidden: true,
+      light: { light: 'directional' },
+    })
+    expect(sun!.position).toBeDefined()
+    // one node and its children
+    expect(readScene(doc, { node: 'g' }).tree.map((n) => n.id)).toEqual(['g'])
+    expect(() => readScene(doc, { node: 'nope' })).toThrow('no node "nope"')
+    // compact: a few hundred characters for four nodes
+    expect(JSON.stringify(read).length).toBeLessThan(750)
+  })
+
+  test('scene_read summarises a scene past the node limit with a note', async () => {
+    const doc = newDoc()
+    await doc.apply(
+      Array.from({ length: 12 }, (_, i) => ({
+        op: 'add' as const,
+        node: {
+          kind: 'primitive' as const,
+          shape: 'box' as const,
+          position: [i * 2, 0, 0] as [number, number, number],
+        },
+      })),
+    )
+    const read = readScene(doc, { limit: 5 })
+    expect(read.tree).toHaveLength(5)
+    expect(read.nodes).toBe(12)
+    expect(read.more).toBe(7)
+    expect(read.note).toContain('7 more node(s) not listed')
+  })
+})
+
+describe('scene_apply', () => {
+  test('scene_apply rejects a bad batch naming its index, reason and usage and changes nothing', async () => {
+    const doc = newDoc()
+    await doc.apply([{ op: 'add', id: 'a', node: { kind: 'primitive', shape: 'box' } }])
+    const before = JSON.stringify(doc.describe())
+    const result = await applyOps(doc, [
+      { op: 'add', node: { kind: 'primitive', shape: 'sphere' } },
+      { op: 'transform', id: 'a', position: [0, 1] },
+    ])
+    expect(result).toEqual({
+      applied: false,
+      failure: {
+        index: 1,
+        op: 'transform',
+        error: 'position must be [x, y, z]',
+        reason: 'op_rejected',
+        usage: `Usage: ${OP_USAGE.transform}`,
+      },
+    })
+    expect(JSON.stringify(doc.describe())).toBe(before)
+    expect(doc.canUndo).toBe(true)
+    doc.undo()
+    expect(doc.canUndo).toBe(false)
+    // a missing node names the ids there are
+    const missing = await applyOps(doc, [{ op: 'remove', id: 'b' }])
+    expect(missing).toMatchObject({
+      applied: false,
+      failure: { index: 0, reason: 'target_not_found', usage: `Usage: ${OP_USAGE.remove}` },
+    })
+    expect(await applyOps(doc, [])).toMatchObject({ applied: false, failure: { index: 0 } })
+  })
+
+  test('scene_apply names an unknown op or field with a did-you-mean', async () => {
+    const doc = newDoc()
+    const op = await applyOps(doc, [{ op: 'transfrom', id: 'x' }])
+    expect(op).toMatchObject({
+      applied: false,
+      failure: { index: 0, op: 'transfrom', reason: 'unknown_op', did_you_mean: 'transform' },
+    })
+    const field = await applyOps(doc, [
+      { op: 'add', node: { kind: 'primitive', shape: 'box' } },
+      { op: 'add', node: { kind: 'primitive', shape: 'box', positon: [0, 0, 0] } },
+    ])
+    expect(field).toMatchObject({
+      applied: false,
+      failure: {
+        index: 1,
+        op: 'add',
+        error: 'unknown field "node.positon"',
+        reason: 'op_rejected',
+        did_you_mean: 'position',
+        usage: `Usage: ${OP_USAGE.add}`,
+      },
+    })
+    expect(doc.describe()).toEqual([])
+  })
+
+  test('scene_apply is one undo step and returns the ids it created', async () => {
+    const doc = newDoc()
+    const result = await applyOps(doc, [
+      { op: 'add', id: 'a', node: { kind: 'primitive', shape: 'box' } },
+      { op: 'add', node: { kind: 'camera', camera: 'perspective' } },
+      { op: 'duplicate', id: 'a', newId: 'b' },
+    ])
+    expect(result).toEqual({ applied: true, ops: 3, created: ['a', 'b', 'n2'], removed: [] })
+    const removed = await applyOps(doc, [{ op: 'remove', id: 'b' }])
+    expect(removed).toEqual({ applied: true, ops: 1, created: [], removed: ['b'] })
+    doc.undo()
+    doc.undo()
+    expect(doc.describe()).toEqual([])
+    expect(doc.canUndo).toBe(false)
+  })
+
+  test('scene_apply adds a gallery recipe by its id', async () => {
+    const doc = newDoc()
+    const result = await applyOps(
+      doc,
+      [{ op: 'add', id: 't', node: { kind: 'recipe', recipe: 'table', params: { width: 2 } } }],
+      { recipes },
+    )
+    expect(result).toMatchObject({ applied: true, created: ['t'] })
+    expect(readScene(doc).tree[0]).toMatchObject({
+      id: 't',
+      kind: 'recipe',
+      recipe: 'Table',
+      params: { width: 2, height: 0.72 },
+    })
+    const typo = await applyOps(doc, [{ op: 'add', node: { kind: 'recipe', recipe: 'tabel' } }], {
+      recipes,
+    })
+    expect(typo).toMatchObject({
+      applied: false,
+      failure: {
+        index: 0,
+        reason: 'target_not_found',
+        did_you_mean: 'table',
+        available: ['table'],
+      },
+    })
+  })
+})
+
+describe('scene_check', () => {
+  test('scene_check finds objects below the ground, stacked duplicates, no light, no camera and a heavy scene', async () => {
+    const doc = newDoc()
+    expect(checkScene(doc).map((i) => i.code)).toEqual(['no_light', 'no_camera'])
+    await doc.apply([
+      { op: 'add', id: 'low', node: { kind: 'primitive', shape: 'box', position: [0, -0.5, 0] } },
+      { op: 'add', id: 'a', node: { kind: 'primitive', shape: 'sphere', position: [3, 0, 0] } },
+      { op: 'duplicate', id: 'a', newId: 'b' },
+      { op: 'add', node: { kind: 'primitive', shape: 'plane', params: { width: 20, depth: 20 } } },
+      { op: 'add', node: { kind: 'light', light: 'point' } },
+      { op: 'add', node: { kind: 'camera', camera: 'perspective' } },
+    ])
+    const issues = checkScene(doc)
+    expect(issues.map((i) => i.code)).toEqual(['below_ground', 'overlap'])
+    expect(issues[0]).toMatchObject({ level: 'warning', id: 'low' })
+    expect(issues[0]!.message).toContain('0.50 m below the ground')
+    expect(issues[1]).toMatchObject({ level: 'warning', ids: ['a', 'b'] })
+    // a moved copy is no longer stacked; a hidden one is not checked
+    await doc.apply([
+      { op: 'transform', id: 'b', position: [5, 0, 0] },
+      { op: 'visible', id: 'low', visible: false },
+    ])
+    expect(checkScene(doc)).toEqual([])
+    await doc.apply([
+      {
+        op: 'add',
+        id: 'hi',
+        node: {
+          kind: 'primitive',
+          shape: 'sphere',
+          params: { segments: 128 },
+          position: [9, 0, 0],
+        },
+      },
+      ...Array.from({ length: 70 }, (_, i) => ({
+        op: 'duplicate' as const,
+        id: 'hi',
+        newId: `c${i}`,
+      })),
+      ...Array.from({ length: 70 }, (_, i) => ({
+        op: 'transform' as const,
+        id: `c${i}`,
+        position: [9, 0, 2 + i * 2] as [number, number, number],
+      })),
+    ])
+    expect(checkScene(doc).map((i) => i.code)).toEqual(['triangles'])
+  })
+})
+
+describe('scene agent surface', () => {
+  const value = <T>(reply: { ok: true; value: T } | { ok: false; message: string }): T => {
+    if (!reply.ok) throw new Error(reply.message)
+    return reply.value
+  }
+
+  test('the scene agent surface reads, applies one undo step per call and undoes a run while it is the latest', async () => {
+    const doc = newDoc()
+    let selected: string[] = []
+    const agent = createSceneAgentSurface(doc, { recipes, selection: () => selected })
+    const run = async (
+      runId: string,
+      calls: { name: string; input: Record<string, unknown> }[],
+    ) => {
+      value(await agent.beginRun({ runId, attachmentIds: [] }))
+      const out = []
+      for (const [i, call] of calls.entries())
+        out.push(value(await agent.execute({ runId, call: { id: `c${i}`, ...call } })))
+      value(await agent.endRun({ runId }))
+      return out
+    }
+    const [guide, first, second, read, check] = await run('r1', [
+      { name: 'guide', input: { topic: 'gallery' } },
+      {
+        name: 'scene_apply',
+        input: { ops: [{ op: 'add', id: 't', node: { kind: 'recipe', recipe: 'table' } }] },
+      },
+      {
+        name: 'scene_apply',
+        input: { ops: [{ op: 'add', node: { kind: 'light', light: 'spot' } }] },
+      },
+      { name: 'scene_read', input: {} },
+      { name: 'scene_check', input: {} },
+    ])
+    expect(guide!.output).toContain('table: "Table"')
+    expect(first).toMatchObject({ mutated: true, summary: 'Added 1 object(s)' })
+    expect(JSON.parse(first!.output)).toMatchObject({ applied: true, created: ['t'] })
+    expect(second!.mutated).toBe(true)
+    expect(JSON.parse(read!.output).tree.map((n: { id: string }) => n.id)).toEqual(['t', 'n2'])
+    expect(JSON.parse(check!.output).issues.map((i: { code: string }) => i.code)).toEqual([
+      'no_camera',
+    ])
+    // a rejected batch is an error with the failure and changes nothing
+    const [bad] = await run('r2', [
+      { name: 'scene_apply', input: { ops: [{ op: 'remove', id: 'x' }] } },
+    ])
+    expect(bad!.isError).toBe(true)
+    expect(JSON.parse(bad!.output).failure).toMatchObject({ index: 0, reason: 'target_not_found' })
+    // the run's two steps are undone together
+    expect(value(await agent.undoRun({ runId: 'r1' }))).toBe('undone')
+    expect(doc.describe()).toEqual([])
+    expect(value(await agent.undoRun({ runId: 'r2' }))).toBe('gone')
+    // after a later edit of the user's, a run is no longer the latest
+    await run('r3', [
+      {
+        name: 'scene_apply',
+        input: { ops: [{ op: 'add', node: { kind: 'primitive', shape: 'box' } }] },
+      },
+    ])
+    await doc.apply([{ op: 'add', node: { kind: 'group' } }])
+    expect(value(await agent.undoRun({ runId: 'r3' }))).toBe('not-latest')
+    // the selection and the document context
+    selected = ['n1']
+    const selectionId = agent.captureSelection()
+    expect(selectionId).not.toBeNull()
+    const context = value(await agent.inspect({ selectionId: selectionId! }))
+    expect(context.manifest.domain).toBe('scene3d')
+    expect(context.manifest.tools.map((t) => t.name)).toEqual([
+      'scene_read',
+      'scene_apply',
+      'scene_check',
+      'guide',
+    ])
+    expect(context.selection?.summary).toBe('n1 "Box"')
+    expect(JSON.parse(context.document)).toMatchObject({ nodes: 2, selected: ['n1'] })
+    agent.dispose()
+  })
+
+  test('removing many nodes asks the user first', async () => {
+    const doc = newDoc()
+    await doc.apply(
+      Array.from({ length: 9 }, (_, i) => ({
+        op: 'add' as const,
+        id: `b${i}`,
+        node: { kind: 'primitive' as const, shape: 'box' as const },
+      })),
+    )
+    const agent = createSceneAgentSurface(doc)
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const assess = (ops: unknown[]) =>
+      agent.assess!({ runId: 'r', call: { id: 'c', name: 'scene_apply', input: { ops } } })
+    expect(value(await assess([{ op: 'remove', id: 'b0' }]))).toBeNull()
+    expect(
+      value(await assess(Array.from({ length: 8 }, (_, i) => ({ op: 'remove', id: `b${i}` })))),
+    ).toEqual({ kind: 'delete-content', count: 8, unit: 'elements' })
+    agent.dispose()
+  })
+})

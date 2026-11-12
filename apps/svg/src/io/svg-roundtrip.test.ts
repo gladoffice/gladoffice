@@ -7,15 +7,23 @@ import { importSvg } from './svg-import'
 
 function node(project: Project, name: string): SceneNode {
   const found = Object.values(project.nodes).find((candidate) => candidate.name === name)
-  if (!found) throw new Error(`No node named ${name}; have ${Object.values(project.nodes).map((n) => n.name).join(', ')}`)
+  if (!found)
+    throw new Error(
+      `No node named ${name}; have ${Object.values(project.nodes)
+        .map((n) => n.name)
+        .join(', ')}`,
+    )
   return found
 }
 
 /** Transforms survive the export rounded to six decimals, so compare them rounded. */
 function roundedTransform(transform: Transform): Record<string, number | undefined> {
-  return Object.fromEntries(Object.entries(transform).map(([key, value]) => (
-    [key, value === undefined ? undefined : Number(value.toFixed(4))]
-  )))
+  return Object.fromEntries(
+    Object.entries(transform).map(([key, value]) => [
+      key,
+      value === undefined ? undefined : Number(value.toFixed(4)),
+    ]),
+  )
 }
 
 /** Everything the round-trip must reproduce, ids excluded. */
@@ -73,7 +81,9 @@ describe('lossless SVG round-trip', () => {
     expect(rect.attrs).not.toHaveProperty('style')
     expect(rect.fill).toEqual({ kind: 'solid', color: '#ff0000' })
     expect(rect.stroke?.paint).toEqual({ kind: 'solid', color: '#000000' })
-    expect(warningMessages.some((message) => message.key === 'io.svg.singularTransform')).toBe(false)
+    expect(warningMessages.some((message) => message.key === 'io.svg.singularTransform')).toBe(
+      false,
+    )
   })
 
   it('applies id rules from the stylesheet and preserves non-rendering children', () => {
@@ -85,7 +95,11 @@ describe('lossless SVG round-trip', () => {
 
   it('maps the gradient the importer understands and keeps the filter reference', () => {
     const circle = node(project, 'blurred')
-    expect(circle.fill).toMatchObject({ kind: 'linear-gradient', from: { x: 130, y: 0 }, to: { x: 170, y: 0 } })
+    expect(circle.fill).toMatchObject({
+      kind: 'linear-gradient',
+      from: { x: 130, y: 0 },
+      to: { x: 170, y: 0 },
+    })
     expect(circle.attrs?.filter).toBe('url(#blurA)')
     expect(circle.attrs).not.toHaveProperty('fill')
   })
@@ -106,7 +120,9 @@ describe('lossless SVG round-trip', () => {
   })
 
   it('measures foreign bounding boxes with the injected measurer', () => {
-    const measured = importSvg(fixture, { measureBBox: () => ({ x: 1, y: 2, width: 3, height: 4 }) })
+    const measured = importSvg(fixture, {
+      measureBBox: () => ({ x: 1, y: 2, width: 3, height: 4 }),
+    })
     const use = node(measured.project, 'reused')
     if (use.type !== 'foreign') throw new Error('Expected a foreign node')
     expect(use.bbox).toEqual({ x: 1, y: 2, width: 3, height: 4 })
@@ -142,24 +158,31 @@ describe('lossless SVG round-trip', () => {
   })
 
   it('round-trips Inkscape declarations that cannot become attributes', () => {
-    const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">`
-      + `<rect id="ink" width="10" height="10"`
-      + ` style="fill:#ff0000;-inkscape-font-specification:'sans-serif, Normal';-inkscape-stroke:none"/></svg>`
+    const source =
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
+      `<rect id="ink" width="10" height="10"` +
+      ` style="fill:#ff0000;-inkscape-font-specification:'sans-serif, Normal';-inkscape-stroke:none"/></svg>`
     const first = importSvg(source)
     const exported = exportStaticSvg(first.project)
 
-    expect(new DOMParser().parseFromString(exported, 'image/svg+xml').querySelector('parsererror')).toBeNull()
-    expect(exported).toContain(`style="-inkscape-font-specification:'sans-serif, Normal';-inkscape-stroke:none"`)
+    expect(
+      new DOMParser().parseFromString(exported, 'image/svg+xml').querySelector('parsererror'),
+    ).toBeNull()
+    expect(exported).toContain(
+      `style="-inkscape-font-specification:'sans-serif, Normal';-inkscape-stroke:none"`,
+    )
 
     const second = importSvg(exported)
-    expect(second.project.nodes.ink.attrs?.style)
-      .toBe("-inkscape-font-specification:'sans-serif, Normal';-inkscape-stroke:none")
+    expect(second.project.nodes.ink.attrs?.style).toBe(
+      "-inkscape-font-specification:'sans-serif, Normal';-inkscape-stroke:none",
+    )
     expect(forest(second.project)).toEqual(forest(first.project))
   })
 
   it('re-emits consumed stylesheet declarations on a foreign element', () => {
-    const source = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">'
-      + '<style>.a{fill:red} use{stroke:blue}</style><use class="a" xlink:href="#x"/></svg>'
+    const source =
+      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">' +
+      '<style>.a{fill:red} use{stroke:blue}</style><use class="a" xlink:href="#x"/></svg>'
     const first = importSvg(source)
     const exported = exportStaticSvg(first.project)
 
@@ -173,10 +196,11 @@ describe('lossless SVG round-trip', () => {
   })
 
   it('keeps scripts and href animations out of the export', () => {
-    const source = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
-      + '<g><h:script xmlns:h="http://www.w3.org/1999/xhtml">alert(1)</h:script></g>'
-      + '<a href="#x"><set attributeName="href" to="javascript:alert(4)"/><rect width="2" height="2"/></a>'
-      + '</svg>'
+    const source =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+      '<g><h:script xmlns:h="http://www.w3.org/1999/xhtml">alert(1)</h:script></g>' +
+      '<a href="#x"><set attributeName="href" to="javascript:alert(4)"/><rect width="2" height="2"/></a>' +
+      '</svg>'
     const { project, warningMessages } = importSvg(source)
     const exported = exportStaticSvg(project)
 

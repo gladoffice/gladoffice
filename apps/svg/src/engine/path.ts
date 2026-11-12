@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Vec2 } from '../model/types'
 
-export interface PathSegment {
+interface PathSegment {
   command: string
   values: number[]
 }
@@ -14,7 +14,16 @@ export interface CubicPath {
 }
 
 const PATH_ARITY: Record<string, number> = {
-  M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0,
+  M: 2,
+  L: 2,
+  H: 1,
+  V: 1,
+  C: 6,
+  S: 4,
+  Q: 4,
+  T: 2,
+  A: 7,
+  Z: 0,
 }
 
 function tokenizePath(path: string): Array<string | number> | null {
@@ -121,7 +130,7 @@ function arcToCubics(
     return samePoint(start, end) ? [] : [{ control1: start, control2: end, end }]
   }
 
-  const phi = (rotationDegrees % 360) * Math.PI / 180
+  const phi = ((rotationDegrees % 360) * Math.PI) / 180
   const cosine = Math.cos(phi)
   const sine = Math.sin(phi)
   const dx = (start.x - end.x) / 2
@@ -140,10 +149,11 @@ function arcToCubics(
     rx ** 2 * ry ** 2 - rx ** 2 * transformedY ** 2 - ry ** 2 * transformedX ** 2,
   )
   const denominator = rx ** 2 * transformedY ** 2 + ry ** 2 * transformedX ** 2
-  const coefficient = (largeArc === sweep ? -1 : 1) * Math.sqrt(denominator === 0 ? 0 : numerator / denominator)
+  const coefficient =
+    (largeArc === sweep ? -1 : 1) * Math.sqrt(denominator === 0 ? 0 : numerator / denominator)
   const centerPrime = {
-    x: coefficient * rx * transformedY / ry,
-    y: coefficient * -ry * transformedX / rx,
+    x: (coefficient * rx * transformedY) / ry,
+    y: (coefficient * -ry * transformedX) / rx,
   }
   const center = {
     x: cosine * centerPrime.x - sine * centerPrime.y + (start.x + end.x) / 2,
@@ -169,7 +179,7 @@ function arcToCubics(
   for (let index = 0; index < count; index += 1) {
     const angle1 = startAngle + index * step
     const angle2 = angle1 + step
-    const alpha = 4 / 3 * Math.tan(step / 4)
+    const alpha = (4 / 3) * Math.tan(step / 4)
     const localStart = point(rx * Math.cos(angle1), ry * Math.sin(angle1))
     const localEnd = point(rx * Math.cos(angle2), ry * Math.sin(angle2))
     const derivativeStart = point(-rx * Math.sin(angle1), ry * Math.cos(angle1))
@@ -214,7 +224,11 @@ export function pathDataToCubicPaths(path: string): CubicPath[] | null {
 
   const finish = () => {
     if (!current || current.vertices.length === 0) return
-    if (current.closed && current.vertices.length > 1 && samePoint(current.vertices[0], current.vertices.at(-1)!)) {
+    if (
+      current.closed &&
+      current.vertices.length > 1 &&
+      samePoint(current.vertices[0], current.vertices.at(-1)!)
+    ) {
       current.inTangents[0] = current.inTangents.at(-1)!
       current.vertices.pop()
       current.inTangents.pop()
@@ -269,9 +283,10 @@ export function pathDataToCubicPaths(path: string): CubicPath[] | null {
       cubicControl = control2
     } else if (upper === 'S') {
       const base = cursor
-      const control1 = (previousCommand === 'C' || previousCommand === 'S') && cubicControl
-        ? point(base.x * 2 - cubicControl.x, base.y * 2 - cubicControl.y)
-        : base
+      const control1 =
+        (previousCommand === 'C' || previousCommand === 'S') && cubicControl
+          ? point(base.x * 2 - cubicControl.x, base.y * 2 - cubicControl.y)
+          : base
       const control2 = absolutePoint(values, relative, base)
       const end = absolutePoint(values, relative, base, 2)
       addCubic(control1, control2, end)
@@ -281,20 +296,21 @@ export function pathDataToCubicPaths(path: string): CubicPath[] | null {
       const control = absolutePoint(values, relative, base)
       const end = absolutePoint(values, relative, base, 2)
       addCubic(
-        point(base.x + 2 / 3 * (control.x - base.x), base.y + 2 / 3 * (control.y - base.y)),
-        point(end.x + 2 / 3 * (control.x - end.x), end.y + 2 / 3 * (control.y - end.y)),
+        point(base.x + (2 / 3) * (control.x - base.x), base.y + (2 / 3) * (control.y - base.y)),
+        point(end.x + (2 / 3) * (control.x - end.x), end.y + (2 / 3) * (control.y - end.y)),
         end,
       )
       quadraticControl = control
     } else if (upper === 'T') {
       const base = cursor
-      const control: Vec2 = (previousCommand === 'Q' || previousCommand === 'T') && quadraticControl
-        ? point(base.x * 2 - quadraticControl.x, base.y * 2 - quadraticControl.y)
-        : base
+      const control: Vec2 =
+        (previousCommand === 'Q' || previousCommand === 'T') && quadraticControl
+          ? point(base.x * 2 - quadraticControl.x, base.y * 2 - quadraticControl.y)
+          : base
       const end = absolutePoint(values, relative, base)
       addCubic(
-        point(base.x + 2 / 3 * (control.x - base.x), base.y + 2 / 3 * (control.y - base.y)),
-        point(end.x + 2 / 3 * (control.x - end.x), end.y + 2 / 3 * (control.y - end.y)),
+        point(base.x + (2 / 3) * (control.x - base.x), base.y + (2 / 3) * (control.y - base.y)),
+        point(end.x + (2 / 3) * (control.x - end.x), end.y + (2 / 3) * (control.y - end.y)),
         end,
       )
       quadraticControl = control

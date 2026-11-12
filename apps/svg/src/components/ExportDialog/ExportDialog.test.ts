@@ -18,7 +18,9 @@ describe('ExportDialog', () => {
 
   it('saves an export through the shell', async () => {
     const exportFile = vi.fn(async () => true)
-    const editor = new Editor({ host: { request: () => undefined, pickFile: async () => null, exportFile } })
+    const editor = new Editor({
+      host: { request: () => undefined, pickFile: async () => null, exportFile },
+    })
     const project = { ...createDefaultProject(), name: 'Logo' }
     const { container } = render(ExportDialog, {
       props: { project, currentTime: 0, onClose: () => undefined },
@@ -27,7 +29,9 @@ describe('ExportDialog', () => {
 
     await fireEvent.click(container.querySelector<HTMLButtonElement>('.export-action-primary')!)
     await vi.waitFor(() => expect(exportFile).toHaveBeenCalledOnce())
-    const [file] = exportFile.mock.calls[0] as unknown as [{ name: string; mimeType: string; bytes: Uint8Array }]
+    const [file] = exportFile.mock.calls[0] as unknown as [
+      { name: string; mimeType: string; bytes: Uint8Array },
+    ]
     expect(file.name).toBe('Logo.svg')
     expect(file.mimeType).toBe('image/svg+xml')
     expect(new TextDecoder().decode(file.bytes)).toMatch(/^<svg[\s>]/)

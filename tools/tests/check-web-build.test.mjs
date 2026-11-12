@@ -85,6 +85,13 @@ test('check-web-build keeps music out of the initial shell bundle', () => {
     assert.match(checkModuleGraph(report([id])).join(), /entered the initial shell/, id)
 })
 
+test('the SVG editor stays out of the initial shell', () => {
+  for (const id of ['/repo/apps/svg/src/index.ts', 'C:\\repo\\apps\\svg\\src\\engine\\sample.ts'])
+    assert.match(checkModuleGraph(report([id])).join(), /entered the initial shell/, id)
+  // a first open of at most 12 requests until measured (svg-editor.md, Shell)
+  assert.equal(FIRST_OPEN_REQUESTS.svg, 12)
+})
+
 test('Sheets first open stays within its Brotli budget', () => {
   const sheets = (brotli) => ({
     ...report([]),
@@ -126,6 +133,21 @@ test('Sheets first open excludes the print layout', () => {
   for (const module of [
     'apps/sheets/src/renderer/print-html.ts',
     'apps/sheets/src/renderer/print-visuals.ts',
+  ]) {
+    const build = {
+      ...report([]),
+      firstOpen: { sheets: ['assets/sheets.js'] },
+      sizes: [{ file: 'assets/sheets.js', brotli: 1024 }],
+      modules: { 'assets/sheets.js': [module] },
+    }
+    assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
+  }
+})
+
+test('Sheets first open excludes the JSON and HTML writers', () => {
+  for (const module of [
+    'apps/sheets/src/renderer/table-export.ts',
+    'apps/sheets/src/shared/json-table.ts',
   ]) {
     const build = {
       ...report([]),
@@ -981,9 +1003,16 @@ const viewerReport = () => ({
     ],
     'assets/model.js': [
       '/r/packages/viewer-model/src/index.ts',
+      '/r/packages/scene3d-core/src/io/load.ts',
+      '/r/packages/scene3d-core/src/view/scene-view.ts',
       '/r/node_modules/three/src/Three.Core.js',
     ],
     'assets/stl.js': ['/r/node_modules/three/examples/jsm/exporters/STLExporter.js'],
+    'assets/scene3d-doc.js': ['/r/packages/scene3d-core/src/doc/doc.ts'],
+    'assets/gizmo.js': [
+      '/r/packages/scene3d-core/src/view/gizmo.ts',
+      '/r/node_modules/three/examples/jsm/controls/TransformControls.js',
+    ],
     'assets/video.js': ['/r/packages/viewer-video/src/index.ts'],
     'assets/mux.js': [
       '/r/packages/viewer-video/src/encode.ts',
@@ -1009,6 +1038,7 @@ const viewerReport = () => ({
     model: ['assets/kit.js', 'assets/model.js'],
     video: ['assets/kit.js', 'assets/video.js'],
     audio: ['assets/audio.js'],
+    scene3d: ['assets/model.js', 'assets/scene3d-doc.js', 'assets/gizmo.js'],
   },
 })
 
@@ -1044,6 +1074,8 @@ test("a viewer's lazy parts stay out of its first open", () => {
     ['ebook', 'assets/kf8.js', /kf8-write\.ts/],
     ['ebook', 'assets/epub-export.js', /epub-write\.ts/],
     ['model', 'assets/stl.js', /exporters\/STLExporter/],
+    ['model', 'assets/scene3d-doc.js', /scene3d-core\/src\/doc\//],
+    ['model', 'assets/gizmo.js', /view\/gizmo\.ts/],
     ['video', 'assets/mux.js', /mediabunny/],
     ['audio', 'assets/mp3.js', /encoders\/mp3\.ts/],
     ['archive', 'assets/pdf-lib.js', /pdf-lib/],

@@ -6,14 +6,18 @@
 import { mount, unmount } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import type { Converter, Viewer } from '@gladoffice/viewer-kit'
-import { ModelError } from './gltf'
+import {
+  ModelError,
+  disposeObject,
+  loadModel,
+  modelStats,
+  saveModel,
+  type ModelFormat,
+} from '@gladoffice/scene3d-core/io'
+import { SceneView } from '@gladoffice/scene3d-core/view'
 import { stringsFor, text, uiLang, type Key, type Strings } from './i18n'
-import { loadModel } from './load'
 import ModelActions from './ModelActions.svelte'
 import ModelView from './ModelView.svelte'
-import { saveModel, type ModelFormat } from './save'
-import { ModelScene } from './scene'
-import { modelStats } from './stats'
 
 export interface ModelUi {
   strings: Strings
@@ -46,9 +50,9 @@ export async function openModel(file: OfficeFile, context: EditorContext): Promi
     throw new Error(t(ERRORS[code], { names }), { cause: error })
   }
   const stats = modelStats(loaded.object)
-  let view: ModelScene
+  let view: SceneView
   try {
-    view = new ModelScene(loaded.object)
+    view = new SceneView(loaded.object)
   } catch (error) {
     throw new Error(t('errorWebgl'), { cause: error })
   }
@@ -73,6 +77,7 @@ export async function openModel(file: OfficeFile, context: EditorContext): Promi
       return () => {
         void unmount(app)
         view.dispose()
+        disposeObject(loaded.object)
       }
     },
     mountActions(target) {

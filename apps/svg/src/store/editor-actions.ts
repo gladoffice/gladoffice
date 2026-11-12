@@ -36,26 +36,36 @@ function collectSubtrees(project: Project, roots: NodeId[]): Record<NodeId, Scen
 }
 
 function cloneSnapshot(snapshot: ClipboardSnapshot, offset: number): ClipboardSnapshot {
-  const idMap = new Map<string, string>(Object.keys(snapshot.nodes).map((id) => [id, crypto.randomUUID()]))
+  const idMap = new Map<string, string>(
+    Object.keys(snapshot.nodes).map((id) => [id, crypto.randomUUID()]),
+  )
   const roots = snapshot.roots.map((id) => idMap.get(id)!).filter(Boolean)
   const rootSet = new Set(snapshot.roots)
-  const nodes = Object.fromEntries(Object.entries(snapshot.nodes).map(([oldId, original]) => {
-    const id = idMap.get(oldId)!
-    const base = structuredClone(original)
-    const node = {
-      ...base,
-      id,
-      name: `${base.name} copy`,
-      transform: rootSet.has(oldId)
-        ? { ...base.transform, x: base.transform.x + offset, y: base.transform.y + offset }
-        : base.transform,
-      ...(base.type === 'group'
-        ? { children: base.children.map((childId) => idMap.get(childId)).filter((childId): childId is string => Boolean(childId)) }
-        : {}),
-    } as SceneNode
-    return [id, node]
-  }))
-  const parents = Object.fromEntries(snapshot.roots.map((oldId, index) => [roots[index], snapshot.parents[oldId] ?? null]))
+  const nodes = Object.fromEntries(
+    Object.entries(snapshot.nodes).map(([oldId, original]) => {
+      const id = idMap.get(oldId)!
+      const base = structuredClone(original)
+      const node = {
+        ...base,
+        id,
+        name: `${base.name} copy`,
+        transform: rootSet.has(oldId)
+          ? { ...base.transform, x: base.transform.x + offset, y: base.transform.y + offset }
+          : base.transform,
+        ...(base.type === 'group'
+          ? {
+              children: base.children
+                .map((childId) => idMap.get(childId))
+                .filter((childId): childId is string => Boolean(childId)),
+            }
+          : {}),
+      } as SceneNode
+      return [id, node]
+    }),
+  )
+  const parents = Object.fromEntries(
+    snapshot.roots.map((oldId, index) => [roots[index], snapshot.parents[oldId] ?? null]),
+  )
   return { roots, nodes, parents }
 }
 
@@ -85,9 +95,7 @@ function AddSnapshotCommand(
             children: insertAfter(parent.children, placement.afterId, id),
           }
         } else {
-          rootIds = placement
-            ? insertAfter(rootIds, placement.afterId, id)
-            : [...rootIds, id]
+          rootIds = placement ? insertAfter(rootIds, placement.afterId, id) : [...rootIds, id]
         }
       })
       return { ...project, nodes, rootIds }
@@ -102,13 +110,19 @@ export function hasClipboardContent(editor: Editor): boolean {
   return editor.clipboard !== null && editor.clipboard.roots.length > 0
 }
 
+/** Copied nodes leave their bones behind: the clipboard may be pasted into another document. */
+function withoutBones(nodes: Record<NodeId, SceneNode>): Record<NodeId, SceneNode> {
+  for (const node of Object.values(nodes)) delete node.boneId
+  return nodes
+}
+
 export function copySelection(editor: Editor): void {
   const project = editor.document.project
   const roots = topLevelIds(project, editor.selection.selectedIds)
   if (roots.length === 0) return
   editor.clipboard = {
     roots,
-    nodes: collectSubtrees(project, roots),
+    nodes: withoutBones(collectSubtrees(project, roots)),
     parents: Object.fromEntries(roots.map((id) => [id, findParentId(project, id)])),
   }
   editor.pasteCount = 0
@@ -121,7 +135,10 @@ export function pasteClipboard(editor: Editor): void {
   const cloned = cloneSnapshot(clipboard, 10 * editor.pasteCount)
   const placements = new Map<NodeId, { parentId: NodeId | null; afterId: NodeId }>()
   clipboard.roots.forEach((oldId, index) => {
-    placements.set(cloned.roots[index], { parentId: clipboard.parents[oldId] ?? null, afterId: oldId })
+    placements.set(cloned.roots[index], {
+      parentId: clipboard.parents[oldId] ?? null,
+      afterId: oldId,
+    })
   })
   editor.document.execute(AddSnapshotCommand(cloned, placements))
   editor.selection.select(cloned.roots)

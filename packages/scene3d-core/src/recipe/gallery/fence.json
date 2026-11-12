@@ -1,0 +1,96 @@
+{
+  "name": "Fence",
+  "params": [
+    {
+      "id": "sections",
+      "label": "Sections",
+      "value": 3,
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "integer": true
+    },
+    { "id": "span", "label": "Section width", "value": 1.5, "min": 0.8, "max": 3, "step": 0.05 },
+    { "id": "height", "label": "Height", "value": 1, "min": 0.5, "max": 2, "step": 0.05 },
+    {
+      "id": "pickets",
+      "label": "Pickets per section",
+      "value": 8,
+      "min": 3,
+      "max": 16,
+      "step": 1,
+      "integer": true
+    }
+  ],
+  "materials": {
+    "paint": { "color": "#f4f1ea", "roughness": 0.6 },
+    "post": { "color": "#e3ddd1", "roughness": 0.6 }
+  },
+  "parts": [
+    {
+      "name": "Posts",
+      "repeat": "sections + 1",
+      "as": "i",
+      "part": {
+        "group": [
+          {
+            "shape": "box",
+            "size": [0.09, "height + 0.06", 0.09],
+            "position": [0, "(height + 0.06) / 2", 0]
+          },
+          { "shape": "box", "size": [0.12, 0.03, 0.12], "position": [0, "height + 0.075", 0] }
+        ],
+        "position": ["span * (i - sections / 2)", 0, 0],
+        "material": "post"
+      }
+    },
+    {
+      "name": "Rails",
+      "repeat": "sections * 2",
+      "as": "i",
+      "part": {
+        "shape": "box",
+        "size": ["span - 0.09", 0.07, 0.03],
+        "position": [
+          "span * (floor(i / 2) + 0.5 - sections / 2)",
+          "height * (0.22 + 0.5 * (i % 2))",
+          0
+        ],
+        "material": "paint"
+      }
+    },
+    {
+      "name": "Pickets",
+      "repeat": "sections",
+      "as": "s",
+      "part": {
+        "repeat": "pickets",
+        "as": "i",
+        "part": {
+          "position": [
+            "span * (s - sections / 2) + 0.045 + (span - 0.09) * (i + 0.5) / pickets",
+            0,
+            0.025
+          ],
+          "material": "paint",
+          "group": [
+            {
+              "shape": "box",
+              "size": ["min(0.07, (span - 0.09) / pickets * 0.6)", "height - 0.1", 0.02],
+              "position": [0, "(height - 0.1) / 2 + 0.03", 0]
+            },
+            {
+              "shape": "cone",
+              "radius": "min(0.07, (span - 0.09) / pickets * 0.6) * 0.7071",
+              "height": 0.07,
+              "segments": 4,
+              "rotation": [0, 45, 0],
+              "scale": [1, 1, 0.28],
+              "position": [0, "height - 0.035", 0]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

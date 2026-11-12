@@ -1,0 +1,74 @@
+{
+  "name": "Shelf",
+  "params": [
+    { "id": "width", "label": "Width", "value": 0.8, "min": 0.3, "max": 2.4, "step": 0.05 },
+    { "id": "height", "label": "Height", "value": 1.8, "min": 0.4, "max": 2.6, "step": 0.05 },
+    { "id": "depth", "label": "Depth", "value": 0.3, "min": 0.15, "max": 0.6, "step": 0.01 },
+    {
+      "id": "shelves",
+      "label": "Shelves",
+      "value": 5,
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "integer": true
+    },
+    {
+      "id": "board",
+      "label": "Board thickness",
+      "value": 0.02,
+      "min": 0.012,
+      "max": 0.04,
+      "step": 0.002
+    }
+  ],
+  "materials": {
+    "board": { "color": "#e9e1d3", "roughness": 0.6 },
+    "back": { "color": "#cfc4b2", "roughness": 0.8 }
+  },
+  "parts": [
+    {
+      "name": "Sides",
+      "repeat": 2,
+      "as": "i",
+      "part": {
+        "shape": "box",
+        "size": ["board", "height", "depth"],
+        "position": ["(i * 2 - 1) * (width - board) / 2", "height / 2", 0],
+        "material": "board"
+      }
+    },
+    {
+      "name": "Top",
+      "shape": "box",
+      "size": ["width - 2 * board", "board", "depth"],
+      "position": [0, "height - board / 2", 0],
+      "material": "board"
+    },
+    {
+      "name": "Plinth",
+      "shape": "box",
+      "size": ["width - 2 * board", 0.06, "board"],
+      "position": [0, 0.03, "depth / 2 - board / 2 - 0.01"],
+      "material": "board"
+    },
+    {
+      "name": "Shelves",
+      "repeat": "shelves",
+      "as": "i",
+      "part": {
+        "shape": "box",
+        "size": ["width - 2 * board", "board", "depth - 0.012"],
+        "position": [0, "0.06 + board / 2 + i * (height - 0.06 - board) / shelves", 0.006],
+        "material": "board"
+      }
+    },
+    {
+      "name": "Back",
+      "shape": "box",
+      "size": ["width - 2 * board", "height - board", 0.008],
+      "position": [0, "(height - board) / 2", "0.004 - depth / 2"],
+      "material": "back"
+    }
+  ]
+}

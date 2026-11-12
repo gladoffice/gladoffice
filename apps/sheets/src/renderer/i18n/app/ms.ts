@@ -552,6 +552,15 @@ export const ms = {
   appTsvExportedActiveOnly:
     'Fail TSV hanya mengandungi satu helaian — helaian aktif “{name}” dieksport ke {path}.',
   appTsvExportFailed: 'Tidak dapat mengeksport TSV.',
+  appJsonNotTable: 'This JSON is not a table.',
+  appJsonExportNeedsFullLoad:
+    'JSON export needs the fully loaded workbook — wait for loading to finish.',
+  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+  appHtmlExportNeedsFullLoad:
+    'HTML export needs the fully loaded workbook — wait for loading to finish.',
+  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
+  appHtmlExportCanceled: 'HTML export canceled.',
+  appHtmlExportFailed: 'Unable to export the HTML.',
   appFilterSnapshotFailed: 'Tidak dapat mengambil syot kilat penapis.',
   appColorFiltersUnsaveable:
     'Penapis warna belum boleh disimpan sebagai XLSX — kosongkannya sebelum menyimpan.',
@@ -1231,6 +1240,7 @@ export const ms = {
   appMenuExportPdf: 'Eksport PDF…',
   appMenuExportCsv: 'Eksport CSV…',
   appMenuExportTsv: 'Eksport TSV…',
+  appMenuExportHtml: 'Export HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',
@@ -1245,4 +1255,7 @@ export const ms = {
   appSheetTabs: 'Tab helaian',
   appCopyErrorDetails: 'Salin butiran ralat',
   appRemotePictureNotLoaded: 'Gambar jauh tidak dimuatkan',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>

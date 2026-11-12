@@ -111,6 +111,12 @@ export const en = {
   'Desktop Wallpaper': 'Desktop Wallpaper',
   Infographic: 'Infographic',
   'Zoom Background': 'Zoom Background',
+  'Video 16:9': 'Video 16:9',
+  'Video 9:16': 'Video 9:16',
+  'Video 1:1': 'Video 1:1',
+  'Video 4:5': 'Video 4:5',
+  'Video 4:3': 'Video 4:3',
+  'Video 21:9': 'Video 21:9',
   Custom: 'Custom',
   'Basic shapes': 'Basic shapes',
   Arrows: 'Arrows',
@@ -2537,6 +2543,8 @@ export const en = {
     'The music starts with the page in Present and in the exported site.',
   'Rendering…': 'Rendering…',
   'The music could not be added.': 'The music could not be added.',
+  'Edit picture in a new tab': 'Edit picture in a new tab',
+  'Edit in the Music editor': 'Edit in the Music editor',
 }
 
 export type MessageKey = keyof typeof en

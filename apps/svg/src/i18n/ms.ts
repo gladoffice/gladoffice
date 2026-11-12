@@ -125,8 +125,10 @@ export default {
   'nodeEdit.deleteNode': 'Padam nod',
   'nodeEdit.closePath': 'Tutup laluan',
   'nodeEdit.openPath': 'Buka laluan',
-  'nodeEdit.keyframeSkipped': '1 bingkai kunci mempunyai struktur laluan yang berbeza dan tidak diubah',
-  'nodeEdit.keyframesSkipped': '{count} bingkai kunci mempunyai struktur laluan yang berbeza dan tidak diubah',
+  'nodeEdit.keyframeSkipped':
+    '1 bingkai kunci mempunyai struktur laluan yang berbeza dan tidak diubah',
+  'nodeEdit.keyframesSkipped':
+    '{count} bingkai kunci mempunyai struktur laluan yang berbeza dan tidak diubah',
   'props.text': 'Teks',
   'props.content': 'Kandungan',
   'props.font': 'Fon',
@@ -290,13 +292,10 @@ export default {
   'export.png.backgroundColorAria': 'Warna latar belakang tersuai',
   'export.png.output': 'Output',
 
-
   'toast.notifications': 'Pemberitahuan',
   'toast.dismiss': 'Tutup pemberitahuan',
   'toast.openFailed': 'Tidak dapat membuka fail itu.',
   'toast.importLottieFailed': 'Tidak dapat mengimport fail Lottie itu.',
-
-
 
   'io.importedLottieName': 'Lottie diimport',
 
@@ -331,7 +330,8 @@ export default {
   'shortcuts.deleteAnchors': 'Padam titik sauh yang dipilih (alat Nod)',
   'shortcuts.nudgeAnchors': 'Alihkan titik sauh yang dipilih sebanyak 1 unit (10 dengan Shift)',
   'shortcuts.selectAllAnchors': 'Pilih setiap titik sauh bagi laluan yang diedit (alat Nod)',
-  'shortcuts.freeHandle': 'Gerakkan satu pemegang Bézier sahaja dan pisahkan pasangannya (alat Nod)',
+  'shortcuts.freeHandle':
+    'Gerakkan satu pemegang Bézier sahaja dan pisahkan pasangannya (alat Nod)',
   'shortcuts.rectangleTool': 'Alat Segi Empat Tepat',
   'shortcuts.ellipseTool': 'Alat Elips',
   'shortcuts.lineTool': 'Alat Garis',
@@ -395,7 +395,8 @@ export default {
 
   'io.project.unknownField': 'Medan tidak dikenali “{path}” diabaikan.',
   'io.svg.malformedTransform': 'Transformasi yang cacat pada {label} diabaikan.',
-  'io.svg.unsupportedTransform': 'Transformasi {name} yang tidak disokong atau cacat pada {label} diabaikan.',
+  'io.svg.unsupportedTransform':
+    'Transformasi {name} yang tidak disokong atau cacat pada {label} diabaikan.',
   'io.svg.invalidNumber': 'Nilai angka tidak sah untuk {label}; {fallback} digunakan.',
   'io.svg.unsupportedColor': 'Warna “{value}” pada {label} tidak disokong; hitam digunakan.',
   'io.svg.malformedStyle': 'Gaya sebaris yang cacat pada <{element}> diabaikan.',
@@ -403,59 +404,99 @@ export default {
   'io.svg.invalidLineCap': 'stroke-linecap tidak sah pada {label}; “{fallback}” digunakan.',
   'io.svg.invalidLineJoin': 'stroke-linejoin tidak sah pada {label}; “{fallback}” digunakan.',
   'io.svg.invalidTextAnchor': 'text-anchor tidak sah pada {label}; “{fallback}” digunakan.',
-  'io.svg.missingGradient': 'Kecerunan linear #{id} yang dirujuk oleh {label} tiada; tiada kecerunan digunakan.',
+  'io.svg.missingGradient':
+    'Kecerunan linear #{id} yang dirujuk oleh {label} tiada; tiada kecerunan digunakan.',
   'io.svg.unmatchedPoint': 'Koordinat tanpa pasangan dalam titik {label} diabaikan.',
   'io.svg.duplicateId': 'ID SVG pendua “{id}” telah diganti.',
   'io.svg.unsupportedElement': 'Elemen <{element}> yang tidak disokong diabaikan.',
   'io.svg.invalidViewBox': 'viewBox SVG tidak sah; lebar dan tinggi digunakan sebagai ganti.',
-  'io.svg.singularTransform': 'Matriks transformasi pada {label} adalah singular dan telah dianggarkan.',
-  'io.svg.foreignPreserved': '{count} elemen yang tidak dapat dimodelkan oleh editor telah dikekalkan sebagai lapisan asing.',
+  'io.svg.singularTransform':
+    'Matriks transformasi pada {label} adalah singular dan telah dianggarkan.',
+  'io.svg.foreignPreserved':
+    '{count} elemen yang tidak dapat dimodelkan oleh editor telah dikekalkan sebagai lapisan asing.',
   'io.svg.definitionHoisted': '{count} definisi telah dialihkan ke dalam <defs>.',
-  'io.svg.cssUnsupported': 'Peraturan CSS yang tidak disokong dikekalkan sebagai helaian gaya: {selectors}.',
-  'io.svg.scriptStripped': 'Skrip dan pengendali peristiwa telah dialih keluar daripada markup yang diimport.',
-  'io.svg.scriptPreserved': 'Elemen <script> peringkat akar dikekalkan dalam pengepala dokumen; ia tidak dijalankan dalam editor.',
-  'io.svg.changedOutside': 'Fail ini diubah dalam aplikasi lain, jadi ia dibuka daripada lukisannya dan animasi garis masanya telah digugurkan.',
+  'io.svg.cssUnsupported':
+    'Peraturan CSS yang tidak disokong dikekalkan sebagai helaian gaya: {selectors}.',
+  'io.svg.scriptStripped':
+    'Skrip dan pengendali peristiwa telah dialih keluar daripada markup yang diimport.',
+  'io.svg.scriptPreserved':
+    'Elemen <script> peringkat akar dikekalkan dalam pengepala dokumen; ia tidak dijalankan dalam editor.',
+  'io.svg.changedOutside':
+    'Fail ini diubah dalam aplikasi lain, jadi ia dibuka daripada lukisannya dan animasi garis masanya telah digugurkan.',
 
-  'io.lottie.nonNumericAnimation': 'Animasi “{property}” pada nod “{node}” mengandungi nilai bukan angka dan telah dilangkau.',
-  'io.lottie.resampledTracks': 'Animasi “{first}” dan “{second}” pada nod “{node}” menggunakan masa bingkai kunci yang berbeza dan telah disampel semula pada kesatuannya.',
-  'io.lottie.combinedEasing': 'Animasi “{first}” dan “{second}” pada nod “{node}” menggunakan pelicinan yang berbeza dan digabungkan menggunakan pelicinan “{first}”.',
-  'io.lottie.malformedPath': 'Data laluan pada nod “{node}” cacat dan telah dieksport sebagai laluan kosong.',
-  'io.lottie.multipleSubpaths': 'Nod laluan “{node}” mengandungi berbilang sublaluan; hanya sublaluan pertama dieksport.',
-  'io.lottie.nonPathAnimation': 'Animasi “pathD” pada nod “{node}” mengandungi nilai bukan laluan dan telah dilangkau.',
-  'io.lottie.incompatibleTopology': 'Animasi laluan pada nod “{node}” mempunyai topologi verteks yang tidak serasi dan telah dieksport sebagai bingkai kunci tahan.',
-  'io.lottie.gradientApproximation': 'Kecerunan {target} pada nod “{node}” telah dianggarkan dengan perhentian pertamanya.',
-  'io.lottie.invalidGradientStop': 'Perhentian kecerunan {target} pertama pada nod “{node}” mempunyai warna tidak sah dan telah dilangkau.',
-  'io.lottie.invalidPaint': 'Warna {target} “{color}” pada nod “{node}” tidak sah dan telah dilangkau.',
-  'io.lottie.nonColorAnimation': 'Animasi “{property}” pada nod “{node}” mengandungi nilai bukan warna dan telah dilangkau.',
-  'io.lottie.invalidColorAnimation': 'Animasi “{property}” pada nod “{node}” mengandungi warna tidak sah dan telah dilangkau.',
-  'io.lottie.fixedColorAlpha': 'Alfa warna teranimasi pada nod “{node}” telah dianggarkan dengan kelegapan cat tetap.',
-  'io.lottie.unsupportedNode': 'Nod {type} “{node}” tidak disokong oleh subset Lottie dan telah dilangkau.',
-  'io.lottie.foreignSkipped': 'Elemen asing “{node}” tidak disokong oleh subset Lottie dan telah dilangkau.',
-  'io.lottie.attrsIgnored': 'Atribut keratan, topeng dan penapis tidak disokong oleh subset Lottie dan telah diabaikan.',
+  'io.lottie.nonNumericAnimation':
+    'Animasi “{property}” pada nod “{node}” mengandungi nilai bukan angka dan telah dilangkau.',
+  'io.lottie.resampledTracks':
+    'Animasi “{first}” dan “{second}” pada nod “{node}” menggunakan masa bingkai kunci yang berbeza dan telah disampel semula pada kesatuannya.',
+  'io.lottie.combinedEasing':
+    'Animasi “{first}” dan “{second}” pada nod “{node}” menggunakan pelicinan yang berbeza dan digabungkan menggunakan pelicinan “{first}”.',
+  'io.lottie.malformedPath':
+    'Data laluan pada nod “{node}” cacat dan telah dieksport sebagai laluan kosong.',
+  'io.lottie.multipleSubpaths':
+    'Nod laluan “{node}” mengandungi berbilang sublaluan; hanya sublaluan pertama dieksport.',
+  'io.lottie.nonPathAnimation':
+    'Animasi “pathD” pada nod “{node}” mengandungi nilai bukan laluan dan telah dilangkau.',
+  'io.lottie.incompatibleTopology':
+    'Animasi laluan pada nod “{node}” mempunyai topologi verteks yang tidak serasi dan telah dieksport sebagai bingkai kunci tahan.',
+  'io.lottie.gradientApproximation':
+    'Kecerunan {target} pada nod “{node}” telah dianggarkan dengan perhentian pertamanya.',
+  'io.lottie.invalidGradientStop':
+    'Perhentian kecerunan {target} pertama pada nod “{node}” mempunyai warna tidak sah dan telah dilangkau.',
+  'io.lottie.invalidPaint':
+    'Warna {target} “{color}” pada nod “{node}” tidak sah dan telah dilangkau.',
+  'io.lottie.nonColorAnimation':
+    'Animasi “{property}” pada nod “{node}” mengandungi nilai bukan warna dan telah dilangkau.',
+  'io.lottie.invalidColorAnimation':
+    'Animasi “{property}” pada nod “{node}” mengandungi warna tidak sah dan telah dilangkau.',
+  'io.lottie.fixedColorAlpha':
+    'Alfa warna teranimasi pada nod “{node}” telah dianggarkan dengan kelegapan cat tetap.',
+  'io.lottie.unsupportedNode':
+    'Nod {type} “{node}” tidak disokong oleh subset Lottie dan telah dilangkau.',
+  'io.lottie.foreignSkipped':
+    'Elemen asing “{node}” tidak disokong oleh subset Lottie dan telah dilangkau.',
+  'io.lottie.attrsIgnored':
+    'Atribut keratan, topeng dan penapis tidak disokong oleh subset Lottie dan telah diabaikan.',
   'io.lottie.expressionIgnored': 'Ungkapan pada {path} tidak disokong dan telah diabaikan.',
-  'io.lottie.splitPosition': 'Kedudukan dimensi terpisah pada {path}.p telah digabungkan menjadi trek x/y.',
-  'io.lottie.animatedAnchor': 'Titik sauh teranimasi pada {path}.a tidak disokong; nilai pertamanya digunakan.',
+  'io.lottie.splitPosition':
+    'Kedudukan dimensi terpisah pada {path}.p telah digabungkan menjadi trek x/y.',
+  'io.lottie.animatedAnchor':
+    'Titik sauh teranimasi pada {path}.a tidak disokong; nilai pertamanya digunakan.',
   'io.lottie.skewIgnored': 'Transformasi condong pada {path} tidak disokong dan telah diabaikan.',
   'io.lottie.duplicateId': 'ID nod Lottie pendua “{id}” telah diganti.',
-  'io.lottie.animatedFillOpacity': 'Kelegapan isian teranimasi pada {path}.o tidak disokong; nilai pertamanya digunakan.',
-  'io.lottie.animatedStrokeOpacity': 'Kelegapan strok teranimasi pada {path}.o tidak disokong; nilai pertamanya digunakan.',
-  'io.lottie.unknownLineCap': 'Hujung garisan tidak dikenali pada {path}.lc telah diganti dengan tumpul.',
-  'io.lottie.unknownLineJoin': 'Sambungan garisan tidak dikenali pada {path}.lj telah diganti dengan mitre.',
-  'io.lottie.animatedDashLengths': 'Panjang sengkang teranimasi pada {path}.d tidak disokong; nilai pertamanya digunakan.',
-  'io.lottie.unknownDashEntry': 'Entri sengkang tidak dikenali “{name}” pada {path}.d telah diabaikan.',
-  'io.lottie.unsupportedGradient': 'Bentuk kecerunan pada {path} tidak disokong dan telah dilangkau.',
-  'io.lottie.multipleFills': 'Berbilang isian pada {path} telah dikurangkan kepada isian pertama yang disokong.',
-  'io.lottie.multipleStrokes': 'Berbilang strok pada {path} telah dikurangkan kepada strok pertama yang disokong.',
-  'io.lottie.animatedGeometry': 'Geometri {shape} teranimasi pada {path} tidak disokong; nilai pertamanya digunakan.',
-  'io.lottie.unsupportedShape': 'Jenis bentuk “{type}” yang tidak disokong pada {path} telah dilangkau.',
+  'io.lottie.animatedFillOpacity':
+    'Kelegapan isian teranimasi pada {path}.o tidak disokong; nilai pertamanya digunakan.',
+  'io.lottie.animatedStrokeOpacity':
+    'Kelegapan strok teranimasi pada {path}.o tidak disokong; nilai pertamanya digunakan.',
+  'io.lottie.unknownLineCap':
+    'Hujung garisan tidak dikenali pada {path}.lc telah diganti dengan tumpul.',
+  'io.lottie.unknownLineJoin':
+    'Sambungan garisan tidak dikenali pada {path}.lj telah diganti dengan mitre.',
+  'io.lottie.animatedDashLengths':
+    'Panjang sengkang teranimasi pada {path}.d tidak disokong; nilai pertamanya digunakan.',
+  'io.lottie.unknownDashEntry':
+    'Entri sengkang tidak dikenali “{name}” pada {path}.d telah diabaikan.',
+  'io.lottie.unsupportedGradient':
+    'Bentuk kecerunan pada {path} tidak disokong dan telah dilangkau.',
+  'io.lottie.multipleFills':
+    'Berbilang isian pada {path} telah dikurangkan kepada isian pertama yang disokong.',
+  'io.lottie.multipleStrokes':
+    'Berbilang strok pada {path} telah dikurangkan kepada strok pertama yang disokong.',
+  'io.lottie.animatedGeometry':
+    'Geometri {shape} teranimasi pada {path} tidak disokong; nilai pertamanya digunakan.',
+  'io.lottie.unsupportedShape':
+    'Jenis bentuk “{type}” yang tidak disokong pada {path} telah dilangkau.',
   'io.lottie.unsupportedLayer': 'Lapisan {type} “{name}” yang tidak disokong telah dilangkau.',
   'io.lottie.masksIgnored': 'Topeng pada lapisan “{name}” tidak disokong dan telah diabaikan.',
   'io.lottie.matteIgnored': 'Matte pada lapisan “{name}” tidak disokong dan telah diabaikan.',
-  'io.lottie.matteSourceIgnored': 'Sumber matte pada lapisan “{name}” tidak disokong dan telah diabaikan.',
+  'io.lottie.matteSourceIgnored':
+    'Sumber matte pada lapisan “{name}” tidak disokong dan telah diabaikan.',
   'io.lottie.threeDLayer': 'Transformasi 3D pada lapisan “{name}” telah diimport sebagai 2D.',
-  'io.lottie.expressionsIgnored': 'Ungkapan pada lapisan “{name}” tidak disokong dan telah diabaikan.',
-  'io.lottie.version': 'Versi Lottie “{version}” berada di luar subset 5.7.x yang disasarkan; bentuk yang disokong diimport jika boleh.',
-  'io.lottie.document3d': 'Dokumen Lottie menggunakan lapisan 3D; kandungan bentuk yang disokong telah diimport sebagai 2D.',
+  'io.lottie.expressionsIgnored':
+    'Ungkapan pada lapisan “{name}” tidak disokong dan telah diabaikan.',
+  'io.lottie.version':
+    'Versi Lottie “{version}” berada di luar subset 5.7.x yang disasarkan; bentuk yang disokong diimport jika boleh.',
+  'io.lottie.document3d':
+    'Dokumen Lottie menggunakan lapisan 3D; kandungan bentuk yang disokong telah diimport sebagai 2D.',
   'io.lottie.unsupportedAsset': '{type} “{id}” yang tidak disokong telah dilangkau.',
   'io.lottie.fontsSkipped': 'Fon dan glif teks Lottie tidak disokong dan telah dilangkau.',
 } satisfies Record<EnglishKey, string>

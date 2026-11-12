@@ -934,4 +934,6 @@ export const ms = {
   ribbonSelectCell: 'Pilih Sel',
   ribbonRowHeightIs: 'Ketinggian baris ialah',
   ribbonReadOnlyEdit: 'Dokumen baca sahaja; jadual tidak boleh diubah',
+  ribbonEditPictureInTab: 'Edit picture in a new tab',
+  ribbonOpenInNewTab: 'Open in a new tab',
 } satisfies Record<keyof typeof zh, string>

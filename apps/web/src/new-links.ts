@@ -53,6 +53,7 @@ const table: [CategoryId, [string, NewFormat?][]][] = [
   ['code', [['text'], ['txt'], ['md', 'md'], ['markdown', 'md'], ['code']]],
   ['music', [['music'], ['sound'], ['song'], ['score'], ['scores']]],
   ['picture', [['picture'], ['image'], ['photo']]],
+  ['svg', [['svg'], ['vector'], ['drawing']]],
   ['audio', [['audio'], ['wav'], ['recording']]],
   ...viewerKinds.map((kind): [CategoryId, [string][]] => [kind, [[kind]]]),
 ]

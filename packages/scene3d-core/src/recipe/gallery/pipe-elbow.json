@@ -1,0 +1,120 @@
+{
+  "name": "Pipe elbow",
+  "params": [
+    { "id": "pipe", "label": "Pipe radius", "value": 0.05, "min": 0.02, "max": 0.5, "step": 0.005 },
+    { "id": "wall", "label": "Wall", "value": 0.2, "min": 0.08, "max": 0.5, "step": 0.01 },
+    { "id": "bend", "label": "Bend radius", "value": 2.5, "min": 1.5, "max": 5, "step": 0.1 },
+    { "id": "stub", "label": "Straight length", "value": 3, "min": 1, "max": 10, "step": 0.1 },
+    {
+      "id": "flange",
+      "label": "Flanges",
+      "value": 1,
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "integer": true
+    }
+  ],
+  "materials": { "steel": { "color": "#8f969c", "metalness": 0.75, "roughness": 0.4 } },
+  "parts": [
+    {
+      "name": "Elbow",
+      "csg": "subtract",
+      "material": "steel",
+      "position": ["pipe * (bend + 1 + 0.6 * flange - stub) / 2", "pipe * stub", 0],
+      "parts": [
+        {
+          "csg": "union",
+          "parts": [
+            {
+              "csg": "intersect",
+              "parts": [
+                {
+                  "shape": "torus",
+                  "radius": "pipe * bend",
+                  "tube": "pipe",
+                  "segments": 64,
+                  "rotation": [90, 0, 0]
+                },
+                {
+                  "shape": "box",
+                  "size": ["pipe * (bend + 1.2)", "pipe * (bend + 1.2)", "pipe * 2.4"],
+                  "position": ["-pipe * (bend + 1.2) / 2", "pipe * (bend + 1.2) / 2", 0]
+                }
+              ]
+            },
+            {
+              "shape": "cylinder",
+              "radius": "pipe",
+              "height": "pipe * (stub + 0.05 - 0.02 * flange)",
+              "segments": 32,
+              "position": ["-pipe * bend", "-pipe * (stub - 0.05 - 0.02 * flange) / 2", 0]
+            },
+            {
+              "shape": "cylinder",
+              "radius": "pipe",
+              "height": "pipe * (stub + 0.05 - 0.02 * flange)",
+              "segments": 32,
+              "rotation": [0, 0, 90],
+              "position": ["pipe * (stub - 0.05 - 0.02 * flange) / 2", "pipe * bend", 0]
+            },
+            {
+              "if": "flange",
+              "part": {
+                "group": [
+                  {
+                    "shape": "cylinder",
+                    "radius": "pipe * 1.6",
+                    "height": "pipe * 0.35",
+                    "segments": 32,
+                    "position": ["-pipe * bend", "-pipe * (stub - 0.175)", 0]
+                  },
+                  {
+                    "shape": "cylinder",
+                    "radius": "pipe * 1.6",
+                    "height": "pipe * 0.35",
+                    "segments": 32,
+                    "rotation": [0, 0, 90],
+                    "position": ["pipe * (stub - 0.175)", "pipe * bend", 0]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "csg": "intersect",
+          "parts": [
+            {
+              "shape": "torus",
+              "radius": "pipe * bend",
+              "tube": "pipe * (1 - wall)",
+              "segments": 64,
+              "rotation": [90, 0, 0]
+            },
+            {
+              "shape": "box",
+              "size": ["pipe * (bend + 1.2)", "pipe * (bend + 1.2)", "pipe * 2.4"],
+              "position": ["-pipe * (bend + 1.2) / 2", "pipe * (bend + 1.2) / 2", 0]
+            }
+          ]
+        },
+        {
+          "shape": "cylinder",
+          "radius": "pipe * (1 - wall)",
+          "height": "pipe * (stub + 1)",
+          "segments": 32,
+          "position": ["-pipe * bend", "-pipe * (stub - 0.05) / 2 - pipe * 0.45", 0]
+        },
+        {
+          "shape": "cylinder",
+          "radius": "pipe * (1 - wall)",
+          "height": "pipe * (stub + 1)",
+          "segments": 32,
+          "rotation": [0, 0, 90],
+          "position": ["pipe * (stub - 0.05) / 2 + pipe * 0.45", "pipe * bend", 0]
+        }
+      ]
+    }
+  ]
+}

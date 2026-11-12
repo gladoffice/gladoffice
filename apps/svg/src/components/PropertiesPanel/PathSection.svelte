@@ -68,28 +68,39 @@
   let { project, nodes }: { project: Project; nodes: SceneNode[] } = $props()
 
   // Parsing is keyed by the path data so panel updates during a drag stay cheap.
-  const signature = $derived(nodes.map((node) => (node.type === 'path' ? `${node.id}:${node.d}` : '')).join('|'))
+  const signature = $derived(
+    nodes.map((node) => (node.type === 'path' ? `${node.id}:${node.d}` : '')).join('|'),
+  )
   const parsed = $derived.by(() => {
     void signature
     return untrack(() => parsePaths(nodes))
   })
   const paths = $derived(parsed.paths)
-  const anchors = $derived(editor.nodeEdit.selected.flatMap((selection) => resolveAnchor(paths, selection) ?? []))
+  const anchors = $derived(
+    editor.nodeEdit.selected.flatMap((selection) => resolveAnchor(paths, selection) ?? []),
+  )
   const kinds = $derived(new Set(anchors.map((entry) => entry.anchor.kind)))
   const activeKind = $derived(kinds.size === 1 ? [...kinds][0] : null)
-  const canAdd = $derived(paths.some((edited) => adjacentSelectedSegments(
-    edited.path,
-    anchors.filter((entry) => entry.nodeId === edited.nodeId),
-  ).length > 0))
+  const canAdd = $derived(
+    paths.some(
+      (edited) =>
+        adjacentSelectedSegments(
+          edited.path,
+          anchors.filter((entry) => entry.nodeId === edited.nodeId),
+        ).length > 0,
+    ),
+  )
 
   // Close / Open reports the state of the first subpath holding a selected anchor.
-  const firstSubpath = $derived(paths.flatMap((edited) => (
-    edited.path.subpaths.flatMap((subpath, index) => (
-      anchors.some((entry) => entry.nodeId === edited.nodeId && entry.subpath === index)
-        ? [subpath]
-        : []
-    ))
-  ))[0])
+  const firstSubpath = $derived(
+    paths.flatMap((edited) =>
+      edited.path.subpaths.flatMap((subpath, index) =>
+        anchors.some((entry) => entry.nodeId === edited.nodeId && entry.subpath === index)
+          ? [subpath]
+          : [],
+      ),
+    )[0],
+  )
 
   const single = $derived(anchors.length === 1 ? anchors[0] : null)
   const matrix = $derived(single ? getNodeWorldMatrix(project, single.nodeId) : null)
@@ -103,11 +114,10 @@
       x: axis === 'x' ? value : documentPoint.x,
       y: axis === 'y' ? value : documentPoint.y,
     })
-    const moved = moveAnchors(
-      single.path,
-      [{ subpath: single.subpath, index: single.index }],
-      { x: target.x - single.anchor.point.x, y: target.y - single.anchor.point.y },
-    )
+    const moved = moveAnchors(single.path, [{ subpath: single.subpath, index: single.index }], {
+      x: target.x - single.anchor.point.x,
+      y: target.y - single.anchor.point.y,
+    })
     const command = SetNodePropsCommand([single.nodeId], { d: serializeEditablePath(moved) })
     command.label = 'Move anchor'
     command.mergeKey = mergeKey
@@ -115,10 +125,15 @@
   }
 </script>
 
-<section class="property-section shape-property-section path-node-section" aria-labelledby="path-node-heading">
+<section
+  class="property-section shape-property-section path-node-section"
+  aria-labelledby="path-node-heading"
+>
   <h2 id="path-node-heading">{t('props.path')}</h2>
   {#if paths.length === 0}
-    <p class="path-node-hint">{t(parsed.unparsable ? 'nodeEdit.hintUnparsable' : 'nodeEdit.hintSelectPath')}</p>
+    <p class="path-node-hint">
+      {t(parsed.unparsable ? 'nodeEdit.hintUnparsable' : 'nodeEdit.hintSelectPath')}
+    </p>
   {:else}
     <div class="arrange-buttons path-node-kinds">
       {#each KINDS as { kind, icon, labelKey } (kind)}
@@ -129,18 +144,25 @@
           aria-pressed={activeKind === kind}
           aria-label={t(labelKey)}
           title={t(labelKey)}
-          onclick={() => setSelectedAnchorKind(editor, kind)}
-        ><Icon name={icon} /></button>
+          onclick={() => setSelectedAnchorKind(editor, kind)}><Icon name={icon} /></button
+        >
       {/each}
     </div>
     <div class="path-node-actions">
-      <button type="button" disabled={!canAdd} onclick={() => addNodeBetweenSelectedAnchors(editor)}>{t('nodeEdit.addNode')}</button>
-      <button type="button" disabled={anchors.length === 0} onclick={() => deleteSelectedAnchors(editor)}>{t('nodeEdit.deleteNode')}</button>
+      <button type="button" disabled={!canAdd} onclick={() => addNodeBetweenSelectedAnchors(editor)}
+        >{t('nodeEdit.addNode')}</button
+      >
+      <button
+        type="button"
+        disabled={anchors.length === 0}
+        onclick={() => deleteSelectedAnchors(editor)}>{t('nodeEdit.deleteNode')}</button
+      >
       <button
         type="button"
         disabled={!firstSubpath}
         onclick={() => setSelectedSubpathsClosed(editor, !firstSubpath?.closed)}
-      >{t(firstSubpath?.closed ? 'nodeEdit.openPath' : 'nodeEdit.closePath')}</button>
+        >{t(firstSubpath?.closed ? 'nodeEdit.openPath' : 'nodeEdit.closePath')}</button
+      >
     </div>
     <div class="property-grid">
       <NumericProperty

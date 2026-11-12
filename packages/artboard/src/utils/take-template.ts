@@ -3,7 +3,7 @@
 // Templates panel, the agent's apply_template and the CLI (docs/spec/ai.md).
 import { resolveKind } from '../export/html/kind'
 import type { ArtboardDocument, CanvasElement, Page, Template } from '../types'
-import { docKindFor } from './pages'
+import { docKindFor, kindFamily } from './pages'
 import { UNTITLED_DESIGN } from './factory'
 import { copyPages } from './resize'
 
@@ -18,9 +18,12 @@ export function takeTemplate(d: ArtboardDocument, template: Template, untitled =
   d.pages = copyPages(template)
   d.template = template.id
   // the kind decides the editor the file opens in: a deck stays in Slides, a design
-  // (or website, or app) in Design
+  // (or website, or app) in Design; a design and a video keep their kind
+  // (docs/spec/video.md, 1)
   const kind = docKindFor(template.category)
-  if ((resolveKind(d) === 'deck') === (kind === 'deck')) d.kind = kind
+  const was = resolveKind(d)
+  if (kindFamily(was) === 'design' && kindFamily(kind) === 'design') return
+  if ((was === 'deck') === (kind === 'deck')) d.kind = kind
 }
 
 /**
@@ -55,6 +58,7 @@ export function holdsContent(els: CanvasElement[]): boolean {
  */
 export function keepsContent(doc: ArtboardDocument, category: string): boolean {
   return (
-    resolveKind(doc) === docKindFor(category) && doc.pages.some((p) => holdsContent(p.elements))
+    kindFamily(resolveKind(doc)) === kindFamily(docKindFor(category)) &&
+    doc.pages.some((p) => holdsContent(p.elements))
   )
 }

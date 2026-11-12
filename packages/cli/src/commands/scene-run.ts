@@ -1,0 +1,270 @@
+// SPDX-License-Identifier: Apache-2.0
+import { basename } from 'node:path'
+import { flagBool, flagString, type ParsedArgs } from '../args'
+import { checkResult } from '../check'
+import {
+  newScene,
+  openScene,
+  saveScene,
+  SCENE_CHECK_CODES,
+  SCENE_INPUTS,
+  sceneIssueDrafts,
+  sceneRecipes,
+} from '../formats/scene'
+import type { SceneDoc } from '../../../scene3d-core/src/doc/index'
+import {
+  applyOps,
+  readScene,
+  type ApplyResult,
+  type ReadNode,
+  type SceneRead,
+} from '../../../scene3d-core/src/agent/index'
+import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { opSuggestion } from '../op-errors'
+import { parseOpsArray, readOpsInput } from '../ops-input'
+import type { CommandContext, CommandDef } from '../registry'
+import { CliError, EXIT, type CommandResult } from '../result'
+
+const VERBS = ['read', 'apply', 'check', 'create']
+
+export const run: CommandDef['run'] = async (args, ctx) => {
+  const [verb, file] = args.positionals
+  switch (verb) {
+    case 'read':
+      return read(file, args, ctx)
+    case 'apply':
+      return apply(file, args, ctx)
+    case 'check':
+      return check(file, ctx)
+    case 'create':
+      return create(args, ctx)
+    default:
+      throw new CliError(
+        EXIT.usage,
+        `expected "scene ${VERBS.join('|')}"`,
+        { supported: VERBS },
+        {
+          reason: verb === undefined ? 'missing_argument' : 'invalid_argument',
+          suggestion: 'run `gladoffice help scene`',
+        },
+      )
+  }
+}
+
+function inputPath(file: string | undefined, ctx: CommandContext): string {
+  const path = resolveInput(file, ctx)
+  if (!(SCENE_INPUTS as readonly string[]).includes(extension(path)))
+    throw new CliError(
+      EXIT.usage,
+      `${basename(path)}: a scene is a ${SCENE_INPUTS.join(', ')} file`,
+      undefined,
+      { reason: 'invalid_argument' },
+    )
+  return path
+}
+
+async function load(file: string | undefined, ctx: CommandContext) {
+  const path = inputPath(file, ctx)
+  return { path, doc: await openScene(readInput(path), path) }
+}
+
+function head(name: string, read: SceneRead): string {
+  const s = read.scene
+  return `${name}: ${read.nodes} node(s), ${read.triangles.toLocaleString('en')} triangle(s), background ${s.background ?? 'none'}, ambient ${s.ambient} ${s.ambientColor}, render camera ${s.activeCamera ?? 'none'}`
+}
+
+const v = (x: number[]) => x.join(',')
+
+/** one line per node, indented by depth: the human form of `scene read` */
+function outline(nodes: ReadNode[], depth = 1): string[] {
+  return nodes.flatMap((n) => {
+    const parts = [
+      `${'  '.repeat(depth)}${n.id} ${n.kind}${n.shape ? ` ${n.shape}` : ''}${n.recipe !== undefined ? ` recipe` : ''} "${n.name}"`,
+    ]
+    if (n.hidden) parts.push('hidden')
+    if (n.position) parts.push(`at ${v(n.position)}`)
+    if (n.rotation) parts.push(`rot ${v(n.rotation)}`)
+    if (n.scale) parts.push(`scale ${v(n.scale)}`)
+    if (n.params) parts.push(JSON.stringify(n.params))
+    if (n.material) parts.push(`material ${JSON.stringify(n.material)}`)
+    if (n.slots?.length) parts.push(`slots ${n.slots.join(', ')}`)
+    if (n.light) parts.push(JSON.stringify(n.light))
+    if (n.camera) parts.push(JSON.stringify(n.camera))
+    return [parts.join('  '), ...outline(n.children ?? [], depth + 1)]
+  })
+}
+
+function intFlag(args: ParsedArgs, name: string): number | undefined {
+  const raw = flagString(args, name)
+  if (raw === undefined) return undefined
+  const n = Number(raw)
+  if (!Number.isInteger(n) || n < 1)
+    throw new CliError(EXIT.usage, `--${name} must be a whole number from 1`, undefined, {
+      reason: 'invalid_argument',
+    })
+  return n
+}
+
+async function read(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  const { path, doc } = await load(file, ctx)
+  try {
+    const node = flagString(args, 'node')
+    const limit = intFlag(args, 'limit')
+    let scene: SceneRead
+    try {
+      scene = readScene(doc, {
+        ...(node !== undefined ? { node } : {}),
+        ...(limit !== undefined ? { limit } : {}),
+      })
+    } catch (err) {
+      throw new CliError(EXIT.usage, (err as Error).message, undefined, {
+        reason: 'target_not_found',
+        suggestion: 'run `gladoffice scene read <file>` for the node ids',
+      })
+    }
+    const summary = head(basename(path), scene)
+    // the outline is the human output; --json carries the same as detail
+    if (flagBool(args, 'json')) return { summary, detail: { ...scene } }
+    return {
+      summary: [summary, ...outline(scene.tree), ...(scene.note ? [`  … ${scene.note}`] : [])].join(
+        '\n',
+      ),
+    }
+  } finally {
+    doc.dispose()
+  }
+}
+
+/** applies `ops`, or throws the shared op-batch error; nothing is written on a failure */
+async function applyBatch(doc: SceneDoc, ops: unknown[], ctx: CommandContext) {
+  const result: ApplyResult = await applyOps(doc, ops, {
+    ...(sceneRecipes.source ? { recipes: sceneRecipes.source } : {}),
+    // a model by file path (the command line only), read relative to the working directory
+    readModel: async (file) => {
+      const abs = resolveInput(file, ctx)
+      return { bytes: readInput(abs), name: basename(abs) }
+    },
+  })
+  if (!result.applied) {
+    const f = result.failure
+    throw new CliError(
+      EXIT.usage,
+      `op ${f.index} (${f.op}) rejected: ${f.error}`,
+      {
+        failures: [f],
+        batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
+      },
+      { reason: f.reason, suggestion: opSuggestion(f, 'scene') },
+    )
+  }
+  return result
+}
+
+function checkSummary(doc: SceneDoc) {
+  const issues = sceneIssueDrafts(doc)
+  const warnings = issues.filter((i) => i.level !== 'info').length
+  return {
+    warnings,
+    notes: issues.length - warnings,
+    ...(issues.length ? { first: issues.slice(0, 5).map((i) => `${i.path}: ${i.message}`) } : {}),
+  }
+}
+
+async function apply(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  const { path, doc } = await load(file, ctx)
+  try {
+    const { text, source } = readOpsInput(args, ctx)
+    const ops = parseOpsArray(text, source)
+    const out = flagString(args, 'out')
+    const result = await applyBatch(doc, ops, ctx)
+    const detail = {
+      ops: ops.length,
+      created: result.created,
+      removed: result.removed,
+      check: checkSummary(doc),
+    }
+    if (flagBool(args, 'dry-run'))
+      return { summary: `dry run: ${ops.length} op(s) validated, nothing written`, detail }
+    const output = resolveOutput(out, ctx, {
+      fallback: path,
+      force: flagBool(args, 'force'),
+      fresh: out !== undefined,
+    })
+    if (extension(output) !== 'glb')
+      throw new CliError(EXIT.usage, `${basename(output)}: a scene is saved as .glb`, undefined, {
+        reason: 'invalid_argument',
+        suggestion: 'pass --out <file.glb>',
+      })
+    await writeChecked(output, await saveScene(doc))
+    return {
+      summary: `applied ${ops.length} op(s) to ${basename(output)}${result.created.length ? `; created ${result.created.join(', ')}` : ''}`,
+      outputPath: output,
+      detail: {
+        ...detail,
+        next: 'run `gladoffice scene read` to confirm and `gladoffice scene check` for what is left',
+      },
+    }
+  } finally {
+    doc.dispose()
+  }
+}
+
+async function check(file: string | undefined, ctx: CommandContext): Promise<CommandResult> {
+  const path = inputPath(file, ctx)
+  let doc: SceneDoc
+  try {
+    doc = await openScene(readInput(path), path)
+  } catch (err) {
+    return checkResult(
+      path,
+      [{ code: 'parse', level: 'error', path: 'file', message: (err as Error).message }],
+      SCENE_CHECK_CODES,
+    )
+  }
+  try {
+    return checkResult(path, sceneIssueDrafts(doc), SCENE_CHECK_CODES)
+  } finally {
+    doc.dispose()
+  }
+}
+
+async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+  const output = resolveOutput(flagString(args, 'out'), ctx, {
+    force: flagBool(args, 'force'),
+    fresh: true,
+  })
+  if (extension(output) !== 'glb')
+    throw new CliError(EXIT.usage, `${basename(output)}: a new scene is a .glb`, undefined, {
+      reason: 'invalid_argument',
+    })
+  const doc = newScene()
+  try {
+    let created: string[] = []
+    if (flagString(args, 'ops') !== undefined) {
+      const { text, source } = readOpsInput(args, ctx)
+      created = (await applyBatch(doc, parseOpsArray(text, source), ctx)).created
+    }
+    await writeChecked(output, await saveScene(doc))
+    const scene = readScene(doc, { limit: 1 })
+    return {
+      summary: `created ${basename(output)} (${scene.nodes} node(s))`,
+      outputPath: output,
+      detail: {
+        nodes: scene.nodes,
+        created,
+        check: checkSummary(doc),
+        next: 'read `gladoffice guide scene ops`, then `gladoffice scene apply`',
+      },
+    }
+  } finally {
+    doc.dispose()
+  }
+}

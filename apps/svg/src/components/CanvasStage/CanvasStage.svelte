@@ -32,26 +32,40 @@
   const designMode = $derived(editor.mode.mode === 'design')
   let workspace = $state<HTMLDivElement>()
   let svg = $state<SVGSVGElement>()
-  const interaction = new CanvasInteraction(editor, () => workspace, () => svg, () => displayProject)
+  const interaction = new CanvasInteraction(
+    editor,
+    () => workspace,
+    () => svg,
+    () => displayProject,
+  )
 
-  const cursorClass = $derived(interaction.isPanning
-    ? 'is-panning'
-    : interaction.spacePressed || activeTool === 'hand'
-      ? 'is-pan-ready'
-      : `is-tool-${interaction.cursorTool}`)
-  const draftBox = $derived(interaction.shapeDraft && {
-    x: Math.min(interaction.shapeDraft.start.x, interaction.shapeDraft.end.x),
-    y: Math.min(interaction.shapeDraft.start.y, interaction.shapeDraft.end.y),
-    width: Math.abs(interaction.shapeDraft.end.x - interaction.shapeDraft.start.x),
-    height: Math.abs(interaction.shapeDraft.end.y - interaction.shapeDraft.start.y),
-  })
-  const penPreviewAnchors = $derived(interaction.penPointer && interaction.penAnchors.length > 0
-    ? [...interaction.penAnchors, {
-        point: interaction.penPointer,
-        in: interaction.penPointer,
-        out: interaction.penPointer,
-      }]
-    : interaction.penAnchors)
+  const cursorClass = $derived(
+    interaction.isPanning
+      ? 'is-panning'
+      : interaction.spacePressed || activeTool === 'hand'
+        ? 'is-pan-ready'
+        : `is-tool-${interaction.cursorTool}`,
+  )
+  const draftBox = $derived(
+    interaction.shapeDraft && {
+      x: Math.min(interaction.shapeDraft.start.x, interaction.shapeDraft.end.x),
+      y: Math.min(interaction.shapeDraft.start.y, interaction.shapeDraft.end.y),
+      width: Math.abs(interaction.shapeDraft.end.x - interaction.shapeDraft.start.x),
+      height: Math.abs(interaction.shapeDraft.end.y - interaction.shapeDraft.start.y),
+    },
+  )
+  const penPreviewAnchors = $derived(
+    interaction.penPointer && interaction.penAnchors.length > 0
+      ? [
+          ...interaction.penAnchors,
+          {
+            point: interaction.penPointer,
+            in: interaction.penPointer,
+            out: interaction.penPointer,
+          },
+        ]
+      : interaction.penAnchors,
+  )
 
   // A new artboard size fits the view once, as soon as the workspace has a size.
   $effect(() => {
@@ -78,7 +92,10 @@
       editor.viewport.setViewport(fitted.zoom, fitted.panX, fitted.panY)
     }
     const frame = requestAnimationFrame(applyInitialFit)
-    const observer = typeof ResizeObserver === 'undefined' || !workspace ? null : new ResizeObserver(applyInitialFit)
+    const observer =
+      typeof ResizeObserver === 'undefined' || !workspace
+        ? null
+        : new ResizeObserver(applyInitialFit)
     if (workspace) observer?.observe(workspace)
 
     return () => {
@@ -90,7 +107,11 @@
 
   function zoomFromCenter(factor: number) {
     if (!workspace) return
-    interaction.zoomAtViewportPoint(zoom * factor, workspace.clientWidth / 2, workspace.clientHeight / 2)
+    interaction.zoomAtViewportPoint(
+      zoom * factor,
+      workspace.clientWidth / 2,
+      workspace.clientHeight / 2,
+    )
   }
 </script>
 
@@ -111,9 +132,11 @@
   >
     <div
       class="artboard-label"
-      style:left="calc(50% + {panX - project.width * zoom / 2}px)"
-      style:top="calc(50% + {panY - project.height * zoom / 2 - 20}px)"
-    >{t('canvas.artboardLabel', { width: project.width, height: project.height })}</div>
+      style:left="calc(50% + {panX - (project.width * zoom) / 2}px)"
+      style:top="calc(50% + {panY - (project.height * zoom) / 2 - 20}px)"
+    >
+      {t('canvas.artboardLabel', { width: project.width, height: project.height })}
+    </div>
     <svg
       bind:this={svg}
       class="artboard"
@@ -131,7 +154,12 @@
           <rect width={project.width} height={project.height} />
         </clipPath>
       </defs>
-      <rect class="artboard-background" width={project.width} height={project.height} fill={project.background} />
+      <rect
+        class="artboard-background"
+        width={project.width}
+        height={project.height}
+        fill={project.background}
+      />
       <g clip-path="url(#{clipId})">
         {#each project.rootIds as id (id)}
           <CanvasNode nodes={renderProject.nodes} {id} />
@@ -160,9 +188,16 @@
       {/if}
       {#if interaction.polygonPoints.length > 0}
         <g class="path-draft" pointer-events="none">
-          <polyline points={interaction.polygonPoints.map((point) => `${point.x},${point.y}`).join(' ')} />
+          <polyline
+            points={interaction.polygonPoints.map((point) => `${point.x},${point.y}`).join(' ')}
+          />
           {#each interaction.polygonPoints as point, index (`${point.x}-${point.y}-${index}`)}
-            <circle class={index === 0 ? 'is-first' : ''} cx={point.x} cy={point.y} r={index === 0 ? 5 / zoom : 3.5 / zoom} />
+            <circle
+              class={index === 0 ? 'is-first' : ''}
+              cx={point.x}
+              cy={point.y}
+              r={index === 0 ? 5 / zoom : 3.5 / zoom}
+            />
           {/each}
         </g>
       {/if}
@@ -175,11 +210,22 @@
           {#each interaction.penAnchors as anchor, index (`${anchor.point.x}-${anchor.point.y}-${index}`)}
             <g>
               {#if anchor.in.x !== anchor.point.x || anchor.in.y !== anchor.point.y}
-                <line class="bezier-handle-line" x1={anchor.in.x} y1={anchor.in.y} x2={anchor.out.x} y2={anchor.out.y} />
+                <line
+                  class="bezier-handle-line"
+                  x1={anchor.in.x}
+                  y1={anchor.in.y}
+                  x2={anchor.out.x}
+                  y2={anchor.out.y}
+                />
                 <circle class="bezier-control" cx={anchor.in.x} cy={anchor.in.y} r={3 / zoom} />
                 <circle class="bezier-control" cx={anchor.out.x} cy={anchor.out.y} r={3 / zoom} />
               {/if}
-              <circle class={index === 0 ? 'is-first' : ''} cx={anchor.point.x} cy={anchor.point.y} r={index === 0 ? 5 / zoom : 3.5 / zoom} />
+              <circle
+                class={index === 0 ? 'is-first' : ''}
+                cx={anchor.point.x}
+                cy={anchor.point.y}
+                r={index === 0 ? 5 / zoom : 3.5 / zoom}
+              />
             </g>
           {/each}
         </g>
@@ -199,7 +245,11 @@
         <SelectionOverlay bbox={interaction.selectionBBox} {zoom} />
       {/if}
       {#if activeTool === 'node'}
-        <NodeEditOverlay paths={interaction.nodeEditing.editedPaths} selected={editor.nodeEdit.selected} {zoom} />
+        <NodeEditOverlay
+          paths={interaction.nodeEditing.editedPaths}
+          selected={editor.nodeEdit.selected}
+          {zoom}
+        />
       {/if}
       <rect
         class="artboard-border"
@@ -216,8 +266,10 @@
         class="canvas-text-editor"
         aria-label={t('canvas.textContent')}
         value={interaction.textDraft.value}
-        style:left="calc(50% + {panX + (interaction.textDraft.point.x - project.width / 2) * zoom}px)"
-        style:top="calc(50% + {panY + (interaction.textDraft.point.y - project.height / 2) * zoom}px)"
+        style:left="calc(50% + {panX +
+          (interaction.textDraft.point.x - project.width / 2) * zoom}px)"
+        style:top="calc(50% + {panY +
+          (interaction.textDraft.point.y - project.height / 2) * zoom}px)"
         style:font-size="{Math.max(12, 32 * zoom)}px"
         onfocus={(event) => event.currentTarget.select()}
         onpointerdown={(event) => event.stopPropagation()}
@@ -234,7 +286,8 @@
           }
         }}
         onblur={(event) => {
-          if (event.currentTarget.dataset.cancelled !== 'true') interaction.commitText(event.currentTarget.value)
+          if (event.currentTarget.dataset.cancelled !== 'true')
+            interaction.commitText(event.currentTarget.value)
         }}
         {@attach (input) => input.focus()}
       />
@@ -247,23 +300,46 @@
       </div>
     {/if}
 
-
-    {#if editor.timeline.autoKey}<div class="auto-key-canvas-status">{t('canvas.autoKeyOn')}</div>{/if}
+    {#if editor.timeline.autoKey}<div class="auto-key-canvas-status">
+        {t('canvas.autoKeyOn')}
+      </div>{/if}
 
     {#if !designMode}
       <div class="canvas-hints" aria-label={t('canvas.shortcuts')}>
         <span><kbd>{t('shortcuts.keys.playPause')}</kbd> {t('canvas.play')}</span>
-        <span><kbd>{t('shortcuts.keys.previousFrame')}</kbd> <kbd>{t('shortcuts.keys.nextFrame')}</kbd> {t('canvas.stepFrame')}</span>
+        <span
+          ><kbd>{t('shortcuts.keys.previousFrame')}</kbd> <kbd>{t('shortcuts.keys.nextFrame')}</kbd>
+          {t('canvas.stepFrame')}</span
+        >
       </div>
     {/if}
 
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="zoom-controls" aria-label={t('canvas.zoomControls')} onpointerdown={(event) => event.stopPropagation()}>
-      <button type="button" aria-label={t('canvas.zoomOut')} title={t('canvas.zoomOut')} onclick={() => zoomFromCenter(0.8)}><Icon name="zoomOut" /></button>
+    <div
+      class="zoom-controls"
+      aria-label={t('canvas.zoomControls')}
+      onpointerdown={(event) => event.stopPropagation()}
+    >
+      <button
+        type="button"
+        aria-label={t('canvas.zoomOut')}
+        title={t('canvas.zoomOut')}
+        onclick={() => zoomFromCenter(0.8)}><Icon name="zoomOut" /></button
+      >
       <output aria-label={t('canvas.zoomLevel')}>{Math.round(zoom * 100)}%</output>
-      <button type="button" aria-label={t('canvas.zoomIn')} title={t('canvas.zoomIn')} onclick={() => zoomFromCenter(1.25)}><Icon name="zoomIn" /></button>
+      <button
+        type="button"
+        aria-label={t('canvas.zoomIn')}
+        title={t('canvas.zoomIn')}
+        onclick={() => zoomFromCenter(1.25)}><Icon name="zoomIn" /></button
+      >
       <span class="zoom-divider" aria-hidden="true"></span>
-      <button class="zoom-fit" type="button" title={t('canvas.fitArtboard')} onclick={() => editor.viewport.zoomToFit()}>{t('canvas.fit')}</button>
+      <button
+        class="zoom-fit"
+        type="button"
+        title={t('canvas.fitArtboard')}
+        onclick={() => editor.viewport.zoomToFit()}>{t('canvas.fit')}</button
+      >
     </div>
   </div>
 </main>

@@ -27,7 +27,11 @@ function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
 }
 
 /** One SVG document in, PNG bytes out. */
-export async function browserRasterizer(svgText: string, width: number, height: number): Promise<Uint8Array> {
+export async function browserRasterizer(
+  svgText: string,
+  width: number,
+  height: number,
+): Promise<Uint8Array> {
   const url = URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml' }))
   try {
     const image = await loadImage(url)

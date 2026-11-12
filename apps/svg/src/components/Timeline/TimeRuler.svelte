@@ -15,7 +15,13 @@
   import { getEditor } from '../../store/editor.svelte'
   const editor = getEditor()
   const { t } = editor
-  let { duration, pixelsPerSecond, scrollLeft, viewportWidth, originOffset }: {
+  let {
+    duration,
+    pixelsPerSecond,
+    scrollLeft,
+    viewportWidth,
+    originOffset,
+  }: {
     duration: number
     pixelsPerSecond: number
     scrollLeft: number
@@ -27,7 +33,10 @@
 
   const ticks = $derived.by(() => {
     const { minorMs, majorMs } = getTimelineTickSpacing(pixelsPerSecond)
-    const visibleStart = Math.max(0, ((scrollLeft - originOffset) / pixelsPerSecond) * 1000 - minorMs * 2)
+    const visibleStart = Math.max(
+      0,
+      ((scrollLeft - originOffset) / pixelsPerSecond) * 1000 - minorMs * 2,
+    )
     const visibleEnd = Math.min(
       duration,
       ((scrollLeft + viewportWidth - originOffset) / pixelsPerSecond) * 1000 + minorMs * 2,
@@ -69,10 +78,20 @@
       event.currentTarget.releasePointerCapture(event.pointerId)
     }
   }}
-  onpointercancel={() => { pointerId = null }}
+  onpointercancel={() => {
+    pointerId = null
+  }}
 >
   {#each ticks as tick (tick.time)}
-    <span class={['timeline-ruler-tick', tick.major && 'is-major']} style:left="{originOffset + tick.time * pixelsPerSecond / 1000}px">{#if tick.major}<span>{tickLabel(tick.time)}</span>{/if}</span>
+    <span
+      class={['timeline-ruler-tick', tick.major && 'is-major']}
+      style:left="{originOffset + (tick.time * pixelsPerSecond) / 1000}px"
+      >{#if tick.major}<span>{tickLabel(tick.time)}</span>{/if}</span
+    >
   {/each}
-  <span class="timeline-duration-mark" style:left="{originOffset + duration * pixelsPerSecond / 1000}px" aria-hidden="true"></span>
+  <span
+    class="timeline-duration-mark"
+    style:left="{originOffset + (duration * pixelsPerSecond) / 1000}px"
+    aria-hidden="true"
+  ></span>
 </div>

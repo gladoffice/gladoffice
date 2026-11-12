@@ -12,10 +12,10 @@ export { musicLibraryErrors }
 
 const banned =
   /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|[/\\]src[/\\](?:main|preload)[/\\]|__vite-browser-external|node:/
-// editor code: the apps, the Design and Slides editor with its pptx engines, the font
+// editor code: the apps (the SVG editor among them), the Design and Slides editor with its pptx engines, the font
 // catalogue, and the editors' large dependencies
 const editorCode =
-  /apps\/(?:docs|sheets|pdf|code|music)\/src\/|packages\/(?:docs-core|artboard|fonts|music-core|music-library|pptx-[\w-]+)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror|@univerjs|vexflow|@vexflow-fonts|@tonaljs)\//
+  /apps\/(?:docs|sheets|pdf|code|music|svg)\/src\/|packages\/(?:docs-core|artboard|fonts|music-core|music-library|pptx-[\w-]+)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror|@univerjs|vexflow|@vexflow-fonts|@tonaljs)\//
 
 /** quality.md (Budgets): Sheets first-open JavaScript and CSS, the engine WASM excluded. */
 export const SHEETS_FIRST_OPEN_BROTLI = 1664 * 1024
@@ -37,6 +37,8 @@ export const FIRST_OPEN_REQUESTS = {
   code: 21,
   music: 25,
   picture: 20,
+  // the SVG editor (svg-editor.md, Shell): at most 12 until first measured
+  svg: 12,
   // the viewers and Audio (viewers.md, Budgets): at most 12 until first measured
   audio: 12,
   ebook: 12,
@@ -54,7 +56,7 @@ const docsOtherLanguage =
   /packages\/docs-core\/src\/i18n\/(?:ai|app|ribbon)\/(?!en\.ts$)[\w-]+\.ts$/
 
 const sheetsDeferred =
-  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|op-executor|print-html|print-visuals|WorkbookVisuals|ai\/(?:app-agent|shared-agent|tools|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$/
+  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|op-executor|print-html|print-visuals|table-export|WorkbookVisuals|ai\/(?:app-agent|shared-agent|tools|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
 
 /** Cloudflare Pages, per project (quality.md, Budgets) */
 const HOST_FILES = 20_000
@@ -367,10 +369,15 @@ export function pictureEditorChecks(report) {
 /** the picture editor's first open in Brotli bytes, and an error when it is over `cap` */
 export function pictureFirstOpen(preload, report, cap = PICTURE_FIRST_OPEN_BROTLI) {
   const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli ?? 0]))
-  const bytes = [...new Set(preload.opening?.picture ?? [])].reduce((sum, file) => sum + (size.get(file) ?? 0), 0)
+  const bytes = [...new Set(preload.opening?.picture ?? [])].reduce(
+    (sum, file) => sum + (size.get(file) ?? 0),
+    0,
+  )
   const errors =
     bytes > cap
-      ? [`The picture editor's first open is ${(bytes / 1024).toFixed(1)} KiB Brotli, over its cap of ${cap / 1024} KiB.`]
+      ? [
+          `The picture editor's first open is ${(bytes / 1024).toFixed(1)} KiB Brotli, over its cap of ${cap / 1024} KiB.`,
+        ]
       : []
   return { errors, bytes }
 }
@@ -456,7 +463,8 @@ const viewerCode = {
   calendar: /packages\/viewer-calendar\/src\//,
   notebook: /packages\/viewer-notebook\/src\//,
   video: /packages\/viewer-video\/src\//,
-  model: /packages\/viewer-model\/src\/|node_modules\/three\//,
+  model:
+    /packages\/viewer-model\/src\/|packages\/scene3d-core\/src\/(?:io|view)\/|node_modules\/three\//,
   audio: /apps\/audio\/src\/|packages\/audio-core\/src\//,
 }
 const viewerKit = /packages\/viewer-kit\/src\//
@@ -475,7 +483,8 @@ export const VIEWER_FIRST_OPEN_BROTLI = {
 /**
  * the parts each loads on the action that needs it: the 7z reader, the KF8, EPUB and PDF
  * writers and the other converters, the three.js exporters, the video muxers and GIF
- * encoder, the audio encoders, noise reduction and the tempo and pitch code
+ * encoder, the audio encoders, noise reduction and the tempo and pitch code; the 3D
+ * editor's parts of scene3d-core (the document, recipes, rendering, the gizmo)
  */
 const viewerLazyModule = new RegExp(
   [
@@ -486,6 +495,7 @@ const viewerLazyModule = new RegExp(
     /packages\/viewer-notebook\/src\/(?:pdf|py)\.ts/,
     /packages\/viewer-font\/src\/woff2-write\.ts/,
     /node_modules\/three\/examples\/jsm\/exporters\//,
+    /packages\/scene3d-core\/src\/(?:doc|recipe|render)\/|packages\/scene3d-core\/src\/view\/gizmo\.ts|node_modules\/three\/examples\/jsm\/controls\/TransformControls/,
     /packages\/viewer-video\/src\/(?:encode|gif|media)\.ts|node_modules\/(?:mediabunny|gifenc)\//,
     /packages\/audio-core\/src\/(?:encoders\/|flac\.ts|noise\.ts|stretch\.ts)|apps\/audio\/src\/encode\//,
     /node_modules\/pdf-lib\//,
@@ -520,8 +530,12 @@ export function viewerChecks(report) {
     for (const file of new Set(files)) {
       const ids = modulesOf(file)
       for (const id of ids) {
-        // the shared frame belongs in every viewer's first open, nowhere else
-        const shares = (other) => other === kind || (other === 'viewer' && own && kind !== 'audio')
+        // the shared frame belongs in every viewer's first open, nowhere else; the 3D
+        // editor shares the model viewer's reading and view (scene3d.md, Budgets)
+        const shares = (other) =>
+          other === kind ||
+          (other === 'viewer' && own && kind !== 'audio') ||
+          (other === 'model' && kind === 'scene3d')
         if (!kindsOf(id).every(shares))
           errors.push(`Another kind's code entered ${kind}'s first open: ${id}`)
         if (own && viewerLazyModule.test(id))
@@ -998,7 +1012,7 @@ async function main() {
       .join(', ')} Brotli.`,
   )
   for (const kind of [
-    ...['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'picture', 'audio'],
+    ...['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'picture', 'svg', 'audio'],
     ...['ebook', 'archive', 'font', 'email', 'calendar', 'notebook', 'video', 'model'],
   ]) {
     if (!report.editors[kind]?.some((file) => file.endsWith('.js')))

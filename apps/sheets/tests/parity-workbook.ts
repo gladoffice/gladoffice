@@ -110,6 +110,7 @@ export function parityWorkbook(
     handleExportPdf: unexpected,
     handlePrint: unexpected,
     handleExportCsv: unexpected,
+    handleExportHtml: unexpected,
   }
   const select = (address: string) => sheet.setActiveRange(sheet.getRange(address))
   select('A1')

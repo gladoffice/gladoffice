@@ -30,9 +30,13 @@ function parseColor(value: string): Rgba | null {
   const text = value.trim()
   const hex = text.match(/^#([\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/i)
   if (hex) {
-    const expanded = hex[1].length === 3
-      ? hex[1].split('').map((digit) => digit + digit).join('')
-      : hex[1]
+    const expanded =
+      hex[1].length === 3
+        ? hex[1]
+            .split('')
+            .map((digit) => digit + digit)
+            .join('')
+        : hex[1]
     return {
       r: Number.parseInt(expanded.slice(0, 2), 16),
       g: Number.parseInt(expanded.slice(2, 4), 16),
@@ -47,7 +51,7 @@ function parseColor(value: string): Rgba | null {
   const commaParts = body.includes(',') ? body.split(',').map((part) => part.trim()) : null
   const slashParts = commaParts ? null : body.split('/').map((part) => part.trim())
   const components = commaParts ?? slashParts![0].split(/\s+/)
-  const alphaText = commaParts ? components[3] : slashParts![1] ?? components[3]
+  const alphaText = commaParts ? components[3] : (slashParts![1] ?? components[3])
   if (components.length < 3 || components.length > 4) return null
   const r = parseRgbComponent(components[0])
   const g = parseRgbComponent(components[1])
@@ -57,7 +61,9 @@ function parseColor(value: string): Rgba | null {
 }
 
 function byte(value: number): string {
-  return Math.round(clamp(value, 0, 255)).toString(16).padStart(2, '0')
+  return Math.round(clamp(value, 0, 255))
+    .toString(16)
+    .padStart(2, '0')
 }
 
 function formatNumber(value: number, precision = 6): string {
@@ -80,12 +86,15 @@ export function arePathDataCompatible(paths: readonly string[]): boolean {
   if (!first) return false
   return paths.slice(1).every((path) => {
     const parsed = parsePathData(path)
-    return parsed !== null
-      && parsed.length === first.length
-      && first.every((segment, index) => (
-        segment.command === parsed[index].command
-        && segment.values.length === parsed[index].values.length
-      ))
+    return (
+      parsed !== null &&
+      parsed.length === first.length &&
+      first.every(
+        (segment, index) =>
+          segment.command === parsed[index].command &&
+          segment.values.length === parsed[index].values.length,
+      )
+    )
   })
 }
 
@@ -93,19 +102,25 @@ function interpolatePath(a: string, b: string, t: number): string {
   const left = parsePathData(a)
   const right = parsePathData(b)
   if (!left || !right || left.length !== right.length) return a
-  if (left.some((segment, index) => (
-    segment.command !== right[index].command
-    || segment.values.length !== right[index].values.length
-  ))) return a
+  if (
+    left.some(
+      (segment, index) =>
+        segment.command !== right[index].command ||
+        segment.values.length !== right[index].values.length,
+    )
+  )
+    return a
 
-  return left.map((segment, segmentIndex) => {
-    const values = segment.values.map((value, valueIndex) => (
-      value + (right[segmentIndex].values[valueIndex] - value) * t
-    ))
-    return values.length === 0
-      ? segment.command
-      : `${segment.command}${values.map((value) => formatNumber(value)).join(' ')}`
-  }).join(' ')
+  return left
+    .map((segment, segmentIndex) => {
+      const values = segment.values.map(
+        (value, valueIndex) => value + (right[segmentIndex].values[valueIndex] - value) * t,
+      )
+      return values.length === 0
+        ? segment.command
+        : `${segment.command}${values.map((value) => formatNumber(value)).join(' ')}`
+    })
+    .join(' ')
 }
 
 export function interpolateValue(
@@ -115,7 +130,11 @@ export function interpolateValue(
   t: number,
 ): KeyframeValue {
   if (typeof a === 'number' && typeof b === 'number') return a + (b - a) * t
-  if ((prop === 'fillColor' || prop === 'strokeColor') && typeof a === 'string' && typeof b === 'string') {
+  if (
+    (prop === 'fillColor' || prop === 'strokeColor') &&
+    typeof a === 'string' &&
+    typeof b === 'string'
+  ) {
     const left = parseColor(a)
     const right = parseColor(b)
     if (!left || !right) return a
@@ -126,6 +145,7 @@ export function interpolateValue(
       a: left.a + (right.a - left.a) * t,
     })
   }
-  if (prop === 'pathD' && typeof a === 'string' && typeof b === 'string') return interpolatePath(a, b, t)
+  if (prop === 'pathD' && typeof a === 'string' && typeof b === 'string')
+    return interpolatePath(a, b, t)
   return a
 }

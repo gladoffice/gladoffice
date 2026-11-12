@@ -3,12 +3,22 @@
   import { on } from 'svelte/events'
   import { EASING_PRESETS } from '../../engine/easing'
 
-  import type { AnimTrack, Easing, EasingPresetName, NodeId, Project, SceneNode } from '../../model/types'
+  import type {
+    AnimTrack,
+    Easing,
+    EasingPresetName,
+    NodeId,
+    Project,
+    SceneNode,
+  } from '../../model/types'
   import { PasteKeyframesCommand } from '../../store/timeline-commands'
   import type { KeyframeClipboardItem } from '../../store/timeline-commands'
-  import { MoveKeyframesCommand, RemoveKeyframesCommand, SetKeyframeEasingCommand } from '../../store/track-commands'
+  import {
+    MoveKeyframesCommand,
+    RemoveKeyframesCommand,
+    SetKeyframeEasingCommand,
+  } from '../../store/track-commands'
   import { isEditableTarget } from '../../utils/dom'
-  import EasingEditor from '../EasingEditor/EasingEditor.svelte'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
   import { findKeyframe, getTimelineTickSpacing, snapKeyframeDelta } from './helpers'
   import TimeRuler from './TimeRuler.svelte'
@@ -87,10 +97,13 @@
       current.children.forEach((childId) => visit(childId, nextAncestors))
     }
     visit(node.id, new Set())
-    return [...new Set(project.tracks
-      .filter((track) => nodeIds.has(track.nodeId))
-      .flatMap((track) => track.keyframes.map((keyframe) => keyframe.time)))]
-      .sort((a, b) => a - b)
+    return [
+      ...new Set(
+        project.tracks
+          .filter((track) => nodeIds.has(track.nodeId))
+          .flatMap((track) => track.keyframes.map((keyframe) => keyframe.time)),
+      ),
+    ].sort((a, b) => a - b)
   }
 
   function normalizedBox(marquee: MarqueeState) {
@@ -106,10 +119,9 @@
     a: { x: number; y: number; width: number; height: number },
     b: { x: number; y: number; width: number; height: number },
   ): boolean {
-    return a.x <= b.x + b.width
-      && a.x + a.width >= b.x
-      && a.y <= b.y + b.height
-      && a.y + a.height >= b.y
+    return (
+      a.x <= b.x + b.width && a.x + a.width >= b.x && a.y <= b.y + b.height && a.y + a.height >= b.y
+    )
   }
 </script>
 
@@ -152,29 +164,41 @@
   let pointerFocused = $state(false)
 
   const entries = $derived(layerEntries(project))
-  const rows = $derived(entries.flatMap(({ node, depth }): TimelineRow[] => {
-    const result: TimelineRow[] = [{ kind: 'layer', node, depth }]
-    if (!expandedNodeIds.includes(node.id)) return result
-    return [
-      ...result,
-      ...project.tracks
-        .filter((track) => track.nodeId === node.id)
-        .map((track): TimelineRow => ({ kind: 'track', node, depth: depth + 1, track })),
-    ]
-  }))
+  const rows = $derived(
+    entries.flatMap(({ node, depth }): TimelineRow[] => {
+      const result: TimelineRow[] = [{ kind: 'layer', node, depth }]
+      if (!expandedNodeIds.includes(node.id)) return result
+      return [
+        ...result,
+        ...project.tracks
+          .filter((track) => track.nodeId === node.id)
+          .map((track): TimelineRow => ({ kind: 'track', node, depth: depth + 1, track })),
+      ]
+    }),
+  )
   const timeViewportWidth = $derived(Math.max(0, viewportWidth - LABEL_WIDTH))
-  const timeWidth = $derived(Math.max(timeViewportWidth, TIME_ORIGIN + project.duration * pixelsPerSecond / 1000))
+  const timeWidth = $derived(
+    Math.max(timeViewportWidth, TIME_ORIGIN + (project.duration * pixelsPerSecond) / 1000),
+  )
   const contentHeight = $derived(RULER_HEIGHT + rows.length * ROW_HEIGHT)
-  const minorTickPixels = $derived(getTimelineTickSpacing(pixelsPerSecond).minorMs * pixelsPerSecond / 1000)
-  const contextTargets = $derived(contextMenu
-    ? selectedKeyframeIds.includes(contextMenu.keyframeId) ? selectedKeyframeIds : [contextMenu.keyframeId]
-    : [])
+  const minorTickPixels = $derived(
+    (getTimelineTickSpacing(pixelsPerSecond).minorMs * pixelsPerSecond) / 1000,
+  )
+  const contextTargets = $derived(
+    contextMenu
+      ? selectedKeyframeIds.includes(contextMenu.keyframeId)
+        ? selectedKeyframeIds
+        : [contextMenu.keyframeId]
+      : [],
+  )
   const marqueeBox = $derived(marquee ? normalizedBox(marquee) : null)
 
   $effect(() => {
     if (!scroll) return
     const element = scroll
-    const update = () => { viewportWidth = element.clientWidth }
+    const update = () => {
+      viewportWidth = element.clientWidth
+    }
     update()
     if (typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(update)
@@ -183,7 +207,9 @@
   })
 
   $effect(() => {
-    const validIds = new Set(project.tracks.flatMap((track) => track.keyframes.map((keyframe) => keyframe.id)))
+    const validIds = new Set(
+      project.tracks.flatMap((track) => track.keyframes.map((keyframe) => keyframe.id)),
+    )
     const next = selectedKeyframeIds.filter((id) => validIds.has(id))
     if (next.length !== selectedKeyframeIds.length) editor.timeline.selectKeyframes(next)
   })
@@ -199,7 +225,7 @@
   })
 
   function timeX(time: number): number {
-    return TIME_ORIGIN + time * pixelsPerSecond / 1000
+    return TIME_ORIGIN + (time * pixelsPerSecond) / 1000
   }
 
   function pointInRows(event: PointerEvent): { x: number; y: number } {
@@ -233,18 +259,25 @@
     easingSubmenuOpen = false
   }
 
-  function beginKeyframeDrag(event: PointerEvent & { currentTarget: HTMLButtonElement }, keyframeId: string) {
+  function beginKeyframeDrag(
+    event: PointerEvent & { currentTarget: HTMLButtonElement },
+    keyframeId: string,
+  ) {
     if (event.button !== 0) return
     event.preventDefault()
     event.stopPropagation()
     const currentSelection = editor.timeline.selectedKeyframeIds
     const nextSelection = event.shiftKey
       ? [...new Set([...currentSelection, keyframeId])]
-      : currentSelection.includes(keyframeId) ? currentSelection : [keyframeId]
+      : currentSelection.includes(keyframeId)
+        ? currentSelection
+        : [keyframeId]
     editor.timeline.selectKeyframes(nextSelection)
-    const timesById = new Map(project.tracks.flatMap((track) => (
-      track.keyframes.map((keyframe) => [keyframe.id, keyframe.time] as const)
-    )))
+    const timesById = new Map(
+      project.tracks.flatMap((track) =>
+        track.keyframes.map((keyframe) => [keyframe.id, keyframe.time] as const),
+      ),
+    )
     const selectedTimes = nextSelection.flatMap((id) => {
       const time = timesById.get(id)
       return time === undefined ? [] : [time]
@@ -258,12 +291,15 @@
       startClientX: event.clientX,
       ids,
       selectedTimes,
-      otherTimes: [...timesById.entries()].flatMap(([id, time]) => selected.has(id) ? [] : [time]),
+      otherTimes: [...timesById.entries()].flatMap(([id, time]) =>
+        selected.has(id) ? [] : [time],
+      ),
       minTime: Math.min(...selectedTimes),
       maxTime: Math.max(...selectedTimes),
       lastDelta: 0,
       moved: false,
-      collapseOnClick: !event.shiftKey && currentSelection.length > 1 && currentSelection.includes(keyframeId),
+      collapseOnClick:
+        !event.shiftKey && currentSelection.length > 1 && currentSelection.includes(keyframeId),
       clickedId: keyframeId,
       mergeKey: `timeline-keyframe-drag-${keyframeDragSequence}`,
     }
@@ -277,7 +313,10 @@
     if (!current.moved && Math.abs(clientDelta) < 2) return
     current.moved = true
     let desiredDelta = (clientDelta / pixelsPerSecond) * 1000
-    desiredDelta = Math.min(project.duration - current.maxTime, Math.max(-current.minTime, desiredDelta))
+    desiredDelta = Math.min(
+      project.duration - current.maxTime,
+      Math.max(-current.minTime, desiredDelta),
+    )
     if (!event.altKey) {
       desiredDelta = snapKeyframeDelta(
         current.selectedTimes,
@@ -286,7 +325,10 @@
         current.otherTimes,
         (8 / pixelsPerSecond) * 1000,
       )
-      desiredDelta = Math.min(project.duration - current.maxTime, Math.max(-current.minTime, desiredDelta))
+      desiredDelta = Math.min(
+        project.duration - current.maxTime,
+        Math.max(-current.minTime, desiredDelta),
+      )
     }
     const incrementalDelta = desiredDelta - current.lastDelta
     if (Math.abs(incrementalDelta) < 1e-7) return
@@ -334,13 +376,17 @@
       event.stopPropagation()
       clipboard = selectedKeyframeIds.flatMap((id) => {
         const match = findKeyframe(project, id)
-        return match ? [{
-          nodeId: match.track.nodeId,
-          property: match.track.property,
-          time: match.keyframe.time,
-          value: match.keyframe.value,
-          easing: match.keyframe.easing,
-        }] : []
+        return match
+          ? [
+              {
+                nodeId: match.track.nodeId,
+                property: match.track.property,
+                time: match.keyframe.time,
+                value: match.keyframe.value,
+                easing: match.keyframe.easing,
+              },
+            ]
+          : []
       })
       return
     }
@@ -382,7 +428,7 @@
       )
       pixelsPerSecond = next
       requestAnimationFrame(() => {
-        element.scrollLeft = Math.max(0, TIME_ORIGIN + timeAtPointer * next / 1000 - pointerX)
+        element.scrollLeft = Math.max(0, TIME_ORIGIN + (timeAtPointer * next) / 1000 - pointerX)
       })
       return
     }
@@ -416,7 +462,9 @@
   <div
     class="timeline-scroll"
     bind:this={scroll}
-    onscroll={(event) => { scrollLeft = event.currentTarget.scrollLeft }}
+    onscroll={(event) => {
+      scrollLeft = event.currentTarget.scrollLeft
+    }}
     onwheel={handleWheel}
   >
     <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -433,7 +481,12 @@
         if (!target?.closest('.timeline-time-cell') || target.closest('[data-keyframe-id]')) return
         const point = pointInRows(event)
         if (!event.shiftKey) editor.timeline.clearKeyframes()
-        marquee = { pointerId: event.pointerId, start: point, current: point, additive: event.shiftKey }
+        marquee = {
+          pointerId: event.pointerId,
+          start: point,
+          current: point,
+          additive: event.shiftKey,
+        }
         event.currentTarget.setPointerCapture(event.pointerId)
       }}
       onpointermove={(event) => {
@@ -448,7 +501,9 @@
           event.currentTarget.releasePointerCapture(event.pointerId)
         }
       }}
-      onpointercancel={() => { marquee = null }}
+      onpointercancel={() => {
+        marquee = null
+      }}
     >
       <div class="timeline-header">
         <div class="timeline-corner">
@@ -467,7 +522,9 @@
         {#each rows as row (row.kind === 'layer' ? `node-${row.node.id}` : `track-${row.track.id}`)}
           {@const selected = selectedNodeIds.includes(row.node.id)}
           {#if row.kind === 'layer'}
-            {@const trackCount = project.tracks.filter((track) => track.nodeId === row.node.id).length}
+            {@const trackCount = project.tracks.filter(
+              (track) => track.nodeId === row.node.id,
+            ).length}
             {@const summaryTimes = animationTimes(project, row.node)}
             {@const expanded = expandedNodeIds.includes(row.node.id)}
             <div class="timeline-row is-layer">
@@ -481,20 +538,30 @@
                   <button
                     class="timeline-disclosure"
                     type="button"
-                    aria-label={t(expanded ? 'timeline.collapseTracks' : 'timeline.expandTracks', { name: row.node.name })}
-                    title={t(expanded ? 'timeline.collapseTracks' : 'timeline.expandTracks', { name: row.node.name })}
+                    aria-label={t(expanded ? 'timeline.collapseTracks' : 'timeline.expandTracks', {
+                      name: row.node.name,
+                    })}
+                    title={t(expanded ? 'timeline.collapseTracks' : 'timeline.expandTracks', {
+                      name: row.node.name,
+                    })}
                     onclick={(event) => {
                       event.stopPropagation()
                       editor.timeline.toggleNode(row.node.id)
-                    }}
-                  ><Icon name={expanded ? 'chevronDown' : 'chevronRight'} /></button>
+                    }}><Icon name={expanded ? 'chevronDown' : 'chevronRight'} /></button
+                  >
                 {:else}
                   <span class="timeline-disclosure"></span>
                 {/if}
-                <span class="timeline-layer-icon" aria-hidden="true"><Icon name={NODE_ICONS[row.node.type]} /></span>
+                <span class="timeline-layer-icon" aria-hidden="true"
+                  ><Icon name={NODE_ICONS[row.node.type]} /></span
+                >
                 <span class="timeline-layer-name">{row.node.name}</span>
                 {#if summaryTimes.length > 0}
-                  <span class="timeline-track-count" title={t('timeline.keyframeCount', { count: summaryTimes.length })}><span class="timeline-track-summary-diamond" aria-hidden="true"></span></span>
+                  <span
+                    class="timeline-track-count"
+                    title={t('timeline.keyframeCount', { count: summaryTimes.length })}
+                    ><span class="timeline-track-summary-diamond" aria-hidden="true"></span></span
+                  >
                 {/if}
               </div>
               <div class={['timeline-time-cell', 'is-layer-time', selected && 'is-selected']}>
@@ -502,7 +569,8 @@
                   <span
                     class="timeline-summary-segment"
                     style:left="{timeX(summaryTimes[0])}px"
-                    style:width="{(summaryTimes.at(-1)! - summaryTimes[0]) * pixelsPerSecond / 1000}px"
+                    style:width="{((summaryTimes.at(-1)! - summaryTimes[0]) * pixelsPerSecond) /
+                      1000}px"
                   ></span>
                 {/if}
                 {#each summaryTimes as time (time)}
@@ -529,24 +597,37 @@
               <div class={['timeline-time-cell', selected && 'is-selected']}>
                 {#each sortedKeyframes.slice(0, -1) as keyframe, index (`segment-${keyframe.id}`)}
                   <span
-                    class={['timeline-keyframe-segment', keyframe.easing.kind === 'hold' && 'is-hold']}
+                    class={[
+                      'timeline-keyframe-segment',
+                      keyframe.easing.kind === 'hold' && 'is-hold',
+                    ]}
                     style:left="{timeX(keyframe.time)}px"
-                    style:width="{(sortedKeyframes[index + 1].time - keyframe.time) * pixelsPerSecond / 1000}px"
-                  ><span class="timeline-easing-label">{easingLabel(keyframe.easing)}</span></span>
+                    style:width="{((sortedKeyframes[index + 1].time - keyframe.time) *
+                      pixelsPerSecond) /
+                      1000}px"
+                    ><span class="timeline-easing-label">{easingLabel(keyframe.easing)}</span></span
+                  >
                 {/each}
                 {#each row.track.keyframes as keyframe (keyframe.id)}
                   {@const keyframeSelected = selectedKeyframeIds.includes(keyframe.id)}
                   <button
                     class={[
                       'timeline-keyframe',
-                      (keyframeSelected || Math.abs(keyframe.time - currentTime) < 0.001) && 'is-selected',
+                      (keyframeSelected || Math.abs(keyframe.time - currentTime) < 0.001) &&
+                        'is-selected',
                       keyframe.easing.kind === 'hold' && 'is-hold',
                     ]}
                     data-keyframe-id={keyframe.id}
                     type="button"
-                    aria-label={t('timeline.keyframeAria', { property: propertyName, time: keyframe.time })}
+                    aria-label={t('timeline.keyframeAria', {
+                      property: propertyName,
+                      time: keyframe.time,
+                    })}
                     aria-pressed={keyframeSelected}
-                    title={t('timeline.keyframeTitle', { property: propertyName, time: Math.round(keyframe.time) })}
+                    title={t('timeline.keyframeTitle', {
+                      property: propertyName,
+                      time: Math.round(keyframe.time),
+                    })}
                     style:left="{timeX(keyframe.time)}px"
                     onpointerdown={(event) => beginKeyframeDrag(event, keyframe.id)}
                     onpointermove={moveKeyframeDrag}
@@ -573,7 +654,11 @@
         <div class="timeline-empty-state">{t('timeline.emptyHint')}</div>
       {/if}
 
-      <div class="timeline-playhead" style:left="{LABEL_WIDTH + timeX(currentTime)}px" aria-hidden="true"></div>
+      <div
+        class="timeline-playhead"
+        style:left="{LABEL_WIDTH + timeX(currentTime)}px"
+        aria-hidden="true"
+      ></div>
       {#if marqueeBox}
         <div
           class="timeline-marquee"
@@ -598,28 +683,55 @@
       style:top="{menu.y}px"
       oncontextmenu={(event) => event.preventDefault()}
     >
-      <button class="is-danger" type="button" role="menuitem" onclick={() => deleteKeyframes(contextTargets)}>{t('menu.edit.delete')}</button>
+      <button
+        class="is-danger"
+        type="button"
+        role="menuitem"
+        onclick={() => deleteKeyframes(contextTargets)}>{t('menu.edit.delete')}</button
+      >
       <div role="separator"></div>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="timeline-submenu-wrap" onpointerenter={() => { easingSubmenuOpen = true }}>
+      <div
+        class="timeline-submenu-wrap"
+        onpointerenter={() => {
+          easingSubmenuOpen = true
+        }}
+      >
         <button
           type="button"
           role="menuitem"
           aria-label={t('timeline.chooseEasing')}
           title={t('timeline.chooseEasing')}
-          onclick={() => { easingSubmenuOpen = true }}
-        ><span>{t('timeline.easing')}</span><Icon name="chevronRight" /></button>
+          onclick={() => {
+            easingSubmenuOpen = true
+          }}><span>{t('timeline.easing')}</span><Icon name="chevronRight" /></button
+        >
         {#if easingSubmenuOpen}
           <div
             class={['timeline-easing-submenu', menu.x > window.innerWidth - 440 && 'is-left']}
             role="menu"
             aria-label={t('timeline.easingPresets')}
           >
-            <button type="button" role="menuitem" onclick={() => applyEasing(contextTargets, { kind: 'linear' })}>{t('easing.linear')}</button>
-            <button type="button" role="menuitem" onclick={() => applyEasing(contextTargets, { kind: 'hold' })}>{t('easing.hold')}</button>
+            <button
+              type="button"
+              role="menuitem"
+              onclick={() => applyEasing(contextTargets, { kind: 'linear' })}
+              >{t('easing.linear')}</button
+            >
+            <button
+              type="button"
+              role="menuitem"
+              onclick={() => applyEasing(contextTargets, { kind: 'hold' })}
+              >{t('easing.hold')}</button
+            >
             <div role="separator"></div>
             {#each PRESET_NAMES as name (name)}
-              <button type="button" role="menuitem" onclick={() => applyEasing(contextTargets, { kind: 'preset', name })}>{presetLabel(name)}</button>
+              <button
+                type="button"
+                role="menuitem"
+                onclick={() => applyEasing(contextTargets, { kind: 'preset', name })}
+                >{presetLabel(name)}</button
+              >
             {/each}
             <div role="separator"></div>
             <button
@@ -628,8 +740,8 @@
               onclick={() => {
                 easingEditor = { ids: contextTargets, x: menu.x + 8, y: Math.max(48, menu.y - 170) }
                 contextMenu = null
-              }}
-            >{t('timeline.customEasing')}</button>
+              }}>{t('timeline.customEasing')}</button
+            >
           </div>
         {/if}
       </div>
@@ -637,10 +749,15 @@
   {/if}
 
   {#if easingEditor}
-    <EasingEditor
-      keyframeIds={easingEditor.ids}
-      position={{ x: easingEditor.x, y: easingEditor.y }}
-      onClose={() => { easingEditor = null }}
-    />
+    <!-- loaded on first use -->
+    {#await import('../EasingEditor/EasingEditor.svelte') then { default: EasingEditor }}
+      <EasingEditor
+        keyframeIds={easingEditor.ids}
+        position={{ x: easingEditor.x, y: easingEditor.y }}
+        onClose={() => {
+          easingEditor = null
+        }}
+      />
+    {/await}
   {/if}
 </section>

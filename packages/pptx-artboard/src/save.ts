@@ -77,6 +77,7 @@ import {
   retargetMediaTiming,
 } from './media-timing'
 import { frameMarkers } from './frame'
+import { isModel3d, setModel3dFrame } from './model3d'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
 export interface PptxBase {
@@ -522,7 +523,7 @@ export async function savePptxOnto(
       else if (was && Array.isArray(mapped) && mapped.length === 1 && frameOnly(el, was)) {
         const live = findBySpid(opened, index, mapped[0]!)
         if (live) {
-          moveFrame(live, el, was)
+          if (moveFrame(live, el, was)) opened.deck.slides[index]!.structureDirty = true
           kept.add(el.id)
         }
       }
@@ -790,8 +791,10 @@ async function writeMasters(
 const placementOf = (e: CanvasElement) => [e.x, e.y, e.width, e.height, e.rotation]
 
 /** Moves a shape's frame in place by the element's change, so whatever its own box adds
- * (and its exact EMU values) stays as it was; the shape's XML is otherwise untouched. */
-function moveFrame(live: SlideElement, el: CanvasElement, was: CanvasElement): void {
+ * (and its exact EMU values) stays as it was; the shape's XML is otherwise untouched.
+ * True when the XML was rewritten here (a 3D model's two branches, docs/spec/pptx-3d.md),
+ * so the slide must be written again. */
+function moveFrame(live: SlideElement, el: CanvasElement, was: CanvasElement): boolean {
   const o = live.transform.offset
   live.transform = {
     ...live.transform,
@@ -803,7 +806,13 @@ function moveFrame(live: SlideElement, el: CanvasElement, was: CanvasElement): v
     },
     rot: (live.transform.rot ?? 0) + Math.round((el.rotation - was.rotation) * 60000),
   }
+  if (isModel3d(live.anchor.originalXml)) {
+    const { offset, rot } = live.transform
+    live.anchor.originalXml = setModel3dFrame(live.anchor.originalXml, { ...offset, rot })
+    return true
+  }
   live.dirtyTransform = true
+  return false
 }
 
 /** An element apart from its place, size and turn; a group's children relative to its

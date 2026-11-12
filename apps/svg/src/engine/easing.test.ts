@@ -4,10 +4,17 @@ import type { EasingPresetName } from '../model/types'
 import { EASING_PRESETS, evalEasing } from './easing'
 
 const PRESETS: EasingPresetName[] = [
-  'easeInQuad', 'easeOutQuad', 'easeInOutQuad',
-  'easeInCubic', 'easeOutCubic', 'easeInOutCubic',
-  'easeInBack', 'easeOutBack', 'easeInOutBack',
-  'easeOutBounce', 'easeOutElastic',
+  'easeInQuad',
+  'easeOutQuad',
+  'easeInOutQuad',
+  'easeInCubic',
+  'easeOutCubic',
+  'easeInOutCubic',
+  'easeInBack',
+  'easeOutBack',
+  'easeInOutBack',
+  'easeOutBounce',
+  'easeOutElastic',
 ]
 
 describe('evalEasing', () => {
@@ -43,17 +50,45 @@ describe('evalEasing', () => {
   })
 
   it('solves cubic-bezier x to y, including a flat initial x derivative', () => {
-    expect(evalEasing({
-      kind: 'bezier', p1: { x: 0.25, y: 0.1 }, p2: { x: 0.25, y: 1 },
-    }, 0.5)).toBeCloseTo(0.8024, 3)
-    expect(evalEasing({
-      kind: 'bezier', p1: { x: 0, y: 0.2 }, p2: { x: 0, y: 0.8 },
-    }, 0.5)).toBeGreaterThan(0.5)
-    expect(evalEasing({
-      kind: 'bezier', p1: { x: 0.42, y: 0 }, p2: { x: 0.58, y: 1 },
-    }, 0)).toBe(0)
-    expect(evalEasing({
-      kind: 'bezier', p1: { x: 0.42, y: 0 }, p2: { x: 0.58, y: 1 },
-    }, 1)).toBe(1)
+    expect(
+      evalEasing(
+        {
+          kind: 'bezier',
+          p1: { x: 0.25, y: 0.1 },
+          p2: { x: 0.25, y: 1 },
+        },
+        0.5,
+      ),
+    ).toBeCloseTo(0.8024, 3)
+    expect(
+      evalEasing(
+        {
+          kind: 'bezier',
+          p1: { x: 0, y: 0.2 },
+          p2: { x: 0, y: 0.8 },
+        },
+        0.5,
+      ),
+    ).toBeGreaterThan(0.5)
+    expect(
+      evalEasing(
+        {
+          kind: 'bezier',
+          p1: { x: 0.42, y: 0 },
+          p2: { x: 0.58, y: 1 },
+        },
+        0,
+      ),
+    ).toBe(0)
+    expect(
+      evalEasing(
+        {
+          kind: 'bezier',
+          p1: { x: 0.42, y: 0 },
+          p2: { x: 0.58, y: 1 },
+        },
+        1,
+      ),
+    ).toBe(1)
   })
 })

@@ -290,13 +290,10 @@ export default {
   'export.png.backgroundColorAria': '自定义背景颜色',
   'export.png.output': '输出',
 
-
   'toast.notifications': '通知',
   'toast.dismiss': '关闭通知',
   'toast.openFailed': '无法打开该文件。',
   'toast.importLottieFailed': '无法导入该Lottie文件。',
-
-
 
   'io.importedLottieName': '导入的Lottie',
 
@@ -417,8 +414,10 @@ export default {
   'io.svg.changedOutside': '此文件已在其他应用中更改，因此从其绘图打开，时间轴动画已被丢弃。',
 
   'io.lottie.nonNumericAnimation': '节点“{node}”的动画“{property}”包含非数值，已跳过。',
-  'io.lottie.resampledTracks': '节点“{node}”的动画“{first}”和“{second}”使用了不同的关键帧时间，已按其并集重新采样。',
-  'io.lottie.combinedEasing': '节点“{node}”的动画“{first}”和“{second}”使用了不同的缓动，已合并并采用“{first}”的缓动。',
+  'io.lottie.resampledTracks':
+    '节点“{node}”的动画“{first}”和“{second}”使用了不同的关键帧时间，已按其并集重新采样。',
+  'io.lottie.combinedEasing':
+    '节点“{node}”的动画“{first}”和“{second}”使用了不同的缓动，已合并并采用“{first}”的缓动。',
   'io.lottie.malformedPath': '节点“{node}”的路径数据格式错误，已导出为空路径。',
   'io.lottie.multipleSubpaths': '路径节点“{node}”包含多条子路径，仅导出了第一条。',
   'io.lottie.nonPathAnimation': '节点“{node}”的动画“pathD”包含非路径值，已跳过。',

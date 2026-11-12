@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { on } from 'svelte/events'
-import { createEllipse, createLine, createPath, createPolygon, createRect, createText } from '../model/factories'
+import {
+  createEllipse,
+  createLine,
+  createPath,
+  createPolygon,
+  createRect,
+  createText,
+} from '../model/factories'
 import {
   applyMatrix,
   findParentId,
@@ -22,7 +29,7 @@ import { NodeEditing } from './NodeEditing.svelte'
 import type { CanvasPointerEvent } from './NodeEditing.svelte'
 
 export type ScaleHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
-export type TransformHandle = ScaleHandle | 'rotate'
+type TransformHandle = ScaleHandle | 'rotate'
 
 interface TransformSnapshot {
   id: NodeId
@@ -31,19 +38,19 @@ interface TransformSnapshot {
   anchorWorld: Vec2
 }
 
-export interface ShapeDraft {
+interface ShapeDraft {
   tool: 'rect' | 'ellipse' | 'line'
   start: Vec2
   end: Vec2
 }
 
-export interface PenAnchor {
+interface PenAnchor {
   point: Vec2
   in: Vec2
   out: Vec2
 }
 
-export interface TextDraft {
+interface TextDraft {
   point: Vec2
   value: string
 }
@@ -52,8 +59,22 @@ type Gesture =
   | { kind: 'pan'; pointerId: number; startClient: Vec2; startPan: Vec2 }
   | { kind: 'marquee'; pointerId: number; start: Vec2; current: Vec2; additive: boolean }
   | { kind: 'move'; pointerId: number; start: Vec2; nodes: TransformSnapshot[]; mergeKey: string }
-  | { kind: 'scale'; pointerId: number; bbox: BBox; handle: ScaleHandle; nodes: TransformSnapshot[]; mergeKey: string }
-  | { kind: 'rotate'; pointerId: number; pivot: Vec2; startAngle: number; nodes: TransformSnapshot[]; mergeKey: string }
+  | {
+      kind: 'scale'
+      pointerId: number
+      bbox: BBox
+      handle: ScaleHandle
+      nodes: TransformSnapshot[]
+      mergeKey: string
+    }
+  | {
+      kind: 'rotate'
+      pointerId: number
+      pivot: Vec2
+      startAngle: number
+      nodes: TransformSnapshot[]
+      mergeKey: string
+    }
   | { kind: 'draw'; pointerId: number; tool: ShapeDraft['tool']; start: Vec2; current: Vec2 }
   | { kind: 'pen'; pointerId: number; start: Vec2; current: Vec2 }
 
@@ -65,10 +86,9 @@ function nextMergeKey(kind: string): string {
 }
 
 function boxesIntersect(a: BBox, b: BBox): boolean {
-  return a.x <= b.x + b.width
-    && a.x + a.width >= b.x
-    && a.y <= b.y + b.height
-    && a.y + a.height >= b.y
+  return (
+    a.x <= b.x + b.width && a.x + a.width >= b.x && a.y <= b.y + b.height && a.y + a.height >= b.y
+  )
 }
 
 function distance(a: Vec2, b: Vec2): number {
@@ -130,15 +150,17 @@ function snapshotsFor(project: Project, ids: NodeId[]): TransformSnapshot[] {
     if (!node) return []
     const parentInverse = invertMatrix(getNodeParentWorldMatrix(project, id))
     if (!parentInverse) return []
-    return [{
-      id,
-      transform: { ...node.transform },
-      parentInverse,
-      anchorWorld: applyMatrix(getNodeWorldMatrix(project, id), {
-        x: node.transform.anchorX,
-        y: node.transform.anchorY,
-      }),
-    }]
+    return [
+      {
+        id,
+        transform: { ...node.transform },
+        parentInverse,
+        anchorWorld: applyMatrix(getNodeWorldMatrix(project, id), {
+          x: node.transform.anchorX,
+          y: node.transform.anchorY,
+        }),
+      },
+    ]
   })
 }
 
@@ -148,7 +170,10 @@ function parentVector(inverse: Matrix, delta: Vec2): Vec2 {
   return { x: point.x - origin.x, y: point.y - origin.y }
 }
 
-function positionFromWorldAnchor(snapshot: TransformSnapshot, anchorWorld: Vec2): Pick<Transform, 'x' | 'y'> {
+function positionFromWorldAnchor(
+  snapshot: TransformSnapshot,
+  anchorWorld: Vec2,
+): Pick<Transform, 'x' | 'y'> {
   const parentPoint = applyMatrix(snapshot.parentInverse, anchorWorld)
   return {
     x: parentPoint.x - snapshot.transform.anchorX,
@@ -159,8 +184,10 @@ function positionFromWorldAnchor(snapshot: TransformSnapshot, anchorWorld: Vec2)
 function scaleFactors(handle: ScaleHandle, bbox: BBox, point: Vec2, proportional: boolean): Vec2 {
   const horizontal = handle.includes('w') ? -1 : handle.includes('e') ? 1 : 0
   const vertical = handle.includes('n') ? -1 : handle.includes('s') ? 1 : 0
-  const fixedX = horizontal < 0 ? bbox.x + bbox.width : horizontal > 0 ? bbox.x : bbox.x + bbox.width / 2
-  const fixedY = vertical < 0 ? bbox.y + bbox.height : vertical > 0 ? bbox.y : bbox.y + bbox.height / 2
+  const fixedX =
+    horizontal < 0 ? bbox.x + bbox.width : horizontal > 0 ? bbox.x : bbox.x + bbox.width / 2
+  const fixedY =
+    vertical < 0 ? bbox.y + bbox.height : vertical > 0 ? bbox.y : bbox.y + bbox.height / 2
   const startX = horizontal < 0 ? bbox.x : horizontal > 0 ? bbox.x + bbox.width : fixedX
   const startY = vertical < 0 ? bbox.y : vertical > 0 ? bbox.y + bbox.height : fixedY
   let x = horizontal === 0 || bbox.width === 0 ? 1 : (point.x - fixedX) / (startX - fixedX)
@@ -169,11 +196,8 @@ function scaleFactors(handle: ScaleHandle, bbox: BBox, point: Vec2, proportional
   y = Math.max(0.02, y)
 
   if (proportional) {
-    const factor = horizontal === 0
-      ? y
-      : vertical === 0
-        ? x
-        : Math.abs(x - 1) >= Math.abs(y - 1) ? x : y
+    const factor =
+      horizontal === 0 ? y : vertical === 0 ? x : Math.abs(x - 1) >= Math.abs(y - 1) ? x : y
     x = factor
     y = factor
   }
@@ -182,8 +206,16 @@ function scaleFactors(handle: ScaleHandle, bbox: BBox, point: Vec2, proportional
 
 function scaleFixedPoint(handle: ScaleHandle, bbox: BBox): Vec2 {
   return {
-    x: handle.includes('w') ? bbox.x + bbox.width : handle.includes('e') ? bbox.x : bbox.x + bbox.width / 2,
-    y: handle.includes('n') ? bbox.y + bbox.height : handle.includes('s') ? bbox.y : bbox.y + bbox.height / 2,
+    x: handle.includes('w')
+      ? bbox.x + bbox.width
+      : handle.includes('e')
+        ? bbox.x
+        : bbox.x + bbox.width / 2,
+    y: handle.includes('n')
+      ? bbox.y + bbox.height
+      : handle.includes('s')
+        ? bbox.y
+        : bbox.y + bbox.height / 2,
   }
 }
 
@@ -208,7 +240,6 @@ export function penPath(anchors: PenAnchor[], closed = false): string {
   }
   return d
 }
-
 
 /**
  * Pointer, wheel and keyboard interaction of the canvas: selection, transform
@@ -250,7 +281,9 @@ export class CanvasInteraction {
       const offKeyUp = on(target, 'keyup', (event) => {
         if ((event as KeyboardEvent).code === 'Space') this.spacePressed = false
       })
-      const offBlur = on(window, 'blur', () => { this.spacePressed = false })
+      const offBlur = on(window, 'blur', () => {
+        this.spacePressed = false
+      })
       return () => {
         offKeyDown()
         offKeyUp()
@@ -282,7 +315,8 @@ export class CanvasInteraction {
   selectionBBox = $derived.by(() => {
     const project = this.#displayProject()
     return unionBBoxes(
-      this.#editor.selection.selectedIds.filter((id) => !this.nodeEditing.editedIds.has(id))
+      this.#editor.selection.selectedIds
+        .filter((id) => !this.nodeEditing.editedIds.has(id))
         .map((id) => getNodeWorldBBox(project, id)),
     )
   })
@@ -305,14 +339,17 @@ export class CanvasInteraction {
 
   #finishPolygon(): void {
     const raw = this.polygonPoints
-    const points = raw.length > 1 && distance(raw.at(-1)!, raw.at(-2)!) < 0.001 ? raw.slice(0, -1) : raw
+    const points =
+      raw.length > 1 && distance(raw.at(-1)!, raw.at(-2)!) < 0.001 ? raw.slice(0, -1) : raw
     if (points.length >= 3) {
       const origin = points[0]
-      this.#addAndSelect(createPolygon({
-        points: points.map((point) => ({ x: point.x - origin.x, y: point.y - origin.y })),
-        transform: { x: origin.x, y: origin.y },
-        closed: true,
-      }))
+      this.#addAndSelect(
+        createPolygon({
+          points: points.map((point) => ({ x: point.x - origin.x, y: point.y - origin.y })),
+          transform: { x: origin.x, y: origin.y },
+          closed: true,
+        }),
+      )
     } else {
       this.#editor.tool.setTool('select')
     }
@@ -336,11 +373,13 @@ export class CanvasInteraction {
               dashOffset: 0,
             },
           }
-      this.#addAndSelect(createPath({
-        d: penPath(anchors, closed),
-        transform: { x: origin.x, y: origin.y },
-        ...style,
-      }))
+      this.#addAndSelect(
+        createPath({
+          d: penPath(anchors, closed),
+          transform: { x: origin.x, y: origin.y },
+          ...style,
+        }),
+      )
     } else {
       this.#editor.tool.setTool('select')
     }
@@ -351,7 +390,9 @@ export class CanvasInteraction {
   commitText(value: string): void {
     if (!this.textDraft) return
     const text = value.trim() || 'Text'
-    this.#addAndSelect(createText({ text, transform: { x: this.textDraft.point.x, y: this.textDraft.point.y } }))
+    this.#addAndSelect(
+      createText({ text, transform: { x: this.textDraft.point.x, y: this.textDraft.point.y } }),
+    )
     this.textDraft = null
   }
 
@@ -374,8 +415,12 @@ export class CanvasInteraction {
     const oldOriginY = workspace.clientHeight / 2 - (height * zoom) / 2 + panY
     const documentX = (viewportX - oldOriginX) / zoom
     const documentY = (viewportY - oldOriginY) / zoom
-    const newPanX = viewportX - documentX * clampedZoom - (workspace.clientWidth / 2 - (width * clampedZoom) / 2)
-    const newPanY = viewportY - documentY * clampedZoom - (workspace.clientHeight / 2 - (height * clampedZoom) / 2)
+    const newPanX =
+      viewportX - documentX * clampedZoom - (workspace.clientWidth / 2 - (width * clampedZoom) / 2)
+    const newPanY =
+      viewportY -
+      documentY * clampedZoom -
+      (workspace.clientHeight / 2 - (height * clampedZoom) / 2)
     this.#editor.viewport.setViewport(clampedZoom, newPanX, newPanY)
   }
 
@@ -423,7 +468,13 @@ export class CanvasInteraction {
     if (activeTool === 'rect' || activeTool === 'ellipse' || activeTool === 'line') {
       event.preventDefault()
       event.currentTarget.setPointerCapture(event.pointerId)
-      this.#gesture = { kind: 'draw', pointerId: event.pointerId, tool: activeTool, start, current: start }
+      this.#gesture = {
+        kind: 'draw',
+        pointerId: event.pointerId,
+        tool: activeTool,
+        start,
+        current: start,
+      }
       this.shapeDraft = { tool: activeTool, start, end: start }
       return
     }
@@ -455,8 +506,12 @@ export class CanvasInteraction {
     const currentProject = this.#editor.document.project
     const currentSelection = this.#editor.selection.selectedIds
     const target = event.target instanceof Element ? event.target : null
-    const handle = target?.closest('[data-transform-handle]')?.getAttribute('data-transform-handle') as TransformHandle | null
-    const selectionBox = unionBBoxes(currentSelection.map((id) => getNodeWorldBBox(displayProject, id)))
+    const handle = target
+      ?.closest('[data-transform-handle]')
+      ?.getAttribute('data-transform-handle') as TransformHandle | null
+    const selectionBox = unionBBoxes(
+      currentSelection.map((id) => getNodeWorldBBox(displayProject, id)),
+    )
 
     if (handle && selectionBox) {
       event.preventDefault()
@@ -464,16 +519,26 @@ export class CanvasInteraction {
       event.currentTarget.setPointerCapture(event.pointerId)
       const nodes = snapshotsFor(displayProject, currentSelection)
       if (handle === 'rotate') {
-        const pivot = { x: selectionBox.x + selectionBox.width / 2, y: selectionBox.y + selectionBox.height / 2 }
+        const pivot = {
+          x: selectionBox.x + selectionBox.width / 2,
+          y: selectionBox.y + selectionBox.height / 2,
+        }
         this.#gesture = {
-          kind: 'rotate', pointerId: event.pointerId, pivot,
+          kind: 'rotate',
+          pointerId: event.pointerId,
+          pivot,
           startAngle: Math.atan2(start.y - pivot.y, start.x - pivot.x),
-          nodes, mergeKey: nextMergeKey('rotate'),
+          nodes,
+          mergeKey: nextMergeKey('rotate'),
         }
       } else {
         this.#gesture = {
-          kind: 'scale', pointerId: event.pointerId, bbox: selectionBox,
-          handle, nodes, mergeKey: nextMergeKey('scale'),
+          kind: 'scale',
+          pointerId: event.pointerId,
+          bbox: selectionBox,
+          handle,
+          nodes,
+          mergeKey: nextMergeKey('scale'),
         }
       }
       return
@@ -488,19 +553,30 @@ export class CanvasInteraction {
       }
       const nextSelection = event.shiftKey
         ? [...new Set([...currentSelection, nodeId])]
-        : currentSelection.includes(nodeId) ? currentSelection : [nodeId]
+        : currentSelection.includes(nodeId)
+          ? currentSelection
+          : [nodeId]
       this.#editor.selection.select(nextSelection)
       event.currentTarget.setPointerCapture(event.pointerId)
       this.#gesture = {
-        kind: 'move', pointerId: event.pointerId, start,
-        nodes: snapshotsFor(displayProject, nextSelection), mergeKey: nextMergeKey('move'),
+        kind: 'move',
+        pointerId: event.pointerId,
+        start,
+        nodes: snapshotsFor(displayProject, nextSelection),
+        mergeKey: nextMergeKey('move'),
       }
       return
     }
 
     if (!event.shiftKey) this.#editor.selection.clear()
     event.currentTarget.setPointerCapture(event.pointerId)
-    this.#gesture = { kind: 'marquee', pointerId: event.pointerId, start, current: start, additive: event.shiftKey }
+    this.#gesture = {
+      kind: 'marquee',
+      pointerId: event.pointerId,
+      start,
+      current: start,
+      additive: event.shiftKey,
+    }
     this.#marquee = normalizedBox(start, start)
   }
 
@@ -526,7 +602,11 @@ export class CanvasInteraction {
     }
     if (current.kind === 'draw') {
       current.current = point
-      this.shapeDraft = { tool: current.tool, start: current.start, end: constrainedEnd(current.tool, current.start, point, event.shiftKey) }
+      this.shapeDraft = {
+        tool: current.tool,
+        start: current.start,
+        end: constrainedEnd(current.tool, current.start, point, event.shiftKey),
+      }
       return
     }
     if (current.kind === 'pen') {
@@ -540,7 +620,9 @@ export class CanvasInteraction {
       const worldDelta = { x: point.x - current.start.x, y: point.y - current.start.y }
       current.nodes.forEach((snapshot) => {
         const delta = parentVector(snapshot.parentInverse, worldDelta)
-        patches[snapshot.id] = { transform: { x: snapshot.transform.x + delta.x, y: snapshot.transform.y + delta.y } }
+        patches[snapshot.id] = {
+          transform: { x: snapshot.transform.x + delta.x, y: snapshot.transform.y + delta.y },
+        }
       })
     } else if (current.kind === 'scale') {
       const factors = scaleFactors(current.handle, current.bbox, point, event.shiftKey)
@@ -582,7 +664,12 @@ export class CanvasInteraction {
 
     const command = SetNodePropsCommand(Object.keys(patches), patches)
     command.mergeKey = current.mergeKey
-    command.label = current.kind === 'move' ? 'Move selection' : current.kind === 'scale' ? 'Scale selection' : 'Rotate selection'
+    command.label =
+      current.kind === 'move'
+        ? 'Move selection'
+        : current.kind === 'scale'
+          ? 'Scale selection'
+          : 'Rotate selection'
     this.#editor.document.execute(command)
   }
 
@@ -596,31 +683,42 @@ export class CanvasInteraction {
       const box = normalizedBox(current.start, current.current)
       const threshold = 2 / this.#editor.viewport.zoom
       const displayProject = this.#displayProject()
-      const matches = box.width >= threshold || box.height >= threshold
-        ? visibleUnlockedLeafIds(displayProject).filter((id) => boxesIntersect(box, getNodeWorldBBox(displayProject, id)))
-        : []
+      const matches =
+        box.width >= threshold || box.height >= threshold
+          ? visibleUnlockedLeafIds(displayProject).filter((id) =>
+              boxesIntersect(box, getNodeWorldBBox(displayProject, id)),
+            )
+          : []
       this.#editor.selection.select(matches, current.additive)
       this.#marquee = null
     } else if (current.kind === 'draw') {
       const end = constrainedEnd(current.tool, current.start, current.current, event.shiftKey)
       if (current.tool === 'line') {
-        this.#addAndSelect(createLine({
-          transform: { x: current.start.x, y: current.start.y },
-          x2: end.x - current.start.x,
-          y2: end.y - current.start.y,
-        }))
+        this.#addAndSelect(
+          createLine({
+            transform: { x: current.start.x, y: current.start.y },
+            x2: end.x - current.start.x,
+            y2: end.y - current.start.y,
+          }),
+        )
       } else {
         const box = normalizedBox(current.start, end)
         if (current.tool === 'rect') {
-          this.#addAndSelect(createRect({
-            width: Math.max(1, box.width), height: Math.max(1, box.height),
-            transform: { x: box.x, y: box.y },
-          }))
+          this.#addAndSelect(
+            createRect({
+              width: Math.max(1, box.width),
+              height: Math.max(1, box.height),
+              transform: { x: box.x, y: box.y },
+            }),
+          )
         } else {
-          this.#addAndSelect(createEllipse({
-            rx: Math.max(0.5, box.width / 2), ry: Math.max(0.5, box.height / 2),
-            transform: { x: box.x + box.width / 2, y: box.y + box.height / 2 },
-          }))
+          this.#addAndSelect(
+            createEllipse({
+              rx: Math.max(0.5, box.width / 2),
+              ry: Math.max(0.5, box.height / 2),
+              transform: { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+            }),
+          )
         }
       }
       this.shapeDraft = null
@@ -629,16 +727,20 @@ export class CanvasInteraction {
       const delta = dragged
         ? { x: current.current.x - current.start.x, y: current.current.y - current.start.y }
         : { x: 0, y: 0 }
-      this.penAnchors = [...this.penAnchors, {
-        point: current.start,
-        in: { x: current.start.x - delta.x, y: current.start.y - delta.y },
-        out: { x: current.start.x + delta.x, y: current.start.y + delta.y },
-      }]
+      this.penAnchors = [
+        ...this.penAnchors,
+        {
+          point: current.start,
+          in: { x: current.start.x - delta.x, y: current.start.y - delta.y },
+          out: { x: current.start.x + delta.x, y: current.start.y + delta.y },
+        },
+      ]
       this.penPointer = null
     }
     if (current.kind === 'pan') this.isPanning = false
     this.#gesture = null
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
+    if (event.currentTarget.hasPointerCapture(event.pointerId))
+      event.currentTarget.releasePointerCapture(event.pointerId)
   }
 
   onDoubleClick = (event: MouseEvent): void => {

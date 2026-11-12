@@ -18,8 +18,10 @@
         type="button"
         role="tab"
         aria-selected={activeTab === tab}
-        onclick={() => { activeTab = tab }}
-      >{t(`side.${tab}`)}</button>
+        onclick={() => {
+          activeTab = tab
+        }}>{t(`side.${tab}`)}</button
+      >
     {/each}
   </div>
   {#if activeTab === 'properties'}

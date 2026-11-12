@@ -24,6 +24,7 @@
   } from '../renderer/format-painter'
   import { keepDocumentFocus } from '../renderer/ribbon-focus'
   import { capturePictureTarget } from './picture-edit-target'
+  import { linkHost } from './link-host'
   import { createRibbonLayout } from './ribbon-layout.svelte'
   import DocumentMenu from './DocumentMenu.svelte'
   import Clipboard from './Clipboard.svelte'
@@ -255,6 +256,19 @@
   const actions: RibbonActions = {
     removeBackground: () => openPictureDialog('cutout'),
     editPicture: () => openPictureDialog('edit'),
+    ...(linkHost.openLinked
+      ? {
+          editPictureInTab: () => {
+            const session = capturePicture()
+            if (!session.canApply()) return
+            void openPictureInTab(session)
+              .catch(report)
+              .finally(() => {
+                if (pictureSession === session) closePictureDialog()
+              })
+          },
+        }
+      : {}),
     stepFontSize: (direction) =>
       applyFontStep((base) => stepSizeInList(base, direction, props.lang)),
     nudgeFontSize: (direction) =>
@@ -445,11 +459,22 @@
     const closed = new AbortController()
     pictureAbort = closed
     const options = { src: session.dataUrl, lang: () => props.lang, signal: closed.signal }
+    // the modal's Open in a new tab (docs/spec/picture-editor.md, Linked tab)
+    const linked = linkHost.openLinked
+    const position = session.editor.state.selection.from
     const edited =
       kind === 'edit'
         ? import('@gladoffice/picture-editor')
-            .then(({ openPictureEditor }) => openPictureEditor(options))
-            .then(async (result) => result && { dataUrl: await blobToDataUrl(result.blob) })
+            .then(({ openPictureEditor }) =>
+              openPictureEditor(
+                linked ? { ...options, openInTab: t('ribbonOpenInNewTab') } : options,
+              ),
+            )
+            .then(async (result) => {
+              if (!result?.newTab) return result && { dataUrl: await blobToDataUrl(result.blob) }
+              await openPictureInTab(session, position, result)
+              return null
+            })
         : openRemoveBackground(options)
     void edited
       .then(async (result) => {
@@ -458,6 +483,26 @@
         if (pictureSession === session) cancelPictureDialog()
       })
       .catch(report)
+  }
+  /** Edit picture in a new tab: the selected picture, or the modal's (`from`) */
+  async function openPictureInTab(
+    session = capturePicture(),
+    position = session.editor.state.selection.from,
+    from?: { blob: Blob; unsaved?: boolean },
+  ) {
+    const openLinked = linkHost.openLinked
+    if (!openLinked || !session.dataUrl) return
+    const key = props.documentKey
+    const { openLinkedPicture } = await import('./linked-picture')
+    await openLinkedPicture({
+      openLinked,
+      editor: session.editor,
+      position,
+      src: session.dataUrl,
+      name: t('ribbonPicture'),
+      canEdit: () => !disposed && canEdit && props.documentKey === key,
+      ...(from ? { from } : {}),
+    })
   }
   function blobToDataUrl(blob: Blob): Promise<string> {
     return new Promise((resolve, reject) => {

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { nodeWithOverrides } from '../engine/apply'
-import { sampleProject } from '../engine/sample'
+import { displayProjectAt } from '../engine/apply'
 import type { Project } from '../model/types'
 import {
   createSvgSerializationContext,
@@ -12,28 +11,28 @@ import {
 
 // Hidden layers stay in the static export as `display="none"` (Inkscape parity),
 // so a hidden layer survives a save-and-reopen cycle.
-function renderNode(id: string, context: SvgSerializationContext, ancestors: ReadonlySet<string>): string {
+function renderNode(
+  id: string,
+  context: SvgSerializationContext,
+  ancestors: ReadonlySet<string>,
+): string {
   const node = context.project.nodes[id]
   if (!node || ancestors.has(id)) return ''
   const nextAncestors = new Set(ancestors).add(id)
-  const children = node.type === 'group'
-    ? node.children.map((childId) => renderNode(childId, context, nextAncestors)).join('')
-    : undefined
+  const children =
+    node.type === 'group'
+      ? node.children.map((childId) => renderNode(childId, context, nextAncestors)).join('')
+      : undefined
   return serializeNodeElement(node, context, { children, hidden: !node.visible })
 }
 
-export function exportStaticSvg(project: Project, timeMs?: number, options: { metadata?: string } = {}): string {
-  const sampledProject = timeMs === undefined
-    ? project
-    : (() => {
-        const overrides = sampleProject(project, timeMs)
-        return {
-          ...project,
-          nodes: Object.fromEntries(Object.entries(project.nodes).map(([id, node]) => (
-            [id, nodeWithOverrides(node, overrides.get(id))]
-          ))),
-        }
-      })()
+export function exportStaticSvg(
+  project: Project,
+  timeMs?: number,
+  options: { metadata?: string } = {},
+): string {
+  // The pose at the playhead: tracks sampled and bone matrices folded in, as on the canvas.
+  const sampledProject = timeMs === undefined ? project : displayProjectAt(project, timeMs)
   const context = createSvgSerializationContext(sampledProject, { includeHidden: true })
   const definitions = serializeGradientDefinitions(context)
   const content = sampledProject.rootIds.map((id) => renderNode(id, context, new Set())).join('')

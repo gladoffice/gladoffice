@@ -16,10 +16,7 @@ function escapeAttribute(value: string): string {
 }
 
 function escapeText(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
 
 export function serializeAttributes(values: Record<string, string | number | undefined>): string {
@@ -30,9 +27,13 @@ export function serializeAttributes(values: Record<string, string | number | und
 }
 
 /** True when the transform only moves the node, so it can live in plain coordinates. */
-export function isTranslationOnly(transform: Transform): boolean {
-  return transform.rotation === 0 && transform.scaleX === 1 && transform.scaleY === 1
-    && (transform.skewX ?? 0) === 0
+function isTranslationOnly(transform: Transform): boolean {
+  return (
+    transform.rotation === 0 &&
+    transform.scaleX === 1 &&
+    transform.scaleY === 1 &&
+    (transform.skewX ?? 0) === 0
+  )
 }
 
 /**
@@ -41,14 +42,17 @@ export function isTranslationOnly(transform: Transform): boolean {
  * equals `translate(x+ax y+ay) rotate(r) scale(sx sy) skewX(k) translate(-ax -ay)`;
  * identity parts are left out. The importer reads this shape back with its anchor.
  */
-export function transformToSvg(transform: Transform): string | undefined {
+function transformToSvg(transform: Transform): string | undefined {
   const { x, y, rotation, scaleX, scaleY, anchorX, anchorY } = transform
-  const pair = (first: number, second: number) => `${formatSvgNumber(first)} ${formatSvgNumber(second)}`
+  const pair = (first: number, second: number) =>
+    `${formatSvgNumber(first)} ${formatSvgNumber(second)}`
   // Parts are judged as written, so a decomposed 0.9999999999 scale is no `scale(1 1)`.
   const linearParts = [
     formatSvgNumber(rotation) === '0' ? '' : `rotate(${formatSvgNumber(rotation)})`,
     pair(scaleX, scaleY) === '1 1' ? '' : `scale(${pair(scaleX, scaleY)})`,
-    formatSvgNumber(transform.skewX ?? 0) === '0' ? '' : `skewX(${formatSvgNumber(transform.skewX ?? 0)})`,
+    formatSvgNumber(transform.skewX ?? 0) === '0'
+      ? ''
+      : `skewX(${formatSvgNumber(transform.skewX ?? 0)})`,
   ].filter(Boolean)
   const linear = linearParts.length > 0
   const parts: string[] = []
@@ -75,11 +79,14 @@ export interface SvgSerializationContext {
   reachable: SceneNode[]
   /** Preserved `attrs.id` values, de-duplicated across the document. */
   elementIds: Map<string, string>
-  /** Nodes below an ancestor that may set `stroke`, so their own `stroke="none"` matters. */
+  /**
+   * Nodes below an ancestor that may set `stroke` or one of its parts, so their own
+   * `stroke="none"` and default stroke parts matter.
+   */
   strokeInherited: Set<string>
 }
 
-export interface ReachableOptions {
+interface ReachableOptions {
   /** The static export keeps hidden nodes and marks them `display="none"`. */
   includeHidden?: boolean
 }
@@ -106,7 +113,7 @@ function paintValue(
  * rule so what is rendered and what is exported agree.
  */
 export function keepsPreservedPaint(node: SceneNode, target: 'fill' | 'stroke'): boolean {
-  const paint = target === 'fill' ? node.fill : node.stroke?.paint ?? { kind: 'none' as const }
+  const paint = target === 'fill' ? node.fill : (node.stroke?.paint ?? { kind: 'none' as const })
   return paint.kind === 'none' && node.attrs?.[target] !== undefined
 }
 
@@ -115,29 +122,35 @@ function paintAttributes(
   context: SvgSerializationContext,
 ): Record<string, string | number | undefined> {
   const result: Record<string, string | number | undefined> = {
-    fill: keepsPreservedPaint(node, 'fill') ? undefined : paintValue(node.fill, node.id, 'fill', context),
+    fill: keepsPreservedPaint(node, 'fill')
+      ? undefined
+      : paintValue(node.fill, node.id, 'fill', context),
     opacity: node.opacity === 1 ? undefined : formatSvgNumber(node.opacity),
     // `none` is the initial stroke: it is written only where an ancestor may set one.
     stroke: keepsPreservedPaint(node, 'stroke')
       ? undefined
       : node.stroke
         ? paintValue(node.stroke.paint, node.id, 'stroke', context)
-        : context.strokeInherited.has(node.id) ? 'none' : undefined,
+        : context.strokeInherited.has(node.id)
+          ? 'none'
+          : undefined,
   }
   if (node.stroke) {
-    result['stroke-width'] = formatSvgNumber(node.stroke.width)
-    result['stroke-linecap'] = node.stroke.cap
-    result['stroke-linejoin'] = node.stroke.join
-    result['stroke-dasharray'] = node.stroke.dash.length > 0
-      ? node.stroke.dash.map(formatSvgNumber).join(' ')
-      : undefined
-    result['stroke-dashoffset'] = formatSvgNumber(node.stroke.dashOffset)
+    // A part at its initial value is left out unless an ancestor may set another.
+    const part = (value: string, initial: string) =>
+      value === initial && !context.strokeInherited.has(node.id) ? undefined : value
+    result['stroke-width'] = part(formatSvgNumber(node.stroke.width), '1')
+    result['stroke-linecap'] = part(node.stroke.cap, 'butt')
+    result['stroke-linejoin'] = part(node.stroke.join, 'miter')
+    result['stroke-dasharray'] =
+      node.stroke.dash.length > 0 ? node.stroke.dash.map(formatSvgNumber).join(' ') : undefined
+    result['stroke-dashoffset'] = part(formatSvgNumber(node.stroke.dashOffset), '0')
   }
   return result
 }
 
 /** Nodes reachable from the roots, in document order. */
-export function collectReachableNodes(project: Project, options: ReachableOptions = {}): SceneNode[] {
+function collectReachableNodes(project: Project, options: ReachableOptions = {}): SceneNode[] {
   const result: SceneNode[] = []
   const visited = new Set<string>()
   const visit = (id: string) => {
@@ -195,11 +208,20 @@ export function createSvgSerializationContext(
       gradientIds.set(gradientKey(node.id, 'stroke'), nextGradientId())
     }
   }
-  return { project, gradientIds, reachable, elementIds, strokeInherited: strokeInheritedNodes(project) }
+  return {
+    project,
+    gradientIds,
+    reachable,
+    elementIds,
+    strokeInherited: strokeInheritedNodes(project),
+  }
 }
 
 function setsStroke(attributes: Record<string, string> | undefined): boolean {
-  return attributes?.stroke !== undefined || /stroke/i.test(attributes?.style ?? '')
+  return (
+    Object.keys(attributes ?? {}).some((name) => name.startsWith('stroke')) ||
+    /stroke/i.test(attributes?.style ?? '')
+  )
 }
 
 /**
@@ -220,20 +242,27 @@ function strokeInheritedNodes(project: Project): Set<string> {
     node.children.forEach((child) => visit(child, passes))
   }
   const preserved = project.preserved
-  const rootStroke = setsStroke(preserved?.rootAttributes)
-    || (preserved?.head.some((entry) => /<style[\s>]/i.test(entry)) ?? false)
+  const rootStroke =
+    setsStroke(preserved?.rootAttributes) ||
+    (preserved?.head.some((entry) => /<style[\s>]/i.test(entry)) ?? false)
   project.rootIds.forEach((id) => visit(id, rootStroke))
   return result
 }
 
-function gradientDefinition(id: string, paint: Extract<Paint, { kind: 'linear-gradient' }>): string {
-  const stops = paint.stops.map((stop) => (
-    `<stop${serializeAttributes({
-      offset: formatSvgNumber(stop.offset),
-      'stop-color': stop.color,
-      'stop-opacity': formatSvgNumber(stop.opacity),
-    })}/>`
-  )).join('')
+function gradientDefinition(
+  id: string,
+  paint: Extract<Paint, { kind: 'linear-gradient' }>,
+): string {
+  const stops = paint.stops
+    .map(
+      (stop) =>
+        `<stop${serializeAttributes({
+          offset: formatSvgNumber(stop.offset),
+          'stop-color': stop.color,
+          'stop-opacity': formatSvgNumber(stop.opacity),
+        })}/>`,
+    )
+    .join('')
   return `<linearGradient${serializeAttributes({
     id,
     gradientUnits: 'userSpaceOnUse',
@@ -248,16 +277,17 @@ export function serializeGradientDefinitions(context: SvgSerializationContext): 
   const definitions: string[] = []
   for (const node of context.reachable) {
     if (node.fill.kind === 'linear-gradient') {
-      definitions.push(gradientDefinition(
-        context.gradientIds.get(gradientKey(node.id, 'fill'))!,
-        node.fill,
-      ))
+      definitions.push(
+        gradientDefinition(context.gradientIds.get(gradientKey(node.id, 'fill'))!, node.fill),
+      )
     }
     if (node.stroke?.paint.kind === 'linear-gradient') {
-      definitions.push(gradientDefinition(
-        context.gradientIds.get(gradientKey(node.id, 'stroke'))!,
-        node.stroke.paint,
-      ))
+      definitions.push(
+        gradientDefinition(
+          context.gradientIds.get(gradientKey(node.id, 'stroke'))!,
+          node.stroke.paint,
+        ),
+      )
     }
   }
   return definitions.join('')
@@ -309,7 +339,8 @@ function element(tag: string, attributes: string, inner: string): string {
  */
 function foldsTranslation(node: SceneNode): boolean {
   if (!isTranslationOnly(node.transform) || node.preservedChildren) return false
-  if (node.fill.kind === 'linear-gradient' || node.stroke?.paint.kind === 'linear-gradient') return false
+  if (node.fill.kind === 'linear-gradient' || node.stroke?.paint.kind === 'linear-gradient')
+    return false
   return !Object.values(node.attrs ?? {}).some((value) => value.includes('url('))
 }
 
@@ -333,7 +364,12 @@ export function serializeNodeElement(
   const offsetY = fold ? node.transform.y : 0
   if (node.type === 'foreign') {
     const className = classAttribute(node, options)
-    if (isIdentityTransform(node.transform) && node.opacity === 1 && !className && !options.hidden) {
+    if (
+      isIdentityTransform(node.transform) &&
+      node.opacity === 1 &&
+      !className &&
+      !options.hidden
+    ) {
       return node.markup
     }
     return `<g${serializeAttributes({
@@ -344,10 +380,19 @@ export function serializeNodeElement(
     })}>${node.markup}</g>`
   }
 
-  const circle = node.type === 'ellipse' && node.rx === node.ry
-  const tag = node.type === 'group' ? 'g'
-    : node.type === 'polygon' ? (node.closed ? 'polygon' : 'polyline')
-      : circle ? 'circle' : node.type
+  // Radii are judged as written: a circle drawn on fractional pointer positions can
+  // carry radii one rounding step apart, and is still a circle.
+  const circle = node.type === 'ellipse' && formatSvgNumber(node.rx) === formatSvgNumber(node.ry)
+  const tag =
+    node.type === 'group'
+      ? 'g'
+      : node.type === 'polygon'
+        ? node.closed
+          ? 'polygon'
+          : 'polyline'
+        : circle
+          ? 'circle'
+          : node.type
   // A name the importer would derive anyway (from the id or the element) is not written.
   const derivedName = context.elementIds.get(node.id) ?? fallbackLayerName(tag)
   const common: Attributes = {
@@ -360,38 +405,70 @@ export function serializeNodeElement(
 
   switch (node.type) {
     case 'group':
-      return element(tag, mergeAttributes(node, context, common, options), `${preserved}${options.children ?? ''}`)
+      return element(
+        tag,
+        mergeAttributes(node, context, common, options),
+        `${preserved}${options.children ?? ''}`,
+      )
     case 'rect':
-      return element(tag, mergeAttributes(node, context, {
-        ...common,
-        x: coordinate(offsetX),
-        y: coordinate(offsetY),
-        width: formatSvgNumber(node.width),
-        height: formatSvgNumber(node.height),
-        // Without `rx`, a kept `ry` would round the corners too.
-        rx: node.rx === 0 && node.attrs?.ry === undefined ? undefined : formatSvgNumber(node.rx),
-      }, options), preserved)
+      return element(
+        tag,
+        mergeAttributes(
+          node,
+          context,
+          {
+            ...common,
+            x: coordinate(offsetX),
+            y: coordinate(offsetY),
+            width: formatSvgNumber(node.width),
+            height: formatSvgNumber(node.height),
+            // Without `rx`, a kept `ry` would round the corners too.
+            rx:
+              node.rx === 0 && node.attrs?.ry === undefined ? undefined : formatSvgNumber(node.rx),
+          },
+          options,
+        ),
+        preserved,
+      )
     case 'ellipse':
-      return element(tag, mergeAttributes(node, context, {
-        ...common,
-        cx: coordinate(offsetX),
-        cy: coordinate(offsetY),
-        ...(circle
-          ? { r: formatSvgNumber(node.rx) }
-          : { rx: formatSvgNumber(node.rx), ry: formatSvgNumber(node.ry) }),
-      }, options), preserved)
+      return element(
+        tag,
+        mergeAttributes(
+          node,
+          context,
+          {
+            ...common,
+            cx: coordinate(offsetX),
+            cy: coordinate(offsetY),
+            ...(circle
+              ? { r: formatSvgNumber(node.rx) }
+              : { rx: formatSvgNumber(node.rx), ry: formatSvgNumber(node.ry) }),
+          },
+          options,
+        ),
+        preserved,
+      )
     case 'line':
-      return element(tag, mergeAttributes(node, context, {
-        ...common,
-        x1: coordinate(offsetX),
-        y1: coordinate(offsetY),
-        x2: formatSvgNumber(offsetX + node.x2),
-        y2: formatSvgNumber(offsetY + node.y2),
-      }, options), preserved)
+      return element(
+        tag,
+        mergeAttributes(
+          node,
+          context,
+          {
+            ...common,
+            x1: coordinate(offsetX),
+            y1: coordinate(offsetY),
+            x2: formatSvgNumber(offsetX + node.x2),
+            y2: formatSvgNumber(offsetY + node.y2),
+          },
+          options,
+        ),
+        preserved,
+      )
     case 'polygon': {
-      const points = node.points.map((point) => (
-        `${formatSvgNumber(point.x)},${formatSvgNumber(point.y)}`
-      )).join(' ')
+      const points = node.points
+        .map((point) => `${formatSvgNumber(point.x)},${formatSvgNumber(point.y)}`)
+        .join(' ')
       return element(tag, mergeAttributes(node, context, { ...common, points }, options), preserved)
     }
     case 'path':
@@ -401,29 +478,52 @@ export function serializeNodeElement(
         `${preserved}${options.embeddedContent ?? ''}`,
       )
     case 'text':
-      return element(tag, mergeAttributes(node, context, {
-        ...common,
-        x: coordinate(offsetX),
-        y: coordinate(offsetY),
-        'font-family': node.fontFamily,
-        'font-size': formatSvgNumber(node.fontSize),
-        'font-weight': formatSvgNumber(node.fontWeight),
-        'text-anchor': node.textAnchor,
-      }, options), `${preserved}${escapeText(node.text)}`)
+      return element(
+        tag,
+        mergeAttributes(
+          node,
+          context,
+          {
+            ...common,
+            x: coordinate(offsetX),
+            y: coordinate(offsetY),
+            'font-family': node.fontFamily,
+            'font-size': formatSvgNumber(node.fontSize),
+            'font-weight': formatSvgNumber(node.fontWeight),
+            'text-anchor': node.textAnchor,
+          },
+          options,
+        ),
+        `${preserved}${escapeText(node.text)}`,
+      )
     case 'image':
-      return element(tag, mergeAttributes(node, context, {
-        ...common,
-        href: node.href,
-        x: coordinate(offsetX),
-        y: coordinate(offsetY),
-        width: formatSvgNumber(node.width),
-        height: formatSvgNumber(node.height),
-      }, options), preserved)
+      return element(
+        tag,
+        mergeAttributes(
+          node,
+          context,
+          {
+            ...common,
+            href: node.href,
+            x: coordinate(offsetX),
+            y: coordinate(offsetY),
+            width: formatSvgNumber(node.width),
+            height: formatSvgNumber(node.height),
+          },
+          options,
+        ),
+        preserved,
+      )
   }
 }
 
 /** `metadata` is trusted markup written first inside the root (the GladOffice project model). */
-export function serializeSvgRoot(project: Project, definitions: string, content: string, metadata = ''): string {
+export function serializeSvgRoot(
+  project: Project,
+  definitions: string,
+  content: string,
+  metadata = '',
+): string {
   const preserved = project.preserved
   const attributes: Attributes = {
     xmlns: 'http://www.w3.org/2000/svg',

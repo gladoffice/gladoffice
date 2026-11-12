@@ -16,7 +16,7 @@ const work = mkdtempSync(join(tmpdir(), 'gladoffice-startup-'))
 
 /** Inputs that make a chunk an engine chunk: the engines and the CLI's format adapters. */
 const ENGINE_INPUT =
-  /(^|\/)((docx-engine|pptx-engine|pptx-render|pptx-ops|xlsx-gateway|xlsx-wasm|pdf2docx|music-core|markdown-docx|docs-core)\/src\/|src\/formats\/|node_modules\/(@embedpdf|pdf-lib|jszip|@tiptap|katex)\/)/
+  /(^|\/)((docx-engine|pptx-engine|pptx-render|pptx-ops|xlsx-gateway|xlsx-wasm|pdf2docx|music-core|scene3d-core|markdown-docx|docs-core)\/src\/|src\/formats\/|node_modules\/(@embedpdf|pdf-lib|jszip|@tiptap|katex|three)\/)/
 
 /** dist chunk file name -> whether it holds engine code (from dist/build-meta.json). */
 let engineChunk: Map<string, boolean>

@@ -13,6 +13,7 @@ it('every editor mounts the shared File menu', () => {
     '../../../apps/code/src/CodeEditor.svelte',
     '../../../apps/music/src/MusicEditor.svelte',
     '../../artboard/src/components/toolbar/TopBar.svelte',
+    '../../../apps/svg/src/components/MenuBar/MenuBar.svelte',
   ]
   for (const path of editors) {
     const source = read(path)
@@ -34,6 +35,7 @@ it('every editor mounts the shared File menu', () => {
     '../../../apps/code/src/code.css',
     '../../../apps/music/src/music.css',
     '../../artboard/src/editor.css',
+    '../../../apps/svg/src/styles/global.css',
   ]) {
     expect(read(path), path).not.toMatch(/\.gladoffice-file-menu[^'"\n]*\s*\{/)
   }
@@ -55,6 +57,7 @@ it("every editor's File row uses the shared row geometry", () => {
     ['../../../apps/code/src/CodeEditor.svelte', 'FileMenu'],
     ['../../../apps/music/src/MusicEditor.svelte', 'FileMenu'],
     ['../../artboard/src/components/toolbar/TopBar.svelte', 'FileMenu'],
+    ['../../../apps/svg/src/components/MenuBar/MenuBar.svelte', 'FileMenu'],
   ]
   for (const [path, menu] of rows) {
     const ast = parse(read(path), { modern: true })
@@ -92,6 +95,7 @@ it('every editor shows quick access right after File', () => {
     ['../../../apps/code/src/CodeEditor.svelte', 'FileMenu', 'QuickAccess'],
     ['../../../apps/music/src/MusicEditor.svelte', 'FileMenu', 'QuickAccess'],
     ['../../artboard/src/components/toolbar/TopBar.svelte', 'FileMenu', 'QuickAccess'],
+    ['../../../apps/svg/src/components/MenuBar/MenuBar.svelte', 'FileMenu', 'QuickAccess'],
   ]
   type Node = { type?: string; attributes?: unknown[]; fragment?: Node; nodes?: Node[] }
   const contains = (node: unknown, name: string): boolean =>
@@ -128,6 +132,8 @@ it('every editor shows quick access right after File', () => {
     '../../artboard/src/components/toolbar/TopBar.svelte',
     '../../../apps/music/src/MusicEditor.svelte',
     '../../../apps/sheets/src/chrome/Chrome.svelte',
+    '../../../apps/svg/src/components/MenuBar/MenuBar.svelte',
+    '../../../apps/svg/src/components/Toolbar/Toolbar.svelte',
   ])
     expect(read(path), path).not.toMatch(/Undo2|qa-btn|t\('undo'\)|controller\.undo\(\)\}\s*>/)
 })

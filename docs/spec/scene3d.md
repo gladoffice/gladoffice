@@ -40,8 +40,10 @@ what it needs:
 | `./doc`    | `src/doc/`    | the scene document, node kinds, operations, undo, saving and opening with GladOffice extras      | no           |
 | `./recipe` | `src/recipe/` | parametric objects: the recipe format, expressions, building geometry, CSG (on use), the gallery | no           |
 | `./render` | `src/render/` | rendering a picture of a scene from a camera                                                     | yes          |
+| `./agent`  | `src/agent/`  | the operation catalog, guide, read, apply and check for models; the editor's agent surface       | no           |
+| `./anim`   | `src/anim/`   | playing a document's animation (`Player`); the keys and clips the document keeps                 | no           |
 
-`./io`, `./doc` and `./recipe` run in Node (unit tests, the CLI). The viewer imports only
+`./io`, `./doc`, `./recipe`, `./agent` and `./anim` run in Node (unit tests, the CLI). The viewer imports only
 `./io` and `./view`; nothing of `./doc`, `./recipe` or `./render` is in its first open.
 
 ## Kind, files and the shell
@@ -96,6 +98,20 @@ tokens for background and grid. The editor adds through options, not a second cl
 - Helpers for lights and cameras (three.js helpers) are drawn in the editor only and are
   never exported or rendered.
 
+The API: `new SceneView(root, { lights?, helpers?, ground?, onTransform? })` (`ground`: a
+fixed 20 m grid at y = 0 and Reset view framing the whole scene, for the editor; the
+viewer passes no options), `attach(host)`, `resetView()`, `setView('front' | 'right' |
+'top')`, `frame(ids?)` (the selection, or the whole scene), `setWireframe`, `setGrid`,
+`setAxes`, `setLights(mode)`, `setCamera`, `pick(x, y)` (CSS pixels from the canvas's
+corner), `select(ids)`, `gizmo(mode): Promise<void>` (loads `./view/gizmo.ts` on first
+use), `snap(metres | null, degrees | null)`, `refresh()` (the editor calls it on every
+document change: outlines, helpers and the gizmo follow), `render()`, `focus()`,
+`dispose()`. While a gizmo drag runs the node follows it and `onTransform(…, false)`
+reports each change; at its end the node is put back where the drag started and
+`onTransform(…, true)` reports the end, so that the editor's `transform` operation
+records the start for undo. The parts without a renderer (`pickAt`, `pickId`, `nodeIdOf`,
+`findNode`, `selectionChange`) are exported and tested in Node.
+
 ## The document (`./doc`)
 
 The document is a three.js scene graph with our data in `userData.gd`. There is no second
@@ -111,16 +127,27 @@ interface NodeData {
   shape?: PrimitiveShape // primitive
   params?: Record<string, number> // primitive sizes, or the recipe's parameter values
   recipe?: Recipe // recipe (./recipe)
+  hidden?: boolean // in the file only: glTF has no visibility
+  castShadow?: boolean // in the file only: a light casts shadows
+}
+
+interface SceneDocOptions {
+  buildRecipe?: RecipeBuilder // default: buildRecipe of ./recipe, imported on first use; tests inject one
 }
 
 class SceneDoc {
   readonly root: Scene
-  static create(): SceneDoc // an empty scene with default settings
-  static open(bytes: Uint8Array, name: string): Promise<SceneDoc> // glb, gltf, obj, stl
+  static create(options?: SceneDocOptions): SceneDoc // an empty scene with default settings
+  static open(bytes: Uint8Array, name: string, options?: SceneDocOptions): Promise<SceneDoc> // glb, gltf, obj, stl
   save(): Promise<Uint8Array> // GLB with extras
   node(id: string): Object3D | undefined
   describe(): SceneNode[] // a plain JSON tree (id, kind, name, transform, params, material) for the outliner, the AI and the CLI
-  apply(ops: SceneOp[], label?: string): Promise<void> // one undo step; rejects the whole batch on a bad op
+  readonly scene: SceneSettings // { background: '#rrggbb' | null, ambient, ambientColor, activeCamera: id | null }
+  readonly ambientLight: AmbientLight // the scene's ambient light: a child of root, not a node
+  addAsset(bytes: Uint8Array, name: string): Promise<string> // a model (glb, gltf, obj, stl) or a picture (png, jpeg, webp, gif; browser only)
+  apply(ops: SceneOp[], label?: string, options?: { autoKey?: number }): Promise<void> // one undo step; rejects the whole batch on a bad op
+  describeAnimation(): AnimationInfo // clips, tracks and keys (Phase 2: animation)
+  keyable(id: string): AnimProperty[] // the properties of a node that take keys
   undo(): boolean
   redo(): boolean
   readonly canUndo: boolean
@@ -131,6 +158,23 @@ class SceneDoc {
   dispose(): void
 }
 ```
+
+`./doc` also exports `SceneOpError` (`index`, `op`, `reason`, `usage`), `OP_USAGE` (each
+operation's usage line, which `SceneOpError` names and `./agent`'s catalog shows), `LIMITS` and
+`primitiveDefaults` (each shape's parameters and defaults, for the editor's size fields),
+and the types `SceneOp`, `SceneNode`, `NodeSpec`, `NodeData`, `NodeKind`,
+`PrimitiveShape`, `MaterialSpec`, `LightProps`, `CameraProps`, `SceneSettings`,
+`SceneChange`, `Recipe`, `RecipeBuilder`, `ApplyOptions` and the animation types
+(`AnimationInfo`, `ClipInfo`, `AnimTrack`, `AnimKey`, `AnimProperty`, `KeyValue`, `Ease`,
+`AnimOp`). `SceneNode` is `{ id, kind, name, visible,
+position, rotation, scale, children }` plus, by kind, `shape` and `params` (with the
+defaults filled in) and `material` (primitive), `recipe` (the recipe's name) and `params`
+(recipe), `slots` (a model's material names), `light` (`{ light, color, intensity, range,
+angle, penumbra, castShadow }`) or `camera` (`{ camera, fov, size, near, far }`); only a
+group has `children` that are not empty. New ids are `n1`, `n2`, …; asset ids `a1`, `a2`, …. A recipe node
+is a group whose one child is the built object; a model node is the model's own object
+with its parts under it. Lights and cameras face -Z; one added without `rotation` faces
+the origin, and without `position` it gets a default place.
 
 Units are metres, Y is up, right-handed (glTF). Angles in operations and in `describe()`
 are degrees, Euler XYZ. Colours are `#rrggbb`.
@@ -153,8 +197,11 @@ needs to undo itself (inverse operations, or the detached object for a removal).
 | `rename`    | `id`, `name`                                                | the name shown in the outliner and written to the file                       |
 | `visible`   | `id`, `visible`                                             | shows or hides                                                               |
 | `set`       | `id`, `params`                                              | primitive sizes, recipe parameter values, light or camera properties         |
-| `material`  | `id`, `material` (below), `slot?`                           | changes the material of a mesh node; on a model, of the slot named or of all |
+| `material`  | `id`, `material` (below), `slot?`                           | changes the material of a primitive; on a model, of the slot named or of all |
 | `scene`     | `background?`, `ambient?`, `ambientColor?`, `activeCamera?` | scene settings                                                               |
+
+The animation operations (`key`, `unkey`, `retime`, `clip`, `clipRemove`, `duration`) are
+in Phase 2: animation.
 
 `add`'s `node` is one of:
 
@@ -172,7 +219,15 @@ needs to undo itself (inverse operations, or the detached object for a removal).
 - `{ kind: 'light', light: 'directional' | 'point' | 'spot', color?, intensity?, range?, angle?, penumbra?, name? }`
 - `{ kind: 'camera', camera: 'perspective' | 'orthographic', fov?, size?, near?, far?, name? }`
 
-and every `node` takes `position?`, `rotation?` and `scale?`.
+and every `node` takes `position?`, `rotation?` and `scale?`. A parent (`add`, `move`) is
+the scene (`parent` left out or `null`) or a group; `index` counts the parent's nodes.
+
+`set`'s `params` are numbers for a primitive's sizes and a recipe's values (within the
+recipe's `min` and `max`, whole for an `integer` parameter); for a light `color`
+(`#rrggbb`), `intensity`, `range`, `angle` (degrees, the spot's half angle), `penumbra`
+(0 to 1) and `castShadow` (true or false); for a camera `camera` (`'perspective'` or
+`'orthographic'`: the node keeps its id), `fov`, `size` (the view's height in metres),
+`near` and `far`.
 
 `material`: `{ color?, metalness?, roughness?, emissive?, emissiveIntensity?, opacity?,
 doubleSided?, map? }`. It is a `MeshStandardMaterial` (glTF's metallic-roughness model).
@@ -275,7 +330,11 @@ JavaScript: nothing a model or a file provides is ever executed.
   - `{ "if": expression, "part": part }`: kept when the expression is not 0;
 
   and every part takes `position?`, `rotation?` (degrees), `scale?`, `material?` (a name
-  from `materials`, or a material object) and `name?`.
+  from `materials`, or a material object) and `name?`. A shape is centred on its
+  `position` (a torus lies flat, a capsule's `height` is overall, an extrude runs from
+  `-height/2` to `height/2`); a lathe profile's `y` is used as given. Parts inside a
+  group, repeat, if or csg take the material of the part around them unless they set
+  their own; a csg result takes the csg part's material. `as` defaults to `i`.
 
 - **Expressions:** every number may be a number or a string expression over the
   parameters and the enclosing repeat indices: `+ - * / %`, brackets, unary minus,
@@ -283,9 +342,14 @@ JavaScript: nothing a model or a file provides is ever executed.
 floor ceil round sqrt pow sin cos tan atan2 clamp lerp` with the constant `pi`
   (trigonometry in degrees). Our own small parser; no `eval`, no `Function`.
 - **Building:** `buildRecipe(recipe, values?)` gives an `Object3D` (a group of meshes;
-  parts that share a material are merged into one mesh). It is deterministic.
+  parts that share a material are merged into one mesh). It is deterministic. Values are
+  clamped to each parameter's range (integers rounded); missing ones take their default
+  (`recipeParamDefaults(recipe)`). `validateRecipe(recipe, values?)` returns the problems
+  (`{ path, message }[]`, empty when the recipe builds) without loading CSG, for the AI
+  tool to check a recipe before applying it.
 - **CSG** uses `three-bvh-csg` with `three-mesh-bvh` (both MIT), imported only when a
-  recipe has a `csg` part, so they are in nobody's first open.
+  recipe has a `csg` part, so they are in nobody's first open. The result's T-junctions
+  (vertices on a neighbour's edge) are split so it is a closed mesh.
 - **Limits and errors:** 2,000 parts after repeats, repeat count 500, nesting depth 16,
   200,000 triangles, expression length 200 characters. An error names the path of the
   part (`parts[1].part.size[0]`) and the reason, so the AI can fix its recipe. A value
@@ -293,9 +357,12 @@ floor ceil round sqrt pow sin cos tan atan2 clamp lerp` with the constant `pi`
 - **Gallery:** built-in recipes the Add menu offers and the AI reads as examples
   (`src/recipe/gallery/`, one JSON file each): table, chair, shelf, stairs, door frame,
   window wall, house, fence, gear, vase, bottle, mug, tree, rock pile, podium, arch,
-  picture frame, lamp, bench, pipe elbow. Each has a name key for translation.
+  picture frame, lamp, bench, pipe elbow, and for slides and websites laptop, phone, bar
+  chart, trophy, signpost, crate, barrel, street lamp, car, bookcase. Each has a name key
+  for translation (`recipeDoorFrame` for `door-frame`). `galleryList()` lists ids and name
+  keys without loading a recipe; `loadGalleryRecipe(id)` imports one file.
 - **Authoring guide** for the AI and the CLI: `packages/scene3d-core/src/recipe/GUIDE.md`
-  (the format, the rules, two worked examples), kept short.
+  (the format, the rules, two worked examples), kept short; `recipeGuide()` gives its text.
 
 Acceptance (`packages/scene3d-core/tests/recipe*.test.ts`):
 
@@ -311,22 +378,64 @@ Acceptance (`packages/scene3d-core/tests/recipe*.test.ts`):
 
 ## Rendering a picture (`./render`)
 
-`renderPicture(doc, { camera?, width, height, format: 'png' | 'jpeg' | 'webp',
-background: 'scene' | 'transparent', samples? })` draws the scene from the active (or
-named) camera, or from the current view when the scene has none, on an off-screen
-`WebGLRenderer`, and returns the picture's bytes. Width and height are 16 to 8192 pixels
-and are limited by the device (`MAX_RENDERBUFFER_SIZE`); a larger request is an error
-that names the limit. Antialiasing is the renderer's multisampling. Shadows are on for
-the render (soft shadow maps) and for the editor's "Rendered" shading. Transparent
-backgrounds are PNG or WebP only.
+```ts
+renderPicture(source: RenderSource, {
+  width, height, format: 'png' | 'jpeg' | 'webp',
+  background?: 'scene' | 'transparent', samples?, ground?
+}): Promise<Picture> // { bytes, mimeType, extension, width, height }
 
-In the editor: **Render picture** opens a small dialog (size presets 1920 × 1080,
-1080 × 1080, 1080 × 1920, 3840 × 2160 and custom; format; transparent background) and
-exports the picture through the shell (`exportFile`).
+interface RenderSource { // SceneDoc satisfies it
+  root: Scene | Object3D
+  camera?: Camera | null // the active scene camera, or the current view camera
+  background?: string // #rrggbb
+  ambient?: number
+  ambientColor?: string
+}
+```
+
+It draws the scene from the camera the caller passes (the editor passes the render
+camera, or its current view camera when the scene has none; without any, the scene is
+framed as the viewer's Reset view does) on an off-screen `WebGLRenderer` with its own
+canvas, and returns the picture's bytes, read with `toBlob` or `convertToBlob` in the
+same task as the draw. Width and height are 16 to 8192 pixels and are limited by the
+device (`MAX_RENDERBUFFER_SIZE`, `MAX_VIEWPORT_DIMS`, and the drawing buffer the browser
+really gives); a larger request is a `RenderError` with the code `size` and the `limit`.
+Other codes: `transparent-jpeg`, `format` (unknown, or the browser cannot write it),
+`samples`, `webgl` (no WebGL).
+
+- **Antialiasing** is the context's multisampling: `samples` 0 turns it off; any other
+  value (default 4, at most 16) turns it on and the browser picks the count.
+- **Shadows** are on for the render and for the editor's "Rendered" shading: PCF shadow
+  maps with a blur radius (three.js 0.187 removed `PCFSoftShadowMap`). Every mesh casts and
+  receives shadows during the render; a light casts them when its own `castShadow` is on
+  (the Light panel's "Casts shadows"); a directional light's shadow camera is fitted to
+  the scene for the render.
+- **Lights:** the scene's own lights, plus the scene's ambient light; a scene without a
+  light gets the neutral rig (sky and ground light, a key light over the camera's
+  shoulder that casts a soft shadow).
+- **Look:** Neutral tone mapping (Khronos PBR Neutral) and sRGB output. Neutral keeps base
+  colours as the user picked them, so a product's colour matches its swatch, and only
+  rolls off highlights; ACES shifts and darkens colours.
+- **Background:** the scene's background colour (or white); `transparent` clears to
+  nothing. Transparent backgrounds are PNG or WebP only.
+- **Ground shadow** (`ground: true`): an invisible plane at the scene's floor that shows
+  only the shadows falling on it, for pictures placed on slides and pages.
+- Helpers (grid, axes, light and camera helpers, the gizmo, selection boxes, and anything
+  with `userData.gdHelper`) are never drawn.
+- The document is not changed: shadow flags, helpers' visibility, the background and the
+  temporary rig and ground are set and restored around the draw.
+
+In the editor: **Render picture** opens a small dialog (`apps/scene3d/src/render/`,
+loaded on use; size presets 1920 × 1080, 1080 × 1080, 1080 × 1920, 3840 × 2160 and
+custom; format; transparent background, off and disabled for JPEG; shadow on the ground;
+Render shows "Rendering…" and a failure's reason) and exports the picture through the
+shell (`exportFile`). `openRenderDialog({ target, strings, source, onPicture(bytes,
+mimeType, extension), onClose })` mounts it.
 
 Acceptance: `the render size is checked against the limits`, `a transparent JPEG is
 refused` (unit); `a render of the default scene is a PNG of the asked size with the cube
-in the middle` (E2E).
+in the middle` (E2E; `packages/scene3d-core/dev/render.html` renders a cube with
+`renderPicture` without the app build).
 
 ## The editor (`apps/scene3d`)
 
@@ -491,16 +600,140 @@ undo step`, `the library browser stays out of the editor's first open`.
 
 ## AI and outside agents
 
-- Every AI control is hidden until a provider is configured ([ai.md](ai.md)). The AI
-  panel's tools for a 3D scene: `scene_read` (`describe()`), `scene_apply` (operations),
-  `scene_recipe_guide` (the recipe guide and a gallery example), `scene_library_search`.
-  An object the user asks for ("a bookshelf, five shelves") becomes one `add` of a
-  `recipe` node; the user then adjusts its sliders.
-- The CLI and MCP server (`packages/cli`) get `scene_read`, `scene_apply` and
-  `scene_create` on `.glb` files through `./doc` in Node (no rendering in Node in
-  phase 1).
-- Realistic or organic models through a 3D generation provider the user configures are
-  later work (TODO.md).
+Every AI control is hidden until a provider is configured ([ai.md](ai.md)). The in-app
+AI, the command line and the MCP server share one catalog, one guide and one way to read,
+edit and check a scene, as Music and Design do ([agent-editors.md](agent-editors.md),
+Shared catalogs; [music.md](music.md), Command line and MCP).
+
+### The shared part (`./agent`)
+
+`packages/scene3d-core/src/agent/` (subpath `./agent`) is DOM-free and runs in Node:
+
+- **Catalog:** `sceneOpCatalogBody()` (domain `scene`, the `GuideDomain` of
+  `@gladoffice/platform/op-catalog`) has one group, `ops`, with the ten operations of
+  `SceneDoc.apply` in their table order. Each entry's signature is the operation's usage
+  line that `SceneOpError` names (`OP_USAGE` of `./doc`, one source), its note says what
+  it does, and its fields are a JSON schema (`sceneOpSchema(op)`) for the guide and the
+  field check below. The tools advertise the operations by name only (`opNamesArray`).
+- **`readScene(doc, { node?, limit? })`:** the scene for a model, as compact JSON:
+  `{ scene, nodes, triangles, tree, more?, note? }`. `scene` is `SceneSettings`; `nodes`
+  and `triangles` count the scene (or the node read); `tree` is `describe()` with numbers
+  rounded to 3 decimals and defaults left out: `position` and `rotation` at `[0, 0, 0]`,
+  `scale` at `[1, 1, 1]`, `hidden: true` only for a hidden node, `children` only when not
+  empty, a material without its off values (no emission, opaque, one-sided, no picture,
+  metalness 0), a light without the fields its type does not use (and `castShadow` only
+  when on). `node` reads one node and its children (an unknown id throws `no node "…"`).
+  Past `limit` nodes (default 200, depth first) the rest are counted in `more` with a
+  `note` that says to read one group with `node`.
+- **`applyOps(doc, ops, { recipes?, readModel?, label? })`:** one `doc.apply`, so one undo
+  step. Before the document sees the batch, each operation's name and fields are checked
+  against the catalog: an unknown operation is `unknown_op` with `supported` and a
+  `did_you_mean`; an unknown field (also inside `add`'s `node`) is `op_rejected` with a
+  `did_you_mean` and the usage. Two conveniences resolve first: a `recipe` node whose
+  `recipe` is a string is the gallery recipe of that id (`target_not_found` with the
+  `available` ids otherwise), and with `readModel` (the command line only) a `model`
+  node whose `asset` is a `.glb`, `.gltf`, `.obj` or `.stl` path is read with
+  `doc.addAsset`. A `SceneOpError` becomes `{ index, op, error, reason, usage }`
+  (`target_not_found` with the ids there are and a `did_you_mean` for a missing node).
+  The result is `{ applied: true, ops, created, removed }` (node ids, by diffing the
+  tree) or `{ applied: false, failure }` in the shape of every other `*_apply`
+  (`OpFailure`); a rejected batch changes nothing.
+- **`checkScene(doc)`:** findings `{ code, level, message, id?, ids? }`, kept small:
+  `below_ground` (warning: a visible primitive, recipe or model whose world bounds go
+  more than 1 cm below y = 0), `overlap` (warning: visible objects of the same kind,
+  shape or recipe, parameters and world transform to the millimetre: stacked copies),
+  `no_light` (warning: a picture is lit by the neutral rig), `no_camera` (info: a
+  picture is rendered from the current view), `triangles` (warning past 1,000,000, a
+  fifth of the document's limit: the editor gets slow). `SCENE_CHECKS` lists the codes.
+- **Guide:** topics `ops` (an intro on units, ids and batches, every operation's usage
+  line, then each operation's note, fields and examples), `recipe` (the authoring guide,
+  `recipeGuide()` of `./recipe`, with how to add and adjust one) and `gallery` (each
+  built-in recipe's id, name and parameters with their ranges, and how to add one by
+  id). `recipe` and `gallery` import `./recipe` on use; every function that needs it
+  takes a `RecipeLoader` (`{ recipeGuide, galleryList, loadGalleryRecipe }`), so tests
+  and the CLI's tests inject a stand-in. `sceneGuide(topic, recipes?)` answers a topic or
+  a refusal that lists the topics with a did-you-mean.
+- **In-app surface:** `createSceneAgentSurface(doc, hooks)` returns the
+  `HostedAgentSurface` the shell's agent host needs (`createAgentSurface` of
+  `@gladoffice/platform/agent-surface`, domain `scene3d`); the editor only passes it from
+  `mountEditor` as `EditorHandle.agent` when the mount has an `agentSessionId`, and
+  disposes it with the editor. Hooks: `selection()` (the selected ids), `editable()`,
+  `summary(result)` (a step's line in the interface language; English by default: "Added
+  2 object(s)", "Removed 1 object(s)", else "Changed the scene") and `recipes`. Tools
+  (`sceneTools()`): `scene_read {node?}`, `scene_apply {ops}` (each call one undo step;
+  the result adds the checker's count), `scene_check {}` and `guide {topic}`. The
+  opening context is `readScene` with 60 nodes and the selected ids. A batch that removes
+  8 nodes or more, or every node, is confirmed first (`delete-content`, unit
+  `elements`). Run undo undoes the run's steps while no other change came between or
+  after them, else answers `not-latest`, as Music does. The prompt
+  (`SCENE_SYSTEM_PROMPT`) says: read first, the guide before the first operation, an
+  object the user asks for ("a bookshelf, five shelves") is one `add` of a recipe node
+  (a gallery id with the values asked, or a recipe written from the recipe guide) whose
+  sliders the user then adjusts, objects on the ground and apart, a light and a camera
+  for a picture. Auto thinking is on for `scene3d` ([ai.md](ai.md), Thinking: recipes
+  are expressions and geometry).
+
+### Command line and MCP
+
+`packages/cli` gets a `scene` command and one MCP tool per verb, on `.glb` files through
+`./doc` and `./agent` in the CLI process. Nothing is rendered in Node.
+
+| MCP tool       | Command                                                                       | What                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scene_read`   | `scene read <file> [--node id] [--limit n]`                                   | A summary line (nodes, triangles, background, ambient, render camera) and an outline of the tree; `--json` (and MCP) carry `readScene` as `detail`. Reads `glb`, `gltf`, `obj` and `stl`                                                                                                                                                                                                |
+| `scene_apply`  | `scene apply <file> --ops <file\|-> [--dry-run] [--out <file.glb>] [--force]` | Opens the file, runs `applyOps` (a model may be a file path), saves GLB in place or to `--out` (a file that is not GLB needs a `.glb` `--out`). A rejected op answers the shared envelope (`op N (name) rejected: …`, `detail.failures`, `detail.batch`, `reason`, `suggestion`) and writes nothing; `detail` has `created`, `removed` and `check` (counts and the first five findings) |
+| `scene_check`  | `scene check <file>`                                                          | `checkScene` as the shared check envelope (`issues[]` with `code`, `level`, `path` "node n3", `ids`, `message`; `counts`; `checks`); a file that does not open is one `parse` error                                                                                                                                                                                                     |
+| `scene_create` | `scene create --out <file.glb> [--ops <file\|->] [--force]`                   | A new scene, empty or with a first batch (a rejected op writes nothing)                                                                                                                                                                                                                                                                                                                 |
+| `guide`        | `guide scene [ops\|recipe\|gallery\|<op>]`                                    | The topics; `ops` every operation; `recipe` and `gallery` from `./recipe`; one operation with its JSON schema (`--json`)                                                                                                                                                                                                                                                                |
+
+- `scene_apply` and `scene_create` advertise their ops by name (`scene-ops`, from the
+  same catalog); `GuideDomain` lists `scene`; the resource `gladoffice://guide/scene` is
+  `guide scene ops`. The server's instructions name the loop: `scene_read →
+guide("scene", "ops") → scene_apply → scene_check`, a new scene is `scene_create`, an
+  asked-for object is a recipe node (`guide("scene", "gallery")`, `guide("scene",
+"recipe")`).
+- `scene_read`, `scene_apply` and `scene_check` share their names and `ops` schema with
+  the in-app tools; `scene_create` is MCP-only (it writes a new file)
+  (`agent-catalog-parity.test.ts`).
+- **Recipes in the CLI:** recipe nodes build with `./recipe`'s `buildRecipe`, the core's
+  default, imported on use. `packages/cli/src/formats/scene.ts` exports `sceneRecipes`
+  (`build`, `source`), which the CLI's tests set to stand-ins
+  (`packages/cli/tests/scene-helpers.ts`), so the recipe paths are tested without
+  skipping before `./recipe` lands.
+- **Packaging:** the npm bundle bundles `scene3d-core` and three.js (MIT, in
+  `THIRD-PARTY-LICENSES.txt`) into chunks loaded only by the `scene` command and its
+  guide, as `music-core` is; three.js is no runtime dependency of the `gladoffice`
+  package, and `tests/startup.test.ts` counts `scene3d-core` and three.js as engine
+  inputs that the entry chunk must not hold.
+- **Later:** model-library search (`scene_library_search`, then an `add` of a `model`
+  node) once `packages/model-library` is merged, in the app and over MCP; realistic or
+  organic models through a 3D generation provider the user configures (TODO.md).
+
+Acceptance (`packages/scene3d-core/tests/agent.test.ts`):
+
+- `the scene guide lists every operation of the catalog`
+- `the recipe and gallery guides come from ./recipe`
+- `scene_read lists ids, kinds, transforms and parameters compactly`
+- `scene_read summarises a scene past the node limit with a note`
+- `scene_apply rejects a bad batch naming its index, reason and usage and changes nothing`
+- `scene_apply names an unknown op or field with a did-you-mean`
+- `scene_apply is one undo step and returns the ids it created`
+- `scene_apply adds a gallery recipe by its id`
+- `scene_check finds objects below the ground, stacked duplicates, no light, no camera and a heavy scene`
+- `the scene agent surface reads, applies one undo step per call and undoes a run while it is the latest`
+- `removing many nodes asks the user first`
+
+(`packages/cli/tests/scene.test.ts`):
+
+- `scene_create writes a GLB that scene_read reads back`
+- `scene apply writes the batch and rejects a bad op with its index, reason and usage, writing nothing`
+- `scene check lists the findings in the shared check envelope`
+- `guide scene lists the topics and prints ops, recipe and gallery`
+- `mcp scene tools: create, read, apply, check and guide over the protocol`
+  (`packages/cli/tests/mcp-workflows-scene.test.ts`), and the scene tools in
+  `the MCP server lists the same tools as the in-app catalog`
+  (`agent-catalog-parity.test.ts`) and `every registered tool is called through the
+server by a test` (`mcp-coverage.test.ts`)
 
 ## Budgets
 
@@ -516,19 +749,178 @@ undo step`, `the library browser stays out of the editor's first open`.
 - out of the editor's first open: the CSG modules, the OBJ and STL writers, the decoders,
   the library browser and catalogue, the render dialog, the gallery recipes.
 
-## Phase 2 (outline; each part gets its section before work starts)
+## Phase 2: animation (`./anim`)
 
-- **Modelling:** an edit mode on one mesh: vertex, edge and face selection; move, extrude,
-  bevel, loop cut, merge, delete; boolean between two objects (the CSG module). Our own
-  half-edge mesh in `./mesh`, converted to and from `BufferGeometry`.
-- **Animation:** a timeline with keyframes on transform, visibility, material and light
-  properties, written as glTF animations; playing skinned and morph-target animations a
-  model brings; choosing and trimming clips.
-- **Video export:** frames of the render through WebCodecs to MP4 or WebM (the video
-  line's muxers).
-- **PowerPoint 3D:** a `.glb` in a pptx as PowerPoint 365 writes it (`am3d:model3d` with
-  a fallback picture), read and written by the pptx engine's GladOffice layer; a 3D
-  element in Slides and Design shown with `./view`.
-- **3D in Docs, websites and Video:** a rendered picture with the scene kept beside it
-  for editing again (Docs); a `<canvas>` with a small viewer script served from the
-  exported site itself (websites); a clip (Video).
+Animation is glTF animation: what the editor plays and writes is what every other program
+reads. The clips, tracks, keys and their operations live in the document (`./doc`,
+`src/anim/{model,tracks,types}.ts`, loaded with it: they are small and saving needs them);
+`packages/scene3d-core/src/anim/` is also the subpath `./anim` (DOM-free), which adds the
+`Player`. The editor's timeline is `apps/scene3d/src/timeline/`, loaded when the timeline is
+first opened.
+
+- **Clips.** A document has clips (`AnimationClip`), each with a name and a duration. A
+  clip a model file brings (skinned, morph-target or node animation) is kept as it is,
+  listed under its model, and can be played, renamed, trimmed (start and end), looped,
+  sped up or slowed down and removed, but its keys are not edited in phase 2. The scene has
+  one clip of its own, the **scene clip** (id `scene`, name `Scene`, 5 s and 30 frames per
+  second by default), which holds the keys the user sets; its length is the timeline's.
+  A model's clips get the ids `c1`, `c2`, …; when a model is added only its first clip
+  plays. Clip names are unique in a document (a clip that comes in with a taken name gets
+  ` 2`, ` 3`, …). A clip whose tracks are under one model node is that model's
+  (`ClipInfo.model`, and `SceneNode.clips` lists a model's clip ids); a clip of a file
+  that animates several top-level nodes has no model (`null`). A duplicated model gets
+  copies of its clips; a removed model's clips leave the list and come back with undo.
+- **Tracks and keys.** A track is one property of one node of the scene clip. The
+  properties (`doc.keyable(id)` lists a node's): `position`, `rotation` (degrees, Euler
+  XYZ, as in `transform`; played as a quaternion), `scale` (each `[x, y, z]`), `visible`
+  (true or false); on a primitive its material's `color` (`#rrggbb`), `opacity` (0 to 1)
+  and `emissiveIntensity`; on a light its `color` and `intensity`; on a perspective camera
+  `fov` (1 to 179); on a model `morph:<target name>` (the weight of that morph target in
+  every part of the model that has it). A model's own materials are not keyed in phase 2.
+  A key is a time (seconds, 0 to the scene clip's duration; two keys closer than 0.1 ms
+  are the same key), a value and an ease to the next key: `linear` (the default; rotations
+  slerp), `step` or `smooth` (a cubic with automatic tangents, as glTF `CUBICSPLINE`
+  evaluates it: the slope through the neighbouring keys, flat at the first and last key).
+  `visible` keys are always `step`.
+- **Operations** (through `SceneDoc.apply`, undoable like every edit; a bad one rejects
+  the batch with its usage, like every operation):
+
+  | Operation    | Fields                                                           | Does                                                                                                                 |
+  | ------------ | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+  | `key`        | `id`, `property`, `time`, `value?`, `ease?`                      | sets a key (the present value when none is given; a key at that time keeps its ease)                                 |
+  | `unkey`      | `id`, `property`, `time`                                         | removes a key; the last key removes the track                                                                        |
+  | `retime`     | `id`, `property`, `from`, `to`                                   | moves a key in time (replacing a key at `to`)                                                                        |
+  | `clip`       | `clip`, `name?`, `start?`, `end?`, `loop?`, `speed?`, `playing?` | changes a model clip's settings (trim in the clip's own seconds; speed 0.05 to 20); the scene clip takes only `name` |
+  | `clipRemove` | `clip`                                                           | removes a model clip (not the scene clip)                                                                            |
+  | `duration`   | `seconds?`, `fps?`                                               | the scene clip's length (1 to 600 s) and the timeline's frame rate (24, 25, 30, 60)                                  |
+
+  Keys past a shortened duration are kept and not played.
+
+- **Reading.** `doc.describeAnimation()` gives plain JSON for the timeline, the AI and
+  the CLI: `{ duration, fps, clips: ClipInfo[], tracks: AnimTrack[] }`, the scene clip
+  first in `clips` (`ClipInfo` is `{ id, name, scene, model, duration, start, end, loop,
+speed, playing }`), `tracks` the scene clip's (`{ id, property, keys: { time, value,
+ease }[] }`, keys in time order). The change event of an edit that touched animation has
+  `animation: true`.
+- **Playing.** `new Player(doc)` (`./anim`): one `AnimationMixer` on the document root;
+  the scene clip and the playing model clips play together (a model clip from its start,
+  at its speed, looped or held at its end). `seek(time)` poses the scene exactly
+  (deterministic and independent of what was played before, for rendering frames: frame
+  `n` is `seek(n / fps)`); `play()`, `pause()`, `update(dt)` (advances while playing; at
+  the end it loops when `loop` is true, the default, or stops), `time`, `duration`,
+  `isPlaying`, `onTick(listener)` (after every pose, with the time; returns the
+  unsubscribe), `dispose()`. The core never waits on the browser: the caller drives
+  `update`; `animationFrames(player)` does it with `requestAnimationFrame` and returns the
+  stop. The player rebuilds on the next pose after any document change. A pose stays on
+  the nodes (the scene shows the playhead's frame; saving writes it as the nodes'
+  transforms), as Blender keeps the current frame; `key` without a value keys that pose.
+- **Auto key.** `apply(ops, label, { autoKey: time })`: an operation that changes a
+  keyable property (`transform`'s position, rotation and scale; `visible`; a primitive's
+  `material` colour, opacity and emissive strength; a light's colour and intensity and a
+  camera's field of view through `set`) also sets a key of each such property at `time`,
+  with the new value, in the same undo step. The timeline passes the playhead when Auto
+  key is on.
+- **Timeline** (a panel under the viewport, closed until opened): play, pause, loop, the
+  playhead, a row per animated node with its tracks, keys as diamonds that drag in time,
+  copy and paste of keys, the clip list of each model with play toggles, zoom of the time
+  axis. Keys: Space plays and pauses, `K` sets a key on the selection's transform,
+  `,` and `.` step a frame.
+- **Saving.** Clips are written by `GLTFExporter` (`animations`): the models' clips as
+  they are (tracks bound to their objects), then the scene clip as a glTF animation with
+  the standard channels glTF has: translation, rotation, scale and morph weights. A track
+  whose keys share one ease is written with it (`LINEAR`, `STEP`, `CUBICSPLINE` with the
+  automatic tangents); a track that mixes eases, and smooth morph weights, are sampled 30
+  times a second and written `LINEAR`, so every program plays the same motion.
+  `visible`, material, light and camera tracks have no glTF channel: they live only in our
+  extras (`KHR_animation_pointer` can carry them later). The scene's
+  `extras.gladoffice` gets `sceneClip` (the scene clip's name), `duration`, `fps`,
+  `tracks` (the scene clip's tracks with their exact keys and eases) and `clips` (each
+  written model clip's `{ name, start, end, loop, speed, playing }`, in file order); a
+  document without animation writes none of them. Opening takes the scene clip from
+  `tracks` (the glTF animation named `sceneClip` is then skipped, it is only for other
+  programs) and every other animation as a model clip with its settings. `./io`'s
+  `loadModel` returns the file's `animations`.
+
+Acceptance (`packages/scene3d-core/tests/anim*.test.ts`): `a key at the playhead is one
+undo step and reads back at that time`, `seek poses position, rotation, scale and
+visibility between keys by their interpolation`, `removing the last key removes the
+track`, `a model's skinned and morph clips play and are kept on save`, `the scene clip
+saves as a glTF animation and opens with the same keys`, `auto key adds the key in the
+edit's undo step`. Editor (`apps/scene3d/tests/timeline*.test.ts`): `the timeline lists
+animated nodes and drags a key in time`, `space plays and pauses`, `the timeline stays
+out of the editor's first open`.
+
+## Phase 2: video export
+
+Frames come from `renderPicture`'s renderer kept open (`./render`, `renderFrames`), each
+at `Player.seek(n / fps)`; they are encoded with WebCodecs and written by the muxers the
+Video viewer already has ([viewers.md](viewers.md), Video: WebM and MP4 as the browser
+encodes them; GIF for short clips). Nothing new is downloaded. The dialog: size presets
+as for a picture, frame rate, range (whole clip or a part), format; progress with Cancel;
+the file goes through the shell's export. A browser without WebCodecs gets the formats
+it can write, or a notice that it cannot.
+
+Acceptance: `frames are rendered at exact clip times` (unit, with a fake renderer),
+`export lists only the formats this browser encodes`; E2E `a two-second animation exports
+as a WebM with the asked size and length`.
+
+## Phase 2: modelling (`./mesh`)
+
+An **edit mode** on one mesh node (a primitive, a recipe or a model part; entering it on
+a primitive or a recipe turns it into a plain mesh after a notice, since its parameters
+stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpath
+`./mesh`, DOM-free, loaded when edit mode is first entered).
+
+- **Mesh.** `EditMesh` from and to `BufferGeometry` (positions welded by distance 1e-5;
+  polygons kept as faces, triangulated on the way out; normals rebuilt, flat by default
+  with a smooth option per object; one UV set carried through and interpolated for new
+  vertices).
+- **Selection.** Vertex, edge and face modes (`1`, `2`, `3`); click, Shift+click, box
+  select; select all, none, linked; edge loop by Alt+click.
+- **Tools**, each one operation on the mesh and one undo step:
+
+  | Tool                | Does                                                                       |
+  | ------------------- | -------------------------------------------------------------------------- |
+  | Move, rotate, scale | the gizmo on the selected elements                                         |
+  | Extrude             | faces along their normal (or edges and vertices), with a distance          |
+  | Inset               | faces inward by a distance                                                 |
+  | Bevel               | edges (or vertices) with a width and 1 to 8 segments                       |
+  | Loop cut            | a loop of new edges across a ring of quads, 1 to 16 cuts, with a slide     |
+  | Merge               | selected vertices at their centre, at the last one, or by distance         |
+  | Delete              | vertices, edges or faces; Dissolve keeps the surface closed where possible |
+  | Fill                | a face from a closed edge loop                                             |
+  | Subdivide           | selected faces once (flat)                                                 |
+  | Flip                | face normals                                                               |
+
+- **Boolean** is an object-mode command between two mesh nodes: union, subtract or
+  intersect through the CSG module (`./recipe`'s), giving one mesh node.
+- **Operations.** Edit mode's changes reach the document as one operation, `mesh`
+  (`id`, `edit`: the tool's name and parameters with the selection it acted on), applied
+  by `./mesh`; undo restores the geometry before it. The AI can use the same tools.
+- **Limits.** Edit mode opens meshes up to 200,000 triangles; a larger one says so.
+
+Acceptance (`packages/scene3d-core/tests/mesh*.test.ts`): `a cube converts to six quads
+and back to twelve triangles`, `extruding a face adds its side faces and keeps the mesh
+closed`, `a bevel of one cube edge gives the expected vertex and face counts`, `a loop
+cut through a cube ring adds four vertices per cut`, `merge by distance welds a seam`,
+`dissolving an edge joins its two faces`, `every tool undoes to the same geometry`,
+`a boolean subtract of two boxes is one closed mesh`, `a mesh past the limit is refused`.
+
+## Phase 2: 3D in the other editors
+
+- **Slides and Design:** a **3D model** element (`type: 'model3d'`) holding a GLB (a
+  document resource like a picture), a camera and a size; drawn on the canvas with
+  `./view` when the element is on screen (one shared renderer for all 3D elements of a
+  page; a rendered picture stands in while it loads, in thumbnails and in exports that
+  are pictures or PDF). Double click opens **Edit in 3D editor** (a linked tab, like Edit
+  picture); orbit inside the element sets its camera. PowerPoint: written and read as
+  `am3d:model3d` with the rendered fallback picture ([pptx-3d.md](pptx-3d.md)).
+- **Docs:** a rendered picture whose scene is kept beside it (the GLB as an embedded
+  part named by the picture's extension data), so **Edit in 3D editor** opens the scene
+  again; Word and other programs see the picture.
+- **Websites** (exported sites): the element becomes a `<canvas>` with a small viewer
+  script and the GLB, both served from the exported site itself, with the rendered
+  picture as the poster and the fallback without WebGL or JavaScript; the page stays
+  CSS-responsive and makes no third-party request.
+- **Video:** a scene's animation rendered as a clip (Video export above) and placed on
+  the Video editor's track.

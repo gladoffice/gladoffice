@@ -940,4 +940,6 @@ export const de = {
   ribbonSelectCell: 'Zelle auswählen',
   ribbonRowHeightIs: 'Zeilenhöhe ist',
   ribbonReadOnlyEdit: 'Das Dokument ist schreibgeschützt; Tabellen können nicht geändert werden',
+  ribbonEditPictureInTab: 'Edit picture in a new tab',
+  ribbonOpenInNewTab: 'Open in a new tab',
 } satisfies Record<keyof typeof zh, string>

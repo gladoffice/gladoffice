@@ -117,7 +117,8 @@ export default {
   'props.pathData': 'Pfad d',
 
   'nodeEdit.hintSelectPath': 'Wählen Sie einen Pfad aus, um seine Knoten zu bearbeiten',
-  'nodeEdit.hintUnparsable': 'Die Daten dieses Pfads konnten nicht geparst werden; sie bleiben unverändert.',
+  'nodeEdit.hintUnparsable':
+    'Die Daten dieses Pfads konnten nicht geparst werden; sie bleiben unverändert.',
   'nodeEdit.corner': 'Ecke',
   'nodeEdit.smooth': 'Glatt',
   'nodeEdit.symmetric': 'Symmetrisch',
@@ -126,7 +127,8 @@ export default {
   'nodeEdit.closePath': 'Pfad schließen',
   'nodeEdit.openPath': 'Pfad öffnen',
   'nodeEdit.keyframeSkipped': '1 Keyframe hat eine andere Pfadstruktur und wurde nicht geändert',
-  'nodeEdit.keyframesSkipped': '{count} Keyframes haben eine andere Pfadstruktur und wurden nicht geändert',
+  'nodeEdit.keyframesSkipped':
+    '{count} Keyframes haben eine andere Pfadstruktur und wurden nicht geändert',
   'props.text': 'Text',
   'props.content': 'Inhalt',
   'props.font': 'Schrift',
@@ -191,7 +193,8 @@ export default {
   'timeline.expandTracks': 'Animationsspuren von {name} aufklappen',
   'timeline.collapseTracks': 'Animationsspuren von {name} zuklappen',
   'timeline.keyframeCount': '{count} Keyframes',
-  'timeline.noKeyframes': 'Noch keine Keyframes. Verwenden Sie die Raute einer Eigenschaft oder Auto-Keyframe.',
+  'timeline.noKeyframes':
+    'Noch keine Keyframes. Verwenden Sie die Raute einer Eigenschaft oder Auto-Keyframe.',
   'timeline.emptyHint': 'Klicken Sie auf ◆ neben einer Eigenschaft, um einen Keyframe hinzuzufügen',
   'timeline.keyframeAria': 'Keyframe {property} bei {time} Millisekunden',
   'timeline.keyframeTitle': '{property} · {time} ms',
@@ -208,7 +211,8 @@ export default {
   'timeline.playShortcut': 'Wiedergabe (Leertaste)',
   'timeline.loopPlayback': 'Wiedergabe wiederholen',
   'timeline.autoKey': 'Auto-Keyframe',
-  'timeline.autoKeyHint': 'Änderungen an animierbaren Eigenschaften automatisch als Keyframe setzen',
+  'timeline.autoKeyHint':
+    'Änderungen an animierbaren Eigenschaften automatisch als Keyframe setzen',
   'timeline.currentTimeDuration': 'Aktuelle Zeit und Dauer',
   'timeline.duration': 'Dauer',
   'timeline.frameRate': 'Bildrate',
@@ -290,13 +294,10 @@ export default {
   'export.png.backgroundColorAria': 'Benutzerdefinierte Hintergrundfarbe',
   'export.png.output': 'Ausgabe',
 
-
   'toast.notifications': 'Benachrichtigungen',
   'toast.dismiss': 'Benachrichtigung schließen',
   'toast.openFailed': 'Diese Datei konnte nicht geöffnet werden.',
   'toast.importLottieFailed': 'Diese Lottie-Datei konnte nicht importiert werden.',
-
-
 
   'io.importedLottieName': 'Importierte Lottie-Datei',
 
@@ -330,8 +331,10 @@ export default {
   'shortcuts.insertAnchor': 'Ankerpunkt auf einem Pfadsegment einfügen (Knotenwerkzeug)',
   'shortcuts.deleteAnchors': 'Ausgewählte Ankerpunkte löschen (Knotenwerkzeug)',
   'shortcuts.nudgeAnchors': 'Ausgewählte Ankerpunkte um 1 Einheit verschieben (10 mit Umschalt)',
-  'shortcuts.selectAllAnchors': 'Alle Ankerpunkte der bearbeiteten Pfade auswählen (Knotenwerkzeug)',
-  'shortcuts.freeHandle': 'Nur einen Bézier-Griff verschieben und das Paar trennen (Knotenwerkzeug)',
+  'shortcuts.selectAllAnchors':
+    'Alle Ankerpunkte der bearbeiteten Pfade auswählen (Knotenwerkzeug)',
+  'shortcuts.freeHandle':
+    'Nur einen Bézier-Griff verschieben und das Paar trennen (Knotenwerkzeug)',
   'shortcuts.rectangleTool': 'Rechteckwerkzeug',
   'shortcuts.ellipseTool': 'Ellipsenwerkzeug',
   'shortcuts.lineTool': 'Linienwerkzeug',
@@ -395,7 +398,8 @@ export default {
 
   'io.project.unknownField': 'Unbekanntes Feld „{path}“ ignoriert.',
   'io.svg.malformedTransform': 'Fehlerhafte Transformation bei {label} ignoriert.',
-  'io.svg.unsupportedTransform': 'Nicht unterstützte oder fehlerhafte {name}-Transformation bei {label} ignoriert.',
+  'io.svg.unsupportedTransform':
+    'Nicht unterstützte oder fehlerhafte {name}-Transformation bei {label} ignoriert.',
   'io.svg.invalidNumber': 'Ungültiger Zahlenwert für {label}; {fallback} verwendet.',
   'io.svg.unsupportedColor': 'Nicht unterstützte Farbe „{value}“ bei {label}; Schwarz verwendet.',
   'io.svg.malformedStyle': 'Fehlerhafter Inline-Stil bei <{element}> ignoriert.',
@@ -403,59 +407,103 @@ export default {
   'io.svg.invalidLineCap': 'Ungültiges stroke-linecap bei {label}; „{fallback}“ verwendet.',
   'io.svg.invalidLineJoin': 'Ungültiges stroke-linejoin bei {label}; „{fallback}“ verwendet.',
   'io.svg.invalidTextAnchor': 'Ungültiges text-anchor bei {label}; „{fallback}“ verwendet.',
-  'io.svg.missingGradient': 'Linearer Verlauf #{id}, auf den {label} verweist, fehlt; „Ohne“ verwendet.',
+  'io.svg.missingGradient':
+    'Linearer Verlauf #{id}, auf den {label} verweist, fehlt; „Ohne“ verwendet.',
   'io.svg.unmatchedPoint': 'Nicht zugeordnete Koordinate in den Punkten von {label} ignoriert.',
   'io.svg.duplicateId': 'Doppelte SVG-ID „{id}“ wurde ersetzt.',
   'io.svg.unsupportedElement': 'Nicht unterstütztes Element <{element}> ignoriert.',
   'io.svg.invalidViewBox': 'Ungültige SVG-viewBox; stattdessen Breite und Höhe verwendet.',
-  'io.svg.singularTransform': 'Die Transformationsmatrix bei {label} ist singulär und wurde angenähert.',
-  'io.svg.foreignPreserved': '{count} Element(e), die der Editor nicht abbilden kann, wurden als Fremdebenen beibehalten.',
+  'io.svg.singularTransform':
+    'Die Transformationsmatrix bei {label} ist singulär und wurde angenähert.',
+  'io.svg.foreignPreserved':
+    '{count} Element(e), die der Editor nicht abbilden kann, wurden als Fremdebenen beibehalten.',
   'io.svg.definitionHoisted': '{count} Definition(en) wurden in <defs> verschoben.',
-  'io.svg.cssUnsupported': 'Nicht unterstützte CSS-Regeln wurden als Stylesheet beibehalten: {selectors}.',
-  'io.svg.scriptStripped': 'Skripte und Ereignis-Handler wurden aus dem importierten Markup entfernt.',
-  'io.svg.scriptPreserved': 'Ein <script>-Element auf Stammebene wurde im Dokumentkopf beibehalten; es wird im Editor nicht ausgeführt.',
-  'io.svg.changedOutside': 'Diese Datei wurde in einer anderen App geändert, daher wurde sie anhand ihrer Zeichnung geöffnet und die Animation auf der Zeitleiste wurde verworfen.',
+  'io.svg.cssUnsupported':
+    'Nicht unterstützte CSS-Regeln wurden als Stylesheet beibehalten: {selectors}.',
+  'io.svg.scriptStripped':
+    'Skripte und Ereignis-Handler wurden aus dem importierten Markup entfernt.',
+  'io.svg.scriptPreserved':
+    'Ein <script>-Element auf Stammebene wurde im Dokumentkopf beibehalten; es wird im Editor nicht ausgeführt.',
+  'io.svg.changedOutside':
+    'Diese Datei wurde in einer anderen App geändert, daher wurde sie anhand ihrer Zeichnung geöffnet und die Animation auf der Zeitleiste wurde verworfen.',
 
-  'io.lottie.nonNumericAnimation': 'Animation „{property}“ am Knoten „{node}“ enthält einen nicht numerischen Wert und wurde übersprungen.',
-  'io.lottie.resampledTracks': 'Die Animationen „{first}“ und „{second}“ am Knoten „{node}“ verwendeten unterschiedliche Keyframe-Zeiten und wurden auf deren Vereinigung neu abgetastet.',
-  'io.lottie.combinedEasing': 'Die Animationen „{first}“ und „{second}“ am Knoten „{node}“ verwendeten unterschiedliches Easing und wurden mit dem Easing „{first}“ kombiniert.',
-  'io.lottie.malformedPath': 'Die Pfaddaten am Knoten „{node}“ sind fehlerhaft und wurden als leerer Pfad exportiert.',
-  'io.lottie.multipleSubpaths': 'Der Pfadknoten „{node}“ enthält mehrere Teilpfade; nur der erste Teilpfad wurde exportiert.',
-  'io.lottie.nonPathAnimation': 'Animation „pathD“ am Knoten „{node}“ enthält einen Wert, der kein Pfad ist, und wurde übersprungen.',
-  'io.lottie.incompatibleTopology': 'Die Pfadanimation am Knoten „{node}“ hat eine inkompatible Eckpunkt-Topologie und wurde als Halten-Keyframes exportiert.',
-  'io.lottie.gradientApproximation': 'Der Verlauf von {target} am Knoten „{node}“ wurde mit seinem ersten Farbstopp angenähert.',
-  'io.lottie.invalidGradientStop': 'Der erste Farbstopp des Verlaufs von {target} am Knoten „{node}“ hat eine ungültige Farbe und wurde übersprungen.',
-  'io.lottie.invalidPaint': 'Die Farbe „{color}“ von {target} am Knoten „{node}“ ist ungültig und wurde übersprungen.',
-  'io.lottie.nonColorAnimation': 'Animation „{property}“ am Knoten „{node}“ enthält einen Wert, der keine Farbe ist, und wurde übersprungen.',
-  'io.lottie.invalidColorAnimation': 'Animation „{property}“ am Knoten „{node}“ enthält eine ungültige Farbe und wurde übersprungen.',
-  'io.lottie.fixedColorAlpha': 'Das animierte Farb-Alpha am Knoten „{node}“ wurde mit einer festen Deckkraft der Farbe angenähert.',
-  'io.lottie.unsupportedNode': 'Der Knoten „{node}“ vom Typ {type} wird von der Lottie-Teilmenge nicht unterstützt und wurde übersprungen.',
-  'io.lottie.foreignSkipped': 'Das Fremdelement „{node}“ wird von der Lottie-Teilmenge nicht unterstützt und wurde übersprungen.',
-  'io.lottie.attrsIgnored': 'Beschneidungs-, Masken- und Filterattribute werden von der Lottie-Teilmenge nicht unterstützt und wurden ignoriert.',
-  'io.lottie.expressionIgnored': 'Der Ausdruck bei {path} wird nicht unterstützt und wurde ignoriert.',
-  'io.lottie.splitPosition': 'Die Position mit getrennten Dimensionen bei {path}.p wurde in x/y-Spuren zusammengeführt.',
-  'io.lottie.animatedAnchor': 'Ein animierter Ankerpunkt bei {path}.a wird nicht unterstützt; sein erster Wert wurde verwendet.',
-  'io.lottie.skewIgnored': 'Die Neigungstransformation bei {path} wird nicht unterstützt und wurde ignoriert.',
+  'io.lottie.nonNumericAnimation':
+    'Animation „{property}“ am Knoten „{node}“ enthält einen nicht numerischen Wert und wurde übersprungen.',
+  'io.lottie.resampledTracks':
+    'Die Animationen „{first}“ und „{second}“ am Knoten „{node}“ verwendeten unterschiedliche Keyframe-Zeiten und wurden auf deren Vereinigung neu abgetastet.',
+  'io.lottie.combinedEasing':
+    'Die Animationen „{first}“ und „{second}“ am Knoten „{node}“ verwendeten unterschiedliches Easing und wurden mit dem Easing „{first}“ kombiniert.',
+  'io.lottie.malformedPath':
+    'Die Pfaddaten am Knoten „{node}“ sind fehlerhaft und wurden als leerer Pfad exportiert.',
+  'io.lottie.multipleSubpaths':
+    'Der Pfadknoten „{node}“ enthält mehrere Teilpfade; nur der erste Teilpfad wurde exportiert.',
+  'io.lottie.nonPathAnimation':
+    'Animation „pathD“ am Knoten „{node}“ enthält einen Wert, der kein Pfad ist, und wurde übersprungen.',
+  'io.lottie.incompatibleTopology':
+    'Die Pfadanimation am Knoten „{node}“ hat eine inkompatible Eckpunkt-Topologie und wurde als Halten-Keyframes exportiert.',
+  'io.lottie.gradientApproximation':
+    'Der Verlauf von {target} am Knoten „{node}“ wurde mit seinem ersten Farbstopp angenähert.',
+  'io.lottie.invalidGradientStop':
+    'Der erste Farbstopp des Verlaufs von {target} am Knoten „{node}“ hat eine ungültige Farbe und wurde übersprungen.',
+  'io.lottie.invalidPaint':
+    'Die Farbe „{color}“ von {target} am Knoten „{node}“ ist ungültig und wurde übersprungen.',
+  'io.lottie.nonColorAnimation':
+    'Animation „{property}“ am Knoten „{node}“ enthält einen Wert, der keine Farbe ist, und wurde übersprungen.',
+  'io.lottie.invalidColorAnimation':
+    'Animation „{property}“ am Knoten „{node}“ enthält eine ungültige Farbe und wurde übersprungen.',
+  'io.lottie.fixedColorAlpha':
+    'Das animierte Farb-Alpha am Knoten „{node}“ wurde mit einer festen Deckkraft der Farbe angenähert.',
+  'io.lottie.unsupportedNode':
+    'Der Knoten „{node}“ vom Typ {type} wird von der Lottie-Teilmenge nicht unterstützt und wurde übersprungen.',
+  'io.lottie.foreignSkipped':
+    'Das Fremdelement „{node}“ wird von der Lottie-Teilmenge nicht unterstützt und wurde übersprungen.',
+  'io.lottie.attrsIgnored':
+    'Beschneidungs-, Masken- und Filterattribute werden von der Lottie-Teilmenge nicht unterstützt und wurden ignoriert.',
+  'io.lottie.expressionIgnored':
+    'Der Ausdruck bei {path} wird nicht unterstützt und wurde ignoriert.',
+  'io.lottie.splitPosition':
+    'Die Position mit getrennten Dimensionen bei {path}.p wurde in x/y-Spuren zusammengeführt.',
+  'io.lottie.animatedAnchor':
+    'Ein animierter Ankerpunkt bei {path}.a wird nicht unterstützt; sein erster Wert wurde verwendet.',
+  'io.lottie.skewIgnored':
+    'Die Neigungstransformation bei {path} wird nicht unterstützt und wurde ignoriert.',
   'io.lottie.duplicateId': 'Doppelte Lottie-Knoten-ID „{id}“ wurde ersetzt.',
-  'io.lottie.animatedFillOpacity': 'Eine animierte Flächendeckkraft bei {path}.o wird nicht unterstützt; ihr erster Wert wurde verwendet.',
-  'io.lottie.animatedStrokeOpacity': 'Eine animierte Konturdeckkraft bei {path}.o wird nicht unterstützt; ihr erster Wert wurde verwendet.',
+  'io.lottie.animatedFillOpacity':
+    'Eine animierte Flächendeckkraft bei {path}.o wird nicht unterstützt; ihr erster Wert wurde verwendet.',
+  'io.lottie.animatedStrokeOpacity':
+    'Eine animierte Konturdeckkraft bei {path}.o wird nicht unterstützt; ihr erster Wert wurde verwendet.',
   'io.lottie.unknownLineCap': 'Unbekanntes Linienende bei {path}.lc wurde durch „butt“ ersetzt.',
   'io.lottie.unknownLineJoin': 'Unbekannte Eckenform bei {path}.lj wurde durch „miter“ ersetzt.',
-  'io.lottie.animatedDashLengths': 'Animierte Strichlängen bei {path}.d werden nicht unterstützt; ihre ersten Werte wurden verwendet.',
-  'io.lottie.unknownDashEntry': 'Unbekannter Strichelungseintrag „{name}“ bei {path}.d wurde ignoriert.',
-  'io.lottie.unsupportedGradient': 'Die Verlaufsform bei {path} wird nicht unterstützt und wurde übersprungen.',
-  'io.lottie.multipleFills': 'Mehrere Flächen bei {path} wurden auf die erste unterstützte Fläche reduziert.',
-  'io.lottie.multipleStrokes': 'Mehrere Konturen bei {path} wurden auf die erste unterstützte Kontur reduziert.',
-  'io.lottie.animatedGeometry': 'Eine animierte Geometrie vom Typ {shape} bei {path} wird nicht unterstützt; ihre ersten Werte wurden verwendet.',
-  'io.lottie.unsupportedShape': 'Der nicht unterstützte Formtyp „{type}“ bei {path} wurde übersprungen.',
-  'io.lottie.unsupportedLayer': 'Die nicht unterstützte Ebene „{name}“ vom Typ {type} wurde übersprungen.',
-  'io.lottie.masksIgnored': 'Masken auf der Ebene „{name}“ werden nicht unterstützt und wurden ignoriert.',
-  'io.lottie.matteIgnored': 'Das Matte auf der Ebene „{name}“ wird nicht unterstützt und wurde ignoriert.',
-  'io.lottie.matteSourceIgnored': 'Die Matte-Quelle auf der Ebene „{name}“ wird nicht unterstützt und wurde ignoriert.',
+  'io.lottie.animatedDashLengths':
+    'Animierte Strichlängen bei {path}.d werden nicht unterstützt; ihre ersten Werte wurden verwendet.',
+  'io.lottie.unknownDashEntry':
+    'Unbekannter Strichelungseintrag „{name}“ bei {path}.d wurde ignoriert.',
+  'io.lottie.unsupportedGradient':
+    'Die Verlaufsform bei {path} wird nicht unterstützt und wurde übersprungen.',
+  'io.lottie.multipleFills':
+    'Mehrere Flächen bei {path} wurden auf die erste unterstützte Fläche reduziert.',
+  'io.lottie.multipleStrokes':
+    'Mehrere Konturen bei {path} wurden auf die erste unterstützte Kontur reduziert.',
+  'io.lottie.animatedGeometry':
+    'Eine animierte Geometrie vom Typ {shape} bei {path} wird nicht unterstützt; ihre ersten Werte wurden verwendet.',
+  'io.lottie.unsupportedShape':
+    'Der nicht unterstützte Formtyp „{type}“ bei {path} wurde übersprungen.',
+  'io.lottie.unsupportedLayer':
+    'Die nicht unterstützte Ebene „{name}“ vom Typ {type} wurde übersprungen.',
+  'io.lottie.masksIgnored':
+    'Masken auf der Ebene „{name}“ werden nicht unterstützt und wurden ignoriert.',
+  'io.lottie.matteIgnored':
+    'Das Matte auf der Ebene „{name}“ wird nicht unterstützt und wurde ignoriert.',
+  'io.lottie.matteSourceIgnored':
+    'Die Matte-Quelle auf der Ebene „{name}“ wird nicht unterstützt und wurde ignoriert.',
   'io.lottie.threeDLayer': 'Die 3D-Transformation auf der Ebene „{name}“ wurde als 2D importiert.',
-  'io.lottie.expressionsIgnored': 'Ausdrücke auf der Ebene „{name}“ werden nicht unterstützt und wurden ignoriert.',
-  'io.lottie.version': 'Die Lottie-Version „{version}“ liegt außerhalb der anvisierten 5.7.x-Teilmenge; unterstützte Formen wurden nach Möglichkeit importiert.',
-  'io.lottie.document3d': 'Das Lottie-Dokument verwendet 3D-Ebenen; unterstützte Forminhalte wurden als 2D importiert.',
+  'io.lottie.expressionsIgnored':
+    'Ausdrücke auf der Ebene „{name}“ werden nicht unterstützt und wurden ignoriert.',
+  'io.lottie.version':
+    'Die Lottie-Version „{version}“ liegt außerhalb der anvisierten 5.7.x-Teilmenge; unterstützte Formen wurden nach Möglichkeit importiert.',
+  'io.lottie.document3d':
+    'Das Lottie-Dokument verwendet 3D-Ebenen; unterstützte Forminhalte wurden als 2D importiert.',
   'io.lottie.unsupportedAsset': 'Das nicht unterstützte Element {type} „{id}“ wurde übersprungen.',
-  'io.lottie.fontsSkipped': 'Lottie-Schriften und Text-Glyphen werden nicht unterstützt und wurden übersprungen.',
+  'io.lottie.fontsSkipped':
+    'Lottie-Schriften und Text-Glyphen werden nicht unterstützt und wurden übersprungen.',
 } satisfies Record<EnglishKey, string>
