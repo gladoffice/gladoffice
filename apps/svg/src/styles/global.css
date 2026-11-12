@@ -902,11 +902,6 @@
   background: var(--hover);
 }
 
-.gladoffice-svg .transport-buttons .auto-key-button {
-  display: flex;
-  gap: var(--space-2);
-}
-
 .gladoffice-svg .auto-key-button.is-recording {
   border-color: var(--danger-border);
   color: var(--danger);
@@ -940,12 +935,8 @@
 
 .gladoffice-svg .timeline-snap-status {
   display: grid;
-  width: 26px;
-  height: 26px;
   flex: 0 0 auto;
-  border-radius: 5px;
-  color: var(--svg-accent);
-  background: var(--svg-accent-soft);
+  color: var(--text-tertiary);
   place-items: center;
 }
 
@@ -1571,11 +1562,6 @@
   pointer-events: none;
 }
 
-.gladoffice-svg .canvas-hints kbd {
-  padding: 0 var(--space-1);
-  font-size: var(--text-xs);
-}
-
 .gladoffice-svg .auto-key-canvas-status {
   position: absolute;
   z-index: 2;
@@ -2105,12 +2091,6 @@
   background: var(--svg-accent-soft);
 }
 
-.gladoffice-svg .transport-buttons .auto-key-button {
-  margin-left: 2px;
-  padding: 0;
-  color: var(--text-tertiary);
-}
-
 .gladoffice-svg .auto-key-button .ui-icon {
   width: 12px;
   height: 12px;
@@ -2381,11 +2361,22 @@
   position: absolute;
   top: -14px;
   left: 50%;
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
   color: var(--text-tertiary);
+  background: transparent;
+  cursor: pointer;
   font-family: var(--font-ui);
   font-size: var(--text-xs);
+  line-height: 1.4;
   white-space: nowrap;
   transform: translateX(-50%);
+}
+
+.gladoffice-svg .timeline-easing-label:hover {
+  color: var(--text);
+  background: var(--hover);
 }
 
 .gladoffice-svg .timeline-empty-track {
@@ -2625,6 +2616,13 @@
   gap: var(--space-5);
   padding: var(--space-5) 14px;
   border-inline-end: 1px solid var(--border);
+}
+
+/* Why the video, GIF and frame tabs are off */
+.gladoffice-svg .export-dialog-reason {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
 }
 
 .gladoffice-svg .export-filename-field {
@@ -3344,12 +3342,14 @@
   color: var(--text-tertiary);
 }
 
-.gladoffice-svg .canvas-hints kbd {
+.gladoffice-svg :is(.canvas-hints, .timeline-shortcut-hint) kbd {
+  padding: 0 var(--space-1);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text-secondary);
   font-family: var(--font-ui);
+  font-size: var(--text-xs);
 }
 
 /* Inspector: Design's panel structure */
@@ -3684,8 +3684,26 @@
 }
 
 .gladoffice-svg .transport-buttons .auto-key-button {
-  width: var(--control-height);
+  display: flex;
+  width: auto;
   min-width: var(--control-height);
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: 2px;
+  padding: 0 var(--space-2);
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+}
+
+/* The playback shortcuts in the transport bar; they give way when it is narrow */
+.gladoffice-svg .timeline-shortcut-hint {
+  display: flex;
+  min-width: 0;
+  gap: var(--space-3);
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
 }
 
 .gladoffice-svg .timeline-timecode {
@@ -4006,6 +4024,10 @@
   .gladoffice-svg .timeline-disclosure {
     width: 44px;
     height: 44px;
+  }
+
+  .gladoffice-svg .transport-buttons .auto-key-button {
+    width: auto;
   }
 
   .gladoffice-svg .menu-popover button,

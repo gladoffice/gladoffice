@@ -225,6 +225,17 @@
     ].sort((a, b) => a - b)
   }
 
+  // "No keyframes yet" shows once, in the first layer or bone row without keys
+  const firstUnkeyedRow = $derived.by(() => {
+    if (project.tracks.length === 0) return null
+    const row = rows.find((candidate) =>
+      candidate.kind === 'layer'
+        ? animationTimes(project, candidate.node).length === 0
+        : candidate.kind === 'bone' && boneTimes(candidate.bone.id).length === 0,
+    )
+    return row ? rowKey(row) : null
+  })
+
   function rowKey(row: TimelineRow): string {
     if (row.kind === 'layer') return `node-${row.node.id}`
     if (row.kind === 'bone') return `bone-${row.bone.id}`
@@ -338,6 +349,15 @@
     editor.document.execute(SetKeyframeEasingCommand(ids, easing))
     contextMenu = null
     easingSubmenuOpen = false
+  }
+
+  /** The easing name on a segment opens the key's menu at its Easing list, as a right-click. */
+  function openEasingMenu(event: MouseEvent & { currentTarget: HTMLElement }, keyframeId: string) {
+    event.stopPropagation()
+    if (!selectedKeyframeIds.includes(keyframeId)) editor.timeline.selectKeyframes([keyframeId])
+    const bounds = event.currentTarget.getBoundingClientRect()
+    contextMenu = { x: bounds.left, y: bounds.bottom, keyframeId }
+    easingSubmenuOpen = true
   }
 
   function beginKeyframeDrag(
@@ -525,7 +545,7 @@
   }
 </script>
 
-{#snippet summaryCell(summaryTimes: number[], selected: boolean)}
+{#snippet summaryCell(summaryTimes: number[], selected: boolean, showEmpty: boolean)}
   <div class={['timeline-time-cell', 'is-layer-time', selected && 'is-selected']}>
     {#if summaryTimes.length > 1}
       <span
@@ -537,7 +557,7 @@
     {#each summaryTimes as time (time)}
       <span class="timeline-summary-keyframe" style:left="{timeX(time)}px"></span>
     {/each}
-    {#if summaryTimes.length === 0 && project.tracks.length > 0}
+    {#if showEmpty}
       <span class="timeline-empty-track">{t('timeline.noKeyframes')}</span>
     {/if}
   </div>
@@ -551,7 +571,15 @@
         class={['timeline-keyframe-segment', keyframe.easing.kind === 'hold' && 'is-hold']}
         style:left="{timeX(keyframe.time)}px"
         style:width="{((sortedKeyframes[index + 1].time - keyframe.time) * pixelsPerSecond) /
-          1000}px"><span class="timeline-easing-label">{easingLabel(keyframe.easing)}</span></span
+          1000}px"
+        ><button
+          class="timeline-easing-label"
+          type="button"
+          title={t('timeline.chooseEasing')}
+          onpointerdown={(event) => event.stopPropagation()}
+          onclick={(event) => openEasingMenu(event, keyframe.id)}
+          >{easingLabel(keyframe.easing)}</button
+        ></span
       >
     {/each}
     {#each track.keyframes as keyframe (keyframe.id)}
@@ -566,7 +594,7 @@
         type="button"
         aria-label={t('timeline.keyframeAria', {
           property: propertyName,
-          time: keyframe.time,
+          time: Math.round(keyframe.time),
         })}
         aria-pressed={keyframeSelected}
         title={t('timeline.keyframeTitle', {
@@ -756,7 +784,7 @@
                   >
                 {/if}
               </div>
-              {@render summaryCell(summaryTimes, selected)}
+              {@render summaryCell(summaryTimes, selected, firstUnkeyedRow === rowKey(row))}
             </div>
           {:else if row.kind === 'track'}
             {@const selected = selectedNodeIds.includes(row.node.id)}
@@ -812,7 +840,7 @@
                   >
                 {/if}
               </div>
-              {@render summaryCell(summaryTimes, selected)}
+              {@render summaryCell(summaryTimes, selected, firstUnkeyedRow === rowKey(row))}
             </div>
           {:else}
             {@const selected = selectedBoneId === row.bone.id}

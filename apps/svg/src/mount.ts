@@ -34,6 +34,8 @@ export async function mountEditor(
   // what is on disk: replaced by each save, which may also rename the file
   let original = context.file
   let name = original?.name ?? newFileName
+  // what the tab is called: exports start from it (docs/spec/svg-editor.md, Export)
+  let tabName = original?.name.replace(/\.svg$/i, '')
   // an untitled file keeps one id, so each capture replaces the same recovery copy
   const untitledId = crypto.randomUUID()
 
@@ -61,6 +63,7 @@ export async function mountEditor(
               }),
           }
         : {}),
+      documentName: () => tabName,
       async pickFile(accept) {
         try {
           const [picked] = await context.platform.files.open({ accept, record: false })
@@ -119,6 +122,7 @@ export async function mountEditor(
     saved(file: OfficeFile) {
       original = file
       name = file.name
+      tabName = file.name.replace(/\.svg$/i, '')
       // Edits made while the shell wrote the file are not in it: they stay dirty.
       if (captured && sameBytes(captured.bytes, file.bytes))
         editor.document.markSaved(captured.revision)
@@ -137,6 +141,10 @@ export async function mountEditor(
     },
     focus() {
       container.querySelector<HTMLElement>('.canvas-viewport')?.focus({ preventScroll: true })
+    },
+    // the user renamed the tab: no edit, only the name exports start from
+    rename(next: string) {
+      tabName = next
     },
     setLang(lang: string) {
       void editor.setLang(lang)

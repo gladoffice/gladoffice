@@ -35,7 +35,6 @@
   const panX = $derived(editor.viewport.panX)
   const panY = $derived(editor.viewport.panY)
   const activeTool = $derived(editor.tool.active)
-  const designMode = $derived(editor.mode.mode === 'design')
   // touch: the handles' hit targets grow to 44 px (docs/spec/svg-editor.md, Look)
   const pointer = coarsePointer()
   const coarse = $derived(pointer.current)
@@ -372,14 +371,6 @@
 
     {#if toolHint}
       <div class="canvas-hints" role="status">{t(toolHint)}</div>
-    {:else if !designMode}
-      <div class="canvas-hints" aria-label={t('canvas.shortcuts')}>
-        <span><kbd>{t('shortcuts.keys.playPause')}</kbd> {t('canvas.play')}</span>
-        <span
-          ><kbd>{t('shortcuts.keys.previousFrame')}</kbd> <kbd>{t('shortcuts.keys.nextFrame')}</kbd>
-          {t('canvas.stepFrame')}</span
-        >
-      </div>
     {/if}
 
     {#if interaction.contextMenu}

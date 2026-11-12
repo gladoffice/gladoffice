@@ -53,6 +53,21 @@ export function snapKeyframeDelta(
   return result
 }
 
+/** A ruler label: minutes, then seconds with two digits and only the decimals needed (0:00.5). */
+export function formatRulerTime(timeMs: number): string {
+  const totalSeconds = Math.round(timeMs) / 1000
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = Number((totalSeconds - minutes * 60).toFixed(3))
+  const [whole, fraction] = String(seconds).split('.')
+  return `${minutes}:${whole!.padStart(2, '0')}${fraction ? `.${fraction}` : ''}`
+}
+
+/** The time of the frame nearest `timeMs`, within the animation (the ruler's seek). */
+export function nearestFrame(timeMs: number, fps: number, duration: number): number {
+  const frame = 1000 / Math.max(1, fps)
+  return Math.min(duration, Math.max(0, Math.round(timeMs / frame) * frame))
+}
+
 export function formatTimecode(timeMs: number, fps: number): string {
   void fps
   const totalMilliseconds = Math.max(0, Math.floor(timeMs + 1e-7))
