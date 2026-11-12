@@ -55,6 +55,7 @@ import type {
   DesignService,
 } from '../restyle/service'
 import type { StylePickerService } from '../stylepicker/types'
+import { isVideo } from '../video/model'
 import type { PictureLibrary } from '../components/config'
 import { addRamp, removeRamp } from '../utils/ramp'
 import { pageInScheme, setSchemeColour, shownSet, useScheme } from '../utils/scheme'
@@ -1367,12 +1368,11 @@ class EditorStore {
     const { width: vw, height: vh } = this.viewportSize
     if (!vw || !vh) return
     const { width, height } = shown
-    // a long page is taller than wide: a landscape page (a video's frame under its timeline,
-    // a slide over the notes) is never fitted by its width alone
+    // a video's frame above its timeline always shows whole (docs/spec/video.md, 3)
     const long =
       mode === 'width' ||
       (mode === 'auto' &&
-        height > width &&
+        !isVideo(this.doc) &&
         height / width > ((vh - FIT_MARGIN * 2) / (vw - FIT_MARGIN * 2)) * 1.6)
     const z = clamp(
       long

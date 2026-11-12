@@ -3219,9 +3219,8 @@ Owner request, 2026-11-09: the bottom right of the status bar reads, left to rig
   parts; tooltip and name "Fit width & height", owner decision 2026-11-09, the same words
   as Ctrl/⌘+0 in the Shortcuts dialog and the command palette) puts the page's width and
   height inside the visible canvas, a long web page too (zoom no lower than 5 %). The fit a
-  page or document comes up with stays as it was: all of it, but a page taller than it is
-  wide and more than 1.6 times taller than the canvas's shape fits its width, from the top
-  (a landscape page, such as a video's frame above its timeline, always shows whole).
+  page or document comes up with stays as it was: all of it, but a page more than 1.6 times
+  taller than the canvas's shape fits its width, from the top.
 - Both fits measure the visible canvas, so they hold with the slide rail collapsed, in
   Slide Master view and at a Website & App preview width (where they fit the preview's
   width and its frame or laid-out height, not the stored design's). Ctrl/⌘+= and

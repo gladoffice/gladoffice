@@ -141,7 +141,8 @@ document`, `a video tab takes the video tile and colour`, `/new/video opens a ne
 
 A panel under the canvas (`components/video/Timeline.svelte`, loaded on use), shown in
 video documents; its height is dragged and remembered (`localStorage`), it collapses to
-its transport bar.
+its transport bar. A video opens with its whole frame visible above the timeline (the
+canvas's long-page width fit, editors.md, never applies to a video).
 
 - **Transport bar:** Play/Pause (Space when the canvas has no text caret), back to start,
   the time `0:03.2 / 0:24.0`, zoom (px per second, Ctrl+wheel), snapping on/off, the
