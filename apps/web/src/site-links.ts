@@ -45,6 +45,10 @@ export function stylesSitePath(lang: Lang): string {
   return lang !== 'en' && STYLE_SITE_LANGS.includes(lang) ? `styles/${lang}/` : 'styles/'
 }
 
+/** the Knowledge site's hub in `lang` (docs/spec/knowledge-site.md, URLs), from the site root */
+export const knowledgeSitePath = (lang: Lang): string =>
+  `${lang === 'en' ? '' : `${lang}/`}knowledge`
+
 /** a style's page on the style site in `lang`, or in English, from the site root */
 export const styleSitePagePath = (style: string, lang: Lang): string =>
   `${stylesSitePath(lang)}${encodeURIComponent(style)}`

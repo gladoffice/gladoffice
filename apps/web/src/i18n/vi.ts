@@ -360,6 +360,7 @@ export default {
   footerAbout: 'Giới thiệu',
   footerLicenses: 'Giấy phép',
   footerStyles: 'Phong cách',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: 'mở trong thẻ mới',
   offlineFiles: 'Tệp ngoại tuyến cho định dạng cũ, nhận dạng văn bản và xóa nền: {size}',
   removeOfflineFiles: 'Xóa',
