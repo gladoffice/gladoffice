@@ -12,6 +12,9 @@ lane (2026-11-12), all KISS:
 - Nothing of three.js or `@gladoffice/scene3d-core` is in Design's or Slides' first open:
   they load when a 3D model is inserted, turned, replaced or edited, or when a poster has to
   be drawn again.
+- Docs keeps a 3D model as a picture with the model beside it: [docs-model3d.md](docs-model3d.md).
+  The framework-free parts named below (`camera.ts`, `glb.ts`, `draw.ts`, `live.ts`, the file
+  reader) live in `@gladoffice/scene3d-core/embed`; artboard's files re-export them.
 
 ## The element (`type: 'model3d'`)
 
