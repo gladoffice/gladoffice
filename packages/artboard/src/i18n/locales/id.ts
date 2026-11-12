@@ -787,6 +787,16 @@ export default {
   'Open in a new tab': 'Buka di tab baru',
   'Stop preview': 'Hentikan pratinjau',
   'Upload images, video or audio': 'Unggah gambar, video, atau audio',
+  'Import HyperFrames composition': 'Import HyperFrames composition',
+  'Imported as a new scene.': 'Imported as a new scene.',
+  'Imported as a new scene. Left out: {items}': 'Imported as a new scene. Left out: {items}',
+  Scripts: 'Scripts',
+  'Scripted motion (GSAP and other scripts)': 'Scripted motion (GSAP and other scripts)',
+  'Lottie animation: {name}': 'Lottie animation: {name}',
+  'Canvas drawing: {name}': 'Canvas drawing: {name}',
+  'Files from other sites ({count})': 'Files from other sites ({count})',
+  'Repeats of {name}': 'Repeats of {name}',
+  'This file holds no HyperFrames composition.': 'This file holds no HyperFrames composition.',
   'Your uploaded images, video and audio will appear here.':
     'Gambar, video, dan audio yang Anda unggah akan muncul di sini.',
   Video: 'Video',
@@ -2066,6 +2076,10 @@ export default {
   'MP4 or WebM, with motion': 'MP4 atau WebM, dengan gerakan',
   'Animated GIF': 'GIF animasi',
   'Loops anywhere, no sound': 'Berulang di mana saja, tanpa suara',
+  'HyperFrames (HTML)': 'HyperFrames (HTML)',
+  'A composition to render as video': 'A composition to render as video',
+  'Exported. Some motion stays at its end state: {elements}':
+    'Exported. Some motion stays at its end state: {elements}',
   Resolution: 'Resolusi',
   'Page size': 'Ukuran halaman',
   'Frame rate': 'Laju bingkai',
@@ -2351,6 +2365,9 @@ export default {
   'Glow up': 'Bersinar naik',
   'Brightens with a glow, a level at a time.':
     'Bertambah terang dengan pendar, satu tingkat demi satu.',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'Tingkat',
   Through: 'Melalui',
   Axis: 'Sumbu',

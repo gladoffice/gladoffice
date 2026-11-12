@@ -461,6 +461,7 @@ const EFFECTS = new Set([
   'wiggle',
   'shake',
   'glow-up',
+  'keyframes',
 ])
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])

@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: Apache-2.0
+// The HyperFrames export as the Export dialog runs it (docs/spec/video.md, 5): charts
+// drawn, new pictures inlined and the fonts carried as the HTML export does, then the
+// composition (./write) zipped. Loaded on demand.
+import { hasChart, loadChartRenderer } from '../../chart/render'
+import { collectFonts, embeddedFontCss } from '../../fonts/embed'
+import { documentText } from '../../layout/direction'
+import type { ArtboardDocument } from '../../types'
+import { documentLanguage } from '../../../../templates/scripts/detect-lang.mjs'
+import { inlineBlobImages } from '../html/bundle'
+import { renderPageMarkup } from '../html/render'
+import { writeComposition, zipComposition, type LossyItem } from './write'
+
+export interface HyperFramesExport {
+  blob: Blob
+  /** what CSS keyframes could not carry (the notice names the elements) */
+  lossy: LossyItem[]
+  /** font families the export does not carry */
+  missingFonts: string[]
+}
+
+export async function exportHyperFrames(
+  source: ArtboardDocument,
+  { uiLang = 'en', perPage }: { uiLang?: string; perPage?: number } = {},
+): Promise<HyperFramesExport> {
+  if (source.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
+  const doc = await inlineBlobImages(source)
+  const embedded = await collectFonts(doc.pages)
+  const fonts = new Map<string, Uint8Array>()
+  for (const f of embedded.fonts) fonts.set(`fonts/${f.path}`, f.bytes)
+  for (const l of embedded.licenses) fonts.set(`fonts/${l.path}`, l.bytes)
+  const c = writeComposition(doc, {
+    scene: (i, fileFor) => renderPageMarkup(doc, i, () => null, fileFor),
+    fontCss: embeddedFontCss(embedded.fonts, (f) => `fonts/${f.path}`),
+    lang: documentLanguage(documentText(doc), uiLang).lang,
+    ...(perPage ? { perPage } : {}),
+  })
+  const zip = zipComposition(c, fonts)
+  return {
+    blob: new Blob([zip as BlobPart], { type: 'application/zip' }),
+    lossy: c.lossy,
+    missingFonts: embedded.missing,
+  }
+}

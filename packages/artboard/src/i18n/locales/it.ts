@@ -790,6 +790,16 @@ export default {
   'Open in a new tab': 'Apri in una nuova scheda',
   'Stop preview': 'Interrompi anteprima',
   'Upload images, video or audio': 'Carica immagini, video o audio',
+  'Import HyperFrames composition': 'Import HyperFrames composition',
+  'Imported as a new scene.': 'Imported as a new scene.',
+  'Imported as a new scene. Left out: {items}': 'Imported as a new scene. Left out: {items}',
+  Scripts: 'Scripts',
+  'Scripted motion (GSAP and other scripts)': 'Scripted motion (GSAP and other scripts)',
+  'Lottie animation: {name}': 'Lottie animation: {name}',
+  'Canvas drawing: {name}': 'Canvas drawing: {name}',
+  'Files from other sites ({count})': 'Files from other sites ({count})',
+  'Repeats of {name}': 'Repeats of {name}',
+  'This file holds no HyperFrames composition.': 'This file holds no HyperFrames composition.',
   'Your uploaded images, video and audio will appear here.':
     'Le immagini, i video e i file audio che carichi appariranno qui.',
   Video: 'Video',
@@ -2079,6 +2089,10 @@ export default {
   'MP4 or WebM, with motion': 'MP4 o WebM, con movimento',
   'Animated GIF': 'GIF animata',
   'Loops anywhere, no sound': 'Si ripete ovunque, senza audio',
+  'HyperFrames (HTML)': 'HyperFrames (HTML)',
+  'A composition to render as video': 'A composition to render as video',
+  'Exported. Some motion stays at its end state: {elements}':
+    'Exported. Some motion stays at its end state: {elements}',
   Resolution: 'Risoluzione',
   'Page size': 'Dimensioni pagina',
   'Frame rate': 'Frequenza fotogrammi',
@@ -2365,6 +2379,9 @@ export default {
   'Glow up': 'Bagliore crescente',
   'Brightens with a glow, a level at a time.':
     'Si illumina con un bagliore, un livello alla volta.',
+  'Custom motion': 'Custom motion',
+  'Plays its own keyframes: moves, scales, turns and fades.':
+    'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'Livello',
   Through: 'Passando per',
   Axis: 'Asse',

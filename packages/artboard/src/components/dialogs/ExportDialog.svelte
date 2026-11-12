@@ -3,6 +3,7 @@
   import { untrack } from 'svelte'
   import {
     Check,
+    Clapperboard,
     ClipboardCopy,
     Code2,
     FileBox,
@@ -35,7 +36,17 @@
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'
 
-  type Format = 'pptx' | 'png' | 'jpeg' | 'pdf' | 'video' | 'gif' | 'html' | 'svg' | 'gladoffice'
+  type Format =
+    | 'pptx'
+    | 'png'
+    | 'jpeg'
+    | 'pdf'
+    | 'video'
+    | 'gif'
+    | 'hyperframes'
+    | 'html'
+    | 'svg'
+    | 'gladoffice'
   type Scale = '1' | '2' | '3'
   type Range = 'current' | 'all'
 
@@ -45,6 +56,13 @@
     { id: 'pdf', title: 'PDF', caption: 'Print & multi-page', icon: FileText },
     { id: 'video', title: 'Video', caption: 'MP4 or WebM, with motion', icon: Film },
     { id: 'gif', title: 'Animated GIF', caption: 'Loops anywhere, no sound', icon: ImagePlay },
+    // docs/spec/video.md, 5: an HTML composition HyperFrames renders to video
+    {
+      id: 'hyperframes',
+      title: 'HyperFrames (HTML)',
+      caption: 'A composition to render as video',
+      icon: Clapperboard,
+    },
     { id: 'html', title: 'HTML', caption: 'Web page', icon: Code2 },
     { id: 'svg', title: 'SVG', caption: 'Editable vector', icon: PenTool },
     { id: 'gladoffice', title: 'Project file', caption: 'Re-editable .glad', icon: FileBox },
@@ -107,7 +125,7 @@
   /** decks and designs play as video; websites and apps do not */
   const moving = $derived(resolveKind(doc) === 'deck' || kindFamily(resolveKind(doc)) === 'design')
   const shown = $derived(
-    moving ? FORMATS : FORMATS.filter((f) => f.id !== 'video' && f.id !== 'gif'),
+    moving ? FORMATS : FORMATS.filter((f) => !['video', 'gif', 'hyperframes'].includes(f.id)),
   )
   // a deck exports to PowerPoint first, when the host can write it
   const formats = $derived(
@@ -337,6 +355,23 @@
           close()
           return
         }
+      } else if (format === 'hyperframes') {
+        const { exportHyperFrames } = await import('../../export/hyperframes')
+        const out = await exportHyperFrames(doc, { uiLang: htmlLang(locale.current) })
+        missingFonts = out.missingFonts
+        saved = await save(out.blob, `${name}-hyperframes.zip`)
+        const kept = [...new Set(out.lossy.map((l) => l.name))]
+        if (saved && kept.length) {
+          toast(
+            t('Exported. Some motion stays at its end state: {elements}', {
+              elements: kept.join(', '),
+            }),
+            { duration: 8000 },
+          )
+          close()
+          return
+        }
+        notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'gladoffice') {
         saved = await save(
           new Blob([serializeDoc(doc)], { type: 'application/vnd.gladoffice+json' }),
@@ -609,7 +644,7 @@
     </div>
   {/if}
 
-  {#if format !== 'gladoffice' && format !== 'html' && format !== 'svg' && !animated}
+  {#if format !== 'gladoffice' && format !== 'html' && format !== 'svg' && format !== 'hyperframes' && !animated}
     <div class="mt-4 {ROW}">
       <span class={LABEL}>{t('Quality')}</span>
       <Segmented
@@ -659,7 +694,7 @@
     </label>
   {/if}
 
-  {#if format !== 'gladoffice' && format !== 'html' && multiPage}
+  {#if format !== 'gladoffice' && format !== 'html' && format !== 'hyperframes' && multiPage}
     <div class="mt-3 {ROW}">
       <span class={LABEL}>{t('Pages')}</span>
       <Segmented

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { on } from 'svelte/events'
+import { deleteBone } from '../store/bone-actions'
 import type { Editor } from '../store/editor.svelte'
 import {
   convertSelectionToPath,
@@ -50,6 +51,11 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
     if (editor.tool.active === 'node') {
       if (editor.nodeEdit.selected.length > 0) editor.nodeEdit.clear()
       else editor.tool.setTool('select')
+      return
+    }
+    // Escape ends the Bone tool (docs/spec/svg-bones.md, Editing).
+    if (editor.tool.active === 'bone') {
+      editor.tool.setTool('select')
       return
     }
     editor.selection.clear()
@@ -132,7 +138,9 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
   }
   if (event.key === 'Delete' || event.key === 'Backspace') {
     event.preventDefault()
-    deleteSelection(editor)
+    const boneId = editor.selection.selectedBoneId
+    if (boneId) deleteBone(editor, boneId)
+    else deleteSelection(editor)
     return
   }
 
@@ -150,6 +158,8 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
   } as const
   const tool = shortcuts[toolKey as keyof typeof shortcuts]
   if (tool && !modifier && !event.altKey) editor.tool.setTool(tool)
+  // The Bone tool draws the setup pose, so it works in Design mode only.
+  if (toolKey === 'b' && designMode && !modifier && !event.altKey) editor.tool.setTool('bone')
 }
 
 /** The editor's shortcuts, on this tab's key target for as long as the caller lives. */

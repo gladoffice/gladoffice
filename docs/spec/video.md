@@ -269,6 +269,24 @@ export is described (no licence text needed for a format).
   - What CSS keyframes cannot carry (text segments, generated pieces, masks drawn per
     frame, count ups, strokes drawn along their length) is exported at its end state and
     listed in the notice.
+  - As built (`export/hyperframes/`: `write.ts` the composition, `motion.ts` the
+    keyframes, `sounds.ts` the sounds, `index.ts` the DOM steps): the zip holds
+    `index.html`, `media/…` and `fonts/…` (the fonts as `@font-face` rules in the page's
+    `<style>`, files as the HTML export writes them). Each scene clip is also an inline
+    composition (`data-composition-id="scene-n"`, `data-no-timeline`, its own size), because
+    the documentation states only that times inside a composition are local to it; the
+    times of an element's clip and of a video inside a scene are on the scene's clock. An
+    element's clip is a full-frame `div class="clip"` wrapped round the element (the
+    runtime's `.clip` rule gives clips the full frame, so the element itself is not the
+    clip). Every animated element gets one `@keyframes` sampled over its clip (the scene's,
+    or its own time's), 30 a second, identical runs of keyframes dropped, played as
+    `animation: <name> <clip length>ms linear 0ms 1 both`; a hidden moment is `opacity: 0`.
+    A By Paragraph step targets `[data-para-index]`. Sounds are `<audio>` clips of the root
+    on the video's clock (lanes 2–4 by `data-track-index`): the video's audio clips, the
+    pages' background music, transition and effect sounds, and audio elements from their
+    Play to their Pause or Stop; a video element is muted unless it has a Play step. A loop
+    on an audio clip is written as the `loop` attribute, which the documentation does not
+    name. Decks and designs use 5 s for a page without its own time.
 - **Import** (File › Open and drop of `.html`/`.zip` that holds a
   `[data-composition-id]` root; `export/hyperframes/read.ts`): the composition is laid
   out in a sandboxed, script-less frame (`sandbox=""`, CSP `default-src 'none'` plus
@@ -280,15 +298,53 @@ export is described (no licence text needed for a format).
     their volume, media start and fades, other boxes with a background or border as
     shapes;
   - CSS animations and declarative timing on opacity and transform as a **keyframes
-    effect** (below); a Lottie JSON referenced by a clip is placed as its first frame with
-    a note (Lottie playback arrives with the SVG line's Lottie code);
+    effect** (below); a Lottie animation is left out with a note (its first frame and
+    playback arrive with the SVG line's Lottie code);
   - scripts are not run: GSAP timelines, anime.js, three.js and frame adapters are not
-    imported, and the report (the import report dialog) names what was left out.
+    imported, and the report (a notice after the import) names what was left out.
+  - As built (`export/hyperframes/read.ts` pure, `import.ts` the DOM): the page is
+    cleaned before it is mounted (scripts, frames, `<base>`, `http-equiv` metas and `on…`
+    attributes removed; the zip's own files as data URLs, a style sheet of its own
+    inlined; any other address removed and counted). The frame is `sandbox="allow-same-origin"`
+    (no `allow-scripts`, so nothing runs; same origin so the editor can measure it — a
+    `sandbox=""` frame could not be read at all) with the CSP above as a meta. Clip times:
+    a numeric start, or `clip-id ± s` resolved to the end of that clip in the same
+    composition (an unknown clip, one without a duration or a cycle: 0), local to the
+    composition holding the clip; a DOM clip without a duration lasts to the end of the
+    composition, an image 3 s, media their own length. The CSS animations are read from
+    the computed style and the page's `@keyframes` rules, then stopped so boxes are
+    measured at rest; iterations and directions are unrolled into one keyframes effect (an
+    endless one as many whole runs as fit its clip, at most 64 keyframes); the steps are
+    chained in time order so each starts where its clip and delay start it. An inline SVG
+    becomes a picture. A container's animation plays on what it holds when that has none of
+    its own. Audio clips go on the Music lane.
+  - In the editor: a video document's Uploads panel has **Import HyperFrames
+    composition**, and a composition dropped on it imports too; the scene is added after
+    the last scene, fitted to the document's size, its sounds moved to the scene's start.
+    The shell's File › Open of an `.html`/`.zip` composition (routing it to a new video
+    document) is the shell's to wire: `@gladoffice/artboard/hyperframes` exports
+    `isHyperFramesComposition(text | bytes)` and `importHyperFrames(file)`.
 - **Keyframes effect** (`animation/effects/keyframes.ts`, id `keyframes`, group
   `emphasis`, label "Custom motion"): plays a list of keyframes (`offset` 0–1, `x`, `y`
   px, `scale`, `rotate` deg, `opacity`, an easing id) kept in `params.kf` as JSON; shown
   in the Animate panel with its duration only. The HyperFrames import and later the AI
-  write it.
+  write it. A keyframe's easing eases the segment that starts at it (as in CSS); a
+  property a keyframe leaves out is interpolated between the keyframes naming it and is at
+  rest at the run's ends where none names it there; its first frame shows before it plays
+  and its last stays after (as `animation-fill-mode: both`). At most 64 keyframes; offsets
+  clamped and sorted, values clamped, unknown easings dropped. Reduced motion jumps to its
+  end; PowerPoint gets a motion path, listed as lossy.
+- **Format facts checked** (2026-11-12, the public pages `reference/html-schema`,
+  `concepts/data-attributes`, `concepts/compositions`): times are seconds; `data-start` is
+  required on the root and every clip, `data-duration` on DOM clips (images default to
+  3 s, media to their length); `data-track-index` is only the editor's lane (clips on a
+  track may overlap, paint order is CSS `z-index`); every timed `<video>` needs `muted` or
+  `data-has-audio="true"`; `data-media-start` is the source offset (`data-playback-start`
+  on nested composition hosts); `data-volume` 0–3.98; fades in seconds, linear;
+  `data-no-timeline` marks a composition without a timeline; times inside a nested
+  composition are local to it. The pages do not describe how CSS animations are sought;
+  this export relies on the runtime's CSS adapter seeking at the time local to the
+  closest `[data-start]` ancestor (the lead's note).
 
 Acceptance (`export/hyperframes/write.test.ts`, `read.test.ts`, `animation/effects/
 keyframes.test.ts`, E2E `e2e/web/hyperframes.spec.ts`): `a two-scene video exports a
