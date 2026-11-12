@@ -2547,4 +2547,6 @@ export default {
     'De muziek start met de pagina in ‘Presenteren’ en op de geëxporteerde site.',
   'Rendering…': 'Renderen…',
   'The music could not be added.': 'De muziek kan niet worden toegevoegd.',
+  'Edit picture in a new tab': 'Edit picture in a new tab',
+  'Edit in the Music editor': 'Edit in the Music editor',
 } satisfies Record<MessageKey, string>

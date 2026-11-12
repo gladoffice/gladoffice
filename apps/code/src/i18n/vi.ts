@@ -10,7 +10,7 @@ export default {
   position: 'Dòng {line}, Cột {col}',
   print: 'In…',
   exportWord: 'Xuất sang Word…',
-  exportEpub: 'Export as EPUB…',
+  exportEpub: 'Xuất sang EPUB…',
   checkSpelling: 'Kiểm tra chính tả',
   outline: 'Dàn bài',
   noHeadings: 'Chưa có tiêu đề',

@@ -563,8 +563,8 @@ export const de = {
     'Die Datei ist zu komplex zum Öffnen: zu tief verschachtelt, zu viele Elemente oder zu lange Ladezeit.',
   appDocsPartTooLarge: 'Die Datei kann nicht geöffnet werden: Ein Teil ist größer als {limit} MB.',
   appExportEpub: 'EPUB (.epub)',
-  appExportingEpub: 'Exporting EPUB…',
-  appExportedEpub: 'EPUB exported: {path}',
-  appExportEpubCanceled: 'EPUB export canceled',
-  appExportEpubFailed: 'EPUB export failed: {error}',
+  appExportingEpub: 'EPUB wird exportiert…',
+  appExportedEpub: 'EPUB exportiert: {path}',
+  appExportEpubCanceled: 'EPUB-Export abgebrochen',
+  appExportEpubFailed: 'EPUB-Export fehlgeschlagen: {error}',
 } satisfies Record<keyof typeof zh, string>

@@ -155,6 +155,7 @@ export interface RibbonCommandContext {
   handleExportPdf: () => Promise<boolean>
   handlePrint: () => Promise<boolean>
   handleExportCsv: (format?: 'csv' | 'tsv') => Promise<void>
+  handleExportHtml: () => Promise<void>
 }
 
 /// Resolves interned style references and merges row/col/sheet styles —
@@ -1140,6 +1141,10 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
   }
   if (command === 'export-tsv') {
     void ctx.handleExportCsv('tsv')
+    return
+  }
+  if (command === 'export-html') {
+    void ctx.handleExportHtml()
     return
   }
   if (command === 'insert-screenshot') {
