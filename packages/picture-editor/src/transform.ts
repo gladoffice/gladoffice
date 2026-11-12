@@ -96,6 +96,21 @@ export function scale(q: Quad, kx: number, ky: number, about: Point): Quad {
   return q.map(([x, y]) => [about[0] + (x - about[0]) * kx, about[1] + (y - about[1]) * ky]) as Quad
 }
 
+/** the middles of the frame's sides (top, right, bottom, left): the edge handles */
+export const edgeHandles = (q: Quad): Point[] =>
+  q.map(([x, y], i) => [(x + q[(i + 1) % 4]![0]) / 2, (y + q[(i + 1) % 4]![1]) / 2])
+
+/** side `edge` (from corner `edge` to the next) moved by the part of the drag across it: scales one side */
+export function moveEdge(q: Quad, edge: number, dx: number, dy: number): Quad {
+  const [ax, ay] = q[edge]!
+  const [bx, by] = q[(edge + 1) % 4]!
+  const len = Math.hypot(bx - ax, by - ay) || 1
+  const nx = (by - ay) / len
+  const ny = (ax - bx) / len
+  const k = dx * nx + dy * ny
+  return q.map(([x, y], i) => (i === edge || i === (edge + 1) % 4 ? [x + nx * k, y + ny * k] : [x, y])) as Quad
+}
+
 /**
  * Moves the selected pixels of `p` (all of them without a mask) from `box` onto `quad`,
  * in place; returns the moved mask (the selection follows its pixels).
