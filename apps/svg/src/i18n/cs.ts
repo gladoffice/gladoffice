@@ -239,8 +239,9 @@ export default {
   'timeline.pauseShortcut': 'Pozastavit (Mezerník)',
   'timeline.playShortcut': 'Přehrát (Mezerník)',
   'timeline.loopPlayback': 'Opakovat přehrávání',
-  'timeline.loop': 'Loop',
-  'timeline.loopHint': 'Off: the saved file plays once and stops on its last frame',
+  'timeline.loop': 'Opakovat',
+  'timeline.loopHint':
+    'Vypnuto: uložený soubor se přehraje jednou a zastaví se na posledním snímku',
   'timeline.autoKey': 'Automatické klíčování',
   'timeline.autoKeyHint': 'Automaticky vytvářet klíčové snímky při změně animovaných vlastností',
   'timeline.currentTimeDuration': 'Aktuální čas a trvání',

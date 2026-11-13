@@ -240,8 +240,9 @@ export default {
   'timeline.pauseShortcut': 'Pauzeren (spatiebalk)',
   'timeline.playShortcut': 'Afspelen (spatiebalk)',
   'timeline.loopPlayback': 'Afspelen herhalen',
-  'timeline.loop': 'Loop',
-  'timeline.loopHint': 'Off: the saved file plays once and stops on its last frame',
+  'timeline.loop': 'Herhalen',
+  'timeline.loopHint':
+    'Uit: het opgeslagen bestand wordt één keer afgespeeld en stopt op het laatste frame',
   'timeline.autoKey': 'Auto-keyframe',
   'timeline.autoKeyHint':
     'Wijzigingen in geanimeerde eigenschappen automatisch als keyframe vastleggen',
