@@ -9,7 +9,7 @@
   import { addCaption, removeAllCaptions, removeCaption, setCaption } from '../../video/ops'
   import { snapBar, snapTime } from '../../video/retime'
   import { getEditorConfig } from '../config'
-  import { errorToast, showContextMenu } from '../overlays.svelte'
+  import { showContextMenu, toast } from '../overlays.svelte'
   import Icon from '../ui/Icon.svelte'
   import CaptionStyle from './CaptionStyle.svelte'
   import { importSubtitles, isSubtitleFile, subtitleFile } from './captions-io'
@@ -75,7 +75,8 @@
   async function add() {
     const made = addCaption(timeline.playhead)
     if ('refusal' in made) {
-      errorToast(t(REFUSALS[made.refusal]))
+      // a refusal, not an error: no "Copy error details"
+      toast(t(REFUSALS[made.refusal]))
       return
     }
     selected = made.id

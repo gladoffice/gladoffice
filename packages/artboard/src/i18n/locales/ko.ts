@@ -2597,6 +2597,7 @@ export default {
   'A video holds at most 64 audio clips.':
     '비디오에는 오디오 클립을 최대 64개까지 넣을 수 있습니다.',
   'Add scene': '장면 추가',
+  'Export cancelled': 'Export cancelled',
   'Show scenes': 'Show scenes',
   'Hide scenes': 'Hide scenes',
   'Scene {n} / {total}': 'Scene {n} / {total}',

@@ -382,7 +382,8 @@ sounds.ts`), a video element's own sound staying on its clip.
   however many options a format shows.
 - **Closing does not cancel an export** (shell.md, Closing never cancels silently):
   while a video or GIF is being made, Escape, ✕ and a click beside the dialog are
-  ignored; the progress row's Cancel is the one way to stop it.
+  ignored; the progress row's Cancel is the one way to stop it, and a toast then says
+  "Export cancelled".
 - A sound that cannot be decoded is skipped and named in the notice.
 
 Export dialog (`components/dialogs/ExportDialog.test.ts`): `a video document opens Export on
@@ -807,7 +808,11 @@ background?, position? }`: the font family (absent: the document's body font), t
     Enter keeps it (Shift+Enter a new line) and moves the playhead into the cue's last
     100 ms, so the preview shows it and the next `+` follows it; Esc leaves it, a cue
     left without text is removed. A cue that starts at or after the video's end never
-    shows: it is drawn muted (half opacity, dashed). A move or a trim stops at the neighbouring cues (never
+    shows: it is drawn muted (half opacity, dashed). A refused cue (2000 cues, past the
+    30-minute end) and a subtitle file without cues say so in a plain toast, without
+    "Copy error details": they are refusals, not errors (`components/video/
+    CaptionRow.test.ts` `a refused caption and a file without captions say so in a plain
+    toast`). A move or a trim stops at the neighbouring cues (never
     over another cue). Arrow keys move by 100 ms (Shift 1 s), Alt+arrows trim the end.
     The style popover opens from the row's menu and moves the preview to a cue showing at
     the playhead, else the first cue, after each change. Import asks before it replaces

@@ -2599,6 +2599,7 @@ export default {
   'A video holds at most 64 audio clips.':
     '1 つの動画に入れられるオーディオクリップは最大 64 個です。',
   'Add scene': 'シーンを追加',
+  'Export cancelled': 'Export cancelled',
   'Show scenes': 'Show scenes',
   'Hide scenes': 'Hide scenes',
   'Scene {n} / {total}': 'Scene {n} / {total}',

@@ -6,6 +6,7 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createPage } from '../../utils/factory'
+import { overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import ExportDialog from './ExportDialog.svelte'
 
@@ -50,7 +51,7 @@ const pagesChoice = async (kind: 'video' | undefined) => {
     [...document.querySelectorAll('button')]
       .find((b) => label.test(b.textContent ?? ''))
       ?.getAttribute('aria-pressed')
-  return { all: pressed(/^All \(2\)$/), current: pressed(/^Current page$/) }
+  return { all: pressed(/^All \(2\)$/), current: pressed(/^Current (page|scene)$/) }
 }
 
 it('choosing Video in a video document picks all its scenes', async () => {
@@ -127,4 +128,6 @@ it('closing the dialog while a video exports does not cancel it', async () => {
   )!
   await fireEvent.click(cancel)
   expect(running.signal?.aborted).toBe(true)
+  // and says so
+  await vi.waitFor(() => expect(overlays.toast?.message).toBe('Export cancelled'))
 })

@@ -588,7 +588,10 @@
       close()
     } catch (err) {
       // a cancelled video: nothing saved, the dialog stays for another try
-      if (err instanceof DOMException && err.name === 'AbortError') return
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        if (animated) toast(t('Export cancelled'))
+        return
+      }
       console.error(err)
       // the dialog stays open: the reason stays beside the Export button
       failureError = err

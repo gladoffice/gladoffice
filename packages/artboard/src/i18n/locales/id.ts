@@ -2631,6 +2631,7 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Sebuah video memuat maksimal 64 klip audio.',
   'Add scene': 'Tambah adegan',
+  'Export cancelled': 'Export cancelled',
   'Show scenes': 'Show scenes',
   'Hide scenes': 'Hide scenes',
   'Scene {n} / {total}': 'Scene {n} / {total}',
