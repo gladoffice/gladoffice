@@ -23,6 +23,7 @@ import {
   transposition,
   type AbcKey,
 } from './abc-keys'
+import { MAX_BARS } from '../file'
 
 type ReportFn = (kind: 'dropped' | 'approximated', what: string, voice?: Voice) => void
 
@@ -180,6 +181,9 @@ function stripComment(line: string): string {
 }
 
 /** Read one tune: header lines (file header first) and body lines. */
+/** Notes a tune may hold: each costs about 1.2 KB once notated (MIDI's limit too). */
+const MAX_ABC_NOTES = 200_000
+
 export function readTune(fileHeader: string[], lines: string[], report: ReportFn): Tune {
   const tune: Tune = {
     title: '',
@@ -192,6 +196,7 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
   let inHeader = true
   let section = 0
   let titleCount = 0
+  let notes = 0
   const midiDefault: { program?: number; percussion?: boolean } = {}
   const declared = new Map<string, { name?: string }>()
   const shorthands: Record<string, string> = { ...DEFAULT_SHORTHANDS }
@@ -251,6 +256,9 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
       v.group = undefined
     }
     if (!hasContent(v.cur)) return false
+    // a score holds 4,096 bars a section: refused as it reads, before notating the rest
+    if (v.bars.length >= MAX_BARS)
+      throw new Error('ABC has more than 4,096 bars; split the tune before importing.')
     v.bars.push(v.cur)
     v.cur = newBar(v)
     if (v.ending) v.cur.fields.ending = [...v.ending]
@@ -730,6 +738,9 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
 
   /** Place a new item in the current layer, with broken rhythm, tuplet and slurs. */
   function place(v: Voice, item: Item) {
+    // refused before notating, as MIDI's limit (docs/spec/music.md, Interchange)
+    if (++notes > MAX_ABC_NOTES)
+      throw new Error('ABC has more than 200,000 notes; split the tune before importing.')
     const layer = v.cur.layers[v.layer]!
     if (item.grace) {
       layer.push(item)
@@ -1055,6 +1066,8 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
       } else continue
       pitches = [...new Set(pitches)].sort((a, b) => a - b)
       if (!pitches.length) continue
+      if (++notes > MAX_ABC_NOTES)
+        throw new Error('ABC has more than 200,000 notes; split the tune before importing.')
       v.cur.layers[v.layer]!.push({
         event: {
           pitch: pitches[0]!,

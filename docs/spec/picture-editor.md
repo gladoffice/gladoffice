@@ -784,7 +784,15 @@ mirrored as its irot and imir say, once`.
 - **GIF out** (gifenc, MIT): one visible layer makes a still picture; more make an
   animation, a frame for each visible layer from the bottom, each drawn over the frames
   before it, 100 ms apart, looping; 256 colours a frame, 1-bit transparency.
-- **TIFF** with UTIF.js (utif2, MIT, already used by Docs for embedded TIFFs).
+- **TIFF** with UTIF.js (utif2, MIT, already used by Docs for embedded TIFFs). UTIF.js
+  trusts a file's directories (it loops on a directory chain that points back, reads as
+  many values as a tag claims, follows sub-IFDs without end), so a file reaches it only
+  after our own check (`tiffWithinLimits`, `src/formats/ifd.ts`; Docs' copy
+  `tiffStructureOk` in docx-engine): at most 64 directories reached once each, at most
+  1,000 tags a directory, every value inside the file, every page at most 16,384 px a
+  side and 150 million pixels; maker notes are not read. Acceptance: `a hostile TIFF is
+  refused before UTIF.js reads it: directory loops, huge counts, huge sizes` (security
+  review 2026-11-13).
 - **AVIF out** with jSquash's encoder (Apache-2.0; libavif and libaom, BSD-2-Clause), its
   single-threaded WebAssembly build.
 - TIFF, PSD, GIF out and AVIF out run in one worker (`src/formats/formats.worker.ts`),

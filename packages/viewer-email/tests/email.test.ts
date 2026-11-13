@@ -188,3 +188,35 @@ test('a msg saves as an eml that parses to the same message', async () => {
   expect(again.html).toBe(message.html)
   expect(again.attachments).toEqual(message.attachments)
 })
+
+test('multiparts nested past 32 levels stop there and open fast', () => {
+  // a 1 MB message nested 20,000 deep re-scanned every level took minutes
+  const depth = 20000
+  const open = Array.from(
+    { length: depth },
+    (_, i) => `Content-Type: multipart/mixed; boundary="b${i}"\r\n\r\n--b${i}\r\n`,
+  )
+  const close = Array.from({ length: depth }, (_, i) => `\r\n--b${depth - 1 - i}--\r\n`)
+  const shallow = [
+    'Content-Type: multipart/mixed; boundary="s"',
+    '',
+    '--s',
+    'Content-Type: text/plain',
+    '',
+    'hello',
+    '--s--',
+    '',
+  ].join('\r\n')
+  const started = process.cpuUsage()
+  const message = parseEml(
+    new TextEncoder().encode(
+      `From: a@b.c\r\nSubject: deep\r\n${open.join('')}Content-Type: text/plain\r\n\r\nlost${close.join('')}`,
+    ),
+  )
+  const used = process.cpuUsage(started)
+  expect(message.subject).toBe('deep')
+  expect(message.text).toBeUndefined()
+  expect((used.user + used.system) / 1000).toBeLessThan(2000)
+  // a message nested a little stays whole
+  expect(parseEml(new TextEncoder().encode(`Subject: s\r\n${shallow}`)).text).toBe('hello')
+})

@@ -3,7 +3,7 @@
  * gzip with the browser's own `DecompressionStream`: a `.tar.gz` (or `.tgz`) is listed as
  * its tar, any other `.gz` as the one file it holds.
  */
-import { ArchiveError, ENTRY_LIMIT, isTar, TOTAL_LIMIT, type Archive, type Entry } from './archive'
+import { ArchiveError, ENTRY_LIMIT, isTar, type Archive, type Entry } from './archive'
 
 /** the gzip stream's bytes, or `null` once they pass `limit` (never held past it) */
 async function gunzip(bytes: Uint8Array, limit: number): Promise<Uint8Array | null> {
@@ -53,7 +53,9 @@ function storedName(bytes: Uint8Array): string | undefined {
 
 export async function readGzip(name: string, bytes: Uint8Array): Promise<Archive> {
   const tarName = /\.(tgz|tar\.gz)$/i.test(name)
-  const data = await gunzip(bytes, tarName ? TOTAL_LIMIT : ENTRY_LIMIT)
+  // the whole tar is held while it is listed (and once more while it is joined), so a
+  // .tar.gz gets one entry's limit, not the archive total (security review 2026-11-13)
+  const data = await gunzip(bytes, ENTRY_LIMIT)
   if (data && (tarName || isTar(data))) {
     return { format: 'tar', entries: (await import('./tar')).readTar(data) }
   }
