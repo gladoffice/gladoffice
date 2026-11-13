@@ -713,7 +713,9 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
     - the hosts the user added: the AI settings dialog has one field, "Other hosts the app
       may connect to", one per line, saved in this browser (`localStorage`
       `gladoffice-connect-hosts`, read synchronously at startup; HTTPS origins and local
-      http only, at most 20). Because a policy cannot be widened, an added host works after
+      http only, at most 20; a bare wildcard such as `*` and a host with characters outside a
+      host name, such as `;` or an encoded `%3B`, are refused, so an entry can never widen the
+      list or add a directive). Because a policy cannot be widened, an added host works after
       a reload, which the field says in one line. A custom AI endpoint whose host the page
       does not allow is answered in the dialog, on Save and on Test connection, with "add
       the host, then reload", not left to fail as an unreachable provider.
