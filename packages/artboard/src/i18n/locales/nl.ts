@@ -2728,8 +2728,9 @@ export default {
   '{name} (edited)': '{name} (bewerkt)',
   'Edit in the Audio editor': 'Bewerken in de audio-editor',
   'Edit in SVG editor': 'Bewerken in de SVG-editor',
-  'The scene ends here: make the scene longer to show more of this clip': 'The scene ends here: make the scene longer to show more of this clip',
-  'Scene length is now {seconds} s': 'Scene length is now {seconds} s',
-  'Video length is now {seconds} s': 'Video length is now {seconds} s',
-  'Rendering… {percent}': 'Rendering… {percent}',
+  'The scene ends here: make the scene longer to show more of this clip':
+    'De scène eindigt hier: maak de scène langer om meer van deze clip te tonen',
+  'Scene length is now {seconds} s': 'De scènelengte is nu {seconds} s',
+  'Video length is now {seconds} s': 'De videolengte is nu {seconds} s',
+  'Rendering… {percent}': 'Renderen… {percent}',
 } satisfies Record<MessageKey, string>

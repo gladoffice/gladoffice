@@ -2690,8 +2690,9 @@ export default {
   '{name} (edited)': '{name}(편집됨)',
   'Edit in the Audio editor': '오디오 편집기에서 편집',
   'Edit in SVG editor': 'SVG 편집기에서 편집',
-  'The scene ends here: make the scene longer to show more of this clip': 'The scene ends here: make the scene longer to show more of this clip',
-  'Scene length is now {seconds} s': 'Scene length is now {seconds} s',
-  'Video length is now {seconds} s': 'Video length is now {seconds} s',
-  'Rendering… {percent}': 'Rendering… {percent}',
+  'The scene ends here: make the scene longer to show more of this clip':
+    '장면이 여기서 끝납니다: 이 클립을 더 보려면 장면을 늘리세요',
+  'Scene length is now {seconds} s': '장면 길이가 {seconds}초가 되었습니다',
+  'Video length is now {seconds} s': '비디오 길이가 {seconds}초가 되었습니다',
+  'Rendering… {percent}': '렌더링 중… {percent}',
 } satisfies Record<MessageKey, string>

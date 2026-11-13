@@ -2732,8 +2732,9 @@ export default {
   '{name} (edited)': '{name} (disunting)',
   'Edit in the Audio editor': 'Sunting dalam editor audio',
   'Edit in SVG editor': 'Sunting dalam editor SVG',
-  'The scene ends here: make the scene longer to show more of this clip': 'The scene ends here: make the scene longer to show more of this clip',
-  'Scene length is now {seconds} s': 'Scene length is now {seconds} s',
-  'Video length is now {seconds} s': 'Video length is now {seconds} s',
-  'Rendering… {percent}': 'Rendering… {percent}',
+  'The scene ends here: make the scene longer to show more of this clip':
+    'Adegan tamat di sini: panjangkan adegan untuk memaparkan lebih banyak klip ini',
+  'Scene length is now {seconds} s': 'Panjang adegan kini {seconds} s',
+  'Video length is now {seconds} s': 'Panjang video kini {seconds} s',
+  'Rendering… {percent}': 'Merender… {percent}',
 } satisfies Record<MessageKey, string>
