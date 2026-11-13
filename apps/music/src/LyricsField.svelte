@@ -67,7 +67,8 @@
   })
 
   function go(step: LyricStep, move = true): void {
-    if (step.ops.length && !apply(step.ops)) return
+    // refused ops keep the field in place, unless it is leaving (its note may be gone)
+    if (step.ops.length && !apply(step.ops) && step.next) return
     if (move) onMove(step.next)
   }
   const finish = (text: string, end: LyricEnd, move = true) => {

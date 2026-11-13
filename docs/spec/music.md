@@ -2963,6 +2963,9 @@ the drawn staff reports (`DrawnStaff.lyrics`).
   The keys that pick an input method candidate (Chinese, Japanese, Korean) only pick it:
   while composing, and Safari's commit key after it (`isComposing` false, `keyCode` 229),
   Enter and Space neither end the syllable nor move the field.
+  Enter, Escape and a press outside the score close the field even when the syllable
+  cannot be written (its note has become a rest meanwhile, as an agent's edit through the
+  live surface can do); other keys that are refused keep the field where it is.
 - **Touch and the on-screen keyboard**: the field is a real `<input>` (`inputmode="text"`,
   `enterkeyhint="next"`, autocapitalise and autocorrect off), so a phone's keyboard opens
   for it and its Enter key leaves. On-screen keyboards often send no key codes for Space
@@ -2996,7 +2999,8 @@ arrow keys`, `music lyrics entry: the keys that pick an input method candidate n
 nor move`; (`apps/music/tests/editor.test.ts`) `L opens the lyrics field at the
 selected note and every syllable is one undo step`, `the lyrics field is named by its
 verse, bar and note and Escape returns focus to the score`, `the lyrics field acts on
-input events without key codes (on-screen keyboards)`; browser
+input events without key codes (on-screen keyboards)`, `Enter, Escape and a press
+outside close the field when its note has become a rest`; browser
 (`e2e/web/music-lyrics.spec.ts`, Chromium): `music lyrics: type words under a melody
 with space, hyphen and tab, see them drawn, undo and redo`, `music lyrics: the Marks tab
 button opens the field on a phone-sized window`.

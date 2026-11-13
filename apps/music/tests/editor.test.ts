@@ -1314,6 +1314,38 @@ describe('music lyrics entry', () => {
     expect(input.getAttribute('aria-label')).toBe(label(2, 2, 1))
   })
 
+  it('Enter, Escape and a press outside close the field when its note has become a rest', async () => {
+    const { host, controller, key, surface } = await open()
+    const rest = (note: number) => {
+      // an outside agent (the live surface) turns the field's note into a rest
+      const result = controller.apply([
+        { op: 'set_note', section: 'a', bar: 1, note, track: 'melody', pitch: null },
+      ])
+      expect('failure' in result).toBe(false)
+      flushSync()
+    }
+    surface.focus()
+    for (const [note, leave] of [
+      [1, 'Enter'],
+      [2, 'Escape'],
+      [3, 'press'],
+    ] as const) {
+      controller.select({ section: 'a', bar: 1, note })
+      flushSync()
+      key('l')
+      const input = await field(host)
+      expect(input.getAttribute('aria-label')).toBe(label(1, 1, note))
+      input.value = 'la'
+      rest(note)
+      if (leave === 'press') {
+        document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+        flushSync()
+      } else key(leave, {}, input)
+      expect(host.querySelector('.music-lyric-field')).toBeNull()
+      surface.focus()
+    }
+  })
+
   it('the lyrics field acts on input events without key codes (on-screen keyboards)', async () => {
     const { host, controller, key, surface } = await open()
     surface.focus()
