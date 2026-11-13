@@ -93,5 +93,15 @@
     "formats/woff",
     "formats/ttf",
     "apps/font"
+  ],
+  "faq": [
+    {
+      "q": "Why does my WOFF not open?",
+      "a": "When a table does not inflate to the size the WOFF states, the app reports \"The font is damaged and cannot be read.\"",
+      "src": [
+        "packages/viewer-font/src/woff.ts inflate",
+        "packages/viewer-font/src/locales/en.ts corrupt"
+      ]
+    }
   ]
 }

@@ -156,5 +156,15 @@
     "formats/mp4",
     "convert/gif-to-png",
     "apps/image"
+  ],
+  "faq": [
+    {
+      "q": "Can I change the speed of the animation?",
+      "a": "No. Every frame the Image app writes lasts 100 ms, so ten frames play in one second, whatever the timing of the GIF you opened.",
+      "src": [
+        "packages/picture-editor/src/formats/gif.ts FRAME_MS",
+        "packages/picture-editor/src/formats/gif-frames.ts gifFrames (delays not read)"
+      ]
+    }
   ]
 }

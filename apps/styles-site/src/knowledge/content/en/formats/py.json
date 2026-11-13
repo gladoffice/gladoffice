@@ -105,5 +105,15 @@
     "formats/js",
     "apps/text",
     "apps/notebook"
+  ],
+  "faq": [
+    {
+      "q": "Why does my Python code break after editing?",
+      "a": "Python groups code by indentation. Mixing tabs and spaces, or changing how far a line is indented, changes what the code means. Keep Wrap lines off to see each line as it is.",
+      "src": [
+        "general: The Python Language Reference, Indentation",
+        "apps/code/src/strings.ts wrap"
+      ]
+    }
   ]
 }

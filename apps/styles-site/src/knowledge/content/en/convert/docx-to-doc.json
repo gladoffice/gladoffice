@@ -95,6 +95,15 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Should I keep a DOCX copy?",
+      "a": "Yes, if the document uses newer Word features. DOC cannot hold all of them, so the DOCX remains the complete version.",
+      "src": [
+        "general: features unavailable in the Word 97-2003 format"
+      ]
+    }
+  ],
   "related": [
     "convert/doc-to-docx",
     "convert/docx-to-odt",

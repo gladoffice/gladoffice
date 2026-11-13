@@ -42,7 +42,7 @@ export interface AppPage extends Meta {
   sections?: Section[]
   /** conversions planned but not built; the built ones are listed from the conversion pages */
   comingConversions?: Fact[]
-  /** 2–4, or left out */
+  /** the page's own questions, or left out (Questions) */
   faq?: Faq[]
   /** 3–6 page ids */
   related: string[]
@@ -57,7 +57,7 @@ export interface FormatPage extends Meta {
   /** one line per app that opens it; the list itself is generated from file-kind.ts */
   apps: { app: string; text: T; src: string[] }[]
   compare?: { columns: string[]; rows: { label: string; cells: string[] }[]; src: string[] }
-  /** 2–4, or left out */
+  /** the page's own questions, or left out (Questions) */
   faq?: Faq[]
   /** 3–6 format ids or page ids */
   related: string[]
@@ -72,7 +72,7 @@ export interface ConvertPage extends Meta {
   kept: Fact[]
   changes: Fact[]
   sections?: Section[]
-  /** 2–4, or left out */
+  /** the page's own questions, or left out (Questions) */
   faq?: Faq[]
   /** 3–6 page ids */
   related: string[]

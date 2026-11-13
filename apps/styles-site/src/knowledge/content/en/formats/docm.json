@@ -144,5 +144,14 @@
     "formats/xlsm",
     "formats/pptm",
     "apps/doc"
+  ],
+  "faq": [
+    {
+      "q": "Is it safe to open a DOCM file in GladOffice?",
+      "a": "GladOffice never runs the macros, so opening the file runs no code from it. The macros stay in the file, though, so take care if you later open it in Word.",
+      "src": [
+        "docs/spec/docs-format-entry.md"
+      ]
+    }
   ]
 }

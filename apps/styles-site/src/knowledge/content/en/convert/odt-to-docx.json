@@ -102,5 +102,14 @@
     "convert/odt-to-pdf",
     "formats/odt",
     "formats/docx"
+  ],
+  "faq": [
+    {
+      "q": "Will the DOCX open correctly in Word?",
+      "a": "Yes. The saved file is a regular Word package, and every save ends with a repair step for Office compatibility. Check complex layouts after converting.",
+      "src": [
+        "docs/spec/architecture.md › Office compatibility on save"
+      ]
+    }
   ]
 }

@@ -105,5 +105,14 @@
     "convert/psd-to-png",
     "formats/tiff",
     "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "Will the PNG be smaller than the TIFF?",
+      "a": "Usually, if the TIFF was uncompressed, because PNG compresses without loss. A TIFF that was already compressed may end up a similar size.",
+      "src": [
+        "general: PNG deflate compression versus uncompressed and LZW TIFF"
+      ]
+    }
   ]
 }

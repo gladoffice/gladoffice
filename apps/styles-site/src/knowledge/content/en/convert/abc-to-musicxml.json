@@ -127,6 +127,15 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "My file is a tunebook with many tunes. How do I convert them all?",
+      "a": "The app opens the first tune only. Put each tune in a file of its own and convert them one by one.",
+      "src": [
+        "docs/spec/music.md › Editor wiring"
+      ]
+    }
+  ],
   "related": [
     "convert/musicxml-to-abc",
     "convert/abc-to-pdf",

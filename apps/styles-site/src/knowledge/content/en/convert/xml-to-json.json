@@ -127,5 +127,15 @@
     "formats/xml",
     "formats/json",
     "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "What happens if the XML is not well formed?",
+      "a": "Nothing is written. The status line reads `Not saved as JSON:` with the browser's parser message, which names the line and column.",
+      "src": [
+        "apps/code/src/convert/xml.ts xmlToValue parsererror",
+        "apps/code/src/strings.ts convertFailed"
+      ]
+    }
   ]
 }

@@ -130,6 +130,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Does a transparent PNG come out of an iPhone photo?",
+      "a": "No. A camera photo has no transparent areas, so the PNG is fully opaque. You can erase parts with the Image app's tools before saving.",
+      "src": [
+        "packages/picture-editor/src/formats/heic.ts readHeif (hvc1 picture only)",
+        "docs/spec/picture-editor.md › Tools"
+      ]
+    }
+  ],
   "related": [
     "convert/heic-to-jpg",
     "convert/png-to-jpg",

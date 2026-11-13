@@ -106,6 +106,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "The conversion failed. Why?",
+      "a": "Every file must be unpacked to build the ZIP. A file packed with a method GladOffice does not have (PPMd, BZip2, BCJ2) or marked **Too large to unpack** stops it. You can still extract the other files.",
+      "src": [
+        "packages/viewer-archive/src/extract.ts zipOf, extractable",
+        "packages/viewer-archive/src/locales/en.ts method, tooLarge"
+      ]
+    }
+  ],
   "related": [
     "convert/tar-to-zip",
     "convert/gz-to-zip",

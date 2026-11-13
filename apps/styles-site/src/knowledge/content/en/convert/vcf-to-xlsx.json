@@ -93,5 +93,15 @@
     "convert/xlsx-to-csv",
     "formats/vcf",
     "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "How many contacts can one file hold?",
+      "a": "GladOffice sets no limit on the number of cards; each card becomes a row.",
+      "src": [
+        "packages/viewer-calendar/src/vcard.ts parseVcf",
+        "packages/viewer-calendar/src/table.ts contactRows"
+      ]
+    }
   ]
 }

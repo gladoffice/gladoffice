@@ -115,6 +115,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Can I import this CSV into Google Calendar or Outlook?",
+      "a": "The columns are not the import layout those programs ask for. To move events between calendar programs, import the ICS file itself, which they all read.",
+      "src": [
+        "packages/viewer-calendar/src/table.ts eventRows",
+        "general: calendar program import of ICS and CSV"
+      ]
+    }
+  ],
   "related": [
     "convert/ics-to-xlsx",
     "convert/vcf-to-csv",

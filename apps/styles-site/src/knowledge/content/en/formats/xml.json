@@ -149,5 +149,15 @@
     "formats/svg",
     "formats/musicxml",
     "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Can I open an SVG or MusicXML file here?",
+      "a": "SVG opens in Code & Text with an image preview. A `.musicxml` score opens in the [Music & Scores app](apps/music) instead.",
+      "src": [
+        "apps/web/src/file-kind.ts editors code, music",
+        "apps/code/src/preview.ts previewKindFor svg"
+      ]
+    }
   ]
 }

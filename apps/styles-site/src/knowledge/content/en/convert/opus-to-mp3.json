@@ -123,5 +123,15 @@
     "convert/aac-to-mp3",
     "formats/opus",
     "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "Can I convert several voice messages into one MP3?",
+      "a": "Yes. Open the first one, press Join to add each next one after the end, then save as MP3.",
+      "src": [
+        "docs/spec/audio.md › Editor",
+        "apps/audio/src/controller.svelte.ts join"
+      ]
+    }
   ]
 }

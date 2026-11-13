@@ -90,6 +90,15 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Are the backgrounds transparent?",
+      "a": "No. Each image shows the whole page, including its paper colour, which is white unless the document sets another.",
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages (page picture on white, page colour painted)"
+      ]
+    }
+  ],
   "related": [
     "convert/docx-to-pdf",
     "convert/pdf-to-jpg",

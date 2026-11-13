@@ -105,5 +105,14 @@
     "convert/png-to-jpg",
     "formats/png",
     "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Can I add PNG pages to an existing PDF?",
+      "a": "Yes. Open the PDF, choose Pages › Insert, add the PNG files and choose where they go. You can also press the + between two page thumbnails.",
+      "src": [
+        "docs/spec/editors.md › PDF ribbon (Insert mode, + between page thumbnails)"
+      ]
+    }
   ]
 }

@@ -110,5 +110,14 @@
     "convert/webm-to-mp4",
     "formats/webm",
     "formats/gif"
+  ],
+  "faq": [
+    {
+      "q": "Does it work in every browser?",
+      "a": "Yes, in every browser that plays the WebM. Animated GIF needs no video encoder from the browser, so it is always in Save As.",
+      "src": [
+        "packages/viewer-video/src/formats.ts videoFormats gif always"
+      ]
+    }
   ]
 }

@@ -107,6 +107,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Can I export a different size than the design?",
+      "a": "Resize the design first with File › Resize design, then export. Quality only multiplies the size.",
+      "src": [
+        "packages/artboard/src/components/toolbar/TopBar.svelte 'Resize design'",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
+      ]
+    }
+  ],
   "related": [
     "convert/glad-to-jpg",
     "convert/glad-to-pdf",

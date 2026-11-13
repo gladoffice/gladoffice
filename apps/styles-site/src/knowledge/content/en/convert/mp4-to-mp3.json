@@ -129,5 +129,14 @@
     "formats/mp4",
     "formats/mp3",
     "apps/video"
+  ],
+  "faq": [
+    {
+      "q": "Does this download a video from a website?",
+      "a": "No. It works only on video files already on your device.",
+      "src": [
+        "apps/audio/src/controller.svelte.ts pickFile"
+      ]
+    }
   ]
 }

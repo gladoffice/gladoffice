@@ -117,6 +117,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "What happens if my JSON has an error?",
+      "a": "Nothing is written. The status line reads `Not saved as YAML:` followed by the parser's message, so you can find and fix the mistake.",
+      "src": [
+        "apps/code/src/strings.ts convertFailed",
+        "docs/spec/conversions.md › 5 \"A source that does not parse\""
+      ]
+    }
+  ],
   "related": [
     "convert/yaml-to-json",
     "convert/json-to-toml",

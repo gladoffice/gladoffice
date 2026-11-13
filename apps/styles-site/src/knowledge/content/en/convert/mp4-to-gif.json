@@ -121,6 +121,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Does every browser make GIFs?",
+      "a": "Yes, every browser that can play the MP4. The GIF is written by a small encoder that comes with GladOffice, not by your browser, so Animated GIF is always in Save As.",
+      "src": [
+        "packages/viewer-video/src/formats.ts videoFormats gif always",
+        "packages/viewer-video/src/gif.ts gifenc"
+      ]
+    }
+  ],
   "related": [
     "convert/mov-to-gif",
     "convert/webm-to-gif",

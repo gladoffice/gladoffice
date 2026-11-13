@@ -94,6 +94,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Does it convert EPUB books with DRM?",
+      "a": "No. Protected books are refused when you open them, with the message \"This book is protected (DRM) and cannot be opened\".",
+      "src": [
+        "packages/ebook/src/drm.ts refusal",
+        "packages/ebook/src/locales/en.ts protectedBook"
+      ]
+    }
+  ],
   "related": [
     "convert/epub-to-pdf",
     "convert/epub-to-azw3",

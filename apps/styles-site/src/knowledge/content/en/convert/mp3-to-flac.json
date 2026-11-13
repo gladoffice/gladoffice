@@ -105,6 +105,15 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Can a program tell that the FLAC came from an MP3?",
+      "a": "Often, yes. Spectrum views usually show the high frequencies the MP3 encoder cut off.",
+      "src": [
+        "general: spectral analysis of transcoded audio"
+      ]
+    }
+  ],
   "related": [
     "convert/mp3-to-wav",
     "convert/flac-to-mp3",

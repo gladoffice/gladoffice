@@ -102,6 +102,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Which encoding does the TXT file use?",
+      "a": "UTF-8 without a byte order mark, which holds every language. To save in another encoding, open the TXT in [Code & Text](apps/text) and pick one under Save with encoding.",
+      "src": [
+        "apps/docs/src/web/save-as.ts plainText",
+        "docs/spec/conversions.md › 1. Text encodings and line endings"
+      ]
+    }
+  ],
   "related": [
     "convert/docx-to-md",
     "convert/docx-to-rtf",

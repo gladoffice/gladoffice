@@ -94,5 +94,15 @@
     "formats/woff2",
     "formats/ttf",
     "formats/otf"
+  ],
+  "faq": [
+    {
+      "q": "Am I allowed to install a web font?",
+      "a": "That depends on the font's licence. Many open-source fonts allow it; some commercial web font licences do not. The Font app shows the licence text on the Info view.",
+      "src": [
+        "general: font licensing",
+        "packages/viewer-font/src/FontView.svelte vf-license"
+      ]
+    }
   ]
 }

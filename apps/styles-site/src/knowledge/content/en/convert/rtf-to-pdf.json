@@ -109,5 +109,15 @@
     "convert/odt-to-pdf",
     "convert/rtf-to-docx",
     "formats/rtf"
+  ],
+  "faq": [
+    {
+      "q": "Can I edit the text before making the PDF?",
+      "a": "Yes. The RTF opens as an editable document. Export PDF uses the current state; Save writes the RTF back if you want to keep the edits there too.",
+      "src": [
+        "docs/spec/architecture.md › The converter",
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
+    }
   ]
 }

@@ -117,5 +117,14 @@
     "convert/mp3-to-flac",
     "formats/wav",
     "formats/flac"
+  ],
+  "faq": [
+    {
+      "q": "Does the FLAC play everywhere?",
+      "a": "It plays in most music players and current browsers. Some older devices and car stereos need MP3 instead.",
+      "src": [
+        "general: FLAC player support"
+      ]
+    }
   ]
 }

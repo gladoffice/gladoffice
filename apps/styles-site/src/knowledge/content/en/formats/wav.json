@@ -149,5 +149,15 @@
     "convert/wav-to-mp3",
     "convert/wav-to-flac",
     "apps/audio"
+  ],
+  "faq": [
+    {
+      "q": "Should I choose 16-bit or 24-bit WAV?",
+      "a": "16-bit is CD quality and plays everywhere. Choose 24-bit for recordings you will still process, or when the source was 24-bit. Save As offers both as **WAV Audio, 16-bit** and **WAV Audio, 24-bit**.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24",
+        "general: bit depth and dynamic range"
+      ]
+    }
   ]
 }

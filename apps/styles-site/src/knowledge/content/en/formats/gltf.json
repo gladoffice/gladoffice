@@ -139,5 +139,15 @@
     "formats/stl",
     "convert/glb-to-obj",
     "apps/model"
+  ],
+  "faq": [
+    {
+      "q": "Why does my .gltf file not open?",
+      "a": "Its geometry is in a `.bin` file next to it, and the app opens only one file at a time. The message names the missing files. Export the model as GLB, or as glTF Embedded, in the program that made it.",
+      "src": [
+        "packages/viewer-model/src/load.ts loadGltf outside",
+        "packages/viewer-model/src/locales/en.ts errorOutside"
+      ]
+    }
   ]
 }

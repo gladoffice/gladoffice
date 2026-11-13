@@ -106,5 +106,15 @@
     "formats/txt",
     "formats/pdf",
     "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Which languages can Recognize text read?",
+      "a": "English is included, and the other interface languages download from GladOffice's own site the first time you use them.",
+      "src": [
+        "docs/spec/editors.md › PDF OCR",
+        "apps/pdf/src/locales/en.json dialogs.ocr.downloadHint"
+      ]
+    }
   ]
 }

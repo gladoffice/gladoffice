@@ -135,5 +135,14 @@
     "formats/ppt",
     "formats/key",
     "apps/slides"
+  ],
+  "faq": [
+    {
+      "q": "Does an ODP keep everything when I edit it in GladOffice?",
+      "a": "Not always. The converter turns it into PowerPoint XML for editing and back on save, and it does not yet report what did not carry over. Keep the original if the deck matters.",
+      "src": [
+        "docs/spec/architecture.md › The converter (its result has no warnings)"
+      ]
+    }
   ]
 }

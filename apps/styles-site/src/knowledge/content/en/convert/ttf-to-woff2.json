@@ -104,5 +104,14 @@
     "convert/woff2-to-ttf",
     "formats/ttf",
     "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Can I convert a TTC font collection?",
+      "a": "No. The Font app opens single fonts only and says \"Font collections are not supported.\"",
+      "src": [
+        "packages/viewer-font/src/locales/en.ts collection"
+      ]
+    }
   ]
 }

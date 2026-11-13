@@ -108,6 +108,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Is the PDF ready for a print shop?",
+      "a": "It has the page at its exact size, but no bleed or crop marks and RGB colours. Ask your print shop whether that is enough, and choose Quality 3x.",
+      "src": [
+        "packages/artboard/src/export/pdf.ts",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
+      ]
+    }
+  ],
   "related": [
     "convert/glad-to-png",
     "convert/glad-to-svg",

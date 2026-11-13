@@ -115,6 +115,15 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Can I make the Document app open Markdown files every time?",
+      "a": "Yes. Your choice under File › Open with is remembered for Markdown files on this device.",
+      "src": [
+        "docs/spec/shell.md › New and Open with (remembers the choice for the format)"
+      ]
+    }
+  ],
   "related": [
     "convert/md-to-docx",
     "convert/html-to-pdf",

@@ -105,6 +105,20 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Can I convert M4A in Firefox?",
+      "a": "Yes. Converting from M4A only needs the browser to decode it, which current browsers do for AAC. Only saving as M4A needs an AAC encoder, which Firefox lacks.",
+      "src": [
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode",
+        "apps/audio/src/formats.ts availableFormats",
+        "docs/spec/music.md › M4A (AAC)",
+        "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes",
+        "general: AAC decoding in browsers, MDN media codec guide"
+      ]
+    }
+  ],
   "related": [
     "convert/m4a-to-mp3",
     "convert/wav-to-m4a",

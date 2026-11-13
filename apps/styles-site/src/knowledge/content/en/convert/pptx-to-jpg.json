@@ -95,5 +95,15 @@
     "convert/jpg-to-pdf",
     "formats/jpg",
     "formats/pptx"
+  ],
+  "faq": [
+    {
+      "q": "Can I choose the JPG quality?",
+      "a": "Not yet. The quality is fixed at 0.92. The Quality setting in the dialog sets the image size, 1x to 3x.",
+      "src": [
+        "packages/artboard/src/export/rasterize.ts quality",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
+      ]
+    }
   ]
 }

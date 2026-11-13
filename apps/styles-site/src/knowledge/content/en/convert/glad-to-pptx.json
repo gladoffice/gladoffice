@@ -127,6 +127,15 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Can I start a new deck as PPTX instead?",
+      "a": "Yes. The address `gladoffice.com/new/pptx` starts a new deck whose first save is a `.pptx`.",
+      "src": [
+        "docs/spec/shell.md › New links (Format aliases choose the first save)"
+      ]
+    }
+  ],
   "related": [
     "convert/ppsx-to-pptx",
     "convert/pptx-to-pdf",

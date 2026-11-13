@@ -107,6 +107,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Which HTML export should I choose?",
+      "a": "Take **HTML (single file)** to email or upload one file. Take **HTML (website folder .zip)** to put the page on a web server, where the browser can cache the style sheets and images.",
+      "src": [
+        "packages/docs-core/src/i18n/app/en.ts appExportHtmlSingle, appExportHtmlFolder",
+        "apps/docs/src/renderer/html-export.ts htmlExportFiles"
+      ]
+    }
+  ],
   "related": [
     "convert/html-to-docx",
     "convert/docx-to-md",

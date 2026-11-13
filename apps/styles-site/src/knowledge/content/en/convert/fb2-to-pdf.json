@@ -105,6 +105,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Does Cyrillic text come out right?",
+      "a": "Yes. The FB2's code page, such as windows-1251, is read from its first line, and the PDF is set in Carlito, which has Cyrillic letters.",
+      "src": [
+        "packages/ebook/src/vendor/foliate-js/fb2.js encoding",
+        "general: Carlito character coverage"
+      ]
+    }
+  ],
   "related": [
     "convert/fb2-to-epub",
     "convert/epub-to-pdf",

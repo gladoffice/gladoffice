@@ -107,5 +107,14 @@
     "convert/obj-to-glb",
     "formats/obj",
     "formats/stl"
+  ],
+  "faq": [
+    {
+      "q": "Does the app repair holes in the mesh?",
+      "a": "No. It converts the mesh as it is. Your slicer reports open edges and can usually repair them.",
+      "src": [
+        "packages/viewer-model/src/save.ts saveModel (no repair)"
+      ]
+    }
   ]
 }

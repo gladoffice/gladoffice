@@ -102,6 +102,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Can I convert a page straight from a website?",
+      "a": "No. Save the page from your browser as an HTML file first, then open that file in Code & Text. GladOffice does not fetch pages from the internet.",
+      "src": [
+        "AGENTS.md › No third-party requests at runtime",
+        "docs/spec/editors.md › Code & Text"
+      ]
+    }
+  ],
   "related": [
     "convert/docx-to-html",
     "convert/md-to-docx",

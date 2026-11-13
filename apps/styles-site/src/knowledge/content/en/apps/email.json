@@ -165,5 +165,14 @@
     "convert/msg-to-eml",
     "convert/eml-to-pdf",
     "apps/calendar"
+  ],
+  "faq": [
+    {
+      "q": "Does it open a whole mailbox (.mbox or .pst)?",
+      "a": "No. The Email app opens one message per file: `.eml` and `.msg`.",
+      "src": [
+        "apps/web/src/file-kind.ts email"
+      ]
+    }
   ]
 }
