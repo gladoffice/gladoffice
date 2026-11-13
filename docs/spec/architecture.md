@@ -676,8 +676,11 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
     frames' `<base target>` has no address). The CSP allows no form submissions (`form-action 'none'`) and no code made
     from strings (no `'unsafe-eval'`): zod, which probes for `new Function` before it
     compiles its object parsers, runs `jitless` in the shell and the editor frame, set
-    before anything else loads (`apps/web/src/zod-jitless.ts`;
-    `apps/web/tests/zod-jitless.test.ts`: `zod parses without making code from strings`). It is a header
+    before anything else loads except the Trusted Types default policy and the
+    connect-src meta (Connections narrowed at startup), which come first and never reach
+    zod (`apps/web/src/zod-jitless.ts`;
+    `apps/web/tests/zod-jitless.test.ts`: `zod parses without making code from strings`,
+    `the shell and the editor frame set it before anything but the Trusted Types policy and connect-meta`). It is a header
     only: the desktop app loads the same `dist/` under its own CSP, and a second policy
     in a `<meta>` tag would also apply there and block its IPC.
     `frame-src` allows `https:` for embeds the user added and previews
