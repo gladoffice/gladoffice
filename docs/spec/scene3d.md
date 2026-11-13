@@ -77,7 +77,10 @@ what it needs:
   after Audio (`laterCards`); New links; a tile icon (lucide `box`); the build's
   first-open budget (Budgets below).
 - **Save As and Export:** Save writes GLB. Export: GLB, OBJ, STL (the writers of `./io`,
-  each loaded on use) and Image (Render below).
+  each loaded on use) and Image (Render below). Save As offers GLB, OBJ and STL; OBJ and
+  STL are exports (`export: true`, [shell.md](shell.md), Save as type): the shell writes a
+  copy and the tab keeps its scene, name, format and undo history (usability review,
+  2026-11-13: a Save As to OBJ used to replace the scene with the flattened file).
 
 ## The view (`./view`)
 
@@ -645,6 +648,7 @@ Acceptance (`apps/scene3d/tests/`):
 - `a gizmo drag is one undo step`
 - `keys choose tools, delete, duplicate, undo and redo`
 - `a new scene saves as GLB and opens again with the same tree`
+- `Save As OBJ or STL writes a copy and the tab keeps its GLB scene`
 - `every string has a key in every language`
 
 E2E (`e2e/web/scene3d.spec.ts`): `a new 3D scene gets a cube and a light, saves as GLB
