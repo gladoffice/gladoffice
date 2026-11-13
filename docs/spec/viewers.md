@@ -430,7 +430,10 @@ viewer`.
 Opens ttf, otf, woff and woff2. Parsing is our own small sfnt reader (tables `name`,
 `head`, `maxp`, `cmap` formats 4 and 12, and `fvar`: what Info shows); glyphs are drawn
 by the browser with the file loaded as a `FontFace`. WOFF is unwrapped with the browser's
-`DecompressionStream`. WOFF2 is decoded with the repository's own decoder
+`DecompressionStream`, each table into its stated length and stopped past it, at most
+256 MB of tables in all (security review 2026-11-13: a 500 KB table inflated to 512 MB
+before its length was compared; acceptance `a WOFF table that inflates past its stated
+length is refused without holding it`). WOFF2 is decoded with the repository's own decoder
 (`@gladoffice/fonts/woff2`, with the PDF writers' fontkit), loaded with the first WOFF2;
 it reads no `hmtx` transform and no collections. WOFF2 is written by our own writer
 (`woff2-write.ts`: the null transform for every table) and Brotli compressor
