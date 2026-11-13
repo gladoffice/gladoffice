@@ -66,7 +66,9 @@
       input.value = String(shown)
       return
     }
-    if (clamp(v) !== value) onChange(clamp(v), false)
+    // typed: within the limits only, not rounded to the drag step (0.25 m stays 0.25)
+    const typed = Math.min(max, Math.max(min, integer ? Math.round(v) : v))
+    if (typed !== value) onChange(typed, false)
   }
 </script>
 

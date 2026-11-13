@@ -621,7 +621,9 @@ two panels become drawers opened from the toolbar.
 - **Properties:** for the selection: name; Transform (position, rotation, scale; number
   fields that accept dragging; X, Y and Z share one row, shown to two decimals for metres
   and the scale and one for degrees, without spin buttons, so every value is readable;
-  the value keeps its full precision until the field is edited); Object (a primitive's sizes, or a recipe's parameters as
+  the value keeps its full precision until the field is edited, and a typed value is kept
+  as typed, only held within the field's limits: a drag and a slider move by the step, typing
+  does not round to it); Object (a primitive's sizes, or a recipe's parameters as
   sliders with number fields, from `min`, `max` and `step`); Material (colour, metalness,
   roughness, emissive colour and strength, opacity, double-sided, image); Light
   (colour, intensity, range, angle, softness; casts shadows); Camera (kind, field of view
@@ -646,6 +648,7 @@ Acceptance (`apps/scene3d/tests/`):
 
 - `adding a cube from the toolbar selects it and is one undo step`
 - `Properties shows every X, Y and Z value whole`
+- `a typed number keeps its full precision within the limits`
 - `adding an object frames it as Frame selection does, and undo leaves the view`
 - `the outliner lists the scene and renames, hides, reorders and reparents through operations`
 - `the properties panel edits transform, sizes and material as operations`

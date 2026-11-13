@@ -73,6 +73,19 @@ function key(
   ;(options.target ?? editor()).dispatchEvent(event)
   return event
 }
+const field = (section: string, label: string, nth = 0) => {
+  const box = [...host.querySelectorAll('section')].find(
+    (s) => s.querySelector('h3')?.textContent === section,
+  )!
+  const scrub = [...box.querySelectorAll('label')].filter((l) => l.textContent?.trim() === label)[
+    nth
+  ]!
+  return document.getElementById(scrub.htmlFor) as HTMLInputElement
+}
+function change(input: HTMLInputElement, value: string) {
+  input.value = value
+  input.dispatchEvent(new Event('change', { bubbles: true }))
+}
 const three = () => [
   node('a', 'primitive', { name: 'A', shape: 'box' }),
   node('b', 'primitive', { name: 'B', shape: 'box' }),
@@ -163,5 +176,31 @@ describe('3D editor usability', () => {
     menuItem('Delete')!.click()
     await settle()
     expect(doc.describe().map((n) => n.id)).toEqual(['a', 'c'])
+  })
+
+  it('a typed number keeps its full precision within the limits', async () => {
+    await open([
+      node('a', 'primitive', {
+        name: 'Box',
+        shape: 'box',
+        params: { width: 1, height: 1, depth: 1 },
+        material: { color: '#cccccc', metalness: 0, roughness: 0.5 },
+      }),
+    ])
+    row('a').click()
+    flushSync()
+    change(field('Transform', 'X'), '0.25')
+    await settle()
+    expect(doc.log.at(-1)!.ops).toEqual([{ op: 'transform', id: 'a', position: [0.25, 0, 0] }])
+    change(field('Transform', 'X'), '1.234')
+    await settle()
+    expect(doc.describe()[0]!.position[0]).toBe(1.234)
+    change(field('Transform', 'Y', 1), '22.5')
+    await settle()
+    expect(doc.describe()[0]!.rotation[1]).toBe(22.5)
+    // the limits still hold: metalness is 0 to 1
+    change(field('Material', 'Metalness'), '1.5')
+    await settle()
+    expect(doc.describe()[0]!.material!.metalness).toBe(1)
   })
 })
