@@ -121,7 +121,11 @@
       }
       const picture = file.type.startsWith('image/') || isSvgFile(file)
       // a Lottie animation becomes an animated SVG picture (docs/spec/svg-editor.md, Lottie)
-      if (!picture && !isJsonFile(file)) continue
+      if (!picture && !isJsonFile(file)) {
+        // a file of a kind the panel does not take (an .avi, a document) says so
+        toast(t('Could not import {name}', { name: file.name }))
+        continue
+      }
       try {
         const placed = picture ? await importImageFile(file) : await importLottieFile(file)
         if (!placed) continue

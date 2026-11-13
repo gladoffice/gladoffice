@@ -830,7 +830,12 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   the source's length (cut at the scene's end; when the scene is shorter than a video
   dropped on an empty scene, the scene takes the video's length, up to the limit). An
   audio file dropped on the timeline's audio rows is an audio clip (section 3), on the
-  canvas an audio element.
+  canvas an audio element. A video file the browser cannot read is refused with "Could
+  not import {name}" (in every kind: it would only be a grey box), and so is a file of a
+  kind Uploads does not take (an `.avi`, a document), instead of being skipped silently
+  (`media/import.test.ts` `a video file that cannot be decoded is not a video`,
+  `components/panels/UploadsPanel.test.ts` `an unsupported file says it could not be
+  imported`).
 - **Timeline.** A media element's time bar shows the source's length as a lighter
   extent behind it and, for video, thumbnails of frames along the bar (decoded lazily,
   at most one per 80 px, cached). Dragging the bar's left edge moves `time.start` and
