@@ -17,6 +17,7 @@
   import { isJsonFile, isSvgFile } from '../../media/artwork'
   import type { CanvasElement } from '../../types'
   import { pageHeight } from '../../utils/pages'
+  import { resolveKind } from '../../export/html/kind'
   import { setRenderBridge } from './bridge'
   import { providePrompts } from './prompts'
   import { provideEmbedLive } from '../../embed/preview.svelte'
@@ -200,12 +201,22 @@
 
   // fit whenever another document, page or document size comes up. Only these values: the
   // doc object is new after every edit, and a page that grows or shrinks as it is edited (a
-  // hugging website page) keeps its zoom and scroll, so no edit moves the canvas
-  const fitKey = $derived(`${editor.doc.id} ${editor.doc.width} ${editor.doc.height} ${page?.id}`)
+  // hugging website page) keeps its zoom and scroll, so no edit moves the canvas. Another
+  // slide of the same deck keeps the deck's view (a fit, or the zoom; editor.showPage)
+  const docKey = $derived(`${editor.doc.id} ${editor.doc.width} ${editor.doc.height}`)
+  const pageKey = $derived(page?.id)
+  let shownDocKey = ''
   $effect(() => {
-    void fitKey
-    // a preview width keeps its own fit (the stored height is the desktop's)
-    untrack(() => !preview.active && editor.fit())
+    const doc = docKey
+    void pageKey
+    untrack(() => {
+      const sameDeck = doc === shownDocKey && resolveKind(editor.doc) === 'deck'
+      shownDocKey = doc
+      // a preview width keeps its own fit (the stored height is the desktop's)
+      if (preview.active) return
+      if (sameDeck) editor.showPage()
+      else editor.fit()
+    })
   })
 
   // another document opens at its own width; a preview width keeps the page centred

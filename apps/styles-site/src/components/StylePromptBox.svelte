@@ -66,8 +66,8 @@
     'social',
     'card',
     'video',
-    'designmd',
     'picture',
+    'designmd',
   ]
   const FONT_SOURCES: FontSource[] = ['gladoffice', 'google', 'download']
   let ready = $state(false)

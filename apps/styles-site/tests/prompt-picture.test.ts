@@ -12,7 +12,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-it('Picture is last and hides page controls while composing, copying and restoring an image prompt', async () => {
+it('Picture comes before DESIGN.md and hides page controls while composing, copying and restoring an image prompt', async () => {
   const data = promptData('memphis', 'en')
   vi.stubGlobal(
     'fetch',
@@ -81,10 +81,10 @@ it('Picture is last and hides page controls while composing, copying and restori
     'social',
     'card',
     'video',
-    'designmd',
     'picture',
+    'designmd',
   ])
-  expect(kind.options[kind.options.length - 1]!.textContent).toBe('Image')
+  expect(kind.options[kind.options.length - 2]!.textContent).toBe('Image')
   // the controls appear once the page's prompt carries its guide
   expect(await screen.findByRole('combobox', { name: en.promptFonts })).toBeTruthy()
   await fireEvent.change(kind, { target: { value: 'picture' } })

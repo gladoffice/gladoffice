@@ -97,7 +97,7 @@ export default {
   promptLanguage: 'プロンプトの言語',
   promptMadeFor: '用途',
   promptAny: '指定なし',
-  promptKindDeck: 'スライド',
+  promptKindDeck: 'プレゼンテーション',
   promptKindSite: 'Webサイト',
   promptKindPoster: 'ポスター',
   promptKindDoc: 'ドキュメント',

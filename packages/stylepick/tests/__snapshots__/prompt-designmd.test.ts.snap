@@ -198,12 +198,12 @@ Breakpoints:
 - 1024 to 1279 px: 12 columns and the full navigation bar.
 - 1280 px and wider: the content stays at 1200 px; only the space around it grows.
 
-## Pictures
+## Images
 
 - Photo treatment: Risograph.
 - Frames: Square (square corners).
 
-Picture prompt for an image model; replace {subject} with what the picture shows:
+Image prompt for an image model; replace {subject} with what the image shows:
 
 \`Risograph print of {subject} in three fluorescent spot inks (fluorescent pink, medium blue, yellow), grainy texture, slight misregistration between layers, overprinting where inks overlap to create new hues, flat shapes. No text, no logos, no people, no faces.\`
 
@@ -393,12 +393,12 @@ Breakpoints:
 - 1024 to 1279 px: 12 columns and the full navigation bar.
 - 1280 px and wider: the content stays at 1200 px; only the space around it grows.
 
-## Pictures
+## Images
 
 - Photo treatment: Pastel.
 - Frames: Very soft (corners rounded 16 % of the short side, soft shadow).
 
-Picture prompt for an image model; replace {subject} with what the picture shows:
+Image prompt for an image model; replace {subject} with what the image shows:
 
 \`Soft 3D render of {subject} with rounded inflated forms, matte clay-like materials, pastel colours, soft global illumination and gentle ambient occlusion, toy-like charm, seamless pale background. No text, no logos, no people, no faces.\`
 
@@ -586,12 +586,12 @@ Breakpoints:
 - 1024 to 1279 px: 12 columns and the full navigation bar.
 - 1280 px and wider: the content stays at 1200 px; only the space around it grows.
 
-## Pictures
+## Images
 
 - Photo treatment: Soft black and white.
 - Frames: Square (square corners).
 
-Picture prompt for an image model; replace {subject} with what the picture shows:
+Image prompt for an image model; replace {subject} with what the image shows:
 
 \`Swiss International Style composition of {subject}: strict grid, asymmetric balance, black-and-white photography cut into geometric blocks, one red accent block, cool restraint, flat surfaces. No text, no letters, no logos, no people, no faces.\`
 
@@ -779,12 +779,12 @@ Breakpoints:
 - 1024 to 1279 px: 12 columns and the full navigation bar.
 - 1280 px and wider: the content stays at 1040 px; only the space around it grows.
 
-## Pictures
+## Images
 
 - Photo treatment: Photocopy.
 - Frames: Paper (corners rounded 1 % of the short side, soft shadow).
 
-Picture prompt for an image model; replace {subject} with what the picture shows:
+Image prompt for an image model; replace {subject} with what the image shows:
 
 \`Photocopied zine page showing {subject}: high-contrast black-and-white toner texture, speckles and streaks, cut-and-paste edges at slight angles, cheap white paper. No readable text, no logos, no people, no faces.\`
 

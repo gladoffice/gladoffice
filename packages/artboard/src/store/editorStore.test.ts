@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (MIT, same author as GladOffice); see NOTICE.
 import { beforeEach, describe, expect, it } from 'vitest'
-import { editor, findElement } from './editorStore.svelte'
+import { editor, findElement, FIT_TIGHT_MARGIN } from './editorStore.svelte'
 import { createDocument, createShape, createText } from '../utils/factory'
 import type { GroupElement, ShapeElement, TextElement } from '../types'
 import { styleText } from '../components/toolbar/textStyle'
@@ -47,6 +47,90 @@ describe('fit', () => {
     expect(store().isFitted()).toBe(false)
   })
 
+  it('a fit asked before the canvas has a size waits for it', () => {
+    // a restored tab mounts hidden: the canvas measures 0 × 0
+    store().viewportSize = { width: 0, height: 0 }
+    store().fit('width')
+    expect(store().isFitted()).toBe(true)
+    expect(store().fitMode).toBe('width')
+    // the canvas shows: the resize fits with the pending kind of fit
+    store().viewportSize = { width: 1112, height: 600 }
+    if (store().isFitted()) store().fit(store().fitMode)
+    expect(store().zoom).toBeCloseTo(1)
+    expect(store().pan).toEqual({ x: 56, y: 56 })
+    expect(store().isFitted()).toBe(true)
+    // a zoom before the canvas has a size drops the pending fit
+    store().viewportSize = { width: 0, height: 0 }
+    store().fit()
+    store().zoomTo(2)
+    expect(store().isFitted()).toBe(false)
+  })
+
+  it('slides fit width & height; a design keeps the fit it comes up with', () => {
+    // a long slide in a wide, short canvas: Slides show all of it
+    const deck = createDocument({ width: 1000, height: 3000 })
+    deck.kind = 'deck'
+    store().loadDoc(deck)
+    store().viewportSize = { width: 1112, height: 600 }
+    store().fit()
+    expect(store().zoom).toBeCloseTo((600 - 2 * 19) / 3000)
+    expect(store().fitMode).toBe('page')
+    expect(store().pan.x).toBeCloseTo((1112 - 1000 * store().zoom) / 2)
+    expect(store().pan.y).toBeCloseTo(19)
+    // the same page as a design fits its width, from the top
+    store().loadDoc(createDocument({ width: 1000, height: 3000 }))
+    store().fit()
+    expect(store().zoom).toBeCloseTo(1)
+    expect(store().fitMode).toBe('auto')
+  })
+
+  it('fit width & height keeps a third of the margin along the limiting axis', () => {
+    // a wide canvas: the slide's height limits, so the top and bottom margin is tight
+    store().loadDoc(createDocument({ width: 1600, height: 900 }))
+    store().viewportSize = { width: 2000, height: 700 }
+    store().fit('page')
+    expect(FIT_TIGHT_MARGIN).toBe(19)
+    expect(store().pan.y).toBeCloseTo(19)
+    expect(store().pan.x).toBeGreaterThan(56)
+    // a tall canvas: the width limits, so the left and right margin is tight
+    store().viewportSize = { width: 700, height: 2000 }
+    store().fit('page')
+    expect(store().pan.x).toBeCloseTo(19)
+    expect(store().pan.y).toBeGreaterThan(56)
+    // a canvas of nearly the page's shape: the full margin across binds first
+    store().viewportSize = { width: 1712, height: 1000 }
+    store().fit('page')
+    expect(store().zoom).toBeCloseTo(1)
+    expect(store().pan).toEqual({ x: 56, y: 50 })
+  })
+
+  it('another slide keeps the deck zoom: a fit stays a fit, else centred or from the top left', () => {
+    const deck = createDocument({ width: 1600, height: 900 })
+    deck.kind = 'deck'
+    store().loadDoc(deck)
+    store().addPage()
+    store().viewportSize = { width: 1200, height: 800 }
+    store().fit()
+    const fitted = store().zoom
+    store().setPageIndex(0)
+    store().showPage()
+    expect(store().zoom).toBe(fitted)
+    expect(store().isFitted()).toBe(true)
+    // zoomed out and panned: the zoom stays, the next slide is centred (no pan memory)
+    store().zoomTo(0.4)
+    store().pan = { x: 3, y: 4 }
+    store().setPageIndex(1)
+    store().showPage()
+    expect(store().zoom).toBe(0.4)
+    expect(store().pan).toEqual({ x: (1200 - 640) / 2, y: (800 - 360) / 2 })
+    // zoomed in past the canvas: the next slide shows from its top left
+    store().zoomTo(2)
+    store().setPageIndex(0)
+    store().showPage()
+    expect(store().zoom).toBe(2)
+    expect(store().pan).toEqual({ x: 56, y: 56 })
+  })
+
   it('fit width fills the canvas width from the top of the page', () => {
     store().loadDoc(createDocument({ width: 1000, height: 3000 }))
     store().viewportSize = { width: 1112, height: 600 }
@@ -70,25 +154,26 @@ describe('fit', () => {
     store().fit()
     // 24 px on each side, as the preview stage draws it: (308 - 48) / 1080
     expect(store().zoom).toBeCloseTo(260 / 1080)
-    // a design keeps its 56 px
+    // a design keeps the page fit's margins: the tight one along the height that limits it
     store().loadDoc(createDocument({ width: 1920, height: 1080 }))
     store().fit('page')
-    expect(store().zoom).toBeCloseTo(196 / 1080)
+    expect(store().zoom).toBeCloseTo((308 - 2 * FIT_TIGHT_MARGIN) / 1080)
   })
 
   it('fit page keeps the whole page in view', () => {
     store().loadDoc(createDocument({ width: 1000, height: 800 }))
     store().viewportSize = { width: 1712, height: 1112 }
     store().fit('page')
-    // the height binds: 1112 - 112 = 1000 for 800 px
-    expect(store().zoom).toBeCloseTo(1.25)
-    expect(store().pan).toEqual({ x: (1712 - 1250) / 2, y: 56 })
+    // the height binds and keeps the tight margin: 1112 - 2 × 19 = 1074 for 800 px
+    expect(store().zoom).toBeCloseTo(1074 / 800)
+    expect(store().pan.x).toBeCloseTo((1712 - 1000 * store().zoom) / 2)
+    expect(store().pan.y).toBeCloseTo(19)
     expect(store().isFitted()).toBe(true)
     // a long page: Fit width & height shows all of it; the fit a page comes up with fits
     // its width
     store().loadDoc(createDocument({ width: 1000, height: 4000 }))
     store().fit('page')
-    expect(store().zoom).toBeCloseTo(1000 / 4000)
+    expect(store().zoom).toBeCloseTo(1074 / 4000)
     store().fit()
     expect(store().zoom).toBeCloseTo(1.6)
     // a video in a wide, short canvas (its frame above the timeline) shows all of it
@@ -97,9 +182,14 @@ describe('fit', () => {
     store().fit()
     // with the preview stage's 24 px margin
     expect(store().zoom).toBeCloseTo((352 - 48) / 1080)
-    // every other kind keeps the long-page rule there: a landscape design, a deck and a
-    // website page fit their width, from the top
-    for (const kind of [undefined, 'design', 'deck', 'site'] as const) {
+    // a deck always shows its whole slide, with the tight margin along the limiting height
+    store().loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' })
+    store().viewportSize = { width: 1072, height: 352 }
+    store().fit()
+    expect(store().zoom).toBeCloseTo((352 - 2 * FIT_TIGHT_MARGIN) / 1080)
+    // every other kind keeps the long-page rule there: a landscape design and a website
+    // page fit their width, from the top
+    for (const kind of [undefined, 'design', 'site'] as const) {
       store().loadDoc({ ...createDocument({ width: 1920, height: 1080 }), ...(kind && { kind }) })
       store().viewportSize = { width: 1072, height: 352 }
       store().fit()
@@ -331,12 +421,19 @@ describe('alignment & ordering', () => {
     const group: GroupElement = {
       ...createShape({ id: 'frame', width: 400, height: 400 }),
       type: 'group',
-      autoLayout: { direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' },
+      autoLayout: {
+        direction: 'column',
+        gap: 0,
+        padding: { t: 0, r: 0, b: 0, l: 0 },
+        align: 'start',
+        justify: 'start',
+      },
       children: [out('ground'), flow('a'), flow('b'), out('deco'), flow('c')],
     } as unknown as GroupElement
     group.children[2]!.responsive = { phone: { order: 9 } }
     store().addElements([group])
-    const order = () => (findElement(store().doc.pages[0], 'frame') as GroupElement).children.map((e) => e.id)
+    const order = () =>
+      (findElement(store().doc.pages[0], 'frame') as GroupElement).children.map((e) => e.id)
     // an in-flow child goes past the out-of-flow ones; its flow siblings keep their side of it
     store().reorderElements(['a'], 'front')
     expect(order()).toEqual(['ground', 'deco', 'a', 'b', 'c'])
@@ -354,10 +451,17 @@ describe('alignment & ordering', () => {
     expect(kids.find((e) => e.id === 'b')!.responsive?.phone?.order).toBe(9)
     expect(kids.find((e) => e.id === 'c')!.responsive?.phone?.order).toBeTypeOf('number')
     // a free group's children reorder among themselves
-    const free = { ...group, id: 'free', autoLayout: undefined, children: [flow('x'), flow('y')] } as GroupElement
+    const free = {
+      ...group,
+      id: 'free',
+      autoLayout: undefined,
+      children: [flow('x'), flow('y')],
+    } as GroupElement
     store().addElements([free])
     store().reorderElements(['x'], 'front')
-    expect((findElement(store().doc.pages[0], 'free') as GroupElement).children.map((e) => e.id)).toEqual(['y', 'x'])
+    expect(
+      (findElement(store().doc.pages[0], 'free') as GroupElement).children.map((e) => e.id),
+    ).toEqual(['y', 'x'])
   })
 
   it('setElementOrder applies an explicit order', () => {
@@ -612,7 +716,16 @@ describe('auto layout', () => {
     const doc = createDocument({ width: 1440, height: 900 })
     doc.kind = 'site'
     const say = (id: string, x: number, text: string) =>
-      createText({ id, x, y: 0, width: 200, height: 40, text, autoHeight: false, layout: { width: 'fixed', height: 'fixed' } })
+      createText({
+        id,
+        x,
+        y: 0,
+        width: 200,
+        height: 40,
+        text,
+        autoHeight: false,
+        layout: { width: 'fixed', height: 'fixed' },
+      })
     // a row laid out right to left: its first child at the right edge
     const row: GroupElement = {
       id: 'row',
@@ -624,13 +737,25 @@ describe('auto layout', () => {
       rotation: 0,
       opacity: 1,
       children: [say('a', 1240, 'مرحبا بكم في موقعنا'), say('b', 1030, 'نحن نخبز الخبز كل صباح')],
-      autoLayout: { direction: 'row', gap: 10, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' },
+      autoLayout: {
+        direction: 'row',
+        gap: 10,
+        padding: { t: 0, r: 0, b: 0, l: 0 },
+        align: 'start',
+        justify: 'start',
+      },
       layout: { width: 'fill', height: 'hug' },
     }
     doc.pages[0] = {
       ...doc.pages[0]!,
       height: 900,
-      autoLayout: { direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' },
+      autoLayout: {
+        direction: 'column',
+        gap: 0,
+        padding: { t: 0, r: 0, b: 0, l: 0 },
+        align: 'start',
+        justify: 'start',
+      },
       elements: [row],
     }
     store().loadDoc(doc)
@@ -645,12 +770,31 @@ describe('auto layout', () => {
   it('an edit on a page not on show lays that page out too: a section added at the end grows it', () => {
     const doc = createDocument({ width: 1440, height: 900 })
     doc.kind = 'site'
-    const column = { direction: 'column' as const, gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start' as const, justify: 'start' as const }
+    const column = {
+      direction: 'column' as const,
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+      align: 'start' as const,
+      justify: 'start' as const,
+    }
     const band = (id: string, y: number): ShapeElement =>
-      createShape({ id, x: 0, y, width: 1440, height: 400, layout: { width: 'fill', height: 'fixed' } })
+      createShape({
+        id,
+        x: 0,
+        y,
+        width: 1440,
+        height: 400,
+        layout: { width: 'fill', height: 'fixed' },
+      })
     doc.pages = [
       { ...doc.pages[0]!, id: 'p1', height: 400, autoLayout: column, elements: [band('a', 0)] },
-      { ...doc.pages[0]!, id: 'p2', height: 800, autoLayout: column, elements: [band('b', 0), band('c', 400)] },
+      {
+        ...doc.pages[0]!,
+        id: 'p2',
+        height: 800,
+        autoLayout: column,
+        elements: [band('b', 0), band('c', 400)],
+      },
     ]
     store().loadDoc(doc)
     const first = store().doc.pages[0]

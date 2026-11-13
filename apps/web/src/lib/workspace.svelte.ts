@@ -600,9 +600,14 @@ export async function saveTab(
     // Image, Audio and Music keep their document: another format is written as a copy,
     // unless the tab has no file of its own yet (docs/spec/shell.md, Save as type)
     const keeps = changedFormat && KEEPS_DOCUMENT.has(tab.kind)
+    // a tab seeded with a file it never saved (a library piece, a template, a duplicate)
+    // has nothing to keep yet
+    const copy = viewer || target?.export || (keeps && tab.file && !tab.saveAsFirst)
+    // a copy is stored under its own id, never over the tab's file (docs/spec/shell.md)
+    const written = copy ? { ...file, id: crypto.randomUUID() } : file
     const saved = await saveWithUserGesture(
       // a tab the user named saves under its name (docs/spec/shell.md, Tabs › Names)
-      tab.renamed ? { ...file, name: fileNameFor(tab.title, file.name, tab.named) } : file,
+      tab.renamed ? { ...written, name: fileNameFor(tab.title, file.name, tab.named) } : written,
       {
         saveAs: saveAs || tab.saveAsFirst || !!changedFormat,
         ...(target ? { extensions: target.extensions } : {}),
@@ -611,7 +616,7 @@ export async function saveTab(
       },
       options.signal,
     )
-    if (viewer || target?.export || (keeps && tab.file)) {
+    if (copy) {
       // the converted file is written like a cross-format Save As, and the tab stays on
       // the file it opened (a viewer's; an export format's, such as an icon too small to
       // hold the picture: docs/spec/picture-editor.md, ICO out; a media editor's copy)
@@ -976,6 +981,8 @@ export async function duplicateTab(tab: Tab): Promise<Tab | undefined> {
   copy.named = tab.named
   copy.renamed = true
   copy.dirty = true
+  // never saved: its first save asks where and, in another format, makes the file its own
+  copy.saveAsFirst = true
   copy.fromFile = tab.fromFile
   copy.docKind = tab.docKind
   copy.openedAs = undefined

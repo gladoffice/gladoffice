@@ -98,7 +98,7 @@ export default {
   promptLanguage: 'Jazyk promptu',
   promptMadeFor: 'Určeno pro',
   promptAny: 'Cokoli',
-  promptKindDeck: 'Prezentace snímků',
+  promptKindDeck: 'Prezentace',
   promptKindSite: 'Web',
   promptKindPoster: 'Plakát',
   promptKindDoc: 'Dokument',

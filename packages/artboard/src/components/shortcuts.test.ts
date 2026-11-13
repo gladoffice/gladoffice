@@ -244,8 +244,8 @@ describe('zoom shortcuts (docs/spec/editors.md, Status bar zoom group)', () => {
     design()
     expect(keyOn(document.body, '0', { ctrlKey: true, code: 'Digit0' })).toBe(true)
     expect(editor.fitMode).toBe('page')
-    // all of the long page, not just its width
-    expect(editor.zoom).toBeCloseTo(800 / 3000)
+    // all of the long page, not just its width (the tight margin above and below)
+    expect(editor.zoom).toBeCloseTo((912 - 2 * 19) / 3000)
     expect(editor.isFitted()).toBe(true)
   })
 

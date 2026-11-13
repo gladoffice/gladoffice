@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The stars on the style cards and the style page (docs/spec/styles-site.md, Favourites).
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
 import { STYLE_FAVOURITES_KEY } from '../../../packages/ui/src/style-favourites'
 import { startStars } from '../src/lib/stars'
@@ -47,4 +49,23 @@ it('stars show and toggle the shared favourites, and follow changes from other t
   await new Promise((r) => setTimeout(r, 0))
   expect(get('bauhaus').hidden).toBe(false)
   expect(get('bauhaus').getAttribute('aria-pressed')).toBe('false')
+})
+
+it('the card star has no round background and draws its own edge and halo on any picture', () => {
+  const css = readFileSync(join(__dirname, '../src/styles/site.css'), 'utf8')
+  const rule = (selector: string) => {
+    const start = css.indexOf(`\n${selector} {`)
+    expect(start).toBeGreaterThan(-1)
+    return css.slice(start, css.indexOf('}', start))
+  }
+  const base = rule('.fav-btn')
+  expect(base).not.toMatch(/background:(?!\s*(?:transparent|none))/)
+  expect(base).not.toMatch(/box-shadow/)
+  expect(css).not.toMatch(/\.fav-btn:hover\s*\{[^}]*background:\s*var/)
+  const onPicture = rule('.style-cards > li > .fav-btn svg')
+  expect(onPicture).toContain('var(--on-picture-edge)')
+  expect(onPicture).toContain('var(--on-picture-halo)')
+  const tokens = readFileSync(join(__dirname, '../../../packages/ui/src/tokens.css'), 'utf8')
+  expect(tokens).toMatch(/--on-picture-edge:/)
+  expect(tokens).toMatch(/--on-picture-halo:/)
 })

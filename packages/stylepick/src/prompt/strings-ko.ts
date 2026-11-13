@@ -3,7 +3,7 @@
 import type { PageKind, PromptStrings } from './style-prompt'
 
 const KIND_KO: Record<PageKind, string> = {
-  deck: '슬라이드 자료',
+  deck: '프레젠테이션',
   poster: '포스터',
   site: '웹사이트',
   doc: '문서',
