@@ -117,14 +117,6 @@
   ],
   "faq": [
     {
-      "q": "Why does my JSON show \"This JSON is not a table\"?",
-      "a": "The Spreadsheet app needs a list of records. A single object, a list of plain values, or an object with several lists and no `rows` list cannot become one sheet.",
-      "src": [
-        "apps/sheets/src/shared/json-table.ts tableList",
-        "apps/sheets/src/renderer/i18n/app/en.ts appJsonNotTable"
-      ]
-    },
-    {
       "q": "Can I edit the data and save it back as JSON?",
       "a": "Yes. While the tab shows the `.json` file as a sheet, Save writes it as JSON again: an array of objects keyed by the first row.",
       "src": [
@@ -139,19 +131,6 @@
         "docs/spec/shell.md › New and Open with",
         "apps/web/src/file-kind.ts rememberEditor"
       ]
-    },
-    {
-      "q": "Can I save the sheet as CSV instead?",
-      "a": "Yes. Choose File › Export CSV…. See also [JSON to CSV](convert/json-to-csv).",
-      "src": [
-        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportCsv"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

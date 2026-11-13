@@ -1244,7 +1244,7 @@ export const vi = {
   appIconColorDarkRed: 'Đỏ sẫm',
   appDefaultSheet: 'Trang tính{n}',
   appSheetTabs: 'Thẻ trang tính',
-  appCopyErrorDetails: 'Sao chép chi tiết lỗi',
+  appCopyErrorDetails: 'Báo lỗi trên GitHub',
   appRemotePictureNotLoaded: 'Ảnh từ xa chưa được tải',
   appEditPictureInTab: 'Chỉnh sửa hình ảnh trong thẻ mới',
   appOpenInNewTab: 'Mở trong thẻ mới',

@@ -86,13 +86,6 @@
   ],
   "faq": [
     {
-      "q": "Do I need LibreOffice to convert ODS to CSV?",
-      "a": "No. GladOffice runs its own copy of the LibreOffice converter in your browser. Nothing is installed.",
-      "src": [
-        "docs/spec/architecture.md › File formats › The converter"
-      ]
-    },
-    {
       "q": "The CSV has a few lines of notes at the top. How do I remove them?",
       "a": "Delete those rows in the sheet before you export. The export writes the sheet from its first row.",
       "src": [
@@ -106,20 +99,6 @@
         "apps/sheets/src/renderer/csv-export.ts DELIMITERS",
         "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportTsv"
       ]
-    },
-    {
-      "q": "Can I convert the ODS to an Excel workbook instead?",
-      "a": "Yes. Choose File › Save As… and pick Excel Workbook (.xlsx) to keep every sheet and its formatting. See [ODS to XLSX](convert/ods-to-xlsx).",
-      "src": [
-        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
-        "apps/web/src/i18n/en.ts saveFormat_xlsx"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

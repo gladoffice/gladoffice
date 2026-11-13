@@ -190,14 +190,15 @@ export default {
   editorLoadFailed:
     'エディターを読み込めませんでした。接続を確認してもう一度お試しください。オフラインで開くには、一度オンラインでエディターを読み込む必要があります。',
   couldNotOpenTitle: '{name}を開けませんでした',
+  browserCannotOpenTitle: 'このブラウザーでは{name}を開けません',
   tryAgain: '再試行',
-  copyErrorDetails: 'エラーの詳細をコピー',
+  copyErrorDetails: 'GitHubで報告',
   errorReportWhere: 'コピーした詳細の送信先',
   githubIssues: 'GitHubの課題',
   errorDetailsCopied:
-    'エラーの詳細をコピーしました。GitHubの新しい課題か、{email}宛てのメールに貼り付けてください。',
+    'エラーの詳細を含むGitHubの課題が新しいタブで開きました。行った操作を記入して送信してください。詳細は{email}宛てのメール用にもコピーしました。',
   errorDetailsCopyFailed:
-    'エラーの詳細をコピーできませんでした。GitHubの課題か{email}で問題をご報告ください。',
+    'エラーの詳細を含むGitHubの課題が新しいタブで開きました。行った操作を記入して送信してください。詳細を{email}宛てのメール用にコピーできませんでした。',
   openIssues: 'GitHubの課題を開く',
   crashTitle: 'GladOfficeのこの部分が停止しました',
   crashBody:
@@ -211,6 +212,8 @@ export default {
     '「{name}」のローカル復元に失敗しました: {error}。作業内容を残すにはコピーを保存してください。',
   downloadStartedFor:
     '「{name}」のダウンロードを開始しました。ファイルを残すにはブラウザーのダウンロードを確認してください。',
+  pickerFailedDownload:
+    'ブラウザーの保存ダイアログを開けなかったため、代わりに「{name}」をダウンロードしています。ブラウザーのダウンロードを確認してください。',
   savedName: '「{name}」を保存しました。',
   downloadedButNoRecovery:
     'ダウンロードは開始しましたが、ブラウザー内の復元用コピーを更新できませんでした: {error}',

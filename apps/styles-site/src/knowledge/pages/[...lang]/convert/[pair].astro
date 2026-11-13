@@ -12,7 +12,7 @@ import type { AppSlug } from '../../../lib/apps'
 import { LANGS, languagesOf, pageIn, type KnowledgeLang, type PageEntry } from '../../../lib/content'
 import { ALIASES, formatIconUse, glyphUse } from '../../../lib/format-icon'
 import { faqPage, howTo } from '../../../lib/jsonld'
-import { appLink, chips, conversionName, faqItems, pair, relatedCard, upper } from '../../../lib/parts'
+import { appLink, chips, conversionName, faqItems, iconLinks, pair, relatedCard, upper } from '../../../lib/parts'
 import { APPS, CONTENT, MODEL, absolute, html, langParam, pathOf } from '../../../lib/site'
 import { plainText } from '../../../lib/text'
 import { convertTheme } from '../../../lib/theme'
@@ -50,6 +50,8 @@ const seeAlso = [`formats/${a}`, `formats/${b}`, `apps/${slug}`]
   .filter((id) => !data.related.includes(id) && CONTENT.byId.has(id))
   .map((id) => relatedCard(id, lang, from))
 const label = conversionName(page.key, lang)
+// the other conversions from the same source (Conversion diagrams)
+const siblings = MODEL.conversionsFrom(a).filter((p) => p.id !== page.id)
 ---
 
 <KnowledgePage
@@ -71,7 +73,7 @@ const label = conversionName(page.key, lang)
       lang,
       steps: data.steps.map((st) => ({ name: st.title, text: plainText(st.text) })),
     }),
-    faqPage(url(page.id), faq.map((f) => ({ q: f.q, a: plainText(f.plain) }))),
+    ...(faq.length ? [faqPage(url(page.id), faq.map((f) => ({ q: f.q, a: plainText(f.plain) })))] : []),
   ]}
   bodyClass="t-convert"
   bodyStyle={convertTheme(a, b)}
@@ -79,15 +81,23 @@ const label = conversionName(page.key, lang)
   <div class="hero">
     <div class="hero-text">
       <h1>{data.h1}</h1>
+      <div class="big-pair" role="img" aria-label={label}>
+        <Fragment set:html={formatIconUse({ ext: a, size: 96 })} />
+        <span class="big-arrow" />
+        <Fragment set:html={formatIconUse({ ext: b, size: 96 })} />
+      </div>
       <p class="lead" set:html={html(data.lead, lang, from)} />
       <p class="cta"><a class="btn" href={button.href}>{button.label}</a></p>
+      {
+        siblings.length > 0 && (
+          <div class="also">
+            <p>{s.sameFile}</p>
+            <Fragment set:html={iconLinks(siblings, 'to', lang)} />
+          </div>
+        )
+      }
     </div>
     <div class="panel">
-      <div class="art art-convert" role="img" aria-label={label}>
-        <Fragment set:html={formatIconUse({ ext: a, size: 128 })} />
-        <span class="flow"><i style="--d:0"></i><i style="--d:1"></i><i style="--d:2"></i></span>
-        <Fragment set:html={formatIconUse({ ext: b, size: 128 })} />
-      </div>
       <aside class="glance" aria-labelledby="glance-h">
         <h2 id="glance-h">{s.atAGlance}</h2>
         <dl>
@@ -153,17 +163,7 @@ const label = conversionName(page.key, lang)
 
   <Sections sections={data.sections ?? []} lang={lang} from={from} />
 
-  <section aria-labelledby="priv-h" class="sec sec-privacy">
-    <div class="privacy">
-      <span class="lock" set:html={glyphUse('lock-keyhole', 30)} />
-      <div>
-        <h2 id="priv-h">{s.privacyConvert}</h2>
-        <p>{s.privacyConvertText}</p>
-      </div>
-    </div>
-  </section>
-
-  <Faq heading={s.questions} items={faq} />
+  {faq.length > 0 && <Faq heading={s.questions} items={faq} />}
   <Related heading={s.relatedConversions} cards={related} />
   <Related heading={s.seeAlso} cards={seeAlso} id="see-h" />
   <EndCall art={pair(a, b, 56)} heading={s.endConvert} text={s.endConvertText} button={button} />

@@ -177,6 +177,32 @@ it('the shell control creates an SVG drawing as Home does', async () => {
   })
 })
 
+it('the shell control names a new document as a rename of its tab', async () => {
+  const rename = vi.fn()
+  handle = { rename }
+  const first = await mounted()
+  const control = host.createShellControl({ caller: 'dock', tabId: first.id })
+  const pending = control.call('document_new', { kind: 'code', name: 'test_inventory.py' })
+  const created = await vi.waitFor(() => {
+    const tab = workspace.workspace.tabs.find((other) => other !== first)
+    if (!tab) throw new Error('not yet')
+    return tab
+  })
+  await workspace.mountInPage(created, document.createElement('div'), loader())
+  expect(await pending).toEqual({
+    ok: true,
+    value: { tabId: created.id, kind: 'code', title: 'test_inventory.py' },
+  })
+  expect(created.renamed).toBe(true)
+  // the editor takes the whole name: its extension picks the syntax and the Save name
+  expect(rename).toHaveBeenLastCalledWith('test_inventory.py')
+  expect(await control.call('document_new', { kind: 'docs', name: 'notes.txt' })).toMatchObject({
+    ok: false,
+    code: 'invalid',
+  })
+  expect(workspace.workspace.tabs).toHaveLength(2)
+})
+
 it("the shell control reaches an in-page editor's own undo and navigation", async () => {
   const navigateAgentLink = vi.fn()
   handle = { undo: vi.fn(() => true), navigateAgentLink }

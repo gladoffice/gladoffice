@@ -109,45 +109,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "How do I combine several JPGs into one PDF?",
-      "a": "Add them all in the Combine files dialog and press Create PDF. Each photo becomes one page, in the order of the list.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon (Add files dialog)",
-        "apps/pdf/src/locales/en.json addFiles.create"
-      ]
-    },
-    {
-      "q": "Does converting JPG to PDF reduce the quality?",
-      "a": "No. The JPG data goes into the PDF unchanged. If the PDF is too large to send, use Home › Compress afterwards.",
-      "src": [
-        "apps/pdf/src/engine/convert/imagesToPdf.ts (JPEG passthrough)",
-        "apps/pdf/src/locales/en.json ribbon.hints.compress, dialogs.compress.medium"
-      ]
-    },
-    {
-      "q": "Can I mix photos with other files?",
-      "a": "Yes. The same dialog takes PDFs, PNG, GIF, BMP and WebP images, Word, Excel and PowerPoint files, HTML, Markdown and blank pages, in any order.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon (Add files dialog)",
-        "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS"
-      ]
-    },
-    {
-      "q": "Why is my page so large?",
-      "a": "With Fit the image, the page takes the photo's size. Choose A4 or Letter in the dialog to get a normal paper size.",
-      "src": [
-        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "convert/png-to-pdf",
     "convert/heic-to-jpg",

@@ -312,57 +312,13 @@
       "coming": true
     }
   ],
-  "privacy": {
-    "h2": "Your images stay on your device",
-    "text": "The Image app opens, edits and saves images inside your browser. The code that reads TIFF, PSD and HEIC and writes AVIF comes from GladOffice's own site, and your image is never sent anywhere. No account is needed.",
-    "src": [
-      "README.md",
-      "AGENTS.md › No third-party requests at runtime",
-      "docs/spec/picture-editor.md › Formats"
-    ]
-  },
   "faq": [
-    {
-      "q": "Can I open and edit Photoshop PSD files?",
-      "a": "Yes. A PSD opens with its layers, groups, masks and blend modes, and saves back as PSD with them. Layer effects are not kept, and text layers open as pixels. See [PSD](formats/psd).",
-      "src": [
-        "packages/picture-editor/src/formats/psd.ts decodePsd",
-        "docs/spec/picture-editor.md › Layer model PSD"
-      ]
-    },
-    {
-      "q": "Why does my iPhone HEIC photo not open?",
-      "a": "Your browser has no HEVC decoder. Open the photo in Safari, or in Chrome or Edge on Windows or macOS. Firefox and most Linux browsers cannot open HEIC.",
-      "src": [
-        "docs/spec/picture-editor.md › Formats HEIC in",
-        "packages/picture-editor/src/locales/en.ts heicUnsupported"
-      ]
-    },
-    {
-      "q": "Why is my image smaller after I open it?",
-      "a": "The editor works with images up to 4096 px on the longer side. A larger image is scaled down to that size when it opens, and is saved at that size.",
-      "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE",
-        "packages/picture-editor/src/codec.ts capSize"
-      ]
-    },
     {
       "q": "Does saving keep the date and location of a photo?",
       "a": "No. When you change an image, the saved file holds the pixels only, so camera data and location are removed. If you have not changed it, Save keeps the original file as it was.",
       "src": [
         "packages/picture-editor/src/codec.ts encode",
         "packages/picture-editor/src/shell.svelte.ts save"
-      ]
-    },
-    {
-      "q": "Can I change the JPEG quality?",
-      "a": "Yes. When you choose File › Save As and pick JPEG, WebP or AVIF, a **Quality** dialog shows a slider from 1 to 100 and the size of the file it makes. It starts at 90, or 60 for AVIF. A later Save of that file keeps the quality you chose.",
-      "src": [
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "packages/picture-editor/src/locales/en.ts quality fileSize"
       ]
     },
     {
@@ -373,22 +329,6 @@
         "apps/web/src/i18n/en.ts saveFormat_gif",
         "packages/picture-editor/src/formats/gif-frames.ts gifFrames"
       ]
-    },
-    {
-      "q": "Can I resize an image?",
-      "a": "Yes. Choose Image › Image size… and set the width and height in pixels or as a percent. Keep proportions is on to start. Every layer is resized in one step, and the longer side can be at most 4096 px.",
-      "src": [
-        "packages/picture-editor/src/packs/size.ts",
-        "packages/picture-editor/src/size/ImageSize.svelte MAX_SIDE",
-        "packages/picture-editor/src/locales/en.ts imageSize keepProportions",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Image size…)"
-      ]
-    },
-    {
-      "shared": "offline"
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

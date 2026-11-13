@@ -172,24 +172,6 @@
       "src": [
         "docs/spec/music.md › MIDI"
       ]
-    },
-    {
-      "q": "How do I turn a MIDI file into an MP3?",
-      "a": "Open it in the Music & Scores app and choose File › Export › MP3…. See [MIDI to MP3](convert/mid-to-mp3) for the details.",
-      "src": [
-        "apps/music/src/strings.ts exportMp3"
-      ]
-    },
-    {
-      "q": "Can I get sheet music from a MIDI file?",
-      "a": "Yes. Open it and the notes appear on staves; export a [PDF score](convert/mid-to-pdf) or [MusicXML](convert/mid-to-musicxml). Check the conversion report for notes that were moved to the grid.",
-      "src": [
-        "docs/spec/music.md › MIDI",
-        "docs/spec/music.md › Score PDF and image"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

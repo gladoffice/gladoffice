@@ -102,43 +102,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Does converting JPG to PNG improve the quality?",
-      "a": "No. The PNG holds exactly what the JPG shows, compression marks included. What it gives you is no further loss when you edit and save again.",
-      "src": [
-        "general: lossless PNG of a decoded JPEG"
-      ]
-    },
-    {
-      "q": "Why is the PNG so much bigger than the JPG?",
-      "a": "PNG stores every pixel without loss, and lossless compression works poorly on photos. A photo of a few hundred kilobytes as JPG can become several megabytes as PNG.",
-      "src": [
-        "general: PNG and JPEG file sizes for photographs"
-      ]
-    },
-    {
-      "q": "How do I make the background transparent?",
-      "a": "Open the JPG in the Image app, use **Remove background** or the eraser, then save as PNG. Transparent areas are kept in the PNG.",
-      "src": [
-        "packages/picture-editor/src/locales/en.ts removeBackground eraser",
-        "packages/picture-editor/src/codec.ts encode"
-      ]
-    },
-    {
-      "q": "Is the date and location of my photo kept?",
-      "a": "No. The PNG is written from the pixels only, so the photo's EXIF details are not copied. Your JPG keeps them.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "account"
-    }
-  ],
   "related": [
     "convert/png-to-jpg",
     "convert/webp-to-png",

@@ -191,14 +191,15 @@ export default {
   editorLoadFailed:
     'Editor se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu. Editor musí být jednou načten online, než ho lze otevřít offline.',
   couldNotOpenTitle: 'Nelze otevřít {name}',
+  browserCannotOpenTitle: 'Tento prohlížeč nemůže otevřít {name}',
   tryAgain: 'Zkusit znovu',
-  copyErrorDetails: 'Kopírovat podrobnosti chyby',
+  copyErrorDetails: 'Nahlásit na GitHubu',
   errorReportWhere: 'Zkopírované podrobnosti poslat na',
   githubIssues: 'Hlášení na GitHubu',
   errorDetailsCopied:
-    'Podrobnosti chyby zkopírovány. Vložte je do nového hlášení na GitHubu nebo do e-mailu na {email}.',
+    'Na nové kartě se otevřelo hlášení na GitHubu s podrobnostmi chyby: popište, co jste dělali, a odešlete ho. Podrobnosti se také zkopírovaly pro e-mail na {email}.',
   errorDetailsCopyFailed:
-    'Podrobnosti chyby se nepodařilo zkopírovat. Nahlaste problém na GitHubu nebo na {email}.',
+    'Na nové kartě se otevřelo hlášení na GitHubu s podrobnostmi chyby: popište, co jste dělali, a odešlete ho. Podrobnosti se nepodařilo zkopírovat pro e-mail na {email}.',
   openIssues: 'Otevřít hlášení na GitHubu',
   crashTitle: 'Tato část GladOffice přestala fungovat',
   crashBody:
@@ -211,6 +212,8 @@ export default {
     'Místní obnovení „{name}“ selhalo: {error}. Uložte si kopii, abyste o práci nepřišli.',
   downloadStartedFor:
     'Stahování „{name}“ bylo zahájeno. Zkontrolujte stažené soubory v prohlížeči, zda se soubor uložil.',
+  pickerFailedDownload:
+    'Dialog pro uložení v prohlížeči se neotevřel, proto se místo toho stahuje „{name}“. Zkontrolujte stažené soubory v prohlížeči.',
   savedName: '„{name}“ uloženo.',
   downloadedButNoRecovery:
     'Stahování začalo, ale kopii pro obnovení v prohlížeči se nepodařilo aktualizovat: {error}',

@@ -162,30 +162,14 @@
       "general: plain text, Markdown, RTF and Office Open XML format descriptions"
     ]
   },
+  "related": [
+    "formats/md",
+    "formats/log",
+    "formats/csv",
+    "formats/rtf",
+    "apps/text"
+  ],
   "faq": [
-    {
-      "q": "Why does my text file show strange characters?",
-      "a": "It was probably saved in an older regional encoding and opened as UTF-8. In Code & Text, click the encoding in the status bar and choose Reopen with encoding, then the right one, for example GBK, Big5 or Shift-JIS.",
-      "src": [
-        "docs/spec/conversions.md §1",
-        "apps/code/src/strings.ts reopenWithEncoding"
-      ]
-    },
-    {
-      "q": "How do I convert a text file to UTF-8?",
-      "a": "Open it in Code & Text and save. An edited file read in another encoding is written as UTF-8 by default. For an unedited file, choose UTF-8 under Save with encoding first.",
-      "src": [
-        "docs/spec/conversions.md §1"
-      ]
-    },
-    {
-      "q": "How do I change Windows line endings to Unix line endings?",
-      "a": "Click CRLF in the status bar and choose LF, then save. Every line ending in the file is converted.",
-      "src": [
-        "docs/spec/conversions.md §1",
-        "apps/code/src/strings.ts lineEndingPicker"
-      ]
-    },
     {
       "q": "Can I rename a .txt file to another extension?",
       "a": "Yes. Plain text may be saved under any name, for example `notes.md` or `data.csv`, and Code & Text switches its highlighting and preview to the new type.",
@@ -193,19 +177,6 @@
         "docs/spec/shell.md › Saving",
         "apps/code/tests/chrome.test.ts saving under a new name switches the preview and syntax to match"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
-  ],
-  "related": [
-    "formats/md",
-    "formats/log",
-    "formats/csv",
-    "formats/rtf",
-    "apps/text"
   ]
 }

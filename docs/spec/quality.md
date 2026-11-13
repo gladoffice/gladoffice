@@ -127,21 +127,28 @@ an editor's mount error or `onOpenFailed` becomes the tab's failure screen. Docs
 PDF, Design and Slides run in same-origin `editor.html` iframes, Code & Text and Music in
 the shell page, so a parse on any of their page threads freezes the whole window.
 
-| Kind                                    | Parser (where it runs)                                                                                                                           | Protections                                                                                                                                                                                                                                    |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| docx, docm, dotx                        | `parseDocx` (`@gladoffice/docx-engine`) in a Web Worker (`apps/docs/src/renderer/parse-off-thread.ts`); format check and macro probe on the page | zip-gate's metered inflate (10,000 parts, 512 MiB a part, 1.5 GiB in all); fast-xml-parser's 100-tag nesting cap (100,000 for tables, which model 8 levels); no DTD entities; a crashed worker fails the open with no inline retry; no timeout |
-| xlsx, xlsm, xltx                        | the Rust engine (`packages/xlsx-wasm`) in a dedicated worker                                                                                     | 128 MiB input, 64 MiB an entry, 256 MiB expanded, 10,000 entries, actual inflated lengths checked; a 180 s timeout kills the worker; streaming mode past 250,000 cells                                                                         |
-| csv, tsv                                | `decodeCsvBuffer` on the page, then the engine's `open_csv` in the worker                                                                        | row and column caps in the engine (`MAX_CSV_ROWS`, `MAX_CSV_COLUMNS`); no size cap before decoding                                                                                                                                             |
-| xls, ods, xlsb, doc, odt, rtf, ppt, odp | LibreOffice WASM in a hidden frame (`packages/office-convert`), calamine for xlsb                                                                | a "stopped responding" quiet timeout                                                                                                                                                                                                           |
-| pptx, pptm, ppsx, potx                  | `importPptx` (`@gladoffice/pptx-artboard`, over `pptx-engine`) on the Slides page thread                                                         | zip-gate as for docx; groups nest at most 64 deep with a shared descendant budget; no timeout                                                                                                                                                  |
-| pdf                                     | PDFium WASM (`apps/pdf/src/engine/pdfium`) on the PDF page thread                                                                                | password and security errors have their own dialogs, others an error dialog; render size capped per page (`MAX_RASTER_PIXELS`); a 200 MiB warning only; no worker, no timeout                                                                  |
-| md, html (Docs)                         | `importMarkdownFile` / `importHtml` (Tiptap, marked) on the Docs page thread                                                                     | raw HTML in Markdown refused; HTML parsed detached (no scripts, no requests); no size cap, no timeout                                                                                                                                          |
-| md, txt, code (Code & Text)             | `decodeText`, CodeMirror, `marked` + DOMPurify preview on the shell page                                                                         | non-text refused; the preview is a sandboxed frame with a CSP; no size cap                                                                                                                                                                     |
-| .glad                                   | `parseGladOfficeFile` (`packages/artboard`) on the Design/Slides page thread                                                                     | hand-written schema check, unknown fields dropped; groups nest at most 64 deep                                                                                                                                                                 |
-| .gladmusic, MusicXML, .mxl, MIDI, ABC   | `@gladoffice/music-core` on the shell page                                                                                                       | zod schema and reference checks; MusicXML refuses DTDs and entities, nests at most 100 tags; .mxl through zip-gate; MIDI at most 64 tracks, 4,096 bars and 200,000 notes                                                                       |
+| Kind                                    | Parser (where it runs)                                                                                                                           | Protections                                                                                                                                                                                                                                                                                                                                                                                                |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| docx, docm, dotx                        | `parseDocx` (`@gladoffice/docx-engine`) in a Web Worker (`apps/docs/src/renderer/parse-off-thread.ts`); format check and macro probe on the page | zip-gate's metered inflate (10,000 parts, 512 MiB a part, 1.5 GiB in all); fast-xml-parser's 100-tag nesting cap (100,000 for tables, which model 8 levels); no DTD entities; a chart's embedded workbook passes zip-gate before it is patched (acceptance `a chart workbook whose sheet inflates past its declared size is left alone`); a crashed worker fails the open with no inline retry; no timeout |
+| xlsx, xlsm, xltx                        | the Rust engine (`packages/xlsx-wasm`) in a dedicated worker                                                                                     | 128 MiB input, 64 MiB an entry, 256 MiB expanded, 10,000 entries, actual inflated lengths checked; a 180 s timeout kills the worker; streaming mode past 250,000 cells                                                                                                                                                                                                                                     |
+| csv, tsv                                | `decodeCsvBuffer` on the page, then the engine's `open_csv` in the worker                                                                        | row and column caps in the engine (`MAX_CSV_ROWS`, `MAX_CSV_COLUMNS`); no size cap before decoding                                                                                                                                                                                                                                                                                                         |
+| xls, ods, xlsb, doc, odt, rtf, ppt, odp | LibreOffice WASM in a hidden frame (`packages/office-convert`), calamine for xlsb                                                                | a "stopped responding" quiet timeout                                                                                                                                                                                                                                                                                                                                                                       |
+| pptx, pptm, ppsx, potx                  | `importPptx` (`@gladoffice/pptx-artboard`, over `pptx-engine`) on the Slides page thread                                                         | zip-gate as for docx; groups nest at most 64 deep with a shared descendant budget; no timeout                                                                                                                                                                                                                                                                                                              |
+| pdf                                     | PDFium WASM (`apps/pdf/src/engine/pdfium`) on the PDF page thread                                                                                | password and security errors have their own dialogs, others an error dialog; render size capped per page (`MAX_RASTER_PIXELS`); the text layer's own reader (`text/pdfdoc`) inflates a FlateDecode stream to at most 64 MiB, else reads it as unreadable (acceptance `a FlateDecode stream that inflates past 64 MB reads as unreadable, never held whole`); a 200 MiB warning only; no worker, no timeout |
+| md, html (Docs)                         | `importMarkdownFile` / `importHtml` (Tiptap, marked) on the Docs page thread                                                                     | raw HTML in Markdown refused; HTML parsed detached (no scripts, no requests); no size cap, no timeout                                                                                                                                                                                                                                                                                                      |
+| md, txt, code (Code & Text)             | `decodeText`, CodeMirror, `marked` + DOMPurify preview on the shell page                                                                         | non-text refused; the preview is a sandboxed frame with a CSP; no size cap                                                                                                                                                                                                                                                                                                                                 |
+| .glad                                   | `parseGladOfficeFile` (`packages/artboard`) on the Design/Slides page thread                                                                     | hand-written schema check, unknown fields dropped; groups nest at most 64 deep                                                                                                                                                                                                                                                                                                                             |
+| .gladmusic, MusicXML, .mxl, MIDI, ABC   | `@gladoffice/music-core` on the shell page                                                                                                       | zod schema and reference checks; MusicXML refuses DTDs and entities, nests at most 100 tags; .mxl through zip-gate; MIDI at most 64 tracks, 4,096 bars and 200,000 notes                                                                                                                                                                                                                                   |
 
 The CLI and MCP server use the same engines behind their own zip directory check
-(`packages/cli/src/limits.ts`) and upload caps.
+(`packages/cli/src/limits.ts`) and upload caps. Besides the declared sizes it inflates
+every deflated part of a docx, xlsx or pptx family file, stopping one byte past its
+declared size, so a lying header is refused as zip-gate refuses it in the app (security
+review 2026-11-13; acceptance `refuses a part that inflates past the size it declares (a
+lying header)`). Its EPUB reader passes zip-gate first and reads XML (container, package
+document, chapters) only up to 16 MB a part (65 MB of XML took over 2 GB; acceptance `an
+EPUB whose package document is over 16 MB, or whose entries lie about their size, is
+refused`).
 
 **Fuzz smoke run.** `node tools/fuzz-smoke.mjs` mutates small fixtures from the repository
 (byte flips, truncation, an empty file, a zeroed block, a garbage tail; for zips a
@@ -150,7 +157,13 @@ parts, XML nested 1,000 and 100,000 deep, billion-laughs entities, an honest 400
 and the same part declaring 4 KB; for PDF page-tree loops, a huge `/Count`, nested
 arrays and dictionaries, a 400 MB Flate stream, a giant page, an XObject cycle; deep
 Markdown, HTML and JSON; very wide, tall and quoted CSV; MIDI with forged headers and
-2,000,000 notes). It bundles `tools/fuzz-smoke/open.mjs`, which opens a file with the
+2,000,000 notes; since 2026-11-13 also ABC, the archive viewer (zip, tar, tar.gz, gz, 7z:
+3 GB gzip bombs, honest and lying, 600 MB zip entries, 60,000 tar entries, path
+traversal), EPUB and FBZ, fonts (TrueType, OpenType, WOFF2: forged table counts and
+offsets), eml (20,000-deep multiparts, 50,000 parts, 32 MB headers), msg, ics (`RRULE`
+storms, 100,000 events), vcf, notebooks, and the Image editor's PSD, TIFF (directory
+loops, huge counts and sizes), HEIF, TGA and RAW decoders; `tools/fuzz-smoke/README.md`).
+It bundles `tools/fuzz-smoke/open.mjs`, which opens a file with the
 web app's parser for its kind (jsdom stands in for the DOM), and runs every case in its
 own Node process with a 30 s limit and a 2 GiB RSS limit (RSS is read on Linux only;
 elsewhere V8's heap limit applies), four at a time. An Error from the opener is the
@@ -293,7 +306,7 @@ the one the page parse gave. The limits (`MARKUP_LIMITS`):
   refuses other raw HTML (`unsupported-html`).
 
 Docs shows a refused file on the tab's failure panel ("This file is too large to open
-here…", "This file is too complex to open…"), with Copy error details; Code & Text shows
+here…", "This file is too complex to open…"), with Report on GitHub; Code & Text shows
 the same in place of the preview; a paste that hits a limit pastes the text as it is.
 Without Worker support (tests, old engines) the same parse runs inline, after the same
 size and nesting checks. Acceptance: `a Markdown file over the size limit is refused
@@ -307,7 +320,7 @@ starts when the worker has loaded` (`packages/platform/tests/timed-worker.test.t
 text`, `the preview of normal Markdown is the same from worker tokens`
 (`apps/code/tests/preview.test.ts`, `apps/docs/tests/markdown-paste.test.ts`); `a Markdown
 preview past the time limit says so and the window keeps responding`, `a Markdown file
-past the time limit fails its Docs open with Copy error details`
+past the time limit fails its Docs open with Report on GitHub`
 (`e2e/web/markup-limits.spec.ts`, Chromium).
 
 **XML part limit** (fixed 2026-10-25). zip-gate (upstream code) allows 512 MiB a part,
@@ -1069,11 +1082,16 @@ reduced motion` (`packages/ui/tests/scroll-into-view.test.ts`).
   `@supports (top: anchor(bottom))`. Outside it they stay `position: fixed`, and the ribbon
   layout places every open menu (`data-rb-panel`) under its trigger and inside the window by
   script (`positionPanels`, `apps/docs/src/web-svelte/ribbon-layout.svelte.ts`), as it does
-  in a folded group; the colour palette is such a panel itself. Acceptance: `the Docs ribbon
+  in a folded group; the colour palette is such a panel itself. A panel's trigger is the first
+  button or input beside it and never one inside it, so a palette in a Page or Table menu's
+  `display: contents` panel opens under that menu's trigger. Acceptance: `the Docs ribbon
 menus use anchor positioning only inside @supports and stay fixed outside it`, `the ribbon
 colour palette is itself a ribbon panel, so the ribbon layout places it`
-  (`apps/docs/tests/ribbon-anchor-css.test.ts`), `Docs ribbon menus open under their
-trigger without anchor positioning` (`e2e/web/docs-ribbon-menus.spec.ts`).
+  (`apps/docs/tests/ribbon-anchor-css.test.ts`), `a palette in a Page ribbon menu anchors to
+the menu's trigger button`, `a palette in a Table ribbon menu anchors to the menu's trigger
+button` (`apps/docs/tests/ribbon-palette-anchor.test.ts`), `Docs ribbon menus open under their
+trigger without anchor positioning`, `Docs ribbon palettes in Page and Table menus open under
+their trigger and close on Escape` (`e2e/web/docs-ribbon-menus.spec.ts`).
 - **Long tasks yield** between chunks (a page, a batch of rows, a frame) with `yieldToMain`
   (`@gladoffice/platform/yield-to-main`): `scheduler.yield()` where the browser has it, else
   `setTimeout(0)`. Waits that must let a message from a worker or the shell in first (the
@@ -1166,14 +1184,41 @@ http://127.0.0.1:4182/,http://127.0.0.1:4183/ --font http://127.0.0.1:4184/`. Al
 ## Bug reports
 
 GladOffice has no telemetry: nothing about an error leaves the device unless the user
-sends it. Where the user meets an error, a **Copy error details** button puts a plain-text
-report on the clipboard and the screen says where to send it: GitHub Issues
-(`https://github.com/gladoffice/gladoffice/issues`) or `contact@gladoffice.com`. The
-report holds the app version (with its commit), the browser's user agent, the interface
-language, the editor (or "shell"), the time, the error message and, when there is one, its
-stack (at most 4,000 characters). It never holds document content, file bytes or AI keys,
-and copying makes no request. The user pastes it and sees what is sent.
+sends it. Where the user meets an error, a **Report on GitHub** button (it was Copy
+error details) opens a prefilled GitHub new-issue page in a new tab
+(`https://github.com/gladoffice/gladoffice/issues/new?title=…&body=…`) and puts the same
+details on the clipboard as plain text, so reporting is two clicks: the button, then
+Submit on GitHub; the email route (`contact@gladoffice.com`, still named on screen) works
+with the copied text. The report holds the app version (with its commit), the browser and
+system (a short form such as "Chrome 131 on Windows" and the raw user agent), the
+interface language, the editor (or "shell"), the time, the error message and, when there
+is one, its stack (at most 4,000 characters). It never holds document content, file
+bytes, file names or AI keys, and the button makes no request of its own: the user sees
+the text on GitHub, edits it and decides whether to submit it.
 
+- **The issue page.** `issueUrl` in `@gladoffice/platform/error-report` builds the
+  address from the same report as `formatErrorReport`. Title: `[<editor>] <first line of
+  the message>`, at most 80 characters. Body (English Markdown, not a UI string): a "What
+  I did" section with a placeholder line for the user to replace, the error, the stack,
+  the environment (version, browser and system, user agent, language, editor, time), the
+  last uncaught error when there is one, and "No document content or file names are
+  included."
+- **Length.** The whole address stays at most 8,000 characters, measured after
+  `encodeURIComponent`, so GitHub and the browsers take it: the stack is cut first, then
+  the last uncaught error's stack, then the message (and the last uncaught error's
+  message); a cut ends in "…" and never splits a character.
+- **No file names.** The report (copied text, title and body) replaces the names of the
+  files the shell or frame knows (the open tabs' names, the frame's file, its sources and
+  renames, with and without the extension) with `<file>`, any word or quoted name ending
+  in a document, picture or media extension with `<file>`, `blob:` and `data:` URLs with
+  `blob:<url>` and `data:<…>`, `file:` URLs with `file:<path>`, and home-folder or drive
+  paths (`/home/…`, `/Users/…`, `C:\…`) with `<path>`. The known names are registered with
+  `setReportFileNames` (the shell: its tabs' names; an editor frame: its own).
+- **Who opens the tab.** The page whose button was clicked opens it with `window.open`
+  (`noopener,noreferrer`) before anything awaits, so popup blockers let it through: the
+  shell for its panels and notices and for Code & Text and Music, the editor frame
+  (`apps/web/src/editor-runtime.ts`, same origin, not sandboxed) for its own toasts, and
+  the PDF editor's error dialog for itself. Then the copy runs.
 - **Where.** The tab's failure panel ("Could not open …", shell.md › Opening) shows the
   button and the two addresses under Try again; an error notice (role `alert`) has the
   button beside Dismiss; a part of the shell that fails to render (Home) is
@@ -1188,39 +1233,83 @@ and copying makes no request. The user pastes it and sees what is sent.
 - **One shared action.** Editors call `copyEditorError` in `@gladoffice/platform/error-report`,
   which hands the error to the host's handler: the shell page's for Code & Text and Music,
   the editor frame's (`apps/web/src/editor-runtime.ts`) for the others, which builds the
-  report there (the user's click is in the frame), copies it and asks the shell to say so.
+  report there (the user's click is in the frame), opens the issue page, copies the text
+  and asks the shell to say so (`error-details-copied` with the issue address).
   An editor shows the button only while a handler is set (`canCopyEditorError`).
 - **Uncaught errors.** The shell page and each editor frame listen for `error` and
   `unhandledrejection` and keep the last one (`watchUncaughtErrors`). Nothing is shown
   for it; the next report carries it under "Last uncaught error" with its time and
   stack, unless it is the error being reported.
-- After a copy the shell says "Error details copied" with an **Open GitHub Issues**
-  action (a link the user follows, in a new tab; no request is made for them). Acceptance:
-  `the copied-report notice links to the GitHub issues in a new tab`
+- After a report the shell says that the issue page opened and the details were copied
+  for an email, with an **Open GitHub Issues** action that links to the same prefilled
+  page (a link the user follows, in a new tab). The action stays: it is the way through
+  when a popup blocker or the desktop app's web view stopped the tab from opening, which
+  the page cannot detect (`noopener` returns no window). Acceptance: `the report notice
+  links to the prefilled issue page in a new tab`
   (`apps/web/tests/components/error-report-ui.test.ts`). When the clipboard
   refuses, it says so and still names both addresses.
-- The builder is `formatErrorReport` in `@gladoffice/platform` (shared by the shell and
-  the editors); the shell's wrapper is `apps/web/src/lib/bug-report.ts`.
+- The builders are `formatErrorReport` and `issueUrl` in `@gladoffice/platform` (shared by
+  the shell and the editors); the shell's wrapper is `apps/web/src/lib/bug-report.ts`.
 - Acceptance (unit): `an error report names version, browser, editor and error, and no
 document content` (`packages/platform/tests/error-report.test.ts`), `a long stack is
 cut`, `an error report reads a thrown string or object`, `copying an error report falls
-back to a selected text area`; `the failure panel copies an error report with the
-editor's stack` (`apps/web/tests/components/error-report-ui.test.ts`), `an error notice
-offers Copy error details; a status notice does not`, `a crashed part of the shell
+back to a selected text area`; `the failure panel opens the issue page and copies a report
+with the editor's stack` (`apps/web/tests/components/error-report-ui.test.ts`), `an error
+notice offers Report on GitHub; a status notice does not`, `a crashed part of the shell
 shows the crash panel and recovers with Try again`; `an editor that fails to start sends
 its stack to the shell` (`apps/web/tests/editor-runtime-failure.test.ts`); `the PDF error
-dialog copies an error report` (`apps/pdf/tests/app/error-dialog-report.test.ts`).
+dialog opens the issue page and copies an error report without the file name`
+(`apps/pdf/tests/app/error-dialog-report.test.ts`).
 - Acceptance, second pass (unit): `an uncaught error or rejection is kept for the next
 report`, `a report names the last uncaught error unless it is the one reported`, `an
 editor's Copy error details goes to the host's handler` (`packages/platform/tests/error-report.test.ts`);
-  `an editor frame copies a report with its kind and the last uncaught error and tells the
-shell` (`apps/web/tests/editor-runtime-error-report.test.ts`); `a Docs error toast offers
-Copy error details` (`apps/docs/tests/web/toast-error-report.test.ts`); `a Sheets error
-toast offers Copy error details` (`apps/sheets/tests/toast-error-report.test.ts`); `a
-failed action's toast offers Copy error details` (`packages/artboard/src/components/overlays.test.ts`);
-  `a failed import shows its error in the status line with Copy error details`
-  (`apps/music/tests/import-export.test.ts`); `a failed Word export shows its error with Copy
-error details` (`apps/code/tests/chrome.test.ts`).
+  `an editor frame opens the issue page and copies a report with its kind and the last
+uncaught error, without its file name, and tells the shell`
+(`apps/web/tests/editor-runtime-error-report.test.ts`); `a Docs error toast offers
+Report on GitHub` (`apps/docs/tests/toast-error-report.test.ts`); `a Sheets error
+toast offers Report on GitHub` (`apps/sheets/tests/toast-error-report.test.ts`); `a
+failed action's toast offers Report on GitHub` (`packages/artboard/src/components/overlays.test.ts`);
+  `a failed import shows its error in the status line with Report on GitHub`
+  (`apps/music/tests/import-export.test.ts`); `a failed Word export shows its error with
+Report on GitHub` (`apps/code/tests/chrome.test.ts`).
+- Acceptance, issue page (unit, `packages/platform/tests/error-report.test.ts`): `the
+issue address is a GitHub new-issue page whose title and body decode to the report`,
+`the issue title names the editor and the first line of the message, cut to 80
+characters`, `a huge stack and a non-ASCII message keep the issue address under 8,000
+characters`, `the report replaces known file names, file-like names and blob, data and
+file URLs and local paths`, `the browser and system read from common user agents`.
+
+## Security: exports
+
+Every export carries no script, no event handler, no `javascript:` URL and no remote load
+that comes from the document's own content (security review 2026-11-13). Our own
+deliberate scripts stay (the exported site's runtime, the deck runtime, the 3D viewer
+module) and cannot be injected into. Each exporter is tested with a hostile document read
+the way any file is read:
+
+- Website, app, design and deck HTML (single file and folder): text, layer names, links,
+  run links, picture addresses, colours, fills and font names holding markup, handlers,
+  `javascript:`/`data:text/html` URLs, remote addresses, `url()` and `@import`; an embed
+  snippet runs in an opaque origin; an SVG picture is never a file of the folder; video
+  or audio from outside the file refuses the file (`packages/artboard/src/export/html/
+untrusted.test.ts`: `an exported website from someone else’s document carries no script,
+handler, javascript: URL or remote load from its content`).
+- Docs HTML and Markdown exports and Markdown to .docx: a link is written only when its
+  target is http, https, mailto or a bookmark, and a target cannot close its attribute;
+  any other link stays its text (`packages/docs-core/tests/link-scheme-allowlist.test.ts`:
+  `the HTML export of an opened .docx carries only safe link targets, quoted`;
+  `packages/markdown-docx/tests/markdown-docx.test.ts`: `a .docx made from Markdown links
+only to http, https, mailto and bookmarks`).
+- PowerPoint: a hostile .pptx opened in Slides and exported as a website, and a hostile
+  .glad saved as .pptx, which links only to safe addresses and refers to no picture
+  outside the file (`packages/artboard/src/export/untrusted-pptx.test.ts`).
+
+One deliberate exception: Markdown to HTML keeps a remote picture (`![…](https://…)`), as
+its author wrote it, the way an exported site loads the embeds its user added (owner rule
+in AGENTS.md; lead decision, 2026-11-13). Nothing else from the Markdown runs or loads
+(`markdown-docx.test.ts`: `Markdown to HTML keeps a remote picture as its author wrote it
+(a deliberate exception), and nothing that runs`). Changing either side is a decision,
+not a fix.
 
 ## Data safety
 

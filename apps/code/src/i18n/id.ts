@@ -19,7 +19,7 @@ export default {
   remoteNotLoaded: 'Konten dari situs lain tidak dimuat dalam pratinjau ini.',
   editorLabel: 'Teks {name}',
   notText: '“{name}” bukan file teks, jadi tidak dapat diedit di sini.',
-  copyErrorDetails: 'Salin detail kesalahan',
+  copyErrorDetails: 'Laporkan di GitHub',
   previewTooLarge: 'File terlalu besar untuk pratinjau (batas {limit} MB).',
   previewTooComplex:
     'File terlalu rumit untuk pratinjau: susunan terlalu dalam atau terlalu lama dibaca.',

@@ -274,7 +274,7 @@ export function embedExportHtml(el: EmbedElement): string {
         (parsed.allowFullscreen ? ' allowfullscreen' : '') +
         ` style="${frameStyle}"></iframe>`
       : `<iframe srcdoc="${escapeHtml(snippetDocument(parsed.code))}" title="${title}" loading="lazy"` +
-        ` sandbox="allow-scripts allow-popups allow-same-origin" referrerpolicy="${EMBED_REFERRER}"` +
+        ` sandbox="allow-scripts allow-popups" referrerpolicy="${EMBED_REFERRER}"` +
         ` style="${frameStyle}"></iframe>`
   return (
     `<div class="artboard-embed-frame" data-embed="${parsed.kind}" data-embed-host="${escapeHtml(parsed.host)}"` +

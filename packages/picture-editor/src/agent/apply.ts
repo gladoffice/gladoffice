@@ -451,10 +451,19 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
       needPixels(doc, def)
       const layer = doc.layer
       const mask = await env.subject!(layer.pixels)
+      const { data } = layer.pixels
+      let lowered = false
+      for (let q = 0; q < mask.length && !lowered; q++) lowered = mask[q]! < data[q * 4 + 3]!
+      if (!lowered)
+        throw fail(`the cut-out model found no background to remove in #${doc.active}: nothing changed`, def)
+      let clear = 0
       doc.edit('removeBackground', (p) => {
-        for (let q = 0; q < mask.length; q++) p.data[q * 4 + 3] = Math.min(p.data[q * 4 + 3]!, mask[q]!)
+        for (let q = 0; q < mask.length; q++) {
+          p.data[q * 4 + 3] = Math.min(p.data[q * 4 + 3]!, mask[q]!)
+          if (!p.data[q * 4 + 3]) clear++
+        }
       }, layer)
-      return `background removed from #${doc.active}`
+      return `background removed from #${doc.active}: ${Math.round((clear / mask.length) * 100)}% of it transparent`
     }
     case 'insertPicture': {
       const found = await env.library!(raw.name as string)

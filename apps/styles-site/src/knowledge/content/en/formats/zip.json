@@ -181,23 +181,8 @@
   },
   "faq": [
     {
-      "q": "How do I open a ZIP file without installing anything?",
-      "a": "Open it in the [Archive app](apps/archive) in your browser. You see every file and folder, can open a file in its app with a double click, and can extract the files you want.",
-      "src": [
-        "docs/spec/viewers.md › Archive"
-      ]
-    },
-    {
-      "q": "Can I open a password-protected ZIP?",
-      "a": "No. GladOffice does not ask for ZIP passwords, and an archive with an encrypted file is refused with \"This archive is encrypted and cannot be opened.\"",
-      "src": [
-        "packages/viewer-archive/src/zip.ts readZip",
-        "packages/viewer-archive/src/locales/en.ts encrypted"
-      ]
-    },
-    {
       "q": "Can GladOffice make a ZIP of my files?",
-      "a": "Not from files you choose. It writes a ZIP when you save another archive as ZIP, see [7z to ZIP](convert/7z-to-zip), and when you download several extracted files at once.",
+      "a": "Not from files you choose. It writes a ZIP when you save another archive as ZIP and when you download several extracted files at once.",
       "src": [
         "packages/viewer-archive/src/extract.ts saveAsZip, zipOf",
         "docs/spec/viewers.md › Archive"
@@ -210,16 +195,6 @@
         "docs/spec/viewers.md › Kinds",
         "apps/web/src/file-kind.ts kindForFile"
       ]
-    },
-    {
-      "q": "Does zipping a file lose quality?",
-      "a": "No. ZIP compression is lossless, so every file comes out exactly as it went in. Photos and videos hardly shrink, because they are compressed already.",
-      "src": [
-        "general: lossless compression in the ZIP format, PKWARE APPNOTE.TXT"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

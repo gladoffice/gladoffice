@@ -121,40 +121,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Will the subtitles still be in sync?",
-      "a": "Yes. The start and end times are the same. Only their spelling changes: hours are added where missing, and a comma replaces the dot.",
-      "src": [
-        "apps/code/src/convert/subtitles.ts time"
-      ]
-    },
-    {
-      "q": "Why is the speaker's name gone?",
-      "a": "WebVTT writes speakers as `<v Name>` tags. SRT has no speaker tag, so the tag and the name are removed. Add the name to the cue text first if you need it.",
-      "src": [
-        "apps/code/src/convert/subtitles.ts basicTags",
-        "apps/code/tests/convert.test.ts SRT becomes WebVTT and back"
-      ]
-    },
-    {
-      "q": "Why do my subtitles show at the bottom now?",
-      "a": "Cue settings that place a subtitle elsewhere on the screen have no SRT equivalent and are dropped. The player then uses its default place.",
-      "src": [
-        "apps/code/src/convert/subtitles.ts cues"
-      ]
-    },
-    {
-      "q": "Can I convert the SRT back to VTT?",
-      "a": "Yes, see [SRT to VTT](convert/srt-to-vtt). What was dropped does not come back.",
-      "src": [
-        "apps/code/src/save-formats.ts targets srt"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/srt-to-vtt",
     "formats/vtt",

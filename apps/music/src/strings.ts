@@ -549,7 +549,7 @@ export const en = {
   chordHasPitch: 'The chord already has that note.',
   loopBand: 'Loop: bars {from} to {to}',
   // docs/spec/quality.md, Bug reports
-  copyErrorDetails: 'Copy error details',
+  copyErrorDetails: 'Report on GitHub',
 }
 export type MusicKey = keyof typeof en
 /** English keys still waiting for their translations: until then they show in English. */

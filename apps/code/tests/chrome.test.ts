@@ -277,7 +277,7 @@ describe('Code & Text chrome', () => {
     md.handle.dispose()
   }, 30_000)
 
-  it('a failed Word export shows its error with Copy error details', async () => {
+  it('a failed Word export shows its error with Report on GitHub', async () => {
     alert.mockClear()
     const handler = vi.fn()
     setEditorErrorHandler(handler)
@@ -297,7 +297,7 @@ describe('Code & Text chrome', () => {
       )
       expect(alert).not.toHaveBeenCalled()
       const copy = [...status.querySelectorAll('button')].find(
-        (b) => b.textContent === 'Copy error details',
+        (b) => b.textContent === 'Report on GitHub',
       )!
       copy.click()
       expect(handler).toHaveBeenCalledWith({

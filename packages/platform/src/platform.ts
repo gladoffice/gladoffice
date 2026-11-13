@@ -20,11 +20,18 @@ import type {
   PlatformStorage,
   RenameOutcome,
   SaveOptions,
+  ExportMethod,
   SaveResult,
   StorageMutation,
   StoredFile,
   StoredHandle,
 } from './types'
+
+/**
+ * A save picker that rejects as closed sooner than this after opening was never shown
+ * (docs/spec/shell.md, Saving): no one reads and closes a save dialog in half a second.
+ */
+const PICKER_FAILED_MS = 500
 
 export interface PlatformOptions {
   storage?: PlatformStorage
@@ -41,6 +48,11 @@ export interface PlatformOptions {
   fetch?: typeof fetch
   /** Which GladOffice app hosts the page (`Platform.app`). */
   app?: PlatformApp
+  /**
+   * The pickers' AbortError always means the user closed them (the app's own dialogs), never
+   * a browser picker that failed to open (docs/spec/shell.md, Saving).
+   */
+  abortIsClose?: boolean
 }
 
 /** The external write completed, but local recovery/recents could not be committed. */
@@ -255,20 +267,31 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     return records.map(copyOfficeFile)
   }
 
+  /**
+   * The picked target, or `undefined` when the picker failed to open: Chrome on Linux with a
+   * broken file-chooser portal rejects with a closed dialog's AbortError at once, with no
+   * dialog shown (docs/spec/shell.md, Saving). The picker is asked synchronously, inside the
+   * caller's click, before any await.
+   */
   async function chooseTarget(
     name: string,
     operation: string,
     extensions?: string[],
-  ): Promise<BrowserFileHandle> {
+  ): Promise<BrowserFileHandle | undefined> {
     const types = pickerTypes(extensions?.map((extension) => `.${extension}`))
+    const opened = now()
     try {
       return await pickers().showSaveFilePicker!.call(pickers(), {
         suggestedName: name,
         ...(types ? { types } : {}),
       })
     } catch (error) {
-      if (isPlatformCancellation(error)) throw new PlatformCancelledError(operation, error)
-      throw error
+      if (!isPlatformCancellation(error)) throw error
+      if (!options.abortIsClose && now() - opened < PICKER_FAILED_MS) {
+        console.warn('GladOffice: the save picker did not open; downloading instead', error)
+        return undefined
+      }
+      throw new PlatformCancelledError(operation, error)
     }
   }
 
@@ -301,17 +324,21 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   }
 
   /** An export (a PNG, a zip…): written where the user picks, or downloaded; never a recent file. */
-  async function exportFile(file: OfficeFile): Promise<SaveResult['method']> {
+  async function exportFile(file: OfficeFile): Promise<ExportMethod> {
+    let pickerFailed = false
     if (pickers().showSaveFilePicker) {
       // an export is a format the user chose, plain text too: its name keeps the extension
       const required = ownExtensions(file.name)
       const handle = await chooseTarget(file.name, 'Export file', required)
-      checkExtension(handle.name, required, 'Export file')
-      await writeTarget(handle, file.bytes)
-      return 'file-system'
+      if (handle) {
+        checkExtension(handle.name, required, 'Export file')
+        await writeTarget(handle, file.bytes)
+        return 'file-system'
+      }
+      pickerFailed = true
     }
     await (options.download ?? downloadFile)(copyOfficeFile(file))
-    return 'download'
+    return pickerFailed ? 'picker-failed' : 'download'
   }
 
   async function saveFile(input: OfficeFile, saveOptions: SaveOptions): Promise<OfficeFile> {
@@ -321,14 +348,20 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       saveOptions.onPick?.()
       return chooseTarget(input.name, 'Save file', saveOptions.extensions)
     }
+    let pickerFailed = false
+    const pick = async () => {
+      const picked = await selectTarget()
+      pickerFailed = !picked
+      return picked
+    }
     // A new file or Save As must open the picker before any asynchronous storage access.
     if (saveOptions.saveAs && picker) {
-      handle = await selectTarget()
+      handle = await pick()
     } else if (!saveOptions.saveAs) {
       handle = handles.get(input.id) ?? undefined
       if (!handles.has(input.id))
         handle = (await storage.get<StoredHandle>('handles', input.id))?.handle
-      if (!handle && picker) handle = await selectTarget()
+      if (!handle && picker) handle = await pick()
     }
     // the target must carry the format's extension, in every editor
     if (handle)
@@ -346,7 +379,12 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       // Save As without a native target must never silently reuse the previous disk file.
       if (saveOptions.saveAs) handles.set(file.id, null)
     }
-    const result: SaveResult = { file: copyOfficeFile(file), method, persistedLocally: false }
+    const result: SaveResult = {
+      file: copyOfficeFile(file),
+      method,
+      persistedLocally: false,
+      ...(pickerFailed ? { pickerFailed: true as const } : {}),
+    }
     saveResults.set(file.id, result)
     const mutations: StorageMutation[] = [
       {

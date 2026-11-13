@@ -143,15 +143,14 @@
       "general: PCM data rate 176,400 bytes per second; 192 kbit/s = 24,000 bytes per second; FLAC compression ratios, Xiph.Org"
     ]
   },
+  "related": [
+    "formats/flac",
+    "formats/mp3",
+    "convert/wav-to-mp3",
+    "convert/wav-to-flac",
+    "apps/audio"
+  ],
   "faq": [
-    {
-      "q": "Why are WAV files so big?",
-      "a": "They store every sample without compression. A minute of stereo sound at 44.1 kHz and 16 bits is about 10 MB. Save as FLAC to halve that without loss, or as MP3 for a much smaller file.",
-      "src": [
-        "general: PCM data rate",
-        "apps/audio/src/formats.ts FORMATS"
-      ]
-    },
     {
       "q": "Should I choose 16-bit or 24-bit WAV?",
       "a": "16-bit is CD quality and plays everywhere. Choose 24-bit for recordings you will still process, or when the source was 24-bit. Save As offers both as **WAV Audio, 16-bit** and **WAV Audio, 24-bit**.",
@@ -159,32 +158,6 @@
         "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24",
         "general: bit depth and dynamic range"
       ]
-    },
-    {
-      "q": "Does GladOffice keep the title and artist in a WAV?",
-      "a": "No. The WAV the Audio app writes holds only the sound. A WAV you open and save without changes is written back as it was.",
-      "src": [
-        "packages/audio-core/src/wav.ts writeWav",
-        "apps/audio/src/mount.svelte.ts save returns original"
-      ]
-    },
-    {
-      "q": "Why does my WAV file not open?",
-      "a": "It may use an encoding the Audio app does not read itself, such as ADPCM, and that your browser cannot decode either. The tab then says \"This browser cannot decode\" with the file name.",
-      "src": [
-        "apps/audio/src/decode.ts decodeAudio",
-        "apps/audio/src/locales/en.ts cannotDecode"
-      ]
-    },
-    {
-      "shared": "offline"
     }
-  ],
-  "related": [
-    "formats/flac",
-    "formats/mp3",
-    "convert/wav-to-mp3",
-    "convert/wav-to-flac",
-    "apps/audio"
   ]
 }

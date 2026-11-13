@@ -114,7 +114,11 @@ test('without a folder picker, Extract all downloads one zip', async () => {
 test('a file that is not an archive reports the failure in words', async () => {
   const ctx = context(file('x.zip', strToU8('not an archive at all')))
   await expect(mountEditor(host(), ctx)).rejects.toThrow()
-  expect(ctx.onOpenFailed).toHaveBeenCalledWith('This file is not an archive GladOffice can read.')
+  expect(ctx.onOpenFailed).toHaveBeenCalledWith(
+    'This file is not an archive GladOffice can read.',
+    // not a browser limit (platform EditorContext.onOpenFailed)
+    false,
+  )
 })
 
 const mixed = () => new Uint8Array(readFileSync(join(import.meta.dirname, 'fixtures', 'mixed.7z')))

@@ -567,6 +567,24 @@ it('supports controlled dropdowns and closes them on Escape blur and document ch
   await settle()
   expect(view.props.dropdown).toBeNull()
 })
+it('closes a dropdown on an Escape in the document, which ProseMirror has prevented', async () => {
+  const changed = vi.fn((value: string | null) => {
+    view.props.dropdown = value
+  })
+  const view = ui({ dropdown: null, onDropdownChange: changed })
+  await view.select('design')
+  const opener = view.button('ribbonPageColor')
+  opener.click()
+  await settle()
+  expect(view.props.dropdown).toBe('pagecolor')
+  const dom = view.props.editor.view.dom as HTMLElement
+  dom.focus()
+  const event = press('Escape', { keyCode: 27 }, dom)
+  expect(event.defaultPrevented).toBe(true)
+  await settle()
+  expect(view.props.dropdown).toBeNull()
+  expect(document.activeElement).toBe(opener)
+})
 it('honors a request nonce once and preserves manual tab choice across identical rerenders', async () => {
   const view = ui({ tabRequest: { tab: 'layout', nonce: 10 } })
   await settle()

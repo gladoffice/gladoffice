@@ -1257,7 +1257,7 @@ export const hi = {
   appIconColorDarkRed: 'गहरा लाल',
   appDefaultSheet: 'शीट{n}',
   appSheetTabs: 'शीट टैब',
-  appCopyErrorDetails: 'त्रुटि का विवरण कॉपी करें',
+  appCopyErrorDetails: 'GitHub पर रिपोर्ट करें',
   appRemotePictureNotLoaded: 'रिमोट इमेज लोड नहीं हुई',
   appEditPictureInTab: 'इमेज को नए टैब में संपादित करें',
   appOpenInNewTab: 'नए टैब में खोलें',

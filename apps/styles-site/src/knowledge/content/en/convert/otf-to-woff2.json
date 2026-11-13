@@ -79,50 +79,20 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Will my OTF features work in the WOFF2?",
-      "a": "Yes. All tables are copied unchanged, including the OpenType layout tables, so browsers apply the same ligatures and kerning.",
-      "src": [
-        "packages/viewer-font/src/woff2-write.ts",
-        "packages/viewer-font/tests/font.test.ts Save As WOFF2 decodes back to the same sfnt"
-      ]
-    },
-    {
-      "q": "Does the WOFF2 still have CFF outlines?",
-      "a": "Yes. Nothing converts them to TrueType. A browser reads the CFF outlines from the WOFF2 as it would from the OTF.",
-      "src": [
-        "packages/viewer-font/src/woff2-write.ts flavor",
-        "general: W3C WOFF File Format 2.0"
-      ]
-    },
-    {
-      "q": "Does it work with variable OTF fonts?",
-      "a": "Yes. The variation tables are copied with the rest, so the axes keep working in the browser.",
-      "src": [
-        "packages/viewer-font/tests/font.test.ts Save As WOFF2 decodes back to the same sfnt variable"
-      ]
-    },
-    {
-      "q": "Can I get the OTF back from the WOFF2?",
-      "a": "Yes. Open the WOFF2 in the Font app and choose File › Save As › OpenType Font (.otf).",
-      "src": [
-        "packages/viewer-font/src/viewer.svelte.ts info.cff",
-        "apps/web/src/i18n/en.ts saveFormat_otf"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
-    }
-  ],
   "related": [
     "convert/ttf-to-woff2",
     "convert/woff-to-woff2",
     "convert/woff2-to-ttf",
     "formats/otf",
     "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Does it work with variable OTF fonts?",
+      "a": "Yes. The variation tables are copied with the rest, so the axes keep working in the browser.",
+      "src": [
+        "packages/viewer-font/tests/font.test.ts Save As WOFF2 decodes back to the same sfnt variable"
+      ]
+    }
   ]
 }

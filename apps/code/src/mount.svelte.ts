@@ -83,6 +83,8 @@ export async function mountEditor(
   // what is on disk: replaced by each save, which may also rename the file
   let original = context.file
   let name = original?.name ?? newFileName
+  // a new document the tab named with an extension: its heading no longer names it
+  let nameGiven = false
   // an untitled file keeps one id, so each capture replaces the same recovery copy
   const untitledId = crypto.randomUUID()
   const strings = await loadStrings(context.lang)
@@ -132,7 +134,7 @@ export async function mountEditor(
       props.unsaved = true
       context.onDirty(true)
       // a new document is named from its first heading until it is saved
-      if (!original) {
+      if (!original && !nameGiven) {
         const derived = autoName(text) ?? newFileName
         if (derived !== name) props.name = name = derived
       }
@@ -327,6 +329,14 @@ export async function mountEditor(
       props.canReopen = !edited
       props.unsaved = edited
       props.name = name
+    },
+    // A new document's tab named with an extension (a rename, or document_new's name):
+    // the syntax and the first Save follow it (docs/spec/editors.md, Naming a new document).
+    // An opened file's name is the shell's to give its saves (fileNameFor).
+    rename(next: string) {
+      if (original || !/\.[A-Za-z0-9]{1,8}$/.test(next)) return
+      nameGiven = true
+      props.name = name = next
     },
     focus: () => view?.focus(),
     // the workspace control's history and navigation (docs/spec/agent-rpc.md)

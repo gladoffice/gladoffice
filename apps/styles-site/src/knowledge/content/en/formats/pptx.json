@@ -173,46 +173,6 @@
       "general: PowerPoint file types, ECMA-376 and Microsoft documentation"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I open a PPTX file without PowerPoint?",
-      "a": "Open it in the [Presentation app](apps/slides). It runs in your browser and edits and saves PPTX without uploading it.",
-      "src": [
-        "docs/spec/editors.md › Presentation › Opening PowerPoint files"
-      ]
-    },
-    {
-      "q": "Why does my PPTX look slightly different?",
-      "a": "Usually because of fonts. A font the app has no face for is drawn in a similar font, and the import details list it with anything else that changed, slide by slide.",
-      "src": [
-        "docs/spec/editors.md › Presentation › Opening PowerPoint files"
-      ]
-    },
-    {
-      "q": "What is the difference between PPT and PPTX?",
-      "a": "PPT is the binary format of PowerPoint 97 to 2003. PPTX, from 2007 on, is a ZIP of XML files, usually smaller and readable by many more programs. See [PPT to PPTX](convert/ppt-to-pptx).",
-      "src": [
-        "general: PowerPoint file formats, ECMA-376 and Microsoft [MS-PPT]"
-      ]
-    },
-    {
-      "q": "Can I turn a PPTX into a PDF?",
-      "a": "Yes. Open it in the Presentation app and choose File › Export design › PDF. See [PowerPoint to PDF](convert/pptx-to-pdf).",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte pdf"
-      ]
-    },
-    {
-      "q": "Is a PPTX file a ZIP file?",
-      "a": "Yes. Rename a copy to `.zip` and you can see its XML parts and media. Do not edit the parts by hand unless you know the format.",
-      "src": [
-        "general: Open Packaging Conventions, ECMA-376 Part 2"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/ppt",
     "formats/pptm",

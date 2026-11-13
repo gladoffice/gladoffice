@@ -300,6 +300,9 @@ describe('audio editor', () => {
     expect(decoded.channels[0]![0]).toBe(576 + 529)
     stubDecoder([new Float32Array(8000)], 8000)
     expect((await decodeAudio(mp3)).channels[0]!.length).toBe(8000)
+    // a decoder that trimmed only part of it (Firefox's 529) is not cut again
+    stubDecoder([new Float32Array(9216 - 529)], 8000)
+    expect((await decodeAudio(mp3)).channels[0]!.length).toBe(9216 - 529)
   })
 
   it('a 24-bit FLAC saves back at 24 bits', async () => {

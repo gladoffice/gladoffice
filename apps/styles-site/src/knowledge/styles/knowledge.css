@@ -32,10 +32,12 @@
   --ok: #107c41;
   --no: #b3261e;
   --wash: 12%;
-  --display: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --display:
+    'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
   --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
-body {
+body,
+.kind {
   --k-fill: var(--kf-l);
   --k-ink: var(--ki-l);
   --k-on: var(--on-fill-light);
@@ -46,7 +48,8 @@ body {
   --no: #ff8a80;
   --wash: 18%;
 }
-[data-theme='dark'] body {
+[data-theme='dark'] body,
+[data-theme='dark'] .kind {
   --k-fill: var(--kf-d);
   --k-ink: var(--kf-d);
   --k-on: var(--on-fill-dark);
@@ -57,7 +60,8 @@ body {
     --no: #ff8a80;
     --wash: 18%;
   }
-  :root:not([data-theme='light']):not([data-theme='dark']) body {
+  :root:not([data-theme='light']):not([data-theme='dark']) body,
+  :root:not([data-theme='light']):not([data-theme='dark']) .kind {
     --k-fill: var(--kf-d);
     --k-ink: var(--kf-d);
     --k-on: var(--on-fill-dark);
@@ -260,70 +264,267 @@ main a.btn {
   background: color-mix(in srgb, var(--k) var(--wash), var(--field));
 }
 
-/* conversion: the source's field, the result's field, pages crossing between them */
-.art-convert {
+/* conversion: the pair large under the h1, the source's colour running into the result's */
+.big-pair {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--k) var(--wash), var(--field)) 50%,
-    color-mix(in srgb, var(--k2) var(--wash), var(--field)) 50%
-  );
+  gap: 16px;
+  margin: 24px 0 0;
 }
-.art-convert > .ficon {
-  width: clamp(112px, 12vw, 168px);
+.big-pair .ficon {
+  flex: none;
+  width: clamp(72px, 7vw, 96px);
   height: auto;
 }
-.flow {
+.big-arrow {
   position: relative;
-  flex: 1;
-  max-width: 160px;
-  min-width: 64px;
-  height: 96px;
-  container-type: inline-size;
+  flex: 0 1 160px;
+  min-width: 48px;
+  height: 8px;
+  margin-right: 16px;
+  border-radius: 4px 0 0 4px;
+  background: linear-gradient(90deg, var(--from), var(--to));
 }
-.flow i {
+.big-arrow::after {
+  content: '';
   position: absolute;
-  left: 0;
+  right: -16px;
   top: 50%;
-  width: 22px;
-  height: 28px;
-  margin-top: -14px;
-  border-radius: 4px;
-  clip-path: polygon(0 0, 62% 0, 100% 30%, 100% 100%, 0 100%);
-  /* at rest: three pages in a row, shading from the source's colour to the result's */
-  background: color-mix(in srgb, var(--to) calc(var(--d) * 50%), var(--from));
-  transform: translateX(calc((14cqw + var(--d) * 36cqw) - 11px));
+  translate: 0 -50%;
+  border-left: 18px solid var(--to);
+  border-block: 12px solid transparent;
 }
-@media (prefers-reduced-motion: no-preference) {
-  /* three flights, then the pages rest */
-  .flow i {
-    animation: fly 2.4s linear 3;
-    animation-delay: calc(var(--d) * 0.8s);
+.also {
+  margin-top: 24px;
+}
+.also p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* conversions as linked format icons (Conversion diagrams) */
+.ilinks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ilinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+.ilinks a:hover {
+  border-color: var(--k-ink);
+}
+.ilinks .ficon {
+  width: 28px;
+  height: 28px;
+}
+
+/* a format page: what converts to it, the format, what it converts to */
+.cdia {
+  display: flex;
+  align-items: center;
+  margin: 0 0 48px;
+}
+.cdia-box {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 16px 20px 20px;
+  border: 2px dashed color-mix(in srgb, var(--k-ink) 45%, var(--line));
+  border-radius: 20px;
+}
+.cdia-box h3 {
+  font-family: var(--font-ui);
+  font-stretch: normal;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--k-ink);
+  margin: 0 0 12px;
+}
+.cdia-mid {
+  flex: none;
+  padding: 0 4px;
+}
+.cdia-mid .ficon {
+  display: block;
+  width: 96px;
+  height: auto;
+}
+.cdia-arrow {
+  position: relative;
+  flex: 0 0 48px;
+  height: 3px;
+  margin-right: 12px;
+  background: var(--k-ink);
+}
+.cdia-arrow::after {
+  content: '';
+  position: absolute;
+  right: -12px;
+  top: 50%;
+  translate: 0 -50%;
+  border-left: 12px solid var(--k-ink);
+  border-block: 8px solid transparent;
+}
+@media (max-width: 760px) {
+  .cdia {
+    flex-direction: column;
+    align-items: stretch;
   }
-  @keyframes fly {
-    0% {
-      transform: translate(-4px, 0) rotate(-16deg) scale(0.5);
-      opacity: 0;
-      background: var(--from);
-    }
-    14% {
-      opacity: 1;
-    }
-    50% {
-      transform: translate(calc(50cqw - 11px), -24px) rotate(0deg) scale(1);
-    }
-    86% {
-      opacity: 1;
-    }
-    100% {
-      transform: translate(calc(100cqw - 18px), 0) rotate(16deg) scale(0.5);
-      opacity: 0;
-      background: var(--to);
-    }
+  .cdia-box {
+    flex: none;
   }
+  .cdia-mid,
+  .cdia-arrow {
+    align-self: center;
+  }
+  .cdia-arrow {
+    flex: none;
+    width: 3px;
+    height: 28px;
+    margin: 8px 0 20px;
+  }
+  .cdia-arrow::after {
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: -12px;
+    translate: -50% 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 12px solid var(--k-ink);
+    border-bottom: 0;
+  }
+}
+
+/* the conversion map on /convert: a dashed box per kind; a chosen format's arrows */
+.cmap-hint {
+  color: var(--muted);
+  margin: -8px 0 24px;
+  max-width: 40em;
+}
+.cmap {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+.cmap-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+/* the arrows run under the boxes, so the opaque chips cover them and every label stays clear */
+.cmap-box {
+  position: relative;
+}
+.cmap-arrows .a {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.cmap-box {
+  padding: 12px 14px 14px;
+  border: 2px dashed color-mix(in srgb, var(--k-ink) 50%, var(--line));
+  border-radius: 16px;
+}
+.cmap-box h3 {
+  font-family: var(--font-ui);
+  font-stretch: normal;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--k-ink);
+  margin: 0 0 10px;
+}
+.cmap-box ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cmap-node {
+  position: relative;
+  transition: opacity 0.2s ease;
+}
+.cmap-node > button,
+.cmap-node > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px 3px 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 14px/1 var(--mono);
+}
+.cmap-node > button {
+  cursor: pointer;
+}
+.cmap-node > button:hover {
+  border-color: var(--k-ink);
+}
+.cmap-node > button:focus-visible,
+.cmap-go:focus-visible {
+  outline: 2px solid var(--k-ink);
+  outline-offset: 2px;
+}
+.cmap-node .ficon {
+  width: 24px;
+  height: 24px;
+}
+.cmap[data-sel] .cmap-node {
+  opacity: 0.28;
+}
+.cmap[data-sel] .cmap-node.is-src,
+.cmap[data-sel] .cmap-node.is-to {
+  opacity: 1;
+}
+.cmap-node.is-src > button {
+  background: var(--k-ink);
+  border-color: var(--k-ink);
+  color: var(--bg);
+}
+.cmap-node.is-to > :first-child {
+  border-color: var(--k-ink);
+  box-shadow: inset 0 0 0 1px var(--k-ink);
+}
+.cmap-go {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+}
+.cmap-go:hover {
+  box-shadow: 0 0 0 2px var(--k-ink);
+}
+.cmap-live {
+  min-height: 1.5em;
+  margin: 16px 0 0;
+  font-size: 15px;
+  color: var(--muted);
 }
 
 /* app: a hand of formats over the app's tile */
@@ -419,6 +620,64 @@ main a.btn {
   font-weight: 600;
   min-width: 0;
 }
+/* an app page's hero (owner, 2026-11-13): the text over the picture on the left, the facts
+   on the right, both columns ending together and the whole hero within a 1440 x 900 screen */
+.t-app .hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  padding: clamp(24px, 3vw, 40px) 0 clamp(32px, 4vw, 48px);
+}
+.t-app .hero-text {
+  display: flex;
+  flex-direction: column;
+}
+.t-app h1 {
+  font-size: clamp(40px, 4.2vw, 60px);
+}
+.t-app .art-app {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 24px;
+  padding: 12px 24px;
+  border-radius: 24px;
+}
+/* the fan as drawn, two thirds of its size */
+.t-app .fan {
+  zoom: 0.68;
+}
+.t-app .glance {
+  padding: 16px 24px 24px;
+}
+.t-app .glance dl {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+/* "+N more": the last chip of a long row; opened, its chips take a line of their own */
+.more-chips summary {
+  display: inline-flex;
+  align-items: center;
+  line-height: 18px;
+  padding: 4px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+}
+.more-chips summary::-webkit-details-marker {
+  display: none;
+}
+.more-chips summary:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.more-chips:has(details[open]) {
+  flex-basis: 100%;
+}
+.more-chips details[open] summary {
+  margin-bottom: 8px;
+}
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -447,7 +706,7 @@ main .chips a:hover {
   border-color: var(--ink);
 }
 
-/* GladOffice in one line; on an app page its four promises under it */
+/* the GladOffice intro: a lead and the suite's four promises as cards (owner, 2026-11-13) */
 .glad {
   border-top: 1px solid var(--line);
   padding: 48px 0;
@@ -478,19 +737,28 @@ main .chips a:hover {
 .mark .smile {
   stroke: var(--brand-smile);
 }
-.promise {
+.glad-cards {
   list-style: none;
-  margin: 32px 0 0;
+  margin: 24px 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px 32px;
+  gap: 16px;
 }
-.promise li {
+.glad-cards li {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
   font-size: 15px;
+  line-height: 1.45;
   color: var(--muted);
 }
-.promise b {
+.glad-cards .gl {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--k-ink);
+}
+.glad-cards b {
   display: block;
   color: var(--ink);
   font-size: 17px;
@@ -752,38 +1020,6 @@ main .tbl tbody th a {
   margin: 0;
 }
 
-/* privacy: the page's one dark field (light in the dark theme) */
-.sec-privacy {
-  border-top: 0;
-  padding-top: 0;
-}
-.privacy {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 64px);
-  align-items: start;
-  background: var(--ink);
-  color: var(--bg);
-  border-radius: 24px;
-  padding: clamp(32px, 5vw, 64px);
-}
-.lock .gl {
-  display: block;
-  width: 64px;
-  height: 64px;
-  stroke-width: 1.4;
-}
-.privacy h2 {
-  margin-bottom: 16px;
-}
-.privacy p {
-  color: color-mix(in srgb, var(--bg) 84%, var(--ink));
-  font-size: 19px;
-  line-height: 1.5;
-  margin: 0;
-  max-width: 40em;
-}
-
 /* questions */
 .faq details {
   border-top: 1px solid var(--line);
@@ -1027,11 +1263,12 @@ main .endcta .btn:hover {
 
 /* --- narrower screens ------------------------------------------------------------------- */
 @media (max-width: 900px) {
-  .hero {
+  .hero,
+  .t-app .hero {
     grid-template-columns: minmax(0, 1fr);
   }
   .grid3,
-  .promise {
+  .glad-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .sec-split {
@@ -1057,7 +1294,7 @@ main .endcta .btn:hover {
   }
   .grid2,
   .grid3,
-  .promise {
+  .glad-cards {
     grid-template-columns: minmax(0, 1fr);
   }
   .grid2 > p {
@@ -1124,16 +1361,6 @@ main .endcta .btn:hover {
   }
   .scroll .tbl {
     min-width: 560px;
-  }
-  .privacy {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .lock .gl {
-    width: 48px;
-    height: 48px;
-  }
-  .privacy p {
-    font-size: 17px;
   }
   .faq summary {
     font-size: 17px;

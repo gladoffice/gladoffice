@@ -97,5 +97,9 @@ test('a file that is not a font reports the failure in words', async () => {
   const ctx = context(file)
   container = document.createElement('div')
   await expect(mountEditor(container, ctx)).rejects.toThrow()
-  expect(ctx.onOpenFailed).toHaveBeenCalledWith('This file is not a font GladOffice can read.')
+  expect(ctx.onOpenFailed).toHaveBeenCalledWith(
+    'This file is not a font GladOffice can read.',
+    // not a browser limit (platform EditorContext.onOpenFailed)
+    false,
+  )
 })

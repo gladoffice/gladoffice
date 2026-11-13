@@ -2,6 +2,7 @@
 // The viewer frame (docs/spec/viewers.md, The viewer frame).
 import { runInNewContext } from 'node:vm'
 import type { EditorContext, OfficeFile, Platform } from '@gladoffice/platform'
+import { BrowserLimitError } from '@gladoffice/platform'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 import type {} from '@gladoffice/ui/file-menu-host'
 import { baseName, mountViewer, renameTo, type Converter, type Viewer } from '../src/index'
@@ -209,9 +210,20 @@ test('a file the viewer cannot read reports the failure to the shell', async () 
       throw new Error('This book is protected (DRM) and cannot be opened')
     }),
   ).rejects.toThrow('protected (DRM)')
-  expect(ctx.onOpenFailed).toHaveBeenCalledWith('This book is protected (DRM) and cannot be opened')
+  expect(ctx.onOpenFailed).toHaveBeenCalledWith(
+    'This book is protected (DRM) and cannot be opened',
+    false,
+  )
   expect(ctx.onDirty).not.toHaveBeenCalled()
   expect(root.textContent).toBe('')
+  // a known browser limit says so, for the shell's plain panel (shell.md, Opening)
+  const limited = context()
+  await expect(
+    mountViewer(host(), limited, 'video', async () => {
+      throw new BrowserLimitError('This browser cannot play this video.')
+    }),
+  ).rejects.toThrow('cannot play')
+  expect(limited.onOpenFailed).toHaveBeenCalledWith('This browser cannot play this video.', true)
 })
 
 test('names: the base name and a new extension', () => {

@@ -1194,7 +1194,7 @@ export const zh = {
   appIconColorDarkRed: '深红色',
   appDefaultSheet: '工作表{n}',
   appSheetTabs: '工作表标签',
-  appCopyErrorDetails: '复制错误详情',
+  appCopyErrorDetails: '在GitHub上报告',
   appRemotePictureNotLoaded: '远程图片未加载',
   appEditPictureInTab: '在新标签页中编辑图片',
   appOpenInNewTab: '在新标签页中打开',

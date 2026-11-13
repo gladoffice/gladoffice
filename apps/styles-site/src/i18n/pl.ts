@@ -107,6 +107,7 @@ export default {
   promptKindSocial: 'Post w mediach społecznościowych',
   promptKindPicture: 'Obraz',
   promptKindCard: 'Kartka',
+  promptKindVideo: 'Film',
   promptKindDesignMd: 'DESIGN.md',
   promptDownloadDesignMd: 'Pobierz DESIGN.md',
   promptExamples: 'Dodaj odnośniki do przykładów, które AI może przeanalizować',

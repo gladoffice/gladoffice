@@ -192,14 +192,15 @@ export default {
   editorLoadFailed:
     'Não foi possível carregar o editor. Verifique sua conexão e tente novamente. Um editor precisa ser carregado uma vez on-line antes de poder abrir off-line.',
   couldNotOpenTitle: 'Não foi possível abrir {name}',
+  browserCannotOpenTitle: 'Este navegador não consegue abrir {name}',
   tryAgain: 'Tentar novamente',
-  copyErrorDetails: 'Copiar detalhes do erro',
+  copyErrorDetails: 'Relatar no GitHub',
   errorReportWhere: 'Enviar os detalhes copiados para',
   githubIssues: 'Problemas do GitHub',
   errorDetailsCopied:
-    'Detalhes do erro copiados. Cole-os em um novo problema do GitHub ou em um e-mail para {email}.',
+    'Um problema do GitHub com os detalhes do erro foi aberto em uma nova guia: descreva o que você fez e envie. Os detalhes também foram copiados, para enviar por e-mail a {email}.',
   errorDetailsCopyFailed:
-    'Não foi possível copiar os detalhes do erro. Relate o problema no GitHub ou para {email}.',
+    'Um problema do GitHub com os detalhes do erro foi aberto em uma nova guia: descreva o que você fez e envie. Não foi possível copiar os detalhes para enviar por e-mail a {email}.',
   openIssues: 'Abrir problemas do GitHub',
   crashTitle: 'Esta parte do GladOffice parou de funcionar',
   crashBody:
@@ -212,6 +213,8 @@ export default {
     'A recuperação local de “{name}” falhou: {error}. Salve uma cópia para manter seu trabalho.',
   downloadStartedFor:
     'Download de “{name}” iniciado. Verifique os downloads do navegador para manter o arquivo.',
+  pickerFailedDownload:
+    'A caixa de diálogo de salvamento do navegador não abriu, então “{name}” está sendo baixado em vez disso. Verifique os downloads do navegador.',
   savedName: '“{name}” salvo.',
   downloadedButNoRecovery:
     'O download começou, mas a cópia de recuperação do navegador não pôde ser atualizada: {error}',

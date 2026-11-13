@@ -120,43 +120,6 @@
       "general: BMP, PNG and JPEG feature comparison, format specifications"
     ]
   },
-  "faq": [
-    {
-      "q": "Can I save a BMP as a BMP again?",
-      "a": "Yes. File › Save writes a 32-bit uncompressed BMP. Choose File › Save As and **PNG Image (.png)** for a much smaller file with the same pixels.",
-      "src": [
-        "packages/picture-editor/src/shell.svelte.ts SAVES typeFor",
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp",
-        "apps/web/src/i18n/en.ts saveFormat_png",
-        "e2e/web/picture-convert.spec.ts a picture saves as ICO and BMP"
-      ]
-    },
-    {
-      "q": "Does converting BMP to PNG lose quality?",
-      "a": "No. PNG is lossless, so every pixel stays the same. See [BMP to PNG](convert/bmp-to-png).",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode"
-      ]
-    },
-    {
-      "q": "Why are BMP files so large?",
-      "a": "Most BMP files store every pixel without compression: three or four bytes a pixel. PNG and JPG compress the same image.",
-      "src": [
-        "general: BMP file structure, Microsoft documentation"
-      ]
-    },
-    {
-      "q": "Is my original BMP changed when I save?",
-      "a": "File › Save writes the changed image back as a BMP. File › Save As with another format, such as PNG, writes a new file and leaves the BMP as it was.",
-      "src": [
-        "packages/picture-editor/src/shell.svelte.ts SAVES typeFor",
-        "docs/spec/shell.md › Files, Save as type"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/png",
     "formats/ico",

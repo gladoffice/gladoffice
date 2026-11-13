@@ -82,6 +82,24 @@ describe('Code & Text editor', () => {
     handle.dispose()
   })
 
+  it('a new document renamed with an extension keeps that name', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(host, context())
+    const editor = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
+    // a name without an extension leaves the heading naming on
+    handle.rename?.('notes')
+    expect((await handle.save()).name).toBe('Untitled.txt')
+    handle.rename?.('test_inventory.py')
+    expect((await handle.save()).name).toBe('test_inventory.py')
+    // a heading no longer renames it
+    editor.dispatch({ changes: { from: 0, insert: '# Inventory tests\n' } })
+    flushSync()
+    const saved = await handle.save()
+    expect(saved.name).toBe('test_inventory.py')
+    expect(saved.mimeType).not.toBe('text/markdown')
+    handle.dispose()
+  })
+
   it("the workspace control runs the editor's own history and goes to a line", async () => {
     const original = file('notes.txt', new TextEncoder().encode('one\ntwo\nthree'))
     const host = document.body.appendChild(document.createElement('div'))

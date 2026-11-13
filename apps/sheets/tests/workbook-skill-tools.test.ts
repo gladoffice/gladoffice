@@ -490,6 +490,26 @@ describe('executeWorkbookTool: read_range', () => {
     expect(result.mutated).toBe(false)
   })
 
+  it('read_range marks a number stored as text with a leading apostrophe', () => {
+    const readCells = vi.fn().mockReturnValue({
+      A1: { value: 6 },
+      B1: { value: '2026-10-12' },
+      C1: { value: 'Meals' },
+      D1: { value: '210' },
+      // a formatted number in a streamed workbook: display text over a numeric model value
+      A2: { value: '1,250.00', rawValue: 1250 },
+      B2: { value: ' -1,250.5 ' },
+      C2: { value: '12%' },
+      D2: { value: '1e3', formula: '=TEXT(1000,"0E+0")' },
+    })
+    const result = execSync(call('read_range', { range: 'A1:D2' }), fakeDeps({ readCells }))
+    const lines = result.output.split('\n')
+    expect(lines[2]).toBe("1\t6\t2026-10-12\tMeals\t'210")
+    expect(lines[3]).toBe('2\t1,250.00\t\' -1,250.5 \t\'12%\t1e3 (=TEXT(1000,"0E+0"))')
+    const cells = execSync(call('read_cells', { addresses: ['D1'] }), fakeDeps({ readCells }))
+    expect(cells.output).toBe("D1: '210")
+  })
+
   it('reads a non-active sheet when sheetId is given', () => {
     const readCells = vi.fn().mockReturnValue({ A1: { value: 'from summary' } })
     const result = execSync(

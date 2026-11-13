@@ -87,29 +87,14 @@
       ]
     }
   ],
+  "related": [
+    "convert/woff2-to-ttf",
+    "convert/woff-to-woff2",
+    "formats/woff",
+    "formats/ttf",
+    "apps/font"
+  ],
   "faq": [
-    {
-      "q": "Is the TTF the same font that was packed into the WOFF?",
-      "a": "Yes. WOFF compresses each table without changing it, and the Font app inflates every table back to the same bytes.",
-      "src": [
-        "packages/viewer-font/tests/font.test.ts a WOFF unwraps to the same tables"
-      ]
-    },
-    {
-      "q": "Can I convert WOFF to OTF?",
-      "a": "Yes, when the font inside has CFF outlines: Save As then offers OpenType Font (.otf). A WOFF with TrueType outlines saves as TTF only, because the outlines are not converted.",
-      "src": [
-        "packages/viewer-font/src/viewer.svelte.ts info.cff",
-        "apps/web/src/i18n/en.ts saveFormat_otf"
-      ]
-    },
-    {
-      "q": "Can I convert WOFF to WOFF2 instead?",
-      "a": "Yes, in the same app with File › Save As › Web Font (.woff2). See [WOFF to WOFF2](convert/woff-to-woff2).",
-      "src": [
-        "packages/viewer-font/src/viewer.svelte.ts converters"
-      ]
-    },
     {
       "q": "Why does my WOFF not open?",
       "a": "When a table does not inflate to the size the WOFF states, the app reports \"The font is damaged and cannot be read.\"",
@@ -117,19 +102,6 @@
         "packages/viewer-font/src/woff.ts inflate",
         "packages/viewer-font/src/locales/en.ts corrupt"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
-  ],
-  "related": [
-    "convert/woff2-to-ttf",
-    "convert/woff-to-woff2",
-    "formats/woff",
-    "formats/ttf",
-    "apps/font"
   ]
 }

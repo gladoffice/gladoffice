@@ -98,49 +98,20 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Does converting TTF to WOFF2 change how the font looks?",
-      "a": "No. The tables are stored unchanged and decode back to the same font, so glyphs, spacing and hinting are identical.",
-      "src": [
-        "packages/viewer-font/tests/font.test.ts Save As WOFF2 decodes back to the same sfnt"
-      ]
-    },
-    {
-      "q": "Why is my WOFF2 larger than the one a font service gives?",
-      "a": "Services use Google's encoder, with the glyph transform and a stronger Brotli. They also often remove glyphs you do not need. GladOffice keeps every glyph and uses a simpler compressor.",
-      "src": [
-        "packages/viewer-font/src/brotli.ts",
-        "packages/viewer-font/src/woff2-write.ts",
-        "general: font subsetting by web font services"
-      ]
-    },
-    {
-      "q": "Can I convert a TTC font collection?",
-      "a": "No. The Font app opens single fonts only and says \"Font collections are not supported.\"",
-      "src": [
-        "packages/viewer-font/src/locales/en.ts collection"
-      ]
-    },
-    {
-      "q": "Can I convert several fonts at once?",
-      "a": "No. Open each font and save it on its own.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "convert/otf-to-woff2",
     "convert/woff-to-woff2",
     "convert/woff2-to-ttf",
     "formats/ttf",
     "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Can I convert a TTC font collection?",
+      "a": "No. The Font app opens single fonts only and says \"Font collections are not supported.\"",
+      "src": [
+        "packages/viewer-font/src/locales/en.ts collection"
+      ]
+    }
   ]
 }

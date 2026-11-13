@@ -19,7 +19,7 @@ export default {
   remoteNotLoaded: 'In dieser Vorschau werden keine Inhalte von anderen Websites geladen.',
   editorLabel: 'Text von {name}',
   notText: '„{name}“ ist keine Textdatei und kann hier nicht bearbeitet werden.',
-  copyErrorDetails: 'Fehlerdetails kopieren',
+  copyErrorDetails: 'Auf GitHub melden',
   previewTooLarge: 'Die Datei ist zu groß für die Vorschau (maximal {limit} MB).',
   previewTooComplex:
     'Die Datei ist zu komplex für die Vorschau: zu tief verschachtelt oder zu lange Ladezeit.',

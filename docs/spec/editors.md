@@ -1938,7 +1938,11 @@ cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's lang
   design and slides) exports either **Website folder (.zip)** or **Single HTML file**.
   The folder contains `index.html`, the other pages, shared `css/site.css`, per-page
   CSS, `js/site.js`, `tokens.css`, and the used `fonts/` and `assets/` files. Relative
-  references work after extraction; fonts keep their licences. The single file
+  references work after extraction; fonts keep their licences. An SVG picture stays its
+  data URL in its `<img>` (where it runs no script) and is never a file of the folder: as
+  `assets/n.svg`, opened by its address, it would run its own script in the site's
+  origin. The README.md writes the document's names and text with `<`, `>` and `&` as
+  entities, so a code host that shows it as Markdown shows them as text. The single file
   carries all styles, scripts, fonts, pictures, clips and slide sounds inline, including
   large files. It reuses Present's inlining, while keeping live embeds as exports do.
   Multiple website, app or design pages become sections of one HTML document, with
@@ -2645,8 +2649,10 @@ turns a page address into a player address.
   `allowfullscreen` and `referrerpolicy="strict-origin-when-cross-origin"`, inside a
   wrapper (`.artboard-embed-frame`) that fills the element's width and keeps its aspect
   ratio (`aspect-ratio`); a snippet is an iframe whose `srcdoc` is the snippet (links
-  open in a new tab) with `sandbox="allow-scripts allow-popups allow-same-origin"`,
-  sized to the box. Exports set no CSP. An exported page loads its embeds as any page
+  open in a new tab) with `sandbox="allow-scripts allow-popups"`, sized to the box: an
+  opaque origin, as in the editor's preview, because a `srcdoc` frame with
+  `allow-same-origin` would run the snippet in the exported page's own origin, where it
+  could reach the page and its site (security review 2026-11-13). Exports set no CSP. An exported page loads its embeds as any page
   does (AGENTS.md).
 - **Other exports.** PNG, JPG, PDF, SVG and video draw the placeholder. PPTX writes it as
   a grey text box naming the site and the address, linked to the iframe's address (a
@@ -6407,10 +6413,14 @@ page.html` reads HTML semantically); a layout conversion there would need a brow
   the shell's "Untitled text" until the first save (the shell ignores titles editors
   send for a tab that has no file yet, `apps/web/src/lib/workspace.svelte.ts`). A pasted script whose first line is a `# comment` is named the same way;
   Save As picks any other name. Changing only the base name keeps the user's syntax
-  and preview choices; a new file type resets them. Acceptance (unit,
+  and preview choices; a new file type resets them. A rename of the tab
+  (`EditorHandle.rename`, or `document_new`'s `name`) to a name with an extension names
+  a new document for good: the syntax and Save follow that name and its heading no longer
+  renames it; a name without an extension leaves the heading naming on. Acceptance (unit,
   `apps/code/tests/auto-name.test.ts`, `apps/code/tests/mount.test.ts`): `names a new
 document from its first heading`, `leaves a document without a leading heading
-untitled`, `a new document is named from its first heading until it is saved`.
+untitled`, `a new document is named from its first heading until it is saved`, `a new
+document renamed with an extension keeps that name`.
 - **Saving:** an unedited file is saved as the bytes it was opened with. When the shell
   reports a finished write, the file counts as edited again if its text differs from
   the editor's, so text typed while the write ran goes into the next save. An untitled

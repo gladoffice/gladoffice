@@ -104,6 +104,7 @@ export default {
   promptKindSocial: 'Публикация в соцсетях',
   promptKindPicture: 'Изображение',
   promptKindCard: 'Карточка',
+  promptKindVideo: 'Видео',
   promptKindDesignMd: 'DESIGN.md',
   promptDownloadDesignMd: 'Скачать DESIGN.md',
   promptExamples: 'Добавить ссылки на примеры для изучения ИИ',

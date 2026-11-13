@@ -188,14 +188,15 @@ export default {
   editorLoadFailed:
     'לא ניתן לטעון את העורך. יש לבדוק את החיבור ולנסות שוב. צריך לטעון עורך פעם אחת במצב מקוון לפני שאפשר לפתוח אותו במצב לא מקוון.',
   couldNotOpenTitle: 'לא ניתן לפתוח את {name}',
+  browserCannotOpenTitle: 'לא ניתן לפתוח את {name} בדפדפן זה',
   tryAgain: 'ניסיון חוזר',
-  copyErrorDetails: 'העתקת פרטי השגיאה',
+  copyErrorDetails: 'דיווח ב-GitHub',
   errorReportWhere: 'שליחת הפרטים שהועתקו אל',
   githubIssues: 'דיווחים ב-GitHub',
   errorDetailsCopied:
-    'פרטי השגיאה הועתקו. יש להדביק אותם בדיווח חדש ב-GitHub או בדוא״ל אל {email}.',
+    'נפתח בכרטיסייה חדשה דיווח ב-GitHub עם פרטי השגיאה: יש לתאר מה עשיתם ולשלוח אותו. הפרטים הועתקו גם כן, לשימוש בדוא״ל אל {email}.',
   errorDetailsCopyFailed:
-    'לא ניתן להעתיק את פרטי השגיאה. יש לדווח על הבעיה ב-GitHub או לכתובת {email}.',
+    'נפתח בכרטיסייה חדשה דיווח ב-GitHub עם פרטי השגיאה: יש לתאר מה עשיתם ולשלוח אותו. לא ניתן היה להעתיק את הפרטים לשימוש בדוא״ל אל {email}.',
   openIssues: 'פתיחת דיווחים ב-GitHub',
   crashTitle: 'חלק זה של GladOffice הפסיק לפעול',
   crashBody: 'הקבצים הפתוחים לא נפגעו. יש לנסות שוב, ואם זה חוזר, לטעון מחדש את הדף.',
@@ -205,6 +206,8 @@ export default {
   rememberTabsFailed: 'לא ניתן לזכור את הכרטיסיות הפתוחות: {error}',
   recoveryFailed: 'השחזור המקומי של “{name}” נכשל: {error}. כדאי לשמור עותק כדי לשמור על העבודה.',
   downloadStartedFor: 'ההורדה של “{name}” התחילה. כדי לשמור את הקובץ, יש לבדוק בהורדות של הדפדפן.',
+  pickerFailedDownload:
+    'חלון השמירה של הדפדפן לא נפתח, ולכן “{name}” מורד במקום זאת. יש לבדוק בהורדות של הדפדפן.',
   savedName: '“{name}” נשמר.',
   downloadedButNoRecovery: 'ההורדה התחילה, אבל לא ניתן לעדכן את עותק השחזור בדפדפן: {error}',
   savedButNoRecovery: 'הקובץ נשמר, אבל לא ניתן לעדכן את עותק השחזור בדפדפן: {error}',

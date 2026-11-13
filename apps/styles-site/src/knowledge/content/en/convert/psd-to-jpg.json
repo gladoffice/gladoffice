@@ -114,42 +114,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Do I need Photoshop to turn a PSD into a JPG?",
-      "a": "No. The Image app reads PSD files itself, in your browser, and writes the JPG.",
-      "src": [
-        "docs/spec/picture-editor.md › Formats (PSD)"
-      ]
-    },
-    {
-      "q": "Why is the background white?",
-      "a": "JPEG cannot store transparency, so transparent parts are placed on white. Save as PNG to keep them clear.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode"
-      ]
-    },
-    {
-      "q": "Are hidden layers included in the JPG?",
-      "a": "No. Only layers that are visible go into the image. Turn a layer on or off in the layer list before saving.",
-      "src": [
-        "packages/picture-editor/src/pixels.ts flatten (visible layers only)"
-      ]
-    },
-    {
-      "q": "Why are my drop shadows missing?",
-      "a": "Layer effects are not kept when the PSD opens. The layer's own pixels, mask and blend mode are.",
-      "src": [
-        "packages/picture-editor/src/formats/psd.ts (effects are not kept)"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
-    }
-  ],
   "related": [
     "convert/psd-to-png",
     "convert/png-to-jpg",

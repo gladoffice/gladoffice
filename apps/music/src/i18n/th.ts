@@ -542,6 +542,6 @@ export default {
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
   chordHasPitch: 'คอร์ดมีโน้ตนี้อยู่แล้ว',
   loopBand: 'วนซ้ำ: ห้อง {from} ถึง {to}',
-  copyErrorDetails: 'คัดลอกรายละเอียดข้อผิดพลาด',
+  copyErrorDetails: 'รายงานบน GitHub',
   partTooLarge: 'มีส่วนหนึ่งใหญ่กว่า {limit} MB',
 } satisfies MusicStrings

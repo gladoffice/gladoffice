@@ -174,35 +174,11 @@
   },
   "faq": [
     {
-      "q": "Is it safe to open an HTML file I received?",
-      "a": "In Code & Text, yes: the preview runs no scripts, sends no forms and loads nothing from other sites, and links in it do not open. The source is shown as text.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Remote content",
-        "apps/code/tests/chrome.test.ts the preview frame never runs script"
-      ]
-    },
-    {
       "q": "Why are images missing in the preview?",
       "a": "Images that come from another site, or from files next to the page, are not loaded; the preview shows their alternative text. Images stored inside the file as `data:` addresses are shown.",
       "src": [
         "docs/spec/editors.md › Code & Text › Remote content",
         "apps/code/src/preview.ts policy img-src data: blob:"
-      ]
-    },
-    {
-      "q": "How do I convert an HTML page to Word?",
-      "a": "Open it in Code & Text and choose File › Export as Word…. The layout is converted into native Word content where possible, and the rest becomes images.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › HTML to Word"
-      ]
-    },
-    {
-      "q": "How do I turn HTML into Markdown?",
-      "a": "Open the page with File › Open with › Document, then choose File › Save As… and pick Markdown. Styles and scripts are not kept. See [HTML to Markdown](convert/html-to-md).",
-      "src": [
-        "apps/web/src/file-kind.ts editorChoices html",
-        "apps/docs/src/web/save-as.ts textFormats",
-        "docs/spec/docs-format-entry.md"
       ]
     },
     {
@@ -212,9 +188,6 @@
         "apps/web/src/file-kind.ts editorChoices html",
         "general: DOS 8.3 file names"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

@@ -4,6 +4,7 @@
 import {
   platform,
   copyOfficeFile,
+  isBrowserLimit,
   isPlatformCancellation,
   SavePersistenceError,
   type DesignBlank,
@@ -78,7 +79,7 @@ import { createEditorAgentEndpoint } from '../agent-endpoint'
 import { createWorkspaceAgentMount, type WorkspaceAgentMount } from '../workspace-agent'
 import { isStaleChunkError, STALE_BUILD_EVENT } from '../stale-build'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
-import type { AgentLaunchRequest, EditorCapture } from '@gladoffice/platform'
+import type { AgentLaunchRequest, EditorCapture, ExportMethod, SaveResult } from '@gladoffice/platform'
 
 interface SessionTab {
   id: string
@@ -158,6 +159,8 @@ export class Tab {
   failure = $state<string | true | undefined>()
   /** the stack of the error behind `failure`, for Copy error details (docs/spec/quality.md) */
   failureStack?: string | undefined
+  /** the failure is a known browser limit: no Try again or bug report (shell.md, Opening) */
+  failureLimit = $state(false)
   /** Mount identity is never saved or restored with a tab. */
   agentSessionId = crypto.randomUUID()
   agentSession = $state<AgentSession | undefined>()
@@ -441,6 +444,14 @@ async function persistRecovery(tab: Tab): Promise<void> {
   }
 }
 
+/** What a finished save says: written, downloaded, or downloaded because the picker failed. */
+function savedNotice(result: SaveResult | undefined, name: string): string {
+  if (result?.pickerFailed) return t('pickerFailedDownload', { name })
+  return result?.method === 'download'
+    ? t('downloadStartedFor', { name })
+    : t('savedName', { name })
+}
+
 function saveWithUserGesture(
   file: OfficeFile,
   options: SaveOptions,
@@ -458,7 +469,7 @@ function saveWithUserGesture(
 function exportWithUserGesture(
   file: OfficeFile,
   signal?: AbortSignal,
-): Promise<'file-system' | 'download'> {
+): Promise<ExportMethod> {
   const nativePicker =
     typeof (window as Window & { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
   if (!needsFreshSaveGesture(nativePicker, navigator.userActivation))
@@ -475,9 +486,11 @@ export async function exportFromEditor(file: OfficeFile, signal?: AbortSignal): 
   try {
     const method = await exportWithUserGesture(file, signal)
     notify(
-      method === 'download'
-        ? t('downloadStartedFor', { name: file.name })
-        : t('savedName', { name: file.name }),
+      method === 'picker-failed'
+        ? t('pickerFailedDownload', { name: file.name })
+        : method === 'download'
+          ? t('downloadStartedFor', { name: file.name })
+          : t('savedName', { name: file.name }),
     )
     return true
   } catch (error) {
@@ -590,11 +603,7 @@ export async function saveTab(
       // the file it opened (a viewer's; an export format's, such as an icon too small to
       // hold the picture: docs/spec/picture-editor.md, ICO out)
       const result = platform.files.lastSaveResult(saved.id)
-      notify(
-        result?.method === 'download'
-          ? t('downloadStartedFor', { name: saved.name })
-          : t('savedName', { name: saved.name }),
-      )
+      notify(savedNotice(result, saved.name))
       for (const notice of notices) notify(notice)
       void refreshRecent()
       return true
@@ -618,11 +627,7 @@ export async function saveTab(
     const result = platform.files.lastSaveResult(saved.id)
     tab.saveMethod = result?.method
     tab.send({ type: 'saved', file: saved, result, clean: !tab.dirty })
-    notify(
-      result?.method === 'download'
-        ? t('downloadStartedFor', { name: saved.name })
-        : t('savedName', { name: saved.name }),
-    )
+    notify(savedNotice(result, saved.name))
     for (const notice of notices) notify(notice)
     scheduleSession()
     void refreshRecent()
@@ -1055,6 +1060,7 @@ function armLoading(tab: Tab): void {
   tab.loadingTimer = window.setTimeout(() => {
     if (tab.closed) return
     tab.failure = true
+    tab.failureLimit = false
     tab.failureStack = undefined
   }, 15_000)
 }
@@ -1140,7 +1146,7 @@ function receive(tab: Tab, data: EditorToShell): void {
       request.reject(new BackgroundCaptureDeferred())
     }
   } else if (data.type === 'error-details-copied') {
-    errorDetailsCopied(data.copied)
+    errorDetailsCopied(data.copied, data.url)
   } else if (data.type === 'capture-ready') {
     if (tab.dirty || !tab.file) {
       clearTimeout(tab.autosaveTimer)
@@ -1184,6 +1190,7 @@ function receive(tab: Tab, data: EditorToShell): void {
       // Code that did not arrive gets the panel's own connection text, not the browser's.
       tab.failure = isStaleChunkError(data.message) ? true : data.message
       tab.failureStack = data.stack
+      tab.failureLimit = data.limit === true
       tab.mounted = false
       clearTimeout(tab.autosaveTimer)
     }
@@ -1418,7 +1425,8 @@ export async function mountInPage(
       onDocKind: (kind) => receiveMounted({ type: 'doc-kind', kind }),
       onPlaying: (playing) => receiveMounted({ type: 'playing', playing }),
       onOpeningProgress: (shown) => receiveMounted({ type: 'opening-progress', shown }),
-      onOpenFailed: (message) => receiveMounted({ type: 'failed', message }),
+      onOpenFailed: (message, limit) =>
+        receiveMounted({ type: 'failed', message, ...(limit ? { limit } : {}) }),
       onImportReport: (summary) => receiveMounted({ type: 'import-report', summary }),
       onCompositionNotes: (notes) => receiveMounted({ type: 'composition-notes', notes }),
       request: (command) => receiveMounted({ type: 'command', command }),
@@ -1447,7 +1455,12 @@ export async function mountInPage(
   } catch (error) {
     if (isStaleChunkError(error)) receiveMounted({ type: 'stale-build' })
     const { stack } = errorDetails(error)
-    receiveMounted({ type: 'failed', message: messageForError(error), ...(stack ? { stack } : {}) })
+    receiveMounted({
+      type: 'failed',
+      message: messageForError(error),
+      ...(stack ? { stack } : {}),
+      ...(isBrowserLimit(error) ? { limit: true } : {}),
+    })
   }
 }
 

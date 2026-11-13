@@ -102,53 +102,11 @@
   ],
   "faq": [
     {
-      "q": "Why can't I open HEIC files on my computer?",
-      "a": "HEIC images are compressed with HEVC, a video codec covered by patents and licence fees. Many programs and websites therefore skip it. Windows needs an extra HEVC extension for its own Photos app, and many web upload forms accept only JPG, PNG or WebP.",
-      "src": [
-        "general: HEVC patent licensing and Windows HEVC Video Extensions, Microsoft documentation"
-      ]
-    },
-    {
-      "q": "Why does it not work in Firefox or on Linux?",
-      "a": "GladOffice does not ship its own HEVC decoder: the free ones are under licences (LGPL) the project does not use, and the codec is patented. It uses the decoder your browser and system already have. Firefox and most Linux systems have none, and GladOffice says so instead of failing silently.",
-      "src": [
-        "docs/spec/picture-editor.md › Formats HEIC in",
-        "TODO.md Alpha keeps the message (no LGPL)"
-      ]
-    },
-    {
-      "q": "Will I lose quality?",
-      "a": "JPEG is a lossy format, so a little detail is lost, but at the default quality of 90 the difference is very hard to see; the slider in Save As goes up to 100. The image keeps its full size in pixels. If you need no loss at all, save as PNG instead (a much larger file).",
-      "src": [
-        "docs/spec/picture-editor.md › Full picture editor › Formats › Quality",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START"
-      ]
-    },
-    {
-      "q": "Can I convert many photos at once?",
-      "a": "Not yet: one photo at a time today. A batch converter (many images to JPG, PNG or WebP in one ZIP, with optional resizing) is coming.",
-      "src": [
-        "docs/spec/conversions.md §4"
-      ]
-    },
-    {
-      "q": "Can I turn the iPhone photo into a PDF instead?",
-      "a": "Yes. Open the [PDF app](apps/pdf), choose **Combine files** and add the HEIC photo; it goes into the PDF directly. As with JPG conversion, this needs a browser that can decode HEIC.",
-      "src": [
-        "docs/spec/conversions.md §8",
-        "apps/pdf/src/engine/convert/pictures.ts"
-      ]
-    },
-    {
       "q": "How do I stop my iPhone taking HEIC photos?",
       "a": "On the iPhone, open Settings › Camera › Formats and choose **Most Compatible**. New photos are then JPG.",
       "src": [
         "general: iPhone camera formats, Apple support documentation"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

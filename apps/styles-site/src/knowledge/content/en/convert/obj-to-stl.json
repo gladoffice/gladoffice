@@ -101,50 +101,20 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Do I need the .mtl file to convert OBJ to STL?",
-      "a": "No. The `.mtl` file holds colours and textures, and STL has neither. The 3D Model app converts the `.obj` alone.",
-      "src": [
-        "packages/viewer-model/src/load.ts mtllib (not read)",
-        "general: STL format, 3D Systems"
-      ]
-    },
-    {
-      "q": "Why is the STL bigger or smaller in my slicer than I expected?",
-      "a": "OBJ has no unit, and the slicer reads the numbers as millimetres. Check the size line in the 3D Model app before saving, and scale in the slicer if needed.",
-      "src": [
-        "packages/viewer-model/src/stats.ts modelStats",
-        "general: OBJ has no units"
-      ]
-    },
-    {
-      "q": "Are quads and polygons converted correctly?",
-      "a": "Yes. Faces with four or more corners are split into triangles when the OBJ is read, and the STL holds those triangles.",
-      "src": [
-        "node_modules/three/examples/jsm/loaders/OBJLoader.js addFace",
-        "packages/viewer-model/tests/model.test.ts an STL and an OBJ give their triangle counts"
-      ]
-    },
-    {
-      "q": "Does the app repair holes in the mesh?",
-      "a": "No. It converts the mesh as it is. Your slicer reports open edges and can usually repair them.",
-      "src": [
-        "packages/viewer-model/src/save.ts saveModel (no repair)"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "convert/stl-to-obj",
     "convert/glb-to-stl",
     "convert/obj-to-glb",
     "formats/obj",
     "formats/stl"
+  ],
+  "faq": [
+    {
+      "q": "Does the app repair holes in the mesh?",
+      "a": "No. It converts the mesh as it is. Your slicer reports open edges and can usually repair them.",
+      "src": [
+        "packages/viewer-model/src/save.ts saveModel (no repair)"
+      ]
+    }
   ]
 }

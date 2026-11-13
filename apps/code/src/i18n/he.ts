@@ -19,7 +19,7 @@ export default {
   remoteNotLoaded: 'בתצוגה מקדימה זו לא נטען תוכן מאתרים אחרים.',
   editorLabel: 'הטקסט של {name}',
   notText: '“{name}” אינו קובץ טקסט, ולכן לא ניתן לערוך אותו כאן.',
-  copyErrorDetails: 'העתקת פרטי השגיאה',
+  copyErrorDetails: 'דיווח ב-GitHub',
   previewTooLarge: 'הקובץ גדול מדי לתצוגה מקדימה (המגבלה: {limit} MB).',
   previewTooComplex: 'הקובץ מורכב מדי לתצוגה מקדימה: קינון עמוק מדי או קריאה ממושכת מדי.',
   searchFind: 'חיפוש',

@@ -550,6 +550,6 @@ export default {
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
   chordHasPitch: 'Akord už tuto notu obsahuje.',
   loopBand: 'Smyčka: takty {from} až {to}',
-  copyErrorDetails: 'Kopírovat podrobnosti chyby',
+  copyErrorDetails: 'Nahlásit na GitHubu',
   partTooLarge: 'jedna z jeho částí je větší než {limit} MB',
 } satisfies MusicStrings

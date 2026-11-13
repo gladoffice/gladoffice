@@ -137,9 +137,9 @@ describe('Present for websites and apps', () => {
     const files = buildHtmlFiles(d, 'site', FONTS)
     vi.restoreAllMocks()
     // the export still writes its files and names them
-    expect(new TextDecoder().decode(files.get('assets/2.svg') as Uint8Array)).toContain('<svg')
-    expect(files.get('index.html')).toContain('src="assets/2.svg"')
-    expect(files.get('menu.html')).toMatch(/<video[^>]* src="assets\/3\.webm"/)
+    // (an SVG picture stays its data URL: as a file of the site it could run script)
+    expect(files.has('assets/2.svg')).toBe(false)
+    expect(files.get('menu.html')).toMatch(/<video[^>]* src="assets\/2\.webm"/)
     // but only in markup that loads nothing (a template's inert content)
     expect(named.length).toBeGreaterThan(0)
     expect(named.filter((n) => n.live || n.el.ownerDocument === document)).toEqual([])
@@ -149,9 +149,7 @@ describe('Present for websites and apps', () => {
       i.getAttribute('src'),
     )
     expect(srcs).toContain(PNG)
-    expect(srcs).toContain(
-      `data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg"/>')}`,
-    )
+    expect(srcs).toContain(SVG)
   })
 
   it("a presented page leaves out the page's own light/dark toggle", () => {

@@ -201,6 +201,16 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     if (templates) expect(text).toContain('say which sections or texts it left out')
     if (templates) expect(text).toContain('a one-page website (a landing page with several sections) is one page, so describe it with write_design')
   })
+
+  // real-model evaluation, 2026-11-13: a new page in the site's style that nothing linked to
+  it('the site prompt links a new page from the navigation', async () => {
+    const text = await prompt()
+    const line = 'A new page of a website or app is reached from its navigation'
+    if (kind === 'site' || kind === 'app') {
+      expect(text).toContain(line)
+      expect(text).toMatch(/footer nav.*same batch/)
+    } else expect(text).not.toContain(line)
+  })
 })
 
 it('the generation tools preserve the requested scope instead of suggesting extra modules', () => {
