@@ -74,9 +74,9 @@ export default {
   noMicrophone: 'الميكروفون غير متاح.',
   aiEdited: 'تم تعديل الصوت ({count} عمليات)',
   aiEditRejected: 'تم رفض تعديل الصوت',
-  transport: 'Playback',
+  transport: 'التشغيل',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
-  savedAsWav: 'This browser cannot save {format} files; the sound will be saved as {name}.',
-  damaged: '{name} is empty or damaged.',
+    'حظر المتصفح الميكروفون. اسمح به لهذا الموقع في شريط العنوان، ثم اضغط على «تسجيل» مرة أخرى.',
+  savedAsWav: 'لا يستطيع هذا المتصفح حفظ ملفات {format}؛ سيتم حفظ الصوت باسم {name}.',
+  damaged: '{name} فارغ أو تالف.',
 } satisfies Record<keyof typeof en, string>

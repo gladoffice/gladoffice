@@ -74,9 +74,9 @@ export default {
   noMicrophone: 'Không có micrô.',
   aiEdited: 'Đã chỉnh sửa âm thanh (số thao tác: {count})',
   aiEditRejected: 'Chỉnh sửa âm thanh bị từ chối',
-  transport: 'Playback',
+  transport: 'Phát lại',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
-  savedAsWav: 'This browser cannot save {format} files; the sound will be saved as {name}.',
-  damaged: '{name} is empty or damaged.',
+    'Trình duyệt đã chặn micrô. Hãy cho phép trang web này dùng micrô trong thanh địa chỉ, rồi nhấn Ghi âm một lần nữa.',
+  savedAsWav: 'Trình duyệt này không thể lưu tệp {format}; âm thanh sẽ được lưu thành {name}.',
+  damaged: '{name} trống hoặc bị hỏng.',
 } satisfies Record<keyof typeof en, string>

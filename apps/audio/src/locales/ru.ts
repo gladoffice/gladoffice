@@ -74,9 +74,9 @@ export default {
   noMicrophone: 'Микрофон недоступен.',
   aiEdited: 'Звук изменён (операций: {count})',
   aiEditRejected: 'Изменение звука отклонено',
-  transport: 'Playback',
+  transport: 'Воспроизведение',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
-  savedAsWav: 'This browser cannot save {format} files; the sound will be saved as {name}.',
-  damaged: '{name} is empty or damaged.',
+    'Браузер заблокировал микрофон. Разрешите его для этого сайта в адресной строке и снова нажмите «Запись».',
+  savedAsWav: 'Этот браузер не может сохранять файлы {format}; звук будет сохранён как {name}.',
+  damaged: 'Файл {name} пуст или повреждён.',
 } satisfies Record<keyof typeof en, string>

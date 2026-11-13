@@ -74,9 +74,9 @@ export default {
   noMicrophone: 'Mikrofon není k dispozici.',
   aiEdited: 'Zvuk byl upraven (operací: {count})',
   aiEditRejected: 'Úprava zvuku byla zamítnuta',
-  transport: 'Playback',
+  transport: 'Přehrávání',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
-  savedAsWav: 'This browser cannot save {format} files; the sound will be saved as {name}.',
-  damaged: '{name} is empty or damaged.',
+    'Prohlížeč zablokoval mikrofon. Povolte ho pro tento web v adresním řádku a poté znovu stiskněte Nahrávat.',
+  savedAsWav: 'Tento prohlížeč neumí ukládat soubory {format}; zvuk se uloží jako {name}.',
+  damaged: 'Soubor {name} je prázdný nebo poškozený.',
 } satisfies Record<keyof typeof en, string>

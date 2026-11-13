@@ -74,9 +74,9 @@ export default {
   noMicrophone: 'המיקרופון אינו זמין.',
   aiEdited: 'הצליל נערך (פעולות: {count})',
   aiEditRejected: 'עריכת הצליל נדחתה',
-  transport: 'Playback',
+  transport: 'ניגון',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
-  savedAsWav: 'This browser cannot save {format} files; the sound will be saved as {name}.',
-  damaged: '{name} is empty or damaged.',
+    'הדפדפן חסם את המיקרופון. יש לאפשר אותו לאתר הזה בשורת הכתובת, ואז ללחוץ שוב על “הקלטה”.',
+  savedAsWav: 'דפדפן זה אינו יכול לשמור קבצי {format}; הצליל יישמר בשם {name}.',
+  damaged: '{name} ריק או פגום.',
 } satisfies Record<keyof typeof en, string>

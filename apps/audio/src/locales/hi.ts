@@ -74,9 +74,9 @@ export default {
   noMicrophone: 'माइक्रोफ़ोन उपलब्ध नहीं है।',
   aiEdited: 'ध्वनि संपादित की गई (क्रियाएँ: {count})',
   aiEditRejected: 'ध्वनि संपादन अस्वीकृत',
-  transport: 'Playback',
+  transport: 'प्लेबैक',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
-  savedAsWav: 'This browser cannot save {format} files; the sound will be saved as {name}.',
-  damaged: '{name} is empty or damaged.',
+    'ब्राउज़र ने माइक्रोफ़ोन को ब्लॉक कर दिया। एड्रेस बार में इस साइट के लिए उसे अनुमति दें, फिर दोबारा “रिकॉर्ड करें” दबाएँ।',
+  savedAsWav: 'यह ब्राउज़र {format} फ़ाइलें नहीं सहेज सकता; ध्वनि {name} के रूप में सहेजी जाएगी।',
+  damaged: '{name} खाली या क्षतिग्रस्त है।',
 } satisfies Record<keyof typeof en, string>
