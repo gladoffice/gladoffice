@@ -184,11 +184,7 @@
   $effect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || typing(e.target) || editor.editingTextId) return
-      if (
-        e.code === 'Space' &&
-        !e.repeat &&
-        !activates(e.target)
-      ) {
+      if (e.code === 'Space' && !e.repeat && !activates(e.target)) {
         e.preventDefault()
         e.stopPropagation()
         toggle()

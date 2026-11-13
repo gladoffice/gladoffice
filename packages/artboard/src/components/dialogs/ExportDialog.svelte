@@ -986,7 +986,8 @@
           <button
             type="button"
             class="ml-1 cursor-pointer underline"
-            onclick={() => copyEditorError(failureError ?? failure)}>{t('Copy error details')}</button
+            onclick={() => copyEditorError(failureError ?? failure)}
+            >{t('Copy error details')}</button
           >
         {/if}
       </p>
