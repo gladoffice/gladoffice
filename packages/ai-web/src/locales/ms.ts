@@ -9,6 +9,10 @@ export default {
   provider: 'Pembekal',
   customProvider: 'Tersuai serasi OpenAI',
   customBaseUrl: 'URL asas API tersuai',
+  hostsLabel: 'Hos lain yang boleh disambungkan oleh aplikasi (satu setiap baris)',
+  hostsNote: 'Hos yang ditambah berkuat kuasa selepas anda memuat semula halaman.',
+  hostNotAllowed:
+    'Halaman ini tidak dibenarkan bersambung ke {host}. Tambahkannya di bawah “Hos lain yang boleh disambungkan oleh aplikasi”, kemudian muat semula halaman.',
   modelId: 'ID model',
   modelPlaceholder: 'Gunakan ID model daripada pembekal anda',
   apiKey: 'Kunci API',
