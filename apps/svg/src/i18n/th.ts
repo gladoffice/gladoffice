@@ -617,10 +617,9 @@ export default {
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + ลาก',
   'shortcuts.suspendSnap': 'ย้ายโดยไม่ยึดติด',
 
-  // English until translated
-  'agent.edited': 'Edited the drawing ({count} operations)',
-  'agent.rejected': 'Drawing edit rejected',
-  'agent.unchanged': 'Nothing in the drawing changed',
-  'agent.read': 'Read the drawing',
-  'agent.readGuide': 'Read the guide',
+  'agent.edited': 'แก้ไขภาพวาดแล้ว ({count} การดำเนินการ)',
+  'agent.rejected': 'ปฏิเสธการแก้ไขภาพวาด',
+  'agent.unchanged': 'ไม่มีอะไรเปลี่ยนแปลงในภาพวาด',
+  'agent.read': 'อ่านภาพวาดแล้ว',
+  'agent.readGuide': 'อ่านคู่มือแล้ว',
 } satisfies Record<EnglishKey, string>

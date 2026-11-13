@@ -639,10 +639,9 @@ export default {
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd+ドラッグ',
   'shortcuts.suspendSnap': 'スナップせずに移動',
 
-  // English until translated
-  'agent.edited': 'Edited the drawing ({count} operations)',
-  'agent.rejected': 'Drawing edit rejected',
-  'agent.unchanged': 'Nothing in the drawing changed',
-  'agent.read': 'Read the drawing',
-  'agent.readGuide': 'Read the guide',
+  'agent.edited': '描画を編集しました({count}件の操作)',
+  'agent.rejected': '描画の編集が拒否されました',
+  'agent.unchanged': '描画に変更はありませんでした',
+  'agent.read': '描画を確認しました',
+  'agent.readGuide': 'ガイドを確認しました',
 } satisfies Record<EnglishKey, string>

@@ -625,10 +625,9 @@ export default {
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + سحب',
   'shortcuts.suspendSnap': 'التحريك دون التصاق',
 
-  // English until translated
-  'agent.edited': 'Edited the drawing ({count} operations)',
-  'agent.rejected': 'Drawing edit rejected',
-  'agent.unchanged': 'Nothing in the drawing changed',
-  'agent.read': 'Read the drawing',
-  'agent.readGuide': 'Read the guide',
+  'agent.edited': 'تم تعديل الرسم (عدد العمليات: {count})',
+  'agent.rejected': 'تم رفض تعديل الرسم',
+  'agent.unchanged': 'لم يتغير شيء في الرسم',
+  'agent.read': 'تمت قراءة الرسم',
+  'agent.readGuide': 'تمت قراءة الدليل',
 } satisfies Record<EnglishKey, string>

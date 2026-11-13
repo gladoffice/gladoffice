@@ -662,10 +662,9 @@ export default {
   'shortcuts.keys.suspendSnap': 'Strg/Cmd + Ziehen',
   'shortcuts.suspendSnap': 'Ohne Einrasten verschieben',
 
-  // English until translated
-  'agent.edited': 'Edited the drawing ({count} operations)',
-  'agent.rejected': 'Drawing edit rejected',
-  'agent.unchanged': 'Nothing in the drawing changed',
-  'agent.read': 'Read the drawing',
-  'agent.readGuide': 'Read the guide',
+  'agent.edited': 'Zeichnung bearbeitet (Operationen: {count})',
+  'agent.rejected': 'Änderung an der Zeichnung abgelehnt',
+  'agent.unchanged': 'An der Zeichnung hat sich nichts geändert',
+  'agent.read': 'Zeichnung gelesen',
+  'agent.readGuide': 'Anleitung gelesen',
 } satisfies Record<EnglishKey, string>
