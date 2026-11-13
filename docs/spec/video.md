@@ -585,6 +585,13 @@ initial JS or another kind's first open.
   section 1, or a video template, whose sound, captions and rendered library music come
   with it: section 1, Templates with sound and captions); the system prompt of a video document tells the agent
   it edits a video: scenes, lengths, element times, With the page and Loop triggers only.
+  `write_design` writes a video's scenes too: the template validator (`validate-rules.mjs`)
+  takes kind `video` as it takes the other kinds, where it answered `unknown kind "video"`
+  to every `write_design` and `design_check` in a video (real-model evaluation,
+  2026-11-13) (`write_design writes a video's scenes and design_check accepts its kind`).
+  The video's size is the design op `resizeDocument {width, height}` (Resize this design,
+  agent-editors.md, Design and Slides; from `next`): asked for a vertical 1080 × 1920
+  video the model had said its tools could not change the size.
 - **Guide.** `guide("design", "video")` describes the read shape and the ops;
   `guide animation` already lists effects and sounds.
 - **CLI and MCP** (`packages/cli`): `design_read`, `design_apply`, `design_check` and
@@ -634,7 +641,7 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
 Acceptance (`agent/video-ops.test.ts`, `agent/lazy.test.ts`,
 `packages/cli/tests/design-video.test.ts`): `the video ops change the document through undoable operations`,
 `design read shows scene lengths, element times, motions with absolute starts and audio
-clips without bytes`, `an op with an unknown sound id is rejected with the list`, `a time
+clips without bytes`, `write_design writes a video's scenes and design_check accepts its kind`, `an op with an unknown sound id is rejected with the list`, `a time
 outside the scene is rejected with the allowed range`, `the video ops and guide load only
 for a video document`, `the agent's export asks before it starts`, `design_create makes a
 video document from a size preset`, `the CLI writes a HyperFrames composition and a frame

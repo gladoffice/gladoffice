@@ -11,6 +11,7 @@ import { autoSteps } from '../video/retime'
 import { applyDesignOps, describeDesign, designOpCatalogBody } from './design-ops'
 import { createArtboardAgentSurface } from './surface'
 import { artboardGuideTopics } from './tools'
+import { checkDesign } from './validate'
 import { registerVideoOps } from './video-ops'
 
 const fx = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
@@ -336,6 +337,30 @@ describe('video ops', () => {
     const agent = createArtboardAgentSurface()
     const prompt = value(await agent.inspect({})).manifest.systemPrompt
     expect(prompt).toContain('This document is a video')
+    agent.dispose()
+  })
+
+  it("write_design writes a video's scenes and design_check accepts its kind", async () => {
+    expect(checkDesign(video()).errors).toEqual([])
+    editor.loadDoc(video())
+    const agent = createArtboardAgentSurface()
+    value(await agent.beginRun({ runId: 'write', attachmentIds: [] }))
+    const call = async (name: string, input: Record<string, unknown>) =>
+      value(await agent.execute({ runId: 'write', call: { id: name, name, input } }))
+    const written = await call('write_design', {
+      document: {
+        pages: [
+          { elements: [{ type: 'text', text: 'Step 1', x: 100, y: 100, width: 600 }] },
+          { elements: [{ type: 'text', text: 'Step 2', x: 100, y: 100, width: 600 }] },
+        ],
+      },
+    })
+    expect(written.isError, written.output).toBeFalsy()
+    expect(editor.doc.kind).toBe('video')
+    expect(editor.doc.pages).toHaveLength(2)
+    const checked = JSON.parse((await call('design_check', {})).output)
+    expect(JSON.stringify(checked)).not.toContain('unknown kind')
+    value(await agent.endRun({ runId: 'write' }))
     agent.dispose()
   })
 
