@@ -41,6 +41,7 @@ import { imageSlot, picturesShown } from '../utils/pictureSlots'
 import { sameAspect } from '../utils/lang'
 import { lowContrastTexts } from '../utils/recolor'
 import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../utils/take-template'
+import { templateMusicFor } from '../utils/template-sound'
 import {
   contentDeck,
   decidedRoles,
@@ -1206,10 +1207,17 @@ export function createArtboardAgentSurface(
             doc === sampleDoc ||
             !doc.pages.some((p) => holdsContent(p.elements))
           if (sample) {
+            // a video's library music from the template joins once rendered, as with New
+            // from template (docs/spec/video.md, 1)
+            const music = templateMusicFor(doc, template)
             const next = produce(doc, (d) =>
               takeTemplate(d as ArtboardDocument, template, store.untitledName),
             )
             edit(run.id, () => install(next))
+            if (music.length)
+              void import('../components/video/template-music').then((m) =>
+                m.addTemplateMusic(music),
+              )
             store.setPageIndex(0)
             sampleDoc = store.doc
             const listed = sampleTextOf(store.doc, template)

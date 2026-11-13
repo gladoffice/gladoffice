@@ -215,6 +215,77 @@ describe('gladoffice design: video', () => {
     expect(missing.json().message).toContain('no subtitle file')
   })
 
+  it("the CLI renders a video template's library music into the file", async () => {
+    const dir = tempDir()
+    const template = {
+      id: 'reel',
+      name: 'Reel',
+      category: 'mobile-video',
+      tags: ['video'],
+      width: 1080,
+      height: 1920,
+      palette: ['#000000'],
+      pages: [
+        {
+          id: 'p',
+          background: '#000000',
+          elements: [createText({ text: 'Good morning', x: 10, y: 10, time: { start: 500 } })],
+        },
+      ],
+      audio: [
+        {
+          id: 'm',
+          track: 'music',
+          src: '',
+          piece: 'game-jingles-08',
+          name: 'Jingle',
+          start: 0,
+          duration: 4000,
+        },
+        {
+          id: 'n',
+          track: 'music',
+          src: '',
+          piece: 'no-such-piece',
+          name: 'None',
+          start: 0,
+          duration: 1000,
+        },
+        { id: 's', track: 'sfx', src: 'whoosh', name: 'Whoosh', start: 500, duration: 600 },
+      ],
+      captions: { cues: [{ id: 'c', start: 0, end: 2000, text: 'Good morning' }] },
+    }
+    const file = join(dir, 'reel.json')
+    writeFileSync(file, JSON.stringify(template))
+    const out = join(dir, 'reel.glad')
+    const r = await run(['design', 'create', '--template', file, '--out', out, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    // a piece that cannot be rendered is left out and named
+    expect(r.json().detail.musicLeftOut).toEqual(['no-such-piece'])
+    expect(r.json().warnings.map((w: { code: string }) => w.code)).toContain('music_missing')
+    const doc = JSON.parse(readFileSync(out, 'utf8')) as ArtboardDocument
+    expect(doc.kind).toBe('video')
+    const [sfx, jingle] = [...doc.audio!].sort((a, b) => a.track.localeCompare(b.track)).reverse()
+    expect(sfx).toMatchObject({ src: 'whoosh', start: 500 })
+    expect(jingle).toMatchObject({
+      track: 'music',
+      piece: 'game-jingles-08',
+      start: 0,
+      duration: 4000,
+    })
+    expect(jingle!.src).toMatch(/^data:audio\/mpeg;base64,/)
+    expect(doc.captions?.cues.map((c) => c.text)).toEqual(['Good morning'])
+    expect(doc.pages[0]!.elements[0]!.time).toEqual({ start: 500 })
+    // apply-template on an empty video renders it too
+    const { file: video } = await newVideo(dir, ['--blank', '9:16'])
+    const applied = await run(['design', 'apply-template', video, '--template', file, '--json'])
+    expect(applied.code, applied.stdout).toBe(0)
+    const taken = JSON.parse(readFileSync(video, 'utf8')) as ArtboardDocument
+    expect(taken.audio?.find((c) => c.piece === 'game-jingles-08')?.src).toMatch(
+      /^data:audio\/mpeg/,
+    )
+  }, 120_000)
+
   it('a design takes a video template and a video a design template', () => {
     const doc = createDocument({ width: 1080, height: 1920 })
     doc.pages[0]!.elements = [createText({ text: 'Spring sale', x: 10, y: 10 })]

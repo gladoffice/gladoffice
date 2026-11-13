@@ -179,8 +179,9 @@ and the types `SceneOp`, `SceneNode`, `NodeSpec`, `NodeData`, `NodeKind`,
 (`AnimationInfo`, `ClipInfo`, `AnimTrack`, `AnimKey`, `AnimProperty`, `KeyValue`, `Ease`,
 `AnimOp`). `SceneNode` is `{ id, kind, name, visible,
 position, rotation, scale, children }` plus, by kind, `shape` and `params` (with the
-defaults filled in) and `material` (primitive), `recipe` (the recipe's name) and `params`
-(recipe), `slots` (a model's material names), `light` (`{ light, color, intensity, range,
+defaults filled in) and `material` (primitive), `recipe` (the recipe's name), `params`,
+`slots` (the recipe's material names) and `materials` (its material overrides, when it
+has any) (recipe), `slots` (a model's material names), `light` (`{ light, color, intensity, range,
 angle, penumbra, castShadow }`) or `camera` (`{ camera, fov, size, near, far }`); only a
 group has `children` that are not empty. New ids are `n1`, `n2`, …; asset ids `a1`, `a2`, …. A recipe node
 is a group whose one child is the built object; a model node is the model's own object
@@ -429,6 +430,14 @@ floor ceil round sqrt pow sin cos tan atan2 clamp lerp` with the constant `pi`
   (`recipeParamDefaults(recipe)`). `validateRecipe(recipe, values?)` returns the problems
   (`{ path, message }[]`, empty when the recipe builds) without loading CSG, for the AI
   tool to check a recipe before applying it.
+- **Material overrides** (2026-11-13, for the sample scenes): a `material` op on a recipe
+  node recolours the slot named (a recipe material's name, as `slots` lists them), or
+  every slot, without touching the recipe: the recipe stays the gallery's own JSON, and
+  the node keeps the override (`materials: { <slot>: spec }`, merged op after op) beside
+  it. A rebuild (a `set` of its parameters, opening the file) gives the new meshes the
+  overridden slots' materials, so a recoloured table keeps its colour at any width. It is
+  one undo step like any op, and is saved in the node's `extras.gladoffice` (`materials`).
+  Test `a recipe node takes a material override that survives rebuilds, undo and a save`.
 - **CSG** uses `three-bvh-csg` with `three-mesh-bvh` (both MIT), imported only when a
   recipe has a `csg` part, so they are in nobody's first open. The result's T-junctions
   (vertices on a neighbour's edge) are split so it is a closed mesh.
@@ -509,10 +518,16 @@ Other codes: `transparent-jpeg`, `format` (unknown, or the browser cannot write 
 - **Shadows** are on for the render and for the editor's "Rendered" shading: PCF shadow
   maps with a blur radius (three.js 0.187 removed `PCFSoftShadowMap`). Every mesh casts and
   receives shadows during the render; a light casts them when its own `castShadow` is on
-  (the Light panel's "Casts shadows"); a directional light's shadow camera is fitted to
-  the scene for the render. The blur radius is 1.5 texels of the 2048-texel map, with a
-  depth bias of −0.0005 and a normal bias of the scene radius / 400 (`shadowFit`,
-  `src/view/rig.ts`, shared by the view and the render): three.js's PCF takes five samples
+  (the Light panel's "Casts shadows"). Every casting light is fitted to the scene for
+  the render and the Rendered shading alike (`shadowFit`, `src/view/rig.ts`, shared by the
+  view and the render): a directional light's box camera around the scene; a spot light's
+  and a point light's near and far planes around the scene from the light (three.js sets
+  a spot light's field of view from its cone, a point light's cube from its six faces).
+  A directional or spot light gets the rig's 2048-texel map, a point light 1024 texels
+  per face (it draws six); each a depth bias of −0.0005 and a normal bias of the scene
+  radius / 400. A light's own 512-texel default gave a scene's own sun soft or striped
+  shadows and a spot or point light heavy acne (the sample scenes, 2026-11-13). The blur
+  radius is 1.5 texels: three.js's PCF takes five samples
   rotated by per-pixel noise, so a radius of 4 drew a speckled band where a shadow meets
   the object casting it (a cube on a plane, the final browser check, 2026-11-12); at 1.5
   the contact edge is clean and the shadow stays soft, with no gap under the object.
@@ -818,7 +833,10 @@ thumbnails, packs, translations and a browser; the artboard template gallery is 
   (`scenes/<id>.glb`), `bytes`, `triangles`, `animated` (it has scene keys or a playing
   clip), `sources` (every model it embeds that the scene did not make itself: `{ model:
   "<model library id>", licence: "CC0-1.0" }` or `{ url: "https://…", licence:
-  "CC0-1.0" }`; empty when it embeds none), `thumb` (`scene-thumbs/<id>.webp`). Categories, in display order: `product`,
+  "CC0-1.0" }`; empty when it embeds none), `thumb` (`scene-thumbs/<id>.webp`), and
+  `thumbTime` (optional, an animated scene only: the moment of its animation the
+  thumbnail shows, in seconds from 0 to 600, as the timeline counts; without it the saved
+  pose, so a skinned character shows its walk, not its rest pose). Categories, in display order: `product`,
   `interior`, `outdoor`, `characters`, `vehicles`, `education`, `abstract`. Thumbnail:
   **480 × 270 WebP** (16:9, quality 82, about 40 KB at most), drawn by core's
   `renderPicture` (Render image's look: the scene's render camera, else framed; the
@@ -846,7 +864,9 @@ recipe/gallery/<id>.json`, listed in `gallery.ts`, its name a `recipe…` key of
 - **(f) Headless render.** Nothing renders 3D in Node (the CLI reads and writes scenes
   only). The thumbnails and a contact sheet are drawn in headless Chromium as the model
   library's are: `node tools/model-library/import.mjs scene-thumbs [--only <id,…>]
-[--force] [--port 4890] [--max-load 30]` writes the missing 480 × 270 WebPs, and
+[--force] [--port 4890] [--max-load 30]` writes the missing 480 × 270 WebPs (an entry
+  with `thumbTime` posed there first, by core's `Player`: the scene clip and the models'
+  playing clips), and
   `node tools/model-library/import.mjs scene-sheet <out.webp>` writes all thumbnails in
   one grid with their ids (both waiting while the 1-minute load is over 30).
 - **(g) Limits and hosting.** A sample GLB is at most 3,000,000 bytes (it may embed
@@ -899,7 +919,9 @@ do the modelling operations `mesh` and `boolean` (`guide("3d", "modelling")`); a
 library model is an `add` of `{ kind: 'model', library: '<catalogue id>' }` found with
 `model3d_library_search { query, category?, limit? }` (in the app the file comes from our
 own host; in the CLI from the fetched library files, else the tool says the library is
-not installed); and, in the app only, `model3d_render { width?, height?, format?,
+not installed: `packages/model-library/files/` of the checkout the CLI runs in, found
+from the package root whether it runs from `src/` or bundled in `dist/`, test `the CLI
+finds the model library from its sources and from its bundle`); and, in the app only, `model3d_render { width?, height?, format?,
 transparent? }` renders the picture and opens it as a new background tab (`openNew`),
 like other AI outputs.
 

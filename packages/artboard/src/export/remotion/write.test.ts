@@ -260,6 +260,34 @@ describe('the Remotion project export', () => {
     expect(before).toContain('<Sequence from={30} durationInFrames={45} layout="none">')
   })
 
+  it("an element's time is its sequence whatever its effects (no entrance)", () => {
+    const doc = video([
+      page(
+        [
+          {
+            ...createShape(),
+            id: 'late',
+            time: { start: 2000 },
+            animations: [
+              fx({ effect: 'path', path: 'M0 0 L100 0', duration: 800 }),
+              fx({ effect: 'fade-out', duration: 400, order: 1 }),
+            ],
+          },
+        ],
+        { advanceAfter: 4000 },
+      ),
+    ])
+    const s1 = file(write(doc), 'src/scenes/Scene1.tsx')
+    const at = s1.indexOf('data-el-id={"late"}')
+    const before = s1
+      .slice(0, at)
+      .split('\n')
+      .reverse()
+      .find((l) => l.includes('<Sequence'))!
+    // Remotion mounts a sequence only from its first frame: 2000 ms to the scene's end
+    expect(before).toContain('<Sequence from={60} durationInFrames={60} layout="none">')
+  })
+
   it('audio clips become Html5Audio with trim, volume and fades', () => {
     const v = file(write(sample()), 'src/Video.tsx')
     const seq =

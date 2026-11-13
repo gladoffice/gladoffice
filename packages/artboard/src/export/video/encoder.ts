@@ -277,7 +277,7 @@ const cs = (n: number, fps: number) => Math.round((n * 100) / fps)
  * An animated GIF from RGBA frames at `fps`: each frame quantised to its own palette of
  * up to 256 colours, identical frames merged into one longer frame, looping forever.
  */
-export function gifWriter(width: number, height: number, fps: number) {
+export function gifWriter(width: number, height: number, fps: number, loop = true) {
   const gif = GIFEncoder()
   let held: { rgba: Uint8ClampedArray; from: number } | null = null
   let n = 0
@@ -295,7 +295,8 @@ export function gifWriter(width: number, height: number, fps: number) {
     gif.writeFrame(index, width, height, {
       palette,
       delay: (cs(to, fps) - cs(held.from, fps)) * 10,
-      repeat: 0,
+      // gifenc: 0 repeats forever, -1 writes no loop block (plays once)
+      repeat: loop ? 0 : -1,
     })
   }
   return {
@@ -315,9 +316,13 @@ export function gifWriter(width: number, height: number, fps: number) {
   }
 }
 
-/** a GIF from the frames on `canvas` */
-export function gifSink(canvas: HTMLCanvasElement | OffscreenCanvas, fps: number): FrameSink {
-  const writer = gifWriter(canvas.width, canvas.height, fps)
+/** a GIF from the frames on `canvas`; `loop` false plays it once */
+export function gifSink(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+  fps: number,
+  loop = true,
+): FrameSink {
+  const writer = gifWriter(canvas.width, canvas.height, fps, loop)
   const ctx = canvas.getContext('2d', { willReadFrequently: true }) as
     CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
   return {

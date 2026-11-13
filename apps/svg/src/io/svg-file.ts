@@ -70,7 +70,7 @@ function hasAttachedParts(project: Project): boolean {
 export function serializeSvgFile(project: Project): string {
   const artwork =
     project.tracks.length > 0 || hasAttachedParts(project)
-      ? exportAnimatedSvg(project, { loop: true })
+      ? exportAnimatedSvg(project, { loop: project.loop !== false })
       : exportStaticSvg(project)
   // The root start tag ends at the first `>`: attribute values escape theirs.
   const rootEnd = artwork.indexOf('>') + 1

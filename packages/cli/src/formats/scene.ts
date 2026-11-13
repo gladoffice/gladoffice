@@ -6,7 +6,6 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { SceneDoc, type RecipeBuilder } from '../../../scene3d-core/src/doc/index'
 import {
   checkScene,
@@ -26,7 +25,7 @@ import {
 import { dracoFiles } from '../../../scene3d-core/src/io/decoders'
 import type { IssueDraft } from '../check'
 import { withFingerprint, type OpCatalog } from '../op-catalog'
-import { dracoDecoderFiles } from '../resources'
+import { dracoDecoderFiles, modelLibraryDir } from '../resources'
 import { CliError, EXIT } from '../result'
 
 /** the files `model3d read` and `model3d check` open; `apply` and `create` write GLB */
@@ -47,9 +46,8 @@ export const sceneLibrary: { dir?: string } = {}
 
 /** the fetched model library, or undefined when its files are not there */
 export function cliLibrary(): ModelLibrary | undefined {
-  const dir =
-    sceneLibrary.dir ?? fileURLToPath(new URL('../../../model-library/files/', import.meta.url))
-  if (!existsSync(join(dir, 'models'))) return undefined
+  const dir = sceneLibrary.dir ?? modelLibraryDir()
+  if (!dir || !existsSync(join(dir, 'models'))) return undefined
   const library = () => import('../../../model-library/src/index')
   return {
     async search(query, options = {}) {

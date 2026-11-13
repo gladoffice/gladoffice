@@ -7,6 +7,8 @@ import {
   MeshStandardMaterial,
   SRGBColorSpace,
   type Material,
+  type Mesh,
+  type Object3D,
   type Texture,
 } from 'three'
 import type { MaterialSpec } from './types'
@@ -55,6 +57,26 @@ export function materialError(spec: unknown, hasAsset: (id: string) => boolean):
 const hex = (color: Color) => `#${color.getHexString()}`
 
 /** a standard material from any material, keeping its colour, picture and sides */
+/**
+ * A rebuilt recipe's meshes take the overridden slots' materials of the build they replace
+ * (docs/spec/scene3d.md, Material overrides): the colour, a picture and the rest carry over.
+ */
+export function carryMaterials(from: Object3D[], to: Object3D, slots: string[]): void {
+  if (!slots.length) return
+  const byName = new Map<string, Material>()
+  for (const root of from)
+    root.traverse((node) => {
+      const m = (node as Mesh).material
+      for (const one of m ? [m].flat() : []) if (slots.includes(one.name)) byName.set(one.name, one)
+    })
+  to.traverse((node) => {
+    const mesh = node as Mesh
+    if (!mesh.isMesh) return
+    const swap = (m: Material) => byName.get(m.name) ?? m
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material)
+  })
+}
+
 export function toStandard(material: Material): MeshStandardMaterial {
   if (material instanceof MeshStandardMaterial) return material.clone()
   const m = material as Material & { color?: Color; map?: Texture | null }

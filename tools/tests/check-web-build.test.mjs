@@ -1804,6 +1804,8 @@ test('the video modules load only for a video document', () => {
           '/r/packages/artboard/src/mount.ts',
           '/r/packages/artboard/src/video/model.ts',
           '/r/packages/artboard/src/animation/effects/keyframes.ts',
+          // a template's sound and captions copied by New from template: every design's
+          '/r/packages/artboard/src/utils/template-sound.ts',
         ],
         'assets/timeline.js': ['/r/packages/artboard/src/components/video/Timeline.svelte'],
         'assets/pickers.js': ['/r/packages/artboard/src/components/video/audio/AddClipMenu.svelte'],
@@ -1821,6 +1823,10 @@ test('the video modules load only for a video document', () => {
         'assets/caption-frames.js': ['/r/packages/artboard/src/export/video/caption-frames.ts'],
         'assets/caption-page.js': ['/r/packages/artboard/src/export/video/captions.ts'],
         'assets/caption-ops.js': ['/r/packages/artboard/src/agent/video-captions.ts'],
+        'assets/template-music.js': [
+          '/r/packages/artboard/src/components/video/template-music.ts',
+          '/r/packages/artboard/src/video/template-music.ts',
+        ],
       },
       firstOpen: { design: ['assets/artboard.js'], slides: ['assets/artboard.js', ...extra] },
     },
@@ -1845,6 +1851,8 @@ test('the video modules load only for a video document', () => {
     ['assets/caption-frames.js', /export\/video\/caption-frames\.ts/],
     ['assets/caption-page.js', /export\/video\/captions\.ts/],
     ['assets/caption-ops.js', /agent\/video-captions\.ts/],
+    // a template's library music is rendered on use (video.md, 1)
+    ['assets/template-music.js', /video\/template-music\.ts/],
   ])
     assert.match(
       videoFirstOpenErrors(...report([file])).join('\n'),

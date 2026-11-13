@@ -13,6 +13,8 @@ export interface DotLottieAnimation {
   /** The file name under `animations/`, without `.json`. */
   id: string
   json: object
+  /** Whether a player repeats it (the manifest's `loop`); left out when not given. */
+  loop?: boolean
 }
 
 export interface DotLottieAsset {
@@ -52,7 +54,7 @@ export function toDotLottie(
   const manifest = {
     version: '1',
     generator: 'GladOffice',
-    animations: animations.map(({ id }) => ({ id })),
+    animations: animations.map(({ id, loop }) => (loop === undefined ? { id } : { id, loop })),
   }
   return zipSync({ 'manifest.json': strToU8(JSON.stringify(manifest)), ...files })
 }
@@ -61,7 +63,13 @@ export function toDotLottie(
 export function artworkToDotLottie(svgText: string): Uint8Array | null {
   const project = artworkProject(svgText)
   if (!project) return null
-  return toDotLottie([{ id: dotLottieId(project.name), json: exportLottie(project).lottie }])
+  return toDotLottie([
+    {
+      id: dotLottieId(project.name),
+      json: exportLottie(project).lottie,
+      loop: project.loop !== false,
+    },
+  ])
 }
 
 /**

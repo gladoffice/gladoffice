@@ -44,6 +44,8 @@ export interface SceneEntry {
   sources: SceneSource[]
   /** `scene-thumbs/<id>.webp`, 480 × 270, relative to the library's files */
   thumb: string
+  /** an animated scene's moment the thumbnail shows, in seconds; the saved pose without it */
+  thumbTime?: number
 }
 
 export interface SceneList {

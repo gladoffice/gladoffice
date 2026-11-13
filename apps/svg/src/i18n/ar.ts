@@ -238,6 +238,8 @@ export default {
   'timeline.pauseShortcut': 'إيقاف مؤقت (Space)',
   'timeline.playShortcut': 'تشغيل (Space)',
   'timeline.loopPlayback': 'تكرار التشغيل',
+  'timeline.loop': 'تكرار',
+  'timeline.loopHint': 'عند الإيقاف: يُشغَّل الملف المحفوظ مرة واحدة ويتوقف عند آخر إطار',
   'timeline.autoKey': 'إطار رئيسي تلقائي',
   'timeline.autoKeyHint': 'إنشاء إطارات رئيسية تلقائيًا عند تغيير الخصائص المتحركة',
   'timeline.currentTimeDuration': 'الوقت الحالي والمدة',

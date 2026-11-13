@@ -65,3 +65,66 @@ describe('recipe nodes', () => {
     expect(width(doc.node('t')!)).toBeCloseTo(1.2, 3)
   })
 })
+
+describe('recipe material overrides', () => {
+  const colours = (o: Object3D) => {
+    const out: Record<string, string> = {}
+    o.traverse((n) => {
+      const m = (n as import('three').Mesh).material as
+        import('three').MeshStandardMaterial | undefined
+      if ((n as import('three').Mesh).isMesh && m) out[m.name] = `#${m.color.getHexString()}`
+    })
+    return out
+  }
+
+  test('a recipe node takes a material override that survives rebuilds, undo and a save', async () => {
+    const doc = SceneDoc.create()
+    const recipe = await loadGalleryRecipe('table')
+    await doc.apply([{ op: 'add', id: 't', node: { kind: 'recipe', recipe } }])
+    const node = () => doc.node('t')!
+    expect(doc.describe()[0]!.slots).toEqual(['wood', 'legs'])
+    const { wood, legs } = colours(node())
+
+    await doc.apply([{ op: 'material', id: 't', material: { color: '#c92a2a' }, slot: 'wood' }])
+    expect(colours(node())).toEqual({ wood: '#c92a2a', legs })
+    // merged op after op; the recipe itself is the gallery's, untouched
+    await doc.apply([{ op: 'material', id: 't', material: { roughness: 0.2 } }])
+    expect(doc.describe()[0]).toMatchObject({
+      recipe: 'Table',
+      materials: { wood: { color: '#c92a2a', roughness: 0.2 }, legs: { roughness: 0.2 } },
+    })
+    expect((node().userData.gd as { recipe: unknown }).recipe).toEqual(recipe)
+
+    // a rebuild keeps it
+    await doc.apply([{ op: 'set', id: 't', params: { width: 2 } }])
+    expect(width(node())).toBeCloseTo(2, 3)
+    expect(colours(node())).toEqual({ wood: '#c92a2a', legs })
+
+    // saved and opened again: rebuilt, still red, still adjustable
+    const again = await SceneDoc.open(await doc.save(), 'scene.glb')
+    expect(again.describe()[0]).toMatchObject({
+      recipe: 'Table',
+      materials: { wood: { color: '#c92a2a', roughness: 0.2 }, legs: { roughness: 0.2 } },
+    })
+    expect(colours(again.node('t')!)).toEqual({ wood: '#c92a2a', legs })
+    await again.apply([{ op: 'set', id: 't', params: { width: 1 } }])
+    expect(colours(again.node('t')!)).toEqual({ wood: '#c92a2a', legs })
+
+    // undo, step by step: the width, the roughness, the colour
+    doc.undo()
+    expect(width(node())).toBeCloseTo(1.2, 3)
+    expect(colours(node())).toEqual({ wood: '#c92a2a', legs })
+    doc.undo()
+    doc.undo()
+    expect(colours(node())).toEqual({ wood, legs })
+    expect(doc.describe()[0]!.materials).toBeUndefined()
+    doc.redo()
+    expect(colours(node())).toEqual({ wood: '#c92a2a', legs })
+    expect(doc.describe()[0]!.materials).toEqual({ wood: { color: '#c92a2a' } })
+
+    // a slot the recipe lacks is refused, naming the slots
+    await expect(
+      doc.apply([{ op: 'material', id: 't', material: { color: '#000000' }, slot: 'metal' }]),
+    ).rejects.toThrow(/no material named "metal" \(the node has wood, legs\)/)
+  })
+})
