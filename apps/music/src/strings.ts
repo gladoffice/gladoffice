@@ -591,3 +591,12 @@ export async function loadStrings(lang: string): Promise<MusicStrings> {
 export function translate(strings: MusicStrings, key: MusicKey, params?: Params): string {
   return format(strings[key] ?? en[key], params)
 }
+
+/**
+ * A reason without its closing full stop, for a message that adds its own: the Latin stop
+ * and those of other scripts (CJK and its full- and half-width forms, Devanagari, Urdu,
+ * Armenian, Ethiopic), so a translated reason may end the way its language does.
+ */
+export function dropFinalStop(reason: string): string {
+  return reason.replace(/[.。．｡।۔։።]\s*$/u, '')
+}
