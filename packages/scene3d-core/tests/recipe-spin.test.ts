@@ -129,7 +129,8 @@ describe('spinning groups', () => {
 
   it('the windmill is one node whose rotor follows the hub height and turns', async () => {
     const recipe = await loadGalleryRecipe('windmill')
-    expect(recipe.params?.map((p) => p.id)).toContain('speed')
+    const speed = recipe.params?.find((p) => p.id === 'speed')
+    expect(speed).toMatchObject({ value: 12, min: -30, max: 30 })
     const doc = SceneDoc.create()
     await doc.apply([
       { op: 'add', id: 'w', node: { kind: 'recipe', recipe, params: { height: 9 } } },
@@ -146,6 +147,16 @@ describe('spinning groups', () => {
     expect(rotor()[0]!.quaternion.angleTo(before)).toBeGreaterThan(0.01)
     // turning about its own axis: the hub stays where it is
     expect(hub().y).toBeCloseTo(12, 6)
+    // a negative speed turns the sails the other way
+    const turned = (speed: number) =>
+      doc.apply([{ op: 'set', id: 'w', params: { speed } }]).then(() => {
+        player.seek(0.3)
+        return new Euler().setFromQuaternion(rotor()[0]!.quaternion, 'XYZ').z
+      })
+    const forward = await turned(12)
+    const back = await turned(-12)
+    expect(forward).toBeGreaterThan(0.01)
+    expect(back).toBeCloseTo(-forward, 6)
     player.dispose()
     // the rest pose survives a save and opens as one adjustable node
     const again = await SceneDoc.open(await doc.save(), 'mill.glb')
