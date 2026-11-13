@@ -500,6 +500,23 @@ class EditorStore {
     this.dirty = true
   }
 
+  /**
+   * Amend `base` (a state of this document's history) and every state after it, as though
+   * `fn` had been part of the step that made `base`: undoing that step takes it away with
+   * the step. False, changing nothing, when `base` is no longer in the history or has been
+   * undone (it is a later state than the current one).
+   */
+  amendFrom(base: ArtboardDocument, fn: (doc: ArtboardDocument) => void): boolean {
+    const at = this.doc === base ? this.past.length : this.past.indexOf(base)
+    if (at < 0) return false
+    const amend = (doc: ArtboardDocument) => produce(doc, fn)
+    this.past = [...this.past.slice(0, at), ...this.past.slice(at).map(amend)]
+    this.future = this.future.map(amend)
+    this.doc = amend(this.doc)
+    this.dirty = true
+    return true
+  }
+
   undo() {
     if (this.#textHistory(false)) return
     const prev = this.past.at(-1)

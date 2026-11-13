@@ -807,7 +807,8 @@ As built (2026-11-12): `@gladoffice/viewer-cad` exports `mountEditor` (`.`), and
 (`cadReader`) for the CLI. The parser expands every block into paths of lines and cubic
 Béziers in drawing units (arcs, bulges and ellipses as Béziers, so nested transforms stay
 exact; splines sampled) and text labels; the extent is that of what is drawn, else the
-header's. A code page `$DWGCODEPAGE` names is read with the browser's `TextDecoder`; the
+header's. A label's width is estimated: 0.95 text heights per character, one em (height / 0.718)
+per wide East Asian character (`the extent holds a wide (CJK) text's whole width`). A code page `$DWGCODEPAGE` names is read with the browser's `TextDecoder`; the
 platform's legacy text reader (`detectLegacyEncoding`) is loaded only for a file that is not
 UTF-8 and names no known code page. An entity on layer 0 inside a block takes the INSERT's
 layer (for its visibility and ByLayer colour); ByBlock takes the INSERT's colour. MTEXT is

@@ -52,3 +52,16 @@ export function takeTemplateSound(d: ArtboardDocument, t: Sound): void {
 /** the library music a video takes with `t` (before taking it): none when it has audio */
 export const templateMusicFor = (d: ArtboardDocument, t: Sound): AudioClip[] =>
   d.kind === 'video' && !d.audio?.length ? templateMusic(t) : []
+
+/** how many times a template has been taken whole in this editor (its music's token) */
+let applies = 0
+
+/**
+ * A template was just taken whole (New from template, the Templates panel's Design, the
+ * agent's apply_template): the token its library music carries. A later apply supersedes
+ * it (video.md, 1, Templates with sound and captions).
+ */
+export const templateApplied = (): number => ++applies
+
+/** whether `token` is still the latest apply */
+export const latestTemplateApply = (token: number): boolean => token === applies
