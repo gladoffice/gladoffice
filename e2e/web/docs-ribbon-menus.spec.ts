@@ -4,7 +4,8 @@
 // positioning, so the test takes the anchors away (`anchor-name: none` on the trigger
 // wraps): each anchor() then has nothing to resolve, as in a browser without it, and only
 // the plain rules and the ribbon layout's placement are left. A colour palette in a Page or
-// Table menu also opens under that menu's trigger and stays there through a resize.
+// Table menu also opens under that menu's trigger, stays there through a resize and closes on
+// Escape.
 import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 import { revealRibbonControl } from './docs-ribbon-helpers'
@@ -75,7 +76,7 @@ async function paletteOffset(trigger: Locator, palette: Locator) {
   }
 }
 
-/** Open a palette menu, check it sits under its trigger and stays there through a resize. */
+/** Open a palette menu, check it sits under its trigger through a resize, close it with Escape. */
 async function expectPaletteUnder(page: Page, frame: FrameLocator, trigger: Locator) {
   const palette = frame.locator('.docs-color-pop')
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -92,11 +93,14 @@ async function expectPaletteUnder(page: Page, frame: FrameLocator, trigger: Loca
       return Math.max(Math.abs(after.top - before.top), Math.abs(after.left - before.left))
     })
     .toBeLessThanOrEqual(1)
-  await trigger.click()
+  // the document keeps focus, and ProseMirror prevents the Escape: the ribbon still closes
+  await page.keyboard.press('Escape')
   await expect(palette).toBeHidden()
 }
 
-test('Docs ribbon palettes in Page and Table menus open under their trigger', async ({ page }) => {
+test('Docs ribbon palettes in Page and Table menus open under their trigger and close on Escape', async ({
+  page,
+}) => {
   const frame = await editor(page, 'docs')
   // Design → Page Color
   await frame.locator('[data-ribbon-tab="design"]').click()
