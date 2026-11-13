@@ -1,71 +1,63 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { wrapTab } from '@gladoffice/ui/dialog-tab'
+
 const FOCUSABLE =
   'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
 
 /**
- * Excel's modal contract for a `role="dialog"` card: the `[data-autofocus]`
- * control (else the first one) takes focus, Escape closes, Tab cycles inside
- * the card, and the opener gets focus back on close. Also hears Escape and Tab
- * when a click on non-focusable card content dropped focus to the body.
+ * Excel's modal contract on a native `<dialog>` (quality.md, Web platform): it opens
+ * with `showModal()`, so the page behind is inert and Tab stays inside (wrapping by
+ * hand at the edges, which the browser does not do in a frame); Escape
+ * closes it (its keydown, else `cancel`); the `[data-autofocus]` control (else the first one)
+ * takes focus unless the dialog focused one itself; the opener gets focus back on close.
  */
-export function modal(card: HTMLElement, onClose: () => void) {
+export function modal(card: HTMLDialogElement, onClose: () => void) {
   let close = onClose
-  const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-  if (!card.contains(document.activeElement)) {
-    const target =
-      card.querySelector<HTMLElement>('[data-autofocus]') ??
-      card.querySelector<HTMLElement>(FOCUSABLE) ??
-      card
-    target.focus()
+  const active = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  const opener = active && !card.contains(active) ? active : null
+  card.showModal()
+  const target =
+    (active && card.contains(active) ? active : null) ??
+    card.querySelector<HTMLElement>('[data-autofocus]') ??
+    card.querySelector<HTMLElement>(FOCUSABLE) ??
+    card
+  target.focus()
+  let closing = false
+  const onCancel = (event: Event): void => {
+    event.preventDefault()
+    close()
   }
-  const onCardKey = (event: KeyboardEvent): void => {
-    if (event.key === 'Escape') {
+  // without user activation Chromium closes on Escape with no cancel event
+  const onClosed = (): void => {
+    if (!closing) close()
+  }
+  // the sheet's own window shortcuts never see the Escape that closes a dialog; Tab
+  // wraps at the edges instead of leaving the editor's frame
+  const onKey = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape') event.stopPropagation()
+    wrapTab(card, event)
+    // Escape closes here, not only through cancel: in a search field with text Chromium
+    // clears the field and fires no cancel; preventDefault keeps the browser's own cancel
+    if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented) {
       event.preventDefault()
-      event.stopPropagation()
       close()
-    } else if (event.key === 'Tab') trapTab(card, event)
+    }
   }
-  const onWindowKey = (event: KeyboardEvent): void => {
-    if (card.contains(document.activeElement)) return
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      close()
-    } else if (event.key === 'Tab') trapTab(card, event)
-  }
-  card.addEventListener('keydown', onCardKey)
-  window.addEventListener('keydown', onWindowKey)
+  card.addEventListener('cancel', onCancel)
+  card.addEventListener('close', onClosed)
+  card.addEventListener('keydown', onKey)
   return {
     update(next: () => void) {
       close = next
     },
     destroy() {
-      card.removeEventListener('keydown', onCardKey)
-      window.removeEventListener('keydown', onWindowKey)
+      closing = true
+      card.removeEventListener('cancel', onCancel)
+      card.removeEventListener('close', onClosed)
+      card.removeEventListener('keydown', onKey)
+      if (card.open) card.close()
       if (opener && opener !== document.body && opener.isConnected) opener.focus()
     },
-  }
-}
-
-/** Keeps Tab and Shift+Tab inside the card, wrapping at either end. */
-export function trapTab(
-  card: HTMLElement | null,
-  event: { readonly shiftKey: boolean; preventDefault: () => void },
-): void {
-  if (!card) return
-  const items = [...card.querySelectorAll<HTMLElement>(FOCUSABLE)]
-  if (items.length === 0) {
-    event.preventDefault()
-    return
-  }
-  const first = items[0]!
-  const last = items[items.length - 1]!
-  const active = document.activeElement
-  if (event.shiftKey && (active === first || !card.contains(active))) {
-    event.preventDefault()
-    last.focus()
-  } else if (!event.shiftKey && (active === last || !card.contains(active))) {
-    event.preventDefault()
-    first.focus()
   }
 }

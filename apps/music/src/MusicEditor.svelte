@@ -922,8 +922,11 @@
 
   let editor: HTMLDivElement
   function closeChord(): void {
+    const away = document.activeElement
     chord = null
-    editor.querySelector<HTMLElement>('.music-score')!.focus()
+    // a press outside that took the focus to another control keeps it there
+    if (!away || away === document.body || away.closest('.music-popover'))
+      editor.querySelector<HTMLElement>('.music-score')!.focus()
   }
 
   const clock = (seconds: number) =>

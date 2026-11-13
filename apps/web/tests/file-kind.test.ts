@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import {
   homeCategories,
+  editorChoiceFor,
   editorKinds,
   editors,
   fileKind,
@@ -29,7 +30,7 @@ describe('file routing', () => {
     ['Deck.ODP', 'slides'],
     ['Notes.MD', 'code'],
     ['page.htm', 'code'],
-    ['logo.svg', 'code'],
+    ['logo.svg', 'svg'],
     // spreadsheets Excel opens (docs/spec/architecture.md, File formats)
     ['data.csv', 'sheets'],
     ['data.TSV', 'sheets'],
@@ -85,6 +86,17 @@ describe('file routing', () => {
     expect(tileKind('slides', 'deck')).toBe('slides')
     expect(tileKind('docs', 'site')).toBe('docs')
   })
+  it('a video tab takes the video tile and colour', () => {
+    // a video is a design document (video.md, 2): its tab and recent file show Video's tile,
+    // never the Video viewer's (the viewer keeps its own neutral tile)
+    const bytes = (doc: object) => new TextEncoder().encode(JSON.stringify(doc))
+    expect(gladKind(bytes({ schema: 3, kind: 'video', pages: [] }))).toBe('video')
+    expect(tileKind('design', 'video')).toBe('movie')
+    expect(tileKind('video')).toBe('video')
+    expect(kindForFile({ name: 'clip.glad', mimeType: '', bytes: bytes({ kind: 'video' }) })).toBe(
+      'design',
+    )
+  })
   it('an unknown text file opens in Code & Text; binary data never does', () => {
     const text = new TextEncoder().encode('key = value\n')
     expect(kindForFile({ name: 'settings.conf', mimeType: '', bytes: text })).toBe('code')
@@ -102,7 +114,18 @@ describe('file routing', () => {
     expect(kindForFile({ name: 'blob', mimeType: 'image/png', bytes: sample })).toBe('picture')
     expect(kindForFile({ name: 'photo.JPEG', mimeType: '', bytes: sample })).toBe('picture')
     // and so do the formats loaded on use: an iPhone photo, a scan, a layered picture
-    for (const name of ['IMG_0001.HEIC', 'photo.heif', 'scan.tif', 'scan.tiff', 'art.psd', 'a.tga', 'a.jxl', 'DSC_1.NEF', 'IMG_1.CR3', 'a.dng'])
+    for (const name of [
+      'IMG_0001.HEIC',
+      'photo.heif',
+      'scan.tif',
+      'scan.tiff',
+      'art.psd',
+      'a.tga',
+      'a.jxl',
+      'DSC_1.NEF',
+      'IMG_1.CR3',
+      'a.dng',
+    ])
       expect(kindForFile({ name, mimeType: '', bytes: sample }), name).toBe('picture')
     expect(kindForFile({ name: 'data', mimeType: 'application/json', bytes: text })).toBe('code')
   })
@@ -116,15 +139,20 @@ describe('file routing', () => {
       'code',
       'music',
       'picture',
+      'svg',
       'audio',
       ...viewerKinds,
+      'scene3d',
       'hex',
     ])
     // the hex viewer has no extensions of its own (conversions.md, Unknown files)
-    for (const kind of editorKinds.filter((kind) => kind !== 'hex')) expect(editors[kind].extensions.length).toBeGreaterThan(0)
+    for (const kind of editorKinds.filter((kind) => kind !== 'hex'))
+      expect(editors[kind].extensions.length).toBeGreaterThan(0)
     expect(supportedExtensions).toContain('.docx')
     expect(supportedExtensions).toContain('.pdf')
     expect(supportedExtensions).toContain('.glad')
+    expect(supportedExtensions).toContain('.svg')
+    expect(new Set(supportedExtensions).size).toBe(supportedExtensions.length)
     expect(fileKind('poster.glad')).toBe('design')
     expect(fileKind('song.gladmusic')).toBe('music')
     expect(fileKind('song', 'application/vnd.gladoffice.music+json')).toBe('music')
@@ -132,22 +160,35 @@ describe('file routing', () => {
 })
 
 describe('Home categories', () => {
-  it('lists the ten categories in the spec order; Website & App opens a website canvas', () => {
+  it('lists the twelve categories in the spec order; Website & App opens a website canvas', () => {
     expect(homeCategories.map((c) => c.id)).toEqual([
       'docs',
       'sheets',
       'slides',
       'design',
       'web',
+      'movie',
       'pdf',
       'code',
       'music',
       'picture',
+      'svg',
       'audio',
+      'scene3d',
     ])
     const web = homeCategories.find((c) => c.id === 'web')!
     expect(web.kind).toBe('design')
     expect(web.blank).toMatchObject({ kind: 'site', width: 1440, height: 1024 })
+  })
+
+  it('Home has a Video card that opens a 16:9 video document', () => {
+    // the card's id is `movie`: `video` is the Video viewer's kind (video.md, 2)
+    const video = homeCategories.find((c) => c.id === 'movie')!
+    expect(homeCategories.indexOf(video)).toBe(homeCategories.findIndex((c) => c.id === 'web') + 1)
+    expect(video.kind).toBe('design')
+    expect(video.blank).toEqual({ kind: 'video', width: 1920, height: 1080 })
+    expect(video.opensAndSaves).toEqual(['.glad'])
+    expect(video.exports).toEqual(['.mp4', '.webm', '.gif', '.html'])
   })
 
   it("each card's start bubble lists the formats its editor opens and saves", () => {
@@ -159,15 +200,21 @@ describe('Home categories', () => {
       pdf: '.pdf',
       design: '.glad',
       web: '.glad',
+      movie: '.glad',
       music: '.musicxml .gladmusic .mid .mxl .abc',
       picture: '.png .jpg .webp .gif .avif .tif .psd .bmp .ico .tga',
+      svg: '.svg',
       audio: '.mp3 .wav .m4a .flac .ogg .opus',
+      scene3d: '.glb',
     })
     expect(lists.code).toMatch(/^\.md \.txt \.html /)
-    // a format on a card is one the app opens: from that card's editor, or a design
+    // a format on a card is one the app opens: from that card's editor (by default or
+    // through File › Open with), or a design
     for (const { kind, opensAndSaves } of homeCategories)
-      for (const format of opensAndSaves)
-        expect([kind, 'design']).toContain(fileKind(`file${format}`))
+      for (const format of opensAndSaves) {
+        const opens = editorChoiceFor(`file${format}`)?.editors ?? [fileKind(`file${format}`)]
+        expect(opens.includes(kind) || opens.includes('design'), format).toBe(true)
+      }
     // what an editor only opens stays off the card
     // and so does another name of a format it lists
     for (const format of ['.xltx', '.xltm', '.xlsb', '.potx', '.midi'])
@@ -181,11 +228,14 @@ describe('Home categories', () => {
       slides: '.pdf .html .mp4 .png',
       design: '.png .jpg .pdf .svg',
       web: '.html .png .pdf',
+      movie: '.mp4 .webm .gif .html',
       pdf: '.docx .pptx .xlsx .png .txt',
       code: '.docx',
       music: '.mp3 .wav .ogg .m4a .flac .pdf .svg .png',
       picture: '',
+      svg: '.png .json .lottie .mp4 .webm .gif',
       audio: '',
+      scene3d: '.obj .stl .png',
     })
     for (const { exports, opensAndSaves } of homeCategories) {
       // never one the start bubble already names
@@ -278,8 +328,7 @@ describe('Open with', () => {
   })
 
   it('formats more than one editor opens list their editors, the default first', async () => {
-    const { editorChoiceFor, rememberEditor, categoryGalleryRoute } =
-      await import('../src/file-kind')
+    const { rememberEditor, categoryGalleryRoute } = await import('../src/file-kind')
     const editorsOf = (name: string) => editorChoiceFor(name)?.editors ?? []
     expect(editorsOf('data.csv')).toEqual(['sheets', 'code'])
     expect(editorsOf('DATA.TSV')).toEqual(['sheets', 'code'])
@@ -287,16 +336,18 @@ describe('Open with', () => {
     expect(editorsOf('notes.markdown')).toEqual(['code', 'docs'])
     expect(editorsOf('page.html')).toEqual(['code', 'docs'])
     expect(editorsOf('page.HTM')).toEqual(['code', 'docs'])
-    expect(editorsOf('logo.svg')).toEqual(['code', 'picture'])
+    expect(editorsOf('logo.svg')).toEqual(['svg', 'code', 'picture'])
     expect(editorsOf('data.json')).toEqual(['code', 'sheets'])
     // one editor: no choice (binary pictures never open as text; no PDF-to-Docs path)
     for (const name of ['photo.png', 'photo.jpg', 'a.webp', 'a.gif', 'a.bmp', 'a.avif', 'a.pdf'])
       expect(editorsOf(name), name).toEqual([])
-    for (const name of ['report.docx', 'deck.pptx'])
-      expect(editorsOf(name), name).toEqual([])
+    for (const name of ['report.docx', 'deck.pptx']) expect(editorsOf(name), name).toEqual([])
     // Audio opens a video's sound (docs/spec/audio.md, Formats)
     for (const name of ['clip.mp4', 'clip.WEBM', 'clip.mov', 'clip.m4v'])
       expect(editorsOf(name), name).toEqual(['video', 'audio'])
+    // the 3D editor edits what the model viewer shows (docs/spec/scene3d.md)
+    for (const name of ['car.glb', 'car.GLTF', 'car.obj', 'car.stl'])
+      expect(editorsOf(name), name).toEqual(['model', 'scene3d'])
     for (const name of ['song.mp3', 'book.epub', 'a.zip']) expect(editorsOf(name), name).toEqual([])
     const store = new Map<string, string>()
     vi.stubGlobal('localStorage', {
@@ -307,7 +358,7 @@ describe('Open with', () => {
       const page = { name: 'page.html', mimeType: 'text/html', bytes: new Uint8Array([60]) }
       const logo = { name: 'logo.svg', mimeType: 'image/svg+xml', bytes: new Uint8Array([60]) }
       expect(kindForFile(page)).toBe('code')
-      expect(kindForFile(logo)).toBe('code')
+      expect(kindForFile(logo)).toBe('svg')
       rememberEditor(editorChoiceFor('page.htm')!, 'docs')
       rememberEditor(editorChoiceFor('logo.svg')!, 'picture')
       expect(store.get('gladoffice-html-editor')).toBe('docs')
@@ -321,8 +372,39 @@ describe('Open with', () => {
     expect(categoryGalleryRoute('slides')).toBe('#/templates?category=presentation')
     expect(categoryGalleryRoute('web')).toBe('#/templates?category=website')
     expect(categoryGalleryRoute('design')).toBe('#/templates')
+    // Video's gallery: the video category (its count also takes mobile video and stories)
+    expect(categoryGalleryRoute('movie')).toBe('#/templates?category=video')
     expect(categoryGalleryRoute('docs')).toBeUndefined()
   })
+})
+
+it('an svg opens in the SVG editor by default and File › Open with offers Code & Text and Picture', async () => {
+  const { rememberEditor } = await import('../src/file-kind')
+  const markup = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>')
+  const logo = { name: 'Logo.SVG', mimeType: 'image/svg+xml', bytes: markup }
+  // a file with no name follows the same choice (docs/spec/svg-editor.md, Shell)
+  const nameless = { name: 'download', mimeType: 'image/svg+xml', bytes: markup }
+  expect(editorChoiceFor(logo.name)?.id).toBe('svg')
+  expect(editorChoiceFor(logo.name)?.editors).toEqual(['svg', 'code', 'picture'])
+  expect(fileKind('drawing', 'image/svg+xml')).toBe('svg')
+  expect(fileKind(logo.name)).toBe('svg')
+  const store = new Map<string, string>()
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => store.set(k, v),
+  })
+  try {
+    expect(kindForFile(logo)).toBe('svg')
+    expect(kindForFile(nameless)).toBe('svg')
+    rememberEditor(editorChoiceFor(logo.name)!, 'code')
+    expect(store.get('gladoffice-svg-editor')).toBe('code')
+    expect(kindForFile(logo)).toBe('code')
+    expect(kindForFile(nameless)).toBe('code')
+    // the other formats keep their own choices
+    expect(kindForFile({ ...logo, name: 'a.csv', mimeType: 'text/csv' })).toBe('sheets')
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })
 
 it('PWA file handlers advertise every supported Word family', () => {
@@ -378,6 +460,8 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
     notebook: ['ipynb'],
     video: ['mp4', 'webm', 'mov', 'm4v'],
     model: ['glb', 'gltf', 'obj', 'stl'],
+    paged: ['djvu', 'djv', 'xps', 'oxps'],
+    cad: ['dxf'],
   }
 
   it("each viewer's extensions route to its kind", () => {
@@ -410,6 +494,10 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
       ['audio/flac', 'audio'],
       ['application/x-ipynb+json', 'notebook'],
       ['text/x-vcard', 'calendar'],
+      ['image/vnd.djvu', 'paged'],
+      ['application/vnd.ms-xpsdocument', 'paged'],
+      ['application/oxps', 'paged'],
+      ['image/vnd.dxf', 'cad'],
     ])
       expect(fileKind('download', mime), mime).toBe(kind)
     // audio is an editor, not a viewer
@@ -420,11 +508,12 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
     // Ogg Opus is written back (the `ogg` Save As type has the .opus extension); AAC is not
     expect(editors.audio.openOnly).toEqual(['aac'])
     expect(homeCategories.find((card) => card.id === 'audio')?.opensAndSaves).toContain('.opus')
-    // never on a Home card's start bubble (an editor may still export one: Slides' .mp4)
+    // never on a Home card's start bubble (an editor may still export one: Slides' .mp4),
+    // but the 3D editor's: it writes GLB (docs/spec/scene3d.md)
     for (const extensions of Object.values(table))
       for (const extension of extensions)
-        for (const { opensAndSaves } of homeCategories)
-          expect(opensAndSaves).not.toContain(`.${extension}`)
+        for (const { id, opensAndSaves } of homeCategories)
+          if (id !== 'scene3d') expect(opensAndSaves).not.toContain(`.${extension}`)
     // still never opened
     for (const name of ['comic.cbr', 'files.rar', 'book.kfx'])
       expect(kindForFile({ name, mimeType: '', bytes: sample }), name).toBeUndefined()
@@ -446,18 +535,57 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
 })
 
 describe('more formats (docs/spec/viewers.md, More formats)', () => {
-  it('Keynote files route to Slides as an open-only format; Pages and Numbers are not routed', () => {
+  it('Keynote files route to Slides as an open-only format', () => {
     expect(fileKind('talk.KEY')).toBe('slides')
     expect(fileKind('download', 'application/vnd.apple.keynote')).toBe('slides')
     expect(editors.slides.openOnly).toContain('key')
     expect(supportedExtensions).toContain('.key')
     for (const { opensAndSaves } of homeCategories) expect(opensAndSaves).not.toContain('.key')
+  })
+
+  it('Pages files route to Docs and Numbers files to Sheets as open-only formats', () => {
     const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04])
-    for (const name of ['letter.pages', 'budget.numbers']) {
-      expect(fileKind(name), name).toBeUndefined()
-      expect(kindForFile({ name, mimeType: '', bytes: zip }), name).toBeUndefined()
-      expect(supportedExtensions).not.toContain(`.${name.split('.')[1]}`)
+    for (const [name, kind, mime] of [
+      ['letter.Pages', 'docs', 'application/vnd.apple.pages'],
+      ['budget.numbers', 'sheets', 'application/vnd.apple.numbers'],
+    ] as const) {
+      const extension = name.split('.')[1]!.toLowerCase()
+      expect(fileKind(name), name).toBe(kind)
+      expect(fileKind('download', mime), mime).toBe(kind)
+      expect(kindForFile({ name, mimeType: '', bytes: zip }), name).toBe(kind)
+      expect(editors[kind].openOnly).toContain(extension)
+      expect(supportedExtensions).toContain(`.${extension}`)
+      for (const { opensAndSaves } of homeCategories)
+        expect(opensAndSaves).not.toContain(`.${extension}`)
     }
+  })
+
+  it('Visio and Publisher files route to Design as open-only formats', () => {
+    const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04])
+    const ole = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])
+    expect(kindForFile({ name: 'plan.VSDX', mimeType: '', bytes: zip })).toBe('design')
+    expect(kindForFile({ name: 'plan.vsd', mimeType: '', bytes: ole })).toBe('design')
+    expect(kindForFile({ name: 'flyer.pub', mimeType: '', bytes: ole })).toBe('design')
+    expect(fileKind('download', 'application/vnd.ms-visio.drawing')).toBe('design')
+    expect(fileKind('download', 'application/vnd.visio')).toBe('design')
+    for (const extension of ['vsdx', 'vsd', 'pub']) {
+      expect(editors.design.openOnly).toContain(extension)
+      expect(supportedExtensions).toContain(`.${extension}`)
+      for (const { opensAndSaves } of homeCategories)
+        expect(opensAndSaves).not.toContain(`.${extension}`)
+    }
+  })
+
+  it('a .pub file that is text opens in Code & Text', async () => {
+    const key = new TextEncoder().encode('ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI me@host\n')
+    expect(kindForFile({ name: 'id_ed25519.pub', mimeType: '', bytes: key })).toBe('code')
+    // whatever type the system declares for .pub, the bytes decide (conversions.md, 2)
+    const { routeFile } = await import('../src/route-file')
+    const declared = { name: 'id_ed25519.pub', mimeType: 'application/x-mspublisher', bytes: key }
+    expect(kindForFile(declared)).toBeUndefined()
+    expect(await routeFile(declared)).toEqual({ kind: 'code' })
+    const binary = new Uint8Array([0x00, 0x01, 0x02, 0xff, 0xfe, 0x00])
+    expect((await routeFile({ name: 'odd.pub', mimeType: '', bytes: binary }))?.kind).toBe('hex')
   })
 
   it('the new programming languages and Dockerfile and Makefile route to Code & Text', () => {
@@ -473,4 +601,31 @@ describe('more formats (docs/spec/viewers.md, More formats)', () => {
       expect(kindForFile({ name, mimeType: '', bytes: binary }), name).toBe('code')
     expect(fileKind('Makefile.bak')).toBeUndefined()
   })
+})
+
+it('a linked svg opens in the SVG editor whatever editor svg files last used', async () => {
+  const { linkedKindFor, rememberEditor } = await import('../src/file-kind')
+  const markup = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>')
+  const artwork = { name: 'Logo.svg', mimeType: 'image/svg+xml', bytes: markup }
+  const store = new Map<string, string>()
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => store.set(k, v),
+  })
+  try {
+    expect(linkedKindFor(artwork)).toBe('svg')
+    rememberEditor(editorChoiceFor(artwork.name)!, 'code')
+    expect(kindForFile(artwork)).toBe('code')
+    expect(linkedKindFor(artwork)).toBe('svg')
+    // a linked picture keeps the Image editor (Edit image in a new tab)
+    expect(linkedKindFor({ ...artwork, name: 'Logo.png', mimeType: 'image/png' })).toBe('picture')
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it("the SVG editor's gallery is the svg category", async () => {
+  const { categoryGalleryRoute } = await import('../src/file-kind')
+  // File › New from template… and the SVG card's count (docs/spec/svg-editor.md, Samples)
+  expect(categoryGalleryRoute('svg')).toBe('#/templates?category=svg')
 })

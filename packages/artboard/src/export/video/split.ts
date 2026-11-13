@@ -8,6 +8,9 @@ import type { MotionFrame } from '../../animation/frame'
 import { groupEnd, type Step, type Timeline } from '../../animation/timeline'
 import { TRANSITIONS } from '../../animation/effects/transitions'
 import type { VideoPlan } from './plan'
+import { movingModel } from './model3d'
+import { svgArtworkOf } from '../../media/artwork'
+import { imageMask } from '../../utils/mask'
 import {
   IDENTITY,
   mul,
@@ -64,21 +67,75 @@ const NATIVE_PARTS = new Set(['tape', 'follower', 'sheen', 'hover-fill'])
 const fieldsOf = (frames: readonly MotionFrame[] | undefined) =>
   (frames ?? []).flatMap((f) => Object.keys(f).filter((k) => k !== 'o'))
 
+/**
+ * The part a picture moves inside its frame by (Ken Burns, a pan, motion.md 2.4): drawn
+ * from one picture of it, clipped to its frame, when the frame is a plain rectangle
+ * (`plainFrame`); else the player shows it.
+ */
+const PICTURE = 'picture'
+
+/** which elements' pictures sit in a plain frame (`plainFrame`), by id */
+type Framed = (id: string) => boolean
+const noFrames: Framed = () => false
+
+/**
+ * An image whose frame clips its picture to a plain rectangle: no rounding, circle or mask
+ * shape, no shadow (which the frame casts from the picture), and a picture to show.
+ */
+const plainFrame = (el: CanvasElement): boolean =>
+  el.type === 'image' && !!el.src && el.radius === 0 && !imageMask(el) && !el.shadow
+
 /** a step's parts the compositor draws as layers of their own */
-const nativeParts = (s: Step) =>
+const nativeParts = (s: Step, framed: Framed = noFrames) =>
   (s.parts ?? []).filter(
-    (p) => NATIVE_PARTS.has(p.part) && fieldsOf(p.kf).every((k) => NATIVE_FIELDS.has(k)),
+    (p) =>
+      (NATIVE_PARTS.has(p.part) || (p.part === PICTURE && framed(s.id))) &&
+      fieldsOf(p.kf).every((k) => NATIVE_FIELDS.has(k)),
   )
+
+/** the frame fields a text segment is drawn with from its own picture (glyphs.ts) */
+const MOVE_FIELDS = new Set(['opacity', 'x', 'y', 'xp', 'yp'])
+const SEGMENT_FIELDS = new Set([...MOVE_FIELDS, 'scale', 'rotate'])
+
+/**
+ * A text effect drawn from pictures of the text taken once (layers.ts, `glyphs`): its
+ * segments (lines, words or graphemes) each moved by its own frame, or its graphemes set
+ * where the letter spacing of the moment lays them out (tracking in).
+ */
+export const glyphStep = (s: Step, scaled = true): boolean =>
+  s.paragraph == null &&
+  !s.ov &&
+  !s.parts?.length &&
+  !s.mask &&
+  fieldsOf(s.kf).every((k) => NATIVE_FIELDS.has(k)) &&
+  (s.seg
+    ? !s.sty &&
+      !!s.seg.kf &&
+      !s.seg.per &&
+      !s.seg.caret &&
+      !s.seg.co &&
+      s.seg.by !== 'parts' &&
+      fieldsOf(s.seg.kf).every((k) => (scaled ? SEGMENT_FIELDS : MOVE_FIELDS).has(k))
+    : s.sty?.p === 'letterSpacing')
 
 /**
  * A step canvas 2D cannot draw from its layer's picture: the player shows it, captured
  * frame by frame (text segments, overlays, a computed style, parts drawn along a stroke,
- * an outline, a text mark or a fill).
+ * an outline, a text mark or a fill, a picture moving in a frame that is not plain).
+ * `framed` says which elements' pictures sit in a plain frame, `lettered` which are
+ * unturned text whose `glyphStep`s are drawn from pictures of the text (absent: none),
+ * `scaled` whether segments that scale or turn are among them.
  */
-export const sampledStep = (s: Step): boolean =>
-  !!(s.seg || s.ov || s.sty) ||
-  (s.parts ?? []).length > nativeParts(s).length ||
-  fieldsOf(s.kf).some((k) => !NATIVE_FIELDS.has(k) && k !== 'boil')
+export const sampledStep = (
+  s: Step,
+  framed: Framed = noFrames,
+  lettered: Framed = noFrames,
+  scaled = true,
+): boolean =>
+  !(lettered(s.id) && glyphStep(s, scaled)) &&
+  (!!(s.seg || s.ov || s.sty) ||
+    (s.parts ?? []).length > nativeParts(s, framed).length ||
+    fieldsOf(s.kf).some((k) => !NATIVE_FIELDS.has(k) && k !== 'boil'))
 
 /** what a page plays on: animated targets (`id` or `id#paragraph`) and clips that play */
 function animatedTargets(timeline: Timeline): { targets: Set<string>; clips: Set<string> } {
@@ -88,10 +145,12 @@ function animatedTargets(timeline: Timeline): { targets: Set<string>; clips: Set
     if (s.kind === 'media') {
       if (s.effect === 'play') clips.add(s.id)
     } else targets.add(keyOf(s))
+  // a video's timed elements are hidden outside their time (docs/spec/video.md, 1)
+  for (const id of Object.keys(timeline.times ?? {})) targets.add(id)
   return { targets, clips }
 }
 
-const allSteps = (t: Timeline): Step[] => [
+export const allSteps = (t: Timeline): Step[] => [
   ...t.auto,
   ...t.clicks.flat(),
   ...(t.camera ?? []),
@@ -125,6 +184,29 @@ interface Unit {
   /** a part of the element drawn as a layer of its own (`data-motion-part`) */
   piece?: string
   media?: string
+  /** a 3D clip's or an artwork's clock: ms into the page it starts (docs/spec/video.md, 12) */
+  clock?: number
+  /** an animated SVG editor picture, drawn at its clock (docs/spec/svg-editor.md) */
+  artwork?: true
+}
+
+/** an animated SVG picture: one the SVG editor's sampler draws (`sampled`), or still */
+const artworkOf = (el: CanvasElement) =>
+  el.type === 'image' && el.src ? svgArtworkOf(el.src) : null
+
+/**
+ * Whether the pages show an animated SVG picture without the SVG editor's metadata: the
+ * export draws it still (`artworkStill`) and the notice says so.
+ */
+export function stillArtwork(pages: Page[]): boolean {
+  const still = (els: CanvasElement[]): boolean =>
+    els.some((el) => {
+      if (el.hidden) return false
+      if (el.type === 'group') return still(el.children)
+      const art = artworkOf(el)
+      return !!art?.animated && !art.sampled
+    })
+  return pages.some((page) => still(page.elements))
 }
 
 /** an element's box (0,0 – w,h) in page px, through its parent's matrix */
@@ -138,7 +220,7 @@ export const boxOf = (el: CanvasElement, parent: Mat): Mat =>
  * The page's layers in paint order with each target's geometry (paragraphs and parts are
  * measured later, on the rendered page), the windows in which a layer is captured as the
  * player shows it, and each layer's boil frames. Pure: the model, the timeline and the
- * planned click times.
+ * planned click times. In a video (`video`) a moving 3D model is a clip of its own.
  */
 export function splitLayers(
   page: Page,
@@ -146,6 +228,12 @@ export function splitLayers(
   height: number,
   timeline: Timeline,
   clicks: number[] = [],
+  video = false,
+  /**
+   * false: text effects are captured frame by frame (tests compare the two); 'moves': only
+   * segments that move and fade are drawn from glyphs (glyphs.ts, `scaledGlyphs`)
+   */
+  glyphs: boolean | 'moves' = true,
 ): {
   meta: PageMeta
   units: Unit[][]
@@ -154,6 +242,25 @@ export function splitLayers(
 } {
   const { targets, clips } = animatedTargets(timeline)
   const steps = allSteps(timeline)
+  // the pictures in a plain frame, which move inside it from one picture of them
+  const plain = new Set<string>()
+  const findPlain = (els: CanvasElement[]) => {
+    for (const el of els)
+      if (el.type === 'group') findPlain(el.children)
+      else if (plainFrame(el)) plain.add(el.id)
+  }
+  findPlain(page.elements)
+  const framed: Framed = (id) => plain.has(id)
+  // the text drawn from pictures of its glyphs: a text element, it and its groups unturned
+  const letters = new Set<string>()
+  const findLetters = (els: CanvasElement[]) => {
+    for (const el of els)
+      if (el.rotation) continue
+      else if (el.type === 'group') findLetters(el.children)
+      else if (el.type === 'text') letters.add(el.id)
+  }
+  if (glyphs) findLetters(page.elements)
+  const lettered: Framed = (id) => letters.has(id)
   const geoms: Record<string, TargetGeom> = {}
   const measured = new Map<string, { id: string; index?: number; part?: string }>()
   for (const key of targets) {
@@ -163,19 +270,27 @@ export function splitLayers(
   /** the native parts of each target, in step order */
   const partsOf = new Map<string, string[]>()
   for (const s of steps)
-    for (const p of nativeParts(s)) {
+    for (const p of nativeParts(s, framed)) {
       const key = keyOf(s)
       const list = partsOf.get(key) ?? []
       if (!list.includes(p.part)) list.push(p.part)
       partsOf.set(key, list)
-      measured.set(`${key}@${p.part}`, { id: s.id, part: p.part })
+      // a picture's part is its frame's inside, known from the model (set below)
+      if (p.part !== PICTURE) measured.set(`${key}@${p.part}`, { id: s.id, part: p.part })
     }
   const units: Unit[] = []
-  const walk = (els: CanvasElement[], chain: string[], parent: Mat) => {
+  const walk = (els: CanvasElement[], chain: string[], parent: Mat, from = 0) => {
     for (const el of els) {
       if (el.hidden) continue
       const box = boxOf(el, parent)
-      const media = el.type === 'media' && el.kind === 'video' && clips.has(el.id)
+      // a 3D clip's clock starts with its time, else its group's (video.md, 12)
+      const start = el.time?.start ?? from
+      const model = video && el.type === 'model3d' && movingModel(el)
+      // an SVG editor picture plays on its own clock, in a design as in a video
+      const art = artworkOf(el)
+      const artwork = !!art?.animated && art.sampled
+      const media =
+        (el.type === 'media' && el.kind === 'video' && clips.has(el.id)) || model || artwork
       if (targets.has(el.id) || media)
         geoms[el.id] = {
           parent,
@@ -189,19 +304,41 @@ export function splitLayers(
         }
       const own = targets.has(el.id) ? [...chain, el.id] : chain
       if (el.type === 'group') {
-        walk(el.children, own, box)
+        walk(el.children, own, box, start)
         continue
       }
       const paras = [...measured.entries()]
         .filter(([, p]) => p.id === el.id && p.index !== undefined)
         .sort((a, b) => a[1].index! - b[1].index!)
       const parts = partsOf.get(el.id) ?? []
+      if (parts.includes(PICTURE) && el.type === 'image') {
+        // the frame's inside (its border off), which clips the picture as it moves
+        const b = el.borderWidth && el.borderColor ? el.borderWidth : 0
+        geoms[`${el.id}@${PICTURE}`] = {
+          parent: box,
+          cx: el.width / 2,
+          cy: el.height / 2,
+          x: b,
+          y: b,
+          w: el.width - 2 * b,
+          h: el.height - 2 * b,
+          box: mul(box, translate(b, b)),
+          frame: true,
+        }
+      }
       if (paras.length || parts.length) {
         units.push({ chain: own, el, part: 'own' })
         for (const [key, p] of paras) units.push({ chain: [...own, key], el, part: p.index })
         for (const part of parts)
           units.push({ chain: [...own, `${el.id}@${part}`], el, piece: part })
-      } else units.push({ chain: own, el, ...(media ? { media: el.id } : {}) })
+      } else
+        units.push({
+          chain: own,
+          el,
+          ...(media ? { media: el.id } : {}),
+          ...(model || artwork ? { clock: start } : {}),
+          ...(artwork ? { artwork: true as const } : {}),
+        })
     }
   }
   walk(page.elements, [], IDENTITY)
@@ -224,6 +361,8 @@ export function splitLayers(
     chain: chains[i]!,
     rect: full,
     ...(g[0]?.media ? { media: g[0].media } : {}),
+    ...(g[0]?.clock !== undefined ? { clock: g[0].clock } : {}),
+    ...(g[0]?.artwork ? { artwork: true as const } : {}),
   }))
 
   // what each target's steps set once: its transform origin and a material mask
@@ -238,9 +377,37 @@ export function splitLayers(
     if (s.mask && !g.mask) g.mask = s.mask
   }
   // when a layer shows as the player plays it, and a boil's frames
-  for (const { s, at } of stepTimes(timeline, clicks)) {
+  const timed = stepTimes(timeline, clicks)
+  const spanOf = (s: Step) =>
+    s.kind === 'loop' ? (s.reps ? s.reps * s.duration : Infinity) : s.duration
+  // a text whose layer is captured as the player shows it (a step's window, and the wait
+  // before an entrance) while one of its glyph steps plays is captured for those steps too:
+  // the player's picture has every effect in it, the glyphs only their own (a sheen or a
+  // line drawn over rising text, a light sweep over its group)
+  const capturedWhen = (key: string) =>
+    timed.flatMap(({ s, at }) =>
+      layers.some((l) => l.chain.at(-1) === key && l.chain.includes(keyOf(s))) &&
+      sampledStep(s, framed, lettered, glyphs === true)
+        ? [{ from: at > 0 ? 0 : at, to: at + spanOf(s) }]
+        : [],
+    )
+  const overlapped = new Set(
+    timed.flatMap(({ s, at }) => {
+      const key = keyOf(s)
+      if (!lettered(s.id) || !glyphStep(s, glyphs === true)) return []
+      const end = at + spanOf(s)
+      return capturedWhen(key).some((w) => at < w.to && w.from < end) ? [key] : []
+    }),
+  )
+  for (const { s, at } of timed) {
     const key = keyOf(s)
-    const sampled = sampledStep(s)
+    const sampled = sampledStep(
+      s,
+      framed,
+      (id) => !overlapped.has(id) && lettered(id),
+      glyphs === true,
+    )
+    const drawn = !sampled && lettered(s.id) && glyphStep(s, glyphs === true)
     const boil = [
       ...new Set(
         (s.kf ?? []).flatMap((f) =>
@@ -248,7 +415,7 @@ export function splitLayers(
         ),
       ),
     ]
-    if (!sampled && !boil.length) continue
+    if (!sampled && !drawn && !boil.length) continue
     const span = s.kind === 'loop' ? (s.reps ? s.reps * s.duration : Infinity) : s.duration
     // an entrance waits at its first frame (the player holds it), anything else shows it
     const entrance = (s.kind ?? 'entrance') === 'entrance'
@@ -259,6 +426,10 @@ export function splitLayers(
         if (at > 0) list.push(entrance ? { from: 0, to: at, at } : { from: 0, to: at })
         list.push({ from: at, to: at + span })
       }
+      // the text's own layer, drawn from its glyphs while the step plays (before an
+      // entrance it is not shown)
+      if (drawn && layer.chain.at(-1) === key)
+        (layer.glyphs ??= []).push({ from: at, to: at + span, step: steps.indexOf(s) })
       if (boil.length && layer.chain.at(-1) === key)
         layer.boil = [...new Set([...(layer.boil ?? []), ...boil])].sort((a, b) => a - b)
     }

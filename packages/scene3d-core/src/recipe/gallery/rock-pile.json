@@ -1,0 +1,52 @@
+{
+  "name": "Rock pile",
+  "params": [
+    { "id": "pairs", "label": "Rocks", "value": 3, "min": 1, "max": 8, "step": 1, "integer": true },
+    { "id": "size", "label": "Rock size", "value": 0.35, "min": 0.05, "max": 2, "step": 0.01 },
+    { "id": "spread", "label": "Spread", "value": 1, "min": 0.3, "max": 3, "step": 0.05 },
+    { "id": "flat", "label": "Flatness", "value": 0.6, "min": 0.3, "max": 1, "step": 0.05 }
+  ],
+  "materials": {
+    "stone": { "color": "#8f8b84", "roughness": 0.95 },
+    "moss": { "color": "#7d8a5a", "roughness": 1 }
+  },
+  "parts": [
+    {
+      "name": "Top rock",
+      "shape": "sphere",
+      "segments": 6,
+      "radius": "size * 1.25",
+      "scale": [1, "flat", 0.85],
+      "rotation": [0, 15, 0],
+      "position": [0, "size * 1.25 * flat", 0],
+      "material": "moss"
+    },
+    {
+      "name": "Rocks",
+      "repeat": "pairs",
+      "as": "i",
+      "part": {
+        "repeat": 2,
+        "as": "k",
+        "part": {
+          "rotation": [0, "k * 180", 0],
+          "group": [
+            {
+              "shape": "sphere",
+              "segments": 6,
+              "radius": "size * (0.55 + 0.4 * abs(sin(i * 97 + 31)))",
+              "scale": ["1 + 0.3 * abs(cos(i * 53))", "flat * (0.8 + 0.3 * abs(sin(i * 71)))", 0.9],
+              "rotation": [0, "i * 47", 0],
+              "position": [
+                "size * spread * (1.1 + 0.7 * sqrt(i)) * cos(i * 137.5 + 20)",
+                "size * (0.55 + 0.4 * abs(sin(i * 97 + 31))) * flat * (0.8 + 0.3 * abs(sin(i * 71)))",
+                "size * spread * (1.1 + 0.7 * sqrt(i)) * sin(i * 137.5 + 20)"
+              ],
+              "material": "stone"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

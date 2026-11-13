@@ -11,6 +11,7 @@
 | `apps/sheets`              | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                          | Apache-2.0 + MIT |
 | `apps/pdf`                 | The owner's PDF editor, Svelte 5 UI in an editor frame                                                                                                                             | Apache-2.0              |
 | `apps/music`               | Music editor (Svelte 5): VexFlow notation, Worker synthesis, agent surface ([music.md](music.md))                                                                                  | Apache-2.0              |
+| `apps/svg`                 | SVG editor (Svelte 5), Beta, on the `beta` branch only ([svg-editor.md](svg-editor.md))                                                                                            | Apache-2.0              |
 | `packages/music-core`      | DOM-free score model, `.gladmusic` format, op catalog, arranger, synthesizer, WAV ([music.md](music.md))                                                                           | Apache-2.0              |
 | `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                   | Apache-2.0              |
 | `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                   | Apache-2.0 + MIT |
@@ -1318,6 +1319,14 @@ the picture site`, `a picture's name gives its picture site`).
   exact bytes it builds with. The packs are append-only and deterministic
   (`tools/packs/`: our own ustar writer, sorted entries, zero mtime and owner), so a pack
   lost before upload is rebuilt byte for byte from the files it pins.
+  - The model library's GLBs and thumbnails (`packages/model-library/files/`, the Beta 3D
+    editor; scene3d.md, Model library) are a third packed folder, group `models`, kept and
+    fetched the same way, and served beside the template files in their `models/` folder.
+    A group whose pack is not published yet is **optional** (`tools/packs/optional.mjs`):
+    `assets:fetch` skips its pack with one line (exit code 0; `--from <dir>` takes a local
+    copy, `--group <g>` fetches only the named groups), `assets:status` lists its missing
+    files apart, and the build warns instead of refusing. `models` is optional until the
+    owner uploads its pack.
   - Stay in git: the editor-bundled fonts (`apps/docs/src/renderer/fonts/`,
     `apps/pdf/assets/fonts/`, `packages/ui/src/fonts/` (the metric-compatible Office faces),
     the PDF test fonts) and the OCR

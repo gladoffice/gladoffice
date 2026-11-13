@@ -99,7 +99,10 @@ describe('op catalogs', () => {
     const callable = Object.entries(OP_DOCS)
       .filter(([n, d]) => (d.aiCallable !== false || FILE_OPS[n]) && !d.pending)
       .map(([n]) => n)
-    expect(detail.ops.map((e: { op: string }) => e.op).sort()).toEqual(callable.sort())
+    // and a DESIGN.md, which the CLI turns into applyTheme (stylepick.md 8.1)
+    expect(detail.ops.map((e: { op: string }) => e.op).sort()).toEqual(
+      [...callable, 'importDesignMd'].sort(),
+    )
     const one = await run(['guide', 'slides', 'setText'])
     expect(one.code).toBe(0)
     expect(one.stdout).toContain(`  setText ${OP_DOCS.setText!.sig}`)
@@ -136,7 +139,18 @@ describe('op catalogs', () => {
     const fp = await run(['guide', '--fingerprint', '--json'])
     expect(fp.code).toBe(0)
     const { fingerprints } = fp.json().detail
-    expect(Object.keys(fingerprints)).toEqual(['slides', 'docs', 'sheets', 'design', 'text', 'music', 'audio', 'image'])
+    expect(Object.keys(fingerprints)).toEqual([
+      'slides',
+      'docs',
+      'sheets',
+      'design',
+      'text',
+      'music',
+      '3d',
+      'svg',
+      'audio',
+      'image',
+    ])
     for (const v of Object.values(fingerprints)) expect(v).toMatch(/^[0-9a-f]{12}$/)
     const typo = await run(['guide', 'sheet', '--fingerprint', '--json'])
     expect(typo.code).toBe(1)
@@ -149,8 +163,19 @@ describe('guides on the command line', () => {
     const { defaultRegistry } = await import('../src/cli')
     const registry = defaultRegistry()
     const guides: string[][] = [
-      ['docs'], ['sheets'], ['slides'], ['design'], ['text'], ['music'], ['audio'],
-      ['slides', 'design'], ['slides', 'spec'], ['design', 'check'], ['design', 'design'],
+      ['docs'],
+      ['sheets'],
+      ['slides'],
+      ['design'],
+      ['text'],
+      ['music'],
+      ['svg'],
+      ['svg', 'bones'],
+      ['audio'],
+      ['slides', 'design'],
+      ['slides', 'spec'],
+      ['design', 'check'],
+      ['design', 'design'],
     ]
     const missing: string[] = []
     for (const guide of guides) {

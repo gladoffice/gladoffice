@@ -1,0 +1,46 @@
+{
+  "name": "@gladoffice/scene3d-core",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "The 3D core on three.js: model readers and writers, the shared view, the scene document and its operations, recipes, rendering (docs/spec/scene3d.md)",
+  "exports": {
+    "./io": "./src/io/index.ts",
+    "./view": "./src/view/index.ts",
+    "./view/rig": "./src/view/rig.ts",
+    "./doc": "./src/doc/index.ts",
+    "./recipe": "./src/recipe/index.ts",
+    "./render": "./src/render/index.ts",
+    "./agent": "./src/agent/index.ts",
+    "./anim": "./src/anim/index.ts",
+    "./mesh": "./src/mesh/index.ts",
+    "./embed": "./src/embed/index.ts",
+    "./embed/draw": "./src/embed/draw.ts",
+    "./embed/live": "./src/embed/live.ts",
+    "./embed/file": "./src/embed/file.ts",
+    "./embed/clip": "./src/embed/clip.ts",
+    "./am3d": "./src/am3d/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/platform": "*",
+    "fast-xml-parser": "^5.3.4",
+    "three": "0.187.0",
+    "three-bvh-csg": "0.0.18",
+    "three-mesh-bvh": "0.9.18"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/three": "0.187.0",
+    "jsdom": "^28.1.0",
+    "meshoptimizer": "1.1.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.7",
+    "vitest": "^4.1.12"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
+}

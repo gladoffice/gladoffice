@@ -236,6 +236,43 @@ const OPENERS = {
     const p = decodeTga(bytes)
     return `${p.width}x${p.height}`
   },
+  // the Beta editors: 3D models (core's reader, as the 3D editor and viewer open them)
+  async model3d(bytes, name) {
+    await dom()
+    const { SceneDoc } = await import('../../packages/scene3d-core/src/doc/index')
+    const doc = await SceneDoc.open(bytes, name)
+    const nodes = doc.describe().length
+    doc.dispose()
+    return `${nodes} nodes`
+  },
+  // the SVG editor's import: SVG, Lottie JSON, dotLottie
+  async svg(bytes) {
+    await dom()
+    const { importSvg } = await import('../../apps/svg/src/io/svg-import')
+    const { project } = importSvg(new TextDecoder().decode(bytes))
+    return `${project.layers?.length ?? 0} layers`
+  },
+  async lottie(bytes, name) {
+    await dom()
+    const { importLottie } = await import('../../apps/svg/src/io/lottie-import')
+    const json = name.endsWith('.lottie')
+      ? (await import('../../apps/svg/src/dotlottie')).dotLottieAnimation(bytes)
+      : JSON.parse(new TextDecoder().decode(bytes))
+    const { project } = importLottie(json)
+    return `${project.layers?.length ?? 0} layers`
+  },
+  // the Video kind's HyperFrames import: the composition read and cleaned (the measuring
+  // frame needs a browser)
+  async hyperframes(bytes) {
+    await dom()
+    const { compositionFiles } = await import('../../packages/artboard/src/export/hyperframes/read')
+    const { cleanComposition } =
+      await import('../../packages/artboard/src/export/hyperframes/import')
+    const found = compositionFiles(bytes)
+    if (!found) throw new Error('no composition')
+    const clean = cleanComposition(found.html, found.files)
+    return `${clean.html.length} chars, ${found.files.size} files`
+  },
   async raw(bytes) {
     const { rawPreview } = await import('../../packages/picture-editor/src/formats/raw-preview')
     const preview = rawPreview(bytes)

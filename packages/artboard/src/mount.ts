@@ -27,7 +27,8 @@ import { fillDeco } from './utils/deco'
 import type { SemanticRequest } from './export/semantic'
 import { setLang, t } from './i18n'
 import { editor } from './store/editorStore.svelte'
-import type { ArtboardDocument, DocKind } from './types'
+import type { ArtboardDocument, AudioClip, DocKind } from './types'
+import { templateApplied, templateMusic } from './utils/template-sound'
 import { createDocument, docFromTemplate, UNTITLED_DESIGN } from './utils/factory'
 import { pageHeight } from './utils/pages'
 import { resolveKind } from './export/html/kind'
@@ -36,6 +37,9 @@ import { createLazyArtboardAgentSurface } from './agent/lazy'
 import { showConversionProgress, type ConversionProgress } from './pptx/conversionProgress'
 import { watchSound } from './media/audible'
 import { linkHost } from './media/link-host'
+import { model3dHost } from './model3d/host'
+// the 3D model library for the island's host context, loaded on use (model3d/host.ts)
+export { pickFromLibrary } from './model3d/host'
 import { ensureDocumentFonts } from './fonts/loader'
 import { loadTextFonts } from './keep/measure'
 
@@ -71,6 +75,17 @@ const pptxType = (name: string) => PPTX_TYPES[name.split('.').pop()!.toLowerCase
  */
 const legacyPresentation = (file: OfficeFile) =>
   /\.(ppt|odp|key)$/i.exec(file.name)?.[1]!.toLowerCase() as 'ppt' | 'odp' | 'key' | undefined
+
+/**
+ * Visio and Publisher, which open as a new design through the office converter
+ * (docs/spec/viewers.md, More formats): the drawing comes back as a presentation
+ */
+type DrawingFormat = 'vsdx' | 'vsd' | 'pub'
+const drawingFormat = (file: OfficeFile) =>
+  /\.(vsdx|vsd|pub)$/i.exec(file.name)?.[1]!.toLowerCase() as DrawingFormat | undefined
+
+/** the product a converted file came from, named in the shell's import strip (editors.md) */
+const SOURCE_PRODUCT = { key: 'Keynote', vsdx: 'Visio', vsd: 'Visio', pub: 'Publisher' } as const
 
 /** The office converter cannot run here: not deployed, or the page is not isolated. */
 export class ConverterUnavailable extends Error {
@@ -115,7 +130,7 @@ export interface ArtboardEditorContext extends EditorContext {
    */
   convertToPptx?: (
     bytes: Uint8Array,
-    from: 'ppt' | 'odp' | 'key',
+    from: 'ppt' | 'odp' | 'key' | DrawingFormat,
     options: { signal?: AbortSignal; onProgress?: ConversionProgress['update'] },
   ) => Promise<Uint8Array>
   /** whether the office converter can write `to` here (the island asks it) */
@@ -145,6 +160,12 @@ export interface ArtboardEditorContext extends EditorContext {
    * Its images are copied into the document, so the saved file is self-contained.
    */
   template?: string
+  /**
+   * the 3D editor's model library browser, loaded by the host on use (docs/spec/scene3d-embed.md,
+   * Insert and properties): the model the user picked, or null; "From the model library" is
+   * hidden without it
+   */
+  pickLibraryModel?: () => Promise<{ name: string; bytes: Uint8Array } | null>
   /** When `file` and `template` are absent: size, name and kind of the blank design */
   /** a new blank's size, name and kind, and the style it starts in (editors.md, Start blank in a style) */
   blank?: { width: number; height: number; name?: string; kind?: DocKind; style?: string }
@@ -201,8 +222,12 @@ async function openDocument(
   pptx?: PptxImport
   file?: OfficeFile
   convertible: ConvertedFormat[]
+  /** a video template's library music, rendered once the editor is up */
+  music?: AudioClip[]
 }> {
   let file = context.file
+  const drawing = file && drawingFormat(file)
+  if (file && drawing) return openDrawing(context, container, language, file, drawing)
   const legacy = file && legacyPresentation(file)
   // the formats Save as type lists besides .pptx, asked while the deck opens
   const probing = file && (legacy || isPptx(file)) ? writableFormats(context) : undefined
@@ -227,18 +252,71 @@ async function openDocument(
     if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
     const name = file.name.replace(/\.\w+$/, '')
     const [pptx, convertible] = await Promise.all([
-      context.fromPptx(file.bytes, name).catch((error: unknown) => {
-        if (!(error instanceof Error && error.name === 'PartTooLargeError')) throw error
-        const { limit } = error as Error & { limit: number }
-        throw new Error(t(PART_TOO_LARGE, { limit: limit / 1024 / 1024 }), { cause: error })
-      }),
+      context.fromPptx(file.bytes, name).catch(partTooLarge),
       probing ?? Promise.resolve([]),
     ])
-    context.onImportReport?.(pptx.report)
+    context.onImportReport?.(
+      legacy === 'key' ? { ...pptx.report, source: SOURCE_PRODUCT.key } : pptx.report,
+    )
     return { doc: pptx.doc, pptx, file, convertible }
   }
-  return { doc: await openDesign(context), convertible: [] }
+  if (file && isCompositionFile(file)) {
+    // a HyperFrames composition the shell routed here as a new video (video.md, 5, Import):
+    // the import loads only now, in the editor, so none of it reaches another first open
+    const { importHyperFrames } = await import('./export/hyperframes/import')
+    const source = Object.assign(new Blob([file.bytes as BlobPart]), {
+      name: file.name.replace(/\.glad$/i, file.mimeType === ZIP_MIME ? '.zip' : '.html'),
+    })
+    const { doc, notes } = await importHyperFrames(source)
+    context.onCompositionNotes?.(notes)
+    return { doc, convertible: [] }
+  }
+  return { ...(await openDesign(context)), convertible: [] }
 }
+
+/** a part over the limit, said in the interface language */
+function partTooLarge(error: unknown): never {
+  if (!(error instanceof Error && error.name === 'PartTooLargeError')) throw error
+  const { limit } = error as Error & { limit: number }
+  throw new Error(t(PART_TOO_LARGE, { limit: limit / 1024 / 1024 }), { cause: error })
+}
+
+/**
+ * A Visio drawing or Publisher file as a new design (docs/spec/viewers.md, More formats):
+ * the converter turns it into a presentation, one slide per page at the slide size, which
+ * opens as a design, never a deck, and saves as a new .glad (the original stays).
+ */
+async function openDrawing(
+  context: ArtboardEditorContext,
+  container: HTMLElement,
+  language: Promise<void>,
+  file: OfficeFile,
+  format: DrawingFormat,
+): Promise<{ doc: ArtboardDocument; file: OfficeFile; convertible: ConvertedFormat[] }> {
+  await language
+  const bytes = await convertPresentation(context, container, file.bytes, format)
+  if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
+  const name = file.name.replace(/\.\w+$/, '')
+  const { doc, report } = await context.fromPptx(bytes, name).catch(partTooLarge)
+  context.onImportReport?.({ ...report, source: SOURCE_PRODUCT[format] })
+  doc.kind = 'design'
+  return {
+    doc,
+    file: {
+      id: crypto.randomUUID(),
+      name: gladofficeFileName(name),
+      bytes: new Uint8Array(),
+      mimeType: GLADOFFICE_MIME,
+      lastModified: Date.now(),
+    },
+    convertible: [],
+  }
+}
+
+const ZIP_MIME = 'application/zip'
+/** the shell gives a composition a `.glad` name and its own type: HTML or a zip */
+const isCompositionFile = (file: OfficeFile) =>
+  file.mimeType === 'text/html' || file.mimeType === ZIP_MIME
 
 /** The converted formats the converter can write here, asked once, at most PROBE_MS. */
 async function writableFormats(context: ArtboardEditorContext): Promise<ConvertedFormat[]> {
@@ -281,7 +359,7 @@ async function convertPresentation(
   context: ArtboardEditorContext,
   container: HTMLElement,
   bytes: Uint8Array,
-  from: 'ppt' | 'odp' | 'key',
+  from: 'ppt' | 'odp' | 'key' | DrawingFormat,
 ): Promise<Uint8Array> {
   if (!context.convertToPptx) throw new Error(t(CONVERTER_UNAVAILABLE))
   const operation = new AbortController()
@@ -304,12 +382,14 @@ async function convertPresentation(
   }
 }
 
-async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocument> {
+async function openDesign(
+  context: ArtboardEditorContext,
+): Promise<{ doc: ArtboardDocument; music?: AudioClip[] }> {
   if (context.file) {
     const doc = parseGladOfficeFile(new TextDecoder().decode(context.file.bytes))
     // a file saved before decoration kinds existed gets the sure ones
     fillDeco(doc)
-    return doc
+    return { doc }
   }
   if (context.template) {
     if (!context.templates) throw new Error('A template id needs a template library')
@@ -318,7 +398,11 @@ async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocum
       context.template,
       context.templateLang ?? context.lang,
     )
-    return docFromTemplate(await inlineTemplateImages(template, fetch, missingPictures))
+    // a video template's library music is rendered once the editor is up (video.md, 1)
+    return {
+      doc: docFromTemplate(await inlineTemplateImages(template, fetch, missingPictures)),
+      music: templateMusic(template),
+    }
   }
   const blank = context.blank ?? DEFAULT_BLANK
   const doc = createDocument(blank)
@@ -335,9 +419,9 @@ async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocum
   if (blank.style && context.design?.startBlank) {
     // a style that cannot be applied leaves the plain blank
     const styled = await context.design.startBlank(doc, blank.style).catch(() => undefined)
-    if (styled) return styled.doc
+    if (styled) return { doc: styled.doc }
   }
-  return doc
+  return { doc }
 }
 
 /**
@@ -350,7 +434,7 @@ export async function mountEditor(
 ): Promise<ArtboardEditorHandle> {
   setTheme(context.theme ?? 'light')
   const language = setLang(context.lang)
-  const [{ doc, pptx: source, file: opened, convertible }] = await Promise.all([
+  const [{ doc, pptx: source, file: opened, convertible, music }] = await Promise.all([
     openDocument(context, container, language),
     language,
   ])
@@ -434,6 +518,7 @@ export async function mountEditor(
   editor.setStylePicker(context.stylePicker ?? null)
   editor.setPictureLibrary(context.templates?.pictures ?? null)
   linkHost.openLinked = context.openLinked
+  model3dHost.pickLibraryModel = context.pickLibraryModel
   const app = mount(Editor, { target: container, props: { doc, config } })
   flushSync()
   // a template, a style or a converted deck is content no file holds yet (shell.md, Quick access)
@@ -443,6 +528,11 @@ export async function mountEditor(
   const stopSound = watchSound(container, (playing) => context.onPlaying?.(playing))
   // compare later saves with the deck as the store holds it, not as the import made it
   source?.loaded(plain(editor.doc))
+  // a template's library music joins the document as the template made it (video.md, 1)
+  if (music?.length) {
+    const apply = { token: templateApplied(), base: editor.doc }
+    void import('./components/video/template-music').then((m) => m.addTemplateMusic(music, apply))
+  }
 
   // the shared agent surface, for a shell-minted mount session (docs/spec/agent-editors.md)
   const agent = context.agentSessionId
@@ -463,6 +553,7 @@ export async function mountEditor(
     editor.setDesignService(null)
     editor.setStylePicker(null)
     linkHost.openLinked = undefined
+    model3dHost.pickLibraryModel = undefined
     container.replaceChildren()
   }
   const entry = { dispose }

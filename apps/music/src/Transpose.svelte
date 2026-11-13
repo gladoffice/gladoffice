@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { Params } from '@gladoffice/i18n'
-  import { fitOverlay } from './overlay'
+  import { fitOverlay, showPopover } from './overlay'
   import { translate, type MusicKey, type MusicStrings } from './strings'
 
   /** Transpose (docs/spec/music.md, Transpose): the whole song or the selection, by an interval. */
@@ -27,18 +27,16 @@
   const name = (n: number) => t(`interval${Math.abs(n)}` as MusicKey)
 </script>
 
+<!-- an auto popover: Escape and a press outside close it (docs/spec/quality.md, Web platform) -->
 <div
   class="music-popover music-transpose"
+  popover="auto"
   role="dialog"
   aria-label={t('transpose')}
   tabindex="-1"
+  use:showPopover
   use:fitOverlay={at}
-  onkeydown={(event) => {
-    if (event.key === 'Escape') {
-      event.stopPropagation()
-      onClose()
-    }
-  }}
+  ontoggle={(event) => event.newState === 'closed' && onClose()}
 >
   <fieldset>
     <legend>{t('transpose')}</legend>

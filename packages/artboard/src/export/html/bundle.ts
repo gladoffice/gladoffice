@@ -17,7 +17,7 @@ import { collectFonts, embeddedFontCss, type ExportFonts } from '../../fonts/emb
 import type { ArtboardDocument, CanvasElement, ColorScheme, DocKind, Page } from '../../types'
 import { overrideAt } from '../../layout/breakpoints'
 import { fillToCss } from '../../utils/fills'
-import { pageHeight } from '../../utils/pages'
+import { forEachElement, pageHeight } from '../../utils/pages'
 import { designPalette } from '../../utils/recolor'
 import { blobToDataUrl } from '../images'
 import { extractAssets, pageSlugs } from './assets'
@@ -350,7 +350,8 @@ export function buildHtmlFiles(
               (kind === 'app' && (exact || !p.autoLayout) ? 'body{flex-wrap:wrap}' : '')
             : css[i]!,
           background: ground,
-          mode: kind,
+          // a video's scenes export as a design's pages (docs/spec/video.md, 1)
+          mode: kind === 'video' ? 'design' : kind,
           width: doc.width,
           height: pageHeight(doc, p),
           markup: formMarkup(markup, p),
@@ -504,13 +505,77 @@ export async function exportHtml(
   const files = await exportHtmlFiles(doc, kind, options)
   if ((options.format ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single')) === 'single') {
     const { singleHtmlFile } = await import('./present')
-    return new Blob([singleHtmlFile(files, htmlPageFiles(doc, kind))], { type: 'text/html' })
+    const html = singleHtmlFile(files, htmlPageFiles(doc, kind))
+    const page = (await withVideoClips(new Map([['index.html', html]]), doc, true)).get(
+      'index.html',
+    ) as string
+    return new Blob([page], { type: 'text/html' })
   }
   const entries: Record<string, Uint8Array> = {}
-  for (const [path, data] of folderHtmlFiles(files))
+  for (const [path, data] of folderHtmlFiles(
+    await withVideoClips(await withLiveModels(files, doc), doc, false),
+  ))
     entries[path] = typeof data === 'string' ? strToU8(data) : data
   const zip = zipSync(entries, { level: 6 })
   return new Blob([zip as BlobPart], { type: 'application/zip' })
+}
+
+/**
+ * The folder's interactive 3D models turn (docs/spec/scene3d-embed.md, Live 3D on exported
+ * websites); the viewer and its exporter load only when there is one.
+ */
+async function withLiveModels(
+  files: Map<string, string | Uint8Array>,
+  doc: ArtboardDocument,
+): Promise<Map<string, string | Uint8Array>> {
+  const { interactiveModels, withModelViewer } = await import('../../model3d/site/export')
+  if (!interactiveModels(doc).length) return files
+  const { viewerScript } = await import('../../model3d/site/asset')
+  return withModelViewer(files, doc, {
+    script: await viewerScript(),
+    label: (lang) => textIn(lang, '3D model'),
+  })
+}
+
+/**
+ * A video's moving 3D models play live on its pages (docs/spec/video.md, 12): the viewer's
+ * script and the GLBs as files of the folder, or inlined into the single file. The clips'
+ * code and the viewer load only when the video has a 3D model.
+ */
+async function withVideoClips(
+  files: Map<string, string | Uint8Array>,
+  doc: ArtboardDocument,
+  single: boolean,
+): Promise<Map<string, string | Uint8Array>> {
+  if (doc.kind !== 'video') return files
+  let any = false
+  for (const page of doc.pages) forEachElement(page, (el) => void (any ||= el.type === 'model3d'))
+  if (!any) return files
+  const { glbFiles, movingClips, withModelClips } = await import('../../model3d/site/clips')
+  const clips = movingClips(doc).flat()
+  if (!clips.length) return files
+  const { viewerScript } = await import('../../model3d/site/asset')
+  const script = await viewerScript()
+  const glbs = single ? null : glbFiles(clips, 'assets')
+  const out = new Map(files)
+  let used = false
+  for (const [path, html] of files) {
+    if (!path.endsWith('.html') || typeof html !== 'string') continue
+    const live = withModelClips(html, clips, {
+      src: (el) => (glbs ? glbs.src(el) : el.src),
+      // in a deck the clock starts with the scene
+      delay: (clip) => clip.clock,
+      script: single ? { inline: script } : { src: 'js/model-viewer.js' },
+    })
+    if (!live) continue
+    out.set(path, live)
+    used = true
+  }
+  if (used && glbs) {
+    for (const [path, bytes] of glbs.files) out.set(path, bytes)
+    out.set('js/model-viewer.js', script)
+  }
+  return out
 }
 
 /** External styles and scripts for the downloadable website folder. */

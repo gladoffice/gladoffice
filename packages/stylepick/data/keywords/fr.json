@@ -6775,6 +6775,36 @@
       ],
       "extra": []
     },
+    "liquid-chrome": {
+      "tr": [
+        "chrome liquide",
+        "métal en fusion",
+        "gouttes de mercure",
+        "métal effet miroir",
+        "éclaboussure de chrome",
+        "chrome qui goutte",
+        "métal fluide en 3D",
+        "renflements de tension superficielle",
+        "flaque de métal réfléchissant",
+        "rendu métallique monochrome"
+      ],
+      "extra": []
+    },
+    "liquid-glass": {
+      "tr": [
+        "verre liquide",
+        "réfraction du verre",
+        "distorsion de lentille",
+        "capsules de verre transparent",
+        "reflets spéculaires sur les bords",
+        "bords de verre grossissants",
+        "lentilles en goutte d’eau",
+        "commandes translucides brillantes",
+        "boutons de verre qui se déforment",
+        "design d’interface 2025"
+      ],
+      "extra": []
+    },
     "lit-absurdism": {
       "tr": [
         "théâtre de l’absurde",
@@ -8945,6 +8975,21 @@
         "tressage de feuilles couleur paille",
         "tressage de bandes étroites",
         "vannerie insulaire bordée de coquillages"
+      ],
+      "extra": []
+    },
+    "midcentury-graphic": {
+      "tr": [
+        "design graphique mid-century",
+        "illustration mid-century",
+        "graphisme des années 1950",
+        "formes géométriques plates",
+        "moutarde et bleu canard",
+        "pochettes de disques",
+        "couvertures de livres",
+        "lettrage découpé à la main",
+        "texture au pinceau sec",
+        "modernisme d’après-guerre"
       ],
       "extra": []
     },
@@ -11303,6 +11348,21 @@
       ],
       "extra": []
     },
+    "plush": {
+      "tr": [
+        "peluche",
+        "tissu minky",
+        "fourrure peluche veloutée",
+        "panneaux de tissu cousus",
+        "coutures apparentes",
+        "détails brodés",
+        "appliqués en feutrine",
+        "formes rembourrées et moelleuses",
+        "fourrure d’ours en peluche",
+        "photographie de jouets en peluche"
+      ],
+      "extra": []
+    },
     "pocai": {
       "tr": [
         "couleurs éclaboussées",
@@ -11392,6 +11452,21 @@
         "Henryk Tomaszewski",
         "Jan Lenica",
         "affiche de théâtre polonaise"
+      ],
+      "extra": []
+    },
+    "pop-art": {
+      "tr": [
+        "pop art",
+        "points Ben-Day",
+        "épais contours noirs",
+        "couleurs primaires en aplats",
+        "bulles de bande dessinée",
+        "cases de BD agrandies",
+        "portraits répétés",
+        "variantes colorées en sérigraphie",
+        "Andy Warhol",
+        "Roy Lichtenstein"
       ],
       "extra": []
     },

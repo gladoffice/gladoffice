@@ -446,6 +446,16 @@ describe('workspace control', () => {
     })
   })
 
+  it('document_new creates an SVG drawing, without a template or size', async () => {
+    const { host } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    expect(await bridge.call('document_new', { kind: 'svg' })).toMatchObject({ ok: true })
+    expect(host.create).toHaveBeenLastCalledWith({ kind: 'svg', activate: true })
+    expect(
+      await bridge.call('document_new', { kind: 'svg', width: 800, height: 600 }),
+    ).toMatchObject({ ok: false, code: 'invalid' })
+  })
+
   it("control passes a new document's name and refuses one with folders", async () => {
     const { host } = setup()
     const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
@@ -1016,7 +1026,9 @@ describe('workspace control', () => {
     const control = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
     const prompt = createControlSkill(control, () => true, []).systemPrompt ?? ''
     expect(prompt).toContain('only when the user asked for exactly that')
-    expect(prompt).toMatch(/e-mailing or sharing is not something you can do.*never export a file instead/)
+    expect(prompt).toMatch(
+      /e-mailing or sharing is not something you can do.*never export a file instead/,
+    )
   })
 
   it('the dock skill answers workspace calls as tool results without changes', async () => {

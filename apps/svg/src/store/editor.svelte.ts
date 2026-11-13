@@ -1,0 +1,611 @@
+// SPDX-License-Identifier: Apache-2.0
+import { getContext, setContext } from 'svelte'
+import { boneWorldMatrices, ikBoneIds, poseAt, validIk } from '../bones/pose'
+import type { Pose, PosePatch } from '../bones/types'
+import { displayProjectAt } from '../engine/apply'
+import type { AnchorRef } from '../engine/path-edit'
+import { applyMatrix } from '../model/geometry'
+import type { Matrix } from '../model/geometry'
+import {
+  loadLocale,
+  msg,
+  resolveLocale,
+  translate,
+  type TranslationMessage,
+  type TranslationVars,
+} from '../i18n'
+import { createBlankProject } from '../model/factories'
+import type { Bone, BoneId, NodeId, Project, SceneNode, Vec2 } from '../model/types'
+import { prepareAnimationAwareCommand } from './animation-interceptor'
+import type { Command } from './commands'
+
+/**
+ * The state of one SVG editor tab. `mountEditor` creates one per tab and hands
+ * it to the components through Svelte context; nothing here is module-level, so
+ * two tabs on one page never share a document, a selection or an undo history.
+ */
+
+export type ToolName =
+  'select' | 'node' | 'hand' | 'rect' | 'ellipse' | 'line' | 'polygon' | 'pen' | 'text' | 'bone'
+export type EditorMode = 'design' | 'animate'
+type ToastTone = 'warning' | 'error' | 'info'
+
+/** One anchor of one path: the unit the Node tool selects. */
+export interface AnchorSelection extends AnchorRef {
+  nodeId: NodeId
+}
+
+interface ToastMessage {
+  id: number
+  message: string | TranslationMessage
+  tone: ToastTone
+}
+
+/** What the editor asks of the page it is mounted in. */
+export interface EditorHost {
+  /** Ask the shell to run a file command (Mod+S, Mod+Shift+S, Mod+O). */
+  request(command: 'save' | 'save-as' | 'open'): void
+  /** Save an export where the user picks; false when they closed the dialog. */
+  exportFile(file: { name: string; bytes: Uint8Array; mimeType: string }): Promise<boolean>
+  /** A file the user picks to read (Import Lottie); null when cancelled. */
+  pickFile(accept: string[]): Promise<{ name: string; bytes: Uint8Array } | null>
+  /** Opens a derived, unsaved document in a new tab; absent when the host cannot. */
+  openNew?(file: { name: string; bytes: Uint8Array; mimeType: string }): void
+  /** The document's tab name without the extension; undefined for a new drawing. */
+  documentName?(): string | undefined
+}
+
+const detachedHost: EditorHost = {
+  request: () => undefined,
+  exportFile: async () => false,
+  pickFile: async () => null,
+}
+
+function unique<T>(values: T[]): T[] {
+  return [...new Set(values)]
+}
+
+/** A bone as the canvas overlay draws it at the playhead, in artboard space. */
+export interface DisplayedBone {
+  id: BoneId
+  /** the pivot */
+  origin: Vec2
+  /** `length` along the bone's x axis; the origin for a zero-length bone */
+  tip: Vec2
+  /** the bone's world matrix in the displayed pose */
+  world: Matrix
+  /** the target of an IK constraint */
+  ikTarget: boolean
+  /** a bone of an IK chain (its rotation is solved) */
+  inIk: boolean
+}
+
+/**
+ * Bone values shown at the playhead that are not written anywhere (Animate mode with
+ * auto-key off). It shows only until the next seek or document change.
+ */
+interface BonePreview {
+  seek: number
+  project: Project
+  patch: PosePatch
+}
+
+interface HistoryEntry {
+  command: Command
+  before: Project
+  after: Project
+  undoProject: Project
+  /** Revision this entry leads to, and the one undoing it returns to. */
+  revision: number
+  previousRevision: number
+}
+
+class DocumentState {
+  readonly #editor: Editor
+  project = $state.raw<Project>(createBlankProject())
+  commandRevision = $state(0)
+  /** Identifies the current position in the history, not how far it travelled. */
+  historyRevision = $state(0)
+  /** The `historyRevision` that was last written to disk. */
+  savedRevision = $state(0)
+  #undoStack = $state.raw<HistoryEntry[]>([])
+  #redoStack = $state.raw<HistoryEntry[]>([])
+  #revisionSequence = 0
+  #reportedDirty = false
+  /** Told whenever the dirty flag flips. */
+  onDirty: ((dirty: boolean) => void) | null = null
+
+  constructor(editor: Editor, project?: Project) {
+    this.#editor = editor
+    if (project) this.project = project
+  }
+
+  #notify(): void {
+    const dirty = this.isDirty()
+    if (dirty === this.#reportedDirty) return
+    this.#reportedDirty = dirty
+    this.onDirty?.(dirty)
+  }
+
+  execute(command: Command): void {
+    const before = this.project
+    const effectiveCommand = prepareAnimationAwareCommand(
+      command,
+      before,
+      this.#editor.playback.currentTime,
+      this.#editor.timeline.autoKey,
+    )
+    const after = effectiveCommand.apply(before)
+    if (after === before) {
+      if (effectiveCommand.bonePreview) this.#editor.previewBones(effectiveCommand.bonePreview)
+      return
+    }
+
+    const undoProject = effectiveCommand.invert(before)
+    const previous = this.#undoStack.at(-1)
+    const revision = ++this.#revisionSequence
+    if (effectiveCommand.mergeKey && previous?.command.mergeKey === effectiveCommand.mergeKey) {
+      this.#undoStack = [
+        ...this.#undoStack.slice(0, -1),
+        {
+          command: effectiveCommand,
+          before: previous.before,
+          after,
+          undoProject: previous.undoProject,
+          revision,
+          previousRevision: previous.previousRevision,
+        },
+      ]
+    } else {
+      this.#undoStack = [
+        ...this.#undoStack,
+        {
+          command: effectiveCommand,
+          before,
+          after,
+          undoProject,
+          revision,
+          previousRevision: this.historyRevision,
+        },
+      ]
+    }
+    this.#redoStack = []
+    this.project = after
+    this.commandRevision += 1
+    this.historyRevision = revision
+    if (effectiveCommand.bonePreview) this.#editor.previewBones(effectiveCommand.bonePreview)
+    this.#notify()
+  }
+
+  undo(): void {
+    const entry = this.#undoStack.at(-1)
+    if (!entry) return
+    this.#undoStack = this.#undoStack.slice(0, -1)
+    this.#redoStack = [...this.#redoStack, entry]
+    this.project = entry.undoProject
+    this.historyRevision = entry.previousRevision
+    this.#notify()
+  }
+
+  redo(): void {
+    const entry = this.#redoStack.at(-1)
+    if (!entry) return
+    this.#redoStack = this.#redoStack.slice(0, -1)
+    this.#undoStack = [...this.#undoStack, entry]
+    this.project = entry.after
+    this.historyRevision = entry.revision
+    this.#notify()
+  }
+
+  canUndo(): boolean {
+    return this.#undoStack.length > 0
+  }
+
+  canRedo(): boolean {
+    return this.#redoStack.length > 0
+  }
+
+  isDirty(): boolean {
+    return this.historyRevision !== this.savedRevision
+  }
+
+  /** The given revision (by default the current one) is what is on disk now. */
+  markSaved(revision = this.historyRevision): void {
+    this.savedRevision = revision
+    this.#notify()
+  }
+
+  replaceProject(project: Project, resetHistory: boolean): void {
+    const revision = ++this.#revisionSequence
+    this.project = project
+    this.historyRevision = revision
+    if (resetHistory) {
+      // A freshly loaded document starts clean.
+      this.#undoStack = []
+      this.#redoStack = []
+      this.savedRevision = revision
+    }
+    this.#notify()
+  }
+}
+
+/** Layers, or one bone: selecting either clears the other. */
+class SelectionState {
+  selectedIds = $state.raw<NodeId[]>([])
+  selectedBoneId = $state<BoneId | null>(null)
+
+  select(ids: NodeId[], additive = false): void {
+    this.selectedIds = unique(additive ? [...this.selectedIds, ...ids] : ids)
+    if (this.selectedBoneId !== null) this.selectedBoneId = null
+  }
+
+  selectBone(id: BoneId | null): void {
+    this.selectedBoneId = id
+    if (id !== null && this.selectedIds.length > 0) this.selectedIds = []
+  }
+
+  clear(): void {
+    this.selectedIds = []
+    this.selectedBoneId = null
+  }
+}
+
+/**
+ * Which half of the editor is on screen. This is UI state: it never reaches the
+ * project file, and the state never infers it — the action that loads a
+ * document decides (see `defaultModeForProject`).
+ */
+class ModeState {
+  mode = $state<EditorMode>('animate')
+
+  setMode(mode: EditorMode): void {
+    this.mode = mode
+  }
+}
+
+class PlaybackState {
+  currentTime = $state(0)
+  playing = $state(false)
+  loop = $state(false)
+
+  play(): void {
+    this.playing = true
+  }
+
+  pause(): void {
+    this.playing = false
+  }
+
+  /** Counts seeks, so a pose preview knows when the playhead moved (even back again). */
+  seeks = $state(0)
+
+  seek(time: number): void {
+    this.currentTime = Number.isFinite(time) ? Math.max(0, time) : 0
+    this.seeks += 1
+  }
+
+  setLoop(loop: boolean): void {
+    this.loop = loop
+  }
+}
+
+class TimelineState {
+  /** Animate records by default (docs/spec/svg-editor.md, Editing and animation). */
+  autoKey = $state(true)
+  /** The "pose is not saved" toast was shown since auto-key last changed. */
+  poseNoticeShown = false
+  /** A height the user dragged the timeline to, in px; null sizes it to its rows. */
+  height = $state<number | null>(null)
+  selectedKeyframeIds = $state.raw<string[]>([])
+  expandedNodeIds = $state.raw<NodeId[]>([])
+
+  setAutoKey(enabled: boolean): void {
+    this.autoKey = enabled
+    this.poseNoticeShown = false
+  }
+
+  setHeight(height: number | null): void {
+    this.height = height
+  }
+
+  selectKeyframes(ids: string[], additive = false): void {
+    this.selectedKeyframeIds = unique(additive ? [...this.selectedKeyframeIds, ...ids] : ids)
+  }
+
+  clearKeyframes(): void {
+    this.selectedKeyframeIds = []
+  }
+
+  toggleNode(nodeId: NodeId): void {
+    this.expandedNodeIds = this.expandedNodeIds.includes(nodeId)
+      ? this.expandedNodeIds.filter((id) => id !== nodeId)
+      : [...this.expandedNodeIds, nodeId]
+  }
+
+  revealNode(nodeId: NodeId): void {
+    if (!this.expandedNodeIds.includes(nodeId))
+      this.expandedNodeIds = [...this.expandedNodeIds, nodeId]
+  }
+
+  /** Bones whose track rows show (docs/spec/svg-bones.md, Editing: Timeline). */
+  expandedBoneIds = $state.raw<BoneId[]>([])
+
+  toggleBone(boneId: BoneId): void {
+    this.expandedBoneIds = this.expandedBoneIds.includes(boneId)
+      ? this.expandedBoneIds.filter((id) => id !== boneId)
+      : [...this.expandedBoneIds, boneId]
+  }
+
+  revealBone(boneId: BoneId): void {
+    if (!this.expandedBoneIds.includes(boneId))
+      this.expandedBoneIds = [...this.expandedBoneIds, boneId]
+  }
+}
+
+/** View options of one tab; never saved in the file. */
+class ViewState {
+  /** View › Show bones: the canvas bone overlay (on by default). */
+  showBones = $state(true)
+
+  setShowBones(show: boolean): void {
+    this.showBones = show
+  }
+
+  /** View › Snap: moves and resizes snap to shapes and the artboard (on by default). */
+  snap = $state(true)
+
+  setSnap(snap: boolean): void {
+    this.snap = snap
+  }
+}
+
+class ToolState {
+  active = $state<ToolName>('select')
+  /** Set by the canvas: drops the last point of a pen or polygon draft; false when there is none. */
+  removeDraftPoint: () => boolean = () => false
+
+  setTool(tool: ToolName): void {
+    this.active = tool
+  }
+}
+
+type FitViewport = () => { zoom: number; panX: number; panY: number } | null
+
+class ViewportState {
+  zoom = $state(1)
+  panX = $state(0)
+  panY = $state(0)
+  /** Set by the canvas, which knows its own size. */
+  fitHandler: FitViewport | null = null
+
+  setViewport(zoom: number, panX: number, panY: number): void {
+    this.zoom = zoom
+    this.panX = panX
+    this.panY = panY
+  }
+
+  /** Zooms about the middle of the canvas, between 10 % and 800 %. */
+  zoomTo(zoom: number): void {
+    const next = Math.min(8, Math.max(0.1, zoom))
+    const ratio = next / (this.zoom || 1)
+    this.setViewport(next, this.panX * ratio, this.panY * ratio)
+  }
+
+  zoomToFit(): void {
+    const fitted = this.fitHandler?.() ?? { zoom: 0.8, panX: 0, panY: 0 }
+    this.setViewport(fitted.zoom, fitted.panX, fitted.panY)
+  }
+}
+
+/**
+ * Transient notifications. Any layer can raise a toast without importing a
+ * component; `components/Toasts` only renders them.
+ */
+class ToastState {
+  messages = $state.raw<ToastMessage[]>([])
+  #sequence = 0
+
+  add(messages: Array<string | TranslationMessage>, tone: ToastTone): void {
+    const additions = messages
+      .filter((message) => typeof message !== 'string' || Boolean(message))
+      .map((message) => ({ id: ++this.#sequence, message, tone }))
+    if (additions.length === 0) return
+    this.messages = [...this.messages, ...additions]
+  }
+
+  dismiss(id: number): void {
+    this.messages = this.messages.filter((message) => message.id !== id)
+  }
+}
+
+function anchorKey(ref: AnchorSelection): string {
+  return `${ref.nodeId}:${ref.subpath}:${ref.index}`
+}
+
+function uniqueAnchors(refs: AnchorSelection[]): AnchorSelection[] {
+  const seen = new Set<string>()
+  return refs.filter((ref) => {
+    const id = anchorKey(ref)
+    if (seen.has(id)) return false
+    seen.add(id)
+    return true
+  })
+}
+
+/**
+ * Anchor selection of the Node tool. It is UI state next to `selection` (which
+ * holds layers): the two never replace each other, and leaving the Node tool
+ * clears this one.
+ */
+class NodeEditState {
+  selected = $state.raw<AnchorSelection[]>([])
+
+  select(refs: AnchorSelection[], additive = false): void {
+    this.selected = uniqueAnchors(additive ? [...this.selected, ...refs] : refs)
+  }
+
+  toggle(ref: AnchorSelection): void {
+    const id = anchorKey(ref)
+    const without = this.selected.filter((candidate) => anchorKey(candidate) !== id)
+    this.selected = without.length === this.selected.length ? [...this.selected, ref] : without
+  }
+
+  clear(): void {
+    if (this.selected.length > 0) this.selected = []
+  }
+}
+
+/** Layers copied with Ctrl+C, kept per tab. */
+export interface ClipboardSnapshot {
+  roots: NodeId[]
+  nodes: Record<NodeId, SceneNode>
+  parents: Record<NodeId, NodeId | null>
+}
+
+export class Editor {
+  readonly document: DocumentState
+  readonly selection = new SelectionState()
+  readonly mode = new ModeState()
+  readonly playback = new PlaybackState()
+  readonly timeline = new TimelineState()
+  readonly tool = new ToolState()
+  readonly viewport = new ViewportState()
+  readonly view = new ViewState()
+  readonly toasts = new ToastState()
+  readonly nodeEdit = new NodeEditState()
+  readonly host: EditorHost
+  /** Where this tab's keyboard shortcuts listen: its own container, never the window. */
+  readonly keyTarget: EventTarget
+  /** The language shown, an @gladoffice/i18n code; it changes once its dictionary is loaded. */
+  lang = $state('en')
+  /** The dictionary it reads. */
+  readonly locale: string = $derived(resolveLocale(this.lang))
+  /** The language last asked for: a slower fetch never overrides a later switch. */
+  private requestedLang = 'en'
+  theme = $state<'light' | 'dark'>('light')
+  clipboard: ClipboardSnapshot | null = null
+  pasteCount = 0
+
+  constructor(options: { project?: Project; host?: EditorHost; keyTarget?: EventTarget } = {}) {
+    this.document = new DocumentState(this, options.project)
+    this.host = options.host ?? detachedHost
+    this.keyTarget = options.keyTarget ?? new EventTarget()
+  }
+
+  bonePreview = $state.raw<BonePreview | null>(null)
+
+  /** The pose preview for the current time and document, if any. */
+  readonly #posePatch: PosePatch | undefined = $derived.by(() => {
+    const preview = this.bonePreview
+    return preview &&
+      preview.seek === this.playback.seeks &&
+      preview.project === this.document.project
+      ? preview.patch
+      : undefined
+  })
+
+  /**
+   * Bone tracks are sampled at the playhead in Animate mode; Design mode shows the setup
+   * pose (svg-bones.md, Editing).
+   */
+  readonly #boneTime: number | null = $derived(
+    this.mode.mode === 'design' ? null : this.playback.currentTime,
+  )
+
+  /**
+   * The document as it looks at the playhead: every animated property sampled and the bone
+   * matrices folded into the attached parts (`displayProjectAt`, shared with the exports).
+   */
+  readonly displayProject: Project = $derived.by(() =>
+    displayProjectAt(this.document.project, this.playback.currentTime, this.#posePatch, {
+      setupPose: this.#boneTime === null,
+    }),
+  )
+
+  /** The selected bone, or null. */
+  readonly selectedBone: Bone | null = $derived.by(() => {
+    const id = this.selection.selectedBoneId
+    return (id !== null && this.document.project.bones?.[id]) || null
+  })
+
+  /** Every bone's local values as shown (pose preview and IK included). */
+  readonly displayedPose: Pose = $derived.by(() => {
+    const project = this.document.project
+    return project.bones ? poseAt(project, this.#boneTime, this.#posePatch) : {}
+  })
+
+  /** Every bone in the displayed pose at the playhead, parents first. */
+  readonly displayedBones: DisplayedBone[] = $derived.by(() => {
+    const project = this.document.project
+    if (!project.bones) return []
+    const world = boneWorldMatrices(project, this.displayedPose)
+    const targets = new Set(validIk(project).map((constraint) => constraint.targetId))
+    const driven = ikBoneIds(project)
+    return [...world].map(([id, matrix]) => ({
+      id,
+      origin: { x: matrix.e, y: matrix.f },
+      tip: applyMatrix(matrix, { x: project.bones![id].length, y: 0 }),
+      world: matrix,
+      ikTarget: targets.has(id),
+      inIk: driven.has(id),
+    }))
+  })
+
+  /**
+   * Shows bone values at the playhead without writing them; merged with a live preview.
+   * The first preview after auto-key changed says the pose is not saved.
+   */
+  previewBones(patch: PosePatch): void {
+    const merged: PosePatch = { ...this.#posePatch }
+    for (const [id, values] of Object.entries(patch)) merged[id] = { ...merged[id], ...values }
+    this.bonePreview = { seek: this.playback.seeks, project: this.document.project, patch: merged }
+    if (!this.timeline.poseNoticeShown) {
+      this.timeline.poseNoticeShown = true
+      this.showToast(msg('bones.poseNotSaved'), 'warning')
+    }
+  }
+
+  /**
+   * Switches the interface language live. The dictionary is fetched first, so the
+   * editor never shows two languages; a failed fetch keeps the current one.
+   */
+  async setLang(lang: string): Promise<void> {
+    this.requestedLang = lang
+    try {
+      await loadLocale(lang)
+    } catch {
+      return
+    }
+    if (this.requestedLang === lang) this.lang = lang
+  }
+
+  t = (key: string, vars: TranslationVars = {}): string => translate(this.locale, key, vars)
+
+  translateMessage = (message: TranslationMessage): string => this.t(message.key, message.vars)
+
+  showToasts(messages: Array<string | TranslationMessage>, tone: ToastTone = 'warning'): void {
+    this.toasts.add(messages, tone)
+  }
+
+  showToast(message: string | TranslationMessage, tone: ToastTone = 'info'): void {
+    this.toasts.add([message], tone)
+  }
+}
+
+const EDITOR_KEY = Symbol('gladoffice-svg')
+
+/** The context map that hands an editor to a component tree (`mount`, `render`). */
+export function editorContext(editor: Editor): Map<unknown, unknown> {
+  return new Map([[EDITOR_KEY, editor]])
+}
+
+export function setEditor(editor: Editor): void {
+  setContext(EDITOR_KEY, editor)
+}
+
+/** The editor of the tab this component belongs to. */
+export function getEditor(): Editor {
+  const editor = getContext<Editor | undefined>(EDITOR_KEY)
+  if (!editor) throw new Error('No SVG editor in this component tree.')
+  return editor
+}

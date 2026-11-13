@@ -30,8 +30,9 @@ import {
   catalogCategories,
 } from '../../../artboard/src/gallery/catalogSearch'
 import type { TemplateCatalog } from '../../../artboard/src/components/config'
-import type { ArtboardDocument } from '../../../artboard/src/types'
-import { docKindFor } from '../../../artboard/src/utils/pages'
+import type { ArtboardDocument, AudioClip } from '../../../artboard/src/types'
+import { templateMusicFor } from '../../../artboard/src/utils/template-sound'
+import { categoryOfKind, docKindFor, kindFamily } from '../../../artboard/src/utils/pages'
 import {
   holdsContent,
   keepInTemplate,
@@ -95,7 +96,7 @@ export async function searchTemplates(
 ): Promise<{ hits: TemplateHit[]; hint?: string }> {
   const catalog = library()
   const scope = catalogCategories(catalog).filter(
-    (c) => (!q.category || c === q.category) && (!q.kind || docKindFor(c) === q.kind),
+    (c) => (!q.category || c === q.category) && (!q.kind || categoryOfKind(c, q.kind)),
   )
   const index = await loadCatalog(catalog, scope)
   const ranked = q.query ? await searchCatalog(catalog, q.query, 'en', scope) : null
@@ -122,12 +123,14 @@ export function applyTemplateTo(
   doc: ArtboardDocument,
   template: LoadedTemplate,
   sample: boolean,
-): { doc: ArtboardDocument; detail: Record<string, unknown> } {
+): { doc: ArtboardDocument; detail: Record<string, unknown>; music?: AudioClip[] } {
   const t = inlined(template)
   if (sample || !hasContent(doc)) {
     const next = structuredClone(doc)
+    // a video's library music from the template, still to be rendered (docs/spec/video.md, 1)
+    const music = templateMusicFor(next, template)
     takeTemplate(next, t)
-    return { doc: next, detail: { keptContent: false, pages: next.pages.length } }
+    return { doc: next, detail: { keptContent: false, pages: next.pages.length }, music }
   }
   if (!keepsContent(doc, template.category))
     throw new CliError(
@@ -179,7 +182,8 @@ export function writeContentTo(
       undefined,
       { reason: 'missing_argument' },
     )
-  if (template && docKindFor(template.category) !== kind)
+  // a video takes a design's templates and a design a video's (docs/spec/video.md, 1)
+  if (template && kindFamily(docKindFor(template.category)) !== kindFamily(kind))
     throw new CliError(
       EXIT.usage,
       `"${template.id}" is not a template of the file's kind (${kind})`,

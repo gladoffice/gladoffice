@@ -20,7 +20,7 @@ import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
 import { precomputedCjkRegex } from './config/cjk-regex'
 import { headersForPath, missingFile, staticHeadersFile } from './config/static-headers'
 import { ttReportCollector } from './config/tt-report'
-import { musicLibraryOut, writeMusicLibrary } from './config/music-library'
+import { musicLibraryOut, writeMusicLibrary, writeSvgSamples } from './config/music-library'
 import {
   allowSiteFetch,
   allowTemplateImages,
@@ -41,6 +41,7 @@ import { localSites } from './config/local-sites'
 import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 import { siteMeta } from './config/site-meta'
 import { assertPackedFiles, sparseBuild } from './config/packed-files'
+import { scene3dChunk } from './config/scene3d-chunks'
 import { trimPreloads } from './config/preload-deps'
 import { sharedHelpers, uiShapes } from './config/shared-helpers'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
@@ -81,16 +82,23 @@ function sharedLibraryChunk(id: string): string | undefined {
   if (uiShapes.test(path)) return 'shapes'
   // the File menu, the quick-access group beside it with its icons and the icon component
   // they draw with: every editor's opening loads them all, so one request instead of several
-  return fileMenuParts.test(path) ? 'FileMenu' : undefined
+  if (fileMenuParts.test(path)) return 'FileMenu'
+  // the artboard's export fonts and the list markers they read: Design's and Slides' first
+  // open loads them, and the SVG editor's SVG export too, from outside the artboard; one
+  // chunk instead of two split off the artboard's
+  if (exportFonts.test(path)) return 'export-fonts'
+  // three.js (config/scene3d-chunks.ts)
+  return scene3dChunk(path)
 }
 const svelteRuntime =
-  /\/node_modules\/(?:svelte\/src\/(?:internal\/(?:client|shared)\/|internal\/flags\/index\.js|attachments\/|store\/|legacy\/legacy-client\.js|reactivity\/create-subscriber\.js|(?:constants|utils|escaping|index-client)\.js)|esm-env\/|clsx\/)/
+  /\/node_modules\/(?:svelte\/src\/(?:internal\/(?:client|shared)\/|internal\/flags\/index\.js|attachments\/|store\/|legacy\/legacy-client\.js|reactivity\/(?:create-subscriber|media-query|reactive-value)\.js|(?:constants|utils|escaping|index-client)\.js)|esm-env\/|clsx\/)/
 const preloadHelper = '\0vite/preload-helper.js'
 const reactCore =
   /\/node_modules\/react\/(?:index|jsx-runtime|cjs\/react(?:-jsx-runtime)?\.production)\.js/
 const shellLanguage = /\/packages\/i18n\/src\/(?:index|key-names)\.ts$/
 const offThread =
   /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/timed-worker\.ts$|\/node_modules\/w3c-keyname\//
+const exportFonts = /\/packages\/artboard\/src\/(?:fonts\/embed|text\/list)\.ts$/
 const fileMenuParts =
   /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|svelte\/Icon\.svelte|strings-file-menu\.ts|file-menu\.css)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/
 // The template site, built beside dist (docs/spec/architecture.md, Templates).
@@ -121,6 +129,14 @@ const musicLibrary = resolve(repoRoot, 'packages/music-library/library')
 const musicUrl = process.env.GLADOFFICE_MUSIC_URL
   ? templateSiteBase(process.env.GLADOFFICE_MUSIC_URL)
   : undefined
+// the model library's GLBs and thumbnails, copied the same way into the template files'
+// models/ folder (docs/spec/scene3d.md, Model library); absent until fetched
+const modelLibrary = resolve(repoRoot, 'packages/model-library/files')
+const writeModelLibrary = (outDir: string) =>
+  existsSync(modelLibrary) ? writeMusicLibrary(modelLibrary, outDir) : 0
+// the SVG editor's sample files, copied the same way into the template files' svg/ folder
+// (docs/spec/svg-editor.md, Samples)
+const svgSamples = resolve(repoRoot, 'apps/svg/samples/files')
 // The font site, built beside dist (docs/spec/architecture.md, Fonts site); without it a
 // build serves the font files from dist/fonts/, and dev servers read the package's own.
 const fontSiteDir = resolve(repoRoot, 'dist-font')
@@ -142,7 +158,9 @@ const editorSources: Record<string, string> = {
   code: '/apps/code/src/index.ts',
   music: '/apps/music/src/index.ts',
   picture: '/packages/picture-editor/src/shell.svelte.ts',
+  svg: '/apps/svg/src/index.ts',
   audio: '/apps/audio/src/index.ts',
+  scene3d: '/apps/scene3d/src/index.ts',
   // the viewers (docs/spec/viewers.md, Kinds)
   ebook: '/packages/ebook/src/index.ts',
   archive: '/packages/viewer-archive/src/index.ts',
@@ -152,6 +170,8 @@ const editorSources: Record<string, string> = {
   notebook: '/packages/viewer-notebook/src/index.ts',
   video: '/packages/viewer-video/src/index.ts',
   model: '/packages/viewer-model/src/index.ts',
+  paged: '/packages/viewer-paged/src/index.ts',
+  cad: '/packages/viewer-cad/src/index.ts',
   hex: '/packages/viewer-hex/src/index.ts',
 }
 /**
@@ -348,6 +368,28 @@ function mediabunnyWithoutNode(): Plugin {
     },
     load(id) {
       return id === empty ? 'export {}' : null
+    },
+  }
+}
+
+/**
+ * The glTF decoders (docs/spec/scene3d.md, Saving and opening): three's DRACOLoader also
+ * names its default, non-glTF decoder files, which the 3D model code never uses (it sets
+ * DRACO_GLTF_CONFIG); dropping those three references keeps the files out of the build.
+ * The glTF build's files and KTX2Loader's Basis transcoder stay: Vite emits them into
+ * assets/ from three's own `new URL(…, import.meta.url)`.
+ */
+function dracoGltfOnly(): Plugin {
+  const defaults =
+    /new URL\( '\.\.\/libs\/draco\/draco_\w+\.(?:js|wasm)', import\.meta\.url \)\.toString\(\)/g
+  return {
+    name: 'gladoffice-draco-gltf-only',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!/[\\/]three[\\/]examples[\\/]jsm[\\/]loaders[\\/]DRACOLoader\.js$/.test(id)) return null
+      if (code.match(defaults)?.length !== 3)
+        this.error('DRACOLoader no longer names its three default decoder files as expected')
+      return code.replace(defaults, "''")
     },
   }
 }
@@ -698,11 +740,12 @@ function staticOutput(): Plugin {
     async closeBundle() {
       if (!bundleWritten || !initialAssets.length) return
       if (templatesUrl) {
-        // the template site shows pictures only when no picture site serves them
+        // the template site's pictures (when no picture site serves them), the model
+        // library's and the SVG samples' thumbnails, and the samples themselves
         const headers = resolve(outDir, '_headers')
         let main = allowSiteFetch(readFileSync(headers, 'utf8'), templatesUrl)
         if (musicUrl) main = allowSiteFetch(main, musicUrl)
-        if (!imagesUrls) main = allowTemplateImages(main, templatesUrl)
+        main = allowTemplateImages(main, templatesUrl)
         writeFileSync(headers, main)
         const count = writeTemplateSite(resolve(repoRoot, 'packages/templates'), templateSiteDir, {
           pictures: !imagesUrls && !sparse,
@@ -713,8 +756,10 @@ function staticOutput(): Plugin {
           musicLibrary,
           musicLibraryOut(repoRoot, templateSiteDir, musicUrl),
         )
+        const models = writeModelLibrary(resolve(templateSiteDir, 'models'))
+        const samples = writeSvgSamples(svgSamples, resolve(templateSiteDir, 'svg'))
         console.log(
-          `\nTemplate site for ${templatesUrl}: ${count + styles + music} files in ${templateSiteDir}`,
+          `\nTemplate site for ${templatesUrl}: ${count + styles + music + models + samples} files in ${templateSiteDir}`,
         )
       }
       if (imagesUrls) {
@@ -935,8 +980,10 @@ function staticOutput(): Plugin {
           musicLibrary,
           musicLibraryOut(repoRoot, resolve(outDir, ownTemplates), musicUrl),
         )
+        const models = writeModelLibrary(resolve(outDir, ownTemplates, 'models'))
+        const samples = writeSvgSamples(svgSamples, resolve(outDir, ownTemplates, 'svg'))
         console.log(
-          `Templates: ${count + styles} files and the music library's ${music} in ${resolve(outDir, ownTemplates)}`,
+          `Templates: ${count + styles} files, the music library's ${music}, the model library's ${models} and the SVG samples' ${samples} in ${resolve(outDir, ownTemplates)}`,
         )
       }
       // The font files, when there is no font site: written last for the same reasons.
@@ -997,6 +1044,7 @@ export default defineConfig(({ command }) => ({
     ...gladofficePdf(),
     cutoutDevFiles(),
     mediabunnyWithoutNode(),
+    dracoGltfOnly(),
     ownLucideIcons(),
     webBoundary(),
     precomputedCjkRegex(),
@@ -1048,7 +1096,15 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_SITE_LANGS': JSON.stringify(siteLangs()),
   },
   esbuild: { jsx: 'automatic' },
-  optimizeDeps: { include: ['buffer'] },
+  optimizeDeps: {
+    include: ['buffer'],
+    // three's decoder loaders find their files by `new URL(…, import.meta.url)`, which
+    // pre-bundling would point into .vite/deps
+    exclude: [
+      'three/examples/jsm/loaders/DRACOLoader.js',
+      'three/examples/jsm/loaders/KTX2Loader.js',
+    ],
+  },
   worker: {
     format: 'es',
     plugins: () => [pdfResolve(), mediabunnyWithoutNode(), webBoundary(), captureWorkerGraph()],
@@ -1071,7 +1127,7 @@ export default defineConfig(({ command }) => ({
       output: {
         // A library split into dozens of tiny shared chunks costs a request each (docs/spec/
         // quality.md, Budgets: requests per first open): Svelte's client runtime is one
-        // chunk, loaded once by whatever needs it.
+        // chunk, loaded once by whatever needs it; so is three.js.
         manualChunks: sharedLibraryChunk,
         // only the modules named there: a named chunk would otherwise take in everything
         // its modules import (the File menu the shell's i18n and platform code)

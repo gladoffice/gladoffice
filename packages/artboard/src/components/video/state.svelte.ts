@@ -1,0 +1,137 @@
+// SPDX-License-Identifier: Apache-2.0
+// The timeline's view state (docs/spec/video.md, 3): the playhead on the video's clock,
+// playing, the preview stage, zoom, snapping, the panel's fold, the selected clip. None
+// of it is saved in the document; the fold and the zoom are kept in this browser.
+import type { PaneSize } from '../panels/paneSize'
+
+/** the panel's height, transport bar included (Splitter keeps it per document kind); by
+ *  default it shows a scene's one element row, the Captions row and the three audio lanes */
+export const TIMELINE: PaneSize = {
+  name: 'timeline-height',
+  min: 120,
+  max: 640,
+  default: 304,
+  step: 16,
+}
+
+/** px a second of the video takes: the zoom's range and default (half a pixel a second
+ *  shows a 30-minute video in 900 px) */
+const ZOOM_MIN = 0.5
+const ZOOM_MAX = 640
+const ZOOM_DEFAULT = 80
+
+const FOLD_KEY = 'artboard:timeline-collapsed'
+const ZOOM_KEY = 'artboard:timeline-zoom'
+
+function read(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+function write(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    /* private mode or blocked storage: it lasts for this visit */
+  }
+}
+
+const clampZoom = (z: number) =>
+  Number.isFinite(z) ? Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)) : ZOOM_DEFAULT
+
+/** the least the canvas keeps above the timeline, px: a frame still worth editing */
+export const VIDEO_CANVAS_MIN = 240
+
+/** the most the timeline panel (now `panel` px high) may grow above a canvas `canvas` px
+ *  high; no limit before both are measured */
+export const timelineRoom = (canvas: number, panel: number): number =>
+  canvas && panel ? canvas + panel - VIDEO_CANVAS_MIN : Infinity
+
+/** a ruler tick's label: tenths with steps under a second, seconds under a minute, `m:ss`
+ *  from a minute on */
+export function rulerLabel(ms: number, major: number): string {
+  if (ms >= 60_000) {
+    const s = Math.round(ms / 1000)
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+  }
+  return major < 1000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.round(ms / 1000)}s`
+}
+
+/** `m:ss.d`, the transport bar's clock */
+export function clock(ms: number): string {
+  const tenths = Math.max(0, Math.round(ms / 100))
+  const m = Math.floor(tenths / 600)
+  const s = Math.floor((tenths % 600) / 10)
+  return `${m}:${String(s).padStart(2, '0')}.${tenths % 10}`
+}
+
+class TimelineState {
+  /** ms on the video's clock */
+  playhead = $state(0)
+  playing = $state(false)
+  /** playing without sound (a Voice recording plays the video muted from its start) */
+  muted = $state(false)
+  /** the preview stage shows the frame at the playhead over the editing canvas */
+  previewing = $state(false)
+  /** px a second */
+  zoom = $state(clampZoom(Number(read(ZOOM_KEY) ?? ZOOM_DEFAULT)))
+  snap = $state(true)
+  collapsed = $state(read(FOLD_KEY) === '1')
+  height = $state(TIMELINE.default)
+  /** the audio clip selected (its popover, Delete) */
+  clip = $state<string | null>(null)
+  /** the video's length, ms, which playing stops at (the panel keeps it current) */
+  length = $state(0)
+
+  #frame = 0
+  #origin = 0
+
+  setZoom(z: number) {
+    this.zoom = clampZoom(z)
+    write(ZOOM_KEY, String(Math.round(this.zoom * 10) / 10))
+  }
+  toggleCollapsed() {
+    this.collapsed = !this.collapsed
+    write(FOLD_KEY, this.collapsed ? '1' : '0')
+  }
+  /** move the playhead and show that frame */
+  seek(ms: number) {
+    if (this.playing) this.pause()
+    this.playhead = Math.min(this.length, Math.max(0, Math.round(ms)))
+    this.previewing = true
+  }
+  play(opts: { muted?: boolean } = {}) {
+    if (this.playing) return
+    this.muted = !!opts.muted
+    if (this.playhead >= this.length) this.playhead = 0
+    this.previewing = true
+    this.playing = true
+    this.#origin = performance.now() - this.playhead
+    const tick = () => {
+      const at = performance.now() - this.#origin
+      if (at >= this.length) {
+        this.playhead = this.length
+        this.pause()
+        return
+      }
+      this.playhead = at
+      this.#frame = requestAnimationFrame(tick)
+    }
+    this.#frame = requestAnimationFrame(tick)
+  }
+  pause() {
+    if (this.#frame) cancelAnimationFrame(this.#frame)
+    this.#frame = 0
+    this.playing = false
+    this.muted = false
+  }
+  /** back to the editing canvas */
+  stopPreview() {
+    this.pause()
+    this.previewing = false
+  }
+}
+
+export const timeline = new TimelineState()

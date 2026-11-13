@@ -230,10 +230,24 @@ html {
   --kind-picture-accent: #7b1fa2;
   --kind-picture-accent-hover: #6a1b9a;
   --kind-picture-on-accent: #ffffff;
+  --kind-svg: #795548;
+  --kind-svg-accent: #6d4c41;
+  --kind-svg-accent-hover: #5d4037;
+  --kind-svg-on-accent: #ffffff;
   --kind-audio: #0097a7;
   --kind-audio-accent: #007e8a;
   --kind-audio-accent-hover: #006064;
   --kind-audio-on-accent: #ffffff;
+  /* the 3D editor: saturated orange (scene3d.md; to be confirmed by the owner) */
+  --kind-scene3d: #f57c00;
+  --kind-scene3d-accent: #b34a00;
+  --kind-scene3d-accent-hover: #8f3b00;
+  --kind-scene3d-on-accent: #ffffff;
+  /* Video (video.md, 2): proposed 2026-11-12, for the owner to confirm */
+  --kind-movie: #4f52e5;
+  --kind-movie-accent: #4347d9;
+  --kind-movie-accent-hover: #3337b8;
+  --kind-movie-on-accent: #ffffff;
   /* the viewers: soft tiles with a dark glyph (`-ink`) instead of white (viewers,
      owner 2026-11-12) */
   --kind-ebook: #dbb48f;
@@ -281,6 +295,17 @@ html {
   --kind-hex-accent: #c22869;
   --kind-hex-accent-hover: #a01f56;
   --kind-hex-on-accent: #ffffff;
+  /* the DjVu & XPS and CAD drawing viewers (Beta; docs/spec/shell.md, Kind colours) */
+  --kind-paged: #e0ace3;
+  --kind-paged-ink: #471d4c;
+  --kind-paged-accent: #8f5194;
+  --kind-paged-accent-hover: #7a3d7f;
+  --kind-paged-on-accent: #ffffff;
+  --kind-cad: #feaca1;
+  --kind-cad-ink: #5c1d1a;
+  --kind-cad-accent: #a84c43;
+  --kind-cad-accent-hover: #913831;
+  --kind-cad-on-accent: #ffffff;
 
   /* Music feedback on its fixed white score paper. */
   --music-select: rgb(25 113 194 / 22%);
@@ -403,9 +428,18 @@ html {
   --kind-picture-accent: #ce93d8;
   --kind-picture-accent-hover: #e1bee7;
   --kind-picture-on-accent: #18191d;
+  --kind-svg-accent: #bcaaa4;
+  --kind-svg-accent-hover: #d7ccc8;
+  --kind-svg-on-accent: #18191d;
   --kind-audio-accent: #4dd0e1;
   --kind-audio-accent-hover: #80deea;
   --kind-audio-on-accent: #18191d;
+  --kind-scene3d-accent: #ffa94d;
+  --kind-scene3d-accent-hover: #ffc078;
+  --kind-scene3d-on-accent: #18191d;
+  --kind-movie-accent: #9fa5ff;
+  --kind-movie-accent-hover: #b9bdff;
+  --kind-movie-on-accent: #18191d;
   --kind-ebook-accent: #ddb997;
   --kind-ebook-accent-hover: #e7ceb6;
   --kind-ebook-on-accent: #18191d;
@@ -433,6 +467,12 @@ html {
   --kind-hex-accent: #f0b7cf;
   --kind-hex-accent-hover: #f6d3e2;
   --kind-hex-on-accent: #18191d;
+  --kind-paged-accent: #e0ace3;
+  --kind-paged-accent-hover: #efc7f0;
+  --kind-paged-on-accent: #18191d;
+  --kind-cad-accent: #feaca1;
+  --kind-cad-accent-hover: #ffc8bf;
+  --kind-cad-on-accent: #18191d;
   --music-select: rgb(25 113 194 / 28%);
   --music-select-edge: #1864ab;
   --music-cursor: #c2410c;
@@ -536,9 +576,18 @@ html {
     --kind-picture-accent: #ce93d8;
     --kind-picture-accent-hover: #e1bee7;
     --kind-picture-on-accent: #18191d;
+    --kind-svg-accent: #bcaaa4;
+    --kind-svg-accent-hover: #d7ccc8;
+    --kind-svg-on-accent: #18191d;
     --kind-audio-accent: #4dd0e1;
     --kind-audio-accent-hover: #80deea;
     --kind-audio-on-accent: #18191d;
+    --kind-scene3d-accent: #ffa94d;
+    --kind-scene3d-accent-hover: #ffc078;
+    --kind-scene3d-on-accent: #18191d;
+    --kind-movie-accent: #9fa5ff;
+    --kind-movie-accent-hover: #b9bdff;
+    --kind-movie-on-accent: #18191d;
     --kind-ebook-accent: #ddb997;
     --kind-ebook-accent-hover: #e7ceb6;
     --kind-ebook-on-accent: #18191d;
@@ -566,6 +615,12 @@ html {
     --kind-hex-accent: #f0b7cf;
     --kind-hex-accent-hover: #f6d3e2;
     --kind-hex-on-accent: #18191d;
+    --kind-paged-accent: #e0ace3;
+    --kind-paged-accent-hover: #efc7f0;
+    --kind-paged-on-accent: #18191d;
+    --kind-cad-accent: #feaca1;
+    --kind-cad-accent-hover: #ffc8bf;
+    --kind-cad-on-accent: #18191d;
     --music-select: rgb(25 113 194 / 28%);
     --music-select-edge: #1864ab;
     --music-cursor: #c2410c;

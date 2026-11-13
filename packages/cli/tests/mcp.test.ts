@@ -339,6 +339,8 @@ describe('mcp server', () => {
     slides_apply: 'slides',
     design_apply: 'design',
     music_apply: 'music',
+    model3d_apply: '3d',
+    svg_apply: 'svg',
     audio_apply: 'audio',
     image_apply: 'image',
   }
@@ -384,7 +386,20 @@ describe('mcp server', () => {
   })
 
   it('emits no schema construct that Gemini or strict clients reject, within the size budget', async () => {
-    const list = await client.listTools()
+    // measured with every library present, as in a full checkout, so a sparse tree or the
+    // npm package (which list fewer tools) cannot hide an overrun
+    const full = await createMcpServer(ctx, {
+      registry,
+      libraries: { templates: true, music: true, pictures: true },
+    })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await full.connect(a)
+    const fullClient = new Client({ name: 'test', version: '0' })
+    await fullClient.connect(b)
+    const list = await fullClient.listTools().finally(() => fullClient.close())
+    expect(list.tools.map((t) => t.name)).toEqual(
+      expect.arrayContaining(['template_search', 'picture_search', 'music_library_search']),
+    )
     for (const tool of list.tools) {
       const { $schema: _draft, ...schema } = tool.inputSchema as Record<string, unknown>
       expect(forbiddenConstructs(schema), tool.name).toEqual([])
@@ -396,10 +411,17 @@ describe('mcp server', () => {
     // tools add 7.6 KB (2026-10-25: 55.0 KB); every schema closed with
     // additionalProperties: false adds 1.4 KB (2026-11-05: 44 tools, 56.6 KB);
     // picture_search, where there is a picture library, about 1.3 KB (2026-11-09: 58.3 KB);
+    // the four 3D scene tools about 3 KB (2026-11-12: 61.3 KB); the 3D library search, keys and
+    // animation about 1.3 KB (2026-11-12: 62.6 KB); the three SVG tools about 3 KB (2026-11-12:
+    // 68.6 KB with the template, picture and music libraries, 66.4 KB without the first two);
     // the four audio tools about 3.4 KB (2026-11-12: 61.0 KB); the six viewer read tools about
     // 5.1 KB (2026-11-12: 66.0 KB without picture_search, about 67.3 KB with it); image_read and
-    // image_apply 2.2 KB (2026-11-12).
-    expect(bytes).toBeLessThanOrEqual(71 * 1024)
+    // image_apply 2.2 KB (2026-11-12); beta's 3D and SVG tools beside next's audio, viewer and
+    // picture tools (2026-11-12: 78.0 KB without picture_search; measured 80,208 bytes with
+    // the template, picture and music libraries). Measured here with every library present
+    // (2026-11-13): 82,544 bytes over the cap, 80,655 after the beta tool texts were trimmed
+    // and the apply tools share one shorter wording (an atomic batch writes nothing).
+    expect(bytes).toBeLessThanOrEqual(79 * 1024)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })
 

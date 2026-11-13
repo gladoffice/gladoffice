@@ -61,6 +61,8 @@
     image: 'saveFormatNoticeLossyPicture',
     audio: 'saveFormatNoticeLossySound',
     video: 'saveFormatNoticeLossyVideo',
+    // a 3D scene as plain geometry (scene3d.md, Save As and Export)
+    model: 'saveFormatNoticeLossyModel',
   }
   const noticeKey = (format: SaveFormat): ShellKey | undefined =>
     format.notice === 'lossy'

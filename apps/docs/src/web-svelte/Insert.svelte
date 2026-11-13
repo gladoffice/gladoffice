@@ -39,6 +39,8 @@
     insertWordArtAt,
   } from '../renderer/insert-actions'
   import EquationGallery from './InsertEquationGallery.svelte'
+  import { pickModelFile } from './model3d-pick'
+  import { loadModel3dActions } from './model3d-load'
   import Icon from './InsertIcon.svelte'
   import Shape from './InsertShapePreview.svelte'
   import Cover from './InsertCoverPreview.svelte'
@@ -484,6 +486,25 @@
           })
         },
         'ribbonPictureTip',
+      )}
+      {@render action(
+        'ribbon3dModel',
+        'Model3d',
+        () => {
+          // the picker opens in the click; the 3D core loads once a file is picked
+          const valid = capture(true, true, true)
+          const editor = props.editor
+          void pickModelFile()
+            .then(async (file) => {
+              if (!file || !valid()) return
+              const { insertModel3dFile } = await loadModel3dActions()
+              await insertModel3dFile(editor, file, valid)
+            })
+            .catch((error) => {
+              if (valid()) props.onError?.(error)
+            })
+        },
+        'ribbon3dModelTip',
       )}
       {@render action(
         'ribbonChart',

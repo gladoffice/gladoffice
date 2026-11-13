@@ -1,0 +1,146 @@
+{
+  "name": "Sofa",
+  "params": [
+    {
+      "id": "seats",
+      "label": "Seats",
+      "value": 3,
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "integer": true
+    },
+    {
+      "id": "seat",
+      "label": "Seat width",
+      "value": 0.62,
+      "min": 0.5,
+      "max": 0.8,
+      "step": 0.01
+    },
+    {
+      "id": "arm",
+      "label": "Arm height",
+      "value": 0.62,
+      "min": 0.48,
+      "max": 0.8,
+      "step": 0.01
+    },
+    {
+      "id": "legs",
+      "label": "Leg height",
+      "value": 0.1,
+      "min": 0.03,
+      "max": 0.22,
+      "step": 0.005
+    },
+    {
+      "id": "rolled",
+      "label": "Rolled arms",
+      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "integer": true
+    }
+  ],
+  "materials": {
+    "fabric": {
+      "color": "#7d9a86",
+      "roughness": 0.95
+    },
+    "cushion": {
+      "color": "#93ae9a",
+      "roughness": 0.95
+    },
+    "wood": {
+      "color": "#5a3a26",
+      "roughness": 0.6
+    }
+  },
+  "parts": [
+    {
+      "name": "Base",
+      "shape": "box",
+      "size": ["(seats * seat + 0.34)", 0.2, 0.9],
+      "position": [0, "legs + 0.1", 0],
+      "material": "fabric"
+    },
+    {
+      "name": "Back",
+      "shape": "box",
+      "size": ["(seats * seat + 0.34)", 0.5, 0.18],
+      "position": [0, "legs + 0.45", -0.36],
+      "material": "fabric"
+    },
+    {
+      "name": "Arms",
+      "repeat": 2,
+      "as": "a",
+      "part": {
+        "shape": "box",
+        "size": [0.17, "arm - legs", 0.9],
+        "position": ["(a * 2 - 1) * ((seats * seat + 0.34) / 2 - 0.085)", "(arm + legs) / 2", 0],
+        "material": "fabric"
+      }
+    },
+    {
+      "if": "rolled",
+      "part": {
+        "name": "Rolls",
+        "repeat": 2,
+        "as": "a",
+        "part": {
+          "shape": "cylinder",
+          "radius": 0.105,
+          "height": 0.9,
+          "segments": 12,
+          "rotation": [90, 0, 0],
+          "position": ["(a * 2 - 1) * ((seats * seat + 0.34) / 2 - 0.085)", "arm", 0],
+          "material": "fabric"
+        }
+      }
+    },
+    {
+      "name": "Seat cushions",
+      "repeat": "seats",
+      "as": "i",
+      "part": {
+        "shape": "box",
+        "size": ["seat - 0.02", 0.16, 0.68],
+        "position": ["(i + 0.5 - seats / 2) * seat", "legs + 0.28", 0.1],
+        "material": "cushion"
+      }
+    },
+    {
+      "name": "Back cushions",
+      "repeat": "seats",
+      "as": "i",
+      "part": {
+        "shape": "box",
+        "size": ["seat - 0.03", 0.42, 0.16],
+        "rotation": [-10, 0, 0],
+        "position": ["(i + 0.5 - seats / 2) * seat", "legs + 0.56", -0.2],
+        "material": "cushion"
+      }
+    },
+    {
+      "name": "Legs",
+      "repeat": 4,
+      "as": "l",
+      "part": {
+        "shape": "cylinder",
+        "radius": 0.022,
+        "radiusTop": 0.032,
+        "height": "legs",
+        "segments": 8,
+        "position": [
+          "(l % 2 * 2 - 1) * ((seats * seat + 0.34) / 2 - 0.08)",
+          "legs / 2",
+          "(floor(l / 2) * 2 - 1) * 0.37"
+        ],
+        "material": "wood"
+      }
+    }
+  ]
+}

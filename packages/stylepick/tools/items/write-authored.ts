@@ -1328,6 +1328,13 @@ export const LAYOUTS = [
     { maturity: 2, fidelity: 1 },
     ['crafts-folk/paper-craft'],
   ),
+  layout(
+    'masonry',
+    'Masonry',
+    { density: 'medium', align: 'left', whitespace: 0.3, grid: 'loose', pictureShare: 0.7 },
+    { intensity: 1, maturity: 1 },
+    ['aesthetics-subcultures/cores-cozy', 'aesthetics-subcultures/pop-youth'],
+  ),
 ]
 
 // ── Icon style ─────────────────────────────────────────────────────────────────────

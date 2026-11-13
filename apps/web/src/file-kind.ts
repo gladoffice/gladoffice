@@ -15,6 +15,7 @@ export const editorKinds = [
   'code',
   'music',
   'picture',
+  'svg',
   'audio',
   'ebook',
   'archive',
@@ -24,6 +25,10 @@ export const editorKinds = [
   'notebook',
   'video',
   'model',
+  'paged',
+  'cad',
+  // after the viewer, which stays the first to open a model (docs/spec/scene3d.md)
+  'scene3d',
   'hex',
 ] as const
 
@@ -40,6 +45,8 @@ export const viewerKinds = [
   'notebook',
   'video',
   'model',
+  'paged',
+  'cad',
 ] as const satisfies readonly EditorKind[]
 // `hex` is a viewer too, though no page or link lists it (docs/spec/conversions.md, Unknown files)
 export type ViewerKind = (typeof viewerKinds)[number] | 'hex'
@@ -71,21 +78,27 @@ export const editors: Record<
     viewer?: true
   }
 > = {
-  // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md)
-  docs: { extensions: ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf'], typical: 4 },
+  // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md);
+  // Apple Pages opens through it as a new .docx copy (Beta; docs/spec/viewers.md, More formats)
+  docs: {
+    extensions: ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf', 'pages'],
+    typical: 4,
+    openOnly: ['pages'],
+  },
   // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
   // templates (xltx, xltm, potx) open as new documents (templates.ts)
-  // csv and tsv save as the active sheet's values (Save As); xlsb opens as a new xlsx copy
+  // csv and tsv save as the active sheet's values (Save As); xlsb opens as a new xlsx copy,
+  // Apple Numbers through the office converter (Beta; docs/spec/viewers.md, More formats)
   sheets: {
-    extensions: ['xlsx', 'xlsm', 'csv', 'tsv', 'xls', 'ods', 'xltx', 'xltm', 'xlsb'],
+    extensions: ['xlsx', 'xlsm', 'csv', 'tsv', 'xls', 'ods', 'xltx', 'xltm', 'xlsb', 'numbers'],
     typical: 4,
-    openOnly: ['xltx', 'xltm', 'xlsb'],
+    openOnly: ['xltx', 'xltm', 'xlsb', 'numbers'],
   },
   // pptm keeps its macros and ppsx stays a show when saved
   // ppt and odp open through the office converter (docs/spec/editors.md)
   // a new deck is a design document and saves as .glad (docs/spec/editors.md)
-  // Apple Keynote opens through the office converter as a new .pptx copy; Pages and
-  // Numbers wait for Beta (docs/spec/viewers.md, More formats)
+  // Apple Keynote opens through the office converter as a new .pptx copy
+  // (docs/spec/viewers.md, More formats)
   slides: {
     extensions: ['pptx', 'pptm', 'ppsx', 'ppt', 'potx', 'odp', 'key'],
     typical: 1,
@@ -93,7 +106,13 @@ export const editors: Record<
     openOnly: ['potx', 'key'],
   },
   pdf: { extensions: ['pdf'], typical: 1 },
-  design: { extensions: ['glad'], typical: 1 },
+  // Visio and Publisher open through the office converter as a new design (Beta;
+  // docs/spec/viewers.md, More formats); a .pub only when its bytes are an OLE file (kindForFile)
+  design: {
+    extensions: ['glad', 'vsdx', 'vsd', 'pub'],
+    typical: 1,
+    openOnly: ['vsdx', 'vsd', 'pub'],
+  },
   // Code & Text also opens any other file whose bytes are text (kindForFile).
   code: {
     typical: 3,
@@ -185,6 +204,9 @@ export const editors: Record<
     openOnly: ['heic', 'heif', 'jxl', 'dng', 'cr2', 'cr3', 'nef', 'arw', 'orf', 'rw2', 'raf'],
     aliases: ['jpeg', 'tiff'],
   },
+  // vector drawings and animations (docs/spec/svg-editor.md); Code & Text and Picture open
+  // .svg too, the SVG editor by default (editorChoices)
+  svg: { extensions: ['svg'], typical: 1 },
   // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC is decoded by
   // the browser but not written back, Opus is (the Ogg Opus type)
   audio: {
@@ -206,6 +228,15 @@ export const editors: Record<
   notebook: { extensions: ['ipynb'], typical: 1, viewer: true },
   video: { extensions: ['mp4', 'webm', 'mov', 'm4v'], typical: 1, viewer: true },
   model: { extensions: ['glb', 'gltf', 'obj', 'stl'], typical: 1, viewer: true },
+  // Beta: DjVu and XPS pages, DXF drawings (docs/spec/viewers.md, Fixed-page documents, CAD drawing)
+  paged: { extensions: ['djvu', 'djv', 'xps', 'oxps'], typical: 1, viewer: true },
+  cad: { extensions: ['dxf'], typical: 1, viewer: true },
+  // the 3D editor (docs/spec/scene3d.md): writes GLB, opens the others as new scenes
+  scene3d: {
+    extensions: ['glb', 'gltf', 'obj', 'stl'],
+    typical: 1,
+    openOnly: ['gltf', 'obj', 'stl'],
+  },
   // what nothing else opens (apps/web/src/unknown-file.ts); no extensions of its own
   hex: { extensions: [], typical: 0, viewer: true },
 }
@@ -217,7 +248,8 @@ export const editors: Record<
  * (docs/spec/shell.md, Format bubbles).
  */
 export const homeCategories: {
-  id: DocumentKind | 'web'
+  /** `movie` is Video, the design editor on a video: `video` is the Video viewer's kind */
+  id: DocumentKind | 'web' | 'movie'
   kind: DocumentKind
   blank?: DesignBlank
   /** the formats its editor opens and writes back (`opensAndSaves`), on the start bubble */
@@ -251,6 +283,14 @@ export const homeCategories: {
     opensAndSaves: opensAndSaves('design'),
     exports: ['.html', '.png', '.pdf'],
   },
+  // videos with a timeline and sound (docs/spec/video.md, 2)
+  {
+    id: 'movie',
+    kind: 'design',
+    blank: { kind: 'video', width: 1920, height: 1080 },
+    opensAndSaves: opensAndSaves('design'),
+    exports: ['.mp4', '.webm', '.gif', '.html'],
+  },
   {
     id: 'pdf',
     kind: 'pdf',
@@ -267,8 +307,22 @@ export const homeCategories: {
     exports: ['.mp3', '.wav', '.ogg', '.m4a', '.flac', '.pdf', '.svg', '.png'],
   },
   { id: 'picture', kind: 'picture', opensAndSaves: opensAndSaves('picture'), exports: [] },
+  {
+    id: 'svg',
+    kind: 'svg',
+    opensAndSaves: opensAndSaves('svg'),
+    // File › Export: PNG, Lottie JSON, video, animated GIF (svg-editor.md); the frame
+    // sequence's .zip is a viewer's format, which no card shows
+    exports: ['.png', '.json', '.lottie', '.mp4', '.webm', '.gif'],
+  },
   // every format Audio writes it also opens (docs/spec/audio.md, Formats)
   { id: 'audio', kind: 'audio', opensAndSaves: opensAndSaves('audio'), exports: [] },
+  {
+    id: 'scene3d',
+    kind: 'scene3d',
+    opensAndSaves: opensAndSaves('scene3d'),
+    exports: ['.obj', '.stl', '.png'],
+  },
 ]
 
 /**
@@ -291,7 +345,7 @@ function opensAndSaves(kind: DocumentKind): string[] {
 
 // Formats that are binary by definition, even when a short sample looks like text.
 const binaryExtensions = new Set(
-  'bz2 xz rar exe dll so dylib bin iso dmg msi apk jar class wasm avi mkv odg kfx cbr pages numbers sqlite db'.split(
+  'bz2 xz rar exe dll so dylib bin iso dmg msi apk jar class wasm avi mkv odg kfx cbr sqlite db'.split(
     ' ',
   ),
 )
@@ -299,15 +353,19 @@ const binaryExtensions = new Set(
 const textualMime =
   /^(?:$|text\/|application\/(?:octet-stream|json|xml|javascript|x-sh|x-yaml|toml)$)/
 
-export const supportedExtensions = editorKinds.flatMap((kind) =>
-  editors[kind].extensions.map((ext) => `.${ext}`),
-)
+// each once: a format several editors open (.svg) is listed by each of them
+export const supportedExtensions = [
+  ...new Set(editorKinds.flatMap((kind) => editors[kind].extensions.map((ext) => `.${ext}`))),
+]
 
 /** files Code & Text opens by their name, whatever the case (docs/spec/viewers.md, More formats) */
 const codeNames = new Set(['dockerfile', 'makefile'])
 
 export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
   if (codeNames.has(name.split(/[\\/]/).pop()!.toLowerCase())) return 'code'
+  // a format several editors open: its default (an .svg is a drawing, not its source)
+  const choice = editorChoiceFor(name)
+  if (choice) return choice.editors[0]
   const extension = name.split('.').pop()?.toLowerCase() ?? ''
   const kind = editorKinds.find((candidate) => editors[candidate].extensions.includes(extension))
   if (kind) return kind
@@ -352,11 +410,17 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'image/vnd.adobe.photoshop': 'picture',
     'image/heic': 'picture',
     'image/heif': 'picture',
+    // the default of the .svg choice; kindForFile applies the remembered one
+    'image/svg+xml': 'svg',
     'image/x-tga': 'picture',
     'image/x-targa': 'picture',
     'image/jxl': 'picture',
     'image/x-adobe-dng': 'picture',
     'application/vnd.apple.keynote': 'slides',
+    'application/vnd.apple.pages': 'docs',
+    'application/vnd.apple.numbers': 'sheets',
+    'application/vnd.ms-visio.drawing': 'design',
+    'application/vnd.visio': 'design',
     'audio/mpeg': 'audio',
     'audio/mp3': 'audio',
     'audio/wav': 'audio',
@@ -398,6 +462,11 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'model/gltf+json': 'model',
     'model/obj': 'model',
     'model/stl': 'model',
+    'image/vnd.djvu': 'paged',
+    'image/x-djvu': 'paged',
+    'application/vnd.ms-xpsdocument': 'paged',
+    'application/oxps': 'paged',
+    'image/vnd.dxf': 'cad',
   }
   const mime = mimeType.toLowerCase()
   return mimeKinds[mime] ?? (mime.startsWith('text/') ? 'code' : undefined)
@@ -412,8 +481,10 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
  * - CSV and TSV: Sheets edits them as a spreadsheet, Code & Text as text with a table
  *   preview.
  * - HTML: Code & Text edits the source, Docs converts the page into a document.
- * - SVG: Code & Text edits the source, Picture rasterises it; the SVG editor joins here.
+ * - SVG: the SVG editor edits it as a drawing, Code & Text edits the source, Picture
+ *   rasterises it (docs/spec/svg-editor.md, Shell).
  * - Video (mp4, webm, mov, m4v): the Video viewer plays it, the Audio editor opens its sound.
+ * - 3D models (glb, gltf, obj, stl): the 3D model viewer shows it, the 3D editor edits it.
  * Pictures and PDF open in their own editor only: Code & Text never takes a binary format,
  * and nothing opens a PDF in Docs.
  */
@@ -422,7 +493,7 @@ export const markdownEditors: EditorKind[] = ['code', 'docs']
 export const isMarkdown = (name: string) => /\.(?:md|markdown)$/i.test(name)
 
 interface EditorChoice {
-  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'json' | 'text'
+  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'json' | 'model' | 'text'
   test: (name: string) => boolean
   editors: EditorKind[]
 }
@@ -430,7 +501,7 @@ const editorChoices: EditorChoice[] = [
   { id: 'markdown', test: isMarkdown, editors: markdownEditors },
   { id: 'delimited', test: (name) => /\.[ct]sv$/i.test(name), editors: ['sheets', 'code'] },
   { id: 'html', test: (name) => /\.html?$/i.test(name), editors: ['code', 'docs'] },
-  { id: 'svg', test: (name) => /\.svg$/i.test(name), editors: ['code', 'picture'] },
+  { id: 'svg', test: (name) => /\.svg$/i.test(name), editors: ['svg', 'code', 'picture'] },
   // Docs reads plain text (docs/spec/conversions.md, 8. PDF)
   { id: 'text', test: (name) => /\.txt$/i.test(name), editors: ['code', 'docs'] },
   // the Video viewer plays it; Audio opens its sound (docs/spec/audio.md, Formats)
@@ -440,8 +511,20 @@ const editorChoices: EditorChoice[] = [
     editors: ['video', 'audio'],
   },
   { id: 'json', test: (name) => /\.json$/i.test(name), editors: ['code', 'sheets'] },
+  // the viewer shows it; the 3D editor edits it (docs/spec/scene3d.md)
+  {
+    id: 'model',
+    test: (name) => /\.(?:glb|gltf|obj|stl)$/i.test(name),
+    editors: ['model', 'scene3d'],
+  },
 ]
 export const editorChoiceFor = (name: string) => editorChoices.find((c) => c.test(name))
+/** the choice for a file: by its name, or an SVG by its type when its name does not say */
+const choiceForFile = (file: Pick<OfficeFile, 'name' | 'mimeType'>) =>
+  editorChoiceFor(file.name) ??
+  (file.mimeType.toLowerCase() === 'image/svg+xml' && !fileKind(file.name)
+    ? editorChoices.find((c) => c.id === 'svg')
+    : undefined)
 
 const choiceKey = (choice: EditorChoice) => `gladoffice-${choice.id}-editor`
 
@@ -469,19 +552,27 @@ export function rememberEditor(choice: EditorChoice, kind: EditorKind): void {
  * `kind` takes these values; inside a text value the quotes would be escaped.
  */
 export function gladKind(bytes: Uint8Array): DesignBlank['kind'] {
-  const match = /"kind"\s*:\s*"(deck|site|app)"/.exec(new TextDecoder().decode(bytes))
+  const match = /"kind"\s*:\s*"(deck|site|app|video)"/.exec(new TextDecoder().decode(bytes))
   return match?.[1] as DesignBlank['kind']
 }
 const isDeck = (bytes: Uint8Array) => gladKind(bytes) === 'deck'
+/** an OLE compound file (`D0 CF 11 E0`): how Publisher stores a .pub */
+const isOle = (bytes: Uint8Array) =>
+  bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0
 
 /**
  * The tile a tab or file shows (docs/spec/shell.md, Kind colours): a design document
- * that is a website or an app shows Website & App's, a deck shows Slides'.
+ * that is a website or an app shows Website & App's, a deck shows Slides', a video Video's
+ * (`movie`; the Video viewer keeps `video`).
  */
-export function tileKind(kind: EditorKind, docKind?: DesignBlank['kind']): EditorKind | 'web' {
+export function tileKind(
+  kind: EditorKind,
+  docKind?: DesignBlank['kind'],
+): EditorKind | 'web' | 'movie' {
   if (kind !== 'design' && kind !== 'slides') return kind
   if (docKind === 'site' || docKind === 'app') return 'web'
   if (docKind === 'deck') return 'slides'
+  if (docKind === 'video') return 'movie'
   return docKind ?? kind
 }
 
@@ -489,15 +580,38 @@ export function tileKind(kind: EditorKind, docKind?: DesignBlank['kind']): Edito
 export function kindForFile(
   file: Pick<OfficeFile, 'name' | 'mimeType' | 'bytes'>,
 ): EditorKind | undefined {
-  const choice = editorChoiceFor(file.name)
+  const choice = choiceForFile(file)
   if (choice) return chosenEditor(choice)
   const kind = fileKind(file.name, file.mimeType)
+  const extension = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : ''
+  // a Visio or Publisher file opens as a new design, a .pub only as an OLE file: an SSH
+  // public key is text (docs/spec/viewers.md, More formats)
+  if (kind === 'design' && editors.design.openOnly!.includes(extension))
+    return extension !== 'pub' || isOle(file.bytes) ? 'design' : textKind(file)
   if (kind === 'design' && isDeck(file.bytes)) return 'slides'
   if (kind) return kind
-  const extension = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : ''
   if (binaryExtensions.has(extension)) return undefined
-  if (!textualMime.test(file.mimeType.toLowerCase())) return undefined
-  return isTextFile(file.bytes) ? 'code' : undefined
+  return textKind(file)
+}
+
+/** Code & Text for a file whose declared type allows text and whose bytes are text */
+const textKind = (file: Pick<OfficeFile, 'mimeType' | 'bytes'>): EditorKind | undefined =>
+  textualMime.test(file.mimeType.toLowerCase()) && isTextFile(file.bytes) ? 'code' : undefined
+
+/**
+ * The editor a linked tab opens its file in (docs/spec/shell.md, Linked tabs;
+ * scene3d-embed.md): the file's kind, or, when that is a viewer, which saves nothing, the
+ * first editor of its format that is not one (a `.glb` opens in the 3D editor). A linked
+ * `.svg` is SVG editor artwork: the SVG editor, whatever `.svg` files last opened in
+ * (svg-editor.md, Artwork in Design and Video).
+ */
+export function linkedKindFor(
+  file: Pick<OfficeFile, 'name' | 'mimeType' | 'bytes'>,
+): EditorKind | undefined {
+  if (choiceForFile(file)?.id === 'svg') return 'svg'
+  const kind = kindForFile(file)
+  if (!kind || !isViewer(kind)) return kind
+  return choiceForFile(file)?.editors.find((editor) => !isViewer(editor))
 }
 
 /** A file size with the language's own unit names and digits (`lang` is a BCP 47 tag). */
@@ -562,9 +676,30 @@ export function galleryRoute(category?: string): string {
  * template… in its editor; docs/spec/shell.md, New and Open with); none for the others.
  */
 export function categoryGalleryRoute(id: string): string | undefined {
-  if (id !== 'slides' && id !== 'design' && id !== 'web') return undefined
-  return galleryRoute(id === 'slides' ? 'presentation' : id === 'web' ? 'website' : undefined)
+  const category = {
+    slides: 'presentation',
+    design: undefined,
+    web: 'website',
+    movie: 'video',
+    // the SVG editor's samples (docs/spec/svg-editor.md, Samples)
+    svg: 'svg',
+  }
+  if (!(id in category)) return undefined
+  return galleryRoute(category[id as keyof typeof category])
 }
+
+/**
+ * The template that opens a new 3D tab on its sample scene list (docs/spec/scene3d.md, New
+ * from template), and that tab's new link.
+ */
+export const SCENE_LIST = 'scenes'
+export const SCENE_LIST_ROUTE = '#/new/3d?scenes'
+
+/**
+ * Whether a Home card's editor has File › New from template…: a gallery, or the 3D editor's
+ * sample scenes.
+ */
+export const hasTemplates = (id: string): boolean => !!categoryGalleryRoute(id) || id === 'scene3d'
 
 /** The music library's address (docs/spec/music-library.md, Shell) */
 export const MUSIC_LIBRARY_ROUTE = '#/music-library'

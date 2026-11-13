@@ -14,6 +14,22 @@ export interface DesignApplyOptions {
   photoColour?: boolean
 }
 
+/** What an imported DESIGN.md changed (docs/spec/stylepick.md 8.1; mirrors stylepick's). */
+export interface DesignMdReport {
+  /** the system's name, from the file's first heading */
+  name?: string
+  applied: ('colours' | 'fonts' | 'corners')[]
+  /** families the file names that we do not serve, and the family kept */
+  missing: { family: string; kept: string }[]
+  /** the file's text colour was moved to reach 4.5:1 */
+  contrastFixed: boolean
+}
+
+/** what an import needs from the editor: the served family of a name, else undefined */
+export interface DesignMdImportOptions {
+  has: (family: string) => string | undefined
+}
+
 export interface DesignApplied {
   doc: ArtboardDocument
   /** text elements whose fonts changed: they are fitted again */
@@ -39,6 +55,15 @@ export interface DesignService {
    * (docs/spec/editors.md, Start blank in a style); rejects for a style it does not know
    */
   startBlank?(doc: ArtboardDocument, style: string): Promise<DesignApplied>
+  /**
+   * the document in an imported DESIGN.md's colours, fonts and corners (stylepick.md 8.1);
+   * rejects with an error whose `code` is `no-tokens` for a file without colour tokens
+   */
+  importDesignMd?(
+    doc: ArtboardDocument,
+    markdown: string,
+    options: DesignMdImportOptions,
+  ): Promise<DesignApplied & { report: DesignMdReport }>
 }
 
 /**
@@ -55,4 +80,10 @@ export interface DesignEngine {
   scheme?(doc: ArtboardDocument): Promise<ColorScheme>
   /** a blank document in a whole style (`DesignService.startBlank`) */
   styleBlank?(doc: ArtboardDocument, style: string): Promise<DesignApplied>
+  /** a DESIGN.md as the document's design (`DesignService.importDesignMd`) */
+  importDesignMd?(
+    doc: ArtboardDocument,
+    markdown: string,
+    options: DesignMdImportOptions,
+  ): Promise<DesignApplied & { report: DesignMdReport }>
 }

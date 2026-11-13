@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="160" height="80" viewBox="0 0 160 80">
+  <defs>
+    <symbol id="star" viewBox="0 0 20 20">
+      <path d="M10 1l2.6 6 6.4.6-4.8 4.3 1.4 6.3L10 15l-5.6 3.2 1.4-6.3L1 7.6l6.4-.6z"/>
+    </symbol>
+    <circle id="spot" r="6" fill="#3366ff"/>
+  </defs>
+  <use xlink:href="#star" x="10" y="10" width="40" height="40" fill="#ffaa00"/>
+  <use href="#star" x="60" y="10" width="40" height="40" fill="#ff5500"/>
+  <use href="#spot" x="130" y="30"/>
+  <rect id="frame" x="2" y="60" width="156" height="16" fill="#eeeeee"/>
+</svg>

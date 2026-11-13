@@ -231,20 +231,14 @@ it('Docs Svelte print traps focus and ignores composition Escape', async () => {
   const ui = await setup()
   const first = ui.target.querySelector<HTMLElement>('input:not(:disabled),button:not(:disabled)')!
   first.focus()
-  first.dispatchEvent(
-    new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }),
-  )
-  expect(document.activeElement).toBe(ui.button('appPrintTitle'))
-  ui.button('appPrintTitle').dispatchEvent(
-    new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }),
-  )
-  expect(document.activeElement).toBe(first)
+  // a native modal dialog keeps Tab inside (browser E2E covers it)
+  expect(ui.target.querySelector('dialog')!.open).toBe(true)
   ui.button('appPrintTitle').dispatchEvent(
     new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true }),
   )
   expect(ui.close).not.toHaveBeenCalled()
   ui.button('appPrintTitle').dispatchEvent(
-    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
   )
   expect(ui.close).toHaveBeenCalledOnce()
 })

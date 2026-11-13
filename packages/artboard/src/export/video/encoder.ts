@@ -8,8 +8,11 @@
 // (MIT). No encoder is bundled; Mediabunny is loaded only when a video is written.
 import { GIFEncoder, applyPalette, quantize } from 'gifenc'
 
+import { RATE, mixWindow, type AudioJob } from './audio-mix'
+
 export type Container = 'mp4' | 'webm'
 export type VideoCodecId = 'avc' | 'vp9' | 'av1' | 'vp8'
+export type AudioCodecId = 'aac' | 'opus'
 
 export type EncoderChoice =
   | { kind: 'webcodecs'; container: Container; codec: VideoCodecId; fallback: boolean }
@@ -24,6 +27,8 @@ export interface EncoderEnv {
   canEncode(codec: VideoCodecId): Promise<boolean>
   /** MediaRecorder.isTypeSupported; absent without MediaRecorder */
   recorder?: (mime: string) => boolean
+  /** AudioEncoder.isConfigSupported accepts the codec at 48 kHz stereo; absent without AudioEncoder */
+  canEncodeAudio?(codec: AudioCodecId): Promise<boolean>
 }
 
 /** the codecs each container is written with, best first */
@@ -61,6 +66,33 @@ export async function chooseEncoder(
   return null
 }
 
+/**
+ * The sound of a video in `container` (docs/spec/video.md, 4): AAC in MP4 when the browser
+ * encodes it, else Opus (MP4 or WebM); null when it can encode neither.
+ */
+export async function chooseAudioCodec(
+  container: Container,
+  env: Pick<EncoderEnv, 'canEncodeAudio'>,
+): Promise<AudioCodecId | null> {
+  const order: AudioCodecId[] = container === 'mp4' ? ['aac', 'opus'] : ['opus']
+  if (env.canEncodeAudio)
+    for (const codec of order) if (await env.canEncodeAudio(codec).catch(() => false)) return codec
+  return null
+}
+
+/**
+ * What the notice says of a document with sound written by `choice` with `audio`: an
+ * animated GIF has none (`gif-no-sound`), and MediaRecorder or a browser without an audio
+ * codec writes the video without it (`no-sound`); null when the sound is in the video.
+ */
+export function soundNote(
+  choice: EncoderChoice,
+  audio: AudioCodecId | null,
+): 'no-sound' | 'gif-no-sound' | null {
+  if (choice.kind === 'gif') return 'gif-no-sound'
+  return choice.kind === 'webcodecs' && audio ? null : 'no-sound'
+}
+
 /** what this browser can encode at `width` × `height` and `fps` */
 export async function browserEncoders(
   width: number,
@@ -82,6 +114,18 @@ export async function browserEncoders(
       return canEncodeVideo(codec, { width, height, bitrate: QUALITY_HIGH, frameRate: fps })
     },
     ...(recorder ? { recorder } : {}),
+    ...(typeof AudioEncoder !== 'undefined'
+      ? {
+          canEncodeAudio: async (codec: AudioCodecId) => {
+            const { canEncodeAudio, QUALITY_HIGH } = await import('./media')
+            return canEncodeAudio(codec, {
+              numberOfChannels: 2,
+              sampleRate: RATE,
+              quality: QUALITY_HIGH,
+            })
+          },
+        }
+      : {}),
   }
 }
 
@@ -93,14 +137,27 @@ export interface FrameSink {
   cancel(): Promise<void>
 }
 
-/** WebCodecs through Mediabunny: frames from `canvas` at `fps` into MP4 or WebM */
+/**
+ * WebCodecs through Mediabunny: frames from `canvas` at `fps` into MP4 or WebM, and with
+ * `audio` its mix as the sound track, handed over a second ahead of the frames so the
+ * two tracks interleave.
+ */
 export async function webCodecsSink(
   canvas: HTMLCanvasElement | OffscreenCanvas,
   choice: Extract<EncoderChoice, { kind: 'webcodecs' }>,
   fps: number,
+  audio?: AudioJob,
 ): Promise<FrameSink> {
-  const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, QUALITY_HIGH, WebMOutputFormat } =
-    await import('./media')
+  const {
+    AudioSample,
+    AudioSampleSource,
+    BufferTarget,
+    CanvasSource,
+    Mp4OutputFormat,
+    Output,
+    QUALITY_HIGH,
+    WebMOutputFormat,
+  } = await import('./media')
   const format =
     choice.container === 'mp4'
       ? new Mp4OutputFormat({ fastStart: 'in-memory' })
@@ -115,10 +172,42 @@ export async function webCodecsSink(
     latencyMode: 'quality',
   })
   output.addVideoTrack(source, { frameRate: fps })
+  const sound = audio ? new AudioSampleSource({ codec: audio.codec, quality: QUALITY_HIGH }) : null
+  if (sound) output.addAudioTrack(sound)
+  const sources = new Map(audio?.sources)
+  /** frames of the mix handed over */
+  let sent = 0
+  /** the mix up to frame `until` (at most its end), a second at a time */
+  const feed = async (until: number) => {
+    if (!sound || !audio) return
+    const end = Math.min(until, audio.frames)
+    while (sent < end) {
+      const n = Math.min(RATE, end - sent)
+      const [left, right] = mixWindow(audio.sounds, sources, sent, n, audio.frames)
+      const data = new Float32Array(2 * n)
+      data.set(left)
+      data.set(right, n)
+      const sample = new AudioSample({
+        data,
+        format: 'f32-planar',
+        numberOfChannels: 2,
+        sampleRate: RATE,
+        timestamp: sent / RATE,
+      })
+      await sound.add(sample)
+      sample.close()
+      sent += n
+    }
+  }
   await output.start()
   return {
-    add: (n) => source.add(n / fps, 1 / fps),
+    add: async (n) => {
+      await source.add(n / fps, 1 / fps)
+      const due = Math.round(((n + 1) * RATE) / fps)
+      if (due > sent) await feed(due + RATE)
+    },
     finish: async () => {
+      await feed(Infinity)
       await output.finalize()
       return {
         blob: new Blob([target.buffer!], { type: format.mimeType }),
@@ -188,7 +277,7 @@ const cs = (n: number, fps: number) => Math.round((n * 100) / fps)
  * An animated GIF from RGBA frames at `fps`: each frame quantised to its own palette of
  * up to 256 colours, identical frames merged into one longer frame, looping forever.
  */
-export function gifWriter(width: number, height: number, fps: number) {
+export function gifWriter(width: number, height: number, fps: number, loop = true) {
   const gif = GIFEncoder()
   let held: { rgba: Uint8ClampedArray; from: number } | null = null
   let n = 0
@@ -206,7 +295,8 @@ export function gifWriter(width: number, height: number, fps: number) {
     gif.writeFrame(index, width, height, {
       palette,
       delay: (cs(to, fps) - cs(held.from, fps)) * 10,
-      repeat: 0,
+      // gifenc: 0 repeats forever, -1 writes no loop block (plays once)
+      repeat: loop ? 0 : -1,
     })
   }
   return {
@@ -226,9 +316,13 @@ export function gifWriter(width: number, height: number, fps: number) {
   }
 }
 
-/** a GIF from the frames on `canvas` */
-export function gifSink(canvas: HTMLCanvasElement | OffscreenCanvas, fps: number): FrameSink {
-  const writer = gifWriter(canvas.width, canvas.height, fps)
+/** a GIF from the frames on `canvas`; `loop` false plays it once */
+export function gifSink(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+  fps: number,
+  loop = true,
+): FrameSink {
+  const writer = gifWriter(canvas.width, canvas.height, fps, loop)
   const ctx = canvas.getContext('2d', { willReadFrequently: true }) as
     CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
   return {

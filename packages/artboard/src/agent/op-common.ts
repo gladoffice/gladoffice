@@ -98,8 +98,29 @@ export interface OpRecord {
   index?: number
   /** makeRamp: the shades, darkest first */
   colors?: string[]
+  /** addAudioClip: the clip's length, ms */
+  duration?: number
   /** addPage with duplicate: each original element id with its copy's id */
   copies?: Record<string, string>
+}
+
+/** audio a host read for an op before the batch runs (video-ops.ts addAudioClip) */
+export interface ResolvedAudio {
+  /** audio bytes as a data URL */
+  src: string
+  name: string
+  /** ms; unknown where the host cannot decode it (the CLI measures WAV only) */
+  duration?: number
+}
+
+/** what a host gives a batch beyond the document: audio it read, by `piece:<id>` or `file:<path>` */
+export interface OpContext {
+  audio?: ReadonlyMap<string, ResolvedAudio>
+  /**
+   * `importDesignMd`: the document in a DESIGN.md's design (docs/spec/stylepick.md 8.1), given
+   * by a host that has the engine (the CLI); the in-app agent runs the op on its own instead
+   */
+  designMd?: (doc: ArtboardDocument, markdown: string) => ArtboardDocument
 }
 
 interface Located {

@@ -1,0 +1,46 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SVG editor tokens. Chrome takes the suite tokens of packages/ui/src/tokens.css
+   directly (--text, --surface, --border, --space-*, --radius-*, --control-height…),
+   which follow <html data-theme>. The --svg-* names below are only the editor's own:
+   its accent (the SVG kind colour; the suite's --accent is the shell's and is not
+   redefined here), its layout sizes, and the document colours (page, selection and
+   handles, colour-picker ramps, checkerboard) that stay the same in both themes. */
+.gladoffice-svg {
+  /* Accent: the SVG kind colour (docs/spec/svg-editor.md, Look), the shell's accent
+     until the kind tokens are present. Keyframes and animated values use it too. */
+  --svg-accent: var(--kind-svg-accent, var(--accent));
+  --svg-accent-hover: var(--kind-svg-accent-hover, var(--accent-dark));
+  --svg-on-accent: var(--kind-svg-on-accent, var(--surface));
+  --svg-accent-soft: color-mix(in srgb, var(--svg-accent) 14%, transparent);
+
+  /* Source text (path data, foreign markup) */
+  --svg-code-font: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Canvas overlays and document colours: identical in both themes */
+  --svg-select: #3276cd;
+  --svg-snap: #f25585;
+  --svg-page: #ffffff;
+  --svg-handle: #ffffff;
+  --svg-shadow: #1f232d;
+  --svg-none-slash: #f25585;
+  --svg-text-edit-ink: #172033;
+  --svg-text-edit-bg: rgb(255 255 255 / 94%);
+  --svg-thumb: #ffffff;
+  --svg-thumb-ring: rgb(0 0 0 / 60%);
+  --svg-ramp-black: #000000;
+  --svg-ramp-white: #ffffff;
+  --svg-hue-ramp: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  --svg-checker-dark: #c9ced6;
+  --svg-checker-light: #ffffff;
+
+  /* Layout: the panels, as in Design; bars and controls are the suite's sizes */
+  --svg-tool-rail-width: 40px;
+  --svg-inspector-width: 300px;
+  --svg-timeline-label-width: 264px;
+  --svg-timeline-ruler-height: 24px;
+}
+
+/* Dark: the page's shadow on the dark canvas. setTheme mirrors the shell's theme here. */
+.gladoffice-svg[data-theme='dark'] {
+  --svg-shadow: #000000;
+}

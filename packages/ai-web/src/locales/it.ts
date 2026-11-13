@@ -71,6 +71,8 @@ export default {
   editor_design: 'Design, siti web e app',
   editor_code: 'Codice e testo',
   editor_music: 'Musica',
+  editor_svg: 'SVG',
+  editor_scene3d: '3D',
   rememberDesktop: 'Ricorda le mie chiavi nel portachiavi di sistema',
   rememberNoteDesktop:
     'Non selezionato: solo in memoria, cancellata alla chiusura di GladOffice o al ricaricamento di questa finestra. Selezionato: salvata nel portachiavi di sistema (Keychain su macOS, Gestione credenziali su Windows, Secret Service su Linux) finché non la dimentichi. Non usare mai una chiave condivisa.',

@@ -10,6 +10,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ROUTES } from '../src/commands/convert'
 import { ensureDom } from '../src/dom'
+import { findBrowser } from '../src/formats/diagrams'
 import { run, tempDir } from './helpers'
 
 const REPO = resolve(__dirname, '../../..')
@@ -161,6 +162,8 @@ interface Row {
   source: string
   alias?: string
   to: string
+  /** the route draws in a local browser: skipped where none is installed */
+  browser?: true
   check: (out: string, detail: Record<string, any>, warnings: { code: string }[]) => unknown
 }
 
@@ -457,6 +460,26 @@ const ROWS: Row[] = [
       expect(strFromU8(zip(out)['matrix.txt']!)).toContain('Single gzipped text line')
     },
   },
+  {
+    source: fx('matrix.dxf'),
+    to: 'svg',
+    check: (out, detail) => {
+      const svg = text(out)
+      expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true)
+      expect(svg).toContain('Conversion Matrix')
+      expect(detail.layers).toBe(2)
+    },
+  },
+  {
+    source: fx('matrix.glad'),
+    to: 'zip',
+    browser: true,
+    check: (out) => {
+      const html = strFromU8(zip(out)['index.html']!)
+      expect(html).toContain('data-composition-id')
+      expect(html).toContain('Conversion Matrix')
+    },
+  },
 ]
 
 const routeOf = (row: { source: string; alias?: string; to: string }) =>
@@ -479,6 +502,7 @@ describe('conversion matrix (gladoffice convert)', () => {
   it.each(ROWS.map((row) => [routeOf(row), row] as const))(
     '%s',
     async (route, row) => {
+      if (row.browser && !findBrowser()) return
       let source = row.source
       if (row.alias) {
         source = join(dir, `${route.replace('→', '-to-')}.${row.alias}`)

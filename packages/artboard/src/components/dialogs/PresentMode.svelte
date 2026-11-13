@@ -1,11 +1,4 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
-<script lang="ts" module>
-  /** how many shows have started (a `random` transition differs from show to show) */
-  const shows = { count: 0 }
-  /** the show's Mute toggle lasts for the session (docs/spec/sound-effects.md) */
-  const session = { muted: false }
-</script>
-
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
@@ -18,19 +11,19 @@
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import { artboardPlayer } from '../../animation/player'
   import { livePieces } from '../../animation/pieces'
-  import { buildTimeline, pageContext, type Step, type Timeline } from '../../animation/timeline'
-  import { boundLoops } from '../../animation/bounded'
-  import { policyMotionLevel, reduceTimeline } from '../../animation/reduce'
+  import { buildTimeline, type Timeline } from '../../animation/timeline'
+  import { policyMotionLevel } from '../../animation/reduce'
   import { documentSeed } from '../../animation/random'
   import { morphPairs, playMorph } from '../../animation/morph'
   import { createSoundPlayer } from '../../sound/player'
-  import { documentSounds, stepSounds } from '../../sound/sounds'
+  import { documentSounds, nearSounds } from '../../sound/sounds'
   import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { provideEmbedLive } from '../../embed/preview.svelte'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import InkLayer from '../show/InkLayer.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
+  import { showSession, showSounds, showTimeline } from '../show/stage'
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
   import Icon from '../ui/Icon.svelte'
   import { ui } from '../uiState.svelte'
@@ -78,38 +71,32 @@
    */
   const motion = policyMotionLevel(editor.doc.motion?.policy)
   /** shows started in this session: `random` transitions pick from it (motion.md, 1.7) */
-  const show = ++shows.count
+  const show = ++showSession.count
 
   // transition and effect sounds (docs/spec/sound-effects.md, Playing in Present)
   const sounds = createSoundPlayer()
-  let muted = $state(session.muted)
-  sounds.muted = session.muted
+  // the Mute toggle lasts for the session (docs/spec/sound-effects.md)
+  let muted = $state(showSession.muted)
+  sounds.muted = showSession.muted
   const toggleMute = () => {
     muted = !muted
-    session.muted = muted
+    showSession.muted = muted
     sounds.muted = muted
-    if (!muted) sounds.prepare(documentSounds(doc).values())
+    if (!muted) sounds.prepare(nearSounds(doc, index))
   }
   /** the deck's sounds by key, as the timeline names them */
   const soundByKey = $derived(documentSounds(doc))
-  /** the effect sounds waiting to start; a new page or the end of the show drops them */
-  let soundTimers: ReturnType<typeof setTimeout>[] = []
-  const quiet = () => {
-    for (const t of soundTimers) clearTimeout(t)
-    soundTimers = []
-  }
-  /** each sounding step of a group as it starts (without motion, none: nothing animates) */
-  const soundSteps = (steps: Step[] | undefined) => {
-    if (!steps || motion === 'off') return
-    for (const { at, key } of stepSounds(steps))
-      soundTimers.push(setTimeout(() => sounds.play(soundByKey.get(key)), at))
-  }
+  /** each sounding step of a group as it starts; a new page or the end of the show drops them */
+  const { steps: soundSteps, quiet } = showSounds(sounds, motion, () => soundByKey)
   /** the click group the next forward plays */
   let clickAt = 0
   let shownTimeline: Timeline | null = null
+  $effect(() => () => sounds.close())
+  // the page shown and the next are readied in idle time, not the whole deck at the start
+  // (docs/spec/sound-effects.md, Ready before they play)
   $effect(() => {
-    untrack(() => sounds.prepare(documentSounds(editor.doc).values()))
-    return () => sounds.close()
+    const near = nearSounds(doc, index)
+    untrack(() => sounds.prepare(near))
   })
 
   const exit = () => {
@@ -294,10 +281,7 @@
     return untrack(() => {
       // a new page starts at its top (the previous one may have been scrolled)
       root.scrollTop = 0
-      const timeline = reduceTimeline(
-        boundLoops(buildTimeline(page, pageContext(doc, page))),
-        motion,
-      )
+      const timeline = showTimeline(doc, page, motion)
       const p = artboardPlayer(node, timeline, livePieces)
       player = p
       quiet()

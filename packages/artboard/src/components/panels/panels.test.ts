@@ -155,6 +155,57 @@ describe('design panels', () => {
     expect(editor.selection).toEqual([added.id])
   })
 
+  it("the Text panel's sizes in a video are 96, 144 and 192 px at a 1080 px short side", async () => {
+    const { button } = await open({
+      blank: { width: 1080, height: 1920, kind: 'video' },
+    } as Partial<ArtboardEditorContext>)
+    // the Text panel (a test before may have left it open)
+    if (!button(/^Add a heading/)) button('Text')!.click()
+    flushSync()
+    const sizeOf = (name: RegExp) => {
+      button(name)!.click()
+      flushSync()
+      editor.stopTextEdit()
+      const added = elements().at(-1)!
+      return added.type === 'text' ? added.fontSize : 0
+    }
+    expect([
+      sizeOf(/^Add a little body text/),
+      sizeOf(/^Add a subheading/),
+      sizeOf(/^Add a heading/),
+    ]).toEqual([96, 144, 192])
+  })
+
+  it("a video heading or subheading preset's box is at least 0.8 of the frame width (1080×1920 and 1920×1080)", async () => {
+    for (const [width, height] of [
+      [1080, 1920],
+      [1920, 1080],
+    ] as const) {
+      dispose?.()
+      document.body.replaceChildren()
+      const { button } = await open({
+        blank: { width, height, kind: 'video' },
+      } as Partial<ArtboardEditorContext>)
+      if (!button(/^Add a heading/)) button('Text')!.click()
+      flushSync()
+      const boxes = [/^Add a heading/, /^Add a subheading/, /^Playfair Display \+ Inter/].flatMap(
+        (name) => {
+          const before = elements().length
+          button(name)!.click()
+          flushSync()
+          editor.stopTextEdit()
+          return elements().slice(before)
+        },
+      )
+      expect(boxes).toHaveLength(4)
+      for (const box of boxes) {
+        expect(box.width).toBeGreaterThanOrEqual(0.8 * width)
+        expect(box.x).toBeGreaterThanOrEqual(0)
+        expect(box.x + box.width).toBeLessThanOrEqual(width)
+      }
+    }
+  })
+
   it('the Layers panel lists elements and hides and locks them', async () => {
     const { button, host } = await open()
     editor.addElements([

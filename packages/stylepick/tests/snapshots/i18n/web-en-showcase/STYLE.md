@@ -2,99 +2,119 @@
 
 ## Direction
 
-Techwear, with a little Cyberpunk; Curated palette; Pixel; Centred layout, medium density; Soft; overall dark, artificial.
+Soft 3D, with a little Voxel; Three-ink overprint; Slab serif; Editorial layout, medium density; Ink outline; overall artificial, light.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Dark** (-1.25): Most of the frame sits in shadow, lit by one source. Darks are never pure black: they carry a little of the ground hue. Highlights are small and precious. Use the dark ground for panels too, separating them by small steps of lightness. The subject is cut out of the dark by light. Empty space is dark too, and text sits on it in light colours with generous spacing. Glow is allowed only on the one light source in a scene.
-- **Artificial** (+1): Controlled light: studio, screen glow or neon. Surfaces are smooth, coated or printed, and colours can be synthetic and saturated. Reflections and sheen are allowed where materials justify them. Grids, repetition and exact alignment. Shapes are geometric and edges crisp; patterns repeat cleanly. Use clean alignment and consistent spacing so the made quality shows.
-- **Futuristic** (+1): Clean, cool or luminous light: glowing edges, glass, light sources inside objects. Use cool neutrals with one luminous accent, and let light come from objects and edges rather than from above. Precise geometry, sleek forms and generous space. Interfaces and structures look engineered. Motion can be precise and fast, with exact easing, and interfaces show clear states.
+- **Artificial** (+1.5): Controlled light: studio, screen glow or neon. Surfaces are smooth, coated or printed, and colours can be synthetic and saturated. Reflections and sheen are allowed where materials justify them. Grids, repetition and exact alignment. Shapes are geometric and edges crisp; patterns repeat cleanly. Use clean alignment and consistent spacing so the made quality shows.
+- **Light** (+1.33): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
+- **Childlike** (+1.33): Bright, cheerful light and clear primary or candy colours, with soft shadows. Shadows are soft and short, never dramatic. Big simple shapes, rounded forms, generous scale. Objects can have faces; details stay few. Interactive elements can wobble or bounce slightly.
+- **Sweet** (-1.33): Soft warm light and gentle colour: pinks, creams, pastels and light florals. Highlights are soft and creamy rather than sharp. Rounded, delicate forms and decorative touches such as small flowers or ribbons, used with care. Keep decoration small and occasional so it stays charming.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Techwear
+### Soft 3D
 
-**How it works.** Treat garments and bags as engineered objects. Show matte black and charcoal shell fabric with taped seams, articulated panels, sealed zips, utility straps, magnetic buckles and modular pouches, hung or laid on wet concrete, steel mesh or a stairwell. Light with one cold source from the side so the textures separate: four or more steps between black and mid-grey. Allow a single small orange or red accent such as a pull tab. Keep the background bare and wet.
+**How it works.** Model every object as a soft 3D form with rounded, slightly inflated volumes and generous bevels, as if made of matte clay or soft plastic. Colours are pastel and uniform, with no texture maps. Lighting is soft global illumination with gentle ambient occlusion where objects meet the ground, so everything feels light and touchable. Give each object one or two colours at most and keep proportions short and chubby, so the scene reads as a set of toys.
 
-**As an accent.** Borrow only near-black layers separated by a cold rim light, plus one orange tab.
+**Texture and composition.** Surfaces are smooth and matte with a faint sheen at most. Place objects on a simple seamless ground in a pale tint of the palette. Simplify shapes like toys: a chunky teapot, a cushion-like roof. Keep the camera slightly above the scene with a long lens so perspective is gentle. Leave the left of the frame as empty pastel ground for text.
 
-**Avoid.** Military insignia, weapons, neon cyberpunk signage, logos, glossy leather, colourful outdoor palettes.
+**As an accent.** Borrow only one small soft-3D object as a spot illustration.
+
+**Avoid.** Mirror chrome, hard reflections, mascot faces on objects, realistic materials, dark dramatic lighting, cluttered scenes.
+
+**Code notes.** Images must be generated rasters (or real 3D renders); do not fake volume with CSS. Use a pale pastel ground, deep violet-grey text, rounded type and pill-shaped components with soft, short shadows.
 
 Image prompt template (replace {subject}):
 
-`Techwear still life showing {subject}: matte black technical garments and gear, waterproof shell fabric with taped seams, utility straps, magnetic buckles, modular pouches, wet concrete and city night, cold grey light, one small orange accent. No text, no logos, no brand labels, no faces, no weapons, no military insignia.`
+`Soft 3D render of {subject} with rounded inflated forms, matte clay-like materials, pastel colours, soft global illumination and gentle ambient occlusion, toy-like charm, seamless pale background. No text, no logos, no people, no faces.`
 
-### Accent style: Cyberpunk
+### Accent style: Voxel
 
-Borrow only this from the accent style: Borrow only a neon edge light or a wet reflective surface.
+Borrow only this from the accent style: Borrow only one small voxel object or a stepped cube border.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
 ## Colour
 
-**Curated palette.** Use the palette exactly as given: ground, panel, text, main accent and second accent. Do not add colours; derive extra tints only from these five. The palette was chosen by the user, so its character, even if quiet or loud, is intentional. Avoid: Swapping roles casually, adding a sixth colour for convenience, softening a bold palette to look tasteful.
+**Three-ink overprint.** Assign each ink a role and let overlaps create the extra colours, as risograph and screen printing do. Small registration shifts are welcome. Keep shapes flat and grainy, and leave paper visible. Text sits in the darkest ink or the darkest overprint. Avoid: Smooth digital gradients, more than three inks, perfect registration everywhere, text in fluorescent ink.
 
-Default mode: dark. Ship both sets.
+Default mode: light. Ship both sets.
 
 ### Light
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#FAF3F2` | `oklch(0.969 0.008 27)` | 60% |
-| Panel | `#F0E5E4` | `oklch(0.93 0.012 24)` | 20% |
-| Text | `#231716` | `oklch(0.22 0.02 24)` | — |
-| Secondary text | `#726564` | `oklch(0.519 0.017 23)` | — |
-| Accent | `#AC3D3D` | `oklch(0.517 0.146 24)` | 10% |
-| Second accent | `#B28423` | `oklch(0.642 0.121 81)` | 5% |
+| Ground | `#FAFAF7` | `oklch(0.984 0.004 106)` | 60% |
+| Panel | `#EDEDEA` | `oklch(0.945 0.004 106)` | 20% |
+| Text | `#231F20` | `oklch(0.244 0.006 1)` | — |
+| Secondary text | `#716D6E` | `oklch(0.539 0.005 0)` | — |
+| Accent | `#009AD4` | `oklch(0.647 0.136 234)` | 10% |
+| Second accent | `#EC008C` | `oklch(0.616 0.253 355)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#16110F` | `oklch(0.183 0.009 43)` | 60% |
-| Panel | `#2E221C` | `oklch(0.264 0.022 48)` | 20% |
-| Text | `#F1E6D8` | `oklch(0.93 0.022 74)` | — |
-| Secondary text | `#857D73` | `oklch(0.594 0.018 74)` | — |
-| Accent | `#AC3D3D` | `oklch(0.517 0.146 24)` | 10% |
-| Second accent | `#C99A3E` | `oklch(0.714 0.121 81)` | 5% |
+| Ground | `#0B151B` | `oklch(0.189 0.019 235)` | 60% |
+| Panel | `#18232A` | `oklch(0.249 0.02 237)` | 20% |
+| Text | `#E2EDF4` | `oklch(0.94 0.015 235)` | — |
+| Secondary text | `#7A8287` | `oklch(0.602 0.012 235)` | — |
+| Accent | `#1FA4DF` | `oklch(0.679 0.136 235)` | 10% |
+| Second accent | `#FF3E9F` | `oklch(0.68 0.239 355)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 15.90 | 15.21 |
-| ink / panel | 14.13 | 12.52 |
-| ink2 / ground | 5.10 | 4.62 |
-| accent / ground | 5.49 | 3.11 |
-| accent2 / ground | 3.08 | 7.29 |
+| ink / ground | 15.59 | 15.52 |
+| ink / panel | 13.90 | 13.45 |
+| ink2 / ground | 4.88 | 4.72 |
+| accent / ground | 3.06 | 6.54 |
+| accent2 / ground | 4.06 | 5.66 |
+
+Ink roles: the main ink carries illustration and headings; the second ink only marks dates, notes or one chosen object. Paper always shows; overlaps use multiply.
+
+`#FFF200`, `#231F20`
+
+```html
+<svg width="0" height="0" aria-hidden="true"><filter id="bd-ink-map" color-interpolation-filters="sRGB">
+  <feColorMatrix type="saturate" values="0"/>
+  <feComponentTransfer>
+    <feFuncR type="table" tableValues="0.000 0.980"/>
+    <feFuncG type="table" tableValues="0.604 0.980"/>
+    <feFuncB type="table" tableValues="0.831 0.969"/>
+  </feComponentTransfer>
+</filter></svg>
+```
 
 ### Status colours
 
-- Success: `#298032` / `#419547`
-- Warning: `#996600` / `#AC7300`
-- Error: `#B84D49` / `#C95C57`
-- Info: `#1B72BC` / `#3284D0`
+- Success: `#2D8335` / `#419547`
+- Warning: `#9D6800` / `#AC7300`
+- Error: `#BC504B` / `#C95C57`
+- Info: `#1F75BF` / `#3284D0`
 
 ### Chart colours
 
-- Categorical: `#AD3E3E` `#D09B0C` `#257D29` `#00BAC7` `#3C64BC` `#D183D8`
-- Sequential: `#FCE1DE` `#E6BBB8` `#D09793` `#BA736F` `#A24F4C` `#89292B` `#6A000F`
-- Diverging: `#85151D` `#B74746` `#D68F8A` `#EEE5E5` `#5AB5BD` `#00818A` `#005258`
+- Categorical: `#00729E` `#939AF8` `#8E4994` `#EC7E92` `#A05000` `#BAA52B` `#2B7C31` `#00BDB5`
+- Sequential: `#D5ECF9` `#A8CDE3` `#7CAFCD` `#4D92B8` `#0575A1` `#00577A` `#003A53`
+- Diverging: `#004E6E` `#007BAA` `#70ADD0` `#E2E9EE` `#CD9773` `#AC5704` `#6F3600`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Pixel.** Use Silkscreen for display and Pixelify Sans for short text at sizes that keep the pixel grid crisp, multiples of the font's design size. For Chinese use Tong Pixel Sans (通格像素黑体) for display and Source Han Sans for body text. Long text stays in a readable sans. Avoid: Smoothing or anti-aliasing pixel fonts, odd sizes that blur the grid, pixel type for long paragraphs.
+**Slab serif.** Set headings in Zilla Slab and body text in Source Sans 3, with Source Han Serif Bold for Chinese headings. Slabs feel sturdy, honest and a little industrial or retro. Use bold weights for headings and let the serifs carry the character. Avoid: Slab for long body text, very light slab weights, combining with another serif.
 
-- Display: Silkscreen
-- Body: Pixelify Sans
-- Chinese pairing: Tong Pixel Sans 14 Large / Source Han Sans SC
+- Display: Zilla Slab
+- Body: Source Sans 3
+- Chinese pairing: Source Han Serif SC Bold / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Condensed display may appear in one supporting role.
+A little of Pixel may appear in one supporting role.
 
 Type scale (base 16 px, ratio 1.367):
 
@@ -102,17 +122,17 @@ sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 ## Layout and spacing
 
-**Centred.** Centre the headline and a short line of text when the message itself is the design, like a manifesto, an invitation or a launch. Place the image below or as a wide band. Keep line lengths short so centred text stays readable. Avoid: Centring long paragraphs, centring every section on a long page, using centre alignment for forms.
+**Editorial.** Let the headline take most of the space, set very large, and place the image smaller and slightly off the grid, overlapping the headline or a margin. Use asymmetric columns and generous white space. Body text sits in a narrow column with clear rhythm. Avoid: Breaking the grid everywhere, overlaps that hide text, small headlines that lose the editorial tension.
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 3/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
+Dials: variance 8/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Soft.** Use corner radii of 12 to 16 px, no borders and soft, offset, blurred shadows for elevation. Surfaces feel friendly and tactile. Keep the shadow colour tinted toward the ground hue and the same shadow for the same elevation everywhere. Avoid: Hard offset shadows, mixing radii randomly, shadows on everything.
+**Ink outline.** Outline cards, buttons and inputs with a dark border of 2 to 3 px and a radius around 6 px. No shadows. The outline gives a printed, illustrated feel and works with flat colour fills. Avoid: Thin grey borders that look weak, mixing outlined and borderless components, adding shadows.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -131,9 +151,10 @@ Under prefers-reduced-motion, keep only opacity changes; a signature element bec
 
 ## Copy voice
 
-- Short, restrained sentences. No exclamation marks, no emoji. Let one image or line do the talking.
 - Precise and modern. Specific nouns, numbers where they are true, no folksy warmth.
-- Crisp and forward-looking. Concrete claims about what changes; avoid vague hype.
+- Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
+- Simple words, short sentences, warmth and a little humour. Speak plainly, never condescend.
+- Warm and affectionate. Gentle humour, soft adjectives, no sarcasm.
 
 ## Baseline rules
 
@@ -237,6 +258,7 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Monospace used as a costume for “technical”
 - Clip art assembled from basic shapes passed off as illustration
 - Gradients, colour blocks or icon tiles standing in for an image
+- Prefer asymmetry; centre only manifestos, invitations and certificates
 - Keep saturation below about 80%
 - One dominant move per view
 
@@ -250,10 +272,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/prof-cybersecurity--scene.webp` https://byeskills.com/design/stimuli/img/prof-cybersecurity--scene.webp: Cybersecurity (scene)
-- `refs/cave--scene.webp` https://byeskills.com/design/stimuli/img/cave--scene.webp: Cave painting (scene)
-- `refs/cyberpunk--still.webp` https://byeskills.com/design/stimuli/img/cyberpunk--still.webp: Cyberpunk (still)
-- `refs/dark-tech--still.webp` https://byeskills.com/design/stimuli/img/dark-tech--still.webp: Dark tech minimal (still)
+- `refs/soft-3d--scene.webp` https://byeskills.com/design/stimuli/img/soft-3d--scene.webp: Soft 3D (scene)
+- `refs/dymkovo--scene.webp` https://byeskills.com/design/stimuli/img/dymkovo--scene.webp: Dymkovo clay toys (scene)
+- `refs/casual-game--still.webp` https://byeskills.com/design/stimuli/img/casual-game--still.webp: Casual mobile game (still)
+- `refs/photo-tiltshift--still.webp` https://byeskills.com/design/stimuli/img/photo-tiltshift--still.webp: Tilt-shift miniature (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

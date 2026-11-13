@@ -7,13 +7,21 @@
 import { expect, test, type Download, type Frame, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { zipSync } from 'fflate'
+import { strFromU8, unzipSync, zipSync } from 'fflate'
 import { writeEpub } from '../../packages/ebook/src/epub-write'
 import { sampleBook } from '../../packages/ebook/tests/fixtures'
 import { dropFile, fallbackFileApis, repoRoot } from './helpers'
 
-/** a file the entry writes: its name and its first bytes (hex), any of several */
-type File = { name: string | RegExp; magic: string | string[]; slow?: boolean }
+/**
+ * a file the entry writes: its name and its first bytes (hex), any of several, and what
+ * else its content must hold (`check`, given the file's bytes)
+ */
+type File = {
+  name: string | RegExp
+  magic: string | string[]
+  slow?: boolean
+  check?: (bytes: Uint8Array) => void
+}
 type Outcome =
   | ({ download: true; slow?: boolean } & File)
   /** Save As: the shell's type chooser, a case per type (a browser may offer fewer) */
@@ -67,8 +75,40 @@ const artboardFormats = (stem: string): Record<string, File & { slow?: boolean }
   HTML: { name: new RegExp(`^${stem}(\\.html|-html\\.zip)$`), magic: [...html, zip], slow: true },
   Video: { name: new RegExp(`^${stem}\\.(mp4|webm)$`), magic: ['0000', '1a45dfa3'], slow: true },
   'Animated GIF': { name: `${stem}.gif`, magic: '47494638', slow: true },
+  // a HyperFrames composition (docs/spec/video.md, 5): decks and designs only
+  'HyperFrames (HTML)': {
+    name: `${stem}-hyperframes.zip`,
+    magic: zip,
+    slow: true,
+    check: hyperFramesZip,
+  },
   'Project file': { name: `${stem}.glad`, magic: glad },
 })
+
+/**
+ * A HyperFrames zip as the writer guarantees it (export/hyperframes/write.ts): `index.html`
+ * with the root composition and a clip per scene, no script and no remote address, and
+ * besides it only captions, media and fonts.
+ */
+function hyperFramesZip(bytes: Uint8Array) {
+  const files = unzipSync(bytes)
+  const paths = Object.keys(files)
+  expect(paths).toContain('index.html')
+  for (const path of paths)
+    expect(path, 'a file of the composition').toMatch(
+      /^(index\.html|captions\.vtt|media\/.+|fonts\/.+)$/,
+    )
+  const html = strFromU8(files['index.html']!)
+  expect(html).toMatch(
+    /<div id="root" data-composition-id="gladoffice" data-start="0" data-duration="\d/,
+  )
+  expect(html).toMatch(/class="clip scene" data-composition-id="[^"]+"/)
+  expect(html).not.toMatch(/<script/i)
+  expect(html).not.toMatch(/(src|href)="https?:/)
+  // every media file the composition names is in the zip
+  for (const [, path] of html.matchAll(/(?:src|href)="((?:media|fonts)\/[^"]+)"/g))
+    expect(paths, `${path} is in the zip`).toContain(path)
+}
 
 const viewer = (
   file: () => Promise<[string, Buffer, string]>,
@@ -423,6 +463,8 @@ const targets: Record<string, Target> = {
       obj: { name: 'box.obj', magic: '' },
       stl: { name: 'box.stl', magic: '' },
     },
+    // the viewer shows it; Open with › 3D reopens it in the 3D editor (scene3d.md)
+    { 'Open with/3D Model': { stays: true }, 'Open with/3D': { reopen: /— 3D$/ } },
   ),
   // an unknown file: the hex viewer has no Save As (viewers.md, Hex)
   hex: {
@@ -628,12 +670,14 @@ async function expectFile(s: Session, file: File, timeout: number) {
   if (typeof file.name === 'string') expect(name).toBe(file.name)
   else expect(name).toMatch(file.name)
   const path = await download.path()
-  const head = (await readFile(path)).subarray(0, 8).toString('hex')
+  const bytes = await readFile(path)
+  const head = bytes.subarray(0, 8).toString('hex')
   const magic = [file.magic].flat()
   expect(
     magic.some((m) => head.startsWith(m)),
     `${name} starts with ${magic.join(' or ')}, not ${head}`,
   ).toBe(true)
+  file.check?.(new Uint8Array(bytes))
 }
 
 // ---- feedback for long actions (docs/spec/shell.md, Long actions give immediate, visible

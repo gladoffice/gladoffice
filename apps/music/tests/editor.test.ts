@@ -123,6 +123,11 @@ async function open(doc = score(), suppliedPlayer?: Player) {
     flushSync()
     return event
   }
+  /** the browser closes a popover (Escape, a press outside) and fires its toggle event */
+  const dismiss = (popover: HTMLElement) => {
+    popover.dispatchEvent(Object.assign(new Event('toggle'), { newState: 'closed' }))
+    flushSync()
+  }
   const button = (title: string) =>
     [...host.querySelectorAll<HTMLButtonElement>('button')].find(
       (b) => b.title === title || b.textContent?.trim() === title,
@@ -144,6 +149,7 @@ async function open(doc = score(), suppliedPlayer?: Player) {
     update: component.$set.bind(component),
     surface,
     key,
+    dismiss,
     button,
     pick,
   }
@@ -498,7 +504,7 @@ describe('music editor interaction fixes', () => {
   })
 
   it('keyboard users switch tracks and add or edit a chord at the selected beat', async () => {
-    const { surface, key, controller, host, button } = await open()
+    const { surface, key, dismiss, controller, host, button } = await open()
     expect(surface.tabIndex).toBe(0)
     surface.focus()
     key('ArrowRight')
@@ -522,7 +528,7 @@ describe('music editor interaction fixes', () => {
     button('Add/Edit chord (K)').click()
     flushSync()
     expect(host.querySelector<HTMLInputElement>('.music-popover input')!.value).toBe('Dm')
-    key('Escape', {}, host.querySelector<HTMLElement>('.music-popover')!)
+    dismiss(host.querySelector<HTMLElement>('.music-popover')!)
     expect(document.activeElement).toBe(surface)
     button(en.addBarAfter).click()
     flushSync()
@@ -584,7 +590,7 @@ describe('music editor interaction fixes', () => {
     })
     const doc = score()
     doc.sections[0]!.bars[0]!.chords = [{ beat: 1, symbol: 'C' }]
-    const { host, key } = await open(doc)
+    const { host, key, dismiss } = await open(doc)
     const style = host.appendChild(document.createElement('style'))
     style.textContent = musicCss
     host.querySelector('.music-chord')!.dispatchEvent(
@@ -612,7 +618,7 @@ describe('music editor interaction fixes', () => {
     window.dispatchEvent(new Event('resize'))
     flushSync()
     expect(check('.music-popover').style.top).toBe('8px')
-    key('Escape', {}, chord)
+    dismiss(chord)
     height = 220
     host.querySelector('.music-system-svg')!.dispatchEvent(
       new MouseEvent('contextmenu', {
@@ -810,7 +816,7 @@ describe('music editor interaction fixes', () => {
   })
 
   it('existing warnings, chord errors and accompaniment hints follow live language changes', async () => {
-    const { host, key, update, controller, pick } = await open()
+    const { host, key, dismiss, update, controller, pick } = await open()
     const strings = {
       ...en,
       noDotted64th: '[next] duration hint',
@@ -841,7 +847,7 @@ describe('music editor interaction fixes', () => {
     update({ strings })
     flushSync()
     expect(host.querySelector('.music-error')?.textContent).toBe('[next] unknown Zz')
-    key('Escape', {}, host.querySelector<HTMLElement>('.music-popover')!)
+    dismiss(host.querySelector<HTMLElement>('.music-popover')!)
     // Refused document edits store the same structured message as keyboard hints.
     controller.apply([
       { op: 'delete_bar', section: 'a', bar: 3 },

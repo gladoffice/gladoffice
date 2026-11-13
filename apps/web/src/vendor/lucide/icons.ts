@@ -4,7 +4,7 @@
 // presentation, code-xml, folder-open, sun, moon, astroid), lucide 1.53.0
 // (app-window, arrow-left-right, arrow-up-right, volume-2, list, check, cloud-check, minus, square,
 // copy, book-open, file-archive, type, mail, calendar-days, notebook-text, film, box,
-// audio-lines, eye, binary) and lucide-static 1.41.0
+// audio-lines, eye, pen-tool, clapperboard, binary, book-copy, drafting-compass) and lucide-static 1.41.0
 // (languages, palette, music); only these are vendored, not the package. moon derives
 // from Feather (MIT, also in ./LICENSE).
 
@@ -259,6 +259,30 @@ export const Eye: IconNode = [
   ['circle', { cx: '12', cy: '12', r: '3' }],
 ]
 
+export const PenTool: IconNode = [
+  [
+    'path',
+    {
+      d: 'm18 13-.654-4.736a4 4 0 00-2.756-3.266l-9.163-2.9a2 2 0 00-2.017.493l-.82.819a2 2 0 00-.492 2.017l2.9 9.163a4 4 0 003.266 2.756L13 18',
+    },
+  ],
+  [
+    'path',
+    {
+      d: 'M18.648 12.352a1.205 1.205 0 011.704 0l1.296 1.296a1.205 1.205 0 010 1.704l-6.296 6.296a1.205 1.205 0 01-1.704 0l-1.296-1.296a1.205 1.205 0 010-1.704z',
+    },
+  ],
+  ['path', { d: 'm3 3 6.586 6.586' }],
+  ['circle', { cx: '11', cy: '11', r: '2' }],
+]
+
+export const Clapperboard: IconNode = [
+  ['path', { d: 'm12.296 3.464 3.02 3.956' }],
+  ['path', { d: 'M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z' }],
+  ['path', { d: 'M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' }],
+  ['path', { d: 'm6.18 5.276 3.1 3.899' }],
+]
+
 export const Binary: IconNode = [
   ['rect', { x: '14', y: '14', width: '4', height: '6', rx: '2' }],
   ['rect', { x: '6', y: '4', width: '4', height: '6', rx: '2' }],
@@ -266,4 +290,21 @@ export const Binary: IconNode = [
   ['path', { d: 'M14 10h4' }],
   ['path', { d: 'M6 14h2v6' }],
   ['path', { d: 'M14 4h2v6' }],
+]
+
+export const BookCopy: IconNode = [
+  ['path', { d: 'M5 7a2 2 0 0 0-2 2v11' }],
+  ['path', { d: 'M5.803 18H5a2 2 0 0 0 0 4h9.5a.5.5 0 0 0 .5-.5V21' }],
+  [
+    'path',
+    { d: 'M9 15V4a2 2 0 0 1 2-2h9.5a.5.5 0 0 1 .5.5v14a.5.5 0 0 1-.5.5H11a2 2 0 0 1 0-4h10' },
+  ],
+]
+
+export const DraftingCompass: IconNode = [
+  ['path', { d: 'm12.99 6.74 1.93 3.44' }],
+  ['path', { d: 'M19.136 12a10 10 0 0 1-14.271 0' }],
+  ['path', { d: 'm21 21-2.16-3.84' }],
+  ['path', { d: 'm3 21 8.02-14.26' }],
+  ['circle', { cx: '12', cy: '5', r: '2' }],
 ]

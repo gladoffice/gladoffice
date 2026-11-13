@@ -52,6 +52,8 @@ import { isViewBox } from '../utils/generated'
 import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 import { isEasingId } from '../animation/easing'
 import { refreshEmbed } from '../embed/embed'
+import { model3dProblem, sanitizeModel3d } from '../model3d/glad'
+import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '../video/model'
 import { isEffectSound } from '../sound/sounds'
 import {
   GLAD_DOC_KINDS,
@@ -135,6 +137,7 @@ function elementProblem(el: unknown, depth = 0): string | null {
     if (!EMBED_KINDS.has(e.kind)) return 'has no known kind'
     return typeof e.code === 'string' ? null : 'has no embed code'
   }
+  if (e.type === 'model3d') return model3dProblem(e)
   if (e.type === 'form')
     return FORM_KINDS.has(e.control) && typeof e.label === 'string'
       ? null
@@ -195,6 +198,13 @@ function sanitizeMedia(el: MediaElement) {
   if (el.loop !== undefined && el.loop !== true) delete el.loop
   if (el.volume !== undefined && !(isFiniteNumber(el.volume) && el.volume >= 0 && el.volume <= 1))
     delete el.volume
+  if (el.duration !== undefined && !(isFiniteNumber(el.duration) && el.duration > 0))
+    delete el.duration
+  if (el.clip !== undefined) {
+    const clip = sanitizeMediaClip(el.clip)
+    if (clip) el.clip = clip
+    else delete el.clip
+  }
   const music = el.music as unknown
   if (music !== undefined) {
     const m = music as { piece?: unknown; name?: unknown; score?: unknown; trim?: unknown }
@@ -494,6 +504,7 @@ const EFFECTS = new Set([
   'wiggle',
   'shake',
   'glow-up',
+  'keyframes',
 ])
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])
@@ -944,6 +955,18 @@ function validDefaultShape(v: unknown): boolean {
 function sanitizeExtras(doc: ArtboardDocument) {
   const raw = doc as unknown as Record<string, unknown>
   if (raw.kind !== undefined && !KINDS.has(raw.kind as string)) delete raw.kind
+  // a video's audio clips (docs/spec/video.md, 1): the well-formed ones, at most 64
+  if (raw.audio !== undefined) {
+    const audio = sanitizeAudio(raw.audio)
+    if (audio) raw.audio = audio
+    else delete raw.audio
+  }
+  // a video's captions (docs/spec/video.md, 10): the well-formed cues, sorted, fitted
+  if (raw.captions !== undefined) {
+    const captions = sanitizeCaptions(raw.captions)
+    if (captions) raw.captions = captions
+    else delete raw.captions
+  }
   if (raw.template !== undefined && (typeof raw.template !== 'string' || !raw.template))
     delete raw.template
   sanitizeMotion(raw)
@@ -1070,6 +1093,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
       }
       if (el.animation !== undefined && !validAnimation(el.animation)) delete el.animation
       if (el.depth !== undefined && !validDepth(el.depth)) delete el.depth
+      // when it shows in a video (docs/spec/video.md, 1); every kind keeps it
+      if (el.time !== undefined && !validTime(el.time)) delete el.time
       // what the element is for: a listed role, and a band only on a section
       if (el.role !== undefined && !ELEMENT_ROLE_SET.has(el.role)) delete el.role
       if (el.section !== undefined && !(el.role === 'section' && SECTION_KIND_SET.has(el.section)))
@@ -1197,6 +1222,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'chart') sanitizeChart(el)
       if (el.type === 'media') sanitizeMedia(el)
       if (el.type === 'embed') sanitizeEmbed(el)
+      if (el.type === 'model3d') sanitizeModel3d(el)
       if (el.type === 'form') sanitizeForm(el)
       const e = el as unknown as Record<string, unknown>
       if (e.master !== undefined && typeof e.master !== 'boolean') delete e.master
@@ -1314,6 +1340,23 @@ function sanitizeExtras(doc: ArtboardDocument) {
       isFiniteNumber(de.version) &&
       (de.photoColour === undefined || de.photoColour === true)
     if (!ok) delete raw.design
+  }
+  // options imported from a DESIGN.md travel with their values; a malformed record is dropped
+  const imported = (raw.design as Record<string, unknown> | undefined)?.imported
+  if (imported !== undefined) {
+    const ok =
+      !!imported &&
+      typeof imported === 'object' &&
+      !Array.isArray(imported) &&
+      Object.entries(imported).every(
+        ([k, v]) =>
+          ['colour', 'fonts', 'shapes'].includes(k) &&
+          !!v &&
+          typeof (v as { id?: unknown }).id === 'string' &&
+          typeof (v as { values?: unknown }).values === 'object' &&
+          (v as { values?: unknown }).values !== null,
+      )
+    if (!ok) delete (raw.design as Record<string, unknown>).imported
   }
   // an older file's whole style becomes its design items (texture, ornaments and layout
   // are no longer items); a malformed one is only dropped

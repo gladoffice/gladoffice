@@ -3,13 +3,16 @@
 // Templates panel, the agent's apply_template and the CLI (docs/spec/ai.md).
 import { resolveKind } from '../export/html/kind'
 import type { ArtboardDocument, CanvasElement, Page, Template } from '../types'
-import { docKindFor } from './pages'
+import { takeTemplateSound } from './template-sound'
+import { docKindFor, kindFamily } from './pages'
 import { UNTITLED_DESIGN } from './factory'
 import { copyPages } from './resize'
 
 /**
  * The template's pages, size and kind replace the design's (an immer draft). A design
- * still called `untitled`, the name it was made with, takes the template's name.
+ * still called `untitled`, the name it was made with, takes the template's name. A video
+ * without sound or captions of its own takes the template's (docs/spec/video.md, 1); its
+ * library music is rendered after (`templateMusicFor`).
  */
 export function takeTemplate(d: ArtboardDocument, template: Template, untitled = UNTITLED_DESIGN) {
   if (d.name === untitled) d.name = template.name
@@ -18,9 +21,13 @@ export function takeTemplate(d: ArtboardDocument, template: Template, untitled =
   d.pages = copyPages(template)
   d.template = template.id
   // the kind decides the editor the file opens in: a deck stays in Slides, a design
-  // (or website, or app) in Design
+  // (or website, or app) in Design; a design and a video keep their kind
+  // (docs/spec/video.md, 1)
   const kind = docKindFor(template.category)
-  if ((resolveKind(d) === 'deck') === (kind === 'deck')) d.kind = kind
+  const was = resolveKind(d)
+  if (!(kindFamily(was) === 'design' && kindFamily(kind) === 'design'))
+    if ((was === 'deck') === (kind === 'deck')) d.kind = kind
+  takeTemplateSound(d, template)
 }
 
 /**
@@ -55,6 +62,7 @@ export function holdsContent(els: CanvasElement[]): boolean {
  */
 export function keepsContent(doc: ArtboardDocument, category: string): boolean {
   return (
-    resolveKind(doc) === docKindFor(category) && doc.pages.some((p) => holdsContent(p.elements))
+    kindFamily(resolveKind(doc)) === kindFamily(docKindFor(category)) &&
+    doc.pages.some((p) => holdsContent(p.elements))
   )
 }

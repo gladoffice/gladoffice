@@ -28,6 +28,13 @@ it('refuses to build without the packed files fetched', () => {
   expect(() => assertPackedFiles(root)).not.toThrow()
 })
 
+it('builds without the files of a pack not published yet', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gladoffice-packed-files-'))
+  const files = { 'packages/model-library/files/models/kenney-a.glb': ['0', 3, 'models-1-01.tar'] }
+  writeFileSync(join(root, 'packs.json'), JSON.stringify({ files }))
+  expect(() => assertPackedFiles(root)).not.toThrow()
+})
+
 it('a sparse build skips only the template pictures, never the fonts', () => {
   const root = mkdtempSync(join(tmpdir(), 'gladoffice-packed-files-'))
   const files = {
@@ -36,7 +43,9 @@ it('a sparse build skips only the template pictures, never the fonts', () => {
   }
   writeFileSync(join(root, 'packs.json'), JSON.stringify({ files }))
   // the pictures are not checked out in a sparse worktree; the fonts still must be there
-  expect(() => assertPackedFiles(root, { sparse: true })).toThrow(/1 packed file\(s\) .*manifest\.json/)
+  expect(() => assertPackedFiles(root, { sparse: true })).toThrow(
+    /1 packed file\(s\) .*manifest\.json/,
+  )
   mkdirSync(join(root, 'packages/fonts/hosted'), { recursive: true })
   writeFileSync(join(root, 'packages/fonts/hosted/manifest.json'), '{}')
   expect(() => assertPackedFiles(root, { sparse: true })).not.toThrow()

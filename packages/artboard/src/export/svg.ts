@@ -3,6 +3,7 @@
 // Modified by GladOffice.
 import { strToU8, zipSync } from 'fflate'
 import { fontStack } from '@gladoffice/fonts/fallback'
+import { artworkStill } from '../media/artwork'
 import { cropGeometry } from '../utils/crop'
 import { recolorFilter } from '../utils/recolor-filter'
 import { shapeGeometry, SHADES } from '../data/shapes'
@@ -353,7 +354,8 @@ function imageSvg(el: ImageElement, defs: Defs): string {
       defs.add(effect.replace('<filter ', `<filter id="${id}" `))
       recolor = ` filter="url(#${id})"`
     }
-    body = `<g${flip(el)}><image href="${esc(el.src)}" x="${n(left)}" y="${n(top)}" width="${n(imgW)}" height="${n(imgH)}" preserveAspectRatio="none"${recolor}${filterCss(el)}/></g>`
+    // an animated SVG picture is its un-animated drawing (a still file, the same everywhere)
+    body = `<g${flip(el)}><image href="${esc(artworkStill(el.src))}" x="${n(left)}" y="${n(top)}" width="${n(imgW)}" height="${n(imgH)}" preserveAspectRatio="none"${recolor}${filterCss(el)}/></g>`
   } else body = `<rect width="${n(el.width)}" height="${n(el.height)}" fill="#eef0f4"/>`
   let border = ''
   if (el.borderWidth && el.borderColor && outline) {
@@ -792,6 +794,9 @@ function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   else if (el.type === 'table') body = tableSvg(el, defs, opts)
   else if (el.type === 'chart') body = chartSvgNow(el) ?? ''
   else if (el.type === 'embed') body = embedPlaceholderSvg(el, undefined, true)
+  // a 3D model is its poster (docs/spec/scene3d-embed.md)
+  else if (el.type === 'model3d' && el.poster)
+    body = `<image href="${esc(el.poster)}" width="${n(el.width)}" height="${n(el.height)}" preserveAspectRatio="none"/>`
   else if (el.type === 'form') body = formSvg(el, defs, opts)
   const transform = `translate(${n(el.x)} ${n(el.y)})${el.rotation ? ` rotate(${n(el.rotation)} ${n(el.width / 2)} ${n(el.height / 2)})` : ''}`
   const opacity = el.opacity !== undefined && el.opacity < 1 ? ` opacity="${n(el.opacity)}"` : ''

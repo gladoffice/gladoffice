@@ -2,7 +2,15 @@
 // Which encoder a video export uses, and the GIF writer (docs/spec/editors.md, Video and
 // animated GIF export).
 import { describe, expect, it } from 'vitest'
-import { chooseEncoder, gifWriter, type EncoderEnv, type VideoCodecId } from './encoder'
+import {
+  chooseAudioCodec,
+  chooseEncoder,
+  gifWriter,
+  soundNote,
+  type AudioCodecId,
+  type EncoderEnv,
+  type VideoCodecId,
+} from './encoder'
 
 const env = (codecs: VideoCodecId[], recorder?: string[]): EncoderEnv => ({
   webcodecs: true,
@@ -68,6 +76,30 @@ describe('chooseEncoder', () => {
   })
 })
 
+describe('chooseAudioCodec', () => {
+  const audio = (codecs: AudioCodecId[]): Pick<EncoderEnv, 'canEncodeAudio'> => ({
+    canEncodeAudio: async (codec) => codecs.includes(codec),
+  })
+
+  it('the audio codec is AAC in MP4 when supported, else Opus, else none with a notice', async () => {
+    expect(await chooseAudioCodec('mp4', audio(['aac', 'opus']))).toBe('aac')
+    expect(await chooseAudioCodec('mp4', audio(['opus']))).toBe('opus')
+    // WebM holds Opus only
+    expect(await chooseAudioCodec('webm', audio(['aac', 'opus']))).toBe('opus')
+    expect(await chooseAudioCodec('webm', audio(['aac']))).toBeNull()
+    expect(await chooseAudioCodec('mp4', audio([]))).toBeNull()
+    expect(await chooseAudioCodec('mp4', {})).toBeNull()
+    // none: the video is written without sound and the notice says so
+    const choice = { kind: 'webcodecs', container: 'mp4', codec: 'avc', fallback: false } as const
+    expect(soundNote(choice, null)).toBe('no-sound')
+    expect(soundNote(choice, 'aac')).toBeNull()
+    expect(
+      soundNote({ kind: 'recorder', container: 'webm', mime: 'video/webm', fallback: false }, null),
+    ).toBe('no-sound')
+    expect(soundNote({ kind: 'gif' }, null)).toBe('gif-no-sound')
+  })
+})
+
 /** the frames of a GIF: each image's delay (cs), and whether it loops forever */
 function readGif(bytes: Uint8Array) {
   expect(String.fromCharCode(...bytes.slice(0, 6))).toBe('GIF89a')
@@ -117,5 +149,13 @@ describe('gifWriter', () => {
     // 15 fps: frames of 7, 6, 7 … cs; the three still frames are one of 20 cs
     expect(delays).toEqual([20, 7, 13])
     expect(delays.reduce((a, b) => a + b)).toBe(40)
+  })
+
+  it('a GIF that plays once has no loop block', () => {
+    const gif = gifWriter(4, 4, 15, false)
+    for (const r of [0, 255]) gif.add(frame(r))
+    const { delays, loops } = readGif(gif.finish())
+    expect(loops).toBe(false)
+    expect(delays).toHaveLength(2)
   })
 })

@@ -263,6 +263,7 @@ export function validateTemplate(t, fname, cat, notes = []) {
   if (!Array.isArray(t.pages) || !t.pages.length) return errors
   errors.push(...colorSchemeProblems(t))
   errors.push(...embeddedPictureProblems(t))
+  errors.push(...soundProblems(t, cat))
   let assetBytes = 0
   for (const name of usedAssets) assetBytes += cat.ASSETS?.files.get(name)?.bytes ?? 0
   if (assetBytes > ASSET_LIMITS.templateBytes)
@@ -346,6 +347,132 @@ export function colorSchemeProblems(t) {
           }
         }
       }
+  }
+  return out
+}
+
+const VIDEO_CATEGORIES = ['video', 'mobile-video', 'social-story']
+const TRACKS = ['music', 'sfx', 'voice']
+const finite = (v) => typeof v === 'number' && Number.isFinite(v)
+const nonNegative = (v) => finite(v) && v >= 0
+
+/** the built-in sounds' ids (`@gladoffice/music-core/sfx-ids`) and the music library's pieces */
+function soundCatalog() {
+  const root = join(here, '..', '..')
+  const ids = readFileSync(join(root, 'music-core', 'src', 'sfx', 'ids.ts'), 'utf8')
+  const catalog = join(root, 'music-library', 'library', 'catalog.json')
+  return {
+    SFX: new Set([...ids.matchAll(/\bid: '([a-z0-9-]+)'/g)].map((m) => m[1])),
+    PIECES: existsSync(catalog)
+      ? new Set(JSON.parse(readFileSync(catalog, 'utf8')).pieces.map((p) => p.id))
+      : null,
+  }
+}
+let sounds = null
+
+/**
+ * A video template's sound and captions (template-semantics.md, Sound and captions): only on
+ * the video categories; clips by a built-in sound's id or a library piece's id (`src` ""),
+ * never bytes or an address; cues in order, not overlapping, at least 200 ms long.
+ */
+export function soundProblems(t, cat = {}) {
+  const out = []
+  if (t.audio === undefined && t.captions === undefined) return out
+  if (!VIDEO_CATEGORIES.includes(t.category)) {
+    for (const key of ['audio', 'captions'])
+      if (t[key] !== undefined)
+        out.push(`${key}: only templates of the video categories carry sound and captions`)
+    return out
+  }
+  const fonts = cat.FONTS
+  sounds ??= soundCatalog()
+  if (t.audio !== undefined) {
+    if (!Array.isArray(t.audio) || t.audio.length > 64)
+      out.push('audio must be an array of at most 64 clips')
+    else {
+      const ids = new Set()
+      t.audio.forEach((c, i) => {
+        const at = `audio[${i}]${isObject(c) && typeof c.id === 'string' ? ` "${c.id}"` : ''}`
+        if (!isObject(c)) return void out.push(`${at} must be an object`)
+        const bad = []
+        if (typeof c.id !== 'string' || !c.id || ids.has(c.id)) bad.push('a unique id')
+        ids.add(c.id)
+        if (!TRACKS.includes(c.track)) bad.push('track music, sfx or voice')
+        if (typeof c.name !== 'string') bad.push('a name')
+        if (!nonNegative(c.start)) bad.push('start ≥ 0')
+        if (!(finite(c.duration) && c.duration > 0)) bad.push('duration > 0')
+        for (const k of ['offset', 'fadeIn', 'fadeOut'])
+          if (c[k] !== undefined && !nonNegative(c[k])) bad.push(`${k} ≥ 0`)
+        if (c.volume !== undefined && !(finite(c.volume) && c.volume >= 0 && c.volume <= 1))
+          bad.push('volume 0 to 1')
+        if (c.loop !== undefined && typeof c.loop !== 'boolean') bad.push('loop true or false')
+        if (c.piece !== undefined) {
+          if (c.src !== '') bad.push('src "" with a piece (no bytes: the piece is rendered on use)')
+          if (typeof c.piece !== 'string' || (sounds.PIECES && !sounds.PIECES.has(c.piece)))
+            bad.push(`a music library piece id (unknown "${c.piece}")`)
+        } else if (!sounds.SFX.has(c.src))
+          bad.push(
+            typeof c.src === 'string' && /^(data|asset|https?|blob):/i.test(c.src)
+              ? 'a built-in sound id or a piece, never bytes or an address in src'
+              : `a built-in sound id in src (unknown "${c.src}")`,
+          )
+        if (bad.length) out.push(`${at} needs ${bad.join(', ')}`)
+      })
+    }
+  }
+  const cap = t.captions
+  if (cap !== undefined) {
+    if (!isObject(cap) || !Array.isArray(cap.cues)) out.push('captions must be { cues, style? }')
+    else {
+      const ids = new Set()
+      let last = -Infinity
+      cap.cues.forEach((c, i) => {
+        const at = `captions.cues[${i}]`
+        if (
+          !isObject(c) ||
+          typeof c.id !== 'string' ||
+          !c.id ||
+          ids.has(c.id) ||
+          !nonNegative(c.start) ||
+          !finite(c.end) ||
+          c.end - c.start < 200 ||
+          typeof c.text !== 'string' ||
+          [...c.text].length > 500
+        )
+          out.push(
+            `${at} needs a unique id, start ≥ 0, end at least 200 ms later and text of at most 500 characters`,
+          )
+        else if (c.start < last) out.push(`${at} starts before the cue before it ends`)
+        if (isObject(c)) {
+          ids.add(c.id)
+          if (finite(c.end)) last = Math.max(last, c.end)
+        }
+      })
+      const st = cap.style
+      if (st !== undefined) {
+        const bad = []
+        if (!isObject(st)) bad.push('an object')
+        else {
+          for (const k of Object.keys(st))
+            if (!['font', 'size', 'color', 'background', 'position'].includes(k))
+              bad.push(`no ${k}`)
+          if (
+            st.font !== undefined &&
+            !(typeof st.font === 'string' && (!fonts || fonts.has(st.font)))
+          )
+            bad.push('a hosted font')
+          if (st.size !== undefined && !(finite(st.size) && st.size >= 0.02 && st.size <= 0.12))
+            bad.push('size 0.02 to 0.12')
+          if (st.color !== undefined && !HEX.test(String(st.color).toLowerCase()))
+            bad.push('color #rrggbb')
+          if (st.background !== undefined && !['plate', 'outline', 'none'].includes(st.background))
+            bad.push('background plate, outline or none')
+          if (st.position !== undefined && !['bottom', 'top'].includes(st.position))
+            bad.push('position bottom or top')
+        }
+        if (bad.length) out.push(`captions.style needs ${bad.join(', ')}`)
+      }
+    }
   }
   return out
 }

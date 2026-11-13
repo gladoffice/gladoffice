@@ -269,6 +269,53 @@ describe('print cells', () => {
     expect(red.style.color).toBe('rgb(255, 0, 0)')
     expect(red.style.fontWeight).toBe('700')
   })
+
+  it('text running past the last column extends the printed columns to cover it', () => {
+    // measureGridText: 5.3px a character ('x' and 'o' 7.5px), 3pt (4px) left padding
+    const long = 'a'.repeat(40) // 212px
+    const widths = (doc: Document) =>
+      Array.from(doc.querySelectorAll('col'), (col) => col.style.width)
+    // A1 reaches 4 + 212 = 216px: past A and B (100 + 60), into the third 64px column
+    const left = layout(sheet([[{ text: long }, { text: '' }]], [100, 60]))
+    expect(widths(left)).toEqual([`${pt(100)}pt`, `${pt(60)}pt`, `${pt(64)}pt`])
+    expect(runOn(rowCells(left, 0)[0])).toEqual({ left: 0, right: pt(60 + 64) })
+    // the indent moves the text's end further right
+    const indented = layout(
+      sheet([[{ text: long, style: { pd: { l: 48 } } }, { text: '' }]], [100, 60]),
+    )
+    expect(widths(indented)).toHaveLength(4)
+    // a rich-text cell is measured run by run, each in its own font
+    const rich = {
+      p: toRichTextDocument(long, [
+        { text: long, bold: true, italic: false, underline: false, strikethrough: false },
+      ]),
+    }
+    expect(
+      widths(layout(sheet([[{ text: long, data: rich }, { text: '' }]], [100, 60]))),
+    ).toHaveLength(3)
+    // centred text reaches half its width past the cell's centre: 50 + 106 = 156px, in B
+    const centred = layout(sheet([[{ text: long, style: { ht: 2 } }, { text: '' }]], [100, 60]))
+    expect(widths(centred)).toHaveLength(2)
+    // only the row's last text cell runs on past the range, and only rightwards
+    const stops = sheet(
+      [
+        [{ text: long }, { text: 'x' }],
+        [{ text: '' }, { text: long, style: { ht: 3 } }],
+        [{ text: long, style: { tb: 3 } }, { text: '' }],
+        [{ text: '1'.repeat(40), value: 1e39 }, { text: '' }],
+      ],
+      [100, 60],
+    )
+    expect(widths(layout(stops))).toHaveLength(2)
+  })
+
+  it('a print area is not extended for text running past it', () => {
+    const doc = layout(sheet([[{ text: 'a'.repeat(40) }, { text: '' }]], [100, 60]), {
+      printAreas: ['A1:B1'],
+    })
+    expect(doc.querySelectorAll('col')).toHaveLength(2)
+    expect(runOn(rowCells(doc, 0)[0])).toEqual({ left: 0, right: pt(60) })
+  })
 })
 
 const FIXTURES = path.join(__dirname, '../../../fixtures/sheets')

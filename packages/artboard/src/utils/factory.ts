@@ -16,6 +16,7 @@ import { NEUTRAL_FILTERS } from '../types'
 import { uid } from './id'
 import { shapeById } from '../data/shapes'
 import { docKindFor, remapCtaBar, remapPageLinks } from './pages'
+import { templateSound } from './template-sound'
 
 /** the name of a document made without one */
 export const UNTITLED_DESIGN = 'Untitled design'
@@ -70,6 +71,8 @@ export function docFromTemplate(t: Template): ArtboardDocument {
   doc.pages = pages
   doc.kind = docKindFor(t.category)
   doc.template = t.id
+  // a video template's sound effects and captions (its library music is rendered on use)
+  Object.assign(doc, templateSound(t))
   // both colour schemes (docs/spec/editors.md, Light and dark colours): the written map
   // under the new page and element ids
   if (t.colorScheme) {

@@ -1,10 +1,27 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { Check, ChevronDown, ChevronRight, LayoutTemplate, Moon, Sun, Undo2, X } from 'lucide'
+  import { joinList } from '@gladoffice/i18n'
+  import {
+    Check,
+    ChevronDown,
+    ChevronRight,
+    FileUp,
+    LayoutTemplate,
+    Moon,
+    Sun,
+    Undo2,
+    X,
+  } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { locale, t } from '../../i18n'
-  import { DESIGN_ITEMS, SCHEME_ROLES, type DesignItem, type SchemeName, type SchemeRole } from '../../types'
+  import {
+    DESIGN_ITEMS,
+    SCHEME_ROLES,
+    type DesignItem,
+    type SchemeName,
+    type SchemeRole,
+  } from '../../types'
   import type { StylePreviewService } from '../../stylepicker/previews'
   import StylePreview from '../../stylepicker/StylePreview.svelte'
   import type { StyleBrowse } from '../../stylepicker/types'
@@ -14,6 +31,8 @@
   import { restoreDesign } from './templates'
   import { setShapeFill } from '../../utils/fills'
   import { styleWhole } from '../../text/runs'
+  import { noTokens } from '../../restyle/designmd'
+  import type { DesignMdReport } from '../../restyle/service'
 
   /**
    * The Design panel (docs/spec/editors.md, Design panel): one design item at a time.
@@ -59,7 +78,9 @@
   let busy = $state(false)
 
   const optionName = (item: DesignItem, id: string) =>
-    browse?.optionName(item, id) ?? id.replace(/[-_:~]+/g, ' ')
+    id.startsWith('designmd:')
+      ? t('From DESIGN.md')
+      : (browse?.optionName(item, id) ?? id.replace(/[-_:~]+/g, ' '))
 
   // the open item's options, current first; the order stays while it is open, so a choice
   // never moves the option under the pointer
@@ -112,6 +133,72 @@
           'This document was not made from a template, so there is no original design to go back to.',
         ),
   )
+
+  // ── Import DESIGN.md (docs/spec/stylepick.md 8.1): one button, a dropped DESIGN.md, one result line
+  const canImport = $derived(!!editor.designService?.importDesignMd)
+  let fileInput = $state<HTMLInputElement | null>(null)
+  let result = $state('')
+
+  /** the result line: "Applied Acme: colors, fonts (X not available: kept Y), corners" */
+  function resultLine(report: DesignMdReport): string {
+    const missing = report.missing.map((m) =>
+      t('{family} not available: kept {current}', { family: m.family, current: m.kept }),
+    )
+    const parts = report.applied.map((part) =>
+      part === 'colours'
+        ? t('colors|DESIGN.md import') +
+          (report.contrastFixed
+            ? ` (${t('text color adjusted for contrast|DESIGN.md import')})`
+            : '')
+        : part === 'fonts'
+          ? t('fonts|DESIGN.md import') + (missing.length ? ` (${missing.join('; ')})` : '')
+          : t('corners|DESIGN.md import'),
+    )
+    if (!report.applied.includes('fonts') && missing.length) parts.push(`(${missing.join('; ')})`)
+    return t('Applied {name}: {parts}', {
+      name: report.name ?? 'DESIGN.md',
+      parts: joinList(parts, locale.current),
+    })
+  }
+
+  async function importFile(file: File) {
+    if (busy || editor.masterView) return
+    busy = true
+    result = ''
+    try {
+      const report = await editor.importDesignMd(await file.text())
+      if (report) result = resultLine(report)
+    } catch (error) {
+      if (noTokens(error)) result = t('This DESIGN.md has no color tokens.')
+      else errorToast(t('The DESIGN.md could not be applied.'), error)
+    } finally {
+      busy = false
+    }
+  }
+
+  function picked(e: Event & { currentTarget: HTMLInputElement }) {
+    const file = e.currentTarget.files?.[0]
+    e.currentTarget.value = ''
+    if (file) void importFile(file)
+  }
+
+  /** a file named DESIGN.md dropped on the panel */
+  const designMdOf = (e: DragEvent) =>
+    [...(e.dataTransfer?.files ?? [])].find((f) => f.name.toLowerCase() === 'design.md')
+
+  function dragOver(e: DragEvent) {
+    if (!canImport || ![...(e.dataTransfer?.types ?? [])].includes('Files')) return
+    e.preventDefault()
+  }
+
+  function drop(e: DragEvent) {
+    if (!canImport) return
+    const file = designMdOf(e)
+    if (!file) return
+    e.preventDefault()
+    e.stopPropagation()
+    void importFile(file)
+  }
 
   // ── Light and dark (docs/spec/editors.md, Light and dark colours)
   const ROLE_LABELS = {
@@ -167,7 +254,14 @@
     })
 </script>
 
-<div class="flex flex-col gap-3 px-3 pb-4" data-design-panel>
+<div
+  class="flex flex-col gap-3 px-3 pb-4"
+  data-design-panel
+  role="region"
+  aria-label={t('Design')}
+  ondragover={dragOver}
+  ondrop={drop}
+>
   <button
     type="button"
     class="flex items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-50"
@@ -254,6 +348,31 @@
         {/if}
       </li>
     {/each}
+    {#if canImport}
+      <li class="border-b border-ink-100 py-2" data-design-item="designmd">
+        <button
+          type="button"
+          class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-50"
+          disabled={busy || !!editor.masterView}
+          onclick={() => fileInput?.click()}
+          data-import-designmd
+        >
+          <Icon icon={FileUp} size={14} />
+          {t('Import DESIGN.md…')}
+        </button>
+        <input
+          bind:this={fileInput}
+          type="file"
+          accept=".md,.markdown,text/markdown,text/plain"
+          class="hidden"
+          onchange={picked}
+          data-designmd-file
+        />
+        {#if result}
+          <p class="mt-1.5 text-[11px] text-ink-500" role="status" data-designmd-result>{result}</p>
+        {/if}
+      </li>
+    {/if}
     {#if scheme}
       <li class="border-b border-ink-100 py-2" data-design-item="scheme">
         <span class="block text-xs font-semibold text-ink-800">{t('Light and dark')}</span>
@@ -280,7 +399,10 @@
         </div>
         <div class="mt-2 grid grid-cols-4 gap-1.5" data-scheme-swatches={previewed}>
           {#each SCHEME_ROLES as role (role)}
-            <label class="flex min-w-0 cursor-pointer flex-col gap-0.5" title={t(ROLE_LABELS[role])}>
+            <label
+              class="flex min-w-0 cursor-pointer flex-col gap-0.5"
+              title={t(ROLE_LABELS[role])}
+            >
               <input
                 type="color"
                 class="h-7 w-full cursor-pointer rounded border border-ink-200 bg-transparent p-0"
@@ -307,7 +429,9 @@
         {/if}
         {#if webExport}
           <p class="mt-2 text-[11px] text-ink-500">
-            {t('Exported websites and apps switch between light and dark with the visitor’s setting.')}
+            {t(
+              'Exported websites and apps switch between light and dark with the visitor’s setting.',
+            )}
           </p>
         {/if}
       </li>

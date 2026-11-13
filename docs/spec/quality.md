@@ -561,8 +561,8 @@ the local machine keeps focused runs during development.
   `GLADOFFICE_E2E_SET=full` (all specs but those that need another server) on Chromium,
   Firefox and WebKit on Linux in eight shards each, and on Chromium and WebKit on macOS and
   Chromium on Windows in eight shards each, all against the Linux build; one merged HTML
-  report per OS. Each of the template-site, picture-site and font-site modes and
-  flow-export (with the artboard render harness) has its own job with its own build and
+  report per OS. Each of the template-site, picture-site and font-site modes,
+  flow-export and video-glyphs (with the artboard render harness) has its own job with its own build and
   servers (AGENTS.md, Commands), and the style site its own build and run, each with its
   HTML report.
 - **Reports and retries.** Every browser job keeps its traces of failed tests (`traces-*`).
@@ -607,7 +607,8 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
   `tools/check-web-build.mjs`): Docs 70, Sheets 34, Slides and Design 128, PDF 42,
   Code 21 (the shared quick-access group, 2026-11-10), Music 25, Picture 20; Audio and
   each viewer their count measured on 2026-11-12 plus two, at most 12: E-book, Video and
-  3D model 10, Archive, Font and Calendar 11, Audio, Email and Notebook 12
+  3D model 10, Archive, Font and Calendar 11, Audio, Email and Notebook 12; DjVu & XPS
+  and CAD drawing (Beta) 10 each, measured 8 on 2026-11-12
   ([viewers.md](viewers.md), Budgets, which also caps their own first-open code, keeps
   their code out of the shell and every other first open, and records the sizes). A new chunk that pushes an editor over is merged or deferred, never
   budgeted in. Measured 2026-11-10 on a blank document from its deep link, Chromium,
@@ -642,14 +643,21 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
     loaded it) join it (`apps/web/config/shared-helpers.ts`; acceptance: `the Trusted Types
 policy joins the svelte chunk with the other shared helpers, and none of them imports
 anything`), since the
-    shell and every first open load them all. Only the modules named
+    shell and every first open load them all; so does Svelte's `MediaQuery`
+    (`svelte/reactivity`'s `media-query.js` and `reactive-value.js`), which the artboard
+    and the SVG editor both use (on its own one more request for Design and Slides,
+    2026-11-12). Only the modules named
     there go into these chunks (`output.onlyExplicitManualChunks`): a named chunk otherwise
     takes in everything its modules import. The File menu, the quick-access group with its
     icons (`lucide`'s Save, Undo 2 and Redo 2) and the icon component they draw with are one
     chunk (`FileMenu`): every editor's opening loads all of them, and once the viewers used
     the File menu alone they became three (2026-11-12). Docs' and Code & Text's off-thread
     helpers stay one chunk with the diagram languages (`off-thread`), which the Markdown
-    converters they and the e-book viewer load on use share.
+    converters they and the e-book viewer load on use share. The artboard's export fonts
+    (`fonts/embed.ts`, `@gladoffice/artboard/export-fonts`) and the list markers they read
+    (`text/list.ts`) are one chunk (`export-fonts`): Design's and Slides' first open loads
+    them, and the SVG editor's SVG export loads them from outside the artboard, so on
+    their own they were two chunks split off the artboard's (2026-11-12).
   - Each package draws with its own copy of the `lucide` icons it imports (the build's
     `ownLucideIcons`, `?lucide-for=<package>`): an icon shared between two packages became
     a chunk of a few dozen bytes, one more request in every first open that needs it, each
@@ -994,25 +1002,62 @@ Native browser features over hand-written ones, from the Modern Web Guidance sca
 
 - **Modal dialogs** are `<dialog>` elements opened with `showModal()`: Tab stays inside, the
   page behind is inert, and Escape arrives as the dialog's `cancel` event (no window key
-  listeners). A press on the backdrop (the dialog itself, outside its box) closes it; one
+  listeners). The Docs and Sheets shells also close on the Escape keydown itself (unless
+  it is cancelled or part of an IME composition) and cancel it, so the browser fires no
+  second `cancel`: in a search field that has text Chromium clears the field and fires no
+  `cancel`, and the dialog must still close (2026-11-13). A press on the backdrop (the dialog itself, outside its box) closes it; one
   on its padding does not. It focuses its first control and gives focus back on close. A
   choice asked from inside a modal (the artboard's `choiceDialog`, e.g. the font warning
   of Export and Print) is a modal `<dialog>` of its own, so it opens above; a toast is a
   manual popover, so it shows over a modal. The artboard's `Modal.svelte` and
-  `OverlayHost.svelte` and the PDF editor's `Modal.svelte` do this; the Docs and Sheets
-  dialogs still trap focus by script (TODO.md, Beta). The browser keeps Tab inside a modal
-  dialog only within its own document, so in an editor's frame (Slides and Design run in
-  one) Tab at the dialog's last control, or Shift+Tab at its first, wraps to the other end
-  by hand (`wrapTab`, `@gladoffice/ui/dialog-tab`) instead of leaving the frame for the
-  page around it; the artboard's `Modal.svelte` and its choice dialog do this. Acceptance:
+  `OverlayHost.svelte`, the PDF editor's `Modal.svelte`, the Docs dialog shell
+  (`apps/docs/src/web-svelte/Dialog.svelte`, about 30 dialogs; a press on the backdrop
+  closes, a dialog's own control may take the first focus) and the Sheets one
+  (`apps/sheets/src/chrome/dialogs/Dialog.svelte`, through the `modal` action: the
+  `[data-autofocus]` control takes the first focus; a click on the backdrop cancels unless
+  the dialog says otherwise) do this. The browser keeps Tab inside a modal dialog only
+  within its own document, so in an editor's frame (Docs, Sheets; Slides and Design run
+  in one too, so the artboard's `Modal.svelte` and its choice dialog also do this) Tab at
+  the first or last control wraps by hand (`wrapTab`, `@gladoffice/ui/dialog-tab`)
+  instead of leaving the frame. Without user activation Chromium closes a dialog on Escape with no
+  `cancel` event, so the shells also hear its `close` event. Moving an open modal dialog
+  in the page takes it out of the top layer, so Docs' Paste Special, which is moved out of
+  the ribbon after it opens, is made modal again where it lands. A list or palette open
+  inside a dialog takes Escape first and cancels it (`preventDefault`), so the dialog
+  stays open. The Docs shell decides before `close()` whether the opener gets focus back:
+  Svelte has already taken the dialog off the page when its cleanup runs, and WebKit's
+  `close()` of it then hands focus to the element focused before `showModal()`
+  (2026-11-12). Acceptance: `the
+artboard modal is a native modal dialog, so Tab stays inside and the page behind is
+inert`, `the artboard modal closes on Escape (cancel), the close button and a backdrop
+press, not on its padding`, `a choice dialog is a native modal dialog, so it opens above
+an artboard modal and takes the input`, `a toast shows in the top layer, so it stays
+visible over an artboard modal`, `a Docs dialog is a native modal dialog that closes on
+cancel and a backdrop press, not on its padding`, `Escape in a search field that has text
+closes the dialog`, `closing returns focus to the opener
+even when close() moves it back to the element focused before`
+  (`apps/docs/tests/modal-dialog.test.ts`),
   `Tab wraps at the edges of a modal dialog in an editor frame instead of leaving the
 frame` (`packages/ui/tests/dialog-tab.test.ts`), `an artboard modal keeps Tab inside the
-editor frame` (`e2e/web/artboard-modal-frame.spec.ts`), `the artboard modal is
-a native modal dialog, so Tab stays inside and the page behind is inert`, `the artboard
-modal closes on Escape (cancel), the close button and a backdrop press, not on its
-padding`, `a choice dialog is a native modal dialog, so it opens above an artboard modal
-and takes the input`, `a toast shows in the top layer, so it stays visible over an
-artboard modal`.
+editor frame` (`e2e/web/artboard-modal-frame.spec.ts`), `Sheets dialogs are native modal dialogs:
+Escape (cancel) closes and focus returns to the opener`, `Escape in a search field that has
+text closes the dialog`, `a click on the Sheets backdrop cancels; one on the card or its padding does
+not` (`apps/sheets/tests/modal-dialog.test.ts`).
+- **Anchored lists fall back to a plain position**: the shared dropdown list
+  (`.gs-dd-pop`, `packages/ui/src/dropdown.css`) and the Sheets ribbon lists and colour
+  panels (`.menu-select-drop`, `.sheets-color-pop`, `apps/sheets/src/renderer/styles.css`)
+  are placed by CSS anchor positioning only inside `@supports (top: anchor(bottom))`. A
+  browser without it opens them absolutely positioned under their trigger's left edge
+  (they may be clipped by a scrolling parent there, but never land on top of the trigger).
+  Acceptance: `anchor-positioned lists are gated by @supports and fall back to a plain
+position` (`packages/ui/tests/dropdown-css.test.ts`).
+- **Music popovers** (Transpose and the chord editor, `apps/music/src/Transpose.svelte`,
+  `ChordEditor.svelte`) are `popover="auto"`, shown with `showPopover()` and placed by
+  `fitOverlay`: Escape and a press outside close them (light dismiss), and closing is
+  heard through the `toggle` event. A press outside that lands on another control keeps
+  the focus there; otherwise the chord editor gives it back to the score. Acceptance:
+  `music popovers are auto popovers that close through their toggle event`
+  (`apps/music/tests/ui2.test.ts`).
 - **Enter during IME composition** belongs to the input method: a key with `isComposing`
   or `keyCode` 229 (Safari, older Chromium) never commits, submits or cancels. Sheets'
   shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/WorkbookVisuals.tsx`) follows
@@ -1098,7 +1143,9 @@ SVG`.
    - `main-headers`: the main site's CSP (`form-action 'none'`, `object-src 'none'`,
      `base-uri`, `frame-ancestors`; the font site in `font-src`, each picture site in
      `img-src`), COOP `same-origin`, COEP `require-corp`, `nosniff`, `no-referrer`,
-     `Strict-Transport-Security`, `Permissions-Policy`, `no-cache` on the page; a hashed
+     `Strict-Transport-Security`, `Permissions-Policy` (no camera, location or payment; the
+     microphone for the site itself, which Record in Audio and on a video's Voice lane asks
+     for, the editor frames allowed it by `allow`), `no-cache` on the page; a hashed
      `assets/` script cached for a year as `immutable` without a joined `no-cache`; `sw.js` with `no-cache` and
      `Service-Worker-Allowed: /`.
    - `web-present-headers`: `/web-present.html` and `/web-present` carry

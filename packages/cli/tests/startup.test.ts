@@ -16,7 +16,7 @@ const work = mkdtempSync(join(tmpdir(), 'gladoffice-startup-'))
 
 /** Inputs that make a chunk an engine chunk: the engines and the CLI's format adapters. */
 const ENGINE_INPUT =
-  /(^|\/)((docx-engine|pptx-engine|pptx-render|pptx-ops|xlsx-gateway|xlsx-wasm|pdf2docx|music-core|markdown-docx|docs-core)\/src\/|src\/formats\/|node_modules\/(@embedpdf|pdf-lib|jszip|@tiptap|katex)\/)/
+  /(^|\/)((docx-engine|pptx-engine|pptx-render|pptx-ops|xlsx-gateway|xlsx-wasm|pdf2docx|music-core|scene3d-core|markdown-docx|docs-core)\/src\/|src\/formats\/|node_modules\/(@embedpdf|pdf-lib|jszip|@tiptap|katex|three)\/)/
 
 /** dist chunk file name -> whether it holds engine code (from dist/build-meta.json). */
 let engineChunk: Map<string, boolean>
@@ -231,6 +231,16 @@ describe('startup', () => {
     expect(engines.some((c) => chunkInputs.get(c)!.some((i) => i.includes('docx-engine/')))).toBe(
       true,
     )
+  })
+
+  it('a Draco-compressed GLB reads through the bundled CLI', async () => {
+    // the bundled chunks are not where three's relative decoder URLs point: dist/draco/
+    // holds the copies build.mjs ships (docs/spec/scene3d.md, CLI packaging)
+    expect(existsSync(join(dist, 'draco', 'draco_decoder.wasm'))).toBe(true)
+    const fixture = resolve(here, '../scene3d-core/tests/fixtures/box-draco.glb')
+    const s = await start(['model3d', 'read', fixture, '--json'])
+    expect(s.code, s.stdout).toBe(0)
+    expect(JSON.parse(s.stdout).detail).toMatchObject({ nodes: 1, triangles: 12 })
   })
 
   it('the entry starts in a fraction of the time the engines take to load', async () => {

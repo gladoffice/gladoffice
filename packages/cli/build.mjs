@@ -6,7 +6,7 @@
 // every other command loads its engine chunks on first use (docs/spec/agent-connector.md#startup).
 // It writes the MCP tools' typed op schemas (dist/mcp-schemas.json), the chunk inputs
 // (dist/build-meta.json, for tests/startup.test.ts) and copies the runtime assets beside it: the PDFium and
-// spreadsheet WASM binaries, the music MP3 encoder and synthesizer data, the agent skills, the design catalog, the page script
+// spreadsheet WASM binaries, the Draco decoder, the music MP3 encoder and synthesizer data, the agent skills, the design catalog, the page script
 // that draws diagrams in a local browser (diagram-page.mjs), the one that draws designs and
 // decks with the canvas's renderer (design-page.mjs) and the licenses
 // (THIRD-PARTY-LICENSES.txt lists every bundled npm package).
@@ -157,27 +157,27 @@ function assets() {
       join(repo, 'packages/music-core/models', name),
       `music-models/${name}`,
     ]),
+    // the Draco decoder three's glTF reader loads for compressed models (src/resources.ts)
+    ...['draco_wasm_wrapper.js', 'draco_decoder.wasm'].map((name) => [
+      createRequire(join(repo, 'packages/scene3d-core/package.json')).resolve(
+        `three/examples/jsm/libs/draco/gltf/${name}`,
+      ),
+      `draco/${name}`,
+    ]),
     [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],
     [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],
     [join(repo, 'NOTICE'), 'NOTICE'],
   ]
 }
 
-async function bundle() {
-  const missing = assets().filter(([from]) => !existsSync(from))
-  if (missing.length) {
-    throw new Error(
-      `missing build inputs:\n${missing.map(([from]) => `  ${from}`).join('\n')}\n` +
-        'run `bun run build:wasm` at the repository root for the spreadsheet engine',
-    )
-  }
-  // a checkout's bin/gladoffice may be running the old bundle: only a release build (prepack) starts clean
-  if (process.argv.includes('--clean')) rmSync(dist, { recursive: true, force: true })
-  const { metafile } = await build({
-    entryPoints: { gladoffice: join(here, 'src/cli.ts') },
+/**
+ * esbuild's options for the CLI's chunks, without the entry and the output folder
+ * @returns {import('esbuild').BuildOptions}
+ */
+export function esbuildOptions() {
+  return {
     // metafile paths (the license list) are relative to this folder, whatever the caller's cwd
     absWorkingDir: here,
-    outdir: dist,
     // flat: the chunks find their assets beside them, as the single bundle did
     chunkNames: 'chunk-[hash]',
     outExtension: { '.js': '.mjs' },
@@ -207,6 +207,9 @@ async function bundle() {
     alias: {
       'pdf-lib': 'pdf-lib/es/index.js',
       '@pdf-lib/fontkit': '@pdf-lib/fontkit/dist/fontkit.es.js',
+      // no `exports`: its `main` is a UMD build that requires three's deprecated CommonJS
+      // entry; its ES source imports the one three the 3D core uses (tests/model3d-bundle.test.ts)
+      'three-bvh-csg': 'three-bvh-csg/src/index.js',
     },
     loader: {
       '.css': 'empty',
@@ -219,6 +222,23 @@ async function bundle() {
       '.svelte': 'empty',
     },
     plugins: [rawText, assetUrl, eagerGlobs],
+  }
+}
+
+async function bundle() {
+  const missing = assets().filter(([from]) => !existsSync(from))
+  if (missing.length) {
+    throw new Error(
+      `missing build inputs:\n${missing.map(([from]) => `  ${from}`).join('\n')}\n` +
+        'run `bun run build:wasm` at the repository root for the spreadsheet engine',
+    )
+  }
+  // a checkout's bin/gladoffice may be running the old bundle: only a release build (prepack) starts clean
+  if (process.argv.includes('--clean')) rmSync(dist, { recursive: true, force: true })
+  const { metafile } = await build({
+    ...esbuildOptions(),
+    entryPoints: { gladoffice: join(here, 'src/cli.ts') },
+    outdir: dist,
   })
   pruneStaleChunks(metafile)
   writeFileSync(join(dist, 'build-meta.json'), JSON.stringify(metafile))
@@ -271,10 +291,16 @@ function typedSchemas() {
   return JSON.parse(r.stdout)
 }
 
-/** Name, version, license and license text of every npm package the bundle contains. */
-function thirdPartyLicenses(metafile) {
+/**
+ * Name, version, license and license text of every npm package the bundle contains. Inputs
+ * outside esbuild's file namespace are left out: `(disabled):<path>` is a module a browser-field
+ * `false` mapping replaced with an empty one (its code is not in the bundle), and
+ * `<namespace>:<path>` is a plugin's virtual module. A one-letter prefix is a Windows drive.
+ */
+export function thirdPartyLicenses(metafile) {
   const dirs = new Set()
   for (const input of Object.keys(metafile.inputs)) {
+    if (/^(\([^)]*\)|[\w-]{2,}):/.test(input)) continue
     const m = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input)
     if (m) dirs.add(resolve(here, m[1]))
   }

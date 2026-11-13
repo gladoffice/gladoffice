@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { homeCards } from '../../apps/web/src/home-layout'
+import { balancedColumns } from '../../apps/web/src/home-rows'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -13,19 +15,7 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
   const menu = page.locator('#home-hidden-items')
   const trigger = page.getByRole('button', { name: /^Hidden \(/ })
   await expect(trigger).toHaveCount(0)
-  for (const id of [
-    'docs',
-    'sheets',
-    'slides',
-    'design',
-    'web',
-    'pdf',
-    'code',
-    'music',
-    'picture',
-    'audio',
-    'viewers',
-  ]) {
+  for (const id of homeCards) {
     const slot = page.locator(`.create-card.${id}`).locator('../..')
     await slot.hover()
     await slot.getByRole('button', { name: /^Hide / }).click()
@@ -36,7 +26,8 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
   await page.reload()
   await expect(page.locator('.create-card')).toHaveCount(0)
   await trigger.hover()
-  await expect(menu.getByRole('group')).toHaveCount(12)
+  // every create card and the install hint
+  await expect(menu.getByRole('group')).toHaveCount(homeCards.length + 1)
   const code = menu.getByRole('group', { name: 'Code & Text', exact: true })
   await code.getByRole('button', { name: 'Open', exact: true }).click()
   await editor(page, 'code')
@@ -63,7 +54,7 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
   // two or more listed: Restore all returns them together
   await restoreAll.click()
   await expect(trigger).toHaveCount(0)
-  await expect(page.locator('.create-card')).toHaveCount(11)
+  await expect(page.locator('.create-card')).toHaveCount(homeCards.length)
   await expect(page.locator('#install-hint')).toBeVisible()
 })
 
@@ -467,10 +458,13 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
     'slides',
     'design',
     'web',
+    'movie',
     'music',
     'pdf',
     'picture',
+    'svg',
     'audio',
+    'scene3d',
     'viewers',
   ])
   await page.getByRole('button', { name: 'Hidden (1)' }).hover()
@@ -483,11 +477,14 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
       'slides',
       'design',
       'web',
+      'movie',
       'code',
       'music',
       'pdf',
       'picture',
+      'svg',
       'audio',
+      'scene3d',
       'viewers',
     ])
   const left = page.getByRole('button', { name: 'Move Spreadsheet left' })
@@ -634,45 +631,63 @@ const createRows = (page: Page) =>
 test('Home create cards wrap into two balanced rows of up to seven (6 + 5 for eleven), never a lonely card', async ({
   page,
 }) => {
-  const expected: [number, number[]][] = [
-    [2560, [6, 5]],
-    [1920, [6, 5]],
-    [1440, [6, 5]],
-    [1366, [6, 5]],
-    [1100, [4, 4, 3]],
-    [900, [4, 4, 3]],
-    [600, [2, 2, 2, 2, 2, 1]],
-    [390, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
+  // rows for 14, 11, 9 and 7 shown cards at desktop (room 7), laptop (6), 1100 px and
+  // tablet (4) and phone (1) widths: at most seven a row (docs/spec/shell.md, Balanced
+  // create rows)
+  const widths = [1920, 1366, 1100, 900, 390]
+  const expected: [string[], number[][]][] = [
+    [[], [[7, 7], [5, 5, 4], [3, 3, 3, 3, 2], [3, 3, 3, 3, 2], Array(14).fill(1)]],
+    [
+      ['scene3d', 'movie', 'viewers'],
+      [[6, 5], [6, 5], [4, 4, 3], [4, 4, 3], Array(11).fill(1)],
+    ],
+    [
+      ['svg', 'audio', 'scene3d', 'movie', 'viewers'],
+      [[5, 4], [5, 4], [3, 3, 3], [3, 3, 3], Array(9).fill(1)],
+    ],
+    [
+      ['music', 'picture', 'svg', 'audio', 'scene3d', 'movie', 'viewers'],
+      [[7], [4, 3], [4, 3], [4, 3], Array(7).fill(1)],
+    ],
   ]
-  await expect(page.locator('.create-slot')).toHaveCount(11)
-  for (const [width, rows] of expected) {
-    await page.setViewportSize({ width, height: 900 })
-    await expect.poll(() => createRows(page), { message: `${width} px` }).toEqual(rows)
-    // the room at this width: as many 199 px columns as fit, never more than seven
-    const room = await page.locator('.create-grid').evaluate((grid) => {
-      const gap = parseFloat(getComputedStyle(grid).columnGap)
-      return Math.max(1, Math.floor((grid.clientWidth + gap) / (199 + gap)))
-    })
-    expect(rows[0], `${width} px`).toBeLessThanOrEqual(Math.min(room, 7))
-  }
-  // any count: seven shown cards at 1366 px make 4 + 3
-  await page.setViewportSize({ width: 1366, height: 900 })
-  await page.evaluate((key) => {
-    const cards = [
-      ...['docs', 'sheets', 'slides', 'design', 'web', 'pdf', 'code', 'music', 'picture'],
-      ...['audio', 'viewers'],
-    ]
-    localStorage.setItem(
-      key,
-      JSON.stringify({
-        version: 1,
-        hidden: ['music', 'picture', 'audio', 'viewers'],
-        sections: ['templates', 'music', 'recent'],
-        cards,
-      }),
+  for (const [hidden, rowsByWidth] of expected) {
+    await page.evaluate(
+      ([key, hidden, cards]) =>
+        localStorage.setItem(
+          key,
+          JSON.stringify({
+            version: 1,
+            hidden,
+            sections: ['templates', 'music', 'recent'],
+            cards,
+          }),
+        ),
+      [hiddenKey, hidden, homeCards] as const,
     )
-  }, hiddenKey)
+    await page.reload()
+    const shown = homeCards.length - hidden.length
+    await expect(page.locator('.create-slot')).toHaveCount(shown)
+    for (const [index, width] of widths.entries()) {
+      await page.setViewportSize({ width, height: 900 })
+      const label = `${shown} cards at ${width} px`
+      await expect.poll(() => createRows(page), { message: label }).toEqual(rowsByWidth[index])
+      // the rule itself, for the room m at this width
+      const { room, columns } = await page.locator('.create-grid').evaluate((grid) => {
+        const gap = parseFloat(getComputedStyle(grid).columnGap)
+        const slots = [...grid.querySelectorAll('.create-slot')]
+        const first = Math.round(slots[0]!.getBoundingClientRect().top)
+        return {
+          room: Math.max(1, Math.floor((grid.clientWidth + gap) / (199 + gap))),
+          columns: slots.filter((slot) => Math.round(slot.getBoundingClientRect().top) === first)
+            .length,
+        }
+      })
+      expect(columns, label).toBe(balancedColumns(shown, room))
+    }
+  }
+  // room 2: seven rows of two for fourteen
+  await page.evaluate((key) => localStorage.removeItem(key), hiddenKey)
   await page.reload()
-  await expect(page.locator('.create-slot')).toHaveCount(7)
-  await expect.poll(() => createRows(page)).toEqual([4, 3])
+  await page.setViewportSize({ width: 600, height: 900 })
+  await expect.poll(() => createRows(page)).toEqual(Array(7).fill(2))
 })

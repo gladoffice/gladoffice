@@ -9,6 +9,7 @@
  */
 import { CHART_TYPES } from '../chart/data'
 import { FORM_CONTROLS } from '../types'
+import { GLB_DATA_URL } from '../model3d/glb-url'
 
 /** the `schema` a `.glad` file carries */
 export const GLAD_SCHEMA_VERSION = 3
@@ -23,8 +24,9 @@ export const GLAD_ELEMENT_TYPES = [
   'media',
   'embed',
   'form',
+  'model3d',
 ] as const
-export const GLAD_DOC_KINDS = ['deck', 'site', 'app', 'design'] as const
+export const GLAD_DOC_KINDS = ['deck', 'site', 'app', 'design', 'video'] as const
 export const GLAD_MEDIA_KINDS = ['video', 'audio'] as const
 export const GLAD_EMBED_KINDS = ['iframe', 'snippet'] as const
 /** media plays from the document itself: a data URL of audio or video, or a blob URL */
@@ -90,7 +92,7 @@ export function gladSchema(id?: string): Record<string, unknown> {
       width: positive,
       height: positive,
       kind: {
-        description: `${GLAD_DOC_KINDS.join(', ')}; deck opens in Slides, the others in Design. Another value is dropped.`,
+        description: `${GLAD_DOC_KINDS.join(', ')}; deck opens in Slides, video in Video, the others in Design. Another value is dropped.`,
         examples: [...GLAD_DOC_KINDS],
       },
       pages: { type: 'array', minItems: 1, items: { $ref: '#/$defs/page' } },
@@ -150,6 +152,25 @@ export function gladSchema(id?: string): Record<string, unknown> {
             properties: {
               kind: { enum: [...GLAD_EMBED_KINDS] },
               code: { type: 'string' },
+            },
+          }),
+          when('model3d', {
+            description:
+              'a 3D model (docs/spec/scene3d-embed.md): src is the GLB as a data URL, camera an orbit camera in degrees and metres, poster its picture',
+            required: ['src', 'camera'],
+            properties: {
+              src: { type: 'string', pattern: flaglessPattern(GLB_DATA_URL) },
+              camera: {
+                type: 'object',
+                required: ['azimuth', 'elevation', 'distance', 'fov', 'target'],
+                properties: {
+                  azimuth: finite,
+                  elevation: finite,
+                  distance: finite,
+                  fov: finite,
+                  target: { type: 'array', minItems: 3, maxItems: 3, items: finite },
+                },
+              },
             },
           }),
           when('form', {

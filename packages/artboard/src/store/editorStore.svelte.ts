@@ -48,13 +48,16 @@ import {
   shareUnchanged,
   type RestyleDeps,
 } from '../restyle/restyle'
+import { importDesignMdDocument } from '../restyle/designmd'
 import type {
   DesignApplied,
   DesignApplyOptions,
   DesignItems,
+  DesignMdReport,
   DesignService,
 } from '../restyle/service'
 import type { StylePickerService } from '../stylepicker/types'
+import { isVideo } from '../video/model'
 import type { PictureLibrary } from '../components/config'
 import { addRamp, removeRamp } from '../utils/ramp'
 import { pageInScheme, setSchemeColour, shownSet, useScheme } from '../utils/scheme'
@@ -120,6 +123,8 @@ function sameTree(a: unknown, b: unknown): boolean {
 }
 
 export const FIT_MARGIN = 56
+/** a video's frame: the preview stage's margin, so the frame keeps its size on Play (video.md, 3) */
+export const VIDEO_FIT_MARGIN = 24
 /** the margin a whole-page fit keeps along the axis that limits it (a third of the other) */
 export const FIT_TIGHT_MARGIN = Math.round(FIT_MARGIN / 3)
 
@@ -279,6 +284,12 @@ class EditorStore {
   /** snapshot taken at gesture start; it becomes an undo step in endGesture only if the
    * gesture actually changed the document */
   #gestureStart: ArtboardDocument | null = null
+
+  /**
+   * set by a video's timeline while it is open: places new video and audio elements on
+   * the scene's clock in the same change (docs/spec/video.md, 11, Adding)
+   */
+  placeAdded: ((page: Page, added: CanvasElement[], doc: ArtboardDocument) => void) | null = null
 
   /**
    * The steps inside a text edit session (docs/spec/editors.md, Rich text): Ctrl/⌘+Z in the
@@ -497,6 +508,23 @@ class EditorStore {
     this.dirty = true
   }
 
+  /**
+   * Amend `base` (a state of this document's history) and every state after it, as though
+   * `fn` had been part of the step that made `base`: undoing that step takes it away with
+   * the step. False, changing nothing, when `base` is no longer in the history or has been
+   * undone (it is a later state than the current one).
+   */
+  amendFrom(base: ArtboardDocument, fn: (doc: ArtboardDocument) => void): boolean {
+    const at = this.doc === base ? this.past.length : this.past.indexOf(base)
+    if (at < 0) return false
+    const amend = (doc: ArtboardDocument) => produce(doc, fn)
+    this.past = [...this.past.slice(0, at), ...this.past.slice(at).map(amend)]
+    this.future = this.future.map(amend)
+    this.doc = amend(this.doc)
+    this.dirty = true
+    return true
+  }
+
   undo() {
     if (this.#textHistory(false)) return
     const prev = this.past.at(-1)
@@ -562,7 +590,9 @@ class EditorStore {
   addElements(els: CanvasElement[], opts?: { select?: boolean; pageIndex?: number }) {
     const pageIndex = opts?.pageIndex ?? this.pageIndex
     this.#mutate((d) => {
-      d.pages[pageIndex].elements.push(...els)
+      const page = d.pages[pageIndex]
+      page.elements.push(...els)
+      this.placeAdded?.(page, page.elements.slice(-els.length), d)
     })
     if (opts?.select !== false) this.selection = els.map((e) => e.id)
   }
@@ -807,6 +837,23 @@ class EditorStore {
     const service = this.designService
     if (!service) return Promise.resolve(false)
     return this.#restyle((doc) => redesignDocument(doc, service, items, options, this.designDeps))
+  }
+
+  /**
+   * Import a DESIGN.md (docs/spec/stylepick.md 8.1): its colour, fonts and corners in one
+   * undo step. What changed, or null when nothing was applied; rejects for a file without
+   * colour tokens (`code: 'no-tokens'`).
+   */
+  async importDesignMd(markdown: string): Promise<DesignMdReport | null> {
+    const service = this.designService
+    if (!service?.importDesignMd) return null
+    let report: DesignMdReport | null = null
+    const done = await this.#restyle(async (doc) => {
+      const applied = await importDesignMdDocument(doc, service, markdown, this.designDeps)
+      report = applied.report
+      return applied
+    })
+    return done ? report : null
   }
 
   /** Reset design: the selected elements lose `custom` and take the recorded items. */
@@ -1263,7 +1310,10 @@ class EditorStore {
     const before = this.doc
     this.#mutate((d) => void movePagesIn(d, indexes, slot))
     if (this.doc === before) return false
-    this.pageIndex = Math.max(0, this.doc.pages.findIndex((p) => p.id === shown))
+    this.pageIndex = Math.max(
+      0,
+      this.doc.pages.findIndex((p) => p.id === shown),
+    )
     return true
   }
 
@@ -1370,16 +1420,24 @@ class EditorStore {
     }
     this.#pendingFit = null
     const { width, height } = shown
+    // a video's frame above its timeline always shows whole, as large as the preview
+    // stage draws it (docs/spec/video.md, 3)
+    const video = isVideo(this.doc)
+    const m = video ? VIDEO_FIT_MARGIN : FIT_MARGIN
     const long =
       mode === 'width' ||
-      (mode === 'auto' && height / width > ((vh - FIT_MARGIN * 2) / (vw - FIT_MARGIN * 2)) * 1.6)
+      (mode === 'auto' && !video && height / width > ((vh - m * 2) / (vw - m * 2)) * 1.6)
     const z = clamp(
-      long ? (vw - FIT_MARGIN * 2) / width : fitAllZoom(vw, vh, width, height),
+      long
+        ? (vw - m * 2) / width
+        : video
+          ? Math.min((vw - m * 2) / width, (vh - m * 2) / height)
+          : fitAllZoom(vw, vh, width, height),
       0.05,
       2,
     )
     this.zoom = z
-    this.pan = { x: (vw - width * z) / 2, y: long ? FIT_MARGIN : (vh - height * z) / 2 }
+    this.pan = { x: (vw - width * z) / 2, y: long ? m : (vh - height * z) / 2 }
     this.#fitted = { zoom: z, ...this.pan, mode }
   }
 

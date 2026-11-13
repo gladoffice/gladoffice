@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Linked tabs, the shell's part (docs/spec/shell.md, Linked tabs): a tab opened on a part
- * of another tab's document (a picture, a page's music, a sound clip) whose Save writes it
- * back there.
+ * of another tab's document (a picture, a page's music, a sound clip, a 3D model) whose Save
+ * writes it back there.
  * Loaded when an editor first opens one; the links live in memory only.
  */
 import { isPlatformCancellation, type EditorCapture } from '@gladoffice/platform'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import { editorKinds, kindForFile } from '../file-kind'
+import { editorKinds, linkedKindFor } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
 import type { EditorToShell } from '../protocol'
 import { askConfirm } from './dialogs.svelte'
@@ -27,6 +27,19 @@ import {
 type Outcome = Extract<EditorToShell, { type: 'linked-saved' }>
 const pending = new Map<string, { hostId: string; resolve(answer: Outcome): void }>()
 
+/** the host's notices for what a linked tab of this kind edits: a picture, music, a sound
+ * clip, a 3D model */
+const NOTICES = {
+  picture: { updated: 'linkedPictureUpdated', gone: 'linkedPictureGone' },
+  music: { updated: 'linkedMusicUpdated', gone: 'linkedMusicGone' },
+  audio: { updated: 'linkedAudioUpdated', gone: 'linkedAudioGone' },
+  scene3d: { updated: 'linkedModelUpdated', gone: 'linkedModelGone' },
+} as const
+const noticesOf = (tab: Tab) =>
+  tab.kind === 'music' || tab.kind === 'audio' || tab.kind === 'scene3d'
+    ? NOTICES[tab.kind]
+    : NOTICES.picture
+
 /** what the host's document is called now */
 const documentName = (hostId: string) => findTab(hostId)?.title ?? ''
 
@@ -42,7 +55,7 @@ export function receive(
     entry.resolve(data)
     return
   }
-  const kind = kindForFile(data.file)
+  const kind = linkedKindFor(data.file)
   if (!kind || !editorKinds.includes(kind) || host.closed) return
   const tab = createTab(kind, data.file)
   tab.link = { hostId: host.id, linkId: data.linkId, label: data.label }
@@ -74,9 +87,9 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
       pending.set(requestId, { hostId: host.id, resolve })
       host.send({ type: 'linked-save', requestId, linkId: link.linkId, file })
     })
-    const part = tab.kind === 'music' ? 'Music' : tab.kind === 'audio' ? 'Audio' : 'Picture'
+    const notices = noticesOf(tab)
     if (answer.outcome === 'gone') {
-      notify(() => t(`linked${part}Gone`, { document: host.title }), true, {
+      notify(() => t(notices.gone, { document: host.title }), true, {
         label: () => t('saveAs'),
         run: () => void saveTab(tab, true),
       })
@@ -88,7 +101,7 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
       await removeOwnRecovery(tab)
     }
     tab.send({ type: 'saved', file, clean: !tab.dirty })
-    notify(() => t(`linked${part}Updated`), false, {
+    notify(() => t(notices.updated), false, {
       label: () => t('linkedUndo'),
       run: () => findTab(host.id)?.send({ type: 'linked-undo' }),
     })

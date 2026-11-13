@@ -4,7 +4,14 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, extname } from 'node:path'
 import { flagBool, flagString } from '../args'
 import { absolutePath, isAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
-import { applyOps, blankDeck, inlineLocalFiles, parseOps, saveDeck } from '../formats/pptx'
+import {
+  applyOps,
+  blankDeck,
+  inlineLocalFiles,
+  openDeck,
+  parseOps,
+  saveDeck,
+} from '../formats/pptx'
 import {
   auditDeckBytes,
   buildDeckFromDir,
@@ -21,7 +28,15 @@ import {
   type CsvTableOptions,
   type TableInput,
 } from '../formats/xlsx'
-import { blankDocument, closeDocument, fillFromHtml, saveDocument } from '../formats/docx'
+import {
+  blankDocument,
+  closeDocument,
+  fillFromHtml,
+  importDesignMdDocx,
+  openDocument,
+  saveDocument,
+} from '../formats/docx'
+import { designMdError, designMdSlidesTheme, readDesignMd } from '../formats/design-md'
 import { markdownToDocx } from '../formats/markdown'
 import { runWorkbookDsl } from '../formats/xlsx-dsl'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -70,12 +85,19 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       undefined,
       { reason: 'invalid_argument' },
     )
+  // a project's DESIGN.md as the theme (docs/spec/stylepick.md 8.1), read before anything is written
+  const designMd = readDesignMd(args, ctx)
+  if (designMd !== undefined && type === 'xlsx')
+    throw new CliError(EXIT.usage, '--design-md goes with --type pptx or docx', undefined, {
+      reason: 'invalid_argument',
+    })
   const output = resolveOutput(out, ctx, {
     force: flagBool(args, 'force'),
     fresh: true,
   })
   if (type === 'docx') {
     const r = await createDocx(args, ctx)
+    if (designMd !== undefined) r.bytes = await themeDocx(r.bytes, designMd)
     await writeChecked(output, r.bytes)
     return { summary: `created ${basename(output)}`, outputPath: output, detail: r.detail }
   }
@@ -91,6 +113,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     flagString(args, 'spec') !== undefined
       ? await createPptxFromSpec(args, ctx)
       : await createPptx(args, ctx)
+  if (designMd !== undefined) result.bytes = await themeDeck(result.bytes, designMd)
   await writeChecked(output, result.bytes)
   const detail: Record<string, unknown> = { ...result.detail }
   // The deck is already on disk: an audit failure must not turn the
@@ -326,6 +349,37 @@ async function createDocx(
     undefined,
     { reason: 'unsupported' },
   )
+}
+
+/** a new deck in a DESIGN.md's theme: the applyTheme op it stands for */
+async function themeDeck(bytes: Uint8Array, markdown: string): Promise<Uint8Array> {
+  let op
+  try {
+    op = designMdSlidesTheme(markdown)
+  } catch (err) {
+    throw new CliError(EXIT.usage, `--design-md: ${designMdError(err)}`, undefined, {
+      reason: 'invalid_argument',
+    })
+  }
+  const opened = await openDeck(bytes)
+  const r = applyOps(opened, [op as never], { isolation: 'atomic' })
+  if (!r.applied) throw txnFailure(r, 0)
+  return saveDeck(opened)
+}
+
+/** a new document in a DESIGN.md's theme */
+async function themeDocx(bytes: Uint8Array, markdown: string): Promise<Uint8Array> {
+  const doc = await openDocument(bytes)
+  try {
+    const r = importDesignMdDocx(doc, markdown)
+    if (r.error)
+      throw new CliError(EXIT.usage, `--design-md: ${r.error}`, undefined, {
+        reason: 'invalid_argument',
+      })
+    return await saveDocument(doc)
+  } finally {
+    closeDocument(doc)
+  }
 }
 
 function errorMessage(err: unknown): string {

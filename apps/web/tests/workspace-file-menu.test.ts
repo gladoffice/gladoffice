@@ -139,6 +139,29 @@ it("File New opens a blank document of the tab's kind; Open with reopens and rem
   expect(workspace.workspace.tabs.at(-1)).toMatchObject({ kind: 'sheets', file: undefined })
 })
 
+it('File New in a video tab makes a new blank video, and New from template opens video templates', async () => {
+  // a video is a design document; New makes another 16:9 video (video.md, 2)
+  const video = workspace.createTab('design', undefined, undefined, true, undefined, {
+    kind: 'video',
+    width: 1920,
+    height: 1080,
+  })
+  const context = await mount(video)
+  expect(workspace.fileMenuState(video)).toEqual({ fromTemplate: true, openWith: [] })
+  context.request!('new')
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(2))
+  expect(workspace.workspace.tabs[1]).toMatchObject({
+    kind: 'design',
+    docKind: 'video',
+    file: undefined,
+    title: 'untitled_movie',
+    blank: { kind: 'video', width: 1920, height: 1080 },
+  })
+  // New from template: the gallery on the video category, over Home
+  context.request!('new-from-template')
+  await vi.waitFor(() => expect(ui.templateLink).toEqual({ params: 'category=video' }))
+})
+
 it("Home's Open with opens a recent file in the chosen editor and remembers it", async () => {
   await workspace.openFileWith(csv, 'code')
   await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(1))
@@ -152,4 +175,23 @@ it("Home's Open with opens a recent file in the chosen editor and remembers it",
   await workspace.openFileWith(csv, 'docs')
   expect(workspace.workspace.tabs).toHaveLength(1)
   expect(localStorage.getItem('gladoffice-delimited-editor')).toBe('sheets')
+})
+
+it('File New from template opens the scene list in a new 3D tab', async () => {
+  // a 3D tab's File menu offers New from template… (docs/spec/scene3d.md, New from template)
+  const scene = workspace.createTab('scene3d')
+  const context = await mount(scene)
+  expect(context.template).toBeUndefined()
+  expect(workspace.fileMenuState(scene)).toEqual({ fromTemplate: true, openWith: [] })
+  context.request!('new-from-template')
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(2))
+  const list = workspace.workspace.tabs[1]!
+  expect(list).toMatchObject({ kind: 'scene3d', file: undefined, template: 'scenes' })
+  expect(workspace.workspace.active).toBe(list.id)
+  // still untitled until a scene is chosen; never the gallery over Home
+  expect(list.named).toBe(false)
+  expect(list.title).toBe('untitled_scene3d')
+  expect(ui.templateLink).toBeUndefined()
+  // the editor mounted in the page is told to show the list
+  expect((await mount(list)).template).toBe('scenes')
 })

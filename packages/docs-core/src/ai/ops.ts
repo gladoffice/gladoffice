@@ -11,6 +11,7 @@ import { styleOpDefs, type AiStyleAccess } from './style-ops'
 import { headingStyleIdFor } from './heading-style'
 import { fieldOpDefs } from './field-ops'
 import { tableOpDefs } from './table-ops'
+import { model3dOpDefs } from './model3d-op-catalog'
 import { linkRangeAt, safeLinkHref } from '../editor/link-actions'
 import { rewriteCase, type CaseMode } from '../editor/case-transform'
 
@@ -1529,6 +1530,16 @@ register({
 })
 
 for (const def of fieldOpDefs({ validateShape, matchTarget, markChanged })) {
+  register(def)
+}
+
+// 3D pictures (docs/spec/docs-model3d.md, AI and outside agents)
+for (const def of model3dOpDefs({
+  validateShape,
+  validateAfterBlockIndex,
+  matchTarget,
+  topLevelBlocks,
+})) {
   register(def)
 }
 

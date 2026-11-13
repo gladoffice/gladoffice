@@ -17,6 +17,7 @@ export type EditorKind =
   | 'code'
   | 'music'
   | 'picture'
+  | 'svg'
   | 'audio'
   // viewers (docs/spec/viewers.md, Kinds)
   | 'ebook'
@@ -27,6 +28,10 @@ export type EditorKind =
   | 'notebook'
   | 'video'
   | 'model'
+  | 'paged'
+  | 'cad'
+  // the 3D editor (docs/spec/scene3d.md)
+  | 'scene3d'
   // a file nothing else opens, shown as hex (docs/spec/conversions.md, Unknown files)
   | 'hex'
 
@@ -140,6 +145,11 @@ export interface EditorContext {
   /** What a `.pptx` import found, for the shell's strip above the editor. */
   onImportReport?(summary: ImportSummary): void
   /**
+   * A HyperFrames composition the editor opened as a new video (docs/spec/video.md, 5,
+   * Import): what the import left out, for the shell's notice.
+   */
+  onCompositionNotes?(notes: CompositionImportNote[]): void
+  /**
    * While opening, the editor shows its own progress (a file converting, with Cancel):
    * true lifts the shell's loading screen so it does not cover it, false restores it.
    */
@@ -161,14 +171,25 @@ export interface ImportSummary {
   items: Array<{ code: string; severity: 'info' | 'approx' | 'lost'; slide: number; count: number }>
   /** fonts the app cannot draw, shown in a similar font */
   fonts?: string[]
+  /** the product a converted file came from; absent for PowerPoint (and .odp) files */
+  source?: 'Keynote' | 'Visio' | 'Publisher'
 }
+
+/** One thing a HyperFrames import left out (the artboard's `ImportNote`). */
+export type CompositionImportNote =
+  | { kind: 'script'; gsap: boolean }
+  | { kind: 'lottie'; name: string }
+  | { kind: 'unsupported'; name: string; what: string }
+  | { kind: 'canvas'; name: string }
+  | { kind: 'remote'; count: number }
+  | { kind: 'cut'; name: string }
 
 /** Size, name and kind of a new blank design. */
 export interface DesignBlank {
   width: number
   height: number
   name?: string
-  kind?: 'deck' | 'site' | 'app' | 'design'
+  kind?: 'deck' | 'site' | 'app' | 'design' | 'video'
   /** a visual style the blank starts in (shell.md, Deep links: Start blank in a style) */
   style?: string
 }

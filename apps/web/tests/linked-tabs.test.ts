@@ -226,6 +226,33 @@ it('closing a host with an unsaved linked tab asks first', async () => {
   await vi.waitFor(() => expect(tab.link).toBeUndefined())
 })
 
+it('a linked 3D model opens in the 3D editor, not the viewer, and its notices name the 3D model', async () => {
+  const host = workspace.createTab('design', { ...docx, id: 'poster', name: 'Poster.glad' })
+  const { context } = await mount(host, () => docx)
+  let answer: 'saved' | 'gone' = 'saved'
+  const glb = (bytes: number[]): OfficeFile => ({
+    id: 'model-copy',
+    name: 'Teapot.glb',
+    bytes: new Uint8Array(bytes),
+    mimeType: 'model/gltf-binary',
+    lastModified: 3,
+  })
+  context.openLinked!(glb([1]), { label: 'Teapot.glb', save: async () => answer })
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(2))
+  const tab = workspace.workspace.tabs[1]!
+  // the viewer is the format's first editor, but it does not save
+  expect(tab.kind).toBe('scene3d')
+  expect(tab.link).toMatchObject({ hostId: host.id, label: 'Teapot.glb' })
+  const editor = await mount(tab, () => glb([2]))
+  editor.context.onDirty(true)
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.notify.mock.calls.some((c) => noticeText(c).startsWith('linkedModelUpdated'))).toBe(true)
+  answer = 'gone'
+  editor.context.onDirty(true)
+  expect(await workspace.saveTab(tab)).toBe(false)
+  expect(f.notify.mock.calls.some((c) => noticeText(c).startsWith('linkedModelGone'))).toBe(true)
+})
+
 it("a linked Audio tab's notices name the sound", async () => {
   let answer: 'saved' | 'gone' = 'saved'
   const host = workspace.createTab('design', { ...docx, name: 'Talk.glad' })

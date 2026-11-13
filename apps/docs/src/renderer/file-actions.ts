@@ -56,6 +56,7 @@ import {
 } from './doc-state'
 import { hfSaveOptions } from './hf-sections'
 import { parseDocxOffThread } from './parse-off-thread'
+import { savePass, withModel3d } from './model3d-open'
 import { PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
 import { docTextLength, docWeight, openTierFor } from './large-document'
 import { blocksHaveRevisions } from '@gladoffice/docs-core/editor/revision-view'
@@ -454,7 +455,7 @@ export async function loadFile(
     applyDocLayoutSettings(ctx.editor, parsed)
     setContentPhased(
       phasedHostFor(ctx, isCurrent),
-      blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed)),
+      withModel3d(parsed, blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed))),
     )
     resetEditorHistory(ctx.editor)
     if (tier !== 'readOnly') focusDocumentStart(ctx.editor)
@@ -784,9 +785,11 @@ export async function buildDocBytes(ctx: FileActionContext): Promise<Uint8Array 
     themeFonts: ctx.themeFontsDirty && ctx.themeFonts ? ctx.themeFonts : undefined,
     themeColors: ctx.themeColorsDirty && ctx.themeColors ? ctx.themeColors : undefined,
   })
+  // 3D pictures as Word 365's am3d:model3d (docs/spec/docs-model3d.md, Storage in DOCX)
+  const withModels = await savePass(bytes, pmJson)
   // the last step: what Word would refuse or repair is fixed (architecture.md, Office compatibility on save)
   const { repairPackage } = await import('@gladoffice/ooxml-repair')
-  return repairPackage(bytes, 'docx')
+  return repairPackage(withModels, 'docx')
 }
 
 /** A different document was loaded: work started for the previous one must not land. */

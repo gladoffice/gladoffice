@@ -71,12 +71,17 @@ packages/templates/.render/
 /packages/templates/assets/img/
 /packages/templates/assets/src/
 /packages/fonts/hosted/
+# the model library's GLBs and thumbnails, packed the same way (docs/spec/scene3d.md)
+/packages/model-library/files/
 
 # Traditional Chinese dictionaries, generated from the zh ones by tools/zh-tw.mjs
 # (docs/spec/i18n.md → Traditional Chinese)
 /apps/code/src/i18n/zh-TW.ts
 /apps/music/src/i18n/zh-TW.ts
+/apps/scene3d/src/locales/zh-TW.ts
+/apps/svg/src/i18n/zh-TW.ts
 /packages/music-library/src/i18n/zh-TW.ts
+/packages/viewer-model/src/locales/zh-TW.ts
 /apps/pdf/src/locales/zh-TW.json
 /apps/sheets/src/chrome/i18n/zh-TW.ts
 /apps/sheets/src/renderer/i18n/ai/zh-TW.ts
@@ -103,6 +108,8 @@ packages/templates/.render/
 /packages/viewer-notebook/src/locales/zh-TW.ts
 /packages/viewer-video/src/locales/zh-TW.ts
 /packages/viewer-model/src/locales/zh-TW.ts
+/packages/viewer-paged/src/locales/zh-TW.ts
+/packages/viewer-cad/src/locales/zh-TW.ts
 /apps/audio/src/locales/zh-TW.ts
 /packages/docs-core/src/i18n/ai/zh-TW.ts
 /packages/docs-core/src/i18n/app/zh-TW.ts
@@ -111,6 +118,8 @@ packages/templates/.render/
 /packages/docs-core/src/i18n/table/zh-TW.ts
 /packages/stylepick/src/prompt/strings-zh-TW.ts
 /apps/styles-site/src/guides/zh-TW.json
+/packages/model-library/translations/zh-TW.json
+/apps/svg/samples/translations/zh-TW.json
 # Template translation shards, zh-TW included (scripts/build-translations.mjs)
 packages/templates/generated/
 

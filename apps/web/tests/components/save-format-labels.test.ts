@@ -40,7 +40,22 @@ it("a viewer's GIF is an animated GIF; other formats keep the shared labels", as
   expect(options()).toEqual(['GIF Image, Layers as Frames (.gif)'])
 })
 
-it("a lossy type's notice names what it loses: text, picture, sound or video", async () => {
+it("the Beta viewers' formats have labels: SVG, PNG and PDF", async () => {
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(Dialogs, { target })
+  const formats = [
+    { id: 'svg', extensions: ['svg'], mimeType: 'image/svg+xml' },
+    { id: 'png', extensions: ['png'], mimeType: 'image/png' },
+    { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
+  ]
+  void askSaveFormat('plan.dxf', formats, undefined, 'cad').catch(() => {})
+  flushSync()
+  expect(
+    [...target.querySelectorAll('#save-format-dialog option')].map((o) => o.textContent),
+  ).toEqual(['SVG Image (.svg)', 'PNG Image (.png)', 'PDF Document (.pdf)'])
+})
+
+it("a lossy type's notice names what it loses: text, picture, sound, video or 3D scene", async () => {
   const target = document.body.appendChild(document.createElement('div'))
   component = mount(Dialogs, { target })
   const notice = (name: string, kind: string, id: string, mimeType: string) => {
@@ -72,6 +87,13 @@ it("a lossy type's notice names what it loses: text, picture, sound or video", a
   ])
     expect(notice('a.mov', 'video', id!, mime!)).toBe(
       'Some image and sound quality is lost in this format.',
+    )
+  for (const [id, mime] of [
+    ['obj', 'model/obj'],
+    ['stl', 'model/stl'],
+  ])
+    expect(notice('a.glb', 'scene3d', id!, mime!)).toBe(
+      'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
     )
 })
 

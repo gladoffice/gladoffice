@@ -1,0 +1,95 @@
+{
+  "name": "Picture frame",
+  "params": [
+    { "id": "width", "label": "Width", "value": 0.5, "min": 0.15, "max": 2, "step": 0.01 },
+    { "id": "height", "label": "Height", "value": 0.4, "min": 0.15, "max": 2, "step": 0.01 },
+    {
+      "id": "border",
+      "label": "Frame width",
+      "value": 0.04,
+      "min": 0.015,
+      "max": 0.12,
+      "step": 0.005
+    },
+    { "id": "mat", "label": "Mat width", "value": 0.04, "min": 0, "max": 0.15, "step": 0.005 }
+  ],
+  "materials": {
+    "frame": { "color": "#2f2b28", "roughness": 0.5 },
+    "mat": { "color": "#f4f1ea", "roughness": 0.9 },
+    "sky": { "color": "#9cc3d5", "roughness": 0.9 },
+    "hills": { "color": "#7aa36b", "roughness": 0.9 },
+    "sun": { "color": "#f2c14e", "roughness": 0.8 }
+  },
+  "parts": [
+    {
+      "name": "Frame",
+      "material": "frame",
+      "group": [
+        {
+          "repeat": 2,
+          "as": "i",
+          "part": {
+            "shape": "box",
+            "size": ["width", "border", 0.03],
+            "position": [0, "i * (height - border) + border / 2", 0]
+          }
+        },
+        {
+          "repeat": 2,
+          "as": "i",
+          "part": {
+            "shape": "box",
+            "size": ["border", "height - 2 * border", 0.03],
+            "position": ["(i * 2 - 1) * (width - border) / 2", "height / 2", 0]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Back",
+      "shape": "box",
+      "size": ["width - 2 * border + 0.004", "height - 2 * border + 0.004", 0.01],
+      "position": [0, "height / 2", -0.005],
+      "material": "mat"
+    },
+    {
+      "name": "Picture",
+      "position": [0, "height / 2", 0.0015],
+      "group": [
+        {
+          "shape": "box",
+          "size": [
+            "max(width - 2 * border - 2 * mat, 0.02)",
+            "max(height - 2 * border - 2 * mat, 0.02) * 0.6",
+            0.003
+          ],
+          "position": [0, "max(height - 2 * border - 2 * mat, 0.02) * 0.2", 0],
+          "material": "sky"
+        },
+        {
+          "shape": "box",
+          "size": [
+            "max(width - 2 * border - 2 * mat, 0.02)",
+            "max(height - 2 * border - 2 * mat, 0.02) * 0.4",
+            0.003
+          ],
+          "position": [0, "max(height - 2 * border - 2 * mat, 0.02) * -0.3", 0],
+          "material": "hills"
+        },
+        {
+          "shape": "cylinder",
+          "radius": "clamp(min(width, height) - 2 * border - 2 * mat, 0.02, 0.4) * 0.12",
+          "height": 0.002,
+          "segments": 24,
+          "rotation": [90, 0, 0],
+          "position": [
+            "max(width - 2 * border - 2 * mat, 0.02) * 0.25",
+            "max(height - 2 * border - 2 * mat, 0.02) * 0.25",
+            0.002
+          ],
+          "material": "sun"
+        }
+      ]
+    }
+  ]
+}

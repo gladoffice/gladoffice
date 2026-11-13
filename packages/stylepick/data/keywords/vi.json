@@ -6771,6 +6771,36 @@
       ],
       "extra": []
     },
+    "liquid-chrome": {
+      "tr": [
+        "crôm lỏng",
+        "kim loại nóng chảy",
+        "giọt thủy ngân",
+        "kim loại bóng như gương",
+        "crôm bắn tung tóe",
+        "crôm nhỏ giọt",
+        "kim loại lỏng 3d",
+        "chỗ phồng do sức căng bề mặt",
+        "vũng kim loại phản chiếu",
+        "kết xuất kim loại đơn sắc"
+      ],
+      "extra": []
+    },
+    "liquid-glass": {
+      "tr": [
+        "kính lỏng",
+        "khúc xạ kính",
+        "méo thấu kính",
+        "viên nang kính trong",
+        "điểm sáng ở viền",
+        "viền kính phóng đại",
+        "thấu kính giọt nước",
+        "nút điều khiển bóng mờ trong",
+        "nút kính biến hình",
+        "thiết kế giao diện 2025"
+      ],
+      "extra": []
+    },
     "lit-absurdism": {
       "tr": [
         "kịch phi lý",
@@ -8943,6 +8973,21 @@
         "đan lá màu rơm nhạt",
         "đan dải hẹp",
         "đồ đan đảo viền vỏ sò"
+      ],
+      "extra": []
+    },
+    "midcentury-graphic": {
+      "tr": [
+        "đồ họa hiện đại giữa thế kỷ 20",
+        "minh họa mid-century",
+        "thiết kế đồ họa thập niên 1950",
+        "hình khối hình học phẳng",
+        "vàng mù tạt và xanh mòng két",
+        "bìa đĩa than",
+        "thiết kế bìa sách",
+        "chữ cắt tay",
+        "kết cấu cọ khô",
+        "chủ nghĩa hiện đại hậu chiến"
       ],
       "extra": []
     },
@@ -11300,6 +11345,21 @@
       ],
       "extra": []
     },
+    "plush": {
+      "tr": [
+        "thú nhồi bông",
+        "vải minky",
+        "lông plush mượt như nhung",
+        "các mảnh vải may ghép",
+        "đường may nổi",
+        "chi tiết thêu",
+        "vải nỉ đính",
+        "hình khối nhồi bông mềm xẹp",
+        "lông gấu bông",
+        "chụp ảnh thú bông"
+      ],
+      "extra": []
+    },
     "pocai": {
       "tr": [
         "màu loang",
@@ -11389,6 +11449,21 @@
         "Henryk Tomaszewski",
         "Jan Lenica",
         "áp phích sân khấu Ba Lan"
+      ],
+      "extra": []
+    },
+    "pop-art": {
+      "tr": [
+        "pop art",
+        "chấm Ben-Day",
+        "đường viền đen dày",
+        "màu cơ bản phẳng",
+        "bóng thoại truyện tranh",
+        "khung truyện tranh phóng to",
+        "chân dung lặp lại",
+        "bảng phối màu in lụa",
+        "Andy Warhol",
+        "Roy Lichtenstein"
       ],
       "extra": []
     },

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { isOptional } from '../../../tools/packs/optional.mjs'
 
 /** a sparse worktree leaves these out (docs/spec/architecture.md, Sparse worktrees) */
 const TEMPLATE_PICTURES = 'packages/templates/assets/img/'
@@ -19,7 +20,9 @@ export function sparseBuild(env: Record<string, string | undefined>): boolean {
  * (docs/spec/architecture.md, Large files outside git). A build without them would
  * ship empty frames and fail on the font manifest; one with other bytes under a
  * pinned name ships old files. Names and sizes only: hashing 5 GB on every build
- * costs more than the rare same-size change it would catch.
+ * costs more than the rare same-size change it would catch. Files of a pack not
+ * published yet (tools/packs/optional.mjs, the model library) may be missing: one line
+ * warns and the build goes on without them.
  * A sparse build (`sparse`) skips the template pictures only.
  */
 export function assertPackedFiles(repoRoot: string, { sparse = false } = {}): void {
@@ -28,12 +31,19 @@ export function assertPackedFiles(repoRoot: string, { sparse = false } = {}): vo
   const pinned: Record<string, [string, number, string]> =
     JSON.parse(readFileSync(lock, 'utf8')).files ?? {}
   const stale: string[] = []
+  let optional = 0
   for (const [rel, [, size]] of Object.entries(pinned)) {
     // a sparse build has no template pictures; the fonts are still checked
     if (sparse && rel.startsWith(TEMPLATE_PICTURES)) continue
     const path = resolve(repoRoot, rel)
-    if (!existsSync(path) || statSync(path).size !== size) stale.push(rel)
+    if (existsSync(path) && statSync(path).size === size) continue
+    if (isOptional(rel)) optional++
+    else stale.push(rel)
   }
+  if (optional)
+    console.warn(
+      `${optional} packed file(s) of a pack not published yet (the model library) are missing; building without them.`,
+    )
   if (stale.length)
     throw new Error(
       `${stale.length} packed file(s) are missing or differ from packs.json, e.g. ${stale[0]}: ` +

@@ -1,17 +1,17 @@
 ---
-name: "Public service"
+name: "Public library"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#9E7EC3"
-  secondary: "#C077A0"
-  ground: "#F9F4FF"
-  panel: "#EDE6F5"
-  text: "#1E1726"
-  text-secondary: "#6D6675"
+  primary: "#5E93CA"
+  secondary: "#5581AE"
+  ground: "#F1F8FF"
+  panel: "#DFEBF7"
+  text: "#101C28"
+  text-secondary: "#606B77"
 typography:
   display:
     fontFamily: "Schibsted Grotesk, sans-serif"
-    fontSize: "67.3px"
+    fontSize: "76.4px"
     lineHeight: 1.05
   body:
     fontFamily: "Hanken Grotesk, sans-serif"
@@ -37,20 +37,20 @@ components:
     padding: "16px"
 ---
 
-# Design System: Public service
+# Design System: Public library
 
 ## Overview
 
-**Creative North Star: "Public service"**
+**Creative North Star: "Public library"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#9E7EC3): main accent.
-- **Secondary** (#C077A0): second accent.
-- **Ground** (#F9F4FF) and **Panel** (#EDE6F5): surfaces. **Text** (#1E1726), **Secondary text** (#6D6675).
-- Dark mode: ground #16121B, text #EDE9F3, primary #A787CD.
+- **Primary** (#5E93CA): main accent.
+- **Secondary** (#5581AE): second accent.
+- **Ground** (#F1F8FF) and **Panel** (#DFEBF7): surfaces. **Text** (#101C28), **Secondary text** (#606B77).
+- Dark mode: ground #0D151C, text #E4ECF5, primary #679DD4.
 
 ## Typography
 
@@ -58,11 +58,11 @@ This design system was chosen by the user with the byeskills visual taste test. 
 **Body Font:** Hanken Grotesk
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
+Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout gallery, density medium. Dials: variance 6, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout gallery, density medium. Dials: variance 6, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 

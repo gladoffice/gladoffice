@@ -6,7 +6,7 @@
 /// headings, header/footer). The main process turns the HTML into a PDF.
 
 import { BorderStyleTypes, type IStyleData } from '@univerjs/core'
-import { getFontStyleString } from '@univerjs/engine-render'
+import { FontCache, getFontStyleString } from '@univerjs/engine-render'
 import { htmlLang, type Lang } from '@gladoffice/i18n'
 import { columnIndex, columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 
@@ -228,7 +228,7 @@ export function buildSheetPrintPayload(
     ? []
     : setup.printAreas.length > 0
       ? setup.printAreas.map(parseArea)
-      : [usedArea(worksheet, visuals.visuals)]
+      : [runOnArea(worksheet, usedArea(worksheet, visuals.visuals))]
   const titles = setup.printTitles ? parseTitleRows(setup.printTitles) : null
   const headings = setup.printHeadings
   const gridlines = setup.printGridlines
@@ -372,8 +372,7 @@ export function buildSheetPrintPayload(
           continue
         }
         // Excel runs unwrapped text on into empty neighbours; numbers show in their cell
-        const runsOn =
-          text !== '' && !anchor && !fill && style?.tb !== WRAP && typeof rawValue !== 'number'
+        const runsOn = !anchor && runsOnText(text, style, data, rawValue)
         const freeLeftPt = runsOn && align !== 'left' ? freeWidthPt(row, column, -1) : 0
         const freeRightPt = runsOn && align !== 'right' ? freeWidthPt(row, column, 1) : 0
         const css =
@@ -711,6 +710,120 @@ function usedArea(worksheet: PrintWorksheet, visuals: readonly PrintVisual[]) {
     endRow: Math.max(worksheet.getLastRow(), 0, ...visuals.map((visual) => visual.toRow)),
     endColumn: Math.max(worksheet.getLastColumn(), 0, ...visuals.map((visual) => visual.toColumn)),
   }
+}
+
+/// Whether a cell's text runs on into empty neighbours, as Excel draws it: unwrapped
+/// text that is not a number and not fill.
+function runsOnText(
+  text: string,
+  style: PrintCellStyle | null,
+  data: PrintCellData | null,
+  rawValue: unknown,
+): boolean {
+  return (
+    text !== '' &&
+    typeof rawValue !== 'number' &&
+    style?.tb !== WRAP &&
+    data?.custom?.horizontalAlignment !== 'fill'
+  )
+}
+
+/// The used range with its last column moved right to cover the text that runs on past
+/// it (docs/spec/editors.md, Sheets, Text running past the last column). Only a row's last
+/// text cell can reach past the range; it starts at column A, so nothing runs on to its left.
+function runOnArea(worksheet: PrintWorksheet, area: ReturnType<typeof usedArea>) {
+  const rows = area.endRow - area.startRow + 1
+  const columns = area.endColumn - area.startColumn + 1
+  // too large to print anyway: the cell limit refuses it
+  if (rows * columns > MAX_PRINT_CELLS) return area
+  const grid = worksheet.getRange(area.startRow, area.startColumn, rows, columns)
+  const display = grid.getDisplayValues()
+  const raw = grid.getValues()
+  const merged = new Set<number>()
+  for (const merge of worksheet.getMergedRanges()) {
+    for (let r = merge.getRow(); r < merge.getRow() + merge.getHeight(); r += 1) merged.add(r)
+  }
+  const widthPx = (column: number) => finitePt(worksheet.getColumnWidth(column), 64)
+  let endColumn = area.endColumn
+  for (let offset = 0; offset < rows; offset += 1) {
+    const row = area.startRow + offset
+    // a merge in the row may cover the cells to the right: leave such rows alone
+    if (merged.has(row)) continue
+    const line = display[offset] ?? []
+    let column = columns - 1
+    while (column >= 0 && (line[column] ?? '') === '') column -= 1
+    if (column < 0) continue
+    const at = area.startColumn + column
+    const range = worksheet.getRange(row, at)
+    const style = range.getCellStyleData()
+    const data = range.getCellData()
+    if (!runsOnText(line[column]!, style, data, raw[offset]?.[column])) continue
+    // justify and distributed wrap; rotated text is not measured along the row
+    if ((style?.ht ?? 0) > 3 || style?.tr?.a || style?.tr?.v) continue
+    if (distributedStyleOf(style as IStyleData | null)) continue
+    const align = horizontalAlign(style, raw[offset]?.[column])
+    if (align === 'right') continue
+    const textPx = textWidthPx(line[column]!, style, data)
+    const cellPx = widthPx(at)
+    // the text's right end, from the cell's left edge (padding 3pt = 4px)
+    let reach =
+      align === 'center'
+        ? cellPx / 2 + textPx / 2
+        : 4 + Math.max(0, finitePt(style?.pd?.l ?? 0, 0)) + textPx
+    reach -= cellPx
+    for (let c = at + 1; c <= area.endColumn; c += 1) reach -= widthPx(c)
+    let last = area.endColumn
+    while (reach > 0.5 && last < MAX_COLUMN) {
+      last += 1
+      reach -= widthPx(last)
+    }
+    endColumn = Math.max(endColumn, last)
+  }
+  return { ...area, endColumn }
+}
+
+/// FontCache measures on a canvas; without a document (Node) there is nothing to measure.
+function measureText(text: string, font: string): number {
+  try {
+    return FontCache.getMeasureText(text, font).width
+  } catch {
+    return 0
+  }
+}
+
+/// Excel's last column (XFD).
+const MAX_COLUMN = 16383
+
+/// The width of a cell's widest line in px, measured as the grid measures it
+/// (`FontCache`), each rich-text run in its own font.
+function textWidthPx(text: string, style: PrintCellStyle | null, data: PrintCellData | null) {
+  const font = (extra?: PrintTextStyle | null) =>
+    getFontStyleString({ ...style, ...extra } as IStyleData).fontString
+  const pieces: { text: string; font: string }[] = []
+  const body = data?.p?.body
+  const stream = body?.dataStream?.replace(/\r?\n$/, '')
+  if (body?.textRuns?.length && stream !== undefined) {
+    let cursor = 0
+    for (const run of [...body.textRuns].sort((a, b) => a.st - b.st)) {
+      const start = Math.max(cursor, run.st)
+      const end = Math.min(stream.length, run.ed)
+      if (end <= start) continue
+      pieces.push({ text: stream.slice(cursor, start), font: font() })
+      pieces.push({ text: stream.slice(start, end), font: font(run.ts) })
+      cursor = end
+    }
+    pieces.push({ text: stream.slice(cursor), font: font() })
+  } else pieces.push({ text, font: font() })
+  let widest = 0
+  let line = 0
+  for (const piece of pieces) {
+    piece.text.split(/\r\n?|\n/).forEach((part, index) => {
+      if (index > 0) line = 0
+      line += part ? measureText(part, piece.font) : 0
+      widest = Math.max(widest, line)
+    })
+  }
+  return widest
 }
 
 /// A chart sheet's page: its chart (the first visual) scaled to the printable

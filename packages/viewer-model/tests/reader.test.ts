@@ -3,7 +3,7 @@
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three'
 import { expect, test } from 'vitest'
 import { modelReader } from '../src/reader'
-import { modelStats } from '../src/stats'
+import { modelStats } from '@gladoffice/scene3d-core/io'
 
 test('the reader describes the file and reads each part', async () => {
   const wood = new MeshStandardMaterial({ name: 'Wood' })

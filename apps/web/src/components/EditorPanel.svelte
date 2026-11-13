@@ -74,7 +74,7 @@
       {/if}
     </div>
   {/if}
-  {#if tab.kind === 'slides'}
+  {#if tab.kind === 'slides' || tab.kind === 'design'}
     <ImportStrip {tab} />
   {/if}
   <EditorChoiceStrip {tab} />
@@ -90,7 +90,7 @@
     <iframe
       class="editor-frame"
       allowfullscreen
-      allow="clipboard-read; clipboard-write; fullscreen"
+      allow="clipboard-read; clipboard-write; fullscreen; microphone"
       data-editor-kind={tab.kind}
       title={t('editorFrameTitle', { kind: t(`label_${tab.kind}`), name: tab.title })}
       {src}

@@ -4,6 +4,8 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { untrack } from 'svelte'
 import { Editor, type JSONContent } from '@tiptap/core'
 import { MarkdownMetadata } from './markdown-metadata'
+import { Model3dPictures } from '@gladoffice/docs-core/model3d/picture'
+import { loadModel3dActions } from '../web-svelte/model3d-load'
 import { MarkdownKeymap } from './markdown-keymap'
 import { watchEquations } from './gladoffice-fonts'
 import type { OfficeFile } from '@gladoffice/platform'
@@ -2150,6 +2152,21 @@ export function createDocumentController(options: DocumentControllerOptions) {
       extensions: [
         ...editorExtensions,
         MarkdownMetadata,
+        // 3D pictures: stale posters drawn again, a double click turns (docs-model3d.md)
+        Model3dPictures.configure({
+          draw: true,
+          onTurn: (pos) => {
+            const owner = editorRef.current
+            if (!owner || disposed || readMode || isProtected) return
+            void loadModel3dActions().then(({ startTurn }) =>
+              startTurn(
+                owner,
+                pos,
+                () => !disposed && owner.isEditable && !readMode && !isProtected,
+              ),
+            )
+          },
+        }),
         MarkdownKeymap.configure({
           canEdit: () =>
             !disposed &&
@@ -5653,6 +5670,31 @@ export function createDocumentController(options: DocumentControllerOptions) {
         setThemeColorsDirty(true)
       })
       setStatus(t('appThemeColorsApplied', { name: colors.name ?? '' }))
+    },
+    // Themes › Import DESIGN.md… (docs/spec/stylepick.md 8.1): colours, fonts and heading
+    // sizes as one undo step, saved in the theme part like a built-in theme
+    onImportDesignMd: (markdown: string) => {
+      void (async () => {
+        const { designMdDocTheme, noTokens } = await import('./designmd-theme')
+        let theme: Awaited<ReturnType<typeof designMdDocTheme>>
+        try {
+          theme = await designMdDocTheme(markdown, themeFonts, ribbonStylesRef.current)
+        } catch (error) {
+          setStatus(noTokens(error) ? t('designMdNoTokens') : String(error))
+          return
+        }
+        withStoreUndo(() => {
+          setThemeFonts(theme.fonts)
+          setThemeFontsDirty(true)
+          setThemeColors(theme.colors)
+          setThemeColorsDirty(true)
+          for (const up of theme.styles) upsertStyleDef(up)
+        })
+        const missing = theme.missing.map((m) =>
+          t('designMdFontMissing', { family: m.family, current: m.kept }),
+        )
+        setStatus([t('designMdApplied', { name: theme.name }), ...missing].join(' · '))
+      })()
     },
     onInkTool: setInkTool,
     onInkPen: setInkPen,

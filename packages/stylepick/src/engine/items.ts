@@ -256,10 +256,28 @@ function mergePage(o: Page, w: Page, g: Gate): Page {
 export function applyItems(
   input: ArtboardDocument,
   choice: ItemChoice,
-  options: ItemOptions = {},
+  given: ItemOptions = {},
 ): { doc: ArtboardDocument; refit: string[]; reicon: string[] } {
   const chosen = new Set(DESIGN_ITEMS.filter((item) => choice[item]))
   const record = designOf(input)
+  // a recorded option imported from a DESIGN.md carries its values (stylepick.md 8.1)
+  const imported = Object.fromEntries(
+    Object.entries(record.imported ?? {}).filter(
+      ([item, o]) => o && record.items[item as DesignItem] === o.id,
+    ),
+  )
+  const own = (item: 'colour' | 'fonts' | 'shapes') => imported[item]?.values
+  const options: ItemOptions = {
+    ...given,
+    ...(!given.previousColour && own('colour')
+      ? { previousColour: own('colour') as ColourValues }
+      : {}),
+    current: {
+      ...(own('fonts') ? { fonts: own('fonts') } : {}),
+      ...(own('shapes') ? { shapes: own('shapes') } : {}),
+      ...given.current,
+    } as ItemOptions['current'],
+  }
   const photoColour = options.photoColour ?? record.photoColour ?? false
   const colour = choice.colour?.values ?? options.previousColour
   const values = { ...STAND_IN, ...options.current } as Record<string, unknown>
@@ -306,6 +324,11 @@ export function applyItems(
     version: version.version,
     ...(photoColour ? { photoColour: true } : {}),
   }
+  // an imported option stays recorded while its item still names it
+  const kept = Object.fromEntries(
+    Object.entries(imported).filter(([item, o]) => doc.design!.items[item as DesignItem] === o!.id),
+  )
+  if (Object.keys(kept).length) doc.design.imported = kept
   const before = new Map(flat(input.pages.flatMap((p) => p.elements)).map((el) => [el.id, el]))
   const after = flat(doc.pages.flatMap((p) => p.elements))
   const changed = (prop: 'generated') =>

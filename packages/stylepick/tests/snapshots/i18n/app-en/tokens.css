@@ -1,15 +1,15 @@
 /* byeskills design tokens. Generated from profile.json; do not edit by hand. */
 :root {
-	--bd-ground: #15121B;
-	--bd-panel: #231F2A;
-	--bd-ink: #EDE9F4;
-	--bd-ink-2: #827F87;
-	--bd-accent: #AA7FE6;
-	--bd-accent-2: #5C9AE9;
-	--bd-success: #419547;
-	--bd-warning: #AC7300;
-	--bd-error: #C95C57;
-	--bd-info: #3284D0;
+	--bd-ground: #F2EDE4;
+	--bd-panel: #E5E0D7;
+	--bd-ink: #1E1C1A;
+	--bd-ink-2: #696765;
+	--bd-accent: #6B3FA0;
+	--bd-accent-2: #3F8F4A;
+	--bd-success: #22792C;
+	--bd-warning: #916000;
+	--bd-error: #B24743;
+	--bd-info: #116CB6;
 	--bd-chart-1: #7A4EB1;
 	--bd-chart-2: #F0789E;
 	--bd-chart-3: #995600;
@@ -30,8 +30,8 @@
 	--bd-div-5: #9BAE6C;
 	--bd-div-6: #657D00;
 	--bd-div-7: #404F00;
-	--bd-font-display: "Alegreya Sans", "Source Han Sans SC Medium", sans-serif;
-	--bd-font-body: "Source Sans 3", "Source Han Sans SC", sans-serif;
+	--bd-font-display: "Shrikhand", "ZCOOL QingKe HuangYou", serif;
+	--bd-font-body: "Hanken Grotesk", "Source Han Sans SC", sans-serif;
 	--bd-font-mono: "JetBrains Mono", "Sarasa Mono SC", monospace;
 	--bd-scale: 1.333;
 	--bd-text-sm: 12px;
@@ -50,10 +50,10 @@
 	--bd-space-6: 32px;
 	--bd-space-7: 48px;
 	--bd-space-8: 64px;
-	--bd-radius: 0;
-	--bd-radius-control: 0;
-	--bd-border: 1px solid var(--bd-ink);
-	--bd-shadow: none;
+	--bd-radius: 2px;
+	--bd-radius-control: 2px;
+	--bd-border: 3px solid var(--bd-ink);
+	--bd-shadow: 4px 4px 0 var(--bd-ink);
 	--bd-surface: none;
 	--bd-motion-duration: 200ms;
 	--bd-motion-easing: ease-out;
@@ -61,32 +61,32 @@
 	--bd-image-filter: none;
 }
 
-@media (prefers-color-scheme: light) {
-	:root:not([data-theme="dark"]) {
-		--bd-ground: #F2EDE4;
-		--bd-panel: #E5E0D7;
-		--bd-ink: #1E1C1A;
-		--bd-ink-2: #696765;
-		--bd-accent: #6B3FA0;
-		--bd-accent-2: #2F6DB8;
-		--bd-success: #22792C;
-		--bd-warning: #916000;
-		--bd-error: #B24743;
-		--bd-info: #116CB6;
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--bd-ground: #15121B;
+		--bd-panel: #231F2A;
+		--bd-ink: #EDE9F4;
+		--bd-ink-2: #827F87;
+		--bd-accent: #AA7FE6;
+		--bd-accent-2: #5EAD67;
+		--bd-success: #419547;
+		--bd-warning: #AC7300;
+		--bd-error: #C95C57;
+		--bd-info: #3284D0;
 	}
 }
 
-:root[data-theme="light"] {
-	--bd-ground: #F2EDE4;
-	--bd-panel: #E5E0D7;
-	--bd-ink: #1E1C1A;
-	--bd-ink-2: #696765;
-	--bd-accent: #6B3FA0;
-	--bd-accent-2: #2F6DB8;
-	--bd-success: #22792C;
-	--bd-warning: #916000;
-	--bd-error: #B24743;
-	--bd-info: #116CB6;
+:root[data-theme="dark"] {
+	--bd-ground: #15121B;
+	--bd-panel: #231F2A;
+	--bd-ink: #EDE9F4;
+	--bd-ink-2: #827F87;
+	--bd-accent: #AA7FE6;
+	--bd-accent-2: #5EAD67;
+	--bd-success: #419547;
+	--bd-warning: #AC7300;
+	--bd-error: #C95C57;
+	--bd-info: #3284D0;
 }
 
 @media (prefers-reduced-motion: reduce) {

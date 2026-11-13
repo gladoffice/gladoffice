@@ -1,0 +1,23 @@
+{
+  "name": "@gladoffice/model-library",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "GladOffice CC0 model library for the 3D editor: catalogue, sources, search and file URLs (docs/spec/scene3d.md, Model library)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./scenes": "./src/scenes.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.7",
+    "vitest": "^4.1.12"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
+}

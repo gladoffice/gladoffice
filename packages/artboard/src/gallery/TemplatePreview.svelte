@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
-  import { locale, t } from '../i18n'
+  import { locale, localized, t } from '../i18n'
   import type { Template, TemplateMeta } from '../types'
   import { pageHeight } from '../utils/pages'
   import { galleryHref } from './galleryUrl'
@@ -59,7 +59,10 @@
   let stageH = $state(0)
   const langId = $props.id()
 
-  const loc = $derived(previewTexts(meta, template, lang))
+  // an entry another editor opens (TemplateMeta.artwork) is named in the interface language
+  const loc = $derived(
+    meta.artwork ? localized(meta, locale.current) : previewTexts(meta, template, lang),
+  )
   const languages = $derived(templateLanguages(meta))
   const languageLabel = (code: string, original: boolean) => {
     const name = templateLanguageName(code, languages, locale.current)
@@ -80,7 +83,9 @@
       `${meta.width} × ${meta.height} px`,
       galleryHref({ size: `s:${meta.width}x${meta.height}` }),
     ],
-    [t('Pages'), String(meta.pageCount ?? pages.length ?? 1)],
+    ...(meta.artwork
+      ? []
+      : [[t('Pages'), String(meta.pageCount ?? pages.length ?? 1)] as [string, string]]),
   ])
 
   $effect(() => {
@@ -138,7 +143,17 @@
         bind:clientHeight={stageH}
         class="flex min-h-[260px] flex-1 items-center justify-center md:min-h-[520px]"
       >
-        {#if template && fitW > 0 && longPage}
+        {#if meta.artwork && fitW > 0}
+          <!-- the file itself: an SVG plays its own CSS animation in an image, no script -->
+          <img
+            src={meta.artwork}
+            alt=""
+            data-preview-artwork
+            class="rounded-md shadow-lg"
+            style:width="{fitW}px"
+            style:aspect-ratio="{meta.width} / {meta.height}"
+          />
+        {:else if template && fitW > 0 && longPage}
           <!-- a long web page: full width of the stage, scroll to read it all -->
           <div
             class="artboard-scroll overflow-y-auto overflow-x-hidden rounded-md shadow-lg"
@@ -309,7 +324,7 @@
       <div class="mt-auto">
         <button
           type="button"
-          disabled={busy || (!template && !failed)}
+          disabled={busy || (!template && !failed && !meta.artwork)}
           onclick={onUse}
           class="w-full rounded-xl bg-brand-600 py-3 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700"
         >

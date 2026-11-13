@@ -7,6 +7,7 @@ import { resolveKind } from '../../export/html/kind'
 import { canResize } from '../../data/presets'
 import { canBulk } from '../../utils/bulk'
 import { pageHeight } from '../../utils/pages'
+import { isVideo } from '../../video/model'
 import { createQrImage } from '../../utils/generated'
 import { t } from '../../i18n'
 import {
@@ -386,7 +387,7 @@ export function buildCommands(): Command[] {
       label: 'Show or hide the page strip',
       group: 'Pages',
       keywords: 'thumbnails filmstrip',
-      run: () => ui.togglePages(),
+      run: () => ui.togglePages(isVideo(editor.doc)),
     },
 
     // ── view

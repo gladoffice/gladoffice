@@ -6,9 +6,12 @@ import type {
   ArtboardDocument,
   CanvasElement,
   ElementAnimation,
+  ElementTime,
+  MediaElement,
   Page,
   PageCamera,
 } from '../types'
+import { autoplays, clipSettings } from '../video/model'
 import { pageHeight } from '../utils/pages'
 import { splitSubpaths } from '../utils/pathCommands'
 import { isPlainColor, textParagraphs } from '../text/runs'
@@ -48,7 +51,8 @@ import { isEffectSound, soundKey } from '../sound/sounds'
 
 export interface Step {
   id: string
-  effect: AnimationEffect | PageCamera['move'] | 'parallax-push'
+  /** `time`: a video's element shown only in its time (docs/spec/video.md, 1; timeSteps) */
+  effect: AnimationEffect | PageCamera['move'] | 'parallax-push' | 'time'
   duration: number
   /** ms after the previous step of the same group starts (the first: after the group starts) */
   delay: number
@@ -85,6 +89,11 @@ export interface Step {
    * or emphasis replaces what they share while it runs (loops, the camera's clip; 9.26)
    */
   under?: true
+  /**
+   * a video element hidden outside its time (docs/spec/video.md, 1, `timeSteps`): the
+   * player makes it after every other step, so it covers them all
+   */
+  win?: true
   /** under reduced motion (registry.ts MotionEffect.reduced) */
   rm?: 'fade' | 'final' | 'none'
   /** scroll: the band of the page (page px) whose passage through the viewport scrubs it */
@@ -130,6 +139,11 @@ export interface Step {
    * parts carry it but never play it
    */
   sound?: string
+  /**
+   * a video's media step (docs/spec/video.md, 11): the clip plays from its offset at its
+   * rate, without sound when muted (the export's frames read it; players: MediaBody)
+   */
+  clip?: { offset: number; rate: number; muted?: true }
 }
 
 /** a part of a step's target (registry.ts MotionEffect.parts) and its compiled keyframes */
@@ -162,6 +176,11 @@ export interface Timeline {
   /** the steps the scroll module plays (docs/spec/motion.md, 9.11) and the page's pins */
   scrub?: Step[]
   pins?: Pin[]
+  /**
+   * a video's timed elements (docs/spec/video.md, 1), by id: each is drawn only from
+   * `start` (absent: 0) until `end` (absent: the scene's end), ms on the page's clock
+   */
+  times?: Record<string, ElementTime>
 }
 
 /** the page's size and the document's motion seed, which effects are computed from */
@@ -169,6 +188,11 @@ export interface TimelineContext {
   width: number
   height: number
   seed: string
+  /**
+   * a scene of a video document (docs/spec/video.md, 1): click steps play as automatic
+   * steps, and timed elements show in their time with their automatic steps from its start
+   */
+  video?: boolean
 }
 
 const DEFAULT_CONTEXT: TimelineContext = { width: 1920, height: 1080, seed: '' }
@@ -618,11 +642,39 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   const size = { width: ctx.width, height: ctx.height }
   const found: { id: string; a: ElementAnimation; n: number; index: number; el: CanvasElement }[] =
     []
-  const walk = (els: CanvasElement[]) => {
+  // a video (docs/spec/video.md, 1): the timed elements, and the start each element's
+  // automatic steps count from (its own time's, else its group's)
+  const times: Record<string, ElementTime> = {}
+  const startOf = new Map<string, number>()
+  /** a timed element's own opacity, which its time's step keeps */
+  const opacities = new Map<string, number | undefined>()
+  /** a video's media elements, with where they show (docs/spec/video.md, 11) */
+  const clips: { el: MediaElement; start: number; end?: number }[] = []
+  const walk = (els: CanvasElement[], from = 0, until?: number) => {
     for (const el of els) {
       if (el.hidden) continue
-      effectsOf(el).forEach((a, n) => found.push({ id: el.id, a, n, index: found.length, el }))
-      if (el.type === 'group') walk(el.children)
+      let start = from
+      let end = until
+      if (ctx.video && (el.time?.start !== undefined || el.time?.end !== undefined)) {
+        times[el.id] = { ...el.time }
+        opacities.set(el.id, el.opacity)
+        start = el.time.start ?? from
+        end = el.time.end ?? until
+      }
+      if (start > 0) startOf.set(el.id, start)
+      if (ctx.video && el.type === 'media' && !el.music)
+        clips.push({ el, start, ...(end !== undefined ? { end } : {}) })
+      effectsOf(el).forEach((a, n) =>
+        found.push({
+          id: el.id,
+          // a click step plays as an automatic step in its place in the order
+          a: ctx.video && a.trigger === 'click' ? { ...a, trigger: 'auto' } : a,
+          n,
+          index: found.length,
+          el,
+        }),
+      )
+      if (el.type === 'group') walk(el.children, start, end)
     }
   }
   walk(page.elements)
@@ -701,6 +753,10 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   }
   flushClicks()
   timeline.auto = placeMembers(synced(autoInTurn(timeline.auto), source, page), members)
+  // the camera moves with the page's own sequence, before a timed element's steps move
+  const autoEnd = groupEnd(timeline.auto)
+  if (startOf.size) timeline.auto = fromStarts(timeline.auto, startOf)
+  if (Object.keys(times).length) timeline.times = times
   timeline.clicks = timeline.clicks.map((group) =>
     placeMembers(synced(group, source, page), members),
   )
@@ -742,6 +798,7 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
     if (end) moved.set(key, { x: end.x ?? 0, y: end.y ?? 0 })
   }
   for (const step of [...timeline.auto, ...timeline.clicks.flat()]) compile(step)
+  if (clips.length) timeline.auto = clipSteps(timeline, clips)
   for (const group of [timeline.auto, ...timeline.clicks]) maskBudget(group)
   const presses = own.hover ? pressSteps(page, own.hover, source, ctx) : null
   for (const group of ['loops', 'hover', 'scroll'] as const)
@@ -768,11 +825,120 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   for (const s of [...timeline.auto, ...timeline.clicks.flat()])
     if (s.more || s.member || s.chartPart) delete s.sound
   const camera = [
-    ...cameraSteps(page, ctx, groupEnd(timeline.auto), clipped),
+    ...cameraSteps(page, ctx, autoEnd, clipped),
     ...transitionSteps(page, ctx),
+    ...timeSteps(times, opacities),
   ]
   if (camera.length) timeline.camera = camera
   return timeline
+}
+
+/**
+ * A video's media elements as clips (docs/spec/video.md, 11): every media step of a clip
+ * carries its offset, rate and mute; a clip without media commands plays by itself from
+ * when it shows (a Play step at its start) until it hides (a Pause at its end). Returns
+ * the automatic steps with those added at their times.
+ */
+function clipSteps(
+  timeline: Timeline,
+  clips: { el: MediaElement; start: number; end?: number }[],
+): Step[] {
+  const byId = new Map(clips.map((c) => [c.el.id, c.el]))
+  const clipOf = (el: MediaElement): NonNullable<Step['clip']> => {
+    const c = clipSettings(el)
+    return { offset: c.offset, rate: c.rate, ...(c.muted ? { muted: true as const } : {}) }
+  }
+  for (const step of [...timeline.auto, ...timeline.clicks.flat()]) {
+    const el = step.kind === 'media' ? byId.get(step.id) : undefined
+    if (el) step.clip = clipOf(el)
+  }
+  const added: { at: number; step: Step }[] = []
+  for (const { el, start, end } of clips) {
+    if (!autoplays(el)) continue
+    const media = (effect: 'play' | 'pause'): Step => ({
+      id: el.id,
+      effect,
+      duration: 0,
+      delay: 0,
+      kind: 'media',
+      clip: clipOf(el),
+    })
+    added.push({ at: start, step: media('play') })
+    if (end !== undefined && end > start) added.push({ at: end, step: media('pause') })
+  }
+  if (!added.length) return timeline.auto
+  let at = 0
+  const placed = [
+    ...timeline.auto.map((step, i) => ({ step, i, at: (at += step.delay) })),
+    ...added.map((a, k) => ({ ...a, i: timeline.auto.length + k })),
+  ].sort((x, y) => x.at - y.at || x.i - y.i)
+  let prev = 0
+  return placed.map(({ step, at: start }) => {
+    step.delay = start - prev
+    prev = start
+    return step
+  })
+}
+
+/**
+ * A video's element times as steps the player already plays (docs/spec/video.md, 1), in
+ * the camera's group, which starts with the page and never holds up its sequence: one that
+ * takes the element's opacity away until `start` (it ends there and is gone) and one that
+ * takes it away from `end` on (it holds). They add to the opacity (composite add, −1 times
+ * the element's own), so nothing of theirs shows inside the time, whatever their fill, and
+ * the player makes them last (`win`), over every other effect: an exit's, an emphasis's or
+ * a loop's frames never show the element outside its time. The sampler leaves them out: it
+ * hides the element outside its time itself (and so the video export and HyperFrames).
+ */
+function timeSteps(
+  times: Record<string, ElementTime>,
+  opacities: Map<string, number | undefined>,
+): Step[] {
+  const placed: { at: number; step: Step }[] = []
+  for (const [id, time] of Object.entries(times)) {
+    const base = opacities.get(id)
+    const hide = (at: number, duration: number, kf: MotionKeyframe[], hold?: true) =>
+      placed.push({
+        at,
+        step: {
+          id,
+          effect: 'time',
+          duration,
+          delay: 0,
+          kind: 'emphasis',
+          kf,
+          add: true,
+          win: true,
+          ...(hold ? { hold } : {}),
+          ...(base !== undefined && base !== 1 ? { base } : {}),
+        },
+      })
+    const start = time.start ?? 0
+    if (start > 0)
+      hide(0, start, [
+        { o: 0, opacity: -1 },
+        { o: 1, opacity: -1 },
+      ])
+    // gone at `end` itself: its one ms of change ends there (before it, it adds nothing)
+    if (time.end !== undefined)
+      hide(
+        time.end - 1,
+        1,
+        [
+          { o: 0, opacity: 0 },
+          { o: 1, opacity: -1 },
+        ],
+        true,
+      )
+  }
+  // the group's steps chain their delays: each starts that long after the one before
+  placed.sort((x, y) => x.at - y.at)
+  let prev = 0
+  return placed.map(({ at, step }) => {
+    step.delay = at - prev
+    prev = at
+    return step
+  })
 }
 
 /**
@@ -1031,6 +1197,23 @@ function paragraphSteps(el: CanvasElement, a: ElementAnimation, step: Step): Ste
   return rest.map((i) => ({ ...step, delay: 0, paragraph: i, more: true }))
 }
 
+/**
+ * A video's automatic steps with each timed element's steps `startOf` its element later
+ * (docs/spec/video.md, 1), every other step at its own start: the steps in their new order
+ * of starts, their delays chained again.
+ */
+function fromStarts(steps: Step[], startOf: Map<string, number>): Step[] {
+  let at = 0
+  const placed = steps.map((s, i) => ({ s, i, at: (at += s.delay) + (startOf.get(s.id) ?? 0) }))
+  placed.sort((x, y) => x.at - y.at || x.i - y.i)
+  let prev = 0
+  return placed.map(({ s, at: start }) => {
+    s.delay = start - prev
+    prev = start
+    return s
+  })
+}
+
 /** auto steps with each later paragraph after everything before it has finished */
 function autoInTurn(steps: Step[]): Step[] {
   const firsts = steps.filter((s) => !s.more)
@@ -1100,10 +1283,16 @@ export function moveStep(page: Page, i: number, dir: -1 | 1): void {
 
 /** the context a document's page plays in: its size and the document's motion seed */
 export function pageContext(
-  doc: Pick<ArtboardDocument, 'id' | 'template' | 'motion' | 'width' | 'height'>,
+  doc: Pick<ArtboardDocument, 'id' | 'template' | 'motion' | 'width' | 'height' | 'kind'>,
   page: Page | undefined,
 ): TimelineContext {
-  return { width: doc.width, height: pageHeight(doc, page), seed: documentSeed(doc) }
+  const ctx: TimelineContext = {
+    width: doc.width,
+    height: pageHeight(doc, page),
+    seed: documentSeed(doc),
+  }
+  if (doc.kind === 'video') ctx.video = true
+  return ctx
 }
 
 /**

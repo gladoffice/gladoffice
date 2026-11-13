@@ -231,3 +231,65 @@ describe('Apple Pages, Numbers and Keynote (docs/spec/viewers.md, More formats)'
     expect(await available('doc', 'docx', env)).toBe(true)
   })
 })
+
+describe('Visio and Publisher (docs/spec/viewers.md, More formats)', () => {
+  const base = 'https://gladoffice.com/'
+  const echo = () =>
+    vi.fn<Runner['run']>(async (_base, job) => ({ bytes: job.bytes, format: job.to }))
+
+  it('opens Visio and Publisher files with Impress as PowerPoint and never writes them', () => {
+    for (const format of ['vsdx', 'vsd', 'pub'] as const) {
+      expect(moduleFor(format, 'pptx')).toBe('impress')
+      expect(isOpenOnly(format)).toBe(true)
+      expect(canConvert('pptx', format)).toBe(false)
+      expect(canConvert(format, 'docx')).toBe(false)
+    }
+  })
+
+  it('a Visio drawing converts to a PowerPoint presentation', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ modules: { impress: 'convert/impress/' }, reads: ['vsdx', 'pub'] }),
+          ),
+      ),
+    )
+    const run = echo()
+    const env = { base, isolated: true, runner: { run } }
+    const result = await convert(new Uint8Array([3]), 'vsdx', 'pptx', {}, env)
+    expect(result.format).toBe('pptx')
+    expect(run).toHaveBeenCalledWith(
+      'https://gladoffice.com/convert/impress/',
+      expect.objectContaining({
+        from: 'vsdx',
+        to: 'pptx',
+        filter: 'Impress MS PowerPoint 2007 XML',
+      }),
+      {},
+    )
+  })
+
+  it('a format the deployed converter does not list is not tried', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ modules: { impress: 'convert/impress/' }, reads: ['key'] }),
+          ),
+      ),
+    )
+    const run = echo()
+    const env = { base, isolated: true, runner: { run } }
+    for (const format of ['vsdx', 'vsd', 'pub'] as const) {
+      expect(await available(format, 'pptx', env)).toBe(false)
+      const error = await convert(new Uint8Array([1]), format, 'pptx', {}, env).catch((e) => e)
+      expect(error).toBeInstanceOf(ConverterUnavailableError)
+      expect(error.reason).toBe('not-deployed')
+    }
+    expect(run).not.toHaveBeenCalled()
+    expect(await available('key', 'pptx', env)).toBe(true)
+  })
+})

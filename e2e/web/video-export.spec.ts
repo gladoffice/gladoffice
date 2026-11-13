@@ -2,7 +2,8 @@
 // Video and animated GIF export (docs/spec/editors.md, Video and animated GIF export): a
 // 3-slide animated deck and a mobile-video template export through the Export dialog;
 // the files are read back (Mediabunny demuxes them, the browser's WebCodecs decodes them)
-// and their length, frame count and sampled frames are checked against the sampler.
+// and their length, frame count and sampled frames are checked against the sampler; a deck
+// with sounds has a sound track of the planned length (docs/spec/video.md, 4).
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -179,7 +180,7 @@ async function exportFile(page: Page, dialog: Dialog, testInfo: TestInfo): Promi
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
   const download = await next
   // the document's name and one extension
-  expect(download.suggestedFilename()).toMatch(/^[^.]+\.(mp4|webm|gif)$/)
+  expect(download.suggestedFilename()).toMatch(/^[^.]+\.(mp4|webm|gif|png|webp)$/)
   const path = testInfo.outputPath(download.suggestedFilename())
   await download.saveAs(path)
   return readFileSync(path)
@@ -335,7 +336,7 @@ test('an effect one picture cannot carry is captured as the player shows it', as
   doc.kind = 'deck'
   const one = createPage(WHITE)
   one.elements = [
-    // text segments rising in their lines: the player's own picture, frame by frame
+    // text segments rising in their lines: cut from pictures of the text (glyphs.ts)
     createText({
       id: 'title',
       text: 'Segments rise',
@@ -494,6 +495,78 @@ test('an animated deck exports to a looping GIF of the planned length', async ({
   expect(bytes.includes(Buffer.from('NETSCAPE2.0'))).toBe(true)
 })
 
+test('an animated deck exports to APNG and animated WebP of the planned length', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  test.skip(browserName !== 'chromium', 'the readback decodes with WebCodecs ImageDecoder')
+  test.setTimeout(240_000)
+  const doc = animatedDeck()
+  const plan = planVideo(doc, { pages: [0, 1, 2], perPage: 3000 })
+  const frames = frameCount(plan, 10)
+  /** the browser's own frame count of an animated image (ImageDecoder) */
+  const decoded = (bytes: Buffer, type: string) =>
+    page.evaluate(
+      async ([b64, type]) => {
+        const bin = atob(b64!)
+        const data = new Uint8Array(bin.length)
+        for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i)
+        const decoder = new ImageDecoder({ data, type: type! })
+        await decoder.tracks.ready
+        return decoder.tracks.selectedTrack!.frameCount
+      },
+      [bytes.toString('base64'), type],
+    )
+
+  // APNG: a PNG with acTL, fcTL delays (frames over the rate) adding up to the length
+  let dialog = await openExport(page, doc)
+  await dialog.getByTitle('Export as Animated GIF').click()
+  await choose(dialog, ['APNG', '360p', '10 fps', '3 s', 'All (3)'])
+  const apng = await exportFile(page, dialog, testInfo)
+  expect([...apng.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  expect([apng.readUInt32BE(16), apng.readUInt32BE(20)]).toEqual([640, 360])
+  let written = 0
+  let delays = 0
+  for (let at = 8; at < apng.length;) {
+    const n = apng.readUInt32BE(at)
+    const type = apng.toString('latin1', at + 4, at + 8)
+    if (type === 'acTL') {
+      written = apng.readUInt32BE(at + 8)
+      expect(apng.readUInt32BE(at + 12)).toBe(0)
+    }
+    if (type === 'fcTL') delays += apng.readUInt16BE(at + 28) / apng.readUInt16BE(at + 30)
+    at += 12 + n
+  }
+  expect(written).toBeGreaterThan(1)
+  expect(delays * 10).toBeCloseTo(frames, 6)
+  expect(await decoded(apng, 'image/png')).toBe(written)
+
+  // animated WebP: VP8X, ANIM looping forever, ANMF durations adding up to the length in ms
+  await page.goto('about:blank')
+  dialog = await openExport(page, doc)
+  await dialog.getByTitle('Export as Animated GIF').click()
+  await choose(dialog, ['WebP', '360p', '10 fps', '3 s', 'All (3)'])
+  const webp = await exportFile(page, dialog, testInfo)
+  expect(webp.toString('latin1', 0, 4)).toBe('RIFF')
+  expect(webp.toString('latin1', 8, 16)).toBe('WEBPVP8X')
+  expect([webp.readUIntLE(24, 3) + 1, webp.readUIntLE(27, 3) + 1]).toEqual([640, 360])
+  let anmf = 0
+  let ms = 0
+  for (let at = 12; at < webp.length;) {
+    const type = webp.toString('latin1', at, at + 4)
+    const n = webp.readUInt32LE(at + 4)
+    if (type === 'ANIM') expect(webp.readUInt16LE(at + 12)).toBe(0)
+    if (type === 'ANMF') {
+      anmf++
+      ms += webp.readUIntLE(at + 20, 3)
+    }
+    at += 8 + n + (n % 2)
+  }
+  expect(anmf).toBeGreaterThan(1)
+  expect(ms).toBe(frames * 100)
+  expect(await decoded(webp, 'image/webp')).toBe(anmf)
+})
+
 test('a mobile-video template exports to video', async ({ page }, testInfo) => {
   test.setTimeout(240_000)
   const id = 'mobile-video-epure-garden-drop-g7064'
@@ -539,4 +612,104 @@ test('Cancel stops a video export and saves nothing', async ({ page }) => {
   await expect(dialog.getByRole('button', { name: 'Export', exact: true })).toBeEnabled()
   await page.waitForTimeout(1500)
   expect(downloads).toBe(0)
+})
+
+/** the file's sound track as Mediabunny and WebCodecs read it back: null without one */
+async function readAudio(page: Page, bytes: Buffer) {
+  await page.addScriptTag({ content: MEDIABUNNY })
+  return page.evaluate(async (b64) => {
+    const mb = (window as unknown as { Mediabunny: typeof import('mediabunny') }).Mediabunny
+    const bin = atob(b64)
+    const data = new Uint8Array(bin.length)
+    for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i)
+    const input = new mb.Input({ source: new mb.BufferSource(data), formats: mb.ALL_FORMATS })
+    const audio = await input.getPrimaryAudioTrack()
+    if (!audio) return null
+    // the loudest sample: the sounds are in it
+    let peak = 0
+    for await (const sample of new mb.AudioSampleSink(audio).samples()) {
+      const n = sample.numberOfFrames
+      const plane = new Float32Array(n)
+      sample.copyTo(plane, { planeIndex: 0, format: 'f32-planar' })
+      for (const v of plane) peak = Math.max(peak, Math.abs(v))
+      sample.close()
+    }
+    return {
+      codec: audio.codec,
+      channels: audio.numberOfChannels,
+      rate: audio.sampleRate,
+      duration: await audio.computeDuration(),
+      peak,
+    }
+  }, bytes.toString('base64'))
+}
+
+test('a deck with sound effects exports to MP4 with an audio track of the planned length', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(240_000)
+  const doc = createDocument({ name: 'Sound deck', width: 1920, height: 1080 })
+  doc.kind = 'deck'
+  const one = createPage(WHITE)
+  one.transitionSound = 'chime'
+  one.elements = [
+    createShape({
+      id: 'red',
+      x: 160,
+      y: 140,
+      width: 600,
+      height: 600,
+      fill: RED,
+      animation: fx('fade', { sound: 'whoosh' }),
+    }),
+  ]
+  const two = createPage(GREEN)
+  two.transition = { effect: 'fade', duration: 500 }
+  two.transitionSound = 'pop'
+  two.advanceAfter = 2000
+  doc.pages = [one, two]
+  const dialog = await openExport(page, doc)
+  await dialog.getByTitle('Export as Video').click()
+  await choose(dialog, ['MP4', '720p', '30 fps', '3 s', 'All (2)'])
+  // a document with sound exports it by default
+  await expect(dialog.getByRole('checkbox', { name: 'Sound' })).toBeChecked()
+  const plan = planVideo(doc, { pages: [0, 1], perPage: 3000 })
+  const bytes = await exportFile(page, dialog, testInfo)
+
+  const got = await readAudio(page, bytes)
+
+  expect(got).not.toBeNull()
+  expect(got!.codec).toMatch(/^(aac|opus)$/)
+  expect(got!.channels).toBe(2)
+  expect(got!.rate).toBe(48_000)
+  // the planned length, give or take the codec's frame (AAC 1024, Opus 960 samples)
+  expect(Math.abs(got!.duration - plan.duration / 1000)).toBeLessThan(0.1)
+  expect(got!.peak).toBeGreaterThan(0.01)
+  expect(got!.peak).toBeLessThan(1)
+})
+
+test("a video document's music clip is in the exported WebM", async ({ page }, testInfo) => {
+  test.setTimeout(240_000)
+  const doc = createDocument({ name: 'Music video', width: 1920, height: 1080 })
+  doc.kind = 'video'
+  const one = createPage(WHITE)
+  one.advanceAfter = 1500
+  const two = createPage(GREEN)
+  two.advanceAfter = 1500
+  doc.pages = [one, two]
+  // its only sound: a looped built-in sound on the Music lane across both scenes
+  doc.audio = [
+    { id: 'm', track: 'music', src: 'chime', name: 'Chime', start: 0, duration: 3000, loop: true },
+  ]
+  const dialog = await openExport(page, doc)
+  await dialog.getByTitle('Export as Video').click()
+  await choose(dialog, ['WebM', '720p', '30 fps'])
+  // a video is all of its scenes, and its sound is on by default
+  await expect(dialog.getByRole('checkbox', { name: 'Sound' })).toBeChecked()
+  const bytes = await exportFile(page, dialog, testInfo)
+  const got = await readAudio(page, bytes)
+  expect(got).not.toBeNull()
+  expect(got!.codec).toBe('opus')
+  expect(Math.abs(got!.duration - 3)).toBeLessThan(0.1)
+  expect(got!.peak).toBeGreaterThan(0.01)
 })

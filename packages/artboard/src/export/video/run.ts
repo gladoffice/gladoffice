@@ -15,7 +15,10 @@ import {
 import { frameCount, frameTime, videoAt, type VideoPlan } from './plan'
 import { frameScene, type PageInput } from './scene'
 import type { FrameSink } from './encoder'
+import type { AudioJob } from './audio-mix'
+import { captionFrames, drawCaption, type CaptionSpan } from './caption-frames'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
+import { model3dReader } from './model3d'
 
 export interface VideoJob {
   plan: VideoPlan
@@ -27,14 +30,25 @@ export interface VideoJob {
   placements: Placement[]
   /** each planned page's texts (count ups), as [id, text] pairs */
   texts: [string, string][][]
+  /** the sound track (docs/spec/video.md, 4); absent: a video without sound */
+  audio?: AudioJob
+  /** captions burned in over the scenes (docs/spec/video.md, 10), on the export's clock */
+  captions?: CaptionSpan[]
 }
 
 /** where pages come from: rendered on the page's main thread, kept until released */
 export interface PageSource {
   page(planIndex: number): Promise<CapturedPage>
-  /** a sampled layer of a page as the player shows it `local` ms into the page */
+  /**
+   * a sampled layer of a page as the player shows it `local` ms into the page, or a layer's
+   * text laid out from its glyphs then (LayerMeta.glyphs)
+   */
   sample(planIndex: number, layer: number, local: number): Promise<Picture | null>
   release(planIndex: number): void
+  /** a caption's picture over the whole frame, output px (docs/spec/video.md, 10) */
+  caption?(cue: number): Promise<Picture | null>
+  /** an SVG editor picture `id` drawn at `ms` on its own clock (docs/spec/svg-editor.md) */
+  artwork?(planIndex: number, id: string, ms: number): Promise<Picture | null>
 }
 
 /** a playing clip's frames by time (Mediabunny's decoder), or none when it cannot decode */
@@ -92,10 +106,56 @@ export async function clipReader(blob: Blob, loop: boolean): Promise<ClipReader 
   }
 }
 
+/** the bytes of artwork frames kept for reuse: a loop's moments are drawn once */
+const ARTWORK_KEEP = 256 * 1024 * 1024
+
+/**
+ * An SVG editor picture's frames by the seconds on its clock (looping every `duration` ms,
+ * else holding its last moment), each moment drawn on the page by `draw` (the worker cannot
+ * decode SVG); a moment already drawn is reused while the frames kept fit ARTWORK_KEEP.
+ */
+function artworkReader(
+  duration: number,
+  loop: boolean,
+  draw: (ms: number) => Promise<Picture | null>,
+): ClipReader {
+  type Frame = CanvasImageSource & { width: number; height: number }
+  const kept = new Map<number, Frame | null>()
+  let bytes = 0
+  /** the last frame not kept, let go when the next one comes */
+  let spare: Frame | null = null
+  return {
+    async frame(seconds) {
+      const ms = seconds * 1000
+      let at =
+        duration > 0 ? Math.round((loop ? ms % duration : Math.min(ms, duration)) * 100) / 100 : 0
+      if (loop && at >= duration) at = 0
+      if (kept.has(at)) return kept.get(at)!
+      const image = ((await draw(at))?.image ?? null) as Frame | null
+      close(spare ?? undefined)
+      spare = null
+      const size = image ? image.width * image.height * 4 : 0
+      if (bytes + size <= ARTWORK_KEEP) {
+        kept.set(at, image)
+        bytes += size
+      } else spare = image
+      return image
+    },
+    close() {
+      for (const image of kept.values()) close(image ?? undefined)
+      close(spare ?? undefined)
+      kept.clear()
+    },
+  }
+}
+
 interface RunHooks {
   onProgress(done: number, total: number): void
   signal?: AbortSignal
-  /** a note for the export notice (`poster`: a clip showed its poster) */
+  /**
+   * a note for the export notice (`poster`: a clip showed its poster; `artwork-still`: an
+   * SVG editor picture could not be drawn at its clock and shows still)
+   */
   onNote?(note: string): void
   /** on the page: give the browser a moment between frames */
   yieldEvery?: number
@@ -143,7 +203,17 @@ export async function runFrames(
     if (!p) {
       p = source.page(i).then(async (captured) => {
         const readers = new Map<string, ClipReader | null>()
-        for (const c of captured.clips) readers.set(c.id, await clipReader(c.blob, c.loop))
+        for (const c of captured.clips)
+          readers.set(
+            c.id,
+            c.artwork
+              ? source.artwork
+                ? artworkReader(c.artwork.duration, c.loop, (ms) => source.artwork!(i, c.id, ms))
+                : null
+              : c.model3d
+                ? await model3dReader(c.blob, c.model3d)
+                : await clipReader(c.blob, c.loop),
+          )
         const page: Loaded = {
           drawn: {
             meta: captured.meta,
@@ -178,6 +248,10 @@ export async function runFrames(
     source.release(i)
   }
 
+  const captions =
+    job.captions?.length && source.caption
+      ? captionFrames(job.captions, (cue) => source.caption!(cue))
+      : null
   const total = frameCount(job.plan, job.fps)
   let since = performance.now()
   try {
@@ -197,21 +271,25 @@ export async function runFrames(
         const page = loaded.get(draw.page)!
         page.drawn.clips!.clear()
         for (const op of draw.ops) {
-          // a sampled layer: captured once for each moment it shows
-          if (op.sample !== undefined && page.sampledAt.get(op.layer) !== op.sample) {
+          // a sampled layer, or text laid out from its glyphs: once for each moment it shows
+          const moment = op.sample ?? op.glyphs
+          if (moment !== undefined && page.sampledAt.get(op.layer) !== moment) {
             close(page.drawn.samples!.get(op.layer)?.image)
-            page.drawn.samples!.set(op.layer, await source.sample(draw.page, op.layer, op.sample))
-            page.sampledAt.set(op.layer, op.sample)
+            page.drawn.samples!.set(op.layer, await source.sample(draw.page, op.layer, moment))
+            page.sampledAt.set(op.layer, moment)
           }
-          const id = page.drawn.meta.layers[op.layer]?.media
+          const layer = page.drawn.meta.layers[op.layer]
+          const id = layer?.media
           if (op.clip === undefined || !id) continue
           const reader = page.readers.get(id)
           const frame = reader ? await reader.frame(op.clip) : null
-          if (!frame) hooks.onNote?.('poster')
+          if (!frame) hooks.onNote?.(layer.artwork ? 'artwork-still' : 'poster')
           page.drawn.clips!.set(id, frame)
         }
       }
       drawFrame(ctx, scene, (i) => loaded.get(i)!.drawn, scratch)
+      const caption = await captions?.at(t)
+      if (caption) drawCaption(ctx, caption)
       await sink.add(n)
       hooks.onProgress(n + 1, total)
       if (hooks.yieldEvery && performance.now() - since > hooks.yieldEvery) {
@@ -220,6 +298,7 @@ export async function runFrames(
       }
     }
   } finally {
+    captions?.close()
     for (const i of [...loaded.keys()]) release(i)
     // pages still on their way are let go when they arrive
     for (const [i, p] of loading) void p.then(() => release(i)).catch(() => undefined)

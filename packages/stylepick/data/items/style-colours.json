@@ -33178,5 +33178,155 @@
     "line": "#28292D"
    }
   }
+ },
+ {
+  "id": "from-style:plush",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#F6EFE6",
+    "surface": "#EAE3DA",
+    "text": "#4A3A33",
+    "muted": "#94867F",
+    "primary": "#C76F6A",
+    "accent": "#F3D27A",
+    "accent2": "#9CC3DE",
+    "line": "#D4CCC2"
+   },
+   "dark": {
+    "ground": "#4A3A33",
+    "surface": "#594B44",
+    "text": "#FBEBE4",
+    "muted": "#A7968F",
+    "primary": "#C76F6A",
+    "accent": "#F3D27A",
+    "accent2": "#9CC3DE",
+    "line": "#67574F"
+   }
+  }
+ },
+ {
+  "id": "from-style:liquid-chrome",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#E9ECF1",
+    "surface": "#DADDE2",
+    "text": "#101216",
+    "muted": "#686A6F",
+    "primary": "#3E5C88",
+    "accent": "#D9C2A7",
+    "accent2": "#978774",
+    "line": "#BDC0C4"
+   },
+   "dark": {
+    "ground": "#1B2E4A",
+    "surface": "#2D3E56",
+    "text": "#E6EFFC",
+    "muted": "#8392A8",
+    "primary": "#5A79A7",
+    "accent": "#D9C2A7",
+    "accent2": "#978774",
+    "line": "#3B4D68"
+   }
+  }
+ },
+ {
+  "id": "from-style:liquid-glass",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#F3F5F9",
+    "surface": "#E3E5EA",
+    "text": "#0F1218",
+    "muted": "#6B6E74",
+    "primary": "#2E6BE6",
+    "accent": "#F27D52",
+    "accent2": "#8FD6C8",
+    "line": "#C4C7CB"
+   },
+   "dark": {
+    "ground": "#102A5F",
+    "surface": "#243C69",
+    "text": "#E7EFFC",
+    "muted": "#7E92B4",
+    "primary": "#3471ED",
+    "accent": "#F27D52",
+    "accent2": "#8FD6C8",
+    "line": "#324B7B"
+   }
+  }
+ },
+ {
+  "id": "from-style:pop-art",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#FFFBF0",
+    "surface": "#EFEBE1",
+    "text": "#111111",
+    "muted": "#736E6F",
+    "primary": "#E3262E",
+    "accent": "#FFD400",
+    "accent2": "#1E63C6",
+    "line": "#CECBC2"
+   },
+   "dark": {
+    "ground": "#551111",
+    "surface": "#622825",
+    "text": "#FCEAE8",
+    "muted": "#B18580",
+    "primary": "#E3262E",
+    "accent": "#FFD400",
+    "accent2": "#3276DA",
+    "line": "#743833"
+   }
+  }
+ },
+ {
+  "id": "from-style:midcentury-graphic",
+  "name": {
+   "en": "From the style",
+   "zh": "取自风格"
+  },
+  "suits": {},
+  "values": {
+   "light": {
+    "ground": "#F3EAD3",
+    "surface": "#E5DDC7",
+    "text": "#2A2622",
+    "muted": "#80766C",
+    "primary": "#D2572B",
+    "accent": "#D9932B",
+    "accent2": "#1F7A7A",
+    "line": "#CBC3B0"
+   },
+   "dark": {
+    "ground": "#531600",
+    "surface": "#612B18",
+    "text": "#FBEAE5",
+    "muted": "#AF867A",
+    "primary": "#D2572B",
+    "accent": "#D9932B",
+    "accent2": "#278080",
+    "line": "#713B29"
+   }
+  }
  }
 ]

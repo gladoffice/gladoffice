@@ -2,7 +2,8 @@
 /**
  * The source a template translation was made from (docs/spec/template-semantics.md,
  * Translations, Source hashes and stale translations). A translation file's `source`
- * maps each item it covers (text keys, and `name`, `description`, `tags`) to a short hash
+ * maps each item it covers (text keys, caption cues as `cue:<cue id>`, and `name`,
+ * `description`, `tags`) to a short hash
  * of the source text; an item whose source changed since, or a text with language the
  * map does not name, is stale. zh-TW is generated from zh and is stale where zh is. The
  * metadata a template carries in its own `i18n` records its source in the entry
@@ -12,7 +13,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { TEMPLATES_ROOT, readTemplate, readTranslation } from './build-translations.mjs'
-import { TRANSLATED_LANGS, hasLanguage, textElements } from './translations-core.mjs'
+import { TRANSLATED_LANGS, captionCues, hasLanguage, textElements } from './translations-core.mjs'
 
 /** Catalogue metadata a translation file may hold, after its text keys. */
 export const META_KEYS = ['name', 'description', 'tags']
@@ -82,6 +83,9 @@ export function currentSource(template, translation) {
   for (const { key, el } of textElements(template))
     if (hasLanguage(el.text) || typeof translation.texts?.[key] === 'string')
       source[key] = sourceHash(el.text)
+  for (const { key, cue } of captionCues(template))
+    if (hasLanguage(cue.text) || typeof translation.captions?.[cue.id] === 'string')
+      source[key] = sourceHash(cue.text)
   for (const key of META_KEYS)
     if (translation[key] !== undefined) source[key] = sourceHash(metaSource(template, key))
   return source
@@ -102,6 +106,7 @@ export function staleItems(template, translation) {
     } else if (needed) out.push({ key, reason: 'new' })
   }
   for (const { key, el } of textElements(template)) check(key, el.text, hasLanguage(el.text))
+  for (const { key, cue } of captionCues(template)) check(key, cue.text, hasLanguage(cue.text))
   for (const key of META_KEYS) check(key, metaSource(template, key), translation[key] !== undefined)
   return out
 }

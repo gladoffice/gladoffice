@@ -54,7 +54,9 @@ export function classifyOpError(index: number, op: string, error: string): OpFai
     f.valid_range = [0, Number(blocks[1]) - 1]
   } else if (
     available ||
-    /\bno (?:element|slide|group|master\/layout part|matching (?:blocks?|paragraphs?))\b/i.test(error)
+    /\bno (?:element|slide|group|master\/layout part|matching (?:blocks?|paragraphs?))\b/i.test(
+      error,
+    )
   ) {
     f.reason = 'target_not_found'
     if (available) {
@@ -75,19 +77,21 @@ export function classifyOpError(index: number, op: string, error: string): OpFai
 
 export function opSuggestion(
   f: OpFailure,
-  domain: 'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music' | 'audio',
+  domain: 'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music' | '3d' | 'svg' | 'audio',
 ): string {
+  // the command that reads the file: the 3D guide domain is `3d`, its command `model3d`
+  const command = domain === '3d' ? 'model3d' : domain
   switch (f.reason) {
     case 'unknown_op':
       return f.did_you_mean
         ? `did you mean "${f.did_you_mean}"? (\`gladoffice guide ${domain}\` lists every op), then resend the whole batch`
         : `run \`gladoffice guide ${domain}\` for the op list, then resend the whole batch`
     case 'out_of_range':
-      return `use an index between ${f.valid_range![0]} and ${f.valid_range![1]} (\`gladoffice ${domain} read <file> --json\` lists the current ones), then resend the whole batch`
+      return `use an index between ${f.valid_range![0]} and ${f.valid_range![1]} (\`gladoffice ${command} read <file> --json\` lists the current ones), then resend the whole batch`
     case 'target_not_found':
       return f.did_you_mean
         ? `did you mean "${f.did_you_mean}"? (detail.failures[].available lists the ids on that slide), then resend the whole batch`
-        : `run \`gladoffice ${domain} read <file> --json\` for the current ids${f.available ? ' (see detail.failures[].available)' : ''}, then resend the whole batch`
+        : `run \`gladoffice ${command} read <file> --json\` for the current ids${f.available ? ' (see detail.failures[].available)' : ''}, then resend the whole batch`
     default:
       return f.usage
         ? `fix op ${f.index} to match its usage line (detail.failures[].usage), then resend the whole batch`

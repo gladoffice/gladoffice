@@ -6,14 +6,18 @@
 import { mount, unmount } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import type { Converter, Viewer } from '@gladoffice/viewer-kit'
-import { ModelError } from './gltf'
+import {
+  ModelError,
+  disposeObject,
+  loadModel,
+  modelStats,
+  saveModel,
+  type ModelFormat,
+} from '@gladoffice/scene3d-core/io'
+import { SceneView } from '@gladoffice/scene3d-core/view'
 import { stringsFor, text, uiLang, type Key, type Strings } from './i18n'
-import { loadModel } from './load'
 import ModelActions from './ModelActions.svelte'
 import ModelView from './ModelView.svelte'
-import { saveModel, type ModelFormat } from './save'
-import { ModelScene } from './scene'
-import { modelStats } from './stats'
 
 export interface ModelUi {
   strings: Strings
@@ -37,21 +41,25 @@ export async function openModel(file: OfficeFile, context: EditorContext): Promi
   const ui: ModelUi = $state({ strings: await stringsFor(lang), lang })
   const t = (key: Key, params?: Record<string, string>) => text(ui.strings, ui.lang, key, params)
 
+  // the view first: its renderer transcodes KTX2 textures (scene3d.md, Decoders)
+  let view: SceneView
+  try {
+    view = new SceneView()
+  } catch (error) {
+    throw new Error(t('errorWebgl'), { cause: error })
+  }
   let loaded: Awaited<ReturnType<typeof loadModel>>
   try {
-    loaded = await loadModel(file.bytes, file.name)
+    loaded = await loadModel(file.bytes, file.name, { renderer: view.renderer })
   } catch (error) {
+    view.dispose()
     const code = error instanceof ModelError ? error.code : 'unreadable'
     const names = error instanceof ModelError ? error.names.join(', ') : ''
     throw new Error(t(ERRORS[code], { names }), { cause: error })
   }
+  view.root.add(loaded.object)
+  view.resetView()
   const stats = modelStats(loaded.object)
-  let view: ModelScene
-  try {
-    view = new ModelScene(loaded.object)
-  } catch (error) {
-    throw new Error(t('errorWebgl'), { cause: error })
-  }
 
   const converters: Converter[] = FORMATS.map(({ id, mimeType }) => ({
     id,
@@ -73,6 +81,7 @@ export async function openModel(file: OfficeFile, context: EditorContext): Promi
       return () => {
         void unmount(app)
         view.dispose()
+        disposeObject(loaded.object)
       }
     },
     mountActions(target) {

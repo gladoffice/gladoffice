@@ -1,0 +1,265 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The HyperFrames export (docs/spec/video.md, 5, Export).
+import { describe, expect, it } from 'vitest'
+import { unzipSync, strFromU8 } from 'fflate'
+import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../../types'
+import { createDocument, createPage, createShape, createText } from '../../utils/factory'
+import { renderPageMarkup } from '../html/render'
+import { keyframesParam } from '../../animation/effects/keyframes'
+import { writeComposition, zipComposition } from './write'
+
+const fx = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
+  effect: 'fade',
+  duration: 1000,
+  delay: 0,
+  trigger: 'auto',
+  order: 0,
+  ...over,
+})
+const page = (elements: CanvasElement[], extra: Partial<Page> = {}): Page => ({
+  ...createPage(),
+  elements,
+  ...extra,
+})
+const video = (pages: Page[], extra: Partial<ArtboardDocument> = {}): ArtboardDocument => ({
+  ...createDocument({ width: 1920, height: 1080, name: 'Clip' }),
+  kind: 'video',
+  pages,
+  ...extra,
+})
+const write = (doc: ArtboardDocument) =>
+  writeComposition(doc, {
+    scene: (i, fileFor) => renderPageMarkup(doc, i, () => null, fileFor),
+  })
+const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html')
+const WAV = `data:audio/wav;base64,${btoa('RIFF....WAVEfmt ')}`
+
+describe('the HyperFrames export', () => {
+  it('a two-scene video exports a composition with root size and duration and a clip per scene', () => {
+    const doc = video([
+      page([createShape({ id: 'a' } as never)], { advanceAfter: 3000 }),
+      page([createText({ text: 'Two' })], {
+        advanceAfter: 4000,
+        transition: { effect: 'fade', duration: 500 },
+      }),
+    ])
+    const c = write(doc)
+    const d = parse(c.html)
+    const root = d.querySelector('[data-composition-id="gladoffice"]')!
+    expect(root.getAttribute('data-width')).toBe('1920')
+    expect(root.getAttribute('data-height')).toBe('1080')
+    expect(root.getAttribute('data-start')).toBe('0')
+    expect(root.getAttribute('data-duration')).toBe('7')
+    expect(root.hasAttribute('data-no-timeline')).toBe(true)
+    const scenes = [...d.querySelectorAll('.scene')]
+    expect(scenes.map((s) => s.getAttribute('data-start'))).toEqual(['0', '3'])
+    // the first scene stays under the second's transition
+    expect(scenes.map((s) => s.getAttribute('data-duration'))).toEqual(['3.5', '4'])
+    expect(scenes.every((s) => s.classList.contains('clip'))).toBe(true)
+    expect(scenes.map((s) => (s as HTMLElement).style.zIndex)).toEqual(['1', '2'])
+    expect(scenes[1]!.textContent).toContain('Two')
+    // the transition plays as keyframes on the incoming scene
+    expect(c.html).toMatch(/#scene-2\{animation:hf2-in 500ms linear 0ms 1 both/)
+  })
+
+  it("an element's time becomes a nested clip", () => {
+    const shape = { ...createShape(), id: 'timed', time: { start: 1000, end: 2500 } }
+    const c = write(video([page([shape], { advanceAfter: 4000 })]))
+    const d = parse(c.html)
+    const node = [...d.querySelectorAll('[data-el-id]')].find(
+      (n) => n.getAttribute('data-el-id') === 'timed',
+    )!
+    const clip = node.parentElement!
+    expect(clip.classList.contains('clip')).toBe(true)
+    expect(clip.getAttribute('data-start')).toBe('1')
+    expect(clip.getAttribute('data-duration')).toBe('1.5')
+    expect(clip.closest('.scene')!.id).toBe('scene-1')
+  })
+
+  it("an element's time is its clip whatever its effects (no entrance)", () => {
+    const shape = {
+      ...createShape(),
+      id: 'timed',
+      time: { start: 2000 },
+      animations: [
+        fx({ effect: 'path', path: 'M0 0 L100 0', duration: 800 }),
+        fx({ effect: 'fade-out', duration: 400, order: 1 }),
+      ],
+    }
+    const d = parse(write(video([page([shape], { advanceAfter: 4000 })])).html)
+    const node = [...d.querySelectorAll('[data-el-id]')].find(
+      (n) => n.getAttribute('data-el-id') === 'timed',
+    )!
+    // HyperFrames shows a clip only from its start
+    const clip = node.parentElement!
+    expect(clip.classList.contains('clip')).toBe(true)
+    expect([clip.getAttribute('data-start'), clip.getAttribute('data-duration')]).toEqual([
+      '2',
+      '2',
+    ])
+  })
+
+  it('motion is finite CSS keyframes local to its scene', () => {
+    const doc = video([
+      page([createText({ text: 'One' })], { advanceAfter: 2000 }),
+      page(
+        [
+          {
+            ...createShape(),
+            id: 'mover',
+            animation: fx({ effect: 'fly-up', duration: 600, delay: 400 }),
+          },
+          {
+            ...createShape(),
+            id: 'custom',
+            animation: fx({
+              effect: 'keyframes',
+              params: {
+                kf: keyframesParam([
+                  { offset: 0, x: -100 },
+                  { offset: 1, x: 0 },
+                ]),
+              },
+            }),
+          },
+        ],
+        { advanceAfter: 3000 },
+      ),
+    ])
+    const { html } = write(doc)
+    const rules = [...html.matchAll(/(#scene-\d) \[data-el-id="([^"]+)"\]\{animation:([^}]+)\}/g)]
+    const mover = rules.find((r) => r[2] === 'mover')!
+    expect(mover[1]).toBe('#scene-2')
+    // as long as the scene, from the scene's start: never infinite
+    expect(mover[3]).toMatch(/^hf2-\d+ 3000ms linear 0ms 1 both$/)
+    expect(html).not.toMatch(/infinite/)
+    // hidden until 400 ms (13.333 % of the scene), at rest from 1000 ms
+    const name = mover[3]!.split(' ')[0]!
+    const kf = new RegExp(`@keyframes ${name}\\{([^\\n]*)\\}`).exec(html)![1]!
+    expect(kf).toMatch(/^0%\{opacity:0/)
+    expect(kf).toMatch(/100%\{[^}]*translate:0px 0px/)
+    expect(rules.some((r) => r[2] === 'custom')).toBe(true)
+  })
+
+  it('audio clips export with volume, media start and fades', () => {
+    const doc = video([page([], { advanceAfter: 10000 })], {
+      audio: [
+        {
+          id: 'm',
+          track: 'music',
+          src: WAV,
+          name: 'Theme',
+          start: 1500,
+          duration: 6000,
+          offset: 2000,
+          volume: 0.5,
+          fadeIn: 1000,
+          fadeOut: 2000,
+        },
+        { id: 's', track: 'sfx', src: 'pop', name: 'Pop', start: 3000, duration: 400 },
+      ],
+    })
+    const c = write(doc)
+    const d = parse(c.html)
+    const [music, pop] = [...d.querySelectorAll('audio')]
+    expect(music!.getAttribute('data-start')).toBe('1.5')
+    expect(music!.getAttribute('data-duration')).toBe('6')
+    expect(music!.getAttribute('data-media-start')).toBe('2')
+    expect(music!.getAttribute('data-volume')).toBe('0.5')
+    expect(music!.getAttribute('data-fade-in')).toBe('1')
+    expect(music!.getAttribute('data-fade-out')).toBe('2')
+    expect(c.media.has(music!.getAttribute('src')!)).toBe(true)
+    expect(pop!.getAttribute('src')).toBe('media/pop.wav')
+    expect(c.media.get('media/pop.wav')!.length).toBeGreaterThan(44)
+    // a deck's effect sound plays when its step starts
+    const deck = {
+      ...video([page([{ ...createShape(), animation: fx({ delay: 700, sound: 'chime' }) }])]),
+      kind: 'deck' as const,
+    }
+    const chime = parse(write(deck).html).querySelector('audio')!
+    expect(chime.getAttribute('data-start')).toBe('0.7')
+  })
+
+  it('the export holds no script and no remote URL', () => {
+    const doc = video([
+      page(
+        [createText({ text: 'Hello' }), { ...createShape(), animation: fx({ effect: 'zoom' }) }],
+        { advanceAfter: 2000 },
+      ),
+    ])
+    const c = write(doc)
+    expect(c.html).not.toMatch(/<script/i)
+    expect(c.html).not.toMatch(/(src|href)="(https?:)?\/\//i)
+    expect(c.html).not.toMatch(/url\(["']?(https?:)?\/\//i)
+    const files = unzipSync(zipComposition(c))
+    expect(Object.keys(files)).toContain('index.html')
+    expect(strFromU8(files['index.html']!)).toBe(c.html)
+  })
+
+  it('what CSS cannot carry is listed', () => {
+    const doc = video([
+      page(
+        [
+          {
+            ...createText({ text: 'Word by word' }),
+            id: 'words',
+            name: 'Headline',
+            animation: fx({ effect: 'text-rise', split: 'word' }),
+          },
+          { ...createShape(), id: 'plain', animation: fx() },
+        ],
+        { advanceAfter: 3000 },
+      ),
+    ])
+    const { lossy } = write(doc)
+    expect(lossy.map((l) => l.name)).toEqual(['Headline'])
+    expect(lossy[0]!.what).toBe('segments')
+  })
+
+  it('the HyperFrames export writes a clip per cue and a VTT file', () => {
+    const doc = video(
+      [
+        page([createShape()], { advanceAfter: 2000 }),
+        page([createShape()], { advanceAfter: 2000 }),
+      ],
+      {
+        captions: {
+          cues: [
+            { id: 'a', start: 500, end: 1500, text: 'Hello & <welcome>' },
+            { id: 'b', start: 1500, end: 3000, text: 'Across the cut' },
+          ],
+        },
+      },
+    )
+    const c = writeComposition(doc, {
+      scene: (i, fileFor) => renderPageMarkup(doc, i, () => null, fileFor),
+      caption: {
+        markup: (p) => renderPageMarkup({ ...doc, pages: [p] }, 0, () => null),
+      },
+    })
+    const d = parse(c.html)
+    const root = d.querySelector('[data-composition-id="gladoffice"]')!
+    const cues = [...root.querySelectorAll(':scope > .caption')]
+    // one clip per cue, a cue across a cut as one, above both scenes
+    expect(
+      cues.map((q) => [q.getAttribute('data-start'), q.getAttribute('data-duration')]),
+    ).toEqual([
+      ['0.5', '1'],
+      ['1.5', '1.5'],
+    ])
+    expect(cues.every((q) => q.classList.contains('clip'))).toBe(true)
+    expect(cues.map((q) => (q as HTMLElement).style.zIndex)).toEqual(['3', '3'])
+    expect(cues[0]!.textContent).toContain('Hello & <welcome>')
+    expect(c.vtt).toBe(
+      'WEBVTT\n\n00:00:00.500 --> 00:00:01.500\nHello &amp; &lt;welcome&gt;\n\n' +
+        '00:00:01.500 --> 00:00:03.000\nAcross the cut\n',
+    )
+    const files = unzipSync(zipComposition(c))
+    expect(strFromU8(files['captions.vtt']!)).toBe(c.vtt)
+    // no captions: no clip and no file
+    const plain = write({ ...doc, captions: undefined })
+    expect(plain.vtt).toBeUndefined()
+    expect(Object.keys(unzipSync(zipComposition(plain)))).not.toContain('captions.vtt')
+  })
+})

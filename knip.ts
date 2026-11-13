@@ -23,16 +23,24 @@ const ENGINES = [
 // the default Svelte compiler does not see: keep the scripts and add those imports.
 function svelte(text: string): string {
   // An instance script's exports are the component's API (bind:this), not module exports.
-  const scripts = [...text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].map(([, attrs, code]) =>
-    /\bmodule\b/.test(attrs) ? code : code.replace(/\bexport\s+(?=(?:async\s+)?function|const|let|class)/g, ''),
+  const scripts = [...text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].map(
+    ([, attrs, code]) =>
+      /\bmodule\b/.test(attrs)
+        ? code
+        : code.replace(/\bexport\s+(?=(?:async\s+)?function|const|let|class)/g, ''),
   )
   const lazy = [...text.matchAll(/import\(\s*(['"])([^'"]+)\1\s*\)/g)].map(
     (m) => `import('${m[2]}')`,
   )
-  // `{#await chunk then m}` … `m.Picker`: the members the markup reads from a lazy module.
+  // `{#await chunk then m}` or `{#await import('./x') then m}` … `m.Picker`: the members
+  // the markup reads from a lazy module.
   const markup = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, '')
-  const awaited = [...markup.matchAll(/\{#await\s+([\w.]+)\s+then\s+(\w+)\s*\}/g)].map(([, promise, name]) => {
-    const members = new Set([...markup.matchAll(new RegExp(`\\b${name}\\.(\\w+)`, 'g'))].map((m) => m[1]))
+  const awaited = [
+    ...markup.matchAll(/\{#await\s+([\w.]+|import\(\s*(['"])[^'"]+\2\s*\))\s+then\s+(\w+)\s*\}/g),
+  ].map(([, promise, , name]) => {
+    const members = new Set(
+      [...markup.matchAll(new RegExp(`\\b${name}\\.(\\w+)`, 'g'))].map((m) => m[1]),
+    )
     return `${promise}.then((${name}) => [${[...members].map((m) => `${name}.${m}`).join(', ')}])`
   })
   return [...scripts, ...lazy, ...awaited].join(';\n')
@@ -55,6 +63,11 @@ const config: KnipConfig = {
         'e2e/styles-site/*.{spec,config}.ts',
         // Loaded by e2e specs as a separate Node process.
         'e2e/web/fixtures/*.mjs',
+        // Run as a separate Bun process (e2e specs via execFileSync, e.g. scripts/moving-cube.ts;
+        // tools/hyperframes-fidelity/run.mjs).
+        'e2e/web/scripts/*.ts',
+        // The HyperFrames fidelity harness's page and its Vite config (run.mjs builds them).
+        'tools/hyperframes-fidelity/{page,vite.config}.ts',
         // fixture generators, run by hand (e2e/fixtures/conversion-matrix/README.md)
         'e2e/fixtures/conversion-matrix/make/*.ts',
       ],
@@ -161,6 +174,11 @@ const config: KnipConfig = {
     // Hand-run analysis, data and authoring tools, each documented in its spec or README.
     'packages/music-core': { entry: ['scripts/**/*.ts', 'tools/**/*.ts'] },
     'packages/music-library': { entry: ['scripts/*.ts'] },
+    // The DjVu fixture generator (run by hand with DjVuLibre's tools; docs/spec/viewers.md, DjVu).
+    'packages/djvu': { entry: ['tools/make-fixtures.ts'] },
+    // the render harness (dev/render.html, docs/spec/scene3d.md, Rendering) and the
+    // compressed fixtures' generator (tests/fixtures/make-compressed.mjs), run by hand
+    'packages/scene3d-core': { entry: ['dev/*.ts', 'tests/fixtures/*.mjs'] },
     // docs/spec/fonts.md, Bundled metric-compatible faces
     'packages/fonts': { entry: ['tools/*.mjs'] },
     'packages/stylepick': { entry: ['tools/**/*.ts'] },

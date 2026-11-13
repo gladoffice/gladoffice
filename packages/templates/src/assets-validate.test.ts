@@ -288,3 +288,52 @@ describe('palette rule (AUTHORING.md, Restylable templates rule 4)', () => {
     ])
   })
 })
+
+// IMAGES.md, No empty frames: every frame holds a picture, so no text may still ask the
+// maker to add or replace photos or call the frames empty (2026-11-13)
+describe('texts about photos to add (IMAGES.md, No empty frames)', () => {
+  const withText = (text: string, role = 'caption') => {
+    const t = tpl('asset:none.webp')
+    t.pages[0].elements.push({
+      ...img(''),
+      id: 't1',
+      type: 'text',
+      role,
+      text,
+      fontFamily: 'Inter',
+      fontSize: 24,
+      fontWeight: 400,
+      italic: false,
+      underline: false,
+      strike: false,
+      align: 'left',
+      lineHeight: 1.2,
+      letterSpacing: 0,
+      color: '#000000',
+    } as never)
+    return validateTemplate(t, 'poster-asset-test.json', cat).filter((e) => /photos to add/.test(e))
+  }
+  it('a template text that asks the maker to add or replace photos fails validation', () => {
+    for (const text of [
+      'Replace these frames with portraits of your exhibition team.',
+      'Add approved staff portraits.',
+      'Two independent empty adult-role photo placeholders',
+      '请将这些相框换成团队的照片。',
+      '写真枠は、実際の担当者の写真に差し替えられます',
+      '가상 진행자 · 사진은 교체해 주세요',
+      'Três molduras vazias para fotografias do utilizador.',
+    ])
+      expect(withText(text), text).toHaveLength(1)
+  })
+  it('page content about photos and an app button to add one pass', () => {
+    for (const text of [
+      'Share your photos: #BabyOkaforReveal',
+      'Drop in to see the photographs and join the evening conversation.',
+      'A picture frame, a drawer handle or a small wooden toy.',
+      'Bring a clean empty tin or a label photo.',
+      'お店の名前や写真を入れてもよいですか？',
+    ])
+      expect(withText(text), text).toEqual([])
+    expect(withText('Add permitted images', 'cta')).toEqual([])
+  })
+})

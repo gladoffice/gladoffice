@@ -33,13 +33,20 @@ interface ArtboardTools {
   slides: AgentToolCapability[]
   /** with a template library */
   templates: AgentToolCapability[]
+  /** in a video document (docs/spec/video.md, 6) */
+  video: AgentToolCapability[]
 }
 
 let cache: ArtboardTools | undefined
 let topics: GuideTopic[] | undefined
+/** the catalog the caches were made from: a registered op group (video-ops.ts) makes a new one */
+let madeFrom: unknown
+let topicsFrom: unknown
 
 /** The in-app `guide` topics: the op groups and the fonts (the design guide is in the prompt). */
 export function artboardGuideTopics(): GuideTopic[] {
+  if (topicsFrom !== designOpCatalogBody()) topics = undefined
+  topicsFrom = designOpCatalogBody()
   topics ??= [
     ...designGuideTopics(),
     { name: 'fonts', summary: 'the self-hosted font families by script', text: fontGuide },
@@ -53,7 +60,8 @@ export function artboardGuideTopics(): GuideTopic[] {
  * library, the template tools (docs/spec/ai.md, Content first and template tools).
  */
 export function artboardTools(): ArtboardTools {
-  if (cache) return cache
+  if (cache && madeFrom === designOpCatalogBody()) return cache
+  madeFrom = designOpCatalogBody()
   const opsSchema = {
     ...opNamesArray(designOpCatalogBody()),
     description:
@@ -256,6 +264,28 @@ export function artboardTools(): ArtboardTools {
       effect: 'read',
     },
   ]
-  cache = { common, pictures, slides, templates, styles }
+  const video: AgentToolCapability[] = [
+    {
+      tool: tool(
+        'export_video',
+        'Only when the user asks to export the video: opens the Export dialog set to this format (whole video); the user presses Export and picks where to save. Changes nothing in the document.',
+        {
+          type: 'object',
+          properties: {
+            format: { enum: ['mp4', 'webm', 'gif', 'hyperframes'], description: 'default mp4' },
+            resolution: {
+              enum: ['360', '480', '720', '1080', 'page'],
+              description: 'video: 720, 1080 or page (its own size); GIF: 360, 480 or 720',
+            },
+            fps: { enum: [10, 15, 30, 60], description: 'video 30 or 60; GIF 10 or 15' },
+            sound: { type: 'boolean', description: 'video only (default: on when it has sound)' },
+          },
+          additionalProperties: false,
+        },
+      ),
+      effect: 'edit',
+    },
+  ]
+  cache = { common, pictures, slides, templates, styles, video }
   return cache
 }

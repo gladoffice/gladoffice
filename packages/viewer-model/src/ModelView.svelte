@@ -5,8 +5,8 @@
    * size, triangles and vertices, and the outside files it names that were not loaded.
    */
   import { text, type Key } from './i18n'
-  import type { ModelScene } from './scene'
-  import type { ModelStats } from './stats'
+  import type { SceneView } from '@gladoffice/scene3d-core/view'
+  import type { ModelStats } from '@gladoffice/scene3d-core/io'
   import type { ModelUi } from './viewer.svelte'
 
   let {
@@ -14,7 +14,7 @@
     view,
     stats,
     missing,
-  }: { ui: ModelUi; view: ModelScene; stats: ModelStats; missing: string[] } = $props()
+  }: { ui: ModelUi; view: SceneView; stats: ModelStats; missing: string[] } = $props()
 
   const t = (key: Key, params?: Record<string, string>) => text(ui.strings, ui.lang, key, params)
   const num = (n: number) =>

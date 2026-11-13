@@ -5,6 +5,8 @@
 export interface TemplateTranslation {
   /** `<page id>/<element id>` → the element's text in this language */
   texts: Record<string, string>
+  /** a video template's caption cue id → the cue's text in this language */
+  captions?: Record<string, string>
   /** a family where the element's own cannot draw the translation */
   fonts?: Record<string, string>
   /** a smaller font size where the translation does not fit at the original one */
@@ -41,6 +43,15 @@ export function textElements(template: TemplateLike): {
   el: { id: string; text: string; fontFamily: string; fontSize: number; [k: string]: unknown }
   page: { id: string }
 }[]
+/** The key prefix of a caption cue in jobs and source hashes. */
+export const CUE_PREFIX: string
+/** A video template's caption cues, each with its key `cue:<cue id>`. */
+export function captionCues(template: object): {
+  key: string
+  cue: { id: string; start: number; end: number; text: string }
+}[]
+/** A translation's `captions` that name no cue of the template. */
+export function captionProblems(template: object, translation: TemplateTranslation): string[]
 /** One character per line, one at least CJK, in a box taller than wide. */
 export function isStackedVertical(el: object): boolean
 /** Whether a translation into `lang` may turn the box: Latin text in a stacked vertical box. */

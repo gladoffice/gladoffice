@@ -16,6 +16,8 @@ export interface RenderOptions {
   only?: number
   /** how the caller named the page flag, for the out-of-range message */
   range?: { flag: string; oneBased: boolean }
+  /** a .glad: the frame this many ms in (a video's clock, or the page's with `only`) */
+  time?: number
   log: (message: string) => void
 }
 
@@ -24,6 +26,8 @@ export interface RenderedFile {
   path: string
   width: number
   height: number
+  /** a frame's ms on its page's clock */
+  time?: number
 }
 
 export function parseScale(raw: string | undefined): number {
@@ -61,7 +65,9 @@ export async function renderToPngs(
         suggestion:
           ext === 'docx' || ext === 'xlsx'
             ? 'Word and Excel pages are laid out by the GladOffice app: export the document to PDF there, then render the PDF; for the content run `gladoffice docs read` or `gladoffice sheet read`'
-            : 'export the document to PDF in the GladOffice app, then render the PDF',
+            : ext === 'svg'
+              ? 'an SVG is already a picture: open it in a browser, or run `gladoffice svg read` for its layers'
+              : 'export the document to PDF in the GladOffice app, then render the PDF',
       },
     )
   }

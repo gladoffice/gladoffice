@@ -255,6 +255,30 @@
         "source": "https://github.com/emscripten-core/emscripten/blob/4.0.13/system/lib/compiler-rt/LICENSE.TXT (Git blob 5a79a1b9d5cb0af9a779751f07033e44ca3b14d8); the Emscripten runtime in jSquash's avif_enc.wasm",
         "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
       }
+    ],
+    "three@0.187.0": [
+      {
+        "file": "licenses/draco-LICENSE.txt",
+        "source": "https://github.com/google/draco/blob/1.5.7/LICENSE (Git blob 30109545483a9b9889532c2bd5254c6fee4eb121); the Draco decoder three ships in examples/jsm/libs/draco/gltf/ (draco_wasm_wrapper.js, draco_decoder.wasm), Apache-2.0 per that folder's README",
+        "sha256": "d3709b0fb4b8a94bbb1d02b8a2e484f258b0d9c5c5a01f940391f3fe662cd1a4"
+      },
+      {
+        "file": "licenses/basis-universal-LICENSE.txt",
+        "source": "https://github.com/BinomialLLC/basis_universal/blob/073eb6a0a34a23d77e75e54f41dcd9653a52da83/LICENSE (Git blob 94ea880430871f065fc4d9aef92fb5854003bd01); the Basis Universal transcoder three ships in examples/jsm/libs/basis/ (basis_transcoder.js, basis_transcoder.wasm), Apache-2.0 per that folder's README",
+        "sha256": "065fcf48d6af21c0b75e23be5ed5753aee75c892e1c2cf178fa6736305614a5c"
+      },
+      {
+        "file": "licenses/meshoptimizer-LICENSE.txt",
+        "source": "npm meshoptimizer@1.1.1 LICENSE.md (Git blob 468827f4b86ef754465396a9e163db25af406626); the meshopt decoder three ships as examples/jsm/libs/meshopt_decoder.module.js, whose header names the same MIT licence and copyright",
+        "sha256": "f03037ca7bad1e3eb7f4a63fa6084a8baabd5ba30d3c239a9a7f35705d873e26"
+      }
+    ],
+    "splaytree@3.2.3": [
+      {
+        "file": "licenses/splaytree-README-LICENSE.txt",
+        "source": "node_modules/splaytree/Readme.md in npm splaytree@3.2.3 (a dependency of polygon-clipping, the SVG editor's boolean ops); README sha256 ba6a09ed78a28536852d504086e7dd0e1f9c090a27c460bc9f301ee5783927dd",
+        "sha256": "18b65eb99645589005889cdc3cd1307a79e3e29569ab0be8d406d7ccdc79b341"
+      }
     ]
   }
 }

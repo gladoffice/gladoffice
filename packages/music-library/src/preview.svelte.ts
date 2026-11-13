@@ -146,20 +146,28 @@ export class PreviewPlayer implements PreviewControl {
   /** whole renders under way (`render`), by their own ids */
   private renders = new Map<
     number,
-    { resolve: (r: RenderedPiece) => void; reject: (e: Error) => void }
+    {
+      resolve: (r: RenderedPiece) => void
+      reject: (e: Error) => void
+      progress?: (done: number) => void
+    }
   >()
   private renderId = 0
 
-  /** Renders a piece whole, in the preview's Worker (background music). */
-  render(doc: MusicDoc): Promise<RenderedPiece> {
+  /**
+   * Renders a piece whole, in the preview's Worker (background music); `progress` hears
+   * the share done (0 to 1) as it goes.
+   */
+  render(doc: MusicDoc, progress?: (done: number) => void): Promise<RenderedPiece> {
     const id = ++this.renderId
     return new Promise((resolve, reject) => {
-      this.renders.set(id, { resolve, reject })
+      this.renders.set(id, { resolve, reject, progress })
       this.send({ type: 'render', id, doc })
     })
   }
 
   private receive(reply: PreviewReply): void {
+    if (reply.kind === 'render-progress') return this.renders.get(reply.id)?.progress?.(reply.done)
     if (reply.kind === 'rendered' || reply.kind === 'render-error') {
       const pending = this.renders.get(reply.id)
       this.renders.delete(reply.id)

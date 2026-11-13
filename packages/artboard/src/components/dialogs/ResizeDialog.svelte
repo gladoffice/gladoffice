@@ -14,6 +14,7 @@
   import NumberField from '../ui/NumberField.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'
+  import { isVideo } from '../../video/model'
 
   /**
    * Resize the open design in place, or — the deterministic "magic resize" —
@@ -87,7 +88,7 @@
     'mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700'
 </script>
 
-<Modal {open} onClose={close} title={t('Resize design')}>
+<Modal {open} onClose={close} title={isVideo(editor.doc) ? t('Resize video') : t('Resize design')}>
   {#if onCreateDocument}
     <div class="mb-3">
       <Segmented

@@ -36,6 +36,8 @@ interface SampleOptions {
 export interface ElementState extends MotionFrame {
   /** shown: false before its entrance and after its exit */
   visible: boolean
+  /** outside its time in a video (docs/spec/video.md, 1): not drawn at all */
+  out?: true
   /** the opacity factor is on top of this, the target's own */
   base: number
   /** a count up: the element's text as it reads at this moment */
@@ -165,7 +167,8 @@ export function sampleTimeline(
   const started = new Set([...runs.map((r) => r.s), ...(timeline.scroll ?? [])])
   for (const s of all) if (!started.has(s)) parts(s, -1)
   for (const { s, at } of runs) {
-    if (s.kind === 'media') continue
+    // a video's element times: the element is left out below, outside its time (`win`)
+    if (s.kind === 'media' || s.win) continue
     const local = t - at
     const st = state(s)
     // an entrance shows its element once it starts, never its first frame while it waits
@@ -251,6 +254,14 @@ export function sampleTimeline(
     parts(s, local)
   }
   for (const [key, list] of frames) Object.assign(out.get(key)!, combine(list))
+  // a video's element outside its time is not drawn (docs/spec/video.md, 1)
+  for (const [id, time] of Object.entries(timeline.times ?? {})) {
+    if (t >= (time.start ?? 0) && t < (time.end ?? Infinity)) continue
+    const st = out.get(id) ?? { visible: true, base: 1 }
+    st.visible = false
+    st.out = true
+    out.set(id, st)
+  }
   return out
 }
 

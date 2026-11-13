@@ -162,6 +162,21 @@ it('the shell control creates a document in the background and waits for its edi
   expect(workspace.workspace.active).toBe(first.id)
 })
 
+it('the shell control creates an SVG drawing as Home does', async () => {
+  const control = host.createShellControl({ caller: 'bridge' })
+  const pending = control.call('document_new', { kind: 'svg' })
+  const created = await vi.waitFor(() => {
+    const tab = workspace.workspace.tabs.find((other) => other.kind === 'svg')
+    if (!tab) throw new Error('not yet')
+    return tab
+  })
+  await workspace.mountInPage(created, document.createElement('div'), loader())
+  expect(await pending).toEqual({
+    ok: true,
+    value: { tabId: created.id, kind: 'svg', title: 'untitled_svg' },
+  })
+})
+
 it('the shell control names a new document as a rename of its tab', async () => {
   const rename = vi.fn()
   handle = { rename }
