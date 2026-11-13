@@ -5,6 +5,7 @@ import {
   copyTitle,
   fileNameFor,
   kindKey,
+  newDocumentTitle,
   pageTitle,
   renamedTitle,
   tabTooltip,
@@ -75,4 +76,22 @@ it('the page title and the tooltip name the kind in English and Chinese', () => 
     `a.xlsx — ${zh.statusSaved} — ${zh.label_sheets}`,
   )
   expect(zh.label_docs).not.toBe(en.label_docs)
+})
+
+it("a new document's name fits its kind", () => {
+  // Code & Text keeps the whole name: its extension picks the syntax and the Save name
+  expect(newDocumentTitle('code', 'test_inventory.py')).toBe('test_inventory.py')
+  expect(newDocumentTitle('code', 'README.md')).toBe('README.md')
+  expect(newDocumentTitle('code', 'Makefile')).toBe('Makefile')
+  // an extension no editor claims is text Code & Text opens
+  expect(newDocumentTitle('code', 'lib.zig2')).toBe('lib.zig2')
+  // other kinds drop their own extension; Save adds the format's
+  expect(newDocumentTitle('docs', 'Q3 report.docx')).toBe('Q3 report')
+  expect(newDocumentTitle('sheets', 'Budget.XLSX')).toBe('Budget')
+  expect(newDocumentTitle('web', 'Launch.glad')).toBe('Launch')
+  expect(newDocumentTitle('docs', 'Q3 report')).toBe('Q3 report')
+  expect(newDocumentTitle('docs', 'v1.2 notes')).toBe('v1.2 notes')
+  // a name another editor opens does not fit
+  expect(newDocumentTitle('docs', 'notes.txt')).toBeUndefined()
+  expect(newDocumentTitle('code', 'report.docx')).toBeUndefined()
 })
