@@ -539,7 +539,7 @@ export const vi = {
   appDocsInvalidPackage: 'Tệp Word này bị hỏng hoặc không phải là tệp Word.',
   appDocsConversionFailed: 'Không thể chuyển đổi tài liệu. Chi tiết: {details}',
   appDocsConverterBadOutput: 'Trình chuyển đổi tài liệu không trả về tệp {format} dùng được.',
-  appCopyErrorDetails: 'Sao chép chi tiết lỗi',
+  appCopyErrorDetails: 'Báo lỗi trên GitHub',
   appExportNoPages: 'Bản xem trước trang không có trang nào để xuất.',
   appDocsFileTooLarge: 'Tệp quá lớn để mở ở đây (giới hạn {limit} MB).',
   appDocsFileTooComplex:

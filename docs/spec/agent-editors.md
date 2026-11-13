@@ -127,6 +127,8 @@ Acceptance:
   `every registered op is documented in guide ops and named in the apply_ops tool description`,
   `the PDF guide spells out what the compact tools leave out; inputs are still checked in full`,
   Sheets `executeWorkbookTool: guide`
+- `every op's guide fields are its own schema's` (Design and Slides, also with the video
+  ops registered; `packages/artboard/src/agent/guide-fields.test.ts`)
 - `the artboard manifest stays within its byte budget`, `the Docs manifest stays within
 its byte budget`, `the PDF manifest stays within its byte budget`, `the Sheets manifest
 stays within its byte budget`
@@ -267,7 +269,9 @@ elements and scopes "this" to them`; "make this shorter" with the title selected
   template's photos that do not match the topic through `picture_search`; on a website,
   describes a one-page site (a landing page with several sections) with `write_design`,
   since `write_content` makes one page per entry (it made a six-page site of section
-  bands, 2026-11-05). One template per request was already a rule (`the prompt cites
+  bands, 2026-11-05); on a website or an app, links a new page from the navigation (and the
+  footer nav when there is one) in the batch that adds it (`unlinked-page`, above;
+  `the site prompt links a new page from the navigation`). One template per request was already a rule (`the prompt cites
 pages by their name, bounds checks and flags invented facts`).
 - `write_content`, `apply_template` and `design_check` name the template's sample
   content left: `sampleText` (texts), `templateContacts` (its e-mail and web addresses
@@ -307,6 +311,26 @@ section in reading order, before the footer`; "add an FAQ at the bottom" stacked
   (`page`, `id`, `under`) with a `hiddenHint` to move the cover below it (`design_apply
 names the texts a new element hides`; "make this deck look more modern" put cards over
   the text of slides 3 and 4, 2026-11-05).
+  An op that names an element by `id` (or `ids`) and is also given a `page` acts only
+  when the element is on that page; otherwise it is refused (`target_not_found`) with
+  where the element is and, on the given page, the ids of the elements that look like it
+  (same type, and the same box, name or text: the copy `addPage` with `duplicate` made)
+  as `available`, the closest as `did_you_mean`: `element "num" is on page 0, not page
+  2; on page 2 the element like it is "k3f9a2" (a duplicated page's copies have new
+  ids: see addPage's copies)`. Before, ops without a `page` field dropped it and edited
+  the element where it was (a video built scene 1, duplicated it three times and set
+  each step's number with the page-0 id and `page` 1–3, so page 0 got step 4 and the
+  copies kept step 1, real-model evaluation 2026-11-13), while `setFill` with both
+  refused (`an op given a page its element is not on is refused with the look-alike on
+  that page`). `addPage` with `duplicate` returns `copies`, each original element id
+  with its copy's id (`addPage with duplicate returns the ids of the copies`).
+  `resizeDocument {width, height, scaleContent?}` is Resize › Resize this design: the
+  document's page size, its content re-laid-out as the dialog does (`scaleContent`,
+  default true, uniform scale and edge anchoring); refused on a website or app, which
+  has no Resize (editors.md, Resize by kind). A deck takes any size, as Slide Size's
+  custom size does (`design_apply resizeDocument changes the document and undo run
+  restores it`; asked for a vertical 1080×1920 video the model said its tools could not
+  change the size, 2026-11-13).
   The op schemas take plain colours only (fills, gradient stops, text and run colours).
   Optional rendering styles, picture fills and nested table/chart styles are checked
   too, before any edit is installed. Shape `setFill` replaces picture and pattern
@@ -558,12 +582,14 @@ every edit is the same undoable operation the Design panel runs.
   whose id, names or keywords hold a word of it, from the English search chunk.
   The prompt module and its bucket load only when the tool runs. The CLI already reads
   the same static data, so MCP offers the same read-only `style_prompt` tool without a
-  file parameter, with optional `lang` (default `en`). It invokes
+  file parameter, with optional `lang` (default `en`) and two more kinds, `designmd` and
+  `video` (stylepick.md 8.1, DESIGN.md and Video). It invokes
   `gladoffice guide style <id> --prompt [--kind <kind>] [--lang <lang>]`, which prints
   the AI prompt as Markdown: the style only, the full design guide being `guide design
 design` (ai.md, Design rules). Without `--prompt`, the existing command still prints
   the brief. Missing data names the checkout build or `GLADOFFICE_STYLEPICK_DATA` fix.
   CLI acceptance: `guide style prints an AI prompt from the local data`,
+  `guide style --kind video prints the video prompt`,
   `MCP style_prompt returns Markdown from the shared local data`.
   Acceptance: `style_prompt reads a localized AI prompt without changing the document`,
   `style_prompt is offered only with picker data`, `style_prompt rejects invalid inputs
@@ -937,6 +963,16 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     picture frames, owner decision 2026-11-09). The fix: a real picture, or remove the frame
     and carry the page with type, colour or pattern; keep it only where the user asked for a
     frame. A warning, not an error, because a template's frames wait for the user's pictures.
+  - `unlinked-page`: a page of a website or an app (kind `site` or `app`) that no link on
+    another page points to (an element's `link {page}`, in groups too, or a text run's
+    `page:` link), so the exported site cannot reach it (warn, boxed as the whole page; the
+    first page, the home page, is exempt; a link from the page to itself does not count). The
+    fix: link it from the navigation (copy a nav link with `addElement` and give it `setLink
+{"link": {"page": <its id>}}`, and from the footer nav when there is one), in the same
+    batch that adds the page. Pages left out by `page` are still read for their links. Real-model
+    evaluation, 2026-11-13: asked for an FAQ and for a menu page on a three-page café site, the
+    model added a page in the site's style that no nav, footer or button linked to, and its own
+    reviews found no defects. Designs, decks and videos are never checked.
 - **One page.** With `page`, only that page's findings are listed (the validator's
   findings of other pages too stay out) and the overlay is that page, drawn even when it
   has no findings (`design check with a page keeps to that page and draws its overlay`).
@@ -992,6 +1028,8 @@ fixture per check):
 - `fonts and colors flag a page with too many of each`
 - `stretched and upscaled read the picture header`
 - `empty-frame flags a picture frame with no picture and passes a placed picture`
+- `unlinked-page flags a site page no other page links to and passes one the nav links to`
+- `unlinked-page never flags a deck or a design`
 - `findings are numbered by severity with page boxes and fixes`
 - `design_check returns findings and an overlay picture`
   (`packages/artboard/src/agent/render.test.ts`)
@@ -1025,6 +1063,8 @@ and pretty wrapping` in `packages/artboard/src/components/canvas/bridge.test.ts`
 - `text surface keeps UTF-16 encoding through an agent edit`
 - `design surface applies catalog ops and undoes the run as one step`
 - `design_apply refuses ops that leave the design invalid, such as a remote picture or a CSS fill`
+- `an op given a page its element is not on is refused with the look-alike on that page`
+- `addPage with duplicate returns the ids of the copies`
 - `the elements guide lists the valid shape names`
 - `common shape names resolve to library shapes`
 - `an unknown shape name is refused with the valid names`

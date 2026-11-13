@@ -19,7 +19,7 @@ export default {
   remoteNotLoaded: 'Nội dung từ các trang web khác không được tải trong bản xem trước này.',
   editorLabel: 'Văn bản của {name}',
   notText: '“{name}” không phải tệp văn bản nên không thể chỉnh sửa tại đây.',
-  copyErrorDetails: 'Sao chép chi tiết lỗi',
+  copyErrorDetails: 'Báo lỗi trên GitHub',
   previewTooLarge: 'Tệp quá lớn để xem trước (giới hạn {limit} MB).',
   previewTooComplex: 'Tệp quá phức tạp để xem trước: lồng nhau quá sâu hoặc đọc quá lâu.',
   searchFind: 'Tìm',

@@ -65,6 +65,7 @@
     'doc',
     'social',
     'card',
+    'video',
     'designmd',
     'picture',
   ]

@@ -245,9 +245,9 @@
       "unsupportedSecurity": "\"{{name}}\" menggunakan penangan keamanan yang tidak didukung.",
       "outOfMemory": "\"{{name}}\" terlalu besar untuk dibuka dengan memori yang tersedia. Tutup tab lain lalu coba lagi.",
       "unexpected": "Tindakan ini tidak dapat diselesaikan. Coba lagi.",
-      "copyDetails": "Salin detail kesalahan",
-      "copied": "Detail kesalahan disalin.",
-      "copyFailed": "Detail kesalahan tidak dapat disalin.",
+      "copyDetails": "Laporkan di GitHub",
+      "copied": "Isu GitHub berisi detail kesalahan telah dibuka di tab baru. Detail juga disalin, untuk email.",
+      "copyFailed": "Isu GitHub berisi detail kesalahan telah dibuka di tab baru. Detail tidak dapat disalin.",
       "reportWhere": "Kirim detail yang disalin ke",
       "githubIssues": "Isu GitHub"
     },

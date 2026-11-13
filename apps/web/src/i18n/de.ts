@@ -127,6 +127,8 @@ export default {
   saveFormatNoticeLossySound: 'In diesem Format geht ein Teil der Audioqualität verloren.',
   saveFormatNoticeLossyVideo:
     'In diesem Format geht ein Teil der Bild- und Audioqualität verloren.',
+  saveFormatNoticeLossyModel:
+    'Nur die Formen bleiben erhalten. Materialien, Lichter, Kameras, Regler und Animation gehen verloren.',
   saveFormat_docx: 'Word-Dokument (.docx)',
   saveFormat_docm: 'Word-Dokument mit Makros (.docm)',
   saveFormat_dotx: 'Word-Vorlage (.dotx)',
@@ -192,14 +194,15 @@ export default {
   editorLoadFailed:
     'Der Editor konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Ein Editor muss einmal online geladen worden sein, bevor er offline geöffnet werden kann.',
   couldNotOpenTitle: '{name} konnte nicht geöffnet werden',
+  browserCannotOpenTitle: '{name} lässt sich in diesem Browser nicht öffnen',
   tryAgain: 'Erneut versuchen',
-  copyErrorDetails: 'Fehlerdetails kopieren',
+  copyErrorDetails: 'Auf GitHub melden',
   errorReportWhere: 'Kopierte Details senden an',
   githubIssues: 'GitHub-Issues',
   errorDetailsCopied:
-    'Fehlerdetails kopiert. Fügen Sie sie in ein neues GitHub-Issue oder eine E-Mail an {email} ein.',
+    'Ein GitHub-Issue mit den Fehlerdetails wurde in einem neuen Tab geöffnet: Beschreiben Sie, was Sie getan haben, und senden Sie es ab. Die Details wurden außerdem für eine E-Mail an {email} kopiert.',
   errorDetailsCopyFailed:
-    'Die Fehlerdetails konnten nicht kopiert werden. Melden Sie das Problem auf GitHub oder an {email}.',
+    'Ein GitHub-Issue mit den Fehlerdetails wurde in einem neuen Tab geöffnet: Beschreiben Sie, was Sie getan haben, und senden Sie es ab. Die Details konnten nicht für eine E-Mail an {email} kopiert werden.',
   openIssues: 'GitHub-Issues öffnen',
   crashTitle: 'Dieser Teil von GladOffice funktioniert nicht mehr',
   crashBody:
@@ -213,6 +216,8 @@ export default {
     'Lokale Wiederherstellung für „{name}“ fehlgeschlagen: {error}. Speichern Sie eine Kopie, um Ihre Arbeit zu behalten.',
   downloadStartedFor:
     'Download von „{name}“ gestartet. Prüfen Sie die Downloads Ihres Browsers, um die Datei zu behalten.',
+  pickerFailedDownload:
+    'Der Speicherdialog des Browsers konnte nicht geöffnet werden, daher wird „{name}“ stattdessen heruntergeladen. Prüfen Sie die Downloads Ihres Browsers.',
   savedName: '„{name}“ gespeichert.',
   downloadedButNoRecovery:
     'Der Download wurde gestartet, aber die Wiederherstellungskopie im Browser konnte nicht aktualisiert werden: {error}',
@@ -301,7 +306,9 @@ export default {
   openMusicLibrary: 'Musikbibliothek öffnen',
   close: 'Schließen',
   importStripLabel: 'Über diese PowerPoint-Datei',
+  importStripLabelFrom: 'Über diese {format}-Datei',
   importImported: 'Aus PowerPoint importiert. Einiges sieht etwas anders aus.',
+  importImportedFrom: 'Aus {format} importiert. Einiges sieht etwas anders aus.',
   importDetails: 'Details',
   importHideDetails: 'Details ausblenden',
   editorChoiceLabel: 'Editor für diese Datei',
@@ -315,6 +322,7 @@ export default {
   delimitedEditTable: 'Als Tabelle bearbeiten',
   delimitedEditText: 'Als Text bearbeiten',
   importSlideList: 'Folien {list}',
+  importPageList: 'Seiten {list}',
   importText: 'Textlayout und -formatierung',
   importShapes: 'Formen, Füllungen und Effekte',
   importLines: 'Linien und Verbinder',

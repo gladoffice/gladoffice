@@ -702,9 +702,10 @@ The e-book viewer reads books with foliate-js (MIT), copied from
 `78914aef4466eb960965702401634c2cb348e9b1` (2026-05-01): `view.js`, `epub.js`,
 `epubcfi.js`, `mobi.js`, `fb2.js`, `comic-book.js`, `paginator.js`, `fixed-layout.js`,
 `overlayer.js`, `progress.js`, `text-walker.js` and `LICENSE`, and from its `vendor/` folder
-the bundled `zip.js` (@zip.js/zip.js 2.8.22, BSD-3-Clause) and `fflate.js` (fflate 0.8.2,
-MIT), whose licence files (`vendor/LICENSE-zipjs`, `vendor/LICENSE-fflate`) are copied from
-those npm packages. The PDF reader (PDF.js), search, read aloud, dictionaries, OPDS and the
+the bundled `zip.js` (@zip.js/zip.js 2.8.22, BSD-3-Clause), whose licence file
+(`vendor/LICENSE-zipjs`) is copied from that npm package (its bundled `fflate.js` was
+dropped on 2026-11-13: MOBI font records now inflate with our own capped zlib,
+`packages/ebook/src/unzlib.ts`, over the repository's fflate). The PDF reader (PDF.js), search, read aloud, dictionaries, OPDS and the
 demo UI are left out. Changed: `view.js` no longer opens PDFs and its `search()` and
 `initTTS()` reject instead of loading the modules left out; `paginator.js` and
 `fixed-layout.js` sandbox the book's frames without `allow-scripts`, so a book's scripts
@@ -743,4 +744,16 @@ libdjvulibre21, unpacked without root and run as programs only, never read, link
 encoded them (`c44`, `cjb2`, `djvumake`, `djvused`, `djvm`, `djvmcvt`, `bzz`) and rendered the
 reference bitmaps (`ddjvu`; the larger ones BZZ-packed with `bzz`). The shared-dictionary
 document is encoded by our own fixture encoder (`packages/djvu/tools/jb2-encoder.ts`) and
-rendered by `ddjvu` like the others. No third-party content is in the files.
+rendered by `ddjvu` like the others. The `edge-*` IW44 pictures (odd sizes, detail up to the
+right and top edges), `half-47x61c` (half-resolution chroma) and the `colour-pm44`/`grey-bm44`
+files (the colour and grey pictures' chunks rewrapped as legacy FORM:PM44/BM44 files) and
+`many.djvu` (24 pages bundled from the fixtures' own pages) were added the same way on
+2026-11-13. No third-party content is in the
+files.
+
+## tiptap stylesheet
+
+`apps/docs/src/renderer/tiptap.css` is the built-in stylesheet of `@tiptap/core` 3.31.0
+(MIT, Tiptap GmbH), copied so that no editor writes it with `innerHTML` (Trusted Types,
+`docs/spec/architecture.md`). One change: the gap cursor's border is `currentColor`
+instead of `black`, as the UI rules allow no raw colours.

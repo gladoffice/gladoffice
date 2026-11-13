@@ -331,9 +331,6 @@
 .gladoffice-artboard .top-4 {
     top: calc(var(--spacing) * 4);
   }
-.gladoffice-artboard .top-\[3px\] {
-    top: 3px;
-  }
 .gladoffice-artboard .-right-2\.5 {
     right: calc(var(--spacing) * -2.5);
   }
@@ -363,9 +360,6 @@
   }
 .gladoffice-artboard .bottom-20 {
     bottom: calc(var(--spacing) * 20);
-  }
-.gladoffice-artboard .bottom-\[3px\] {
-    bottom: 3px;
   }
 .gladoffice-artboard .-left-1 {
     left: calc(var(--spacing) * -1);
@@ -1516,6 +1510,9 @@
   }
 .gladoffice-artboard .stroke-ink-300 {
     stroke: var(--color-ink-300);
+  }
+.gladoffice-artboard .object-contain {
+    object-fit: contain;
   }
 .gladoffice-artboard .object-cover {
     object-fit: cover;
@@ -3206,6 +3203,13 @@
 .gladoffice-artboard .artboard-empty-sub {
   font: 400 12.5px/1.5 var(--font-sans);
   color: var(--color-ink-400);
+}
+
+/* a video's empty scene names no keys on touch (docs/spec/video.md, 3) */
+@media (pointer: coarse) {
+  .gladoffice-artboard .artboard-empty-keys {
+    display: none;
+  }
 }
 
 .gladoffice-artboard .artboard-size-badge {

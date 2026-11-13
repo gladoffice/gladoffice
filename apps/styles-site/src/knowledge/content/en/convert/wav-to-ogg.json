@@ -109,43 +109,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "How small is the Ogg file?",
-      "a": "At 160 kbit/s it is about a ninth of a 16-bit stereo WAV at 44.1 kHz.",
-      "src": [
-        "general: PCM data rate",
-        "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG"
-      ]
-    },
-    {
-      "q": "Can I make Ogg Vorbis instead?",
-      "a": "No. The Audio app writes Ogg files with Opus inside.",
-      "src": [
-        "apps/audio/src/formats.ts FORMATS ogg"
-      ]
-    },
-    {
-      "q": "Why is Ogg Opus missing from Save As?",
-      "a": "Your browser has no Opus encoder that a web page can use. Save as MP3 or FLAC instead.",
-      "src": [
-        "apps/audio/src/formats.ts availableFormats, opusConfig",
-        "packages/audio-core/src/encoders/opus.ts supportsOpus"
-      ]
-    },
-    {
-      "q": "Can I keep a mono sound mono?",
-      "a": "Not as Ogg Opus: the Audio app writes it in stereo. WAV and FLAC keep mono.",
-      "src": [
-        "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG",
-        "packages/audio-core/src/wav.ts writeWav",
-        "packages/music-core/src/flac.ts encodeFlac 1 to 8 channels"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/wav-to-mp3",
     "convert/mp3-to-ogg",

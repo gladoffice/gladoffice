@@ -2512,7 +2512,7 @@ export default {
   'Replaced an image': '画像を置き換えました',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     '画像の被写体をクリックするか、矢印キーで点を移動してEnterキーを押してください',
-  'Copy error details': 'エラーの詳細をコピー',
+  'Copy error details': 'GitHubで報告',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'このファイルを開けません。一部が{limit}MBを超えています。',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
@@ -2599,6 +2599,27 @@ export default {
   'A video holds at most 64 audio clips.':
     '1 つの動画に入れられるオーディオクリップは最大 64 個です。',
   'Add scene': 'シーンを追加',
+  'Zoom timeline in': 'タイムラインを拡大',
+  'Zoom timeline out': 'タイムラインを縮小',
+  'Export cancelled': 'エクスポートをキャンセルしました',
+  'Show scenes': 'シーン一覧を表示',
+  'Hide scenes': 'シーン一覧を隠す',
+  'Scene {n} / {total}': 'シーン{n} / {total}',
+  'Scene deleted': 'シーンを削除しました',
+  'Auto-animate this scene': 'このシーンに自動でアニメーションを付ける',
+  'Auto-animate all scenes': 'すべてのシーンに自動でアニメーションを付ける',
+  'In this scene': 'このシーン',
+  'Preview scene': 'シーンをプレビュー',
+  'Scene transition': 'シーン切り替え',
+  'Apply to all scenes': 'すべてのシーンに適用',
+  'Current scene': '現在のシーン',
+  'Resize video': '動画のサイズ変更',
+  'Export video': '動画をエクスポート',
+  'Duplicate scene': 'シーンを複製',
+  'Delete scene': 'シーンを削除',
+  'Scene {n}': 'シーン{n}',
+  'Your scene is empty': 'このシーンは空です',
+  'A video is at most 30 minutes long.': '動画の長さは最大30分です。',
   'Add to {lane}': '{lane} に追加',
   'An audio clip can be at most 50 MB.': 'オーディオクリップは最大 50 MB です。',
   'Back to start': '最初に戻る',
@@ -2647,7 +2668,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     'この動画の字幕を {name} の字幕に置き換えますか？',
   'Subtitle file (.srt)': '字幕ファイル（.srt）',
-  'Text colour': '文字色',
   'There is no room for a caption at the playhead.':
     '再生ヘッドの位置に字幕を入れる空きがありません。',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':

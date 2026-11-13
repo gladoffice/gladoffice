@@ -41,13 +41,16 @@ function audioLength(src: string): Promise<number | undefined> {
 
 type Frame = { poster: string; aspect: number; duration?: number }
 
-/** A frame of a video (at `at` seconds) as a JPEG, with the video's aspect ratio and length. */
-function videoFrame(src: string, at = 0.1): Promise<Frame | null> {
+/**
+ * A frame of a video (at `at` seconds) as a JPEG, with the video's aspect ratio and length;
+ * null when it has no picture, `'broken'` when the browser cannot read the file.
+ */
+function videoFrame(src: string, at = 0.1): Promise<Frame | 'broken' | null> {
   return new Promise((resolve) => {
     const video = document.createElement('video')
     video.muted = true
     video.preload = 'auto'
-    const done = (v: Frame | null) => {
+    const done = (v: Frame | 'broken' | null) => {
       video.removeAttribute('src')
       video.load()
       resolve(v)
@@ -71,7 +74,7 @@ function videoFrame(src: string, at = 0.1): Promise<Frame | null> {
         ...(duration ? { duration } : {}),
       })
     }
-    video.onerror = () => done(null)
+    video.onerror = () => done('broken')
     video.src = src
   })
 }
@@ -86,7 +89,8 @@ export function mediaTypeOf(file: Pick<File, 'name' | 'type'>) {
   )
 }
 
-/** The media element for a file, sized for a page `pageWidth` wide; null if not media. */
+/** The media element for a file, sized for a page `pageWidth` wide; null if not media, or a
+ *  video the browser cannot read. */
 export async function mediaFromFile(file: File, pageWidth: number): Promise<MediaElement | null> {
   const type = mediaTypeOf(file)
   if (!type) return null
@@ -104,7 +108,10 @@ export async function mediaFromFile(file: File, pageWidth: number): Promise<Medi
     const duration = await audioLength(src)
     return duration ? { ...audio, duration } : audio
   }
-  const frame = await videoFrame(src)
+  const probe = await videoFrame(src)
+  // a file the browser cannot read is no video (it would be a grey box until the export)
+  if (probe === 'broken') return null
+  const frame = probe
   const width = Math.round(pageWidth * 0.5)
   const height = Math.round(width / (frame?.aspect || 16 / 9))
   const media = createMedia({

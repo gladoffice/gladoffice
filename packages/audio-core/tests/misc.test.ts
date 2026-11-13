@@ -4,7 +4,7 @@ import { encodeFlacFile } from '../src/flac'
 import { peaks } from '../src/peaks'
 import { remap, resample } from '../src/resample'
 import { readFileSync } from 'node:fs'
-import { mp3Gapless, sniffBits, sniffCodec, sniffRate } from '../src/sniff'
+import { mp3Gapless, mp3Trim, sniffBits, sniffCodec, sniffRate } from '../src/sniff'
 import { writeWav } from '../src/wav'
 import { frequency, sine } from './helpers'
 
@@ -28,6 +28,28 @@ describe('peaks, resampling and the header sniffer', () => {
     expect(remap([Float32Array.of(1)], 2)).toHaveLength(2)
   })
 
+  it('surround mixes down to stereo with the centre and surrounds at -3 dB and no LFE', () => {
+    const g = Math.SQRT1_2
+    /** one frame per channel, channel i holding `values[i]` */
+    const frame = (values: number[]) => values.map((v) => Float32Array.of(v))
+    const stereo = (values: number[]) => remap(frame(values), 2).map((c) => c[0]!)
+    // 5.1: L R C LFE Ls Rs
+    expect(stereo([0, 0, 1, 0, 0, 0])).toEqual([g, g].map(Math.fround))
+    expect(stereo([0, 0, 0, 1, 0, 0])).toEqual([0, 0])
+    expect(stereo([1, 0, 0, 0, 1, 0])[0]).toBeCloseTo(1 + g, 6)
+    expect(stereo([0, 1, 0, 0, 0, 1])).toEqual([0, Math.fround(1 + g)])
+    // 7.1: L R C LFE Lb Rb Ls Rs
+    expect(stereo([0, 0, 1, 1, 0, 0, 0, 0])).toEqual([g, g].map(Math.fround))
+    const left = stereo([0, 0, 0, 0, 1, 0, 1, 0])
+    expect(left[0]).toBeCloseTo(2 * g, 6)
+    expect(left[1]).toBe(0)
+    expect(stereo([0, 0, 0, 0, 0, 1, 0, 1])[1]).toBeCloseTo(2 * g, 6)
+    // the buffers are not changed
+    const source = frame([1, 1, 1, 1, 1, 1])
+    remap(source, 2)
+    expect(source.map((c) => c[0])).toEqual([1, 1, 1, 1, 1, 1])
+  })
+
   it('the sniffer reads the rate of WAV, FLAC and MP3 headers', () => {
     const one = [new Float32Array(100)]
     expect(sniffRate(writeWav(one, 22050))).toBe(22050)
@@ -45,9 +67,25 @@ describe('peaks, resampling and the header sniffer', () => {
         new URL('../../../e2e/fixtures/conversion-matrix/viewers/tone.mp3', import.meta.url),
       ),
     )
-    expect(mp3Gapless(mp3)).toEqual({ total: 9216, skip: 576 + 529, keep: 8000, frameSamples: 576 })
+    expect(mp3Gapless(mp3)).toEqual({ total: 9216, skip: 576 + 529, keep: 8000 })
     expect(mp3Gapless(new Uint8Array(64))).toBeUndefined()
     expect(mp3Gapless(writeWav([new Float32Array(100)], 8000))).toBeUndefined()
+  })
+  it('an MP3 is trimmed only when the decoder kept every frame', () => {
+    // lengths measured in Chromium 151, Firefox 153 and WebKit 26.5 (1 s at 44.1 kHz, 40 frames)
+    const lame = { total: 46080, skip: 576 + 529, keep: 44100 } // libmp3lame: delay 576, padding 1404
+    const remux = { total: 46080, skip: 576 + 529, keep: 45504 } // ffmpeg -c copy out of MP4: Lavf, padding 0
+    // WebKit gives every frame: cut to the sound the tag names
+    expect(mp3Trim(46080, lame)).toEqual([1105, 1105 + 44100])
+    expect(mp3Trim(46080, remux)).toEqual([1105, 46080])
+    // Chromium already trimmed a LAME file
+    expect(mp3Trim(44100, lame)).toBeUndefined()
+    // Chromium trimmed the remux (delay and 529 at the start, 529 more at the end)
+    expect(mp3Trim(44975, remux)).toBeUndefined()
+    // Firefox trimmed only the decoder's 529 samples of the remux
+    expect(mp3Trim(45551, remux)).toBeUndefined()
+    // and does the same with a remux whose tag names more padding: still not to be cut again
+    expect(mp3Trim(46080 - 529, { total: 46080, skip: 1105, keep: 44100 })).toBeUndefined()
   })
   it('the sniffer reads the bit depth of FLAC and WAV and the codec of Ogg and MP4', () => {
     const one = [new Float32Array(100)]

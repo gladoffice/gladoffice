@@ -131,21 +131,6 @@
   },
   "faq": [
     {
-      "q": "How do I open an SRT file?",
-      "a": "Drop it on GladOffice or choose File › Open…. It opens in Code & Text as plain text, which you can edit and save.",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
-    },
-    {
-      "q": "How do I convert SRT to VTT?",
-      "a": "Open the `.srt` file, choose File › Save As… and pick WebVTT Subtitles (.vtt). See [SRT to VTT](convert/srt-to-vtt).",
-      "src": [
-        "docs/spec/conversions.md §5",
-        "apps/web/src/i18n/en.ts saveFormat_vtt"
-      ]
-    },
-    {
       "q": "Why do my subtitles show strange characters?",
       "a": "The file was probably saved in an older regional encoding. Click the encoding in the status bar, choose Reopen with encoding and pick the right one, then save; the file is written as UTF-8.",
       "src": [
@@ -159,9 +144,6 @@
         "apps/code/src/strings.ts",
         "apps/code/src/CodeEditor.svelte toolbar"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

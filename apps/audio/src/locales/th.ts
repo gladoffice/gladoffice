@@ -74,4 +74,9 @@ export default {
   noMicrophone: 'ไม่สามารถใช้ไมโครโฟนได้',
   aiEdited: 'แก้ไขเสียงแล้ว (จำนวนการดำเนินการ: {count})',
   aiEditRejected: 'การแก้ไขเสียงถูกปฏิเสธ',
+  transport: 'การเล่น',
+  microphoneBlocked:
+    'เบราว์เซอร์บล็อกไมโครโฟนไว้ ให้อนุญาตไมโครโฟนสำหรับไซต์นี้ในแถบที่อยู่ แล้วกด “บันทึกเสียง” อีกครั้ง',
+  savedAsWav: 'เบราว์เซอร์นี้ไม่สามารถบันทึกไฟล์ {format} ได้ เสียงจะถูกบันทึกเป็น {name}',
+  damaged: '{name} ว่างเปล่าหรือเสียหาย',
 } satisfies Record<keyof typeof en, string>

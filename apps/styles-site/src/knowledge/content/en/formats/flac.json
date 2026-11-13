@@ -148,13 +148,6 @@
   },
   "faq": [
     {
-      "q": "Is FLAC better than MP3?",
-      "a": "FLAC keeps every detail, and MP3 is much smaller. Use FLAC to keep a master copy and MP3 to share or to fill a phone. Converting FLAC to MP3 loses detail; see [FLAC to MP3](convert/flac-to-mp3).",
-      "src": [
-        "general: lossless versus lossy compression"
-      ]
-    },
-    {
       "q": "Does a 24-bit FLAC stay 24-bit in GladOffice?",
       "a": "Not with Save. The browser decodes a FLAC without saying its bit depth, so the Audio app saves FLAC at 16 bits. To keep 24 bits, choose File › Save As and **WAV Audio, 24-bit**.",
       "src": [
@@ -170,17 +163,6 @@
         "packages/music-core/src/flac.ts STREAMINFO is the only metadata block",
         "apps/audio/src/mount.svelte.ts save returns original"
       ]
-    },
-    {
-      "q": "Can I turn an MP3 into a lossless FLAC?",
-      "a": "You can save it as FLAC, but the detail the MP3 left out does not come back. The FLAC is only a lossless copy of the MP3's sound. See [MP3 to FLAC](convert/mp3-to-flac).",
-      "src": [
-        "general: lossy compression is not reversible",
-        "apps/audio/src/formats.ts FORMATS"
-      ]
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

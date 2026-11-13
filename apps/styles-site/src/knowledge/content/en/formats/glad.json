@@ -174,33 +174,10 @@
   },
   "faq": [
     {
-      "q": "How do I open a .glad file?",
-      "a": "Open it in GladOffice, or drop it on the Home page. A presentation opens in the Presentation app, everything else in the Design app.",
-      "src": [
-        "apps/web/src/file-kind.ts kindForFile",
-        "docs/spec/editors.md › Design › Storage"
-      ]
-    },
-    {
-      "q": "Can PowerPoint open a .glad file?",
-      "a": "No. Export the presentation as PowerPoint first: File › Export design › PowerPoint. See [GLAD to PPTX](convert/glad-to-pptx).",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte pptx"
-      ]
-    },
-    {
       "q": "Can an AI write a .glad file?",
       "a": "Yes. GladOffice publishes the JSON Schema and a guide for AI tools at [gladoffice.com/agents.md](/agents.md). A file the schema accepts opens.",
       "src": [
         "docs/spec/architecture.md › Site metadata (agents.md, The .glad JSON Schema)",
-        "apps/web/public/agents.md"
-      ]
-    },
-    {
-      "q": "Why is my .glad file large?",
-      "a": "Images, clips and sounds are stored inside the file, so it does not depend on anything else.",
-      "src": [
-        "docs/spec/editors.md › Design › Storage",
         "apps/web/public/agents.md"
       ]
     },
@@ -210,9 +187,6 @@
       "src": [
         "docs/spec/shell.md › Saving (a design stays a design)"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

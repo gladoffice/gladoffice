@@ -1273,7 +1273,7 @@ export const ko = {
   appIconColorDarkRed: '진한 빨강',
   appDefaultSheet: '시트{n}',
   appSheetTabs: '시트 탭',
-  appCopyErrorDetails: '오류 세부 정보 복사',
+  appCopyErrorDetails: 'GitHub에 문제 보고',
   appRemotePictureNotLoaded: '원격 이미지 로드 안 됨',
   appEditPictureInTab: '이미지를 새 탭에서 편집',
   appOpenInNewTab: '새 탭에서 열기',

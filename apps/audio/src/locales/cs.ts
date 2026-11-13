@@ -74,4 +74,9 @@ export default {
   noMicrophone: 'Mikrofon není k dispozici.',
   aiEdited: 'Zvuk byl upraven (operací: {count})',
   aiEditRejected: 'Úprava zvuku byla zamítnuta',
+  transport: 'Přehrávání',
+  microphoneBlocked:
+    'Prohlížeč zablokoval mikrofon. Povolte ho pro tento web v adresním řádku a poté znovu stiskněte Nahrávat.',
+  savedAsWav: 'Tento prohlížeč neumí ukládat soubory {format}; zvuk se uloží jako {name}.',
+  damaged: 'Soubor {name} je prázdný nebo poškozený.',
 } satisfies Record<keyof typeof en, string>

@@ -56,5 +56,9 @@ export function drag(e: PointerEvent, opts: DragOptions): void {
   el.addEventListener('pointermove', onMove)
   el.addEventListener('pointerup', onUp)
   el.addEventListener('pointercancel', onUp)
+  // the default action is stopped (no text selection, no native drag), and with it the
+  // focus a press gives: the pressed block (or the block of a pressed edge) takes it, so
+  // Delete and the arrow keys act on it, not on the canvas selection
+  el.closest<HTMLElement>('[tabindex]')?.focus({ preventScroll: true })
   e.preventDefault()
 }

@@ -2519,7 +2519,7 @@ export default {
   'Replaced an image': 'एक इमेज बदली गई',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'इमेज में मुख्य विषय वाली जगह पर क्लिक करें, या तीर कुंजियों से बिंदु खिसकाएँ और Enter दबाएँ',
-  'Copy error details': 'त्रुटि का विवरण कॉपी करें',
+  'Copy error details': 'GitHub पर रिपोर्ट करें',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'फ़ाइल नहीं खुल सकती: इसका एक हिस्सा {limit} MB से बड़ा है।',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
@@ -2605,6 +2605,27 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'एक वीडियो में अधिकतम 64 ऑडियो क्लिप हो सकती हैं।',
   'Add scene': 'दृश्य जोड़ें',
+  'Zoom timeline in': 'टाइमलाइन में ज़ूम इन',
+  'Zoom timeline out': 'टाइमलाइन में ज़ूम आउट',
+  'Export cancelled': 'निर्यात रद्द किया गया',
+  'Show scenes': 'दृश्य दिखाएँ',
+  'Hide scenes': 'दृश्य छिपाएँ',
+  'Scene {n} / {total}': 'दृश्य {n} / {total}',
+  'Scene deleted': 'दृश्य हटाया गया',
+  'Auto-animate this scene': 'इस दृश्य को ऑटो-एनिमेट करें',
+  'Auto-animate all scenes': 'सभी दृश्य ऑटो-एनिमेट करें',
+  'In this scene': 'इस दृश्य में',
+  'Preview scene': 'दृश्य का पूर्वावलोकन',
+  'Scene transition': 'दृश्य ट्रांज़िशन',
+  'Apply to all scenes': 'सभी दृश्यों पर लागू करें',
+  'Current scene': 'वर्तमान दृश्य',
+  'Resize video': 'वीडियो का आकार बदलें',
+  'Export video': 'वीडियो निर्यात करें',
+  'Duplicate scene': 'दृश्य डुप्लिकेट करें',
+  'Delete scene': 'दृश्य हटाएँ',
+  'Scene {n}': 'दृश्य {n}',
+  'Your scene is empty': 'आपका दृश्य खाली है',
+  'A video is at most 30 minutes long.': 'वीडियो अधिकतम 30 मिनट का हो सकता है।',
   'Add to {lane}': '{lane} में जोड़ें',
   'An audio clip can be at most 50 MB.': 'एक ऑडियो क्लिप अधिकतम 50 MB की हो सकती है।',
   'Back to start': 'शुरुआत पर लौटें',
@@ -2653,7 +2674,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     'इस वीडियो के कैप्शन को {name} के कैप्शन से बदलें?',
   'Subtitle file (.srt)': 'सबटाइटल फ़ाइल (.srt)',
-  'Text colour': 'टेक्स्ट का रंग',
   'There is no room for a caption at the playhead.': 'प्लेहेड पर कैप्शन के लिए जगह नहीं है।',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {# कैप्शन आयात किया गया} other {# कैप्शन आयात किए गए}}',

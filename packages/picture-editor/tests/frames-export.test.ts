@@ -10,7 +10,11 @@ import { stubBrowser } from './harness'
 
 // each wait for a painted frame and the ZIP made, with what the canvas said then
 const steps = vi.hoisted(() => [] as string[])
-const notice = () => document.querySelector('.pe-notice')?.textContent?.trim() ?? 'none'
+// the notice is a standing live region, hidden while empty
+const notice = () => {
+  const el = document.querySelector<HTMLElement>('.pe-notice')
+  return el && !el.hidden ? (el.textContent?.trim() ?? '') : 'none'
+}
 vi.mock('@gladoffice/platform/yield-to-main', async (original) => ({
   ...(await original<object>()),
   nextPaint: () => {
@@ -51,7 +55,7 @@ it('Export frames paints its notice before the ZIP is made and clears it after',
   const row = await vi.waitFor(() => {
     const found = [
       ...container.querySelectorAll<HTMLElement>('.gladoffice-file-menu-panel button'),
-    ].find((button) => button.textContent?.trim() === 'Export frames…')
+    ].find((button) => button.textContent?.trim() === 'Export layers as images…')
     expect(found).toBeTruthy()
     return found!
   })

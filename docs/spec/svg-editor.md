@@ -275,7 +275,11 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   container from Lottie JSON (DOM-free), `artworkToDotLottie(svgText)` takes an SVG editor
   file through its metadata (the artwork entry's project reading) and the Lottie writer
   (`exportLottie`) into it, null for an SVG without the editor's metadata, and
-  `dotLottieAnimation(bytes)` reads back the manifest's first animation. The id is the file
+  `dotLottieAnimation(bytes)` reads back the manifest's first animation, through
+  `@gladoffice/platform/unzip-capped` (at most 64 MB an entry, 256 MB in all, 1,000
+  entries declared: fflate allocates what an entry declares; security review 2026-11-13,
+  acceptance `a dotLottie whose entries declare more than the caps is refused before it is
+  unpacked`). The id is the file
   name's letters, digits, `-` and `_`, else `animation`. The Export dialog's **dotLottie**
   tab sits after Lottie: the same Lottie warnings and JSON source preview, no Copy (a binary
   file), the file named `<tab>.lottie`, saved as `application/zip` (the type players and
@@ -396,6 +400,10 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   and the catalog are a lazy chunk loaded when the dock first asks; every AI control is
   hidden until a provider is configured (the shell's rule; the editor adds none of its
   own).
+  Each step's summary in the dock's change list is in the interface language from the
+  editor's dictionaries ("Edited the drawing (5 operations)", "Read the drawing"), never
+  the tool name ([ai.md](ai.md)); the prompt sends saving and exporting to the workspace
+  tools (`SAVE_THROUGH_WORKSPACE`).
 - **Outside agents** (`packages/cli`): MCP tools
   `svg_read {file, ids?, time?}`, `svg_apply {file, ops, dry_run?, out?, force?}` and
   `svg_create {out, width, height, background?, force?}` (`out`, as every create tool
@@ -411,6 +419,7 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
 - **Acceptance** (`apps/svg/src/agent/*.test.ts`, `packages/cli/tests/svg.test.ts`,
   `apps/web/tests`): `every svg op has a schema, a description and a guide group`,
   `svg_apply adds, styles, aligns and animates shapes in one undo step`,
+  `the change list names each step in the interface language, never by tool name`,
   `a rejected op names its index and usage and changes nothing`,
   `svg_apply rigs a two-bone leg with IK and keys it`,
   `a boolean union of two overlapping circles is one path`,

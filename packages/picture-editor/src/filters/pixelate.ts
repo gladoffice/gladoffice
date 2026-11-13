@@ -8,7 +8,7 @@ import { defineFilter } from './def'
 export default defineFilter({
   name: 'pixelate',
   defaults: () => ({ cellSize: 10 }),
-  fields: [{ key: 'cellSize', kind: 'range', min: 2, max: 200 }],
+  fields: [{ key: 'cellSize', kind: 'range', min: 2, max: 200, px: true }],
   render: (values) => (src, dst) => {
     const cell = Math.round(within(values.cellSize, 2, 200))
     const { width, height } = src

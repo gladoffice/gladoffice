@@ -123,6 +123,8 @@ export default {
   saveFormatNoticeLossyPicture: 'この形式では画像の品質が一部失われます。',
   saveFormatNoticeLossySound: 'この形式では音声の品質が一部失われます。',
   saveFormatNoticeLossyVideo: 'この形式では映像と音声の品質が一部失われます。',
+  saveFormatNoticeLossyModel:
+    '図形のみが保持されます。マテリアル、ライト、カメラ、スライダー、アニメーションは失われます。',
   saveFormat_docx: 'Word文書(.docx)',
   saveFormat_docm: 'Wordマクロ有効文書(.docm)',
   saveFormat_dotx: 'Wordテンプレート(.dotx)',
@@ -188,14 +190,15 @@ export default {
   editorLoadFailed:
     'エディターを読み込めませんでした。接続を確認してもう一度お試しください。オフラインで開くには、一度オンラインでエディターを読み込む必要があります。',
   couldNotOpenTitle: '{name}を開けませんでした',
+  browserCannotOpenTitle: 'このブラウザーでは{name}を開けません',
   tryAgain: '再試行',
-  copyErrorDetails: 'エラーの詳細をコピー',
+  copyErrorDetails: 'GitHubで報告',
   errorReportWhere: 'コピーした詳細の送信先',
   githubIssues: 'GitHubの課題',
   errorDetailsCopied:
-    'エラーの詳細をコピーしました。GitHubの新しい課題か、{email}宛てのメールに貼り付けてください。',
+    'エラーの詳細を含むGitHubの課題が新しいタブで開きました。行った操作を記入して送信してください。詳細は{email}宛てのメール用にもコピーしました。',
   errorDetailsCopyFailed:
-    'エラーの詳細をコピーできませんでした。GitHubの課題か{email}で問題をご報告ください。',
+    'エラーの詳細を含むGitHubの課題が新しいタブで開きました。行った操作を記入して送信してください。詳細を{email}宛てのメール用にコピーできませんでした。',
   openIssues: 'GitHubの課題を開く',
   crashTitle: 'GladOfficeのこの部分が停止しました',
   crashBody:
@@ -209,6 +212,8 @@ export default {
     '「{name}」のローカル復元に失敗しました: {error}。作業内容を残すにはコピーを保存してください。',
   downloadStartedFor:
     '「{name}」のダウンロードを開始しました。ファイルを残すにはブラウザーのダウンロードを確認してください。',
+  pickerFailedDownload:
+    'ブラウザーの保存ダイアログを開けなかったため、代わりに「{name}」をダウンロードしています。ブラウザーのダウンロードを確認してください。',
   savedName: '「{name}」を保存しました。',
   downloadedButNoRecovery:
     'ダウンロードは開始しましたが、ブラウザー内の復元用コピーを更新できませんでした: {error}',
@@ -295,7 +300,9 @@ export default {
   openMusicLibrary: '音楽ライブラリを開く',
   close: '閉じる',
   importStripLabel: 'このPowerPointファイルについて',
+  importStripLabelFrom: 'この{format}ファイルについて',
   importImported: 'PowerPointから読み込みました。一部の表示が少し異なる場合があります。',
+  importImportedFrom: '{format}から読み込みました。一部の表示が少し異なる場合があります。',
   importDetails: '詳細',
   importHideDetails: '詳細を非表示',
   editorChoiceLabel: 'このファイルのエディター',
@@ -309,6 +316,7 @@ export default {
   delimitedEditTable: 'スプレッドシートとして編集',
   delimitedEditText: 'テキストとして編集',
   importSlideList: 'スライド{list}',
+  importPageList: 'ページ{list}',
   importText: 'テキストのレイアウトと書式',
   importShapes: '図形、塗りつぶし、効果',
   importLines: '線とコネクタ',

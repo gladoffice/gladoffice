@@ -659,4 +659,10 @@ export default {
   'shortcuts.duplicateDrag': 'Dupliquer la sélection et déplacer les copies',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + glisser',
   'shortcuts.suspendSnap': 'Déplacer sans alignement magnétique',
+
+  'agent.edited': 'Dessin modifié (opérations : {count})',
+  'agent.rejected': 'Modification du dessin refusée',
+  'agent.unchanged': 'Rien n’a changé dans le dessin',
+  'agent.read': 'Dessin lu',
+  'agent.readGuide': 'Guide lu',
 } satisfies Record<EnglishKey, string>

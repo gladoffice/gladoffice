@@ -650,4 +650,10 @@ export default {
   'shortcuts.duplicateDrag': 'Duplicar la selección y mover las copias',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + arrastrar',
   'shortcuts.suspendSnap': 'Mover sin ajuste',
+
+  'agent.edited': 'Dibujo editado (operaciones: {count})',
+  'agent.rejected': 'Edición del dibujo rechazada',
+  'agent.unchanged': 'No cambió nada en el dibujo',
+  'agent.read': 'Dibujo leído',
+  'agent.readGuide': 'Guía leída',
 } satisfies Record<EnglishKey, string>

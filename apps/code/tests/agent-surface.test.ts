@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { EditorView } from '@codemirror/view'
+import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface'
 import { undo as historyUndo } from '@codemirror/commands'
 import type {
   AgentSurface,
@@ -66,6 +67,9 @@ describe('Code & Text agent surface', () => {
     })
     const context = value(await agent.inspect({}))
     expect(context.manifest.domain).toBe('text')
+    // the editor prompt sends saving and exporting to the workspace tools
+    expect(context.manifest.systemPrompt).toContain(SAVE_THROUGH_WORKSPACE)
+    expect(context.manifest.systemPrompt).not.toContain('Never save, export')
     expect(context.manifest.tools.map((t) => t.name)).toEqual(['text_read', 'text_apply'])
     expect(context.document).toContain('long.txt (utf-8, LF line endings, 450 lines)')
     expect(context.document).toContain('200: line 200')

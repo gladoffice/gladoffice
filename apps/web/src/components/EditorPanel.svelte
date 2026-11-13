@@ -36,7 +36,13 @@
   aria-labelledby="tab-{tab.id}"
   hidden={workspace.active !== tab.id}
 >
-  {#if tab.failure}
+  {#if tab.failure && tab.failureLimit}
+    <!-- a known browser limit, not a fault: nothing to retry or report (shell.md, Opening) -->
+    <div class="editor-loading editor-error" role="status">
+      <h2>{t('browserCannotOpenTitle', { name: tab.title })}</h2>
+      <p dir="auto">{tab.failure}</p>
+    </div>
+  {:else if tab.failure}
     <div class="editor-loading editor-error" role="status">
       <h2>{t('couldNotOpenTitle', { name: tab.title })}</h2>
       <p dir="auto">{tab.failure === true ? t('editorLoadFailed') : tab.failure}</p>
@@ -68,7 +74,7 @@
       {/if}
     </div>
   {/if}
-  {#if tab.kind === 'slides'}
+  {#if tab.kind === 'slides' || tab.kind === 'design'}
     <ImportStrip {tab} />
   {/if}
   <EditorChoiceStrip {tab} />

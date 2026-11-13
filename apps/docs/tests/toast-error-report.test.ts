@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copy error details in Docs' own error toasts (docs/spec/quality.md, Bug reports).
+// Report on GitHub in Docs' own error toasts (docs/spec/quality.md, Bug reports).
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import { showToast } from '@gladoffice/docs-core/components/toast-bus'
@@ -15,9 +15,9 @@ afterEach(async () => {
 })
 
 const button = () =>
-  [...document.querySelectorAll('button')].find((b) => b.textContent === 'Copy error details')
+  [...document.querySelectorAll('button')].find((b) => b.textContent === 'Report on GitHub')
 
-it('a Docs error toast offers Copy error details', () => {
+it('a Docs error toast offers Report on GitHub', () => {
   const handler = vi.fn()
   setEditorErrorHandler(handler)
   host = mount(ToastHost, { target: document.body, props: { lang: 'en' } })

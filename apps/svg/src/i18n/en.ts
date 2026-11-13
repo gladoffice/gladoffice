@@ -626,6 +626,12 @@ export const en = {
   'shortcuts.duplicateDrag': 'Duplicate the selection and move the copies',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + drag',
   'shortcuts.suspendSnap': 'Move without snapping',
+
+  'agent.edited': 'Edited the drawing ({count} operations)',
+  'agent.rejected': 'Drawing edit rejected',
+  'agent.unchanged': 'Nothing in the drawing changed',
+  'agent.read': 'Read the drawing',
+  'agent.readGuide': 'Read the guide',
 } as const
 
 export type EnglishKey = keyof typeof en

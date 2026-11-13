@@ -11,7 +11,7 @@ import App from './App.svelte'
 import { createLazySvgAgentSurface } from './agent/lazy'
 import { serializeSvgFile } from './io/svg-file'
 import { createBlankProject } from './model/factories'
-import { Editor } from './store/editor.svelte'
+import { Editor as SvgEditor } from './store/editor.svelte'
 import { enterMode } from './store/mode'
 import { importLottieDocument, openSvgText } from './utils/file-operations'
 import './styles/theme.css'
@@ -39,7 +39,7 @@ export async function mountEditor(
   // an untitled file keeps one id, so each capture replaces the same recovery copy
   const untitledId = crypto.randomUUID()
 
-  const editor = new Editor({
+  const editor = new SvgEditor({
     keyTarget: container,
     host: {
       request: (command) => context.request?.(command),

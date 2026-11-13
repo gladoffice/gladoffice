@@ -269,4 +269,64 @@ export const PROMPT_ID: PromptStrings = {
   forUserKind: (name, kind) => `Rancang ${KIND_ID[kind]} dengan gaya ${name}.`,
   subject:
     'Tulis setiap instruksi gambar mengikuti templat ini dengan mengganti `{subject}` menjadi satu kalimat sederhana yang menyebutkan semua elemen yang harus muncul, misalnya: “Subjek: alam benda di atas meja: teko keramik bulat, dua cangkir kecil, dan buku tertutup.” Tanpa teks, logo, atau wajah dalam gambar.',
+  video: {
+    intro: 'Buat video dengan gaya {name}.',
+    motion: 'Gerakan',
+    rules: 'Video',
+    personalities: {
+      calm: 'Tenang: tidak tergesa-gesa dan lembut; tidak ada yang memantul. Kurva gerak: ease-out.',
+      smooth:
+        'Mulus: elemen meluncur sekitar 12 px ke posisinya dan berhenti tanpa melampaui titik akhir. Kurva gerak: cubic-bezier(0.22, 1, 0.36, 1), ease-out yang kuat.',
+      spring:
+        'Elastis: elemen membesar dari 96 % dengan sedikit melampaui ukuran akhir, lalu menetap. Kurva gerak: pegas.',
+      'stop-motion':
+        'Stop motion: setiap gerakan dalam 4 langkah yang terlihat, seolah dibuat frame demi frame; setiap elemen mendarat dengan kemiringan acak hingga 1°.',
+      showcase:
+        'Sorotan: satu gerakan khas membawa seluruh energi; semua yang lain tetap tenang. Kurva gerak: cubic-bezier(0.22, 1, 0.36, 1).',
+    },
+    parts: {
+      heading: 'Judul dan angka',
+      text: 'Teks dan tombol',
+      picture: 'Gambar',
+      other: 'Ikon, bagan, dan bentuk',
+    },
+    entrance: '{part}: {effect}, {ms} ms ({frames} frame)',
+    stagger: 'Satu per satu sesuai urutan baca, berjarak {ms} ms ({frames} frame).',
+    emphasis: 'Penekanan: {effect}, satu kali, pada angka kunci atau ajakan bertindak.',
+    noEmphasis: 'Penekanan lewat ukuran dan warna, bukan lewat gerakan.',
+    transition: 'Antar adegan: {effect}, {ms} ms ({frames} frame).',
+    effects: {
+      fade: 'muncul perlahan',
+      'fly-up': 'naik ke posisinya dari bawah',
+      'fly-left': 'meluncur masuk dari kiri',
+      zoom: 'membesar dari ukuran sedikit lebih kecil',
+      wipe: 'tersapu masuk',
+      typewriter: 'diketik huruf demi huruf',
+      pulse: 'satu denyutan',
+      grow: 'membesar sedikit lalu menetap',
+      teeter: 'goyangan kecil dari sisi ke sisi',
+      spin: 'satu putaran penuh',
+    },
+    transitions: {
+      fade: 'pudar silang',
+      dissolve: 'melebur',
+      push: 'adegan baru mendorong adegan lama keluar',
+      wipe: 'sapuan',
+      zoom: 'zoom masuk ke adegan berikutnya',
+      cover: 'adegan baru meluncur masuk menutupi adegan lama',
+      uncover: 'adegan lama meluncur pergi sehingga adegan baru terlihat',
+      split: 'terbelah terbuka dari tengah',
+      morph: 'morf, elemen yang ada di kedua adegan berpindah ke tempat barunya',
+      circle: 'lingkaran yang membuka dari tengah',
+    },
+    frame:
+      'Ukuran video: 16:9 (1920 × 1080) atau 9:16 (1080 × 1920), 30 fps. Letakkan teks dan wajah di area aman, 5 % ke dalam dari setiap tepi; pada 9:16, kosongkan juga 15 % bagian atas dan 20 % bagian bawah, tempat aplikasi menaruh tombolnya.',
+    scenes:
+      'Satu gagasan per adegan, masing-masing {min}–{max} s; variasikan tata letak di atas dari adegan ke adegan.',
+    read: 'Biarkan setiap teks tampil di layar cukup lama untuk dibaca dua kali: minimal 2 s, ditambah 1 s per 15 karakter (per 6 karakter untuk bahasa Mandarin, Jepang, atau Korea).',
+    captions:
+      'Takarir: tengah bawah di area aman, paling banyak dua baris, tidak pernah lebih cepat dari 25 karakter per detik; di atas gambar yang ramai, taruh pada pelat gelap tembus pandang. Pindahkan ke atas hanya jika bagian bawah harus tetap kosong.',
+    beat: 'Dengan musik, potong tepat pada ketukan dan buat kemunculan utama jatuh pada ketukan itu; tanpa musik, potong begitu teks terakhir selesai dibaca.',
+    loop: 'Klip di bawah 15 s untuk feed media sosial dibuat berulang: frame terakhirnya menyambung kembali ke frame pertamanya. Video yang lebih panjang diakhiri dengan frame terakhir yang ditahan minimal 2 s.',
+  },
 }

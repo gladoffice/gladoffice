@@ -269,4 +269,64 @@ export const PROMPT_DE: PromptStrings = {
     `Gestalten Sie ${kind === 'deck' || kind === 'site' || kind === 'card' ? 'eine' : kind === 'social' ? 'einen' : 'ein'} ${KIND_DE[kind]} im Stil „${name}“.`,
   subject:
     'Schreiben Sie jeden Bildprompt nach diesem Muster und ersetzen Sie `{subject}` durch einen einfachen Satz, der alle erforderlichen Elemente benennt, zum Beispiel: „Motiv: ein Stillleben auf einer Tischplatte: eine runde Teekanne aus Keramik, zwei kleine Tassen und ein geschlossenes Buch.“ Keine Texte, Logos oder Gesichter in den Bildern.',
+  video: {
+    intro: 'Erstellen Sie ein Video im Stil „{name}“.',
+    motion: 'Bewegung',
+    rules: 'Video',
+    personalities: {
+      calm: 'Ruhig: gelassen und weich; nichts federt. Bewegungskurve: ease-out.',
+      smooth:
+        'Fließend: Elemente gleiten etwa 12 px an ihren Platz und kommen ohne Überschwingen zur Ruhe. Bewegungskurve: cubic-bezier(0.22, 1, 0.36, 1), ein kräftiges ease-out.',
+      spring:
+        'Federnd: Elemente wachsen von 96 % an, schwingen leicht über und setzen sich dann. Bewegungskurve: eine Federbewegung.',
+      'stop-motion':
+        'Stop-Motion: jede Bewegung in 4 sichtbaren Schritten, wie Bild für Bild aufgenommen; jedes Element landet mit einer zufälligen Neigung von bis zu 1°.',
+      showcase:
+        'Glanzstück: eine Leitbewegung trägt die Energie; alles andere bleibt ruhig. Bewegungskurve: cubic-bezier(0.22, 1, 0.36, 1).',
+    },
+    parts: {
+      heading: 'Titel und Zahlen',
+      text: 'Text und Schaltflächen',
+      picture: 'Bilder',
+      other: 'Symbole, Diagramme und Formen',
+    },
+    entrance: '{part}: {effect}, {ms} ms ({frames} Frames)',
+    stagger: 'Nacheinander in Leserichtung, mit {ms} ms ({frames} Frames) Abstand.',
+    emphasis: 'Hervorhebung: {effect}, einmalig, auf der Kernzahl oder dem Call-to-Action.',
+    noEmphasis: 'Hervorhebung durch Größe und Farbe, nicht durch Bewegung.',
+    transition: 'Zwischen den Szenen: {effect}, {ms} ms ({frames} Frames).',
+    effects: {
+      fade: 'einblenden',
+      'fly-up': 'von unten an den Platz steigen',
+      'fly-left': 'von links hereingleiten',
+      zoom: 'aus etwas kleinerer Größe anwachsen',
+      wipe: 'einwischen',
+      typewriter: 'Buchstabe für Buchstabe eintippen',
+      pulse: 'ein Puls',
+      grow: 'ein wenig wachsen und sich setzen',
+      teeter: 'ein kleines Hin- und Herschaukeln',
+      spin: 'eine volle Drehung',
+    },
+    transitions: {
+      fade: 'Überblendung',
+      dissolve: 'Auflösung',
+      push: 'die neue Szene schiebt die alte hinaus',
+      wipe: 'Wischblende',
+      zoom: 'Zoom in die nächste Szene',
+      cover: 'die neue Szene schiebt sich über die alte',
+      uncover: 'die alte Szene gleitet weg und gibt die neue frei',
+      split: 'von der Mitte aus auseinandergehen',
+      morph: 'Morphing, gemeinsame Elemente wandern an ihre neuen Plätze',
+      circle: 'ein Kreis, der sich von der Mitte aus öffnet',
+    },
+    frame:
+      'Bildformat: 16:9 (1920 × 1080) oder 9:16 (1080 × 1920), 30 fps. Halten Sie Text und Gesichter im sicheren Bereich, 5 % von jedem Rand entfernt; in 9:16 lassen Sie außerdem oben 15 % und unten 20 % frei, wo Apps ihre Schaltflächen platzieren.',
+    scenes:
+      'Eine Idee pro Szene, je {min}–{max} s; wechseln Sie die Layouts oben von Szene zu Szene ab.',
+    read: 'Lassen Sie jeden Text so lange im Bild, dass man ihn zweimal lesen kann: mindestens 2 s plus 1 s pro 15 Zeichen (pro 6 bei Chinesisch, Japanisch oder Koreanisch).',
+    captions:
+      'Untertitel: unten mittig im sicheren Bereich, höchstens zwei Zeilen, nie schneller als 25 Zeichen pro Sekunde; über einem unruhigen Bild auf einer dunklen, durchscheinenden Platte. Setzen Sie sie nur dann nach oben, wenn der untere Bereich frei bleiben muss.',
+    beat: 'Mit Musik schneiden Sie auf den Beat und legen wichtige Einblendungen darauf; ohne Musik schneiden Sie, sobald der letzte Text gelesen wurde.',
+    loop: 'Ein Clip unter 15 s für einen Social-Media-Feed läuft als Schleife: Sein letztes Bild führt zurück in sein erstes. Ein längeres Video endet auf einem Schlussbild, das mindestens 2 s stehen bleibt.',
+  },
 }

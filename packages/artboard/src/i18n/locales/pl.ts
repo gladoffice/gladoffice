@@ -2550,7 +2550,7 @@ export default {
   'Replaced an image': 'Zastąpiono obraz',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Kliknij główny obiekt na obrazie lub przesuń punkt klawiszami strzałek i naciśnij Enter',
-  'Copy error details': 'Kopiuj szczegóły błędu',
+  'Copy error details': 'Zgłoś na GitHub',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'Nie można otworzyć pliku: jedna z jego części przekracza {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
@@ -2637,6 +2637,27 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Wideo może zawierać najwyżej 64 klipy audio.',
   'Add scene': 'Dodaj scenę',
+  'Zoom timeline in': 'Powiększ oś czasu',
+  'Zoom timeline out': 'Pomniejsz oś czasu',
+  'Export cancelled': 'Anulowano eksport',
+  'Show scenes': 'Pokaż sceny',
+  'Hide scenes': 'Ukryj sceny',
+  'Scene {n} / {total}': 'Scena {n} / {total}',
+  'Scene deleted': 'Usunięto scenę',
+  'Auto-animate this scene': 'Animuj tę scenę automatycznie',
+  'Auto-animate all scenes': 'Animuj wszystkie sceny automatycznie',
+  'In this scene': 'W tej scenie',
+  'Preview scene': 'Podgląd sceny',
+  'Scene transition': 'Przejście między scenami',
+  'Apply to all scenes': 'Zastosuj do wszystkich scen',
+  'Current scene': 'Bieżąca scena',
+  'Resize video': 'Zmień rozmiar wideo',
+  'Export video': 'Eksportuj wideo',
+  'Duplicate scene': 'Duplikuj scenę',
+  'Delete scene': 'Usuń scenę',
+  'Scene {n}': 'Scena {n}',
+  'Your scene is empty': 'Twoja scena jest pusta',
+  'A video is at most 30 minutes long.': 'Wideo trwa najwyżej 30 minut.',
   'Add to {lane}': 'Dodaj do: {lane}',
   'An audio clip can be at most 50 MB.': 'Klip audio może mieć najwyżej 50 MB.',
   'Back to start': 'Wróć na początek',
@@ -2685,7 +2706,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     'Zastąpić napisy tego wideo napisami z pliku {name}?',
   'Subtitle file (.srt)': 'Plik napisów (.srt)',
-  'Text colour': 'Kolor tekstu',
   'There is no room for a caption at the playhead.':
     'Przy głowicy odtwarzania nie ma miejsca na napis.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':

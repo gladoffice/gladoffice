@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { AgentSurfaceError, createAgentSurface } from '../src/agent-surface'
+import { AgentSurfaceError, createAgentSurface, SAVE_THROUGH_WORKSPACE } from '../src/agent-surface'
 import type { AgentToolCapability, UndoStatus } from '../src/agent'
 
 /** A tiny editor: a list of lines with an undo stack of whole states. */
@@ -240,5 +240,15 @@ describe('agent surface helper', () => {
       ok: true,
       value: null,
     })
+  })
+})
+
+describe('SAVE_THROUGH_WORKSPACE', () => {
+  it('the editor prompt sends saving and exporting to the workspace tools', () => {
+    // docs/spec/ai.md: editor tools never save; the workspace tools save and export
+    for (const tool of ['document_save', 'document_save_as', 'document_export']) {
+      expect(SAVE_THROUGH_WORKSPACE).toContain(tool)
+    }
+    expect(SAVE_THROUGH_WORKSPACE).not.toContain('Never save, export')
   })
 })

@@ -10,7 +10,7 @@ import KnowledgePage from '../../../layouts/KnowledgePage.astro'
 import { LANGS, languagesOf, pageIn, type KnowledgeLang, type PageEntry } from '../../../lib/content'
 import { ALIASES, appTileUse, formatIconUse } from '../../../lib/format-icon'
 import { faqPage, techArticle } from '../../../lib/jsonld'
-import { appLink, conversionRow, faqItems, relatedCard, relatedIds, upper } from '../../../lib/parts'
+import { appLink, conversionRow, faqItems, iconLinks, relatedCard, relatedIds, upper } from '../../../lib/parts'
 import { APPS, CONTENT, MODEL, absolute, html, langParam, pathOf } from '../../../lib/site'
 import { escapeHtml, plainText } from '../../../lib/text'
 import { formatTheme } from '../../../lib/theme'
@@ -81,7 +81,7 @@ const rowLabel = (label: string) => {
       lang,
       format: { name: data.name, extension: ext, ...(mediaType ? { mediaType } : {}) },
     }),
-    faqPage(url(page.id), faq.map((f) => ({ q: f.q, a: plainText(f.plain) }))),
+    ...(faq.length ? [faqPage(url(page.id), faq.map((f) => ({ q: f.q, a: plainText(f.plain) })))] : []),
   ]}
   bodyClass="t-format"
   bodyStyle={formatTheme(ext)}
@@ -154,17 +154,38 @@ const rowLabel = (label: string) => {
     (toOthers.length > 0 || toThis.length > 0) && (
       <section aria-labelledby="conv-h" class="sec">
         <h2 id="conv-h">{s.conversions}</h2>
+        <div class="cdia">
+          {toThis.length > 0 && (
+            <>
+              <div class="cdia-box">
+                <h3>{s.diagramFrom}</h3>
+                <Fragment set:html={iconLinks(toThis, 'from', lang)} />
+              </div>
+              <span class="cdia-arrow" aria-hidden="true" />
+            </>
+          )}
+          <div class="cdia-mid" set:html={formatIconUse({ ext, size: 96 })} />
+          {toOthers.length > 0 && (
+            <>
+              <span class="cdia-arrow" aria-hidden="true" />
+              <div class="cdia-box">
+                <h3>{s.diagramTo}</h3>
+                <Fragment set:html={iconLinks(toOthers, 'to', lang)} />
+              </div>
+            </>
+          )}
+        </div>
         <div class="grid2">
           {toOthers.length > 0 && (
             <div>
               <h3>{fill(s.conversionsFrom, { format: FORMAT })}</h3>
-              <ul class="conv conv-1" set:html={toOthers.map((c) => conversionRow(c, lang)).join('')} />
+              <ul class="conv conv-1" set:html={toOthers.map((c) => conversionRow(c, lang, undefined, false)).join('')} />
             </div>
           )}
           {toThis.length > 0 && (
             <div>
               <h3>{fill(s.conversionsTo, { format: FORMAT })}</h3>
-              <ul class="conv conv-1" set:html={toThis.map((c) => conversionRow(c, lang)).join('')} />
+              <ul class="conv conv-1" set:html={toThis.map((c) => conversionRow(c, lang, undefined, false)).join('')} />
             </div>
           )}
         </div>
@@ -205,7 +226,7 @@ const rowLabel = (label: string) => {
     )
   }
 
-  <Faq heading={s.questions} items={faq} />
+  {faq.length > 0 && <Faq heading={s.questions} items={faq} />}
   <Related heading={s.relatedFormats} cards={related} />
   {
     button && (

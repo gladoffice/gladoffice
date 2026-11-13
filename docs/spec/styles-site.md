@@ -473,8 +473,10 @@ beyond their names), 66–106 KB on the others (3,700–4,700 concepts), beside 
       language, initially the page's language. The box fetches the selected language's
       data bucket (`promptDataLang`: every site language has its own), each one once.
     - _Made for_: Any (the default, the style-only prompt above) or one of the prompt kinds
-      (`PromptKind`: slide deck, website, poster, document, social media post, card, DESIGN.md,
-      picture, in that order after Any; DESIGN.md: stylepick.md 8.1, DESIGN.md, with a Download
+      (`PromptKind`: slide deck, website, poster, document, social media post, card, video,
+      DESIGN.md, picture, in that order after Any; video: stylepick.md 8.1, Video, owner
+      decision 2026-11-13, its examples the templates of the video, mobile-video and
+      social-story categories first, as a page kind's; DESIGN.md: stylepick.md 8.1, DESIGN.md, with a Download
       DESIGN.md button next to Copy prompt, owner decision 2026-11-11). A page kind
       gives the user prompt that kind's opening line and page plan (`stylePrompt` with
       `kind` and `plan: true`; stylepick.md 8.1), still
@@ -487,7 +489,10 @@ beyond their names), 66–106 KB on the others (3,700–4,700 concepts), beside 
       dictionaries (Traditional Chinese generated). Acceptance (unit,
       `tests/prompt-picture.test.ts`): `Picture is last and hides page controls while
 composing, copying and restoring an image prompt`; `tests/i18n.test.ts`: `every site
-language names the Picture prompt choice`.
+language names the Picture prompt choice`, `every site language names the Video prompt
+choice` (`promptKindVideo`, translated by Sonnet, Traditional Chinese generated);
+`tests/prompt-video.test.ts`: `Made for Video composes the video prompt with the page
+controls`.
     - _Include example links for the AI to study_ (owner decision, 2026-11-02): a checkbox,
       on by default (the page's own text has the links too). It ends the prompt with
       "Examples to study" (stylepick.md 8.1): one line telling an AI that can open web links

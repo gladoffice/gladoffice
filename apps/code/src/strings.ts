@@ -23,7 +23,7 @@ export const en = {
     'This file is too complex to preview: it nests too deeply or takes too long to read.',
   editorLabel: 'Text of {name}',
   notText: '“{name}” is not a text file, so it cannot be edited here.',
-  copyErrorDetails: 'Copy error details',
+  copyErrorDetails: 'Report on GitHub',
   // CodeMirror's search and go-to-line panels (searchPhrases)
   searchFind: 'Find',
   searchReplace: 'Replace',

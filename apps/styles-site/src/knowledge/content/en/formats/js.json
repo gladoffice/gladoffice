@@ -97,21 +97,6 @@
   ],
   "faq": [
     {
-      "q": "Is it safe to open a .js file in GladOffice?",
-      "a": "Yes. Code & Text shows the file as text and never runs it. A script inside an HTML file is removed from the preview as well.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Remote content",
-        "docs/spec/editors.md › Code & Text › Acceptance html preview cannot run scripts"
-      ]
-    },
-    {
-      "q": "Can I run JavaScript in Code & Text?",
-      "a": "No. It is an editor, not a runtime. Use a browser's developer tools or Node.js to run code.",
-      "src": [
-        "apps/code/src/CodeEditor.svelte toolbar"
-      ]
-    },
-    {
       "q": "What is the difference between .js, .mjs and .cjs?",
       "a": "All three are JavaScript. In Node.js, `.mjs` is always loaded as an ES module and `.cjs` as a CommonJS module, while `.js` follows the nearest `package.json`. Code & Text highlights them the same way.",
       "src": [
@@ -125,9 +110,6 @@
       "src": [
         "apps/code/src/CodeEditor.svelte extensions"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

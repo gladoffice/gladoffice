@@ -123,6 +123,8 @@ export default {
   saveFormatNoticeLossyPicture: 'Sebagian kualitas gambar hilang dalam format ini.',
   saveFormatNoticeLossySound: 'Sebagian kualitas audio hilang dalam format ini.',
   saveFormatNoticeLossyVideo: 'Sebagian kualitas gambar dan audio hilang dalam format ini.',
+  saveFormatNoticeLossyModel:
+    'Hanya bentuk yang dipertahankan. Material, lampu, kamera, penggeser, dan animasi akan hilang.',
   saveFormat_docx: 'Dokumen Word (.docx)',
   saveFormat_docm: 'Dokumen Word Berkemampuan Makro (.docm)',
   saveFormat_dotx: 'Template Word (.dotx)',
@@ -188,13 +190,15 @@ export default {
   editorLoadFailed:
     'Editor tidak dapat dimuat. Periksa koneksi Anda lalu coba lagi. Editor harus dimuat sekali saat online sebelum dapat dibuka secara offline.',
   couldNotOpenTitle: 'Tidak dapat membuka {name}',
+  browserCannotOpenTitle: 'Browser ini tidak dapat membuka {name}',
   tryAgain: 'Coba lagi',
-  copyErrorDetails: 'Salin detail kesalahan',
+  copyErrorDetails: 'Laporkan di GitHub',
   errorReportWhere: 'Kirim detail yang disalin ke',
   githubIssues: 'Isu GitHub',
-  errorDetailsCopied: 'Detail kesalahan disalin. Tempel ke isu GitHub baru atau email ke {email}.',
+  errorDetailsCopied:
+    'Isu GitHub berisi detail kesalahan telah dibuka di tab baru: jelaskan apa yang Anda lakukan, lalu kirimkan. Detail juga disalin, untuk email ke {email}.',
   errorDetailsCopyFailed:
-    'Detail kesalahan tidak dapat disalin. Laporkan masalah di GitHub atau ke {email}.',
+    'Isu GitHub berisi detail kesalahan telah dibuka di tab baru: jelaskan apa yang Anda lakukan, lalu kirimkan. Detail tidak dapat disalin untuk email ke {email}.',
   openIssues: 'Buka isu GitHub',
   crashTitle: 'Bagian GladOffice ini berhenti berfungsi',
   crashBody: 'File yang terbuka tidak terpengaruh. Coba lagi, atau muat ulang jika terjadi lagi.',
@@ -206,6 +210,8 @@ export default {
     'Pemulihan lokal untuk “{name}” gagal: {error}. Simpan salinan untuk menjaga pekerjaan Anda.',
   downloadStartedFor:
     'Unduhan “{name}” dimulai. Periksa unduhan browser Anda untuk menyimpan file.',
+  pickerFailedDownload:
+    'Dialog simpan browser tidak terbuka, jadi “{name}” diunduh sebagai gantinya. Periksa unduhan browser Anda.',
   savedName: '“{name}” disimpan.',
   downloadedButNoRecovery:
     'Unduhan dimulai, tetapi salinan pemulihan di browser tidak dapat diperbarui: {error}',
@@ -293,7 +299,9 @@ export default {
   openMusicLibrary: 'Buka pustaka musik',
   close: 'Tutup',
   importStripLabel: 'Tentang file PowerPoint ini',
+  importStripLabelFrom: 'Tentang file {format} ini',
   importImported: 'Diimpor dari PowerPoint. Beberapa hal terlihat sedikit berbeda.',
+  importImportedFrom: 'Diimpor dari {format}. Beberapa hal terlihat sedikit berbeda.',
   importDetails: 'Detail',
   importHideDetails: 'Sembunyikan detail',
   editorChoiceLabel: 'Editor untuk file ini',
@@ -307,6 +315,7 @@ export default {
   delimitedEditTable: 'Edit sebagai spreadsheet',
   delimitedEditText: 'Edit sebagai teks',
   importSlideList: 'Slide {list}',
+  importPageList: 'Halaman {list}',
   importText: 'Tata letak dan pemformatan teks',
   importShapes: 'Bentuk, isian, dan efek',
   importLines: 'Garis dan konektor',

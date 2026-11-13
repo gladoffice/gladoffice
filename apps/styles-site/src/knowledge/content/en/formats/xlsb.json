@@ -112,26 +112,10 @@
   },
   "faq": [
     {
-      "q": "Why does my XLSB file lose its colours in GladOffice?",
-      "a": "The `.xlsb` reader carries over values, formulas and date formats only. Fills, fonts, borders, charts and images stay in the original file, which is not changed.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/convert.rs",
-        "docs/spec/editors.md › Spreadsheet › Through the office converter"
-      ]
-    },
-    {
       "q": "Why not open XLSB through the document converter, like XLS?",
       "a": "The LibreOffice build that GladOffice uses has no XLSB filter, so `.xlsb` always goes through the simpler reader.",
       "src": [
         "docs/spec/editors.md › Spreadsheet › Through the office converter"
-      ]
-    },
-    {
-      "q": "Can I convert XLSB to XLSX?",
-      "a": "Yes. Opening the file already makes an `.xlsx` copy; press Save and choose where to put it. See [XLSB to XLSX](convert/xlsb-to-xlsx).",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Through the office converter",
-        "docs/spec/shell.md › Save as type"
       ]
     },
     {
@@ -141,9 +125,6 @@
         "docs/spec/editors.md › Spreadsheet › Formats and output",
         "apps/sheets/native/xlsx-engine/src/convert.rs convert_workbook"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

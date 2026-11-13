@@ -112,49 +112,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Can I convert DOC to DOCX without Word?",
-      "a": "Yes. The Document app opens the DOC in your browser and saves it as DOCX. You need no Word licence and no account.",
-      "src": [
-        "docs/spec/docs-format-entry.md"
-      ]
-    },
-    {
-      "q": "Why does the first DOC file take longer?",
-      "a": "The app downloads the document converter, about 35 MB, the first time. It shows the progress, and you can cancel. Later files use the stored copy.",
-      "src": [
-        "docs/spec/docs-format-entry.md",
-        "docs/spec/architecture.md › Heavy files on use"
-      ]
-    },
-    {
-      "q": "Will the DOCX look exactly like the DOC?",
-      "a": "Usually close. The converter is LibreOffice, and complex layouts, fields or old drawing objects can come out slightly different. Check the result before you send it.",
-      "src": [
-        "docs/spec/architecture.md › The converter",
-        "apps/web/src/i18n/en.ts saveFormatNoticeConverter"
-      ]
-    },
-    {
-      "q": "What happens to my DOC file?",
-      "a": "Nothing. Save As writes a new `.docx` where you choose, and the tab switches to the new file.",
-      "src": [
-        "docs/spec/docs-format-entry.md"
-      ]
-    },
-    {
-      "q": "Can I convert DOCX back to DOC?",
-      "a": "Yes. Open the DOCX and choose File › Save As… › Word 97–2003 Document (.doc). The converter writes the old format.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_doc",
-        "e2e/web/docs-converter.spec.ts"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/odt-to-docx",
     "convert/rtf-to-docx",

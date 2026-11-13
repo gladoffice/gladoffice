@@ -19,7 +19,7 @@ export default {
   remoteNotLoaded: 'Le contenu provenant d’autres sites n’est pas chargé dans cet aperçu.',
   editorLabel: 'Texte de {name}',
   notText: '« {name} » n’est pas un fichier texte ; il ne peut pas être modifié ici.',
-  copyErrorDetails: 'Copier les détails de l’erreur',
+  copyErrorDetails: 'Signaler sur GitHub',
   previewTooLarge: 'Ce fichier est trop volumineux pour l’aperçu (limite : {limit} Mo).',
   previewTooComplex:
     'Ce fichier est trop complexe pour l’aperçu : imbrication trop profonde ou lecture trop longue.',

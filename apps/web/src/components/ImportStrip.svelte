@@ -8,17 +8,24 @@
   import type { Tab } from '../lib/workspace.svelte'
 
   let { tab }: { tab: Tab } = $props()
-  const strip = $derived(importStrip(tab.importSummary))
+  const strip = $derived(
+    importStrip(tab.importSummary, tab.kind === 'design' ? 'design' : 'slides'),
+  )
   let open = $state(false)
   let closed = $state(false)
   const list = (items: string[]) => readableList(currentLang(), items)
 </script>
 
 {#if strip && !closed}
-  <div class="import-strip" role="region" aria-label={t('importStripLabel')} data-import-strip>
+  <div
+    class="import-strip"
+    role="region"
+    aria-label={t(strip.label.key, strip.label.values)}
+    data-import-strip
+  >
     <div class="import-strip-row">
       <span class="import-strip-icon" aria-hidden="true">{@html trustedHtml(icon('info'))}</span>
-      <p>{t('importImported')}</p>
+      <p>{t(strip.headline.key, strip.headline.values)}</p>
       <button class="quiet-button" aria-expanded={open} onclick={() => (open = !open)}
         >{open ? t('importHideDetails') : t('importDetails')}</button
       >
@@ -32,7 +39,7 @@
           <li>
             <span>{t(detail.key)}</span>
             <span class="import-strip-slides"
-              >{t('importSlideList', {
+              >{t(strip.listKey, {
                 list: list(detail.slides.map((n) => n.toLocaleString(currentLang()))),
               })}</span
             >

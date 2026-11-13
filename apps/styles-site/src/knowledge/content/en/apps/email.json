@@ -159,74 +159,20 @@
       ]
     }
   ],
-  "privacy": {
-    "h2": "Your mail stays on your device",
-    "text": "The message is read in your browser. GladOffice makes no request for anything the message names: no tracking pixels, no remote images, no remote styles. Online email viewers upload your message to their server.",
-    "src": [
-      "docs/spec/viewers.md › Rules for every viewer",
-      "packages/viewer-email/src/sanitize.ts bodyDocument",
-      "AGENTS.md › No third-party requests at runtime"
-    ]
-  },
-  "faq": [
-    {
-      "q": "How do I open an EML file without Outlook?",
-      "a": "Press **Open Email** on this page and choose the `.eml` file, or drop it on GladOffice's window. The message opens in its own tab.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "docs/spec/viewers.md › Shell Routing"
-      ]
-    },
-    {
-      "q": "Why are some images missing from the email?",
-      "a": "Images that the sender links from the internet are never loaded, because loading them would tell the sender that you opened the message. Images carried inside the message are shown.",
-      "src": [
-        "docs/spec/viewers.md › Rules for every viewer",
-        "packages/viewer-email/src/sanitize.ts"
-      ]
-    },
-    {
-      "q": "Is it safe to open an email with GladOffice?",
-      "a": "The body is cleaned of scripts and shown in a frame that runs no script and loads nothing from outside. Links open only when you click them. An attachment is opened only when you press **Open**.",
-      "src": [
-        "packages/viewer-email/src/sanitize.ts",
-        "packages/viewer-email/src/EmailView.svelte"
-      ]
-    },
-    {
-      "q": "Which attachments can I open?",
-      "a": "Any attachment in a format GladOffice opens, such as a Word document, a spreadsheet, a PDF, an image or a calendar invitation. It opens in that app in a new tab. Other attachments show only **Save**.",
-      "src": [
-        "docs/spec/viewers.md › Shell Opening from inside a viewer",
-        "packages/viewer-email/src/viewer.svelte.ts canOpen"
-      ]
-    },
-    {
-      "q": "Can I print an email?",
-      "a": "Save it as a PDF with File › Save As and print the PDF. The PDF has the subject, the headers, the attachment names and the text of the message.",
-      "src": [
-        "packages/viewer-email/src/email-pdf.ts messageBlocks"
-      ]
-    },
-    {
-      "q": "Does it open a whole mailbox (.mbox or .pst)?",
-      "a": "No. The Email app opens one message per file: `.eml` and `.msg`.",
-      "src": [
-        "apps/web/src/file-kind.ts email"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "formats/eml",
     "formats/msg",
     "convert/msg-to-eml",
     "convert/eml-to-pdf",
     "apps/calendar"
+  ],
+  "faq": [
+    {
+      "q": "Does it open a whole mailbox (.mbox or .pst)?",
+      "a": "No. The Email app opens one message per file: `.eml` and `.msg`.",
+      "src": [
+        "apps/web/src/file-kind.ts email"
+      ]
+    }
   ]
 }

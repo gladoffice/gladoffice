@@ -150,25 +150,14 @@
       "general: GIF, PNG and WebP feature comparison, format specifications"
     ]
   },
+  "related": [
+    "formats/png",
+    "formats/webp",
+    "formats/mp4",
+    "convert/gif-to-png",
+    "apps/image"
+  ],
   "faq": [
-    {
-      "q": "How do I make an animated GIF?",
-      "a": "In the Image app, put each frame on its own layer, bottom layer first. Then choose File › Save As and pick **GIF Image, Layers as Frames (.gif)**. Hidden layers are left out.",
-      "src": [
-        "packages/picture-editor/src/formats/gif.ts encodeGif",
-        "apps/web/src/i18n/en.ts saveFormat_gif"
-      ]
-    },
-    {
-      "q": "Can I edit the frames of an existing animated GIF?",
-      "a": "Yes. Open it in the Image app: each frame is a layer you can edit, delete or reorder. Save as GIF again to get the animation back, at 100 ms a frame.",
-      "src": [
-        "packages/picture-editor/src/codec.ts decode sniff (gif)",
-        "packages/picture-editor/src/formats/gif-frames.ts gifFrames",
-        "packages/picture-editor/tests/gif-frames.test.ts an animated GIF opens with one layer per frame",
-        "packages/picture-editor/src/formats/gif.ts encodeGif FRAME_MS"
-      ]
-    },
     {
       "q": "Can I change the speed of the animation?",
       "a": "No. Every frame the Image app writes lasts 100 ms, so ten frames play in one second, whatever the timing of the GIF you opened.",
@@ -176,35 +165,6 @@
         "packages/picture-editor/src/formats/gif.ts FRAME_MS",
         "packages/picture-editor/src/formats/gif-frames.ts gifFrames (delays not read)"
       ]
-    },
-    {
-      "q": "Why does my photo look grainy as a GIF?",
-      "a": "A GIF frame has at most 256 colours, and a photo has many more. Save photos as JPG, PNG or WebP instead.",
-      "src": [
-        "general: GIF89a 256-colour palette"
-      ]
-    },
-    {
-      "q": "How do I turn a GIF into a PNG?",
-      "a": "Open it in the Image app and save as PNG, which holds one image: the visible layers flattened. For every frame of an animation, use File › Export frames… instead. See [GIF to PNG](convert/gif-to-png).",
-      "src": [
-        "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "packages/picture-editor/src/codec.ts decode sniff (gif)",
-        "packages/picture-editor/src/formats/gif-frames.ts gifFrames",
-        "packages/picture-editor/src/shell.svelte.ts exportFrames",
-        "packages/picture-editor/src/formats/frames.ts framesZip",
-        "packages/picture-editor/src/locales/en.ts exportFrames"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
-  ],
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/mp4",
-    "convert/gif-to-png",
-    "apps/image"
   ]
 }

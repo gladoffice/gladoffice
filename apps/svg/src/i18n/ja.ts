@@ -638,4 +638,10 @@ export default {
   'shortcuts.duplicateDrag': '選択項目を複製して、コピーを移動',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd+ドラッグ',
   'shortcuts.suspendSnap': 'スナップせずに移動',
+
+  'agent.edited': '描画を編集しました({count}件の操作)',
+  'agent.rejected': '描画の編集が拒否されました',
+  'agent.unchanged': '描画に変更はありませんでした',
+  'agent.read': '描画を確認しました',
+  'agent.readGuide': 'ガイドを確認しました',
 } satisfies Record<EnglishKey, string>

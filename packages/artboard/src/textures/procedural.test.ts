@@ -141,4 +141,48 @@ describe('procedural textures', () => {
     expect(mean).not.toBe('#ffffff')
     expect(tileColour('data:image/webp;base64,UklGRg==')).toBeNull()
   })
+
+  it('a tile whose picture data inflates far past its size is read only up to its size', async () => {
+    // a real tile, its IDAT swapped for 200 MB of zeros (about 200 KB zlib-compressed)
+    const { createDeflate } = await import('node:zlib')
+    const tile = textureSrc(spec('noise'), SIZE)
+    const png = Uint8Array.from(atob(tile.slice(tile.indexOf(',') + 1)), (c) => c.charCodeAt(0))
+    const view = new DataView(png.buffer)
+    // deflated a megabyte at a time, so the test itself never holds 200 MB
+    const deflate = createDeflate({ level: 9 })
+    const packed: Buffer[] = []
+    deflate.on('data', (chunk: Buffer) => packed.push(chunk))
+    const done = new Promise((resolve) => deflate.on('end', resolve))
+    const block = Buffer.alloc(1 << 20)
+    for (let i = 0; i < 200; i++)
+      if (!deflate.write(block)) await new Promise((r) => deflate.once('drain', r))
+    deflate.end()
+    await done
+    const bomb = new Uint8Array(Buffer.concat(packed))
+    const parts: Uint8Array[] = [png.subarray(0, 8)]
+    for (let at = 8; at < png.length;) {
+      const length = view.getUint32(at)
+      const type = png.subarray(at + 4, at + 8)
+      const body =
+        String.fromCharCode(...type) === 'IDAT' ? bomb : png.subarray(at + 8, at + 8 + length)
+      const head = new Uint8Array(8)
+      new DataView(head.buffer).setUint32(0, body.length)
+      head.set(type, 4)
+      // the CRC is not checked by the reader
+      parts.push(head, body, new Uint8Array(4))
+      at += 12 + length
+    }
+    const bytes = new Uint8Array(parts.reduce((n, p) => n + p.length, 0))
+    let offset = 0
+    for (const p of parts) {
+      bytes.set(p, offset)
+      offset += p.length
+    }
+    let binary = ''
+    for (let i = 0; i < bytes.length; i += 0x8000)
+      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+    const before = process.resourceUsage().maxRSS * 1024
+    tileColour(`data:image/png;base64,${btoa(binary)}`)
+    expect(process.resourceUsage().maxRSS * 1024 - before).toBeLessThan(100 * 1024 * 1024)
+  }, 60_000)
 })

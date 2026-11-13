@@ -4,6 +4,8 @@
  * the pdf2docx engine. The worker loads the editor's own PDFium WASM file (the
  * same URL), so the build ships one PDFium binary for viewing and converting.
  */
+// first: workers this worker starts (OCR, raster) meet the default Trusted Types policy
+import '@gladoffice/platform/trusted-types-default';
 import {
   convertPdfToDocx,
   convertPdfToPptx,

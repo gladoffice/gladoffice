@@ -7,6 +7,8 @@ import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { decodeFlac } from '@gladoffice/audio-core/flac-decode'
 import { mountEditor } from '../src/index'
 import { decodeAudio } from '../src/decode'
+import { clipEdges, clock, fitZoom, rulerLabel } from '../src/view'
+import type { Track } from '@gladoffice/audio-core'
 
 // the WebCodecs Opus encoder is the browser's: a stand-in Ogg stream
 const encodeOpus = vi.hoisted(() => vi.fn(async () => Uint8Array.of(0x4f, 0x67, 0x67, 0x53)))
@@ -40,12 +42,15 @@ function context(file?: OfficeFile): EditorContext {
 
 /** a stand-in for Web Audio: buffers, sources and their start calls */
 const sources: Record<string, unknown>[] = []
+/** the channel count of each buffer played */
+const buffers: number[] = []
 class FakeAudioContext {
   currentTime = 0
   destination = {}
   resume = async () => {}
   close = async () => {}
   createBuffer(channels: number, length: number, sampleRate: number) {
+    buffers.push(channels)
     return { numberOfChannels: channels, length, sampleRate, copyToChannel: () => {} }
   }
   createBufferSource() {
@@ -140,6 +145,7 @@ const button = (name: string) =>
 
 beforeEach(() => {
   sources.length = 0
+  buffers.length = 0
   vi.stubGlobal('AudioContext', FakeAudioContext)
   vi.stubGlobal('requestAnimationFrame', () => 0)
   vi.stubGlobal('cancelAnimationFrame', () => {})
@@ -246,7 +252,8 @@ describe('audio editor', () => {
     expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
   })
 
-  it('record adds a track', async () => {
+  /** a microphone and a recorder that records a second of sound; the tracks' stop */
+  function stubMicrophone() {
     const stopTrack = vi.fn()
     const recorded = writeWav([new Float32Array(RATE).fill(0.25)], RATE)
     vi.stubGlobal('navigator', {
@@ -268,21 +275,58 @@ describe('audio editor', () => {
         }
       },
     )
-    const ctx = await open(wavFile())
-    expect(host.querySelectorAll('.au-track')).toHaveLength(1)
-    expect(navigator.mediaDevices.getUserMedia).not.toHaveBeenCalled()
-    button('Record').click()
-    await vi.waitFor(() => expect(host.querySelector('meter')).not.toBeNull())
-    expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledWith({ audio: true })
-    button('Stop recording').click()
-    await vi.waitFor(() => expect(host.querySelectorAll('.au-track')).toHaveLength(2))
-    expect(stopTrack).toHaveBeenCalled()
-    expect(host.querySelectorAll('.au-track')[1]!.textContent).toContain('Recording 2')
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
-    expect(await handle!.undo!()).toBe(true)
-    flushSync()
-    expect(host.querySelectorAll('.au-track')).toHaveLength(1)
+    return stopTrack
+  }
+
+  describe('recording', () => {
+    it('record adds a track', async () => {
+      const stopTrack = stubMicrophone()
+      const ctx = await open(wavFile())
+      expect(host.querySelectorAll('.au-track')).toHaveLength(1)
+      expect(navigator.mediaDevices.getUserMedia).not.toHaveBeenCalled()
+      button('Record').click()
+      await vi.waitFor(() => expect(host.querySelector('meter')).not.toBeNull())
+      expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledWith({ audio: true })
+      button('Stop recording').click()
+      await vi.waitFor(() => expect(host.querySelectorAll('.au-track')).toHaveLength(2))
+      expect(stopTrack).toHaveBeenCalled()
+      expect(host.querySelectorAll('.au-track')[1]!.textContent).toContain('Recording 1')
+      expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+      expect(await handle!.undo!()).toBe(true)
+      flushSync()
+      expect(host.querySelectorAll('.au-track')).toHaveLength(1)
+    })
+
+    it('the first recording takes the empty track as Recording 1; Stop ends it; the time runs', async () => {
+      stubMicrophone()
+      const now = vi.spyOn(performance, 'now').mockReturnValue(1000)
+      await open()
+      button('Record').click()
+      await vi.waitFor(() => expect(host.querySelector('meter')).not.toBeNull())
+      now.mockReturnValue(2500)
+      await vi.waitFor(() => expect(host.querySelector('.au-time')!.textContent).toBe('0:01.500'))
+      // the transport's Stop stops the recording
+      button('Stop').click()
+      await vi.waitFor(() => expect(host.querySelector('meter')).toBeNull())
+      await vi.waitFor(() =>
+        expect(host.querySelector('.au-track')!.textContent).toContain('Recording 1'),
+      )
+      expect(host.querySelectorAll('.au-track')).toHaveLength(1)
+      // a second one goes to a new track, the next number
+      button('Record').click()
+      await vi.waitFor(() => expect(host.querySelector('meter')).not.toBeNull())
+      button('Stop recording').click()
+      await vi.waitFor(() => expect(host.querySelectorAll('.au-track')).toHaveLength(2))
+      expect(host.querySelectorAll('.au-track')[1]!.textContent).toContain('Recording 2')
+      // one undo step each: the empty track comes back
+      expect(handle!.undo!()).toBe(true)
+      expect(handle!.undo!()).toBe(true)
+      flushSync()
+      expect(host.querySelector('.au-track')!.textContent).toContain('Track 1')
+      now.mockRestore()
+    })
   })
+
   it('an MP3 the decoder gives with its encoder delay and padding is trimmed to its length', async () => {
     // the head of a 1 s MP3 at 8 kHz from ffmpeg's LAME: an MPEG 2.5 Layer III mono frame
     // whose Info tag counts 16 frames, and a LAME tag of 576 samples' delay and 640 padding
@@ -300,6 +344,9 @@ describe('audio editor', () => {
     expect(decoded.channels[0]![0]).toBe(576 + 529)
     stubDecoder([new Float32Array(8000)], 8000)
     expect((await decodeAudio(mp3)).channels[0]!.length).toBe(8000)
+    // a decoder that trimmed only part of it (Firefox's 529) is not cut again
+    stubDecoder([new Float32Array(9216 - 529)], 8000)
+    expect((await decodeAudio(mp3)).channels[0]!.length).toBe(9216 - 529)
   })
 
   it('a 24-bit FLAC saves back at 24 bits', async () => {
@@ -378,5 +425,466 @@ describe('audio editor', () => {
     expect(saved.notices).toBeUndefined()
     expect(encodeOpus).toHaveBeenCalledOnce()
     expect((await handle!.save({ format: 'ogg' })).name).toBe('talk.opus')
+  })
+})
+
+/** a key pressed on the editor (or on `target`) */
+function press(key: string, init: KeyboardEventInit = {}, target?: HTMLElement) {
+  const at = target ?? host.querySelector<HTMLElement>('.au-editor')!
+  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })
+  at.dispatchEvent(event)
+  flushSync()
+  return event
+}
+
+/** a 1:1 view (one frame a pixel from 0), then a drag from frame `a` to `b` */
+function selectFrames(a: number, b: number) {
+  press('Home')
+  for (let i = 0; i < 20; i++) button('Zoom in').click()
+  for (let i = 0; i < 4; i++) button('Zoom out').click()
+  flushSync()
+  const canvas = host.querySelector<HTMLCanvasElement>('canvas.au-wave')!
+  const at = (type: string, x: number) => {
+    const event = new MouseEvent(type, { bubbles: true, button: 0 }) as PointerEvent
+    Object.defineProperty(event, 'offsetX', { value: x })
+    canvas.dispatchEvent(event)
+  }
+  at('pointerdown', a)
+  at('pointermove', b)
+  at('pointerup', b)
+  flushSync()
+}
+
+/** Effects › the effect: its dialog */
+function openEffect(name: string) {
+  button('Effects').click()
+  flushSync()
+  button(name).click()
+  flushSync()
+  return host.querySelector<HTMLElement>('[role="dialog"]')!
+}
+
+describe('audio editor usability', () => {
+  it('Paste is enabled after Cut and after Copy', async () => {
+    await open(wavFile())
+    expect(button('Paste').disabled).toBe(true)
+    press('a', { ctrlKey: true })
+    button('Cut').click()
+    flushSync()
+    expect(button('Paste').disabled).toBe(false)
+    handle!.dispose()
+    document.body.replaceChildren()
+    await open(wavFile())
+    press('a', { ctrlKey: true })
+    button('Copy').click()
+    flushSync()
+    expect(button('Paste').disabled).toBe(false)
+  })
+
+  it('Preview runs the effect on the selected part, wherever it starts', async () => {
+    await open(wavFile())
+    selectFrames(RATE, RATE + RATE / 2)
+    openEffect('Gain')
+    const before = sources.length
+    button('Preview').click()
+    await vi.waitFor(() => expect(sources.length).toBe(before + 1))
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+    // the excerpt from its start
+    expect((sources.at(-1)!.started as number[])[1]).toBe(0)
+  })
+
+  it('focus returns to the editor when a command disables the focused button', async () => {
+    await open(wavFile())
+    press('a', { ctrlKey: true })
+    const cut = button('Cut')
+    cut.focus()
+    cut.click()
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(cut.disabled).toBe(true)
+    expect(document.activeElement).toBe(host.querySelector('.au-editor'))
+    // the keys work again: Ctrl+Z brings the sound back
+    press('z', { ctrlKey: true })
+    expect(button('Cut').disabled).toBe(true)
+    press('a', { ctrlKey: true })
+    expect(button('Cut').disabled).toBe(false)
+  })
+
+  it('Space presses a focused button and Play/Pause keeps the focus', async () => {
+    const ctx = await open(wavFile())
+    press('a', { ctrlKey: true })
+    const silence = button('Silence')
+    silence.focus()
+    const event = press(' ', {}, silence)
+    expect(event.defaultPrevented).toBe(false)
+    expect(ctx.onPlaying).not.toHaveBeenCalled()
+    const play = button('Play')
+    play.focus()
+    play.click()
+    flushSync()
+    expect(play.isConnected).toBe(true)
+    expect(play.getAttribute('aria-label')).toBe('Pause')
+    expect(document.activeElement).toBe(play)
+    play.click()
+    flushSync()
+    expect(play.getAttribute('aria-label')).toBe('Play')
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
+  })
+
+  it('an effect shows Working… before its work starts', async () => {
+    const ctx = await open(wavFile())
+    openEffect('Gain')
+    button('Apply').click()
+    // a task later the frame has not painted yet (no animation frames here: 100 ms)
+    await new Promise((resolve) => setTimeout(resolve))
+    flushSync()
+    // busy painted first: nothing has changed yet
+    expect(host.querySelector('.au-status')?.textContent).toBe('Working…')
+    expect(ctx.onDirty).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
+    expect(host.querySelector('.au-status')).toBeNull()
+  })
+
+  it('Play mixes several tracks after showing Working…, one plain track at once', async () => {
+    const ctx = await open(wavFile())
+    // one track at volume 1: its own samples play at once
+    button('Play').click()
+    flushSync()
+    expect(sources).toHaveLength(1)
+    button('Stop').click()
+    button('Add track').click()
+    flushSync()
+    button('Play').click()
+    flushSync()
+    expect(sources).toHaveLength(1)
+    expect(host.querySelector('.au-status')?.textContent).toBe('Working…')
+    await vi.waitFor(() => expect(sources).toHaveLength(2))
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(true)
+    // a Stop while mixing wins
+    button('Stop').click()
+    button('Remove track').click()
+    flushSync()
+    button('Add track').click()
+    button('Play').click()
+    button('Stop').click()
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    expect(sources).toHaveLength(2)
+  })
+
+  it('a surround file plays mixed down to stereo', async () => {
+    const centre = Float32Array.from({ length: RATE }, (_, i) => 0.5 * Math.sin(i / 10))
+    const silent = new Float32Array(RATE)
+    const channels = [silent, silent, centre, silent, silent, silent]
+    await open({ ...wavFile(), bytes: writeWav(channels, RATE) })
+    button('Play').click()
+    await vi.waitFor(() => expect(buffers).toEqual([2]))
+  })
+
+  it('the effect dialog takes the keyboard: focus, Tab, Enter and Escape', async () => {
+    const ctx = await open(wavFile())
+    let dialog = openEffect('Gain')
+    const field = dialog.querySelector('input')!
+    expect(document.activeElement).toBe(field)
+    // the editor's keys do not act behind it
+    expect(press(' ', {}, field).defaultPrevented).toBe(false)
+    expect(press('a', { ctrlKey: true }, field).defaultPrevented).toBe(false)
+    expect(ctx.onPlaying).not.toHaveBeenCalled()
+    // Tab stays inside: from the last button to the first field and back
+    const cancel = button('Cancel')
+    cancel.focus()
+    expect(press('Tab', {}, cancel).defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(field)
+    expect(press('Tab', { shiftKey: true }, field).defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(cancel)
+    // Escape cancels and gives the focus back to Effects
+    press('Escape', {}, cancel)
+    expect(host.querySelector('[role="dialog"]')).toBeNull()
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(document.activeElement).toBe(button('Effects'))
+    expect(ctx.onDirty).not.toHaveBeenCalled()
+    // Enter in a field applies
+    dialog = openEffect('Gain')
+    press('Enter', {}, dialog.querySelector('input')!)
+    await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).toBeNull())
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+  })
+
+  it('the Effects menu takes the keyboard: arrows, Home, End and Escape', async () => {
+    await open(wavFile())
+    const effects = button('Effects')
+    effects.focus()
+    effects.click()
+    flushSync()
+    const focused = () => document.activeElement?.textContent
+    expect(focused()).toBe('Gain')
+    const menu = host.querySelector<HTMLElement>('[role="menu"]')!
+    press('ArrowDown', {}, menu)
+    expect(focused()).toBe('Normalize')
+    press('ArrowUp', {}, menu)
+    press('ArrowUp', {}, menu)
+    expect(focused()).toBe('Reverse')
+    press('Home', {}, menu)
+    expect(focused()).toBe('Gain')
+    press('End', {}, menu)
+    expect(focused()).toBe('Reverse')
+    press('Escape', {}, menu)
+    expect(host.querySelector('[role="menu"]')).toBeNull()
+    expect(document.activeElement).toBe(effects)
+  })
+
+  it('effect values out of range are clamped and an empty one takes its default', async () => {
+    const ctx = await open(wavFile())
+    // a stale message goes when a dialog opens
+    button('Record').click()
+    await vi.waitFor(() => expect(host.querySelector('[role="alert"]')).not.toBeNull())
+    const dialog = openEffect('Gain')
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+    // every dialog says what it applies to
+    expect(dialog.textContent).toContain('Applies to the selection')
+    const field = dialog.querySelector('input')!
+    field.value = '999'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    button('Apply').click()
+    await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).toBeNull())
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+    const again = openEffect('Normalize')
+    const peak = again.querySelector('input')!
+    peak.value = ''
+    peak.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    button('Apply').click()
+    await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).toBeNull())
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+    expect(handle!.undo!()).toBe(true)
+  })
+
+  it('pressed and primary buttons keep their accent on hover', async () => {
+    const css = (await import('../src/AudioEditor.svelte?raw')).default
+    // the plain hover never paints a pressed or primary button grey under its light text
+    expect(css).toMatch(
+      /:global\(\.au-button:hover:not\(:disabled\):not\(\[aria-pressed='true'\]\):not\(\.au-primary\)\)/,
+    )
+    expect(css).toMatch(
+      /:global\(\.au-button\[aria-pressed='true'\]:hover:not\(:disabled\)\),\s*\.au-editor :global\(\.au-primary:hover:not\(:disabled\)\) \{\s*border-color: var\(--accent-dark\);\s*background: var\(--accent-dark\);/,
+    )
+  })
+
+  it('a click on the waveform while playing plays from there', async () => {
+    await open(wavFile())
+    button('Play').click()
+    flushSync()
+    selectFrames(RATE / 2, RATE / 2)
+    const source = sources.at(-1)!
+    expect((source.started as number[])[1]).toBeCloseTo(0.5, 6)
+    expect(button('Pause')).toBeTruthy()
+    // a track's setting goes on from where it plays, not from the cursor
+    const before = sources.length
+    button('Mute').click()
+    flushSync()
+    await vi.waitFor(() => expect(sources.length).toBe(before + 1))
+    expect(sources.length).toBe(before + 1)
+  })
+
+  it('Loop turned on or off while playing takes effect at once', async () => {
+    await open(wavFile())
+    selectFrames(RATE / 2, RATE)
+    button('Play').click()
+    flushSync()
+    expect(sources.at(-1)!.loop).toBe(false)
+    button('Loop the selection').click()
+    flushSync()
+    expect(sources.at(-1)!.loop).toBe(true)
+    button('Loop the selection').click()
+    flushSync()
+    expect(sources.at(-1)!.loop).toBe(false)
+    expect(button('Pause')).toBeTruthy()
+  })
+
+  it('Split is enabled only inside the sound and marks where the clips meet', async () => {
+    await open(wavFile())
+    expect(button('Split').disabled).toBe(true)
+    selectFrames(RATE / 2, RATE / 2)
+    expect(button('Split').disabled).toBe(false)
+    press('End')
+    expect(button('Split').disabled).toBe(true)
+    const edges = (clips: { at: number }[]) =>
+      clipEdges({ clips } as unknown as Track, 100, 2, 1000)
+    // the first clip's start and those outside the view are not drawn
+    expect(edges([{ at: 100 }, { at: 600 }, { at: 3000 }])).toEqual([250])
+  })
+
+  it('time and ruler labels pad the seconds and count hours', () => {
+    expect(clock(0)).toBe('0:00.000')
+    expect(clock(61.5)).toBe('1:01.500')
+    expect(clock(59.9999)).toBe('1:00.000')
+    expect(clock(3600)).toBe('1:00:00.000')
+    expect(clock(5400.25)).toBe('1:30:00.250')
+    expect(rulerLabel(0.5)).toBe('0:00.5')
+    expect(rulerLabel(2)).toBe('0:02')
+    expect(rulerLabel(90.05)).toBe('1:30.05')
+    expect(rulerLabel(3600)).toBe('1:00:00')
+    expect(rulerLabel(3661.5)).toBe('1:01:01.5')
+  })
+
+  it('zooming out stops where the whole sound fits', () => {
+    // 10 s at 8 kHz in 800 px: 100 frames a pixel; an empty document shows ten seconds
+    expect(fitZoom(80_000, 8000, 800)).toBe(100)
+    expect(fitZoom(0, 8000, 800)).toBe(100)
+    expect(fitZoom(100, 8000, 800)).toBe(1)
+    expect(fitZoom(80_000, 8000, 0)).toBe(80_000)
+  })
+
+  it('arrows move the cursor and Shift with arrows, Home and End extends the selection', async () => {
+    await open(wavFile())
+    const time = () => host.querySelector('.au-time')!.textContent
+    const cut = () => button('Cut')
+    // one frame a pixel: an arrow moves ten frames
+    selectFrames(800, 800)
+    expect(time()).toBe('0:00.100')
+    press('ArrowRight')
+    expect(time()).toBe('0:00.101')
+    press('ArrowLeft')
+    expect(time()).toBe('0:00.100')
+    expect(cut().disabled).toBe(true)
+    press('ArrowLeft', { shiftKey: true })
+    expect(time()).toBe('0:00.099')
+    expect(cut().disabled).toBe(false)
+    // the moving end comes back over the fixed one
+    press('ArrowRight', { shiftKey: true })
+    press('ArrowRight', { shiftKey: true })
+    expect(time()).toBe('0:00.100')
+    expect(cut().disabled).toBe(false)
+    press('Home', { shiftKey: true })
+    expect(time()).toBe('0:00.000')
+    expect(cut().disabled).toBe(false)
+    // Escape leaves the cursor at the start
+    press('Escape')
+    expect(cut().disabled).toBe(true)
+    expect(time()).toBe('0:00.000')
+    press('ArrowLeft')
+    expect(time()).toBe('0:00.000')
+    press('End', { shiftKey: true })
+    expect(cut().disabled).toBe(false)
+  })
+
+  it('after undo the cursor stays within the sound', async () => {
+    await open(wavFile())
+    const time = () => host.querySelector('.au-time')!.textContent
+    press('a', { ctrlKey: true })
+    press('c', { ctrlKey: true })
+    press('End')
+    press('v', { ctrlKey: true })
+    press('End')
+    expect(time()).toBe('0:04.000')
+    press('z', { ctrlKey: true })
+    expect(time()).toBe('0:02.000')
+  })
+
+  it('controls are at least 28 px, 44 px on touch, and a phone gives the waveform the width', async () => {
+    const editor = (await import('../src/AudioEditor.svelte?raw')).default
+    const track = (await import('../src/Track.svelte?raw')).default
+    const dialog = (await import('../src/EffectDialog.svelte?raw')).default
+    const rule = (css: string, selector: string) =>
+      css.slice(css.indexOf(selector)).slice(0, css.slice(css.indexOf(selector)).indexOf('}'))
+    expect(rule(editor, ':global(.au-button) {')).toContain('min-height: 28px')
+    expect(rule(editor, ':global(.au-icon) {')).toMatch(/flex: none/)
+    expect(rule(dialog, '.au-field input {')).toContain('min-height: 24px')
+    expect(rule(track, '.au-ducking input {')).toContain('min-height: 24px')
+    const touch = editor.slice(editor.indexOf('@media (pointer: coarse)'))
+    expect(touch).toMatch(/min-height: 44px/)
+    expect(touch).toMatch(/min-width: 44px/)
+    const narrow = track.slice(track.indexOf('@media (max-width: 600px)'))
+    expect(narrow).toMatch(/flex-direction: column/)
+    expect(editor.slice(editor.indexOf('@media (max-width: 600px)'))).toMatch(/\.au-corner/)
+  })
+
+  it('Save stays enabled after undoing every edit until the file is saved, as the tab says', async () => {
+    await open(wavFile())
+    const save = () => host.querySelector<HTMLButtonElement>('.gladoffice-quick-access button')!
+    expect(save().disabled).toBe(true)
+    doubleByPaste()
+    expect(save().disabled).toBe(false)
+    press('z', { ctrlKey: true })
+    expect(save().disabled).toBe(false)
+    const file = await handle!.save()
+    handle!.saved!(file)
+    flushSync()
+    expect(save().disabled).toBe(true)
+  })
+
+  it('the editor, the transport and the canvases have roles and names; the scrollbar is no tab stop', async () => {
+    await open(wavFile())
+    const root = host.querySelector('.au-editor')!
+    expect(root.getAttribute('aria-label')).toBe('voice.wav')
+    const transport = host.querySelector('.au-transport')!
+    expect(transport.getAttribute('role')).toBe('toolbar')
+    expect(transport.getAttribute('aria-label')).toBe('Playback')
+    for (const canvas of host.querySelectorAll('canvas')) {
+      expect(canvas.getAttribute('role')).toBe('img')
+      expect(canvas.getAttribute('aria-label')).toBeTruthy()
+    }
+    expect(host.querySelector('.au-hscroll')!.getAttribute('tabindex')).toBe('-1')
+  })
+
+  it('a blocked microphone says how to allow it, and the message goes with the next command', async () => {
+    const getUserMedia = vi.fn(async () => {
+      throw new DOMException('denied', 'NotAllowedError')
+    })
+    vi.stubGlobal('navigator', { ...navigator, mediaDevices: { getUserMedia } })
+    await open(wavFile())
+    button('Record').click()
+    await vi.waitFor(() =>
+      expect(host.querySelector('[role="alert"]')?.textContent).toBe(
+        'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
+      ),
+    )
+    button('Zoom in').click()
+    flushSync()
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+    // no microphone at all
+    getUserMedia.mockImplementation(async () => {
+      throw new DOMException('none', 'NotFoundError')
+    })
+    button('Record').click()
+    await vi.waitFor(() =>
+      expect(host.querySelector('[role="alert"]')?.textContent).toBe(
+        'The microphone is not available.',
+      ),
+    )
+  })
+
+  it('a file this browser cannot save opens with a note that it saves as WAV', async () => {
+    stubDecoder([new Float32Array(RATE).fill(0.25)])
+    const ctx = await open({
+      id: 'm1',
+      name: 'speech.m4a',
+      bytes: Uint8Array.of(0, 0, 0, 0),
+      mimeType: 'audio/mp4',
+      lastModified: 1,
+    })
+    expect(ctx.onTitle).toHaveBeenCalledWith('speech.wav')
+    const note = host.querySelector('[role="status"]')
+    expect(note?.textContent).toBe(
+      'This browser cannot save M4A files; the sound will be saved as speech.wav.',
+    )
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+    button('Zoom in').click()
+    flushSync()
+    expect(host.querySelector('[role="status"]')).toBeNull()
+  })
+
+  it('an empty or damaged file says so, a codec the browser lacks says the browser cannot decode it', async () => {
+    const file = (bytes: Uint8Array) => ({ ...wavFile(), bytes })
+    const opening = (bytes: Uint8Array) =>
+      mountEditor(document.body.appendChild(document.createElement('div')), context(file(bytes)))
+    await expect(opening(new Uint8Array())).rejects.toThrow('voice.wav is empty or damaged.')
+    await expect(opening(ascii('just some text, renamed'))).rejects.toThrow(
+      'voice.wav is empty or damaged.',
+    )
+    // an ADPCM WAV: whole, in an encoding neither our reader nor this browser decodes
+    const adpcm = writeWav([new Float32Array(8)], RATE)
+    new DataView(adpcm.buffer).setUint16(20, 2, true)
+    await expect(opening(adpcm)).rejects.toThrow('This browser cannot decode voice.wav.')
   })
 })

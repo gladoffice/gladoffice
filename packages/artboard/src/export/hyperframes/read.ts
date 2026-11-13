@@ -4,7 +4,8 @@
 // composition that holds them), CSS transforms and keyframes as the keyframes effect's, and
 // a measured composition (./import.ts lays it out in a script-less frame) as a video
 // document of one scene. Written from the format's public documentation.
-import { unzipSync, strFromU8 } from 'fflate'
+import { strFromU8 } from 'fflate'
+import { unzipCapped } from '@gladoffice/platform/unzip-capped'
 import type { ArtboardDocument, AudioClip, CanvasElement, ElementAnimation } from '../../types'
 import {
   createDocument,
@@ -61,7 +62,12 @@ export function compositionFiles(
     const html = strFromU8(input)
     return ROOT.test(html) ? { html, files: new Map() } : null
   }
-  const all = unzipSync(input)
+  // what the entries may declare (fflate allocates it): media included, far past a real one
+  const all = unzipCapped(input, {
+    entry: 256 * 1024 * 1024,
+    total: 512 * 1024 * 1024,
+    count: 2000,
+  })
   const index = zipIndex(all)
   if (!index) return null
   const html = strFromU8(all[index]!)

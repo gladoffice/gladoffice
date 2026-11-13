@@ -2060,7 +2060,8 @@ function executeSyncTool(
           ? `\nNote: ${skippedDeleted} matched target(s) were skipped because that text is a pending tracked deletion (already struck through). It is not current content — do not try to delete or replace it again; the user accepts/rejects revisions in the Review tab.`
           : ''
       return {
-        output: outcome.summary + deletedNote,
+        output:
+          outcome.summary + (outcome.blockReport ? `\n${outcome.blockReport}` : '') + deletedNote,
         mutated: changed > 0,
         summary: outcome.receipt ?? outcome.summary,
       }

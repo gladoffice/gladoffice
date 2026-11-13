@@ -69,6 +69,29 @@ describe('timeline edits', () => {
     expect(editor.doc.pages[0]!.id).toBe(second)
   })
 
+  it("shortening a scene fits each element's time to it in the same undo step", () => {
+    setElementTimes([
+      { id: 'a', time: { start: 3000, end: 5000 } },
+      { id: 'b', time: { start: 1000, end: 2000 } },
+    ])
+    const steps = editor.past.length
+    setSceneLength(0, 500)
+    // a ends with the scene: it shows in its last 100 ms, not never
+    expect(el('a').time).toEqual({ start: 400 })
+    expect(el('b').time).toEqual({ start: 400 })
+    expect(editor.past.length).toBe(steps + 1)
+    editor.undo()
+    expect(el('a').time).toEqual({ start: 3000 })
+    // a drag of the scene's edge fits from the times it started with: back to 5 s, kept
+    const from = editor.page
+    editor.beginGesture()
+    setSceneLength(0, 500, from)
+    setSceneLength(0, 5000, from)
+    editor.endGesture()
+    expect(el('a').time).toEqual({ start: 3000 })
+    expect(el('b').time).toEqual({ start: 1000, end: 2000 })
+  })
+
   it('one drag is one undo step', () => {
     const steps = editor.past.length
     editor.beginGesture()

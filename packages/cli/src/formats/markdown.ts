@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, isAbsolute, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ensureDom } from '../dom'
-import { assertAllowed, type PathContext } from '../fs'
+import { isAllowed, type PathContext } from '../fs'
 import type { Warning } from '../result'
 import { diagramSession } from './diagrams'
 import { imageSize } from './image-size'
@@ -91,11 +91,11 @@ async function loadLocalImage(src: string, images?: MarkdownImageSource) {
   } catch {
     // a literal % in the file name is not an escape; the raw spelling is tried
   }
+  // only candidates inside the roots are looked at: nothing outside them is probed
   const path = candidates
     .map((c) => (isAbsolute(c) ? c : resolve(dirname(images.file), c)))
-    .find((c) => existsSync(c))
+    .find((c) => isAllowed(c, images.ctx.env) && existsSync(c))
   if (!path) return null
-  assertAllowed(path, images.ctx.env, 'read')
   const bytes = await officePicture(new Uint8Array(readFileSync(path)))
   const size = imageSize(bytes)
   if (!size) return null

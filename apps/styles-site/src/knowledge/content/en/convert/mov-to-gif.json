@@ -101,25 +101,10 @@
   ],
   "faq": [
     {
-      "q": "Why is the text in my GIF blurry?",
-      "a": "The GIF is at most 480 px wide, so a full-screen recording is scaled down a lot. Record only the window or area you want to show, and the text stays readable.",
-      "src": [
-        "packages/viewer-video/src/gif.ts GIF_MAX_WIDTH"
-      ]
-    },
-    {
       "q": "How long can the GIF be?",
       "a": "There is no limit, but every second adds up to 15 frames. Keep it to the few seconds that show the point.",
       "src": [
         "packages/viewer-video/src/gif.ts gifTimes"
-      ]
-    },
-    {
-      "q": "Can I convert the MOV to MP4 instead?",
-      "a": "Yes. Choose **MP4 Video** in Save As when your browser offers it. An MP4 is much smaller than a GIF and keeps the sound. See [MOV to MP4](convert/mov-to-mp4).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_mp4",
-        "packages/viewer-video/src/formats.ts videoFormats"
       ]
     },
     {
@@ -129,12 +114,6 @@
         "packages/viewer-video/src/encode.ts gifOf drawImage",
         "packages/viewer-video/src/gif.ts gifTimes"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

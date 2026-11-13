@@ -124,6 +124,8 @@ export default {
   saveFormatNoticeLossyPicture: 'В этом формате часть качества изображения теряется.',
   saveFormatNoticeLossySound: 'В этом формате часть качества звука теряется.',
   saveFormatNoticeLossyVideo: 'В этом формате часть качества изображения и звука теряется.',
+  saveFormatNoticeLossyModel:
+    'Сохраняются только фигуры. Материалы, освещение, камеры, ползунки и анимация теряются.',
   saveFormat_docx: 'Документ Word (.docx)',
   saveFormat_docm: 'Документ Word с поддержкой макросов (.docm)',
   saveFormat_dotx: 'Шаблон Word (.dotx)',
@@ -189,14 +191,15 @@ export default {
   editorLoadFailed:
     'Не удалось загрузить редактор. Проверьте подключение и повторите попытку. Чтобы редактор открывался без сети, его нужно хотя бы раз загрузить онлайн.',
   couldNotOpenTitle: 'Не удалось открыть {name}',
+  browserCannotOpenTitle: 'Этот браузер не может открыть {name}',
   tryAgain: 'Повторить',
-  copyErrorDetails: 'Копировать сведения об ошибке',
+  copyErrorDetails: 'Сообщить в GitHub',
   errorReportWhere: 'Отправить скопированные сведения',
   githubIssues: 'Задачи GitHub',
   errorDetailsCopied:
-    'Сведения об ошибке скопированы. Вставьте их в новую задачу GitHub или письмо на {email}.',
+    'В новой вкладке открыта задача GitHub со сведениями об ошибке: опишите, что вы делали, и отправьте её. Сведения также скопированы для письма на {email}.',
   errorDetailsCopyFailed:
-    'Не удалось скопировать сведения об ошибке. Сообщите о проблеме в GitHub или на {email}.',
+    'В новой вкладке открыта задача GitHub со сведениями об ошибке: опишите, что вы делали, и отправьте её. Не удалось скопировать сведения для письма на {email}.',
   openIssues: 'Открыть задачи GitHub',
   crashTitle: 'Эта часть GladOffice перестала работать',
   crashBody:
@@ -210,6 +213,8 @@ export default {
     'Не удалось выполнить локальное восстановление «{name}»: {error}. Сохраните копию, чтобы не потерять работу.',
   downloadStartedFor:
     'Начата загрузка «{name}». Проверьте загрузки браузера, чтобы сохранить файл.',
+  pickerFailedDownload:
+    'Окно сохранения браузера не открылось, поэтому вместо этого загружается «{name}». Проверьте загрузки браузера.',
   savedName: '«{name}» сохранён.',
   downloadedButNoRecovery:
     'Загрузка начата, но не удалось обновить копию для восстановления в браузере: {error}',
@@ -296,7 +301,9 @@ export default {
   openMusicLibrary: 'Открыть музыкальную библиотеку',
   close: 'Закрыть',
   importStripLabel: 'Об этом файле PowerPoint',
+  importStripLabelFrom: 'Об этом файле {format}',
   importImported: 'Импортировано из PowerPoint. Некоторые элементы выглядят немного иначе.',
+  importImportedFrom: 'Импортировано из {format}. Некоторые элементы выглядят немного иначе.',
   importDetails: 'Подробности',
   importHideDetails: 'Скрыть подробности',
   editorChoiceLabel: 'Редактор для этого файла',
@@ -310,6 +317,7 @@ export default {
   delimitedEditTable: 'Редактировать как таблицу',
   delimitedEditText: 'Редактировать как текст',
   importSlideList: 'Слайды {list}',
+  importPageList: 'Страницы {list}',
   importText: 'Макет и форматирование текста',
   importShapes: 'Фигуры, заливки и эффекты',
   importLines: 'Линии и соединители',

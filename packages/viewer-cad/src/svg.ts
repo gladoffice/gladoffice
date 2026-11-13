@@ -76,8 +76,13 @@ function pathData(path: number[], f: (n: number) => string): string {
 function labelSvg(label: Label, ink: string, f: (n: number) => string): string {
   const degrees = (-label.rotation * 180) / Math.PI
   const anchor = ['start', 'middle', 'end'][label.align]
+  // a fitted line (Aligned, Fit) is squeezed or stretched to its length
+  const fit =
+    label.length === undefined
+      ? ''
+      : ` textLength="${f(label.length)}" lengthAdjust="spacingAndGlyphs"`
   const lines = label.lines
-    .map((line, i) => `<tspan x="0" y="${f(i * label.spacing)}">${escapeXml(line)}</tspan>`)
+    .map((line, i) => `<tspan x="0" y="${f(i * label.spacing)}"${fit}>${escapeXml(line)}</tspan>`)
     .join('')
   return (
     `<text transform="translate(${f(label.x)} ${f(-label.y)})${degrees ? ` rotate(${+degrees.toFixed(3)})` : ''}"` +

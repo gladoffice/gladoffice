@@ -149,22 +149,6 @@
   ],
   "faq": [
     {
-      "q": "Will the Word file look exactly like the PDF?",
-      "a": "Close, but not always exactly. The converter rebuilds the layout from the positions on each page, and Word may use different fonts and break lines in other places. Tables, lists and columns are rebuilt as real Word structures, so the file is easy to edit.",
-      "src": [
-        "docs/spec/editors.md › PDF Conversion in the browser",
-        "packages/pdf2docx/src/index.ts",
-        "packages/pdf2docx/src/rebuild/fit.ts"
-      ]
-    },
-    {
-      "q": "Can I convert a scanned PDF to Word?",
-      "a": "Yes. To Word recognizes scanned pages with OCR on a copy and puts editable text in the Word file. Your PDF stays unchanged.",
-      "src": [
-        "docs/spec/pdf-office-ocr.md"
-      ]
-    },
-    {
       "q": "Can I convert a password-protected PDF?",
       "a": "Yes, once you open it with its password. The Word file has no password.",
       "src": [
@@ -179,20 +163,6 @@
         "apps/pdf/src/app/convert/convertActions.ts toOffice",
         "apps/pdf/src/locales/en.json ribbon.hints.extract"
       ]
-    },
-    {
-      "q": "Can I stop a long conversion?",
-      "a": "Yes. Press Cancel while it runs. Nothing is saved and your PDF is unchanged.",
-      "src": [
-        "apps/pdf/src/app/convert/convertActions.ts withCancellableBusy",
-        "docs/spec/pdf-office-ocr.md (Cancel)"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

@@ -107,6 +107,7 @@ export default {
   promptKindSocial: 'Social-Media-Beitrag',
   promptKindPicture: 'Bild',
   promptKindCard: 'Karte',
+  promptKindVideo: 'Video',
   promptKindDesignMd: 'DESIGN.md',
   promptDownloadDesignMd: 'DESIGN.md herunterladen',
   promptExamples: 'Beispiellinks zur Analyse durch die KI einfügen',

@@ -10,6 +10,7 @@ import { blank } from '../src/pixels'
 import type { Pack, ToolHandler } from '../src/tools/context'
 import { BUILTIN, defineTool, railGroups } from '../src/tools/registry'
 import source from '../src/PictureEditor.svelte?raw'
+import { select } from '../src/packs/select'
 import FakeDialog from './fixtures/FakeDialog.svelte'
 import FakeOptions from './fixtures/FakeOptions.svelte'
 import FakePanel from './fixtures/FakePanel.svelte'
@@ -130,7 +131,9 @@ describe('tool rail', () => {
         expect($('[data-pe-options]')).toBe(bar)
         // only inline controls in it, ending in the two menus
         expect(bar.querySelector('div, p, ul, ol, section, table, br')).toBeNull()
-        expect([...bar.children].slice(-2).map((b) => b.textContent?.trim())).toEqual(['Select', 'Image'])
+        const end = bar.lastElementChild!
+        expect(end.matches('.pe-options-end')).toBe(true)
+        expect([...end.children].slice(-2).map((b) => b.textContent?.trim())).toEqual(['Select', 'Image'])
       }
     // one row of a fixed height that scrolls sideways instead of wrapping
     const rule = /\n {2}\.pe-options \{([^}]*)\}/.exec(source)![1]!
@@ -138,6 +141,24 @@ describe('tool rail', () => {
     expect(rule).toMatch(/\bheight: \d+px/)
     expect(rule).toMatch(/overflow-x: auto/)
     expect(rule).toMatch(/white-space: nowrap/)
+  })
+
+  it('the menus and a pending Apply stay in sight at the end of a scrolled options bar', async () => {
+    const { $ } = mountEditor({ packs: [select] })
+    // the end group (the menus) and the pending Cancel and Apply stick to the bar's end edge
+    for (const name of ['pe-options-end', 'pe-pending']) {
+      const rule = new RegExp(`\\.${name}\\b[^{]*\\{([^}]*)\\}`).exec(source)![1]!
+      expect(rule).toMatch(/position: sticky/)
+      expect(rule).toMatch(/inset-inline-end:/)
+      expect(rule).toMatch(/background: var\(/)
+    }
+    expect($('.pe-options-end [data-pe-image-menu]')).not.toBeNull()
+    await press('v')
+    await fireEvent.click($('[data-pe-flip-h]')!)
+    expect($('.pe-pending [data-pe-transform-apply]')).not.toBeNull()
+    await press('Enter')
+    await press('c')
+    await waitFor(() => expect($('.pe-pending [data-pe-crop-apply]')).not.toBeNull())
   })
 })
 
@@ -280,5 +301,69 @@ describe('packs', () => {
     log.length = 0
     await press('b')
     expect(log).toEqual(['commit', 'deactivate'])
+  })
+})
+
+describe('focus', () => {
+  it('the canvas takes the focus, so a linked tab gets the keys at once', () => {
+    const { $ } = mountEditor()
+    const canvas = $('[data-pe-canvas]')!
+    canvas.focus()
+    expect(document.activeElement).toBe(canvas)
+    expect(canvas.tabIndex).toBe(-1)
+  })
+})
+
+describe('fit the window', () => {
+  it('the tool rail wraps into a second column when the window is short', () => {
+    const rule = /\n {2}\.pe-rail \{([^}]*)\}/.exec(source)![1]!
+    // a vertical writing mode makes the wrapped lines widen the rail (a column-wrap flexbox does not)
+    expect(rule).toMatch(/writing-mode: vertical-lr/)
+    expect(rule).toMatch(/flex-wrap: wrap/)
+    expect(rule).not.toMatch(/overflow-y: auto/)
+  })
+
+  it('a flyout near the bottom of the window opens inside it', async () => {
+    const { $ } = mountEditor()
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(600)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains('pe-group')) return new DOMRect(0, 540, 36, 36)
+      if (this.classList.contains('pe-popup')) return new DOMRect(40, parseFloat(this.style.top) || 0, 200, 212)
+      return new DOMRect()
+    })
+    await fireEvent.contextMenu($('[data-pe-group="healing"]')!)
+    const popup = $('[data-pe-flyout]')!
+    await waitFor(() => expect(parseFloat(popup.style.top)).toBe(600 - 8 - 212))
+  })
+})
+
+describe('shortcuts list', () => {
+  it('a long row keeps its keys beside the first line of its name', async () => {
+    const { default: dialog } = await import('../src/ShortcutsDialog.svelte?raw')
+    const row = /\.pe-sc-row \{([^}]*)\}/.exec(dialog)![1]!
+    expect(row).toMatch(/flex-wrap: nowrap/)
+    expect(row).toMatch(/align-items: (flex-start|baseline)/)
+  })
+})
+
+
+describe('cursors', () => {
+  it('the Move tool shows move inside its frame and resize cursors over its handles', async () => {
+    const { $ } = mountEditor()
+    const canvas = $('[data-pe-canvas]')!
+    await press('v')
+    const at = async (x: number, y: number) => {
+      await fireEvent.pointerMove(canvas, { clientX: x, clientY: y, buttons: 0, pointerId: 1 })
+      return canvas.style.cursor
+    }
+    // no frame yet: a drag moves the layer
+    expect(await at(200, 150)).toBe('move')
+    await fireEvent.click($('[data-pe-flip-h]')!)
+    // the 40 × 30 picture at (180, 135): its corners, an edge's middle and its inside
+    expect(await at(180, 135)).toBe('nwse-resize')
+    expect(await at(220, 135)).toBe('nesw-resize')
+    expect(await at(220, 150)).toBe('ew-resize')
+    expect(await at(200, 165)).toBe('ns-resize')
+    expect(await at(200, 150)).toBe('move')
   })
 })

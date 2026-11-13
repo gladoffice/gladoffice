@@ -262,4 +262,64 @@ export const PROMPT_CS: PromptStrings = {
   forUserKind: (name, kind) => `Navrhněte ${KIND_CS[kind]} ve stylu ${name}.`,
   subject:
     'Každé zadání pro obrázek napište podle tohoto vzoru a `{subject}` nahraďte jednou jednoduchou větou, která pojmenuje všechny prvky, jež musí být vidět, například: „Námět: zátiší na desce stolu: kulatá keramická konvice, dva malé šálky a zavřená kniha.“ Obrázky bez textu, log a obličejů.',
+  video: {
+    intro: 'Vytvořte video ve stylu {name}.',
+    motion: 'Pohyb',
+    rules: 'Video',
+    personalities: {
+      calm: 'Klidný: neuspěchaný a měkký; nic nepodskakuje. Křivka pohybu: ease-out.',
+      smooth:
+        'Plynulý: prvky přiklouznou na místo z odstupu asi 12 px a usadí se bez překmitu. Křivka pohybu: cubic-bezier(0.22, 1, 0.36, 1), silný ease-out.',
+      spring:
+        'Pružný: prvky rostou z 96 % s mírným překmitem a poté se usadí. Křivka pohybu: pružina.',
+      'stop-motion':
+        'Poklatková animace: každý pohyb ve 4 viditelných krocích, jako by byl natočen snímek po snímku; každý prvek dosedne s náhodným sklonem až 1°.',
+      showcase:
+        'Efektní: jeden výrazný pohyb nese veškerou energii; vše ostatní zůstává klidné. Křivka pohybu: cubic-bezier(0.22, 1, 0.36, 1).',
+    },
+    parts: {
+      heading: 'Nadpisy a čísla',
+      text: 'Text a tlačítka',
+      picture: 'Obrázky',
+      other: 'Ikony, grafy a tvary',
+    },
+    entrance: '{part}: {effect}, {ms} ms (snímků: {frames})',
+    stagger: 'Jeden po druhém ve směru čtení, s odstupem {ms} ms (snímků: {frames}).',
+    emphasis: 'Zdůraznění: {effect}, jednou, na klíčovém čísle nebo výzvě k akci.',
+    noEmphasis: 'Zdůraznění velikostí a barvou, ne pohybem.',
+    transition: 'Mezi scénami: {effect}, {ms} ms (snímků: {frames}).',
+    effects: {
+      fade: 'plynulé objevení',
+      'fly-up': 'vyjetí zdola na místo',
+      'fly-left': 'zasunutí zleva',
+      zoom: 'zvětšení z o něco menší velikosti',
+      wipe: 'odkrytí',
+      typewriter: 'psaní písmeno po písmenu',
+      pulse: 'jeden pulz',
+      grow: 'mírné zvětšení a usazení',
+      teeter: 'malé zhoupnutí ze strany na stranu',
+      spin: 'jedna celá otočka',
+    },
+    transitions: {
+      fade: 'prolnutí',
+      dissolve: 'rozpuštění',
+      push: 'nová scéna vytlačí starou',
+      wipe: 'stírání',
+      zoom: 'přiblížení do další scény',
+      cover: 'nová scéna se přesune přes starou',
+      uncover: 'stará scéna odjede a odkryje novou',
+      split: 'rozevření od středu',
+      morph: 'morfování, společné prvky putují na svá nová místa',
+      circle: 'kruh otevírající se od středu',
+    },
+    frame:
+      'Formát obrazu: 16:9 (1920 × 1080) nebo 9:16 (1080 × 1920), 30 fps. Text a obličeje držte v bezpečné oblasti, 5 % od každého okraje; v poměru 9:16 nechte navíc volných horních 15 % a spodních 20 %, kde aplikace umisťují svá tlačítka.',
+    scenes:
+      'Jeden nápad na scénu, každá {min}–{max} s; výše uvedená rozvržení střídejte scénu od scény.',
+    read: 'Každý text nechte na obrazovce tak dlouho, aby se dal dvakrát přečíst: nejméně 2 s plus 1 s na každých 15 znaků (na každých 6 u čínštiny, japonštiny nebo korejštiny).',
+    captions:
+      'Titulky: dole uprostřed v bezpečné oblasti, nejvýše dva řádky, nikdy rychleji než 25 znaků za sekundu; přes rušný obrázek na tmavé průsvitné podložce. Nahoru je přesuňte jen tehdy, když musí spodní část zůstat volná.',
+    beat: 'S hudbou stříhejte v rytmu a klíčové nástupy umisťujte na úder; bez hudby stříhejte, jakmile je přečten poslední text.',
+    loop: 'Klip kratší než 15 s pro sociální sítě se opakuje ve smyčce: jeho poslední snímek navazuje na první. Delší video končí závěrečným snímkem, který zůstane na obrazovce nejméně 2 s.',
+  },
 }

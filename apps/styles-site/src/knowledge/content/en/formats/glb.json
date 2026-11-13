@@ -156,45 +156,6 @@
       "general: glTF 2.0 specification; Wavefront OBJ and MTL; STL format, 3D Systems"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I 3D print a GLB file?",
-      "a": "Most slicers want STL. Open the GLB in the 3D Model app, choose File › Save As and pick **STL 3D Model**. See [GLB to STL](convert/glb-to-stl).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_stl",
-        "packages/viewer-model/src/save.ts STLExporter"
-      ]
-    },
-    {
-      "q": "What is the difference between GLB and glTF?",
-      "a": "They hold the same model. A `.gltf` is JSON text, often with its geometry in a `.bin` file and its textures as separate images. A `.glb` packs all of that into one binary file.",
-      "src": [
-        "general: glTF 2.0 specification, Khronos Group"
-      ]
-    },
-    {
-      "q": "Why does my GLB say it needs a decoder?",
-      "a": "It is compressed with Draco, meshopt or KTX2 textures. The 3D Model app does not include these decoders, so it cannot read the file.",
-      "src": [
-        "packages/viewer-model/src/gltf.ts DECODERS",
-        "packages/viewer-model/src/locales/en.ts errorDecoder"
-      ]
-    },
-    {
-      "q": "Does the viewer show the textures of a GLB?",
-      "a": "Yes. Textures inside a GLB are part of the file, so they are shown and kept when you save it as GLB again.",
-      "src": [
-        "packages/viewer-model/src/load.ts loadGltf GLTFLoader",
-        "node_modules/three/examples/jsm/exporters/GLTFExporter.js processImage"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
-    }
-  ],
   "related": [
     "formats/gltf",
     "formats/obj",

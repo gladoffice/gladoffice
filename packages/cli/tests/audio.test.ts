@@ -68,6 +68,13 @@ describe('audio command', () => {
       { from: 2.5, to: 3 },
     ])
     expect(detail.tracks[0].loudness).toBeLessThan(-10)
+    expect(
+      detail.tracks[0].sections.map((x: { from: number; to: number }) => [x.from, x.to]),
+    ).toEqual([
+      [0, 0.5],
+      [0.5, 2.5],
+      [2.5, 3],
+    ])
     // the same through the MCP server, without the samples
     const mcp = await call('audio_read', { file: path })
     expect(mcp.isError, mcp.text).toBe(false)

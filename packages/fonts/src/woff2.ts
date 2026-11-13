@@ -27,6 +27,8 @@ interface Woff2Font {
 }
 
 const TTCF = 0x74746366
+/** the tables a WOFF2 may state in all: far past any real font (security review 2026-11-13) */
+const MAX_TABLES = 256 * 1024 * 1024
 
 /** A reader over a byte range. */
 class Reader {
@@ -319,6 +321,10 @@ export function woff2ToSfntWith(
   const font = fontkit.create(woff2) as unknown as Woff2Font
   if (typeof font._decompress !== 'function') throw new Error('not a WOFF2 font')
   if (font.directory.flavor === TTCF) throw new Error('WOFF2 collections are not read')
+  // fontkit's brotli decoder allocates the tables' stated total before it decodes a byte
+  let stated = 0
+  for (const e of Object.values(font.directory.tables)) stated += e.transformLength ?? e.length
+  if (stated > MAX_TABLES) throw new Error('the WOFF2 font is too large to read')
   font._decompress()
   const data = font.stream.buffer
   const entries = Object.values(font.directory.tables)

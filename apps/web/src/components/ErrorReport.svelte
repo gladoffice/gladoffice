@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copy error details and where to send them (docs/spec/quality.md, Bug reports). -->
+<!-- Report on GitHub and where else to send the details (docs/spec/quality.md, Bug reports). -->
 <script lang="ts">
   import { t } from '../i18n/runtime.svelte'
   import {
     BUG_REPORT_EMAIL,
     BUG_REPORT_ISSUES,
-    copyErrorDetails,
+    reportError,
     type ShellError,
   } from '../lib/bug-report'
 
@@ -13,7 +13,7 @@
 </script>
 
 <div class="error-report">
-  <button class="quiet-button" onclick={() => void copyErrorDetails(error())}
+  <button class="quiet-button" onclick={() => void reportError(error())}
     >{t('copyErrorDetails')}</button
   >
   <p>

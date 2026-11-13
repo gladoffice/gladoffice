@@ -161,6 +161,34 @@ export class PictureDoc {
   commit(edit: TileEdit): void {
     this.record(edit.finish())
   }
+  /**
+   * the edit joined to `step` as one undo step, when `step` is still the last one and
+   * nothing is undone (a run of arrow-key nudges); else a step of its own. Returns the step
+   * the edit is now in.
+   */
+  commitInto(edit: TileEdit, step?: Step | null): Step | null {
+    const next = edit.finish()
+    if (!next) return null
+    if (!step || this.grouped || this.history.last !== step) {
+      this.record(next)
+      return next
+    }
+    const joined: Step = {
+      label: step.label,
+      bytes: step.bytes + next.bytes,
+      undo: () => {
+        next.undo()
+        step.undo()
+      },
+      redo: () => {
+        step.redo()
+        next.redo()
+      },
+    }
+    this.history.replaceLast(joined)
+    this.changed()
+    return joined
+  }
   /** one edit: `change` runs after the whole layer (or `box`) is saved for undo */
   edit(label: Key, change: (p: Pixels) => void, layer: Layer = this.layer, box?: number[]): void {
     const e = this.begin(label, layer)

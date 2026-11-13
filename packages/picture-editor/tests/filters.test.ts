@@ -5,7 +5,8 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import addNoise from '../src/filters/add-noise'
-import { applyFilter, type FilterDef, type FilterValues } from '../src/filters/filter'
+import { defineFilter } from '../src/filters/def'
+import { applyFilter, openFilter, type FilterDef, type FilterValues } from '../src/filters/filter'
 import gaussianBlur from '../src/filters/gaussian-blur'
 import pixelate from '../src/filters/pixelate'
 import reduceNoise from '../src/filters/reduce-noise'
@@ -157,7 +158,8 @@ describe('filters', () => {
     await fireEvent.input($('[data-pe-dialog] [data-pe-filter-field="radius"]')!, { target: { value: '2' } })
     await fireEvent.click($('[data-pe-dialog] [data-pe-adjust-ok]')!)
     expect($('[data-pe-dialog]')).toBeNull()
-    expect(doc.history.steps.map((s) => s.label)).toEqual(['gaussianBlur'])
+    // the full run starts after the busy state has painted
+    await waitFor(() => expect(doc.history.steps.map((s) => s.label)).toEqual(['gaussianBlur']))
     const once = at(doc.layer.pixels, 18, 10)[0]!
     expect(once).toBeGreaterThan(0)
 
@@ -168,5 +170,62 @@ describe('filters', () => {
     expect(at(doc.layer.pixels, 18, 10)[0]).toBeGreaterThan(once)
     doc.undo()
     expect(at(doc.layer.pixels, 18, 10)[0]).toBe(once)
+  })
+
+  it('a filter previews a large image on a screen-sized copy and runs on the full image only on OK', async () => {
+    vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => (run(0), 1))
+    // 2000 × 1500 at 25 %: the preview runs on a 500 × 375 copy, its radius scaled with it
+    const doc = new PictureDoc(2000, 1500, solid(2000, 1500, [10, 20, 30, 255]))
+    const events: string[] = []
+    const def = defineFilter({
+      name: 'gaussianBlur',
+      defaults: () => ({ radius: 8 }),
+      fields: [{ key: 'radius', kind: 'range', min: 0.1, max: 250, px: true }],
+      render: (values) => (src, dst) => {
+        events.push(`render ${src.width} × ${src.height} r${values.radius}`)
+        dst.data.set(src.data)
+      },
+    })
+    let props: { session: { show(v: FilterValues): void; ok(v: FilterValues): unknown } } | undefined
+    let busy = false
+    const ctx = {
+      ...contextOf(doc),
+      view: { zoom: 0.25, x: 0, y: 0 },
+      get busy() {
+        return busy
+      },
+      set busy(on: boolean) {
+        busy = on
+        events.push(on ? 'busy' : 'idle')
+      },
+      dialog: (_: unknown, p: typeof props) => (props = p),
+    } as unknown as ToolContext
+    openFilter(ctx, def)
+    props!.session.show({ radius: 8 })
+    expect(events).toEqual(['render 500 × 375 r2'])
+    events.length = 0
+    await props!.session.ok({ radius: 8 })
+    expect(events).toEqual(['busy', 'render 2000 × 1500 r8', 'idle'])
+    expect(doc.history.steps.map((s) => s.label)).toEqual(['gaussianBlur'])
+  })
+
+  it('a small image previews at full size', () => {
+    vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => (run(0), 1))
+    const doc = new PictureDoc(400, 300, solid(400, 300, [10, 20, 30, 255]))
+    const sizes: number[] = []
+    const def = defineFilter({
+      name: 'gaussianBlur',
+      defaults: () => ({ radius: 8 }),
+      fields: [{ key: 'radius', kind: 'range', min: 0.1, max: 250, px: true }],
+      render: () => (src, dst) => {
+        sizes.push(src.width)
+        dst.data.set(src.data)
+      },
+    })
+    let props: { session: { show(v: FilterValues): void } } | undefined
+    const ctx = { ...contextOf(doc), view: { zoom: 0.25, x: 0, y: 0 }, dialog: (_: unknown, p: typeof props) => (props = p) } as unknown as ToolContext
+    openFilter(ctx, def)
+    props!.session.show({ radius: 8 })
+    expect(sizes).toEqual([400])
   })
 })

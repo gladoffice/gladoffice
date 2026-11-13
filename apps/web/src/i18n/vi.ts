@@ -123,6 +123,8 @@ export default {
   saveFormatNoticeLossyPicture: 'Định dạng này làm mất một phần chất lượng hình ảnh.',
   saveFormatNoticeLossySound: 'Định dạng này làm mất một phần chất lượng âm thanh.',
   saveFormatNoticeLossyVideo: 'Định dạng này làm mất một phần chất lượng hình ảnh và âm thanh.',
+  saveFormatNoticeLossyModel:
+    'Chỉ giữ lại hình khối. Vật liệu, đèn, camera, thanh trượt và hoạt ảnh sẽ bị mất.',
   saveFormat_docx: 'Tài liệu Word (.docx)',
   saveFormat_docm: 'Tài liệu Word có bật macro (.docm)',
   saveFormat_dotx: 'Mẫu Word (.dotx)',
@@ -188,14 +190,15 @@ export default {
   editorLoadFailed:
     'Không tải được trình chỉnh sửa. Hãy kiểm tra kết nối và thử lại. Trình chỉnh sửa cần được tải trực tuyến một lần trước khi có thể mở ngoại tuyến.',
   couldNotOpenTitle: 'Không mở được {name}',
+  browserCannotOpenTitle: 'Trình duyệt này không mở được {name}',
   tryAgain: 'Thử lại',
-  copyErrorDetails: 'Sao chép chi tiết lỗi',
+  copyErrorDetails: 'Báo lỗi trên GitHub',
   errorReportWhere: 'Gửi chi tiết đã sao chép đến',
   githubIssues: 'Vấn đề trên GitHub',
   errorDetailsCopied:
-    'Đã sao chép chi tiết lỗi. Dán vào vấn đề mới trên GitHub hoặc email gửi đến {email}.',
+    'Một vấn đề trên GitHub chứa chi tiết lỗi đã được mở trong thẻ mới: hãy mô tả bạn đã làm gì rồi gửi đi. Chi tiết cũng đã được sao chép, để dùng cho email gửi đến {email}.',
   errorDetailsCopyFailed:
-    'Không thể sao chép chi tiết lỗi. Báo lỗi trên GitHub hoặc gửi đến {email}.',
+    'Một vấn đề trên GitHub chứa chi tiết lỗi đã được mở trong thẻ mới: hãy mô tả bạn đã làm gì rồi gửi đi. Không thể sao chép chi tiết để dùng cho email gửi đến {email}.',
   openIssues: 'Mở vấn đề trên GitHub',
   crashTitle: 'Phần này của GladOffice đã ngừng hoạt động',
   crashBody: 'Các tệp đang mở không bị ảnh hưởng. Thử lại hoặc tải lại trang nếu lỗi tái diễn.',
@@ -207,6 +210,8 @@ export default {
     'Khôi phục cục bộ cho “{name}” thất bại: {error}. Hãy lưu một bản sao để giữ công việc của bạn.',
   downloadStartedFor:
     'Đã bắt đầu tải xuống “{name}”. Kiểm tra mục tải xuống của trình duyệt để giữ tệp.',
+  pickerFailedDownload:
+    'Hộp thoại lưu của trình duyệt không mở được, nên “{name}” đang được tải xuống thay thế. Kiểm tra mục tải xuống của trình duyệt.',
   savedName: 'Đã lưu “{name}”.',
   downloadedButNoRecovery:
     'Đã bắt đầu tải xuống nhưng không cập nhật được bản sao khôi phục trong trình duyệt: {error}',
@@ -292,7 +297,9 @@ export default {
   openMusicLibrary: 'Mở thư viện nhạc',
   close: 'Đóng',
   importStripLabel: 'Giới thiệu về tệp PowerPoint này',
+  importStripLabelFrom: 'Giới thiệu về tệp {format} này',
   importImported: 'Đã nhập từ PowerPoint. Một số thứ trông hơi khác.',
+  importImportedFrom: 'Đã nhập từ {format}. Một số thứ trông hơi khác.',
   importDetails: 'Chi tiết',
   importHideDetails: 'Ẩn chi tiết',
   editorChoiceLabel: 'Trình chỉnh sửa cho tệp này',
@@ -306,6 +313,7 @@ export default {
   delimitedEditTable: 'Chỉnh sửa dưới dạng bảng tính',
   delimitedEditText: 'Chỉnh sửa dưới dạng văn bản',
   importSlideList: 'Trang chiếu {list}',
+  importPageList: 'Trang {list}',
   importText: 'Bố cục và định dạng văn bản',
   importShapes: 'Hình dạng, màu tô và hiệu ứng',
   importLines: 'Đường và đầu nối',

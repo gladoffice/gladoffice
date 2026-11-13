@@ -609,6 +609,15 @@ const CASES: [string, unknown[], () => void][] = [
     },
   ],
   [
+    'resizeDocument',
+    [{ op: 'resizeDocument', width: 1080, height: 1920 }],
+    () => {
+      expect([doc().width, doc().height]).toEqual([1080, 1920])
+      // the content is re-laid-out for the new size, as Resize does
+      expect(el('a').x + el('a').width).toBeLessThanOrEqual(1080)
+    },
+  ],
+  [
     'renameDocument renames the document and its first save',
     [{ op: 'renameDocument', name: 'Q3 review' }],
     () => expect(doc().name).toBe('Q3 review'),
@@ -775,6 +784,17 @@ describe('design ops refuse what the editor would not make', () => {
     const guide = DESIGN_ELEMENT_FIELDS.join('\n')
     for (const id of ['rect', 'rounded-rect', 'circle', 'pill', 'star-5', 'heart', 'arrow-right'])
       expect(guide).toMatch(new RegExp(`shapeId[^\\n]*\\b${id}\\b`))
+  })
+
+  it('a deck with empty pages left is still building: edit results list the empty pages', async () => {
+    const added = await apply('empty', [{ op: 'addPage' }, { op: 'addPage' }])
+    expect(added.output.emptyPages).toEqual([4, 5])
+    const filled = await apply('filled', [
+      { op: 'addPage' },
+      { op: 'addElement', page: 3, element: { type: 'text', text: 'Fourth' } },
+    ])
+    expect(filled.output.applied).toBe(true)
+    expect(filled.output).not.toHaveProperty('emptyPages')
   })
 
   it("addElement takes the caller's id and later ops of the batch use it", async () => {
@@ -1009,4 +1029,100 @@ it('design_apply tells the model which texts it made hard to read', async () => 
     { op: 'updateElement', id: 't', set: { color: '#0f766e' } },
   ])
   expect(dark.output).not.toHaveProperty('lowContrast')
+})
+
+describe('ops that name an element and a page', () => {
+  beforeEach(() => editor.loadDoc(createDocument({ width: 100, height: 100 })))
+
+  /** two design_apply calls in one run on the fixture deck */
+  async function twoBatches(first: unknown[], second: unknown[]) {
+    const { agent, value } = open(deck())
+    value(await agent.beginRun({ runId: 'pages', attachmentIds: [] }))
+    const call = async (id: string, ops: unknown[]) =>
+      JSON.parse(
+        value(
+          await agent.execute({
+            runId: 'pages',
+            call: { id, name: 'design_apply', input: { ops } },
+          }),
+        ).output,
+      ) as Record<string, unknown>
+    const a = await call('c1', first)
+    const b = await call('c2', second)
+    value(await agent.endRun({ runId: 'pages' }))
+    return [a, b] as const
+  }
+
+  it('addPage with duplicate returns the ids of the copies', async () => {
+    const [out] = await twoBatches([{ op: 'addPage', duplicate: 0, after: 0 }], [])
+    const record = (out.records as { created: string; copies: Record<string, string> }[])[0]!
+    const copy = doc().pages[1]!
+    expect(copy.id).toBe(record.created)
+    expect(Object.keys(record.copies)).toContain('t')
+    expect(find(record.copies.t!)).toBeDefined()
+    expect(copy.elements.map((e) => e.id)).toContain(record.copies.t)
+    // group children are mapped too
+    expect(find(record.copies.g1!)).toBeDefined()
+  })
+
+  it('an op given a page its element is not on is refused with the look-alike on that page', async () => {
+    const dup = { op: 'addPage', duplicate: 0, after: 0 }
+    const [out, refused] = await twoBatches(
+      [dup, dup, dup],
+      [{ op: 'setText', page: 2, id: 't', text: '3' }],
+    )
+    const copies = (out.records as { copies: Record<string, string> }[]).map((r) => r.copies.t!)
+    const onPage2 = copies.find((id) => doc().pages[2]!.elements.some((e) => e.id === id))!
+    expect(refused.applied).toBe(false)
+    const failure = refused.failure as {
+      index: number
+      error: string
+      reason: string
+      available: string[]
+      did_you_mean: string
+    }
+    expect(failure.index).toBe(0)
+    expect(failure.reason).toBe('target_not_found')
+    expect(failure.error).toContain('"t" is on page 0, not page 2')
+    expect(failure.error).toContain(`"${onPage2}"`)
+    expect(failure.did_you_mean).toBe(onPage2)
+    expect(failure.available).toContain(onPage2)
+    // nothing changed: page 0 keeps its text
+    expect(el<TextElement>('t').text).toBe('Hello world')
+    // on its own page, the same op runs; a page id works as an index does
+    const [ok] = await twoBatches(
+      [
+        { op: 'setText', page: 0, id: 't', text: 'Step 1' },
+        { op: 'move', page: 'p2', id: 'st', dx: 5 },
+      ],
+      [],
+    )
+    expect(ok.applied, JSON.stringify(ok)).toBe(true)
+    // ids: every element is checked; setFill with an element on another page names it too
+    for (const op of [
+      { op: 'alignElements', page: 1, ids: ['a', 'c'], mode: 'left' },
+      { op: 'setFill', page: 1, id: 'a', fill: '#ff0000' },
+    ]) {
+      const { output } = await apply('ids', [op])
+      expect((output.failure as { error: string }).error).toContain('"a" is on page 0, not page 1')
+    }
+  })
+
+  it('resizeDocument is refused on a website, which has no Resize', async () => {
+    const site = deck()
+    site.kind = 'site'
+    const { agent, value } = open(site)
+    value(await agent.beginRun({ runId: 'site', attachmentIds: [] }))
+    const reply = value(
+      await agent.execute({
+        runId: 'site',
+        call: {
+          id: 'c1',
+          name: 'design_apply',
+          input: { ops: [{ op: 'resizeDocument', width: 1080, height: 1920 }] },
+        },
+      }),
+    )
+    expect(JSON.parse(reply.output).failure.error).toMatch(/website/)
+  })
 })

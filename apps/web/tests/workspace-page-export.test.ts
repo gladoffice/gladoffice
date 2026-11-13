@@ -19,7 +19,9 @@ const f = vi.hoisted(() => ({
   },
   files: {
     save: vi.fn(async (file: unknown) => file),
-    export: vi.fn(async (_file: unknown): Promise<'file-system' | 'download'> => 'download'),
+    export: vi.fn(
+      async (_file: unknown): Promise<'file-system' | 'download' | 'picker-failed'> => 'download',
+    ),
     recent: vi.fn(async () => []),
     lastSaveResult: vi.fn(),
     get: vi.fn(async () => undefined),
@@ -92,6 +94,14 @@ it('a page editor exports through the shell export, never a save', async () => {
   expect(f.files.export).toHaveBeenCalledExactlyOnceWith(docx)
   expect(f.files.save).not.toHaveBeenCalled()
   expect(f.notify).toHaveBeenCalledExactlyOnceWith('downloadStartedFor')
+})
+
+it('an export whose picker aborts at once is downloaded and says so', async () => {
+  // the platform downloaded it because the browser's save dialog never opened
+  const context = await mounted()
+  f.files.export.mockResolvedValueOnce('picker-failed')
+  expect(await context.exportFile!(docx)).toBe(true)
+  expect(f.notify).toHaveBeenCalledExactlyOnceWith('pickerFailedDownload')
 })
 
 it('a page editor export closed at the destination resolves false without a notice', async () => {

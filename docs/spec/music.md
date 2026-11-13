@@ -1688,7 +1688,11 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   track/bar) are refused with a request to split the source, rather than losing notes.
   So is a file with more than 200,000 notes, before they are notated: a few megabytes of
   MIDI can carry millions of notes at about 1.2 KB of memory each (acceptance:
-  `music MIDI refuses more than 200,000 notes before notating them`).
+  `music MIDI refuses more than 200,000 notes before notating them`). ABC import has the
+  same limit, counted as it reads, and refuses a voice's 4,097th bar as it reads it (a 6
+  MB tune of 4 million notes took over 2 GB, 200,000 one-note bars 9 s before the score
+  check refused them; security review 2026-11-13; acceptance `music ABC refuses more than
+  200,000 notes before notating them`).
 - Export is type 1, PPQ 480: a conductor track with title, the arranger's tempo map
   (including ramp steps and fermatas), meter and key events, then one track per score
   track. Notes, velocities, repeated passages and expanded auto patterns come from
@@ -2816,6 +2820,12 @@ changed in plain words, in the interface language`).
   Acceptance (`apps/music/tests/agent-read.test.ts`): `the score text names each section by
 id so the model uses the id`, `the prompt keeps batches short and the tempo global`, `a
 selection reads as track, section and bars, once`.
+- The mix has no per-section level (real-model review, 2026-11-13: asked for a louder pad
+  in one section, models raised it for the whole song): the prompt and the `set_track_mix`
+  guide note say the mix applies to the whole song, in every section, and that for one
+  section only the model says so and asks before changing the whole song. Acceptance
+  (`apps/music/tests/agent-read.test.ts`): `the prompt and the guide say the mix applies to
+  the whole song`.
 - Acceptance: `music surface checks the score and suggests chords without
 editing` (`apps/music/tests/surface.test.ts`).
 - Run undo undoes a run's batches while they are still the latest changes, and answers

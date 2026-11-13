@@ -11,7 +11,7 @@ export interface PatchRequest {
 self.onmessage = (event: MessageEvent<PatchRequest>) => {
   const { id, picture, hole } = event.data
   try {
-    inpaint(picture, hole)
+    inpaint(picture, hole, 1, (level, levels) => self.postMessage({ id, progress: [level, levels] }))
     self.postMessage({ id, data: picture.data }, { transfer: [picture.data.buffer] })
   } catch (error) {
     self.postMessage({ id, error: String(error) })

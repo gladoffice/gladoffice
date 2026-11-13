@@ -2,6 +2,7 @@
 <script lang="ts">
   import { untrack, type Component, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
+  import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import {
     ArrowDown,
     ArrowLeftRight,
@@ -26,7 +27,7 @@
   import Icon from './Icon.svelte'
   import { fontFamiliesFor } from '@gladoffice/ui/font-list'
   import type { PictureDoc } from './doc'
-  import type { TileEdit } from './history'
+  import type { Step, TileEdit } from './history'
   import { en, stringsFor, text as phrase, uiLang, type Key, type Strings } from './i18n'
   import { eventKey, findRow, formatCombo, keyTable, type KeyRow } from './keys'
   import { PACKS } from './packs'
@@ -43,7 +44,7 @@
     fillSelected,
     invert as invertMask,
     lassoMask,
-    outline,
+    outlinePaths,
     rectMask,
     selectByColor,
     selectMode,
@@ -54,6 +55,7 @@
     CommandDef,
     DialogExports,
     DialogProps,
+    OpenDialog,
     ExtraOptionsProps,
     ModeDef,
     OptionsDef,
@@ -76,7 +78,7 @@
     type Point,
     type Quad,
   } from './transform'
-  import { fit, step, toPicture, zoomAbout, type View } from './view'
+  import { fit, handleReach, pinch, step, toPicture, zoomAbout, type Fingers, type View } from './view'
 
   /**
    * The picture editor (docs/spec/picture-editor.md): a grouped tool rail with the colours,
@@ -223,11 +225,10 @@
   function rebuildAnts() {
     selectionVersion++
     if (!doc.selection) return void (ants = null)
-    const edges = outline(doc.selection, doc.width, doc.height)
     const path = new Path2D()
-    for (let i = 0; i < edges.length; i += 4) {
-      path.moveTo(edges[i]!, edges[i + 1]!)
-      path.lineTo(edges[i + 2]!, edges[i + 3]!)
+    for (const line of outlinePaths(doc.selection, doc.width, doc.height)) {
+      path.moveTo(line[0]!, line[1]!)
+      for (let i = 2; i < line.length; i += 2) path.lineTo(line[i]!, line[i + 1]!)
     }
     ants = path
   }
@@ -446,6 +447,8 @@
   type DialogComponent = Component<DialogProps & Record<string, unknown>, DialogExports>
   let dialog = $state.raw<{ component: DialogComponent; props: Record<string, unknown> } | null>(null)
   let dialogApi = $state<DialogExports>()
+  /** the dialog sits in the middle of the canvas (a save's questions) instead of beside it */
+  let dialogCentred = $state(false)
   const ctx: ToolContext = {
     doc,
     get view() {
@@ -480,6 +483,7 @@
     },
     dialog: (component, props) => {
       dialog = { component: component as unknown as DialogComponent, props }
+      dialogCentred = false
     },
     undo: () => undo(),
     redo: () => redo(),
@@ -496,7 +500,10 @@
   /** what the tools get, for the Picture tab's AI (src/agent/): the colours and the selection's outline */
   export const context = (): ToolContext => ctx
   /** opens a dialog beside the canvas from outside the editor (the Picture tab's File menu) */
-  export const openDialog: ToolContext['dialog'] = (component, props) => ctx.dialog(component, props)
+  export const openDialog: OpenDialog = (component, props, options) => {
+    ctx.dialog(component, props)
+    dialogCentred = options?.centred ?? false
+  }
   /** Enter or Escape in a command's dialog: its `ok` or `cancel`, then it closes */
   function closeDialog(how: 'ok' | 'cancel') {
     dialogApi?.[how]?.()
@@ -516,6 +523,36 @@
   /** the handler that got the pointer down, which gets its move and up */
   let pointerTool: ToolHandler | null = null
   let lastDown = { time: 0, x: 0, y: 0, clicks: 0 }
+  /** the touch points down on the canvas, in viewport pixels */
+  const touches = new Map<number, [number, number]>()
+  /** a two-finger pinch under way (its start), or 'ending' until the last finger lifts */
+  let pinching: (Fingers & { view: View }) | 'ending' | null = null
+  function fingers(): Fingers {
+    const [[ax, ay], [bx, by]] = [...touches.values()] as [[number, number], [number, number]]
+    return { x: (ax + bx) / 2, y: (ay + by) / 2, d: Math.hypot(bx - ax, by - ay) }
+  }
+  /** a second finger: what the first one started (a stroke, an outline, a drag) is dropped */
+  function dropGesture() {
+    if (stroke) {
+      stroke.edit.finish()?.undo()
+      stroke = null
+      recomposite()
+    }
+    if (pointerTool) {
+      pointerTool.cancel?.()
+      pointerTool = null
+    }
+    if (grab && moving) {
+      moving = { ...moving, quad: grab.quad }
+      renderTransform()
+    }
+    grab = null
+    marquee = null
+    lasso = null
+    patchDrag = null
+    pan = null
+    draw()
+  }
 
   function local(e: PointerEvent | WheelEvent | MouseEvent): [number, number] {
     const r = canvas!.getBoundingClientRect()
@@ -569,7 +606,20 @@
             ? 'progress'
             : typeof handler?.cursor === 'function'
               ? handler.cursor()
-              : (handler?.cursor ?? 'crosshair')
+              : !handler && tool === 'move'
+                ? moveCursor()
+                : (handler?.cursor ?? 'crosshair')
+  }
+  /** the Move tool: a resize cursor over a handle of its frame (by the handle's side), else move */
+  function moveCursor(): string {
+    if (!moving || !pointer) return 'move'
+    const { corner, edge } = moveHit(pointer[0], pointer[1])
+    const handle = corner >= 0 ? moving.quad[corner] : edge >= 0 ? edgeHandles(moving.quad)[edge] : undefined
+    if (!handle) return 'move'
+    const cx = moving.quad.reduce((sum, [x]) => sum + x, 0) / 4
+    const cy = moving.quad.reduce((sum, [, y]) => sum + y, 0) / 4
+    const eighth = Math.round(Math.atan2(handle[1] - cy, handle[0] - cx) / (Math.PI / 4))
+    return ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'][((eighth % 4) + 4) % 4]!
   }
   $effect(() => {
     void [tool, held, busy, handler, altDown]
@@ -585,6 +635,16 @@
     }
     closePopups()
     const [sx, sy] = local(e)
+    // touch: a second finger pinches and pans (docs/spec/picture-editor.md, Zoom and pan)
+    if (e.pointerType === 'touch') {
+      touches.set(e.pointerId, [sx, sy])
+      if (pinching) return
+      if (touches.size === 2) {
+        dropGesture()
+        pinching = { ...fingers(), view }
+        return
+      }
+    }
     const [px, py] = toPicture(view, sx, sy)
     const now = performance.now()
     const clicks =
@@ -654,13 +714,21 @@
     if (tool === 'move') {
       if (!moving) startTransform()
       if (!moving) return
-      const corner = moving.quad.findIndex(
-        ([qx, qy]) => Math.hypot((qx - px) * view.zoom, (qy - py) * view.zoom) < 10,
-      )
-      const near = ([qx, qy]: Point) => Math.hypot((qx - px) * view.zoom, (qy - py) * view.zoom) < 10
-      const edge = corner < 0 ? edgeHandles(moving.quad).findIndex(near) : -1
+      const { corner, edge } = moveHit(px, py)
       grab = { corner, edge, from: [px, py], quad: moving.quad.map((c) => [...c]) as Quad, shift: e.shiftKey }
     }
+  }
+
+  /** the Move frame's corner or edge handle near a picture point (within `handleReach`), -1 for none */
+  function moveHit(px: number, py: number): { corner: number; edge: number } {
+    if (!moving) return { corner: -1, edge: -1 }
+    const xs = moving.quad.map(([x]) => x)
+    const ys = moving.quad.map(([, y]) => y)
+    const side = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * view.zoom
+    const reach = handleReach(side)
+    const near = ([qx, qy]: Point) => Math.hypot((qx - px) * view.zoom, (qy - py) * view.zoom) < reach
+    const corner = moving.quad.findIndex(near)
+    return { corner, edge: corner < 0 ? edgeHandles(moving.quad).findIndex(near) : -1 }
   }
 
   function insideSelection(px: number, py: number) {
@@ -672,10 +740,18 @@
   function onPointerMove(e: PointerEvent) {
     if (!canvas) return
     const [sx, sy] = local(e)
+    if (touches.has(e.pointerId)) {
+      touches.set(e.pointerId, [sx, sy])
+      if (pinching === 'ending') return
+      if (pinching) {
+        view = pinch(pinching.view, pinching, fingers())
+        return
+      }
+    }
     const [px, py] = toPicture(view, sx, sy)
     pointer = [px, py]
     if (altDown !== e.altKey) altDown = e.altKey
-    if (handler?.cursor) refreshCursor()
+    if (handler?.cursor || (!handler && tool === 'move')) refreshCursor()
     if (pan) {
       view = { ...view, x: pan.vx + sx - pan.x, y: pan.vy + sy - pan.y }
       return
@@ -735,6 +811,10 @@
   }
 
   async function onPointerUp(e: PointerEvent) {
+    if (touches.delete(e.pointerId) && pinching) {
+      pinching = touches.size ? 'ending' : null
+      return
+    }
     if (pan) {
       pan = null
       refreshCursor()
@@ -809,7 +889,9 @@
       const { fillSelection } = await import('./patch')
       const edit = doc.begin('contentAwareFill')
       edit.touch(...box)
-      await fillSelection(doc.layer.pixels, mask)
+      await fillSelection(doc.layer.pixels, mask, undefined, undefined, (n, total) => {
+        notice = t('patchingStep', { n, total })
+      })
       doc.commit(edit)
       notice = ''
     } catch {
@@ -896,6 +978,8 @@
     recomposite()
   }
 
+  /** the last arrow-key nudge of the Move tool: when, and its undo step */
+  let nudged: { time: number; step: Step | null } = { time: -Infinity, step: null }
   /** the arrow keys: the selection's outline, or with the Move tool its pixels (or the layer's) */
   function nudge(e: KeyboardEvent, by: number): boolean {
     const d = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, -by], ArrowDown: [0, by] }[e.key]
@@ -905,7 +989,13 @@
       const framed = Boolean(moving)
       if (!moving) startTransform('move')
       transformBy((q) => q.map(([x, y]) => [x + dx, y + dy]) as Quad)
-      if (!framed) commitTransform()
+      if (!framed && moving) {
+        // nudges less than a second apart are one undo step
+        const now = performance.now()
+        const { edit } = moving
+        moving = null
+        nudged = { time: now, step: doc.commitInto(edit, now - nudged.time < 1000 ? nudged.step : null) }
+      }
       return true
     }
     if (!doc.selection) return false
@@ -1014,9 +1104,13 @@
     doc.redo()
   }
 
+  /** the cut-out dialog on the active layer; the notice shows (painted) while the layer is
+   * prepared and while the result is applied, the dialog its own progress in between */
   async function removeBackground() {
     busy = true
+    notice = t('removingBackground')
     try {
+      await nextPaint()
       const layer = doc.layer
       const c = document.createElement('canvas')
       c.width = doc.width
@@ -1025,11 +1119,14 @@
       const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/png'))
       if (!blob) return
       const { openRemoveBackground } = await import('@gladoffice/cutout')
+      notice = ''
       const result = await openRemoveBackground({ src: blob, lang })
       if (!result) return
-      const { applyAlpha } = await import('./cutout')
+      notice = t('removingBackground')
+      const [{ applyAlpha }] = await Promise.all([import('./cutout'), nextPaint()])
       doc.edit('removeBackground', (p) => applyAlpha(p, result.pixels), layer)
     } finally {
+      notice = ''
       busy = false
     }
   }
@@ -1287,8 +1384,17 @@
       }
       return
     }
-    // a focused button takes its own Enter
-    if (e.key === 'Enter' && target?.closest('button, a')) return
+    // a focused button takes its own Enter; but a button of the options bar that is not a
+    // Cancel or a menu (Flip, Rotate, Swap sides) leaves Enter to what is under way: Enter
+    // applies it, as the hint says (usability review, 2026-11-13)
+    if (e.key === 'Enter' && target?.closest('button, a')) {
+      const own = !target.closest('.pe-options') || target.closest('[aria-haspopup], [data-pe-cancel]')
+      if (!own && !dialog && !e.repeat && commitKey()) {
+        draw()
+        used()
+      }
+      return
+    }
     if (dialog) {
       if (e.key === 'Enter' || e.key === 'Escape') {
         closeDialog(e.key === 'Enter' ? 'ok' : 'cancel')
@@ -1384,6 +1490,17 @@
     flyout = null
     menu = { id, x: Math.max(8, Math.min(r.left, window.innerWidth - 268)), y: r.bottom + 2 }
   }
+  // a popup stays inside the window: one that would cross its edge moves back in
+  $effect(() => {
+    const at = flyout ?? menu
+    if (!popup || !at) return
+    const { width, height } = popup.getBoundingClientRect()
+    const x = Math.max(8, Math.min(at.x, window.innerWidth - 8 - width))
+    const y = Math.max(8, Math.min(at.y, window.innerHeight - 8 - height))
+    if (x === at.x && y === at.y) return
+    if (flyout) flyout = { ...flyout, x, y }
+    else if (menu) menu = { ...menu, x, y }
+  })
   // the popup takes the focus: its current row, else its first
   $effect(() => {
     if (!popup) return
@@ -1525,8 +1642,10 @@
       <button type="button" title={t('rotateLeft')} aria-label={t('rotateLeft')} onclick={() => transformBy((q) => rotate(q, -90))}><Icon icon={RotateCcw} size={16} /></button>
       <button type="button" title={t('rotateRight')} aria-label={t('rotateRight')} onclick={() => transformBy((q) => rotate(q, 90))}><Icon icon={RotateCw} size={16} /></button>
       {#if moving}
-        <button type="button" class="pe-text-button" onclick={cancelTransform}>{t('cancel')}</button>
-        <button type="button" class="pe-text-button pe-primary" onclick={commitTransform} data-pe-transform-apply>{t('apply')}</button>
+        <span class="pe-pending"
+          ><button type="button" class="pe-text-button" onclick={cancelTransform} data-pe-cancel>{t('cancel')}</button
+          ><button type="button" class="pe-text-button pe-primary" onclick={commitTransform} data-pe-transform-apply>{t('apply')}</button></span
+        >
       {/if}
       <span class="pe-hint">{t('transformHint')}</span>
     {:else if tool === 'selectRect' || tool === 'lasso'}
@@ -1549,6 +1668,7 @@
       {/each}
     {/if}
     <span class="pe-spacer"></span>
+    <span class="pe-options-end">
     <button
       type="button"
       class="pe-text-button"
@@ -1583,6 +1703,7 @@
         data-pe-filter-menu>{t('filterMenu')} <Icon icon={ChevronDown} size={12} /></button
       >
     {/if}
+    </span>
   </div>
   <div class="pe-body">
     <div class="pe-rail" role="toolbar" aria-orientation="vertical" aria-label={t('tools')}>
@@ -1638,6 +1759,7 @@
       <canvas
         bind:this={canvas}
         data-pe-canvas
+        tabindex="-1"
         onpointerdown={onPointerDown}
         onpointermove={onPointerMove}
         onpointerup={onPointerUp}
@@ -1673,11 +1795,12 @@
       {/if}
       {#if dialog}
         {@const Dialog = dialog.component}
-        <div class="pe-dialog" data-pe-dialog>
+        <div class="pe-dialog" class:pe-dialog-centred={dialogCentred} data-pe-dialog>
           <Dialog bind:this={dialogApi} {...dialog.props} {ctx} close={() => (dialog = null)} />
         </div>
       {/if}
-      {#if notice}<p class="pe-notice" aria-live="polite">{notice}</p>{/if}
+      <!-- a standing live region, so a screen reader hears its first message too -->
+      <p class="pe-notice" role="status" hidden={!notice}>{notice}</p>
     </div>
     <aside class="pe-layers" aria-label={t('layers')}>
       <h3>{t('layers')}</h3>
@@ -1826,7 +1949,7 @@
         )}
       {/each}
       {#if menu.id === 'image'}
-        {@render row(t('removeBackground'), '', () => void removeBackground(), busy, 'data-pe-remove-background')}
+        {@render row(`${t('removeBackground')}…`, '', () => void removeBackground(), busy, 'data-pe-remove-background')}
       {/if}
       {#if menu.id === 'adjustment'}
         {#each adjustments as adjustment (adjustment.id)}
@@ -1874,6 +1997,26 @@
     border-bottom: 1px solid var(--border);
     background: var(--surface-subtle);
   }
+  /* on a narrow window the bar scrolls sideways: the menus stick to its end edge so they stay
+     in sight, and a pending Cancel and Apply stick there over them until it is applied */
+  .pe-options-end {
+    position: sticky;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-inline-start: 8px;
+    background: var(--surface-subtle);
+  }
+  .pe-options :global(.pe-pending) {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface-subtle);
+  }
   .pe-options > :global(*) {
     flex: none;
   }
@@ -1896,11 +2039,25 @@
     gap: 6px;
     white-space: nowrap;
   }
+  /* hit sizes (usability review, 2026-11-13): a check box's whole row takes the click, selects
+     and number fields as high as the buttons, sliders 24 px */
+  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup) label:has(input[type='checkbox'])) {
+    min-height: 28px;
+    cursor: pointer;
+  }
+  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup) select) {
+    box-sizing: border-box;
+    height: 28px;
+    cursor: pointer;
+  }
   .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel) input[type='range']) {
     width: 96px;
+    height: 24px;
   }
   .pe-root :global(.pe-number) {
+    box-sizing: border-box;
     width: 4.5em;
+    height: 28px;
   }
   .pe-root :global(.pe-num) {
     min-width: 2.5em;
@@ -1950,15 +2107,24 @@
     min-height: 0;
     display: flex;
   }
+  /* the tools run down and wrap into a second column when the window is short: in a vertical
+     writing mode the wrapped lines widen the rail, which a column-wrap flexbox does not */
   .pe-rail {
     flex: none;
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    writing-mode: vertical-lr;
+    /* top to bottom in a right-to-left interface too */
+    direction: ltr;
     gap: 2px;
     padding: 6px;
-    overflow-y: auto;
+    overflow: hidden;
     border-inline-end: 1px solid var(--border);
     background: var(--surface-subtle);
+  }
+  .pe-rail > * {
+    writing-mode: horizontal-tb;
   }
   .pe-group {
     position: relative;
@@ -1979,8 +2145,8 @@
     inset-inline-end: 0;
     bottom: 0;
     min-width: 0;
-    width: 12px;
-    height: 12px;
+    width: 16px;
+    height: 16px;
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -2000,18 +2166,18 @@
     background: none;
     color: var(--color-text-primary);
   }
-  /* foreground over background, swap and reset */
+  /* foreground over background, and under them reset and swap */
   .pe-colors {
     position: relative;
     flex: none;
     width: 36px;
-    height: 44px;
+    height: 58px;
     margin-top: 8px;
   }
   .pe-swatch {
     position: absolute;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     border: 1px solid var(--border-strong);
     border-radius: 3px;
     cursor: pointer;
@@ -2025,27 +2191,26 @@
     cursor: pointer;
   }
   .pe-swatch-fg {
-    top: 4px;
-    inset-inline-start: 2px;
+    top: 0;
+    inset-inline-start: 0;
   }
   .pe-swatch-bg {
-    top: 16px;
-    inset-inline-start: 14px;
+    top: 12px;
+    inset-inline-start: 12px;
   }
   .pe-rail .pe-swap,
   .pe-rail .pe-reset {
     position: absolute;
+    bottom: 0;
     min-width: 0;
-    width: 14px;
-    height: 14px;
+    width: 20px;
+    height: 20px;
     padding: 0;
   }
   .pe-rail .pe-swap {
-    top: 0;
     inset-inline-end: 0;
   }
   .pe-rail .pe-reset {
-    bottom: 0;
     inset-inline-start: 0;
   }
   .pe-popup {
@@ -2095,6 +2260,8 @@
   canvas {
     display: block;
     touch-action: none;
+    /* focusable (tabindex -1) so a linked tab takes the keys at once; the focus shows no ring */
+    outline: none;
   }
   .pe-text {
     position: absolute;
@@ -2119,6 +2286,15 @@
     border-radius: var(--radius-8, 8px);
     background: var(--surface);
     box-shadow: var(--shadow-menu);
+  }
+  .pe-dialog-centred {
+    top: 50%;
+    left: 50%;
+    inset-inline-end: auto;
+    transform: translate(-50%, -50%);
+  }
+  .pe-notice[hidden] {
+    display: none;
   }
   .pe-notice {
     position: absolute;
@@ -2191,6 +2367,38 @@
   @media (max-width: 640px) {
     .pe-layers {
       display: none;
+    }
+  }
+  /* a touch screen: buttons, rows, fields and sliders 44 px (usability review, 2026-11-13) */
+  @media (pointer: coarse) {
+    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status, .pe-popup) button) {
+      min-width: 44px;
+      height: 44px;
+    }
+    .pe-rail .pe-group > button:first-child {
+      width: 44px;
+      height: 44px;
+    }
+    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup) select) {
+      height: 44px;
+    }
+    .pe-root :global(.pe-number) {
+      height: 44px;
+    }
+    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel) input[type='range']) {
+      height: 44px;
+    }
+    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup) label:has(input[type='checkbox'])) {
+      min-height: 44px;
+    }
+    .pe-popup button {
+      height: 44px;
+    }
+    .pe-options {
+      height: 56px;
+    }
+    .pe-colors {
+      width: 44px;
     }
   }
 </style>

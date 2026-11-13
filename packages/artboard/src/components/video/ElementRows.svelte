@@ -7,7 +7,7 @@
   import { retimeStep, setElementTimes, splitMedia, trimMedia } from '../../video/ops'
   import { sourceSpan } from '../../video/media-clip'
   import { snapBar, snapTime } from '../../video/retime'
-  import { sceneEdges, type EffectSegment, type ElementRow } from '../../video/rows'
+  import { sceneEdges, segmentSpan, type EffectSegment, type ElementRow } from '../../video/rows'
   import Icon from '../ui/Icon.svelte'
   import { drag } from './drag'
   import { iconOf, labelOf } from '../panels/elementLabel'
@@ -67,7 +67,8 @@
     setElementTimes(moved.map((r) => ({ id: r.id, time: timeOf(r.start + by, r.end + by) })))
   }
 
-  function onBarDown(e: PointerEvent, row: ElementRow) {
+  /** drag the bar (or the selected bars); `onClick`: a press that did not move */
+  function onBarDown(e: PointerEvent, row: ElementRow, onClick?: () => void) {
     if (e.button !== 0) return
     pick(e, row.id)
     const moved = movedRows(row).map((r) => ({ id: r.id, start: r.start, end: r.end }))
@@ -87,6 +88,9 @@
           tolerance: msOf(6),
         })
         shift(moved, at - own.start)
+      },
+      end: (dragged) => {
+        if (!dragged) onClick?.()
       },
     })
   }
@@ -138,13 +142,11 @@
     editor.activePanel = 'animate'
   }
 
-  function onSegmentDown(e: PointerEvent, s: EffectSegment, edge: boolean) {
+  function onSegmentDown(e: PointerEvent, row: ElementRow, s: EffectSegment, edge: boolean) {
     e.stopPropagation()
     if (e.button !== 0) return
-    if (!s.retimable) {
-      drag(e, { edits: false, move: () => {}, end: () => openEffect(s) })
-      return
-    }
+    // a loop is not retimed: a drag on it moves the bar it covers, a click opens it
+    if (!s.retimable) return onBarDown(e, row, () => openEffect(s))
     const length = s.end - s.start
     drag(e, {
       move: (dx) => {
@@ -211,7 +213,7 @@
 
 {#each rows as row (row.id)}
   {@const on = selected.has(row.id)}
-  <div class="flex h-[30px]" data-element-row={row.id}>
+  <div class="row flex" data-element-row={row.id}>
     <button
       type="button"
       class="name sticky left-0 z-[3] flex shrink-0 items-center gap-1.5 border-r border-b border-ink-100 px-2 text-left text-xs {on
@@ -258,11 +260,16 @@
           <ClipThumbs el={row.el} width={px(row.end - row.start)} length={row.end - row.start} />
         {/if}
         {#each row.segments as s (segKey(s))}
-          {@const left = px(s.start - row.start)}
+          <!-- within the bar: a loop or a long effect does not stick out of it -->
+          {@const span = segmentSpan(s, row)}
+          {@const width = Math.max(12, px(span.to - span.from))}
           <div
-            class="seg absolute top-[3px] bottom-[3px] rounded-sm {s.kind}"
-            style:left="{left}px"
-            style:width="{Math.max(4, px(Math.min(s.end, scene) - s.start))}px"
+            class="seg absolute top-0 bottom-0 rounded-sm {s.kind}"
+            style:left="{Math.max(
+              0,
+              Math.min(px(span.from - row.start), px(row.end - row.start) - width),
+            )}px"
+            style:width="{width}px"
             role="button"
             tabindex="0"
             title="{t(KIND_LABEL[s.kind])}: {s.effect}"
@@ -272,27 +279,27 @@
               start: (s.start / 1000).toFixed(1),
             })}
             data-segment={segKey(s)}
-            onpointerdown={(e) => onSegmentDown(e, s, false)}
+            onpointerdown={(e) => onSegmentDown(e, row, s, false)}
             onkeydown={(e) => onSegmentKey(e, s)}
           >
             {#if s.retimable}
               <div
-                class="edge absolute top-0 right-0 bottom-0 w-1.5"
+                class="edge absolute top-0 right-0 bottom-0"
                 data-segment-edge
                 aria-hidden="true"
-                onpointerdown={(e) => onSegmentDown(e, s, true)}
+                onpointerdown={(e) => onSegmentDown(e, row, s, true)}
               ></div>
             {/if}
           </div>
         {/each}
         <div
-          class="edge absolute top-0 bottom-0 left-0 w-1.5"
+          class="edge absolute top-0 bottom-0"
           data-trim="start"
           aria-hidden="true"
           onpointerdown={(e) => onTrimDown(e, row, 'start')}
         ></div>
         <div
-          class="edge absolute top-0 right-0 bottom-0 w-1.5"
+          class="edge absolute top-0 bottom-0"
           data-trim="end"
           aria-hidden="true"
           onpointerdown={(e) => onTrimDown(e, row, 'end')}
@@ -315,6 +322,10 @@
 {/if}
 
 <style>
+  /* a 24 px bar in a 32 px row (docs/spec/video.md, 3, hit areas) */
+  .row {
+    height: 32px;
+  }
   .name {
     cursor: pointer;
   }
@@ -369,6 +380,20 @@
   .edge {
     cursor: ew-resize;
     touch-action: none;
+  }
+  /* trim edges 10 px, reaching 4 px past the bar; an effect's duration edge 8 px */
+  [data-trim] {
+    z-index: 1;
+    width: 10px;
+  }
+  [data-trim='start'] {
+    left: -4px;
+  }
+  [data-trim='end'] {
+    right: -4px;
+  }
+  [data-segment-edge] {
+    width: 8px;
   }
   .edge:hover {
     background: color-mix(in srgb, var(--color-brand-500) 45%, transparent);

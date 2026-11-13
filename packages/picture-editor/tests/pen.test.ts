@@ -148,6 +148,10 @@ describe('pen', () => {
     // Backspace removes the last point
     expect(tool.key!(key('Backspace'))).toBe(true)
     expect(tool.state.path!.anchors).toHaveLength(2)
+    // Ctrl/⌘+Z too, while the path is drawn (usability review, 2026-11-13)
+    click(tool, 30, 20)
+    expect(tool.key!(key('z', { ctrlKey: true }))).toBe(true)
+    expect(tool.state.path!.anchors).toHaveLength(2)
     // a smooth point, then Alt-drag on its out handle moves that handle alone
     drag(tool, [30, 25], [35, 25])
     const smooth = tool.state.path!.anchors[2]!

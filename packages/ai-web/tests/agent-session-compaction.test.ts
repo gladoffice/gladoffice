@@ -37,7 +37,7 @@ it('a long conversation is summarized by the model at a Send, not cut', async ()
   expect(JSON.stringify(summary!.messages)).toContain('Fact 0: remember me.')
   // the next turn starts from the summary and keeps the recent turns verbatim
   const user = turn!.messages.filter((m) => m.role === 'user').map((m) => String(m.content))
-  expect(user[0]).toContain('[Summary of earlier conversation (auto-compacted)]')
+  expect(user[0]).toContain('[Summary of earlier conversation (auto-compacted)')
   expect(user[0]).toContain('The user listed facts 0 to 20.')
   expect(user.at(-1)).toContain('What was fact 0?')
   expect(user.some((text) => text.includes('Fact 20: remember me.'))).toBe(true)

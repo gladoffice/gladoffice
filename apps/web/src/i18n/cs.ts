@@ -124,6 +124,8 @@ export default {
   saveFormatNoticeLossyPicture: 'V tomto formátu se ztratí část kvality obrázku.',
   saveFormatNoticeLossySound: 'V tomto formátu se ztratí část kvality zvuku.',
   saveFormatNoticeLossyVideo: 'V tomto formátu se ztratí část kvality obrazu a zvuku.',
+  saveFormatNoticeLossyModel:
+    'Zachovají se jen tvary. Materiály, světla, kamery, posuvníky a animace se ztratí.',
   saveFormat_docx: 'Dokument Wordu (.docx)',
   saveFormat_docm: 'Dokument Wordu s podporou maker (.docm)',
   saveFormat_dotx: 'Šablona Wordu (.dotx)',
@@ -189,14 +191,15 @@ export default {
   editorLoadFailed:
     'Editor se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu. Editor musí být jednou načten online, než ho lze otevřít offline.',
   couldNotOpenTitle: 'Nelze otevřít {name}',
+  browserCannotOpenTitle: 'Tento prohlížeč nemůže otevřít {name}',
   tryAgain: 'Zkusit znovu',
-  copyErrorDetails: 'Kopírovat podrobnosti chyby',
+  copyErrorDetails: 'Nahlásit na GitHubu',
   errorReportWhere: 'Zkopírované podrobnosti poslat na',
   githubIssues: 'Hlášení na GitHubu',
   errorDetailsCopied:
-    'Podrobnosti chyby zkopírovány. Vložte je do nového hlášení na GitHubu nebo do e-mailu na {email}.',
+    'Na nové kartě se otevřelo hlášení na GitHubu s podrobnostmi chyby: popište, co jste dělali, a odešlete ho. Podrobnosti se také zkopírovaly pro e-mail na {email}.',
   errorDetailsCopyFailed:
-    'Podrobnosti chyby se nepodařilo zkopírovat. Nahlaste problém na GitHubu nebo na {email}.',
+    'Na nové kartě se otevřelo hlášení na GitHubu s podrobnostmi chyby: popište, co jste dělali, a odešlete ho. Podrobnosti se nepodařilo zkopírovat pro e-mail na {email}.',
   openIssues: 'Otevřít hlášení na GitHubu',
   crashTitle: 'Tato část GladOffice přestala fungovat',
   crashBody:
@@ -209,6 +212,8 @@ export default {
     'Místní obnovení „{name}“ selhalo: {error}. Uložte si kopii, abyste o práci nepřišli.',
   downloadStartedFor:
     'Stahování „{name}“ bylo zahájeno. Zkontrolujte stažené soubory v prohlížeči, zda se soubor uložil.',
+  pickerFailedDownload:
+    'Dialog pro uložení v prohlížeči se neotevřel, proto se místo toho stahuje „{name}“. Zkontrolujte stažené soubory v prohlížeči.',
   savedName: '„{name}“ uloženo.',
   downloadedButNoRecovery:
     'Stahování začalo, ale kopii pro obnovení v prohlížeči se nepodařilo aktualizovat: {error}',
@@ -295,7 +300,9 @@ export default {
   openMusicLibrary: 'Otevřít hudební knihovnu',
   close: 'Zavřít',
   importStripLabel: 'O tomto souboru PowerPoint',
+  importStripLabelFrom: 'O tomto souboru {format}',
   importImported: 'Importováno z PowerPointu. Některé prvky vypadají trochu jinak.',
+  importImportedFrom: 'Importováno z formátu {format}. Některé prvky vypadají trochu jinak.',
   importDetails: 'Podrobnosti',
   importHideDetails: 'Skrýt podrobnosti',
   editorChoiceLabel: 'Editor pro tento soubor',
@@ -309,6 +316,7 @@ export default {
   delimitedEditTable: 'Upravit jako tabulku',
   delimitedEditText: 'Upravit jako text',
   importSlideList: 'Snímky {list}',
+  importPageList: 'Stránky {list}',
   importText: 'Rozvržení a formátování textu',
   importShapes: 'Tvary, výplně a efekty',
   importLines: 'Čáry a spojnice',

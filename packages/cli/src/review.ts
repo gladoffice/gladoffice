@@ -7,15 +7,16 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { factCheck, reviewMeasures } from '../../artboard/src/agent/design-review'
 import { flagString, type ParsedArgs } from './args'
-import { absolutePath, assertAllowed, type PathContext } from './fs'
+import { absolutePath, isAllowed, type PathContext } from './fs'
 
 /** `--brief`: the path of a text file, or else the text itself. */
 function briefOf(args: ParsedArgs, ctx: PathContext): string | undefined {
   const value = flagString(args, 'brief')
   if (value === undefined || value.includes('\n') || value.length > 1024) return value
   const path = absolutePath(value, ctx)
-  if (!existsSync(path) || !statSync(path).isFile()) return value
-  return readFileSync(assertAllowed(path, ctx.env, 'read'), 'utf8')
+  // a path outside the roots is not probed: it stays text, like a name that is no file
+  if (!isAllowed(path, ctx.env) || !existsSync(path) || !statSync(path).isFile()) return value
+  return readFileSync(path, 'utf8')
 }
 
 /** The facts and measures of `pages` (each page's text) against `--brief`; nothing without one. */

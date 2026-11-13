@@ -601,15 +601,26 @@ export function folderHtmlFiles(
       link.href = href
       doc.head.appendChild(link)
     }
+    // each inline script becomes a marker and then, as text, a reference to js/site.js:
+    // a script element's src and text are Trusted Types sinks even in this inert page
+    // (the marker carries a random part, so no text from the document can stand for one)
+    const refs: string[] = []
+    const mark = `glad-script-${crypto.randomUUID()}-`
     for (const script of doc.querySelectorAll('script:not([src])')) {
       const text = script.textContent ?? ''
       let index = scripts.indexOf(text)
       if (index < 0) index = scripts.push(text) - 1
-      script.textContent = ''
-      script.setAttribute('src', 'js/site.js')
-      script.setAttribute('data-script', String(index))
+      const attrs = [...script.attributes]
+        .map((a) => ` ${a.name}="${a.value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`)
+        .join('')
+      script.replaceWith(doc.createComment(`${mark}${refs.length}`))
+      refs.push(`<script${attrs} src="js/site.js" data-script="${index}"></script>`)
     }
-    files.set(path, `<!doctype html>\n${doc.documentElement.outerHTML}`)
+    const html = doc.documentElement.outerHTML.replace(
+      new RegExp(`<!--${mark}(\\d+)-->`, 'g'),
+      (_, i: string) => refs[Number(i)]!,
+    )
+    files.set(path, `<!doctype html>\n${html}`)
   }
   files.set('css/site.css', [...common].join('\n'))
   files.set(

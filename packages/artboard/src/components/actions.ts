@@ -12,6 +12,7 @@ import { pickPicture } from './picture'
 import { designScaleOf, pageHeight } from '../utils/pages'
 import { ui } from './uiState.svelte'
 import { preview } from './responsive/preview.svelte'
+import { isVideo, videoFull } from '../video/model'
 
 /**
  * User-level actions shared by the toolbar, keyboard shortcuts, the context
@@ -114,8 +115,9 @@ export function resetDesignAction() {
 
 export function deletePageWithUndo(index: number) {
   if (editor.doc.pages.length <= 1) return
+  const scene = isVideo(editor.doc)
   editor.deletePage(index)
-  toast(t('Page deleted'), {
+  toast(scene ? t('Scene deleted') : t('Page deleted'), {
     action: { label: t('Undo'), onClick: () => editor.undo() },
   })
 }
@@ -181,4 +183,17 @@ export function fitCanvas(mode: FitMode): void {
 export function startShow(from: 'beginning' | 'current'): void {
   if (from === 'beginning') editor.setPageIndex(0)
   ui.presenting = true
+}
+
+/**
+ * Add a page after `after`; in a video, a scene, unless the video is already 30 minutes
+ * long (docs/spec/video.md, 3), which a plain toast says. False when nothing was added.
+ */
+export function addScene(after = editor.pageIndex): boolean {
+  if (videoFull(editor.doc)) {
+    toast(t('A video is at most 30 minutes long.'))
+    return false
+  }
+  editor.addPage(after)
+  return true
 }

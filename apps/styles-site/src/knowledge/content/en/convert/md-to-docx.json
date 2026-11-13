@@ -108,39 +108,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Are LaTeX formulas converted to Word equations?",
-      "a": "Yes. Inline and display formulas become Word equations you can edit in Word. A formula outside the supported LaTeX keeps its source text.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Export as Word"
-      ]
-    },
-    {
-      "q": "Do Mermaid diagrams work?",
-      "a": "Yes. Mermaid and WaveDrom code blocks become centred images, as sharp vector graphics with a PNG fallback for older Word versions.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Export as Word"
-      ]
-    },
-    {
-      "q": "Why are some images missing?",
-      "a": "Images linked by a web address or a file path are not loaded, so they become their alt text. Images stored in the Markdown as data URLs are embedded.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Export as Word"
-      ]
-    },
-    {
-      "q": "Can I convert the Word file back to Markdown?",
-      "a": "Yes; see [DOCX to Markdown](convert/docx-to-md).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_md"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/docx-to-md",
     "convert/html-to-docx",

@@ -122,6 +122,8 @@ export default {
   saveFormatNoticeLossyPicture: 'इस फ़ॉर्मेट में इमेज की कुछ गुणवत्ता खो जाती है।',
   saveFormatNoticeLossySound: 'इस फ़ॉर्मेट में ऑडियो की कुछ गुणवत्ता खो जाती है।',
   saveFormatNoticeLossyVideo: 'इस फ़ॉर्मेट में इमेज और ऑडियो की कुछ गुणवत्ता खो जाती है।',
+  saveFormatNoticeLossyModel:
+    'केवल आकार रखे जाते हैं। मटीरियल, लाइट, कैमरे, स्लाइडर और एनिमेशन खो जाते हैं।',
   saveFormat_docx: 'Word दस्तावेज़ (.docx)',
   saveFormat_docm: 'Word मैक्रो-सक्षम दस्तावेज़ (.docm)',
   saveFormat_dotx: 'Word टेम्पलेट (.dotx)',
@@ -187,13 +189,15 @@ export default {
   editorLoadFailed:
     'एडिटर लोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें। ऑफ़लाइन खोलने से पहले एडिटर को एक बार ऑनलाइन लोड करना ज़रूरी है।',
   couldNotOpenTitle: '{name} नहीं खुल सका',
+  browserCannotOpenTitle: '{name} इस ब्राउज़र में नहीं खुल सकता',
   tryAgain: 'फिर कोशिश करें',
-  copyErrorDetails: 'त्रुटि का विवरण कॉपी करें',
+  copyErrorDetails: 'GitHub पर रिपोर्ट करें',
   errorReportWhere: 'कॉपी किया गया विवरण यहाँ भेजें',
   githubIssues: 'GitHub समस्याएँ',
   errorDetailsCopied:
-    'त्रुटि का विवरण कॉपी हो गया। इसे नई GitHub समस्या या {email} पर भेजे जाने वाले ईमेल में पेस्ट करें।',
-  errorDetailsCopyFailed: 'त्रुटि का विवरण कॉपी नहीं हो सका। GitHub पर या {email} पर समस्या बताएँ।',
+    'त्रुटि के विवरण वाली GitHub समस्या एक नए टैब में खुल गई है: बताएँ कि आपने क्या किया, फिर उसे सबमिट करें। विवरण {email} पर ईमेल के लिए भी कॉपी हो गया है।',
+  errorDetailsCopyFailed:
+    'त्रुटि के विवरण वाली GitHub समस्या एक नए टैब में खुल गई है: बताएँ कि आपने क्या किया, फिर उसे सबमिट करें। {email} पर ईमेल के लिए विवरण कॉपी नहीं हो सका।',
   openIssues: 'GitHub समस्याएँ खोलें',
   crashTitle: 'GladOffice के इस हिस्से ने काम करना बंद कर दिया',
   crashBody: 'आपकी खुली फ़ाइलें सुरक्षित हैं। फिर से कोशिश करें या दोबारा होने पर पेज रीलोड करें।',
@@ -205,6 +209,8 @@ export default {
     '“{name}” की लोकल रिकवरी विफल रही: {error}। अपना काम बचाने के लिए एक कॉपी सहेजें।',
   downloadStartedFor:
     '“{name}” का डाउनलोड शुरू हुआ। फ़ाइल रखने के लिए अपने ब्राउज़र के डाउनलोड देखें।',
+  pickerFailedDownload:
+    'ब्राउज़र का सहेजें डायलॉग नहीं खुला, इसलिए “{name}” को इसके बजाय डाउनलोड किया जा रहा है। अपने ब्राउज़र के डाउनलोड देखें।',
   savedName: '“{name}” सहेजा गया।',
   downloadedButNoRecovery:
     'डाउनलोड शुरू हो गया, लेकिन ब्राउज़र की रिकवरी कॉपी अपडेट नहीं हो सकी: {error}',
@@ -290,7 +296,9 @@ export default {
   openMusicLibrary: 'संगीत लाइब्रेरी खोलें',
   close: 'बंद करें',
   importStripLabel: 'इस PowerPoint फ़ाइल के बारे में',
+  importStripLabelFrom: 'इस {format} फ़ाइल के बारे में',
   importImported: 'PowerPoint से इंपोर्ट किया गया। कुछ चीज़ें थोड़ी अलग दिख सकती हैं।',
+  importImportedFrom: '{format} से इंपोर्ट किया गया। कुछ चीज़ें थोड़ी अलग दिख सकती हैं।',
   importDetails: 'विवरण',
   importHideDetails: 'विवरण छिपाएँ',
   editorChoiceLabel: 'इस फ़ाइल का संपादक',
@@ -304,6 +312,7 @@ export default {
   delimitedEditTable: 'स्प्रेडशीट के रूप में संपादित करें',
   delimitedEditText: 'टेक्स्ट के रूप में संपादित करें',
   importSlideList: 'स्लाइड {list}',
+  importPageList: 'पेज {list}',
   importText: 'टेक्स्ट लेआउट और फ़ॉर्मैटिंग',
   importShapes: 'आकृतियाँ, भराव और प्रभाव',
   importLines: 'रेखाएँ और कनेक्टर',

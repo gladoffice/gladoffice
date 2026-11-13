@@ -111,15 +111,14 @@
       ]
     }
   ],
+  "related": [
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "convert/obj-to-stl",
+    "formats/obj",
+    "formats/glb"
+  ],
   "faq": [
-    {
-      "q": "Why is my GLB white?",
-      "a": "The colours of an OBJ are in its `.mtl` file, which the 3D Model app does not read. Each part gets a plain white material that keeps the material's name.",
-      "src": [
-        "packages/viewer-model/src/load.ts mtllib",
-        "node_modules/three/examples/jsm/loaders/OBJLoader.js MeshPhongMaterial, material.name"
-      ]
-    },
     {
       "q": "Are the parts of my OBJ kept separate?",
       "a": "Yes. Each object of the OBJ becomes its own mesh in the GLB, under its name, and its material groups stay separate parts of that mesh.",
@@ -127,35 +126,6 @@
         "node_modules/three/examples/jsm/loaders/OBJLoader.js mesh.name, addGroup",
         "node_modules/three/examples/jsm/exporters/GLTFExporter.js processMesh primitives"
       ]
-    },
-    {
-      "q": "Can I open the OBJ's textures in the viewer?",
-      "a": "No. The app never opens a second file, so images named by the `.mtl` file are not shown or packed into the GLB.",
-      "src": [
-        "docs/spec/viewers.md › 3D model",
-        "packages/viewer-model/src/load.ts mtllib"
-      ]
-    },
-    {
-      "q": "Will the GLB work in a web page or AR?",
-      "a": "Yes, GLB is the format web 3D viewers and AR apps load. Check the scale there: the OBJ's numbers are read as metres.",
-      "src": [
-        "general: glTF 2.0 and GLB, Khronos Group",
-        "packages/viewer-model/src/save.ts saveModel (no scaling)"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
-  ],
-  "related": [
-    "convert/stl-to-glb",
-    "convert/glb-to-obj",
-    "convert/obj-to-stl",
-    "formats/obj",
-    "formats/glb"
   ]
 }

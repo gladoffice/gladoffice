@@ -99,8 +99,9 @@ export const makeBook = async file => {
     else {
         const { isMOBI, MOBI } = await import('./mobi.js')
         if (await isMOBI(file)) {
-            const fflate = await import('./vendor/fflate.js')
-            book = await new MOBI({ unzlib: fflate.unzlibSync }).open(file)
+            // GladOffice: font records inflate with a cap (../../unzlib.ts)
+            const { unzlibCapped } = await import('../../unzlib')
+            book = await new MOBI({ unzlib: unzlibCapped }).open(file)
         }
         else if (isFB2(file)) {
             const { makeFB2 } = await import('./fb2.js')

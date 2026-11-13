@@ -2514,7 +2514,7 @@ export default {
   'Replaced an image': 'Đã thay một ảnh',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Nhấp vào chủ thể trong ảnh, hoặc di chuyển điểm bằng các phím mũi tên rồi nhấn Enter',
-  'Copy error details': 'Sao chép chi tiết lỗi',
+  'Copy error details': 'Báo lỗi trên GitHub',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'Không thể mở tệp: một phần của tệp vượt quá {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
@@ -2600,6 +2600,27 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Một video chứa tối đa 64 đoạn âm thanh.',
   'Add scene': 'Thêm cảnh',
+  'Zoom timeline in': 'Phóng to dòng thời gian',
+  'Zoom timeline out': 'Thu nhỏ dòng thời gian',
+  'Export cancelled': 'Đã hủy xuất',
+  'Show scenes': 'Hiện các cảnh',
+  'Hide scenes': 'Ẩn các cảnh',
+  'Scene {n} / {total}': 'Cảnh {n} / {total}',
+  'Scene deleted': 'Đã xóa cảnh',
+  'Auto-animate this scene': 'Tự động tạo hiệu ứng cho cảnh này',
+  'Auto-animate all scenes': 'Tự động tạo hiệu ứng cho tất cả cảnh',
+  'In this scene': 'Trong cảnh này',
+  'Preview scene': 'Xem trước cảnh',
+  'Scene transition': 'Chuyển cảnh',
+  'Apply to all scenes': 'Áp dụng cho tất cả các cảnh',
+  'Current scene': 'Cảnh hiện tại',
+  'Resize video': 'Đổi kích thước video',
+  'Export video': 'Xuất video',
+  'Duplicate scene': 'Nhân bản cảnh',
+  'Delete scene': 'Xóa cảnh',
+  'Scene {n}': 'Cảnh {n}',
+  'Your scene is empty': 'Cảnh của bạn đang trống',
+  'A video is at most 30 minutes long.': 'Video dài tối đa 30 phút.',
   'Add to {lane}': 'Thêm vào {lane}',
   'An audio clip can be at most 50 MB.': 'Một đoạn âm thanh có dung lượng tối đa 50 MB.',
   'Back to start': 'Về đầu',
@@ -2647,7 +2668,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     'Thay phụ đề của video này bằng phụ đề trong {name}?',
   'Subtitle file (.srt)': 'Tệp phụ đề (.srt)',
-  'Text colour': 'Màu văn bản',
   'There is no room for a caption at the playhead.': 'Không còn chỗ cho phụ đề tại đầu phát.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {Đã nhập # phụ đề}}',

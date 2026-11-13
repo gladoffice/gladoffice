@@ -26,7 +26,7 @@ import { applyLayout, layoutElements, layoutsOf, resetPage } from '../layouts/la
 import { uid } from '../utils/id'
 import { clamp } from '../utils/geometry'
 import type { SnapLine } from '../utils/snapping'
-import { clonePageWithNewIds, resizePageContent } from '../utils/resize'
+import { clonePageWithNewIds, resizeDocument, resizePageContent } from '../utils/resize'
 import { copiedSlides, copySlides, type CopiedSlides } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
@@ -123,6 +123,8 @@ function sameTree(a: unknown, b: unknown): boolean {
 }
 
 export const FIT_MARGIN = 56
+/** a video's frame: the preview stage's margin, so the frame keeps its size on Play (video.md, 3) */
+export const VIDEO_FIT_MARGIN = 24
 /** the zoom range of the buttons, the slider, the wheel and the shortcuts (a fit may go below) */
 /** how a fit fills the canvas (`editor.fit`) */
 export type FitMode = 'auto' | 'page' | 'width'
@@ -400,14 +402,7 @@ class EditorStore {
   }
 
   resizeDoc(width: number, height: number, scaleContent: boolean) {
-    this.#mutate((d) => {
-      const from = { width: d.width, height: d.height }
-      d.width = width
-      d.height = height
-      if (!scaleContent) return
-      // layout-aware: uniform scale + edge anchoring, never stretched
-      for (const p of d.pages) resizePageContent(p, from, { width, height })
-    })
+    this.#mutate((d) => resizeDocument(d, width, height, scaleContent))
   }
 
   markSaved() {
@@ -1404,21 +1399,20 @@ class EditorStore {
     const { width: vw, height: vh } = this.viewportSize
     if (!vw || !vh) return
     const { width, height } = shown
-    // a video's frame above its timeline always shows whole (docs/spec/video.md, 3)
+    // a video's frame above its timeline always shows whole, as large as the preview
+    // stage draws it (docs/spec/video.md, 3)
+    const video = isVideo(this.doc)
+    const m = video ? VIDEO_FIT_MARGIN : FIT_MARGIN
     const long =
       mode === 'width' ||
-      (mode === 'auto' &&
-        !isVideo(this.doc) &&
-        height / width > ((vh - FIT_MARGIN * 2) / (vw - FIT_MARGIN * 2)) * 1.6)
+      (mode === 'auto' && !video && height / width > ((vh - m * 2) / (vw - m * 2)) * 1.6)
     const z = clamp(
-      long
-        ? (vw - FIT_MARGIN * 2) / width
-        : Math.min((vw - FIT_MARGIN * 2) / width, (vh - FIT_MARGIN * 2) / height),
+      long ? (vw - m * 2) / width : Math.min((vw - m * 2) / width, (vh - m * 2) / height),
       0.05,
       2,
     )
     this.zoom = z
-    this.pan = { x: (vw - width * z) / 2, y: long ? FIT_MARGIN : (vh - height * z) / 2 }
+    this.pan = { x: (vw - width * z) / 2, y: long ? m : (vh - height * z) / 2 }
     this.#fitted = { zoom: z, ...this.pan, mode }
   }
 

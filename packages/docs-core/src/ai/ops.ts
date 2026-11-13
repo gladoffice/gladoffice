@@ -8,6 +8,7 @@ import { isEastAsianFontName } from '../font-list'
 import { t } from '../i18n/locale'
 import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import { styleOpDefs, type AiStyleAccess } from './style-ops'
+import { headingStyleIdFor } from './heading-style'
 import { fieldOpDefs } from './field-ops'
 import { tableOpDefs } from './table-ops'
 import { model3dOpDefs } from './model3d-op-catalog'
@@ -126,6 +127,8 @@ export interface ExecuteOutcome {
   error?: string
   /** one line per op, in order (always on success, alone on dryRun) */
   plan?: string[]
+  /** for the model only (English): per targeted op, the top-level blocks it changed */
+  blockReport?: string
 }
 
 // ---- registry ----
@@ -781,8 +784,10 @@ function runSetHeadingLevel(op: Op, env: RunEnv): OpResult {
     if (level === 0 && b.node.type.name === 'docParagraph') continue
     if (level > 0 && isHeading && Number(b.node.attrs.level) === level) continue
     const type = level === 0 ? schema.nodes.docParagraph : schema.nodes.docHeading
-    // styleId is tied to the old block role; generate.ts picks heading styles by level
-    const attrs: Record<string, unknown> = { ...b.node.attrs, styleId: null }
+    // styleId is tied to the old block role: a heading takes the document's style for
+    // its new level (the one the save writes), a body paragraph none
+    const styleId = level > 0 ? headingStyleIdFor(env.editor, level) : null
+    const attrs: Record<string, unknown> = { ...b.node.attrs, styleId }
     if (level > 0) attrs.level = level
     tr.setNodeMarkup(b.pos, type, changedAttrs(ctx, attrs))
     changed++
@@ -1742,6 +1747,46 @@ function receipt(
   return t(formatting ? 'aiCmdFormatted' : 'aiCmdEdited', { count })
 }
 
+/** Blocks one changed-block line names before "and N more". */
+const REPORT_BLOCKS = 12
+const REPORT_TEXT_CHARS = 30
+
+/** a top-level block for the model: its kind and the start of its text */
+function describeBlock(node: PmDocNode): string {
+  const name = node.type.name
+  let kind: string
+  if (name === 'docHeading') kind = `heading ${Number(node.attrs.level) || 1}`
+  else if (name === 'docListItem') kind = 'list item'
+  else if (name === 'docTable') kind = 'table'
+  else if (name === 'docProtected')
+    kind = String(node.attrs.label || node.attrs.blockType || 'protected')
+  else {
+    const style = node.attrs.styleId as string | null
+    kind = style && style !== 'Normal' ? `paragraph, style ${style}` : 'paragraph'
+  }
+  const text = blockText(node).replace(/\s+/g, ' ').trim()
+  if (!text || name === 'docTable') return kind
+  const clipped = text.length > REPORT_TEXT_CHARS ? `${text.slice(0, REPORT_TEXT_CHARS)}…` : text
+  return `${kind} "${clipped}"`
+}
+
+/**
+ * The top-level blocks an op changed, for the model (docs/spec/docs-shared-agent.md,
+ * Edits by block index): so a miscounted blockIndexes list shows. Empty when nothing
+ * changed or the op added or removed blocks (indexes no longer line up).
+ */
+function changedBlocksLine(before: PmDocNode, after: PmDocNode): string {
+  if (before === after || before.childCount !== after.childCount) return ''
+  const changed: string[] = []
+  let more = 0
+  after.forEach((node, _offset, index) => {
+    if (node.eq(before.child(index))) return
+    if (changed.length < REPORT_BLOCKS) changed.push(`${index} (${describeBlock(node)})`)
+    else more++
+  })
+  return changed.join(', ') + (more > 0 ? ` and ${more} more` : '')
+}
+
 const failure = (error: string): ExecuteOutcome => ({ ok: false, results: [], summary: '', error })
 
 /**
@@ -1806,6 +1851,7 @@ export function executeOps(editor: Editor, ops: unknown, ctx: OpContext = {}): E
   const schema = editor.schema
   const selection = frozenSelectionRange(editor, ctx.selection) ?? editor.state.selection
   const results: OpResult[] = []
+  const reports: string[] = []
   try {
     for (const [op, def] of planned) {
       // selection positions mapped through the steps applied so far
@@ -1813,7 +1859,12 @@ export function executeOps(editor: Editor, ops: unknown, ctx: OpContext = {}): E
         from: tr.mapping.map(selection.from),
         to: tr.mapping.map(selection.to),
       }
+      const before = tr.doc
       results.push(def.apply(op, { tr, schema, sel, ctx, editor }))
+      if (op.target !== undefined && ctx.source !== 'ui') {
+        const line = changedBlocksLine(before, tr.doc)
+        if (line) reports.push(`op #${ops.indexOf(op)} ${op.op} changed blocks ${line}`)
+      }
     }
   } catch (e) {
     return failure(e instanceof Error ? e.message : String(e))
@@ -1840,7 +1891,14 @@ export function executeOps(editor: Editor, ops: unknown, ctx: OpContext = {}): E
     }
   }
   const summary = summarize(results)
-  return { ok: true, results, summary, receipt: receipt(results, summary, tr.before, tr.doc), plan }
+  return {
+    ok: true,
+    results,
+    summary,
+    receipt: receipt(results, summary, tr.before, tr.doc),
+    plan,
+    ...(reports.length > 0 ? { blockReport: reports.join('\n') } : {}),
+  }
 }
 
 /**

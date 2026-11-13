@@ -30,6 +30,8 @@ const BASE = [
   'file-text', 'palette', 'app-window', 'file-archive', 'notebook-text',
   // page furniture
   'lock-keyhole', 'arrow-right', 'check', 'x', 'minus', 'plus',
+  // the GladOffice intro's cards (components/GladLine.astro)
+  'shield-check', 'download', 'sparkles',
 ]
 
 /** every `glyph` the English content names, with the files that name it */

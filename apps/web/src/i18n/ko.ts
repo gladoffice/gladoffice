@@ -123,6 +123,8 @@ export default {
   saveFormatNoticeLossyPicture: '이 형식에서는 이미지 품질 일부가 손실됩니다.',
   saveFormatNoticeLossySound: '이 형식에서는 음질 일부가 손실됩니다.',
   saveFormatNoticeLossyVideo: '이 형식에서는 화질과 음질 일부가 손실됩니다.',
+  saveFormatNoticeLossyModel:
+    '도형만 유지됩니다. 재질, 조명, 카메라, 슬라이더, 애니메이션은 손실됩니다.',
   saveFormat_docx: 'Word 문서 (.docx)',
   saveFormat_docm: 'Word 매크로 사용 문서 (.docm)',
   saveFormat_dotx: 'Word 서식 파일 (.dotx)',
@@ -188,14 +190,15 @@ export default {
   editorLoadFailed:
     '편집기를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요. 오프라인에서 열려면 먼저 온라인에서 편집기를 한 번 불러와야 합니다.',
   couldNotOpenTitle: '{name}을(를) 열 수 없습니다',
+  browserCannotOpenTitle: '이 브라우저에서는 {name}을(를) 열 수 없습니다',
   tryAgain: '다시 시도',
-  copyErrorDetails: '오류 세부 정보 복사',
+  copyErrorDetails: 'GitHub에 문제 보고',
   errorReportWhere: '복사한 세부 정보를 보낼 곳',
   githubIssues: 'GitHub 이슈',
   errorDetailsCopied:
-    '오류 세부 정보를 복사했습니다. 새 GitHub 이슈나 {email}(으)로 보내는 이메일에 붙여넣으세요.',
+    '오류 세부 정보가 담긴 GitHub 이슈가 새 탭에서 열렸습니다. 어떤 작업을 했는지 적고 제출하세요. 세부 정보는 {email}(으)로 보낼 이메일용으로도 복사했습니다.',
   errorDetailsCopyFailed:
-    '오류 세부 정보를 복사하지 못했습니다. GitHub 이슈나 {email}(으)로 문제를 알려 주세요.',
+    '오류 세부 정보가 담긴 GitHub 이슈가 새 탭에서 열렸습니다. 어떤 작업을 했는지 적고 제출하세요. 세부 정보를 {email}(으)로 보낼 이메일용으로 복사하지 못했습니다.',
   openIssues: 'GitHub 이슈 열기',
   crashTitle: 'GladOffice의 이 부분이 작동을 멈췄습니다',
   crashBody: '열려 있는 파일에는 영향이 없습니다. 다시 시도하고, 재발하면 새로고침하세요.',
@@ -207,6 +210,8 @@ export default {
     '“{name}”의 로컬 복구에 실패했습니다: {error}. 작업을 보존하려면 사본을 저장하세요.',
   downloadStartedFor:
     '“{name}” 다운로드를 시작했습니다. 파일을 보관하려면 브라우저의 다운로드를 확인하세요.',
+  pickerFailedDownload:
+    '브라우저의 저장 대화상자를 열지 못해 “{name}”을(를) 대신 다운로드하고 있습니다. 브라우저의 다운로드를 확인하세요.',
   savedName: '“{name}”을(를) 저장했습니다.',
   downloadedButNoRecovery:
     '다운로드는 시작했지만 브라우저의 복구 사본을 업데이트할 수 없습니다: {error}',
@@ -292,7 +297,9 @@ export default {
   openMusicLibrary: '음악 라이브러리 열기',
   close: '닫기',
   importStripLabel: '이 PowerPoint 파일 정보',
+  importStripLabelFrom: '이 {format} 파일 정보',
   importImported: 'PowerPoint에서 가져왔습니다. 일부 항목이 조금 다르게 보일 수 있습니다.',
+  importImportedFrom: '{format}에서 가져왔습니다. 일부 항목이 조금 다르게 보일 수 있습니다.',
   importDetails: '세부 정보',
   importHideDetails: '세부 정보 숨기기',
   editorChoiceLabel: '이 파일의 편집기',
@@ -306,6 +313,7 @@ export default {
   delimitedEditTable: '스프레드시트로 편집',
   delimitedEditText: '텍스트로 편집',
   importSlideList: '슬라이드 {list}',
+  importPageList: '페이지 {list}',
   importText: '텍스트 레이아웃 및 서식',
   importShapes: '도형, 채우기 및 효과',
   importLines: '선 및 커넥터',

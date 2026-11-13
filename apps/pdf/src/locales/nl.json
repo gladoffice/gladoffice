@@ -245,9 +245,9 @@
       "unsupportedSecurity": "“{{name}}” gebruikt een beveiligingshandler die niet wordt ondersteund.",
       "outOfMemory": "“{{name}}” is te groot om te openen met het beschikbare geheugen. Sluit andere tabbladen en probeer het opnieuw.",
       "unexpected": "Dit kon niet worden voltooid. Probeer het opnieuw.",
-      "copyDetails": "Foutdetails kopiëren",
-      "copied": "Foutdetails gekopieerd.",
-      "copyFailed": "De foutdetails konden niet worden gekopieerd.",
+      "copyDetails": "Melden op GitHub",
+      "copied": "Er is in een nieuw tabblad een GitHub-melding met de foutdetails geopend. De details zijn ook gekopieerd, voor een e-mail.",
+      "copyFailed": "Er is in een nieuw tabblad een GitHub-melding met de foutdetails geopend. De details konden niet worden gekopieerd.",
       "reportWhere": "Gekopieerde details versturen naar",
       "githubIssues": "GitHub-meldingen"
     },

@@ -147,7 +147,8 @@ export interface EditorContext {
    * open: the shell shows the tab's failure panel with this message, already in the
    * user's language. The editor has released itself and saves nothing.
    */
-  onOpenFailed?(message: string): void
+  /** `limit`: a known browser limit, not a fault (`BrowserLimitError`; shell.md, Opening) */
+  onOpenFailed?(message: string, limit?: boolean): void
 }
 
 /** A `.pptx` import's findings (codes from docs/spec/pptx-mapping.md). */
@@ -158,6 +159,8 @@ export interface ImportSummary {
   items: Array<{ code: string; severity: 'info' | 'approx' | 'lost'; slide: number; count: number }>
   /** fonts the app cannot draw, shown in a similar font */
   fonts?: string[]
+  /** the product a converted file came from; absent for PowerPoint (and .odp) files */
+  source?: 'Keynote' | 'Visio' | 'Publisher'
 }
 
 /** One thing a HyperFrames import left out (the artboard's `ImportNote`). */
@@ -294,7 +297,11 @@ export interface SaveResult {
   /** Download means the browser download was requested, not that disk persistence was verified. */
   method: 'file-system' | 'download'
   persistedLocally: boolean
+  /** The save picker failed to open, so the file was downloaded (docs/spec/shell.md, Saving). */
+  pickerFailed?: true
 }
+/** How an export went: `picker-failed` is a download after the save picker failed to open. */
+export type ExportMethod = SaveResult['method'] | 'picker-failed'
 
 export interface Platform {
   files: {
@@ -307,7 +314,7 @@ export interface Platform {
      * Write an export (a PNG, a zip…) where the user picks, or download it; never a recent
      * file. A picked name must keep the export's extension, plain text included.
      */
-    export(file: OfficeFile): Promise<SaveResult['method']>
+    export(file: OfficeFile): Promise<ExportMethod>
     get(id: string): Promise<OfficeFile | undefined>
     recent(): Promise<OfficeFile[]>
     /** Drop files from the recent list, with the copies and handles kept for them. */

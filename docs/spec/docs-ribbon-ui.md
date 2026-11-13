@@ -31,6 +31,9 @@ lifetime changes. Failed async operations remain reportable without stale update
 Dropdown dismissal is scoped to this ribbon's panels and triggers, including
 portaled panels explicitly owned by its controls. Outside presses, Escape,
 window blur, document switches and tab changes close the appropriate menus.
+A menu opened with the mouse leaves focus in the document, and ProseMirror prevents
+every Escape it receives; the ribbon still closes its menu on that Escape and puts
+focus on the trigger, as it does for an Escape from inside the menu.
 Clicking the current menu trigger remains an ordinary toggle. Editor selection
 survives ribbon button gestures; editable inputs retain their native focus.
 A font or size box that applies on Enter, or cancels on Escape, hands focus back
@@ -87,6 +90,9 @@ Acceptance criteria:
   (`svelte-font-group`; Layout fields in `svelte-design-layout`, header distance in
   `svelte-docs-parity`, New Style in `svelte-styles`)
 - dismisses only the owning ribbon's dropdowns and restores trigger focus
+- `closes a dropdown on an Escape in the document, which ProseMirror has prevented`
+  (`svelte-ribbon`); `Docs ribbon palettes in Page and Table menus open under their trigger
+and close on Escape` (`e2e/web/docs-ribbon-menus.spec.ts`)
 - keeps persistent font actions alive across tabs and clears them on disposal
 - fences font stepping, painter and editing commands after permission loss
 - fences picture picking and dialogs after document, target or lifetime changes

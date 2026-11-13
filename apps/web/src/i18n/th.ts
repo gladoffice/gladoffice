@@ -122,6 +122,8 @@ export default {
   saveFormatNoticeLossyPicture: 'รูปแบบนี้ทำให้คุณภาพของภาพสูญเสียไปบางส่วน',
   saveFormatNoticeLossySound: 'รูปแบบนี้ทำให้คุณภาพเสียงสูญเสียไปบางส่วน',
   saveFormatNoticeLossyVideo: 'รูปแบบนี้ทำให้คุณภาพของภาพและเสียงสูญเสียไปบางส่วน',
+  saveFormatNoticeLossyModel:
+    'เก็บไว้เฉพาะรูปทรงเท่านั้น วัสดุ ไฟ กล้อง แถบเลื่อน และแอนิเมชันจะสูญหาย',
   saveFormat_docx: 'เอกสาร Word (.docx)',
   saveFormat_docm: 'เอกสาร Word ที่เปิดใช้งานแมโคร (.docm)',
   saveFormat_dotx: 'เทมเพลต Word (.dotx)',
@@ -187,13 +189,15 @@ export default {
   editorLoadFailed:
     'โหลดตัวแก้ไขไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง ต้องโหลดตัวแก้ไขขณะออนไลน์อย่างน้อยหนึ่งครั้งก่อนจึงจะเปิดแบบออฟไลน์ได้',
   couldNotOpenTitle: 'เปิด {name} ไม่ได้',
+  browserCannotOpenTitle: 'เบราว์เซอร์นี้เปิด {name} ไม่ได้',
   tryAgain: 'ลองอีกครั้ง',
-  copyErrorDetails: 'คัดลอกรายละเอียดข้อผิดพลาด',
+  copyErrorDetails: 'รายงานบน GitHub',
   errorReportWhere: 'ส่งรายละเอียดที่คัดลอกไปที่',
   githubIssues: 'ปัญหาใน GitHub',
-  errorDetailsCopied: 'คัดลอกรายละเอียดข้อผิดพลาดแล้ว วางในปัญหาใหม่บน GitHub หรืออีเมลถึง {email}',
+  errorDetailsCopied:
+    'เปิดปัญหาบน GitHub พร้อมรายละเอียดข้อผิดพลาดในแท็บใหม่แล้ว โปรดอธิบายสิ่งที่คุณทำ แล้วส่งปัญหานั้น รายละเอียดถูกคัดลอกไว้สำหรับอีเมลถึง {email} ด้วย',
   errorDetailsCopyFailed:
-    'คัดลอกรายละเอียดข้อผิดพลาดไม่ได้ โปรดรายงานปัญหาบน GitHub หรือส่งไปที่ {email}',
+    'เปิดปัญหาบน GitHub พร้อมรายละเอียดข้อผิดพลาดในแท็บใหม่แล้ว โปรดอธิบายสิ่งที่คุณทำ แล้วส่งปัญหานั้น แต่คัดลอกรายละเอียดสำหรับอีเมลถึง {email} ไม่ได้',
   openIssues: 'เปิดปัญหาใน GitHub',
   crashTitle: 'ส่วนนี้ของ GladOffice หยุดทำงาน',
   crashBody: 'ไฟล์ที่เปิดอยู่ไม่ได้รับผลกระทบ ลองอีกครั้ง หรือโหลดหน้าใหม่หากเกิดซ้ำ',
@@ -204,6 +208,8 @@ export default {
   recoveryFailed:
     'การกู้คืนในเครื่องของ “{name}” ล้มเหลว: {error} บันทึกสำเนาไว้เพื่อเก็บงานของคุณ',
   downloadStartedFor: 'เริ่มดาวน์โหลด “{name}” แล้ว ตรวจสอบการดาวน์โหลดของเบราว์เซอร์เพื่อเก็บไฟล์',
+  pickerFailedDownload:
+    'หน้าต่างบันทึกของเบราว์เซอร์ไม่เปิดขึ้น จึงดาวน์โหลด “{name}” แทน ตรวจสอบการดาวน์โหลดของเบราว์เซอร์',
   savedName: 'บันทึก “{name}” แล้ว',
   downloadedButNoRecovery:
     'เริ่มดาวน์โหลดแล้ว แต่ไม่สามารถอัปเดตสำเนากู้คืนในเบราว์เซอร์ได้: {error}',
@@ -288,7 +294,9 @@ export default {
   openMusicLibrary: 'เปิดคลังเพลง',
   close: 'ปิด',
   importStripLabel: 'เกี่ยวกับไฟล์ PowerPoint นี้',
+  importStripLabelFrom: 'เกี่ยวกับไฟล์ {format} นี้',
   importImported: 'นำเข้าจาก PowerPoint แล้ว บางส่วนอาจดูแตกต่างไปเล็กน้อย',
+  importImportedFrom: 'นำเข้าจาก {format} แล้ว บางส่วนอาจดูแตกต่างไปเล็กน้อย',
   importDetails: 'รายละเอียด',
   importHideDetails: 'ซ่อนรายละเอียด',
   editorChoiceLabel: 'ตัวแก้ไขสำหรับไฟล์นี้',
@@ -302,6 +310,7 @@ export default {
   delimitedEditTable: 'แก้ไขเป็นสเปรดชีต',
   delimitedEditText: 'แก้ไขเป็นข้อความ',
   importSlideList: 'สไลด์ {list}',
+  importPageList: 'หน้า {list}',
   importText: 'เลย์เอาต์และการจัดรูปแบบข้อความ',
   importShapes: 'รูปร่าง การเติมสี และเอฟเฟกต์',
   importLines: 'เส้นและตัวเชื่อมต่อ',

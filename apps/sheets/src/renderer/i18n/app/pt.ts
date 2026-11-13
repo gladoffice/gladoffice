@@ -1296,7 +1296,7 @@ export const pt = {
   appIconColorDarkRed: 'Vermelho escuro',
   appDefaultSheet: 'Planilha{n}',
   appSheetTabs: 'Guias de planilha',
-  appCopyErrorDetails: 'Copiar detalhes do erro',
+  appCopyErrorDetails: 'Relatar no GitHub',
   appRemotePictureNotLoaded: 'Imagem remota não carregada',
   appEditPictureInTab: 'Editar imagem em uma nova guia',
   appOpenInNewTab: 'Abrir em uma nova guia',

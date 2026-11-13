@@ -15,6 +15,7 @@ import { pmTableToModel, tableModelToPmNode, type PmMark, type PmNode } from '..
 import { equationBlockJson, inlineEquationNodeJson } from '../editor/equation'
 import { safeLinkHref } from '../editor/link-actions'
 import { inheritFrom, inheritTableFormatting, sameBlockRole } from './inherit-formatting'
+import { withHeadingStyles } from './heading-style'
 import { TRACK_IGNORE, type RevisionRange } from '../editor/revisions'
 import { countWords } from '../word-count'
 import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
@@ -69,6 +70,7 @@ export const OPS_GUIDE = [
   '',
   'Common recipes:',
   '- "Make all headings red" → ops: [{"op":"setFont","target":{"nodeType":"docHeading"},"color":"#FF0000"}]',
+  '- "Set all body text to Georgia 11 pt" (or "all paragraphs") → ops: [{"op":"setFont","target":{"nodeType":"docParagraph"},"fontFamily":"Georgia","fontSize":11}] — never a hand-made blockIndexes list; add scope:"selection" when the request is about the selection. nodeType docParagraph covers body paragraphs only: a heading is not a docParagraph (docHeading), nor is a list item (docListItem). The title is a paragraph too (a Title-style "p" in the block list); to leave it out, add blockIndexes covering the blocks after it — conditions are ANDed, so headings in that range stay out',
   '- "1.5 line spacing for the whole document" → one setParagraphFormat each for docParagraph / docHeading / docListItem with "lineSpacing":1.5',
   '- "Demote the \'Risk Notice\' level-2 heading to level 3" → ops: [{"op":"setHeadingLevel","target":{"nodeType":"docHeading","headingLevel":2,"containsText":"Risk Notice"},"level":3}]',
   '- "Delete blocks 3 to 5" → ops: [{"op":"deleteBlocks","target":{"blockIndexes":[3,4,5]}}]',
@@ -232,7 +234,11 @@ export function partialSelection(
 // ---- blocks -> restricted HTML ----
 
 function escapeHtml(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
 }
 
 function wrapInlineText(raw: string, marks: PmMark[]): string {
@@ -243,7 +249,10 @@ function wrapInlineText(raw: string, marks: PmMark[]): string {
   if (has('underline')) text = `<u>${text}</u>`
   if (has('strike')) text = `<s>${text}</s>`
   const link = marks.find((m: PmMark) => m.type === 'link')
-  if (link?.attrs?.href) text = `<a href="${escapeHtml(String(link.attrs.href))}">${text}</a>`
+  // only a target the allowlist takes is a link here (the model, the HTML and Markdown
+  // exports read this markup); any other stays its text, as it is never clickable in Docs
+  const href = safeLinkHref(link?.attrs?.href)
+  if (href) text = `<a href="${escapeHtml(href)}">${text}</a>`
   return text
 }
 
@@ -1268,7 +1277,10 @@ export function replaceBlockRange(
   if (parsed.length === 0) return false
   // a tracked rewrite keeps the old blocks (struck through) next to the new
   // ones, so the anchors stay with the old blocks until the user accepts
-  const nodes = inheritBlockFormatting(editor, startIndex, endIndex, parsed, !track)
+  const nodes = withHeadingStyles(
+    editor,
+    inheritBlockFormatting(editor, startIndex, endIndex, parsed, !track),
+  )
   const { from, to } = blockRangePositions(editor, startIndex, endIndex)
   const pmNodes = nodes.map((n) => editor.schema.nodeFromJSON(n))
 
@@ -1381,7 +1393,7 @@ export function insertBlocksAfter(
 ): boolean {
   if (nodes.length === 0) return false
   const { to } = blockRangePositions(editor, index, index)
-  const pmNodes = nodes.map((n) =>
+  const pmNodes = withHeadingStyles(editor, nodes).map((n) =>
     editor.schema.nodeFromJSON(track ? { ...n, attrs: { ...n.attrs, aiChanged: false } } : n),
   )
   const tr = editor.state.tr.insert(to, pmNodes)

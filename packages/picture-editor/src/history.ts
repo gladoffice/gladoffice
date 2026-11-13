@@ -47,6 +47,15 @@ export class History {
     return this.done.length
   }
 
+  /** the last done step, while nothing is undone after it */
+  get last(): Step | undefined {
+    return this.undone.length ? undefined : this.done.at(-1)
+  }
+  /** puts `step` in the place of the last done step */
+  replaceLast(step: Step): void {
+    if (this.done.length) this.done[this.done.length - 1] = step
+  }
+
   push(step: Step): void {
     this.done.push(step)
     this.undone = []

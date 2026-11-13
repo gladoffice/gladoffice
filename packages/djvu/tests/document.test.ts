@@ -1,8 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DjvuFormatError, DjvuIndirectError, DjvuPageError, openDjvu } from '../src/index'
 import { readChunks, readIff } from '../src/iff'
+import { Iw44Decoder } from '../src/iw44'
+import * as jb2 from '../src/jb2'
 import { compare, crop, fixture, reference } from './helpers'
+
+// The JB2 decoders, counted (the test that opening reads no page data).
+vi.mock('../src/jb2', async (original) => {
+  const real = await original<typeof import('../src/jb2')>()
+  return {
+    ...real,
+    decodeJb2: vi.fn(real.decodeJb2),
+    decodeJb2Dictionary: vi.fn(real.decodeJb2Dictionary),
+  }
+})
 
 describe('DjVu documents', () => {
   it('a compound page composes mask, foreground and background', () => {
@@ -33,6 +45,53 @@ describe('DjVu documents', () => {
     const small = doc.render(1, 4)
     expect([small.width, small.height]).toEqual([24, 40])
     expect(compare(crop(small, 1, 0), reference('bundle-2-sub4.ppm.bzz')).mean).toBeLessThan(2)
+  })
+
+  it('a standalone IW44 picture file opens as one page', () => {
+    // FORM:PM44 (colour) and FORM:BM44 (grey): the chunks of colour.djvu and grey.djvu.
+    for (const [file, ref, width, height] of [
+      ['colour-pm44.djvu', 'colour.ppm.bzz', 77, 45],
+      ['grey-bm44.djvu', 'grey.pgm.bzz', 64, 48],
+    ] as const) {
+      const doc = openDjvu(fixture(file))
+      expect(doc.pageCount).toBe(1)
+      expect(doc.page(0)).toEqual({ width, height, dpi: 100, rotation: 0 })
+      expect(compare(doc.render(0), reference(ref)).max).toBe(0)
+      expect(doc.text(0)).toBe('')
+    }
+  })
+
+  it('opening a many-page bundled document decodes no page data', () => {
+    // 24 pages: a compound page (JB2 and IW44) and two pages sharing a dictionary, in turn.
+    const iw44 = vi.spyOn(Iw44Decoder.prototype, 'decodeChunk')
+    const masks = vi.mocked(jb2.decodeJb2)
+    const dictionaries = vi.mocked(jb2.decodeJb2Dictionary)
+    iw44.mockClear()
+    masks.mockClear()
+    dictionaries.mockClear()
+    const doc = openDjvu(fixture('many.djvu'))
+    expect(doc.pageCount).toBe(24)
+    for (let i = 0; i < 24; i++) doc.page(i)
+    expect(doc.page(23)).toEqual({ width: 170, height: 70, dpi: 300, rotation: 0 })
+    expect([
+      iw44.mock.calls.length,
+      masks.mock.calls.length,
+      dictionaries.mock.calls.length,
+    ]).toEqual([0, 0, 0])
+    // Drawing one page decodes that page only: three BG44 and one FG44 chunk, one mask.
+    doc.render(0, 4)
+    expect([
+      iw44.mock.calls.length,
+      masks.mock.calls.length,
+      dictionaries.mock.calls.length,
+    ]).toEqual([4, 1, 0])
+    // The shared dictionary is decoded once, however many pages use it.
+    doc.render(1, 4)
+    doc.render(2, 4)
+    doc.render(4, 4)
+    expect(masks.mock.calls.length).toBe(4)
+    expect(dictionaries.mock.calls.length).toBe(1)
+    iw44.mockRestore()
   })
 
   it('an indirect document says its pages are in other files', () => {

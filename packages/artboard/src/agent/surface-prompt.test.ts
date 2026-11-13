@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
+import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface'
 import type { TemplateLibrary } from '../components/config'
 import { editor } from '../store/editorStore.svelte'
 import type { DocKind } from '../types'
@@ -37,6 +38,12 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
       agent.dispose()
     }
   }
+
+  it('the editor prompt sends saving and exporting to the workspace tools', async () => {
+    const text = await prompt()
+    expect(text).toContain(SAVE_THROUGH_WORKSPACE)
+    expect(text).not.toContain('Never save, export')
+  })
 
   it('the prompt carries the shared design rules for a new design', async () => {
     expect(await prompt()).toContain(DESIGN_RULES)
@@ -193,6 +200,16 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     if (kind === 'deck') expect(text).toMatch(/body text 28.40 px/)
     if (templates) expect(text).toContain('say which sections or texts it left out')
     if (templates) expect(text).toContain('a one-page website (a landing page with several sections) is one page, so describe it with write_design')
+  })
+
+  // real-model evaluation, 2026-11-13: a new page in the site's style that nothing linked to
+  it('the site prompt links a new page from the navigation', async () => {
+    const text = await prompt()
+    const line = 'A new page of a website or app is reached from its navigation'
+    if (kind === 'site' || kind === 'app') {
+      expect(text).toContain(line)
+      expect(text).toMatch(/footer nav.*same batch/)
+    } else expect(text).not.toContain(line)
   })
 })
 

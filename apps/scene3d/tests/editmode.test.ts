@@ -163,13 +163,18 @@ afterEach(() => {
 describe('edit mode', () => {
   it('tab enters and leaves edit mode', async () => {
     await open([['c', [0, 0, 0]]])
-    // nothing selected: a note, no edit mode
+    // nothing selected: Tab moves the focus, Edit mesh gives a note, no edit mode
     key('Tab')
+    expect(host.querySelector('.s3-message')).toBeNull()
+    button('Edit mesh')!.click()
     await until(() => host.textContent!.includes('Select one shape'))
     await enter('c')
     expect(status()).toContain('Vertices 0/8 · Edges 0/12 · Faces 0/6')
     expect(button('Edit mesh')!.getAttribute('aria-pressed')).toBe('true')
     expect(host.querySelector('[role="toolbar"][aria-label="Mesh tools"]')).not.toBeNull()
+    // tips name the platform's own modifier, as the shell does
+    expect(button('Bevel')!.title).toBe(IS_MAC ? 'Bevel (⌘B)' : 'Bevel (Ctrl+B)')
+    expect(button('Loop cut')!.title).toBe(IS_MAC ? 'Loop cut (⌘R)' : 'Loop cut (Ctrl+R)')
     // entering changes nothing yet: the cube is still a shape
     expect(kindOf('c')).toBe('primitive')
     key('3')
@@ -261,8 +266,11 @@ describe('edit mode', () => {
       ['b', [0.5, 0.25, 0]],
     ])
     click('a')
-    expect(button('Boolean')).toBeUndefined()
+    // Boolean keeps its place in the toolbar, off until two shapes are selected
+    expect(button('Boolean')!.disabled).toBe(true)
+    expect(button('Boolean')!.title).toContain('two selected objects')
     click('b', null, true)
+    expect(button('Boolean')!.disabled).toBe(false)
     button('Boolean')!.click()
     flushSync()
     const item = [...host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(

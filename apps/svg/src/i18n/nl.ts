@@ -651,4 +651,10 @@ export default {
   'shortcuts.duplicateDrag': 'De selectie dupliceren en de kopieën verplaatsen',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + slepen',
   'shortcuts.suspendSnap': 'Verplaatsen zonder uitlijnen',
+
+  'agent.edited': 'Tekening bewerkt (bewerkingen: {count})',
+  'agent.rejected': 'Wijziging van de tekening geweigerd',
+  'agent.unchanged': 'Er is niets in de tekening gewijzigd',
+  'agent.read': 'Tekening gelezen',
+  'agent.readGuide': 'Handleiding gelezen',
 } satisfies Record<EnglishKey, string>

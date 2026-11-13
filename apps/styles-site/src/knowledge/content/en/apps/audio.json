@@ -211,32 +211,7 @@
       ]
     }
   ],
-  "privacy": {
-    "h2": "Your recordings stay on your device",
-    "text": "Online audio converters upload your file to a server. The Audio app decodes, edits and encodes the sound in your browser, and the encoders come from GladOffice's own site. Microphone recordings stay in the tab until you save them.",
-    "src": [
-      "AGENTS.md › No third-party requests at runtime",
-      "docs/spec/viewers.md › Rules for every viewer (and the Audio editor)",
-      "apps/audio/src/recorder.ts startRecording"
-    ]
-  },
   "faq": [
-    {
-      "q": "Can I convert WAV to MP3 with the Audio app?",
-      "a": "Yes. Open the WAV, choose File › Save As and pick **MP3 Audio (.mp3)**. The MP3 is stereo at a constant 192 kbit/s. See [WAV to MP3](convert/wav-to-mp3).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_mp3",
-        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192"
-      ]
-    },
-    {
-      "q": "Why is M4A missing from Save As?",
-      "a": "Your browser has no AAC encoder that GladOffice can use. Firefox has none. Save as MP3 or FLAC instead, or use a browser that encodes AAC.",
-      "src": [
-        "apps/audio/src/formats.ts availableFormats",
-        "docs/spec/music.md › M4A (AAC)"
-      ]
-    },
     {
       "q": "What happens when I save a file the app cannot write back?",
       "a": "An AAC file, or a format your browser cannot encode, becomes a WAV of the same name. The tab shows it as unsaved, and the original file is not changed.",
@@ -246,35 +221,12 @@
       ]
     },
     {
-      "q": "Can I take the sound out of a video?",
-      "a": "Yes. Open the video, choose File › Open with › Audio, then save the sound with File › Save As. See [MP4 to MP3](convert/mp4-to-mp3).",
-      "src": [
-        "apps/web/src/file-kind.ts editorChoices video",
-        "docs/spec/shell.md › New and Open with"
-      ]
-    },
-    {
       "q": "Can I undo an effect?",
       "a": "Yes. Every edit and every effect is one undo step. Undo and Redo are in Quick access, and Ctrl+Z (⌘Z on a Mac) works too.",
       "src": [
         "docs/spec/audio.md › Editor",
         "apps/audio/src/AudioEditor.svelte keydown"
       ]
-    },
-    {
-      "q": "Does the app keep surround sound?",
-      "a": "WAV and FLAC keep every channel; FLAC holds up to eight. MP3, M4A and Ogg Opus keep only the first two channels.",
-      "src": [
-        "packages/audio-core/src/wav.ts writeWav",
-        "packages/music-core/src/flac.ts encodeFlac",
-        "packages/audio-core/src/resample.ts remap"
-      ]
-    },
-    {
-      "shared": "offline"
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

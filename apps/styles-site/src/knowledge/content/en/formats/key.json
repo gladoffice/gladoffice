@@ -138,43 +138,6 @@
       "packages/artboard/src/mount.ts saveFormats"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I open a Keynote file on Windows?",
-      "a": "Open it in the [Presentation app](apps/slides) in your browser. It converts the deck to PowerPoint on your computer, without uploading it.",
-      "src": [
-        "docs/spec/viewers.md › More formats › Apple Keynote",
-        "docs/spec/architecture.md › The converter"
-      ]
-    },
-    {
-      "q": "Can I save back to Keynote format?",
-      "a": "No. GladOffice opens `.key` files but saves them as PowerPoint. Keynote opens PPTX, so you can send the PPTX back to a Mac user.",
-      "src": [
-        "apps/web/src/file-kind.ts editors.slides openOnly",
-        "general: Keynote imports PowerPoint files, Apple documentation"
-      ]
-    },
-    {
-      "q": "Why does my Keynote deck look different?",
-      "a": "Keynote's format is not public, and the import cannot reproduce every Keynote effect. For the most faithful result, export to PowerPoint from Keynote on a Mac.",
-      "src": [
-        "general: iWork file formats are not publicly specified",
-        "docs/spec/architecture.md › The converter"
-      ]
-    },
-    {
-      "q": "How do I turn a Keynote file into a PDF?",
-      "a": "Open it in the Presentation app and choose File › Export design › PDF.",
-      "src": [
-        "docs/spec/viewers.md › More formats › Apple Keynote",
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte pdf"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/pptx",
     "formats/odp",

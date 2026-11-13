@@ -366,3 +366,28 @@ describe('blur, sharpen, dodge and burn', () => {
     }
   })
 })
+
+describe('touch', () => {
+  it('a second finger cancels the stroke under way and pinches to zoom', async () => {
+    const { doc, $ } = mountEditor()
+    const canvas = $('[data-pe-canvas]')!
+    const touch = (id: number, x: number, y: number) => ({ clientX: x, clientY: y, button: 0, buttons: 1, pointerId: id, pointerType: 'touch', isPrimary: id === 1 })
+    // one finger paints a black stroke on the white picture
+    await fireEvent.pointerDown(canvas, touch(1, 190, 145))
+    await fireEvent.pointerMove(canvas, touch(1, 200, 145))
+    expect(at(doc.layer.pixels, 15, 10)).not.toEqual([255, 255, 255, 255])
+    // a second finger: the stroke goes, no undo step is left
+    await fireEvent.pointerDown(canvas, touch(2, 220, 145))
+    expect(at(doc.layer.pixels, 15, 10)).toEqual([255, 255, 255, 255])
+    expect(doc.history.steps.length).toBe(0)
+    // spreading the fingers to twice their distance zooms to 200 % about their middle
+    await fireEvent.pointerMove(canvas, touch(2, 230, 145))
+    await fireEvent.pointerMove(canvas, touch(1, 190, 145))
+    expect($('[data-pe-zoom]')!.textContent).toBe('200%')
+    await fireEvent.pointerUp(canvas, touch(2, 230, 145))
+    await fireEvent.pointerMove(canvas, touch(1, 170, 150))
+    await fireEvent.pointerUp(canvas, touch(1, 170, 150))
+    // nothing was painted on the way
+    expect(doc.history.steps.length).toBe(0)
+  })
+})

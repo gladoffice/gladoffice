@@ -104,48 +104,20 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Does converting OGG to WAV lose quality?",
-      "a": "No more than the OGG already lost. The WAV keeps the decoded sound exactly.",
-      "src": [
-        "general: lossy compression is not reversible",
-        "packages/audio-core/src/wav.ts writeWav",
-        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
-      ]
-    },
-    {
-      "q": "Should I pick 16-bit or 24-bit?",
-      "a": "16-bit is enough for sound decoded from Ogg. Pick 24-bit if your editor asks for it.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
-      ]
-    },
-    {
-      "q": "Why is my WAV at 48 kHz?",
-      "a": "The OGG holds Opus, which always decodes at 48 kHz. Most editors and video programs work at 48 kHz.",
-      "src": [
-        "packages/audio-core/src/sniff.ts sniffRate OpusHead 48000",
-        "general: RFC 7845 output sample rate"
-      ]
-    },
-    {
-      "q": "Can I convert an .opus file the same way?",
-      "a": "Yes. An `.opus` file is an Ogg file with Opus inside and opens in the Audio app the same way.",
-      "src": [
-        "apps/web/src/file-kind.ts editors.audio",
-        "general: RFC 7845"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/ogg-to-mp3",
     "convert/wav-to-ogg",
     "convert/mp3-to-wav",
     "formats/ogg",
     "formats/wav"
+  ],
+  "faq": [
+    {
+      "q": "Should I pick 16-bit or 24-bit?",
+      "a": "16-bit is enough for sound decoded from Ogg. Pick 24-bit if your editor asks for it.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
+      ]
+    }
   ]
 }

@@ -7,6 +7,6 @@ import { defineFilter } from './def'
 export default defineFilter({
   name: 'gaussianBlur',
   defaults: () => ({ radius: 2 }),
-  fields: [{ key: 'radius', kind: 'range', min: 0.1, max: 250, step: 0.1 }],
+  fields: [{ key: 'radius', kind: 'range', min: 0.1, max: 250, step: 0.1, px: true }],
   render: ({ radius }) => (src, dst) => gaussian(src, dst, within(radius, 0.1, 250)),
 })

@@ -126,14 +126,6 @@
   ],
   "faq": [
     {
-      "q": "Can I select and copy the text in the PDF?",
-      "a": "Yes, for text in a font the PDF can embed. Text in other fonts is part of the slide image, and the export notice names those fonts.",
-      "src": [
-        "packages/artboard/src/export/pdf.ts exportPdf",
-        "docs/spec/editors.md › Print (Export as PDF)"
-      ]
-    },
-    {
       "q": "Can I export only one slide?",
       "a": "Yes. Go to the slide and set Pages to **Current page** in the Export dialog.",
       "src": [
@@ -147,24 +139,6 @@
         "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality",
         "docs/spec/editors.md › PDF ribbon"
       ]
-    },
-    {
-      "q": "Can I put my speaker notes in the PDF?",
-      "a": "Not with Export. Use File › Print…, choose notes pages, and save as PDF from the print dialog.",
-      "src": [
-        "docs/spec/editors.md › Print"
-      ]
-    },
-    {
-      "q": "Do I need PowerPoint installed?",
-      "a": "No. GladOffice reads and draws the slides itself, in your browser.",
-      "src": [
-        "docs/spec/pptx-mapping.md",
-        "docs/spec/editors.md › Presentation"
-      ]
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

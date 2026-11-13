@@ -104,3 +104,48 @@ describe('markdown pipeline', () => {
     )
   })
 })
+
+describe('untrusted Markdown (security review 2026-11-13)', () => {
+  it('Markdown to HTML keeps a remote picture as its author wrote it (a deliberate exception), and nothing that runs', async () => {
+    const html = await markdownToHtml(
+      [
+        '![remote](https://pictures.example/a.png)',
+        '[js](javascript:alert(1)) <img src=x onerror=alert(2)> <script>alert(3)</script>',
+        '<iframe srcdoc="<script>alert(4)</script>"></iframe>',
+      ].join('\n\n'),
+      'doc',
+    )
+    const dom = new DOMParser().parseFromString(html, 'text/html')
+    // the one remote load allowed: the picture the Markdown names (docs/spec/quality.md)
+    expect([...dom.querySelectorAll('img')].map((i) => i.getAttribute('src'))).toContain(
+      'https://pictures.example/a.png',
+    )
+    expect(dom.querySelectorAll('script, iframe, object, embed').length).toBe(0)
+    for (const el of dom.querySelectorAll('*'))
+      for (const a of el.attributes) {
+        expect(a.name).not.toMatch(/^on/i)
+        expect(a.value).not.toMatch(/^\s*javascript:/i)
+      }
+  })
+
+  it('a .docx made from Markdown links only to http, https, mailto and bookmarks', async () => {
+    const md = [
+      '[a](javascript:alert(1)) [b](data:text/html,<script>alert(2)</script>)',
+      '[c](vbscript:msgbox(3)) [d](file:///etc/passwd) [e][r]',
+      '[ok](https://example.com/) [mail](mailto:a@example.com)',
+      '',
+      '[r]: javascript:alert(4)',
+    ].join('\n')
+    const files = unzipSync(await markdownToDocx(md))
+    const rels = strFromU8(files['word/_rels/document.xml.rels']!)
+    const targets = [
+      ...rels.matchAll(
+        /Type="[^"]*hyperlink"[^>]*Target="([^"]*)"|Target="([^"]*)"[^>]*Type="[^"]*hyperlink"/g,
+      ),
+    ].map((m) => m[1] ?? m[2])
+    expect(targets.sort()).toEqual(['https://example.com/', 'mailto:a@example.com'])
+    // the text of the refused links stays
+    const xml = strFromU8(files['word/document.xml']!)
+    for (const t of ['a', 'b', 'c', 'd', 'e']) expect(xml).toContain(`>${t}<`)
+  })
+})

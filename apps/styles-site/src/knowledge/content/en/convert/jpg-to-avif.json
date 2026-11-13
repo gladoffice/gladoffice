@@ -114,47 +114,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "What quality does the AVIF have?",
-      "a": "The one you choose in the Quality dialog, from 1 to 100. It starts at 60, and the dialog shows the size of the file before you save. A later Save of the AVIF keeps that quality.",
-      "src": [
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "packages/picture-editor/src/shell.svelte.ts capture"
-      ]
-    },
-    {
-      "q": "Why does saving as AVIF take so long?",
-      "a": "AVIF compression does much more work than JPEG. The encoder runs in a background worker, so you can keep using the page while it works.",
-      "src": [
-        "packages/picture-editor/src/formats/formats.worker.ts (a large PSD or AVIF takes seconds)"
-      ]
-    },
-    {
-      "q": "Can I save AVIF in Safari or Firefox?",
-      "a": "Yes. The encoder comes with GladOffice, so saving works the same in every browser that runs the app.",
-      "src": [
-        "packages/picture-editor/src/formats/avif-encode.ts",
-        "e2e/web/picture-editor.spec.ts a PSD opens with its layers and saves as TIFF (AVIF header check)"
-      ]
-    },
-    {
-      "q": "AVIF or WebP?",
-      "a": "AVIF is usually smaller; WebP is faster to save and opens in more programs. See [JPG to WebP](convert/jpg-to-webp).",
-      "src": [
-        "general: AVIF and WebP compression and support"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
-    }
-  ],
   "related": [
     "convert/png-to-avif",
     "convert/jpg-to-webp",

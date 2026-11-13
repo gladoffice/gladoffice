@@ -130,21 +130,6 @@
   ],
   "faq": [
     {
-      "q": "Does the HTML file need an internet connection?",
-      "a": "No, not for the single file: fonts, images and clips are inside it. Embedded content from other sites, such as a video player, still loads from its own site.",
-      "src": [
-        "docs/spec/editors.md › Design › HTML export formats (keeping live embeds as exports do)",
-        "docs/spec/editors.md › Embeds"
-      ]
-    },
-    {
-      "q": "Can I put the presentation on my website?",
-      "a": "Yes. Upload the HTML file, or the extracted website folder, to your web host like any other page.",
-      "src": [
-        "docs/spec/editors.md › Design › HTML export formats (relative references work after extraction)"
-      ]
-    },
-    {
       "q": "What is the difference between a single file and a website folder?",
       "a": "The single file holds everything in one `.html`. The folder is a ZIP with `index.html`, CSS, scripts, fonts and images as separate files, which is easier to edit.",
       "src": [
@@ -158,9 +143,6 @@
         "packages/artboard/src/export/html/shells.ts (The viewer's motion level as the exported page computes it)",
         "docs/spec/motion.md 1.5"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

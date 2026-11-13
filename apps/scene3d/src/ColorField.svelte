@@ -4,7 +4,11 @@
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import type { SceneController } from './controller.svelte'
 
-  /** A labelled colour well with the shared palette (@gladoffice/ui ColorDropdown). */
+  /**
+   * A labelled colour well with the shared palette (@gladoffice/ui ColorDropdown). With
+   * `auto` and no value (the scene's background following the theme) the well shows the
+   * theme's canvas colour, as the viewport does.
+   */
   let {
     controller,
     label,
@@ -22,7 +26,7 @@
   const c = $derived(controller)
 </script>
 
-<div class="s3-color">
+<div class="s3-color" class:s3-color-auto={Boolean(auto) && !value}>
   <span class="s3-color-label">{label}</span>
   <ColorDropdown
     {label}
@@ -54,11 +58,14 @@
   }
   .s3-color :global(.color-well) {
     width: 48px;
-    height: 22px;
+    height: 28px;
     padding: 0;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
     cursor: pointer;
+  }
+  .s3-color-auto :global(.color-well) {
+    background: var(--canvas);
   }
   .s3-color :global(.s3-color-pop) {
     position: absolute;

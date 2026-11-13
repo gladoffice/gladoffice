@@ -247,7 +247,8 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
     description:
       'Read current values/formulas by rectangular range, returning a grid with row numbers and column letters. ' +
       'The requested range is not the worksheet data extent: never infer total row or record count from its ending row; use get_workbook_context. ' +
-      'This is the preferred way to read data; max 2000 cells — read larger regions in multiple calls.',
+      'This is the preferred way to read data; max 2000 cells — read larger regions in multiple calls. ' +
+      "A leading ' marks a number stored as text ('210): SUM and SUMIF skip it; the ' is not part of the text.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -341,7 +342,8 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
   {
     name: 'read_cells',
     description:
-      'Read current values/formulas of specific scattered cells (use read_range for contiguous regions). Always read the affected cells before writing — never assume their contents.',
+      'Read current values/formulas of specific scattered cells (use read_range for contiguous regions). Always read the affected cells before writing — never assume their contents. ' +
+      "A leading ' marks a number stored as text, as in read_range.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -688,7 +690,17 @@ function escapeCellText(text: string): string {
     .replace(/\n/g, '\\n')
 }
 
-function formatCellScalar(cell: { value: CellScalar; formula?: string | undefined }): string {
+// Text that parses as a number: SUM/SUMIF skip it, so the model must tell it from a
+// real number (docs/spec/sheets-agent.md: a number stored as text reads `'210`).
+const NUMBER_TEXT = /^\s*[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)?(?:\.\d+)?(?:[eE][-+]?\d+)?%?\s*$/
+const isNumberText = (value: CellScalar | undefined): boolean =>
+  typeof value === 'string' && /\d/.test(value) && NUMBER_TEXT.test(value)
+
+function formatCellScalar(cell: {
+  value: CellScalar
+  formula?: string | undefined
+  rawValue?: CellScalar | undefined
+}): string {
   // Formula cells prefer the value (the AI reasons from computed values, with
   // the formula as provenance); when the value isn't computed yet, give only the
   // formula
@@ -698,7 +710,9 @@ function formatCellScalar(cell: { value: CellScalar; formula?: string | undefine
       : `${escapeCellText(String(cell.value))} (${escapeCellText(cell.formula)})`
   }
   if (cell.value === null) return '(empty)'
-  return escapeCellText(String(cell.value))
+  const text = escapeCellText(String(cell.value))
+  // Streamed workbooks read the display text as value and the model value as rawValue
+  return isNumberText(cell.rawValue !== undefined ? cell.rawValue : cell.value) ? `'${text}` : text
 }
 
 function formatPlanSummary(plan: ChangePlan): string {

@@ -305,3 +305,93 @@ Download per module, measured with `measure.mjs` (Brotli 11, per HTTP file), aga
 
 Raw wasm: Writer 100,755,376 → 101,911,027 bytes, Calc 105,391,536 → 106,526,575, Impress
 101,317,923 → 100,118,677.
+
+## Exceptions in the import libraries and legacy code pages (2026-11-13)
+
+The 2026-11-12 package failed on real files (`tmp/owner-checks/rare`, files from the
+libvisio, libetonyek, LibreOffice and Apache POI test suites, kept out of the repository):
+Numbers 0 of 3, Visio vsdx 0 of 8 and vsd 5 of 11 (`RuntimeError: unreachable`, or "could not
+open the input document" for Numbers), and four Visio and Publisher files lost their 8-bit text.
+Two causes:
+
+- **The import libraries had no exception handling.** gbuild gives LibreOffice's own C++
+  `-fwasm-exceptions` through `gb_LinkTarget_CXXFLAGS` (`gb_EMSCRIPTEN_EXCEPT` in
+  `solenv/gbuild/platform/EMSCRIPTEN_INTEL_GCC.mk`), but the externals built with their own
+  configure get only `gb_CXXFLAGS` (pthreads and `SUPPORT_LONGJMP=wasm`). `llvm-nm` on their
+  archives showed `__cxa_throw` and no `__cxa_begin_catch` or `__cpp_exception` at all: their
+  catch blocks were compiled away, so an exception libvisio or libetonyek throws and catches
+  itself (an index where a colour was expected, a format probe that fails) ended the
+  conversion. `patches/external-exceptions.patch` adds `$(gb_EMSCRIPTEN_EXCEPT)` (empty on other
+  platforms) to the CXXFLAGS of libetonyek, libvisio, libmspub, librevenge and libodfgen; after
+  the rebuild their archives hold the catch code (libetonyek 44 catch sites, libvisio 10,
+  libodfgen 6, librevenge 4, libmspub 2). The other externals (libwpd, libwps, libmwaw,
+  liborcus and the like) are built the same way but are not in the paths of the formats we read;
+  they are unchanged.
+- **8-bit text needs ICU's code-page tables and alias table.** libvisio (`windows-874`, `932`,
+  `936`, `949`, `950`, `1250`–`1258`) and libmspub (the same Windows names, picked after ICU's
+  charset detection) convert 8-bit text with `ucnv_open` and silently drop it when that fails.
+  `trim-icu.sh` removed every `.cnv` table; it now keeps, for Impress only, the 14 tables those
+  names resolve to (`uconv --list-code windows-N`) and the bases of the three extension-only
+  CJK tables (`ibm-1386`, `ibm-1363`, `ibm-1373`): 17 files, 523,712 bytes raw. That alone did
+  not help: LibreOffice builds ICU with `--with-data-packaging=static`, where `udata_getLength()`
+  is −1 (unknown), and ICU 78's `initAliasData` (`common/ucnv_io.cpp`) reads that as a missing
+  table of contents, rejects `cnvalias.icu` and so fails every `ucnv_open` by an alias name
+  (opening `ibm-5348_P100-1997` by its canonical name worked). `patches/icu-alias-length.patch`
+  adds one ICU patch to LibreOffice's `external/icu` (`gladoffice-alias-length.patch.1`): a
+  length below 0 is taken as unknown. The ICU 78 sources and LibreOffice's ICU patches at hand
+  have no fix for this; whether upstream ICU has a report was not checked.
+
+**Writer is unchanged.** Its package folder (`writer.bb124c15fa24`) is the 2026-11-12 one, byte
+for byte, so a deploy does not download it again: Writer keeps libetonyek, librevenge and
+libodfgen without exception handling (all five Pages samples opened before), and its ICU is
+untouched. Rebuild it the same way when Pages files fail.
+
+How the existing trees were rebuilt (the patches are in the shared `core` checkout; `core`
+itself was not rebuilt):
+
+- Calc: `make libetonyek.clean librevenge.clean libodfgen.clean`, then `make PARALLELISM=10`
+  (25 minutes; the externals rebuilt with the new flags, writerperfect recompiled, soffice
+  relinked). gbuild does not track compiler flags, so the `.clean` is needed: without it the
+  externals' configure reruns but their objects stay.
+- Impress: the same with `libvisio.clean libmspub.clean` as well (23 minutes), then
+  `trim-icu.sh impress` (12 minutes, ICU data and relink). The ICU source patch was then applied
+  **by hand** in `build-impress/workdir/UnpackedTarball/icu` (`patch -p1 <
+external/icu/gladoffice-alias-length.patch.1`), `libicuuc.a` rebuilt with ICU's own
+  `make` in `source/common`, and soffice relinked with `relink.sh impress` (5 minutes), which
+  builds only the desktop module and so does not re-unpack ICU. The next full `make` in any
+  tree sees the changed `external/icu/UnpackedTarball_icu.mk`, unpacks ICU again with the patch
+  and rebuilds everything that uses it; run `trim-icu.sh` after it.
+
+Download per module (`measure.mjs`, Brotli 11 per HTTP file); the new package is
+`../convert-release-2026-11-13/convert`:
+
+| Module    | 2026-10-15 (bytes) | 2026-11-12 (bytes) | 2026-11-13 (bytes) | Change from 11-12 |
+| --------- | ------------------ | ------------------ | ------------------ | ----------------- |
+| Writer    | 25,675,700         | 25,869,101         | 25,869,101         | 0                 |
+| Impress   | 25,508,823         | 25,078,860         | 25,337,572         | +258,712 (+1.03%) |
+| Calc      | 26,692,477         | 26,799,687         | 26,827,999         | +28,312 (+0.11%)  |
+| All three | 77,877,000         | 77,747,648         | 78,034,672         | +287,024 (+0.37%) |
+
+Raw wasm: Calc 106,526,575 → 106,669,178 bytes (exception handling), Impress 100,118,677 →
+100,304,274 (exception handling) → 100,806,019 (code-page tables and the ICU fix). Against
+2026-10-15 the three modules are 157,672 bytes (0.20%) larger.
+
+Verified (Chromium, a web build with this package):
+the converter check on all 47 real samples opened Numbers 3 of 3 (before 0), vsdx 7 of 8 (0),
+vsd 10 of 11 (5), Publisher 12 of 12, Pages 5 of 5 and Keynote 8 of 8, and every file that
+opens has desktop LibreOffice's word and shape counts on the same files. The four files that had
+lost their 8-bit text (two Visio 5 and 6 drawings, a Visio 5 connection sample and a Russian
+Publisher file) now carry it; the Russian one reads as desktop LibreOffice reads it, mojibake
+included (libmspub's charset guess). Still failing: `core-EDB-22679-1.vsd`, which desktop
+LibreOffice cannot open either, and `poi-60973.vsdx` (four pages, 518 shapes), which desktop
+LibreOffice 26.2 opens with the system's libvisio 0.1.10. Here libvisio 0.1.11 returns false
+without an exception (the load ends in an `ErrorCodeRequest2` interaction, `SAL_LOG` in the
+converter frame); dropping the package's dangling `docProps` relationships did not change it, and
+the cause was not found. `e2e/web/convert-rare.spec.ts` passed, with the owner-supplied staging
+samples and a new authored guard, `a Visio drawing whose reading throws and catches inside
+libvisio opens in Design` (`visioSample({ caught: true })`: a line colour given as a
+colour-table index, which libvisio reads by throwing and catching; on the 2026-11-12 package
+this fails with `RuntimeError: unreachable`). The baseline run of "Verify the packaged
+converter" against the 2026-10-15 package (`convert.spec.ts`, `docs-converter`,
+`slides-convert`, `sheets-converter`) passed, 21 of 21: the old formats convert to the same
+OOXML parts as before, after the ICU fix too.

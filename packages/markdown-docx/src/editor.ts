@@ -40,6 +40,8 @@ export async function withEditor<T>(
   const mods = await modules()
   // Parsing and serialization need the schema and state, never an image-loading view.
   const editor = new mods.Editor({
+    // tiptap's stylesheet ships as apps/docs/src/renderer/tiptap.css (Trusted Types)
+    injectCSS: false,
     element: null,
     extensions: mods.extensions,
     content,

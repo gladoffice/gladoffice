@@ -7,6 +7,7 @@
 import {
   isWav,
   mp3Gapless,
+  mp3Trim,
   readWav,
   sniffBits,
   sniffCodec,
@@ -26,6 +27,33 @@ interface Decoded {
   codec?: string
 }
 
+/** a WAV's format tag (1 PCM, 3 float, 0xFFFE extensible, else ADPCM, µ-law…) */
+function wavFormat(bytes: Uint8Array): number | undefined {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  for (
+    let at = 12;
+    at + 10 <= bytes.length;
+    at += 8 + view.getUint32(at + 4, true) + (view.getUint32(at + 4, true) & 1)
+  ) {
+    if (String.fromCharCode(...bytes.subarray(at, at + 4)) === 'fmt ')
+      return view.getUint16(at + 8, true)
+  }
+  return undefined
+}
+
+/**
+ * Why a file did not decode, as the message's key: a whole file in a codec this browser
+ * lacks (a WAV in ADPCM or µ-law, the codec an Ogg or MP4 names), else an empty or
+ * damaged file.
+ */
+export function decodeFailure(bytes: Uint8Array): 'cannotDecode' | 'damaged' {
+  if (isWav(bytes)) {
+    const format = wavFormat(bytes)
+    return format !== undefined && ![1, 3, 0xfffe].includes(format) ? 'cannotDecode' : 'damaged'
+  }
+  return sniffCodec(bytes) ? 'cannotDecode' : 'damaged'
+}
+
 export async function decodeAudio(bytes: Uint8Array): Promise<Decoded> {
   if (isWav(bytes)) {
     try {
@@ -42,11 +70,8 @@ export async function decodeAudio(bytes: Uint8Array): Promise<Decoded> {
   // an MP3 decoder that keeps the encoder's delay and padding (WebKit's) gives every frame:
   // cut to the sound the LAME tag names, as Chromium's and Firefox's decoders do
   const gapless = buffer.sampleRate === sampleRate ? mp3Gapless(bytes) : undefined
-  const length = channels[0]?.length ?? 0
-  if (gapless && Math.abs(length - gapless.total) < gapless.frameSamples)
-    channels = channels.map((c) =>
-      c.subarray(gapless.skip, Math.min(length, gapless.skip + gapless.keep)),
-    )
+  const range = gapless && mp3Trim(channels[0]?.length ?? 0, gapless)
+  if (range) channels = channels.map((c) => c.subarray(...range))
   const codec = sniffCodec(bytes)
   return {
     channels,

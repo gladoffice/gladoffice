@@ -9,6 +9,7 @@
   import type { SceneBlock } from '../../video/rows'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import Icon from '../ui/Icon.svelte'
+  import { addScene, deletePageWithUndo } from '../actions'
   import { drag } from './drag'
   import { timeline } from './state.svelte'
 
@@ -62,7 +63,8 @@
           targets: [timeline.playhead - block.start],
           tolerance: msOf(6),
         })
-        setSceneLength(block.index, Math.min(SCENE_MAX, Math.max(SCENE_MIN, ms)))
+        // element times fitted from the scene as the drag found it (video/ops.ts)
+        setSceneLength(block.index, Math.min(SCENE_MAX, Math.max(SCENE_MIN, ms)), block.page)
       },
     })
   }
@@ -104,13 +106,19 @@
           e.preventDefault()
           e.stopPropagation()
           choose(block.index)
+        } else if (e.key === 'Delete' || e.key === 'Backspace') {
+          // the scene, not the canvas selection (the last scene stays)
+          e.preventDefault()
+          e.stopPropagation()
+          timeline.stopPreview()
+          deletePageWithUndo(block.index)
         }
       }}
     >
       <!-- a transition's wedge takes the left edge: the number starts after it -->
       <div
         class="pointer-events-none flex h-full items-center gap-1.5 {block.page.transition && k > 0
-          ? 'pr-1.5 pl-4'
+          ? 'after-wedge pr-1.5'
           : 'px-1.5'}"
       >
         <span class="text-[11px] font-semibold tabular-nums text-ink-500">{k + 1}</span>
@@ -133,7 +141,7 @@
       {#if block.page.transition && k > 0}
         <button
           type="button"
-          class="wedge absolute top-0 bottom-0 left-0 w-2.5"
+          class="wedge absolute top-0 bottom-0 left-0"
           title={t('Transition')}
           aria-label={t('Transition')}
           data-scene-transition
@@ -142,7 +150,7 @@
         ></button>
       {/if}
       <div
-        class="edge absolute top-0 right-0 bottom-0 w-2"
+        class="edge absolute top-0 right-0 bottom-0"
         role="slider"
         tabindex="0"
         aria-label={t('Scene length')}
@@ -164,7 +172,7 @@
     data-scene-add
     onclick={() => {
       timeline.stopPreview()
-      editor.addPage(editor.pageIndex)
+      addScene()
     }}
   >
     <Icon icon={Plus} size={14} />
@@ -181,15 +189,21 @@
     opacity: 0.85;
     cursor: grabbing;
   }
+  /* the length edge 10 px, the transition's wedge 16 px */
   .edge {
     cursor: ew-resize;
     touch-action: none;
+    width: 10px;
   }
   .edge:hover,
   .edge:focus-visible {
     background: color-mix(in srgb, var(--color-brand-500) 35%, transparent);
   }
+  .after-wedge {
+    padding-left: 20px;
+  }
   .wedge {
+    width: 16px;
     cursor: pointer;
     background: var(--color-brand-500);
     clip-path: polygon(0 0, 100% 50%, 0 100%);

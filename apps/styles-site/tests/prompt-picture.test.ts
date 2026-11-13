@@ -33,6 +33,7 @@ it('Picture is last and hides page controls while composing, copying and restori
       doc: [],
       social: [],
       card: [],
+      video: [],
       designmd: [],
       picture: [],
     },
@@ -64,6 +65,7 @@ it('Picture is last and hides page controls while composing, copying and restori
         doc: en.promptKindDoc,
         social: en.promptKindSocial,
         card: en.promptKindCard,
+        video: en.promptKindVideo,
         designmd: en.promptKindDesignMd,
         picture: en.promptKindPicture,
       },
@@ -78,6 +80,7 @@ it('Picture is last and hides page controls while composing, copying and restori
     'doc',
     'social',
     'card',
+    'video',
     'designmd',
     'picture',
   ])

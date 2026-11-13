@@ -47,6 +47,7 @@ it('Made for DESIGN.md shows Download DESIGN.md and the file matches the copied 
       doc: [],
       social: [],
       card: [],
+      video: [],
       designmd: [{ kind: 'page', url: 'https://example.test/style' }],
       picture: [],
     },
@@ -78,6 +79,7 @@ it('Made for DESIGN.md shows Download DESIGN.md and the file matches the copied 
         doc: en.promptKindDoc,
         social: en.promptKindSocial,
         card: en.promptKindCard,
+        video: en.promptKindVideo,
         designmd: en.promptKindDesignMd,
         picture: en.promptKindPicture,
       },
@@ -93,6 +95,7 @@ it('Made for DESIGN.md shows Download DESIGN.md and the file matches the copied 
     'doc',
     'social',
     'card',
+    'video',
     'designmd',
     'picture',
   ])

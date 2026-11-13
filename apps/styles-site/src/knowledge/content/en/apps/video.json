@@ -191,33 +191,7 @@
       ]
     }
   ],
-  "privacy": {
-    "h2": "Your videos stay on your device",
-    "text": "Online video converters upload your file to a server. The Video app plays the file from your device's memory and encodes it in your browser. Nothing is sent anywhere.",
-    "src": [
-      "docs/spec/viewers.md › Video (blob URL)",
-      "packages/viewer-video/src/viewer.svelte.ts URL.createObjectURL",
-      "AGENTS.md › No third-party requests at runtime"
-    ]
-  },
   "faq": [
-    {
-      "q": "Why is MP4 missing from Save As?",
-      "a": "Your browser has no H.264 encoder that the page can use, neither through WebCodecs nor through its recorder. The app checks this when the video opens and lists only the formats it can write. Save as WebM or GIF, or try another browser.",
-      "src": [
-        "packages/viewer-video/src/formats.ts CONTAINERS mp4 codecs avc, videoFormats",
-        "packages/viewer-video/tests/formats.test.ts Save As lists only the formats this browser encodes"
-      ]
-    },
-    {
-      "q": "How do I cut a part of a video?",
-      "a": "Move to the start of the part and press **Set start**, then move to its end and press **Set end**. File › Save As now writes only that part, in the format you choose. The part is at least 0.1 seconds long.",
-      "src": [
-        "packages/viewer-video/src/locales/en.ts markStart, markEnd",
-        "packages/viewer-video/src/cut.ts MIN_CUT, rangeOf",
-        "e2e/web/video.spec.ts a WebM plays, grabs a frame as a PNG and saves a cut"
-      ]
-    },
     {
       "q": "Why does my video not play?",
       "a": "The Video app uses your browser's own player, so it plays only the codecs your browser and device decode. A MOV from a phone or a camera can use a codec your browser does not have. The tab then says \"This video cannot be played in this browser\".",
@@ -227,35 +201,12 @@
       ]
     },
     {
-      "q": "Does converting a video lose quality?",
-      "a": "Not when the whole video is saved into a format that can hold its codec: the image is copied. When it has to be re-encoded, or when the browser records it, some quality is lost, as with any lossy video codec.",
-      "src": [
-        "packages/viewer-video/src/encode.ts convert copy",
-        "packages/viewer-video/src/formats.ts notice lossy",
-        "node_modules/mediabunny/src/conversion.ts needsTranscode"
-      ]
-    },
-    {
       "q": "Can I add text, music or transitions to a video?",
       "a": "No. The Video app plays and converts a file and never changes it: its File menu has Open, Open with and Save As, and no Save. You can cut out a part and save it as a new file.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
         "docs/spec/shell.md › Shared editor File menu (viewer)"
       ]
-    },
-    {
-      "q": "Can I get the sound of a video as MP3?",
-      "a": "Yes. Choose File › Open with › Audio, then File › Save As in the Audio app and pick MP3. See [MP4 to MP3](convert/mp4-to-mp3).",
-      "src": [
-        "apps/web/src/file-kind.ts editorChoices video",
-        "apps/audio/src/formats.ts FORMATS mp3"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

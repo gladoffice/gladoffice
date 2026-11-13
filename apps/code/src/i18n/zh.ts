@@ -19,7 +19,7 @@ export default {
   remoteNotLoaded: '此预览不加载来自其他网站的内容。',
   editorLabel: '{name}的文本',
   notText: '“{name}”不是文本文件，因此无法在此编辑。',
-  copyErrorDetails: '复制错误详情',
+  copyErrorDetails: '在GitHub上报告',
   previewTooLarge: '文件过大，无法预览（上限为{limit}MB）。',
   previewTooComplex: '文件过于复杂，无法预览：嵌套过深或读取时间过长。',
   searchFind: '查找',
