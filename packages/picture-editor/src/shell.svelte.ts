@@ -5,6 +5,7 @@
  */
 import { mount, unmount } from 'svelte'
 import {
+  BrowserLimitError,
   EditorNotReadyError,
   type EditorContext,
   type EditorHandle,
@@ -73,7 +74,11 @@ async function open(blob: Blob, lang: string, options?: DecodeOptions): Promise<
     const key = MESSAGES[(error as Error)?.name as keyof typeof MESSAGES]
     if (!key) throw error
     const code = uiLang(lang)
-    throw new Error(text(await stringsFor(code), code, key), { cause: error })
+    const message = text(await stringsFor(code), code, key)
+    // a decoder this browser lacks is a known limit (shell.md, Opening); a RAW file without
+    // a preview is the file's own
+    if (key === 'rawNoPreview') throw new Error(message, { cause: error })
+    throw new BrowserLimitError(message, { cause: error })
   }
 }
 

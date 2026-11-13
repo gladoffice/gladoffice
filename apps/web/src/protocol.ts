@@ -130,6 +130,8 @@ export type EditorToShell =
       notReady?: boolean
       /** an open failure's stack, for Copy error details (docs/spec/quality.md, Bug reports) */
       stack?: string
+      /** a known browser limit, not a fault: no Try again or bug report (shell.md, Opening) */
+      limit?: boolean
     }
   | { type: 'dropped-files'; files: File[] }
   /** save an export (a PNG, a zip…) through the shell's platform */

@@ -46,6 +46,21 @@ afterEach(async () => {
   vi.restoreAllMocks()
 })
 
+it('a known browser limit shows the plain heading and no Try again or bug report', () => {
+  const tab = new Tab('t9', 'picture', 'shelf.heic', undefined, false)
+  tab.failure = 'This browser cannot open HEIC images. Open the image in Safari.'
+  tab.failureLimit = true
+  workspace.active = tab.id
+  component = mount(EditorPanel, { target: document.body, props: { tab } })
+  flushSync()
+  const panel = within(document.body)
+  expect(panel.getByRole('heading').textContent).toBe('browserCannotOpenTitle {"name":"shelf.heic"}')
+  expect(panel.getByText(/Open the image in Safari/)).toBeTruthy()
+  expect(panel.queryByRole('button', { name: 'tryAgain' })).toBeNull()
+  expect(panel.queryByRole('button', { name: 'copyErrorDetails' })).toBeNull()
+  expect(panel.queryByRole('link', { name: 'githubIssues' })).toBeNull()
+})
+
 it("the failure panel copies an error report with the editor's stack", async () => {
   const tab = new Tab('t1', 'sheets', 'Q3.xlsx', undefined, false)
   tab.failure = 'The workbook could not be read.'

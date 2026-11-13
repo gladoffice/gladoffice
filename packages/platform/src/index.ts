@@ -19,6 +19,8 @@ export {
   PlatformError,
   PlatformCancelledError,
   UnsupportedCapabilityError,
+  BrowserLimitError,
+  isBrowserLimit,
   EditorNotReadyError,
   isEditorNotReady,
   isPlatformCancellation,

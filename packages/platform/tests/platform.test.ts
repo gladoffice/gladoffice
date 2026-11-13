@@ -279,6 +279,73 @@ describe('browser platform', () => {
     expect(events).toEqual(['onWrite', 'write'])
   })
 
+  it('Save As opens the picker before any await', () => {
+    const { storage } = fixture()
+    const picker = vi.fn(() => new Promise<BrowserFileHandle>(() => {}))
+    const platform = createPlatform({ storage, pickers: () => ({ showSaveFilePicker: picker }) })
+    // the browser's user activation lasts only for the click's own task: the picker must be
+    // asked synchronously, inside the call
+    void platform.files.save(file(), { saveAs: true })
+    expect(picker).toHaveBeenCalledOnce()
+    void platform.files.export({ ...file(), id: 'e', name: 'a.pdf', mimeType: 'application/pdf' })
+    expect(picker).toHaveBeenCalledTimes(2)
+  })
+
+  it('a save picker that aborts at once falls back to a download and says so', async () => {
+    // Chrome on Linux with a broken file-chooser portal: AbortError within milliseconds
+    const { storage, download } = fixture()
+    const failing = vi.fn().mockRejectedValue(new DOMException('aborted', 'AbortError'))
+    const platform = createPlatform({
+      storage,
+      download,
+      pickers: () => ({ showSaveFilePicker: failing }),
+      now: () => 100,
+    })
+    const saved = await platform.files.save(file(), { saveAs: true })
+    expect(failing).toHaveBeenCalledOnce()
+    expect(download).toHaveBeenCalledWith(expect.objectContaining({ name: 'original.docx' }))
+    expect(platform.files.lastSaveResult(saved.id)).toMatchObject({
+      method: 'download',
+      pickerFailed: true,
+    })
+  })
+
+  it('an export whose picker aborts at once is downloaded and says so', async () => {
+    const { storage, download } = fixture()
+    const failing = vi.fn().mockRejectedValue(new DOMException('aborted', 'AbortError'))
+    const platform = createPlatform({
+      storage,
+      download,
+      pickers: () => ({ showSaveFilePicker: failing }),
+      now: () => 100,
+    })
+    const pdf = { ...file(), id: 'e', name: 'a.pdf', mimeType: 'application/pdf' }
+    expect(await platform.files.export(pdf)).toBe('picker-failed')
+    expect(download).toHaveBeenCalledWith(expect.objectContaining({ name: 'a.pdf' }))
+  })
+
+  it('a picker closed after the dialog showed stays a cancel', async () => {
+    const { storage, download } = fixture()
+    let clock = 0
+    const closed = vi.fn(async () => {
+      clock += 2000
+      throw new DOMException('User cancelled', 'AbortError')
+    })
+    const platform = createPlatform({
+      storage,
+      download,
+      pickers: () => ({ showSaveFilePicker: closed }),
+      now: () => clock,
+    })
+    await expect(platform.files.save(file(), { saveAs: true })).rejects.toBeInstanceOf(
+      PlatformCancelledError,
+    )
+    await expect(
+      platform.files.export({ ...file(), id: 'e', name: 'a.pdf', mimeType: 'application/pdf' }),
+    ).rejects.toSatisfy(isPlatformCancellation)
+    expect(download).not.toHaveBeenCalled()
+  })
+
   it('a chosen format applies to plain text outputs too, and the download keeps the given name', async () => {
     const { storage, download, platform } = fixture()
     const input = { ...file(), name: 'notes.txt', mimeType: 'text/plain' }
@@ -330,9 +397,11 @@ describe('browser platform', () => {
     expect(download).toHaveBeenCalledWith(expect.objectContaining({ name: 'logo.svg' }))
     expect(await platform.files.recent()).toEqual([])
     const cancel = vi.fn().mockRejectedValue(new DOMException('User cancelled', 'AbortError'))
+    let clock = 0
     const picky = createPlatform({
       storage: new MemoryStorage(),
       pickers: () => ({ showSaveFilePicker: cancel }),
+      now: () => (clock += 1000),
     })
     await expect(picky.files.export(svg)).rejects.toSatisfy(isPlatformCancellation)
   })
@@ -505,9 +574,12 @@ describe('browser platform', () => {
   it('reports picker cancellation without an error or modifying state', async () => {
     const { storage } = fixture()
     const cancel = vi.fn().mockRejectedValue(new DOMException('User cancelled', 'AbortError'))
+    // the user closes the dialog a while after it showed
+    let clock = 0
     const platform = createPlatform({
       storage,
       pickers: () => ({ showOpenFilePicker: cancel, showSaveFilePicker: cancel }),
+      now: () => (clock += 1000),
     })
     expect(await platform.files.open()).toEqual([])
     expect(cancel).toHaveBeenCalledWith({ multiple: false })
