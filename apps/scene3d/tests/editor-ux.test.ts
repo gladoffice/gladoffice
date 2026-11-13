@@ -203,4 +203,27 @@ describe('3D editor usability', () => {
     await settle()
     expect(doc.describe()[0]!.material!.metalness).toBe(1)
   })
+
+  it('Ctrl+Z works after deleting the focused row', async () => {
+    await open(three())
+    row('b').click()
+    flushSync()
+    row('b').focus()
+    key('Delete', { target: row('b') })
+    await settle()
+    expect(doc.describe().map((n) => n.id)).toEqual(['a', 'c'])
+    // the row is gone: the focus is back on the editor, so its keys still work
+    await vi.waitFor(() => expect(document.activeElement).toBe(editor()))
+    key('z', { mod: true, target: document.activeElement as HTMLElement })
+    await settle()
+    expect(doc.describe().map((n) => n.id)).toEqual(['a', 'b', 'c'])
+    // the same from the row menu
+    row('a').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 5, clientY: 5 }))
+    flushSync()
+    await tick()
+    menuItem('Delete')!.click()
+    await settle()
+    expect(doc.describe().map((n) => n.id)).toEqual(['b', 'c'])
+    await vi.waitFor(() => expect(document.activeElement).toBe(editor()))
+  })
 })

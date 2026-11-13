@@ -36,6 +36,29 @@
   let width = $state(1200)
   let height = $state(800)
   const narrow = $derived(width < 900)
+  let root = $state<HTMLDivElement>()
+
+  // a deleted row, key or menu entry takes the focus with it to the page: the editor takes
+  // it back, so Ctrl/⌘+Z and the other keys still work (scene3d.md, Viewport)
+  let focused: Element | null = null
+  $effect(() => {
+    const editor = root
+    if (!editor) return
+    const into = (event: FocusEvent) => (focused = event.target as Element)
+    const observer = new MutationObserver(() => {
+      const now = document.activeElement
+      if (focused && !focused.isConnected && (!now || now === document.body)) {
+        focused = null
+        editor.focus({ preventScroll: true })
+      }
+    })
+    editor.addEventListener('focusin', into)
+    observer.observe(editor, { childList: true, subtree: true })
+    return () => {
+      editor.removeEventListener('focusin', into)
+      observer.disconnect()
+    }
+  })
 
   /** the editor's keys (scene3d.md, Viewport); never while typing or in a menu */
   function keydown(event: KeyboardEvent) {
@@ -88,6 +111,7 @@
 <div
   class="s3-editor"
   class:s3-narrow={narrow}
+  bind:this={root}
   tabindex="0"
   role="application"
   aria-label={c.t('editor')}

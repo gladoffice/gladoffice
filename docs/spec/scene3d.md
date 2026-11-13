@@ -608,7 +608,9 @@ two panels become drawers opened from the toolbar.
 - **Viewport:** click selects, Shift+click adds to the selection, a click on nothing
   clears it; the gizmo follows the tool; orbit, pan and zoom as in the viewer; Delete
   removes; `Ctrl/⌘+D` duplicates; `Ctrl/⌘+Z`, `Ctrl/⌘+Shift+Z` and `Ctrl/⌘+Y` undo and
-  redo; arrow keys nudge the selection by the snap step on the ground plane. A model file
+  redo; arrow keys nudge the selection by the snap step on the ground plane. When the
+  focused element goes away (a deleted row, timeline key or menu entry) the editor takes
+  the focus back, so these keys keep working. A model file
   dropped on the viewport is added to the scene. A gizmo drag is one undo step.
 - **Outliner:** the tree with an icon per kind; click selects; double click renames; the
   eye shows and hides; drag changes order and parent; a context menu with Duplicate,
@@ -649,6 +651,7 @@ Acceptance (`apps/scene3d/tests/`):
 - `adding a cube from the toolbar selects it and is one undo step`
 - `Properties shows every X, Y and Z value whole`
 - `a typed number keeps its full precision within the limits`
+- `Ctrl+Z works after deleting the focused row`
 - `adding an object frames it as Frame selection does, and undo leaves the view`
 - `the outliner lists the scene and renames, hides, reorders and reparents through operations`
 - `the properties panel edits transform, sizes and material as operations`
