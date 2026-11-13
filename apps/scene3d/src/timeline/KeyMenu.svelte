@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { tick } from 'svelte'
+  import { placeMenu } from '../place'
   import type { Ease } from '@gladoffice/scene3d-core/anim'
   import type { TimelineState } from './model.svelte'
 
@@ -31,6 +32,11 @@
   const items = () => [
     ...(panel?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)') ?? []),
   ]
+
+  // at the pointer, inside the window (above it near the bottom)
+  $effect(() => {
+    if (panel) placeMenu(panel, at)
+  })
 
   $effect(() => {
     void tick().then(() => items()[0]?.focus())
@@ -74,8 +80,6 @@
   role="menu"
   tabindex="-1"
   aria-label={t.tlKeyMenu}
-  style:left="{at.x}px"
-  style:top="{at.y}px"
   data-testid="tl-key-menu"
   onkeydown={keydown}
 >

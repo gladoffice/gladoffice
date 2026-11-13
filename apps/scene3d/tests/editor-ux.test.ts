@@ -1,0 +1,122 @@
+// SPDX-License-Identifier: Apache-2.0
+// The 3D editor's usability fixes (docs/spec/scene3d.md, The editor; review of 2026-11-13)
+// with the in-memory document and view of fake-doc.ts in place of core.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushSync, tick } from 'svelte'
+import { IS_MAC } from '@gladoffice/i18n'
+import type { EditorContext, EditorHandle } from '@gladoffice/platform'
+import { DEFAULTS, FakeDoc, FakeView, node } from './fake-doc'
+
+let nextDoc: FakeDoc | undefined
+vi.mock('../src/core', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../src/core')>()
+  return {
+    ...real,
+    createDoc: () => nextDoc ?? new FakeDoc(),
+    openDoc: (bytes: Uint8Array, name: string) => FakeDoc.open(bytes, name),
+    createView: (_root: unknown, options: import('../src/core').ViewOptions) =>
+      new FakeView(options),
+    primitiveDefaults: (shape: string) => DEFAULTS[shape] ?? {},
+  }
+})
+
+const { mountEditor } = await import('../src/index')
+type SceneNode = import('../src/core').SceneNode
+
+let handle: EditorHandle | undefined
+let host: HTMLElement
+let doc: FakeDoc
+
+async function open(tree: SceneNode[] = []) {
+  host = document.body.appendChild(document.createElement('div'))
+  doc = new FakeDoc(tree)
+  nextDoc = doc
+  const ctx: EditorContext = {
+    lang: 'en',
+    platform: {} as EditorContext['platform'],
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    request: vi.fn(),
+    exportFile: vi.fn(async () => true),
+  }
+  handle = await mountEditor(host, ctx)
+  flushSync()
+  return ctx
+}
+
+async function settle() {
+  for (let i = 0; i < 3; i++) {
+    await Promise.resolve()
+    await tick()
+  }
+  flushSync()
+}
+
+const editor = () => host.querySelector<HTMLElement>('.s3-editor')!
+const row = (id: string) => host.querySelector<HTMLElement>(`[role="treeitem"][data-id="${id}"]`)!
+const menuItem = (name: string) =>
+  [...host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(
+    (b) => b.textContent?.trim() === name,
+  )
+function key(
+  key: string,
+  options: { mod?: boolean; shift?: boolean; target?: HTMLElement } = {},
+): KeyboardEvent {
+  const event = new KeyboardEvent('keydown', {
+    key,
+    bubbles: true,
+    cancelable: true,
+    shiftKey: options.shift ?? false,
+    ctrlKey: Boolean(options.mod && !IS_MAC),
+    metaKey: Boolean(options.mod && IS_MAC),
+  })
+  ;(options.target ?? editor()).dispatchEvent(event)
+  return event
+}
+const three = () => [
+  node('a', 'primitive', { name: 'A', shape: 'box' }),
+  node('b', 'primitive', { name: 'B', shape: 'box' }),
+  node('c', 'light', { name: 'C' }),
+]
+
+beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+})
+
+afterEach(() => {
+  handle?.dispose()
+  handle = undefined
+  nextDoc = undefined
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+  vi.useRealTimers()
+  document.body.replaceChildren()
+})
+
+describe('3D editor usability', () => {
+  it('the outliner menu opens at the pointer inside a page that starts 64 px down', async () => {
+    await open(three())
+    // the editor page's containing block starts 64 px down (contain: strict)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const left = parseFloat(this.style.left) || 0
+      const top = parseFloat(this.style.top) || 0
+      return { left, top: top + 64, width: 200, height: 120 } as DOMRect
+    })
+    row('b').dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, clientX: 30, clientY: 150 }),
+    )
+    flushSync()
+    await tick()
+    const menu = host.querySelector<HTMLElement>('[role="menu"]')!
+    expect([menu.style.left, menu.style.top]).toEqual(['30px', '86px'])
+  })
+})

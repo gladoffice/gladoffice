@@ -12,6 +12,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { tick } from 'svelte'
+  import { placeMenu } from './place'
 
   /**
    * A button with a menu under it (or at a point, for a context menu): arrows, Home and End
@@ -58,6 +59,11 @@
     onClose?.()
     if (refocus) trigger?.focus()
   }
+
+  // a context menu at the pointer, inside the window
+  $effect(() => {
+    if (at && panel) placeMenu(panel, at)
+  })
 
   $effect(() => {
     if (!shown) return
@@ -112,8 +118,6 @@
       bind:this={panel}
       class="s3-menu"
       class:s3-at={Boolean(at)}
-      style:left={at ? `${at.x}px` : undefined}
-      style:top={at ? `${at.y}px` : undefined}
       role="menu"
       tabindex="-1"
       aria-label={label}

@@ -613,6 +613,10 @@ two panels become drawers opened from the toolbar.
 - **Outliner:** the tree with an icon per kind; click selects; double click renames; the
   eye shows and hides; drag changes order and parent; a context menu with Duplicate,
   Delete, Group, Rename.
+- **Menus:** a context menu (the outliner's, the timeline's key menu) opens at the pointer
+  and stays inside the window: moved left at the right edge, above the pointer when there
+  is no room below. The editor page has `contain: strict`, so a `position: fixed` menu
+  takes off the page's corner (`apps/scene3d/src/place.ts`).
 - **Properties:** for the selection: name; Transform (position, rotation, scale; number
   fields that accept dragging; X, Y and Z share one row, shown to two decimals for metres
   and the scale and one for degrees, without spin buttons, so every value is readable;
@@ -649,6 +653,8 @@ Acceptance (`apps/scene3d/tests/`):
 - `keys choose tools, delete, duplicate, undo and redo`
 - `a new scene saves as GLB and opens again with the same tree`
 - `Save As OBJ or STL writes a copy and the tab keeps its GLB scene`
+- `the outliner menu opens at the pointer inside a page that starts 64 px down`,
+  `a context menu near the bottom or the right edge flips or moves inside the window`
 - `every string has a key in every language`
 
 E2E (`e2e/web/scene3d.spec.ts`): `a new 3D scene gets a cube and a light, saves as GLB
