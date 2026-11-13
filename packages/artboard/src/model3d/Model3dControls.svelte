@@ -14,13 +14,15 @@
   import type { Model3dView } from './camera'
   import { model3dUi, startOrbit, stopOrbit } from './ui.svelte'
   import { isVideo } from '../video/model'
+  import { FEATURE_3D } from '@gladoffice/platform/features'
 
   /**
    * The 3D model toolbar (docs/spec/scene3d-embed.md, Insert and properties): Turn, the
    * views, On the web (Live 3D on exported websites), in a video Turn speed (video.md, 12),
-   * Replace model and Edit in 3D editor.
+   * Replace model and Edit in 3D editor. Those two make or edit 3D content, so they show
+   * only with the 3D switch on (`with3d`, docs/spec/scene3d.md, Feature switch).
    */
-  let { el }: { el: Model3dElement } = $props()
+  let { el, with3d = FEATURE_3D }: { el: Model3dElement; with3d?: boolean } = $props()
 
   const orbiting = $derived(model3dUi.orbiting === el.id)
   const VIEWS: [Model3dView | 'reset', MessageKey][] = [
@@ -50,7 +52,9 @@
     })
 
   let input = $state<HTMLInputElement>()
+  // the editing code loads only in a build with 3D on: the off build drops these import()s
   const replace = async (file: File) => {
+    if (!FEATURE_3D) return
     stopOrbit()
     try {
       const { replacedModel } = await import('./insert')
@@ -68,7 +72,7 @@
   }
   const openLinked = linkHost.openLinked
   const editIn3d = () => {
-    if (!openLinked) return
+    if (!FEATURE_3D || !openLinked) return
     stopOrbit()
     void import('./linked').then(({ openLinkedModel3d }) => openLinkedModel3d(openLinked, el.id))
   }
@@ -142,23 +146,25 @@
     <field.default {el} />
   {/await}
 {/if}
-<ToolbarDivider />
-<IconBtn label={t('Replace model')} data-model3d-replace onclick={() => input?.click()}>
-  <Icon icon={Replace} size={15} />
-</IconBtn>
-{#if openLinked}
-  <IconBtn label={t('Edit in 3D editor')} data-model3d-edit onclick={editIn3d}>
-    <Icon icon={Box} size={15} />
+{#if with3d}
+  <ToolbarDivider />
+  <IconBtn label={t('Replace model')} data-model3d-replace onclick={() => input?.click()}>
+    <Icon icon={Replace} size={15} />
   </IconBtn>
+  {#if openLinked}
+    <IconBtn label={t('Edit in 3D editor')} data-model3d-edit onclick={editIn3d}>
+      <Icon icon={Box} size={15} />
+    </IconBtn>
+  {/if}
+  <input
+    bind:this={input}
+    type="file"
+    accept=".glb,.gltf,.obj,.stl"
+    class="hidden"
+    onchange={(e) => {
+      const file = e.currentTarget.files?.[0]
+      e.currentTarget.value = ''
+      if (file) void replace(file)
+    }}
+  />
 {/if}
-<input
-  bind:this={input}
-  type="file"
-  accept=".glb,.gltf,.obj,.stl"
-  class="hidden"
-  onchange={(e) => {
-    const file = e.currentTarget.files?.[0]
-    e.currentTarget.value = ''
-    if (file) void replace(file)
-  }}
-/>

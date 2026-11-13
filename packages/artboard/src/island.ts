@@ -6,6 +6,7 @@
 import type { agentPanelErrorKey } from '@gladoffice/ai-web/agent-panel'
 import type { EditorContext } from '@gladoffice/platform'
 import { toBase64 } from '@gladoffice/platform/base64'
+import { FEATURE_3D } from '@gladoffice/platform/features'
 import type { SemanticRequest } from './export/semantic'
 import type { ArtboardDocument } from './types'
 import type { ArtboardEditorContext, ArtboardEditorHandle, PptxImport } from './mount'
@@ -28,15 +29,18 @@ export async function mountEditor(
     canConvertFromPptx: async (to) =>
       (await import('@gladoffice/office-convert')).available('pptx', to),
     convertFromPptx: (bytes, to, options) => convertPresentation(bytes, 'pptx', to, options),
-    // the 3D editor's model library over the editor, in its theme (scene3d-embed.md)
-    pickLibraryModel: () =>
-      import('./mount').then(({ pickFromLibrary }) =>
-        pickFromLibrary({
-          lang: context.lang,
-          target: container.querySelector<HTMLElement>('.gladoffice-artboard') ?? container,
-          accent: 'var(--color-brand-600)',
-        }),
-      ),
+    // the 3D editor's model library over the editor, in its theme (scene3d-embed.md); none
+    // with the 3D switch off (scene3d.md, Feature switch)
+    pickLibraryModel: FEATURE_3D
+      ? () =>
+          import('./mount').then(({ pickFromLibrary }) =>
+            pickFromLibrary({
+              lang: context.lang,
+              target: container.querySelector<HTMLElement>('.gladoffice-artboard') ?? container,
+              accent: 'var(--color-brand-600)',
+            }),
+          )
+      : undefined,
   })
 }
 

@@ -11,11 +11,14 @@
   let {
     disabled,
     t,
+    with3d,
     canEditInTab,
     onCommand,
   }: {
     disabled: boolean
     t: (key: StringKey) => string
+    /** the 3D switch (scene3d.md, Feature switch): Replace model and Edit in 3D editor */
+    with3d: boolean
     /** Edit in 3D editor: only with linked tabs */
     canEditInTab: boolean
     onCommand: (command: Model3dCommand) => void
@@ -51,16 +54,18 @@
         >
       {/each}
     </div>
-    <div class="rb-col">
-      <button class="rb-small" {disabled} onclick={() => onCommand('replace')}
-        ><Icon kind="ReplacePicture" size={18} /><span>{t('ribbon3dReplace')}</span></button
-      >
-      {#if canEditInTab}
-        <button class="rb-small" {disabled} onclick={() => onCommand('edit')}
-          ><Icon kind="Cube" size={18} /><span>{t('ribbon3dEdit')}</span></button
+    {#if with3d}
+      <div class="rb-col">
+        <button class="rb-small" {disabled} onclick={() => onCommand('replace')}
+          ><Icon kind="ReplacePicture" size={18} /><span>{t('ribbon3dReplace')}</span></button
         >
-      {/if}
-    </div>
+        {#if canEditInTab}
+          <button class="rb-small" {disabled} onclick={() => onCommand('edit')}
+            ><Icon kind="Cube" size={18} /><span>{t('ribbon3dEdit')}</span></button
+          >
+        {/if}
+      </div>
+    {/if}
   </div>
   <div class="ribbon-group-label">{t('ribbonGroup3dModel')}</div>
 </div>
