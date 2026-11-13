@@ -296,4 +296,30 @@ describe('3D editor usability', () => {
     flushSync()
     expect(FakeView.last!.selected).toEqual([])
   })
+
+  it('Shift+click selects a range of outliner rows and Ctrl or Cmd+click toggles one', async () => {
+    await open([
+      ...three(),
+      node('d', 'primitive', { name: 'D', shape: 'box' }),
+      node('e', 'primitive', { name: 'E', shape: 'box' }),
+    ])
+    const click = (id: string, mods: MouseEventInit = {}) => {
+      row(id).dispatchEvent(new MouseEvent('click', { bubbles: true, ...mods }))
+      flushSync()
+    }
+    const mod = IS_MAC ? { metaKey: true } : { ctrlKey: true }
+    click('b')
+    click('d', { shiftKey: true })
+    expect(FakeView.last!.selected).toEqual(['b', 'c', 'd'])
+    // upwards from the same anchor
+    click('a', { shiftKey: true })
+    expect(FakeView.last!.selected).toEqual(['b', 'a'])
+    click('e', mod)
+    expect(FakeView.last!.selected).toEqual(['b', 'a', 'e'])
+    click('a', mod)
+    expect(FakeView.last!.selected).toEqual(['b', 'e'])
+    // the toggled row is the next range's anchor
+    click('c', { shiftKey: true })
+    expect(FakeView.last!.selected).toEqual(['a', 'b', 'c'])
+  })
 })
