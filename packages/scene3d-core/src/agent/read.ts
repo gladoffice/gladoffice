@@ -3,8 +3,10 @@
  * `readScene` (docs/spec/scene3d.md, AI and outside agents): the described tree and the
  * scene settings for a model, compact: numbers rounded to 3 decimals, default transforms
  * left out, and past a node limit the rest counted with a note. Animation comes as the
- * model clips and each track's key count; one node's keys in full on request.
+ * model clips and each track's key count; one node's keys in full on request. Models,
+ * primitives and recipes carry their world size and bottom corner, the scene its extent.
  */
+import { Box3, Color, type Material, type Mesh, type Object3D } from 'three'
 import type { AnimKey, AnimProperty, AnimationInfo } from '../anim/types'
 import type { SceneDoc } from '../doc/doc'
 import type {
@@ -17,6 +19,7 @@ import type {
   SceneSettings,
   Vec3,
 } from '../doc/types'
+import { dataOf } from '../doc/nodes'
 import { triangles } from '../io/stats'
 
 /** nodes `readScene` lists before it counts the rest */
@@ -41,8 +44,12 @@ export interface ReadNode {
   /** without the fields at their off values */
   material?: MaterialSpec
   slots?: string[]
-  /** a recipe's material overrides, by slot */
-  materials?: Record<string, MaterialSpec>
+  /** a recipe's material overrides, or a model's materials (colour, metalness, roughness), by slot */
+  materials?: Record<string, Partial<MaterialSpec>>
+  /** a model's, primitive's or recipe's world bounds: width, height and depth, metres */
+  size?: Vec3
+  /** the bounds' lowest corner (x, y, z), metres: y is its bottom */
+  min?: Vec3
   /** without the fields its type does not use */
   light?: Partial<LightProps>
   camera?: CameraProps
@@ -84,8 +91,16 @@ export interface ReadAnimation {
   tracks?: ReadTrack[]
 }
 
+/** world bounds: width, height and depth, and the lowest corner, metres */
+export interface ReadExtent {
+  size: Vec3
+  min: Vec3
+}
+
 export interface SceneRead {
   scene: SceneSettings
+  /** the bounds of every model, primitive and recipe read; left out when there is none */
+  extent?: ReadExtent
   /** every node of the scene (or of the node read) */
   nodes: number
   triangles: number
@@ -138,6 +153,35 @@ function light(l: LightProps): Partial<LightProps> {
   }
   if (l.light === 'directional' || out.range === 0) delete out.range
   if (!out.castShadow) delete out.castShadow
+  return out
+}
+
+const SOLID = new Set<NodeKind>(['model', 'primitive', 'recipe'])
+
+const extentOf = (box: Box3): ReadExtent => ({
+  size: vec([box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z]),
+  min: vec([box.min.x, box.min.y, box.min.z]),
+})
+
+/** a model's materials by slot: colour, metalness and roughness (as `material` writes them) */
+function modelMaterials(object: Object3D): Record<string, Partial<MaterialSpec>> {
+  const out: Record<string, Partial<MaterialSpec>> = {}
+  object.traverse((node) => {
+    const m = (node as Mesh).material
+    if (!m) return
+    for (const one of (Array.isArray(m) ? m : [m]) as (Material & {
+      color?: Color
+      metalness?: number
+      roughness?: number
+    })[]) {
+      if (one.name in out) continue
+      const spec: Partial<MaterialSpec> = {}
+      if (one.color instanceof Color) spec.color = `#${one.color.getHexString()}`
+      if (one.metalness) spec.metalness = r3(one.metalness)
+      if (one.roughness !== undefined) spec.roughness = r3(one.roughness)
+      out[one.name] = spec
+    }
+  })
   return out
 }
 
@@ -238,6 +282,29 @@ export function readScene(doc: SceneDoc, options: ReadOptions = {}): SceneRead {
     roots = [one]
     tris = triangles(doc.node(options.node)!)
   } else tris = triangles(doc.root)
+  // each solid's world bounds, by id; the scene's extent is their union
+  doc.root.updateMatrixWorld(true)
+  const objects = new Map<string, Object3D>()
+  doc.root.traverse((o) => {
+    const id = dataOf(o)?.id
+    if (id !== undefined && !objects.has(id)) objects.set(id, o)
+  })
+  const bounds = new Map<string, Box3>()
+  const all3 = new Box3()
+  const measure = (nodes: SceneNode[]) => {
+    for (const n of nodes) {
+      const object = objects.get(n.id)
+      if (SOLID.has(n.kind) && object) {
+        const box = new Box3().setFromObject(object)
+        if (!box.isEmpty()) {
+          bounds.set(n.id, box)
+          all3.union(box)
+        }
+      }
+      measure(n.children)
+    }
+  }
+  measure(roots)
   let listed = 0
   const compact = (n: SceneNode): ReadNode => {
     listed++
@@ -255,6 +322,10 @@ export function readScene(doc: SceneDoc, options: ReadOptions = {}): SceneRead {
     if (n.material) out.material = material(n.material)
     if (n.slots) out.slots = n.slots
     if (n.materials) out.materials = n.materials
+    else if (n.kind === 'model' && objects.has(n.id))
+      out.materials = modelMaterials(objects.get(n.id)!)
+    const box = bounds.get(n.id)
+    if (box) Object.assign(out, extentOf(box))
     if (n.light) out.light = light(n.light)
     if (n.camera) out.camera = rounded(n.camera)
     const children = take(n.children)
@@ -271,7 +342,13 @@ export function readScene(doc: SceneDoc, options: ReadOptions = {}): SceneRead {
   }
   const tree = take(roots)
   const nodes = count(roots)
-  const read: SceneRead = { scene: doc.scene, nodes, triangles: tris, tree }
+  const read: SceneRead = {
+    scene: doc.scene,
+    ...(all3.isEmpty() ? {} : { extent: extentOf(all3) }),
+    nodes,
+    triangles: tris,
+    tree,
+  }
   if (nodes > listed) {
     read.more = nodes - listed
     read.note = `${read.more} more node(s) not listed: read one group with node "<id>"`

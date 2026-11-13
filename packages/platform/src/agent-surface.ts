@@ -21,6 +21,13 @@ import type {
   UndoStatus,
 } from './agent'
 
+/**
+ * The sentence every editor's agent prompt carries about files (docs/spec/ai.md, Undo
+ * AI): the editor's tools never save; the dock's workspace tools save and export.
+ */
+export const SAVE_THROUGH_WORKSPACE =
+  "This editor's tools never save or export files: to save, save as or write a copy in another format, use the workspace tools document_save, document_save_as and document_export."
+
 /** A failure the editor explains; its message reaches the model. Other throws do not. */
 export class AgentSurfaceError extends Error {
   constructor(

@@ -49,6 +49,7 @@ export {
   readScene,
   type ReadAnimation,
   type ReadClip,
+  type ReadExtent,
   type ReadNode,
   type ReadOptions,
   type ReadTrack,

@@ -226,7 +226,12 @@ takes both back`). When only the later part can be undone (the earlier is no lon
     closed on its own.
   - Editor tools never save files. The AI saves, exports and opens or creates
     documents only through the workspace control's tools, which run the shell's own
-    save flow ([agent-rpc.md](agent-rpc.md#workspace-control)).
+    save flow ([agent-rpc.md](agent-rpc.md#workspace-control)). Every editor's agent
+    prompt says this in one shared sentence (`SAVE_THROUGH_WORKSPACE`,
+    `@gladoffice/platform/agent-surface`) that names `document_save`, `document_save_as`
+    and `document_export`, never "Never save, export"
+    (`the editor prompt sends saving and exporting to the workspace tools`,
+    `packages/platform/tests/agent-surface.test.ts` and each editor's agent test).
 - **Confirming destructive actions** (learned from Claude for Excel and PowerPoint).
   Before a call that deletes or overwrites a lot, or that cannot be taken back in the
   saved file, the dock shows one inline prompt, "Allow this action?" with what the call

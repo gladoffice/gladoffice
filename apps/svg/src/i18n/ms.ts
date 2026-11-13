@@ -650,4 +650,11 @@ export default {
   'shortcuts.duplicateDrag': 'Duplikasi pilihan dan alihkan salinannya',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + seret',
   'shortcuts.suspendSnap': 'Gerakkan tanpa melekap',
+
+  // English until translated
+  'agent.edited': 'Edited the drawing ({count} operations)',
+  'agent.rejected': 'Drawing edit rejected',
+  'agent.unchanged': 'Nothing in the drawing changed',
+  'agent.read': 'Read the drawing',
+  'agent.readGuide': 'Read the guide',
 } satisfies Record<EnglishKey, string>

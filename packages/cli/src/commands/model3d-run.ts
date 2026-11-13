@@ -20,6 +20,7 @@ import {
   type ApplyResult,
   type ModelLibraryHit,
   type ReadAnimation,
+  type ReadExtent,
   type ReadNode,
   type SceneRead,
 } from '../../../scene3d-core/src/agent/index'
@@ -76,10 +77,13 @@ async function load(file: string | undefined, ctx: CommandContext) {
 
 function head(name: string, read: SceneRead): string {
   const s = read.scene
-  return `${name}: ${read.nodes} node(s), ${read.triangles.toLocaleString('en')} triangle(s), background ${s.background ?? 'none'}, ambient ${s.ambient} ${s.ambientColor}, render camera ${s.activeCamera ?? 'none'}`
+  const extent = read.extent ? `, extent ${size(read.extent)}` : ''
+  return `${name}: ${read.nodes} node(s), ${read.triangles.toLocaleString('en')} triangle(s)${extent}, background ${s.background ?? 'none'}, ambient ${s.ambient} ${s.ambientColor}, render camera ${s.activeCamera ?? 'none'}`
 }
 
 const v = (x: number[]) => x.join(',')
+/** world bounds as "2x1x1 m from 0,0,-2.5" (width x height x depth, from the lowest corner) */
+const size = (e: ReadExtent): string => `${e.size.join('x')} m from ${v(e.min)}`
 
 /** one line per node, indented by depth: the human form of `model3d read` */
 function outline(nodes: ReadNode[], depth = 1): string[] {
@@ -93,7 +97,9 @@ function outline(nodes: ReadNode[], depth = 1): string[] {
     if (n.scale) parts.push(`scale ${v(n.scale)}`)
     if (n.params) parts.push(JSON.stringify(n.params))
     if (n.material) parts.push(`material ${JSON.stringify(n.material)}`)
+    if (n.size && n.min) parts.push(`size ${size({ size: n.size, min: n.min })}`)
     if (n.slots?.length) parts.push(`slots ${n.slots.join(', ')}`)
+    if (n.materials) parts.push(`materials ${JSON.stringify(n.materials)}`)
     if (n.light) parts.push(JSON.stringify(n.light))
     if (n.camera) parts.push(JSON.stringify(n.camera))
     return [parts.join('  '), ...outline(n.children ?? [], depth + 1)]

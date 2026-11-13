@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
+import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface'
 import type { TemplateLibrary } from '../components/config'
 import { editor } from '../store/editorStore.svelte'
 import type { DocKind } from '../types'
@@ -37,6 +38,12 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
       agent.dispose()
     }
   }
+
+  it('the editor prompt sends saving and exporting to the workspace tools', async () => {
+    const text = await prompt()
+    expect(text).toContain(SAVE_THROUGH_WORKSPACE)
+    expect(text).not.toContain('Never save, export')
+  })
 
   it('the prompt carries the shared design rules for a new design', async () => {
     expect(await prompt()).toContain(DESIGN_RULES)

@@ -616,4 +616,11 @@ export default {
   'shortcuts.duplicateDrag': 'שכפל את הבחירה והזז את העותקים',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + גרירה',
   'shortcuts.suspendSnap': 'הזז ללא הצמדה',
+
+  // English until translated
+  'agent.edited': 'Edited the drawing ({count} operations)',
+  'agent.rejected': 'Drawing edit rejected',
+  'agent.unchanged': 'Nothing in the drawing changed',
+  'agent.read': 'Read the drawing',
+  'agent.readGuide': 'Read the guide',
 } satisfies Record<EnglishKey, string>
