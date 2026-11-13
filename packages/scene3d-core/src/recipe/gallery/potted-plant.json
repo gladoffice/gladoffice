@@ -65,11 +65,7 @@
       "radiusTop": "pot",
       "height": "pot * 1.5",
       "segments": 12,
-      "position": [
-        0,
-        "pot * 0.75",
-        0
-      ],
+      "position": [0, "pot * 0.75", 0],
       "material": "pot"
     },
     {
@@ -78,11 +74,7 @@
       "radius": "pot * 1.08",
       "height": "pot * 0.24",
       "segments": 12,
-      "position": [
-        0,
-        "pot * 1.38",
-        0
-      ],
+      "position": [0, "pot * 1.38", 0],
       "material": "rim"
     },
     {
@@ -91,11 +83,7 @@
       "radius": "pot * 0.96",
       "height": "pot * 0.04",
       "segments": 12,
-      "position": [
-        0,
-        "pot * 1.44",
-        0
-      ],
+      "position": [0, "pot * 1.44", 0],
       "material": "soil"
     },
     {
@@ -103,23 +91,11 @@
       "repeat": "leaves",
       "as": "i",
       "part": {
-        "position": [
-          0,
-          "pot * 1.4",
-          0
-        ],
-        "rotation": [
-          0,
-          "i * 360 / leaves",
-          0
-        ],
+        "position": [0, "pot * 1.4", 0],
+        "rotation": [0, "i * 360 / leaves", 0],
         "group": [
           {
-            "rotation": [
-              "20 + (i % (leaves / 2) * 3 % 5) * 11",
-              0,
-              0
-            ],
+            "rotation": ["20 + (i % (leaves / 2) * 3 % 5) * 11", 0, 0],
             "group": [
               {
                 "shape": "sphere",
@@ -130,11 +106,7 @@
                   "height * 0.5 * (1 - (i % (leaves / 2) * 2 % 3) * 0.18)",
                   "height * 0.025"
                 ],
-                "position": [
-                  0,
-                  "height * 0.5 * (1 - (i % (leaves / 2) * 2 % 3) * 0.18)",
-                  0
-                ],
+                "position": [0, "height * 0.5 * (1 - (i % (leaves / 2) * 2 % 3) * 0.18)", 0],
                 "material": "leaf"
               }
             ]
@@ -147,38 +119,18 @@
       "repeat": "floor(leaves / 2)",
       "as": "i",
       "part": {
-        "position": [
-          0,
-          "pot * 1.4",
-          0
-        ],
-        "rotation": [
-          0,
-          "(i + 0.5) * 720 / leaves",
-          0
-        ],
+        "position": [0, "pot * 1.4", 0],
+        "rotation": [0, "(i + 0.5) * 720 / leaves", 0],
         "group": [
           {
-            "rotation": [
-              8,
-              0,
-              0
-            ],
+            "rotation": [8, 0, 0],
             "group": [
               {
                 "shape": "sphere",
                 "radius": 1,
                 "segments": 8,
-                "scale": [
-                  "height * 0.09",
-                  "height * 0.5",
-                  "height * 0.022"
-                ],
-                "position": [
-                  0,
-                  "height * 0.5",
-                  0
-                ],
+                "scale": ["height * 0.09", "height * 0.5", "height * 0.022"],
+                "position": [0, "height * 0.5", 0],
                 "material": "sprout"
               }
             ]

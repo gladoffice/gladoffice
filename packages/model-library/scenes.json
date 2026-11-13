@@ -13,14 +13,7 @@
     {
       "id": "scene-mug-rim-light",
       "name": "Mug with rim light",
-      "tags": [
-        "mug",
-        "product",
-        "podium",
-        "rim light",
-        "studio",
-        "teal"
-      ],
+      "tags": ["mug", "product", "podium", "rim light", "studio", "teal"],
       "category": "product",
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
@@ -34,14 +27,7 @@
     {
       "id": "scene-bottle-trio",
       "name": "Three bottles, long shadows",
-      "tags": [
-        "bottle",
-        "product",
-        "shadow",
-        "sun",
-        "glass",
-        "sand"
-      ],
+      "tags": ["bottle", "product", "shadow", "sun", "glass", "sand"],
       "category": "product",
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
@@ -55,15 +41,7 @@
     {
       "id": "scene-desk-mockup",
       "name": "Desk at dusk",
-      "tags": [
-        "desk",
-        "laptop",
-        "phone",
-        "plant",
-        "lamp",
-        "workspace",
-        "evening"
-      ],
+      "tags": ["desk", "laptop", "phone", "plant", "lamp", "workspace", "evening"],
       "category": "product",
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
@@ -77,14 +55,7 @@
     {
       "id": "scene-trophy-turntable",
       "name": "Trophy turntable",
-      "tags": [
-        "trophy",
-        "award",
-        "podium",
-        "turntable",
-        "loop",
-        "gold"
-      ],
+      "tags": ["trophy", "award", "podium", "turntable", "loop", "gold"],
       "category": "product",
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
@@ -98,14 +69,7 @@
     {
       "id": "scene-car-showroom",
       "name": "Car showroom",
-      "tags": [
-        "car",
-        "showroom",
-        "turntable",
-        "spotlight",
-        "loop",
-        "night"
-      ],
+      "tags": ["car", "showroom", "turntable", "spotlight", "loop", "night"],
       "category": "vehicles",
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
@@ -119,14 +83,7 @@
     {
       "id": "scene-street-dolly",
       "name": "Street camera move",
-      "tags": [
-        "street",
-        "houses",
-        "town",
-        "camera move",
-        "dolly",
-        "afternoon"
-      ],
+      "tags": ["street", "houses", "town", "camera move", "dolly", "afternoon"],
       "category": "outdoor",
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
@@ -141,15 +98,7 @@
     {
       "id": "scene-reading-corner",
       "name": "Reading corner at sunset",
-      "tags": [
-        "room",
-        "chair",
-        "bookcase",
-        "lamp",
-        "window",
-        "sunset",
-        "interior"
-      ],
+      "tags": ["room", "chair", "bookcase", "lamp", "window", "sunset", "interior"],
       "category": "interior",
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
@@ -163,13 +112,7 @@
     {
       "id": "scene-gear-train",
       "name": "Gear train",
-      "tags": [
-        "gears",
-        "mechanism",
-        "machine",
-        "engineering",
-        "loop"
-      ],
+      "tags": ["gears", "mechanism", "machine", "engineering", "loop"],
       "category": "abstract",
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
@@ -183,15 +126,7 @@
     {
       "id": "scene-orbit-model",
       "name": "Planets orbiting a sun",
-      "tags": [
-        "solar system",
-        "planets",
-        "orbit",
-        "sun",
-        "astronomy",
-        "space",
-        "loop"
-      ],
+      "tags": ["solar system", "planets", "orbit", "sun", "astronomy", "space", "loop"],
       "category": "education",
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
@@ -206,14 +141,7 @@
     {
       "id": "scene-character-hello",
       "name": "Character saying hello (animation plays, bones not editable)",
-      "tags": [
-        "character",
-        "person",
-        "greeting",
-        "animated character",
-        "rigged",
-        "park"
-      ],
+      "tags": ["character", "person", "greeting", "animated character", "rigged", "park"],
       "category": "characters",
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
@@ -233,15 +161,7 @@
     {
       "id": "scene-harbour-lighthouse",
       "name": "Lighthouse at dusk",
-      "tags": [
-        "lighthouse",
-        "harbour",
-        "sea",
-        "sailboat",
-        "dusk",
-        "beam",
-        "loop"
-      ],
+      "tags": ["lighthouse", "harbour", "sea", "sailboat", "dusk", "beam", "loop"],
       "category": "outdoor",
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
@@ -256,15 +176,7 @@
     {
       "id": "scene-windmill-hill",
       "name": "Windmill on a hill",
-      "tags": [
-        "windmill",
-        "hill",
-        "countryside",
-        "trees",
-        "fence",
-        "morning",
-        "loop"
-      ],
+      "tags": ["windmill", "hill", "countryside", "trees", "fence", "morning", "loop"],
       "category": "outdoor",
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
@@ -278,14 +190,7 @@
     {
       "id": "scene-rocket-pad",
       "name": "Rocket on the launch pad",
-      "tags": [
-        "rocket",
-        "launch pad",
-        "space",
-        "tower",
-        "camera move",
-        "tilt"
-      ],
+      "tags": ["rocket", "launch pad", "space", "tower", "camera move", "tilt"],
       "category": "education",
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",

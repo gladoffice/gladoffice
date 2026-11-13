@@ -64,11 +64,7 @@
           "sides": "ribs",
           "radius": "girth",
           "height": "height - girth",
-          "position": [
-            0,
-            "(height - girth) / 2",
-            0
-          ],
+          "position": [0, "(height - girth) / 2", 0],
           "material": "skin"
         },
         {
@@ -78,11 +74,7 @@
           "radiusTop": "girth * 0.45",
           "height": "girth",
           "segments": "ribs",
-          "position": [
-            0,
-            "height - girth / 2",
-            0
-          ],
+          "position": [0, "height - girth / 2", 0],
           "material": "crown"
         },
         {
@@ -106,22 +98,14 @@
           "repeat": "arms",
           "as": "i",
           "part": {
-            "rotation": [
-              0,
-              "i % 2 * 180 - floor(i / 2) * 90",
-              0
-            ],
+            "rotation": [0, "i % 2 * 180 - floor(i / 2) * 90", 0],
             "group": [
               {
                 "shape": "prism",
                 "sides": "ribs",
                 "radius": "girth * 0.65",
                 "height": "girth * 1.15",
-                "rotation": [
-                  0,
-                  0,
-                  90
-                ],
+                "rotation": [0, 0, 90],
                 "position": [
                   "girth * 1.075",
                   "height * (0.3 + i % 2 * 0.1 + floor(i / 2) * 0.06)",

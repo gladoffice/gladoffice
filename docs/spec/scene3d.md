@@ -832,8 +832,8 @@ thumbnails, packs, translations and a browser; the artboard template gallery is 
   music library name theirs, e.g. `Claude Opus 5.5`), `licence: "CC0-1.0"`, `file`
   (`scenes/<id>.glb`), `bytes`, `triangles`, `animated` (it has scene keys or a playing
   clip), `sources` (every model it embeds that the scene did not make itself: `{ model:
-  "<model library id>", licence: "CC0-1.0" }` or `{ url: "https://…", licence:
-  "CC0-1.0" }`; empty when it embeds none), `thumb` (`scene-thumbs/<id>.webp`), and
+"<model library id>", licence: "CC0-1.0" }` or `{ url: "https://…", licence:
+"CC0-1.0" }`; empty when it embeds none), `thumb` (`scene-thumbs/<id>.webp`), and
   `thumbTime` (optional, an animated scene only: the moment of its animation the
   thumbnail shows, in seconds from 0 to 600, as the timeline counts; without it the saved
   pose, so a skinned character shows its walk, not its rest pose). Categories, in display order: `product`,

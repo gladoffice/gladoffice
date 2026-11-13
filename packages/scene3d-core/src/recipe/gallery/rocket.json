@@ -66,11 +66,7 @@
           "radiusTop": "height * girth * 0.35",
           "height": "height * 0.05",
           "segments": 16,
-          "position": [
-            0,
-            "height * 0.025",
-            0
-          ],
+          "position": [0, "height * 0.025", 0],
           "material": "engine"
         },
         {
@@ -100,11 +96,7 @@
             "radiusTop": "height * girth * (0.8 - 0.2 * j)",
             "height": "(height * 0.79 / stages) * 0.12",
             "segments": 16,
-            "position": [
-              0,
-              "height * 0.05 + (height * 0.79 / stages) * (j + 0.94)",
-              0
-            ],
+            "position": [0, "height * 0.05 + (height * 0.79 / stages) * (j + 0.94)", 0],
             "material": "engine"
           }
         },
@@ -117,11 +109,7 @@
             "radius": "height * girth * (1 - 0.2 * j) * 1.015",
             "height": "(height * 0.79 / stages) * 0.1",
             "segments": 16,
-            "position": [
-              0,
-              "height * 0.05 + (height * 0.79 / stages) * (j + 0.7)",
-              0
-            ],
+            "position": [0, "height * 0.05 + (height * 0.79 / stages) * (j + 0.7)", 0],
             "material": "accent"
           }
         },
@@ -131,11 +119,7 @@
           "radius": "height * girth * (1.2 - 0.2 * stages)",
           "height": "height * 0.16",
           "segments": 16,
-          "position": [
-            0,
-            "height * 0.92",
-            0
-          ],
+          "position": [0, "height * 0.92", 0],
           "material": "accent"
         },
         {
@@ -143,38 +127,18 @@
           "repeat": "fins",
           "as": "i",
           "part": {
-            "rotation": [
-              0,
-              "-90 + i * 360 / fins",
-              0
-            ],
+            "rotation": [0, "-90 + i * 360 / fins", 0],
             "group": [
               {
                 "shape": "extrude",
                 "points": [
-                  [
-                    "height * girth * 0.95",
-                    "-height * 0.22"
-                  ],
-                  [
-                    "height * girth * 2.1",
-                    "-height * 0.08"
-                  ],
-                  [
-                    "height * girth * 2.1",
-                    0
-                  ],
-                  [
-                    "height * girth * 0.5",
-                    0
-                  ]
+                  ["height * girth * 0.95", "-height * 0.22"],
+                  ["height * girth * 2.1", "-height * 0.08"],
+                  ["height * girth * 2.1", 0],
+                  ["height * girth * 0.5", 0]
                 ],
                 "height": "height * girth * 0.12",
-                "rotation": [
-                  90,
-                  0,
-                  0
-                ],
+                "rotation": [90, 0, 0],
                 "material": "accent"
               }
             ]

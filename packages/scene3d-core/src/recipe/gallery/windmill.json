@@ -62,11 +62,7 @@
       "radiusTop": "height * 0.15",
       "height": "height * 0.9",
       "segments": 8,
-      "position": [
-        0,
-        "height * 0.45",
-        0
-      ],
+      "position": [0, "height * 0.45", 0],
       "material": "plaster"
     },
     {
@@ -75,11 +71,7 @@
       "sides": 8,
       "radius": "height * 0.32",
       "height": "height * 0.02",
-      "position": [
-        0,
-        "height * 0.33",
-        0
-      ],
+      "position": [0, "height * 0.33", 0],
       "material": "wood"
     },
     {
@@ -88,11 +80,7 @@
       "as": "p",
       "part": {
         "shape": "box",
-        "size": [
-          "height * 0.012",
-          "height * 0.07",
-          "height * 0.012"
-        ],
+        "size": ["height * 0.012", "height * 0.07", "height * 0.012"],
         "position": [
           "sin(p * 45 + 22.5) * height * 0.3",
           "height * 0.375",
@@ -104,16 +92,8 @@
     {
       "name": "Door",
       "shape": "box",
-      "size": [
-        "height * 0.09",
-        "height * 0.15",
-        "height * 0.04"
-      ],
-      "position": [
-        0,
-        "height * 0.075",
-        "height * 0.245"
-      ],
+      "size": ["height * 0.09", "height * 0.15", "height * 0.04"],
+      "position": [0, "height * 0.075", "height * 0.245"],
       "material": "wood"
     },
     {
@@ -122,16 +102,8 @@
       "as": "w",
       "part": {
         "shape": "box",
-        "size": [
-          "height * 0.05",
-          "height * 0.07",
-          "height * 0.04"
-        ],
-        "position": [
-          0,
-          "height * (0.5 + w * 0.2)",
-          "height * (0.215 - w * 0.035)"
-        ],
+        "size": ["height * 0.05", "height * 0.07", "height * 0.04"],
+        "position": [0, "height * (0.5 + w * 0.2)", "height * (0.215 - w * 0.035)"],
         "material": "wood"
       }
     },
@@ -141,11 +113,7 @@
       "radius": "height * 0.19",
       "height": "height * 0.22",
       "segments": 8,
-      "position": [
-        0,
-        "height * 1.01",
-        0
-      ],
+      "position": [0, "height * 1.01", 0],
       "material": "roof"
     },
     {
@@ -154,74 +122,38 @@
       "radius": "height * 0.025",
       "height": "height * 0.24",
       "segments": 8,
-      "rotation": [
-        90,
-        0,
-        0
-      ],
-      "position": [
-        0,
-        "height",
-        "height * 0.12"
-      ],
+      "rotation": [90, 0, 0],
+      "position": [0, "height", "height * 0.12"],
       "material": "wood"
     },
     {
       "name": "Rotor",
-      "position": [
-        0,
-        "height",
-        "height * 0.24"
-      ],
+      "position": [0, "height", "height * 0.24"],
       "group": [
         {
           "shape": "cylinder",
           "radius": "height * 0.045",
           "height": "height * 0.06",
           "segments": 8,
-          "rotation": [
-            90,
-            0,
-            0
-          ],
+          "rotation": [90, 0, 0],
           "material": "wood"
         },
         {
           "repeat": "blades",
           "as": "j",
           "part": {
-            "rotation": [
-              0,
-              0,
-              "j * 360 / blades"
-            ],
+            "rotation": [0, 0, "j * 360 / blades"],
             "group": [
               {
                 "shape": "box",
-                "size": [
-                  "height * 0.025",
-                  "height * length",
-                  "height * 0.025"
-                ],
-                "position": [
-                  0,
-                  "height * length / 2",
-                  "height * 0.015"
-                ],
+                "size": ["height * 0.025", "height * length", "height * 0.025"],
+                "position": [0, "height * length / 2", "height * 0.015"],
                 "material": "wood"
               },
               {
                 "shape": "box",
-                "size": [
-                  "height * length * sail",
-                  "height * length * 0.76",
-                  "height * 0.006"
-                ],
-                "position": [
-                  0,
-                  "height * length * 0.6",
-                  0
-                ],
+                "size": ["height * length * sail", "height * length * 0.76", "height * 0.006"],
+                "position": [0, "height * length * 0.6", 0],
                 "material": "sail"
               },
               {
@@ -229,16 +161,8 @@
                 "as": "b",
                 "part": {
                   "shape": "box",
-                  "size": [
-                    "height * length * sail * 1.08",
-                    "height * 0.008",
-                    "height * 0.01"
-                  ],
-                  "position": [
-                    0,
-                    "height * length * (0.24 + b * 0.18)",
-                    "height * 0.008"
-                  ],
+                  "size": ["height * length * sail * 1.08", "height * 0.008", "height * 0.01"],
+                  "position": [0, "height * length * (0.24 + b * 0.18)", "height * 0.008"],
                   "material": "wood"
                 }
               }

@@ -67,11 +67,7 @@
       "sides": 8,
       "radius": "height * 0.11 * 1.4",
       "height": "height * 0.05",
-      "position": [
-        0,
-        "height * 0.025",
-        0
-      ],
+      "position": [0, "height * 0.025", 0],
       "material": "stone"
     },
     {
@@ -81,11 +77,7 @@
       "radiusTop": "height * 0.11 * (1 - taper)",
       "height": "height * 0.72",
       "segments": 16,
-      "position": [
-        0,
-        "height * 0.41",
-        0
-      ],
+      "position": [0, "height * 0.41", 0],
       "material": "paint"
     },
     {
@@ -109,16 +101,8 @@
     {
       "name": "Door",
       "shape": "box",
-      "size": [
-        "height * 0.11 * 0.4",
-        "height * 0.075",
-        "height * 0.11 * 0.2"
-      ],
-      "position": [
-        0,
-        "height * 0.05 + height * 0.0375",
-        "height * 0.11 * 0.95"
-      ],
+      "size": ["height * 0.11 * 0.4", "height * 0.075", "height * 0.11 * 0.2"],
+      "position": [0, "height * 0.05 + height * 0.0375", "height * 0.11 * 0.95"],
       "material": "iron"
     },
     {
@@ -127,11 +111,7 @@
       "radius": "height * 0.11 * (1 - taper) * 1.5",
       "height": "height * 0.025",
       "segments": 16,
-      "position": [
-        0,
-        "height * 0.7825",
-        0
-      ],
+      "position": [0, "height * 0.7825", 0],
       "material": "iron"
     },
     {
@@ -140,11 +120,7 @@
       "radius": "height * 0.11 * (1 - taper) * 1.45",
       "tube": "height * 0.004",
       "segments": 16,
-      "position": [
-        0,
-        "height * 0.83",
-        0
-      ],
+      "position": [0, "height * 0.83", 0],
       "material": "iron"
     },
     {
@@ -153,11 +129,7 @@
       "as": "p",
       "part": {
         "shape": "box",
-        "size": [
-          "height * 0.006",
-          "height * 0.04",
-          "height * 0.006"
-        ],
+        "size": ["height * 0.006", "height * 0.04", "height * 0.006"],
         "position": [
           "sin(p * 45) * height * 0.11 * (1 - taper) * 1.45",
           "height * 0.815",
@@ -172,11 +144,7 @@
       "sides": 8,
       "radius": "height * 0.11 * (1 - taper) * 0.78 * lantern",
       "height": "height * 0.08 * lantern",
-      "position": [
-        0,
-        "height * (0.795 + 0.04 * lantern)",
-        0
-      ],
+      "position": [0, "height * (0.795 + 0.04 * lantern)", 0],
       "material": "glass"
     },
     {
@@ -185,11 +153,7 @@
       "radius": "height * 0.11 * (1 - taper) * 0.98 * lantern",
       "height": "height * 0.06 * lantern",
       "segments": 8,
-      "position": [
-        0,
-        "height * (0.795 + 0.11 * lantern)",
-        0
-      ],
+      "position": [0, "height * (0.795 + 0.11 * lantern)", 0],
       "material": "stripe"
     },
     {
@@ -197,11 +161,7 @@
       "shape": "sphere",
       "radius": "height * 0.008 * lantern",
       "segments": 8,
-      "position": [
-        0,
-        "height * (0.795 + 0.145 * lantern)",
-        0
-      ],
+      "position": [0, "height * (0.795 + 0.145 * lantern)", 0],
       "material": "iron"
     }
   ]

@@ -63,31 +63,15 @@
     {
       "name": "Top",
       "shape": "box",
-      "size": [
-        "width",
-        0.035,
-        "depth"
-      ],
-      "position": [
-        0,
-        "height - 0.0175",
-        0
-      ],
+      "size": ["width", 0.035, "depth"],
+      "position": [0, "height - 0.0175", 0],
       "material": "top"
     },
     {
       "name": "Back panel",
       "shape": "box",
-      "size": [
-        "width - 0.12",
-        0.3,
-        0.018
-      ],
-      "position": [
-        0,
-        "height - 0.2",
-        "-depth / 2 + 0.06"
-      ],
+      "size": ["width - 0.12", 0.3, 0.018],
+      "position": [0, "height - 0.2", "-depth / 2 + 0.06"],
       "material": "body"
     },
     {
@@ -98,11 +82,7 @@
         "if": "(l % 2 == 0) * ((drawers == 0) + (pedestals == 1)) + (l % 2 == 1) * (drawers == 0)",
         "part": {
           "shape": "box",
-          "size": [
-            0.045,
-            "(height - 0.035)",
-            0.045
-          ],
+          "size": [0.045, "(height - 0.035)", 0.045],
           "position": [
             "(l % 2 * 2 - 1) * (width / 2 - 0.05)",
             "(height - 0.035) / 2",
@@ -119,24 +99,12 @@
         "repeat": "pedestals",
         "as": "p",
         "part": {
-          "position": [
-            "(1 - 2 * p) * (width / 2 - 0.23)",
-            0,
-            0
-          ],
+          "position": ["(1 - 2 * p) * (width / 2 - 0.23)", 0, 0],
           "group": [
             {
               "shape": "box",
-              "size": [
-                0.42,
-                "(height - 0.035)",
-                "depth - 0.1"
-              ],
-              "position": [
-                0,
-                "(height - 0.035) / 2",
-                0
-              ],
+              "size": [0.42, "(height - 0.035)", "depth - 0.1"],
+              "position": [0, "(height - 0.035) / 2", 0],
               "material": "body"
             },
             {
@@ -146,11 +114,7 @@
                 "group": [
                   {
                     "shape": "box",
-                    "size": [
-                      0.39,
-                      "((height - 0.035) - 0.06) / max(drawers, 1) - 0.012",
-                      0.02
-                    ],
+                    "size": [0.39, "((height - 0.035) - 0.06) / max(drawers, 1) - 0.012", 0.02],
                     "position": [
                       0,
                       "0.06 + ((height - 0.035) - 0.06) / max(drawers, 1) * (d + 0.5)",
@@ -160,11 +124,7 @@
                   },
                   {
                     "shape": "box",
-                    "size": [
-                      0.12,
-                      0.014,
-                      0.02
-                    ],
+                    "size": [0.12, 0.014, 0.02],
                     "position": [
                       0,
                       "0.06 + ((height - 0.035) - 0.06) / max(drawers, 1) * (d + 0.7)",
