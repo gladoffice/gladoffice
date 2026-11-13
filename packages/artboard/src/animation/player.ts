@@ -130,8 +130,7 @@ export function artboardPlayer(
     const r = (n: number) => Math.round(n * 1e4) / 1e4
     /** a factor, 1 when unset */
     const one = (v?: number) => (v === undefined ? 1 : v)
-    if (f.opacity !== undefined)
-      out.opacity = String(r(f.opacity * one(s.base)))
+    if (f.opacity !== undefined) out.opacity = String(r(f.opacity * one(s.base)))
     const len = (px?: number, pct?: number) =>
       pct ? (px ? 'calc(' + r(pct) + '% + ' + r(px) + 'px)' : r(pct) + '%') : r(px || 0) + 'px'
     if (f.x !== undefined || f.y !== undefined || f.xp !== undefined || f.yp !== undefined)
@@ -615,7 +614,8 @@ export function artboardPlayer(
       // what plays under the elements' other effects is made first, as the browser stacks
       // animations by when they were made (loops, the camera's clip; 9.26); after a reset
       // these are all the runs there are
-      runs.sort((a, b) => +!a.s.under - +!b.s.under).forEach(mount)
+      // and a video element's time over all of them (`win`: video.md, 1)
+      runs.sort((a, b) => (a.s.win ? 2 : +!a.s.under) - (b.s.win ? 2 : +!b.s.under)).forEach(mount)
       until = ms
       return new Promise((resolve) => {
         waiting.push(resolve)
