@@ -133,8 +133,6 @@ export default {
   swapSides: 'สลับความกว้างและความสูง',
   straighten: 'ปรับให้ตรง',
   height: 'ความสูง',
-  applyCropQuestion: 'ใช้การครอบตัดหรือไม่',
-  dontCrop: 'ไม่ครอบตัด',
   // paint
   bucket: 'ถังสี',
   gradient: 'ไล่เฉดสี',

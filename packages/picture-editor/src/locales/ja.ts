@@ -133,8 +133,6 @@ export default {
   swapSides: '幅と高さを入れ替え',
   straighten: '角度補正',
   height: '高さ',
-  applyCropQuestion: '切り抜きを適用しますか？',
-  dontCrop: '切り抜かない',
   // paint
   bucket: '塗りつぶし',
   gradient: 'グラデーション',

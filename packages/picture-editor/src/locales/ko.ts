@@ -133,8 +133,6 @@ export default {
   swapSides: '너비와 높이 바꾸기',
   straighten: '똑바르게',
   height: '높이',
-  applyCropQuestion: '자르기를 적용할까요?',
-  dontCrop: '자르지 않음',
   // paint
   bucket: '페인트 통',
   gradient: '그레이디언트',

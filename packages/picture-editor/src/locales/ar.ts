@@ -134,8 +134,6 @@ export default {
   swapSides: 'تبديل العرض والارتفاع',
   straighten: 'تقويم',
   height: 'الارتفاع',
-  applyCropQuestion: 'تطبيق الاقتصاص؟',
-  dontCrop: 'عدم الاقتصاص',
   // paint
   bucket: 'دلو الطلاء',
   gradient: 'تدرج',

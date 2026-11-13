@@ -74,4 +74,22 @@ describe('long actions', () => {
     await waitFor(() => expect(doc.history.steps.map((s) => s.label)).toEqual(['contentAwareFill']))
     await waitFor(() => expect($('.pe-notice')!.hidden).toBe(true))
   })
+
+  it('Undo does nothing while a content-aware fill runs', async () => {
+    const { doc, $ } = mountEditor()
+    doc.edit('brush', (p) => p.data.fill(9, 0, 4))
+    doc.selection = boxMask(40, 30, [5, 5, 15, 15])
+    await fireEvent.click($('[data-pe-select-menu]')!)
+    await fireEvent.click($('[data-pe-menu-fill]')!)
+    await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 2 of 3'))
+    // neither the keys nor the Edit menu undo the step before the fill
+    await fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true, bubbles: true })
+    expect(doc.history.steps.map((s) => s.label)).toEqual(['brush'])
+    expect(doc.layer.pixels.data[0]).toBe(9)
+    await fireEvent.click($('[data-pe-edit-menu]')!)
+    expect(document.querySelector<HTMLButtonElement>('[data-pe-menu="edit"] [data-pe-undo]')!.disabled).toBe(true)
+    release()
+    await waitFor(() => expect(doc.history.steps.map((s) => s.label)).toEqual(['brush', 'contentAwareFill']))
+    expect(doc.history.position).toBe(2)
+  })
 })

@@ -134,8 +134,6 @@ export default {
   swapSides: 'Prohodit šířku a výšku',
   straighten: 'Narovnat',
   height: 'Výška',
-  applyCropQuestion: 'Použít oříznutí?',
-  dontCrop: 'Bez oříznutí',
   // paint
   bucket: 'Kbelík s barvou',
   gradient: 'Přechod',

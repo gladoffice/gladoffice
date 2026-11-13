@@ -136,8 +136,6 @@ export const en = {
   swapSides: 'Swap width and height',
   straighten: 'Straighten',
   height: 'Height',
-  applyCropQuestion: 'Apply the crop?',
-  dontCrop: "Don't crop",
   // paint
   bucket: 'Paint bucket',
   gradient: 'Gradient',

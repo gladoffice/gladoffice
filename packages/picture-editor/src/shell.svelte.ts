@@ -174,9 +174,11 @@ export async function mountEditor(
     onOpen: () => context.request?.('open'),
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
+    onHistory(can: { undo: boolean; redo: boolean }) {
+      props.canUndo = can.undo
+      props.canRedo = can.redo
+    },
     onChange() {
-      props.canUndo = doc.history.canUndo
-      props.canRedo = doc.history.canRedo
       props.unsaved = doc.dirty || converted
       context.onDirty(props.unsaved)
     },
@@ -402,12 +404,12 @@ export async function mountEditor(
     },
     focus: () => container.querySelector<HTMLElement>('[data-pe-canvas]')?.focus(),
     undo() {
-      if (!doc.history.canUndo) return false
+      if (!props.canUndo) return false
       props.editor?.undo()
       return true
     },
     redo() {
-      if (!doc.history.canRedo) return false
+      if (!props.canRedo) return false
       props.editor?.redo()
       return true
     },

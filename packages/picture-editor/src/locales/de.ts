@@ -137,8 +137,6 @@ export default {
   swapSides: 'Breite und Höhe vertauschen',
   straighten: 'Geraderichten',
   height: 'Höhe',
-  applyCropQuestion: 'Zuschnitt anwenden?',
-  dontCrop: 'Nicht zuschneiden',
   // paint
   bucket: 'Füllwerkzeug',
   gradient: 'Verlauf',

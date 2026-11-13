@@ -135,8 +135,6 @@ export default {
   swapSides: 'Scambia larghezza e altezza',
   straighten: 'Raddrizza',
   height: 'Altezza',
-  applyCropQuestion: 'Applicare il ritaglio?',
-  dontCrop: 'Non ritagliare',
   // paint
   bucket: 'Secchiello',
   gradient: 'Gradiente',

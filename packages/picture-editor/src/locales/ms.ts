@@ -135,8 +135,6 @@ export default {
   swapSides: 'Tukar lebar dan tinggi',
   straighten: 'Luruskan',
   height: 'Tinggi',
-  applyCropQuestion: 'Gunakan pangkasan?',
-  dontCrop: 'Jangan pangkas',
   // paint
   bucket: 'Baldi cat',
   gradient: 'Kecerunan',

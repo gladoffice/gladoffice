@@ -156,9 +156,9 @@
       {doc}
       {lang}
       {head}
-      onChange={() => {
-        canUndo = doc!.history.canUndo
-        canRedo = doc!.history.canRedo
+      onHistory={(can) => {
+        canUndo = can.undo
+        canRedo = can.redo
       }}
     />
   {:else}

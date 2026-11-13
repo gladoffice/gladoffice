@@ -135,8 +135,6 @@ export default {
   swapSides: 'Поменять ширину и высоту',
   straighten: 'Выпрямить',
   height: 'Высота',
-  applyCropQuestion: 'Применить кадрирование?',
-  dontCrop: 'Не кадрировать',
   // paint
   bucket: 'Заливка',
   gradient: 'Градиент',
