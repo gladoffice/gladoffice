@@ -247,7 +247,8 @@ fails closed: the dock asks the user`). A read-only tool is never asked about: t
     of one runs the call (`a failed assess asks only before an edit tool, never before a
 read-only one`).
   - Other tabs: before a run first reads or edits another tab (`tab_inspect`,
-    `tab_execute`), the dock asks once per tab and run: "Read and change another tab:
+    `tab_execute`, and `undo` or `redo` there: security review 2026-11-13, `the dock asks
+before undoing or redoing in another tab`), the dock asks once per tab and run: "Read and change another tab:
     “name”" (`use-other-tab`); a document the run made itself (`document_new`,
     `music_library_open`) is not asked about, nor a tab id that names no open tab (the
     tool says there is none; it was asked about with an empty name); a tab without a
