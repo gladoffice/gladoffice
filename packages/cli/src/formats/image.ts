@@ -4,13 +4,47 @@
  * schema (docs/spec/picture-editor.md, AI → Guide): the same definitions the editor's
  * validator uses (packages/picture-editor/src/agent/catalog.ts).
  */
-import { imageOpCatalogBody } from '../../../picture-editor/src/agent'
-import { renderGroups, signatureFromSchema, withFingerprint, type JsonSchema, type OpCatalog } from '../op-catalog'
+import { imageOpCatalogBody, imageOps } from '../../../picture-editor/src/agent'
+import { pictureLibrary } from '../resources'
+import {
+  renderGroups,
+  signatureFromSchema,
+  withFingerprint,
+  type JsonSchema,
+  type OpCatalog,
+} from '../op-catalog'
 
-let cached: OpCatalog | undefined
-export async function imageOpCatalog(): Promise<OpCatalog> {
-  cached ??= withFingerprint(imageOpCatalogBody())
-  return cached
+const cached = new Map<boolean, OpCatalog>()
+
+/**
+ * The catalogue; without the picture library (`pictures` false) the ops that take a library
+ * picture are left out (docs/spec/ai.md, Without the picture library).
+ */
+function catalogFor(pictures: boolean): OpCatalog {
+  let catalog = cached.get(pictures)
+  if (!catalog) {
+    const body = imageOpCatalogBody()
+    const library = new Set(
+      imageOps()
+        .filter((d) => d.needs === 'library')
+        .map((d) => d.op),
+    )
+    catalog = withFingerprint(
+      pictures
+        ? body
+        : {
+            ...body,
+            groups: body.groups.map((g) => ({ ...g, ops: g.ops.filter((op) => !library.has(op)) })),
+            ops: body.ops.filter((e) => !library.has(e.op)),
+          },
+    )
+    cached.set(pictures, catalog)
+  }
+  return catalog
+}
+
+export async function imageOpCatalog(pictures = pictureLibrary() !== null): Promise<OpCatalog> {
+  return catalogFor(pictures)
 }
 
 const INTRO = [
@@ -19,17 +53,23 @@ const INTRO = [
   'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of.',
 ]
 
-/** The guide prints each op's typed fields and their ranges: the MCP tool lists the ops by name only. */
-export function imageGuideText(group?: string): string {
-  const catalog = cached ?? withFingerprint(imageOpCatalogBody())
+/**
+ * The guide prints each op's typed fields and their ranges: the MCP tool lists the ops by
+ * name only. `pictures`: whether the picture library is here (`catalogFor`).
+ */
+export function imageGuideText(group?: string, pictures = pictureLibrary() !== null): string {
+  const catalog = catalogFor(pictures)
   const typed = {
     ...catalog,
-    ops: catalog.ops.map((e) => (e.schema ? { ...e, signature: signatureFromSchema(e.schema) } : e)),
+    ops: catalog.ops.map((e) =>
+      e.schema ? { ...e, signature: signatureFromSchema(e.schema) } : e,
+    ),
   }
   const lines = [...INTRO, '']
   if (!group) {
     lines.push('Groups (`gladoffice guide image <group>` prints one with its fields):')
-    for (const g of catalog.groups) lines.push(`  ${g.name}: ${g.summary ?? ''} (${g.ops.join(', ')})`)
+    for (const g of catalog.groups)
+      lines.push(`  ${g.name}: ${g.summary ?? ''} (${g.ops.join(', ')})`)
     return lines.join('\n')
   }
   for (const line of renderGroups(typed, group)) {
@@ -40,7 +80,9 @@ export function imageGuideText(group?: string): string {
     for (const [key, field] of Object.entries(schema?.properties ?? {}) as [string, JsonSchema][])
       if (field.description) lines.push(`      ${key}: ${field.description}`)
   }
-  const examples = catalog.ops.filter((e) => e.group === group && e.examples?.length).flatMap((e) => e.examples!)
+  const examples = catalog.ops
+    .filter((e) => e.group === group && e.examples?.length)
+    .flatMap((e) => e.examples!)
   if (examples.length) lines.push('', 'Examples:', ...examples.map((x) => `  ${x}`))
   return lines.join('\n')
 }

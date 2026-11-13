@@ -254,7 +254,7 @@ function htmlFacts(html: string): Facts {
 }
 
 /** Read `path` as `format`, independently of the app. */
-export async function readFacts(path: string, format: Format): Promise<Facts> {
+async function readFacts(path: string, format: Format): Promise<Facts> {
   const bytes = new Uint8Array(await readFile(path))
   expect(bytes.length, 'the file is not empty').toBeGreaterThan(0)
   const text = () => new TextDecoder().decode(bytes)

@@ -29,7 +29,9 @@ for (const [section, cases] of Object.entries(sections))
       test(
         matrixCase.name,
         { tag: matrixCase.converter ? '@converter' : matrixCase.slow ? '@slow' : [] },
-        async ({ page }, info) => {
+        async ({ page, browserName }, info) => {
+          const limit = matrixCase.skipIn?.[browserName]
+          test.skip(!!limit, limit)
           if (matrixCase.converter)
             test.skip(!(await converterAvailable(page)), 'built without GLADOFFICE_CONVERT_DIR')
           test.skip(
