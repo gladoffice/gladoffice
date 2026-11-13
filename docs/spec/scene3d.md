@@ -560,7 +560,12 @@ Other codes: `transparent-jpeg`, `format` (unknown, or the browser cannot write 
   the contact edge is clean and the shadow stays soft, with no gap under the object.
 - **Lights:** the scene's own lights, plus the scene's ambient light; a scene without a
   light gets the neutral rig (sky and ground light, a key light over the camera's
-  shoulder that casts a soft shadow).
+  shoulder that casts a soft shadow). The ambient light alone does not count as a light,
+  so a scene with no light node renders with the rig as the viewport shows it (it rendered
+  far darker, 2026-11-13); the ambient light is drawn once: the source's `ambient` is added
+  only when the root shows no ambient light of its own (the editor's document holds it)
+  (`stageLights`, `src/render/stage.ts`; test `a scene with only its ambient light gets the
+  viewport's rig, and the ambient once`).
 - **Look:** Neutral tone mapping (Khronos PBR Neutral) and sRGB output. Neutral keeps base
   colours as the user picked them, so a product's colour matches its swatch, and only
   rolls off highlights; ACES shifts and darkens colours.

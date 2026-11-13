@@ -213,7 +213,6 @@ function draw(
     const camera = renderCamera(source.camera, framing ?? sphere, options.width / options.height)
 
     // what the scene shows: helpers hidden, meshes cast and receive shadows, its lights
-    let lit = false
     const visit = (node: Object3D) => {
       if (!node.visible) return
       if (isHelper(node)) {
@@ -224,11 +223,7 @@ function draw(
         set(undo, node, 'castShadow', castsMeshShadow(node as Mesh))
         set(undo, node, 'receiveShadow', true)
       }
-      const light = node as Light
-      if (light.isLight) {
-        lit = true
-        if (castsShadow(light)) undo.push(fitShadow(light, sphere))
-      }
+      if (castsShadow(node)) undo.push(fitShadow(node, sphere))
       for (const child of node.children) visit(child)
     }
     visit(root)
@@ -244,9 +239,7 @@ function draw(
       if (scene.isScene) set(undo, scene, 'background', colour)
     }
 
-    if (source.ambient && source.ambient > 0)
-      temporary.push(new AmbientLight(new Color(source.ambientColor ?? '#ffffff'), source.ambient))
-    if (!lit) temporary.push(...neutralRig(camera, sphere))
+    temporary.push(...stageLights(root, source, camera, sphere))
     if (options.ground) temporary.push(ground(box, sphere))
     for (const object of temporary) root.add(object)
     const added = [...temporary]
@@ -261,6 +254,37 @@ function draw(
     restore()
     throw error
   }
+}
+
+/**
+ * The lights a render adds to `root` for the draw (docs/spec/scene3d.md, Rendering a
+ * picture › Lights): the source's ambient light unless the root shows one of its own (the
+ * editor's document holds its ambient light), and the neutral rig, as the view shows it,
+ * unless a light other than an ambient one shines.
+ */
+export function stageLights(
+  root: Object3D,
+  source: Pick<RenderSource, 'ambient' | 'ambientColor'>,
+  camera: Camera,
+  sphere: Sphere,
+): Light[] {
+  let ambient = false
+  let lit = false
+  const visit = (node: Object3D) => {
+    if (!node.visible || isHelper(node)) return
+    const light = node as Light & { isAmbientLight?: boolean }
+    if (light.isLight) {
+      if (light.isAmbientLight) ambient = true
+      else lit = true
+    }
+    for (const child of node.children) visit(child)
+  }
+  visit(root)
+  const lights: Light[] = []
+  if (!ambient && source.ambient && source.ambient > 0)
+    lights.push(new AmbientLight(new Color(source.ambientColor ?? '#ffffff'), source.ambient))
+  if (!lit) lights.push(...neutralRig(camera, sphere))
+  return lights
 }
 
 /** a shadow catcher at the scene's floor, far wider than the scene */
