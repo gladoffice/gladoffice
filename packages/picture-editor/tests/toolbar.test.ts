@@ -282,3 +282,13 @@ describe('packs', () => {
     expect(log).toEqual(['commit', 'deactivate'])
   })
 })
+
+describe('focus', () => {
+  it('the canvas takes the focus, so a linked tab gets the keys at once', () => {
+    const { $ } = mountEditor()
+    const canvas = $('[data-pe-canvas]')!
+    canvas.focus()
+    expect(document.activeElement).toBe(canvas)
+    expect(canvas.tabIndex).toBe(-1)
+  })
+})

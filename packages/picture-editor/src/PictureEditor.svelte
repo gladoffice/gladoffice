@@ -1647,6 +1647,7 @@
       <canvas
         bind:this={canvas}
         data-pe-canvas
+        tabindex="-1"
         onpointerdown={onPointerDown}
         onpointermove={onPointerMove}
         onpointerup={onPointerUp}
@@ -2104,6 +2105,8 @@
   canvas {
     display: block;
     touch-action: none;
+    /* focusable (tabindex -1) so a linked tab takes the keys at once; the focus shows no ring */
+    outline: none;
   }
   .pe-text {
     position: absolute;

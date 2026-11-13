@@ -729,7 +729,9 @@ Save writes back into the host document (shell.md, Linked tabs).
 - **Edit image** in every host (the picture's right-click menu and the modal's head)
   gets **Open in a new tab**: the picture, with the modal's unsaved changes when it comes
   from the modal (the modal then closes without applying), opens in an Image tab linked
-  to that picture of that document.
+  to that picture of that document. The new tab takes the keyboard focus at once (the canvas
+  is focusable, `tabindex="-1"`, with no focus ring), so its keys and Ctrl/⌘+S act on the
+  image, not on the hidden host (usability review, 2026-11-13).
 - In the linked tab **Save** (Ctrl/⌘+S) writes the picture back into the host document
   as one undoable change there (the replacement Apply uses; PNG, or JPEG as Apply
   decides); the tab stays open and is clean. **Save As** saves a file and leaves the link
@@ -971,6 +973,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `a file that is not an image fails with the translated cannot-open message`
 - `a PNG cut short opens and says the file is damaged`
 - `Ctrl+Z while drawing an outline removes its last corner, like Backspace` (`tests/select-tools.test.ts`; the pen in `tests/pen.test.ts`)
+- `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
 - `Enter applies a pending flip while the Flip button has the focus` (`tests/keys.test.ts`)
 - `a filter previews a large image on a screen-sized copy and runs on the full image only on OK` (`tests/filters.test.ts`)
 
