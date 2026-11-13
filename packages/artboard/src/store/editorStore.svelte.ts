@@ -128,7 +128,7 @@ export const FIT_TIGHT_MARGIN = Math.round(FIT_MARGIN / 3)
  * limits it (the page's height in a wide canvas, its width in a tall one) keeps the tight
  * margin and the other the full one; of the two ways round, the larger page.
  */
-export function fitAllZoom(vw: number, vh: number, width: number, height: number): number {
+function fitAllZoom(vw: number, vh: number, width: number, height: number): number {
   const z = (across: number, down: number) =>
     Math.min((vw - across * 2) / width, (vh - down * 2) / height)
   return Math.max(z(FIT_MARGIN, FIT_TIGHT_MARGIN), z(FIT_TIGHT_MARGIN, FIT_MARGIN))
