@@ -74,7 +74,8 @@ draws, takes input and calls it.
 - **Selection:** a soft mask (0–255 a pixel) or none (everything). Brush, eraser, smudge,
   Delete and the transforms keep to it. Select all (Ctrl/⌘+A), Deselect (Ctrl/⌘+D),
   Invert (Ctrl/⌘+Shift+I) and Feather (a radius, three box blurs) act on it; marching ants
-  show its outline.
+  show its outline, its pixel edges joined into closed polylines so the dashes march along
+  slanted and curved edges too (usability review, 2026-11-13).
 
 ## Tools
 
@@ -986,6 +987,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `the tool rail wraps into a second column when the window is short`, `a flyout near the bottom of the window opens inside it` (`tests/toolbar.test.ts`)
 - `the menus and a pending Apply stay in sight at the end of a scrolled options bar` (`tests/toolbar.test.ts`)
 - `a second finger cancels the stroke under way and pinches to zoom` (`tests/paint-tools.test.ts`)
+- `the selection outline joins its edges into closed polylines, so the dashes run along a slanted edge` (`tests/select-tools.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)
 - `Enter applies a pending flip while the Flip button has the focus` (`tests/keys.test.ts`)

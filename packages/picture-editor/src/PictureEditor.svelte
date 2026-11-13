@@ -44,7 +44,7 @@
     fillSelected,
     invert as invertMask,
     lassoMask,
-    outline,
+    outlinePaths,
     rectMask,
     selectByColor,
     selectMode,
@@ -224,11 +224,10 @@
   function rebuildAnts() {
     selectionVersion++
     if (!doc.selection) return void (ants = null)
-    const edges = outline(doc.selection, doc.width, doc.height)
     const path = new Path2D()
-    for (let i = 0; i < edges.length; i += 4) {
-      path.moveTo(edges[i]!, edges[i + 1]!)
-      path.lineTo(edges[i + 2]!, edges[i + 3]!)
+    for (const line of outlinePaths(doc.selection, doc.width, doc.height)) {
+      path.moveTo(line[0]!, line[1]!)
+      for (let i = 2; i < line.length; i += 2) path.lineTo(line[i]!, line[i + 1]!)
     }
     ants = path
   }

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { select } from '../src/packs/select'
 import { blank, type Pixels } from '../src/pixels'
-import { bounds, combine } from '../src/selection'
+import { bounds, combine, outline, outlinePaths } from '../src/selection'
 import type { ToolContext, ToolHandler, ToolPointer } from '../src/tools/context'
 import { crop, type CropHandler } from '../src/tools/crop.svelte'
 import { ellipse } from '../src/tools/ellipse'
@@ -425,5 +425,30 @@ describe('leaving crop', () => {
     await waitFor(() => expect(pressed(root)).toBe('brush'))
     expect($('[data-pe-dialog]')).toBeNull()
     expect([doc.width, doc.height, doc.history.steps.length]).toEqual([40, 30, 0])
+  })
+})
+
+describe('marching ants', () => {
+  it('the selection outline joins its edges into closed polylines, so the dashes run along a slanted edge', () => {
+    // a staircase triangle: every row one pixel longer than the one above
+    const width = 12
+    const height = 10
+    const mask = new Uint8Array(width * height)
+    for (let y = 1; y < 9; y++) mask.fill(255, y * width + 1, y * width + 1 + y)
+    // and a separate square
+    for (let y = 2; y < 4; y++) mask.fill(255, y * width + 9, y * width + 11)
+    const paths = outlinePaths(mask, width, height)
+    expect(paths).toHaveLength(2)
+    const length = (p: number[]) => {
+      let sum = 0
+      for (let i = 2; i < p.length; i += 2) sum += Math.hypot(p[i]! - p[i - 2]!, p[i + 1]! - p[i - 1]!)
+      return sum
+    }
+    const edges = outline(mask, width, height)
+    let total = 0
+    for (let i = 0; i < edges.length; i += 4) total += Math.hypot(edges[i + 2]! - edges[i]!, edges[i + 3]! - edges[i + 1]!)
+    expect(paths.reduce((sum, p) => sum + length(p), 0)).toBe(total)
+    // each closes where it starts
+    for (const p of paths) expect(p.slice(-2)).toEqual(p.slice(0, 2))
   })
 })
