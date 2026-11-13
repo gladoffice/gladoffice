@@ -366,4 +366,7 @@ export const en = {
   batchUnreadable: 'This file cannot be read as an image.',
   batchCanceled: 'Canceled',
   batchFailed: 'The images could not be exported: {error}',
+  discardTitle: 'Discard your changes?',
+  discardChanges: 'Discard changes',
+  keepEditing: 'Keep editing',
 }

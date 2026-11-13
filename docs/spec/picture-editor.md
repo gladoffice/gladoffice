@@ -14,7 +14,15 @@ internal rename in `TODO.md`; `#/new/picture` and `#/new/photo` stay as aliases.
    Docs, Sheets, Slides, Design, Website & App and PDF) opens the editor full screen as a
    modal, like Remove Background (editors.md, Remove Background). **Apply** replaces the
    picture in the host as one undo step; **Cancel**, Escape or the host's abort changes
-   nothing.
+   nothing. Escape first cancels what is under way in the editor (a menu, a dialog, an
+   outline, a text box, a transform). Otherwise, with unapplied edits (the picture has
+   undo steps, `doc.dirty`), it asks "Discard your changes?" in the editor's centred dialog,
+   with **Keep editing** (focused; Enter and Escape choose it) and **Discard changes**;
+   Discard closes like Cancel, Keep editing leaves the modal and its edits as they were,
+   focus back in the modal. Without edits Escape closes at once. Cancel and ✕ do not ask:
+   they are deliberate clicks on a control that says what it does, while Escape is also the
+   key that ends a lasso or a transform, so one press too many would lose the work
+   (usability review, 2026-11-13, finding 7.1).
 2. **Image** (kind id `picture`), a standalone editor kind on Home (shell.md, Home), opens and saves local
    image files in a normal tab, with the shared File menu and Quick access (shell.md,
    Shared editor File menu) like every other editor.
@@ -934,6 +942,9 @@ open or the initial shell; the build prints each one's size.
 - `content-aware fill is deterministic`
 - `fit and zoom about a point keep the point still`
 - `the modal hands back the edited picture on Apply and nothing on Cancel`
+- `Escape with edits in the Edit image modal asks before discarding`
+- `Escape with no edits closes the Edit image modal at once`
+- `Escape in the discard question keeps editing`
 - `the cut-out limits the layer alpha at full size`
 - `every dictionary has every key`
 - `the first bytes tell TIFF, PSD and HEIC from the formats the browser opens`
