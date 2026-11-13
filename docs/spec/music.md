@@ -2467,7 +2467,12 @@ one left).
   of the same chord (from the whole chord: its top or bottom note). Ctrl/⌘+↑/↓ already
   moves the selection an octave (MuseScore's binding) and Alt+↑/↓ switches tracks, so
   the chord walk takes Alt+Shift. The status line names the selected pitch. Every edit
-  is one undo step.
+  is one undo step. A move (keys, the accidental buttons, a drag) that would take a note
+  from inside its instrument's range (the preset's `range`) to outside it is refused with
+  "That note would be outside the playable range." (`pitchOutOfRange`) and changes
+  nothing; a note already outside may still be moved, so it can be brought back. Test
+  (`apps/music/tests/editor.test.ts`): `a move out of the instrument's range is refused
+  with a message`.
 - **Bars always stay full** (Bar integrity): Delete, Backspace and 0 turn the selected
   notes into rests of the same length. A shorter value leaves rests (in the meter's
   groups); a longer one consumes the following notes and rests. A note that would cross
@@ -2730,7 +2735,11 @@ those bars of every notes track (chords and keys stay).
 ### Song settings: key, time, pickup and tempo
 
 - **Tempo lives in the transport** (owner, 2026-10-25): the BPM field there is the
-  song's tempo (`set_global {bpm}`); the Song tab has no tempo field. The score shows no
+  song's tempo (`set_global {bpm}`); the Song tab has no tempo field. A value outside
+  20–300 (`BPM_RANGE`), or none, is refused: the field shows the song's tempo again and
+  the status line says "Tempo must be between 20 and 300." (`tempoRange`). Test
+  (`apps/music/tests/editor.test.ts`): `the tempo field refuses a value out of range,
+  names the limits and shows the tempo in use`. The score shows no
   opening tempo mark unless **Show tempo on the score** (Song tab, off by default) is
   on; tempo changes written in bars (`tempo`, ramps, mid-bar tempos) always show. The
   choice is remembered per document in this browser

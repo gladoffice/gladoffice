@@ -222,6 +222,43 @@ describe('music editor interaction fixes', () => {
     expect(controller.selected().map((a) => controller.event(a)?.pitch)).toEqual([60])
   })
 
+  it("a move out of the instrument's range is refused with a message", async () => {
+    const { controller, key, host } = await open()
+    controller.select({ section: controller.doc.sections[0]!.id, bar: 1, note: 1 })
+    flushSync()
+    for (let i = 0; i < 4; i++) key('ArrowUp', { ctrlKey: true })
+    const pitch = () => controller.selected().map((a) => controller.event(a)?.pitch)
+    expect(pitch()).toEqual([108])
+    expect(host.querySelector('.music-message')).toBeNull()
+    key('ArrowUp', { ctrlKey: true })
+    expect(pitch()).toEqual([108])
+    expect(host.querySelector('.music-message')?.textContent).toBe(en.pitchOutOfRange)
+    // the refused move left no undo step
+    controller.undo()
+    expect(pitch()).toEqual([96])
+  })
+
+  it('the tempo field refuses a value out of range, names the limits and shows the tempo in use', async () => {
+    const { controller, host } = await open()
+    const field = host.querySelector<HTMLInputElement>(`input[aria-label="${en.tempo}"]`)!
+    const before = controller.doc.global.bpm
+    for (const value of ['999', '5', '']) {
+      field.value = value
+      field.dispatchEvent(new Event('change', { bubbles: true }))
+      flushSync()
+      expect(controller.doc.global.bpm).toBe(before)
+      expect(field.value).toBe(String(before))
+      expect(host.querySelector('.music-message')?.textContent).toBe(
+        'Tempo must be between 20 and 300.',
+      )
+    }
+    field.value = '150'
+    field.dispatchEvent(new Event('change', { bubbles: true }))
+    flushSync()
+    expect(controller.doc.global.bpm).toBe(150)
+    expect(host.querySelector('.music-message')).toBeNull()
+  })
+
   it('bar toolbar actions use the selected bar and disable without a selection', async () => {
     for (const action of [en.deleteBar, en.duplicateBar, en.addBarAfter]) {
       const { controller, pick, button, key } = await open()

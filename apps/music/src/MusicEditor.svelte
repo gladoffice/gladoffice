@@ -9,6 +9,7 @@
   import { onDestroy, untrack } from 'svelte'
   import {
     BPM_RANGE,
+    PRESETS,
     TICKS_PER_WHOLE,
     barEvents,
     deleteSelectionOp,
@@ -21,6 +22,7 @@
     voiceEvents,
     type Duration,
     type MusicClip,
+    type MusicDoc,
     type VoiceNo,
   } from '@gladoffice/music-core'
   import {
@@ -179,8 +181,12 @@
     return { key: 'editRefused' }
   }
 
-  function apply(ops: unknown[]): boolean {
-    const result = controller.apply(ops)
+  function apply(ops: unknown[], accept?: (before: MusicDoc, after: MusicDoc) => boolean): boolean {
+    const result = controller.apply(ops, accept)
+    if ('refused' in result) {
+      message = { key: 'pitchOutOfRange' }
+      return false
+    }
     if ('failure' in result) {
       message = explain(result.failure)
       return false
@@ -253,14 +259,34 @@
     if (playOnEntry && pitches?.length) preview.play(controller.doc, controller.track, pitches)
   }
 
+  /**
+   * Whether a move keeps the moved notes playable: a note inside its instrument's range
+   * may not leave it (one already outside may move, so it can come back).
+   */
+  const staysInRange =
+    (addresses: Address[]) =>
+    (before: MusicDoc, after: MusicDoc): boolean => {
+      const preset = after.tracks.find((t) => t.id === track())?.instrument.preset
+      const range = preset && PRESETS[preset]?.range
+      if (!range) return true
+      const pitches = (doc: MusicDoc, a: Address) => {
+        const event = voiceView(doc, track(), a.section, a.bar, a.voice ?? 1)?.events[a.note - 1]
+        return event && event.pitch !== null ? [event.pitch, ...(event.chord ?? [])] : []
+      }
+      const outside = (pitch: number) => pitch < range[0] || pitch > range[1]
+      return !addresses.some(
+        (a) => !pitches(before, a).some(outside) && pitches(after, a).some(outside),
+      )
+    }
+
   /** An entry edit as one history step, then its selection and sound. */
-  function run(edit: EditResult): boolean {
+  function run(edit: EditResult, moved?: Address[]): boolean {
     if (!edit) return false
     if ('failure' in edit) {
       message = explain(edit.failure)
       return false
     }
-    if (!apply(edit.ops)) return false
+    if (!apply(edit.ops, moved && staysInRange(moved))) return false
     if (edit.select) {
       controller.select(edit.select, false, edit.chordNote)
       if (edit.range) controller.select(edit.range, true)
@@ -285,7 +311,7 @@
   function transposeBy(by: { steps?: number; semitones?: number }): void {
     if (!selected.length) return
     if (chordPitch !== undefined && first) {
-      run(moveChordNote(controller.doc, track(), first, chordPitch, by))
+      run(moveChordNote(controller.doc, track(), first, chordPitch, by), [first])
       return
     }
     const ops: Record<string, unknown>[] = []
@@ -305,7 +331,7 @@
         ...by,
       })
     }
-    if (!apply(ops)) return
+    if (!apply(ops, staysInRange(selected))) return
     const moved = selected.map((a) => controller.event(a)).find((e) => e && e.pitch !== null)
     if (moved) sound([moved.pitch!, ...(moved.chord ?? [])])
   }
@@ -765,7 +791,7 @@
       (b) => b.section === head.section && b.bar === head.bar,
     )
     // the last span first, so the bars of the earlier ones keep their numbers
-    const ops = [...spans].reverse().flatMap(({ section, bar, toBar }) => {
+    const ops = [...spans].reverse().flatMap(({ section, bar, toBar }): object[] => {
       const count = toBar - bar + 1
       if (op === 'duplicate_bar') return [{ op, section, bar, ...(toBar > bar ? { toBar } : {}) }]
       return Array.from({ length: count }, (_, i) =>
@@ -896,6 +922,17 @@
     metronome = next
     writeMetronome(next)
     player.setMetronome(next)
+  }
+
+  /** The transport's tempo: a value out of range is refused and the field shows the tempo. */
+  function setTempo(field: HTMLInputElement): void {
+    const bpm = field.value.trim() === '' ? NaN : Number(field.value)
+    if (!(bpm >= BPM_RANGE.min && bpm <= BPM_RANGE.max)) {
+      field.value = String(controller.doc.global.bpm)
+      message = { key: 'tempoRange', params: { min: BPM_RANGE.min, max: BPM_RANGE.max } }
+      return
+    }
+    if (!apply([{ op: 'set_global', bpm }])) field.value = String(controller.doc.global.bpm)
   }
 
   /** The selected bars as spans per section: bars clicked, else the bars of the selected notes. */
@@ -1201,10 +1238,7 @@
           max={BPM_RANGE.max}
           aria-label={t('tempo')}
           value={controller.doc.global.bpm}
-          onchange={(event) =>
-            apply([
-              { op: 'set_global', bpm: Number((event.currentTarget as HTMLInputElement).value) },
-            ])}
+          onchange={(event) => setTempo(event.currentTarget as HTMLInputElement)}
         />
       </label>
     </div>
@@ -1565,7 +1599,7 @@
         onWrite={(address, pitch) => write(address, pitch)}
         onChordNote={(address, pitch) => run(addChordNote(controller.doc, track(), address, pitch))}
         onMove={(address, steps, pitch) =>
-          run(movePitch(controller.doc, track(), address, steps, pitch))}
+          run(movePitch(controller.doc, track(), address, steps, pitch), [address])}
         voice={inputVoice}
         onVoice={(v) => (inputVoice = v)}
         {inputDur}

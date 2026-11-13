@@ -155,6 +155,7 @@ export const en = {
   lastSection: 'A song keeps at least one section.',
   formEmpty: 'The play order would be empty.',
   pitchOutOfRange: 'That note would be outside the playable range.',
+  tempoRange: 'Tempo must be between {min} and {max}.',
   editRefused: 'That change could not be made.',
   // chords
   chordAt: 'Chord at bar {bar}, beat {beat}',
@@ -557,7 +558,7 @@ export const en = {
 }
 export type MusicKey = keyof typeof en
 /** English keys still waiting for their translations: until then they show in English. */
-type PendingKey = 'closeStopsExport' | 'exportEncoding' | 'exportStill'
+type PendingKey = 'closeStopsExport' | 'exportEncoding' | 'exportStill' | 'tempoRange'
 export type MusicStrings = Record<Exclude<MusicKey, PendingKey>, string> &
   Partial<Record<PendingKey, string>>
 export interface MusicMessage {
