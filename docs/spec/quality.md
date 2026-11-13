@@ -1002,7 +1002,10 @@ Native browser features over hand-written ones, from the Modern Web Guidance sca
 
 - **Modal dialogs** are `<dialog>` elements opened with `showModal()`: Tab stays inside, the
   page behind is inert, and Escape arrives as the dialog's `cancel` event (no window key
-  listeners). A press on the backdrop (the dialog itself, outside its box) closes it; one
+  listeners). The Docs and Sheets shells also close on the Escape keydown itself (unless
+  it is cancelled or part of an IME composition) and cancel it, so the browser fires no
+  second `cancel`: in a search field that has text Chromium clears the field and fires no
+  `cancel`, and the dialog must still close (2026-11-13). A press on the backdrop (the dialog itself, outside its box) closes it; one
   on its padding does not. It focuses its first control and gives focus back on close. A
   choice asked from inside a modal (the artboard's `choiceDialog`, e.g. the font warning
   of Export and Print) is a modal `<dialog>` of its own, so it opens above; a toast is a
@@ -1016,8 +1019,7 @@ Native browser features over hand-written ones, from the Modern Web Guidance sca
   within its own document, so in an editor's frame (Docs, Sheets; Slides and Design run
   in one too, so the artboard's `Modal.svelte` and its choice dialog also do this) Tab at
   the first or last control wraps by hand (`wrapTab`, `@gladoffice/ui/dialog-tab`)
-  instead of leaving the frame. Escape in a filled search field first clears the field (Chromium), as the
-  platform does. Without user activation Chromium closes a dialog on Escape with no
+  instead of leaving the frame. Without user activation Chromium closes a dialog on Escape with no
   `cancel` event, so the shells also hear its `close` event. Moving an open modal dialog
   in the page takes it out of the top layer, so Docs' Paste Special, which is moved out of
   the ribbon after it opens, is made modal again where it lands. A list or palette open
@@ -1031,13 +1033,15 @@ inert`, `the artboard modal closes on Escape (cancel), the close button and a ba
 press, not on its padding`, `a choice dialog is a native modal dialog, so it opens above
 an artboard modal and takes the input`, `a toast shows in the top layer, so it stays
 visible over an artboard modal`, `a Docs dialog is a native modal dialog that closes on
-cancel and a backdrop press, not on its padding`, `closing returns focus to the opener
+cancel and a backdrop press, not on its padding`, `Escape in a search field that has text
+closes the dialog`, `closing returns focus to the opener
 even when close() moves it back to the element focused before`
   (`apps/docs/tests/modal-dialog.test.ts`),
   `Tab wraps at the edges of a modal dialog in an editor frame instead of leaving the
 frame` (`packages/ui/tests/dialog-tab.test.ts`), `an artboard modal keeps Tab inside the
 editor frame` (`e2e/web/artboard-modal-frame.spec.ts`), `Sheets dialogs are native modal dialogs:
-Escape (cancel) closes and focus returns to the opener`, `a click on the Sheets backdrop cancels; one on the card or its padding does
+Escape (cancel) closes and focus returns to the opener`, `Escape in a search field that has
+text closes the dialog`, `a click on the Sheets backdrop cancels; one on the card or its padding does
 not` (`apps/sheets/tests/modal-dialog.test.ts`).
 - **Anchored lists fall back to a plain position**: the shared dropdown list
   (`.gs-dd-pop`, `packages/ui/src/dropdown.css`) and the Sheets ribbon lists and colour

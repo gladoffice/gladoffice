@@ -4,6 +4,7 @@ import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import Dialogs from '../src/chrome/dialogs/Dialogs.svelte'
+import { modal } from '../src/chrome/modal'
 import { dialogCard, keydown, mountChromePart, type Mounted } from './chrome-harness'
 
 let mounted: Mounted | null = null
@@ -61,6 +62,35 @@ describe('Sheets dialogs: native modal dialogs', () => {
     expect(mounted!.chrome.dialog).toBeNull()
     expect(document.activeElement).toBe(opener)
     showModal.mockRestore()
+  })
+
+  it('Escape in a search field that has text closes the dialog', () => {
+    // Chromium: Escape in a search field with text clears it and fires no cancel
+    const card = document.body.appendChild(document.createElement('dialog'))
+    const field = card.appendChild(document.createElement('input'))
+    field.type = 'search'
+    field.value = 'arrow'
+    const onClose = vi.fn()
+    const action = modal(card, onClose)
+    const press = (init: KeyboardEventInit, handled = false): KeyboardEvent => {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      })
+      if (handled) event.preventDefault()
+      field.dispatchEvent(event)
+      return event
+    }
+    press({ isComposing: true })
+    press({}, true)
+    expect(onClose).not.toHaveBeenCalled()
+    // the browser's own cancel is stopped, so the dialog closes once
+    expect(press({}).defaultPrevented).toBe(true)
+    expect(onClose).toHaveBeenCalledOnce()
+    action.destroy()
+    expect(onClose).toHaveBeenCalledOnce()
   })
 
   it('Subtotal: focuses the first control on open and returns focus to the opener on close', async () => {

@@ -105,7 +105,9 @@ it('Docs Svelte AutoCorrect persists every rule and paste mode and restores defa
   expect(defaultPasteMode()).toBe('source')
   checks[0].click()
   await tick()
-  checks[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  checks[0].dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+  )
   expect(ui.close).toHaveBeenCalledOnce()
   expect(autocorrectPrefs().smartQuotes).toBe(false)
   await ui.dispose()

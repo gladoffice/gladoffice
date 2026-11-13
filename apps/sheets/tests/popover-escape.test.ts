@@ -27,7 +27,7 @@ async function openDialog(command: string, actions: Parameters<typeof mountChrom
   return dialogCard(mounted.target)
 }
 
-/** Returns whether the key went on to the browser, which then cancels the modal dialog. */
+/** Returns whether the key went on uncancelled (nothing inside the dialog took it). */
 function pressEscape(target: HTMLElement): boolean {
   target.focus()
   const passed = keydown(target, { key: 'Escape' })
@@ -91,8 +91,7 @@ it('Escape in an open ribbon menu inside a dialog closes only the menu', () => {
   expect(closed).toBe(false)
   expect(card.querySelector('[role="listbox"]')).toBeNull()
   expect(document.activeElement).toBe(trigger)
-  // with the menu closed, Escape goes on to the browser, which cancels the dialog
-  expect(pressEscape(trigger)).toBe(true)
-  card.dispatchEvent(new Event('cancel', { cancelable: true }))
+  // with the menu closed, the dialog takes Escape itself and closes
+  expect(pressEscape(trigger)).toBe(false)
   expect(closed).toBe(true)
 })
