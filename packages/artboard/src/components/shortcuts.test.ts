@@ -35,6 +35,26 @@ const keyOn = (target: Element, key: string, init: KeyboardEventInit = {}) => {
   return e.defaultPrevented
 }
 
+describe('quick insert', () => {
+  it('T makes text at 5 % of the short side in a video, and as before in a design', () => {
+    const sizes: number[] = []
+    for (const [kind, width, height] of [
+      ['video', 1920, 1080],
+      ['video', 1080, 1920],
+      ['design', 1920, 1080],
+    ] as const) {
+      editor.loadDoc({ ...createDocument({ width, height }), kind })
+      unbind?.()
+      unbind = bindShortcuts({}, document.body.appendChild(document.createElement('div')))
+      press('t')
+      const added = editor.doc.pages[0]!.elements.at(-1)!
+      sizes.push(added.type === 'text' ? added.fontSize : 0)
+      editor.stopTextEdit()
+    }
+    expect(sizes).toEqual([96, 96, 48])
+  })
+})
+
 describe('shortcuts', () => {
   it('keys typed in presenter view leave the deck behind it alone', () => {
     deck()

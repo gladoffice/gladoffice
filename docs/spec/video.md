@@ -95,6 +95,11 @@ theme tokens only; a pointer cursor on every control; no third-party request.
 
 - **Schema.** `.glad` stays schema 3; `kind: "video"`, `time` and `audio` are optional
   fields (`export/glad-schema.ts`). An older build opens a video document as a design.
+- **Text sizes** (owner decision 2026-11-13, V-N1). New text in a video starts readable on a
+  phone: T (quick insert) and "Add a little body text" at 5 % of the frame's short side (96 px
+  on 1920 × 1080 and on 1080 × 1920), "Add a subheading" at 7.5 % (144 px) and "Add a heading"
+  at 10 % (192 px); a font combination's heading and supporting line take the heading's and
+  the body's. A design and a deck keep their sizes (48 px for T at 1080).
 - **Sizes.** New video: 16:9 (1920 × 1080). The size presets (`data/presets.ts`, category
   `Video`): 16:9 1920 × 1080, 9:16 1080 × 1920, 1:1 1080 × 1080, 4:5 1080 × 1350, 4:3
   1440 × 1080, 21:9 2560 × 1080. Resize uses the editor's existing Resize, which offers a

@@ -5,7 +5,7 @@
   import { t } from '../../i18n'
   import { createText } from '../../utils/factory'
   import { ensurePreviewFont } from '@gladoffice/fonts'
-  import { designScale, insertElements, visibleCenter } from '../actions'
+  import { designScale, insertElements, textSize, visibleCenter } from '../actions'
   import { dragPayload } from './dragData'
   import { slideNumberBox } from '../../footer/footer'
   import { isVideo } from '../../video/model'
@@ -18,6 +18,8 @@
     id: string
     text: string
     fontSize: number
+    /** in a video (docs/spec/video.md, 1, Text sizes) */
+    videoSize: number
     fontWeight: number
     previewClass: string
   }
@@ -27,6 +29,7 @@
       id: 'heading',
       text: 'Add a heading',
       fontSize: 64,
+      videoSize: 192,
       fontWeight: 700,
       previewClass: 'text-2xl font-bold text-ink-900',
     },
@@ -34,6 +37,7 @@
       id: 'subheading',
       text: 'Add a subheading',
       fontSize: 36,
+      videoSize: 144,
       fontWeight: 600,
       previewClass: 'text-lg font-semibold text-ink-800',
     },
@@ -41,6 +45,7 @@
       id: 'body',
       text: 'Add a little body text',
       fontSize: 18,
+      videoSize: 96,
       fontWeight: 400,
       previewClass: 'text-sm text-ink-700',
     },
@@ -63,7 +68,7 @@
 
   const presetProps = (preset: TextPreset) => {
     const { doc } = editor
-    const fontSize = Math.round(preset.fontSize * designScale())
+    const fontSize = textSize(preset.fontSize, preset.videoSize)
     const width = Math.round(Math.min(600 * designScale(), doc.width * 0.7))
     const height = Math.round(fontSize * 1.25)
     return {
@@ -80,8 +85,8 @@
   const addCombo = (combo: FontCombo) => {
     const k = designScale()
     const width = Math.round(Math.min(600 * k, editor.doc.width * 0.7))
-    const headingSize = Math.round(48 * k)
-    const bodySize = Math.round(20 * k)
+    const headingSize = textSize(48, 192)
+    const bodySize = textSize(20, 96)
     const headingH = Math.round(headingSize * 1.15)
     const bodyH = Math.round(bodySize * 1.4)
     const gap = Math.round(14 * k)
