@@ -58,7 +58,7 @@ export class AudioController {
   busy = $state(false)
   message = $state('')
   noiseProfile = $state.raw<Channels | undefined>(undefined)
-  clipboard: Clipboard | undefined
+  clipboard = $state.raw<Clipboard | undefined>(undefined)
   player = new Player()
   #recording: Recording | undefined
   #frame = 0

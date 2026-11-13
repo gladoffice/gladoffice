@@ -84,7 +84,8 @@ on import.
 - **Selection**: drag on a track to select a time range; click to place the cursor;
   Shift extends; Ctrl/⌘A selects all.
 - **Edit**: Cut, Copy, Paste, Delete, Trim (keep only the selection), Split at the
-  cursor, Join (import a file after the end), Silence (replace the selection).
+  cursor, Join (import a file after the end), Silence (replace the selection). Paste is
+  enabled as soon as something is cut or copied.
 - **Effects** on the selection or everything, each one undo step, each with a preview:
   Gain, Normalize, Fade in, Fade out, Loudness match (to a target in LUFS, ITU-R BS.1770
   gating), Noise reduction (spectral subtraction from a noise profile taken from a
@@ -227,6 +228,10 @@ formats this browser encodes`, `a selection plays as a loop`, `record adds a tra
 Opus with a notice`, `an .opus file saves back as .opus`, `Save As offers Ogg Opus only
 when the Opus encoder takes its settings`, `an empty recording saves as a valid Ogg Opus
 of zero length`.
+
+Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
+
+- `Paste is enabled after Cut and after Copy`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

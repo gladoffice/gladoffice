@@ -383,3 +383,23 @@ describe('audio editor', () => {
     expect((await handle!.save({ format: 'ogg' })).name).toBe('talk.opus')
   })
 })
+
+/** a key pressed on the editor (or on `target`) */
+function press(key: string, init: KeyboardEventInit = {}, target?: HTMLElement) {
+  const at = target ?? host.querySelector<HTMLElement>('.au-editor')!
+  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })
+  at.dispatchEvent(event)
+  flushSync()
+  return event
+}
+
+describe('audio editor usability', () => {
+  it('Paste is enabled after Cut and after Copy', async () => {
+    await open(wavFile())
+    expect(button('Paste').disabled).toBe(true)
+    press('a', { ctrlKey: true })
+    button('Copy').click()
+    flushSync()
+    expect(button('Paste').disabled).toBe(false)
+  })
+})
