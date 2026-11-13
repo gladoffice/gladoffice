@@ -178,6 +178,15 @@ video template's library music into the file` (`packages/cli/tests/design-video.
   (`action_movie`), description "Animated videos with a timeline and sound"
   (`description_movie`), a new one "Untitled video" (`untitled_movie`). A design tab
   holding a video shows Video's tile (`tileKind` gives `movie`), as a deck shows Slides'.
+- **Words.** A video's pages are its scenes, and the editor says so where a design says
+  page: the status bar ("Scene 1 / 3", "Hide scenes" / "Show scenes"), the page toolbar
+  and the pages bar ("Add scene", "Duplicate scene", "Delete scene", "Scene 2"), the
+  canvas menu, the toast "Scene deleted", the empty scene ("Your scene is empty"), the
+  Animate panel ("Auto-animate this scene", "Auto-animate all scenes", "In this scene",
+  "Preview scene", "Scene transition", "Apply to all scenes"), the Export dialog
+  ("Scenes": "Current scene" or All) and "Export video", "Resize video" (File menu, top
+  bar, canvas menu, the Resize dialog's title). Other kinds keep their words
+  (`components/video/wording.test.ts` `a video says scene where a design says page`).
 - **Slide-show controls are left out** in a video document: the Animate panel's "Advance
   after (seconds)" (the scene length is the timeline's, section 1), the Text panel's
   "Slide number" and "Header & Footer…", and the media toolbar's "Start automatically in

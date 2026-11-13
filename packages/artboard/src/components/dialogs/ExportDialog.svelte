@@ -927,10 +927,10 @@
 
   {#if !['gladoffice', 'html', 'handouts', 'hyperframes', 'remotion'].includes(format) && multiPage}
     <div class="mt-3 {ROW}">
-      <span class={LABEL}>{t('Pages')}</span>
+      <span class={LABEL}>{isVideo(doc) ? t('Scenes') : t('Pages')}</span>
       <Segmented
         options={[
-          { value: 'current', label: t('Current page') },
+          { value: 'current', label: isVideo(doc) ? t('Current scene') : t('Current page') },
           { value: 'all', label: t('All ({count})', { count: doc.pages.length }) },
         ]}
         value={range}

@@ -12,7 +12,7 @@ import { pickPicture } from './picture'
 import { designScaleOf, pageHeight } from '../utils/pages'
 import { ui } from './uiState.svelte'
 import { preview } from './responsive/preview.svelte'
-import { videoFull } from '../video/model'
+import { isVideo, videoFull } from '../video/model'
 
 /**
  * User-level actions shared by the toolbar, keyboard shortcuts, the context
@@ -115,8 +115,9 @@ export function resetDesignAction() {
 
 export function deletePageWithUndo(index: number) {
   if (editor.doc.pages.length <= 1) return
+  const scene = isVideo(editor.doc)
   editor.deletePage(index)
-  toast(t('Page deleted'), {
+  toast(scene ? t('Scene deleted') : t('Page deleted'), {
     action: { label: t('Undo'), onClick: () => editor.undo() },
   })
 }

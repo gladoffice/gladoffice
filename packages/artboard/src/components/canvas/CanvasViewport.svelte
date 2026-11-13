@@ -4,6 +4,7 @@
   import { untrack } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import { editor, findElement, FIT_MARGIN } from '../../store/editorStore.svelte'
+  import { isVideo } from '../../video/model'
   import { t } from '../../i18n'
   import { createImage, createText, cloneElement, createShape } from '../../utils/factory'
   import { elementAabb, rectsIntersect, unionRects, clamp, type Rect } from '../../utils/geometry'
@@ -1053,7 +1054,9 @@
         aria-hidden="true"
       >
         <div style:transform="scale({1 / editor.zoom})">
-          <p class="artboard-empty-title">{t('Your page is empty')}</p>
+          <p class="artboard-empty-title">
+            {isVideo(editor.doc) ? t('Your scene is empty') : t('Your page is empty')}
+          </p>
           <p class="artboard-empty-sub">
             {t('Press T for text, R for a rectangle — or drop an image here')}
           </p>

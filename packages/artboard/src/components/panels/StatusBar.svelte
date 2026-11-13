@@ -18,6 +18,7 @@
   import Icon from '../ui/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import { ui } from '../uiState.svelte'
+  import { isVideo } from '../../video/model'
   import { fitCanvas } from '../actions'
   import ZoomGroup from '@gladoffice/ui/svelte/ZoomGroup.svelte'
 
@@ -47,6 +48,8 @@
   const tip = (label: string, keys?: string) => ({
     title: keys ? `${label} (${platformShortcuts(keys, locale.current)})` : label,
   })
+  /** a video's pages are its scenes (docs/spec/video.md, 2) */
+  const scenes = $derived(isVideo(editor.doc))
 </script>
 
 <div
@@ -56,13 +59,21 @@
     type="button"
     onclick={() => (railed ? ui.toggleRail() : ui.togglePages())}
     aria-pressed={!folded}
-    title={folded ? t('Show pages') : t('Hide pages')}
+    title={scenes
+      ? folded
+        ? t('Show scenes')
+        : t('Hide scenes')
+      : folded
+        ? t('Show pages')
+        : t('Hide pages')}
     class="flex items-center gap-1.5 rounded-md px-1.5 py-1 font-medium transition-colors hover:bg-ink-100 {folded
       ? 'text-ink-500'
       : 'text-brand-600'}"
   >
     <Icon icon={GalleryHorizontal} size={14} />
-    {t('Page {n} / {total}', { n: editor.pageIndex + 1, total: editor.doc.pages.length })}
+    {scenes
+      ? t('Scene {n} / {total}', { n: editor.pageIndex + 1, total: editor.doc.pages.length })
+      : t('Page {n} / {total}', { n: editor.pageIndex + 1, total: editor.doc.pages.length })}
   </button>
   <span class="hidden text-ink-300 sm:inline">·</span>
   <span class="hidden sm:inline">
