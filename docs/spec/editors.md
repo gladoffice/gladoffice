@@ -5430,6 +5430,10 @@ the show plays.
   text element's own moves, fade and clips are drawn as for any layer. This holds for an
   unturned text element (it and its groups without a rotation) whose effect has no other
   piece (character strips, a caret, overlays, a mask); the rest stay captured frame by frame.
+  A text whose layer is captured frame by frame at any moment one of these effects plays
+  (another step of it, such as a sheen or a line drawn under it, or a light sweep over its
+  group, while it plays or waits) is captured for these effects too: the player's picture
+  carries every effect, the glyphs only their own (code review 2026-11-13, B1).
 
   What one picture cannot carry (text segments and character strips, overlays, a style
   moved to its own value, a stroke drawn along its length, an outline morph, a text mark,
@@ -5486,7 +5490,8 @@ squash as the sampler says`, `3-D turns are drawn flat and named`, `every transi
 from its keyframes`, `an effect one picture cannot carry is captured as the player shows it`
   (E2E), `a picture moving inside a plain frame is drawn from one picture, clipped to its
   frame`, `a text effect is drawn from its glyphs while it plays, not captured frame by
-  frame`, `pieces of text are captured in groups whose pieces never meet`, `text rise by
+  frame`, `a text's glyphs give way to the player's picture while a captured effect overlaps
+  them`, `pieces of text are captured in groups whose pieces never meet`, `text rise by
   line drawn from its glyphs matches the frames captured as the player shows it` and the
   same for text rise by word, text pop by word and tracking in (E2E with the render
   harness, `e2e/web/video-glyphs.spec.ts`: SSIM ≥ 0.99 over the text at five moments).
