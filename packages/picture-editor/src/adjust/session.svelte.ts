@@ -3,7 +3,7 @@
 // selection when there is one, weighted by its mask. The live preview only reaches the
 // canvas (the layer keeps its pixels until OK), at most once a frame; OK is one undo step.
 import type { Key } from '../i18n'
-import { blank, type Pixels } from '../pixels'
+import { blank, fitInto, type Pixels } from '../pixels'
 import type { ToolContext } from '../tools/context'
 import { bounds, masked, type Render } from './maths'
 import { adjustmentDef, renderOf, type AdjustmentDef, type AdjustSession, type Values } from './registry'
@@ -25,21 +25,58 @@ function apply(ctx: ToolContext, label: Key, render: Render): void {
   if (box) ctx.doc.edit(label, (p) => p.data.set(dst.data), ctx.doc.layer, [...box])
 }
 
+/** a layer up to this many pixels always previews at its full size */
+const PREVIEW_FULL = 1 << 20
+
+/**
+ * `render` on a copy of `src` scaled by `k`, its result scaled back up into `dst` (nearest
+ * pixel): what the screen shows of a large image at a zoom of `k` or less. The copy of the
+ * layer is kept while the layer stays the same.
+ */
+function reduced(render: Render, k: number, cache: { src?: Pixels; k?: number; small?: Pixels }): Render {
+  return (src, dst) => {
+    if (cache.src !== src || cache.k !== k) {
+      const w = Math.max(1, Math.round(src.width * k))
+      const h = Math.max(1, Math.round(src.height * k))
+      Object.assign(cache, { src, k, small: fitInto(src, w, h) })
+    }
+    const small = cache.small!
+    const out = blank(small.width, small.height)
+    render(small, out)
+    const { width, height } = dst
+    const xs = Int32Array.from({ length: width }, (_, x) => Math.min(small.width - 1, Math.floor((x * small.width) / width)))
+    const s = new Uint32Array(out.data.buffer, out.data.byteOffset, out.data.length / 4)
+    const d = new Uint32Array(dst.data.buffer, dst.data.byteOffset, dst.data.length / 4)
+    for (let y = 0; y < height; y++) {
+      const row = Math.min(small.height - 1, Math.floor((y * small.height) / height)) * small.width
+      const at = y * width
+      for (let x = 0; x < width; x++) d[at + x] = s[row + xs[x]!]!
+    }
+  }
+}
+
 /** a dialog's adjustment: `show` previews it on the canvas, `ok` applies it, `cancel` drops it */
 export class Session {
   preview = $state(true)
   private frame = 0
   private next: Render | null = null
+  /** the render at a scale, for a large layer's preview (filters, whose cost grows with the size) */
+  private at: ((k: number) => Render) | undefined
   private out: Pixels | undefined
+  private copy: { src?: Pixels; k?: number; small?: Pixels } = {}
 
   constructor(
     private ctx: ToolContext,
     private label: Key,
   ) {}
 
-  /** shows `render`'s result on the canvas at the next frame (the layer as it is with Preview off) */
-  show(render: Render | null): void {
+  /**
+   * shows `render`'s result on the canvas at the next frame (the layer as it is with Preview
+   * off); with `at`, a layer larger than PREVIEW_FULL previews on a copy scaled to the zoom
+   */
+  show(render: Render | null, at?: (k: number) => Render): void {
     this.next = render
+    this.at = at
     if (this.frame) return
     this.frame = -1
     const id = requestAnimationFrame(() => this.draw())
@@ -49,7 +86,10 @@ export class Session {
   private draw(): void {
     this.frame = 0
     if (!this.next || !this.preview) return this.ctx.recomposite()
-    const { src, dst, box } = adjusted(this.ctx, this.next, this.out)
+    const { width, height } = this.ctx.doc.layer.pixels
+    const k = this.at && width * height > PREVIEW_FULL ? Math.min(1, this.ctx.view.zoom * (globalThis.devicePixelRatio || 1)) : 1
+    const render = this.at && k < 1 ? reduced(this.at(k), k, this.copy) : this.next
+    const { src, dst, box } = adjusted(this.ctx, render, this.out)
     this.out = dst
     const layer = this.ctx.doc.layer
     // the composite reads the layer's pixels: lend it the result for this one redraw
@@ -71,6 +111,7 @@ export class Session {
   private stop(): void {
     if (this.frame > 0) cancelAnimationFrame(this.frame)
     this.frame = 0
+    this.copy = {}
   }
 }
 

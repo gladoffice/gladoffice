@@ -524,8 +524,11 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   last one): **Gaussian blur** (radius 0.1–250 px), **Unsharp mask** (amount, radius,
   threshold), **Add noise** (amount, Uniform or Gaussian, Monochromatic), **Reduce noise**
   (strength, Preserve details: an edge-keeping smoothing), **Pixelate** (cell size). Each a
-  dialog with Preview (the preview may work on the visible part of the canvas), OK as one
-  undo step, on the active layer inside the selection.
+  dialog with Preview, OK as one undo step, on the active layer inside the selection. On a
+  layer over one megapixel shown below 100 % (usability review, 2026-11-13) the preview runs
+  on a copy scaled to the zoom (the pixel sizes, radius and cell size, scaled with it) and
+  is drawn back at the layer's size, so a 4000 × 3000 photo follows the slider; OK sets the
+  busy state, waits for it to paint, then runs the filter on the full layer.
 
 ### Formats
 
@@ -962,6 +965,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `an image larger than 4096 px opens scaled down, says so and counts as unsaved`
 - `a file that is not an image fails with the translated cannot-open message`
 - `a PNG cut short opens and says the file is damaged`
+- `a filter previews a large image on a screen-sized copy and runs on the full image only on OK` (`tests/filters.test.ts`)
 
 `tools/tests/check-web-build.test.mjs`: `the picture formats stay out of the picture
 editor's first open`; `the adjustments, the magnetic lasso and the shortcuts list stay out
