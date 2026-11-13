@@ -125,6 +125,29 @@ describe('knowledge site', () => {
     expect(shortChips(['png', 'jpg'], [], 'en')).not.toContain('<details>')
   })
 
+  it('related pages are grouped by kind', async () => {
+    const { relatedGroups } = await import('../src/knowledge/lib/parts')
+    // a format page's own order mixes kinds (formats/heic: format, format, conversion, conversion, app)
+    const groups = relatedGroups(
+      ['formats/jpg', 'convert/heic-to-jpg', 'apps/image', 'formats/avif', 'convert/heic-to-png'],
+      'en',
+    )
+    expect(groups.map((g) => g.heading)).toEqual([
+      'Related formats',
+      'Related conversions',
+      'Related apps',
+    ])
+    expect(groups.map((g) => g.ids)).toEqual([
+      ['formats/jpg', 'formats/avif'],
+      ['convert/heic-to-jpg', 'convert/heic-to-png'],
+      ['apps/image'],
+    ])
+    // the index pages go with their kind; one kind is one group
+    expect(relatedGroups(['apps/pdf', 'apps'], 'en')).toEqual([
+      { kind: 'apps', heading: 'Related apps', ids: ['apps/pdf', 'apps'] },
+    ])
+  })
+
   it("the conversion map lists every format of every conversion page once, in its kind's box", () => {
     const groups = MODEL.conversionMap()
     const all = groups.flatMap((g) => g.formats.map((f) => f.ext))

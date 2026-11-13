@@ -48,6 +48,8 @@ export default {
   flipV: 'Odbij w pionie',
   rotateLeft: 'Obróć o 90° w lewo',
   rotateRight: 'Obróć o 90° w prawo',
+  rotate180: 'Obróć o 180°',
+  fitCanvas: 'Dopasuj kanwę do zawartości',
   transformHint:
     'Przeciągnij róg, aby zniekształcić, Shift+przeciąganie, aby skalować, przeciągnij wewnątrz, aby przesunąć',
   layers: 'Warstwy',
@@ -367,4 +369,7 @@ export default {
   batchUnreadable: 'Tego pliku nie można odczytać jako obrazu.',
   batchCanceled: 'Anulowano',
   batchFailed: 'Nie udało się wyeksportować obrazów: {error}',
+  discardTitle: 'Odrzucić zmiany?',
+  discardChanges: 'Odrzuć zmiany',
+  keepEditing: 'Kontynuuj edycję',
 } satisfies Record<keyof typeof en, string>

@@ -48,6 +48,8 @@ export default {
   flipV: 'قلب عمودي',
   rotateLeft: 'تدوير 90° لليسار',
   rotateRight: 'تدوير 90° لليمين',
+  rotate180: 'تدوير 180°',
+  fitCanvas: 'ملاءمة لوحة الرسم مع المحتوى',
   transformHint: 'اسحب زاوية للتشويه، أو اضغط Shift واسحب للتحجيم، أو اسحب من الداخل للنقل',
   layers: 'الطبقات',
   newLayer: 'طبقة جديدة',
@@ -364,4 +366,7 @@ export default {
   batchUnreadable: 'لا يمكن قراءة هذا الملف كصورة.',
   batchCanceled: 'تم الإلغاء',
   batchFailed: 'تعذّر تصدير الصور: {error}',
+  discardTitle: 'هل تريد تجاهل التغييرات؟',
+  discardChanges: 'تجاهل التغييرات',
+  keepEditing: 'متابعة التحرير',
 } satisfies Record<keyof typeof en, string>

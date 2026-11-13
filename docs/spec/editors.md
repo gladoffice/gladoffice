@@ -983,6 +983,65 @@ passes the strict metadata check`.
   (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
   `a formula whose result is a spill reference is marked as a dynamic array`,
   `a spill reference inside a function call does not mark the formula`.
+- **Formula results in the saved file (owner decision, 2026-11-13):** a reader without a
+  formula engine (a file preview, a viewer, openpyxl or pandas reading values, some
+  importers) shows only a formula cell's cached `<v>`, so a saved workbook carries the
+  result of every formula cell the local engine can compute, with the formula kept.
+  Until then only the recalculated cells on screen got one, and a formula typed in
+  Sheets was saved without any.
+  - **How:** the last step of an edited xlsx save, before the Office compatibility
+    repair, opens the saved bytes in the worker's formula engine (IronCalc), evaluates
+    every formula cell of every sheet, and writes each result that differs from the
+    stored one through the gateway's cached-value patch (`SheetFormulaValues`):
+    a number as `<v>`, text as `t="str"`, `TRUE`/`FALSE` as `t="b"` with 1/0, an error
+    the engine typed as one as `t="e"`. Shared-formula followers (`<f t="shared"
+    si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts`,
+    called from the bridge's `write` on the last phase of a save). The engine reports
+    a boolean result as such (`boolean` on its recalc cells), so `TRUE` text and the
+    logical value stay apart (Rust: `reports_boolean_results_apart_from_text`).
+  - **Only what the save changed replaces a stored value.** When a stored value would
+    be replaced, the engine also evaluates the bytes the save started from (the first phase's input, for a two-phase save); a
+    formula that has a stored value, the same text there and the same engine result
+    there keeps its stored value. So where the engine and Excel disagree on a formula
+    the user did not touch (the corpus has a 3-D reference, `SUM(January:March!B8)`,
+    that the engine gives as `#VALUE!`, and a `TEXTJOIN` that keeps an empty item), the
+    file keeps Excel's value; a formula without a stored value always gets the engine's.
+    A recovery capture skips the pass.
+  - **Kept as stored** (the cell keeps the `<v>` it has, or none): array formulas,
+    legacy (CSE) and dynamic (`<f t="array">`), with their spill cells, because the
+    engine evaluates no arrays (IronCalc 0.7.1 refuses a legacy array formula when it
+    imports a workbook, so the formula engine reads every array formula cell as its
+    stored value: their dependents compute from Excel's array results); data-table
+    formulas the same way; results the engine cannot give (`#NAME?` for a function it
+    lacks, `#ERROR!` and `#N/IMPL!` for its own failures); formulas whose result is
+    locale-bound (`NUMBERSTRING`, `DOLLAR`) or a Google Sheets placeholder
+    (`__xludf.`); every formula of a 1904 workbook (the engine counts dates from 1900);
+    and the whole workbook when the engine cannot import it, when the saved package
+    is over 2 MB compressed, or when it has more than 50,000 formula cells (the engine
+    indexes and imports such a workbook for many seconds, 26 s for the corpus's 2.7 MB
+    workbook with 50,000 formulas, and its model takes gigabytes in the worker). The pass never
+    fails a save: the file is complete without it.
+  - **Excel still recalculates:** every edited save already sets
+    `<calcPr fullCalcOnLoad="1">` and drops `xl/calcChain.xml` (with its content type
+    and relationship); Excel rebuilds the chain and recalculates every formula on open,
+    so a cached value the engine could not refresh is never what Excel shows. An
+    unedited save keeps the original bytes.
+  - Acceptance (unit, `apps/sheets/tests/formula-cache-save.test.ts`):
+    `a saved workbook has a cached value for every formula cell`,
+    `a formula typed in Sheets is saved with its result`,
+    `results are typed: numbers, text, booleans and errors`,
+    `shared formula followers get their own cached values`,
+    `array formulas keep their stored values and their dependents still compute`,
+    `results the engine cannot give keep the stored value`,
+    `a formula the save did not change keeps its stored value where the engine disagrees`,
+    `the saved workbook still asks Excel to recalculate and has no calcChain`,
+    `a workbook the engine cannot evaluate saves unchanged by the pass`;
+    (`apps/sheets/tests/bridge-engine.test.ts`) `a save through the bridge writes the
+result of a typed formula; a recovery capture does not`;
+    (the Office corpus, `apps/sheets/tests/office-fixtures.test.ts`) `computed formula
+results match Excel's cached values` (except the three listed engine differences, and
+none replaced in an unedited save), and the saved workbook with its results passes the
+    schema check (`tools/ooxml-validate`).
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
   converter then puts the HTML's `<style>` into the live page to read the rules, and an
@@ -1044,8 +1103,9 @@ note`, `only remote IMAGE() sources are replaced`.
   editor-side recovery timer. A capture applies the whole edit journal to the
   original archive in the worker and leaves the live workbook as it is; only the
   first phase of a two-phase save (structure, then held tables, PivotTables and
-  names) opens its output as a worker session. A user save shows "Saving N edit(s)…"
-  until the bytes are ready and "Saved." once the shell reports the file written; a
+  names) opens its output as a worker session (the formula-result pass, Formula
+  results in the saved file, opens short-lived sessions of its own and closes them). A
+  user save shows "Saving N edit(s)…" until the bytes are ready and "Saved." once the shell reports the file written; a
   background capture shows nothing. Each finished step restarts the shell's capture
   timeout. Save is enabled while the tab has unsaved changes: a committed edit marks
   them (opening the cell editor does not), a clean save clears them. Acceptance:

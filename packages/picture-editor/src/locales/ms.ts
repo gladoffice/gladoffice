@@ -48,6 +48,8 @@ export default {
   flipV: 'Balik secara menegak',
   rotateLeft: 'Putar 90° ke kiri',
   rotateRight: 'Putar 90° ke kanan',
+  rotate180: 'Putar 180°',
+  fitCanvas: 'Suaikan kanvas dengan kandungan',
   transformHint:
     'Seret sudut untuk memesongkan, Shift+seret untuk menskala, seret di dalam untuk mengalihkan',
   layers: 'Lapisan',
@@ -365,4 +367,7 @@ export default {
   batchUnreadable: 'Fail ini tidak boleh dibaca sebagai imej.',
   batchCanceled: 'Dibatalkan',
   batchFailed: 'Imej tidak dapat dieksport: {error}',
+  discardTitle: 'Buang perubahan anda?',
+  discardChanges: 'Buang perubahan',
+  keepEditing: 'Teruskan menyunting',
 } satisfies Record<keyof typeof en, string>

@@ -48,6 +48,8 @@ export default {
   flipV: 'Verticaal spiegelen',
   rotateLeft: '90° naar links draaien',
   rotateRight: '90° naar rechts draaien',
+  rotate180: '180° draaien',
+  fitCanvas: 'Canvas aanpassen aan inhoud',
   transformHint:
     'Sleep een hoek om te vervormen, Shift+slepen om te schalen, sleep binnenin om te verplaatsen',
   layers: 'Lagen',
@@ -368,4 +370,7 @@ export default {
   batchUnreadable: 'Dit bestand kan niet als afbeelding worden gelezen.',
   batchCanceled: 'Geannuleerd',
   batchFailed: 'De afbeeldingen konden niet worden geëxporteerd: {error}',
+  discardTitle: 'Wijzigingen verwerpen?',
+  discardChanges: 'Wijzigingen verwerpen',
+  keepEditing: 'Doorgaan met bewerken',
 } satisfies Record<keyof typeof en, string>

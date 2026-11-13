@@ -47,6 +47,8 @@ export default {
   flipV: 'Lật dọc',
   rotateLeft: 'Xoay trái 90°',
   rotateRight: 'Xoay phải 90°',
+  rotate180: 'Xoay 180°',
+  fitCanvas: 'Vừa khít canvas với nội dung',
   transformHint: 'Kéo một góc để làm méo, Shift+kéo để đổi tỷ lệ, kéo bên trong để di chuyển',
   layers: 'Lớp',
   newLayer: 'Lớp mới',
@@ -363,4 +365,7 @@ export default {
   batchUnreadable: 'Không thể đọc tệp này dưới dạng ảnh.',
   batchCanceled: 'Đã hủy',
   batchFailed: 'Không thể xuất ảnh: {error}',
+  discardTitle: 'Bỏ thay đổi?',
+  discardChanges: 'Bỏ thay đổi',
+  keepEditing: 'Tiếp tục chỉnh sửa',
 } satisfies Record<keyof typeof en, string>

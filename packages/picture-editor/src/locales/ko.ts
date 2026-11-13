@@ -47,6 +47,8 @@ export default {
   flipV: '상하 대칭',
   rotateLeft: '왼쪽으로 90° 회전',
   rotateRight: '오른쪽으로 90° 회전',
+  rotate180: '180° 회전',
+  fitCanvas: '캔버스를 콘텐츠에 맞추기',
   transformHint: '모서리를 드래그해 비틀기, Shift+드래그로 크기 조절, 안쪽을 드래그해 이동',
   layers: '레이어',
   newLayer: '새 레이어',
@@ -364,4 +366,7 @@ export default {
   batchUnreadable: '이 파일은 이미지로 읽을 수 없습니다.',
   batchCanceled: '취소됨',
   batchFailed: '이미지를 내보내지 못했습니다: {error}',
+  discardTitle: '변경 내용을 버릴까요?',
+  discardChanges: '변경 내용 버리기',
+  keepEditing: '계속 편집',
 } satisfies Record<keyof typeof en, string>

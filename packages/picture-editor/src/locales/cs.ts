@@ -48,6 +48,8 @@ export default {
   flipV: 'Překlopit svisle',
   rotateLeft: 'Otočit o 90° doleva',
   rotateRight: 'Otočit o 90° doprava',
+  rotate180: 'Otočit o 180°',
+  fitCanvas: 'Přizpůsobit plátno obsahu',
   transformHint: 'Tažením rohu deformujete, Shift+tažení mění měřítko, tažením uvnitř přesunete',
   layers: 'Vrstvy',
   newLayer: 'Nová vrstva',
@@ -364,4 +366,7 @@ export default {
   batchUnreadable: 'Tento soubor nelze přečíst jako obrázek.',
   batchCanceled: 'Zrušeno',
   batchFailed: 'Obrázky se nepodařilo exportovat: {error}',
+  discardTitle: 'Zahodit změny?',
+  discardChanges: 'Zahodit změny',
+  keepEditing: 'Pokračovat v úpravách',
 } satisfies Record<keyof typeof en, string>

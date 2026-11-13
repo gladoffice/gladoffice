@@ -1,21 +1,46 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 // Related pages: a list in columns, each with its icon (docs/spec/knowledge-site.md, Page
-// templates). Cards come from lib/parts.ts relatedCard.
+// templates). Cards come from lib/parts.ts relatedCard. With `ids` the list is grouped by kind
+// (Page templates › Related): one kind keeps that kind's heading, several get one heading each.
+import type { KnowledgeLang } from '../lib/content'
+import { relatedCard, relatedGroups } from '../lib/parts'
+import { knowledgeStrings } from '../i18n/strings'
+
 interface Props {
-  heading: string
-  cards: string[]
+  heading?: string
+  cards?: string[]
+  /** page ids to group by kind, with the page they are on */
+  ids?: string[]
+  lang?: KnowledgeLang
+  from?: string
   id?: string
 }
-const { heading, cards, id = 'rel-h' } = Astro.props
-const list = cards.filter(Boolean)
+const { heading, cards = [], ids, lang = 'en', from = '', id = 'rel-h' } = Astro.props
+const groups = ids
+  ? relatedGroups(ids, lang)
+      .map((g) => ({ ...g, cards: g.ids.map((x) => relatedCard(x, lang, from)).filter(Boolean) }))
+      .filter((g) => g.cards.length)
+  : [{ heading: heading ?? '', cards: cards.filter(Boolean) }].filter((g) => g.cards.length)
+const title = groups.length > 1 ? knowledgeStrings(lang).related : groups[0]?.heading
 ---
 
 {
-  list.length > 0 && (
+  groups.length > 0 && (
     <section aria-labelledby={id} class="sec">
-      <h2 id={id}>{heading}</h2>
-      <ul class="rel" set:html={list.join('')} />
+      <h2 id={id}>{title}</h2>
+      {groups.length === 1 ? (
+        <ul class="rel" set:html={groups[0]!.cards.join('')} />
+      ) : (
+        <div class="rel-groups">
+          {groups.map((g) => (
+            <>
+              <h3>{g.heading}</h3>
+              <ul class="rel" set:html={g.cards.join('')} />
+            </>
+          ))}
+        </div>
+      )}
     </section>
   )
 }

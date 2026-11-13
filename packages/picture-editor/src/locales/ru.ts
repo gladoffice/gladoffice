@@ -48,6 +48,8 @@ export default {
   flipV: 'Отразить по вертикали',
   rotateLeft: 'Повернуть на 90° влево',
   rotateRight: 'Повернуть на 90° вправо',
+  rotate180: 'Повернуть на 180°',
+  fitCanvas: 'Подогнать холст под содержимое',
   transformHint:
     'Перетащите угол — искажение, Shift+перетаскивание — масштаб, перетащите внутри — перемещение',
   layers: 'Слои',
@@ -367,4 +369,7 @@ export default {
   batchUnreadable: 'Этот файл нельзя прочитать как изображение.',
   batchCanceled: 'Отменено',
   batchFailed: 'Не удалось экспортировать изображения: {error}',
+  discardTitle: 'Отменить изменения?',
+  discardChanges: 'Отменить изменения',
+  keepEditing: 'Продолжить редактирование',
 } satisfies Record<keyof typeof en, string>

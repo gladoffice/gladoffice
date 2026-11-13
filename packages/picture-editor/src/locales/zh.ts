@@ -47,6 +47,8 @@ export default {
   flipV: '垂直翻转',
   rotateLeft: '向左旋转90°',
   rotateRight: '向右旋转90°',
+  rotate180: '旋转180°',
+  fitCanvas: '画布适应内容',
   transformHint: '拖动角点可变形，按住Shift拖动可缩放，在框内拖动可移动',
   layers: '图层',
   newLayer: '新建图层',
@@ -363,4 +365,7 @@ export default {
   batchUnreadable: '无法将此文件作为图片读取。',
   batchCanceled: '已取消',
   batchFailed: '无法导出图片：{error}',
+  discardTitle: '放弃更改吗？',
+  discardChanges: '放弃更改',
+  keepEditing: '继续编辑',
 } satisfies Record<keyof typeof en, string>

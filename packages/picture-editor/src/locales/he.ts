@@ -47,6 +47,8 @@ export default {
   flipV: 'היפוך אנכי',
   rotateLeft: 'סיבוב 90° שמאלה',
   rotateRight: 'סיבוב 90° ימינה',
+  rotate180: 'סיבוב 180°',
+  fitCanvas: 'התאמת הקנבס לתוכן',
   transformHint: 'גרור פינה לעיוות, Shift+גרירה לשינוי קנה מידה, גרור פנימה להזזה',
   layers: 'שכבות',
   newLayer: 'שכבה חדשה',
@@ -363,4 +365,7 @@ export default {
   batchUnreadable: 'לא ניתן לקרוא את הקובץ הזה כתמונה.',
   batchCanceled: 'בוטל',
   batchFailed: 'לא ניתן היה לייצא את התמונות: {error}',
+  discardTitle: 'לבטל את השינויים?',
+  discardChanges: 'ביטול השינויים',
+  keepEditing: 'המשך עריכה',
 } satisfies Record<keyof typeof en, string>

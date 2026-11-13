@@ -48,6 +48,8 @@ export default {
   flipV: 'लंबवत रूप से पलटें',
   rotateLeft: '90° बाएँ घुमाएँ',
   rotateRight: '90° दाएँ घुमाएँ',
+  rotate180: '180° घुमाएँ',
+  fitCanvas: 'कैनवास को सामग्री के अनुसार समायोजित करें',
   transformHint: 'कोने को खींचकर विकृत करें, Shift+खींचकर स्केल करें, अंदर खींचकर ले जाएँ',
   layers: 'लेयर',
   newLayer: 'नई लेयर',
@@ -366,4 +368,7 @@ export default {
   batchUnreadable: 'इस फ़ाइल को इमेज के रूप में पढ़ा नहीं जा सकता।',
   batchCanceled: 'रद्द किया गया',
   batchFailed: 'इमेज निर्यात नहीं की जा सकीं: {error}',
+  discardTitle: 'अपने बदलाव छोड़ें?',
+  discardChanges: 'बदलाव छोड़ें',
+  keepEditing: 'संपादन जारी रखें',
 } satisfies Record<keyof typeof en, string>

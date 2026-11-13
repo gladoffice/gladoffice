@@ -74,6 +74,7 @@ export default {
   noMicrophone: 'Không có micrô.',
   aiEdited: 'Đã chỉnh sửa âm thanh (số thao tác: {count})',
   aiEditRejected: 'Chỉnh sửa âm thanh bị từ chối',
+  saving: 'Đang lưu…',
   transport: 'Phát lại',
   microphoneBlocked:
     'Trình duyệt đã chặn micrô. Hãy cho phép trang web này dùng micrô trong thanh địa chỉ, rồi nhấn Ghi âm một lần nữa.',

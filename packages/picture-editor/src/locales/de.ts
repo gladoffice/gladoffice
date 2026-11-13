@@ -48,6 +48,8 @@ export default {
   flipV: 'Vertikal spiegeln',
   rotateLeft: 'Um 90° nach links drehen',
   rotateRight: 'Um 90° nach rechts drehen',
+  rotate180: 'Um 180° drehen',
+  fitCanvas: 'Arbeitsfläche an Inhalt anpassen',
   transformHint:
     'Ecke ziehen zum Verzerren, Umschalt+Ziehen zum Skalieren, innen ziehen zum Verschieben',
   layers: 'Ebenen',
@@ -369,4 +371,7 @@ export default {
   batchUnreadable: 'Diese Datei kann nicht als Bild gelesen werden.',
   batchCanceled: 'Abgebrochen',
   batchFailed: 'Die Bilder konnten nicht exportiert werden: {error}',
+  discardTitle: 'Änderungen verwerfen?',
+  discardChanges: 'Änderungen verwerfen',
+  keepEditing: 'Weiter bearbeiten',
 } satisfies Record<keyof typeof en, string>

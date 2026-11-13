@@ -48,6 +48,8 @@ export default {
   flipV: 'Inverter verticalmente',
   rotateLeft: 'Girar 90° para a esquerda',
   rotateRight: 'Girar 90° para a direita',
+  rotate180: 'Girar 180°',
+  fitCanvas: 'Ajustar a tela ao conteúdo',
   transformHint:
     'Arraste um canto para distorcer, Shift+arrastar para dimensionar, arraste dentro para mover',
   layers: 'Camadas',
@@ -368,4 +370,7 @@ export default {
   batchUnreadable: 'Este arquivo não pode ser lido como imagem.',
   batchCanceled: 'Cancelado',
   batchFailed: 'Não foi possível exportar as imagens: {error}',
+  discardTitle: 'Descartar as alterações?',
+  discardChanges: 'Descartar alterações',
+  keepEditing: 'Continuar editando',
 } satisfies Record<keyof typeof en, string>

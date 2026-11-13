@@ -47,6 +47,8 @@ export default {
   flipV: '上下反転',
   rotateLeft: '左に90°回転',
   rotateRight: '右に90°回転',
+  rotate180: '180°回転',
+  fitCanvas: 'カンバスをコンテンツに合わせる',
   transformHint: '角をドラッグして変形、Shift+ドラッグで拡大縮小、内側をドラッグで移動',
   layers: 'レイヤー',
   newLayer: '新規レイヤー',
@@ -364,4 +366,7 @@ export default {
   batchUnreadable: 'このファイルは画像として読み取れません。',
   batchCanceled: 'キャンセルしました',
   batchFailed: '画像をエクスポートできませんでした: {error}',
+  discardTitle: '変更を破棄しますか？',
+  discardChanges: '変更を破棄',
+  keepEditing: '編集を続ける',
 } satisfies Record<keyof typeof en, string>

@@ -8,9 +8,10 @@ import {
   parseFormulaReferences,
   recalcReadRanges,
   shiftPinnedCells,
+  usesLocaleDependentFunction,
   type ClosureSheetInput,
 } from '../src/renderer/formula-closure'
-import { formulaKeepsCache, usesLocaleDependentFunction } from '../src/renderer/univer-sync'
+import { formulaKeepsCache } from '../src/renderer/univer-sync'
 
 const sheet = (
   id: string,

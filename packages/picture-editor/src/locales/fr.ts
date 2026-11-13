@@ -48,6 +48,8 @@ export default {
   flipV: 'Retourner verticalement',
   rotateLeft: 'Pivoter de 90° à gauche',
   rotateRight: 'Pivoter de 90° à droite',
+  rotate180: 'Pivoter de 180°',
+  fitCanvas: 'Ajuster la zone de travail au contenu',
   transformHint:
     'Faites glisser un coin pour déformer, Maj+glisser pour redimensionner, faites glisser à l’intérieur pour déplacer',
   layers: 'Calques',
@@ -367,4 +369,7 @@ export default {
   batchUnreadable: 'Ce fichier ne peut pas être lu comme une image.',
   batchCanceled: 'Annulé',
   batchFailed: 'Impossible d’exporter les images : {error}',
+  discardTitle: 'Ignorer vos modifications ?',
+  discardChanges: 'Ignorer les modifications',
+  keepEditing: 'Continuer à modifier',
 } satisfies Record<keyof typeof en, string>

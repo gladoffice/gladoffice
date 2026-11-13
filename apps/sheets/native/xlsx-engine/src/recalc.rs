@@ -59,6 +59,10 @@ pub struct RecalcCell {
     /// Raw numeric value when the cell evaluates to a number.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub number: Option<f64>,
+    /// The logical value when the cell evaluates to TRUE or FALSE; `formatted`
+    /// alone cannot tell it from text that spells one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub boolean: Option<bool>,
     /// The engine typed the result as an error (`#DIV/0!`), as opposed to a
     /// formula whose text result merely spells one (`="#N/A"`).
     pub is_error: bool,
@@ -295,6 +299,7 @@ fn run(
                     }
                 }
                 let number = raw_number(&entry.model, sheet, row_1, column_1);
+                let boolean = raw_boolean(&entry.model, sheet, row_1, column_1);
                 let is_error = matches!(
                     entry.model.get_cell_type(sheet, row_1, column_1),
                     Ok(CellType::ErrorValue)
@@ -305,6 +310,7 @@ fn run(
                     column: column as u32,
                     formatted,
                     number,
+                    boolean,
                     is_error,
                     is_formula,
                 });
@@ -563,6 +569,14 @@ fn raw_number(model: &Model, sheet: u32, row: i32, column: i32) -> Option<f64> {
     }
 }
 
+fn raw_boolean(model: &Model, sheet: u32, row: i32, column: i32) -> Option<bool> {
+    use ironcalc::base::cell::CellValue;
+    match model.get_cell_value_by_index(sheet, row, column) {
+        Ok(CellValue::Boolean(value)) => Some(value),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -726,6 +740,26 @@ mod tests {
         assert!(at(0).is_error);
         assert_eq!(at(1).formatted, "#N/A");
         assert!(!at(1).is_error);
+    }
+
+    #[test]
+    fn reports_boolean_results_apart_from_text() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("recalc.xlsx");
+        fixture(&path);
+        let mut cache = RecalcCache::new();
+        let result = recalc_cells(
+            &mut cache,
+            &path,
+            &[edit("A1", "=1<2"), edit("A2", "=\"TRUE\"")],
+            &[read_a1_a3()],
+        )
+        .unwrap();
+        let at = |row: u32| result.cells.iter().find(|cell| cell.row == row).unwrap();
+        assert_eq!(at(0).boolean, Some(true));
+        assert_eq!(at(0).number, None);
+        assert_eq!(at(1).formatted, "TRUE");
+        assert_eq!(at(1).boolean, None);
     }
 
     #[test]

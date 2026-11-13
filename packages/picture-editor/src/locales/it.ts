@@ -48,6 +48,8 @@ export default {
   flipV: 'Rifletti verticalmente',
   rotateLeft: 'Ruota di 90° a sinistra',
   rotateRight: 'Ruota di 90° a destra',
+  rotate180: 'Ruota di 180°',
+  fitCanvas: 'Adatta la tela al contenuto',
   transformHint:
     'Trascina un angolo per deformare, Maiusc+trascina per ridimensionare, trascina all’interno per spostare',
   layers: 'Livelli',
@@ -367,4 +369,7 @@ export default {
   batchUnreadable: 'Impossibile leggere questo file come immagine.',
   batchCanceled: 'Annullato',
   batchFailed: 'Impossibile esportare le immagini: {error}',
+  discardTitle: 'Ignorare le modifiche?',
+  discardChanges: 'Ignora modifiche',
+  keepEditing: 'Continua a modificare',
 } satisfies Record<keyof typeof en, string>

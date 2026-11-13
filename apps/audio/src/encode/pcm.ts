@@ -9,11 +9,18 @@ export async function encodePcm(
   id: FormatId,
   channels: Channels,
   rate: number,
+  /** hears the share encoded where the encoder counts it (FLAC) */
+  progress?: (share: number) => void,
 ): Promise<Uint8Array> {
   if (id === 'wav' || id === 'wav24')
     return (await import('@gladoffice/audio-core')).writeWav(channels, rate, bitsOf(id))
   if (id === 'flac' || id === 'flac24')
-    return (await import('@gladoffice/audio-core/flac')).encodeFlacFile(channels, rate, bitsOf(id))
+    return (await import('@gladoffice/audio-core/flac')).encodeFlacFile(
+      channels,
+      rate,
+      bitsOf(id),
+      progress,
+    )
   if (id === 'mp3') {
     // the MPEG-1 layer III rates; others are resampled to 48 kHz
     const { stereo } = await import('./stereo')

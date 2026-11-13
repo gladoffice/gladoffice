@@ -197,3 +197,31 @@ it('an imported ods recalculates formulas after editing a precedent and saves th
   await client.close(metadata.sessionId)
   await client.close(reopened.sessionId)
 })
+
+it('a save through the bridge writes the result of a typed formula; a recovery capture does not', async () => {
+  const bridge = await createSheetsBridge({
+    platform: createPlatform(),
+    lang: 'en',
+    onDirty: () => {},
+    onTitle: () => {},
+    exportFile: async () => false,
+  })
+  bridges.push(bridge)
+  const api = window.desktopApi
+  const metadata = (await api.selectWorkbook())!
+  const sheet = metadata.sheets[0]!
+  const capture = async (background: boolean) => {
+    const pending = bridge.save({ background })
+    await api.saveWorkbookEdits(
+      saveRequest(metadata.sessionId, [
+        { sheetId: sheet.id, row: 0, column: 0, writeValue: true, value: 4 },
+        { sheetId: sheet.id, row: 0, column: 1, writeValue: true, value: null, formula: 'A1*3' },
+      ]),
+    )
+    api.reportCloseSaveResult(true)
+    const file = await pending
+    return new TextDecoder().decode(unzipSync(file.bytes)['xl/worksheets/sheet1.xml'])
+  }
+  expect(await capture(false)).toMatch(/<c r="B1"[^>]*><f>A1\*3<\/f><v>12<\/v><\/c>/)
+  expect(await capture(true)).toMatch(/<c r="B1"[^>]*><f>A1\*3<\/f><\/c>/)
+})
