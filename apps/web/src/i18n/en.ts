@@ -192,6 +192,7 @@ export const en = {
   editorLoadFailed:
     'The editor could not load. Check your connection and try again. An editor must be loaded once online before it can open offline.',
   couldNotOpenTitle: 'Could not open {name}',
+  browserCannotOpenTitle: 'This browser can’t open {name}',
   tryAgain: 'Try again',
   copyErrorDetails: 'Copy error details',
   errorReportWhere: 'Send the copied details to',
@@ -210,6 +211,8 @@ export const en = {
   recoveryFailed: 'Local recovery for “{name}” failed: {error}. Save a copy to keep your work.',
   downloadStartedFor:
     'Download started for “{name}”. Check your browser’s downloads to keep the file.',
+  pickerFailedDownload:
+    'The browser’s save dialog did not open, so “{name}” is being downloaded instead. Check your browser’s downloads.',
   savedName: 'Saved “{name}”.',
   downloadedButNoRecovery:
     'The download started, but the browser recovery copy could not be updated: {error}',

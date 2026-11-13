@@ -179,6 +179,7 @@ export default {
   editorLoadFailed:
     'Não foi possível carregar o editor. Verifique sua conexão e tente novamente. Um editor precisa ser carregado uma vez on-line antes de poder abrir off-line.',
   couldNotOpenTitle: 'Não foi possível abrir {name}',
+  browserCannotOpenTitle: 'Este navegador não consegue abrir {name}',
   tryAgain: 'Tentar novamente',
   copyErrorDetails: 'Copiar detalhes do erro',
   errorReportWhere: 'Enviar os detalhes copiados para',
@@ -199,6 +200,8 @@ export default {
     'A recuperação local de “{name}” falhou: {error}. Salve uma cópia para manter seu trabalho.',
   downloadStartedFor:
     'Download de “{name}” iniciado. Verifique os downloads do navegador para manter o arquivo.',
+  pickerFailedDownload:
+    'A caixa de diálogo de salvamento do navegador não abriu, então “{name}” está sendo baixado em vez disso. Verifique os downloads do navegador.',
   savedName: '“{name}” salvo.',
   downloadedButNoRecovery:
     'O download começou, mas a cópia de recuperação do navegador não pôde ser atualizada: {error}',

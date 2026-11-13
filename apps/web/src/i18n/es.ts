@@ -180,6 +180,7 @@ export default {
   editorLoadFailed:
     'No se pudo cargar el editor. Revisa tu conexión e inténtalo de nuevo. Un editor debe cargarse una vez con conexión antes de poder abrirse sin conexión.',
   couldNotOpenTitle: 'No se pudo abrir {name}',
+  browserCannotOpenTitle: 'Este navegador no puede abrir {name}',
   tryAgain: 'Reintentar',
   copyErrorDetails: 'Copiar detalles del error',
   errorReportWhere: 'Enviar los detalles copiados a',
@@ -201,6 +202,8 @@ export default {
     'La recuperación local de «{name}» falló: {error}. Guarda una copia para conservar tu trabajo.',
   downloadStartedFor:
     'Se inició la descarga de «{name}». Revisa las descargas del navegador para conservar el archivo.',
+  pickerFailedDownload:
+    'No se abrió el cuadro de diálogo de guardado del navegador, así que se está descargando «{name}» en su lugar. Revisa las descargas del navegador.',
   savedName: 'Se guardó «{name}».',
   downloadedButNoRecovery:
     'La descarga se inició, pero no se pudo actualizar la copia de recuperación del navegador: {error}',

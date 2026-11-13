@@ -177,6 +177,7 @@ export default {
   editorLoadFailed:
     'エディターを読み込めませんでした。接続を確認してもう一度お試しください。オフラインで開くには、一度オンラインでエディターを読み込む必要があります。',
   couldNotOpenTitle: '{name}を開けませんでした',
+  browserCannotOpenTitle: 'このブラウザーでは{name}を開けません',
   tryAgain: '再試行',
   copyErrorDetails: 'エラーの詳細をコピー',
   errorReportWhere: 'コピーした詳細の送信先',
@@ -198,6 +199,8 @@ export default {
     '「{name}」のローカル復元に失敗しました: {error}。作業内容を残すにはコピーを保存してください。',
   downloadStartedFor:
     '「{name}」のダウンロードを開始しました。ファイルを残すにはブラウザーのダウンロードを確認してください。',
+  pickerFailedDownload:
+    'ブラウザーの保存ダイアログを開けなかったため、代わりに「{name}」をダウンロードしています。ブラウザーのダウンロードを確認してください。',
   savedName: '「{name}」を保存しました。',
   downloadedButNoRecovery:
     'ダウンロードは開始しましたが、ブラウザー内の復元用コピーを更新できませんでした: {error}',

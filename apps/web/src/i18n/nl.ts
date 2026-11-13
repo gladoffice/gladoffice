@@ -181,6 +181,7 @@ export default {
   editorLoadFailed:
     'De editor kon niet worden geladen. Controleer je verbinding en probeer het opnieuw. Een editor moet één keer online zijn geladen voordat hij offline kan openen.',
   couldNotOpenTitle: '{name} kan niet worden geopend',
+  browserCannotOpenTitle: '{name} kan niet worden geopend in deze browser',
   tryAgain: 'Opnieuw proberen',
   copyErrorDetails: 'Foutdetails kopiëren',
   errorReportWhere: 'Gekopieerde details versturen naar',
@@ -201,6 +202,8 @@ export default {
     'Lokaal herstel voor ‘{name}’ is mislukt: {error}. Sla een kopie op om je werk te bewaren.',
   downloadStartedFor:
     'Download van ‘{name}’ gestart. Controleer de downloads van je browser om het bestand te bewaren.',
+  pickerFailedDownload:
+    'Het opslagvenster van de browser is niet geopend, dus ‘{name}’ wordt in plaats daarvan gedownload. Controleer de downloads van je browser.',
   savedName: '‘{name}’ opgeslagen.',
   downloadedButNoRecovery:
     'De download is gestart, maar de herstelkopie in de browser kon niet worden bijgewerkt: {error}',

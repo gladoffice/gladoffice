@@ -177,6 +177,7 @@ export default {
   editorLoadFailed:
     'تعذّر تحميل المحرر. تحقق من اتصالك وحاول مرة أخرى. يجب تحميل المحرر مرة واحدة أثناء الاتصال قبل أن يمكن فتحه دون اتصال.',
   couldNotOpenTitle: 'تعذّر فتح {name}',
+  browserCannotOpenTitle: 'لا يمكن لهذا المتصفح فتح {name}',
   tryAgain: 'إعادة المحاولة',
   copyErrorDetails: 'نسخ تفاصيل الخطأ',
   errorReportWhere: 'أرسل التفاصيل المنسوخة إلى',
@@ -193,6 +194,8 @@ export default {
   rememberTabsFailed: 'تعذّر تذكّر علامات التبويب المفتوحة: {error}',
   recoveryFailed: 'فشل الاسترداد المحلي لـ «{name}»: {error}. احفظ نسخة للاحتفاظ بعملك.',
   downloadStartedFor: 'بدأ تنزيل «{name}». تحقق من تنزيلات المتصفح للاحتفاظ بالملف.',
+  pickerFailedDownload:
+    'تعذّر فتح مربع حوار الحفظ في المتصفح، لذلك يجري تنزيل «{name}» بدلاً من ذلك. تحقق من تنزيلات المتصفح.',
   savedName: 'تم حفظ «{name}».',
   downloadedButNoRecovery: 'بدأ التنزيل، لكن تعذّر تحديث نسخة الاسترداد في المتصفح: {error}',
   savedButNoRecovery: 'تم حفظ الملف، لكن تعذّر تحديث نسخة الاسترداد في المتصفح: {error}',
