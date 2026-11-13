@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, extname } from 'node:path'
 import { flagBool, flagString } from '../args'
-import { absolutePath, assertAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { absolutePath, isAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { applyOps, blankDeck, inlineLocalFiles, parseOps, saveDeck } from '../formats/pptx'
 import {
   auditDeckBytes,
@@ -185,8 +185,9 @@ async function createPptxFromSpec(
 
 function specDirectory(spec: string, ctx: CommandContext): string | null {
   const abs = absolutePath(spec, ctx)
-  if (!existsSync(abs) || !statSync(abs).isDirectory()) return null
-  return assertAllowed(abs, ctx.env, 'read')
+  // outside the roots it is not probed: the spec is then read as a file, which is refused
+  if (!isAllowed(abs, ctx.env) || !existsSync(abs) || !statSync(abs).isDirectory()) return null
+  return abs
 }
 
 async function createXlsx(

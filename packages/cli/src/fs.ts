@@ -72,15 +72,21 @@ function isInside(root: string, path: string): boolean {
   return rel === '' || (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel))
 }
 
+/** Whether a path is inside the allowed roots (always, with none set); nothing is probed. */
+export function isAllowed(abs: string, env: NodeJS.ProcessEnv): boolean {
+  const roots = allowedRoots(env)
+  if (!roots) return true
+  const real = realizedPath(abs)
+  return roots.some((root) => isInside(root, real))
+}
+
 export function assertAllowed(
   abs: string,
   env: NodeJS.ProcessEnv,
   purpose: 'read' | 'write',
 ): string {
-  const roots = allowedRoots(env)
-  if (!roots) return abs
-  const real = realizedPath(abs)
-  if (!roots.some((root) => isInside(root, real))) {
+  if (!isAllowed(abs, env)) {
+    const roots = allowedRoots(env)
     throw new CliError(
       EXIT.file,
       `refusing to ${purpose} outside GLADOFFICE_ALLOWED_ROOTS: ${abs}`,

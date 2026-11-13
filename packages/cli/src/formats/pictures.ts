@@ -215,7 +215,8 @@ export function inlinePictureSources(
     const ext = /\.([a-z]+)$/i.exec(src)?.[1]?.toLowerCase()
     if (!ext || !MIME[ext]) return undefined
     const local = isAbsolute(src) ? src : resolve(ctx.cwd, src)
-    if (existsSync(local)) return local
+    // checked before it is probed, so a file outside the roots and a missing one answer alike
+    if (existsSync(assertAllowed(local, ctx.env, 'read'))) return local
     // a library picture id is a file name of the library
     const named = files && basename(src) === src ? join(files.img, src) : undefined
     return named && existsSync(named) ? named : undefined
