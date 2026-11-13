@@ -1287,8 +1287,17 @@
       }
       return
     }
-    // a focused button takes its own Enter
-    if (e.key === 'Enter' && target?.closest('button, a')) return
+    // a focused button takes its own Enter; but a button of the options bar that is not a
+    // Cancel or a menu (Flip, Rotate, Swap sides) leaves Enter to what is under way: Enter
+    // applies it, as the hint says (usability review, 2026-11-13)
+    if (e.key === 'Enter' && target?.closest('button, a')) {
+      const own = !target.closest('.pe-options') || target.closest('[aria-haspopup], [data-pe-cancel]')
+      if (!own && !dialog && !e.repeat && commitKey()) {
+        draw()
+        used()
+      }
+      return
+    }
     if (dialog) {
       if (e.key === 'Enter' || e.key === 'Escape') {
         closeDialog(e.key === 'Enter' ? 'ok' : 'cancel')
@@ -1525,7 +1534,7 @@
       <button type="button" title={t('rotateLeft')} aria-label={t('rotateLeft')} onclick={() => transformBy((q) => rotate(q, -90))}><Icon icon={RotateCcw} size={16} /></button>
       <button type="button" title={t('rotateRight')} aria-label={t('rotateRight')} onclick={() => transformBy((q) => rotate(q, 90))}><Icon icon={RotateCw} size={16} /></button>
       {#if moving}
-        <button type="button" class="pe-text-button" onclick={cancelTransform}>{t('cancel')}</button>
+        <button type="button" class="pe-text-button" onclick={cancelTransform} data-pe-cancel>{t('cancel')}</button>
         <button type="button" class="pe-text-button pe-primary" onclick={commitTransform} data-pe-transform-apply>{t('apply')}</button>
       {/if}
       <span class="pe-hint">{t('transformHint')}</span>

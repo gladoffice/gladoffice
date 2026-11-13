@@ -164,3 +164,21 @@ describe('keys', () => {
     expect(formatCombo('Mod++', false)).toBe('Ctrl++')
   })
 })
+
+describe('keys after the usability review', () => {
+  it('Enter applies a pending flip while the Flip button has the focus', async () => {
+    const picture = solid(40, 30, [255, 255, 255, 255])
+    picture.data.set([255, 0, 0, 255], 0)
+    const { doc, $ } = mountEditor({ doc: new PictureDoc(40, 30, picture) })
+    await press('v')
+    const flip = $('[data-pe-flip-h]')!
+    await fireEvent.click(flip)
+    expect($('[data-pe-transform-apply]')).not.toBeNull()
+    flip.focus()
+    await press('Enter', {}, flip)
+    expect($('[data-pe-transform-apply]')).toBeNull()
+    expect(doc.history.steps.length).toBe(1)
+    // flipped once, not twice
+    expect(at(doc.layer.pixels, 39, 0)).toEqual([255, 0, 0, 255])
+  })
+})

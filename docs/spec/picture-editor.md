@@ -315,6 +315,10 @@ form of the platform.
 | Ctrl+X, Ctrl+C, Ctrl+V                       | cut, copy; paste a picture as a new layer (Cut, copy and paste, below)                                                                    |
 | ?                                            | the Keyboard shortcuts list                                                                                                               |
 
+- **Enter on a button** (usability review, 2026-11-13): a focused button takes its own
+  Enter, except a button of the options bar that is neither a Cancel nor a menu (Flip,
+  Rotate, Swap sides): there Enter applies what is under way (a transform, a crop, an
+  outline), as the hint says, and presses the button only when nothing is.
 - **Keys a browser keeps:** a page in a normal browser tab never receives Ctrl+T, Ctrl+N,
   Ctrl+W, Ctrl+Shift+N or Ctrl+1 … 8 (Chrome, Edge, Firefox). The second key of each pair
   above always works (Ctrl+Alt+T, Ctrl+Alt+Shift+N, Ctrl+Alt+0, as Photoshop and Photopea
@@ -965,6 +969,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `an image larger than 4096 px opens scaled down, says so and counts as unsaved`
 - `a file that is not an image fails with the translated cannot-open message`
 - `a PNG cut short opens and says the file is damaged`
+- `Enter applies a pending flip while the Flip button has the focus` (`tests/keys.test.ts`)
 - `a filter previews a large image on a screen-sized copy and runs on the full image only on OK` (`tests/filters.test.ts`)
 
 `tools/tests/check-web-build.test.mjs`: `the picture formats stay out of the picture

@@ -37,5 +37,5 @@
   <input type="range" min="-45" max="45" step="0.1" value={s.angle} oninput={(e) => tool.setAngle(value(e))} />
   <input type="number" class="pe-number" min="-45" max="45" step="0.1" value={s.angle} aria-label={ctx.t('straighten')} oninput={(e) => tool.setAngle(value(e))} />°</label
 >
-<button type="button" class="pe-text-button" disabled={!s.changed} onclick={() => tool.cancel?.() && ctx.draw()}>{ctx.t('cancel')}</button>
+<button type="button" class="pe-text-button" data-pe-cancel disabled={!s.changed} onclick={() => tool.cancel?.() && ctx.draw()}>{ctx.t('cancel')}</button>
 <button type="button" class="pe-text-button pe-primary" disabled={!s.changed} onclick={() => tool.commit?.()} data-pe-crop-apply>{ctx.t('apply')}</button>
