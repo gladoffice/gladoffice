@@ -104,6 +104,7 @@ export default {
   promptKindSocial: 'SNS投稿',
   promptKindPicture: '画像',
   promptKindCard: 'カード',
+  promptKindVideo: '動画',
   promptKindDesignMd: 'DESIGN.md',
   promptDownloadDesignMd: 'DESIGN.mdをダウンロード',
   promptExamples: 'AIが参考にする作例のリンクを含める',

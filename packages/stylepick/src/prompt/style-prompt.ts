@@ -6,8 +6,53 @@
 
 export type PromptPurpose = 'template' | 'user' | 'ai'
 export type PromptKind =
-  'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card' | 'designmd' | 'picture'
-export type PageKind = Exclude<PromptKind, 'picture' | 'designmd'>
+  'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card' | 'designmd' | 'picture' | 'video'
+export type PageKind = Exclude<PromptKind, 'picture' | 'designmd' | 'video'>
+
+/** the motion personalities of data/motion.json */
+export type MotionPersonality = 'calm' | 'smooth' | 'spring' | 'stop-motion' | 'showcase'
+/** the entrance and emphasis effects the motion options use */
+export type MotionEffect =
+  | 'fade'
+  | 'fly-up'
+  | 'fly-left'
+  | 'zoom'
+  | 'wipe'
+  | 'typewriter'
+  | 'pulse'
+  | 'grow'
+  | 'teeter'
+  | 'spin'
+/** the scene transitions the motion options use */
+export type MotionTransition =
+  | 'fade'
+  | 'dissolve'
+  | 'push'
+  | 'wipe'
+  | 'zoom'
+  | 'cover'
+  | 'uncover'
+  | 'split'
+  | 'morph'
+  | 'circle'
+export type MotionPart = 'heading' | 'text' | 'picture' | 'other'
+
+/**
+ * A style's motion for a video (8.1, Video): its default motion option, or the first
+ * alternative that moves, with the personality it belongs to and that personality's energy.
+ */
+export interface PromptMotion {
+  personality: MotionPersonality
+  /** 1 to 10, from data/motion.json */
+  energy: number
+  entrance: Record<MotionPart, MotionEffect | null>
+  /** ms */
+  duration: Record<MotionPart, number>
+  /** ms between entrances in reading order */
+  stagger: number
+  emphasis?: MotionEffect
+  transition: { effect: MotionTransition; duration: number }
+}
 
 export interface PromptLines {
   name: string
@@ -97,6 +142,8 @@ export interface StylePromptData {
   layouts: PromptLayout[]
   /** the facts a DESIGN.md derives its tokens from (8.1, DESIGN.md) */
   design?: PromptDesign
+  /** the style's motion, for a video prompt (8.1, Video) */
+  motion?: PromptMotion
 }
 
 /** A colour role of the style's palette, as the shape item names it. */
@@ -216,6 +263,43 @@ export interface PromptStrings {
   forUserKind?: (name: string, kind: PageKind) => string
   /** the fixed words of a DESIGN.md (8.1, DESIGN.md); `{token}`s are filled in */
   designmd: DesignMdStrings
+  /**
+   * The words of a video prompt (8.1, Video); `{token}`s are filled in. A language without
+   * them uses English (`stylePrompt`).
+   */
+  video?: VideoStrings
+}
+
+/** The fixed words of a video prompt's opening line and its Motion and Video sections. */
+export interface VideoStrings {
+  /** `{name}`: the opening line */
+  intro: string
+  /** the two section headings */
+  motion: string
+  rules: string
+  /** one sentence per personality, with its easing */
+  personalities: Record<MotionPersonality, string>
+  parts: Record<MotionPart, string>
+  /** `{part}`, `{effect}`, `{ms}`, `{frames}` */
+  entrance: string
+  /** `{ms}`, `{frames}` */
+  stagger: string
+  /** `{effect}` */
+  emphasis: string
+  noEmphasis: string
+  /** `{effect}`, `{ms}`, `{frames}` */
+  transition: string
+  /** each entrance and emphasis effect in words */
+  effects: Record<MotionEffect, string>
+  /** each scene transition in words */
+  transitions: Record<MotionTransition, string>
+  /** the Video section's lines; `scenes` has `{min}` and `{max}` seconds */
+  frame: string
+  scenes: string
+  read: string
+  captions: string
+  beat: string
+  loop: string
 }
 
 /** The fixed words of a DESIGN.md, a specification: "use", "always", "never". */
@@ -527,13 +611,58 @@ function picturePrompt(d: StylePromptData, s: PromptStrings): string {
   )
 }
 
+/** frames at 30 fps */
+const frames = (ms: number) => String(Math.round((ms * 30) / 1000))
+const fill = (text: string, values: Record<string, string>) =>
+  text.replace(/\{(\w+)\}/g, (all, key: string) => values[key] ?? all)
+/** a scene's length in seconds by the motion personality's energy (8.1, Video) */
+const sceneLength = (energy = 5) => (energy <= 3 ? [4, 6] : energy <= 6 ? [3, 5] : [2, 4])
+const PARTS: MotionPart[] = ['heading', 'text', 'picture', 'other']
+
+/** The Motion lines of a video prompt (8.1, Video), [] without motion data. */
+function motionLines(m: PromptMotion | undefined, v: VideoStrings): string[] {
+  if (!m) return []
+  const time = (ms: number) => ({ ms: String(ms), frames: frames(ms) })
+  return [
+    v.personalities[m.personality],
+    ...PARTS.flatMap((part) => {
+      const effect = m.entrance[part]
+      return effect
+        ? [
+            `- ${fill(v.entrance, { part: v.parts[part], effect: v.effects[effect], ...time(m.duration[part]) })}`,
+          ]
+        : []
+    }),
+    `- ${fill(v.stagger, time(m.stagger))}`,
+    `- ${m.emphasis ? fill(v.emphasis, { effect: v.effects[m.emphasis] }) : v.noEmphasis}`,
+    `- ${fill(v.transition, { effect: v.transitions[m.transition.effect], ...time(m.transition.duration) })}`,
+  ]
+}
+
+/** The Video section's lines (8.1, Video): fixed rules, the scene length by style. */
+function videoLines(m: PromptMotion | undefined, v: VideoStrings): string[] {
+  const [min, max] = sceneLength(m?.energy)
+  return [
+    v.frame,
+    fill(v.scenes, { min: String(min), max: String(max) }),
+    v.read,
+    v.captions,
+    v.beat,
+    v.loop,
+  ].map((line) => `- ${line}`)
+}
+
 /** A picture paragraph, or markdown with short sections, in the data's language. */
 export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOptions): string {
   if (o.kind === 'picture') return picturePrompt(d, s)
   const full = o.length !== 'short'
-  const kind = o.kind ?? 'deck'
+  /** a video prompt: its own opening line, Motion and Video sections, no page plan (8.1, Video) */
+  const video = o.kind === 'video' ? (s.video ?? null) : undefined
+  if (video === null) throw new Error('a video prompt needs the video strings')
+  const kind: PageKind = o.kind === undefined || o.kind === 'video' ? 'deck' : o.kind
   /** the kind's opening line and page plan: always for a template, for a user when asked */
-  const planned = o.purpose === 'template' || (o.purpose === 'user' && !!o.plan && !!o.kind)
+  const planned =
+    !video && (o.purpose === 'template' || (o.purpose === 'user' && !!o.plan && !!o.kind))
   const { colon, stop, space, open, close } = s.punct
   const out: string[] = []
   const section = (title: string, ...lines: (string | false | undefined)[]) => {
@@ -542,11 +671,13 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
   }
   const item = (label: string, value: string, detail?: string) =>
     `- ${label}${colon}${value}${detail ? `${open}${detail}${close}` : ''}`
-  const intro = planned
-    ? (o.purpose === 'user' && s.forUserKind ? s.forUserKind : s.forKind)(d.name, kind)
-    : o.purpose === 'user'
-      ? s.forUser(d.name)
-      : s.forAi(d.name)
+  const intro = video
+    ? fill(video.intro, { name: d.name })
+    : planned
+      ? (o.purpose === 'user' && s.forUserKind ? s.forUserKind : s.forKind)(d.name, kind)
+      : o.purpose === 'user'
+        ? s.forUser(d.name)
+        : s.forAi(d.name)
   out.push(`# ${d.name}`, '', `${intro}${space}${d.summary}`, s.reference, '')
   section(
     s.look,
@@ -577,8 +708,12 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
     `${s.density}${colon}${d.density.name}${stop}${space}${d.density.summary}`,
     s.vary,
     ...d.layouts.map((l) => `- **${l.name}${stop}**${space}${l.how}`),
-    (o.purpose !== 'user' || planned) && s.plan[kind](d.layouts.map((l) => l.name)),
+    !video && (o.purpose !== 'user' || planned) && s.plan[kind](d.layouts.map((l) => l.name)),
   )
+  if (video) {
+    section(video.motion, ...motionLines(d.motion, video))
+    section(video.rules, ...videoLines(d.motion, video))
+  }
   if (o.purpose !== 'ai')
     section(s.pictures, '`' + d.image + '`', o.purpose === 'template' && s.subject)
   section(s.avoid, d.avoid)

@@ -119,6 +119,7 @@ async function promptStrings(lang: string): Promise<PromptStrings> {
     ...strings,
     examples: strings.examples ?? PROMPT_EN.examples,
     fonts: strings.fonts ?? PROMPT_EN.fonts,
+    video: strings.video ?? PROMPT_EN.video,
   }
 }
 

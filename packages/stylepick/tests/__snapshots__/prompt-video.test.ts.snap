@@ -1,0 +1,30 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`video prompts > video prompt output stays stable in all six languages 1`] = `
+{
+  "en ink-wash": "0c3bc23940f84156",
+  "en memphis": "d8003af1a80f6da6",
+  "en pixel-8bit": "b91dd72c27cf4179",
+  "en prof-record-label": "07004f7b4a51add9",
+  "es ink-wash": "95debfdd50e519f4",
+  "es memphis": "3e8832ebe7ae331f",
+  "es pixel-8bit": "8cd2a8f2301e2f25",
+  "es prof-record-label": "9fe1531562778a7e",
+  "fr ink-wash": "f4d0e0b5c4f916b4",
+  "fr memphis": "03897c0b962af095",
+  "fr pixel-8bit": "714cacdd8c28d2a4",
+  "fr prof-record-label": "5f526178e581c067",
+  "ja ink-wash": "029188e42ff3b2db",
+  "ja memphis": "59c650edfbeea62f",
+  "ja pixel-8bit": "928220aea1b3dca4",
+  "ja prof-record-label": "a23a5843a8bcae4a",
+  "ko ink-wash": "1f819aae77a874fa",
+  "ko memphis": "984dc95b6577392d",
+  "ko pixel-8bit": "25123d1ab78adfdd",
+  "ko prof-record-label": "baec2116deab3ed2",
+  "zh ink-wash": "8f66382dd9a73028",
+  "zh memphis": "9818fe439f0f1614",
+  "zh pixel-8bit": "2dbc09e6aff465c2",
+  "zh prof-record-label": "74001df59a055208",
+}
+`;

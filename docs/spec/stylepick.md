@@ -1189,14 +1189,83 @@ no image directions; use substantive treatments such as film or risograph only.
 `withExamples` leaves the result unchanged. There are no headings, sections, font
 instructions, links, page-design directions or reference/rule-book line. Fixed words
 live in one `PromptStrings.picture` block; per-kind page plans use
-`PageKind = Exclude<PromptKind, 'picture'>`. The app picker, AI surfaces and CLI/MCP
-retain only their existing page kinds. The developer prompt-printing CLI accepts picture.
+`PageKind = Exclude<PromptKind, 'picture' | 'designmd' | 'video'>`. The app picker, AI surfaces and CLI/MCP
+retain only their existing page kinds (the CLI/MCP add `video` and `designmd`). The developer prompt-printing CLI accepts picture.
 Acceptance (`tests/prompt-picture.test.ts`): `picture prompts are one paragraph with a
 subject, image palette, aspect ratio and avoid list`, `picture prompts ignore page options
 and appended examples`, `picture prompts reuse image data without page directions or
 duplicate sentences`, `a translated picture pattern opens the prompt once, with no English
 repeat`, `picture prompt output stays stable in all six languages` (its snapshot changes when
 patterns are merged).
+
+#### Video (owner decision, 2026-11-13)
+
+`kind: 'video'` is a prompt for making a video in the style: in Remotion, in HyperFrames or
+in GladOffice's Video editor. The same words serve all three: durations in ms with frames at
+30 fps, named easings, no library calls or API names.
+
+- **Sections.** It is the page prompt (any purpose and length) with two sections added after
+  Composition: **Motion** (varies by style) and **Video** (fixed rules, one value by style). It
+  opens with its own line ("Make a video in the … style.", `video.intro`) for every purpose,
+  in place of `forKind`, `forUserKind`, `forUser` and `forAi`. It keeps the look, palette,
+  type, Fonts, lines and shapes, Composition's density and layouts to vary between (each
+  scene is a frame), pictures, avoid, the light touch, examples and the design guide, as the
+  purpose and options give them. It drops the page plan (`plan` changes nothing): the Video
+  section's scene line takes its place. `length: 'short'` keeps both sections.
+- **Where the motion comes from.** `StylePromptData.motion` (written by `tools/prompts/data.ts`,
+  the same in every language): the style's default motion option (`data/defaults.json`, the
+  engine's choice, 5.8.8), or, when that is `none` (167 styles, which stand still on a page),
+  the first of its alternatives that moves; every style has one. Its values give each part's
+  entrance effect and duration (heading, text, picture, other), the stagger, the emphasis
+  effect (or none) and the scene transition with its duration. Its personality
+  (`data/motion.json`: calm, smooth, spring, stop-motion, showcase) is the option id's prefix,
+  `editorial` counted as smooth and `cinematic` as calm; the personality's `energy` sets the
+  scene length (energy up to 3: 4–6 s; up to 6: 3–5 s; above: 2–4 s). The profile's
+  `signatureTechnique` is a quiz answer, not style data, and is not used. Data without
+  `motion` (a bucket built before it) gives the Video section with 3–5 s scenes and no
+  Motion section.
+- **Motion section.** One sentence for the personality, with its easing from
+  `data/motion.json` (calm: ease-out; smooth: about 12 px of travel and
+  `cubic-bezier(0.22, 1, 0.36, 1)`; spring: from 96 % with a slight overshoot; stop-motion: 4
+  visible steps and a random tilt up to 1°; showcase: one signature move carries the energy,
+  with the smooth curve). Then a line per part (titles and numbers, text and buttons,
+  pictures, icons and shapes) with its entrance in words and its duration ("800 ms (24
+  frames)"), the stagger in reading order, the emphasis on the key number or call to action
+  (or: emphasis by size and colour), and the transition between scenes in words with its
+  duration. Effects and transitions are described, never named by an editor's id.
+- **Video section** (fixed text, the scene length by style): 16:9 (1920 × 1080) or 9:16
+  (1080 × 1920) at 30 fps, text and faces inside the safe area (5 % in from every edge, as the
+  Video editor's captions; in 9:16 also clear of the top 15 % and the bottom 20 %); one idea
+  per scene for the style's scene length, layouts varied; text on screen long enough to read
+  twice (at least 2 s plus 1 s per 15 characters, per 6 in Chinese, Japanese or Korean);
+  captions at the bottom centre, at most two lines, never faster than 25 characters a second
+  (the Video editor's caption check), on a dark translucent plate over a busy picture, at the
+  top only when the bottom must stay clear; with music, cuts and key entrances on the beat,
+  without it, a cut once the last text is read; a clip under 15 s for a social feed loops (its
+  last frame leads into its first), a longer video ends on a final frame held at least 2 s.
+- **Length.** In English the Motion and Video sections together stay within **1,600
+  characters** for every style; in every language within 2,900.
+- **Strings.** One `PromptStrings.video` block: the intro, the two headings, the personality
+  sentences, the part names, line patterns with `{part}`, `{effect}`, `{ms}`, `{frames}`,
+  `{min}` and `{max}`, and the words for each entrance, emphasis and transition effect the
+  motion options use. It is optional in the type, so a language without it gets the English
+  block (as `fonts` and `examples`); the parity test requires it in every strings file, so
+  every language carries its own translation. Translated by Sonnet; Traditional Chinese
+  generated.
+- **Where it appears.** The styles site's Made for select (after Card, styles-site.md,
+  Prompt), the CLI `gladoffice guide style <id> --prompt --kind video` and the MCP
+  `style_prompt` with `kind: "video"`. The app's picker and the in-app agent do not offer it.
+
+Acceptance (`packages/stylepick/tests/prompt-video.test.ts`): `a video prompt adds Motion and
+Video after Composition and drops the page plan`, `a video prompt's motion comes from the
+style's motion option, or its first alternative that moves`, `a video prompt gives durations
+in ms and frames at 30 fps, and no library calls`, `scene length follows the motion
+personality's energy`, `a video prompt without motion data keeps the Video rules`, `every
+motion effect and transition in the data has words`, `the Motion and Video sections stay
+within their character budget`, `video prompt output stays stable in all six languages`;
+CLI (`packages/cli/tests/guide-style.test.ts`): `guide style --kind video prints the video
+prompt`.
+
 #### DESIGN.md (owner decisions, 2026-11-11)
 
 A prompt kind `designmd` turns a style into a **DESIGN.md**: the design-system file a project

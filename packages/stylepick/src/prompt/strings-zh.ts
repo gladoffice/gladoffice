@@ -243,4 +243,62 @@ export const PROMPT_ZH: PromptStrings = {
   forUserKind: (name, kind) => `以${name}风格设计${KIND_ZH[kind]}。`,
   subject:
     '每张图片的提示词都按上述模板编写，将`{subject}`替换为一句直白的描述，列出所有必须出现的元素，例如：“Subject: a still life on a tabletop: a round ceramic teapot, two small cups and a closed book.”图片中不得出现文字、标志或人脸。',
+  video: {
+    intro: '制作{name}风格的视频。',
+    motion: '动效',
+    rules: '视频',
+    personalities: {
+      calm: '平静：从容柔和，没有任何弹跳。缓动：ease-out。',
+      smooth:
+        '流畅：元素滑动约12px到位，平稳停住，不过冲。缓动：cubic-bezier(0.22, 1, 0.36, 1)，一种强烈的ease-out。',
+      spring: '弹性：元素从96％开始放大，略有过冲，然后回稳。缓动：弹簧曲线。',
+      'stop-motion':
+        '定格动画：每个动作分成4个清晰可见的步骤，如同逐帧拍摄；每个元素落位时随机倾斜，最多1°。',
+      showcase:
+        '展示：由一个标志性动作带起全部活力，其余元素保持安静。缓动：cubic-bezier(0.22, 1, 0.36, 1)。',
+    },
+    parts: {
+      heading: '标题和数字',
+      text: '文字和按钮',
+      picture: '图片',
+      other: '图标、图表和形状',
+    },
+    entrance: '{part}：{effect}，{ms}ms（{frames}帧）',
+    stagger: '按阅读顺序依次出现，间隔{ms}ms（{frames}帧）。',
+    emphasis: '强调：{effect}，仅一次，用于关键数字或行动号召。',
+    noEmphasis: '用大小和颜色来强调，而不是用动效。',
+    transition: '场景之间：{effect}，{ms}ms（{frames}帧）。',
+    effects: {
+      fade: '淡入',
+      'fly-up': '从下方升起到位',
+      'fly-left': '从左侧滑入',
+      zoom: '从略小的尺寸放大',
+      wipe: '擦除式显现',
+      typewriter: '逐字打出',
+      pulse: '脉动一下',
+      grow: '略微放大后回稳',
+      teeter: '左右轻轻摇晃一下',
+      spin: '整整转一圈',
+    },
+    transitions: {
+      fade: '交叉淡化',
+      dissolve: '溶解',
+      push: '新场景把旧场景推出画面',
+      wipe: '擦除',
+      zoom: '放大进入下一场景',
+      cover: '新场景滑入，覆盖旧场景',
+      uncover: '旧场景滑开，露出新场景',
+      split: '从中央向两侧裂开',
+      morph: '变形，共有元素移向各自的新位置',
+      circle: '圆形从中央展开',
+    },
+    frame:
+      '画面：16:9（1920 × 1080）或9:16（1080 × 1920），30 fps。文字和人脸保持在安全区内，距每条边缘5％；9:16时还要避开顶部15％和底部20％，那里是应用放置按钮的位置。',
+    scenes: '每个场景只讲一个想法，时长{min}–{max}s；场景之间轮换使用上面的版式。',
+    read: '每段文字在屏幕上停留的时间要够读两遍：至少2s，再加每15个字符1s（中文、日文或韩文每6个字符1s）。',
+    captions:
+      '字幕：置于安全区内的底部居中，最多两行，速度绝不超过每秒25个字符；位于繁杂的画面上时，衬一块深色半透明底板。只有在必须保持底部空出时，才把字幕移到顶部。',
+    beat: '有音乐时，在节拍上切镜，并让关键元素的入场落在节拍上；没有音乐时，待最后一段文字读完再切镜。',
+    loop: '发布到社交信息流、短于15s的片段要能循环：最后一帧自然衔接回第一帧。更长的视频以定格的最后一帧收尾，该帧至少停留2s。',
+  },
 }

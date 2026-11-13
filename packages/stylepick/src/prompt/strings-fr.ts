@@ -271,4 +271,66 @@ export const PROMPT_FR: PromptStrings = {
     `Concevez ${kind === 'site' || kind === 'doc' ? 'un' : 'une'} ${KIND_FR[kind]} dans le style ${name}.`,
   subject:
     'Rédigez chaque consigne d’image selon ce modèle, en remplaçant `{subject}` par une phrase simple qui nomme tous les éléments devant apparaître, par exemple : "Subject: a still life on a tabletop: a round ceramic teapot, two small cups and a closed book." Les images ne doivent contenir ni texte, ni logos, ni visages.',
+  video: {
+    intro: 'Réalisez une vidéo dans le style {name}.',
+    motion: 'Mouvement',
+    rules: 'Vidéo',
+    personalities: {
+      calm: 'Calme : sans hâte et tout en douceur ; rien ne rebondit. Courbe d’accélération : ease-out.',
+      smooth:
+        'Fluide : les éléments glissent d’environ 12 px jusqu’à leur place et s’y posent sans dépassement. Courbe d’accélération : cubic-bezier(0.22, 1, 0.36, 1), un ease-out marqué.',
+      spring:
+        'Élastique : les éléments grandissent à partir de 96 % avec un léger dépassement, puis se stabilisent. Courbe d’accélération : un ressort.',
+      'stop-motion':
+        'Stop motion : chaque mouvement en 4 étapes visibles, comme filmé image par image ; chaque élément se pose avec une inclinaison aléatoire pouvant aller jusqu’à 1°.',
+      showcase:
+        'Spectacle : un geste signature porte toute l’énergie ; tout le reste demeure discret. Courbe d’accélération : cubic-bezier(0.22, 1, 0.36, 1).',
+    },
+    parts: {
+      heading: 'Titres et chiffres',
+      text: 'Texte et boutons',
+      picture: 'Images',
+      other: 'Icônes, graphiques et formes',
+    },
+    entrance: '{part} : {effect}, {ms} ms ({frames} photogrammes)',
+    stagger:
+      'L’un après l’autre dans l’ordre de lecture, à {ms} ms ({frames} photogrammes) d’intervalle.',
+    emphasis:
+      'Mise en valeur : {effect}, une seule fois, sur le chiffre clé ou l’appel à l’action.',
+    noEmphasis: 'Mise en valeur par la taille et la couleur, pas par le mouvement.',
+    transition: 'Entre les scènes : {effect}, {ms} ms ({frames} photogrammes).',
+    effects: {
+      fade: 'en fondu',
+      'fly-up': 'montée en place depuis le bas',
+      'fly-left': 'glissement depuis la gauche',
+      zoom: 'agrandissement depuis un peu plus petit',
+      wipe: 'balayage',
+      typewriter: 'écriture lettre par lettre',
+      pulse: 'une pulsation',
+      grow: 'léger grossissement puis stabilisation',
+      teeter: 'un petit balancement d’un côté à l’autre',
+      spin: 'un tour complet',
+    },
+    transitions: {
+      fade: 'fondu enchaîné',
+      dissolve: 'dissolution',
+      push: 'la nouvelle scène repousse l’ancienne',
+      wipe: 'balayage',
+      zoom: 'zoom vers la scène suivante',
+      cover: 'la nouvelle scène glisse par-dessus l’ancienne',
+      uncover: 'l’ancienne scène glisse pour révéler la nouvelle',
+      split: 'ouverture en deux depuis le centre',
+      morph: 'morphing, les éléments communs rejoignant leur nouvelle place',
+      circle: 'un cercle qui s’ouvre depuis le centre',
+    },
+    frame:
+      'Format : 16:9 (1920 × 1080) ou 9:16 (1080 × 1920), 30 fps. Gardez le texte et les visages dans la zone de sécurité, à 5 % de chaque bord ; en 9:16, laissez aussi libres les 15 % du haut et les 20 % du bas, où les applications placent leurs boutons.',
+    scenes:
+      'Une idée par scène, {min}–{max} s chacune ; variez d’une scène à l’autre les mises en page ci-dessus.',
+    read: 'Laissez chaque texte à l’écran assez longtemps pour être lu deux fois : au moins 2 s, plus 1 s pour 15 caractères (pour 6 en chinois, japonais ou coréen).',
+    captions:
+      'Sous-titres : en bas au centre, dans la zone de sécurité, sur deux lignes au maximum, jamais plus de 25 caractères par seconde ; sur une image chargée, sur un fond sombre translucide. Ne les placez en haut que lorsque le bas doit rester dégagé.',
+    beat: 'Avec de la musique, coupez sur le temps et calez dessus les entrées clés ; sans musique, coupez une fois le dernier texte lu.',
+    loop: 'Un clip de moins de 15 s destiné à un fil d’actualité boucle : son dernier photogramme enchaîne sur le premier. Une vidéo plus longue se termine sur un photogramme final tenu au moins 2 s.',
+  },
 }
