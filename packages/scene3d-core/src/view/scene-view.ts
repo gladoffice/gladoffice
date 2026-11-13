@@ -47,6 +47,8 @@ import type { EditOverlay } from './edit-overlay'
 import type { Gizmo, GizmoMode, OnTransform } from './gizmo'
 import {
   findNode,
+  frameBox,
+  frameDistance,
   groundCenterOf,
   lightAndCameraNodes,
   pickAt,
@@ -126,6 +128,9 @@ export class SceneView {
   private readonly helpers = new Map<string, { object: Object3D; helper: Helper }>()
   /** read from the theme's token when attached */
   private accent = new Color()
+  /** the theme's canvas colour, and the scene's own background over it when set */
+  private canvasColor = new Color()
+  private sceneBackground: string | null = null
   private snapSteps: [number | null, number | null] = [null, null]
   private shading: Shading = 'solid'
   private shadowCatcher: Mesh | null = null
@@ -183,10 +188,9 @@ export class SceneView {
     this.resetView()
   }
 
-  /** the centre, size and floor of the shown objects (or of `objects`) */
+  /** the centre, size and floor of the shown objects (or of `objects`; a light or camera by its place) */
   private measure(objects: Object3D[] = [this.model]) {
-    const box = new Box3()
-    for (const o of objects) box.expandByObject(o)
+    const box = frameBox(objects, this.model)
     if (box.isEmpty()) {
       this.center.set(0, 0, 0)
       this.radius = this.options.ground ? 3 : 1
@@ -238,7 +242,8 @@ export class SceneView {
       probe.style.color = `var(${token}, var(${fallback}))`
       return new Color().setStyle(getComputedStyle(probe).color)
     }
-    this.scene.background = read('--canvas')
+    this.canvasColor = read('--canvas')
+    this.showBackground()
     const line = read('--border-strong')
     const center = read('--text-muted')
     this.accent = read(this.options.accent ?? '--accent')
@@ -258,6 +263,27 @@ export class SceneView {
     this.grid.visible = this.showGrid
     this.scene.add(this.grid)
     this.render()
+  }
+
+  /**
+   * The scene's background colour (`#rrggbb`) behind the view, or null for the theme's
+   * canvas colour (the editor: Scene › Background)
+   */
+  setBackground(color: string | null) {
+    this.sceneBackground = color
+    this.showBackground()
+    this.render()
+  }
+
+  private showBackground() {
+    this.scene.background = this.sceneBackground
+      ? new Color(this.sceneBackground)
+      : this.canvasColor
+  }
+
+  /** the camera the view draws from now: the orbit camera, or the scene camera looked through */
+  currentCamera(): Camera {
+    return this.viewCamera()
   }
 
   /** what the view shows */
@@ -284,7 +310,11 @@ export class SceneView {
     const r = this.radius
     this.camera.near = r / 100
     this.camera.far = Math.max(r * 100, this.options.ground ? 1000 : 0)
-    this.camera.position.copy(this.center).add(direction.clone().multiplyScalar(r * 2.6))
+    // the editor fits the shorter side with room around; the viewer keeps its close view
+    const distance = this.options.ground
+      ? frameDistance(r, this.camera.fov, this.camera.aspect)
+      : r * 2.6
+    this.camera.position.copy(this.center).add(direction.clone().multiplyScalar(distance))
     this.camera.updateProjectionMatrix()
     this.controls.target.copy(this.center)
     this.controls.update()

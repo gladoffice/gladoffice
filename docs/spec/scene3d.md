@@ -108,7 +108,13 @@ The API: `new SceneView(root, { lights?, helpers?, ground?, accent?, keys?, onTr
 editor; `accent`: the colour token of the selection outline, read with the theme, by
 default `--accent`, the editor's `--kind-scene3d-accent`; `keys: false` leaves the arrow
 keys to the editor, which nudges with them; the viewer passes no options), `attach(host)`, `resetView()`, `setView('front' | 'right' |
-'top')`, `frame(ids?)` (the selection, or the whole scene), `setWireframe`,
+'top')`, `frame(ids?)` (the selection, or the whole scene; a light or a camera, which
+has no box, is framed at its place, so Add and Frame selection bring it into view; with
+`ground` the framed sphere fits the canvas's shorter side with room around it, about 3.4
+radii away on a wide canvas, so a new object never touches the edge: `frameBox` and
+`frameDistance`, `src/view/pick.ts`; the viewer keeps its closer view), `setBackground(colour |
+null)` (the scene's background colour, or null for the theme's canvas colour),
+`currentCamera()` (the camera the view draws from now), `setWireframe`,
 `setShading('solid' | 'wireframe' | 'rendered')` (Rendered: PCF soft shadows from the
 key light and the scene's own shadow-casting lights, every mesh casting and receiving, a
 shadow catcher on the ground; the rig and shadow settings are `src/view/rig.ts`, which the
@@ -121,7 +127,9 @@ document change: outlines, helpers and the gizmo follow), `render()`, `focus()`,
 reports each change; at its end the node is put back where the drag started and
 `onTransform(…, true)` reports the end, so that the editor's `transform` operation
 records the start for undo. The parts without a renderer (`pickAt`, `pickId`, `nodeIdOf`,
-`findNode`, `selectionChange`) are exported and tested in Node.
+`findNode`, `selectionChange`, `frameBox`, `frameDistance`) are exported and tested in Node
+(`a light or a camera is framed at its place`, `a framed object keeps room to the canvas
+edge`).
 
 ## The document (`./doc`)
 
@@ -560,7 +568,12 @@ Other codes: `transparent-jpeg`, `format` (unknown, or the browser cannot write 
   the contact edge is clean and the shadow stays soft, with no gap under the object.
 - **Lights:** the scene's own lights, plus the scene's ambient light; a scene without a
   light gets the neutral rig (sky and ground light, a key light over the camera's
-  shoulder that casts a soft shadow).
+  shoulder that casts a soft shadow). The ambient light alone does not count as a light,
+  so a scene with no light node renders with the rig as the viewport shows it (it rendered
+  far darker, 2026-11-13); the ambient light is drawn once: the source's `ambient` is added
+  only when the root shows no ambient light of its own (the editor's document holds it)
+  (`stageLights`, `src/render/stage.ts`; test `a scene with only its ambient light gets the
+  viewport's rig, and the ambient once`).
 - **Look:** Neutral tone mapping (Khronos PBR Neutral) and sRGB output. Neutral keeps base
   colours as the user picked them, so a product's colour matches its swatch, and only
   rolls off highlights; ACES shifts and darkens colours.
@@ -601,21 +614,33 @@ two panels become drawers opened from the toolbar.
   light, a camera, a parametric object, a model from a file, dropped on the viewport or
   from the model library) the new object is selected and the view frames it exactly as
   Frame selection does (leaving a camera's view), so a small object such as the 8 cm Mug
-  is not tiny. Undo removes the object and leaves the view where it is.
+  is not tiny. Undo removes the object and leaves the view where it is. A light or a
+  camera is framed at its place. Add in edit mode leaves edit mode first, so there is one
+  selection.
 - **Viewport:** click selects, Shift+click adds to the selection, a click on nothing
   clears it; the gizmo follows the tool; orbit, pan and zoom as in the viewer; Delete
   removes; `Ctrl/⌘+D` duplicates; `Ctrl/⌘+Z`, `Ctrl/⌘+Shift+Z` and `Ctrl/⌘+Y` undo and
   redo; arrow keys nudge the selection by the snap step on the ground plane. A model file
-  dropped on the viewport is added to the scene. A gizmo drag is one undo step.
+  dropped on the viewport is added to the scene; when files cannot be added, each one's
+  message shows (joined with ` · `), naming the file once. A gizmo drag is one undo step;
+  with several objects selected the gizmo sits on the first and the others take the same
+  change (moved by the same offset, turned by the same angles, scaled by the same
+  factors) in the same step, as the arrow keys move them all. The background is the
+  scene's background colour when one is set, else the theme's canvas colour. While the
+  browser has taken the WebGL context away, the viewport shows the no-WebGL note until
+  the context is back. In the narrow layout a press on the viewport closes an open
+  drawer.
 - **Outliner:** the tree with an icon per kind; click selects; double click renames; the
   eye shows and hides; drag changes order and parent; a context menu with Duplicate,
   Delete, Group, Rename.
 - **Properties:** for the selection: name; Transform (position, rotation, scale; number
   fields that accept dragging; X, Y and Z share one row, shown to two decimals for metres
   and the scale and one for degrees, without spin buttons, so every value is readable;
-  the value keeps its full precision until the field is edited); Object (a primitive's sizes, or a recipe's parameters as
+  the value keeps its full precision until the field is edited; a scale is 0.001 or more,
+  from a field or the gizmo, as at 0 the object vanishes); Object (a primitive's sizes, or a recipe's parameters as
   sliders with number fields, from `min`, `max` and `step`); Material (colour, metalness,
-  roughness, emissive colour and strength, opacity, double-sided, image); Light
+  roughness, emissive colour and strength, opacity, double-sided, image: a file that
+  cannot be read as a picture shows the cannot-add message); Light
   (colour, intensity, range, angle, softness; casts shadows); Camera (kind, field of view
   or size, near, far; **Look through**; **Use as render camera**). With nothing selected:
   Scene (background colour, ambient light). A slider drag is one undo step.
@@ -643,6 +668,13 @@ Acceptance (`apps/scene3d/tests/`):
 - `the properties panel edits transform, sizes and material as operations`
 - `a recipe's parameters show as sliders within their limits and rebuild the object`
 - `a gizmo drag is one undo step`
+- `a gizmo drag moves, turns and scales every selected object by the same change, one undo step`
+- `Render image draws the current view when the scene has no render camera`
+- `the scene's background shows in the view; none follows the theme`
+- `adding a light or a camera frames it`, `Add in edit mode leaves edit mode first`
+- `scale stays at 0.001 or more`
+- `every file that cannot be added says so, each name once`, `a material image that cannot be read says so`
+- `a lost WebGL context shows the no-WebGL note until it is back`, `a press on the viewport closes an open drawer`
 - `keys choose tools, delete, duplicate, undo and redo`
 - `a new scene saves as GLB and opens again with the same tree`
 - `every string has a key in every language`
@@ -1277,8 +1309,10 @@ ease }[] }`, keys in time order). The change event of an edit that touched anima
   keyable property (`transform`'s position, rotation and scale; `visible`; a primitive's
   `material` colour, opacity and emissive strength; a light's colour and intensity and a
   camera's field of view through `set`) also sets a key of each such property at `time`,
-  with the new value, in the same undo step. The timeline passes the playhead when Auto
-  key is on.
+  with the new value, in the same undo step. A track it starts after 0 s also gets a key
+  at 0 s with the value from before the edit, so the first change already animates
+  (test `auto key starting a track after 0 s also keys the old value at 0 s`). The
+  timeline passes the playhead when Auto key is on.
 - **Timeline** (a panel under the viewport, closed until opened): play, pause, loop, the
   playhead, a row per animated node with its tracks, keys as diamonds that drag in time,
   copy and paste of keys, the clip list of each model with play toggles, zoom of the time

@@ -103,6 +103,12 @@ describe('the scene document', () => {
     expect(doc.dirty).toBe(true)
   })
 
+  test('a file that is neither a model nor an image is refused without repeating its name', async () => {
+    await expect(newDoc().addAsset(new Uint8Array([1, 2, 3]), 'model.fbx')).rejects.toThrow(
+      /^not a model or an image$/,
+    )
+  })
+
   test('each operation undoes and redoes to the same described tree', async () => {
     const doc = newDoc()
     const model = await doc.addAsset(new TextEncoder().encode(OBJ), 'part.obj')
