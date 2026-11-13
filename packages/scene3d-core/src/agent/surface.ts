@@ -85,7 +85,7 @@ export function sceneTools(): AgentToolCapability[] {
       tool: {
         name: 'model3d_read',
         description:
-          'The open scene as compact JSON: scene settings (background, ambient light, render camera), the node count and triangles, then the tree: each node with id, kind, name, transform (position metres, rotation degrees, scale; left out at their defaults), shape or recipe and params, material, light or camera; then the animation, if any (duration, fps, model clips, tracks with their key counts).',
+          'The open scene as compact JSON: scene settings (background, ambient light, render camera), the extent of the scene (size and lowest corner, metres), the node count and triangles, then the tree: each node with id, kind, name, transform (position metres, rotation degrees, scale; left out at their defaults), shape or recipe and params, material (by slot for a model), size and min (world bounds of a model, primitive or recipe: width, height, depth and the lowest corner, metres), light or camera; then the animation, if any (duration, fps, model clips, tracks with their key counts).',
         inputSchema: {
           type: 'object',
           properties: {

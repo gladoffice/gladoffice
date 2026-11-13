@@ -1054,13 +1054,20 @@ Shared catalogs; [music.md](music.md), Command line and MCP).
   it does, and its fields are a JSON schema (`sceneOpSchema(op)`) for the guide and the
   field check below. The tools advertise the operations by name only (`opNamesArray`).
 - **`readScene(doc, { node?, keys?, limit? })`:** the scene for a model, as compact JSON:
-  `{ scene, nodes, triangles, tree, more?, note?, animation? }`. `scene` is `SceneSettings`; `nodes`
+  `{ scene, extent?, nodes, triangles, tree, more?, note?, animation? }`. `scene` is `SceneSettings`;
+  `extent` is `{ size, min }`, the world bounds of every model, primitive and recipe read
+  (width, height and depth, and the lowest corner, metres; left out when there is none); `nodes`
   and `triangles` count the scene (or the node read); `tree` is `describe()` with numbers
   rounded to 3 decimals and defaults left out: `position` and `rotation` at `[0, 0, 0]`,
   `scale` at `[1, 1, 1]`, `hidden: true` only for a hidden node, `children` only when not
   empty, a material without its off values (no emission, opaque, one-sided, no picture,
   metalness 0), a light without the fields its type does not use (and `castShadow` only
-  when on). `node` reads one node and its children (an unknown id throws `no node "…"`).
+  when on). A model, primitive or recipe also has `size` and `min`, its own world bounds
+  the same way, and a model `materials`, each slot's `color`, `metalness` (when not 0) and
+  `roughness` (an evaluation model, asked how big a model was, said the scene gave no
+  dimensions; test `model3d_read gives each object's size and bottom corner and the
+scene's extent`). `gladoffice model3d read` prints them as `size 2x1x1 m from 0,0,-2.5`
+  on each node's line and `extent …` in its summary line. `node` reads one node and its children (an unknown id throws `no node "…"`).
   Past `limit` nodes (default 200, depth first) the rest are counted in `more` with a
   `note` that says to read one group with `node`. `animation` is left out for a scene
   without animation (no track, no model clip, the default 5 s at 30 fps); otherwise it is

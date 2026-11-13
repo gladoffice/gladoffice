@@ -79,6 +79,11 @@ describe('scene command', () => {
     // the human form: a summary line and one line per node
     const human = await run(['model3d', 'read', 'room.glb'], { cwd: dir, env })
     expect(human.stdout).toContain('room.glb: 4 node(s)')
+    // sizes in metres: each object's and the scene's (shared with the in-app read)
+    expect(detail.extent).toEqual({ size: expect.any(Array), min: expect.any(Array) })
+    expect(detail.tree[2]).toMatchObject({ size: [1.6, expect.any(Number), expect.any(Number)] })
+    expect(human.stdout).toMatch(/, extent [\d.]+x[\d.]+x[\d.]+ m from /)
+    expect(human.stdout).toMatch(/table recipe.*"Table".*size 1\.6x/)
     expect(human.stdout).toMatch(/box primitive box "Box"\s+at 1,0,-1\s+rot 0,45,0/)
     // an empty scene, and no overwriting without force
     expect((await cli(['model3d', 'create', '--out', 'empty.glb'], dir)).json().detail.nodes).toBe(

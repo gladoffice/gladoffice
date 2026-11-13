@@ -152,6 +152,37 @@ describe('scene guide', () => {
 })
 
 describe('model3d_read', () => {
+  test("model3d_read gives each object's size and bottom corner and the scene's extent", async () => {
+    // asked how big a model is, a model said the scene gives no dimensions (ai-eval, 2026-11-13)
+    const doc = newDoc()
+    await doc.apply([
+      {
+        op: 'add',
+        id: 'box',
+        node: { kind: 'primitive', shape: 'box', params: { width: 2 }, position: [1, 0, -2] },
+      },
+      { op: 'add', id: 'g', node: { kind: 'group', position: [0, 1, 0] } },
+      { op: 'add', id: 'ball', parent: 'g', node: { kind: 'primitive', shape: 'sphere' } },
+      { op: 'add', id: 'sun', node: { kind: 'light', light: 'point' } },
+    ])
+    await applyOps(
+      doc,
+      [{ op: 'add', id: 't', node: { kind: 'recipe', recipe: 'table', position: [5, 0, 0] } }],
+      { recipes },
+    )
+    const read = readScene(doc)
+    const [box, group, sun, table] = read.tree
+    expect(box).toMatchObject({ size: [2, 1, 1], min: [0, 0, -2.5] })
+    expect(group!.children![0]).toMatchObject({ size: [1, 1, 1], min: [-0.5, 1, -0.5] })
+    expect(table).toMatchObject({ size: [1.2, 0.72, 1], min: [4.4, 0, -0.5] })
+    // groups, lights and cameras have no size of their own
+    expect(group).not.toHaveProperty('size')
+    expect(sun).not.toHaveProperty('size')
+    expect(read.extent).toEqual({ size: [6.1, 2, 3], min: [-0.5, 0, -2.5] })
+    // one node read: its own extent
+    expect(readScene(doc, { node: 'g' }).extent).toEqual({ size: [1, 1, 1], min: [-0.5, 1, -0.5] })
+  })
+
   test('model3d_read lists ids, kinds, transforms and parameters compactly', async () => {
     const doc = newDoc()
     await doc.apply([
@@ -187,6 +218,8 @@ describe('model3d_read', () => {
       shape: 'box',
       params: { width: 2, height: 1, depth: 1 },
       material: { color: '#ff0000', roughness: 0.5 },
+      size: expect.any(Array),
+      min: expect.any(Array),
     })
     // default transforms, visibility and empty children are left out
     expect(group).toEqual({
@@ -207,8 +240,8 @@ describe('model3d_read', () => {
     // one node and its children
     expect(readScene(doc, { node: 'g' }).tree.map((n) => n.id)).toEqual(['g'])
     expect(() => readScene(doc, { node: 'nope' })).toThrow('no node "nope"')
-    // compact: a few hundred characters for four nodes
-    expect(JSON.stringify(read).length).toBeLessThan(750)
+    // compact: a few hundred characters for four nodes (with sizes and the extent)
+    expect(JSON.stringify(read).length).toBeLessThan(900)
   })
 
   test('model3d_read summarises a scene past the node limit with a note', async () => {
@@ -648,7 +681,20 @@ describe('the model library and pictures', () => {
       { library },
     )
     expect(result).toMatchObject({ applied: true, created: ['m'] })
-    expect(readScene(doc).tree[0]).toMatchObject({ id: 'm', kind: 'model', position: [2, 0, 0] })
+    expect(readScene(doc).tree[0]).toMatchObject({
+      id: 'm',
+      kind: 'model',
+      position: [2, 0, 0],
+      size: [1, 1, 1],
+      min: [1.5, 0, -0.5],
+    })
+    // a model's materials by slot: colour, metalness and roughness
+    const model = readScene(doc).tree[0]!
+    expect(Object.keys(model.materials!)).toEqual(model.slots)
+    expect(Object.values(model.materials!)[0]).toMatchObject({
+      color: expect.stringMatching(/^#[0-9a-f]{6}$/),
+      roughness: expect.any(Number),
+    })
     expect(readScene(doc).triangles).toBe(12)
     const unknown = await applyOps(doc, [{ op: 'add', node: { kind: 'model', library: 'nope' } }], {
       library,
