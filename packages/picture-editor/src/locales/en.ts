@@ -104,6 +104,7 @@ export const en = {
   nudge: 'Move by 1 px',
   nudgeMore: 'Move by 10 px',
   toolNext: 'Next tool in the group',
+  toolNextKeys: "Shift + the tool's letter",
   brushSize: 'Brush size',
   stepBackward: 'Step backward',
   commit: 'Confirm',

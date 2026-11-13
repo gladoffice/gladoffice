@@ -105,6 +105,7 @@ export default {
   nudge: 'Сдвиг на 1 пиксель',
   nudgeMore: 'Сдвиг на 10 пикселей',
   toolNext: 'Следующий инструмент в группе',
+  toolNextKeys: "Shift + the tool's letter",
   brushSize: 'Размер кисти',
   stepBackward: 'Шаг назад',
   commit: 'Подтвердить',

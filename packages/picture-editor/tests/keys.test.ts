@@ -148,8 +148,13 @@ describe('keys', () => {
     for (const row of rows) {
       const shown = list.querySelector(`[data-pe-key-row="${row.id}"]`)
       expect(shown, row.id).not.toBeNull()
+      if (row.id === 'toolNext') continue
       expect([...shown!.querySelectorAll('kbd')].map((k) => k.textContent)).toEqual(shownKeys(row, false))
     }
+    // the next tool of a group: one plain sentence, not eighteen letters
+    expect([...list.querySelectorAll('[data-pe-key-row="toolNext"] kbd')].map((k) => k.textContent)).toEqual([
+      "Shift + the tool's letter",
+    ])
     expect(list.querySelector('[data-pe-key-row="tool:blur"] dt')!.textContent).toBe('Smudge')
     expect(list.textContent).toContain('Ctrl+Alt+Shift+N')
     // Escape closes it; the status bar's keyboard button opens it

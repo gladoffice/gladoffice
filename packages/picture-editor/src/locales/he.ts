@@ -103,6 +103,7 @@ export default {
   nudge: 'הזזה ב-1 פיקסל',
   nudgeMore: 'הזזה ב-10 פיקסלים',
   toolNext: 'הכלי הבא בקבוצה',
+  toolNextKeys: "Shift + the tool's letter",
   brushSize: 'גודל מכחול',
   stepBackward: 'צעד אחורה',
   commit: 'אישור',

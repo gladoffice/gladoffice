@@ -103,6 +103,7 @@ export default {
   nudge: 'Di chuyển 1 px',
   nudgeMore: 'Di chuyển 10 px',
   toolNext: 'Công cụ tiếp theo trong nhóm',
+  toolNextKeys: "Shift + the tool's letter",
   brushSize: 'Cỡ cọ',
   stepBackward: 'Lùi một bước',
   commit: 'Xác nhận',

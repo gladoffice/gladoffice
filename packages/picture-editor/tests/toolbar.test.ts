@@ -336,3 +336,13 @@ describe('fit the window', () => {
     await waitFor(() => expect(parseFloat(popup.style.top)).toBe(600 - 8 - 212))
   })
 })
+
+describe('shortcuts list', () => {
+  it('a long row keeps its keys beside the first line of its name', async () => {
+    const { default: dialog } = await import('../src/ShortcutsDialog.svelte?raw')
+    const row = /\.pe-sc-row \{([^}]*)\}/.exec(dialog)![1]!
+    expect(row).toMatch(/flex-wrap: nowrap/)
+    expect(row).toMatch(/align-items: (flex-start|baseline)/)
+  })
+})
+

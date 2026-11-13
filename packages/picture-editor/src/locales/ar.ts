@@ -104,6 +104,7 @@ export default {
   nudge: 'نقل بمقدار 1 بكسل',
   nudgeMore: 'نقل بمقدار 10 بكسل',
   toolNext: 'الأداة التالية في المجموعة',
+  toolNextKeys: "Shift + the tool's letter",
   brushSize: 'حجم الفرشاة',
   stepBackward: 'خطوة للخلف',
   commit: 'تأكيد',

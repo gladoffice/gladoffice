@@ -105,6 +105,7 @@ export default {
   nudge: 'Alih 1 px',
   nudgeMore: 'Alih 10 px',
   toolNext: 'Alat seterusnya dalam kumpulan',
+  toolNextKeys: "Shift + the tool's letter",
   brushSize: 'Saiz berus',
   stepBackward: 'Langkah ke belakang',
   commit: 'Sahkan',

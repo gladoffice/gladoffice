@@ -104,6 +104,7 @@ export default {
   nudge: 'Posunout o 1 px',
   nudgeMore: 'Posunout o 10 px',
   toolNext: 'Další nástroj ve skupině',
+  toolNextKeys: "Shift + the tool's letter",
   brushSize: 'Velikost štětce',
   stepBackward: 'Krok zpět',
   commit: 'Potvrdit',

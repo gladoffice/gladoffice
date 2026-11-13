@@ -104,6 +104,7 @@ export default {
   nudge: '1 px खिसकाएँ',
   nudgeMore: '10 px खिसकाएँ',
   toolNext: 'समूह में अगला टूल',
+  toolNextKeys: "Shift + the tool's letter",
   brushSize: 'ब्रश का आकार',
   stepBackward: 'एक चरण पीछे',
   commit: 'पुष्टि करें',

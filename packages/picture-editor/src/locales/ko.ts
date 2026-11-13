@@ -103,6 +103,7 @@ export default {
   nudge: '1px 이동',
   nudgeMore: '10px 이동',
   toolNext: '그룹의 다음 도구',
+  toolNextKeys: "Shift + the tool's letter",
   brushSize: '브러시 크기',
   stepBackward: '한 단계 뒤로',
   commit: '확인',

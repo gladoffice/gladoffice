@@ -105,6 +105,7 @@ export default {
   nudge: 'Um 1 px verschieben',
   nudgeMore: 'Um 10 px verschieben',
   toolNext: 'Nächstes Werkzeug in der Gruppe',
+  toolNextKeys: "Shift + the tool's letter",
   brushSize: 'Pinselgröße',
   stepBackward: 'Schritt zurück',
   commit: 'Bestätigen',

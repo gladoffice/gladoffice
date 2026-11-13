@@ -103,6 +103,7 @@ export default {
   nudge: 'ย้าย 1 px',
   nudgeMore: 'ย้าย 10 px',
   toolNext: 'เครื่องมือถัดไปในกลุ่ม',
+  toolNextKeys: "Shift + the tool's letter",
   brushSize: 'ขนาดแปรง',
   stepBackward: 'ย้อนหนึ่งขั้น',
   commit: 'ยืนยัน',

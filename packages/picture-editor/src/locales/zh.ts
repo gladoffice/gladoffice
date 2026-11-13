@@ -103,6 +103,7 @@ export default {
   nudge: '移动1像素',
   nudgeMore: '移动10像素',
   toolNext: '切换到同组下一个工具',
+  toolNextKeys: "Shift + the tool's letter",
   brushSize: '画笔大小',
   stepBackward: '后退一步',
   commit: '确认',

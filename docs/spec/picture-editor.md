@@ -346,7 +346,9 @@ form of the platform.
   Selection, Layers, Image, View, History, File), in the pattern of the design editor's
   shortcuts dialog; it opens with `?` and from a keyboard button in the status bar, and
   loads when first opened. It is built from the same table the key handler reads
-  (`src/keys.ts`), so the list and the keys cannot differ.
+  (`src/keys.ts`), so the list and the keys cannot differ. The next tool of a group shows
+  as "Shift + the tool's letter", not the eighteen letters; a long name wraps beside its
+  keys, which stay level with its first line (usability review, 2026-11-13).
 
 ## Cut, copy and paste (owner, 2026-11-12)
 
@@ -1007,6 +1009,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `crop handles answer within 12 px, and within 22 px on a touch screen` (`tests/select-tools.test.ts`)
 - `arrow-key nudges with the Move tool within a second are one undo step` (`tests/keys.test.ts`)
 - `history rows are left-aligned, above the editor's centred buttons` (`tests/history-panel.test.ts`)
+- `a long row keeps its keys beside the first line of its name` (`tests/toolbar.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
 - `the notice is a live region that is there before its first message`, `content-aware fill shows its step` (`tests/long-actions.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)

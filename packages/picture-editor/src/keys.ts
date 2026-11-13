@@ -31,6 +31,8 @@ export interface KeyRow {
   label: Key | readonly Key[]
   /** what the list shows instead of `keys`, where they are many */
   show?: readonly string[]
+  /** what the list shows in words instead of `keys` (a dictionary key) */
+  showText?: Key
   /** handled elsewhere (the shared File menu, the clipboard events): listed, not acted on */
   passive?: boolean
 }
@@ -122,7 +124,7 @@ export function keyTable(
       section: 'tools',
       keys: letters.map((l) => `Shift+${l}`),
       label: 'toolNext',
-      show: [`Shift+${letters.join(' ')}`],
+      showText: 'toolNextKeys',
     },
     ...OWN,
     ...commands
