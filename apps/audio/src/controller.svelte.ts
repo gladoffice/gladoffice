@@ -106,6 +106,13 @@ export class AudioController {
     const ids = this.doc.tracks.map((t) => t.id)
     if (!ids.includes(this.selection.track))
       this.selection = { track: ids[0] ?? '', start: 0, end: 0 }
+    else {
+      // within the sound (an undo can shorten the track under the cursor)
+      const end = this.#trackEnd(this.selection.track)
+      const { start, end: last } = this.selection
+      if (last > end)
+        this.select({ ...this.selection, start: Math.min(start, end), end: Math.min(last, end) })
+    }
     this.onChange()
   }
 

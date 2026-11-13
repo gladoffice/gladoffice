@@ -696,4 +696,50 @@ describe('audio editor usability', () => {
     expect(fitZoom(100, 8000, 800)).toBe(1)
     expect(fitZoom(80_000, 8000, 0)).toBe(80_000)
   })
+
+  it('arrows move the cursor and Shift with arrows, Home and End extends the selection', async () => {
+    await open(wavFile())
+    const time = () => host.querySelector('.au-time')!.textContent
+    const cut = () => button('Cut')
+    // one frame a pixel: an arrow moves ten frames
+    selectFrames(800, 800)
+    expect(time()).toBe('0:00.100')
+    press('ArrowRight')
+    expect(time()).toBe('0:00.101')
+    press('ArrowLeft')
+    expect(time()).toBe('0:00.100')
+    expect(cut().disabled).toBe(true)
+    press('ArrowLeft', { shiftKey: true })
+    expect(time()).toBe('0:00.099')
+    expect(cut().disabled).toBe(false)
+    // the moving end comes back over the fixed one
+    press('ArrowRight', { shiftKey: true })
+    press('ArrowRight', { shiftKey: true })
+    expect(time()).toBe('0:00.100')
+    expect(cut().disabled).toBe(false)
+    press('Home', { shiftKey: true })
+    expect(time()).toBe('0:00.000')
+    expect(cut().disabled).toBe(false)
+    // Escape leaves the cursor at the start
+    press('Escape')
+    expect(cut().disabled).toBe(true)
+    expect(time()).toBe('0:00.000')
+    press('ArrowLeft')
+    expect(time()).toBe('0:00.000')
+    press('End', { shiftKey: true })
+    expect(cut().disabled).toBe(false)
+  })
+
+  it('after undo the cursor stays within the sound', async () => {
+    await open(wavFile())
+    const time = () => host.querySelector('.au-time')!.textContent
+    press('a', { ctrlKey: true })
+    press('c', { ctrlKey: true })
+    press('End')
+    press('v', { ctrlKey: true })
+    press('End')
+    expect(time()).toBe('0:04.000')
+    press('z', { ctrlKey: true })
+    expect(time()).toBe('0:02.000')
+  })
 })

@@ -121,9 +121,16 @@
       event.preventDefault()
       fn()
     }
+    const last = () => (c.doc.tracks.length ? c.doc.trackEnd(c.selection.track) : 0)
+    const step = Math.max(1, Math.round(10 * c.zoom))
+    const shift = event.shiftKey
     if (key === ' ' && !mod) run(() => c.togglePlay())
-    else if (key === 'home') run(() => ((c.scroll = 0), c.cursorTo(0)))
-    else if (key === 'end') run(() => c.cursorTo(c.doc.trackEnd(c.selection.track)))
+    else if (key === 'home') run(() => moveBy(() => 0, shift))
+    else if (key === 'end') run(() => moveBy(last, shift))
+    else if (key === 'arrowleft' && !mod) run(() => moveBy((at) => at - step, shift))
+    else if (key === 'arrowright' && !mod) run(() => moveBy((at) => at + step, shift))
+    else if (key === 'escape' && c.hasRange)
+      run(() => c.select({ ...c.selection, end: c.selection.start }))
     else if (key === 'delete' || key === 'backspace') run(() => c.remove())
     else if (!mod) return
     else if (key === 'a') run(() => c.selectAll())
@@ -133,6 +140,28 @@
     else if (key === 'z' && event.shiftKey) run(() => c.redo())
     else if (key === 'z') run(() => c.undo())
     else if (key === 'y') run(() => c.redo())
+  }
+
+  /** the end of the selection the keys move; the other one stays */
+  let head: number | undefined
+
+  /**
+   * The cursor moved by the keys (docs/spec/audio.md, Keys); with Shift the selection
+   * grows or shrinks from its moving end. The view follows.
+   */
+  function moveBy(to: (at: number) => number, extend: boolean) {
+    const { start, end, track } = c.selection
+    const last = c.doc.tracks.length ? c.doc.trackEnd(track) : 0
+    const clamp = (frame: number) => Math.max(0, Math.min(last, frame))
+    const moving = head === start || head === end ? head : to(start) < start ? start : end
+    const at = clamp(to(moving))
+    head = at
+    if (extend) {
+      const anchor = moving === start ? end : start
+      c.select({ track, start: Math.min(anchor, at), end: Math.max(anchor, at) })
+    } else c.cursorTo(at)
+    const view = width * c.zoom
+    if (at < c.scroll || at > c.scroll + view) c.scroll = Math.max(0, at - view / 2)
   }
 
   /**

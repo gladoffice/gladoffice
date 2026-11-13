@@ -115,8 +115,11 @@ on import.
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
   **Ducking** (a track lowers the others while it sounds: amount, attack and release).
 - Keys: Space plays and pauses (on a focused button Space presses that button; Play and
-  Pause are one button that keeps the focus); Home and End; the usual cut, copy, paste,
-  undo and redo. A command that disables or removes the button it ran from (Cut with the
+  Pause are one button that keeps the focus); Left and Right move the cursor by ten
+  pixels of the view, Home and End to the track's start and end; with Shift each of them
+  extends the selection from its moving end; Escape leaves only the cursor, at the
+  selection's start; the usual cut, copy, paste, undo and redo. The view follows the
+  cursor, and after an undo the selection is kept within the track's sound. A command that disables or removes the button it ran from (Cut with the
   selection gone, Remove track, an effect's Apply) puts the focus back on the editor, so
   its keys keep working.
 - Playing reports `EditorContext.onPlaying` so the tab shows its speaker.
@@ -275,6 +278,8 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `Split is enabled only inside the sound and marks where the clips meet`
 - `time and ruler labels pad the seconds and count hours`
 - `zooming out stops where the whole sound fits`
+- `arrows move the cursor and Shift with arrows, Home and End extends the selection`
+- `after undo the cursor stays within the sound`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.
