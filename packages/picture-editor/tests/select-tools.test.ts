@@ -147,6 +147,28 @@ describe('selection tools', () => {
     expect(m(doc, 8, 5)).toBe(255)
   })
 
+  it('Ctrl+Z while drawing an outline removes its last corner, like Backspace', () => {
+    const undo = (mod: 'ctrlKey' | 'metaKey' = 'ctrlKey') => ({ key: 'z', [mod]: true }) as unknown as KeyboardEvent
+    const doc = new PictureDoc(40, 30)
+    const lasso = polygonLasso(context(doc))
+    // nothing under way: Ctrl+Z is the editor's undo
+    expect(lasso.key!(undo())).toBe(false)
+    click(lasso, 5, 5)
+    click(lasso, 30, 5)
+    click(lasso, 30, 25)
+    expect(lasso.key!(undo())).toBe(true)
+    expect(lasso.key!(undo('metaKey'))).toBe(true)
+    // one corner is left; the next Ctrl+Z removes it and the outline with it
+    expect(lasso.key!(undo())).toBe(true)
+    expect(lasso.cancel!()).toBe(false)
+    expect(doc.selection).toBeNull()
+    const tool = magnetic(context(new PictureDoc(40, 30))) as MagneticHandler
+    expect(tool.key!(undo())).toBe(false)
+    click(tool, 5, 5)
+    expect(tool.key!(undo())).toBe(true)
+    expect(tool.cancel!()).toBe(false)
+  })
+
   it('magnetic lasso follows an edge between two anchors', () => {
     // black on the left of x = 20, white on the right
     const picture = blank(40, 30)

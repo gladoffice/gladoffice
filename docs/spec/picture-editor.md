@@ -191,12 +191,13 @@ last.
 - **Ellipse select:** dragging draws an ellipse in the dragged box; Shift while dragging
   keeps it a circle; a click without a drag deselects.
 - **Polygonal lasso:** each click adds a corner, a line follows the pointer; Shift keeps the
-  segment to multiples of 45°; Backspace removes the last corner; a double-click, Enter or
+  segment to multiples of 45°; Backspace (or Ctrl/⌘+Z while the outline is drawn, instead
+  of an undo) removes the last corner; a double-click, Enter or
   a click on the first corner closes the outline into the selection; Escape drops it.
 - **Magnetic lasso:** a click starts; as the pointer moves, the outline follows the
   strongest edge between the last anchor and the pointer (a shortest path over the
   flattened picture's gradient, searched within **Width** px of the pointer); anchors drop
-  by themselves along the way (**Frequency**) and at a click; Backspace removes the last
+  by themselves along the way (**Frequency**) and at a click; Backspace or Ctrl/⌘+Z removes the last
   anchor; a double-click, Enter or a click on the first anchor closes; Escape drops it.
   Options: Width 1–40 px (10), Contrast 1–100 % (10: edges weaker than this do not
   attract), Frequency 0–100 (57). Its module loads when the tool is first chosen.
@@ -488,7 +489,7 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   picture and makes its mask the selection. No picture changes.
 - **Pen** (a new group, P, after Text): clicks add corner points, click-drag adds smooth
   points with handles; Alt-drag breaks a handle; a click on the first point closes the
-  path; Ctrl/⌘-drag moves a point or handle; Backspace removes the last point; Escape
+  path; Ctrl/⌘-drag moves a point or handle; Backspace or Ctrl/⌘+Z removes the last point; Escape
   ends the path open. Options: **Make selection** (Enter), **Fill path** (foreground),
   **Stroke path** (the brush's size and the foreground). One work path at a time; it is
   not saved with the file.
@@ -969,6 +970,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `an image larger than 4096 px opens scaled down, says so and counts as unsaved`
 - `a file that is not an image fails with the translated cannot-open message`
 - `a PNG cut short opens and says the file is damaged`
+- `Ctrl+Z while drawing an outline removes its last corner, like Backspace` (`tests/select-tools.test.ts`; the pen in `tests/pen.test.ts`)
 - `Enter applies a pending flip while the Flip button has the focus` (`tests/keys.test.ts`)
 - `a filter previews a large image on a screen-sized copy and runs on the full image only on OK` (`tests/filters.test.ts`)
 
