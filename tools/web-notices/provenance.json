@@ -52,7 +52,7 @@
         "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
       }
     ],
-    "@nodable/entities@3.0.0": [
+    "@nodable/entities@3.1.0": [
       {
         "file": "licenses/nodable-entities-MIT.txt",
         "source": "https://github.com/nodable/val-parsers/blob/main/LICENSE (Git blob 561468f111a66df52cc0f1934642bb9fdd22a212)",
