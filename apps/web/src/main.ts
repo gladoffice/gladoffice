@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import '@gladoffice/platform/trusted-types-default'
+// next, before any request: the page's connect-src (architecture.md, Connections narrowed at startup)
+import './connect-meta'
 // next, before any editor module: zod must not probe for code from strings when an editor defines its schemas
 import './zod-jitless'
 import { mount } from 'svelte'

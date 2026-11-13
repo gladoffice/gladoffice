@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+import {
+  appliedSources,
+  connectAllows,
+  parseHosts,
+  readAddedHosts,
+  writeAddedHosts,
+} from './connect-hosts'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { format } from '@gladoffice/i18n'
 import {
@@ -137,6 +144,7 @@ export async function mountAiPanel(
     <p class="muted">${h('rememberNote')}</p>
     <div class="buttons"><button type="submit">${h('useSettings')}</button><button id="test" type="button">${h('testConnection')}</button><button id="forget" type="button">${h('forgetKey')}</button></div>
     <p id="settings-status" role="status"></p>
+    <label id="hosts-label" hidden>${h('hostsLabel')}<textarea id="hosts" rows="3" dir="ltr" spellcheck="false" placeholder="api.example.com"></textarea><span class="muted" style="display:block">${h('hostsNote')}</span></label>
     <fieldset id="instructions" hidden><legend>${h('instructionsTitle')}</legend>
       <p class="muted">${h('instructionsNote')}</p>
       <label>${h('instructionsEditor')}<select id="instructions-editor"></select></label>
@@ -155,6 +163,30 @@ export async function mountAiPanel(
   const pictures = get<HTMLInputElement>('pictures')
   const models = get<HTMLDataListElement>('models')
   const status = get('settings-status')
+  // the hosts this page may connect to, where it is narrowed (the web; architecture.md,
+  // Connections narrowed at startup): saved here, applied on the next load
+  const applied = appliedSources()
+  const hosts = get<HTMLTextAreaElement>('hosts')
+  get('hosts-label').hidden = !applied
+  hosts.value = readAddedHosts().join('\n')
+  hosts.addEventListener('change', () => {
+    const { origins } = parseHosts(hosts.value)
+    writeAddedHosts(origins)
+    hosts.value = readAddedHosts().join('\n')
+  })
+  /** the message for an address this page may not reach, or '' */
+  const blocked = (configuration: AiConfiguration): string => {
+    if (!applied || configuration.provider !== 'custom' || !configuration.baseUrl) return ''
+    let origin: string
+    try {
+      origin = new URL(configuration.baseUrl.trim()).origin
+    } catch {
+      return ''
+    }
+    return connectAllows(applied, configuration.baseUrl.trim())
+      ? ''
+      : t('hostNotAllowed', { host: origin })
+  }
   // Like every AI control, the Instructions appear once a provider is configured.
   const showInstructionsSection = () => {
     get('instructions').hidden = !getAgentAccess().available
@@ -282,13 +314,16 @@ export async function mountAiPanel(
       const result = await setConfiguration(formConfiguration())
       showInstructionsSection()
       if (revision !== settingsRevision) return
-      status.textContent = t(
+      const saved = t(
         result.warning
           ? 'sessionNotStored'
           : result.configuration.remember
             ? 'savedRemembered'
             : 'savedSession',
       )
+      // saved, but this page cannot reach it until the host is added and the page reloaded
+      const warning = blocked(result.configuration)
+      status.textContent = warning ? `${saved} ${warning}` : saved
     } catch (error) {
       if (revision !== settingsRevision) return
       // host exception text is never shown: it is not in the panel's language
@@ -304,6 +339,11 @@ export async function mountAiPanel(
     button.disabled = true
     try {
       const configuration = formConfiguration()
+      const warning = blocked(configuration)
+      if (warning) {
+        status.textContent = warning
+        return
+      }
       const result = await testConnection(configuration)
       if (revision !== settingsRevision) return
       if (!result.ok) {
