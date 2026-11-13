@@ -1,0 +1,186 @@
+{
+  "name": "Rocket",
+  "params": [
+    {
+      "id": "height",
+      "label": "Height",
+      "value": 24,
+      "min": 6,
+      "max": 60,
+      "step": 0.5
+    },
+    {
+      "id": "stages",
+      "label": "Stages",
+      "value": 2,
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "integer": true
+    },
+    {
+      "id": "fins",
+      "label": "Fins",
+      "value": 4,
+      "min": 3,
+      "max": 6,
+      "step": 1,
+      "integer": true
+    },
+    {
+      "id": "girth",
+      "label": "Girth",
+      "value": 0.05,
+      "min": 0.03,
+      "max": 0.08,
+      "step": 0.005
+    }
+  ],
+  "materials": {
+    "body": {
+      "color": "#f2f0ea",
+      "roughness": 0.45
+    },
+    "accent": {
+      "color": "#d0453a",
+      "roughness": 0.45
+    },
+    "engine": {
+      "color": "#2d3138",
+      "metalness": 0.6,
+      "roughness": 0.4
+    }
+  },
+  "parts": [
+    {
+      "position": [
+        0,
+        0,
+        "-(fins % 2) * height * girth * (2.1 - max(1, 2.1 * cos(180 / fins) + 0.06 * sin(180 / fins))) / 2"
+      ],
+      "group": [
+        {
+          "name": "Nozzle",
+          "shape": "cylinder",
+          "radius": "height * girth * 0.6",
+          "radiusTop": "height * girth * 0.35",
+          "height": "height * 0.05",
+          "segments": 16,
+          "position": [
+            0,
+            "height * 0.025",
+            0
+          ],
+          "material": "engine"
+        },
+        {
+          "name": "Stages",
+          "repeat": "stages",
+          "as": "j",
+          "part": {
+            "shape": "cylinder",
+            "radius": "height * girth * (1 - 0.2 * j)",
+            "height": "(height * 0.79 / stages) * (1 - (j < stages - 1) * 0.12)",
+            "segments": 16,
+            "position": [
+              0,
+              "height * 0.05 + (height * 0.79 / stages) * (j + (1 - (j < stages - 1) * 0.12) / 2)",
+              0
+            ],
+            "material": "body"
+          }
+        },
+        {
+          "name": "Interstages",
+          "repeat": "stages - 1",
+          "as": "j",
+          "part": {
+            "shape": "cylinder",
+            "radius": "height * girth * (1 - 0.2 * j)",
+            "radiusTop": "height * girth * (0.8 - 0.2 * j)",
+            "height": "(height * 0.79 / stages) * 0.12",
+            "segments": 16,
+            "position": [
+              0,
+              "height * 0.05 + (height * 0.79 / stages) * (j + 0.94)",
+              0
+            ],
+            "material": "engine"
+          }
+        },
+        {
+          "name": "Bands",
+          "repeat": "stages",
+          "as": "j",
+          "part": {
+            "shape": "cylinder",
+            "radius": "height * girth * (1 - 0.2 * j) * 1.015",
+            "height": "(height * 0.79 / stages) * 0.1",
+            "segments": 16,
+            "position": [
+              0,
+              "height * 0.05 + (height * 0.79 / stages) * (j + 0.7)",
+              0
+            ],
+            "material": "accent"
+          }
+        },
+        {
+          "name": "Nose",
+          "shape": "cone",
+          "radius": "height * girth * (1.2 - 0.2 * stages)",
+          "height": "height * 0.16",
+          "segments": 16,
+          "position": [
+            0,
+            "height * 0.92",
+            0
+          ],
+          "material": "accent"
+        },
+        {
+          "name": "Fins",
+          "repeat": "fins",
+          "as": "i",
+          "part": {
+            "rotation": [
+              0,
+              "-90 + i * 360 / fins",
+              0
+            ],
+            "group": [
+              {
+                "shape": "extrude",
+                "points": [
+                  [
+                    "height * girth * 0.95",
+                    "-height * 0.22"
+                  ],
+                  [
+                    "height * girth * 2.1",
+                    "-height * 0.08"
+                  ],
+                  [
+                    "height * girth * 2.1",
+                    0
+                  ],
+                  [
+                    "height * girth * 0.5",
+                    0
+                  ]
+                ],
+                "height": "height * girth * 0.12",
+                "rotation": [
+                  90,
+                  0,
+                  0
+                ],
+                "material": "accent"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -42,6 +42,16 @@ const LOADERS = {
   'street-lamp': () => import('./gallery/street-lamp.json'),
   car: () => import('./gallery/car.json'),
   bookcase: () => import('./gallery/bookcase.json'),
+  'potted-plant': () => import('./gallery/potted-plant.json'),
+  cactus: () => import('./gallery/cactus.json'),
+  sailboat: () => import('./gallery/sailboat.json'),
+  rocket: () => import('./gallery/rocket.json'),
+  lighthouse: () => import('./gallery/lighthouse.json'),
+  windmill: () => import('./gallery/windmill.json'),
+  sofa: () => import('./gallery/sofa.json'),
+  desk: () => import('./gallery/desk.json'),
+  teapot: () => import('./gallery/teapot.json'),
+  bicycle: () => import('./gallery/bicycle.json'),
 } satisfies Record<string, () => Promise<{ default: unknown }>>
 
 type GalleryId = keyof typeof LOADERS

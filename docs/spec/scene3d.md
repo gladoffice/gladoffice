@@ -452,7 +452,14 @@ module as the document` (`packages/cli/tests/model3d-bundle.test.ts`). Every CSG
   (`src/recipe/gallery/`, one JSON file each): table, chair, shelf, stairs, door frame,
   window wall, house, fence, gear, vase, bottle, mug, tree, rock pile, podium, arch,
   picture frame, lamp, bench, pipe elbow, and for slides and websites laptop, phone, bar
-  chart, trophy, signpost, crate, barrel, street lamp, car, bookcase. Each has a name key
+  chart, trophy, signpost, crate, barrel, street lamp, car, bookcase, and for the sample
+  scenes (New from template) potted plant, cactus, sailboat, rocket, lighthouse, windmill,
+  sofa, desk, teapot, bicycle: forty in all. The sample-scene ten are low-poly (few flat
+  primitives, three to five materials) and each has one or two sliders that change its
+  character, not only its size (leaf count and pot taper, arms, sail count, stages and
+  fins, stripes, blade count, seats, drawers, belly and spout, frame size and step-through).
+  The windmill's sails are one group named `Rotor` around the hub, so a scene can lift it
+  into a recipe node of its own and turn it. Each has a name key
   for translation (`recipeDoorFrame` for `door-frame`). `galleryList()` lists ids and name
   keys without loading a recipe; `loadGalleryRecipe(id)` imports one file.
 - **Authoring guide** for the AI and the CLI: `packages/scene3d-core/src/recipe/GUIDE.md`
