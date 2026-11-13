@@ -63,7 +63,8 @@
           targets: [timeline.playhead - block.start],
           tolerance: msOf(6),
         })
-        setSceneLength(block.index, Math.min(SCENE_MAX, Math.max(SCENE_MIN, ms)))
+        // element times fitted from the scene as the drag found it (video/ops.ts)
+        setSceneLength(block.index, Math.min(SCENE_MAX, Math.max(SCENE_MIN, ms)), block.page)
       },
     })
   }
