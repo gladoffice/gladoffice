@@ -11,7 +11,7 @@ ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=440:duration=1:sample_rate
 ffmpeg -loglevel error -y -f lavfi -i testsrc=size=160x120:rate=15:duration=1 -f lavfi -i "sine=frequency=330:duration=1" \
   -c:v libx264 -pix_fmt yuv420p -crf 35 -c:a aac -b:a 32k -shortest clip.mp4
 ffmpeg -loglevel error -y -f lavfi -i testsrc=size=160x120:rate=15:duration=1 -f lavfi -i "sine=frequency=330:duration=1" \
-  -c:v libvpx-vp9 -b:v 60k -c:a libopus -b:a 24k -shortest clip.webm
+  -c:v libvpx-vp9 -pix_fmt yuv420p -b:v 60k -c:a libopus -b:a 24k -shortest clip.webm
 magick -size 16x12 gradient:red-blue -alpha off -depth 8 PNG24:photo.png
 magick photo.png photo.jpg
 magick photo.png photo.webp

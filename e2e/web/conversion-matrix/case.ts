@@ -13,6 +13,11 @@ export interface MatrixCase {
   converter?: boolean
   /** takes minutes (video, Design exports): run in the full matrix only */
   slow?: boolean
+  /**
+   * browsers the case cannot run in, each with the reason (a limit of that test browser,
+   * not of the app): the case is skipped there and the reason shows in the report
+   */
+  skipIn?: Partial<Record<'chromium' | 'firefox' | 'webkit', string>>
   /** a known failure another line of work fixes: the test is expected to fail until then */
   expectedFailure?: string
   /** convert the file in the app; the paths of the files written */

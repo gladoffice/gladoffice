@@ -6,6 +6,7 @@
  */
 import {
   isWav,
+  mp3Gapless,
   readWav,
   sniffBits,
   sniffCodec,
@@ -37,9 +38,15 @@ export async function decodeAudio(bytes: Uint8Array): Promise<Decoded> {
   const sampleRate = sniffRate(bytes) ?? 48000
   const context = new OfflineAudioContext({ numberOfChannels: 1, length: 1, sampleRate })
   const buffer = await context.decodeAudioData(bytes.slice().buffer)
-  const channels = Array.from({ length: buffer.numberOfChannels }, (_, c) =>
-    buffer.getChannelData(c),
-  )
+  let channels = Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c))
+  // an MP3 decoder that keeps the encoder's delay and padding (WebKit's) gives every frame:
+  // cut to the sound the LAME tag names, as Chromium's and Firefox's decoders do
+  const gapless = buffer.sampleRate === sampleRate ? mp3Gapless(bytes) : undefined
+  const length = channels[0]?.length ?? 0
+  if (gapless && Math.abs(length - gapless.total) < gapless.frameSamples)
+    channels = channels.map((c) =>
+      c.subarray(gapless.skip, Math.min(length, gapless.skip + gapless.keep)),
+    )
   const codec = sniffCodec(bytes)
   return {
     channels,

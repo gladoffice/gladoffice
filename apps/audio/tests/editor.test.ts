@@ -6,6 +6,7 @@ import { writeWav } from '@gladoffice/audio-core'
 import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { decodeFlac } from '@gladoffice/audio-core/flac-decode'
 import { mountEditor } from '../src/index'
+import { decodeAudio } from '../src/decode'
 
 // the WebCodecs Opus encoder is the browser's: a stand-in Ogg stream
 const encodeOpus = vi.hoisted(() => vi.fn(async () => Uint8Array.of(0x4f, 0x67, 0x67, 0x53)))
@@ -282,6 +283,25 @@ describe('audio editor', () => {
     flushSync()
     expect(host.querySelectorAll('.au-track')).toHaveLength(1)
   })
+  it('an MP3 the decoder gives with its encoder delay and padding is trimmed to its length', async () => {
+    // the head of a 1 s MP3 at 8 kHz from ffmpeg's LAME: an MPEG 2.5 Layer III mono frame
+    // whose Info tag counts 16 frames, and a LAME tag of 576 samples' delay and 640 padding
+    const mp3 = new Uint8Array(96)
+    mp3.set([0xff, 0xe3, 0x48, 0xc0])
+    mp3.set(ascii('Info'), 13)
+    mp3.set([0, 0, 0, 1, 0, 0, 0, 16], 17)
+    mp3.set(ascii('Lavc62.11'), 25)
+    mp3.set([0x24, 0x02, 0x80], 46)
+    // WebKit's decoder gives all 16 frames of 576 samples; Chromium's trims them to 8000
+    const untrimmed = Float32Array.from({ length: 9216 }, (_, i) => i)
+    stubDecoder([untrimmed], 8000)
+    const decoded = await decodeAudio(mp3)
+    expect(decoded.channels[0]!.length).toBe(8000)
+    expect(decoded.channels[0]![0]).toBe(576 + 529)
+    stubDecoder([new Float32Array(8000)], 8000)
+    expect((await decodeAudio(mp3)).channels[0]!.length).toBe(8000)
+  })
+
   it('a 24-bit FLAC saves back at 24 bits', async () => {
     // values a 16-bit file cannot hold
     const left = Float32Array.from(

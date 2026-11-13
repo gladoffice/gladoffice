@@ -5,6 +5,7 @@
 // triangle counts, e-book and office packages, PDF pages and text (pdf.js). Sound and video
 // are decoded by the browser (`mediaInfo`), as no decoder ships with the tests.
 import { expect, type Page } from '@playwright/test'
+import { inflateSync } from 'node:zlib'
 import { strFromU8, unzipSync } from 'fflate'
 
 const ascii = (bytes: Uint8Array, at: number, length: number) =>
@@ -87,6 +88,21 @@ export function pictureInfo(bytes: Uint8Array): {
   if ([2, 10].includes(bytes[2]!) && [24, 32].includes(bytes[16]!))
     return { format: 'tga', width: v.getUint16(12, true), height: v.getUint16(14, true) }
   throw new Error(`not a picture this check reads (${ascii(bytes, 0, 8)})`)
+}
+
+/** Whether a PNG holds any picture: its pixel bytes are not all zero (blank, transparent). */
+export function pngHasContent(bytes: Uint8Array): boolean {
+  const v = view(bytes)
+  const idat: Uint8Array[] = []
+  for (let at = 8; at + 8 <= bytes.length; at += 12 + v.getUint32(at))
+    if (ascii(bytes, at + 4, 4) === 'IDAT')
+      idat.push(bytes.subarray(at + 8, at + 8 + v.getUint32(at)))
+  const rows = inflateSync(Buffer.concat(idat))
+  const width = v.getUint32(16)
+  const stride = rows.length / v.getUint32(20)
+  // skip each row's filter byte; Sub/Up/Paeth of an all-zero picture stay zero
+  for (let at = 0; at < rows.length; at++) if (at % stride !== 0 && rows[at]) return width > 0
+  return false
 }
 
 /** the image descriptors of a GIF, walking its blocks */
@@ -272,15 +288,20 @@ export async function mediaInfo(
         video.currentTime = 1e9
         await new Promise((resolve) => (video.ontimeupdate = resolve))
       }
-      // Chromium counts decoded sound bytes once the video has played a moment
+      // Chromium counts decoded sound bytes once the video has played a moment, Firefox
+      // says so outright, WebKit lists the file's audio tracks
       await video.play().catch(() => {})
       await new Promise((resolve) => setTimeout(resolve, 400))
       video.pause()
       const counted = video as HTMLVideoElement & {
         webkitAudioDecodedByteCount?: number
         mozHasAudio?: boolean
+        audioTracks?: { length: number }
       }
-      const sound = (counted.webkitAudioDecodedByteCount ?? 0) > 0 || !!counted.mozHasAudio
+      const sound =
+        (counted.webkitAudioDecodedByteCount ?? 0) > 0 ||
+        !!counted.mozHasAudio ||
+        (counted.audioTracks?.length ?? 0) > 0
       URL.revokeObjectURL(video.src)
       return { duration: video.duration, width: video.videoWidth, height: video.videoHeight, sound }
     },
