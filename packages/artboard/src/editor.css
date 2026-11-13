@@ -369,6 +369,13 @@
   color: var(--color-ink-400);
 }
 
+/* a video's empty scene names no keys on touch (docs/spec/video.md, 3) */
+@media (pointer: coarse) {
+  .artboard-empty-keys {
+    display: none;
+  }
+}
+
 .artboard-size-badge {
   position: absolute;
   left: 50%;

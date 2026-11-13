@@ -48,12 +48,12 @@
     </span>
   </label>
   <label class={ROW}>
-    <span class={LABEL}>{t('Text colour')}</span>
+    <span class={LABEL}>{t('Text color')}</span>
     <input
       type="color"
       value={/^#[0-9a-f]{6}$/i.test(style.color) ? style.color : '#ffffff'}
       class="h-7 w-10 rounded border border-ink-200 bg-surface"
-      aria-label={t('Text colour')}
+      aria-label={t('Text color')}
       data-caption-color
       onchange={(e) => set({ color: e.currentTarget.value.toUpperCase() })}
     />
@@ -84,6 +84,10 @@
 </div>
 
 <style>
+  /* the size slider 24 px high */
+  input[type='range'] {
+    height: 24px;
+  }
   input[type='range'],
   input[type='color'] {
     cursor: pointer;

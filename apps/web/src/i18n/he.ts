@@ -121,8 +121,7 @@ export default {
   saveFormatNoticeLossyPicture: 'חלק מאיכות התמונה אובד בפורמט זה.',
   saveFormatNoticeLossySound: 'חלק מאיכות האודיו אובד בפורמט זה.',
   saveFormatNoticeLossyVideo: 'חלק מאיכות התמונה והאודיו אובד בפורמט זה.',
-  saveFormatNoticeLossyModel:
-    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
+  saveFormatNoticeLossyModel: 'רק הצורות נשמרות. חומרים, אורות, מצלמות, מחוונים ואנימציה יאבדו.',
   saveFormat_docx: 'מסמך Word (.docx)',
   saveFormat_docm: 'מסמך Word התומך במאקרו (.docm)',
   saveFormat_dotx: 'תבנית Word (.dotx)',

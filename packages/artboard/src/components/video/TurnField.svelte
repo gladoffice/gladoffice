@@ -41,3 +41,10 @@
     onchange={(e) => void set(e.currentTarget)}
   />
 </label>
+
+<style>
+  /* 28 px high, as the clip fields */
+  input {
+    height: 28px;
+  }
+</style>

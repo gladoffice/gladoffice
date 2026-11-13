@@ -12,6 +12,7 @@ import type {
   ElementTime,
   MediaClip,
   MediaElement,
+  Page,
 } from '../types'
 import { uid } from '../utils/id'
 import { splitClip, trimStart, withClip } from './media-clip'
@@ -20,6 +21,7 @@ import { clampSceneLength, clampTime, sceneLength } from './model'
 import { retime, type StepRef } from './retime'
 import {
   addCue,
+  cueSlot,
   clearCaptions,
   removeCue,
   replaceCues,
@@ -29,11 +31,34 @@ import {
   type CueRefusal,
 } from './captions'
 
-/** a scene's length, ms (500 ms to 10 minutes) */
-export function setSceneLength(index: number, ms: number): void {
+/** a scene's length, ms (500 ms to 10 minutes), its elements' times fitted to it */
+export function setSceneLength(index: number, ms: number, from?: Page): void {
+  // the element times are fitted from `from` (the scene when a drag of its edge began), so
+  // a drag that shortens the scene and lengthens it again gives them back
+  const before = from ?? editor.doc.pages[index]
+  if (!before) return
+  const times = new Map<string, ElementTime | undefined>()
+  const collect = (els: CanvasElement[]) =>
+    els.forEach((el) => {
+      times.set(el.id, el.time)
+      if (el.type === 'group') collect(el.children)
+    })
+  collect(before.elements)
   editor.mapDocument((d) => {
     const page = d.pages[index]
-    if (page) page.advanceAfter = clampSceneLength(ms)
+    if (!page) return
+    const scene = clampSceneLength(ms)
+    page.advanceAfter = scene
+    // each element's time fitted to the new length, in the same step (an element past the
+    // end would never show)
+    const fit = (els: CanvasElement[]) =>
+      els.forEach((el) => {
+        const time = times.has(el.id) ? clampTime(times.get(el.id), scene) : el.time
+        if (!time) delete el.time
+        else if (time.start !== el.time?.start || time.end !== el.time?.end) el.time = time
+        if (el.type === 'group') fit(el.children)
+      })
+    fit(page.elements)
   })
 }
 
@@ -113,9 +138,12 @@ function setCaptions(d: ArtboardDocument, next: Pick<ArtboardDocument, 'captions
   else delete d.captions
 }
 
-/** a cue at `at` (ms on the video's clock), two seconds or up to the next; its id, or why not */
+/** a cue at `at` (ms on the video's clock), two seconds or up to the next; where `at` is
+ *  taken, in the next gap of at least 200 ms (cueSlot `onward`); its id, or why not */
 export function addCaption(at: number, text = ''): { id: string } | { refusal: CueRefusal } {
-  const made = addCue(editor.doc, at, text)
+  const slot = cueSlot(editor.doc, at, undefined, true)
+  if (typeof slot === 'string') return { refusal: slot }
+  const made = addCue(editor.doc, slot.start, text)
   if ('refusal' in made) return made
   editor.mapDocument((d) => setCaptions(d, made.doc))
   return { id: made.id }

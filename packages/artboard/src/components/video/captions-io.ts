@@ -13,7 +13,7 @@ import {
   type SubtitleCue,
   type SubtitleFormat,
 } from '../../video/subtitles'
-import { choiceDialog, errorToast, toast } from '../overlays.svelte'
+import { choiceDialog, toast } from '../overlays.svelte'
 
 /** a subtitle file by its name */
 export const isSubtitleFile = (file: { name: string }): boolean => /\.(srt|vtt)$/i.test(file.name)
@@ -30,7 +30,7 @@ export async function importSubtitles(file: File): Promise<boolean> {
     cues = []
   }
   if (!cues.length) {
-    errorToast(t('No captions found in {name}', { name: file.name }))
+    toast(t('No captions found in {name}', { name: file.name }))
     return false
   }
   if (editor.doc.captions?.cues.length) {

@@ -124,7 +124,7 @@ export default {
   saveFormatNoticeLossySound: 'Định dạng này làm mất một phần chất lượng âm thanh.',
   saveFormatNoticeLossyVideo: 'Định dạng này làm mất một phần chất lượng hình ảnh và âm thanh.',
   saveFormatNoticeLossyModel:
-    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
+    'Chỉ giữ lại hình khối. Vật liệu, đèn, camera, thanh trượt và hoạt ảnh sẽ bị mất.',
   saveFormat_docx: 'Tài liệu Word (.docx)',
   saveFormat_docm: 'Tài liệu Word có bật macro (.docm)',
   saveFormat_dotx: 'Mẫu Word (.dotx)',

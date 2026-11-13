@@ -123,7 +123,7 @@ export default {
   saveFormatNoticeLossySound: 'รูปแบบนี้ทำให้คุณภาพเสียงสูญเสียไปบางส่วน',
   saveFormatNoticeLossyVideo: 'รูปแบบนี้ทำให้คุณภาพของภาพและเสียงสูญเสียไปบางส่วน',
   saveFormatNoticeLossyModel:
-    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
+    'เก็บไว้เฉพาะรูปทรงเท่านั้น วัสดุ ไฟ กล้อง แถบเลื่อน และแอนิเมชันจะสูญหาย',
   saveFormat_docx: 'เอกสาร Word (.docx)',
   saveFormat_docm: 'เอกสาร Word ที่เปิดใช้งานแมโคร (.docm)',
   saveFormat_dotx: 'เทมเพลต Word (.dotx)',

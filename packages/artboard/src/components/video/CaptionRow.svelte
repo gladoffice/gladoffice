@@ -9,7 +9,7 @@
   import { addCaption, removeAllCaptions, removeCaption, setCaption } from '../../video/ops'
   import { snapBar, snapTime } from '../../video/retime'
   import { getEditorConfig } from '../config'
-  import { errorToast, showContextMenu } from '../overlays.svelte'
+  import { showContextMenu, toast } from '../overlays.svelte'
   import Icon from '../ui/Icon.svelte'
   import CaptionStyle from './CaptionStyle.svelte'
   import { importSubtitles, isSubtitleFile, subtitleFile } from './captions-io'
@@ -75,7 +75,8 @@
   async function add() {
     const made = addCaption(timeline.playhead)
     if ('refusal' in made) {
-      errorToast(t(REFUSALS[made.refusal]))
+      // a refusal, not an error: no "Copy error details"
+      toast(t(REFUSALS[made.refusal]))
       return
     }
     selected = made.id
@@ -93,18 +94,23 @@
     box?.focus()
     box?.select()
   }
-  /** the edit kept; a cue left without text goes */
-  function commit() {
+  /** the edit kept; a cue left without text goes. `show` (Enter): the playhead goes into the
+   *  cue's last tenth of a second, so the preview shows it and the next `+` follows it */
+  function commit(show = false) {
     const id = editing
     if (!id) return
     editing = null
     const cue = cues.find((c) => c.id === id)
     if (!cue) return
-    if (!draft.trim()) removeCaption(id)
+    const kept = !!draft.trim()
+    if (!kept) removeCaption(id)
     else if (draft !== cue.text) setCaption(id, { text: draft })
-    void tick().then(() =>
-      document.querySelector<HTMLElement>(`[data-cue="${id}"]`)?.focus({ preventScroll: true }),
-    )
+    void tick().then(() => {
+      document.querySelector<HTMLElement>(`[data-cue="${id}"]`)?.focus({ preventScroll: true })
+      // after the edit, which returns the canvas to editing (Timeline)
+      const now = kept && show ? cues.find((c) => c.id === id) : undefined
+      if (now) timeline.seek(Math.max(now.start, now.end - 100))
+    })
   }
 
   function onCueDown(e: PointerEvent, cue: CaptionCue) {
@@ -170,7 +176,7 @@
     e.stopPropagation()
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
-      commit()
+      commit(true)
     } else if (e.key === 'Escape') {
       e.preventDefault()
       const id = editing
@@ -346,8 +352,12 @@
   <div class="relative flex-1 border-b border-ink-100">
     {#each cues as cue (cue.id)}
       {@const on = selected === cue.id}
+      <!-- a cue from the video's end on never shows: drawn muted -->
+      {@const past = timeline.length > 0 && cue.start >= timeline.length}
       <div
         class="cue absolute top-1 bottom-1 overflow-hidden rounded {on ? 'on' : ''}"
+        class:past
+        data-cue-past={past || undefined}
         style:left="{px(cue.start)}px"
         style:width="{Math.max(6, px(cue.end - cue.start))}px"
         role="button"
@@ -373,7 +383,7 @@
             data-cue-editor={cue.id}
             bind:value={draft}
             onkeydown={onEditKey}
-            onblur={commit}
+            onblur={() => commit()}
             onpointerdown={(e) => e.stopPropagation()}></textarea>
         {:else}
           <span
@@ -381,13 +391,13 @@
             >{cue.text.replace(/\n/g, ' ')}</span
           >
           <div
-            class="edge absolute top-0 bottom-0 left-0 w-1.5"
+            class="edge absolute top-0 bottom-0 left-0"
             aria-hidden="true"
             data-cue-trim="start"
             onpointerdown={(e) => onTrimDown(e, cue, 'start')}
           ></div>
           <div
-            class="edge absolute top-0 right-0 bottom-0 w-1.5"
+            class="edge absolute top-0 right-0 bottom-0"
             aria-hidden="true"
             data-cue-trim="end"
             onpointerdown={(e) => onTrimDown(e, cue, 'end')}
@@ -409,6 +419,10 @@
     border-color: var(--color-brand-500);
     box-shadow: 0 0 0 1px var(--color-brand-500);
   }
+  .cue.past {
+    opacity: 0.5;
+    border-style: dashed;
+  }
   .cue:focus-visible {
     outline: 2px solid var(--color-brand-500);
     outline-offset: 1px;
@@ -416,6 +430,7 @@
   .edge {
     cursor: ew-resize;
     touch-action: none;
+    width: 10px;
   }
   .edge:hover {
     background: color-mix(in srgb, var(--color-brand-500) 45%, transparent);

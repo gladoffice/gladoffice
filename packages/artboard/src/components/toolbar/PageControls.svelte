@@ -12,7 +12,8 @@
   } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { deletePageWithUndo } from '../actions'
+  import { addScene, deletePageWithUndo } from '../actions'
+  import { isVideo } from '../../video/model'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
   import Icon from '../ui/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
@@ -164,16 +165,21 @@
 
 <ToolbarDivider />
 <span class="shrink-0 text-xs font-medium tabular-nums text-ink-400">
-  {t('Page {n} / {total}', { n: editor.pageIndex + 1, total: pageCount })}
+  {isVideo(editor.doc)
+    ? t('Scene {n} / {total}', { n: editor.pageIndex + 1, total: pageCount })
+    : t('Page {n} / {total}', { n: editor.pageIndex + 1, total: pageCount })}
 </span>
-<IconBtn label={t('Add page')} onclick={() => editor.addPage()}>
+<IconBtn label={isVideo(editor.doc) ? t('Add scene') : t('Add page')} onclick={() => addScene()}>
   <Icon icon={FilePlus2} size={15} />
 </IconBtn>
-<IconBtn label={t('Duplicate page')} onclick={() => editor.duplicatePage(editor.pageIndex)}>
+<IconBtn
+  label={isVideo(editor.doc) ? t('Duplicate scene') : t('Duplicate page')}
+  onclick={() => editor.duplicatePage(editor.pageIndex)}
+>
   <Icon icon={Copy} size={15} />
 </IconBtn>
 <IconBtn
-  label={t('Delete page')}
+  label={isVideo(editor.doc) ? t('Delete scene') : t('Delete page')}
   disabled={pageCount <= 1}
   onclick={() => deletePageWithUndo(editor.pageIndex)}
 >

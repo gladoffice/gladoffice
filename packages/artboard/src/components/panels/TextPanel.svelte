@@ -8,6 +8,7 @@
   import { designScale, insertElements, visibleCenter } from '../actions'
   import { dragPayload } from './dragData'
   import { slideNumberBox } from '../../footer/footer'
+  import { isVideo } from '../../video/model'
   import WordArtGallery from '../pickers/WordArtGallery.svelte'
   import { applyWordArt, wordArtLook } from '../../text/wordArt'
   import { themeOf } from '../../utils/theme'
@@ -152,17 +153,25 @@
     </button>
   {/each}
 
-  <button
-    type="button"
-    data-insert-slide-number
-    class={CARD}
-    onclick={() => insertElements([{ ...slideNumberBox(editor.doc), name: 'Slide number' }])}
-  >
-    <span class="text-sm text-ink-700">{t('Slide number')}</span>
-  </button>
-  <button type="button" data-open-header-footer class={CARD} onclick={() => (ui.dialog = 'footer')}>
-    <span class="text-sm text-ink-700">{t('Header & Footer…')}</span>
-  </button>
+  <!-- a video has no slide numbers, headers or footers (docs/spec/video.md, 2) -->
+  {#if !isVideo(editor.doc)}
+    <button
+      type="button"
+      data-insert-slide-number
+      class={CARD}
+      onclick={() => insertElements([{ ...slideNumberBox(editor.doc), name: 'Slide number' }])}
+    >
+      <span class="text-sm text-ink-700">{t('Slide number')}</span>
+    </button>
+    <button
+      type="button"
+      data-open-header-footer
+      class={CARD}
+      onclick={() => (ui.dialog = 'footer')}
+    >
+      <span class="text-sm text-ink-700">{t('Header & Footer…')}</span>
+    </button>
+  {/if}
 
   <div class="mt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
     {t('WordArt')}
