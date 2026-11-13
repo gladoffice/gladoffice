@@ -87,9 +87,9 @@ export async function loadModel(
 
 /** triangles a text model (OBJ, ASCII STL) may have: three's readers hold them as plain
  * numbers first, and 3 million took over 2 GB (security review 2026-11-13) */
-export const MAX_TEXT_TRIANGLES = 1_000_000
+const MAX_TEXT_TRIANGLES = 1_000_000
 /** nodes a glTF may have: the scene document's own limit (LIMITS.nodes) */
-export const MAX_MODEL_NODES = 10_000
+const MAX_MODEL_NODES = 10_000
 
 /**
  * Whether a model file is small enough to hand to three.js, judged without reading it: an

@@ -44,7 +44,7 @@ const AXES = { x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(
  * groups): its rpm rounded to whole turns per loop of `duration` (at least one when it
  * turns), so the loop has no jump; 0 at time 0.
  */
-export function spinAngle(rpm: number, duration: number, t: number): number {
+function spinAngle(rpm: number, duration: number, t: number): number {
   if (!rpm || !(duration > 0)) return 0
   const turns = Math.round((rpm * duration) / 60) || Math.sign(rpm)
   return (2 * Math.PI * turns * t) / duration
