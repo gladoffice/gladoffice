@@ -186,14 +186,19 @@ user's.
   a coarse picture of the sound over time, so the model can find "the second tone" or "the
   clicks in the middle" without the samples. The track is measured in windows of 0.1 s
   (longer files: the track's length / 1200, so at most 1200 windows); each window has its
-  RMS and peak over all channels, and is *clicky* when its peak is at least 18 dB above
-  its RMS and above -40 dBFS (sparse spikes: a sine is 3 dB, noise about 12 dB).
-  Neighbouring windows within 6 dB of the running stretch, both clicky or both not, join
-  one stretch; then the closest neighbours (level difference in dB, plus 20 when only one
-  is clicky, times the shorter one's length) merge while a stretch is shorter than 0.5 s or
-  there are more than 16. Each section is `{ from, to, rmsDb, peakDb }` in seconds and
-  dBFS (`rmsDb` null when digital silence), with `clicks: true` when most of it is
-  clicky. The sections cover the track from 0 to its end with no gaps. The op guide's
+  energy and peak over all channels, and is *clicky* when its samples are spiky: kurtosis
+  (mean of x⁴ over the square of the mean of x²) at least 10 and a peak above -40 dBFS
+  (a sine is 1.5, a tone with tremolo about 2.5, noise 3, sparse clicks 30 or more). The
+  level that decides where a stretch ends is smoothed over five windows (0.5 s), so a
+  tremolo or a syllable rhythm does not split a part: a window starts a new stretch when its
+  smoothed level is more than 6 dB from the running stretch's, or it is clicky and the
+  stretch is not (or the other way round). A level boundary then snaps, within 0.4 s, to
+  the window where the level 0.4 s before and 0.4 s after differ most. Last, the closest
+  neighbours (level difference in dB, plus 20 when only one is clicky, times the shorter
+  one's length) merge while a stretch is shorter than 0.5 s (never a clicky stretch into a
+  plain one by this rule) or there are more than 16. Each section is `{ from, to, rmsDb,
+  peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks: true`
+  when most of it is clicky. The sections cover the track from 0 to its end with no gaps. The op guide's
   `gain`, `silence`, `delete`, `loudnessMatch` and `noiseReduction` notes and the read's
   tool description point at them.
 - **CLI and MCP**: `audio_read`, `audio_apply`, `audio_check` and `audio_render` (WAV,
@@ -206,7 +211,8 @@ user's.
 Acceptance: `packages/audio-core/tests/ops.test.ts`: `every op validates its input and
 names the fault`, `a batch applies as one undo step or not at all`;
 `packages/audio-core/tests/inspect.test.ts`: `sections split a take into silence, quiet
-tone, clicks, loud tone and silence`, `a long file keeps at most 16 sections`;
+tone, clicks, loud tone and silence`, `a tone with tremolo stays one section and clicks
+between tones are flagged`, `a long file keeps at most 16 sections`;
 `apps/audio/tests/agent.test.ts`: `audio_read describes tracks, selection and loudness
 without samples`, `audio_apply cuts and fades through the editor's undo`, `deleting most
 of a track asks first`, `the agent loads on the first call`;
