@@ -205,6 +205,11 @@ video template's library music into the file` (`packages/cli/tests/design-video.
   `tools/tests/check-web-build.test.mjs`). A first-open helper that a part loaded from
   outside the artboard also imports (the SVG editor's exports) becomes a chunk of its own
   and a request more; such parts import no more than they use.
+- **First key.** A video's timeline and stage are loaded before the editor reports that it
+  is mounted, so they are drawn before the shell hands it the focus: the first key pressed
+  once the editor shows (T for text) reaches it (E2E `e2e/web/video-shortcuts.spec.ts`
+  `T as soon as the editor shows opens a text box`, `T after a click on the canvas opens a
+  text box`, 20 cold starts each).
 
 Acceptance (`apps/web/tests/file-kind.test.ts`, `kind-colours.test.ts`, `new-links.test.ts`,
 E2E `e2e/web/video-kind.spec.ts`): `Home has a Video card that opens a 16:9 video
@@ -901,10 +906,11 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   audio file dropped on the timeline's audio rows is an audio clip (section 3), on the
   canvas an audio element. A video file the browser cannot read is refused with "Could
   not import {name}" (in every kind: it would only be a grey box), and so is a file of a
-  kind Uploads does not take (an `.avi`, a document), instead of being skipped silently
+  kind Uploads does not take (an `.avi`, a document), instead of being skipped silently.
+  Both are refusals, not errors: a plain toast, without "Copy error details"
   (`media/import.test.ts` `a video file that cannot be decoded is not a video`,
   `components/panels/UploadsPanel.test.ts` `an unsupported file says it could not be
-  imported`).
+  imported`, `a video the browser cannot read is refused with a plain toast`).
 - **Timeline.** A media element's time bar shows the source's length as a lighter
   extent behind it and, for video, thumbnails of frames along the bar (decoded lazily,
   at most one per 80 px, cached). Dragging the bar's left edge moves `time.start` and
