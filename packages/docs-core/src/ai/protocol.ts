@@ -230,7 +230,11 @@ export function partialSelection(
 // ---- blocks -> restricted HTML ----
 
 function escapeHtml(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
 }
 
 function wrapInlineText(raw: string, marks: PmMark[]): string {
@@ -241,7 +245,10 @@ function wrapInlineText(raw: string, marks: PmMark[]): string {
   if (has('underline')) text = `<u>${text}</u>`
   if (has('strike')) text = `<s>${text}</s>`
   const link = marks.find((m: PmMark) => m.type === 'link')
-  if (link?.attrs?.href) text = `<a href="${escapeHtml(String(link.attrs.href))}">${text}</a>`
+  // only a target the allowlist takes is a link here (the model, the HTML and Markdown
+  // exports read this markup); any other stays its text, as it is never clickable in Docs
+  const href = safeLinkHref(link?.attrs?.href)
+  if (href) text = `<a href="${escapeHtml(href)}">${text}</a>`
   return text
 }
 

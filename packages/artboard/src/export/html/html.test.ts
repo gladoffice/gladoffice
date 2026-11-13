@@ -50,11 +50,20 @@ describe('extractAssets', () => {
     expect((d.pages[0].elements[0] as { src: string }).src).toBe(PNG)
   })
 
-  it('decodes non-base64 data URLs (svg)', () => {
+  it('decodes non-base64 data URLs', () => {
     const d = doc()
-    d.pages[0].elements = [createImage({ src: 'data:image/svg+xml,%3Csvg%2F%3E' })]
+    d.pages[0].elements = [createImage({ src: 'data:image/png,a%20b' })]
     const { files } = extractAssets(d)
-    expect(new TextDecoder().decode(files.get('assets/1.svg'))).toBe('<svg/>')
+    expect(new TextDecoder().decode(files.get('assets/1.png'))).toBe('a b')
+  })
+
+  it('keeps an SVG picture as its data URL, never a file of the site', () => {
+    const d = doc()
+    const svg = 'data:image/svg+xml,%3Csvg%20onload%3D%22alert(1)%22%2F%3E'
+    d.pages[0].elements = [createImage({ src: svg })]
+    const { doc: out, files } = extractAssets(d)
+    expect(files.size).toBe(0)
+    expect((out.pages[0].elements[0] as { src: string }).src).toBe(svg)
   })
 })
 

@@ -104,3 +104,26 @@ describe('markdown pipeline', () => {
     )
   })
 })
+
+describe('untrusted Markdown (security review 2026-11-13)', () => {
+  it('a .docx made from Markdown links only to http, https, mailto and bookmarks', async () => {
+    const md = [
+      '[a](javascript:alert(1)) [b](data:text/html,<script>alert(2)</script>)',
+      '[c](vbscript:msgbox(3)) [d](file:///etc/passwd) [e][r]',
+      '[ok](https://example.com/) [mail](mailto:a@example.com)',
+      '',
+      '[r]: javascript:alert(4)',
+    ].join('\n')
+    const files = unzipSync(await markdownToDocx(md))
+    const rels = strFromU8(files['word/_rels/document.xml.rels']!)
+    const targets = [
+      ...rels.matchAll(
+        /Type="[^"]*hyperlink"[^>]*Target="([^"]*)"|Target="([^"]*)"[^>]*Type="[^"]*hyperlink"/g,
+      ),
+    ].map((m) => m[1] ?? m[2])
+    expect(targets.sort()).toEqual(['https://example.com/', 'mailto:a@example.com'])
+    // the text of the refused links stays
+    const xml = strFromU8(files['word/document.xml']!)
+    for (const t of ['a', 'b', 'c', 'd', 'e']) expect(xml).toContain(`>${t}<`)
+  })
+})

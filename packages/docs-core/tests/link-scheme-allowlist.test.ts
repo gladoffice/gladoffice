@@ -11,7 +11,7 @@ import { editorExtensions } from '../src/editor/extensions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
 import { runSpanSpecs } from '../src/editor/protected-render'
 import { linkRangeAt, removeLink, safeLinkHref } from '../src/editor/link-actions'
-import { parseHtmlFragment, parseInlineFragment } from '../src/ai/protocol'
+import { parseHtmlFragment, parseInlineFragment, serializeRangeToHtml } from '../src/ai/protocol'
 
 ;(globalThis as { ClipboardEvent?: unknown }).ClipboardEvent ??= class extends Event {}
 
@@ -239,4 +239,45 @@ it('Docs paste never saves an unsafe hyperlink target or a pasted relationship i
   expect(linkRel).toBeDefined()
   expect(linkRel).not.toBe('rId1')
   expect(doc).toContain(`r:id="${linkRel}"`)
+})
+
+it('the HTML export of an opened .docx carries only safe link targets, quoted', async () => {
+  for (const target of [
+    ...UNSAFE.map((t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')),
+    'https://example.com/?a=&quot;b&quot;',
+  ]) {
+    const e = editor()
+    e.commands.setContent(
+      blocksToPmDoc((await parseDocx(await docxWithLink(target))).blocks) as never,
+    )
+    const html = serializeRangeToHtml(e, 0, e.state.doc.childCount)
+    const dom = new DOMParser().parseFromString(html, 'text/html')
+    const anchors = [...dom.querySelectorAll('a')]
+    for (const a of anchors) {
+      expect([...a.attributes].map((x) => x.name)).toEqual(['href'])
+      expect(safeLinkHref(a.getAttribute('href'))).toBe(a.getAttribute('href'))
+    }
+    expect(dom.body.textContent).toContain('Click me')
+  }
+  // a bookmark link whose name would close the attribute stays one attribute
+  const e = editor()
+  e.commands.setContent({
+    type: 'doc',
+    content: [
+      {
+        type: 'paragraph',
+        content: [
+          {
+            type: 'text',
+            text: 'jump',
+            marks: [{ type: 'link', attrs: { href: '#x" onclick="alert(1)' } }],
+          },
+        ],
+      },
+    ],
+  })
+  const a = new DOMParser()
+    .parseFromString(serializeRangeToHtml(e, 0, 1), 'text/html')
+    .querySelector('a')
+  expect(a?.getAttribute('onclick') ?? null).toBeNull()
 })
