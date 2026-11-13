@@ -10,6 +10,7 @@ test.use({ viewport: { width: 1400, height: 900 } })
 const WEBSITE = 'website-hien-hue-slow-walks-g12676'
 /** room kept around the page by a fit (FIT_MARGIN) */
 const MARGIN = 56
+const TIGHT = 19
 const MOD = process.platform === 'darwin' ? 'Meta' : 'Control'
 
 async function boxes(frame: FrameLocator) {
@@ -41,11 +42,12 @@ async function fitsPage(frame: FrameLocator) {
   await expect
     .poll(async () => {
       const { view, sheet } = await boxes(frame)
+      // the axis that limits the fit keeps a third of the margin (FIT_TIGHT_MARGIN)
       const inside =
-        sheet.x >= view.x + MARGIN - 2 &&
-        sheet.y >= view.y + MARGIN - 2 &&
-        sheet.x + sheet.width <= view.x + view.width - MARGIN + 2 &&
-        sheet.y + sheet.height <= view.y + view.height - MARGIN + 2
+        sheet.x >= view.x + TIGHT - 2 &&
+        sheet.y >= view.y + TIGHT - 2 &&
+        sheet.x + sheet.width <= view.x + view.width - TIGHT + 2 &&
+        sheet.y + sheet.height <= view.y + view.height - TIGHT + 2
       return inside
     })
     .toBe(true)
@@ -126,7 +128,10 @@ test('Website: the fits use the preview width', async ({ page }) => {
   await expect
     .poll(async () => {
       const { view, sheet } = await boxes(frame)
-      const z = Math.min((view.width - MARGIN * 2) / 768, (view.height - MARGIN * 2) / 1024)
+      // the tight margin along the axis that limits the fit, the full one across it
+      const fit = (across: number, down: number) =>
+        Math.min((view.width - across * 2) / 768, (view.height - down * 2) / 1024)
+      const z = Math.max(fit(MARGIN, TIGHT), fit(TIGHT, MARGIN))
       return Math.round(Math.abs(sheet.width - 768 * z))
     })
     .toBeLessThanOrEqual(2)

@@ -36,7 +36,7 @@ const keyOn = (target: Element, key: string, init: KeyboardEventInit = {}) => {
 }
 
 describe('quick insert', () => {
-  it('T makes text at 5 % of the short side in a video, and as before in a design', () => {
+  it('T makes 96 px text at a 1080 px short side in a video, and as before in a design', () => {
     const sizes: number[] = []
     for (const [kind, width, height] of [
       ['video', 1920, 1080],
@@ -244,8 +244,8 @@ describe('zoom shortcuts (docs/spec/editors.md, Status bar zoom group)', () => {
     design()
     expect(keyOn(document.body, '0', { ctrlKey: true, code: 'Digit0' })).toBe(true)
     expect(editor.fitMode).toBe('page')
-    // all of the long page, not just its width
-    expect(editor.zoom).toBeCloseTo(800 / 3000)
+    // all of the long page, not just its width (the tight margin above and below)
+    expect(editor.zoom).toBeCloseTo((912 - 2 * 19) / 3000)
     expect(editor.isFitted()).toBe(true)
   })
 

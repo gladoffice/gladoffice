@@ -96,7 +96,7 @@ export default {
   promptLanguage: 'لغة التوجيه',
   promptMadeFor: 'مخصص لـ',
   promptAny: 'أي استخدام',
-  promptKindDeck: 'عرض شرائح',
+  promptKindDeck: 'عرض تقديمي',
   promptKindSite: 'موقع إلكتروني',
   promptKindPoster: 'ملصق',
   promptKindDoc: 'مستند',

@@ -99,7 +99,7 @@ export default {
   promptLanguage: 'Bahasa prompt',
   promptMadeFor: 'Dibuat untuk',
   promptAny: 'Apa saja',
-  promptKindDeck: 'Presentasi slide',
+  promptKindDeck: 'Presentasi',
   promptKindSite: 'Situs web',
   promptKindPoster: 'Poster',
   promptKindDoc: 'Dokumen',

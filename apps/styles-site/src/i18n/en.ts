@@ -104,7 +104,7 @@ export default {
   promptLanguage: 'Language of the prompt',
   promptMadeFor: 'Made for',
   promptAny: 'Any',
-  promptKindDeck: 'Slide deck',
+  promptKindDeck: 'Presentation',
   promptKindSite: 'Website',
   promptKindPoster: 'Poster',
   promptKindDoc: 'Document',

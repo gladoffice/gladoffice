@@ -2193,6 +2193,11 @@ test('a star on a card and on the style page keeps the style in Favourites', asy
   await expect(star).toBeVisible()
   await expect(star).toHaveAttribute('aria-pressed', 'false')
   await expect(star).toHaveCSS('cursor', 'pointer')
+  // straight on the picture, no round background, its own edge and halo; the target 38 px
+  await expect(star).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(star).toHaveCSS('box-shadow', 'none')
+  await expect(star.locator('svg')).toHaveCSS('filter', /drop-shadow.*drop-shadow/)
+  expect((await star.boundingBox())!.width).toBeGreaterThanOrEqual(38)
   // beside the card's link, never inside it
   await expect(first.locator('a.style-card button')).toHaveCount(0)
   await star.click()

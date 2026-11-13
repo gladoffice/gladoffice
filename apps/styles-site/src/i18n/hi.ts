@@ -99,7 +99,7 @@ export default {
   promptLanguage: 'प्रॉम्प्ट की भाषा',
   promptMadeFor: 'किसके लिए',
   promptAny: 'कोई भी',
-  promptKindDeck: 'स्लाइड प्रस्तुति',
+  promptKindDeck: 'प्रस्तुति',
   promptKindSite: 'वेबसाइट',
   promptKindPoster: 'पोस्टर',
   promptKindDoc: 'दस्तावेज़',

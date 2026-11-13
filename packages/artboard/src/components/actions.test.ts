@@ -85,10 +85,11 @@ describe('status bar fits (docs/spec/editors.md, Status bar zoom group)', () => 
     // 832 - 2 × 56 = 720 for a 360 px preview
     expect(editor.zoom).toBeCloseTo(2)
     expect(editor.pan).toEqual({ x: 56, y: 56 })
-    // with a phone frame the page fit fits the frame's height: (1100 - 112) / 640
+    // with a phone frame the page fit fits the frame's height, with the tight margin above
+    // and below: (1100 - 38) / 640
     preview.setHeight(640)
     fitCanvas('page')
-    expect(editor.zoom).toBeCloseTo(988 / 640)
+    expect(editor.zoom).toBeCloseTo(1062 / 640)
     expect(editor.pan.x).toBeCloseTo((832 - 360 * editor.zoom) / 2)
     preview.reset()
   })

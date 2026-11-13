@@ -3400,11 +3400,38 @@ panned since the last fit, a canvas whose size changes (a side panel or the spea
 open or close, the window resizes) fits again, so the page never sits under the chrome;
 otherwise it keeps its zoom and scroll and stays centred across.
 
+**Slides open fitted, and a reload never shows a stale view** (owner report, 2026-11-13: a
+reopened deck sometimes sat far to the right, or zoomed in a lot). Cause: a tab restored
+behind another one (or behind Home) mounts its editor hidden, so the canvas measures 0 × 0.
+The fit it came up with did nothing (no size to fit) and left the zoom at 100 %; when the
+tab was shown, the resize found the canvas "not fitted" and moved the page right by half
+the canvas width to keep it centred. Now a fit asked for while the canvas has no size stays
+pending: the canvas counts as fitted, and the first resize that gives it a size fits it, in
+the kind of fit that was asked for. A zoom before then drops the pending fit. No zoom or
+scroll is stored with a document or a session, so a reload always comes up fitted. Slides
+(a deck) come up as **Fit width & height**, whatever the canvas's shape; Design, Website &
+App keep their fit (all of the page, a long page its width from the top).
+
+**One view for the whole deck** (owner decision, 2026-11-13, like PowerPoint). In Slides the
+zoom belongs to the deck, not the slide: another slide (the rail, Page Up/Down, Slide
+Master view's layouts) keeps it. A canvas still fitted (nobody zoomed, scrolled or panned
+since the fit) fits the next slide the same way, so Fit stays Fit. Otherwise the zoom stays
+and the slide is centred, or, along an axis where it is larger than the canvas at that zoom,
+shown from its top or left edge less the fit margin. No pan is remembered per slide. Another
+document or a new slide size fits again. Design, Website & App still fit each page they
+show (their pages differ in size).
+
 **Acceptance** (`e2e/web/canvas-keeps-scroll.spec.ts`, Chromium): `Website: edits after
 scrolling down leave the canvas where it is`, `Design: edits after zooming in and scrolling
 down leave the canvas where it is`, `Slides: edits after zooming in and scrolling down leave
 the canvas where it is`; (`store/editorStore.test.ts`) `the canvas is fitted until a zoom or
-pan moves it`; (`e2e/web/slides-text.spec.ts`) `WordArt and Themes`;
+pan moves it`, `a fit asked before the canvas has a size waits for it`, `slides fit width &
+height; a design keeps the fit it comes up with`, `another slide keeps the deck zoom: a fit
+stays a fit, else centred or from the top left`; (`e2e/web/slides-view.spec.ts`, Chromium)
+`Slides: a reloaded deck is fitted and centred at 1400×900`, `Slides: a reloaded deck is
+fitted and centred at 1000×700` (a slowed CPU, the deck restored as the open tab and behind
+Home), `Slides: another slide keeps the deck zoom, and a fit stays a fit`;
+(`e2e/web/slides-text.spec.ts`) `WordArt and Themes`;
 (`e2e/web/slides-master.spec.ts`) `slide master view edits a layout and the slides follow`.
 
 ### Status bar zoom group (Design, Website & App, Slides)
@@ -3442,9 +3469,15 @@ Owner request, 2026-11-09: the bottom right of the status bar reads, left to rig
 - **Fit page** (a square with four small arrows pointing out, drawn from lucide's move
   parts; tooltip and name "Fit width & height", owner decision 2026-11-09, the same words
   as Ctrl/⌘+0 in the Shortcuts dialog and the command palette) puts the page's width and
-  height inside the visible canvas, a long web page too (zoom no lower than 5 %). The fit a
+  height inside the visible canvas, a long web page too (zoom no lower than 5 %). The axis
+  that limits the fit (the height in a canvas wider than the page's shape, the width in a
+  taller one) keeps a third of the fit margin (19 px instead of 56, owner decision
+  2026-11-13), so the page is larger but its edge and the selection handles never touch the
+  canvas edge; the other axis keeps the full margin, and of the two ways round the larger
+  page wins. Every whole-page fit does this, the one a page comes up with too. The fit a
   page or document comes up with stays as it was: all of it, but a page more than 1.6 times
-  taller than the canvas's shape fits its width, from the top.
+  taller than the canvas's shape fits its width, from the top (a deck always fits all of
+  the slide).
 - Both fits measure the visible canvas, so they hold with the slide rail collapsed, in
   Slide Master view and at a Website & App preview width (where they fit the preview's
   width and its frame or laid-out height, not the stored design's). Ctrl/⌘+= and
@@ -3468,7 +3501,8 @@ it`, `the zoom slider steps with the arrow keys and goes to the ends with Home a
 zoom percentage is edited in place and clamped`, `Escape restores the zoom percentage`;
 (`packages/ui/tests/zoom-slider.test.ts`) `the slider maps min..100 % to the left half and 100 %..max to
 the right half`; (`store/editorStore.test.ts`) `fit width fills the canvas width from the
-top of the page`, `fit page keeps the whole page in view`; (`components/actions.test.ts`)
+top of the page`, `fit page keeps the whole page in view`, `fit width & height keeps a third of the margin
+along the limiting axis`; (`components/actions.test.ts`)
 `the fits use the preview width at a preview width`; (`components/shortcuts.test.ts`)
 `Ctrl+0 fits width and height`, `Ctrl+Alt+0 fits the width, matched by key code`,
 `Ctrl+Alt+1 resets the zoom to 100 %, matched by key code`; E2E

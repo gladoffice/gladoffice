@@ -16,6 +16,7 @@ import {
   nextPlaceholder,
   pasteStyleAction,
   startShow,
+  textBoxWidth,
   textSize,
 } from './actions'
 import { stepFont } from './toolbar/textStyle'
@@ -402,7 +403,7 @@ export function bindShortcuts(
             createText({
               text: t('Add your text'),
               fontSize,
-              width: Math.round(Math.min(editor.doc.width * 0.7, 640 * k)),
+              width: textBoxWidth(640),
               height: Math.round(fontSize * 1.25),
             }),
           ],

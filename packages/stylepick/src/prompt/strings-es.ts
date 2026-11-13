@@ -3,7 +3,7 @@
 import type { PageKind, PromptStrings } from './style-prompt'
 
 const KIND_ES: Record<PageKind, string> = {
-  deck: 'presentación de diapositivas',
+  deck: 'presentación',
   poster: 'póster',
   site: 'sitio web',
   doc: 'documento',

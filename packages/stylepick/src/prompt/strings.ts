@@ -3,7 +3,7 @@
 import type { PageKind, PromptStrings } from './style-prompt'
 
 const KIND_EN: Record<PageKind, string> = {
-  deck: 'slide deck',
+  deck: 'presentation',
   poster: 'poster',
   site: 'website',
   doc: 'document',
@@ -19,9 +19,9 @@ export const PROMPT_EN: PromptStrings = {
   look: 'The look',
   palette: 'Palette',
   type: 'Type',
-  detail: 'Lines, shapes and pictures',
+  detail: 'Lines, shapes and images',
   composition: 'Composition',
-  pictures: 'Pictures',
+  pictures: 'Images',
   avoid: 'Avoid',
   accentOnly: 'As a light touch',
   picture: {
@@ -67,7 +67,7 @@ export const PROMPT_EN: PromptStrings = {
   body: 'Body text',
   accentFace: 'Quotes and highlights',
   lines: 'Lines',
-  shapes: 'Shapes and picture frames',
+  shapes: 'Shapes and image frames',
   photos: 'Photo treatment',
   icons: 'Icons',
   density: 'Density',
@@ -85,7 +85,7 @@ export const PROMPT_EN: PromptStrings = {
   shapeDetail: (s) =>
     [
       s.corners === 'mask'
-        ? 'pictures in this shape'
+        ? 'images in this shape'
         : s.corners === 0
           ? 'square corners'
           : `corners rounded ${Math.round(s.corners * 100)} % of the short side`,
@@ -111,9 +111,9 @@ export const PROMPT_EN: PromptStrings = {
   examples: {
     title: 'Examples to study',
     intro:
-      'If you can open web links, study these first: they show this style in use. Match the look (colour, type, lines, texture, composition); never copy their content, words or pictures. Without web access, skip them.',
+      'If you can open web links, study these first: they show this style in use. Match the look (colour, type, lines, texture, composition); never copy their content, words or images. Without web access, skip them.',
     page: 'A live web page in this style',
-    picture: 'A picture in this style',
+    picture: 'An image in this style',
     preview: 'A design in this style',
     colon: ': ',
   },
@@ -236,10 +236,10 @@ export const PROMPT_EN: PromptStrings = {
       large: '1024 to 1279 px: 12 columns and the full navigation bar.',
       wide: '1280 px and wider: the content stays at {max} px; only the space around it grows.',
     },
-    pictures: 'Pictures',
+    pictures: 'Images',
     photos: 'Photo treatment: {photos}.',
     frames: 'Frames: {name} ({detail}).',
-    pattern: 'Picture prompt for an image model; replace {subject} with what the picture shows:',
+    pattern: 'Image prompt for an image model; replace {subject} with what the image shows:',
     materials: 'Other materials',
     slides:
       'Slides: 1920 × 1080 px; titles {title} px (Heading 1 × 2); body text at least 24 px; one idea per slide; vary the page patterns above.',
@@ -270,7 +270,7 @@ export const PROMPT_EN: PromptStrings = {
     parts: {
       heading: 'Titles and numbers',
       text: 'Text and buttons',
-      picture: 'Pictures',
+      picture: 'Images',
       other: 'Icons, charts and shapes',
     },
     entrance: '{part}: {effect}, {ms} ms ({frames} frames)',
@@ -307,10 +307,10 @@ export const PROMPT_EN: PromptStrings = {
     scenes: 'One idea per scene, {min}–{max} s each; vary the layouts above from scene to scene.',
     read: 'Leave each text on screen long enough to read twice: at least 2 s, plus 1 s per 15 characters (per 6 in Chinese, Japanese or Korean).',
     captions:
-      'Captions: bottom centre in the safe area, at most two lines, never faster than 25 characters a second; over a busy picture, on a dark translucent plate. Move them to the top only when the bottom must stay clear.',
+      'Captions: bottom centre in the safe area, at most two lines, never faster than 25 characters a second; over a busy image, on a dark translucent plate. Move them to the top only when the bottom must stay clear.',
     beat: 'With music, cut on the beat and land key entrances on it; without music, cut once the last text has been read.',
     loop: 'A clip under 15 s for a social feed loops: its last frame leads back into its first. A longer video ends on a final frame held at least 2 s.',
   },
   subject:
-    'Write each picture prompt as this template with `{subject}` replaced by one plain sentence that names every element that must appear, for example: "Subject: a still life on a tabletop: a round ceramic teapot, two small cups and a closed book." No text, logos or faces in pictures.',
+    'Write each image prompt as this template with `{subject}` replaced by one plain sentence that names every element that must appear, for example: "Subject: a still life on a tabletop: a round ceramic teapot, two small cups and a closed book." No text, logos or faces in images.',
 }
