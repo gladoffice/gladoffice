@@ -25,7 +25,7 @@
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
       "file": "scenes/scene-mug-rim-light.glb",
-      "bytes": 93100,
+      "bytes": 93256,
       "triangles": 1952,
       "animated": false,
       "sources": [],
@@ -46,7 +46,7 @@
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
       "file": "scenes/scene-bottle-trio.glb",
-      "bytes": 82788,
+      "bytes": 83272,
       "triangles": 2234,
       "animated": false,
       "sources": [],
@@ -68,8 +68,8 @@
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
       "file": "scenes/scene-desk-mockup.glb",
-      "bytes": 124284,
-      "triangles": 2432,
+      "bytes": 148948,
+      "triangles": 3040,
       "animated": false,
       "sources": [],
       "thumb": "scene-thumbs/scene-desk-mockup.webp"
@@ -89,7 +89,7 @@
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
       "file": "scenes/scene-trophy-turntable.glb",
-      "bytes": 89044,
+      "bytes": 89348,
       "triangles": 2428,
       "animated": true,
       "sources": [],
@@ -110,7 +110,7 @@
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
       "file": "scenes/scene-car-showroom.glb",
-      "bytes": 292404,
+      "bytes": 292576,
       "triangles": 10494,
       "animated": true,
       "sources": [],
@@ -131,11 +131,12 @@
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
       "file": "scenes/scene-street-dolly.glb",
-      "bytes": 777188,
+      "bytes": 778388,
       "triangles": 10300,
       "animated": true,
       "sources": [],
-      "thumb": "scene-thumbs/scene-street-dolly.webp"
+      "thumb": "scene-thumbs/scene-street-dolly.webp",
+      "thumbTime": 8
     },
     {
       "id": "scene-reading-corner",
@@ -153,7 +154,7 @@
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
       "file": "scenes/scene-reading-corner.glb",
-      "bytes": 198992,
+      "bytes": 199836,
       "triangles": 2728,
       "animated": false,
       "sources": [],
@@ -173,7 +174,7 @@
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
       "file": "scenes/scene-gear-train.glb",
-      "bytes": 535128,
+      "bytes": 535352,
       "triangles": 13488,
       "animated": true,
       "sources": [],
@@ -199,7 +200,8 @@
       "triangles": 28576,
       "animated": true,
       "sources": [],
-      "thumb": "scene-thumbs/scene-orbit-model.webp"
+      "thumb": "scene-thumbs/scene-orbit-model.webp",
+      "thumbTime": 12
     },
     {
       "id": "scene-character-hello",
@@ -216,7 +218,7 @@
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
       "file": "scenes/scene-character-hello.glb",
-      "bytes": 310864,
+      "bytes": 311044,
       "triangles": 1344,
       "animated": true,
       "sources": [
@@ -225,7 +227,8 @@
           "licence": "CC0-1.0"
         }
       ],
-      "thumb": "scene-thumbs/scene-character-hello.webp"
+      "thumb": "scene-thumbs/scene-character-hello.webp",
+      "thumbTime": 0.2
     },
     {
       "id": "scene-harbour-lighthouse",
@@ -243,11 +246,12 @@
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
       "file": "scenes/scene-harbour-lighthouse.glb",
-      "bytes": 122464,
+      "bytes": 122676,
       "triangles": 1896,
       "animated": true,
       "sources": [],
-      "thumb": "scene-thumbs/scene-harbour-lighthouse.webp"
+      "thumb": "scene-thumbs/scene-harbour-lighthouse.webp",
+      "thumbTime": 6
     },
     {
       "id": "scene-windmill-hill",
@@ -265,7 +269,7 @@
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
       "file": "scenes/scene-windmill-hill.glb",
-      "bytes": 199576,
+      "bytes": 199996,
       "triangles": 3998,
       "animated": true,
       "sources": [],
@@ -290,7 +294,8 @@
       "triangles": 1874,
       "animated": true,
       "sources": [],
-      "thumb": "scene-thumbs/scene-rocket-pad.webp"
+      "thumb": "scene-thumbs/scene-rocket-pad.webp",
+      "thumbTime": 3.5
     }
   ]
 }

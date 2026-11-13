@@ -144,7 +144,7 @@
     },
     {
       "name": "Sprouts",
-      "repeat": "leaves / 2",
+      "repeat": "floor(leaves / 2)",
       "as": "i",
       "part": {
         "position": [
