@@ -291,7 +291,9 @@ too.
 - Loops pause when their page or section is off screen or the tab is hidden.
 - A frame's script work stays under 8 ms on the reference laptop and under 16 ms with
   Chromium's 4× CPU throttle (a performance test plays the heaviest storyboard).
-- The exported runtime: core sampler, easings and DOM renderer within 14 KB gzip; each
+- The exported runtime: core sampler, easings and DOM renderer within 14 KB gzip (14,336
+  bytes, measured as it ships: the joined sources minified by esbuild, as the app's build
+  and the CLI's design page minify them, then gzipped; `animation/runtime-size.ts`); each
   effect module within 2 KB; an export serialises only the modules its pages use
   (like the player's `toString()` today, per effect), and the keyframes of only the page
   transitions its pages play, plus the fade reduced motion plays (`exportAnimationCss`; an
@@ -2864,7 +2866,14 @@ own Web Animations; it moves into the sampler with the transitions of batch 2. R
 motion plays it in 200 ms, off not at all.
 
 **Budgets** (1.8, measured 2026-10-21). The exported runtime (player, reduction, hooks) is
-3.7 KB gzip unminified, 2.9 KB minified, (budget 14 KB, a test); the initial JS of the app is unchanged
+3.7 KB gzip unminified, 2.9 KB minified, (budget 14 KB, a test); the initial JS of the app is unchanged.
+Measured again 2026-11-13, with the pieces, the material masks, the segmenter and the scroll
+module it now carries: 11,576 bytes gzip minified with esbuild (the build's targets), as it
+ships and as the budget tests now measure it (`runtimeSize`, `animation/runtime-size.ts`;
+the same sources unminified, as `toString()` gives them in a test, are 14,333 bytes, which
+the tests measured until then); the budget stays 14 KB (14,336 bytes). Acceptance
+(`animation/runtime-size.test.ts`): `the runtime is measured minified with esbuild, then
+gzipped, within 14 KB`
 (`tools/check-web-build.mjs`: 75.1 KiB Brotli; the engine is in the lazy editor and the
 export). Thirty elements flying in at once in headless Chromium play at the frame rate the
 browser's own Web Animations of them get (50–54 against 52 fps on a loaded machine with
@@ -3480,7 +3489,8 @@ page or keeping content on another template drops what no longer exists, as for 
 hooks) 6,484 bytes before this batch and 6,689 after (the tilt in the hooks); with batch 2
 merged (9.10) 6,893, and with the app half (9.12) 7,008; the scroll module 1,813 bytes;
 every piece together 12,456 bytes without the scroll module and 13,790 with it, under the
-14 KB budget (14,336 bytes, a test; 546 bytes left). An export without these effects carries none of the module. `hover-tilt` turns
+14 KB budget (14,336 bytes, a test; 546 bytes left; since 2026-11-13 the tests measure the
+runtime minified, 9, Budgets). An export without these effects carries none of the module. `hover-tilt` turns
 with batch 2's `rx`, `ry` and `pz` (800 px) fields.
 
 **Not built** (TODO.md): pausing a marquee on hover and focus (6.4; the pause toggle stops
