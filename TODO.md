@@ -625,14 +625,12 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Music: accompaniment section overrides in the UI; voices 2–4 click editing (2026-10-24)
 - [ ] Ogg Opus in the CLI once Node has an Opus encoder (2026-10-25)
 - [ ] `node dist/gladoffice.cjs` run directly also runs `zh-tw.mjs` `main()` (2026-10-25)
-- [ ] Group applause sounds a little unlike the real thing (owner accepted) (2026-10-24)
 - [ ] Responsive v2: height Fill on a column's main axis; "Off" at a breakpoint (2026-10-24) — spec: docs/spec/auto-layout.md
 - [ ] Design critic: pictures with transparency count as opaque (2026-10-24)
 - [ ] huashu-design ideas: appearance ledger, template-tic warnings, directions first, brand kit (2026-10-23)
 - [ ] Motion leftovers: `descend`, `axis-wave`, the material effects not yet made, each batch's "kept" items (2026-10-22) — spec: docs/spec/motion.md
-- [ ] Run `auto-animate --v2 --all` again once Dot's relaid templates and the later template work are merged (2026-10-22)
 - [ ] Interface motion guidelines, break-ui stress tests, a checklist of phone details (2026-10-20)
-- [ ] Slides by an outside AI: `addBlock`, a local ops file, several layout sets, an AI editing mask (2026-10-23)
+- [ ] Slides by an outside AI: `addBlock`, several layout sets, an AI editing mask (the local ops file exists: `gladoffice slides apply --ops`) (2026-10-23)
 - [ ] AI: a sandboxed script tool, an intent step, generated pictures, real provider limits (2026-10-17) — spec: docs/spec/ai.md
 - [ ] `window.gladoffice` page API, after a security review (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
 - [ ] Annotate for AI: the PDF editor (2026-10-23)
@@ -642,17 +640,17 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Font width: kept content is estimated at normal width, PowerPoint drops axes, `fontVariation` has no UI (2026-10-22) — spec: docs/spec/editors.md
 - [ ] WebKit: user-uploaded `<pattern>` SVGs look blurry (2026-10-20)
 - [ ] Sheets: whole-sheet structural rewrites under the 64 MiB limit; saving comments and slicers (2026-10-17)
-- [ ] Slides: groups still rewritten as a whole, SmartArt (2026-10-14) — spec: docs/spec/pptx-mapping.md
+- [ ] Slides: a group is still rewritten whole in the edge cases listed in pptx-mapping.md (untouched members are kept since 776398ccbf); SmartArt edits only as a shape group (c5583dad91) (2026-10-14) — spec: docs/spec/pptx-mapping.md
 - [ ] Docs: Word opening re-encrypted files; altChunk loses colours (2026-10-14)
-- [ ] Templates: a shared search vocabulary, matching by section, responsive HTML (2026-10-17)
+- [ ] Templates: matching by section (the shared search vocabulary, dcdd903725, and responsive website HTML are done) (2026-10-17)
 - [ ] Mobile app: signing, licence notices, backup rules; wording that never mentions browser/CORS; slow writes of large files (2026-10-22) — spec: docs/spec/mobile.md
 - [ ] Mobile app: iOS (needs a Mac); method 2 over the local network (2026-10-17)
 - [ ] Verify the Firefox extension in the browser (2026-10-17)
-- [ ] Rewrite `docs/HANDOVER.md`: music, motion, template site, bridge (2026-10-25)
+- [ ] `docs/HANDOVER.md`: sections for music, motion, the template site and the bridge (today only a short summary in §1.1) (2026-10-25)
 - [ ] CLI/MCP: large files are slow: a 200,000-row CSV took 68 s through create_xlsx/sheet tools; measure where the time goes and speed it up (outside-agent evaluation, 2026-11-05) — spec: docs/spec/ai.md (Outside agents: CLI and MCP)
 - [ ] CLI/MCP: render Word and Excel files headless (offline), today `unsupported` outside the app (outside-agent evaluation, 2026-11-05) — spec: docs/spec/ai.md (Outside agents: CLI and MCP)
 - [ ] CLI/MCP: Chinese queries in `template_search` find weak hits; tune the catalogue search for Chinese (outside-agent evaluation, 2026-11-05) — spec: docs/spec/ai.md (Content first and template tools)
-- [ ] CLI/MCP: a table-cell edit op in docs_apply; check `findReplace` in table cells after the in-app fix (fix/ai agent 4) is merged (outside-agent evaluation, 2026-11-05) — spec: docs/spec/ai.md (Outside agents: CLI and MCP)
+- [ ] CLI/MCP: an op that sets a table cell's text in docs_apply, and a CLI test that `findReplace` reaches table cells (the in-app fix 8e07723388 is merged; the CLI uses the same code) (outside-agent evaluation, 2026-11-05) — spec: docs/spec/ai.md (Outside agents: CLI and MCP)
 - [ ] CLI/MCP: a downloader for the template and music libraries in the npm package; until then the MCP server hides their tools (2026-11-05) — spec: docs/spec/ai.md (Outside agents: CLI and MCP, Libraries)
 
 ### In progress
@@ -674,6 +672,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Done
 
+- [x] Group applause sounds a little unlike the real thing (2026-10-24) — closed 2026-11-13: the owner accepted the fitted-texture applause (26caba5f04; docs/spec/sound-effects.md)
+- [x] Run auto-animate again on Dot's relaid templates (2026-10-22) — superseded by the v3 runs: 2cbebb002f, e643ea1125, 4a0ed41e9b; new templates get it per batch (a5f026bbf4)
 - [x] Six missing styles: Plush, Liquid Chrome, Liquid Glass, Pop Art, Mid-century graphic and Masonry (owner, 2026-11-11) — done: c9babeef9d, 5b00e2351a, template search 3d82acdbf9; spec: docs/spec/stylepick.md
 - [x] The ten style pictures for the five new styles, a still and a scene each (2026-11-12) — done: fd6ced7c36 (packages/stylepick/stimuli/manifest.json)
 - [x] Video, a new kind on the artboard editor with an agent surface (owner, 2026-11-11) — done: docs/spec/video.md (timeline, audio, captions, clips, 3D clips, HyperFrames, AI ops, translations; three-browser E2E 2026-11-12); the AAC test and the Video samples are their own lines
