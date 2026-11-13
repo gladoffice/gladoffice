@@ -210,3 +210,35 @@ describe('3D model', () => {
     for (const m of after) expect((m as Material & { wireframe: boolean }).wireframe).toBe(true)
   })
 })
+
+describe('model file limits', () => {
+  test('a model past the node or triangle limit is refused before three.js reads it', async () => {
+    // an OBJ of 1,000,001 triangles (about 9 MB): three's OBJ reader took over 2 GB at 3 million
+    const obj = `v 0 0 0\nv 1 0 0\nv 0 1 0\n${'f 1 2 3\n'.repeat(1_000_001)}`
+    const started = process.cpuUsage()
+    await expect(loadModel(new TextEncoder().encode(obj), 'big.obj')).rejects.toThrow(ModelError)
+    // and quads count twice
+    const quads = `v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\n${'f 1 2 3 4\n'.repeat(500_001)}`
+    await expect(loadModel(new TextEncoder().encode(quads), 'quads.obj')).rejects.toThrow(
+      ModelError,
+    )
+    const used = process.cpuUsage(started)
+    expect((used.user + used.system) / 1000).toBeLessThan(10_000)
+    // a glTF of 200,000 nodes that all draw one mesh: past the scene's 10,000 nodes
+    const gltf = {
+      asset: { version: '2.0' },
+      scene: 0,
+      scenes: [{ nodes: Array.from({ length: 200_000 }, (_, i) => i) }],
+      nodes: Array.from({ length: 200_000 }, () => ({})),
+    }
+    await expect(
+      loadModel(new TextEncoder().encode(JSON.stringify(gltf)), 'many.gltf'),
+    ).rejects.toThrow(ModelError)
+    // a small OBJ still opens
+    const small = await loadModel(
+      new TextEncoder().encode('v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n'),
+      'a.obj',
+    )
+    expect(small.object.children.length).toBeGreaterThan(0)
+  }, 60_000)
+})

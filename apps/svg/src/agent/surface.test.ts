@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentContext, ToolExecution } from '@gladoffice/platform'
+import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface'
 import { describe, expect, it, vi } from 'vitest'
 import { boneWorldMatrices, partMatrix, poseAt } from '../bones/pose'
 import { createBlankProject } from '../model/factories'
 import { applyMatrix, getNodeWorldBBox } from '../model/geometry'
 import { Editor } from '../store/editor.svelte'
 import { createSvgAgentSurface, type SvgSurfaceOptions } from './surface'
+import { registerLocale } from '../i18n'
 
 function setup(options: Partial<SvgSurfaceOptions> = {}) {
   const editor = new Editor({ project: createBlankProject() })
@@ -30,6 +32,9 @@ describe('svg agent surface', () => {
     expect(context.ok).toBe(true)
     const manifest = (context as { value: AgentContext }).value.manifest
     expect(manifest.domain).toBe('svg')
+    // the editor prompt sends saving and exporting to the workspace tools
+    expect(manifest.systemPrompt).toContain(SAVE_THROUGH_WORKSPACE)
+    expect(manifest.systemPrompt).not.toContain('Never save, export')
     expect(manifest.tools.map((tool) => tool.name)).toEqual(['svg_read', 'svg_apply', 'guide'])
     expect(manifest.readTools).toEqual(['svg_read', 'guide'])
 
@@ -51,7 +56,8 @@ describe('svg agent surface', () => {
         },
       ],
     })
-    expect(result).toMatchObject({ mutated: true, summary: 'svg_apply' })
+    // the change list says what happened in the interface language, never the tool name
+    expect(result).toMatchObject({ mutated: true, summary: 'Edited the drawing (5 operations)' })
     expect(JSON.parse(result.output)).toMatchObject({
       applied: true,
       created: ['card', 'dot'],
@@ -97,6 +103,7 @@ describe('svg agent surface', () => {
       ],
     })
     expect(result.isError).toBe(true)
+    expect(result.summary).toBe('Drawing edit rejected')
     expect(JSON.parse(result.output)).toMatchObject({
       applied: false,
       failure: { index: 1, op: 'setStyle', reason: 'target_not_found' },
@@ -243,5 +250,25 @@ describe('svg agent surface', () => {
       selection: { layers: ['sun'] },
       playhead: 0,
     })
+  })
+
+  it('the change list names each step in the interface language, never by tool name', async () => {
+    const { editor, begin, call } = setup()
+    // a stand-in German dictionary, registered before the editor switches to it
+    registerLocale('de', {
+      'agent.edited': 'Zeichnung bearbeitet ({count})',
+      'agent.read': 'Zeichnung gelesen',
+      'agent.readGuide': 'Anleitung gelesen',
+    })
+    await editor.setLang('de')
+    await begin('s')
+    const steps = [
+      await call('s', 'svg_read', {}),
+      await call('s', 'guide', { topic: 'shapes' }),
+      await call('s', 'svg_apply', {
+        ops: [{ op: 'addRect', id: 'a', x: 0, y: 0, width: 1, height: 1 }],
+      }),
+    ].map((step) => step.summary)
+    expect(steps).toEqual(['Zeichnung gelesen', 'Anleitung gelesen', 'Zeichnung bearbeitet (1)'])
   })
 })

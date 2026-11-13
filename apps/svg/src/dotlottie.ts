@@ -5,7 +5,8 @@
  * and `images/<file>` in a ZIP. Loaded with `import()` on use; no Svelte, store or
  * artboard module. Only `artworkToDotLottie` parses (with the page's DOMParser).
  */
-import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
+import { strFromU8, strToU8, zipSync, type Zippable } from 'fflate'
+import { unzipCapped } from '@gladoffice/platform/unzip-capped'
 import { artworkProject } from './artwork'
 import { exportLottie } from './io/lottie-export'
 
@@ -77,7 +78,12 @@ export function artworkToDotLottie(svgText: string): Uint8Array | null {
  * first JSON under `animations/` or `a/`. Throws on a file that is not one.
  */
 export function dotLottieAnimation(bytes: Uint8Array): Record<string, unknown> {
-  const files = unzipSync(bytes)
+  // what the entries may declare (fflate allocates it): far past any real animation
+  const files = unzipCapped(bytes, {
+    entry: 64 * 1024 * 1024,
+    total: 256 * 1024 * 1024,
+    count: 1000,
+  })
   const folders = ['animations/', 'a/']
   let id: unknown
   try {

@@ -1,28 +1,47 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts" module>
+  import type { PictureFormat } from '@gladoffice/scene3d-core/render'
+
+  /** what the dialog shows when it opens again in the same session */
+  export interface RenderSettings {
+    preset?: string
+    width?: number
+    height?: number
+    format?: PictureFormat
+    transparent?: boolean
+    ground?: boolean
+  }
+</script>
+
 <script lang="ts">
+  import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import {
     MIN_SIZE,
     renderPicture,
     type Picture,
-    type PictureFormat,
     type RenderOptions,
     type RenderSource,
   } from '@gladoffice/scene3d-core/render'
   import type { RenderStrings } from './strings.en'
 
-  /** Size, format and background of a rendered picture (docs/spec/scene3d.md). */
+  /**
+   * Size, format and background of a rendered picture (docs/spec/scene3d.md). It opens with
+   * the session's last settings; Cancel works during a render and drops its picture.
+   */
   let {
     strings,
     source,
     onPicture,
     onClose,
     render = renderPicture,
+    settings = {},
   }: {
     strings: RenderStrings
     source: RenderSource | (() => RenderSource)
     onPicture: (bytes: Uint8Array, mimeType: string, extension: string) => void | Promise<void>
     onClose: () => void
     render?: ((source: RenderSource, options: RenderOptions) => Promise<Picture>) | undefined
+    settings?: RenderSettings
   } = $props()
 
   const PRESETS = [
@@ -37,13 +56,20 @@
     { id: 'webp', label: 'WebP' },
   ]
 
-  let preset = $state<string>('hd')
-  let width = $state(1920)
-  let height = $state(1080)
-  let format = $state<PictureFormat>('png')
-  let transparent = $state(false)
-  let ground = $state(false)
+  // svelte-ignore state_referenced_locally
+  const last = settings
+  let preset = $state<string>(last.preset ?? 'hd')
+  let width = $state(last.width ?? 1920)
+  let height = $state(last.height ?? 1080)
+  let format = $state<PictureFormat>(last.format ?? 'png')
+  let transparent = $state(last.transparent ?? false)
+  let ground = $state(last.ground ?? false)
+  $effect(() => {
+    Object.assign(last, { preset, width, height, format, transparent, ground })
+  })
   let busy = $state(false)
+  /** closed during the render: its picture is dropped */
+  let cancelled = false
   let failure = $state('')
   let dialog: HTMLDivElement | undefined = $state()
 
@@ -89,11 +115,19 @@
     return strings.renderFailed
   }
 
+  function cancel() {
+    cancelled = true
+    onClose()
+  }
+
   async function start() {
     if (busy) return
     busy = true
     failure = ''
     try {
+      // the busy state and the status line paint before the render blocks the page
+      await nextPaint()
+      if (cancelled) return
       const picture = await render(typeof source === 'function' ? source() : source, {
         width: Number(width),
         height: Number(height),
@@ -101,10 +135,11 @@
         background: transparent ? 'transparent' : 'scene',
         ground,
       })
+      if (cancelled) return
       await onPicture(picture.bytes, picture.mimeType, picture.extension)
       onClose()
     } catch (error) {
-      failure = reason(error)
+      if (!cancelled) failure = reason(error)
     } finally {
       busy = false
     }
@@ -118,11 +153,12 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="r3-title"
+    aria-busy={busy}
     tabindex="-1"
     onkeydown={(e) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
-        if (!busy) onClose()
+        cancel()
       }
     }}
   >
@@ -201,7 +237,8 @@
     {#if failure}
       <p class="r3-failure" role="alert">{failure}</p>
     {/if}
-    <div class="r3-actions" aria-live="polite">
+    <div class="r3-actions">
+      <p class="r3-status" role="status">{busy ? strings.renderWorking : ''}</p>
       <button
         type="button"
         class="r3-button r3-primary"
@@ -209,9 +246,7 @@
         onclick={start}
         data-testid="render-start">{busy ? strings.renderWorking : strings.renderStart}</button
       >
-      <button type="button" class="r3-button" disabled={busy} onclick={onClose}
-        >{strings.renderCancel}</button
-      >
+      <button type="button" class="r3-button" onclick={cancel}>{strings.renderCancel}</button>
     </div>
   </div>
 </div>
@@ -252,6 +287,8 @@
   }
   .r3-field select,
   .r3-field input {
+    box-sizing: border-box;
+    min-height: 28px;
     width: 180px;
     padding: 4px 6px;
     border: 1px solid var(--border);
@@ -272,6 +309,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    min-height: 28px;
     font-size: var(--text-sm);
   }
   .r3-failure {
@@ -279,13 +317,21 @@
     font-size: var(--text-sm);
     color: var(--danger);
   }
+  .r3-status {
+    flex: 1;
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
   .r3-actions {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
     gap: 8px;
     margin-top: 8px;
   }
   .r3-button {
+    min-height: 28px;
     padding: 4px 12px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);

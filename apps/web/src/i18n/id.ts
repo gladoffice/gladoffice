@@ -123,6 +123,8 @@ export default {
   saveFormatNoticeLossyPicture: 'Sebagian kualitas gambar hilang dalam format ini.',
   saveFormatNoticeLossySound: 'Sebagian kualitas audio hilang dalam format ini.',
   saveFormatNoticeLossyVideo: 'Sebagian kualitas gambar dan audio hilang dalam format ini.',
+  saveFormatNoticeLossyModel:
+    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
   saveFormat_docx: 'Dokumen Word (.docx)',
   saveFormat_docm: 'Dokumen Word Berkemampuan Makro (.docm)',
   saveFormat_dotx: 'Template Word (.dotx)',

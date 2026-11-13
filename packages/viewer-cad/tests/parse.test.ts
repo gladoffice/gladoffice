@@ -30,6 +30,57 @@ describe('parse', () => {
     expect(text.extent![2]).toBeGreaterThanOrEqual(84)
   })
 
+  it('aligned and fit text runs between its two points', async () => {
+    const text = (horizontal: number, x2: number, y2: number, height = 1) =>
+      [
+        [0, 'TEXT'],
+        [8, '0'],
+        [10, 0],
+        [20, 0],
+        [11, x2],
+        [21, y2],
+        [40, height],
+        [72, horizontal],
+        [1, 'ABCD'],
+      ] as Group[]
+    const drawing = await parseDxf(entities(text(3, 10, 0), text(5, 0, 8)))
+    const [aligned, fit] = drawing.labels
+    // Aligned: from the first point to the second, the height scaled to that length
+    expect(aligned).toMatchObject({ x: 0, y: 0, rotation: 0, align: 0, length: 10 })
+    expect(aligned!.height).toBeGreaterThan(2)
+    // Fit: the same span (here straight up), the height kept
+    expect(fit).toMatchObject({ x: 0, y: 0, align: 0, length: 8, height: 1 })
+    expect(fit!.rotation).toBeCloseTo(Math.PI / 2)
+    // the extent ends at the second point, not at the text's natural width
+    expect(drawing.extent![2]).toBeCloseTo(10)
+  })
+
+  it('centre, right and middle text sits at its second point', async () => {
+    const text = (horizontal: number, vertical = 0) =>
+      [
+        [0, 'TEXT'],
+        [8, '0'],
+        [10, 0],
+        [20, 0],
+        [11, 20],
+        [21, 5],
+        [40, 2],
+        [72, horizontal],
+        [73, vertical],
+        [1, 'Label'],
+      ] as Group[]
+    const drawing = await parseDxf(entities(text(1), text(2), text(4), text(0, 3)))
+    expect(drawing.labels.map(({ x, y, align }) => ({ x, y, align }))).toEqual([
+      { x: 20, y: 5, align: 1 },
+      { x: 20, y: 5, align: 2 },
+      // Middle: centred both ways, the baseline half a height below the point
+      { x: 20, y: 4, align: 1 },
+      // Top left: the baseline a height below the point
+      { x: 20, y: 3, align: 0 },
+    ])
+    expect(drawing.labels.every((label) => label.length === undefined)).toBe(true)
+  })
+
   it("the extent holds a wide (CJK) text's whole width", async () => {
     // a Chinese, Japanese or Korean character is about one em wide: height / 0.718
     const text = await parseDxf(
@@ -240,6 +291,27 @@ describe('parse', () => {
       // attached at its top left: the first baseline is one height below
       y: -2,
     })
+  })
+
+  it('caret codes in text are decoded, and only the documented ones', async () => {
+    // ^J line feed, ^I tab, ^M carriage return, "^ " a caret; other carets stay as written
+    expect(mtextLines('one^Jtwo^Ia^ b^M^Jthree^Mfour ^A^@')).toEqual([
+      'one',
+      'two\ta^b',
+      'three',
+      'four ^A^@',
+    ])
+    const drawing = await parseDxf(
+      entities([
+        [0, 'TEXT'],
+        [8, '0'],
+        [10, 0],
+        [20, 0],
+        [40, 1],
+        [1, 'up^Jdown 2^ 3'],
+      ]),
+    )
+    expect(drawing.labels[0]!.lines).toEqual(['up', 'down 2^3'])
   })
 
   it('text in a legacy code page is read', async () => {

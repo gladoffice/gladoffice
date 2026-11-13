@@ -656,4 +656,11 @@ export default {
   'shortcuts.duplicateDrag': 'Duplica la selezione e sposta le copie',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + trascina',
   'shortcuts.suspendSnap': 'Sposta senza aggancio',
+
+  // English until translated
+  'agent.edited': 'Edited the drawing ({count} operations)',
+  'agent.rejected': 'Drawing edit rejected',
+  'agent.unchanged': 'Nothing in the drawing changed',
+  'agent.read': 'Read the drawing',
+  'agent.readGuide': 'Read the guide',
 } satisfies Record<EnglishKey, string>

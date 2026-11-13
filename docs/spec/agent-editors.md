@@ -127,6 +127,8 @@ Acceptance:
   `every registered op is documented in guide ops and named in the apply_ops tool description`,
   `the PDF guide spells out what the compact tools leave out; inputs are still checked in full`,
   Sheets `executeWorkbookTool: guide`
+- `every op's guide fields are its own schema's` (Design and Slides, also with the video
+  ops registered; `packages/artboard/src/agent/guide-fields.test.ts`)
 - `the artboard manifest stays within its byte budget`, `the Docs manifest stays within
 its byte budget`, `the PDF manifest stays within its byte budget`, `the Sheets manifest
 stays within its byte budget`

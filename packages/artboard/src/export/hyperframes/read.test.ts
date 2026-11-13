@@ -449,3 +449,20 @@ describe('reading a HyperFrames composition', () => {
     expect(next.audio).toMatchObject([{ src: 'pop', start: 4500, duration: 1000 }])
   })
 })
+
+describe('composition zip limits', () => {
+  it('a composition zip whose entries declare more than the caps is refused before it is unpacked', async () => {
+    const { compositionFiles } = await import('./read')
+    const html = '<div data-composition-id="c" data-width="320" data-height="180"></div>'
+    const zip = zipSync({ 'index.html': strToU8(html), 'a.png': new Uint8Array(16) })
+    expect(compositionFiles(zip)?.html).toBe(html)
+    // every entry declaring 1 GB: fflate would allocate it from a small file
+    const lying = zip.slice()
+    const view = new DataView(lying.buffer)
+    for (let at = 0; at + 4 <= lying.length; at++) {
+      if (view.getUint32(at, true) === 0x04034b50) view.setUint32(at + 22, 1 << 30, true)
+      if (view.getUint32(at, true) === 0x02014b50) view.setUint32(at + 24, 1 << 30, true)
+    }
+    expect(() => compositionFiles(lying)).toThrow(/zip rejected/)
+  })
+})

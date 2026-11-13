@@ -645,4 +645,11 @@ export default {
   'shortcuts.duplicateDrag': 'Duplikovat výběr a přesunout kopie',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + tažení',
   'shortcuts.suspendSnap': 'Přesouvat bez přichytávání',
+
+  // English until translated
+  'agent.edited': 'Edited the drawing ({count} operations)',
+  'agent.rejected': 'Drawing edit rejected',
+  'agent.unchanged': 'Nothing in the drawing changed',
+  'agent.read': 'Read the drawing',
+  'agent.readGuide': 'Read the guide',
 } satisfies Record<EnglishKey, string>

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { OfficeFile } from '@gladoffice/platform'
+import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface'
 import { value, workbookFixture } from './shared-agent-fixture'
 const fixtures: ReturnType<typeof workbookFixture>[] = []
 const fixture = (full = true, extra: Parameters<typeof workbookFixture>[5] = {}) => {
@@ -160,7 +161,12 @@ describe('Sheets token budget', () => {
     expect(systemPrompt).toContain('Never write scratch, probe or helper cells')
     expect(systemPrompt).toContain('When a request is vague')
     expect(systemPrompt).toContain('Work on the active sheet')
-    expect(systemPrompt).toContain('Never save, export, download')
+    // the editor prompt sends saving and exporting to the workspace tools
+    expect(systemPrompt).toContain(SAVE_THROUGH_WORKSPACE)
+    expect(systemPrompt).not.toContain('Never save, export')
+    expect(systemPrompt).toContain(
+      'Only create_document, when listed, creates a new unsaved CSV document',
+    )
     expect(systemPrompt).not.toContain('temporary COUNTIFS helper cell')
   })
   it('the dock prompt asks for the destructive change before preparing it', async () => {

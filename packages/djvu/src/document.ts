@@ -80,7 +80,7 @@ export function openDjvu(bytes: Uint8Array, options: OpenOptions = {}): DjvuDocu
   const top = readIff(bytes)
   const components: Component[] = []
   const pages: Chunk[] = []
-  if (top.form === 'DJVU') pages.push(top)
+  if (top.form === 'DJVU' || top.form === 'PM44' || top.form === 'BM44') pages.push(top)
   else if (top.form === 'DJVM') {
     const dirm = top.children!.find((c) => c.id === 'DIRM')
     if (!dirm) throw new DjvuFormatError('DjVu document has no directory')
@@ -134,6 +134,7 @@ export function openDjvu(bytes: Uint8Array, options: OpenOptions = {}): DjvuDocu
     const cached = infoCache.get(index)
     if (cached) return cached
     const f = form(index)
+    if (f.form === 'PM44' || f.form === 'BM44') return iw44Info(index, f)
     const chunk = f.children!.find((c) => c.id === 'INFO')
     if (!chunk || chunk.end - chunk.start < 4)
       throw new DjvuPageError(index, 'The page has no INFO chunk')
@@ -157,6 +158,21 @@ export function openDjvu(bytes: Uint8Array, options: OpenOptions = {}): DjvuDocu
       dpi,
       rotation,
     }
+    infoCache.set(index, result)
+    return result
+  }
+
+  /** A standalone IW44 picture (FORM:PM44 or BM44): its size from the first chunk, 100 dpi. */
+  function iw44Info(index: number, f: Chunk): DjvuPageInfo {
+    const first = f.children!.find((c) => c.id === f.form)
+    const at = first?.start ?? 0
+    if (!first || first.end - at < 9 || bytes[at] !== 0)
+      throw new DjvuPageError(index, 'The picture has no IW44 header')
+    const width = (bytes[at + 4]! << 8) | bytes[at + 5]!
+    const height = (bytes[at + 6]! << 8) | bytes[at + 7]!
+    if (width === 0 || height === 0 || width * height > MAX_PAGE_PIXELS)
+      throw new DjvuPageError(index, 'The page size is not valid')
+    const result = { width, height, dpi: 100, rotation: 0 }
     infoCache.set(index, result)
     return result
   }
@@ -316,7 +332,9 @@ function compose(
 
   // Background: IW44 chunks in order, or a JPEG the caller decodes; white without one.
   let bg: Rgba | null = null
-  const bgChunks = f.children!.filter((c) => c.id === 'BG44')
+  // A standalone IW44 picture (FORM:PM44, BM44) is all background.
+  const bgId = f.form === 'PM44' || f.form === 'BM44' ? f.form : 'BG44'
+  const bgChunks = f.children!.filter((c) => c.id === bgId)
   if (bgChunks.length) {
     const dec = new Iw44Decoder()
     for (const c of bgChunks) dec.decodeChunk(b, c.start, c.end)
@@ -383,24 +401,24 @@ function sampleLayer(layer: Rgba, W: number, H: number, s: number, out: Uint8Arr
     cx1[x] = Math.min(lw - 1, x0 + 1) * 4
     cwx[x] = Math.round((fx - x0) * 256)
   }
+  // Each output row: the two layer rows blended once (exact integers), then each pixel
+  // blends two of those columns; the same sums as blending four pixels per pixel.
+  const blended = new Int32Array(lw * 4)
   for (let y = 0; y < oh; y++) {
     const fy = Math.min(lh - 1, Math.max(0, ((y + 0.5) * s - padOut + padLayer) / r - 0.5))
     const y0 = Math.floor(fy)
     const r0 = y0 * lw * 4
     const r1 = Math.min(lh - 1, y0 + 1) * lw * 4
     const wy = Math.round((fy - y0) * 256)
+    for (let i = 0; i < lw * 4; i++) blended[i] = src[r0 + i]! * (256 - wy) + src[r1 + i]! * wy
     let o = y * ow * 4
     for (let x = 0; x < ow; x++, o += 4) {
       const wx = cwx[x]!
-      const a = r0 + cx0[x]!
-      const b = r0 + cx1[x]!
-      const c = r1 + cx0[x]!
-      const d = r1 + cx1[x]!
-      for (let ch = 0; ch < 3; ch++) {
-        const top = src[a + ch]! * (256 - wx) + src[b + ch]! * wx
-        const bot = src[c + ch]! * (256 - wx) + src[d + ch]! * wx
-        out[o + ch] = (top * (256 - wy) + bot * wy + 32768) >> 16
-      }
+      const a = cx0[x]!
+      const b = cx1[x]!
+      out[o] = (blended[a]! * (256 - wx) + blended[b]! * wx + 32768) >> 16
+      out[o + 1] = (blended[a + 1]! * (256 - wx) + blended[b + 1]! * wx + 32768) >> 16
+      out[o + 2] = (blended[a + 2]! * (256 - wx) + blended[b + 2]! * wx + 32768) >> 16
     }
   }
 }

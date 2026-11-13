@@ -83,6 +83,8 @@
     openLibrary(c, { at: () => c.view?.groundCenter() ?? [0, 0, 0] })
   }
 
+  /** the Render image dialog's last settings, for this editor's session */
+  const renderSettings = {}
   /** Render image: the dialog over the editor, its picture exported through the shell */
   async function renderPicture(event: MouseEvent) {
     const target = (event.currentTarget as HTMLElement).closest<HTMLElement>('.s3-editor')
@@ -93,6 +95,7 @@
       target,
       strings: c.strings,
       source: () => c.renderSource(),
+      settings: renderSettings,
       onPicture: async (bytes, mimeType, extension) => {
         await c.exportPicture(bytes, mimeType, extension)
       },
@@ -229,11 +232,15 @@
     aria-pressed={Boolean(c.editMode)}
     onclick={() => void c.toggleEditMode()}><Icon icon={Box} size={16} /></button
   >
-  {#if c.canBoolean && !c.editMode}
-    <Menu label={c.t('boolean')} tip={c.t('booleanTip')} entries={booleanEntries}>
-      {#snippet button()}<Icon icon={Blend} size={16} /><span>{c.t('boolean')}</span>{/snippet}
-    </Menu>
-  {/if}
+  <!-- always in its place, so the buttons after it do not move; off until two shapes are selected -->
+  <Menu
+    label={c.t('boolean')}
+    tip={c.t('booleanTip')}
+    entries={booleanEntries}
+    disabled={!c.canBoolean || Boolean(c.editMode)}
+  >
+    {#snippet button()}<Icon icon={Blend} size={16} /><span>{c.t('boolean')}</span>{/snippet}
+  </Menu>
   <span class="s3-sep"></span>
   <div class="s3-group" role="group" aria-label={c.t('shading')}>
     {#each shadings as shading (shading.id)}
@@ -304,12 +311,20 @@
 </div>
 
 <style>
+  /* one row at every width: a narrow window scrolls it sideways instead of wrapping it to
+     four rows (its menus are fixed, so the scroll does not clip them) */
   .s3-toolbar {
+    flex: 1;
+    min-width: 0;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: 2px;
     padding: 2px 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .s3-toolbar > :global(*) {
+    flex: none;
   }
   .s3-group {
     display: flex;

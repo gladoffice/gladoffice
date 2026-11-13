@@ -118,6 +118,8 @@ export default {
   saveFormatNoticeLossyPicture: '此格式会损失部分图片质量。',
   saveFormatNoticeLossySound: '此格式会损失部分音频质量。',
   saveFormatNoticeLossyVideo: '此格式会损失部分画面和音频质量。',
+  saveFormatNoticeLossyModel:
+    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
   saveFormat_docx: 'Word文档(.docx)',
   saveFormat_docm: '启用宏的Word文档(.docm)',
   saveFormat_dotx: 'Word模板(.dotx)',

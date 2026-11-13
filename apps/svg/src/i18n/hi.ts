@@ -638,4 +638,11 @@ export default {
   'shortcuts.duplicateDrag': 'चयन का डुप्लिकेट बनाएँ और प्रतियाँ हिलाएँ',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + ड्रैग',
   'shortcuts.suspendSnap': 'स्नैप किए बिना हिलाएँ',
+
+  // English until translated
+  'agent.edited': 'Edited the drawing ({count} operations)',
+  'agent.rejected': 'Drawing edit rejected',
+  'agent.unchanged': 'Nothing in the drawing changed',
+  'agent.read': 'Read the drawing',
+  'agent.readGuide': 'Read the guide',
 } satisfies Record<EnglishKey, string>

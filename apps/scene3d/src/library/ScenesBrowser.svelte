@@ -300,6 +300,9 @@
     place-items: center;
     background: var(--color-bg-overlay);
     z-index: 20;
+    /* mounted before the editor exists, so nothing above sets the UI font */
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
   }
   .s3l-dialog {
     display: flex;

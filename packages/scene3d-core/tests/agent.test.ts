@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, test } from 'vitest'
+import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface'
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three'
 import { OP_USAGE, SceneDoc, type Recipe, type RecipeBuilder } from '../src/doc/index'
 import {
@@ -24,6 +25,7 @@ import {
   sceneOpsGuide,
   librarySearch,
   renderRequest,
+  SCENE_SYSTEM_PROMPT,
   sceneTools,
   type RecipeLoader,
 } from '../src/agent/index'
@@ -73,6 +75,17 @@ const value = <T>(reply: { ok: true; value: T } | { ok: false; message: string }
 }
 
 describe('scene guide', () => {
+  test('the prompt and the guide say where a primitive stands and which way the front faces', () => {
+    // a model placed spheres by their centres and put a face on the back (ai-eval, 2026-11-13)
+    for (const text of [SCENE_SYSTEM_PROMPT, sceneOpsGuide()]) {
+      expect(text).toContain("A primitive's position is the bottom centre of its shape")
+      expect(text).toContain('The front faces +Z')
+    }
+    // saving and exporting go through the workspace tools
+    expect(SCENE_SYSTEM_PROMPT).toContain(SAVE_THROUGH_WORKSPACE)
+    expect(SCENE_SYSTEM_PROMPT).not.toContain('Never save, export')
+  })
+
   test('the scene guide lists every operation of the catalog', async () => {
     const catalog = sceneOpCatalogBody()
     expect(catalog.ops.map((e) => e.op)).toEqual(SCENE_OP_NAMES)
@@ -139,6 +152,37 @@ describe('scene guide', () => {
 })
 
 describe('model3d_read', () => {
+  test("model3d_read gives each object's size and bottom corner and the scene's extent", async () => {
+    // asked how big a model is, a model said the scene gives no dimensions (ai-eval, 2026-11-13)
+    const doc = newDoc()
+    await doc.apply([
+      {
+        op: 'add',
+        id: 'box',
+        node: { kind: 'primitive', shape: 'box', params: { width: 2 }, position: [1, 0, -2] },
+      },
+      { op: 'add', id: 'g', node: { kind: 'group', position: [0, 1, 0] } },
+      { op: 'add', id: 'ball', parent: 'g', node: { kind: 'primitive', shape: 'sphere' } },
+      { op: 'add', id: 'sun', node: { kind: 'light', light: 'point' } },
+    ])
+    await applyOps(
+      doc,
+      [{ op: 'add', id: 't', node: { kind: 'recipe', recipe: 'table', position: [5, 0, 0] } }],
+      { recipes },
+    )
+    const read = readScene(doc)
+    const [box, group, sun, table] = read.tree
+    expect(box).toMatchObject({ size: [2, 1, 1], min: [0, 0, -2.5] })
+    expect(group!.children![0]).toMatchObject({ size: [1, 1, 1], min: [-0.5, 1, -0.5] })
+    expect(table).toMatchObject({ size: [1.2, 0.72, 1], min: [4.4, 0, -0.5] })
+    // groups, lights and cameras have no size of their own
+    expect(group).not.toHaveProperty('size')
+    expect(sun).not.toHaveProperty('size')
+    expect(read.extent).toEqual({ size: [6.1, 2, 3], min: [-0.5, 0, -2.5] })
+    // one node read: its own extent
+    expect(readScene(doc, { node: 'g' }).extent).toEqual({ size: [1, 1, 1], min: [-0.5, 1, -0.5] })
+  })
+
   test('model3d_read lists ids, kinds, transforms and parameters compactly', async () => {
     const doc = newDoc()
     await doc.apply([
@@ -174,6 +218,8 @@ describe('model3d_read', () => {
       shape: 'box',
       params: { width: 2, height: 1, depth: 1 },
       material: { color: '#ff0000', roughness: 0.5 },
+      size: expect.any(Array),
+      min: expect.any(Array),
     })
     // default transforms, visibility and empty children are left out
     expect(group).toEqual({
@@ -194,8 +240,8 @@ describe('model3d_read', () => {
     // one node and its children
     expect(readScene(doc, { node: 'g' }).tree.map((n) => n.id)).toEqual(['g'])
     expect(() => readScene(doc, { node: 'nope' })).toThrow('no node "nope"')
-    // compact: a few hundred characters for four nodes
-    expect(JSON.stringify(read).length).toBeLessThan(750)
+    // compact: a few hundred characters for four nodes (with sizes and the extent)
+    expect(JSON.stringify(read).length).toBeLessThan(900)
   })
 
   test('model3d_read summarises a scene past the node limit with a note', async () => {
@@ -415,6 +461,51 @@ describe('model3d_check', () => {
     ])
     expect(checkScene(doc).map((i) => i.code)).toEqual(['triangles'])
   })
+
+  test('model3d_check finds an object floating with nothing under it', async () => {
+    // a model placed primitives by their centres (ai-eval, 2026-11-13)
+    const doc = newDoc()
+    await doc.apply([
+      { op: 'add', node: { kind: 'primitive', shape: 'plane', params: { width: 20, depth: 20 } } },
+      { op: 'add', node: { kind: 'light', light: 'point' } },
+      { op: 'add', node: { kind: 'camera', camera: 'perspective' } },
+      { op: 'add', id: 'cube', node: { kind: 'primitive', shape: 'box' } },
+      {
+        op: 'add',
+        id: 'ball',
+        node: {
+          kind: 'primitive',
+          shape: 'sphere',
+          params: { radius: 0.35 },
+          position: [0, 1.35, 0],
+        },
+      },
+      {
+        op: 'add',
+        id: 'rolling',
+        node: {
+          kind: 'primitive',
+          shape: 'sphere',
+          params: { radius: 0.4 },
+          position: [4, 0.4, 0],
+        },
+      },
+    ])
+    const issues = checkScene(doc)
+    expect(issues.map((i) => [i.code, i.id])).toEqual([
+      ['floating', 'ball'],
+      ['floating', 'rolling'],
+    ])
+    expect(issues[0]).toMatchObject({ level: 'warning' })
+    expect(issues[0]!.message).toContain('0.35 m above what is under it (y = 1.00)')
+    expect(issues[1]!.message).toContain('0.40 m above what is under it (y = 0.00)')
+    // resting on top, or sunk a little into the one below, is not floating
+    await doc.apply([
+      { op: 'transform', id: 'ball', position: [0, 1, 0] },
+      { op: 'transform', id: 'rolling', position: [0, 0.8, 0] },
+    ])
+    expect(checkScene(doc)).toEqual([])
+  })
 })
 
 describe('scene agent surface', () => {
@@ -590,7 +681,20 @@ describe('the model library and pictures', () => {
       { library },
     )
     expect(result).toMatchObject({ applied: true, created: ['m'] })
-    expect(readScene(doc).tree[0]).toMatchObject({ id: 'm', kind: 'model', position: [2, 0, 0] })
+    expect(readScene(doc).tree[0]).toMatchObject({
+      id: 'm',
+      kind: 'model',
+      position: [2, 0, 0],
+      size: [1, 1, 1],
+      min: [1.5, 0, -0.5],
+    })
+    // a model's materials by slot: colour, metalness and roughness
+    const model = readScene(doc).tree[0]!
+    expect(Object.keys(model.materials!)).toEqual(model.slots)
+    expect(Object.values(model.materials!)[0]).toMatchObject({
+      color: expect.stringMatching(/^#[0-9a-f]{6}$/),
+      roughness: expect.any(Number),
+    })
     expect(readScene(doc).triangles).toBe(12)
     const unknown = await applyOps(doc, [{ op: 'add', node: { kind: 'model', library: 'nope' } }], {
       library,
