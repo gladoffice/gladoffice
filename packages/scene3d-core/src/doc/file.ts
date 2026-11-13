@@ -10,7 +10,7 @@ import { disposeObject } from '../io/dispose'
 import { loadModel, type LoadOptions } from '../io/load'
 import { writeGlb } from '../io/save'
 import type { SceneDoc } from './doc'
-import { toStandard } from './material'
+import { carryMaterials, toStandard } from './material'
 import { dataOf } from './nodes'
 import { SHAPES, primitiveDefaults, primitiveError, primitiveGeometry } from './primitives'
 import type { NodeData, Recipe, RecipeBuilder, SceneSettings } from './types'
@@ -34,6 +34,7 @@ export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
       shape: gd.shape,
       params: gd.params,
       recipe: gd.recipe,
+      materials: gd.materials,
       hidden: o.visible ? undefined : true,
       castShadow: gd.kind === 'light' && (o as Light).castShadow ? true : undefined,
     }
@@ -175,11 +176,32 @@ async function asRecipe(
     // a recipe this version cannot build stays the geometry the file has
     return false
   }
-  for (const child of [...o.children]) {
+  // the overridden slots keep the materials the file has (Material overrides)
+  const materials =
+    data.materials && typeof data.materials === 'object' ? data.materials : undefined
+  const saved = [...o.children]
+  carryMaterials(saved, built, Object.keys(materials ?? {}))
+  const kept = new Set<unknown>()
+  built.traverse((n) => {
+    const m = (n as Mesh).material
+    for (const one of m ? [m].flat() : []) kept.add(one)
+  })
+  for (const child of saved) {
     child.removeFromParent()
+    // the carried materials live on in the rebuild
+    child.traverse((n) => {
+      const mesh = n as Mesh
+      if (mesh.isMesh && [mesh.material].flat().some((m) => kept.has(m))) mesh.material = []
+    })
     disposeObject(child)
   }
   o.add(built)
-  o.userData.gd = { id: data.id ?? '', kind: 'recipe', recipe, params }
+  o.userData.gd = {
+    id: data.id ?? '',
+    kind: 'recipe',
+    recipe,
+    params,
+    ...(materials ? { materials } : {}),
+  }
   return true
 }

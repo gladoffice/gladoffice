@@ -30,6 +30,8 @@ export interface NodeData {
   params?: Record<string, number>
   /** recipe */
   recipe?: Recipe
+  /** a recipe's material overrides, by the recipe material's name (`material` op) */
+  materials?: Record<string, MaterialSpec>
   /** in the file only: the node was hidden (glTF has no visibility) */
   hidden?: boolean
   /** in the file only: a light casts shadows */
@@ -147,8 +149,10 @@ export interface SceneNode {
   recipe?: string
   /** a primitive's material */
   material?: MaterialSpec
-  /** a model's material names (the `slot`s of `material`) */
+  /** a model's or a recipe's material names (the `slot`s of `material`) */
   slots?: string[]
+  /** a recipe's material overrides, by slot */
+  materials?: Record<string, MaterialSpec>
   /** a model's clips (ids of `describeAnimation().clips`), when it has any */
   clips?: string[]
   light?: LightProps

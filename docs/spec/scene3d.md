@@ -179,8 +179,9 @@ and the types `SceneOp`, `SceneNode`, `NodeSpec`, `NodeData`, `NodeKind`,
 (`AnimationInfo`, `ClipInfo`, `AnimTrack`, `AnimKey`, `AnimProperty`, `KeyValue`, `Ease`,
 `AnimOp`). `SceneNode` is `{ id, kind, name, visible,
 position, rotation, scale, children }` plus, by kind, `shape` and `params` (with the
-defaults filled in) and `material` (primitive), `recipe` (the recipe's name) and `params`
-(recipe), `slots` (a model's material names), `light` (`{ light, color, intensity, range,
+defaults filled in) and `material` (primitive), `recipe` (the recipe's name), `params`,
+`slots` (the recipe's material names) and `materials` (its material overrides, when it
+has any) (recipe), `slots` (a model's material names), `light` (`{ light, color, intensity, range,
 angle, penumbra, castShadow }`) or `camera` (`{ camera, fov, size, near, far }`); only a
 group has `children` that are not empty. New ids are `n1`, `n2`, …; asset ids `a1`, `a2`, …. A recipe node
 is a group whose one child is the built object; a model node is the model's own object
@@ -429,6 +430,14 @@ floor ceil round sqrt pow sin cos tan atan2 clamp lerp` with the constant `pi`
   (`recipeParamDefaults(recipe)`). `validateRecipe(recipe, values?)` returns the problems
   (`{ path, message }[]`, empty when the recipe builds) without loading CSG, for the AI
   tool to check a recipe before applying it.
+- **Material overrides** (2026-11-13, for the sample scenes): a `material` op on a recipe
+  node recolours the slot named (a recipe material's name, as `slots` lists them), or
+  every slot, without touching the recipe: the recipe stays the gallery's own JSON, and
+  the node keeps the override (`materials: { <slot>: spec }`, merged op after op) beside
+  it. A rebuild (a `set` of its parameters, opening the file) gives the new meshes the
+  overridden slots' materials, so a recoloured table keeps its colour at any width. It is
+  one undo step like any op, and is saved in the node's `extras.gladoffice` (`materials`).
+  Test `a recipe node takes a material override that survives rebuilds, undo and a save`.
 - **CSG** uses `three-bvh-csg` with `three-mesh-bvh` (both MIT), imported only when a
   recipe has a `csg` part, so they are in nobody's first open. The result's T-junctions
   (vertices on a neighbour's edge) are split so it is a closed mesh.

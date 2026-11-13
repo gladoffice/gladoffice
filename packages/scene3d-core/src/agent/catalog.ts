@@ -174,7 +174,7 @@ const DEFS: Record<SceneOpName, OpDef> = {
   },
   material: {
     group: 'ops',
-    note: 'the material of a primitive; on a model, of the slot named (model3d_read lists slots) or of all',
+    note: 'the material of a primitive; on a model or a recipe, of the slot named (model3d_read lists slots) or of all; a recipe keeps it through set (its parameters) and keeps its recipe',
     properties: { id: id(), material: MATERIAL, slot: { type: 'string' } },
     required: ['id', 'material'],
     examples: ['{"op":"material","id":"n1","material":{"color":"#c92a2a","roughness":0.4}}'],
