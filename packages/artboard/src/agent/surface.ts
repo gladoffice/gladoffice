@@ -41,7 +41,7 @@ import { imageSlot, picturesShown } from '../utils/pictureSlots'
 import { sameAspect } from '../utils/lang'
 import { lowContrastTexts } from '../utils/recolor'
 import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../utils/take-template'
-import { templateMusicFor } from '../utils/template-sound'
+import { templateApplied, templateMusicFor } from '../utils/template-sound'
 import {
   contentDeck,
   decidedRoles,
@@ -1214,9 +1214,10 @@ export function createArtboardAgentSurface(
               takeTemplate(d as ArtboardDocument, template, store.untitledName),
             )
             edit(run.id, () => install(next))
+            const apply = { token: templateApplied(), base: store.doc }
             if (music.length)
               void import('../components/video/template-music').then((m) =>
-                m.addTemplateMusic(music),
+                m.addTemplateMusic(music, apply),
               )
             store.setPageIndex(0)
             sampleDoc = store.doc

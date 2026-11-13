@@ -120,7 +120,11 @@ theme tokens only; a pointer cursor on every control; no third-party request.
     `components/video/template-music.ts`), loaded only when the template has one, never
     in Design's or Slides' first open (2, Budgets); until it is ready the clip is not in the document, and when it cannot be
     rendered it stays out and the editor says "The music could not be added." The
-    rendered clip is added without an undo step (it is part of what the template made).
+    rendered clip joins the step that applied the template (2026-11-13): that state and
+    every state after it in the history take it, each clip once, so undoing the apply
+    takes it away too and an edit undone meanwhile keeps it; it is dropped when the apply
+    was undone before it arrived, or another template was applied since (a token from
+    `templateApplied`, `editor.amendFrom`); the document is then unsaved.
   - **Keeping content**, and a video that already has audio or captions: the document's
     own audio and captions stay; the template's are not added.
   - The in-app agent's `apply_template` (taking the template whole) and the CLI's
@@ -149,7 +153,11 @@ not in the frame`, `an element's entrance counts from its start`, `the other kin
 element times`, `a video template opens as a video document`, `a click step plays as an
 automatic step in a video`; `a video template brings its sound and captions to a new
 video`, `a template's library music is rendered when the template is used`, `element times
-survive using a template`, `taking a template keeps a video's own sound and captions`
+survive using a template`, `taking a template keeps a video's own sound and captions`,
+`joins the step that applied the template, and one undo takes both away`, `an edit undone
+before the music arrives keeps the music, and so does its redo`, `an apply undone before
+the music arrives gets none`, `a second template applied before the first one's music
+arrives keeps only its own` (`components/video/template-music.test.ts`)
 (`packages/artboard/src/utils/template-sound.test.ts`); `the agent's apply_template brings
 a video template's library music` (`agent/surface-templates.test.ts`); `the CLI renders a
 video template's library music into the file` (`packages/cli/tests/design-video.test.ts`).
