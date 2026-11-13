@@ -392,6 +392,8 @@ export function tileColour(src: string): string | null {
   const plte = chunks.find((c) => c.type === 'PLTE')?.data
   const trns = chunks.find((c) => c.type === 'tRNS')?.data
   if (!plte) return null
+  // a generator tile is small: anything else is not one (and never sizes a buffer)
+  if (!(size > 0 && height > 0 && size <= 4096 && height <= 4096)) return null
   let raw: Uint8Array
   try {
     const idat = chunks.filter((c) => c.type === 'IDAT').map((c) => c.data)
@@ -401,7 +403,8 @@ export function tileColour(src: string): string | null {
       all.set(d, at)
       at += d.length
     }
-    raw = unzlibSync(all)
+    // inflated into the tile's own size: data past it is never held (security review 2026-11-13)
+    raw = unzlibSync(all, { out: new Uint8Array(height * (Math.ceil(size / 2) + 1)) })
   } catch {
     return null
   }

@@ -834,7 +834,11 @@ schemeContrast(doc, scheme) → failures                          // body text b
   18.66 px from weight 700). A text or backdrop with alpha below 1 is blended over what lies
   under it; a translucent backdrop over a picture skips the text.
   A texture is part of its backdrop (owner decision, 2026-10-28): the page's or the shape's
-  texture tile counts as its mean colour (`tileColour`, the PNG's pixels averaged) laid over
+  texture tile counts as its mean colour (`tileColour`, the PNG's pixels averaged; a tile is
+  read only as a generator tile of at most 4,096 px a side, its pixel data inflated into
+  that size and never past it, since a .glad file can carry any PNG: security review
+  2026-11-13, acceptance `a tile whose picture data inflates far past its size is read
+  only up to its size`) laid over
   the colour under it at its opacity; a picture fill without a texture at least half opaque
   is a picture, and the text on it is skipped.
 - **The batch check** (`bun tools/engine/scheme-check.ts`): every website and mobile-app
