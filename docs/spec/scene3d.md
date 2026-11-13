@@ -1610,7 +1610,8 @@ stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpa
   | `Ctrl/⌘+D`, arrows     | nothing (no duplicating or nudging the object being edited) | duplicate, nudge  |
 
 - **Boolean in the editor:** with exactly two mesh nodes selected (and not in edit mode)
-  the toolbar shows **Boolean** (the `blend` icon), a menu of Union, Subtract the second
+  the toolbar's **Boolean** (the `blend` icon; always in its place, off with its tip
+  otherwise, so the buttons after it never move) opens a menu of Union, Subtract the second
   from the first, and Intersect: one `boolean` operation, the first selected node keeps
   the result and stays selected. The outliner's context menu lists the same three under
   a Boolean heading.

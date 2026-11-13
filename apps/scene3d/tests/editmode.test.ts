@@ -263,8 +263,11 @@ describe('edit mode', () => {
       ['b', [0.5, 0.25, 0]],
     ])
     click('a')
-    expect(button('Boolean')).toBeUndefined()
+    // Boolean keeps its place in the toolbar, off until two shapes are selected
+    expect(button('Boolean')!.disabled).toBe(true)
+    expect(button('Boolean')!.title).toContain('two selected objects')
     click('b', null, true)
+    expect(button('Boolean')!.disabled).toBe(false)
     button('Boolean')!.click()
     flushSync()
     const item = [...host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(

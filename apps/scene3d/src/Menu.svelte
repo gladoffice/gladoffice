@@ -25,6 +25,7 @@
     onOpen,
     button,
     at = null,
+    disabled = false,
     onClose,
   }: {
     label: string
@@ -35,6 +36,8 @@
     /** the trigger's face; without it the menu shows at `at` with no trigger */
     button?: Snippet
     at?: { x: number; y: number } | null
+    /** the trigger is off (it keeps its place and its tip) */
+    disabled?: boolean
     onClose?: () => void
   } = $props()
 
@@ -108,6 +111,7 @@
       aria-expanded={open}
       aria-label={label}
       title={tip ?? label}
+      {disabled}
       onclick={() => (open ? close() : void show())}
     >
       {@render button()}

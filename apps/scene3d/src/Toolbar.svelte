@@ -232,11 +232,15 @@
     aria-pressed={Boolean(c.editMode)}
     onclick={() => void c.toggleEditMode()}><Icon icon={Box} size={16} /></button
   >
-  {#if c.canBoolean && !c.editMode}
-    <Menu label={c.t('boolean')} tip={c.t('booleanTip')} entries={booleanEntries}>
-      {#snippet button()}<Icon icon={Blend} size={16} /><span>{c.t('boolean')}</span>{/snippet}
-    </Menu>
-  {/if}
+  <!-- always in its place, so the buttons after it do not move; off until two shapes are selected -->
+  <Menu
+    label={c.t('boolean')}
+    tip={c.t('booleanTip')}
+    entries={booleanEntries}
+    disabled={!c.canBoolean || Boolean(c.editMode)}
+  >
+    {#snippet button()}<Icon icon={Blend} size={16} /><span>{c.t('boolean')}</span>{/snippet}
+  </Menu>
   <span class="s3-sep"></span>
   <div class="s3-group" role="group" aria-label={c.t('shading')}>
     {#each shadings as shading (shading.id)}
