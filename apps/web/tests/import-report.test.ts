@@ -32,6 +32,8 @@ describe('the strip above an opened .pptx', () => {
       }),
     ).toEqual({
       headline: { key: 'importImported' },
+      label: { key: 'importStripLabel' },
+      listKey: 'importSlideList',
       details: [
         { key: 'importText', slides: [1, 3] },
         { key: 'importPictures', slides: [1] },
@@ -67,9 +69,34 @@ describe('the strip above an opened .pptx', () => {
     )
   })
 
+  it('the region label names the product a converted file came from', () => {
+    const item = { code: 'text.bullet', severity: 'approx', slide: 0, count: 1 } as const
+    expect(importStrip({ compat: [], items: [item] })?.label).toEqual({ key: 'importStripLabel' })
+    expect(en.importStripLabel).toBe('About this PowerPoint file')
+    expect(importStrip({ compat: [], items: [item], source: 'Publisher' })?.label).toEqual({
+      key: 'importStripLabelFrom',
+      values: { format: 'Publisher' },
+    })
+    expect(en.importStripLabelFrom).toBe('About this {format} file')
+  })
+
+  it('a design lists pages, a deck slides, whatever the source', () => {
+    const item = { code: 'text.bullet', severity: 'approx', slide: 0, count: 1 } as const
+    expect(importStrip({ compat: [], items: [item], source: 'Keynote' })?.listKey).toBe(
+      'importSlideList',
+    )
+    expect(importStrip({ compat: [], items: [item] }, 'design')?.listKey).toBe('importPageList')
+    expect(importStrip({ compat: [], items: [item], source: 'Visio' }, 'design')?.listKey).toBe(
+      'importPageList',
+    )
+    expect(en.importPageList).toBe('Pages {list}')
+  })
+
   it('names the fonts shown in a similar font', () => {
     expect(importStrip({ compat: [], items: [], fonts: ['Aptos', 'Segoe UI'] })).toEqual({
       headline: { key: 'importImported' },
+      label: { key: 'importStripLabel' },
+      listKey: 'importSlideList',
       details: [],
       fonts: ['Aptos', 'Segoe UI'],
     })

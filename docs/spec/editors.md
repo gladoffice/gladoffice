@@ -1387,12 +1387,17 @@ an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
     Slides), "Imported from Visio." (a `.vsdx` or `.vsd`) and "Imported from Publisher."
     (a `.pub`), the last two above the new design in Design ([viewers.md](viewers.md),
     More formats), each followed by the same second sentence; the product name is not
-    translated. A `.ppt` or `.odp` keeps the PowerPoint wording. Acceptance: `Office fonts
+    translated. The strip's accessible name names it too ("About this Visio file"; "About
+    this PowerPoint file" otherwise). Above a design, Details give page numbers ("Pages 1
+    and 3"), above a deck slide numbers whatever the source. A `.ppt` or `.odp` keeps the
+    PowerPoint wording. Acceptance: `Office fonts
 draw in metric-compatible faces; fonts the app lacks are named`
     (e2e/web/slides-import.spec.ts), `the strip names the product a converted file came
 from` (`apps/web/tests/import-report.test.ts`), `a Keynote, Visio or Publisher import
-reports the product it came from` (`packages/artboard/src/mount.test.ts`), `a design
-converted from Visio sends its import report to the shell`
+reports the product it came from` (`packages/artboard/src/mount.test.ts`), `the region label
+names the product a converted file came from`, `a design lists pages, a deck slides,
+whatever the source` (`apps/web/tests/import-report.test.ts`), `a design converted from
+Visio sends its import report to the shell`
     (`apps/web/tests/editor-runtime-import-report.test.ts`).
   - Opening a deck requests nothing from another origin (checked 2026-10-15 on the dev
     server, without the app's headers): linked pictures (`r:link`, or `r:embed` on an
