@@ -805,8 +805,9 @@ class Reader {
     }
     for (const shape of this.shapes) forEachPoint(shape.path, add)
     for (const label of this.labels) {
-      // a capital's advance in Helvetica is about 0.65 em, and the em is the height / 0.718
-      const width = Math.max(...label.lines.map((line) => line.length)) * label.height * 0.95
+      // a capital's advance in Helvetica is about 0.65 em, and the em is the height / 0.718;
+      // a wide (CJK, full-width) character is about one em
+      const width = Math.max(...label.lines.map(advances)) * label.height
       const cos = Math.cos(label.rotation)
       const sin = Math.sin(label.rotation)
       const start = -width * (label.align / 2)
@@ -859,6 +860,16 @@ function polyline(path: PathBuilder, vertices: [number, number, number][], close
 }
 
 /** every point of a path, control points included */
+/** a line's width in text heights: wide characters one em, others a capital's advance */
+const advances = (line: string): number => {
+  let width = 0
+  for (const char of line) width += WIDE.test(char) ? 1 / 0.718 : 0.95
+  return width
+}
+/** East Asian wide and full-width characters: CJK, kana, hangul, full-width forms */
+const WIDE =
+  /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6\u{20000}-\u{3fffd}]/u
+
 export function forEachPoint(path: number[], visit: (x: number, y: number) => void): void {
   for (let i = 0; i < path.length;) {
     const op = path[i++]!

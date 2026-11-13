@@ -30,6 +30,20 @@ describe('parse', () => {
     expect(text.extent![2]).toBeGreaterThanOrEqual(84)
   })
 
+  it("the extent holds a wide (CJK) text's whole width", async () => {
+    // a Chinese, Japanese or Korean character is about one em wide: height / 0.718
+    const text = await parseDxf(
+      entities([
+        [0, 'TEXT'],
+        [10, 0],
+        [20, 10],
+        [40, 10],
+        [1, '中文測試'],
+      ]),
+    )
+    expect(text.extent![2]).toBeGreaterThanOrEqual((4 * 10) / 0.718)
+  })
+
   it('group codes and values pair up in ASCII and binary files', async () => {
     const groups = dxfGroups({
       layers: [
