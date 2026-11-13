@@ -1,40 +1,21 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// The GladOffice line under every hero, and on an app page the four promises under it
-// (docs/spec/knowledge-site.md, Rules › The GladOffice line).
+// The GladOffice line under every hero: one site-wide string that states the suite's
+// promises (docs/spec/knowledge-site.md, Rules › The GladOffice line).
 import type { KnowledgeLang } from '../lib/content'
 import { renderText } from '../lib/text'
 import { knowledgeStrings } from '../i18n/strings'
 
 interface Props {
   lang: KnowledgeLang
-  promises?: boolean
 }
-const { lang, promises = false } = Astro.props
+const { lang } = Astro.props
 const s = knowledgeStrings(lang)
 const MARK =
   '<svg class="mark" viewBox="12 12 96 96" aria-hidden="true"><circle class="ring" cx="60" cy="60" r="38" fill="none" stroke-width="16"/><path class="smile" d="M44 64 Q60 80 76 64" fill="none" stroke-width="9" stroke-linecap="round"/></svg>'
 const line = renderText(s.gladLine, { page: () => undefined })
-const list = [
-  [s.promiseOffline, s.promiseOfflineText],
-  [s.promiseDevice, s.promiseDeviceText],
-  [s.promiseAccount, s.promiseAccountText],
-  [s.promiseFree, s.promiseFreeText],
-]
 ---
 
 <aside class="glad" aria-label={s.aboutGladOffice}>
   <p class="glad-line"><Fragment set:html={MARK} /><span set:html={line} /></p>
-  {
-    promises && (
-      <ul class="promise">
-        {list.map(([b, t]) => (
-          <li>
-            <b>{b}</b>
-            <span>{t}</span>
-          </li>
-        ))}
-      </ul>
-    )
-  }
 </aside>

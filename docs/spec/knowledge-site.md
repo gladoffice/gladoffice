@@ -41,8 +41,11 @@ visual reference; this spec is what the built site must do.
   conversion the app cannot do today has no page.
 - **The GladOffice line** is on every page, under the hero: "GladOffice is a free office suite
   that runs in your browser. No account, no tracking, and AI only if you add your own key."
-  App pages add the four promises: works offline, your files stay on your device, no account,
-  free and open source.
+  It is one site-wide string (`gladLine`), the only place the suite's promises are stated; an
+  app page has no separate promise badges and no privacy section of its own (owner,
+  2026-11-13). A privacy fact that holds only for one app (Code & Text's previews run no
+  scripts and load nothing from other sites) is one plain item in that app's `features`. The
+  merged wording of the line is being confirmed with the owner.
 - **No third-party requests.** Fonts, scripts, styles and pictures come from our own origins,
   like the styles site. Links to other sites open in a new tab with
   `rel="noopener noreferrer"`.
@@ -95,7 +98,7 @@ apps/styles-site/src/knowledge/content/<lang>/pages.json       hub and the three
 A page exists when its English file exists. Pages written ahead of the feature they describe wait in
 `apps/styles-site/src/knowledge/content-held/` (same layout); the build and the tests never read
 that folder, and a page moves to `content/` when its feature is merged. The shared words of the templates (section
-headings, the GladOffice line, the promises) are the site's own strings,
+headings, the GladOffice line) are the site's own strings,
 `src/knowledge/i18n/<lang>.ts`, English the source.
 
 ### Text
@@ -166,7 +169,6 @@ interface AppPage extends Meta {
   sections?: Section[]
   /** conversions planned but not built; the built ones are listed from the conversion pages */
   comingConversions?: Fact[]
-  privacy: { h2: string; text: T; src: string[] }
   /** 2–4, or left out (Questions) */
   faq?: Faq[]
   /** 3–6 page ids */
@@ -249,7 +251,7 @@ The site says everything else once, in its own place.
    its own pair. An answer never sends the reader to another conversion page as its point.
 2. **No question about the suite's promises.** Offline use, uploads, privacy, accounts, price,
    open source and the like hold for all of GladOffice and are stated under the hero (the
-   GladOffice line and the four promises). They are never asked on any page, and there are no
+   GladOffice line). They are never asked on any page, and there are no
    shared answers.
 3. **No question repeats the page itself.** Not the hero (the lead, the "Open" button), the "At
    a glance" box, the facts box, the steps, or the generated lists: "Which files can Code &
@@ -278,9 +280,9 @@ take the daily palette.
 
 - **App** (`apps-pdf.html`, `apps-ebook.html`): breadcrumb; hero (h1, lead, "Open <App>"
   button, fan of three to five format icons around the app tile; "At a glance" box with the generated
-  Opens and Saves rows and the page's own rows); the GladOffice line and the four promises;
+  Opens and Saves rows and the page's own rows); the GladOffice line;
   features grid; free sections; conversions (generated: every conversion page whose `app` is
-  this app, as icon pairs; then the coming ones as text); privacy block; questions (left out
+  this app, as icon pairs; then the coming ones as text); questions (left out
   when the page has none, Questions); related; end
   call with the button.
 - **Format** (`formats-epub.html`): breadcrumb; hero (icon pile, h1 the extension in capitals

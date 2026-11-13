@@ -115,7 +115,7 @@ const category =
       </aside>
     </div>
   </div>
-  <GladLine lang={lang} promises />
+  <GladLine lang={lang} />
 
   <section aria-labelledby="do-h" class="sec">
     <h2 id="do-h">{s.features}</h2>
@@ -153,16 +153,6 @@ const category =
       </section>
     )
   }
-
-  <section aria-labelledby="priv-h" class="sec sec-privacy">
-    <div class="privacy">
-      <span class="lock" set:html={glyphUse('lock-keyhole', 30)} />
-      <div>
-        <h2 id="priv-h">{data.privacy.h2}</h2>
-        <p set:html={html(data.privacy.text, lang, from)} />
-      </div>
-    </div>
-  </section>
 
   {faq.length > 0 && <Faq heading={s.questions} items={faq} />}
   <Related

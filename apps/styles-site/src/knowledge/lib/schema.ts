@@ -42,7 +42,6 @@ export interface AppPage extends Meta {
   sections?: Section[]
   /** conversions planned but not built; the built ones are listed from the conversion pages */
   comingConversions?: Fact[]
-  privacy: { h2: string; text: T; src: string[] }
   /** 2–4, or left out */
   faq?: Faq[]
   /** 3–6 page ids */
@@ -258,7 +257,6 @@ function validator(ctx: Ctx) {
       ),
       'sections?': list(section),
       'comingConversions?': list(fact),
-      privacy: obj({ h2: plain, text, src }),
       'faq?': faq,
       related: list(pageId),
     }),

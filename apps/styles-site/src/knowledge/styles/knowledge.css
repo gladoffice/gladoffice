@@ -447,7 +447,7 @@ main .chips a:hover {
   border-color: var(--ink);
 }
 
-/* GladOffice in one line; on an app page its four promises under it */
+/* GladOffice in one line, the suite's promises in it */
 .glad {
   border-top: 1px solid var(--line);
   padding: 48px 0;
@@ -477,25 +477,6 @@ main .chips a:hover {
 }
 .mark .smile {
   stroke: var(--brand-smile);
-}
-.promise {
-  list-style: none;
-  margin: 32px 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px 32px;
-}
-.promise li {
-  font-size: 15px;
-  color: var(--muted);
-}
-.promise b {
-  display: block;
-  color: var(--ink);
-  font-size: 17px;
-  line-height: 1.3;
-  margin-bottom: 4px;
 }
 
 /* --- sections ------------------------------------------------------------------------ */
@@ -1030,8 +1011,7 @@ main .endcta .btn:hover {
   .hero {
     grid-template-columns: minmax(0, 1fr);
   }
-  .grid3,
-  .promise {
+  .grid3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .sec-split {
@@ -1056,8 +1036,7 @@ main .endcta .btn:hover {
     width: 100%;
   }
   .grid2,
-  .grid3,
-  .promise {
+  .grid3 {
     grid-template-columns: minmax(0, 1fr);
   }
   .grid2 > p {
