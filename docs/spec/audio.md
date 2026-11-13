@@ -85,7 +85,9 @@ on import.
 - The File row (File menu: Open, Save, Save As; Quick access: Save, Undo, Redo), then a
   toolbar, the tracks with their waveforms (peaks drawn on a canvas, zoom and scroll, a
   time ruler), and a transport (play, pause, stop, loop the selection, the time). A file
-  opens with the whole sound fitting the width; an empty document shows ten seconds.
+  opens with the whole sound fitting the width; an empty document shows ten seconds; Zoom
+  out stops there. Times read "1:05.250", and "1:00:00.000" from an hour on; the ruler
+  writes "0:00.5", "0:02", "1:00:00".
 - **Selection**: drag on a track to select a time range; click to place the cursor (while
   playing, playing goes on from there); Shift extends; Ctrl/⌘A selects all. Loop turned
   on or off while playing is heard at once.
@@ -271,6 +273,8 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `a click on the waveform while playing plays from there`
 - `Loop turned on or off while playing takes effect at once`
 - `Split is enabled only inside the sound and marks where the clips meet`
+- `time and ruler labels pad the seconds and count hours`
+- `zooming out stops where the whole sound fits`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

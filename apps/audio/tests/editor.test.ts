@@ -7,7 +7,7 @@ import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { decodeFlac } from '@gladoffice/audio-core/flac-decode'
 import { mountEditor } from '../src/index'
 import { decodeAudio } from '../src/decode'
-import { clipEdges } from '../src/view'
+import { clipEdges, clock, fitZoom, rulerLabel } from '../src/view'
 import type { Track } from '@gladoffice/audio-core'
 
 // the WebCodecs Opus encoder is the browser's: a stand-in Ogg stream
@@ -674,5 +674,26 @@ describe('audio editor usability', () => {
       clipEdges({ clips } as unknown as Track, 100, 2, 1000)
     // the first clip's start and those outside the view are not drawn
     expect(edges([{ at: 100 }, { at: 600 }, { at: 3000 }])).toEqual([250])
+  })
+
+  it('time and ruler labels pad the seconds and count hours', () => {
+    expect(clock(0)).toBe('0:00.000')
+    expect(clock(61.5)).toBe('1:01.500')
+    expect(clock(59.9999)).toBe('1:00.000')
+    expect(clock(3600)).toBe('1:00:00.000')
+    expect(clock(5400.25)).toBe('1:30:00.250')
+    expect(rulerLabel(0.5)).toBe('0:00.5')
+    expect(rulerLabel(2)).toBe('0:02')
+    expect(rulerLabel(90.05)).toBe('1:30.05')
+    expect(rulerLabel(3600)).toBe('1:00:00')
+    expect(rulerLabel(3661.5)).toBe('1:01:01.5')
+  })
+
+  it('zooming out stops where the whole sound fits', () => {
+    // 10 s at 8 kHz in 800 px: 100 frames a pixel; an empty document shows ten seconds
+    expect(fitZoom(80_000, 8000, 800)).toBe(100)
+    expect(fitZoom(0, 8000, 800)).toBe(100)
+    expect(fitZoom(100, 8000, 800)).toBe(1)
+    expect(fitZoom(80_000, 8000, 0)).toBe(80_000)
   })
 })

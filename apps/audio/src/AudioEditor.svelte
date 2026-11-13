@@ -10,6 +10,7 @@
   import EffectDialog from './EffectDialog.svelte'
   import { EFFECTS, type Effect } from './effects'
   import Track from './Track.svelte'
+  import { clock, fitZoom, rulerLabel } from './view'
 
   /** The Audio editor (docs/spec/audio.md, Editor): File row, toolbar, tracks, transport. */
   let {
@@ -51,7 +52,7 @@
   $effect(() => {
     if (fitted || !width) return
     fitted = true
-    c.zoom = Math.max(1, Math.ceil((length || c.rate * 10) / width))
+    c.zoom = fitZoom(length, c.rate, width)
   })
 
   $effect(() => {
@@ -64,13 +65,6 @@
     if (c.playing && width && (c.playhead < c.scroll || c.playhead > c.scroll + width * c.zoom))
       c.scroll = Math.max(0, c.playhead - (width * c.zoom) / 10)
   })
-
-  function clock(frame: number): string {
-    const seconds = frame / c.rate
-    const m = Math.floor(seconds / 60)
-    const s = seconds - m * 60
-    return `${m}:${s.toFixed(3).padStart(6, '0')}`
-  }
 
   /** the ruler's ticks: the smallest step at least 80 px apart */
   $effect(() => {
@@ -87,21 +81,20 @@
     const style = getComputedStyle(ruler)
     ctx.fillStyle = style.getPropertyValue('--au-tick').trim()
     ctx.font = `11px ${style.fontFamily}`
-    const steps = [0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600]
-    const step = steps.find((s) => (s * c.rate) / zoom >= 80) ?? 600
+    const steps = [0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600]
+    const step = steps.find((s) => (s * c.rate) / zoom >= 80) ?? 3600
     const first = Math.floor(scroll / c.rate / step) * step
     for (let time = first; (time * c.rate - scroll) / zoom < width; time += step) {
       const x = Math.round((time * c.rate - scroll) / zoom)
       ctx.fillRect(x, 12, 1, 12)
-      const seconds = Math.round(time * 1000) / 1000
-      const label = `${Math.floor(seconds / 60)}:${String(+(seconds % 60).toFixed(3)).padStart(2, '0')}`
-      ctx.fillText(label, x + 3, 10)
+      ctx.fillText(rulerLabel(time), x + 3, 10)
     }
   })
 
   function zoomBy(factor: number, around = c.selection.start) {
     const x = (around - c.scroll) / c.zoom
-    c.zoom = Math.max(1 / 16, Math.min(c.zoom * factor, Math.max(1, span / Math.max(1, width))))
+    // out no further than the whole sound fitting the width
+    c.zoom = Math.max(1 / 16, Math.min(c.zoom * factor, fitZoom(length, c.rate, width)))
     c.scroll = Math.max(0, around - x * c.zoom)
   }
 
@@ -355,7 +348,7 @@
       aria-pressed={c.loop}
       onclick={() => c.toggleLoop()}><Icon icon={Repeat} size={16} /></button
     >
-    <output class="au-time" aria-label={t('time')}>{clock(c.playhead)}</output>
+    <output class="au-time" aria-label={t('time')}>{clock(c.playhead / c.rate)}</output>
   </div>
   {#if dialog}
     <EffectDialog controller={c} effect={dialog} onClose={() => void backToEffects()} />
