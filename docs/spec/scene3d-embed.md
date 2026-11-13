@@ -139,8 +139,10 @@ fov) / 2) · 1.1`, the field of view 45°. **Reset view** is `threeQuarter`.
 ## Files
 
 - **`.glad`** (schema 3): `model3d` is an element type. A file whose 3D model has no GLB
-  data URL as `src` or no camera of finite numbers does not open (as a clip that plays from
-  outside the file); the camera is clamped into its ranges; `bounds` that are not a finite
+  data URL as `src`, whose GLB names a buffer or picture by an address instead of a `data:`
+  URL (three.js would fetch it wherever the model shows, an exported website included;
+  security review 2026-11-13), or no camera of finite numbers does not open (as a clip that
+  plays from outside the file); the camera is clamped into its ranges; `bounds` that are not a finite
   centre and a positive radius become `{ [0, 0, 0], 1 }`; a `poster` that is not a PNG, JPEG
   or WebP data URL, a `matrix` that is not 16 finite numbers and a `pptx` that is not a plain
   object are dropped; a `turn` that is not a finite number or is 0 is dropped, one past
@@ -272,6 +274,7 @@ Unit (`packages/artboard/src/model3d/*.test.ts`):
 - `a 3D model saves to .glad and opens with its model, camera, bounds and poster`
 - `a 3D clip's turn is saved in .glad, cut to ±360, and dropped when it is 0 or not a number`
 - `the .glad reader refuses a 3D model whose src is not a GLB and cleans its other fields`
+- `a 3D model from someone else’s document whose GLB names a picture, buffer or relative file outside the file is refused`; `… on an exported website adds no script, handler or markup from its name` (`packages/artboard/src/model3d/site/untrusted.test.ts`)
 - `Model3dBody shows the poster, and a stand-in without one`
 - `the model3d modules are imported only on use` (no static import of three.js, core,
   `draw.ts`, `live.ts`, `insert.ts` or `linked.ts` from the editor's eager modules)

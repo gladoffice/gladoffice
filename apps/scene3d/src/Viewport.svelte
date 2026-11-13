@@ -7,13 +7,15 @@
   /**
    * The viewport (docs/spec/scene3d.md, The editor › Viewport): `SceneView`'s canvas. A click
    * picks (Shift adds), a click on nothing clears the selection; a model file dropped on it
-   * joins the scene.
+   * joins the scene. A press on it closes an open drawer (the narrow layout). While the
+   * browser has taken the WebGL context away, it says so until the context is back.
    */
   let { controller }: { controller: SceneController } = $props()
   const c = $derived(controller)
 
   let host = $state<HTMLDivElement>()
   let failed = $state('')
+  let lost = $state(false)
   let dropping = $state(false)
 
   // one view per editor: it depends on the host and the controller only
@@ -31,7 +33,17 @@
       }
       view.attach(element)
       controller.attachView(view)
+      const canvas = view.canvas
+      const onLost = () => (lost = true)
+      const onRestored = () => {
+        lost = false
+        view.render()
+      }
+      canvas.addEventListener('webglcontextlost', onLost)
+      canvas.addEventListener('webglcontextrestored', onRestored)
       return () => {
+        canvas.removeEventListener('webglcontextlost', onLost)
+        canvas.removeEventListener('webglcontextrestored', onRestored)
         controller.attachView(null)
         view.dispose()
       }
@@ -47,7 +59,9 @@
   /** a press and release in about the same place is a click, not an orbit */
   let down: { x: number; y: number } | null = null
   function pointerdown(event: PointerEvent) {
-    if (event.button === 0 && onView(event)) down = { x: event.clientX, y: event.clientY }
+    if (!onView(event)) return
+    c.drawer = null
+    if (event.button === 0) down = { x: event.clientX, y: event.clientY }
   }
   function pointerup(event: PointerEvent) {
     const start = down
@@ -112,6 +126,8 @@
   {/if}
   {#if failed}
     <p class="s3-failed" role="alert">{c.t('noWebgl')}</p>
+  {:else if lost}
+    <p class="s3-failed s3-lost" role="alert">{c.t('noWebgl')}</p>
   {/if}
 </div>
 
@@ -139,5 +155,13 @@
   .s3-failed {
     margin: 24px;
     color: var(--text-secondary);
+  }
+  /* over the blank canvas */
+  .s3-lost {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 24px;
+    background: var(--canvas);
   }
 </style>

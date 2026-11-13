@@ -16,6 +16,7 @@ import {
   MODEL3D_VIEWS,
 } from '../model3d/camera'
 import { glbBounds, glbBytes, glbJson } from '../model3d/glb'
+import { glbLoadsOutside } from '../model3d/glad'
 import { element, elementId, locate, pageIndex, pageRef, type OpRecord } from './op-common'
 
 const VIEWS = Object.keys(MODEL3D_VIEWS) as [
@@ -90,7 +91,7 @@ export function applyModel3dOp(doc: ArtboardDocument, op: Model3dOp): OpRecord {
     if (op.id !== undefined && locate(doc, op.id))
       throw new OpError(`element id "${op.id}" is already used`)
     const bytes = GLB_DATA_URL.test(op.src) ? glbBytes(op.src) : null
-    if (!bytes || !glbJson(bytes))
+    if (!bytes || !glbJson(bytes) || glbLoadsOutside(op.src))
       throw new OpError('src: not a GLB; give the model as data:model/gltf-binary;base64,…')
     const width = op.width ?? Math.round(Math.min(doc.width * 0.4, 640 * designScaleOf(doc)))
     const height = op.height ?? Math.round((width * 3) / 4)

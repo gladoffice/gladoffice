@@ -172,7 +172,10 @@ describe('the timeline in the editor', () => {
     expect(doc.describe()[0]!.position).toEqual([2, 0, 0])
     const track = doc.describeAnimation().tracks.find((t) => t.id === 'b')!
     expect(track.property).toBe('position')
-    expect(track.keys.map((k) => [k.time, k.value])).toEqual([[1, [2, 0, 0]]])
+    expect(track.keys.map((k) => [k.time, k.value])).toEqual([
+      [0, [0, 0, 0]],
+      [1, [2, 0, 0]],
+    ])
 
     // one undo step takes back the move and its key
     key('z', { mod: true })

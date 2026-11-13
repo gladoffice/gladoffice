@@ -77,3 +77,31 @@ describe('saving', () => {
     expect(tree(again.host)).toEqual(tree(host))
   })
 })
+
+describe('Save As a model format', () => {
+  it('Save As OBJ or STL writes a copy and the tab keeps its GLB scene', async () => {
+    const { host, handle } = await open()
+    const click = (name: string) =>
+      [...host.querySelectorAll<HTMLButtonElement>('button')]
+        .find((b) => b.textContent?.trim() === name || b.getAttribute('aria-label') === name)!
+        .click()
+    click('Add')
+    flushSync()
+    click('Cube')
+    await vi.waitFor(() => expect(tree(host).some((row) => row[2] === 'Cube')).toBe(true))
+    // both are exports: the shell writes them and the tab stays on its scene
+    expect(
+      handle.saveFormats!()
+        .filter((f) => f.export)
+        .map((f) => f.id),
+    ).toEqual(['obj', 'stl'])
+    for (const id of ['obj', 'stl']) {
+      const copy = await handle.save({ format: id })
+      expect(copy.name).toBe(`Untitled.${id}`)
+    }
+    // the next Save is the scene again, as GLB
+    const file = await handle.save()
+    expect(file.name).toBe('Untitled.glb')
+    expect(new TextDecoder().decode(file.bytes.subarray(0, 4))).toBe('glTF')
+  })
+})

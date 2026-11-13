@@ -77,7 +77,12 @@ what it needs:
   after Audio (`laterCards`); New links; a tile icon (lucide `box`); the build's
   first-open budget (Budgets below).
 - **Save As and Export:** Save writes GLB. Export: GLB, OBJ, STL (the writers of `./io`,
-  each loaded on use) and Image (Render below).
+  each loaded on use) and Image (Render below). Save As offers GLB, OBJ and STL; OBJ and
+  STL are exports (`export: true`, [shell.md](shell.md), Save as type): the shell writes a
+  copy and the tab keeps its scene, name, format and undo history (usability review,
+  2026-11-13: a Save As to OBJ used to replace the scene with the flattened file). The
+  Save As note for them says that only the shapes are kept ([shell.md](shell.md), Save as
+  type, `model/*`).
 
 ## The view (`./view`)
 
@@ -108,7 +113,13 @@ The API: `new SceneView(root, { lights?, helpers?, ground?, accent?, keys?, onTr
 editor; `accent`: the colour token of the selection outline, read with the theme, by
 default `--accent`, the editor's `--kind-scene3d-accent`; `keys: false` leaves the arrow
 keys to the editor, which nudges with them; the viewer passes no options), `attach(host)`, `resetView()`, `setView('front' | 'right' |
-'top')`, `frame(ids?)` (the selection, or the whole scene), `setWireframe`,
+'top')`, `frame(ids?)` (the selection, or the whole scene; a light or a camera, which
+has no box, is framed at its place, so Add and Frame selection bring it into view; with
+`ground` the framed sphere fits the canvas's shorter side with room around it, about 3.4
+radii away on a wide canvas, so a new object never touches the edge: `frameBox` and
+`frameDistance`, `src/view/pick.ts`; the viewer keeps its closer view), `setBackground(colour |
+null)` (the scene's background colour, or null for the theme's canvas colour),
+`currentCamera()` (the camera the view draws from now), `setWireframe`,
 `setShading('solid' | 'wireframe' | 'rendered')` (Rendered: PCF soft shadows from the
 key light and the scene's own shadow-casting lights, every mesh casting and receiving, a
 shadow catcher on the ground; the rig and shadow settings are `src/view/rig.ts`, which the
@@ -121,7 +132,9 @@ document change: outlines, helpers and the gizmo follow), `render()`, `focus()`,
 reports each change; at its end the node is put back where the drag started and
 `onTransform(…, true)` reports the end, so that the editor's `transform` operation
 records the start for undo. The parts without a renderer (`pickAt`, `pickId`, `nodeIdOf`,
-`findNode`, `selectionChange`) are exported and tested in Node.
+`findNode`, `selectionChange`, `frameBox`, `frameDistance`) are exported and tested in Node
+(`a light or a camera is framed at its place`, `a framed object keeps room to the canvas
+edge`).
 
 ## The document (`./doc`)
 
@@ -437,10 +450,10 @@ JavaScript: nothing a model or a file provides is ever executed.
   PowerPoint 3D model and other glTF viewers show the group at rest. The
   check refuses `spin` on any part that is not a top-level group, an axis that is not
   `x`, `y` or `z`, and an `rpm` that is not a number or an expression (tests `a spin is
-  checked: a top-level group, an axis and an rpm`, `a spinning group is built as its own
-  object at its pivot`, `the Player turns a spinning group by the timeline time`, `the
-  windmill is one node whose rotor follows the hub height and turns`, `a video counts a
-  spinning windmill as moving and loops it over the scene`).
+checked: a top-level group, an axis and an rpm`, `a spinning group is built as its own
+object at its pivot`, `the Player turns a spinning group by the timeline time`, `the
+windmill is one node whose rotor follows the hub height and turns`, `a video counts a
+spinning windmill as moving and loops it over the scene`).
 - **Expressions:** every number may be a number or a string expression over the
   parameters and the enclosing repeat indices: `+ - * / %`, brackets, unary minus,
   comparisons (`< <= > >= == !=`, giving 1 or 0), and the functions `min max abs sign
@@ -544,7 +557,7 @@ Other codes: `transparent-jpeg`, `format` (unknown, or the browser cannot write 
   material is transparent with an opacity under 0.5, or has transmission, casts none, so
   a window lets the sun through (`castsMeshShadow`, `src/view/rig.ts`; the same in the
   view, Render image and an exported website's 3D clip; test `a glass pane lets the sun
-  through and an opaque pane casts`, 2026-11-13); a light casts them when its own `castShadow` is on
+through and an opaque pane casts`, 2026-11-13); a light casts them when its own `castShadow` is on
   (the Light panel's "Casts shadows"). Every casting light is fitted to the scene for
   the render and the Rendered shading alike (`shadowFit`, `src/view/rig.ts`, shared by the
   view and the render): a directional light's box camera around the scene; a spot light's
@@ -560,7 +573,12 @@ Other codes: `transparent-jpeg`, `format` (unknown, or the browser cannot write 
   the contact edge is clean and the shadow stays soft, with no gap under the object.
 - **Lights:** the scene's own lights, plus the scene's ambient light; a scene without a
   light gets the neutral rig (sky and ground light, a key light over the camera's
-  shoulder that casts a soft shadow).
+  shoulder that casts a soft shadow). The ambient light alone does not count as a light,
+  so a scene with no light node renders with the rig as the viewport shows it (it rendered
+  far darker, 2026-11-13); the ambient light is drawn once: the source's `ambient` is added
+  only when the root shows no ambient light of its own (the editor's document holds it)
+  (`stageLights`, `src/render/stage.ts`; test `a scene with only its ambient light gets the
+  viewport's rig, and the ambient once`).
 - **Look:** Neutral tone mapping (Khronos PBR Neutral) and sRGB output. Neutral keeps base
   colours as the user picked them, so a product's colour matches its swatch, and only
   rolls off highlights; ACES shifts and darkens colours.
@@ -578,10 +596,17 @@ loaded on use; size presets 1920 × 1080, 1080 × 1080, 1080 × 1920, 3840 × 21
 custom; format; transparent background, off and disabled for JPEG; shadow on the ground;
 Render shows "Rendering…" and a failure's reason) and exports the picture through the
 shell (`exportFile`). `openRenderDialog({ target, strings, source, onPicture(bytes,
-mimeType, extension), onClose })` mounts it.
+mimeType, extension), onClose, settings })` mounts it. During a render the dialog is
+`aria-busy` and its `role="status"` line says "Rendering…", painted before the render
+starts ([shell.md](shell.md), Long actions); **Cancel** and Escape stay available and
+close the dialog, and the render's picture is then dropped. The dialog opens again with
+the editor session's last settings (`settings`, kept by the toolbar) and gives the focus
+back to where it was (the Render image button).
 
 Acceptance: `the render size is checked against the limits`, `a transparent JPEG is
-refused` (unit); `a render of the default scene is a PNG of the asked size with the cube
+refused` (unit); `Cancel stays enabled while rendering and drops the picture`, `the dialog
+remembers its last settings and gives the focus back`
+(`apps/scene3d/tests/render-dialog.test.ts`); `a render of the default scene is a PNG of the asked size with the cube
 in the middle` (E2E; `packages/scene3d-core/dev/render.html` renders a cube with
 `renderPicture` without the app build).
 
@@ -589,36 +614,66 @@ in the middle` (E2E; `packages/scene3d-core/dev/render.html` renders a cube with
 
 One tab per scene, mounted in the shell page (`mountEditor`), with the shared File menu
 and Quick access like Audio. Layout: the File row with the toolbar; the outliner on the
-left; the viewport in the middle; the properties panel on the right. Under 900 px the
+left; the viewport in the middle; the properties panel on the right. A message (a failed
+import, a note) lies over the top edge of the viewport with a Dismiss button, so the
+layout does not move. Under 900 px the
 two panels become drawers opened from the toolbar.
 
 - **Toolbar:** Add (primitives; Light: directional, point, spot; Camera; Parametric
   object: the gallery; Model from file; Model library); the tools Select (`Q`), Move
   (`W`), Rotate (`E`), Scale (`R`); snapping on and off (0.1 m, 15°); shading: Solid,
   Wireframe, Rendered; grid; views: Front, Right, Top, Camera; Frame selection (`F`);
-  Render image.
+  Render image. One row at every width: a narrow window scrolls the toolbar sideways
+  instead of wrapping it (its menus are `position: fixed` under their buttons, so the
+  scroll does not clip them).
 - **Add frames what it adds** (owner decision, 2026-11-12): after any Add (a primitive, a
   light, a camera, a parametric object, a model from a file, dropped on the viewport or
   from the model library) the new object is selected and the view frames it exactly as
   Frame selection does (leaving a camera's view), so a small object such as the 8 cm Mug
-  is not tiny. Undo removes the object and leaves the view where it is.
+  is not tiny. Undo removes the object and leaves the view where it is. A light or a
+  camera is framed at its place. Add in edit mode leaves edit mode first, so there is one
+  selection.
 - **Viewport:** click selects, Shift+click adds to the selection, a click on nothing
   clears it; the gizmo follows the tool; orbit, pan and zoom as in the viewer; Delete
   removes; `Ctrl/⌘+D` duplicates; `Ctrl/⌘+Z`, `Ctrl/⌘+Shift+Z` and `Ctrl/⌘+Y` undo and
-  redo; arrow keys nudge the selection by the snap step on the ground plane. A model file
-  dropped on the viewport is added to the scene. A gizmo drag is one undo step.
-- **Outliner:** the tree with an icon per kind; click selects; double click renames; the
+  redo; arrow keys nudge the selection by the snap step on the ground plane, Shift+arrow
+  by 1 m; `Ctrl/⌘+A` selects every node (not the page's text); Escape closes a drawer,
+  or else leaves a camera's view (Look through), or else clears the selection. When the
+  focused element goes away (a deleted row, timeline key or menu entry) the editor takes
+  the focus back, so these keys keep working. A model file
+  dropped on the viewport is added to the scene; when files cannot be added, each one's
+  message shows (joined with ` · `), naming the file once. A gizmo drag is one undo step;
+  with several objects selected the gizmo sits on the first and the others take the same
+  change (moved by the same offset, turned by the same angles, scaled by the same
+  factors) in the same step, as the arrow keys move them all. The background is the
+  scene's background colour when one is set, else the theme's canvas colour. While the
+  browser has taken the WebGL context away, the viewport shows the no-WebGL note until
+  the context is back. In the narrow layout a press on the viewport closes an open
+  drawer.
+- **Outliner:** the tree with an icon per kind; click selects, Shift+click selects the
+  rows from the last clicked one to this one, `Ctrl/⌘`+click adds or removes one row;
+  the last selected row scrolls into view; double click renames; the
   eye shows and hides; drag changes order and parent; a context menu with Duplicate,
-  Delete, Group, Rename.
+  Delete, Group, Rename, opened by a right click, Shift+F10 or the Menu key, or a touch
+  held still for 500 ms (a phone has no right click; iOS sends no `contextmenu`).
+- **Menus:** a context menu (the outliner's, the timeline's key menu) opens at the pointer
+  and stays inside the window: moved left at the right edge, above the pointer when there
+  is no room below. The editor page has `contain: strict`, so a `position: fixed` menu
+  takes off the page's corner (`apps/scene3d/src/place.ts`).
 - **Properties:** for the selection: name; Transform (position, rotation, scale; number
   fields that accept dragging; X, Y and Z share one row, shown to two decimals for metres
   and the scale and one for degrees, without spin buttons, so every value is readable;
-  the value keeps its full precision until the field is edited); Object (a primitive's sizes, or a recipe's parameters as
+  the value keeps its full precision until the field is edited, and a typed value is kept
+  as typed, only held within the field's limits: a drag and a slider move by the step, typing
+  does not round to it; a scale is 0.001 or more, from a field or the gizmo, as at 0 the
+  object vanishes); Object (a primitive's sizes, or a recipe's parameters as
   sliders with number fields, from `min`, `max` and `step`); Material (colour, metalness,
-  roughness, emissive colour and strength, opacity, double-sided, image); Light
+  roughness, emissive colour and strength, opacity, double-sided, image: a file that
+  cannot be read as a picture shows the cannot-add message); Light
   (colour, intensity, range, angle, softness; casts shadows); Camera (kind, field of view
   or size, near, far; **Look through**; **Use as render camera**). With nothing selected:
-  Scene (background colour, ambient light). A slider drag is one undo step.
+  Scene (background colour, ambient light; while the background follows the theme its
+  well shows the theme's canvas colour, as the viewport does). A slider drag is one undo step.
 - Every edit is one or more operations through `SceneDoc.apply`.
 - **A drag is one undo step** without a second kind of apply: each value of a slider or
   number drag undoes the drag's previous value and applies the new one, so the release
@@ -630,7 +685,15 @@ two panels become drawers opened from the toolbar.
   note, as a CSG build can take seconds.
 - **Look:** theme tokens only; the kind accent for the selected tool, the selection
   outline and primary buttons; every control has a pointer cursor and a label or a
-  screen tip; the panels are reachable by keyboard.
+  screen tip; the panels are reachable by keyboard. Targets (usability review,
+  2026-11-13): number and text fields, selects, colour wells, check rows, panel and
+  dialog buttons and the message bar's Dismiss 28 px high; the outliner's eye and
+  disclosure 24 × 24; sliders a 24 px high hit area; a timeline key a 24 × 24 button
+  around the same 10 px diamond; the timeline's height handle a 12 px hit area around its
+  6 px line. With a coarse pointer (`@media (pointer: coarse)`, one block in
+  `Scene3dEditor.svelte`) the toolbar, transport, icon and panel buttons, menu items,
+  dialog buttons, outliner rows, fields, selects, sliders, check rows and colour wells are
+  at least 44 px.
 - **Strings:** `apps/scene3d/src/locales/en.ts` is the source; the other 20 languages are
   delegated translations ([i18n.md](i18n.md)); zh-TW is generated.
 
@@ -638,13 +701,34 @@ Acceptance (`apps/scene3d/tests/`):
 
 - `adding a cube from the toolbar selects it and is one undo step`
 - `Properties shows every X, Y and Z value whole`
+- `a typed number keeps its full precision within the limits`
+- `Ctrl+Z works after deleting the focused row`
+- `Tab enters edit mode only on a selected mesh node and otherwise moves the focus`
+- `Ctrl+A selects every node, Escape clears the selection, Shift+arrow nudges 1 m`
+- `Escape leaves the camera view before it clears the selection`
 - `adding an object frames it as Frame selection does, and undo leaves the view`
 - `the outliner lists the scene and renames, hides, reorders and reparents through operations`
 - `the properties panel edits transform, sizes and material as operations`
 - `a recipe's parameters show as sliders within their limits and rebuild the object`
 - `a gizmo drag is one undo step`
+- `a gizmo drag moves, turns and scales every selected object by the same change, one undo step`
+- `Render image draws the current view when the scene has no render camera`
+- `the scene's background shows in the view; none follows the theme`
+- `adding a light or a camera frames it`, `Add in edit mode leaves edit mode first`
+- `scale stays at 0.001 or more`
+- `every file that cannot be added says so, each name once`, `a material image that cannot be read says so`
+- `a lost WebGL context shows the no-WebGL note until it is back`, `a press on the viewport closes an open drawer`
 - `keys choose tools, delete, duplicate, undo and redo`
 - `a new scene saves as GLB and opens again with the same tree`
+- `Save As OBJ or STL writes a copy and the tab keeps its GLB scene`
+- `a long touch press on an outliner row opens its menu`
+- `Shift+click selects a range of outliner rows and Ctrl or Cmd+click toggles one`
+- `the selected row scrolls into view in the outliner`
+- `the Background well shows the theme's canvas while it follows the theme`
+- `the message bar lies over the top of the viewport`
+- `a toolbar menu shows under its button outside the scrolling toolbar`
+- `the outliner menu opens at the pointer inside a page that starts 64 px down`,
+  `a context menu near the bottom or the right edge flips or moves inside the window`
 - `every string has a key in every language`
 
 E2E (`e2e/web/scene3d.spec.ts`): `a new 3D scene gets a cube and a light, saves as GLB
@@ -1277,8 +1361,10 @@ ease }[] }`, keys in time order). The change event of an edit that touched anima
   keyable property (`transform`'s position, rotation and scale; `visible`; a primitive's
   `material` colour, opacity and emissive strength; a light's colour and intensity and a
   camera's field of view through `set`) also sets a key of each such property at `time`,
-  with the new value, in the same undo step. The timeline passes the playhead when Auto
-  key is on.
+  with the new value, in the same undo step. A track it starts after 0 s also gets a key
+  at 0 s with the value from before the edit, so the first change already animates
+  (test `auto key starting a track after 0 s also keys the old value at 0 s`). The
+  timeline passes the playhead when Auto key is on.
 - **Timeline** (a panel under the viewport, closed until opened): play, pause, loop, the
   playhead, a row per animated node with its tracks, keys as diamonds that drag in time,
   copy and paste of keys, the clip list of each model with play toggles, zoom of the time
@@ -1524,7 +1610,8 @@ stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpa
   first time edit mode is entered; nothing of it or of `./mesh` is in the editor's first
   open). **Edit mesh** in the toolbar (the `box` icon, pressed while edit mode is on) or
   `Tab` on the viewport or the editor enters it on the one selected primitive, recipe or
-  model; with another selection a note says what to select. On a primitive or a recipe a
+  model; with another selection Tab moves the focus as usual, so the panels stay reachable
+  by keyboard, and **Edit mesh** shows a note saying what to select. On a primitive or a recipe a
   notice says that it becomes a plain mesh and that undo turns it back (**Edit mesh**,
   Enter, or **Cancel**, Escape, Tab). A primitive becomes a plain mesh with its first edit,
   in that edit's undo step, since its geometry is already the mesh; a recipe becomes one
@@ -1552,28 +1639,30 @@ stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpa
   distance (`distance`). Undo and redo while a panel is open cancel it first.
 - **Key map in edit mode** (it replaces the object-mode keys that clash; the others keep
   working: Q, W and R choose Select, Move and Scale, undo and redo; Rotate, whose `E` is
-  Extrude here, is `T`):
+  Extrude here, is `T`; the tool tips write the platform's own modifier through
+  `platformShortcuts`, `⌘B` on a Mac and `Ctrl+B` elsewhere, as the shell does):
 
-  | Key                    | Edit mode                                                   | Object mode       |
-  | ---------------------- | ----------------------------------------------------------- | ----------------- |
-  | `Tab`                  | leave (enter, from object mode)                             | enter edit mode   |
-  | Escape                 | cancel the panel, close the Delete menu, or leave           | close a drawer    |
-  | Enter                  | apply the panel                                             |                   |
-  | `1`, `2`, `3`          | vertex, edge, face mode                                     |                   |
-  | `Ctrl/⌘+A`             | select all, or none when all is selected                    |                   |
-  | `L`                    | select linked                                               |                   |
-  | `T`                    | the Rotate tool (the gizmo on the selection)                |                   |
-  | `E`                    | Extrude                                                     | Rotate            |
-  | `I`                    | Inset                                                       |                   |
-  | `Ctrl/⌘+B`             | Bevel                                                       |                   |
-  | `Ctrl/⌘+R`             | Loop cut                                                    |                   |
-  | `M`                    | Merge                                                       |                   |
-  | `F`                    | Fill                                                        | Frame selection   |
-  | `X`, Delete, Backspace | the Delete or dissolve menu                                 | delete the object |
-  | `Ctrl/⌘+D`, arrows     | nothing (no duplicating or nudging the object being edited) | duplicate, nudge  |
+  | Key                    | Edit mode                                                   | Object mode                                                          |
+  | ---------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------- |
+  | `Tab`                  | leave (enter, from object mode)                             | enter edit mode (one mesh node selected; else the next control)      |
+  | Escape                 | cancel the panel, close the Delete menu, or leave           | close a drawer, else leave a camera's view, else clear the selection |
+  | Enter                  | apply the panel                                             |                                                                      |
+  | `1`, `2`, `3`          | vertex, edge, face mode                                     |                                                                      |
+  | `Ctrl/⌘+A`             | select all, or none when all is selected                    | select every node                                                    |
+  | `L`                    | select linked                                               |                                                                      |
+  | `T`                    | the Rotate tool (the gizmo on the selection)                |                                                                      |
+  | `E`                    | Extrude                                                     | Rotate                                                               |
+  | `I`                    | Inset                                                       |                                                                      |
+  | `Ctrl/⌘+B`             | Bevel                                                       |                                                                      |
+  | `Ctrl/⌘+R`             | Loop cut                                                    |                                                                      |
+  | `M`                    | Merge                                                       |                                                                      |
+  | `F`                    | Fill                                                        | Frame selection                                                      |
+  | `X`, Delete, Backspace | the Delete or dissolve menu                                 | delete the object                                                    |
+  | `Ctrl/⌘+D`, arrows     | nothing (no duplicating or nudging the object being edited) | duplicate, nudge                                                     |
 
 - **Boolean in the editor:** with exactly two mesh nodes selected (and not in edit mode)
-  the toolbar shows **Boolean** (the `blend` icon), a menu of Union, Subtract the second
+  the toolbar's **Boolean** (the `blend` icon; always in its place, off with its tip
+  otherwise, so the buttons after it never move) opens a menu of Union, Subtract the second
   from the first, and Intersect: one `boolean` operation, the first selected node keeps
   the result and stays selected. The outliner's context menu lists the same three under
   a Boolean heading.

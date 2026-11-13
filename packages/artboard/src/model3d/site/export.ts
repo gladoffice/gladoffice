@@ -69,7 +69,12 @@ export async function withModelViewer(
     if (!bytes) continue
     const compression = compressionOf(bytes)
     if (compression) {
-      posterOnly.push(`- ${el.name || el.id}: poster only (${compression} compression)`)
+      // the name as text where the README is shown as Markdown (HTML passes through there)
+      const name = (el.name || el.id)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+      posterOnly.push(`- ${name}: poster only (${compression} compression)`)
       continue
     }
     let path = paths.get(el.src)

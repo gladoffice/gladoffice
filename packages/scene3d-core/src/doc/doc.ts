@@ -360,7 +360,7 @@ export class SceneDoc {
         name: name.replace(/\.[^.]+$/, ''),
         animations: bindToUuids(animations, object),
       }
-    } else throw new Error(`${name}: not a model or an image`)
+    } else throw new Error('not a model or an image')
     const id = this.mintAsset()
     if (asset.kind === 'picture') asset.texture.userData.gdAsset = id
     this.assets.set(id, asset)
@@ -614,6 +614,18 @@ export class SceneDoc {
     if (!keys.length) return null
     const changes: Undo[] = [ran]
     try {
+      // a track that starts after 0 s gets the value from before the edit at 0 s, so the
+      // first key animates from it (docs/spec/scene3d.md, Auto key)
+      const starts = time > 0 ? keys.filter(([id, p]) => !this.anim.track(id, p)) : []
+      if (starts.length) {
+        ran.undo()
+        try {
+          for (const [id, property] of starts)
+            changes.push(this.anim.run({ op: 'key', id, property, time: 0 }))
+        } finally {
+          ran.redo()
+        }
+      }
       for (const [id, property] of keys)
         changes.push(this.anim.run({ op: 'key', id, property, time }))
     } catch (error) {

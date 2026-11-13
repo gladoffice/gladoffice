@@ -44,6 +44,22 @@ const GIZMO: Record<Tool, GizmoMode | null> = {
 /** the snap steps: metres and degrees (scene3d.md, Toolbar) */
 export const SNAP = { move: 0.1, rotate: 15 }
 
+/** the smallest scale a field or the gizmo sets: at 0 an object vanishes (scene3d.md, Properties) */
+export const MIN_SCALE = 0.001
+
+/**
+ * What the controller reads of `SceneView` beyond `SceneViewLike`: the camera it draws
+ * from and the scene's background. A view without them (the tests' fake) does without.
+ */
+interface ViewExtras {
+  currentCamera?(): unknown
+  setBackground?(color: string | null): void
+}
+
+const atLeastMinScale = (scale: Vec3): Vec3 => scale.map((v) => Math.max(MIN_SCALE, v)) as Vec3
+/** six decimals, as a nudge keeps them */
+const round6 = (v: number) => Math.round(v * 1e6) / 1e6
+
 /** the model files the editor opens and adds (scene3d.md, Kind, files and the shell) */
 export const MODEL_ACCEPT = '.glb,.gltf,.obj,.stl'
 
@@ -204,6 +220,7 @@ export class SceneController {
     view.refresh()
     // the neutral rig until the scene has a light of its own (scene3d.md, The view)
     view.setLights(this.hasLight ? 'scene' : 'rig')
+    ;(view as ViewExtras).setBackground?.(this.settings.background)
     view.select(this.selection)
   }
 
@@ -275,12 +292,15 @@ export class SceneController {
     if (this.view) lookThrough(this.view, id ? this.doc.node(id) : null)
   }
 
-  /** what Render image draws: the scene from its render camera, or framed without one */
+  /** what Render image draws: the scene from its render camera, or from the current view */
   renderSource() {
     const { background, ambient, ambientColor, activeCamera } = this.settings
+    const camera = activeCamera
+      ? this.doc.node(activeCamera)
+      : ((this.view as (SceneViewLike & ViewExtras) | null)?.currentCamera?.() ?? null)
     return {
       root: this.doc.root as never,
-      camera: (activeCamera ? this.doc.node(activeCamera) : null) as never,
+      camera: camera as never,
       ...(background ? { background } : {}),
       ambient,
       ambientColor,
@@ -299,11 +319,32 @@ export class SceneController {
 
   /**
    * A gizmo drag (SceneView `onTransform`): the view moves the node live and puts it back
-   * on release, so the one `transform` operation records the start for Undo.
+   * on release, so the one `transform` operation records the start for Undo. The gizmo is
+   * on the first selected object; the others take the same change (moved by the same
+   * offset, turned by the same angles, scaled by the same factors) in the same step.
    */
   onTransform = (id: string, transform: Transform, done: boolean) => {
     if (!done) return
-    void this.edit([{ op: 'transform', id, ...transform }], this.t('opTransform'))
+    const end = { ...transform, scale: atLeastMinScale(transform.scale) }
+    const first = this.find(id)
+    const ids = this.topSelected()
+    const others = first && ids.includes(id) ? ids.filter((other) => other !== id) : []
+    const ops: SceneOp[] = [{ op: 'transform', id, ...end }]
+    for (const other of others) {
+      const node = this.find(other)
+      if (!node) continue
+      const by = (part: 'position' | 'rotation', i: number) =>
+        round6(node[part][i]! + end[part][i]! - first![part][i]!)
+      const factor = (i: number) => (first!.scale[i] ? end.scale[i]! / first!.scale[i]! : 1)
+      ops.push({
+        op: 'transform',
+        id: other,
+        position: [by('position', 0), by('position', 1), by('position', 2)],
+        rotation: [by('rotation', 0), by('rotation', 1), by('rotation', 2)],
+        scale: atLeastMinScale(node.scale.map((v, i) => round6(v * factor(i))) as Vec3),
+      })
+    }
+    void this.edit(ops, this.t('opTransform'))
   }
 
   toggleTimeline() {
@@ -403,6 +444,8 @@ export class SceneController {
    * so a small object is not left tiny (owner decision 2026-11-12); undo leaves the view
    */
   async add(node: NodeSpec, label = this.t('opAdd')): Promise<string> {
+    // one selection: the new object, not a mesh still in edit mode
+    this.leaveEditMode()
     const id = this.mintId()
     await this.edit([{ op: 'add', node, id }], label)
     if (this.nodes.has(id)) {
@@ -431,6 +474,7 @@ export class SceneController {
 
   /** model files (Add › Model from file, or dropped on the viewport), each one undo step */
   async addModels(files: ModelFile[]) {
+    const failed: string[] = []
     for (const file of files) {
       try {
         // the view's renderer reads KTX2 textures
@@ -438,12 +482,18 @@ export class SceneController {
         const asset = await this.doc.addAsset(file.bytes, file.name, renderer ? { renderer } : {})
         await this.add({ kind: 'model', asset, name: baseName(file.name) })
       } catch (error) {
-        this.message = this.t('cannotOpenModel', {
-          name: file.name,
-          error: error instanceof Error ? error.message : String(error),
-        })
+        failed.push(this.cannotAdd(file, error))
       }
     }
+    // every file that failed says so, not only the last
+    if (failed.length) this.message = failed.join(' · ')
+  }
+
+  private cannotAdd(file: ModelFile, error: unknown): string {
+    return this.t('cannotOpenModel', {
+      name: file.name,
+      error: error instanceof Error ? error.message : String(error),
+    })
   }
 
   remove(ids = this.topSelected()) {
@@ -537,7 +587,7 @@ export class SceneController {
     const node = this.find(id)
     if (!node || !Number.isFinite(value)) return Promise.resolve()
     const next = [...node[part]] as Vec3
-    next[axis] = value
+    next[axis] = part === 'scale' ? Math.max(MIN_SCALE, value) : value
     return this.change(
       [{ op: 'transform', id, [part]: next }],
       this.t('opTransform'),
@@ -575,9 +625,16 @@ export class SceneController {
     )
   }
 
+  /** a picture file as the material's image; one that cannot be read says so */
   async setPicture(id: string, file: ModelFile | null) {
     if (!file) return this.setMaterial(id, { map: null })
-    const asset = await this.doc.addAsset(file.bytes, file.name)
+    let asset: string
+    try {
+      asset = await this.doc.addAsset(file.bytes, file.name)
+    } catch (error) {
+      this.message = this.cannotAdd(file, error)
+      return
+    }
     return this.setMaterial(id, { map: asset })
   }
 
@@ -597,12 +654,11 @@ export class SceneController {
       const node = this.find(id)
       if (!node) return []
       const [x, y, z] = node.position
-      const round = (v: number) => Math.round(v * 1e6) / 1e6
       return [
         {
           op: 'transform',
           id,
-          position: [round(x + dx * SNAP.move), y, round(z + dz * SNAP.move)],
+          position: [round6(x + dx * SNAP.move), y, round6(z + dz * SNAP.move)],
         },
       ]
     })

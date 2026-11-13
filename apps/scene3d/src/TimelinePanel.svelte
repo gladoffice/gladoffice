@@ -144,20 +144,26 @@
   .s3-timeline[hidden] {
     display: none;
   }
+  /* a 12 px hit area around the 6 px line it draws */
   .s3-timeline-handle {
     position: absolute;
-    top: -3px;
+    top: -6px;
     left: 0;
     right: 0;
-    height: 6px;
+    height: 12px;
     z-index: 2;
     cursor: row-resize;
     touch-action: none;
-  }
-  .s3-timeline-handle:hover,
-  .s3-timeline-handle:focus-visible {
-    background: var(--accent);
     outline: none;
+  }
+  .s3-timeline-handle::after {
+    content: '';
+    position: absolute;
+    inset: 3px 0;
+  }
+  .s3-timeline-handle:hover::after,
+  .s3-timeline-handle:focus-visible::after {
+    background: var(--accent);
   }
   .s3-timeline-body {
     flex: 1;
