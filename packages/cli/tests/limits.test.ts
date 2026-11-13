@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -185,14 +187,15 @@ describe('package limits', () => {
       rawZip(
         Array.from({ length: 4 }, (_, i) => ({
           name: `ppt/media/${i}.bin`,
-          compressed: 400 * MB,
-          uncompressed: 400 * MB,
+          compressed: 200 * MB,
+          uncompressed: 200 * MB,
         })),
       ),
     )
+    // each part under the 256 MiB part limit, together past the 512 MiB total
     expect((await run(['slides', 'read', total, '--json'])).json()).toMatchObject({
       error: 'resource_limit',
-      detail: { bytes: 1600 * MB },
+      detail: { bytes: 800 * MB },
     })
   })
 
