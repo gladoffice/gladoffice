@@ -441,6 +441,80 @@ describe('audio editor', () => {
     doubleByPaste()
     await expect(handle!.save()).resolves.toMatchObject({ name: 'master.flac', mimeType: 'audio/flac' })
   })
+
+  it('a save shows Saving… with the share encoded before the file is written', async () => {
+    stubOpusEncoder()
+    stubDecoder([new Float32Array(RATE).fill(0.25)], 48000)
+    await open(oggFile('talk.opus', OPUS_HEAD))
+    doubleByPaste()
+    const seen: (string | null | undefined)[] = []
+    encodeOpus.mockImplementationOnce(
+      async (_buffer?: unknown, progress?: (share: number) => void) => {
+        flushSync()
+        seen.push(host.querySelector('.au-live .au-status')?.textContent)
+        progress?.(0.4)
+        flushSync()
+        seen.push(host.querySelector('.au-live .au-status')?.textContent?.replace(/\s+/g, ' '))
+        return Uint8Array.of(0x4f, 0x67, 0x67, 0x53)
+      },
+    )
+    // the live region is there before its first message
+    expect(host.querySelector('.au-live[role="status"]')).not.toBeNull()
+    const saved = handle!.save()
+    flushSync()
+    expect(host.querySelector('.au-status')?.textContent).toBe('Saving…')
+    await expect(saved).resolves.toMatchObject({ name: 'talk.opus' })
+    expect(seen).toEqual(['Saving…', 'Saving… 40%'])
+    flushSync()
+    expect(host.querySelector('.au-status')).toBeNull()
+  })
+
+  it('Cancel during an audio save rejects as a cancellation and leaves the sound unsaved', async () => {
+    stubOpusEncoder()
+    const ctx = await open(wavFile())
+    doubleByPaste()
+    let encoding = false
+    let stopped: unknown
+    let resume!: () => void
+    encodeOpus.mockImplementationOnce(
+      async (_buffer?: unknown, progress?: (share: number) => void) => {
+        progress?.(0.4)
+        encoding = true
+        await new Promise<void>((resolve) => (resume = resolve))
+        // the page's encoder stops at its next chunk
+        try {
+          progress?.(0.5)
+        } catch (error) {
+          stopped = error
+          throw error
+        }
+        return Uint8Array.of(0)
+      },
+    )
+    // Save As Ogg Opus, which encodes on the page
+    const save = handle!.save({ format: 'ogg' })
+    await vi.waitFor(() => expect(encoding).toBe(true), { timeout: 5000 })
+    flushSync()
+    const cancel = [...host.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent?.trim() === 'Cancel',
+    )
+    expect(cancel).toBeDefined()
+    cancel!.click()
+    const error = await save.catch((e: unknown) => e)
+    expect(error).toMatchObject({ name: 'AbortError' })
+    resume()
+    await vi.waitFor(() => expect(stopped).toMatchObject({ name: 'AbortError' }))
+    flushSync()
+    expect(host.querySelector('.au-status')).toBeNull()
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    expect(ctx.onDirty).not.toHaveBeenCalledWith(false)
+    expect(ctx.onTitle).toHaveBeenLastCalledWith('voice.wav')
+    // the next Save writes in the file's own format, under its own name
+    await expect(handle!.save()).resolves.toMatchObject({
+      name: 'voice.wav',
+      mimeType: 'audio/wav',
+    })
+  })
 })
 
 /** a key pressed on the editor (or on `target`) */
@@ -879,14 +953,14 @@ describe('audio editor usability', () => {
       lastModified: 1,
     })
     expect(ctx.onTitle).toHaveBeenCalledWith('speech.wav')
-    const note = host.querySelector('[role="status"]')
+    const note = host.querySelector('.au-status[role="status"]')
     expect(note?.textContent).toBe(
       'This browser cannot save M4A files; the sound will be saved as speech.wav.',
     )
     expect(host.querySelector('[role="alert"]')).toBeNull()
     button('Zoom in').click()
     flushSync()
-    expect(host.querySelector('[role="status"]')).toBeNull()
+    expect(host.querySelector('.au-status[role="status"]')).toBeNull()
   })
 
   it('an empty or damaged file says so, a codec the browser lacks says the browser cannot decode it', async () => {

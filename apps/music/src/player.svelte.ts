@@ -191,16 +191,29 @@ export class Player {
   /**
    * The stereo samples of the latest render of the current score, once complete;
    * `progress` hears the share rendered exactly while it waits (an export's status).
+   * Aborting `signal` stops the wait with the signal's reason; the render itself goes on,
+   * for playback (docs/spec/music.md, Interchange).
    */
   async current(
     progress?: (share: number) => void,
+    signal?: AbortSignal,
   ): Promise<{ left: Float32Array; right: Float32Array; sampleRate: number }> {
     if (this.disposed) throw new Error('The music player is closed.')
     if (this.failure) throw this.failure
+    signal?.throwIfAborted()
     if (!this.track?.complete || this.track.id !== this.requested)
-      await new Promise<void>((resolve, reject) =>
-        this.waiters.push({ resolve, reject, ...(progress ? { progress } : {}) }),
-      )
+      await new Promise<void>((resolve, reject) => {
+        const waiter = { resolve, reject, ...(progress ? { progress } : {}) }
+        this.waiters.push(waiter)
+        signal?.addEventListener(
+          'abort',
+          () => {
+            this.waiters = this.waiters.filter((other) => other !== waiter)
+            reject(signal.reason)
+          },
+          { once: true },
+        )
+      })
     const { left, right, sampleRate } = this.track!
     return { left, right, sampleRate }
   }

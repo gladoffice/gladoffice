@@ -4,7 +4,11 @@ import { resampleStereo } from './resample-stereo'
 import { muxOpus, type OpusPacket } from './ogg-mux'
 import { opusEncoderConfig } from './opus-config'
 
-export async function encodeOpus(buffer: StereoBuffer): Promise<Uint8Array> {
+/** `progress` hears the share encoded as the frames go in */
+export async function encodeOpus(
+  buffer: StereoBuffer,
+  progress?: (share: number) => void,
+): Promise<Uint8Array> {
   const config = await opusEncoderConfig()
   if (!config) throw new Error('This browser cannot encode Ogg Opus. Choose MP3 or WAV instead.')
   const pcm = resampleStereo(buffer, 48000)
@@ -67,6 +71,7 @@ export async function encodeOpus(buffer: StereoBuffer): Promise<Uint8Array> {
       while (encoder.encodeQueueSize > 16 && !failure)
         await new Promise<void>((resolve) => setTimeout(resolve, 0))
       if (failure) throw failure
+      progress?.(Math.min(1, (offset + 960) / end))
     }
     await encoder.flush()
     if (failure) throw failure

@@ -14,6 +14,8 @@ export async function runEncoder(
   frame: number,
   /** frames of silence after the end, for the encoder's lookahead */
   tail: number,
+  /** hears the share encoded as the frames go in */
+  progress?: (share: number) => void,
 ): Promise<Encoded> {
   const result: Encoded = { packets: [] }
   let failure: Error | undefined
@@ -60,6 +62,7 @@ export async function runEncoder(
       }
       while (encoder.encodeQueueSize > 16 && !failure) await new Promise((r) => setTimeout(r, 0))
       if (failure) throw failure
+      progress?.(Math.min(1, (offset + frame) / end))
     }
     await encoder.flush()
     if (failure) throw failure

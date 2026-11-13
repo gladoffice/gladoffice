@@ -74,6 +74,7 @@ export default {
   noMicrophone: 'המיקרופון אינו זמין.',
   aiEdited: 'הצליל נערך (פעולות: {count})',
   aiEditRejected: 'עריכת הצליל נדחתה',
+  saving: 'בשמירה…',
   transport: 'ניגון',
   microphoneBlocked:
     'הדפדפן חסם את המיקרופון. יש לאפשר אותו לאתר הזה בשורת הכתובת, ואז ללחוץ שוב על “הקלטה”.',
