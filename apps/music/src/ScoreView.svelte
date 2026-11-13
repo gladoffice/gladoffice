@@ -189,6 +189,71 @@
       controller.selected().map((a) => `${a.section}:${a.bar}:${a.voice ?? 1}:${a.note}`),
     )
   })
+  /** the selection's focus event, as `selectedSet` names it */
+  const focusKey = $derived.by(() => {
+    const f = controller.selection?.focus
+    return f ? `${f.section}:${f.bar}:${f.voice ?? 1}:${f.note}` : ''
+  })
+  /**
+   * The view follows the selection (docs/spec/music.md, Keyboard): a new focus event or
+   * bar selection scrolls just enough to show it, once it is drawn.
+   */
+  let shownSelection = ''
+  $effect(() => {
+    const key = focusKey || (bars ? `bars:${bars.from}` : '')
+    void drawn
+    if (!key) shownSelection = ''
+    if (!key || key === shownSelection) return
+    const node = host?.querySelector(focusKey ? '.music-selected.focus' : '.music-bar-selected')
+    if (!node) return
+    shownSelection = key
+    scrollIntoViewGently(node, { block: 'nearest', inline: 'nearest' })
+  })
+  /**
+   * The chord symbols and the bar numbers are one tab stop each (a roving tabindex):
+   * the last one focused, else the first selected bar, else the first.
+   */
+  const ROVING = ['.music-bar-number', '.music-chord'] as const
+  const lastFocused: Record<string, string | undefined> = {}
+  function updateStops(): void {
+    if (!host) return
+    for (const selector of ROVING) {
+      const items = [...host.querySelectorAll<HTMLElement>(selector)]
+      const stop =
+        items.find((el) => el.dataset.key === lastFocused[selector]) ??
+        items.find((el) => el.getAttribute('aria-pressed') === 'true') ??
+        items[0]
+      for (const el of items) el.tabIndex = el === stop ? 0 : -1
+    }
+  }
+  $effect(() => {
+    void drawn
+    void bars
+    void previewChords
+    void controller.revision
+    updateStops()
+  })
+  /** Arrows, Home and End move along a roving group. */
+  function rove(event: KeyboardEvent, selector: (typeof ROVING)[number]): void {
+    const items = [...host.querySelectorAll<HTMLElement>(selector)]
+    const at = items.indexOf(event.currentTarget as HTMLElement)
+    const moves: Record<string, number> = {
+      ArrowRight: at + 1,
+      ArrowDown: at + 1,
+      ArrowLeft: at - 1,
+      ArrowUp: at - 1,
+      Home: 0,
+      End: items.length - 1,
+    }
+    const to = moves[event.key]
+    if (to === undefined || event.altKey || event.ctrlKey || event.metaKey) return
+    event.preventDefault()
+    items[Math.max(0, Math.min(items.length - 1, to))]?.focus()
+  }
+  function roved(event: FocusEvent, selector: (typeof ROVING)[number]): void {
+    lastFocused[selector] = (event.currentTarget as HTMLElement).dataset.key
+    updateStops()
+  }
   const issuesByBar = $derived.by(() => {
     const map = new Map<string, Issue[]>()
     for (const issue of controller.issues)
@@ -807,6 +872,10 @@
     handle.addEventListener('pointercancel', release)
   }
 
+  /** the bar-number strip's touch press that opens the bar menu */
+  let barPress: ReturnType<typeof setTimeout> | undefined
+  const uid = $props.id()
+
   /** Scroll the cursor's system into view while playing. */
   let shownSystem = -1
   $effect(() => {
@@ -836,7 +905,7 @@
   tabindex="0"
   role="application"
   aria-label={t('scoreLabel', { title: controller.doc.meta.title })}
-  title={t('keyboardShortcuts')}
+  aria-describedby="{uid}-keys"
   onpointerdown={(event) => {
     // the page around the systems (margins, title, the gaps between systems) is empty
     if (
@@ -848,6 +917,8 @@
       onClear()
   }}
 >
+  <!-- the key summary is the score's description, not a tooltip over the staff -->
+  <span id="{uid}-keys" hidden>{t('keyboardShortcuts')}</span>
   <div class="music-paper" bind:this={paper}>
     <h1 class="music-title">{controller.doc.meta.title}</h1>
     {#if controller.doc.meta.composer}
@@ -882,6 +953,7 @@
                   <span
                     class="music-staff-name"
                     class:editing={staff.track === controller.track}
+                    class:muted={!!track?.mix.mute}
                     style:left="{bar.x + 10}px"
                     style:top="{staff.top - 28}px"
                     >{track ? trackName(track, strings) : t('role_drums')}</span
@@ -914,6 +986,9 @@
               <button
                 type="button"
                 class="music-chord"
+                data-key="{bar.section}:{bar.bar}:{chord.beat}"
+                onkeydown={(event) => rove(event, '.music-chord')}
+                onfocus={(event) => roved(event, '.music-chord')}
                 class:preview={!!preview}
                 style:left="{beatX(bar, chord.beat)}px"
                 style:top="{chordTop(bar)}px"
@@ -949,6 +1024,9 @@
             <button
               type="button"
               class="music-bar-number"
+              data-key={place}
+              onkeydown={(event) => rove(event, '.music-bar-number')}
+              onfocus={(event) => roved(event, '.music-bar-number')}
               class:selected={inRange(bars, place)}
               class:looped={inRange(loopBars, place)}
               style:left="{bar.x}px"
@@ -966,6 +1044,19 @@
                 dragging = true
                 onBar(place, event.shiftKey)
                 host.focus()
+                // a touch press opens the bar menu (Bars and sections)
+                clearTimeout(barPress)
+                if (event.pointerType === 'touch') {
+                  const at = { x: event.clientX, y: event.clientY }
+                  barPress = setTimeout(() => onBarMenu(bar.section, bar.bar, at), 500)
+                }
+              }}
+              onpointerup={() => clearTimeout(barPress)}
+              onpointercancel={() => clearTimeout(barPress)}
+              oncontextmenu={(event) => {
+                event.preventDefault()
+                clearTimeout(barPress)
+                onBarMenu(bar.section, bar.bar, { x: event.clientX, y: event.clientY })
               }}
               onpointerenter={(event) => {
                 if (dragging && event.buttons & 1) onBar(place, true)
@@ -976,6 +1067,7 @@
               {#if staff && selectedSet.has(`${bar.section}:${bar.bar}:${e.voice}:${e.note}`)}
                 <span
                   class="music-selected"
+                  class:focus={`${bar.section}:${bar.bar}:${e.voice}:${e.note}` === focusKey}
                   style:left="{e.box.x - 3}px"
                   style:top="{Math.min(e.box.y, staff.top) - 3}px"
                   style:width="{e.box.w + 6}px"
@@ -989,6 +1081,8 @@
               {@const x0 = cursorX(bar, slot.start, bar.ticks)}
               <span
                 class="music-selected"
+                class:focus={`${bar.section}:${bar.bar}:${slot.address.voice ?? 1}:${slot.address.note}` ===
+                  focusKey}
                 style:left="{x0}px"
                 style:top="{staff!.top - 3}px"
                 style:width="{Math.max(
@@ -1088,4 +1182,9 @@
   >
 {/if}
 
-<svelte:window onpointerup={() => (dragging = false)} />
+<svelte:window
+  onpointerup={() => {
+    dragging = false
+    clearTimeout(barPress)
+  }}
+/>

@@ -26,10 +26,16 @@ export default {
   exportPng: 'Immagine dello spartito (PNG)…',
   exportAccompaniment: 'Includi le tracce di accompagnamento',
   importFailed:
-    'Impossibile importare “{name}”: {reason}. Prova con un altro file MusicXML o MIDI.',
+    'Impossibile importare “{name}”: {reason}. Prova con un altro file MusicXML, MIDI o ABC.',
+  notGladmusic: 'non è un file musicale di GladOffice.',
+  nothingToPlay: 'Non ci sono ancora note da riprodurre.',
   exportFailed:
     'Impossibile esportare questo brano: {reason}. Prova con un altro formato di esportazione.',
   exporting: 'Esportazione {format} in corso…',
+  exportEncoding: 'Codifica {format} in corso…',
+  exportStill: 'Esportazione {format} ancora in corso…',
+  closeStopsExport:
+    "L'esportazione {format} è ancora in corso. Chiudendo la scheda viene interrotta e nessun file viene salvato.",
   interchangeReport: 'Rapporto di conversione',
   reportDropped: 'Omesso',
   reportApproximated: 'Approssimato',
@@ -133,6 +139,11 @@ export default {
   lastSection: 'Un brano deve contenere almeno una sezione.',
   formEmpty: "L'ordine di riproduzione sarebbe vuoto.",
   pitchOutOfRange: "La nota sarebbe fuori dall'estensione riproducibile.",
+  tempoRange: 'Il tempo deve essere compreso tra {min} e {max}.',
+  pasteCut:
+    "L'incollaggio si è fermato alla fine della sezione; il resto del contenuto copiato è stato escluso.",
+  timeSigRemoved:
+    'Le note che non rientrano più nella nuova indicazione metrica sono state rimosse: {count}. Annulla le ripristina.',
   editRefused: 'Impossibile apportare questa modifica.',
   // chords
   chordAt: 'Accordo alla battuta {bar}, movimento {beat}',

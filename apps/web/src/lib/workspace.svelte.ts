@@ -211,6 +211,11 @@ export class Tab {
   docKind = $state<DesignBlank['kind']>()
   /** the document makes sound in the page: the tab shows a speaker (docs/spec/shell.md, Playing) */
   playing = $state(false)
+  /**
+   * what closing would stop: a long action the editor reports (`EditorContext.onBusy`);
+   * closing asks first (docs/spec/shell.md, Long actions)
+   */
+  busy = $state<string | null>(null)
   /** name, time and size of the file as opened: a second pick of it is this tab */
   /** what the opened file was, to find it again when it is picked a second time */
   openedAs?: { name: string; lastModified: number; size: number; digest: Promise<string> }
@@ -708,6 +713,16 @@ let closing = false
 /** Close a tab; `discard` drops unsaved changes without asking (an AI told to discard them). */
 export async function closeTab(tab: Tab, options: { discard?: boolean } = {}): Promise<void> {
   if (tab.closed || tab.closing || tab.saveRunning || closing) return
+  // a long action that closing would stop asks first (shell.md, Long actions)
+  if (tab.busy && !options.discard) {
+    closing = true
+    const close = await askConfirm({
+      title: t('closeTab', { name: tab.title }),
+      message: tab.busy,
+      confirm: t('linkedCloseAnyway'),
+    }).finally(() => (closing = false))
+    if (!close || tab.closed) return
+  }
   // a host whose linked tabs have unsaved changes asks first (shell.md, Linked tabs)
   const unsavedLinks = workspace.tabs.filter(
     (other) => other.link?.hostId === tab.id && other.dirty,
@@ -1168,6 +1183,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     tab.docKind = data.kind
   } else if (data.type === 'playing') {
     tab.playing = data.playing
+  } else if (data.type === 'busy') {
+    tab.busy = data.message
   } else if (data.type === 'serialized' || data.type === 'failed') {
     if (data.requestId) {
       const request = requests.get(data.requestId)
@@ -1279,6 +1296,7 @@ function connect(tab: Tab): void {
   const channel = new MessageChannel()
   tab.channel = channel.port1
   tab.playing = false
+  tab.busy = null
   attachAgent(tab)
   channel.port1.onmessage = ({ data }: MessageEvent<EditorToShell>) => receive(tab, data)
   // typing in the editor keeps the idle preload waiting (shell.md, No editor before the first open)
@@ -1341,8 +1359,9 @@ export async function mountInPage(
     previousChannel = tab.channel
   const sessionId = previousMount ? crypto.randomUUID() : tab.agentSessionId
   tab.agentSessionId = sessionId
-  // a new editor starts silent (docs/spec/shell.md, Tabs › Playing)
+  // a new editor starts silent and idle (docs/spec/shell.md, Tabs › Playing; Long actions)
   tab.playing = false
+  tab.busy = null
   if (previousMount) {
     await previousMount.dispose()
     previousChannel?.postMessage({ type: 'dispose' })
@@ -1410,12 +1429,14 @@ export async function mountInPage(
       agentSessionId: sessionId,
       agentHost: agentMount.host,
       file: tab.file,
+      ...(tab.file && (tab.saveAsFirst || tab.dirty) ? { unsaved: true } : {}),
       platform,
       lang: currentLang(),
       onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),
       onTitle: (title) => receiveMounted({ type: 'title', title }),
       onDocKind: (kind) => receiveMounted({ type: 'doc-kind', kind }),
       onPlaying: (playing) => receiveMounted({ type: 'playing', playing }),
+      onBusy: (message) => receiveMounted({ type: 'busy', message }),
       onOpeningProgress: (shown) => receiveMounted({ type: 'opening-progress', shown }),
       onOpenFailed: (message, limit) =>
         receiveMounted({ type: 'failed', message, ...(limit ? { limit } : {}) }),

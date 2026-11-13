@@ -23,9 +23,15 @@ export default {
   exportSvg: 'Ảnh bản nhạc (SVG)…',
   exportPng: 'Ảnh bản nhạc (PNG)…',
   exportAccompaniment: 'Bao gồm các rãnh đệm',
-  importFailed: 'Không thể nhập “{name}”: {reason}. Hãy thử tệp MusicXML hoặc MIDI khác.',
+  importFailed: 'Không thể nhập “{name}”: {reason}. Hãy thử tệp MusicXML, MIDI hoặc ABC khác.',
+  notGladmusic: 'đây không phải là tệp nhạc của GladOffice.',
+  nothingToPlay: 'Chưa có nốt nào để phát.',
   exportFailed: 'Không thể xuất bài hát này: {reason}. Hãy thử định dạng xuất khác.',
   exporting: 'Đang xuất {format}…',
+  exportEncoding: 'Đang mã hóa {format}…',
+  exportStill: 'Vẫn đang xuất {format}…',
+  closeStopsExport:
+    'Quá trình xuất {format} vẫn đang chạy. Đóng tab sẽ dừng quá trình này và không có tệp nào được lưu.',
   interchangeReport: 'Báo cáo chuyển đổi',
   reportDropped: 'Đã lược bỏ',
   reportApproximated: 'Đã chuyển đổi gần đúng',
@@ -127,6 +133,10 @@ export default {
   lastSection: 'Mỗi bài hát phải có ít nhất một đoạn.',
   formEmpty: 'Thứ tự phát sẽ trống.',
   pitchOutOfRange: 'Nốt đó sẽ nằm ngoài âm vực cho phép.',
+  tempoRange: 'Nhịp độ phải nằm trong khoảng từ {min} đến {max}.',
+  pasteCut: 'Thao tác dán đã dừng ở cuối đoạn; phần còn lại của nội dung đã sao chép bị bỏ qua.',
+  timeSigRemoved:
+    'Các nốt không còn vừa với số chỉ nhịp mới đã bị xóa: {count}. Hoàn tác sẽ khôi phục lại.',
   editRefused: 'Không thể thực hiện thay đổi đó.',
   // chords
   chordAt: 'Hợp âm ở ô nhịp {bar}, phách {beat}',

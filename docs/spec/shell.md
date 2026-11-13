@@ -1940,7 +1940,12 @@ is cancelled. A click never seems to do nothing. In every editor and in the shel
   shows the running action's progress and starts nothing new. It never returns silently.
 - **Closing never cancels silently.** Closing a view that a running action depends on
   either keeps the action going with its progress still visible, or asks before
-  cancelling it. Each editor says which in its spec.
+  cancelling it. Each editor says which in its spec. An editor whose action stops with its
+  tab reports it while it runs (`EditorContext.onBusy`, a sentence in the user's language
+  saying what closing stops; null when it ends); closing that tab first asks in the shell's
+  confirm dialog: title "Close {name}", that sentence, **Close anyway** and Cancel, which
+  keeps the tab and the action. A close an AI asked for with `discard` does not ask. A
+  reloaded editor starts with nothing running.
 - **One more click, made plain.** When the work outlasted the browser's user activation
   and the browser needs a fresh click to choose where a file goes, the shell's "Your file
   is ready" dialog says so in one sentence and offers **Save file** (focused, so Enter
@@ -1961,6 +1966,8 @@ docs-pdf-export.md, Progress. Tests:
   the same for `HTML (website folder .zip)` and `EPUB (.epub)`
 - `the status message is a live region that is there before any message`
   (`apps/docs/tests/svelte-status-bar.test.ts`)
+- `closing a tab whose editor reports a running action asks first, and Cancel keeps it`
+  (`apps/web/tests/workspace-busy.test.ts`)
 
 ### Saving shows on the tab
 
@@ -2535,7 +2542,14 @@ to no ribbon tab, so it shows whatever tab is open, and no editor restyles it:
 - Undo and Redo are disabled when the editor's history has nothing to undo or redo; Save
   is disabled when the document has no unsaved changes. A document that was never saved
   counts as unsaved once it has content (a template, an import, a merged PDF, the Music
-  starter score), an empty new one does not. Disabled buttons take the shared disabled
+  starter score), an empty new one does not. So does a tab that has something to save
+  before its first edit, though it opened with a file: a copy whose file exists nowhere
+  yet (a music library piece: the tab's `saveAsFirst`) or one the shell already counts
+  as unsaved (the example song, a derived copy): the shell tells an in-page editor so
+  as it mounts (`EditorContext.unsaved`), and Save agrees with Ctrl/⌘+S (tests:
+  `an in-page editor hears that its file exists nowhere yet`,
+  `apps/web/tests/workspace-busy.test.ts`; Music: `a never-saved library copy enables
+  quick access Save`, `apps/music/tests/mount.test.ts`). Disabled buttons take the shared disabled
   look (Disabled controls, above); enabled ones show the pointer;
 - the buttons run the same commands as the editor's keyboard shortcuts: Save asks the
   shell to save (as File › Save does), Undo and Redo step the editor's own history;

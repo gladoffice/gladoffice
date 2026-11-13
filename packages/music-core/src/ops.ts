@@ -401,8 +401,13 @@ const OP_SCHEMAS = {
     .strictObject({ op: z.literal('delete_bar'), section: sectionRef, bar: barNo })
     .describe('Delete a bar; a section keeps at least one'),
   duplicate_bar: z
-    .strictObject({ op: z.literal('duplicate_bar'), section: sectionRef, bar: barNo })
-    .describe('Copy a bar right after itself'),
+    .strictObject({
+      op: z.literal('duplicate_bar'),
+      section: sectionRef,
+      bar: barNo,
+      toBar: barNo.optional().describe('copy bars bar…toBar as one block after toBar'),
+    })
+    .describe('Copy a bar (or a run of bars) right after itself'),
   add_section: z
     .strictObject({
       op: z.literal('add_section'),
@@ -1691,11 +1696,17 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
     }
     case 'duplicate_bar': {
       const section = findSection(doc, op.section)
-      const bar = findBar(section, op.bar)
-      if (section.bars.length >= MAX_BARS)
+      const last = op.toBar ?? op.bar
+      findBar(section, op.bar)
+      findBar(section, last)
+      if (last < op.bar) throw rejected(`toBar ${last} comes before bar ${op.bar}`, op.op)
+      const block = section.bars.slice(op.bar - 1, last)
+      if (section.bars.length + block.length > MAX_BARS)
         throw rejected(`a section keeps at most ${MAX_BARS} bars; delete a bar first`, op.op)
-      section.bars.splice(op.bar, 0, clone(bar))
-      return `${section.name}: bar ${op.bar} duplicated`
+      section.bars.splice(last, 0, ...block.map((bar) => clone(bar)))
+      return last === op.bar
+        ? `${section.name}: bar ${op.bar} duplicated`
+        : `${section.name}: bars ${op.bar}-${last} duplicated`
     }
     case 'add_section': {
       if (doc.sections.length >= MAX_SECTIONS)

@@ -25,10 +25,16 @@ export const en = {
   exportSvg: 'Score image (SVG)…',
   exportPng: 'Score image (PNG)…',
   exportAccompaniment: 'Include accompaniment tracks',
-  importFailed: 'Could not import “{name}”: {reason}. Try another MusicXML or MIDI file.',
+  importFailed: 'Could not import “{name}”: {reason}. Try another MusicXML, MIDI or ABC file.',
+  notGladmusic: 'it is not a GladOffice music file.',
+  nothingToPlay: 'There are no notes to play yet.',
   exportFailed: 'Could not export this song: {reason}. Try another export format.',
   // the status while an export runs (docs/spec/music.md, Interchange); {format} is MP3, PDF…
   exporting: 'Exporting {format}…',
+  exportEncoding: 'Encoding {format}…',
+  exportStill: 'Still exporting {format}…',
+  closeStopsExport:
+    'The {format} export is still running. Closing the tab stops it, and no file is saved.',
   interchangeReport: 'Conversion report',
   reportDropped: 'Dropped',
   reportApproximated: 'Approximated',
@@ -151,6 +157,10 @@ export const en = {
   lastSection: 'A song keeps at least one section.',
   formEmpty: 'The play order would be empty.',
   pitchOutOfRange: 'That note would be outside the playable range.',
+  tempoRange: 'Tempo must be between {min} and {max}.',
+  pasteCut: 'The paste stopped at the end of the section; the rest of the clip was left out.',
+  timeSigRemoved:
+    'Notes that no longer fit the new time signature were removed: {count}. Undo brings them back.',
   editRefused: 'That change could not be made.',
   // chords
   chordAt: 'Chord at bar {bar}, beat {beat}',
@@ -561,6 +571,8 @@ export interface MusicMessage {
   params?: Params
   /** a failure's thrown error: the status line offers Copy error details for it */
   error?: unknown
+  /** a long action's share done (0 to 1): the status line adds it as a percentage */
+  progress?: number
 }
 
 const shards = import.meta.glob<{ default: MusicStrings }>('./i18n/*.ts')

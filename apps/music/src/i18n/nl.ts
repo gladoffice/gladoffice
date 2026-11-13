@@ -26,9 +26,15 @@ export default {
   exportPng: 'Partituurafbeelding (PNG)…',
   exportAccompaniment: 'Begeleidingssporen opnemen',
   importFailed:
-    'Kan “{name}” niet importeren: {reason}. Probeer een ander MusicXML- of MIDI-bestand.',
+    'Kan “{name}” niet importeren: {reason}. Probeer een ander MusicXML-, MIDI- of ABC-bestand.',
+  notGladmusic: 'het is geen GladOffice-muziekbestand.',
+  nothingToPlay: 'Er zijn nog geen noten om af te spelen.',
   exportFailed: 'Kan dit nummer niet exporteren: {reason}. Probeer een ander exportformaat.',
   exporting: '{format} exporteren…',
+  exportEncoding: '{format} coderen…',
+  exportStill: '{format} wordt nog geëxporteerd…',
+  closeStopsExport:
+    'De {format}-export is nog bezig. Het tabblad sluiten stopt de export en er wordt geen bestand opgeslagen.',
   interchangeReport: 'Conversierapport',
   reportDropped: 'Weggelaten',
   reportApproximated: 'Benaderd',
@@ -133,6 +139,10 @@ export default {
   lastSection: 'Een nummer moet minstens één sectie bevatten.',
   formEmpty: 'De afspeelvolgorde zou leeg zijn.',
   pitchOutOfRange: 'Die noot zou buiten het speelbare bereik vallen.',
+  tempoRange: 'Het tempo moet tussen {min} en {max} liggen.',
+  pasteCut: 'Het plakken stopte aan het einde van de sectie; de rest van de clip is weggelaten.',
+  timeSigRemoved:
+    'Noten die niet meer in de nieuwe maatsoort passen, zijn verwijderd: {count}. Met Ongedaan maken komen ze terug.',
   editRefused: 'Die wijziging kan niet worden uitgevoerd.',
   // chords
   chordAt: 'Akkoord in maat {bar}, tel {beat}',

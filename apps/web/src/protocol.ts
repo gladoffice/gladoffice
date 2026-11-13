@@ -117,6 +117,8 @@ export type EditorToShell =
   | { type: 'doc-kind'; kind: NonNullable<DesignBlank['kind']> }
   /** the document makes sound in the page, or stopped (`EditorContext.onPlaying`) */
   | { type: 'playing'; playing: boolean }
+  /** a long action closing would stop runs, or ended (`EditorContext.onBusy`) */
+  | { type: 'busy'; message: string | null }
   | { type: 'serialized'; requestId: string; file: OfficeFile }
   /**
    * Without `requestId`: the tab's editor could not open its file, before or after

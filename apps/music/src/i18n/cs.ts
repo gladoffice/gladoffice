@@ -26,9 +26,15 @@ export default {
   exportPng: 'Obrázek partitury (PNG)…',
   exportAccompaniment: 'Zahrnout doprovodné stopy',
   importFailed:
-    'Soubor „{name}“ se nepodařilo importovat: {reason}. Zkuste jiný soubor MusicXML nebo MIDI.',
+    'Soubor „{name}“ se nepodařilo importovat: {reason}. Zkuste jiný soubor MusicXML, MIDI nebo ABC.',
+  notGladmusic: 'nejde o hudební soubor GladOffice.',
+  nothingToPlay: 'Zatím nejsou žádné noty k přehrání.',
   exportFailed: 'Tuto skladbu se nepodařilo exportovat: {reason}. Zkuste jiný formát exportu.',
   exporting: 'Exportování do {format}…',
+  exportEncoding: 'Kódování do {format}…',
+  exportStill: 'Export do {format} stále probíhá…',
+  closeStopsExport:
+    'Export do {format} stále probíhá. Zavřením karty se zastaví a žádný soubor se neuloží.',
   interchangeReport: 'Zpráva o převodu',
   reportDropped: 'Vynecháno',
   reportApproximated: 'Aproximováno',
@@ -132,6 +138,10 @@ export default {
   lastSection: 'Skladba musí obsahovat alespoň jednu část.',
   formEmpty: 'Pořadí přehrávání by bylo prázdné.',
   pitchOutOfRange: 'Tato nota by byla mimo hratelný rozsah.',
+  tempoRange: 'Tempo musí být mezi {min} a {max}.',
+  pasteCut: 'Vložení skončilo na konci části; zbytek zkopírovaného obsahu byl vynechán.',
+  timeSigRemoved:
+    'Noty, které se již nevejdou do nového taktového označení, byly odstraněny: {count}. Zpět je vrátí.',
   editRefused: 'Tuto změnu se nepodařilo provést.',
   // chords
   chordAt: 'Akord v taktu {bar}, na době {beat}',

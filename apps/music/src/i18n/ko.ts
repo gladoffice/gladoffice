@@ -24,9 +24,15 @@ export default {
   exportPng: '악보 이미지(PNG)…',
   exportAccompaniment: '반주 트랙 포함',
   importFailed:
-    '“{name}” 파일을 가져올 수 없습니다: {reason}. 다른 MusicXML 또는 MIDI 파일로 다시 시도하세요.',
+    '“{name}” 파일을 가져올 수 없습니다: {reason}. 다른 MusicXML, MIDI 또는 ABC 파일로 다시 시도하세요.',
+  notGladmusic: 'GladOffice 음악 파일이 아닙니다.',
+  nothingToPlay: '재생할 음표가 아직 없습니다.',
   exportFailed: '이 곡을 내보낼 수 없습니다: {reason}. 다른 내보내기 형식으로 다시 시도하세요.',
   exporting: '{format} 내보내는 중…',
+  exportEncoding: '{format} 인코딩하는 중…',
+  exportStill: '{format} 내보내기가 아직 진행 중입니다…',
+  closeStopsExport:
+    '{format} 내보내기가 아직 진행 중입니다. 탭을 닫으면 내보내기가 중단되고 파일이 저장되지 않습니다.',
   interchangeReport: '변환 보고서',
   reportDropped: '생략됨',
   reportApproximated: '근사 변환됨',
@@ -127,6 +133,10 @@ export default {
   lastSection: '곡에는 구간이 하나 이상 있어야 합니다.',
   formEmpty: '재생 순서가 비게 됩니다.',
   pitchOutOfRange: '이 음은 연주 가능한 음역을 벗어납니다.',
+  tempoRange: '템포는 {min}에서 {max} 사이여야 합니다.',
+  pasteCut: '붙여넣기가 구간 끝에서 멈췄습니다. 클립의 나머지는 제외되었습니다.',
+  timeSigRemoved:
+    '새 박자표에 맞지 않게 된 음표를 제거했습니다: {count}개. 실행 취소하면 되돌릴 수 있습니다.',
   editRefused: '변경할 수 없습니다.',
   // chords
   chordAt: '{bar}번째 마디, {beat}박의 코드',

@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The music editor UI, part 2 (docs/spec/music.md): tracks, chords, transpose, piano, song settings. */
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
@@ -152,6 +155,56 @@ describe('music tracks in the panel', () => {
   })
 })
 
+describe('music new notes tracks', () => {
+  it("a new notes track gets a numbered name, is selected and starts in its instrument's octave", async () => {
+    const ui = await open(starterScore('Song'))
+    const form = ui.host.querySelector<HTMLFormElement>('.music-add-track')!
+    const [kind, preset] = [...form.querySelectorAll('select')]
+    ui.choose(kind!, 'notes')
+    ui.choose(preset!, '')
+    flushSync(() => form.requestSubmit())
+    ui.choose(preset!, 'cello')
+    flushSync(() => form.requestSubmit())
+    const doc = await ui.saved()
+    const notes = doc.tracks.filter((t) => t.kind === 'notes')
+    expect(notes.map((t) => t.name)).toEqual(['Melody', 'Melody 2', 'Melody 3'])
+    // the new track is the edited one, its first event selected
+    expect(ui.host.querySelector('.music-status')?.textContent).toContain('Melody 3')
+    const score = ui.host.querySelector<HTMLElement>('.music-score')!
+    flushSync(() => score.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true })))
+    const written = (await ui.saved()).sections[0]!.bars[0]!.notes[notes[2]!.id]![0]!.pitch!
+    // the cello's octave: C4 at most, not the treble default C5
+    expect(written).toBeLessThanOrEqual(60)
+    ui.handle.dispose()
+  })
+})
+
+describe('music track names and mix', () => {
+  it('mute and solo are named in full, a muted staff is dimmed and the lowest note shows its name', async () => {
+    const ui = await open(twinkle())
+    await ui.barNumbers()
+    const melody = ui.host.querySelector('.music-track[data-track="melody"]')!
+    const mute = melody.querySelector<HTMLButtonElement>(`button[aria-label="${en.mute}"]`)!
+    expect(mute.textContent?.trim()).toBe(en.muteShort)
+    expect(melody.querySelector(`button[aria-label="${en.solo}"]`)).not.toBeNull()
+    flushSync(() => mute.click())
+    await vi.waitFor(() =>
+      expect(
+        [...ui.host.querySelectorAll('.music-staff-name.muted')].map((n) => n.textContent),
+      ).toEqual([en.track_melody]),
+    )
+    const register = [...ui.host.querySelectorAll<HTMLLabelElement>('.music-panel label')].find(
+      (l) => l.querySelector('span')?.textContent === en.register,
+    )!
+    const low = Number(register.querySelector('input')!.value)
+    const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+    expect(register.querySelector('output')?.textContent).toBe(
+      `${names[low % 12]}${Math.floor(low / 12) - 1}`,
+    )
+    ui.handle.dispose()
+  })
+})
+
 describe('music chords suggested from the melody', () => {
   it('music suggest chords previews in colour and accepts as one undo step', async () => {
     const ui = await open(twinkle())
@@ -246,6 +299,24 @@ describe('music transpose, piano and song settings', () => {
     expect(melody[1]).toMatchObject({ pitch: 67, chord: [72] })
     ui.click(en.pianoKeyboard)
     expect(ui.host.querySelector('.music-piano')).toBeNull()
+    ui.handle.dispose()
+  })
+
+  it('a time signature change that removes notes says how many', async () => {
+    const ui = await open(twinkle(), {})
+    ui.tab(en.song)
+    const select = [...ui.host.querySelectorAll<HTMLLabelElement>('.music-panel label')]
+      .find((l) => l.querySelector('span')?.textContent === en.timeSignature)!
+      .querySelector('select')!
+    const message = () => ui.host.querySelector('.music-message')?.textContent ?? null
+    // 4/4 to 3/4: the fourth beat of every melody bar goes (bars 1 and 3 had a note there)
+    ui.choose(select, '3/4')
+    expect(message()).toBe(
+      'Notes that no longer fit the new time signature were removed: 2. Undo brings them back.',
+    )
+    // back to 4/4 removes nothing
+    ui.choose(select, '4/4')
+    expect(message()).toBeNull()
     ui.handle.dispose()
   })
 
@@ -345,6 +416,60 @@ describe('music example and library', () => {
     flushSync(() => item.dispatchEvent(menuPlain))
     expect(menuPlain.defaultPrevented).toBe(true)
     expect(request).toHaveBeenCalledTimes(2)
+    ui.handle.dispose()
+  })
+})
+
+describe('music view follows the selection', () => {
+  it('the score scrolls the selected event into view when the selection moves', async () => {
+    const scrolled: Element[] = []
+    const original = Element.prototype.scrollIntoView
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this)
+    }
+    try {
+      const ui = await open(twinkle())
+      await ui.barNumbers()
+      const score = ui.host.querySelector<HTMLElement>('.music-score')!
+      const key = (k: string) =>
+        flushSync(() =>
+          score.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })),
+        )
+      key('ArrowRight')
+      for (let i = 0; i < 5; i++) key('ArrowRight')
+      await vi.waitFor(() => {
+        const last = scrolled.at(-1)
+        expect(last?.classList.contains('music-selected')).toBe(true)
+        expect(last?.classList.contains('focus')).toBe(true)
+      })
+      const before = scrolled.length
+      // the same selection again scrolls nothing more
+      flushSync()
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      expect(scrolled.length).toBe(before)
+      // a bar selection (a keyboard click on bar 3's number) shows its first bar
+      flushSync(() => ui.host.querySelectorAll<HTMLButtonElement>('.music-bar-number')[2]!.click())
+      await vi.waitFor(() =>
+        expect(scrolled.at(-1)?.classList.contains('music-bar-selected')).toBe(true),
+      )
+      ui.handle.dispose()
+    } finally {
+      Element.prototype.scrollIntoView = original
+    }
+  })
+})
+
+describe('music banners', () => {
+  it('the melody and suggestion banners overlay the score instead of pushing it down', async () => {
+    const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../src/music.css'), 'utf8')
+    const rule = /\.music-banners\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
+    expect(rule).toMatch(/position:\s*absolute/)
+    expect(/\.music-score-area\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/position:\s*relative/)
+    const ui = await open(starterScore('Song'))
+    const area = ui.host.querySelector('.music-score-area')!
+    // the empty-melody banner sits in the overlay, beside the score, not above it
+    expect(area.querySelector('.music-banners .music-banner')?.textContent).toContain(en.emptyMelody)
+    expect(area.querySelector(':scope > .music-score')).not.toBeNull()
     ui.handle.dispose()
   })
 })

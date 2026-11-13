@@ -5,6 +5,7 @@ import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platfo
 import { parseMusicFile, serialize } from '@gladoffice/music-core'
 import { starterScore } from '../src/starter'
 import { mountEditor } from '../src/mount.svelte'
+import { Player } from '../src/player.svelte'
 import { en } from '../src/strings'
 import { setEditorErrorHandler } from '@gladoffice/platform/error-report'
 
@@ -59,6 +60,7 @@ async function editor(input?: OfficeFile, newTab = true) {
     } as unknown as EditorContext['platform'],
     onDirty: vi.fn(),
     onTitle: vi.fn(),
+    onBusy: vi.fn(),
     request: vi.fn(),
     exportFile: vi.fn(async () => true),
     ...(newTab ? { openNew: vi.fn() } : {}),
@@ -362,13 +364,9 @@ it('music export shows its status before the render and clears it after', async 
     await app.click('MP3…')
     expect(status()).toBe('Exporting MP3…')
     expect(audio.encodeAudio).not.toHaveBeenCalled()
-    // a second click while it runs starts nothing, and the status stays
-    await app.click('MP3…')
-    flushSync()
-    expect(status()).toBe('Exporting MP3…')
     await paint()
     await vi.waitFor(() => expect(app.context.exportFile).toHaveBeenCalledOnce())
-    expect(statusAtWork).toBe('Exporting MP3…')
+    expect(statusAtWork).toBe('Encoding MP3…')
     expect(audio.encodeAudio).toHaveBeenCalledOnce()
     await vi.waitFor(() => {
       flushSync()
@@ -396,6 +394,148 @@ it('music export failure replaces the busy status with the failure', async () =>
       expect(status()).toContain('Could not export this song: no pages.')
     })
     expect(app.context.exportFile).not.toHaveBeenCalled()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('music export tells the shell closing would stop it, until it ends', async () => {
+  const paint = holdFrames()
+  try {
+    const app = await editor()
+    let busyAtWork: unknown = 'not called'
+    audio.encodeAudio.mockImplementationOnce(async () => {
+      busyAtWork = vi.mocked(app.context.onBusy!).mock.calls.at(-1)?.[0]
+      return new Uint8Array([42])
+    })
+    await app.click('MP3…')
+    expect(app.context.onBusy).toHaveBeenLastCalledWith(
+      'The MP3 export is still running. Closing the tab stops it, and no file is saved.',
+    )
+    await paint()
+    await vi.waitFor(() => expect(app.context.exportFile).toHaveBeenCalledOnce())
+    expect(busyAtWork).toContain('The MP3 export is still running.')
+    await vi.waitFor(() => {
+      flushSync()
+      expect(app.context.onBusy).toHaveBeenLastCalledWith(null)
+    })
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it("music audio export shows the render's progress and then the encoding step", async () => {
+  const paint = holdFrames()
+  try {
+    const app = await editor()
+    const status = () => app.host.querySelector('.music-message')?.textContent?.trim() ?? null
+    const seen: (string | null)[] = []
+    vi.spyOn(Player.prototype, 'current').mockImplementationOnce(async (progress) => {
+      progress?.(0.4)
+      flushSync()
+      seen.push(status())
+      progress?.(0.404)
+      progress?.(1)
+      flushSync()
+      seen.push(status())
+      return { left: new Float32Array(4), right: new Float32Array(4), sampleRate: 48000 }
+    })
+    audio.encodeAudio.mockImplementationOnce(async () => {
+      seen.push(status())
+      return new Uint8Array([42])
+    })
+    await app.click('MP3…')
+    await vi.waitFor(async () => {
+      await paint()
+      expect(app.context.exportFile).toHaveBeenCalledOnce()
+    })
+    // the encoding step painted before the encoder ran
+    expect(seen.map((text) => text?.replace(/\s+/g, ' '))).toEqual([
+      'Exporting MP3… 40%',
+      'Exporting MP3… 100%',
+      'Encoding MP3…',
+    ])
+  } finally {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  }
+})
+
+it('a second music export joins the running one and says so', async () => {
+  const paint = holdFrames()
+  try {
+    const app = await editor()
+    const status = () =>
+      app.host.querySelector('.music-message')?.textContent?.trim().replace(/\s+/g, ' ') ?? null
+    let finish!: () => void
+    vi.spyOn(Player.prototype, 'current').mockImplementationOnce(async (progress) => {
+      progress?.(0.25)
+      await new Promise<void>((resolve) => (finish = resolve))
+      return { left: new Float32Array(4), right: new Float32Array(4), sampleRate: 48000 }
+    })
+    await app.click('WAV (16-bit)…')
+    await paint()
+    await vi.waitFor(() => expect(finish).toBeDefined())
+    flushSync()
+    expect(status()).toBe('Exporting WAV… 25%')
+    // the second export starts nothing and says the first one is still running
+    await app.click('PDF score…')
+    flushSync()
+    expect(status()).toBe('Still exporting WAV… 25%')
+    expect(scoreExport.exportScore).not.toHaveBeenCalled()
+    finish()
+    await vi.waitFor(() => expect(app.context.exportFile).toHaveBeenCalledOnce())
+    await vi.waitFor(() => {
+      flushSync()
+      expect(status()).toBeNull()
+    })
+  } finally {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  }
+})
+
+it('the music status live region is there before its first message', async () => {
+  const app = await editor()
+  const live = app.host.querySelectorAll('.music-status [role="status"]')
+  expect(live).toHaveLength(1)
+  expect(live[0]!.textContent?.trim()).toBe('')
+})
+
+it('an import failure names every import format and has one full stop', async () => {
+  const app = await editor()
+  vi.mocked(app.context.platform.files.open).mockResolvedValue([file('corrupt.mid')])
+  converters.importMidi.mockImplementation(() => {
+    throw new Error('MIDI header MThd is missing; choose a Standard MIDI File.')
+  })
+  await app.click('Import…')
+  await vi.waitFor(() =>
+    expect(app.host.querySelector('.music-message')?.textContent).toContain(
+      'Could not import “corrupt.mid”: MIDI header MThd is missing; choose a Standard MIDI File. Try another MusicXML, MIDI or ABC file.',
+    ),
+  )
+})
+
+it('an empty score exports no silent audio', async () => {
+  const empty = score()
+  empty.tracks = empty.tracks.filter((t) => t.kind === 'notes')
+  for (const bar of empty.sections[0]!.bars) bar.notes = {}
+  const app = await editor({ ...file('empty.gladmusic'), bytes: serialize(empty) })
+  await app.click('WAV (16-bit)…')
+  await vi.waitFor(() =>
+    expect(app.host.querySelector('.music-message')?.textContent).toBe(
+      'There are no notes to play yet.',
+    ),
+  )
+  expect(app.context.exportFile).not.toHaveBeenCalled()
+  // a score export still works
+  const paint = holdFrames()
+  try {
+    await app.click('PDF score…')
+    await vi.waitFor(async () => {
+      await paint()
+      expect(app.context.exportFile).toHaveBeenCalledOnce()
+    })
   } finally {
     vi.unstubAllGlobals()
   }
