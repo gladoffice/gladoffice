@@ -20,6 +20,7 @@ import type {
 import {
   AgentSurfaceError,
   createAgentSurface,
+  SAVE_THROUGH_WORKSPACE,
   type AgentSurfaceRun,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface'
@@ -55,7 +56,7 @@ import basePrompt from './prompts/base.md?raw'
 const PROMPT = `${basePrompt.trim()}
 
 # This editor
-- Never save, export, download, rename files or fetch remote images. Only create_document, when listed, creates a new unsaved CSV document of one sheet.`
+- ${SAVE_THROUGH_WORKSPACE} Never rename files or fetch remote images. Only create_document, when listed, creates a new unsaved CSV document of one sheet.`
 /** Unsaved CSV through EditorContext.openNew, never the file system. */
 const OUTPUT_TOOL: AgentToolDef = {
   name: 'create_document',
