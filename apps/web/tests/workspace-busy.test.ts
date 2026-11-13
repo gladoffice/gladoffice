@@ -130,3 +130,20 @@ it('an AI close with discard does not ask about a running action', async () => {
   expect(f.askConfirm).not.toHaveBeenCalled()
   expect(workspace.workspace.tabs).not.toContain(tab)
 })
+
+it('an in-page editor hears that its file exists nowhere yet', async () => {
+  const contexts: EditorContext[] = []
+  const load = async () => ({
+    mountEditor: async (_container: HTMLElement, ctx: EditorContext): Promise<EditorHandle> => {
+      contexts.push(ctx)
+      return { save: vi.fn(), dispose: vi.fn() }
+    },
+  })
+  const saved = workspace.createTab('music', file)
+  await workspace.mountInPage(saved, document.createElement('div'), load)
+  expect(contexts[0]!.unsaved).toBeFalsy()
+  const copy = workspace.createTab('music', { ...file, id: 'copy' })
+  copy.saveAsFirst = true
+  await workspace.mountInPage(copy, document.createElement('div'), load)
+  expect(contexts[1]!.unsaved).toBe(true)
+})

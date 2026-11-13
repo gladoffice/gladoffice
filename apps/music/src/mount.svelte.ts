@@ -265,9 +265,10 @@ export async function mountEditor(
   const props = $state({
     /**
      * quick access's Save (docs/spec/shell.md, Quick access): an edit no save holds yet, or
-     * a score never saved (the starter, an import), which has content from the start
+     * a score never saved (the starter, an import, a library copy the shell says exists
+     * nowhere yet), which has content from the start
      */
-    unsaved: edited || !original,
+    unsaved: edited || !original || !!context.unsaved,
     /** a failed import, export or example: the status line shows it (docs/spec/quality.md) */
     failure: null as MusicMessage | null,
     /** an export in progress: the status line shows it (docs/spec/music.md, Interchange) */

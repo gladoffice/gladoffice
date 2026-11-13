@@ -1429,6 +1429,7 @@ export async function mountInPage(
       agentSessionId: sessionId,
       agentHost: agentMount.host,
       file: tab.file,
+      ...(tab.file && (tab.saveAsFirst || tab.dirty) ? { unsaved: true } : {}),
       platform,
       lang: currentLang(),
       onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),

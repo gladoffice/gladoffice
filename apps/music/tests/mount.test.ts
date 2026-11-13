@@ -216,6 +216,25 @@ describe('music editor', () => {
     }
   })
 
+  it('a never-saved library copy enables quick access Save', async () => {
+    const save = (host: HTMLElement) =>
+      host.querySelector<HTMLButtonElement>('.gladoffice-quick-access button')!
+    const opened = document.body.appendChild(document.createElement('div'))
+    const first = await mountEditor(opened, context(musicFile(sampleBytes)))
+    flushSync()
+    expect(save(opened).disabled).toBe(true)
+    first.dispose()
+    const copy = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(copy, { ...context(musicFile(sampleBytes)), unsaved: true })
+    flushSync()
+    expect(save(copy).disabled).toBe(false)
+    // once saved, it has nothing to save
+    handle.saved!(await handle.save())
+    flushSync()
+    expect(save(copy).disabled).toBe(true)
+    handle.dispose()
+  })
+
   it('saves an unedited score byte for byte', async () => {
     const original = musicFile(sampleBytes)
     const host = document.body.appendChild(document.createElement('div'))

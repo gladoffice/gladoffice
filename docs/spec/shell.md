@@ -2542,7 +2542,14 @@ to no ribbon tab, so it shows whatever tab is open, and no editor restyles it:
 - Undo and Redo are disabled when the editor's history has nothing to undo or redo; Save
   is disabled when the document has no unsaved changes. A document that was never saved
   counts as unsaved once it has content (a template, an import, a merged PDF, the Music
-  starter score), an empty new one does not. Disabled buttons take the shared disabled
+  starter score), an empty new one does not. So does a tab that has something to save
+  before its first edit, though it opened with a file: a copy whose file exists nowhere
+  yet (a music library piece: the tab's `saveAsFirst`) or one the shell already counts
+  as unsaved (the example song, a derived copy): the shell tells an in-page editor so
+  as it mounts (`EditorContext.unsaved`), and Save agrees with Ctrl/⌘+S (tests:
+  `an in-page editor hears that its file exists nowhere yet`,
+  `apps/web/tests/workspace-busy.test.ts`; Music: `a never-saved library copy enables
+  quick access Save`, `apps/music/tests/mount.test.ts`). Disabled buttons take the shared disabled
   look (Disabled controls, above); enabled ones show the pointer;
 - the buttons run the same commands as the editor's keyboard shortcuts: Save asks the
   shell to save (as File › Save does), Undo and Redo step the editor's own history;
