@@ -41,6 +41,11 @@
 
   let input: HTMLInputElement
   let length = $state(0)
+  /**
+   * The place whose syllable the input holds: the text is written there, even when the
+   * field has already moved on (an input left behind in another system blurs late).
+   */
+  let shown: LyricField | null = null
 
   // a new place shows its note's syllable, selected, so typing replaces it
   $effect(() => {
@@ -48,12 +53,17 @@
     if (!field) return
     const { at, verse } = field
     untrack(() => {
+      shown = { at, verse }
       input.value = lyricOf(controller.doc, controller.track, at, verse)?.text ?? ''
       length = input.value.length
       input.focus({ preventScroll: true })
       input.select()
-      scrollIntoViewGently(input, { block: 'nearest', inline: 'nearest' })
     })
+    // after the score's own scroll to the selected note, so the field ends up in view too
+    const frame = requestAnimationFrame(() =>
+      scrollIntoViewGently(input, { block: 'nearest', inline: 'nearest' }),
+    )
+    return () => cancelAnimationFrame(frame)
   })
 
   function go(step: LyricStep, move = true): void {
@@ -61,7 +71,7 @@
     if (move) onMove(step.next)
   }
   const finish = (text: string, end: LyricEnd, move = true) => {
-    if (field) go(endLyric(controller.doc, controller.track, field, text, end), move)
+    if (shown) go(endLyric(controller.doc, controller.track, shown, text, end), move)
   }
 
   function keydown(event: KeyboardEvent): void {
@@ -78,7 +88,8 @@
     length = input.value.length
     const parsed = lyricInput(input.value)
     if (!parsed) return
-    if ('phrase' in parsed) go(pasteLyrics(controller.doc, controller.track, field, parsed.phrase))
+    if ('phrase' in parsed)
+      go(pasteLyrics(controller.doc, controller.track, shown ?? field, parsed.phrase))
     else finish(parsed.text, parsed.end)
   }
 
