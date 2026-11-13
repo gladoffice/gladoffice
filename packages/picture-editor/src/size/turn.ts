@@ -37,7 +37,7 @@ function turnInto<T extends Uint8Array | Uint32Array>(src: T, out: T, width: num
 }
 
 /** a picture turned or mirrored (a 90° turn swaps its sides) */
-export function turnPixels(p: Pixels, turn: Turn): Pixels {
+function turnPixels(p: Pixels, turn: Turn): Pixels {
   const side = turn === 'left' || turn === 'right'
   const data = new Uint8ClampedArray(p.data.length)
   const words = (a: Uint8ClampedArray) =>
