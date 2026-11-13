@@ -7,6 +7,8 @@
 // and html2canvas takes the screenshots. Code & Text opens it in a hidden same-origin
 // frame and talks to it over a MessagePort.
 import '@gladoffice/platform/trusted-types-default'
+// next, before any request: the page's connect-src (architecture.md, Connections narrowed at startup)
+import './connect-meta'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import html2canvas from 'html2canvas'
 import {

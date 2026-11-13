@@ -9,6 +9,10 @@ export default {
   provider: 'Provedor',
   customProvider: 'Personalizado compatível com OpenAI',
   customBaseUrl: 'URL base da API personalizada',
+  hostsLabel: 'Outros hosts aos quais o app pode se conectar (um por linha)',
+  hostsNote: 'Os hosts adicionados entram em vigor depois que você recarregar a página.',
+  hostNotAllowed:
+    'Esta página não pode se conectar a {host}. Adicione-o em “Outros hosts aos quais o app pode se conectar” e recarregue a página.',
   modelId: 'ID do modelo',
   modelPlaceholder: 'Use um ID de modelo do seu provedor',
   apiKey: 'Chave de API',
