@@ -123,6 +123,8 @@ export default {
   saveFormatNoticeLossyPicture: 'この形式では画像の品質が一部失われます。',
   saveFormatNoticeLossySound: 'この形式では音声の品質が一部失われます。',
   saveFormatNoticeLossyVideo: 'この形式では映像と音声の品質が一部失われます。',
+  saveFormatNoticeLossyModel:
+    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
   saveFormat_docx: 'Word文書(.docx)',
   saveFormat_docm: 'Wordマクロ有効文書(.docm)',
   saveFormat_dotx: 'Wordテンプレート(.dotx)',

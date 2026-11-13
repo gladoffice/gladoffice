@@ -14,10 +14,13 @@ import { stringsFor, text, uiLang } from './i18n'
 import Scene3dEditor from './Scene3dEditor.svelte'
 
 const GLB: SaveFormat = { id: 'glb', extensions: ['glb'], mimeType: 'model/gltf-binary' }
-/** a scene written as plain geometry: names, lights, cameras and parameters are lost */
+/**
+ * a scene written as plain geometry: names, lights, cameras and parameters are lost, so
+ * Save As writes them as a copy and the tab keeps its scene (scene3d.md, Save As and Export)
+ */
 const EXPORTS: SaveFormat[] = [
-  { id: 'obj', extensions: ['obj'], mimeType: 'model/obj', notice: 'lossy' },
-  { id: 'stl', extensions: ['stl'], mimeType: 'model/stl', notice: 'lossy' },
+  { id: 'obj', extensions: ['obj'], mimeType: 'model/obj', notice: 'lossy', export: true },
+  { id: 'stl', extensions: ['stl'], mimeType: 'model/stl', notice: 'lossy', export: true },
 ]
 const FORMATS = [GLB, ...EXPORTS]
 
@@ -66,14 +69,11 @@ export async function mountEditor(
   }
 
   let name = original?.name ?? sample ?? 'Untitled.glb'
-  let format: SaveFormat =
+  const format =
     FORMATS.find((f) => f.extensions.some((e) => name.toLowerCase().endsWith(`.${e}`))) ?? GLB
   // a file that is not GLB becomes a GLB scene beside it
   let converted = Boolean(original && format !== GLB)
-  if (converted) {
-    name = `${base(name)}.glb`
-    format = GLB
-  }
+  if (converted) name = `${base(name)}.glb`
   const untitledId = crypto.randomUUID()
 
   const props = $state({
@@ -140,19 +140,18 @@ export async function mountEditor(
     lastModified: Date.now(),
   })
 
+  const exported = async (as: SaveFormat) =>
+    file(await exportModel(doc, as.id as 'obj' | 'stl'), as, `${base(name)}.${as.extensions[0]}`)
+
   return {
     async save(options) {
       await controller.idle()
       const chosen = FORMATS.find((f) => f.id === options?.format)
-      if (chosen) {
-        format = chosen
-        if (!chosen.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`)))
-          name = `${base(name)}.${chosen.extensions[0]}`
-      }
+      // an export is written under its own name; the scene's file and name stay
+      if (chosen?.export) return exported(chosen)
+      if (chosen && !name.toLowerCase().endsWith('.glb')) name = `${base(name)}.glb`
       if (original && !doc.dirty && !converted && !chosen) return original
-      const bytes =
-        format === GLB ? await doc.save() : await exportModel(doc, format.id as 'obj' | 'stl')
-      return file(bytes, format, name)
+      return file(await doc.save(), GLB, name)
     },
     saveFormats: () => FORMATS,
     saved(saved: OfficeFile) {
@@ -169,11 +168,7 @@ export async function mountEditor(
       const as = EXPORTS.find((f) => f.id === id)
       if (!as) throw new Error(`No export ${id}`)
       await controller.idle()
-      return file(
-        await exportModel(doc, as.id as 'obj' | 'stl'),
-        as,
-        `${base(name)}.${as.extensions[0]}`,
-      )
+      return exported(as)
     },
     focus: () => container.querySelector<HTMLElement>('.s3-editor')?.focus(),
     async undo() {

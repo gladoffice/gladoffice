@@ -123,6 +123,8 @@ export default {
   saveFormatNoticeLossyPicture: 'يُفقد جزء من جودة الصورة في هذا التنسيق.',
   saveFormatNoticeLossySound: 'يُفقد جزء من جودة الصوت في هذا التنسيق.',
   saveFormatNoticeLossyVideo: 'يُفقد جزء من جودة الصورة والصوت في هذا التنسيق.',
+  saveFormatNoticeLossyModel:
+    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
   saveFormat_docx: 'مستند Word (.docx)',
   saveFormat_docm: 'مستند Word الممكّن بوحدات الماكرو (.docm)',
   saveFormat_dotx: 'قالب Word (.dotx)',

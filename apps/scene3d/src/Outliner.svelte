@@ -12,15 +12,19 @@
     Package,
     Shapes,
   } from 'lucide'
+  import { IS_MAC } from '@gladoffice/i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   import type { DropPlace, SceneController } from './controller.svelte'
   import type { NodeKind, SceneNode } from './core'
   import Menu, { type MenuEntry } from './Menu.svelte'
 
   /**
    * The outliner (docs/spec/scene3d.md, The editor › Outliner): the scene's tree with an icon
-   * per kind; a click selects, a double click or F2 renames, the eye shows and hides, a drag
-   * changes order and parent, and a context menu has Duplicate, Delete, Group and Rename.
+   * per kind; a click selects (Shift+click a range of rows, Ctrl/⌘+click one more or one
+   * less), a double click or F2 renames, the eye shows and hides, a drag
+   * changes order and parent, and a context menu (right click, or a long press by touch) has
+   * Duplicate, Delete, Group and Rename.
    */
   let { controller }: { controller: SceneController } = $props()
   const c = $derived(controller)
@@ -40,15 +44,71 @@
   let over = $state<{ id: string; place: DropPlace } | null>(null)
   let menuAt = $state<{ x: number; y: number } | null>(null)
 
+  // the last selected row is shown, also a new duplicate at the end of a long list
+  $effect(() => {
+    const id = c.selection.at(-1)
+    const rows = tree?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? []
+    if (id)
+      scrollIntoViewGently(
+        [...rows].find((r) => r.dataset.id === id),
+        { block: 'nearest' },
+      )
+  })
+
   function toggle(id: string) {
     const next = new Set(collapsed)
     if (!next.delete(id)) next.add(id)
     collapsed = next
   }
 
-  function rowClick(event: MouseEvent, id: string) {
-    c.click(id, event.shiftKey || event.ctrlKey || event.metaKey)
+  /** the rows shown from `from` to `to`, `from` first (the first selected node keeps a Boolean) */
+  function range(ids: string[], from: string, to: string): string[] {
+    const a = ids.indexOf(from)
+    const b = ids.indexOf(to)
+    return a <= b ? ids.slice(a, b + 1) : ids.slice(b, a + 1).reverse()
   }
+
+  /** where a Shift+click range starts: the row last clicked without Shift */
+  let anchor: string | null = null
+  function rowClick(event: MouseEvent, id: string) {
+    // the click that ends a long press is not a click
+    if (longPressed) return void (longPressed = false)
+    const ids = [...(tree?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? [])].map(
+      (row) => row.dataset.id!,
+    )
+    const from = anchor && ids.includes(anchor) ? anchor : c.selection.at(-1)
+    if (event.shiftKey && from && ids.includes(from)) return c.select(range(ids, from, id))
+    anchor = id
+    c.click(id, (IS_MAC ? event.metaKey : event.ctrlKey) || event.shiftKey)
+  }
+
+  /* a touch held still for 500 ms opens the row menu, as a right click does: a phone has no
+     right click, and iOS sends no contextmenu for a long press */
+  const LONG_PRESS = 500
+  let press: { timer: ReturnType<typeof setTimeout>; x: number; y: number } | null = null
+  let longPressed = false
+  function pressStart(event: PointerEvent, id: string) {
+    pressEnd()
+    longPressed = false
+    if (event.pointerType !== 'touch') return
+    const at = { x: event.clientX, y: event.clientY }
+    press = {
+      ...at,
+      timer: setTimeout(() => {
+        press = null
+        longPressed = true
+        openMenu(id, at)
+      }, LONG_PRESS),
+    }
+  }
+  function pressMove(event: PointerEvent) {
+    if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) pressEnd()
+  }
+  function pressEnd() {
+    if (press) clearTimeout(press.timer)
+    press = null
+  }
+  $effect(() => pressEnd)
 
   function rowKey(event: KeyboardEvent, node: SceneNode) {
     // keys typed in the row's rename field are the field's (Space, arrows)
@@ -170,6 +230,10 @@
       draggable={c.renaming !== node.id}
       data-id={node.id}
       onclick={(event) => rowClick(event, node.id)}
+      onpointerdown={(event) => pressStart(event, node.id)}
+      onpointermove={pressMove}
+      onpointerup={pressEnd}
+      onpointercancel={pressEnd}
       ondblclick={() => (c.renaming = node.id)}
       onkeydown={(event) => rowKey(event, node)}
       oncontextmenu={(event) => {
@@ -303,7 +367,7 @@
     opacity: 0.5;
   }
   .s3-spacer {
-    width: 20px;
+    width: 24px;
     flex: none;
   }
   .s3-kind {
@@ -330,8 +394,8 @@
   .s3-icon-btn {
     display: inline-grid;
     place-items: center;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     padding: 0;
     border: 0;
     border-radius: var(--radius-sm);

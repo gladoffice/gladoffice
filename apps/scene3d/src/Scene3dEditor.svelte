@@ -36,6 +36,42 @@
   let width = $state(1200)
   let height = $state(800)
   const narrow = $derived(width < 900)
+  let root = $state<HTMLDivElement>()
+
+  // a deleted row, key or menu entry takes the focus with it to the page: the editor takes
+  // it back, so Ctrl/⌘+Z and the other keys still work (scene3d.md, Viewport)
+  let focused: Element | null = null
+  $effect(() => {
+    const editor = root
+    if (!editor) return
+    const into = (event: FocusEvent) => (focused = event.target as Element)
+    const observer = new MutationObserver(() => {
+      const now = document.activeElement
+      if (focused && !focused.isConnected && (!now || now === document.body)) {
+        focused = null
+        editor.focus({ preventScroll: true })
+      }
+    })
+    editor.addEventListener('focusin', into)
+    observer.observe(editor, { childList: true, subtree: true })
+    return () => {
+      editor.removeEventListener('focusin', into)
+      observer.disconnect()
+    }
+  })
+
+  const everyNode = () => {
+    const ids: string[] = []
+    const walk = (list: typeof c.tree) => {
+      for (const node of list) {
+        ids.push(node.id)
+        walk(node.children)
+      }
+    }
+    walk(c.tree)
+    return ids
+  }
+  const meshSelected = () => ['primitive', 'recipe', 'model'].includes(c.selected?.kind ?? '')
 
   /** the editor's keys (scene3d.md, Viewport); never while typing or in a menu */
   function keydown(event: KeyboardEvent) {
@@ -47,9 +83,10 @@
       event.preventDefault()
       void fn()
     }
-    // edit mode's keys first; Tab on the viewport or the editor enters it (scene3d.md, Phase 2: modelling)
+    // edit mode's keys first; Tab on the viewport or the editor enters it on one selected
+    // mesh node, and otherwise moves the focus (scene3d.md, Phase 2: modelling)
     if (c.editMode?.keydown(event)) return
-    if (key === 'tab' && !mod && !event.shiftKey && !event.altKey)
+    if (key === 'tab' && !mod && !event.shiftKey && !event.altKey && meshSelected())
       if (target === event.currentTarget || target.tagName === 'CANVAS')
         return run(() => c.toggleEditMode())
     if (mod) {
@@ -57,6 +94,8 @@
       else if (key === 'z') run(() => c.undo())
       else if (key === 'y') run(() => c.redo())
       else if (key === 'd') run(() => c.duplicate())
+      // every node, not the page's text
+      else if (key === 'a') run(() => c.select(everyNode()))
       return
     }
     if (event.altKey) return
@@ -71,8 +110,12 @@
       arrowdown: [0, 1],
     }
     // arrows nudge the selection; in the outliner they move between rows
-    if (arrows[key] && c.selection.length && !target.closest('[role="tree"]'))
-      return run(() => c.nudge(...arrows[key]!))
+    // Shift: by 1 m, ten snap steps
+    if (arrows[key] && c.selection.length && !target.closest('[role="tree"]')) {
+      const [dx, dz] = arrows[key]!
+      const by = event.shiftKey ? 10 : 1
+      return run(() => c.nudge(dx * by, dz * by))
+    }
     if (key === 'delete' || key === 'backspace') {
       if (c.selection.length) run(() => c.remove())
     } else if (key === 'q') run(() => c.setTool('select'))
@@ -81,6 +124,8 @@
     else if (key === 'r') run(() => c.setTool('scale'))
     else if (key === 'f') run(() => c.frameSelection())
     else if (key === 'escape' && c.drawer) run(() => (c.drawer = null))
+    else if (key === 'escape' && c.lookingThrough) run(() => c.lookThrough(null))
+    else if (key === 'escape' && c.selection.length) run(() => c.select([]))
   }
 </script>
 
@@ -88,6 +133,7 @@
 <div
   class="s3-editor"
   class:s3-narrow={narrow}
+  bind:this={root}
   tabindex="0"
   role="application"
   aria-label={c.t('editor')}
@@ -109,14 +155,6 @@
     />
     <Toolbar controller={c} {narrow} />
   </div>
-  {#if c.message}
-    <div class="s3-message" role="alert">
-      <span>{c.message}</span>
-      <button type="button" class="s3-link" onclick={() => (c.message = '')}
-        >{c.t('dismiss')}</button
-      >
-    </div>
-  {/if}
   <div class="s3-main">
     <aside
       class="s3-panel s3-left"
@@ -127,6 +165,15 @@
       <Outliner controller={c} />
     </aside>
     <div class="s3-center">
+      <!-- over the viewport's top edge, so the layout does not jump -->
+      {#if c.message}
+        <div class="s3-message" role="alert">
+          <span>{c.message}</span>
+          <button type="button" class="s3-link" onclick={() => (c.message = '')}
+            >{c.t('dismiss')}</button
+          >
+        </div>
+      {/if}
       <Viewport controller={c} />
       <TimelinePanel controller={c} limit={height} />
     </div>
@@ -160,19 +207,26 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    flex-wrap: wrap;
     border-bottom: 1px solid var(--border);
     background: var(--chrome-bg);
   }
   .s3-message {
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    z-index: 3;
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 4px 8px;
+    padding: 0 8px;
     border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow-menu);
     color: var(--danger);
   }
   .s3-link {
+    min-height: 28px;
+    padding: 0 8px;
     border: 0;
     background: none;
     color: var(--accent);
@@ -187,6 +241,7 @@
     display: flex;
   }
   .s3-center {
+    position: relative;
     flex: 1;
     min-width: 0;
     display: flex;
@@ -219,6 +274,40 @@
   }
   .s3-narrow .s3-right {
     inset-inline-end: 0;
+  }
+  /* touch: 44 px targets for the editor's controls, menus and dialogs (one block) */
+  @media (pointer: coarse) {
+    .s3-editor
+      :global(
+        :is(
+          .s3-tool,
+          .tl-button,
+          .s3-icon-btn,
+          .s3-button,
+          .s3-link,
+          .r3-button,
+          [role='menuitem'],
+          [role='menuitemradio']
+        )
+      ) {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .s3-editor
+      :global(
+        :is(
+          .s3-row,
+          .s3-input,
+          .s3-text-input,
+          .s3-select,
+          .s3-slider,
+          .s3-check,
+          .r3-check,
+          .color-well
+        )
+      ) {
+      min-height: 44px;
+    }
   }
   .s3-editor :global(button:disabled) {
     opacity: var(--disabled-opacity);
