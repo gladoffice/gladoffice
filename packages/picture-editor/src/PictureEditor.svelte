@@ -2,6 +2,7 @@
 <script lang="ts">
   import { untrack, type Component, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
+  import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import {
     ArrowDown,
     ArrowLeftRight,
@@ -1014,9 +1015,13 @@
     doc.redo()
   }
 
+  /** the cut-out dialog on the active layer; the notice shows (painted) while the layer is
+   * prepared and while the result is applied, the dialog its own progress in between */
   async function removeBackground() {
     busy = true
+    notice = t('removingBackground')
     try {
+      await nextPaint()
       const layer = doc.layer
       const c = document.createElement('canvas')
       c.width = doc.width
@@ -1025,11 +1030,14 @@
       const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/png'))
       if (!blob) return
       const { openRemoveBackground } = await import('@gladoffice/cutout')
+      notice = ''
       const result = await openRemoveBackground({ src: blob, lang })
       if (!result) return
-      const { applyAlpha } = await import('./cutout')
+      notice = t('removingBackground')
+      const [{ applyAlpha }] = await Promise.all([import('./cutout'), nextPaint()])
       doc.edit('removeBackground', (p) => applyAlpha(p, result.pixels), layer)
     } finally {
+      notice = ''
       busy = false
     }
   }

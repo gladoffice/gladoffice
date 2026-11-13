@@ -106,6 +106,8 @@ draws, takes input and calls it.
   bilinearly), so flip, rotate, scale and warp share one function.
 - **Remove background:** the shared dialog (`openRemoveBackground`) on the active layer;
   its result's alpha, scaled back up, limits the layer's alpha at the layer's full size, so the colours keep their resolution (one undo step).
+  The notice says "Removing the background…" (painted first) while the layer is prepared
+  for the dialog and again while the result is applied (usability review, 2026-11-13).
 - **Patch** (owner, 2026-11-11, like Photoshop's Patch tool, Source mode): draw a freehand
   outline round what should go (or start from the current selection); then drag inside it
   to where the replacement should come from: while dragging, the outline follows the
@@ -974,6 +976,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `a PNG cut short opens and says the file is damaged`
 - `Ctrl+Z while drawing an outline removes its last corner, like Backspace` (`tests/select-tools.test.ts`; the pen in `tests/pen.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
+- `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)
 - `Enter applies a pending flip while the Flip button has the focus` (`tests/keys.test.ts`)
 - `a filter previews a large image on a screen-sized copy and runs on the full image only on OK` (`tests/filters.test.ts`)
 

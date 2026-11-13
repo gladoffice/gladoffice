@@ -18,6 +18,7 @@ export default {
   patch: 'Заплатка',
   hand: 'Рука',
   removeBackground: 'Удалить фон',
+  removingBackground: 'Removing the background…',
   size: 'Размер',
   opacity: 'Непрозрачность',
   hardness: 'Жёсткость',

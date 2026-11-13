@@ -18,6 +18,7 @@ export default {
   patch: 'แพตช์',
   hand: 'มือ',
   removeBackground: 'เอาพื้นหลังออก',
+  removingBackground: 'Removing the background…',
   size: 'ขนาด',
   opacity: 'ความทึบแสง',
   hardness: 'ความแข็ง',

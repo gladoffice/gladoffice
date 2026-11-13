@@ -18,6 +18,7 @@ export default {
   patch: 'Pièce',
   hand: 'Main',
   removeBackground: 'Supprimer l’arrière-plan',
+  removingBackground: 'Removing the background…',
   size: 'Taille',
   opacity: 'Opacité',
   hardness: 'Dureté',

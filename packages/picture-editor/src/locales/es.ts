@@ -18,6 +18,7 @@ export default {
   patch: 'Parche',
   hand: 'Mano',
   removeBackground: 'Quitar fondo',
+  removingBackground: 'Removing the background…',
   size: 'Tamaño',
   opacity: 'Opacidad',
   hardness: 'Dureza',

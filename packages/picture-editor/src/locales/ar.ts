@@ -18,6 +18,7 @@ export default {
   patch: 'رقعة',
   hand: 'يد',
   removeBackground: 'إزالة الخلفية',
+  removingBackground: 'Removing the background…',
   size: 'الحجم',
   opacity: 'العتامة',
   hardness: 'الصلابة',

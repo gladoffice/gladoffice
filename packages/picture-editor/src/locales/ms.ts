@@ -18,6 +18,7 @@ export default {
   patch: 'Tampalan',
   hand: 'Tangan',
   removeBackground: 'Alih keluar latar belakang',
+  removingBackground: 'Removing the background…',
   size: 'Saiz',
   opacity: 'Kelegapan',
   hardness: 'Kekerasan',

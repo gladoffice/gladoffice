@@ -18,6 +18,7 @@ export default {
   patch: '패치',
   hand: '손 도구',
   removeBackground: '배경 제거',
+  removingBackground: 'Removing the background…',
   size: '크기',
   opacity: '불투명도',
   hardness: '경도',

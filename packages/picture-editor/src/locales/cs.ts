@@ -18,6 +18,7 @@ export default {
   patch: 'Záplata',
   hand: 'Ruka',
   removeBackground: 'Odstranit pozadí',
+  removingBackground: 'Removing the background…',
   size: 'Velikost',
   opacity: 'Krytí',
   hardness: 'Tvrdost',

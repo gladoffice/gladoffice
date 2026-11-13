@@ -18,6 +18,7 @@ export default {
   patch: 'Vá',
   hand: 'Bàn tay',
   removeBackground: 'Xóa nền',
+  removingBackground: 'Removing the background…',
   size: 'Kích thước',
   opacity: 'Độ mờ đục',
   hardness: 'Độ cứng',

@@ -18,6 +18,7 @@ export default {
   patch: 'パッチ',
   hand: '手のひら',
   removeBackground: '背景の削除',
+  removingBackground: 'Removing the background…',
   size: 'サイズ',
   opacity: '不透明度',
   hardness: '硬さ',

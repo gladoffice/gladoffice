@@ -18,6 +18,7 @@ export default {
   patch: 'Patch',
   hand: 'Hand',
   removeBackground: 'Achtergrond verwijderen',
+  removingBackground: 'Removing the background…',
   size: 'Grootte',
   opacity: 'Dekking',
   hardness: 'Hardheid',

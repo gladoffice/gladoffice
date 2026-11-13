@@ -18,6 +18,7 @@ export default {
   patch: 'Łatka',
   hand: 'Rączka',
   removeBackground: 'Usuń tło',
+  removingBackground: 'Removing the background…',
   size: 'Rozmiar',
   opacity: 'Krycie',
   hardness: 'Twardość',

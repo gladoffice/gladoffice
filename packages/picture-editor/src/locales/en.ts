@@ -18,6 +18,7 @@ export const en = {
   patch: 'Patch',
   hand: 'Hand',
   removeBackground: 'Remove background',
+  removingBackground: 'Removing the background…',
   size: 'Size',
   opacity: 'Opacity',
   hardness: 'Hardness',

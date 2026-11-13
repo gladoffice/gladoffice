@@ -18,6 +18,7 @@ export default {
   patch: 'טלאי',
   hand: 'יד',
   removeBackground: 'הסר רקע',
+  removingBackground: 'Removing the background…',
   size: 'גודל',
   opacity: 'אטימות',
   hardness: 'קשיחות',

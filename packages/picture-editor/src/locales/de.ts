@@ -18,6 +18,7 @@ export default {
   patch: 'Ausbessern',
   hand: 'Hand',
   removeBackground: 'Hintergrund entfernen',
+  removingBackground: 'Removing the background…',
   size: 'Größe',
   opacity: 'Deckkraft',
   hardness: 'Härte',

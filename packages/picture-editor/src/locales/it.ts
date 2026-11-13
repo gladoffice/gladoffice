@@ -18,6 +18,7 @@ export default {
   patch: 'Toppa',
   hand: 'Mano',
   removeBackground: 'Rimuovi sfondo',
+  removingBackground: 'Removing the background…',
   size: 'Dimensione',
   opacity: 'Opacità',
   hardness: 'Durezza',

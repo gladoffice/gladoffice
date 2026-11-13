@@ -18,6 +18,7 @@ export default {
   patch: 'Remendo',
   hand: 'Mão',
   removeBackground: 'Remover plano de fundo',
+  removingBackground: 'Removing the background…',
   size: 'Tamanho',
   opacity: 'Opacidade',
   hardness: 'Dureza',

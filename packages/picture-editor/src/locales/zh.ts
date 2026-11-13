@@ -18,6 +18,7 @@ export default {
   patch: '修补',
   hand: '抓手',
   removeBackground: '删除背景',
+  removingBackground: 'Removing the background…',
   size: '大小',
   opacity: '不透明度',
   hardness: '硬度',

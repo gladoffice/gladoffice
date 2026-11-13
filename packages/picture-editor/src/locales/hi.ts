@@ -18,6 +18,7 @@ export default {
   patch: 'पैच',
   hand: 'हैंड',
   removeBackground: 'बैकग्राउंड हटाएँ',
+  removingBackground: 'Removing the background…',
   size: 'आकार',
   opacity: 'अपारदर्शिता',
   hardness: 'कठोरता',
