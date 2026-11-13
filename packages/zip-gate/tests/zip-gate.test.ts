@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import {
@@ -121,8 +123,9 @@ describe('assertZipInflatesWithinLimits', () => {
 
   it('keeps the default policy shared with the engines', () => {
     expect(DEFAULT_ZIP_LIMITS.maxParts).toBe(10000)
-    expect(DEFAULT_ZIP_LIMITS.maxPartBytes).toBe(512 * 1024 * 1024)
-    expect(DEFAULT_ZIP_LIMITS.maxTotalBytes).toBe(1.5 * 1024 * 1024 * 1024)
+    // owner decision 2026-11-13 (docs/spec/quality.md, Malformed files)
+    expect(DEFAULT_ZIP_LIMITS.maxPartBytes).toBe(256 * 1024 * 1024)
+    expect(DEFAULT_ZIP_LIMITS.maxTotalBytes).toBe(512 * 1024 * 1024)
   })
 })
 
