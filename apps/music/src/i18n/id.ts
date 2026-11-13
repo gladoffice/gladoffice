@@ -111,7 +111,7 @@ export default {
   deleteBar: 'Hapus birama',
   addEditChord: 'Tambah/edit akor',
   keyboardShortcuts:
-    'A–G: tulis not; 1–7: panjang not; Atas/Bawah: pindahkan not; Kiri/Kanan: pilih not; T: garis ikat; R: triol; K: simbol akor; Alt+Atas/Bawah: ganti trek; Spasi: putar atau hentikan.',
+    'A–G: tulis not; 1–7: panjang not; Atas/Bawah: pindahkan not; Kiri/Kanan: pilih not; T: garis ikat; R: triol; K: simbol akor; L: lirik; Alt+Atas/Bawah: ganti trek; Spasi: putar atau hentikan.',
   editChord: 'Edit akor',
   hintSelect:
     'Pilih panjang not, lalu klik pada paranada untuk menulis not, atau ketik A–G. Seret not untuk mengubah tinggi nadanya.',
@@ -496,6 +496,9 @@ export default {
   addSlur: 'Tambah slur',
   removeSlur: 'Hapus slur',
   slurNeedsTwo: 'Pilih minimal dua not untuk menambahkan slur.',
+  lyrics: 'Lirik',
+  lyricField: 'Lirik, bait {verse}, birama {bar}, not {note}',
+  lyricsNoNotes: 'Tidak ada not untuk diberi lirik.',
   marksNeedNote: 'Pilih not, bukan tanda istirahat, untuk tanda ini.',
   marksNeedText: 'Ketik teks yang ingin ditambahkan.',
   dynamic: 'Dinamika',

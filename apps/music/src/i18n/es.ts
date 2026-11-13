@@ -118,7 +118,7 @@ export default {
   deleteBar: 'Eliminar el compás',
   addEditChord: 'Añadir/editar acorde',
   keyboardShortcuts:
-    'A–G: escribir una nota; 1–7: duración de la nota; Arriba/Abajo: mover la nota; Izquierda/Derecha: seleccionar notas; T: ligadura; R: tresillo; K: cifrado de acorde; Alt+Arriba/Abajo: cambiar de pista; Espacio: reproducir o detener.',
+    'A–G: escribir una nota; 1–7: duración de la nota; Arriba/Abajo: mover la nota; Izquierda/Derecha: seleccionar notas; T: ligadura; R: tresillo; K: cifrado de acorde; L: letra; Alt+Arriba/Abajo: cambiar de pista; Espacio: reproducir o detener.',
   editChord: 'Editar el acorde',
   hintSelect:
     'Elige una duración de nota y haz clic en el pentagrama para escribir notas, o escribe A–G. Arrastra una nota para cambiar su altura.',
@@ -505,6 +505,9 @@ export default {
   addSlur: 'Añadir ligadura',
   removeSlur: 'Quitar ligadura',
   slurNeedsTwo: 'Selecciona dos o más notas para añadir una ligadura de expresión.',
+  lyrics: 'Letra',
+  lyricField: 'Letra, estrofa {verse}, compás {bar}, nota {note}',
+  lyricsNoNotes: 'No hay notas bajo las que escribir la letra.',
   marksNeedNote: 'Selecciona una nota, no un silencio, para este signo.',
   marksNeedText: 'Escribe el texto que quieres añadir.',
   dynamic: 'Dinámica',

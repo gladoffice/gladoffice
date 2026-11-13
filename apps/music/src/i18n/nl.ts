@@ -117,7 +117,7 @@ export default {
   deleteBar: 'Maat verwijderen',
   addEditChord: 'Akkoord toevoegen/bewerken',
   keyboardShortcuts:
-    'A–G: noot schrijven; 1–7: nootlengte; Omhoog/Omlaag: noot verplaatsen; Links/Rechts: noten selecteren; T: bindboog; R: triool; K: akkoordsymbool; Alt+Omhoog/Omlaag: van spoor wisselen; Spatie: afspelen of stoppen.',
+    'A–G: noot schrijven; 1–7: nootlengte; Omhoog/Omlaag: noot verplaatsen; Links/Rechts: noten selecteren; T: bindboog; R: triool; K: akkoordsymbool; L: songtekst; Alt+Omhoog/Omlaag: van spoor wisselen; Spatie: afspelen of stoppen.',
   editChord: 'Akkoord bewerken',
   hintSelect:
     'Kies een nootlengte en klik op de notenbalk om noten te schrijven, of typ A–G. Sleep een noot om de toonhoogte te wijzigen.',
@@ -503,6 +503,9 @@ export default {
   addSlur: 'Legatoboog toevoegen',
   removeSlur: 'Legatoboog verwijderen',
   slurNeedsTwo: 'Selecteer twee of meer noten om een legatoboog toe te voegen.',
+  lyrics: 'Songtekst',
+  lyricField: 'Songtekst, couplet {verse}, maat {bar}, noot {note}',
+  lyricsNoNotes: 'Geen noten om tekst onder te zetten.',
   marksNeedNote: 'Selecteer voor dit teken een noot, geen rust.',
   marksNeedText: 'Typ de tekst die je wilt toevoegen.',
   dynamic: 'Dynamisch teken',

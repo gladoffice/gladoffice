@@ -118,7 +118,7 @@ export default {
   deleteBar: 'Takt löschen',
   addEditChord: 'Akkord hinzufügen/bearbeiten',
   keyboardShortcuts:
-    'A–G: Note schreiben; 1–7: Notenwert; Auf/Ab: Note verschieben; Links/Rechts: Noten auswählen; T: Haltebogen; R: Triole; K: Akkordsymbol; Alt+Auf/Ab: Spur wechseln; Leertaste: Wiedergabe oder Stopp.',
+    'A–G: Note schreiben; 1–7: Notenwert; Auf/Ab: Note verschieben; Links/Rechts: Noten auswählen; T: Haltebogen; R: Triole; K: Akkordsymbol; L: Liedtext; Alt+Auf/Ab: Spur wechseln; Leertaste: Wiedergabe oder Stopp.',
   editChord: 'Akkord bearbeiten',
   hintSelect:
     'Wähle einen Notenwert und klicke dann ins Notensystem, um Noten zu schreiben, oder tippe A–G. Ziehe eine Note, um ihre Tonhöhe zu ändern.',
@@ -506,6 +506,9 @@ export default {
   addSlur: 'Bogen hinzufügen',
   removeSlur: 'Bogen entfernen',
   slurNeedsTwo: 'Wählen Sie mindestens zwei Noten aus, um einen Bindebogen hinzuzufügen.',
+  lyrics: 'Liedtext',
+  lyricField: 'Liedtext, Strophe {verse}, Takt {bar}, Note {note}',
+  lyricsNoNotes: 'Keine Noten, unter die Text geschrieben werden kann.',
   marksNeedNote: 'Wählen Sie für dieses Zeichen eine Note statt einer Pause aus.',
   marksNeedText: 'Geben Sie den hinzuzufügenden Text ein.',
   dynamic: 'Dynamik',
