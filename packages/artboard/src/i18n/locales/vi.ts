@@ -2692,4 +2692,7 @@ export default {
   'Edit in the Audio editor': 'Chỉnh sửa trong trình chỉnh sửa âm thanh',
   'Edit in SVG editor': 'Chỉnh sửa trong trình chỉnh sửa SVG',
   'The scene ends here: make the scene longer to show more of this clip': 'The scene ends here: make the scene longer to show more of this clip',
+  'Scene length is now {seconds} s': 'Scene length is now {seconds} s',
+  'Video length is now {seconds} s': 'Video length is now {seconds} s',
+  'Rendering… {percent}': 'Rendering… {percent}',
 } satisfies Record<MessageKey, string>

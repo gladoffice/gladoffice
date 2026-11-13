@@ -7,6 +7,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createShape, createText } from '../../utils/factory'
 import { previewSound } from '../../sound/player'
+import { overlays } from '../overlays.svelte'
 import AnimatePanel from './AnimatePanel.svelte'
 
 // sounds never really play here: the preview button's calls are recorded
@@ -333,5 +334,63 @@ it('the preview button plays the chosen sound and picking plays nothing', async 
   await fireEvent.change(effectMenu)
   expect(editor.page.elements[0]!.animation?.sound).toBeUndefined()
   expect(previewSound).toHaveBeenCalledTimes(1)
+  again.unmount()
+})
+
+/** a video of two scenes with some text, the first with or without its own length */
+function videoWithText(advanceAfter?: number) {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
+  doc.pages[0]!.elements = [createText({ id: 'title', text: 'Hello there, this is a title' })]
+  if (advanceAfter !== undefined) doc.pages[0]!.advanceAfter = advanceAfter
+  doc.pages.push({ ...doc.pages[0]!, id: 'second', elements: [], advanceAfter: 4000 })
+  editor.loadDoc(doc)
+  editor.select([])
+  overlays.toast = null
+}
+const button = (name: string) =>
+  [...document.querySelectorAll<HTMLButtonElement>('button')].find(
+    (b) => b.textContent?.trim() === name,
+  )!
+
+it("auto-animate in a video says the scene's new length", async () => {
+  videoWithText()
+  const pane = render(AnimatePanel)
+  await settled()
+  await fireEvent.click(button('Auto-animate this scene'))
+  const length = editor.page.advanceAfter!
+  expect(length).not.toBe(5000)
+  expect(overlays.toast?.message).toBe(
+    `Scene length is now ${new Intl.NumberFormat('en', { maximumFractionDigits: 1 }).format(length / 1000)} s`,
+  )
+  // all scenes: the video's new length
+  editor.undo()
+  overlays.toast = null
+  await fireEvent.click(button('Auto-animate all scenes'))
+  const total = (editor.doc.pages[0]!.advanceAfter! + 4000) / 1000
+  expect(overlays.toast?.message).toBe(
+    `Video length is now ${new Intl.NumberFormat('en', { maximumFractionDigits: 1 }).format(total)} s`,
+  )
+  pane.unmount()
+})
+
+it('auto-animate that keeps the length says nothing', async () => {
+  // a scene with its own length keeps it
+  videoWithText(6000)
+  const pane = render(AnimatePanel)
+  await settled()
+  await fireEvent.click(button('Auto-animate this scene'))
+  expect(editor.page.advanceAfter).toBe(6000)
+  expect(editor.page.transition).toBeDefined()
+  expect(overlays.toast).toBeNull()
+  pane.unmount()
+  // a deck has no length to change
+  const deck = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  deck.pages[0]!.elements = [createText({ id: 'a', text: 'Hello' })]
+  editor.loadDoc(deck)
+  editor.select([])
+  const again = render(AnimatePanel)
+  await settled()
+  await fireEvent.click(button('Auto-animate this page'))
+  expect(overlays.toast).toBeNull()
   again.unmount()
 })

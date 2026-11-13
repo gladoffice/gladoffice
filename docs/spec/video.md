@@ -187,6 +187,14 @@ video template's library music into the file` (`packages/cli/tests/design-video.
   ("Scenes": "Current scene" or All) and "Export video", "Resize video" (File menu, top
   bar, canvas menu, the Resize dialog's title). Other kinds keep their words
   (`components/video/wording.test.ts` `a video says scene where a design says page`).
+- **Auto-animate says the new length** (UX review V-P6). Auto-animate times a scene that
+  has no length of its own (`advanceAfter`; Auto-animate, editors.md) and gives it a
+  transition, so the length in the Scene length field changes. When it does, the Animate
+  panel shows a toast: "Scene length is now {seconds} s" after "Auto-animate this scene",
+  "Video length is now {seconds} s" after "Auto-animate all scenes" (the seconds with one
+  decimal, in the interface language's digits). A run that leaves the length as it was
+  shows no toast. Acceptance (`components/panels/AnimatePanel.test.ts`): `auto-animate in
+a video says the scene's new length`, `auto-animate that keeps the length says nothing`.
 - **Slide-show controls are left out** in a video document: the Animate panel's "Advance
   after (seconds)" (the scene length is the timeline's, section 1), the Text panel's
   "Slide number" and "Header & Footer…", and the media toolbar's "Start automatically in

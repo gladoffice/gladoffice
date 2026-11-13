@@ -2691,4 +2691,7 @@ export default {
   'Edit in the Audio editor': '오디오 편집기에서 편집',
   'Edit in SVG editor': 'SVG 편집기에서 편집',
   'The scene ends here: make the scene longer to show more of this clip': 'The scene ends here: make the scene longer to show more of this clip',
+  'Scene length is now {seconds} s': 'Scene length is now {seconds} s',
+  'Video length is now {seconds} s': 'Video length is now {seconds} s',
+  'Rendering… {percent}': 'Rendering… {percent}',
 } satisfies Record<MessageKey, string>
