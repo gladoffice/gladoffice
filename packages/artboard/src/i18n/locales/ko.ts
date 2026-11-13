@@ -2597,6 +2597,7 @@ export default {
   'A video holds at most 64 audio clips.':
     '비디오에는 오디오 클립을 최대 64개까지 넣을 수 있습니다.',
   'Add scene': '장면 추가',
+  'A video is at most 30 minutes long.': 'A video is at most 30 minutes long.',
   'Add to {lane}': '{lane}에 추가',
   'An audio clip can be at most 50 MB.': '오디오 클립은 최대 50MB입니다.',
   'Back to start': '처음으로',

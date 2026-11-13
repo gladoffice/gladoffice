@@ -2564,6 +2564,7 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'วิดีโอมีคลิปเสียงได้สูงสุด 64 คลิป',
   'Add scene': 'เพิ่มฉาก',
+  'A video is at most 30 minutes long.': 'A video is at most 30 minutes long.',
   'Add to {lane}': 'เพิ่มไปที่ {lane}',
   'An audio clip can be at most 50 MB.': 'คลิปเสียงมีขนาดได้สูงสุด 50 MB',
   'Back to start': 'กลับไปที่จุดเริ่มต้น',

@@ -209,7 +209,9 @@ canvas's long-page width fit, editors.md, never applies to a video).
 - **Scene strip:** the scenes in order as blocks, each as wide as its length, with its
   number and thumbnail; a click selects the scene (the canvas shows it); dragging a
   block's right edge sets its length; dragging a block reorders; `+` adds a scene after
-  the selected one; a transition shows as a wedge on the block's left edge (click opens
+  the selected one (it and the pages bar's Add refuse, with a plain toast "A video is at
+  most 30 minutes long.", once the shown scenes reach 30 minutes: `components/
+  actions.test.ts` `a video 30 minutes long takes no more scenes, with a plain toast`); a transition shows as a wedge on the block's left edge (click opens
   the Animate panel's transition).
 - **Element rows** of the selected scene, one row per element (groups as one row), top
   row the front element, each with its name and type icon:

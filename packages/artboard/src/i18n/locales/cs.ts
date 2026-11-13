@@ -2613,6 +2613,7 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Video může obsahovat nejvýše 64 zvukových klipů.',
   'Add scene': 'Přidat scénu',
+  'A video is at most 30 minutes long.': 'A video is at most 30 minutes long.',
   'Add to {lane}': 'Přidat do {lane}',
   'An audio clip can be at most 50 MB.': 'Zvukový klip může mít nejvýše 50 MB.',
   'Back to start': 'Zpět na začátek',

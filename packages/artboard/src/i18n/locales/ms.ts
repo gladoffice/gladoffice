@@ -2639,6 +2639,7 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Sebuah video memuatkan paling banyak 64 klip audio.',
   'Add scene': 'Tambah adegan',
+  'A video is at most 30 minutes long.': 'A video is at most 30 minutes long.',
   'Add to {lane}': 'Tambah ke {lane}',
   'An audio clip can be at most 50 MB.': 'Klip audio paling besar 50 MB.',
   'Back to start': 'Kembali ke permulaan',

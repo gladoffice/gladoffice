@@ -2649,6 +2649,7 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Ein Video enthält höchstens 64 Audioclips.',
   'Add scene': 'Szene hinzufügen',
+  'A video is at most 30 minutes long.': 'A video is at most 30 minutes long.',
   'Add to {lane}': 'Zu {lane} hinzufügen',
   'An audio clip can be at most 50 MB.': 'Ein Audioclip darf höchstens 50 MB groß sein.',
   'Back to start': 'Zurück zum Anfang',

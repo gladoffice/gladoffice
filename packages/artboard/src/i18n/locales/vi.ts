@@ -2600,6 +2600,7 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Một video chứa tối đa 64 đoạn âm thanh.',
   'Add scene': 'Thêm cảnh',
+  'A video is at most 30 minutes long.': 'A video is at most 30 minutes long.',
   'Add to {lane}': 'Thêm vào {lane}',
   'An audio clip can be at most 50 MB.': 'Một đoạn âm thanh có dung lượng tối đa 50 MB.',
   'Back to start': 'Về đầu',

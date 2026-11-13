@@ -2599,6 +2599,7 @@ export default {
   'A video holds at most 64 audio clips.':
     '1 つの動画に入れられるオーディオクリップは最大 64 個です。',
   'Add scene': 'シーンを追加',
+  'A video is at most 30 minutes long.': 'A video is at most 30 minutes long.',
   'Add to {lane}': '{lane} に追加',
   'An audio clip can be at most 50 MB.': 'オーディオクリップは最大 50 MB です。',
   'Back to start': '最初に戻る',

@@ -5,6 +5,7 @@
   import { shownName, t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
   import {
+    addScene,
     clickFormatBackground,
     deletePageWithUndo,
     insertElements,
@@ -520,7 +521,7 @@
         data-add-slide
         title={label('add')}
         aria-label={label('add')}
-        onclick={() => editor.addPage()}
+        onclick={() => addScene()}
         class="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-dashed border-ink-200 text-ink-400 transition-colors hover:border-brand-400 hover:text-brand-600"
       >
         <Icon icon={Plus} size={16} />

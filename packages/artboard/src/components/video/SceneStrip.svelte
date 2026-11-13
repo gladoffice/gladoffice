@@ -9,6 +9,7 @@
   import type { SceneBlock } from '../../video/rows'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import Icon from '../ui/Icon.svelte'
+  import { addScene } from '../actions'
   import { drag } from './drag'
   import { timeline } from './state.svelte'
 
@@ -164,7 +165,7 @@
     data-scene-add
     onclick={() => {
       timeline.stopPreview()
-      editor.addPage(editor.pageIndex)
+      addScene()
     }}
   >
     <Icon icon={Plus} size={14} />
