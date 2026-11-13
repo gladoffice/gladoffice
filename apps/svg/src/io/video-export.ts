@@ -107,7 +107,8 @@ export async function exportVideo(
   const canvas = document.createElement('canvas')
   canvas.width = plan.width
   canvas.height = plan.height
-  const sink = await openSink(encoder, canvas, choice, plan.fps)
+  // a GIF repeats as the document's Loop says; a video has no loop of its own
+  const sink = await openSink(encoder, canvas, choice, plan.fps, project.loop !== false)
   const draw = options.draw ?? paintSvg
   const background = options.background ?? '#ffffff'
   const realtime = choice.kind === 'recorder'
@@ -146,8 +147,9 @@ function openSink(
   canvas: HTMLCanvasElement,
   choice: EncoderChoice,
   fps: number,
+  loop: boolean,
 ): Promise<FrameSink> | FrameSink {
-  if (choice.kind === 'gif') return encoder.gifSink(canvas, fps)
+  if (choice.kind === 'gif') return encoder.gifSink(canvas, fps, loop)
   if (choice.kind === 'recorder') return encoder.recorderSink(canvas, choice, fps)
   return encoder.webCodecsSink(canvas, choice, fps)
 }

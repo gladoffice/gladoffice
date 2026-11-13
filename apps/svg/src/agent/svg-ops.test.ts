@@ -226,6 +226,14 @@ describe('svg op catalog', () => {
     })
   })
 
+  it('setTiming sets the loop', () => {
+    const once = run(blank(), [{ op: 'setTiming', loop: false }])
+    expect(once.loop).toBe(false)
+    expect(once.duration).toBe(blank().duration)
+    expect(run(once, [{ op: 'setTiming', loop: true }]).loop).toBeUndefined()
+    expect(svgChanges(blank(), once).artboard).toBe(true)
+  })
+
   it('animate: timing, keys with easing, moving and removing keys and tracks', () => {
     let project = run(blank(), [
       { op: 'addEllipse', id: 'ball', cx: 100, cy: 100, rx: 10, ry: 10, fill: '#ff0000' },

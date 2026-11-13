@@ -1,0 +1,383 @@
+{
+  "name": "Bicycle",
+  "params": [
+    {
+      "id": "wheel",
+      "label": "Wheel radius",
+      "value": 0.34,
+      "min": 0.25,
+      "max": 0.36,
+      "step": 0.005
+    },
+    {
+      "id": "frame",
+      "label": "Frame size",
+      "value": 0.54,
+      "min": 0.42,
+      "max": 0.62,
+      "step": 0.01
+    },
+    {
+      "id": "step",
+      "label": "Step-through",
+      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "integer": true
+    },
+    {
+      "id": "basket",
+      "label": "Basket",
+      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "integer": true
+    }
+  ],
+  "materials": {
+    "paint": {
+      "color": "#23867a",
+      "roughness": 0.4,
+      "metalness": 0.2
+    },
+    "tyre": {
+      "color": "#22252a",
+      "roughness": 0.9
+    },
+    "metal": {
+      "color": "#b9bec4",
+      "metalness": 0.8,
+      "roughness": 0.3
+    },
+    "leather": {
+      "color": "#8a5a38",
+      "roughness": 0.7
+    },
+    "wicker": {
+      "color": "#b88a4e",
+      "roughness": 0.9
+    }
+  },
+  "parts": [
+    {
+      "name": "Rear wheel",
+      "position": ["-1 * wheel - 0.125", "wheel", 0],
+      "group": [
+        {
+          "shape": "torus",
+          "radius": "wheel - 0.018",
+          "tube": 0.018,
+          "segments": 24,
+          "rotation": [90, 0, 0],
+          "material": "tyre"
+        },
+        {
+          "shape": "torus",
+          "radius": "wheel - 0.042",
+          "tube": 0.008,
+          "segments": 24,
+          "rotation": [90, 0, 0],
+          "material": "metal"
+        },
+        {
+          "shape": "cylinder",
+          "radius": 0.022,
+          "height": 0.1,
+          "segments": 8,
+          "rotation": [90, 0, 0],
+          "material": "metal"
+        },
+        {
+          "repeat": 6,
+          "as": "s",
+          "part": {
+            "shape": "box",
+            "size": [0.004, "wheel * 2 - 0.09", 0.004],
+            "rotation": [0, 0, "s * 30"],
+            "material": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Front wheel",
+      "position": ["1 * wheel + 0.125", "wheel", 0],
+      "group": [
+        {
+          "shape": "torus",
+          "radius": "wheel - 0.018",
+          "tube": 0.018,
+          "segments": 24,
+          "rotation": [90, 0, 0],
+          "material": "tyre"
+        },
+        {
+          "shape": "torus",
+          "radius": "wheel - 0.042",
+          "tube": 0.008,
+          "segments": 24,
+          "rotation": [90, 0, 0],
+          "material": "metal"
+        },
+        {
+          "shape": "cylinder",
+          "radius": 0.022,
+          "height": 0.1,
+          "segments": 8,
+          "rotation": [90, 0, 0],
+          "material": "metal"
+        },
+        {
+          "repeat": 6,
+          "as": "s",
+          "part": {
+            "shape": "box",
+            "size": [0.004, "wheel * 2 - 0.09", 0.004],
+            "rotation": [0, 0, "s * 30"],
+            "material": "metal"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Frame",
+      "group": [
+        {
+          "shape": "cylinder",
+          "radius": 0.016,
+          "height": "sqrt(pow(-0.292 * frame, 2) + pow(0.956 * frame, 2))",
+          "segments": 8,
+          "rotation": [0, 0, "atan2(0.292 * frame, 0.956 * frame)"],
+          "position": ["-1 * wheel - 0.146 * frame + 0.3", "1 * wheel + 0.478 * frame - 0.03", 0],
+          "material": "paint"
+        },
+        {
+          "shape": "cylinder",
+          "radius": 0.019,
+          "height": "sqrt(pow(1.674 * wheel - 0.1978, 2) + pow(0.946 * wheel + 0.0962, 2))",
+          "segments": 8,
+          "rotation": [0, 0, "atan2(-1.674 * wheel + 0.1978, 0.946 * wheel + 0.0962)"],
+          "position": ["-0.163 * wheel + 0.2011", "1.473 * wheel + 0.0181", 0],
+          "material": "paint"
+        },
+        {
+          "shape": "cylinder",
+          "radius": 0.011,
+          "height": "sqrt(pow(0.425, 2) + pow(-0.03, 2))",
+          "segments": 8,
+          "rotation": [0, 0, "atan2(-0.425, -0.03)"],
+          "position": ["-1 * wheel + 0.0875", "1 * wheel - 0.015", 0],
+          "material": "paint"
+        },
+        {
+          "shape": "cylinder",
+          "radius": 0.01,
+          "height": "sqrt(pow(-0.2686 * frame + 0.425, 2) + pow(0.8795 * frame - 0.03, 2))",
+          "segments": 8,
+          "rotation": [0, 0, "atan2(0.2686 * frame - 0.425, 0.8795 * frame - 0.03)"],
+          "position": [
+            "-1 * wheel - 0.1343 * frame + 0.0875",
+            "1 * wheel + 0.4398 * frame - 0.015",
+            0
+          ],
+          "material": "paint"
+        },
+        {
+          "shape": "cylinder",
+          "radius": 0.022,
+          "height": "sqrt(pow(-0.0815 * frame - 0.0261, 2) + pow(0.2365 * frame + 0.0757, 2))",
+          "segments": 8,
+          "rotation": [0, 0, "atan2(0.0815 * frame + 0.0261, 0.2365 * frame + 0.0757)"],
+          "position": [
+            "0.674 * wheel - 0.0408 * frame + 0.0891",
+            "1.946 * wheel + 0.1182 * frame + 0.1041",
+            0
+          ],
+          "material": "paint"
+        },
+        {
+          "shape": "cylinder",
+          "radius": 0.013,
+          "height": "sqrt(pow(-0.326 * wheel - 0.0228, 2) + pow(0.946 * wheel + 0.0662, 2))",
+          "segments": 8,
+          "rotation": [0, 0, "atan2(0.326 * wheel + 0.0228, 0.946 * wheel + 0.0662)"],
+          "position": ["0.837 * wheel + 0.1136", "1.473 * wheel + 0.0331", 0],
+          "material": "paint"
+        },
+        {
+          "if": "1 - step",
+          "part": {
+            "shape": "cylinder",
+            "radius": 0.015,
+            "height": "sqrt(pow(1.674 * wheel + 0.2105 * frame - 0.2239, 2) + pow(0.946 * wheel - 0.7195 * frame + 0.1719, 2))",
+            "segments": 8,
+            "rotation": [
+              0,
+              0,
+              "atan2(-1.674 * wheel - 0.2105 * frame + 0.2239, 0.946 * wheel - 0.7195 * frame + 0.1719)"
+            ],
+            "position": [
+              "-0.163 * wheel - 0.1867 * frame + 0.188",
+              "1.473 * wheel + 0.5962 * frame + 0.0559",
+              0
+            ],
+            "material": "paint"
+          }
+        },
+        {
+          "if": "step",
+          "part": {
+            "shape": "cylinder",
+            "radius": 0.017,
+            "height": "sqrt(pow(1.674 * wheel + 0.069 * frame - 0.2056, 2) + pow(0.946 * wheel - 0.235 * frame + 0.1189, 2))",
+            "segments": 8,
+            "rotation": [
+              0,
+              0,
+              "atan2(-1.674 * wheel - 0.069 * frame + 0.2056, 0.946 * wheel - 0.235 * frame + 0.1189)"
+            ],
+            "position": [
+              "-0.163 * wheel - 0.0589 * frame + 0.1972",
+              "1.473 * wheel + 0.1884 * frame + 0.0295",
+              0
+            ],
+            "material": "paint"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Seat post",
+      "shape": "cylinder",
+      "radius": 0.011,
+      "height": "sqrt(pow(-0.03, 2) + pow(0.1, 2))",
+      "segments": 8,
+      "rotation": [0, 0, "atan2(0.03, 0.1)"],
+      "position": ["-1 * wheel - 0.292 * frame + 0.285", "1 * wheel + 0.956 * frame + 0.02", 0],
+      "material": "metal"
+    },
+    {
+      "name": "Saddle",
+      "shape": "box",
+      "size": [0.24, 0.045, 0.13],
+      "position": ["-1 * wheel - 0.292 * frame + 0.26", "1 * wheel + 0.956 * frame + 0.09", 0],
+      "material": "leather"
+    },
+    {
+      "name": "Stem",
+      "shape": "cylinder",
+      "radius": 0.012,
+      "height": 0.1,
+      "segments": 8,
+      "position": [
+        "0.674 * wheel - 0.0815 * frame + 0.0761",
+        "1.946 * wheel + 0.2365 * frame + 0.1819",
+        0
+      ],
+      "material": "metal"
+    },
+    {
+      "name": "Handlebar",
+      "shape": "cylinder",
+      "radius": 0.011,
+      "height": 0.56,
+      "segments": 8,
+      "rotation": [90, 0, 0],
+      "position": [
+        "0.674 * wheel - 0.0815 * frame + 0.0461",
+        "1.946 * wheel + 0.2365 * frame + 0.2319",
+        0
+      ],
+      "material": "metal"
+    },
+    {
+      "name": "Grips",
+      "repeat": 2,
+      "as": "g",
+      "part": {
+        "shape": "cylinder",
+        "radius": 0.016,
+        "height": 0.1,
+        "segments": 8,
+        "rotation": [90, 0, 0],
+        "position": [
+          "0.674 * wheel - 0.0815 * frame + 0.0461",
+          "1.946 * wheel + 0.2365 * frame + 0.2319",
+          "(g * 2 - 1) * 0.24"
+        ],
+        "material": "leather"
+      }
+    },
+    {
+      "name": "Crank",
+      "position": ["-1 * wheel + 0.3", "1 * wheel - 0.03", 0],
+      "group": [
+        {
+          "shape": "cylinder",
+          "radius": 0.022,
+          "height": 0.15,
+          "segments": 8,
+          "rotation": [90, 0, 0],
+          "material": "metal"
+        },
+        {
+          "shape": "torus",
+          "radius": 0.09,
+          "tube": 0.008,
+          "segments": 24,
+          "rotation": [90, 0, 0],
+          "position": [0, 0, 0.05],
+          "material": "metal"
+        },
+        {
+          "repeat": 2,
+          "as": "c",
+          "part": {
+            "rotation": [0, 0, "c * 180 + 30"],
+            "group": [
+              {
+                "shape": "box",
+                "size": [0.025, 0.17, 0.012],
+                "position": [0, 0.085, "(c * 2 - 1) * 0.08"],
+                "material": "metal"
+              },
+              {
+                "shape": "box",
+                "size": [0.1, 0.022, 0.06],
+                "rotation": [0, 0, "-c * 180 - 30"],
+                "position": [0, 0.17, "(c * 2 - 1) * 0.12"],
+                "material": "tyre"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "if": "basket",
+      "part": {
+        "name": "Basket",
+        "csg": "subtract",
+        "material": "wicker",
+        "position": [
+          "0.674 * wheel - 0.0815 * frame + 0.2761",
+          "1.946 * wheel + 0.2365 * frame + 0.0919",
+          0
+        ],
+        "parts": [
+          {
+            "shape": "box",
+            "size": [0.3, 0.22, 0.34]
+          },
+          {
+            "shape": "box",
+            "size": [0.27, 0.22, 0.31],
+            "position": [0, 0.02, 0]
+          }
+        ]
+      }
+    }
+  ]
+}

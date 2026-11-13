@@ -386,7 +386,20 @@ describe('mcp server', () => {
   })
 
   it('emits no schema construct that Gemini or strict clients reject, within the size budget', async () => {
-    const list = await client.listTools()
+    // measured with every library present, as in a full checkout, so a sparse tree or the
+    // npm package (which list fewer tools) cannot hide an overrun
+    const full = await createMcpServer(ctx, {
+      registry,
+      libraries: { templates: true, music: true, pictures: true },
+    })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await full.connect(a)
+    const fullClient = new Client({ name: 'test', version: '0' })
+    await fullClient.connect(b)
+    const list = await fullClient.listTools().finally(() => fullClient.close())
+    expect(list.tools.map((t) => t.name)).toEqual(
+      expect.arrayContaining(['template_search', 'picture_search', 'music_library_search']),
+    )
     for (const tool of list.tools) {
       const { $schema: _draft, ...schema } = tool.inputSchema as Record<string, unknown>
       expect(forbiddenConstructs(schema), tool.name).toEqual([])
@@ -405,7 +418,9 @@ describe('mcp server', () => {
     // 5.1 KB (2026-11-12: 66.0 KB without picture_search, about 67.3 KB with it); image_read and
     // image_apply 2.2 KB (2026-11-12); beta's 3D and SVG tools beside next's audio, viewer and
     // picture tools (2026-11-12: 78.0 KB without picture_search; measured 80,208 bytes with
-    // the template, picture and music libraries).
+    // the template, picture and music libraries). Measured here with every library present
+    // (2026-11-13): 82,544 bytes over the cap, 80,655 after the beta tool texts were trimmed
+    // and the apply tools share one shorter wording (an atomic batch writes nothing).
     expect(bytes).toBeLessThanOrEqual(79 * 1024)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })

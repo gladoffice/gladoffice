@@ -620,6 +620,7 @@ export function deserializeProject(json: string): {
       'background',
       'fps',
       'duration',
+      'loop',
       'nodes',
       'rootIds',
       'tracks',
@@ -648,6 +649,8 @@ export function deserializeProject(json: string): {
     background: stringAt(object.background, 'project.background'),
     fps: numberAt(object.fps, 'project.fps'),
     duration: numberAt(object.duration, 'project.duration'),
+    // only a saved `false` is kept: absent means loop, as in files before the setting
+    ...(object.loop === false ? { loop: false } : {}),
     nodes,
     rootIds: stringArrayAt(object.rootIds, 'project.rootIds'),
     tracks: arrayAt(object.tracks, 'project.tracks').map((track, index) =>

@@ -1,0 +1,184 @@
+{
+  "name": "Windmill",
+  "params": [
+    {
+      "id": "height",
+      "label": "Hub height",
+      "value": 9,
+      "min": 5,
+      "max": 16,
+      "step": 0.1
+    },
+    {
+      "id": "blades",
+      "label": "Blades",
+      "value": 4,
+      "min": 3,
+      "max": 8,
+      "step": 1,
+      "integer": true
+    },
+    {
+      "id": "length",
+      "label": "Blade length",
+      "value": 0.7,
+      "min": 0.45,
+      "max": 0.88,
+      "step": 0.01
+    },
+    {
+      "id": "sail",
+      "label": "Sail width",
+      "value": 0.22,
+      "min": 0.1,
+      "max": 0.36,
+      "step": 0.01
+    },
+    {
+      "id": "speed",
+      "label": "Sails speed (rpm)",
+      "value": 12,
+      "min": -30,
+      "max": 30,
+      "step": 1
+    }
+  ],
+  "materials": {
+    "plaster": {
+      "color": "#e9e1d0",
+      "roughness": 0.9
+    },
+    "roof": {
+      "color": "#6b3a2e",
+      "roughness": 0.8
+    },
+    "wood": {
+      "color": "#4e3b2c",
+      "roughness": 0.85
+    },
+    "sail": {
+      "color": "#f3ead8",
+      "roughness": 0.9,
+      "doubleSided": true
+    }
+  },
+  "parts": [
+    {
+      "name": "Tower",
+      "shape": "cylinder",
+      "radius": "height * 0.26",
+      "radiusTop": "height * 0.15",
+      "height": "height * 0.9",
+      "segments": 8,
+      "position": [0, "height * 0.45", 0],
+      "material": "plaster"
+    },
+    {
+      "name": "Stage",
+      "shape": "prism",
+      "sides": 8,
+      "radius": "height * 0.32",
+      "height": "height * 0.02",
+      "position": [0, "height * 0.33", 0],
+      "material": "wood"
+    },
+    {
+      "name": "Stage rail",
+      "repeat": 8,
+      "as": "p",
+      "part": {
+        "shape": "box",
+        "size": ["height * 0.012", "height * 0.07", "height * 0.012"],
+        "position": [
+          "sin(p * 45 + 22.5) * height * 0.3",
+          "height * 0.375",
+          "cos(p * 45 + 22.5) * height * 0.3"
+        ],
+        "material": "wood"
+      }
+    },
+    {
+      "name": "Door",
+      "shape": "box",
+      "size": ["height * 0.09", "height * 0.15", "height * 0.04"],
+      "position": [0, "height * 0.075", "height * 0.245"],
+      "material": "wood"
+    },
+    {
+      "name": "Windows",
+      "repeat": 2,
+      "as": "w",
+      "part": {
+        "shape": "box",
+        "size": ["height * 0.05", "height * 0.07", "height * 0.04"],
+        "position": [0, "height * (0.5 + w * 0.2)", "height * (0.215 - w * 0.035)"],
+        "material": "wood"
+      }
+    },
+    {
+      "name": "Cap",
+      "shape": "cone",
+      "radius": "height * 0.19",
+      "height": "height * 0.22",
+      "segments": 8,
+      "position": [0, "height * 1.01", 0],
+      "material": "roof"
+    },
+    {
+      "name": "Axle",
+      "shape": "cylinder",
+      "radius": "height * 0.025",
+      "height": "height * 0.24",
+      "segments": 8,
+      "rotation": [90, 0, 0],
+      "position": [0, "height", "height * 0.12"],
+      "material": "wood"
+    },
+    {
+      "name": "Rotor",
+      "position": [0, "height", "height * 0.24"],
+      "spin": { "axis": "z", "rpm": "speed" },
+      "group": [
+        {
+          "shape": "cylinder",
+          "radius": "height * 0.045",
+          "height": "height * 0.06",
+          "segments": 8,
+          "rotation": [90, 0, 0],
+          "material": "wood"
+        },
+        {
+          "repeat": "blades",
+          "as": "j",
+          "part": {
+            "rotation": [0, 0, "j * 360 / blades"],
+            "group": [
+              {
+                "shape": "box",
+                "size": ["height * 0.025", "height * length", "height * 0.025"],
+                "position": [0, "height * length / 2", "height * 0.015"],
+                "material": "wood"
+              },
+              {
+                "shape": "box",
+                "size": ["height * length * sail", "height * length * 0.76", "height * 0.006"],
+                "position": [0, "height * length * 0.6", 0],
+                "material": "sail"
+              },
+              {
+                "repeat": 5,
+                "as": "b",
+                "part": {
+                  "shape": "box",
+                  "size": ["height * length * sail * 1.08", "height * 0.008", "height * 0.01"],
+                  "position": [0, "height * length * (0.24 + b * 0.18)", "height * 0.008"],
+                  "material": "wood"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

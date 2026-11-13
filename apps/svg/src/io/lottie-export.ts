@@ -12,6 +12,7 @@ import type {
   AnimTrack,
   BoneId,
   Easing,
+  GroupNode,
   Keyframe,
   Paint,
   Project,
@@ -726,13 +727,22 @@ function dashItems(
   stroke: Stroke,
   context: ExportContext,
 ): JsonObject[] | undefined {
-  const values: JsonObject[] = stroke.dash.map((value, index) => ({
-    n: index % 2 === 0 ? 'd' : 'g',
-    v: { a: 0, k: value },
-  }))
+  // Named as After Effects names them: lottie-web's expression builds draw nothing for
+  // unnamed dash entries.
+  const values: JsonObject[] = stroke.dash.map((value, index) => {
+    const pair = Math.floor(index / 2)
+    const suffix = pair === 0 ? '' : String(pair + 1)
+    return index % 2 === 0
+      ? { n: 'd', nm: `dash${suffix}`, v: { a: 0, k: value } }
+      : { n: 'g', nm: `gap${suffix}`, v: { a: 0, k: value } }
+  })
   const dashOffset = trackFor(node, 'dashOffset', context)
   if (stroke.dashOffset !== 0 || dashOffset) {
-    values.push({ n: 'o', v: scalarProperty(node, 'dashOffset', stroke.dashOffset, context) })
+    values.push({
+      n: 'o',
+      nm: 'offset',
+      v: scalarProperty(node, 'dashOffset', stroke.dashOffset, context),
+    })
   }
   return values.length > 0 ? values : undefined
 }
@@ -760,11 +770,12 @@ function strokeItem(node: SceneNode, context: ExportContext): JsonObject | null 
 function shapeContents(node: SceneNode, context: ExportContext): JsonObject[] {
   const geometry = shapeItem(node, context)
   if (!geometry) return []
+  // The first item is on top in Lottie: the stroke goes before the fill so it covers it.
   const result = [geometry]
   const fill = fillItem(node, context)
   const stroke = strokeItem(node, context)
-  if (fill) result.push(fill)
   if (stroke) result.push(stroke)
+  if (fill) result.push(fill)
   return result
 }
 
@@ -782,6 +793,20 @@ function noteIgnoredAttributes(node: SceneNode, context: ExportContext): void {
 
 function transformShapeItem(node: SceneNode, context: ExportContext): JsonObject {
   return { ty: 'tr', nm: `${node.name} Transform`, ...transformProperty(node, context) }
+}
+
+/** A group's children as shape items, top first (the reverse of SVG order). */
+function groupItems(
+  node: GroupNode,
+  context: ExportContext,
+  ancestors: ReadonlySet<string>,
+): JsonObject[] {
+  return node.children
+    .flatMap((childId) => {
+      const child = nestedNode(childId, context, ancestors)
+      return child ? [child] : []
+    })
+    .reverse()
 }
 
 function nestedNode(
@@ -821,12 +846,7 @@ function nestedNode(
   noteIgnoredAttributes(node, context)
   const nextAncestors = new Set(ancestors).add(id)
   const items =
-    node.type === 'group'
-      ? node.children.flatMap((childId) => {
-          const child = nestedNode(childId, context, nextAncestors)
-          return child ? [child] : []
-        })
-      : shapeContents(node, context)
+    node.type === 'group' ? groupItems(node, context, nextAncestors) : shapeContents(node, context)
   items.push(transformShapeItem(node, context))
   return {
     ty: 'gr',
@@ -874,10 +894,7 @@ function rootLayer(
   noteIgnoredAttributes(node, context)
   const shapes =
     node.type === 'group'
-      ? node.children.flatMap((childId) => {
-          const child = nestedNode(childId, context, new Set([node.id]))
-          return child ? [child] : []
-        })
+      ? groupItems(node, context, new Set([node.id]))
       : shapeContents(node, context)
   return {
     ddd: 0,

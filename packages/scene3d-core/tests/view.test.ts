@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { BoxGeometry, Mesh, Object3D, PerspectiveCamera } from 'three'
 import { SceneDoc } from '../src/doc/index'
 import { findNode, nodeIdOf, pickAt, selectionChange } from '../src/view/pick'
@@ -113,15 +113,89 @@ describe('shadows', () => {
     light.position.set(2, 4, 3)
     light.updateMatrixWorld()
     const sphere = new Sphere(new Vector3(), 4)
-    const { shadow, camera } = shadowFit(light, sphere)
+    const { shadow } = shadowFit(light, sphere)
     // three's PCF samples five noise-rotated taps: a wide radius speckles the contact edge
     expect(shadow.radius).toBeGreaterThanOrEqual(1)
     expect(shadow.radius).toBeLessThanOrEqual(2)
     // the normal bias is a texel or two of the map, so no acne and no peter-panning
-    const texel = (camera.right - camera.left) / RIG.shadowMap
+    const texel = (2 * sphere.radius) / RIG.shadowMap
     expect(shadow.normalBias).toBeGreaterThanOrEqual(texel)
     expect(shadow.normalBias).toBeLessThanOrEqual(4 * texel)
     expect(shadow.bias).toBeLessThan(0)
     expect(shadow.bias).toBeGreaterThan(-0.002)
+  })
+
+  test("every casting light is fitted to the scene: the rig's map, biases, near and far", async () => {
+    const { DirectionalLight, PointLight, SpotLight, Sphere, Vector3 } = await import('three')
+    const { RIG, fitShadow, shadowFit } = await import('../src/view/rig')
+    const sphere = new Sphere(new Vector3(0, 1, 0), 4)
+    const at = <L extends import('three').Light>(light: L, x: number, y: number, z: number) => {
+      light.position.set(x, y, z)
+      light.updateMatrixWorld()
+      return light
+    }
+    const sun = at(new DirectionalLight(), 10, 20, 10)
+    const spot = at(new SpotLight(), 0, 12, 0)
+    const lamp = at(new PointLight(), 1, 3, 1)
+    for (const [light, size] of [
+      [sun, RIG.shadowMap],
+      [spot, RIG.shadowMap],
+      [lamp, RIG.shadowMap / 2],
+    ] as const) {
+      const fit = shadowFit(light, sphere)
+      const distance = light.position.distanceTo(sphere.center)
+      expect(fit.mapSize, light.type).toBe(size)
+      expect(fit.shadow.bias, light.type).toBe(-0.0005)
+      expect(fit.shadow.normalBias, light.type).toBeCloseTo(4 / 400)
+      expect(fit.shadow.radius, light.type).toBe(RIG.shadowRadius)
+      // the whole scene lies between near and far, seen from the light
+      expect(fit.camera.near, light.type).toBeGreaterThan(0)
+      expect(fit.camera.near, light.type).toBeLessThanOrEqual(Math.max(0.01, distance - 4))
+      expect(fit.camera.far, light.type).toBeGreaterThanOrEqual(distance + 4)
+    }
+    // only the directional light's camera is a box, around the scene
+    expect(shadowFit(sun, sphere).camera).toMatchObject({ left: -4, right: 4, top: 4, bottom: -4 })
+    expect(shadowFit(spot, sphere).camera).not.toHaveProperty('left')
+    // a light inside the scene still sees what is next to it
+    expect(shadowFit(lamp, sphere).camera.near).toBeLessThanOrEqual(0.05)
+
+    // applied: a light's 512-texel default map grows to the fitted size, its old map let go
+    const disposed = vi.fn()
+    spot.shadow.map = { dispose: disposed } as never
+    const undo = fitShadow(spot, sphere)
+    expect(spot.shadow.mapSize.x).toBe(RIG.shadowMap)
+    expect(spot.shadow.mapSize.y).toBe(RIG.shadowMap)
+    expect(spot.shadow.map).toBeNull()
+    expect(disposed).toHaveBeenCalledOnce()
+    expect(spot.shadow.normalBias).toBeCloseTo(0.01)
+    expect(spot.shadow.camera.far).toBeGreaterThanOrEqual(12 + 4)
+    // and put back as it was (a render leaves the document unchanged)
+    undo()
+    expect(spot.shadow.mapSize.x).toBe(512)
+    expect(spot.shadow.normalBias).toBe(0)
+    // an unchanged size keeps its map
+    fitShadow(spot, sphere)
+    const map = { dispose: vi.fn() }
+    spot.shadow.map = map as never
+    fitShadow(spot, sphere)
+    expect(spot.shadow.map).toBe(map)
+  })
+
+  test('a glass pane lets the sun through and an opaque pane casts', async () => {
+    const { BoxGeometry, Mesh, MeshPhysicalMaterial, MeshStandardMaterial } = await import('three')
+    const { castsMeshShadow } = await import('../src/view/rig')
+    const pane = (material: import('three').Material | import('three').Material[]) =>
+      new Mesh(new BoxGeometry(1, 1, 0.02), material)
+    const glass = new MeshStandardMaterial({ transparent: true, opacity: 0.25 })
+    expect(castsMeshShadow(pane(glass))).toBe(false)
+    expect(castsMeshShadow(pane(new MeshPhysicalMaterial({ transmission: 1 })))).toBe(false)
+    // opaque, or only slightly see-through, or opacity without transparency: a shadow
+    expect(castsMeshShadow(pane(new MeshStandardMaterial()))).toBe(true)
+    expect(
+      castsMeshShadow(pane(new MeshStandardMaterial({ transparent: true, opacity: 0.8 }))),
+    ).toBe(true)
+    expect(castsMeshShadow(pane(new MeshStandardMaterial({ opacity: 0.2 })))).toBe(true)
+    // a window frame with its glass in one mesh still casts the frame's shadow
+    expect(castsMeshShadow(pane([new MeshStandardMaterial(), glass]))).toBe(true)
   })
 })

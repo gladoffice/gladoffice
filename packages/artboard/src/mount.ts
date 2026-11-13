@@ -28,7 +28,7 @@ import type { SemanticRequest } from './export/semantic'
 import { setLang, t } from './i18n'
 import { editor } from './store/editorStore.svelte'
 import type { ArtboardDocument, AudioClip, DocKind } from './types'
-import { templateMusic } from './video/template-sound'
+import { templateApplied, templateMusic } from './utils/template-sound'
 import { createDocument, docFromTemplate, UNTITLED_DESIGN } from './utils/factory'
 import { pageHeight } from './utils/pages'
 import { resolveKind } from './export/html/kind'
@@ -523,8 +523,11 @@ export async function mountEditor(
   const stopSound = watchSound(container, (playing) => context.onPlaying?.(playing))
   // compare later saves with the deck as the store holds it, not as the import made it
   source?.loaded(plain(editor.doc))
-  if (music?.length)
-    void import('./components/video/template-music').then((m) => m.addTemplateMusic(music))
+  // a template's library music joins the document as the template made it (video.md, 1)
+  if (music?.length) {
+    const apply = { token: templateApplied(), base: editor.doc }
+    void import('./components/video/template-music').then((m) => m.addTemplateMusic(music, apply))
+  }
 
   // the shared agent surface, for a shell-minted mount session (docs/spec/agent-editors.md)
   const agent = context.agentSessionId

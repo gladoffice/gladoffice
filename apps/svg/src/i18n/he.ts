@@ -237,6 +237,8 @@ export default {
   'timeline.pauseShortcut': 'השהיה (מקש הרווח)',
   'timeline.playShortcut': 'ניגון (מקש הרווח)',
   'timeline.loopPlayback': 'ניגון בלולאה',
+  'timeline.loop': 'לולאה',
+  'timeline.loopHint': 'כבוי: הקובץ השמור מתנגן פעם אחת ונעצר בפריים האחרון',
   'timeline.autoKey': 'פריים מפתח אוטומטי',
   'timeline.autoKeyHint': 'צור פריים מפתח אוטומטית בשינויים במאפיינים מונפשים',
   'timeline.currentTimeDuration': 'הזמן הנוכחי והמשך',

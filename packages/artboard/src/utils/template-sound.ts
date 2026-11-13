@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // A video template's sound and captions (docs/spec/video.md, 1, Templates with sound and
-// captions): copied with fresh ids into the video made from it; its library music is
-// rendered on use (components/video/template-music.ts; the music library loads only then).
+// captions): copied with fresh ids into the video made from it, as New from template needs
+// them at once (every design's first open: light, nothing but these copies). Its library
+// music is rendered on use (video/template-music.ts, through components/video/template-music.ts).
 import type { ArtboardDocument, AudioClip, Captions, Template } from '../types'
-import { uid } from '../utils/id'
-import { docKindFor } from '../utils/pages'
-import type { ResolvedAudio } from '../agent/op-common'
+import { uid } from './id'
+import { docKindFor } from './pages'
 
 type Sound = Pick<Template, 'category' | 'audio' | 'captions'>
 
@@ -32,32 +32,10 @@ export function templateSound(t: Sound): { audio?: AudioClip[]; captions?: Capti
   return { ...(audio.length ? { audio } : {}), ...(captions ? { captions } : {}) }
 }
 
-/** the template's library music, fresh ids, still to be rendered (`renderTemplateMusic`) */
+/** the template's library music, fresh ids, still to be rendered (video/template-music.ts) */
 export function templateMusic(t: Sound): AudioClip[] {
   if (!isVideoTemplate(t)) return []
   return (t.audio ?? []).filter(libraryMusic).map((c) => ({ ...structuredClone(c), id: uid() }))
-}
-
-/**
- * `music` rendered by `render` (the editor's: as the background music picker renders a
- * piece, MP3), each clip where the template put it; a piece that cannot be rendered is left
- * out and counted. Pure of the music library, which workers that make documents cannot load.
- */
-export async function renderTemplateMusic(
-  music: readonly AudioClip[],
-  render: (piece: string) => Promise<ResolvedAudio>,
-): Promise<{ clips: AudioClip[]; failed: number }> {
-  const clips: AudioClip[] = []
-  let failed = 0
-  for (const clip of music) {
-    try {
-      const { src } = await render(clip.piece!)
-      clips.push({ ...clip, src })
-    } catch {
-      failed++
-    }
-  }
-  return { clips, failed }
 }
 
 /**
@@ -74,3 +52,16 @@ export function takeTemplateSound(d: ArtboardDocument, t: Sound): void {
 /** the library music a video takes with `t` (before taking it): none when it has audio */
 export const templateMusicFor = (d: ArtboardDocument, t: Sound): AudioClip[] =>
   d.kind === 'video' && !d.audio?.length ? templateMusic(t) : []
+
+/** how many times a template has been taken whole in this editor (its music's token) */
+let applies = 0
+
+/**
+ * A template was just taken whole (New from template, the Templates panel's Design, the
+ * agent's apply_template): the token its library music carries. A later apply supersedes
+ * it (video.md, 1, Templates with sound and captions).
+ */
+export const templateApplied = (): number => ++applies
+
+/** whether `token` is still the latest apply */
+export const latestTemplateApply = (token: number): boolean => token === applies

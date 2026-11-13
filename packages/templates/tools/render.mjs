@@ -4,12 +4,16 @@
 /**
  * Render templates with the editor's real PageRenderer and report text problems.
  *   node tools/render.mjs <slug…> [--pages 1,3] [--scale 1] [--out dir] [--roles] [--deco]
+ *   node tools/render.mjs <slug…> --time <ms[,ms…]> [--pages n] [--out dir]
  * Writes .render/<slug>/p<N>.png + measure.json. Look at every PNG.
+ * --time draws each moment as the video export does (element times, motion, captions)
+ *        through the CLI's `render --time` (lib/render-at-time.mjs): .render/<slug>/t<ms>.png,
+ *        on the video's clock, or p<n>-t<ms>.png on scene n's with --pages n.
  * --roles draws each element's role as a labelled outline, and the page's role.
  * --deco draws each decoration kind: solid where the element carries it, dashed where
  *        tools/infer-deco-core.mjs proposes it ("?" when unsure), grey where nothing fits.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   TEMPLATES_ROOT,
@@ -18,6 +22,7 @@ import {
   withRenderPage,
 } from './lib/browser.mjs'
 import { DECO_CONFIDENT, inferTemplateDeco } from './infer-deco-core.mjs'
+import { parseTimes, renderAtTime } from './lib/render-at-time.mjs'
 
 const args = process.argv.slice(2)
 const opt = (k) => {
@@ -29,6 +34,7 @@ const roles = rolesAt >= 0 && !!args.splice(rolesAt, 1)
 const decoAt = args.indexOf('--deco')
 const deco = decoAt >= 0 && !!args.splice(decoAt, 1)
 const pagesArg = opt('--pages')
+const timeArg = opt('--time')
 const scale = Number(opt('--scale') ?? 1)
 const outRoot = opt('--out') ?? join(TEMPLATES_ROOT, '.render')
 const slugs = args.map((a) =>
@@ -39,9 +45,42 @@ const slugs = args.map((a) =>
 )
 if (!slugs.length) {
   console.error(
-    'usage: node tools/render.mjs <slug…> [--pages 1,3] [--scale 1] [--out dir] [--roles] [--deco]',
+    'usage: node tools/render.mjs <slug…> [--pages 1,3] [--scale 1] [--out dir] [--roles] [--deco]\n' +
+      '       node tools/render.mjs <slug…> --time <ms[,ms…]> [--pages n] [--out dir]',
   )
   process.exit(2)
+}
+
+// frames at a moment (AUTHORING.md, Frames at a moment): the CLI draws them
+if (timeArg !== undefined) {
+  const times = parseTimes(timeArg)
+  const page = pagesArg ? Number(pagesArg) : undefined
+  if (page !== undefined && !(Number.isInteger(page) && page >= 1)) {
+    console.error('--time takes one scene with --pages n')
+    process.exit(2)
+  }
+  // the browser Playwright installed, unless CHROME_PATH names another
+  const { chromium } = await import('playwright')
+  const env = { ...process.env }
+  if (!env.CHROME_PATH) {
+    const path = chromium.executablePath()
+    if (existsSync(path)) env.CHROME_PATH = path
+  }
+  try {
+    for (const slug of slugs)
+      for (const file of renderAtTime({
+        template: slug,
+        out: join(outRoot, slug),
+        times,
+        page,
+        env,
+      }))
+        console.log(`  ${file}`)
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err))
+    process.exit(1)
+  }
+  process.exit(0)
 }
 
 let problems = 0

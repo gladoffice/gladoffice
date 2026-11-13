@@ -44,10 +44,18 @@ theme tokens only; a pointer cursor on every control; no third-party request.
     element outside its time not drawn (`ElementState.out`), so the video export's frames
     leave it out. The camera and loops still start after the page's own sequence (a loop's
     element is simply not drawn outside its time).
-  - The player: each timed element's time is compiled into one step of the camera's group
-    (effect `time`: opacity 0 until `start` and from `end` on, a stepped easing, held,
-    played under the element's own effects), so the show, the timeline's preview and the
-    exported HTML hide it with the player they have, which does not grow. Reduced motion
+  - The player: each timed element's time is compiled into steps of the camera's group
+    (effect `time`), so the show, the timeline's preview and the exported HTML hide it
+    with the player they have, which does not grow (it only makes these steps last). An
+    element shows only inside its time whatever its effects (2026-11-13): one step takes
+    its opacity away until `start` (it ends there and is gone), another from `end` on (it
+    holds); both add to the opacity (composite add, −1 times the element's own), so they
+    change nothing inside the time whatever their fill, and the player makes them after
+    every other step (`win`), so no exit's, emphasis's or loop's frame shows the element
+    outside its time (an exit's or an emphasis's first frame, held while it waits, and a
+    loop used to show an element without an entrance before its start). The sampler
+    skips them: it leaves the element out itself, so the video export, HyperFrames and
+    Remotion (a clip or a sequence from its start) already showed it only inside its time. Reduced motion
     drops the camera's moves but keeps these steps (they are when an element shows, not
     motion), so a reduced show still hides an element outside its time.
   - A file's malformed `time` is dropped, the element kept.
@@ -105,29 +113,54 @@ theme tokens only; a pointer cursor on every control; no third-party request.
   `""`, never as bytes. Every element keeps its `time` (section 1, element times).
   - **New from template**, and taking a template whole (Templates panel, Design) into a
     video document without audio or captions of its own: the template's clips and cues come
-    with fresh ids (`video/template-sound.ts`, `templateSound`). A library piece is
-    rendered on use as the background music picker renders it (the music library's
-    preview synthesizer, MP3, `agent/video-audio.ts`), loaded only when the template has
-    one; until it is ready the clip is not in the document, and when it cannot be
+    with fresh ids (`utils/template-sound.ts`, `templateSound`: light, in every design's
+    first open, as New from template needs it at once). A library piece is rendered on
+    use as the background music picker renders it (the music library's preview
+    synthesizer, MP3, `agent/video-audio.ts`, through `video/template-music.ts` and
+    `components/video/template-music.ts`), loaded only when the template has one, never
+    in Design's or Slides' first open (2, Budgets); until it is ready the clip is not in the document, and when it cannot be
     rendered it stays out and the editor says "The music could not be added." The
-    rendered clip is added without an undo step (it is part of what the template made).
+    rendered clip joins the step that applied the template (2026-11-13): that state and
+    every state after it in the history take it, each clip once, so undoing the apply
+    takes it away too and an edit undone meanwhile keeps it; it is dropped when the apply
+    was undone before it arrived, or another template was applied since (a token from
+    `templateApplied`, `editor.amendFrom`); the document is then unsaved.
   - **Keeping content**, and a video that already has audio or captions: the document's
     own audio and captions stay; the template's are not added.
-  - The CLI and the in-app agent take a template's sound effects and captions; its library
-    music only where they can render it (the agent), else it is left out.
+  - The in-app agent's `apply_template` (taking the template whole) and the CLI's
+    `design create --template` and `design apply-template` (MCP `design_create`,
+    `apply_template`) take a template's sound effects and captions the same way, and its
+    library music too (2026-11-12): the agent through the editor's own path above (the
+    template is applied in one undoable step, the music joins when it is rendered, without
+    an undo step of its own); the CLI renders each piece with its music renderer (the one
+    `music render` and `addAudioClip` use, MP3) before it writes the file, so the clip is
+    in the file with its bytes. A piece the CLI cannot render is left out, the command
+    warns `music_missing` and its `detail.musicLeftOut` names the pieces.
   - **In a language:** a template used in a language takes its translated caption cues
     from the template translations (template-semantics.md, Translations, Storage:
     `captions`), as its element texts; a cue without a translation stays in English.
 
 Acceptance (`packages/artboard/src/video/model.test.ts`, `export/gladoffice-file.test.ts`):
-`a video document round-trips kind, element times and audio clips`, `a scene lasts its
+`a video document round-trips kind, element times and audio clips`, `an element with a time
+start and no entrance is hidden before its start`, `an element with a time start and a loop
+is hidden before its start`, `an element is hidden from its time end whatever its effects`, `the video export draws an element with a time start and no entrance
+only from its start` (`video/times.test.ts`), `a video element is hidden outside its time
+over every other effect` (`export/html/runtime.test.ts`), `an element's time is its clip
+whatever its effects (no entrance)` (HyperFrames), `an element's time is its sequence
+whatever its effects (no entrance)` (Remotion), `a scene lasts its
 length exactly and a scene without one lasts five seconds`, `an element outside its time is
 not in the frame`, `an element's entrance counts from its start`, `the other kinds ignore
 element times`, `a video template opens as a video document`, `a click step plays as an
 automatic step in a video`; `a video template brings its sound and captions to a new
 video`, `a template's library music is rendered when the template is used`, `element times
-survive using a template`, `taking a template keeps a video's own sound and captions`
-(`packages/artboard/src/video/template-sound.test.ts`).
+survive using a template`, `taking a template keeps a video's own sound and captions`,
+`joins the step that applied the template, and one undo takes both away`, `an edit undone
+before the music arrives keeps the music, and so does its redo`, `an apply undone before
+the music arrives gets none`, `a second template applied before the first one's music
+arrives keeps only its own` (`components/video/template-music.test.ts`)
+(`packages/artboard/src/utils/template-sound.test.ts`); `the agent's apply_template brings
+a video template's library music` (`agent/surface-templates.test.ts`); `the CLI renders a
+video template's library music into the file` (`packages/cli/tests/design-video.test.ts`).
 
 ## 2. The shell
 
@@ -546,7 +579,8 @@ initial JS or another kind's first open.
   - An op with an unknown sound id or piece id is rejected with the list; times outside
     the scene or the limits of section 1 are rejected with the allowed range.
 - **Create.** `design_create` and the editor's AI take kind `video` (a size preset of
-  section 1, or a video template); the system prompt of a video document tells the agent
+  section 1, or a video template, whose sound, captions and rendered library music come
+  with it: section 1, Templates with sound and captions); the system prompt of a video document tells the agent
   it edits a video: scenes, lengths, element times, With the page and Loop triggers only.
 - **Guide.** `guide("design", "video")` describes the read shape and the ops;
   `guide animation` already lists effects and sounds.

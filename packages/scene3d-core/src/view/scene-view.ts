@@ -53,7 +53,7 @@ import {
   selectionChange,
   shown,
 } from './pick'
-import { RIG, shadowFit } from './rig'
+import { castsMeshShadow, castsShadow, fitShadow, RIG, type ShadowLight } from './rig'
 
 export interface SceneViewOptions {
   /** the neutral rig (default), or only the scene's own lights */
@@ -345,11 +345,13 @@ export class SceneView {
       ? new Sphere(new Vector3(), 1)
       : box.getBoundingSphere(new Sphere())
     if (!sphere.radius) sphere.radius = 1
-    const lights: DirectionalLight[] = []
+    const lights: ShadowLight[] = []
     this.model.traverse((o) => {
-      if ((o as Mesh).isMesh) o.castShadow = o.receiveShadow = true
-      if ((o as DirectionalLight).isDirectionalLight && (o as DirectionalLight).castShadow)
-        lights.push(o as DirectionalLight)
+      if ((o as Mesh).isMesh) {
+        o.castShadow = castsMeshShadow(o as Mesh)
+        o.receiveShadow = true
+      }
+      if (castsShadow(o)) lights.push(o)
     })
     const key = this.rig.find((o) => (o as DirectionalLight).isDirectionalLight) as
       DirectionalLight | undefined
@@ -361,10 +363,7 @@ export class SceneView {
     }
     for (const light of lights) {
       light.updateMatrixWorld()
-      const fit = shadowFit(light, sphere)
-      Object.assign(light.shadow.camera, fit.camera)
-      Object.assign(light.shadow, fit.shadow)
-      light.shadow.camera.updateProjectionMatrix()
+      fitShadow(light, sphere)
     }
     if (this.shadowCatcher) this.shadowCatcher.position.y = box.isEmpty() ? 0 : box.min.y
   }

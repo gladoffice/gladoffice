@@ -237,6 +237,8 @@ export default {
   'timeline.pauseShortcut': 'หยุดชั่วคราว (Space)',
   'timeline.playShortcut': 'เล่น (Space)',
   'timeline.loopPlayback': 'เล่นวนซ้ำ',
+  'timeline.loop': 'วนซ้ำ',
+  'timeline.loopHint': 'ปิด: ไฟล์ที่บันทึกจะเล่นเพียงครั้งเดียวแล้วหยุดที่เฟรมสุดท้าย',
   'timeline.autoKey': 'คีย์อัตโนมัติ',
   'timeline.autoKeyHint': 'สร้างคีย์อัตโนมัติเมื่อคุณสมบัติแอนิเมชันเปลี่ยนแปลง',
   'timeline.currentTimeDuration': 'เวลาปัจจุบันและระยะเวลา',

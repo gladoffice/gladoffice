@@ -29,7 +29,7 @@ import { disposeObject } from '../io/dispose'
 import { loadModel, type LoadOptions } from '../io/load'
 import { triangles } from '../io/stats'
 import { openInto, saveDoc } from './file'
-import { COLOR, defaultMaterial, materialError, specOf, withSpec } from './material'
+import { carryMaterials, COLOR, defaultMaterial, materialError, specOf, withSpec } from './material'
 import {
   CAMERA_DEFAULTS,
   CAMERA_POSITION,
@@ -284,6 +284,8 @@ export class SceneDoc {
     if (gd.kind === 'recipe') {
       node.recipe = gd.recipe?.name
       node.params = { ...gd.params }
+      node.slots = slotsOf(o)
+      if (gd.materials) node.materials = structuredClone(gd.materials)
     }
     if (gd.kind === 'model') {
       node.slots = slotsOf(o)
@@ -951,6 +953,7 @@ export class SceneDoc {
       case 'recipe': {
         const { recipe, params: next } = this.recipeValues(gd.recipe, params, gd.params ?? {})
         const built = await this.buildRecipe(recipe, next)
+        carryMaterials(o.children, built, Object.keys(gd.materials ?? {}))
         const old = { children: [...o.children], params: gd.params }
         const put = (children: Object3D[], p: Record<string, number> | undefined) => {
           o.clear()
@@ -1022,7 +1025,8 @@ export class SceneDoc {
   private material(id: string, spec: MaterialSpec, slot?: string): Ran {
     const o = this.need(id)
     const kind = dataOf(o)!.kind
-    if (kind !== 'primitive' && kind !== 'model') fail(`a ${kind} node has no material`)
+    if (kind !== 'primitive' && kind !== 'model' && kind !== 'recipe')
+      fail(`a ${kind} node has no material`)
     const error = materialError(spec, (a) => this.picture(a) !== undefined)
     if (error) fail(error)
     if (slot !== undefined && typeof slot !== 'string') fail('slot must be a material name')
@@ -1047,10 +1051,24 @@ export class SceneDoc {
           ? 'the node has no material'
           : `no material named "${slot}" (the node has ${slotsOf(o).join(', ')})`,
       )
+    // a recipe keeps the override beside its recipe, so a rebuild keeps it (Material overrides)
+    const gd = dataOf(o)!
+    const overrides = { before: gd.materials, after: gd.materials }
+    if (kind === 'recipe') {
+      const after = { ...gd.materials }
+      for (const m of made.keys()) after[m.name] = { ...after[m.name], ...spec }
+      overrides.after = after
+    }
     const r: Ran = {
       ids: [id],
-      redo: () => changes.forEach((c) => (c.mesh.material = c.after)),
-      undo: () => changes.forEach((c) => (c.mesh.material = c.before)),
+      redo: () => {
+        changes.forEach((c) => (c.mesh.material = c.after))
+        gd.materials = overrides.after
+      },
+      undo: () => {
+        changes.forEach((c) => (c.mesh.material = c.before))
+        gd.materials = overrides.before
+      },
     }
     r.redo()
     return r

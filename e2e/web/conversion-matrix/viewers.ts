@@ -21,12 +21,14 @@ import {
   ooxmlInfo,
   pdfInfo,
   pictureInfo,
+  pngHasContent,
   wavBits,
 } from './viewer-checks'
 
 interface ViewerCase {
   name: string
   slow?: boolean
+  skipIn?: Partial<Record<'chromium' | 'firefox' | 'webkit', string>>
   run(page: Page, info: TestInfo): Promise<string[]>
   expect: never[]
 }
@@ -78,11 +80,12 @@ function convert(
   source: string,
   format: string,
   check: (bytes: Uint8Array, page: Page, path: string) => Promise<void> | void,
-  options: { ext?: string; slow?: boolean; label?: string } = {},
+  options: { ext?: string; slow?: boolean; label?: string; skipIn?: ViewerCase['skipIn'] } = {},
 ): ViewerCase {
   return {
     name: `${options.label ?? kind}: ${basename(source)} → ${format.toUpperCase()}`,
     slow: options.slow,
+    skipIn: options.skipIn,
     expect: [],
     async run(page, info) {
       await openIn(page, source, kind)
@@ -229,6 +232,14 @@ const notebook: ViewerCase[] = [
 ]
 
 const clip = own('clip.mp4')
+/**
+ * Playwright's Linux WebKit draws a video into a canvas as transparent pixels (drawImage,
+ * createImageBitmap and new VideoFrame alike, playing or not), so the frames the GIF and
+ * the frame grab take are empty there; Safari draws them
+ */
+const BLANK_VIDEO_CANVAS = {
+  webkit: 'WebKit in Playwright draws a video into a canvas as blank pixels',
+}
 const video: ViewerCase[] = [
   convert(
     'video',
@@ -265,10 +276,11 @@ const video: ViewerCase[] = [
       expect([gif.format, gif.width, gif.height]).toEqual(['gif', 160, 120])
       expect(gif.frames).toBeGreaterThanOrEqual(10)
     },
-    { slow: true },
+    { slow: true, skipIn: BLANK_VIDEO_CANVAS },
   ),
   {
     name: 'video: clip.mp4 → a frame as PNG',
+    skipIn: BLANK_VIDEO_CANVAS,
     expect: [],
     async run(page, info) {
       const root = await openIn(page, clip, 'video')
@@ -282,6 +294,7 @@ const video: ViewerCase[] = [
       await (await next).saveAs(path)
       const png = pictureInfo(bytesOf(path))
       expect([png.format, png.width, png.height]).toEqual(['png', 160, 120])
+      expect(pngHasContent(bytesOf(path)), 'the frame is not blank').toBe(true)
       return [path]
     },
   },

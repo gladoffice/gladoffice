@@ -2,7 +2,6 @@
 // Batch 3, the scroll half (docs/spec/motion.md, 9.11): scroll scrub, pins, sticky stacks,
 // horizontal tracks, fixed backdrops, page colours by section, hero fades, values bound to
 // the scroll, marquees and tilting cards, as pure functions of the viewport.
-import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { createImage, createPage, createShape, createText } from '../utils/factory'
 import type { CanvasElement, ElementAnimation, GroupElement, Page } from '../types'
@@ -10,13 +9,8 @@ import { buildTimeline, previewTimeline, type Step } from './timeline'
 import { samplePage } from './sample'
 import { reduceTimeline } from './reduce'
 import { EFFECTS } from './effects/index'
-import { PLAYER_SOURCE } from './player'
-import { REDUCE_SOURCE } from './reduce'
-import { HOOKS_SOURCE } from './hooks'
-import { PIECES_SOURCE } from './pieces'
-import { MATERIAL_SOURCE } from './material'
-import { SEGMENT_SOURCE } from './segment'
-import { SCROLL_SOURCE, scrollMath, scrollNeeded, simulatedScroll } from './scroll'
+import { scrollMath, scrollNeeded, simulatedScroll } from './scroll'
+import { RUNTIME_BUDGET, runtimeSize } from './runtime-size'
 
 const W = 1440
 const VH = 900
@@ -414,17 +408,9 @@ describe('the scroll runtime', () => {
     expect(prev.auto.map((s) => s.id)).toEqual(['t'])
   })
 
-  it('the runtime fits the 14 KB budget', () => {
-    const all = gzipSync(
-      PLAYER_SOURCE +
-        REDUCE_SOURCE +
-        HOOKS_SOURCE +
-        PIECES_SOURCE +
-        MATERIAL_SOURCE +
-        SEGMENT_SOURCE +
-        SCROLL_SOURCE,
-    ).length
-    expect(all).toBeLessThan(14 * 1024)
+  it('the runtime fits the 14 KB budget', async () => {
+    // as it ships: minified, then gzipped (runtime-size.ts)
+    expect((await runtimeSize()).minified).toBeLessThan(RUNTIME_BUDGET)
   })
 })
 

@@ -11,7 +11,6 @@ import {
   AmbientLight,
   Box3,
   Color,
-  DirectionalLight,
   Mesh,
   NeutralToneMapping,
   OrthographicCamera,
@@ -29,7 +28,15 @@ import {
 } from 'three'
 import { RenderError, checkSize } from './options'
 import { RIG } from './rig'
-import { isHelper, neutralRig, sceneSphere, shadowFit, visibleBounds } from '../view/rig'
+import {
+  castsMeshShadow,
+  castsShadow,
+  fitShadow,
+  isHelper,
+  neutralRig,
+  sceneSphere,
+  visibleBounds,
+} from '../view/rig'
 
 export { isHelper, sceneSphere }
 
@@ -114,18 +121,6 @@ export function renderCamera(
   }
   copy.updateMatrixWorld(true)
   return copy
-}
-
-/** fits a directional light's shadow camera around the scene, as the view's Rendered shading does */
-function fitShadow(undo: Undo[], light: DirectionalLight, sphere: Sphere) {
-  const c = light.shadow.camera
-  const fit = shadowFit(light, sphere)
-  for (const key of Object.keys(fit.camera) as (keyof typeof fit.camera)[])
-    set(undo, c, key, fit.camera[key])
-  for (const key of Object.keys(fit.shadow) as (keyof typeof fit.shadow)[])
-    set(undo, light.shadow, key, fit.shadow[key])
-  c.updateProjectionMatrix()
-  undo.push(() => c.updateProjectionMatrix())
 }
 
 function newCanvas(width: number, height: number): HTMLCanvasElement | OffscreenCanvas {
@@ -226,14 +221,13 @@ function draw(
         return
       }
       if ((node as Mesh).isMesh) {
-        set(undo, node, 'castShadow', true)
+        set(undo, node, 'castShadow', castsMeshShadow(node as Mesh))
         set(undo, node, 'receiveShadow', true)
       }
       const light = node as Light
       if (light.isLight) {
         lit = true
-        if ((light as DirectionalLight).isDirectionalLight && light.castShadow)
-          fitShadow(undo, light as DirectionalLight, sphere)
+        if (castsShadow(light)) undo.push(fitShadow(light, sphere))
       }
       for (const child of node.children) visit(child)
     }

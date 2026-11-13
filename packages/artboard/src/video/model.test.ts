@@ -147,13 +147,13 @@ describe('element times', () => {
     const moving = { ...createShape(), depth: 1 } as CanvasElement
     const scene = page([timed, moving], { advanceAfter: 3000, camera: { move: 'drift' } })
     const full = buildTimeline(scene, pageContext(docOf('video', [scene]), scene))
-    const time = full.camera!.find((s) => s.effect === 'time')!
-    expect(time.id).toBe(timed.id)
+    const time = full.camera!.filter((s) => s.effect === 'time')
+    expect(time.map((s) => s.id)).toEqual([timed.id, timed.id])
     expect(full.camera!.some((s) => s.effect !== 'time')).toBe(true)
     for (const level of ['reduced', 'off'] as const) {
       const reduced = reduceTimeline(full, level)
       // the camera's own moves are off; the element's time plays as it is
-      expect(reduced.camera).toEqual([time])
+      expect(reduced.camera).toEqual(time)
     }
   })
 

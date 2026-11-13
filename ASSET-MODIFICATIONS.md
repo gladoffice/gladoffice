@@ -727,6 +727,11 @@ converts each one, and changes nothing else:
   Furniture Kit, 0.4 for the Food Kit), so they come near real size in metres.
 - Poly Haven models are taken at their 1k texture resolution, as the API serves them.
 - Thumbnails (`files/thumbs/<id>.webp`, 256 px) are our own renders of the GLBs.
+- The sample scene `scene-character-hello` (`files/scenes/`, listed in `scenes.json`) embeds
+  the library model `kenney-people-character-female-c` from Kenney Mini Characters
+  (https://kenney.nl/assets/mini-characters, CC0 1.0, licence text
+  `licences/kenney-mini-characters.txt`). Its mesh, skin and clips are unchanged; the scene
+  places, turns and lights it and plays its `emote-yes` clip in a loop.
 
 ## DjVu test fixtures (packages/djvu/tests/fixtures)
 

@@ -2302,6 +2302,18 @@
   font-size: var(--text-xs);
 }
 
+/* the document's Loop, beside duration and fps */
+.gladoffice-svg .timeline-loop {
+  min-height: var(--control-height);
+  cursor: pointer;
+}
+
+.gladoffice-svg .timeline-loop input {
+  margin: 0;
+  accent-color: var(--svg-accent);
+  cursor: pointer;
+}
+
 .gladoffice-svg .timeline-scroll {
   overscroll-behavior: contain;
   scrollbar-color: var(--border-strong) var(--surface);

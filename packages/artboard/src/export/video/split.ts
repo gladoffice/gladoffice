@@ -377,9 +377,36 @@ export function splitLayers(
     if (s.mask && !g.mask) g.mask = s.mask
   }
   // when a layer shows as the player plays it, and a boil's frames
-  for (const { s, at } of stepTimes(timeline, clicks)) {
+  const timed = stepTimes(timeline, clicks)
+  const spanOf = (s: Step) =>
+    s.kind === 'loop' ? (s.reps ? s.reps * s.duration : Infinity) : s.duration
+  // a text whose layer is captured as the player shows it (a step's window, and the wait
+  // before an entrance) while one of its glyph steps plays is captured for those steps too:
+  // the player's picture has every effect in it, the glyphs only their own (a sheen or a
+  // line drawn over rising text, a light sweep over its group)
+  const capturedWhen = (key: string) =>
+    timed.flatMap(({ s, at }) =>
+      layers.some((l) => l.chain.at(-1) === key && l.chain.includes(keyOf(s))) &&
+      sampledStep(s, framed, lettered, glyphs === true)
+        ? [{ from: at > 0 ? 0 : at, to: at + spanOf(s) }]
+        : [],
+    )
+  const overlapped = new Set(
+    timed.flatMap(({ s, at }) => {
+      const key = keyOf(s)
+      if (!lettered(s.id) || !glyphStep(s, glyphs === true)) return []
+      const end = at + spanOf(s)
+      return capturedWhen(key).some((w) => at < w.to && w.from < end) ? [key] : []
+    }),
+  )
+  for (const { s, at } of timed) {
     const key = keyOf(s)
-    const sampled = sampledStep(s, framed, lettered, glyphs === true)
+    const sampled = sampledStep(
+      s,
+      framed,
+      (id) => !overlapped.has(id) && lettered(id),
+      glyphs === true,
+    )
     const drawn = !sampled && lettered(s.id) && glyphStep(s, glyphs === true)
     const boil = [
       ...new Set(

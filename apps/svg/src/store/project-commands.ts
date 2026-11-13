@@ -2,25 +2,36 @@
 import type { Project } from '../model/types'
 import type { Command } from './commands'
 
-type TimingPatch = Partial<Pick<Project, 'fps' | 'duration'>>
+type TimingPatch = Partial<Pick<Project, 'fps' | 'duration' | 'loop'>>
 
 export function SetProjectTimingCommand(patch: TimingPatch): Command {
   const fps =
     patch.fps === undefined ? undefined : Math.min(240, Math.max(1, Math.round(patch.fps)))
   const duration =
     patch.duration === undefined ? undefined : Math.max(1, Math.round(patch.duration))
+  const { loop } = patch
   return {
     label:
       fps !== undefined && duration !== undefined
         ? 'Change animation timing'
         : fps !== undefined
           ? 'Change frame rate'
-          : 'Change duration',
+          : duration !== undefined
+            ? 'Change duration'
+            : 'Change loop',
     apply(project) {
       const nextFps = fps ?? project.fps
       const nextDuration = duration ?? project.duration
-      if (nextFps === project.fps && nextDuration === project.duration) return project
-      return { ...project, fps: nextFps, duration: nextDuration }
+      const loops = loop ?? project.loop !== false
+      if (
+        nextFps === project.fps &&
+        nextDuration === project.duration &&
+        loops === (project.loop !== false)
+      )
+        return project
+      // a looping document leaves the field out, as files before the setting
+      const { loop: _old, ...rest } = project
+      return { ...rest, fps: nextFps, duration: nextDuration, ...(loops ? {} : { loop: false }) }
     },
     invert(preApplyProject) {
       return preApplyProject

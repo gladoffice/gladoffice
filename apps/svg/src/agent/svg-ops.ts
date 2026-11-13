@@ -494,10 +494,11 @@ const OPS = {
   // animate
   setTiming: {
     group: 'animate',
-    note: 'Set the animation’s duration (ms) and frame rate',
+    note: 'Set the animation’s duration (ms), frame rate and loop',
     fields: {
       duration: num('ms', { minimum: 1 }),
       fps: int('frames per second', { minimum: 1, maximum: 240 }),
+      loop: bool('default true; false plays once and holds the end (a reveal)'),
     },
   },
   setKeys: {
@@ -1344,9 +1345,14 @@ const APPLY: Record<SvgOpName, Apply> = {
     )
   },
   setTiming(project, op) {
-    if (op.duration === undefined && op.fps === undefined) throw new OpError('give duration or fps')
+    if (op.duration === undefined && op.fps === undefined && op.loop === undefined)
+      throw new OpError('give duration, fps or loop')
     return SetProjectTimingCommand(
-      defined({ duration: n(op, 'duration'), fps: n(op, 'fps') }),
+      defined({
+        duration: n(op, 'duration'),
+        fps: n(op, 'fps'),
+        loop: op.loop as boolean | undefined,
+      }),
     ).apply(project)
   },
   setKeys(project, op) {
@@ -1536,7 +1542,8 @@ export function svgChanges(before: Project, after: Project): SvgChanges {
     before.height !== after.height ||
     before.background !== after.background ||
     before.fps !== after.fps ||
-    before.duration !== after.duration
+    before.duration !== after.duration ||
+    before.loop !== after.loop
   )
     out.artboard = true
   return out

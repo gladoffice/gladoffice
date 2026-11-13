@@ -522,7 +522,7 @@ describe('with the real ./recipe', () => {
     expect(gallery.isError).toBeUndefined()
     expect(gallery.output).toContain('table: "Table"; width 1.2 (0.4 to 3)')
     expect(gallery.output).toContain('bookcase: ')
-    expect(gallery.output.split('\n').filter((l) => /^ {2}[a-z-]+: "/.test(l))).toHaveLength(30)
+    expect(gallery.output.split('\n').filter((l) => /^ {2}[a-z-]+: "/.test(l))).toHaveLength(40)
   })
 
   test('model3d_apply adds a gallery recipe by its id', async () => {

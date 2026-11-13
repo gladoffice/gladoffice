@@ -4,6 +4,7 @@
 // (Code & Text by default, then SVG and Picture).
 import { readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { dropFile, editor, fallbackFileApis, openFile, saveDownload } from './helpers'
 
@@ -181,7 +182,7 @@ test.describe('on a phone', () => {
 /** the samples the build serves (docs/spec/svg-editor.md, Samples) */
 const samples = (
   JSON.parse(
-    readFileSync(new URL('../../apps/svg/samples/samples.json', import.meta.url), 'utf8'),
+    readFileSync(join(__dirname, '../../apps/svg/samples/samples.json'), 'utf8'),
   ) as { samples: { id: string; name: string }[] }
 ).samples
 

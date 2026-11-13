@@ -179,8 +179,9 @@ and the types `SceneOp`, `SceneNode`, `NodeSpec`, `NodeData`, `NodeKind`,
 (`AnimationInfo`, `ClipInfo`, `AnimTrack`, `AnimKey`, `AnimProperty`, `KeyValue`, `Ease`,
 `AnimOp`). `SceneNode` is `{ id, kind, name, visible,
 position, rotation, scale, children }` plus, by kind, `shape` and `params` (with the
-defaults filled in) and `material` (primitive), `recipe` (the recipe's name) and `params`
-(recipe), `slots` (a model's material names), `light` (`{ light, color, intensity, range,
+defaults filled in) and `material` (primitive), `recipe` (the recipe's name), `params`,
+`slots` (the recipe's material names) and `materials` (its material overrides, when it
+has any) (recipe), `slots` (a model's material names), `light` (`{ light, color, intensity, range,
 angle, penumbra, castShadow }`) or `camera` (`{ camera, fov, size, near, far }`); only a
 group has `children` that are not empty. New ids are `n1`, `n2`, …; asset ids `a1`, `a2`, …. A recipe node
 is a group whose one child is the built object; a model node is the model's own object
@@ -418,6 +419,28 @@ JavaScript: nothing a model or a file provides is ever executed.
   group, repeat, if or csg take the material of the part around them unless they set
   their own; a csg result takes the csg part's material. `as` defaults to `i`.
 
+- **Spinning groups** (2026-11-13, for the windmill): a top-level group part may take
+  `spin: { axis: 'x' | 'y' | 'z', rpm: <number or expression> }`. The build keeps it as
+  an object of its own (a `Group` named after the part, `"Spin"` without a name, holding
+  one mesh per material, its pivot at the part's `position`), not merged with the rest,
+  and records `{ axis, rpm }` and its rest rotation in its `userData.gdSpin`. Core's
+  `Player` poses it from the timeline time, with no keys, the same at every seek: the
+  angle at `t` is `360° × turns × t / duration`, where `turns` is `rpm × duration / 60`
+  rounded to a whole number (at least 1 when `rpm` is not 0, negative turning the other
+  way), so the scene's loop has no jump; at time 0 it is at rest. It turns wherever the
+  Player plays the scene: the editor's timeline, Export video and a 3D clip in the Video
+  editor and its MP4 (a GLB with a spinning group that turns counts as moving,
+  `modelMoves`, and loops over the scene clip's length: the saved group's `extras.gdSpin`
+  carries the speed worked out, and at 0 rpm it is still, so a video shows the poster;
+  test `a spinning group moves only when its speed is not 0`). A GLB on its own does not carry
+  it: an exported website's 3D element (and a video's HTML and HyperFrames exports), a
+  PowerPoint 3D model and other glTF viewers show the group at rest. The
+  check refuses `spin` on any part that is not a top-level group, an axis that is not
+  `x`, `y` or `z`, and an `rpm` that is not a number or an expression (tests `a spin is
+  checked: a top-level group, an axis and an rpm`, `a spinning group is built as its own
+  object at its pivot`, `the Player turns a spinning group by the timeline time`, `the
+  windmill is one node whose rotor follows the hub height and turns`, `a video counts a
+  spinning windmill as moving and loops it over the scene`).
 - **Expressions:** every number may be a number or a string expression over the
   parameters and the enclosing repeat indices: `+ - * / %`, brackets, unary minus,
   comparisons (`< <= > >= == !=`, giving 1 or 0), and the functions `min max abs sign
@@ -429,6 +452,14 @@ floor ceil round sqrt pow sin cos tan atan2 clamp lerp` with the constant `pi`
   (`recipeParamDefaults(recipe)`). `validateRecipe(recipe, values?)` returns the problems
   (`{ path, message }[]`, empty when the recipe builds) without loading CSG, for the AI
   tool to check a recipe before applying it.
+- **Material overrides** (2026-11-13, for the sample scenes): a `material` op on a recipe
+  node recolours the slot named (a recipe material's name, as `slots` lists them), or
+  every slot, without touching the recipe: the recipe stays the gallery's own JSON, and
+  the node keeps the override (`materials: { <slot>: spec }`, merged op after op) beside
+  it. A rebuild (a `set` of its parameters, opening the file) gives the new meshes the
+  overridden slots' materials, so a recoloured table keeps its colour at any width. It is
+  one undo step like any op, and is saved in the node's `extras.gladoffice` (`materials`).
+  Test `a recipe node takes a material override that survives rebuilds, undo and a save`.
 - **CSG** uses `three-bvh-csg` with `three-mesh-bvh` (both MIT), imported only when a
   recipe has a `csg` part, so they are in nobody's first open. The result's T-junctions
   (vertices on a neighbour's edge) are split so it is a closed mesh.
@@ -452,7 +483,15 @@ module as the document` (`packages/cli/tests/model3d-bundle.test.ts`). Every CSG
   (`src/recipe/gallery/`, one JSON file each): table, chair, shelf, stairs, door frame,
   window wall, house, fence, gear, vase, bottle, mug, tree, rock pile, podium, arch,
   picture frame, lamp, bench, pipe elbow, and for slides and websites laptop, phone, bar
-  chart, trophy, signpost, crate, barrel, street lamp, car, bookcase. Each has a name key
+  chart, trophy, signpost, crate, barrel, street lamp, car, bookcase, and for the sample
+  scenes (New from template) potted plant, cactus, sailboat, rocket, lighthouse, windmill,
+  sofa, desk, teapot, bicycle: forty in all. The sample-scene ten are low-poly (few flat
+  primitives, three to five materials) and each has one or two sliders that change its
+  character, not only its size (leaf count and pot taper, arms, sail count, stages and
+  fins, stripes, blade count, seats, drawers, belly and spout, frame size and step-through).
+  The windmill's sails are one spinning group named `Rotor` at the hub (`spin` about z,
+  its speed the Sails speed slider, −30 to 30 rpm, negative turning the other way), so one windmill node turns its sails and they
+  follow the hub height. Each has a name key
   for translation (`recipeDoorFrame` for `door-frame`). `galleryList()` lists ids and name
   keys without loading a recipe; `loadGalleryRecipe(id)` imports one file.
 - **Authoring guide** for the AI and the CLI: `packages/scene3d-core/src/recipe/GUIDE.md`
@@ -501,11 +540,21 @@ Other codes: `transparent-jpeg`, `format` (unknown, or the browser cannot write 
   value (default 4, at most 16) turns it on and the browser picks the count.
 - **Shadows** are on for the render and for the editor's "Rendered" shading: PCF shadow
   maps with a blur radius (three.js 0.187 removed `PCFSoftShadowMap`). Every mesh casts and
-  receives shadows during the render; a light casts them when its own `castShadow` is on
-  (the Light panel's "Casts shadows"); a directional light's shadow camera is fitted to
-  the scene for the render. The blur radius is 1.5 texels of the 2048-texel map, with a
-  depth bias of −0.0005 and a normal bias of the scene radius / 400 (`shadowFit`,
-  `src/view/rig.ts`, shared by the view and the render): three.js's PCF takes five samples
+  receives shadows during the render, except see-through glass: a mesh whose every
+  material is transparent with an opacity under 0.5, or has transmission, casts none, so
+  a window lets the sun through (`castsMeshShadow`, `src/view/rig.ts`; the same in the
+  view, Render image and an exported website's 3D clip; test `a glass pane lets the sun
+  through and an opaque pane casts`, 2026-11-13); a light casts them when its own `castShadow` is on
+  (the Light panel's "Casts shadows"). Every casting light is fitted to the scene for
+  the render and the Rendered shading alike (`shadowFit`, `src/view/rig.ts`, shared by the
+  view and the render): a directional light's box camera around the scene; a spot light's
+  and a point light's near and far planes around the scene from the light (three.js sets
+  a spot light's field of view from its cone, a point light's cube from its six faces).
+  A directional or spot light gets the rig's 2048-texel map, a point light 1024 texels
+  per face (it draws six); each a depth bias of −0.0005 and a normal bias of the scene
+  radius / 400. A light's own 512-texel default gave a scene's own sun soft or striped
+  shadows and a spot or point light heavy acne (the sample scenes, 2026-11-13). The blur
+  radius is 1.5 texels: three.js's PCF takes five samples
   rotated by per-pixel noise, so a radius of 4 drew a speckled band where a shadow meets
   the object casting it (a cube on a plane, the final browser check, 2026-11-12); at 1.5
   the contact edge is clean and the shadow stays soft, with no gap under the object.
@@ -810,8 +859,11 @@ thumbnails, packs, translations and a browser; the artboard template gallery is 
   music library name theirs, e.g. `Claude Opus 5.5`), `licence: "CC0-1.0"`, `file`
   (`scenes/<id>.glb`), `bytes`, `triangles`, `animated` (it has scene keys or a playing
   clip), `sources` (every model it embeds that the scene did not make itself: `{ model:
-  "<model library id>", licence: "CC0-1.0" }` or `{ url: "https://…", licence:
-  "CC0-1.0" }`; empty when it embeds none), `thumb` (`scene-thumbs/<id>.webp`). Categories, in display order: `product`,
+"<model library id>", licence: "CC0-1.0" }` or `{ url: "https://…", licence:
+"CC0-1.0" }`; empty when it embeds none), `thumb` (`scene-thumbs/<id>.webp`), and
+  `thumbTime` (optional, an animated scene only: the moment of its animation the
+  thumbnail shows, in seconds from 0 to 600, as the timeline counts; without it the saved
+  pose, so a skinned character shows its walk, not its rest pose). Categories, in display order: `product`,
   `interior`, `outdoor`, `characters`, `vehicles`, `education`, `abstract`. Thumbnail:
   **480 × 270 WebP** (16:9, quality 82, about 40 KB at most), drawn by core's
   `renderPicture` (Render image's look: the scene's render camera, else framed; the
@@ -839,7 +891,9 @@ recipe/gallery/<id>.json`, listed in `gallery.ts`, its name a `recipe…` key of
 - **(f) Headless render.** Nothing renders 3D in Node (the CLI reads and writes scenes
   only). The thumbnails and a contact sheet are drawn in headless Chromium as the model
   library's are: `node tools/model-library/import.mjs scene-thumbs [--only <id,…>]
-[--force] [--port 4890] [--max-load 30]` writes the missing 480 × 270 WebPs, and
+[--force] [--port 4890] [--max-load 30]` writes the missing 480 × 270 WebPs (an entry
+  with `thumbTime` posed there first, by core's `Player`: the scene clip and the models'
+  playing clips), and
   `node tools/model-library/import.mjs scene-sheet <out.webp>` writes all thumbnails in
   one grid with their ids (both waiting while the 1-minute load is over 30).
 - **(g) Limits and hosting.** A sample GLB is at most 3,000,000 bytes (it may embed
@@ -892,7 +946,9 @@ do the modelling operations `mesh` and `boolean` (`guide("3d", "modelling")`); a
 library model is an `add` of `{ kind: 'model', library: '<catalogue id>' }` found with
 `model3d_library_search { query, category?, limit? }` (in the app the file comes from our
 own host; in the CLI from the fetched library files, else the tool says the library is
-not installed); and, in the app only, `model3d_render { width?, height?, format?,
+not installed: `packages/model-library/files/` of the checkout the CLI runs in, found
+from the package root whether it runs from `src/` or bundled in `dist/`, test `the CLI
+finds the model library from its sources and from its bundle`); and, in the app only, `model3d_render { width?, height?, format?,
 transparent? }` renders the picture and opens it as a new background tab (`openNew`),
 like other AI outputs.
 

@@ -31,6 +31,16 @@ Acceptance: `a template with an empty picture frame fails validation`
 (`src/assets-validate.test.ts`); `a design document may hold an empty picture frame`
 (`src/assets-validate.test.ts`).
 
+Since every frame holds a picture, no template text asks the maker to add or replace photos or
+calls a frame empty or a placeholder ("Replace these frames with your team's portraits", "Two
+empty photo slots", and the same in the other languages templates are written in): write what
+the page shows instead, a caption, a role line or a sentence of the page. `validateTemplate` rejects such texts with a pattern list in the
+catalogue's languages (`PHOTO_HINTS`, `scripts/validate-rules.mjs`); page content about photos
+(a photo exhibition, a FAQ, a picture frame as an object) and an app's own button (role `cta`,
+"Add a photo") pass. Acceptance: `a template text that asks the maker to add or replace photos
+fails validation`; `page content about photos and an app button to add one pass`
+(`src/assets-validate.test.ts`).
+
 ## 2. Pick a source (decision tree)
 
 Work down this list and take the first that applies:

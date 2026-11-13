@@ -145,8 +145,20 @@ export const glbBounds = (bytes: Uint8Array, matrix?: Mat4): Bounds =>
 
 /** whether a GLB has animations (docs/spec/scene3d.md, Phase 2: 3D in the other editors › Video) */
 export function glbAnimated(bytes: Uint8Array): boolean {
-  const animations = glbJson(bytes)?.animations
-  return Array.isArray(animations) && animations.length > 0
+  const json = glbJson(bytes) as { animations?: unknown; nodes?: unknown } | null
+  const animations = json?.animations
+  if (Array.isArray(animations) && animations.length > 0) return true
+  // a recipe's spinning group turns with no animation (Spinning groups)
+  return Array.isArray(json?.nodes) && json.nodes.some(spins)
+}
+
+/**
+ * a node is a spinning group that turns: its saved `gdSpin` (the build's, with the speed
+ * worked out) has a speed other than 0 (scene3d.md, Spinning groups)
+ */
+const spins = (node: unknown): boolean => {
+  const rpm = (node as { extras?: { gdSpin?: { rpm?: unknown } } } | null)?.extras?.gdSpin?.rpm
+  return typeof rpm === 'number' && Number.isFinite(rpm) && rpm !== 0
 }
 
 /** whether a 3D clip moves: its GLB has animations or its camera turns; else it is its poster */

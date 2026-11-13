@@ -74,6 +74,11 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   it imports the markup, keeping what the editor does not model, so changes made in
   another app win over a stale model (a notice says when timeline animation was dropped).
   An opened file saved without edits returns its original bytes.
+- **Loop or play once:** the file's CSS animations repeat forever unless the document's
+  **Loop** is off (`loop: false` in the model; absent means on, so older files loop):
+  then each animation runs once and stops on its last frame
+  (`animation-iteration-count: 1`, `animation-fill-mode: forwards`), so a logo reveal or a
+  tick plays once wherever the file is shown (the gallery preview, a web page, an `<img>`).
 - **Clean markup:** a circle stays a `<circle>` (an ellipse with equal radii that came from
   a `<circle>`, or was drawn with the Ellipse tool as a circle, is written as `<circle>`
   with `r`; it becomes `<ellipse>` only when its radii differ); a pure move folds into
@@ -88,6 +93,15 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   playhead, auto-key). A document with animation opens in Animate. Entering Animate turns
   auto-key on, so Animate records by default (the user may turn it off); Design turns it
   off. Every mode change fits the artboard into the view again, as the canvas changes size.
+- **Loop** (play once): a **Loop** checkbox beside Duration and Frame rate in the
+  timeline's settings, on by default. It is part of the document: undoable, saved in the
+  metadata (File format, Loop or play once), set by the agent's `setTiming` op (`loop`).
+  It is not the transport's Loop playback button, which only repeats the preview while
+  editing. The exports follow it: the Animated SVG tab's Loop option starts as the
+  document's; the GIF loops forever, or plays once (no repeat); the dotLottie manifest
+  says `loop` for its animation; Lottie JSON has no loop field (the player chooses), nor
+  do MP4, WebM and frame sequences; placed artwork's clock (Artwork in Design and Video)
+  holds the last frame after one pass.
 - **Auto-key** writes a keyframe at the playhead for each changed animatable value. When it
   creates a track at a time after 0, it also writes a key at 0 with the value before the
   edit, so the change animates from the start (bones the same way, svg-bones.md).
@@ -244,8 +258,8 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   The tabs run Static SVG, PNG, then the animated ones (Animated SVG, Lottie, dotLottie,
   Video, GIF, Frame sequence). Without animation the Video, GIF and Frame sequence tabs are disabled
   and say why ("Add animation to export video or GIF."). Options that do not apply to a
-  tab are hidden, not disabled (Loop only for Animated SVG; Copy not for PNG, video, GIF
-  and frames). The file name starts as the tab's name ("Untitled SVG" for a new drawing);
+  tab are hidden, not disabled (Loop only for Animated SVG, starting as the document's
+  Loop; Copy not for PNG, video, GIF and frames). The file name starts as the tab's name ("Untitled SVG" for a new drawing);
   the animated SVG adds "-animated", so it never replaces the static one. A frame export
   says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
   nothing of the editor runs in it.
@@ -253,7 +267,8 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   container of the public dotLottie format, **version 1** layout, which both the current
   player (dotlottie-web and its runtime) and the older Lottie web players read (version 2
   moves the files to `a/` and `i/` and is read by the new player only):
-  a ZIP with `manifest.json` (`{ version: "1", generator: "GladOffice", animations: [{ id }] }`),
+  a ZIP with `manifest.json` (`{ version: "1", generator: "GladOffice", animations: [{ id, loop }] }`,
+  `loop` the document's Loop),
   `animations/<id>.json` per animation and `images/<file>` per picture. The writer lives in
   the lazy entry `@gladoffice/svg/dotlottie` (`apps/svg/src/dotlottie.ts`; fflate; no
   Svelte, store or artboard module): `toDotLottie(animations, assets?)` builds the
@@ -269,7 +284,26 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   first animation (the manifest's first, else the first JSON under `animations/` or `a/`) is
   imported as a Lottie JSON is; the other animations, themes and state machines are left
   out. The shell does not route `.lottie` files (a Lottie `.json` is not routed to the
-  editor either; both come in through Import Lottie…).
+  editor either; both come in through Import Lottie…). The manifest's `loop` is still
+  written, but dotlottie-web ignores a manifest's per-animation `loop` and `autoplay`
+  (the page embedding the player chooses looping).
+- **Lottie conventions** (checked in lottie-web 5 with expressions and dotlottie-web; the
+  writer `io/lottie-export.ts` and the reader `io/lottie-import.ts` follow them both ways,
+  so an export imports back in the same draw order):
+  - In a shape list the first item is on top: root layers and a group's children are
+    written top first (the reverse of SVG order), the group's transform (`tr`) last; the
+    reader reverses them back.
+  - A shape's items are `[geometry, stroke, fill]`, so the stroke is drawn over the whole
+    fill, as in SVG; the reader takes a node's one fill and one stroke in any order and
+    draws the stroke over the fill.
+  - Dash entries carry names as After Effects writes them (`n` `d`, `g`, `o` with `nm`
+    `dash`, `gap`, `dash2`, `gap2`, …, `offset`); lottie-web's expression builds draw
+    nothing for unnamed entries.
+  - Acceptance (`lottie-export.test.ts`, `lottie-import.test.ts`): `dash entries are
+named dash, gap and offset`, `a group's children are written top first with the
+transform last`, `a shape writes its stroke before its fill`, `a Lottie group's first
+item imports on top`, `export then import keeps the draw order and the stroke over the
+fill`.
 - **Text in exported SVGs** (owner decision, 2026-11-12): Static SVG and Animated SVG show
   a **Text** choice, shown only for those two tabs and only for a drawing with text:
   - **Embed fonts** (the default): the fonts go into the file as `@font-face` rules with
@@ -348,8 +382,8 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
     intersect, exclude) of two or more shapes: curves are flattened within 0.1 px and
     clipped with `polygon-clipping` (MIT), loaded only when a boolean op runs; the result
     is one path with the first shape's style;
-  - `animate`: duration and fps; set, move and remove keyframes of a node's or a bone's
-    animated properties with easing; remove a track;
+  - `animate`: duration, fps and Loop (`setTiming`); set, move and remove keyframes of a
+    node's or a bone's animated properties with easing; remove a track;
   - `bones`: add, change, remove and reparent bones, attach and detach parts, add and
     remove IK, flip the bend ([svg-bones.md](svg-bones.md); the same pure edits as the
     editor's commands);
@@ -485,8 +519,8 @@ artboard's first chunk; no new dependency.
   sampler can draw any moment of it.
 - **The artwork's clock:** it starts when the element first shows, the page's start in a
   design, the element's `time.start` in a video (video.md, 1, Element time), and runs at
-  the document's speed; a file that loops (the editor's saved files do) repeats every
-  `project.duration`, any other holds its last frame.
+  the document's speed; a file that loops (the editor's saved files do, unless their Loop
+  is off) repeats every `project.duration`, any other holds its last frame.
 - **Canvas, show and preview:** unchanged, an `<img>` the browser plays. The show and the
   video preview mount a page when it shows, so the artwork starts with it. Frame-exact
   scrubbing of artwork in the editor's timeline is not in this step.
@@ -528,7 +562,8 @@ artboard's first chunk; no new dependency.
   editor's saved `.svg` plays).
 - **The sampler, on demand:** `apps/svg/src/artwork.ts`, exported as
   `@gladoffice/svg/artwork`, holds `artworkClock(svgText)`: the project from the metadata
-  (`readSvgFile`, only when `fromMetadata`) as `{ duration, loop: true, frameAt(ms) }`, or
+  (`readSvgFile`, only when `fromMetadata`) as `{ duration, loop, frameAt(ms) }` (`loop` the
+  document's Loop; when off, a moment after the end is the last frame), or
   null; and `lottieToSvg(json)`: `importLottie`, then `serializeSvgFile`, with the import's
   warnings. It imports no Svelte component, store or `@gladoffice/artboard` module. The
   artboard loads it with `import()` only when an export or a drop needs it.
@@ -689,16 +724,20 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
 - **(e) The thumbnail** `files/thumbs/<id>.webp`: one still frame at `thumbTime`, the
   pose the animation has then (bones included), drawn over the sample's background, or
   over white when it has none (`--background #ffffff`); 480 px on its longer side, the
-  other in proportion; lossy WebP at quality 80, at most 32 KB (32,768 bytes). Made with
+  other in proportion; WebP, at most 32 KB (32,768 bytes): lossy at quality 80, else the
+  first of quality 70, 60 and 50 that fits, else lossless if that fits (a flat pattern
+  can be smaller lossless), else the sample is too detailed and is simplified. Made with
   (f): `gladoffice svg export files/<id>.svg --format webp --time <thumbTime>
---width 480 --out files/thumbs/<id>.webp` (`--height 480` for a portrait sample).
+--width 480 --max-bytes 32768 --out files/thumbs/<id>.webp` (`--height 480` for a
+  portrait sample), which takes these steps itself. The check reads the size and the
+  pixel size, not the quality.
 - **(f) Headless render and export:** `gladoffice svg export` (run from a checkout as
   `node packages/cli/bin/gladoffice svg export …`):
 
   ```text
   gladoffice svg export <file.svg> --format png|webp|lottie|dotlottie --out <file>
     [--time <ms>] [--width <px> | --height <px> | --scale <n>]
-    [--background #rrggbb|none] [--force] [--json]
+    [--background #rrggbb|none] [--max-bytes <n>] [--force] [--json]
   ```
 
   - `png`, `webp`: one frame at `--time` (default 0) in the animation's pose at that
@@ -708,7 +747,10 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
     `--height` px with the other side in proportion; the background is the project's
     (none: transparent), or `--background`. Drawn in a local Chrome, Chromium or Edge,
     as `gladoffice render` (no browser: exit code 1, reason `unsupported`, as there). WebP is lossy at
-    quality 80 with alpha.
+    quality 80 with alpha. `--max-bytes <n>` caps the file: a WebP steps down to quality
+    70, 60 and 50, then lossless, and the first that fits is written (`detail.quality`:
+    0.8 … 0.5, or `lossless`); a PNG must fit as it is; when none fits, nothing is written
+    (exit code 3, reason `resource_limit`, the smallest size in the message).
   - `lottie`: the editor's Lottie JSON (`exportLottie`); `dotlottie`: the `.lottie`
     container (`toDotLottie`). Each export warning is a result warning (code
     `lottie_export`), listed under `warnings` with `--json`; the exit code stays 0.
@@ -729,7 +771,8 @@ contract`, `sample URLs follow the template files in a build and the package oth
   `samples load as gallery entries with names and tags in the reader's language`;
   (`packages/cli/tests/svg-export.test.ts`) `svg export writes Lottie and dotLottie with
 the export warnings`, `svg export draws a frame at a time as PNG and WebP` (skipped
-  without a browser), `svg export refuses a format its output name does not have`;
+  without a browser), `svg export refuses a format its output name does not have`,
+  `svg export steps the WebP quality down to fit --max-bytes, then lossless, else fails`;
   (`apps/web/tests/file-kind.test.ts`) `the SVG editor's gallery is the svg category`;
   (`apps/web/tests/template-counts.test.ts`) `svg samples count for the SVG card`;
   (`apps/web/tests/template-site.test.ts`) `writes the svg samples beside the template
@@ -778,6 +821,12 @@ Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
 - `svg opens, edits and saves` (E2E)
 - `an svg opened and saved without edits returns its original bytes`
 - `an animated svg round-trips through save and open`
+- Loop: `a drawing with Loop off saves an animation that plays once and holds its end`
+  (`io/svg-file.test.ts`), `Loop beside duration and fps toggles the document's loop as one
+undo step` (`Timeline.ux.test.ts`), `setTiming sets the loop` (`agent/svg-ops.test.ts`),
+  `the dotLottie manifest says whether the animation loops` (`dotlottie.test.ts`),
+  `artworkClock holds the last frame of a drawing that plays once` (`artwork.test.ts`),
+  `a GIF of a drawing that plays once does not repeat` (`io/video-export.test.ts`)
 - `two svg tabs keep separate documents and undo histories`
 - `a circle round-trips as a circle with no identity transforms`
 - `a drawn circle saves as a circle and a drawn ellipse as an ellipse`

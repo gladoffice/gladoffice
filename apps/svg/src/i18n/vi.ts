@@ -240,6 +240,8 @@ export default {
   'timeline.pauseShortcut': 'Tạm dừng (Space)',
   'timeline.playShortcut': 'Phát (Space)',
   'timeline.loopPlayback': 'Phát lặp lại',
+  'timeline.loop': 'Lặp lại',
+  'timeline.loopHint': 'Tắt: tệp đã lưu chỉ phát một lần rồi dừng ở khung hình cuối',
   'timeline.autoKey': 'Tự động key',
   'timeline.autoKeyHint': 'Tự động tạo keyframe khi thuộc tính hoạt ảnh thay đổi',
   'timeline.currentTimeDuration': 'Thời gian hiện tại và thời lượng',

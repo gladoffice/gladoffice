@@ -239,6 +239,9 @@ export default {
   'timeline.pauseShortcut': '一時停止(Space)',
   'timeline.playShortcut': '再生(Space)',
   'timeline.loopPlayback': 'ループ再生',
+  'timeline.loop': 'ループ',
+  'timeline.loopHint':
+    'オフにすると、保存したファイルは1回だけ再生され、最後のフレームで止まります',
   'timeline.autoKey': '自動キー',
   'timeline.autoKeyHint': 'アニメーション対象のプロパティの変更を自動でキーフレーム化',
   'timeline.currentTimeDuration': '現在の時間とデュレーション',

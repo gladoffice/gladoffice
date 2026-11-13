@@ -307,6 +307,29 @@ describe('the effects the player must show', () => {
     expect(op(rise, 1400)!.glyphs).toBeUndefined()
   })
 
+  it("a text's glyphs give way to the player's picture while a captured effect overlaps them", () => {
+    // text rise with a sheen over it (an overlay: captured as the player shows it)
+    const { meta, at } = planned([
+      createText({
+        id: 'title',
+        text: 'Dashi, slowly',
+        animations: [fx('text-rise'), fx('sheen', { delay: 100, duration: 850 })],
+      }),
+    ])
+    const layer = meta.layers.findIndex((l) => l.chain.at(-1) === 'title')
+    const { sampled = [], glyphs = [] } = meta.layers[layer]!
+    expect(sampled.length).toBeGreaterThan(0)
+    // no moment is both: the layer is the player's picture throughout
+    for (const g of glyphs)
+      for (const w of sampled)
+        expect(g.from < w.to && w.from < g.to, JSON.stringify([g, w])).toBe(false)
+    for (const t of [50, 400, 900]) {
+      const op = at(t).ops.find((o) => o.layer === layer)!
+      expect(op.sample, String(t)).toBe(t)
+      expect(op.glyphs, String(t)).toBeUndefined()
+    }
+  })
+
   it('pieces of text are captured in groups whose pieces never meet', () => {
     const r = (x: number, y = 0, w = 10, h = 10) => ({ x, y, w, h })
     // neighbours overlap, every other one does not: two groups

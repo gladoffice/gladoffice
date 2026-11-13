@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { NO_BACKGROUND } from '../model/background'
 import { describe, expect, it } from 'vitest'
-import { createForeign, createPath, createRect, createText } from '../model/factories'
+import { createForeign, createGroup, createPath, createRect, createText } from '../model/factories'
 import type { AnimTrack, Project, SceneNode } from '../model/types'
 import { exportLottie } from './lottie-export'
 
@@ -19,6 +19,11 @@ function project(nodes: SceneNode[], tracks: AnimTrack[] = []): Project {
     rootIds: nodes.map((node) => node.id),
     tracks,
   }
+}
+
+/** The layers of an export, as plain records. */
+function exportedLayers(source: Project): Array<Record<string, unknown>> {
+  return exportLottie(source).lottie.layers as Array<Record<string, unknown>>
 }
 
 function keyframe(
@@ -276,5 +281,64 @@ describe('exportLottie', () => {
       key: 'io.lottie.foreignSkipped',
       vars: { node: 'Reused shape' },
     })
+  })
+
+  it('dash entries are named dash, gap and offset', () => {
+    const rect = createRect({
+      id: 'dashed',
+      name: 'Dashed',
+      stroke: {
+        paint: { kind: 'solid', color: '#000000' },
+        width: 2,
+        cap: 'butt',
+        join: 'miter',
+        dash: [8, 3, 2, 3],
+        dashOffset: 4,
+      },
+    })
+    const shapes = exportedLayers(project([rect]))[0].shapes as Array<Record<string, unknown>>
+    const stroke = shapes.find((shape) => shape.ty === 'st')!
+    expect((stroke.d as Array<Record<string, unknown>>).map(({ n, nm }) => [n, nm])).toEqual([
+      ['d', 'dash'],
+      ['g', 'gap'],
+      ['d', 'dash2'],
+      ['g', 'gap2'],
+      ['o', 'offset'],
+    ])
+  })
+
+  it('a shape writes its stroke before its fill', () => {
+    const rect = createRect({
+      id: 'card',
+      name: 'Card',
+      fill: { kind: 'solid', color: '#336699' },
+      stroke: {
+        paint: { kind: 'solid', color: '#ff8800' },
+        width: 4,
+        cap: 'butt',
+        join: 'miter',
+        dash: [],
+        dashOffset: 0,
+      },
+    })
+    const shapes = exportedLayers(project([rect]))[0].shapes as Array<Record<string, unknown>>
+    expect(shapes.map((shape) => shape.ty)).toEqual(['rc', 'st', 'fl'])
+  })
+
+  it("a group's children are written top first with the transform last", () => {
+    const a = createRect({ id: 'a', name: 'A', fill: { kind: 'solid', color: '#ff0000' } })
+    const b = createRect({ id: 'b', name: 'B', fill: { kind: 'solid', color: '#00ff00' } })
+    const c = createRect({ id: 'c', name: 'C', fill: { kind: 'solid', color: '#0000ff' } })
+    const d = createRect({ id: 'd', name: 'D', fill: { kind: 'solid', color: '#ffff00' } })
+    const inner = createGroup({ id: 'inner', name: 'Inner', children: ['c', 'd'] })
+    const outer = createGroup({ id: 'outer', name: 'Outer', children: ['a', 'b', 'inner'] })
+    const doc = project([outer, inner, a, b, c, d])
+    doc.rootIds = ['outer']
+    const layer = exportedLayers(doc)[0]
+    const shapes = layer.shapes as Array<Record<string, unknown>>
+    expect(shapes.map((shape) => shape.nm)).toEqual(['Inner', 'B', 'A'])
+    const innerItems = shapes[0].it as Array<Record<string, unknown>>
+    expect(innerItems.map((item) => item.nm)).toEqual(['D', 'C', 'Inner Transform'])
+    expect(innerItems.at(-1)!.ty).toBe('tr')
   })
 })

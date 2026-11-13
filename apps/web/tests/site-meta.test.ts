@@ -2,7 +2,7 @@
 // Site metadata (docs/spec/architecture.md, Site metadata): JSON-LD, sitemap, llms.txt,
 // agents.md and the .glad JSON Schema.
 import { describe, expect, it } from 'vitest'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import Ajv2020 from 'ajv/dist/2020'
 import { htmlLang, LANGS } from '@gladoffice/i18n'
@@ -46,6 +46,10 @@ const INTERNAL_NAMES = new RegExp(
 const SITE = DEFAULT_SITE_URL
 const pageFiles = await sitePageFiles({ version: '1.0.0', siteUrl: SITE })
 const templatesDir = resolve('../../packages/templates/templates')
+// A sparse worktree has no template files (AGENTS.md, sparse builds): the tests that read
+// real templates are skipped there, the others still run.
+const hasTemplates = existsSync(templatesDir)
+const withTemplates = it.skipIf(!hasTemplates)
 
 describe('JSON-LD', () => {
   it('the home page JSON-LD parses and describes the app', () => {
@@ -203,7 +207,7 @@ const opens = (value: unknown) => {
 describe('.glad JSON Schema', () => {
   const ajv = new Ajv2020({ strict: true, allowUnionTypes: true })
   const validate = ajv.compile(gladSchema(`${SITE}schema/glad.json`))
-  const names = readdirSync(templatesDir)
+  const names = (hasTemplates ? readdirSync(templatesDir) : [])
     .filter((name) => name.endsWith('.json'))
     .sort()
   // about 50, spread over the whole library
@@ -217,7 +221,7 @@ describe('.glad JSON Schema', () => {
     }
   })
 
-  it('the schema accepts real templates as .glad files, as the reader does', () => {
+  withTemplates('the schema accepts real templates as .glad files, as the reader does', () => {
     expect(sample.length).toBeGreaterThanOrEqual(45)
     for (const name of sample) {
       const file = templateFile(name)
@@ -226,7 +230,7 @@ describe('.glad JSON Schema', () => {
     }
   })
 
-  it('the schema rejects broken files, as the reader does', () => {
+  withTemplates('the schema rejects broken files, as the reader does', () => {
     const good = templateFile(sample[0]!) as Record<string, unknown>
     const page = () => (good.pages as Record<string, unknown>[])[0]!
     const element = (props: Record<string, unknown>) => ({
@@ -288,7 +292,7 @@ describe('.glad JSON Schema', () => {
       expect(pattern.test(src), src).toBe(GLAD_MEDIA_SRC.test(src))
   })
 
-  it('the schema and the reader agree on damaged templates', () => {
+  withTemplates('the schema and the reader agree on damaged templates', () => {
     // a seeded walk: each case damages one value of a real template's file
     let seed = 7
     const random = (n: number) => {

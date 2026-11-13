@@ -272,6 +272,7 @@ export function describeSvgObject(project: Project, options: DescribeOptions = {
       background: project.background,
       fps: project.fps,
       duration: r(project.duration),
+      ...(project.loop === false ? { loop: false } : {}),
     },
     ...(options.time === undefined ? {} : { at: r(options.time) }),
     layers,

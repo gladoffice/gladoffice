@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The sample scenes' thumbnails and contact sheet (docs/spec/scene3d.md, New from template,
- * (f)): each scene GLB opened by core's SceneDoc and drawn by core's `renderPicture` (Render
- * image's look: the scene's render camera, else framed; the ground shadow; the scene's
- * background, else white) at 480 × 270 in headless Chromium, written as a WebP at quality
- * 82. Core is bundled for the page with esbuild (the CLI's build tool). Run through
+ * (f)): each scene GLB opened by core's SceneDoc, posed at the entry's `thumbTime` when it
+ * has one (core's Player), and drawn by core's `renderPicture` (Render image's look: the
+ * scene's render camera, else framed; the ground shadow; the scene's background, else
+ * white) at 480 × 270 in headless Chromium, written as a WebP at quality 82. Core is bundled for the page with esbuild (the CLI's build tool). Run through
  * `import.mjs scene-thumbs` and `import.mjs scene-sheet`; both wait while the 1-minute load
  * is above `maxLoad`.
  */
@@ -32,6 +32,7 @@ const PAGE = `<!doctype html>
 const ENTRY = `
 import { SceneDoc } from '@gladoffice/scene3d-core/doc'
 import { renderPicture } from '@gladoffice/scene3d-core/render'
+import { Player } from '@gladoffice/scene3d-core/anim'
 
 const reencode = async (bytes, mimeType, width, height) => {
   const bitmap = await createImageBitmap(new Blob([bytes], { type: mimeType }))
@@ -42,10 +43,16 @@ const reencode = async (bytes, mimeType, width, height) => {
   return canvas.toDataURL('image/webp', ${QUALITY})
 }
 
-globalThis.renderScene = async (url) => {
+globalThis.renderScene = async (url, thumbTime) => {
   const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer())
   const doc = await SceneDoc.open(bytes, 'scene.glb')
   try {
+    // an animated scene's chosen moment: the scene clip and the models' playing clips
+    if (thumbTime !== undefined) {
+      const player = new Player(doc)
+      player.seek(thumbTime)
+      player.dispose()
+    }
     const { background, ambient, ambientColor, activeCamera } = doc.scene
     const picture = await renderPicture(
       {
@@ -128,7 +135,10 @@ export async function renderSceneThumbs({ force = false, port = 4890, maxLoad = 
       if (index && index % 10 === 0) await waitForLoad(maxLoad)
       try {
         const bytes = webp(
-          await page.evaluate((u) => globalThis.renderScene(u), `/files/${entry.file}`),
+          await page.evaluate(
+            ([u, t]) => globalThis.renderScene(u, t ?? undefined),
+            [`/files/${entry.file}`, entry.thumbTime ?? null],
+          ),
         )
         mkdirSync(dirname(join(FILES, entry.thumb)), { recursive: true })
         writeFileSync(join(FILES, entry.thumb), bytes)

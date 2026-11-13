@@ -121,3 +121,24 @@ it('a toast shows in the top layer, so it stays visible over an artboard modal',
   expect(status.getAttribute('popover')).toBe('manual')
   expect(showPopover).toHaveBeenCalledTimes(1)
 })
+
+it('the choice dialog wraps Tab at its first and last choice, so it never leaves the editor frame', () => {
+  apps.push(mount(OverlayHost, { target: document.body }))
+  void choiceDialog({
+    title: 'Keep fonts',
+    choices: [
+      { id: 'a', label: 'First', primary: true },
+      { id: 'b', label: 'Last' },
+    ],
+  })
+  flushSync()
+  const dialog = document.querySelector<HTMLElement>('[role="alertdialog"]')!
+  const buttons = [...dialog.querySelectorAll<HTMLButtonElement>('button')]
+  const [first, last] = [buttons[0]!, buttons.at(-1)!]
+  last.focus()
+  const forward = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
+  last.dispatchEvent(forward)
+  expect(forward.defaultPrevented).toBe(true)
+  expect(document.activeElement).toBe(first)
+  finishDialog(null)
+})

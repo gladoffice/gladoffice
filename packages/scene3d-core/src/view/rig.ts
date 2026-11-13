@@ -12,8 +12,12 @@ import {
   Sphere,
   Vector3,
   type Camera,
+  type Light,
+  type Material,
   type Mesh,
   type Object3D,
+  type PointLight,
+  type SpotLight,
 } from 'three'
 
 export const RIG = {
@@ -38,23 +42,78 @@ export const RIG = {
   groundShadow: 0.25,
 } as const
 
+/** see-through glass: transparent under half opacity, or with transmission */
+const seeThrough = (m: Material) =>
+  (m.transparent && m.opacity < 0.5) || ((m as { transmission?: number }).transmission ?? 0) > 0
+
 /**
- * The shadow settings that fit a directional light's shadow camera around `sphere`: the
- * camera's box, the blur and the biases.
+ * Whether a mesh casts a shadow in the render and the Rendered shading (docs/spec/
+ * scene3d.md, Shadows): every mesh but see-through glass, so a window lets the sun through.
  */
-export function shadowFit(light: DirectionalLight, sphere: Sphere) {
+export const castsMeshShadow = (mesh: Mesh): boolean => ![mesh.material].flat().every(seeThrough)
+
+/** a light that can cast a shadow */
+export type ShadowLight = DirectionalLight | SpotLight | PointLight
+
+/** whether `light` casts a shadow the render and the Rendered shading draw */
+export const castsShadow = (light: Object3D): light is ShadowLight => {
+  const l = light as Light & Record<string, unknown>
+  return !!l.isLight && l.castShadow && !!(l.isDirectionalLight || l.isSpotLight || l.isPointLight)
+}
+
+/**
+ * The shadow settings that fit a casting light around the scene's `sphere` (docs/spec/
+ * scene3d.md, Shadows): a directional light's box camera, a spot or point light's near and
+ * far planes (three.js sets a spot's field of view from its cone and a point light's six
+ * faces itself); the map size, the blur and the biases.
+ */
+export function shadowFit(light: ShadowLight, sphere: Sphere) {
   const r = sphere.radius
   const distance = light.getWorldPosition(new Vector3()).distanceTo(sphere.center)
+  const depth = {
+    near: Math.max(0.01, distance - r * 1.5),
+    far: distance + r * 1.5,
+  }
   return {
-    camera: {
-      left: -r,
-      right: r,
-      top: r,
-      bottom: -r,
-      near: Math.max(0.001, distance - r * 1.5),
-      far: distance + r * 1.5,
-    },
+    camera: (light as DirectionalLight).isDirectionalLight
+      ? { left: -r, right: r, top: r, bottom: -r, ...depth }
+      : depth,
+    // a point light draws six maps: half the side keeps it within the rig's texels
+    mapSize: (light as PointLight).isPointLight ? RIG.shadowMap / 2 : RIG.shadowMap,
     shadow: { radius: RIG.shadowRadius, bias: -0.0005, normalBias: r / 400 },
+  }
+}
+
+/**
+ * Fits a casting light's shadow around the scene (`shadowFit`); a new map size lets the
+ * old map go, so three.js draws one of the new size. Returns what puts it back.
+ */
+export function fitShadow(light: ShadowLight, sphere: Sphere): () => void {
+  const fit = shadowFit(light, sphere)
+  const shadow = light.shadow
+  const camera = shadow.camera as unknown as Record<string, number> & {
+    updateProjectionMatrix(): void
+  }
+  const before = {
+    camera: Object.fromEntries(Object.keys(fit.camera).map((k) => [k, camera[k]!])),
+    shadow: { radius: shadow.radius, bias: shadow.bias, normalBias: shadow.normalBias },
+    mapSize: shadow.mapSize.clone(),
+  }
+  const resize = (x: number, y: number) => {
+    if (shadow.mapSize.x === x && shadow.mapSize.y === y) return
+    shadow.mapSize.set(x, y)
+    shadow.map?.dispose()
+    shadow.map = null
+  }
+  Object.assign(camera, fit.camera)
+  Object.assign(shadow, fit.shadow)
+  resize(fit.mapSize, fit.mapSize)
+  camera.updateProjectionMatrix()
+  return () => {
+    Object.assign(camera, before.camera)
+    Object.assign(shadow, before.shadow)
+    resize(before.mapSize.x, before.mapSize.y)
+    camera.updateProjectionMatrix()
   }
 }
 
@@ -100,10 +159,7 @@ export function placeKeyLight(key: DirectionalLight, camera: Camera, sphere: Sph
   key.target.position.copy(sphere.center)
   key.updateMatrixWorld(true)
   key.target.updateMatrixWorld(true)
-  const fit = shadowFit(key, sphere)
-  Object.assign(key.shadow.camera, fit.camera)
-  Object.assign(key.shadow, fit.shadow)
-  key.shadow.camera.updateProjectionMatrix()
+  fitShadow(key, sphere)
 }
 
 /**

@@ -72,8 +72,17 @@ export interface ShapePart extends PartCommon {
   segments?: Num
 }
 
+/** A top-level group that turns while the scene plays (docs/spec/scene3d.md, Spinning groups). */
+export interface RecipeSpin {
+  axis: 'x' | 'y' | 'z'
+  /** turns a minute; rounded to whole turns per loop of the scene */
+  rpm: Num
+}
+
 export interface GroupPart extends PartCommon {
   group: RecipePart[]
+  /** only on a group in the recipe's top-level `parts` */
+  spin?: RecipeSpin
 }
 
 export interface RepeatPart extends PartCommon {

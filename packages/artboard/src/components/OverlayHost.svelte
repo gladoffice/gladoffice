@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import { platformShortcuts } from '@gladoffice/i18n'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import { t, locale } from '../i18n'
   import { closeContextMenu, finishDialog, overlays, pickInDialog } from './overlays.svelte'
 
@@ -119,6 +120,7 @@
       e.preventDefault()
       finishDialog(null)
     }}
+    onkeydown={(e) => wrapTab(e.currentTarget, e)}
     onpointerdown={(e) => {
       if (outside(e)) finishDialog(null)
     }}

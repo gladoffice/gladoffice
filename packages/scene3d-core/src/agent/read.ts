@@ -41,6 +41,8 @@ export interface ReadNode {
   /** without the fields at their off values */
   material?: MaterialSpec
   slots?: string[]
+  /** a recipe's material overrides, by slot */
+  materials?: Record<string, MaterialSpec>
   /** without the fields its type does not use */
   light?: Partial<LightProps>
   camera?: CameraProps
@@ -252,6 +254,7 @@ export function readScene(doc: SceneDoc, options: ReadOptions = {}): SceneRead {
     if (n.params) out.params = rounded(n.params)
     if (n.material) out.material = material(n.material)
     if (n.slots) out.slots = n.slots
+    if (n.materials) out.materials = n.materials
     if (n.light) out.light = light(n.light)
     if (n.camera) out.camera = rounded(n.camera)
     const children = take(n.children)
