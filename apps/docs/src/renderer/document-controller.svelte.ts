@@ -2144,6 +2144,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
   }
 
   const editor = new Editor({
+    // tiptap's stylesheet ships as apps/docs/src/renderer/tiptap.css (Trusted Types)
+    injectCSS: false,
     ...{
       extensions: [
         ...editorExtensions,

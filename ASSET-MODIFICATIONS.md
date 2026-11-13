@@ -706,3 +706,10 @@ demo UI are left out. Changed: `view.js` no longer opens PDFs and its `search()`
 `fixed-layout.js` sandbox the book's frames without `allow-scripts`, so a book's scripts
 never run; `comic-book.js` takes a comic's pages by their extension in any case
 (`PAGE01.JPG`). The folder's `README.md` repeats this record for the notices.
+
+## tiptap stylesheet
+
+`apps/docs/src/renderer/tiptap.css` is the built-in stylesheet of `@tiptap/core` 3.31.0
+(MIT, Tiptap GmbH), copied so that no editor writes it with `innerHTML` (Trusted Types,
+`docs/spec/architecture.md`). One change: the gap cursor's border is `currentColor`
+instead of `black`, as the UI rules allow no raw colours.

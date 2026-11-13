@@ -87,3 +87,28 @@ it('the guard sees the sinks it is meant to catch', () => {
   )
   expect(found).toHaveLength(4)
 })
+
+it('no tiptap editor writes its own stylesheet; Docs ships it as a file', () => {
+  // tiptap's injectCSS writes a <style> with innerHTML, an HTML sink in a library
+  // (architecture.md, Trusted Types step 4): every editor turns it off, and the rules
+  // come from apps/docs/src/renderer/tiptap.css
+  const missing: string[] = []
+  for (const file of ownFiles()) {
+    const source = code(readFileSync(resolve(root, file), 'utf8'))
+    for (const match of source.matchAll(/new\s+(?:\w+\.)?Editor\(\{/g)) {
+      let depth = 0
+      let end = match.index! + match[0].length - 1
+      for (; end < source.length; end++) {
+        if (source[end] === '{') depth++
+        else if (source[end] === '}' && --depth === 0) break
+      }
+      if (!/\binjectCSS:\s*false\b/.test(source.slice(match.index, end)))
+        missing.push(`${file}:${source.slice(0, match.index).split('\n').length}`)
+    }
+  }
+  expect(missing).toEqual([])
+  const mount = readFileSync(resolve(root, 'apps/docs/src/web/mount.ts'), 'utf8')
+  expect(mount).toContain("import '../renderer/tiptap.css'")
+  const css = readFileSync(resolve(root, 'apps/docs/src/renderer/tiptap.css'), 'utf8')
+  expect(css).toContain('.ProseMirror-gapcursor')
+})

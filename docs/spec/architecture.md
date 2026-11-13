@@ -791,7 +791,11 @@ origin or blob: only, and no HTML or script` (`packages/platform/tests/trusted-t
       `each page entry installs the default Trusted Types policy before anything else runs`
       (`apps/web/tests/static-headers.test.ts`). It does not reach inside a worker: a
       worker's own `importScripts` or nested worker (tesseract.js, the LibreOffice
-      converter's threads) reports under the worker's own copy of the header. Then the directive moves into the enforced
+      converter's threads) reports under the worker's own copy of the header. tiptap's
+      `injectCSS` would write its stylesheet with `innerHTML`: every editor sets
+      `injectCSS: false` and Docs loads the same rules as `apps/docs/src/renderer/tiptap.css`
+      (`no tiptap editor writes its own stylesheet; Docs ships it as a file`,
+      `packages/platform/tests/trusted-sinks.test.ts`). Then the directive moves into the enforced
       CSP (the test above changes visibly) and into the desktop app's CSP; the style site
       and the present and embed frames get their own plans.
 
