@@ -30,7 +30,7 @@ import type {
 import { replaceText, setParagraphs, setPlainText } from '../text/runs'
 import { createImage, createLine, createPage, createShape, createText } from '../utils/factory'
 import { fillFields, pageFields } from '../utils/bulk'
-import { clonePageWithNewIds } from '../utils/resize'
+import { clonePageMappingIds, resizeDocument } from '../utils/resize'
 import { setShapeFill } from '../utils/fills'
 import { cellBoxes } from '../utils/table'
 import { themeOf } from '../utils/theme'
@@ -42,6 +42,7 @@ import { parseColor } from '../utils/color'
 import { isShapeId, resolveShapeId, SHAPE_NAMES } from '../data/shapes'
 import { ARRANGE_OP_SCHEMAS, applyArrangeOp } from './arrange-ops'
 import {
+  checkOnPage,
   color,
   element,
   elementId,
@@ -66,6 +67,7 @@ import {
 } from '../embed/embed'
 import { designScaleOf, pageHeight } from '../utils/pages'
 import { isRtlDocument } from '../layout/direction'
+import { resolveKind } from '../export/html/kind'
 
 /** the group whose children are `list` */
 function ownerGroup(els: CanvasElement[], list: CanvasElement[]): GroupElement | undefined {
@@ -748,7 +750,22 @@ const OP_SCHEMAS = {
       background: fill.optional(),
       name: z.string().optional(),
     })
-    .describe('Add a blank page or a copy of a page. Returns the new page id'),
+    .describe(
+      "Add a blank page or a copy of a page. Returns the new page id; a copy also its elements' new ids (copies: {original id: copy id})",
+    ),
+  resizeDocument: z
+    .object({
+      op: z.literal('resizeDocument'),
+      width: z.number().int().min(1).max(20000),
+      height: z.number().int().min(1).max(20000),
+      scaleContent: z
+        .boolean()
+        .optional()
+        .describe('re-lay-out the content for the new size (default true)'),
+    })
+    .describe(
+      "Resize this design (Resize): the document's page size in px, e.g. 1080x1920 for a vertical video; not on a website or app",
+    ),
   removePage: z
     .object({ op: z.literal('removePage'), page: pageRef })
     .describe('Delete a page (a document keeps at least one)'),
@@ -835,8 +852,16 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
   },
   {
     name: 'pages',
-    summary: 'pages and slides: add, copy, remove, move, hide, layout, background',
-    ops: ['addPage', 'removePage', 'moveSlide', 'setHidden', 'setSlideLayout', 'setBackground'],
+    summary: 'pages and slides: add, copy, remove, move, hide, layout, background, size',
+    ops: [
+      'addPage',
+      'removePage',
+      'moveSlide',
+      'setHidden',
+      'setSlideLayout',
+      'setBackground',
+      'resizeDocument',
+    ],
   },
   {
     name: 'document',
@@ -1011,7 +1036,7 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
     }
     case 'setFill': {
       if ((op.id === undefined) === (op.page === undefined)) {
-        throw new OpError('give exactly one of id or page')
+        throw new OpError('give exactly one of id (an element) or page (the page background)')
       }
       if (op.page !== undefined) {
         const page = doc.pages[pageIndex(doc, op.page)]!
@@ -1059,15 +1084,29 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
       return { op: op.op, id: el.id }
     }
     case 'addPage': {
+      const ids = new Map<string, string>()
       const page =
         op.duplicate !== undefined
-          ? clonePageWithNewIds(doc.pages[pageIndex(doc, op.duplicate)]!)
+          ? clonePageMappingIds(doc.pages[pageIndex(doc, op.duplicate)]!, ids)
           : createPage(op.background ?? '#ffffff')
       if (op.duplicate !== undefined && op.background !== undefined) page.background = op.background
       if (op.name !== undefined) page.name = op.name
       const at = op.after === undefined ? doc.pages.length : pageIndex(doc, op.after) + 1
       doc.pages.splice(at, 0, page)
-      return { op: op.op, created: page.id }
+      return {
+        op: op.op,
+        created: page.id,
+        ...(ids.size ? { copies: Object.fromEntries(ids) } : {}),
+      }
+    }
+    case 'resizeDocument': {
+      const kind = resolveKind(doc)
+      if (kind === 'site' || kind === 'app')
+        throw new OpError(
+          `a ${kind === 'site' ? 'website' : 'app'} has no Resize: its pages reflow to the screen width`,
+        )
+      resizeDocument(doc, op.width, op.height, op.scaleContent ?? true)
+      return { op: op.op }
     }
     case 'removePage': {
       const index = pageIndex(doc, op.page)
@@ -1116,6 +1155,21 @@ function targetsOf(doc: ArtboardDocument, op: Op): [string, ReturnType<typeof lo
   })
 }
 
+/** ops whose `id` names something else than an existing element (a new embed, a section) */
+const ID_NOT_ELEMENT = new Set(['addEmbed', 'renameSection', 'removeSection', 'moveSection'])
+
+/**
+ * An op naming elements by `id`/`ids` and also given a `page` (in its schema or not):
+ * each element must be on that page (agent-editors.md, Design and Slides).
+ */
+function checkGivenPage(doc: ArtboardDocument, raw: unknown, op: Op) {
+  const page = (raw as { page?: unknown }).page
+  if ((typeof page !== 'number' && typeof page !== 'string') || ID_NOT_ELEMENT.has(op.op)) return
+  const named = raw as { id?: unknown; ids?: unknown }
+  for (const id of [named.id, ...(Array.isArray(named.ids) ? named.ids : [])])
+    if (typeof id === 'string') checkOnPage(doc, page, id)
+}
+
 /**
  * Runs a batch on `doc` itself (a plain object or an immer draft). The first
  * rejected op stops the batch and comes back as a failure with its index; ops
@@ -1131,6 +1185,7 @@ export function applyDesignOpsInPlace(
     const name = String((raw as { op?: unknown } | null)?.op ?? '?')
     try {
       const op = parseOp(raw, index)
+      checkGivenPage(doc, raw, op)
       // the look an op sets on an element is the user's own, as if set by hand (utils/custom.ts)
       const targets = targetsOf(doc, op)
       records.push(applyOne(doc, op))

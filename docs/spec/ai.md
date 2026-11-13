@@ -1255,9 +1255,10 @@ also ships without Node as a standalone installer and inside the desktop app, an
     `--host` with another address (`0.0.0.0`, a LAN address) needs `--token`
     (`refuses to listen beyond loopback without a token`; security review 2026-11-13).
 - **Added:**
-  - `design read|apply|check|create` for `.glad`. 47 ops in 8 groups (`guide design`
+  - `design read|apply|check|create` for `.glad`. 48 ops in 8 groups (`guide design`
     lists them), among them `addElement`, `updateElement`, `removeElement`, `setText`,
-    `setRichText`, `setFill`, `move`, `resize`, `addPage`, `removePage` and `fillFields`. `check` is `validateDocument` from
+    `setRichText`, `setFill`, `move`, `resize`, `addPage`, `removePage`, `resizeDocument` and `fillFields`
+    (agent-editors.md, Design and Slides: an op with an element id and a page it is not on is refused). `check` is `validateDocument` from
     `packages/templates/scripts/validate-core.mjs`, the template validator CI runs.
     `create` takes a template (library id in a checkout, or a template file) or
     `--blank WxH`.

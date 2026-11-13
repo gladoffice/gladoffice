@@ -98,6 +98,8 @@ export interface OpRecord {
   index?: number
   /** makeRamp: the shades, darkest first */
   colors?: string[]
+  /** addPage with duplicate: each original element id with its copy's id */
+  copies?: Record<string, string>
 }
 
 interface Located {
@@ -160,6 +162,56 @@ export function element(doc: ArtboardDocument, id: string): Located {
     available: ids.slice(0, 50),
     ...(guess ? { did_you_mean: guess } : {}),
   })
+}
+
+/** every element of a list, at any depth */
+function flatten(list: CanvasElement[]): CanvasElement[] {
+  return list.flatMap((el) => (el.type === 'group' ? [el, ...flatten(el.children)] : [el]))
+}
+
+/**
+ * An element an op names by id, with the `page` the op was also given: refused unless
+ * the element is on that page, naming where it is and the elements on the given page
+ * that look like it (same type, and the same box, name or text: a duplicated page's
+ * copies), so a model does not edit page 0 believing it edits a copy.
+ */
+export function checkOnPage(doc: ArtboardDocument, ref: number | string, id: string) {
+  const at = pageIndex(doc, ref)
+  const hit = locate(doc, id)
+  if (!hit || hit.page === doc.pages[at]) return
+  const el = hit.el
+  const text = (e: CanvasElement) => (e.type === 'text' ? e.text : undefined)
+  const score = (e: CanvasElement) =>
+    e.type !== el.type
+      ? 0
+      : (e.x === el.x && e.y === el.y && e.width === el.width && e.height === el.height ? 2 : 0) +
+        (el.name !== undefined && e.name === el.name ? 1 : 0) +
+        (text(el) !== undefined && text(e) === text(el) ? 1 : 0)
+  const page = flatten(doc.pages[at]!.elements)
+  const alike = page
+    .map((e) => [e, score(e)] as const)
+    .filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([e]) => e.id)
+  const where = `element "${id}" is on page ${doc.pages.indexOf(hit.page)}, not page ${at}`
+  const hint = alike.length
+    ? `on page ${at} the element like it is "${alike[0]}"${
+        alike.length > 1
+          ? ` (others: ${alike
+              .slice(1, 5)
+              .map((a) => `"${a}"`)
+              .join(', ')})`
+          : ''
+      }`
+    : `page ${at} has no element like it (its ids are in available)`
+  throw new OpError(
+    `${where}; ${hint} (a duplicated page's copies have new ids: see addPage's copies)`,
+    'target_not_found',
+    {
+      available: (alike.length ? alike : page.map((e) => e.id)).slice(0, 50),
+      ...(alike.length ? { did_you_mean: alike[0] } : {}),
+    },
+  )
 }
 
 /** Elements that must be on one page, at any depth. Returns that page. */

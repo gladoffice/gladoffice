@@ -304,6 +304,26 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   (`page`, `id`, `under`) with a `hiddenHint` to move the cover below it (`design_apply
   names the texts a new element hides`; "make this deck look more modern" put cards over
   the text of slides 3 and 4, 2026-11-05).
+  An op that names an element by `id` (or `ids`) and is also given a `page` acts only
+  when the element is on that page; otherwise it is refused (`target_not_found`) with
+  where the element is and, on the given page, the ids of the elements that look like it
+  (same type, and the same box, name or text: the copy `addPage` with `duplicate` made)
+  as `available`, the closest as `did_you_mean`: `element "num" is on page 0, not page
+  2; on page 2 the element like it is "k3f9a2" (a duplicated page's copies have new
+  ids: see addPage's copies)`. Before, ops without a `page` field dropped it and edited
+  the element where it was (a video built scene 1, duplicated it three times and set
+  each step's number with the page-0 id and `page` 1–3, so page 0 got step 4 and the
+  copies kept step 1, real-model evaluation 2026-11-13), while `setFill` with both
+  refused (`an op given a page its element is not on is refused with the look-alike on
+  that page`). `addPage` with `duplicate` returns `copies`, each original element id
+  with its copy's id (`addPage with duplicate returns the ids of the copies`).
+  `resizeDocument {width, height, scaleContent?}` is Resize › Resize this design: the
+  document's page size, its content re-laid-out as the dialog does (`scaleContent`,
+  default true, uniform scale and edge anchoring); refused on a website or app, which
+  has no Resize (editors.md, Resize by kind). A deck takes any size, as Slide Size's
+  custom size does (`design_apply resizeDocument changes the document and undo run
+  restores it`; asked for a vertical 1080×1920 video the model said its tools could not
+  change the size, 2026-11-13).
   The op schemas take plain colours only (fills, gradient stops, text and run colours).
   Optional rendering styles, picture fills and nested table/chart styles are checked
   too, before any edit is installed. Shape `setFill` replaces picture and pattern
@@ -1033,6 +1053,8 @@ and pretty wrapping` in `packages/artboard/src/components/canvas/bridge.test.ts`
 - `text surface keeps UTF-16 encoding through an agent edit`
 - `design surface applies catalog ops and undoes the run as one step`
 - `design_apply refuses ops that leave the design invalid, such as a remote picture or a CSS fill`
+- `an op given a page its element is not on is refused with the look-alike on that page`
+- `addPage with duplicate returns the ids of the copies`
 - `the elements guide lists the valid shape names`
 - `common shape names resolve to library shapes`
 - `an unknown shape name is refused with the valid names`
