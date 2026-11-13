@@ -24,7 +24,13 @@ vi.mock('@gladoffice/music-core', async (original) => ({
 const audio = vi.hoisted(() => ({
   MP3_EXPORT_ENABLED: true,
   audioExportFormats: vi.fn(async () => ['mp3', 'ogg', 'flac']),
-  encodeAudio: vi.fn(async () => new Uint8Array([42])),
+  encodeAudio: vi.fn(
+    async (
+      _buffer?: unknown,
+      _format?: unknown,
+      _options?: { signal?: AbortSignal; progress?: (share: number) => void },
+    ) => new Uint8Array([42]),
+  ),
 }))
 vi.mock('../src/audio-encode', () => audio)
 const scoreExport = vi.hoisted(() => ({
@@ -228,7 +234,7 @@ it('music export menu writes every format through the shell', async () => {
     'png',
   ])
     expect((await app.handle.exportAs!(format)).name).toBe(`song.${format}`)
-  expect(audio.encodeAudio).toHaveBeenCalledWith(expect.anything(), 'flac')
+  expect(audio.encodeAudio).toHaveBeenCalledWith(expect.anything(), 'flac', expect.anything())
   // the score prints with its accompaniment tracks unless the option is turned off
   for (const format of ['pdf', 'svg', 'png'])
     expect(scoreExport.exportScore).toHaveBeenCalledWith(
@@ -489,6 +495,92 @@ it('a second music export joins the running one and says so', async () => {
       flushSync()
       expect(status()).toBeNull()
     })
+  } finally {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  }
+})
+
+it('a music export shows its percentage and Cancel stops it without writing', async () => {
+  const paint = holdFrames()
+  try {
+    const app = await editor()
+    const status = () =>
+      app.host.querySelector('.music-message')?.textContent?.trim().replace(/\s+/g, ' ') ?? null
+    let waiting = false
+    vi.spyOn(Player.prototype, 'current').mockImplementationOnce(async (progress, signal) => {
+      progress?.(0.4)
+      waiting = true
+      // the render waits until the export is cancelled
+      return new Promise((_, reject) =>
+        signal?.addEventListener('abort', () => reject(signal.reason)),
+      )
+    })
+    await app.click('MP3…')
+    await paint()
+    await vi.waitFor(() => expect(waiting).toBe(true), { timeout: 5000 })
+    flushSync()
+    expect(status()).toBe('Exporting MP3… 40%')
+    const cancel = [...app.host.querySelectorAll<HTMLButtonElement>('.music-status button')].find(
+      (button) => button.textContent?.trim() === 'Cancel',
+    )
+    expect(cancel).toBeDefined()
+    cancel!.click()
+    await vi.waitFor(() => {
+      flushSync()
+      expect(status()).toBeNull()
+    })
+    expect(audio.encodeAudio).not.toHaveBeenCalled()
+    expect(app.context.exportFile).not.toHaveBeenCalled()
+    expect(app.context.onBusy).toHaveBeenLastCalledWith(null)
+    expect(app.host.querySelector('.music-status button.music-cancel')).toBeNull()
+  } finally {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  }
+})
+
+it('Cancel during a music encode terminates the encoder and writes nothing', async () => {
+  const paint = holdFrames()
+  try {
+    const app = await editor()
+    const status = () =>
+      app.host.querySelector('.music-message')?.textContent?.trim().replace(/\s+/g, ' ') ?? null
+    vi.spyOn(Player.prototype, 'current').mockImplementationOnce(async () => ({
+      left: new Float32Array(4),
+      right: new Float32Array(4),
+      sampleRate: 48000,
+    }))
+    let encoding = false
+    audio.encodeAudio.mockImplementationOnce(
+      (
+        _buffer: unknown,
+        _format: unknown,
+        options?: { signal?: AbortSignal; progress?: (share: number) => void },
+      ) => {
+        options?.progress?.(0.4)
+        encoding = true
+        return new Promise<Uint8Array<ArrayBuffer>>((_, reject) =>
+          options?.signal?.addEventListener('abort', () => reject(options.signal!.reason)),
+        )
+      },
+    )
+    await app.click('FLAC (lossless)…')
+    await vi.waitFor(
+      async () => {
+        await paint()
+        expect(encoding).toBe(true)
+      },
+      { timeout: 5000 },
+    )
+    flushSync()
+    expect(status()).toBe('Encoding FLAC… 40%')
+    app.host.querySelector<HTMLButtonElement>('.music-status button.music-cancel')!.click()
+    await vi.waitFor(() => {
+      flushSync()
+      expect(status()).toBeNull()
+    })
+    expect(app.context.exportFile).not.toHaveBeenCalled()
   } finally {
     vi.restoreAllMocks()
     vi.unstubAllGlobals()

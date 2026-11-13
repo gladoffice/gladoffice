@@ -37,7 +37,6 @@ export default {
     'Entourez ce qui doit disparaître, ou utilisez la sélection, puis faites-la glisser sur la zone à copier',
   contentAwareFill: 'Remplissage selon le contenu',
   patching: 'Remplissage…',
-  patchingStep: 'Remplissage… {n} sur {total}',
   patchFailed: 'La zone n’a pas pu être remplie.',
   selectAll: 'Tout sélectionner',
   deselect: 'Désélectionner',
@@ -48,6 +47,8 @@ export default {
   flipV: 'Retourner verticalement',
   rotateLeft: 'Pivoter de 90° à gauche',
   rotateRight: 'Pivoter de 90° à droite',
+  rotate180: 'Pivoter de 180°',
+  fitCanvas: 'Ajuster la zone de travail au contenu',
   transformHint:
     'Faites glisser un coin pour déformer, Maj+glisser pour redimensionner, faites glisser à l’intérieur pour déplacer',
   layers: 'Calques',
@@ -135,8 +136,6 @@ export default {
   swapSides: 'Permuter largeur et hauteur',
   straighten: 'Redresser',
   height: 'Hauteur',
-  applyCropQuestion: 'Appliquer le recadrage ?',
-  dontCrop: 'Ne pas recadrer',
   // paint
   bucket: 'Pot de peinture',
   gradient: 'Dégradé',
@@ -369,4 +368,8 @@ export default {
   batchUnreadable: 'Ce fichier ne peut pas être lu comme une image.',
   batchCanceled: 'Annulé',
   batchFailed: 'Impossible d’exporter les images : {error}',
+  discardTitle: 'Ignorer vos modifications ?',
+  discardChanges: 'Ignorer les modifications',
+  keepEditing: 'Continuer à modifier',
+  patchingShare: 'Remplissage… {percent}',
 } satisfies Record<keyof typeof en, string>

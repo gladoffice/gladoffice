@@ -82,6 +82,7 @@
     onSaveAs,
     unsaved = false,
     onExport,
+    onCancelExport,
     onImport,
     audioFormats,
     onOpenExample,
@@ -105,6 +106,8 @@
     /** a score no save holds yet: quick access's Save is enabled (docs/spec/shell.md) */
     unsaved?: boolean
     onExport: (format: string, bits?: 16 | 24) => Promise<void>
+    /** stops the running export: no file, no error (docs/spec/music.md, Interchange) */
+    onCancelExport?: () => void
     onImport: () => Promise<void>
     audioFormats: AudioFormat[]
     onOpenExample: () => Promise<void>
@@ -1757,6 +1760,12 @@
         </span>
       {/if}
     </span>
+    {#if busy && onCancelExport}
+      <!-- beside the live region, so the progress it reads is the status alone -->
+      <button type="button" class="music-tool music-cancel" onclick={onCancelExport}
+        >{t('cancel')}</button
+      >
+    {/if}
     <span class="music-status-end">
       {#if controller.issues.length}
         <!-- a tab stop: keyboard and screen-reader users reach the list (Check) -->

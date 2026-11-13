@@ -117,6 +117,7 @@ import {
   keyColumn,
   keyRow,
   recalcReadRanges,
+  usesLocaleDependentFunction,
   type ClosureSheetInput,
 } from './formula-closure'
 import { isPlainArithmeticFormula } from './formula-cached-fallback'
@@ -4109,19 +4110,6 @@ export function cachedFormulaCellData(
   return typeof value === 'string'
     ? { f: formula, v: value, t: CellValueType.STRING }
     : { f: formula, v: value }
-}
-
-/// Functions whose result is minted in the author's locale — NUMBERSTRING's
-/// numeral script (ko/ja files cache hangul/kanji numerals, the engine emits
-/// zh), DOLLAR's currency symbol (₩/¥ vs the engine's $). Re-evaluation is
-/// always wrong for a file authored elsewhere, so the cached value stays.
-const LOCALE_DEPENDENT_FUNCTION = /(?:^|[^A-Z0-9_.])(?:NUMBERSTRING|DOLLAR)\s*\(/
-export function usesLocaleDependentFunction(formula: string): boolean {
-  const segments = formula.split('"')
-  for (let index = 0; index < segments.length; index += 2) {
-    if (LOCALE_DEPENDENT_FUNCTION.test((segments[index] ?? '').toUpperCase())) return true
-  }
-  return false
 }
 
 interface KeepsCacheVerdict {

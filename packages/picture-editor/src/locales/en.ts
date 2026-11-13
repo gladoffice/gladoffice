@@ -37,7 +37,6 @@ export const en = {
     'Draw round what should go, or use the selection, then drag it onto the area to copy from',
   contentAwareFill: 'Content-aware fill',
   patching: 'Filling…',
-  patchingStep: 'Filling… {n} of {total}',
   patchFailed: 'The area could not be filled.',
   selectAll: 'Select all',
   deselect: 'Deselect',
@@ -48,6 +47,8 @@ export const en = {
   flipV: 'Flip vertically',
   rotateLeft: 'Rotate 90° left',
   rotateRight: 'Rotate 90° right',
+  rotate180: 'Rotate 180°',
+  fitCanvas: 'Fit canvas to content',
   transformHint: 'Drag a corner to warp, Shift+drag to scale, drag inside to move',
   layers: 'Layers',
   newLayer: 'New layer',
@@ -134,8 +135,6 @@ export const en = {
   swapSides: 'Swap width and height',
   straighten: 'Straighten',
   height: 'Height',
-  applyCropQuestion: 'Apply the crop?',
-  dontCrop: "Don't crop",
   // paint
   bucket: 'Paint bucket',
   gradient: 'Gradient',
@@ -366,4 +365,9 @@ export const en = {
   batchUnreadable: 'This file cannot be read as an image.',
   batchCanceled: 'Canceled',
   batchFailed: 'The images could not be exported: {error}',
+  discardTitle: 'Discard your changes?',
+  discardChanges: 'Discard changes',
+  keepEditing: 'Keep editing',
+  // {percent}: how much of the fill is done, as 40% (the number formatted for the language)
+  patchingShare: 'Filling… {percent}',
 }

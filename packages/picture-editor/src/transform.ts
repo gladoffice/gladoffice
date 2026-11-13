@@ -96,6 +96,16 @@ export function scale(q: Quad, kx: number, ky: number, about: Point): Quad {
   return q.map(([x, y]) => [about[0] + (x - about[0]) * kx, about[1] + (y - about[1]) * ky]) as Quad
 }
 
+/** whether the picture point (x, y) is inside the quadrilateral (crossings of a ray to its right) */
+export function insideQuad(q: Quad, x: number, y: number): boolean {
+  let inside = false
+  q.forEach(([ax, ay], i) => {
+    const [bx, by] = q[(i + 1) % 4]!
+    if (ay > y !== by > y && x < ax + ((y - ay) * (bx - ax)) / (by - ay)) inside = !inside
+  })
+  return inside
+}
+
 /** the middles of the frame's sides (top, right, bottom, left): the edge handles */
 export const edgeHandles = (q: Quad): Point[] =>
   q.map(([x, y], i) => [(x + q[(i + 1) % 4]![0]) / 2, (y + q[(i + 1) % 4]![1]) / 2])

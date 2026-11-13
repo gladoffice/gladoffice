@@ -18,6 +18,8 @@ function context(doc: PictureDoc): ToolContext {
     brush: { size: 4, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
+    cancellable: () => new AbortController().signal,
+    percent: (share: number) => `${Math.round(share * 100)}%`,
     select: (m, mode) => {
       const next = combine(doc.selection, m, mode)
       doc.selection = bounds(next, doc.width, doc.height) ? next : null
@@ -148,9 +150,16 @@ describe('pen', () => {
     // Backspace removes the last point
     expect(tool.key!(key('Backspace'))).toBe(true)
     expect(tool.state.path!.anchors).toHaveLength(2)
-    // Ctrl/⌘+Z too, while the path is drawn (usability review, 2026-11-13)
+    // Ctrl/⌘+Z too, while the path is drawn (the editor's undo steps back the pending path),
+    // and Ctrl/⌘+Shift+Z puts the point back
     click(tool, 30, 20)
-    expect(tool.key!(key('z', { ctrlKey: true }))).toBe(true)
+    expect(tool.key!(key('z', { ctrlKey: true }))).toBe(false)
+    tool.pending!()!.undo()
+    expect(tool.state.path!.anchors).toHaveLength(2)
+    expect(tool.pending!()!.canRedo).toBe(true)
+    tool.pending!()!.redo()
+    expect(tool.state.path!.anchors).toHaveLength(3)
+    tool.pending!()!.undo()
     expect(tool.state.path!.anchors).toHaveLength(2)
     // a smooth point, then Alt-drag on its out handle moves that handle alone
     drag(tool, [30, 25], [35, 25])

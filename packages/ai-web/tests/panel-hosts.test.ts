@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The hosts the page may connect to, in the AI settings (docs/spec/architecture.md,
+// Connections narrowed at startup).
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountAiPanel } from '../src/panel'
+import { en } from '../src/locales/en'
+import { forgetConfiguration } from '../src/settings'
+import { ADDED_HOSTS_KEY, APPLIED_SOURCES_KEY, CONNECT_LOOPBACK } from '../src/connect-hosts'
+
+const store = vi.hoisted(() => ({ get: vi.fn(async () => null), set: vi.fn() }))
+vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
+type Host = typeof globalThis & { [APPLIED_SOURCES_KEY]?: string[] }
+
+let dispose: (() => void) | undefined
+afterEach(async () => {
+  dispose?.()
+  dispose = undefined
+  document.body.replaceChildren()
+  delete (globalThis as Host)[APPLIED_SOURCES_KEY]
+  localStorage.clear()
+  vi.restoreAllMocks()
+  await forgetConfiguration()
+})
+
+async function mount(applied?: string[]) {
+  if (applied) (globalThis as Host)[APPLIED_SOURCES_KEY] = applied
+  const container = document.body.appendChild(document.createElement('div'))
+  dispose = (await mountAiPanel(container)).dispose
+  return container.firstElementChild!.shadowRoot!
+}
+const APPLIED = ["'self'", 'blob:', 'https://api.anthropic.com', ...CONNECT_LOOPBACK]
+
+function fillCustom(root: ShadowRoot, url: string) {
+  const set = (id: string, value: string) => {
+    const input = root.getElementById(id) as HTMLInputElement | HTMLSelectElement
+    input.value = value
+    input.dispatchEvent(new Event(input instanceof HTMLSelectElement ? 'change' : 'input'))
+  }
+  set('provider', 'custom')
+  set('endpoint', url)
+  set('model', 'some-model')
+  set('key', 'k')
+}
+
+describe('hosts in the AI settings', () => {
+  it('a custom endpoint on a host the page does not allow says to add it and reload', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch')
+    const root = await mount(APPLIED)
+    fillCustom(root, 'https://api.groq.com/openai/v1')
+    const status = root.getElementById('settings-status')!
+    const expected = en.hostNotAllowed.replace('{host}', 'https://api.groq.com')
+    ;(root.getElementById('test') as HTMLButtonElement).click()
+    await vi.waitFor(() => expect(status.textContent).toBe(expected))
+    expect(fetch).not.toHaveBeenCalled()
+    root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(() => expect(status.textContent).toContain(expected))
+    // a local server is allowed
+    fillCustom(root, 'http://127.0.0.1:1234/v1')
+    root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(() => expect(status.textContent).toBe(en.savedSession))
+  })
+
+  it('the hosts field saves valid hosts in this browser and says they need a reload', async () => {
+    localStorage.setItem(ADDED_HOSTS_KEY, JSON.stringify(['https://old.example']))
+    const root = await mount(APPLIED)
+    const field = root.getElementById('hosts') as HTMLTextAreaElement
+    expect(field.closest('[hidden]')).toBeNull()
+    expect(field.value).toBe('https://old.example')
+    expect(root.textContent).toContain(en.hostsNote)
+    field.value = 'api.groq.com\nhttp://evil.example'
+    field.dispatchEvent(new Event('change'))
+    expect(JSON.parse(localStorage.getItem(ADDED_HOSTS_KEY)!)).toEqual(['https://api.groq.com'])
+    expect(field.value).toBe('https://api.groq.com')
+  })
+
+  it('has no hosts field where the page is not narrowed (the desktop app)', async () => {
+    const root = await mount()
+    expect(root.getElementById('hosts')!.closest('[hidden]')).not.toBeNull()
+    fillCustom(root, 'https://api.groq.com/openai/v1')
+    root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))
+    const status = root.getElementById('settings-status')!
+    await vi.waitFor(() => expect(status.textContent).toBe(en.savedSession))
+  })
+})

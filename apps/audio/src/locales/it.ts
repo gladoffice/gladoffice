@@ -74,6 +74,7 @@ export default {
   noMicrophone: 'Il microfono non è disponibile.',
   aiEdited: 'Audio modificato (operazioni: {count})',
   aiEditRejected: 'Modifica audio rifiutata',
+  saving: 'Salvataggio…',
   transport: 'Riproduzione',
   microphoneBlocked:
     'Il browser ha bloccato il microfono. Consentilo per questo sito nella barra degli indirizzi, poi premi di nuovo Registra.',

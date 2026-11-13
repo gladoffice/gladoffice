@@ -2,9 +2,11 @@
 // The Pen (docs/spec/picture-editor.md, Full picture editor › More selection tools): clicks
 // add corner points, click-drag adds smooth points with handles (Alt while dragging breaks
 // them); a click on the first point closes the path; Ctrl/⌘-drag moves a point or handle and
-// Alt-drag a handle alone; Backspace removes the last point; Escape ends the path open.
+// Alt-drag a handle alone; Backspace or Ctrl/⌘+Z removes the last point while the path is
+// drawn (Ctrl/⌘+Shift+Z puts it back); Escape ends the path open.
 // The work path becomes a selection (Enter), a fill or a stroke in the foreground colour.
 import { Stroke } from '../paint'
+import type { Pending } from '../pending'
 import { fillSelected, lassoMask, type SelectMode } from '../selection'
 import type { Point } from '../transform'
 import type { ToolFactory, ToolHandler, ToolPointer } from './context'
@@ -13,7 +15,6 @@ import { flattenPath, mirror, moveAnchor, moveHandle, type Anchor } from './pen/
 import PenOptions from './pen/PenOptions.svelte'
 import { PenState } from './pen/state.svelte'
 import { markAnchors, near } from './select/outline'
-import { isUndoKey } from '../keys'
 
 export interface PenHandler extends ToolHandler {
   state: PenState
@@ -37,6 +38,18 @@ export const pen: ToolFactory = (ctx) => {
   let drawing = false
   let drag: Drag | null = null
   let pointer: Point | null = null
+  /** the points removed while drawing, last first: Ctrl/⌘+Shift+Z puts them back */
+  let removed: Anchor[] = []
+  /** removes the last point, and the path with it when none is left */
+  function back() {
+    if (!state.path) return
+    removed.push(state.path.anchors.pop()!)
+    if (!state.path.anchors.length) {
+      state.path = null
+      drawing = false
+    }
+    changed()
+  }
 
   const changed = () => {
     state.count = state.path?.anchors.length ?? 0
@@ -85,8 +98,10 @@ export const pen: ToolFactory = (ctx) => {
       } else if (drawing && path) {
         const anchor = corner()
         path.anchors.push(anchor)
+        removed = []
         drag = { kind: 'new', anchor, pulled: false }
       } else {
+        removed = []
         const anchor = corner()
         state.path = { anchors: [anchor], closed: false }
         drawing = true
@@ -123,15 +138,23 @@ export const pen: ToolFactory = (ctx) => {
         handler.makeSelection(e.shiftKey ? 'add' : e.altKey ? 'subtract' : 'replace')
         return true
       }
-      const back = (e.key === 'Backspace' && !e.ctrlKey && !e.metaKey && !e.altKey) || isUndoKey(e)
-      if (!back || !drawing || !state.path) return false
-      state.path.anchors.pop()
-      if (!state.path.anchors.length) {
-        state.path = null
-        drawing = false
-      }
-      changed()
+      const backspace = e.key === 'Backspace' && !e.ctrlKey && !e.metaKey && !e.altKey
+      if (!backspace || !drawing || !state.path) return false
+      back()
       return true
+    },
+    pending(): Pending | null {
+      const path = state.path
+      if (!drawing || !path) return null
+      return {
+        undo: back,
+        redo() {
+          const anchor = removed.pop()
+          if (anchor) path.anchors.push(anchor)
+          changed()
+        },
+        canRedo: removed.length > 0,
+      }
     },
     cancel() {
       drag = null

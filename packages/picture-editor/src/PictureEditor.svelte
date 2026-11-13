@@ -3,6 +3,7 @@
   import { untrack, type Component, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
+  import { isPlatformCancellation } from '@gladoffice/platform'
   import {
     ArrowDown,
     ArrowLeftRight,
@@ -31,10 +32,12 @@
   import { en, stringsFor, text as phrase, uiLang, type Key, type Strings } from './i18n'
   import { eventKey, findRow, formatCombo, keyTable, type KeyRow } from './keys'
   import { PACKS } from './packs'
+  import { Adjustments, type Pending } from './pending'
   import { pictureIn, placeAt, readClipboardPicture, selectedPixels, writePicture } from './clipboard'
   import { Smoother, Stroke } from './paint'
   import { BLEND_MODES, blank, fitInto, type BlendMode, type Pixels } from './pixels'
   import type { TextBox } from './text/commit'
+  import type { Turn } from './size/turn'
   import {
     bounds,
     clearSelected,
@@ -70,6 +73,7 @@
     edgeHandles,
     flipH,
     flipV,
+    insideQuad,
     moveEdge,
     rotate,
     scale,
@@ -92,6 +96,7 @@
     lang,
     head,
     onChange = () => {},
+    onHistory = () => {},
     openPicture,
     packs = PACKS,
   }: {
@@ -100,6 +105,11 @@
     head?: Snippet
     /** after every change (the tab's dirty state) */
     onChange?: () => void
+    /**
+     * whether Undo and Redo can run now (the hosts' Undo and Redo buttons): they follow a
+     * pending operation (docs/spec/picture-editor.md, Pending operations)
+     */
+    onHistory?: (can: { undo: boolean; redo: boolean }) => void
     /** asks for a picture file (Add picture as layer); null when the person cancels */
     openPicture?: () => Promise<Pixels | null>
     /** the tools, commands and panels besides the editor's own (tests pass their own) */
@@ -110,6 +120,9 @@
   const added = untrack(() => packs)
 
   const code = $derived(uiLang(lang()))
+  /** a share as a percentage in the UI language's number format */
+  const percent = (share: number) =>
+    new Intl.NumberFormat(code, { style: 'percent', maximumFractionDigits: 0 }).format(share)
   let strings = $state.raw<Strings>(en)
   $effect(() => {
     const want = code
@@ -157,6 +170,12 @@
   let bold = $state(false)
   let busy = $state(false)
   let notice = $state('')
+  /** the running long job's Cancel (the notice's Cancel and Escape), while it can be stopped */
+  let longJob = $state<AbortController | null>(null)
+  function cancellable(): AbortSignal {
+    longJob = new AbortController()
+    return longJob.signal
+  }
 
   /** bumps whenever the document changes, so the template reads fresh values */
   let version = $state(0)
@@ -195,7 +214,7 @@
       composite.height = doc.height
       if (vw && vh) view = fit(doc.width, doc.height, vw, vh)
       rebuildAnts()
-    }
+    } else if (doc.selection !== antsOf) rebuildAnts() // a step that turned the selection, or its undo
     recomposite()
     onChange()
   }
@@ -221,9 +240,12 @@
 
   // ---- drawing ----
   let ants: Path2D | null = null
+  /** the selection `ants` outlines */
+  let antsOf: Uint8Array | null = null
   let antsOffset = 0
   function rebuildAnts() {
     selectionVersion++
+    antsOf = doc.selection
     if (!doc.selection) return void (ants = null)
     const path = new Path2D()
     for (const line of outlinePaths(doc.selection, doc.width, doc.height)) {
@@ -249,11 +271,14 @@
   /** Patch's drag from the selection to its source, and the offset so far */
   let patchDrag: { from: Point; d: Point } | null = null
   let frame = 0
+  /** bumps at every redraw: what a tool has pending is read again then (Undo and Redo) */
+  let ticks = $state(0)
 
   function draw() {
     if (frame) return
     frame = requestAnimationFrame(() => {
       frame = 0
+      ticks++
       paint()
     })
   }
@@ -318,7 +343,7 @@
       ctx.stroke()
       ctx.restore()
     }
-    // the transform frame and its corners
+    // the transform frame, with its handles while the free transform is pending
     if (moving) {
       const q = moving.quad.map(([px, py]) => [x + px * zoom, y + py * zoom])
       ctx.save()
@@ -329,7 +354,8 @@
       ctx.closePath()
       ctx.stroke()
       ctx.fillStyle = '#fff'
-      for (const [px, py] of [...moving.quad, ...edgeHandles(moving.quad)].map(([px, py]) => [x + px * zoom, y + py * zoom])) {
+      const handles = moving.framed ? [...moving.quad, ...edgeHandles(moving.quad)] : []
+      for (const [px, py] of handles.map(([px, py]) => [x + px * zoom, y + py * zoom])) {
         ctx.fillRect(px! - 5, py! - 5, 10, 10)
         ctx.strokeRect(px! - 5, py! - 5, 10, 10)
       }
@@ -422,13 +448,25 @@
     const next = combine(doc.selection, mask, mode)
     setSelection(bounds(next, doc.width, doc.height) ? next : null, mode === 'replace')
   }
-  const selectAll = () => setSelection(new Uint8Array(doc.width * doc.height).fill(255), true)
-  const deselect = () => setSelection(null, true)
+  // the selection commands apply what is pending first, as any other action does
+  const selectAll = () => {
+    settle()
+    setSelection(new Uint8Array(doc.width * doc.height).fill(255), true)
+  }
+  const deselect = () => {
+    settle()
+    setSelection(null, true)
+  }
   const reselect = () => {
+    settle()
     if (dropped && dropped.length === doc.width * doc.height) setSelection(dropped, true)
   }
-  const invert = () => setSelection(invertMask(doc.selection, doc.width * doc.height))
+  const invert = () => {
+    settle()
+    setSelection(invertMask(doc.selection, doc.width * doc.height))
+  }
   const feather = () => {
+    settle()
     if (doc.selection) setSelection(featherMask(doc.selection, doc.width, doc.height, featherRadius))
   }
   const deleteSelected = () => doc.edit('stepDelete', (p) => clearSelected(p, doc.selection))
@@ -464,7 +502,10 @@
     },
     set busy(value) {
       busy = value
+      if (!value) longJob = null
     },
+    cancellable,
+    percent,
     select,
     setSelection: (mask) => setSelection(mask, true),
     recomposite,
@@ -487,6 +528,12 @@
     },
     undo: () => undo(),
     redo: () => redo(),
+    get pending() {
+      void ticks
+      void moving
+      void mode
+      return !!pendingOp()
+    },
     get lang() {
       return code
     },
@@ -511,6 +558,7 @@
   }
   function runCommand(command: CommandDef) {
     if (command.enabled && !command.enabled(ctx)) return
+    settle()
     void command.run(ctx)
   }
 
@@ -612,7 +660,7 @@
   }
   /** the Move tool: a resize cursor over a handle of its frame (by the handle's side), else move */
   function moveCursor(): string {
-    if (!moving || !pointer) return 'move'
+    if (!moving?.framed || !pointer) return 'move'
     const { corner, edge } = moveHit(pointer[0], pointer[1])
     const handle = corner >= 0 ? moving.quad[corner] : edge >= 0 ? edgeHandles(moving.quad)[edge] : undefined
     if (!handle) return 'move'
@@ -712,7 +760,14 @@
       return startText(px, py)
     }
     if (tool === 'move') {
-      if (!moving) startTransform()
+      if (moving?.framed) {
+        // a click outside the free transform's frame applies it
+        const { corner, edge } = moveHit(px, py)
+        if (corner < 0 && edge < 0 && !insideQuad(moving.quad, px, py)) {
+          commitTransform()
+          return draw()
+        }
+      } else if (!moving) startTransform('move', false)
       if (!moving) return
       const { corner, edge } = moveHit(px, py)
       grab = { corner, edge, from: [px, py], quad: moving.quad.map((c) => [...c]) as Quad, shift: e.shiftKey }
@@ -721,7 +776,7 @@
 
   /** the Move frame's corner or edge handle near a picture point (within `handleReach`), -1 for none */
   function moveHit(px: number, py: number): { corner: number; edge: number } {
-    if (!moving) return { corner: -1, edge: -1 }
+    if (!moving?.framed) return { corner: -1, edge: -1 }
     const xs = moving.quad.map(([x]) => x)
     const ys = moving.quad.map(([, y]) => y)
     const side = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * view.zoom
@@ -830,8 +885,22 @@
       stroke = null
     }
     if (grab) {
+      const from = grab.quad
       grab = null
-      renderTransform()
+      const m = moving
+      const changed = m?.quad.some(([x, y], i) => x !== from[i]![0] || y !== from[i]![1])
+      if (m?.framed) {
+        // one adjustment of the free transform
+        if (changed) {
+          m.steps.push(m.quad)
+          frameNudged = -Infinity
+        }
+        renderTransform()
+      } else if (changed) {
+        // a Move drag: applied on release, one undo step
+        renderTransform()
+        commitTransform()
+      } else cancelTransform()
     }
     if (marquee) {
       const m = marquee
@@ -885,19 +954,24 @@
     if (!mask || !box) return
     busy = true
     notice = t('patching')
+    const signal = cancellable()
     try {
-      const { fillSelection } = await import('./patch')
+      // the notice paints before the fill's module loads and the work starts
+      const [{ fillSelection }] = await Promise.all([import('./patch'), nextPaint()])
+      signal.throwIfAborted()
       const edit = doc.begin('contentAwareFill')
       edit.touch(...box)
-      await fillSelection(doc.layer.pixels, mask, undefined, undefined, (n, total) => {
-        notice = t('patchingStep', { n, total })
-      })
+      await fillSelection(doc.layer.pixels, mask, undefined, undefined, (share) => {
+        notice = t('patchingShare', { percent: percent(share) })
+      }, signal)
+      // a cancelled fill records no step and leaves the layer as it was
       doc.commit(edit)
       notice = ''
-    } catch {
-      notice = t('patchFailed')
+    } catch (error) {
+      notice = isPlatformCancellation(error) ? '' : t('patchFailed')
     } finally {
       busy = false
+      longJob = null
       draw()
     }
   }
@@ -930,21 +1004,39 @@
   }
 
   // ---- transform (the Move tool) ----
+  /**
+   * The pixels being moved: a Move drag (applied on release) or the pending free transform
+   * (`framed`: its frame and handles show until it is applied). `base` keeps the original
+   * pixels and `quad` the accumulated corners, so every redraw, and the result, is resampled
+   * once from the original; `steps` holds the corners after each adjustment (Ctrl/⌘+Z).
+   */
   let moving = $state.raw<{
     box: Box
     quad: Quad
     base: Uint8ClampedArray
     mask: Uint8Array | null
     edit: TileEdit
+    framed: boolean
+    steps: Adjustments<Quad>
   } | null>(null)
   let grab: { corner: number; edge: number; from: Point; quad: Quad; shift: boolean } | null = null
 
-  function startTransform(label: Key = 'freeTransform') {
+  /** starts moving the selection's pixels (or the layer's); returns what `moving` became */
+  function startTransform(label: Key = 'freeTransform', framed = true) {
     const box = doc.selection ? bounds(doc.selection, doc.width, doc.height) : ([0, 0, doc.width, doc.height] as Box)
-    if (!box) return
+    if (!box) return null
     const edit = doc.begin(label)
     edit.touchAll()
-    moving = { box, quad: boxQuad(box), base: new Uint8ClampedArray(doc.layer.pixels.data), mask: doc.selection, edit }
+    const quad = boxQuad(box)
+    return (moving = {
+      box,
+      quad,
+      base: new Uint8ClampedArray(doc.layer.pixels.data),
+      mask: doc.selection,
+      edit,
+      framed,
+      steps: new Adjustments(quad),
+    })
   }
   function renderTransform() {
     if (!moving) return
@@ -957,16 +1049,22 @@
     }
     recomposite()
   }
+  /** a flip or a rotation of the Move tool's options: an adjustment of the free transform (started if need be) */
   function transformBy(change: (q: Quad) => Quad) {
     if (!moving) startTransform()
     if (!moving) return
     moving = { ...moving, quad: change(moving.quad) }
+    moving.steps.push(moving.quad)
+    frameNudged = -Infinity
     renderTransform()
   }
   function commitTransform() {
     if (!moving) return
-    const { edit } = moving
+    const { edit, quad, box } = moving
+    // every adjustment stepped back: nothing to apply
+    if (quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1])) return cancelTransform()
     moving = null
+    grab = null
     doc.commit(edit)
   }
   function cancelTransform() {
@@ -974,28 +1072,59 @@
     doc.layer.pixels.data.set(moving.base)
     doc.selection = moving.mask
     moving = null
+    grab = null
     rebuildAnts()
     recomposite()
+  }
+  /** the Move tool's pending transform (a drag under way, or the free transform) */
+  function transformPending(): Pending | null {
+    const m = moving
+    if (!m) return null
+    const show = () => {
+      grab = null
+      if (!moving) return
+      moving = { ...moving, quad: m.steps.current }
+      renderTransform()
+    }
+    return {
+      undo: () => (m.steps.undo() ? show() : cancelTransform()),
+      redo: () => {
+        if (m.steps.redo()) show()
+      },
+      canRedo: m.steps.canRedo,
+    }
   }
 
   /** the last arrow-key nudge of the Move tool: when, and its undo step */
   let nudged: { time: number; step: Step | null } = { time: -Infinity, step: null }
+  /** the last nudge of the free transform's frame (a run of them is one adjustment) */
+  let frameNudged = -Infinity
   /** the arrow keys: the selection's outline, or with the Move tool its pixels (or the layer's) */
   function nudge(e: KeyboardEvent, by: number): boolean {
     const d = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, -by], ArrowDown: [0, by] }[e.key]
     if (!d) return false
     const [dx, dy] = d as [number, number]
     if (tool === 'move') {
-      const framed = Boolean(moving)
-      if (!moving) startTransform('move')
-      transformBy((q) => q.map(([x, y]) => [x + dx, y + dy]) as Quad)
-      if (!framed && moving) {
-        // nudges less than a second apart are one undo step
-        const now = performance.now()
-        const { edit } = moving
-        moving = null
-        nudged = { time: now, step: doc.commitInto(edit, now - nudged.time < 1000 ? nudged.step : null) }
+      const shift = (q: Quad) => q.map(([x, y]) => [x + dx, y + dy]) as Quad
+      const now = performance.now()
+      if (moving?.framed) {
+        // inside the pending free transform: its frame moves, a run of nudges as one adjustment
+        moving = { ...moving, quad: shift(moving.quad) }
+        moving.steps.push(moving.quad, now - frameNudged < 1000)
+        frameNudged = now
+        renderTransform()
+        return true
       }
+      // a drag under way keeps the pixels
+      if (moving) return true
+      const started = startTransform('move', false)
+      if (!started) return true
+      moving = { ...started, quad: shift(started.quad) }
+      renderTransform()
+      // applied at once; nudges less than a second apart are one undo step
+      const { edit } = started
+      moving = null
+      nudged = { time: now, step: doc.commitInto(edit, now - nudged.time < 1000 ? nudged.step : null) }
       return true
     }
     if (!doc.selection) return false
@@ -1056,6 +1185,7 @@
     })
   })
   function selectLayer(index: number, target: 'pixels' | 'mask' = 'pixels') {
+    settle()
     doc.active = index
     doc.target = target
     version++
@@ -1081,27 +1211,121 @@
   }
 
   // ---- commands ----
-  /** an edit that finishPending would apply and close: a mode, the Move frame or a text box */
+  /** an edit that finishPending would apply and close: a mode, the Move frame, a text box or a tool's pending operation */
   export function editing() {
-    return !!mode || !!moving || !!text
+    return !!mode || !!moving || !!text || !!handler?.pending?.()
   }
+  /** applies what is under way (Save, Export, Apply in the modal) */
   export function finishPending() {
     if (text) void commitText()
     commitTransform()
-    handler?.commit?.()
+    if (!handler?.pending || handler.pending()) handler?.commit?.()
     exitMode()
   }
+  /**
+   * Before any other step starts (`doc.settle`): the pending transform and the tool's
+   * pending operation are applied, without a question (a mode stays: it has the canvas)
+   */
+  let settling = false
+  function settle() {
+    if (settling) return
+    settling = true
+    try {
+      commitTransform()
+      if (!mode && handler?.pending?.()) handler.commit?.()
+    } finally {
+      settling = false
+    }
+  }
+  doc.settle = settle
+
+  /**
+   * What is pending that Ctrl/⌘+Z steps back through before the history (docs/spec/
+   * picture-editor.md, Pending operations): the mode, the Move tool's transform or the tool's own
+   */
+  function pendingOp(): Pending | null {
+    if (mode) {
+      const { handler: modal } = mode
+      return (
+        modal.pending?.() ?? {
+          undo: () => {
+            modal.cancel?.()
+            exitMode()
+          },
+          redo: () => {},
+          canRedo: false,
+        }
+      )
+    }
+    return transformPending() ?? handler?.pending?.() ?? null
+  }
+  /** a pointer gesture under way (a stroke, an outline, a drag) */
+  const gesture = () => Boolean(pointerTool || stroke || marquee || lasso || patchDrag)
+  /** Ctrl/⌘+Z, Edit › Undo and the hosts' Undo: inside a pending operation its last adjustment, else the last step */
   export function undo() {
-    cancelTransform()
+    // a long action is writing its step
+    if (busy) return
+    const pending = pendingOp()
+    if (pending) {
+      pending.undo()
+      return draw()
+    }
+    if (gesture()) return dropGesture()
     handler?.cancel?.()
-    exitMode()
     doc.undo()
   }
+  /** Ctrl/⌘+Shift+Z, Ctrl+Y: inside a pending operation its adjustment stepped back, else the step undone */
   export function redo() {
-    cancelTransform()
+    if (busy) return
+    const pending = pendingOp()
+    if (pending) {
+      if (pending.canRedo) pending.redo()
+      return draw()
+    }
+    if (gesture()) return
     handler?.cancel?.()
-    exitMode()
     doc.redo()
+  }
+  /** what Undo and Redo can do now, for the Edit menu and the hosts' buttons */
+  const canUndo = $derived.by(() => {
+    void [version, ticks, busy, moving, mode, handler]
+    return !busy && (!!pendingOp() || doc.history.canUndo)
+  })
+  const canRedo = $derived.by(() => {
+    void [version, ticks, busy, moving, mode, handler]
+    if (busy) return false
+    const pending = pendingOp()
+    return pending ? pending.canRedo : doc.history.canRedo
+  })
+  $effect(() => {
+    const can = { undo: canUndo, redo: canRedo }
+    untrack(() => onHistory(can))
+  })
+
+  /** Rotate and flip the image (Image menu): what is under way is applied first, as Enter would */
+  async function turnImage(turn: Turn) {
+    if (text) await commitText()
+    finishPending()
+    busy = true
+    try {
+      await nextPaint()
+      ;(await import('./size/turn')).turnImage(doc, turn)
+    } finally {
+      busy = false
+    }
+  }
+
+  /** Fit canvas to content (Image menu), after what is under way is applied */
+  async function fitCanvas() {
+    if (text) await commitText()
+    finishPending()
+    busy = true
+    try {
+      await nextPaint()
+      ;(await import('./size/fit')).fitCanvas(doc)
+    } finally {
+      busy = false
+    }
   }
 
   /** the cut-out dialog on the active layer; the notice shows (painted) while the layer is
@@ -1202,26 +1426,17 @@
   }
 
   // ---- choosing tools ----
-  /** true while the active tool's `canLeave` is open: another switch is ignored */
-  let leaving = false
+  /** another tool: what is pending is applied first, without a question (Pending operations) */
   async function choose(next: ToolId) {
     const def = toolDefs.get(next)
-    if (!def || leaving || mode) return
-    if (next !== tool && handler?.canLeave) {
-      leaving = true
-      try {
-        if (!(await handler.canLeave())) return
-      } finally {
-        leaving = false
-      }
-    }
+    if (!def || mode) return
     lastUsed[def.group] = next
     if (next === tool) return
     if (text) void commitText()
-    if (tool === 'move') commitTransform()
+    commitTransform()
     if (handler) {
-      // a tool that answered `canLeave` has applied or dropped its state already
-      if (!handler.canLeave) handler.commit?.()
+      // a tool that says what it has pending is committed only when something is
+      if (!handler.pending || handler.pending()) handler.commit?.()
       handler.deactivate?.()
     }
     patchDrag = marquee = lasso = null
@@ -1430,6 +1645,11 @@
 
   /** what the host's Escape should do first: true when the editor used it */
   export function escape(): boolean {
+    // a long job that can be stopped (a content-aware fill, a spot heal)
+    if (longJob) {
+      longJob.abort()
+      return true
+    }
     if (shortcutsOpen) {
       shortcutsOpen = false
       return true
@@ -1587,11 +1807,6 @@
     return { width: doc.width, height: doc.height }
   })
   const hasSelection = $derived(Boolean(selectionVersion && doc.selection))
-  /** the Edit menu's Undo and Redo */
-  const history = $derived.by(() => {
-    void version
-    return { undo: doc.history.canUndo, redo: doc.history.canRedo }
-  })
   /** the commands that cannot run now */
   const commandsOff = $derived.by(() => {
     void [version, selectionVersion]
@@ -1641,7 +1856,7 @@
       <button type="button" title={t('flipV')} aria-label={t('flipV')} onclick={() => transformBy(flipV)}><Icon icon={FlipVertical2} size={16} /></button>
       <button type="button" title={t('rotateLeft')} aria-label={t('rotateLeft')} onclick={() => transformBy((q) => rotate(q, -90))}><Icon icon={RotateCcw} size={16} /></button>
       <button type="button" title={t('rotateRight')} aria-label={t('rotateRight')} onclick={() => transformBy((q) => rotate(q, 90))}><Icon icon={RotateCw} size={16} /></button>
-      {#if moving}
+      {#if moving?.framed}
         <span class="pe-pending"
           ><button type="button" class="pe-text-button" onclick={cancelTransform} data-pe-cancel>{t('cancel')}</button
           ><button type="button" class="pe-text-button pe-primary" onclick={commitTransform} data-pe-transform-apply>{t('apply')}</button></span
@@ -1800,7 +2015,14 @@
         </div>
       {/if}
       <!-- a standing live region, so a screen reader hears its first message too -->
-      <p class="pe-notice" role="status" hidden={!notice}>{notice}</p>
+      <div class="pe-notices">
+        <p class="pe-notice" role="status" hidden={!notice}>{notice}</p>
+        {#if longJob && notice}
+          <button type="button" class="pe-text-button pe-notice-cancel" onclick={() => longJob?.abort()} data-pe-long-cancel
+            >{t('cancel')}</button
+          >
+        {/if}
+      </div>
     </div>
     <aside class="pe-layers" aria-label={t('layers')}>
       <h3>{t('layers')}</h3>
@@ -1919,8 +2141,8 @@
         >
       {/snippet}
       {#if menu.id === 'edit'}
-        {@render row(t('undo'), keyHint('undo'), undo, !history.undo, 'data-pe-undo')}
-        {@render row(t('redo'), keyHint('redo'), redo, !history.redo, 'data-pe-redo')}
+        {@render row(t('undo'), keyHint('undo'), undo, !canUndo, 'data-pe-undo')}
+        {@render row(t('redo'), keyHint('redo'), redo, !canRedo, 'data-pe-redo')}
         {@render row(t('cut'), keyHint('cut'), () => copyFromMenu(true), false, 'data-pe-cut')}
         {@render row(t('copy'), keyHint('copy'), () => copyFromMenu(false), false, 'data-pe-copy')}
         {@render row(t('paste'), keyHint('paste'), () => void pasteFromMenu(), false, 'data-pe-paste')}
@@ -1949,6 +2171,12 @@
         )}
       {/each}
       {#if menu.id === 'image'}
+        {@render row(t('rotateLeft'), '', () => void turnImage('left'), busy, 'data-pe-rotate-left')}
+        {@render row(t('rotateRight'), '', () => void turnImage('right'), busy, 'data-pe-rotate-right')}
+        {@render row(t('rotate180'), '', () => void turnImage('half'), busy, 'data-pe-rotate-180')}
+        {@render row(t('flipH'), '', () => void turnImage('flipH'), busy, 'data-pe-flip-image-h')}
+        {@render row(t('flipV'), '', () => void turnImage('flipV'), busy, 'data-pe-flip-image-v')}
+        {@render row(t('fitCanvas'), '', () => void fitCanvas(), busy, 'data-pe-fit-canvas')}
         {@render row(`${t('removeBackground')}…`, '', () => void removeBackground(), busy, 'data-pe-remove-background')}
       {/if}
       {#if menu.id === 'adjustment'}
@@ -2296,11 +2524,19 @@
   .pe-notice[hidden] {
     display: none;
   }
-  .pe-notice {
+  .pe-notices {
     position: absolute;
     inset-inline-start: 50%;
     bottom: 12px;
     transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pe-notice-cancel {
+    box-shadow: var(--shadow-btn-hover);
+  }
+  .pe-notice {
     margin: 0;
     padding: 6px 12px;
     border-radius: var(--radius-8, 8px);

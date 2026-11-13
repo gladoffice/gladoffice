@@ -105,8 +105,13 @@ export default {
     'Choose a format to see what it can become. Each highlighted format opens its conversion page.',
   mapChosen: '{format} converts to {count} formats: {list}. Press Escape to clear.',
   mapCleared: 'No format chosen.',
-  diagramFrom: 'Converts from',
-  diagramTo: 'Converts to',
+  // the format diagram's boxes, named from the reader's side (design review, 2026-11-13)
+  diagramFrom: 'These become {format}',
+  diagramTo: '{format} becomes',
+  // a format's long conversion list: the rest behind a disclosure
+  moreConversions: 'All {count} conversions',
+  // the jump links of a long page (/convert by category, a format page by section)
+  onThisPage: 'On this page',
   sameFile: 'The same file can also become:',
 
   // format categories (the formats and conversions index pages)

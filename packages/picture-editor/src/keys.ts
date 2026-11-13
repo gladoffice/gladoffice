@@ -159,13 +159,6 @@ function parse(combo: string): Combo {
 }
 
 /** the key of an event as the table writes it: a letter or digit by its place on the keyboard where the layout has none */
-/**
- * Ctrl/⌘+Z alone: while an outline or a path is drawn it removes the last point, as Backspace
- * does, instead of undoing an edit (usability review, 2026-11-13)
- */
-export const isUndoKey = (e: KeyboardEvent): boolean =>
-  (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z'
-
 export function eventKey(e: KeyboardEvent): string {
   if (/^[a-z]$/i.test(e.key)) return e.key.toUpperCase()
   const letter = /^Key([A-Z])$/.exec(e.code)

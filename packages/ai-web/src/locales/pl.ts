@@ -9,6 +9,10 @@ export default {
   provider: 'Dostawca',
   customProvider: 'Własny zgodny z OpenAI',
   customBaseUrl: 'Bazowy adres URL własnego API',
+  hostsLabel: 'Inne hosty, z którymi aplikacja może się łączyć (po jednym w wierszu)',
+  hostsNote: 'Dodane hosty zaczną działać po ponownym wczytaniu strony.',
+  hostNotAllowed:
+    'Ta strona nie może łączyć się z {host}. Dodaj go w polu “Inne hosty, z którymi aplikacja może się łączyć”, a następnie wczytaj stronę ponownie.',
   modelId: 'Identyfikator modelu',
   modelPlaceholder: 'Użyj identyfikatora modelu od dostawcy',
   apiKey: 'Klucz API',

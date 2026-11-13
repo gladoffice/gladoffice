@@ -1761,7 +1761,17 @@ never shows a download bar`.
 it loses: text, picture, sound or video`. The chosen format travels in the capture
   request (`serialize.format`, `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
   that format's extensions, and a picked name with another extension is rejected
-  before anything is written (`SaveOptions.extensions`). A save in another format
+  before anything is written (`SaveOptions.extensions`). **Media keep their document**
+  (owner decision, 2026-11-13, option A): in the Image, Audio and Music editors
+  (`picture`, `audio`, `music`) a save in another format than the tab's writes the file as
+  a copy, as an export format does (`SaveFormat.export`): the tab is not reopened and keeps
+  its layers, its lossless sound, its undo history, its file, name, format and saved
+  state, and the editor keeps its own name and format for the next Save (it takes a new
+  name only in `saved`, which a copy never calls). A tab with no file yet (never saved)
+  has nothing to keep: it takes the written file as its own, still without reopening.
+  Acceptance: `an Image, Audio or Music Save As in another format writes a copy and the
+tab keeps its document`, `a never-saved picture's Save As in another format names the tab
+without reopening it`. In the other editors a save in another format
   than the tab's reopens the tab on the saved file in the same place
   (docs/spec/docs-format-entry.md). The reopened tab edits the file its editor just
   wrote, where the user picked it: its next Save writes there without asking, also in

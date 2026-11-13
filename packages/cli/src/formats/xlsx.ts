@@ -188,6 +188,8 @@ interface RecalcResult {
     column: number
     formatted: string
     number?: number
+    /** TRUE or FALSE as a logical value, apart from text that spells one */
+    boolean?: boolean
     isError?: boolean
   }[]
 }
@@ -1497,7 +1499,9 @@ async function evaluateFormulas(
           return {
             row: cell.row,
             column: cell.column,
-            value: (cell.number ?? (cell.formatted === '' ? null : cell.formatted)) as Scalar,
+            value: (cell.boolean ??
+              cell.number ??
+              (cell.formatted === '' ? null : cell.formatted)) as Scalar,
           }
         })
       // the refresh is keyed like the edits, by the file's original sheet name

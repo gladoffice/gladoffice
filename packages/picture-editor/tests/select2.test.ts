@@ -27,6 +27,8 @@ function context(doc: PictureDoc, notices: string[] = []): ToolContext {
     brush: { size: 4, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
+    cancellable: () => new AbortController().signal,
+    percent: (share: number) => `${Math.round(share * 100)}%`,
     select: (m, mode) => {
       const next = combine(doc.selection, m, mode)
       doc.selection = bounds(next, doc.width, doc.height) ? next : null

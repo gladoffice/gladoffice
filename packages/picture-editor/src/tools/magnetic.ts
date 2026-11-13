@@ -5,13 +5,13 @@
 // ending on the strongest edge within Width px of the pointer. Anchors drop by themselves
 // (Frequency) and at a click; Backspace removes the last one; a double-click, Enter or a
 // click on the first anchor closes; Escape drops it.
+import type { Pending } from '../pending'
 import { lassoMask, type SelectMode } from '../selection'
 import type { Point } from '../transform'
 import type { ToolFactory, ToolHandler, ToolPointer } from './context'
 import { MagneticOptions } from './select/magnetic-options.svelte'
 import Options from './select/MagneticOptions.svelte'
 import { markAnchors, modeOf, near, strokeOutline } from './select/outline'
-import { isUndoKey } from '../keys'
 
 export interface MagneticHandler extends ToolHandler {
   state: MagneticOptions
@@ -53,6 +53,22 @@ export const magnetic: ToolFactory = (ctx) => {
     /** the live part from the last anchor to the pointer's edge */
     live: number[]
   } | null = null
+  /** the anchors removed, last first, with the outline up to each: Ctrl/⌘+Shift+Z puts them back */
+  let removed: { anchor: { at: number; end: number }; part: number[] }[] = []
+  /** removes the last anchor, and with it the outline when none is left */
+  function back() {
+    const r = run
+    if (!r) return
+    const anchor = r.anchors.pop()!
+    const end = r.anchors.at(-1)?.end ?? 0
+    removed.push({ anchor, part: r.fixed.slice(end) })
+    if (!r.anchors.length) run = null
+    else {
+      r.fixed.length = end
+      r.live = []
+    }
+    ctx.draw()
+  }
 
   const index = (x: number, y: number) =>
     Math.min(h - 1, Math.max(0, Math.floor(y))) * w + Math.min(w - 1, Math.max(0, Math.floor(x)))
@@ -176,6 +192,7 @@ export const magnetic: ToolFactory = (ctx) => {
     if (!part.length) return
     r.fixed.push(...part)
     r.anchors.push({ at: part.at(-1)!, end: r.fixed.length })
+    removed = []
   }
   /** the outline into the selection, closed along the edge back to the first anchor */
   function close(): boolean {
@@ -219,15 +236,25 @@ export const magnetic: ToolFactory = (ctx) => {
     },
     up() {},
     key(e) {
-      if (!run || (e.key !== 'Backspace' && !isUndoKey(e))) return false
-      run.anchors.pop()
-      if (!run.anchors.length) run = null
-      else {
-        run.fixed.length = run.anchors.at(-1)!.end
-        run.live = []
-      }
-      ctx.draw()
+      if (!run || e.key !== 'Backspace') return false
+      back()
       return true
+    },
+    pending(): Pending | null {
+      const r = run
+      if (!r) return null
+      return {
+        undo: back,
+        redo() {
+          const last = removed.pop()
+          if (!last) return
+          r.fixed.push(...last.part)
+          r.anchors.push(last.anchor)
+          r.live = []
+          ctx.draw()
+        },
+        canRedo: removed.length > 0,
+      }
     },
     commit: close,
     cancel() {

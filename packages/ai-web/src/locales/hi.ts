@@ -9,6 +9,10 @@ export default {
   provider: 'प्रदाता',
   customProvider: 'कस्टम OpenAI-संगत',
   customBaseUrl: 'कस्टम API बेस URL',
+  hostsLabel: 'अन्य होस्ट जिनसे ऐप कनेक्ट हो सकता है (प्रति पंक्ति एक)',
+  hostsNote: 'जोड़े गए होस्ट पेज को पुनः लोड करने के बाद लागू होते हैं।',
+  hostNotAllowed:
+    'इस पेज को {host} से कनेक्ट करने की अनुमति नहीं है। इसे “अन्य होस्ट जिनसे ऐप कनेक्ट हो सकता है” में जोड़ें, फिर पेज को पुनः लोड करें।',
   modelId: 'मॉडल ID',
   modelPlaceholder: 'अपने प्रदाता का मॉडल ID डालें',
   apiKey: 'API कुंजी',
