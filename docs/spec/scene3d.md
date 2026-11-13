@@ -36,7 +36,7 @@ build sets `GLADOFFICE_FEATURE_3D=on`. With it off:
 - Insert › 3D model is gone from Slides, Design and Docs; Video offers no 3D clip; the
   model library offers no insert.
 - The in-app agent has no 3D tools or ops, and the MCP tool list has no `model3d_*` tools
-  (which frees about 6 KB of the tool-list budget).
+  (76,284 bytes off, 80,765 on: about 4.4 KB of the tool-list budget freed).
 - Documents that already contain 3D elements or 3D clips open, render and export as
   before: posters, the live view in exported sites and 3D clips in exported videos. The
   element can be moved, resized, turned and deleted as before; only the controls that
