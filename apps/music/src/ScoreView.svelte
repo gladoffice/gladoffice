@@ -20,7 +20,7 @@
   import { voiceView } from './entry'
   import { drumPitch } from './staff-events'
   import { layoutScore } from './full-score'
-  import { cursorX, tickAtX, type LaidSystem } from './layout'
+  import { COARSE_HEADER, cursorX, lowerStaves, tickAtX, type LaidSystem } from './layout'
   import { displayBars, playbackAt, secondsAtBar, type BarRange } from './loop'
   import type { DrawnBar, DrawnEvent, DrawnStaff } from './notation'
   import { formatIssue, trackName } from './names'
@@ -101,8 +101,22 @@
   let host: HTMLDivElement
   /** the page: systems are laid out for its width divided by the zoom, so none runs past it */
   const width = $derived(area.width > 0 ? layoutWidth(area.width, zoom) : 0)
+  /** a touch screen: the bar-number strip is taller (music.css, pointer: coarse) */
+  let coarse = $state(false)
+  $effect(() => {
+    if (typeof matchMedia !== 'function') return
+    const query = matchMedia('(pointer: coarse)')
+    const update = () => (coarse = query.matches)
+    update()
+    query.addEventListener?.('change', update)
+    return () => query.removeEventListener?.('change', update)
+  })
   const systems = $derived<LaidSystem[]>(
-    width <= 0 ? [] : layoutScore(controller.doc, width, accompaniment, showTempo),
+    width <= 0
+      ? []
+      : layoutScore(controller.doc, width, accompaniment, showTempo).map((system) =>
+          lowerStaves(system, coarse ? COARSE_HEADER : 0),
+        ),
   )
   /** whether a staff belongs to a notes track (the others are accompaniment) */
   const isNotes = (track: string) =>

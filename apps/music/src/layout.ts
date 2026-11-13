@@ -450,6 +450,22 @@ export function staffSpacing(
   return { staffTops, height: Math.ceil(line + STAFF + rooms.at(-1)!.below + FOOT) }
 }
 
+/**
+ * On a coarse pointer the bar-number strip grows to 44 px (music.css, from 22 px down to
+ * 66 px): every system's top band grows with it, so the strip never covers the chord row.
+ */
+export const COARSE_HEADER = 20
+/** The system with its staves `by` pixels lower and as much taller. */
+export function lowerStaves(system: LaidSystem, by: number): LaidSystem {
+  if (!by || !system.spec.staffTops) return system
+  const spec = {
+    ...system.spec,
+    staffTops: system.spec.staffTops.map((top) => top + by),
+    height: (system.spec.height ?? 0) + by,
+  }
+  return { ...system, spec, key: JSON.stringify(spec) }
+}
+
 /** Cursor grid in sounding schema 2 ticks, excluding grace notes and centred measure rests. */
 function cursorGrid(bar: DrawnBar, barTicks: number): [number, number][] {
   const at = new Map<number, number>()

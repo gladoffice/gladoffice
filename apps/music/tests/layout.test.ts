@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { newScore, parseKey, type MusicDoc, type NoteEvent } from '@gladoffice/music-core'
 import { layoutScore } from '../src/full-score'
-import { staffSpacing } from '../src/layout'
+import { COARSE_HEADER, lowerStaves, staffSpacing } from '../src/layout'
 import { drawSystem, type DrawnBar, type SystemSpec } from '../src/notation'
 import { fromNote } from '../src/staff-events'
 
@@ -159,5 +159,17 @@ describe('music spacing', () => {
     one.tracks = one.tracks.filter((t) => t.kind === 'notes').slice(0, 1)
     for (const bar of one.sections[0]!.bars) bar.notes = { [one.tracks[0]!.id]: plain }
     expect(layoutScore(one, 960, false)[0]!.spec.height!).toBeLessThan(fixedHeight(1))
+  })
+
+  it('music spacing: on a coarse pointer the top band makes room for the 44 px bar-number strip', () => {
+    const [system] = layoutScore(newScore(), 960, false)
+    const lower = lowerStaves(system!, COARSE_HEADER)
+    // the strip runs from 22 px to 66 px on touch, 48 px is the band at a fine pointer
+    expect(22 + 44).toBeLessThanOrEqual(48 + COARSE_HEADER)
+    expect(lower.spec.staffTops).toEqual(system!.spec.staffTops!.map((t) => t + COARSE_HEADER))
+    expect(lower.spec.height).toBe(system!.spec.height! + COARSE_HEADER)
+    // a changed drawing: the system is drawn again
+    expect(lower.key).not.toBe(system!.key)
+    expect(lowerStaves(system!, 0)).toBe(system)
   })
 })

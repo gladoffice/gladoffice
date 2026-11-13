@@ -434,6 +434,30 @@ describe('music editor interaction fixes', () => {
     expect(fit.getAttribute('aria-pressed')).toBe('true')
   })
 
+  it('on a coarse pointer the chord symbols stay below the taller bar-number strip', async () => {
+    const chordTops = (host: HTMLElement) =>
+      [...host.querySelectorAll<HTMLElement>('.music-chord')].map((c) => parseFloat(c.style.top))
+    const chorded = () => {
+      const doc = score()
+      for (const bar of doc.sections[0]!.bars) bar.chords = [{ beat: 1, symbol: 'C' }]
+      return doc
+    }
+    const fine = await open(chorded())
+    await vi.waitFor(() => expect(fine.host.querySelector('.music-chord')).not.toBeNull())
+    expect(Math.min(...chordTops(fine.host))).toBeLessThan(66)
+    for (const component of mounted.splice(0)) component.$destroy()
+    document.body.replaceChildren()
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(pointer: coarse)',
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    const touch = await open(chorded())
+    await vi.waitFor(() => expect(touch.host.querySelector('.music-chord')).not.toBeNull())
+    // the strip runs from 22 px to 66 px on touch (music.css)
+    expect(Math.min(...chordTops(touch.host))).toBeGreaterThanOrEqual(66)
+  })
+
   it('toolbar buttons keep an icon and a name when narrow screens hide their labels', async () => {
     const { host } = await open()
     const buttons = [...host.querySelectorAll<HTMLButtonElement>('.music-toolbar button')]
