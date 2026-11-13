@@ -71,6 +71,7 @@ export const en = {
   cancel: 'Cancel',
   working: 'Working…',
   cannotDecode: 'This browser cannot decode {name}.',
+  damaged: '{name} is empty or damaged.',
   cannotWrite: '{codec} cannot be written; the file is saved as {format}.',
   savedAsWav: 'This browser cannot save {format} files; the sound will be saved as {name}.',
   noMicrophone: 'The microphone is not available.',

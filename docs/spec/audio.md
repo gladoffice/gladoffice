@@ -28,7 +28,9 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
 
 - **Opens** mp3, wav, m4a, aac, flac, ogg and opus, and the sound of an mp4 or webm
   chosen through the editor's Import (those extensions route to the Video viewer), as far
-  as the browser decodes them; a file it cannot decode says so. An MP3 opens at its real
+  as the browser decodes them; a file it cannot decode says so: "This browser cannot
+  decode X." for a whole file in a codec the browser lacks (a WAV in ADPCM or µ-law, the
+  codec an Ogg or MP4 names), else "X is empty or damaged.". An MP3 opens at its real
   length in every browser: WebKit's decoder keeps the encoder's delay and padding that
   Chromium's and Firefox's trim, so when the decoded sound is exactly as long as all the
   frames, the editor cuts it to what the Xing/Info and LAME tags name (`mp3Gapless` and
@@ -303,6 +305,7 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `the editor, the transport and the canvases have roles and names; the scrollbar is no tab stop`
 - `a blocked microphone says how to allow it, and the message goes with the next command`
 - `a file this browser cannot save opens with a note that it saves as WAV`
+- `an empty or damaged file says so, a codec the browser lacks says the browser cannot decode it`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

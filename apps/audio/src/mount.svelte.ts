@@ -9,7 +9,7 @@ import { AudioDoc, mix } from '@gladoffice/audio-core'
 import AudioEditor from './AudioEditor.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
-import { decodeAudio } from './decode'
+import { decodeAudio, decodeFailure } from './decode'
 import {
   ACCEPT,
   availableFormats,
@@ -49,7 +49,7 @@ export async function mountEditor(
     try {
       decoded = await decodeAudio(original.bytes)
     } catch (error) {
-      throw new Error(text(strings, lang, 'cannotDecode', { name: original.name }), {
+      throw new Error(text(strings, lang, decodeFailure(original.bytes), { name: original.name }), {
         cause: error,
       })
     }

@@ -875,4 +875,18 @@ describe('audio editor usability', () => {
     flushSync()
     expect(host.querySelector('[role="status"]')).toBeNull()
   })
+
+  it('an empty or damaged file says so, a codec the browser lacks says the browser cannot decode it', async () => {
+    const file = (bytes: Uint8Array) => ({ ...wavFile(), bytes })
+    const opening = (bytes: Uint8Array) =>
+      mountEditor(document.body.appendChild(document.createElement('div')), context(file(bytes)))
+    await expect(opening(new Uint8Array())).rejects.toThrow('voice.wav is empty or damaged.')
+    await expect(opening(ascii('just some text, renamed'))).rejects.toThrow(
+      'voice.wav is empty or damaged.',
+    )
+    // an ADPCM WAV: whole, in an encoding neither our reader nor this browser decodes
+    const adpcm = writeWav([new Float32Array(8)], RATE)
+    new DataView(adpcm.buffer).setUint16(20, 2, true)
+    await expect(opening(adpcm)).rejects.toThrow('This browser cannot decode voice.wav.')
+  })
 })

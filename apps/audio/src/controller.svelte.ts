@@ -22,7 +22,7 @@ import {
   type AudioOpsResult,
 } from '@gladoffice/audio-core/ops'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import { decodeAudio } from './decode'
+import { decodeAudio, decodeFailure } from './decode'
 import { effectOp, type Effect } from './effects'
 import { en, text, uiLang, type Key, type Strings } from './i18n'
 import { Player } from './player'
@@ -263,12 +263,14 @@ export class AudioController {
   async #load(file: Blob): Promise<Channels | undefined> {
     this.busy = true
     this.message = ''
+    let bytes = new Uint8Array()
     try {
       await nextPaint()
-      const decoded = await decodeAudio(new Uint8Array(await file.arrayBuffer()))
+      bytes = new Uint8Array(await file.arrayBuffer())
+      const decoded = await decodeAudio(bytes)
       return remap(resample(decoded.channels, decoded.sampleRate, this.rate), this.doc.channelCount)
     } catch {
-      this.message = this.t('cannotDecode', { name: (file as File).name ?? '' })
+      this.message = this.t(decodeFailure(bytes), { name: (file as File).name ?? '' })
       return undefined
     } finally {
       this.busy = false
