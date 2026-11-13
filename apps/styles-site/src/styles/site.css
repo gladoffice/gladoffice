@@ -252,9 +252,8 @@ code {
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--g) 90%, transparent);
+  background: transparent;
   color: var(--t);
-  box-shadow: 0 1px 6px var(--soft);
   transition:
     transform 0.2s ease,
     color 0.15s ease;
@@ -268,7 +267,6 @@ code {
   fill: none;
 }
 .fav-btn:hover {
-  background: var(--g);
   color: var(--a2);
 }
 .fav-btn[aria-pressed='true'] {
@@ -276,6 +274,17 @@ code {
 }
 .fav-btn[aria-pressed='true'] svg {
   fill: currentColor;
+}
+/* on a card it sits straight on the picture, with no round background (owner, 2026-11-13):
+   a tight dark edge, a light halo outside it and a soft shadow, so it reads on light, dark
+   and busy pictures alike in both themes */
+.style-cards > li > .fav-btn svg {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 0 0.5px var(--on-picture-edge))
+    drop-shadow(0 0 0.5px var(--on-picture-edge)) drop-shadow(0 0 1px var(--on-picture-halo))
+    drop-shadow(0 0 1px var(--on-picture-halo)) drop-shadow(0 0 1px var(--on-picture-halo))
+    drop-shadow(0 1px 2px color-mix(in srgb, var(--on-picture-edge) 50%, transparent));
 }
 .style-cards > li > .fav-btn {
   position: absolute;
