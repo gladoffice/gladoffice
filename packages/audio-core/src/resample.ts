@@ -57,24 +57,31 @@ export function resample(channels: Channels, from: number, to: number): Channels
 
 const G = Math.SQRT1_2
 
+/** each surround layout's channels, in the WAV/SMPTE order */
+const LAYOUTS: Record<number, string[]> = {
+  3: ['L', 'R', 'C'],
+  4: ['L', 'R', 'Ls', 'Rs'],
+  5: ['L', 'R', 'C', 'Ls', 'Rs'],
+  6: ['L', 'R', 'C', 'LFE', 'Ls', 'Rs'],
+  7: ['L', 'R', 'C', 'LFE', 'Cs', 'Ls', 'Rs'],
+  8: ['L', 'R', 'C', 'LFE', 'Lb', 'Rb', 'Ls', 'Rs'],
+}
+
 /**
- * Stereo weights per surround layout, in the WAV/SMPTE channel order, as [left, right] for
- * each channel: front left and right as they are, the centre and the surrounds at -3 dB
- * (ITU-R BS.775), the LFE left out.
+ * Each channel's weights in [left, right]: front left and right as they are, the centre
+ * and the surrounds at -3 dB (ITU-R BS.775), the back centre split at -6 dB a side, the
+ * LFE left out.
  */
-const DOWNMIX: Record<number, [number, number][]> = {
-  // L R C
-  3: [[1, 0], [0, 1], [G, G]],
-  // L R Ls Rs (quad)
-  4: [[1, 0], [0, 1], [G, 0], [0, G]],
-  // L R C Ls Rs (5.0)
-  5: [[1, 0], [0, 1], [G, G], [G, 0], [0, G]],
-  // L R C LFE Ls Rs (5.1)
-  6: [[1, 0], [0, 1], [G, G], [0, 0], [G, 0], [0, G]],
-  // L R C LFE Cs Ls Rs (6.1: the back centre split, at -6 dB to each side)
-  7: [[1, 0], [0, 1], [G, G], [0, 0], [0.5, 0.5], [G, 0], [0, G]],
-  // L R C LFE Lb Rb Ls Rs (7.1)
-  8: [[1, 0], [0, 1], [G, G], [0, 0], [G, 0], [0, G], [G, 0], [0, G]],
+const WEIGHTS: Record<string, [number, number]> = {
+  L: [1, 0],
+  R: [0, 1],
+  C: [G, G],
+  LFE: [0, 0],
+  Cs: [0.5, 0.5],
+  Ls: [G, 0],
+  Rs: [0, G],
+  Lb: [G, 0],
+  Rb: [0, G],
 }
 
 /**
@@ -83,12 +90,12 @@ const DOWNMIX: Record<number, [number, number][]> = {
  */
 export function remap(channels: Channels, count: number): Channels {
   if (channels.length === count) return channels
-  const weights = count === 2 ? DOWNMIX[channels.length] : undefined
-  if (weights) {
+  const layout = count === 2 ? LAYOUTS[channels.length] : undefined
+  if (layout) {
     const length = channels[0]?.length ?? 0
     const out = [new Float32Array(length), new Float32Array(length)]
     channels.forEach((c, i) => {
-      weights[i]!.forEach((w, side) => {
+      WEIGHTS[layout[i]!]!.forEach((w, side) => {
         if (!w) return
         const target = out[side]!
         for (let j = 0; j < length; j++) target[j]! += c[j]! * w

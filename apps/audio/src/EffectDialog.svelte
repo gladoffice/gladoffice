@@ -112,8 +112,7 @@
         type="button"
         class="au-button"
         disabled={controller.busy || needsProfile}
-        onclick={preview}
-        >{controller.t('preview')}</button
+        onclick={preview}>{controller.t('preview')}</button
       >
       <span class="au-spacer"></span>
       <button

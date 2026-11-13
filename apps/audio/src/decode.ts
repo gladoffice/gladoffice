@@ -30,8 +30,13 @@ interface Decoded {
 /** a WAV's format tag (1 PCM, 3 float, 0xFFFE extensible, else ADPCM, µ-law…) */
 function wavFormat(bytes: Uint8Array): number | undefined {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  for (let at = 12; at + 10 <= bytes.length; at += 8 + view.getUint32(at + 4, true) + (view.getUint32(at + 4, true) & 1)) {
-    if (String.fromCharCode(...bytes.subarray(at, at + 4)) === 'fmt ') return view.getUint16(at + 8, true)
+  for (
+    let at = 12;
+    at + 10 <= bytes.length;
+    at += 8 + view.getUint32(at + 4, true) + (view.getUint32(at + 4, true) & 1)
+  ) {
+    if (String.fromCharCode(...bytes.subarray(at, at + 4)) === 'fmt ')
+      return view.getUint16(at + 8, true)
   }
   return undefined
 }

@@ -75,7 +75,8 @@ export default {
   aiEdited: '音声を編集しました（操作：{count}件）',
   aiEditRejected: '音声の編集が拒否されました',
   transport: 'Playback',
-  microphoneBlocked: 'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
+  microphoneBlocked:
+    'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
   savedAsWav: 'This browser cannot save {format} files; the sound will be saved as {name}.',
   damaged: '{name} is empty or damaged.',
 } satisfies Record<keyof typeof en, string>

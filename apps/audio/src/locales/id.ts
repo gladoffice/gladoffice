@@ -75,7 +75,8 @@ export default {
   aiEdited: 'Audio diedit (operasi: {count})',
   aiEditRejected: 'Pengeditan audio ditolak',
   transport: 'Playback',
-  microphoneBlocked: 'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
+  microphoneBlocked:
+    'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
   savedAsWav: 'This browser cannot save {format} files; the sound will be saved as {name}.',
   damaged: '{name} is empty or damaged.',
 } satisfies Record<keyof typeof en, string>

@@ -242,7 +242,9 @@ export class AudioController {
 
   split(): void {
     if (this.canSplit)
-      this.#run([{ op: 'split', track: this.selection.track, at: this.selection.start / this.rate }])
+      this.#run([
+        { op: 'split', track: this.selection.track, at: this.selection.start / this.rate },
+      ])
   }
 
   silence(): void {
