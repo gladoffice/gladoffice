@@ -406,6 +406,9 @@
 .gladoffice-artboard .z-\[1\] {
     z-index: 1;
   }
+.gladoffice-artboard .z-\[2\] {
+    z-index: 2;
+  }
 .gladoffice-artboard .z-\[3\] {
     z-index: 3;
   }
@@ -746,6 +749,9 @@
   }
 .gladoffice-artboard .min-h-8 {
     min-height: calc(var(--spacing) * 8);
+  }
+.gladoffice-artboard .min-h-9 {
+    min-height: calc(var(--spacing) * 9);
   }
 .gladoffice-artboard .min-h-11 {
     min-height: calc(var(--spacing) * 11);

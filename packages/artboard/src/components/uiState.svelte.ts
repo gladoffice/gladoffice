@@ -31,6 +31,8 @@ export interface ExportPreset {
 }
 
 const PAGES_KEY = 'artboard:pages-collapsed'
+/** a video's pages bar, folded unless shown (docs/spec/video.md, 2) */
+const SCENES_KEY = 'artboard:scenes-collapsed'
 /** a deck's slide rail, folded on its own: open by default whatever the window's height */
 const RAIL_KEY = 'artboard:rail-collapsed'
 
@@ -50,6 +52,14 @@ function readPagesCollapsed(): boolean {
     return typeof window !== 'undefined' && window.innerHeight < 720
   } catch {
     return false
+  }
+}
+
+function readScenesCollapsed(): boolean {
+  try {
+    return localStorage.getItem(SCENES_KEY) !== '0'
+  } catch {
+    return true
   }
 }
 
@@ -91,6 +101,12 @@ class UiState {
   chartData = $state<string | null>(null)
   /** bottom page strip collapsed (persisted per browser) */
   pagesCollapsed = $state(readPagesCollapsed())
+  /** a video's pages bar: the scene strip is its scene list, so it starts folded */
+  scenesCollapsed = $state(readScenesCollapsed())
+  /** whether the pages bar is folded for a video (`video`) or the other kinds */
+  pagesFolded(video: boolean): boolean {
+    return video ? this.scenesCollapsed : this.pagesCollapsed
+  }
   railCollapsed = $state(readRailCollapsed())
   /** the resizable panes' sizes (each Splitter reads and keeps its own per document kind) */
   railWidth = $state(RAIL.default)
@@ -147,10 +163,12 @@ class UiState {
     this.drawShape = null
   }
 
-  togglePages() {
-    this.pagesCollapsed = !this.pagesCollapsed
+  togglePages(video = false) {
+    const folded = !this.pagesFolded(video)
+    if (video) this.scenesCollapsed = folded
+    else this.pagesCollapsed = folded
     try {
-      localStorage.setItem(PAGES_KEY, this.pagesCollapsed ? '1' : '0')
+      localStorage.setItem(video ? SCENES_KEY : PAGES_KEY, folded ? '1' : '0')
     } catch {
       /* private mode */
     }

@@ -1,11 +1,22 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte'
-  import { ChevronDown, ChevronUp, Magnet, Pause, Play, SkipBack, ZoomIn, ZoomOut } from 'lucide'
+  import {
+    ChevronDown,
+    ChevronUp,
+    Magnet,
+    Pause,
+    Play,
+    Scissors,
+    SkipBack,
+    ZoomIn,
+    ZoomOut,
+    type IconNode,
+  } from 'lucide'
   import { editor, findElement } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import type { AudioClip } from '../../types'
-  import { SCENE_MAX, SCENE_MIN, sceneLength, videoLength } from '../../video/model'
+  import { SCENE_MAX, SCENE_MIN, TIME_MIN, sceneLength, videoLength } from '../../video/model'
   import { setSceneLength, splitMedia } from '../../video/ops'
   import { placeMedia } from '../../video/media-clip'
   import { audioLanes, sceneBlocks, sceneRows } from '../../video/rows'
@@ -108,6 +119,27 @@
     await tick()
     scroller.scrollLeft = Math.max(0, px(at) + LABEL - (x - box.left))
   }
+  /** the Add scene button's room after the last scene, px */
+  const ADD_ROOM = 48
+  /** Fit timeline (docs/spec/video.md, 3): the whole video and Add scene in the tracks' width */
+  async function fitTimeline() {
+    if (!scroller) return
+    const room = scroller.clientWidth - LABEL - ADD_ROOM
+    if (room > 0 && length > 0) timeline.setZoom((room * 1000) / length)
+    await tick()
+    if (scroller) scroller.scrollLeft = 0
+  }
+  /** a scene added past the window fits the timeline once */
+  let scenes = editor.doc.pages.length
+  $effect(() => {
+    const count = editor.doc.pages.length
+    const end = length
+    untrack(() => {
+      const added = count > scenes
+      scenes = count
+      if (added && scroller && LABEL + px(end) + ADD_ROOM > scroller.clientWidth) void fitTimeline()
+    })
+  })
   function onWheel(e: WheelEvent) {
     if (!(e.ctrlKey || e.metaKey)) return
     e.preventDefault()
@@ -177,6 +209,16 @@
     }
   })
 
+  /** the one selected video or audio element's row, which Split cuts */
+  const clipRow = $derived.by(() => {
+    const [id, more] = editor.selection
+    return id && !more ? rows.find((r) => r.id === id && r.el.type === 'media') : undefined
+  })
+  const canSplit = $derived.by(() => {
+    const at = timeline.playhead - offset
+    return !!clipRow && at - clipRow.start >= TIME_MIN && clipRow.end - at >= TIME_MIN
+  })
+
   /** S: split the selected video or audio element at the playhead (video.md, 11) */
   function splitSelected(): boolean {
     const [id, more] = editor.selection
@@ -226,10 +268,26 @@
   // stop playing when the panel goes (another document, the kind changed)
   $effect(() => () => timeline.stopPreview())
 
+  /** a phone's width: the scene length field shows its unit, not its name */
+  let windowWidth = $state(typeof window === 'undefined' ? 1024 : window.innerWidth)
+  $effect(() => {
+    const read = () => (windowWidth = window.innerWidth)
+    window.addEventListener('resize', read)
+    return () => window.removeEventListener('resize', read)
+  })
+  const narrow = $derived(windowWidth < 480)
   /** the panel's measured height, and the most the window leaves it */
   let measured = $state(0)
   const room = $derived(timelineRoom(canvasHeight, measured))
   const shownHeight = $derived(shownSize(TIMELINE, timeline.height, room))
+  /** Fit width's icon, as the status bar's zoom group draws it (lucide, 24 × 24) */
+  const FIT_WIDTH: IconNode = [
+    ['path', { d: 'M3 5v14' }],
+    ['path', { d: 'M21 5v14' }],
+    ['path', { d: 'M7 12h10' }],
+    ['path', { d: 'm10 9-3 3 3 3' }],
+    ['path', { d: 'm14 9 3 3-3 3' }],
+  ]
   const buttonClass =
     'flex h-7 w-7 items-center justify-center rounded-md text-ink-500 hover:bg-ink-50 hover:text-ink-800'
 </script>
@@ -253,7 +311,11 @@
     />
   {/if}
   <!-- the transport bar -->
-  <div class="flex h-9 shrink-0 items-center gap-1 border-b border-ink-100 px-2" data-transport>
+  <!-- wraps onto a second line on a phone rather than run past the screen -->
+  <div
+    class="flex min-h-9 shrink-0 flex-wrap items-center gap-1 border-b border-ink-100 px-2"
+    data-transport
+  >
     <button
       type="button"
       class={buttonClass}
@@ -274,7 +336,7 @@
     >
       <Icon icon={timeline.playing ? Pause : Play} size={15} />
     </button>
-    <span class="ml-1 text-xs tabular-nums text-ink-600" data-clock
+    <span class="ml-1 text-xs whitespace-nowrap tabular-nums text-ink-600" data-clock
       >{clock(timeline.playhead)} / {clock(length)}</span
     >
     <div class="mx-2 h-5 w-px bg-ink-100"></div>
@@ -298,6 +360,31 @@
     </button>
     <button
       type="button"
+      class={buttonClass}
+      title={t('Fit timeline')}
+      aria-label={t('Fit timeline')}
+      data-timeline-fit
+      onclick={fitTimeline}
+    >
+      <!-- the status bar's Fit width (ZoomGroup): an arrow between two bars -->
+      <Icon icon={FIT_WIDTH} size={15} />
+    </button>
+    {#if clipRow}
+      <!-- the selected clip's Split, as S (docs/spec/video.md, 11) -->
+      <button
+        type="button"
+        class={buttonClass}
+        title={t('Split at the playhead (S)')}
+        aria-label={t('Split at the playhead')}
+        disabled={!canSplit}
+        data-split
+        onclick={splitSelected}
+      >
+        <Icon icon={Scissors} size={15} />
+      </button>
+    {/if}
+    <button
+      type="button"
       class="{buttonClass} {timeline.snap ? 'bg-brand-50 text-brand-700' : ''}"
       title={t('Snapping')}
       aria-label={t('Snapping')}
@@ -309,7 +396,8 @@
     </button>
     <div class="ml-auto flex items-center gap-1">
       <NumberField
-        label={t('Scene length (s)')}
+        label={narrow ? undefined : t('Scene length (s)')}
+        suffix={narrow ? t('{n} s', { n: '' }).trim() : undefined}
         ariaLabel={t('Scene length (s)')}
         value={scene / 1000}
         min={SCENE_MIN / 1000}
@@ -459,6 +547,11 @@
     }
     [data-video-timeline] :global(:is([data-element-row], [data-caption-row], [data-audio-lane])) {
       height: 44px !important;
+    }
+    /* scene blocks at least 44 px high in their 48 px strip (its border takes one) */
+    [data-video-timeline] :global(.scene) {
+      top: 1px;
+      bottom: 1px;
     }
     [data-video-timeline]
       :global(

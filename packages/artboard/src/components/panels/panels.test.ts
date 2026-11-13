@@ -155,6 +155,27 @@ describe('design panels', () => {
     expect(editor.selection).toEqual([added.id])
   })
 
+  it("the Text panel's sizes in a video start at 5 % of the frame's short side", async () => {
+    const { button } = await open({
+      blank: { width: 1080, height: 1920, kind: 'video' },
+    } as Partial<ArtboardEditorContext>)
+    // the Text panel (a test before may have left it open)
+    if (!button(/^Add a heading/)) button('Text')!.click()
+    flushSync()
+    const sizeOf = (name: RegExp) => {
+      button(name)!.click()
+      flushSync()
+      editor.stopTextEdit()
+      const added = elements().at(-1)!
+      return added.type === 'text' ? added.fontSize : 0
+    }
+    expect([
+      sizeOf(/^Add a little body text/),
+      sizeOf(/^Add a subheading/),
+      sizeOf(/^Add a heading/),
+    ]).toEqual([96, 144, 192])
+  })
+
   it('the Layers panel lists elements and hides and locks them', async () => {
     const { button, host } = await open()
     editor.addElements([

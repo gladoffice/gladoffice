@@ -95,6 +95,11 @@ theme tokens only; a pointer cursor on every control; no third-party request.
 
 - **Schema.** `.glad` stays schema 3; `kind: "video"`, `time` and `audio` are optional
   fields (`export/glad-schema.ts`). An older build opens a video document as a design.
+- **Text sizes** (owner decision 2026-11-13, V-N1). New text in a video starts readable on a
+  phone: T (quick insert) and "Add a little body text" at 5 % of the frame's short side (96 px
+  on 1920 × 1080 and on 1080 × 1920), "Add a subheading" at 7.5 % (144 px) and "Add a heading"
+  at 10 % (192 px); a font combination's heading and supporting line take the heading's and
+  the body's. A design and a deck keep their sizes (48 px for T at 1080).
 - **Sizes.** New video: 16:9 (1920 × 1080). The size presets (`data/presets.ts`, category
   `Video`): 16:9 1920 × 1080, 9:16 1080 × 1920, 1:1 1080 × 1080, 4:5 1080 × 1350, 4:3
   1440 × 1080, 21:9 2560 × 1080. Resize uses the editor's existing Resize, which offers a
@@ -187,6 +192,12 @@ video template's library music into the file` (`packages/cli/tests/design-video.
   ("Scenes": "Current scene" or All) and "Export video", "Resize video" (File menu, top
   bar, canvas menu, the Resize dialog's title). Other kinds keep their words
   (`components/video/wording.test.ts` `a video says scene where a design says page`).
+- **The pages bar starts folded** in a video document (owner decision 2026-11-13, V-N2):
+  the timeline's scene strip is the scene list, so the canvas gets the bar's 100 px. The
+  status bar's "Show scenes" unfolds it, and that choice is kept in this browser for videos
+  apart from the pages bar of the other kinds, which keep theirs as before
+  (`components/uiState.test.ts` `a video starts with its pages bar folded, a design and a
+  deck do not`).
 - **Slide-show controls are left out** in a video document: the Animate panel's "Advance
   after (seconds)" (the scene length is the timeline's, section 1), the Text panel's
   "Slide number" and "Header & Footer…", and the media toolbar's "Start automatically in
@@ -225,14 +236,21 @@ fitted with the preview stage margin, so Play does not resize it`).
   the time `0:03.2 / 0:24.0`, zoom ("Zoom timeline in" / "Zoom timeline out", named apart
   from the canvas's zoom: `Timeline.test.ts` `the timeline zoom buttons are named apart from
   the canvas zoom`; px per second, Ctrl+wheel; 0.5 to 640 px a second, so
-  a 30-minute video fits in 900 px), snapping on/off, the scene's length field (Enter
+  a 30-minute video fits in 900 px), "Fit timeline" (owner decision 2026-11-13, V-N3: the
+  status bar's Fit width icon, as the other editors' zoom group draws it; it zooms the
+  timeline so the whole video and the Add scene button after it fit the tracks' width,
+  and scrolls to the start; the canvas keeps the status bar's own Fit, as in every
+  editor), snapping on/off, the scene's length field (Enter
   keeps the length and leaves the field, so the next Ctrl+Z undoes the edit:
   `components/video/Timeline.test.ts` `Enter in the Scene length field leaves it, so
   Ctrl+Z undoes the edit`). The
   ruler's labels read `1.5s` and `45s` under a minute and `m:ss` from a minute on. The
   panel's height leaves the canvas at least 240 px (`components/video/state.test.ts`:
   `the timeline zooms out to half a pixel a second`, `ruler labels read m:ss from a minute
-  on`, `the timeline leaves the canvas at least 240 px`).
+  on`, `the timeline leaves the canvas at least 240 px`). The timeline fits once by
+  itself when a scene is added and the video then ends past the tracks' visible width
+  (`Timeline.test.ts` `Fit timeline shows the whole video, and a scene added past the
+  window fits it once`).
 - **Scene strip:** the scenes in order as blocks, each as wide as its length, with its
   number and thumbnail; a click selects the scene (the canvas shows it); dragging a
   block's right edge sets its length (the length field and the edge's arrows too; each
@@ -322,7 +340,14 @@ fitted with the preview stage margin, so Play does not resize it`).
   the transition wedge 16 px; in the clip popover, the clip fields and the 3D turn speed,
   number fields and the speed menu 28 px high, sliders 24 px, a checkbox's row 28 px. On
   touch (`pointer: coarse`, one block in `Timeline.svelte`): buttons and rows 44 px, edges
-  16 px; a video's empty scene leaves out its keyboard hints. Not done: an icon-only name
+  16 px, scene blocks 44 px high; a video's empty scene leaves out its keyboard hints.
+  A phone (2026-11-13, usability check of 390 px): the transport row wraps onto a second
+  line rather than run past the screen, the clock stays on one line, and under 480 px the
+  scene length field shows its unit ("s") in place of "Scene length (s)", which stays its
+  name for screen readers; so every transport control, Split and Fit timeline included,
+  is on screen at 390 px and the page is no wider than the window (E2E
+  `e2e/web/video-phone.spec.ts` `every transport control is on screen on a 390 px
+  phone`). The page toolbar above the canvas scrolls sideways, as in every kind. Not done: an icon-only name
   column on narrow screens (the column's width is the timeline's clock origin).
 
 - **As built** (`components/video/`, `video/retime.ts`, `rows.ts`, `ops.ts`,
@@ -953,7 +978,11 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   - Timeline: the extent is a dashed lighter box behind the bar; thumbnails come from one
     hidden `<video>` seeking one frame at a time, cached by source and 100 ms. A trim stops
     where the offset reaches 0. The bar's menu opens on a right-click, the context-menu
-    key or Shift+F10. Split: the first part keeps its effects and fade in, the second has
+    key or Shift+F10, and from a `⋯` button ("Clip menu") at the end of the selected
+    clip's bar (owner decision 2026-11-13, V-N6). While one video or audio element is
+    selected the transport bar shows Split (scissors, "Split at the playhead (S)"), the
+    same action as S; it is disabled while the playhead is not at least 100 ms inside the
+    clip. Split: the first part keeps its effects and fade in, the second has
     no effects (it plays by itself) and keeps the fade out. The Format panel is the media
     toolbar (`MediaControls`), which loads `ClipFields` only in a video document: Speed,
     Mute, Fade in, Fade out (Volume and Loop are already on it).
