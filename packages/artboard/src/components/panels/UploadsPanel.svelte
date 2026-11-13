@@ -116,7 +116,8 @@
             addedAt: Date.now(),
             media,
           })
-        else errorToast(t('Could not import {name}', { name: file.name }))
+        // a file the browser cannot read is a refusal, not an error: a plain toast
+        else toast(t('Could not import {name}', { name: file.name }))
         continue
       }
       const picture = file.type.startsWith('image/') || isSvgFile(file)

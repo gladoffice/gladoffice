@@ -10,6 +10,16 @@ import { overlays } from '../overlays.svelte'
 import UploadsPanel from './UploadsPanel.svelte'
 
 vi.mock('../config', () => ({ getEditorConfig: () => ({}) }))
+// error toasts offer "Copy error details" here, as in a browser with a clipboard
+vi.mock('@gladoffice/platform/error-report', () => ({
+  canCopyEditorError: () => true,
+  copyEditorError: vi.fn(),
+}))
+// the browser cannot read this video
+vi.mock('../../media/import', async (load) => ({
+  ...(await load<typeof import('../../media/import')>()),
+  mediaFromFile: async () => null,
+}))
 
 afterEach(() => document.body.replaceChildren())
 
@@ -23,5 +33,21 @@ it('an unsupported file says it could not be imported', async () => {
   Object.defineProperty(input, 'files', { value: [file], configurable: true })
   await fireEvent.change(input)
   await vi.waitFor(() => expect(overlays.toast?.message).toBe('Could not import clip.avi'))
+  expect(overlays.toast!.action).toBeUndefined()
+  panel.unmount()
+})
+
+it('a video the browser cannot read is refused with a plain toast', async () => {
+  editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
+  overlays.toast = null
+  const panel = render(UploadsPanel)
+  flushSync()
+  const input = panel.container.querySelector<HTMLInputElement>('[data-uploads-input]')!
+  const file = new File(['not a video'], 'fake.mp4', { type: 'video/mp4' })
+  Object.defineProperty(input, 'files', { value: [file], configurable: true })
+  await fireEvent.change(input)
+  await vi.waitFor(() => expect(overlays.toast?.message).toBe('Could not import fake.mp4'))
+  // a refusal, not an error: no "Copy error details"
+  expect(overlays.toast!.action).toBeUndefined()
   panel.unmount()
 })
