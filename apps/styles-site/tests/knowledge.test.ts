@@ -6,7 +6,13 @@ import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from 'node
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { readAppData } from '../src/knowledge/lib/app-data'
-import { APP_SLUGS, APP_TABLE, NAMES_AHEAD_OF_SHELL, isAppSlug, makeApps } from '../src/knowledge/lib/apps'
+import {
+  APP_SLUGS,
+  APP_TABLE,
+  NAMES_AHEAD_OF_SHELL,
+  isAppSlug,
+  makeApps,
+} from '../src/knowledge/lib/apps'
 import { conversionFormats, makeContent, pagesOf } from '../src/knowledge/lib/content'
 import { CONTENT } from '../src/knowledge/lib/content-files'
 import { GLYPHS } from '../src/knowledge/lib/format-icon-data'
@@ -36,9 +42,11 @@ const absolute = (path: string) => new URL(path, 'https://gladoffice.com/').href
 /** every string in a value with its JSON path */
 function* strings(value: unknown, path = ''): Generator<[string, string]> {
   if (typeof value === 'string') yield [value, path]
-  else if (Array.isArray(value)) for (const [i, v] of value.entries()) yield* strings(v, `${path}[${i}]`)
+  else if (Array.isArray(value))
+    for (const [i, v] of value.entries()) yield* strings(v, `${path}[${i}]`)
   else if (value && typeof value === 'object')
-    for (const [k, v] of Object.entries(value)) if (k !== 'src') yield* strings(v, path ? `${path}.${k}` : k)
+    for (const [k, v] of Object.entries(value))
+      if (k !== 'src') yield* strings(v, path ? `${path}.${k}` : k)
 }
 /** every content file's data with a name */
 const allFiles = () => [
@@ -50,10 +58,13 @@ const allFiles = () => [
 ]
 
 /** the format ids of the spec's page list (Page list) */
-const SPEC_FORMATS = `docx doc docm dotx odt rtf xlsx xls xlsm xlsb xltx csv tsv ods pptx ppt pptm ppsx potx
+const SPEC_FORMATS =
+  `docx doc docm dotx odt rtf xlsx xls xlsm xlsb xltx csv tsv ods pptx ppt pptm ppsx potx
 odp key pdf png jpg webp gif avif tiff psd bmp ico heic svg glad mp3 wav m4a flac ogg aac opus musicxml mxl
 mid abc gladmusic mp4 webm mov m4v epub mobi azw3 fb2 cbz zip 7z tar gz ttf otf woff woff2 eml msg ics vcf
-ipynb glb gltf obj stl md txt html css js ts json xml yaml toml py sql srt vtt tex ini log sh`.split(/\s+/)
+ipynb glb gltf obj stl md txt html css js ts json xml yaml toml py sql srt vtt tex ini log sh`.split(
+    /\s+/,
+  )
 
 describe('knowledge site', () => {
   it('every knowledge link names a page that exists', () => {
@@ -62,8 +73,14 @@ describe('knowledge site', () => {
     for (const [file, data] of allFiles()) {
       const related = 'related' in data ? (data.related as string[]) : []
       const ids = [
-        ...related.map((id) => (/^[a-z0-9]+$/.test(id) && !(INDEX_IDS as readonly string[]).includes(id) ? `formats/${id}` : id)),
-        ...[...strings(data)].flatMap(([text]) => linkTargets(text).filter((t) => targetKind(t) === 'page')),
+        ...related.map((id) =>
+          /^[a-z0-9]+$/.test(id) && !(INDEX_IDS as readonly string[]).includes(id)
+            ? `formats/${id}`
+            : id,
+        ),
+        ...[...strings(data)].flatMap(([text]) =>
+          linkTargets(text).filter((t) => targetKind(t) === 'page'),
+        ),
       ]
       for (const id of ids) if (!links.exists(id)) missing.add(`${id} (from ${file})`)
     }
@@ -92,6 +109,22 @@ describe('knowledge site', () => {
     expect(APPS.opens('image')).not.toContain('jpeg')
   })
 
+  it("an app's Opens row shows six common formats and the rest behind +N more", async () => {
+    const { CHIPS_SHOWN, shortChips } = await import('../src/knowledge/lib/parts')
+    const opens = APPS.opens('text')
+    expect(opens.length).toBeGreaterThan(CHIPS_SHOWN + 1)
+    const row = shortChips(opens, ['md', 'html'], 'en')
+    const [shown, rest] = row.split('<li class="more-chips">')
+    const exts = (html: string) => [...html.matchAll(/<\/svg>\.([a-z0-9]+)</g)].map((m) => m[1])
+    // the fan's formats first, every format once, the rest behind a disclosure without script
+    expect(exts(shown!)).toHaveLength(CHIPS_SHOWN)
+    expect(exts(shown!).slice(0, 2)).toEqual(['md', 'html'])
+    expect(new Set([...exts(shown!), ...exts(rest!)])).toEqual(new Set(opens))
+    expect(rest).toContain(`<details><summary>+${opens.length - CHIPS_SHOWN} more</summary>`)
+    // a short row has no disclosure
+    expect(shortChips(['png', 'jpg'], [], 'en')).not.toContain('<details>')
+  })
+
   it("a format page's apps are the editors that open its extension", () => {
     const differ: string[] = []
     for (const page of MODEL.formats) {
@@ -99,7 +132,9 @@ describe('knowledge site', () => {
       expect(expected.length, page.id).toBeGreaterThan(0)
       const listed = page.en.apps.map((a) => a.app)
       if (listed.length !== expected.length || !expected.every((a) => listed.includes(a)))
-        differ.push(`${page.id}: the page lists ${listed.join(', ')}; file-kind gives ${expected.join(', ')}`)
+        differ.push(
+          `${page.id}: the page lists ${listed.join(', ')}; file-kind gives ${expected.join(', ')}`,
+        )
     }
     expect(differ).toEqual([])
     // File › Open with: Markdown opens in Code & Text and Document
@@ -126,7 +161,8 @@ describe('knowledge site', () => {
 
   it('every glyph a page names is in the icon data', () => {
     for (const page of pagesOf(CONTENT, 'apps'))
-      for (const f of page.en.features) expect(GLYPHS[f.glyph], `${page.id}: ${f.glyph}`).toBeDefined()
+      for (const f of page.en.features)
+        expect(GLYPHS[f.glyph], `${page.id}: ${f.glyph}`).toBeDefined()
   })
 
   it('a conversion page names two formats and an app that exist', () => {
@@ -150,7 +186,9 @@ describe('knowledge site', () => {
     }
     // a name decided ahead of the shell is deleted once the shell says the same
     for (const [card, name] of Object.entries(NAMES_AHEAD_OF_SHELL))
-      expect(DATA.labels[card], `${card}: delete the override, the shell says "${name}"`).not.toBe(name)
+      expect(DATA.labels[card], `${card}: delete the override, the shell says "${name}"`).not.toBe(
+        name,
+      )
     expect(Object.keys(NAMES_AHEAD_OF_SHELL)).toEqual([])
   })
 
@@ -169,7 +207,8 @@ describe('knowledge site', () => {
     )
     const found: string[] = []
     for (const [file, data] of allFiles())
-      for (const [text, path] of strings(data)) if (banned.test(text)) found.push(`${file}: ${path}`)
+      for (const [text, path] of strings(data))
+        if (banned.test(text)) found.push(`${file}: ${path}`)
     expect(found).toEqual([])
   })
 
@@ -197,7 +236,9 @@ describe('knowledge site', () => {
       'en/pages.json': CONTENT.index.en,
       'en/formats/epub.json': en,
       'en/convert/heic-to-jpg.json': CONTENT.byId.get('convert/heic-to-jpg')!.en,
-      'fr/formats/epub.json': JSON.parse(JSON.stringify(en, (k, v) => (k === 'src' ? undefined : v))),
+      'fr/formats/epub.json': JSON.parse(
+        JSON.stringify(en, (k, v) => (k === 'src' ? undefined : v)),
+      ),
     })
     expect(content.issues).toEqual([])
     expect(sitemapLanguages(content)).toEqual(['en', 'fr'])
@@ -223,7 +264,9 @@ describe('knowledge site', () => {
     )
     expect(renderText('[Privacy](/privacy)', { page })).toBe('<a href="/privacy">Privacy</a>')
     // HTML is text; a missing page is its label; _italic_ and # are plain
-    expect(renderText('<script>x</script> _a_ # b', { page })).toBe('&lt;script&gt;x&lt;/script&gt; _a_ # b')
+    expect(renderText('<script>x</script> _a_ # b', { page })).toBe(
+      '&lt;script&gt;x&lt;/script&gt; _a_ # b',
+    )
     expect(renderText('[Gone](apps/none)', { page })).toBe('Gone')
     expect(() => renderText('[x](javascript:alert(1))', { page })).toThrow(TextError)
     expect(() => renderText('**open', { page })).toThrow(TextError)
@@ -263,7 +306,12 @@ describe('knowledge site', () => {
     // the built pages: every reference has one symbol, and no symbol is unused
     const out = join(REPO, 'dist-knowledge')
     if (!existsSync(out)) return
-    for (const file of ['apps/pdf.html', 'formats/epub.html', 'convert/heic-to-jpg.html', 'convert.html']) {
+    for (const file of [
+      'apps/pdf.html',
+      'formats/epub.html',
+      'convert/heic-to-jpg.html',
+      'convert.html',
+    ]) {
       const html = readFileSync(join(out, file), 'utf8')
       const refs = new Set([...html.matchAll(/<use href="#(ki-[^"]+)"/g)].map((m) => m[1]))
       // symbols, and the shapes and letters they share
@@ -278,7 +326,12 @@ describe('knowledge site', () => {
     if (!existsSync(out)) return
     const { over } = pageWeights(out)
     expect(over).toEqual([])
-    expect(WEIGHT_BUDGET).toEqual({ typical: 60_000, page: 100_000, convertIndex: 400_000, site: 400_000_000 })
+    expect(WEIGHT_BUDGET).toEqual({
+      typical: 60_000,
+      page: 100_000,
+      convertIndex: 400_000,
+      site: 400_000_000,
+    })
   })
 
   it('titles and descriptions are unique across the site', () => {
@@ -291,7 +344,8 @@ describe('knowledge site', () => {
     const dupes: string[] = []
     for (const [id, m] of meta) {
       if (titles.has(m.title)) dupes.push(`title of ${id} and ${titles.get(m.title)}`)
-      if (descriptions.has(m.description)) dupes.push(`description of ${id} and ${descriptions.get(m.description)}`)
+      if (descriptions.has(m.description))
+        dupes.push(`description of ${id} and ${descriptions.get(m.description)}`)
       titles.set(m.title, id)
       descriptions.set(m.description, id)
     }
@@ -326,13 +380,21 @@ describe('knowledge site', () => {
       const styles = await siteChrome({ version: '1', langs: ['en', 'de'], labels, sectionName: () => 'GladOffice Styles' })
       const knowledge = await knowledgeChrome({ version: '1', langs: ['en', 'de'], labels, sectionName: () => 'GladOffice Knowledge' })
       console.log(JSON.stringify({ styles: styles.bars, knowledge: knowledge.bars }))`
-    const out = execFileSync('bun', ['-e', code], { cwd: REPO, encoding: 'utf8', maxBuffer: 64 << 20 })
+    const out = execFileSync('bun', ['-e', code], {
+      cwd: REPO,
+      encoding: 'utf8',
+      maxBuffer: 64 << 20,
+    })
     const { styles, knowledge } = JSON.parse(out.trim().split('\n').at(-1)!) as Record<
       'styles' | 'knowledge',
       Record<string, { topbar: string; hub?: string; footer: string }>
     >
     const links = (bar: string) =>
-      [...bar.slice(bar.indexOf('class="site-nav"')).matchAll(/<a (?:class="([^"]*)" )?href="([^"]*)"[^>]*data-label="([^"]*)"/g)]
+      [
+        ...bar
+          .slice(bar.indexOf('class="site-nav"'))
+          .matchAll(/<a (?:class="([^"]*)" )?href="([^"]*)"[^>]*data-label="([^"]*)"/g),
+      ]
         .filter((m) => !m[1]?.includes('site-nav-tool'))
         .map((m) => [m[3], m[2], m[1] ?? ''])
     for (const bar of [styles.de!.topbar, knowledge.de!.topbar]) {

@@ -27,7 +27,7 @@ export default {
   introLead: '**GladOffice** is a free and open-source office suite that runs in your browser.',
   introDevice: 'Nothing leaves your device',
   introDeviceText:
-    "It's just static files: no server ever sees your documents. Nothing is uploaded.",
+    'Frontend-only, just static files: the whole app runs on your device, so no server ever sees your documents. Everything is local and not uploaded.',
   introAccount: 'No account, no tracking',
   introAccountText: "Open it and start. There's no sign-up, and nothing counts what you do.",
   introOffline: 'Works offline',
@@ -41,6 +41,8 @@ export default {
   atAGlance: 'At a glance',
   facts: 'Facts',
   glanceOpens: 'Opens',
+  // the rest of a long Opens or Saves row, behind a disclosure
+  moreFormats: '+{count} more',
   glanceSaves: 'Saves',
   glanceOpensAndSaves: 'Opens and saves',
   glanceFrom: 'From',

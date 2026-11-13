@@ -11,7 +11,7 @@ import type { AppSlug } from '../../../lib/apps'
 import { LANGS, languagesOf, pageIn, type KnowledgeLang, type PageEntry } from '../../../lib/content'
 import { appTileUse, formatIconUse, glyphUse } from '../../../lib/format-icon'
 import { faqPage, softwareApplication } from '../../../lib/jsonld'
-import { chips, conversionRow, faqItems, glanceValue, relatedCard } from '../../../lib/parts'
+import { conversionRow, faqItems, glanceValue, relatedCard, shortChips } from '../../../lib/parts'
 import { APPS, MODEL, absolute, html, langParam, pathOf } from '../../../lib/site'
 import { plainText } from '../../../lib/text'
 import { appTheme } from '../../../lib/theme'
@@ -41,10 +41,10 @@ const saves = MODEL.savesOf(slug)
 const same = saves.length === opens.length && saves.every((e) => opens.includes(e))
 const glance = [
   ...(same
-    ? [{ label: s.glanceOpensAndSaves, html: chips(opens, lang) }]
+    ? [{ label: s.glanceOpensAndSaves, html: shortChips(opens, data.fan, lang) }]
     : [
-        { label: s.glanceOpens, html: chips(opens, lang) },
-        ...(saves.length ? [{ label: s.glanceSaves, html: chips(saves, lang) }] : []),
+        { label: s.glanceOpens, html: shortChips(opens, data.fan, lang) },
+        ...(saves.length ? [{ label: s.glanceSaves, html: shortChips(saves, data.fan, lang) }] : []),
       ]),
   ...data.glance.map((row) => ({ label: row.label, html: glanceValue(row.text, lang, from) })),
 ]
@@ -95,11 +95,12 @@ const category =
       <h1>{data.h1}</h1>
       <p class="lead" set:html={html(data.lead, lang, from)} />
       <p class="cta"><a class="btn" href={button.href}>{button.label}</a></p>
-    </div>
-    <div class="panel">
+      <!-- the picture sits under the text, so both columns end together (owner, 2026-11-13) -->
       <div class="art art-app" aria-hidden="true">
         <div class={`fan fan-${data.fan.length}`} set:html={fan + appTileUse({ kind: slug, size: 112 })} />
       </div>
+    </div>
+    <div class="panel">
       <aside class="glance" aria-labelledby="glance-h">
         <h2 id="glance-h">{s.atAGlance}</h2>
         <dl>

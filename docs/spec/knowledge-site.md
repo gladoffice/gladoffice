@@ -42,8 +42,9 @@ visual reference; this spec is what the built site must do.
 - **The GladOffice intro** is on every page, under the hero (owner, 2026-11-13): one lead
   sentence, "GladOffice is a free and open-source office suite that runs in your browser.", and
   a row of four cards, each a Lucide glyph, a short title and one line:
-  1. "Nothing leaves your device": "It's just static files: no server ever sees your
-     documents. Nothing is uploaded."
+  1. "Nothing leaves your device": "Frontend-only, just static files: the whole app runs on
+     your device, so no server ever sees your documents. Everything is local and not
+     uploaded."
   2. "No account, no tracking": "Open it and start. There's no sign-up, and nothing counts what
      you do."
   3. "Works offline": "Install it from your browser or as a desktop app, then use it without a
@@ -292,8 +293,8 @@ page's kind or category colour (`kindTheme`), in light and dark; the bar and the
 take the daily palette.
 
 - **App** (`apps-pdf.html`, `apps-ebook.html`): breadcrumb; hero (h1, lead, "Open <App>"
-  button, fan of three to five format icons around the app tile; "At a glance" box with the generated
-  Opens and Saves rows and the page's own rows); the GladOffice intro;
+  button, and under them a fan of three to five format icons around the app tile; beside them
+  the "At a glance" box with the generated Opens and Saves rows and the page's own rows); the GladOffice intro;
   features grid; free sections; conversions (generated: every conversion page whose `app` is
   this app, as icon pairs; then the coming ones as text); questions (left out
   when the page has none, Questions); related; end
@@ -317,6 +318,14 @@ take the daily palette.
   introduction, the three ways in (apps, formats, conversions) with their counts, and the
   most common pages of each.
 - Every page ends with the styles site's footer.
+
+**App hero** (owner, 2026-11-13). The two columns end at the same height on a desktop
+screen (1280–1440 px), the picture band under the text taking up the difference, and the
+whole hero fits a 1440 × 900 screen; on narrow screens they stack (text, picture, facts). The
+Opens and Saves rows show at most six formats as chips (`shortChips`, `lib/parts.ts`): the
+page's `fan` formats first, then the formats that have a page, each group in file-kind's
+order. The rest sit behind a last chip "+N more", a `<details>` that opens in place without
+script; a row of seven shows all seven.
 
 ### Icons
 
@@ -450,6 +459,7 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `an app page lists the extensions file-kind gives its editor`
 - `a format page's apps are the editors that open its extension`
 - `a format page lists the conversions that have a page`
+- `an app's Opens row shows six common formats and the rest behind +N more`
 - `every format with a page has an icon category`
 - `every glyph a page names is in the icon data`
 - `a conversion page names two formats and an app that exist`
@@ -470,6 +480,7 @@ End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a p
 4900 to 4929):
 
 - `an app page shows its hero, features, conversions and FAQ`
+- `an app page's hero fits a 1440 x 900 screen with both columns ending together`
 - `the Open button goes to the app's new link`
 - `a format page links to its apps and conversions`
 - `a conversion page shows steps, kept and changes`

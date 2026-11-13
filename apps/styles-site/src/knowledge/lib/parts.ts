@@ -30,6 +30,36 @@ export function chips(exts: readonly string[], lang: KnowledgeLang): string {
     .join('')}</ul>`
 }
 
+/** chips shown before "+N more" in an app's Opens and Saves rows (owner, 2026-11-13) */
+export const CHIPS_SHOWN = 6
+
+/**
+ * An app's Opens or Saves row: the most common formats first (the page's fan, then the formats
+ * that have a page, each group in file-kind's order), at most CHIPS_SHOWN of them, and the rest
+ * behind "+N more", which opens in place without script.
+ */
+export function shortChips(
+  exts: readonly string[],
+  common: readonly string[],
+  lang: KnowledgeLang,
+): string {
+  const rank = (ext: string) => {
+    const i = common.indexOf(ext)
+    return i >= 0 ? i : CONTENT.byId.has(`formats/${ext}`) ? common.length : common.length + 1
+  }
+  const sorted = exts
+    .map((ext, i) => ({ ext, i }))
+    .sort((a, b) => rank(a.ext) - rank(b.ext) || a.i - b.i)
+  const order = sorted.map((x) => x.ext)
+  // "+1 more" saves no room: show the last one instead
+  if (order.length <= CHIPS_SHOWN + 1) return chips(order, lang)
+  const rest = order.slice(CHIPS_SHOWN)
+  const more = fill(knowledgeStrings(lang).moreFormats, { count: rest.length }, lang)
+  // the disclosure is the row's last chip; opened, its chips take a line of their own
+  const shown = chips(order.slice(0, CHIPS_SHOWN), lang)
+  return `${shown.slice(0, -'</ul>'.length)}<li class="more-chips"><details><summary>${escapeHtml(more)}</summary>${chips(rest, lang)}</details></li></ul>`
+}
+
 /** a glance row's text: a list of `ext` codes becomes chips, any other text is rendered */
 export function glanceValue(text: string, lang: KnowledgeLang, from: string): string {
   const m = /^`[a-z0-9]+`(?:,\s*`[a-z0-9]+`)*$/.exec(text.trim())

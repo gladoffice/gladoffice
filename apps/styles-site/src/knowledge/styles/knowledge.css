@@ -32,7 +32,8 @@
   --ok: #107c41;
   --no: #b3261e;
   --wash: 12%;
-  --display: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --display:
+    'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
   --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 body {
@@ -418,6 +419,64 @@ main a.btn {
 .glance dd {
   font-weight: 600;
   min-width: 0;
+}
+/* an app page's hero (owner, 2026-11-13): the text over the picture on the left, the facts
+   on the right, both columns ending together and the whole hero within a 1440 x 900 screen */
+.t-app .hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  padding: clamp(24px, 3vw, 40px) 0 clamp(32px, 4vw, 48px);
+}
+.t-app .hero-text {
+  display: flex;
+  flex-direction: column;
+}
+.t-app h1 {
+  font-size: clamp(40px, 4.2vw, 60px);
+}
+.t-app .art-app {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 24px;
+  padding: 12px 24px;
+  border-radius: 24px;
+}
+/* the fan as drawn, two thirds of its size */
+.t-app .fan {
+  zoom: 0.68;
+}
+.t-app .glance {
+  padding: 16px 24px 24px;
+}
+.t-app .glance dl {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+/* "+N more": the last chip of a long row; opened, its chips take a line of their own */
+.more-chips summary {
+  display: inline-flex;
+  align-items: center;
+  line-height: 18px;
+  padding: 4px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+}
+.more-chips summary::-webkit-details-marker {
+  display: none;
+}
+.more-chips summary:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.more-chips:has(details[open]) {
+  flex-basis: 100%;
+}
+.more-chips details[open] summary {
+  margin-bottom: 8px;
 }
 .chips {
   display: flex;
@@ -1036,7 +1095,8 @@ main .endcta .btn:hover {
 
 /* --- narrower screens ------------------------------------------------------------------- */
 @media (max-width: 900px) {
-  .hero {
+  .hero,
+  .t-app .hero {
     grid-template-columns: minmax(0, 1fr);
   }
   .grid3,

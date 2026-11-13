@@ -33,6 +33,32 @@ test('an app page shows its hero, features, conversions and FAQ', async ({ page 
   await expect(faq.first().locator('.a')).toBeVisible()
 })
 
+test("an app page's hero fits a 1440 x 900 screen with both columns ending together", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  // the pages with the longest Opens and Saves rows (owner, 2026-11-13)
+  for (const app of ['text', 'image', 'doc', 'video', 'audio']) {
+    await page.goto(`/apps/${app}`)
+    const box = await page.evaluate(() => {
+      const r = (s: string) => document.querySelector(s)!.getBoundingClientRect()
+      return {
+        left: r('.hero-text').bottom,
+        right: r('.hero .panel').bottom,
+        hero: r('.hero').bottom,
+      }
+    })
+    expect(Math.abs(box.left - box.right), app).toBeLessThanOrEqual(24)
+    expect(box.hero, app).toBeLessThanOrEqual(900)
+  }
+  // "+N more" opens in place, without script
+  await page.goto('/apps/text')
+  const more = page.locator('.more-chips details').first()
+  await expect(more.locator('.chips a').first()).toBeHidden()
+  await more.locator('summary').click()
+  await expect(more.locator('.chips a').first()).toBeVisible()
+})
+
 test("the Open button goes to the app's new link", async ({ page }) => {
   await page.goto('/apps/pdf')
   await expect(page.locator('.hero .btn')).toHaveText('Open PDF')
