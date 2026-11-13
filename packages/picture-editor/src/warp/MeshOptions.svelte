@@ -20,6 +20,8 @@
     {#each GRIDS as n (n)}<option value={n}>{n} × {n}</option>{/each}
   </select></label
 >
-<button type="button" class="pe-text-button" onclick={() => end(false)} data-pe-cancel>{ctx.t('cancel')}</button>
-<button type="button" class="pe-text-button pe-primary" onclick={() => end(true)} data-pe-warp-apply>{ctx.t('apply')}</button>
+<span class="pe-pending"
+  ><button type="button" class="pe-text-button" onclick={() => end(false)} data-pe-cancel>{ctx.t('cancel')}</button
+  ><button type="button" class="pe-text-button pe-primary" onclick={() => end(true)} data-pe-warp-apply>{ctx.t('apply')}</button></span
+>
 <span class="pe-hint">{ctx.t('warpHint')}</span>

@@ -18,5 +18,7 @@
 {/each}
 <label>{ctx.t('size')} <input type="range" min="4" max="600" bind:value={tool.state.size} /><span class="pe-num">{tool.state.size}</span></label>
 <label>{ctx.t('strength')} <input type="range" min="1" max="100" bind:value={tool.state.strength} /><span class="pe-num">{tool.state.strength}</span></label>
-<button type="button" class="pe-text-button" onclick={() => end(false)} data-pe-cancel>{ctx.t('cancel')}</button>
-<button type="button" class="pe-text-button pe-primary" onclick={() => end(true)} data-pe-liquify-ok>{ctx.t('ok')}</button>
+<span class="pe-pending"
+  ><button type="button" class="pe-text-button" onclick={() => end(false)} data-pe-cancel>{ctx.t('cancel')}</button
+  ><button type="button" class="pe-text-button pe-primary" onclick={() => end(true)} data-pe-liquify-ok>{ctx.t('ok')}</button></span
+>

@@ -179,7 +179,9 @@ Shift+letter steps through the group's tools.
   release; with a selection, the options bar's **Fill selection** button (or Enter) fills
   it. The same fill is in the Select menu.
 - **Options bar:** always one row of a fixed height, whatever the tool (it never wraps;
-  when the window is too narrow it scrolls sideways). The tool's fields come first; at the
+  when the window is too narrow it scrolls sideways, and then the menus at its end stay in
+  sight at the end edge, with a pending Cancel and Apply (transform, crop, warp) stuck there
+  over them until applied; usability review, 2026-11-13). The tool's fields come first; at the
   end are two menu buttons: **Select** (Select all, Deselect, Reselect, Invert selection,
   Feather with its radius, Content-aware fill) and **Image** (the adjustments below,
   Remove background).
@@ -979,6 +981,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `a PNG cut short opens and says the file is damaged`
 - `Ctrl+Z while drawing an outline removes its last corner, like Backspace` (`tests/select-tools.test.ts`; the pen in `tests/pen.test.ts`)
 - `the tool rail wraps into a second column when the window is short`, `a flyout near the bottom of the window opens inside it` (`tests/toolbar.test.ts`)
+- `the menus and a pending Apply stay in sight at the end of a scrolled options bar` (`tests/toolbar.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)
 - `Enter applies a pending flip while the Flip button has the focus` (`tests/keys.test.ts`)

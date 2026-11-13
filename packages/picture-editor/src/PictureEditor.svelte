@@ -1553,8 +1553,10 @@
       <button type="button" title={t('rotateLeft')} aria-label={t('rotateLeft')} onclick={() => transformBy((q) => rotate(q, -90))}><Icon icon={RotateCcw} size={16} /></button>
       <button type="button" title={t('rotateRight')} aria-label={t('rotateRight')} onclick={() => transformBy((q) => rotate(q, 90))}><Icon icon={RotateCw} size={16} /></button>
       {#if moving}
-        <button type="button" class="pe-text-button" onclick={cancelTransform} data-pe-cancel>{t('cancel')}</button>
-        <button type="button" class="pe-text-button pe-primary" onclick={commitTransform} data-pe-transform-apply>{t('apply')}</button>
+        <span class="pe-pending"
+          ><button type="button" class="pe-text-button" onclick={cancelTransform} data-pe-cancel>{t('cancel')}</button
+          ><button type="button" class="pe-text-button pe-primary" onclick={commitTransform} data-pe-transform-apply>{t('apply')}</button></span
+        >
       {/if}
       <span class="pe-hint">{t('transformHint')}</span>
     {:else if tool === 'selectRect' || tool === 'lasso'}
@@ -1577,6 +1579,7 @@
       {/each}
     {/if}
     <span class="pe-spacer"></span>
+    <span class="pe-options-end">
     <button
       type="button"
       class="pe-text-button"
@@ -1611,6 +1614,7 @@
         data-pe-filter-menu>{t('filterMenu')} <Icon icon={ChevronDown} size={12} /></button
       >
     {/if}
+    </span>
   </div>
   <div class="pe-body">
     <div class="pe-rail" role="toolbar" aria-orientation="vertical" aria-label={t('tools')}>
@@ -1901,6 +1905,26 @@
     white-space: nowrap;
     scrollbar-width: thin;
     border-bottom: 1px solid var(--border);
+    background: var(--surface-subtle);
+  }
+  /* on a narrow window the bar scrolls sideways: the menus stick to its end edge so they stay
+     in sight, and a pending Cancel and Apply stick there over them until it is applied */
+  .pe-options-end {
+    position: sticky;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-inline-start: 8px;
+    background: var(--surface-subtle);
+  }
+  .pe-options :global(.pe-pending) {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
     background: var(--surface-subtle);
   }
   .pe-options > :global(*) {

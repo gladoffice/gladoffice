@@ -10,6 +10,7 @@ import { blank } from '../src/pixels'
 import type { Pack, ToolHandler } from '../src/tools/context'
 import { BUILTIN, defineTool, railGroups } from '../src/tools/registry'
 import source from '../src/PictureEditor.svelte?raw'
+import { select } from '../src/packs/select'
 import FakeDialog from './fixtures/FakeDialog.svelte'
 import FakeOptions from './fixtures/FakeOptions.svelte'
 import FakePanel from './fixtures/FakePanel.svelte'
@@ -130,7 +131,9 @@ describe('tool rail', () => {
         expect($('[data-pe-options]')).toBe(bar)
         // only inline controls in it, ending in the two menus
         expect(bar.querySelector('div, p, ul, ol, section, table, br')).toBeNull()
-        expect([...bar.children].slice(-2).map((b) => b.textContent?.trim())).toEqual(['Select', 'Image'])
+        const end = bar.lastElementChild!
+        expect(end.matches('.pe-options-end')).toBe(true)
+        expect([...end.children].slice(-2).map((b) => b.textContent?.trim())).toEqual(['Select', 'Image'])
       }
     // one row of a fixed height that scrolls sideways instead of wrapping
     const rule = /\n {2}\.pe-options \{([^}]*)\}/.exec(source)![1]!
@@ -138,6 +141,24 @@ describe('tool rail', () => {
     expect(rule).toMatch(/\bheight: \d+px/)
     expect(rule).toMatch(/overflow-x: auto/)
     expect(rule).toMatch(/white-space: nowrap/)
+  })
+
+  it('the menus and a pending Apply stay in sight at the end of a scrolled options bar', async () => {
+    const { $ } = mountEditor({ packs: [select] })
+    // the end group (the menus) and the pending Cancel and Apply stick to the bar's end edge
+    for (const name of ['pe-options-end', 'pe-pending']) {
+      const rule = new RegExp(`\\.${name}\\b[^{]*\\{([^}]*)\\}`).exec(source)![1]!
+      expect(rule).toMatch(/position: sticky/)
+      expect(rule).toMatch(/inset-inline-end:/)
+      expect(rule).toMatch(/background: var\(/)
+    }
+    expect($('.pe-options-end [data-pe-image-menu]')).not.toBeNull()
+    await press('v')
+    await fireEvent.click($('[data-pe-flip-h]')!)
+    expect($('.pe-pending [data-pe-transform-apply]')).not.toBeNull()
+    await press('Enter')
+    await press('c')
+    await waitFor(() => expect($('.pe-pending [data-pe-crop-apply]')).not.toBeNull())
   })
 })
 
