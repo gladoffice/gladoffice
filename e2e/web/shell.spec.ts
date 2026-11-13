@@ -128,7 +128,8 @@ for (const width of [320, 390, 650, 651, 1050, 1051, 1100, 1101, 1280, 1366, 192
   }) => {
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/')
-    await expect(page.locator('.card-formats')).toHaveCount(24)
+    // two bubbles a card; the 3D card's only with 3D on (scene3d.md, Feature switch)
+    await expect(page.locator('.card-formats')).toHaveCount(feature3d ? 24 : 22)
     await expect(page.locator('.templates-section')).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     const problems = await bubbleProblems(page)

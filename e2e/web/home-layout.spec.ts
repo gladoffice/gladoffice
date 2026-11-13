@@ -642,9 +642,8 @@ test('Home create cards wrap into two balanced rows of up to seven (6 + 5 for el
   // tablet (4) and phone (1) widths: at most seven a row (docs/spec/shell.md, Balanced
   // create rows)
   const widths = [1920, 1366, 1100, 900, 390]
-  // with 3D off Code & Text stands in for the 3D card, and the case of fourteen goes
-  const hide = (ids: string[]) =>
-    feature3d ? ids : ids.map((id) => (id === 'scene3d' ? 'code' : id))
+  // with 3D off there is no 3D card to hide, and the case of fourteen goes
+  const hide = (ids: string[]) => (feature3d ? ids : ids.filter((id) => id !== 'scene3d'))
   const expected: [string[], number[][]][] = [
     ...(feature3d
       ? [
